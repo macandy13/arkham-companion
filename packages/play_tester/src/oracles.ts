@@ -188,7 +188,7 @@ const ORACLES: readonly Oracle[] = [
       for (const hunter of movingHunters(before)) {
         const to = locationOfEnemy(after, hunter.id);
         if (to === undefined) continue;
-        const expected = hunterSteps(before, hunter.at);
+        const expected = hunterSteps(before, hunter.at, stillActive(after));
         if (expected.length === 0 && to !== hunter.at)
           return `${hunter.name} moved from ${nameOf(before, hunter.at)} to ${nameOf(before, to)}, though it had to stay`;
         if (expected.length > 0 && to === hunter.at)
@@ -275,14 +275,29 @@ function movingHunters(board: BoardView): Hunter[] {
 }
 
 /**
+ * The investigators still in play on `after`. One defeated as the investigation phase ends (a
+ * burning location) is out before the hunters move, so a hunter at their location goes on to the
+ * nearest investigator left.
+ */
+function stillActive(after: BoardView): ReadonlySet<InvestigatorId> {
+  return new Set(
+    after.investigators.filter(({ status }) => status === 'active').map(({ id }) => id),
+  );
+}
+
+/**
  * Where a hunter at `from` may go in enemy step 1: each connected location one step closer to an
- * investigator nearest to it (hunter.md). Empty when it stays: an investigator is at `from`, or
- * none can be reached. Prey and the lead investigator choose among these, which the board does not
+ * investigator nearest to it among the `active` ones (hunter.md). Empty when it stays: an
+ * investigator is at `from`, or none can be reached. Prey and the lead investigator choose among these, which the board does not
  * show, so any of them is accepted.
  */
-function hunterSteps(board: BoardView, from: InstanceId): InstanceId[] {
+function hunterSteps(
+  board: BoardView,
+  from: InstanceId,
+  active: ReadonlySet<InvestigatorId>,
+): InstanceId[] {
   const targets = board.investigators
-    .filter(({ status }) => status === 'active')
+    .filter(({ id }) => active.has(id))
     .flatMap(({ id }) => board.locationOf(id) ?? []);
   if (targets.includes(from)) return [];
   const nearest = Math.min(...targets.map((target) => distance(board, from, target)));

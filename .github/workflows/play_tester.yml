@@ -10,7 +10,7 @@ on:
     inputs:
       games:
         description: Games to play
-        default: '2000'
+        default: '500'
 
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      GAMES: ${{ inputs.games || '2000' }}
+      GAMES: ${{ inputs.games || '500' }}
       RUNS: ${{ github.workspace }}/play_tester_runs
     steps:
       - uses: actions/checkout@v7

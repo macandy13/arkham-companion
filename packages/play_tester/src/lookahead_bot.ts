@@ -23,7 +23,10 @@ const HORIZON = 12;
 /**
  * What a look ahead scores (`outlook`), as points against the board where it started. A
  * resolution outweighs everything, an advanced act or agenda the clues, damage and enemies of a
- * turn; damage and horror weigh more as an investigator nears defeat.
+ * turn; damage and horror weigh more as an investigator nears defeat. Tuned on 90 games of seed 5
+ * (docs/architecture/play-tester.md): staying alive and dealing with enemies weigh most, though
+ * every setting tried gave 12 to 14 resolutions, as the scenarios' objectives, not the weights,
+ * hold the bot back.
  */
 const POINTS = {
   resolution: 1000,
@@ -34,13 +37,13 @@ const POINTS = {
   clue: 6,
   clueOnLocation: 1,
   moveToClues: -2,
-  defeated: -150,
+  defeated: -400,
   resigned: -40,
-  harm: -3,
-  harmNearDefeat: -12,
-  enemyInPlay: -8,
-  enemyEngaged: -5,
-  enemyDamage: 2,
+  harm: -5,
+  harmNearDefeat: -25,
+  enemyInPlay: -12,
+  enemyEngaged: -10,
+  enemyDamage: 4,
   heldForAct: 4,
 } as const;
 

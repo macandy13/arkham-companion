@@ -16,6 +16,15 @@ describe('the runs of a seed', () => {
     expect(new Set(runsFrom(7, 10, ['goal']).map(({ bot }) => bot))).toEqual(new Set(['goal']));
   });
 
+  it('plays mostly the lookahead and deck bots, and random and chaos only now and then', () => {
+    const bots = runsFrom(7, 400).map(({ bot }) => bot);
+    const share = (bot: string) => bots.filter((played) => played === bot).length / bots.length;
+
+    expect(share('lookahead') + share('deck')).toBeGreaterThan(0.7);
+    expect(share('random') + share('chaos')).toBeLessThan(0.15);
+    expect(share('random')).toBeGreaterThan(0);
+  });
+
   it('draws the same runs from the same seed', () => {
     expect(runsFrom(7, 3)).toEqual(runsFrom(7, 3));
   });
