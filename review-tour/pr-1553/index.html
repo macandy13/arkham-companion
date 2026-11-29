@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>#1553 review tour</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+:root {
+  --bg: #fbfbf9; --fg: #1d1f21; --muted: #6b6f73; --line: #e6e5e0; --soft: #f2f1ec;
+  --accent: #2f5d8a; --accent-fg: #ffffff; --ask: #fdf4dc; --ask-fg: #3d3115; --code-bg: #ffffff;
+  --add-bg: #e9f5ec; --add-mark: #2e7d47; --del-bg: #fbecea; --del-mark: #b0413a; --hl: #fff3c4;
+  --tok-key: #8a3ffc; --tok-str: #2e7d47; --tok-com: #8c9196; --tok-type: #2f5d8a; --ok: #2e7d47;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --radius: 8px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191b; --fg: #e8e8e6; --muted: #9a9ea3; --line: #2b2e31; --soft: #202326;
+    --accent: #8ab4e0; --accent-fg: #10161c; --ask: #2b2617; --ask-fg: #f0e3bd; --code-bg: #1c1f22;
+    --add-bg: #1d2e23; --add-mark: #7cc596; --del-bg: #33201f; --del-mark: #e48a83; --hl: #3a3420;
+    --tok-key: #c4a1ff; --tok-str: #8fd0a4; --tok-com: #7c8288; --tok-type: #8ab4e0; --ok: #7cc596;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font-body); -webkit-font-smoothing: antialiased; }
+main {
+  max-width: 720px; margin: 0 auto; display: grid; gap: 40px;
+  padding: 0 max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left));
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+code { font-family: var(--font-code); font-size: .88em; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+nav {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-left))); padding: 10px max(16px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+}
+nav .number { font-size: 14px; font-weight: 600; color: var(--muted); }
+nav ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+nav ol a {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--muted); background: var(--soft); font-size: 13px; font-weight: 600; text-decoration: none;
+}
+nav ol a.question { background: var(--ask); color: var(--ask-fg); }
+nav ol a.on { background: var(--accent); color: var(--accent-fg); }
+header { display: grid; gap: 12px; padding-top: 28px; }
+.kicker { font-size: 13px; color: var(--muted); }
+h1 { font-size: 28px; line-height: 1.2; font-weight: 650; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+.lead { display: grid; gap: 6px; }
+.lead h2 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.lead p { font-size: 18px; margin: 0; max-width: 60ch; }
+.entry { display: grid; gap: 6px; padding-top: 24px; border-top: 1px solid var(--line); }
+.entry h2 { font-size: 22px; line-height: 1.3; font-weight: 600; margin: 0; }
+.entry h2 a { color: var(--fg); text-decoration: none; }
+.entry h3 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 10px 0 0; }
+.entry p, .entry ul { margin: 0; max-width: 60ch; }
+.entry ul { padding-left: 20px; }
+.entry .links { display: flex; gap: 18px; margin-top: 10px; font-weight: 600; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin: 0; }
+.questions { background: var(--ask); color: var(--ask-fg); border-radius: var(--radius); padding: 18px 20px; display: grid; gap: 14px; }
+.questions h2 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin: 0; opacity: .75; }
+.questions ol { margin: 0; padding-left: 20px; display: grid; gap: 12px; }
+.questions p { margin: 0; font-size: 17px; }
+.questions .about { font-size: 13px; opacity: .75; }
+.questions a { color: inherit; font-size: 14px; font-weight: 500; }
+section.evidence { display: grid; gap: 14px; scroll-margin-top: 64px; }
+.evidence h2 { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.evidence ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; }
+.evidence li { display: grid; gap: 8px; padding-left: 28px; position: relative; }
+.evidence li::before { content: "✓"; position: absolute; left: 4px; color: var(--accent); font-weight: 600; }
+.evidence li > p { margin: 0; max-width: 62ch; }
+.evidence .test { font-size: 14px; color: var(--muted); }
+.example { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); overflow-x: auto; font: 13px/1.5 var(--font-code); font-variant-ligatures: none; }
+.usage { display: grid; gap: 4px; }
+.usage .when { margin: 4px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.example code { background: none; padding: 0; font-size: inherit; }
+.stop { display: grid; gap: 14px; scroll-margin-top: 64px; }
+.stop > header { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; padding: 0; }
+.stop-number {
+  grid-row: span 2; align-self: start; margin-top: 2px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--accent); color: var(--accent-fg); font-size: 13px; font-weight: 600;
+}
+.stop h2 { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.tag { font-size: 12px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.stop > p { margin: 0; max-width: 62ch; }
+figure { display: grid; gap: 8px; margin: 0; }
+.toggle { display: flex; flex-wrap: wrap; gap: 4px; }
+.segments { display: inline-flex; background: var(--soft); border-radius: 999px; padding: 3px; }
+.toggle button { font: 500 13px var(--font-body); color: var(--muted); background: transparent; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / 12%); }
+.frame { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--soft); }
+.frame img { display: block; width: 100%; height: auto; }
+.frame.phone { max-width: 280px; margin-inline: auto; }
+.frame .missing { padding: 24px; text-align: center; color: var(--muted); font-size: 14px; }
+.code { border: 1px solid var(--line); border-radius: var(--radius); background: var(--code-bg); overflow: hidden; }
+.code > header {
+  display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 8px 12px;
+  border-bottom: 1px solid var(--line); background: var(--soft); font-size: 13px; color: var(--muted);
+}
+.code .file { color: var(--fg); font-family: var(--font-code); font-size: 12.5px; overflow-wrap: anywhere; }
+.code > header a { margin-left: auto; }
+.code pre code { display: block; padding: 0; background: none; font-size: inherit; }
+.code pre { margin: 0; padding: 6px 0; font: 12.5px/1.6 var(--font-code); font-variant-ligatures: none; }
+.line { display: grid; grid-template-columns: 3.2em 1.4em minmax(0, 1fr); }
+.line .number { color: var(--muted); text-align: right; padding-right: .6em; user-select: none; opacity: .6; }
+.line .mark { color: var(--muted); user-select: none; }
+.line .text { padding: 0 12px 0 2ch; text-indent: -2ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.line.added { background: var(--add-bg); } .line.added .mark { color: var(--add-mark); }
+.line.removed { background: var(--del-bg); } .line.removed .mark { color: var(--del-mark); }
+.line.highlighted { background: var(--hl); }
+.line.gap .text { color: var(--muted); font-family: var(--font-body); font-size: 12px; }
+.k { color: var(--tok-key); } .s { color: var(--tok-str); } .c { color: var(--tok-com); font-style: italic; } .t { color: var(--tok-type); }
+.done { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.done p { margin: 0; color: var(--muted); }
+.done a { background: var(--accent); color: var(--accent-fg); border-radius: 999px; padding: 9px 20px; text-decoration: none; font-weight: 600; font-size: 15px; }
+details { border-top: 1px solid var(--line); padding-top: 16px; }
+summary { cursor: pointer; font-size: 15px; font-weight: 600; }
+details ul { padding-left: 20px; margin: 12px 0 0; display: grid; gap: 6px; font-size: 15px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Tour"><span class="number">#1553</span><ol><li><a class="question" href="#questions" aria-label="Questions">?</a></li><li><a href="#stop-1" data-stop="stop-1">1</a></li><li><a href="#stop-2" data-stop="stop-2">2</a></li><li><a href="#stop-3" data-stop="stop-3">3</a></li><li><a class="evidence" href="#evidence" aria-label="How we know it works">✓</a></li></ol></nav>
+<header>
+<p class="kicker">feat(play_tester) · MP.3b · as of c844d4d</p>
+<h1>Deck runs look ahead with the deck bot's hand</h1>
+<p class="meta"><span>3 stops</span><span>1 question</span><span>36 of 157 changed lines on the tour</span></p>
+</header>
+<section class="lead"><h2>The problem</h2><p>The two bots that play like people each lacked half of it. The deck bot played Deduction, weapons and Working a Hunch, but never planned past the step in front of it. The lookahead bot planned, but its look aheads couldn't see the cards a hand would add. On 210 games with real investigators, the deck bot reached 11 resolutions and the lookahead bot 39.</p></section>
+<section class="lead"><h2>What changes</h2><p>The deck bot hands the steps it has no card for to a picker it is given. In a deck run that picker is the lookahead bot. Each look ahead plays its copy of the table with a copy of the deck bot, so the cards it would play, commit or soak with later in the turn count for the step being tried. The real hand stays untouched.</p></section>
+<section class="questions" id="questions"><h2>Question for you</h2><ol><li><p>Deck games now cost as much as lookahead games, so the PR smoke run takes about 6 minutes on CI instead of 4 (its timeout goes from 10 to 15 minutes), and the nightly run drops from 500 to 350 games to stay within 30 minutes. Keep that?</p><span class="about">Picked: Keep it: deck games advance a quarter to 60% more acts and test the player cards on the way. MP.6 #1547 makes the look ahead faster and wins the games back. The other options are a 45-minute nightly timeout with 500 games, or making the look ahead faster before this change..</span></li></ol><a href="https://github.com/macandy13/arkham-companion/pull/1553">Answer on GitHub →</a></section>
+<section class="stop" id="stop-1">
+<header><span class="stop-number">1</span><span class="tag">Play tester</span><h2>Each look ahead plays with a copy of the hand</h2></header>
+<p>With a deck bot, the fork's picks come from a clone of it, which plays its cards first and leaves the rest to the goal bot's greedy picks.</p>
+
+<div class="code"><header><span class="file">packages/play_tester/src/lookahead_bot.ts</span><span>+13 −8</span><a href="https://github.com/macandy13/arkham-companion/pull/1553/files#diff-0db9c6bedda3add3fc80c0138911a0f4b07110d0a4d7c3777c661a65cb42fb3fR91-R108">Open in diff</a></header><pre><code><span class="line removed"><span class="number">88</span><span class="mark">−</span><span class="text"><span class="k">export</span> <span class="k">function</span> outlook(table: <span class="t">PlayTable</span>, step: <span class="t">Step</span>, seed: number): number {</span></span><span class="line added"><span class="number">91</span><span class="mark">+</span><span class="text"><span class="k">export</span> <span class="k">function</span> outlook(table: <span class="t">PlayTable</span>, step: <span class="t">Step</span>, seed: number, deck?: <span class="t">DeckBot</span>): number {</span></span><span class="line context"><span class="number">92</span><span class="mark"> </span><span class="text">  <span class="k">const</span> copy = table.fork();</span></span><span class="line context"><span class="number">93</span><span class="mark"> </span><span class="text">  <span class="k">const</span> before = table.board;</span></span><span class="line context"><span class="number">94</span><span class="mark"> </span><span class="text">  <span class="k">const</span> logged = copy.events.length;</span></span><span class="line context"><span class="number">95</span><span class="mark"> </span><span class="text">  <span class="k">const</span> tried = tryStep(copy, step);</span></span><span class="line context"><span class="number">96</span><span class="mark"> </span><span class="text">  <span class="k">if</span> (tried === <span class="s">'refused'</span>) <span class="k">return</span> <span class="t">Number</span>.<span class="t">NEGATIVE_INFINITY</span>;</span></span><span class="line context"><span class="number">97</span><span class="mark"> </span><span class="text">  <span class="k">if</span> (tried === <span class="s">'broken'</span>) <span class="k">return</span> <span class="t">Number</span>.<span class="t">POSITIVE_INFINITY</span>;</span></span><span class="line context"><span class="number">98</span><span class="mark"> </span><span class="text">  <span class="k">const</span> random = <span class="k">new</span> <span class="t">SeededRandom</span>(seed);</span></span><span class="line highlighted"><span class="number">99</span><span class="mark">+</span><span class="text">  <span class="k">const</span> ahead = deck?.clone();</span></span><span class="line highlighted"><span class="number">100</span><span class="mark">+</span><span class="text">  <span class="k">const</span> pick: <span class="t">StepPicker</span> = ahead ? (fork, r) =&gt; ahead.step(fork, r, greedyStep) : greedyStep;</span></span><span class="line context"><span class="number">101</span><span class="mark"> </span><span class="text">  <span class="k">const</span> turn = before.turn;</span></span><span class="line context"><span class="number">102</span><span class="mark"> </span><span class="text">  <span class="k">for</span> (<span class="k">let</span> played = 0; played &lt; <span class="t">HORIZON</span> &amp;&amp; !over(copy.board); played++) {</span></span><span class="line context"><span class="number">103</span><span class="mark"> </span><span class="text">    <span class="k">if</span> (copy.board.turn !== turn) break;</span></span><span class="line removed"><span class="number">99</span><span class="mark">−</span><span class="text">    <span class="k">const</span> outcome = tryStep(copy, greedyStep(copy, random));</span></span><span class="line added"><span class="number">104</span><span class="mark">+</span><span class="text">    <span class="k">const</span> outcome = tryStep(copy, pick(copy, random));</span></span><span class="line context"><span class="number">105</span><span class="mark"> </span><span class="text">    <span class="k">if</span> (outcome === <span class="s">'broken'</span>) <span class="k">return</span> <span class="t">Number</span>.<span class="t">POSITIVE_INFINITY</span>;</span></span><span class="line context"><span class="number">106</span><span class="mark"> </span><span class="text">    <span class="k">if</span> (outcome === <span class="s">'refused'</span>) break;</span></span><span class="line context"><span class="number">107</span><span class="mark"> </span><span class="text">  }</span></span><span class="line context"><span class="number">108</span><span class="mark"> </span><span class="text">  <span class="k">return</span> progress(before, copy.board, copy.events.slice(logged));</span></span></code></pre></div>
+</section>
+<section class="stop" id="stop-2">
+<header><span class="stop-number">2</span><span class="tag">Play tester</span><h2>The deck bot leaves the rest to a picker, and can be copied</h2></header>
+<p><code>step</code> takes the picker for steps without a card, the goal bot by default. <code>clone</code> copies the decks, hands, cards in play and queued steps.</p>
+
+<div class="code"><header><span class="file">packages/play_tester/src/deck_bot.ts</span><span>+31 −8</span><a href="https://github.com/macandy13/arkham-companion/pull/1553/files#diff-2714ece38cb326994cd6a8cf6fcfdc472119fc9c0ee4fbc9b5e002f2838604a5R92-R135">Open in diff</a></header><pre><code><span class="line context"><span class="number">92</span><span class="mark"> </span><span class="text">  /**</span></span><span class="line removed"><span class="number">90</span><span class="mark">−</span><span class="text"><span class="c">   * The next step on `table`: a queued one, a card's, or the goal bot's. Card effects wait while a</span></span></span><span class="line added"><span class="number">93</span><span class="mark">+</span><span class="text"><span class="c">   * The next step on `table`: a queued one, a card's, or else the one `rest` picks (the goal</span></span></span><span class="line added"><span class="number">94</span><span class="mark">+</span><span class="text"><span class="c">   * bot's, or the lookahead bot's in a deck run: `playRun`). Card effects wait while a</span></span></span><span class="line context"><span class="number">95</span><span class="mark"> </span><span class="text"><span class="c">   * decision is open (an attack of opportunity on the play action, a test), as the table takes no</span></span></span><span class="line context"><span class="number">96</span><span class="mark"> </span><span class="text"><span class="c">   * other command then; the goal bot and the bot's own test answers settle it first.</span></span></span><span class="line context"><span class="number">97</span><span class="mark"> </span><span class="text"><span class="c">   */</span></span></span><span class="line removed"><span class="number">94</span><span class="mark">−</span><span class="text">  step(table: <span class="t">PlayTable</span>, random: <span class="t">SeededRandom</span>): <span class="t">Step</span> {</span></span><span class="line highlighted"><span class="number">98</span><span class="mark">+</span><span class="text">  step(table: <span class="t">PlayTable</span>, random: <span class="t">SeededRandom</span>, rest: <span class="t">StepPicker</span> = goalStep): <span class="t">Step</span> {</span></span><span class="line context"><span class="number">99</span><span class="mark"> </span><span class="text">    this.keepUp(table);</span></span><span class="line context"><span class="number">100</span><span class="mark"> </span><span class="text">    <span class="k">const</span> open = table.state.pending.length &gt; 0;</span></span><span class="line context"><span class="number">101</span><span class="mark"> </span><span class="text">    <span class="k">const</span> [next] = this.queue;</span></span><span class="line context"><span class="number">102</span><span class="mark"> </span><span class="text">    <span class="k">if</span> (next &amp;&amp; (!open || answersOpenDecision(next))) <span class="k">return</span> this.queue.shift()!;</span></span><span class="line context"><span class="number">103</span><span class="mark"> </span><span class="text">    <span class="k">const</span> steps =</span></span><span class="line context"><span class="number">104</span><span class="mark"> </span><span class="text">      (open ? <span class="k">undefined</span> : this.soaked(table)) ??</span></span><span class="line context"><span class="number">105</span><span class="mark"> </span><span class="text">      this.cancelledAttack(table) ??</span></span><span class="line context"><span class="number">106</span><span class="mark"> </span><span class="text">      this.cancelledRevelation(table) ??</span></span><span class="line context"><span class="number">107</span><span class="mark"> </span><span class="text">      this.answeredTest(table, random) ??</span></span><span class="line context"><span class="number">108</span><span class="mark"> </span><span class="text">      this.playedCard(table, random);</span></span><span class="line context"><span class="number">109</span><span class="mark"> </span><span class="text">    <span class="k">if</span> (steps) {</span></span><span class="line context"><span class="number">110</span><span class="mark"> </span><span class="text">      <span class="c">// Only answers come while a decision is open (soaking and card plays wait), and the rest of</span></span></span><span class="line context"><span class="number">111</span><span class="mark"> </span><span class="text">      <span class="c">// one goes before the card effects still waiting for that decision.</span></span></span><span class="line context"><span class="number">112</span><span class="mark"> </span><span class="text">      this.queue.unshift(...steps.slice(1));</span></span><span class="line context"><span class="number">113</span><span class="mark"> </span><span class="text">      <span class="k">return</span> steps[0]!;</span></span><span class="line context"><span class="number">114</span><span class="mark"> </span><span class="text">    }</span></span><span class="line removed"><span class="number">111</span><span class="mark">−</span><span class="text">    <span class="k">return</span> botStep(<span class="s">'goal'</span>, table, random);</span></span><span class="line highlighted"><span class="number">115</span><span class="mark">+</span><span class="text">    <span class="k">return</span> rest(table, random);</span></span><span class="line added"><span class="number">116</span><span class="mark">+</span><span class="text">  }</span></span><span class="line added"><span class="number">117</span><span class="mark">+</span><span class="text"></span></span><span class="line added"><span class="number">118</span><span class="mark">+</span><span class="text">  /**</span></span><span class="line added"><span class="number">119</span><span class="mark">+</span><span class="text"><span class="c">   * A copy that plays on independently: the same decks, hands, cards in play and queued steps. A</span></span></span><span class="line added"><span class="number">120</span><span class="mark">+</span><span class="text"><span class="c">   * look ahead plays its fork with one (`outlook`), so it plans with the hand without spending it.</span></span></span><span class="line added"><span class="number">121</span><span class="mark">+</span><span class="text"><span class="c">   */</span></span></span><span class="line added"><span class="number">122</span><span class="mark">+</span><span class="text">  clone(): <span class="t">DeckBot</span> {</span></span><span class="line added"><span class="number">123</span><span class="mark">+</span><span class="text">    <span class="k">const</span> copy = <span class="k">new</span> <span class="t">DeckBot</span>(<span class="k">new</span> <span class="t">Map</span>());</span></span><span class="line added"><span class="number">124</span><span class="mark">+</span><span class="text">    <span class="k">for</span> (<span class="k">const</span> [name, seat] of this.seats)</span></span><span class="line added"><span class="number">125</span><span class="mark">+</span><span class="text">      copy.seats.set(name, {</span></span><span class="line added"><span class="number">126</span><span class="mark">+</span><span class="text">        ...seat,</span></span><span class="line added"><span class="number">127</span><span class="mark">+</span><span class="text">        deck: [...seat.deck],</span></span><span class="line added"><span class="number">128</span><span class="mark">+</span><span class="text">        hand: [...seat.hand],</span></span><span class="line added"><span class="number">129</span><span class="mark">+</span><span class="text">        inPlay: seat.inPlay.map((card) =&gt; ({ ...card })),</span></span><span class="line added"><span class="number">130</span><span class="mark">+</span><span class="text">      });</span></span><span class="line added"><span class="number">131</span><span class="mark">+</span><span class="text">    copy.queue.push(...this.queue);</span></span><span class="line added"><span class="number">132</span><span class="mark">+</span><span class="text">    copy.round = this.round;</span></span><span class="line added"><span class="number">133</span><span class="mark">+</span><span class="text">    copy.turn = { ...this.turn };</span></span><span class="line added"><span class="number">134</span><span class="mark">+</span><span class="text">    <span class="k">return</span> copy;</span></span><span class="line context"><span class="number">135</span><span class="mark"> </span><span class="text">  }</span></span></code></pre></div>
+</section>
+<section class="stop" id="stop-3">
+<header><span class="stop-number">3</span><span class="tag">Play tester</span><h2>Deck runs look ahead</h2></header>
+<p>A deck run's picker is the lookahead bot with the run's deck bot.</p>
+
+<div class="code"><header><span class="file">packages/play_tester/src/play_run.ts</span><span>+4 −1</span><a href="https://github.com/macandy13/arkham-companion/pull/1553/files#diff-08b27ff287a4129ede5d1ef5da66c401445261b638093819da6fc29147187776R125-R127">Open in diff</a></header><pre><code><span class="line removed"><span class="number">124</span><span class="mark">−</span><span class="text">    <span class="k">const</span> step = deck ? deck.step(table, random) : botStep(run.bot, table, random);</span></span><span class="line added"><span class="number">125</span><span class="mark">+</span><span class="text">    <span class="k">const</span> step = deck</span></span><span class="line highlighted"><span class="number">126</span><span class="mark">+</span><span class="text">      ? deck.step(table, random, (now, r) =&gt; lookaheadStep(now, r, deck))</span></span><span class="line added"><span class="number">127</span><span class="mark">+</span><span class="text">      : botStep(run.bot, table, random);</span></span></code></pre></div>
+</section>
+<section class="evidence" id="evidence"><h2>How we know it works</h2><ul><li><p>On 210 games with real investigators (seeds 5 and 9), deck games that look ahead reach about as many resolutions as the lookahead bot without cards, and advance 60% more acts than it (a quarter more than the deck bot over the goal bot).</p><pre class="example"><code>deck over goal:       res 11/210  acts 0.57  ~0.1 s/game
+lookahead, no cards:  res 39/210  acts 0.43  ~1.2 s/game
+deck over lookahead:  res 37/210  acts 0.70  ~1.2 s/game</code></pre></li><li><p>A look ahead counts the clue that Working a Hunch in hand would discover.</p><p class="test">Checked by <code>packages/play_tester/src/lookahead_bot.test.ts › a look ahead with the deck bot's hand › scores the move to the study by the clue her Working a Hunch discovers there</code></p></li><li><p>A look ahead leaves the real hand as it was.</p><p class="test">Checked by <code>packages/play_tester/src/lookahead_bot.test.ts › a look ahead with the deck bot's hand › leaves her hand as it was, so she still plays Working a Hunch once in the study</code></p></li><li><p>The PR smoke run passes with no finding, in 7.5 minutes locally.</p><pre class="example"><code>pnpm playtest --games 100 --seed 1
+<span class="t">Ends</span>: deck: eliminated 22, resolution 3; lookahead: eliminated 44, resolution 17; goal: eliminated 8; chaos: eliminated 4; random: eliminated 2
+<span class="t">Findings</span>: none
+real 7m30s</code></pre></li></ul></section>
+<section class="done"><p>That's the whole change.</p><a href="https://github.com/macandy13/arkham-companion/pull/1553/files">Review on GitHub</a></section>
+<details><summary>Not on the tour</summary><ul><li><code>.github/workflows/play_tester.yml</code>: the nightly default is 350 games; <code>ci.yml</code>: the smoke job may take 15 minutes.</li><li><code>StepPicker</code> in steps.ts names how a bot picks its next step.</li><li><code>docs/architecture/play-tester.md</code> describes deck runs, the clone and the measurements.</li></ul></details>
+</main>
+<script>
+document.querySelectorAll('figure[data-variants]').forEach((figure) => {
+  const variants = JSON.parse(figure.dataset.variants);
+  const state = { when: 'after', device: variants[0].device };
+  const frame = figure.querySelector('.frame');
+  const show = () => {
+    const variant = variants.find((v) => v.device === state.device);
+    const src = variant[state.when];
+    frame.classList.toggle('phone', state.device === 'phone');
+    frame.innerHTML = src
+      ? '<img alt="' + state.device + ', ' + state.when + '" src="' + src + '">'
+      : '<p class="missing">' + (state.when === 'before' ? 'New in this PR' : 'Removed in this PR') + '</p>';
+    figure.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === state.when || b.value === state.device)));
+  };
+  figure.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    state[b.name] = b.value;
+    show();
+  }));
+  show();
+});
+const dots = [...document.querySelectorAll('nav a[data-stop]')];
+const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+  if (entry.isIntersecting) dots.forEach((d) => d.classList.toggle('on', d.dataset.stop === entry.target.id));
+}), { rootMargin: '-40% 0px -55% 0px' });
+document.querySelectorAll('.stop').forEach((stop) => seen.observe(stop));
+</script>
+</body>
+</html>
