@@ -25,7 +25,7 @@ describe('buildCardTexts', () => {
   });
 
   it('leaves out a card that prints no text, and an entry without a code', () => {
-    expect(buildCardTexts([{ code: '9202', text: '' }, { text: 'No code.' }])).toEqual({});
+    expect(buildCardTexts([{ code: 'textless_card', text: '' }, { text: 'No code.' }])).toEqual({});
   });
 
   it('rejects non-array input', () => {
@@ -42,7 +42,7 @@ describe('cardTextsOf', () => {
 
   it('finds the texts of a card by its code, and nothing for a card without them', () => {
     expect(cardTextsOf(catalog, toCardCode('9201'))).toEqual({ text: 'Front words.' });
-    expect(cardTextsOf(catalog, toCardCode('9203'))).toBeUndefined();
+    expect(cardTextsOf(catalog, toCardCode('uncatalogued_card'))).toBeUndefined();
   });
 
   it('finds nothing in a catalog cached before the app kept card texts', () => {
