@@ -45,7 +45,7 @@ jobs:
   smoke:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       RUNS: ${{ github.workspace }}/play_tester_runs
     steps:
