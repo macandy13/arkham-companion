@@ -127,9 +127,9 @@ details ul { padding-left: 20px; margin: 12px 0 0; display: grid; gap: 6px; font
 <main>
 <nav aria-label="Tour"><span class="number">#1555</span><ol><li><a class="question" href="#questions" aria-label="Questions">?</a></li><li><a href="#stop-1" data-stop="stop-1">1</a></li><li><a href="#stop-2" data-stop="stop-2">2</a></li><li><a class="evidence" href="#evidence" aria-label="How we know it works">✓</a></li></ol></nav>
 <header>
-<p class="kicker">feat(engine) · ME.30c2 · as of 3409bc5</p>
+<p class="kicker">feat(engine) · ME.30c2 · as of 05bcd25</p>
 <h1>Let a card hold the agenda's advance by doom until the end of the phase</h1>
-<p class="meta"><span>2 stops</span><span>1 question</span><span>19 of 162 changed lines on the tour</span></p>
+<p class="meta"><span>2 stops</span><span>1 question</span><span>19 of 163 changed lines on the tour</span></p>
 </header>
 <section class="lead"><h2>The problem</h2><p>When the players play Mystifying Song as the agenda would advance, the agenda must not advance by doom for the rest of the phase. The app could only answer yes or no, and a card asking for another threshold check in the same phase would ask again.</p></section>
 <section class="lead"><h2>What changes</h2><p>The doom-threshold question gets a third answer. It sets a hold in the game state that keeps every threshold check in this phase silent; the hold is cleared as the phase changes, so the first check after it asks as usual. An effect that advances the agenda directly still does, since the card only stops the advance by doom.</p></section>
