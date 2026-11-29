@@ -3,15 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { assertNever } from '@arkham/util';
 import {
   type BoardView,
+  type CardFaceView,
   connectLocations,
   disconnectLocations,
-  type InvestigatorId,
   type LocationView,
   revealLocation,
   takeOneClue,
 } from '@arkham/engine';
 import { DetailsDialog, useDecisionHost } from '../screens/DetailsDialog';
-import { AttachedCards } from '../screens/AttachedCards';
+import { AttachedCards, AttachedCardZoom, useAttachCard } from '../screens/AttachedCards';
 import {
   ActionButton,
   ActionGroup,
@@ -24,7 +24,7 @@ import { SplitAction } from '../screens/SplitAction';
 import { useDismiss } from '../screens/useDismiss';
 import type { ClueSpend, GameActions } from '../state/gameActions';
 import { CardPatterns } from './CardPatterns';
-import { LocationTile } from './LocationTile';
+import { LocationTile, type SlipActions } from './LocationTile';
 import { drawingBox, viewBoxOf } from './mapLayout';
 import { usePlay } from '../screens/PlayContext';
 
@@ -58,6 +58,7 @@ export function LocationDetails({
       onClose={onClose}
     >
       <LocationValues location={location} />
+      <AttachedCards board={board} host={location.id} />
       <LocationPage board={board} location={location} onLeave={onClose} onTest={hosted.host} />
     </DetailsDialog>
   );
@@ -108,9 +109,9 @@ export function LocationContent({
     <>
       <h2 id={titleId}>{location.name}</h2>
       {around ? (
-        around(<LocationCard board={board} location={location} />)
+        around(<InteractiveLocationCard board={board} location={location} />)
       ) : (
-        <LocationCard board={board} location={location} />
+        <InteractiveLocationCard board={board} location={location} />
       )}
       <p>
         {location.revealed
@@ -123,9 +124,8 @@ export function LocationContent({
 }
 
 /**
- * The parts of a location both the details and the location mode show: who is there
- * (investigators and enemies), the cards attached to it, with Discard and Attach a card
- * (`AttachedCards`), and under them one row of what the
+ * The parts of a location both the details and the location mode show: where a move from it goes
+ * (`Connections`), and under it one row of what the
  * investigator whose turn it is can do there (`locationActions`) and the actions the location's
  * card offers them (`CardActions`, such as the Parlor's Resign), and Reveal for an unrevealed one,
  * as a card can tell the players to (its clues and doom change in its tile's − / + bubble,
@@ -236,9 +236,7 @@ function LocationPage({
 
   return (
     <>
-      <Here board={board} location={location} />
       <Connections board={board} location={location} />
-      <AttachedCards board={board} host={location.id} />
       <footer>
         {pills.length > 0 && <ActionGroup title={t('location.actions')}>{pills}</ActionGroup>}
         {dialog}
@@ -412,7 +410,8 @@ function locationActions(
 /**
  * The location drawn as its card, the same drawing as its tile on the map (with its pieces, but
  * no details button), at the size of a zoomed card. It is one image to assistive technology,
- * since the text around it says what it shows.
+ * since the text around it says what it shows. The details dialog wraps it in the button that
+ * zooms it, and fans the attached cards beside it (`AttachedCards`).
  */
 function LocationCard({ board, location }: { board: BoardView; location: LocationView }) {
   const { t } = useTranslation();
@@ -422,12 +421,70 @@ function LocationCard({ board, location }: { board: BoardView; location: Locatio
       aria-label={t('location.card', { name: location.name })}
       viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }]))}
     >
+      <LocationDrawing board={board} location={location} />
+    </svg>
+  );
+}
+
+/**
+ * The location's card in the phone's location mode, where the page has little room: its slips
+ * name the attached cards and open them, and a + after the last attaches one (`SlipActions`), in
+ * place of the fan the details dialog shows, so the card keeps the room. A group, since its slips
+ * are buttons.
+ */
+function InteractiveLocationCard({
+  board,
+  location,
+}: {
+  board: BoardView;
+  location: LocationView;
+}) {
+  const { t } = useTranslation();
+  const { busy } = usePlay();
+  const [zoomed, setZoomed] = useState<CardFaceView>();
+  const attach = useAttachCard(board, location.id);
+  const slipActions: SlipActions = {
+    onOpen: setZoomed,
+    ...(attach.open ? { onAttach: attach.open } : {}),
+    disabled: busy,
+  };
+  // The dialogs follow the drawing: HTML inside an SVG needs a foreignObject.
+  return (
+    <>
+      <svg
+        role="group"
+        aria-label={t('location.card', { name: location.name })}
+        viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }]))}
+      >
+        <LocationDrawing board={board} location={location} slipActions={slipActions} />
+      </svg>
+      {zoomed && (
+        <AttachedCardZoom board={board} card={zoomed} onClose={() => setZoomed(undefined)} />
+      )}
+      {attach.dialog}
+    </>
+  );
+}
+
+/** The inside of a location's card: its tile at the origin with the pieces and attached cards on it. */
+function LocationDrawing({
+  board,
+  location,
+  slipActions,
+}: {
+  board: BoardView;
+  location: LocationView;
+  slipActions?: SlipActions;
+}) {
+  return (
+    <>
       <defs>
         <CardPatterns />
       </defs>
       <LocationTile
         location={location}
         attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
+        {...(slipActions ? { slipActions } : {})}
         enemies={board.enemiesAt(location.id)}
         investigators={board.investigatorsAt(location.id)}
         turnOrder={board}
@@ -435,39 +492,6 @@ function LocationCard({ board, location }: { board: BoardView; location: Locatio
         x={0}
         y={0}
       />
-    </svg>
-  );
-}
-
-/**
- * Who is at the location: its investigators, then its enemies, each enemy with whom it is
- * engaged; a line saying no one is there otherwise.
- */
-function Here({ board, location }: { board: BoardView; location: LocationView }) {
-  const { t } = useTranslation();
-  const titleId = useId();
-  const investigators = board.investigatorsAt(location.id);
-  const enemies = board.enemiesAt(location.id);
-  const nameOf = (id: InvestigatorId) => board.investigator(id).name;
-  return (
-    <section aria-labelledby={titleId}>
-      <h3 id={titleId}>{t('location.here')}</h3>
-      {investigators.length + enemies.length === 0 ? (
-        <p>{t('location.nobody')}</p>
-      ) : (
-        <ul>
-          {investigators.map(({ id, name }) => (
-            <li key={id}>{name}</li>
-          ))}
-          {enemies.map(({ id, name, engagedWith }) => (
-            <li key={id}>
-              {engagedWith === undefined
-                ? name
-                : t('location.engagedWith', { enemy: name, investigator: nameOf(engagedWith) })}
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    </>
   );
 }

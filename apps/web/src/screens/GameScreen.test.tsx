@@ -913,7 +913,7 @@ describe('GameScreen on a phone held upright', () => {
 
     expect(board()?.getAttribute('data-view')).toBe('map');
     const study = screen.getByRole('region', { name: 'Study' });
-    expect(within(study).getByRole('img', { name: 'The card of Study' })).toBeTruthy();
+    expect(within(study).getByRole('group', { name: 'The card of Study' })).toBeTruthy();
     expect(document.activeElement).toBe(study);
     expect(screen.queryByRole('dialog', { name: 'Study' })).toBeNull();
     expect(screen.queryByRole('figure', { name: 'Study' })).toBeNull();

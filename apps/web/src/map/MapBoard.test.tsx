@@ -1446,7 +1446,7 @@ describe('MapBoard', () => {
       expect(details('hallway')).toBeTruthy();
     });
 
-    it('shows the shroud, the clues and who is there', () => {
+    it('shows the shroud and the clues', () => {
       const table = aldersTurn();
       render(
         <PlayingOn table={table}>
@@ -1463,11 +1463,6 @@ describe('MapBoard', () => {
       expect(texts('term')).toEqual(['Shroud', 'Clues']);
       // The blank study prints no clue value; its 2 clues were put on it by hand.
       expect(texts('definition')).toEqual(['2', '2 / 0']);
-      expect(
-        within(within(details('study')).getByRole('region', { name: 'Here' }))
-          .getAllByRole('listitem')
-          .map((item) => item.textContent),
-      ).toEqual(['alder', 'ghoul, engaged with alder']);
     });
 
     it('draws the card and names the cards attached to the study', () => {

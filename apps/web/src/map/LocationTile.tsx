@@ -91,6 +91,7 @@ export function LocationTile({
   investigators,
   turnOrder,
   attached,
+  slipActions,
   dragOf,
   onOpen,
   onDoubleTap,
@@ -99,8 +100,10 @@ export function LocationTile({
   y,
 }: {
   location: LocationView;
-  /** The cards attached to the location (`BoardView.cardsIn`), each drawn by its picture. */
+  /** The cards attached to the location (`BoardView.cardsIn`), each named on a slip. */
   attached: readonly CardFaceView[];
+  /** What a tap on a slip does where the tile is the location's card (`AttachedSlips`). */
+  slipActions?: SlipActions;
   enemies: readonly MapEnemyView[];
   investigators: readonly InvestigatorView[];
   turnOrder: TurnOrder;
@@ -199,7 +202,7 @@ export function LocationTile({
       </g>
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
-      <AttachedSlips cards={attached} />
+      <AttachedSlips cards={attached} {...(slipActions ? { actions: slipActions } : {})} />
       {location.revealed && location.printedActions && (
         <PrintedActions actions={location.printedActions} />
       )}
@@ -415,21 +418,67 @@ function PrintedActions({ actions }: { actions: readonly PrintedActionView[] }) 
 }
 
 /**
+ * What the slips on a location's card do in its details (`LocationCard`): `onOpen` opens an
+ * attached card to read and adjust, `onAttach` attaches one the players attached at the table
+ * (absent when no player card attaches to a location), both off while `disabled`.
+ */
+export interface SlipActions {
+  onOpen: (card: CardFaceView) => void;
+  onAttach?: () => void;
+  disabled: boolean;
+}
+
+/**
  * The cards attached to the location, one slip each stacked up from the tile's foot, the first at
  * the bottom: a bar in the card type's colour and the card's name, so the players see what lies on
- * the location without opening it. A tap on the tile opens its details, which fan the cards.
+ * the location without opening it. On the map a tap on the tile opens its details; there, with
+ * `actions`, each slip is a button that opens its card, and a small + after the last one attaches
+ * a card, so the details need no fan of their own.
  */
-function AttachedSlips({ cards }: { cards: readonly CardFaceView[] }) {
+function AttachedSlips({
+  cards,
+  actions,
+}: {
+  cards: readonly CardFaceView[];
+  actions?: SlipActions;
+}) {
   const { t } = useTranslation();
-  if (cards.length === 0) return null;
+  const attach = actions?.onAttach;
+  // The + takes two slips' height, so a finger finds it on the small card.
+  const count = cards.length + (attach ? 2 : 0);
+  if (count === 0) return null;
   return (
-    <foreignObject {...slipsBox(cards.length)}>
+    <foreignObject {...slipsBox(count)}>
       <ul data-part="attached" aria-label={t('attached.title')}>
         {cards.map((card) => (
           <li key={card.id} data-type={card.type}>
-            {card.name}
+            {actions ? (
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-label={t('cardZoom.open', { name: card.name })}
+                disabled={actions.disabled}
+                onClick={() => actions.onOpen(card)}
+              >
+                {card.name}
+              </button>
+            ) : (
+              card.name
+            )}
           </li>
         ))}
+        {attach && (
+          <li data-part="attach">
+            <button
+              type="button"
+              data-icon="add"
+              aria-haspopup="dialog"
+              aria-label={t('attached.attach')}
+              disabled={actions.disabled}
+              onClick={attach}
+            />
+          </li>
+        )}
       </ul>
     </foreignObject>
   );
