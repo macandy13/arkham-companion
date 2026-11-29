@@ -403,6 +403,8 @@ function clearBelow(x: number, y: number): number {
  * engaged with no one down the right edge (`sideSlots`), so both sides leave the shroud and clue
  * discs free. The map shows an engagement by the row alone, as the threat area shows it in full.
  * An enemy whose investigator is not among `investigators` counts as engaged with no one.
+ * The row beside a pawn is not checked against the discs or the right side: three engaged enemies
+ * fit beside one investigator, a fourth reaches the right edge, which one location rarely needs.
  */
 export function piecesOnTile(
   investigators: readonly InvestigatorView[],
