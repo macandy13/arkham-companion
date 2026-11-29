@@ -1,4 +1,5 @@
 import {
+  direct,
   you,
   advanceAct,
   afterAttacking,
@@ -558,8 +559,7 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
           {
             id: 'wounds',
             label: `${cosmicEvils}.wounds`,
-            // Direct: the engine puts damage and horror on the investigator, never on assets.
-            effects: [takeDamageAndHorror({ damage: 1, horror: 1 }), gainSurge()],
+            effects: [direct(takeDamageAndHorror({ damage: 1, horror: 1 })), gainSurge()],
           },
         ]),
       ),
@@ -664,7 +664,7 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
       // Direct damage stays on each investigator; each ally there takes its own, which the players place.
       atEndOfPhase(
         'investigation',
-        takeDamage(1, eachInvestigator({ at: thisLocation() })),
+        direct(takeDamage(1, eachInvestigator({ at: thisLocation() }))),
         dealDamageTo(eachEnemy({ at: thisLocation(), withoutTrait: trait('Elite') }), 1),
       ),
     ],

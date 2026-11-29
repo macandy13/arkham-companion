@@ -1,4 +1,5 @@
 import { CATALOG_FORMAT, type CatalogFetchResult, type FetchFn } from './catalog';
+import { buildCardTexts } from './card_text_parsing';
 import { buildInvestigatorCatalog } from './investigator_parsing';
 import { normalisePacks } from './pack_parsing';
 import { buildReferencePictures, buildReferences } from './references';
@@ -8,6 +9,7 @@ import { buildWeaknesses } from './weakness_parsing';
  * Fetches packs and all cards from `host` (an ArkhamDB base URL) and builds the catalog.
  * With `ifModifiedSince`, a 304 on the (large) cards request short-circuits to `notModified`.
  * Packs are requested first because they supply cycle and chapter for every investigator.
+ * `encounter=1` asks for the encounter cards too, whose game text the card details print.
  */
 export async function fetchCatalog(
   host: string,
@@ -19,7 +21,7 @@ export async function fetchCatalog(
   const packs = normalisePacks(await packsResponse.json());
 
   const cardsResponse = await fetchFn(
-    `${host}/api/public/cards/`,
+    `${host}/api/public/cards/?encounter=1`,
     ifModifiedSince ? { headers: { 'If-Modified-Since': ifModifiedSince } } : undefined,
   );
   if (cardsResponse.status === 304) return { status: 'notModified' };
@@ -29,6 +31,7 @@ export async function fetchCatalog(
   const references = buildReferences(rawCards);
   const referencePictures = buildReferencePictures(rawCards);
   const weaknesses = buildWeaknesses(rawCards);
+  const cardTexts = buildCardTexts(rawCards);
   const lastModified = cardsResponse.headers.get('Last-Modified') ?? undefined;
   return {
     status: 'ok',
@@ -39,6 +42,7 @@ export async function fetchCatalog(
       references,
       referencePictures,
       weaknesses,
+      cardTexts,
       lastModified,
     },
   };

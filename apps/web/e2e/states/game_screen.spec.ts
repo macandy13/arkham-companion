@@ -20,6 +20,7 @@ import {
   twoMapsExport,
 } from '../fixtures/saved_games';
 import { dragTo } from '../fixtures/drag';
+import { takeTheWounds } from '../fixtures/wounds';
 
 // Corner cases of the game screen, on the tablet and the phone, checked by what the page holds:
 // a picture of each would add a golden for little a review learns from it (coding guidelines §3).
@@ -495,6 +496,7 @@ test('the refusal toast after Roland Banks is dragged from the Attic to the Cell
   const roland = (location: string) =>
     house.getByRole('group', { name: location }).getByRole('img', { name: 'Roland Banks' });
   await dragTo(page, roland('Hallway'), house.getByRole('group', { name: 'Attic' }));
+  await takeTheWounds(page, 'Attic');
 
   await dragTo(page, roland('Attic'), house.getByRole('group', { name: 'Cellar' }));
 

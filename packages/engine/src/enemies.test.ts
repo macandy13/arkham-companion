@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  direct,
   afterEntering,
   apply,
   atLocation,
@@ -904,7 +905,7 @@ describe('SwapPlaces', () => {
 
   it('lets alice take 1 horror from the attic, which she enters by the swap', () => {
     const horrorAttic = blankLocation('horror_attic', {
-      abilities: [afterEntering(takeHorror(1))],
+      abilities: [afterEntering(direct(takeHorror(1)))],
     });
     const { context, state } = newGame()
       .withLocation(hall, hallCard, { revealed: true })

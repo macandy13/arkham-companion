@@ -214,6 +214,7 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 7', () => {
     expect(table.nextPhase()).toMatchObject({ round: 5, phase: 'mythos' });
     table.resolveRevelation(byName('Grasping Hands'));
     table.answer(byName('Grasping Hands'), 'fail');
+    table.takeWounds(roland);
     table.nextPhase();
     table.resolveRevelation(byName('Ancient Evils'));
     expect(table.board.agenda).toMatchObject({ name: 'The Ritual Begins', doom: 2 });
@@ -294,6 +295,7 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 7', () => {
     table.nextPhase();
     table.resolveRevelation(byName('Grasping Hands'));
     table.answer(byName('Grasping Hands'), 'fail');
+    table.takeWounds(roland);
     table.nextPhase();
     table.resolveRevelation(byName('Rotting Remains'));
     table.answer(byName('Rotting Remains'), 'pass');

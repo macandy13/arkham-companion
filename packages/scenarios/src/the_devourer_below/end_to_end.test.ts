@@ -220,6 +220,7 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 9', () => {
     expect(table.nextPhase()).toEqual({ round: 2, phase: 'mythos', step: 'drawEncounterCard' });
     table.resolveRevelation(byName('Offer of Power'));
     table.play(answer(OFFER_OF_POWER_DECISION, 'horror'));
+    table.takeWounds(roland);
     expect(table.nextPhase()).toEqual({ round: 2, phase: 'mythos', step: 'drawEncounterCard' });
     table.resolveRevelation(byName('Frozen in Fear'));
     expect(table.board.investigator(roland)).toMatchObject({ horror: 2 });
@@ -236,6 +237,7 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 9', () => {
     table.moveTo(roland, mainPath);
     table.moveTo(roland, unhallowedGround);
     table.answer(unhallowedGround, 'fail');
+    table.takeWounds(roland);
     table.investigate(roland);
     table.endTurn(roland);
     table.startTurn(daisy);
@@ -274,6 +276,7 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 9', () => {
     expect(table.board.enemy(byName(priest))).toMatchObject({ engagedWith: roland });
     table.resolveRevelation(byName('Grasping Hands'));
     table.answer(byName('Grasping Hands'), 'fail');
+    table.takeWounds(daisy);
     expect(table.board.investigator(daisy)).toMatchObject({ damage: 1 });
 
     // Round 3 – Roland slips away from the Priest, whose fight and evade 4 The

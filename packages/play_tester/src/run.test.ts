@@ -24,6 +24,16 @@ describe('the runs of a seed', () => {
     expect(wild).toBeLessThan(0.3);
   });
 
+  it('plays Hard and Expert in about one run in five', () => {
+    const difficulties = runsFrom(7, 400).map(({ difficulty }) => difficulty);
+    const hardOrExpert =
+      difficulties.filter((difficulty) => difficulty === 'hard' || difficulty === 'expert').length /
+      difficulties.length;
+
+    expect(hardOrExpert).toBeGreaterThan(0.1);
+    expect(hardOrExpert).toBeLessThan(0.3);
+  });
+
   it('draws the same runs from the same seed', () => {
     expect(runsFrom(7, 3)).toEqual(runsFrom(7, 3));
   });

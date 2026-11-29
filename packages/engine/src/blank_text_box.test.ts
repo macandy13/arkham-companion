@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  direct,
   atEndOfTurn,
   atLocation,
   blankEnemy,
@@ -27,7 +28,7 @@ const hall = instanceId('hall');
 const curse = instanceId('curse');
 
 /** A card action of the curse: the investigator who takes it takes 1 horror. */
-const scareAction: CardAction = { effects: [takeHorror(1)] };
+const scareAction: CardAction = { effects: [direct(takeHorror(1))] };
 
 /**
  * A Terror like Frozen in Fear with all of a treachery's text: alice's first move each round costs
@@ -39,7 +40,7 @@ const curseCard = blankTreachery('curse', {
     { value: 'actionCost', of: 'threatArea', actions: ['move'], first: 'eachRound', by: 1 },
   ],
   restrictions: [{ cannot: ['spend'], what: 'clues', who: 'threatArea' }],
-  abilities: [atEndOfTurn(takeHorror(1))],
+  abilities: [atEndOfTurn(direct(takeHorror(1)))],
   actions: [scareAction],
 });
 

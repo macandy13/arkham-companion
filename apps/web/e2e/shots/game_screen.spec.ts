@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import {
   cluesToShareExport,
   extraplanarVisionsExport,
+  fogOnHallwayExport,
   ghoulPriestInCellarExport,
   midnightMasksStartedExport,
   rolandHurtExport,
@@ -163,6 +164,39 @@ test('the Ghoul Priest in the Cellar, its token cut from the card art', async ({
   const cellar = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Cellar' });
   const priest = cellar.getByRole('img', { name: /^Ghoul Priest/ });
   await expect(priest.locator('[data-part="avatar"]')).toHaveAttribute('data-picture', 'shown');
+});
+
+test('Obscuring Fog attached to the Hallway, its card peeking out at the tile’s edge', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Fog in the Hallway', fogOnHallwayExport('Fog in the Hallway'));
+
+  const hallway = page
+    .getByRole('figure', { name: 'House' })
+    .getByRole('group', { name: 'Hallway' });
+  await expect(hallway.getByRole('img', { name: 'Attached: Obscuring Fog' })).toHaveAttribute(
+    'data-picture',
+    'shown',
+  );
+});
+
+test('Obscuring Fog read from the Hallway’s details, its game text printed on its card', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Fog in the Hallway', fogOnHallwayExport('Fog in the Hallway'));
+  await page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Hallway' }).click();
+  // A dialog on a tablet, the location mode in place of the map on a phone.
+  const details = page
+    .getByRole('dialog', { name: 'Hallway' })
+    .or(page.getByRole('region', { name: 'Hallway' }));
+
+  await details.getByRole('button', { name: 'Read Obscuring Fog' }).click();
+
+  await expect(
+    page
+      .getByRole('dialog', { name: 'Obscuring Fog' })
+      .getByText('Mock text for the screenshots, not the printed card.'),
+  ).toBeVisible();
 });
 
 test('the house map in the Night and brass card style', async ({ page }) => {

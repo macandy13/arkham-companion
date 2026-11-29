@@ -1,4 +1,5 @@
 import type { CardCode } from './card_code';
+import type { CardTexts } from './card_texts';
 import type { InvestigatorDef } from './investigators';
 import type { PackDef } from './packs';
 import type { ReferencePictures, ReferenceTexts } from './references';
@@ -32,6 +33,11 @@ export interface CardCatalog {
    * the app read them, until its next refresh.
    */
   weaknesses?: WeaknessDef[];
+  /**
+   * The game text of every card that prints any, by card code (`buildCardTexts`), for the card
+   * details; absent in a catalog cached before the app read them, until its next refresh.
+   */
+  cardTexts?: Record<CardCode, CardTexts>;
   /** `Last-Modified` of the cards response; sent back as `If-Modified-Since` on refresh. */
   lastModified?: string;
 }
@@ -58,10 +64,11 @@ export function printedInvestigatorOf(
 /**
  * The catalog's current shape. Raise it whenever the catalog gains data an older cached copy
  * lacks (2: the investigators' traits, ability and flavour texts), or an older copy may hold the
- * wrong data (3: languages without a host of their own cached English cards; 4: the weaknesses), so
+ * wrong data (3: languages without a host of their own cached English cards; 4: the weaknesses; 5: the
+ * encounter cards and every card's game text), so
  * the app fetches it in full once instead of revalidating the old copy.
  */
-export const CATALOG_FORMAT = 4;
+export const CATALOG_FORMAT = 5;
 
 /** Result of a refresh: `notModified` means the cached catalog is still current. */
 export type CatalogFetchResult = { status: 'notModified' } | { status: 'ok'; catalog: CardCatalog };

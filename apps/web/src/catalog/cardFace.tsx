@@ -11,9 +11,10 @@ import './card_face.css';
 /**
  * A card's face as a dialog shows it (`CardDialog`, `CardZoom`, `TreacheryCard`): a `CardFaceView`
  * without the instance it is in play, so a card that is none (the scenario reference card, which
- * the game keeps as `BoardView.reference`) shows the same way.
+ * the game keeps as `BoardView.reference`) shows the same way. Such a card may have no `code` to
+ * look its text up by either (the reference card's texts come with its rows).
  */
-export type ShownCard = Omit<CardFaceView, 'id'>;
+export type ShownCard = Omit<CardFaceView, 'id' | 'code'> & Partial<Pick<CardFaceView, 'code'>>;
 
 /**
  * How many SVG user units of a drawing a unit of a card scan is: card faces are drawn in scan

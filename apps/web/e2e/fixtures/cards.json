@@ -68,5 +68,14 @@
     "health": 2,
     "enemy_damage": 1,
     "enemy_horror": 1
+  },
+  {
+    "code": "01168",
+    "name": "Obscuring Fog",
+    "type_code": "treachery",
+    "pack_code": "core",
+    "encounter_code": "the_gathering",
+    "traits": "Hazard.",
+    "text": "Mock text for the screenshots, not the printed card.\n<b>Forced</b> - A mock ability with [action] and [[Hazard]]."
   }
 ]

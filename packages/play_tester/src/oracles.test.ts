@@ -7,6 +7,7 @@ import {
   blankEnemy,
   blankLocation,
   eachInvestigator,
+  direct,
   engagedWith,
   fixed,
   instanceId,
@@ -371,7 +372,7 @@ describe('moving the hunters', () => {
 
   it('accepts a hunter staying when the game ends as the investigation phase does', () => {
     const burningStudy = blankLocation('study', {
-      abilities: [atEndOfPhase('investigation', takeDamage(1, eachInvestigator()))],
+      abilities: [atEndOfPhase('investigation', direct(takeDamage(1, eachInvestigator())))],
     });
     const table = afterTurns(
       newGame()
@@ -392,7 +393,10 @@ describe('moving the hunters', () => {
   it('accepts an aloof hunter leaving an investigator the end of the investigation phase defeats', () => {
     const burningStudy = blankLocation('study', {
       abilities: [
-        atEndOfPhase('investigation', takeDamage(1, eachInvestigator({ at: { ref: 'self' } }))),
+        atEndOfPhase(
+          'investigation',
+          direct(takeDamage(1, eachInvestigator({ at: { ref: 'self' } }))),
+        ),
       ],
     });
     const table = afterTurns(
@@ -421,7 +425,10 @@ describe('moving the hunters', () => {
     const carol = investigatorId('carol');
     const burningStudy = blankLocation('study', {
       abilities: [
-        atEndOfPhase('investigation', takeDamage(1, eachInvestigator({ at: { ref: 'self' } }))),
+        atEndOfPhase(
+          'investigation',
+          direct(takeDamage(1, eachInvestigator({ at: { ref: 'self' } }))),
+        ),
       ],
     });
     const table = afterTurns(

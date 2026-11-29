@@ -24,6 +24,7 @@ import {
   resolveRevelation,
   runFrom,
   stateAfter,
+  takeWounds,
 } from '@arkham/engine/test/utils';
 import {
   DISSONANCE_DECISION,
@@ -249,7 +250,9 @@ describe('Queen of Ash card abilities', () => {
     };
 
     it('gives alice, not bob in the culvert, 1 horror in Flooded Crypt', () => {
-      const { state, bob } = aliceEndsHerTurnIn(QUEEN_OF_ASH_CODES.floodedCrypt);
+      const { context, state: ended, bob } = aliceEndsHerTurnIn(QUEEN_OF_ASH_CODES.floodedCrypt);
+
+      const state = stateAfter(context, ended, takeWounds('sewer_tunnel', 'alice'));
 
       expect([alice, bob].map((id) => requireInvestigator(state, id).sanity.horror)).toEqual([
         1, 0,
@@ -450,9 +453,9 @@ describe('Queen of Ash card abilities', () => {
 
   describe('Putrid Vapors', () => {
     it.each([
-      { result: 'pass', horror: 0 },
-      { result: 'fail', horror: 1 },
-    ])('tests agility (3); a $result gives alice $horror horror', ({ result, horror }) => {
+      { result: 'pass', horror: 0, taken: [] },
+      { result: 'fail', horror: 1, taken: [takeWounds('putrid_vapors', 'alice')] },
+    ])('tests agility (3); a $result gives alice $horror horror', ({ result, horror, taken }) => {
       const { context, state: started } = newGame()
         .withLocation(culvert, cardOf('12182'), { revealed: true })
         .withInvestigator(alice, { locationId: culvert })
@@ -465,7 +468,7 @@ describe('Queen of Ash card abilities', () => {
         resolveRevelation('putrid_vapors'),
       );
 
-      const state = stateAfter(context, drawn, answer('test:putrid_vapors', result));
+      const state = stateAfter(context, drawn, answer('test:putrid_vapors', result), ...taken);
 
       expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'agility', difficulty: 3 } }]);
       expect(requireInvestigator(state, alice).sanity.horror).toBe(horror);
@@ -543,34 +546,43 @@ describe('Queen of Ash card abilities', () => {
 
   describe('Unnatural Decay', () => {
     it.each([
-      { pick: 'doom', doomOnAssets: 1, damage: 0 },
-      { pick: 'damage', doomOnAssets: 0, damage: 2 },
-    ])('tests willpower (4); on a fail alice picks $pick', ({ pick, doomOnAssets, damage }) => {
-      const { context, state: started } = newGame()
-        .withLocation(culvert, cardOf('12182'), { revealed: true })
-        .withInvestigator(alice, { locationId: culvert })
-        .withCard(instanceId('unnatural_decay'), cardOf('12191'), { kind: 'encounterDeck' })
-        .start();
-      const drawn = stateAfter(
-        context,
-        started,
-        aliceDraws('Unnatural Decay'),
-        resolveRevelation('unnatural_decay'),
-      );
+      { pick: 'doom', doomOnAssets: 1, damage: 0, taken: [] },
+      {
+        pick: 'damage',
+        doomOnAssets: 0,
+        damage: 2,
+        taken: [takeWounds('unnatural_decay', 'alice')],
+      },
+    ])(
+      'tests willpower (4); on a fail alice picks $pick',
+      ({ pick, doomOnAssets, damage, taken }) => {
+        const { context, state: started } = newGame()
+          .withLocation(culvert, cardOf('12182'), { revealed: true })
+          .withInvestigator(alice, { locationId: culvert })
+          .withCard(instanceId('unnatural_decay'), cardOf('12191'), { kind: 'encounterDeck' })
+          .start();
+        const drawn = stateAfter(
+          context,
+          started,
+          aliceDraws('Unnatural Decay'),
+          resolveRevelation('unnatural_decay'),
+        );
 
-      const state = stateAfter(
-        context,
-        drawn,
-        answer('test:unnatural_decay', 'fail'),
-        answer(UNNATURAL_DECAY_DECISION, pick),
-      );
+        const state = stateAfter(
+          context,
+          drawn,
+          answer('test:unnatural_decay', 'fail'),
+          answer(UNNATURAL_DECAY_DECISION, pick),
+          ...taken,
+        );
 
-      expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'willpower', difficulty: 4 } }]);
-      expect(requireInvestigator(state, alice)).toMatchObject({
-        doomOnPlayerCards: doomOnAssets,
-        health: { damage },
-      });
-    });
+        expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'willpower', difficulty: 4 } }]);
+        expect(requireInvestigator(state, alice)).toMatchObject({
+          doomOnPlayerCards: doomOnAssets,
+          health: { damage },
+        });
+      },
+    );
   });
 
   describe('Blasphemous Invocation', () => {

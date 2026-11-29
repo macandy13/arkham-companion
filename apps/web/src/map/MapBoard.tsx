@@ -331,6 +331,7 @@ function MapDrawing({
                     <LocationTile
                       key={location.id}
                       location={location}
+                      attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
                       enemies={map.enemies[location.id] ?? []}
                       investigators={board.investigatorsAt(location.id)}
                       turnOrder={board}

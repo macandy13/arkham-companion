@@ -155,6 +155,7 @@ export function playSmokeAndMirrors(start: CampaignLog): CampaignLog {
   table.resolveRevelation(byName('Eager for Death'));
   expect(table.board.decisions).toMatchObject([{ test: { skill: 'willpower', difficulty: 3 } }]);
   table.answerOnly('fail');
+  table.takeWounds(daisy);
   expect(table.board.investigator(daisy)).toMatchObject({ damage: 1, horror: 2 });
   expect(table.nextPhase()).toEqual({ round: 3, phase: 'investigation' });
   expect(table.board.agenda).toMatchObject({ name: 'Arkham Alive', doom: 5 });

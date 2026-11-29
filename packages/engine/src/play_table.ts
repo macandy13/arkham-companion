@@ -504,6 +504,23 @@ export class PlayTable {
   }
 
   /**
+   * The investigator takes the damage and horror a card deals them (`TakeDamageAndHorror`, not
+   * direct): all of it by default, or the `amounts` they leave on themselves once their assets
+   * took their part.
+   */
+  takeWounds(
+    investigator: InvestigatorRef,
+    amounts: { damage?: number; horror?: number } = {},
+  ): void {
+    const asked = this.decidedBy(investigator).filter(({ id }) => id.startsWith('wounds:'));
+    const decision = this.onlyOne(
+      asked,
+      `damage or horror for ${this.board.investigator(investigator).name}`,
+    );
+    this.play({ type: 'ResolveDecision', decisionId: decision.id, optionId: 'take', amounts });
+  }
+
+  /**
    * Enemy step 3.3: the players take each attack the step asks about
    * (`attackDecision`), in its order, with the printed damage and
    * horror; each enemy exhausts after its attack. An attack that defeats an

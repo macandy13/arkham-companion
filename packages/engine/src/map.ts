@@ -100,3 +100,8 @@ export function createMap(spec: MapSpec): GameMap {
 export function mapLocations(state: GameState, mapId: MapId): readonly InstanceId[] {
   return state.order[zoneKey({ kind: 'location', mapId })] ?? [];
 }
+
+/** The locations on every map, the maps in the order the scenario declared them, each in map order. */
+export function locationsInMapOrder(state: GameState): readonly InstanceId[] {
+  return Object.keys(state.board.maps).flatMap((id) => mapLocations(state, id as MapId));
+}

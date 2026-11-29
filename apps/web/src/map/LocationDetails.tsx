@@ -427,6 +427,7 @@ function LocationCard({ board, location }: { board: BoardView; location: Locatio
       </defs>
       <LocationTile
         location={location}
+        attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
         enemies={board.enemiesAt(location.id)}
         investigators={board.investigatorsAt(location.id)}
         turnOrder={board}

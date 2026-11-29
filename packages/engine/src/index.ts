@@ -259,6 +259,7 @@ export {
   spawnEachSetAsideAt,
   spawnEnemyAt,
   placeYourClues,
+  direct,
   takeDamage,
   takeDamageAndHorror,
   takeHorror,

@@ -1368,7 +1368,13 @@ describe('the encounter card being resolved', () => {
 
     expect(table.board.decisions).toEqual([
       expect.objectContaining({
-        card: { id: 'crypt_chill', name: 'crypt_chill', type: 'treachery', traits: [] },
+        card: {
+          id: 'crypt_chill',
+          code: 'crypt_chill',
+          name: 'crypt_chill',
+          type: 'treachery',
+          traits: [],
+        },
       }),
     ]);
   });
@@ -1493,7 +1499,7 @@ describe('decisions and attacks', () => {
         prompt: 'decision.attackOfOpportunity',
         kind: 'confirm',
         about: 'ghoul',
-        card: { id: 'ghoul', name: 'ghoul', type: 'enemy', traits: [] },
+        card: { id: 'ghoul', code: 'ghoul', name: 'ghoul', type: 'enemy', traits: [] },
         for: alice,
         options: ['attack', 'does not provoke'],
         labels: { attack: 'decision.attack', 'does not provoke': 'decision.doesNotProvoke' },
@@ -2042,7 +2048,7 @@ describe('namesIn', () => {
 });
 
 describe('cardsIn', () => {
-  it('gives each card in a zone its id, name, type, traits and pictures, top first', () => {
+  it('gives each card in a zone its id, code, name, type, traits and pictures, top first', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'))
       .withInvestigator(alice, { locationId: study })
@@ -2066,13 +2072,20 @@ describe('cardsIn', () => {
     expect(cards).toEqual([
       {
         id: instanceId('two_sided_curse'),
+        code: 'two_sided_curse',
         name: 'two_sided_curse',
         type: 'treachery',
         traits: ['Curse'],
         image: '/cards/curse_front.png',
         backImage: '/cards/curse_back.png',
       },
-      { id: instanceId('plain_terror'), name: 'plain_terror', type: 'treachery', traits: [] },
+      {
+        id: instanceId('plain_terror'),
+        code: 'plain_terror',
+        name: 'plain_terror',
+        type: 'treachery',
+        traits: [],
+      },
     ]);
   });
 });
@@ -2094,6 +2107,7 @@ describe('cardFace', () => {
 
     expect(boardView(context, state).cardFace(instanceId('ghoul'))).toEqual({
       id: instanceId('ghoul'),
+      code: 'ghoul',
       name: 'ghoul',
       type: 'enemy',
       traits: ['Ghoul'],
