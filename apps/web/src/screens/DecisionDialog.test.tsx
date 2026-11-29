@@ -683,20 +683,16 @@ describe('DecisionDialog', () => {
 
       for (const tap of taps) fireEvent.click(screen.getByRole('button', { name: tap }));
 
-      expect(
-        table.board.decisions.map(({ counts }) => counts?.['take wounds']?.damage?.default),
-      ).toEqual(asked);
+      const damageAlderIsAskedToTake = table.board.decisions.map(
+        ({ counts }) => counts?.['take wounds']?.damage?.default,
+      );
+      expect(damageAlderIsAskedToTake).toEqual(asked);
     });
 
     it('lets the players lower the 3 damage it deals by what alder’s assets take', () => {
       const table = graspingHandsDrawn();
       table.resolveRevelation(byName('Grasping Hands'));
-      table.play({
-        type: 'ResolveDecision',
-        decisionId: decisionId('test:grasping_hands'),
-        optionId: 'fail',
-        margin: 3,
-      });
+      table.resolveTest({ failedBy: 3 });
       renderFirstDecision(table);
 
       expect(screen.getByRole('heading').textContent).toBe('Damage and horror from Grasping Hands');

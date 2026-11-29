@@ -539,7 +539,7 @@ export function discard(card: RelativeCard): AbilityEffect {
  * with no horror; for an investigator's ID it is a plain command (`takeDamage(2, alice)`).
  */
 export function takeDamage(amount: number, who: InvestigatorId): TakeDamageAndHorror;
-export function takeDamage(amount: number, who?: RelativeInvestigator): AbilityEffect;
+export function takeDamage(amount: number, who?: RelativeInvestigator): WoundEffect;
 export function takeDamage(
   amount: number,
   who: InvestigatorId | RelativeInvestigator = { ref: 'windowInvestigator' },
@@ -589,10 +589,7 @@ export function takeDamageAndHorror(
   amounts: WoundAmounts,
   who: InvestigatorId,
 ): TakeDamageAndHorror;
-export function takeDamageAndHorror(
-  amounts: WoundAmounts,
-  who?: RelativeInvestigator,
-): AbilityEffect;
+export function takeDamageAndHorror(amounts: WoundAmounts, who?: RelativeInvestigator): WoundEffect;
 export function takeDamageAndHorror(
   amounts: WoundAmounts,
   who: InvestigatorId | RelativeInvestigator = { ref: 'windowInvestigator' },
@@ -609,6 +606,9 @@ type WoundAmounts = Pick<TakeDamageAndHorror, 'damage' | 'horror'>;
  */
 type Wounds = TakeDamageAndHorror & AbilityEffect;
 
+/** A wound factory's effect for an investigator a card's ability names (`you()`, `eachInvestigator(…)`). */
+type WoundEffect = Extract<AbilityEffect, { readonly type: 'TakeDamageAndHorror' }>;
+
 /** The one command for an investigator's wounds (ME.9d): plain damage or horror is the other at 0. */
 function wounds(amounts: WoundAmounts, who: InvestigatorId | RelativeInvestigator): Wounds {
   // One literal for both shapes, as in `tokenMove`.
@@ -620,7 +620,7 @@ function wounds(amounts: WoundAmounts, who: InvestigatorId | RelativeInvestigato
  * investigator without asking them (`TakeDamageAndHorror.direct`), written
  * `direct(takeDamage(1))` (Fire!, Cosmic Evils).
  */
-export function direct<W extends TakeDamageAndHorror | AbilityEffect>(wound: W): W {
+export function direct<W extends TakeDamageAndHorror | WoundEffect>(wound: W): W {
   return { ...wound, direct: true };
 }
 
@@ -806,7 +806,7 @@ export function gainResources(
 
 /** "Take N horror", like `takeDamage` (no damage; an ID gives a plain command): Goat Spawn is `whenDefeated(takeHorror(1, eachInvestigator({ at: itsLocation() })))`. */
 export function takeHorror(amount: number, who: InvestigatorId): TakeDamageAndHorror;
-export function takeHorror(amount: number, who?: RelativeInvestigator): AbilityEffect;
+export function takeHorror(amount: number, who?: RelativeInvestigator): WoundEffect;
 export function takeHorror(
   amount: number,
   who: InvestigatorId | RelativeInvestigator = { ref: 'windowInvestigator' },
