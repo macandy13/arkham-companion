@@ -139,12 +139,15 @@ describe("a look ahead with the deck bot's hand", () => {
     expect(outlook(table, toStudy, 7, withHunch())).toBeGreaterThan(outlook(table, toStudy, 7));
   });
 
-  it('leaves her hand as it was', () => {
+  it('leaves her hand as it was, so she still plays Working a Hunch once in the study', () => {
     const deck = withHunch();
 
     outlook(table, toStudy, 7, deck);
+    const inStudy = table.fork();
+    inStudy.moveTo(alice, hard_study);
 
-    expect(deck.clone().step(table, new SeededRandom(7))).not.toMatchObject({
+    expect(deck.step(inStudy, new SeededRandom(7))).toMatchObject({
+      verb: 'playerCard',
       card: 'Working a Hunch',
     });
   });
