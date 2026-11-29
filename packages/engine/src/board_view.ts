@@ -75,7 +75,7 @@ import {
   requireCard,
   traitsOf,
 } from './lookup';
-import { mapLocations, type Edge, type GameMap, type GridCell } from './map';
+import { locationsInMapOrder, mapLocations, type Edge, type GameMap, type GridCell } from './map';
 import { attacksStillDue } from './phases';
 import {
   SYMBOL_TOKENS,
@@ -193,9 +193,9 @@ export interface InvestigatorView {
   actions: number;
   /** They have taken their turn this round (`GameMeta.turnsTaken`). */
   turnTaken?: true;
-  threatArea?: CardName[];
+  threatArea?: readonly CardName[];
   /** Printed names of the cards they control (`playArea` zone, e.g. Lita Chantler), left out while there are none. */
-  controls?: CardName[];
+  controls?: readonly CardName[];
   /**
    * What the cards in play forbid them, verbs by noun (`forbiddenFor`): `{ clues: ['discover',
    * 'spend'] }` under The Masked Hunter, `{ cards: ['play'] }` under Dissonant Voices. The screen
@@ -207,7 +207,7 @@ export interface InvestigatorView {
    * Languor's one card type, which the players keep to themselves since the engine sees no
    * played or committed cards. Absent when there is none.
    */
-  thisRound?: InvestigatorRestriction[];
+  thisRound?: readonly InvestigatorRestriction[];
 }
 
 /**
@@ -849,6 +849,12 @@ export class BoardView {
    * `PlayTable.spendCluesToAdvanceAct` takes it.
    */
   cardActions(investigator: InvestigatorId): readonly CardActionView[] {
+    return keptFor(cardActionViews, this.ctx, this.state, investigator, () =>
+      this.freshCardActions(investigator),
+    );
+  }
+
+  private freshCardActions(investigator: InvestigatorId): readonly CardActionView[] {
     const inv = requireInvestigator(this.state, investigator);
     const act = currentCard(this.state, 'act');
     const advance = act === undefined ? -1 : advanceActionOf(this.ctx, act);
@@ -884,10 +890,8 @@ export class BoardView {
 
   /** Locations on a map, in map order. */
   get locations(): readonly LocationView[] {
-    return Object.keys(this.state.board.maps).flatMap((id) =>
-      mapLocations(this.state, id as MapId).map((locationId) =>
-        locationView(this.ctx, this.state, requireCard(this.state.cards, locationId)),
-      ),
+    return locationsInMapOrder(this.state).map((id) =>
+      locationView(this.ctx, this.state, requireCard(this.state.cards, id)),
     );
   }
 
@@ -1204,7 +1208,7 @@ export class BoardView {
   /** The one location in play `ref` picks (a bare `InstanceId` is `byId(id)`); fails with the board attached if none or several match. */
   location(ref: CardRef): LocationView {
     const matcher = cardMatcher(ref);
-    const inPlay = this.locations.map((location) => requireCard(this.state.cards, location.id));
+    const inPlay = locationsInMapOrder(this.state).map((id) => requireCard(this.state.cards, id));
     const matches = matchingCards(this.ctx, inPlay, matcher);
     const [only, ...others] = matches;
     if (!only) throw this.error(`no location ${describeMatcher(matcher)} in play`);
@@ -1324,7 +1328,50 @@ function nameOfId(
   return id === undefined ? undefined : cardNameOf(ctx, requireCard(state.cards, id));
 }
 
+/**
+ * `investigator`'s view on `state`, kept per state (`keptFor`): every board read and the play
+ * tester's look aheads ask for the same investigators many times over one state, and their skills
+ * and restrictions take the modifiers of every card in play to work out.
+ */
 function investigatorView(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: Investigator,
+): InvestigatorView {
+  return keptFor(investigatorViews, ctx, state, investigator, () =>
+    freshInvestigatorView(ctx, state, investigator),
+  );
+}
+
+const investigatorViews: KeptPerState<Investigator, InvestigatorView> = new WeakMap();
+
+/** `BoardView.cardActions` by investigator, kept per state: each step the bots weigh asks for them. */
+const cardActionViews: KeptPerState<InvestigatorId, readonly CardActionView[]> = new WeakMap();
+
+/** Values worked out from one state and context, by key (`keptFor`). */
+type KeptPerState<K, V> = WeakMap<GameState, { ctx: EngineContext; values: Map<K, V> }>;
+
+/**
+ * The value for `key` on `state`, made once by `make` and kept in `cache` while the state lives:
+ * the reducer never changes a state in place, so what a view derives from one stays true.
+ */
+function keptFor<K, V>(
+  cache: KeptPerState<K, V>,
+  ctx: EngineContext,
+  state: GameState,
+  key: K,
+  make: () => V,
+): V {
+  let kept = cache.get(state);
+  if (kept?.ctx !== ctx) {
+    kept = { ctx, values: new Map() };
+    cache.set(state, kept);
+  }
+  if (!kept.values.has(key)) kept.values.set(key, make());
+  return kept.values.get(key)!;
+}
+
+function freshInvestigatorView(
   ctx: EngineContext,
   state: GameState,
   investigator: Investigator,
