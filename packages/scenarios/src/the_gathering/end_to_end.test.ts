@@ -332,8 +332,8 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
         kind: 'confirm',
         about: "What's Going On?!",
         card: expect.objectContaining({ name: "What's Going On?!" }),
-        options: ['yes', 'no'],
-        labels: { yes: 'decision.yes', no: 'decision.no' },
+        options: ['yes', 'no', 'agenda held'],
+        labels: { yes: 'decision.yes', no: 'decision.no', 'agenda held': 'decision.agendaHeld' },
       },
     ]);
     expect(table.board.enemies).toEqual([
@@ -995,8 +995,8 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
         kind: 'confirm',
         about: 'Rise of the Ghouls',
         card: expect.objectContaining({ name: 'Rise of the Ghouls' }),
-        options: ['yes', 'no'],
-        labels: { yes: 'decision.yes', no: 'decision.no' },
+        options: ['yes', 'no', 'agenda held'],
+        labels: { yes: 'decision.yes', no: 'decision.no', 'agenda held': 'decision.agendaHeld' },
       },
     ]);
     table.answer(byName('Rise of the Ghouls'), 'yes');

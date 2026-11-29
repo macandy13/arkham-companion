@@ -101,6 +101,7 @@ export type Command = AskedByCard &
     | ResolveEffect
     | ResolveDecision
     | CheckDoomThreshold
+    | HoldAgendaAdvance
     | NextPhase
     | StartTurn
     | EndTurn
@@ -1218,6 +1219,18 @@ export interface ResolveDecision {
  */
 export interface CheckDoomThreshold {
   type: 'CheckDoomThreshold';
+}
+
+/**
+ * "Until the end of the phase, the agenda cannot advance by reaching its doom threshold"
+ * (Mystifying Song): the threshold check asks nothing until the phase ends
+ * (`GameMeta.agendaAdvanceHeld`); an effect that advances the agenda itself still does. The
+ * players answer the threshold question with it. Produces `AgendaAdvanceHeld`, nothing while
+ * the advance is already held.
+ */
+export interface HoldAgendaAdvance {
+  type: 'HoldAgendaAdvance';
+  until: 'phase';
 }
 
 /**

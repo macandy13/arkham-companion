@@ -173,7 +173,7 @@ describe('formatBoard', () => {
     expect(formatBoard(context, state).split('\n').slice(-2)).toMatchInlineSnapshot(`
       [
         "Pending decisions:",
-        "  Advance agenda The Plan yes / no [confirm]",
+        "  Advance agenda The Plan yes / no / agenda held [confirm]",
       ]
     `);
   });

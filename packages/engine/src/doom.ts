@@ -1,5 +1,6 @@
 import { resolveValue, type EngineContext } from './cards';
-import type { DecisionRequested } from './events';
+import type { HoldAgendaAdvance } from './commands';
+import type { AgendaAdvanceHeld, DecisionRequested } from './events';
 import { confirmOptions, requestDecision } from './decisions';
 import { decisionId } from './ids';
 import { activeInvestigators } from './investigators';
@@ -97,19 +98,37 @@ export function agendaThreshold(
  * is the only time it can. Declining is not a rules option; the question is a
  * `confirm` only because the app tracks doom on the players' behalf: "no"
  * means "the app's doom count is wrong", to be corrected with `ManualAdjust`,
- * and the question comes back at the next check. A single pending question per
- * agenda is enough, so nothing is emitted while one is open.
+ * and the question comes back at the next check. Its third answer is for a card that stops the
+ * advance until the end of the phase (`HoldAgendaAdvance`, Mystifying Song), played as the agenda
+ * would advance; while that holds, the check asks nothing. A single pending question per agenda
+ * is enough, so nothing is emitted while one is open.
  */
 export function agendaThresholdDecision(ctx: EngineContext, state: GameState): DecisionRequested[] {
   const agenda = currentCard(state, 'agenda');
   const threshold = agenda && agendaThreshold(ctx, state, agenda);
   if (!agenda || threshold === undefined || doomInPlay(state) < threshold) return [];
+  if (state.meta.agendaAdvanceHeld) return [];
   return requestDecision(state, {
     id: decisionId(`advanceAgenda:${agenda.id}`),
     kind: 'confirm',
     subject: agenda.id,
     prompt: 'decision.advanceAgenda',
     decider: { kind: 'group' },
-    options: confirmOptions([{ type: 'Advance', deck: 'agenda' }], agenda.id),
+    options: [
+      ...confirmOptions([{ type: 'Advance', deck: 'agenda' }], agenda.id),
+      {
+        id: 'held',
+        label: 'decision.agendaHeld',
+        commands: [{ type: 'HoldAgendaAdvance', until: 'phase' }],
+      },
+    ],
   });
+}
+
+/** `HoldAgendaAdvance`: holds the doom-threshold advance; nothing while it already holds. */
+export function handleHoldAgendaAdvance(
+  state: GameState,
+  cmd: HoldAgendaAdvance,
+): AgendaAdvanceHeld[] {
+  return state.meta.agendaAdvanceHeld ? [] : [{ type: 'AgendaAdvanceHeld', until: cmd.until }];
 }

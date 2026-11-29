@@ -181,6 +181,29 @@ test('see what the mythos phase did above the dialog it opens', async ({ page })
   });
 });
 
+// Journey: the agenda would advance by doom in the mythos phase, and a card the players play
+// (Mystifying Song) stops it until the end of the phase: they answer so, and the agenda stays.
+test('hold the agenda with a card as it would advance', async ({ page }) => {
+  await test.step('Resume a game in the upkeep of round 3 and go on to the mythos phase', async () => {
+    await resumeImportedGame(page, 'Agenda held', beforeFourthMythosExport('Agenda held'));
+    await page.getByRole('button', { name: 'Next' }).click();
+  });
+
+  await test.step('Answer that a card stops the agenda until the end of the phase', async () => {
+    const question = page.getByRole('dialog', {
+      name: "Does the agenda What's Going On?! advance?",
+    });
+    await question
+      .getByRole('button', { name: 'Not until the end of the phase (a card stops it)' })
+      .click();
+    await expect(question).toBeHidden();
+  });
+
+  await test.step("The agenda What's Going On?! stays", async () => {
+    await expect(page.getByRole('region', { name: 'Agenda' })).toContainText("What's Going On?!");
+  });
+});
+
 // Journey: in the enemy phase the Ravenous Ghoul engaged with Roland Banks attacks: the screen asks
 // about the attack at once, Roland Banks takes it, the ghoul exhausts and the round goes on.
 test('take the attack of an engaged enemy in the enemy phase', async ({ page }) => {
