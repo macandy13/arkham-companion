@@ -174,16 +174,41 @@ export function cardsInZones(
         .map((id) => requireCard(state.cards, id))
         .filter((card) => zone.kind !== 'beneath' || card.faceUp),
     )
-    .filter((card) => matchesCard(ctx, card, filter));
+    .filter((card) => matchesCard(ctx, state, card, filter));
 }
 
 /**
- * Whether `card` has what `filter` asks to be printed on it. A card the `CardDb` lacks shows no
- * print, so it matches only a filter that asks for nothing but its code.
+ * Whether an effect treats the card's text box as blank for now (`GameMeta.blankCards`, Roald
+ * Ellsworth): it has none of its printed traits, abilities, modifiers, restrictions, keywords or
+ * actions (RR "Blank"); what other cards give it stays.
  */
-export function matchesCard(ctx: EngineContext, card: CardInstance, filter: CardFilter): boolean {
+export function isBlank(state: GameState, card: CardInstance): boolean {
+  return state.meta.blankCards?.includes(card.id) ?? false;
+}
+
+/** The traits `card` has now: its printed ones, or none while its text box is blank (`isBlank`). */
+export function traitsOf(
+  ctx: EngineContext,
+  state: GameState,
+  card: CardInstance,
+): readonly Trait[] {
+  return isBlank(state, card) ? [] : cardStats(ctx.cards, card.code).traits;
+}
+
+/**
+ * Whether `card` has what `filter` asks to be printed on it, without the traits of a blank text
+ * box (`isBlank`). A card the `CardDb` lacks shows no print, so it matches only a filter that asks
+ * for nothing but its code.
+ */
+export function matchesCard(
+  ctx: EngineContext,
+  state: GameState,
+  card: CardInstance,
+  filter: CardFilter,
+): boolean {
   const stats = ctx.cards.get(card.code);
-  if (stats !== undefined) return matchesStats(stats, filter);
+  if (stats !== undefined)
+    return matchesStats(isBlank(state, card) ? { ...stats, traits: [] } : stats, filter);
   const { code, ...printed } = filter;
   return (code === undefined || code === card.code) && Object.keys(printed).length === 0;
 }

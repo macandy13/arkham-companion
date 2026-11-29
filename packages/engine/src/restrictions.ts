@@ -2,7 +2,7 @@ import { includesAny, withoutEmptyLists } from '@arkham/util';
 import { cardStats, type EngineContext, type Trait } from './cards';
 import { cardsInPlay, isBlank } from './doom';
 import type { InvestigatorId } from './ids';
-import { cardsInZones, locationOfCard, type CardFilter } from './lookup';
+import { cardsInZones, locationOfCard, traitsOf, type CardFilter } from './lookup';
 import { binds, namesCard, type CardScope, type InvestigatorScope } from './scopes';
 import type { CardInstance, GameState } from './state';
 
@@ -205,7 +205,7 @@ export function isClosedToEnemy(
   location: CardInstance,
 ): boolean {
   if (isEnemyRestricted(ctx, state, enemy, 'move')) return true;
-  const traits = cardStats(ctx.cards, enemy.code).traits;
+  const traits = traitsOf(ctx, state, enemy);
   return cardsInPlay(state).some((source) =>
     activeRestrictions(ctx, state, source).some(
       (restriction) =>

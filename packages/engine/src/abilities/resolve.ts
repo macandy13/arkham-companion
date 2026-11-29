@@ -120,7 +120,7 @@ function hears(
   if ((of ?? defaultScope(window.on)) !== opened.scope) return false;
   if (filter === undefined) return true;
   const subject = opened.subjectId === undefined ? undefined : state.cards[opened.subjectId];
-  return subject !== undefined && matchesCard(ctx, subject, filter);
+  return subject !== undefined && matchesCard(ctx, state, subject, filter);
 }
 
 /**
@@ -797,7 +797,7 @@ function eachId(
           ? undefined
           : connectingTo(ctx, state, resolveRefs(each.connectedTo, refs) as InstanceId | undefined);
       return cardsInPlay(state)
-        .filter((card) => matchesCard(ctx, card, each))
+        .filter((card) => matchesCard(ctx, state, card, each))
         .filter((card) => {
           const location = locationOfCard(state, card);
           return (
@@ -824,7 +824,7 @@ function isAtLocationWith(
 ): boolean {
   const location =
     investigator.locationId === undefined ? undefined : state.cards[investigator.locationId];
-  return location !== undefined && matchesCard(ctx, location, filter);
+  return location !== undefined && matchesCard(ctx, state, location, filter);
 }
 
 /** The locations connecting to `location` (`neighbours`); none while it names none. */

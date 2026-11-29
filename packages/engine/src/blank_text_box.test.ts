@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   atEndOfTurn,
   blankLocation,
+  boardView,
+  blankUntilTurnEnds,
+  cardsInZones,
   blankTreachery,
   encounterDeck,
   instanceId,
@@ -10,32 +13,25 @@ import {
   PlayTable,
   takeHorror,
   threatAreaOf,
+  trait,
   type CardAction,
-  type Command,
-  type InstanceId,
 } from './index';
-import { rejectionFrom, rejectionOf } from '../test/utils';
+import { rejectionFrom, rejectionOf, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
 const hall = instanceId('hall');
 const curse = instanceId('curse');
 
-/** "Treat its text box as if it were blank until the end of this turn" (Roald Ellsworth). */
-const blankUntilTurnEnds = (cardId: InstanceId): Command => ({
-  type: 'BlankCard',
-  cardId,
-  until: 'turn',
-});
-
 /** A card action of the curse: the investigator who takes it takes 1 horror. */
 const scareAction: CardAction = { effects: [takeHorror(1)] };
 
 /**
- * A curse like Frozen in Fear with all of a treachery's text: alice's first move each round costs
+ * A Terror like Frozen in Fear with all of a treachery's text: alice's first move each round costs
  * 1 more, she cannot spend clues, it scares her at the end of her turn and offers an action.
  */
 const curseCard = blankTreachery('curse', {
+  traits: [trait('Terror')],
   modifiers: [
     { value: 'actionCost', of: 'threatArea', actions: ['move'], first: 'eachRound', by: 1 },
   ],
@@ -81,34 +77,38 @@ describe('BlankCard', () => {
 
     table.play(blankUntilTurnEnds(curse));
 
-    expect(
-      rejectionOf(() =>
-        table.play({ type: 'UseCardAction', investigatorId: alice, cardId: curse, action: 0 }),
-      ),
-    ).toEqual({ code: 'cardActionUnavailable', cardId: curse, investigatorId: alice });
+    expect(rejectionOf(() => table.useCardAction(alice, curse))).toEqual({
+      code: 'cardActionUnavailable',
+      cardId: curse,
+      investigatorId: alice,
+    });
   });
 
-  it('scares alice at the end of her turn only while the curse is not blank', () => {
-    const blanked = aliceCursed();
-    const unblanked = aliceCursed();
-
-    blanked.play(blankUntilTurnEnds(curse));
-    blanked.endTurn(alice);
-    unblanked.endTurn(alice);
-
-    expect(blanked.board.investigator(alice).horror).toBe(0);
-    expect(unblanked.board.investigator(alice).horror).toBe(1);
-  });
-
-  it('gives the curse its text back once bob’s turn starts', () => {
+  it('gives the curse its text back as alice’s turn ends, so its Forced ability still scares her', () => {
     const table = aliceCursed();
     table.play(blankUntilTurnEnds(curse));
 
     table.endTurn(alice);
-    table.startTurn(bob);
 
     expect(table.state.meta.blankCards).toBeUndefined();
+    expect(table.board.investigator(alice).horror).toBe(1);
     expect(table.board.investigator(alice).forbidden).toEqual({ clues: ['spend'] });
+  });
+
+  it('leaves the blank curse without its Terror trait', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(curse, curseCard, threatAreaOf(alice))
+      .withTurnOf(alice)
+      .start();
+
+    const after = stateAfter(context, state, blankUntilTurnEnds(curse));
+
+    expect(boardView(context, after).cardFace(curse).traits).toEqual([]);
+    expect(cardsInZones(context, after, [threatAreaOf(alice)], { trait: trait('Terror') })).toEqual(
+      [],
+    );
   });
 
   it('rejects blanking a curse still in the encounter deck', () => {

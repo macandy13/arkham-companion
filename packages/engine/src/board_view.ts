@@ -72,6 +72,7 @@ import {
   currentCard,
   locationOfCard,
   requireCard,
+  traitsOf,
 } from './lookup';
 import { mapLocations, type Edge, type GameMap, type GridCell } from './map';
 import { attacksStillDue } from './phases';
@@ -782,7 +783,7 @@ export class BoardView {
           this.allows({ type: 'EngageEnemy', enemyId: enemy, investigatorId: inv.id }),
         )
         .map(({ id }) => id),
-      swap: cardStats(this.ctx.cards, card.code).traits.includes(trait('Elite'))
+      swap: traitsOf(this.ctx, this.state, card).includes(trait('Elite'))
         ? []
         : elsewhere.map(({ id }) => id),
     };
@@ -1298,15 +1299,12 @@ function ids(cards: readonly CardInstance[]): string {
 }
 
 function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): CardFaceView {
-  const { typeCode, traits, imageSrc, backImageSrc, encounterCode } = cardStats(
-    ctx.cards,
-    card.code,
-  );
+  const { typeCode, imageSrc, backImageSrc, encounterCode } = cardStats(ctx.cards, card.code);
   return {
     id: card.id,
     name: cardNameOf(ctx, card),
     type: typeCode,
-    traits,
+    traits: traitsOf(ctx, state, card),
     ...(imageSrc === undefined ? {} : { image: imageSrc }),
     ...(backImageSrc === undefined ? {} : { backImage: backImageSrc }),
     ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),

@@ -8,6 +8,7 @@ import {
   blankLocation,
   blankTreachery,
   instanceId,
+  investigatorId,
   newGame,
   PlayTable,
   type InstanceId,
@@ -104,12 +105,15 @@ describe('AttachedCards', () => {
     expect(screen.queryByRole('dialog', { name: 'Barricade' })).toBeNull();
   });
 
-  it('blanks a treachery attached to the study until the end of the turn', async () => {
+  it('blanks a treachery attached to the study until the end of alder’s turn', async () => {
+    const alder = investigatorId('alder');
     const lockedDoor = instanceId('locked_door');
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
-        .withCard(lockedDoor, blankTreachery('Locked Door'), attachedTo(study)),
+        .withInvestigator(alder, { locationId: study })
+        .withCard(lockedDoor, blankTreachery('Locked Door'), attachedTo(study))
+        .withTurnOf(alder),
     );
     renderAttachedCards(table, study);
 

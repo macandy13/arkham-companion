@@ -208,7 +208,7 @@ export function apply(state: GameState, event: Event): GameState {
       return {
         ...state,
         meta: {
-          ...withoutKey(state.meta, 'blankCards'),
+          ...state.meta,
           turn: { investigatorId: event.investigatorId },
         },
       };
@@ -239,7 +239,12 @@ export function apply(state: GameState, event: Event): GameState {
         actionsRemaining: event.actions,
       }));
     case 'TurnEnded':
-      return endTurn(state, event.investigatorId);
+      // RR "Lasting Effects": an effect "until the end of the turn" expires at that timing point,
+      // before an "at the end of your turn" ability may initiate.
+      return endTurn(
+        { ...state, meta: withoutKey(state.meta, 'blankCards') },
+        event.investigatorId,
+      );
     case 'StepsQueued':
       return {
         ...state,

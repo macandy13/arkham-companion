@@ -21,7 +21,7 @@ export type HeldIn = 'threatArea' | 'playArea';
  *   card as its picture, tapped to read it whole (`CardZoom`);
  * - whose area it lies in as the kicker, with their portrait;
  * - the card actions it offers the investigator whose turn it is (`CardActions`);
- * - for a treachery, Blank until the end of the turn in the Adjust group, as Roald Ellsworth does
+ * - for a treachery during a turn, Blank until the end of the turn in the Adjust group, as Roald Ellsworth does
  *   (`blankUntilTurnEnds`); once blank, the page says so and the card offers no actions.
  * A card action keeps it open and shows the decision it raises in place of its page
  * (`useDecisionHost`), so a test to discard follows beside the same card. Once the card leaves
@@ -46,7 +46,8 @@ export function CardDetails({
   const hosted = useDecisionHost();
   const { actions, busy } = usePlay();
   const offered = cardActionsOn(board, card.id);
-  const blankable = card.type === 'treachery' && !card.blank;
+  // Roald Ellsworth blanks a treachery only during a turn, the one whose end lifts it.
+  const blankable = card.type === 'treachery' && !card.blank && board.turn !== undefined;
   return (
     <DetailsDialog
       board={board}

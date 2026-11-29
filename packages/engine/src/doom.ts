@@ -3,7 +3,9 @@ import type { DecisionRequested } from './events';
 import { confirmOptions, requestDecision } from './decisions';
 import { decisionId } from './ids';
 import { activeInvestigators } from './investigators';
-import { currentCard } from './lookup';
+import { currentCard, isBlank } from './lookup';
+
+export { isBlank };
 import type { CardInstance, GameState } from './state';
 
 /**
@@ -48,15 +50,6 @@ export function cardsInPlay(state: GameState): CardInstance[] {
  */
 export function hasActiveAbilities(state: GameState, card: CardInstance): boolean {
   return (card.zone.kind !== 'location' || card.faceUp) && !isBlank(state, card);
-}
-
-/**
- * Whether an effect treats the card's text box as blank for now (`GameMeta.blankCards`, Roald
- * Ellsworth): it has none of its printed abilities, modifiers, restrictions, keywords or actions
- * (RR "Blank").
- */
-export function isBlank(state: GameState, card: CardInstance): boolean {
-  return state.meta.blankCards?.includes(card.id) ?? false;
 }
 
 /** The cards in play a window for "each card in play" opens for (`hasActiveAbilities`). */

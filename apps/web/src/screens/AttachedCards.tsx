@@ -24,8 +24,8 @@ import { usePlay } from './PlayContext';
  * dialog they go to its `TuckedCardsContext` slot, since the scrolling page would cut them off;
  * in the phone's location mode they stay in place. A card opens large to read, its picture saying
  * what it does (`CardZoom`), with Discard under it, as a Forced ability or a card says
- * (a performed `MoveCard` onto the encounter discard), and a treachery's Blank until the end of
- * the turn, as Roald Ellsworth does (`blankUntilTurnEnds`). A dashed card at the end attaches a player card the players
+ * (a performed `MoveCard` onto the encounter discard), and during a turn a treachery's Blank until
+ * the end of the turn, as Roald Ellsworth does (`blankUntilTurnEnds`). A dashed card at the end attaches a player card the players
  * attached at the table (`AttachCardDialog`), one of those that attach to a card of the host's
  * type (`attachableCards`). Nothing is tapped while a step is queued (`usePlay().busy`).
  */
@@ -74,7 +74,7 @@ export function AttachedCards({ board, host }: { board: BoardView; host: Instanc
           >
             {t('attached.discardCard', { card: zoomed.name })}
           </button>
-          {zoomed.type === 'treachery' && !zoomed.blank && (
+          {zoomed.type === 'treachery' && !zoomed.blank && board.turn !== undefined && (
             <button
               type="button"
               disabled={busy}

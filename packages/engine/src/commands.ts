@@ -887,8 +887,8 @@ export interface GainSurge {
 
 /**
  * "Treat its text box as if it were blank until the end of this turn" (Roald Ellsworth): the card
- * in play keeps its name and stats but loses its traits, keywords, abilities, modifiers and
- * restrictions (`isBlank`) until the turn ends (`GameMeta.blankCards`). Rejected for a card that
+ * in play keeps its name and printed values but loses its printed traits, keywords, abilities,
+ * modifiers, restrictions and actions (`isBlank`) until the turn ends (`GameMeta.blankCards`). Rejected for a card that
  * is not in play (`cardNotInPlay`). Produces `CardBlanked`.
  */
 export interface BlankCard {
