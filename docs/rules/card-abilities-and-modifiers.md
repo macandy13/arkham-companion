@@ -15,18 +15,23 @@
   Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › sets the ghoul aside without its damage`](../../packages/engine/src/engine.test.ts#L424)
   - Cards enter play ready ([Ready](https://arkhamdb.com/rules#Ready)), so a Servant of Flame evaded before it was set aside engages again when act 3 puts it into play.
     Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › readies an exhausted ghoul it sets aside, as cards enter play ready`](../../packages/engine/src/engine.test.ts#L475)
+  - A blank on a card ends as it leaves play, so a blank treachery shuffled back into the encounter deck comes back with its text.
+    Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › gives the curse its text back once it is shuffled into the encounter deck`](../../packages/engine/src/blank_text_box.test.ts#L130)
+  - A treachery shuffled back into the encounter deck leaves play: it goes into the deck, which is then shuffled.
+    Test: [`apps/web/src/investigators/CardDetails.test.tsx › CardDetails › the Adjust group of a treachery of an encounter set › puts the treachery into $pile.kind on $button`](../../apps/web/src/investigators/CardDetails.test.tsx#L160)
   - The app does this whenever an effect moves a card out of play (to the discard, a deck, the victory display, set aside, out of the game or beneath a card); a correction by hand moves the card alone.
 - An unrevealed location has only its unrevealed side's text. Its revealed side's abilities ("each enemy at this location gets +1 fight") apply once it is revealed. This is our reading of "do not read the revealed side" (Grimoire, Location Cards); no rule says it in one sentence.
   Test: [`packages/engine/src/board_view.test.ts › locations › the parlor's printed actions › are not printed on its unrevealed side`](../../packages/engine/src/board_view.test.ts#L503)
   Test: [`packages/engine/src/modifiers.test.ts › effectiveValue with a modifier of the card itself › adds the shroud a revealed location gives itself: 2 + 1`](../../packages/engine/src/modifiers.test.ts#L140)
 - A card whose text box is treated as blank ([Blank](https://arkhamdb.com/rules#Blank)) counts as having none of its printed content there: its traits, keywords, constant abilities (modifiers and "cannot"s), forced and triggered abilities and actions don't apply, while its title and printed values stay. What other cards give it is not blanked, and a permanent card keeps the permanent keyword (no card in the app has it yet). Roald Ellsworth blanks a treachery in play "until the end of this turn"; only a card in play can be blanked.
-  Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › lifts the extra cost of alice’s first move while the curse is blank`](../../packages/engine/src/blank_text_box.test.ts#L55)
-  Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › lets alice spend clues again while the curse is blank`](../../packages/engine/src/blank_text_box.test.ts#L65)
-  Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › offers alice no action of the blank curse`](../../packages/engine/src/blank_text_box.test.ts#L75)
-  Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › leaves the blank curse without its Terror trait`](../../packages/engine/src/blank_text_box.test.ts#L98)
-  Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › rejects blanking a curse still in the encounter deck`](../../packages/engine/src/blank_text_box.test.ts#L114)
+  Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › lifts the extra cost of alice’s first move while the curse is blank`](../../packages/engine/src/blank_text_box.test.ts#L58)
+  Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › lets alice spend clues again while the curse is blank`](../../packages/engine/src/blank_text_box.test.ts#L68)
+  Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › offers alice no action of the blank curse`](../../packages/engine/src/blank_text_box.test.ts#L78)
+  Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › leaves the blank curse without its Terror trait`](../../packages/engine/src/blank_text_box.test.ts#L101)
+  Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard on an Elite enemy › keeps the blank ghoul, no longer Elite, from readying in handcuffs`](../../packages/engine/src/blank_text_box.test.ts#L170)
+  Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › rejects blanking a curse still in the encounter deck`](../../packages/engine/src/blank_text_box.test.ts#L117)
   - An effect "until the end of the turn" expires as the turn ends, before an "at the end of your turn" ability may initiate ([Lasting Effects](https://arkhamdb.com/rules#Lasting_Effects)), so the blank treachery's own Forced ability at the end of that turn still resolves.
-    Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › gives the curse its text back as alice’s turn ends, so its Forced ability still scares her`](../../packages/engine/src/blank_text_box.test.ts#L87)
+    Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › gives the curse its text back as alice’s turn ends, so its Forced ability still scares her`](../../packages/engine/src/blank_text_box.test.ts#L90)
 - A modified value is the printed value plus all active modifiers, applied together and recalculated whenever one starts or stops. A result below zero counts as zero.
   Test: [`packages/engine/src/modifiers.test.ts › effectiveValue › never goes below 0, e.g. -5 shroud on the study (shroud 3)`](../../packages/engine/src/modifiers.test.ts#L67)
   Test: [`packages/engine/src/modifiers.test.ts › skillValues › never goes below 0: intellect 2 with -5`](../../packages/engine/src/modifiers.test.ts#L221)

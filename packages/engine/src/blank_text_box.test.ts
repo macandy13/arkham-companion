@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   atEndOfTurn,
+  atLocation,
+  blankEnemy,
   blankLocation,
+  blankPlayerAsset,
   boardView,
   blankUntilTurnEnds,
   cardsInZones,
@@ -122,5 +125,54 @@ describe('BlankCard', () => {
       code: 'cardNotInPlay',
       cardId: curse,
     });
+  });
+
+  it('gives the curse its text back once it is shuffled into the encounter deck', () => {
+    const table = aliceCursed();
+    table.play(blankUntilTurnEnds(curse));
+
+    table.play({ type: 'MoveCard', cardId: curse, to: encounterDeck });
+
+    expect(table.state.meta.blankCards).toBeUndefined();
+    expect(table.board.cardFace(curse).traits).toEqual([trait('Terror')]);
+  });
+});
+
+describe('BlankCard on an Elite enemy', () => {
+  const ghoul = instanceId('ghoul');
+  /** "If the attached enemy is non-Elite, it cannot ready" (Handcuffs). */
+  const handcuffs = blankPlayerAsset('handcuffs', {
+    restrictions: [{ cannot: 'ready', of: 'host', exceptTraits: [trait('Elite')] }],
+  });
+  /** Alice in the hall with an exhausted Elite ghoul in handcuffs, on her turn. */
+  const eliteGhoulInHandcuffs = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(ghoul, blankEnemy('elite_ghoul', { traits: [trait('Elite')] }), atLocation(hall))
+        .withCardData(handcuffs)
+        .withTurnOf(alice),
+    );
+    table.play({ type: 'ExhaustEnemy', enemyId: ghoul });
+    table.play({ type: 'AttachPlayerCard', hostId: ghoul, code: handcuffs.code });
+    return table;
+  };
+
+  it('shows the blank ghoul without its Elite trait', () => {
+    const table = eliteGhoulInHandcuffs();
+
+    table.play(blankUntilTurnEnds(ghoul));
+
+    expect(table.board.enemyStats(ghoul).traits).toEqual([]);
+  });
+
+  it('keeps the blank ghoul, no longer Elite, from readying in handcuffs', () => {
+    const table = eliteGhoulInHandcuffs();
+
+    table.play(blankUntilTurnEnds(ghoul));
+    table.play({ type: 'ReadyEnemy', enemyId: ghoul });
+
+    expect(table.state.cards[ghoul]?.exhausted).toBe(true);
   });
 });

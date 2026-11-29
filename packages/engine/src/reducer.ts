@@ -2,6 +2,7 @@ import { currentUse } from './usage_limits';
 import { attackPrompt } from './forced_attacks';
 import { withoutFirst, withoutKey } from '@arkham/util';
 import { sameEdge } from './board';
+import { isInPlay } from './doom';
 import type {
   CardFlipped,
   ChaosBagChanged,
@@ -308,7 +309,17 @@ function applyDeckShuffled(state: GameState, e: DeckShuffled): GameState {
 }
 
 function applyCardMoved(state: GameState, e: CardMoved): GameState {
-  return moveCard(state, e.cardId, e.to, e.index);
+  const moved = moveCard(state, e.cardId, e.to, e.index);
+  const card = moved.cards[e.cardId];
+  const blank = moved.meta.blankCards;
+  if (!card || !blank?.includes(card.id) || isInPlay(moved, card)) return moved;
+  // RR "Leaves Play": the lasting effects on a card expire as it leaves play, a blank among them.
+  const left = blank.filter((id) => id !== card.id);
+  return {
+    ...moved,
+    meta:
+      left.length > 0 ? { ...moved.meta, blankCards: left } : withoutKey(moved.meta, 'blankCards'),
+  };
 }
 
 /** Moves a card to `to` (position `index`, default the end); unknown cards leave the state as is. */
