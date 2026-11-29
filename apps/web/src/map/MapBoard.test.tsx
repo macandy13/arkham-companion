@@ -7,6 +7,7 @@ import {
   blankEnemy,
   blankAgenda,
   blankLocation,
+  blankAsset,
   blankTreachery,
   cardImagePath,
   engagedWith,
@@ -110,8 +111,8 @@ describe('MapBoard', () => {
       ['Clue value 0', '0'],
       ['Clues 2', '2'],
       ['Doom 1', '1'],
-      ['Attached: obscuring_fog', ''],
     ]);
+    expect(within(tile('study')).getByRole('listitem').textContent).toBe('obscuring_fog');
     expect(within(tile('study')).getByText('Location')).toBeTruthy();
     expect(tokensOf('hallway')).toEqual([]);
     expect(within(tile('hallway')).getByText('Unrevealed')).toBeTruthy();
@@ -302,34 +303,26 @@ describe('MapBoard', () => {
     });
   });
 
-  describe('a card attached to a location', () => {
-    // jsdom loads no images, so the test fires the picture's load itself.
-    const fogOnStudy = house.withCard(
-      instanceId('obscuring_fog'),
-      blankTreachery('obscuring_fog', {
-        imageSrc: cardImagePath('/bundles/cards/obscuring_fog.png'),
-      }),
-      attachedTo(study),
-    );
-    const attachment = () => screen.getByRole('img', { name: 'Attached: obscuring_fog' });
-
-    it('draws the attached card by its picture once it has loaded, not as an empty frame', () => {
-      const table = PlayTable.start(fogOnStudy);
+  describe('cards attached to a location', () => {
+    it('names each on a slip in its card type, the first attached at the foot', () => {
+      const table = PlayTable.start(
+        house
+          .withCard(instanceId('obscuring_fog'), blankTreachery('obscuring_fog'), attachedTo(study))
+          .withCard(instanceId('barricade'), blankAsset('barricade'), attachedTo(study)),
+      );
       render(
         <PlayingOn table={table}>
           <MapBoard board={table.board} />
         </PlayingOn>,
       );
-      const picture = attachment().querySelector('image');
-      if (!picture) throw new Error('the attached card has no picture');
-      expect(picture.getAttribute('href')).toBe(
-        'https://arkhamdb.com/bundles/cards/obscuring_fog.png',
-      );
-      expect(attachment().hasAttribute('data-picture')).toBe(false);
 
-      fireEvent.load(picture);
-
-      expect(attachment().getAttribute('data-picture')).toBe('shown');
+      const slips = within(tile('study'))
+        .getByRole('list', { name: 'Attached' })
+        .querySelectorAll('li');
+      expect([...slips].map((slip) => [slip.textContent, slip.dataset.type])).toEqual([
+        ['obscuring_fog', 'treachery'],
+        ['barricade', 'asset'],
+      ]);
     });
   });
 

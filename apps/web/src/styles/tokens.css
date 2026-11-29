@@ -521,6 +521,11 @@
   --card-delta-rise: 16px;
   /* The action icons in a location's text. */
   --card-text-icon-size: 7px;
+  /* The slips naming the cards attached to a location on its tile. */
+  --card-slip-size: 8px;
+  --card-slip-bar: 3px;
+  --card-slip-padding: 3px;
+  --card-slip-radius: 2px;
   --card-type-spacing: 0.08em;
   /*
    * The art area of a card drawn in HTML (the agenda and act) without its image: the map's SVG
