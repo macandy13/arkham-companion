@@ -76,9 +76,14 @@ export class DeckBot {
     }
   }
 
-  /** The bot for `run`, with a shuffled deck for each of its investigators (`deckFor`). */
+  /**
+   * The bot for `run`, with a shuffled deck for each of its investigators (`deckFor`), each
+   * mulliganed for its staples (`mulligan`).
+   */
   static forRun(run: Run, random: SeededRandom): DeckBot {
-    return new DeckBot(new Map(run.seats.map((name) => [name, deckFor(name, random)])));
+    return new DeckBot(
+      new Map(run.seats.map((name) => [name, mulligan(deckFor(name, random), random)])),
+    );
   }
 
   /**
@@ -648,4 +653,19 @@ function passAmount(decision: Decision, extra: number): { amount?: number } {
 function exitOf(table: PlayTable, location: InstanceId | undefined): InstanceId | undefined {
   if (location === undefined) return undefined;
   return table.board.connectedTo(location).find((id) => table.board.location(id).revealed);
+}
+
+/**
+ * `deck` after the mulligan players take before the game (Rules Reference, "Mulligan"): of the
+ * opening hand, the staples and signature cards are kept, the rest are set aside and replaced from
+ * the deck, then shuffled back into it. Players mulligan for the cards that save them actions,
+ * a weapon above all, as a hand without one loses its first fights.
+ */
+export function mulligan(deck: readonly PlayerCard[], random: SeededRandom): PlayerCard[] {
+  const hand = deck.slice(0, OPENING_HAND);
+  const kept = hand.filter(({ staple, only }) => staple || only);
+  const setAside = hand.filter(({ staple, only }) => !staple && !only);
+  const rest = deck.slice(OPENING_HAND);
+  const drawn = rest.slice(0, setAside.length);
+  return [...kept, ...drawn, ...random.shuffle([...rest.slice(setAside.length), ...setAside])];
 }

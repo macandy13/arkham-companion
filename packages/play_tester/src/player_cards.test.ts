@@ -18,6 +18,23 @@ describe('a deck for the deck bot', () => {
     ).toBe(true);
   });
 
+  it("holds both copies of each staple of Roland's classes, the cards that save actions", () => {
+    const names = roland.map(({ name }) => name);
+    const copies = (name: string) => names.filter((other) => other === name).length;
+
+    expect(
+      [
+        '.45 Automatic',
+        'Machete',
+        'Vicious Blow',
+        'Evidence!',
+        'Magnifying Glass',
+        'Working a Hunch',
+        'Deduction',
+      ].map(copies),
+    ).toEqual([2, 2, 2, 2, 2, 2, 2]);
+  });
+
   it('holds two copies of a card at most', () => {
     const names = roland.map(({ name }) => name);
 

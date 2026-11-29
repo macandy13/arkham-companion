@@ -8,6 +8,7 @@ import {
   type BoardView,
   type Decision,
   type InstanceId,
+  type InvestigatorId,
   type PlayTable,
 } from '@arkham/engine';
 import { isRare } from './random_bot';
@@ -22,7 +23,8 @@ const GOAL_WEIGHT = 50;
 /**
  * The _goal_ bot's weights (product.md "Continuous play tester") for the `offered` steps: it goes
  * for clues (investigates where there are some, else moves towards the nearest location with
- * clues or still unrevealed), advances the act, fights what is engaged with it, resolves the
+ * clues or still unrevealed), advances the act, deals first with what is engaged with it (a
+ * fight or an evasion, whichever it passes by more: `betterAgainst`), resolves the
  * attacks due and moves the round on once there is nothing left to do. It never corrects the
  * board or undoes, and never cancels a revelation or an enemy attack, which takes a card it
  * doesn't hold (Ward of Protection, Dodge; the deck bot plays those itself).
@@ -44,11 +46,16 @@ export function goalWeights(table: PlayTable, offered: readonly Step[]): number[
       case 'startTurn':
         return true;
       case 'fight':
-        return engaged.includes(step.enemy);
+      case 'evade':
+        return (
+          turn !== undefined &&
+          engaged.includes(step.enemy) &&
+          step.verb === betterAgainst(board, turn, step.enemy)
+        );
       case 'investigate':
-        return cluesHere;
+        return cluesHere && engaged.length === 0;
       case 'moveTo':
-        return towardClues.includes(step.location);
+        return towardClues.includes(step.location) && engaged.length === 0;
       case 'endTurn':
         return actionsLeft === 0;
       case 'nextPhase':
@@ -60,6 +67,22 @@ export function goalWeights(table: PlayTable, offered: readonly Step[]): number[
   return offered.map((step) =>
     isRare(step) || cancelsWithoutCard(table, step) ? 0 : movesOn(step) ? GOAL_WEIGHT : 1,
   );
+}
+
+/**
+ * Whether `investigator` had better fight or evade the engaged `enemy`: the test they pass by
+ * more, their combat against its fight or their agility against its evade, a fight when both are
+ * even. Players evade an enemy they can't beat (Dark Magician's fight 4 against Roland's
+ * combat 4), as each failed fight costs an action and a retaliating enemy hits back.
+ */
+function betterAgainst(
+  board: BoardView,
+  investigator: InvestigatorId,
+  enemy: InstanceId,
+): 'fight' | 'evade' {
+  const { combat, agility } = board.investigator(investigator).boostedSkills;
+  const { fight, evade } = board.enemyStats(enemy);
+  return combat - fight >= agility - evade ? 'fight' : 'evade';
 }
 
 /** The id of the option of `decision` that a card in hand stands for, if it has one. */
