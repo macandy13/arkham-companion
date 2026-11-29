@@ -105,7 +105,19 @@ const MAX_SEATS = 4;
  */
 const BLANK_STATS = { healthAndSanity: [14, 15], skills: 12, maxSkill: 6 } as const;
 
-const DIFFICULTIES: readonly Difficulty[] = ['easy', 'standard', 'hard', 'expert'];
+/**
+ * How often a night's mix plays each difficulty (`runsFrom`), in percent. Most groups play Easy
+ * and Standard, and a run should mostly test the games people play; Hard and Expert, which few
+ * groups win, are one run in five together.
+ */
+const DIFFICULTY_SHARES: Readonly<Record<Difficulty, number>> = {
+  easy: 40,
+  standard: 40,
+  hard: 15,
+  expert: 5,
+};
+
+const DIFFICULTIES = Object.keys(DIFFICULTY_SHARES) as Difficulty[];
 
 /**
  * The context `run`'s scenario is played in, its blank investigators added to the card data;
@@ -141,7 +153,7 @@ export function setupOptions(run: Run): StandaloneSetupOptions {
 }
 
 /**
- * `games` runs drawn from `seed`: each picks a scenario, a difficulty, one to `MAX_SEATS` seats,
+ * `games` runs drawn from `seed`: each picks a scenario, a difficulty by its share (`DIFFICULTY_SHARES`), one to `MAX_SEATS` seats,
  * each a real investigator not yet seated or, as often, a blank one with random stats
  * (`blankInvestigator`), one of `styles` by its share (`PLAY_STYLES`) and its two seeds. The same seed gives the same runs, so a
  * night's runs are named by their seed.
@@ -164,7 +176,10 @@ export function runsFrom(
     };
     return {
       scenario: random.pick(SCENARIOS).scenario.id,
-      difficulty: random.pick(DIFFICULTIES),
+      difficulty:
+        DIFFICULTIES[
+          random.pickWeighted(DIFFICULTIES.map((difficulty) => DIFFICULTY_SHARES[difficulty]))
+        ]!,
       seats: Array.from({ length: 1 + random.below(MAX_SEATS) }, seat),
       blanks,
       gameSeed: random.u32(),
