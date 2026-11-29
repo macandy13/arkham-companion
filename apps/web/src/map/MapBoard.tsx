@@ -28,11 +28,12 @@ import { LocationTile, type TilePiece } from './LocationTile';
 import { Pawn } from './Pawn';
 import {
   connectionEnds,
-  drawingSize,
+  drawingBox,
   onPawn,
   tileAt,
   tileCells,
   tileOrigin,
+  viewBoxOf,
   type Point,
 } from './mapLayout';
 import { usePieceDrag } from './usePieceDrag';
@@ -285,7 +286,7 @@ function MapDrawing({
     : map.locations.find(({ id }) => id === bubble?.location);
   const draggable = (piece: TilePiece) =>
     !busy && ('investigator' in piece ? piece.investigator.id === mover?.id : true);
-  const { width, height } = drawingSize(Object.values(cells));
+  const drawing = drawingBox(Object.values(cells));
   return (
     <figure aria-labelledby={captionId}>
       <figcaption id={captionId}>{map.name}</figcaption>
@@ -302,7 +303,7 @@ function MapDrawing({
         <ZoomControls />
         <TransformComponent>
           {/* One user unit is one CSS pixel at most, so a small map keeps its tiles card-sized. */}
-          <svg ref={svg} viewBox={`0 0 ${width} ${height}`} width={width} height={height}>
+          <svg ref={svg} viewBox={viewBoxOf(drawing)} width={drawing.width} height={drawing.height}>
             <defs>
               <marker
                 id={arrowId}

@@ -428,13 +428,6 @@
   opacity: var(--engaged-enemy-opacity);
 }
 
-/* The line that sets the enemies engaged with no one apart from the pawns before them. */
-#map svg [data-separator] {
-  stroke: var(--color-card-text);
-  stroke-width: var(--border-width);
-  opacity: var(--engaged-enemy-opacity);
-}
-
 /* The damage and doom tokens on an enemy's rim are drawn at the tile's size, not a card scan's. */
 #map svg [data-marker] {
   --svg-token-count-size: var(--card-badge-size);

@@ -74,10 +74,10 @@ export type TilePiece =
  * the stylesheet shows the one for the look. On the face lies what the game tracks: once revealed
  * the shroud (with what attachments add) on the left end of the page's edge and the printed clue
  * value on the right with the clues left on it (`CountCircle`), doom under the clues when it has
- * any; over the face its attachments peeking out at the right edge as small cards and the actions
- * it prints in the text box (`PrintedActions`); then a
- * pawn per investigator there and a round token per enemy at it, in rows along the bottom edge,
- * each enemy engaged with an investigator right after their pawn (`piecesOnTile`).
+ * any; over the face its attachments peeking out under the bottom edge as small cards and the
+ * actions it prints in the text box (`PrintedActions`); then a pawn per investigator there down
+ * the left edge, each with the enemies engaged with them beside it, and a round token per other
+ * enemy at it down the right edge, clear of the shroud and clue discs (`piecesOnTile`).
  * `enemies` and `investigators` are the open game's pieces at this location, and `turnOrder`
  * says whose pawns carry the lead and turn markers; `dragOf` gives the drag handlers of each
  * piece that can be dragged now. A tap on the tile, or its details button in
@@ -115,7 +115,7 @@ export function LocationTile({
 }) {
   const { t } = useTranslation();
   const picture = useCardPicture(location.image);
-  const { pieces, separator } = piecesOnTile(investigators, enemies);
+  const pieces = piecesOnTile(investigators, enemies);
   const pressedAt = useRef<Point>(undefined);
   const tap = useDoubleTap<SVGGElement>((tile) => onDoubleTap?.(tile), onOpen);
   const onPointerDown = (event: PointerEvent<SVGGElement>) => {
@@ -228,15 +228,6 @@ export function LocationTile({
             damageDrag={piece.enemy.damage ? dragOf({ enemyDamage: piece.enemy }) : undefined}
           />
         ),
-      )}
-      {separator && (
-        <line
-          data-separator
-          x1={separator.from.x}
-          y1={separator.from.y}
-          x2={separator.to.x}
-          y2={separator.to.y}
-        />
       )}
     </g>
   );

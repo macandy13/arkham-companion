@@ -26,17 +26,16 @@ export function piecePlaces(
     const cell = cells[location.id];
     if (!cell) return [];
     const tile = tileOrigin(cell);
-    return piecesOnTile(
-      board.investigatorsAt(location.id),
-      map.enemies[location.id] ?? [],
-    ).pieces.map((placed) => ({
-      piece:
-        'investigator' in placed
-          ? { investigator: placed.investigator.id }
-          : { enemy: placed.enemy.id },
-      location: location.id,
-      centre: { x: tile.x + placed.centre.x, y: tile.y + placed.centre.y },
-    }));
+    return piecesOnTile(board.investigatorsAt(location.id), map.enemies[location.id] ?? []).map(
+      (placed) => ({
+        piece:
+          'investigator' in placed
+            ? { investigator: placed.investigator.id }
+            : { enemy: placed.enemy.id },
+        location: location.id,
+        centre: { x: tile.x + placed.centre.x, y: tile.y + placed.centre.y },
+      }),
+    );
   });
 }
 
