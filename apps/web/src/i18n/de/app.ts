@@ -416,7 +416,6 @@ export const appTexts = {
     location: 'Ort',
     unrevealed: 'Unaufgedeckt',
     doom: 'Verderben {{count}}',
-    attached: 'Angehängt: {{card}}',
     printedAction: '{{action}}.',
     engagedWith: 'in einen Kampf verwickelt mit {{investigator}}',
     lead: 'Ermittlungsleiter',

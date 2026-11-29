@@ -19,10 +19,10 @@ import {
   drawingBox,
   leadMarkerPoints,
   neighboursOf,
-  attachmentOrigin,
   onPawn,
   piecesOnTile,
   shrinkToFit,
+  slipsBox,
   tileAt,
   tileCells,
   tileOrigin,
@@ -182,17 +182,17 @@ describe('tile geometry', () => {
     { cells: [], box: { x: 0, y: 0, width: 0, height: 0 } },
     {
       cells: [{ column: 0, row: 0 }],
-      box: { x: -21, y: 0, width: 21 + 150 + 21, height: 210 + 30 },
+      box: { x: -21, y: 0, width: 21 + 150 + 21, height: 210 },
     },
     {
       cells: [
         { column: 0, row: 0 },
         { column: 4, row: 6 },
       ],
-      box: { x: -21, y: 0, width: 21 + 248 + 150 + 21, height: 492 + 210 + 30 },
+      box: { x: -21, y: 0, width: 21 + 248 + 150 + 21, height: 492 + 210 },
     },
   ])(
-    'fits the drawing around $cells.length tiles, 21 for pieces on either side and 30 for attachments below',
+    'fits the drawing around $cells.length tiles and 21 for pieces on either side',
     ({ cells, box }) => {
       expect(drawingBox(cells)).toEqual(box);
     },
@@ -333,14 +333,13 @@ describe('piecesOnTile', () => {
   });
 });
 
-// An attachment is 30 × 42, half of it under the 150 × 210 tile's bottom edge; the first sits in
-// the middle, each further one 14 to the right.
-describe('attachmentOrigin', () => {
+// A slip is 14 high, 4 in from the 150 × 210 tile's sides and bottom edge.
+describe('slipsBox', () => {
   it.each([
-    { index: 0, origin: { x: 60, y: 189 } },
-    { index: 1, origin: { x: 74, y: 189 } },
-  ])('puts attachment $index at ($origin.x, $origin.y) of its tile', ({ index, origin }) => {
-    expect(attachmentOrigin(index)).toEqual(origin);
+    { count: 1, box: { x: 4, y: 192, width: 142, height: 14 } },
+    { count: 2, box: { x: 4, y: 178, width: 142, height: 28 } },
+  ])('stacks $count slips up from the foot', ({ count, box }) => {
+    expect(slipsBox(count)).toEqual(box);
   });
 });
 

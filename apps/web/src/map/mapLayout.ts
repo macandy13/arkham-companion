@@ -16,6 +16,12 @@ export interface Point {
   y: number;
 }
 
+/** A rectangle in the map drawing's coordinates (or a tile's), as an SVG `viewBox` takes it. */
+export interface Box extends Point {
+  width: number;
+  height: number;
+}
+
 /**
  * The size of every card, in SVG user units: all Arkham cards are 63.5 × 88 mm, drawn at 5 : 7,
  * which is within 1 % of the real card and half the size of an ArkhamDB scan (about 300 × 419),
@@ -35,7 +41,7 @@ export const TILE = { width: CARD.short, height: CARD.long, gap: 36 } as const;
 /**
  * Where the pieces on a tile sit, in SVG user units from its top left corner (the printed card's
  * own parts are on its face, `LOCATION_FACE`, in scan units, a tile being half a scan):
- * attachments peek out under the bottom edge as small cards (`attachmentOrigin`), and pawns and
+ * attached cards lie in slips stacked up from the foot (`slipsBox`), and pawns and
  * enemies stand down the tile's left and right edges from under the frame's band along the top,
  * `band` deep, to the frame's `inset` above the bottom edge (`piecesOnTile`). Pawns and enemies
  * share one radius.
@@ -143,34 +149,28 @@ export function shrinkToFit(width: number, room: number): number {
 }
 
 /**
- * A card attached to a location, drawn small (a fifth of a card's size, rounded to whole units)
- * and turned a little, peeking out under the tile's bottom edge.
+ * The slips that name the cards attached to a location: each `height` high, a little in from the
+ * tile's sides and bottom edge (`inset`), over the foot where the card prints its connection
+ * sockets, which the map draws as lines instead.
  */
-export const ATTACHMENT = { width: 30, height: 42, turn: 8, step: 14 } as const;
+const SLIP = { height: 14, inset: 4 } as const;
 
-/**
- * How far past a tile's bottom edge the drawing reaches, so the attachments of a tile in the last
- * row are not cut off: half an attachment plus its turn, rounded up to a whole card width.
- */
-const ATTACHMENT_OVERHANG = ATTACHMENT.width;
+/** Where the slips of `count` attached cards lie on a tile: stacked up from its foot. */
+export function slipsBox(count: number): Box {
+  const height = count * SLIP.height;
+  return {
+    x: SLIP.inset,
+    y: TILE.height - SLIP.inset - height,
+    width: TILE.width - 2 * SLIP.inset,
+    height,
+  };
+}
 
 /**
  * How far past a tile's left and right edges the drawing reaches, so the pieces of a tile in the
  * first or last column are not cut off: a piece centred on the edge and a badge on its rim.
  */
 const PIECE_OVERHANG = CONTENT.pawnRadius + BADGE_RADIUS;
-
-/**
- * The top left corner of the `index`th attachment on a tile: half of it under the bottom edge,
- * the first in the middle, between the pieces down either edge, each further one a `step` to the
- * right, so a few stay told apart.
- */
-export function attachmentOrigin(index: number): Point {
-  return {
-    x: (TILE.width - ATTACHMENT.width) / 2 + index * ATTACHMENT.step,
-    y: TILE.height - ATTACHMENT.height / 2,
-  };
-}
 
 /**
  * Where each location of `map` is drawn: its book layout cell, or for a location without one the
@@ -266,16 +266,9 @@ export function tileOrigin({ column, row }: GridCell): Point {
   };
 }
 
-/** A rectangle in the map drawing's coordinates, as an SVG `viewBox` takes it. */
-export interface Box extends Point {
-  width: number;
-  height: number;
-}
-
 /**
- * The part of the drawing that holds every tile in `cells` with what reaches past their edges:
- * the pieces down the outer tiles' sides and the attachments under the lowest ones. It starts left
- * of the origin, where the first column's pieces stand half off their tiles.
+ * The part of the drawing that holds every tile in `cells` with the pieces down the outer tiles'
+ * sides. It starts left of the origin, where the first column's pieces stand half off their tiles.
  */
 export function drawingBox(cells: readonly GridCell[]): Box {
   const origins = cells.map(tileOrigin);
@@ -284,7 +277,7 @@ export function drawingBox(cells: readonly GridCell[]): Box {
     x: -PIECE_OVERHANG,
     y: 0,
     width: Math.max(...origins.map(({ x }) => x)) + TILE.width + 2 * PIECE_OVERHANG,
-    height: Math.max(...origins.map(({ y }) => y)) + TILE.height + ATTACHMENT_OVERHANG,
+    height: Math.max(...origins.map(({ y }) => y)) + TILE.height,
   };
 }
 
