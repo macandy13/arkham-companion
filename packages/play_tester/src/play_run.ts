@@ -10,9 +10,8 @@ import {
   type LoggedEvent,
   type RejectionCode,
 } from '@arkham/engine';
-import { botStep } from './bots';
 import { DeckBot } from './deck_bot';
-import { lookaheadStep } from './lookahead_bot';
+import { playerStep } from './player';
 import { brokenRule } from './oracles';
 import { cardActionRefusal, refusalKind } from './refusals';
 import { SeededRandom, setUpTable, type Run } from './run';
@@ -98,7 +97,7 @@ const ROUND_CAP = 30;
 export function playRun(run: Run, { stepCap = STEP_CAP, roundCap = ROUND_CAP } = {}): RunResult {
   const table = setUpTable(run);
   const random = new SeededRandom(run.botSeed);
-  const deck = run.bot === 'deck' ? DeckBot.forRun(run, random) : undefined;
+  const deck = DeckBot.forRun(run, random);
   const steps: Step[] = [];
   const refusals: Partial<Record<RejectionCode, number>> = {};
   let misuses = 0;
@@ -122,9 +121,7 @@ export function playRun(run: Run, { stepCap = STEP_CAP, roundCap = ROUND_CAP } =
         message: `the game is still going in round ${table.board.round}, past the cap of ${roundCap}`,
         boardBefore: table.formatted(),
       });
-    const step = deck
-      ? deck.step(table, random, (now, r) => lookaheadStep(now, r, deck))
-      : botStep(run.bot, table, random);
+    const step = playerStep(run.style, table, random, deck);
     const outcome = checkedStep(table, step);
     if (outcome.kind === 'played') steps.push(step);
     else if (outcome.kind === 'refused') addCount(refusals, outcome.code);

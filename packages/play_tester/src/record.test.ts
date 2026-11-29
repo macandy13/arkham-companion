@@ -20,7 +20,7 @@ const run: Run = {
   seats: [cardName('Roland Banks')],
   blanks: [],
   gameSeed: 24,
-  bot: 'random',
+  style: 'wild',
   botSeed: 1,
 };
 const tester = { version: '0.0.0', commit: 'abc123' };
@@ -38,7 +38,7 @@ const crashAtStart: Finding = {
 function recordWith(finding: Finding, steps: readonly Step[]): RunRecord {
   return {
     format: 'arkham-run',
-    version: 4,
+    version: 5,
     tester,
     run,
     finding,
@@ -85,9 +85,7 @@ describe('recording a failing game', () => {
   });
 
   it('names the file after the check and the seeds', () => {
-    expect(recordFileName({ run, finding: crashAtStart })).toBe(
-      'crash-random-24-1.arkham-run.json',
-    );
+    expect(recordFileName({ run, finding: crashAtStart })).toBe('crash-wild-24-1.arkham-run.json');
   });
 });
 

@@ -25,7 +25,7 @@ describe("a game's statistics", () => {
     seats: [roland],
     blanks: [],
     gameSeed: 24,
-    bot: 'goal',
+    style: 'realistic',
     botSeed: 1,
   };
   const table = setUpTable(run);
@@ -71,7 +71,7 @@ describe('what the players resolve by hand', () => {
     seats: [roland],
     blanks: [],
     gameSeed: 24,
-    bot: 'goal',
+    style: 'realistic',
     botSeed: 1,
   };
   const cryptChillCode = cardCode('01167');

@@ -50,7 +50,7 @@ interface Replay {
 
 const replays: Replay[] = [
   ...runsFrom(Number(values.seed), Number(values.games)).map((run) => ({
-    name: `run ${run.bot} ${run.gameSeed} ${run.botSeed}`,
+    name: `run ${run.style} ${run.gameSeed} ${run.botSeed}`,
     run,
     steps: playRun(run).steps,
   })),

@@ -8,22 +8,20 @@ import {
   scenarioContext,
   SeededRandom,
   setUpTable,
-  type BotKind,
   type Run,
 } from './run';
 
 describe('the runs of a seed', () => {
-  it('plays only the bots asked for', () => {
-    expect(new Set(runsFrom(7, 10, ['goal']).map(({ bot }) => bot))).toEqual(new Set(['goal']));
+  it('plays only the play styles asked for', () => {
+    expect(new Set(runsFrom(7, 10, ['wild']).map(({ style }) => style))).toEqual(new Set(['wild']));
   });
 
-  it('plays mostly the lookahead and deck bots, and random and chaos only now and then', () => {
-    const bots = runsFrom(7, 400).map(({ bot }) => bot);
-    const share = (bot: BotKind) => bots.filter((played) => played === bot).length / bots.length;
+  it('plays about four in five runs realistic and one in five wild', () => {
+    const styles = runsFrom(7, 400).map(({ style }) => style);
+    const wild = styles.filter((style) => style === 'wild').length / styles.length;
 
-    expect(share('lookahead') + share('deck')).toBeGreaterThan(0.7);
-    expect(share('random') + share('chaos')).toBeLessThan(0.15);
-    expect(share('random')).toBeGreaterThan(0);
+    expect(wild).toBeGreaterThan(0.1);
+    expect(wild).toBeLessThan(0.3);
   });
 
   it('draws the same runs from the same seed', () => {
@@ -98,7 +96,7 @@ describe('setting up a run', () => {
     seats: [cardName('Daisy Walker'), cardName('Roland Banks')],
     blanks: [],
     gameSeed: 24,
-    bot: 'random',
+    style: 'wild',
     botSeed: 1,
   };
 

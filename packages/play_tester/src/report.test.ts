@@ -9,7 +9,7 @@ describe('the report of a finding', () => {
   /** A recorded refusal after Roland's first resource, with the boards around it. */
   const record: RunRecord = {
     format: 'arkham-run',
-    version: 4,
+    version: 5,
     tester: { version: '0.0.0', commit: 'abc123' },
     run: {
       scenario: theGathering.id,
@@ -17,7 +17,7 @@ describe('the report of a finding', () => {
       seats: [roland],
       blanks: [],
       gameSeed: 24,
-      bot: 'goal',
+      style: 'realistic',
       botSeed: 1,
     },
     finding: {
@@ -35,16 +35,16 @@ describe('the report of a finding', () => {
     steps: [{ verb: 'takeResource', investigator: roland }],
     log: [],
   };
-  const path = '.runs/refusal-goal-24-1.arkham-run.json';
+  const path = '.runs/refusal-realistic-24-1.arkham-run.json';
 
   it('names the check, the run, the steps with the failing one last and the board', () => {
     expect(findingReport(record, path)).toBe(
       [
         '## refusal at step 1: useCardAction refused: no action 5',
         '',
-        '- Run: the-gathering, standard, seats Roland Banks; game seed 24, goal bot, bot seed 1',
+        '- Run: the-gathering, standard, seats Roland Banks; game seed 24, realistic play, player seed 1',
         '- Tester: 0.0.0 at abc123',
-        '- Replay: `pnpm playtest --replay .runs/refusal-goal-24-1.arkham-run.json`; open `.runs/refusal-goal-24-1.arkham-game.json` in the app with "Import game"',
+        '- Replay: `pnpm playtest --replay .runs/refusal-realistic-24-1.arkham-run.json`; open `.runs/refusal-realistic-24-1.arkham-game.json` in the app with "Import game"',
         '',
         '### Steps (2)',
         '',
@@ -82,8 +82,8 @@ describe('the report of a finding', () => {
 
   it('puts the app export and the report beside the record', () => {
     expect([gameExportPath(path), reportPath(path)]).toEqual([
-      '.runs/refusal-goal-24-1.arkham-game.json',
-      '.runs/refusal-goal-24-1.md',
+      '.runs/refusal-realistic-24-1.arkham-game.json',
+      '.runs/refusal-realistic-24-1.md',
     ]);
   });
 });

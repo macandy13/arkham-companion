@@ -41,34 +41,30 @@ import {
 } from '@arkham/scenarios';
 
 /**
- * The bots (product.md "Continuous play tester"), each a weighting of the steps the board offers
- * (`botStep`): `random` any step, `goal` the steps that move the game on (clues, the act, the
- * enemies engaged), `chaos` undo, corrections and resigning far more often than players do, `deck` the lookahead bot
- * playing player cards (`DeckBot`), `lookahead` the goal bot trying each step ahead (`lookaheadStep`).
+ * How a run plays (`playerStep`): one player, the deck bot planning with the lookahead bot, who
+ * takes a random step instead with the style's `randomness`, the rare ones (undo, corrections,
+ * extra encounter draws, resigning) at `rareShare` of those. `realistic` plays like a group and
+ * reaches the late acts, agendas and resolutions, taking an odd branch now and then; `wild` plays
+ * every other step at random, rare steps a quarter of those, for the edge cases people seldom
+ * reach. `share` is how often a night's mix picks the style (`runsFrom`), in percent. Players
+ * adjust the board seldom: when rare steps came up as often as actions, extra encounter draws and
+ * damage defeated the group within a few rounds, and undo took back half the game.
  */
-export const BOT_KINDS = ['random', 'goal', 'chaos', 'deck', 'lookahead'] as const;
+export const PLAY_STYLES = {
+  realistic: { randomness: 0.02, rareShare: 1 / 100, share: 80 },
+  wild: { randomness: 0.5, rareShare: 1 / 4, share: 20 },
+} as const;
 
-/** One of `BOT_KINDS`. */
-export type BotKind = (typeof BOT_KINDS)[number];
+/** One of `PLAY_STYLES`. */
+export type PlayStyle = keyof typeof PLAY_STYLES;
 
-/**
- * How often each bot plays a run when a night's runs mix all of them (`runsFrom`), in percent.
- * Mostly the bots that play like people (lookahead, deck), as only their games last long enough
- * to reach the later acts, agendas and resolutions; a few random and chaos games keep the odd
- * steps people seldom take (corrections, undo, resigning early) in every night's mix.
- */
-const BOT_SHARES: Readonly<Record<BotKind, number>> = {
-  lookahead: 45,
-  deck: 35,
-  goal: 10,
-  chaos: 5,
-  random: 5,
-};
+/** Every `PlayStyle`, in the order summaries list them. */
+export const PLAY_STYLE_NAMES: readonly PlayStyle[] = ['realistic', 'wild'];
 
 /**
  * One game the tester plays: the scenario, its difficulty, the investigators by printed name in
  * seat order (the first is the lead), the blank investigators among them with their stats, the
- * game seed (the engine's shuffles), the bot and its seed (the bot's choices). The same run always
+ * game seed (the engine's shuffles), the play style and the player's seed (its choices). The same run always
  * plays the same game, so a passing game needs no record.
  */
 export interface Run {
@@ -77,7 +73,7 @@ export interface Run {
   readonly seats: readonly CardName[];
   readonly blanks: readonly InvestigatorCard[];
   readonly gameSeed: number;
-  readonly bot: BotKind;
+  readonly style: PlayStyle;
   readonly botSeed: number;
 }
 
@@ -147,10 +143,14 @@ export function setupOptions(run: Run): StandaloneSetupOptions {
 /**
  * `games` runs drawn from `seed`: each picks a scenario, a difficulty, one to `MAX_SEATS` seats,
  * each a real investigator not yet seated or, as often, a blank one with random stats
- * (`blankInvestigator`), one of `bots` by its share (`BOT_SHARES`) and its two seeds. The same seed gives the same runs, so a
+ * (`blankInvestigator`), one of `styles` by its share (`PLAY_STYLES`) and its two seeds. The same seed gives the same runs, so a
  * night's runs are named by their seed.
  */
-export function runsFrom(seed: number, games: number, bots: readonly BotKind[] = BOT_KINDS): Run[] {
+export function runsFrom(
+  seed: number,
+  games: number,
+  styles: readonly PlayStyle[] = PLAY_STYLE_NAMES,
+): Run[] {
   const random = new SeededRandom(seed);
   return Array.from({ length: games }, (): Run => {
     const pool = INVESTIGATORS.map(({ name }) => cardName(name));
@@ -168,7 +168,7 @@ export function runsFrom(seed: number, games: number, bots: readonly BotKind[] =
       seats: Array.from({ length: 1 + random.below(MAX_SEATS) }, seat),
       blanks,
       gameSeed: random.u32(),
-      bot: bots[random.pickWeighted(bots.map((bot) => BOT_SHARES[bot]))]!,
+      style: styles[random.pickWeighted(styles.map((style) => PLAY_STYLES[style].share))]!,
       botSeed: random.u32(),
     };
   });

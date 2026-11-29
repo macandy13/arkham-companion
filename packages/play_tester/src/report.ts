@@ -23,7 +23,7 @@ export function findingReport(record: RunRecord, recordPath: string): string {
   return [
     `## ${finding.check} at step ${finding.step}: ${headline}`,
     '',
-    `- Run: ${run.scenario}, ${run.difficulty}, seats ${run.seats.join(', ')}; game seed ${run.gameSeed}, ${run.bot} bot, bot seed ${run.botSeed}`,
+    `- Run: ${run.scenario}, ${run.difficulty}, seats ${run.seats.join(', ')}; game seed ${run.gameSeed}, ${run.style} play, player seed ${run.botSeed}`,
     `- Tester: ${tester.version} at ${tester.commit}`,
     `- Replay: \`pnpm playtest --replay ${recordPath}\`; open \`${gameExportPath(recordPath)}\` in the app with "Import game"`,
     '',
@@ -53,7 +53,7 @@ export function gameExport({
   return JSON.stringify({
     format: GAME_EXPORT_FORMAT,
     stateVersion: STATE_VERSION,
-    game: { title: `Play tester: ${finding.check}, ${run.bot} ${run.gameSeed}`, createdAt: 0 },
+    game: { title: `Play tester: ${finding.check}, ${run.style} ${run.gameSeed}`, createdAt: 0 },
     events: log.map(({ commandId, event, cause }, timestamp) => ({
       timestamp,
       commandId,
