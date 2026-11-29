@@ -50,6 +50,42 @@ describe('the steps the goal bot wants', () => {
     ]);
   });
 
+  it.each([
+    {
+      enemy: 'a ghoul it beats by more in a fight (fight 1, evade 4)',
+      fight: 1,
+      evade: 4,
+      verb: 'fight',
+    },
+    {
+      enemy: 'a ghoul it beats by more in an evasion (fight 4, evade 1)',
+      fight: 4,
+      evade: 1,
+      verb: 'evade',
+    },
+    {
+      enemy: 'a ghoul as hard to fight as to evade (fight 3, evade 3)',
+      fight: 3,
+      evade: 3,
+      verb: 'fight',
+    },
+  ])(
+    'answers $enemy engaged with it only by a $verb, though clues are one move away',
+    ({ fight, evade, verb }) => {
+      const table = PlayTable.start(
+        map
+          .withInvestigator(alice, {
+            locationId: hall,
+            skills: { willpower: 3, intellect: 3, combat: 3, agility: 3 },
+          })
+          .withTurnOf(alice)
+          .withCard(ghoul, blankEnemy('ghoul', { fight, evade }), engagedWith(alice)),
+      );
+
+      expect(wanted(table)).toEqual([{ verb, investigator: cardName('alice'), enemy: ghoul }]);
+    },
+  );
+
   it('resolves a drawn treachery`s revelation and never cancels it', () => {
     const table = PlayTable.start(
       game

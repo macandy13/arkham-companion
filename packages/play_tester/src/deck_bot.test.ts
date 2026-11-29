@@ -13,7 +13,7 @@ import {
   skillTest,
   whenRevealed,
 } from '@arkham/engine';
-import { DeckBot } from './deck_bot';
+import { DeckBot, mulligan } from './deck_bot';
 import { playerCard } from './player_cards';
 import { SeededRandom } from './run';
 import { playStep } from './steps';
@@ -323,5 +323,43 @@ describe('the deck bot', () => {
       card: 'Leather Coat',
       effects: [{ kind: 'heal', stat: 'damage', amount: 2 }],
     });
+  });
+});
+
+describe('the mulligan before the game', () => {
+  const card = (name: string) => playerCard(cardName(name));
+  /** An opening hand of 2 staples, a signature card and 2 others, above 3 more cards. */
+  const deck = [
+    'Machete',
+    'Guts',
+    "Roland's .38 Special",
+    'Deduction',
+    'Perception',
+    'Knife',
+    'Flashlight',
+    'Overpower',
+  ].map(card);
+
+  it('keeps the staples and the signature card and replaces the rest from the deck', () => {
+    const mulliganed = mulligan(deck, new SeededRandom(1));
+
+    expect(mulliganed.slice(0, 5).map(({ name }) => name)).toEqual([
+      'Machete',
+      "Roland's .38 Special",
+      'Deduction',
+      'Knife',
+      'Flashlight',
+    ]);
+  });
+
+  it('shuffles the replaced cards back, so the deck keeps its cards', () => {
+    const mulliganed = mulligan(deck, new SeededRandom(1));
+
+    expect(
+      mulliganed
+        .slice(5)
+        .map(({ name }) => name)
+        .sort(),
+    ).toEqual(['Guts', 'Overpower', 'Perception']);
   });
 });

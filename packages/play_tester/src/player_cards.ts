@@ -78,6 +78,11 @@ export interface PlayerCard {
   readonly icons: Partial<Record<SkillName | 'wild', number>>;
   readonly soak?: { readonly health?: number; readonly sanity?: number };
   readonly use: CardUse;
+  /**
+   * A card players put in every deck that may take it, as it saves actions: a weapon, a clue
+   * more per investigation, an action more. Both copies go in before the rest (`deckFor`).
+   */
+  readonly staple?: boolean;
 }
 
 /**
@@ -115,6 +120,7 @@ const PLAYER_CARDS: readonly PlayerCard[] = [
   {
     code: cardCode('01016'),
     name: cardName('.45 Automatic'),
+    staple: true,
     type: 'asset',
     class: 'guardian',
     cost: 4,
@@ -152,6 +158,7 @@ const PLAYER_CARDS: readonly PlayerCard[] = [
   {
     code: cardCode('01020'),
     name: cardName('Machete'),
+    staple: true,
     type: 'asset',
     class: 'guardian',
     cost: 3,
@@ -171,6 +178,7 @@ const PLAYER_CARDS: readonly PlayerCard[] = [
   {
     code: cardCode('01022'),
     name: cardName('Evidence!'),
+    staple: true,
     type: 'event',
     class: 'guardian',
     cost: 1,
@@ -200,6 +208,7 @@ const PLAYER_CARDS: readonly PlayerCard[] = [
   {
     code: cardCode('01025'),
     name: cardName('Vicious Blow'),
+    staple: true,
     type: 'skill',
     class: 'guardian',
     icons: { combat: 1 },
@@ -208,6 +217,7 @@ const PLAYER_CARDS: readonly PlayerCard[] = [
   {
     code: cardCode('01030'),
     name: cardName('Magnifying Glass'),
+    staple: true,
     type: 'asset',
     class: 'seeker',
     cost: 1,
@@ -275,6 +285,7 @@ const PLAYER_CARDS: readonly PlayerCard[] = [
   {
     code: cardCode('01037'),
     name: cardName('Working a Hunch'),
+    staple: true,
     type: 'event',
     class: 'seeker',
     cost: 2,
@@ -294,6 +305,7 @@ const PLAYER_CARDS: readonly PlayerCard[] = [
   {
     code: cardCode('01039'),
     name: cardName('Deduction'),
+    staple: true,
     type: 'skill',
     class: 'seeker',
     icons: { intellect: 1 },
@@ -330,6 +342,7 @@ const PLAYER_CARDS: readonly PlayerCard[] = [
   {
     code: cardCode('01047'),
     name: cardName('.41 Derringer'),
+    staple: true,
     type: 'asset',
     class: 'rogue',
     cost: 3,
@@ -339,6 +352,7 @@ const PLAYER_CARDS: readonly PlayerCard[] = [
   {
     code: cardCode('01048'),
     name: cardName('Leo De Luca'),
+    staple: true,
     type: 'asset',
     class: 'rogue',
     cost: 6,
@@ -413,6 +427,7 @@ const PLAYER_CARDS: readonly PlayerCard[] = [
   {
     code: cardCode('01060'),
     name: cardName('Shrivelling'),
+    staple: true,
     type: 'asset',
     class: 'mystic',
     cost: 3,
@@ -450,6 +465,7 @@ const PLAYER_CARDS: readonly PlayerCard[] = [
   {
     code: cardCode('01064'),
     name: cardName('Drawn to the Flame'),
+    staple: true,
     type: 'event',
     class: 'mystic',
     cost: 0,
@@ -505,6 +521,7 @@ const PLAYER_CARDS: readonly PlayerCard[] = [
   {
     code: cardCode('01074'),
     name: cardName('Baseball Bat'),
+    staple: true,
     type: 'asset',
     class: 'survivor',
     cost: 2,
@@ -551,6 +568,7 @@ const PLAYER_CARDS: readonly PlayerCard[] = [
   {
     code: cardCode('01079'),
     name: cardName('"Look what I found!"'),
+    staple: true,
     type: 'event',
     class: 'survivor',
     cost: 2,
@@ -663,8 +681,9 @@ const CLASSES: ReadonlyMap<CardName, readonly PlayerClass[]> = new Map([
 const DECK_SIZE = 30;
 
 /**
- * A shuffled deck for `investigator`: their signature card plus `DECK_SIZE` cards drawn from two
- * copies of each card of their classes (all there are when fewer).
+ * A shuffled deck for `investigator` as players build one: their signature card, two copies of
+ * each staple of their classes (`PlayerCard.staple`), and the rest of `DECK_SIZE` drawn from two
+ * copies of each other card of their classes (all there are when fewer).
  */
 export function deckFor(investigator: CardName, random: SeededRandom): PlayerCard[] {
   const classes = CLASSES.get(investigator) ?? ['neutral'];
@@ -672,5 +691,7 @@ export function deckFor(investigator: CardName, random: SeededRandom): PlayerCar
   const pool = PLAYER_CARDS.filter((card) => card.class && classes.includes(card.class)).flatMap(
     (card) => [card, card],
   );
-  return random.shuffle([...signature, ...random.shuffle(pool).slice(0, DECK_SIZE)]);
+  const staples = pool.filter(({ staple }) => staple);
+  const rest = random.shuffle(pool.filter(({ staple }) => !staple));
+  return random.shuffle([...signature, ...staples, ...rest.slice(0, DECK_SIZE - staples.length)]);
 }
