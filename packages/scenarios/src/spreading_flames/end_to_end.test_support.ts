@@ -321,6 +321,8 @@ export function playSpreadingFlames(start: CampaignLog): CampaignLog {
   table.startTurn(roland);
   table.fight(roland, byName('Mutated Experiment'), { damage: 2 });
   table.fight(roland, byName('Mutated Experiment'));
+  table.takeWounds(roland);
+  table.takeWounds(daisy);
   table.moveTo(roland, byName('Miskatonic Quad'));
   table.endTurn(roland);
   table.startTurn(daisy);

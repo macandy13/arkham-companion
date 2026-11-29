@@ -31,6 +31,7 @@ import {
   resolveRevelation,
   runFrom,
   stateAfter,
+  takeWounds,
 } from '@arkham/engine/test/utils';
 import {
   ARCANE_LOCK_DECISION,
@@ -894,11 +895,15 @@ describe('Smoke and Mirrors card abilities', () => {
 
   describe('Crossfire', () => {
     it.each([
-      { result: 'pass', damage: 0 },
-      { result: 'fail', damage: 1 },
+      { result: 'pass', damage: 0, taken: [] },
+      {
+        result: 'fail',
+        damage: 1,
+        taken: [takeWounds('crossfire', 'alice'), takeWounds('crossfire', 'bob')],
+      },
     ])(
       'tests agility (3); a $result deals $damage damage to alice and bob at her location',
-      ({ result, damage }) => {
+      ({ result, damage, taken }) => {
         const southside = instanceId('southside');
         const carol = investigatorId('carol');
         const { context, state: started } = newGame()
@@ -916,7 +921,7 @@ describe('Smoke and Mirrors card abilities', () => {
           resolveRevelation('crossfire'),
         );
 
-        const state = stateAfter(context, drawn, answer('test:crossfire', result));
+        const state = stateAfter(context, drawn, answer('test:crossfire', result), ...taken);
 
         expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'agility', difficulty: 3 } }]);
         expect(requireInvestigator(state, alice).health.damage).toBe(damage);
@@ -960,6 +965,7 @@ describe('Smoke and Mirrors card abilities', () => {
         aliceDraws('Red Herring'),
         resolveRevelation('red_herring'),
         answer('test:red_herring', 'fail'),
+        takeWounds('red_herring', 'alice'),
       );
 
       expect(requireInvestigator(state, alice)).toMatchObject({ clues: 1, sanity: { horror: 1 } });
@@ -987,7 +993,12 @@ describe('Smoke and Mirrors card abilities', () => {
           resolveRevelation('eager_for_death'),
         );
 
-        const state = stateAfter(context, drawn, answer('test:eager_for_death', 'fail'));
+        const state = stateAfter(
+          context,
+          drawn,
+          answer('test:eager_for_death', 'fail'),
+          takeWounds('eager_for_death', 'alice'),
+        );
 
         expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'willpower', difficulty } }]);
         expect(requireInvestigator(state, alice).sanity.horror).toBe(2);

@@ -673,17 +673,37 @@ describe('DecisionDialog', () => {
     );
 
     it.each([
-      { taps: ['Failed', 'Done'], damage: 1 },
-      { taps: ['Raise the Margin of failure', 'Raise the Margin of failure', 'Done'], damage: 3 },
-      { taps: ['Lower the Margin of failure', 'Done'], damage: 0 },
-    ])('asks how much it failed by: $taps deals $damage damage', ({ taps, damage }) => {
+      { taps: ['Failed', 'Done'], asked: [1] },
+      { taps: ['Raise the Margin of failure', 'Raise the Margin of failure', 'Done'], asked: [3] },
+      { taps: ['Lower the Margin of failure', 'Done'], asked: [] },
+    ])('asks how much it failed by: $taps asks alder to take $asked damage', ({ taps, asked }) => {
       const table = graspingHandsDrawn();
       table.resolveRevelation(byName('Grasping Hands'));
       renderFirstDecision(table);
 
       for (const tap of taps) fireEvent.click(screen.getByRole('button', { name: tap }));
 
-      expect(table.board.investigator(alder).damage).toBe(damage);
+      expect(
+        table.board.decisions.map(({ counts }) => counts?.['take wounds']?.damage?.default),
+      ).toEqual(asked);
+    });
+
+    it('lets the players lower the 3 damage it deals by what alder’s assets take', () => {
+      const table = graspingHandsDrawn();
+      table.resolveRevelation(byName('Grasping Hands'));
+      table.play({
+        type: 'ResolveDecision',
+        decisionId: decisionId('test:grasping_hands'),
+        optionId: 'fail',
+        margin: 3,
+      });
+      renderFirstDecision(table);
+
+      expect(screen.getByRole('heading').textContent).toBe('Damage and horror from Grasping Hands');
+      fireEvent.click(screen.getByRole('button', { name: 'Lower the Damage' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+      expect(table.board.investigator(alder).damage).toBe(2);
     });
   });
 

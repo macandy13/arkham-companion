@@ -260,6 +260,7 @@ describe('The Midnight Masks end to end: Roland and Daisy, seed 40', () => {
       },
     ]);
     table.play(answer(GRAVEYARD_DECISION, 'horror'));
+    table.takeWounds(daisy);
     table.investigate(daisy);
     table.investigate(daisy);
     table.endTurn(daisy);
@@ -464,6 +465,7 @@ describe('The Midnight Masks end to end: Roland and Daisy, seed 40', () => {
       { for: roland, options: ['scenario.theMidnightMasks.huntingShadow.damage'] },
     ]);
     table.play(answer(HUNTING_SHADOW_DECISION, 'damage'));
+    table.takeWounds(roland);
     expect(table.nextPhase()).toEqual({ round: 6, phase: 'mythos', step: 'drawEncounterCard' });
     table.resolveRevelation(byName('Crypt Chill'));
     table.answer(byName('Crypt Chill'), 'pass');
@@ -507,6 +509,7 @@ describe('The Midnight Masks end to end: Roland and Daisy, seed 40', () => {
     expect(table.nextPhase()).toEqual({ round: 7, phase: 'mythos', step: 'drawEncounterCard' });
     table.resolveRevelation(byName('On Wings of Darkness'));
     table.answer(byName('On Wings of Darkness'), 'fail');
+    table.takeWounds(daisy);
     expect(table.board.investigator(daisy)).toMatchObject({
       at: 'Rivertown',
       damage: 2,

@@ -127,7 +127,7 @@ describe('playing a run', () => {
   });
 
   it('resumes a game with undos alike, though its group ids number on from the log', () => {
-    const played = playRun({ ...run, style: 'wild' }, { stepCap: 80 });
+    const played = playRun({ ...run, botSeed: 4 }, { stepCap: 80 });
 
     const afterFirstUndo = played.steps.findIndex(({ verb }) => verb === 'undo') + 1;
 

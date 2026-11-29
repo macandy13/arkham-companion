@@ -23,6 +23,7 @@ import {
   resolveRevelation,
   runFrom,
   stateAfter,
+  takeWounds,
 } from '@arkham/engine/test/utils';
 import { CRYPT_CHILL_DECISION, WHATS_GOING_ON_DECISION, theGatheringCards } from './cards';
 
@@ -211,11 +212,12 @@ describe('The Gathering treacheries', () => {
         optionId: 'asset',
         damage: 0,
         deferred: [{ type: 'DiscardAsset', investigatorId: alice, source }],
+        taken: [],
       },
-      { optionId: 'damage', damage: 2, deferred: [] },
+      { optionId: 'damage', damage: 2, deferred: [], taken: [takeWounds('crypt_chill', 'alice')] },
     ])(
       'makes alice, failing its test, answer $optionId: $damage damage',
-      ({ optionId, damage, deferred }) => {
+      ({ optionId, damage, deferred, taken }) => {
         const { context, state } = aliceInTheStudy
           .withCard(cryptChill, cardOf('01167'), { kind: 'encounterDeck' })
           .start();
@@ -229,6 +231,7 @@ describe('The Gathering treacheries', () => {
 
         const { state: after, events } = runFrom(context, failed, [
           answer(CRYPT_CHILL_DECISION, optionId),
+          ...taken,
         ]);
         const deferredCommands = events.flatMap((event) =>
           event.type === 'CommandDeferred' ? [event.command] : [],

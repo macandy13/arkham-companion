@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  direct,
   atEndOfPhase,
   attachedTo,
   eachInvestigator,
@@ -186,7 +187,10 @@ describe('"this location" (thisLocation)', () => {
   /** "When the investigation phase ends: each investigator at this location takes 1 horror." */
   const scorching = {
     abilities: [
-      atEndOfPhase('investigation', takeHorror(1, eachInvestigator({ at: thisLocation() }))),
+      atEndOfPhase(
+        'investigation',
+        direct(takeHorror(1, eachInvestigator({ at: thisLocation() }))),
+      ),
     ],
   };
 
@@ -232,7 +236,9 @@ describe('"this location" (thisLocation)', () => {
       .withCard(
         instanceId('scorching_revelation'),
         blankTreachery('scorching_revelation', {
-          abilities: [whenRevealed(takeHorror(1, eachInvestigator({ at: thisLocation() })))],
+          abilities: [
+            whenRevealed(direct(takeHorror(1, eachInvestigator({ at: thisLocation() })))),
+          ],
         }),
         encounterDeck,
       )

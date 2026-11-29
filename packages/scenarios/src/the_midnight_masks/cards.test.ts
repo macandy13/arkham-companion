@@ -113,6 +113,7 @@ describe('The Midnight Masks card abilities', () => {
       table.resolveTest('fail');
 
       table.play(answer(GRAVEYARD_DECISION, optionId));
+      if (horror > 0) table.takeWounds(alice);
 
       expect(table.board.locationOf(alice)).toBe(at);
       expect(table.board.investigator(alice).horror).toBe(horror);
@@ -441,6 +442,7 @@ describe('The Midnight Masks card abilities', () => {
       table.resolveRevelation(shadow);
 
       table.play(answer(HUNTING_SHADOW_DECISION, optionId));
+      if (damage > 0) table.takeWounds(alice);
 
       expect(table.board.investigator(alice)).toMatchObject({ clues, damage });
     },
@@ -627,6 +629,7 @@ describe('The Midnight Masks card abilities', () => {
       table.resolveRevelation(onWings);
 
       table.resolveTest('fail');
+      table.takeWounds(alice);
 
       expect(requireInvestigator(table.state, alice)).toMatchObject({
         status: 'defeated',
@@ -654,6 +657,7 @@ describe('The Midnight Masks card abilities', () => {
       ]);
 
       table.resolveTest('fail');
+      table.takeWounds(alice);
 
       expect(requireInvestigator(table.state, alice)).toMatchObject({
         locationId: rivertown,

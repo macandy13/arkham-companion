@@ -516,12 +516,20 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
  * defeat the other causes. Amounts are whole numbers, at least one above 0.
  * Produces an `InvestigatorChanged` per amount above 0, then
  * `InvestigatorDefeated` if damage reached health or horror reached sanity.
+ *
+ * Asked by a card (`source`) and not `direct`, it first asks the investigator (`woundsDecision`):
+ * the rules let them assign the damage and horror to their assets with health and sanity
+ * (Rules Reference, "Damage/Horror"), which the game doesn't hold, so they lower the amounts by
+ * what their assets take, as for an attack. Direct damage and horror ("1 direct damage") can't
+ * be assigned to assets, so it goes on the investigator at once.
  */
-export interface TakeDamageAndHorror {
+export interface TakeDamageAndHorror extends AskedByCard {
   type: 'TakeDamageAndHorror';
   investigatorId: InvestigatorId;
   damage: number;
   horror: number;
+  /** Direct damage and horror, or the part the players left on the investigator once asked. */
+  direct?: true;
 }
 
 /**

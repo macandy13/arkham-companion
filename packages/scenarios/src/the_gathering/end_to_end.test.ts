@@ -281,6 +281,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
 
     // Entering the Attic costs him 1 horror.
     table.moveTo(roland, byName('Attic'));
+    table.takeWounds(roland);
     expect(table.board.investigator(roland)).toMatchObject({ horror: 1 });
     table.investigate(roland);
     table.investigate(roland);
@@ -291,6 +292,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
     // Entering the Cellar costs her 1 damage and engages the ready Icy Ghoul
     // waiting there, which is no action.
     table.moveTo(wendy, byName('Cellar'));
+    table.takeWounds(wendy);
     expect(table.board.investigator(wendy)).toMatchObject({ damage: 1 });
     expect(table.board.enemy(byName(icyGhoul))).toMatchObject({ at: 'Cellar', engagedWith: wendy });
     table.endTurn(wendy);
@@ -298,6 +300,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
     // Round 2 – investigation: Daisy's turn (intellect 5 against the Cellar's shroud 4)
     table.startTurn(daisy);
     table.moveTo(daisy, byName('Cellar'));
+    table.takeWounds(daisy);
     table.investigate(daisy);
     table.endTurn(daisy);
 
@@ -383,6 +386,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
     table.evade(roland, byName(swarmOfRats));
     table.moveTo(roland, byName('Hallway'));
     table.moveTo(roland, byName('Cellar'));
+    table.takeWounds(roland);
     expect(table.board.investigator(roland)).toMatchObject({ damage: 1, horror: 1, actions: 0 });
 
     // The counter tells the players that a fourth action is beyond Roland's three.
@@ -455,6 +459,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
 
     // With agility 2 he fails by 1, so he takes 1 damage.
     table.resolveTest({ failedBy: 1 });
+    table.takeWounds(roland);
     expect(table.board.investigator(roland)).toMatchObject({ damage: 2 });
     // 1.4 continues: Daisy draws a Ghoul Minion, Wendy the Flesh-Eater.
     expect(table.nextPhase()).toEqual({ round: 4, phase: 'mythos' });
@@ -762,12 +767,13 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
       'Dissonant Voices',
     );
 
-    // Round 7 – investigation: Roland goes for the Attic's clues. Entering
-    // engages the Flesh-Eater (no action); he searches and takes the 9th clue the group needs.
+    // Round 7 – investigation: Roland goes for the Attic's clues. Entering costs him 1 horror
+    // and engages the Flesh-Eater (no action); he searches and takes the 9th clue the group needs.
     expect(table.nextPhase()).toEqual({ round: 7, phase: 'investigation' });
     table.startTurn(roland);
     table.moveTo(roland, byName('Hallway'));
     table.moveTo(roland, byName('Attic'));
+    table.takeWounds(roland);
     expect(table.board.enemy(byName('Flesh-Eater'))).toMatchObject({
       at: 'Attic',
       engagedWith: roland,
@@ -947,6 +953,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
     expect(table.board.chaosBag).not.toContain('bless');
     expect(table.board.poolTokensLeft('bless')).toBe(10);
     table.play(answer(CRYPT_CHILL_DECISION, 'damage'));
+    table.takeWounds(wendy);
 
     expect(table.board.investigator(wendy).status).toBe('defeated');
     expect(table.board.perInvestigator('clues')).toEqual({ roland: 5, daisy: 1, wendy: 0 });

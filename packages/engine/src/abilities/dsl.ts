@@ -614,6 +614,15 @@ function wounds(amounts: WoundAmounts, who: InvestigatorId | RelativeInvestigato
   return { type: 'TakeDamageAndHorror', investigatorId: who, ...amounts } as Wounds;
 }
 
+/**
+ * "Take 1 direct damage": damage or horror that can't be assigned to assets, so it goes on the
+ * investigator without asking them (`TakeDamageAndHorror.direct`), written
+ * `direct(takeDamage(1))` (Fire!, Cosmic Evils).
+ */
+export function direct<W extends TakeDamageAndHorror | AbilityEffect>(wound: W): W {
+  return { ...wound, direct: true };
+}
+
 /** "Heal N damage" or "heal N horror" (St. Mary's Hospital, Arkham Asylum): as much as there is. */
 export function heal(
   stat: WoundKind,

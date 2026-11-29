@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  direct,
   atLocation,
   blankAgenda,
   blankEnemy,
@@ -50,7 +51,11 @@ describe('a condition on the enemies at your location', () => {
   /** "Revelation – If there is an enemy at your location, take 1 horror." */
   const omenCard = blankTreachery('omen', {
     abilities: [
-      ifThereAre(eachEnemy({ at: yourLocation() }), { min: 1 }, whenRevealed(takeHorror(1))),
+      ifThereAre(
+        eachEnemy({ at: yourLocation() }),
+        { min: 1 },
+        whenRevealed(direct(takeHorror(1))),
+      ),
     ],
   });
 
@@ -118,7 +123,7 @@ describe('conditions combined with anyOf and not', () => {
     '$card gives alice $horror horror (ghoul in the hall: $ghoulInHall, clues: $clues)',
     ({ condition, ghoulInHall, clues, horror }) => {
       const omenCard = blankTreachery('omen', {
-        abilities: [{ ...whenRevealed(takeHorror(1)), condition }],
+        abilities: [{ ...whenRevealed(direct(takeHorror(1))), condition }],
       });
       const { context, state } = newGame()
         .withLocation(hall, blankLocation('hall'), { revealed: true })
@@ -142,7 +147,7 @@ describe('a condition on the enemies at one of several locations', () => {
       ifThereAre(
         eachEnemy({ at: [onlyCopy(cardCode('hall')), onlyCopy(cardCode('attic'))] }),
         { min: 1 },
-        whenRevealed(takeHorror(1)),
+        whenRevealed(direct(takeHorror(1))),
       ),
     ],
   });
@@ -166,7 +171,11 @@ describe('a condition on the enemies engaged with you', () => {
   /** "Revelation – If no enemy is engaged with you, take 1 horror." */
   const omenCard = blankTreachery('omen', {
     abilities: [
-      ifThereAre(eachEnemy({ engagedWith: you() }), { max: 0 }, whenRevealed(takeHorror(1))),
+      ifThereAre(
+        eachEnemy({ engagedWith: you() }),
+        { max: 0 },
+        whenRevealed(direct(takeHorror(1))),
+      ),
     ],
   });
 
@@ -195,7 +204,7 @@ describe('a condition on the investigators at a location', () => {
       ifThereAre(
         eachInvestigator({ at: onlyCopy(cardCode('study')) }),
         { max: 0 },
-        whenRevealed(takeHorror(1)),
+        whenRevealed(direct(takeHorror(1))),
       ),
     ],
   });
@@ -223,7 +232,7 @@ describe('a condition on the current agenda', () => {
   const secondAgenda = instanceId('second_agenda');
   /** "Revelation – If it is agenda 2, take 1 horror." */
   const omenCard = blankTreachery('omen', {
-    abilities: [duringAgenda([cardCode('second_agenda')], whenRevealed(takeHorror(1)))],
+    abilities: [duringAgenda([cardCode('second_agenda')], whenRevealed(direct(takeHorror(1))))],
   });
 
   const twoAgendas = newGame()
@@ -263,7 +272,7 @@ describe('a condition on a value every named investigator has', () => {
           value: { kind: 'stat', stat: 'clues', who: eachInvestigator() },
           max: 0,
         },
-        effects: [takeHorror(1)],
+        effects: [direct(takeHorror(1))],
       },
     ],
   });
@@ -319,7 +328,11 @@ describe('a condition on a named card in play', () => {
   /** "Revelation – If the hunter is in play, take 1 horror." */
   const omenCard = blankTreachery('omen', {
     abilities: [
-      ifThereAre(eachInPlay({ code: cardCode('hunter') }), { min: 1 }, whenRevealed(takeHorror(1))),
+      ifThereAre(
+        eachInPlay({ code: cardCode('hunter') }),
+        { min: 1 },
+        whenRevealed(direct(takeHorror(1))),
+      ),
     ],
   });
 
@@ -349,7 +362,7 @@ describe('a condition on a named card at your location', () => {
       ifThereAre(
         eachInPlay({ code: cardCode('lita'), at: yourLocation() }),
         { min: 1 },
-        whenRevealed(takeHorror(1)),
+        whenRevealed(direct(takeHorror(1))),
       ),
     ],
   });
@@ -377,7 +390,7 @@ describe('a condition on a named card at your location', () => {
 describe('a condition on a stat of the lead investigator', () => {
   /** "Revelation – If the lead investigator has no clues, take 1 horror." */
   const omenCard = blankTreachery('omen', {
-    abilities: [ifValue(statOf(lead(), 'clues'), { max: 0 }, whenRevealed(takeHorror(1)))],
+    abilities: [ifValue(statOf(lead(), 'clues'), { max: 0 }, whenRevealed(direct(takeHorror(1))))],
   });
 
   it.each([
@@ -413,7 +426,7 @@ describe('a condition on the tokens on a named card', () => {
       ifValue(
         tokensOn(onlyCopy(cardCode('hall')), 'clue'),
         { max: 0 },
-        whenRevealed(takeHorror(1)),
+        whenRevealed(direct(takeHorror(1))),
       ),
     ],
   });
