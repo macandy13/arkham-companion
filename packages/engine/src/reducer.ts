@@ -309,16 +309,22 @@ function applyDeckShuffled(state: GameState, e: DeckShuffled): GameState {
 }
 
 function applyCardMoved(state: GameState, e: CardMoved): GameState {
-  const moved = moveCard(state, e.cardId, e.to, e.index);
-  const card = moved.cards[e.cardId];
-  const blank = moved.meta.blankCards;
-  if (!card || !blank?.includes(card.id) || isInPlay(moved, card)) return moved;
-  // RR "Leaves Play": the lasting effects on a card expire as it leaves play, a blank among them.
+  return withoutBlankOutOfPlay(moveCard(state, e.cardId, e.to, e.index), e.cardId);
+}
+
+/**
+ * RR "Leaves Play": the lasting effects on a card expire as it leaves play, so the card `cardId`,
+ * once moved out of play, is no longer blank (`GameMeta.blankCards`).
+ */
+function withoutBlankOutOfPlay(state: GameState, cardId: InstanceId): GameState {
+  const card = state.cards[cardId];
+  const blank = state.meta.blankCards;
+  if (!card || !blank?.includes(card.id) || isInPlay(state, card)) return state;
   const left = blank.filter((id) => id !== card.id);
   return {
-    ...moved,
+    ...state,
     meta:
-      left.length > 0 ? { ...moved.meta, blankCards: left } : withoutKey(moved.meta, 'blankCards'),
+      left.length > 0 ? { ...state.meta, blankCards: left } : withoutKey(state.meta, 'blankCards'),
   };
 }
 
@@ -378,7 +384,7 @@ function applyEnemyDefeated(state: GameState, e: EnemyDefeated): GameState {
     exhausted: false,
     tokens: {},
   }));
-  return withoutDecisionsAbout(cleared, e.enemyId);
+  return withoutBlankOutOfPlay(withoutDecisionsAbout(cleared, e.enemyId), e.enemyId);
 }
 
 /** Replaces one card with `update(card)`; unknown cards leave the state as is. */

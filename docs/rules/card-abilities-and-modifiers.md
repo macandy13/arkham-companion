@@ -17,6 +17,7 @@
     Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › readies an exhausted ghoul it sets aside, as cards enter play ready`](../../packages/engine/src/engine.test.ts#L475)
   - A blank on a card ends as it leaves play, so a blank treachery shuffled back into the encounter deck comes back with its text.
     Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › gives the curse its text back once it is shuffled into the encounter deck`](../../packages/engine/src/blank_text_box.test.ts#L130)
+    Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard on an Elite enemy › gives the blank ghoul its Elite trait back once it is defeated`](../../packages/engine/src/blank_text_box.test.ts#L179)
   - A treachery shuffled back into the encounter deck leaves play: it goes into the deck, which is then shuffled.
     Test: [`apps/web/src/investigators/CardDetails.test.tsx › CardDetails › the Adjust group of a treachery of an encounter set › puts the treachery into $pile.kind on $button`](../../apps/web/src/investigators/CardDetails.test.tsx#L160)
   - The app does this whenever an effect moves a card out of play (to the discard, a deck, the victory display, set aside, out of the game or beneath a card); a correction by hand moves the card alone.
@@ -28,6 +29,7 @@
   Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › lets alice spend clues again while the curse is blank`](../../packages/engine/src/blank_text_box.test.ts#L68)
   Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › offers alice no action of the blank curse`](../../packages/engine/src/blank_text_box.test.ts#L78)
   Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › leaves the blank curse without its Terror trait`](../../packages/engine/src/blank_text_box.test.ts#L101)
+  Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard on an Elite enemy › shows the blank ghoul without its Elite trait`](../../packages/engine/src/blank_text_box.test.ts#L162)
   Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard on an Elite enemy › keeps the blank ghoul, no longer Elite, from readying in handcuffs`](../../packages/engine/src/blank_text_box.test.ts#L170)
   Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › rejects blanking a curse still in the encounter deck`](../../packages/engine/src/blank_text_box.test.ts#L117)
   - An effect "until the end of the turn" expires as the turn ends, before an "at the end of your turn" ability may initiate ([Lasting Effects](https://arkhamdb.com/rules#Lasting_Effects)), so the blank treachery's own Forced ability at the end of that turn still resolves.

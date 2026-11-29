@@ -175,4 +175,14 @@ describe('BlankCard on an Elite enemy', () => {
 
     expect(table.state.cards[ghoul]?.exhausted).toBe(true);
   });
+
+  it('gives the blank ghoul its Elite trait back once it is defeated', () => {
+    const table = eliteGhoulInHandcuffs();
+    table.play(blankUntilTurnEnds(ghoul));
+
+    table.play({ type: 'DefeatEnemy', enemyId: ghoul });
+
+    expect(table.state.meta.blankCards).toBeUndefined();
+    expect(table.board.cardFace(ghoul).traits).toEqual([trait('Elite')]);
+  });
 });
