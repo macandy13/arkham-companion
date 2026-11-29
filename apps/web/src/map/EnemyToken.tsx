@@ -182,7 +182,7 @@ export function enemyConditions(
   return [
     ...(enemy.damage ? [t('map.damage', { count: enemy.damage })] : []),
     ...(enemy.doom ? [t('map.doom', { count: enemy.doom })] : []),
-    ...heldTokens(enemy.otherTokens).map(([kind, count]) => t(`log.amount.${kind}`, { count })),
+    ...heldTokens(enemy.otherTokens).map(([kind, count]) => t(`tokens.${kind}.count`, { count })),
     ...(enemy.exhausted ? [t('map.exhausted')] : []),
   ];
 }

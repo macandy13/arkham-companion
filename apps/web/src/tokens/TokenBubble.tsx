@@ -8,7 +8,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { CounterBubble, type BubbleCount } from '../screens/CounterBubble';
 import { usePlay } from '../screens/PlayContext';
-import { GAME_TOKEN_KINDS } from './GameToken';
+import { GAME_TOKEN_KINDS, heldTokens } from './GameToken';
 
 /**
  * How one kind of token steps on a card where the rules give it a command of its own (`TokenBubble`):
@@ -51,7 +51,9 @@ export function TokenBubble({
 }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
-  const held = GAME_TOKEN_KINDS.filter((kind) => !usual.includes(kind) && (tokens[kind] ?? 0) > 0);
+  const held = heldTokens(tokens)
+    .map(([kind]) => kind)
+    .filter((kind) => !usual.includes(kind));
   const shown = [...usual, ...held];
   const counts = shown.map((kind): BubbleCount => {
     const value = tokens[kind] ?? 0;

@@ -200,7 +200,7 @@ export function LocationTile({
             key={kind}
             kind={kind}
             value={count}
-            label={t(`log.amount.${kind}`, { count })}
+            label={t(`tokens.${kind}.count`, { count })}
             centre={{
               x: LOCATION_FACE.others.x + i * LOCATION_FACE.others.step,
               y: LOCATION_FACE.others.y,

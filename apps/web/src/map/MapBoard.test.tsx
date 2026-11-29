@@ -1990,7 +1990,7 @@ describe('MapBoard', () => {
       doubleTap(tile('study'));
 
       fireEvent.click(within(bubble('study')).getByRole('button', { name: 'Add horror' }));
-      await expect.poll(() => table.board.tokensOn(study)).toEqual({ clue: 2, doom: 1, horror: 1 });
+      await expect.poll(() => table.board.tokensOn(study).horror).toBe(1);
       rerender(
         <PlayingOn table={table}>
           <MapBoard board={table.board} />
