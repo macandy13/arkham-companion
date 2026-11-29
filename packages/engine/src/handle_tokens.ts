@@ -123,10 +123,10 @@ function changed(holder: ResolvedHolder, token: TokenKind, delta: number): Event
 
 /**
  * Whether `token`s may land on `card`: damage moved off another card only on a card with health,
- * and horror only on one with sanity (FAQ, October 2024: no damage moves onto a card without
- * health), and no doom on an enemy a card keeps it off (`isEnemyRestricted`, Handcuffs). Tokens
- * `placed` from the pool land wherever the card text puts them, since that text is what lets them
- * be there ("Place 1 horror on the Theatre", Curtain Call).
+ * and horror only on one with sanity (FAQ v2.5, moving damage/horror), and no doom on an enemy a
+ * card keeps it off (`isEnemyRestricted`, Handcuffs). Tokens `placed` from the pool land wherever
+ * the card text puts them, since that text is what lets them be there (Curtain Call's act places
+ * horror on locations).
  */
 function canHold(
   ctx: EngineContext,

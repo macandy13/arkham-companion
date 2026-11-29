@@ -574,10 +574,10 @@ describe('card effects that move tokens between cards', () => {
     expect(events).toEqual([]);
   });
 
-  it.each([
+  it.each<{ token: 'damage' | 'horror'; onto: string }>([
     { token: 'damage', onto: 'the agenda, which has no health' },
     { token: 'horror', onto: 'an enemy, which has no sanity' },
-  ] as const)('moves no $token onto $onto', ({ token }) => {
+  ])('moves no $token onto $onto', ({ token }) => {
     const { context, state } = newGame()
       .withAgenda(agenda, blankAgenda('agenda', fixed(5)))
       .withLocation(hall, blankLocation('hall'), { revealed: true })
