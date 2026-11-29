@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   adjustStat,
   beneath,
+  blankLocation,
+  blankTreachery,
   connectLocations,
   correctTokens,
   disconnectLocations,
   dealDamageTo,
+  encounterDeck,
   encounterDiscard,
   evadeEnemy,
   instanceId,
@@ -14,7 +17,11 @@ import {
   move,
   moveAlong,
   moveEnemyTo,
+  newGame,
+  PlayTable,
+  shuffleIntoEncounterDeck,
   takeOneClue,
+  threatAreaOf,
   type Adjustment,
   type Command,
 } from './index';
@@ -86,5 +93,33 @@ describe('what the play screen performs, built by name', () => {
       token: 'doom',
       delta: -1,
     });
+  });
+});
+
+describe('shuffleIntoEncounterDeck', () => {
+  const curse = instanceId('curse');
+  const otherCard = instanceId('other_card');
+
+  it('puts the curse from alice’s threat area into the encounter deck and shuffles it', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(curse, blankTreachery('curse'), threatAreaOf(alice))
+        .withCard(otherCard, blankTreachery('other_card'), encounterDeck),
+    );
+
+    for (const effect of shuffleIntoEncounterDeck(curse)) table.play(effect);
+
+    expect(table.board.cardsIn(threatAreaOf(alice))).toEqual([]);
+    expect(
+      table.board
+        .cardsIn(encounterDeck)
+        .map((card) => card.name)
+        .sort(),
+    ).toEqual(['curse', 'other_card']);
+    expect(table.events).toContainEqual(
+      expect.objectContaining({ type: 'DeckShuffled', zone: encounterDeck }),
+    );
   });
 });
