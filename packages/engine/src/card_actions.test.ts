@@ -605,6 +605,29 @@ describe('action costs', () => {
       investigatorId: alice,
     });
   });
+
+  it.each([
+    { others: [bob], resources: 3 },
+    { others: [bob, investigatorId('carol')], resources: 2 },
+  ])(
+    'makes alice with 5 resources pay 1 per investigator, leaving her $resources with $others there too',
+    ({ others, resources }) => {
+      const perInvestigatorScare = blankLocation('hall', {
+        actions: [{ ...scareAction, cost: { spend: 'resources', amount: perInvestigator(1) } }],
+      });
+      const withAlice = newGame()
+        .withLocation(hall, perInvestigatorScare, { revealed: true })
+        .withInvestigator(alice, { locationId: hall, resources: 5 });
+      const { context, state } = others
+        .reduce((game, other) => game.withInvestigator(other, { locationId: hall }), withAlice)
+        .withTurnOf(alice)
+        .start();
+
+      const after = stateAfter(context, state, useCardAction(alice, hall));
+
+      expect(investigatorOf(after, alice).resources).toBe(resources);
+    },
+  );
 });
 
 describe('free actions', () => {
