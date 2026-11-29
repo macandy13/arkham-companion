@@ -631,6 +631,7 @@ export const appTexts = {
     tapToRead: 'Tippe auf die Karte, um sie zu lesen.',
     blank: 'Bis zum Ende des Zuges leer',
     shuffle: 'In das Begegnungsdeck mischen',
+    shuffleIntoPlayerDeck: 'Zurück ins Spielerdeck mischen',
     blanked: 'Ihr Textkasten gilt bis zum Ende des Zuges als leer.',
   },
   cardDialog: {

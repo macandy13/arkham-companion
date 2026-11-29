@@ -619,6 +619,7 @@ export const appTexts = {
     tapToRead: 'Tap the card to read it.',
     blank: 'Blank until the end of the turn',
     shuffle: 'Shuffle into the encounter deck',
+    shuffleIntoPlayerDeck: 'Shuffle back into the player deck',
     blanked: 'Its text box counts as blank until the end of the turn.',
   },
   cardDialog: {
