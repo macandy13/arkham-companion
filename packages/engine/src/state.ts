@@ -637,6 +637,12 @@ export interface GameMeta {
    * when absent.
    */
   blankCards?: InstanceId[];
+  /**
+   * Set while the agenda cannot advance by reaching its doom threshold (`AgendaAdvanceHeld`,
+   * Mystifying Song): the threshold check asks nothing (`agendaThresholdDecision`). Cleared as the
+   * phase changes, so the next check asks again. Absent otherwise.
+   */
+  agendaAdvanceHeld?: 'phase';
   /** The turn in progress during the investigation phase; absent between turns. */
   turn?: Turn;
   leadInvestigator?: InvestigatorId;

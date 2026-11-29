@@ -141,6 +141,8 @@ export function apply(state: GameState, event: Event): GameState {
     case 'AgendaAdvanced':
     case 'ActAdvanced':
       return withoutDecisionsAbout(state, event.cardId);
+    case 'AgendaAdvanceHeld':
+      return { ...state, meta: { ...state.meta, agendaAdvanceHeld: event.until } };
     case 'CurrentCardChanged':
       return { ...state, [event.deck]: { current: event.cardId } };
     case 'ScenarioEnded':
@@ -170,7 +172,7 @@ export function apply(state: GameState, event: Event): GameState {
       return {
         ...state,
         meta: {
-          ...withoutKey(state.meta, 'blankCards'),
+          ...withoutKey(withoutKey(state.meta, 'blankCards'), 'agendaAdvanceHeld'),
           phase: event.phase,
           round: event.round,
           steps: event.steps,

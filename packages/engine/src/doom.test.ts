@@ -366,6 +366,11 @@ describe('threshold check', () => {
             commands: [{ type: 'Advance', deck: 'agenda' }],
           },
           { id: 'no', label: 'decision.no', commands: [] },
+          {
+            id: 'held',
+            label: 'decision.agendaHeld',
+            commands: [{ type: 'HoldAgendaAdvance', until: 'phase' }],
+          },
         ],
       },
     ]);
@@ -407,6 +412,49 @@ describe('threshold check', () => {
     const next = stateAfter(context, declined, { type: 'CheckDoomThreshold' });
 
     expect(declined.pending).toEqual([]);
+    expect(next.pending.map((d) => d.id)).toEqual(['advanceAgenda:agenda1']);
+  });
+
+  it('asks nothing more this phase once a card holds the advance (Mystifying Song)', () => {
+    const held = stateAfter(
+      context,
+      state,
+      placeDoomOnAgenda(3),
+      { type: 'CheckDoomThreshold' },
+      answer('advanceAgenda:agenda1', 'held'),
+    );
+
+    const next = stateAfter(context, held, { type: 'CheckDoomThreshold' });
+
+    expect(next.pending).toEqual([]);
+    expect(next.agenda.current).toBe(agenda1);
+  });
+
+  it('still advances the agenda by a card effect while the advance by doom is held', () => {
+    const held = stateAfter(
+      context,
+      state,
+      placeDoomOnAgenda(3),
+      { type: 'CheckDoomThreshold' },
+      answer('advanceAgenda:agenda1', 'held'),
+    );
+
+    const next = stateAfter(context, held, { type: 'Advance', deck: 'agenda' });
+
+    expect(next.agenda.current).toBe(agenda2);
+  });
+
+  it('asks again at the first check after the phase the advance was held in', () => {
+    const held = stateAfter(
+      context,
+      state,
+      placeDoomOnAgenda(3),
+      { type: 'CheckDoomThreshold' },
+      answer('advanceAgenda:agenda1', 'held'),
+    );
+
+    const next = stateAfter(context, held, { type: 'NextPhase' }, { type: 'CheckDoomThreshold' });
+
     expect(next.pending.map((d) => d.id)).toEqual(['advanceAgenda:agenda1']);
   });
 

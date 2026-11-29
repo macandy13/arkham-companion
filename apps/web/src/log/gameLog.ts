@@ -317,6 +317,8 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
       return t('log.lead', { investigator: names.investigator(event.investigatorId) });
     case 'AgendaAdvanced':
       return t('log.agendaAdvanced', { card: names.card(event.cardId) });
+    case 'AgendaAdvanceHeld':
+      return t('log.agendaHeld');
     case 'ActAdvanced':
       return t('log.actAdvanced', { card: names.card(event.cardId) });
     case 'EncounterCardDrawn':

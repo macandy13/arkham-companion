@@ -62,6 +62,7 @@ export type Event =
   | DecisionResolved
   | DecisionWithdrawn
   | AgendaAdvanced
+  | AgendaAdvanceHeld
   | ActAdvanced
   | CurrentCardChanged
   | ScenarioEnded
@@ -350,6 +351,15 @@ export interface DecisionWithdrawn {
 export interface AgendaAdvanced {
   type: 'AgendaAdvanced';
   cardId: InstanceId;
+}
+
+/**
+ * The agenda cannot advance by reaching its doom threshold until the phase ends
+ * (`GameMeta.agendaAdvanceHeld`). Produced by `HoldAgendaAdvance`.
+ */
+export interface AgendaAdvanceHeld {
+  type: 'AgendaAdvanceHeld';
+  until: 'phase';
 }
 
 /** Like `AgendaAdvanced`, for the act deck. Produced by `Advance` of the act. */

@@ -10,7 +10,7 @@ import type {
 } from './commands';
 import { handleDealEnemyAttack, handleEnemyAttacks } from './attacks_of_opportunity';
 import { handleMarginEntry, handleRequestDecision, handleResolveDecision } from './decisions';
-import { agendaThresholdDecision } from './doom';
+import { agendaThresholdDecision, handleHoldAgendaAdvance } from './doom';
 import { readyEnemyEngagements } from './engagement';
 import type { Event } from './events';
 import { handleAttachPlayerCard } from './player_cards';
@@ -301,6 +301,7 @@ const COMMAND_SPECS: CommandSpecs = {
     allowedWhilePending: true,
   },
   CheckDoomThreshold: { handle: (ctx, state) => agendaThresholdDecision(ctx, state) },
+  HoldAgendaAdvance: { handle: (_ctx, _state, command) => handleHoldAgendaAdvance(command) },
   NextPhase: {
     handle: (ctx, state) => handleNextPhase(ctx, state),
     continueWith: () => [{ kind: 'phaseStep' }],

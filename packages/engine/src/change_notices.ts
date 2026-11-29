@@ -76,6 +76,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'MapAdded':
     case 'LayoutCellSet':
     case 'AgendaAdvanced':
+    case 'AgendaAdvanceHeld':
     case 'ActAdvanced':
     case 'CurrentCardChanged':
     case 'ScenarioEnded':
