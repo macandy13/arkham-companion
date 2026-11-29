@@ -53,6 +53,7 @@ type PlayerEffect = Extract<
       | 'AdjustInvestigator'
       | 'Advance'
       | 'AttachPlayerCard'
+      | 'BlankCard'
       | 'ChangeChaosBag'
       | 'DamageEnemy'
       | 'DefeatEnemy'
@@ -73,6 +74,7 @@ type PlayerEffect = Extract<
       | 'ReleaseChaosToken'
       | 'RevealLocation'
       | 'SealChaosToken'
+      | 'ShuffleEncounterDeck'
       | 'SpawnEnemy'
       | 'SwapPlaces';
   }

@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   blankLocation,
   blankTreachery,
   decisionId,
+  encounterDeck,
+  encounterDiscard,
+  encounterSetCode,
   instanceId,
   investigatorId,
   newGame,
@@ -97,5 +100,111 @@ describe('CardDetails', () => {
       within(details).getByRole('button', { hidden: true, name: 'Read frozen_in_fear' }),
     ).toBeDefined();
     expect(within(details).queryByText("In alder's threat area")).toBeNull();
+  });
+
+  it('blanks the treachery until the end of the turn and says so in place of the button', () => {
+    const table = fearOnAlder();
+    const { rerender } = render(fearDetailsWith(table, vi.fn()));
+    const details = screen.getByRole('dialog', { hidden: true, name: 'frozen_in_fear' });
+
+    fireEvent.click(
+      within(details).getByRole('button', {
+        hidden: true,
+        name: 'Blank until the end of the turn',
+      }),
+    );
+    rerender(fearDetailsWith(table, vi.fn()));
+
+    expect(table.board.cardFace(fear).blank).toBe(true);
+    expect(
+      within(details).getByText('Its text box counts as blank until the end of the turn.'),
+    ).toBeDefined();
+    expect(
+      within(details).queryByRole('button', {
+        hidden: true,
+        name: 'Blank until the end of the turn',
+      }),
+    ).toBeNull();
+  });
+
+  describe('the Adjust group of a treachery of an encounter set', () => {
+    const voices = instanceId('voices');
+    /** Dissonant Voices, of the Midnight Masks' set, in alder's threat area on alder's turn. */
+    const voicesOnAlder = () =>
+      PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withInvestigator(alder, { locationId: study })
+          .withCard(
+            voices,
+            blankTreachery('dissonant_voices', { encounterCode: encounterSetCode('masks') }),
+            threatAreaOf(alder),
+          )
+          .withTurnOf(alder),
+      );
+    const voicesDetails = (table: PlayTable) => (
+      <PlayingOn table={table}>
+        <CardDetails
+          board={table.board}
+          card={table.board.cardFace(voices)}
+          owner={table.board.investigator(alder)}
+          heldIn="threatArea"
+          onClose={() => {}}
+        />
+      </PlayingOn>
+    );
+
+    it.each([
+      { button: 'Discard dissonant_voices', pile: encounterDiscard },
+      { button: 'Shuffle into the encounter deck', pile: encounterDeck },
+    ])('puts the treachery into $pile.kind on $button', async ({ button, pile }) => {
+      const table = voicesOnAlder();
+      render(voicesDetails(table));
+
+      fireEvent.click(screen.getByRole('button', { hidden: true, name: button }));
+      await act(async () => {});
+
+      expect(table.board.cardsIn(pile).map((card) => card.name)).toEqual(['dissonant_voices']);
+      expect(table.board.cardsIn(threatAreaOf(alder))).toEqual([]);
+    });
+  });
+
+  it('offers no shuffle for frozen_in_fear, which belongs to no encounter set', () => {
+    render(fearDetailsWith(fearOnAlder(), vi.fn()));
+
+    expect(
+      screen.queryByRole('button', { hidden: true, name: 'Shuffle into the encounter deck' }),
+    ).toBeNull();
+  });
+
+  it('shuffles alder’s weakness back into alder’s deck, which takes it off alder’s threat area', async () => {
+    const lingeringWeakness = instanceId('lingering_weakness');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alder, { locationId: study })
+        .withCard(lingeringWeakness, blankTreachery('lingering_weakness'), threatAreaOf(alder), {
+          owner: alder,
+        })
+        .withTurnOf(alder),
+    );
+    render(
+      <PlayingOn table={table}>
+        <CardDetails
+          board={table.board}
+          card={table.board.cardFace(lingeringWeakness)}
+          owner={table.board.investigator(alder)}
+          heldIn="threatArea"
+          onClose={() => {}}
+        />
+      </PlayingOn>,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { hidden: true, name: 'Shuffle back into the player deck' }),
+    );
+    await act(async () => {});
+
+    expect(table.board.cardsIn(threatAreaOf(alder))).toEqual([]);
   });
 });

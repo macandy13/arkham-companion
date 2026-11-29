@@ -2,6 +2,7 @@ import { assertNever, shallowEqual, sum, withoutKey } from '@arkham/util';
 import { cardStats, comparableName, resolveAmount, type EngineContext } from '../cards';
 import type { Command, ResolveEffect, TestSkill } from '../commands';
 import { cardsInPlay } from '../doom';
+import { isBlank } from '../lookup';
 import { cardOptionLabels } from '../decisions';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from '../ids';
 import { distance, neighbours } from '../board';
@@ -81,7 +82,7 @@ export function abilitySteps(
   opened: OpenedWindow,
 ): AbilityStep[] {
   const card = state.cards[opened.cardId];
-  if (!card) return [];
+  if (!card || isBlank(state, card)) return [];
   const stats = cardStats(ctx.cards, card.code);
   return [...(stats.abilities ?? []), ...keywordAbilities(ctx, state, card)]
     .map((ability, index) => ({ ability, index }))
@@ -120,7 +121,7 @@ function hears(
   if ((of ?? defaultScope(window.on)) !== opened.scope) return false;
   if (filter === undefined) return true;
   const subject = opened.subjectId === undefined ? undefined : state.cards[opened.subjectId];
-  return subject !== undefined && matchesCard(ctx, subject, filter);
+  return subject !== undefined && matchesCard(ctx, state, subject, filter);
 }
 
 /**
@@ -803,7 +804,7 @@ function eachId(
           ? undefined
           : connectingTo(ctx, state, resolveRefs(each.connectedTo, refs) as InstanceId | undefined);
       return cardsInPlay(state)
-        .filter((card) => matchesCard(ctx, card, each))
+        .filter((card) => matchesCard(ctx, state, card, each))
         .filter((card) => {
           const location = locationOfCard(state, card);
           return (
@@ -830,7 +831,7 @@ function isAtLocationWith(
 ): boolean {
   const location =
     investigator.locationId === undefined ? undefined : state.cards[investigator.locationId];
-  return location !== undefined && matchesCard(ctx, location, filter);
+  return location !== undefined && matchesCard(ctx, state, location, filter);
 }
 
 /** The locations connecting to `location` (`neighbours`); none while it names none. */

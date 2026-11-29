@@ -67,6 +67,7 @@ export type Event =
   | ScenarioEnded
   | EncounterCardDrawn
   | SurgeGained
+  | CardBlanked
   | RevelationResolved
   | CardActionUsed
   | ReactionUsed
@@ -430,6 +431,16 @@ export interface RevelationResolved {
 export interface SurgeGained {
   type: 'SurgeGained';
   cardId: InstanceId;
+}
+
+/**
+ * The text box of the card `cardId` counts as blank until the turn ends
+ * (`GameMeta.blankCards`). Produced by `BlankCard`.
+ */
+export interface CardBlanked {
+  type: 'CardBlanked';
+  cardId: InstanceId;
+  until: 'turn';
 }
 
 /**

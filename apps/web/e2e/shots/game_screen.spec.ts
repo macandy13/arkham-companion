@@ -328,6 +328,25 @@ test("the Ghoul Priest's details with Handcuffs attached, fanned over the page's
   await expect(attached.getByRole('button', { name: 'Read Handcuffs' })).toBeVisible();
 });
 
+test("Frozen in Fear's details in Roland Banks' threat area, its text box blank until the end of the turn", async ({
+  page,
+}) => {
+  await resumeImportedGame(
+    page,
+    'Roland Banks threatened',
+    rolandThreatenedExport('Roland Banks threatened'),
+  );
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  await roland.getByRole('button', { name: 'Read Frozen in Fear' }).first().click();
+  const details = page.getByRole('dialog', { name: 'Frozen in Fear' });
+
+  await details.getByRole('button', { name: 'Blank until the end of the turn' }).click();
+
+  await expect(
+    details.getByText('Its text box counts as blank until the end of the turn.'),
+  ).toBeVisible();
+});
+
 test('the header with its piles fanned: seven cards discarded, the set-aside cards on the scenario card, the Ghoul Priest in the victory display, the token pool beside it', async ({
   page,
   isMobile,

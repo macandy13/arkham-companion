@@ -43,6 +43,8 @@ export interface LocationOptions {
 export interface CardOptions {
   faceUp?: boolean;
   tokens?: Partial<Record<TokenKind, number>>;
+  /** The investigator whose deck it came from, for a player weakness (`CardInstance.owner`). */
+  owner?: InvestigatorId;
 }
 
 /**

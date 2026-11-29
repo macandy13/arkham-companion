@@ -3,18 +3,22 @@ import type {
   AdjustInvestigator,
   Adjustment,
   AttachPlayerCard,
+  BlankCard,
   DiscoverClues,
   DrawWeakness,
   EvadeEnemy,
+  MoveCard,
   MoveEnemy,
   MoveInvestigator,
   ReleaseChaosToken,
   RemoveConnection,
   SealChaosToken,
+  ShuffleEncounterDeck,
   SwapPlaces,
 } from './commands';
 import type { CardCode, InstanceId, InvestigatorId, MapId } from './ids';
 import type { ChaosToken, InvestigatorStat, SkillName, TokenKind } from './state';
+import { encounterDeck } from './zone';
 
 /*
  * What the players carry out by hand on the play screen that card data never writes, as plain
@@ -49,6 +53,22 @@ export function moveEnemyTo(enemy: InstanceId, to: InstanceId): MoveEnemy {
 /** "Swap places with that enemy" (Ethereal Slip): each goes to the other's location (`SwapPlaces`). */
 export function swapPlaces(investigator: InvestigatorId, enemy: InstanceId): SwapPlaces {
   return { type: 'SwapPlaces', investigatorId: investigator, enemyId: enemy };
+}
+
+/**
+ * "Treat its text box as if it were blank until the end of this turn" (Roald Ellsworth): the card
+ * loses its abilities, modifiers and restrictions until the turn ends (`BlankCard`).
+ */
+export function blankUntilTurnEnds(card: InstanceId): BlankCard {
+  return { type: 'BlankCard', cardId: card, until: 'turn' };
+}
+
+/**
+ * "Shuffle it into the encounter deck": the card goes into the deck, which is then shuffled, as
+ * one step the players take for a treachery a card or a correction sends back.
+ */
+export function shuffleIntoEncounterDeck(card: InstanceId): [MoveCard, ShuffleEncounterDeck] {
+  return [{ type: 'MoveCard', cardId: card, to: encounterDeck }, { type: 'ShuffleEncounterDeck' }];
 }
 
 /**

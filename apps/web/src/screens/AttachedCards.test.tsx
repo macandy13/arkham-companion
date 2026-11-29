@@ -3,9 +3,12 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   atLocation,
+  attachedTo,
   blankEnemy,
   blankLocation,
+  blankTreachery,
   instanceId,
+  investigatorId,
   newGame,
   PlayTable,
   type InstanceId,
@@ -100,6 +103,26 @@ describe('AttachedCards', () => {
 
     expect(table.board.location(study).attachments).toBeUndefined();
     expect(screen.queryByRole('dialog', { name: 'Barricade' })).toBeNull();
+  });
+
+  it('blanks a treachery attached to the study until the end of alder’s turn', async () => {
+    const alder = investigatorId('alder');
+    const lockedDoor = instanceId('locked_door');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withInvestigator(alder, { locationId: study })
+        .withCard(lockedDoor, blankTreachery('Locked Door'), attachedTo(study))
+        .withTurnOf(alder),
+    );
+    renderAttachedCards(table, study);
+
+    tap('Read Locked Door');
+    tap('Blank until the end of the turn');
+    await act(async () => {});
+
+    expect(table.board.cardFace(lockedDoor).blank).toBe(true);
+    expect(screen.queryByRole('dialog', { name: 'Locked Door' })).toBeNull();
   });
 
   it('fans the cards into the slot of the card dialog around it', () => {

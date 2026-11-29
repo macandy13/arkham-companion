@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import type { BoardView, CardFaceView, InvestigatorView } from '@arkham/engine';
-import { CardActions, cardActionsOn } from '../screens/ActionRow';
+import { ActionGroup, CardActions, cardActionsOn } from '../screens/ActionRow';
 import { DetailsDialog, useDecisionHost } from '../screens/DetailsDialog';
+import { CardAdjustments } from '../screens/CardAdjustments';
 import { useBackCloses } from '../screens/useBackCloses';
 import { TreacheryCard } from '../treacheries/TreacheryCard';
 
@@ -14,7 +15,10 @@ export type HeldIn = 'threatArea' | 'playArea';
  * - the card beside the page, a treachery's front drawn as its card (`TreacheryCard`), any other
  *   card as its picture, tapped to read it whole (`CardZoom`);
  * - whose area it lies in as the kicker, with their portrait;
- * - the card actions it offers the investigator whose turn it is (`CardActions`).
+ * - the card actions it offers the investigator whose turn it is (`CardActions`);
+ * - for a treachery, what the players do to it by hand in an Adjust group (`CardAdjustments`):
+ *   Discard, Blank until the end of the turn, Shuffle into the encounter deck; once blank, the
+ *   page says so and the card offers no actions.
  * A card action keeps it open and shows the decision it raises in place of its page
  * (`useDecisionHost`), so a test to discard follows beside the same card. Once the card leaves
  * play the small card goes, and with it this dialog. Escape and its × close it; on a phone it is
@@ -37,6 +41,7 @@ export function CardDetails({
   const close = useBackCloses(onClose);
   const hosted = useDecisionHost();
   const offered = cardActionsOn(board, card.id);
+  const treachery = card.type === 'treachery';
   return (
     <DetailsDialog
       board={board}
@@ -50,9 +55,17 @@ export function CardDetails({
       onClose={close}
     >
       <p>{t('cardDetails.tapToRead')}</p>
-      {offered.length > 0 && (
+      {card.blank && <p>{t('cardDetails.blanked')}</p>}
+      {(offered.length > 0 || treachery) && (
         <footer>
-          <CardActions board={board} offered={offered} onUse={hosted.host} />
+          {offered.length > 0 && (
+            <CardActions board={board} offered={offered} onUse={hosted.host} />
+          )}
+          {treachery && (
+            <ActionGroup title={t('cardActions.adjust')}>
+              <CardAdjustments board={board} card={card} />
+            </ActionGroup>
+          )}
         </footer>
       )}
     </DetailsDialog>

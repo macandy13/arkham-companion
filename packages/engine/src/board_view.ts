@@ -71,7 +71,9 @@ import {
   cardsOfType,
   currentCard,
   locationOfCard,
+  isBlank,
   requireCard,
+  traitsOf,
 } from './lookup';
 import { mapLocations, type Edge, type GameMap, type GridCell } from './map';
 import { attacksStillDue } from './phases';
@@ -346,6 +348,10 @@ export interface CardFaceView {
   backImage?: CardImagePath;
   /** The encounter set it belongs to (`CardStats.encounterCode`), whose icon its set medallion prints. */
   encounterSet?: EncounterSetCode;
+  /** Its text box counts as blank until the turn ends (`isBlank`, Roald Ellsworth); absent otherwise. */
+  blank?: true;
+  /** The investigator whose deck the card came from (`CardInstance.owner`), a drawn weakness; absent for an encounter card. */
+  owner?: InvestigatorId;
 }
 
 /** A basic action against an enemy (`BoardView.enemyActions`). */
@@ -780,7 +786,7 @@ export class BoardView {
           this.allows({ type: 'EngageEnemy', enemyId: enemy, investigatorId: inv.id }),
         )
         .map(({ id }) => id),
-      swap: cardStats(this.ctx.cards, card.code).traits.includes(trait('Elite'))
+      swap: traitsOf(this.ctx, this.state, card).includes(trait('Elite'))
         ? []
         : elsewhere.map(({ id }) => id),
     };
@@ -1103,7 +1109,7 @@ export class BoardView {
       fight: effectiveValue(this.ctx, this.state, card, 'fight'),
       evade: effectiveValue(this.ctx, this.state, card, 'evade'),
       attack: { damage, horror },
-      traits: stats.traits,
+      traits: traitsOf(this.ctx, this.state, card),
       keywords: cardKeywords(this.ctx, this.state, card),
       ...(victory === undefined ? {} : { victory }),
     };
@@ -1262,13 +1268,13 @@ export class BoardView {
    */
   cardsIn(zone: Zone): readonly CardFaceView[] {
     return cardsInZone(this.state, zone).map((id) =>
-      cardFaceOf(this.ctx, requireCard(this.state.cards, id)),
+      cardFaceOf(this.ctx, this.state, requireCard(this.state.cards, id)),
     );
   }
 
   /** The card `id` to read as its face (`CardFaceView`), such as an enemy its details show beside their page. */
   cardFace(id: InstanceId): CardFaceView {
-    return cardFaceOf(this.ctx, requireCard(this.state.cards, id));
+    return cardFaceOf(this.ctx, this.state, requireCard(this.state.cards, id));
   }
 
   private error(message: string): TableError {
@@ -1295,19 +1301,18 @@ function ids(cards: readonly CardInstance[]): string {
   return cards.map((card) => card.id).join(', ');
 }
 
-function cardFaceOf(ctx: EngineContext, card: CardInstance): CardFaceView {
-  const { typeCode, traits, imageSrc, backImageSrc, encounterCode } = cardStats(
-    ctx.cards,
-    card.code,
-  );
+function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): CardFaceView {
+  const { typeCode, imageSrc, backImageSrc, encounterCode } = cardStats(ctx.cards, card.code);
   return {
     id: card.id,
     name: cardNameOf(ctx, card),
     type: typeCode,
-    traits,
+    traits: traitsOf(ctx, state, card),
     ...(imageSrc === undefined ? {} : { image: imageSrc }),
     ...(backImageSrc === undefined ? {} : { backImage: backImageSrc }),
     ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),
+    ...(isBlank(state, card) ? { blank: true as const } : {}),
+    ...(card.owner === undefined ? {} : { owner: card.owner }),
   };
 }
 
@@ -1534,7 +1539,8 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
   const about = nameOfId(ctx, state, decision.subject);
   const [resolving] = cardsInZone(state, resolvingZone);
   const cardId = decision.subject ?? resolving;
-  const card = cardId === undefined ? undefined : cardFaceOf(ctx, requireCard(state.cards, cardId));
+  const card =
+    cardId === undefined ? undefined : cardFaceOf(ctx, state, requireCard(state.cards, cardId));
   const waiting = waitingCards(ctx, state, decision);
   const followUps = Object.fromEntries(
     decision.options.flatMap((option) => {
@@ -1651,7 +1657,7 @@ function waitingCards(ctx: EngineContext, state: GameState, decision: Decision):
         : [],
     )
     .slice(0, MAX_WAITING_CARDS)
-    .map((subject) => cardFaceOf(ctx, requireCard(state.cards, subject)));
+    .map((subject) => cardFaceOf(ctx, state, requireCard(state.cards, subject)));
 }
 
 /** The action held in the queue until the attacks of opportunity it provoked are answered. */

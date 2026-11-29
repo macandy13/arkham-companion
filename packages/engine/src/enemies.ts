@@ -2,7 +2,7 @@ import { cardStats, resolveValue, type CardStats, type EngineContext, type Trait
 import { woundEvents } from './elimination';
 import type { EnemyAttacked, EnemyDefeated, Event } from './events';
 import type { InstanceId, InvestigatorId } from './ids';
-import { cardsInZone, matchesCard, requireCard, type CardFilter } from './lookup';
+import { cardsInZone, matchesCard, requireCard, traitsOf, type CardFilter } from './lookup';
 import { playerOrder, findInvestigator } from './investigators';
 import { cardHasKeyword } from './card_keywords';
 import { CommandRejected } from './rejection';
@@ -187,7 +187,7 @@ export function enemiesMatching(
 ): CardInstance[] {
   return enemiesOnTable(ctx, state).filter(
     (card) =>
-      matchesCard(ctx, card, filter) &&
+      matchesCard(ctx, state, card, filter) &&
       (filter.unengaged === undefined || card.zone.kind === 'atLocation') &&
       (filter.ready === undefined || !card.exhausted) &&
       (filter.withoutToken === undefined || (card.tokens[filter.withoutToken] ?? 0) === 0),
@@ -206,7 +206,7 @@ export function enemiesOnTable(
   return Object.values(state.cards).filter(
     (card) =>
       isEnemyCardOnTable(ctx, card) &&
-      (trait === undefined || cardStats(ctx.cards, card.code).traits.includes(trait)),
+      (trait === undefined || traitsOf(ctx, state, card).includes(trait)),
   );
 }
 

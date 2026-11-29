@@ -2,6 +2,7 @@ import { currentUse } from './usage_limits';
 import { attackPrompt } from './forced_attacks';
 import { withoutFirst, withoutKey } from '@arkham/util';
 import { sameEdge } from './board';
+import { isInPlay } from './doom';
 import type {
   CardFlipped,
   ChaosBagChanged,
@@ -168,7 +169,12 @@ export function apply(state: GameState, event: Event): GameState {
     case 'PhaseChanged':
       return {
         ...state,
-        meta: { ...state.meta, phase: event.phase, round: event.round, steps: event.steps },
+        meta: {
+          ...withoutKey(state.meta, 'blankCards'),
+          phase: event.phase,
+          round: event.round,
+          steps: event.steps,
+        },
       };
     case 'PhaseStepsChanged':
       return { ...state, meta: { ...state.meta, steps: event.steps } };
@@ -176,7 +182,10 @@ export function apply(state: GameState, event: Event): GameState {
       return {
         ...state,
         meta: {
-          ...withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
+          ...withoutKey(
+            withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
+            'blankCards',
+          ),
           turnsTaken: [],
         },
       };
@@ -191,6 +200,11 @@ export function apply(state: GameState, event: Event): GameState {
         },
       };
     }
+    case 'CardBlanked':
+      return {
+        ...state,
+        meta: { ...state.meta, blankCards: [...(state.meta.blankCards ?? []), event.cardId] },
+      };
     case 'TurnStarted':
       return {
         ...state,
@@ -226,7 +240,12 @@ export function apply(state: GameState, event: Event): GameState {
         actionsRemaining: event.actions,
       }));
     case 'TurnEnded':
-      return endTurn(state, event.investigatorId);
+      // RR "Lasting Effects": an effect "until the end of the turn" expires at that timing point,
+      // before an "at the end of your turn" ability may initiate.
+      return endTurn(
+        { ...state, meta: withoutKey(state.meta, 'blankCards') },
+        event.investigatorId,
+      );
     case 'StepsQueued':
       return {
         ...state,
@@ -290,7 +309,23 @@ function applyDeckShuffled(state: GameState, e: DeckShuffled): GameState {
 }
 
 function applyCardMoved(state: GameState, e: CardMoved): GameState {
-  return moveCard(state, e.cardId, e.to, e.index);
+  return withoutBlankOutOfPlay(moveCard(state, e.cardId, e.to, e.index), e.cardId);
+}
+
+/**
+ * RR "Leaves Play": the lasting effects on a card expire as it leaves play, so the card `cardId`,
+ * once moved out of play, is no longer blank (`GameMeta.blankCards`).
+ */
+function withoutBlankOutOfPlay(state: GameState, cardId: InstanceId): GameState {
+  const card = state.cards[cardId];
+  const blank = state.meta.blankCards;
+  if (!card || !blank?.includes(card.id) || isInPlay(state, card)) return state;
+  const left = blank.filter((id) => id !== card.id);
+  return {
+    ...state,
+    meta:
+      left.length > 0 ? { ...state.meta, blankCards: left } : withoutKey(state.meta, 'blankCards'),
+  };
 }
 
 /** Moves a card to `to` (position `index`, default the end); unknown cards leave the state as is. */
@@ -349,7 +384,7 @@ function applyEnemyDefeated(state: GameState, e: EnemyDefeated): GameState {
     exhausted: false,
     tokens: {},
   }));
-  return withoutDecisionsAbout(cleared, e.enemyId);
+  return withoutBlankOutOfPlay(withoutDecisionsAbout(cleared, e.enemyId), e.enemyId);
 }
 
 /** Replaces one card with `update(card)`; unknown cards leave the state as is. */

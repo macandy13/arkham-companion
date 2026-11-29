@@ -158,6 +158,8 @@ export type Rejection =
   | { code: 'notEngaged'; cardId: InstanceId }
   /** `GainSurge` for a card that is not a drawn card resolving. */
   | { code: 'notResolving'; cardId: InstanceId }
+  /** `BlankCard` for a card that is not in play, whose text box has nothing to blank. */
+  | { code: 'cardNotInPlay'; cardId: InstanceId }
   /**
    * `Fight` against an aloof enemy nobody is engaged with (Rules Reference,
    * "Aloof"); it has to be engaged first, e.g. with the Engage action.
@@ -435,6 +437,7 @@ function describe(r: Rejection): string {
     case 'notAWeaknessToDraw':
       return `${r.cardCode} is no enemy or treachery weakness to draw`;
     case 'enemyNotInPlay':
+    case 'cardNotInPlay':
       return `${r.cardId} is not in play`;
     case 'noSpawnLocation':
       return `no spawn location for ${r.cardId}`;

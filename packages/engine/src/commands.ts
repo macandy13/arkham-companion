@@ -83,6 +83,7 @@ export type Command = AskedByCard &
     | DamageEnemy
     | HealEnemy
     | GainSurge
+    | BlankCard
     | UseReaction
     | ResolveRevelation
     | DefeatEnemy
@@ -127,6 +128,8 @@ export interface StartingCard {
   faceUp?: boolean;
   /** Tokens the card starts with (doom placed by setup, clues on a revealed location, …). */
   tokens?: Partial<Record<TokenKind, number>>;
+  /** The investigator whose deck the card came from (`CardInstance.owner`), a player weakness; none for an encounter card. */
+  owner?: InvestigatorId;
 }
 
 /**
@@ -882,6 +885,18 @@ export interface ResolveRevelation {
 export interface GainSurge {
   type: 'GainSurge';
   cardId: InstanceId;
+}
+
+/**
+ * "Treat its text box as if it were blank until the end of this turn" (Roald Ellsworth): the card
+ * in play keeps its name and printed values but loses its printed traits, keywords, abilities,
+ * modifiers, restrictions and actions (`isBlank`) until the turn ends (`GameMeta.blankCards`). Rejected for a card that
+ * is not in play (`cardNotInPlay`). Produces `CardBlanked`.
+ */
+export interface BlankCard {
+  type: 'BlankCard';
+  cardId: InstanceId;
+  until: 'turn';
 }
 
 /**
