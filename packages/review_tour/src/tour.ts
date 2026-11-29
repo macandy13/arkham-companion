@@ -191,12 +191,35 @@ function readRange(json: unknown, path: string): LineRange {
 
 // Each object's fields, so a misnamed one fails the check instead of quietly dropping what it
 // holds (a stop's `golden` instead of `picture` left the UI stop without its screenshot).
-const TOUR_FIELDS = ['problem', 'concept', 'questions', 'stops', 'evidence', 'rest'] as const;
-const QUESTION_FIELDS = ['text', 'stop', 'picked'] as const;
-const STOP_FIELDS = ['title', 'tag', 'text', 'code', 'picture'] as const;
-const EVIDENCE_FIELDS = ['claim', 'test', 'example', 'before', 'picture'] as const;
-const CODE_FIELDS = ['file', 'ranges', 'highlight'] as const;
-const RANGE_FIELDS = ['from', 'to', 'label'] as const;
+const TOUR_FIELDS = [
+  'problem',
+  'concept',
+  'questions',
+  'stops',
+  'evidence',
+  'rest',
+] as const satisfies readonly (keyof Tour)[];
+const QUESTION_FIELDS = [
+  'text',
+  'stop',
+  'picked',
+] as const satisfies readonly (keyof TourQuestion)[];
+const STOP_FIELDS = [
+  'title',
+  'tag',
+  'text',
+  'code',
+  'picture',
+] as const satisfies readonly (keyof TourStop)[];
+const EVIDENCE_FIELDS = [
+  'claim',
+  'test',
+  'example',
+  'before',
+  'picture',
+] as const satisfies readonly (keyof TourEvidence)[];
+const CODE_FIELDS = ['file', 'ranges', 'highlight'] as const satisfies readonly (keyof CodeRef)[];
+const RANGE_FIELDS = ['from', 'to', 'label'] as const satisfies readonly (keyof LineRange)[];
 
 function record(json: unknown, path: string, fields: readonly string[]): Record<string, unknown> {
   if (typeof json !== 'object' || json === null || Array.isArray(json)) {
