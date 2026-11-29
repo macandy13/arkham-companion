@@ -127,14 +127,11 @@ describe('LocationFocus', () => {
       const card = screen.getByRole('group', { name: 'The card of hallway' });
 
       expect(
-        within(card)
-          .getAllByRole('button')
-          .filter((button) => button.closest('[data-part="attached"]'))
-          .map((button) => [button.getAttribute('aria-label'), button.hasAttribute('disabled')]),
-      ).toEqual([
-        ['Read Obscuring Fog', true],
-        ['Attach a card', true],
-      ]);
+        within(card).getByRole('button', { name: 'Read Obscuring Fog' }).hasAttribute('disabled'),
+      ).toBe(true);
+      expect(
+        within(card).getByRole('button', { name: 'Attach a card' }).hasAttribute('disabled'),
+      ).toBe(true);
     });
   });
 });

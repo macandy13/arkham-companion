@@ -476,7 +476,7 @@
   --slip-colour: var(--color-card-asset);
 }
 
-/* In the location's details a slip is a button over its whole strip, still read as the slip. */
+/* In the phone's location mode a slip is a button over its whole strip, still read as the slip. */
 #map svg [data-part='attached'] > li > button {
   display: block;
   width: 100%;
