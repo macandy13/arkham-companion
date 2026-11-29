@@ -389,6 +389,34 @@ describe('moving the hunters', () => {
     expect(brokenRule(before, table.board, next)).toBeUndefined();
   });
 
+  it('accepts an aloof hunter leaving an investigator the end of the investigation phase defeats', () => {
+    const burningStudy = blankLocation('study', {
+      abilities: [
+        atEndOfPhase('investigation', takeDamage(1, eachInvestigator({ at: { ref: 'self' } }))),
+      ],
+    });
+    const table = afterTurns(
+      newGame()
+        .withLocation(study, burningStudy, { revealed: true })
+        .withLocation(hallway, blankLocation('hallway'), { revealed: true })
+        .withConnection(study, hallway)
+        .withInvestigator(bob, { locationId: hallway })
+        .withInvestigator(alice, { locationId: study, health: { max: 8, damage: 7 } })
+        .withCard(
+          ghoul,
+          blankEnemy('ghoul', { keywords: [{ name: 'hunter' }, { name: 'aloof' }] }),
+          { kind: 'atLocation', locationId: study },
+        ),
+      [bob, alice],
+    );
+    const before = table.board;
+    table.nextPhase();
+
+    expect(table.board.investigator(alice).status).toBe('defeated');
+    expect(table.board.enemiesAt(hallway)).toMatchObject([{ name: 'ghoul' }]);
+    expect(brokenRule(before, table.board, next)).toBeUndefined();
+  });
+
   it('leaves a hunter alone while a new lead is chosen as the investigation phase ends', () => {
     const carol = investigatorId('carol');
     const burningStudy = blankLocation('study', {

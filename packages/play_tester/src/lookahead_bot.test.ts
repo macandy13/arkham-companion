@@ -126,12 +126,12 @@ describe('how the lookahead bot scores a change of the board', () => {
     {
       change: '1 damage of 9 health',
       play: (table: PlayTable) => table.takeDamage(alice, 1),
-      points: -3,
+      points: -5,
     },
     {
       change: '2 horror of 3 sanity, both within 2 of defeat',
       play: (table: PlayTable) => table.takeHorror(alice, 2),
-      points: -24,
+      points: -50,
     },
     {
       change: 'the defeat of the only investigator, by 3 horror',

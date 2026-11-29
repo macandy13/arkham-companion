@@ -52,6 +52,20 @@ export const BOT_KINDS = ['random', 'goal', 'chaos', 'deck', 'lookahead'] as con
 export type BotKind = (typeof BOT_KINDS)[number];
 
 /**
+ * How often each bot plays a run when a night's runs mix all of them (`runsFrom`), in percent.
+ * Mostly the bots that play like people (lookahead, deck), as only their games last long enough
+ * to reach the later acts, agendas and resolutions; a few random and chaos games keep the odd
+ * steps people seldom take (corrections, undo, resigning early) in every night's mix.
+ */
+const BOT_SHARES: Readonly<Record<BotKind, number>> = {
+  lookahead: 45,
+  deck: 35,
+  goal: 10,
+  chaos: 5,
+  random: 5,
+};
+
+/**
  * One game the tester plays: the scenario, its difficulty, the investigators by printed name in
  * seat order (the first is the lead), the blank investigators among them with their stats, the
  * game seed (the engine's shuffles), the bot and its seed (the bot's choices). The same run always
@@ -133,7 +147,7 @@ export function setupOptions(run: Run): StandaloneSetupOptions {
 /**
  * `games` runs drawn from `seed`: each picks a scenario, a difficulty, one to `MAX_SEATS` seats,
  * each a real investigator not yet seated or, as often, a blank one with random stats
- * (`blankInvestigator`), one of `bots` and its two seeds. The same seed gives the same runs, so a
+ * (`blankInvestigator`), one of `bots` by its share (`BOT_SHARES`) and its two seeds. The same seed gives the same runs, so a
  * night's runs are named by their seed.
  */
 export function runsFrom(seed: number, games: number, bots: readonly BotKind[] = BOT_KINDS): Run[] {
@@ -154,7 +168,7 @@ export function runsFrom(seed: number, games: number, bots: readonly BotKind[] =
       seats: Array.from({ length: 1 + random.below(MAX_SEATS) }, seat),
       blanks,
       gameSeed: random.u32(),
-      bot: random.pick(bots),
+      bot: bots[random.pickWeighted(bots.map((bot) => BOT_SHARES[bot]))]!,
       botSeed: random.u32(),
     };
   });
