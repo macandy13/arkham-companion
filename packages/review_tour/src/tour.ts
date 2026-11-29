@@ -104,7 +104,7 @@ export function parseTour(body: string): Tour | undefined {
 }
 
 function readTour(json: unknown): Tour {
-  const tour = record(json, 'the tour');
+  const tour = record(json, 'the tour', TOUR_FIELDS);
   const stops = list(tour.stops, 'stops').map((stop, i) => readStop(stop, `stops[${i}]`));
   const questions = list(tour.questions, 'questions').map((question, i) =>
     readQuestion(question, `questions[${i}]`),
@@ -129,7 +129,7 @@ function readTour(json: unknown): Tour {
 }
 
 function readQuestion(json: unknown, path: string): TourQuestion {
-  const question = record(json, path);
+  const question = record(json, path, QUESTION_FIELDS);
   return {
     text: text(question.text, `${path}.text`),
     ...optional('stop', question.stop, (value) => count(value, `${path}.stop`)),
@@ -138,7 +138,7 @@ function readQuestion(json: unknown, path: string): TourQuestion {
 }
 
 function readStop(json: unknown, path: string): TourStop {
-  const stop = record(json, path);
+  const stop = record(json, path, STOP_FIELDS);
   return {
     title: text(stop.title, `${path}.title`),
     ...optional('tag', stop.tag, (value) => text(value, `${path}.tag`)),
@@ -149,7 +149,7 @@ function readStop(json: unknown, path: string): TourStop {
 }
 
 function readEvidence(json: unknown, path: string): TourEvidence {
-  const item = record(json, path);
+  const item = record(json, path, EVIDENCE_FIELDS);
   const evidence = {
     claim: text(item.claim, `${path}.claim`),
     ...optional('test', item.test, (value) => text(value, `${path}.test`)),
@@ -167,7 +167,7 @@ function readEvidence(json: unknown, path: string): TourEvidence {
 }
 
 function readCodeRef(json: unknown, path: string): CodeRef {
-  const ref = record(json, path);
+  const ref = record(json, path, CODE_FIELDS);
   const ranges = list(ref.ranges, `${path}.ranges`).map((range, i) =>
     readRange(range, `${path}.ranges[${i}]`),
   );
@@ -182,16 +182,54 @@ function readCodeRef(json: unknown, path: string): CodeRef {
 }
 
 function readRange(json: unknown, path: string): LineRange {
-  const range = record(json, path);
+  const range = record(json, path, RANGE_FIELDS);
   const from = count(range.from, `${path}.from`);
   const to = count(range.to, `${path}.to`);
   if (to < from) throw new Error(`${path} ends (${to}) before it starts (${from})`);
   return { from, to, ...optional('label', range.label, (value) => text(value, `${path}.label`)) };
 }
 
-function record(json: unknown, path: string): Record<string, unknown> {
+// Each object's fields, so a misnamed one fails the check instead of quietly dropping what it
+// holds (a stop's `golden` instead of `picture` left the UI stop without its screenshot).
+const TOUR_FIELDS = [
+  'problem',
+  'concept',
+  'questions',
+  'stops',
+  'evidence',
+  'rest',
+] as const satisfies readonly (keyof Tour)[];
+const QUESTION_FIELDS = [
+  'text',
+  'stop',
+  'picked',
+] as const satisfies readonly (keyof TourQuestion)[];
+const STOP_FIELDS = [
+  'title',
+  'tag',
+  'text',
+  'code',
+  'picture',
+] as const satisfies readonly (keyof TourStop)[];
+const EVIDENCE_FIELDS = [
+  'claim',
+  'test',
+  'example',
+  'before',
+  'picture',
+] as const satisfies readonly (keyof TourEvidence)[];
+const CODE_FIELDS = ['file', 'ranges', 'highlight'] as const satisfies readonly (keyof CodeRef)[];
+const RANGE_FIELDS = ['from', 'to', 'label'] as const satisfies readonly (keyof LineRange)[];
+
+function record(json: unknown, path: string, fields: readonly string[]): Record<string, unknown> {
   if (typeof json !== 'object' || json === null || Array.isArray(json)) {
     throw new Error(`${path} must be an object`);
+  }
+  const unknown = Object.keys(json).filter((key) => !fields.includes(key));
+  if (unknown.length > 0) {
+    throw new Error(
+      `${path} has unknown field ${unknown.join(', ')}; its fields are ${fields.join(', ')}`,
+    );
   }
   return json as Record<string, unknown>;
 }
