@@ -27,22 +27,6 @@ const TURN_VERBS: readonly InvestigatorVerb[] = INVESTIGATOR_VERBS.filter(
 );
 
 /**
- * One step in this many is a rare one, when the board offers one: a correction, an encounter card
- * a card effect draws, or undo. Players do these seldom; at the odds of the actions, extra encounter
- * draws and damage defeated the group within a few rounds, and undo took back half the game.
- */
-const RARE_ODDS = 100;
-
-/**
- * The _random_ bot's weights (product.md "Continuous play tester") for the `offered` steps: any
- * verb the board offers, picked uniformly, then any of that verb's steps, with the rare steps
- * (`isRare`) only one in `RARE_ODDS`.
- */
-export function randomWeights(offered: readonly Step[]): number[] {
-  return rareShareWeights(offered, isRare, 1 / RARE_ODDS);
-}
-
-/**
  * Weights for the `offered` steps that give the `rare` ones `rareShare` of the picks (all of them
  * when the board offers nothing else), and the rest the remainder. Within each share every verb
  * weighs the same and splits its weight over its steps, so one verb with many targets (moves)

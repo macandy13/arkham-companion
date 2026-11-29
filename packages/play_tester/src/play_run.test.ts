@@ -100,7 +100,7 @@ describe('playing a run', () => {
     seats: [cardName('Roland Banks')],
     blanks: [],
     gameSeed: 24,
-    bot: 'random',
+    style: 'wild',
     botSeed: 1,
   };
 
@@ -127,7 +127,7 @@ describe('playing a run', () => {
   });
 
   it('resumes a game with undos alike, though its group ids number on from the log', () => {
-    const played = playRun({ ...run, bot: 'chaos' }, { stepCap: 80 });
+    const played = playRun({ ...run, style: 'wild' }, { stepCap: 80 });
 
     const afterFirstUndo = played.steps.findIndex(({ verb }) => verb === 'undo') + 1;
 

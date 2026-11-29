@@ -16,7 +16,7 @@ describe('shrinking a failing game', () => {
     seats: [roland, daisy],
     blanks: [],
     gameSeed: 24,
-    bot: 'goal',
+    style: 'realistic',
     botSeed: 1,
   };
   /** The Study as setup puts it in play: its card code, first copy. */

@@ -8,8 +8,8 @@
  *                                        and replays every committed record in `--findings <dir>`
  *                                        (`packages/play_tester/findings/` by default): one that
  *                                        still fails is a fixed bug come back, written out alike
- *   pnpm playtest --bot goal             plays only runs of that bot (`random`, `goal`, `chaos`;
- *                                        all of them by default)
+ *   pnpm playtest --style wild           plays only runs of that play style (`realistic` or
+ *                                        `wild`; both by default, by their shares)
  *   pnpm playtest --nightly              also writes `summary.md` (the job summary, with the
  *                                        statistics) and `findings.json` (one `NightlyFinding` per
  *                                        signature, for the issues) to the output directory,
@@ -37,7 +37,7 @@ import {
   type RunRecord,
   type TesterVersion,
 } from './record';
-import { BOT_KINDS, runsFrom, type BotKind } from './run';
+import { PLAY_STYLE_NAMES, runsFrom, type PlayStyle } from './run';
 import { describeStep } from './steps';
 import { findingReport, gameExport, gameExportPath, reportPath } from './report';
 import { shrink } from './shrink';
@@ -50,7 +50,7 @@ const { values } = parseArgs({
     seed: { type: 'string', default: '1' },
     replay: { type: 'string' },
     out: { type: 'string' },
-    bot: { type: 'string' },
+    style: { type: 'string' },
     findings: { type: 'string' },
     nightly: { type: 'boolean', default: false },
   },
@@ -64,7 +64,7 @@ process.exitCode = values.replay === undefined ? playGames() : replayRecord(valu
 function playGames(): number {
   const games = Number(values.games);
   const seed = Number(values.seed);
-  const results = runsFrom(seed, games, bots(values.bot)).map((run) => checkRun(run));
+  const results = runsFrom(seed, games, styles(values.style)).map((run) => checkRun(run));
   const summary = summarise(results);
   console.log(`Play tester, seed ${seed}\n${formatSummary(summary)}`);
   const tester = testerVersion();
@@ -135,12 +135,13 @@ function replayRecord(path: string): number {
   return 1;
 }
 
-/** The bots `--bot` names, or all of them; fails for a bot the tester does not have. */
-function bots(named: string | undefined): readonly BotKind[] {
-  if (named === undefined) return BOT_KINDS;
-  const bot = BOT_KINDS.find((kind) => kind === named);
-  if (!bot) throw new Error(`no bot ${named}; the bots are ${BOT_KINDS.join(', ')}`);
-  return [bot];
+/** The play style `--style` names, or all of them; fails for a style the tester does not have. */
+function styles(named: string | undefined): readonly PlayStyle[] {
+  if (named === undefined) return PLAY_STYLE_NAMES;
+  const style = PLAY_STYLE_NAMES.find((name) => name === named);
+  if (!style)
+    throw new Error(`no play style ${named}; the styles are ${PLAY_STYLE_NAMES.join(', ')}`);
+  return [style];
 }
 
 /** This package's version and the commit it runs on; `unknown` outside a git checkout. */

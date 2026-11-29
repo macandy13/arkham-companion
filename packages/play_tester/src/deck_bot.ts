@@ -13,14 +13,11 @@ import {
   type PlayTable,
   type SkillName,
 } from '@arkham/engine';
-import { botStep } from './bots';
+import { goalStep } from './player';
 import { deckFor, type CardUse, type PlayerCard } from './player_cards';
 import type { Run, SeededRandom } from './run';
 import { answerStep, type CardEffect, type Step, type StepPicker } from './steps';
 import { drawnResult, openDrawnTest } from './test_answers';
-
-/** The goal bot's step, which the deck bot leaves the steps without a card to by default. */
-const goalStep: StepPicker = (table, random) => botStep('goal', table, random);
 
 /** The cards an investigator plays or commits in one turn at most (player-card-analysis.md). */
 const PLAYS_PER_TURN = 3;
@@ -113,6 +110,11 @@ export class DeckBot {
       return steps[0]!;
     }
     return rest(table, random);
+  }
+
+  /** Whether steps are queued (a card's cost before its effect), which go before any other step. */
+  get busy(): boolean {
+    return this.queue.length > 0;
   }
 
   /**

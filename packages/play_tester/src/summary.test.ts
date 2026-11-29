@@ -11,7 +11,7 @@ const run: Run = {
   seats: [cardName('Roland Banks')],
   blanks: [],
   gameSeed: 24,
-  bot: 'random',
+  style: 'wild',
   botSeed: 1,
 };
 
@@ -26,7 +26,7 @@ describe('summing up runs', () => {
     misuses: 1,
   };
   const crashed: RunResult = {
-    run: { ...run, bot: 'goal' },
+    run: { ...run, style: 'realistic' },
     steps: [{ verb: 'nextPhase' }],
     log: [],
     end: 'finding',
@@ -36,10 +36,10 @@ describe('summing up runs', () => {
     misuses: 0,
   };
 
-  it('counts games, ends by bot, findings, steps, refusals and misuses', () => {
+  it('counts games, ends by play style, findings, steps, refusals and misuses', () => {
     expect(summarise([eliminated, crashed])).toEqual({
       games: 2,
-      ends: { random: { eliminated: 1 }, goal: { finding: 1 } },
+      ends: { wild: { eliminated: 1 }, realistic: { finding: 1 } },
       findings: { crash: 1 },
       steps: 3,
       refusals: { notConnected: 3, decisionPending: 1 },
@@ -51,7 +51,7 @@ describe('summing up runs', () => {
     expect(formatSummary(summarise([eliminated, crashed]))).toBe(
       [
         'Games: 2, steps played: 3',
-        'Ends: random: eliminated 1; goal: finding 1',
+        'Ends: wild: eliminated 1; realistic: finding 1',
         'Findings: crash 1',
         'Expected refusals: 4 (notConnected 3, decisionPending 1); misused steps: 1',
       ].join('\n'),

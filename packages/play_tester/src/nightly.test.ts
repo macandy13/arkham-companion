@@ -32,11 +32,11 @@ describe("a night's findings", () => {
   const roland = cardName('Roland Banks');
   const takeResource: Step = { verb: 'takeResource', investigator: roland };
 
-  /** A goal bot record of The Gathering for Roland that fails `check` at nextPhase after `steps`. */
+  /** A realistic record of The Gathering for Roland that fails `check` at nextPhase after `steps`. */
   function recordFailingAtNextPhase(check: CheckId, gameSeed: number, steps: readonly Step[]) {
     const record: RunRecord = {
       format: 'arkham-run',
-      version: 4,
+      version: 5,
       tester: { version: '0.0.0', commit: 'abc123' },
       run: {
         scenario: theGathering.id,
@@ -44,7 +44,7 @@ describe("a night's findings", () => {
         seats: [roland],
         blanks: [],
         gameSeed,
-        bot: 'goal',
+        style: 'realistic',
         botSeed: 1,
       },
       finding: {
@@ -82,7 +82,7 @@ describe("a night's findings", () => {
   it('make the job summary with the counts, the bugs that came back and a row each', () => {
     const summary = {
       games: 3,
-      ends: { goal: { finding: 3 } },
+      ends: { realistic: { finding: 3 } },
       findings: { invariants: 2, liveness: 1 },
       steps: 3,
       refusals: {},
@@ -94,7 +94,7 @@ describe("a night's findings", () => {
         '### Play tester, seed 20261108',
         '',
         '- Games: 3, steps played: 3',
-        '- Ends: goal: finding 3',
+        '- Ends: realistic: finding 3',
         '- Findings: invariants 2, liveness 1',
         '- Expected refusals: 0 (none); misused steps: 0',
         '- Fixed bugs that came back: liveness-goal-2-1.arkham-run.json',
