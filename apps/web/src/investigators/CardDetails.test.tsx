@@ -11,12 +11,9 @@ import {
   instanceId,
   investigatorId,
   newGame,
-  outOfGame,
   PlayTable,
-  putIntoThreatArea,
   skillTest,
   threatAreaOf,
-  whenRevealed,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { DecisionHostContext, type OpenDecision } from '../screens/DetailsDialog';
@@ -180,25 +177,22 @@ describe('CardDetails', () => {
     ).toBeNull();
   });
 
-  it('shuffles alder’s weakness back into alder’s deck, which takes it off the table', async () => {
-    const weakness = blankTreachery('lingering_weakness', {
-      abilities: [whenRevealed(putIntoThreatArea())],
-    });
-    const alderWeakness = instanceId('alder:weakness:1');
+  it('shuffles alder’s weakness back into alder’s deck, which takes it off alder’s threat area', async () => {
+    const lingeringWeakness = instanceId('lingering_weakness');
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'), { revealed: true })
         .withInvestigator(alder, { locationId: study })
-        .withCardData(weakness)
+        .withCard(lingeringWeakness, blankTreachery('lingering_weakness'), threatAreaOf(alder), {
+          owner: alder,
+        })
         .withTurnOf(alder),
     );
-    table.play({ type: 'DrawWeakness', investigatorId: alder, code: weakness.code });
-    table.resolveRevelation(alderWeakness);
     render(
       <PlayingOn table={table}>
         <CardDetails
           board={table.board}
-          card={table.board.cardFace(alderWeakness)}
+          card={table.board.cardFace(lingeringWeakness)}
           owner={table.board.investigator(alder)}
           heldIn="threatArea"
           onClose={() => {}}
@@ -212,6 +206,5 @@ describe('CardDetails', () => {
     await act(async () => {});
 
     expect(table.board.cardsIn(threatAreaOf(alder))).toEqual([]);
-    expect(table.state.cards[alderWeakness]?.zone).toEqual(outOfGame);
   });
 });

@@ -128,6 +128,8 @@ export interface StartingCard {
   faceUp?: boolean;
   /** Tokens the card starts with (doom placed by setup, clues on a revealed location, …). */
   tokens?: Partial<Record<TokenKind, number>>;
+  /** The investigator whose deck the card came from (`CardInstance.owner`), a player weakness; none for an encounter card. */
+  owner?: InvestigatorId;
 }
 
 /**

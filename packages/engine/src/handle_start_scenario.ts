@@ -95,6 +95,7 @@ function startingInstances(starting: readonly StartingCard[]): CardInstance[] {
       exhausted: false,
       tokens,
       flags: {},
+      ...(c.owner === undefined ? {} : { owner: c.owner }),
     };
   });
 }

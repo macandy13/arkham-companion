@@ -36,7 +36,7 @@ export function CardAdjustments({
   const blankable = treachery && !card.blank && board.turn !== undefined;
   // A player weakness goes back to its owner's deck, which the players keep at the table: the
   // app takes it off the table as it does on Discard (`discardPileOf`).
-  const weakness = card.owner !== undefined;
+  const weakness = treachery && card.owner !== undefined;
   const shuffleable = treachery && (weakness || card.encounterSet !== undefined);
   const press = (perform: (play: GameActions) => Promise<void>) => {
     onDone?.();
