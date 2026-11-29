@@ -251,6 +251,7 @@ test('move an investigator by a card effect to any location', async ({ page }) =
   await test.step('Move him on to the Cellar, which the Attic does not connect to', async () => {
     await moveRolandByCard();
     await house.getByRole('group', { name: 'Cellar' }).click();
+    await takeTheWounds(page, 'Cellar');
     await expect(
       house.getByRole('group', { name: 'Cellar' }).getByRole('img', { name: 'Roland Banks' }),
     ).toBeVisible();

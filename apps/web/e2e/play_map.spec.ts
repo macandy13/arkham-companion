@@ -364,6 +364,7 @@ test('swap Roland Banks with a Ghoul Minion as a card says', async ({ page }) =>
 
   await test.step('Swap them: Roland Banks stands in the Attic, the Ghoul Minion in the Hallway', async () => {
     await details.getByRole('button', { name: 'Swap places with Roland Banks' }).click();
+    await takeTheWounds(page, 'Attic');
     await expect(room('Attic').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
     await expect(minion('Hallway')).toBeVisible();
   });
