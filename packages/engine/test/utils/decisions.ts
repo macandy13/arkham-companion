@@ -14,6 +14,21 @@ export function answer(id: string, optionId: string, amount?: number): ResolveDe
   };
 }
 
+/**
+ * The answer of `investigator` to the damage and horror `card` deals them (`woundsDecision`): all
+ * of it, or the `amounts` they leave on themselves once their assets took their part.
+ */
+export function takeWounds(
+  card: string,
+  investigator: string,
+  amounts?: { damage?: number; horror?: number },
+): ResolveDecision {
+  return {
+    ...answer(`wounds:${card}:${investigator}`, 'take'),
+    ...(amounts === undefined ? {} : { amounts }),
+  };
+}
+
 /** The IDs of the open decisions, oldest first. */
 export function pendingIds(state: GameState): string[] {
   return state.pending.map((decision) => decision.id);

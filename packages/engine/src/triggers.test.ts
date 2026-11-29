@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  direct,
   eachInZone,
   encounterDeck,
   ifThereAre,
@@ -251,7 +252,7 @@ describe('trigger bus', () => {
      * ability. Alice stands next to the unrevealed cellar.
      */
     const doomingCellar = blankLocation('dooming_cellar', {
-      abilities: [whenRevealed(placeDoomOnAgenda(1), takeHorror(1))],
+      abilities: [whenRevealed(placeDoomOnAgenda(1), direct(takeHorror(1)))],
     });
     const doomingAgenda = blankAgenda('dooming_agenda', fixed(3), {
       abilities: [whenRevealed(placeDoomOnAgenda(1))],
@@ -422,7 +423,7 @@ describe('trigger bus', () => {
     const bob = investigatorId('bob');
     const attic = instanceId('attic');
     /** The attic deals 1 horror to whoever enters it. */
-    const atticCard = blankLocation('attic', { abilities: [afterEntering(takeHorror(1))] });
+    const atticCard = blankLocation('attic', { abilities: [afterEntering(direct(takeHorror(1)))] });
     /** Alice in the hall, bob already in the revealed attic next to it. */
     const atticTable = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
@@ -502,7 +503,7 @@ describe('trigger bus', () => {
     const hauntingDread = instanceId('haunting_dread');
     /** A threat-area treachery: at the end of its holder's turn, willpower (3); a fail deals 1 horror. */
     const hauntingDreadCard = blankTreachery('haunting_dread', {
-      abilities: [atEndOfTurn(skillTest('willpower', 3, { onFail: [takeHorror(1)] }))],
+      abilities: [atEndOfTurn(skillTest('willpower', 3, { onFail: [direct(takeHorror(1))] }))],
     });
 
     it.each([
@@ -587,7 +588,7 @@ describe('trigger bus', () => {
 
     it('drops a test at the end of the round, which names no investigator', () => {
       const testingOmen = blankTreachery('testing_omen', {
-        abilities: [atEndOfRound(skillTest('willpower', 3, { onFail: [takeHorror(1)] }))],
+        abilities: [atEndOfRound(skillTest('willpower', 3, { onFail: [direct(takeHorror(1))] }))],
       });
       const { context, state } = newGame()
         .withLocation(hall, blankLocation('hall'), { revealed: true })
@@ -612,7 +613,7 @@ describe('trigger bus', () => {
       { zone: atLocation(hall), where: 'at her location', horror: 0 },
     ])('deals 1 horror when alice starts her turn with the card $where', ({ zone, horror }) => {
       const gnawingDread = blankTreachery('gnawing_dread', {
-        abilities: [whenTurnBegins(takeHorror(1))],
+        abilities: [whenTurnBegins(direct(takeHorror(1)))],
       });
       const { context, state } = newGame()
         .withLocation(hall, blankLocation('hall'), { revealed: true })
@@ -631,7 +632,7 @@ describe('trigger bus', () => {
     it('deals 1 horror when alice starts her turn at a location with the ability', () => {
       /** "When your turn begins at this location, take 1 horror." */
       const dreadfulHall = blankLocation('dreadful_hall', {
-        abilities: [whenTurnBegins(takeHorror(1))],
+        abilities: [whenTurnBegins(direct(takeHorror(1)))],
       });
       const { context, state } = newGame()
         .withLocation(hall, dreadfulHall, { revealed: true })
@@ -679,7 +680,7 @@ describe('trigger bus', () => {
       health: fixed(3),
       abilities: [
         afterTest('fight', 'pass', placeDoomOnSelf(1)),
-        afterTest('fight', 'fail', takeHorror(1)),
+        afterTest('fight', 'fail', direct(takeHorror(1))),
       ],
     });
     /** Alice in the hall, engaged with the marked ghoul, on her turn. */
@@ -725,7 +726,7 @@ describe('trigger bus', () => {
       /** A study with 1 clue that deals 1 horror to whoever investigates it successfully. */
       const hauntedStudy = blankLocation('haunted_study', {
         clues: fixed(1),
-        abilities: [afterTest('investigate', 'pass', takeHorror(1))],
+        abilities: [afterTest('investigate', 'pass', direct(takeHorror(1)))],
       });
       const fogCard = blankTreachery('fog', {
         abilities: [afterTest('investigate', 'pass', discardSelf())],
@@ -760,15 +761,15 @@ describe('trigger bus', () => {
     const watcherCards = {
       any: blankEnemy('any_success_watcher', {
         keywords: [{ name: 'aloof' }],
-        abilities: [afterSucceedingHere({}, takeHorror(1))],
+        abilities: [afterSucceedingHere({}, direct(takeHorror(1)))],
       }),
       investigate: blankEnemy('investigation_watcher', {
         keywords: [{ name: 'aloof' }],
-        abilities: [afterSucceedingHere({ action: 'investigate' }, takeHorror(1))],
+        abilities: [afterSucceedingHere({ action: 'investigate' }, direct(takeHorror(1)))],
       }),
       byTwo: blankEnemy('wide_margin_watcher', {
         keywords: [{ name: 'aloof' }],
-        abilities: [afterSucceedingHere({ by: 2 }, takeHorror(1))],
+        abilities: [afterSucceedingHere({ by: 2 }, direct(takeHorror(1)))],
       }),
     };
     /** "Revelation – Test willpower (3)", with nothing on either result. */
@@ -889,7 +890,7 @@ describe('trigger bus', () => {
     const lurker = instanceId('lurker');
     const bob = investigatorId('bob');
     /** An enemy that deals 1 horror to whoever it becomes engaged with. */
-    const lurkerCard = blankEnemy('lurker', { abilities: [afterEngaging(takeHorror(1))] });
+    const lurkerCard = blankEnemy('lurker', { abilities: [afterEngaging(direct(takeHorror(1)))] });
 
     // Bob is in the hall only when the lurker starts engaged with him, so the spawn needs no choice.
     it.each<{ name: string; zone: Zone; bobInHall: boolean; command: Command }>([
@@ -960,7 +961,7 @@ describe('trigger bus', () => {
     /** An enemy whose attack deals 1 damage, and 1 horror after it. */
     const ghastCard = blankEnemy('ghast', {
       damage: 1,
-      abilities: [afterAttacking(takeHorror(1))],
+      abilities: [afterAttacking(direct(takeHorror(1)))],
     });
 
     it.each<{ name: string; commands: Command[] }>([
@@ -1050,7 +1051,7 @@ describe('trigger bus', () => {
   describe('abilities after an enemy is evaded', () => {
     const shade = instanceId('shade');
     /** "After this enemy is evaded: you take 1 horror." */
-    const shadeCard = blankEnemy('shade', { abilities: [afterEvaded(takeHorror(1))] });
+    const shadeCard = blankEnemy('shade', { abilities: [afterEvaded(direct(takeHorror(1)))] });
     /** Alice in the hall, engaged with the shade, on her turn. */
     const engagedTable = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
@@ -1136,7 +1137,7 @@ describe('trigger bus', () => {
      */
     const wailingSpawnCard = blankEnemy('wailing_spawn', {
       keywords: [{ name: 'aloof' }],
-      abilities: [whenDefeated(takeHorror(1, eachInvestigator({ at: itsLocation() })))],
+      abilities: [whenDefeated(direct(takeHorror(1, eachInvestigator({ at: itsLocation() }))))],
     });
 
     // Alice and bob are in the hall with the wailing spawn, carol is in the cellar.
@@ -1263,12 +1264,14 @@ describe('trigger bus', () => {
     const rottingRemains = instanceId('rotting_remains');
     /** "Revelation – Test agility (3). Take 1 damage for each point you fail by." */
     const graspingHandsCard = blankTreachery('grasping_hands', {
-      abilities: [whenRevealed(skillTest('agility', 3, { onFail: [forEachPoint(takeDamage(1))] }))],
+      abilities: [
+        whenRevealed(skillTest('agility', 3, { onFail: [forEachPoint(direct(takeDamage(1)))] })),
+      ],
     });
     /** "Revelation – Test willpower (3). Take 1 horror for each point you fail by." */
     const rottingRemainsCard = blankTreachery('rotting_remains', {
       abilities: [
-        whenRevealed(skillTest('willpower', 3, { onFail: [forEachPoint(takeHorror(1))] })),
+        whenRevealed(skillTest('willpower', 3, { onFail: [forEachPoint(direct(takeHorror(1)))] })),
       ],
     });
     /** Alice in the hall, with Grasping Hands on top of the encounter deck and Rotting Remains below. */
@@ -1309,7 +1312,7 @@ describe('trigger bus', () => {
           whenRevealed(
             skillTest('willpower', 3, {
               onPass: [byMargin({ 2: [gainClues(1)] })],
-              onFail: [byMargin({ 0: [takeHorror(2)], 4: [takeHorror(3)] })],
+              onFail: [byMargin({ 0: [direct(takeHorror(2))], 4: [direct(takeHorror(3))] })],
             }),
           ),
         ],
@@ -1444,7 +1447,10 @@ describe('trigger bus', () => {
           abilities: [
             whenRevealed(
               skillTest('willpower', 3, {
-                onFail: [takeDamage(1), byMargin({ 2: [forEachPoint(takeHorror(1))] })],
+                onFail: [
+                  direct(takeDamage(1)),
+                  byMargin({ 2: [forEachPoint(direct(takeHorror(1)))] }),
+                ],
               }),
             ),
           ],
@@ -1510,7 +1516,7 @@ describe('trigger bus', () => {
         abilities: [
           whenRevealed(
             skillTest('willpower', 3, {
-              onFail: [forEachPoint(takeDamageAndHorror({ damage: 1, horror: 1 }))],
+              onFail: [forEachPoint(direct(takeDamageAndHorror({ damage: 1, horror: 1 })))],
             }),
           ),
         ],
@@ -2585,7 +2591,7 @@ describe('a choice for the lead investigator', () => {
           {
             id: 'spare',
             label: 'Leave it',
-            effects: [takeHorror(1, { ref: 'lead' })],
+            effects: [direct(takeHorror(1, { ref: 'lead' }))],
           },
         ]),
       ),
@@ -2641,7 +2647,7 @@ describe('a choice for the investigator who drew the card', () => {
       whenRevealed(
         youMustEither(decisionId('offer'), 'Draw or take horror?', [
           { id: 'draw', label: 'Draw 2 cards, 2 doom', effects: [placeDoomOnAgenda(2)] },
-          { id: 'horror', label: 'Take 2 horror', effects: [takeHorror(2)] },
+          { id: 'horror', label: 'Take 2 horror', effects: [direct(takeHorror(2))] },
         ]),
       ),
     ],
@@ -2695,13 +2701,13 @@ describe('a choice whose options are offered only while their condition holds', 
             id: 'damage',
             label: 'Take 2 damage',
             when: atLeast(statOf(you(), 'damage'), statOf(you(), 'horror')),
-            effects: [takeDamage(2)],
+            effects: [direct(takeDamage(2))],
           },
           {
             id: 'horror',
             label: 'Take 2 horror',
             when: atLeast(statOf(you(), 'horror'), statOf(you(), 'damage')),
-            effects: [takeHorror(2)],
+            effects: [direct(takeHorror(2))],
           },
         ]),
       ),
@@ -2762,7 +2768,7 @@ describe('a choice whose options are offered only while their condition holds', 
               id: 'horror',
               label: 'Take 2 horror',
               when: atLeast(statOf(you(), 'clues'), statOf(you(), 'resources')),
-              effects: [takeHorror(2)],
+              effects: [direct(takeHorror(2))],
             },
           ]),
         ),
@@ -2789,7 +2795,7 @@ describe('a choice without the options that cannot be resolved', () => {
       whenRevealed(
         youMustEither(decisionId('shadow'), 'Spend a clue or take damage?', [
           { id: 'clue', label: 'Spend 1 clue', effects: [spendClues(1)] },
-          { id: 'damage', label: 'Take 2 damage', effects: [takeDamage(2)] },
+          { id: 'damage', label: 'Take 2 damage', effects: [direct(takeDamage(2))] },
         ]),
       ),
     ],
@@ -2885,7 +2891,7 @@ describe('a choice without the options that cannot be resolved', () => {
           skillTest('willpower', 3, {
             onFail: [
               youMustEither(decisionId('graveyard'), 'Horror or Rivertown?', [
-                { id: 'horror', label: 'Take 2 horror', effects: [takeHorror(2)] },
+                { id: 'horror', label: 'Take 2 horror', effects: [direct(takeHorror(2))] },
                 {
                   id: 'move',
                   label: 'Move to Rivertown',
@@ -3257,7 +3263,9 @@ describe('an effect repeated for each investigator', () => {
   /** "Each investigator must test willpower (4). Each investigator who fails takes 1 horror." */
   const testingAgenda = blankAgenda('testing_agenda', fixed(3), {
     abilities: [
-      forEachInvestigator(whenAdvanced(skillTest('willpower', 4, { onFail: [takeHorror(1)] }))),
+      forEachInvestigator(
+        whenAdvanced(skillTest('willpower', 4, { onFail: [direct(takeHorror(1))] })),
+      ),
     ],
   });
   const { context, state: started } = newGame()
@@ -3375,7 +3383,7 @@ describe('a reaction the investigator may use or pass', () => {
       clues: fixed(3),
       abilities: [
         reaction(afterDiscoveringClues(gainResources(1))),
-        afterDiscoveringClues(takeHorror(1)),
+        afterDiscoveringClues(direct(takeHorror(1))),
       ],
     });
     const { context, state } = newGame()
@@ -3517,7 +3525,7 @@ describe('a search for 1 copy per investigator', () => {
   /** "Revelation – Take 1 horror." */
   const omenCard = blankTreachery('omen', {
     name: 'Omen',
-    abilities: [whenRevealed(takeHorror(1))],
+    abilities: [whenRevealed(direct(takeHorror(1)))],
   });
   /** "The lead investigator searches the encounter deck and discard pile for 1 [per_investigator] copies of Omen and draws them." */
   const searchingAgenda = blankAgenda('searching_agenda', fixed(3), {
@@ -3563,7 +3571,7 @@ describe('a card drawn again in the same chain', () => {
   /** "Revelation – Take 1 horror." */
   const omenCard = blankTreachery('omen', {
     name: 'Omen',
-    abilities: [whenRevealed(takeHorror(1))],
+    abilities: [whenRevealed(direct(takeHorror(1)))],
   });
   /** An agenda whose reverse side draws an Omen from the discard pile twice. */
   const twiceDrawingAgenda = blankAgenda('twice_drawing_agenda', fixed(3), {
@@ -3632,7 +3640,7 @@ describe("a card test's outcomes, resolved after the answer", () => {
     abilities: [
       whenRevealed(
         skillTest('agility', 4, {
-          onFail: [takeHorror(1), takeHorror(1, { ref: 'eachInvestigator' })],
+          onFail: [direct(takeHorror(1)), direct(takeHorror(1, { ref: 'eachInvestigator' }))],
         }),
       ),
     ],
@@ -3641,7 +3649,7 @@ describe("a card test's outcomes, resolved after the answer", () => {
   const screamCard = blankTreachery('scream', {
     abilities: [
       whenRevealed(
-        skillTest('willpower', 3, { onFail: [takeHorror(1, { ref: 'eachInvestigator' })] }),
+        skillTest('willpower', 3, { onFail: [direct(takeHorror(1, { ref: 'eachInvestigator' }))] }),
       ),
     ],
   });
@@ -3737,7 +3745,7 @@ describe("disengaging and moving after a card's test", () => {
   const wingsCard = blankTreachery('wings', {
     abilities: [
       whenRevealed(
-        skillTest('agility', 4, { onFail: [takeHorror(1)] }),
+        skillTest('agility', 4, { onFail: [direct(takeHorror(1))] }),
         disengageFromEachEnemy({ withoutTrait: trait('Nightgaunt') }),
         moveTo(locationWith({ trait: trait('Central') })),
         engageReadyEnemies(),
@@ -4007,7 +4015,7 @@ describe('a card that gains surge without clues', () => {
   it('draws nothing more for a drawer the card defeated', () => {
     const deadly = instanceId('deadly_trail');
     const deadlyCard = blankTreachery('deadly_trail', {
-      abilities: [whenRevealed(gainSurge(), takeDamage(1))],
+      abilities: [whenRevealed(gainSurge(), direct(takeDamage(1)))],
     });
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
@@ -4221,7 +4229,7 @@ describe('effects on each investigator', () => {
   });
   /** "Each investigator takes 1 horror." */
   const horrorForAllAgenda = blankAgenda('horror_for_all_agenda', fixed(3), {
-    abilities: [whenAdvanced(takeHorror(1, { ref: 'eachInvestigator' }))],
+    abilities: [whenAdvanced(direct(takeHorror(1, { ref: 'eachInvestigator' })))],
   });
   /** One horror defeats an investigator with this sanity. */
   const frail = { max: 1, horror: 0 };

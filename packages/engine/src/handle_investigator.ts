@@ -45,7 +45,9 @@ import { cardsInZone, requireCard } from './lookup';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
 import { isClosedToEnemy, isRestricted, isRestrictedFor } from './restrictions';
-import type { GameState } from './state';
+import type { Decision, GameState } from './state';
+import { decisionId, type InstanceId, type InvestigatorId } from './ids';
+import { requestDecision } from './decisions';
 
 /**
  * `MoveInvestigator`: moves to a connected location (or any location in play
@@ -319,9 +321,55 @@ export function handleTakeDamageAndHorror(
   const investigator = activeInvestigator(state, cmd.investigatorId);
   const amounts = { damage: cmd.damage, horror: cmd.horror };
   const valid = Object.values(amounts).every((amount) => Number.isInteger(amount) && amount >= 0);
-  if (!valid || amounts.damage + amounts.horror === 0)
+  if (!valid) throw new CommandRejected({ code: 'invalidWounds', ...amounts });
+  // Once asked, the players may have let their assets take all of it.
+  if (amounts.damage + amounts.horror === 0) {
+    if (cmd.direct !== undefined) return [];
     throw new CommandRejected({ code: 'invalidWounds', ...amounts });
+  }
+  if (cmd.source !== undefined && cmd.direct === undefined)
+    return requestDecision(state, woundsDecision(cmd.source.cardId, investigator.id, amounts));
   return woundEvents(ctx, state, investigator, amounts);
+}
+
+/**
+ * The question a card's damage or horror asks the investigator it hits (`TakeDamageAndHorror`):
+ * its one option places the amounts the players leave on them once their assets took their
+ * part (`ResolveDecision.amounts`, from the card's amounts down to 0), as direct wounds so they
+ * are not asked again. Its id names the card and the investigator: a card's effects resolve one
+ * after the other, each waiting for the answer before, so one card never asks them twice at once.
+ */
+function woundsDecision(
+  cardId: InstanceId,
+  investigatorId: InvestigatorId,
+  amounts: { damage: number; horror: number },
+): Decision {
+  const asked = (['damage', 'horror'] as const).filter((kind) => amounts[kind] > 0);
+  return {
+    id: decisionId(`wounds:${cardId}:${investigatorId}`),
+    kind: 'confirm',
+    subject: cardId,
+    prompt: 'decision.wounds',
+    decider: { kind: 'investigator', investigatorId },
+    options: [
+      {
+        id: 'take',
+        label: 'decision.takeWounds',
+        commands: [
+          {
+            type: 'TakeDamageAndHorror',
+            investigatorId,
+            damage: amounts.damage > 0 ? { answer: 'damage' } : 0,
+            horror: amounts.horror > 0 ? { answer: 'horror' } : 0,
+            direct: true,
+          },
+        ],
+        amounts: Object.fromEntries(
+          asked.map((kind) => [kind, { default: amounts[kind], min: 0, max: amounts[kind] }]),
+        ),
+      },
+    ],
+  };
 }
 
 /** `DefeatInvestigator`: a card effect defeats the investigator, with the clean-up of any defeat. */

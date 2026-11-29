@@ -1,4 +1,5 @@
 import {
+  direct,
   advanceAct,
   anEnemy,
   discard,
@@ -262,7 +263,7 @@ const cultistsReadyHere = {
 } as const;
 
 /** "Each investigator must test [willpower] (4). Each investigator who fails takes 1 direct horror." */
-const willpowerOrHorror = skillTest('willpower', 4, { onFail: [takeHorror(1)] });
+const willpowerOrHorror = skillTest('willpower', 4, { onFail: [direct(takeHorror(1))] });
 
 /**
  * Hand-entered card data for Queen of Ash, keyed by the real ArkhamDB codes; like Smoke and
@@ -451,13 +452,13 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
                 id: 'damage',
                 label: `${ashenRebirth}.damage`,
                 when: atLeast(yourDamage, yourHorror),
-                effects: [takeDamage(2)],
+                effects: [direct(takeDamage(2))],
               },
               {
                 id: 'horror',
                 label: `${ashenRebirth}.horror`,
                 when: atLeast(yourHorror, yourDamage),
-                effects: [takeHorror(2)],
+                effects: [direct(takeHorror(2))],
               },
             ]),
           ],

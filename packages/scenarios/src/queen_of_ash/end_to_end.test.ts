@@ -89,6 +89,7 @@ describe('Queen of Ash end to end: Roland and Daisy, seed 1, after Spreading Fla
       table.endTurn(investigator);
     }
     expect(table.board.investigator(roland).clues).toBe(2);
+    table.takeWounds(daisy);
     expect(table.board.investigator(daisy)).toMatchObject({ clues: 2, horror: 1 });
 
     // Round 2 – mythos: a Zealot spawns at Roland's tunnel (aloof, so it stays unengaged; its doom

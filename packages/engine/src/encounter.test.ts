@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  direct,
   atLocation,
   attachedTo,
   attachToLocation,
@@ -983,7 +984,7 @@ describe('surge after the drawn card has resolved', () => {
    */
   const burningSurge = blankTreachery('burning_surge', {
     keywords: [{ name: 'surge' }],
-    abilities: [whenRevealed(takeDamage(1))],
+    abilities: [whenRevealed(direct(takeDamage(1)))],
   });
   const testingSurge = blankTreachery('testing_surge', {
     keywords: [{ name: 'surge' }],
@@ -991,7 +992,7 @@ describe('surge after the drawn card has resolved', () => {
   });
   const deadlySurge = blankTreachery('deadly_surge', {
     keywords: [{ name: 'surge' }],
-    abilities: [whenRevealed(takeDamage(8))],
+    abilities: [whenRevealed(direct(takeDamage(8)))],
   });
   const choosyFoe = blankEnemy('choosy_foe', {
     keywords: [{ name: 'surge' }, { name: 'spawn', detail: 'wherever the stars are right' }],
@@ -1134,23 +1135,25 @@ describe('revelation before the drawn card is placed', () => {
    * spawns at the Hall.
    */
   const scorchingTreachery = blankTreachery('scorching_treachery', {
-    abilities: [whenRevealed(takeDamage(1))],
+    abilities: [whenRevealed(direct(takeDamage(1)))],
   });
-  const scorchingFoe = blankEnemy('scorching_foe', { abilities: [whenRevealed(takeDamage(1))] });
+  const scorchingFoe = blankEnemy('scorching_foe', {
+    abilities: [whenRevealed(direct(takeDamage(1)))],
+  });
   const scorchingLingering = blankTreachery('scorching_lingering', {
-    abilities: [whenRevealed(takeDamage(1), putIntoThreatArea())],
+    abilities: [whenRevealed(direct(takeDamage(1)), putIntoThreatArea())],
   });
   const scorchingAttachment = blankTreachery('scorching_attachment', {
     limit: 'onePerLocation',
-    abilities: [whenRevealed(takeDamage(1), attachToLocation())],
+    abilities: [whenRevealed(direct(takeDamage(1)), attachToLocation())],
   });
   const lethalTreachery = blankTreachery('lethal_treachery', {
-    abilities: [whenRevealed(takeDamage(8))],
+    abilities: [whenRevealed(direct(takeDamage(8)))],
   });
-  const lethalFoe = blankEnemy('lethal_foe', { abilities: [whenRevealed(takeDamage(8))] });
+  const lethalFoe = blankEnemy('lethal_foe', { abilities: [whenRevealed(direct(takeDamage(8)))] });
   const lethalHallFoe = blankEnemy('lethal_hall_foe', {
     keywords: [{ name: 'spawn', detail: 'hall' }],
-    abilities: [whenRevealed(takeDamage(8))],
+    abilities: [whenRevealed(direct(takeDamage(8)))],
   });
   const vanishingTreachery = blankTreachery('vanishing_treachery', {
     abilities: [whenRevealed(move(self(), outOfGame))],
@@ -1174,7 +1177,7 @@ describe('revelation before the drawn card is placed', () => {
 
   it('discards a card whose revelation defeated alice before putting it into her threat area', () => {
     const lethalLingering = blankTreachery('lethal_lingering', {
-      abilities: [whenRevealed(takeDamage(8), putIntoThreatArea())],
+      abilities: [whenRevealed(direct(takeDamage(8)), putIntoThreatArea())],
     });
     const { context, state } = aliceInHall
       .withCard(instanceId('drawn_card'), lethalLingering, encounterDeck)
@@ -1191,7 +1194,7 @@ describe('revelation before the drawn card is placed', () => {
 
   it('drops a test that follows the damage which defeated alice, instead of rejecting the draw', () => {
     const lethalTesting = blankTreachery('lethal_testing', {
-      abilities: [whenRevealed(takeDamage(8), skillTest('willpower', 3))],
+      abilities: [whenRevealed(direct(takeDamage(8)), skillTest('willpower', 3))],
     });
     const { context, state } = aliceInHall
       .withCard(instanceId('drawn_card'), lethalTesting, encounterDeck)
@@ -1212,7 +1215,7 @@ describe('revelation before the drawn card is placed', () => {
 
   it('resolves the effects after a revelation test once it is answered', () => {
     const testingScorcher = blankTreachery('testing_scorcher', {
-      abilities: [whenRevealed(skillTest('willpower', 3), takeDamage(1))],
+      abilities: [whenRevealed(skillTest('willpower', 3), direct(takeDamage(1)))],
     });
     const { context, state } = aliceInHall
       .withCard(instanceId('drawn_card'), testingScorcher, encounterDeck)
@@ -1312,13 +1315,15 @@ describe('revelation before the drawn card is placed', () => {
 describe('the question a drawn treachery asks before its revelation', () => {
   /** `burning_treachery` deals its drawer 1 damage; `burning_surge` too, and has surge. */
   const burningTreachery = blankTreachery('burning_treachery', {
-    abilities: [whenRevealed(takeDamage(1))],
+    abilities: [whenRevealed(direct(takeDamage(1)))],
   });
   const burningSurge = blankTreachery('burning_surge', {
     keywords: [{ name: 'surge' }],
-    abilities: [whenRevealed(takeDamage(1))],
+    abilities: [whenRevealed(direct(takeDamage(1)))],
   });
-  const burningFoe = blankEnemy('burning_foe', { abilities: [whenRevealed(takeDamage(1))] });
+  const burningFoe = blankEnemy('burning_foe', {
+    abilities: [whenRevealed(direct(takeDamage(1)))],
+  });
 
   it('asks alice before resolving anything, the card face up in the resolving zone', () => {
     const { context, state } = aliceInHall

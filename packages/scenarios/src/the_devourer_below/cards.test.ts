@@ -24,6 +24,7 @@ import {
   resolveRevelation,
   runFrom,
   stateAfter,
+  takeWounds,
 } from '@arkham/engine/test/utils';
 import {
   DEVOURER_BELOW_RESOLUTIONS,
@@ -138,11 +139,11 @@ describe('The Devourer Below card abilities', () => {
     const unhallowedGround = instanceId('unhallowed_ground');
 
     it.each([
-      { result: 'pass', damage: 0, horror: 0 },
-      { result: 'fail', damage: 1, horror: 1 },
+      { result: 'pass', damage: 0, horror: 0, taken: [] },
+      { result: 'fail', damage: 1, horror: 1, taken: [takeWounds('unhallowed_ground', 'alice')] },
     ])(
       'tests willpower (4) as alice enters; a $result costs $damage damage and $horror horror',
-      ({ result, damage, horror }) => {
+      ({ result, damage, horror, taken }) => {
         const { context, state: started } = newGame()
           .withLocation(mainPath, cardOf('01149'), { revealed: true })
           .withLocation(unhallowedGround, cardOf('01150'), { revealed: true })
@@ -155,7 +156,12 @@ describe('The Devourer Below card abilities', () => {
           to: unhallowedGround,
         });
 
-        const state = stateAfter(context, entered, answer('test:unhallowed_ground', result));
+        const state = stateAfter(
+          context,
+          entered,
+          answer('test:unhallowed_ground', result),
+          ...taken,
+        );
 
         expect(entered.pending).toMatchObject([
           { skillTest: { skill: 'willpower', difficulty: 4 } },
@@ -224,9 +230,9 @@ describe('The Devourer Below card abilities', () => {
     const agenda = instanceId('the_arkham_woods');
 
     it.each([
-      { optionId: 'doom', doom: 2, horror: 0 },
-      { optionId: 'horror', doom: 0, horror: 2 },
-    ])('makes alice answer $optionId', ({ optionId, doom, horror }) => {
+      { optionId: 'doom', doom: 2, horror: 0, taken: [] },
+      { optionId: 'horror', doom: 0, horror: 2, taken: [takeWounds('offer_of_power', 'alice')] },
+    ])('makes alice answer $optionId', ({ optionId, doom, horror, taken }) => {
       const { context, state: started } = newGame()
         .withLocation(mainPath, cardOf('01149'), { revealed: true })
         .withInvestigator(alice, { locationId: mainPath })
@@ -240,7 +246,7 @@ describe('The Devourer Below card abilities', () => {
         resolveRevelation('offer_of_power'),
       );
 
-      const state = stateAfter(context, drawn, answer(OFFER_OF_POWER_DECISION, optionId));
+      const state = stateAfter(context, drawn, answer(OFFER_OF_POWER_DECISION, optionId), ...taken);
 
       expect(state.cards[agenda]?.tokens.doom ?? 0).toBe(doom);
       expect(requireInvestigator(state, alice).sanity.horror).toBe(horror);
@@ -257,10 +263,24 @@ describe('The Devourer Below card abilities', () => {
     };
 
     it.each([
-      { name: 'damage and horror twice', answers: ['wounds', 'wounds'], damage: 2, horror: 2 },
+      {
+        name: 'damage and horror twice',
+        answers: [
+          answer(UMORDHOTHS_WRATH_DECISION, 'wounds'),
+          takeWounds('umordhoths_wrath', 'alice'),
+          answer(UMORDHOTHS_WRATH_DECISION, 'wounds'),
+          takeWounds('umordhoths_wrath', 'alice'),
+        ],
+        damage: 2,
+        horror: 2,
+      },
       {
         name: 'a discard, then damage and horror',
-        answers: ['discard', 'wounds'],
+        answers: [
+          answer(UMORDHOTHS_WRATH_DECISION, 'discard'),
+          answer(UMORDHOTHS_WRATH_DECISION, 'wounds'),
+          takeWounds('umordhoths_wrath', 'alice'),
+        ],
         damage: 1,
         horror: 1,
       },
@@ -278,11 +298,7 @@ describe('The Devourer Below card abilities', () => {
         failedByTwo,
       );
 
-      const state = stateAfter(
-        context,
-        failed,
-        ...answers.map((option) => answer(UMORDHOTHS_WRATH_DECISION, option)),
-      );
+      const state = stateAfter(context, failed, ...answers);
 
       expect(requireInvestigator(state, alice)).toMatchObject({
         health: { damage },
@@ -322,9 +338,9 @@ describe('The Devourer Below card abilities', () => {
 
   describe('The Yellow Sign', () => {
     it.each([
-      { result: 'pass', horror: 0 },
-      { result: 'fail', horror: 2 },
-    ])('tests willpower (4); a $result costs alice $horror horror', ({ result, horror }) => {
+      { result: 'pass', horror: 0, taken: [] },
+      { result: 'fail', horror: 2, taken: [takeWounds('yellow_sign', 'alice')] },
+    ])('tests willpower (4); a $result costs alice $horror horror', ({ result, horror, taken }) => {
       const { context, state: started } = newGame()
         .withLocation(mainPath, cardOf('01149'), { revealed: true })
         .withInvestigator(alice, { locationId: mainPath })
@@ -337,7 +353,7 @@ describe('The Devourer Below card abilities', () => {
         resolveRevelation('yellow_sign'),
       );
 
-      const state = stateAfter(context, drawn, answer('test:yellow_sign', result));
+      const state = stateAfter(context, drawn, answer('test:yellow_sign', result), ...taken);
 
       expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'willpower', difficulty: 4 } }]);
       expect(requireInvestigator(state, alice).sanity.horror).toBe(horror);
@@ -530,7 +546,13 @@ describe('The Devourer Below card abilities', () => {
         .withCard(goatSpawn, cardOf('01180'), engagedWith(alice))
         .start();
 
-      const { state } = execute(context, started, { type: 'DefeatEnemy', enemyId: goatSpawn });
+      const state = stateAfter(
+        context,
+        started,
+        { type: 'DefeatEnemy', enemyId: goatSpawn },
+        takeWounds('goat_spawn', 'alice'),
+        takeWounds('goat_spawn', 'bob'),
+      );
 
       expect([alice, bob].map((id) => requireInvestigator(state, id).sanity.horror)).toEqual([
         1, 1,
@@ -548,7 +570,12 @@ describe('The Devourer Below card abilities', () => {
         .withCard(deepOne, cardOf('01181'), { kind: 'encounterDeck' })
         .start();
 
-      const { state } = execute(context, started, aliceDraws('Young Deep One'));
+      const state = stateAfter(
+        context,
+        started,
+        aliceDraws('Young Deep One'),
+        takeWounds('young_deep_one', 'alice'),
+      );
 
       expect(state.cards[deepOne]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
       expect(requireInvestigator(state, alice).sanity.horror).toBe(1);

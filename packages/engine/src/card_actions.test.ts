@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  direct,
   eachInPlay,
   eachInvestigator,
   yourLocation,
@@ -49,12 +50,12 @@ const cellar = instanceId('cellar');
 const ghoul = instanceId('ghoul');
 
 /** A plain card action: the investigator who takes it takes 1 horror. */
-const scareAction: CardAction = { effects: [takeHorror(1)] };
+const scareAction: CardAction = { effects: [direct(takeHorror(1))] };
 /**
  * A Parley that scares the investigator who takes it: a Parley provokes no attack of
  * opportunity, so an enemy engaged with them can offer it without attacking first.
  */
-const scaryParley = parleyAction({ effects: [takeHorror(1)] });
+const scaryParley = parleyAction({ effects: [direct(takeHorror(1))] });
 
 /** Hall and cellar, connected, with alice in the hall and bob in the cellar. */
 const aliceInHallBobInCellar = newGame()
@@ -1031,7 +1032,7 @@ describe('the card a deferred step came from', () => {
             effects: [
               youMustEither(choiceId, 'library.prompt', [
                 { id: 'draw', label: 'library.draw', effects: [drawCards(1)] },
-                { id: 'horror', label: 'library.horror', effects: [takeHorror(1)] },
+                { id: 'horror', label: 'library.horror', effects: [direct(takeHorror(1))] },
               ]),
             ],
           },

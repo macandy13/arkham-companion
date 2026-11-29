@@ -9,6 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  direct,
   resolutionId,
   atEndOfTurn,
   atLocation,
@@ -114,7 +115,7 @@ describe('a surge after its card`s revelation', () => {
     // The revelation deals the drawer 8 damage, alice's whole health.
     const deadlySurge = blankTreachery('deadly_surge', {
       keywords: [{ name: 'surge' }],
-      abilities: [whenRevealed(takeDamage(8))],
+      abilities: [whenRevealed(direct(takeDamage(8)))],
     });
     const table = PlayTable.start(
       belowTheSurge(

@@ -1,4 +1,5 @@
 import {
+  direct,
   anInvestigator,
   advanceAct,
   afterDiscoveringClues,
@@ -544,7 +545,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     victory: 1,
     // Direct damage, which the engine puts on the investigators; the players deal it to allies.
     abilities: [
-      atEndOfPhase('investigation', takeDamage(1, eachInvestigator({ at: { ref: 'self' } }))),
+      atEndOfPhase(
+        'investigation',
+        direct(takeDamage(1, eachInvestigator({ at: { ref: 'self' } }))),
+      ),
     ],
   }),
   location({
