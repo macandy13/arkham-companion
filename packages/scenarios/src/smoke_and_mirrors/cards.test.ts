@@ -475,7 +475,7 @@ describe('Smoke and Mirrors card abilities', () => {
     });
   });
 
-  describe("the suspects' reactions", () => {
+  describe("the suspects' reactions and Parleys", () => {
     const suspect = instanceId('suspect');
     /** Alice at Northside on her turn, with the suspect `code` in `zone`. */
     const withSuspect = (code: string, zone: Zone) =>
@@ -571,6 +571,84 @@ describe('Smoke and Mirrors card abilities', () => {
       expect(state.cards[suspect]).toMatchObject({ zone: engagedWith(alice), exhausted: false });
       expect(codexReadBy(events)).toEqual([{ investigatorId: alice, entry: 2 }]);
     });
+
+    it("has alice spend 2 of her 3 resources, 1 for each of the 2 investigators, to parley with Naomi O'Bannion and read codex entry 3", () => {
+      const { context, state: started } = newGame()
+        .withLocation(northside, cardOf(SMOKE_AND_MIRRORS_CODES.northside), { revealed: true })
+        .withInvestigator(alice, { locationId: northside, resources: 3 })
+        .withInvestigator(bob, { locationId: northside })
+        .withCard(suspect, cardOf(SMOKE_AND_MIRRORS_CODES.naomiOBannion), engagedWith(alice))
+        .withTurnOf(alice)
+        .start();
+
+      const { state, events } = execute(context, started, {
+        type: 'UseCardAction',
+        investigatorId: alice,
+        cardId: suspect,
+        action: 0,
+      });
+
+      expect(requireInvestigator(state, alice).resources).toBe(1);
+      expect(codexReadBy(events)).toEqual([{ investigatorId: alice, entry: 3 }]);
+    });
+
+    it.each([
+      { damage: 0, difficulty: 4 },
+      { damage: 3, difficulty: 1 },
+    ])(
+      'has alice test combat ($difficulty) to parley with Sgt. Earl Monroe, who has $damage damage, and read codex entry 4 on a pass',
+      ({ damage, difficulty }) => {
+        const { context, state: started } = newGame()
+          .withLocation(northside, cardOf(SMOKE_AND_MIRRORS_CODES.northside), { revealed: true })
+          .withInvestigator(alice, { locationId: northside })
+          .withCard(suspect, cardOf(SMOKE_AND_MIRRORS_CODES.sgtEarlMonroe), engagedWith(alice), {
+            tokens: { damage },
+          })
+          .withTurnOf(alice)
+          .start();
+        const parleyed = stateAfter(context, started, {
+          type: 'UseCardAction',
+          investigatorId: alice,
+          cardId: suspect,
+          action: 0,
+        });
+
+        const { events } = execute(context, parleyed, answer('test:suspect', 'pass'));
+
+        expect(parleyed.pending).toMatchObject([{ skillTest: { skill: 'combat', difficulty } }]);
+        expect(codexReadBy(events)).toEqual([{ investigatorId: alice, entry: 4 }]);
+      },
+    );
+
+    it.each([
+      { clues: 0, difficulty: 0 },
+      { clues: 2, difficulty: 2 },
+    ])(
+      'has alice test intellect ($difficulty) to parley with Abigail Foreman at Northside, which has $clues clues, and on a pass place 1 more there and read codex entry 5',
+      ({ clues, difficulty }) => {
+        const { context, state: started } = newGame()
+          .withLocation(northside, cardOf(SMOKE_AND_MIRRORS_CODES.northside), {
+            revealed: true,
+            clues,
+          })
+          .withInvestigator(alice, { locationId: northside })
+          .withCard(suspect, cardOf(SMOKE_AND_MIRRORS_CODES.abigailForeman), atLocation(northside))
+          .withTurnOf(alice)
+          .start();
+        const parleyed = stateAfter(context, started, {
+          type: 'UseCardAction',
+          investigatorId: alice,
+          cardId: suspect,
+          action: 0,
+        });
+
+        const { state, events } = execute(context, parleyed, answer('test:suspect', 'pass'));
+
+        expect(parleyed.pending).toMatchObject([{ skillTest: { skill: 'intellect', difficulty } }]);
+        expect(state.cards[northside]?.tokens.clue).toBe(clues + 1);
+        expect(codexReadBy(events)).toEqual([{ investigatorId: alice, entry: 5 }]);
+      },
+    );
   });
 
   describe('Miskatonic University (In Flames)', () => {

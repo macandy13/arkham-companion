@@ -111,9 +111,11 @@ function actionWindow(cardId: InstanceId, investigatorId: InvestigatorId): Opene
  * holds no player cards, so the players discard by hand (`DiscardFromHand`, deferred).
  */
 export type ActionCost =
-  | { readonly spend: 'resources'; readonly amount: number }
-  /** A per-investigator amount ("Spend 1 [per_investigator] clues:", Elokoss) is the taker's alone. */
-  | { readonly spend: 'clues'; readonly amount: TokenAmount }
+  /**
+   * A per-investigator amount ("Spend 1 [per_investigator] clues:", Elokoss; "Spend 1
+   * [per_investigator] resources:", Naomi O'Bannion) is the taker's alone.
+   */
+  | { readonly spend: 'resources' | 'clues'; readonly amount: TokenAmount }
   | { readonly spend: 'groupClues'; readonly amount: ScaledValue }
   | { readonly spend: 'handCards'; readonly amount: number };
 
@@ -134,11 +136,11 @@ function canPay(
   if (cost === undefined) return true;
   switch (cost.spend) {
     case 'resources':
-      return statValue(investigator, cost.spend) >= cost.amount;
+      return statValue(investigator, cost.spend) >= ownAmount(state, cost.amount);
     case 'clues':
       return (
         !isRestrictedFor(ctx, state, investigator.id, 'spend', 'clues') &&
-        statValue(investigator, cost.spend) >= ownClueAmount(state, cost.amount)
+        statValue(investigator, cost.spend) >= ownAmount(state, cost.amount)
       );
     case 'groupClues':
       return cluesHeldByGroup(ctx, state) >= groupClueAmount(state, cost.amount);
@@ -150,8 +152,11 @@ function canPay(
   }
 }
 
-/** The clues a taker's own cost asks for the starting player count ("1 [per_investigator]"). */
-function ownClueAmount(state: GameState, amount: TokenAmount): number {
+/**
+ * The resources or clues a taker's own cost asks for the starting player count
+ * ("1 [per_investigator]").
+ */
+function ownAmount(state: GameState, amount: TokenAmount): number {
   return resolveAmount(amount, state.meta.playerCount);
 }
 
@@ -178,21 +183,13 @@ function costPayment(
   if (cost === undefined) return [];
   switch (cost.spend) {
     case 'resources':
-      return [
-        {
-          type: 'InvestigatorChanged',
-          investigatorId: investigator.id,
-          stat: cost.spend,
-          delta: -cost.amount,
-        },
-      ];
     case 'clues':
       return [
         {
           type: 'InvestigatorChanged',
           investigatorId: investigator.id,
           stat: cost.spend,
-          delta: -ownClueAmount(state, cost.amount),
+          delta: -ownAmount(state, cost.amount),
         },
       ];
     case 'groupClues': {
@@ -400,7 +397,7 @@ export function cardActionsOfferedTo(
                 ...(cost?.spend === 'groupClues'
                   ? { groupClues: groupClueAmount(state, cost.amount) }
                   : {}),
-                ...(cost?.spend === 'clues' ? { clues: ownClueAmount(state, cost.amount) } : {}),
+                ...(cost?.spend === 'clues' ? { clues: ownAmount(state, cost.amount) } : {}),
                 ...numberOfKind(actions, action, advance),
               },
             ]

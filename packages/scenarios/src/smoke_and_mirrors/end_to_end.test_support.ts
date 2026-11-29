@@ -116,13 +116,13 @@ export function playSmokeAndMirrors(start: CampaignLog): CampaignLog {
     exhausted: true,
   });
 
-  // Roland parleys with her twice, by hand: each Parley costs 1 resource per investigator and
-  // reads her codex entry. The first time she has the non-Humanoid Bat Horror defeated at the
-  // university and takes her first lead; the second lead (one per investigator) interrogates
-  // her, and she goes beneath the act.
-  table.spendResources(roland, 2);
+  // Roland parleys with her twice: each Parley costs 1 resource per investigator, which the app
+  // takes, and has him read her codex entry by hand. The first time she has the non-Humanoid Bat
+  // Horror defeated at the university and takes her first lead; the second lead (one per
+  // investigator) interrogates her, and she goes beneath the act.
+  table.useCardAction(roland, byName(naomi));
   table.play({ type: 'DefeatEnemy', enemyId: table.board.enemyId(byName('Bat Horror')) });
-  table.spendResources(roland, 2);
+  table.useCardAction(roland, byName(naomi));
   table.play({
     type: 'MoveCard',
     cardId: table.board.enemyId(byName(naomi)),
