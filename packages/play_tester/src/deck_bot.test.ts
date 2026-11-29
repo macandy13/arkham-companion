@@ -328,7 +328,10 @@ describe('the deck bot', () => {
 
 describe('the mulligan before the game', () => {
   const card = (name: string) => playerCard(cardName(name));
-  /** An opening hand of 2 staples, a signature card and 2 others, above 3 more cards. */
+  /**
+   * An opening hand of Machete and Deduction (staples), Roland's .38 Special (his signature card)
+   * and Guts and Perception (neither), above Knife, Flashlight and Overpower.
+   */
   const deck = [
     'Machete',
     'Guts',

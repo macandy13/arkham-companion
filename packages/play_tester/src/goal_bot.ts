@@ -48,7 +48,9 @@ export function goalWeights(table: PlayTable, offered: readonly Step[]): number[
       case 'fight':
       case 'evade':
         return (
-          engaged.includes(step.enemy) && step.verb === betterAgainst(board, turn!, step.enemy)
+          turn !== undefined &&
+          engaged.includes(step.enemy) &&
+          step.verb === betterAgainst(board, turn, step.enemy)
         );
       case 'investigate':
         return cluesHere && engaged.length === 0;

@@ -86,6 +86,22 @@ describe('the steps the goal bot wants', () => {
     },
   );
 
+  it('fights a ghoul engaged with it rather than investigate the clues where it is', () => {
+    const table = PlayTable.start(
+      map
+        .withInvestigator(alice, {
+          locationId: study,
+          skills: { willpower: 3, intellect: 3, combat: 3, agility: 3 },
+        })
+        .withTurnOf(alice)
+        .withCard(ghoul, blankEnemy('ghoul', { fight: 1, evade: 4 }), engagedWith(alice)),
+    );
+
+    expect(wanted(table)).toEqual([
+      { verb: 'fight', investigator: cardName('alice'), enemy: ghoul },
+    ]);
+  });
+
   it('resolves a drawn treachery`s revelation and never cancels it', () => {
     const table = PlayTable.start(
       game
