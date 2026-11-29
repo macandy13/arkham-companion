@@ -65,6 +65,23 @@ describe('the deck bot', () => {
     });
   });
 
+  it('leaves a step without a card to the picker it is given, here an end of turn', () => {
+    const table = PlayTable.start(game);
+    const bot = botWithHand();
+    const endTurn = { verb: 'endTurn', investigator: cardName('alice') } as const;
+
+    expect(bot.step(table, random, () => endTurn)).toEqual(endTurn);
+  });
+
+  it('plays a card in a copy without taking it from its own hand', () => {
+    const table = PlayTable.start(game);
+    const bot = botWithHand('Working a Hunch');
+
+    bot.clone().step(table, random);
+
+    expect(bot.step(table, random)).toMatchObject({ verb: 'playerCard', card: 'Working a Hunch' });
+  });
+
   it('plays 3 cards a turn at most, then leaves the turn to the goal bot', () => {
     const table = PlayTable.start(
       newGame()

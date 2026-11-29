@@ -8,10 +8,11 @@ import {
   type InvestigatorId,
   type PlayTable,
 } from '@arkham/engine';
+import type { DeckBot } from './deck_bot';
 import { goalWeights, nearestClues } from './goal_bot';
 import { offeredSteps } from './random_bot';
 import { SeededRandom } from './run';
-import { playStep, type Step } from './steps';
+import { playStep, type Step, type StepPicker } from './steps';
 import { drawnTestAnswer } from './test_answers';
 
 /**
@@ -55,9 +56,11 @@ const NEAR_DEFEAT = 2;
  * goal bot would ever take is tried on a copy of the table (`PlayTable.fork`), played on by the
  * goal bot's best picks to the end of the turn, and scored by how far it moved the game on
  * (`outlook`); the best is taken, a tie by the goal bot's weights. Tests within a look ahead draw
- * from their own seeded random, so the bot does not see the tokens its real test will draw.
+ * from their own seeded random, so the bot does not see the tokens its real test will draw. With
+ * a `deck`, each look ahead plays on with a copy of it (`DeckBot.clone`): the cards it would play,
+ * commit and soak with later in the turn count towards the step that leads there.
  */
-export function lookaheadStep(table: PlayTable, random: SeededRandom): Step {
+export function lookaheadStep(table: PlayTable, random: SeededRandom, deck?: DeckBot): Step {
   const drawn = drawnTestAnswer(table, random);
   if (drawn) return drawn;
   const offered = offeredSteps(table);
@@ -65,7 +68,7 @@ export function lookaheadStep(table: PlayTable, random: SeededRandom): Step {
   const tried = offered.flatMap((step, i) => (weights[i]! > 0 ? [i] : []));
   if (tried.length <= 1) return offered[random.pickWeighted(weights)]!;
   const seed = random.u32();
-  const scores = tried.map((i) => outlook(table, offered[i]!, seed));
+  const scores = tried.map((i) => outlook(table, offered[i]!, seed, deck));
   const best = Math.max(...scores);
   return offered[
     random.pickWeighted(
@@ -79,13 +82,13 @@ export function lookaheadStep(table: PlayTable, random: SeededRandom): Step {
 
 /**
  * The score of playing `step` on `table`: on a copy, the step, then the goal bot's best picks
- * (`greedyStep`) until the turn passes from the investigator whose turn it is, the game ends,
- * or `HORIZON` steps. A refused step scores minus infinity, so it is taken only when everything
+ * (`greedyStep`; with a `deck`, a copy of it plays its cards first) until the turn passes from
+ * the investigator whose turn it is, the game ends, or `HORIZON` steps. A refused step scores minus infinity, so it is taken only when everything
  * else is refused too; a refused pick later ends the look ahead where it got to. A look ahead
  * that crashes the engine or breaks an invariant scores plus infinity: the bot then plays
  * towards the bug for real, where `checkedStep` reports it.
  */
-export function outlook(table: PlayTable, step: Step, seed: number): number {
+export function outlook(table: PlayTable, step: Step, seed: number, deck?: DeckBot): number {
   const copy = table.fork();
   const before = table.board;
   const logged = copy.events.length;
@@ -93,10 +96,12 @@ export function outlook(table: PlayTable, step: Step, seed: number): number {
   if (tried === 'refused') return Number.NEGATIVE_INFINITY;
   if (tried === 'broken') return Number.POSITIVE_INFINITY;
   const random = new SeededRandom(seed);
+  const ahead = deck?.clone();
+  const pick: StepPicker = ahead ? (fork, r) => ahead.step(fork, r, greedyStep) : greedyStep;
   const turn = before.turn;
   for (let played = 0; played < HORIZON && !over(copy.board); played++) {
     if (copy.board.turn !== turn) break;
-    const outcome = tryStep(copy, greedyStep(copy, random));
+    const outcome = tryStep(copy, pick(copy, random));
     if (outcome === 'broken') return Number.POSITIVE_INFINITY;
     if (outcome === 'refused') break;
   }

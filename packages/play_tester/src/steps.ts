@@ -14,6 +14,7 @@ import {
   type SkillTestResult,
   type WoundKind,
 } from '@arkham/engine';
+import type { SeededRandom } from './run';
 
 /** The `PlayTable` verbs that take only the investigator who acts or is corrected. */
 export const INVESTIGATOR_VERBS = [
@@ -35,6 +36,9 @@ export type InvestigatorVerb = (typeof INVESTIGATOR_VERBS)[number];
 
 /** The `PlayTable` verbs a bot uses against an enemy. */
 type EnemyVerb = 'fight' | 'evade' | 'engage';
+
+/** How a bot picks its next step on a table, drawing from its own seeded random. */
+export type StepPicker = (table: PlayTable, random: SeededRandom) => Step;
 
 /**
  * One step a bot plays: a `PlayTable` call with its arguments, investigators and locations by

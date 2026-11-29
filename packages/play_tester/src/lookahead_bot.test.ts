@@ -9,7 +9,9 @@ import {
   PlayTable,
 } from '@arkham/engine';
 import { goalWeights } from './goal_bot';
+import { DeckBot } from './deck_bot';
 import { lookaheadStep, outlook, progress } from './lookahead_bot';
+import { playerCard } from './player_cards';
 import { offeredSteps } from './random_bot';
 import { SeededRandom } from './run';
 
@@ -100,6 +102,54 @@ describe('the step the lookahead bot takes', () => {
     const refused = outlook(table, { verb: 'endTurn', investigator: cardName('bob') }, 7);
 
     expect(refused).toBe(Number.NEGATIVE_INFINITY);
+  });
+});
+
+describe("a look ahead with the deck bot's hand", () => {
+  /**
+   * Alice, intellect 2 and 5 resources, in a hall next to a study of shroud 9 with a clue, which
+   * she cannot pass on the bag's only token, 0; she holds Working a Hunch (fast, 2 resources:
+   * discover a clue where she is).
+   */
+  const table = PlayTable.start(
+    newGame()
+      .withChaosBag(['0'])
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(hard_study, blankLocation('hard_study', { shroud: 9, clues: fixed(1) }), {
+        revealed: true,
+        clues: 1,
+      })
+      .withConnection(hall, hard_study)
+      .withInvestigator(alice, {
+        locationId: hall,
+        resources: 5,
+        skills: { willpower: 2, intellect: 2, combat: 2, agility: 2 },
+      })
+      .withTurnOf(alice),
+  );
+  const toStudy = {
+    verb: 'moveTo',
+    investigator: cardName('alice'),
+    location: hard_study,
+  } as const;
+  const withHunch = () =>
+    new DeckBot(new Map([[cardName('alice'), [playerCard(cardName('Working a Hunch'))]]]));
+
+  it('scores the move to the study by the clue her Working a Hunch discovers there', () => {
+    expect(outlook(table, toStudy, 7, withHunch())).toBeGreaterThan(outlook(table, toStudy, 7));
+  });
+
+  it('leaves her hand as it was, so she still plays Working a Hunch once in the study', () => {
+    const deck = withHunch();
+
+    outlook(table, toStudy, 7, deck);
+    const inStudy = table.fork();
+    inStudy.moveTo(alice, hard_study);
+
+    expect(deck.step(inStudy, new SeededRandom(7))).toMatchObject({
+      verb: 'playerCard',
+      card: 'Working a Hunch',
+    });
   });
 });
 

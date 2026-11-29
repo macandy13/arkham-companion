@@ -43,8 +43,8 @@ import {
 /**
  * The bots (product.md "Continuous play tester"), each a weighting of the steps the board offers
  * (`botStep`): `random` any step, `goal` the steps that move the game on (clues, the act, the
- * enemies engaged), `chaos` undo, corrections and resigning far more often than players do, `deck` the goal bot playing
- * player cards (`DeckBot`), `lookahead` the goal bot trying each step ahead (`lookaheadStep`).
+ * enemies engaged), `chaos` undo, corrections and resigning far more often than players do, `deck` the lookahead bot
+ * playing player cards (`DeckBot`), `lookahead` the goal bot trying each step ahead (`lookaheadStep`).
  */
 export const BOT_KINDS = ['random', 'goal', 'chaos', 'deck', 'lookahead'] as const;
 
