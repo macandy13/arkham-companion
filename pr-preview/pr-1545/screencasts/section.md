@@ -1,6 +1,6 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of bbbd93a, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of 4b4fc27, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
 
@@ -9,7 +9,7 @@ _The goldens this PR changes, as of bbbd93a, from the PR preview workflow; updat
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
 <tr><th>Before</th><td>New</td><td>New</td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1545/screencasts/frozen-in-fear-s-details-in-roland-banks-threat-area-its-text-box-blank-until-the-end-of-the-turn-desktop-after.png?v=bbbd93a" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1545/screencasts/frozen-in-fear-s-details-in-roland-banks-threat-area-its-text-box-blank-until-the-end-of-the-turn-phone-after.png?v=bbbd93a" alt="Phone after" width="180"></td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1545/screencasts/frozen-in-fear-s-details-in-roland-banks-threat-area-its-text-box-blank-until-the-end-of-the-turn-desktop-after.png?v=4b4fc27" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1545/screencasts/frozen-in-fear-s-details-in-roland-banks-threat-area-its-text-box-blank-until-the-end-of-the-turn-phone-after.png?v=4b4fc27" alt="Phone after" width="180"></td></tr>
 </table>
 
 <!-- screencasts:end -->
