@@ -97,6 +97,7 @@ export const appTexts = {
     actAdvanced: 'Der Akt {{card}} rückt vor',
     drawn: '{{investigator}} zieht {{card}}',
     surge: '{{card}} erhält Nachrücken',
+    blanked: 'Der Textkasten von {{card}} gilt bis zum Ende des Zuges als leer',
     playerCardAttached: '{{card}} an {{host}} angehängt',
     revelationCancelled: '{{investigator}} verhindert die Enthüllung von {{card}}',
     cardAction: '{{investigator}} nutzt {{card}}',
@@ -628,6 +629,8 @@ export const appTexts = {
     threatArea: 'Im Bedrohungsbereich von {{name}}',
     playArea: 'Im Spielbereich von {{name}}',
     tapToRead: 'Tippe auf die Karte, um sie zu lesen.',
+    blank: 'Bis zum Ende des Zuges leer',
+    blanked: 'Ihr Textkasten gilt bis zum Ende des Zuges als leer.',
   },
   cardDialog: {
     lower: 'Absenken, um ans Spielfeld zu kommen',

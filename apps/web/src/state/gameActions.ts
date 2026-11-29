@@ -53,6 +53,7 @@ type PlayerEffect = Extract<
       | 'AdjustInvestigator'
       | 'Advance'
       | 'AttachPlayerCard'
+      | 'BlankCard'
       | 'ChangeChaosBag'
       | 'DamageEnemy'
       | 'DefeatEnemy'

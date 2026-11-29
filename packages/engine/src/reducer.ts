@@ -168,7 +168,12 @@ export function apply(state: GameState, event: Event): GameState {
     case 'PhaseChanged':
       return {
         ...state,
-        meta: { ...state.meta, phase: event.phase, round: event.round, steps: event.steps },
+        meta: {
+          ...withoutKey(state.meta, 'blankCards'),
+          phase: event.phase,
+          round: event.round,
+          steps: event.steps,
+        },
       };
     case 'PhaseStepsChanged':
       return { ...state, meta: { ...state.meta, steps: event.steps } };
@@ -176,7 +181,10 @@ export function apply(state: GameState, event: Event): GameState {
       return {
         ...state,
         meta: {
-          ...withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
+          ...withoutKey(
+            withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
+            'blankCards',
+          ),
           turnsTaken: [],
         },
       };
@@ -191,11 +199,16 @@ export function apply(state: GameState, event: Event): GameState {
         },
       };
     }
+    case 'CardBlanked':
+      return {
+        ...state,
+        meta: { ...state.meta, blankCards: [...(state.meta.blankCards ?? []), event.cardId] },
+      };
     case 'TurnStarted':
       return {
         ...state,
         meta: {
-          ...state.meta,
+          ...withoutKey(state.meta, 'blankCards'),
           turn: { investigatorId: event.investigatorId },
         },
       };

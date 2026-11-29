@@ -1,7 +1,7 @@
 import { assertNever, shallowEqual, sum, withoutKey } from '@arkham/util';
 import { cardStats, comparableName, resolveAmount, type EngineContext } from '../cards';
 import type { Command, ResolveEffect, TestSkill } from '../commands';
-import { cardsInPlay } from '../doom';
+import { cardsInPlay, isBlank } from '../doom';
 import { cardOptionLabels } from '../decisions';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from '../ids';
 import { distance, neighbours } from '../board';
@@ -81,7 +81,7 @@ export function abilitySteps(
   opened: OpenedWindow,
 ): AbilityStep[] {
   const card = state.cards[opened.cardId];
-  if (!card) return [];
+  if (!card || isBlank(state, card)) return [];
   const stats = cardStats(ctx.cards, card.code);
   return [...(stats.abilities ?? []), ...keywordAbilities(ctx, state, card)]
     .map((ability, index) => ({ ability, index }))

@@ -3,6 +3,7 @@ import type {
   AdjustInvestigator,
   Adjustment,
   AttachPlayerCard,
+  BlankCard,
   DiscoverClues,
   DrawWeakness,
   EvadeEnemy,
@@ -49,6 +50,14 @@ export function moveEnemyTo(enemy: InstanceId, to: InstanceId): MoveEnemy {
 /** "Swap places with that enemy" (Ethereal Slip): each goes to the other's location (`SwapPlaces`). */
 export function swapPlaces(investigator: InvestigatorId, enemy: InstanceId): SwapPlaces {
   return { type: 'SwapPlaces', investigatorId: investigator, enemyId: enemy };
+}
+
+/**
+ * "Treat its text box as if it were blank until the end of this turn" (Roald Ellsworth): the card
+ * loses its abilities, modifiers and restrictions until the turn ends (`BlankCard`).
+ */
+export function blankUntilTurnEnds(card: InstanceId): BlankCard {
+  return { type: 'BlankCard', cardId: card, until: 'turn' };
 }
 
 /**

@@ -42,16 +42,26 @@ export function cardsInPlay(state: GameState): CardInstance[] {
 
 /**
  * Whether the card's printed abilities, modifiers and actions are active: all but an unrevealed
- * location's, which are printed on its revealed side (RR "Locations"). Its restrictions are kept
- * apart, as some are printed on the unrevealed side (`CardRestriction.unrevealed`).
+ * location's, which are printed on its revealed side (RR "Locations"), and a card whose text box
+ * an effect treats as blank (`isBlank`). Its restrictions are kept apart, as some are printed on
+ * the unrevealed side (`CardRestriction.unrevealed`).
  */
-export function hasActiveAbilities(card: CardInstance): boolean {
-  return card.zone.kind !== 'location' || card.faceUp;
+export function hasActiveAbilities(state: GameState, card: CardInstance): boolean {
+  return (card.zone.kind !== 'location' || card.faceUp) && !isBlank(state, card);
+}
+
+/**
+ * Whether an effect treats the card's text box as blank for now (`GameMeta.blankCards`, Roald
+ * Ellsworth): it has none of its printed abilities, modifiers, restrictions, keywords or actions
+ * (RR "Blank").
+ */
+export function isBlank(state: GameState, card: CardInstance): boolean {
+  return state.meta.blankCards?.includes(card.id) ?? false;
 }
 
 /** The cards in play a window for "each card in play" opens for (`hasActiveAbilities`). */
 export function cardsWithActiveAbilities(state: GameState): CardInstance[] {
-  return cardsInPlay(state).filter(hasActiveAbilities);
+  return cardsInPlay(state).filter((card) => hasActiveAbilities(state, card));
 }
 
 /** Cards in play that carry doom, including the current agenda. */

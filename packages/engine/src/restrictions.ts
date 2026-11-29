@@ -1,6 +1,6 @@
 import { includesAny, withoutEmptyLists } from '@arkham/util';
 import { cardStats, type EngineContext, type Trait } from './cards';
-import { cardsInPlay } from './doom';
+import { cardsInPlay, isBlank } from './doom';
 import type { InvestigatorId } from './ids';
 import { cardsInZones, locationOfCard, type CardFilter } from './lookup';
 import { binds, namesCard, type CardScope, type InvestigatorScope } from './scopes';
@@ -183,7 +183,7 @@ export function isRestricted(
   cannot: LocationRestriction,
 ): boolean {
   return cardsInPlay(state).some((source) =>
-    activeRestrictions(ctx, source).some(
+    activeRestrictions(ctx, state, source).some(
       (restriction) =>
         'of' in restriction &&
         restriction.cannot === cannot &&
@@ -207,7 +207,7 @@ export function isClosedToEnemy(
   if (isEnemyRestricted(ctx, state, enemy, 'move')) return true;
   const traits = cardStats(ctx.cards, enemy.code).traits;
   return cardsInPlay(state).some((source) =>
-    activeRestrictions(ctx, source).some(
+    activeRestrictions(ctx, state, source).some(
       (restriction) =>
         restriction.cannot === 'enemiesMoveInto' &&
         !includesAny(traits, restriction.exceptTraits) &&
@@ -229,7 +229,7 @@ export function isEnemyRestricted(
 ): boolean {
   const { traits } = cardStats(ctx.cards, enemy.code);
   return cardsInPlay(state).some((source) =>
-    activeRestrictions(ctx, source)
+    activeRestrictions(ctx, state, source)
       .filter(isEnemyCardRestriction)
       .some(
         (restriction) =>
@@ -276,7 +276,7 @@ export function isRestrictedFor<N extends RestrictedNoun>(
     (restriction.what !== 'cards' || namesEveryCard(restriction.cards, cannot));
   return (
     cardsInPlay(state).some((source) =>
-      activeRestrictions(ctx, source).some(
+      activeRestrictions(ctx, state, source).some(
         (restriction) =>
           'who' in restriction &&
           forbids(restriction) &&
@@ -312,9 +312,13 @@ export function forbiddenFor(
   return withoutEmptyLists(byNoun);
 }
 
-function activeRestrictions(ctx: EngineContext, source: CardInstance): readonly CardRestriction[] {
+function activeRestrictions(
+  ctx: EngineContext,
+  state: GameState,
+  source: CardInstance,
+): readonly CardRestriction[] {
   const stats = cardStats(ctx.cards, source.code);
-  if (!stats.restrictions) return [];
+  if (!stats.restrictions || isBlank(state, source)) return [];
   if (stats.typeCode !== 'location') return stats.restrictions;
   const onUnrevealedSide = !source.faceUp;
   return stats.restrictions.filter(

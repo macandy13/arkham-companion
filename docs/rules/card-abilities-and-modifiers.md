@@ -19,6 +19,13 @@
 - An unrevealed location has only its unrevealed side's text. Its revealed side's abilities ("each enemy at this location gets +1 fight") apply once it is revealed. This is our reading of "do not read the revealed side" (Grimoire, Location Cards); no rule says it in one sentence.
   Test: [`packages/engine/src/board_view.test.ts › locations › the parlor's printed actions › are not printed on its unrevealed side`](../../packages/engine/src/board_view.test.ts#L503)
   Test: [`packages/engine/src/modifiers.test.ts › effectiveValue with a modifier of the card itself › adds the shroud a revealed location gives itself: 2 + 1`](../../packages/engine/src/modifiers.test.ts#L140)
+- A card whose text box is treated as blank ([Blank](https://arkhamdb.com/rules#Blank)) counts as having no printed text there: its keywords, constant abilities (modifiers and "cannot"s), forced and triggered abilities and actions don't apply, while its title and printed values stay. Roald Ellsworth blanks a treachery in play "until the end of this turn".
+  Test: [`packages/engine/src/blank_cards.test.ts › BlankCard › lifts the extra cost of alice’s first move while the curse is blank`](../../packages/engine/src/blank_cards.test.ts#L59)
+  Test: [`packages/engine/src/blank_cards.test.ts › BlankCard › lets alice spend clues again while the curse is blank`](../../packages/engine/src/blank_cards.test.ts#L69)
+  Test: [`packages/engine/src/blank_cards.test.ts › BlankCard › offers alice no action of the blank curse`](../../packages/engine/src/blank_cards.test.ts#L79)
+  - "Until the end of this turn" lasts through that turn's "at the end of your turn" window, so the blank treachery's own Forced ability at the end of that turn doesn't resolve; it ends as the next turn starts or the phase changes. This is our reading of [Duration](https://arkhamdb.com/rules#Lasting_Effects) for an effect that ends with the turn.
+    Test: [`packages/engine/src/blank_cards.test.ts › BlankCard › scares alice at the end of her turn only while the curse is not blank`](../../packages/engine/src/blank_cards.test.ts#L91)
+    Test: [`packages/engine/src/blank_cards.test.ts › BlankCard › gives the curse its text back once bob’s turn starts`](../../packages/engine/src/blank_cards.test.ts#L103)
 - A modified value is the printed value plus all active modifiers, applied together and recalculated whenever one starts or stops. A result below zero counts as zero.
   Test: [`packages/engine/src/modifiers.test.ts › effectiveValue › never goes below 0, e.g. -5 shroud on the study (shroud 3)`](../../packages/engine/src/modifiers.test.ts#L67)
   Test: [`packages/engine/src/modifiers.test.ts › skillValues › never goes below 0: intellect 2 with -5`](../../packages/engine/src/modifiers.test.ts#L221)

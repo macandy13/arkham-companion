@@ -1,7 +1,9 @@
 import { asArray } from '@arkham/util';
 import { cardStats, type CardStats, type EngineContext } from './cards';
-import type { DrawCard, DrawWeakness, GainSurge, ResolveRevelation } from './commands';
+import type { BlankCard, DrawCard, DrawWeakness, GainSurge, ResolveRevelation } from './commands';
+import { isBlank, isInPlay } from './doom';
 import type {
+  CardBlanked,
   CardFlipped,
   DeckShuffled,
   EncounterCardDrawn,
@@ -136,6 +138,14 @@ export function handleGainSurge(state: GameState, cmd: GainSurge): SurgeGained[]
   if (requireCard(state.cards, cmd.cardId).zone.kind !== 'resolving')
     throw new CommandRejected({ code: 'notResolving', cardId: cmd.cardId });
   return [{ type: 'SurgeGained', cardId: cmd.cardId }];
+}
+
+/** `BlankCard`: blanks a card in play; nothing for a card already blank. */
+export function handleBlankCard(state: GameState, cmd: BlankCard): CardBlanked[] {
+  const card = requireCard(state.cards, cmd.cardId);
+  if (!isInPlay(state, card)) throw new CommandRejected({ code: 'cardNotInPlay', cardId: card.id });
+  if (isBlank(state, card)) return [];
+  return [{ type: 'CardBlanked', cardId: card.id, until: cmd.until }];
 }
 
 /**

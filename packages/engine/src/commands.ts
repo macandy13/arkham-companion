@@ -83,6 +83,7 @@ export type Command = AskedByCard &
     | DamageEnemy
     | HealEnemy
     | GainSurge
+    | BlankCard
     | UseReaction
     | ResolveRevelation
     | DefeatEnemy
@@ -882,6 +883,18 @@ export interface ResolveRevelation {
 export interface GainSurge {
   type: 'GainSurge';
   cardId: InstanceId;
+}
+
+/**
+ * "Treat its text box as if it were blank until the end of this turn" (Roald Ellsworth): the card
+ * in play keeps its name and stats but loses its traits, keywords, abilities, modifiers and
+ * restrictions (`isBlank`) until the turn ends (`GameMeta.blankCards`). Rejected for a card that
+ * is not in play (`cardNotInPlay`). Produces `CardBlanked`.
+ */
+export interface BlankCard {
+  type: 'BlankCard';
+  cardId: InstanceId;
+  until: 'turn';
 }
 
 /**

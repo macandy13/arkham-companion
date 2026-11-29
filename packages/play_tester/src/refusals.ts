@@ -106,6 +106,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   notAWeaknessToDraw: 'never',
   noSpawnLocation: 'never',
   notResolving: 'never',
+  cardNotInPlay: 'never',
   enemyCannotMove: 'never',
   triggerLoop: 'never',
   triggeredCommandRejected: 'never',

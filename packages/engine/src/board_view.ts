@@ -35,7 +35,7 @@ import {
 import { dependsOnMargin, sameDecider } from './decisions';
 import { optionName } from './describe_decision';
 import type { Command } from './commands';
-import { agendaThreshold, doomInPlay, isInPlay } from './doom';
+import { agendaThreshold, doomInPlay, isBlank, isInPlay } from './doom';
 import { changesGameState, handle } from './handle';
 import { enemyHealth, isEngagedWith } from './enemies';
 import type { Keyword } from './keywords';
@@ -346,6 +346,8 @@ export interface CardFaceView {
   backImage?: CardImagePath;
   /** The encounter set it belongs to (`CardStats.encounterCode`), whose icon its set medallion prints. */
   encounterSet?: EncounterSetCode;
+  /** Its text box counts as blank until the turn ends (`isBlank`, Roald Ellsworth); absent otherwise. */
+  blank?: true;
 }
 
 /** A basic action against an enemy (`BoardView.enemyActions`). */
@@ -1262,13 +1264,13 @@ export class BoardView {
    */
   cardsIn(zone: Zone): readonly CardFaceView[] {
     return cardsInZone(this.state, zone).map((id) =>
-      cardFaceOf(this.ctx, requireCard(this.state.cards, id)),
+      cardFaceOf(this.ctx, this.state, requireCard(this.state.cards, id)),
     );
   }
 
   /** The card `id` to read as its face (`CardFaceView`), such as an enemy its details show beside their page. */
   cardFace(id: InstanceId): CardFaceView {
-    return cardFaceOf(this.ctx, requireCard(this.state.cards, id));
+    return cardFaceOf(this.ctx, this.state, requireCard(this.state.cards, id));
   }
 
   private error(message: string): TableError {
@@ -1295,7 +1297,7 @@ function ids(cards: readonly CardInstance[]): string {
   return cards.map((card) => card.id).join(', ');
 }
 
-function cardFaceOf(ctx: EngineContext, card: CardInstance): CardFaceView {
+function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): CardFaceView {
   const { typeCode, traits, imageSrc, backImageSrc, encounterCode } = cardStats(
     ctx.cards,
     card.code,
@@ -1308,6 +1310,7 @@ function cardFaceOf(ctx: EngineContext, card: CardInstance): CardFaceView {
     ...(imageSrc === undefined ? {} : { image: imageSrc }),
     ...(backImageSrc === undefined ? {} : { backImage: backImageSrc }),
     ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),
+    ...(isBlank(state, card) ? { blank: true as const } : {}),
   };
 }
 
@@ -1534,7 +1537,8 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
   const about = nameOfId(ctx, state, decision.subject);
   const [resolving] = cardsInZone(state, resolvingZone);
   const cardId = decision.subject ?? resolving;
-  const card = cardId === undefined ? undefined : cardFaceOf(ctx, requireCard(state.cards, cardId));
+  const card =
+    cardId === undefined ? undefined : cardFaceOf(ctx, state, requireCard(state.cards, cardId));
   const waiting = waitingCards(ctx, state, decision);
   const followUps = Object.fromEntries(
     decision.options.flatMap((option) => {
@@ -1651,7 +1655,7 @@ function waitingCards(ctx: EngineContext, state: GameState, decision: Decision):
         : [],
     )
     .slice(0, MAX_WAITING_CARDS)
-    .map((subject) => cardFaceOf(ctx, requireCard(state.cards, subject)));
+    .map((subject) => cardFaceOf(ctx, state, requireCard(state.cards, subject)));
 }
 
 /** The action held in the queue until the attacks of opportunity it provoked are answered. */

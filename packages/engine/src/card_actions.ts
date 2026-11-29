@@ -1,4 +1,4 @@
-import { hasActiveAbilities } from './doom';
+import { hasActiveAbilities, isBlank } from './doom';
 import { assertNever } from '@arkham/util';
 import {
   advanceAct,
@@ -311,9 +311,12 @@ function offersActionsTo(
 ): boolean {
   const { zone } = card;
   const here = investigator.locationId;
+  if (isBlank(state, card)) return false;
   switch (zone.kind) {
     case 'location':
-      return isLocationInPlay(state, card.id) && hasActiveAbilities(card) && here === card.id;
+      return (
+        isLocationInPlay(state, card.id) && hasActiveAbilities(state, card) && here === card.id
+      );
     case 'atLocation':
       return here === zone.locationId;
     case 'engaged':

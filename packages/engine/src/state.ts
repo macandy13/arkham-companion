@@ -630,6 +630,13 @@ export interface GameMeta {
    * (`InvestigatorRestricted`); cleared when the round ends. None when absent.
    */
   lastingRestrictions?: LastingRestriction[];
+  /**
+   * The cards in play whose text box counts as blank until the end of the turn (`CardBlanked`,
+   * read by `isBlank`). Cleared when the next turn starts, the phase changes or the round ends,
+   * so a blank from a turn's end still holds through that turn's "at the end of your turn"
+   * window. None when absent.
+   */
+  blankCards?: InstanceId[];
   /** The turn in progress during the investigation phase; absent between turns. */
   turn?: Turn;
   leadInvestigator?: InvestigatorId;

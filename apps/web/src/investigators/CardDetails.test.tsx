@@ -98,4 +98,32 @@ describe('CardDetails', () => {
     ).toBeDefined();
     expect(within(details).queryByText("In alder's threat area")).toBeNull();
   });
+
+  it('blanks the treachery until the end of the turn, which then offers alder no action', () => {
+    const table = fearOnAlder();
+    const { rerender } = render(fearDetailsWith(table, vi.fn()));
+    const details = screen.getByRole('dialog', { hidden: true, name: 'frozen_in_fear' });
+
+    fireEvent.click(
+      within(details).getByRole('button', {
+        hidden: true,
+        name: 'Blank until the end of the turn',
+      }),
+    );
+    rerender(fearDetailsWith(table, vi.fn()));
+
+    expect(table.board.cardFace(fear).blank).toBe(true);
+    expect(
+      within(details).getByText('Its text box counts as blank until the end of the turn.'),
+    ).toBeDefined();
+    expect(
+      within(details).queryByRole('button', { hidden: true, name: 'Action · frozen_in_fear' }),
+    ).toBeNull();
+    expect(
+      within(details).queryByRole('button', {
+        hidden: true,
+        name: 'Blank until the end of the turn',
+      }),
+    ).toBeNull();
+  });
 });

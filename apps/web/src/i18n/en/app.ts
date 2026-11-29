@@ -96,6 +96,7 @@ export const appTexts = {
     actAdvanced: 'The act {{card}} advances',
     drawn: '{{investigator}} draws {{card}}',
     surge: '{{card}} gains surge',
+    blanked: '{{card}} counts as blank until the end of the turn',
     playerCardAttached: '{{card}} attached to {{host}}',
     revelationCancelled: '{{investigator}} cancels the revelation of {{card}}',
     cardAction: '{{investigator}} uses {{card}}',
@@ -616,6 +617,8 @@ export const appTexts = {
     threatArea: "In {{name}}'s threat area",
     playArea: "In {{name}}'s play area",
     tapToRead: 'Tap the card to read it.',
+    blank: 'Blank until the end of the turn',
+    blanked: 'Its text box counts as blank until the end of the turn.',
   },
   cardDialog: {
     lower: 'Lower to reach the board',
