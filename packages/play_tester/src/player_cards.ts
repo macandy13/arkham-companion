@@ -681,9 +681,10 @@ const CLASSES: ReadonlyMap<CardName, readonly PlayerClass[]> = new Map([
 const DECK_SIZE = 30;
 
 /**
- * A shuffled deck for `investigator` as players build one, without weaknesses: their signature card, two copies of
- * each staple of their classes (`PlayerCard.staple`), and the rest of `DECK_SIZE` drawn from two
- * copies of each other card of their classes (all there are when fewer).
+ * A shuffled deck for `investigator` as players build one, without weaknesses: their signature
+ * card, two copies of each staple of their classes (`PlayerCard.staple`), and the rest of
+ * `DECK_SIZE` drawn from two copies of each other card of their classes (all there are when
+ * fewer).
  */
 export function deckFor(investigator: CardName, random: SeededRandom): PlayerCard[] {
   const classes = CLASSES.get(investigator) ?? ['neutral'];
