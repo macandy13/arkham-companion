@@ -301,7 +301,7 @@ const COMMAND_SPECS: CommandSpecs = {
     allowedWhilePending: true,
   },
   CheckDoomThreshold: { handle: (ctx, state) => agendaThresholdDecision(ctx, state) },
-  HoldAgendaAdvance: { handle: (_ctx, state, command) => handleHoldAgendaAdvance(state, command) },
+  HoldAgendaAdvance: { handle: (_ctx, _state, command) => handleHoldAgendaAdvance(command) },
   NextPhase: {
     handle: (ctx, state) => handleNextPhase(ctx, state),
     continueWith: () => [{ kind: 'phaseStep' }],

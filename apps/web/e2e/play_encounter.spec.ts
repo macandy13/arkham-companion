@@ -199,8 +199,12 @@ test('hold the agenda with a card as it would advance', async ({ page }) => {
     await expect(question).toBeHidden();
   });
 
-  await test.step("The agenda What's Going On?! stays", async () => {
+  await test.step("The agenda What's Going On?! stays, and the game log says why", async () => {
     await expect(page.getByRole('region', { name: 'Agenda' })).toContainText("What's Going On?!");
+    await page.getByRole('button', { name: 'Game log' }).click();
+    await expect(page.getByRole('dialog', { name: 'Game log' })).toContainText(
+      'The agenda cannot advance by doom until the end of the phase',
+    );
   });
 });
 

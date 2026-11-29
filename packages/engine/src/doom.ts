@@ -125,10 +125,7 @@ export function agendaThresholdDecision(ctx: EngineContext, state: GameState): D
   });
 }
 
-/** `HoldAgendaAdvance`: holds the doom-threshold advance; nothing while it already holds. */
-export function handleHoldAgendaAdvance(
-  state: GameState,
-  cmd: HoldAgendaAdvance,
-): AgendaAdvanceHeld[] {
-  return state.meta.agendaAdvanceHeld ? [] : [{ type: 'AgendaAdvanceHeld', until: cmd.until }];
+/** `HoldAgendaAdvance`: holds the doom-threshold advance until the phase ends. */
+export function handleHoldAgendaAdvance(cmd: HoldAgendaAdvance): AgendaAdvanceHeld[] {
+  return [{ type: 'AgendaAdvanceHeld', until: cmd.until }];
 }

@@ -640,7 +640,7 @@ export interface GameMeta {
   /**
    * Set while the agenda cannot advance by reaching its doom threshold (`AgendaAdvanceHeld`,
    * Mystifying Song): the threshold check asks nothing (`agendaThresholdDecision`). Cleared as the
-   * phase changes or the round ends, so the next check asks again. Absent otherwise.
+   * phase changes, so the next check asks again. Absent otherwise.
    */
   agendaAdvanceHeld?: 'phase';
   /** The turn in progress during the investigation phase; absent between turns. */
