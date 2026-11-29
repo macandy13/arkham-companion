@@ -18,6 +18,8 @@ export const TREACHERY_FACE = {
   corner: { size: 22, star: 7 },
   name: { x: 150, y: 256, width: 230 },
   traits: { x: 24, y: 268, width: 252, height: 18 },
+  /** The game text under the traits, down to the footer strip (`TreacheryCard`). */
+  text: { x: 24, y: 288, width: 252, height: 112 },
   /** The beads along the window's edge and on the band: how far apart and how big. */
   beads: { step: 3.4, chain: 1.1, band: 1 },
   footer: 16,

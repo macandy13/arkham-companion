@@ -99,6 +99,22 @@
   text-align: center;
 }
 
+/* The game text under the traits, each ability a paragraph, its symbols the ink's colour. */
+#board svg[data-card='treachery'] [data-part='text'] {
+  color: var(--color-face-ink);
+  font-size: var(--face-text-size);
+  line-height: var(--face-text-line-height);
+  text-align: start;
+}
+
+#board svg[data-card='treachery'] [data-part='text'][data-length='long'] {
+  font-size: var(--face-traits-size);
+}
+
+#board svg[data-card='treachery'] [data-part='text'] > p {
+  margin: 0 0 var(--space-1);
+}
+
 /*
  * The picture shows once it has loaded: its art in the window under the face in the Exact theme,
  * the whole card over the face in the card pictures theme (`data-card-theme` on the document).

@@ -44,6 +44,18 @@
   background: var(--color-card-face);
 }
 
+/* The game text on the parchment, left-aligned in running lines as the printed text box sets it. */
+#board dialog[data-dialog='card-zoom'] > article > [data-part='text'] {
+  padding: var(--space-2);
+  background: var(--color-card-face);
+  font-size: var(--font-size-caption);
+  text-align: start;
+}
+
+#board dialog[data-dialog='card-zoom'] > article > [data-part='text'] > p {
+  margin: 0 0 var(--space-1);
+}
+
 #board dialog[data-dialog='card-zoom'] > article > h2 {
   font-size: var(--font-size-subtitle);
 }
@@ -61,6 +73,6 @@
   visibility: hidden;
 }
 
-#board dialog[data-dialog='card-zoom'] > article[data-picture] > :is(h2, p) {
+#board dialog[data-dialog='card-zoom'] > article[data-picture] > :is(h2, p, [data-part='text']) {
   opacity: 0;
 }

@@ -2,7 +2,15 @@
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cardImagePath, cardName, instanceId, trait, type CardFaceView } from '@arkham/engine';
+import {
+  cardCode,
+  cardImagePath,
+  cardName,
+  instanceId,
+  trait,
+  type CardFaceView,
+} from '@arkham/engine';
+import { CardTextsContext } from '../catalog/cardTexts';
 import { initI18n } from '../i18n';
 import { CardZoom } from './CardZoom';
 import { useDetailView } from './useDetailView';
@@ -16,6 +24,7 @@ describe('CardZoom', () => {
   it('reads a treachery without a picture from its name, type and traits', () => {
     const plainCurse: CardFaceView = {
       id: instanceId('plain_curse'),
+      code: cardCode('plain_curse'),
       name: cardName('plain_curse'),
       type: 'treachery',
       traits: [trait('Curse'), trait('Omen')],
@@ -33,6 +42,7 @@ describe('CardZoom', () => {
   it("draws a treachery's front as its card, its art shown once the picture has loaded", () => {
     const picturedCurse: CardFaceView = {
       id: instanceId('pictured_curse'),
+      code: cardCode('pictured_curse'),
       name: cardName('pictured_curse'),
       type: 'treachery',
       traits: [trait('Curse')],
@@ -56,6 +66,7 @@ describe('CardZoom', () => {
   it('turns over to the picture of the back, which shows once it has loaded', () => {
     const twoSidedCurse: CardFaceView = {
       id: instanceId('two_sided_curse'),
+      code: cardCode('two_sided_curse'),
       name: cardName('two_sided_curse'),
       type: 'treachery',
       traits: [],
@@ -73,6 +84,58 @@ describe('CardZoom', () => {
     expect(shownBeforeLoad).toBe(false);
     expect(back.closest('article')?.getAttribute('data-picture')).toBe('shown');
     expect(screen.getByRole('button', { name: 'Turn it back' })).toBeTruthy();
+  });
+
+  describe('with the card catalog loaded', () => {
+    const lostRoad: CardFaceView = {
+      id: instanceId('lost_road'),
+      code: cardCode('lost_road'),
+      name: cardName('lost_road'),
+      type: 'location',
+      traits: [],
+      backImage: cardImagePath('/bundles/cards/lost_road_back.png'),
+    };
+    const lostRoadTexts = {
+      text: 'Front words.\nFront ability.',
+      backText: 'Back words.',
+    };
+    const withTexts = (card: CardFaceView) => (
+      <CardTextsContext.Provider value={(code) => (code === card.code ? lostRoadTexts : undefined)}>
+        <CardZoom card={card} onClose={() => {}} />
+      </CardTextsContext.Provider>
+    );
+
+    it('prints the game text of the side it shows, each ability a paragraph', () => {
+      render(withTexts(lostRoad));
+      const zoom = within(screen.getByRole('dialog', { name: 'lost_road' }));
+      const front = zoom.getAllByRole('paragraph').map((line) => line.textContent);
+
+      fireEvent.click(zoom.getByRole('button', { name: 'Turn it over' }));
+
+      expect(front).toEqual(['Location', 'Front words.', 'Front ability.']);
+      expect(zoom.getByText('Back words.')).toBeTruthy();
+      expect(zoom.queryByText('Front words.')).toBeNull();
+    });
+
+    it("prints a treachery's game text on its drawn card under the traits", () => {
+      const fogOfWords: CardFaceView = {
+        id: instanceId('fog_of_words'),
+        code: cardCode('fog_of_words'),
+        name: cardName('fog_of_words'),
+        type: 'treachery',
+        traits: [trait('Hazard')],
+      };
+      render(
+        <CardTextsContext.Provider
+          value={(code) => (code === fogOfWords.code ? { text: 'Revelation words.' } : undefined)}
+        >
+          <CardZoom card={fogOfWords} onClose={() => {}} />
+        </CardTextsContext.Provider>,
+      );
+
+      const card = screen.getByRole('dialog').querySelector('svg[data-card="treachery"]');
+      expect(card?.querySelector('[data-part="text"]')?.textContent).toBe('Revelation words.');
+    });
   });
 
   it('closes with its × button', () => {
@@ -99,6 +162,7 @@ describe('CardZoom', () => {
 describe('CardZoom on a phone held upright', () => {
   const plainCurse: CardFaceView = {
     id: instanceId('plain_curse'),
+    code: cardCode('plain_curse'),
     name: cardName('plain_curse'),
     type: 'treachery',
     traits: [],
