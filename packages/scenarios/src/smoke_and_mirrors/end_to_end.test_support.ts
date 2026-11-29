@@ -100,18 +100,21 @@ export function playSmokeAndMirrors(start: CampaignLog): CampaignLog {
 
   // Round 2 – investigation: Roland takes Augurs of Flame's action, the group spending its 4
   // clues; it provokes the Bat Horror's attack of opportunity. The Bat Horror is Elusive: after its
-  // attack it disengages, moves to the empty university and exhausts, by hand (the script moves
-  // it; the exhaustion changes nothing here). Roland draws the card
-  // beneath Uptown: Naomi O'Bannion, who engages him.
+  // attack it disengages and exhausts, and the lead picks where it moves between the two empty
+  // connecting locations: the university. Roland draws the card beneath Uptown: Naomi O'Bannion,
+  // who engages him.
   expect(table.nextPhase()).toEqual({ round: 2, phase: 'investigation' });
   table.startTurn(roland);
   table.useCardAction(roland, byName('Augurs of Flame'));
   table.takeAttackOfOpportunity(byName('Bat Horror'));
-  table.moveEnemy(byName('Bat Horror'), byName('Miskatonic University'), { forced: true });
+  table.answerOnly('Miskatonic University');
   expect(table.board.investigator(roland)).toMatchObject({ clues: 0, damage: 2, horror: 1 });
   expect(table.board.investigator(daisy).clues).toBe(0);
   expect(table.board.enemy(byName(naomi)).engagedWith).toBe(roland);
-  expect(table.board.enemy(byName('Bat Horror')).at).toBe('Miskatonic University');
+  expect(table.board.enemy(byName('Bat Horror'))).toMatchObject({
+    at: 'Miskatonic University',
+    exhausted: true,
+  });
 
   // Roland parleys with her twice, by hand: each Parley costs 1 resource per investigator and
   // reads her codex entry. The first time she has the non-Humanoid Bat Horror defeated at the

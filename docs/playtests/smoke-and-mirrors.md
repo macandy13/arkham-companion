@@ -40,8 +40,9 @@ The scripted golden game is [`end_to_end.test_support.ts`](../../packages/scenar
 - [ ] Discovering clues at Downtown (Arkham Sanatorium) offers its reaction: heal 1 horror from an investigator there (only those with horror), or an Ally asset there by hand.
 - [ ] With 1 or 2 investigators, Merchant District offers a free move to a connecting location in your turn, once per round for each investigator.
 - [ ] Discovering the last clue at Easttown offers its reaction once per game: search for an Ally asset and play it, by hand.
-- [ ] The Servant of Flame hunts and retaliates; the Rogue Gangster hunts the investigator with the most resources, and as it engages takes 1 of their resources, or attacks them if they have none.
-- [ ] Each suspect has its keyword: David Renfield, Abigail Foreman and Margaret Liu are aloof, Cornelia Akely is alert, Naomi O'Bannion retaliates.
+- [ ] The Servant of Flame hunts, retaliates and is elusive.
+- [ ] The Rogue Gangster hunts the investigator with the most resources, and as it engages takes 1 of their resources, or attacks them if they have none.
+- [ ] Each suspect has its keyword: David Renfield, Abigail Foreman and Margaret Liu are aloof, Cornelia Akely is alert, Naomi O'Bannion retaliates, Sgt. Earl Monroe is elusive.
 - [ ] Investigating David Renfield's location successfully offers his reaction, which asks you to read codex entry 1 by hand.
 - [ ] Succeeding at a test by 2 or more at Margaret Liu's location offers her reaction (codex entry 6); by 1 it doesn't.
 - [ ] Evading Cornelia Akely offers her reaction: she readies (and engages you again), and you read codex entry 2 by hand.
@@ -54,6 +55,7 @@ The scripted golden game is [`end_to_end.test_support.ts`](../../packages/scenar
 - [ ] Crossfire: on a failed agility (3) test each investigator at the location takes 1 damage.
 - [ ] Mark of Elokoss goes to the drawer's threat area; its two-action discard counts off two actions.
 - [ ] Raising Suspicions puts 1 doom on the nearest enemy without doom, and surges when every enemy has some; the lead picks between equally near ones.
+- [ ] The Bat Horror hunts and is elusive.
 - [ ] Aerial Pursuit moves the nearest non-Elite enemy once toward the drawer, engaged or not; if it engages someone there, it attacks them at once. It also surges.
 
 **Resolution**
@@ -70,7 +72,6 @@ The scripted golden game is [`end_to_end.test_support.ts`](../../packages/scenar
 These are done by hand at the table; the app does not do them.
 
 - The codex entries of the suspects and the Servant of Flame, read from the campaign guide (the suspects' reactions show theirs as a by-hand notice), and the suspects' Parley actions.
-- The Elusive keyword of the Servant of Flame, Sgt. Earl Monroe and Bat Horror.
 - Adding the Mark of Elokoss to each deck and its damage as its holder's turn ends.
 - The Arkham locations' other reactions and actions, and the damage Miskatonic University (In Flames) deals to allies.
 - Two Rogue Gangsters engaging the same investigator at once with 1 resource left: the second should attack instead of taking a resource.

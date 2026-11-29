@@ -7,7 +7,7 @@ import type { CardStats, ScaledValue } from '@arkham/engine';
 import { describe, expect, it } from 'vitest';
 import { coreSetPlayerCardDefs } from './player_cards';
 import { queenOfAshCardDefs } from './queen_of_ash/cards';
-import { SMOKE_AND_MIRRORS_CODES, smokeAndMirrorsCardDefs } from './smoke_and_mirrors/cards';
+import { smokeAndMirrorsCardDefs } from './smoke_and_mirrors/cards';
 import { spreadingFlamesCardDefs } from './spreading_flames/cards';
 import { theDevourerBelowCardDefs } from './the_devourer_below/cards';
 import { theGatheringCardDefs } from './the_gathering/cards';
@@ -58,10 +58,6 @@ const keywordLine = ({ name, detail }: { name: string; detail?: string }): strin
 const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   // "Spawn - St. Mary's Hospital.": `parseKeywords` ends the sentence at "St.".
   [MIDNIGHT_MASKS_CODES.ruthTurner]: ["spawn: st. mary's hospital"],
-  // Elusive is left to the players on these cards until MC2.15 (#1115) enters it.
-  [SMOKE_AND_MIRRORS_CODES.servantOfFlame]: ['elusive'],
-  [SMOKE_AND_MIRRORS_CODES.sgtEarlMonroe]: ['elusive'],
-  '12162': ['elusive'], // Bat Horror
 };
 
 /** `stats` without the keywords the check leaves out for its card (`UNCHECKED_KEYWORDS`). */
