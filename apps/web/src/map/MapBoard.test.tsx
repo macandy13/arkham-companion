@@ -321,12 +321,13 @@ describe('MapBoard', () => {
         </PlayingOn>,
       );
       const picture = attachment().querySelector('image');
-      expect(picture?.getAttribute('href')).toBe(
+      if (!picture) throw new Error('the attached card has no picture');
+      expect(picture.getAttribute('href')).toBe(
         'https://arkhamdb.com/bundles/cards/obscuring_fog.png',
       );
       expect(attachment().hasAttribute('data-picture')).toBe(false);
 
-      fireEvent.load(picture ?? attachment());
+      fireEvent.load(picture);
 
       expect(attachment().getAttribute('data-picture')).toBe('shown');
     });
