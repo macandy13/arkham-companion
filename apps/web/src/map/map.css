@@ -463,7 +463,7 @@
   color: var(--color-face-ink);
   font-family: var(--font-family-card-title);
   font-size: var(--card-slip-size);
-  line-height: 1.5;
+  line-height: var(--card-slip-line-height);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
