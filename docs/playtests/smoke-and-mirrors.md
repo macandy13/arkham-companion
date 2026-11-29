@@ -43,6 +43,9 @@ The scripted golden game is [`end_to_end.test_support.ts`](../../packages/scenar
 - [ ] The Servant of Flame hunts, retaliates and is elusive.
 - [ ] The Rogue Gangster hunts the investigator with the most resources, and as it engages takes 1 of their resources, or attacks them if they have none.
 - [ ] Each suspect has its keyword: David Renfield, Abigail Foreman and Margaret Liu are aloof, Cornelia Akely is alert, Naomi O'Bannion retaliates, Sgt. Earl Monroe is elusive.
+- [ ] Naomi O'Bannion's Parley costs 1 resource per investigator and asks you to read codex entry 3 by hand.
+- [ ] Sgt. Earl Monroe's Parley tests combat (4), 1 lower for each damage on him; a pass asks for codex entry 4.
+- [ ] Abigail Foreman's Parley tests intellect, as hard as the clues on her location; a pass places 1 clue there and asks for codex entry 5.
 - [ ] Investigating David Renfield's location successfully offers his reaction, which asks you to read codex entry 1 by hand.
 - [ ] Succeeding at a test by 2 or more at Margaret Liu's location offers her reaction (codex entry 6); by 1 it doesn't.
 - [ ] Evading Cornelia Akely offers her reaction: she readies (and engages you again), and you read codex entry 2 by hand.
@@ -71,7 +74,7 @@ The scripted golden game is [`end_to_end.test_support.ts`](../../packages/scenar
 
 These are done by hand at the table; the app does not do them.
 
-- The codex entries of the suspects and the Servant of Flame, read from the campaign guide (the suspects' reactions show theirs as a by-hand notice), and the suspects' Parley actions.
+- The codex entries of the suspects and the Servant of Flame, read from the campaign guide (the suspects' reactions and Parley actions show theirs as a by-hand notice).
 - Adding the Mark of Elokoss to each deck and its damage as its holder's turn ends.
 - The Arkham locations' other reactions and actions, and the damage Miskatonic University (In Flames) deals to allies.
 - Two Rogue Gangsters engaging the same investigator at once with 1 resource left: the second should attack instead of taking a resource.

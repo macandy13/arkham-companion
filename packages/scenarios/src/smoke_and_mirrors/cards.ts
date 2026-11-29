@@ -50,6 +50,8 @@ import {
   resignAction,
   resolutionId,
   moveToConnectingLocation,
+  parleyAction,
+  placeCluesOn,
   searchDeck,
   self,
   SKILL_NAMES,
@@ -164,8 +166,7 @@ const jpg = 'jpg';
  * and the campaign guide:
  *
  * - the codex entries (each suspect's and the Servant of Flame's), read from the campaign guide:
- *   the suspects' reactions show theirs as a by-hand notice, their Parley actions stay with the
- *   players
+ *   the suspects' reactions and Parley actions show theirs as a by-hand notice
  * - the Mark of Elokoss each investigator draws as Arkham Alive advances goes into their deck
  * - Mark of Elokoss' damage as its holder's turn ends (assigned to an asset if able)
  * - the Arkham locations' reactions and actions other than First Bank of Arkham's resource,
@@ -299,6 +300,12 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     victory: 1,
     unique: true,
     keywords: [{ name: 'retaliate' }],
+    actions: [
+      parleyAction({
+        cost: { spend: 'resources', amount: perInvestigator(1) },
+        effects: [codex(3)],
+      }),
+    ],
   }),
   enemy({
     code: codes.sgtEarlMonroe,
@@ -314,6 +321,16 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     victory: 1,
     unique: true,
     keywords: [{ name: 'elusive' }],
+    actions: [
+      parleyAction({
+        effects: [
+          skillTest('combat', 4, {
+            difficultyChanges: [plusDifficultyPer(tokensOn(self(), 'damage'), -1)],
+            onPass: [codex(4)],
+          }),
+        ],
+      }),
+    ],
   }),
   enemy({
     code: codes.abigailForeman,
@@ -329,6 +346,16 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     victory: 1,
     unique: true,
     keywords: [{ name: 'aloof' }],
+    actions: [
+      parleyAction({
+        effects: [
+          skillTest('intellect', 0, {
+            difficultyChanges: [plusDifficultyPer(tokensOn(thisLocation(), 'clue'))],
+            onPass: [placeCluesOn(thisLocation(), 1), codex(5)],
+          }),
+        ],
+      }),
+    ],
   }),
   enemy({
     code: codes.margaretLiu,
