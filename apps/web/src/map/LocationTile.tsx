@@ -418,9 +418,10 @@ function PrintedActions({ actions }: { actions: readonly PrintedActionView[] }) 
 }
 
 /**
- * What the slips on a location's card do in its details (`LocationCard`): `onOpen` opens an
- * attached card to read and adjust, `onAttach` attaches one the players attached at the table
- * (absent when no player card attaches to a location), both off while `disabled`.
+ * What the slips on a location's card do in the phone's location mode
+ * (`InteractiveLocationCard`): `onOpen` opens an attached card to read and adjust, `onAttach`
+ * attaches one the players attached at the table (absent when no player card attaches to a
+ * location), both off while `disabled`.
  */
 export interface SlipActions {
   onOpen: (card: CardFaceView) => void;
@@ -431,9 +432,9 @@ export interface SlipActions {
 /**
  * The cards attached to the location, one slip each stacked up from the tile's foot, the first at
  * the bottom: a bar in the card type's colour and the card's name, so the players see what lies on
- * the location without opening it. On the map a tap on the tile opens its details; there, with
- * `actions`, each slip is a button that opens its card, and a small + after the last one attaches
- * a card, so the details need no fan of their own.
+ * the location without opening it. On the map a tap on the tile opens its details; in the phone's
+ * location mode, with `actions`, each slip is a button that opens its card, and a + after the last
+ * one attaches a card, so that view needs no fan below the card.
  */
 function AttachedSlips({
   cards,

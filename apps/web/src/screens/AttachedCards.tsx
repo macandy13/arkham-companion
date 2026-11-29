@@ -69,7 +69,8 @@ export function AttachedCards({ board, host }: { board: BoardView; host: Instanc
 
 /**
  * An attached card opened large to read (`CardZoom`), with what the players do to it by hand
- * under it (`CardAdjustments`); shared by the fan and the location card's slips (`LocationCard`).
+ * under it (`CardAdjustments`); shared by the fan and the slips on the location's card in the
+ * phone's location mode (`InteractiveLocationCard`).
  */
 export function AttachedCardZoom({
   board,

@@ -2,13 +2,16 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
+  attachedTo,
   blankLocation,
+  blankTreachery,
   instanceId,
   investigatorId,
   mapId,
   newGame,
   PlayTable,
 } from '@arkham/engine';
+import { hidingSpot } from '@arkham/scenarios';
 import { initI18n } from '../i18n';
 import { LocationFocus } from './LocationFocus';
 import { PlayingOn } from '../state/gameActions.test_support';
@@ -85,5 +88,53 @@ describe('LocationFocus', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Go to attic' }));
 
     expect(onGo).toHaveBeenCalledWith(attic);
+  });
+
+  describe('the cards attached to the Hallway, as slips on its card', () => {
+    /** The Hallway with Obscuring Fog attached and Hiding Spot's card data, which attaches to a location. */
+    const foggyHallway = PlayTable.start(
+      newGame()
+        .withLocation(hallway, blankLocation('hallway'), { revealed: true })
+        .withCard(instanceId('fog'), blankTreachery('Obscuring Fog'), attachedTo(hallway))
+        .withCardData(hidingSpot),
+    );
+    const renderFoggyHallway = (busy: boolean) =>
+      render(
+        <PlayingOn table={foggyHallway} busy={busy}>
+          <LocationFocus
+            board={foggyHallway.board}
+            location={foggyHallway.board.location(hallway)}
+            onGo={() => {}}
+            onMap={() => {}}
+          />
+        </PlayingOn>,
+      );
+
+    it.each([
+      { slip: 'Read Obscuring Fog', opens: 'Obscuring Fog' },
+      { slip: 'Attach a card', opens: 'Attach a card to hallway' },
+    ])('opens the "$opens" dialog from a tap on "$slip"', ({ slip, opens }) => {
+      renderFoggyHallway(false);
+      const card = screen.getByRole('group', { name: 'The card of hallway' });
+
+      fireEvent.click(within(card).getByRole('button', { name: slip }));
+
+      expect(screen.getByRole('dialog', { hidden: true, name: opens })).toBeTruthy();
+    });
+
+    it('keeps the slips off while a step is queued', () => {
+      renderFoggyHallway(true);
+      const card = screen.getByRole('group', { name: 'The card of hallway' });
+
+      expect(
+        within(card)
+          .getAllByRole('button')
+          .filter((button) => button.closest('[data-part="attached"]'))
+          .map((button) => [button.getAttribute('aria-label'), button.hasAttribute('disabled')]),
+      ).toEqual([
+        ['Read Obscuring Fog', true],
+        ['Attach a card', true],
+      ]);
+    });
   });
 });

@@ -516,7 +516,7 @@
   aspect-ratio: 1;
   padding: 0;
   border: var(--border-width) dashed var(--color-face-page-shade);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--color-face-page);
   color: var(--color-face-ink);
 }
