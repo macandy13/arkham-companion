@@ -8,6 +8,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { range } from '@arkham/util';
 import type {
+  CardFaceView,
   InvestigatorView,
   LocationSymbol,
   LocationView,
@@ -90,6 +91,7 @@ export function LocationTile({
   enemies,
   investigators,
   turnOrder,
+  attached,
   dragOf,
   onOpen,
   onDoubleTap,
@@ -98,6 +100,8 @@ export function LocationTile({
   y,
 }: {
   location: LocationView;
+  /** The cards attached to the location (`BoardView.cardsIn`), each drawn by its picture. */
+  attached: readonly CardFaceView[];
   enemies: readonly MapEnemyView[];
   investigators: readonly InvestigatorView[];
   turnOrder: TurnOrder;
@@ -196,8 +200,8 @@ export function LocationTile({
       </g>
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
-      {location.attachments?.map((name, i) => (
-        <Attachment key={`${name}-${i}`} name={name} origin={attachmentOrigin(i)} />
+      {attached.map((card, i) => (
+        <Attachment key={card.id} card={card} origin={attachmentOrigin(i)} />
       ))}
       {location.revealed && location.printedActions && (
         <PrintedActions actions={location.printedActions} />
@@ -423,20 +427,35 @@ function PrintedActions({ actions }: { actions: readonly PrintedActionView[] }) 
 }
 
 /**
- * A card attached to the location, `name` its printed name, drawn as a small card turned a little and
- * peeking out past the tile's right edge, its top left corner at `origin`.
+ * A card attached to the location, drawn as a small card turned a little and peeking out past the
+ * tile's right edge, its top left corner at `origin`: the card's whole picture once it has loaded,
+ * the cards' hatch until then (and for good offline), so it reads as a card, not an empty frame.
+ * The outline is drawn last, over the picture's square corners.
  */
-function Attachment({ name, origin: { x, y } }: { name: string; origin: Point }) {
+function Attachment({ card, origin: { x, y } }: { card: CardFaceView; origin: Point }) {
   const { t } = useTranslation();
+  const picture = useCardPicture(card.image);
   const centre = { x: x + ATTACHMENT.width / 2, y: y + ATTACHMENT.height / 2 };
+  const bounds = { x, y, width: ATTACHMENT.width, height: ATTACHMENT.height };
   return (
     <g
       role="img"
-      aria-label={t('map.attached', { card: name })}
+      aria-label={t('map.attached', { card: card.name })}
       data-attachment
+      data-picture={picture?.shown ? 'shown' : undefined}
       transform={`rotate(${ATTACHMENT.turn} ${centre.x} ${centre.y})`}
     >
-      <rect x={x} y={y} width={ATTACHMENT.width} height={ATTACHMENT.height} />
+      <rect {...bounds} />
+      {picture && (
+        <image
+          href={picture.url}
+          {...bounds}
+          preserveAspectRatio="xMidYMid slice"
+          onLoad={picture.onLoad}
+          onError={picture.onError}
+        />
+      )}
+      <rect {...bounds} data-part="edge" />
     </g>
   );
 }

@@ -328,10 +328,25 @@ export function investigationOpenExport(title: string): Buffer {
 }
 
 /**
- * Like `investigationOpenExport`, but Obscuring Fog (+2 shroud) is attached to the Hallway, put
- * there by hand to keep the script short, so the dialog names it under the test line.
+ * Like `houseOpenedExport`, but Obscuring Fog (+2 shroud) is attached to the Hallway where Roland
+ * Banks stands, put there by hand to keep the script short, so its card peeks out at the tile.
+ */
+export function fogOnHallwayExport(title: string): Buffer {
+  return exportOf(title, fogOnHallway());
+}
+
+/**
+ * Like `investigationOpenExport`, but Obscuring Fog (+2 shroud) is attached to the Hallway
+ * (`fogOnHallway`), so the dialog names it under the test line.
  */
 export function fogInvestigationExport(title: string): Buffer {
+  const table = fogOnHallway();
+  table.investigate(rolandId, { result: 'open' });
+  return exportOf(title, table, 'fog_investigation');
+}
+
+/** The house opened, with Obscuring Fog attached to the Hallway by hand. */
+function fogOnHallway(): PlayTable {
   const table = houseOpened(theGathering);
   table.play({
     type: 'ManualAdjust',
@@ -341,8 +356,7 @@ export function fogInvestigationExport(title: string): Buffer {
       to: { kind: 'attachedTo', hostId: cardIn(table, GATHERING_CODES.hallway) },
     },
   });
-  table.investigate(rolandId, { result: 'open' });
-  return exportOf(title, table, 'fog_investigation');
+  return table;
 }
 
 /**

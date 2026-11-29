@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import {
   cluesToShareExport,
   extraplanarVisionsExport,
+  fogOnHallwayExport,
   ghoulPriestInCellarExport,
   midnightMasksStartedExport,
   rolandHurtExport,
@@ -163,6 +164,20 @@ test('the Ghoul Priest in the Cellar, its token cut from the card art', async ({
   const cellar = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Cellar' });
   const priest = cellar.getByRole('img', { name: /^Ghoul Priest/ });
   await expect(priest.locator('[data-part="avatar"]')).toHaveAttribute('data-picture', 'shown');
+});
+
+test('Obscuring Fog attached to the Hallway, its card peeking out at the tile’s edge', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Fog in the Hallway', fogOnHallwayExport('Fog in the Hallway'));
+
+  const hallway = page
+    .getByRole('figure', { name: 'House' })
+    .getByRole('group', { name: 'Hallway' });
+  await expect(hallway.getByRole('img', { name: 'Attached: Obscuring Fog' })).toHaveAttribute(
+    'data-picture',
+    'shown',
+  );
 });
 
 test('the house map in the Night and brass card style', async ({ page }) => {
