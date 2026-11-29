@@ -28,6 +28,7 @@ import {
   resolveRevelation,
   runFrom,
   stateAfter,
+  takeWounds,
 } from '@arkham/engine/test/utils';
 import {
   COSMIC_EVILS_DECISION,
@@ -519,10 +520,12 @@ describe('Spreading Flames card abilities', () => {
       );
       const chosen = stateAfter(context, drawn, answer(NOXIOUS_SMOKE_DECISION, 'agility'));
 
-      const state = stateAfter(context, chosen, {
-        ...answer('test:noxious_smoke', 'fail'),
-        margin: 2,
-      });
+      const state = stateAfter(
+        context,
+        chosen,
+        { ...answer('test:noxious_smoke', 'fail'), margin: 2 },
+        takeWounds('noxious_smoke', 'alice'),
+      );
 
       expect(chosen.pending).toMatchObject([{ skillTest: { skill: 'agility', difficulty: 3 } }]);
       expect(requireInvestigator(state, alice).health.damage).toBe(2);
@@ -578,26 +581,39 @@ describe('Spreading Flames card abilities', () => {
     });
 
     it.each([
-      { pick: 'damage', alice: { damage: 2, horror: 0 }, bobsHorror: 0 },
-      { pick: 'horror', alice: { damage: 0, horror: 1 }, bobsHorror: 1 },
-    ])('lets alice pick on a fail: $pick', ({ pick, alice: { damage, horror }, bobsHorror }) => {
-      const { context, state: started } = aliceAndBobAtTheQuad.start();
-      const failed = stateAfter(
-        context,
-        started,
-        aliceDraws('Mutated!'),
-        resolveRevelation('mutated'),
-        answer('test:mutated', 'fail'),
-      );
+      {
+        pick: 'damage',
+        alice: { damage: 2, horror: 0 },
+        bobsHorror: 0,
+        taken: [takeWounds('mutated', 'alice')],
+      },
+      {
+        pick: 'horror',
+        alice: { damage: 0, horror: 1 },
+        bobsHorror: 1,
+        taken: [takeWounds('mutated', 'alice'), takeWounds('mutated', 'bob')],
+      },
+    ])(
+      'lets alice pick on a fail: $pick',
+      ({ pick, alice: { damage, horror }, bobsHorror, taken }) => {
+        const { context, state: started } = aliceAndBobAtTheQuad.start();
+        const failed = stateAfter(
+          context,
+          started,
+          aliceDraws('Mutated!'),
+          resolveRevelation('mutated'),
+          answer('test:mutated', 'fail'),
+        );
 
-      const state = stateAfter(context, failed, answer(MUTATED_DECISION, pick));
+        const state = stateAfter(context, failed, answer(MUTATED_DECISION, pick), ...taken);
 
-      expect(requireInvestigator(state, alice)).toMatchObject({
-        health: { damage },
-        sanity: { horror },
-      });
-      expect(requireInvestigator(state, bob).sanity.horror).toBe(bobsHorror);
-    });
+        expect(requireInvestigator(state, alice)).toMatchObject({
+          health: { damage },
+          sanity: { horror },
+        });
+        expect(requireInvestigator(state, bob).sanity.horror).toBe(bobsHorror);
+      },
+    );
   });
 
   describe('Forbidden Secrets', () => {
@@ -627,11 +643,17 @@ describe('Spreading Flames card abilities', () => {
     });
 
     it.each([
-      { answers: ['clue', 'clue'], clues: 0, horror: 0, quadClues: 2 },
-      { answers: ['clue', 'horror'], clues: 1, horror: 1, quadClues: 1 },
+      { answers: ['clue', 'clue'], clues: 0, horror: 0, quadClues: 2, taken: [] },
+      {
+        answers: ['clue', 'horror'],
+        clues: 1,
+        horror: 1,
+        quadClues: 1,
+        taken: [takeWounds('forbidden_secrets', 'alice')],
+      },
     ])(
       'tests intellect (3) when alice holds 2 clues; failing by 2 asks twice: $answers',
-      ({ answers, clues, horror, quadClues }) => {
+      ({ answers, clues, horror, quadClues, taken }) => {
         const { context, state: started } = newGame()
           .withLocation(quad, cardOf('12116'), { revealed: true })
           .withInvestigator(alice, { locationId: quad, clues: 2 })
@@ -650,6 +672,7 @@ describe('Spreading Flames card abilities', () => {
           drawn,
           failedByTwo,
           ...answers.map((option) => answer(FORBIDDEN_SECRETS_DECISION, option)),
+          ...taken,
         );
 
         expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'intellect', difficulty: 3 } }]);
@@ -662,11 +685,16 @@ describe('Spreading Flames card abilities', () => {
 
   describe('Extraplanar Visions', () => {
     it.each([
-      { result: 'pass', damage: 0, discards: 0 },
-      { result: 'fail', damage: 1, discards: 1 },
+      { result: 'pass', damage: 0, discards: 0, taken: [] },
+      {
+        result: 'fail',
+        damage: 1,
+        discards: 1,
+        taken: [takeWounds('extraplanar_visions', 'alice')],
+      },
     ])(
       'tests intellect against the 3 cards in hand; a $result deals $damage damage and asks for $discards random discards',
-      ({ result, damage, discards }) => {
+      ({ result, damage, discards, taken }) => {
         const { context, state: started } = newGame()
           .withLocation(quad, cardOf('12116'), { revealed: true })
           .withInvestigator(alice, { locationId: quad })
@@ -687,6 +715,7 @@ describe('Spreading Flames card abilities', () => {
 
         const { state, events } = runFrom(context, picked, [
           answer('test:extraplanar_visions', result),
+          ...taken,
         ]);
 
         const randomDiscards = events.filter(
@@ -882,7 +911,13 @@ describe('Spreading Flames card abilities', () => {
         .withCard(experiment, cardOf('12132'), engagedWith(alice))
         .start();
 
-      const { state } = execute(context, started, { type: 'DefeatEnemy', enemyId: experiment });
+      const state = stateAfter(
+        context,
+        started,
+        { type: 'DefeatEnemy', enemyId: experiment },
+        takeWounds('mutated_experiment', 'alice'),
+        takeWounds('mutated_experiment', 'bob'),
+      );
 
       expect([alice, bob].map((id) => requireInvestigator(state, id).sanity.horror)).toEqual([
         1, 1,
@@ -992,7 +1027,12 @@ describe('Spreading Flames card abilities', () => {
 
         const advanced = stateAfter(context, started, { type: 'Advance', deck: 'agenda' });
         const aliceTested = stateAfter(context, advanced, answer('test:agenda', 'pass'));
-        const state = stateAfter(context, aliceTested, answer('test:agenda', 'fail'));
+        const state = stateAfter(
+          context,
+          aliceTested,
+          answer('test:agenda', 'fail'),
+          takeWounds('agenda', 'bob'),
+        );
 
         expect(advanced.pending).toMatchObject([
           { decider: { investigatorId: alice }, skillTest: { skill, difficulty: 3 } },

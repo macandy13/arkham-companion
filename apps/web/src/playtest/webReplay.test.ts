@@ -16,7 +16,7 @@ describe('replaying a play tester run through the app', () => {
     blanks: [],
     gameSeed: 24,
     style: 'wild',
-    botSeed: 1,
+    botSeed: 4,
   };
   const { steps } = playRun(run, { stepCap: 80 });
 

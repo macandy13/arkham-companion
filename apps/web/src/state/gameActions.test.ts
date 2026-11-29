@@ -3,6 +3,7 @@ import {
   atLocation,
   blankEnemy,
   blankLocation,
+  direct,
   cardName,
   type CardPlaceView,
   engagedWith,
@@ -79,7 +80,7 @@ describe('gameActions', () => {
     { kind: 'a free card action', cost: { free: true as const }, left: 3 },
     { kind: 'a card action costing two actions', cost: { actions: 2 }, left: 1 },
   ])('$kind leaves alder $left of three actions', async ({ cost, left }) => {
-    const scare = { effects: [takeHorror(1)], ...cost };
+    const scare = { effects: [direct(takeHorror(1))], ...cost };
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study', { actions: [scare] }), { revealed: true })

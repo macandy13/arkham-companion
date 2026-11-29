@@ -40,6 +40,7 @@ const QUESTIONS: Readonly<Record<string, (subject: string) => string>> = {
   'decision.alert': (subject) => `${subject} attacks after the failed evasion:`,
   'decision.cardAttack': (subject) => `${subject} attacks:`,
   'decision.enemyAttack': (subject) => `${subject} attacks:`,
+  'decision.wounds': (subject) => `Damage and horror from ${subject}:`,
   'decision.spendCluesAtRoundEnd': () => 'The round ends: spend the clues to advance the act?',
 };
 

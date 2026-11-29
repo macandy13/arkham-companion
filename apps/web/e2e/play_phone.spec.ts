@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from './fixtures/test';
+import { takeTheWounds } from './fixtures/wounds';
 import {
   cluesToShareExport,
   houseOpenedExport,
@@ -211,6 +212,7 @@ test('open a location in the map row and move on from it on a phone', async ({ p
 
   await test.step('Move Roland Banks there', async () => {
     await shown.getByRole('button', { name: 'Move here · 1 action' }).click();
+    await takeTheWounds(page, 'Attic');
     await expect(shown.getByRole('region', { name: 'Here' })).toContainText('Roland Banks');
   });
 

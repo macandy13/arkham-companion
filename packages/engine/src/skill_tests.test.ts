@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  direct,
   atLocation,
   attachedTo,
   anEnemy,
@@ -882,7 +883,7 @@ describe('test of either of two skills', () => {
     abilities: [
       whenRevealed(
         skillTestOfEither(swayChoice, ['willpower', 'agility'], 3, {
-          onFail: [takeHorror(1)],
+          onFail: [direct(takeHorror(1))],
         }),
       ),
     ],
@@ -992,7 +993,7 @@ describe('test of either of two skills that defeats its tester', () => {
     abilities: [
       whenRevealed(
         skillTestOfEither(ruinChoice, ['willpower', 'agility'], 3, {
-          onFail: [takeDamage(1), takeHorror(1)],
+          onFail: [direct(takeDamage(1)), direct(takeHorror(1))],
         }),
       ),
     ],
@@ -1030,7 +1031,7 @@ describe('test of either skill against a count the drawer enters', () => {
     abilities: [
       whenRevealed(
         skillTestOfEither(visionsChoice, ['willpower', 'intellect'], cardsInYourHand, {
-          onFail: [takeHorror(1)],
+          onFail: [direct(takeHorror(1))],
         }),
       ),
     ],
