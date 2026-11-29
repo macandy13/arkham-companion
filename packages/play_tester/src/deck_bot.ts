@@ -16,8 +16,11 @@ import {
 import { botStep } from './bots';
 import { deckFor, type CardUse, type PlayerCard } from './player_cards';
 import type { Run, SeededRandom } from './run';
-import { answerStep, type CardEffect, type Step } from './steps';
+import { answerStep, type CardEffect, type Step, type StepPicker } from './steps';
 import { drawnResult, openDrawnTest } from './test_answers';
+
+/** The goal bot's step, which the deck bot leaves the steps without a card to by default. */
+const goalStep: StepPicker = (table, random) => botStep('goal', table, random);
 
 /** The cards an investigator plays or commits in one turn at most (player-card-analysis.md). */
 const PLAYS_PER_TURN = 3;
@@ -49,12 +52,12 @@ interface Seat {
 }
 
 /**
- * The deck bot (player-card-analysis.md, "The deck bot"): the goal bot's game with a hand of
- * player cards for each investigator. It answers its own skill tests with committed skill cards,
+ * The deck bot (player-card-analysis.md, "The deck bot"): a hand of player cards for each
+ * investigator on top of another bot's game (the lookahead bot's in a run, `playRun`). It answers its own skill tests with committed skill cards,
  * weapons and boosts as the players' modifier; plays assets and events from the hand, up to
  * `PLAYS_PER_TURN` a turn, each as a `playerCard` step of table commands after the `playCard`
- * action; heals what its allies and accessories soak; and leaves every other step to the goal
- * bot. Its cards are its own state, so a run's steps replay without it.
+ * action; heals what its allies and accessories soak; and leaves every other step to that
+ * bot (`step`'s `rest`). Its cards are its own state, so a run's steps replay without it.
  */
 export class DeckBot {
   private readonly seats = new Map<CardName, Seat>();
@@ -87,11 +90,12 @@ export class DeckBot {
   }
 
   /**
-   * The next step on `table`: a queued one, a card's, or the goal bot's. Card effects wait while a
+   * The next step on `table`: a queued one, a card's, or else the one `rest` picks (the goal
+   * bot's, or the lookahead bot's in a deck run: `playRun`). Card effects wait while a
    * decision is open (an attack of opportunity on the play action, a test), as the table takes no
    * other command then; the goal bot and the bot's own test answers settle it first.
    */
-  step(table: PlayTable, random: SeededRandom): Step {
+  step(table: PlayTable, random: SeededRandom, rest: StepPicker = goalStep): Step {
     this.keepUp(table);
     const open = table.state.pending.length > 0;
     const [next] = this.queue;
@@ -108,7 +112,26 @@ export class DeckBot {
       this.queue.unshift(...steps.slice(1));
       return steps[0]!;
     }
-    return botStep('goal', table, random);
+    return rest(table, random);
+  }
+
+  /**
+   * A copy that plays on independently: the same decks, hands, cards in play and queued steps. A
+   * look ahead plays its fork with one (`outlook`), so it plans with the hand without spending it.
+   */
+  clone(): DeckBot {
+    const copy = new DeckBot(new Map());
+    for (const [name, seat] of this.seats)
+      copy.seats.set(name, {
+        ...seat,
+        deck: [...seat.deck],
+        hand: [...seat.hand],
+        inPlay: seat.inPlay.map((card) => ({ ...card })),
+      });
+    copy.queue.push(...this.queue);
+    copy.round = this.round;
+    copy.turn = { ...this.turn };
+    return copy;
   }
 
   /** A new round draws a card for each investigator and readies their cards; a new turn counts plays from 0. */

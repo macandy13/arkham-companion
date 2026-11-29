@@ -17,7 +17,8 @@ const CHAOS_SHARE = 1 / 4;
 const WEIGHTS: Record<BotKind, (table: PlayTable, offered: readonly Step[]) => number[]> = {
   random: (_table, offered) => randomWeights(offered),
   goal: goalWeights,
-  // The deck bot's own steps come from `DeckBot`; the rest it leaves to the goal bot's weights.
+  // The deck bot's own steps come from `DeckBot`, the rest from the lookahead bot (`playRun`);
+  // these weights are what that starts from.
   deck: goalWeights,
   // The lookahead bot ranks the goal bot's steps by trying them (`lookaheadStep`); these weights
   // are what it starts from.
