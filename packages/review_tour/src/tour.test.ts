@@ -149,6 +149,19 @@ describe('parseTour', () => {
       }),
       'questions[0].stop is 2, but the tour has 1 stops',
     ],
+    [
+      'a stop naming its golden in a field the tour does not have',
+      body({
+        concept: 'A.',
+        stops: [{ title: 'T', text: 'X.', golden: 'shots/game_screen.spec.ts/zoom.png' }],
+      }),
+      'stops[0] has unknown field golden; its fields are title, tag, text, code, picture',
+    ],
+    [
+      'a misnamed top-level field',
+      body({ concept: 'A.', question: [] }),
+      'the tour has unknown field question',
+    ],
   ])('rejects %s', (_case, text, message) => {
     expect(() => parseTour(text)).toThrow(message);
   });
