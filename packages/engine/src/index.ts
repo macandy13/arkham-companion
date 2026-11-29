@@ -64,6 +64,7 @@ export {
   type PrintedActionView,
   type CardFaceView,
   type CardPlaceView,
+  type CardTokens,
   type DecisionCounts,
   type ChoiceView,
   type DecisionView,

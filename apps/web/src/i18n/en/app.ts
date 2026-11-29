@@ -462,16 +462,6 @@ export const appTexts = {
       oneWay: { out: 'one way from here', in: 'one way to here' },
     },
     reveal: 'Reveal',
-    clue: {
-      label: 'Clues',
-      add: 'Add a clue',
-      remove: 'Remove a clue',
-    },
-    doom: {
-      label: 'Doom',
-      add: 'Add doom',
-      remove: 'Remove doom',
-    },
   },
   skill: {
     willpower: 'Willpower',
@@ -510,6 +500,14 @@ export const appTexts = {
       unknown: '{{chance}} decided by a card',
       more: 'With {{icons}}: {{chance}}',
     },
+  },
+  tokens: {
+    place: 'Tokens to place',
+    clue: { label: 'Clues', add: 'Add a clue', remove: 'Remove a clue' },
+    doom: { label: 'Doom', add: 'Add doom', remove: 'Remove doom' },
+    damage: { label: 'Damage', add: 'Add damage', remove: 'Remove damage' },
+    horror: { label: 'Horror', add: 'Add horror', remove: 'Remove horror' },
+    resource: { label: 'Resources', add: 'Add a resource', remove: 'Remove a resource' },
   },
   chaosToken: {
     '+1': '+1',
@@ -554,11 +552,7 @@ export const appTexts = {
     evadeFree_one: 'Evade without an action · {{count}} extra action',
     evadeFree_other: 'Evade without an action · {{count}} extra actions',
     damage: 'Deal 1 damage',
-    damageCount: 'Damage',
     heal: 'Heal 1 damage',
-    doomCount: 'Doom',
-    addDoom: 'Add doom',
-    removeDoom: 'Remove doom',
     disengage: 'Disengage',
     exhaust: 'Exhaust',
     ready: 'Ready',

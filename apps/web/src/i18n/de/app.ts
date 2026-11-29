@@ -468,16 +468,6 @@ export const appTexts = {
       oneWay: { out: 'nur von hier aus', in: 'nur hierher' },
     },
     reveal: 'Aufdecken',
-    clue: {
-      label: 'Hinweise',
-      add: 'Hinweis hinzufügen',
-      remove: 'Hinweis entfernen',
-    },
-    doom: {
-      label: 'Verderben',
-      add: 'Verderben hinzufügen',
-      remove: 'Verderben entfernen',
-    },
   },
   skill: {
     willpower: 'Willenskraft',
@@ -522,6 +512,14 @@ export const appTexts = {
       more: 'Mit {{icons}}: {{chance}}',
     },
   },
+  tokens: {
+    place: 'Marker zum Platzieren',
+    clue: { label: 'Hinweise', add: 'Hinweis hinzufügen', remove: 'Hinweis entfernen' },
+    doom: { label: 'Verderben', add: 'Verderben hinzufügen', remove: 'Verderben entfernen' },
+    damage: { label: 'Schaden', add: 'Schaden hinzufügen', remove: 'Schaden entfernen' },
+    horror: { label: 'Horror', add: 'Horror hinzufügen', remove: 'Horror entfernen' },
+    resource: { label: 'Ressourcen', add: 'Ressource hinzufügen', remove: 'Ressource entfernen' },
+  },
   chaosToken: {
     '+1': '+1',
     '0': '0',
@@ -565,11 +563,7 @@ export const appTexts = {
     evadeFree_one: 'Entkommen ohne Aktion · {{count}} zusätzliche Aktion',
     evadeFree_other: 'Entkommen ohne Aktion · {{count}} zusätzliche Aktionen',
     damage: '1 Schaden zufügen',
-    damageCount: 'Schaden',
     heal: '1 Schaden heilen',
-    doomCount: 'Verderben',
-    addDoom: 'Verderben hinzufügen',
-    removeDoom: 'Verderben entfernen',
     disengage: 'Aus dem Kampf lösen',
     exhaust: 'Erschöpfen',
     ready: 'Spielbereit machen',

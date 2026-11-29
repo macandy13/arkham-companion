@@ -27,6 +27,7 @@ import { useCardPicture } from '../catalog/cardImages';
 import { cardActionCaption } from '../screens/ActionRow';
 import { useCountChange } from '../screens/countChange';
 import { useDoubleTap } from '../screens/useDoubleTap';
+import { heldTokens } from '../tokens/GameToken';
 import { LOCATION_FACE, LocationOrnament } from './cardOrnament';
 import { connectionGlyph } from './connectionSymbol';
 import {
@@ -73,7 +74,8 @@ export type TilePiece =
  * the stylesheet shows the one for the look. On the face lies what the game tracks: once revealed
  * the shroud (with what attachments add) on the left end of the page's edge and the printed clue
  * value on the right with the clues left on it (`CountCircle`), doom under the clues when it has
- * any; over the face its attachments peeking out at the right edge as small cards and the actions
+ * any, and any other token a card placed on it (horror from Curtain Call: `otherTokens`, MH.1a)
+ * in a row from the left at doom's height; over the face its attachments peeking out at the right edge as small cards and the actions
  * it prints in the text box (`PrintedActions`); then a
  * pawn per investigator there and a round token per enemy at it, in rows along the bottom edge,
  * each enemy engaged with an investigator right after their pawn (`piecesOnTile`).
@@ -193,6 +195,19 @@ export function LocationTile({
             />
           </Grip>
         ) : null}
+        {heldTokens(location.otherTokens).map(([kind, count], i) => (
+          <CountCircle
+            key={kind}
+            kind={kind}
+            value={count}
+            label={t(`log.amount.${kind}`, { count })}
+            centre={{
+              x: LOCATION_FACE.others.x + i * LOCATION_FACE.others.step,
+              y: LOCATION_FACE.others.y,
+            }}
+            radius={LOCATION_FACE.disc.radius}
+          />
+        ))}
       </g>
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}

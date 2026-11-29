@@ -84,7 +84,7 @@ import {
   type SymbolToken,
   type SymbolTokenEffect,
 } from './scenario';
-import { NAMED_AMOUNTS } from './state';
+import { NAMED_AMOUNTS, TOKEN_KINDS } from './state';
 import {
   cluesHeldByGroup,
   clueSpenders,
@@ -131,6 +131,7 @@ import type {
   SkillTestOutcome,
   SkillTestSuggestion,
   SkillValues,
+  TokenKind,
 } from './state';
 import { SKILL_TEST_OUTCOMES } from './state';
 import {
@@ -231,6 +232,11 @@ export interface EnemyView {
   exhausted?: true;
   /** The printed names of the cards attached to it (Handcuffs), in play order; left out when none. */
   attachments?: CardName[];
+  /**
+   * The tokens on it of the kinds besides damage and doom (clues a card places on a Fanatic), left
+   * out while there are none (`otherTokens`).
+   */
+  otherTokens?: CardTokens;
 }
 
 /**
@@ -280,6 +286,11 @@ interface LocationViewBase {
   encounterSet?: EncounterSetCode;
   clues: number;
   doom?: number;
+  /**
+   * The tokens on it of the kinds besides clues and doom (horror Curtain Call places on a
+   * location), left out while there are none (`otherTokens`).
+   */
+  otherTokens?: CardTokens;
   investigators?: InvestigatorId[];
   cards?: CardName[];
   attachments?: CardName[];
@@ -353,6 +364,9 @@ export interface CardFaceView {
   /** The investigator whose deck the card came from (`CardInstance.owner`), a drawn weakness; absent for an encounter card. */
   owner?: InvestigatorId;
 }
+
+/** The tokens on a card by kind (`BoardView.tokensOn`), each kind left out while there is none. */
+export type CardTokens = Readonly<Partial<Record<TokenKind, number>>>;
 
 /** A basic action against an enemy (`BoardView.enemyActions`). */
 export type EnemyAction = 'fight' | 'evade' | 'engage';
@@ -1272,6 +1286,15 @@ export class BoardView {
     );
   }
 
+  /**
+   * The tokens on the card `id`, by kind, left out while there are none (`CardInstance.tokens`):
+   * every kind on every card, so a by-hand control can show and change what card text put there,
+   * such as horror on a location (Curtain Call) or clues on an enemy (Fanatic).
+   */
+  tokensOn(id: InstanceId): CardTokens {
+    return tokensOf(requireCard(this.state.cards, id));
+  }
+
   /** The card `id` to read as its face (`CardFaceView`), such as an enemy its details show beside their page. */
   cardFace(id: InstanceId): CardFaceView {
     return cardFaceOf(this.ctx, this.state, requireCard(this.state.cards, id));
@@ -1387,7 +1410,29 @@ function enemyView(ctx: EngineContext, state: GameState, enemy: CardInstance): E
     ...(enemy.tokens.doom ? { doom: enemy.tokens.doom } : {}),
     ...(enemy.exhausted ? { exhausted: true as const } : {}),
     ...listIfAny('attachments', cardNamesIn(ctx, state, { kind: 'attachedTo', hostId: enemy.id })),
+    ...otherTokens(enemy, ['damage', 'doom']),
   };
+}
+
+/** The tokens on `card` by kind, leaving out the kinds in `except` and every kind it has none of. */
+function tokensOf(card: CardInstance, except: readonly TokenKind[] = []): CardTokens {
+  return Object.fromEntries(
+    TOKEN_KINDS.flatMap((kind) =>
+      !except.includes(kind) && (card.tokens[kind] ?? 0) > 0 ? [[kind, card.tokens[kind]]] : [],
+    ),
+  );
+}
+
+/**
+ * The tokens on `card` of the kinds its view has no field for (`shown` has one), as the view's
+ * `otherTokens`, left out while there are none, so the view of a card without them stays as it was.
+ */
+function otherTokens(
+  card: CardInstance,
+  shown: readonly TokenKind[],
+): { otherTokens?: CardTokens } {
+  const other = tokensOf(card, shown);
+  return Object.keys(other).length > 0 ? { otherTokens: other } : {};
 }
 
 /** The clue value of a location whose card data prints none, so every revealed side has one. */
@@ -1420,6 +1465,7 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
       : { revealed: false as const }),
     clues: location.tokens.clue ?? 0,
     ...(location.tokens.doom ? { doom: location.tokens.doom } : {}),
+    ...otherTokens(location, ['clue', 'doom']),
     ...listIfAny(
       'investigators',
       present.map((inv) => inv.id),

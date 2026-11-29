@@ -10,6 +10,7 @@ import type {
   MoveCard,
   MoveEnemy,
   MoveInvestigator,
+  MoveTokens,
   ReleaseChaosToken,
   RemoveConnection,
   SealChaosToken,
@@ -126,6 +127,20 @@ export function attachPlayerCard(host: InstanceId, code: CardCode): AttachPlayer
 /** The investigator draws the weakness `code` into their threat area (`DrawWeakness`). */
 export function drawWeakness(investigator: InvestigatorId, code: CardCode): DrawWeakness {
   return { type: 'DrawWeakness', investigatorId: investigator, code };
+}
+
+/**
+ * The players place `amount` `token`s from the token pool on `card` as a card effect tells them
+ * (`MoveTokens`), any kind on any card in play: horror on a location (Curtain Call), clues on an
+ * enemy (Fanatic). Doom placed so counts towards the agenda's threshold.
+ */
+export function placeTokens(card: InstanceId, token: TokenKind, amount: number): MoveTokens {
+  return { type: 'MoveTokens', token, amount, from: 'pool', to: { card } };
+}
+
+/** The players remove `amount` `token`s from `card` to the token pool as a card effect tells them (`MoveTokens`). */
+export function removeTokens(card: InstanceId, token: TokenKind, amount: number): MoveTokens {
+  return { type: 'MoveTokens', token, amount, from: { card }, to: 'pool' };
 }
 
 /** Corrects the count of `token` on `card` by `delta`, without placing or removing it by rule. */

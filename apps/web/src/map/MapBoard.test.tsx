@@ -1226,6 +1226,35 @@ describe('MapBoard', () => {
       },
     );
 
+    it('places a clue on the rats from the tokens to place, which their bubble then counts', async () => {
+      const table = aldersTurnWithRats();
+      const { rerender } = render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+      await tapPiece('study', 'rats', 2);
+
+      fireEvent.click(
+        within(screen.getByRole('complementary', { name: 'rats' })).getByRole('button', {
+          name: 'Add a clue',
+        }),
+      );
+      await expect.poll(() => table.board.tokensOn(rats)).toEqual({ clue: 1 });
+      rerender(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(
+        within(screen.getByRole('complementary', { name: 'rats' }))
+          .getAllByRole('heading', { level: 3 })
+          .map((name) => name.textContent),
+      ).toEqual(['Damage', 'Doom', 'Clues']);
+      expect(within(tile('study')).getByRole('img', { name: /^rats, 1 clue/ })).toBeTruthy();
+    });
+
     it("opens the enemy's details, not the tile's, with engage for an aloof enemy at the investigator's location", async () => {
       const table = aldersTurnWithRats();
       render(
@@ -1927,7 +1956,7 @@ describe('MapBoard', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
 
-    it('offers only doom on the unrevealed hallway, which holds no clues yet', () => {
+    it('counts only doom on the unrevealed hallway, which holds no clues yet, then the tokens to place', () => {
       const table = PlayTable.start(house);
       render(
         <PlayingOn table={table}>
@@ -1941,7 +1970,42 @@ describe('MapBoard', () => {
         within(bubble('hallway'))
           .getAllByRole('button')
           .map((button) => button.getAttribute('aria-label')),
-      ).toEqual(['Remove doom', 'Add doom']);
+      ).toEqual([
+        'Remove doom',
+        'Add doom',
+        'Add a clue',
+        'Add damage',
+        'Add horror',
+        'Add a resource',
+      ]);
+    });
+
+    it('places horror on the study, as card text places it, and counts it from then on', async () => {
+      const table = PlayTable.start(house);
+      const { rerender } = render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+      doubleTap(tile('study'));
+
+      fireEvent.click(within(bubble('study')).getByRole('button', { name: 'Add horror' }));
+      await expect.poll(() => table.board.tokensOn(study)).toEqual({ clue: 2, doom: 1, horror: 1 });
+      rerender(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(within(bubble('study')).getByRole('region', { name: 'Horror' }).textContent).toContain(
+        '1',
+      );
+      expect(
+        within(within(bubble('study')).getByRole('group', { name: 'Tokens to place' }))
+          .getAllByRole('button')
+          .map((button) => button.getAttribute('aria-label')),
+      ).toEqual(['Add damage', 'Add a resource']);
+      expect(within(tile('study')).getByRole('img', { name: '1 horror' })).toBeTruthy();
     });
 
     it('turns off removing doom at the hallway, which has none', () => {

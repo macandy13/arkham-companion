@@ -1,36 +1,31 @@
-import type { LocationView } from '@arkham/engine';
-import { useTranslation } from 'react-i18next';
-import { CounterBubble, type BubbleCount } from '../screens/CounterBubble';
-import { usePlay } from '../screens/PlayContext';
+import type { CardTokens, LocationView } from '@arkham/engine';
+import { TokenBubble } from '../tokens/TokenBubble';
 
 /**
- * The − / + bubble a double tap on a location's tile opens (M6.10), titled with its name: its
- * clues once revealed, since an unrevealed location holds none yet, and its doom, also at none,
- * which the tile only shows once there is some. Each step is a correction of the tokens on it
- * (`GameActions.adjustTokens`);
- * its buttons are off while a step is queued (`usePlay().busy`).
+ * The token bubble a double tap on a location's tile opens (M6.10, MH.1a), titled with its name:
+ * its clues once revealed, since an unrevealed location holds none yet, and its doom, also at
+ * none, which the tile only shows once there is some, then any other token on it and the others
+ * to place (`TokenBubble`).
  */
 export function LocationBubble({
   location,
+  tokens,
   anchor,
   onClose,
 }: {
   location: LocationView;
+  tokens: CardTokens;
   anchor: Element;
   onClose: () => void;
 }) {
-  const { actions, busy } = usePlay();
-  const { t } = useTranslation();
-  const count = (token: 'clue' | 'doom', value: number): BubbleCount => ({
-    label: t(`location.${token}.label`),
-    value: String(value),
-    lower: { label: t(`location.${token}.remove`), disabled: busy || value === 0 },
-    raise: { label: t(`location.${token}.add`), disabled: busy },
-    onStep: (delta) => void actions.adjustTokens(location.id, token, delta),
-  });
-  const counts = [
-    ...(location.revealed ? [count('clue', location.clues)] : []),
-    count('doom', location.doom ?? 0),
-  ];
-  return <CounterBubble anchor={anchor} title={location.name} counts={counts} onClose={onClose} />;
+  return (
+    <TokenBubble
+      card={location.id}
+      title={location.name}
+      tokens={tokens}
+      usual={location.revealed ? ['clue', 'doom'] : ['doom']}
+      anchor={anchor}
+      onClose={onClose}
+    />
+  );
 }
