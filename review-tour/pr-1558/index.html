@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>#1558 review tour</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+:root {
+  --bg: #fbfbf9; --fg: #1d1f21; --muted: #6b6f73; --line: #e6e5e0; --soft: #f2f1ec;
+  --accent: #2f5d8a; --accent-fg: #ffffff; --ask: #fdf4dc; --ask-fg: #3d3115; --code-bg: #ffffff;
+  --add-bg: #e9f5ec; --add-mark: #2e7d47; --del-bg: #fbecea; --del-mark: #b0413a; --hl: #fff3c4;
+  --tok-key: #8a3ffc; --tok-str: #2e7d47; --tok-com: #8c9196; --tok-type: #2f5d8a; --ok: #2e7d47;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --radius: 8px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191b; --fg: #e8e8e6; --muted: #9a9ea3; --line: #2b2e31; --soft: #202326;
+    --accent: #8ab4e0; --accent-fg: #10161c; --ask: #2b2617; --ask-fg: #f0e3bd; --code-bg: #1c1f22;
+    --add-bg: #1d2e23; --add-mark: #7cc596; --del-bg: #33201f; --del-mark: #e48a83; --hl: #3a3420;
+    --tok-key: #c4a1ff; --tok-str: #8fd0a4; --tok-com: #7c8288; --tok-type: #8ab4e0; --ok: #7cc596;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font-body); -webkit-font-smoothing: antialiased; }
+main {
+  max-width: 720px; margin: 0 auto; display: grid; gap: 40px;
+  padding: 0 max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left));
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+code { font-family: var(--font-code); font-size: .88em; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+nav {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-left))); padding: 10px max(16px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+}
+nav .number { font-size: 14px; font-weight: 600; color: var(--muted); }
+nav ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+nav ol a {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--muted); background: var(--soft); font-size: 13px; font-weight: 600; text-decoration: none;
+}
+nav ol a.question { background: var(--ask); color: var(--ask-fg); }
+nav ol a.on { background: var(--accent); color: var(--accent-fg); }
+header { display: grid; gap: 12px; padding-top: 28px; }
+.kicker { font-size: 13px; color: var(--muted); }
+h1 { font-size: 28px; line-height: 1.2; font-weight: 650; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+.lead { display: grid; gap: 6px; }
+.lead h2 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.lead p { font-size: 18px; margin: 0; max-width: 60ch; }
+.entry { display: grid; gap: 6px; padding-top: 24px; border-top: 1px solid var(--line); }
+.entry h2 { font-size: 22px; line-height: 1.3; font-weight: 600; margin: 0; }
+.entry h2 a { color: var(--fg); text-decoration: none; }
+.entry h3 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 10px 0 0; }
+.entry p, .entry ul { margin: 0; max-width: 60ch; }
+.entry ul { padding-left: 20px; }
+.entry .links { display: flex; gap: 18px; margin-top: 10px; font-weight: 600; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin: 0; }
+.questions { background: var(--ask); color: var(--ask-fg); border-radius: var(--radius); padding: 18px 20px; display: grid; gap: 14px; }
+.questions h2 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin: 0; opacity: .75; }
+.questions ol { margin: 0; padding-left: 20px; display: grid; gap: 12px; }
+.questions p { margin: 0; font-size: 17px; }
+.questions .about { font-size: 13px; opacity: .75; }
+.questions a { color: inherit; font-size: 14px; font-weight: 500; }
+section.evidence { display: grid; gap: 14px; scroll-margin-top: 64px; }
+.evidence h2 { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.evidence ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; }
+.evidence li { display: grid; gap: 8px; padding-left: 28px; position: relative; }
+.evidence li::before { content: "✓"; position: absolute; left: 4px; color: var(--accent); font-weight: 600; }
+.evidence li > p { margin: 0; max-width: 62ch; }
+.evidence .test { font-size: 14px; color: var(--muted); }
+.example { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); overflow-x: auto; font: 13px/1.5 var(--font-code); font-variant-ligatures: none; }
+.usage { display: grid; gap: 4px; }
+.usage .when { margin: 4px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.example code { background: none; padding: 0; font-size: inherit; }
+.stop { display: grid; gap: 14px; scroll-margin-top: 64px; }
+.stop > header { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; padding: 0; }
+.stop-number {
+  grid-row: span 2; align-self: start; margin-top: 2px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--accent); color: var(--accent-fg); font-size: 13px; font-weight: 600;
+}
+.stop h2 { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.tag { font-size: 12px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.stop > p { margin: 0; max-width: 62ch; }
+figure { display: grid; gap: 8px; margin: 0; }
+.toggle { display: flex; flex-wrap: wrap; gap: 4px; }
+.segments { display: inline-flex; background: var(--soft); border-radius: 999px; padding: 3px; }
+.toggle button { font: 500 13px var(--font-body); color: var(--muted); background: transparent; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / 12%); }
+.frame { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--soft); }
+.frame img { display: block; width: 100%; height: auto; }
+.frame.phone { max-width: 280px; margin-inline: auto; }
+.frame .missing { padding: 24px; text-align: center; color: var(--muted); font-size: 14px; }
+.code { border: 1px solid var(--line); border-radius: var(--radius); background: var(--code-bg); overflow: hidden; }
+.code > header {
+  display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 8px 12px;
+  border-bottom: 1px solid var(--line); background: var(--soft); font-size: 13px; color: var(--muted);
+}
+.code .file { color: var(--fg); font-family: var(--font-code); font-size: 12.5px; overflow-wrap: anywhere; }
+.code > header a { margin-left: auto; }
+.code pre code { display: block; padding: 0; background: none; font-size: inherit; }
+.code pre { margin: 0; padding: 6px 0; font: 12.5px/1.6 var(--font-code); font-variant-ligatures: none; }
+.line { display: grid; grid-template-columns: 3.2em 1.4em minmax(0, 1fr); }
+.line .number { color: var(--muted); text-align: right; padding-right: .6em; user-select: none; opacity: .6; }
+.line .mark { color: var(--muted); user-select: none; }
+.line .text { padding: 0 12px 0 2ch; text-indent: -2ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.line.added { background: var(--add-bg); } .line.added .mark { color: var(--add-mark); }
+.line.removed { background: var(--del-bg); } .line.removed .mark { color: var(--del-mark); }
+.line.highlighted { background: var(--hl); }
+.line.gap .text { color: var(--muted); font-family: var(--font-body); font-size: 12px; }
+.k { color: var(--tok-key); } .s { color: var(--tok-str); } .c { color: var(--tok-com); font-style: italic; } .t { color: var(--tok-type); }
+.done { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.done p { margin: 0; color: var(--muted); }
+.done a { background: var(--accent); color: var(--accent-fg); border-radius: 999px; padding: 9px 20px; text-decoration: none; font-weight: 600; font-size: 15px; }
+details { border-top: 1px solid var(--line); padding-top: 16px; }
+summary { cursor: pointer; font-size: 15px; font-weight: 600; }
+details ul { padding-left: 20px; margin: 12px 0 0; display: grid; gap: 6px; font-size: 15px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Tour"><span class="number">#1558</span><ol><li><a href="#stop-1" data-stop="stop-1">1</a></li><li><a href="#stop-2" data-stop="stop-2">2</a></li><li><a class="evidence" href="#evidence" aria-label="How we know it works">✓</a></li></ol></nav>
+<header>
+<p class="kicker">feat(play_tester) · MP.8 · as of f16d3fc</p>
+<h1>One player with a randomness dial</h1>
+<p class="meta"><span>2 stops</span><span>0 questions</span><span>70 of 522 changed lines on the tour</span></p>
+</header>
+<section class="lead"><h2>The problem</h2><p>A run picked one of five bots. The random, chaos and goal bots end most games within a few rounds, and the lookahead bot played without cards, so a fifth of the runs tested little past the first act. The odd steps people take now and then, such as an undo or a correction, came only from the short random and chaos games.</p></section>
+<section class="lead"><h2>What changes</h2><p>One player with a randomness dial. Each step, with the style's randomness, it takes a random step from what the board offers, the rare ones (undo, corrections, extra encounter draws, resigning) at the style's rare share. Otherwise the deck bot plays its cards and leaves the rest to the lookahead bot. Realistic: 2% random, rare steps 1 in 100 of those. Wild: 50% random, rare steps 1 in 4. <code>--style</code> replaces <code>--bot</code>.</p></section>
+
+<section class="stop" id="stop-1">
+<header><span class="stop-number">1</span><span class="tag">Play tester</span><h2>Each step: a random one with the style's randomness, else the deck bot's</h2></header>
+<p>A random step waits while the deck bot is part way through a card, so a card's cost and its effect stay together.</p>
+
+<div class="code"><header><span class="file">packages/play_tester/src/player.ts</span><span>new file</span><a href="https://github.com/macandy13/arkham-companion/pull/1558/files#diff-a2da9d1e2cfc9835f7b114deeabb34a31c187c360885c6a9557d2276701d02e1R10-R43">Open in diff</a></header><pre><code><span class="line context"><span class="number">10</span><span class="mark"> </span><span class="text">/**</span></span><span class="line context"><span class="number">11</span><span class="mark"> </span><span class="text"><span class="c"> * The player's next step on `table` in a run of `style` (`PLAY_STYLES`): with the style's</span></span></span><span class="line context"><span class="number">12</span><span class="mark"> </span><span class="text"><span class="c"> * randomness a random step (`randomStep`), else the deck bot's step, which leaves the steps</span></span></span><span class="line context"><span class="number">13</span><span class="mark"> </span><span class="text"><span class="c"> * without a card to the lookahead bot planning with the hand. A random step waits while the deck</span></span></span><span class="line context"><span class="number">14</span><span class="mark"> </span><span class="text"><span class="c"> * bot has steps queued (a card's cost before its effect), so it never cuts a card play in half.</span></span></span><span class="line context"><span class="number">15</span><span class="mark"> </span><span class="text"><span class="c"> */</span></span></span><span class="line context"><span class="number">16</span><span class="mark"> </span><span class="text"><span class="k">export</span> <span class="k">function</span> playerStep(</span></span><span class="line context"><span class="number">17</span><span class="mark"> </span><span class="text">  style: <span class="t">PlayStyle</span>,</span></span><span class="line context"><span class="number">18</span><span class="mark"> </span><span class="text">  table: <span class="t">PlayTable</span>,</span></span><span class="line context"><span class="number">19</span><span class="mark"> </span><span class="text">  random: <span class="t">SeededRandom</span>,</span></span><span class="line context"><span class="number">20</span><span class="mark"> </span><span class="text">  deck: <span class="t">DeckBot</span>,</span></span><span class="line context"><span class="number">21</span><span class="mark"> </span><span class="text">): <span class="t">Step</span> {</span></span><span class="line context"><span class="number">22</span><span class="mark"> </span><span class="text">  <span class="k">const</span> { randomness, rareShare } = <span class="t">PLAY_STYLES</span>[style];</span></span><span class="line highlighted"><span class="number">23</span><span class="mark"> </span><span class="text">  <span class="k">if</span> (!deck.busy &amp;&amp; random.fraction() &lt; randomness) <span class="k">return</span> randomStep(table, random, rareShare);</span></span><span class="line highlighted"><span class="number">24</span><span class="mark"> </span><span class="text">  <span class="k">return</span> deck.step(table, random, (now, r) =&gt; lookaheadStep(now, r, deck));</span></span><span class="line context"><span class="number">25</span><span class="mark"> </span><span class="text">}</span></span><span class="line context"><span class="number">26</span><span class="mark"> </span><span class="text"></span></span><span class="line context"><span class="number">27</span><span class="mark"> </span><span class="text">/**</span></span><span class="line context"><span class="number">28</span><span class="mark"> </span><span class="text"><span class="c"> * Any step the board offers, at random (`offeredSteps`): the rare ones (undo, corrections,</span></span></span><span class="line context"><span class="number">29</span><span class="mark"> </span><span class="text"><span class="c"> * extra encounter draws: `isRare`) and resigning get `rareShare` of the picks. An open test of</span></span></span><span class="line context"><span class="number">30</span><span class="mark"> </span><span class="text"><span class="c"> * one investigator is answered first by tokens drawn from the bag, as players settle a test before</span></span></span><span class="line context"><span class="number">31</span><span class="mark"> </span><span class="text"><span class="c"> * anything else.</span></span></span><span class="line context"><span class="number">32</span><span class="mark"> </span><span class="text"><span class="c"> */</span></span></span><span class="line context"><span class="number">33</span><span class="mark"> </span><span class="text"><span class="k">export</span> <span class="k">function</span> randomStep(table: <span class="t">PlayTable</span>, random: <span class="t">SeededRandom</span>, rareShare: number): <span class="t">Step</span> {</span></span><span class="line context"><span class="number">34</span><span class="mark"> </span><span class="text">  <span class="k">const</span> drawn = drawnTestAnswer(table, random);</span></span><span class="line context"><span class="number">35</span><span class="mark"> </span><span class="text">  <span class="k">if</span> (drawn) <span class="k">return</span> drawn;</span></span><span class="line context"><span class="number">36</span><span class="mark"> </span><span class="text">  <span class="k">const</span> offered = offeredSteps(table);</span></span><span class="line context"><span class="number">37</span><span class="mark"> </span><span class="text">  <span class="k">const</span> weights = rareShareWeights(</span></span><span class="line context"><span class="number">38</span><span class="mark"> </span><span class="text">    offered,</span></span><span class="line highlighted"><span class="number">39</span><span class="mark"> </span><span class="text">    (step) =&gt; isRare(step) || resigns(table, step),</span></span><span class="line context"><span class="number">40</span><span class="mark"> </span><span class="text">    rareShare,</span></span><span class="line context"><span class="number">41</span><span class="mark"> </span><span class="text">  );</span></span><span class="line context"><span class="number">42</span><span class="mark"> </span><span class="text">  <span class="k">return</span> offered[random.pickWeighted(weights)]!;</span></span><span class="line context"><span class="number">43</span><span class="mark"> </span><span class="text">}</span></span></code></pre></div>
+</section>
+<section class="stop" id="stop-2">
+<header><span class="stop-number">2</span><span class="tag">Play tester</span><h2>Two play styles replace the five bots</h2></header>
+<p>Each run picks its style by its share: realistic 80%, wild 20%.</p>
+
+<div class="code"><header><span class="file">packages/play_tester/src/run.ts</span><span>+25 −25</span><a href="https://github.com/macandy13/arkham-companion/pull/1558/files#diff-f982ac066d403ebdd945a8e9c64ca9aaeb6370f789cb13637da85875c2385b49R43-R62">Open in diff</a></header><pre><code><span class="line context"><span class="number">43</span><span class="mark"> </span><span class="text">/**</span></span><span class="line removed"><span class="number">44</span><span class="mark">−</span><span class="text"><span class="c"> * The bots (product.md &quot;Continuous play tester&quot;), each a weighting of the steps the board offers</span></span></span><span class="line removed"><span class="number">45</span><span class="mark">−</span><span class="text"><span class="c"> * (`botStep`): `random` any step, `goal` the steps that move the game on (clues, the act, the</span></span></span><span class="line removed"><span class="number">46</span><span class="mark">−</span><span class="text"><span class="c"> * enemies engaged), `chaos` undo, corrections and resigning far more often than players do, `deck` the lookahead bot</span></span></span><span class="line removed"><span class="number">47</span><span class="mark">−</span><span class="text"><span class="c"> * playing player cards (`DeckBot`), `lookahead` the goal bot trying each step ahead (`lookaheadStep`).</span></span></span><span class="line added"><span class="number">44</span><span class="mark">+</span><span class="text"><span class="c"> * How a run plays (`playerStep`): one player, the deck bot planning with the lookahead bot, who</span></span></span><span class="line added"><span class="number">45</span><span class="mark">+</span><span class="text"><span class="c"> * takes a random step instead with the style's `randomness`, the rare ones (undo, corrections,</span></span></span><span class="line added"><span class="number">46</span><span class="mark">+</span><span class="text"><span class="c"> * extra encounter draws, resigning) at `rareShare` of those. `realistic` plays like a group and</span></span></span><span class="line added"><span class="number">47</span><span class="mark">+</span><span class="text"><span class="c"> * reaches the late acts, agendas and resolutions, taking an odd branch now and then; `wild` plays</span></span></span><span class="line added"><span class="number">48</span><span class="mark">+</span><span class="text"><span class="c"> * every other step at random, rare steps a quarter of those, for the edge cases people seldom</span></span></span><span class="line added"><span class="number">49</span><span class="mark">+</span><span class="text"><span class="c"> * reach. `share` is how often a night's mix picks the style (`runsFrom`), in percent. Players</span></span></span><span class="line added"><span class="number">50</span><span class="mark">+</span><span class="text"><span class="c"> * adjust the board seldom: when rare steps came up as often as actions, extra encounter draws and</span></span></span><span class="line added"><span class="number">51</span><span class="mark">+</span><span class="text"><span class="c"> * damage defeated the group within a few rounds, and undo took back half the game.</span></span></span><span class="line context"><span class="number">52</span><span class="mark"> </span><span class="text"><span class="c"> */</span></span></span><span class="line removed"><span class="number">49</span><span class="mark">−</span><span class="text"><span class="k">export</span> <span class="k">const</span> <span class="t">BOT_KINDS</span> = [<span class="s">'random'</span>, <span class="s">'goal'</span>, <span class="s">'chaos'</span>, <span class="s">'deck'</span>, <span class="s">'lookahead'</span>] <span class="k">as</span> <span class="k">const</span>;</span></span><span class="line added"><span class="number">53</span><span class="mark">+</span><span class="text"><span class="k">export</span> <span class="k">const</span> <span class="t">PLAY_STYLES</span> = {</span></span><span class="line highlighted"><span class="number">54</span><span class="mark">+</span><span class="text">  realistic: { randomness: 0.02, rareShare: 1 / 100, share: 80 },</span></span><span class="line highlighted"><span class="number">55</span><span class="mark">+</span><span class="text">  wild: { randomness: 0.5, rareShare: 1 / 4, share: 20 },</span></span><span class="line added"><span class="number">56</span><span class="mark">+</span><span class="text">} <span class="k">as</span> <span class="k">const</span>;</span></span><span class="line context"><span class="number">57</span><span class="mark"> </span><span class="text"></span></span><span class="line removed"><span class="number">51</span><span class="mark">−</span><span class="text"><span class="c">/** One of `BOT_KINDS`. */</span></span></span><span class="line removed"><span class="number">52</span><span class="mark">−</span><span class="text"><span class="k">export</span> <span class="k">type</span> <span class="t">BotKind</span> = (typeof <span class="t">BOT_KINDS</span>)[number];</span></span><span class="line added"><span class="number">58</span><span class="mark">+</span><span class="text"><span class="c">/** One of `PLAY_STYLES`. */</span></span></span><span class="line added"><span class="number">59</span><span class="mark">+</span><span class="text"><span class="k">export</span> <span class="k">type</span> <span class="t">PlayStyle</span> = keyof typeof <span class="t">PLAY_STYLES</span>;</span></span><span class="line context"><span class="number">60</span><span class="mark"> </span><span class="text"></span></span><span class="line removed"><span class="number">54</span><span class="mark">−</span><span class="text">/**</span></span><span class="line removed"><span class="number">55</span><span class="mark">−</span><span class="text"><span class="c"> * How often each bot plays a run when a night's runs mix all of them (`runsFrom`), in percent.</span></span></span><span class="line removed"><span class="number">56</span><span class="mark">−</span><span class="text"><span class="c"> * Mostly the bots that play like people (lookahead, deck), as only their games last long enough</span></span></span><span class="line removed"><span class="number">57</span><span class="mark">−</span><span class="text"><span class="c"> * to reach the later acts, agendas and resolutions; a few random and chaos games keep the odd</span></span></span><span class="line removed"><span class="number">58</span><span class="mark">−</span><span class="text"><span class="c"> * steps people seldom take (corrections, undo, resigning early) in every night's mix.</span></span></span><span class="line removed"><span class="number">59</span><span class="mark">−</span><span class="text"><span class="c"> */</span></span></span><span class="line removed"><span class="number">60</span><span class="mark">−</span><span class="text"><span class="k">const</span> <span class="t">BOT_SHARES</span>: <span class="t">Readonly</span>&lt;<span class="t">Record</span>&lt;<span class="t">BotKind</span>, number&gt;&gt; = {</span></span><span class="line removed"><span class="number">61</span><span class="mark">−</span><span class="text">  lookahead: 45,</span></span><span class="line removed"><span class="number">62</span><span class="mark">−</span><span class="text">  deck: 35,</span></span><span class="line removed"><span class="number">63</span><span class="mark">−</span><span class="text">  goal: 10,</span></span><span class="line removed"><span class="number">64</span><span class="mark">−</span><span class="text">  chaos: 5,</span></span><span class="line removed"><span class="number">65</span><span class="mark">−</span><span class="text">  random: 5,</span></span><span class="line removed"><span class="number">66</span><span class="mark">−</span><span class="text">};</span></span><span class="line added"><span class="number">61</span><span class="mark">+</span><span class="text"><span class="c">/** Every `PlayStyle`, in the order summaries list them. */</span></span></span><span class="line added"><span class="number">62</span><span class="mark">+</span><span class="text"><span class="k">export</span> <span class="k">const</span> <span class="t">PLAY_STYLE_NAMES</span>: <span class="k">readonly</span> <span class="t">PlayStyle</span>[] = [<span class="s">'realistic'</span>, <span class="s">'wild'</span>];</span></span></code></pre></div>
+</section>
+<section class="evidence" id="evidence"><h2>How we know it works</h2><ul><li><p>The PR smoke run passes with no finding. Realistic runs reach about as many resolutions as the deck and lookahead runs did, and wild runs now reach some too.</p><pre class="example"><code>pnpm playtest --games 100 --seed 1
+before: deck: eliminated 22, resolution 3; lookahead: eliminated 44, resolution 17; goal: eliminated 8; chaos: eliminated 4; random: eliminated 2
+after:  realistic: eliminated 63, resolution 14; wild: eliminated 21, resolution 2
+<span class="t">Findings</span>: none
+real 7m49s (was 7m30s)</code></pre></li><li><p>A wild run never takes a random step between a card played and its cost and effect.</p><p class="test">Checked by <code>packages/play_tester/src/player.test.ts › the step the player plays › in a wild run takes no random step between a card played and its cost and effect</code></p></li><li><p>A wild run resigns and adjusts the board more often than a realistic one.</p><p class="test">Checked by <code>packages/play_tester/src/player.test.ts › a random step › resigns more often with a wild run's rare share (1 in 4) than with a realistic run's (1 in 100)</code></p></li><li><p>About four runs in five are realistic and one in five wild.</p><p class="test">Checked by <code>packages/play_tester/src/run.test.ts › the runs of a seed › plays about four in five runs realistic and one in five wild</code></p></li></ul></section>
+<section class="done"><p>That's the whole change.</p><a href="https://github.com/macandy13/arkham-companion/pull/1558/files">Review on GitHub</a></section>
+<details><summary>Not on the tour</summary><ul><li><code>RECORD_VERSION</code> goes to 5, since a record's run names its style instead of its bot. No committed record needs migrating.</li><li><code>bots.ts</code> is gone; <code>goalStep</code> and <code>randomStep</code> live in <code>player.ts</code>. The goal bot's weights stay as the look ahead's greedy picks.</li><li><code>docs/architecture/play-tester.md</code>, <code>docs/product.md</code> and <code>CLAUDE.md</code> (<code>--style wild</code> instead of <code>--bot goal</code>) describe the player and the styles.</li></ul></details>
+</main>
+<script>
+document.querySelectorAll('figure[data-variants]').forEach((figure) => {
+  const variants = JSON.parse(figure.dataset.variants);
+  const state = { when: 'after', device: variants[0].device };
+  const frame = figure.querySelector('.frame');
+  const show = () => {
+    const variant = variants.find((v) => v.device === state.device);
+    const src = variant[state.when];
+    frame.classList.toggle('phone', state.device === 'phone');
+    frame.innerHTML = src
+      ? '<img alt="' + state.device + ', ' + state.when + '" src="' + src + '">'
+      : '<p class="missing">' + (state.when === 'before' ? 'New in this PR' : 'Removed in this PR') + '</p>';
+    figure.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === state.when || b.value === state.device)));
+  };
+  figure.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    state[b.name] = b.value;
+    show();
+  }));
+  show();
+});
+const dots = [...document.querySelectorAll('nav a[data-stop]')];
+const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+  if (entry.isIntersecting) dots.forEach((d) => d.classList.toggle('on', d.dataset.stop === entry.target.id));
+}), { rootMargin: '-40% 0px -55% 0px' });
+document.querySelectorAll('.stop').forEach((stop) => seen.observe(stop));
+</script>
+</body>
+</html>
