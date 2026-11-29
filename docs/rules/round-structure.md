@@ -80,4 +80,4 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
 4. In player order, anyone holding more than 8 cards discards down to 8.
 5. The upkeep phase and the round end together (framework step 4.6): "until the end of the round" effects expire and "at the end of the round" forced abilities resolve (Dissonant Voices is discarded), then a round-end objective that is not forced, such as The Barrier's clue spend ([objectives](cards/objectives.md)).
    Test: [`packages/engine/src/phases.test.ts › upkeep phase › ends the round (4.6) by discarding the cards that last until the end of the round`](../../packages/engine/src/phases.test.ts#L610)
-   Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › asks as the round ends with alice and bob in the hall, and both pay a clue to advance`](../../packages/engine/src/card_actions.test.ts#L878)
+   Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › asks as the round ends with alice and bob in the hall, and both pay a clue to advance`](../../packages/engine/src/card_actions.test.ts#L901)

@@ -28,7 +28,7 @@ Card rulings: [Objectives and special acts and agendas](cards/objectives.md).
   Test: [`packages/engine/src/play_table.test.ts › turns, actions and tokens › advances the act by spending the clues of several investigators`](../../packages/engine/src/play_table.test.ts#L459)
   Test: [`packages/engine/src/doom.test.ts › Advance the act › charges the clues per investigator and makes the next act current`](../../packages/engine/src/doom.test.ts#L602)
   - The app models this as the act's own free action, offered during any investigator's turn; clues on the act don't count towards it.
-    Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues › shows the clues alice and bob hold against its cost for two investigators`](../../packages/engine/src/card_actions.test.ts#L825)
+    Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues › shows the clues alice and bob hold against its cost for two investigators`](../../packages/engine/src/card_actions.test.ts#L848)
     Test: [`packages/engine/src/doom.test.ts › Advance the act › does not count clues on the act towards its cost, and removes them as it advances`](../../packages/engine/src/doom.test.ts#L627)
 - Advancing an act removes all tokens from it (RR "Act Deck and Agenda Deck" step 1), flips it, follows the back, and makes the next act current (unless the back names one).
   Test: [`packages/engine/src/doom.test.ts › Advance the act › does not count clues on the act towards its cost, and removes them as it advances`](../../packages/engine/src/doom.test.ts#L627)

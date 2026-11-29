@@ -11,7 +11,7 @@
     Test: [`packages/engine/src/attacks_of_opportunity.test.ts › the action that provokes attacks of opportunity › asks for the investigate test only after the attack is resolved`](../../packages/engine/src/attacks_of_opportunity.test.ts#L463)
   - Abilities costing several actions provoke only once per enemy.
   - [free]/fast abilities don't provoke.
-    Test: [`packages/engine/src/card_actions.test.ts › free actions › lets $who, provoking no attack`](../../packages/engine/src/card_actions.test.ts#L625)
+    Test: [`packages/engine/src/card_actions.test.ts › free actions › lets $who, provoking no attack`](../../packages/engine/src/card_actions.test.ts#L648)
   - Only spending an action provokes: a card effect that moves an investigator, makes them investigate or engages an enemy without costing an action never provokes, while an ability that costs an action provokes like the basic action ([Action Designators](https://arkhamdb.com/rules#Action_Designators)).
     Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › does not ask when a decision answer moves the investigator`](../../packages/engine/src/attacks_of_opportunity.test.ts#L341)
     Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › with alice engaged with a ready ghoul › provokes an attack of opportunity for a plain action`](../../packages/engine/src/card_actions.test.ts#L318)

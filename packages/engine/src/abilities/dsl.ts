@@ -493,8 +493,9 @@ export function nearestLocation(): PickedCard {
 }
 
 /**
- * "This location" on a card attached to a location (`selfLocation`): "each investigator at this
- * location", written `takeDamage(1, eachInvestigator({ at: thisLocation() }))` (Fire!).
+ * "This location" on a card attached to a location, or "her location" on an enemy (`selfLocation`):
+ * "each investigator at this location", written `takeDamage(1, eachInvestigator({ at:
+ * thisLocation() }))` (Fire!), or "the clues on Abigail Foreman's location".
  */
 export function thisLocation(): RelativeCard {
   return { ref: 'selfLocation' };
