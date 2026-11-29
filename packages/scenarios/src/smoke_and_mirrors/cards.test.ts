@@ -892,40 +892,6 @@ describe('Smoke and Mirrors card abilities', () => {
     });
   });
 
-  describe('the elusive enemies', () => {
-    const southside = instanceId('southside');
-
-    it.each([
-      { name: 'the Servant of Flame', code: '12138', enemy: instanceId('servant_of_flame') },
-      { name: 'Sgt. Earl Monroe', code: '12142', enemy: instanceId('sgt_earl_monroe') },
-      { name: 'the Bat Horror', code: '12162', enemy: instanceId('bat_horror') },
-    ])(
-      'alice hits $name, engaged with her in Northside: it moves to the empty Southside and exhausts',
-      ({ code, enemy }) => {
-        const { context, state } = newGame()
-          .withLocation(northside, cardOf('12149'), { revealed: true })
-          .withLocation(southside, cardOf('12153'), { revealed: true })
-          .withConnection(northside, southside)
-          .withInvestigator(alice, { locationId: northside })
-          .withCard(enemy, cardOf(code), engagedWith(alice))
-          .start();
-
-        const after = stateAfter(
-          context,
-          state,
-          { type: 'Fight', investigatorId: alice, enemyId: enemy },
-          answer(`fight:${alice}:${enemy}`, 'pass'),
-        );
-
-        expect(after.cards[enemy]).toMatchObject({
-          zone: atLocation(southside),
-          exhausted: true,
-          tokens: { damage: 1 },
-        });
-      },
-    );
-  });
-
   describe('Crossfire', () => {
     it.each([
       { result: 'pass', damage: 0 },

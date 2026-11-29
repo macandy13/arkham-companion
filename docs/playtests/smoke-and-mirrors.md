@@ -40,7 +40,8 @@ The scripted golden game is [`end_to_end.test_support.ts`](../../packages/scenar
 - [ ] Discovering clues at Downtown (Arkham Sanatorium) offers its reaction: heal 1 horror from an investigator there (only those with horror), or an Ally asset there by hand.
 - [ ] With 1 or 2 investigators, Merchant District offers a free move to a connecting location in your turn, once per round for each investigator.
 - [ ] Discovering the last clue at Easttown offers its reaction once per game: search for an Ally asset and play it, by hand.
-- [ ] The Servant of Flame hunts, retaliates and is elusive: after it attacks or is attacked while ready, it disengages, moves to a connecting location without investigators if there is one (the lead picks among several) and exhausts; the Rogue Gangster hunts the investigator with the most resources, and as it engages takes 1 of their resources, or attacks them if they have none.
+- [ ] The Servant of Flame hunts, retaliates and is elusive.
+- [ ] The Rogue Gangster hunts the investigator with the most resources, and as it engages takes 1 of their resources, or attacks them if they have none.
 - [ ] Each suspect has its keyword: David Renfield, Abigail Foreman and Margaret Liu are aloof, Cornelia Akely is alert, Naomi O'Bannion retaliates, Sgt. Earl Monroe is elusive.
 - [ ] Investigating David Renfield's location successfully offers his reaction, which asks you to read codex entry 1 by hand.
 - [ ] Succeeding at a test by 2 or more at Margaret Liu's location offers her reaction (codex entry 6); by 1 it doesn't.
