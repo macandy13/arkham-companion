@@ -302,6 +302,37 @@ describe('MapBoard', () => {
     });
   });
 
+  describe('a card attached to a location', () => {
+    // jsdom loads no images, so the test fires the picture's load itself.
+    const fogOnStudy = house.withCard(
+      instanceId('obscuring_fog'),
+      blankTreachery('obscuring_fog', {
+        imageSrc: cardImagePath('/bundles/cards/obscuring_fog.png'),
+      }),
+      attachedTo(study),
+    );
+    const attachment = () => screen.getByRole('img', { name: 'Attached: obscuring_fog' });
+
+    it('draws the attached card by its picture once it has loaded, not as an empty frame', () => {
+      const table = PlayTable.start(fogOnStudy);
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+      const picture = attachment().querySelector('image');
+      if (!picture) throw new Error('the attached card has no picture');
+      expect(picture.getAttribute('href')).toBe(
+        'https://arkhamdb.com/bundles/cards/obscuring_fog.png',
+      );
+      expect(attachment().hasAttribute('data-picture')).toBe(false);
+
+      fireEvent.load(picture);
+
+      expect(attachment().getAttribute('data-picture')).toBe('shown');
+    });
+  });
+
   it('names each connection after its locations and marks one-way ones', () => {
     const table = PlayTable.start(house);
     render(

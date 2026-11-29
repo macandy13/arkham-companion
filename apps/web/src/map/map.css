@@ -441,8 +441,20 @@
   --svg-token-count-rim: var(--border-width);
 }
 
-/* An attached card peeks out at the tile's edge in the treachery frame colour. */
-#map svg [data-attachment] rect {
+/*
+ * An attached card peeks out at the tile's edge in the treachery frame colour: the cards' hatch
+ * until its picture has loaded, then the picture, with the outline over both.
+ */
+#map svg [data-attachment] > rect:first-child {
+  fill: url(#card-art-revealed);
+}
+
+#map svg [data-attachment]:not([data-picture]) > image {
+  visibility: hidden;
+}
+
+#map svg [data-attachment] > rect[data-part='edge'] {
+  fill: none;
   stroke: var(--color-card-treachery);
   stroke-width: var(--card-border-width);
 }
