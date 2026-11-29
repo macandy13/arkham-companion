@@ -8,6 +8,7 @@ import {
   scenarioContext,
   SeededRandom,
   setUpTable,
+  type BotKind,
   type Run,
 } from './run';
 
@@ -18,7 +19,7 @@ describe('the runs of a seed', () => {
 
   it('plays mostly the lookahead and deck bots, and random and chaos only now and then', () => {
     const bots = runsFrom(7, 400).map(({ bot }) => bot);
-    const share = (bot: string) => bots.filter((played) => played === bot).length / bots.length;
+    const share = (bot: BotKind) => bots.filter((played) => played === bot).length / bots.length;
 
     expect(share('lookahead') + share('deck')).toBeGreaterThan(0.7);
     expect(share('random') + share('chaos')).toBeLessThan(0.15);
