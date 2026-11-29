@@ -7,6 +7,8 @@ import {
   type MapEnemyView,
   type MapView,
 } from '@arkham/engine';
+import { TILE_PER_SCAN } from '../catalog/cardFace';
+import { LOCATION_FACE } from './cardOrnament';
 
 /** A point in the map drawing's coordinates (SVG user units, y downwards). */
 export interface Point {
@@ -28,15 +30,15 @@ const CARD = { short: 150, long: 210 } as const;
  * the largest tile size. A tile and a gap divide by `GRID_CELLS_PER_CARD`, so every cell starts
  * on a whole unit.
  */
-export const TILE = { width: CARD.short, height: CARD.long, gap: 30 } as const;
+export const TILE = { width: CARD.short, height: CARD.long, gap: 36 } as const;
 
 /**
  * Where the pieces on a tile sit, in SVG user units from its top left corner (the printed card's
  * own parts are on its face, `LOCATION_FACE`, in scan units, a tile being half a scan):
- * attachments peek out at the right edge as small cards under the frame's band along the top,
- * `band` deep (`attachmentOrigin`), and pawns and
- * enemies stand in rows along the bottom edge where the card prints its connection sockets
- * (`piecesOnTile`), all clear of the frame's `inset`. Pawns and enemies share one radius.
+ * attachments peek out under the bottom edge as small cards (`attachmentOrigin`), and pawns and
+ * enemies stand down the tile's left and right edges from under the frame's band along the top,
+ * `band` deep, to the frame's `inset` above the bottom edge (`piecesOnTile`). Pawns and enemies
+ * share one radius.
  */
 export const CONTENT = { inset: 10, band: 19, pawnRadius: 14, pawnGap: 6 } as const;
 
@@ -117,7 +119,8 @@ export const ART_WINDOW = {
 /**
  * Where a tile prints its card text (its actions): the printed text box on the page, a fifth of
  * the width in from either edge (30 of a scan's 300, as printed), from under the set medallion's
- * type plate (at about 55 % of the height) to above the row of pieces along the bottom edge.
+ * type plate (at about 55 % of the height) to a pawn's height above the bottom edge, which stays
+ * free for the attached cards.
  */
 export const TEXT_BOX = (() => {
   const top = ART_WINDOW.y + ART_WINDOW.height + CONTENT.pawnGap;
@@ -141,24 +144,31 @@ export function shrinkToFit(width: number, room: number): number {
 
 /**
  * A card attached to a location, drawn small (a fifth of a card's size, rounded to whole units)
- * and turned a little, peeking out past the tile's right edge below the name band.
+ * and turned a little, peeking out under the tile's bottom edge.
  */
 export const ATTACHMENT = { width: 30, height: 42, turn: 8, step: 14 } as const;
 
 /**
- * How far past a tile's right edge the drawing reaches, so the attachments of a tile in the last
- * column are not cut off: half an attachment plus its turn, rounded up to a whole card width.
+ * How far past a tile's bottom edge the drawing reaches, so the attachments of a tile in the last
+ * row are not cut off: half an attachment plus its turn, rounded up to a whole card width.
  */
 const ATTACHMENT_OVERHANG = ATTACHMENT.width;
 
 /**
- * The top left corner of the `index`th attachment on a tile: half of it past the right edge, each
- * one a `step` lower than the one before, so a few stay told apart.
+ * How far past a tile's left and right edges the drawing reaches, so the pieces of a tile in the
+ * first or last column are not cut off: a piece centred on the edge and a badge on its rim.
+ */
+const PIECE_OVERHANG = CONTENT.pawnRadius + BADGE_RADIUS;
+
+/**
+ * The top left corner of the `index`th attachment on a tile: half of it under the bottom edge,
+ * the first in the middle, between the pieces down either edge, each further one a `step` to the
+ * right, so a few stay told apart.
  */
 export function attachmentOrigin(index: number): Point {
   return {
-    x: TILE.width - ATTACHMENT.width / 2,
-    y: CONTENT.band + CONTENT.pawnGap + index * ATTACHMENT.step,
+    x: (TILE.width - ATTACHMENT.width) / 2 + index * ATTACHMENT.step,
+    y: TILE.height - ATTACHMENT.height / 2,
   };
 }
 
@@ -256,14 +266,31 @@ export function tileOrigin({ column, row }: GridCell): Point {
   };
 }
 
-/** The size of a drawing that holds every tile in `cells`, from the origin. */
-export function drawingSize(cells: readonly GridCell[]): { width: number; height: number } {
+/** A rectangle in the map drawing's coordinates, as an SVG `viewBox` takes it. */
+export interface Box extends Point {
+  width: number;
+  height: number;
+}
+
+/**
+ * The part of the drawing that holds every tile in `cells` with what reaches past their edges:
+ * the pieces down the outer tiles' sides and the attachments under the lowest ones. It starts left
+ * of the origin, where the first column's pieces stand half off their tiles.
+ */
+export function drawingBox(cells: readonly GridCell[]): Box {
   const origins = cells.map(tileOrigin);
-  if (origins.length === 0) return { width: 0, height: 0 };
+  if (origins.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
   return {
-    width: Math.max(...origins.map(({ x }) => x)) + TILE.width + ATTACHMENT_OVERHANG,
-    height: Math.max(...origins.map(({ y }) => y)) + TILE.height,
+    x: -PIECE_OVERHANG,
+    y: 0,
+    width: Math.max(...origins.map(({ x }) => x)) + TILE.width + 2 * PIECE_OVERHANG,
+    height: Math.max(...origins.map(({ y }) => y)) + TILE.height + ATTACHMENT_OVERHANG,
   };
+}
+
+/** `box` as the value of an SVG `viewBox` attribute. */
+export function viewBoxOf({ x, y, width, height }: Box): string {
+  return `${x} ${y} ${width} ${height}`;
 }
 
 /**
@@ -308,76 +335,99 @@ export function tileAt(cells: Record<InstanceId, GridCell>, point: Point): Insta
 
 /**
  * A piece standing on a tile and the centre it stands on, from the tile's top left corner
- * (`piecesOnTile`). An `engaged` enemy stands right after the investigator it is engaged with.
+ * (`piecesOnTile`). An `engaged` enemy stands beside the investigator it is engaged with.
  */
 type PlacedPiece = UnplacedPiece & { centre: Point };
 
 /** A piece on a tile before it is placed: an investigator's pawn, or an enemy and whether it is engaged. */
 type UnplacedPiece = { investigator: InvestigatorView } | { enemy: MapEnemyView; engaged: boolean };
 
-/**
- * The pieces on a tile (`piecesOnTile`), and where a line sets the enemies engaged with no one
- * apart from the investigators and their engaged enemies before them, if they share a row.
- */
-export interface TilePieces {
-  pieces: PlacedPiece[];
-  separator?: { from: Point; to: Point };
+/** A circle on a tile, in SVG user units from its top left corner. */
+interface Circle extends Point {
+  radius: number;
 }
 
 /**
- * Where `investigators` and `enemies` at a location stand on its tile, in rows along the bottom
- * edge, each further row above the one before: each investigator followed by the enemies engaged
- * with them, then, after a gap with a line in it, the enemies engaged with no one. The map shows
- * an engagement by order alone, as the threat area shows it in full. An enemy whose investigator
- * is not among `investigators` counts as engaged with no one.
+ * The printed discs a piece must never cover, in tile units: the shroud on the left end of the
+ * page's edge, the clues on the right end and the doom under the clues. The doom's place is kept
+ * free even when the location has none, so the pieces don't move when doom arrives.
+ */
+const KEEP_CLEAR: readonly Circle[] = [
+  { ...LOCATION_FACE.shroud, radius: LOCATION_FACE.disc.setting },
+  { ...LOCATION_FACE.clues, radius: LOCATION_FACE.disc.setting },
+  { ...LOCATION_FACE.doom, radius: LOCATION_FACE.disc.radius },
+].map(({ x, y, radius }) => ({
+  x: x * TILE_PER_SCAN,
+  y: y * TILE_PER_SCAN,
+  radius: radius * TILE_PER_SCAN,
+}));
+
+/** The distance from one piece's centre to the next one's: a piece and a gap. */
+const PIECE_STEP = 2 * CONTENT.pawnRadius + CONTENT.pawnGap;
+
+/**
+ * Where the pieces stand down one side of a tile, in the order they fill: centred on the edge at
+ * `edgeX` first, from under the name band down to the frame's inset above the bottom edge, each a
+ * `PIECE_STEP` below the one before, except that a piece that would come too close to a printed
+ * disc (`KEEP_CLEAR`) moves down until it clears it. When the edge is full, the next column a step
+ * further in (`inward`: +1 from the left edge, −1 from the right) fills the same way, so pieces
+ * fill the art first and continue under the discs. Positions are rounded up to whole units.
+ */
+function* sideSlots(edgeX: number, inward: 1 | -1): Generator<Point, never> {
+  const top = CONTENT.band + CONTENT.pawnGap + CONTENT.pawnRadius;
+  const bottom = TILE.height - CONTENT.inset - CONTENT.pawnRadius;
+  for (let x = edgeX; x >= 0 && x <= TILE.width; x += inward * PIECE_STEP) {
+    for (let y = clearBelow(x, top); y <= bottom; y = clearBelow(x, y + PIECE_STEP)) {
+      yield { x, y };
+    }
+  }
+  // A side holds more pieces than any game puts on one location; past that they pile up.
+  for (;;) yield { x: edgeX, y: top };
+}
+
+/** The highest centre at or below `y` on which a piece at `x` keeps a gap from every printed disc. */
+function clearBelow(x: number, y: number): number {
+  for (const disc of KEEP_CLEAR) {
+    const reach = CONTENT.pawnRadius + CONTENT.pawnGap + disc.radius;
+    const across = Math.abs(x - disc.x);
+    if (across >= reach) continue;
+    const below = disc.y + Math.sqrt(reach ** 2 - across ** 2);
+    if (Math.abs(y - disc.y) < below - disc.y) return clearBelow(x, Math.ceil(below));
+  }
+  return y;
+}
+
+/**
+ * Where `investigators` and `enemies` at a location stand on its tile: the investigators down the
+ * left edge, each with the enemies engaged with them in a row beside their pawn, and the enemies
+ * engaged with no one down the right edge (`sideSlots`), so both sides leave the shroud and clue
+ * discs free. The map shows an engagement by the row alone, as the threat area shows it in full.
+ * An enemy whose investigator is not among `investigators` counts as engaged with no one.
+ * The row beside a pawn is not checked against the discs or the right side: three engaged enemies
+ * fit beside one investigator, a fourth reaches the right edge, which one location rarely needs.
  */
 export function piecesOnTile(
   investigators: readonly InvestigatorView[],
   enemies: readonly MapEnemyView[],
-): TilePieces {
-  const loose = enemies.filter(
-    ({ engagedWith }) => !investigators.some(({ id }) => id === engagedWith),
-  );
-  const line: ('separator' | UnplacedPiece)[] = [
-    ...investigators.flatMap((investigator) => [
-      { investigator },
-      ...enemies
-        .filter(({ engagedWith }) => engagedWith === investigator.id)
-        .map((enemy) => ({ enemy, engaged: true })),
-    ]),
-    ...(investigators.length > 0 && loose.length > 0 ? ['separator' as const] : []),
-    ...loose.map((enemy) => ({ enemy, engaged: false })),
-  ];
-  const diameter = 2 * CONTENT.pawnRadius;
-  const rowY = (row: number) =>
-    TILE.height - CONTENT.inset - CONTENT.pawnRadius - row * (diameter + CONTENT.pawnGap);
-  const pieces: PlacedPiece[] = [];
-  let separator: TilePieces['separator'];
-  let separatorX: number | undefined;
-  let left = CONTENT.inset;
-  let row = 0;
-  for (const slot of line) {
-    if (slot === 'separator') {
-      separatorX = left + CONTENT.pawnGap / 2;
-      left += 2 * CONTENT.pawnGap;
-      continue;
-    }
-    // A piece that starts a new row is set apart by the row already, so it needs no line.
-    if (left + diameter > TILE.width - CONTENT.inset) {
-      left = CONTENT.inset;
-      row++;
-    } else if (separatorX !== undefined) {
-      const y = rowY(row);
-      separator = {
-        from: { x: separatorX, y: y - CONTENT.pawnRadius },
-        to: { x: separatorX, y: y + CONTENT.pawnRadius },
-      };
-    }
-    separatorX = undefined;
-    pieces.push({ ...slot, centre: { x: left + CONTENT.pawnRadius, y: rowY(row) } });
-    left += diameter + CONTENT.pawnGap;
-  }
-  return separator ? { pieces, separator } : { pieces };
+): PlacedPiece[] {
+  const leftSlots = sideSlots(0, 1);
+  const engagedRows = investigators.flatMap((investigator) => {
+    const { x, y } = leftSlots.next().value;
+    const engaged = enemies.filter(({ engagedWith }) => engagedWith === investigator.id);
+    return [
+      { investigator, centre: { x, y } },
+      ...engaged.map((enemy, index) => ({
+        enemy,
+        engaged: true,
+        centre: { x: x + (index + 1) * PIECE_STEP, y },
+      })),
+    ];
+  });
+  const rightSlots = sideSlots(TILE.width, -1);
+  const loose = enemies
+    .filter(({ engagedWith }) => !investigators.some(({ id }) => id === engagedWith))
+    .map((enemy) => ({ enemy, engaged: false, centre: rightSlots.next().value }));
+  return [...engagedRows, ...loose];
 }
 
 /** Whether `point` lies on the pawn centred on `centre`: where a dragged enemy is let go to engage. */

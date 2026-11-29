@@ -101,7 +101,7 @@ describe('piecePlaces', () => {
 
     const places = piecePlaces(map!, tileCells(map!), board);
 
-    const onStudy = piecesOnTile(board.investigatorsAt(study), map!.enemies[study] ?? []).pieces;
+    const onStudy = piecesOnTile(board.investigatorsAt(study), map!.enemies[study] ?? []);
     const origin = tileOrigin({ column: 0, row: 0 });
     expect(places).toEqual([
       { piece: { investigator: alder }, location: study, centre: at(origin, onStudy[0]!.centre) },

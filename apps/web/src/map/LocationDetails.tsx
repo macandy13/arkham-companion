@@ -25,7 +25,7 @@ import { useDismiss } from '../screens/useDismiss';
 import type { ClueSpend, GameActions } from '../state/gameActions';
 import { CardPatterns } from './CardPatterns';
 import { LocationTile } from './LocationTile';
-import { TILE } from './mapLayout';
+import { drawingBox, viewBoxOf } from './mapLayout';
 import { usePlay } from '../screens/PlayContext';
 
 /**
@@ -420,7 +420,7 @@ function LocationCard({ board, location }: { board: BoardView; location: Locatio
     <svg
       role="img"
       aria-label={t('location.card', { name: location.name })}
-      viewBox={`0 0 ${TILE.width} ${TILE.height}`}
+      viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }]))}
     >
       <defs>
         <CardPatterns />

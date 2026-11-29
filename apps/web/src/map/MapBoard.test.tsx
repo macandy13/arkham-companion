@@ -598,16 +598,15 @@ describe('MapBoard', () => {
     expect(within(tile('study')).getByRole('img', { name: 'alder, their turn' })).toBeTruthy();
   });
 
-  // The Study's tile spans 0–150 across and 0–210 down. Pieces stand in a row along its bottom
-  // edge, investigators first: the first centred on (24, 186), an enemy engaged with them next on
-  // (58, 186), and an enemy engaged with no one after a line, on (70, 186). The Study's clue count
-  // sits on its clue value, centred on (127, 122). The Hallway's tile starts at x 180.
+  // The Study's tile spans 0–150 across and 0–210 down. Investigators stand down its left edge,
+  // the first centred on (0, 39), an enemy engaged with them beside it on (34, 39); the first enemy
+  // engaged with no one stands on its right edge, on (150, 39). The Study's clue count sits on its
+  // clue value, centred on (127, 122). The Hallway's tile starts at x 186.
   describe('dragging pieces', () => {
-    const firstPawn = { x: 24, y: 186 };
+    const firstPawn = { x: 0, y: 39 };
     const clueCount = { x: 127, y: 122 };
-    const enemyAlone = { x: 24, y: 186 };
-    const enemyEngagedWithAlder = { x: 58, y: 186 };
-    const enemyPastAlder = { x: 70, y: 186 };
+    const enemyAlone = { x: 150, y: 39 };
+    const enemyEngagedWithAlder = { x: 34, y: 39 };
     const bea = investigatorId('bea');
     const rats = instanceId('rats');
 
@@ -1145,7 +1144,7 @@ describe('MapBoard', () => {
         </PlayingOn>,
       );
 
-      await drag('study', 'aloof_rats', enemyPastAlder, 24, 186);
+      await drag('study', 'aloof_rats', enemyAlone, firstPawn.x, firstPawn.y);
 
       expect(table.board.enemy(rats)).toEqual({
         name: 'aloof_rats',
