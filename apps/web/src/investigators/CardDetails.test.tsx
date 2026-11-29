@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   blankLocation,
   blankTreachery,
   decisionId,
+  encounterDeck,
+  encounterDiscard,
+  encounterSetCode,
   instanceId,
   investigatorId,
   newGame,
@@ -121,6 +124,56 @@ describe('CardDetails', () => {
         hidden: true,
         name: 'Blank until the end of the turn',
       }),
+    ).toBeNull();
+  });
+
+  describe('the Adjust group of a treachery of an encounter set', () => {
+    const voices = instanceId('voices');
+    /** Dissonant Voices, of the Midnight Masks' set, in alder's threat area on alder's turn. */
+    const voicesOnAlder = () =>
+      PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withInvestigator(alder, { locationId: study })
+          .withCard(
+            voices,
+            blankTreachery('dissonant_voices', { encounterCode: encounterSetCode('masks') }),
+            threatAreaOf(alder),
+          )
+          .withTurnOf(alder),
+      );
+    const voicesDetails = (table: PlayTable) => (
+      <PlayingOn table={table}>
+        <CardDetails
+          board={table.board}
+          card={table.board.cardFace(voices)}
+          owner={table.board.investigator(alder)}
+          heldIn="threatArea"
+          onClose={() => {}}
+        />
+      </PlayingOn>
+    );
+
+    it.each([
+      { button: 'Discard dissonant_voices', pile: encounterDiscard },
+      { button: 'Shuffle into the encounter deck', pile: encounterDeck },
+    ])('puts the treachery into $pile.kind on $button', async ({ button, pile }) => {
+      const table = voicesOnAlder();
+      render(voicesDetails(table));
+
+      fireEvent.click(screen.getByRole('button', { hidden: true, name: button }));
+      await act(async () => {});
+
+      expect(table.board.cardsIn(pile).map((card) => card.name)).toEqual(['dissonant_voices']);
+      expect(table.board.cardsIn(threatAreaOf(alder))).toEqual([]);
+    });
+  });
+
+  it('offers no shuffle for frozen_in_fear, which belongs to no encounter set', () => {
+    render(fearDetailsWith(fearOnAlder(), vi.fn()));
+
+    expect(
+      screen.queryByRole('button', { hidden: true, name: 'Shuffle into the encounter deck' }),
     ).toBeNull();
   });
 });

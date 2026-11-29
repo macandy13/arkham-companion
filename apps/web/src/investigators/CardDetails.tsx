@@ -1,13 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import {
-  blankUntilTurnEnds,
-  type BoardView,
-  type CardFaceView,
-  type InvestigatorView,
-} from '@arkham/engine';
+import type { BoardView, CardFaceView, InvestigatorView } from '@arkham/engine';
 import { ActionGroup, CardActions, cardActionsOn } from '../screens/ActionRow';
 import { DetailsDialog, useDecisionHost } from '../screens/DetailsDialog';
-import { usePlay } from '../screens/PlayContext';
+import { CardAdjustments } from '../screens/CardAdjustments';
 import { useBackCloses } from '../screens/useBackCloses';
 import { TreacheryCard } from '../treacheries/TreacheryCard';
 
@@ -21,8 +16,9 @@ export type HeldIn = 'threatArea' | 'playArea';
  *   card as its picture, tapped to read it whole (`CardZoom`);
  * - whose area it lies in as the kicker, with their portrait;
  * - the card actions it offers the investigator whose turn it is (`CardActions`);
- * - for a treachery during a turn, Blank until the end of the turn in the Adjust group, as Roald Ellsworth does
- *   (`blankUntilTurnEnds`); once blank, the page says so and the card offers no actions.
+ * - for a treachery, what the players do to it by hand in an Adjust group (`CardAdjustments`):
+ *   Discard, Blank until the end of the turn, Shuffle into the encounter deck; once blank, the
+ *   page says so and the card offers no actions.
  * A card action keeps it open and shows the decision it raises in place of its page
  * (`useDecisionHost`), so a test to discard follows beside the same card. Once the card leaves
  * play the small card goes, and with it this dialog. Escape and its × close it; on a phone it is
@@ -44,10 +40,8 @@ export function CardDetails({
   const { t } = useTranslation();
   const close = useBackCloses(onClose);
   const hosted = useDecisionHost();
-  const { actions, busy } = usePlay();
   const offered = cardActionsOn(board, card.id);
-  // Roald Ellsworth blanks a treachery only during a turn, the one whose end lifts it.
-  const blankable = card.type === 'treachery' && !card.blank && board.turn !== undefined;
+  const treachery = card.type === 'treachery';
   return (
     <DetailsDialog
       board={board}
@@ -62,20 +56,14 @@ export function CardDetails({
     >
       <p>{t('cardDetails.tapToRead')}</p>
       {card.blank && <p>{t('cardDetails.blanked')}</p>}
-      {(offered.length > 0 || blankable) && (
+      {(offered.length > 0 || treachery) && (
         <footer>
           {offered.length > 0 && (
             <CardActions board={board} offered={offered} onUse={hosted.host} />
           )}
-          {blankable && (
+          {treachery && (
             <ActionGroup title={t('cardActions.adjust')}>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void actions.perform(blankUntilTurnEnds(card.id))}
-              >
-                {t('cardDetails.blank')}
-              </button>
+              <CardAdjustments board={board} card={card} />
             </ActionGroup>
           )}
         </footer>

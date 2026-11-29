@@ -618,6 +618,7 @@ export const appTexts = {
     playArea: "In {{name}}'s play area",
     tapToRead: 'Tap the card to read it.',
     blank: 'Blank until the end of the turn',
+    shuffle: 'Shuffle into the encounter deck',
     blanked: 'Its text box counts as blank until the end of the turn.',
   },
   cardDialog: {

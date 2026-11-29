@@ -74,6 +74,7 @@ type PlayerEffect = Extract<
       | 'ReleaseChaosToken'
       | 'RevealLocation'
       | 'SealChaosToken'
+      | 'ShuffleEncounterDeck'
       | 'SpawnEnemy'
       | 'SwapPlaces';
   }

@@ -630,6 +630,7 @@ export const appTexts = {
     playArea: 'Im Spielbereich von {{name}}',
     tapToRead: 'Tippe auf die Karte, um sie zu lesen.',
     blank: 'Bis zum Ende des Zuges leer',
+    shuffle: 'In das Begegnungsdeck mischen',
     blanked: 'Ihr Textkasten gilt bis zum Ende des Zuges als leer.',
   },
   cardDialog: {

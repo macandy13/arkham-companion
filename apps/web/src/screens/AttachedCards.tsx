@@ -3,19 +3,17 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import {
   attachPlayerCard,
-  blankUntilTurnEnds,
   type BoardView,
   type CardFaceView,
   type CardName,
   type CardStats,
   type InstanceId,
-  move,
 } from '@arkham/engine';
 import { attachableCards } from '@arkham/scenarios';
 import { useCardPicture } from '../catalog/cardImages';
 import { TuckedCardsContext } from './CardDialog';
+import { CardAdjustments } from './CardAdjustments';
 import { CardZoom } from './CardZoom';
-import { encounterDiscard } from '@arkham/engine';
 import { usePlay } from './PlayContext';
 
 /**
@@ -23,9 +21,9 @@ import { usePlay } from './PlayContext';
  * edge of its details, half outside the page, like cards tucked under it (ME.31b): in a card
  * dialog they go to its `TuckedCardsContext` slot, since the scrolling page would cut them off;
  * in the phone's location mode they stay in place. A card opens large to read, its picture saying
- * what it does (`CardZoom`), with Discard under it, as a Forced ability or a card says
- * (a performed `MoveCard` onto the encounter discard), and during a turn a treachery's Blank until
- * the end of the turn, as Roald Ellsworth does (`blankUntilTurnEnds`). A dashed card at the end attaches a player card the players
+ * what it does (`CardZoom`), with what the players do to it by hand under it, as a Forced ability
+ * or a card says (`CardAdjustments`: Discard; for a treachery also Blank until the end of the turn
+ * and Shuffle into the encounter deck). A dashed card at the end attaches a player card the players
  * attached at the table (`AttachCardDialog`), one of those that attach to a card of the host's
  * type (`attachableCards`). Nothing is tapped while a step is queued (`usePlay().busy`).
  */
@@ -64,28 +62,7 @@ export function AttachedCards({ board, host }: { board: BoardView; host: Instanc
       </ul>
       {zoomed && (
         <CardZoom card={zoomed} onClose={() => setZoomed(undefined)}>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              setZoomed(undefined);
-              void actions.perform(move(zoomed.id, encounterDiscard, 'top'));
-            }}
-          >
-            {t('attached.discardCard', { card: zoomed.name })}
-          </button>
-          {zoomed.type === 'treachery' && !zoomed.blank && board.turn !== undefined && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                setZoomed(undefined);
-                void actions.perform(blankUntilTurnEnds(zoomed.id));
-              }}
-            >
-              {t('cardDetails.blank')}
-            </button>
-          )}
+          <CardAdjustments board={board} card={zoomed} onDone={() => setZoomed(undefined)} />
         </CardZoom>
       )}
       {attaching && (
