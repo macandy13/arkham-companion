@@ -2,6 +2,24 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.50](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.49...arkham-companion-v0.1.50) (2026-11-29)
+
+
+### Features
+
+* **engine:** Escape the Dorms advances on its own, and the lead hands Dr. Armitage to an investigator (MC2.14) ([#1533](https://github.com/macandy13/arkham-companion/issues/1533)) ([5711a23](https://github.com/macandy13/arkham-companion/commit/5711a23310b209ec94a89d5511f38cbbf5f6a184))
+* **engine:** swap places with an enemy, as Ethereal Slip does (ME.30b) ([#1532](https://github.com/macandy13/arkham-companion/issues/1532)) ([223cff6](https://github.com/macandy13/arkham-companion/commit/223cff6a62454e8fc5ddf2dfc6d2af5dc7cd6d54))
+* **play_tester:** lookahead bot that tries each step ahead (MP.1) ([#1539](https://github.com/macandy13/arkham-companion/issues/1539)) ([a2deb44](https://github.com/macandy13/arkham-companion/commit/a2deb44c70304a3dfcc3dad9f2591ed1b9ee621f))
+* **play_tester:** tune the lookahead weights and play mostly lookahead and deck games (MP.5) ([b01cac2](https://github.com/macandy13/arkham-companion/commit/b01cac2da38f22b25fa4008e30dc5b6cc27edd6d))
+* **play_tester:** tune the lookahead weights and play mostly lookahead and deck games (MP.5) ([de22f10](https://github.com/macandy13/arkham-companion/commit/de22f10a2090ef5a159fe036efe346ca2f5666e1))
+* **scenarios:** Spreading Flames' Parley and agenda tests resolve in the app (MC2.13) ([#1531](https://github.com/macandy13/arkham-companion/issues/1531)) ([e5c136c](https://github.com/macandy13/arkham-companion/commit/e5c136c19147d3213be3945ef5bc31c8e95d1624))
+* **web:** one Adjust group for by-hand changes in the details (ME.30e) ([#1528](https://github.com/macandy13/arkham-companion/issues/1528)) ([33a80d1](https://github.com/macandy13/arkham-companion/commit/33a80d15d25380e8810b89966a39c1f93d5726cc))
+
+
+### Bug fixes
+
+* **ci:** run the PR title check on pull_request so release PRs get it ([95d044e](https://github.com/macandy13/arkham-companion/commit/95d044e76010b5da38c77b2c1fbd72d455e32020))
+
 ## [0.1.49](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.48...arkham-companion-v0.1.49) (2026-11-27)
 
 
