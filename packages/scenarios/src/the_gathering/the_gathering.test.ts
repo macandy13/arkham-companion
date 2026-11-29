@@ -31,6 +31,7 @@ import {
   standardInvestigatorCards,
   startScenario,
   stateAfter,
+  takeWounds,
 } from '@arkham/engine/test/utils';
 import {
   BURN_THE_HOUSE_DECISION,
@@ -481,20 +482,23 @@ describe('The Gathering agenda 1', () => {
   });
 
   it.each([
-    { optionId: 'discard', tankHorror: 0 },
-    { optionId: 'horror', tankHorror: 2 },
-  ])('gives tank $tankHorror horror and seeker none for $optionId', ({ optionId, tankHorror }) => {
-    const asked = stateAfter(ctx, startScenario(ctx, { playerCount: 2 }), {
-      type: 'Advance',
-      deck: 'agenda',
-    });
+    { optionId: 'discard', tankHorror: 0, taken: [] },
+    { optionId: 'horror', tankHorror: 2, taken: [takeWounds('01105#1', 'tank')] },
+  ])(
+    'gives tank $tankHorror horror and seeker none for $optionId',
+    ({ optionId, tankHorror, taken }) => {
+      const asked = stateAfter(ctx, startScenario(ctx, { playerCount: 2 }), {
+        type: 'Advance',
+        deck: 'agenda',
+      });
 
-    const state = stateAfter(ctx, asked, answer(WHATS_GOING_ON_DECISION, optionId));
+      const state = stateAfter(ctx, asked, answer(WHATS_GOING_ON_DECISION, optionId), ...taken);
 
-    expect(horrorOf(state, tank)).toBe(tankHorror);
-    expect(horrorOf(state, seeker)).toBe(0);
-    expect(state.pending).toEqual([]);
-  });
+      expect(horrorOf(state, tank)).toBe(tankHorror);
+      expect(horrorOf(state, seeker)).toBe(0);
+      expect(state.pending).toEqual([]);
+    },
+  );
 });
 
 describe('The Gathering agendas 2 and 3', () => {

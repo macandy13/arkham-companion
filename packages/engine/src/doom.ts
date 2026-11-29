@@ -36,10 +36,21 @@ export function isInPlay(state: GameState, card: CardInstance): boolean {
   }
 }
 
-/** Every card in play (`isInPlay`), in card order; `cardsWithActiveAbilities` narrows it for windows. */
-export function cardsInPlay(state: GameState): CardInstance[] {
-  return Object.values(state.cards).filter((card) => isInPlay(state, card));
+/**
+ * Every card in play (`isInPlay`), in card order; `cardsWithActiveAbilities` narrows it for windows.
+ * Kept per state: the reducer never changes a state in place, and modifiers, restrictions and
+ * every board read ask for it many times over one state.
+ */
+export function cardsInPlay(state: GameState): readonly CardInstance[] {
+  let cards = inPlayByState.get(state);
+  if (cards === undefined) {
+    cards = Object.values(state.cards).filter((card) => isInPlay(state, card));
+    inPlayByState.set(state, cards);
+  }
+  return cards;
 }
+
+const inPlayByState = new WeakMap<GameState, readonly CardInstance[]>();
 
 /**
  * Whether the card's printed abilities, modifiers and actions are active: all but an unrevealed

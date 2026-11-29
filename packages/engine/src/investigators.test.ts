@@ -16,7 +16,7 @@ import {
   placeYourClues,
   takeDamageAndHorror,
 } from './index';
-import { investigatorOf, rejectionFrom, stateAfter } from '../test/utils';
+import { answer, investigatorOf, rejectionFrom, stateAfter } from '../test/utils';
 
 const hall = instanceId('hall');
 const cellar = instanceId('cellar');
@@ -575,6 +575,82 @@ describe('TakeDamageAndHorror', () => {
       code: 'invalidWounds',
       damage,
       horror,
+    });
+  });
+});
+
+describe('damage and horror a card deals', () => {
+  const curse = instanceId('curse');
+  /** Alice in the hall, unhurt: health 5, sanity 5. */
+  const { context, state } = hallCellarAttic
+    .withInvestigator(alice, {
+      locationId: hall,
+      health: { max: 5, damage: 0 },
+      sanity: { max: 5, horror: 0 },
+    })
+    .start();
+  /** The curse's revelation deals alice 2 damage and 1 horror, `direct` or not. */
+  const curseDeals = (wounds: { direct?: true } = {}): Command => ({
+    ...takeDamageAndHorror({ damage: 2, horror: 1 }, alice),
+    ...wounds,
+    source: { cardId: curse, window: 'revealed' },
+  });
+
+  it('asks alice first, starting from 2 damage and 1 horror, as her assets may take some', () => {
+    const asked = stateAfter(context, state, curseDeals());
+
+    expect(asked.pending).toMatchObject([
+      {
+        id: 'wounds:curse:alice',
+        subject: curse,
+        decider: { kind: 'investigator', investigatorId: alice },
+        options: [
+          {
+            id: 'take',
+            amounts: {
+              damage: { default: 2, min: 0, max: 2 },
+              horror: { default: 1, min: 0, max: 1 },
+            },
+          },
+        ],
+      },
+    ]);
+    expect(investigatorOf(asked, alice)).toMatchObject({
+      health: { damage: 0 },
+      sanity: { horror: 0 },
+    });
+  });
+
+  it.each([
+    { left: 'all of it', amounts: { damage: 2, horror: 1 }, damage: 2, horror: 1 },
+    {
+      left: '1 damage, as an ally takes the other and the horror',
+      amounts: { damage: 1, horror: 0 },
+      damage: 1,
+      horror: 0,
+    },
+    {
+      left: 'nothing, as her assets take it all',
+      amounts: { damage: 0, horror: 0 },
+      damage: 0,
+      horror: 0,
+    },
+  ])('places on alice what she leaves on herself: $left', ({ amounts, damage, horror }) => {
+    const asked = stateAfter(context, state, curseDeals());
+
+    const after = stateAfter(context, asked, { ...answer('wounds:curse:alice', 'take'), amounts });
+
+    expect(after.pending).toEqual([]);
+    expect(investigatorOf(after, alice)).toMatchObject({ health: { damage }, sanity: { horror } });
+  });
+
+  it('places direct damage and horror on alice at once', () => {
+    const after = stateAfter(context, state, curseDeals({ direct: true }));
+
+    expect(after.pending).toEqual([]);
+    expect(investigatorOf(after, alice)).toMatchObject({
+      health: { damage: 2 },
+      sanity: { horror: 1 },
     });
   });
 });

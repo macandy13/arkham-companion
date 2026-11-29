@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  direct,
   atEndOfTurn,
   blankLocation,
   blankTreachery,
@@ -216,7 +217,7 @@ describe('the end of a turn at a location', () => {
     ({ investigator, horror }) => {
       const crypt = instanceId('crypt');
       /** "When you end your turn at this location: take 1 horror" (Flooded Crypt). */
-      const cryptCard = blankLocation('crypt', { abilities: [atEndOfTurn(takeHorror(1))] });
+      const cryptCard = blankLocation('crypt', { abilities: [atEndOfTurn(direct(takeHorror(1)))] });
       const { context, state } = newGame()
         .withLocation(hall, blankLocation('hall'))
         .withLocation(crypt, cryptCard)

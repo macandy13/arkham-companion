@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  direct,
   blankAgenda,
   blankLocation,
   blankTreachery,
@@ -120,7 +121,7 @@ describe('changeNotices', () => {
     const { context, state } = hallTable
       .withCard(
         rottingTreachery,
-        blankTreachery('rotting_treachery', { abilities: [whenRevealed(takeHorror(1))] }),
+        blankTreachery('rotting_treachery', { abilities: [whenRevealed(direct(takeHorror(1)))] }),
         encounterDeck,
       )
       .start();
@@ -229,7 +230,7 @@ describe('changeNotices', () => {
     const { context, state } = newGame()
       .withLocation(
         hall,
-        blankLocation('scary_hall', { actions: [{ effects: [takeHorror(1)] }] }),
+        blankLocation('scary_hall', { actions: [{ effects: [direct(takeHorror(1))] }] }),
         {
           revealed: true,
         },
