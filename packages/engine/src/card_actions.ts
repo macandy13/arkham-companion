@@ -1,4 +1,5 @@
-import { hasActiveAbilities, isBlank } from './doom';
+import { hasActiveAbilities } from './doom';
+import { isBlank } from './lookup';
 import { assertNever } from '@arkham/util';
 import {
   advanceAct,

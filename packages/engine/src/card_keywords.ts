@@ -1,7 +1,7 @@
 import { includesAny, unique } from '@arkham/util';
 import { cardStats, type EngineContext } from './cards';
-import { cardsInPlay, hasActiveAbilities, isBlank } from './doom';
-import { traitsOf } from './lookup';
+import { cardsInPlay, hasActiveAbilities } from './doom';
+import { isBlank, traitsOf } from './lookup';
 import type { Keyword, KeywordName } from './keywords';
 import { namesCard } from './scopes';
 import type { CardInstance, GameState } from './state';

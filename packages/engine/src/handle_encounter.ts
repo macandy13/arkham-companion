@@ -1,7 +1,7 @@
 import { asArray } from '@arkham/util';
 import { cardStats, type CardStats, type EngineContext } from './cards';
 import type { BlankCard, DrawCard, DrawWeakness, GainSurge, ResolveRevelation } from './commands';
-import { isBlank, isInPlay } from './doom';
+import { isInPlay } from './doom';
 import type {
   CardBlanked,
   CardFlipped,
@@ -16,7 +16,14 @@ import type {
 import { decisionId, type InstanceId, type InvestigatorId } from './ids';
 import { activeInvestigator, isActiveInvestigator, findInvestigator } from './investigators';
 import { hasKeyword } from './keywords';
-import { cardsInZone, matchesStats, newCardId, requireCard, type CardFilter } from './lookup';
+import {
+  cardsInZone,
+  isBlank,
+  matchesStats,
+  newCardId,
+  requireCard,
+  type CardFilter,
+} from './lookup';
 import { cardMoved } from './placement';
 import { discardPileOf } from './player_cards';
 import { spawnEvents } from './spawn';

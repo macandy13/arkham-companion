@@ -4,8 +4,6 @@ import { confirmOptions, requestDecision } from './decisions';
 import { decisionId } from './ids';
 import { activeInvestigators } from './investigators';
 import { currentCard, isBlank } from './lookup';
-
-export { isBlank };
 import type { CardInstance, GameState } from './state';
 
 /**

@@ -35,7 +35,7 @@ import {
 import { dependsOnMargin, sameDecider } from './decisions';
 import { optionName } from './describe_decision';
 import type { Command } from './commands';
-import { agendaThreshold, doomInPlay, isBlank, isInPlay } from './doom';
+import { agendaThreshold, doomInPlay, isInPlay } from './doom';
 import { changesGameState, handle } from './handle';
 import { enemyHealth, isEngagedWith } from './enemies';
 import type { Keyword } from './keywords';
@@ -71,6 +71,7 @@ import {
   cardsOfType,
   currentCard,
   locationOfCard,
+  isBlank,
   requireCard,
   traitsOf,
 } from './lookup';
@@ -1106,7 +1107,7 @@ export class BoardView {
       fight: effectiveValue(this.ctx, this.state, card, 'fight'),
       evade: effectiveValue(this.ctx, this.state, card, 'evade'),
       attack: { damage, horror },
-      traits: stats.traits,
+      traits: traitsOf(this.ctx, this.state, card),
       keywords: cardKeywords(this.ctx, this.state, card),
       ...(victory === undefined ? {} : { victory }),
     };

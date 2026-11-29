@@ -1,7 +1,8 @@
 import { assertNever, shallowEqual, sum, withoutKey } from '@arkham/util';
 import { cardStats, comparableName, resolveAmount, type EngineContext } from '../cards';
 import type { Command, ResolveEffect, TestSkill } from '../commands';
-import { cardsInPlay, isBlank } from '../doom';
+import { cardsInPlay } from '../doom';
+import { isBlank } from '../lookup';
 import { cardOptionLabels } from '../decisions';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from '../ids';
 import { distance, neighbours } from '../board';
