@@ -7,6 +7,7 @@ import {
 } from './fixtures/saved_games';
 import { startQuickGame } from './fixtures/wizard';
 import { dragTo } from './fixtures/drag';
+import { takeTheWounds } from './fixtures/wounds';
 
 // Journey: read the map – the one location a new game starts with, then a game further on whose
 // map has several locations and the connections between them, zoomed in, panned and fitted again.
@@ -83,6 +84,7 @@ test('move on the map', async ({ page }) => {
 
   await test.step('Drag Roland Banks to the Attic, which connects to the Hallway', async () => {
     await dragTo(page, room('Hallway').getByRole('img', { name: 'Roland Banks' }), room('Attic'));
+    await takeTheWounds(page, 'Attic');
     await expect(room('Attic').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
     await expect(room('Hallway').getByRole('img', { name: 'Roland Banks' })).toBeHidden();
   });
@@ -197,6 +199,7 @@ test('move and take a clue from the location details', async ({ page }) => {
     await room('Attic').click();
     await expect(details('Attic')).toContainText('Unrevealed');
     await details('Attic').getByRole('button', { name: 'Move here · 1 action' }).click();
+    await takeTheWounds(page, 'Attic');
     await expect(room('Attic').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
     await expect(room('Attic').getByRole('img', { name: /^Shroud/ })).toBeVisible();
   });

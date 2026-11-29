@@ -1,5 +1,6 @@
 import { expect, test } from './fixtures/test';
 import { dragTo } from './fixtures/drag';
+import { takeTheWounds } from './fixtures/wounds';
 import {
   ghoulPriestInCellarExport,
   houseOpenedExport,
@@ -241,6 +242,7 @@ test('move an investigator by a card effect to any location', async ({ page }) =
   await test.step('Move him by card effect to the Attic', async () => {
     await moveRolandByCard();
     await house.getByRole('group', { name: 'Attic' }).click();
+    await takeTheWounds(page, 'Attic');
     await expect(
       house.getByRole('group', { name: 'Attic' }).getByRole('img', { name: 'Roland Banks' }),
     ).toBeVisible();
@@ -271,6 +273,7 @@ test('investigate another location by a card effect', async ({ page }) => {
       .click();
     await page.getByRole('button', { name: 'Move by card effect' }).click();
     await room('Attic').click();
+    await takeTheWounds(page, 'Attic');
     await expect(room('Attic').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
   });
 
