@@ -166,7 +166,6 @@ const jpg = 'jpg';
  * - the codex entries (each suspect's and the Servant of Flame's), read from the campaign guide:
  *   the suspects' reactions show theirs as a by-hand notice, their Parley actions stay with the
  *   players
- * - the Elusive keyword (Servant of Flame, Sgt. Earl Monroe, Bat Horror; MC2.15)
  * - the Mark of Elokoss each investigator draws as Arkham Alive advances goes into their deck
  * - Mark of Elokoss' damage as its holder's turn ends (assigned to an asset if able)
  * - the Arkham locations' reactions and actions other than First Bank of Arkham's resource,
@@ -252,7 +251,7 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     horror: 2,
     victory: 1,
     unique: true,
-    keywords: [{ name: 'hunter' }, { name: 'retaliate' }],
+    keywords: [{ name: 'hunter' }, { name: 'retaliate' }, { name: 'elusive' }],
   }),
   enemy({
     code: codes.davidRenfield,
@@ -314,6 +313,7 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     horror: 1,
     victory: 1,
     unique: true,
+    keywords: [{ name: 'elusive' }],
   }),
   enemy({
     code: codes.abigailForeman,
@@ -627,7 +627,7 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     damage: 1,
     horror: 1,
     quantity: 2,
-    keywords: [{ name: 'hunter' }],
+    keywords: [{ name: 'hunter' }, { name: 'elusive' }],
   }),
   treachery({
     code: '12163',

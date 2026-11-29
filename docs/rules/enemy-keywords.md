@@ -3,11 +3,11 @@
 Card rulings: [Children of Blood](cards/children-of-blood.md) (Predator).
 
 - [Massive](https://arkhamdb.com/rules#Massive): when ready it counts as engaged with every investigator at its location, but it never sits in a threat area and doesn't follow investigators who move away.
-  Test: [`packages/engine/src/enemies.test.ts › engagement commands › rejects engaging a massive enemy, which already counts as engaged with everyone at its location`](../../packages/engine/src/enemies.test.ts#L538)
+  Test: [`packages/engine/src/enemies.test.ts › engagement commands › rejects engaging a massive enemy, which already counts as engaged with everyone at its location`](../../packages/engine/src/enemies.test.ts#L540)
   Test: [`packages/engine/src/enemy_effects.test.ts › a card effect that makes an enemy engage you › leaves a massive ghoul where it is`](../../packages/engine/src/enemy_effects.test.ts#L295)
   Test: [`packages/engine/src/skill_tests.test.ts › Fight › can attack a massive aloof enemy, which counts as engaged with everyone at its location`](../../packages/engine/src/skill_tests.test.ts#L488)
   - In the enemy phase it attacks each of them in an order the lead investigator picks, and exhausts after the last attack.
-    Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › includes a ready massive enemy for every investigator at its location`](../../packages/engine/src/enemies.test.ts#L1080)
+    Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › includes a ready massive enemy for every investigator at its location`](../../packages/engine/src/enemies.test.ts#L1185)
     Test: [`packages/engine/src/phases.test.ts › enemy phase › exhausts a massive enemy only after it attacked everyone at its location`](../../packages/engine/src/phases.test.ts#L465)
   - When exhausted it is engaged with nobody.
   - Its attack of opportunity only hits the investigator who provoked it.
@@ -30,6 +30,8 @@ Card rulings: [Children of Blood](cards/children-of-blood.md) (Predator).
 - [Elusive](https://arkhamdb.com/rules#Elusive) (also on Core Set (2026) cards, e.g. Bat Horror): after it attacks or is attacked while ready, it disengages, moves to a connecting location (without investigators if possible) and exhausts.
   Test: [`packages/engine/src/elusive.test.ts › an elusive enemy after it attacks or is attacked › retreats after it attacks`](../../packages/engine/src/elusive.test.ts#L198)
   Test: [`packages/engine/src/elusive.test.ts › RetreatEnemy › moves to the connecting location without investigators, disengaged and exhausted`](../../packages/engine/src/elusive.test.ts#L43)
+  - In Smoke and Mirrors the Servant of Flame, Sgt. Earl Monroe and the Bat Horror are elusive.
+    Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the elusive enemies › alice hits $name, engaged with her in Northside: it moves to the empty Southside and exhausts`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L903)
   - It retreats after the attack resolves, whether or not it was engaged with the attacker. "Is attacked" means a fight against it, hit or miss; a hit that defeats it leaves nothing to retreat. On a miss a retaliate enemy attacks first and retreats after that attack, or right away when the players cancel it.
     Test: [`packages/engine/src/elusive.test.ts › an elusive enemy after it attacks or is attacked › stays defeated when the hit defeats it`](../../packages/engine/src/elusive.test.ts#L154)
     Test: [`packages/engine/src/elusive.test.ts › an elusive enemy after it attacks or is attacked › retaliates on a miss first, then retreats after that attack`](../../packages/engine/src/elusive.test.ts#L165)
