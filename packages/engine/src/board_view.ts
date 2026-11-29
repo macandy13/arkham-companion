@@ -339,6 +339,8 @@ export interface EnemyStatsView {
 export interface CardFaceView {
   /** The card in play, to act on it (`BoardView.cardActions` by `cardId`). */
   id: InstanceId;
+  /** Its card code (`CardStats.code`), by which the screen looks up the text it prints in the card catalog. */
+  code: CardCode;
   name: CardName;
   type: CardType;
   traits: readonly Trait[];
@@ -1305,6 +1307,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
   const { typeCode, imageSrc, backImageSrc, encounterCode } = cardStats(ctx.cards, card.code);
   return {
     id: card.id,
+    code: card.code,
     name: cardNameOf(ctx, card),
     type: typeCode,
     traits: traitsOf(ctx, state, card),

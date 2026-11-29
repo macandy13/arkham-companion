@@ -59,7 +59,7 @@ describe('loadCatalog', () => {
     );
 
     expect(second).toEqual(first);
-    expect(requests).toContain('https://arkhamdb.com/api/public/cards/ v1');
+    expect(requests).toContain('https://arkhamdb.com/api/public/cards/?encounter=1 v1');
   });
 
   it.each([
@@ -72,7 +72,7 @@ describe('loadCatalog', () => {
 
     const refreshed = await loadCatalog(store, 'en', respondingWith(okCards('v1'), requests));
 
-    expect(requests).toContain('https://arkhamdb.com/api/public/cards/');
+    expect(requests).toContain('https://arkhamdb.com/api/public/cards/?encounter=1');
     expect(refreshed.format).toBe(CATALOG_FORMAT);
   });
 

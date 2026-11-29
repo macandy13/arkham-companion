@@ -180,6 +180,25 @@ test('Obscuring Fog attached to the Hallway, its card peeking out at the tile’
   );
 });
 
+test('Obscuring Fog read from the Hallway’s details, its game text printed on its card', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Fog in the Hallway', fogOnHallwayExport('Fog in the Hallway'));
+  await page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Hallway' }).click();
+  // A dialog on a tablet, the location mode in place of the map on a phone.
+  const details = page
+    .getByRole('dialog', { name: 'Hallway' })
+    .or(page.getByRole('region', { name: 'Hallway' }));
+
+  await details.getByRole('button', { name: 'Read Obscuring Fog' }).click();
+
+  await expect(
+    page
+      .getByRole('dialog', { name: 'Obscuring Fog' })
+      .getByText('Mock text for the screenshots, not the printed card.'),
+  ).toBeVisible();
+});
+
 test('the house map in the Night and brass card style', async ({ page }) => {
   await page.goto('/#/settings');
   await page.getByLabel('Card style').selectOption('Night and brass');
