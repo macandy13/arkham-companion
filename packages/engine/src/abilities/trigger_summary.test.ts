@@ -83,6 +83,10 @@ describe('triggerSummary', () => {
       card: 'an effect a chip cannot say',
       ability: afterTest('investigate', 'pass', gainResources(1)),
     },
+    {
+      card: 'horror at the end of the round, which names nobody',
+      ability: atEndOfRound(takeHorror(1)),
+    },
     { card: 'direct horror', ability: afterTest('investigate', 'fail', direct(takeHorror(1))) },
     {
       card: 'horror for the lead investigator',

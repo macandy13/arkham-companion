@@ -52,7 +52,7 @@ export function triggerSummary(ability: Ability): TriggerSummary | undefined {
     return undefined;
   }
   const when = triggerWhen(ability.window);
-  const then = ability.effects.map(triggerResult);
+  const then = when ? ability.effects.map((effect) => triggerResult(effect, when)) : [];
   if (!when || then.length === 0 || !then.every((result) => result !== undefined)) {
     return undefined;
   }
@@ -70,15 +70,18 @@ function triggerWhen(window: Ability['window']): TriggerWhen | undefined {
   }
 }
 
-function triggerResult(effect: AbilityEffect): TriggerResult | undefined {
+function triggerResult(effect: AbilityEffect, when: TriggerWhen): TriggerResult | undefined {
   switch (effect.type) {
     case 'MoveCard':
       return isSelf(effect.cardId) && effect.to.kind === 'encounterDiscard'
         ? { kind: 'discardSelf' }
         : undefined;
-    // The chip has no room for who else takes them or that they are direct.
+    // The chip has no room for who else takes them or that they are direct, and the round's end
+    // names no investigator to take them.
     case 'TakeDamageAndHorror':
-      return effect.investigatorId.ref === 'windowInvestigator' && !effect.direct
+      return when.on === 'tested' &&
+        effect.investigatorId.ref === 'windowInvestigator' &&
+        !effect.direct
         ? { kind: 'wounds', damage: effect.damage, horror: effect.horror }
         : undefined;
     case 'MoveTokens':
