@@ -100,6 +100,7 @@ export const MIDNIGHT_MASKS_CODES = {
   victoriaDevereux: cardCode('01140'),
   ruthTurner: cardCode('01141'),
   acolyte: cardCode('01169'),
+  lockedDoor: cardCode('01174'),
 } as const;
 
 /**
@@ -547,7 +548,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     ],
   }),
   treachery({
-    code: '01174',
+    code: MIDNIGHT_MASKS_CODES.lockedDoor,
     name: 'Locked Door',
     set: sets.lockedDoors,
     traits: ['Obstacle'],

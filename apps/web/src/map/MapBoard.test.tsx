@@ -333,6 +333,13 @@ describe('MapBoard', () => {
               modifiers: [{ value: 'actionCost', of: 'host', actions: ['enter', 'leave'], by: 1 }],
             }),
             attachedTo(study),
+          )
+          .withCard(
+            instanceId('locked_door'),
+            blankTreachery('locked_door', {
+              restrictions: [{ cannot: 'investigate', of: 'host' }],
+            }),
+            attachedTo(study),
           ),
       );
       render(
@@ -348,7 +355,11 @@ describe('MapBoard', () => {
             .queryAllByRole('img')
             .map((chip) => chip.ariaLabel),
         );
-      expect(slips).toEqual([['Shroud +2'], ['Enter and Leave: 1 more action']]);
+      expect(slips).toEqual([
+        ['Shroud +2'],
+        ['Enter and Leave: 1 more action'],
+        ['Can’t be investigated'],
+      ]);
     });
   });
 

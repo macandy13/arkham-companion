@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { CardValue, HostChange, LocationAction } from '@arkham/engine';
+import type { CardValue, HostChange, HostRestriction, LocationAction } from '@arkham/engine';
 import '../catalog/card_text.css';
 import { signed } from '../tokens/tokenValue';
 
@@ -20,10 +20,23 @@ const ACTION_SYMBOL = {
   investigate: 'intellect',
 } as const satisfies Record<LocationAction, string>;
 
+/** The symbol each "cannot" crosses out on its chip. */
+const CANNOT_SYMBOL = {
+  moveInto: 'enter',
+  investigate: 'intellect',
+  enemiesMoveInto: 'enemy',
+  ready: 'ready',
+  placeDoom: 'doom',
+  damaged: 'damage',
+  move: 'move',
+  attackOfOpportunity: 'combat',
+} as const satisfies Record<HostRestriction['cannot'], string>;
+
 /**
  * What an attached card changes on its host (`CardFaceView.hostChanges`), one chip each in a
  * language-free icon set: the value's symbol and the signed change (shroud +2), or the actions'
- * symbols, the action symbol and the extra actions (investigate, action +1). Each chip is one
+ * symbols, the action symbol and the extra actions (investigate, action +1), or what it forbids
+ * as that symbol crossed out (can't be investigated). Each chip is one
  * picture named in words for screen readers, so its glyphs stay out of the reading.
  */
 export function HostChanges({ changes }: { changes: readonly HostChange[] | undefined }) {
@@ -53,7 +66,9 @@ export function HostChanges({ changes }: { changes: readonly HostChange[] | unde
                 key={`cost-${change.actions.join('-')}`}
                 role="img"
                 aria-label={t('attached.changes.actionCost', {
-                  actions: new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(
+                  actions: listOf(
+                    i18n.language,
+                    'conjunction',
                     change.actions.map((action) => t(`attached.changes.actions.${action}`)),
                   ),
                   count: change.by,
@@ -66,8 +81,29 @@ export function HostChanges({ changes }: { changes: readonly HostChange[] | unde
                 {signed(change.by)}
               </span>
             );
+          case 'cannot':
+            return (
+              <span
+                key={`cannot-${change.cannot}`}
+                role="img"
+                data-cannot
+                aria-label={
+                  change.exceptTraits
+                    ? t('attached.changes.cannot.enemiesMoveIntoExcept', {
+                        traits: listOf(i18n.language, 'disjunction', change.exceptTraits),
+                      })
+                    : t(`attached.changes.cannot.${change.cannot}`)
+                }
+              >
+                <span data-symbol={CANNOT_SYMBOL[change.cannot]} />
+              </span>
+            );
         }
       })}
     </span>
   );
+}
+
+function listOf(language: string, type: Intl.ListFormatType, items: readonly string[]): string {
+  return new Intl.ListFormat(language, { type }).format(items);
 }

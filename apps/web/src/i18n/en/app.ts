@@ -685,6 +685,17 @@ export const appTexts = {
       actionCost_one: '{{actions}}: {{count}} more action',
       actionCost_other: '{{actions}}: {{count}} more actions',
       actions: { enter: 'Enter', leave: 'Leave', investigate: 'Investigate' },
+      cannot: {
+        moveInto: 'Can’t be entered',
+        investigate: 'Can’t be investigated',
+        enemiesMoveInto: 'Enemies can’t move in',
+        enemiesMoveIntoExcept: 'Enemies can’t move in, except {{traits}} ones',
+        ready: 'Can’t ready',
+        placeDoom: 'No doom can be placed on it',
+        damaged: 'Can’t be damaged',
+        move: 'Can’t move',
+        attackOfOpportunity: 'Makes no attacks of opportunity',
+      },
     },
   },
   cardZoom: {

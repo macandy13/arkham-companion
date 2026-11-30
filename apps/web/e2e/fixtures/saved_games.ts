@@ -542,6 +542,30 @@ export function midnightMasksStartedExport(title: string): Buffer {
 }
 
 /**
+ * Like `midnightMasksStartedExport`, but a Locked Door is attached to Rivertown by hand, so
+ * Rivertown's tile has its slip with the chip that crosses out investigating.
+ */
+export function lockedDoorOnRivertownExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(theMidnightMasksCards, [investigatorCardStats(roland)]),
+      scenario: theMidnightMasks,
+    },
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 3 },
+  );
+  table.nextPhase();
+  table.play({
+    type: 'ManualAdjust',
+    adjustment: {
+      kind: 'moveCard',
+      cardId: cardIn(table, MIDNIGHT_MASKS_CODES.lockedDoor),
+      to: { kind: 'attachedTo', hostId: cardIn(table, MIDNIGHT_MASKS_CODES.rivertown) },
+    },
+  });
+  return exportOf(title, table, 'locked_door_on_rivertown');
+}
+
+/**
  * An export file of a solo game of The Devourer Below titled `title`, started from the catalog's
  * card data: on Roland Banks' first turn they move from the Main Path into the Arkham Woods
  * (Tangled Thicket), one of the four woods seed 3 sets out, which reveals it, so its double slash

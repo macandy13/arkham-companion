@@ -2,7 +2,14 @@ import { includesAny, withoutEmptyLists } from '@arkham/util';
 import { cardStats, type EngineContext, type Trait } from './cards';
 import { cardsInPlay } from './doom';
 import type { InvestigatorId } from './ids';
-import { cardsInZones, isBlank, locationOfCard, traitsOf, type CardFilter } from './lookup';
+import {
+  cardsInZones,
+  isBlank,
+  locationOfCard,
+  requireCard,
+  traitsOf,
+  type CardFilter,
+} from './lookup';
 import { binds, namesCard, type CardScope, type InvestigatorScope } from './scopes';
 import type { CardInstance, GameState } from './state';
 
@@ -239,6 +246,34 @@ export function isEnemyRestricted(
           (restriction.atLocationWith === undefined ||
             isAtLocationWith(ctx, state, enemy, restriction.atLocationWith)),
       ),
+  );
+}
+
+/**
+ * A "cannot" an attached card puts on the card it is attached to (`hostRestrictions`): a location
+ * that cannot be entered or investigated, one closed to enemies, or an enemy that cannot ready.
+ */
+export type HostRestriction =
+  LocationCardRestriction | EnemyLocationRestriction | EnemyCardRestriction;
+
+/**
+ * The "cannot" abilities of `attached` that hold for the card it is attached to now, in the order
+ * its card lists them: Locked Door's `investigate`, Handcuffs' `ready` on a non-Elite enemy (not
+ * on an Elite one, which `exceptTraits` spares). A restriction that only names enemies elsewhere
+ * (`eachEnemy`) is left out. The board's chips read it (`CardFaceView.hostChanges`).
+ */
+export function hostRestrictions(
+  ctx: EngineContext,
+  state: GameState,
+  attached: CardInstance,
+): readonly HostRestriction[] {
+  if (attached.zone.kind !== 'attachedTo') return [];
+  const hostTraits = traitsOf(ctx, state, requireCard(state.cards, attached.zone.hostId));
+  return activeRestrictions(ctx, state, attached).filter(
+    (restriction): restriction is HostRestriction =>
+      'of' in restriction &&
+      restriction.of === 'host' &&
+      !(isEnemyCardRestriction(restriction) && includesAny(hostTraits, restriction.exceptTraits)),
   );
 }
 

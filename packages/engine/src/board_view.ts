@@ -101,10 +101,12 @@ import {
 import { CommandRejected } from './rejection';
 import {
   forbiddenFor,
+  hostRestrictions,
   isRestricted,
   lastingRestrictionsOf,
   LOCATION_RESTRICTIONS,
   type Forbidden,
+  type HostRestriction,
   type InvestigatorRestriction,
   type LocationRestriction,
 } from './restrictions';
@@ -386,10 +388,14 @@ export interface CardFaceView {
  * more or less than the shroud disc and the action costs count:
  * - `value`: a printed value raised or lowered (Obscuring Fog: shroud +2).
  * - `actionCost`: actions aimed at the host that cost more (Arcane Lock: enter and leave +1).
+ * - `cannot`: a "cannot" that holds for the host (`hostRestrictions`, the same restrictions the
+ *   handlers check): Locked Door's `investigate`, Barricade's `enemiesMoveInto` with the traits it
+ *   spares, Handcuffs' `ready`.
  */
 export type HostChange =
   | { kind: 'value'; value: CardValue; by: number }
-  | { kind: 'actionCost'; actions: readonly LocationAction[]; by: number };
+  | { kind: 'actionCost'; actions: readonly LocationAction[]; by: number }
+  | { kind: 'cannot'; cannot: HostRestriction['cannot']; exceptTraits?: readonly Trait[] };
 
 /** The tokens on a card by kind (`BoardView.tokensOn`), each kind left out while there is none. */
 export type CardTokens = Readonly<Partial<Record<TokenKind, number>>>;
@@ -1378,7 +1384,14 @@ function hostChangesOf(
 ): readonly HostChange[] {
   if (card.zone.kind !== 'attachedTo') return [];
   const host = requireCard(state.cards, card.zone.hostId);
-  return modifiersOn(ctx, state, { kind: 'card', card: host }).flatMap(
+  const restrictions = hostRestrictions(ctx, state, card).map((restriction): HostChange => ({
+    kind: 'cannot',
+    cannot: restriction.cannot,
+    ...(restriction.cannot === 'enemiesMoveInto'
+      ? listIfAny('exceptTraits', restriction.exceptTraits ?? [])
+      : {}),
+  }));
+  const changes = modifiersOn(ctx, state, { kind: 'card', card: host }).flatMap(
     ({ source, modifier }): HostChange[] => {
       if (source.id !== card.id) return [];
       switch (modifier.value) {
@@ -1401,6 +1414,7 @@ function hostChangesOf(
       }
     },
   );
+  return [...changes, ...restrictions];
 }
 
 function nameOfId(

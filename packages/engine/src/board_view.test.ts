@@ -2141,6 +2141,59 @@ describe('hostChanges', () => {
     },
   );
 
+  it.each([
+    {
+      card: 'locked_door',
+      restrictions: [{ cannot: 'investigate', of: 'host' }],
+      hostChanges: [{ kind: 'cannot', cannot: 'investigate' }],
+    },
+    {
+      card: 'barricade',
+      restrictions: [{ cannot: 'enemiesMoveInto', of: 'host', exceptTraits: [trait('Elite')] }],
+      hostChanges: [{ kind: 'cannot', cannot: 'enemiesMoveInto', exceptTraits: ['Elite'] }],
+    },
+  ] as const)(
+    'says what $card attached to the study forbids there',
+    ({ card, restrictions, hostChanges }) => {
+      const { context, state } = newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(instanceId(card), blankTreachery(card, { restrictions }), attachedTo(study))
+        .start();
+
+      expect(boardView(context, state).cardFace(instanceId(card)).hostChanges).toEqual(hostChanges);
+    },
+  );
+
+  it.each([
+    {
+      enemy: 'ghoul',
+      traits: [trait('Ghoul')],
+      hostChanges: [{ kind: 'cannot', cannot: 'ready' }],
+    },
+    { enemy: 'ghoul_priest', traits: [trait('Elite')], hostChanges: undefined },
+  ])(
+    'says handcuffs keep the non-Elite $enemy from readying, and spare an Elite one',
+    ({ enemy, traits, hostChanges }) => {
+      const { context, state } = newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(instanceId(enemy), blankEnemy(enemy, { traits }), engagedWith(alice))
+        .withCard(
+          instanceId('handcuffs'),
+          blankAsset('handcuffs', {
+            restrictions: [{ cannot: 'ready', of: 'host', exceptTraits: [trait('Elite')] }],
+          }),
+          attachedTo(instanceId(enemy)),
+        )
+        .start();
+
+      expect(boardView(context, state).cardFace(instanceId('handcuffs')).hostChanges).toEqual(
+        hostChanges,
+      );
+    },
+  );
+
   it('says what a card attached to an enemy changes on its fight', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'), { revealed: true })

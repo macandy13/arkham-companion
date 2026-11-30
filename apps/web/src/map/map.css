@@ -558,6 +558,44 @@
   --symbol: url('./icons/leave.svg');
 }
 
+#map svg [data-part='chips'] [data-symbol='enemy'] {
+  --symbol: url('./icons/enemy.svg');
+}
+
+#map svg [data-part='chips'] [data-symbol='ready'] {
+  --symbol: url('./icons/ready.svg');
+}
+
+#map svg [data-part='chips'] [data-symbol='move'] {
+  --symbol: url('./icons/move.svg');
+}
+
+#map svg [data-part='chips'] [data-symbol='doom'] {
+  --symbol: url('../tokens/glyphs/doom.svg');
+}
+
+#map svg [data-part='chips'] [data-symbol='damage'] {
+  --symbol: url('../tokens/glyphs/damage.svg');
+}
+
+/* A "cannot" chip strikes its symbol through, corner to corner, in the danger colour. */
+#map svg [data-part='attached'] [data-part='chips'] > [data-cannot] {
+  position: relative;
+}
+
+#map svg [data-part='attached'] [data-part='chips'] > [data-cannot]::after {
+  content: '';
+  position: absolute;
+  inset: var(--border-width) var(--card-slip-chip-padding);
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - var(--border-width)),
+    var(--color-danger) calc(50% - var(--border-width)),
+    var(--color-danger) calc(50% + var(--border-width)),
+    transparent calc(50% + var(--border-width))
+  );
+}
+
 /* The + after the last slip: no card, so no bar, just a small round button at the stack's end. */
 #map svg [data-part='attached'] > li[data-part='attach'] {
   display: flex;
