@@ -1,27 +1,21 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { investigatorAt } from '../investigators/dropTarget';
-import { enemyAt, locationAt } from '../map/dropTarget';
-import { overHeaderCard } from './headerDropTarget';
 import { GameToken, type GameTokenKind } from '../tokens/GameToken';
 import { TokenGhost } from './TokenGhost';
 import { useTokenDrag, type TokenDragHandlers } from './useTokenDrag';
-import { adjustStat, dealDamageTo, placeDoomOnAgenda } from '@arkham/engine';
+import { dropFromPool, tokenTargetAt } from '../tokens/tokenDrop';
 import { usePlay } from './PlayContext';
 import type { HeaderCardKind } from './useDetailView';
 
 /**
  * The token pool in the header's top right corner (M3.11c): a doom, a clue, a damage, a horror and
  * a resource token, the supply on the table that card effects take tokens from and that tokens
- * taken off go back to. A token dragged off it is placed where it is dropped, as a card effect
- * places it, one step a drop:
- * - doom on a location or an enemy (`adjustTokens`, `MoveTokens`) or on the agenda (`placeDoom`),
- *   so it counts towards the threshold;
- * - a clue on a location (`adjustTokens`), as a card adds one there;
- * - damage on an enemy (`damageEnemy`), which defeats it at its health, or on an investigator's
- *   card (`adjust`, which takes it by rule); an enemy in their threat area is found first, since
- *   its card lies on theirs;
- * - horror on an investigator's card, which they take (`adjust`), and a resource, which they gain.
+ * taken off go back to. Any of them dragged off it lands on any card in play it is dropped on
+ * (MH.1c, `tokenTargetAt`), as a card effect places it (`dropFromPool`), one step a drop: on a
+ * location, an enemy, the agenda, the act, a treachery or a controlled card it is placed there,
+ * damage on an enemy is dealt to it, and on an investigator's panel damage and horror are taken
+ * and a clue or resource gained. An enemy or small card in a threat area is found before the
+ * panel it lies on.
  * The pool is also a drop target (`data-pool`): the map gives back a token dropped on it
  * (`overTokenPool`). Not drag sources while a step is queued. A phone's compact header shows it
  * small at its right end, too small to drag from: there a tap anywhere on it calls `onOpen` with
@@ -29,38 +23,14 @@ import type { HeaderCardKind } from './useDetailView';
  * does (`HeaderSlot`).
  */
 export function TokenPool({ onOpen }: { onOpen?: ((place: HeaderCardKind) => void) | undefined }) {
-  const { actions, busy } = usePlay();
+  const { busy } = usePlay();
   const { t } = useTranslation();
   const id = useId();
-  const doom = useTokenDrag((client) => {
-    if (overHeaderCard('agenda', client)) {
-      void actions.perform(placeDoomOnAgenda(1));
-      return;
-    }
-    const card = enemyAt(client) ?? locationAt(client);
-    if (card) void actions.adjustTokens(card, 'doom', 1);
-  });
-  const clue = useTokenDrag((client) => {
-    const location = locationAt(client);
-    if (location) void actions.adjustTokens(location, 'clue', 1);
-  });
-  const damage = useTokenDrag((client) => {
-    const enemy = enemyAt(client);
-    if (enemy) {
-      void actions.perform(dealDamageTo(enemy, 1));
-      return;
-    }
-    const investigator = investigatorAt(client);
-    if (investigator) void actions.perform(adjustStat('damage', 1, investigator));
-  });
-  const horror = useTokenDrag((client) => {
-    const investigator = investigatorAt(client);
-    if (investigator) void actions.perform(adjustStat('horror', 1, investigator));
-  });
-  const resource = useTokenDrag((client) => {
-    const investigator = investigatorAt(client);
-    if (investigator) void actions.perform(adjustStat('resources', 1, investigator));
-  });
+  const doom = usePoolDrag('doom');
+  const clue = usePoolDrag('clue');
+  const damage = usePoolDrag('damage');
+  const horror = usePoolDrag('horror');
+  const resource = usePoolDrag('resource');
   const tokens = [
     { kind: 'doom', label: t('header.poolDoom'), drag: doom },
     { kind: 'clue', label: t('header.poolClue'), drag: clue },
@@ -96,6 +66,16 @@ export function TokenPool({ onOpen }: { onOpen?: ((place: HeaderCardKind) => voi
       )}
     </section>
   );
+}
+
+/** The drag of the pool's token of `kind`, which places one where it is dropped (`dropFromPool`). */
+function usePoolDrag(kind: GameTokenKind) {
+  const { actions } = usePlay();
+  return useTokenDrag((client) => {
+    const target = tokenTargetAt(client);
+    const effect = target && dropFromPool(kind, target);
+    if (effect) void actions.perform(effect);
+  });
 }
 
 /** One token of the pool, `data-pool-token` with its `kind`, draggable with `drag`. */

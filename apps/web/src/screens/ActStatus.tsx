@@ -94,7 +94,7 @@ export function ActStatus({
   );
 
   return (
-    <HeaderSlot label={t('header.act')} card="act" onOpen={onOpen}>
+    <HeaderSlot label={t('header.act')} card="act" holder={act.id} onOpen={onOpen}>
       <HeaderCard
         kind="act"
         name={act.name}

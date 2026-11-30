@@ -30,7 +30,7 @@ import { TokenPicture } from './TokenPicture';
  * whom of `investigators` it is engaged with. With `drag` it can be dragged; a `ghost` is the copy
  * that follows the pointer. With `doomDrag` a doom can be dragged off its doom badge instead, and
  * with `damageDrag` a damage off its damage badge. Its id
- * (`data-enemy`) lets a token dropped on it from elsewhere find it (`enemyAt`).
+ * (`data-enemy`) lets a token dropped on it from elsewhere find it (`tokenTargetAt`).
  */
 export function EnemyToken({
   enemy,
@@ -128,7 +128,7 @@ export function EnemyToken({
  * `change`. With `drag` a token can be dragged off it (`data-drag`), around a grip a finger
  * catches. Hidden from assistive technology: the piece's accessible name says the count. A badge
  * drawn `beside` an enemy's token rather than in it carries the enemy's id (`data-badge-of`, for
- * `enemyAt`) and fades with the token (`data-engaged`, `data-ghost`).
+ * `tokenTargetAt`) and fades with the token (`data-engaged`, `data-ghost`).
  */
 function Badge({
   kind,
