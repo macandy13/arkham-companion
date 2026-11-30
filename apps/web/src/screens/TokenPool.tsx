@@ -13,14 +13,15 @@ import type { HeaderCardKind } from './useDetailView';
  * taken off go back to. Any of them dragged off it lands on any card in play it is dropped on
  * (MH.1c, `tokenTargetAt`), as a card effect places it (`dropFromPool`), one step a drop: on a
  * location, an enemy, the agenda, the act, a treachery or a controlled card it is placed there,
- * damage on an enemy is dealt to it, and on an investigator's panel damage and horror are taken
- * and a clue or resource gained. An enemy or small card in a threat area is found before the
- * panel it lies on.
+ * damage on an enemy is dealt to it, and on an investigator's panel or pawn (MH.1e) damage and
+ * horror are taken, a clue or resource gained and doom put on their player cards. An enemy or small
+ * card in a threat area is found before the panel it lies on.
  * The pool is also a drop target (`data-pool`): the map gives back a token dropped on it
  * (`overTokenPool`). Not drag sources while a step is queued. A phone's compact header shows it
  * small at its right end, too small to drag from: there a tap anywhere on it calls `onOpen` with
  * `'pool'` (the detail view opens on it, the tokens finger-sized again), as a tap on a header card
- * does (`HeaderSlot`).
+ * does (`HeaderSlot`). In the phone's map view the header steps aside but the pool stays, a row
+ * under the map at full size, so its tokens drag onto the map (`GameHeader`'s `poolUnderMap`).
  */
 export function TokenPool({ onOpen }: { onOpen?: ((place: HeaderCardKind) => void) | undefined }) {
   const { busy } = usePlay();
