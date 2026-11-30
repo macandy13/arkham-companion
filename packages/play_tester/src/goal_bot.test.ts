@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankAct,
   blankAgenda,
+  decisionId,
   blankEnemy,
   blankLocation,
   cardName,
@@ -152,6 +154,35 @@ describe('the steps the goal bot wants', () => {
 
     expect(offered.filter((_, i) => weights[i]! > 0)).toEqual([
       { verb: 'answer', about: 'the_plan', option: 'yes' },
+    ]);
+  });
+
+  it('spends the clues the act asks for at round end, never keeping them', () => {
+    const table = PlayTable.start(
+      map
+        .withAct(
+          instanceId('the_barrier'),
+          blankAct('the_barrier', {
+            advance: {
+              kind: 'spendCluesAtRoundEnd',
+              clues: fixed(1),
+              decision: decisionId('at_round_end'),
+            },
+          }),
+        )
+        .withAct(instanceId('next_act'), blankAct('next_act'))
+        .withInvestigator(alice, { locationId: hall, clues: 1 })
+        .withTurnOf(alice),
+    );
+    table.endTurn(alice);
+    table.nextPhase();
+    expect(table.nextPhase()).toEqual({ round: 1, phase: 'upkeep', step: 'endRound' });
+
+    const offered = offeredSteps(table);
+    const weights = goalWeights(table, offered);
+
+    expect(offered.filter((_, i) => weights[i]! > 0)).toEqual([
+      { verb: 'answer', option: 'spend clues' },
     ]);
   });
 
