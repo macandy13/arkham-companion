@@ -14,7 +14,10 @@ import {
 } from '@arkham/engine';
 
 /** The investigator counters the screen's − / + bubbles change. */
-export type SteppedStat = Extract<InvestigatorStat, 'resources' | 'damage' | 'horror'>;
+export type SteppedStat = Extract<
+  InvestigatorStat,
+  'resources' | 'damage' | 'horror' | 'doomOnPlayerCards'
+>;
 
 /**
  * How an investigator moves, investigates, fights, evades or engages: as one of the turn
