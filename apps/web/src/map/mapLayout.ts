@@ -179,12 +179,15 @@ export function footTokenCentre(index: number, count: number): Point {
  * The slips that name the cards attached to a location: each `height` high, a little in from the
  * tile's sides and bottom edge (`inset`), over the foot where the card prints its connection
  * sockets, which the map draws as lines instead. Tokens on the foot keep their row, and the slips
- * then stack up from above it (`aboveTokens`, the row's top less the inset).
+ * then stack up from above it (`aboveTokens`, the row's top less half the inset, so the slip sits
+ * close over the discs).
  */
+const SLIP_INSET = 4;
 const SLIP = {
   height: 14,
-  inset: 4,
-  aboveTokens: (LOCATION_FACE.tokens.y - LOCATION_FACE.disc.radius) * TILE_PER_SCAN - 2,
+  inset: SLIP_INSET,
+  aboveTokens:
+    (LOCATION_FACE.tokens.y - LOCATION_FACE.disc.radius) * TILE_PER_SCAN - SLIP_INSET / 2,
 } as const;
 
 /**

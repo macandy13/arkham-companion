@@ -10,6 +10,9 @@ import { CARD_OUTLINE, NightSky } from '../catalog/cardFace';
  * the clue disc's lower right, the foot with the connection sockets, the footer strip and the
  * card's rounded edge.
  */
+/** The height of the foot's connection sockets, where the tokens on a location lie too. */
+const SOCKETS_Y = 391;
+
 export const LOCATION_FACE = {
   plateBottom: 28,
   bandBottom: 40,
@@ -26,9 +29,9 @@ export const LOCATION_FACE = {
    * row centred on the foot where the card prints its connection sockets, which the map draws as
    * lines instead; the attached cards' slips stack above the row (`slipsBox`).
    */
-  tokens: { y: 391, step: 46 },
+  tokens: { y: SOCKETS_Y, step: 46 },
   foot: { y: 380, lift: 28 },
-  sockets: { y: 391, first: 69, step: 38.6, count: 6, radius: 15, setting: 17.5 },
+  sockets: { y: SOCKETS_Y, first: 69, step: 38.6, count: 6, radius: 15, setting: 17.5 },
   footer: 16,
 } as const;
 
