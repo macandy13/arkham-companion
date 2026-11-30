@@ -66,7 +66,7 @@ export function goalWeights(table: PlayTable, offered: readonly Step[]): number[
     }
   };
   return offered.map((step) =>
-    isRare(step) || cancelsWithoutCard(table, step) || holdsAgenda(table, step)
+    isRare(step) || cancelsWithoutCard(table, step) || holdsBack(table, step)
       ? 0
       : movesOn(step)
         ? GOAL_WEIGHT
@@ -112,26 +112,34 @@ function cancelsWithoutCard(table: PlayTable, step: Step): boolean {
 }
 
 /**
- * Whether `step` keeps the agenda from advancing once its doom reached the threshold: the rules
- * leave the players no choice there (Rules Reference, "Agenda Deck"), and the question's other
- * answers stand for a wrong doom count and for a card that holds the advance (Mystifying Song),
- * which the bot has neither of. Answering them, the bot played on with the agenda held for good.
+ * Whether `step` keeps the agenda or the act from advancing when the question offers to advance
+ * it. Once the agenda's doom reached its threshold the rules leave the players no choice
+ * (Rules Reference, "Agenda Deck"); the question's other answers stand for a wrong doom count and
+ * for a card that holds the advance (Mystifying Song), which the bot has neither of. An act the
+ * group can advance at round end (The Barrier) is the only way to the win, and the clues it costs
+ * buy nothing else: keeping them, the bot sat in the Hallway round after round.
  */
-function holdsAgenda(table: PlayTable, step: Step): boolean {
+function holdsBack(table: PlayTable, step: Step): boolean {
   if (step.verb !== 'answer') return false;
   return table.state.pending.some(
     (decision) =>
       decision.subject === step.about &&
-      decision.options.some(advancesAgenda) &&
-      decision.options.some(
-        (option) => !advancesAgenda(option) && optionName(option) === step.option,
+      DECKS.some(
+        (deck) =>
+          decision.options.some((option) => advances(option, deck)) &&
+          decision.options.some(
+            (option) => !advances(option, deck) && optionName(option) === step.option,
+          ),
       ),
   );
 }
 
-/** Whether answering with `option` advances the agenda. */
-function advancesAgenda(option: DecisionOption): boolean {
-  return option.commands.some((command) => command.type === 'Advance' && command.deck === 'agenda');
+/** The decks whose advance the bot never holds back (`holdsBack`). */
+const DECKS = ['agenda', 'act'] as const;
+
+/** Whether answering with `option` advances `deck`. */
+function advances(option: DecisionOption, deck: (typeof DECKS)[number]): boolean {
+  return option.commands.some((command) => command.type === 'Advance' && command.deck === deck);
 }
 
 /**
