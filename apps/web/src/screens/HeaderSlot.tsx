@@ -5,11 +5,15 @@ import {
   type CardFaceView,
   type CardImagePath,
   type CardName,
+  type CardTokens,
   type EncounterSetCode,
+  type InstanceId,
+  type TokenKind,
 } from '@arkham/engine';
 import { useCardPicture } from '../catalog/cardImages';
 import { CardActions, cardActionsOn } from './ActionRow';
-import { CounterBubble, type BubbleCount } from './CounterBubble';
+import { HeldTokens } from '../tokens/HeldTokens';
+import { TokenBubble } from '../tokens/TokenBubble';
 import { BookFace } from './BookFace';
 import { DetailsDialog, useDecisionHost } from './DetailsDialog';
 import type { HeaderCardKind } from './useDetailView';
@@ -56,9 +60,10 @@ export function HeaderSlot({
  * The landscape card of the agenda or act (`kind`) in the header: its face printing `threshold`,
  * its name and, as `children`, its token and plate. A tap on the card, or on its name, which is a button for the
  * keyboard, calls `onOpen`; a tap on the plate's buttons only does what the button says. Without
- * `onOpen` (the card shown full) the name is plain text and a tap does nothing. With `bubble` a
- * double tap on the card opens the − / + bubble of its count (`CounterBubble`, M6.10),
- * so a single tap opens the card only once no second one came (`useDoubleTap`).
+ * `onOpen` (the card shown full) the name is plain text and a tap does nothing. With `tokens` the
+ * card shows the tokens on it besides its own counts (`HeldTokens`, leaving out `usual`), and a
+ * double tap on it opens their bubble (`TokenBubble`, M6.10, MH.1b), so a single tap opens the
+ * card only once no second one came (`useDoubleTap`).
  */
 export function HeaderCard({
   kind,
@@ -67,7 +72,7 @@ export function HeaderCard({
   set,
   threshold,
   onOpen,
-  bubble,
+  tokens,
   children,
 }: {
   kind: 'agenda' | 'act';
@@ -76,12 +81,12 @@ export function HeaderCard({
   set: EncounterSetCode | undefined;
   threshold: number | undefined;
   onOpen: (() => void) | undefined;
-  bubble?: { title: string; counts: readonly BubbleCount[] } | undefined;
+  tokens?: { card: InstanceId; held: CardTokens; usual: readonly TokenKind[] } | undefined;
   children: ReactNode;
 }) {
   const [anchor, setAnchor] = useState<Element>();
   const tap = useDoubleTap<HTMLDivElement>(setAnchor, onOpen);
-  const onCard = bubble ? tap : onOpen;
+  const onCard = tokens ? tap : onOpen;
   // Beside the face, not in it: React passes the bubble's clicks up through the portal.
   return (
     <>
@@ -107,12 +112,15 @@ export function HeaderCard({
           )}
         </h2>
         {children}
+        {tokens && <HeldTokens tokens={tokens.held} except={tokens.usual} />}
       </CardFace>
-      {anchor && bubble && (
-        <CounterBubble
+      {anchor && tokens && (
+        <TokenBubble
+          card={tokens.card}
+          title={name}
+          tokens={tokens.held}
+          usual={tokens.usual}
           anchor={anchor}
-          title={bubble.title}
-          counts={bubble.counts}
           onClose={() => setAnchor(undefined)}
         />
       )}

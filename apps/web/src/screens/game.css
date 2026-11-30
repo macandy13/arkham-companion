@@ -635,6 +635,17 @@
   inset-inline: var(--book-plate-inset) auto;
 }
 
+/* The tokens a card put on the agenda or act (HeldTokens), at the foot across from its plate. */
+#board > header :is([data-card='agenda'], [data-card='act']) > [data-held-tokens] {
+  position: absolute;
+  inset-block-end: var(--book-plate-bottom);
+  inset-inline-start: var(--book-plate-inset);
+}
+
+#board > header [data-card='act'] > [data-held-tokens] {
+  inset-inline: auto var(--space-2);
+}
+
 /* Small buttons on the card's plate, so the card stays compact. */
 #board > header [data-card] button {
   min-width: var(--button-compact);

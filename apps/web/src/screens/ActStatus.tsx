@@ -1,12 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  type ActAdvance,
-  type ActView,
-  advanceAct,
-  type BoardView,
-  correctTokens,
-} from '@arkham/engine';
+import { type ActAdvance, type ActView, advanceAct, type BoardView } from '@arkham/engine';
 import { HeaderPile, type PileProps } from '../encounter/EncounterPiles';
 import { CardActions, cardActionsOn } from './ActionRow';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -22,8 +16,9 @@ import { HeaderSlot, HeaderCard, BookDetails } from './HeaderSlot';
  * investigators advance by spending clues, the token counts the clues they hold and the plate has
  * its advance, the act's own action, which the investigator whose turn it is takes once they hold
  * enough, after the players choose who pays when they can (`useCluePayment`). For an act
- * that advances itself once clues lie on it, the token counts those, and a double tap opens their
- * − / + bubble, a correction by hand. Once cards lie beneath it, they are fanned at its corner
+ * that advances itself once clues lie on it, the token counts those. A double tap opens the bubble
+ * of the tokens on the act (`TokenBubble`): those clues, placed as card effects do, and any other
+ * token a card puts there. Once cards lie beneath it, they are fanned at its corner
  * like the discard pile at the deck's (`HeaderPile`), and a tap opens them in the encounter dialog. Its full card also offers "Advance by hand", after a
  * confirmation, for an objective the engine leaves to the players.
  */
@@ -61,23 +56,6 @@ export function ActStatus({
       label={t('header.cluesOf', { clues, threshold: advance.threshold })}
     />
   );
-  const counter = t('header.clueCount');
-  // Only for clues lying on the act: the clues the investigators hold are on their cards.
-  const bubble =
-    advance?.kind === 'cluesOnAct'
-      ? {
-          title: t('header.counterBubble', { card: act.name, counter }),
-          counts: [
-            {
-              label: counter,
-              value: String(act.clues),
-              lower: { label: t('header.removeClue'), disabled: busy || act.clues === 0 },
-              raise: { label: t('header.addClue'), disabled: busy },
-              onStep: (delta: -1 | 1) => void actions.correct(correctTokens(act.id, 'clue', delta)),
-            },
-          ],
-        }
-      : undefined;
   /** The act's advance, for an act the investigators advance by spending clues (`primary` in its full card). */
   const advanceButton = (onAdvance?: () => void, primary = false) =>
     advance?.kind === 'spendClues' && (
@@ -124,7 +102,11 @@ export function ActStatus({
         set={act.encounterSet}
         threshold={advance?.threshold}
         onOpen={full ? undefined : () => setZoomed(true)}
-        bubble={bubble}
+        tokens={{
+          card: act.id,
+          held: board.tokensOn(act.id),
+          usual: advance?.kind === 'cluesOnAct' ? ['clue'] : [],
+        }}
       >
         {tokenAndPlate}
       </HeaderCard>

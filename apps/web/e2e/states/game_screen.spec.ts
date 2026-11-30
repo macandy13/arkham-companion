@@ -169,7 +169,9 @@ test('the agenda’s doom bubble, opened by a double tap on the agenda', async (
   await agenda.locator('[data-card="agenda"]').dblclick();
 
   await expect(
-    page.getByRole('complementary', { name: /· Doom$/ }).getByRole('button', { name: 'Add doom' }),
+    page
+      .getByRole('complementary', { name: "What's Going On?!" })
+      .getByRole('button', { name: 'Add doom' }),
   ).toBeEnabled();
 });
 
