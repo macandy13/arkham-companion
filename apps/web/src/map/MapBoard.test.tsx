@@ -316,6 +316,40 @@ describe('MapBoard', () => {
         ['barricade', 'asset'],
       ]);
     });
+
+    it('shows what each changes on the location as chips on its slip', () => {
+      const table = PlayTable.start(
+        house
+          .withCard(
+            instanceId('obscuring_fog'),
+            blankTreachery('obscuring_fog', {
+              modifiers: [{ value: 'shroud', of: 'host', by: 2 }],
+            }),
+            attachedTo(study),
+          )
+          .withCard(
+            instanceId('arcane_lock'),
+            blankTreachery('arcane_lock', {
+              modifiers: [{ value: 'actionCost', of: 'host', actions: ['enter', 'leave'], by: 1 }],
+            }),
+            attachedTo(study),
+          ),
+      );
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      const slips = within(within(tile('study')).getByRole('list', { name: 'Attached' }))
+        .getAllByRole('listitem')
+        .map((slip) =>
+          within(slip)
+            .queryAllByRole('img')
+            .map((chip) => chip.ariaLabel),
+        );
+      expect(slips).toEqual([['Shroud +2'], ['Enter and Leave: 1 more action']]);
+    });
   });
 
   it('names each connection after its locations and marks one-way ones', () => {

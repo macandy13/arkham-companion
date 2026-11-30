@@ -2116,6 +2116,68 @@ describe('cardFace', () => {
   });
 });
 
+describe('hostChanges', () => {
+  it.each([
+    {
+      card: 'obscuring_fog',
+      modifiers: [{ value: 'shroud', of: 'host', by: 2 }],
+      hostChanges: [{ kind: 'value', value: 'shroud', by: 2 }],
+    },
+    {
+      card: 'arcane_lock',
+      modifiers: [{ value: 'actionCost', of: 'host', actions: ['enter', 'leave'], by: 1 }],
+      hostChanges: [{ kind: 'actionCost', actions: ['enter', 'leave'], by: 1 }],
+    },
+  ] as const)(
+    'says what $card attached to the study changes on it',
+    ({ card, modifiers, hostChanges }) => {
+      const { context, state } = newGame()
+        .withLocation(study, blankLocation('study', { shroud: 2 }), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(instanceId(card), blankTreachery(card, { modifiers }), attachedTo(study))
+        .start();
+
+      expect(boardView(context, state).cardFace(instanceId(card)).hostChanges).toEqual(hostChanges);
+    },
+  );
+
+  it('says what a card attached to an enemy changes on its fight', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .withCard(instanceId('ghoul'), blankEnemy('ghoul', { fight: 2 }), engagedWith(alice))
+      .withCard(
+        instanceId('hardened_hide'),
+        blankTreachery('hardened_hide', { modifiers: [{ value: 'fight', of: 'host', by: 1 }] }),
+        attachedTo(instanceId('ghoul')),
+      )
+      .start();
+
+    expect(boardView(context, state).cardFace(instanceId('hardened_hide')).hostChanges).toEqual([
+      { kind: 'value', value: 'fight', by: 1 },
+    ]);
+  });
+
+  it('leaves them out for an attached card that changes nothing and for one in a threat area', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .withCard(instanceId('plain_omen'), blankTreachery('plain_omen'), attachedTo(study))
+      .withCard(
+        instanceId('weakening_curse'),
+        blankTreachery('weakening_curse', {
+          modifiers: [{ value: 'willpower', of: 'threatArea', by: -1 }],
+        }),
+        threatAreaOf(alice),
+      )
+      .start();
+    const board = boardView(context, state);
+
+    expect(board.cardFace(instanceId('plain_omen')).hostChanges).toBeUndefined();
+    expect(board.cardFace(instanceId('weakening_curse')).hostChanges).toBeUndefined();
+  });
+});
+
 describe('tokensOn', () => {
   it('gives every kind of token on a card, leaving out the kinds it has none of', () => {
     const { context, state } = newGame()

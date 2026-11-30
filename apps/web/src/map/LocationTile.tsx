@@ -30,6 +30,7 @@ import { useCountChange } from '../screens/countChange';
 import { useDoubleTap } from '../screens/useDoubleTap';
 import { heldTokens, type GameTokenKind } from '../tokens/GameToken';
 import { LOCATION_FACE, LocationOrnament } from './cardOrnament';
+import { HostChanges } from './HostChanges';
 import { connectionGlyph } from './connectionSymbol';
 import {
   ART_WINDOW,
@@ -453,8 +454,9 @@ export interface SlipActions {
 
 /**
  * The cards attached to the location, one slip each stacked up from the tile's foot, the first at
- * the bottom: a bar in the card type's colour and the card's name, so the players see what lies on
- * the location without opening it. On the map a tap on the tile opens its details; in the phone's
+ * the bottom: a bar in the card type's colour, the card's name and a chip for each thing it changes
+ * on the location (`HostChanges`), so the players see what lies on the location and what it does
+ * without opening it. On the map a tap on the tile opens its details; in the phone's
  * location mode, with `actions`, each slip is a button that opens its card, and a + after the last
  * one attaches a card, so that view needs no fan below the card.
  */
@@ -477,26 +479,34 @@ function AttachedSlips({
   return (
     <foreignObject {...slipsBox(count, overTokens)}>
       <ul data-part="attached" aria-label={t('attached.title')}>
-        {cards.map((card) => (
-          <li key={card.id} data-type={card.type}>
-            {actions ? (
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                aria-label={t('cardZoom.open', { name: card.name })}
-                disabled={actions.disabled}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  actions.onOpen(card);
-                }}
-              >
-                {card.name}
-              </button>
-            ) : (
-              card.name
-            )}
-          </li>
-        ))}
+        {cards.map((card) => {
+          const slip = (
+            <>
+              <span data-part="name">{card.name}</span>
+              <HostChanges changes={card.hostChanges} />
+            </>
+          );
+          return (
+            <li key={card.id} data-type={card.type}>
+              {actions ? (
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-label={t('cardZoom.open', { name: card.name })}
+                  disabled={actions.disabled}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    actions.onOpen(card);
+                  }}
+                >
+                  {slip}
+                </button>
+              ) : (
+                slip
+              )}
+            </li>
+          );
+        })}
         {attach && (
           <li data-part="attach">
             <button
