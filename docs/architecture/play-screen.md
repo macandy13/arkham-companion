@@ -55,7 +55,7 @@ It rearranges the same parts and adds no second copy of them:
 The agenda and act there are their full version (`GameHeader` `full`): their action rows sit under them, and a tap on one opens no second, full-card dialog as it does on the tablet.
 The upright scenario card is too narrow at that size for its rows, so a tap on its name still opens its reference card.
 
-[`DetailControls`](../../apps/web/src/screens/DetailControls.tsx) scrolls the row to the card or panel tapped and draws the × and a dot per card or panel from the row's scroll position.
+[`DetailControls`](../../apps/web/src/screens/DetailControls.tsx) scrolls the row to the card or panel tapped and draws the × and a dot per card or panel from the row's scroll position; while a location is shown alone it draws no ×, since the location's own × back to the map takes its place and one × shows at a time.
 Beside an expanded part the board's grid lays the × and the dots over that part's own area (the investigators' dots over the threat area, since the turn controls take the foot); over the whole-screen map the × floats at the top left.
 
 - Opening pushes a history entry, so the back gesture, Escape and the × all close it through `history.back()`.
