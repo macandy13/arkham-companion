@@ -17,6 +17,7 @@ import {
   mapId,
   newGame,
   perInvestigator,
+  placeTokens,
   PlayTable,
   resignAction,
 } from '@arkham/engine';
@@ -1029,6 +1030,56 @@ describe('MapBoard', () => {
           expect(table.board.enemy(ghoul).doom).toBeUndefined();
           expect(table.board.location(study).doom).toBe(1);
           expect(table.board.doomInPlay).toBe(1);
+        });
+      });
+
+      describe('other tokens a card placed', () => {
+        const ghoul = instanceId('ghoul');
+        /** Where the study's resource is pressed; jsdom lays nothing out, so any point does. */
+        const resourceToken = { x: 100, y: 141 };
+
+        it('moves a resource dragged off the study to the hallway it is dropped on', async () => {
+          const table = PlayTable.start(house.withInvestigator(alder, { locationId: hallway }));
+          table.play(placeTokens(study, 'resource', 1));
+          render(
+            <PlayingOn table={table}>
+              <MapBoard board={table.board} />
+            </PlayingOn>,
+          );
+
+          await drag('study', '1 resource', resourceToken, 255, 105);
+
+          expect(table.board.tokensOn(study).resource).toBeUndefined();
+          expect(table.board.tokensOn(hallway).resource).toBe(1);
+        });
+
+        it("gives a clue dragged off the ghoul's clue badge back to the token pool", async () => {
+          const table = PlayTable.start(
+            house
+              .withInvestigator(alder, { locationId: hallway })
+              .withCard(ghoul, blankEnemy('ghoul'), atLocation(study), { tokens: { clue: 1 } }),
+          );
+          render(
+            <>
+              <PlayingOn table={table}>
+                <MapBoard board={table.board} />
+              </PlayingOn>
+              <section data-pool>
+                <h3>pool</h3>
+              </section>
+            </>,
+          );
+          underPointer = screen.getByRole('heading', { name: 'pool' });
+          const badge = tile('study').querySelector<SVGElement>('[data-marker="clue"]');
+          if (!badge) throw new Error('The ghoul shows no clue badge');
+          expect(badge.dataset['drag']).toBe('clue');
+
+          fireEvent.pointerDown(badge, { pointerId: 1, clientX: 100, clientY: 160 });
+          fireEvent.pointerMove(badge, { pointerId: 1, clientX: 600, clientY: 40 });
+          fireEvent.pointerUp(badge, { pointerId: 1, clientX: 600, clientY: 40 });
+          await act(async () => {});
+
+          expect(table.board.tokensOn(ghoul).clue).toBeUndefined();
         });
       });
 

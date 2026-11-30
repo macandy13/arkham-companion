@@ -1116,6 +1116,81 @@ describe('InvestigatorBar', () => {
     });
   });
 
+  describe("the doom on alder's player cards", () => {
+    // Alder has 1 doom on his player cards, as a card placed it, and nothing else.
+    const alderWithDoom = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alder, { locationId: study, doomOnPlayerCards: 1 });
+    const doomCounter = () => {
+      const counter = panel('alder').querySelector<HTMLElement>('[data-stat="doom"] dd > *');
+      if (!counter) throw new Error('alder shows no doom');
+      return counter;
+    };
+    // jsdom lays nothing out and has no pointer capture: the hit test finds what a test names.
+    let underPointer: Element | null = null;
+    beforeEach(() => {
+      underPointer = null;
+      document.elementFromPoint = () => underPointer;
+      Object.assign(HTMLElement.prototype, { setPointerCapture: () => {} });
+    });
+    afterEach(() => {
+      const element: object = HTMLElement.prototype;
+      Reflect.deleteProperty(document, 'elementFromPoint');
+      Reflect.deleteProperty(element, 'setPointerCapture');
+    });
+
+    it.each([
+      { buttons: ['Remove doom'], after: 0 },
+      { buttons: ['Add doom'], after: 2 },
+      { buttons: ['Remove doom', 'Add doom'], after: 1 },
+    ])('$buttons in the doom bubble leave alder with $after doom', async ({ buttons, after }) => {
+      const table = PlayTable.start(alderWithDoom);
+      const view = () => (
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} />
+        </PlayingOn>
+      );
+      const { rerender } = render(view());
+      fireEvent.click(doomCounter());
+      fireEvent.click(doomCounter());
+
+      for (const button of buttons) {
+        const before = table.board.investigator(alder).doom ?? 0;
+        fireEvent.click(
+          within(screen.getByRole('complementary', { name: 'alder · Doom' })).getByRole('button', {
+            name: button,
+          }),
+        );
+        await expect.poll(() => table.board.investigator(alder).doom ?? 0).not.toBe(before);
+        rerender(view());
+      }
+
+      expect(table.board.investigator(alder).doom ?? 0).toBe(after);
+    });
+
+    it('removes the doom dragged off his card onto the token pool', async () => {
+      const table = PlayTable.start(alderWithDoom);
+      render(
+        <>
+          <PlayingOn table={table}>
+            <InvestigatorBar board={table.board} />
+          </PlayingOn>
+          <section data-pool>
+            <h3>pool</h3>
+          </section>
+        </>,
+      );
+      underPointer = screen.getByRole('heading', { name: 'pool' });
+      const doom = doomCounter();
+
+      fireEvent.pointerDown(doom, { pointerId: 1, clientX: 0, clientY: 0 });
+      fireEvent.pointerMove(doom, { pointerId: 1, clientX: 300, clientY: 200 });
+      fireEvent.pointerUp(doom, { pointerId: 1, clientX: 300, clientY: 200 });
+
+      await expect.poll(() => table.board.investigator(alder).doom).toBeUndefined();
+    });
+  });
+
   // jsdom lays nothing out, so the hit test for the location under the pointer finds what a test
   // puts under it: a stand-in for a location's tile on the map. It has no pointer capture either.
   describe('dragging a clue off the card', () => {
@@ -1728,6 +1803,69 @@ describe('InvestigatorBar', () => {
 
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(within(panel('alder')).getByRole('img', { name: '1 resource' })).toBeTruthy();
+    });
+
+    describe('with 2 resources on lita_chantler', () => {
+      const litaWithResources = () =>
+        PlayTable.start(
+          newGame()
+            .withLocation(study, blankLocation('study'))
+            .withInvestigator(alder, { locationId: study })
+            .withCard(lita, blankAsset('lita_chantler'), playAreaOf(alder), {
+              tokens: { resource: 2 },
+            }),
+        );
+      // jsdom lays nothing out and has no pointer capture: the hit test finds what a test names.
+      let underPointer: Element | null = null;
+      beforeEach(() => {
+        underPointer = null;
+        document.elementFromPoint = () => underPointer;
+        Object.assign(HTMLElement.prototype, { setPointerCapture: () => {} });
+      });
+      afterEach(() => {
+        const element: object = HTMLElement.prototype;
+        Reflect.deleteProperty(document, 'elementFromPoint');
+        Reflect.deleteProperty(element, 'setPointerCapture');
+      });
+
+      it('opens the bubble of her tokens on a double tap on the resources, which lie over her card', () => {
+        const table = litaWithResources();
+        render(
+          <PlayingOn table={table}>
+            <InvestigatorBar board={table.board} />
+          </PlayingOn>,
+        );
+        const resources = within(panel('alder')).getByRole('img', { name: '2 resources' });
+
+        fireEvent.click(resources);
+        fireEvent.click(resources);
+
+        expect(screen.getByRole('complementary', { name: 'lita_chantler' })).toBeTruthy();
+      });
+
+      it('gives a resource dragged off her card back to the token pool', async () => {
+        const table = litaWithResources();
+        render(
+          <>
+            <PlayingOn table={table}>
+              <InvestigatorBar board={table.board} />
+            </PlayingOn>
+            <section data-pool>
+              <h3>pool</h3>
+            </section>
+          </>,
+        );
+        underPointer = screen.getByRole('heading', { name: 'pool' });
+        const resources = within(panel('alder')).getByRole('img', { name: '2 resources' });
+
+        fireEvent.pointerDown(resources, { pointerId: 1, clientX: 0, clientY: 0 });
+        fireEvent.pointerMove(resources, { pointerId: 1, clientX: 300, clientY: 200 });
+        fireEvent.pointerUp(resources, { pointerId: 1, clientX: 300, clientY: 200 });
+        await act(async () => {});
+
+        expect(table.board.tokensOn(lita).resource).toBe(1);
+        expect(screen.queryByRole('dialog')).toBeNull();
+      });
     });
   });
 });

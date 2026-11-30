@@ -28,8 +28,8 @@ import { TokenPicture } from './TokenPicture';
  * a Fanatic: `otherTokens`, MH.1a), and an exhausted enemy's initial lies on its side, like
  * the exhausted card turned sideways (`data-exhausted`). Its accessible name says the same, with
  * whom of `investigators` it is engaged with. With `drag` it can be dragged; a `ghost` is the copy
- * that follows the pointer. With `doomDrag` a doom can be dragged off its doom badge instead, and
- * with `damageDrag` a damage off its damage badge. Its id
+ * that follows the pointer. With `tokenDrag` a token can be dragged off its doom badge or a badge
+ * of another kind instead (MH.1d), and with `damageDrag` a damage off its damage badge. Its id
  * (`data-enemy`) lets a token dropped on it from elsewhere find it (`tokenTargetAt`).
  */
 export function EnemyToken({
@@ -38,7 +38,7 @@ export function EnemyToken({
   centre,
   engaged = false,
   drag,
-  doomDrag,
+  tokenDrag,
   damageDrag,
   ghost = false,
 }: {
@@ -47,7 +47,7 @@ export function EnemyToken({
   centre: Point;
   engaged?: boolean;
   drag?: DragHandlers;
-  doomDrag?: DragHandlers | undefined;
+  tokenDrag?: (kind: GameTokenKind) => DragHandlers | undefined;
   damageDrag?: DragHandlers | undefined;
   ghost?: boolean;
 }) {
@@ -105,7 +105,7 @@ export function EnemyToken({
           value={enemy.doom}
           change={doomChange}
           centre={doomBadgeCentre(centre)}
-          drag={doomDrag}
+          drag={tokenDrag?.('doom')}
           beside={{ enemy: enemy.id, engaged, ghost }}
         />
       ) : null}
@@ -116,6 +116,7 @@ export function EnemyToken({
           value={count}
           change={undefined}
           centre={otherBadgeCentre(centre, i)}
+          drag={tokenDrag?.(kind)}
           beside={{ enemy: enemy.id, engaged, ghost }}
         />
       ))}

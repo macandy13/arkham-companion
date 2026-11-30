@@ -68,7 +68,7 @@ export function HeaderSlot({
  * `onOpen` (the card shown full) the name is plain text and a tap does nothing. With `tokens` the
  * card shows the tokens on it besides its own counts (`HeldTokens`, leaving out `usual`), and a
  * double tap on it opens their bubble (`TokenBubble`, M6.10, MH.1b), so a single tap opens the
- * card only once no second one came (`useDoubleTap`).
+ * card only once no second one came (`useDoubleTap`); each of them can be dragged off it (MH.1d).
  */
 export function HeaderCard({
   kind,
@@ -117,7 +117,7 @@ export function HeaderCard({
           )}
         </h2>
         {children}
-        {tokens && <HeldTokens tokens={tokens.held} except={tokens.usual} />}
+        {tokens && <HeldTokens tokens={tokens.held} except={tokens.usual} holder={tokens.card} />}
       </CardFace>
       {anchor && tokens && (
         <TokenBubble

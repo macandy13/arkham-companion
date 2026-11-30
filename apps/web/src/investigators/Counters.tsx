@@ -22,8 +22,8 @@ import { usePlay } from '../screens/PlayContext';
 /**
  * The counters on the card's notebook page, each a token like the ones on the table; a step plays
  * the open game's actions unless one is queued (`usePlay().busy`). A clue can be dragged off the clue count onto their location or the act
- * (`useClueDrag`), and damage, horror or a resource back onto the header's token pool, which heals
- * or spends it (`useReturnToPool`). A double tap on a counter opens its − / + bubble
+ * (`useClueDrag`), and damage, horror, a resource or the doom on their player cards back onto the
+ * header's token pool, which heals, spends or removes it (`useReturnToPool`). A double tap on a counter opens its − / + bubble
  * (`CounterBubble`, M6.9), whose steps go by rule, so damage can defeat; a
  * clue goes to or comes from their location, as dragging it does, since the game's clues only
  * move between investigators and locations.
@@ -48,12 +48,14 @@ export function Counters({
   const damageBack = useReturnToPool('damage', () => adjust('damage', -1));
   const horrorBack = useReturnToPool('horror', () => adjust('horror', -1));
   const resourceBack = useReturnToPool('resource', () => adjust('resources', -1));
+  const doomBack = useReturnToPool('doom', () => adjust('doomOnPlayerCards', -1));
+  const doom = investigator.doom ?? 0;
   const dragOff = (count: number, drag: TokenDragHandlers) =>
     off || count === 0 ? undefined : drag;
-  const [open, setOpen] = useState<{ kind: SteppedKind; anchor: Element }>();
+  const [open, setOpen] = useState<{ kind: StatKind; anchor: Element }>();
   const at = board.locationOf(id);
   const cluesAt = at === undefined ? 0 : board.location(at).clues;
-  const bubbles: Record<SteppedKind, Bubble> = {
+  const bubbles: Record<StatKind, Bubble> = {
     health: {
       label: t('investigators.health'),
       value: health - damage,
@@ -91,9 +93,16 @@ export function Counters({
       raise: { label: t('investigators.gainResource'), disabled: off },
       onStep: (delta) => adjust('resources', delta),
     },
+    doom: {
+      label: t('investigators.doom'),
+      value: doom,
+      lower: { label: t('tokens.doom.remove'), disabled: off || doom === 0 },
+      raise: { label: t('tokens.doom.add'), disabled: off },
+      onStep: (delta) => adjust('doomOnPlayerCards', delta),
+    },
   };
   // Not while a step is queued, nor once they left the game.
-  const bubbleFor = (kind: SteppedKind) =>
+  const bubbleFor = (kind: StatKind) =>
     off ? {} : { onDoubleTap: (anchor: Element) => setOpen({ kind, anchor }) };
   // Kept open while its own step is queued (`usePlay().busy`), its buttons off, so it doesn't flicker.
   const shown = open && investigator.status === 'active' ? bubbles[open.kind] : undefined;
@@ -133,14 +142,22 @@ export function Counters({
           drag={dragOff(investigator.resources, resourceBack.handlers)}
           {...bubbleFor('resources')}
         />
-        {investigator.doom !== undefined && (
-          <Stat kind="doom" label={t('investigators.doom')} value={investigator.doom} />
+        {/* Kept at none while its bubble is open, so the bubble's anchor stays and + can follow. */}
+        {(doom > 0 || open?.kind === 'doom') && (
+          <Stat
+            kind="doom"
+            label={t('investigators.doom')}
+            value={doom}
+            drag={dragOff(doom, doomBack.handlers)}
+            {...bubbleFor('doom')}
+          />
         )}
       </dl>
       {clueDrag.shown}
       {damageBack.shown}
       {horrorBack.shown}
       {resourceBack.shown}
+      {doomBack.shown}
       {open && shown && (
         <CounterBubble
           anchor={open.anchor}
@@ -172,11 +189,12 @@ export function statusLine(
   return location;
 }
 
-/** The counters of an investigator's panel, which the stylesheet gives their icons by. */
+/**
+ * The counters of an investigator's panel, which the stylesheet gives their icons by. A double tap
+ * opens a − / + bubble on each, doom too, which shows once a card places it and goes when the
+ * players remove it.
+ */
 type StatKind = 'health' | 'sanity' | 'clues' | 'resources' | 'doom';
-
-/** The counters a double tap opens a − / + bubble on: all but doom, which only cards place. */
-type SteppedKind = Exclude<StatKind, 'doom'>;
 
 /** What a counter's bubble shows and does (`CounterBubble`): its name, count and two steps. */
 interface Bubble {
