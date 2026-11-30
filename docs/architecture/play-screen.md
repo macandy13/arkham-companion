@@ -55,7 +55,7 @@ It rearranges the same parts and adds no second copy of them:
 The agenda and act there are their full version (`GameHeader` `full`): their action rows sit under them, and a tap on one opens no second, full-card dialog as it does on the tablet.
 The upright scenario card is too narrow at that size for its rows, so a tap on its name still opens its reference card.
 
-[`DetailControls`](../../apps/web/src/screens/DetailControls.tsx) scrolls the row to the card or panel tapped and draws the × and a dot per card or panel from the row's scroll position.
+[`DetailControls`](../../apps/web/src/screens/DetailControls.tsx) scrolls the row to the card or panel tapped and draws the × and a dot per card or panel from the row's scroll position; while a location is shown alone it draws no ×, since the location's own × back to the map takes its place and one × shows at a time.
 Beside an expanded part the board's grid lays the × and the dots over that part's own area (the investigators' dots over the threat area, since the turn controls take the foot); over the whole-screen map the × floats at the top left.
 
 - Opening pushes a history entry, so the back gesture, Escape and the × all close it through `history.back()`.
@@ -71,15 +71,15 @@ A tap on a strip expands the header on the agenda or the investigator bar on tha
 
 ### Location mode
 
-On a phone a tap on a location, in the compact map or the whole-screen map, shows that location on the whole screen in place of the map (`{ row: 'map', location }`, [`LocationFocus`](../../apps/web/src/map/LocationFocus.tsx)) instead of the details dialog the tablet opens. The strips stay above and below it.
+On a phone a tap on a location, in the compact map or the whole-screen map, shows that location on the whole screen in place of the map (`{ row: 'map', location }`, [`LocationFocus`](../../apps/web/src/map/LocationFocus.tsx)) instead of the details dialog the tablet opens. The strip above it stays; the investigators' strip below steps aside, so the card keeps the room.
 
-- Its content ([`LocationContent`](../../apps/web/src/map/LocationDetails.tsx)) is the card, the shroud and clues as a line, and the parts the details dialog's page shows too (`LocationPage`): who is there, the attached cards, and the action row or the corrections. The stylesheets share those rules (`:is(dialog[data-dialog='location'] > article, [data-mode='location'])`; its sections take the details' rules in `card_dialog.css`).
-- Its connected locations sit around the card, each on the side where its tile lies on the map (`neighboursOf` in [`mapLayout.ts`](../../apps/web/src/map/mapLayout.ts): above or below where the centres lie further apart down than across, otherwise left or right).
+- Its content ([`LocationContent`](../../apps/web/src/map/LocationDetails.tsx)) is the title with the shroud and clues beside it, the card, and the parts the details dialog's page shows too (`LocationPage`): the action row or the corrections, with the connections behind a pencil beside the × (`compact`), since the neighbours already show them. Who is there stands on the card, and its attached cards are slips on it that open them, with a + to attach one (`InteractiveLocationCard`), so the card keeps the room. The stylesheets share those rules (`:is(dialog[data-dialog='location'] > article, [data-mode='location'])`; its sections take the details' rules in `card_dialog.css`).
+- Its connected locations sit around the card, each on the side where its tile lies on the map (`neighboursOf` in [`mapLayout.ts`](../../apps/web/src/map/mapLayout.ts): above or below where the centres lie further apart down than across, otherwise left or right). The side tiles are slim (symbol over name) and those above and below are one-line chips, so the card keeps most of the width.
   - Each neighbour is a small tile with its connection symbol, its name and the initials of who is there.
   - A barricaded neighbour (a card forbids moving in) has a dashed red frame, and a one-way connection into the shown location a dotted one; the tile's name says both.
   - A tap on a neighbour shows it instead (`go`, no new history entry), sliding in from that side unless the players prefer reduced motion.
 - It stays on the location after a move or an investigation, since it is a row, not a window over it.
-- The Map button brings the whole map back, and so does the location leaving play. While the players choose where a spawned enemy goes, the map shows until they place it.
+- The × in the corner ("Back to the map") brings the whole map back, and so does the location leaving play. While the players choose where a spawned enemy goes, the map shows until they place it.
 - It takes the focus as it opens, so a keyboard tap on a tile's "i" button lands on it.
 
 ### Cards over the whole screen

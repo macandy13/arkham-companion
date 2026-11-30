@@ -20,8 +20,9 @@ const ROWS = {
  * The detail view's controls over the board (`board`, the `#board` element), whose stylesheet
  * shows the `target`'s row: the header in place, its places (the chaos bag, its four cards, the
  * victory display and the token pool) snapped sideways over the shrunk map, or the map or the investigator panels on the
- * whole screen. The controls are the button that closes it (`onClose`) and a dot per card or panel
- * of the row, the current one filled. As it opens it scrolls the row to the target's card or panel.
+ * whole screen. The controls are the button that closes it (`onClose`; none while a view inside
+ * the row brings its own ×, so one × shows at a time) and a dot per card or panel of the row, the
+ * current one filled. As it opens it scrolls the row to the target's card or panel.
  * The dots only show where the players are, so screen readers skip them.
  */
 export function DetailControls({
@@ -31,19 +32,21 @@ export function DetailControls({
 }: {
   board: RefObject<HTMLElement | null>;
   target: DetailTarget;
-  onClose: () => void;
+  onClose: (() => void) | undefined;
 }) {
   const { t } = useTranslation();
   const position = useRowScroll(board, target);
   return (
     <>
-      <button
-        type="button"
-        data-icon="close"
-        data-detail="close"
-        aria-label={t('detail.close')}
-        onClick={onClose}
-      />
+      {onClose && (
+        <button
+          type="button"
+          data-icon="close"
+          data-detail="close"
+          aria-label={t('detail.close')}
+          onClick={onClose}
+        />
+      )}
       {position.items > 1 && (
         <ol aria-hidden="true" data-dots="items">
           {range(position.items).map((item) => (

@@ -10,7 +10,7 @@ export const appTexts = {
   detail: {
     close: 'Zurück zur Übersicht',
     openMap: 'Karte auf dem ganzen Bildschirm zeigen',
-    showMap: 'Karte',
+    showMap: 'Zurück zur Karte',
   },
   log: {
     because: '({{cause}})',
@@ -426,9 +426,6 @@ export const appTexts = {
     cluesOf: '{{left}} / {{value}}',
     unrevealed: 'Unaufgedeckt',
     card: 'Die Karte von {{name}}',
-    here: 'Hier',
-    nobody: 'Niemand ist hier.',
-    engagedWith: '{{enemy}}, im Kampf mit {{investigator}}',
     actions: 'Aktionen',
     investigateAction_one: 'Ermitteln · {{count}} Aktion',
     investigateAction_other: 'Ermitteln · {{count}} Aktionen',

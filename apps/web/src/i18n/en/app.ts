@@ -10,7 +10,7 @@ export const appTexts = {
   detail: {
     close: 'Back to the overview',
     openMap: 'Show the map on the whole screen',
-    showMap: 'Map',
+    showMap: 'Back to the map',
   },
   log: {
     because: '({{cause}})',
@@ -420,9 +420,6 @@ export const appTexts = {
     cluesOf: '{{left}} / {{value}}',
     unrevealed: 'Unrevealed',
     card: 'The card of {{name}}',
-    here: 'Here',
-    nobody: 'No one is here.',
-    engagedWith: '{{enemy}}, engaged with {{investigator}}',
     actions: 'Actions',
     investigateAction_one: 'Investigate · {{count}} action',
     investigateAction_other: 'Investigate · {{count}} actions',

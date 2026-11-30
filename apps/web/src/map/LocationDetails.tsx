@@ -3,15 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { assertNever } from '@arkham/util';
 import {
   type BoardView,
+  type CardFaceView,
   connectLocations,
   disconnectLocations,
-  type InvestigatorId,
   type LocationView,
   revealLocation,
   takeOneClue,
 } from '@arkham/engine';
 import { DetailsDialog, useDecisionHost } from '../screens/DetailsDialog';
-import { AttachedCards } from '../screens/AttachedCards';
+import { AttachedCards, AttachedCardZoom, useAttachCard } from '../screens/AttachedCards';
 import {
   ActionButton,
   ActionGroup,
@@ -25,7 +25,7 @@ import { useDismiss } from '../screens/useDismiss';
 import type { ClueSpend, GameActions } from '../state/gameActions';
 import { CardPatterns } from './CardPatterns';
 import { LocationBubble } from './LocationBubble';
-import { LocationTile } from './LocationTile';
+import { LocationTile, type SlipActions } from './LocationTile';
 import { drawingBox, viewBoxOf } from './mapLayout';
 import { usePlay } from '../screens/PlayContext';
 
@@ -59,6 +59,7 @@ export function LocationDetails({
       onClose={onClose}
     >
       <LocationValues location={location} />
+      <AttachedCards board={board} host={location.id} />
       <LocationPage board={board} location={location} onLeave={onClose} onTest={hosted.host} />
     </DetailsDialog>
   );
@@ -87,9 +88,10 @@ function LocationValues({ location }: { location: LocationView }) {
 
 /**
  * What the players see of one location in the phone's location mode (`LocationFocus`): its name
- * as a heading (`titleId`), its card, drawn like its tile with the pieces on it, its shroud and
- * clues, and the parts the details' page shows too (`LocationPage`). The location mode sets its
- * neighbours around the card (`around`).
+ * as a heading (`titleId`) with its shroud and clues beside it, its card, drawn like its tile with
+ * the pieces on it, and the parts the details' page shows too (`LocationPage`), its connections
+ * behind a pencil (`compact`), since the screen is small and they change rarely. The location mode
+ * sets its neighbours around the card (`around`).
  */
 export function LocationContent({
   board,
@@ -107,26 +109,27 @@ export function LocationContent({
   const { t } = useTranslation();
   return (
     <>
-      <h2 id={titleId}>{location.name}</h2>
+      <hgroup>
+        <h2 id={titleId}>{location.name}</h2>
+        <p>
+          {location.revealed
+            ? t('location.facts', { shroud: location.shroud, clues: location.clues })
+            : t('location.unrevealed')}
+        </p>
+      </hgroup>
       {around ? (
-        around(<LocationCard board={board} location={location} />)
+        around(<InteractiveLocationCard board={board} location={location} />)
       ) : (
-        <LocationCard board={board} location={location} />
+        <InteractiveLocationCard board={board} location={location} />
       )}
-      <p>
-        {location.revealed
-          ? t('location.facts', { shroud: location.shroud, clues: location.clues })
-          : t('location.unrevealed')}
-      </p>
-      <LocationPage board={board} location={location} {...(onLeave ? { onLeave } : {})} />
+      <LocationPage board={board} location={location} compact {...(onLeave ? { onLeave } : {})} />
     </>
   );
 }
 
 /**
- * The parts of a location both the details and the location mode show: who is there
- * (investigators and enemies), the cards attached to it, with Discard and Attach a card
- * (`AttachedCards`), and under them one row of what the
+ * The parts of a location both the details and the location mode show: where a move from it goes
+ * (`Connections`), and under it one row of what the
  * investigator whose turn it is can do there (`locationActions`) and the actions the location's
  * card offers them (`CardActions`, such as the Parlor's Resign), and Reveal for an unrevealed one,
  * as a card can tell the players to (its clues and doom change in its tile's − / + bubble,
@@ -139,11 +142,14 @@ export function LocationContent({
 function LocationPage({
   board,
   location,
+  compact = false,
   onLeave,
   onTest,
 }: {
   board: BoardView;
   location: LocationView;
+  /** Whether the connections hide behind a pencil instead of standing as a line (`Connections`). */
+  compact?: boolean;
   onLeave?: () => void;
   onTest?: () => void;
 }) {
@@ -237,9 +243,7 @@ function LocationPage({
 
   return (
     <>
-      <Here board={board} location={location} />
-      <Connections board={board} location={location} />
-      <AttachedCards board={board} host={location.id} />
+      <Connections board={board} location={location} compact={compact} />
       <footer>
         {pills.length > 0 && <ActionGroup title={t('location.actions')}>{pills}</ActionGroup>}
         {dialog}
@@ -261,16 +265,25 @@ function LocationPage({
 }
 
 /**
- * Where a move from the location goes (`BoardView.connectedTo`), read as one line under who is
- * there, and changed where it is shown, as a card says (River Docks "is connected to" another
- * location, another card says one "is no longer connected to" another): a tap on the line opens a
+ * Where a move from the location goes (`BoardView.connectedTo`), read as one line under the
+ * card, or only a pencil (`compact`) where the neighbours around the card show it, and changed
+ * where it is shown, as a card says (River Docks "is connected to" another location, another card
+ * says one "is no longer connected to" another): a tap on the line (the pencil) opens a
  * menu with a tick per other location in play, and a tap on one connects the two on this
  * location's map (`connectLocations`) or cuts their connection (`disconnectLocations`), only one
  * way when only this location leads there, since the cards allow no move back to cut. Performed
  * as the card effect it is. The menu stays open for the next change and closes on Escape (which
  * then does not close the window around it) or a press elsewhere.
  */
-function Connections({ board, location }: { board: BoardView; location: LocationView }) {
+function Connections({
+  board,
+  location,
+  compact,
+}: {
+  board: BoardView;
+  location: LocationView;
+  compact: boolean;
+}) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
   const titleId = useId();
@@ -282,18 +295,36 @@ function Connections({ board, location }: { board: BoardView; location: Location
   const connected = board.connectedTo(location.id);
   const names = others.filter(({ id }) => connected.includes(id)).map(({ name }) => name);
   return (
-    <section ref={ref} aria-labelledby={titleId} data-part="connections" onKeyDown={onKeyDown}>
-      <h3 id={titleId}>{t('location.connections.title')}</h3>
-      <button
-        type="button"
-        data-icon="rename"
-        aria-expanded={open}
-        aria-controls={menuId}
-        aria-describedby={titleId}
-        onClick={() => setOpen(!open)}
-      >
-        {names.length === 0 ? t('location.connections.none') : names.join(' · ')}
-      </button>
+    <section
+      ref={ref}
+      {...(compact ? {} : { 'aria-labelledby': titleId })}
+      data-part="connections"
+      data-compact={compact || undefined}
+      onKeyDown={onKeyDown}
+    >
+      {!compact && <h3 id={titleId}>{t('location.connections.title')}</h3>}
+      {compact ? (
+        <button
+          type="button"
+          data-icon="rename"
+          aria-expanded={open}
+          aria-controls={menuId}
+          aria-label={t('location.connections.change')}
+          title={t('location.connections.change')}
+          onClick={() => setOpen(!open)}
+        />
+      ) : (
+        <button
+          type="button"
+          data-icon="rename"
+          aria-expanded={open}
+          aria-controls={menuId}
+          aria-describedby={titleId}
+          onClick={() => setOpen(!open)}
+        >
+          {names.length === 0 ? t('location.connections.none') : names.join(' · ')}
+        </button>
+      )}
       {open && (
         <ul id={menuId} aria-label={t('location.connections.change')}>
           {others.map((other) => {
@@ -413,14 +444,13 @@ function locationActions(
 /**
  * The location drawn as its card, the same drawing as its tile on the map (with its pieces, but
  * no details button), at the size of a zoomed card. It is one image to assistive technology,
- * since the text around it says what it shows. A double tap on it opens the bubble of its tokens
- * (`LocationBubble`), as on its tile, so the location mode, which shows no map, still has it;
- * like the tile's, it stays shut while a step is queued.
+ * since the details dialog wraps it in the button that zooms it, which can't hold the pieces'
+ * own controls; who is there reads on the map's tile. The dialog fans the attached cards beside
+ * it (`AttachedCards`). A double tap on it opens the bubble of its tokens (`useTokenBubble`).
  */
 function LocationCard({ board, location }: { board: BoardView; location: LocationView }) {
   const { t } = useTranslation();
-  const { busy } = usePlay();
-  const [bubbleAnchor, setBubbleAnchor] = useState<Element>();
+  const bubble = useTokenBubble(board, location);
   return (
     <>
       <svg
@@ -428,62 +458,110 @@ function LocationCard({ board, location }: { board: BoardView; location: Locatio
         aria-label={t('location.card', { name: location.name })}
         viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }]))}
       >
-        <defs>
-          <CardPatterns />
-        </defs>
-        <LocationTile
-          location={location}
-          attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
-          enemies={board.enemiesAt(location.id)}
-          investigators={board.investigatorsAt(location.id)}
-          turnOrder={board}
-          dragOf={() => undefined}
-          onDoubleTap={busy ? undefined : setBubbleAnchor}
-          x={0}
-          y={0}
-        />
+        <LocationDrawing board={board} location={location} onDoubleTap={bubble.onDoubleTap} />
       </svg>
-      {bubbleAnchor && (
-        <LocationBubble
-          location={location}
-          tokens={board.tokensOn(location.id)}
-          anchor={bubbleAnchor}
-          onClose={() => setBubbleAnchor(undefined)}
-        />
-      )}
+      {bubble.view}
     </>
   );
 }
 
 /**
- * Who is at the location: its investigators, then its enemies, each enemy with whom it is
- * engaged; a line saying no one is there otherwise.
+ * The bubble of a location's tokens (`LocationBubble`) that a double tap on its card opens, as on
+ * its tile, so the location mode, which shows no map, still has it; like the tile's, it stays
+ * shut while a step is queued (`onDoubleTap` is then undefined).
  */
-function Here({ board, location }: { board: BoardView; location: LocationView }) {
+function useTokenBubble(board: BoardView, location: LocationView) {
+  const { busy } = usePlay();
+  const [anchor, setAnchor] = useState<Element>();
+  return {
+    onDoubleTap: busy ? undefined : setAnchor,
+    view: anchor && (
+      <LocationBubble
+        location={location}
+        tokens={board.tokensOn(location.id)}
+        anchor={anchor}
+        onClose={() => setAnchor(undefined)}
+      />
+    ),
+  };
+}
+
+/**
+ * The location's card in the phone's location mode, where the page has little room: its slips
+ * name the attached cards and open them, and a + after the last attaches one (`SlipActions`), in
+ * place of the fan the details dialog shows, so the card keeps the room. A group, since its slips
+ * are buttons.
+ */
+function InteractiveLocationCard({
+  board,
+  location,
+}: {
+  board: BoardView;
+  location: LocationView;
+}) {
   const { t } = useTranslation();
-  const titleId = useId();
-  const investigators = board.investigatorsAt(location.id);
-  const enemies = board.enemiesAt(location.id);
-  const nameOf = (id: InvestigatorId) => board.investigator(id).name;
+  const { busy } = usePlay();
+  const [zoomed, setZoomed] = useState<CardFaceView>();
+  const attach = useAttachCard(board, location.id);
+  const bubble = useTokenBubble(board, location);
+  const slipActions: SlipActions = {
+    onOpen: setZoomed,
+    ...(attach.open ? { onAttach: attach.open } : {}),
+    disabled: busy,
+  };
+  // The dialogs follow the drawing: HTML inside an SVG needs a foreignObject.
   return (
-    <section aria-labelledby={titleId}>
-      <h3 id={titleId}>{t('location.here')}</h3>
-      {investigators.length + enemies.length === 0 ? (
-        <p>{t('location.nobody')}</p>
-      ) : (
-        <ul>
-          {investigators.map(({ id, name }) => (
-            <li key={id}>{name}</li>
-          ))}
-          {enemies.map(({ id, name, engagedWith }) => (
-            <li key={id}>
-              {engagedWith === undefined
-                ? name
-                : t('location.engagedWith', { enemy: name, investigator: nameOf(engagedWith) })}
-            </li>
-          ))}
-        </ul>
+    <>
+      <svg
+        role="group"
+        aria-label={t('location.card', { name: location.name })}
+        viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }]))}
+      >
+        <LocationDrawing
+          board={board}
+          location={location}
+          slipActions={slipActions}
+          onDoubleTap={bubble.onDoubleTap}
+        />
+      </svg>
+      {bubble.view}
+      {zoomed && (
+        <AttachedCardZoom board={board} card={zoomed} onClose={() => setZoomed(undefined)} />
       )}
-    </section>
+      {attach.dialog}
+    </>
+  );
+}
+
+/** The inside of a location's card: its tile at the origin with the pieces and attached cards on it. */
+function LocationDrawing({
+  board,
+  location,
+  slipActions,
+  onDoubleTap,
+}: {
+  board: BoardView;
+  location: LocationView;
+  slipActions?: SlipActions;
+  onDoubleTap: ((tile: Element) => void) | undefined;
+}) {
+  return (
+    <>
+      <defs>
+        <CardPatterns />
+      </defs>
+      <LocationTile
+        location={location}
+        attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
+        {...(slipActions ? { slipActions } : {})}
+        enemies={board.enemiesAt(location.id)}
+        investigators={board.investigatorsAt(location.id)}
+        turnOrder={board}
+        dragOf={() => undefined}
+        {...(onDoubleTap ? { onDoubleTap } : {})}
+        x={0}
+        y={0}
+      />
+    </>
   );
 }

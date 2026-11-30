@@ -212,7 +212,7 @@ test('move and take a clue from the location details', async ({ page }) => {
         .textContent(),
     );
     await room('Attic').click();
-    await expect(details('Attic')).toContainText('Roland Banks');
+    await expect(details('Attic').getByRole('img', { name: 'The card of Attic' })).toBeVisible();
     await details('Attic').getByRole('button', { name: 'Take a clue, no test' }).click();
     await details('Attic').getByRole('button', { name: 'Close' }).click();
     await expect(room('Attic').getByRole('img', { name: `Clues ${clues - 1}` })).toBeVisible();
