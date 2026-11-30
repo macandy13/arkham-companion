@@ -180,9 +180,10 @@ test('Obscuring Fog attached to the Hallway, named on a slip at the tile’s foo
   const hallway = page
     .getByRole('figure', { name: 'House' })
     .getByRole('group', { name: 'Hallway' });
-  await expect(hallway.getByRole('list', { name: 'Attached' }).getByRole('listitem')).toHaveText([
-    'Obscuring Fog',
-  ]);
+  const slips = hallway.getByRole('list', { name: 'Attached' }).getByRole('listitem');
+  await expect(slips).toHaveCount(1);
+  await expect(slips).toContainText('Obscuring Fog');
+  await expect(slips.getByRole('img', { name: 'Shroud +2' })).toBeVisible();
 });
 
 test('a doom and a horror in a row on the Hallway’s foot, Obscuring Fog’s slip above them', async ({

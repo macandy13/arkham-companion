@@ -679,6 +679,13 @@ export const appTexts = {
     discardCard: 'Discard {{card}}',
     attach: 'Attach a card',
     attachTo: 'Attach a card to {{host}}',
+    changes: {
+      value: '{{value}} {{by}}',
+      values: { shroud: 'Shroud', fight: 'Fight', evade: 'Evade' },
+      actionCost_one: '{{actions}}: {{count}} more action',
+      actionCost_other: '{{actions}}: {{count}} more actions',
+      actions: { enter: 'Enter', leave: 'Leave', investigate: 'Investigate' },
+    },
   },
   cardZoom: {
     open: 'Read {{name}}',

@@ -541,6 +541,11 @@
   --card-slip-bar: 3px;
   --card-slip-padding: 3px;
   --card-slip-radius: 2px;
+  /* The chips at a slip's end: what its card changes on the location (shroud +2). */
+  --card-slip-chip-size: 8px;
+  --card-slip-chip-height: 11px;
+  --card-slip-chip-padding: 2px;
+  --card-slip-chip-gap: 1px;
   --card-type-spacing: 0.08em;
   /*
    * The art area of a card drawn in HTML (the agenda and act) without its image: the map's SVG

@@ -19,7 +19,14 @@ import {
 export type { PrintedActionView };
 import { actionCost, type ActionCostQuery, type BasicAction } from './action_costs';
 import { enterCost } from './enter_costs';
-import { effectiveValue, skillValues } from './modifiers';
+import {
+  effectiveValue,
+  isLocationCost,
+  modifiersOn,
+  skillValues,
+  type CardValue,
+  type LocationAction,
+} from './modifiers';
 import {
   cardStats,
   printedSymbols,
@@ -365,7 +372,24 @@ export interface CardFaceView {
   blank?: true;
   /** The investigator whose deck the card came from (`CardInstance.owner`), a drawn weakness; absent for an encounter card. */
   owner?: InvestigatorId;
+  /**
+   * What the card changes on the card it is attached to now (`HostChange`), in the order its card
+   * lists them: Obscuring Fog's shroud +2. Absent for a card attached to nothing or changing
+   * nothing the app tracks; the map's slips draw them as chips.
+   */
+  hostChanges?: readonly HostChange[];
 }
+
+/**
+ * One thing an attached card changes on its host (`CardFaceView.hostChanges`), read from the same
+ * active modifiers that the host's values and costs add up (`modifiersOn`), so a chip never says
+ * more or less than the shroud disc and the action costs count:
+ * - `value`: a printed value raised or lowered (Obscuring Fog: shroud +2).
+ * - `actionCost`: actions aimed at the host that cost more (Arcane Lock: enter and leave +1).
+ */
+export type HostChange =
+  | { kind: 'value'; value: CardValue; by: number }
+  | { kind: 'actionCost'; actions: readonly LocationAction[]; by: number };
 
 /** The tokens on a card by kind (`BoardView.tokensOn`), each kind left out while there is none. */
 export type CardTokens = Readonly<Partial<Record<TokenKind, number>>>;
@@ -1343,7 +1367,40 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),
     ...(isBlank(state, card) ? { blank: true as const } : {}),
     ...(card.owner === undefined ? {} : { owner: card.owner }),
+    ...listIfAny('hostChanges', hostChangesOf(ctx, state, card)),
   };
+}
+
+function hostChangesOf(
+  ctx: EngineContext,
+  state: GameState,
+  card: CardInstance,
+): readonly HostChange[] {
+  if (card.zone.kind !== 'attachedTo') return [];
+  const host = requireCard(state.cards, card.zone.hostId);
+  return modifiersOn(ctx, state, { kind: 'card', card: host }).flatMap(
+    ({ source, modifier }): HostChange[] => {
+      if (source.id !== card.id) return [];
+      switch (modifier.value) {
+        case 'shroud':
+        case 'fight':
+        case 'evade':
+          return [{ kind: 'value', value: modifier.value, by: modifier.by }];
+        case 'actionCost':
+          return isLocationCost(modifier)
+            ? [{ kind: 'actionCost', actions: modifier.actions, by: modifier.by }]
+            : [];
+        // A skill modifier names investigators, never the card it is attached to.
+        case 'willpower':
+        case 'intellect':
+        case 'combat':
+        case 'agility':
+          return [];
+        default:
+          return assertNever(modifier);
+      }
+    },
+  );
 }
 
 function nameOfId(

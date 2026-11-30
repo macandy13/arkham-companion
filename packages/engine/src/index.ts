@@ -63,6 +63,7 @@ export {
   type CluePayerView,
   type PrintedActionView,
   type CardFaceView,
+  type HostChange,
   type CardPlaceView,
   type CardTokens,
   type DecisionCounts,
