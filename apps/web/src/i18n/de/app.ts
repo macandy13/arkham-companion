@@ -687,7 +687,7 @@ export const appTexts = {
     title: 'Angehängt',
     discard: 'Ablegen',
     discardCard: '{{card}} ablegen',
-    moreWays: 'Andere Wege, {{card}} zu entfernen',
+    moreWays: 'Wege, {{card}} zu entfernen',
     attach: 'Karte anhängen',
     attachTo: 'Karte an {{host}} anhängen',
   },

@@ -110,7 +110,7 @@ describe('CardDetails', () => {
     fireEvent.click(
       within(details).getByRole('button', {
         hidden: true,
-        name: 'Other ways to clear frozen_in_fear',
+        name: 'Ways to clear frozen_in_fear',
       }),
     );
     fireEvent.click(
@@ -163,7 +163,7 @@ describe('CardDetails', () => {
     it.each([
       { buttons: ['Discard dissonant_voices'], pile: encounterDiscard },
       {
-        buttons: ['Other ways to clear dissonant_voices', 'Shuffle into the encounter deck'],
+        buttons: ['Ways to clear dissonant_voices', 'Shuffle into the encounter deck'],
         pile: encounterDeck,
       },
     ])('puts the treachery into $pile.kind on $buttons', async ({ buttons, pile }) => {
@@ -183,7 +183,7 @@ describe('CardDetails', () => {
     render(fearDetailsWith(fearOnAlder(), vi.fn()));
 
     fireEvent.click(
-      screen.getByRole('button', { hidden: true, name: 'Other ways to clear frozen_in_fear' }),
+      screen.getByRole('button', { hidden: true, name: 'Ways to clear frozen_in_fear' }),
     );
 
     expect(
@@ -215,7 +215,7 @@ describe('CardDetails', () => {
     );
 
     fireEvent.click(
-      screen.getByRole('button', { hidden: true, name: 'Other ways to clear lingering_weakness' }),
+      screen.getByRole('button', { hidden: true, name: 'Ways to clear lingering_weakness' }),
     );
     fireEvent.click(
       screen.getByRole('button', { hidden: true, name: 'Shuffle back into the player deck' }),
