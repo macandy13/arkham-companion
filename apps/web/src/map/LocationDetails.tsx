@@ -24,6 +24,7 @@ import { SplitAction } from '../screens/SplitAction';
 import { useDismiss } from '../screens/useDismiss';
 import type { ClueSpend, GameActions } from '../state/gameActions';
 import { CardPatterns } from './CardPatterns';
+import { LocationBubble } from './LocationBubble';
 import { LocationTile } from './LocationTile';
 import { drawingBox, viewBoxOf } from './mapLayout';
 import { usePlay } from '../screens/PlayContext';
@@ -412,30 +413,45 @@ function locationActions(
 /**
  * The location drawn as its card, the same drawing as its tile on the map (with its pieces, but
  * no details button), at the size of a zoomed card. It is one image to assistive technology,
- * since the text around it says what it shows.
+ * since the text around it says what it shows. A double tap on it opens the bubble of its tokens
+ * (`LocationBubble`), as on its tile, so the location mode, which shows no map, still has it;
+ * like the tile's, it stays shut while a step is queued.
  */
 function LocationCard({ board, location }: { board: BoardView; location: LocationView }) {
   const { t } = useTranslation();
+  const { busy } = usePlay();
+  const [bubbleAnchor, setBubbleAnchor] = useState<Element>();
   return (
-    <svg
-      role="img"
-      aria-label={t('location.card', { name: location.name })}
-      viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }]))}
-    >
-      <defs>
-        <CardPatterns />
-      </defs>
-      <LocationTile
-        location={location}
-        attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
-        enemies={board.enemiesAt(location.id)}
-        investigators={board.investigatorsAt(location.id)}
-        turnOrder={board}
-        dragOf={() => undefined}
-        x={0}
-        y={0}
-      />
-    </svg>
+    <>
+      <svg
+        role="img"
+        aria-label={t('location.card', { name: location.name })}
+        viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }]))}
+      >
+        <defs>
+          <CardPatterns />
+        </defs>
+        <LocationTile
+          location={location}
+          attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
+          enemies={board.enemiesAt(location.id)}
+          investigators={board.investigatorsAt(location.id)}
+          turnOrder={board}
+          dragOf={() => undefined}
+          onDoubleTap={busy ? undefined : setBubbleAnchor}
+          x={0}
+          y={0}
+        />
+      </svg>
+      {bubbleAnchor && (
+        <LocationBubble
+          location={location}
+          tokens={board.tokensOn(location.id)}
+          anchor={bubbleAnchor}
+          onClose={() => setBubbleAnchor(undefined)}
+        />
+      )}
+    </>
   );
 }
 

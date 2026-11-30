@@ -478,6 +478,15 @@
   font-size: var(--font-size-note);
 }
 
+/* The tokens a card put on it (HeldTokens) stand on the art's other corner, across from the health. */
+#board > #investigators > section li[data-card] > [data-held-tokens] {
+  --held-token-size: var(--held-token-size-small);
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline: var(--space-1);
+  flex-wrap: wrap;
+}
+
 /*
  * Each card is one big button that opens it, an enemy's details or a treachery to read: the button
  * lies over the whole card, so the card still shows its name and health.

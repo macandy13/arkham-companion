@@ -83,9 +83,10 @@ export type TilePiece =
  * says whose pawns carry the lead and turn markers; `dragOf` gives the drag handlers of each
  * piece that can be dragged now. A tap on the tile, or its details button in
  * the top right corner, calls `onOpen`; a press that moves further (`isTap`: a pan, a piece
- * dragged) is no tap. Without `onOpen` (the card in the location details) it has neither. With
- * `onDoubleTap` a double tap on the tile calls it with the tile instead (`useDoubleTap`, the − / +
- * bubble of its clues and doom), so a single tap opens the details only once no second one came.
+ * dragged) is no tap. Without `onOpen` (the card in the location details and the location mode) it
+ * has no details button. With `onDoubleTap` a double tap on the tile calls it with the tile instead
+ * (`useDoubleTap`, the bubble of its tokens), so a single tap opens the details only once no second
+ * one came.
  */
 export function LocationTile({
   location,
@@ -140,8 +141,8 @@ export function LocationTile({
       data-picture={picture?.shown ? 'shown' : undefined}
       data-pickable={pickable || undefined}
       transform={`translate(${x} ${y})`}
-      onPointerDown={onOpen && onPointerDown}
-      onClick={onOpen && onClick}
+      onPointerDown={onOpen || onDoubleTap ? onPointerDown : undefined}
+      onClick={onOpen || onDoubleTap ? onClick : undefined}
     >
       <rect width={TILE.width} height={TILE.height} />
       <rect {...ART_WINDOW} />

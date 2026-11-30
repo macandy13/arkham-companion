@@ -86,4 +86,35 @@ describe('LocationFocus', () => {
 
     expect(onGo).toHaveBeenCalledWith(attic);
   });
+
+  it('places a clue on the location from the bubble a double tap on its card opens', async () => {
+    const lonelyHall = PlayTable.start(
+      newGame()
+        .withLocation(hallway, blankLocation('hallway'), { revealed: true })
+        .withInvestigator(alder, { locationId: hallway }),
+    );
+    render(
+      <PlayingOn table={lonelyHall}>
+        <LocationFocus
+          board={lonelyHall.board}
+          location={lonelyHall.board.location(hallway)}
+          onGo={() => {}}
+          onMap={() => {}}
+        />
+      </PlayingOn>,
+    );
+    const tile = within(screen.getByRole('img', { name: /hallway/ })).getByRole('group', {
+      name: 'hallway',
+    });
+
+    fireEvent.click(tile);
+    fireEvent.click(tile);
+    fireEvent.click(
+      within(screen.getByRole('complementary', { name: 'hallway' })).getByRole('button', {
+        name: 'Add a clue',
+      }),
+    );
+
+    await expect.poll(() => lonelyHall.board.location(hallway).clues).toBe(1);
+  });
 });

@@ -10,6 +10,8 @@ import type {
 import { useCardPicture } from '../catalog/cardImages';
 import { useDoubleTap } from '../screens/useDoubleTap';
 import { EnemyBubble } from '../enemies/EnemyBubble';
+import { HeldTokens } from '../tokens/HeldTokens';
+import { TokenBubble } from '../tokens/TokenBubble';
 import { EnemyDetails } from '../enemies/EnemyDetails';
 import { healthLeft } from '../enemies/enemyHealth';
 import { enemyConditions } from '../map/EnemyToken';
@@ -73,9 +75,11 @@ export function ThreatArea({
 
 /**
  * A treachery in the threat area or an asset in the play area (`heldIn`, which picks its frame) as
- * a small card face (`SmallCardArt` over its name plate); a tap on it, a button over the whole card like the enemies', opens
- * it on the card shell (`CardDetails`), with the actions it offers, such as one that discards a
- * treachery.
+ * a small card face (`SmallCardArt` over its name plate), with the tokens a card put on it
+ * (`HeldTokens`: resources on a story asset); a tap on it, a button over the whole card like the
+ * enemies', opens it on the card shell (`CardDetails`), with the actions it offers, such as one
+ * that discards a treachery. A double tap opens the bubble of its tokens instead (`TokenBubble`,
+ * MH.1b), so a single tap opens it only once no second one came (`useDoubleTap`).
  */
 export function SmallCard({
   heldIn,
@@ -90,16 +94,30 @@ export function SmallCard({
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [bubbleAnchor, setBubbleAnchor] = useState<Element>();
+  const tap = useDoubleTap<HTMLButtonElement>(setBubbleAnchor, () => setOpen(true));
+  const tokens = board.tokensOn(card.id);
   return (
     <li data-card={heldIn === 'threatArea' ? 'treachery' : 'asset'}>
       <SmallCardArt image={card.image} />
       <p>{card.name}</p>
+      <HeldTokens tokens={tokens} />
       <button
         type="button"
         aria-haspopup="dialog"
         aria-label={t('cardZoom.open', { name: card.name })}
-        onClick={() => setOpen(true)}
+        onClick={tap}
       />
+      {bubbleAnchor && (
+        <TokenBubble
+          card={card.id}
+          title={card.name}
+          tokens={tokens}
+          usual={[]}
+          anchor={bubbleAnchor}
+          onClose={() => setBubbleAnchor(undefined)}
+        />
+      )}
       {open && (
         <CardDetails
           board={board}

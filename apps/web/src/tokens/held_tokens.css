@@ -1,0 +1,31 @@
+/*
+ * The tokens a card holds besides its own counts (HeldTokens): a row of small tokens. Scoped to
+ * `#app`, so the screens' own list styles (the home screen's rows of saved games) don't reach it.
+ */
+#app [data-held-tokens] {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#app [data-held-tokens] > li {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+/* The token is its own size container (game_tokens.css), so the row gives it its width. */
+#app [data-held-tokens] [data-game-token] {
+  --token-count-size: calc(var(--held-token-size) * var(--held-token-count-scale));
+  --token-count-font-size: calc(var(--held-token-size) * var(--held-token-count-font-scale));
+  --token-count-offset: calc(var(--held-token-size) * var(--held-token-count-offset-scale));
+  width: var(--held-token-size);
+}
+
+/* At this size the count disc's padding would cover the token, so the digit alone sets its width. */
+#app [data-held-tokens] [data-game-token] > data {
+  padding-inline: 0;
+}

@@ -189,11 +189,28 @@ describe('GameScreen header', () => {
 
     fireEvent.click(doom);
     fireEvent.click(doom);
-    const bubble = screen.getByRole('complementary', { name: "What's Going On?! · Doom" });
+    const bubble = screen.getByRole('complementary', { name: "What's Going On?!" });
     fireEvent.click(within(bubble).getByRole('button', { name: 'Add doom' }));
 
     expect(await screen.findByRole('img', { name: 'Doom 1 / 3' })).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('places a clue on the agenda from the tokens to place, which the agenda then shows', async () => {
+    await renderTheGathering('game-screen-agenda-clue-test');
+    const agenda = screen.getByRole('region', { name: 'Agenda' });
+    const doom = within(agenda).getByRole('img', { name: 'Doom 0 / 3' });
+
+    fireEvent.click(doom);
+    fireEvent.click(doom);
+    const bubble = screen.getByRole('complementary', { name: "What's Going On?!" });
+    fireEvent.click(
+      within(within(bubble).getByRole('group', { name: 'Tokens to place' })).getByRole('button', {
+        name: 'Add a clue',
+      }),
+    );
+
+    expect(await within(agenda).findByRole('img', { name: '1 clue' })).toBeTruthy();
   });
 
   it('takes back only the last tap in the bubble with one undo, and removes no doom at none', async () => {
@@ -203,7 +220,7 @@ describe('GameScreen header', () => {
     });
     fireEvent.click(doom);
     fireEvent.click(doom);
-    const bubble = screen.getByRole('complementary', { name: "What's Going On?! · Doom" });
+    const bubble = screen.getByRole('complementary', { name: "What's Going On?!" });
     const removeAtZero = within(bubble)
       .getByRole('button', { name: 'Remove doom' })
       .hasAttribute('disabled');

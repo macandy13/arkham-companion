@@ -4,14 +4,13 @@ import { type BoardView } from '@arkham/engine';
 import { CardActions, cardActionsOn } from './ActionRow';
 import { Token } from './Token';
 import type { HeaderCardKind } from './useDetailView';
-import { usePlay } from './PlayContext';
 import { HeaderSlot, HeaderCard, BookDetails } from './HeaderSlot';
 
 /**
  * The current agenda as a landscape card (`data-card`, styled like the map's card faces): its
  * name and a big doom token with the doom its threshold counts (all doom in play, `doomInPlay`); a
- * double tap opens the − / + bubble of the doom on the agenda itself, which card effects add or
- * the players correct.
+ * double tap opens the bubble of the tokens on the agenda itself (`TokenBubble`): its doom, which
+ * card effects place, and any other token a card puts there, which the card also shows.
  * It takes doom dropped on it: from the token pool (`TokenPool`), or moved off a location.
  */
 export function AgendaStatus({
@@ -23,7 +22,6 @@ export function AgendaStatus({
   full: boolean;
   onOpen: ((card: HeaderCardKind) => void) | undefined;
 }) {
-  const { actions, busy } = usePlay();
   const { t } = useTranslation();
   const [zoomed, setZoomed] = useState(false);
   const { agenda } = board;
@@ -45,20 +43,6 @@ export function AgendaStatus({
       }
     />
   );
-  const counter = t('header.doomCount');
-  const bubble = {
-    title: t('header.counterBubble', { card: agenda.name, counter }),
-    counts: [
-      {
-        label: counter,
-        value: String(agenda.doom),
-        lower: { label: t('header.removeDoom'), disabled: busy || agenda.doom === 0 },
-        raise: { label: t('header.addDoom'), disabled: busy },
-        onStep: (delta: -1 | 1) => void actions.adjustTokens(agenda.id, 'doom', delta),
-      },
-    ],
-  };
-
   return (
     <HeaderSlot label={t('header.agenda')} card="agenda" onOpen={onOpen}>
       <HeaderCard
@@ -68,7 +52,7 @@ export function AgendaStatus({
         set={agenda.encounterSet}
         threshold={agenda.threshold}
         onOpen={full ? undefined : () => setZoomed(true)}
-        bubble={bubble}
+        tokens={{ card: agenda.id, held: board.tokensOn(agenda.id), usual: ['doom'] }}
       >
         {doomToken}
       </HeaderCard>
