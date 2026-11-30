@@ -24,6 +24,7 @@ import { range } from '@arkham/util';
 import { initI18n } from '../i18n';
 import { InvestigatorBar } from './InvestigatorBar';
 import { DOUBLE_TAP_MS } from '../screens/useDoubleTap';
+import { tapOnce } from '../screens/useDoubleTap.test_support';
 import { textLength } from './InvestigatorCard';
 import { PlayingOn } from '../state/gameActions.test_support';
 import { investigatorWhere, locationWhere } from '../state/boardWhere.test_support';
@@ -1577,9 +1578,7 @@ describe('InvestigatorBar', () => {
         </PlayingOn>,
       );
 
-      fireEvent.click(
-        within(panel('alder')).getByRole('button', { name: 'Read dissonant_voices' }),
-      );
+      tapOnce(within(panel('alder')).getByRole('button', { name: 'Read dissonant_voices' }));
 
       const details = screen.getByRole('dialog', { name: 'dissonant_voices' });
       expect(within(details).getByText("In alder's threat area")).toBeTruthy();
@@ -1602,7 +1601,7 @@ describe('InvestigatorBar', () => {
           <InvestigatorBar board={table.board} />
         </PlayingOn>,
       );
-      fireEvent.click(within(panel('alder')).getByRole('button', { name: 'Read frozen_in_fear' }));
+      tapOnce(within(panel('alder')).getByRole('button', { name: 'Read frozen_in_fear' }));
       const details = screen.getByRole('dialog', { name: 'frozen_in_fear' });
 
       fireEvent.click(within(details).getByRole('button', { name: 'Action · frozen_in_fear' }));
@@ -1698,10 +1697,37 @@ describe('InvestigatorBar', () => {
         </PlayingOn>,
       );
 
-      fireEvent.click(within(panel('alder')).getByRole('button', { name: 'Read lita_chantler' }));
+      tapOnce(within(panel('alder')).getByRole('button', { name: 'Read lita_chantler' }));
 
       const details = screen.getByRole('dialog', { name: 'lita_chantler' });
       expect(within(details).getByText("In alder's play area")).toBeTruthy();
+    });
+
+    it('places a resource on lita_chantler from the bubble a double tap opens, and shows it on her card', async () => {
+      const table = aldersLita();
+      const { rerender } = render(
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} />
+        </PlayingOn>,
+      );
+      const card = within(panel('alder')).getByRole('button', { name: 'Read lita_chantler' });
+      fireEvent.click(card);
+      fireEvent.click(card);
+
+      fireEvent.click(
+        within(screen.getByRole('complementary', { name: 'lita_chantler' })).getByRole('button', {
+          name: 'Add a resource',
+        }),
+      );
+      await expect.poll(() => table.board.tokensOn(lita)).toEqual({ resource: 1 });
+      rerender(
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(within(panel('alder')).getByRole('img', { name: '1 resource' })).toBeTruthy();
     });
   });
 });

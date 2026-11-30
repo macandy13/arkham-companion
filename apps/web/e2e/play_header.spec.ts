@@ -3,7 +3,7 @@ import { houseOpenedExport, resumeImportedGame } from './fixtures/saved_games';
 import { startQuickGame } from './fixtures/wizard';
 
 // Journey: run the game clock from the header and the status row – read the agenda's doom and the
-// act's clues, correct the doom in the agenda's − / + bubble, move on a phase, see why a step is refused, go back to a step from the game log and take a step back,
+// act's clues, correct the doom in the agenda's token bubble, move on a phase, see why a step is refused, go back to a step from the game log and take a step back,
 // then back the game up from the menu.
 test('play the phases from the header', async ({ page }) => {
   await test.step('Start a quick game', async () => {
@@ -23,7 +23,7 @@ test('play the phases from the header', async ({ page }) => {
 
   await test.step('Put doom on the agenda from the bubble a double tap on it opens', async () => {
     await page.getByRole('region', { name: 'Agenda' }).locator('[data-card="agenda"]').dblclick();
-    const bubble = page.getByRole('complementary', { name: "What's Going On?! · Doom" });
+    const bubble = page.getByRole('complementary', { name: "What's Going On?!" });
     await bubble.getByRole('button', { name: 'Add doom' }).click();
     await expect(page.getByRole('img', { name: 'Doom 1 / 3' })).toBeVisible();
     await page.keyboard.press('Escape');

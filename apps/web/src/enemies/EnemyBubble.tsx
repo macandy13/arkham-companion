@@ -1,43 +1,43 @@
-import { dealDamageTo, healEnemy, type MapEnemyView } from '@arkham/engine';
+import { dealDamageTo, healEnemy, type CardTokens, type MapEnemyView } from '@arkham/engine';
 import { useTranslation } from 'react-i18next';
-import { CounterBubble, type BubbleCount } from '../screens/CounterBubble';
 import { usePlay } from '../screens/PlayContext';
+import { TokenBubble } from '../tokens/TokenBubble';
 
 /**
- * The − / + bubble a double tap on an enemy opens (M6.10), on the map or in a threat area, titled
- * with its name: its damage, dealt by rule (`DamageEnemy`, performed, which defeats it at its
- * health) and healed (`HealEnemy`), and its doom (`adjustTokens`). Its buttons are off while a
- * step is queued (`usePlay().busy`).
+ * The token bubble a double tap on an enemy opens (M6.10, MH.1a), on the map or in a threat area,
+ * titled with its name: its damage, dealt by rule (`DamageEnemy`, performed, which defeats it at
+ * its health) and healed (`HealEnemy`), and its doom, then any other token on it (clues a card
+ * places on a Fanatic) and the others to place (`TokenBubble`).
  */
 export function EnemyBubble({
   enemy,
+  tokens,
   anchor,
   onClose,
 }: {
   enemy: MapEnemyView;
+  tokens: CardTokens;
   anchor: Element;
   onClose: () => void;
 }) {
-  const { actions, busy } = usePlay();
+  const { actions } = usePlay();
   const { t } = useTranslation();
-  const damage = enemy.damage ?? 0;
-  const doom = enemy.doom ?? 0;
-  const counts: BubbleCount[] = [
-    {
-      label: t('enemy.damageCount'),
-      value: String(damage),
-      lower: { label: t('enemy.heal'), disabled: busy || damage === 0 },
-      raise: { label: t('enemy.damage'), disabled: busy },
-      onStep: (delta) =>
-        void actions.perform(delta < 0 ? healEnemy(enemy.id, 1) : dealDamageTo(enemy.id, 1)),
-    },
-    {
-      label: t('enemy.doomCount'),
-      value: String(doom),
-      lower: { label: t('enemy.removeDoom'), disabled: busy || doom === 0 },
-      raise: { label: t('enemy.addDoom'), disabled: busy },
-      onStep: (delta) => void actions.adjustTokens(enemy.id, 'doom', delta),
-    },
-  ];
-  return <CounterBubble anchor={anchor} title={enemy.name} counts={counts} onClose={onClose} />;
+  return (
+    <TokenBubble
+      card={enemy.id}
+      title={enemy.name}
+      tokens={tokens}
+      usual={['damage', 'doom']}
+      steps={{
+        damage: {
+          lower: t('enemy.heal'),
+          raise: t('enemy.damage'),
+          onStep: (delta) =>
+            void actions.perform(delta < 0 ? healEnemy(enemy.id, 1) : dealDamageTo(enemy.id, 1)),
+        },
+      }}
+      anchor={anchor}
+      onClose={onClose}
+    />
+  );
 }

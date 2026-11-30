@@ -258,6 +258,16 @@
   --skin-pick-ratio: 8 / 5;
   /* A token set's pick: its tokens big enough to show their full faces (MD.8a). */
   --token-pick-size: 2.25rem;
+  /* A token to place in a card's token bubble (TokenBubble), inside a touch-target button. */
+  --bubble-token-size: 2rem;
+  /* The tokens a small card or a header card holds besides its own counts (HeldTokens). */
+  --held-token-size: 1.5rem;
+  /* The same on a small card in a threat or play area, a few to a row across its art. */
+  --held-token-size-small: 1.125rem;
+  /* Their count disc, a share of the token so the face still shows beside it. */
+  --held-token-count-scale: 0.55;
+  --held-token-count-font-scale: 0.4;
+  --held-token-count-offset-scale: -0.15;
   --segment-height: 2.25rem;
   /* The wizard's step dots (MD.3d). */
   --step-dot-size: 0.5rem;

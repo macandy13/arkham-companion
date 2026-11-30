@@ -102,6 +102,21 @@ export function doomBadgeCentre(piece: Point): Point {
 }
 
 /**
+ * The centre of the `index`th badge of the other tokens on an enemy token centred on `piece`
+ * (`EnemyView.otherTokens`: clues, horror, resources): on the rim's free corners, the lower left
+ * and the upper right, then at its foot, clear of the damage and doom badges.
+ */
+export function otherBadgeCentre(piece: Point, index: number): Point {
+  const reach = CONTENT.pawnRadius * Math.SQRT1_2;
+  const corners = [
+    { x: piece.x - reach, y: piece.y + reach },
+    { x: piece.x + reach, y: piece.y - reach },
+    { x: piece.x, y: piece.y + CONTENT.pawnRadius },
+  ];
+  return corners[index % corners.length] ?? piece;
+}
+
+/**
  * The height of the line the shroud and clues sit on, where the art ends: 8/15 of the tile's
  * height, as on the printed card.
  */

@@ -28,6 +28,7 @@ import { useCardPicture } from '../catalog/cardImages';
 import { cardActionCaption } from '../screens/ActionRow';
 import { useCountChange } from '../screens/countChange';
 import { useDoubleTap } from '../screens/useDoubleTap';
+import { heldTokens } from '../tokens/GameToken';
 import { LOCATION_FACE, LocationOrnament } from './cardOrnament';
 import { connectionGlyph } from './connectionSymbol';
 import {
@@ -73,7 +74,8 @@ export type TilePiece =
  * the stylesheet shows the one for the look. On the face lies what the game tracks: once revealed
  * the shroud (with what attachments add) on the left end of the page's edge and the printed clue
  * value on the right with the clues left on it (`CountCircle`), doom under the clues when it has
- * any; over the face the actions it prints in the text box (`PrintedActions`) and a slip per
+ * any, and any other token a card placed on it (horror from Curtain Call: `otherTokens`, MH.1a)
+ * in a row leftward from the doom; over the face the actions it prints in the text box (`PrintedActions`) and a slip per
  * attached card stacked up from its foot (`AttachedSlips`); then a pawn per investigator there down
  * the left edge, each with the enemies engaged with them beside it, and a round token per other
  * enemy at it down the right edge, clear of the shroud and clue discs (`piecesOnTile`).
@@ -81,9 +83,10 @@ export type TilePiece =
  * says whose pawns carry the lead and turn markers; `dragOf` gives the drag handlers of each
  * piece that can be dragged now. A tap on the tile, or its details button in
  * the top right corner, calls `onOpen`; a press that moves further (`isTap`: a pan, a piece
- * dragged) is no tap. Without `onOpen` (the card in the location details) it has neither. With
- * `onDoubleTap` a double tap on the tile calls it with the tile instead (`useDoubleTap`, the − / +
- * bubble of its clues and doom), so a single tap opens the details only once no second one came.
+ * dragged) is no tap. Without `onOpen` (the card in the location details and the location mode) it
+ * has no details button. With `onDoubleTap` a double tap on the tile calls it with the tile instead
+ * (`useDoubleTap`, the bubble of its tokens), so a single tap opens the details only once no second
+ * one came.
  */
 export function LocationTile({
   location,
@@ -141,8 +144,8 @@ export function LocationTile({
       data-picture={picture?.shown ? 'shown' : undefined}
       data-pickable={pickable || undefined}
       transform={`translate(${x} ${y})`}
-      onPointerDown={onOpen && onPointerDown}
-      onClick={onOpen && onClick}
+      onPointerDown={onOpen || onDoubleTap ? onPointerDown : undefined}
+      onClick={onOpen || onDoubleTap ? onClick : undefined}
     >
       <rect width={TILE.width} height={TILE.height} />
       <rect {...ART_WINDOW} />
@@ -199,6 +202,19 @@ export function LocationTile({
             />
           </Grip>
         ) : null}
+        {heldTokens(location.otherTokens).map(([kind, count], i) => (
+          <CountCircle
+            key={kind}
+            kind={kind}
+            value={count}
+            label={t(`tokens.${kind}.count`, { count })}
+            centre={{
+              x: LOCATION_FACE.doom.x - (i + 1) * LOCATION_FACE.others.step,
+              y: LOCATION_FACE.others.y,
+            }}
+            radius={LOCATION_FACE.disc.radius}
+          />
+        ))}
       </g>
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
@@ -448,6 +464,7 @@ function AttachedSlips({
   // The + takes two slips' height, so a finger finds it on the small card.
   const count = cards.length + (attach ? 2 : 0);
   if (count === 0) return null;
+  // A slip's tap is its own, never half of the tile's double tap that opens the token bubble.
   return (
     <foreignObject {...slipsBox(count)}>
       <ul data-part="attached" aria-label={t('attached.title')}>
@@ -459,7 +476,10 @@ function AttachedSlips({
                 aria-haspopup="dialog"
                 aria-label={t('cardZoom.open', { name: card.name })}
                 disabled={actions.disabled}
-                onClick={() => actions.onOpen(card)}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  actions.onOpen(card);
+                }}
               >
                 {card.name}
               </button>
@@ -476,7 +496,10 @@ function AttachedSlips({
               aria-haspopup="dialog"
               aria-label={t('attached.attach')}
               disabled={actions.disabled}
-              onClick={attach}
+              onClick={(event) => {
+                event.stopPropagation();
+                attach();
+              }}
             />
           </li>
         )}

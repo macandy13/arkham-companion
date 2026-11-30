@@ -32,7 +32,10 @@ import {
   whenRevealed,
   zoneKey,
   type Command,
+  type TokenKind,
   placeDoomOnAgenda,
+  placeTokens,
+  removeTokens,
   gainResources,
   gainClues,
 } from './index';
@@ -571,10 +574,10 @@ describe('card effects that move tokens between cards', () => {
     expect(events).toEqual([]);
   });
 
-  it.each([
+  it.each<{ token: 'damage' | 'horror'; onto: string }>([
     { token: 'damage', onto: 'the agenda, which has no health' },
     { token: 'horror', onto: 'an enemy, which has no sanity' },
-  ] as const)('moves no $token onto $onto', ({ token }) => {
+  ])('moves no $token onto $onto', ({ token }) => {
     const { context, state } = newGame()
       .withAgenda(agenda, blankAgenda('agenda', fixed(5)))
       .withLocation(hall, blankLocation('hall'), { revealed: true })
@@ -588,6 +591,37 @@ describe('card effects that move tokens between cards', () => {
     const { events } = execute(context, state, moveTokens(token, 'all', acolyte, to));
 
     expect(events).toEqual([]);
+  });
+
+  it.each<{ token: TokenKind; onto: string }>([
+    { token: 'horror', onto: 'the hall, a location without sanity' },
+    { token: 'damage', onto: 'the hall, a location without health' },
+    { token: 'resource', onto: 'the hall' },
+  ])('places $token from the pool onto $onto, as card text says', ({ token }) => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .start();
+
+    const after = stateAfter(context, state, placeTokens(hall, token, 2));
+
+    expect(after.cards[hall]?.tokens[token]).toBe(2);
+  });
+
+  it('removes horror from a location back to the pool', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      placeTokens(hall, 'horror', 2),
+      removeTokens(hall, 'horror', 1),
+    );
+
+    expect(after.cards[hall]?.tokens.horror).toBe(1);
   });
 
   it('refuses card data that moves no tokens at all', () => {

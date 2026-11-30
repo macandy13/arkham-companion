@@ -24,6 +24,7 @@ import { SplitAction } from '../screens/SplitAction';
 import { useDismiss } from '../screens/useDismiss';
 import type { ClueSpend, GameActions } from '../state/gameActions';
 import { CardPatterns } from './CardPatterns';
+import { LocationBubble } from './LocationBubble';
 import { LocationTile, type SlipActions } from './LocationTile';
 import { drawingBox, viewBoxOf } from './mapLayout';
 import { usePlay } from '../screens/PlayContext';
@@ -445,19 +446,44 @@ function locationActions(
  * no details button), at the size of a zoomed card. It is one image to assistive technology,
  * since the details dialog wraps it in the button that zooms it, which can't hold the pieces'
  * own controls; who is there reads on the map's tile. The dialog fans the attached cards beside
- * it (`AttachedCards`).
+ * it (`AttachedCards`). A double tap on it opens the bubble of its tokens (`useTokenBubble`).
  */
 function LocationCard({ board, location }: { board: BoardView; location: LocationView }) {
   const { t } = useTranslation();
+  const bubble = useTokenBubble(board, location);
   return (
-    <svg
-      role="img"
-      aria-label={t('location.card', { name: location.name })}
-      viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }]))}
-    >
-      <LocationDrawing board={board} location={location} />
-    </svg>
+    <>
+      <svg
+        role="img"
+        aria-label={t('location.card', { name: location.name })}
+        viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }]))}
+      >
+        <LocationDrawing board={board} location={location} onDoubleTap={bubble.onDoubleTap} />
+      </svg>
+      {bubble.view}
+    </>
   );
+}
+
+/**
+ * The bubble of a location's tokens (`LocationBubble`) that a double tap on its card opens, as on
+ * its tile, so the location mode, which shows no map, still has it; like the tile's, it stays
+ * shut while a step is queued (`onDoubleTap` is then undefined).
+ */
+function useTokenBubble(board: BoardView, location: LocationView) {
+  const { busy } = usePlay();
+  const [anchor, setAnchor] = useState<Element>();
+  return {
+    onDoubleTap: busy ? undefined : setAnchor,
+    view: anchor && (
+      <LocationBubble
+        location={location}
+        tokens={board.tokensOn(location.id)}
+        anchor={anchor}
+        onClose={() => setAnchor(undefined)}
+      />
+    ),
+  };
 }
 
 /**
@@ -477,6 +503,7 @@ function InteractiveLocationCard({
   const { busy } = usePlay();
   const [zoomed, setZoomed] = useState<CardFaceView>();
   const attach = useAttachCard(board, location.id);
+  const bubble = useTokenBubble(board, location);
   const slipActions: SlipActions = {
     onOpen: setZoomed,
     ...(attach.open ? { onAttach: attach.open } : {}),
@@ -490,8 +517,14 @@ function InteractiveLocationCard({
         aria-label={t('location.card', { name: location.name })}
         viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }]))}
       >
-        <LocationDrawing board={board} location={location} slipActions={slipActions} />
+        <LocationDrawing
+          board={board}
+          location={location}
+          slipActions={slipActions}
+          onDoubleTap={bubble.onDoubleTap}
+        />
       </svg>
+      {bubble.view}
       {zoomed && (
         <AttachedCardZoom board={board} card={zoomed} onClose={() => setZoomed(undefined)} />
       )}
@@ -505,10 +538,12 @@ function LocationDrawing({
   board,
   location,
   slipActions,
+  onDoubleTap,
 }: {
   board: BoardView;
   location: LocationView;
   slipActions?: SlipActions;
+  onDoubleTap: ((tile: Element) => void) | undefined;
 }) {
   return (
     <>
@@ -523,6 +558,7 @@ function LocationDrawing({
         investigators={board.investigatorsAt(location.id)}
         turnOrder={board}
         dragOf={() => undefined}
+        {...(onDoubleTap ? { onDoubleTap } : {})}
         x={0}
         y={0}
       />

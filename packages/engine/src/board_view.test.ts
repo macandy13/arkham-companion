@@ -2116,6 +2116,37 @@ describe('cardFace', () => {
   });
 });
 
+describe('tokensOn', () => {
+  it('gives every kind of token on a card, leaving out the kinds it has none of', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, { locationId: study })
+      .withCard(instanceId('fanatic'), blankEnemy('fanatic'), engagedWith(alice), {
+        tokens: { clue: 2, horror: 1, doom: 0 },
+      })
+      .start();
+
+    expect(boardView(context, state).tokensOn(instanceId('fanatic'))).toEqual({
+      clue: 2,
+      horror: 1,
+    });
+  });
+
+  it('gives the location and the enemy views the kinds they have no field for, as otherTokens', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { clues: 1 })
+      .withInvestigator(alice, { locationId: study })
+      .withCard(instanceId('fanatic'), blankEnemy('fanatic'), engagedWith(alice), {
+        tokens: { clue: 2, damage: 1 },
+      })
+      .start();
+    const board = boardView(context, state);
+
+    expect(board.location(byName('study')).otherTokens).toBeUndefined();
+    expect(board.enemy(byName('fanatic'))).toMatchObject({ damage: 1, otherTokens: { clue: 2 } });
+  });
+});
+
 describe('encounter sets', () => {
   const rats = encounterSetCode('rats');
 

@@ -7,6 +7,7 @@ import {
   optionName,
   type BoardView,
   type Decision,
+  type DecisionOption,
   type InstanceId,
   type InvestigatorId,
   type PlayTable,
@@ -65,7 +66,11 @@ export function goalWeights(table: PlayTable, offered: readonly Step[]): number[
     }
   };
   return offered.map((step) =>
-    isRare(step) || cancelsWithoutCard(table, step) ? 0 : movesOn(step) ? GOAL_WEIGHT : 1,
+    isRare(step) || cancelsWithoutCard(table, step) || holdsAgenda(table, step)
+      ? 0
+      : movesOn(step)
+        ? GOAL_WEIGHT
+        : 1,
   );
 }
 
@@ -104,6 +109,29 @@ function cancelsWithoutCard(table: PlayTable, step: Step): boolean {
     const cancel = decision.options.find(({ id }) => id === cancelOptionOf(decision));
     return cancel !== undefined && optionName(cancel) === step.option;
   });
+}
+
+/**
+ * Whether `step` keeps the agenda from advancing once its doom reached the threshold: the rules
+ * leave the players no choice there (Rules Reference, "Agenda Deck"), and the question's other
+ * answers stand for a wrong doom count and for a card that holds the advance (Mystifying Song),
+ * which the bot has neither of. Answering them, the bot played on with the agenda held for good.
+ */
+function holdsAgenda(table: PlayTable, step: Step): boolean {
+  if (step.verb !== 'answer') return false;
+  return table.state.pending.some(
+    (decision) =>
+      decision.subject === step.about &&
+      decision.options.some(advancesAgenda) &&
+      decision.options.some(
+        (option) => !advancesAgenda(option) && optionName(option) === step.option,
+      ),
+  );
+}
+
+/** Whether answering with `option` advances the agenda. */
+function advancesAgenda(option: DecisionOption): boolean {
+  return option.commands.some((command) => command.type === 'Advance' && command.deck === 'agenda');
 }
 
 /**

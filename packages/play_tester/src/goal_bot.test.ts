@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankAgenda,
   blankEnemy,
   blankLocation,
   cardName,
   encounterDeck,
   engagedWith,
+  fixed,
   instanceId,
   investigatorId,
   newGame,
@@ -135,6 +137,21 @@ describe('the steps the goal bot wants', () => {
 
     expect(offered.filter((_, i) => weights[i]! > 0)).toEqual([
       { verb: 'answer', about: 'ghoul', option: 'attack' },
+    ]);
+  });
+
+  it('lets the agenda advance once its doom is due, never answering no or holding it', () => {
+    const table = PlayTable.start(
+      game.withAgenda(instanceId('the_plan'), blankAgenda('the_plan', fixed(1))),
+    );
+    table.placeDoom(1);
+    table.play({ type: 'CheckDoomThreshold' });
+
+    const offered = offeredSteps(table);
+    const weights = goalWeights(table, offered);
+
+    expect(offered.filter((_, i) => weights[i]! > 0)).toEqual([
+      { verb: 'answer', about: 'the_plan', option: 'yes' },
     ]);
   });
 
