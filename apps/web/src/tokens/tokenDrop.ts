@@ -1,3 +1,4 @@
+import { assertNever } from '@arkham/util';
 import {
   adjustStat,
   dealDamageTo,
@@ -71,6 +72,8 @@ export function dropFromPool(kind: TokenKind, target: TokenTarget): PlayerEffect
         return gainClues(1, target.investigator);
       case 'doom':
         return undefined;
+      default:
+        return assertNever(kind);
     }
   }
   if ('enemy' in target) {
