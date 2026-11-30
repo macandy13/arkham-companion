@@ -36,6 +36,7 @@ import {
   CONTENT,
   isTap,
   piecesOnTile,
+  footTokenCentre,
   slipsBox,
   TEXT_BOX,
   TILE,
@@ -121,6 +122,10 @@ export function LocationTile({
   const { t } = useTranslation();
   const picture = useCardPicture(location.image);
   const pieces = piecesOnTile(investigators, enemies);
+  const footTokens: { kind: GameTokenKind; count: number }[] = [
+    ...(location.doom ? [{ kind: 'doom' as const, count: location.doom }] : []),
+    ...heldTokens(location.otherTokens).map(([kind, count]) => ({ kind, count })),
+  ];
   const pressedAt = useRef<Point>(undefined);
   const tap = useDoubleTap<SVGGElement>((tile) => onDoubleTap?.(tile), onOpen);
   const onPointerDown = (event: PointerEvent<SVGGElement>) => {
@@ -191,26 +196,8 @@ export function LocationTile({
             />
           </>
         )}
-        {location.doom ? (
-          <Grip
-            drag={dragOf({ token: 'doom', onLocation: location })}
-            kind="doom"
-            centre={LOCATION_FACE.doom}
-          >
-            <CountCircle
-              kind="doom"
-              value={location.doom}
-              label={t('map.doom', { count: location.doom })}
-              centre={LOCATION_FACE.doom}
-              radius={LOCATION_FACE.disc.radius}
-            />
-          </Grip>
-        ) : null}
-        {heldTokens(location.otherTokens).map(([kind, count], i) => {
-          const centre = {
-            x: LOCATION_FACE.doom.x - (i + 1) * LOCATION_FACE.others.step,
-            y: LOCATION_FACE.others.y,
-          };
+        {footTokens.map(({ kind, count }, i) => {
+          const centre = footTokenCentre(i, footTokens.length);
           return (
             <Grip
               key={kind}
@@ -221,7 +208,9 @@ export function LocationTile({
               <CountCircle
                 kind={kind}
                 value={count}
-                label={t(`tokens.${kind}.count`, { count })}
+                label={
+                  kind === 'doom' ? t('map.doom', { count }) : t(`tokens.${kind}.count`, { count })
+                }
                 centre={centre}
                 radius={LOCATION_FACE.disc.radius}
               />
@@ -231,7 +220,11 @@ export function LocationTile({
       </g>
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
-      <AttachedSlips cards={attached} {...(slipActions ? { actions: slipActions } : {})} />
+      <AttachedSlips
+        cards={attached}
+        overTokens={footTokens.length > 0}
+        {...(slipActions ? { actions: slipActions } : {})}
+      />
       {location.revealed && location.printedActions && (
         <PrintedActions actions={location.printedActions} />
       )}
@@ -467,9 +460,12 @@ export interface SlipActions {
  */
 function AttachedSlips({
   cards,
+  overTokens,
   actions,
 }: {
   cards: readonly CardFaceView[];
+  /** Whether tokens lie in a row on the foot, which the slips then stack above. */
+  overTokens: boolean;
   actions?: SlipActions;
 }) {
   const { t } = useTranslation();
@@ -479,7 +475,7 @@ function AttachedSlips({
   if (count === 0) return null;
   // A slip's tap is its own, never half of the tile's double tap that opens the token bubble.
   return (
-    <foreignObject {...slipsBox(count)}>
+    <foreignObject {...slipsBox(count, overTokens)}>
       <ul data-part="attached" aria-label={t('attached.title')}>
         {cards.map((card) => (
           <li key={card.id} data-type={card.type}>

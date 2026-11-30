@@ -22,6 +22,7 @@ import {
   onPawn,
   piecesOnTile,
   shrinkToFit,
+  footTokenCentre,
   slipsBox,
   tileAt,
   tileCells,
@@ -315,7 +316,7 @@ describe('piecesOnTile', () => {
     ]);
   });
 
-  it('continues the loose enemies under the clue and doom discs, then a column further in', () => {
+  it('continues the loose enemies under the clue disc, down to the foot', () => {
     const table = PlayTable.start(
       inStudy
         .withCard(ghoul, blankEnemy('ghoul'), atLocation(study))
@@ -327,8 +328,8 @@ describe('piecesOnTile', () => {
     expect(studyPieces(table)).toEqual([
       'ghoul (150, 39)',
       'rats (150, 73)',
-      'bats (150, 169)',
-      'cultist (116, 39)',
+      'bats (150, 143)',
+      'cultist (150, 177)',
     ]);
   });
 });
@@ -340,6 +341,23 @@ describe('slipsBox', () => {
     { count: 2, box: { x: 4, y: 178, width: 142, height: 28 } },
   ])('stacks $count slips up from the foot', ({ count, box }) => {
     expect(slipsBox(count)).toEqual(box);
+  });
+
+  // The token row's discs (radius 21 at y 391 on the 300 × 419 scan) top out at 185 on the tile.
+  it('stacks a slip from just above the tokens on the foot', () => {
+    expect(slipsBox(1, true)).toEqual({ x: 4, y: 169, width: 142, height: 14 });
+  });
+});
+
+// The foot's token row on the 300-wide scan: centred on 150, 46 apart, at y 391.
+describe('footTokenCentre', () => {
+  it.each([
+    { index: 0, count: 1, centre: { x: 150, y: 391 } },
+    { index: 0, count: 2, centre: { x: 127, y: 391 } },
+    { index: 1, count: 2, centre: { x: 173, y: 391 } },
+    { index: 2, count: 3, centre: { x: 196, y: 391 } },
+  ])('puts token $index of $count at $centre.x', ({ index, count, centre }) => {
+    expect(footTokenCentre(index, count)).toEqual(centre);
   });
 });
 
