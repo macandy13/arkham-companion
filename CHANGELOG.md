@@ -2,6 +2,25 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.52](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.51...arkham-companion-v0.1.52) (2026-11-30)
+
+
+### Features
+
+* **play_tester:** seat a fighter in every run ([#1590](https://github.com/macandy13/arkham-companion/issues/1590)) ([b41a93f](https://github.com/macandy13/arkham-companion/commit/b41a93fbde794c139805142cdc548b52b1508076))
+* **web:** a location's tokens in a row on its foot, attached cards above (M3.16) ([#1597](https://github.com/macandy13/arkham-companion/issues/1597)) ([d5e6754](https://github.com/macandy13/arkham-companion/commit/d5e67540673c8eacf5d014d2ca8a958d31478339))
+* **web:** drag any held token off a card (MH.1d) ([#1598](https://github.com/macandy13/arkham-companion/issues/1598)) ([3a67b87](https://github.com/macandy13/arkham-companion/commit/3a67b870c05e939b6b19162655fad9f9a23a5a9b))
+* **web:** give the location card the room in its details (M3.16) ([#1588](https://github.com/macandy13/arkham-companion/issues/1588)) ([d084d6b](https://github.com/macandy13/arkham-companion/commit/d084d6b5c71154aa4cb9685be951c303c6ce8394))
+* **web:** one token bubble for locations and enemies, all five kinds (MH.1a) ([#1585](https://github.com/macandy13/arkham-companion/issues/1585)) ([41f2717](https://github.com/macandy13/arkham-companion/commit/41f2717ce67a85353ed32ca923a36a73cf417007))
+* **web:** short Discard, Blank and Shuffle pills for a card on the table (M3.16) ([#1596](https://github.com/macandy13/arkham-companion/issues/1596)) ([5e1d179](https://github.com/macandy13/arkham-companion/commit/5e1d17972b63c36cb2f96094b11e6f51a49bee06))
+* **web:** the token pool drops any token on any card (MH.1c) ([#1594](https://github.com/macandy13/arkham-companion/issues/1594)) ([a4d4efb](https://github.com/macandy13/arkham-companion/commit/a4d4efb127958d1fc851a3aa78ed85f9ebf290ff))
+* **web:** token bubble and held tokens on the act, agenda and small cards (MH.1b) ([#1591](https://github.com/macandy13/arkham-companion/issues/1591)) ([5fefb4e](https://github.com/macandy13/arkham-companion/commit/5fefb4e3ceca87d5c5c424a69d2fbec2d02db652))
+
+
+### Bug fixes
+
+* **play_tester:** always spend the clues an act asks for at round end ([#1599](https://github.com/macandy13/arkham-companion/issues/1599)) ([5e58952](https://github.com/macandy13/arkham-companion/commit/5e589527fd07bbe48436bf59563c35488583baa9))
+
 ## [0.1.51](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.50...arkham-companion-v0.1.51) (2026-11-29)
 
 
