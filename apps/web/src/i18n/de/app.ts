@@ -644,7 +644,7 @@ export const appTexts = {
     playArea: 'Im Spielbereich von {{name}}',
     tapToRead: 'Tippe auf die Karte, um sie zu lesen.',
     blank: 'Bis zum Ende des Zuges leer',
-    blankCaption: 'Leeren',
+    blankCaption: 'Leer',
     shuffle: 'In das Begegnungsdeck mischen',
     shuffleCaption: 'Mischen',
     shuffleIntoPlayerDeck: 'Zurück ins Spielerdeck mischen',
