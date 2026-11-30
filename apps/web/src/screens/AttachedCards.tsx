@@ -12,6 +12,7 @@ import {
 import { attachableCards } from '@arkham/scenarios';
 import { useCardPicture } from '../catalog/cardImages';
 import { TuckedCardsContext } from './CardDialog';
+import { ActionGroup } from './ActionRow';
 import { CardAdjustments } from './CardAdjustments';
 import { CardZoom } from './CardZoom';
 import { usePlay } from './PlayContext';
@@ -22,8 +23,8 @@ import { usePlay } from './PlayContext';
  * dialog they go to its `TuckedCardsContext` slot, since the scrolling page would cut them off;
  * in the phone's location mode they stay in place. A card opens large to read, its picture saying
  * what it does (`CardZoom`), with what the players do to it by hand under it, as a Forced ability
- * or a card says (`CardAdjustments`: Discard; for a treachery also Blank until the end of the turn
- * and Shuffle into the encounter deck). A dashed card at the end attaches a player card the players
+ * or a card says (`CardAdjustments`: Discard; for a treachery also Blank until the end of
+ * the turn and Shuffle into the encounter deck). A dashed card at the end attaches a player card the players
  * attached at the table (`AttachCardDialog`), one of those that attach to a card of the host's
  * type (`attachableCards`). Nothing is tapped while a step is queued (`usePlay().busy`).
  */
@@ -81,9 +82,14 @@ export function AttachedCardZoom({
   card: CardFaceView;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <CardZoom card={card} onClose={onClose}>
-      <CardAdjustments board={board} card={card} onDone={onClose} />
+      <footer>
+        <ActionGroup title={t('cardActions.adjust')}>
+          <CardAdjustments board={board} card={card} onDone={onClose} />
+        </ActionGroup>
+      </footer>
     </CardZoom>
   );
 }

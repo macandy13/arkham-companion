@@ -632,7 +632,9 @@ export const appTexts = {
     playArea: "In {{name}}'s play area",
     tapToRead: 'Tap the card to read it.',
     blank: 'Blank until the end of the turn',
+    blankCaption: 'Blank',
     shuffle: 'Shuffle into the encounter deck',
+    shuffleCaption: 'Shuffle',
     shuffleIntoPlayerDeck: 'Shuffle back into the player deck',
     blanked: 'Its text box counts as blank until the end of the turn.',
   },
@@ -673,6 +675,7 @@ export const appTexts = {
   },
   attached: {
     title: 'Attached',
+    discard: 'Discard',
     discardCard: 'Discard {{card}}',
     attach: 'Attach a card',
     attachTo: 'Attach a card to {{host}}',

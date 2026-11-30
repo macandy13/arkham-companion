@@ -644,7 +644,9 @@ export const appTexts = {
     playArea: 'Im Spielbereich von {{name}}',
     tapToRead: 'Tippe auf die Karte, um sie zu lesen.',
     blank: 'Bis zum Ende des Zuges leer',
+    blankCaption: 'Leer',
     shuffle: 'In das Begegnungsdeck mischen',
+    shuffleCaption: 'Mischen',
     shuffleIntoPlayerDeck: 'Zurück ins Spielerdeck mischen',
     blanked: 'Ihr Textkasten gilt bis zum Ende des Zuges als leer.',
   },
@@ -685,6 +687,7 @@ export const appTexts = {
   },
   attached: {
     title: 'Angehängt',
+    discard: 'Ablegen',
     discardCard: '{{card}} ablegen',
     attach: 'Karte anhängen',
     attachTo: 'Karte an {{host}} anhängen',
