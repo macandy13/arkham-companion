@@ -546,7 +546,7 @@
   opacity: var(--map-ghost-opacity);
 }
 
-/* A token's grip (the clue count, the doom): an unseen pawn-sized circle that takes the press of a finger. */
+/* A token's grip (the clue count, the tokens at a tile's foot): an unseen pawn-sized circle that takes the press of a finger. */
 #map svg [data-drag] > [data-part='grip'] {
   fill: transparent;
 }
