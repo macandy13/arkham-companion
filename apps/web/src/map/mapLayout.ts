@@ -7,6 +7,7 @@ import {
   type MapEnemyView,
   type MapView,
 } from '@arkham/engine';
+import { PORTRAIT_SCAN } from '../catalog/cardArt';
 import { TILE_PER_SCAN } from '../catalog/cardFace';
 import { LOCATION_FACE } from './cardOrnament';
 
@@ -164,18 +165,38 @@ export function shrinkToFit(width: number, room: number): number {
 }
 
 /**
+ * Where the `index`th of `count` tokens on a location lies, in card-scan units: a row centred on
+ * the foot (`LOCATION_FACE.tokens`), its doom first, so the row stays centred as tokens come and go.
+ */
+export function footTokenCentre(index: number, count: number): Point {
+  return {
+    x: PORTRAIT_SCAN.width / 2 + (index - (count - 1) / 2) * LOCATION_FACE.tokens.step,
+    y: LOCATION_FACE.tokens.y,
+  };
+}
+
+/**
  * The slips that name the cards attached to a location: each `height` high, a little in from the
  * tile's sides and bottom edge (`inset`), over the foot where the card prints its connection
- * sockets, which the map draws as lines instead.
+ * sockets, which the map draws as lines instead. Tokens on the foot keep their row, and the slips
+ * then stack up from above it (`aboveTokens`, the row's top less the inset).
  */
-const SLIP = { height: 14, inset: 4 } as const;
+const SLIP = {
+  height: 14,
+  inset: 4,
+  aboveTokens: (LOCATION_FACE.tokens.y - LOCATION_FACE.disc.radius) * TILE_PER_SCAN - 2,
+} as const;
 
-/** Where the slips of `count` attached cards lie on a tile: stacked up from its foot. */
-export function slipsBox(count: number): Box {
+/**
+ * Where the slips of `count` attached cards lie on a tile: stacked up from its foot, or from above
+ * the tokens lying there (`overTokens`).
+ */
+export function slipsBox(count: number, overTokens = false): Box {
   const height = count * SLIP.height;
+  const bottom = overTokens ? SLIP.aboveTokens : TILE.height - SLIP.inset;
   return {
     x: SLIP.inset,
-    y: TILE.height - SLIP.inset - height,
+    y: bottom - height,
     width: TILE.width - 2 * SLIP.inset,
     height,
   };
@@ -357,13 +378,11 @@ interface Circle extends Point {
 
 /**
  * The printed discs a piece must never cover, in tile units: the shroud on the left end of the
- * page's edge, the clues on the right end and the doom under the clues. The doom's place is kept
- * free even when the location has none, so the pieces don't move when doom arrives.
+ * page's edge and the clues on the right end. The tokens lie on the foot, between the columns.
  */
 const KEEP_CLEAR: readonly Circle[] = [
   { ...LOCATION_FACE.shroud, radius: LOCATION_FACE.disc.setting },
   { ...LOCATION_FACE.clues, radius: LOCATION_FACE.disc.setting },
-  { ...LOCATION_FACE.doom, radius: LOCATION_FACE.disc.radius },
 ].map(({ x, y, radius }) => ({
   x: x * TILE_PER_SCAN,
   y: y * TILE_PER_SCAN,

@@ -185,6 +185,27 @@ test('Obscuring Fog attached to the Hallway, named on a slip at the tile’s foo
   ]);
 });
 
+test('a doom and a horror in a row on the Hallway’s foot, Obscuring Fog’s slip above them', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Fog in the Hallway', fogOnHallwayExport('Fog in the Hallway'));
+  const hallway = page
+    .getByRole('figure', { name: 'House' })
+    .getByRole('group', { name: 'Hallway' });
+  const bubble = page.getByRole('complementary', { name: 'Hallway' });
+
+  await hallway.dblclick();
+  await bubble.getByRole('button', { name: 'Add doom' }).click();
+  await bubble
+    .getByRole('group', { name: 'Tokens to place' })
+    .getByRole('button', { name: 'Add horror' })
+    .click();
+  await page.keyboard.press('Escape');
+
+  await expect(hallway.getByRole('img', { name: 'Doom 1' })).toBeVisible();
+  await expect(hallway.getByRole('img', { name: '1 horror' })).toBeVisible();
+});
+
 test('the Hallway’s details with Obscuring Fog attached, on a slip at its card’s foot on a phone', async ({
   page,
 }) => {

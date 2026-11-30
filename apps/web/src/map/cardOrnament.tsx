@@ -21,12 +21,12 @@ export const LOCATION_FACE = {
   clues: { x: 272, y: 226 },
   disc: { radius: 21, setting: 25 },
   count: { x: 254, y: 244 },
-  doom: { x: 272, y: 282 },
   /**
-   * The other tokens on it (horror, damage, resources: `LocationView.otherTokens`), a row leftward
-   * from the doom at its height, clear of the pieces standing down the tile's edges.
+   * The tokens on it (its doom, then horror, damage and resources: `LocationView.otherTokens`), a
+   * row centred on the foot where the card prints its connection sockets, which the map draws as
+   * lines instead; the attached cards' slips stack above the row (`slipsBox`).
    */
-  others: { y: 282, step: 46 },
+  tokens: { y: 391, step: 46 },
   foot: { y: 380, lift: 28 },
   sockets: { y: 391, first: 69, step: 38.6, count: 6, radius: 15, setting: 17.5 },
   footer: 16,
