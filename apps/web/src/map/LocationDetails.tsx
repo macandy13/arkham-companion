@@ -87,9 +87,10 @@ function LocationValues({ location }: { location: LocationView }) {
 
 /**
  * What the players see of one location in the phone's location mode (`LocationFocus`): its name
- * as a heading (`titleId`), its card, drawn like its tile with the pieces on it, its shroud and
- * clues, and the parts the details' page shows too (`LocationPage`). The location mode sets its
- * neighbours around the card (`around`).
+ * as a heading (`titleId`) with its shroud and clues beside it, its card, drawn like its tile with
+ * the pieces on it, and the parts the details' page shows too (`LocationPage`), its connections
+ * behind a pencil (`compact`), since the screen is small and they change rarely. The location mode
+ * sets its neighbours around the card (`around`).
  */
 export function LocationContent({
   board,
@@ -107,18 +108,20 @@ export function LocationContent({
   const { t } = useTranslation();
   return (
     <>
-      <h2 id={titleId}>{location.name}</h2>
+      <hgroup>
+        <h2 id={titleId}>{location.name}</h2>
+        <p>
+          {location.revealed
+            ? t('location.facts', { shroud: location.shroud, clues: location.clues })
+            : t('location.unrevealed')}
+        </p>
+      </hgroup>
       {around ? (
         around(<InteractiveLocationCard board={board} location={location} />)
       ) : (
         <InteractiveLocationCard board={board} location={location} />
       )}
-      <p>
-        {location.revealed
-          ? t('location.facts', { shroud: location.shroud, clues: location.clues })
-          : t('location.unrevealed')}
-      </p>
-      <LocationPage board={board} location={location} {...(onLeave ? { onLeave } : {})} />
+      <LocationPage board={board} location={location} compact {...(onLeave ? { onLeave } : {})} />
     </>
   );
 }
@@ -138,11 +141,14 @@ export function LocationContent({
 function LocationPage({
   board,
   location,
+  compact = false,
   onLeave,
   onTest,
 }: {
   board: BoardView;
   location: LocationView;
+  /** Whether the connections hide behind a pencil instead of standing as a line (`Connections`). */
+  compact?: boolean;
   onLeave?: () => void;
   onTest?: () => void;
 }) {
@@ -236,7 +242,7 @@ function LocationPage({
 
   return (
     <>
-      <Connections board={board} location={location} />
+      <Connections board={board} location={location} compact={compact} />
       <footer>
         {pills.length > 0 && <ActionGroup title={t('location.actions')}>{pills}</ActionGroup>}
         {dialog}
@@ -258,16 +264,25 @@ function LocationPage({
 }
 
 /**
- * Where a move from the location goes (`BoardView.connectedTo`), read as one line under who is
- * there, and changed where it is shown, as a card says (River Docks "is connected to" another
- * location, another card says one "is no longer connected to" another): a tap on the line opens a
+ * Where a move from the location goes (`BoardView.connectedTo`), read as one line under the
+ * card, or only a pencil (`compact`) where the neighbours around the card show it, and changed
+ * where it is shown, as a card says (River Docks "is connected to" another location, another card
+ * says one "is no longer connected to" another): a tap on the line (the pencil) opens a
  * menu with a tick per other location in play, and a tap on one connects the two on this
  * location's map (`connectLocations`) or cuts their connection (`disconnectLocations`), only one
  * way when only this location leads there, since the cards allow no move back to cut. Performed
  * as the card effect it is. The menu stays open for the next change and closes on Escape (which
  * then does not close the window around it) or a press elsewhere.
  */
-function Connections({ board, location }: { board: BoardView; location: LocationView }) {
+function Connections({
+  board,
+  location,
+  compact,
+}: {
+  board: BoardView;
+  location: LocationView;
+  compact: boolean;
+}) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
   const titleId = useId();
@@ -279,18 +294,36 @@ function Connections({ board, location }: { board: BoardView; location: Location
   const connected = board.connectedTo(location.id);
   const names = others.filter(({ id }) => connected.includes(id)).map(({ name }) => name);
   return (
-    <section ref={ref} aria-labelledby={titleId} data-part="connections" onKeyDown={onKeyDown}>
-      <h3 id={titleId}>{t('location.connections.title')}</h3>
-      <button
-        type="button"
-        data-icon="rename"
-        aria-expanded={open}
-        aria-controls={menuId}
-        aria-describedby={titleId}
-        onClick={() => setOpen(!open)}
-      >
-        {names.length === 0 ? t('location.connections.none') : names.join(' · ')}
-      </button>
+    <section
+      ref={ref}
+      {...(compact ? {} : { 'aria-labelledby': titleId })}
+      data-part="connections"
+      data-compact={compact || undefined}
+      onKeyDown={onKeyDown}
+    >
+      {!compact && <h3 id={titleId}>{t('location.connections.title')}</h3>}
+      {compact ? (
+        <button
+          type="button"
+          data-icon="rename"
+          aria-expanded={open}
+          aria-controls={menuId}
+          aria-label={t('location.connections.change')}
+          title={t('location.connections.change')}
+          onClick={() => setOpen(!open)}
+        />
+      ) : (
+        <button
+          type="button"
+          data-icon="rename"
+          aria-expanded={open}
+          aria-controls={menuId}
+          aria-describedby={titleId}
+          onClick={() => setOpen(!open)}
+        >
+          {names.length === 0 ? t('location.connections.none') : names.join(' · ')}
+        </button>
+      )}
       {open && (
         <ul id={menuId} aria-label={t('location.connections.change')}>
           {others.map((other) => {

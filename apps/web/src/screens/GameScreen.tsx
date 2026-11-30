@@ -227,7 +227,8 @@ export function GameScreen({
                   onOpenLocation={showLocation}
                 />
               )}
-              {detailTarget?.row === 'map' && (
+              {/* A location shown alone needs the room for its card; the map's strip leads on. */}
+              {detailTarget?.row === 'map' && !focused && (
                 <MapStrip board={board} to="investigators" onGo={detail.go} />
               )}
             </section>

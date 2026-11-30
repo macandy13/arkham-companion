@@ -438,6 +438,10 @@
   --layout-zoom-landscape-width: 30rem;
   /* A neighbour's tile beside the location's card in the phone's location mode, as in the prototype. */
   --layout-neighbour-width: 4.8rem;
+  /* A neighbour's slim tile on the card's left or right, so the card keeps most of the width. */
+  --layout-neighbour-side-width: 2.75rem;
+  /* A neighbour's connection symbol in the location mode. */
+  --layout-neighbour-symbol: 1.5rem;
   /* Connection lines on the map, in its SVG user units (mapLayout.ts TILE). */
   --map-line-width: 3px;
   /*
