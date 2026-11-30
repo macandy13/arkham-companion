@@ -17,7 +17,7 @@ export type HeldIn = 'threatArea' | 'playArea';
  * - whose area it lies in as the kicker, with their portrait;
  * - the card actions it offers the investigator whose turn it is (`CardActions`);
  * - for a treachery, what the players do to it by hand in an Adjust group (`CardAdjustments`):
- *   a Discard pill with Blank until the end of the turn and Shuffle in its ⋮ menu; once blank, the
+ *   Discard, Blank (until the end of the turn) and Shuffle pills; once blank, the
  *   page says so and the card offers no actions.
  * A card action keeps it open and shows the decision it raises in place of its page
  * (`useDecisionHost`), so a test to discard follows beside the same card. Once the card leaves

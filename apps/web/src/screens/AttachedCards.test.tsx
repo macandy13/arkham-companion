@@ -118,7 +118,6 @@ describe('AttachedCards', () => {
     renderAttachedCards(table, study);
 
     tap('Read Locked Door');
-    tap('Ways to clear Locked Door');
     tap('Blank until the end of the turn');
     await act(async () => {});
 

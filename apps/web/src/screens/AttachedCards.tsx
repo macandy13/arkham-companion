@@ -23,8 +23,8 @@ import { usePlay } from './PlayContext';
  * dialog they go to its `TuckedCardsContext` slot, since the scrolling page would cut them off;
  * in the phone's location mode they stay in place. A card opens large to read, its picture saying
  * what it does (`CardZoom`), with what the players do to it by hand under it, as a Forced ability
- * or a card says (`CardAdjustments`: a Discard pill; for a treachery its ⋮ menu also Blanks until
- * the end of the turn and Shuffles into the encounter deck). A dashed card at the end attaches a player card the players
+ * or a card says (`CardAdjustments`: Discard; for a treachery also Blank until the end of
+ * the turn and Shuffle into the encounter deck). A dashed card at the end attaches a player card the players
  * attached at the table (`AttachCardDialog`), one of those that attach to a card of the host's
  * type (`attachableCards`). Nothing is tapped while a step is queued (`usePlay().busy`).
  */

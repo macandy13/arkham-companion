@@ -196,6 +196,20 @@
 #board
   :is(dialog, dialog > article, [data-mode='location'], header > section)
   > footer:has(> section > h3)
+  button[data-icon='blank']::before {
+  mask-image: url('./icons/blank.svg');
+}
+
+#board
+  :is(dialog, dialog > article, [data-mode='location'], header > section)
+  > footer:has(> section > h3)
+  button[data-icon='shuffle']::before {
+  mask-image: url('./icons/shuffle.svg');
+}
+
+#board
+  :is(dialog, dialog > article, [data-mode='location'], header > section)
+  > footer:has(> section > h3)
   button:is([data-cost='action'], [data-cost='free'])::after {
   content: '';
   position: absolute;

@@ -110,12 +110,6 @@ describe('CardDetails', () => {
     fireEvent.click(
       within(details).getByRole('button', {
         hidden: true,
-        name: 'Ways to clear frozen_in_fear',
-      }),
-    );
-    fireEvent.click(
-      within(details).getByRole('button', {
-        hidden: true,
         name: 'Blank until the end of the turn',
       }),
     );
@@ -161,17 +155,13 @@ describe('CardDetails', () => {
     );
 
     it.each([
-      { buttons: ['Discard dissonant_voices'], pile: encounterDiscard },
-      {
-        buttons: ['Ways to clear dissonant_voices', 'Shuffle into the encounter deck'],
-        pile: encounterDeck,
-      },
-    ])('puts the treachery into $pile.kind on $buttons', async ({ buttons, pile }) => {
+      { button: 'Discard dissonant_voices', pile: encounterDiscard },
+      { button: 'Shuffle into the encounter deck', pile: encounterDeck },
+    ])('puts the treachery into $pile.kind on $button', async ({ button, pile }) => {
       const table = voicesOnAlder();
       render(voicesDetails(table));
 
-      for (const button of buttons)
-        fireEvent.click(screen.getByRole('button', { hidden: true, name: button }));
+      fireEvent.click(screen.getByRole('button', { hidden: true, name: button }));
       await act(async () => {});
 
       expect(table.board.cardsIn(pile).map((card) => card.name)).toEqual(['dissonant_voices']);
@@ -181,10 +171,6 @@ describe('CardDetails', () => {
 
   it('offers no shuffle for frozen_in_fear, which belongs to no encounter set', () => {
     render(fearDetailsWith(fearOnAlder(), vi.fn()));
-
-    fireEvent.click(
-      screen.getByRole('button', { hidden: true, name: 'Ways to clear frozen_in_fear' }),
-    );
 
     expect(
       screen.queryByRole('button', { hidden: true, name: 'Shuffle into the encounter deck' }),
@@ -214,9 +200,6 @@ describe('CardDetails', () => {
       </PlayingOn>,
     );
 
-    fireEvent.click(
-      screen.getByRole('button', { hidden: true, name: 'Ways to clear lingering_weakness' }),
-    );
     fireEvent.click(
       screen.getByRole('button', { hidden: true, name: 'Shuffle back into the player deck' }),
     );

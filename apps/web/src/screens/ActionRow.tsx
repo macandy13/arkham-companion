@@ -25,7 +25,9 @@ export type ActionIcon =
   | 'resign'
   | 'parley'
   | 'cardAction'
-  | 'discard';
+  | 'discard'
+  | 'blank'
+  | 'shuffle';
 
 /**
  * A titled group of buttons in a details window's action row (the enemy's, the location's, the
