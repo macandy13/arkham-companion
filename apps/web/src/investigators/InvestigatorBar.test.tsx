@@ -1140,25 +1140,32 @@ describe('InvestigatorBar', () => {
     });
 
     it.each([
-      { button: 'Remove doom', after: undefined },
-      { button: 'Add doom', after: 2 },
-    ])('"$button" in the doom bubble leaves alder with $after doom', async ({ button, after }) => {
+      { buttons: ['Remove doom'], after: 0 },
+      { buttons: ['Add doom'], after: 2 },
+      { buttons: ['Remove doom', 'Add doom'], after: 1 },
+    ])('$buttons in the doom bubble leave alder with $after doom', async ({ buttons, after }) => {
       const table = PlayTable.start(alderWithDoom);
-      render(
+      const view = () => (
         <PlayingOn table={table}>
           <InvestigatorBar board={table.board} />
-        </PlayingOn>,
+        </PlayingOn>
       );
-
+      const { rerender } = render(view());
       fireEvent.click(doomCounter());
       fireEvent.click(doomCounter());
-      fireEvent.click(
-        within(screen.getByRole('complementary', { name: 'alder · Doom' })).getByRole('button', {
-          name: button,
-        }),
-      );
 
-      await expect.poll(() => table.board.investigator(alder).doom).toBe(after);
+      for (const button of buttons) {
+        const before = table.board.investigator(alder).doom ?? 0;
+        fireEvent.click(
+          within(screen.getByRole('complementary', { name: 'alder · Doom' })).getByRole('button', {
+            name: button,
+          }),
+        );
+        await expect.poll(() => table.board.investigator(alder).doom ?? 0).not.toBe(before);
+        rerender(view());
+      }
+
+      expect(table.board.investigator(alder).doom ?? 0).toBe(after);
     });
 
     it('removes the doom dragged off his card onto the token pool', async () => {

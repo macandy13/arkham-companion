@@ -52,10 +52,10 @@ export function Counters({
   const doom = investigator.doom ?? 0;
   const dragOff = (count: number, drag: TokenDragHandlers) =>
     off || count === 0 ? undefined : drag;
-  const [open, setOpen] = useState<{ kind: SteppedKind; anchor: Element }>();
+  const [open, setOpen] = useState<{ kind: StatKind; anchor: Element }>();
   const at = board.locationOf(id);
   const cluesAt = at === undefined ? 0 : board.location(at).clues;
-  const bubbles: Record<SteppedKind, Bubble> = {
+  const bubbles: Record<StatKind, Bubble> = {
     health: {
       label: t('investigators.health'),
       value: health - damage,
@@ -102,7 +102,7 @@ export function Counters({
     },
   };
   // Not while a step is queued, nor once they left the game.
-  const bubbleFor = (kind: SteppedKind) =>
+  const bubbleFor = (kind: StatKind) =>
     off ? {} : { onDoubleTap: (anchor: Element) => setOpen({ kind, anchor }) };
   // Kept open while its own step is queued (`usePlay().busy`), its buttons off, so it doesn't flicker.
   const shown = open && investigator.status === 'active' ? bubbles[open.kind] : undefined;
@@ -189,14 +189,12 @@ export function statusLine(
   return location;
 }
 
-/** The counters of an investigator's panel, which the stylesheet gives their icons by. */
-type StatKind = 'health' | 'sanity' | 'clues' | 'resources' | 'doom';
-
 /**
- * The counters a double tap opens a − / + bubble on: all of them, doom too, which shows once a
- * card places it and goes when the players remove it.
+ * The counters of an investigator's panel, which the stylesheet gives their icons by. A double tap
+ * opens a − / + bubble on each, doom too, which shows once a card places it and goes when the
+ * players remove it.
  */
-type SteppedKind = StatKind;
+type StatKind = 'health' | 'sanity' | 'clues' | 'resources' | 'doom';
 
 /** What a counter's bubble shows and does (`CounterBubble`): its name, count and two steps. */
 interface Bubble {
