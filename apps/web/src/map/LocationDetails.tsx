@@ -443,8 +443,9 @@ function locationActions(
 /**
  * The location drawn as its card, the same drawing as its tile on the map (with its pieces, but
  * no details button), at the size of a zoomed card. It is one image to assistive technology,
- * since the text around it says what it shows. The details dialog wraps it in the button that
- * zooms it, and fans the attached cards beside it (`AttachedCards`).
+ * since the details dialog wraps it in the button that zooms it, which can't hold the pieces'
+ * own controls; who is there reads on the map's tile. The dialog fans the attached cards beside
+ * it (`AttachedCards`).
  */
 function LocationCard({ board, location }: { board: BoardView; location: LocationView }) {
   const { t } = useTranslation();
