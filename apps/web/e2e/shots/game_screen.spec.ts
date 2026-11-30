@@ -392,6 +392,7 @@ test("Frozen in Fear's details in Roland Banks' threat area, its text box blank 
   await roland.getByRole('button', { name: 'Read Frozen in Fear' }).first().click();
   const details = page.getByRole('dialog', { name: 'Frozen in Fear' });
 
+  await details.getByRole('button', { name: 'Other ways to clear Frozen in Fear' }).click();
   await details.getByRole('button', { name: 'Blank until the end of the turn' }).click();
 
   await expect(

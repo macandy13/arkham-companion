@@ -673,7 +673,9 @@ export const appTexts = {
   },
   attached: {
     title: 'Attached',
+    discard: 'Discard',
     discardCard: 'Discard {{card}}',
+    moreWays: 'Other ways to clear {{card}}',
     attach: 'Attach a card',
     attachTo: 'Attach a card to {{host}}',
   },
