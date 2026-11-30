@@ -1225,20 +1225,10 @@
     flex: none;
   }
 
-  /* The × that brings the map back, in the corner like a dialog's, and the title clear of it. */
+  /* The × that brings the map back takes the dialog's (base.css), in the section's padding corner. */
   #board[data-view='map'] > #map > section[data-mode='location'] > button[data-icon='close'] {
-    position: absolute;
     top: var(--space-2);
     right: var(--space-3);
-    padding: 0;
-    border-radius: var(--radius-round);
-  }
-
-  #board[data-view='map']
-    > #map
-    > section[data-mode='location']
-    > button[data-icon='close']::before {
-    mask-image: url('../investigators/icons/close.svg');
   }
 
   #board[data-view='map'] > #map > section[data-mode='location'] > h2 {

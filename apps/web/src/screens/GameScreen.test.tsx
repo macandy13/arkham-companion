@@ -919,7 +919,7 @@ describe('GameScreen on a phone held upright', () => {
     expect(screen.queryByRole('figure', { name: 'Study' })).toBeNull();
   });
 
-  it('brings the whole map back from the Map button of a location', async () => {
+  it('brings the whole map back from the × in a location’s corner', async () => {
     await renderTheGathering('phone-location-map-test');
     fireEvent.click(screen.getByRole('button', { name: 'Details of Study' }));
 
