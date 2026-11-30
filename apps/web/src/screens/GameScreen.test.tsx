@@ -160,6 +160,9 @@ describe('GameScreen header', () => {
     it.each([
       { token: 'Doom from the pool', placed: 'Doom 1' },
       { token: 'Clue from the pool', placed: 'Clues 3' },
+      { token: 'Damage from the pool', placed: '1 damage' },
+      { token: 'Horror from the pool', placed: '1 horror' },
+      { token: 'Resource from the pool', placed: '1 resource' },
     ])('places "$token" on the Study it is dropped on: $placed', async ({ token, placed }) => {
       await renderTheGathering(`game-screen-pool-${token}-test`);
       underPointer = () => screen.getByRole('group', { name: 'Study' });
@@ -168,6 +171,28 @@ describe('GameScreen header', () => {
 
       const study = screen.getByRole('group', { name: 'Study' });
       expect(await within(study).findByRole('img', { name: placed })).toBeTruthy();
+    });
+
+    it('marks the page while a token is dragged, so the pieces on the map grow, and not after', async () => {
+      await renderTheGathering('game-screen-pool-dragging-test');
+      const token = screen.getByRole('img', { name: 'Horror from the pool' });
+
+      fireEvent.pointerDown(token, { pointerId: 1, clientX: 600, clientY: 40 });
+      fireEvent.pointerMove(token, { pointerId: 1, clientX: 200, clientY: 300 });
+      expect(document.documentElement.dataset['draggingToken']).toBe('');
+      fireEvent.pointerUp(token, { pointerId: 1, clientX: 200, clientY: 300 });
+
+      expect(document.documentElement.dataset['draggingToken']).toBeUndefined();
+    });
+
+    it('places a clue dropped on the act on Trapped, which then shows it', async () => {
+      await renderTheGathering('game-screen-pool-act-test');
+      const act = screen.getByRole('region', { name: 'Act' });
+      underPointer = () => act;
+
+      dragOffPool('Clue from the pool');
+
+      expect(await within(act).findByRole('img', { name: '1 clue' })).toBeTruthy();
     });
 
     it('places a doom dropped on the agenda on the agenda', async () => {

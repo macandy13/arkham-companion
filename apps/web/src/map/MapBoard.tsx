@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { TransformComponent, TransformWrapper, useControls } from 'react-zoom-pan-pinch';
 import {
   type BoardView,
-  correctTokens,
+  removeTokens,
   type Edge,
   type GridCell,
   healEnemy,
@@ -39,8 +39,8 @@ import {
 import { usePieceDrag } from './usePieceDrag';
 import { piecePlaces, useGlides, type PiecePlace } from './glides';
 import { investigatorAt } from '../investigators/dropTarget';
-import { enemyAt } from './dropTarget';
-import { overHeaderCard, overTokenPool } from '../screens/headerDropTarget';
+import { overTokenPool } from '../screens/headerDropTarget';
+import { dropFromCard, tokenTargetAt } from '../tokens/tokenDrop';
 import { TokenGhost } from '../screens/TokenGhost';
 import type { GameTokenKind } from '../tokens/GameToken';
 import './map.css';
@@ -166,12 +166,13 @@ type DraggedPiece = TilePiece & { from: InstanceId };
  *   beside the map (`investigatorAt`), is theirs, discovered as a card grants it
  *   (`takeOneClue`, performed), whoever's turn it is. It follows the pointer over the whole page as
  *   a clue token (`TokenGhost`).
- * - Doom dragged off a location or an enemy onto another location, an enemy (`enemyAt`) or the
- *   agenda in the header (`overHeaderCard`) moves there, a correction (`GameActions.correct`), as the doom in play stays the same; it follows the
- *   pointer as a doom token. A tap on an enemy's doom opens the enemy, like a tap on the enemy.
+ * - Doom dragged off a location or an enemy onto any other card that holds tokens
+ *   (`tokenTargetAt`: a location, an enemy, the agenda, the act, a treachery or a controlled card)
+ *   moves there as a card effect moves it (`dropFromCard`, MH.1c); it follows the pointer as a
+ *   doom token. A tap on an enemy's doom opens the enemy, like a tap on the enemy.
  * - A clue or doom dropped on the header's token pool (`overTokenPool`, `TokenPool`) goes back to
- *   it (`GameActions.adjustTokens`), and so does damage dragged off an enemy's damage badge,
- *   which heals it; a drop anywhere else leaves the damage where it is.
+ *   it (`removeTokens`), and so does damage dragged off an enemy's damage badge, which heals it; a
+ *   drop anywhere else leaves the damage where it is.
  *
  * A tap on a tile opens its details (`LocationDetails`): what the investigator whose turn it is
  * can do there, when no piece is dragged; on a phone it calls
@@ -225,7 +226,7 @@ function MapDrawing({
     svg,
     (piece, point, client) => {
       if ('clue' in piece && overTokenPool(client)) {
-        void actions.adjustTokens(piece.from, 'clue', -1);
+        void actions.perform(removeTokens(piece.from, 'clue', 1));
         return;
       }
       if ('clue' in piece) {
@@ -242,13 +243,13 @@ function MapDrawing({
       }
       if ('doom' in piece || 'enemyDoom' in piece) {
         const from = 'doom' in piece ? piece.from : piece.enemyDoom.id;
-        const to = overHeaderCard('agenda', client)
-          ? board.agenda?.id
-          : (enemyAt(client) ?? tileAt(cells, point));
-        if (overTokenPool(client)) void actions.adjustTokens(from, 'doom', -1);
-        else if (to !== undefined && to !== from)
-          // The doom in play stays the same, so moving it is a correction, not doom placed.
-          void actions.correct(correctTokens(from, 'doom', -1), correctTokens(to, 'doom', 1));
+        // A tile panned out from under the pointer still maps to the drawing's point.
+        const tile = tileAt(cells, point);
+        const target = overTokenPool(client)
+          ? 'pool'
+          : (tokenTargetAt(client) ?? (tile && { card: tile }));
+        const effect = target && dropFromCard('doom', from, target);
+        if (effect) void actions.perform(effect);
         return;
       }
       if ('enemy' in piece && moverCentre && onPawn(moverCentre, point)) {

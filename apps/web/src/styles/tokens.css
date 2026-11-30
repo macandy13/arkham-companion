@@ -723,6 +723,8 @@
   --map-ghost-opacity: 0.6;
   /* A loose token (the token pool's, a dragged one, `TokenGhost`): finger-sized, so a finger picks it up and it shows beside the finger that carries it. */
   --loose-token-size: 2.5rem;
+  /* How much the map's pawns and enemies grow while a token is dragged towards them (MH.1e). */
+  --drop-target-scale: 1.6;
   /* A game token's count (`GameToken`): a small dark disc over the token's lower right edge. */
   --token-count-size: 1.25rem;
   --token-count-font-size: var(--font-size-note);

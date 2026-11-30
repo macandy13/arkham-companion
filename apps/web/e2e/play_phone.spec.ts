@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from './fixtures/test';
+import { dragTo } from './fixtures/drag';
 import { takeTheWounds } from './fixtures/wounds';
 import {
   cluesToShareExport,
@@ -192,8 +193,9 @@ test('open the map on a phone and go on from its strips', async ({ page }) => {
 });
 
 // Journey: on a phone, a tap on the Hallway in the compact map shows it in the map row in place of
-// the map, its neighbours around it; a tap on the Attic above it shows the Attic, where Roland
-// Banks moves, and the Map button brings the map back.
+// the map, its neighbours around it, with the token pool under it, whose horror is dragged onto
+// the Hallway's card; a tap on the Attic above it shows the Attic, where Roland Banks moves, and
+// the Map button brings the map back.
 test('open a location in the map row and move on from it on a phone', async ({ page }) => {
   const board = page.locator('#board');
   const shown = page.locator('#map > section[data-mode="location"]');
@@ -203,6 +205,13 @@ test('open a location in the map row and move on from it on a phone', async ({ p
     await page.getByRole('button', { name: 'Details of Hallway' }).click();
     await expect(board).toHaveAttribute('data-view', 'map');
     await expect(shown.getByRole('heading', { name: 'Hallway' })).toBeInViewport();
+  });
+
+  await test.step('Drag horror from the token pool under it onto its card, as a card places it', async () => {
+    const pool = page.getByRole('region', { name: 'Token pool' });
+    const card = shown.getByRole('group', { name: 'The card of Hallway' });
+    await dragTo(page, pool.getByRole('img', { name: 'Horror from the pool' }), card);
+    await expect(card.getByRole('img', { name: '1 horror' })).toBeVisible();
   });
 
   await test.step('Jump to the Attic beside it', async () => {

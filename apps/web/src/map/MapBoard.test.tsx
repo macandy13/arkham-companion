@@ -855,7 +855,7 @@ describe('MapBoard', () => {
             <PlayingOn table={table}>
               <MapBoard board={table.board} />
             </PlayingOn>
-            <section data-slot="agenda">
+            <section data-token-card="agenda">
               <h3>agenda</h3>
             </section>
           </>,
