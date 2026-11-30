@@ -166,11 +166,12 @@ type DraggedPiece = TilePiece & { from: InstanceId };
  *   beside the map (`investigatorAt`), is theirs, discovered as a card grants it
  *   (`takeOneClue`, performed), whoever's turn it is. It follows the pointer over the whole page as
  *   a clue token (`TokenGhost`).
- * - Doom dragged off a location or an enemy onto any other card that holds tokens
- *   (`tokenTargetAt`: a location, an enemy, the agenda, the act, a treachery or a controlled card)
- *   moves there as a card effect moves it (`dropFromCard`, MH.1c); it follows the pointer as a
- *   doom token. A tap on an enemy's doom opens the enemy, like a tap on the enemy.
- * - A clue or doom dropped on the header's token pool (`overTokenPool`, `TokenPool`) goes back to
+ * - Doom or any other token a card placed, dragged off a location or an enemy onto any other card
+ *   that holds tokens (`tokenTargetAt`: a location, an enemy, the agenda, the act, a treachery or
+ *   a controlled card) moves there as a card effect moves it (`dropFromCard`, MH.1c, MH.1d); it
+ *   follows the pointer as that token. A tap on an enemy's token opens the enemy, like a tap on
+ *   the enemy.
+ * - A clue or any such token dropped on the header's token pool (`overTokenPool`, `TokenPool`) goes back to
  *   it (`removeTokens`), and so does damage dragged off an enemy's damage badge, which heals it; a
  *   drop anywhere else leaves the damage where it is.
  *
@@ -241,14 +242,14 @@ function MapDrawing({
         if (overTokenPool(client)) void actions.perform(healEnemy(piece.enemyDamage.id, 1));
         return;
       }
-      if ('doom' in piece || 'enemyDoom' in piece) {
-        const from = 'doom' in piece ? piece.from : piece.enemyDoom.id;
+      if ('token' in piece) {
+        const from = 'onEnemy' in piece ? piece.onEnemy.id : piece.from;
         // A tile panned out from under the pointer still maps to the drawing's point.
         const tile = tileAt(cells, point);
         const target = overTokenPool(client)
           ? 'pool'
           : (tokenTargetAt(client) ?? (tile && { card: tile }));
-        const effect = target && dropFromCard('doom', from, target);
+        const effect = target && dropFromCard(piece.token, from, target);
         if (effect) void actions.perform(effect);
         return;
       }
@@ -394,10 +395,10 @@ function MapDrawing({
   );
 }
 
-/** The enemy a piece is or sits on (its doom or damage badge), whose details a tap on it opens. */
+/** The enemy a piece is or sits on (one of its token badges), whose details a tap on it opens. */
 function enemyOf(piece: TilePiece): MapEnemyView | undefined {
   if ('enemy' in piece) return piece.enemy;
-  if ('enemyDoom' in piece) return piece.enemyDoom;
+  if ('onEnemy' in piece) return piece.onEnemy;
   if ('enemyDamage' in piece) return piece.enemyDamage;
   return undefined;
 }
@@ -408,7 +409,7 @@ function tokenKind(
 ): GameTokenKind {
   if ('clue' in piece) return 'clue';
   if ('enemyDamage' in piece) return 'damage';
-  return 'doom';
+  return piece.token;
 }
 
 /** A token piece, which follows the pointer over the whole page (`TokenGhost`) rather than the map. */

@@ -28,7 +28,7 @@ import { useCardPicture } from '../catalog/cardImages';
 import { cardActionCaption } from '../screens/ActionRow';
 import { useCountChange } from '../screens/countChange';
 import { useDoubleTap } from '../screens/useDoubleTap';
-import { heldTokens } from '../tokens/GameToken';
+import { heldTokens, type GameTokenKind } from '../tokens/GameToken';
 import { LOCATION_FACE, LocationOrnament } from './cardOrnament';
 import { connectionGlyph } from './connectionSymbol';
 import {
@@ -48,17 +48,17 @@ import { type TurnOrder, Pawn } from './Pawn';
 
 /**
  * What the players may drag off a tile: a piece standing on it (an investigator's pawn or an
- * enemy), one of the clues on `location` (M3.11c), which a drop on a pawn there discovers, or
- * the doom on `location` or on an enemy there (`enemyDoom`), which a drop moves to another card or
- * gives back to the token pool, or an enemy's damage (`enemyDamage`), which a drop on the pool
- * heals.
+ * enemy), one of the clues on `location` (M3.11c), which a drop on a pawn there discovers, any
+ * other token on `location` (its doom and the kinds in `otherTokens`) or on an enemy there
+ * (`onEnemy`: its doom and other kinds, MH.1d), which a drop moves to another card or gives back
+ * to the token pool, or an enemy's damage (`enemyDamage`), which a drop on the pool heals.
  */
 export type TilePiece =
   | { investigator: InvestigatorView }
   | { enemy: MapEnemyView }
   | { clue: LocationView }
-  | { doom: LocationView }
-  | { enemyDoom: MapEnemyView }
+  | { token: GameTokenKind; onLocation: LocationView }
+  | { token: GameTokenKind; onEnemy: MapEnemyView }
   | { enemyDamage: MapEnemyView };
 
 /**
@@ -192,7 +192,11 @@ export function LocationTile({
           </>
         )}
         {location.doom ? (
-          <Grip drag={dragOf({ doom: location })} kind="doom" centre={LOCATION_FACE.doom}>
+          <Grip
+            drag={dragOf({ token: 'doom', onLocation: location })}
+            kind="doom"
+            centre={LOCATION_FACE.doom}
+          >
             <CountCircle
               kind="doom"
               value={location.doom}
@@ -202,19 +206,28 @@ export function LocationTile({
             />
           </Grip>
         ) : null}
-        {heldTokens(location.otherTokens).map(([kind, count], i) => (
-          <CountCircle
-            key={kind}
-            kind={kind}
-            value={count}
-            label={t(`tokens.${kind}.count`, { count })}
-            centre={{
-              x: LOCATION_FACE.doom.x - (i + 1) * LOCATION_FACE.others.step,
-              y: LOCATION_FACE.others.y,
-            }}
-            radius={LOCATION_FACE.disc.radius}
-          />
-        ))}
+        {heldTokens(location.otherTokens).map(([kind, count], i) => {
+          const centre = {
+            x: LOCATION_FACE.doom.x - (i + 1) * LOCATION_FACE.others.step,
+            y: LOCATION_FACE.others.y,
+          };
+          return (
+            <Grip
+              key={kind}
+              drag={dragOf({ token: kind, onLocation: location })}
+              kind={kind}
+              centre={centre}
+            >
+              <CountCircle
+                kind={kind}
+                value={count}
+                label={t(`tokens.${kind}.count`, { count })}
+                centre={centre}
+                radius={LOCATION_FACE.disc.radius}
+              />
+            </Grip>
+          );
+        })}
       </g>
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
@@ -240,7 +253,7 @@ export function LocationTile({
             centre={piece.centre}
             engaged={piece.engaged}
             drag={dragOf({ enemy: piece.enemy })}
-            doomDrag={piece.enemy.doom ? dragOf({ enemyDoom: piece.enemy }) : undefined}
+            tokenDrag={(kind) => dragOf({ token: kind, onEnemy: piece.enemy })}
             damageDrag={piece.enemy.damage ? dragOf({ enemyDamage: piece.enemy }) : undefined}
           />
         ),
@@ -310,7 +323,7 @@ function Grip({
   children,
 }: {
   drag: DragHandlers | undefined;
-  kind: 'clue' | 'doom';
+  kind: GameTokenKind;
   centre: Point;
   children: ReactNode;
 }) {

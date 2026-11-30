@@ -485,6 +485,12 @@
   inset-block-start: var(--space-1);
   inset-inline: var(--space-1);
   flex-wrap: wrap;
+  /* Over the card's button (MH.1d): only the tokens take the pointer, the gaps open the card. */
+  pointer-events: none;
+}
+
+#board > #investigators > section li[data-card] > [data-held-tokens] [data-game-token] {
+  pointer-events: auto;
 }
 
 /*

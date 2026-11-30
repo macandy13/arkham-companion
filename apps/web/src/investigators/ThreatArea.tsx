@@ -79,7 +79,8 @@ export function ThreatArea({
  * (`HeldTokens`: resources on a story asset); a tap on it, a button over the whole card like the
  * enemies', opens it on the card shell (`CardDetails`), with the actions it offers, such as one
  * that discards a treachery. A double tap opens the bubble of its tokens instead (`TokenBubble`,
- * MH.1b), so a single tap opens it only once no second one came (`useDoubleTap`).
+ * MH.1b), so a single tap opens it only once no second one came (`useDoubleTap`). Each token can
+ * be dragged off it onto another card or back to the token pool (MH.1d).
  */
 export function SmallCard({
   heldIn,
@@ -101,13 +102,14 @@ export function SmallCard({
     <li data-card={heldIn === 'threatArea' ? 'treachery' : 'asset'} data-token-card={card.id}>
       <SmallCardArt image={card.image} />
       <p>{card.name}</p>
-      <HeldTokens tokens={tokens} />
       <button
         type="button"
         aria-haspopup="dialog"
         aria-label={t('cardZoom.open', { name: card.name })}
         onClick={tap}
       />
+      {/* After the button, so it lies over it and a drag can take its tokens. */}
+      <HeldTokens tokens={tokens} holder={card.id} />
       {bubbleAnchor && (
         <TokenBubble
           card={card.id}
