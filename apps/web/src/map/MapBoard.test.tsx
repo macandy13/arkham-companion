@@ -23,6 +23,7 @@ import {
 import { initI18n } from '../i18n';
 import { MapBoard } from './MapBoard';
 import { DOUBLE_TAP_MS } from '../screens/useDoubleTap';
+import { tapOnce } from '../screens/useDoubleTap.test_support';
 import type { Point } from './mapLayout';
 import { PlayingOn } from '../state/gameActions.test_support';
 import { boardWhere, investigatorWhere, locationWhere } from '../state/boardWhere.test_support';
@@ -50,16 +51,6 @@ const house = newGame()
   .withConnection(hallway, attic, { oneWay: true });
 
 const tile = (name: string) => screen.getByRole('group', { name });
-/**
- * A single tap on a tile (`init` its pointer), which opens the location's details once no second
- * tap came within `DOUBLE_TAP_MS`, so the wait runs on fake timers.
- */
-const tapOnce = (element: Element, init?: MouseEventInit) => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-  fireEvent.click(element, init);
-  act(() => vi.advanceTimersByTime(DOUBLE_TAP_MS));
-  vi.useRealTimers();
-};
 
 describe('MapBoard', () => {
   // jsdom lays nothing out and has no pointer capture: the drawing's screen matrix is stubbed to

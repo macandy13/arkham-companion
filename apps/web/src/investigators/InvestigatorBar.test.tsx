@@ -24,6 +24,7 @@ import { range } from '@arkham/util';
 import { initI18n } from '../i18n';
 import { InvestigatorBar } from './InvestigatorBar';
 import { DOUBLE_TAP_MS } from '../screens/useDoubleTap';
+import { tapOnce } from '../screens/useDoubleTap.test_support';
 import { textLength } from './InvestigatorCard';
 import { PlayingOn } from '../state/gameActions.test_support';
 import { investigatorWhere, locationWhere } from '../state/boardWhere.test_support';
@@ -33,16 +34,6 @@ const alder = investigatorId('alder');
 const brook = investigatorId('brook');
 
 const panel = (name: string) => screen.getByRole('region', { name });
-/**
- * A single tap on a card that also takes a double tap (a small card), which opens it once no
- * second tap came within `DOUBLE_TAP_MS`, so the wait runs on fake timers.
- */
-const tapOnce = (element: Element) => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-  fireEvent.click(element);
-  act(() => vi.advanceTimersByTime(DOUBLE_TAP_MS));
-  vi.useRealTimers();
-};
 
 /**
  * The counters of `name`'s panel as [label, value] pairs, in the order the panel shows them: the

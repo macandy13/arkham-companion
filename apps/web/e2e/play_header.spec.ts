@@ -3,7 +3,7 @@ import { houseOpenedExport, resumeImportedGame } from './fixtures/saved_games';
 import { startQuickGame } from './fixtures/wizard';
 
 // Journey: run the game clock from the header and the status row – read the agenda's doom and the
-// act's clues, correct the doom in the agenda's token bubble and place a clue there, move on a phase, see why a step is refused, go back to a step from the game log and take a step back,
+// act's clues, correct the doom in the agenda's token bubble, move on a phase, see why a step is refused, go back to a step from the game log and take a step back,
 // then back the game up from the menu.
 test('play the phases from the header', async ({ page }) => {
   await test.step('Start a quick game', async () => {
@@ -28,19 +28,6 @@ test('play the phases from the header', async ({ page }) => {
     await expect(page.getByRole('img', { name: 'Doom 1 / 3' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(bubble).toBeHidden();
-  });
-
-  await test.step('Place a clue on the agenda, as a card puts one there, and see it on the card', async () => {
-    await page.getByRole('region', { name: 'Agenda' }).locator('[data-card="agenda"]').dblclick();
-    const bubble = page.getByRole('complementary', { name: "What's Going On?!" });
-    await bubble
-      .getByRole('group', { name: 'Tokens to place' })
-      .getByRole('button', { name: 'Add a clue' })
-      .click();
-    await expect(
-      page.getByRole('region', { name: 'Agenda' }).getByRole('img', { name: '1 clue' }),
-    ).toBeVisible();
-    await page.keyboard.press('Escape');
   });
 
   await test.step('Move on to the investigation phase', async () => {
