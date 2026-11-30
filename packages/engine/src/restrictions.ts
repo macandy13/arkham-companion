@@ -170,7 +170,8 @@ export interface LastingRestriction {
  * holds while its card is in play, and a location's restriction only once it is revealed,
  * unless it is printed on the unrevealed side (`unrevealed`, the Parlor's barrier), which holds
  * until then. `isRestricted`, `isRestrictedFor`, `isClosedToEnemy` and `isEnemyRestricted` are
- * the only places that read them, so the handlers and the views agree.
+ * the only places that enforce them, and `hostRestrictions` lists an attached card's with the same
+ * `exceptTraits` and `atLocationWith` checks, so the handlers and the views agree.
  */
 export type CardRestriction =
   | LocationCardRestriction
@@ -268,12 +269,18 @@ export function hostRestrictions(
   attached: CardInstance,
 ): readonly HostRestriction[] {
   if (attached.zone.kind !== 'attachedTo') return [];
-  const hostTraits = traitsOf(ctx, state, requireCard(state.cards, attached.zone.hostId));
+  const host = requireCard(state.cards, attached.zone.hostId);
+  const hostTraits = traitsOf(ctx, state, host);
   return activeRestrictions(ctx, state, attached).filter(
     (restriction): restriction is HostRestriction =>
       'of' in restriction &&
       restriction.of === 'host' &&
-      !(isEnemyCardRestriction(restriction) && includesAny(hostTraits, restriction.exceptTraits)),
+      !(
+        isEnemyCardRestriction(restriction) &&
+        (includesAny(hostTraits, restriction.exceptTraits) ||
+          (restriction.atLocationWith !== undefined &&
+            !isAtLocationWith(ctx, state, host, restriction.atLocationWith)))
+      ),
   );
 }
 

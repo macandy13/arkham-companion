@@ -54,6 +54,7 @@ import {
   placeDoomOnAgenda,
 } from './index';
 import { answer, stateAfter } from '../test/utils';
+import { blankUntilTurnEnds } from './player_effects';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -2189,6 +2190,55 @@ describe('hostChanges', () => {
         .start();
 
       expect(boardView(context, state).cardFace(instanceId('handcuffs')).hostChanges).toEqual(
+        hostChanges,
+      );
+    },
+  );
+
+  it('shows nothing a blank Locked Door forbids, since a blank text box has no abilities', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(
+          instanceId('locked_door'),
+          blankTreachery('locked_door', { restrictions: [{ cannot: 'investigate', of: 'host' }] }),
+          attachedTo(study),
+        )
+        .withTurnOf(alice),
+    );
+
+    table.play(blankUntilTurnEnds(instanceId('locked_door')));
+
+    expect(table.board.cardFace(instanceId('locked_door')).hostChanges).toBeUndefined();
+  });
+
+  it.each([
+    { fireInTheStudy: true, hostChanges: [{ kind: 'cannot', cannot: 'damaged' }] },
+    { fireInTheStudy: false, hostChanges: undefined },
+  ])(
+    'shows the fireproof charm keeping the ghoul from damage only at a burning location, fire: $fireInTheStudy',
+    ({ fireInTheStudy, hostChanges }) => {
+      const game = newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(instanceId('ghoul'), blankEnemy('ghoul'), atLocation(study))
+        .withCard(
+          instanceId('fireproof_charm'),
+          blankTreachery('fireproof_charm', {
+            restrictions: [
+              { cannot: 'damaged', of: 'host', atLocationWith: { code: cardCode('fire') } },
+            ],
+          }),
+          attachedTo(instanceId('ghoul')),
+        );
+      const { context, state } = (
+        fireInTheStudy
+          ? game.withCard(instanceId('fire'), blankTreachery('fire'), attachedTo(study))
+          : game
+      ).start();
+
+      expect(boardView(context, state).cardFace(instanceId('fireproof_charm')).hostChanges).toEqual(
         hostChanges,
       );
     },

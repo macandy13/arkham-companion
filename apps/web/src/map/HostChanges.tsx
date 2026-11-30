@@ -88,7 +88,7 @@ export function HostChanges({ changes }: { changes: readonly HostChange[] | unde
                 role="img"
                 data-cannot
                 aria-label={
-                  change.exceptTraits
+                  change.cannot === 'enemiesMoveInto' && change.exceptTraits
                     ? t('attached.changes.cannot.enemiesMoveIntoExcept', {
                         traits: listOf(i18n.language, 'disjunction', change.exceptTraits),
                       })

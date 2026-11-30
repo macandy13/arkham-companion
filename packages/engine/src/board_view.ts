@@ -395,7 +395,8 @@ export interface CardFaceView {
 export type HostChange =
   | { kind: 'value'; value: CardValue; by: number }
   | { kind: 'actionCost'; actions: readonly LocationAction[]; by: number }
-  | { kind: 'cannot'; cannot: HostRestriction['cannot']; exceptTraits?: readonly Trait[] };
+  | { kind: 'cannot'; cannot: Exclude<HostRestriction['cannot'], 'enemiesMoveInto'> }
+  | { kind: 'cannot'; cannot: 'enemiesMoveInto'; exceptTraits?: readonly Trait[] };
 
 /** The tokens on a card by kind (`BoardView.tokensOn`), each kind left out while there is none. */
 export type CardTokens = Readonly<Partial<Record<TokenKind, number>>>;
@@ -1384,13 +1385,15 @@ function hostChangesOf(
 ): readonly HostChange[] {
   if (card.zone.kind !== 'attachedTo') return [];
   const host = requireCard(state.cards, card.zone.hostId);
-  const restrictions = hostRestrictions(ctx, state, card).map((restriction): HostChange => ({
-    kind: 'cannot',
-    cannot: restriction.cannot,
-    ...(restriction.cannot === 'enemiesMoveInto'
-      ? listIfAny('exceptTraits', restriction.exceptTraits ?? [])
-      : {}),
-  }));
+  const restrictions = hostRestrictions(ctx, state, card).map((restriction): HostChange =>
+    restriction.cannot === 'enemiesMoveInto'
+      ? {
+          kind: 'cannot',
+          cannot: restriction.cannot,
+          ...listIfAny('exceptTraits', restriction.exceptTraits ?? []),
+        }
+      : { kind: 'cannot', cannot: restriction.cannot },
+  );
   const changes = modifiersOn(ctx, state, { kind: 'card', card: host }).flatMap(
     ({ source, modifier }): HostChange[] => {
       if (source.id !== card.id) return [];
