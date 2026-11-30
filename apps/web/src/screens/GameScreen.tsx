@@ -228,7 +228,8 @@ export function GameScreen({
                   onOpenLocation={showLocation}
                 />
               )}
-              {detailTarget?.row === 'map' && (
+              {/* A location shown alone needs the room for its card; the map's strip leads on. */}
+              {detailTarget?.row === 'map' && !focused && (
                 <MapStrip board={board} to="investigators" onGo={detail.go} />
               )}
             </section>
@@ -256,7 +257,12 @@ export function GameScreen({
               />
             </section>
             {detailTarget && (
-              <DetailControls board={boardElement} target={detailTarget} onClose={detail.close} />
+              <DetailControls
+                board={boardElement}
+                target={detailTarget}
+                // A location shown alone has its own × back to the map; one × at a time.
+                onClose={focused ? undefined : detail.close}
+              />
             )}
             {decision && !hosted && (
               <DecisionDialog

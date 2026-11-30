@@ -2,13 +2,16 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
+  attachedTo,
   blankLocation,
+  blankTreachery,
   instanceId,
   investigatorId,
   mapId,
   newGame,
   PlayTable,
 } from '@arkham/engine';
+import { hidingSpot } from '@arkham/scenarios';
 import { initI18n } from '../i18n';
 import { LocationFocus } from './LocationFocus';
 import { PlayingOn } from '../state/gameActions.test_support';
@@ -87,6 +90,51 @@ describe('LocationFocus', () => {
     expect(onGo).toHaveBeenCalledWith(attic);
   });
 
+  describe('the cards attached to the Hallway, as slips on its card', () => {
+    /** The Hallway with Obscuring Fog attached and Hiding Spot's card data, which attaches to a location. */
+    const foggyHallway = PlayTable.start(
+      newGame()
+        .withLocation(hallway, blankLocation('hallway'), { revealed: true })
+        .withCard(instanceId('fog'), blankTreachery('Obscuring Fog'), attachedTo(hallway))
+        .withCardData(hidingSpot),
+    );
+    const renderFoggyHallway = (busy: boolean) =>
+      render(
+        <PlayingOn table={foggyHallway} busy={busy}>
+          <LocationFocus
+            board={foggyHallway.board}
+            location={foggyHallway.board.location(hallway)}
+            onGo={() => {}}
+            onMap={() => {}}
+          />
+        </PlayingOn>,
+      );
+
+    it.each([
+      { slip: 'Read Obscuring Fog', opens: 'Obscuring Fog' },
+      { slip: 'Attach a card', opens: 'Attach a card to hallway' },
+    ])('opens the "$opens" dialog from a tap on "$slip"', ({ slip, opens }) => {
+      renderFoggyHallway(false);
+      const card = screen.getByRole('group', { name: 'The card of hallway' });
+
+      fireEvent.click(within(card).getByRole('button', { name: slip }));
+
+      expect(screen.getByRole('dialog', { hidden: true, name: opens })).toBeTruthy();
+    });
+
+    it('keeps the slips off while a step is queued', () => {
+      renderFoggyHallway(true);
+      const card = screen.getByRole('group', { name: 'The card of hallway' });
+
+      expect(
+        within(card).getByRole('button', { name: 'Read Obscuring Fog' }).hasAttribute('disabled'),
+      ).toBe(true);
+      expect(
+        within(card).getByRole('button', { name: 'Attach a card' }).hasAttribute('disabled'),
+      ).toBe(true);
+    });
+  });
+
   it('places a clue on the location from the bubble a double tap on its card opens', async () => {
     const lonelyHall = PlayTable.start(
       newGame()
@@ -103,9 +151,12 @@ describe('LocationFocus', () => {
         />
       </PlayingOn>,
     );
-    const tile = within(screen.getByRole('img', { name: /hallway/ })).getByRole('group', {
-      name: 'hallway',
-    });
+    const tile = within(screen.getByRole('group', { name: 'The card of hallway' })).getByRole(
+      'group',
+      {
+        name: 'hallway',
+      },
+    );
 
     fireEvent.click(tile);
     fireEvent.click(tile);

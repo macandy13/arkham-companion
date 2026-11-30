@@ -1,4 +1,4 @@
-import { useContext, useEffect, useId, useRef, useState } from 'react';
+import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -28,16 +28,14 @@ import { usePlay } from './PlayContext';
  * type (`attachableCards`). Nothing is tapped while a step is queued (`usePlay().busy`).
  */
 export function AttachedCards({ board, host }: { board: BoardView; host: InstanceId }) {
-  const { actions, busy } = usePlay();
+  const { busy } = usePlay();
   const { t } = useTranslation();
   const titleId = useId();
   const tucked = useContext(TuckedCardsContext);
   const [zoomed, setZoomed] = useState<CardFaceView>();
-  const [attaching, setAttaching] = useState(false);
+  const attach = useAttachCard(board, host);
   const cards = board.cardsIn({ kind: 'attachedTo', hostId: host });
-  const { name, type } = board.cardFace(host);
-  const attachable = type === 'enemy' || type === 'location' ? attachableCards(type) : [];
-  if (cards.length === 0 && attachable.length === 0) return null;
+  if (cards.length === 0 && !attach.open) return null;
   const fan = (
     <section aria-labelledby={titleId} data-part="attached">
       <h3 id={titleId}>{t('attached.title')}</h3>
@@ -47,7 +45,7 @@ export function AttachedCards({ board, host }: { board: BoardView; host: Instanc
             <AttachedCard card={card} onOpen={() => setZoomed(card)} />
           </li>
         ))}
-        {attachable.length > 0 && (
+        {attach.open && (
           <li>
             <button
               type="button"
@@ -55,27 +53,65 @@ export function AttachedCards({ board, host }: { board: BoardView; host: Instanc
               aria-haspopup="dialog"
               aria-label={t('attached.attach')}
               disabled={busy}
-              onClick={() => setAttaching(true)}
+              onClick={attach.open}
             />
           </li>
         )}
       </ul>
       {zoomed && (
-        <CardZoom card={zoomed} onClose={() => setZoomed(undefined)}>
-          <CardAdjustments board={board} card={zoomed} onDone={() => setZoomed(undefined)} />
-        </CardZoom>
+        <AttachedCardZoom board={board} card={zoomed} onClose={() => setZoomed(undefined)} />
       )}
-      {attaching && (
-        <AttachCardDialog
-          host={name}
-          cards={attachable}
-          onAttach={(card) => void actions.perform(attachPlayerCard(host, card.code))}
-          onClose={() => setAttaching(false)}
-        />
-      )}
+      {attach.dialog}
     </section>
   );
   return tucked ? createPortal(fan, tucked) : fan;
+}
+
+/**
+ * An attached card opened large to read (`CardZoom`), with what the players do to it by hand
+ * under it (`CardAdjustments`); shared by the fan and the slips on the location's card in the
+ * phone's location mode (`InteractiveLocationCard`).
+ */
+export function AttachedCardZoom({
+  board,
+  card,
+  onClose,
+}: {
+  board: BoardView;
+  card: CardFaceView;
+  onClose: () => void;
+}) {
+  return (
+    <CardZoom card={card} onClose={onClose}>
+      <CardAdjustments board={board} card={card} onDone={onClose} />
+    </CardZoom>
+  );
+}
+
+/**
+ * The player cards the players may attach to `host` at the table (`attachableCards`, by the
+ * host's card type), and the dialog to pick one (`AttachCardDialog`), which attaches it (a
+ * performed `AttachPlayerCard`); `open` is undefined when no card attaches to such a host.
+ */
+export function useAttachCard(
+  board: BoardView,
+  host: InstanceId,
+): { open: (() => void) | undefined; dialog: ReactNode } {
+  const { actions } = usePlay();
+  const [attaching, setAttaching] = useState(false);
+  const { name, type } = board.cardFace(host);
+  const attachable = type === 'enemy' || type === 'location' ? attachableCards(type) : [];
+  return {
+    open: attachable.length > 0 ? () => setAttaching(true) : undefined,
+    dialog: attaching && (
+      <AttachCardDialog
+        host={name}
+        cards={attachable}
+        onAttach={(card) => void actions.perform(attachPlayerCard(host, card.code))}
+        onClose={() => setAttaching(false)}
+      />
+    ),
+  };
 }
 
 /** One attached card in the fan: its picture, or its name on the card's pattern until that loads. */

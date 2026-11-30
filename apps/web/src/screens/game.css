@@ -1262,20 +1262,78 @@
     flex: none;
   }
 
-  #board[data-view='map'] > #map > section[data-mode='location'] > button {
-    align-self: start;
+  /* The × that brings the map back takes the dialog's (base.css), in the section's padding corner. */
+  #board[data-view='map'] > #map > section[data-mode='location'] > button[data-icon='close'] {
+    top: var(--space-2);
+    right: var(--space-3);
+  }
+
+  /* The title with the shroud and clues beside it, clear of the pencil and the × at its end. */
+  #board[data-view='map'] > #map > section[data-mode='location'] > hgroup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-2);
+    min-height: var(--touch-target);
+    padding-inline-end: calc(2 * var(--touch-target) + var(--space-2));
+  }
+
+  #board[data-view='map'] > #map > section[data-mode='location'] > hgroup > p {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  /* The pencil that changes the connections stands left of the ×, its menu opening below it. */
+  #board[data-view='map']
+    > #map
+    > section[data-mode='location']
+    [data-part='connections'][data-compact] {
+    position: absolute;
+    top: var(--space-2);
+    right: calc(var(--space-3) + var(--touch-target) + var(--space-2));
+  }
+
+  #board[data-view='map']
+    > #map
+    > section[data-mode='location']
+    [data-part='connections'][data-compact]
+    > button[data-icon] {
+    justify-content: center;
+    width: var(--touch-target);
+    padding: 0;
+    border-style: solid;
+    border-radius: var(--radius-round);
+  }
+
+  #board[data-view='map']
+    > #map
+    > section[data-mode='location']
+    [data-part='connections'][data-compact]
+    > button[data-icon]::before {
+    order: 0;
+    color: var(--color-text);
+  }
+
+  #board[data-view='map']
+    > #map
+    > section[data-mode='location']
+    [data-part='connections'][data-compact]
+    > button[aria-expanded]
+    + ul {
+    inset-inline: auto 0;
   }
 
   /*
    * The location's card with its neighbours around it (LocationFocus), each side's tiles in a line
-   * along it, as they lie on the map. A new location slides in from the side it was tapped on.
+   * along it, as they lie on the map; the side tiles are slim and those above and below are chips,
+   * so the card keeps most of the width. A new location slides in from the side it was tapped on.
    */
   #board[data-view='map'] [data-compass] {
     display: grid;
     grid-template:
       '. above .' auto
       'left card right' auto
-      '. below .' auto / var(--layout-neighbour-width) 1fr var(--layout-neighbour-width);
+      '. below .' auto / auto 1fr auto;
     gap: var(--space-1);
     align-items: center;
     justify-items: center;
@@ -1284,7 +1342,6 @@
   #board[data-view='map'] [data-compass] > svg {
     grid-area: card;
     width: 100%;
-    max-width: var(--layout-zoom-card-width);
     filter: var(--piece-shadow);
   }
 
@@ -1314,15 +1371,34 @@
     flex-direction: column;
   }
 
+  /* Beside the card a neighbour is a slim tile, its symbol over its name. */
+  #board[data-view='map'] [data-compass] > ul:is([data-side='left'], [data-side='right']) button {
+    width: var(--layout-neighbour-side-width);
+    padding: var(--space-1) 0;
+    font-size: var(--font-size-caption);
+  }
+
+  /* Above and below the card a neighbour is a chip, its symbol before its name. */
+  #board[data-view='map'] [data-compass] > ul:is([data-side='above'], [data-side='below']) button {
+    flex-direction: row;
+    width: auto;
+    padding: var(--space-1) var(--space-2);
+  }
+
+  #board[data-view='map'] [data-compass] > ul button > svg {
+    width: var(--layout-neighbour-symbol);
+    height: var(--layout-neighbour-symbol);
+  }
+
   /* Resets the home screen's framed list items, which `#app > main ul > li` gives every list. */
-  #board[data-view='map'] [data-compass] li {
+  #board[data-view='map'] [data-compass] > ul > li {
     padding: 0;
     border: none;
     background: none;
   }
 
   /* A neighbour: a small parchment tile with its symbol and name, and who is there. */
-  #board[data-view='map'] [data-compass] button {
+  #board[data-view='map'] [data-compass] > ul button {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1336,21 +1412,16 @@
     font-size: var(--font-size-note);
   }
 
-  #board[data-view='map'] [data-compass] button > svg {
-    width: var(--button-compact);
-    height: var(--button-compact);
-  }
-
-  #board[data-view='map'] [data-compass] button[data-blocked] {
+  #board[data-view='map'] [data-compass] > ul button[data-blocked] {
     border-style: dashed;
     border-color: var(--color-doom);
   }
 
-  #board[data-view='map'] [data-compass] button[data-one-way='in'] {
+  #board[data-view='map'] [data-compass] > ul button[data-one-way='in'] {
     border-style: dotted;
   }
 
-  #board[data-view='map'] [data-compass] button > [data-pieces] {
+  #board[data-view='map'] [data-compass] > ul button > [data-pieces] {
     display: flex;
     gap: var(--space-1);
     font-weight: bold;

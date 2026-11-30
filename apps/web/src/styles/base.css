@@ -523,7 +523,8 @@ dialog[role='alertdialog'] {
 }
 
 dialog > button[data-icon='close'],
-dialog[data-shell] > article > button[data-icon='close'] {
+dialog[data-shell] > article > button[data-icon='close'],
+section[data-mode='location'] > button[data-icon='close'] {
   position: absolute;
   top: var(--dialog-close-inset);
   right: var(--dialog-close-inset);
@@ -532,7 +533,8 @@ dialog[data-shell] > article > button[data-icon='close'] {
 }
 
 dialog > button[data-icon='close']::before,
-dialog[data-shell] > article > button[data-icon='close']::before {
+dialog[data-shell] > article > button[data-icon='close']::before,
+section[data-mode='location'] > button[data-icon='close']::before {
   mask-image: url('../investigators/icons/close.svg');
 }
 

@@ -37,7 +37,12 @@ test('the Attic’s connections ticked in the menu its line opens, the Parlor co
     .getByRole('dialog', { name: 'Attic' })
     .or(page.getByRole('region', { name: 'Attic' }));
 
-  await details.getByRole('region', { name: 'Connected to' }).getByRole('button').click();
+  // The line on a tablet, the pencil beside the × on a phone.
+  await details
+    .getByRole('region', { name: 'Connected to' })
+    .getByRole('button')
+    .or(details.getByRole('button', { name: 'Change connections' }))
+    .click();
   const connections = details.getByRole('list', { name: 'Change connections' });
   await connections.getByRole('button', { name: 'Parlor' }).click();
 
@@ -94,7 +99,8 @@ test('the Hallway’s details, its card with Roland Banks on it, on Roland Banks
   const details = page
     .getByRole('dialog', { name: 'Hallway' })
     .or(page.getByRole('region', { name: 'Hallway' }));
-  await expect(details.getByRole('img', { name: 'The card of Hallway' })).toBeVisible();
+  // A picture in the dialog; on the phone a group, since its slips are buttons.
+  await expect(details.getByLabel('The card of Hallway')).toBeVisible();
   await expect(details.getByRole('button', { name: 'Investigate · 1 action' })).toBeVisible();
 });
 
@@ -177,6 +183,19 @@ test('Obscuring Fog attached to the Hallway, named on a slip at the tile’s foo
   await expect(hallway.getByRole('list', { name: 'Attached' }).getByRole('listitem')).toHaveText([
     'Obscuring Fog',
   ]);
+});
+
+test('the Hallway’s details with Obscuring Fog attached, on a slip at its card’s foot on a phone', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Fog in the Hallway', fogOnHallwayExport('Fog in the Hallway'));
+  await page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Hallway' }).click();
+  // A dialog on a tablet, the location mode in place of the map on a phone.
+  const details = page
+    .getByRole('dialog', { name: 'Hallway' })
+    .or(page.getByRole('region', { name: 'Hallway' }));
+
+  await expect(details.getByRole('button', { name: 'Read Obscuring Fog' })).toBeVisible();
 });
 
 test('Obscuring Fog read from the Hallway’s details, its game text printed on its card', async ({

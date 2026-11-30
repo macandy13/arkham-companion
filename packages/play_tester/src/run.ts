@@ -94,6 +94,13 @@ const SCENARIOS: readonly ScenarioContext[] = [
 /** The real investigators a run seats, all of them in every scenario's card data. */
 const INVESTIGATORS: readonly InvestigatorCard[] = [rolandBanks, daisyWalker, wendyAdams];
 
+/**
+ * The combat an investigator needs to count as the group's fighter (Roland Banks' 4). Every
+ * scenario's last act defeats an enemy or holds them off (the Ghoul Priest's fight 4), so a run
+ * always seats one (`runsFrom`): Wendy Adams or Daisy Walker alone almost never land a hit.
+ */
+const FIGHTER_COMBAT = 4;
+
 /** The most investigators a scenario seats (product.md "What it plays": 1–4). */
 const MAX_SEATS = 4;
 
@@ -143,19 +150,29 @@ export function setupOptions(run: Run): StandaloneSetupOptions {
     seed: run.gameSeed,
     difficulty: run.difficulty,
     investigators: run.seats.map((name) => {
-      const card = [...INVESTIGATORS, ...run.blanks].find(
-        (investigator) => investigator.name === name,
-      );
-      if (!card) throw new Error(`the play tester knows no investigator ${name}`);
+      const card = seatedInvestigator(name, run.blanks);
       return { id: investigatorId(card.code), code: card.code };
     }),
   };
 }
 
 /**
+ * The card of the investigator a run seats as `name`: a real one, or one of its `blanks`; fails
+ * for an investigator the tester does not know.
+ */
+export function seatedInvestigator(
+  name: CardName,
+  blanks: readonly InvestigatorCard[],
+): InvestigatorCard {
+  const card = [...INVESTIGATORS, ...blanks].find((investigator) => investigator.name === name);
+  if (!card) throw new Error(`the play tester knows no investigator ${name}`);
+  return card;
+}
+
+/**
  * `games` runs drawn from `seed`: each picks a scenario, a difficulty by its share (`DIFFICULTY_SHARES`), one to `MAX_SEATS` seats,
  * each a real investigator not yet seated or, as often, a blank one with random stats
- * (`blankInvestigator`), one of `styles` by its share (`PLAY_STYLES`) and its two seeds. The same seed gives the same runs, so a
+ * (`blankInvestigator`), at least one of them a fighter (`withFighter`), one of `styles` by its share (`PLAY_STYLES`) and its two seeds. The same seed gives the same runs, so a
  * night's runs are named by their seed.
  */
 export function runsFrom(
@@ -174,19 +191,35 @@ export function runsFrom(
       blanks.push(blank);
       return cardName(blank.name);
     };
+    const scenario = random.pick(SCENARIOS).scenario.id;
+    const difficulty =
+      DIFFICULTIES[
+        random.pickWeighted(DIFFICULTIES.map((difficulty) => DIFFICULTY_SHARES[difficulty]))
+      ]!;
+    const seats = withFighter(Array.from({ length: 1 + random.below(MAX_SEATS) }, seat), blanks);
     return {
-      scenario: random.pick(SCENARIOS).scenario.id,
-      difficulty:
-        DIFFICULTIES[
-          random.pickWeighted(DIFFICULTIES.map((difficulty) => DIFFICULTY_SHARES[difficulty]))
-        ]!,
-      seats: Array.from({ length: 1 + random.below(MAX_SEATS) }, seat),
+      scenario,
+      difficulty,
+      seats,
       blanks,
       gameSeed: random.u32(),
       style: styles[random.pickWeighted(styles.map((style) => PLAY_STYLES[style].share))]!,
       botSeed: random.u32(),
     };
   });
+}
+
+/**
+ * `seats` with a fighter (`FIGHTER_COMBAT`) among them: as drawn when one is, else with the last
+ * seat given to Roland Banks, who is then still unseated. A blank investigator who loses the seat
+ * leaves `blanks` too; as the last one drawn, the others keep their numbers.
+ */
+function withFighter(seats: CardName[], blanks: InvestigatorCard[]): CardName[] {
+  if (seats.some((name) => seatedInvestigator(name, blanks).skills.combat >= FIGHTER_COMBAT))
+    return seats;
+  const last = seats.at(-1)!;
+  if (blanks.at(-1)?.name === last) blanks.pop();
+  return [...seats.slice(0, -1), cardName(rolandBanks.name)];
 }
 
 /**

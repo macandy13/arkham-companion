@@ -955,21 +955,29 @@ describe('GameScreen on a phone held upright', () => {
 
     expect(board()?.getAttribute('data-view')).toBe('map');
     const study = screen.getByRole('region', { name: 'Study' });
-    expect(within(study).getByRole('img', { name: 'The card of Study' })).toBeTruthy();
+    expect(within(study).getByRole('group', { name: 'The card of Study' })).toBeTruthy();
     expect(document.activeElement).toBe(study);
     expect(screen.queryByRole('dialog', { name: 'Study' })).toBeNull();
     expect(screen.queryByRole('figure', { name: 'Study' })).toBeNull();
   });
 
-  it('brings the whole map back from the Map button of a location', async () => {
+  it('brings the whole map back from the × in a location’s corner', async () => {
     await renderTheGathering('phone-location-map-test');
     fireEvent.click(screen.getByRole('button', { name: 'Details of Study' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Map' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the map' }));
 
     expect(screen.queryByRole('region', { name: 'Study' })).toBeNull();
     expect(screen.getByRole('figure', { name: 'Study' })).toBeTruthy();
     expect(board()?.getAttribute('data-view')).toBe('map');
+  });
+
+  it('shows one × in a location’s view, the one back to the map', async () => {
+    await renderTheGathering('phone-location-one-close-test');
+    fireEvent.click(screen.getByRole('button', { name: 'Details of Study' }));
+
+    expect(screen.getByRole('button', { name: 'Back to the map' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Back to the overview' })).toBeNull();
   });
 
   it.each([

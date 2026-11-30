@@ -490,6 +490,55 @@
   --slip-colour: var(--color-card-asset);
 }
 
+/* In the phone's location mode a slip is a button over its whole strip, still read as the slip. */
+#map svg [data-part='attached'] > li > button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+/* The + after the last slip: no card, so no bar, just a small round button at the stack's end. */
+#map svg [data-part='attached'] > li[data-part='attach'] {
+  display: flex;
+  flex: 2;
+  justify-content: flex-end;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+#map svg [data-part='attached'] > li[data-part='attach'] > button {
+  --icon-size: 80%;
+
+  width: auto;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: var(--border-width) dashed var(--color-face-page-shade);
+  border-radius: var(--radius-round);
+  background: var(--color-face-page);
+  color: var(--color-face-ink);
+}
+
+#map svg [data-part='attached'] > li[data-part='attach'] > button::before {
+  mask-image: url('../screens/icons/add.svg');
+}
+
 /*
  * The pieces that can move: the browser must not scroll or zoom the page when a touch drags one,
  * and the copy that follows the pointer lets the tiles below show through.
@@ -600,9 +649,10 @@
 
 /*
  * The phone's location mode (LocationFocus) and the page of the location details
- * (LocationDetails, on the card shell, card_dialog.css), the same parts (LocationPage): who is
- * there, the attached cards, then the action row (action_row.css). The location mode adds the name, the card and its shroud and
- * clues as a line, which the dialog shows as its title, its card and its values.
+ * (LocationDetails, on the card shell, card_dialog.css), the same parts (LocationPage): the
+ * connections, then the action row (action_row.css). The location mode adds the name with the
+ * shroud and clues beside it and the card, which the dialog shows as its title, its values and its
+ * card.
  */
 #map [data-mode='location'] {
   position: relative;
