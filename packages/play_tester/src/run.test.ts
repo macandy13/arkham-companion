@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { scenarioId, cardName, investigatorCode } from '@arkham/engine';
-import { theGathering } from '@arkham/scenarios';
+import { scenarioId, cardName, investigatorCode, type CardName } from '@arkham/engine';
+import { daisyWalker, rolandBanks, theGathering, wendyAdams } from '@arkham/scenarios';
 import { range, sum } from '@arkham/util';
 import {
   blankInvestigator,
@@ -56,6 +56,25 @@ describe('the runs of a seed', () => {
     expect(
       runs.every(({ seats, blanks }) => blanks.every(({ name }) => seats.includes(cardName(name)))),
     ).toBe(true);
+  });
+});
+
+describe('the seats of a run', () => {
+  const runs = runsFrom(7, 400);
+  /** Roland Banks' combat is 4, Daisy Walker's 2 and Wendy Adams' 1. */
+  const combatOf = (run: Run, name: CardName) =>
+    [rolandBanks, daisyWalker, wendyAdams, ...run.blanks].find((card) => card.name === name)!.skills
+      .combat;
+
+  it('always hold a fighter, with combat 4 or more', () => {
+    expect(runs.every((run) => run.seats.some((name) => combatOf(run, name) >= 4))).toBe(true);
+  });
+
+  it('still seat Daisy Walker and Wendy Adams, beside a fighter', () => {
+    const seated = runs.flatMap(({ seats }) => seats);
+
+    expect(seated).toContain('Daisy Walker');
+    expect(seated).toContain('Wendy Adams');
   });
 });
 
