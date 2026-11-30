@@ -150,13 +150,23 @@ export function setupOptions(run: Run): StandaloneSetupOptions {
     seed: run.gameSeed,
     difficulty: run.difficulty,
     investigators: run.seats.map((name) => {
-      const card = [...INVESTIGATORS, ...run.blanks].find(
-        (investigator) => investigator.name === name,
-      );
-      if (!card) throw new Error(`the play tester knows no investigator ${name}`);
+      const card = seatedInvestigator(name, run.blanks);
       return { id: investigatorId(card.code), code: card.code };
     }),
   };
+}
+
+/**
+ * The card of the investigator a run seats as `name`: a real one, or one of its `blanks`; fails
+ * for an investigator the tester does not know.
+ */
+export function seatedInvestigator(
+  name: CardName,
+  blanks: readonly InvestigatorCard[],
+): InvestigatorCard {
+  const card = [...INVESTIGATORS, ...blanks].find((investigator) => investigator.name === name);
+  if (!card) throw new Error(`the play tester knows no investigator ${name}`);
+  return card;
 }
 
 /**
@@ -205,9 +215,8 @@ export function runsFrom(
  * leaves `blanks` too; as the last one drawn, the others keep their numbers.
  */
 function withFighter(seats: CardName[], blanks: InvestigatorCard[]): CardName[] {
-  const combatOf = (name: CardName) =>
-    [...INVESTIGATORS, ...blanks].find((card) => card.name === name)!.skills.combat;
-  if (seats.some((name) => combatOf(name) >= FIGHTER_COMBAT)) return seats;
+  if (seats.some((name) => seatedInvestigator(name, blanks).skills.combat >= FIGHTER_COMBAT))
+    return seats;
   const last = seats.at(-1)!;
   if (blanks.at(-1)?.name === last) blanks.pop();
   return [...seats.slice(0, -1), cardName(rolandBanks.name)];

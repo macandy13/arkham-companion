@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { scenarioId, cardName, investigatorCode, type CardName } from '@arkham/engine';
-import { daisyWalker, rolandBanks, theGathering, wendyAdams } from '@arkham/scenarios';
+import { theGathering } from '@arkham/scenarios';
 import { range, sum } from '@arkham/util';
 import {
   blankInvestigator,
   runsFrom,
   scenarioContext,
+  seatedInvestigator,
   SeededRandom,
   setUpTable,
   type Run,
@@ -62,9 +63,7 @@ describe('the runs of a seed', () => {
 describe('the seats of a run', () => {
   const runs = runsFrom(7, 400);
   /** Roland Banks' combat is 4, Daisy Walker's 2 and Wendy Adams' 1. */
-  const combatOf = (run: Run, name: CardName) =>
-    [rolandBanks, daisyWalker, wendyAdams, ...run.blanks].find((card) => card.name === name)!.skills
-      .combat;
+  const combatOf = (run: Run, name: CardName) => seatedInvestigator(name, run.blanks).skills.combat;
 
   it('always hold a fighter, with combat 4 or more', () => {
     expect(runs.every((run) => run.seats.some((name) => combatOf(run, name) >= 4))).toBe(true);
