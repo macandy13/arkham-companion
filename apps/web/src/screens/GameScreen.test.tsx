@@ -947,6 +947,14 @@ describe('GameScreen on a phone held upright', () => {
     expect(board()?.getAttribute('data-view')).toBe('map');
   });
 
+  it('shows one × in a location’s view, the one back to the map', async () => {
+    await renderTheGathering('phone-location-one-close-test');
+    fireEvent.click(screen.getByRole('button', { name: 'Details of Study' }));
+
+    expect(screen.getByRole('button', { name: 'Back to the map' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Back to the overview' })).toBeNull();
+  });
+
   it.each([
     {
       strip: 'the cards',

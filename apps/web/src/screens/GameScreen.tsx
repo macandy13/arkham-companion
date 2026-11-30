@@ -256,7 +256,12 @@ export function GameScreen({
               />
             </section>
             {detailTarget && (
-              <DetailControls board={boardElement} target={detailTarget} onClose={detail.close} />
+              <DetailControls
+                board={boardElement}
+                target={detailTarget}
+                // A location shown alone has its own × back to the map; one × at a time.
+                onClose={focused ? undefined : detail.close}
+              />
             )}
             {decision && !hosted && (
               <DecisionDialog
