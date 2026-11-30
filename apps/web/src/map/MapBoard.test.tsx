@@ -2,6 +2,8 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  afterTest,
+  discardSelf,
   attachedTo,
   atLocation,
   blankEnemy,
@@ -324,6 +326,7 @@ describe('MapBoard', () => {
             instanceId('obscuring_fog'),
             blankTreachery('obscuring_fog', {
               modifiers: [{ value: 'shroud', of: 'host', by: 2 }],
+              abilities: [afterTest('investigate', 'pass', discardSelf())],
             }),
             attachedTo(study),
           )
@@ -356,7 +359,7 @@ describe('MapBoard', () => {
             .map((chip) => chip.ariaLabel),
         );
       expect(slips).toEqual([
-        ['Shroud +2'],
+        ['Shroud +2', 'Forced: after a successful investigation, discard this card'],
         ['Enter and Leave: 1 more action'],
         ['Can’t be investigated'],
       ]);
