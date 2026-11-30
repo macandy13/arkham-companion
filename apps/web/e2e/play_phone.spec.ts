@@ -209,7 +209,7 @@ test('open a location in the map row and move on from it on a phone', async ({ p
 
   await test.step('Drag horror from the token pool under it onto its card, as a card places it', async () => {
     const pool = page.getByRole('region', { name: 'Token pool' });
-    const card = shown.getByRole('img', { name: 'The card of Hallway' });
+    const card = shown.getByRole('group', { name: 'The card of Hallway' });
     await dragTo(page, pool.getByRole('img', { name: 'Horror from the pool' }), card);
     await expect(card.getByRole('img', { name: '1 horror' })).toBeVisible();
   });
