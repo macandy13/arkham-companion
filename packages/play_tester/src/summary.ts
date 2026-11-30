@@ -4,7 +4,7 @@ import type { CheckId, RunResult } from './play_run';
 import type { PlayStyle } from './run';
 
 /**
- * A night's (or a session's) runs counted up: games, how they ended by play style, findings by check, and the
+ * A night's (or a session's) runs counted up: games, how they ended and the acts they advanced by play style, findings by check, and the
  * refusals and misuses the player met, which are only reported (product.md "Continuous play tester").
  */
 export interface Summary {
