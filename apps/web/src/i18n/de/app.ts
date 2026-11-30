@@ -697,6 +697,17 @@ export const appTexts = {
       actionCost_one: '{{actions}}: {{count}} Aktion mehr',
       actionCost_other: '{{actions}}: {{count}} Aktionen mehr',
       actions: { enter: 'Betreten', leave: 'Verlassen', investigate: 'Ermitteln' },
+      cannot: {
+        moveInto: 'Kann nicht betreten werden',
+        investigate: 'Hier kann nicht ermittelt werden',
+        enemiesMoveInto: 'Gegner können sich nicht hineinbewegen',
+        enemiesMoveIntoExcept: 'Gegner können sich nicht hineinbewegen, außer {{traits}}',
+        ready: 'Kann nicht spielbereit gemacht werden',
+        placeDoom: 'Kein Verderben kann darauf platziert werden',
+        damaged: 'Kann keinen Schaden nehmen',
+        move: 'Kann sich nicht bewegen',
+        attackOfOpportunity: 'Macht keine Gelegenheitsangriffe',
+      },
     },
   },
   cardZoom: {

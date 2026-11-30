@@ -2,7 +2,14 @@ import { includesAny, withoutEmptyLists } from '@arkham/util';
 import { cardStats, type EngineContext, type Trait } from './cards';
 import { cardsInPlay } from './doom';
 import type { InvestigatorId } from './ids';
-import { cardsInZones, isBlank, locationOfCard, traitsOf, type CardFilter } from './lookup';
+import {
+  cardsInZones,
+  isBlank,
+  locationOfCard,
+  requireCard,
+  traitsOf,
+  type CardFilter,
+} from './lookup';
 import { binds, namesCard, type CardScope, type InvestigatorScope } from './scopes';
 import type { CardInstance, GameState } from './state';
 
@@ -163,7 +170,8 @@ export interface LastingRestriction {
  * holds while its card is in play, and a location's restriction only once it is revealed,
  * unless it is printed on the unrevealed side (`unrevealed`, the Parlor's barrier), which holds
  * until then. `isRestricted`, `isRestrictedFor`, `isClosedToEnemy` and `isEnemyRestricted` are
- * the only places that read them, so the handlers and the views agree.
+ * the only places that enforce them, and `hostRestrictions` lists an attached card's with the same
+ * `exceptTraits` and `atLocationWith` checks, so the handlers and the views agree.
  */
 export type CardRestriction =
   | LocationCardRestriction
@@ -238,6 +246,40 @@ export function isEnemyRestricted(
           namesCard(ctx, state, source, restriction.of, enemy) &&
           (restriction.atLocationWith === undefined ||
             isAtLocationWith(ctx, state, enemy, restriction.atLocationWith)),
+      ),
+  );
+}
+
+/**
+ * A "cannot" an attached card puts on the card it is attached to (`hostRestrictions`): a location
+ * that cannot be entered or investigated, one closed to enemies, or an enemy that cannot ready.
+ */
+export type HostRestriction =
+  LocationCardRestriction | EnemyLocationRestriction | EnemyCardRestriction;
+
+/**
+ * The "cannot" abilities of `attached` that hold for the card it is attached to now, in the order
+ * its card lists them: Locked Door's `investigate`, Handcuffs' `ready` on a non-Elite enemy (not
+ * on an Elite one, which `exceptTraits` spares). A restriction that only names enemies elsewhere
+ * (`eachEnemy`) is left out. The board's chips read it (`CardFaceView.hostChanges`).
+ */
+export function hostRestrictions(
+  ctx: EngineContext,
+  state: GameState,
+  attached: CardInstance,
+): readonly HostRestriction[] {
+  if (attached.zone.kind !== 'attachedTo') return [];
+  const host = requireCard(state.cards, attached.zone.hostId);
+  const hostTraits = traitsOf(ctx, state, host);
+  return activeRestrictions(ctx, state, attached).filter(
+    (restriction): restriction is HostRestriction =>
+      'of' in restriction &&
+      restriction.of === 'host' &&
+      !(
+        isEnemyCardRestriction(restriction) &&
+        (includesAny(hostTraits, restriction.exceptTraits) ||
+          (restriction.atLocationWith !== undefined &&
+            !isAtLocationWith(ctx, state, host, restriction.atLocationWith)))
       ),
   );
 }

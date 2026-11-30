@@ -5,6 +5,7 @@ import {
   extraplanarVisionsExport,
   fogOnHallwayExport,
   ghoulPriestInCellarExport,
+  lockedDoorOnRivertownExport,
   midnightMasksStartedExport,
   rolandHurtExport,
   rolandThreatenedExport,
@@ -617,6 +618,21 @@ test('Arkham in The Midnight Masks, Easttown, the Graveyard and Northside with t
       map.getByRole('img', { name: `Connection symbol: ${symbol}`, exact: true }),
     ).toBeVisible();
   }
+});
+
+test('a Locked Door on Rivertown, its slip crossing out investigating there', async ({ page }) => {
+  await resumeImportedGame(
+    page,
+    'Locked Door on Rivertown',
+    lockedDoorOnRivertownExport('Locked Door on Rivertown'),
+  );
+
+  const rivertown = page
+    .getByRole('figure', { name: 'Arkham' })
+    .getByRole('group', { name: 'Rivertown' });
+  const slips = rivertown.getByRole('list', { name: 'Attached' }).getByRole('listitem');
+  await expect(slips).toContainText('Locked Door');
+  await expect(slips.getByRole('img', { name: 'Can’t be investigated' })).toBeVisible();
 });
 
 test('the chaos bag in the cardboard token set', async ({ page }) => {
