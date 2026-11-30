@@ -58,9 +58,10 @@ export function tokenTargetAt(client: Point): TokenTarget | undefined {
  * placed there (`placeTokens`), so doom counts towards the agenda and a resource on a story asset
  * is its own; damage on an enemy dealt to it (`dealDamageTo`), so it can defeat it; damage or
  * horror on an investigator taken by rule and a resource or clue on them gained (`adjustStat`,
- * `gainClues`). Doom on an investigator does nothing, as no card puts doom on one.
+ * `gainClues`); doom on them lands on their player cards (`doomOnPlayerCards`, which the game
+ * does not model card by card), where it counts towards the agenda.
  */
-export function dropFromPool(kind: TokenKind, target: TokenTarget): PlayerEffect | undefined {
+export function dropFromPool(kind: TokenKind, target: TokenTarget): PlayerEffect {
   if ('investigator' in target) {
     switch (kind) {
       case 'damage':
@@ -71,7 +72,7 @@ export function dropFromPool(kind: TokenKind, target: TokenTarget): PlayerEffect
       case 'clue':
         return gainClues(1, target.investigator);
       case 'doom':
-        return undefined;
+        return adjustStat('doomOnPlayerCards', 1, target.investigator);
       default:
         return assertNever(kind);
     }

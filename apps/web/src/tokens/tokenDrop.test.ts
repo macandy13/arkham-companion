@@ -33,7 +33,11 @@ describe('dropFromPool', () => {
       effect: adjustStat('resources', 1, alder),
     },
     { kind: 'clue', target: { investigator: alder }, effect: gainClues(1, alder) },
-    { kind: 'doom', target: { investigator: alder }, effect: undefined },
+    {
+      kind: 'doom',
+      target: { investigator: alder },
+      effect: adjustStat('doomOnPlayerCards', 1, alder),
+    },
   ])('$kind dropped on $target plays $effect.type', ({ kind, target, effect }) => {
     expect(dropFromPool(kind, target)).toEqual(effect);
   });
