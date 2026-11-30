@@ -1,6 +1,6 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of 9c23726, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of b21fea9, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
 
@@ -8,24 +8,24 @@ _The goldens this PR changes, as of 9c23726, from the PR preview workflow; updat
 
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
-<tr><th>Before</th><td>Unchanged</td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/obscuring-fog-read-from-the-hallway-s-details-its-game-text-printed-on-its-card-phone-before.png?v=9c23726" alt="Phone before" width="180"></td></tr>
-<tr><th>After</th><td>Unchanged</td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/obscuring-fog-read-from-the-hallway-s-details-its-game-text-printed-on-its-card-phone-after.png?v=9c23726" alt="Phone after" width="180"></td></tr>
+<tr><th>Before</th><td>Unchanged</td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/obscuring-fog-read-from-the-hallway-s-details-its-game-text-printed-on-its-card-phone-before.png?v=b21fea9" alt="Phone before" width="180"></td></tr>
+<tr><th>After</th><td>Unchanged</td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/obscuring-fog-read-from-the-hallway-s-details-its-game-text-printed-on-its-card-phone-after.png?v=b21fea9" alt="Phone after" width="180"></td></tr>
 </table>
 
 ### the Attic’s connections ticked in the menu its line opens, the Parlor connected as a card connects them
 
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
-<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-attic-s-connections-ticked-in-the-menu-its-line-opens-the-parlor-connected-as-a-card-connects-them-desktop-before.png?v=9c23726" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-attic-s-connections-ticked-in-the-menu-its-line-opens-the-parlor-connected-as-a-card-connects-them-phone-before.png?v=9c23726" alt="Phone before" width="180"></td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-attic-s-connections-ticked-in-the-menu-its-line-opens-the-parlor-connected-as-a-card-connects-them-desktop-after.png?v=9c23726" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-attic-s-connections-ticked-in-the-menu-its-line-opens-the-parlor-connected-as-a-card-connects-them-phone-after.png?v=9c23726" alt="Phone after" width="180"></td></tr>
+<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-attic-s-connections-ticked-in-the-menu-its-line-opens-the-parlor-connected-as-a-card-connects-them-desktop-before.png?v=b21fea9" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-attic-s-connections-ticked-in-the-menu-its-line-opens-the-parlor-connected-as-a-card-connects-them-phone-before.png?v=b21fea9" alt="Phone before" width="180"></td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-attic-s-connections-ticked-in-the-menu-its-line-opens-the-parlor-connected-as-a-card-connects-them-desktop-after.png?v=b21fea9" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-attic-s-connections-ticked-in-the-menu-its-line-opens-the-parlor-connected-as-a-card-connects-them-phone-after.png?v=b21fea9" alt="Phone after" width="180"></td></tr>
 </table>
 
 ### the Hallway’s details, its card with Roland Banks on it, on Roland Banks’ turn
 
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
-<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-hallway-s-details-its-card-with-roland-banks-on-it-on-roland-banks-turn-desktop-before.png?v=9c23726" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-hallway-s-details-its-card-with-roland-banks-on-it-on-roland-banks-turn-phone-before.png?v=9c23726" alt="Phone before" width="180"></td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-hallway-s-details-its-card-with-roland-banks-on-it-on-roland-banks-turn-desktop-after.png?v=9c23726" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-hallway-s-details-its-card-with-roland-banks-on-it-on-roland-banks-turn-phone-after.png?v=9c23726" alt="Phone after" width="180"></td></tr>
+<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-hallway-s-details-its-card-with-roland-banks-on-it-on-roland-banks-turn-desktop-before.png?v=b21fea9" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-hallway-s-details-its-card-with-roland-banks-on-it-on-roland-banks-turn-phone-before.png?v=b21fea9" alt="Phone before" width="180"></td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-hallway-s-details-its-card-with-roland-banks-on-it-on-roland-banks-turn-desktop-after.png?v=b21fea9" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-hallway-s-details-its-card-with-roland-banks-on-it-on-roland-banks-turn-phone-after.png?v=b21fea9" alt="Phone after" width="180"></td></tr>
 </table>
 
 ### the Hallway’s details with Obscuring Fog attached, on a slip at its card’s foot on a phone
@@ -33,7 +33,7 @@ _The goldens this PR changes, as of 9c23726, from the PR preview workflow; updat
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
 <tr><th>Before</th><td>New</td><td>New</td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-hallway-s-details-with-obscuring-fog-attached-on-a-slip-at-its-card-s-foot-on-a-phone-desktop-after.png?v=9c23726" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-hallway-s-details-with-obscuring-fog-attached-on-a-slip-at-its-card-s-foot-on-a-phone-phone-after.png?v=9c23726" alt="Phone after" width="180"></td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-hallway-s-details-with-obscuring-fog-attached-on-a-slip-at-its-card-s-foot-on-a-phone-desktop-after.png?v=b21fea9" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1588/screencasts/the-hallway-s-details-with-obscuring-fog-attached-on-a-slip-at-its-card-s-foot-on-a-phone-phone-after.png?v=b21fea9" alt="Phone after" width="180"></td></tr>
 </table>
 
 <!-- screencasts:end -->
