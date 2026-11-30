@@ -321,7 +321,7 @@
   visibility: visible;
 }
 
-:root[data-card-theme='pictures'] #map svg [data-picture] > foreignObject,
+:root[data-card-theme='pictures'] #map svg [data-picture] > foreignObject:has(> [data-part='text']),
 :root[data-card-theme='pictures']
   #map
   svg
@@ -428,13 +428,6 @@
   opacity: var(--engaged-enemy-opacity);
 }
 
-/* The line that sets the enemies engaged with no one apart from the pawns before them. */
-#map svg [data-separator] {
-  stroke: var(--color-card-text);
-  stroke-width: var(--border-width);
-  opacity: var(--engaged-enemy-opacity);
-}
-
 /* The damage and doom tokens on an enemy's rim are drawn at the tile's size, not a card scan's. */
 #map svg [data-marker] {
   --svg-token-count-size: var(--card-badge-size);
@@ -442,21 +435,45 @@
 }
 
 /*
- * An attached card peeks out at the tile's edge in the treachery frame colour: the cards' hatch
- * until its picture has loaded, then the picture, with the outline over both.
+ * The slips of the cards attached to a location, stacked up from the tile's foot, the first at the
+ * bottom: the card's name on the page, after a bar in its card type's colour.
  */
-#map svg [data-attachment] > rect:first-child {
-  fill: url(#card-art-revealed);
+#map svg [data-part='attached'] {
+  display: flex;
+  flex-direction: column-reverse;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-#map svg [data-attachment]:not([data-picture]) > image {
-  visibility: hidden;
+/* Every box property set, so the slip outranks the home screen's framed `#app > main ul > li`. */
+#map svg [data-part='attached'] > li {
+  --slip-colour: var(--color-card-encounter);
+
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 var(--card-slip-padding);
+  border: var(--border-width) solid var(--color-face-page-shade);
+  border-inline-start: var(--card-slip-bar) solid var(--slip-colour);
+  border-radius: var(--card-slip-radius);
+  background: var(--color-face-page);
+  color: var(--color-face-ink);
+  font-family: var(--font-family-card-title);
+  font-size: var(--card-slip-size);
+  line-height: var(--card-slip-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-#map svg [data-attachment] > rect[data-part='edge'] {
-  fill: none;
-  stroke: var(--color-card-treachery);
-  stroke-width: var(--card-border-width);
+#map svg [data-part='attached'] > li[data-type='treachery'] {
+  --slip-colour: var(--color-card-treachery);
+}
+
+#map svg [data-part='attached'] > li[data-type='asset'] {
+  --slip-colour: var(--color-card-asset);
 }
 
 /*

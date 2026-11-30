@@ -2,6 +2,41 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.51](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.50...arkham-companion-v0.1.51) (2026-11-29)
+
+
+### Features
+
+* **engine:** card damage and horror asks the investigator, direct damage goes on at once (MC2.5c) ([#1564](https://github.com/macandy13/arkham-companion/issues/1564)) ([811e950](https://github.com/macandy13/arkham-companion/commit/811e9509a00b8a5623215ede5f22941e29d4d066))
+* **engine:** let a card hold the agenda's advance by doom until the end of the phase (ME.30c2) ([3dfe8ac](https://github.com/macandy13/arkham-companion/commit/3dfe8ac6abefe491b03f7c89e1e00653818a899f))
+* **engine:** let a card hold the agenda's advance by doom until the end of the phase (ME.30c2) ([4935280](https://github.com/macandy13/arkham-companion/commit/493528053a0b861b1f3d9e3edaf454b9d962cf7d))
+* **engine:** treat a treachery's text box as blank until the end of the turn (ME.30c1) ([#1545](https://github.com/macandy13/arkham-companion/issues/1545)) ([271b635](https://github.com/macandy13/arkham-companion/commit/271b635d503ff4c5338051cef08fd47635053c7f))
+* **play_tester:** deck runs look ahead with the deck bot's hand (MP.3b) ([453c977](https://github.com/macandy13/arkham-companion/commit/453c9777c13df0563654ab9aae89c77e6b0a994a))
+* **play_tester:** one player with a randomness dial (MP.8) ([#1558](https://github.com/macandy13/arkham-companion/issues/1558)) ([78ee4bc](https://github.com/macandy13/arkham-companion/commit/78ee4bcc18f8b184bbfa144519fca4f078332d6a))
+* **play_tester:** play Hard and Expert in one run in five (MP.9) ([#1565](https://github.com/macandy13/arkham-companion/issues/1565)) ([4ce8051](https://github.com/macandy13/arkham-companion/commit/4ce805169e179b99d90aef8a4101a8104fec06f4))
+* **scenarios:** the suspects' Parleys in Smoke and Mirrors run in the app (MC2.5b) ([#1560](https://github.com/macandy13/arkham-companion/issues/1560)) ([738c071](https://github.com/macandy13/arkham-companion/commit/738c0710f14499e75315287291ffe907fb0b2f5e))
+* **web:** name attached cards on slips stacked from the tile's foot (M3.16b) ([#1584](https://github.com/macandy13/arkham-companion/issues/1584)) ([ed34ae2](https://github.com/macandy13/arkham-companion/commit/ed34ae20f932f00663e72adceee6964f686c2116))
+* **web:** print each card's game text from ArkhamDB in the card zoom ([#1582](https://github.com/macandy13/arkham-companion/issues/1582)) ([e8c8df0](https://github.com/macandy13/arkham-companion/commit/e8c8df06b256924f1c16dd11869169bc3057ce5f))
+* **web:** stand pieces down the tile's sides, clear of shroud and clues (M3.16a) ([#1583](https://github.com/macandy13/arkham-companion/issues/1583)) ([961ee8a](https://github.com/macandy13/arkham-companion/commit/961ee8a77a361add96d7c3b33de27f4d4e9ac26d))
+
+
+### Bug fixes
+
+* **engine:** address review nits on the agenda hold (ME.30c2) ([ec0e45b](https://github.com/macandy13/arkham-companion/commit/ec0e45b9b26b63aea507ebcb6ee694bc3c2c3650))
+* **review_tour:** fail the check on a misnamed tour field ([#1586](https://github.com/macandy13/arkham-companion/issues/1586)) ([4c81a9b](https://github.com/macandy13/arkham-companion/commit/4c81a9b3fb13406c1ffcd7a5d947957b40b1fa1a))
+* **web:** draw attached cards on the map by their picture, not as empty frames ([#1559](https://github.com/macandy13/arkham-companion/issues/1559)) ([2cfd6f7](https://github.com/macandy13/arkham-companion/commit/2cfd6f7d74993801e8bc91a1a3f8c0f28a76d424))
+
+
+### Performance
+
+* **engine:** keep what a board read derives from one state (MP.6) ([39b6d27](https://github.com/macandy13/arkham-companion/commit/39b6d271dc2a82fd238791cbd95be1592d4f2f74))
+* **engine:** keep what a board read derives from one state (MP.6) ([88cbec7](https://github.com/macandy13/arkham-companion/commit/88cbec76acfb556445387ebd3f80d8b42b786803)), closes [#1547](https://github.com/macandy13/arkham-companion/issues/1547)
+
+
+### Documentation
+
+* add the MH by-hand toolset milestone before MC4 ([#1577](https://github.com/macandy13/arkham-companion/issues/1577)) ([85c4c24](https://github.com/macandy13/arkham-companion/commit/85c4c24807d90bb265fab3a0276d663ed0038471))
+
 ## [0.1.50](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.49...arkham-companion-v0.1.50) (2026-11-29)
 
 

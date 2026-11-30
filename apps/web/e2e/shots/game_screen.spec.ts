@@ -166,7 +166,7 @@ test('the Ghoul Priest in the Cellar, its token cut from the card art', async ({
   await expect(priest.locator('[data-part="avatar"]')).toHaveAttribute('data-picture', 'shown');
 });
 
-test('Obscuring Fog attached to the Hallway, its card peeking out at the tile’s edge', async ({
+test('Obscuring Fog attached to the Hallway, named on a slip at the tile’s foot', async ({
   page,
 }) => {
   await resumeImportedGame(page, 'Fog in the Hallway', fogOnHallwayExport('Fog in the Hallway'));
@@ -174,10 +174,9 @@ test('Obscuring Fog attached to the Hallway, its card peeking out at the tile’
   const hallway = page
     .getByRole('figure', { name: 'House' })
     .getByRole('group', { name: 'Hallway' });
-  await expect(hallway.getByRole('img', { name: 'Attached: Obscuring Fog' })).toHaveAttribute(
-    'data-picture',
-    'shown',
-  );
+  await expect(hallway.getByRole('list', { name: 'Attached' }).getByRole('listitem')).toHaveText([
+    'Obscuring Fog',
+  ]);
 });
 
 test('Obscuring Fog read from the Hallway’s details, its game text printed on its card', async ({

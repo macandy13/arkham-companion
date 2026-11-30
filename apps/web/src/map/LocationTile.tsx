@@ -33,11 +33,10 @@ import { LOCATION_FACE, LocationOrnament } from './cardOrnament';
 import { connectionGlyph } from './connectionSymbol';
 import {
   ART_WINDOW,
-  ATTACHMENT,
-  attachmentOrigin,
   CONTENT,
   isTap,
   piecesOnTile,
+  slipsBox,
   TEXT_BOX,
   TILE,
   type Point,
@@ -76,10 +75,10 @@ export type TilePiece =
  * the shroud (with what attachments add) on the left end of the page's edge and the printed clue
  * value on the right with the clues left on it (`CountCircle`), doom under the clues when it has
  * any, and any other token a card placed on it (horror from Curtain Call: `otherTokens`, MH.1a)
- * in a row from the left at doom's height; over the face its attachments peeking out at the right edge as small cards and the actions
- * it prints in the text box (`PrintedActions`); then a
- * pawn per investigator there and a round token per enemy at it, in rows along the bottom edge,
- * each enemy engaged with an investigator right after their pawn (`piecesOnTile`).
+ * in a row leftward from the doom; over the face the actions it prints in the text box (`PrintedActions`) and a slip per
+ * attached card stacked up from its foot (`AttachedSlips`); then a pawn per investigator there down
+ * the left edge, each with the enemies engaged with them beside it, and a round token per other
+ * enemy at it down the right edge, clear of the shroud and clue discs (`piecesOnTile`).
  * `enemies` and `investigators` are the open game's pieces at this location, and `turnOrder`
  * says whose pawns carry the lead and turn markers; `dragOf` gives the drag handlers of each
  * piece that can be dragged now. A tap on the tile, or its details button in
@@ -117,7 +116,7 @@ export function LocationTile({
 }) {
   const { t } = useTranslation();
   const picture = useCardPicture(location.image);
-  const { pieces, separator } = piecesOnTile(investigators, enemies);
+  const pieces = piecesOnTile(investigators, enemies);
   const pressedAt = useRef<Point>(undefined);
   const tap = useDoubleTap<SVGGElement>((tile) => onDoubleTap?.(tile), onOpen);
   const onPointerDown = (event: PointerEvent<SVGGElement>) => {
@@ -206,7 +205,7 @@ export function LocationTile({
             value={count}
             label={t(`tokens.${kind}.count`, { count })}
             centre={{
-              x: LOCATION_FACE.others.x + i * LOCATION_FACE.others.step,
+              x: LOCATION_FACE.doom.x - (i + 1) * LOCATION_FACE.others.step,
               y: LOCATION_FACE.others.y,
             }}
             radius={LOCATION_FACE.disc.radius}
@@ -215,9 +214,7 @@ export function LocationTile({
       </g>
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
-      {attached.map((card, i) => (
-        <Attachment key={card.id} card={card} origin={attachmentOrigin(i)} />
-      ))}
+      <AttachedSlips cards={attached} />
       {location.revealed && location.printedActions && (
         <PrintedActions actions={location.printedActions} />
       )}
@@ -243,15 +240,6 @@ export function LocationTile({
             damageDrag={piece.enemy.damage ? dragOf({ enemyDamage: piece.enemy }) : undefined}
           />
         ),
-      )}
-      {separator && (
-        <line
-          data-separator
-          x1={separator.from.x}
-          y1={separator.from.y}
-          x2={separator.to.x}
-          y2={separator.to.y}
-        />
       )}
     </g>
   );
@@ -442,36 +430,23 @@ function PrintedActions({ actions }: { actions: readonly PrintedActionView[] }) 
 }
 
 /**
- * A card attached to the location, drawn as a small card turned a little and peeking out past the
- * tile's right edge, its top left corner at `origin`: the card's whole picture once it has loaded,
- * the cards' hatch until then (and for good offline), so it reads as a card, not an empty frame.
- * The outline is drawn last, over the picture's square corners.
+ * The cards attached to the location, one slip each stacked up from the tile's foot, the first at
+ * the bottom: a bar in the card type's colour and the card's name, so the players see what lies on
+ * the location without opening it. A tap on the tile opens its details, which fan the cards.
  */
-function Attachment({ card, origin: { x, y } }: { card: CardFaceView; origin: Point }) {
+function AttachedSlips({ cards }: { cards: readonly CardFaceView[] }) {
   const { t } = useTranslation();
-  const picture = useCardPicture(card.image);
-  const centre = { x: x + ATTACHMENT.width / 2, y: y + ATTACHMENT.height / 2 };
-  const bounds = { x, y, width: ATTACHMENT.width, height: ATTACHMENT.height };
+  if (cards.length === 0) return null;
   return (
-    <g
-      role="img"
-      aria-label={t('map.attached', { card: card.name })}
-      data-attachment
-      data-picture={picture?.shown ? 'shown' : undefined}
-      transform={`rotate(${ATTACHMENT.turn} ${centre.x} ${centre.y})`}
-    >
-      <rect {...bounds} />
-      {picture && (
-        <image
-          href={picture.url}
-          {...bounds}
-          preserveAspectRatio="xMidYMid slice"
-          onLoad={picture.onLoad}
-          onError={picture.onError}
-        />
-      )}
-      <rect {...bounds} data-part="edge" />
-    </g>
+    <foreignObject {...slipsBox(cards.length)}>
+      <ul data-part="attached" aria-label={t('attached.title')}>
+        {cards.map((card) => (
+          <li key={card.id} data-type={card.type}>
+            {card.name}
+          </li>
+        ))}
+      </ul>
+    </foreignObject>
   );
 }
 

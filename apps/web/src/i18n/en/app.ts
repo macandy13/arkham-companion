@@ -410,7 +410,6 @@ export const appTexts = {
     location: 'Location',
     unrevealed: 'Unrevealed',
     doom: 'Doom {{count}}',
-    attached: 'Attached: {{card}}',
     printedAction: '{{action}}.',
     engagedWith: 'engaged with {{investigator}}',
     lead: 'lead investigator',

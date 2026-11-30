@@ -16,13 +16,13 @@ import {
 import {
   TILE,
   connectionEnds,
-  drawingSize,
+  drawingBox,
   leadMarkerPoints,
   neighboursOf,
-  attachmentOrigin,
   onPawn,
   piecesOnTile,
   shrinkToFit,
+  slipsBox,
   tileAt,
   tileCells,
   tileOrigin,
@@ -58,8 +58,8 @@ function houseWith(
   };
 }
 
-// A tile is 150 × 210 with a gap of 30, and the grid is three cells per card: one cell is 60
-// across and 80 down, one card step (3 cells) is 180 across and 240 down.
+// A tile is 150 × 210 with a gap of 36, and the grid is three cells per card: one cell is 62
+// across and 82 down, one card step (3 cells) is 186 across and 246 down.
 describe('tileCells', () => {
   it('keeps the book layout cells', () => {
     const house = houseWith([study, hallway], {
@@ -166,32 +166,35 @@ describe('tileCells', () => {
 
 describe('tile geometry', () => {
   it('draws card-sized tiles whose step divides into whole cells', () => {
-    expect(TILE).toEqual({ width: 150, height: 210, gap: 30 });
+    expect(TILE).toEqual({ width: 150, height: 210, gap: 36 });
   });
 
   it.each([
     { cell: { column: 0, row: 0 }, origin: { x: 0, y: 0 } },
-    { cell: { column: 1, row: 0 }, origin: { x: 60, y: 0 } },
-    { cell: { column: 3, row: 0 }, origin: { x: 180, y: 0 } },
-    { cell: { column: 0, row: 6 }, origin: { x: 0, y: 480 } },
+    { cell: { column: 1, row: 0 }, origin: { x: 62, y: 0 } },
+    { cell: { column: 3, row: 0 }, origin: { x: 186, y: 0 } },
+    { cell: { column: 0, row: 6 }, origin: { x: 0, y: 492 } },
   ])('places the tile in column $cell.column, row $cell.row', ({ cell, origin }) => {
     expect(tileOrigin(cell)).toEqual(origin);
   });
 
   it.each([
-    { cells: [], size: { width: 0, height: 0 } },
-    { cells: [{ column: 0, row: 0 }], size: { width: 150 + 30, height: 210 } },
+    { cells: [], box: { x: 0, y: 0, width: 0, height: 0 } },
+    {
+      cells: [{ column: 0, row: 0 }],
+      box: { x: -21, y: 0, width: 21 + 150 + 21, height: 210 },
+    },
     {
       cells: [
         { column: 0, row: 0 },
         { column: 4, row: 6 },
       ],
-      size: { width: 240 + 150 + 30, height: 480 + 210 },
+      box: { x: -21, y: 0, width: 21 + 248 + 150 + 21, height: 492 + 210 },
     },
   ])(
-    'fits the drawing around $cells.length tiles and 30 for attachments past the right edge',
-    ({ cells, size }) => {
-      expect(drawingSize(cells)).toEqual(size);
+    'fits the drawing around $cells.length tiles and 21 for pieces on either side',
+    ({ cells, box }) => {
+      expect(drawingBox(cells)).toEqual(box);
     },
   );
 });
@@ -205,7 +208,7 @@ describe('connectionEnds', () => {
       cell: { column: 3, row: 0 },
       ends: [
         { x: 150, y: 105 },
-        { x: 180, y: 105 },
+        { x: 186, y: 105 },
       ],
     },
     {
@@ -213,7 +216,7 @@ describe('connectionEnds', () => {
       cell: { column: 0, row: 3 },
       ends: [
         { x: 75, y: 210 },
-        { x: 75, y: 240 },
+        { x: 75, y: 246 },
       ],
     },
     {
@@ -230,7 +233,7 @@ describe('connectionEnds', () => {
 });
 
 // The Study's tile spans 0–150 across and 0–210 down; the Hallway's, a card step to the right,
-// spans 180–330 across.
+// spans 186–336 across.
 describe('tileAt', () => {
   const cells = { [study]: { column: 0, row: 0 }, [hallway]: { column: 3, row: 0 } };
 
@@ -251,37 +254,36 @@ describe('tileAt', () => {
   });
 });
 
-// Pieces have a radius of 14 and stand 6 apart, from 10 inside the tile's left edge; the first row
-// is centred 24 above the 210-high tile's bottom edge, the next one 34 higher. The line before the
-// enemies engaged with no one takes another 12, so they start 18 after the piece before it.
+// Pieces have a radius of 14 and stand 34 apart, centred on the 150-wide tile's left edge (x 0)
+// and right edge (x 150), the first at y 39 under the name band. The shroud disc (centre 14, 113),
+// the clue disc (136, 113) and the doom under it (136, 141) push a piece that would come within 6
+// of them further down; a side ends at y 186, 24 above the bottom edge, and goes on 34 further in.
 describe('piecesOnTile', () => {
   const alder = investigatorId('alder');
   const bea = investigatorId('bea');
+  const cleo = investigatorId('cleo');
+  const dov = investigatorId('dov');
   const ghoul = instanceId('ghoul');
   const rats = instanceId('rats');
+  const bats = instanceId('bats');
+  const cultist = instanceId('cultist');
   /** Aloof, so it stays engaged with no one beside an investigator. */
   const aloofRats = blankEnemy('aloof_rats', { keywords: [{ name: 'aloof' }] });
   const inStudy = newGame()
     .withMap(mapId('main'), { name: 'House' })
     .withLocation(study, blankLocation('study'), { revealed: true });
 
-  /** Each piece on the study's tile as `name (x, y)`, engaged enemies marked, and the line. */
-  const studyPieces = (table: PlayTable) => {
-    const { pieces, separator } = piecesOnTile(
-      table.board.investigatorsAt(study),
-      table.board.maps[0]?.enemies[study] ?? [],
-    );
-    return {
-      pieces: pieces.map((piece) => {
+  /** Each piece on the study's tile as `name (x, y)`, engaged enemies marked. */
+  const studyPieces = (table: PlayTable) =>
+    piecesOnTile(table.board.investigatorsAt(study), table.board.maps[0]?.enemies[study] ?? []).map(
+      (piece) => {
         const { x, y } = piece.centre;
         if ('investigator' in piece) return `${piece.investigator.name} (${x}, ${y})`;
         return `${piece.enemy.name}${piece.engaged ? ' engaged' : ''} (${x}, ${y})`;
-      }),
-      separator,
-    };
-  };
+      },
+    );
 
-  it('stands an engaged enemy right after its investigator and a line before the loose ones', () => {
+  it('stands an engaged enemy beside its investigator on the left and a loose one on the right', () => {
     const table = PlayTable.start(
       inStudy
         .withInvestigator(alder, { locationId: study })
@@ -289,54 +291,55 @@ describe('piecesOnTile', () => {
         .withCard(ghoul, blankEnemy('ghoul'), engagedWith(alder)),
     );
 
-    expect(studyPieces(table)).toEqual({
-      pieces: ['alder (24, 186)', 'ghoul engaged (58, 186)', 'aloof_rats (104, 186)'],
-      separator: { from: { x: 81, y: 172 }, to: { x: 81, y: 200 } },
-    });
+    expect(studyPieces(table)).toEqual([
+      'alder (0, 39)',
+      'ghoul engaged (34, 39)',
+      'aloof_rats (150, 39)',
+    ]);
   });
 
-  it('draws no line where no investigator stands before the enemies', () => {
-    const table = PlayTable.start(
-      inStudy
-        .withCard(ghoul, blankEnemy('ghoul'), atLocation(study))
-        .withCard(rats, blankEnemy('rats'), atLocation(study)),
-    );
-
-    expect(studyPieces(table)).toEqual({
-      pieces: ['ghoul (24, 186)', 'rats (58, 186)'],
-      separator: undefined,
-    });
-  });
-
-  it('starts a row above for a loose enemy that does not fit, with no line', () => {
+  it('continues the investigators under the shroud disc', () => {
     const table = PlayTable.start(
       inStudy
         .withInvestigator(alder, { locationId: study })
         .withInvestigator(bea, { locationId: study })
-        .withCard(ghoul, blankEnemy('ghoul'), engagedWith(bea))
-        .withCard(rats, aloofRats, atLocation(study)),
+        .withInvestigator(cleo, { locationId: study })
+        .withInvestigator(dov, { locationId: study }),
     );
 
-    expect(studyPieces(table)).toEqual({
-      pieces: [
-        'alder (24, 186)',
-        'bea (58, 186)',
-        'ghoul engaged (92, 186)',
-        'aloof_rats (24, 152)',
-      ],
-      separator: undefined,
-    });
+    expect(studyPieces(table)).toEqual([
+      'alder (0, 39)',
+      'bea (0, 73)',
+      'cleo (0, 143)',
+      'dov (0, 177)',
+    ]);
+  });
+
+  it('continues the loose enemies under the clue and doom discs, then a column further in', () => {
+    const table = PlayTable.start(
+      inStudy
+        .withCard(ghoul, blankEnemy('ghoul'), atLocation(study))
+        .withCard(rats, blankEnemy('rats'), atLocation(study))
+        .withCard(bats, blankEnemy('bats'), atLocation(study))
+        .withCard(cultist, blankEnemy('cultist'), atLocation(study)),
+    );
+
+    expect(studyPieces(table)).toEqual([
+      'ghoul (150, 39)',
+      'rats (150, 73)',
+      'bats (150, 169)',
+      'cultist (116, 39)',
+    ]);
   });
 });
 
-// An attachment is 30 wide, half of it past the 150-wide tile's right edge; the first sits 6 below
-// the 19-high name plate, each further one 14 lower.
-describe('attachmentOrigin', () => {
+// A slip is 14 high, 4 in from the 150 × 210 tile's sides and bottom edge.
+describe('slipsBox', () => {
   it.each([
-    { index: 0, origin: { x: 135, y: 25 } },
-    { index: 1, origin: { x: 135, y: 39 } },
-  ])('puts attachment $index at ($origin.x, $origin.y) of its tile', ({ index, origin }) => {
-    expect(attachmentOrigin(index)).toEqual(origin);
+    { count: 1, box: { x: 4, y: 192, width: 142, height: 14 } },
+    { count: 2, box: { x: 4, y: 178, width: 142, height: 28 } },
+  ])('stacks $count slips up from the foot', ({ count, box }) => {
+    expect(slipsBox(count)).toEqual(box);
   });
 });
 

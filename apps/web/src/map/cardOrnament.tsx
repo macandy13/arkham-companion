@@ -22,8 +22,11 @@ export const LOCATION_FACE = {
   disc: { radius: 21, setting: 25 },
   count: { x: 254, y: 244 },
   doom: { x: 272, y: 282 },
-  /** The other tokens on it (horror, damage, resources: `LocationView.otherTokens`), a row from the left at doom's height. */
-  others: { x: 28, y: 282, step: 46 },
+  /**
+   * The other tokens on it (horror, damage, resources: `LocationView.otherTokens`), a row leftward
+   * from the doom at its height, clear of the pieces standing down the tile's edges.
+   */
+  others: { y: 282, step: 46 },
   foot: { y: 380, lift: 28 },
   sockets: { y: 391, first: 69, step: 38.6, count: 6, radius: 15, setting: 17.5 },
   footer: 16,
