@@ -1740,6 +1740,18 @@ describe('InvestigatorBar', () => {
               tokens: { resource: 2 },
             }),
         );
+      // jsdom lays nothing out and has no pointer capture: the hit test finds what a test names.
+      let underPointer: Element | null = null;
+      beforeEach(() => {
+        underPointer = null;
+        document.elementFromPoint = () => underPointer;
+        Object.assign(HTMLElement.prototype, { setPointerCapture: () => {} });
+      });
+      afterEach(() => {
+        const element: object = HTMLElement.prototype;
+        Reflect.deleteProperty(document, 'elementFromPoint');
+        Reflect.deleteProperty(element, 'setPointerCapture');
+      });
 
       it('opens the bubble of her tokens on a double tap on the resources, which lie over her card', () => {
         const table = litaWithResources();
@@ -1768,17 +1780,13 @@ describe('InvestigatorBar', () => {
             </section>
           </>,
         );
-        const pool = screen.getByRole('heading', { name: 'pool' });
-        document.elementFromPoint = () => pool;
-        Object.assign(HTMLElement.prototype, { setPointerCapture: () => {} });
+        underPointer = screen.getByRole('heading', { name: 'pool' });
         const resources = within(panel('alder')).getByRole('img', { name: '2 resources' });
 
         fireEvent.pointerDown(resources, { pointerId: 1, clientX: 0, clientY: 0 });
         fireEvent.pointerMove(resources, { pointerId: 1, clientX: 300, clientY: 200 });
         fireEvent.pointerUp(resources, { pointerId: 1, clientX: 300, clientY: 200 });
         await act(async () => {});
-        Reflect.deleteProperty(document, 'elementFromPoint');
-        Reflect.deleteProperty(HTMLElement.prototype, 'setPointerCapture');
 
         expect(table.board.tokensOn(lita).resource).toBe(1);
         expect(screen.queryByRole('dialog')).toBeNull();
