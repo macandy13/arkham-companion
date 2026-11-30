@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardName } from '@arkham/engine';
+import { cardName, instanceId } from '@arkham/engine';
 import { theGathering } from '@arkham/scenarios';
 import type { RunResult } from './play_run';
 import type { Run } from './run';
@@ -19,7 +19,10 @@ describe('summing up runs', () => {
   const eliminated: RunResult = {
     run,
     steps: [{ verb: 'nextPhase' }, { verb: 'nextPhase' }],
-    log: [],
+    log: [
+      { commandId: 'first', event: { type: 'ActAdvanced', cardId: instanceId('trapped') } },
+      { commandId: 'second', event: { type: 'ActAdvanced', cardId: instanceId('the_barrier') } },
+    ],
     end: 'eliminated',
     rounds: 3,
     refusals: { notConnected: 2, decisionPending: 1 },
@@ -36,10 +39,11 @@ describe('summing up runs', () => {
     misuses: 0,
   };
 
-  it('counts games, ends by play style, findings, steps, refusals and misuses', () => {
+  it('counts games, ends and acts advanced by play style, findings, steps, refusals and misuses', () => {
     expect(summarise([eliminated, crashed])).toEqual({
       games: 2,
       ends: { wild: { eliminated: 1 }, realistic: { finding: 1 } },
+      acts: { wild: 2, realistic: 0 },
       findings: { crash: 1 },
       steps: 3,
       refusals: { notConnected: 3, decisionPending: 1 },
@@ -52,6 +56,7 @@ describe('summing up runs', () => {
       [
         'Games: 2, steps played: 3',
         'Ends: wild: eliminated 1; realistic: finding 1',
+        'Acts advanced per game: wild 2.00; realistic 0.00',
         'Findings: crash 1',
         'Expected refusals: 4 (notConnected 3, decisionPending 1); misused steps: 1',
       ].join('\n'),
@@ -63,6 +68,7 @@ describe('summing up runs', () => {
       [
         'Games: 0, steps played: 0',
         'Ends: none',
+        'Acts advanced per game: none',
         'Findings: none',
         'Expected refusals: 0 (none); misused steps: 0',
       ].join('\n'),
