@@ -175,7 +175,8 @@ describe('the steps the goal bot wants', () => {
         .withTurnOf(alice),
     );
     table.endTurn(alice);
-    while (table.board.decisions.length === 0) table.nextPhase();
+    table.nextPhase();
+    expect(table.nextPhase()).toEqual({ round: 1, phase: 'upkeep', step: 'endRound' });
 
     const offered = offeredSteps(table);
     const weights = goalWeights(table, offered);
