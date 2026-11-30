@@ -139,8 +139,8 @@
  * card theme's colours: the art filling the width (its hatch until a picture shows) and over it
  * the face (`LocationOrnament`): the frame in dark wood (deep green on the unrevealed side) with
  * its darker settings and pale ornament rules, the name plate's paper shaded towards its foot,
- * the page's lighter paper shaded towards its edges, both with the paper's grain, the connection
- * sockets along the foot and the dark footer strip. The name is in the display type, the word on
+ * the page's lighter paper shaded towards its edges, both with the paper's grain, the plain foot
+ * and the dark footer strip. The name is in the display type, the word on
  * the type plate in small spaced capitals.
  */
 #map svg [data-card='location'] {
@@ -238,14 +238,8 @@
   stroke-width: var(--face-page-band-width);
 }
 
-#map svg [data-ornament] :is([data-part='disc-setting'], [data-part='socket'] circle:first-child) {
+#map svg [data-ornament] [data-part='disc-setting'] {
   fill: var(--color-face-setting);
-}
-
-#map svg [data-ornament] [data-part='socket'] circle + circle {
-  fill: var(--color-face-socket);
-  stroke: var(--color-face-ornament);
-  stroke-width: var(--face-rule-width);
 }
 
 #map svg [data-side='unrevealed'] [data-part='disc-setting'] {
