@@ -1176,8 +1176,34 @@
     flex-direction: column;
   }
 
-  #board[data-view='map'] > :is(header, #status, #investigators) {
+  #board[data-view='map'] > :is(#status, #investigators) {
     display: none;
+  }
+
+  /*
+   * Of the header only the token pool stays (MH.1e): its tokens in one row at full size under the
+   * map, so a token drags straight onto a location, an enemy or a pawn.
+   */
+  #board[data-view='map'] > header {
+    display: contents;
+  }
+
+  #board[data-view='map'] > header > section:not([data-pool]) {
+    display: none;
+  }
+
+  #board[data-view='map'] > header > section[data-pool] {
+    order: 1;
+    grid-template-columns: repeat(5, auto);
+    justify-content: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-2) calc(var(--space-2) + var(--safe-bottom));
+    background: var(--color-surface);
+  }
+
+  #board[data-view='map'] > header [data-pool-token] {
+    width: var(--loose-token-size);
+    height: var(--loose-token-size);
   }
 
   #board[data-view='map'] > #map {

@@ -1,4 +1,4 @@
-import { useState, type PointerEvent } from 'react';
+import { useEffect, useState, type PointerEvent } from 'react';
 import { isTap, type Point } from '../map/mapLayout';
 
 /** The pointer handlers that make one token on the page draggable (`TokenDrag.handlers`). */
@@ -20,13 +20,24 @@ export interface TokenDrag {
  * Dragging a token off a counter outside the map (M3.11c), such as a clue off an investigator's
  * card: the page's counterpart of the map's `usePieceDrag`, in screen points since the token may
  * land anywhere on the page. Letting go calls `onDrop` with the point, and the caller hit-tests
- * what lies there (`investigatorAt`, `locationAt`). A press let go where it went down (`isTap`)
- * drags nothing, so a tap on the counter stays a tap.
+ * what lies there (`tokenTargetAt`, `investigatorAt`, `locationAt`). A press let go where it went
+ * down (`isTap`) drags nothing, so a tap on the counter stays a tap. While a token is dragged the
+ * page's root carries `data-dragging-token` (MH.1e), so the map's pawns and enemies grow into
+ * easier targets for the drop.
  */
 export function useTokenDrag(onDrop: (client: Point) => void): TokenDrag {
   const [pressed, setPressed] = useState<Point>();
   const [at, setAt] = useState<Point>();
   const pointOf = (event: PointerEvent<HTMLElement>) => ({ x: event.clientX, y: event.clientY });
+  const dragging = at !== undefined;
+  useEffect(() => {
+    if (!dragging) return;
+    const root = document.documentElement;
+    root.dataset['draggingToken'] = '';
+    return () => {
+      delete root.dataset['draggingToken'];
+    };
+  }, [dragging]);
   return {
     at,
     handlers: {

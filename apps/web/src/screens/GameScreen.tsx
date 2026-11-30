@@ -179,6 +179,7 @@ export function GameScreen({
                   : undefined
               }
               full={detailTarget?.row === 'cards'}
+              poolOverMap={detailTarget?.row === 'map'}
               onSpawn={(enemy) => store.getState().startPick({ kind: 'spawn', enemy })}
             />
             <GameStatus store={store} open={open} board={board} />

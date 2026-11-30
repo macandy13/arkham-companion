@@ -26,13 +26,13 @@ export type TokenTarget =
 
 /**
  * The marks of what can hold a token, innermost first wins: an enemy's map token or doom badge
- * (`EnemyToken`'s `data-enemy`, `data-badge-of`) or its card in a threat area (`ThreatArea`), a
- * location's tile (`LocationTile`'s `data-location`), the agenda, the act and the small cards
+ * (`EnemyToken`'s `data-enemy`, `data-badge-of`) or its card in a threat area (`ThreatArea`), an
+ * investigator's pawn on the map (`Pawn`'s `data-pawn`), a location's tile (`LocationTile`'s `data-location`), the agenda, the act and the small cards
  * (`data-token-card`), and an investigator's panel (`InvestigatorPanel`'s `data-investigator`),
  * which holds the small cards and enemies of their areas.
  */
 const TARGETS =
-  '[data-enemy], [data-badge-of], [data-location], [data-token-card], [data-investigator]';
+  '[data-enemy], [data-badge-of], [data-pawn], [data-location], [data-token-card], [data-investigator]';
 
 /**
  * The token target under the screen point `client` (MH.1c). One hit test for every drop, rather
@@ -45,12 +45,13 @@ export function tokenTargetAt(client: Point): TokenTarget | undefined {
     .elementFromPoint(client.x, client.y)
     ?.closest<HTMLElement | SVGElement>(TARGETS);
   if (!element) return undefined;
-  const { enemy, badgeOf, location, tokenCard, investigator } = element.dataset;
+  const { enemy, badgeOf, pawn, location, tokenCard, investigator } = element.dataset;
   const enemyId = enemy ?? badgeOf;
   if (enemyId !== undefined) return { enemy: instanceId(enemyId) };
   const card = location ?? tokenCard;
   if (card !== undefined) return { card: instanceId(card) };
-  return investigator === undefined ? undefined : { investigator: investigatorId(investigator) };
+  const who = pawn ?? investigator;
+  return who === undefined ? undefined : { investigator: investigatorId(who) };
 }
 
 /**

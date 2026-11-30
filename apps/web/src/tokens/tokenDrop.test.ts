@@ -62,7 +62,7 @@ describe('tokenTargetAt', () => {
     document.body.innerHTML = '';
   });
 
-  /** Alder's panel with lita_chantler in play and the ghoul engaged, both lying on it. */
+  /** Alder's panel with lita_chantler in play and the ghoul engaged, both lying on it, and his pawn on the study's tile. */
   function alderPanel(): void {
     document.body.innerHTML = `
       <section data-investigator="alder">
@@ -71,16 +71,20 @@ describe('tokenTargetAt', () => {
           <li data-token-card="lita_chantler"><p>lita_chantler</p></li>
           <li data-enemy="ghoul"><p>ghoul</p></li>
         </ul>
-      </section>`;
+      </section>
+      <svg><g data-location="study"><g data-pawn="alder"><text>alder's pawn</text></g></g></svg>`;
   }
 
   it.each<{ under: string; target: TokenTarget }>([
     { under: 'lita_chantler', target: { card: instanceId('lita_chantler') } },
     { under: 'ghoul', target: { enemy: ghoul } },
     { under: 'alder', target: { investigator: alder } },
-  ])('finds $target under the text "$under" on alder\'s panel', ({ under, target }) => {
+    { under: "alder's pawn", target: { investigator: alder } },
+  ])('finds $target under the text "$under"', ({ under, target }) => {
     alderPanel();
-    const element = [...document.querySelectorAll('p, h3')].find((e) => e.textContent === under);
+    const element = [...document.querySelectorAll('p, h3, text')].find(
+      (e) => e.textContent === under,
+    );
     document.elementFromPoint = () => element ?? null;
 
     expect(tokenTargetAt({ x: 0, y: 0 })).toEqual(target);

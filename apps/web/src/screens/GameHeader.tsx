@@ -34,6 +34,7 @@ export function GameHeader({
   printedReference,
   onOpenCard,
   full = false,
+  poolOverMap = false,
   onSpawn,
 }: {
   open: OpenGame;
@@ -41,6 +42,8 @@ export function GameHeader({
   printedReference: PrintedReference | undefined;
   onOpenCard?: ((card: HeaderCardKind) => void) | undefined;
   full?: boolean;
+  /** The phone's map view: the pool floats over the map at full size, its tokens draggable. */
+  poolOverMap?: boolean;
   onSpawn: (enemy: EncounterCardView) => void;
 }) {
   const { t } = useTranslation();
@@ -63,7 +66,7 @@ export function GameHeader({
       <HeaderSlot label={t('header.victory')}>
         <HeaderPile pile="victoryDisplay" {...piles} />
       </HeaderSlot>
-      <TokenPool onOpen={onOpenCard} />
+      <TokenPool onOpen={poolOverMap ? undefined : onOpenCard} />
     </header>
   );
 }
