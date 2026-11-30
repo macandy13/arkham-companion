@@ -221,7 +221,7 @@ test('open a location in the map row and move on from it on a phone', async ({ p
   });
 
   await test.step('Go back to the whole map', async () => {
-    await shown.getByRole('button', { name: 'Map' }).click();
+    await shown.getByRole('button', { name: 'Back to the map' }).click();
     await expect(page.getByRole('figure', { name: 'House' })).toBeInViewport();
     await expect(shown).toHaveCount(0);
   });

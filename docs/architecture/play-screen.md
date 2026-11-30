@@ -74,12 +74,12 @@ A tap on a strip expands the header on the agenda or the investigator bar on tha
 On a phone a tap on a location, in the compact map or the whole-screen map, shows that location on the whole screen in place of the map (`{ row: 'map', location }`, [`LocationFocus`](../../apps/web/src/map/LocationFocus.tsx)) instead of the details dialog the tablet opens. The strips stay above and below it.
 
 - Its content ([`LocationContent`](../../apps/web/src/map/LocationDetails.tsx)) is the card, the shroud and clues as a line, and the parts the details dialog's page shows too (`LocationPage`): the connections and the action row or the corrections. Who is there stands on the card, and its attached cards are slips on it that open them, with a + to attach one (`InteractiveLocationCard`), so the card keeps the room. The stylesheets share those rules (`:is(dialog[data-dialog='location'] > article, [data-mode='location'])`; its sections take the details' rules in `card_dialog.css`).
-- Its connected locations sit around the card, each on the side where its tile lies on the map (`neighboursOf` in [`mapLayout.ts`](../../apps/web/src/map/mapLayout.ts): above or below where the centres lie further apart down than across, otherwise left or right).
+- Its connected locations sit around the card, each on the side where its tile lies on the map (`neighboursOf` in [`mapLayout.ts`](../../apps/web/src/map/mapLayout.ts): above or below where the centres lie further apart down than across, otherwise left or right). The card takes the screen's whole width, so the left and right neighbours stand in the corners of the row above it.
   - Each neighbour is a small tile with its connection symbol, its name and the initials of who is there.
   - A barricaded neighbour (a card forbids moving in) has a dashed red frame, and a one-way connection into the shown location a dotted one; the tile's name says both.
   - A tap on a neighbour shows it instead (`go`, no new history entry), sliding in from that side unless the players prefer reduced motion.
 - It stays on the location after a move or an investigation, since it is a row, not a window over it.
-- The Map button brings the whole map back, and so does the location leaving play. While the players choose where a spawned enemy goes, the map shows until they place it.
+- The × in the corner ("Back to the map") brings the whole map back, and so does the location leaving play. While the players choose where a spawned enemy goes, the map shows until they place it.
 - It takes the focus as it opens, so a keyboard tap on a tile's "i" button lands on it.
 
 ### Cards over the whole screen

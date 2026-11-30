@@ -10,7 +10,7 @@ export const appTexts = {
   detail: {
     close: 'Back to the overview',
     openMap: 'Show the map on the whole screen',
-    showMap: 'Map',
+    showMap: 'Back to the map',
   },
   log: {
     because: '({{cause}})',
