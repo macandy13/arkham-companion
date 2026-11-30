@@ -636,8 +636,9 @@
 /*
  * The phone's location mode (LocationFocus) and the page of the location details
  * (LocationDetails, on the card shell, card_dialog.css), the same parts (LocationPage): the
- * connections, then the action row (action_row.css). The location mode adds the name, the card and its shroud and
- * clues as a line, which the dialog shows as its title, its card and its values.
+ * connections, then the action row (action_row.css). The location mode adds the name with the
+ * shroud and clues beside it and the card, which the dialog shows as its title, its values and its
+ * card.
  */
 #map [data-mode='location'] {
   position: relative;
