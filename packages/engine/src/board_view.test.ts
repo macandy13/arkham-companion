@@ -2275,6 +2275,26 @@ describe('hostChanges', () => {
     ]);
   });
 
+  it('shows no trigger for a blank fog, since a blank text box has no abilities', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(
+          instanceId('obscuring_fog'),
+          blankTreachery('obscuring_fog', {
+            abilities: [afterTest('investigate', 'pass', discardSelf())],
+          }),
+          attachedTo(study),
+        )
+        .withTurnOf(alice),
+    );
+
+    table.play(blankUntilTurnEnds(instanceId('obscuring_fog')));
+
+    expect(table.board.cardFace(instanceId('obscuring_fog')).hostChanges).toBeUndefined();
+  });
+
   it('says what a card attached to an enemy changes on its fight', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'), { revealed: true })

@@ -3,15 +3,13 @@ import type { Ability, AbilityEffect, RelativeCard } from './types';
 
 /**
  * When a triggered ability of an attached card fires, as far as a chip can say it without words
- * (`TriggerSummary.when`): after its host is investigated, fought or evaded with that outcome,
- * after an investigator enters its host or discovers clues there, at the end of a turn or round.
+ * (`TriggerSummary.when`): after its host is investigated, fought or evaded with that outcome, or
+ * at the end of the round. Those are the windows an attachment hears (`windowsOpenedBy`); one
+ * waiting for its host to be entered or for clues found there is the host's own, never its
+ * attachment's, so a chip for it would promise what the game never does.
  */
 export type TriggerWhen =
-  | { on: 'tested'; action: TestedAction; outcome: SkillTestOutcome }
-  | { on: 'entered' }
-  | { on: 'cluesDiscovered' }
-  | { on: 'turnEnds' }
-  | { on: 'roundEnds' };
+  { on: 'tested'; action: TestedAction; outcome: SkillTestOutcome } | { on: 'roundEnds' };
 
 /**
  * One result of a triggered ability that a chip can show (`TriggerSummary.then`): the card
@@ -37,12 +35,20 @@ export interface TriggerSummary {
 
 /**
  * `ability` as a `TriggerSummary`, or nothing when part of it is more than a chip can say: a
- * revelation (resolved before the card lay anywhere), a condition, a repetition, a window heard
- * by other cards than the usual ones, or an effect outside `TriggerResult`. Such a card shows
+ * revelation (resolved before the card lay anywhere), a window an attachment doesn't hear, a
+ * condition, a repetition, a reaction's
+ * limit, a window heard by other cards than the usual ones, wounds for anyone but the investigator
+ * the window names or direct ones, or an effect outside `TriggerResult`. Such a card shows
  * only its name, and a tap opens its text, rather than a chip that tells half of it.
  */
 export function triggerSummary(ability: Ability): TriggerSummary | undefined {
-  if (ability.condition || ability.forEach || ability.window.of || ability.window.filter) {
+  if (
+    ability.condition ||
+    ability.forEach ||
+    ability.reaction?.limit ||
+    ability.window.of ||
+    ability.window.filter
+  ) {
     return undefined;
   }
   const when = triggerWhen(ability.window);
@@ -57,11 +63,8 @@ function triggerWhen(window: Ability['window']): TriggerWhen | undefined {
   switch (window.on) {
     case 'tested':
       return { on: 'tested', action: window.action, outcome: window.outcome };
-    case 'entered':
-    case 'cluesDiscovered':
-    case 'turnEnds':
     case 'roundEnds':
-      return { on: window.on };
+      return { on: 'roundEnds' };
     default:
       return undefined;
   }
@@ -73,8 +76,11 @@ function triggerResult(effect: AbilityEffect): TriggerResult | undefined {
       return isSelf(effect.cardId) && effect.to.kind === 'encounterDiscard'
         ? { kind: 'discardSelf' }
         : undefined;
+    // The chip has no room for who else takes them or that they are direct.
     case 'TakeDamageAndHorror':
-      return { kind: 'wounds', damage: effect.damage, horror: effect.horror };
+      return effect.investigatorId.ref === 'windowInvestigator' && !effect.direct
+        ? { kind: 'wounds', damage: effect.damage, horror: effect.horror }
+        : undefined;
     case 'MoveTokens':
       return effect.from === 'pool' &&
         typeof effect.to === 'object' &&

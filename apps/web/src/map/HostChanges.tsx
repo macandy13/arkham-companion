@@ -117,7 +117,7 @@ export function HostChanges({ changes }: { changes: readonly HostChange[] | unde
   );
 }
 
-/** The skill each tested action tests at its least, the glyph of "after it is investigated". */
+/** The skill glyph that stands for each tested action: investigate shows intellect. */
 const TESTED_SYMBOL = {
   investigate: 'intellect',
   fight: 'combat',
@@ -126,7 +126,7 @@ const TESTED_SYMBOL = {
 
 /**
  * A triggered ability's chip: the forced bolt or the reaction symbol, the glyphs of when it fires
- * (the tested action with a tick or a cross, entering, clues found, a turn's or round's end), then
+ * (the tested action with a tick or a cross, or the round's end), then
  * after an arrow those of what it does (discard, a token and its count). Read out in words.
  */
 function TriggerChip({ trigger }: { trigger: TriggerSummary }) {
@@ -164,9 +164,6 @@ function TriggerChip({ trigger }: { trigger: TriggerSummary }) {
 
 /** The glyph of each moment a trigger fires that is no test. */
 const WHEN_SYMBOL = {
-  entered: 'enter',
-  cluesDiscovered: 'clue',
-  turnEnds: 'turn_end',
   roundEnds: 'round_end',
 } as const satisfies Record<Exclude<TriggerWhen['on'], 'tested'>, string>;
 

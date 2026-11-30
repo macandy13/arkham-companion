@@ -706,9 +706,6 @@ export const appTexts = {
         fight_fail: 'nach einem misslungenen Angriff',
         evade_pass: 'nach einem erfolgreichen Entkommen',
         evade_fail: 'nach einem misslungenen Entkommen',
-        entered: 'nachdem jemand den Ort betritt',
-        cluesDiscovered: 'nachdem hier Hinweise entdeckt werden',
-        turnEnds: 'am Ende des Zuges',
         roundEnds: 'am Ende der Runde',
       },
       then: {

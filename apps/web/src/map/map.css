@@ -590,10 +590,6 @@
   --symbol: url('./icons/failure.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='turn_end'] {
-  --symbol: url('./icons/turn_end.svg');
-}
-
 #map svg [data-part='chips'] [data-symbol='round_end'] {
   --symbol: url('./icons/round_end.svg');
 }

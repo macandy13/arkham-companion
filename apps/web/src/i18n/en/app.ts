@@ -694,9 +694,6 @@ export const appTexts = {
         fight_fail: 'after a failed attack',
         evade_pass: 'after a successful evasion',
         evade_fail: 'after a failed evasion',
-        entered: 'after someone enters',
-        cluesDiscovered: 'after clues are discovered',
-        turnEnds: 'at the end of the turn',
         roundEnds: 'at the end of the round',
       },
       then: {

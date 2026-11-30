@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  afterDiscoveringClues,
   afterEntering,
   afterTest,
   atEndOfRound,
-  atEndOfTurn,
   discardSelf,
   gainResources,
   placeDoomOnSelf,
@@ -13,7 +11,12 @@ import {
   takeHorror,
   whenRevealed,
   attachToLocation,
+  direct,
+  eachInvestigator,
+  lead,
 } from './dsl';
+import { cardCode } from '../ids';
+import type { Ability } from './types';
 import { triggerSummary } from './trigger_summary';
 
 describe('triggerSummary', () => {
@@ -37,29 +40,29 @@ describe('triggerSummary', () => {
       },
     },
     {
-      card: 'a haunting that frightens whoever enters',
-      ability: afterEntering(takeHorror(1)),
+      card: 'a haunting that frightens whoever fails to investigate',
+      ability: afterTest('investigate', 'fail', takeHorror(1)),
       summary: {
         reaction: false,
-        when: { on: 'entered' },
+        when: { on: 'tested', action: 'investigate', outcome: 'fail' },
         then: [{ kind: 'wounds', damage: 0, horror: 1 }],
       },
     },
     {
-      card: 'a trap that hurts at the end of the turn',
-      ability: atEndOfTurn(takeDamageAndHorror({ damage: 1, horror: 1 })),
+      card: 'a snare that hurts whoever fails to evade its enemy',
+      ability: afterTest('evade', 'fail', takeDamageAndHorror({ damage: 1, horror: 1 })),
       summary: {
         reaction: false,
-        when: { on: 'turnEnds' },
+        when: { on: 'tested', action: 'evade', outcome: 'fail' },
         then: [{ kind: 'wounds', damage: 1, horror: 1 }],
       },
     },
     {
-      card: 'a reaction that discards itself after clues are found',
-      ability: reaction(afterDiscoveringClues(discardSelf())),
+      card: 'a reaction that discards itself at the end of the round',
+      ability: reaction(atEndOfRound(discardSelf())),
       summary: {
         reaction: true,
-        when: { on: 'cluesDiscovered' },
+        when: { on: 'roundEnds' },
         then: [{ kind: 'discardSelf' }],
       },
     },
@@ -67,12 +70,52 @@ describe('triggerSummary', () => {
     expect(triggerSummary(ability)).toEqual(summary);
   });
 
-  it.each([
+  it.each<{ card: string; ability: Ability }>([
     {
       card: 'a revelation, resolved before the card lay anywhere',
       ability: whenRevealed(attachToLocation()),
     },
-    { card: 'an effect a chip cannot say', ability: afterEntering(gainResources(1)) },
+    {
+      card: 'entering, which the host hears, not its attachment',
+      ability: afterEntering(discardSelf()),
+    },
+    {
+      card: 'an effect a chip cannot say',
+      ability: afterTest('investigate', 'pass', gainResources(1)),
+    },
+    { card: 'direct horror', ability: afterTest('investigate', 'fail', direct(takeHorror(1))) },
+    {
+      card: 'horror for the lead investigator',
+      ability: afterTest('investigate', 'fail', takeHorror(1, lead())),
+    },
+    {
+      card: 'a reaction limited to once per round',
+      ability: reaction(atEndOfRound(discardSelf()), { per: 'round' }),
+    },
+    {
+      card: 'a condition',
+      ability: { ...atEndOfRound(discardSelf()), condition: { kind: 'phase', phase: 'upkeep' } },
+    },
+    {
+      card: 'a repetition for each investigator',
+      ability: { ...atEndOfRound(takeHorror(1)), forEach: eachInvestigator() },
+    },
+    {
+      card: 'a window other cards hear',
+      ability: { window: { on: 'roundEnds', of: 'self' }, effects: [discardSelf()] },
+    },
+    {
+      card: 'a window about one card only',
+      ability: {
+        window: {
+          on: 'tested',
+          action: 'investigate',
+          outcome: 'pass',
+          filter: { code: cardCode('hallway') },
+        },
+        effects: [discardSelf()],
+      },
+    },
   ])('says nothing for $card', ({ ability }) => {
     expect(triggerSummary(ability)).toBeUndefined();
   });
