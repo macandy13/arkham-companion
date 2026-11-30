@@ -1,9 +1,21 @@
+import type { CardTokens } from '@arkham/engine';
 import type { HTMLAttributes, Ref } from 'react';
 import './game_tokens.css';
 
 /** The game's tokens that lie on the table and on cards, each with a face of its own (MD.8). */
 export const GAME_TOKEN_KINDS = ['clue', 'doom', 'damage', 'horror', 'resource'] as const;
 export type GameTokenKind = (typeof GAME_TOKEN_KINDS)[number];
+
+/**
+ * The kinds of token on a card with their counts, in the order of `GAME_TOKEN_KINDS`, for a piece
+ * that draws a badge per kind (`LocationView.otherTokens`, `EnemyView.otherTokens`).
+ */
+export function heldTokens(tokens: CardTokens = {}): [GameTokenKind, number][] {
+  return GAME_TOKEN_KINDS.flatMap((kind) => {
+    const count = tokens[kind] ?? 0;
+    return count > 0 ? [[kind, count] as [GameTokenKind, number]] : [];
+  });
+}
 
 /**
  * One of the game's tokens, drawn after the token on the table (MD.8a): its face comes from the

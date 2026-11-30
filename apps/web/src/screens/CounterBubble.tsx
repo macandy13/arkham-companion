@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { GameToken, type GameTokenKind } from '../tokens/GameToken';
 import { PaperBubble } from './PaperBubble';
 import './counter_bubble.css';
 
@@ -21,24 +23,39 @@ export interface BubbleCount {
 }
 
 /**
+ * A button under the counts that places the first token of a kind the card holds none of
+ * (`TokenBubble`): the token's face, named for what it does (`label`).
+ */
+export interface BubblePlace {
+  kind: GameTokenKind;
+  label: string;
+  disabled: boolean;
+  onPlace: () => void;
+}
+
+/**
  * The − / + bubble of the counts on a card (M6.9, M6.10): opened by a double tap on the counter
  * or the card (`anchor`), it stands on paper over it, pointing at it, titled with what it changes
  * (`title`, such as "Roland Banks · Health" or "Study"), over each count (`counts`) between a −
  * and a + the size of a touch target; a count is named over its buttons where there are several
- * (a location's clues and doom). Each tap is one step. It is a `PaperBubble`, which places it and
+ * (a location's clues and doom). Under them, a row of tokens to place (`place`) starts a count of
+ * a kind the card holds none of. Each tap is one step. It is a `PaperBubble`, which places it and
  * closes it (`onClose`) on a press away, Escape, a scroll or a resize.
  */
 export function CounterBubble({
   anchor,
   title,
   counts,
+  place = [],
   onClose,
 }: {
   anchor: Element;
   title: string;
   counts: readonly BubbleCount[];
+  place?: readonly BubblePlace[];
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <PaperBubble anchor={anchor} title={title} kind="counter" onClose={onClose}>
       {counts.map((count) => (
@@ -63,6 +80,21 @@ export function CounterBubble({
           </button>
         </section>
       ))}
+      {place.length > 0 && (
+        <footer role="group" aria-label={t('tokens.place')}>
+          {place.map((token) => (
+            <button
+              key={token.kind}
+              type="button"
+              aria-label={token.label}
+              disabled={token.disabled}
+              onClick={token.onPlace}
+            >
+              <GameToken kind={token.kind} />
+            </button>
+          ))}
+        </footer>
+      )}
     </PaperBubble>
   );
 }

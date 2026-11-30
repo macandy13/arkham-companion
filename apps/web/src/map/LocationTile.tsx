@@ -28,6 +28,7 @@ import { useCardPicture } from '../catalog/cardImages';
 import { cardActionCaption } from '../screens/ActionRow';
 import { useCountChange } from '../screens/countChange';
 import { useDoubleTap } from '../screens/useDoubleTap';
+import { heldTokens } from '../tokens/GameToken';
 import { LOCATION_FACE, LocationOrnament } from './cardOrnament';
 import { connectionGlyph } from './connectionSymbol';
 import {
@@ -73,7 +74,8 @@ export type TilePiece =
  * the stylesheet shows the one for the look. On the face lies what the game tracks: once revealed
  * the shroud (with what attachments add) on the left end of the page's edge and the printed clue
  * value on the right with the clues left on it (`CountCircle`), doom under the clues when it has
- * any; over the face the actions it prints in the text box (`PrintedActions`) and a slip per
+ * any, and any other token a card placed on it (horror from Curtain Call: `otherTokens`, MH.1a)
+ * in a row leftward from the doom; over the face the actions it prints in the text box (`PrintedActions`) and a slip per
  * attached card stacked up from its foot (`AttachedSlips`); then a pawn per investigator there down
  * the left edge, each with the enemies engaged with them beside it, and a round token per other
  * enemy at it down the right edge, clear of the shroud and clue discs (`piecesOnTile`).
@@ -196,6 +198,19 @@ export function LocationTile({
             />
           </Grip>
         ) : null}
+        {heldTokens(location.otherTokens).map(([kind, count], i) => (
+          <CountCircle
+            key={kind}
+            kind={kind}
+            value={count}
+            label={t(`tokens.${kind}.count`, { count })}
+            centre={{
+              x: LOCATION_FACE.doom.x - (i + 1) * LOCATION_FACE.others.step,
+              y: LOCATION_FACE.others.y,
+            }}
+            radius={LOCATION_FACE.disc.radius}
+          />
+        ))}
       </g>
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}

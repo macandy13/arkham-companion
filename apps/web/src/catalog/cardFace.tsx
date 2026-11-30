@@ -53,12 +53,6 @@ export function CardFaceCorners() {
 }
 
 /**
- * What a count circle counts, the token it shows: clues and doom on a location and damage on an
- * enemy so far; the agenda's doom and the investigator's horror join with their card faces.
- */
-export type CountKind = Extract<GameTokenKind, 'clue' | 'damage' | 'doom'>;
-
-/**
  * The current count on a printed value, in scan units: its token (`SvgGameToken`, MD.8b) on the
  * value's lower right with the count in its disc (the clues left on a location's clue value, the
  * damage on an enemy's health), so one element shows both, or a count of its own, such as a
@@ -74,7 +68,7 @@ export function CountCircle({
   centre,
   radius = COUNT_RADIUS,
 }: {
-  kind: CountKind;
+  kind: GameTokenKind;
   value: number;
   label: string;
   centre: Point;

@@ -176,7 +176,7 @@ type DraggedPiece = TilePiece & { from: InstanceId };
  * A tap on a tile opens its details (`LocationDetails`): what the investigator whose turn it is
  * can do there, when no piece is dragged; on a phone it calls
  * `onOpenLocation` instead, which shows the location in place of the map. A double tap on a tile
- * opens the − / + bubble of its clues and doom instead (`LocationBubble`), unless a step is queued
+ * opens the bubble of its tokens instead (`LocationBubble`), unless a step is queued
  * or the players pick a location; the map's own zoom on a double click is off
  * over the tiles for it. A tap on an enemy
  * token opens the enemy's details (`EnemyDetails`), the same as from the threat area, with what
@@ -373,6 +373,7 @@ function MapDrawing({
       {bubbleLocation && bubble && (
         <LocationBubble
           location={bubbleLocation}
+          tokens={board.tokensOn(bubbleLocation.id)}
           anchor={bubble.anchor}
           onClose={() => setBubble(undefined)}
         />
@@ -380,6 +381,7 @@ function MapDrawing({
       {bubbleEnemy && enemyBubble && (
         <EnemyBubble
           enemy={bubbleEnemy}
+          tokens={board.tokensOn(bubbleEnemy.id)}
           anchor={enemyBubble.anchor}
           onClose={() => setEnemyBubble(undefined)}
         />

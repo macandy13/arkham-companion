@@ -307,8 +307,8 @@ test('move doom onto and off an enemy', async ({ page }) => {
 });
 
 // Journey: keep the map in step with the table: reveal a location a card turned over from its
-// details, put doom on it in the − / + bubble a double tap on its tile opens, and place a clue a
-// card adds to the Hallway the same way.
+// details, put doom on it in the token bubble a double tap on its tile opens, and place a clue a
+// card adds to the Hallway the same way, then a horror, which a location holds only by card text.
 test('correct a location from its details and its bubble', async ({ page }) => {
   const house = page.getByRole('figure', { name: 'House' });
   const room = (name: string) => house.getByRole('group', { name });
@@ -338,6 +338,15 @@ test('correct a location from its details and its bubble', async ({ page }) => {
     await room('Hallway').dblclick();
     await bubble('Hallway').getByRole('button', { name: 'Add a clue' }).click();
     await expect(room('Hallway').getByRole('img', { name: 'Clues 1' })).toBeVisible();
+  });
+
+  await test.step('Place a horror on the Hallway, as Curtain Call places one on a location', async () => {
+    await bubble('Hallway')
+      .getByRole('group', { name: 'Tokens to place' })
+      .getByRole('button', { name: 'Add horror' })
+      .click();
+    await expect(bubble('Hallway').getByRole('region', { name: 'Horror' })).toContainText('1');
+    await expect(room('Hallway').getByRole('img', { name: '1 horror' })).toBeVisible();
   });
 });
 

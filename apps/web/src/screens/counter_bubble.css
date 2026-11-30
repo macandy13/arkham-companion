@@ -42,3 +42,19 @@
   font-variant-numeric: lining-nums tabular-nums;
   text-align: center;
 }
+
+/* The tokens to place (TokenBubble) under the counts, a row across the whole bubble. */
+[data-bubble='counter'] > footer {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  justify-content: center;
+  padding-block-start: var(--space-1);
+  border-block-start: var(--border-width) solid var(--color-paper-rim);
+}
+
+/* The token is its own size container (game_tokens.css), so it takes the button's inside. */
+[data-bubble='counter'] > footer [data-game-token] {
+  width: var(--bubble-token-size);
+}

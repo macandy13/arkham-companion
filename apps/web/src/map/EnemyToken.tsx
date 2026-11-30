@@ -3,6 +3,7 @@ import type { EnemyView, InvestigatorView, MapEnemyView, InstanceId } from '@ark
 import { ENEMY_AVATAR, PORTRAIT_SCAN } from '../catalog/cardArt';
 import { RisingDelta } from '../catalog/cardFace';
 import { type CountChange, useCountChange } from '../screens/countChange';
+import { heldTokens, type GameTokenKind } from '../tokens/GameToken';
 import { SvgGameToken } from '../tokens/SvgGameToken';
 import {
   BADGE_COUNT_RADIUS,
@@ -11,6 +12,7 @@ import {
   CONTENT,
   damageBadgeCentre,
   doomBadgeCentre,
+  otherBadgeCentre,
   type Point,
 } from './mapLayout';
 import { dragAttributes, type DragHandlers } from './usePieceDrag';
@@ -22,7 +24,8 @@ import { TokenPicture } from './TokenPicture';
  * ringed in the doom colour (`data-enemy`). An `engaged` enemy stands faded right after the pawn
  * of the investigator it is engaged with (`data-engaged`), since the threat area shows it in full.
  * A red badge on its rim shows its damage and one across from it its doom, each pulsing with the
- * change (`RisingDelta`), and an exhausted enemy's initial lies on its side, like
+ * change (`RisingDelta`), a badge in a free corner each other token a card placed on it (clues on
+ * a Fanatic: `otherTokens`, MH.1a), and an exhausted enemy's initial lies on its side, like
  * the exhausted card turned sideways (`data-exhausted`). Its accessible name says the same, with
  * whom of `investigators` it is engaged with. With `drag` it can be dragged; a `ghost` is the copy
  * that follows the pointer. With `doomDrag` a doom can be dragged off its doom badge instead, and
@@ -106,6 +109,16 @@ export function EnemyToken({
           beside={{ enemy: enemy.id, engaged, ghost }}
         />
       ) : null}
+      {heldTokens(enemy.otherTokens).map(([kind, count], i) => (
+        <Badge
+          key={kind}
+          kind={kind}
+          value={count}
+          change={undefined}
+          centre={otherBadgeCentre(centre, i)}
+          beside={{ enemy: enemy.id, engaged, ghost }}
+        />
+      ))}
     </>
   );
 }
@@ -125,7 +138,7 @@ function Badge({
   drag,
   beside,
 }: {
-  kind: 'damage' | 'doom';
+  kind: GameTokenKind;
   value: number;
   change: CountChange | undefined;
   centre: Point;
@@ -160,7 +173,7 @@ function Badge({
 
 /**
  * What an enemy token's accessible name says about the enemy besides where it is: its damage, its
- * doom and whether it is exhausted. Shared by the map's tokens and the threat area's, so both read alike.
+ * doom, the other tokens on it and whether it is exhausted. Shared by the map's tokens and the threat area's, so both read alike.
  */
 export function enemyConditions(
   enemy: EnemyView,
@@ -169,6 +182,7 @@ export function enemyConditions(
   return [
     ...(enemy.damage ? [t('map.damage', { count: enemy.damage })] : []),
     ...(enemy.doom ? [t('map.doom', { count: enemy.doom })] : []),
+    ...heldTokens(enemy.otherTokens).map(([kind, count]) => t(`tokens.${kind}.count`, { count })),
     ...(enemy.exhausted ? [t('map.exhausted')] : []),
   ];
 }
