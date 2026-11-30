@@ -166,7 +166,8 @@ export function shrinkToFit(width: number, room: number): number {
 
 /**
  * Where the `index`th of `count` tokens on a location lies, in card-scan units: a row centred on
- * the foot (`LOCATION_FACE.tokens`), its doom first, so the row stays centred as tokens come and go.
+ * the foot (`LOCATION_FACE.tokens`), its doom first, so the row stays centred as tokens come and
+ * go.
  */
 export function footTokenCentre(index: number, count: number): Point {
   return {
@@ -177,10 +178,9 @@ export function footTokenCentre(index: number, count: number): Point {
 
 /**
  * The slips that name the cards attached to a location: each `height` high, a little in from the
- * tile's sides and bottom edge (`inset`), over the foot where the card prints its connection
- * sockets, which the map draws as lines instead. Tokens on the foot keep their row, and the slips
- * then stack up from above it (`aboveTokens`, the row's top less half the inset, so the slip sits
- * close over the discs).
+ * tile's sides and bottom edge (`inset`), over the plain foot. Tokens on the foot keep their row,
+ * and the slips then stack up from above it (`aboveTokens`, the row's top less half the inset, so
+ * the slip sits close over the discs).
  */
 const SLIP_INSET = 4;
 const SLIP = {
