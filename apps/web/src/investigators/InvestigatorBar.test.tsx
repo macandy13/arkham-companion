@@ -1729,5 +1729,60 @@ describe('InvestigatorBar', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(within(panel('alder')).getByRole('img', { name: '1 resource' })).toBeTruthy();
     });
+
+    describe('with 2 resources on lita_chantler', () => {
+      const litaWithResources = () =>
+        PlayTable.start(
+          newGame()
+            .withLocation(study, blankLocation('study'))
+            .withInvestigator(alder, { locationId: study })
+            .withCard(lita, blankAsset('lita_chantler'), playAreaOf(alder), {
+              tokens: { resource: 2 },
+            }),
+        );
+
+      it('opens the bubble of her tokens on a double tap on the resources, which lie over her card', () => {
+        const table = litaWithResources();
+        render(
+          <PlayingOn table={table}>
+            <InvestigatorBar board={table.board} />
+          </PlayingOn>,
+        );
+        const resources = within(panel('alder')).getByRole('img', { name: '2 resources' });
+
+        fireEvent.click(resources);
+        fireEvent.click(resources);
+
+        expect(screen.getByRole('complementary', { name: 'lita_chantler' })).toBeTruthy();
+      });
+
+      it('gives a resource dragged off her card back to the token pool', async () => {
+        const table = litaWithResources();
+        render(
+          <>
+            <PlayingOn table={table}>
+              <InvestigatorBar board={table.board} />
+            </PlayingOn>
+            <section data-pool>
+              <h3>pool</h3>
+            </section>
+          </>,
+        );
+        const pool = screen.getByRole('heading', { name: 'pool' });
+        document.elementFromPoint = () => pool;
+        Object.assign(HTMLElement.prototype, { setPointerCapture: () => {} });
+        const resources = within(panel('alder')).getByRole('img', { name: '2 resources' });
+
+        fireEvent.pointerDown(resources, { pointerId: 1, clientX: 0, clientY: 0 });
+        fireEvent.pointerMove(resources, { pointerId: 1, clientX: 300, clientY: 200 });
+        fireEvent.pointerUp(resources, { pointerId: 1, clientX: 300, clientY: 200 });
+        await act(async () => {});
+        Reflect.deleteProperty(document, 'elementFromPoint');
+        Reflect.deleteProperty(HTMLElement.prototype, 'setPointerCapture');
+
+        expect(table.board.tokensOn(lita).resource).toBe(1);
+        expect(screen.queryByRole('dialog')).toBeNull();
+      });
+    });
   });
 });

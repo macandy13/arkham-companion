@@ -1035,6 +1035,8 @@ describe('MapBoard', () => {
 
       describe('other tokens a card placed', () => {
         const ghoul = instanceId('ghoul');
+        /** Where the study's resource is pressed; jsdom lays nothing out, so any point does. */
+        const resourceToken = { x: 100, y: 141 };
 
         it('moves a resource dragged off the study to the hallway it is dropped on', async () => {
           const table = PlayTable.start(house.withInvestigator(alder, { locationId: hallway }));
@@ -1045,7 +1047,7 @@ describe('MapBoard', () => {
             </PlayingOn>,
           );
 
-          await drag('study', '1 resource', { x: 100, y: 141 }, 255, 105);
+          await drag('study', '1 resource', resourceToken, 255, 105);
 
           expect(table.board.tokensOn(study).resource).toBeUndefined();
           expect(table.board.tokensOn(hallway).resource).toBe(1);

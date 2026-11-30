@@ -60,8 +60,8 @@ describe('HeldTokens', () => {
 
   it.each([
     { under: 'study', study: 1, lita: 1 },
-    { under: 'pool', study: undefined, lita: 1 },
-    { under: 'lita_chantler', study: undefined, lita: 2 },
+    { under: 'pool', study: 0, lita: 1 },
+    { under: 'lita_chantler', study: 0, lita: 2 },
   ])(
     'drops a resource dragged off lita_chantler on the $under: the study holds $study, lita_chantler $lita',
     async ({ under, study: onStudy, lita: onLita }) => {
@@ -86,12 +86,12 @@ describe('HeldTokens', () => {
 
       await dragOff('2 resources');
 
-      expect(table.board.tokensOn(study).resource).toBe(onStudy);
+      expect(table.board.tokensOn(study).resource ?? 0).toBe(onStudy);
       expect(table.board.tokensOn(lita).resource).toBe(onLita);
     },
   );
 
-  it('keeps the click that ends a drag from the card under the token, but lets a tap through', async () => {
+  it('keeps the click that ends a drag from the card around the token, but lets a tap through', async () => {
     const table = litaWithResources();
     const openCard = vi.fn();
     render(

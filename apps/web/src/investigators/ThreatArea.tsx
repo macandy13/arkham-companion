@@ -96,7 +96,7 @@ export function SmallCard({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [bubbleAnchor, setBubbleAnchor] = useState<Element>();
-  const tap = useDoubleTap<HTMLButtonElement>(setBubbleAnchor, () => setOpen(true));
+  const tap = useDoubleTap<HTMLElement>(setBubbleAnchor, () => setOpen(true));
   const tokens = board.tokensOn(card.id);
   return (
     <li data-card={heldIn === 'threatArea' ? 'treachery' : 'asset'} data-token-card={card.id}>
@@ -108,8 +108,8 @@ export function SmallCard({
         aria-label={t('cardZoom.open', { name: card.name })}
         onClick={tap}
       />
-      {/* After the button, so it lies over it and a drag can take its tokens. */}
-      <HeldTokens tokens={tokens} holder={card.id} />
+      {/* After the button, so it lies over it and a drag can take its tokens; a tap on one still taps the card. */}
+      <HeldTokens tokens={tokens} holder={card.id} onTap={tap} />
       {bubbleAnchor && (
         <TokenBubble
           card={card.id}
@@ -146,7 +146,7 @@ function EnemyCard({ board, enemy }: { board: BoardView; enemy: MapEnemyView }) 
   const { t } = useTranslation();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [bubbleAnchor, setBubbleAnchor] = useState<Element>();
-  const tap = useDoubleTap<HTMLButtonElement>(setBubbleAnchor, () => setDetailsOpen(true));
+  const tap = useDoubleTap<HTMLElement>(setBubbleAnchor, () => setDetailsOpen(true));
   const left = healthLeft(enemy);
   const change = useCountChange(left ?? 0);
   return (
