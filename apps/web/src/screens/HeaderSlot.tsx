@@ -23,16 +23,20 @@ import { useDoubleTap } from './useDoubleTap';
  * One place of the header: the playmat's `label` over the card or cards (`children`) that lie
  * there. The label names the place for screen readers too. With `onOpen` (the phone's compact
  * view), a tap anywhere in the place, its buttons included, opens the detail view on its `card`
- * instead: the tap is caught before it reaches them.
+ * instead: the tap is caught before it reaches them. With `holder`, the id of the agenda or act
+ * there, the place is a token target (`data-token-card`, `tokenTargetAt`): a token dropped anywhere
+ * on it lands on that card.
  */
 export function HeaderSlot({
   label,
   card,
+  holder,
   onOpen,
   children,
 }: {
   label: string;
   card?: HeaderCardKind;
+  holder?: InstanceId | undefined;
   onOpen?: ((card: HeaderCardKind) => void) | undefined;
   children: ReactNode;
 }) {
@@ -41,6 +45,7 @@ export function HeaderSlot({
     <section
       aria-labelledby={id}
       data-slot={card}
+      data-token-card={holder}
       onClickCapture={
         card &&
         onOpen &&

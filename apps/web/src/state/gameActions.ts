@@ -1,7 +1,6 @@
 import {
   CommandRejected,
   optionNamed,
-  placeDoomOn,
   type Adjustment,
   type Command,
   type Decision,
@@ -12,14 +11,7 @@ import {
   type PlayTable,
   type ChaosToken,
   type ResolveDecision,
-  type TokenKind,
 } from '@arkham/engine';
-
-/**
- * The tokens the players place, move and take back by hand (`adjustTokens`): the clues and doom a
- * location's − / + bubble changes, and those dragged to and from the token pool.
- */
-type LooseToken = Extract<TokenKind, 'clue' | 'doom'>;
 
 /** The investigator counters the screen's − / + bubbles change. */
 export type SteppedStat = Extract<InvestigatorStat, 'resources' | 'damage' | 'horror'>;
@@ -45,7 +37,7 @@ type TurnActionCommand = Extract<
  * (damage, defeat or move an enemy, place doom, draw an encounter card: `encounterDraw`): the engine resolves it
  * by the rules, so forced effects fire. A mistake is undone with `correct` instead.
  */
-type PlayerEffect = Extract<
+export type PlayerEffect = Extract<
   Command,
   {
     type:
@@ -110,8 +102,7 @@ interface FollowUpAnswer {
  *   open, and the players report it like any decision, by answering `pass` or `fail`.
  * - Anything else the players change is one of two kinds. An effect they carry out from card text
  *   is `perform`ed: a real command, so forced effects fire as the rules say. A mistake they fix is
- *   `correct`ed: a `ManualAdjust`, which fires nothing. The one mix is `adjustTokens`, a token
- *   stepper, which places doom added by rule.
+ *   `correct`ed: a `ManualAdjust`, which fires nothing.
  *
  * Each call is one step: stored before it shows, one undo group, and a refusal ends up in
  * `OpenGame.rejection`.
@@ -172,13 +163,6 @@ export interface GameActions {
    * rest) and the act advances.
    */
   advanceAct(spend?: readonly ClueSpend[]): Promise<void>;
-  /**
-   * `delta` more (or, negative, fewer) of `token` on `card` in play (a location, an enemy, the agenda): one tap
-   * on a location's stepper, or a token dragged from or to the token pool. Doom added is placed by
-   * rule (`MoveTokens` from the pool), so effects that count placed doom see it; the rest are
-   * corrections.
-   */
-  adjustTokens(card: InstanceId, token: LooseToken, delta: number): Promise<void>;
   /** The players carry out `effects` from card text, in order, as one step. */
   perform(...effects: readonly PlayerEffect[]): Promise<void>;
   /** The players fix a mistake with `adjustments`, in order, as one step (`ManualAdjust`). */
@@ -280,17 +264,6 @@ export function gameActions(
       play((table) =>
         table.spendCluesToAdvanceAct(
           spend?.map(({ investigator, clues }) => [investigator, clues]),
-        ),
-      ),
-    adjustTokens: (card, token, delta) =>
-      play((table) =>
-        table.play(
-          token === 'doom' && delta > 0
-            ? placeDoomOn(card, delta)
-            : {
-                type: 'ManualAdjust',
-                adjustment: { kind: 'tokens', cardId: card, token, delta },
-              },
         ),
       ),
     perform: (...effects) =>

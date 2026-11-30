@@ -340,6 +340,20 @@
   filter: var(--piece-shadow);
 }
 
+/*
+ * While a token is dragged anywhere on the page (`useTokenDrag`'s `data-dragging-token`, MH.1e),
+ * the pieces it can land on grow, so a finger finds them; the hit test reads what is drawn.
+ */
+#map svg :is([data-pawn], [data-enemy]) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: scale var(--duration-slide) ease-out;
+}
+
+:root[data-dragging-token] #map svg :is([data-pawn], [data-enemy]) {
+  scale: var(--drop-target-scale);
+}
+
 #map svg [data-pawn] circle {
   stroke: var(--color-parchment);
   stroke-width: var(--piece-ring-width);

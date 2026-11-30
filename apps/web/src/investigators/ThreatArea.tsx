@@ -98,7 +98,7 @@ export function SmallCard({
   const tap = useDoubleTap<HTMLButtonElement>(setBubbleAnchor, () => setOpen(true));
   const tokens = board.tokensOn(card.id);
   return (
-    <li data-card={heldIn === 'threatArea' ? 'treachery' : 'asset'}>
+    <li data-card={heldIn === 'threatArea' ? 'treachery' : 'asset'} data-token-card={card.id}>
       <SmallCardArt image={card.image} />
       <p>{card.name}</p>
       <HeldTokens tokens={tokens} />

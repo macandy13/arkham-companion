@@ -44,7 +44,7 @@ export function AgendaStatus({
     />
   );
   return (
-    <HeaderSlot label={t('header.agenda')} card="agenda" onOpen={onOpen}>
+    <HeaderSlot label={t('header.agenda')} card="agenda" holder={agenda.id} onOpen={onOpen}>
       <HeaderCard
         kind="agenda"
         name={agenda.name}
