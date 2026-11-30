@@ -2141,6 +2141,23 @@ describe('hostChanges', () => {
     },
   );
 
+  it('says what a card attached to an enemy changes on its fight', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .withCard(instanceId('ghoul'), blankEnemy('ghoul', { fight: 2 }), engagedWith(alice))
+      .withCard(
+        instanceId('hardened_hide'),
+        blankTreachery('hardened_hide', { modifiers: [{ value: 'fight', of: 'host', by: 1 }] }),
+        attachedTo(instanceId('ghoul')),
+      )
+      .start();
+
+    expect(boardView(context, state).cardFace(instanceId('hardened_hide')).hostChanges).toEqual([
+      { kind: 'value', value: 'fight', by: 1 },
+    ]);
+  });
+
   it('leaves them out for an attached card that changes nothing and for one in a threat area', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'), { revealed: true })

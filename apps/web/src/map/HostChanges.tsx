@@ -29,7 +29,6 @@ const ACTION_SYMBOL = {
 export function HostChanges({ changes }: { changes: readonly HostChange[] | undefined }) {
   const { t, i18n } = useTranslation();
   if (!changes) return null;
-  const listOf = new Intl.ListFormat(i18n.language, { type: 'conjunction' });
   return (
     <span data-part="chips">
       {changes.map((change) => {
@@ -54,7 +53,7 @@ export function HostChanges({ changes }: { changes: readonly HostChange[] | unde
                 key={`cost-${change.actions.join('-')}`}
                 role="img"
                 aria-label={t('attached.changes.actionCost', {
-                  actions: listOf.format(
+                  actions: new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(
                     change.actions.map((action) => t(`attached.changes.actions.${action}`)),
                   ),
                   count: change.by,
