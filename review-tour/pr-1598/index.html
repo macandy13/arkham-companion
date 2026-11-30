@@ -127,9 +127,9 @@ details ul { padding-left: 20px; margin: 12px 0 0; display: grid; gap: 6px; font
 <main>
 <nav aria-label="Tour"><span class="number">#1598</span><ol><li><a href="#stop-1" data-stop="stop-1">1</a></li><li><a href="#stop-2" data-stop="stop-2">2</a></li><li><a class="evidence" href="#evidence" aria-label="How we know it works">✓</a></li></ol></nav>
 <header>
-<p class="kicker">feat(web) · MH.1d · as of 47a5ff5</p>
+<p class="kicker">feat(web) · MH.1d · as of 9ba05a6</p>
 <h1>Drag any held token off a card</h1>
-<p class="meta"><span>2 stops</span><span>0 questions</span><span>99 of 455 changed lines on the tour</span></p>
+<p class="meta"><span>2 stops</span><span>0 questions</span><span>99 of 577 changed lines on the tour</span></p>
 </header>
 <section class="lead"><h2>The problem</h2><p>Tokens that card text places on a card (horror on a location, clues on an enemy, resources on a story asset, clues on the act) could be placed from the pool but not dragged off again, so moving or removing one meant opening the card's token bubble.</p></section>
 <section class="lead"><h2>What changes</h2><p>Every token a card shows becomes a drag source. On the map, a tile's and an enemy's other kinds take the same drag as their doom; in the header and the threat and play areas, each held token takes a page drag. Each drop asks dropFromCard, as doom already did.</p></section>
