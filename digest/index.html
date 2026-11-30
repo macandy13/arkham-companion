@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Digest 2026-11-29</title>
+<title>Digest 2026-11-30</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
 <style>
 :root {
@@ -126,11 +126,14 @@ details ul { padding-left: 20px; margin: 12px 0 0; display: grid; gap: 6px; font
 <body>
 <main>
 <header>
-<p class="kicker">macandy13/arkham-companion · 2026-11-29</p>
+<p class="kicker">macandy13/arkham-companion · 2026-11-30</p>
 <h1>Merged without you</h1>
-<p class="meta"><span>0 PRs</span></p>
+<p class="meta"><span>3 PRs</span></p>
 </header>
-<section class="lead"><p>Nothing merged without you.</p></section>
+<section class="entry"><p class="kicker">#1540 · chore(main)</p><h2><a href="https://github.com/macandy13/arkham-companion/pull/1540">Release arkham-companion 0.1.50</a></h2><h3>What changes</h3><p>:robot: I have created a release *beep* *boop*
+---</p><h3>Why it merged</h3><p>The gate posted no status on its head.</p><p class="links"><a href="https://github.com/macandy13/arkham-companion/pull/1540">Revert</a> <a href="https://github.com/macandy13/arkham-companion/issues/new?title=Follow-up+to+%231540%3A+Release+arkham-companion+0.1.50&amp;body=Follow-up+to+%231540.%0A%0A">Follow-up</a></p></section>
+<section class="entry"><p class="kicker">#1555 · feat(engine) · ME.30c2</p><h2><a href="https://github.com/macandy13/arkham-companion/pull/1555">Let a card hold the agenda's advance by doom until the end of the phase</a></h2><h3>The problem</h3><p>When the players play Mystifying Song as the agenda would advance, the agenda must not advance by doom for the rest of the phase. The app could only answer yes or no, and a card asking for another threshold check in the same phase would ask again.</p><h3>What changes</h3><p>The doom-threshold question gets a third answer. It sets a hold in the game state that keeps every threshold check in this phase silent; the hold is cleared as the phase changes, so the first check after it asks as usual. An effect that advances the agenda directly still does, since the card only stops the advance by doom.</p><h3>Why it merged</h3><p>Needs the owner's review: the PR changes a screenshot golden.</p><h3>Rule claims added</h3><ul><li>&quot;Until the end of the phase, the agenda cannot advance by reaching its doom threshold&quot; (Mystifying Song, played as the agenda would advance) is the threshold question's third answer: no check asks again until the phase ends, and the first check after it asks as usual. An effect that advances the agenda itself still does: only the advance by doom is stopped. The hold covers whichever agenda is current: our reading, as the card names none.</li></ul><p class="links"><a href="https://github.com/macandy13/arkham-companion/pull/1555">Revert</a> <a href="https://github.com/macandy13/arkham-companion/issues/new?title=Follow-up+to+%231555%3A+Let+a+card+hold+the+agenda%27s+advance+by+doom+until+the+end+of+the+phase&amp;body=Follow-up+to+%231555.%0A%0A">Follow-up</a></p></section>
+<section class="entry"><p class="kicker">#1584 · feat(web) · M3.16b</p><h2><a href="https://github.com/macandy13/arkham-companion/pull/1584">Name attached cards on slips stacked from the tile's foot</a></h2><h3>The problem</h3><p>Attached cards showed only as small pictures, so what lay on a location had to be guessed from art.</p><h3>What changes</h3><p>One named slip per attached card, stacked up from the tile's foot, coloured by card type.</p><h3>Why it merged</h3><p>Needs the owner's review: the PR changes a screenshot golden.</p><p class="links"><a href="https://github.com/macandy13/arkham-companion/pull/1584">Revert</a> <a href="https://github.com/macandy13/arkham-companion/issues/new?title=Follow-up+to+%231584%3A+Name+attached+cards+on+slips+stacked+from+the+tile%27s+foot&amp;body=Follow-up+to+%231584.%0A%0A">Follow-up</a></p></section>
 </main>
 </body>
 </html>
