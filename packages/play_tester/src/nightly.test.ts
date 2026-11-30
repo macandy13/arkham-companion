@@ -83,6 +83,7 @@ describe("a night's findings", () => {
     const summary = {
       games: 3,
       ends: { realistic: { finding: 3 } },
+      acts: { realistic: 3 },
       findings: { invariants: 2, liveness: 1 },
       steps: 3,
       refusals: {},
@@ -95,6 +96,7 @@ describe("a night's findings", () => {
         '',
         '- Games: 3, steps played: 3',
         '- Ends: realistic: finding 3',
+        '- Acts advanced per game: realistic 1.00',
         '- Findings: invariants 2, liveness 1',
         '- Expected refusals: 0 (none); misused steps: 0',
         '- Fixed bugs that came back: liveness-goal-2-1.arkham-run.json',
