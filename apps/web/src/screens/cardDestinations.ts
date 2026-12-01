@@ -10,6 +10,7 @@ import {
   threatAreaOf,
   victoryDisplay,
   type BoardView,
+  type CardPlaceView,
   type CardType,
   type EncounterSetCode,
   type InstanceId,
@@ -68,11 +69,12 @@ export function cardDestinations(board: BoardView, card: MovedCard): CardDestina
   const threatAreas = card.type === 'treachery' ? areas('threatArea') : [];
   if (card.owner !== undefined)
     return [{ to: 'discard' }, ...(card.type === 'treachery' ? [PLAYER_DECK] : []), ...threatAreas];
-  const unless = (kind: string, destination: CardDestination): CardDestination[] =>
+  const unless = (kind: CardPlaceView['kind'], destination: CardDestination): CardDestination[] =>
     place.kind === kind ? [] : [destination];
   const beneathOf = (host: 'act' | 'agenda'): CardDestination[] => {
     const deck = board[host];
-    return deck && deck.id !== card.id ? [{ to: 'beneath', host, id: deck.id }] : [];
+    const there = place.kind === 'beneath' && place.card === deck?.name;
+    return deck && deck.id !== card.id && !there ? [{ to: 'beneath', host, id: deck.id }] : [];
   };
   return [
     ...unless('encounterDiscard', { to: 'discard' }),
@@ -83,6 +85,8 @@ export function cardDestinations(board: BoardView, card: MovedCard): CardDestina
       : ENCOUNTER_DECK_ENDS.map((end) => ({ to: 'encounterDeck', end }) as const)),
     ...unless('setAside', { to: 'setAside' }),
     ...unless('victoryDisplay', { to: 'victoryDisplay' }),
+    // The board reads out of the game as elsewhere, like the act, agenda and scenario decks, which
+    // a card offered this menu never lies in.
     ...unless('elsewhere', { to: 'outOfGame' }),
     ...beneathOf('act'),
     ...beneathOf('agenda'),

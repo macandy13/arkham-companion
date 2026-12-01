@@ -54,7 +54,9 @@ export function MoveToAction({
         return assertNever(destination);
     }
   };
-  const ways: ActionWay[] = cardDestinations(board, card).map((destination) => ({
+  const destinations = cardDestinations(board, card);
+  const discards = destinations[0]?.to === 'discard';
+  const ways: ActionWay[] = destinations.map((destination) => ({
     key: JSON.stringify(destination),
     name: nameOf(destination),
     onPick: () => {
@@ -63,13 +65,12 @@ export function MoveToAction({
     },
   }));
   const [first, ...rest] = ways;
-  const discards = first !== undefined && first.key === JSON.stringify({ to: 'discard' });
   return (
     <SplitAction
       icon={discards ? 'discard' : 'move'}
       caption={t(discards ? 'moveTo.discardCaption' : 'moveTo.caption')}
       waysName={t('moveTo.ways', { card: card.name })}
-      {...(discards ? { primary: first } : {})}
+      {...(discards && first ? { primary: first } : {})}
       ways={discards ? rest : ways}
       disabled={busy}
     />
