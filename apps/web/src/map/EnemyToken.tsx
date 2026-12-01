@@ -134,10 +134,10 @@ export function EnemyToken({
 }
 
 /**
- * The brass badge with a turning arrow on an exhausted enemy's rim (`data-part="exhausted"`),
- * centred on `centre`. Hidden from assistive technology: the token's accessible name says it is
- * exhausted. It fades with the token (`data-engaged`, `data-ghost`) and lets presses through to the
- * badges and token under it.
+ * The brass badge with a turning arrow just above an exhausted enemy's rim
+ * (`data-part="exhausted"`), centred on `centre`. Hidden from assistive technology: the token's
+ * accessible name says it is exhausted. It fades with the token (`data-engaged`, `data-ghost`)
+ * and lets presses through to the badges and token under it.
  */
 function ExhaustedBadge({
   centre: { x, y },
