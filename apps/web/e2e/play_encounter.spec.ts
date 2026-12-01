@@ -150,7 +150,7 @@ test('spawn the set-aside Ghoul Priest in the Attic', async ({ page }) => {
 
   await test.step('Choose the Ghoul Priest and tap Spawn', async () => {
     const dialog = page.getByRole('dialog', { name: /^Set aside/ });
-    await dialog.getByRole('button', { name: 'Ghoul Priest' }).click();
+    await dialog.getByRole('button', { name: 'Ghoul Priest', exact: true }).click();
     await dialog.getByRole('button', { name: 'Spawn' }).click();
     await expect(page.getByRole('status', { name: 'Choose a spawn location' })).toHaveText(
       /Tap the location where Ghoul Priest spawns/,
