@@ -271,7 +271,7 @@ describe('EncounterPiles', () => {
     { button: 'Set aside', place: { kind: 'setAside' } },
     { button: 'Into the victory display', place: { kind: 'victoryDisplay' } },
   ])(
-    'puts Frozen in Fear of the masks set from the discard pile $place.kind on "$button"',
+    'moves Frozen in Fear from the discard pile to $place.kind when the players tap "$button"',
     async ({ button, place }) => {
       const frozenInFear = instanceId('frozen_in_fear');
       const table = PlayTable.start(
