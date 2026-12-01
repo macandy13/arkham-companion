@@ -10,6 +10,7 @@ import {
   BADGE_GRIP_RADIUS,
   BADGE_RADIUS,
   CONTENT,
+  EXHAUSTED_BADGE_RADIUS,
   damageBadgeCentre,
   doomBadgeCentre,
   exhaustedBadgeCentre,
@@ -27,7 +28,7 @@ import { TokenPicture } from './TokenPicture';
  * A red badge on its rim shows its damage and one across from it its doom, each pulsing with the
  * change (`RisingDelta`), a badge in a free corner each other token a card placed on it (clues on
  * a Fanatic: `otherTokens`, MH.1a), and an exhausted enemy's initial lies on its side, like
- * the exhausted card turned sideways (`data-exhausted`), with a turn badge at the top of its rim
+ * the exhausted card turned sideways (`data-exhausted`), with a turn badge just above its rim
  * (`ExhaustedBadge`), since a figure on its side is hard to tell from one standing. Its accessible name says the same, with
  * whom of `investigators` it is engaged with. With `drag` it can be dragged; a `ghost` is the copy
  * that follows the pointer. With `tokenDrag` a token can be dragged off its doom badge or a badge
@@ -135,7 +136,8 @@ export function EnemyToken({
 /**
  * The brass badge with a turning arrow on an exhausted enemy's rim (`data-part="exhausted"`),
  * centred on `centre`. Hidden from assistive technology: the token's accessible name says it is
- * exhausted. It fades with the token (`data-engaged`, `data-ghost`).
+ * exhausted. It fades with the token (`data-engaged`, `data-ghost`) and lets presses through to the
+ * badges and token under it.
  */
 function ExhaustedBadge({
   centre: { x, y },
@@ -144,9 +146,10 @@ function ExhaustedBadge({
   centre: Point;
   beside: { enemy: InstanceId; engaged: boolean; ghost: boolean };
 }) {
-  const arc = BADGE_RADIUS * 0.45;
-  const head = BADGE_RADIUS * 0.3;
-  const tip = { x: x + arc, y: y + arc * 0.3 };
+  const arc = EXHAUSTED_BADGE_RADIUS * 0.55;
+  const head = EXHAUSTED_BADGE_RADIUS * 0.4;
+  const start = { x: x - arc * Math.SQRT1_2, y: y + arc * Math.SQRT1_2 };
+  const end = { x: x + arc, y };
   return (
     <g
       aria-hidden="true"
@@ -155,10 +158,10 @@ function ExhaustedBadge({
       data-engaged={beside.engaged || undefined}
       data-ghost={beside.ghost || undefined}
     >
-      <circle cx={x} cy={y} r={BADGE_RADIUS} />
-      <path
-        d={`M ${x - arc} ${tip.y} A ${arc} ${arc} 0 1 1 ${tip.x} ${tip.y}
-          M ${tip.x - head} ${tip.y - head} L ${tip.x} ${tip.y} L ${tip.x + head} ${tip.y - head}`}
+      <circle cx={x} cy={y} r={EXHAUSTED_BADGE_RADIUS} />
+      <path d={`M ${start.x} ${start.y} A ${arc} ${arc} 0 1 1 ${end.x} ${end.y}`} />
+      <polygon
+        points={`${end.x - head},${end.y} ${end.x + head},${end.y} ${end.x},${end.y + head * 1.2}`}
       />
     </g>
   );

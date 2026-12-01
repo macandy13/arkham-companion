@@ -784,7 +784,7 @@
   --eliminated-opacity: 0.55;
   /* The rim of a round piece or token: the enemy ring, the shroud's bone edge. */
   --piece-ring-width: 3px;
-  /* The arrow on an exhausted enemy's turn badge: bold enough to read at map size. */
+  /* The arc of the arrow on an exhausted enemy's turn badge: bold enough to read at map size. */
   --piece-badge-arrow-width: 1.5px;
   /* The ring and glyph lines of a location's connection symbol, finer than a piece's ring. */
   --connection-ring-width: 1.5px;

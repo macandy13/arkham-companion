@@ -436,13 +436,23 @@
   opacity: var(--engaged-enemy-opacity);
 }
 
-/* An exhausted enemy's turn badge: a brass disc, its arrow in the ink the brass carries. */
+/*
+ * An exhausted enemy's turn badge: a brass disc, its arrow in the ink the brass carries. Only a
+ * sign, so a press goes to the badge or token beside it.
+ */
+#map svg [data-part='exhausted'] {
+  pointer-events: none;
+}
+
 #map svg [data-part='exhausted'] > path {
   fill: none;
   stroke: var(--color-accent-text);
   stroke-width: var(--piece-badge-arrow-width);
   stroke-linecap: round;
-  stroke-linejoin: round;
+}
+
+#map svg [data-part='exhausted'] > polygon {
+  fill: var(--color-accent-text);
 }
 
 /* The damage and doom tokens on an enemy's rim are drawn at the tile's size, not a card scan's. */

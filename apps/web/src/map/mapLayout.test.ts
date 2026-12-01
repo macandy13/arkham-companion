@@ -14,7 +14,13 @@ import {
   type MapView,
 } from '@arkham/engine';
 import {
+  BADGE_RADIUS,
+  EXHAUSTED_BADGE_RADIUS,
   TILE,
+  damageBadgeCentre,
+  doomBadgeCentre,
+  exhaustedBadgeCentre,
+  otherBadgeCentre,
   connectionEnds,
   drawingBox,
   leadMarkerPoints,
@@ -358,6 +364,21 @@ describe('footTokenCentre', () => {
     { index: 2, count: 3, centre: { x: 196, y: 391 } },
   ])('puts token $index of $count at $centre.x', ({ index, count, centre }) => {
     expect(footTokenCentre(index, count)).toEqual(centre);
+  });
+});
+
+describe('exhaustedBadgeCentre', () => {
+  const enemy = { x: 100, y: 100 };
+  it.each([
+    { badge: 'damage', centre: damageBadgeCentre(enemy) },
+    { badge: 'doom', centre: doomBadgeCentre(enemy) },
+    { badge: 'first other token', centre: otherBadgeCentre(enemy, 0) },
+    { badge: 'second other token', centre: otherBadgeCentre(enemy, 1) },
+    { badge: 'third other token', centre: otherBadgeCentre(enemy, 2) },
+  ])('keeps the turn badge clear of the $badge badge', ({ centre }) => {
+    const turn = exhaustedBadgeCentre(enemy);
+    const apart = Math.hypot(turn.x - centre.x, turn.y - centre.y);
+    expect(apart).toBeGreaterThanOrEqual(BADGE_RADIUS + EXHAUSTED_BADGE_RADIUS - 1e-9);
   });
 });
 
