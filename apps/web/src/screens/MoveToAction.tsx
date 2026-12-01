@@ -1,0 +1,78 @@
+import { useTranslation } from 'react-i18next';
+import type { BoardView, CardName } from '@arkham/engine';
+import { assertNever } from '@arkham/util';
+import { usePlay } from './PlayContext';
+import { SplitAction, type ActionWay } from './SplitAction';
+import {
+  cardDestinations,
+  destinationEffects,
+  type CardDestination,
+  type MovedCard,
+} from './cardDestinations';
+
+/**
+ * The Move to… pill of a card's Adjust group (MH.2): one split pill whose tap discards the card,
+ * the usual move, and whose menu lists every place it can go (`cardDestinations`), each a card
+ * effect the players carry out (`destinationEffects`, performed, one undo group). One pill for
+ * every card instead of a button per move keeps the group short and the same on every card.
+ * `onDone` runs as a place is picked, for a view that closes then. Nothing is picked while a step
+ * is queued (`usePlay().busy`).
+ */
+export function MoveToAction({
+  board,
+  card,
+  onDone,
+}: {
+  board: BoardView;
+  card: MovedCard & { name: CardName };
+  onDone?: (() => void) | undefined;
+}) {
+  const { t } = useTranslation();
+  const { actions, busy } = usePlay();
+  const nameOf = (destination: CardDestination): string => {
+    switch (destination.to) {
+      case 'discard':
+        return t('moveTo.discard', { card: card.name });
+      case 'encounterDeck':
+        return t(`moveTo.deck.${destination.end}`);
+      case 'setAside':
+      case 'outOfGame':
+      case 'victoryDisplay':
+        return t(`moveTo.${destination.to}`);
+      case 'beneath':
+        return t(`moveTo.beneath.${destination.host}`);
+      case 'threatArea':
+      case 'playArea':
+        return t(`moveTo.${destination.to}`, {
+          name: board.investigator(destination.investigator).name,
+        });
+      case 'playerDeck':
+        return t('moveTo.playerDeck', {
+          name: card.owner === undefined ? '' : board.investigator(card.owner).name,
+        });
+      default:
+        return assertNever(destination);
+    }
+  };
+  const destinations = cardDestinations(board, card);
+  const discards = destinations[0]?.to === 'discard';
+  const ways: ActionWay[] = destinations.map((destination) => ({
+    key: JSON.stringify(destination),
+    name: nameOf(destination),
+    onPick: () => {
+      onDone?.();
+      void actions.perform(...destinationEffects(card.id, destination));
+    },
+  }));
+  const [first, ...rest] = ways;
+  return (
+    <SplitAction
+      icon={discards ? 'discard' : 'move'}
+      caption={t(discards ? 'moveTo.discardCaption' : 'moveTo.caption')}
+      waysName={t('moveTo.ways', { card: card.name })}
+      {...(discards && first ? { primary: first } : {})}
+      ways={discards ? rest : ways}
+      disabled={busy}
+    />
+  );
+}

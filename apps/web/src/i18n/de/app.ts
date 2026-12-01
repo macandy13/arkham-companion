@@ -646,10 +646,25 @@ export const appTexts = {
     tapToRead: 'Tippe auf die Karte, um sie zu lesen.',
     blank: 'Bis zum Ende des Zuges leer',
     blankCaption: 'Leer',
-    shuffle: 'In das Begegnungsdeck mischen',
-    shuffleCaption: 'Mischen',
-    shuffleIntoPlayerDeck: 'Zurück ins Spielerdeck mischen',
     blanked: 'Ihr Textkasten gilt bis zum Ende des Zuges als leer.',
+  },
+  moveTo: {
+    caption: 'Bewegen',
+    discardCaption: 'Ablegen',
+    ways: '{{card}} legen nach …',
+    discard: '{{card}} ablegen',
+    deck: {
+      top: 'Oben auf das Begegnungsdeck',
+      bottom: 'Unter das Begegnungsdeck',
+      shuffled: 'In das Begegnungsdeck mischen',
+    },
+    setAside: 'Beiseitelegen',
+    outOfGame: 'Aus dem Spiel',
+    victoryDisplay: 'In die Siegpunkteanzeige',
+    beneath: { act: 'Unter den Akt', agenda: 'Unter die Agenda' },
+    threatArea: 'In den Bedrohungsbereich von {{name}}',
+    playArea: 'In den Spielbereich von {{name}}',
+    playerDeck: 'Zurück in das Deck von {{name}} mischen',
   },
   cardDialog: {
     lower: 'Absenken, um ans Spielfeld zu kommen',
@@ -688,8 +703,6 @@ export const appTexts = {
   },
   attached: {
     title: 'Angehängt',
-    discard: 'Ablegen',
-    discardCard: '{{card}} ablegen',
     attach: 'Karte anhängen',
     attachTo: 'Karte an {{host}} anhängen',
     changes: {

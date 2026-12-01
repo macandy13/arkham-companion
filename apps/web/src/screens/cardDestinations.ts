@@ -1,0 +1,126 @@
+import {
+  beneath,
+  encounterDeck,
+  encounterDiscard,
+  move,
+  outOfGame,
+  playAreaOf,
+  setAside,
+  shuffleIntoEncounterDeck,
+  threatAreaOf,
+  victoryDisplay,
+  type BoardView,
+  type CardPlaceView,
+  type CardType,
+  type EncounterSetCode,
+  type InstanceId,
+  type InvestigatorId,
+} from '@arkham/engine';
+import { assertNever, matchingFirst } from '@arkham/util';
+import type { PlayerEffect } from '../state/gameActions';
+
+/**
+ * A place the players put a card by hand as a card tells them to (MH.2, `cardDestinations`): the
+ * encounter discard, the encounter deck (on top, at the bottom or shuffled in), set aside, out of
+ * the game, the victory display, beneath the current act or agenda, an investigator's threat area
+ * or play area, or for a player weakness its owner's deck, which the players keep at the table.
+ */
+export type CardDestination =
+  | { to: 'discard' }
+  | { to: 'encounterDeck'; end: 'top' | 'bottom' | 'shuffled' }
+  | { to: 'setAside' }
+  | { to: 'outOfGame' }
+  | { to: 'victoryDisplay' }
+  | { to: 'beneath'; host: 'act' | 'agenda'; id: InstanceId }
+  | { to: 'threatArea' | 'playArea'; investigator: InvestigatorId }
+  | { to: 'playerDeck' };
+
+/**
+ * The card a destination list is for: its id, its type, the encounter set it belongs to, without
+ * which it never goes into the encounter deck, and for a player weakness its owner.
+ */
+export interface MovedCard {
+  id: InstanceId;
+  type: CardType;
+  encounterSet?: EncounterSetCode | undefined;
+  owner?: InvestigatorId | undefined;
+}
+
+const ENCOUNTER_DECK_ENDS = ['top', 'bottom', 'shuffled'] as const;
+const PLAYER_DECK: CardDestination = { to: 'playerDeck' };
+
+/**
+ * Where `card` can go from where it is now on `board`, in the order the menu lists them, the
+ * discard first since it is the usual one. A player card goes only to the discard, a weakness
+ * also back into its owner's deck or into a threat area, since the app keeps no player deck. An encounter card goes to
+ * every pile and display, the encounter deck only if it belongs to an encounter set; a treachery also to each active investigator's threat area and an asset
+ * to their play area (the turn investigator's first). The place the card already is is left out.
+ */
+export function cardDestinations(board: BoardView, card: MovedCard): CardDestination[] {
+  const place = board.placeOf(card.id);
+  const active = matchingFirst(
+    board.investigators.filter(({ status }) => status === 'active'),
+    ({ id }) => id === board.turn,
+  );
+  const areas = (kind: 'threatArea' | 'playArea'): CardDestination[] =>
+    active
+      .filter(({ id }) => !(place.kind === kind && place.investigator === id))
+      .map(({ id }) => ({ to: kind, investigator: id }));
+  const threatAreas = card.type === 'treachery' ? areas('threatArea') : [];
+  if (card.owner !== undefined)
+    return [{ to: 'discard' }, ...(card.type === 'treachery' ? [PLAYER_DECK] : []), ...threatAreas];
+  const unless = (kind: CardPlaceView['kind'], destination: CardDestination): CardDestination[] =>
+    place.kind === kind ? [] : [destination];
+  const beneathOf = (host: 'act' | 'agenda'): CardDestination[] => {
+    const deck = board[host];
+    const there = place.kind === 'beneath' && place.card === deck?.name;
+    return deck && deck.id !== card.id && !there ? [{ to: 'beneath', host, id: deck.id }] : [];
+  };
+  return [
+    ...unless('encounterDiscard', { to: 'discard' }),
+    ...threatAreas,
+    ...(card.type === 'asset' ? areas('playArea') : []),
+    ...(card.encounterSet === undefined
+      ? []
+      : ENCOUNTER_DECK_ENDS.map((end) => ({ to: 'encounterDeck', end }) as const)),
+    ...unless('setAside', { to: 'setAside' }),
+    ...unless('victoryDisplay', { to: 'victoryDisplay' }),
+    // The board reads out of the game as elsewhere, like the act, agenda and scenario decks, which
+    // a card offered this menu never lies in.
+    ...unless('elsewhere', { to: 'outOfGame' }),
+    ...beneathOf('act'),
+    ...beneathOf('agenda'),
+  ];
+}
+
+/**
+ * The card effects that put `card` at `destination` (`GameActions.perform`, rules fire): a
+ * `MoveCard` there, on top of the discard pile or the deck where the destination says so, and a
+ * shuffle after a card shuffled into the encounter deck. A weakness put back into its owner's deck
+ * leaves the table the way a discarded one does, since a player card sent to the encounter
+ * discard goes out of the game (`MoveCard`).
+ */
+export function destinationEffects(card: InstanceId, destination: CardDestination): PlayerEffect[] {
+  switch (destination.to) {
+    case 'discard':
+    case 'playerDeck':
+      return [move(card, encounterDiscard, 'top')];
+    case 'encounterDeck':
+      if (destination.end === 'shuffled') return shuffleIntoEncounterDeck(card);
+      return [move(card, encounterDeck, destination.end)];
+    case 'setAside':
+      return [move(card, setAside)];
+    case 'outOfGame':
+      return [move(card, outOfGame)];
+    case 'victoryDisplay':
+      return [move(card, victoryDisplay)];
+    case 'beneath':
+      return [move(card, beneath(destination.id))];
+    case 'threatArea':
+      return [move(card, threatAreaOf(destination.investigator))];
+    case 'playArea':
+      return [move(card, playAreaOf(destination.investigator))];
+    default:
+      return assertNever(destination);
+  }
+}

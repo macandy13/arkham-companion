@@ -634,10 +634,25 @@ export const appTexts = {
     tapToRead: 'Tap the card to read it.',
     blank: 'Blank until the end of the turn',
     blankCaption: 'Blank',
-    shuffle: 'Shuffle into the encounter deck',
-    shuffleCaption: 'Shuffle',
-    shuffleIntoPlayerDeck: 'Shuffle back into the player deck',
     blanked: 'Its text box counts as blank until the end of the turn.',
+  },
+  moveTo: {
+    caption: 'Move',
+    discardCaption: 'Discard',
+    ways: 'Move {{card}} to…',
+    discard: 'Discard {{card}}',
+    deck: {
+      top: 'On top of the encounter deck',
+      bottom: 'At the bottom of the encounter deck',
+      shuffled: 'Shuffle into the encounter deck',
+    },
+    setAside: 'Set aside',
+    outOfGame: 'Out of the game',
+    victoryDisplay: 'Into the victory display',
+    beneath: { act: 'Beneath the act', agenda: 'Beneath the agenda' },
+    threatArea: "Into {{name}}'s threat area",
+    playArea: "Into {{name}}'s play area",
+    playerDeck: "Shuffle back into {{name}}'s deck",
   },
   cardDialog: {
     lower: 'Lower to reach the board',
@@ -676,8 +691,6 @@ export const appTexts = {
   },
   attached: {
     title: 'Attached',
-    discard: 'Discard',
-    discardCard: 'Discard {{card}}',
     attach: 'Attach a card',
     attachTo: 'Attach a card to {{host}}',
     changes: {

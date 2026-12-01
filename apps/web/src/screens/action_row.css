@@ -343,9 +343,15 @@
   mask-image: url('./icons/more.svg');
 }
 
+/*
+ * A long menu (a card's Move to… places, MH.2) scrolls within a height that fits above the pill
+ * inside the smallest details window, which would otherwise cut off its first lines.
+ */
 #app #board [data-split] > button[aria-expanded] + ul {
   top: auto;
   bottom: 100%;
   inset-inline: 0 auto;
+  max-height: var(--split-menu-max-height);
   margin: 0 0 var(--space-1);
+  overflow-y: auto;
 }
