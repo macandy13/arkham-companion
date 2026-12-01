@@ -387,6 +387,11 @@
   fill: var(--color-card-text);
 }
 
+/* An exhausted enemy's ring turns grey, so it reads apart from a ready one at a glance. */
+#map svg [data-enemy][data-exhausted] > circle {
+  stroke: var(--color-enemy-exhausted);
+}
+
 /* An exhausted enemy's initial lies on its side, like the exhausted card turned sideways. */
 #map svg [data-enemy][data-exhausted] > text {
   transform: rotate(90deg);
@@ -434,25 +439,6 @@
 /* An enemy engaged with an investigator stands faded after their pawn: the threat area shows it. */
 #map svg :is([data-enemy], [data-badge-of])[data-engaged] {
   opacity: var(--engaged-enemy-opacity);
-}
-
-/*
- * An exhausted enemy's turn badge: a brass disc, its arrow in the ink the brass carries. Only a
- * sign, so a press goes to the badge or token beside it.
- */
-#map svg [data-part='exhausted'] {
-  pointer-events: none;
-}
-
-#map svg [data-part='exhausted'] > path {
-  fill: none;
-  stroke: var(--color-accent-text);
-  stroke-width: var(--piece-badge-arrow-width);
-  stroke-linecap: round;
-}
-
-#map svg [data-part='exhausted'] > polygon {
-  fill: var(--color-accent-text);
 }
 
 /* The damage and doom tokens on an enemy's rim are drawn at the tile's size, not a card scan's. */

@@ -117,20 +117,6 @@ export function otherBadgeCentre(piece: Point, index: number): Point {
   return corners[index % corners.length] ?? piece;
 }
 
-/** An exhausted enemy's turn badge: smaller than a count badge, since it carries no number. */
-export const EXHAUSTED_BADGE_RADIUS = BADGE_RADIUS * 0.7;
-
-/**
- * The centre of an exhausted enemy's turn badge on its token centred on `piece`: above the top of
- * its rim, just far enough out to clear the doom badge at the upper left and the other tokens'
- * badge at the upper right, since every spot on the rim lies within reach of two of them.
- */
-export function exhaustedBadgeCentre(piece: Point): Point {
-  const reach = CONTENT.pawnRadius * Math.SQRT1_2;
-  const clear = BADGE_RADIUS + EXHAUSTED_BADGE_RADIUS;
-  return { x: piece.x, y: piece.y - reach - Math.sqrt(clear * clear - reach * reach) };
-}
-
 /**
  * The height of the line the shroud and clues sit on, where the art ends: 8/15 of the tile's
  * height, as on the printed card.

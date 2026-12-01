@@ -405,7 +405,7 @@ export function ghoulPriestInCellarExport(title: string): Buffer {
 
 /**
  * Like `ghoulPriestInCellarExport`, with the Ghoul Priest exhausted, given by hand, so its token
- * lies on its side with the turn badge on its rim.
+ * lies on its side in a grey ring.
  */
 export function ghoulPriestExhaustedExport(title: string): Buffer {
   const table = houseOpened(theGathering);

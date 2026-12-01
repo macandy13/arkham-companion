@@ -61,6 +61,8 @@
   --color-health: #c4524b;
   --color-sanity: #4f78b8;
   --color-doom: #b8433f;
+  /* The ring of an exhausted enemy's token: the doom red greyed out, as the card turned aside. */
+  --color-enemy-exhausted: #8c8a84;
   /*
    * A doom token itself: a very dark red with black tentacles (`DoomMark`), so doom never reads as the
    * red damage tokens beside it; `--color-doom` stays for doom named in text and outlines.
@@ -784,8 +786,6 @@
   --eliminated-opacity: 0.55;
   /* The rim of a round piece or token: the enemy ring, the shroud's bone edge. */
   --piece-ring-width: 3px;
-  /* The arc of the arrow on an exhausted enemy's turn badge: bold enough to read at map size. */
-  --piece-badge-arrow-width: 1.5px;
   /* The ring and glyph lines of a location's connection symbol, finer than a piece's ring. */
   --connection-ring-width: 1.5px;
   /* Lifts the pieces off the card they stand on. */

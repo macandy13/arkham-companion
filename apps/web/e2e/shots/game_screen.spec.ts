@@ -174,7 +174,7 @@ test('the Ghoul Priest in the Cellar, its token cut from the card art', async ({
   await expect(priest.locator('[data-part="avatar"]')).toHaveAttribute('data-picture', 'shown');
 });
 
-test('the Ghoul Priest exhausted in the Cellar, its token on its side with a turn badge', async ({
+test('the Ghoul Priest exhausted in the Cellar, its token on its side in a grey ring', async ({
   page,
 }) => {
   await resumeImportedGame(
