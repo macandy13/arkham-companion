@@ -127,13 +127,35 @@ const DIFFICULTY_SHARES: Readonly<Record<Difficulty, number>> = {
 const DIFFICULTIES = Object.keys(DIFFICULTY_SHARES) as Difficulty[];
 
 /**
- * The context `run`'s scenario is played in, its blank investigators added to the card data;
- * fails for a scenario the tester does not know.
+ * How much stronger the tester's investigators are than their cards: each skill and health and
+ * sanity each. The bots play far worse than people, so on their printed stats they won almost no
+ * game (0 of 195 Easy and Standard runs, seed 5) and never reached the resolutions behind the last
+ * act; a test that never gets there can't test it. Larger boosts (+6, +20) win hardly more: what
+ * then ends a game is the agenda, not harm.
+ */
+const BOOST = { skill: 4, healthAndSanity: 10 } as const;
+
+/** `card` with `BOOST` added to its skills, health and sanity. */
+function boosted(card: InvestigatorCard): InvestigatorCard {
+  return {
+    ...card,
+    health: card.health + BOOST.healthAndSanity,
+    sanity: card.sanity + BOOST.healthAndSanity,
+    skills: Object.fromEntries(
+      SKILL_NAMES.map((skill) => [skill, card.skills[skill] + BOOST.skill]),
+    ) as SkillValues,
+  };
+}
+
+/**
+ * The context `run`'s scenario is played in: the card data with its seated investigators, the
+ * blank ones added and every one `boosted`; fails for a scenario the tester does not know.
  */
 export function scenarioContext(run: Run): ScenarioContext {
   const ctx = SCENARIOS.find(({ scenario }) => scenario.id === run.scenario);
   if (!ctx) throw new Error(`the play tester knows no scenario ${run.scenario}`);
-  return { ...ctx, cards: cardDbWith(ctx.cards, run.blanks.map(investigatorCardStats)) };
+  const seated = run.seats.map((name) => boosted(seatedInvestigator(name, run.blanks)));
+  return { ...ctx, cards: cardDbWith(ctx.cards, seated.map(investigatorCardStats)) };
 }
 
 /** A table with `run`'s scenario set up for its seats, difficulty and game seed. */

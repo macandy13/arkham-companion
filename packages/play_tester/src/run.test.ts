@@ -138,7 +138,17 @@ describe('setting up a run', () => {
     expect(table.board.act?.name).toBe('Trapped');
   });
 
-  it('seats a blank investigator with the stats the run gives it', () => {
+  it('seats every investigator 4 skill points and 10 health and sanity stronger than its card', () => {
+    // Roland Banks' card: health 9, sanity 5, willpower 3, intellect 3, combat 4, agility 2.
+    expect(setUpTable(run).board.investigators[1]).toMatchObject({
+      name: 'Roland Banks',
+      health: 19,
+      sanity: 15,
+      skills: { willpower: 7, intellect: 7, combat: 8, agility: 6 },
+    });
+  });
+
+  it('seats a blank investigator with the stats the run gives it, boosted alike', () => {
     const table = setUpTable({
       ...run,
       seats: [cardName('Blank 1')],
@@ -155,9 +165,9 @@ describe('setting up a run', () => {
 
     expect(table.board.investigators[0]).toMatchObject({
       name: 'Blank 1',
-      health: 1,
-      sanity: 2,
-      skills: { willpower: 0, intellect: 1, combat: 2, agility: 0 },
+      health: 11,
+      sanity: 12,
+      skills: { willpower: 4, intellect: 5, combat: 6, agility: 4 },
     });
   });
 
