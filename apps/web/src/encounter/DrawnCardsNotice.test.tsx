@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   blankEnemy,
   blankLocation,
   blankTreachery,
   cardName,
+  engagedWith,
+  type Zone,
   instanceId,
   investigatorId,
   newGame,
@@ -65,5 +67,39 @@ describe('DrawnCardsNotice', () => {
         .getAllByRole('listitem')
         .map((line) => line.textContent),
     ).toEqual(['Crypt Chill for Alder: discard pile', 'Ghoul Minion: at Study']);
+  });
+
+  it.each<{ where: string; zone: Zone; spawn: boolean }>([
+    { where: 'in the encounter deck', zone: { kind: 'encounterDeck' }, spawn: true },
+    { where: 'at the study', zone: { kind: 'atLocation', locationId: study }, spawn: false },
+    { where: 'engaged with alder', zone: engagedWith(alder), spawn: false },
+  ])('offers Spawn for a ghoul $where: $spawn', ({ zone, spawn }) => {
+    const ghoul = instanceId('ghoul');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('Study'))
+        .withInvestigator(alder, { locationId: study, name: 'Alder' })
+        .withCard(ghoul, blankEnemy('Ghoul Minion'), zone),
+    );
+    const { board } = table;
+    render(
+      <PlayingOn table={table}>
+        <DrawnCardsNotice
+          board={board}
+          drawn={[{ card: board.encounterCard(ghoul), place: board.placeOf(ghoul) }]}
+          onSpawn={() => {}}
+          onDismiss={() => {}}
+        />
+      </PlayingOn>,
+    );
+
+    // jsdom does not open a details element on a click on its summary, so the line opens as the
+    // browser would open it.
+    const line = screen.getByRole('group');
+    if (!(line instanceof HTMLDetailsElement)) throw new Error('The line is no details element');
+    line.open = true;
+    fireEvent(line, new Event('toggle'));
+
+    expect(screen.queryByRole('button', { name: 'Spawn' }) !== null).toBe(spawn);
   });
 });

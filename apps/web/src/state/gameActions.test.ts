@@ -5,7 +5,6 @@ import {
   blankLocation,
   direct,
   cardName,
-  type CardPlaceView,
   engagedWith,
   fixed,
   instanceId,
@@ -15,7 +14,6 @@ import {
   takeHorror,
   takeOneClue,
 } from '@arkham/engine';
-import { pileAdjustment, type PileMove } from '../encounter/cardMoves';
 import { type GameActions, type How } from './gameActions';
 import { actionsOn } from './gameActions.test_support';
 
@@ -163,29 +161,6 @@ describe('gameActions', () => {
         expect(table.board.investigator(alder)).toMatchObject({ actions: 3 });
       },
     );
-  });
-
-  it.each<{ move: PileMove; place: CardPlaceView }>([
-    { move: { to: 'discard' }, place: { kind: 'encounterDiscard' } },
-    { move: { to: 'setAside' }, place: { kind: 'setAside' } },
-    {
-      move: { to: 'threatArea', investigator: brook },
-      place: { kind: 'threatArea', investigator: brook },
-    },
-  ])('puts an encounter card by hand: $move.to', async ({ move, place }) => {
-    const card = instanceId('drawn');
-    const table = PlayTable.start(
-      newGame()
-        .withLocation(study, blankLocation('study'), { revealed: true })
-        .withLocation(hall, blankLocation('hall'), { revealed: true })
-        .withInvestigator(alder, { locationId: study })
-        .withInvestigator(brook, { locationId: study })
-        .withCard(card, blankEnemy('drawn'), { kind: 'encounterDeck' }),
-    );
-
-    await actionsOn(table).correct(pileAdjustment(card, move));
-
-    expect(table.board.placeOf(card)).toEqual(place);
   });
 
   it('gives alder, at 2 resources, the resource of the resource action once the ghoul has attacked', async () => {

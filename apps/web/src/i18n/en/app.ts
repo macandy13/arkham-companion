@@ -251,9 +251,6 @@ export const appTexts = {
     drawnLabel: 'Encounter cards drawn',
     move: {
       label: 'Put {{card}}',
-      discard: 'Discard',
-      setAside: 'Set aside',
-      threatArea: "Into {{name}}'s threat area",
       spawn: 'Spawn',
     },
     went: '{{card}}: {{place}}',

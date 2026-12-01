@@ -29,7 +29,40 @@ export function MoveToAction({
 }) {
   const { t } = useTranslation();
   const { actions, busy } = usePlay();
-  const nameOf = (destination: CardDestination): string => {
+  const nameOf = useDestinationName(board, card);
+  const destinations = cardDestinations(board, card);
+  const discards = destinations[0]?.to === 'discard';
+  const ways: ActionWay[] = destinations.map((destination) => ({
+    key: JSON.stringify(destination),
+    name: nameOf(destination),
+    onPick: () => {
+      onDone?.();
+      void actions.perform(...destinationEffects(card.id, destination));
+    },
+  }));
+  const [first, ...rest] = ways;
+  return (
+    <SplitAction
+      icon={discards ? 'discard' : 'move'}
+      caption={t(discards ? 'moveTo.discardCaption' : 'moveTo.caption')}
+      waysName={t('moveTo.ways', { card: card.name })}
+      {...(discards && first ? { primary: first } : {})}
+      ways={discards ? rest : ways}
+      disabled={busy}
+    />
+  );
+}
+
+/**
+ * The name of each place `card` can go, as the Move to… menu and the encounter piles list them
+ * ("Into the victory display", "Into Roland Banks's threat area").
+ */
+export function useDestinationName(
+  board: BoardView,
+  card: MovedCard & { name: CardName },
+): (destination: CardDestination) => string {
+  const { t } = useTranslation();
+  return (destination: CardDestination): string => {
     switch (destination.to) {
       case 'discard':
         return t('moveTo.discard', { card: card.name });
@@ -54,25 +87,4 @@ export function MoveToAction({
         return assertNever(destination);
     }
   };
-  const destinations = cardDestinations(board, card);
-  const discards = destinations[0]?.to === 'discard';
-  const ways: ActionWay[] = destinations.map((destination) => ({
-    key: JSON.stringify(destination),
-    name: nameOf(destination),
-    onPick: () => {
-      onDone?.();
-      void actions.perform(...destinationEffects(card.id, destination));
-    },
-  }));
-  const [first, ...rest] = ways;
-  return (
-    <SplitAction
-      icon={discards ? 'discard' : 'move'}
-      caption={t(discards ? 'moveTo.discardCaption' : 'moveTo.caption')}
-      waysName={t('moveTo.ways', { card: card.name })}
-      {...(discards && first ? { primary: first } : {})}
-      ways={discards ? rest : ways}
-      disabled={busy}
-    />
-  );
 }
