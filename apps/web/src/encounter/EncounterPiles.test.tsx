@@ -43,7 +43,7 @@ describe('EncounterPiles', () => {
 
     render(
       <PlayingOn table={table}>
-        <EncounterPiles board={table.board} onSpawn={() => {}} />
+        <EncounterPiles board={table.board} onPutIntoPlay={() => {}} />
       </PlayingOn>,
     );
 
@@ -62,7 +62,7 @@ describe('EncounterPiles', () => {
 
     render(
       <PlayingOn table={table}>
-        <EncounterPiles board={table.board} onSpawn={() => {}} />
+        <EncounterPiles board={table.board} onPutIntoPlay={() => {}} />
       </PlayingOn>,
     );
 
@@ -83,7 +83,7 @@ describe('EncounterPiles', () => {
     );
     render(
       <PlayingOn table={table}>
-        <EncounterPiles board={table.board} onSpawn={() => {}} />
+        <EncounterPiles board={table.board} onPutIntoPlay={() => {}} />
       </PlayingOn>,
     );
 
@@ -117,7 +117,7 @@ describe('EncounterPiles', () => {
     );
     render(
       <PlayingOn table={table}>
-        <EncounterPiles board={table.board} onSpawn={() => {}} />
+        <EncounterPiles board={table.board} onPutIntoPlay={() => {}} />
       </PlayingOn>,
     );
 
@@ -147,7 +147,7 @@ describe('EncounterPiles', () => {
       );
       const { rerender } = render(
         <PlayingOn table={table}>
-          <EncounterPiles board={table.board} onSpawn={() => {}} />
+          <EncounterPiles board={table.board} onPutIntoPlay={() => {}} />
         </PlayingOn>,
       );
       fireEvent.click(screen.getByRole('button', { name: '2 cards left in the encounter deck' }));
@@ -160,7 +160,7 @@ describe('EncounterPiles', () => {
       await waitFor(() => expect(table.board.encounter.deckCount).toBe(1));
       rerender(
         <PlayingOn table={table}>
-          <EncounterPiles board={table.board} onSpawn={() => {}} />
+          <EncounterPiles board={table.board} onPutIntoPlay={() => {}} />
         </PlayingOn>,
       );
 
@@ -184,7 +184,7 @@ describe('EncounterPiles', () => {
       const table = PlayTable.start(game.withTurnOf(brook));
       render(
         <PlayingOn table={table} busy={busy}>
-          <EncounterPiles board={table.board} onSpawn={() => {}} />
+          <EncounterPiles board={table.board} onPutIntoPlay={() => {}} />
         </PlayingOn>,
       );
 
@@ -199,9 +199,10 @@ describe('EncounterPiles', () => {
   });
 
   it.each([
-    { kind: 'an enemy', card: blankEnemy('Swarm of Rats'), spawn: true },
-    { kind: 'a treachery', card: blankTreachery('Rotting Remains'), spawn: false },
-  ])('offers Spawn for $kind on the discard pile: $spawn', ({ card, spawn }) => {
+    { kind: 'an enemy', card: blankEnemy('Swarm of Rats'), offered: ['Spawn'] },
+    { kind: 'a location', card: blankLocation('Attic'), offered: ['Put into play'] },
+    { kind: 'a treachery', card: blankTreachery('Rotting Remains'), offered: [] },
+  ])('offers $offered for $kind on the discard pile', ({ card, offered }) => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
@@ -209,16 +210,19 @@ describe('EncounterPiles', () => {
     );
     render(
       <PlayingOn table={table}>
-        <EncounterPiles board={table.board} onSpawn={() => {}} />
+        <EncounterPiles board={table.board} onPutIntoPlay={() => {}} />
       </PlayingOn>,
     );
 
     fireEvent.click(screen.getByRole('button', { name: /^Encounter discard pile, 1 card/ }));
 
-    expect(screen.queryByRole('button', { name: 'Spawn' }) !== null).toBe(spawn);
+    const putIntoPlay = ['Spawn', 'Put into play'].filter(
+      (name) => screen.queryByRole('button', { name }) !== null,
+    );
+    expect(putIntoPlay).toEqual(offered);
   });
 
-  it('closes the dialog and hands the enemy to onSpawn, for the players to pick its location on the map', () => {
+  it('closes the dialog and hands the enemy to onPutIntoPlay, for the players to pick its location on the map', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
@@ -227,7 +231,7 @@ describe('EncounterPiles', () => {
     const spawning: string[] = [];
     render(
       <PlayingOn table={table}>
-        <EncounterPiles board={table.board} onSpawn={(enemy) => spawning.push(enemy.name)} />
+        <EncounterPiles board={table.board} onPutIntoPlay={(enemy) => spawning.push(enemy.name)} />
       </PlayingOn>,
     );
     fireEvent.click(
@@ -251,7 +255,7 @@ describe('EncounterPiles', () => {
     );
     render(
       <PlayingOn table={table}>
-        <EncounterPiles board={table.board} onSpawn={() => {}} />
+        <EncounterPiles board={table.board} onPutIntoPlay={() => {}} />
       </PlayingOn>,
     );
     fireEvent.click(
@@ -286,7 +290,7 @@ describe('EncounterPiles', () => {
       );
       render(
         <PlayingOn table={table}>
-          <EncounterPiles board={table.board} onSpawn={() => {}} />
+          <EncounterPiles board={table.board} onPutIntoPlay={() => {}} />
         </PlayingOn>,
       );
       fireEvent.click(
@@ -324,7 +328,7 @@ describe('HeaderPile', () => {
 
     render(
       <PlayingOn table={table}>
-        <HeaderPile pile="setAside" board={table.board} onSpawn={() => {}} />
+        <HeaderPile pile="setAside" board={table.board} onPutIntoPlay={() => {}} />
       </PlayingOn>,
     );
 
@@ -348,7 +352,7 @@ describe('HeaderPile', () => {
 
     render(
       <PlayingOn table={table}>
-        <HeaderPile pile="victoryDisplay" board={table.board} onSpawn={() => {}} />
+        <HeaderPile pile="victoryDisplay" board={table.board} onPutIntoPlay={() => {}} />
       </PlayingOn>,
     );
 
@@ -364,7 +368,7 @@ describe('HeaderPile', () => {
     );
     render(
       <PlayingOn table={table}>
-        <HeaderPile pile="setAside" board={table.board} onSpawn={() => {}} />
+        <HeaderPile pile="setAside" board={table.board} onPutIntoPlay={() => {}} />
       </PlayingOn>,
     );
 
@@ -387,7 +391,7 @@ describe('HeaderPile', () => {
     );
     render(
       <PlayingOn table={table}>
-        <HeaderPile pile="setAside" board={table.board} onSpawn={() => {}} />
+        <HeaderPile pile="setAside" board={table.board} onPutIntoPlay={() => {}} />
       </PlayingOn>,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Set aside, 2 cards' }));
@@ -415,7 +419,7 @@ describe('HeaderPile', () => {
     const table = PlayTable.start(game);
     render(
       <PlayingOn table={table}>
-        <HeaderPile pile="setAside" board={table.board} onSpawn={() => {}} />
+        <HeaderPile pile="setAside" board={table.board} onPutIntoPlay={() => {}} />
       </PlayingOn>,
     );
 

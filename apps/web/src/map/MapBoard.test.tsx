@@ -1493,6 +1493,43 @@ describe('MapBoard', () => {
     });
   });
 
+  describe('choosing a free place for a location put into play', () => {
+    /** The study alone on the main map, at its origin, so it has free places right of and below it. */
+    const studyAlone = () =>
+      PlayTable.start(
+        newGame()
+          .withMap(mapId('main'), { name: 'House' })
+          .withLocation(study, blankLocation('study'), { at: { column: 0, row: 0 } }),
+      );
+
+    it('hands the tapped free place and its map to onPickPlace, and opens no tile', () => {
+      const table = studyAlone();
+      const picked: unknown[] = [];
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} onPickPlace={(map, cell) => picked.push({ map, cell })} />
+        </PlayingOn>,
+      );
+
+      tapOnce(tile('study'));
+      fireEvent.click(screen.getByRole('button', { name: 'Free place below study' }));
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(picked).toEqual([{ map: 'main', cell: { column: 0, row: 3 } }]);
+    });
+
+    it('shows no free places while the players pick nothing', () => {
+      const table = studyAlone();
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(screen.queryByRole('button', { name: /^Free place/ })).toBeNull();
+    });
+  });
+
   describe('the location details', () => {
     const details = (name: string) => screen.getByRole('dialog', { name });
     const tap = (name: string) => fireEvent.click(screen.getByRole('button', { name }));

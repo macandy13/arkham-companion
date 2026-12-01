@@ -72,6 +72,7 @@ A tap on a line of the drawn-cards notice below opens the places the players can
 
 An enemy not yet on the map gets a Spawn button first, which closes the dialog and asks the players to tap a location ([`MapPickPrompt`](../../apps/web/src/screens/MapPickPrompt.tsx) with Cancel, shared with a move by card effect, `OpenGame.picking` set by `startPick`; every tile glows, `data-pickable`, and `MapBoard.onPick` takes the tap).
 The tap plays `SpawnEnemy` (performed), so the engine engages it by the rules (prey, Aloof).
+A location not on the map gets Put into play there instead (MH.3a): the same prompt asks for a free place (`OpenGame.picking` `place`), and the map's free places take the tap (see the map page); it plays `PutLocationIntoPlay` with that cell, its printed connections following from its symbols. Both buttons hand the card to `onPutIntoPlay`, which starts the pick that fits its type.
 
 ## Drawn-cards notice
 

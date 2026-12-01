@@ -64,6 +64,7 @@ export type PlayerEffect = Extract<
       | 'MoveEnemy'
       | 'MoveInvestigator'
       | 'MoveTokens'
+      | 'PutLocationIntoPlay'
       | 'ReadyEnemy'
       | 'RemoveConnection'
       | 'ReleaseChaosToken'

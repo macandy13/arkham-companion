@@ -25,8 +25,8 @@ import { ActStatus } from './ActStatus';
  * as large as the screen allows, so their action rows sit under them and a tap opens no second,
  * full-card dialog; the upright scenario card is too narrow there for its rows, so it still opens
  * its own. `printedReference` is what the card catalog prints on the scenario card's
- * side in play; until it has loaded the card shows its rows without texts. A pile's Spawn hands
- * the enemy to `onSpawn`, so the players pick where it spawns on the map.
+ * side in play; until it has loaded the card shows its rows without texts. A pile's Spawn or Put
+ * into play hands the card to `onPutIntoPlay`, so the players pick where it goes on the map.
  */
 export function GameHeader({
   open,
@@ -35,7 +35,7 @@ export function GameHeader({
   onOpenCard,
   full = false,
   poolUnderMap = false,
-  onSpawn,
+  onPutIntoPlay,
 }: {
   open: OpenGame;
   board: BoardView;
@@ -44,10 +44,10 @@ export function GameHeader({
   full?: boolean;
   /** The phone's map view: the pool stays in a row under the map at full size, its tokens draggable. */
   poolUnderMap?: boolean;
-  onSpawn: (enemy: EncounterCardView) => void;
+  onPutIntoPlay: (card: EncounterCardView) => void;
 }) {
   const { t } = useTranslation();
-  const piles: PileProps = { board, onSpawn };
+  const piles: PileProps = { board, onPutIntoPlay };
 
   return (
     <header>

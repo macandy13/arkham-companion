@@ -26,9 +26,11 @@ import { CardPatterns } from './CardPatterns';
 import { EnemyToken } from './EnemyToken';
 import { LocationTile, type TilePiece } from './LocationTile';
 import { Pawn } from './Pawn';
+import { FreePlaceTile } from './FreePlaceTile';
 import {
   connectionEnds,
   drawingBox,
+  freePlaces,
   onPawn,
   tileAt,
   tileCells,
@@ -61,6 +63,7 @@ export function MapBoard({
   board,
   onPick,
   pickable,
+  onPickPlace,
   onOpenLocation,
 }: {
   board: BoardView;
@@ -71,6 +74,11 @@ export function MapBoard({
   onPick?: (location: InstanceId) => void;
   /** The tiles `onPick` lights, all of them when left out; a tap on another one still reaches it. */
   pickable?: readonly InstanceId[];
+  /**
+   * While the players put a location into play, the free places beside the tiles show as dashed
+   * outlines (`freePlaces`) and a tap on one picks it, with the map it is on.
+   */
+  onPickPlace?: (mapId: MapId, cell: GridCell) => void;
   /** Where a tap on a tile shows its location instead of its details dialog (the phone). */
   onOpenLocation?: (location: InstanceId) => void;
 }) {
@@ -88,6 +96,7 @@ export function MapBoard({
         board={board}
         onPick={onPick}
         pickable={pickable}
+        onPickPlace={onPickPlace}
         onOpenLocation={onOpenLocation}
       />
     );
@@ -137,6 +146,7 @@ export function MapBoard({
           board={board}
           onPick={onPick}
           pickable={pickable}
+          onPickPlace={onPickPlace}
           onOpenLocation={onOpenLocation}
         />
       </div>
@@ -191,12 +201,14 @@ function MapDrawing({
   board,
   onPick,
   pickable,
+  onPickPlace,
   onOpenLocation,
 }: {
   map: MapView;
   board: BoardView;
   onPick?: (location: InstanceId) => void;
   pickable?: readonly InstanceId[] | undefined;
+  onPickPlace?: ((mapId: MapId, cell: GridCell) => void) | undefined;
   onOpenLocation?: (location: InstanceId) => void;
 }) {
   const { actions, busy } = usePlay();
@@ -216,8 +228,9 @@ function MapDrawing({
     (enemy, anchor) => setEnemyBubble({ enemy, anchor }),
     setEnemyFor,
   );
-  // A step of play, so not while one is queued or while picking a location.
-  const stepping = !busy && !onPick;
+  // A step of play, so not while one is queued or while picking a location or a place.
+  const stepping = !busy && !onPick && !onPickPlace;
+  const free = onPickPlace ? freePlaces(map, cells) : [];
   const glideFromDrop = useGlides(svg, board, places);
   const onPawnOf = (investigator: InvestigatorId, point: Point) => {
     const centre = pawnCentre(places, investigator);
@@ -288,7 +301,7 @@ function MapDrawing({
     : map.locations.find(({ id }) => id === bubble?.location);
   const draggable = (piece: TilePiece) =>
     !busy && ('investigator' in piece ? piece.investigator.id === mover?.id : true);
-  const drawing = drawingBox(Object.values(cells));
+  const drawing = drawingBox([...Object.values(cells), ...free.map(({ cell }) => cell)]);
   return (
     <figure aria-labelledby={captionId}>
       <figcaption id={captionId}>{map.name}</figcaption>
@@ -339,7 +352,10 @@ function MapDrawing({
                       investigators={board.investigatorsAt(location.id)}
                       turnOrder={board}
                       pickable={onPick !== undefined && (pickable?.includes(location.id) ?? true)}
-                      onOpen={() => (onPick ?? onOpenLocation ?? setDetailsFor)(location.id)}
+                      onOpen={() => {
+                        // A tile is no place to put a location, so a tap on it waits for one.
+                        if (!onPickPlace) (onPick ?? onOpenLocation ?? setDetailsFor)(location.id);
+                      }}
                       onDoubleTap={
                         stepping
                           ? (anchor) => setBubble({ location: location.id, anchor })
@@ -355,6 +371,13 @@ function MapDrawing({
                   ]
                 : [];
             })}
+            {free.map((place) => (
+              <FreePlaceTile
+                key={`${place.cell.column}:${place.cell.row}`}
+                place={place}
+                onPick={() => onPickPlace?.(map.id, place.cell)}
+              />
+            ))}
             {/* Drawn last, so the dragged piece passes over the tiles rather than under them. */}
             {drag.dragged && !isToken(drag.dragged.piece) && (
               <Ghost piece={drag.dragged.piece} at={drag.dragged.at} board={board} />

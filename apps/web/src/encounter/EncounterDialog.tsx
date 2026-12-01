@@ -24,19 +24,19 @@ export type HeaderPileKind =
  * dialog); nothing is drawn while a step is queued (`usePlay().busy`) or when deck and discard pile are
  * both empty. Opened on a pile, it shows the pile's cards in a row (`PileStrip`) with the places the
  * players can put the chosen one (`CardMoves`), for a revelation the engine left to them; its
- * Spawn closes the dialog and hands the enemy to `onSpawn`, so the players pick the location on
- * the map. It is a wide page of the card shell without a card (`CardDialog`), since the piles'
+ * Spawn or Put into play closes the dialog and hands the card to `onPutIntoPlay`, so the players
+ * pick on the map the location where the enemy spawns or the free place where the location goes. It is a wide page of the card shell without a card (`CardDialog`), since the piles'
  * cards are its content; on a phone held upright the page is a sheet.
  */
 export function EncounterDialog({
   board,
   start,
-  onSpawn,
+  onPutIntoPlay,
   onClose,
 }: {
   board: BoardView;
   start: EncounterPile;
-  onSpawn: (card: EncounterCardView) => void;
+  onPutIntoPlay: (card: EncounterCardView) => void;
   onClose: () => void;
 }) {
   const { actions, busy } = usePlay();
@@ -52,9 +52,9 @@ export function EncounterDialog({
     <CardMoves
       board={board}
       card={card}
-      onSpawn={(enemy) => {
+      onPutIntoPlay={(picked) => {
         onClose();
-        onSpawn(enemy);
+        onPutIntoPlay(picked);
       }}
     />
   );

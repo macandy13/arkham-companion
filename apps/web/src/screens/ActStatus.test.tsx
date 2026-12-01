@@ -39,7 +39,7 @@ describe('ActStatus', () => {
         <ActStatus
           board={table.board}
           full={false}
-          piles={{ board: table.board, onSpawn: () => {} }}
+          piles={{ board: table.board, onPutIntoPlay: () => {} }}
           onOpen={undefined}
         />
       </PlayingOn>,

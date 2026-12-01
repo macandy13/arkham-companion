@@ -1,5 +1,6 @@
 import {
   GRID_CELLS_PER_CARD,
+  type CardName,
   type Edge,
   type GridCell,
   type InstanceId,
@@ -250,13 +251,46 @@ export function tileCells(map: MapView): Record<InstanceId, GridCell> {
   }
 }
 
-/** The card steps beside a tile, in the order a neighbour is put there. */
-const SIDE_STEPS: readonly GridCell[] = [
-  { column: GRID_CELLS_PER_CARD, row: 0 },
-  { column: 0, row: GRID_CELLS_PER_CARD },
-  { column: -GRID_CELLS_PER_CARD, row: 0 },
-  { column: 0, row: -GRID_CELLS_PER_CARD },
+/** The card steps beside a tile, in the order a neighbour is put there, each with its side. */
+const SIDES: readonly { side: Side; step: GridCell }[] = [
+  { side: 'right', step: { column: GRID_CELLS_PER_CARD, row: 0 } },
+  { side: 'below', step: { column: 0, row: GRID_CELLS_PER_CARD } },
+  { side: 'left', step: { column: -GRID_CELLS_PER_CARD, row: 0 } },
+  { side: 'above', step: { column: 0, row: -GRID_CELLS_PER_CARD } },
 ];
+
+/**
+ * A free place on a map where the players can put a location (`freePlaces`): its cell, and the
+ * tile it lies beside and on which side, by which the players find it.
+ */
+export interface FreePlace {
+  cell: GridCell;
+  beside: CardName;
+  side: Side;
+}
+
+/**
+ * The free places a card step beside the tiles in `cells`, each once and named after the first
+ * tile in map order it lies beside, where a location put into play by hand can go
+ * (`PutLocationIntoPlay` with its cell). Cells left of or above the drawing's origin are left out,
+ * as `tileCells` leaves them out.
+ */
+export function freePlaces(map: MapView, cells: Record<InstanceId, GridCell>): FreePlace[] {
+  const placed = new Map(Object.entries(cells) as [InstanceId, GridCell][]);
+  const places: FreePlace[] = [];
+  for (const { id, name } of map.locations) {
+    const anchor = cells[id];
+    if (!anchor) continue;
+    for (const { side, step } of SIDES) {
+      const cell = { column: anchor.column + step.column, row: anchor.row + step.row };
+      if (cell.column < 0 || cell.row < 0 || !isFree(placed, cell)) continue;
+      // Book layouts may offset tiles by less than a card step, so two places can overlap.
+      if (places.some((place) => overlaps(place.cell, cell))) continue;
+      places.push({ cell, beside: name, side });
+    }
+  }
+  return places;
+}
 
 /**
  * The first free cell a card step beside a placed location `id` connects to, in connection order,
@@ -272,7 +306,7 @@ function besideNeighbour(
     const other = otherEnd(connection, id);
     const anchor = other && placed.get(other);
     if (!anchor) continue;
-    for (const step of SIDE_STEPS) {
+    for (const { step } of SIDES) {
       const cell = { column: anchor.column + step.column, row: anchor.row + step.row };
       if (cell.column >= 0 && cell.row >= 0 && isFree(placed, cell)) return cell;
     }
@@ -287,10 +321,14 @@ function otherEnd({ from, to }: Edge, id: InstanceId): InstanceId | undefined {
 
 /** Whether a tile in `cell` would overlap none of the tiles already `placed`. */
 function isFree(placed: ReadonlyMap<InstanceId, GridCell>, cell: GridCell): boolean {
-  return [...placed.values()].every(
-    ({ column, row }) =>
-      Math.abs(column - cell.column) >= GRID_CELLS_PER_CARD ||
-      Math.abs(row - cell.row) >= GRID_CELLS_PER_CARD,
+  return [...placed.values()].every((other) => !overlaps(other, cell));
+}
+
+/** Whether tiles in cells `a` and `b` would overlap. */
+function overlaps(a: GridCell, b: GridCell): boolean {
+  return (
+    Math.abs(a.column - b.column) < GRID_CELLS_PER_CARD &&
+    Math.abs(a.row - b.row) < GRID_CELLS_PER_CARD
   );
 }
 

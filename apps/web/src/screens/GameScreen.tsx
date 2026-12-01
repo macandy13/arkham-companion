@@ -5,7 +5,13 @@ import { useParams } from 'react-router';
 import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
 import { keyOf } from '@arkham/util';
-import { type DecisionId, gameId as toGameId, type InstanceId, spawnEnemyAt } from '@arkham/engine';
+import {
+  type DecisionId,
+  type EncounterCardView,
+  gameId as toGameId,
+  type InstanceId,
+  spawnEnemyAt,
+} from '@arkham/engine';
 import { noticeOf, type AppState } from '../state/appStore';
 import { useCatalog, type CatalogSource } from '../catalog/useCatalog';
 import { CardTextsContext, type CardTextLookup } from '../catalog/cardTexts';
@@ -126,6 +132,16 @@ export function GameScreen({
   const { board } = open;
   const [decision] = board.decisions;
   const spawning = open.picking?.kind === 'spawn' ? open.picking.enemy : undefined;
+  const placing = open.picking?.kind === 'place' ? open.picking.location : undefined;
+  // A location goes into a free place on the map, an enemy spawns at a location.
+  const putIntoPlay = (card: EncounterCardView) =>
+    store
+      .getState()
+      .startPick(
+        card.type === 'location'
+          ? { kind: 'place', location: card }
+          : { kind: 'spawn', enemy: card },
+      );
   const mover =
     open.picking?.kind === 'moveByCard' ? board.investigator(open.picking.investigator) : undefined;
   const picking =
@@ -146,7 +162,9 @@ export function GameScreen({
   const focusId = detailTarget?.row === 'map' ? detailTarget.location : undefined;
   // A location that left play, or a location to pick on the map, brings the whole map back.
   const focused =
-    spawning || picking || mover ? undefined : board.locations.find(({ id }) => id === focusId);
+    spawning || placing || picking || mover
+      ? undefined
+      : board.locations.find(({ id }) => id === focusId);
   const showLocation =
     showDetail && ((location: InstanceId) => showDetail({ row: 'map', location }));
 
@@ -180,7 +198,7 @@ export function GameScreen({
               }
               full={detailTarget?.row === 'cards'}
               poolUnderMap={detailTarget?.row === 'map'}
-              onSpawn={(enemy) => store.getState().startPick({ kind: 'spawn', enemy })}
+              onPutIntoPlay={putIntoPlay}
             />
             <GameStatus store={store} open={open} board={board} />
             <section id="map" aria-labelledby="map-title">
@@ -225,6 +243,19 @@ export function GameScreen({
                           : undefined
                   }
                   pickable={pickable}
+                  onPickPlace={
+                    placing
+                      ? (mapId, at) => {
+                          store.getState().cancelPick();
+                          void store.getState().actions.perform({
+                            type: 'PutLocationIntoPlay',
+                            locationId: placing.id,
+                            mapId,
+                            at,
+                          });
+                        }
+                      : undefined
+                  }
                   onOpenLocation={showLocation}
                 />
               )}
@@ -286,6 +317,13 @@ export function GameScreen({
                   onCancel={() => store.getState().cancelPick()}
                 />
               )}
+              {placing && (
+                <MapPickPrompt
+                  label={t('encounter.placeLabel')}
+                  prompt={t('encounter.placePrompt', { card: placing.name })}
+                  onCancel={() => store.getState().cancelPick()}
+                />
+              )}
               {mover && (
                 <MapPickPrompt
                   label={t('moveByCard.label')}
@@ -297,7 +335,7 @@ export function GameScreen({
                 <DrawnCardsNotice
                   board={board}
                   drawn={drawn.cards}
-                  onSpawn={(enemy) => store.getState().startPick({ kind: 'spawn', enemy })}
+                  onPutIntoPlay={putIntoPlay}
                   onDismiss={() => store.getState().dismissNotice('drawnCards')}
                 />
               )}

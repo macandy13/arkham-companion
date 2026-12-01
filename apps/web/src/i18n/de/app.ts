@@ -259,6 +259,7 @@ export const appTexts = {
     move: {
       label: '{{card}} platzieren',
       spawn: 'Erscheinen lassen',
+      putIntoPlay: 'Ins Spiel bringen',
     },
     went: '{{card}}: {{place}}',
     wentFor: '{{card}} für {{name}}: {{place}}',
@@ -289,6 +290,8 @@ export const appTexts = {
     laterCards: 'Spätere Karten',
     spawnLabel: 'Erscheinungsort wählen',
     spawnPrompt: 'Tippe auf den Ort, an dem {{card}} erscheint',
+    placeLabel: 'Platz auf der Karte wählen',
+    placePrompt: 'Tippe auf den freien Platz für {{card}}',
     victory_one: '{{count}} Siegpunkt',
     victory_other: '{{count}} Siegpunkte',
   },
@@ -390,6 +393,12 @@ export const appTexts = {
     zoomOut: 'Verkleinern',
     fit: 'Ganze Karte',
     connectionSymbol: 'Verbindungssymbol: {{symbol}}',
+    freePlace: {
+      right: 'Freier Platz rechts von {{location}}',
+      below: 'Freier Platz unter {{location}}',
+      left: 'Freier Platz links von {{location}}',
+      above: 'Freier Platz über {{location}}',
+    },
     symbols: {
       circle: 'Kreis',
       square: 'Quadrat',
