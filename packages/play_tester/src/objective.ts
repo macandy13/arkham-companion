@@ -1,7 +1,9 @@
 import { sum } from '@arkham/util';
 import {
   currentCard,
-  matchesStats,
+  enemiesMatching,
+  locationOfCard,
+  locationsMatching,
   type CardFilter,
   type CardInstance,
   type Event,
@@ -89,14 +91,12 @@ export function objectivePoints(
 
 /** The enemies in play on `table` that the objective asks to defeat. */
 function objectiveEnemies(table: PlayTable, objective: ActObjective): CardInstance[] {
-  return Object.values(table.state.cards).filter((card) => {
-    const stats = table.ctx.cards.get(card.code);
-    return (
-      stats?.typeCode === 'enemy' &&
-      (card.zone.kind === 'atLocation' || card.zone.kind === 'engaged') &&
-      objective.enemies.some((filter) => matchesStats(stats, filter))
-    );
-  });
+  const ids = new Set(
+    objective.enemies.flatMap((filter) =>
+      enemiesMatching(table.ctx, table.state, filter).map(({ id }) => id),
+    ),
+  );
+  return Object.values(table.state.cards).filter(({ id }) => ids.has(id));
 }
 
 function damageOn(enemies: readonly CardInstance[]): number {
@@ -108,25 +108,13 @@ function damageOn(enemies: readonly CardInstance[]): number {
  * location or objective enemy each; one with no way to any counts none.
  */
 function movesToObjective(table: PlayTable, objective: ActObjective): number {
-  const { board, state } = table;
-  const targets = new Set<InstanceId>(
-    Object.values(state.cards)
-      .filter((card) => card.zone.kind === 'location')
-      .filter((card) => {
-        const stats = table.ctx.cards.get(card.code);
-        return stats && objective.locations.some((filter) => matchesStats(stats, filter));
-      })
-      .map(({ id }) => id),
-  );
-  for (const enemy of objectiveEnemies(table, objective)) {
-    const at =
-      enemy.zone.kind === 'atLocation'
-        ? enemy.zone.locationId
-        : enemy.zone.kind === 'engaged'
-          ? board.locationOf(enemy.zone.investigatorId)
-          : undefined;
-    if (at) targets.add(at);
-  }
+  const { board, ctx, state } = table;
+  const targets = new Set<InstanceId>([
+    ...objective.locations.flatMap((filter) =>
+      locationsMatching(ctx, state, filter).map(({ id }) => id),
+    ),
+    ...objectiveEnemies(table, objective).flatMap((enemy) => locationOfCard(state, enemy) ?? []),
+  ]);
   if (targets.size === 0) return 0;
   return sum(
     board.investigatorsInPlay.map(({ id }) => {

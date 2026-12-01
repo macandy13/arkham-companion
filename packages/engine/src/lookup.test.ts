@@ -18,7 +18,7 @@ import {
   newGame,
   trait,
 } from './index';
-import { locationsInPlay, locationsNamed } from './board';
+import { locationsInPlay, locationsMatching, locationsNamed } from './board';
 import {
   cardNamesIn,
   cardsAtLocation,
@@ -113,6 +113,12 @@ describe('card queries', () => {
     expect(locationsNamed(ctx, state, 'Attic', { inPlay: true }).map((card) => card.id)).toEqual([
       mainAttic,
     ]);
+  });
+
+  it('finds the locations in play that match a filter, leaving out a set-aside one', () => {
+    const ids = locationsMatching(ctx, state, { code: atticLocation.code }).map((card) => card.id);
+
+    expect(ids).toEqual([mainAttic]);
   });
 });
 

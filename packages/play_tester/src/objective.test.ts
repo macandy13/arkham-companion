@@ -76,6 +76,7 @@ describe("the act's objective", () => {
     const moved = table.fork();
     moved.moveTo(alice, crypt);
 
+    // One move closer, at 6 points each.
     expect(objectivePoints(table, moved, [])).toBe(6);
   });
 
@@ -87,6 +88,7 @@ describe("the act's objective", () => {
     const logged = defeated.events.length;
     defeated.play({ type: 'DamageEnemy', enemyId: ghoul, amount: 3 });
 
+    // 2 hits at 10 points each.
     expect(objectivePoints(table, hit, [])).toBe(20);
     // 5 hits for the defeat (50), and with the ghoul gone Alice has no move left to make (6).
     expect(objectivePoints(table, defeated, defeated.events.slice(logged))).toBe(56);
