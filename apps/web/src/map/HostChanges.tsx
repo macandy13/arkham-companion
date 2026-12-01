@@ -125,9 +125,9 @@ const TESTED_SYMBOL = {
 } as const satisfies Record<TestedAction, string>;
 
 /**
- * A triggered ability's chip: the forced bolt or the reaction symbol, the glyphs of when it fires
- * (the tested action with a tick or a cross, or the round's end), then
- * after an arrow those of what it does (discard, a token and its count). Read out in words.
+ * A triggered ability's chip: the forced exclamation mark or the reaction symbol, the glyphs of
+ * when it fires (the tested action with a tick or a cross, or the round's end), then after an
+ * arrow those of what it does (discard, a token and its count). Read out in words.
  */
 function TriggerChip({ trigger }: { trigger: TriggerSummary }) {
   const { t, i18n } = useTranslation();
