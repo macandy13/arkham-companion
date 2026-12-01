@@ -5,15 +5,13 @@ import { INVESTIGATOR_STATS, type GameState } from './state';
 import { zoneKey } from './zone';
 
 /**
- * Returns a list of invariant violations (empty = state is consistent):
- * every card is in exactly one zone and listed exactly once in that zone's
- * order, no order list is empty or names an unknown card, no token count is
- * negative, every connection (of any map) joins two known cards and appears only once,
- * every investigator is consistent (see `investigatorErrors`; an active one stands at a location
- * in play), pending decisions are
- * well-formed, every investigator has taken at most one turn this round and
- * the turn in progress (investigation phase only) belongs to an active
- * investigator who has not had theirs yet.
+ * Returns a list of invariant violations (empty = state is consistent): every card is in exactly
+ * one zone and listed exactly once in that zone's order, no order list is empty or names an
+ * unknown card, no token count is negative, every connection (of any map) joins two known cards
+ * and appears only once, every investigator is consistent (see `investigatorErrors`; an active one
+ * stands at a location in play), pending decisions are well-formed, every investigator has taken
+ * at most one turn this round and the turn in progress (investigation phase only) belongs to an
+ * active investigator who has not had theirs yet.
  */
 export function checkInvariants(state: GameState): string[] {
   const errors: string[] = [];

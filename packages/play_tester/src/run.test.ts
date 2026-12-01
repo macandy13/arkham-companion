@@ -9,6 +9,7 @@ import {
   seatedInvestigator,
   SeededRandom,
   setUpTable,
+  type PlayStyle,
   type Run,
 } from './run';
 
@@ -19,7 +20,8 @@ describe('the runs of a seed', () => {
 
   it('plays about three in five runs realistic, one in five shortcut and one in five wild', () => {
     const styles = runsFrom(7, 400).map(({ style }) => style);
-    const share = (style: string) => styles.filter((played) => played === style).length / 400;
+    const share = (style: PlayStyle) =>
+      styles.filter((played) => played === style).length / styles.length;
 
     expect(share('realistic')).toBeGreaterThan(0.5);
     expect(share('realistic')).toBeLessThan(0.7);

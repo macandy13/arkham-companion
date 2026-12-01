@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { blankLocation, checkInvariants, instanceId, investigatorId, newGame } from './index';
+import {
+  blankLocation,
+  checkInvariants,
+  instanceId,
+  investigatorId,
+  newGame,
+  type InstanceId,
+} from './index';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
@@ -12,7 +19,7 @@ describe('the invariants of an investigator', () => {
     .withCard(vault, blankLocation('vault'), { kind: 'setAside' })
     .withInvestigator(alice, { locationId: hall })
     .start();
-  const standingIn = (locationId: typeof hall, status: 'active' | 'defeated') => ({
+  const standingIn = (locationId: InstanceId, status: 'active' | 'defeated') => ({
     ...state,
     investigators: state.investigators.map((investigator) => ({
       ...investigator,
