@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  afterTest,
+  attachToLocation,
+  discardSelf,
   advanceAct,
   eachInZone,
   encounterDeck,
@@ -2243,6 +2246,54 @@ describe('hostChanges', () => {
       );
     },
   );
+
+  it('says what the fog does after its location is investigated, after its shroud', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .withCard(
+        instanceId('obscuring_fog'),
+        blankTreachery('obscuring_fog', {
+          modifiers: [{ value: 'shroud', of: 'host', by: 2 }],
+          abilities: [
+            whenRevealed(attachToLocation()),
+            afterTest('investigate', 'pass', discardSelf()),
+          ],
+        }),
+        attachedTo(study),
+      )
+      .start();
+
+    expect(boardView(context, state).cardFace(instanceId('obscuring_fog')).hostChanges).toEqual([
+      { kind: 'value', value: 'shroud', by: 2 },
+      {
+        kind: 'trigger',
+        reaction: false,
+        when: { on: 'tested', action: 'investigate', outcome: 'pass' },
+        then: [{ kind: 'discardSelf' }],
+      },
+    ]);
+  });
+
+  it('shows no trigger for a blank fog, since a blank text box has no abilities', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(
+          instanceId('obscuring_fog'),
+          blankTreachery('obscuring_fog', {
+            abilities: [afterTest('investigate', 'pass', discardSelf())],
+          }),
+          attachedTo(study),
+        )
+        .withTurnOf(alice),
+    );
+
+    table.play(blankUntilTurnEnds(instanceId('obscuring_fog')));
+
+    expect(table.board.cardFace(instanceId('obscuring_fog')).hostChanges).toBeUndefined();
+  });
 
   it('says what a card attached to an enemy changes on its fight', () => {
     const { context, state } = newGame()

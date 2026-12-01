@@ -7,6 +7,8 @@ import {
   resolveEffect,
   countsCardsBeneathSelf,
   passMarginMatters,
+  triggerSummary,
+  type TriggerSummary,
 } from './abilities';
 import {
   advanceActionOf,
@@ -42,7 +44,7 @@ import {
 import { dependsOnMargin, sameDecider } from './decisions';
 import { optionName } from './describe_decision';
 import type { Command } from './commands';
-import { agendaThreshold, doomInPlay, isInPlay } from './doom';
+import { agendaThreshold, doomInPlay, hasActiveAbilities, isInPlay } from './doom';
 import { changesGameState, handle } from './handle';
 import { enemyHealth, isEngagedWith } from './enemies';
 import type { Keyword } from './keywords';
@@ -391,12 +393,15 @@ export interface CardFaceView {
  * - `cannot`: a "cannot" that holds for the host (`hostRestrictions`, the same restrictions the
  *   handlers check): Locked Door's `investigate`, Barricade's `enemiesMoveInto` with the traits it
  *   spares, Handcuffs' `ready`.
+ * - `trigger`: a forced or reaction ability of the card that a chip can say (`triggerSummary`):
+ *   Obscuring Fog's "after attached location is successfully investigated: discard it".
  */
 export type HostChange =
   | { kind: 'value'; value: CardValue; by: number }
   | { kind: 'actionCost'; actions: readonly LocationAction[]; by: number }
   | { kind: 'cannot'; cannot: Exclude<HostRestriction['cannot'], 'enemiesMoveInto'> }
-  | { kind: 'cannot'; cannot: 'enemiesMoveInto'; exceptTraits?: readonly Trait[] };
+  | { kind: 'cannot'; cannot: 'enemiesMoveInto'; exceptTraits?: readonly Trait[] }
+  | ({ kind: 'trigger' } & TriggerSummary);
 
 /** The tokens on a card by kind (`BoardView.tokensOn`), each kind left out while there is none. */
 export type CardTokens = Readonly<Partial<Record<TokenKind, number>>>;
@@ -1417,7 +1422,13 @@ function hostChangesOf(
       }
     },
   );
-  return [...changes, ...restrictions];
+  const triggers = hasActiveAbilities(state, card)
+    ? (cardStats(ctx.cards, card.code).abilities ?? []).flatMap((ability): HostChange[] => {
+        const summary = triggerSummary(ability);
+        return summary ? [{ kind: 'trigger', ...summary }] : [];
+      })
+    : [];
+  return [...changes, ...restrictions, ...triggers];
 }
 
 function nameOfId(

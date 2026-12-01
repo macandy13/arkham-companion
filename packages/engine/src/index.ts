@@ -321,6 +321,9 @@ export type {
   WindowEvent,
   ListenerScope,
   EndingPhase,
+  TriggerResult,
+  TriggerSummary,
+  TriggerWhen,
 } from './abilities';
 export { MAX_TRIGGERED_COMMANDS } from './triggers';
 export {

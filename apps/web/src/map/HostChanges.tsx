@@ -1,5 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import type { CardValue, HostChange, HostRestriction, LocationAction } from '@arkham/engine';
+import type { TFunction } from 'i18next';
+import type {
+  CardValue,
+  HostChange,
+  HostRestriction,
+  LocationAction,
+  TestedAction,
+  TriggerResult,
+  TriggerSummary,
+  TriggerWhen,
+} from '@arkham/engine';
 import '../catalog/card_text.css';
 import { signed } from '../tokens/tokenValue';
 
@@ -36,7 +46,8 @@ const CANNOT_SYMBOL = {
  * What an attached card changes on its host (`CardFaceView.hostChanges`), one chip each in a
  * language-free icon set: the value's symbol and the signed change (shroud +2), or the actions'
  * symbols, the action symbol and the extra actions (investigate, action +1), or what it forbids
- * as that symbol crossed out (can't be investigated). Each chip is one
+ * as that symbol crossed out (can't be investigated), or a triggered ability (`TriggerChip`).
+ * Each chip is one
  * picture named in words for screen readers, so its glyphs stay out of the reading.
  */
 export function HostChanges({ changes }: { changes: readonly HostChange[] | undefined }) {
@@ -44,7 +55,7 @@ export function HostChanges({ changes }: { changes: readonly HostChange[] | unde
   if (!changes) return null;
   return (
     <span data-part="chips">
-      {changes.map((change) => {
+      {changes.map((change, index) => {
         switch (change.kind) {
           case 'value':
             return (
@@ -98,10 +109,111 @@ export function HostChanges({ changes }: { changes: readonly HostChange[] | unde
                 <span data-symbol={CANNOT_SYMBOL[change.cannot]} />
               </span>
             );
+          case 'trigger':
+            return <TriggerChip key={`trigger-${index}`} trigger={change} />;
         }
       })}
     </span>
   );
+}
+
+/** The skill glyph that stands for each tested action: investigate shows intellect. */
+const TESTED_SYMBOL = {
+  investigate: 'intellect',
+  fight: 'combat',
+  evade: 'agility',
+} as const satisfies Record<TestedAction, string>;
+
+/**
+ * A triggered ability's chip: the forced exclamation mark or the reaction symbol, the glyphs of
+ * when it fires (the tested action with a tick or a cross, or the round's end), then after an
+ * arrow those of what it does (discard, a token and its count). Read out in words.
+ */
+function TriggerChip({ trigger }: { trigger: TriggerSummary }) {
+  const { t, i18n } = useTranslation();
+  const { when } = trigger;
+  const whenKey = when.on === 'tested' ? `${when.action}_${when.outcome}` : when.on;
+  const label = t('attached.changes.trigger', {
+    type: t(`attached.changes.triggerType.${trigger.reaction ? 'reaction' : 'forced'}`),
+    when: t(`attached.changes.when.${whenKey}`),
+    then: listOf(
+      i18n.language,
+      'conjunction',
+      trigger.then.map((result) => resultPhrase(t, result)),
+    ),
+  });
+  return (
+    <span role="img" data-trigger aria-label={label}>
+      <span data-symbol={trigger.reaction ? 'reaction' : 'forced'} />
+      {when.on === 'tested' ? (
+        <>
+          <span data-symbol={TESTED_SYMBOL[when.action]} />
+          <span data-symbol={when.outcome === 'pass' ? 'success' : 'failure'} />
+        </>
+      ) : (
+        <span data-symbol={WHEN_SYMBOL[when.on]} />
+      )}
+      <span data-part="then">
+        {trigger.then.map((result, index) => (
+          <ResultGlyphs key={index} result={result} />
+        ))}
+      </span>
+    </span>
+  );
+}
+
+/** The glyph of each moment a trigger fires that is no test. */
+const WHEN_SYMBOL = {
+  roundEnds: 'round_end',
+} as const satisfies Record<Exclude<TriggerWhen['on'], 'tested'>, string>;
+
+function ResultGlyphs({ result }: { result: TriggerResult }) {
+  switch (result.kind) {
+    case 'discardSelf':
+      return <span data-symbol="discard" />;
+    case 'wounds':
+      return (
+        <>
+          {result.damage > 0 && (
+            <>
+              <span data-symbol="damage" />
+              {result.damage}
+            </>
+          )}
+          {result.horror > 0 && (
+            <>
+              <span data-symbol="horror" />
+              {result.horror}
+            </>
+          )}
+        </>
+      );
+    case 'tokensOnSelf':
+      return (
+        <>
+          <span data-symbol={result.token} />
+          {result.count}
+        </>
+      );
+  }
+}
+
+function resultPhrase(t: TFunction, result: TriggerResult): string {
+  switch (result.kind) {
+    case 'discardSelf':
+      return t('attached.changes.then.discardSelf');
+    case 'wounds': {
+      const amounts = [
+        ...(result.damage > 0 ? [t('log.amount.damage', { count: result.damage })] : []),
+        ...(result.horror > 0 ? [t('log.amount.horror', { count: result.horror })] : []),
+      ];
+      return t('attached.changes.then.wounds', { amount: amounts.join(', ') });
+    }
+    case 'tokensOnSelf':
+      return t('attached.changes.then.tokensOnSelf', {
+        amount: t(`log.amount.${result.token}`, { count: result.count }),
+      });
+  }
 }
 
 function listOf(language: string, type: Intl.ListFormatType, items: readonly string[]): string {

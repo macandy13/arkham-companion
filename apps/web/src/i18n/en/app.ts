@@ -685,6 +685,22 @@ export const appTexts = {
       actionCost_one: '{{actions}}: {{count}} more action',
       actionCost_other: '{{actions}}: {{count}} more actions',
       actions: { enter: 'Enter', leave: 'Leave', investigate: 'Investigate' },
+      trigger: '{{type}}: {{when}}, {{then}}',
+      triggerType: { forced: 'Forced', reaction: 'Reaction' },
+      when: {
+        investigate_pass: 'after a successful investigation',
+        investigate_fail: 'after a failed investigation',
+        fight_pass: 'after a successful attack',
+        fight_fail: 'after a failed attack',
+        evade_pass: 'after a successful evasion',
+        evade_fail: 'after a failed evasion',
+        roundEnds: 'at the end of the round',
+      },
+      then: {
+        discardSelf: 'discard this card',
+        wounds: 'take {{amount}}',
+        tokensOnSelf: 'place {{amount}} on this card',
+      },
       cannot: {
         moveInto: 'Can’t be entered',
         investigate: 'Can’t be investigated',

@@ -185,6 +185,11 @@ test('Obscuring Fog attached to the Hallway, named on a slip at the tile’s foo
   await expect(slips).toHaveCount(1);
   await expect(slips).toContainText('Obscuring Fog');
   await expect(slips.getByRole('img', { name: 'Shroud +2' })).toBeVisible();
+  await expect(
+    slips.getByRole('img', {
+      name: 'Forced: after a successful investigation, discard this card',
+    }),
+  ).toBeVisible();
 });
 
 test('a doom and a horror in a row on the Hallway’s foot, Obscuring Fog’s slip above them', async ({

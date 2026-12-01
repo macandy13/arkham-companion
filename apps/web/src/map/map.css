@@ -578,6 +578,49 @@
   --symbol: url('../tokens/glyphs/damage.svg');
 }
 
+#map svg [data-part='chips'] [data-symbol='forced'] {
+  --symbol: url('./icons/forced.svg');
+}
+
+#map svg [data-part='chips'] [data-symbol='success'] {
+  --symbol: url('./icons/success.svg');
+}
+
+#map svg [data-part='chips'] [data-symbol='failure'] {
+  --symbol: url('./icons/failure.svg');
+}
+
+#map svg [data-part='chips'] [data-symbol='round_end'] {
+  --symbol: url('./icons/round_end.svg');
+}
+
+#map svg [data-part='chips'] [data-symbol='discard'] {
+  --symbol: url('./icons/discard.svg');
+}
+
+#map svg [data-part='chips'] [data-symbol='clue'] {
+  --symbol: url('../tokens/glyphs/clue.svg');
+}
+
+#map svg [data-part='chips'] [data-symbol='horror'] {
+  --symbol: url('../tokens/glyphs/horror.svg');
+}
+
+#map svg [data-part='chips'] [data-symbol='resource'] {
+  --symbol: url('../tokens/glyphs/resource.svg');
+}
+
+/* A trigger's results follow an arrow from when it fires. */
+#map svg [data-part='attached'] [data-part='chips'] [data-part='then'] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--card-slip-chip-gap);
+}
+
+#map svg [data-part='attached'] [data-part='chips'] [data-part='then']::before {
+  content: '▸';
+}
+
 /* A "cannot" chip strikes its symbol through, corner to corner, in the danger colour. */
 #map svg [data-part='attached'] [data-part='chips'] > [data-cannot] {
   position: relative;
