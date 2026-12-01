@@ -4,7 +4,7 @@ import { TILE, tileOrigin, type FreePlace } from './mapLayout';
 
 /**
  * A free place on the map while the players put a location into play by hand (`freePlaces`): the
- * dashed outline of a tile, named after the tile it lies beside ("Right of the Hallway"), which a
+ * dashed outline of a tile, named after the tile it lies beside ("Free place right of Hallway"), which a
  * tap or Enter picks (`onPick`). It is an SVG group rather than an HTML button, since it sits in
  * the drawing, so it takes the keyboard itself, like the tile's details button.
  */
