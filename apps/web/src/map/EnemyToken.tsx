@@ -12,6 +12,7 @@ import {
   CONTENT,
   damageBadgeCentre,
   doomBadgeCentre,
+  exhaustedBadgeCentre,
   otherBadgeCentre,
   type Point,
 } from './mapLayout';
@@ -26,7 +27,8 @@ import { TokenPicture } from './TokenPicture';
  * A red badge on its rim shows its damage and one across from it its doom, each pulsing with the
  * change (`RisingDelta`), a badge in a free corner each other token a card placed on it (clues on
  * a Fanatic: `otherTokens`, MH.1a), and an exhausted enemy's initial lies on its side, like
- * the exhausted card turned sideways (`data-exhausted`). Its accessible name says the same, with
+ * the exhausted card turned sideways (`data-exhausted`), with a turn badge at the top of its rim
+ * (`ExhaustedBadge`), since a figure on its side is hard to tell from one standing. Its accessible name says the same, with
  * whom of `investigators` it is engaged with. With `drag` it can be dragged; a `ghost` is the copy
  * that follows the pointer. With `tokenDrag` a token can be dragged off its doom badge or a badge
  * of another kind instead (MH.1d), and with `damageDrag` a damage off its damage badge. Its id
@@ -120,7 +122,45 @@ export function EnemyToken({
           beside={{ enemy: enemy.id, engaged, ghost }}
         />
       ))}
+      {enemy.exhausted && (
+        <ExhaustedBadge
+          centre={exhaustedBadgeCentre(centre)}
+          beside={{ enemy: enemy.id, engaged, ghost }}
+        />
+      )}
     </>
+  );
+}
+
+/**
+ * The brass badge with a turning arrow on an exhausted enemy's rim (`data-part="exhausted"`),
+ * centred on `centre`. Hidden from assistive technology: the token's accessible name says it is
+ * exhausted. It fades with the token (`data-engaged`, `data-ghost`).
+ */
+function ExhaustedBadge({
+  centre: { x, y },
+  beside,
+}: {
+  centre: Point;
+  beside: { enemy: InstanceId; engaged: boolean; ghost: boolean };
+}) {
+  const arc = BADGE_RADIUS * 0.45;
+  const head = BADGE_RADIUS * 0.3;
+  const tip = { x: x + arc, y: y + arc * 0.3 };
+  return (
+    <g
+      aria-hidden="true"
+      data-part="exhausted"
+      data-badge-of={beside.enemy}
+      data-engaged={beside.engaged || undefined}
+      data-ghost={beside.ghost || undefined}
+    >
+      <circle cx={x} cy={y} r={BADGE_RADIUS} />
+      <path
+        d={`M ${x - arc} ${tip.y} A ${arc} ${arc} 0 1 1 ${tip.x} ${tip.y}
+          M ${tip.x - head} ${tip.y - head} L ${tip.x} ${tip.y} L ${tip.x + head} ${tip.y - head}`}
+      />
+    </g>
   );
 }
 

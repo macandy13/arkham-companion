@@ -580,7 +580,7 @@ describe('MapBoard', () => {
     expect(badge?.querySelector('[data-rising]')?.textContent).toBe('+2');
   });
 
-  it('fades an engaged enemy token, and shows its damage as a badge and its exhaustion on its initial', () => {
+  it('fades an engaged enemy token, and shows its damage as a badge and its exhaustion on its initial and a turn badge', () => {
     const ghoul = instanceId('ghoul');
     const table = PlayTable.start(
       house
@@ -605,10 +605,13 @@ describe('MapBoard', () => {
     const damageBadge = tile('study').querySelector<SVGElement>('[data-marker="damage"]');
     expect(damageBadge?.textContent).toBe('2');
     expect(damageBadge?.dataset['engaged']).toBe('true');
+    const turnBadge = tile('study').querySelector<SVGElement>('[data-part="exhausted"]');
+    expect(turnBadge?.dataset['engaged']).toBe('true');
     const ratsToken = within(tile('hallway')).getByRole('img', { name: 'rats' });
     expect(ratsToken.dataset.engaged).toBeUndefined();
     expect(ratsToken.dataset.exhausted).toBeUndefined();
     expect(tile('hallway').querySelector('[data-marker]')).toBeNull();
+    expect(tile('hallway').querySelector('[data-part="exhausted"]')).toBeNull();
   });
 
   it('marks the lead investigator’s pawn and the pawn of the investigator whose turn it is', () => {

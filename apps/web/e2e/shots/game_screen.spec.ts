@@ -4,6 +4,7 @@ import {
   cluesToShareExport,
   extraplanarVisionsExport,
   fogOnHallwayExport,
+  ghoulPriestExhaustedExport,
   ghoulPriestInCellarExport,
   lockedDoorOnRivertownExport,
   midnightMasksStartedExport,
@@ -171,6 +172,19 @@ test('the Ghoul Priest in the Cellar, its token cut from the card art', async ({
   const cellar = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Cellar' });
   const priest = cellar.getByRole('img', { name: /^Ghoul Priest/ });
   await expect(priest.locator('[data-part="avatar"]')).toHaveAttribute('data-picture', 'shown');
+});
+
+test('the Ghoul Priest exhausted in the Cellar, its token on its side with a turn badge', async ({
+  page,
+}) => {
+  await resumeImportedGame(
+    page,
+    'The Ghoul Priest is exhausted',
+    ghoulPriestExhaustedExport('The Ghoul Priest is exhausted'),
+  );
+
+  const cellar = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Cellar' });
+  await expect(cellar.getByRole('img', { name: 'Ghoul Priest, exhausted' })).toBeVisible();
 });
 
 test('Obscuring Fog attached to the Hallway, named on a slip at the tile’s foot', async ({

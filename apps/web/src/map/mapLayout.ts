@@ -118,6 +118,14 @@ export function otherBadgeCentre(piece: Point, index: number): Point {
 }
 
 /**
+ * The centre of an exhausted enemy's turn badge on its token centred on `piece`: at the top of its
+ * rim, the one place the damage, doom and other badges leave free.
+ */
+export function exhaustedBadgeCentre(piece: Point): Point {
+  return { x: piece.x, y: piece.y - CONTENT.pawnRadius };
+}
+
+/**
  * The height of the line the shroud and clues sit on, where the art ends: 8/15 of the tile's
  * height, as on the printed card.
  */
