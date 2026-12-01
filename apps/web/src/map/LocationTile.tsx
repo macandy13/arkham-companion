@@ -226,8 +226,8 @@ export function LocationTile({
         overTokens={footTokens.length > 0}
         {...(slipActions ? { actions: slipActions } : {})}
       />
-      {location.revealed && location.printedActions && (
-        <PrintedActions actions={location.printedActions} />
+      {location.revealed && (location.printedActions || location.victory !== undefined) && (
+        <TextBox actions={location.printedActions ?? []} victory={location.victory} />
       )}
       {pieces.map((piece) =>
         'investigator' in piece ? (
@@ -407,13 +407,19 @@ function ClueValue({ printed: { fixed, perInvestigator } }: { printed: ScaledVal
 const PER_INVESTIGATOR_SIZE = 12;
 
 /**
- * The action abilities the location prints (`LocationView.printedActions`), a line each in the
- * text box as on the printed card: the action symbol for each action it costs, or the free symbol,
- * then its name ("Resign."). They show
+ * The location's text box: the action abilities it prints (`LocationView.printedActions`), a line
+ * each as on the printed card, the action symbol for each action it costs, or the free symbol,
+ * then its name ("Resign."), and below them its keywords as chips (`Keywords`). The actions show
  * whoever may take them; taking one is the location details' or the turn row's. HTML in a
  * `foreignObject`, like the enemy card's text, so a long line wraps.
  */
-function PrintedActions({ actions }: { actions: readonly PrintedActionView[] }) {
+function TextBox({
+  actions,
+  victory,
+}: {
+  actions: readonly PrintedActionView[];
+  victory: number | undefined;
+}) {
   const { t } = useTranslation();
   return (
     <foreignObject {...TEXT_BOX}>
@@ -435,6 +441,14 @@ function PrintedActions({ actions }: { actions: readonly PrintedActionView[] }) 
             </p>
           );
         })}
+        {victory !== undefined && (
+          <p data-part="chips">
+            <span role="img" aria-label={t('map.victory', { points: victory })}>
+              <span data-symbol="victory" />
+              {victory}
+            </span>
+          </p>
+        )}
       </div>
     </foreignObject>
   );

@@ -277,6 +277,11 @@ export type LocationView = LocationViewBase &
          * now is `BoardView.cardActions`. Absent when it prints none.
          */
         printedActions?: readonly PrintedActionView[];
+        /**
+         * The victory points its revealed side prints (`CardStats.victory`), which the card draws
+         * as a keyword chip in its text box. Absent when it prints none.
+         */
+        victory?: number;
       }
     | { revealed: false }
   );
@@ -1576,7 +1581,7 @@ const NO_CLUES: ScaledValue = { fixed: 0, perInvestigator: 0 };
 function locationView(ctx: EngineContext, state: GameState, location: CardInstance): LocationView {
   const present = state.investigators.filter((inv) => inv.locationId === location.id);
   const stats = cardStats(ctx.cards, location.code);
-  const { imageSrc, backImageSrc, actions, clues, encounterCode } = stats;
+  const { imageSrc, backImageSrc, actions, clues, encounterCode, victory } = stats;
   const image = location.faceUp ? imageSrc : backImageSrc;
   const shownSymbol = printedSymbols(stats, location.faceUp ? 'revealed' : 'unrevealed').symbol;
   const facedown = cardsInZone(state, { kind: 'beneath', hostId: location.id }).filter(
@@ -1596,6 +1601,7 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
           printedClues: clues ?? NO_CLUES,
           clueValue: resolveValue(clues ?? NO_CLUES, state.meta.playerCount),
           ...listIfAny('printedActions', printedActions(actions ?? [])),
+          ...(victory === undefined ? {} : { victory }),
         }
       : { revealed: false as const }),
     clues: location.tokens.clue ?? 0,

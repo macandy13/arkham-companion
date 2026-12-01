@@ -410,6 +410,7 @@ export const appTexts = {
     unrevealed: 'Unaufgedeckt',
     doom: 'Verderben {{count}}',
     printedAction: '{{action}}.',
+    victory: 'Sieg {{points}}',
     engagedWith: 'in einen Kampf verwickelt mit {{investigator}}',
     lead: 'Ermittlungsleiter',
     onTurn: 'am Zug',
