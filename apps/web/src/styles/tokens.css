@@ -546,6 +546,11 @@
   --card-slip-chip-height: 11px;
   --card-slip-chip-padding: 2px;
   --card-slip-chip-gap: 1px;
+  /* A location's keyword chips (Victory 1) in its text box, sized to its printed actions. */
+  --card-keyword-chip-size: 13px;
+  --card-keyword-chip-height: 20px;
+  --card-keyword-chip-padding: 6px;
+  --card-keyword-chip-gap: 3px;
   --card-type-spacing: 0.08em;
   /*
    * The art area of a card drawn in HTML (the agenda and act) without its image: the map's SVG

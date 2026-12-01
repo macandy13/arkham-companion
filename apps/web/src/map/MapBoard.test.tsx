@@ -193,6 +193,27 @@ describe('MapBoard', () => {
     ]);
   });
 
+  it("shows the attic's victory point as a chip under its Resign", () => {
+    const attic = instanceId('attic');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(attic, blankLocation('attic', { actions: [resignAction()], victory: 1 }), {
+          revealed: true,
+        })
+        .withInvestigator(alder),
+    );
+
+    render(
+      <PlayingOn table={table}>
+        <MapBoard board={table.board} />
+      </PlayingOn>,
+    );
+
+    const [resign, keywords] = within(tile('attic')).getAllByRole('paragraph');
+    expect(resign?.textContent).toBe(' Resign.');
+    expect(within(keywords!).getByRole('img').getAttribute('aria-label')).toBe('Victory 1');
+  });
+
   it("prints one action symbol for each of the library's two actions its ability costs", () => {
     const library = instanceId('library');
     const table = PlayTable.start(

@@ -404,6 +404,7 @@ export const appTexts = {
     unrevealed: 'Unrevealed',
     doom: 'Doom {{count}}',
     printedAction: '{{action}}.',
+    victory: 'Victory {{points}}',
     engagedWith: 'engaged with {{investigator}}',
     lead: 'lead investigator',
     onTurn: 'their turn',

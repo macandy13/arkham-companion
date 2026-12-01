@@ -511,6 +511,27 @@ describe('locations', () => {
     });
   });
 
+  describe("the attic's victory points", () => {
+    const attic = instanceId('attic');
+    const atticRevealed = (revealed: boolean) =>
+      newGame()
+        .withLocation(attic, blankLocation('attic', { victory: 1 }), { revealed })
+        .withInvestigator(alice, { locationId: attic })
+        .start();
+
+    it('are printed on its revealed side', () => {
+      const { context, state } = atticRevealed(true);
+
+      expect(boardView(context, state).location(attic)).toMatchObject({ victory: 1 });
+    });
+
+    it('are not printed on its unrevealed side', () => {
+      const { context, state } = atticRevealed(false);
+
+      expect(boardView(context, state).location(attic)).not.toHaveProperty('victory');
+    });
+  });
+
   it.each([
     {
       printed: 'a fixed clue value',
