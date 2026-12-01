@@ -453,6 +453,23 @@ test("Frozen in Fear's details in Roland Banks' threat area, its text box blank 
   ).toBeVisible();
 });
 
+test("Frozen in Fear's details with its Move to menu open: the encounter deck, set aside, the victory display, out of the game, beneath the act or agenda", async ({
+  page,
+}) => {
+  await resumeImportedGame(
+    page,
+    'Roland Banks threatened',
+    rolandThreatenedExport('Roland Banks threatened'),
+  );
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  await roland.getByRole('button', { name: 'Read Frozen in Fear' }).first().click();
+  const details = page.getByRole('dialog', { name: 'Frozen in Fear' });
+
+  await details.getByRole('button', { name: 'Move Frozen in Fear to…' }).click();
+
+  await expect(details.getByRole('button', { name: 'Into the victory display' })).toBeVisible();
+});
+
 test('the header with its piles fanned: seven cards discarded, the set-aside cards on the scenario card, the Ghoul Priest in the victory display, the token pool beside it', async ({
   page,
   isMobile,

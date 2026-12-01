@@ -7,6 +7,8 @@ import {
   decisionId,
   encounterDeck,
   encounterDiscard,
+  setAside,
+  victoryDisplay,
   encounterSetCode,
   instanceId,
   investigatorId,
@@ -155,12 +157,24 @@ describe('CardDetails', () => {
     );
 
     it.each([
-      { button: 'Discard dissonant_voices', pile: encounterDiscard },
-      { button: 'Shuffle into the encounter deck', pile: encounterDeck },
-    ])('puts the treachery into $pile.kind on $button', async ({ button, pile }) => {
+      { menu: [], button: 'Discard dissonant_voices', pile: encounterDiscard },
+      {
+        menu: ['Move dissonant_voices to…'],
+        button: 'Shuffle into the encounter deck',
+        pile: encounterDeck,
+      },
+      { menu: ['Move dissonant_voices to…'], button: 'Set aside', pile: setAside },
+      {
+        menu: ['Move dissonant_voices to…'],
+        button: 'Into the victory display',
+        pile: victoryDisplay,
+      },
+    ])('puts the treachery into $pile.kind on $button', async ({ menu, button, pile }) => {
       const table = voicesOnAlder();
       render(voicesDetails(table));
 
+      for (const opener of menu)
+        fireEvent.click(screen.getByRole('button', { hidden: true, name: opener }));
       fireEvent.click(screen.getByRole('button', { hidden: true, name: button }));
       await act(async () => {});
 
@@ -171,6 +185,7 @@ describe('CardDetails', () => {
 
   it('offers no shuffle for frozen_in_fear, which belongs to no encounter set', () => {
     render(fearDetailsWith(fearOnAlder(), vi.fn()));
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Move frozen_in_fear to…' }));
 
     expect(
       screen.queryByRole('button', { hidden: true, name: 'Shuffle into the encounter deck' }),
@@ -201,7 +216,10 @@ describe('CardDetails', () => {
     );
 
     fireEvent.click(
-      screen.getByRole('button', { hidden: true, name: 'Shuffle back into the player deck' }),
+      screen.getByRole('button', { hidden: true, name: 'Move lingering_weakness to…' }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { hidden: true, name: "Shuffle back into alder's deck" }),
     );
     await act(async () => {});
 

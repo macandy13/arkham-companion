@@ -40,6 +40,7 @@
   --color-menu-danger: #e0645a;
   --menu-shadow: 0 var(--space-2) var(--space-4) rgb(0 0 0 / 45%);
   --menu-min-width: 15rem;
+  --split-menu-max-height: 11rem;
   /* A toast's actions are text links, underlined a little below the text (MD.5b). */
   --toast-link-offset: 0.2em;
   /* Behind an open dialog. */
