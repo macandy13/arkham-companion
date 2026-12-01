@@ -470,6 +470,32 @@ test("Frozen in Fear's details with its Move to menu open: the encounter deck, s
   await expect(details.getByRole('button', { name: 'Into the victory display' })).toBeVisible();
 });
 
+test('Frozen in Fear moved next to the agenda deck, fanned beside the agenda as Tough Crowd lies', async ({
+  page,
+  isMobile,
+}) => {
+  await resumeImportedGame(
+    page,
+    'Roland Banks threatened',
+    rolandThreatenedExport('Roland Banks threatened'),
+  );
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  await roland.getByRole('button', { name: 'Read Frozen in Fear' }).first().click();
+  const details = page.getByRole('dialog', { name: 'Frozen in Fear' });
+  await details.getByRole('button', { name: 'Move Frozen in Fear to…' }).click();
+
+  await details.getByRole('button', { name: 'Next to the agenda deck' }).click();
+  // A phone's compact header shows the deck alone, and a tap expands the header on its piles.
+  if (isMobile) await page.getByRole('region', { name: 'Encounter deck' }).click();
+
+  const pile = page
+    .getByRole('region', { name: 'Agenda' })
+    .getByRole('button', { name: 'Next to the agenda deck, 1 card' });
+  // The phone's expanded header shows one card at a time, the deck first.
+  await pile.scrollIntoViewIfNeeded();
+  await expect(pile).toBeVisible();
+});
+
 test('the header with its piles fanned: seven cards discarded, the set-aside cards on the scenario card, the Ghoul Priest in the victory display, the token pool beside it', async ({
   page,
   isMobile,

@@ -1,4 +1,5 @@
 import type { RelativeCard, RelativeInvestigator } from './abilities';
+import type { StageDeck } from './commands';
 import type { InstanceId, InvestigatorId, MapId } from './ids';
 
 /** Where a card instance currently is (architecture "Game state"). */
@@ -45,7 +46,13 @@ export type Zone =
    * `CardInstance.faceUp` says whether the players may look at it; the act's action draws a
    * facedown one (`DrawCard` from `beneath(location)`).
    */
-  | { kind: 'beneath'; hostId: InstanceId };
+  | { kind: 'beneath'; hostId: InstanceId }
+  /**
+   * In play next to the act or agenda deck, apart from any location (Tough Crowd: "put into play
+   * next to the agenda deck"; Ooze and Filth: next to the act deck). It stays there as the deck
+   * advances, unlike a card attached to the current act or agenda.
+   */
+  | { kind: 'nextToDeck'; deck: StageDeck };
 
 /**
  * The scenario decks a setup can build (`ScenarioDeckStep`), one name per deck a scenario
@@ -77,7 +84,8 @@ export function zoneKey(zone: Zone): ZoneKey {
     case 'beneath':
       return `${zone.kind}:${zone.hostId}` as ZoneKey;
     case 'scenarioDeck':
-      return `scenarioDeck:${zone.deck}` as ZoneKey;
+    case 'nextToDeck':
+      return `${zone.kind}:${zone.deck}` as ZoneKey;
     default:
       return zone.kind as ZoneKey;
   }
@@ -105,6 +113,11 @@ export const resolvingZone: ZoneOf<'resolving'> = { kind: 'resolving' };
 
 /** Cards worth victory points the players have earned this scenario, counted at its end. */
 export const victoryDisplay: ZoneOf<'victoryDisplay'> = { kind: 'victoryDisplay' };
+
+/** The cards in play next to the act or agenda deck, in the order they were put there. */
+export function nextToDeck(deck: StageDeck): ZoneOf<'nextToDeck'> {
+  return { kind: 'nextToDeck', deck };
+}
 
 /** A scenario deck of the scenario's own; its order is top first. */
 export function scenarioDeck(deck: ScenarioDeck): ZoneOf<'scenarioDeck'> {

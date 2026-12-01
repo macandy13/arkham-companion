@@ -111,6 +111,7 @@ export function ActStatus({
         {tokenAndPlate}
       </HeaderCard>
       {board.encounter.beneathAct.length > 0 && <HeaderPile pile="beneathAct" {...piles} />}
+      {board.encounter.nextToAct.length > 0 && <HeaderPile pile="nextToAct" {...piles} />}
       {full && (
         <footer>
           {actionRow}

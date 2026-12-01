@@ -3,6 +3,7 @@ import {
   encounterDeck,
   encounterDiscard,
   move,
+  nextToDeck,
   outOfGame,
   playAreaOf,
   setAside,
@@ -15,6 +16,7 @@ import {
   type EncounterSetCode,
   type InstanceId,
   type InvestigatorId,
+  type StageDeck,
 } from '@arkham/engine';
 import { assertNever, matchingFirst } from '@arkham/util';
 import type { PlayerEffect } from '../state/gameActions';
@@ -22,7 +24,8 @@ import type { PlayerEffect } from '../state/gameActions';
 /**
  * A place the players put a card by hand as a card tells them to (MH.2, `cardDestinations`): the
  * encounter discard, the encounter deck (on top, at the bottom or shuffled in), set aside, out of
- * the game, the victory display, beneath the current act or agenda, an investigator's threat area
+ * the game, the victory display, beneath the current act or agenda, in play next to the act or
+ * agenda deck (Tough Crowd), an investigator's threat area
  * or play area, or for a player weakness its owner's deck, which the players keep at the table.
  */
 export type CardDestination =
@@ -31,7 +34,8 @@ export type CardDestination =
   | { to: 'setAside' }
   | { to: 'outOfGame' }
   | { to: 'victoryDisplay' }
-  | { to: 'beneath'; host: 'act' | 'agenda'; id: InstanceId }
+  | { to: 'beneath'; host: StageDeck; id: InstanceId }
+  | { to: 'nextToDeck'; deck: StageDeck }
   | { to: 'threatArea' | 'playArea'; investigator: InvestigatorId }
   | { to: 'playerDeck' };
 
@@ -71,10 +75,14 @@ export function cardDestinations(board: BoardView, card: MovedCard): CardDestina
     return [{ to: 'discard' }, ...(card.type === 'treachery' ? [PLAYER_DECK] : []), ...threatAreas];
   const unless = (kind: CardPlaceView['kind'], destination: CardDestination): CardDestination[] =>
     place.kind === kind ? [] : [destination];
-  const beneathOf = (host: 'act' | 'agenda'): CardDestination[] => {
+  const beneathOf = (host: StageDeck): CardDestination[] => {
     const deck = board[host];
     const there = place.kind === 'beneath' && place.card === deck?.name;
     return deck && deck.id !== card.id && !there ? [{ to: 'beneath', host, id: deck.id }] : [];
+  };
+  const nextTo = (deck: StageDeck): CardDestination[] => {
+    const there = place.kind === 'nextToDeck' && place.deck === deck;
+    return board[deck] && !there ? [{ to: 'nextToDeck', deck }] : [];
   };
   return [
     ...unless('encounterDiscard', { to: 'discard' }),
@@ -90,6 +98,8 @@ export function cardDestinations(board: BoardView, card: MovedCard): CardDestina
     ...unless('elsewhere', { to: 'outOfGame' }),
     ...beneathOf('act'),
     ...beneathOf('agenda'),
+    ...nextTo('act'),
+    ...nextTo('agenda'),
   ];
 }
 
@@ -116,6 +126,8 @@ export function destinationEffects(card: InstanceId, destination: CardDestinatio
       return [move(card, victoryDisplay)];
     case 'beneath':
       return [move(card, beneath(destination.id))];
+    case 'nextToDeck':
+      return [move(card, nextToDeck(destination.deck))];
     case 'threatArea':
       return [move(card, threatAreaOf(destination.investigator))];
     case 'playArea':

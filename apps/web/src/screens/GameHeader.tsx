@@ -57,7 +57,7 @@ export function GameHeader({
       <HeaderSlot label={t('header.encounterDeck')} card="encounter" onOpen={onOpenCard}>
         <EncounterPiles {...piles} />
       </HeaderSlot>
-      <AgendaStatus board={board} full={full} onOpen={onOpenCard} />
+      <AgendaStatus board={board} full={full} piles={piles} onOpen={onOpenCard} />
       <ActStatus board={board} full={full} piles={piles} onOpen={onOpenCard} />
       <HeaderSlot label={t('header.scenario')} card="scenario" onOpen={onOpenCard}>
         <ScenarioStatus open={open} board={board} printed={printedReference} opens={!onOpenCard} />
