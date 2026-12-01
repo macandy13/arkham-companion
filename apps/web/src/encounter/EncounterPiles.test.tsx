@@ -6,6 +6,7 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  encounterSetCode,
   instanceId,
   investigatorId,
   newGame,
@@ -264,6 +265,45 @@ describe('EncounterPiles', () => {
       expect(table.board.investigator(alder).threatArea).toEqual(['Frozen in Fear']),
     );
   });
+
+  it.each([
+    { button: 'On top of the encounter deck', place: { kind: 'encounterDeck' } },
+    { button: 'Set aside', place: { kind: 'setAside' } },
+    { button: 'Into the victory display', place: { kind: 'victoryDisplay' } },
+  ])(
+    'puts Frozen in Fear of the masks set from the discard pile $place.kind on "$button"',
+    async ({ button, place }) => {
+      const frozenInFear = instanceId('frozen_in_fear');
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withInvestigator(alder, { locationId: study, name: 'Alder' })
+          .withCard(
+            frozenInFear,
+            blankTreachery('Frozen in Fear', { encounterCode: encounterSetCode('masks') }),
+            { kind: 'encounterDiscard' },
+          ),
+      );
+      render(
+        <PlayingOn table={table}>
+          <EncounterPiles board={table.board} onSpawn={() => {}} />
+        </PlayingOn>,
+      );
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: 'Encounter discard pile, 1 card, Frozen in Fear on top',
+        }),
+      );
+
+      fireEvent.click(
+        within(screen.getByRole('region', { name: 'Frozen in Fear' })).getByRole('button', {
+          name: button,
+        }),
+      );
+
+      await waitFor(() => expect(table.board.placeOf(frozenInFear)).toEqual(place));
+    },
+  );
 });
 
 describe('HeaderPile', () => {

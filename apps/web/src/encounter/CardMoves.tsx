@@ -1,15 +1,19 @@
 import { useTranslation } from 'react-i18next';
-import type { BoardView, EncounterCardView, InvestigatorId } from '@arkham/engine';
-import { assertNever } from '@arkham/util';
-import { cardMoves, type CardMove, pileAdjustment } from './cardMoves';
+import type { BoardView, CardPlaceView, EncounterCardView } from '@arkham/engine';
 import { usePlay } from '../screens/PlayContext';
+import { cardDestinations, destinationEffects } from '../screens/cardDestinations';
+import { useDestinationName } from '../screens/MoveToAction';
+
+/** Where an enemy already is on the map, so it spawns no more. */
+const ON_MAP: ReadonlySet<CardPlaceView['kind']> = new Set(['atLocation', 'engaged']);
 
 /**
- * A button per move that fits `card` (`cardMoves`), for the players to put it where a revelation
- * the engine left to them says: each one step (`GameActions.correct`), so one undo takes
- * it back. Spawn hands the enemy to `onSpawn` instead, which lets the players tap the location on
- * the map, where the engine spawns and engages it by the rules. Like the other moves, it carries
- * out a card effect the engine left to the players.
+ * A button per place an encounter card in a pile or the drawn-cards notice can go, for the
+ * players to put it where a revelation the engine left to them says: the same places as a card's
+ * Move to… menu (`cardDestinations`, MH.2), each a card effect (`destinationEffects`, performed,
+ * one undo group). An enemy not on the map comes first with Spawn, which hands it to `onSpawn`,
+ * so the players tap the location on the map, where the engine spawns and engages it by the
+ * rules. A pile shows the list open rather than as a split pill, since there it is the content.
  * Nothing is tapped while a step is queued (`usePlay().busy`).
  */
 export function CardMoves({
@@ -23,42 +27,29 @@ export function CardMoves({
 }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
-  const nameOf = (investigator: InvestigatorId) => board.investigator(investigator).name;
-
-  const label = (move: CardMove): string => {
-    switch (move.to) {
-      case 'spawn':
-        return t('encounter.move.spawn');
-      case 'discard':
-        return t('encounter.move.discard');
-      case 'setAside':
-        return t('encounter.move.setAside');
-      case 'threatArea':
-        return t('encounter.move.threatArea', { name: nameOf(move.investigator) });
-      default:
-        return assertNever(move);
-    }
-  };
-
+  const face = board.cardFace(card.id);
+  const nameOf = useDestinationName(board, face);
+  const spawns = card.type === 'enemy' && !ON_MAP.has(board.placeOf(card.id).kind);
   return (
     <menu aria-label={t('encounter.move.label', { card: card.name })}>
-      {cardMoves(board, card).map((move) => {
-        return (
-          <li key={JSON.stringify(move)}>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() =>
-                move.to === 'spawn'
-                  ? onSpawn(card)
-                  : void actions.correct(pileAdjustment(card.id, move))
-              }
-            >
-              {label(move)}
-            </button>
-          </li>
-        );
-      })}
+      {spawns && (
+        <li>
+          <button type="button" disabled={busy} onClick={() => onSpawn(card)}>
+            {t('encounter.move.spawn')}
+          </button>
+        </li>
+      )}
+      {cardDestinations(board, face).map((destination) => (
+        <li key={JSON.stringify(destination)}>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void actions.perform(...destinationEffects(card.id, destination))}
+          >
+            {nameOf(destination)}
+          </button>
+        </li>
+      ))}
     </menu>
   );
 }

@@ -68,12 +68,9 @@ It shows:
 - on the deck, its count with a "Draw for …" button per active investigator, the one whose turn it is first (a performed `encounterDraw`, for player cards and effects that draw outside the mythos phase; the card then resolves as in the mythos phase);
 - on a pile, its cards as a row of pictures, top card first (`PileStrip` in the shared [`CardStrip`](../../apps/web/src/screens/CardStrip.tsx): five side by side, `--encounter-strip-cards-shown`; more scroll by whole cards with a swipe or the investigator picker's round arrows, as in the threat area), the chosen card (the top one at first) named under the row with its victory points and its moves.
 
-A tap on a line of the drawn-cards notice below opens the places the players can put it ([`CardMoves`](../../apps/web/src/encounter/CardMoves.tsx) over [`cardMoves`](../../apps/web/src/encounter/cardMoves.ts)), each a `ManualAdjust` `moveCard` step (`GameActions.correct` with `pileAdjustment`), for revelations the engine leaves to them:
+A tap on a line of the drawn-cards notice below opens the places the players can put it ([`CardMoves`](../../apps/web/src/encounter/CardMoves.tsx)), for revelations the engine leaves to them: the same places as a card's Move to… menu (MH.2, [`cardDestinations`](../../apps/web/src/screens/cardDestinations.ts), named by `useDestinationName`; see [investigators](play-screen-investigators.md)), listed open since the pile is the dialog's content, each a performed `MoveCard` (`destinationEffects`), so rules fire and one undo takes it back.
 
-- a treachery goes into a threat area,
-- any card onto the discard pile or aside.
-
-An enemy not yet on the map gets one Spawn button instead, which closes the dialog and asks the players to tap a location ([`MapPickPrompt`](../../apps/web/src/screens/MapPickPrompt.tsx) with Cancel, shared with a move by card effect, `OpenGame.picking` set by `startPick`; every tile glows, `data-pickable`, and `MapBoard.onPick` takes the tap).
+An enemy not yet on the map gets a Spawn button first, which closes the dialog and asks the players to tap a location ([`MapPickPrompt`](../../apps/web/src/screens/MapPickPrompt.tsx) with Cancel, shared with a move by card effect, `OpenGame.picking` set by `startPick`; every tile glows, `data-pickable`, and `MapBoard.onPick` takes the tap).
 The tap plays `SpawnEnemy` (performed), so the engine engages it by the rules (prey, Aloof).
 
 ## Drawn-cards notice

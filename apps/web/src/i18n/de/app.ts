@@ -254,9 +254,6 @@ export const appTexts = {
     drawnLabel: 'Gezogene Begegnungskarten',
     move: {
       label: '{{card}} platzieren',
-      discard: 'Abwerfen',
-      setAside: 'Beiseitelegen',
-      threatArea: 'In den Bedrohungsbereich von {{name}}',
       spawn: 'Erscheinen lassen',
     },
     went: '{{card}}: {{place}}',
