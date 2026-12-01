@@ -57,7 +57,8 @@ export function handleMoveCard(ctx: EngineContext, state: GameState, cmd: MoveCa
  * Whether moving `card` to `to` takes a location off the map while an active investigator stands
  * at it. Such an effect is ignored (RR "Being at No Location", FAQ 2.5 §1.21: investigators must
  * always be at a location): Escape the Dorms leaves Your Friend's Room in play while someone is
- * still in it, as only "Advance by hand" can advance the act then.
+ * still in it, as only "Advance by hand" can advance the act then. Only investigators are guarded:
+ * the scenarios that remove a location discard its enemies first.
  */
 function strandsAnInvestigator(state: GameState, card: CardInstance, to: Zone): boolean {
   return (

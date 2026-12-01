@@ -57,17 +57,21 @@ const searchingForArmitage = instanceId('12111#1');
 const drHenryArmitage = instanceId('12115#1');
 const tank = investigatorId('tank');
 const seeker = investigatorId('seeker');
+/** `investigator` walks to Miskatonic Quad from wherever they are. */
+function toTheQuad(investigator: InvestigatorId): Command {
+  return {
+    type: 'MoveInvestigator',
+    investigatorId: investigator,
+    to: miskatonicQuad,
+    ignoreConnections: true,
+  };
+}
 /**
  * Escape the Dorms advances the way its objective is met: the tank and the seeker reach
  * Miskatonic Quad. Advancing it by hand while they are still in Your Friend's Room would leave
  * the room in play (nobody may be at no location).
  */
-const everyoneToTheQuad: Command[] = [tank, seeker].map((investigator) => ({
-  type: 'MoveInvestigator',
-  investigatorId: investigator,
-  to: miskatonicQuad,
-  ignoreConnections: true,
-}));
+const everyoneToTheQuad: Command[] = [toTheQuad(tank), toTheQuad(seeker)];
 /** The two Fire! copies act 3's search finds for 2 investigators, deck first. */
 const firstFire = '12129#1';
 const secondFire = '12129#2';
@@ -341,13 +345,6 @@ describe("Spreading Flames act 1, Where There's Smoke...", () => {
 describe('Spreading Flames act 2, Escape the Dorms', () => {
   const advanceToEscape: Command[] = [{ type: 'Advance', deck: 'act' }];
   const advanceEscape: Command[] = everyoneToTheQuad;
-  /** `investigator` walks to Miskatonic Quad from wherever they are. */
-  const toTheQuad = (investigator: InvestigatorId): Command => ({
-    type: 'MoveInvestigator',
-    investigatorId: investigator,
-    to: miskatonicQuad,
-    ignoreConnections: true,
-  });
 
   it.each<{ name: string; commands: Command[]; act: InstanceId; then: string }>([
     {
