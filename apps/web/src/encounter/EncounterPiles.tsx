@@ -82,6 +82,8 @@ function pileLabel(
     case 'setAside':
     case 'victoryDisplay':
     case 'beneathAct':
+    case 'nextToAct':
+    case 'nextToAgenda':
       return t(`header.${pile}`, { count: value });
   }
 }

@@ -44,6 +44,8 @@ export function DrawnCardsNotice({
       case 'attachedTo':
       case 'beneath':
         return t(`encounter.place.${place.kind}`, { card: place.card });
+      case 'nextToDeck':
+        return t(`encounter.place.nextToDeck.${place.deck}`);
       default:
         return assertNever(place);
     }

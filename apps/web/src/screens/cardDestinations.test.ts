@@ -14,6 +14,7 @@ import {
   investigatorId,
   move,
   newGame,
+  nextToDeck,
   outOfGame,
   playAreaOf,
   PlayTable,
@@ -70,6 +71,8 @@ const displays: CardDestination[] = [
   { to: 'outOfGame' },
   { to: 'beneath', host: 'act', id: ritual },
   { to: 'beneath', host: 'agenda', id: midnight },
+  { to: 'nextToDeck', deck: 'act' },
+  { to: 'nextToDeck', deck: 'agenda' },
 ];
 
 describe('cardDestinations', () => {
@@ -112,6 +115,15 @@ describe('cardDestinations', () => {
     expect(cardDestinations(table().board, moved)).toEqual(destinations);
   });
 
+  it('leaves out the agenda deck for a card already next to it', () => {
+    const board = table();
+    board.play(move(voices, nextToDeck('agenda')));
+
+    expect(
+      cardDestinations(board.board, { id: voices, type: 'treachery', encounterSet: masks }),
+    ).not.toContainEqual({ to: 'nextToDeck', deck: 'agenda' });
+  });
+
   it('leaves out the discard for a card already in the discard pile', () => {
     const board = table();
     board.play(move(voices, encounterDiscard));
@@ -144,6 +156,10 @@ describe('destinationEffects', () => {
     {
       destination: { to: 'beneath', host: 'act', id: ritual },
       effects: [move(voices, beneath(ritual))],
+    },
+    {
+      destination: { to: 'nextToDeck', deck: 'agenda' },
+      effects: [move(voices, nextToDeck('agenda'))],
     },
     {
       destination: { to: 'threatArea', investigator: bea },

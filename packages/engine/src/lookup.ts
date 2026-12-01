@@ -258,6 +258,7 @@ export function locationOfCard(state: GameState, card: CardInstance): InstanceId
     case 'agendaDeck':
     case 'actDeck':
     case 'beneath':
+    case 'nextToDeck':
       return undefined;
     default:
       return assertNever(zone);

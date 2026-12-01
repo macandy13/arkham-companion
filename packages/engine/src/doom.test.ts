@@ -9,6 +9,7 @@ import {
   checkInvariants,
   decisionId,
   doomInPlay,
+  isInPlay,
   endScenario,
   engagedWith,
   execute,
@@ -18,11 +19,13 @@ import {
   investigatorId,
   leadDecides,
   newGame,
+  nextToDeck,
   perInvestigator,
   whenAdvanced,
   type ClueSpend,
   type Command,
   type EngineContext,
+  type StageDeck,
   type Event,
   type GameState,
   type InstanceId,
@@ -298,6 +301,16 @@ describe('doom total', () => {
     });
 
     expect(doomInPlay(state)).toBe(4);
+  });
+
+  it('counts the doom on tough_crowd, in play next to the agenda deck', () => {
+    const { state } = aliceAlone
+      .withCard(instanceId('tough_crowd'), blankTreachery('tough_crowd'), nextToDeck('agenda'), {
+        tokens: { doom: 2 },
+      })
+      .start();
+
+    expect(doomInPlay(state)).toBe(2);
   });
 
   it('ignores doom on cards outside play', () => {
@@ -931,5 +944,35 @@ describe('manual moves of agenda and act cards', () => {
 
     expect(moved.cards[agenda2]!.zone).toEqual({ kind: 'outOfGame' });
     expect(checkInvariants(moved)).toEqual([]);
+  });
+});
+
+describe('a card next to the act or agenda deck', () => {
+  const toughCrowd = instanceId('tough_crowd');
+
+  it.each<{ deck: StageDeck }>([{ deck: 'agenda' }, { deck: 'act' }])(
+    'keeps tough_crowd next to the $deck deck and in play as the deck advances',
+    ({ deck }) => {
+      const { context, state: started } = aliceAlone
+        .withCard(toughCrowd, blankTreachery('tough_crowd'), nextToDeck(deck))
+        .start();
+
+      const next = stateAfter(context, started, { type: 'Advance', deck });
+
+      expect(next.cards[toughCrowd]!.zone).toEqual(nextToDeck(deck));
+      expect(isInPlay(next, next.cards[toughCrowd]!)).toBe(true);
+    },
+  );
+
+  it('loses the doom on tough_crowd as the agenda advances, like all doom in play', () => {
+    const { context, state: started } = aliceAlone
+      .withCard(toughCrowd, blankTreachery('tough_crowd'), nextToDeck('agenda'), {
+        tokens: { doom: 2 },
+      })
+      .start();
+
+    const next = stateAfter(context, started, { type: 'Advance', deck: 'agenda' });
+
+    expect(next.cards[toughCrowd]!.tokens.doom).toBeUndefined();
   });
 });

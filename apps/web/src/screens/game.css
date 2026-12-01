@@ -336,7 +336,15 @@
   aspect-ratio: 5 / 7;
 }
 
-#board > header :is([data-pile='discard'], [data-pile='setAside'], [data-pile='beneathAct']) {
+#board
+  > header
+  :is(
+    [data-pile='discard'],
+    [data-pile='setAside'],
+    [data-pile='beneathAct'],
+    [data-pile='nextToAct'],
+    [data-pile='nextToAgenda']
+  ) {
   margin-inline-start: var(--pile-fan-tuck);
 }
 
@@ -409,8 +417,12 @@
   background: var(--color-card-scenario);
 }
 
-#board > header [data-pile='beneathAct'] > data {
+#board > header :is([data-pile='beneathAct'], [data-pile='nextToAct']) > data {
   background: var(--color-card-act);
+}
+
+#board > header [data-pile='nextToAgenda'] > data {
+  background: var(--color-card-agenda);
 }
 
 /*

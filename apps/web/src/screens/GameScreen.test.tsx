@@ -13,6 +13,8 @@ import {
   investigatorCardStats,
   investigatorCode,
   investigatorId,
+  move,
+  nextToDeck,
   placeDoomOnAgenda,
   takeOneClue,
 } from '@arkham/engine';
@@ -401,6 +403,25 @@ describe('GameScreen header', () => {
 
     expect(within(pile).getByRole('region', { name: 'Ghoul Priest' })).toBeTruthy();
   });
+
+  it.each([
+    { deck: 'act', region: 'Act', pile: 'Next to the act deck' },
+    { deck: 'agenda', region: 'Agenda', pile: 'Next to the agenda deck' },
+  ] as const)(
+    'fans the cards next to the $deck deck beside it, and opens them from there',
+    async ({ deck, region, pile }) => {
+      const store = await renderTheGathering(`game-screen-next-to-${deck}-test`);
+      // The set-aside Ghoul Priest, as a card goes into play next to that deck.
+      const ghoulPriest = instanceId('01116#1');
+      await store.getState().actions.perform(move(ghoulPriest, nextToDeck(deck)));
+      const header = screen.getByRole('region', { name: region });
+
+      fireEvent.click(await within(header).findByRole('button', { name: `${pile}, 1 card` }));
+      const dialog = await screen.findByRole('dialog', { name: `${pile} (1)` });
+
+      expect(within(dialog).getByRole('region', { name: 'Ghoul Priest' })).toBeTruthy();
+    },
+  );
 
   it('fans no pile at the act while nothing lies beneath it', async () => {
     await renderTheGathering('game-screen-act-no-beneath-test');

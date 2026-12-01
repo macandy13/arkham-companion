@@ -42,7 +42,7 @@ import {
 } from './cards';
 import { dependsOnMargin, sameDecider } from './decisions';
 import { optionName } from './describe_decision';
-import type { Command } from './commands';
+import type { Command, StageDeck } from './commands';
 import { agendaThreshold, doomInPlay, hasActiveAbilities, isInPlay } from './doom';
 import { changesGameState, handle } from './handle';
 import { enemyHealth, isEngagedWith } from './enemies';
@@ -147,6 +147,7 @@ import { SKILL_TEST_OUTCOMES } from './state';
 import {
   encounterDeck,
   encounterDiscard,
+  nextToDeck,
   resolvingZone,
   setAside,
   victoryDisplay,
@@ -621,6 +622,10 @@ export interface EncounterPilesView {
   victoryDisplay: readonly EncounterCardView[];
   /** The cards beneath the current act (Smoke and Mirrors' interrogated suspects), top first. */
   beneathAct: readonly EncounterCardView[];
+  /** The cards in play next to the act deck, in the order they were put there. */
+  nextToAct: readonly EncounterCardView[];
+  /** The cards in play next to the agenda deck (Tough Crowd), in the order they were put there. */
+  nextToAgenda: readonly EncounterCardView[];
 }
 
 /**
@@ -678,7 +683,9 @@ export type CardPlaceView =
   | { kind: 'atLocation'; location: CardName }
   | { kind: 'attachedTo'; card: CardName }
   /** Beneath a card, such as a location or the act. */
-  | { kind: 'beneath'; card: CardName };
+  | { kind: 'beneath'; card: CardName }
+  /** In play next to the act or agenda deck (Tough Crowd). */
+  | { kind: 'nextToDeck'; deck: StageDeck };
 
 /** One enemy attack enemy step 3.3 lists: the enemy by printed name and the investigator it attacks. */
 export interface DueAttackView {
@@ -966,7 +973,10 @@ export class BoardView {
     return actView(this.ctx, this.state);
   }
 
-  /** The encounter deck's count, the discard pile, the set-aside cards and the victory display. */
+  /**
+   * The encounter deck's count, the discard pile, the set-aside cards, the victory display and the
+   * cards beneath the act or next to the act or agenda deck.
+   */
   get encounter(): EncounterPilesView {
     const cardsIn = (zone: Zone) =>
       cardsInZone(this.state, zone).map((id) =>
@@ -981,6 +991,8 @@ export class BoardView {
         this.state.act.current === undefined
           ? []
           : cardsIn({ kind: 'beneath', hostId: this.state.act.current }),
+      nextToAct: cardsIn(nextToDeck('act')),
+      nextToAgenda: cardsIn(nextToDeck('agenda')),
     };
   }
 
@@ -1037,6 +1049,8 @@ export class BoardView {
           kind: zone.kind,
           card: cardNameOf(this.ctx, requireCard(this.state.cards, zone.hostId)),
         };
+      case 'nextToDeck':
+        return { kind: zone.kind, deck: zone.deck };
       case 'scenarioDeck':
       case 'outOfGame':
       case 'agendaDeck':

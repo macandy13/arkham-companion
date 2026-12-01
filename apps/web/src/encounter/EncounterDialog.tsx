@@ -13,7 +13,8 @@ import { usePlay } from '../screens/PlayContext';
 export type EncounterPile = 'deck' | HeaderPileKind;
 
 /** The piles the header fans beside its cards (`HeaderPile`), each opening the dialog on itself. */
-export type HeaderPileKind = 'discard' | 'setAside' | 'victoryDisplay' | 'beneathAct';
+export type HeaderPileKind =
+  'discard' | 'setAside' | 'victoryDisplay' | 'beneathAct' | 'nextToAct' | 'nextToAgenda';
 
 /**
  * The deck or pile tapped in the header (`start`) in full. Opened on the deck, it shows how many
@@ -40,7 +41,8 @@ export function EncounterDialog({
 }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
-  const { deckCount, discard, setAside, victoryDisplay, beneathAct } = board.encounter;
+  const { deckCount, discard, setAside, victoryDisplay, beneathAct, nextToAct, nextToAgenda } =
+    board.encounter;
   const drawers = matchingFirst(
     board.investigators.filter((investigator) => investigator.status === 'active'),
     (investigator) => investigator.id === board.turn,
@@ -62,6 +64,8 @@ export function EncounterDialog({
     setAside: { title: t('encounter.setAside'), cards: setAside },
     victoryDisplay: { title: t('encounter.victoryDisplay'), cards: victoryDisplay },
     beneathAct: { title: t('encounter.beneathAct'), cards: beneathAct },
+    nextToAct: { title: t('encounter.nextToAct'), cards: nextToAct },
+    nextToAgenda: { title: t('encounter.nextToAgenda'), cards: nextToAgenda },
   };
 
   if (start === 'deck')

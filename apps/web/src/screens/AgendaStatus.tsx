@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type BoardView } from '@arkham/engine';
+import { HeaderPile, type PileProps } from '../encounter/EncounterPiles';
 import { CardActions, cardActionsOn } from './ActionRow';
 import { Token } from './Token';
 import type { HeaderCardKind } from './useDetailView';
@@ -11,15 +12,18 @@ import { HeaderSlot, HeaderCard, BookDetails } from './HeaderSlot';
  * name and a big doom token with the doom its threshold counts (all doom in play, `doomInPlay`); a
  * double tap opens the bubble of the tokens on the agenda itself (`TokenBubble`): its doom, which
  * card effects place, and any other token a card puts there, which the card also shows.
- * It takes doom dropped on it: from the token pool (`TokenPool`), or moved off a location.
+ * It takes doom dropped on it: from the token pool (`TokenPool`), or moved off a location. The
+ * cards in play next to the agenda deck (Tough Crowd) are fanned beside it (`HeaderPile`).
  */
 export function AgendaStatus({
   board,
   full,
+  piles,
   onOpen,
 }: {
   board: BoardView;
   full: boolean;
+  piles: PileProps;
   onOpen: ((card: HeaderCardKind) => void) | undefined;
 }) {
   const { t } = useTranslation();
@@ -56,6 +60,7 @@ export function AgendaStatus({
       >
         {doomToken}
       </HeaderCard>
+      {board.encounter.nextToAgenda.length > 0 && <HeaderPile pile="nextToAgenda" {...piles} />}
       {full && actionRow && <footer>{actionRow}</footer>}
       {zoomed && !full && (
         <BookDetails

@@ -34,6 +34,7 @@ import {
   investigatorId,
   mapId,
   newGame,
+  nextToDeck,
   perInvestigator,
   gainSurge,
   PlayTable,
@@ -1241,7 +1242,7 @@ describe('agenda and act', () => {
 });
 
 describe('encounter piles', () => {
-  it('counts the deck and lists the discard pile top first, the set-aside cards and the victory display', () => {
+  it('counts the deck and lists the discard pile top first, the set-aside cards, the victory display and the cards next to the agenda deck', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'))
       .withCard(instanceId('deck_card'), blankTreachery('deck_card'), { kind: 'encounterDeck' })
@@ -1260,6 +1261,7 @@ describe('encounter piles', () => {
       .withCard(instanceId('ghoul_priest'), blankEnemy('ghoul_priest', { victory: 2 }), {
         kind: 'victoryDisplay',
       })
+      .withCard(instanceId('tough_crowd'), blankTreachery('tough_crowd'), nextToDeck('agenda'))
       .start();
 
     expect(boardView(context, state).encounter).toEqual({
@@ -1285,6 +1287,10 @@ describe('encounter piles', () => {
         },
       ],
       beneathAct: [],
+      nextToAct: [],
+      nextToAgenda: [
+        { id: 'tough_crowd', code: 'tough_crowd', name: 'tough_crowd', type: 'treachery' },
+      ],
     });
   });
 
@@ -1297,6 +1303,8 @@ describe('encounter piles', () => {
       setAside: [],
       victoryDisplay: [],
       beneathAct: [],
+      nextToAct: [],
+      nextToAgenda: [],
     });
   });
 });
@@ -1439,6 +1447,11 @@ describe('placeOf', () => {
       zone: attachedTo(study),
       card: blankTreachery('obscuring_fog'),
       place: { kind: 'attachedTo', card: cardName('study') },
+    },
+    {
+      zone: nextToDeck('agenda'),
+      card: blankTreachery('tough_crowd'),
+      place: { kind: 'nextToDeck', deck: 'agenda' },
     },
     { zone: { kind: 'outOfGame' }, card: blankTreachery('gone'), place: { kind: 'elsewhere' } },
   ])('reads a card in $zone.kind as $place.kind', ({ zone, card, place }) => {

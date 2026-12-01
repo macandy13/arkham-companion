@@ -74,6 +74,8 @@ export function useDestinationName(
         return t(`moveTo.${destination.to}`);
       case 'beneath':
         return t(`moveTo.beneath.${destination.host}`);
+      case 'nextToDeck':
+        return t(`moveTo.nextToDeck.${destination.deck}`);
       case 'threatArea':
       case 'playArea':
         return t(`moveTo.${destination.to}`, {
