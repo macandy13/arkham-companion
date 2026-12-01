@@ -48,6 +48,7 @@ describe("a game's statistics", () => {
       difficulty: 'standard',
       outcome: 'step cap',
       rounds: 1,
+      resolutions: ['R1', 'R2', 'R3'],
       drawn: ['Icy Ghoul', 'Crypt Chill'],
       fired: ['Crypt Chill: revealed'],
       byHand: [],
@@ -126,6 +127,7 @@ describe('the statistics report', () => {
   const game = {
     scenario: theGathering.id,
     difficulty: 'standard',
+    resolutions: ['R1', 'R2', 'R3'],
     deck: ['Ancient Evils', 'Ancient Evils', 'Ancient Evils', 'Crypt Chill'],
     abilities: ['Ancient Evils: revealed', 'Crypt Chill: revealed', 'Parlor: action 1'],
   } as const;
@@ -146,7 +148,7 @@ describe('the statistics report', () => {
     byHand: ['Crypt Chill: DiscardAsset', "What's Going On?!: DiscardFromHand"],
   };
 
-  it('has the outcomes and rounds, the draws next to the deck, the abilities never fired and what was done by hand', () => {
+  it('has the outcomes and rounds, the draws next to the deck, the abilities never fired, the resolutions never reached and what was done by hand', () => {
     expect(statisticsReport([lost, won])).toBe(
       [
         '### Statistics',
@@ -164,6 +166,8 @@ describe('the statistics report', () => {
         '| Ghoul Priest | 1 | 20.0 % | 0.0 % |',
         '',
         'Abilities that never fired: Parlor: action 1',
+        '',
+        'Resolutions never reached: R2, R3',
         '',
         '#### Resolved by hand, the-gathering',
         '',
