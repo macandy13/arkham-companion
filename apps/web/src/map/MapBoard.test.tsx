@@ -1411,6 +1411,8 @@ describe('MapBoard', () => {
         'Evaded by alder',
         'Engages alder',
         'Defeat',
+        'Discard rats',
+        'Move rats to…',
         'Attach a card',
       ]);
     });
@@ -1484,6 +1486,8 @@ describe('MapBoard', () => {
         'Exhaust',
         'Ways to swap places',
         'Defeat',
+        'Discard rats',
+        'Move rats to…',
         'Attach a card',
       ]);
     });

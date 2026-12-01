@@ -5,7 +5,6 @@ import { isLocationInPlay, neighbours, openConnections } from './board';
 import {
   cluesHeldForObjective,
   resolveEffect,
-  countsCardsBeneathSelf,
   passMarginMatters,
   triggerSummary,
   type TriggerSummary,
@@ -498,11 +497,6 @@ export interface ActView {
   encounterSet?: EncounterSetCode;
   clues: number;
   advance?: ActAdvance;
-  /**
-   * Set when an objective of it counts the cards beneath it (`countsCardsBeneathSelf`), so the
-   * players can put an enemy there by hand (`MoveCard`); the cards are `EncounterPilesView.beneathAct`.
-   */
-  takesCardsBeneath?: true;
 }
 
 /**
@@ -1694,7 +1688,6 @@ function actView(ctx: EngineContext, state: GameState): ActView | undefined {
     ...(stats.encounterCode === undefined ? {} : { encounterSet: stats.encounterCode }),
     clues: act.tokens.clue ?? 0,
     ...(advance === undefined ? {} : { advance }),
-    ...(countsCardsBeneathSelf(stats) ? { takesCardsBeneath: true as const } : {}),
   };
 }
 

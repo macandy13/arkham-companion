@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import {
-  beneath,
   type BoardView,
   dealDamageTo,
   defeatEnemy,
@@ -9,12 +8,12 @@ import {
   evadeEnemy,
   exhaustEnemy,
   type MapEnemyView,
-  move,
   readyEnemy,
   swapPlaces,
 } from '@arkham/engine';
 import { ActionButton, ActionGroup, CardActions, cardActionsOn } from '../screens/ActionRow';
 import { SplitAction } from '../screens/SplitAction';
+import { MoveToAction } from '../screens/MoveToAction';
 import { AttachedCards } from '../screens/AttachedCards';
 import { DetailsDialog, useDecisionHost } from '../screens/DetailsDialog';
 import { useBackCloses } from '../screens/useBackCloses';
@@ -36,8 +35,9 @@ import { usePlay } from '../screens/PlayContext';
  * group of their own, what card effects do to an enemy: deal 1 damage, disengage it, exhaust or
  * ready it, evade or engage it for each investigator `BoardView.enemyCardEffects` names, swap places
  * with it (one pill whose menu names each investigator elsewhere, Ethereal Slip), defeat it,
- * and put it beneath the act where an objective counts the cards there (`ActView.takesCardsBeneath`,
- * Smoke and Mirrors' interrogated suspects).
+ * and put it elsewhere with the Move to… pill every card has (`MoveToAction`): the discard pile,
+ * the encounter deck, aside, the victory display, out of the game or beneath the act or agenda
+ * (Smoke and Mirrors' interrogated suspects).
  * Each button shows a short word and is named in full ("Fight · 1 action"). Fight, evade and
  * engage keep it open and show the decisions they raise in place of its page
  * (`useDecisionHost`: the test's result, an attack of opportunity), with the enemy still beside
@@ -76,7 +76,6 @@ export function EnemyDetails({
   const left = healthLeft(enemy);
   const effects = board.enemyCardEffects(enemy.id);
   const testers = board.investigatorsInPlay;
-  const { act } = board;
   const tested = (['fight', 'evade'] as const).filter(
     (kind) => allowed.includes(kind) || testers.length > 0,
   );
@@ -235,15 +234,7 @@ export function EnemyDetails({
             disabled={busy}
             onClick={step(() => actions.perform(defeatEnemy(enemy.id)), 'close')}
           />
-          {act?.takesCardsBeneath && (
-            <ActionButton
-              icon="beneathAct"
-              caption={t('enemy.caption.beneathAct')}
-              name={t('enemy.beneathAct')}
-              disabled={busy}
-              onClick={step(() => actions.perform(move(enemy.id, beneath(act.id))), 'close')}
-            />
-          )}
+          <MoveToAction board={board} card={board.cardFace(enemy.id)} onDone={close} />
         </ActionGroup>
       </footer>
     </DetailsDialog>
