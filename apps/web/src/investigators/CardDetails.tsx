@@ -21,7 +21,8 @@ export type HeldIn = 'threatArea' | 'playArea';
  *   page says so and the card offers no actions.
  * A card action keeps it open and shows the decision it raises in place of its page
  * (`useDecisionHost`), so a test to discard follows beside the same card. Once the card leaves
- * play the small card goes, and with it this dialog. Escape and its × close it; on a phone it is
+ * play the small card goes, and with it this dialog; a Move to… closes it at once, since every
+ * move takes the card from this area and Attach to a location needs the map in view. Escape and its × close it; on a phone it is
  * the shell's sheet and the back gesture closes it too (`useBackCloses`).
  */
 export function CardDetails({

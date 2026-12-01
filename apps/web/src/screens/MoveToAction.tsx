@@ -56,8 +56,8 @@ export function MoveToAction({
 
 /**
  * What putting `card` at a destination does: the card effects that put it there
- * (`destinationEffects`, performed, one undo group), or for a location the map pick of the one it
- * is attached to (`MapPick` `attach`), which the play screen performs once the players tap it.
+ * (`destinationEffects`, performed, one undo group), or, for Attach to a location, the `attach`
+ * map pick, which the play screen turns into `MoveCard` to the location the players tap.
  */
 export function useMoveTo(card: {
   id: InstanceId;
