@@ -48,9 +48,9 @@ export type Zone =
    */
   | { kind: 'beneath'; hostId: InstanceId }
   /**
-   * In play next to the act or agenda deck, apart from any location (Tough Crowd, Ooze and Filth:
-   * "put into play next to the agenda deck"). It stays there as the deck advances, unlike a card
-   * attached to the current act or agenda.
+   * In play next to the act or agenda deck, apart from any location (Tough Crowd: "put into play
+   * next to the agenda deck"; Ooze and Filth: next to the act deck). It stays there as the deck
+   * advances, unlike a card attached to the current act or agenda.
    */
   | { kind: 'nextToDeck'; deck: StageDeck };
 
