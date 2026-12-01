@@ -15,12 +15,12 @@ import type { DrawnCard } from './drawnCards';
 export function DrawnCardsNotice({
   board,
   drawn,
-  onSpawn,
+  onPutIntoPlay,
   onDismiss,
 }: {
   board: BoardView;
   drawn: readonly DrawnCard[];
-  onSpawn: (card: EncounterCardView) => void;
+  onPutIntoPlay: (card: EncounterCardView) => void;
   onDismiss: () => void;
 }) {
   const { t } = useTranslation();
@@ -55,7 +55,7 @@ export function DrawnCardsNotice({
     <aside role="status" aria-label={t('encounter.drawnLabel')}>
       <ul>
         {drawn.map(({ card, drawnFor, place }) => (
-          <DrawnLine key={card.id} board={board} card={card} onSpawn={onSpawn}>
+          <DrawnLine key={card.id} board={board} card={card} onPutIntoPlay={onPutIntoPlay}>
             {drawnFor === undefined
               ? t('encounter.went', { card: card.name, place: describePlace(place) })
               : t('encounter.wentFor', {
@@ -77,12 +77,12 @@ export function DrawnCardsNotice({
 function DrawnLine({
   board,
   card,
-  onSpawn,
+  onPutIntoPlay,
   children,
 }: {
   board: BoardView;
   card: EncounterCardView;
-  onSpawn: (card: EncounterCardView) => void;
+  onPutIntoPlay: (card: EncounterCardView) => void;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -90,7 +90,7 @@ function DrawnLine({
     <li>
       <details onToggle={(event) => setOpen(event.currentTarget.open)}>
         <summary>{children}</summary>
-        {open && <CardMoves board={board} card={card} onSpawn={onSpawn} />}
+        {open && <CardMoves board={board} card={card} onPutIntoPlay={onPutIntoPlay} />}
       </details>
     </li>
   );

@@ -891,3 +891,21 @@
   width: var(--card-keyword-chip-size);
   height: var(--card-keyword-chip-size);
 }
+
+/*
+ * A free place where the players put a location into play (`FreePlaceTile`): the dashed outline
+ * of an empty tile, lit like a pickable tile, as an empty card slot on the table.
+ */
+#map svg g[data-free-place] {
+  cursor: pointer;
+  filter: var(--turn-piece-glow);
+}
+
+#map svg g[data-free-place] > rect {
+  fill: none;
+  /* The whole empty slot takes the tap, not only its dashed line. */
+  pointer-events: all;
+  stroke: var(--color-border);
+  stroke-width: var(--free-place-stroke);
+  stroke-dasharray: var(--free-place-dash);
+}

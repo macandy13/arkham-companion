@@ -17,6 +17,7 @@ import {
   TILE,
   connectionEnds,
   drawingBox,
+  freePlaces,
   leadMarkerPoints,
   neighboursOf,
   onPawn,
@@ -61,6 +62,47 @@ function houseWith(
 
 // A tile is 150 × 210 with a gap of 36, and the grid is three cells per card: one cell is 62
 // across and 82 down, one card step (3 cells) is 186 across and 246 down.
+describe('freePlaces', () => {
+  it.each([
+    {
+      layout: 'the study alone at the origin',
+      house: houseWith([study], { [study]: { column: 0, row: 0 } }),
+      places: [
+        { cell: { column: 3, row: 0 }, beside: 'study', side: 'right' },
+        { cell: { column: 0, row: 3 }, beside: 'study', side: 'below' },
+      ],
+    },
+    {
+      layout: 'the study with the hallway right of it',
+      house: houseWith([study, hallway], {
+        [study]: { column: 0, row: 0 },
+        [hallway]: { column: 3, row: 0 },
+      }),
+      places: [
+        { cell: { column: 0, row: 3 }, beside: 'study', side: 'below' },
+        { cell: { column: 6, row: 0 }, beside: 'hallway', side: 'right' },
+        { cell: { column: 3, row: 3 }, beside: 'hallway', side: 'below' },
+      ],
+    },
+    {
+      layout:
+        'the hallway two cells right of the study, two card steps lower, so the place above it overlaps the one below the study',
+      house: houseWith([study, hallway], {
+        [study]: { column: 0, row: 0 },
+        [hallway]: { column: 2, row: 6 },
+      }),
+      places: [
+        { cell: { column: 3, row: 0 }, beside: 'study', side: 'right' },
+        { cell: { column: 0, row: 3 }, beside: 'study', side: 'below' },
+        { cell: { column: 5, row: 6 }, beside: 'hallway', side: 'right' },
+        { cell: { column: 2, row: 9 }, beside: 'hallway', side: 'below' },
+      ],
+    },
+  ])('offers the free card steps beside $layout, each once', ({ house, places }) => {
+    expect(freePlaces(house, tileCells(house))).toEqual(places);
+  });
+});
+
 describe('tileCells', () => {
   it('keeps the book layout cells', () => {
     const house = houseWith([study, hallway], {

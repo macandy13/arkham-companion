@@ -11,31 +11,33 @@ const ON_MAP: ReadonlySet<CardPlaceView['kind']> = new Set(['atLocation', 'engag
  * A button per place an encounter card in a pile or the drawn-cards notice can go, for the
  * players to put it where a revelation the engine left to them says: the same places as a card's
  * Move to… menu (`cardDestinations`, MH.2), each a card effect (`destinationEffects`, performed,
- * one undo group). An enemy not on the map comes first with Spawn, which hands it to `onSpawn`,
- * so the players tap the location on the map, where the engine spawns and engages it by the
- * rules. A pile shows the list open rather than as a split pill, since there it is the content.
+ * one undo group). An enemy not on the map comes first with Spawn, and a location not on the map
+ * with Put into play, either handing it to `onPutIntoPlay`: the players tap the location on the
+ * map where the engine spawns and engages the enemy by the rules, or the free place where the
+ * location goes. A pile shows the list open rather than as a split pill, since there it is the content.
  * Nothing is tapped while a step is queued (`usePlay().busy`).
  */
 export function CardMoves({
   board,
   card,
-  onSpawn,
+  onPutIntoPlay,
 }: {
   board: BoardView;
   card: EncounterCardView;
-  onSpawn: (card: EncounterCardView) => void;
+  onPutIntoPlay: (card: EncounterCardView) => void;
 }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
   const face = board.cardFace(card.id);
   const nameOf = useDestinationName(board, face);
   const spawns = card.type === 'enemy' && !ON_MAP.has(board.placeOf(card.id).kind);
+  const offMap = card.type === 'location' && !board.locations.some(({ id }) => id === card.id);
   return (
     <menu aria-label={t('encounter.move.label', { card: card.name })}>
-      {spawns && (
+      {(spawns || offMap) && (
         <li>
-          <button type="button" disabled={busy} onClick={() => onSpawn(card)}>
-            {t('encounter.move.spawn')}
+          <button type="button" disabled={busy} onClick={() => onPutIntoPlay(card)}>
+            {t(spawns ? 'encounter.move.spawn' : 'encounter.move.putIntoPlay')}
           </button>
         </li>
       )}

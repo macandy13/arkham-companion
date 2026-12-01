@@ -799,6 +799,9 @@
   /* The pawn of the investigator whose turn it is: a bolder gilt ring that glows, like their card. */
   --turn-ring-width: 4px;
   --turn-piece-glow: drop-shadow(0 0 var(--space-2) var(--color-accent));
+  /* A free place for a location put into play: a tile's outline, dashed like an empty card slot. */
+  --free-place-stroke: 3px;
+  --free-place-dash: 12 8;
 
   /*
    * The campaign log (campaign_log.css) and, later, the dialogs that share its look: sheets of

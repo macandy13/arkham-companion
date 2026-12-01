@@ -4,6 +4,7 @@ import {
   ghoulPriestInCellarExport,
   houseOpenedExport,
   resumeImportedGame,
+  studyCluesTakenExport,
 } from './fixtures/saved_games';
 import { startQuickGame } from './fixtures/wizard';
 import { dragTo } from './fixtures/drag';
@@ -376,5 +377,32 @@ test('swap Roland Banks with a Ghoul Minion as a card says', async ({ page }) =>
     await takeTheWounds(page, 'Attic');
     await expect(room('Attic').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
     await expect(minion('Hallway')).toBeVisible();
+  });
+});
+
+// Journey: a card puts a set-aside location into play where the players choose – open the
+// set-aside cards on the scenario card, tap Put into play on the Attic, then tap a free place.
+test('put the set-aside Attic into play below the Study', async ({ page }) => {
+  await test.step('Resume a game with the Study alone on the map and open the set-aside cards', async () => {
+    await resumeImportedGame(page, 'Study clues taken', studyCluesTakenExport('Study clues taken'));
+    await page
+      .getByRole('region', { name: 'Scenario' })
+      .getByRole('button', { name: /^Set aside, / })
+      .click();
+  });
+
+  await test.step('Choose the Attic and tap Put into play: the free places beside the Study show', async () => {
+    const dialog = page.getByRole('dialog', { name: /^Set aside/ });
+    await dialog.getByRole('button', { name: 'Attic', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Put into play' }).click();
+    await expect(page.getByRole('status', { name: 'Choose a place on the map' })).toHaveText(
+      /Tap the free place where Attic goes/,
+    );
+  });
+
+  await test.step('Tap the free place below the Study: the Attic goes there', async () => {
+    await page.getByRole('button', { name: 'Free place below Study' }).click();
+    await expect(page.getByRole('group', { name: 'Attic' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Free place/ })).toHaveCount(0);
   });
 });

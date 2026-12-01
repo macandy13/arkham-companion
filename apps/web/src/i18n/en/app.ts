@@ -256,6 +256,7 @@ export const appTexts = {
     move: {
       label: 'Put {{card}}',
       spawn: 'Spawn',
+      putIntoPlay: 'Put into play',
     },
     went: '{{card}}: {{place}}',
     wentFor: '{{card}} for {{name}}: {{place}}',
@@ -286,6 +287,8 @@ export const appTexts = {
     laterCards: 'Later cards',
     spawnLabel: 'Choose a spawn location',
     spawnPrompt: 'Tap the location where {{card}} spawns',
+    placeLabel: 'Choose a place on the map',
+    placePrompt: 'Tap the free place where {{card}} goes',
     victory_one: '{{count}} victory point',
     victory_other: '{{count}} victory points',
   },
@@ -384,6 +387,12 @@ export const appTexts = {
     zoomOut: 'Zoom out',
     fit: 'Fit map',
     connectionSymbol: 'Connection symbol: {{symbol}}',
+    freePlace: {
+      right: 'Free place right of {{location}}',
+      below: 'Free place below {{location}}',
+      left: 'Free place left of {{location}}',
+      above: 'Free place above {{location}}',
+    },
     symbols: {
       circle: 'circle',
       square: 'square',

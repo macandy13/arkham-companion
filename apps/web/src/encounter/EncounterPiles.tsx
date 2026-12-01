@@ -9,13 +9,13 @@ import { PileFan } from './PileFan';
 import './encounter.css';
 
 /**
- * What the header's piles share: the board they show and `onSpawn`, which lets the players choose
- * on the map where an enemy from a pile spawns. Their dialog plays the open game's actions
- * (`usePlay`).
+ * What the header's piles share: the board they show and `onPutIntoPlay`, which lets the players choose
+ * on the map where an enemy from a pile spawns or where a location from it goes. Their dialog
+ * plays the open game's actions (`usePlay`).
  */
 export interface PileProps {
   board: BoardView;
-  onSpawn: (card: EncounterCardView) => void;
+  onPutIntoPlay: (card: EncounterCardView) => void;
 }
 
 /**

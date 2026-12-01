@@ -56,7 +56,7 @@ describe('DrawnCardsNotice', () => {
               place: { kind: 'atLocation', location: cardName('Study') },
             },
           ]}
-          onSpawn={() => {}}
+          onPutIntoPlay={() => {}}
           onDismiss={() => {}}
         />
       </PlayingOn>,
@@ -87,7 +87,7 @@ describe('DrawnCardsNotice', () => {
         <DrawnCardsNotice
           board={board}
           drawn={[{ card: board.encounterCard(ghoul), place: board.placeOf(ghoul) }]}
-          onSpawn={() => {}}
+          onPutIntoPlay={() => {}}
           onDismiss={() => {}}
         />
       </PlayingOn>,

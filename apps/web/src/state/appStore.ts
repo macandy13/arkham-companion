@@ -221,11 +221,13 @@ export function noticeOf<K extends OpenNotice['kind']>(
 
 /**
  * A choice the players make by a tap on the map (`OpenGame.picking`): where the enemy `enemy`
- * spawns, or where a card effect moves the investigator `investigator`. One at a time, so a tap
- * never answers a pick the map doesn't show.
+ * spawns, the free place where the location `location` goes into play, or where a card effect
+ * moves the investigator `investigator`. One at a time, so a tap never answers a pick the map
+ * doesn't show.
  */
 type MapPick =
   | { kind: 'spawn'; enemy: EncounterCardView }
+  | { kind: 'place'; location: EncounterCardView }
   | { kind: 'moveByCard'; investigator: InvestigatorId };
 
 /**
