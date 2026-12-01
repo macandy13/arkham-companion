@@ -112,12 +112,11 @@ test('put an interrogated suspect beneath the act', async ({ page }) => {
     await expect(act.getByRole('button', { name: /^Beneath the act/ })).toHaveCount(0);
   });
 
-  await test.step('Put her beneath the act from her card', async () => {
+  await test.step('Move her beneath the act from her card', async () => {
     await naomi.click();
-    await page
-      .getByRole('dialog', { name: "Naomi O'Bannion" })
-      .getByRole('button', { name: 'Put beneath the act' })
-      .click();
+    const details = page.getByRole('dialog', { name: "Naomi O'Bannion" });
+    await details.getByRole('button', { name: "Move Naomi O'Bannion to…" }).click();
+    await details.getByRole('button', { name: 'Beneath the act' }).click();
     await expect(page.getByRole('img', { name: /^Naomi O'Bannion/ })).toHaveCount(0);
   });
 

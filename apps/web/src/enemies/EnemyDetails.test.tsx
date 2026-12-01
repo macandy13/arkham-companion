@@ -3,10 +3,10 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   atLocation,
-  advanceAct,
+  beneath,
+  encounterDiscard,
   blankAct,
   blankEnemy,
-  eachInZone,
   decisionId,
   blankLocation,
   cardImagePath,
@@ -17,7 +17,6 @@ import {
   newGame,
   PlayTable,
   trait,
-  whenVictoryDisplayHolds,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { DecisionHostContext, type OpenDecision } from '../screens/DetailsDialog';
@@ -29,6 +28,7 @@ const study = instanceId('study');
 const ghoul = instanceId('ghoul');
 const alder = investigatorId('alder');
 const brook = investigatorId('brook');
+const plainAct = instanceId('plain_act');
 
 /** The ghoul's details on `table`, as Alder's threat area opens them; `onClose` is a spy. */
 const renderGhoulDetails = (table: PlayTable, onClose = vi.fn()) => {
@@ -360,6 +360,8 @@ describe('EnemyDetails', () => {
       'Evaded by alder',
       'Engages brook',
       'Defeat',
+      'Discard ghoul',
+      'Move ghoul to…',
     ]);
   });
 
@@ -469,38 +471,22 @@ describe('EnemyDetails', () => {
     );
   });
 
-  describe('under an act whose objective counts the Elite enemies beneath it, like Augurs of Flame', () => {
-    const augursOfFlame = blankAct('augurs_of_flame', {
-      abilities: [
-        whenVictoryDisplayHolds(
-          eachInZone([{ kind: 'victoryDisplay' }, { kind: 'beneath', hostId: { ref: 'self' } }], {
-            trait: trait('Elite'),
-          }),
-          6,
-          advanceAct(),
-        ),
-      ],
-    });
-
-    it('puts the interrogated ghoul beneath the act and closes', () => {
-      const table = PlayTable.start(
-        ghoulOnAlder.withAct(instanceId('augurs_of_flame'), augursOfFlame),
-      );
+  it.each([
+    { menu: [], button: 'Discard ghoul', pile: encounterDiscard },
+    { menu: ['Move ghoul to…'], button: 'Beneath the act', pile: beneath(plainAct) },
+  ])(
+    'with plain_act in play, takes the ghoul off the map into $pile.kind on $button and closes',
+    async ({ menu, button, pile }) => {
+      const table = PlayTable.start(ghoulOnAlder.withAct(plainAct, blankAct('plain_act')));
       const onClose = renderGhoulDetails(table);
 
-      fireEvent.click(screen.getByRole('button', { name: 'Put beneath the act' }));
+      for (const opener of menu) fireEvent.click(screen.getByRole('button', { name: opener }));
+      fireEvent.click(screen.getByRole('button', { name: button }));
+      await act(async () => {});
 
       expect(onClose).toHaveBeenCalled();
-      expect(table.board.encounter.beneathAct).toMatchObject([{ name: 'ghoul' }]);
+      expect(table.board.cardsIn(pile).map((card) => card.name)).toEqual(['ghoul']);
       expect(table.board.enemies).toEqual([]);
-    });
-  });
-
-  it('offers no move beneath an act that counts no cards there', () => {
-    renderGhoulDetails(
-      PlayTable.start(ghoulOnAlder.withAct(instanceId('plain_act'), blankAct('plain_act'))),
-    );
-
-    expect(screen.queryByRole('button', { name: 'Put beneath the act' })).toBeNull();
-  });
+    },
+  );
 });

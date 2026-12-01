@@ -18,7 +18,6 @@ export type ActionIcon =
   | 'swap'
   | 'ready'
   | 'defeat'
-  | 'beneathAct'
   | 'investigate'
   | 'move'
   | 'clue'

@@ -588,7 +588,6 @@ export const appTexts = {
     swapWith: 'Plätze tauschen mit {{name}}',
     engages: 'Verwickelt {{name}} in einen Kampf',
     defeat: 'Besiegen',
-    beneathAct: 'Unter den Akt legen',
     caption: {
       fight: 'Kämpfen',
       evade: 'Entkommen',
@@ -600,7 +599,6 @@ export const appTexts = {
       evaded: 'Abgehängt',
       swap: 'Tauschen',
       defeat: 'Besiegen',
-      beneathAct: 'Unter Akt',
     },
     close: 'Schließen',
     engagedWith: 'Im Kampf mit {{name}}',
