@@ -1,6 +1,7 @@
 import { expect, test } from '../fixtures/test';
 import type { Locator, Page } from '@playwright/test';
 import {
+  atticRevealedExport,
   cluesToShareExport,
   extraplanarVisionsExport,
   fogOnHallwayExport,
@@ -185,6 +186,17 @@ test('the Ghoul Priest exhausted in the Cellar, its token on its side in a grey 
 
   const cellar = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Cellar' });
   await expect(cellar.getByRole('img', { name: 'Ghoul Priest, exhausted' })).toBeVisible();
+});
+
+test('the Attic revealed, its Victory 1 a chip in its text box', async ({ page }) => {
+  await resumeImportedGame(
+    page,
+    'The Attic is revealed',
+    atticRevealedExport('The Attic is revealed'),
+  );
+
+  const attic = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Attic' });
+  await expect(attic.getByRole('img', { name: 'Victory 1' })).toBeVisible();
 });
 
 test('Obscuring Fog attached to the Hallway, named on a slip at the tile’s foot', async ({

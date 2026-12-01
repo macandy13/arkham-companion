@@ -360,6 +360,16 @@ function fogOnHallway(): PlayTable {
 }
 
 /**
+ * Like `houseOpenedExport`, but the Attic is revealed, by hand to keep the script short, so its
+ * text box shows the victory point it prints.
+ */
+export function atticRevealedExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  table.play({ type: 'RevealLocation', locationId: cardIn(table, GATHERING_CODES.attic) });
+  return exportOf(title, table, 'attic_revealed');
+}
+
+/**
  * Like `houseOpenedExport`, but the Parlor is revealed, by hand to keep the script short (act 2
  * reveals it), and Roland Banks spends their last action moving into it, so their turn row offers the
  * Parlor's Resign.

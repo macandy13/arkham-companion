@@ -522,16 +522,17 @@
 }
 
 /*
- * What the attached card changes on the location, a chip each at the slip's end (`HostChanges`):
- * small pills of the slip's own page and ink, each a glyph or two and a signed number.
+ * What the attached card changes on the location, a chip each at the slip's end (`HostChanges`),
+ * and the location's keywords under its printed actions: small pills of the page and ink they lie
+ * on, each a glyph or two and a number.
  */
-#map svg [data-part='attached'] [data-part='chips'] {
+#map svg [data-part='chips'] {
   display: flex;
   flex: none;
   gap: var(--card-slip-chip-gap);
 }
 
-#map svg [data-part='attached'] [data-part='chips'] > span {
+#map svg [data-part='chips'] > span {
   display: inline-flex;
   align-items: center;
   gap: var(--card-slip-chip-gap);
@@ -545,7 +546,7 @@
   line-height: 1;
 }
 
-#map svg [data-part='attached'] [data-part='chips'] [data-symbol] {
+#map svg [data-part='chips'] [data-symbol] {
   width: var(--card-slip-chip-size);
   height: var(--card-slip-chip-size);
   vertical-align: baseline;
@@ -609,6 +610,10 @@
 
 #map svg [data-part='chips'] [data-symbol='horror'] {
   --symbol: url('../tokens/glyphs/horror.svg');
+}
+
+#map svg [data-part='chips'] [data-symbol='victory'] {
+  --symbol: url('./icons/victory.svg');
 }
 
 #map svg [data-part='chips'] [data-symbol='resource'] {
@@ -856,7 +861,33 @@
   cursor: pointer;
 }
 
-/* The actions a location prints, in the card text box the enemy card shares (enemies.css). */
+/*
+ * The actions a location prints, in the card text box the enemy card shares (enemies.css), in the
+ * card's ink: the map's own text colour is the playmat's bone, which vanishes on the page.
+ */
+#map svg [data-card='location'] [data-part='text'] {
+  color: var(--color-face-ink);
+}
+
 #map svg [data-card='location'] [data-part='text'] > p {
   font-weight: bold;
+}
+
+/* Its keywords, centred under the actions, as chips larger than a slip's, in the text box's size. */
+#map svg [data-card='location'] [data-part='text'] > [data-part='chips'] {
+  justify-content: center;
+  font-weight: normal;
+}
+
+#map svg [data-card='location'] [data-part='text'] > [data-part='chips'] > span {
+  gap: var(--card-keyword-chip-gap);
+  height: var(--card-keyword-chip-height);
+  padding: 0 var(--card-keyword-chip-padding);
+  border-color: var(--color-face-type-plate-line);
+  font-size: var(--card-keyword-chip-size);
+}
+
+#map svg [data-card='location'] [data-part='text'] > [data-part='chips'] [data-symbol] {
+  width: var(--card-keyword-chip-size);
+  height: var(--card-keyword-chip-size);
 }
