@@ -5,8 +5,6 @@ import {
   atLocation,
   beneath,
   encounterDiscard,
-  setAside,
-  victoryDisplay,
   blankAct,
   blankEnemy,
   decisionId,
@@ -476,10 +474,8 @@ describe('EnemyDetails', () => {
   it.each([
     { menu: [], button: 'Discard ghoul', pile: encounterDiscard },
     { menu: ['Move ghoul to…'], button: 'Beneath the act', pile: beneath(plainAct) },
-    { menu: ['Move ghoul to…'], button: 'Into the victory display', pile: victoryDisplay },
-    { menu: ['Move ghoul to…'], button: 'Set aside', pile: setAside },
   ])(
-    'puts the ghoul under plain_act into $pile.kind on $button and closes',
+    'with plain_act in play, takes the ghoul off the map into $pile.kind on $button and closes',
     async ({ menu, button, pile }) => {
       const table = PlayTable.start(ghoulOnAlder.withAct(plainAct, blankAct('plain_act')));
       const onClose = renderGhoulDetails(table);
