@@ -56,6 +56,18 @@ const escapeTheDorms = instanceId('12110#1');
 const searchingForArmitage = instanceId('12111#1');
 const drHenryArmitage = instanceId('12115#1');
 const tank = investigatorId('tank');
+const seeker = investigatorId('seeker');
+/**
+ * Escape the Dorms advances the way its objective is met: the tank and the seeker reach
+ * Miskatonic Quad. Advancing it by hand while they are still in Your Friend's Room would leave
+ * the room in play (nobody may be at no location).
+ */
+const everyoneToTheQuad: Command[] = [tank, seeker].map((investigator) => ({
+  type: 'MoveInvestigator',
+  investigatorId: investigator,
+  to: miskatonicQuad,
+  ignoreConnections: true,
+}));
 /** The two Fire! copies act 3's search finds for 2 investigators, deck first. */
 const firstFire = '12129#1';
 const secondFire = '12129#2';
@@ -328,8 +340,7 @@ describe("Spreading Flames act 1, Where There's Smoke...", () => {
 
 describe('Spreading Flames act 2, Escape the Dorms', () => {
   const advanceToEscape: Command[] = [{ type: 'Advance', deck: 'act' }];
-  const advanceEscape: Command[] = [{ type: 'Advance', deck: 'act' }];
-  const seeker = investigatorId('seeker');
+  const advanceEscape: Command[] = everyoneToTheQuad;
   /** `investigator` walks to Miskatonic Quad from wherever they are. */
   const toTheQuad = (investigator: InvestigatorId): Command => ({
     type: 'MoveInvestigator',
@@ -401,14 +412,15 @@ describe('Spreading Flames act 2, Escape the Dorms', () => {
 });
 
 describe('Spreading Flames act 3, Searching for Dr. Armitage', () => {
-  const advanceToSearching: Command[] = [
-    { type: 'Advance', deck: 'act' },
-    { type: 'Advance', deck: 'act' },
-  ];
-  /** Act 3 advances, and the lead puts Dr. Henry Armitage under the tank's control. */
+  const advanceToSearching: Command[] = [{ type: 'Advance', deck: 'act' }, ...everyoneToTheQuad];
+  /**
+   * Act 3 advances, the lead puts Dr. Henry Armitage under the tank's control, and the Servant of
+   * Flame, spawning at Miskatonic Quad where both investigators stand, engages the tank.
+   */
   const advanceSearching: Command[] = [
     { type: 'Advance', deck: 'act' },
     answer(`pick:${searchingForArmitage}`, tank),
+    answer(`engage:${servantOfFlame}`, tank),
   ];
 
   it.each([
@@ -436,28 +448,27 @@ describe('Spreading Flames act 3, Searching for Dr. Armitage', () => {
     },
   );
 
+  /** Both investigators walk on to Orne Library. */
+  const toOrneLibrary: Command[] = [tank, seeker].map((investigator) => ({
+    type: 'MoveInvestigator',
+    investigatorId: investigator,
+    to: orneLibrary,
+    ignoreConnections: true,
+  }));
+
   it.each([
-    { at: 'Orne Library', location: orneLibrary, asked: [SEARCHING_FOR_ARMITAGE_DECISION] },
-    { at: 'Miskatonic Quad', location: miskatonicQuad, asked: [] },
+    { at: 'Orne Library', moves: toOrneLibrary, asked: [SEARCHING_FOR_ARMITAGE_DECISION] },
+    // Escape the Dorms advanced as both reached the Quad, so they already stand there.
+    { at: 'Miskatonic Quad', moves: [], asked: [] },
   ])(
     'asks as round 1 ends with both investigators and their 6 clues at $at: $asked',
-    ({ location, asked }) => {
+    ({ moves, asked }) => {
       const atSearching = stateAfter(
         ctx,
         startScenario(ctx, { playerCount: 2 }),
         ...advanceToSearching,
       );
-      const moved = stateAfter(
-        ctx,
-        atSearching,
-        ...[tank, investigatorId('seeker')].map((investigator): Command => ({
-          type: 'MoveInvestigator',
-          investigatorId: investigator,
-          to: location,
-          ignoreConnections: true,
-        })),
-        cluesFor(tank, 6),
-      );
+      const moved = stateAfter(ctx, atSearching, ...moves, cluesFor(tank, 6));
 
       const state = stateAfter(ctx, moved, ...playRoundOne);
 
@@ -465,7 +476,7 @@ describe('Spreading Flames act 3, Searching for Dr. Armitage', () => {
     },
   );
 
-  it('puts the Servant of Flame at Miskatonic Quad with 3 clues per investigator on the Quad', () => {
+  it('spawns the Servant of Flame at Miskatonic Quad, engaging the tank there, with 3 clues per investigator on the Quad', () => {
     const atSearching = stateAfter(
       ctx,
       startScenario(ctx, { playerCount: 2 }),
@@ -474,10 +485,7 @@ describe('Spreading Flames act 3, Searching for Dr. Armitage', () => {
 
     const state = stateAfter(ctx, atSearching, ...advanceSearching);
 
-    expect(state.cards[servantOfFlame]?.zone).toEqual({
-      kind: 'atLocation',
-      locationId: miskatonicQuad,
-    });
+    expect(state.cards[servantOfFlame]?.zone).toEqual({ kind: 'engaged', investigatorId: tank });
     expect(state.cards[miskatonicQuad]?.tokens.clue).toBe(6);
   });
 
@@ -549,17 +557,18 @@ describe('Spreading Flames agenda 2, Lit Up', () => {
 
 describe('Spreading Flames act 4, Blaze of Glory, and the resolutions', () => {
   /**
-   * Acts 1 to 3 advance without paying; act 3 puts Dr. Henry Armitage under the tank's control
-   * and the Servant of Flame at Miskatonic Quad, and the players cancel the two Fire! its search has the lead draw.
+   * Acts 1 and 3 advance without paying, act 2 as everyone reaches Miskatonic Quad; act 3 puts Dr. Henry Armitage under the tank's control
+   * and the Servant of Flame at Miskatonic Quad, engaged with the tank, and the players cancel the two Fire! its search has the lead draw.
    */
   function atBlazeOfGlory(): GameState {
     return stateAfter(
       ctx,
       startScenario(ctx, { playerCount: 2 }),
       { type: 'Advance', deck: 'act' },
-      { type: 'Advance', deck: 'act' },
+      ...everyoneToTheQuad,
       { type: 'Advance', deck: 'act' },
       answer(`pick:${searchingForArmitage}`, tank),
+      answer(`engage:${servantOfFlame}`, tank),
       cancelRevelation(firstFire),
       cancelRevelation(secondFire),
     );

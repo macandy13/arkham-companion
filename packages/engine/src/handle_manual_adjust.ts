@@ -39,7 +39,7 @@ export function handleMoveCard(ctx: EngineContext, state: GameState, cmd: MoveCa
   const card = requireCard(state.cards, cmd.cardId);
   // A player card discarded from the table goes back to its owner, out of the scenario's game.
   const to: Zone = cmd.to.kind === 'encounterDiscard' ? discardPileOf(ctx, card) : cmd.to;
-  if (limitReached(ctx, state, card.id, to)) return [];
+  if (limitReached(ctx, state, card.id, to) || strandsAnInvestigator(state, card, to)) return [];
   const moved = cardMoved(state, card, to, cmd.index);
   if (!leavesPlay(state, card, to)) return [moved];
   const attachments = cardsInZone(state, attachedTo(card.id)).flatMap((attachedId) =>
@@ -51,6 +51,22 @@ export function handleMoveCard(ctx: EngineContext, state: GameState, cmd: MoveCa
     : [];
   const left = [...attachments, ...clearTokensEvents(card), ...readied, moved];
   return [...left, ...engagementsOnceGrantsLeave(ctx, state, left)];
+}
+
+/**
+ * Whether moving `card` to `to` takes a location off the map while an active investigator stands
+ * at it. Such an effect is ignored (RR "Being at No Location", FAQ 2.5 §1.21: investigators must
+ * always be at a location): Escape the Dorms leaves Your Friend's Room in play while someone is
+ * still in it, as only "Advance by hand" can advance the act then.
+ */
+function strandsAnInvestigator(state: GameState, card: CardInstance, to: Zone): boolean {
+  return (
+    card.zone.kind === 'location' &&
+    to.kind !== 'location' &&
+    state.investigators.some(
+      ({ status, locationId }) => status === 'active' && locationId === card.id,
+    )
+  );
 }
 
 /** Whether moving `card` to `to` takes it out of play: to a deck or pile, set aside, out of the game or beneath a card. */
