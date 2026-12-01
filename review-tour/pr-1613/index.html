@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>#1613 review tour</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+:root {
+  --bg: #fbfbf9; --fg: #1d1f21; --muted: #6b6f73; --line: #e6e5e0; --soft: #f2f1ec;
+  --accent: #2f5d8a; --accent-fg: #ffffff; --ask: #fdf4dc; --ask-fg: #3d3115; --code-bg: #ffffff;
+  --add-bg: #e9f5ec; --add-mark: #2e7d47; --del-bg: #fbecea; --del-mark: #b0413a; --hl: #fff3c4;
+  --tok-key: #8a3ffc; --tok-str: #2e7d47; --tok-com: #8c9196; --tok-type: #2f5d8a; --ok: #2e7d47;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --radius: 8px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191b; --fg: #e8e8e6; --muted: #9a9ea3; --line: #2b2e31; --soft: #202326;
+    --accent: #8ab4e0; --accent-fg: #10161c; --ask: #2b2617; --ask-fg: #f0e3bd; --code-bg: #1c1f22;
+    --add-bg: #1d2e23; --add-mark: #7cc596; --del-bg: #33201f; --del-mark: #e48a83; --hl: #3a3420;
+    --tok-key: #c4a1ff; --tok-str: #8fd0a4; --tok-com: #7c8288; --tok-type: #8ab4e0; --ok: #7cc596;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font-body); -webkit-font-smoothing: antialiased; }
+main {
+  max-width: 720px; margin: 0 auto; display: grid; gap: 40px;
+  padding: 0 max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left));
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+code { font-family: var(--font-code); font-size: .88em; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+nav {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-left))); padding: 10px max(16px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+}
+nav .number { font-size: 14px; font-weight: 600; color: var(--muted); }
+nav ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+nav ol a {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--muted); background: var(--soft); font-size: 13px; font-weight: 600; text-decoration: none;
+}
+nav ol a.question { background: var(--ask); color: var(--ask-fg); }
+nav ol a.on { background: var(--accent); color: var(--accent-fg); }
+header { display: grid; gap: 12px; padding-top: 28px; }
+.kicker { font-size: 13px; color: var(--muted); }
+h1 { font-size: 28px; line-height: 1.2; font-weight: 650; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+.lead { display: grid; gap: 6px; }
+.lead h2 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.lead p { font-size: 18px; margin: 0; max-width: 60ch; }
+.entry { display: grid; gap: 6px; padding-top: 24px; border-top: 1px solid var(--line); }
+.entry h2 { font-size: 22px; line-height: 1.3; font-weight: 600; margin: 0; }
+.entry h2 a { color: var(--fg); text-decoration: none; }
+.entry h3 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 10px 0 0; }
+.entry p, .entry ul { margin: 0; max-width: 60ch; }
+.entry ul { padding-left: 20px; }
+.entry .links { display: flex; gap: 18px; margin-top: 10px; font-weight: 600; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin: 0; }
+.questions { background: var(--ask); color: var(--ask-fg); border-radius: var(--radius); padding: 18px 20px; display: grid; gap: 14px; }
+.questions h2 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin: 0; opacity: .75; }
+.questions ol { margin: 0; padding-left: 20px; display: grid; gap: 12px; }
+.questions p { margin: 0; font-size: 17px; }
+.questions .about { font-size: 13px; opacity: .75; }
+.questions a { color: inherit; font-size: 14px; font-weight: 500; }
+section.evidence { display: grid; gap: 14px; scroll-margin-top: 64px; }
+.evidence h2 { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.evidence ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; }
+.evidence li { display: grid; gap: 8px; padding-left: 28px; position: relative; }
+.evidence li::before { content: "✓"; position: absolute; left: 4px; color: var(--accent); font-weight: 600; }
+.evidence li > p { margin: 0; max-width: 62ch; }
+.evidence .test { font-size: 14px; color: var(--muted); }
+.example { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); overflow-x: auto; font: 13px/1.5 var(--font-code); font-variant-ligatures: none; }
+.usage { display: grid; gap: 4px; }
+.usage .when { margin: 4px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.example code { background: none; padding: 0; font-size: inherit; }
+.stop { display: grid; gap: 14px; scroll-margin-top: 64px; }
+.stop > header { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; padding: 0; }
+.stop-number {
+  grid-row: span 2; align-self: start; margin-top: 2px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--accent); color: var(--accent-fg); font-size: 13px; font-weight: 600;
+}
+.stop h2 { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.tag { font-size: 12px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.stop > p { margin: 0; max-width: 62ch; }
+figure { display: grid; gap: 8px; margin: 0; }
+.toggle { display: flex; flex-wrap: wrap; gap: 4px; }
+.segments { display: inline-flex; background: var(--soft); border-radius: 999px; padding: 3px; }
+.toggle button { font: 500 13px var(--font-body); color: var(--muted); background: transparent; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / 12%); }
+.frame { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--soft); }
+.frame img { display: block; width: 100%; height: auto; }
+.frame.phone { max-width: 280px; margin-inline: auto; }
+.frame .missing { padding: 24px; text-align: center; color: var(--muted); font-size: 14px; }
+.code { border: 1px solid var(--line); border-radius: var(--radius); background: var(--code-bg); overflow: hidden; }
+.code > header {
+  display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 8px 12px;
+  border-bottom: 1px solid var(--line); background: var(--soft); font-size: 13px; color: var(--muted);
+}
+.code .file { color: var(--fg); font-family: var(--font-code); font-size: 12.5px; overflow-wrap: anywhere; }
+.code > header a { margin-left: auto; }
+.code pre code { display: block; padding: 0; background: none; font-size: inherit; }
+.code pre { margin: 0; padding: 6px 0; font: 12.5px/1.6 var(--font-code); font-variant-ligatures: none; }
+.line { display: grid; grid-template-columns: 3.2em 1.4em minmax(0, 1fr); }
+.line .number { color: var(--muted); text-align: right; padding-right: .6em; user-select: none; opacity: .6; }
+.line .mark { color: var(--muted); user-select: none; }
+.line .text { padding: 0 12px 0 2ch; text-indent: -2ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.line.added { background: var(--add-bg); } .line.added .mark { color: var(--add-mark); }
+.line.removed { background: var(--del-bg); } .line.removed .mark { color: var(--del-mark); }
+.line.highlighted { background: var(--hl); }
+.line.gap .text { color: var(--muted); font-family: var(--font-body); font-size: 12px; }
+.k { color: var(--tok-key); } .s { color: var(--tok-str); } .c { color: var(--tok-com); font-style: italic; } .t { color: var(--tok-type); }
+.done { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.done p { margin: 0; color: var(--muted); }
+.done a { background: var(--accent); color: var(--accent-fg); border-radius: 999px; padding: 9px 20px; text-decoration: none; font-weight: 600; font-size: 15px; }
+details { border-top: 1px solid var(--line); padding-top: 16px; }
+summary { cursor: pointer; font-size: 15px; font-weight: 600; }
+details ul { padding-left: 20px; margin: 12px 0 0; display: grid; gap: 6px; font-size: 15px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Tour"><span class="number">#1613</span><ol><li><a href="#stop-1" data-stop="stop-1">1</a></li><li><a href="#stop-2" data-stop="stop-2">2</a></li><li><a href="#stop-3" data-stop="stop-3">3</a></li><li><a href="#stop-4" data-stop="stop-4">4</a></li><li><a class="evidence" href="#evidence" aria-label="How we know it works">✓</a></li></ol></nav>
+<header>
+<p class="kicker">feat(web) · M3.16d2 · as of 8f0d71c</p>
+<h1>A location's victory points as a chip in its text box</h1>
+<p class="meta"><span>4 stops</span><span>0 questions</span><span>65 of 160 changed lines on the tour</span></p>
+</header>
+<section class="lead"><h2>The problem</h2><p>The map didn't show which locations print victory points, and a printed action like Resign was nearly invisible on the tile.</p></section>
+<section class="lead"><h2>What changes</h2><p>A revealed location's text box shows Victory n as a chip under its printed actions, in the card's ink.</p></section>
+
+<section class="stop" id="stop-1">
+<header><span class="stop-number">1</span><span></span><h2>Victory on the location view</h2></header>
+<p>Only the revealed side prints victory, so only a revealed location's view carries it.</p>
+
+<div class="code"><header><span class="file">packages/engine/src/board_view.ts</span><span>+7 −1</span><a href="https://github.com/macandy13/arkham-companion/pull/1613/files#diff-69728c6085330bce46be6f42a0a7a56f5d7c0a8d6d4134613b9f161ab218ad21R280-R1605">Open in diff</a></header><pre><code><span class="line added"><span class="number">280</span><span class="mark">+</span><span class="text">        /**</span></span><span class="line added"><span class="number">281</span><span class="mark">+</span><span class="text"><span class="c">         * The victory points its revealed side prints (`CardStats.victory`), which the card draws</span></span></span><span class="line added"><span class="number">282</span><span class="mark">+</span><span class="text"><span class="c">         * as a keyword chip in its text box. Absent when it prints none.</span></span></span><span class="line added"><span class="number">283</span><span class="mark">+</span><span class="text"><span class="c">         */</span></span></span><span class="line added"><span class="number">284</span><span class="mark">+</span><span class="text">        victory?: number;</span></span><span class="line context"><span class="number">285</span><span class="mark"> </span><span class="text">      }</span></span><span class="line gap"><span class="number"></span><span class="mark">⋯</span><span class="text"></span></span><span class="line context"><span class="number">1600</span><span class="mark"> </span><span class="text">          shroud: effectiveValue(ctx, state, location, <span class="s">'shroud'</span>),</span></span><span class="line context"><span class="number">1601</span><span class="mark"> </span><span class="text">          printedClues: clues ?? <span class="t">NO_CLUES</span>,</span></span><span class="line context"><span class="number">1602</span><span class="mark"> </span><span class="text">          clueValue: resolveValue(clues ?? <span class="t">NO_CLUES</span>, state.meta.playerCount),</span></span><span class="line context"><span class="number">1603</span><span class="mark"> </span><span class="text">          ...listIfAny(<span class="s">'printedActions'</span>, printedActions(actions ?? [])),</span></span><span class="line added"><span class="number">1604</span><span class="mark">+</span><span class="text">          ...(victory === <span class="k">undefined</span> ? {} : { victory }),</span></span><span class="line context"><span class="number">1605</span><span class="mark"> </span><span class="text">        }</span></span></code></pre></div>
+</section>
+<section class="stop" id="stop-2">
+<header><span class="stop-number">2</span><span></span><h2>The text box</h2></header>
+<p>Printed actions as before, then a chips paragraph with the victory chip, read out as &quot;Victory 1&quot;.</p>
+
+<div class="code"><header><span class="file">apps/web/src/map/LocationTile.tsx</span><span>+23 −8</span><a href="https://github.com/macandy13/arkham-companion/pull/1613/files#diff-e85a8bf3a2d97ff958f6ff1c497dc1df58c8d6591525f378a413dd8eaae2892dR228-R456">Open in diff</a></header><pre><code><span class="line context"><span class="number">228</span><span class="mark"> </span><span class="text">      /&gt;</span></span><span class="line removed"><span class="number">229</span><span class="mark">−</span><span class="text">      {location.revealed &amp;&amp; location.printedActions &amp;&amp; (</span></span><span class="line removed"><span class="number">230</span><span class="mark">−</span><span class="text">        &lt;<span class="t">PrintedActions</span> actions={location.printedActions} /&gt;</span></span><span class="line added"><span class="number">229</span><span class="mark">+</span><span class="text">      {location.revealed &amp;&amp; (location.printedActions || location.victory !== <span class="k">undefined</span>) &amp;&amp; (</span></span><span class="line added"><span class="number">230</span><span class="mark">+</span><span class="text">        &lt;<span class="t">TextBox</span> actions={location.printedActions ?? []} victory={location.victory} /&gt;</span></span><span class="line context"><span class="number">231</span><span class="mark"> </span><span class="text">      )}</span></span><span class="line gap"><span class="number"></span><span class="mark">⋯</span><span class="text"></span></span><span class="line context"><span class="number">409</span><span class="mark"> </span><span class="text">/**</span></span><span class="line removed"><span class="number">410</span><span class="mark">−</span><span class="text"><span class="c"> * The action abilities the location prints (`LocationView.printedActions`), a line each in the</span></span></span><span class="line removed"><span class="number">411</span><span class="mark">−</span><span class="text"><span class="c"> * text box as on the printed card: the action symbol for each action it costs, or the free symbol,</span></span></span><span class="line removed"><span class="number">412</span><span class="mark">−</span><span class="text"><span class="c"> * then its name (&quot;Resign.&quot;). They show</span></span></span><span class="line removed"><span class="number">413</span><span class="mark">−</span><span class="text"><span class="c"> * whoever may take them; taking one is the location details' or the turn row's. HTML in a</span></span></span><span class="line removed"><span class="number">414</span><span class="mark">−</span><span class="text"><span class="c"> * `foreignObject`, like the enemy card's text, so a long line wraps.</span></span></span><span class="line added"><span class="number">410</span><span class="mark">+</span><span class="text"><span class="c"> * The location's text box: the action abilities it prints (`LocationView.printedActions`), a line</span></span></span><span class="line added"><span class="number">411</span><span class="mark">+</span><span class="text"><span class="c"> * each as on the printed card, the action symbol for each action it costs, or the free symbol,</span></span></span><span class="line added"><span class="number">412</span><span class="mark">+</span><span class="text"><span class="c"> * then its name (&quot;Resign.&quot;), and below them its keywords as chips (Victory n, the one location</span></span></span><span class="line added"><span class="number">413</span><span class="mark">+</span><span class="text"><span class="c"> * keyword the app tracks). The actions show whoever may take them; taking one is the location</span></span></span><span class="line added"><span class="number">414</span><span class="mark">+</span><span class="text"><span class="c"> * details' or the turn row's. HTML in a `foreignObject`, like the enemy card's text, so a long</span></span></span><span class="line added"><span class="number">415</span><span class="mark">+</span><span class="text"><span class="c"> * line wraps.</span></span></span><span class="line context"><span class="number">416</span><span class="mark"> </span><span class="text"><span class="c"> */</span></span></span><span class="line removed"><span class="number">416</span><span class="mark">−</span><span class="text"><span class="k">function</span> <span class="t">PrintedActions</span>({ actions }: { actions: <span class="k">readonly</span> <span class="t">PrintedActionView</span>[] }) {</span></span><span class="line added"><span class="number">417</span><span class="mark">+</span><span class="text"><span class="k">function</span> <span class="t">TextBox</span>({</span></span><span class="line added"><span class="number">418</span><span class="mark">+</span><span class="text">  actions,</span></span><span class="line added"><span class="number">419</span><span class="mark">+</span><span class="text">  victory,</span></span><span class="line added"><span class="number">420</span><span class="mark">+</span><span class="text">}: {</span></span><span class="line added"><span class="number">421</span><span class="mark">+</span><span class="text">  actions: <span class="k">readonly</span> <span class="t">PrintedActionView</span>[];</span></span><span class="line added"><span class="number">422</span><span class="mark">+</span><span class="text">  victory: number | <span class="k">undefined</span>;</span></span><span class="line added"><span class="number">423</span><span class="mark">+</span><span class="text">}) {</span></span><span class="line context"><span class="number">424</span><span class="mark"> </span><span class="text">  <span class="k">const</span> { t } = useTranslation();</span></span><span class="line context"><span class="number">425</span><span class="mark"> </span><span class="text">  <span class="k">return</span> (</span></span><span class="line context"><span class="number">426</span><span class="mark"> </span><span class="text">    &lt;foreignObject {...<span class="t">TEXT_BOX</span>}&gt;</span></span><span class="line context"><span class="number">427</span><span class="mark"> </span><span class="text">      &lt;div data-part=<span class="s">&quot;text&quot;</span>&gt;</span></span><span class="line context"><span class="number">428</span><span class="mark"> </span><span class="text">        {actions.map((action, index) =&gt; {</span></span><span class="line context"><span class="number">429</span><span class="mark"> </span><span class="text">          <span class="k">const</span> symbol = action.free ? <span class="s">'free'</span> : <span class="s">'action'</span>;</span></span><span class="line context"><span class="number">430</span><span class="mark"> </span><span class="text">          <span class="k">const</span> count = action.free ? 1 : (action.actions ?? 1);</span></span><span class="line context"><span class="number">431</span><span class="mark"> </span><span class="text">          <span class="k">return</span> (</span></span><span class="line context"><span class="number">432</span><span class="mark"> </span><span class="text">            &lt;p key={index}&gt;</span></span><span class="line context"><span class="number">433</span><span class="mark"> </span><span class="text">              {range(count).map((each) =&gt; (</span></span><span class="line context"><span class="number">434</span><span class="mark"> </span><span class="text">                &lt;span</span></span><span class="line context"><span class="number">435</span><span class="mark"> </span><span class="text">                  key={each}</span></span><span class="line context"><span class="number">436</span><span class="mark"> </span><span class="text">                  role=<span class="s">&quot;img&quot;</span></span></span><span class="line context"><span class="number">437</span><span class="mark"> </span><span class="text">                  aria-label={t(<span class="s">`symbol.${symbol}`</span>)}</span></span><span class="line context"><span class="number">438</span><span class="mark"> </span><span class="text">                  data-symbol={symbol}</span></span><span class="line context"><span class="number">439</span><span class="mark"> </span><span class="text">                /&gt;</span></span><span class="line context"><span class="number">440</span><span class="mark"> </span><span class="text">              ))}{<span class="s">' '</span>}</span></span><span class="line context"><span class="number">441</span><span class="mark"> </span><span class="text">              {t(<span class="s">'map.printedAction'</span>, { action: cardActionCaption(t, action) })}</span></span><span class="line context"><span class="number">442</span><span class="mark"> </span><span class="text">            &lt;/p&gt;</span></span><span class="line context"><span class="number">443</span><span class="mark"> </span><span class="text">          );</span></span><span class="line context"><span class="number">444</span><span class="mark"> </span><span class="text">        })}</span></span><span class="line added"><span class="number">445</span><span class="mark">+</span><span class="text">        {victory !== <span class="k">undefined</span> &amp;&amp; (</span></span><span class="line added"><span class="number">446</span><span class="mark">+</span><span class="text">          &lt;p data-part=<span class="s">&quot;chips&quot;</span>&gt;</span></span><span class="line added"><span class="number">447</span><span class="mark">+</span><span class="text">            &lt;span role=<span class="s">&quot;img&quot;</span> aria-label={t(<span class="s">'map.victory'</span>, { points: victory })}&gt;</span></span><span class="line added"><span class="number">448</span><span class="mark">+</span><span class="text">              &lt;span data-symbol=<span class="s">&quot;victory&quot;</span> /&gt;</span></span><span class="line added"><span class="number">449</span><span class="mark">+</span><span class="text">              {victory}</span></span><span class="line added"><span class="number">450</span><span class="mark">+</span><span class="text">            &lt;/span&gt;</span></span><span class="line added"><span class="number">451</span><span class="mark">+</span><span class="text">          &lt;/p&gt;</span></span><span class="line added"><span class="number">452</span><span class="mark">+</span><span class="text">        )}</span></span><span class="line context"><span class="number">453</span><span class="mark"> </span><span class="text">      &lt;/div&gt;</span></span><span class="line context"><span class="number">454</span><span class="mark"> </span><span class="text">    &lt;/foreignObject&gt;</span></span><span class="line context"><span class="number">455</span><span class="mark"> </span><span class="text">  );</span></span><span class="line context"><span class="number">456</span><span class="mark"> </span><span class="text">}</span></span></code></pre></div>
+</section>
+<section class="stop" id="stop-3">
+<header><span class="stop-number">3</span><span></span><h2>Ink and chip size</h2></header>
+<p>The text box in the card's ink; keyword chips sized to the printed actions, reusing the slips' chip styles.</p>
+
+<div class="code"><header><span class="file">apps/web/src/map/map.css</span><span>+37 −6</span><a href="https://github.com/macandy13/arkham-companion/pull/1613/files#diff-9b1275e75f002108d865cb6cae54fd3525908f7a7144b2ef7a3b1908a8dbfe26R858-R888">Open in diff</a></header><pre><code><span class="line context"><span class="number">858</span><span class="mark"> </span><span class="text"></span></span><span class="line removed"><span class="number">854</span><span class="mark">−</span><span class="text">/* The actions a location prints, in the card text box the enemy card shares (enemies.css). */</span></span><span class="line added"><span class="number">859</span><span class="mark">+</span><span class="text">/*</span></span><span class="line added"><span class="number">860</span><span class="mark">+</span><span class="text"> * The actions a location prints, in the card text box the enemy card shares (enemies.css), in the</span></span><span class="line added"><span class="number">861</span><span class="mark">+</span><span class="text"> * card's ink: the map's own text colour is the playmat's bone, which vanishes on the page.</span></span><span class="line added"><span class="number">862</span><span class="mark">+</span><span class="text"> */</span></span><span class="line added"><span class="number">863</span><span class="mark">+</span><span class="text">#map svg [data-card='location'] [data-part='text'] {</span></span><span class="line added"><span class="number">864</span><span class="mark">+</span><span class="text">  color: var(--color-face-ink);</span></span><span class="line added"><span class="number">865</span><span class="mark">+</span><span class="text">}</span></span><span class="line added"><span class="number">866</span><span class="mark">+</span><span class="text"></span></span><span class="line context"><span class="number">867</span><span class="mark"> </span><span class="text">#map svg [data-card='location'] [data-part='text'] &gt; p {</span></span><span class="line context"><span class="number">868</span><span class="mark"> </span><span class="text">  font-weight: bold;</span></span><span class="line context"><span class="number">869</span><span class="mark"> </span><span class="text">}</span></span><span class="line added"><span class="number">870</span><span class="mark">+</span><span class="text"></span></span><span class="line added"><span class="number">871</span><span class="mark">+</span><span class="text">/* Its keywords, centred under the actions, as chips larger than a slip's, in the text box's size. */</span></span><span class="line added"><span class="number">872</span><span class="mark">+</span><span class="text">#map svg [data-card='location'] [data-part='text'] &gt; [data-part='chips'] {</span></span><span class="line added"><span class="number">873</span><span class="mark">+</span><span class="text">  justify-content: center;</span></span><span class="line added"><span class="number">874</span><span class="mark">+</span><span class="text">  font-weight: normal;</span></span><span class="line added"><span class="number">875</span><span class="mark">+</span><span class="text">}</span></span><span class="line added"><span class="number">876</span><span class="mark">+</span><span class="text"></span></span><span class="line added"><span class="number">877</span><span class="mark">+</span><span class="text">#map svg [data-card='location'] [data-part='text'] &gt; [data-part='chips'] &gt; span {</span></span><span class="line added"><span class="number">878</span><span class="mark">+</span><span class="text">  gap: var(--card-keyword-chip-gap);</span></span><span class="line added"><span class="number">879</span><span class="mark">+</span><span class="text">  height: var(--card-keyword-chip-height);</span></span><span class="line added"><span class="number">880</span><span class="mark">+</span><span class="text">  padding: 0 var(--card-keyword-chip-padding);</span></span><span class="line added"><span class="number">881</span><span class="mark">+</span><span class="text">  border-color: var(--color-face-type-plate-line);</span></span><span class="line added"><span class="number">882</span><span class="mark">+</span><span class="text">  font-size: var(--card-keyword-chip-size);</span></span><span class="line added"><span class="number">883</span><span class="mark">+</span><span class="text">}</span></span><span class="line added"><span class="number">884</span><span class="mark">+</span><span class="text"></span></span><span class="line added"><span class="number">885</span><span class="mark">+</span><span class="text">#map svg [data-card='location'] [data-part='text'] &gt; [data-part='chips'] [data-symbol] {</span></span><span class="line added"><span class="number">886</span><span class="mark">+</span><span class="text">  width: var(--card-keyword-chip-size);</span></span><span class="line added"><span class="number">887</span><span class="mark">+</span><span class="text">  height: var(--card-keyword-chip-size);</span></span><span class="line added"><span class="number">888</span><span class="mark">+</span><span class="text">}</span></span></code></pre></div>
+</section>
+<section class="stop" id="stop-4">
+<header><span class="stop-number">4</span><span></span><h2>The Attic revealed</h2></header>
+<p>The Attic's text box with its Victory 1 chip.</p>
+<figure data-variants="[{&quot;device&quot;:&quot;desktop&quot;,&quot;changed&quot;:true,&quot;after&quot;:&quot;https://raw.githubusercontent.com/macandy13/arkham-companion/8f0d71c00f5b8a558f28f4c09d0b1cb0c1a835b0/apps/web/e2e/__screenshots__/screenshot/shots/game_screen.spec.ts/the-Attic-revealed-its-Victory-1-a-chip-in-its-text-box.png&quot;},{&quot;device&quot;:&quot;phone&quot;,&quot;changed&quot;:true,&quot;after&quot;:&quot;https://raw.githubusercontent.com/macandy13/arkham-companion/8f0d71c00f5b8a558f28f4c09d0b1cb0c1a835b0/apps/web/e2e/__screenshots__/screenshot-phone/shots/game_screen.spec.ts/the-Attic-revealed-its-Victory-1-a-chip-in-its-text-box.png&quot;}]"><div class="toggle"><span class="segments"><button type="button" name="when" value="before">Before</button><button type="button" name="when" value="after">After</button></span><span class="segments"><button type="button" name="device" value="desktop">Desktop</button><button type="button" name="device" value="phone">Phone</button></span></div><div class="frame"></div></figure>
+
+</section>
+<section class="evidence" id="evidence"><h2>How we know it works</h2><ul><li><p>A revealed location's view carries its victory points; an unrevealed one's doesn't.</p><p class="test">Checked by <code>packages/engine/src/board_view.test.ts:514</code></p></li><li><p>The tile shows the victory chip under its Resign, read out as Victory 1.</p><p class="test">Checked by <code>apps/web/src/map/MapBoard.test.tsx:196</code></p></li></ul></section>
+<section class="done"><p>That's the whole change.</p><a href="https://github.com/macandy13/arkham-companion/pull/1613/files">Review on GitHub</a></section>
+<details><summary>Not on the tour</summary><ul><li>A laurel icon, chip size tokens, English and German labels, a saved game with the Attic revealed for the screenshot.</li></ul></details>
+</main>
+<script>
+document.querySelectorAll('figure[data-variants]').forEach((figure) => {
+  const variants = JSON.parse(figure.dataset.variants);
+  const state = { when: 'after', device: variants[0].device };
+  const frame = figure.querySelector('.frame');
+  const show = () => {
+    const variant = variants.find((v) => v.device === state.device);
+    const src = variant[state.when];
+    frame.classList.toggle('phone', state.device === 'phone');
+    frame.innerHTML = src
+      ? '<img alt="' + state.device + ', ' + state.when + '" src="' + src + '">'
+      : '<p class="missing">' + (state.when === 'before' ? 'New in this PR' : 'Removed in this PR') + '</p>';
+    figure.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === state.when || b.value === state.device)));
+  };
+  figure.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    state[b.name] = b.value;
+    show();
+  }));
+  show();
+});
+const dots = [...document.querySelectorAll('nav a[data-stop]')];
+const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+  if (entry.isIntersecting) dots.forEach((d) => d.classList.toggle('on', d.dataset.stop === entry.target.id));
+}), { rootMargin: '-40% 0px -55% 0px' });
+document.querySelectorAll('.stop').forEach((stop) => seen.observe(stop));
+</script>
+</body>
+</html>
