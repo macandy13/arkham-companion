@@ -101,7 +101,12 @@ const INVESTIGATORS: readonly InvestigatorCard[] = [rolandBanks, daisyWalker, we
  */
 const FIGHTER_COMBAT = 4;
 
-/** The most investigators a scenario seats (product.md "What it plays": 1–4). */
+/**
+ * The fewest and most investigators a run seats. A scenario takes 1–4 (product.md "What it
+ * plays"), but solo play is the hardest way to play it: a lone investigator holds both the clues
+ * and the fight, so the tester always seats at least two, as most groups do.
+ */
+const MIN_SEATS = 2;
 const MAX_SEATS = 4;
 
 /**
@@ -170,7 +175,7 @@ export function seatedInvestigator(
 }
 
 /**
- * `games` runs drawn from `seed`: each picks a scenario, a difficulty by its share (`DIFFICULTY_SHARES`), one to `MAX_SEATS` seats,
+ * `games` runs drawn from `seed`: each picks a scenario, a difficulty by its share (`DIFFICULTY_SHARES`), `MIN_SEATS` to `MAX_SEATS` seats,
  * each a real investigator not yet seated or, as often, a blank one with random stats
  * (`blankInvestigator`), at least one of them a fighter (`withFighter`), one of `styles` by its share (`PLAY_STYLES`) and its two seeds. The same seed gives the same runs, so a
  * night's runs are named by their seed.
@@ -196,7 +201,10 @@ export function runsFrom(
       DIFFICULTIES[
         random.pickWeighted(DIFFICULTIES.map((difficulty) => DIFFICULTY_SHARES[difficulty]))
       ]!;
-    const seats = withFighter(Array.from({ length: 1 + random.below(MAX_SEATS) }, seat), blanks);
+    const seats = withFighter(
+      Array.from({ length: random.between(MIN_SEATS, MAX_SEATS) }, seat),
+      blanks,
+    );
     return {
       scenario,
       difficulty,

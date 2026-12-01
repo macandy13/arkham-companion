@@ -39,13 +39,13 @@ describe('the runs of a seed', () => {
     expect(runsFrom(7, 3)).toEqual(runsFrom(7, 3));
   });
 
-  it('seats one to four different investigators in each run', () => {
+  it('seats two to four different investigators in each run, never one alone', () => {
     const runs = runsFrom(7, 20);
 
     expect(runs.map(({ seats }) => new Set(seats).size)).toEqual(
       runs.map(({ seats }) => seats.length),
     );
-    expect(runs.every(({ seats }) => seats.length >= 1 && seats.length <= 4)).toBe(true);
+    expect(runs.every(({ seats }) => seats.length >= 2 && seats.length <= 4)).toBe(true);
   });
 
   it('seats real and blank investigators, each blank one with its stats in the run', () => {
