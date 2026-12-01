@@ -46,20 +46,25 @@ import {
  * extra encounter draws, resigning) at `rareShare` of those. `realistic` plays like a group and
  * reaches the late acts, agendas and resolutions, taking an odd branch now and then; `wild` plays
  * every other step at random, rare steps a quarter of those, for the edge cases people seldom
- * reach. `share` is how often a night's mix picks the style (`runsFrom`), in percent. Players
- * adjust the board seldom: when rare steps came up as often as actions, extra encounter draws and
- * damage defeated the group within a few rounds, and undo took back half the game.
+ * reach. `shortcut` plays like `realistic` but advances an act whose objective the bots can't
+ * meet by hand (`objectiveByHand`, as players do with the app's "Advance by hand"), so the late
+ * acts' reverse sides and the resolutions behind them get tested: the bots never defeat The
+ * Midnight Masks' cultists or reach the Brethren of Ash's objectives. `share` is how often a
+ * night's mix picks the style (`runsFrom`), in percent. Players adjust the board seldom: when
+ * rare steps came up as often as actions, extra encounter draws and damage defeated the group
+ * within a few rounds, and undo took back half the game.
  */
 export const PLAY_STYLES = {
-  realistic: { randomness: 0.02, rareShare: 1 / 100, share: 80 },
-  wild: { randomness: 0.5, rareShare: 1 / 4, share: 20 },
+  realistic: { randomness: 0.02, rareShare: 1 / 100, share: 60, objectivesByHand: false },
+  shortcut: { randomness: 0.02, rareShare: 1 / 100, share: 20, objectivesByHand: true },
+  wild: { randomness: 0.5, rareShare: 1 / 4, share: 20, objectivesByHand: false },
 } as const;
 
 /** One of `PLAY_STYLES`. */
 export type PlayStyle = keyof typeof PLAY_STYLES;
 
 /** Every `PlayStyle`, in the order summaries list them. */
-export const PLAY_STYLE_NAMES: readonly PlayStyle[] = ['realistic', 'wild'];
+export const PLAY_STYLE_NAMES: readonly PlayStyle[] = ['realistic', 'shortcut', 'wild'];
 
 /**
  * One game the tester plays: the scenario, its difficulty, the investigators by printed name in

@@ -1,5 +1,6 @@
 import { assertNever } from '@arkham/util';
 import {
+  advanceAct,
   byId,
   byName,
   encounterDraw,
@@ -50,6 +51,8 @@ export type StepPicker = (table: PlayTable, random: SeededRandom) => Step;
 export type Step =
   | { readonly verb: 'nextPhase' | 'resolveEnemyAttacks' | 'spendCluesToAdvanceAct' | 'undo' }
   | { readonly verb: 'placeDoom' }
+  /** The app's "Advance by hand" on the act: its objective counts as met (`shortcut` style). */
+  | { readonly verb: 'advanceActByHand' }
   | { readonly verb: InvestigatorVerb; readonly investigator: CardName }
   | { readonly verb: 'moveTo'; readonly investigator: CardName; readonly location: InstanceId }
   | { readonly verb: EnemyVerb; readonly investigator: CardName; readonly enemy: InstanceId }
@@ -130,6 +133,7 @@ const BASIC_ACTION_OF: Record<Step['verb'], BasicAction | undefined> = {
   spendCluesToAdvanceAct: undefined,
   undo: undefined,
   placeDoom: undefined,
+  advanceActByHand: undefined,
   startTurn: undefined,
   endTurn: undefined,
   drawEncounterCard: undefined,
@@ -192,6 +196,9 @@ function playVerb(table: PlayTable, step: Step): void {
       return;
     case 'placeDoom':
       table.placeDoom(1);
+      return;
+    case 'advanceActByHand':
+      table.play(advanceAct());
       return;
     case 'investigate':
       table.investigate(byName(step.investigator), { result: 'open' });

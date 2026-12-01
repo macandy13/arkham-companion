@@ -1,4 +1,4 @@
-import { allConnections, sameEdge } from './board';
+import { allConnections, isLocationInPlay, sameEdge } from './board';
 import type { InstanceId } from './ids';
 import { defeatCause, statValue, findInvestigator } from './investigators';
 import { INVESTIGATOR_STATS, type GameState } from './state';
@@ -9,7 +9,8 @@ import { zoneKey } from './zone';
  * every card is in exactly one zone and listed exactly once in that zone's
  * order, no order list is empty or names an unknown card, no token count is
  * negative, every connection (of any map) joins two known cards and appears only once,
- * every investigator is consistent (see `investigatorErrors`), pending decisions are
+ * every investigator is consistent (see `investigatorErrors`; an active one stands at a location
+ * in play), pending decisions are
  * well-formed, every investigator has taken at most one turn this round and
  * the turn in progress (investigation phase only) belongs to an active
  * investigator who has not had theirs yet.
@@ -129,6 +130,12 @@ function investigatorErrors(state: GameState): string[] {
       errors.push(`investigator ${inv.id} has ${inv.actionsRemaining} actions remaining`);
     if (inv.locationId !== undefined && !state.cards[inv.locationId])
       errors.push(`investigator ${inv.id} is at unknown card ${inv.locationId}`);
+    else if (
+      inv.status === 'active' &&
+      inv.locationId !== undefined &&
+      !isLocationInPlay(state, inv.locationId)
+    )
+      errors.push(`investigator ${inv.id} is at ${inv.locationId}, which is no location in play`);
     if (inv.status === 'active' && defeatCause(inv) !== undefined)
       errors.push(`investigator ${inv.id} is active but has no health or sanity left`);
   }

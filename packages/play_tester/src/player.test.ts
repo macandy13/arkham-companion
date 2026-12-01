@@ -1,17 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { range } from '@arkham/util';
 import {
+  blankAct,
   blankLocation,
   cardName,
   instanceId,
   investigatorId,
   newGame,
   PlayTable,
+  fixed,
   resignAction,
+  type CardStats,
 } from '@arkham/engine';
 import { DeckBot } from './deck_bot';
 import { playerCard } from './player_cards';
-import { playerStep, randomStep } from './player';
+import { objectiveByHand, playerStep, randomStep } from './player';
+import { playStep } from './steps';
 import { PLAY_STYLE_NAMES, SeededRandom } from './run';
 
 const alice = investigatorId('alice');
@@ -94,5 +98,58 @@ describe('a random step', () => {
 
   it("resigns more often with a wild run's rare share (1 in 4) than with a realistic run's (1 in 100)", () => {
     expect(resignsIn200(1 / 4)).toBeGreaterThan(resignsIn200(1 / 100));
+  });
+});
+
+describe('the shortcut style', () => {
+  /** Alice in a study, the act `act` current and Next Act after it, in round 1. */
+  const tableWithAct = (act: CardStats) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withAct(instanceId('current_act'), act)
+        .withAct(instanceId('next_act'), blankAct('next_act', { name: 'Next Act' }))
+        .withInvestigator(alice, { locationId: study })
+        .withTurnOf(alice),
+    );
+  /** Ends rounds until `round` and starts Alice's turn in it. */
+  const playOnTo = (table: PlayTable, round: number) => {
+    for (let next = table.board.round + 1; next <= round; next++) {
+      table.endTurn(alice);
+      while (table.board.phase !== 'investigation' || table.board.round < next) table.nextPhase();
+      table.startTurn(alice);
+    }
+  };
+  const objective = blankAct('hunt', { name: 'Hunt the Ghoul' });
+
+  it('advances an act no clues advance by hand once it has been current for 2 rounds', () => {
+    const table = tableWithAct(objective);
+    playOnTo(table, 2);
+    expect(objectiveByHand(table)).toBe(false);
+    playOnTo(table, 3);
+
+    const step = playerStep('shortcut', table, new SeededRandom(7), new DeckBot(new Map()));
+    playStep(table, step);
+
+    expect(step).toEqual({ verb: 'advanceActByHand' });
+    expect(table.board.act?.name).toBe('Next Act');
+  });
+
+  it('leaves an act the investigators advance by their clues to them', () => {
+    const table = tableWithAct(
+      blankAct('search', { advance: { kind: 'spendClues', clues: fixed(2) } }),
+    );
+    playOnTo(table, 3);
+
+    expect(objectiveByHand(table)).toBe(false);
+  });
+
+  it('is never taken by a realistic run', () => {
+    const table = tableWithAct(objective);
+    playOnTo(table, 3);
+
+    expect(playerStep('realistic', table, new SeededRandom(7), new DeckBot(new Map()))).not.toEqual(
+      { verb: 'advanceActByHand' },
+    );
   });
 });
