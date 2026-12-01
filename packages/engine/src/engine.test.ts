@@ -421,6 +421,18 @@ describe('MoveCard out of play', () => {
     expect(state.cards[fire]?.zone).toEqual({ kind: 'encounterDiscard' });
   });
 
+  it('leaves the hall in play while Alice stands in it, as nobody may be at no location', () => {
+    const aliceInHall = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall });
+    const { state } = run(aliceInHall.context(), [
+      aliceInHall.startCommand(),
+      { type: 'MoveCard', cardId: hall, to: { kind: 'outOfGame' } },
+    ]);
+
+    expect(state.cards[hall]?.zone.kind).toBe('location');
+  });
+
   it('sets the ghoul aside without its damage', () => {
     const { state } = run(context, [
       table.startCommand(),

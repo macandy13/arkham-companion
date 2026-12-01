@@ -141,7 +141,11 @@ const ORACLES: readonly Oracle[] = [
       const asked = after.decisions.some(
         ({ prompt, about }) => prompt === 'decision.advanceAgenda' && about === before.agenda?.name,
       );
+      // A forced ability on the placed doom (Wild Flames' "draw a Fire!") resolves before the
+      // check, which then still waits as the next step.
+      const checked = after.step !== 'checkDoomThreshold';
       return atCheck >= threshold &&
+        checked &&
         after.agenda?.id === before.agenda?.id &&
         !asked &&
         !after.ended

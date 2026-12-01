@@ -40,6 +40,7 @@
   Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › engages alice when the enemy arrives at her location`](../../packages/engine/src/enemies.test.ts#L717)
   - With several investigators present, [prey](prey.md) decides, then the lead investigator.
     Test: [`packages/engine/src/enemies.test.ts › MoveEnemy › asks the players whom it engages when two investigators are there`](../../packages/engine/src/enemies.test.ts#L648)
+    Test: [`packages/scenarios/src/spreading_flames/spreading_flames.test.ts › Spreading Flames act 3, Searching for Dr. Armitage › spawns the Servant of Flame at Miskatonic Quad, engaging the tank there, with 3 clues per investigator on the Quad`](../../packages/scenarios/src/spreading_flames/spreading_flames.test.ts#L476)
   - There is no limit on enemies engaged with one investigator.
 - Engaging an enemy and being engaged by it are the same ([engage action](https://arkhamdb.com/rules#Engage_Action)), so "after [this enemy] engages you" (Rogue Gangster) fires however the engagement came about: spawning engaged, a move by either side, the engage action or a card's "engages you".
   Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an engagement or a clue discovery › deals alice 1 horror when the lurker $name`](../../packages/engine/src/triggers.test.ts#L909)
@@ -65,7 +66,7 @@
   - When the investigator and the enemy already share a location, nothing happens.
     Test: [`packages/engine/src/enemies.test.ts › SwapPlaces › changes nothing when alice and the ghoul share the hall`](../../packages/engine/src/enemies.test.ts#L949)
   - The app offers the swap only for a non-Elite enemy at another location; whether it is within 2 connections, or at a revealed location, is for the players to judge.
-    Test: [`packages/engine/src/board_view.test.ts › enemy actions › card effects: $name`](../../packages/engine/src/board_view.test.ts#L2038)
+    Test: [`packages/engine/src/board_view.test.ts › enemy actions › card effects: $name`](../../packages/engine/src/board_view.test.ts#L2006)
 - A card that says an enemy "engages you" puts it in your threat area even from another location: it ends up at your location without moving, so no connection is needed and nothing that triggers on a move fires (our reading of [Enemy Engagement](https://arkhamdb.com/rules#Enemy_Engagement); a card that means a move says "moves to … and engages you"). It works on exhausted and aloof enemies too.
   Test: [`packages/engine/src/enemy_effects.test.ts › a card effect that makes an enemy engage you › engages alice with the ghoul that starts $ghoulStarts`](../../packages/engine/src/enemy_effects.test.ts#L276)
   - An enemy already engaged with you stays as it is; one engaged with another investigator leaves their threat area for yours ([Engage Action](https://arkhamdb.com/rules#Engage_Action)).
@@ -75,7 +76,8 @@
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › $name`](../../packages/engine/src/enemies.test.ts#L121)
   Test: [`packages/engine/src/skill_tests.test.ts › Fight › rejects attacking an aloof enemy nobody is engaged with`](../../packages/engine/src/skill_tests.test.ts#L464)
   Test: [`packages/engine/src/skill_tests.test.ts › Evade › rejects an aloof enemy at the location that nobody is engaged with`](../../packages/engine/src/skill_tests.test.ts#L733)
-- [Being at no location](https://arkhamdb.com/rules#Being_at_No_Location): enemies and investigators must always be at a location, and effects that would remove them from one are ignored, unless game text explicitly says otherwise (FAQ §1.21). The engine's invariants report an active investigator at a location out of play.
+- [Being at no location](https://arkhamdb.com/rules#Being_at_No_Location): enemies and investigators must always be at a location, and effects that would remove them from one are ignored, unless game text explicitly says otherwise (FAQ §1.21). The engine's invariants report an active investigator at a location out of play, and a card effect that would take a location off the map while an active investigator stands at it is ignored (Escape the Dorms keeps Your Friend's Room then). Only investigators are guarded so far: the scenarios that remove a location discard its enemies first.
+  Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › leaves the hall in play while Alice stands in it, as nobody may be at no location`](../../packages/engine/src/engine.test.ts#L424)
   Test: [`packages/engine/src/invariants.test.ts › the invariants of an investigator › break for an active investigator at a location no longer in play`](../../packages/engine/src/invariants.test.ts#L35)
   - A defeated or resigned investigator has left the scenario and stands nowhere ([Elimination](https://arkhamdb.com/rules#Elimination)).
     Test: [`packages/engine/src/invariants.test.ts › the invariants of an investigator › hold for a defeated investigator, who stands nowhere in the game any more`](../../packages/engine/src/invariants.test.ts#L41)

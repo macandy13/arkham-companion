@@ -1,21 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import {
   afterEngaging,
+  afterTokensPlaced,
   atEndOfPhase,
   blankAct,
   blankAgenda,
   blankEnemy,
   blankLocation,
+  blankTreachery,
   eachInvestigator,
   direct,
+  drawFromEncounterDiscard,
   engagedWith,
   fixed,
   instanceId,
   investigatorId,
+  lead,
   loseResources,
   newGame,
   PlayTable,
   takeDamage,
+  whenRevealed,
 } from '@arkham/engine';
 import { brokenRule } from './oracles';
 
@@ -208,6 +213,37 @@ describe('advancing the agenda', () => {
       oracle: { id: 'doomThreshold', rules: 'agenda-and-doom.md' },
       message: 'first_agenda did not advance with 1 doom in play against its threshold 1',
     });
+  });
+
+  it('waits for the doom check while a forced ability on the placed doom draws a treachery first', () => {
+    // "Forced – After doom is placed on this agenda: the lead draws a Fire! from the discard."
+    const burningAgenda = blankAgenda('burning_agenda', fixed(1), {
+      abilities: [afterTokensPlaced('doom', drawFromEncounterDiscard({ name: 'Fire!' }, lead()))],
+    });
+    /** "Revelation – Take 1 damage." */
+    const fire = blankTreachery('fire', {
+      name: 'Fire!',
+      abilities: [whenRevealed(direct(takeDamage(1)))],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withAgenda(instanceId('burning_agenda'), burningAgenda)
+        // A card in the deck, so the deck isn't refilled from the discard as the game starts.
+        .withCard(instanceId('deck_card'), blankTreachery('deck_card'), { kind: 'encounterDeck' })
+        .withCard(instanceId('fire'), fire, { kind: 'encounterDiscard' }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.endTurn(alice);
+    table.nextPhase();
+    table.nextPhase();
+    const upkeep = table.board;
+    table.nextPhase();
+
+    expect(table.board.step).toBe('checkDoomThreshold');
+    expect(brokenRule(upkeep, table.board, next)).toBeUndefined();
   });
 
   it('catches doom placed by hand that advances the agenda', () => {
