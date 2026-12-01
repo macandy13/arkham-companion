@@ -409,9 +409,10 @@ const PER_INVESTIGATOR_SIZE = 12;
 /**
  * The location's text box: the action abilities it prints (`LocationView.printedActions`), a line
  * each as on the printed card, the action symbol for each action it costs, or the free symbol,
- * then its name ("Resign."), and below them its keywords as chips (`Keywords`). The actions show
- * whoever may take them; taking one is the location details' or the turn row's. HTML in a
- * `foreignObject`, like the enemy card's text, so a long line wraps.
+ * then its name ("Resign."), and below them its keywords as chips (Victory n, the one location
+ * keyword the app tracks). The actions show whoever may take them; taking one is the location
+ * details' or the turn row's. HTML in a `foreignObject`, like the enemy card's text, so a long
+ * line wraps.
  */
 function TextBox({
   actions,
