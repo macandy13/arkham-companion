@@ -414,6 +414,22 @@ export function ghoulPriestInCellarExport(title: string): Buffer {
 }
 
 /**
+ * Like `ghoulPriestInCellarExport`, with the Ghoul Priest exhausted, given by hand, so its token
+ * lies on its side in a grey ring.
+ */
+export function ghoulPriestExhaustedExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  const ghoulPriest = cardIn(table, GATHERING_CODES.ghoulPriest);
+  table.play({
+    type: 'SpawnEnemy',
+    enemyId: ghoulPriest,
+    at: cardIn(table, GATHERING_CODES.cellar),
+  });
+  table.play({ type: 'ExhaustEnemy', enemyId: ghoulPriest });
+  return exportOf(title, table, 'ghoul_priest_exhausted');
+}
+
+/**
  * Like `houseOpenedExport`, with Roland Banks hurt: 3 damage and 1 horror, given by hand, so his
  * health and sanity show what is left with some pips greyed.
  */

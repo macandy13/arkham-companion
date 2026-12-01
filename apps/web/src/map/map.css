@@ -387,6 +387,11 @@
   fill: var(--color-card-text);
 }
 
+/* An exhausted enemy's ring turns grey, so it reads apart from a ready one at a glance. */
+#map svg [data-enemy][data-exhausted] > circle {
+  stroke: var(--color-enemy-exhausted);
+}
+
 /* An exhausted enemy's initial lies on its side, like the exhausted card turned sideways. */
 #map svg [data-enemy][data-exhausted] > text {
   transform: rotate(90deg);
