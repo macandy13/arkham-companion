@@ -135,13 +135,22 @@ describe('the shortcut style', () => {
     expect(table.board.act?.name).toBe('Next Act');
   });
 
-  it('leaves an act the investigators advance by their clues to them', () => {
-    const table = tableWithAct(
-      blankAct('search', { advance: { kind: 'spendClues', clues: fixed(2) } }),
-    );
+  it.each([
+    {
+      act: 'one the investigators advance by spending clues',
+      advance: { kind: 'spendClues', clues: fixed(2) },
+      byHand: false,
+    },
+    {
+      act: 'one that wants clues on itself',
+      advance: { kind: 'cluesOnSelf', clues: fixed(2) },
+      byHand: true,
+    },
+  ] as const)('in its third round advances $act by hand: $byHand', ({ advance, byHand }) => {
+    const table = tableWithAct(blankAct('search', { advance }));
     playOnTo(table, 3);
 
-    expect(objectiveByHand(table)).toBe(false);
+    expect(objectiveByHand(table)).toBe(byHand);
   });
 
   it('is never taken by a realistic run', () => {

@@ -1,14 +1,16 @@
-import type {
-  CardDb,
-  CardInstance,
-  CardStats,
-  Difficulty,
-  InstanceId,
-  ScenarioId,
+import {
+  campaign,
+  type CardDb,
+  type CardInstance,
+  type CardStats,
+  type Difficulty,
+  type InstanceId,
+  type ResolutionId,
+  type ScenarioId,
 } from '@arkham/engine';
 import { addCount, assertNever, groupBy, sum, unique } from '@arkham/util';
 import type { RunResult } from './play_run';
-import { scenarioContext } from './run';
+import { scenarioContext, type Run } from './run';
 import { byCountDescending } from './summary';
 
 /**
@@ -22,7 +24,7 @@ export interface GameStatistics {
   readonly outcome: string;
   readonly rounds: number;
   /** Every resolution the scenario has (`R1`, `R2`, …), to tell which no game reached. */
-  readonly resolutions: readonly string[];
+  readonly resolutions: readonly ResolutionId[];
   /** The encounter deck as the scenario set it up, one name per copy. */
   readonly deck: readonly string[];
   /** The encounter cards drawn, in order. */
@@ -78,13 +80,19 @@ export function gameStatistics(
     difficulty: run.difficulty,
     outcome: outcome(result),
     rounds: result.rounds,
-    resolutions: Object.keys(scenarioContext(run).scenario.resolutions?.byId ?? {}),
+    resolutions: resolutionsOf(run),
     deck: setUp.filter(({ zone }) => zone.kind === 'encounterDeck').map(({ id }) => nameOf(id)),
     drawn,
     abilities: abilitiesOf(setUp, cards),
     fired: [...fired],
     byHand,
   };
+}
+
+/** The resolutions of `run`'s scenario, in the guide's order; none for a scenario without any. */
+function resolutionsOf(run: Run): ResolutionId[] {
+  const { resolutions } = scenarioContext(run).scenario;
+  return resolutions ? campaign.resolutionIds(resolutions) : [];
 }
 
 /**
@@ -183,7 +191,7 @@ export function statisticsReport(games: readonly GameStatistics[]): string {
  * The resolutions of the scenario `games` played that none of them reached, in the guide's order:
  * the paths behind them went untested.
  */
-function neverReached(games: readonly GameStatistics[]): string[] {
+function neverReached(games: readonly GameStatistics[]): ResolutionId[] {
   const reached = new Set(games.map(({ outcome }) => outcome));
   return (games[0]?.resolutions ?? []).filter((resolution) => !reached.has(resolution));
 }

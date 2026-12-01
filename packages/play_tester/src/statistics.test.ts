@@ -7,6 +7,7 @@ import {
   whenRevealed,
   type CardDb,
   type CardStats,
+  resolutionId,
 } from '@arkham/engine';
 import { theGathering, theGatheringCards } from '@arkham/scenarios';
 import { scenarioContext, setUpTable, setupOptions, type Run } from './run';
@@ -48,7 +49,7 @@ describe("a game's statistics", () => {
       difficulty: 'standard',
       outcome: 'step cap',
       rounds: 1,
-      resolutions: ['R1', 'R2', 'R3'],
+      resolutions: [resolutionId('R1'), resolutionId('R2'), resolutionId('R3')],
       drawn: ['Icy Ghoul', 'Crypt Chill'],
       fired: ['Crypt Chill: revealed'],
       byHand: [],
@@ -127,7 +128,7 @@ describe('the statistics report', () => {
   const game = {
     scenario: theGathering.id,
     difficulty: 'standard',
-    resolutions: ['R1', 'R2', 'R3'],
+    resolutions: [resolutionId('R1'), resolutionId('R2'), resolutionId('R3')],
     deck: ['Ancient Evils', 'Ancient Evils', 'Ancient Evils', 'Crypt Chill'],
     abilities: ['Ancient Evils: revealed', 'Crypt Chill: revealed', 'Parlor: action 1'],
   } as const;
