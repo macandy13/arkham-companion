@@ -135,6 +135,40 @@ test('move Dissonant Voices from the discard pile into Roland Banks’ threat ar
   });
 });
 
+// Journey: a card tells the players to attach a treachery to a location the app leaves to them –
+// open the discard pile, tap Attach to a location on Dissonant Voices, then tap the Hallway.
+test('attach Dissonant Voices from the discard pile to the Hallway', async ({ page }) => {
+  const hallway = page
+    .getByRole('figure', { name: 'House' })
+    .getByRole('group', { name: 'Hallway' });
+
+  await test.step('Resume a game after two mythos phases and open the discard pile', async () => {
+    await resumeImportedGame(page, 'Two mythos draws', mythosDrawnExport('Two mythos draws'));
+    await page
+      .getByRole('button', { name: 'Encounter discard pile, 1 card, Dissonant Voices on top' })
+      .click();
+  });
+
+  await test.step('Tap Attach to a location: the map asks for the location', async () => {
+    await page
+      .getByRole('dialog', { name: 'Discard pile (1)' })
+      .getByRole('region', { name: 'Dissonant Voices' })
+      .getByRole('button', { name: 'Attach to a location' })
+      .click();
+    await expect(page.getByRole('status', { name: 'Choose a location to attach to' })).toHaveText(
+      /Tap the location Dissonant Voices is attached to/,
+    );
+  });
+
+  await test.step('Tap the Hallway: Dissonant Voices lies on it, and the discard pile is empty', async () => {
+    await hallway.click();
+    await expect(hallway.getByText('Dissonant Voices')).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Encounter discard pile', exact: true }),
+    ).toBeVisible();
+  });
+});
+
 // Journey: a card effect spawns the set-aside Ghoul Priest at a location the players choose – open
 // the set-aside cards on the scenario card, tap Spawn, then tap the Attic on the map.
 test('spawn the set-aside Ghoul Priest in the Attic', async ({ page }) => {

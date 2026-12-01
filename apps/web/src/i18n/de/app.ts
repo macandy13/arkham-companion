@@ -292,6 +292,8 @@ export const appTexts = {
     spawnPrompt: 'Tippe auf den Ort, an dem {{card}} erscheint',
     placeLabel: 'Platz auf der Karte wählen',
     placePrompt: 'Tippe auf den freien Platz für {{card}}',
+    attachLabel: 'Ort zum Anlegen wählen',
+    attachPrompt: 'Tippe auf den Ort, an den {{card}} angelegt wird',
     victory_one: '{{count}} Siegpunkt',
     victory_other: '{{count}} Siegpunkte',
   },
@@ -676,6 +678,7 @@ export const appTexts = {
     nextToDeck: { act: 'Neben das Aktdeck', agenda: 'Neben das Agendadeck' },
     threatArea: 'In den Bedrohungsbereich von {{name}}',
     playArea: 'In den Spielbereich von {{name}}',
+    location: 'An einen Ort anlegen',
     playerDeck: 'Zurück in das Deck von {{name}} mischen',
   },
   cardDialog: {

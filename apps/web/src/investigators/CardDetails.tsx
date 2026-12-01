@@ -63,7 +63,7 @@ export function CardDetails({
           )}
           {treachery && (
             <ActionGroup title={t('cardActions.adjust')}>
-              <CardAdjustments board={board} card={card} />
+              <CardAdjustments board={board} card={card} onMoved={close} />
             </ActionGroup>
           )}
         </footer>

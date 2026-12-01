@@ -289,6 +289,8 @@ export const appTexts = {
     spawnPrompt: 'Tap the location where {{card}} spawns',
     placeLabel: 'Choose a place on the map',
     placePrompt: 'Tap the free place where {{card}} goes',
+    attachLabel: 'Choose a location to attach to',
+    attachPrompt: 'Tap the location {{card}} is attached to',
     victory_one: '{{count}} victory point',
     victory_other: '{{count}} victory points',
   },
@@ -664,6 +666,7 @@ export const appTexts = {
     nextToDeck: { act: 'Next to the act deck', agenda: 'Next to the agenda deck' },
     threatArea: "Into {{name}}'s threat area",
     playArea: "Into {{name}}'s play area",
+    location: 'Attach to a location',
     playerDeck: "Shuffle back into {{name}}'s deck",
   },
   cardDialog: {

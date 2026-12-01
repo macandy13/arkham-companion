@@ -26,7 +26,8 @@ import type { PlayerEffect } from '../state/gameActions';
  * encounter discard, the encounter deck (on top, at the bottom or shuffled in), set aside, out of
  * the game, the victory display, beneath the current act or agenda, in play next to the act or
  * agenda deck (Tough Crowd), an investigator's threat area
- * or play area, or for a player weakness its owner's deck, which the players keep at the table.
+ * or play area, attached to a location the players then tap on the map (MH.3b), or for a player
+ * weakness its owner's deck, which the players keep at the table.
  */
 export type CardDestination =
   | { to: 'discard' }
@@ -37,7 +38,14 @@ export type CardDestination =
   | { to: 'beneath'; host: StageDeck; id: InstanceId }
   | { to: 'nextToDeck'; deck: StageDeck }
   | { to: 'threatArea' | 'playArea'; investigator: InvestigatorId }
+  | { to: 'location' }
   | { to: 'playerDeck' };
+
+/**
+ * A destination the card goes to at once (`destinationEffects`): every one but a location, which
+ * the players first tap on the map (`MapPick` `attach`).
+ */
+export type DirectDestination = Exclude<CardDestination, { to: 'location' }>;
 
 /**
  * The card a destination list is for: its id, its type, the encounter set it belongs to, without
@@ -52,13 +60,15 @@ export interface MovedCard {
 
 const ENCOUNTER_DECK_ENDS = ['top', 'bottom', 'shuffled'] as const;
 const PLAYER_DECK: CardDestination = { to: 'playerDeck' };
+const ONTO_LOCATION: CardDestination = { to: 'location' };
 
 /**
  * Where `card` can go from where it is now on `board`, in the order the menu lists them, the
  * discard first since it is the usual one. A player card goes only to the discard, a weakness
  * also back into its owner's deck or into a threat area, since the app keeps no player deck. An encounter card goes to
- * every pile and display, the encounter deck only if it belongs to an encounter set; a treachery also to each active investigator's threat area and an asset
- * to their play area (the turn investigator's first). The place the card already is is left out.
+ * every pile and display, the encounter deck only if it belongs to an encounter set; a treachery also to each active investigator's threat area and
+ * onto a location, and an asset to their play area (the turn investigator's first). The place the
+ * card already is is left out, except a location: the players may attach it to another one.
  */
 export function cardDestinations(board: BoardView, card: MovedCard): CardDestination[] {
   const place = board.placeOf(card.id);
@@ -87,6 +97,7 @@ export function cardDestinations(board: BoardView, card: MovedCard): CardDestina
   return [
     ...unless('encounterDiscard', { to: 'discard' }),
     ...threatAreas,
+    ...(card.type === 'treachery' ? [ONTO_LOCATION] : []),
     ...(card.type === 'asset' ? areas('playArea') : []),
     ...(card.encounterSet === undefined
       ? []
@@ -110,7 +121,10 @@ export function cardDestinations(board: BoardView, card: MovedCard): CardDestina
  * leaves the table the way a discarded one does, since a player card sent to the encounter
  * discard goes out of the game (`MoveCard`).
  */
-export function destinationEffects(card: InstanceId, destination: CardDestination): PlayerEffect[] {
+export function destinationEffects(
+  card: InstanceId,
+  destination: DirectDestination,
+): PlayerEffect[] {
   switch (destination.to) {
     case 'discard':
     case 'playerDeck':

@@ -181,6 +181,34 @@ describe('CardDetails', () => {
       expect(table.board.cardsIn(pile).map((card) => card.name)).toEqual(['dissonant_voices']);
       expect(table.board.cardsIn(threatAreaOf(alder))).toEqual([]);
     });
+
+    it('closes and asks the players to tap the location dissonant_voices is attached to', () => {
+      const table = voicesOnAlder();
+      const pickOnMap = vi.fn();
+      const onClose = vi.fn();
+      render(
+        <PlayingOn table={table} pickOnMap={pickOnMap}>
+          <CardDetails
+            board={table.board}
+            card={table.board.cardFace(voices)}
+            owner={table.board.investigator(alder)}
+            heldIn="threatArea"
+            onClose={onClose}
+          />
+        </PlayingOn>,
+      );
+
+      fireEvent.click(
+        screen.getByRole('button', { hidden: true, name: 'Move dissonant_voices to…' }),
+      );
+      fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Attach to a location' }));
+
+      expect(pickOnMap).toHaveBeenCalledWith({
+        kind: 'attach',
+        card: expect.objectContaining({ id: voices, name: 'dissonant_voices' }),
+      });
+      expect(onClose).toHaveBeenCalled();
+    });
   });
 
   it('offers no shuffle for frozen_in_fear, which belongs to no encounter set', () => {
