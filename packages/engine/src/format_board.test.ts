@@ -133,7 +133,7 @@ describe('formatBoard', () => {
           location: cardCode('hall'),
         },
       }),
-      line: 'Act: Smoke – needs 2 clues at Hall when the round ends',
+      line: 'Act: Smoke – needs 2 clues held by investigators at Hall when the round ends',
     },
     {
       objective: 'anywhere',
@@ -141,7 +141,7 @@ describe('formatBoard', () => {
         name: 'Smoke',
         advance: { kind: 'spendCluesAtRoundEnd', decision: decisionId('smoke'), clues: fixed(2) },
       }),
-      line: 'Act: Smoke – needs 2 clues when the round ends',
+      line: 'Act: Smoke – needs 2 clues held by investigators when the round ends',
     },
   ])('names the round-end clue objective $objective', ({ act, line }) => {
     const { context: actContext, state } = newGame()
