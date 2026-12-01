@@ -10,7 +10,8 @@ import { drawnTestAnswer } from './test_answers';
 /**
  * The player's next step on `table` in a run of `style` (`PLAY_STYLES`): with the style's
  * randomness a random step (`randomStep`), else the deck bot's step, which leaves the steps
- * without a card to the lookahead bot planning with the hand. A random step waits while the deck
+ * without a card to the lookahead bot planning with the hand; the `shortcut` style first advances
+ * an act by hand once its objective is due (`objectiveByHand`). A random step waits while the deck
  * bot has steps queued (a card's cost before its effect), so it never cuts a card play in half.
  */
 export function playerStep(
@@ -19,9 +20,35 @@ export function playerStep(
   random: SeededRandom,
   deck: DeckBot,
 ): Step {
-  const { randomness, rareShare } = PLAY_STYLES[style];
+  const { randomness, rareShare, objectivesByHand } = PLAY_STYLES[style];
+  if (objectivesByHand && !deck.busy && objectiveByHand(table)) return { verb: 'advanceActByHand' };
   if (!deck.busy && random.fraction() < randomness) return randomStep(table, random, rareShare);
   return deck.step(table, random, (now, r) => lookaheadStep(now, r, deck));
+}
+
+/**
+ * How many rounds the bots try an act's objective before the `shortcut` style advances it by hand:
+ * long enough for the boosted investigators to meet some for real (The Gathering's Ghoul Priest),
+ * short enough that the agenda rarely runs out first.
+ */
+const OBJECTIVE_ROUNDS = 2;
+
+/**
+ * Whether the current act's objective is one to advance by hand now: an act the investigators
+ * can't advance by their clues (`ActView.advance` names none, or wants clues on the act itself,
+ * which the bots never place), current for `OBJECTIVE_ROUNDS` ended rounds, during a turn with no
+ * decision open, when players reach for the button.
+ */
+export function objectiveByHand(table: PlayTable): boolean {
+  const { act, turn } = table.board;
+  if (!act || turn === undefined || table.state.pending.length > 0) return false;
+  if (act.advance && act.advance.kind !== 'cluesOnAct') return false;
+  let rounds = 0;
+  for (const { event } of [...table.entries].reverse()) {
+    if (event.type === 'ActAdvanced') break;
+    if (event.type === 'RoundEnded') rounds++;
+  }
+  return rounds >= OBJECTIVE_ROUNDS;
 }
 
 /**

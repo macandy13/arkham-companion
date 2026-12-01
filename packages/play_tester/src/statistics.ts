@@ -1,14 +1,16 @@
-import type {
-  CardDb,
-  CardInstance,
-  CardStats,
-  Difficulty,
-  InstanceId,
-  ScenarioId,
+import {
+  campaign,
+  type CardDb,
+  type CardInstance,
+  type CardStats,
+  type Difficulty,
+  type InstanceId,
+  type ResolutionId,
+  type ScenarioId,
 } from '@arkham/engine';
 import { addCount, assertNever, groupBy, sum, unique } from '@arkham/util';
 import type { RunResult } from './play_run';
-import { scenarioContext } from './run';
+import { scenarioContext, type Run } from './run';
 import { byCountDescending } from './summary';
 
 /**
@@ -21,6 +23,8 @@ export interface GameStatistics {
   /** The resolution reached (`R1`), or how the game ended without one. */
   readonly outcome: string;
   readonly rounds: number;
+  /** Every resolution the scenario has (`R1`, `R2`, …), to tell which no game reached. */
+  readonly resolutions: readonly ResolutionId[];
   /** The encounter deck as the scenario set it up, one name per copy. */
   readonly deck: readonly string[];
   /** The encounter cards drawn, in order. */
@@ -76,12 +80,19 @@ export function gameStatistics(
     difficulty: run.difficulty,
     outcome: outcome(result),
     rounds: result.rounds,
+    resolutions: resolutionsOf(run),
     deck: setUp.filter(({ zone }) => zone.kind === 'encounterDeck').map(({ id }) => nameOf(id)),
     drawn,
     abilities: abilitiesOf(setUp, cards),
     fired: [...fired],
     byHand,
   };
+}
+
+/** The resolutions of `run`'s scenario, in the guide's order; none for a scenario without any. */
+function resolutionsOf(run: Run): ResolutionId[] {
+  const { resolutions } = scenarioContext(run).scenario;
+  return resolutions ? campaign.resolutionIds(resolutions) : [];
 }
 
 /**
@@ -134,7 +145,8 @@ function abilitiesOf(setUp: readonly CardInstance[], cards: CardDb): string[] {
 /**
  * The statistics of `games` for the job summary: per scenario and difficulty the outcomes and
  * rounds; per scenario each encounter card's share of the draws next to its share of the deck (a
- * shuffle bias shows as a gap), the abilities that never fired (paths no game tested) and what
+ * shuffle bias shows as a gap), the abilities that never fired and the resolutions never reached
+ * (paths no game tested), and what
  * the players resolved by hand, most often first.
  */
 export function statisticsReport(games: readonly GameStatistics[]): string {
@@ -165,12 +177,23 @@ export function statisticsReport(games: readonly GameStatistics[]): string {
         '',
         `Abilities that never fired: ${neverFired(played).join(', ') || 'none'}`,
         '',
+        `Resolutions never reached: ${neverReached(played).join(', ') || 'none'}`,
+        '',
         `#### Resolved by hand, ${scenario}`,
         '',
         ...byHandRows(played),
       ];
     }),
   ].join('\n');
+}
+
+/**
+ * The resolutions of the scenario `games` played that none of them reached, in the guide's order:
+ * the paths behind them went untested.
+ */
+function neverReached(games: readonly GameStatistics[]): ResolutionId[] {
+  const reached = new Set(games.map(({ outcome }) => outcome));
+  return (games[0]?.resolutions ?? []).filter((resolution) => !reached.has(resolution));
 }
 
 /**

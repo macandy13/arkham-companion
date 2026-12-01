@@ -46,20 +46,25 @@ import {
  * extra encounter draws, resigning) at `rareShare` of those. `realistic` plays like a group and
  * reaches the late acts, agendas and resolutions, taking an odd branch now and then; `wild` plays
  * every other step at random, rare steps a quarter of those, for the edge cases people seldom
- * reach. `share` is how often a night's mix picks the style (`runsFrom`), in percent. Players
- * adjust the board seldom: when rare steps came up as often as actions, extra encounter draws and
- * damage defeated the group within a few rounds, and undo took back half the game.
+ * reach. `shortcut` plays like `realistic` but advances an act whose objective the bots can't
+ * meet by hand (`objectiveByHand`, as players do with the app's "Advance by hand"), so the late
+ * acts' reverse sides and the resolutions behind them get tested: the bots never defeat The
+ * Midnight Masks' cultists or reach the Brethren of Ash's objectives. `share` is how often a
+ * night's mix picks the style (`runsFrom`), in percent. Players adjust the board seldom: when
+ * rare steps came up as often as actions, extra encounter draws and damage defeated the group
+ * within a few rounds, and undo took back half the game.
  */
 export const PLAY_STYLES = {
-  realistic: { randomness: 0.02, rareShare: 1 / 100, share: 80 },
-  wild: { randomness: 0.5, rareShare: 1 / 4, share: 20 },
+  realistic: { randomness: 0.02, rareShare: 1 / 100, share: 60, objectivesByHand: false },
+  shortcut: { randomness: 0.02, rareShare: 1 / 100, share: 20, objectivesByHand: true },
+  wild: { randomness: 0.5, rareShare: 1 / 4, share: 20, objectivesByHand: false },
 } as const;
 
 /** One of `PLAY_STYLES`. */
 export type PlayStyle = keyof typeof PLAY_STYLES;
 
 /** Every `PlayStyle`, in the order summaries list them. */
-export const PLAY_STYLE_NAMES: readonly PlayStyle[] = ['realistic', 'wild'];
+export const PLAY_STYLE_NAMES: readonly PlayStyle[] = ['realistic', 'shortcut', 'wild'];
 
 /**
  * One game the tester plays: the scenario, its difficulty, the investigators by printed name in
@@ -127,13 +132,35 @@ const DIFFICULTY_SHARES: Readonly<Record<Difficulty, number>> = {
 const DIFFICULTIES = Object.keys(DIFFICULTY_SHARES) as Difficulty[];
 
 /**
- * The context `run`'s scenario is played in, its blank investigators added to the card data;
- * fails for a scenario the tester does not know.
+ * How much stronger the tester's investigators are than their cards: each skill and health and
+ * sanity each. The bots play far worse than people, so on their printed stats they won almost no
+ * game (0 of 195 Easy and Standard runs, seed 5) and never reached the resolutions behind the last
+ * act; a test that never gets there can't test it. Larger boosts (+6, +20) win hardly more: what
+ * then ends a game is the agenda, not harm.
+ */
+const BOOST = { skill: 4, healthAndSanity: 10 } as const;
+
+/** `card` with `BOOST` added to its skills, health and sanity. */
+function boosted(card: InvestigatorCard): InvestigatorCard {
+  return {
+    ...card,
+    health: card.health + BOOST.healthAndSanity,
+    sanity: card.sanity + BOOST.healthAndSanity,
+    skills: Object.fromEntries(
+      SKILL_NAMES.map((skill) => [skill, card.skills[skill] + BOOST.skill]),
+    ) as SkillValues,
+  };
+}
+
+/**
+ * The context `run`'s scenario is played in: the card data with its seated investigators, the
+ * blank ones added and every one `boosted`; fails for a scenario the tester does not know.
  */
 export function scenarioContext(run: Run): ScenarioContext {
   const ctx = SCENARIOS.find(({ scenario }) => scenario.id === run.scenario);
   if (!ctx) throw new Error(`the play tester knows no scenario ${run.scenario}`);
-  return { ...ctx, cards: cardDbWith(ctx.cards, run.blanks.map(investigatorCardStats)) };
+  const seated = run.seats.map((name) => boosted(seatedInvestigator(name, run.blanks)));
+  return { ...ctx, cards: cardDbWith(ctx.cards, seated.map(investigatorCardStats)) };
 }
 
 /** A table with `run`'s scenario set up for its seats, difficulty and game seed. */
