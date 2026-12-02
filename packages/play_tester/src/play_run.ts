@@ -82,7 +82,7 @@ export function attempts({
 }
 
 /** How many steps a game may take before it is cut off, a bound on the tester's own time. */
-const STEP_CAP = 5000;
+export const STEP_CAP = 5000;
 
 /**
  * The round a game must have ended by. The Gathering's agendas run out after about 15 rounds of

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { cardName } from '@arkham/engine';
+import { cardName, resolutionId } from '@arkham/engine';
 import { theGathering } from '@arkham/scenarios';
-import { formatBaseline, playBaseline, type BaselineGame } from './baseline';
+import { formatBaseline, playBaseline, type BaselineEnd, type BaselineGame } from './baseline';
 import type { Run } from './run';
 
 /** The Gathering on Easy, Roland Banks and Daisy Walker seated, its seeds named by the test. */
@@ -24,7 +24,7 @@ describe('a baseline game', () => {
     expect(await playBaseline(gatheringRun(seed), 'bot')).toMatchObject({ end, won, acts });
   });
 
-  it('played by the Claude player asks for every step without a card, to the end', async () => {
+  it('played by the Claude player asks its chooser and plays to the end', async () => {
     let asked = 0;
     const game = await playBaseline(gatheringRun(2), 'claude', async () => {
       asked++;
@@ -37,11 +37,11 @@ describe('a baseline game', () => {
 });
 
 describe('the printed baseline', () => {
-  const game = (seed: number, difficulty: Run['difficulty'], end: string, acts: number) =>
+  const game = (seed: number, difficulty: Run['difficulty'], end: BaselineEnd, acts: number) =>
     ({
       run: gatheringRun(seed, difficulty),
       end,
-      won: end === 'R1',
+      won: end === resolutionId('R1'),
       rounds: 10,
       acts,
     }) satisfies BaselineGame;
@@ -49,9 +49,9 @@ describe('the printed baseline', () => {
   it('counts the wins by difficulty, the ends and the acts per game', () => {
     expect(
       formatBaseline([
-        game(1, 'easy', 'R1', 3),
+        game(1, 'easy', resolutionId('R1'), 3),
         game(2, 'standard', 'eliminated', 1),
-        game(3, 'hard', 'R3', 2),
+        game(3, 'hard', resolutionId('R3'), 2),
       ]),
     ).toBe(
       [

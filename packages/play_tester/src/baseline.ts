@@ -1,9 +1,9 @@
 import { addCount, sum } from '@arkham/util';
-import type { LoggedEvent } from '@arkham/engine';
+import { CommandRejected, TableError, type LoggedEvent, type ResolutionId } from '@arkham/engine';
 import { claudePlayerStep, type StepChooser } from './claude_player';
 import { DeckBot } from './deck_bot';
 import { lookaheadStep } from './lookahead_bot';
-import { gameEnd, ROUND_CAP } from './play_run';
+import { gameEnd, ROUND_CAP, STEP_CAP } from './play_run';
 import { byCountDescending } from './summary';
 import { SeededRandom, setUpTable, type Run } from './run';
 import { playStep, type Step } from './steps';
@@ -14,20 +14,20 @@ import { playStep, type Step } from './steps';
  */
 export type BaselinePlayer = 'claude' | 'bot';
 
+/** How a baseline game ended: its resolution, or why it has none. */
+export type BaselineEnd = ResolutionId | 'eliminated' | 'cut off' | 'no resolution';
+
 /**
  * One game of a baseline: how it ended (the resolution, `eliminated` when every investigator is
  * out, `cut off` past the round cap), whether it was won, its rounds and the acts it advanced.
  */
 export interface BaselineGame {
   readonly run: Run;
-  readonly end: string;
+  readonly end: BaselineEnd;
   readonly won: boolean;
   readonly rounds: number;
   readonly acts: number;
 }
-
-/** How many steps a baseline game may try, refused ones too, as for the checked runs. */
-const STEP_CAP = 5000;
 
 /** How many recent steps the Claude player sees, enough to follow the turn it is in. */
 const RECENT = 8;
@@ -58,16 +58,20 @@ export async function playBaseline(
       playStep(table, step);
       played.push(step);
       refused = false;
-    } catch {
+    } catch (error) {
       // The bots meet refusals as part of play (the checked runs count them); only skip the step.
+      // Anything else is an engine bug, which the baseline must not play past.
+      if (!(error instanceof CommandRejected || error instanceof TableError)) throw error;
       refused = true;
     }
   }
   const end = gameEnd(table);
   const resolution = table.board.resolution;
+  const ended: BaselineEnd =
+    end === 'eliminated' ? 'eliminated' : (resolution ?? (end ? 'no resolution' : 'cut off'));
   return {
     run,
-    end: end === 'eliminated' ? 'eliminated' : (resolution ?? (end ? 'no resolution' : 'cut off')),
+    end: ended,
     won: end === 'resolution' && wonByAct(table.entries),
     rounds: table.board.round,
     acts: table.entries.filter(({ event }) => event.type === 'ActAdvanced').length,
@@ -91,7 +95,7 @@ function wonByAct(log: readonly LoggedEvent[]): boolean {
  * Standard won at least half the time), how the games ended and the acts advanced per game.
  */
 export function formatBaseline(games: readonly BaselineGame[]): string {
-  const ends: Partial<Record<string, number>> = {};
+  const ends: Partial<Record<BaselineEnd, number>> = {};
   for (const { end } of games) addCount(ends, end);
   const group = (difficulties: readonly string[]) => {
     const inGroup = games.filter(({ run }) => difficulties.includes(run.difficulty));
