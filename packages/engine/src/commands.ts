@@ -229,12 +229,14 @@ export interface PutLocationIntoPlay {
 
 /**
  * Takes a location off the map as a card says, moving what stands there to another location
- * first, since investigators and enemies are never at no location (RR "Being at No Location"): the active investigators there move to the location `moveTo` as a card effect moves them,
- * ignoring connections, the enemies there follow, and the location goes to `to` (out of the game
- * unless given; set aside for one a scenario brings back), losing its tokens and attachments as
- * any card leaving play does. Enemies that end next to an investigator engage them. `moveTo` must
- * be another location in play. Produces `InvestigatorMoved` per investigator, `CardMoved` per
- * enemy, the location's `CardMoved` with what leaving play brings, then any `EnemyEngaged`.
+ * first, since investigators and enemies are never at no location (RR "Being at No Location"): the
+ * active investigators there move to the location `moveTo` as a card effect moves them, ignoring
+ * connections and without paying a cost to enter, the enemies there follow, every other card there
+ * is discarded, and the location goes to `to` (out of the game unless given; set aside for one a
+ * scenario brings back), losing its tokens and attachments as any card leaving play does. Enemies
+ * that end next to an investigator engage them. `moveTo` must be another location in play.
+ * Produces the investigators' moves, a `CardMoved` per card there, the location's `CardMoved` with
+ * what leaving play brings, then any engagement.
  */
 export interface RemoveLocation {
   type: 'RemoveLocation';

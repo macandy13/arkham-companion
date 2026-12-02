@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   atLocation,
   attachedTo,
+  blankAsset,
   blankEnemy,
   blankLocation,
   blankTreachery,
@@ -308,7 +309,7 @@ describe('RemoveLocation', () => {
   const fire = instanceId('fire');
   /**
    * The study (2 clues, Fire! attached) about to be removed: alice there with a rat engaged with
-   * her, the ghoul there unengaged, bob in the hall; hall and study are connected.
+   * her, bob in the hall; hall and study are connected.
    */
   const studyAboutToGo = () =>
     newGame()
@@ -318,7 +319,6 @@ describe('RemoveLocation', () => {
       .withInvestigator(alice, { locationId: study })
       .withInvestigator(bob, { locationId: hall })
       .withCard(rat, blankEnemy('rat'), engagedWith(alice))
-      .withCard(ghoul, ghoulCard, atLocation(study))
       .withCard(fire, blankTreachery('fire'), attachedTo(study))
       .start();
   const removeStudyToHall: Command = { type: 'RemoveLocation', locationId: study, moveTo: hall };
@@ -332,12 +332,55 @@ describe('RemoveLocation', () => {
     expect(after.cards[rat]?.zone).toEqual(engagedWith(alice));
   });
 
-  it('moves the ghoul to the hall, where it engages the first investigator there', () => {
-    const { context, state } = studyAboutToGo();
+  it('moves the ghoul from the empty study to the hall, where it engages alice', () => {
+    const { context, state } = newGame()
+      .withLocation(study, studyCard, { revealed: true })
+      .withLocation(hall, hallCard, { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(ghoul, ghoulCard, atLocation(study))
+      .start();
 
     const after = stateAfter(context, state, removeStudyToHall);
 
-    expect(after.cards[ghoul]?.zone.kind).toBe('engaged');
+    expect(after.cards[ghoul]?.zone).toEqual(engagedWith(alice));
+  });
+
+  it('discards the lita_chantler story asset standing in the study', () => {
+    const lita = instanceId('lita_chantler');
+    const { context, state } = newGame()
+      .withLocation(study, studyCard, { revealed: true })
+      .withLocation(hall, hallCard, { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(lita, blankAsset('lita_chantler'), atLocation(study))
+      .start();
+
+    const after = stateAfter(context, state, removeStudyToHall);
+
+    expect(after.cards[lita]?.zone).toEqual({ kind: 'encounterDiscard' });
+  });
+
+  it('reveals the unrevealed cistern as alice arrives, without the 2 clues per investigator it costs to enter', () => {
+    const cistern = instanceId('cistern');
+    const { context, state } = newGame()
+      .withLocation(study, studyCard, { revealed: true })
+      .withLocation(
+        cistern,
+        blankLocation('cistern', {
+          enterCost: { spend: 'groupClues', amount: perInvestigator(2) },
+        }),
+        { revealed: false },
+      )
+      .withInvestigator(alice, { locationId: study, clues: 0 })
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'RemoveLocation',
+      locationId: study,
+      moveTo: cistern,
+    });
+
+    expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(cistern);
+    expect(after.cards[cistern]?.faceUp).toBe(true);
   });
 
   it('removes the study from the game with its clues, and discards the Fire! on it', () => {
@@ -375,6 +418,39 @@ describe('RemoveLocation', () => {
     ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: parlor });
   });
 
+  describe('into a hall a card keeps enemies out of, as Barricade does', () => {
+    const barricadedHall = blankLocation('barricaded_hall', {
+      restrictions: [{ cannot: 'enemiesMoveInto', of: 'self' }],
+    });
+
+    it('leaves the rat engaged with alice behind, and refuses as it would be at no location', () => {
+      const { context, state } = newGame()
+        .withLocation(study, studyCard, { revealed: true })
+        .withLocation(hall, barricadedHall, { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(rat, blankEnemy('rat'), engagedWith(alice))
+        .start();
+
+      expect(rejectionFrom(context, state, removeStudyToHall)).toEqual({
+        code: 'enemyCannotMove',
+        cardId: rat,
+        to: hall,
+      });
+    });
+
+    it('moves alice alone when no enemy is in the study', () => {
+      const { context, state } = newGame()
+        .withLocation(study, studyCard, { revealed: true })
+        .withLocation(hall, barricadedHall, { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .start();
+
+      const after = stateAfter(context, state, removeStudyToHall);
+
+      expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(hall);
+    });
+  });
+
   it.each<{ name: string; command: Command; rejection: Rejection }>([
     {
       name: 'moving what is on the study onto the study',
@@ -382,14 +458,14 @@ describe('RemoveLocation', () => {
       rejection: { code: 'removedLocationIsDestination', locationId: study },
     },
     {
-      name: 'a location that is not in play',
-      command: { type: 'RemoveLocation', locationId: ghoul, moveTo: hall },
-      rejection: { code: 'notALocation', cardId: ghoul },
+      name: 'removing the rat, which is not a location',
+      command: { type: 'RemoveLocation', locationId: rat, moveTo: hall },
+      rejection: { code: 'notALocation', cardId: rat },
     },
     {
-      name: 'a destination that is not in play',
-      command: { type: 'RemoveLocation', locationId: study, moveTo: ghoul },
-      rejection: { code: 'notALocation', cardId: ghoul },
+      name: 'moving onto the rat, which is not a location',
+      command: { type: 'RemoveLocation', locationId: study, moveTo: rat },
+      rejection: { code: 'notALocation', cardId: rat },
     },
   ])('rejects $name', ({ command, rejection }) => {
     const { context, state } = studyAboutToGo();

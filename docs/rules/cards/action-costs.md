@@ -55,9 +55,11 @@ A location can cost clues to enter: Underground Cistern ("As an additional cost 
 - The group pays it like any cost "as a group": any investigators, wherever they are, splitting it as they choose (as for Uncovering the Conspiracy above).
   Test: [`packages/engine/src/enter_costs.test.ts › the cost to enter a location › is paid as the players split it`](../../../packages/engine/src/enter_costs.test.ts#L55)
   Test: [`packages/engine/src/enter_costs.test.ts › the cost to enter a location › is 2 clues per investigator for alice and bob: 4`](../../../packages/engine/src/enter_costs.test.ts#L35)
-- It is paid whenever an investigator enters, by an action, a free move or a card effect ([Additional Costs](https://arkhamdb.com/rules#Additional_Costs)); with too few clues between them the move can't be made.
+- It is paid whenever an investigator enters, by an action, a free move or a card effect the players choose ([Additional Costs](https://arkhamdb.com/rules#Additional_Costs)); with too few clues between them the move can't be made.
   Test: [`packages/engine/src/enter_costs.test.ts › the cost to enter a location › is paid by a card effect that moves alice there too`](../../../packages/engine/src/enter_costs.test.ts#L81)
   Test: [`packages/engine/src/enter_costs.test.ts › the cost to enter a location › refuses the move while the group holds only 3 of the 4 clues`](../../../packages/engine/src/enter_costs.test.ts#L69)
+  - It is not paid when a mandatory instruction moves them, such as the back of an act or agenda (FAQ 1.6, [Additional Costs](https://arkhamdb.com/rules#Additional_Costs)): a location removed with its investigators sends them in for free.
+    Test: [`packages/engine/src/board.test.ts › RemoveLocation › reveals the unrevealed cistern as alice arrives, without the 2 clues per investigator it costs to enter`](../../../packages/engine/src/board.test.ts#L362)
 - The cost is printed on the unrevealed side, so it holds only while the location is unrevealed: entering reveals it, and after that entering costs nothing. If A Ritual reveals the Cistern first, entering it is free.
   Test: [`packages/engine/src/enter_costs.test.ts › the cost to enter a location › reveals the cistern as alice pays and enters, so bob then enters for free`](../../../packages/engine/src/enter_costs.test.ts#L94)
   Test: [`packages/engine/src/enter_costs.test.ts › the cost to enter a location › costs nothing to enter once something else revealed the cistern`](../../../packages/engine/src/enter_costs.test.ts#L105)

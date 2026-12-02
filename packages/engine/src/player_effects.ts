@@ -160,9 +160,16 @@ export function correctSkillBoost(
 
 /**
  * A card that removes a location from the game and moves what stands there to another location
- * (`RemoveLocation`): the investigators and enemies at `location` move to `moveTo`, and the
+ * (`RemoveLocation`): the investigators and enemies at `location` move to `moveTo`, named so the
+ * two locations can't be swapped at the call site, and the
  * location goes out of the game.
  */
-export function removeLocation(location: InstanceId, moveTo: InstanceId): RemoveLocation {
+export function removeLocation({
+  location,
+  moveTo,
+}: {
+  location: InstanceId;
+  moveTo: InstanceId;
+}): RemoveLocation {
   return { type: 'RemoveLocation', locationId: location, moveTo };
 }

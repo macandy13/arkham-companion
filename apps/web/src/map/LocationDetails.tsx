@@ -223,7 +223,7 @@ function LocationPage({
         disabled={busy}
       />
     );
-  // Removed as a card says, what stands there goes to another location, a connected one as a rule.
+  // The card names where what stands there goes; connected locations come first only as the likelier picks.
   const connected = board.connectedTo(location.id);
   const removal = matchingFirst(
     board.locations.filter(({ id }) => id !== location.id),
@@ -233,7 +233,7 @@ function LocationPage({
     name: t('location.remove.to', { location: name }),
     onPick: () => {
       onLeave?.();
-      void actions.perform(removeLocation(location.id, id));
+      void actions.perform(removeLocation({ location: location.id, moveTo: id }));
     },
   }));
   const moveAction = offered.find(({ key }) => key === 'moveAction');
