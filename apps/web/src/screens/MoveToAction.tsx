@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { BoardView, CardName } from '@arkham/engine';
+import type { BoardView, CardName, InstanceId } from '@arkham/engine';
 import { assertNever } from '@arkham/util';
 import { usePlay } from './PlayContext';
 import { SplitAction, type ActionWay } from './SplitAction';
@@ -13,7 +13,7 @@ import {
 /**
  * The Move to… pill of a card's Adjust group (MH.2): one split pill whose tap discards the card,
  * the usual move, and whose menu lists every place it can go (`cardDestinations`), each a card
- * effect the players carry out (`destinationEffects`, performed, one undo group). One pill for
+ * effect the players carry out (`useMoveTo`). One pill for
  * every card instead of a button per move keeps the group short and the same on every card.
  * `onDone` runs as a place is picked, for a view that closes then. Nothing is picked while a step
  * is queued (`usePlay().busy`).
@@ -28,8 +28,9 @@ export function MoveToAction({
   onDone?: (() => void) | undefined;
 }) {
   const { t } = useTranslation();
-  const { actions, busy } = usePlay();
+  const { busy } = usePlay();
   const nameOf = useDestinationName(board, card);
+  const moveTo = useMoveTo(card);
   const destinations = cardDestinations(board, card);
   const discards = destinations[0]?.to === 'discard';
   const ways: ActionWay[] = destinations.map((destination) => ({
@@ -37,7 +38,7 @@ export function MoveToAction({
     name: nameOf(destination),
     onPick: () => {
       onDone?.();
-      void actions.perform(...destinationEffects(card.id, destination));
+      moveTo(destination);
     },
   }));
   const [first, ...rest] = ways;
@@ -51,6 +52,22 @@ export function MoveToAction({
       disabled={busy}
     />
   );
+}
+
+/**
+ * What putting `card` at a destination does: the card effects that put it there
+ * (`destinationEffects`, performed, one undo group), or, for Attach to a location, the `attach`
+ * map pick, which the play screen turns into `MoveCard` to the location the players tap.
+ */
+export function useMoveTo(card: {
+  id: InstanceId;
+  name: CardName;
+}): (destination: CardDestination) => void {
+  const { actions, pickOnMap } = usePlay();
+  return (destination) => {
+    if (destination.to === 'location') pickOnMap({ kind: 'attach', card });
+    else void actions.perform(...destinationEffects(card.id, destination));
+  };
 }
 
 /**
@@ -81,6 +98,8 @@ export function useDestinationName(
         return t(`moveTo.${destination.to}`, {
           name: board.investigator(destination.investigator).name,
         });
+      case 'location':
+        return t('moveTo.location');
       case 'playerDeck':
         return t('moveTo.playerDeck', {
           name: card.owner === undefined ? '' : board.investigator(card.owner).name,

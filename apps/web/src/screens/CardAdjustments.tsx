@@ -10,17 +10,21 @@ import { MoveToAction } from './MoveToAction';
  * pills with an icon and a one-word caption, their full names for screen readers: Move it
  * (`MoveToAction`: a tap discards it, its menu puts it anywhere else, MH.2), and for a treachery
  * Blank until the end of the turn during a turn, as Roald Ellsworth does (`blankUntilTurnEnds`).
- * `onDone` runs as a pill is pressed, for a view that closes then. Nothing is pressed while a step
+ * `onDone` runs as a pill is pressed, for a view that closes then; `onMoved` instead as a place is
+ * picked, for a view that stays open on a blank card but must make way for the map, where the
+ * players tap the location a treachery is attached to. Nothing is pressed while a step
  * is queued (`usePlay().busy`).
  */
 export function CardAdjustments({
   board,
   card,
   onDone,
+  onMoved = onDone,
 }: {
   board: BoardView;
   card: CardFaceView;
   onDone?: () => void;
+  onMoved?: (() => void) | undefined;
 }) {
   const { t } = useTranslation();
   const { actions, busy } = usePlay();
@@ -29,7 +33,7 @@ export function CardAdjustments({
   const blankable = treachery && !card.blank && board.turn !== undefined;
   return (
     <>
-      <MoveToAction board={board} card={card} onDone={onDone} />
+      <MoveToAction board={board} card={card} onDone={onMoved} />
       {blankable && (
         <ActionButton
           icon="blank"

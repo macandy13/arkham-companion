@@ -23,7 +23,12 @@ import {
   threatAreaOf,
   victoryDisplay,
 } from '@arkham/engine';
-import { cardDestinations, destinationEffects, type CardDestination } from './cardDestinations';
+import {
+  cardDestinations,
+  destinationEffects,
+  type CardDestination,
+  type DirectDestination,
+} from './cardDestinations';
 
 const study = instanceId('study');
 const voices = instanceId('dissonant_voices');
@@ -83,6 +88,7 @@ describe('cardDestinations', () => {
       destinations: [
         { to: 'discard' },
         { to: 'threatArea', investigator: bea },
+        { to: 'location' },
         ...deckEnds,
         ...displays,
       ],
@@ -90,7 +96,12 @@ describe('cardDestinations', () => {
     {
       card: 'dissonant_voices without its encounter set',
       moved: { id: voices, type: 'treachery' },
-      destinations: [{ to: 'discard' }, { to: 'threatArea', investigator: bea }, ...displays],
+      destinations: [
+        { to: 'discard' },
+        { to: 'threatArea', investigator: bea },
+        { to: 'location' },
+        ...displays,
+      ],
     },
     {
       card: 'lita_chantler in bea’s play area',
@@ -135,7 +146,7 @@ describe('cardDestinations', () => {
 });
 
 describe('destinationEffects', () => {
-  it.each<{ destination: CardDestination; effects: unknown[] }>([
+  it.each<{ destination: DirectDestination; effects: unknown[] }>([
     { destination: { to: 'discard' }, effects: [move(voices, encounterDiscard, 'top')] },
     { destination: { to: 'playerDeck' }, effects: [move(voices, encounterDiscard, 'top')] },
     {

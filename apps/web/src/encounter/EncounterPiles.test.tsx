@@ -201,7 +201,11 @@ describe('EncounterPiles', () => {
   it.each([
     { kind: 'an enemy', card: blankEnemy('Swarm of Rats'), offered: ['Spawn'] },
     { kind: 'a location', card: blankLocation('Attic'), offered: ['Put into play'] },
-    { kind: 'a treachery', card: blankTreachery('Rotting Remains'), offered: [] },
+    {
+      kind: 'a treachery',
+      card: blankTreachery('Rotting Remains'),
+      offered: ['Attach to a location'],
+    },
   ])('offers $offered for $kind on the discard pile', ({ card, offered }) => {
     const table = PlayTable.start(
       newGame()
@@ -216,7 +220,7 @@ describe('EncounterPiles', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^Encounter discard pile, 1 card/ }));
 
-    const putIntoPlay = ['Spawn', 'Put into play'].filter(
+    const putIntoPlay = ['Spawn', 'Put into play', 'Attach to a location'].filter(
       (name) => screen.queryByRole('button', { name }) !== null,
     );
     expect(putIntoPlay).toEqual(offered);
@@ -241,6 +245,35 @@ describe('EncounterPiles', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Spawn' }));
 
     expect(spawning).toEqual(['Swarm of Rats']);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('closes the dialog and hands the treachery to onPutIntoPlay, for the players to pick the location it is attached to', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withCard(instanceId('rotting_remains'), blankTreachery('Rotting Remains'), {
+          kind: 'encounterDiscard',
+        }),
+    );
+    const attaching: string[] = [];
+    render(
+      <PlayingOn table={table}>
+        <EncounterPiles
+          board={table.board}
+          onPutIntoPlay={(treachery) => attaching.push(treachery.name)}
+        />
+      </PlayingOn>,
+    );
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Encounter discard pile, 1 card, Rotting Remains on top',
+      }),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Attach to a location' }));
+
+    expect(attaching).toEqual(['Rotting Remains']);
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 

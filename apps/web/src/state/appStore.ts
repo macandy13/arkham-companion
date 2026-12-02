@@ -28,6 +28,8 @@ import type {
   ScenarioId,
   StepNotice,
   CardStats,
+  CardName,
+  InstanceId,
 } from '@arkham/engine';
 import {
   DEFAULT_RELIANCE,
@@ -221,13 +223,15 @@ export function noticeOf<K extends OpenNotice['kind']>(
 
 /**
  * A choice the players make by a tap on the map (`OpenGame.picking`): where the enemy `enemy`
- * spawns, the free place where the location `location` goes into play, or where a card effect
+ * spawns, the free place where the location `location` goes into play, the location the card
+ * `card` is attached to (a treachery that says "attach to …", MH.3b), or where a card effect
  * moves the investigator `investigator`. One at a time, so a tap never answers a pick the map
  * doesn't show.
  */
-type MapPick =
+export type MapPick =
   | { kind: 'spawn'; enemy: EncounterCardView }
   | { kind: 'place'; location: EncounterCardView }
+  | { kind: 'attach'; card: { id: InstanceId; name: CardName } }
   | { kind: 'moveByCard'; investigator: InvestigatorId };
 
 /**

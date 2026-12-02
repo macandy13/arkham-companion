@@ -6,6 +6,8 @@ import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
 import { keyOf } from '@arkham/util';
 import {
+  attachedTo,
+  move,
   type DecisionId,
   type EncounterCardView,
   gameId as toGameId,
@@ -133,14 +135,17 @@ export function GameScreen({
   const [decision] = board.decisions;
   const spawning = open.picking?.kind === 'spawn' ? open.picking.enemy : undefined;
   const placing = open.picking?.kind === 'place' ? open.picking.location : undefined;
-  // A location goes into a free place on the map, an enemy spawns at a location.
+  const attaching = open.picking?.kind === 'attach' ? open.picking.card : undefined;
+  // A location goes into a free place on the map, a treachery onto a location, an enemy spawns at one.
   const putIntoPlay = (card: EncounterCardView) =>
     store
       .getState()
       .startPick(
         card.type === 'location'
           ? { kind: 'place', location: card }
-          : { kind: 'spawn', enemy: card },
+          : card.type === 'treachery'
+            ? { kind: 'attach', card }
+            : { kind: 'spawn', enemy: card },
       );
   const mover =
     open.picking?.kind === 'moveByCard' ? board.investigator(open.picking.investigator) : undefined;
@@ -148,9 +153,11 @@ export function GameScreen({
     decision?.locations !== undefined && pending !== undefined && pickingFor === pending;
   const pickable = mover
     ? moveByCardTargets(board, mover.id)
-    : picking
-      ? Object.values(decision?.locations ?? {})
-      : undefined;
+    : attaching
+      ? board.locations.map(({ id }) => id)
+      : picking
+        ? Object.values(decision?.locations ?? {})
+        : undefined;
   const pickAnswer = (location: InstanceId) => {
     setPickingFor(undefined);
     // A location option carries no counts or follow-up choice (`chooseLocation`), so its name alone answers it.
@@ -162,7 +169,7 @@ export function GameScreen({
   const focusId = detailTarget?.row === 'map' ? detailTarget.location : undefined;
   // A location that left play, or a location to pick on the map, brings the whole map back.
   const focused =
-    spawning || placing || picking || mover
+    spawning || placing || attaching || picking || mover
       ? undefined
       : board.locations.find(({ id }) => id === focusId);
   const showLocation =
@@ -174,7 +181,11 @@ export function GameScreen({
   };
 
   return (
-    <PlayProvider actions={store.getState().actions} busy={open.busy}>
+    <PlayProvider
+      actions={store.getState().actions}
+      busy={open.busy}
+      pickOnMap={store.getState().startPick}
+    >
       <CardTextsContext.Provider value={cardTexts}>
         <DecisionHostContext.Provider value={host}>
           <div
@@ -233,14 +244,21 @@ export function GameScreen({
                             .getState()
                             .actions.perform(spawnEnemyAt(spawning.id, location));
                         }
-                      : mover
+                      : attaching
                         ? (location) => {
                             store.getState().cancelPick();
-                            void store.getState().actions.move(location, { byCard: mover.id });
+                            void store
+                              .getState()
+                              .actions.perform(move(attaching.id, attachedTo(location)));
                           }
-                        : picking
-                          ? pickAnswer
-                          : undefined
+                        : mover
+                          ? (location) => {
+                              store.getState().cancelPick();
+                              void store.getState().actions.move(location, { byCard: mover.id });
+                            }
+                          : picking
+                            ? pickAnswer
+                            : undefined
                   }
                   pickable={pickable}
                   onPickPlace={
@@ -321,6 +339,13 @@ export function GameScreen({
                 <MapPickPrompt
                   label={t('encounter.placeLabel')}
                   prompt={t('encounter.placePrompt', { card: placing.name })}
+                  onCancel={() => store.getState().cancelPick()}
+                />
+              )}
+              {attaching && (
+                <MapPickPrompt
+                  label={t('encounter.attachLabel')}
+                  prompt={t('encounter.attachPrompt', { card: attaching.name })}
                   onCancel={() => store.getState().cancelPick()}
                 />
               )}
