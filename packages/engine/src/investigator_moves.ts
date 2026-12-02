@@ -14,7 +14,8 @@ import type { GameState } from './state';
 /**
  * The events of a `MoveInvestigator`, shared by its handler and by the commands that move an
  * investigator as part of something bigger (`RemoveLocation`), so every move pays an unrevealed
- * destination's cost to enter, leaves behind an engaged enemy a card keeps out (Barricade FAQ)
+ * destination's cost to enter unless `paidAtTable` (a mandatory instruction pays none), leaves
+ * behind an engaged enemy a card keeps out (Barricade FAQ)
  * and reveals the destination the same way. See `handleMoveInvestigator` for the rules.
  */
 export function investigatorMoveEvents(
