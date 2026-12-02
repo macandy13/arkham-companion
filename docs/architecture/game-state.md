@@ -17,7 +17,7 @@ Location connections come from the symbols the cards print, plus a graph on each
 - `GameMap.cutConnections` holds the printed connections card text removed ("is no longer connected to"): `RemoveConnection` removes a declared edge and cuts what the cards print of it, on the map of its `from` location, so no move it allows is left. `openConnections` leaves those moves out while the symbols say otherwise (a two-way connection cut one way stays open the other, `uncutPrintedConnections`), since printed edges are derived and there is nothing else to remove. A cut is not a blocked move: hunters and "nearest" still count a blocked connection, so blocking needs a check at the move instead. A cut lasts until the scenario adds the connection back (`AddConnection`); the field is absent until the first cut, so older saves load unchanged.
 - `openConnections` is both, printed first, without the declared edges the printed ones already allow; `neighbours`, `shortestPaths` (hunters, "nearest") and the map view all read it.
 - Each map also keeps its book layout (`GameMap.layout`, cells on a grid three times finer than a card), which only the screen reads.
-- A whole new map joins the board with `AddMap`; a single location joins a map already there with `PutLocationIntoPlay`, which sets its layout cell too (`LayoutCellSet`).
+- A whole new map joins the board with `AddMap`; a single location joins a map already there with `PutLocationIntoPlay`, which sets its layout cell too (`LayoutCellSet`), and leaves with `RemoveLocation`, which first moves the investigators and enemies there to another location (`handleRemoveLocation`).
 
 [`checkInvariants`](../../packages/engine/src/invariants.ts) states what must always hold; tests run it after every command.
 

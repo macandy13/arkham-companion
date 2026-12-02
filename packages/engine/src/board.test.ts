@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
+  attachedTo,
   blankEnemy,
   blankLocation,
+  blankTreachery,
+  engagedWith,
   checkInvariants,
   emptyState,
   fixed,
@@ -292,6 +296,103 @@ describe('PutLocationIntoPlay', () => {
     },
   ])('rejects $name', ({ command, rejection }) => {
     const { context, state } = table.start();
+
+    expect(rejectionFrom(context, state, command)).toEqual(rejection);
+  });
+});
+
+describe('RemoveLocation', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const rat = instanceId('rat');
+  const fire = instanceId('fire');
+  /**
+   * The study (2 clues, Fire! attached) about to be removed: alice there with a rat engaged with
+   * her, the ghoul there unengaged, bob in the hall; hall and study are connected.
+   */
+  const studyAboutToGo = () =>
+    newGame()
+      .withLocation(study, studyCard, { revealed: true, clues: 2 })
+      .withLocation(hall, hallCard, { revealed: true })
+      .withConnection(study, hall)
+      .withInvestigator(alice, { locationId: study })
+      .withInvestigator(bob, { locationId: hall })
+      .withCard(rat, blankEnemy('rat'), engagedWith(alice))
+      .withCard(ghoul, ghoulCard, atLocation(study))
+      .withCard(fire, blankTreachery('fire'), attachedTo(study))
+      .start();
+  const removeStudyToHall: Command = { type: 'RemoveLocation', locationId: study, moveTo: hall };
+
+  it('moves alice and the rat engaged with her to the hall', () => {
+    const { context, state } = studyAboutToGo();
+
+    const after = stateAfter(context, state, removeStudyToHall);
+
+    expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(hall);
+    expect(after.cards[rat]?.zone).toEqual(engagedWith(alice));
+  });
+
+  it('moves the ghoul to the hall, where it engages the first investigator there', () => {
+    const { context, state } = studyAboutToGo();
+
+    const after = stateAfter(context, state, removeStudyToHall);
+
+    expect(after.cards[ghoul]?.zone.kind).toBe('engaged');
+  });
+
+  it('removes the study from the game with its clues, and discards the Fire! on it', () => {
+    const { context, state } = studyAboutToGo();
+
+    const after = stateAfter(context, state, removeStudyToHall);
+
+    expect(after.cards[study]).toMatchObject({ zone: { kind: 'outOfGame' }, tokens: {} });
+    expect(after.cards[fire]?.zone).toEqual({ kind: 'encounterDiscard' });
+    expect(checkInvariants(after)).toEqual([]);
+  });
+
+  it('sets the study aside instead, for a scenario that brings it back', () => {
+    const { context, state } = studyAboutToGo();
+
+    const after = stateAfter(context, state, { ...removeStudyToHall, to: { kind: 'setAside' } });
+
+    expect(after.cards[study]?.zone).toEqual({ kind: 'setAside' });
+  });
+
+  it('refuses to move alice into a parlor that prints "You cannot move into the parlor"', () => {
+    const parlor = instanceId('parlor');
+    const { context, state } = newGame()
+      .withLocation(study, studyCard, { revealed: true })
+      .withLocation(
+        parlor,
+        blankLocation('parlor', { restrictions: [{ cannot: 'moveInto', of: 'self' }] }),
+        { revealed: true },
+      )
+      .withInvestigator(alice, { locationId: study })
+      .start();
+
+    expect(
+      rejectionFrom(context, state, { type: 'RemoveLocation', locationId: study, moveTo: parlor }),
+    ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: parlor });
+  });
+
+  it.each<{ name: string; command: Command; rejection: Rejection }>([
+    {
+      name: 'moving what is on the study onto the study',
+      command: { type: 'RemoveLocation', locationId: study, moveTo: study },
+      rejection: { code: 'removedLocationIsDestination', locationId: study },
+    },
+    {
+      name: 'a location that is not in play',
+      command: { type: 'RemoveLocation', locationId: ghoul, moveTo: hall },
+      rejection: { code: 'notALocation', cardId: ghoul },
+    },
+    {
+      name: 'a destination that is not in play',
+      command: { type: 'RemoveLocation', locationId: study, moveTo: ghoul },
+      rejection: { code: 'notALocation', cardId: ghoul },
+    },
+  ])('rejects $name', ({ command, rejection }) => {
+    const { context, state } = studyAboutToGo();
 
     expect(rejectionFrom(context, state, command)).toEqual(rejection);
   });

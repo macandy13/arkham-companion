@@ -88,6 +88,8 @@ export type Rejection =
   | ({ code: 'restrictedFor'; investigatorId: InvestigatorId } & ForbiddenStep)
   /** `MoveInvestigator` to the location the investigator is already at. */
   | { code: 'alreadyAtLocation'; investigatorId: InvestigatorId; locationId: InstanceId }
+  /** A removed location's investigators and enemies would move onto that same location. */
+  | { code: 'removedLocationIsDestination'; locationId: InstanceId }
   /** The investigator is not at the location they would take clues from. */
   | { code: 'investigatorNotAtLocation'; investigatorId: InvestigatorId; locationId: InstanceId }
   /** `DiscoverClues` for more clues than the location has. */
@@ -390,6 +392,8 @@ function describe(r: Rejection): string {
       return `a card forbids ${r.investigatorId} to ${r.cannot} ${r.what}`;
     case 'alreadyAtLocation':
       return `investigator ${r.investigatorId} is already at ${r.locationId}`;
+    case 'removedLocationIsDestination':
+      return `${r.locationId} cannot take in what is on it as it is removed`;
     case 'enemyEngaged':
       return `${r.cardId} is engaged with ${r.investigatorId} and moves only with them`;
     case 'investigatorNotAtLocation':

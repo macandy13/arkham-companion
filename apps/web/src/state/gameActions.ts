@@ -67,6 +67,7 @@ export type PlayerEffect = Extract<
       | 'PutLocationIntoPlay'
       | 'ReadyEnemy'
       | 'RemoveConnection'
+      | 'RemoveLocation'
       | 'ReleaseChaosToken'
       | 'RevealLocation'
       | 'SealChaosToken'

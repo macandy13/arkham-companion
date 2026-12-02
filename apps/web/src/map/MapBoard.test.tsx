@@ -1702,6 +1702,7 @@ describe('MapBoard', () => {
           'Investigate · 1 action',
           'Ways to investigate',
           'Take a clue, no test',
+          'Remove study, moving what is there to…',
           'Attach a card',
         ],
       },
@@ -1713,10 +1714,20 @@ describe('MapBoard', () => {
           'Move here · 1 action',
           'Ways to move here',
           'Reveal',
+          'Remove hallway, moving what is there to…',
           'Attach a card',
         ],
       },
-      { location: 'attic', buttons: ['Close', 'No location', 'Reveal', 'Attach a card'] },
+      {
+        location: 'attic',
+        buttons: [
+          'Close',
+          'No location',
+          'Reveal',
+          'Remove attic, moving what is there to…',
+          'Attach a card',
+        ],
+      },
     ])('offers alder in the study at the $location: $buttons', ({ location, buttons }) => {
       const table = aldersTurn();
       render(
@@ -2007,7 +2018,48 @@ describe('MapBoard', () => {
 
       tapOnce(tile('hallway'));
 
-      expect(offered('hallway')).toEqual(['Close', 'study · attic', 'Reveal', 'Attach a card']);
+      expect(offered('hallway')).toEqual([
+        'Close',
+        'study · attic',
+        'Reveal',
+        'Remove hallway, moving what is there to…',
+        'Attach a card',
+      ]);
+    });
+
+    it('lists the hallway, connected to the study, before the attic as places for what stands in a removed study', () => {
+      render(
+        <PlayingOn table={aldersTurn()}>
+          <MapBoard board={aldersTurn().board} />
+        </PlayingOn>,
+      );
+      tapOnce(tile('study'));
+
+      tap('Remove study, moving what is there to…');
+
+      expect(
+        within(screen.getByRole('list', { name: 'Remove study, moving what is there to…' }))
+          .getAllByRole('button')
+          .map((item) => item.textContent),
+      ).toEqual(['Move everything to hallway', 'Move everything to attic']);
+    });
+
+    it('removes the study, moving alder to the hallway', async () => {
+      const table = aldersTurn();
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+      tapOnce(tile('study'));
+
+      tap('Remove study, moving what is there to…');
+      tap('Move everything to hallway');
+
+      await act(async () => {});
+
+      expect(table.board.locations.map(({ name }) => name)).toEqual(['hallway', 'attic']);
+      expect(table.board.investigator(alder).at).toBe('hallway');
     });
 
     describe("the parlor's Resign", () => {

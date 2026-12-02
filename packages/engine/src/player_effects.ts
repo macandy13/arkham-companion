@@ -13,6 +13,7 @@ import type {
   MoveTokens,
   ReleaseChaosToken,
   RemoveConnection,
+  RemoveLocation,
   SealChaosToken,
   ShuffleEncounterDeck,
   SwapPlaces,
@@ -155,4 +156,13 @@ export function correctSkillBoost(
   delta: number,
 ): Adjustment {
   return { kind: 'skillBoost', investigatorId: investigator, skill, delta };
+}
+
+/**
+ * A card that removes a location from the game and moves what stands there to another location
+ * (`RemoveLocation`): the investigators and enemies at `location` move to `moveTo`, and the
+ * location goes out of the game.
+ */
+export function removeLocation(location: InstanceId, moveTo: InstanceId): RemoveLocation {
+  return { type: 'RemoveLocation', locationId: location, moveTo };
 }

@@ -1,4 +1,5 @@
 import {
+  requireLocationInPlay,
   allConnections,
   allowsEveryMove,
   allowsSomeMove,
@@ -17,10 +18,14 @@ import type {
   AddMap,
   PutLocationIntoPlay,
   RemoveConnection,
+  RemoveLocation,
   RevealLocation,
 } from './commands';
 import { isInPlay } from './doom';
+import { readyEnemyEngagements } from './engagement';
+import { isRestricted } from './restrictions';
 import type {
+  Event,
   CardFlipped,
   CardMoved,
   ConnectionChanged,
@@ -28,11 +33,13 @@ import type {
   MapAdded,
   TokensChanged,
 } from './events';
-import { moveCardEvent } from './placement';
-import { requireCard } from './lookup';
+import { clearTokensEvents, discardEncounterCard, moveCardEvent } from './placement';
+import { cardsInZone, requireCard } from './lookup';
+import { replay } from './reducer';
 import { createMap, layoutOf, type Edge } from './map';
 import { CommandRejected } from './rejection';
 import type { GameState } from './state';
+import { atLocation, attachedTo, outOfGame } from './zone';
 
 /** `AddConnection`: validates the map and both ends, and rejects an edge that already exists. */
 export function handleAddConnection(
@@ -95,6 +102,57 @@ export function handlePutLocationIntoPlay(
   if (cmd.at === undefined) return [moved];
   validateGridCell(card.id, cmd.at);
   return [moved, { type: 'LayoutCellSet', mapId: cmd.mapId, cardId: card.id, at: cmd.at }];
+}
+
+/**
+ * `RemoveLocation`: each active investigator at the location moves to `moveTo` (`InvestigatorMoved`,
+ * ignoring connections, their engaged enemies along; refused where a card bars moving in), which is
+ * revealed as they arrive, and each enemy still there is placed at `moveTo`, so neither is left at
+ * no location (RR "Being at No Location"). Then the location leaves play as any card does (RR
+ * "Leaves Play"): its attachments are discarded and its tokens returned. Engagement waits until
+ * everything has moved, so each enemy engages by the rules once, wherever they all ended up.
+ */
+export function handleRemoveLocation(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: RemoveLocation,
+): Event[] {
+  const location = requireLocationInPlay(state, cmd.locationId);
+  const destination = requireLocationInPlay(state, cmd.moveTo);
+  if (destination.id === location.id)
+    throw new CommandRejected({ code: 'removedLocationIsDestination', locationId: location.id });
+  const moving = state.investigators.filter(
+    ({ status, locationId }) => status === 'active' && locationId === location.id,
+  );
+  if (moving.length > 0 && isRestricted(ctx, state, destination, 'moveInto'))
+    throw new CommandRejected({
+      code: 'restricted',
+      cannot: 'moveInto',
+      locationId: destination.id,
+    });
+  const moved: Event[] = moving.map(({ id }) => ({
+    type: 'InvestigatorMoved',
+    investigatorId: id,
+    from: location.id,
+    to: destination.id,
+  }));
+  const revealed =
+    moving.length > 0 && !destination.faceUp ? revealEvents(ctx, state, destination.id) : [];
+  const enemies = cardsInZone(state, atLocation(location.id)).map((enemyId) =>
+    moveCardEvent(requireCard(state.cards, enemyId), atLocation(destination.id)),
+  );
+  const attachments = cardsInZone(state, attachedTo(location.id)).flatMap((attachedId) =>
+    discardEncounterCard(ctx, state, attachedId),
+  );
+  const removed = [
+    ...moved,
+    ...revealed,
+    ...enemies,
+    ...attachments,
+    ...clearTokensEvents(location),
+    moveCardEvent(location, cmd.to ?? outOfGame),
+  ];
+  return [...removed, ...readyEnemyEngagements(ctx, replay(removed, state))];
 }
 
 /**

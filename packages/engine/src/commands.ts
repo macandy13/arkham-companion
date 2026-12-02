@@ -32,7 +32,7 @@ import type {
   WoundKind,
   TestedAction,
 } from './state';
-import type { Zone } from './zone';
+import type { Zone, ZoneOf } from './zone';
 
 /**
  * Commands are intents from the UI; `handle` validates them and produces events. Any of them may
@@ -45,6 +45,7 @@ export type Command = AskedByCard &
     | MoveCard
     | AddMap
     | PutLocationIntoPlay
+    | RemoveLocation
     | AddConnection
     | RemoveConnection
     | RevealLocation
@@ -224,6 +225,22 @@ export interface PutLocationIntoPlay {
   locationId: InstanceId;
   mapId: MapId;
   at?: GridCell;
+}
+
+/**
+ * Takes a location off the map as a card says, moving what stands there to another location
+ * first, since investigators and enemies are never at no location (RR "Being at No Location"): the active investigators there move to the location `moveTo` as a card effect moves them,
+ * ignoring connections, the enemies there follow, and the location goes to `to` (out of the game
+ * unless given; set aside for one a scenario brings back), losing its tokens and attachments as
+ * any card leaving play does. Enemies that end next to an investigator engage them. `moveTo` must
+ * be another location in play. Produces `InvestigatorMoved` per investigator, `CardMoved` per
+ * enemy, the location's `CardMoved` with what leaving play brings, then any `EnemyEngaged`.
+ */
+export interface RemoveLocation {
+  type: 'RemoveLocation';
+  locationId: InstanceId;
+  moveTo: InstanceId;
+  to?: ZoneOf<'outOfGame'> | ZoneOf<'setAside'>;
 }
 
 /**
