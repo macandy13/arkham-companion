@@ -17,7 +17,7 @@
  *   pnpm playtest --replay <record>      replays a record's steps on today's engine and stops at
  *                                        its failing step
  *   pnpm playtest --baseline claude      plays realistic runs unchecked with the Claude player
- *                                        (`--model`, Sonnet by default; needs ANTHROPIC_API_KEY)
+ *                                        (`--model <id>`, required; needs ANTHROPIC_API_KEY)
  *                                        or `bot` and prints how many it won; `--scenario <id>`
  *                                        keeps that scenario's runs. Run by hand, never nightly:
  *                                        each of Claude's picks is an API call
@@ -62,7 +62,7 @@ const { values } = parseArgs({
     findings: { type: 'string' },
     nightly: { type: 'boolean', default: false },
     baseline: { type: 'string' },
-    model: { type: 'string', default: 'claude-sonnet-5-5' },
+    model: { type: 'string' },
     scenario: { type: 'string' },
   },
 });
@@ -127,9 +127,15 @@ async function playBaselines(named: string): Promise<void> {
   const runs = runsFrom(Number(values.seed), games * BASELINE_DRAWS, ['realistic'])
     .filter(({ scenario }) => values.scenario === undefined || scenario === values.scenario)
     .slice(0, games);
+  // The model is named on each run rather than defaulted, so the code never pins one that ages.
+  const model = values.model;
+  if (player === 'claude' && model === undefined)
+    throw new Error('the Claude baseline needs --model <id>');
   const usage: ClaudeUsage = { calls: 0, inputTokens: 0, outputTokens: 0, failures: 0 };
   const choose =
-    player === 'claude' ? claudeChooser(new Anthropic(), values.model, usage) : undefined;
+    player === 'claude' && model !== undefined
+      ? claudeChooser(new Anthropic(), model, usage)
+      : undefined;
   const played: BaselineGame[] = [];
   const next = async (): Promise<void> => {
     for (let run = runs.shift(); run; run = runs.shift()) {
@@ -139,9 +145,7 @@ async function playBaselines(named: string): Promise<void> {
     }
   };
   await Promise.all(Array.from({ length: BASELINE_PARALLEL }, next));
-  console.log(
-    `Baseline of ${player === 'claude' ? values.model : 'the bot'}\n${formatBaseline(played)}`,
-  );
+  console.log(`Baseline of ${player === 'claude' ? model : 'the bot'}\n${formatBaseline(played)}`);
   if (player === 'claude')
     console.log(
       `Claude calls: ${usage.calls} (${usage.failures} failed), tokens in ${usage.inputTokens}, out ${usage.outputTokens}`,
