@@ -18,15 +18,15 @@ const gatheringRun = (seed: number, difficulty: Run['difficulty'] = 'easy'): Run
 describe('a baseline game', () => {
   it.each([
     { outcome: 'won through the act deck (R2)', seed: 37, end: 'R2', won: true, acts: 3 },
-    { outcome: 'lost to the agenda deck (R3)', seed: 23, end: 'R3', won: false, acts: 1 },
-    { outcome: 'lost with everyone out', seed: 1, end: 'eliminated', won: false, acts: 2 },
+    { outcome: 'lost to the agenda deck (R3)', seed: 29, end: 'R3', won: false, acts: 1 },
+    { outcome: 'lost with everyone out', seed: 7, end: 'eliminated', won: false, acts: 2 },
   ])('played by the bot is $outcome', async ({ seed, end, won, acts }) => {
     expect(await playBaseline(gatheringRun(seed), 'bot')).toMatchObject({ end, won, acts });
   });
 
   it('played by the Claude player asks for every step without a card, to the end', async () => {
     let asked = 0;
-    const game = await playBaseline(gatheringRun(24), 'claude', async () => {
+    const game = await playBaseline(gatheringRun(2), 'claude', async () => {
       asked++;
       return 0;
     });
