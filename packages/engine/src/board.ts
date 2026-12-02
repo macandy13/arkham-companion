@@ -9,7 +9,7 @@ import {
 } from './cards';
 import type { CardFlipped, TokensChanged } from './events';
 import type { InstanceId, MapId } from './ids';
-import { cardsNamed, cardsOfType, requireCard } from './lookup';
+import { cardsNamed, cardsOfType, matchesCard, requireCard, type CardFilter } from './lookup';
 import type { Edge, GameMap, GridCell } from './map';
 import { CommandRejected } from './rejection';
 import type { CardInstance, GameState } from './state';
@@ -199,6 +199,18 @@ export function requireLocationInPlay(state: GameState, id: InstanceId): CardIns
 /** The location cards currently on a map, in card order. */
 export function locationsInPlay(ctx: EngineContext, state: GameState): CardInstance[] {
   return cardsOfType(ctx, state, 'location').filter((card) => isLocationInPlay(state, card.id));
+}
+
+/**
+ * The locations in play that match `filter` (`matchesCard`, so a blank text box drops their
+ * traits): the places an act's "when an investigator enters …" objective names.
+ */
+export function locationsMatching(
+  ctx: EngineContext,
+  state: GameState,
+  filter: CardFilter,
+): CardInstance[] {
+  return locationsInPlay(ctx, state).filter((card) => matchesCard(ctx, state, card, filter));
 }
 
 /**

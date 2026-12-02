@@ -152,10 +152,22 @@ export function nearestClues(
   board: BoardView,
   from: InstanceId,
 ): { readonly moves: number; readonly firstSteps: readonly InstanceId[] } | undefined {
-  const wanted = (id: InstanceId) => {
+  return nearestWhere(board, from, (id) => {
     const location = board.location(byId(id));
     return !location.revealed || location.clues > 0;
-  };
+  });
+}
+
+/**
+ * The way from `from` to the nearest location `wanted` accepts: how many moves it takes (0 when
+ * `from` is one) and the locations next to `from` that start a shortest way there; none when no
+ * way leads to one. `nearestClues` and the act's objective (`objectivePoints`) look for theirs.
+ */
+export function nearestWhere(
+  board: BoardView,
+  from: InstanceId,
+  wanted: (location: InstanceId) => boolean,
+): { readonly moves: number; readonly firstSteps: readonly InstanceId[] } | undefined {
   if (wanted(from)) return { moves: 0, firstSteps: [] };
   const firstStep = new Map<InstanceId, InstanceId>();
   let frontier: InstanceId[] = [];

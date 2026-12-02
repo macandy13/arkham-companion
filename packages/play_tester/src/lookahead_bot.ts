@@ -10,6 +10,7 @@ import {
 } from '@arkham/engine';
 import type { DeckBot } from './deck_bot';
 import { goalWeights, nearestClues } from './goal_bot';
+import { objectivePoints } from './objective';
 import { offeredSteps } from './random_bot';
 import { SeededRandom } from './run';
 import { playStep, type Step, type StepPicker } from './steps';
@@ -105,7 +106,8 @@ export function outlook(table: PlayTable, step: Step, seed: number, deck?: DeckB
     if (outcome === 'broken') return Number.POSITIVE_INFINITY;
     if (outcome === 'refused') break;
   }
-  return progress(before, copy.board, copy.events.slice(logged));
+  const events = copy.events.slice(logged);
+  return progress(before, copy.board, events) + objectivePoints(table, copy, events);
 }
 
 /**

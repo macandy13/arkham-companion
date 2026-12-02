@@ -25,8 +25,15 @@ export { handle, type CausedEvents } from './handle';
 export { type ChangeCause } from './change_cause';
 export { DEFAULT_RELIANCE, RELIANCES, showsNotice, type Reliance } from './reliance';
 export { changeNotices, noticeKindOf, type ChangeNotice, type NoticeKind } from './change_notices';
-export { neighbours, openConnections, shortestPaths } from './board';
-export { cardsInZones, currentCard, matchesStats, zoneOf, type CardFilter } from './lookup';
+export { locationsMatching, neighbours, openConnections, shortestPaths } from './board';
+export {
+  cardsInZones,
+  currentCard,
+  locationOfCard,
+  matchesStats,
+  zoneOf,
+  type CardFilter,
+} from './lookup';
 export {
   byAny,
   byCode,
@@ -137,7 +144,7 @@ export {
   type SkillTestInput,
   type TokenValue,
 } from './skill_modifiers';
-export { enemiesAt, type EnemyFilter, enemiesOnTable } from './enemies';
+export { enemiesAt, enemiesMatching, type EnemyFilter, enemiesOnTable } from './enemies';
 export { CANCEL_REVELATION_OPTION, encounterDraw, isRevelationDecision } from './handle_encounter';
 export { doomInPlay, isInPlay } from './doom';
 export { checkInvariants } from './invariants';
