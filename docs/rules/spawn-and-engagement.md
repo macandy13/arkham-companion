@@ -45,8 +45,9 @@
 - Engaging an enemy and being engaged by it are the same ([engage action](https://arkhamdb.com/rules#Engage_Action)), so "after [this enemy] engages you" (Rogue Gangster) fires however the engagement came about: spawning engaged, a move by either side, the engage action or a card's "engages you".
   Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an engagement or a clue discovery › deals alice 1 horror when the lurker $name`](../../packages/engine/src/triggers.test.ts#L909)
 - An exhausted enemy doesn't engage, but engages the moment it readies if it shares a location with an investigator.
-  Test: [`packages/engine/src/phases.test.ts › upkeep phase › readies exhausted enemies (4.3), which engage investigators at their location`](../../packages/engine/src/phases.test.ts#L532)
+  Test: [`packages/engine/src/phases.test.ts › upkeep phase › readies exhausted enemies (4.3), which engage investigators at their location`](../../packages/engine/src/phases.test.ts#L535)
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › never engages an exhausted enemy`](../../packages/engine/src/enemies.test.ts#L202)
+  Test: [`packages/engine/src/enemies.test.ts › exhaust and ready › engages when a readied unengaged enemy shares a location with an investigator`](../../packages/engine/src/enemies.test.ts#L1128)
 - A card effect that moves an enemy ("move it to the Hallway") needs no connection unless its text says "connecting location" (Elusive does).
   Test: [`packages/engine/src/enemies.test.ts › MoveEnemy › moves an enemy to a location it has no connection to, without revealing it`](../../packages/engine/src/enemies.test.ts#L601)
   - An engaged enemy otherwise moves only with its investigator ([Enemy Engagement](https://arkhamdb.com/rules#Enemy_Engagement)). A card effect that moves an enemy moves it even when engaged, and it disengages, unless its text names unengaged enemies (They're Getting Out!); Elusive disengages, then moves. Our reading: no official ruling found, only player consensus. Stop the Rite's "each Cultist enemy moves once toward Underground Cistern" moves engaged Cultists too (the engine's `forced` move), and so does Aerial Pursuit's "the nearest non-[[Elite]] enemy moves once toward your location".
@@ -66,7 +67,7 @@
   - When the investigator and the enemy already share a location, nothing happens.
     Test: [`packages/engine/src/enemies.test.ts › SwapPlaces › changes nothing when alice and the ghoul share the hall`](../../packages/engine/src/enemies.test.ts#L949)
   - The app offers the swap only for a non-Elite enemy at another location; whether it is within 2 connections, or at a revealed location, is for the players to judge.
-    Test: [`packages/engine/src/board_view.test.ts › enemy actions › card effects: $name`](../../packages/engine/src/board_view.test.ts#L2006)
+    Test: [`packages/engine/src/board_view.test.ts › enemy actions › card effects: $name`](../../packages/engine/src/board_view.test.ts#L2019)
 - A card that says an enemy "engages you" puts it in your threat area even from another location: it ends up at your location without moving, so no connection is needed and nothing that triggers on a move fires (our reading of [Enemy Engagement](https://arkhamdb.com/rules#Enemy_Engagement); a card that means a move says "moves to … and engages you"). It works on exhausted and aloof enemies too.
   Test: [`packages/engine/src/enemy_effects.test.ts › a card effect that makes an enemy engage you › engages alice with the ghoul that starts $ghoulStarts`](../../packages/engine/src/enemy_effects.test.ts#L276)
   - An enemy already engaged with you stays as it is; one engaged with another investigator leaves their threat area for yours ([Engage Action](https://arkhamdb.com/rules#Engage_Action)).

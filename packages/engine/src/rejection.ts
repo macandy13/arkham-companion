@@ -163,8 +163,6 @@ export type Rejection =
    * `ExhaustCard`/`ReadyCard` for one out of play.
    */
   | { code: 'cardNotInPlay'; cardId: InstanceId }
-  /** `ExhaustCard`/`ReadyCard` for a card whose type never exhausts (`exhausts`): a location, a treachery. */
-  | { code: 'cardDoesNotExhaust'; cardId: InstanceId }
   /**
    * `Fight` against an aloof enemy nobody is engaged with (Rules Reference,
    * "Aloof"); it has to be engaged first, e.g. with the Engage action.
@@ -444,8 +442,6 @@ function describe(r: Rejection): string {
     case 'enemyNotInPlay':
     case 'cardNotInPlay':
       return `${r.cardId} is not in play`;
-    case 'cardDoesNotExhaust':
-      return `${r.cardId} does not exhaust`;
     case 'noSpawnLocation':
       return `no spawn location for ${r.cardId}`;
     case 'alreadyEngaged':

@@ -51,13 +51,20 @@ describe('ExhaustCard and ReadyCard on a story asset', () => {
     expect(stateAfter(context, state, readyCard(lita))).toBe(state);
   });
 
-  it.each([
-    ['a location', hall, { code: 'cardDoesNotExhaust', cardId: hall }],
-    ['a treachery', frozenInFear, { code: 'cardDoesNotExhaust', cardId: frozenInFear }],
-    ['an asset out of play', spareLita, { code: 'cardNotInPlay', cardId: spareLita }],
-  ])('refuses to exhaust %s', (_what, card, rejection) => {
+  it('exhausts a treachery in play too, as any card in play can be exhausted', () => {
     const { context, state } = aliceWithLita.start();
 
-    expect(rejectionFrom(context, state, exhaustCard(card))).toEqual(rejection);
+    expect(
+      stateAfter(context, state, exhaustCard(frozenInFear)).cards[frozenInFear]!.exhausted,
+    ).toBe(true);
+  });
+
+  it('refuses to exhaust an asset out of play', () => {
+    const { context, state } = aliceWithLita.start();
+
+    expect(rejectionFrom(context, state, exhaustCard(spareLita))).toEqual({
+      code: 'cardNotInPlay',
+      cardId: spareLita,
+    });
   });
 });

@@ -7,7 +7,7 @@
   Test: [`packages/engine/src/enemy_damage_restrictions.test.ts › an enemy that cannot be damaged at a location with Fire! attached › damages the ghoul in the hall again once the agenda has left play`](../../packages/engine/src/enemy_damage_restrictions.test.ts#L54)
   - Set-aside, removed, in-deck, in-hand, discarded and victory-display cards are out of play, so their abilities do nothing.
   - A card placed beneath a location or the act is out of play too, face down unless the effect says otherwise: our reading of [In Play and Out of Play](https://arkhamdb.com/rules#In_Play_and_Out_of_Play) (only cards in a threat area, at a location or put into play next to the act or agenda deck are in play), as the Smoke and Mirrors guide separates "in play" from "beneath a location". Moving an in-play card there makes it leave play.
-    Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › moves the ghoul beneath the hall without its damage, as cards beneath another are out of play`](../../packages/engine/src/engine.test.ts#L434)
+    Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › moves the ghoul beneath the hall without its damage, as cards beneath another are out of play`](../../packages/engine/src/engine.test.ts#L446)
     Test: [`packages/engine/src/board_view.test.ts › locations › counts the facedown cards beneath a location, never naming them`](../../packages/engine/src/board_view.test.ts#L468)
   - An attachment is in play while its host is.
   - A card put into play next to the act or agenda deck (Tough Crowd: "Put … into play next to the agenda deck"; Ooze and Filth: "… next to the act deck") is in play at no location, so its abilities are active. It has no host, so it stays as the deck advances until its own effect discards it: our reading of the card text, as no RR line names this spot. An agenda advance still removes its doom, like all doom in play.
@@ -15,9 +15,9 @@
     Test: [`packages/engine/src/doom.test.ts › a card next to the act or agenda deck › loses the doom on tough_crowd as the agenda advances, like all doom in play`](../../packages/engine/src/doom.test.ts#L967)
 - A card that leaves play loses its tokens, its attachments are discarded and lasting effects on it expire ([Leaves Play](https://arkhamdb.com/rules#Leaves_Play)): Escape the Dorms removes Your Friend's Room with its Fire! and sets the Servant of Flame aside without its damage.
   Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › discards what is attached to the hall and its clues when it is removed from the game`](../../packages/engine/src/engine.test.ts#L413)
-  Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › sets the ghoul aside without its damage`](../../packages/engine/src/engine.test.ts#L424)
+  Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › sets the ghoul aside without its damage`](../../packages/engine/src/engine.test.ts#L436)
   - Cards enter play ready ([Ready](https://arkhamdb.com/rules#Ready)), so a Servant of Flame evaded before it was set aside engages again when act 3 puts it into play.
-    Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › readies an exhausted ghoul it sets aside, as cards enter play ready`](../../packages/engine/src/engine.test.ts#L475)
+    Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › readies an exhausted ghoul it sets aside, as cards enter play ready`](../../packages/engine/src/engine.test.ts#L487)
   - A blank on a card ends as it leaves play, so a blank treachery shuffled back into the encounter deck comes back with its text.
     Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › gives the curse its text back once it is shuffled into the encounter deck`](../../packages/engine/src/blank_text_box.test.ts#L131)
     Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard on an Elite enemy › gives the blank ghoul its Elite trait back once it is defeated`](../../packages/engine/src/blank_text_box.test.ts#L180)
@@ -40,6 +40,9 @@
   Test: [`packages/engine/src/board_view.test.ts › hostChanges › shows no trigger for a blank fog, since a blank text box has no abilities`](../../packages/engine/src/board_view.test.ts#L2280)
   - An effect "until the end of the turn" expires as the turn ends, before an "at the end of your turn" ability may initiate ([Lasting Effects](https://arkhamdb.com/rules#Lasting_Effects)), so the blank treachery's own Forced ability at the end of that turn still resolves.
     Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › gives the curse its text back as alice’s turn ends, so its Forced ability still scares her`](../../packages/engine/src/blank_text_box.test.ts#L91)
+- Any card in play can be exhausted and readied ([Exhaust](https://arkhamdb.com/rules#Exhaust_Exhausted), [Ready](https://arkhamdb.com/rules#Ready)): the rules name no card type that can't. The screen offers Exhaust and Ready by hand on enemies and assets, the cards that usually exhaust.
+  Test: [`packages/engine/src/handle_exhaust.test.ts › ExhaustCard and ReadyCard on a story asset › exhausts the asset and readies it again`](../../packages/engine/src/handle_exhaust.test.ts#L36)
+  Test: [`packages/engine/src/handle_exhaust.test.ts › ExhaustCard and ReadyCard on a story asset › exhausts a treachery in play too, as any card in play can be exhausted`](../../packages/engine/src/handle_exhaust.test.ts#L54)
 - A modified value is the printed value plus all active modifiers, applied together and recalculated whenever one starts or stops. A result below zero counts as zero.
   Test: [`packages/engine/src/modifiers.test.ts › effectiveValue › never goes below 0, e.g. -5 shroud on the study (shroud 3)`](../../packages/engine/src/modifiers.test.ts#L67)
   Test: [`packages/engine/src/modifiers.test.ts › skillValues › never goes below 0: intellect 2 with -5`](../../packages/engine/src/modifiers.test.ts#L221)

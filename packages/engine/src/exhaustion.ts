@@ -3,10 +3,10 @@ import type { ExhaustChanged } from './events';
 import type { InstanceId } from './ids';
 
 /**
- * Whether cards of `type` exhaust and ready (Rules Reference, "Exhaust"): an enemy after it
- * attacks or is evaded, an asset (a story asset such as Lita Chantler) to use an ability. Locations,
- * treacheries, the act and the agenda never turn sideways, so the screen offers no Exhaust for them
- * and `ExhaustCard` refuses them.
+ * Whether cards of `type` usually exhaust and ready: an enemy after it attacks or is evaded, an
+ * asset (a story asset) to use an ability. The screen offers Exhaust and Ready only for these, so a
+ * location or treachery doesn't carry a pill nobody needs; `ExhaustCard` itself takes any card in
+ * play, as the Rules Reference names no type that can't exhaust.
  */
 export function exhausts(type: CardType): boolean {
   return type === 'enemy' || type === 'asset';

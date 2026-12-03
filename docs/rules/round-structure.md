@@ -75,7 +75,7 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
    Test: [`packages/engine/src/phases.test.ts › upkeep phase › resets the remaining actions of each active investigator to 3 (4.2)`](../../packages/engine/src/phases.test.ts#L516)
 2. Ready every exhausted card simultaneously.
    Test: [`packages/engine/src/phases.test.ts › upkeep phase › readies exhausted enemies (4.3), which engage investigators at their location`](../../packages/engine/src/phases.test.ts#L535)
-   The app tracks only the encounter side's cards, so it readies enemies and the story assets an investigator controls (Lita Chantler); the players ready their own cards at the table.
+   The app tracks only the encounter side's cards, so it readies the enemies and assets in play it holds (a story asset an investigator controls, a player card attached to an enemy); the players ready the cards they keep at the table.
    Test: [`packages/engine/src/phases.test.ts › upkeep phase › readies an exhausted story asset an investigator controls (4.3)`](../../packages/engine/src/phases.test.ts#L554)
 3. In player order each investigator draws 1 card, then each gains 1 resource.
    Test: [`packages/engine/src/phases.test.ts › upkeep phase › has each investigator draw 1 card at the table, then each gain 1 resource (4.4)`](../../packages/engine/src/phases.test.ts#L580)

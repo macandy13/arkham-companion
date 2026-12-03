@@ -3,7 +3,7 @@ import type { ExhaustCard, ReadyCard } from './commands';
 import { isInPlay } from './doom';
 import { engageEvents } from './engagement';
 import type { Event, ExhaustChanged } from './events';
-import { exhaustChange, exhausts } from './exhaustion';
+import { exhaustChange } from './exhaustion';
 import type { InstanceId } from './ids';
 import { requireCard } from './lookup';
 import { replay } from './reducer';
@@ -44,9 +44,7 @@ function exhaustingCard(
   cardId: InstanceId,
 ): { card: CardInstance; enemy: boolean } {
   const card = requireCard(state.cards, cardId);
-  const type = cardStats(ctx.cards, card.code).typeCode;
-  if (!exhausts(type)) throw new CommandRejected({ code: 'cardDoesNotExhaust', cardId });
-  const enemy = type === 'enemy';
+  const enemy = cardStats(ctx.cards, card.code).typeCode === 'enemy';
   if (!isInPlay(state, card))
     throw new CommandRejected({ code: enemy ? 'enemyNotInPlay' : 'cardNotInPlay', cardId });
   return { card, enemy };

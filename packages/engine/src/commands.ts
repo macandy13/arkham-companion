@@ -988,8 +988,8 @@ export interface RetreatEnemy {
 }
 
 /**
- * Exhausts a card in play that exhausts (`exhausts`: an enemy after it attacked, a story asset to
- * use its ability, or by a card effect). Exhausting an exhausted card does nothing, as readying a
+ * Exhausts a card in play (an enemy after it attacked, a story asset to use its ability, or by a
+ * card effect). Exhausting an exhausted card does nothing, as readying a
  * ready one does. Produces `ExhaustChanged`.
  */
 export interface ExhaustCard {
