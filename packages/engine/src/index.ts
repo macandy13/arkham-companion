@@ -64,6 +64,7 @@ export {
   boardView,
   TableError,
   type ActAdvance,
+  type AdvanceTarget,
   type ActView,
   type AgendaView,
   type CardActionView,

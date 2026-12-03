@@ -74,6 +74,7 @@ export type Command = AskedByCard &
     | ReleaseChaosToken
     | Advance
     | BecomeActAndAgenda
+    | ResetDeck
     | EndScenario
     | ShuffleEncounterDiscard
     | ShuffleEncounterDeck
@@ -722,6 +723,10 @@ export type StageDeck = 'agenda' | 'act';
  * to its reverse side (its `advanced` abilities), which resolves while it is still current; then
  * it leaves the game and the next card becomes current. The agenda advances by the "yes" answer
  * to its threshold question (see `ResolveDecision`) and by card effects.
+ * With `to`, that card becomes current instead of the next one ("advance to act 3a", Advance
+ * to… by hand): a later card of the deck or a set-aside card of the deck's type. It goes on top
+ * of the deck and the cards it skips leave the game (`completeAdvance`). "Advance to act 2b" is
+ * that card's reverse side: `to`, then an `Advance` of the new card.
  * Produces `TokensChanged`/`InvestigatorChanged` (the tokens), `CardFlipped`, `AgendaAdvanced`
  * or `ActAdvanced`, the reverse side's events, `CardMoved`, `CurrentCardChanged` and, for the
  * last card, `ScenarioEnded` unless the reverse side ended the scenario.
@@ -734,6 +739,20 @@ export interface Advance {
    * itself; rejected while further cards follow.
    */
   resolution?: ResolutionId;
+  /** The card that becomes current instead of the next one; see `advanceTargets`. */
+  to?: InstanceId;
+}
+
+/**
+ * "Reset the agenda deck to agenda 1a" (Encore), "reset the act deck to act 1a" (Corner the
+ * Suspect): `to`, the current card or one of the deck's that left the game, becomes current again
+ * with the deck behind it as it was from there on. Nothing advances. Produces `CardMoved`,
+ * `CardFlipped` and `TokensChanged` for the cards that return, then `CurrentCardChanged`.
+ */
+export interface ResetDeck {
+  type: 'ResetDeck';
+  deck: StageDeck;
+  to: InstanceId;
 }
 
 /**

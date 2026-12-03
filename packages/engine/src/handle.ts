@@ -324,8 +324,7 @@ function resolveQueuedStep(
       }
       return resolveCommand(resolution, step.command, step.origin, budget);
     case 'finishAdvance': {
-      const { deck, resolution: resolutionName } = step.command;
-      const events = completeAdvance(state, deck, step.cardId, resolutionName, step.asked === true);
+      const events = completeAdvance(ctx, state, step.command, step.cardId, step.asked === true);
       return emitWithEffects(resolution, events);
     }
     case 'placeDrawnCard': {
