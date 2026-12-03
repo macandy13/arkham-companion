@@ -292,3 +292,33 @@ describe('a card that changes', () => {
     expect(table.board.investigator(alice).horror).toBe(2);
   });
 });
+
+describe('the board view of a card’s sides', () => {
+  const nightHall = instanceId('night_hall');
+  const cellar = instanceId('cellar');
+  /** The revealed hall and the unrevealed cellar; a hall version and a cellar set aside, and a villager whose back is its own card. */
+  const table = newGame()
+    .withLocation(hall, blankLocation('hall'), { revealed: true })
+    .withLocation(cellar, blankLocation('cellar'))
+    .withCard(nightHall, { ...blankLocation('night_hall'), name: 'hall' }, setAside)
+    .withCard(instanceId('spare_cellar'), blankLocation('spare_cellar'), setAside)
+    .withCard(villager, blankEnemy('villager', { back: cardCode('calm') }), atLocation(hall))
+    .withCardData(blankAsset('calm'));
+
+  it.each([
+    { name: 'an enemy with a back of its own', card: villager, turnsOver: true },
+    { name: 'a revealed location without a back of its own', card: hall, turnsOver: undefined },
+  ])('says whether $name turns over', ({ card, turnsOver }) => {
+    expect(PlayTable.start(table).board.cardFace(card).turnsOver).toBe(turnsOver);
+  });
+
+  it.each([
+    { name: 'the hall, the set-aside card of its name', card: hall, versions: [nightHall] },
+    { name: 'the cellar none, as no set-aside card shares its name', card: cellar, versions: [] },
+    { name: 'the set-aside version none, as it is out of play', card: nightHall, versions: [] },
+  ])('offers as versions of $name', ({ card, versions }) => {
+    const found = PlayTable.start(table).board.versionsOf(card);
+
+    expect(found.map(({ id }) => id)).toEqual(versions);
+  });
+});

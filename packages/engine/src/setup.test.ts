@@ -91,6 +91,37 @@ describe('compileSetup', () => {
     ]);
   });
 
+  it('puts the agendas of a second agenda deck and a second act deck into decks numbered 2', () => {
+    const def = makeDefinition({
+      agendaDeck: [cardCode('ag1')],
+      actDeck: [cardCode('act1')],
+      furtherAgendaDecks: [[cardCode('second_deck_ag1')]],
+      furtherActDecks: [[cardCode('second_deck_act1')]],
+    });
+
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    expect(command.cards).toEqual([
+      { id: 'ag1#1', code: 'ag1', zone: { kind: 'agendaDeck' }, faceUp: true },
+      { id: 'act1#1', code: 'act1', zone: { kind: 'actDeck' }, faceUp: true },
+      {
+        id: 'second_deck_ag1#1',
+        code: 'second_deck_ag1',
+        zone: { kind: 'agendaDeck', number: 2 },
+        faceUp: true,
+      },
+      {
+        id: 'second_deck_act1#1',
+        code: 'second_deck_act1',
+        zone: { kind: 'actDeck', number: 2 },
+        faceUp: true,
+      },
+    ]);
+  });
+
   it('sets cards aside and numbers copies of the same code', () => {
     const def = makeDefinition({
       setup: [{ kind: 'setAside', codes: [cardCode('x'), cardCode('x'), cardCode('y')] }],

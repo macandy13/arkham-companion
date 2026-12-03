@@ -35,6 +35,19 @@ export function pendingDecision(state: GameState, id: DecisionId): Decision | un
 }
 
 /**
+ * One past the highest number of the open decisions whose id is `<prefix>:<number>`: an id for a
+ * further question of that kind that cannot repeat one still open (`requestDecision` drops a
+ * repeated id).
+ */
+export function nextQuestionNumber(state: GameState, prefix: string): number {
+  const open = state.pending.flatMap(({ id }) => {
+    const [kind, number] = id.split(':');
+    return kind === prefix ? [Number(number)] : [];
+  });
+  return Math.max(0, ...open) + 1;
+}
+
+/**
  * A `DecisionRequested` for `decision`, unless one with this id is already open.
  * For rule modules that re-check a condition after every change (agenda
  * threshold, engagement, hunter ties) and must not ask twice; the

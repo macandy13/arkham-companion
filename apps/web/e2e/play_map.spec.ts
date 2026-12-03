@@ -4,6 +4,7 @@ import {
   ghoulPriestInCellarExport,
   houseOpenedExport,
   resumeImportedGame,
+  downtownVersionAsideExport,
   studyCluesTakenExport,
 } from './fixtures/saved_games';
 import { startQuickGame } from './fixtures/wizard';
@@ -404,5 +405,64 @@ test('put the set-aside Attic into play below the Study', async ({ page }) => {
     await page.getByRole('button', { name: 'Free place below Study' }).click();
     await expect(page.getByRole('group', { name: 'Attic' })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Free place/ })).toHaveCount(0);
+  });
+});
+
+// Journey: a card removes a location from play – open the Hallway's details, tap Remove and send
+// Roland Banks, who stands there, to the Attic as the Hallway leaves the map.
+test('remove the Hallway, moving Roland Banks to the Attic', async ({ page }) => {
+  const house = page.getByRole('figure', { name: 'House' });
+  const room = (name: string) => house.getByRole('group', { name });
+  const details = page.getByRole('dialog', { name: 'Hallway' });
+
+  await test.step('Import a game in which Roland Banks stands in the Hallway and open it', async () => {
+    await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+    await room('Hallway').click();
+  });
+
+  await test.step('Tap Remove: the places for what stands there list the connected ones first', async () => {
+    await details.getByRole('button', { name: 'Remove Hallway, moving what is there to…' }).click();
+    await expect(
+      details.getByRole('list', { name: 'Remove Hallway, moving what is there to…' }),
+    ).toContainText('Move everything to Attic');
+  });
+
+  await test.step('Move everything to the Attic: Roland Banks stands there, the Hallway is gone', async () => {
+    await details.getByRole('button', { name: 'Move everything to Attic' }).click();
+    await takeTheWounds(page, 'Attic');
+    await expect(room('Attic').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
+    await expect(room('Hallway')).toHaveCount(0);
+  });
+});
+
+// Journey: a card replaces a location with its set-aside version: Downtown's First Bank of Arkham
+// gives way to Arkham Asylum, which comes in unrevealed in its place and is revealed there. It ends
+// on Downtown's details, whose Adjust group now offers the set-aside bank back.
+test('swap Downtown for its set-aside version and reveal it', async ({ page }) => {
+  const arkham = page.getByRole('figure', { name: 'Arkham' });
+  const downtown = arkham.getByRole('group', { name: 'Downtown' });
+  const details = page.getByRole('dialog', { name: 'Downtown' });
+
+  await test.step('Import a game whose Downtown has its other version set aside', async () => {
+    await resumeImportedGame(
+      page,
+      'Downtown version aside',
+      downtownVersionAsideExport('Downtown version aside'),
+    );
+    await expect(downtown).toContainText('Unrevealed');
+  });
+
+  await test.step('Open Downtown’s details and swap it for its set-aside version', async () => {
+    await downtown.getByRole('button', { name: 'Details of Downtown' }).click();
+    await details.getByRole('button', { name: 'Swap for the set-aside Downtown' }).click();
+    await expect(details.getByRole('button', { name: 'Reveal' })).toBeVisible();
+  });
+
+  await test.step('Reveal it: Arkham Asylum’s shroud 4 shows, and Swap offers the bank back', async () => {
+    await details.getByRole('button', { name: 'Reveal' }).click();
+    await expect(details.getByRole('img', { name: 'Shroud 4' })).toBeVisible();
+    await expect(
+      details.getByRole('button', { name: 'Swap for the set-aside Downtown' }),
+    ).toBeVisible();
   });
 });

@@ -1245,9 +1245,21 @@
     scroll-snap-align: start;
   }
 
-  /* The agenda's or act's action row, under the card shown full (GameHeader `full`). */
+  /*
+   * The agenda's or act's action row, under the card shown full (GameHeader `full`). It belongs to
+   * the header, so no line parts it from its card: the line runs under the header instead,
+   * between it and the map.
+   */
   #board[data-view='cards'] > header > section > footer {
     flex-basis: 100%;
+  }
+
+  #board[data-view='cards'] > header > section > footer:has(> section > h3) {
+    border-top: 0;
+  }
+
+  #board[data-view='cards'] > header {
+    border-bottom: var(--border-width) solid var(--color-border);
   }
 
   /*

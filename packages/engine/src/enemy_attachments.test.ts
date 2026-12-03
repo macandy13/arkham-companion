@@ -69,8 +69,8 @@ describe('Handcuffs on an exhausted enemy at the hall', () => {
     const { context, state } = hallWithAlice.withCard(ghoul, enemy, atLocation(hall)).start();
 
     const after = stateAfter(context, state, aliceEvadesGhoul, handcuffsOnGhoul, {
-      type: 'ReadyEnemy',
-      enemyId: ghoul,
+      type: 'ReadyCard',
+      cardId: ghoul,
     });
 
     expect(after.cards[ghoul]?.exhausted).toBe(exhausted);
@@ -117,8 +117,8 @@ describe('Hiding Spot at the hall, where Alice is', () => {
     const { context, state } = hallWithAlice.withCard(ghoul, enemy, atLocation(hall)).start();
 
     const after = stateAfter(context, state, aliceEvadesGhoul, hidingSpotInHall, {
-      type: 'ReadyEnemy',
-      enemyId: ghoul,
+      type: 'ReadyCard',
+      cardId: ghoul,
     });
 
     expect(zoneOf(after, ghoul)).toEqual(zone);
@@ -148,8 +148,8 @@ describe('Hiding Spot at the hall, where Alice is', () => {
   it('has a ready enemy engage Alice once Hiding Spot is discarded', () => {
     const { context, state } = hallWithAlice.withCard(ghoul, plainGhoul, atLocation(hall)).start();
     const hidden = stateAfter(context, state, aliceEvadesGhoul, hidingSpotInHall, {
-      type: 'ReadyEnemy',
-      enemyId: ghoul,
+      type: 'ReadyCard',
+      cardId: ghoul,
     });
 
     const after = stateAfter(context, hidden, {

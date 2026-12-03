@@ -5,7 +5,7 @@ Card rulings: [Resolution order](cards/resolution-order.md).
 
 - When an investigator is dealt damage or horror, they may assign it to their assets that have health or sanity (no more than would defeat each asset), and the rest goes on the investigator. Prevention happens between assigning and applying, and everything is applied at once.
   Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › deals the damage and horror the players lower it to when assets soak part of the attack`](../../packages/engine/src/attacks_of_opportunity.test.ts#L104)
-  Test: [`packages/engine/src/phases.test.ts › enemy phase › deals the reduced amounts the players enter when assets soak part of an attack`](../../packages/engine/src/phases.test.ts#L376)
+  Test: [`packages/engine/src/phases.test.ts › enemy phase › deals the reduced amounts the players enter when assets soak part of an attack`](../../packages/engine/src/phases.test.ts#L379)
   - The same holds for damage and horror a card deals outside an attack ("take 1 horror"): the app asks the investigator, starting from the full amounts, and places what they leave on themselves; the players place what their assets take.
     Test: [`packages/engine/src/investigators.test.ts › damage and horror a card deals › asks alice first, starting from 2 damage and 1 horror, as her assets may take some`](../../packages/engine/src/investigators.test.ts#L599)
     Test: [`packages/engine/src/investigators.test.ts › damage and horror a card deals › places on alice what she leaves on herself: $left`](../../packages/engine/src/investigators.test.ts#L638)
@@ -21,9 +21,10 @@ Card rulings: [Resolution order](cards/resolution-order.md).
   Test: [`packages/engine/src/enemies.test.ts › healing › heals $heal of $damage damage from an enemy`](../../packages/engine/src/enemies.test.ts#L1060)
   Test: [`packages/engine/src/enemies.test.ts › healing › heals nothing from an undamaged enemy`](../../packages/engine/src/enemies.test.ts#L1070)
   - The same holds for an investigator's damage and horror (St. Mary's Hospital's "heal 3 damage" with 1 damage heals 1).
-- Readying a ready enemy does nothing, so Umôrdhoth's "at the end of each investigator's turn: ready him" is no error while he is ready.
+- Readying a ready card (an enemy or an asset) does nothing, so Umôrdhoth's "at the end of each investigator's turn: ready him" is no error while he is ready.
   Test: [`packages/engine/src/enemies.test.ts › exhaust and ready › readies nothing on a ready enemy`](../../packages/engine/src/enemies.test.ts#L1111)
   Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Umôrdhoth › readies at the end of alice’s turn`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L609)
+  Test: [`packages/engine/src/handle_exhaust.test.ts › ExhaustCard and ReadyCard on a story asset › leaves an exhausted asset exhausted and a ready one ready`](../../packages/engine/src/handle_exhaust.test.ts#L46)
 - Exhausting an exhausted enemy does nothing either ([Exhaust](https://arkhamdb.com/rules#Exhaust_Exhausted)), and the effect's other parts still resolve ([Effects](https://arkhamdb.com/rules#Effects): as much as possible), so "exhaust each enemy at your location" works with some of them exhausted.
   Test: [`packages/engine/src/enemies.test.ts › exhaust and ready › exhausts nothing on an exhausted enemy`](../../packages/engine/src/enemies.test.ts#L1119)
 - A turn ended by resignation or defeat opens no turn-end windows, not even for cards in play: our reading, as no rule says whether such a turn "ends".

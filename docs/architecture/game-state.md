@@ -18,7 +18,7 @@ Location connections come from the symbols the cards print, plus a graph on each
 - `GameMap.cutConnections` holds the printed connections card text removed ("is no longer connected to"): `RemoveConnection` removes a declared edge and cuts what the cards print of it, on the map of its `from` location, so no move it allows is left. `openConnections` leaves those moves out while the symbols say otherwise (a two-way connection cut one way stays open the other, `uncutPrintedConnections`), since printed edges are derived and there is nothing else to remove. A cut is not a blocked move: hunters and "nearest" still count a blocked connection, so blocking needs a check at the move instead. A cut lasts until the scenario adds the connection back (`AddConnection`); the field is absent until the first cut, so older saves load unchanged.
 - `openConnections` is both, printed first, without the declared edges the printed ones already allow; `neighbours`, `shortestPaths` (hunters, "nearest") and the map view all read it.
 - Each map also keeps its book layout (`GameMap.layout`, cells on a grid three times finer than a card), which only the screen reads.
-- A whole new map joins the board with `AddMap`; a single location joins a map already there with `PutLocationIntoPlay`, which sets its layout cell too (`LayoutCellSet`).
+- A whole new map joins the board with `AddMap`; a single location joins a map already there with `PutLocationIntoPlay`, which sets its layout cell too (`LayoutCellSet`), and leaves with `RemoveLocation`, which first moves the investigators and enemies there to another location (`handleRemoveLocation`).
 
 [`checkInvariants`](../../packages/engine/src/invariants.ts) states what must always hold; tests run it after every command.
 
@@ -39,7 +39,7 @@ interface GameState {
 }
 ```
 
-**Several agenda or act decks** (Black Stars Rise): `StageDeckState` holds the first deck's top card in `current` and each further deck's in `more`, keyed by `DeckNumber` (2–4). A further deck is its own zone, `{ kind: 'agendaDeck', number: 2 }` (`zoneKey` `agendaDeck:2`), and commands that act on a deck (`Advance`, `ResetDeck`) name it with `number`; absent means the first. `currentCardIds` lists the current card of every deck; the board view lists them as `agendas` and `acts` (`agenda` and `act` are the first).
+**Several agenda or act decks** (Black Stars Rise): `StageDeckState` holds the first deck's top card in `current` and each further deck's in `more`, keyed by `DeckNumber` (2–4). A further deck is its own zone, `{ kind: 'agendaDeck', number: 2 }` (`zoneKey` `agendaDeck:2`), and commands that act on a deck (`Advance`, `ResetDeck`) name it with `number`; absent means the first; an `Advance` that a further deck's own card asks for, without a number, advances that card's deck ("advance" on Threads of Fate's act 2 means its own deck). `currentCardIds` lists the current card of every deck; the board view lists them as `agendas` and `acts` (`agenda` and `act` are the first). Each agenda's threshold counts `doomTowards`: all doom in play but that on the other current agendas.
 
 ## Extension points
 

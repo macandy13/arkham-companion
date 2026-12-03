@@ -1,6 +1,6 @@
 # Scenarios
 
-A scenario is a [`ScenarioDefinition`](../../packages/engine/src/scenario.ts): agenda and act decks, chaos bags, reference card, setup steps and token modifiers.
+A scenario is a [`ScenarioDefinition`](../../packages/engine/src/scenario.ts): agenda and act decks, chaos bags, reference card, setup steps and token modifiers. A scenario that runs several agenda or act decks side by side (Black Stars Rise) lists the further ones in `furtherAgendaDecks` and `furtherActDecks`, deck 2 first; setup puts them into the numbered deck zones (`agendaDeck:2`).
 [`compileSetup`](../../packages/engine/src/setup.ts) turns it plus the players' choices into one `StartScenario` command, reading investigator stats from the cards.
 
 Its `SetupOptions` are standalone (the players pick the difficulty) or a campaign's. In a campaign:

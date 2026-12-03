@@ -1,4 +1,5 @@
 import {
+  requireLocationInPlay,
   allConnections,
   allowsEveryMove,
   allowsSomeMove,
@@ -11,16 +12,21 @@ import {
   validateLayout,
   validateLocationCard,
 } from './board';
-import type { EngineContext } from './cards';
+import { cardStats, type EngineContext } from './cards';
 import type {
   AddConnection,
   AddMap,
   PutLocationIntoPlay,
   RemoveConnection,
+  RemoveLocation,
   RevealLocation,
 } from './commands';
 import { isInPlay } from './doom';
+import { readyEnemyEngagements } from './engagement';
+import { investigatorMoveEvents } from './investigator_moves';
+import { isClosedToEnemy } from './restrictions';
 import type {
+  Event,
   CardFlipped,
   CardMoved,
   ConnectionChanged,
@@ -28,11 +34,13 @@ import type {
   MapAdded,
   TokensChanged,
 } from './events';
-import { moveCardEvent } from './placement';
-import { requireCard } from './lookup';
+import { clearTokensEvents, discardEncounterCard, moveCardEvent } from './placement';
+import { cardsInZone, requireCard } from './lookup';
+import { replay } from './reducer';
 import { createMap, layoutOf, type Edge } from './map';
 import { CommandRejected } from './rejection';
 import type { GameState } from './state';
+import { atLocation, attachedTo, outOfGame } from './zone';
 
 /** `AddConnection`: validates the map and both ends, and rejects an edge that already exists. */
 export function handleAddConnection(
@@ -95,6 +103,68 @@ export function handlePutLocationIntoPlay(
   if (cmd.at === undefined) return [moved];
   validateGridCell(card.id, cmd.at);
   return [moved, { type: 'LayoutCellSet', mapId: cmd.mapId, cardId: card.id, at: cmd.at }];
+}
+
+/**
+ * `RemoveLocation`: each active investigator at the location moves to `moveTo` as a card effect
+ * moves them (`investigatorMoveEvents`, ignoring connections: an unrevealed destination is
+ * revealed, an engaged enemy a card keeps out of `moveTo` stays behind as the Barricade FAQ has
+ * it), without paying its cost to enter, as the removal is a mandatory instruction (RR
+ * "Additional Costs"). Then each enemy still there is placed at `moveTo`, so neither is left at no
+ * location (RR "Being at No Location"); an enemy a card keeps out of `moveTo` (Barricade) has
+ * nowhere to go and is discarded with the location's other cards (our ruling). Every other card
+ * at the location (a story asset) is discarded, as each card that removes a location says. Then
+ * the location leaves play as any card does (RR "Leaves Play"): its attachments are discarded and
+ * its tokens returned. Engagement waits until everything has moved, so each enemy engages by the
+ * rules once.
+ */
+export function handleRemoveLocation(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: RemoveLocation,
+): Event[] {
+  const location = requireLocationInPlay(state, cmd.locationId);
+  const destination = requireLocationInPlay(state, cmd.moveTo);
+  if (destination.id === location.id)
+    throw new CommandRejected({ code: 'removedLocationIsDestination', locationId: location.id });
+  const events: Event[] = [];
+  let current = state;
+  const play = (more: readonly Event[]) => {
+    events.push(...more);
+    current = replay(more, current);
+  };
+  for (const { id, status, locationId } of state.investigators)
+    if (status === 'active' && locationId === location.id)
+      play(
+        investigatorMoveEvents(ctx, current, {
+          type: 'MoveInvestigator',
+          investigatorId: id,
+          to: destination.id,
+          ignoreConnections: true,
+          avoidEngagement: true,
+          paidAtTable: true,
+        }),
+      );
+  play(
+    cardsInZone(current, atLocation(location.id)).flatMap((cardId) => {
+      const card = requireCard(current.cards, cardId);
+      if (
+        cardStats(ctx.cards, card.code).typeCode !== 'enemy' ||
+        isClosedToEnemy(ctx, current, card, requireCard(current.cards, destination.id))
+      )
+        return discardEncounterCard(ctx, current, card.id);
+      return [moveCardEvent(card, atLocation(destination.id))];
+    }),
+  );
+  const removed = requireCard(current.cards, location.id);
+  play([
+    ...cardsInZone(current, attachedTo(location.id)).flatMap((attachedId) =>
+      discardEncounterCard(ctx, current, attachedId),
+    ),
+    ...clearTokensEvents(removed),
+    moveCardEvent(removed, cmd.to ?? outOfGame),
+  ]);
+  return [...events, ...readyEnemyEngagements(ctx, current)];
 }
 
 /**

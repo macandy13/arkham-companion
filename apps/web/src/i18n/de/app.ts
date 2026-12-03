@@ -202,7 +202,9 @@ export const appTexts = {
     next: 'Weiter',
     undo: 'Rückgängig',
     agenda: 'Agenda',
+    agendaDeck: 'Agenda · Stapel {{number}}',
     act: 'Szene',
+    actDeck: 'Szene · Stapel {{number}}',
     scenario: 'Szenario',
     scenarioSide: 'Szenario · {{side}}',
     setAsideName: 'Beiseitegelegt',
@@ -470,6 +472,11 @@ export const appTexts = {
       oneWay: { out: 'nur von hier aus', in: 'nur hierher' },
     },
     reveal: 'Aufdecken',
+    remove: {
+      caption: 'Entfernen',
+      ways: '{{location}} entfernen, was dort ist, bewegen nach…',
+      to: 'Alles nach {{location}} bewegen',
+    },
   },
   skill: {
     willpower: 'Willenskraft',
@@ -657,6 +664,24 @@ export const appTexts = {
     blank: 'Bis zum Ende des Zuges leer',
     blankCaption: 'Leer',
     blanked: 'Ihr Textkasten gilt bis zum Ende des Zuges als leer.',
+    exhaust: 'Erschöpfen',
+    exhaustCaption: 'Erschöpfen',
+    ready: 'Spielbereit machen',
+    readyCaption: 'Bereit',
+    exhausted:
+      'Sie ist erschöpft, bis sie spielbereit gemacht wird, spätestens in der Unterhaltsphase.',
+  },
+  cardSides: {
+    turnOverCaption: 'Umdrehen',
+    turnOver: '{{card}} umdrehen',
+    swapCaption: 'Tauschen',
+    swapWays: '{{card}} tauschen gegen…',
+    swapFor: {
+      leave: 'Tauschen gegen beiseitegelegte(n) {{version}}',
+      move: 'Tauschen gegen beiseitegelegte(n) {{version}}, Marker mitnehmen',
+    },
+    versionWithTraits: '{{name}} · {{traits}}',
+    versionNumbered: '{{name}} {{place}}',
   },
   advanceByHand: {
     caption: 'Vorrücken',
@@ -950,6 +975,9 @@ export const appTexts = {
     pickOnMap: 'Auf der Karte wählen',
     test: 'Probe auf {{skill}} ({{difficulty}})',
     advanceAgenda: 'Schreitet die Agenda {{card}} voran?',
+    advanceWhichAgenda:
+      'Beide Agenden erreichen ihre Verderbensschwelle: Welche schreitet zuerst voran?',
+    whichAgenda: 'Welche Agenda gilt hier als die aktuelle?',
     chooseEngagement: 'Wen verwickelt {{card}} in einen Kampf?',
     choosePrey: 'Wen wählt die Beute von {{card}}? Sieh auf der Karte nach.',
     chooseHunterOrder: 'Welcher Jäger bewegt sich zuerst?',

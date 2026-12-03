@@ -20,6 +20,7 @@ import {
   resignAction,
   threatAreaOf,
 } from '@arkham/engine';
+import type { InstanceId } from '@arkham/engine';
 import { range } from '@arkham/util';
 import { initI18n } from '../i18n';
 import { InvestigatorBar } from './InvestigatorBar';
@@ -1274,14 +1275,17 @@ describe('InvestigatorBar', () => {
 
     describe('onto the act', () => {
       const firstAct = instanceId('first_act');
-      /** Renders the bar over `table` beside a stand-in for the header's act, under the pointer. */
-      function renderWithAct(table: PlayTable) {
+      /**
+       * Renders the bar over `table` beside a stand-in for the header's place of the act `shown`,
+       * under the pointer.
+       */
+      function renderWithAct(table: PlayTable, shown: InstanceId) {
         render(
           <>
             <PlayingOn table={table}>
               <InvestigatorBar board={table.board} />
             </PlayingOn>
-            <section data-slot="act">
+            <section data-slot="act" data-token-card={shown}>
               <h2>Act</h2>
             </section>
           </>,
@@ -1301,7 +1305,7 @@ describe('InvestigatorBar', () => {
             .withInvestigator(alder, { locationId: study, clues: 1 })
             .withTurnOf(alder),
         );
-        renderWithAct(table);
+        renderWithAct(table, firstAct);
 
         dragAlderClue();
         await act(async () => {});
@@ -1322,12 +1326,45 @@ describe('InvestigatorBar', () => {
             .withInvestigator(alder, { locationId: study, clues: 2 })
             .withTurnOf(alder),
         );
-        renderWithAct(table);
+        renderWithAct(table, firstAct);
 
         dragAlderClue();
         await act(async () => {});
 
         expect(table.board.act?.name).toBe('second_act');
+        expect(table.board.investigator(alder).clues).toBe(0);
+      });
+
+      it("advances the second act deck when alder's clues drop on its act, leaving first_act current", async () => {
+        const secondDeckAct = instanceId('second_deck_act1');
+        const table = PlayTable.start(
+          newGame()
+            .withLocation(study, blankLocation('study'), { revealed: true })
+            .withAct(
+              firstAct,
+              blankAct('first_act', { advance: { kind: 'spendClues', clues: perInvestigator(2) } }),
+            )
+            .withAct(
+              secondDeckAct,
+              blankAct('second_deck_act1', {
+                advance: { kind: 'spendClues', clues: perInvestigator(2) },
+              }),
+              2,
+            )
+            .withAct(
+              instanceId('second_deck_act2'),
+              blankAct('second_deck_act2', { stage: { number: 2 } }),
+              2,
+            )
+            .withInvestigator(alder, { locationId: study, clues: 2 })
+            .withTurnOf(alder),
+        );
+        renderWithAct(table, secondDeckAct);
+
+        dragAlderClue();
+        await act(async () => {});
+
+        expect(table.board.acts.map(({ name }) => name)).toEqual(['first_act', 'second_deck_act2']);
         expect(table.board.investigator(alder).clues).toBe(0);
       });
 
@@ -1351,7 +1388,7 @@ describe('InvestigatorBar', () => {
               .withInvestigator(brook, { locationId: study })
               .withTurnOf(turn),
           );
-          renderWithAct(table);
+          renderWithAct(table, firstAct);
 
           dragAlderClue();
           await act(async () => {});

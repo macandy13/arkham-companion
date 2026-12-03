@@ -383,6 +383,30 @@ describe('trigger bus', () => {
     });
   });
 
+  describe('an objective on the act of a second act deck', () => {
+    const elder = instanceId('elder');
+
+    it('ends the scenario when the elder its objective names is defeated', () => {
+      const { context, state } = newGame()
+        .withAct(act1, blankAct('first_act'))
+        .withAct(
+          instanceId('second_deck_act'),
+          blankAct('second_deck_act', {
+            abilities: [whenEnemyDefeated(cardCode('elder'), endScenario(resolutionId('R1')))],
+          }),
+          2,
+        )
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(elder, blankEnemy('elder'), atLocation(hall))
+        .start();
+
+      const defeated = stateAfter(context, state, { type: 'DefeatEnemy', enemyId: elder });
+
+      expect(defeated.meta.resolution).toBe(resolutionId('R1'));
+    });
+  });
+
   describe('a reverse side that makes the next agenda act and agenda', () => {
     const ritual = instanceId('ritual');
     const brethren = instanceId('brethren');
@@ -1081,7 +1105,7 @@ describe('trigger bus', () => {
       const after = stateAfter(
         context,
         state,
-        { type: 'ExhaustEnemy', enemyId: shade },
+        { type: 'ExhaustCard', cardId: shade },
         { type: 'EvadeEnemy', enemyId: shade, investigatorId: alice },
       );
 
@@ -4209,7 +4233,7 @@ describe('enemies that heal or ready themselves', () => {
         .withTurnOf(turnOf)
         .start();
       const before = exhaustedBefore
-        ? stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: restless })
+        ? stateAfter(context, state, { type: 'ExhaustCard', cardId: restless })
         : state;
 
       const after = stateAfter(context, before, { type: 'EndTurn', investigatorId: turnOf });

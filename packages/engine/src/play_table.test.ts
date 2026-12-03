@@ -228,6 +228,7 @@ describe('rejected and broken steps', () => {
       id: instanceId('broken_agenda'),
       name: 'broken_agenda',
       doom: 0,
+      doomCounted: 0,
       threshold: 5,
     });
   });
@@ -422,6 +423,7 @@ describe('turns, actions and tokens', () => {
       id: instanceId('agenda'),
       name: 'agenda',
       doom: 2,
+      doomCounted: 2,
       threshold: 5,
     });
   });
@@ -438,6 +440,7 @@ describe('turns, actions and tokens', () => {
       id: instanceId('agenda'),
       name: 'agenda',
       doom: 1,
+      doomCounted: 1,
       threshold: 5,
     });
   });
@@ -477,6 +480,30 @@ describe('turns, actions and tokens', () => {
 
     expect(table.board.act).toMatchObject({ name: 'last_act' });
     expect(table.board.investigators.map((inv) => inv.clues)).toEqual([0, 0]);
+  });
+
+  it('advances the second act deck by spending clues on its act, leaving first_act current', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withInvestigator(alice, { locationId: study, clues: 2 })
+        .withAct(instanceId('first_act'), blankAct('first_act'))
+        .withAct(
+          instanceId('second_deck_act1'),
+          blankAct('second_deck_act1', { advance: { kind: 'spendClues', clues: fixed(2) } }),
+          2,
+        )
+        .withAct(
+          instanceId('second_deck_act2'),
+          blankAct('second_deck_act2', { stage: { number: 2 } }),
+          2,
+        )
+        .withTurnOf(alice),
+    );
+
+    table.spendCluesToAdvanceAct([[alice, 2]], instanceId('second_deck_act1'));
+
+    expect(table.board.acts.map(({ name }) => name)).toEqual(['first_act', 'second_deck_act2']);
   });
 
   it.each([

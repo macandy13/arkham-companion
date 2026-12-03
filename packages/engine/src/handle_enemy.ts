@@ -8,17 +8,16 @@ import type {
   DisengageEnemy,
   EngageEnemy,
   EvadeEnemy,
-  ExhaustEnemy,
   EnemyDestination,
   MoveEnemy,
-  ReadyEnemy,
   RetreatEnemy,
 } from './commands';
 import { handleEnemyAttacks } from './attacks_of_opportunity';
 import { chooseInvestigator, chooseLocation, engageEvents } from './engagement';
 import { enemyWay } from './enemy_ways';
 import { preyPrompt } from './prey';
-import type { EnemyDefeated, EnemyDisengaged, EnemyEngaged, Event, ExhaustChanged } from './events';
+import type { EnemyDefeated, EnemyDisengaged, EnemyEngaged, Event } from './events';
+import { exhaustChange } from './exhaustion';
 import {
   defeatedByDamage,
   enemyDefeatedEvent,
@@ -280,31 +279,6 @@ export function handleEvadeEnemy(ctx: EngineContext, state: GameState, cmd: Evad
   ];
 }
 
-/**
- * `ExhaustEnemy`: an exhausted enemy stays as it is, so "exhaust each enemy at
- * your location" resolves whether or not some of them are exhausted.
- */
-export function handleExhaustEnemy(
-  ctx: EngineContext,
-  state: GameState,
-  cmd: ExhaustEnemy,
-): ExhaustChanged[] {
-  const { enemy } = onTableEnemyOf(ctx, state, cmd.enemyId);
-  return enemy.exhausted ? [] : [exhaustChange(enemy.id, true)];
-}
-
-/**
- * `ReadyEnemy`: readies the enemy; one that is unengaged then engages an
- * investigator at its location (Rules Reference, "Engaged"). A ready enemy
- * stays as it is, and so does one a card keeps from readying (`isEnemyRestricted`, Handcuffs).
- */
-export function handleReadyEnemy(ctx: EngineContext, state: GameState, cmd: ReadyEnemy): Event[] {
-  const { enemy } = onTableEnemyOf(ctx, state, cmd.enemyId);
-  if (!enemy.exhausted || isEnemyRestricted(ctx, state, enemy, 'ready')) return [];
-  const change = exhaustChange(enemy.id, false);
-  return [change, ...engageEvents(ctx, replay([change], state), cmd.enemyId)];
-}
-
 function onTableEnemyOf(ctx: EngineContext, state: GameState, enemyId: InstanceId) {
   const found = enemyOf(ctx, state, enemyId);
   if (!isEnemyOnTable(found.enemy))
@@ -338,8 +312,4 @@ export function handleRetreatEnemy(
 
 function disengaged(state: GameState, enemy: CardInstance): EnemyDisengaged {
   return { type: 'EnemyDisengaged', enemyId: enemy.id, locationId: locationOf(state, enemy) };
-}
-
-function exhaustChange(cardId: InstanceId, exhausted: boolean): ExhaustChanged {
-  return { type: 'ExhaustChanged', cardId, exhausted };
 }

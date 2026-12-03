@@ -1,12 +1,13 @@
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { assertNever } from '@arkham/util';
+import { assertNever, matchingFirst } from '@arkham/util';
 import {
   type BoardView,
   type CardFaceView,
   connectLocations,
   disconnectLocations,
   type LocationView,
+  removeLocation,
   revealLocation,
   takeOneClue,
 } from '@arkham/engine';
@@ -21,6 +22,7 @@ import {
 } from '../screens/ActionRow';
 import { useCluePayment } from '../screens/CluePaymentDialog';
 import { SplitAction } from '../screens/SplitAction';
+import { CardSideActions } from '../screens/CardSideActions';
 import { useDismiss } from '../screens/useDismiss';
 import type { ClueSpend, GameActions } from '../state/gameActions';
 import { CardPatterns } from './CardPatterns';
@@ -131,12 +133,15 @@ export function LocationContent({
  * The parts of a location both the details and the location mode show: where a move from it goes
  * (`Connections`), and under it one row of what the
  * investigator whose turn it is can do there (`locationActions`) and the actions the location's
- * card offers them (`CardActions`, such as the Parlor's Resign), and Reveal for an unrevealed one,
- * as a card can tell the players to (its clues and doom change in its tile's − / + bubble,
+ * card offers them (`CardActions`, such as the Parlor's Resign), Reveal for an unrevealed one,
+ * Turn over for one with a back of its own and Swap for one with set-aside versions (`CardSideActions`),
+ * and Remove, whose menu names the other locations, connected ones first, where what stands there
+ * goes as the location leaves play (`removeLocation`, MH.3c), all as a card can tell the players to
+ * (its clues and doom change in its tile's − / + bubble,
  * `LocationBubble`). It reads the location fresh
- * from the board, so its counts follow each step. A move, an investigation or a card action calls
+ * from the board, so its counts follow each step. A move, a removal, an investigation or a card action calls
  * `onLeave` first, for a view that should step aside then, except that an investigation calls
- * `onTest` instead when given, for a view that shows the test itself; Reveal and a clue taken
+ * `onTest` instead when given, for a view that shows the test itself; Reveal, Turn over, Swap and a clue taken
  * do neither, since those often come several at a time. Nothing is tapped while a step is queued (`usePlay().busy`).
  */
 function LocationPage({
@@ -158,6 +163,9 @@ function LocationPage({
   const offered = locationActions(board, location, actions);
   const printed = cardActionsOn(board, location.id);
   const revealable = !location.revealed;
+  const face = board.cardFace(location.id);
+  const adjustable =
+    revealable || face.turnsOver === true || board.versionsOf(location.id).length > 0;
   const { dialog, pay } = useCluePayment(board);
   const leaveFor = (then: LocationAction['then']) => {
     switch (then) {
@@ -221,6 +229,19 @@ function LocationPage({
         disabled={busy}
       />
     );
+  // The card names where what stands there goes; connected locations come first only as the likelier picks.
+  const connected = board.connectedTo(location.id);
+  const removal = matchingFirst(
+    board.locations.filter(({ id }) => id !== location.id),
+    ({ id }) => connected.includes(id),
+  ).map(({ id, name }) => ({
+    key: id,
+    name: t('location.remove.to', { location: name }),
+    onPick: () => {
+      onLeave?.();
+      void actions.perform(removeLocation({ location: location.id, moveTo: id }));
+    },
+  }));
   const moveAction = offered.find(({ key }) => key === 'moveAction');
   const moveFree = offered.find(({ key }) => key === 'moveFree');
   const pills = [
@@ -248,15 +269,27 @@ function LocationPage({
         {pills.length > 0 && <ActionGroup title={t('location.actions')}>{pills}</ActionGroup>}
         {dialog}
         {printed.length > 0 && <CardActions board={board} offered={printed} onUse={onLeave} />}
-        {revealable && (
+        {(adjustable || removal.length > 0) && (
           <ActionGroup title={t('cardActions.adjust')}>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void actions.perform(revealLocation(location.id))}
-            >
-              {t('location.reveal')}
-            </button>
+            {revealable && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void actions.perform(revealLocation(location.id))}
+              >
+                {t('location.reveal')}
+              </button>
+            )}
+            <CardSideActions board={board} card={face} />
+            {removal.length > 0 && (
+              <SplitAction
+                icon="discard"
+                caption={t('location.remove.caption')}
+                waysName={t('location.remove.ways', { location: location.name })}
+                ways={removal}
+                disabled={busy}
+              />
+            )}
           </ActionGroup>
         )}
       </footer>

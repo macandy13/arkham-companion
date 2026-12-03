@@ -1,5 +1,6 @@
 import type {
   Advance,
+  AskedByCard,
   BecomeActAndAgenda,
   DeckRef,
   ChangeChaosBag,
@@ -31,6 +32,7 @@ import {
   cardsInZone,
   currentCardId,
   currentCardIds,
+  currentCards,
   requireCard,
   requireCurrentCard,
 } from './lookup';
@@ -84,12 +86,17 @@ export function handleReleaseChaosToken(
  * turns to its reverse side, staying current while that resolves; `completeAdvance` replaces it.
  * A `to` card is checked here, before anything happens (`advanceTargets`).
  */
-export function handleAdvance(ctx: EngineContext, state: GameState, cmd: Advance): Event[] {
+export function handleAdvance(
+  ctx: EngineContext,
+  state: GameState,
+  asked: Advance & AskedByCard,
+): Event[] {
+  const cmd = ownDeck(state, asked);
   if (cmd.to !== undefined && !advanceTargets(ctx, state, cmd).includes(cmd.to))
     throw new CommandRejected({ code: 'notAnAdvanceTarget', deck: cmd.deck, cardId: cmd.to });
   const cleared =
     cmd.deck === 'agenda'
-      ? doomRemoval(state)
+      ? doomRemoval(state, requireCurrentCard(state, 'agenda', cmd.number).id)
       : clearTokensEvents(requireCurrentCard(state, 'act', cmd.number));
   return [...cleared, ...reverseSide(state, cmd)];
 }
@@ -207,10 +214,11 @@ export function handleResetDeck(
 export function completeAdvance(
   ctx: EngineContext,
   state: GameState,
-  cmd: Pick<Advance, 'deck' | 'number' | 'to' | 'resolution'>,
+  advance: Pick<Advance & AskedByCard, 'deck' | 'number' | 'to' | 'resolution' | 'source'>,
   cardId: InstanceId,
   asked: boolean,
 ): (CardMoved | CurrentCardChanged | ScenarioEnded)[] {
+  const cmd = ownDeck(state, advance);
   const { deck, to, resolution } = cmd;
   const card = requireCard(state.cards, cardId);
   // Its reverse side made it the act as well (`BecomeActAndAgenda`): it stays, and nothing follows.
@@ -291,6 +299,20 @@ export function handleBecomeActAndAgenda(
   ];
 }
 
+/**
+ * The deck an `Advance` means: "advance" in the text of a further deck's current card (Threads of
+ * Fate's act decks) advances that card's own deck, so a command without a `number` that such a
+ * card asked for takes its deck's number. Otherwise it is the deck the command names.
+ */
+function ownDeck<C extends Pick<Advance & AskedByCard, 'deck' | 'number' | 'source'>>(
+  state: GameState,
+  cmd: C,
+): C {
+  if (cmd.number !== undefined || cmd.source === undefined) return cmd;
+  const own = currentCards(state, cmd.deck).find(({ card }) => card.id === cmd.source?.cardId);
+  return own?.number === undefined ? cmd : { ...cmd, number: own.number };
+}
+
 /** `EndScenario`: the scenario is over with the command's resolution. */
 export function handleEndScenario(cmd: EndScenario): ScenarioEnded[] {
   return [{ type: 'ScenarioEnded', resolution: cmd.resolution }];
@@ -326,9 +348,19 @@ function deckZone({ deck, number }: DeckRef): Zone {
   return number === undefined ? { kind } : { kind, number };
 }
 
-/** Removes all doom in play: from cards and from the investigators' counters. */
-function doomRemoval(state: GameState): (TokensChanged | InvestigatorChanged)[] {
-  const fromCards = cardsWithDoom(state).flatMap((card) => clearTokensEvents(card, ['doom']));
+/**
+ * Removes all doom in play, from cards and from the investigators' counters, but that on the
+ * other current agendas: Black Stars Rise's "When one agenda advances, doom on the other agenda
+ * is not removed".
+ */
+function doomRemoval(
+  state: GameState,
+  advancing: InstanceId,
+): (TokensChanged | InvestigatorChanged)[] {
+  const otherAgendas = currentCardIds(state, 'agenda').filter((id) => id !== advancing);
+  const fromCards = cardsWithDoom(state)
+    .filter((card) => !otherAgendas.includes(card.id))
+    .flatMap((card) => clearTokensEvents(card, ['doom']));
   const fromPlayerCards: InvestigatorChanged[] = activeInvestigators(state)
     .filter((inv) => inv.doomOnPlayerCards > 0)
     .map((inv) => ({

@@ -14,7 +14,7 @@ import {
   enemyAttacks,
   engagesYou,
   engagedWith,
-  exhaustEnemy,
+  exhaustCard,
   fixed,
   instanceId,
   investigatorId,
@@ -82,7 +82,7 @@ describe('card effects that exhaust or defeat an enemy', () => {
   it('exhausts each enemy at the entered location, leaving an exhausted one as it is', () => {
     /** "After you enter the attic: exhaust each enemy here." */
     const atticCard = blankLocation('attic', {
-      abilities: [afterEntering(exhaustEnemy(eachEnemy({ at: itsLocation() })))],
+      abilities: [afterEntering(exhaustCard(eachEnemy({ at: itsLocation() })))],
     });
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
@@ -91,7 +91,7 @@ describe('card effects that exhaust or defeat an enemy', () => {
       .withCard(ready, ghoulCard, atLocation(attic))
       .withCard(tired, ghoulCard, atLocation(attic))
       .start();
-    const tiredExhausted = stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: tired });
+    const tiredExhausted = stateAfter(context, state, { type: 'ExhaustCard', cardId: tired });
 
     const after = stateAfter(context, tiredExhausted, {
       type: 'MoveInvestigator',
@@ -283,7 +283,7 @@ describe('a card effect that makes an enemy engage you', () => {
       .withCard(ghoul, blankEnemy('ghoul'), zone)
       .start();
     const ghoulBefore = exhausted
-      ? stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: ghoul })
+      ? stateAfter(context, state, { type: 'ExhaustCard', cardId: ghoul })
       : state;
 
     const after = stateAfter(context, ghoulBefore, aliceEntersAttic);

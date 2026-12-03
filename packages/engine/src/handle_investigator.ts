@@ -1,4 +1,4 @@
-import { neighbours, requireLocationInPlay, revealEvents } from './board';
+import { requireLocationInPlay } from './board';
 import { resolveValue, type EngineContext } from './cards';
 import type {
   AdjustInvestigator,
@@ -17,12 +17,11 @@ import type {
   TakeDamageAndHorror,
 } from './commands';
 import { investigatorLeavesEvents, woundEvents } from './elimination';
-import { arrivalEngagements, engageEvents } from './engagement';
+import { engageEvents } from './engagement';
 import type {
   CluesDiscovered,
   Event,
   InvestigatorChanged,
-  InvestigatorMoved,
   InvestigatorRestricted,
   LeadInvestigatorChanged,
   TokensChanged,
@@ -38,13 +37,13 @@ import {
   statValue,
   withStatDelta,
 } from './investigators';
-import { enterCostPayment } from './enter_costs';
+import { investigatorMoveEvents } from './investigator_moves';
 import { enemyOf, isEnemyOnTable, locationOf } from './enemies';
 import { moveCardEvent } from './placement';
-import { cardsInZone, requireCard } from './lookup';
+import { requireCard } from './lookup';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
-import { isClosedToEnemy, isRestricted, isRestrictedFor } from './restrictions';
+import { isClosedToEnemy, isRestrictedFor } from './restrictions';
 import type { Decision, GameState } from './state';
 import { decisionId, type InstanceId, type InvestigatorId } from './ids';
 import { requestDecision } from './decisions';
@@ -64,52 +63,7 @@ export function handleMoveInvestigator(
   state: GameState,
   cmd: MoveInvestigator,
 ): Event[] {
-  const investigator = activeInvestigator(state, cmd.investigatorId);
-  const destination = requireLocationInPlay(state, cmd.to);
-  if (investigator.locationId === cmd.to)
-    throw new CommandRejected({
-      code: 'alreadyAtLocation',
-      investigatorId: investigator.id,
-      locationId: cmd.to,
-    });
-  // An investigator without a location is being placed on the map, not moving along it.
-  if (
-    investigator.locationId !== undefined &&
-    !cmd.ignoreConnections &&
-    !neighbours(ctx, state, investigator.locationId).includes(cmd.to)
-  )
-    throw new CommandRejected({ code: 'notConnected', from: investigator.locationId, to: cmd.to });
-  if (isRestricted(ctx, state, destination, 'moveInto'))
-    throw new CommandRejected({ code: 'restricted', cannot: 'moveInto', locationId: cmd.to });
-
-  const paid = cmd.paidAtTable
-    ? []
-    : enterCostPayment(ctx, state, investigator, destination, cmd.spend);
-  const from = investigator.locationId;
-  // Barricade FAQ: an engaged enemy that cannot move into the destination disengages and stays.
-  const leftBehind: Event[] =
-    from === undefined
-      ? []
-      : cardsInZone(state, { kind: 'engaged', investigatorId: investigator.id })
-          .map((id) => requireCard(state.cards, id))
-          .filter((enemy) => isClosedToEnemy(ctx, state, enemy, destination))
-          .map((enemy) => ({ type: 'EnemyDisengaged', enemyId: enemy.id, locationId: from }));
-  const moved: InvestigatorMoved = {
-    type: 'InvestigatorMoved',
-    investigatorId: investigator.id,
-    ...(from !== undefined && { from }),
-    to: cmd.to,
-  };
-  const reveal = destination.faceUp ? [] : revealEvents(ctx, state, cmd.to);
-  const arrived = [...paid, ...leftBehind, moved, ...reveal];
-  const afterMove = replay(arrived, state);
-  // Left behind ready and unengaged, it engages whoever is still there (RR "Enemy Engagement").
-  const staying = leftBehind.flatMap((event) =>
-    event.type === 'EnemyDisengaged' ? engageEvents(ctx, afterMove, event.enemyId) : [],
-  );
-  const settled = [...arrived, ...staying];
-  if (cmd.avoidEngagement) return settled;
-  return [...settled, ...arrivalEngagements(ctx, replay(settled, state), cmd.to)];
+  return investigatorMoveEvents(ctx, state, cmd);
 }
 
 /**

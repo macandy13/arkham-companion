@@ -32,8 +32,8 @@ export function handleFlipCard(
 
 /**
  * `SwapCard`: the card must be a location on a map and its version a location card out of play;
- * every card that swaps one card for another swaps locations, and an enemy or asset swapped in
- * would raise what the rules leave open (whether it enters ready, whom it engages). They trade
+ * every card that swaps in a set-aside version swaps locations, and an enemy swapped in would
+ * leave open whom it engages. They trade
  * codes rather than places, so the version is where the card was with everything the state keeps
  * by the card's ID (attachments, enemies and investigators at it, connections, its map cell), and
  * the replaced card waits out of play as the version did, ready to be swapped back. Its tokens

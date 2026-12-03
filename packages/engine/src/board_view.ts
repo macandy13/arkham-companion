@@ -1,7 +1,7 @@
 import { resolutionIds } from './campaign/resolution';
 import { poolTokensLeft, type PoolToken } from './chaos_bag';
 import { assertNever, listIfAny, recordIfAny, unique } from '@arkham/util';
-import { isLocationInPlay, neighbours, openConnections } from './board';
+import { isLocationInPlay, locationsNamed, neighbours, openConnections } from './board';
 import {
   cluesHeldForObjective,
   resolveEffect,
@@ -44,7 +44,7 @@ import {
 import { dependsOnMargin, sameDecider } from './decisions';
 import { optionName } from './describe_decision';
 import { type Command, type DeckNumber, type DeckRef, type StageDeck } from './commands';
-import { agendaThreshold, doomInPlay, hasActiveAbilities, isInPlay } from './doom';
+import { agendaThreshold, doomInPlay, doomTowards, hasActiveAbilities, isInPlay } from './doom';
 import { changesGameState, handle } from './handle';
 import { advanceTargets, resetTargets } from './handle_scenario';
 import { enemyHealth, isEngagedWith } from './enemies';
@@ -382,6 +382,8 @@ export interface CardFaceView {
   encounterSet?: EncounterSetCode;
   /** Its text box counts as blank until the turn ends (`isBlank`, Roald Ellsworth); absent otherwise. */
   blank?: true;
+  /** It is exhausted, turned sideways (`ExhaustCard`); absent while it is ready. */
+  exhausted?: true;
   /** The investigator whose deck the card came from (`CardInstance.owner`), a drawn weakness; absent for an encounter card. */
   owner?: InvestigatorId;
   /**
@@ -390,6 +392,11 @@ export interface CardFaceView {
    * nothing the app tracks; the map's slips draw them as chips.
    */
   hostChanges?: readonly HostChange[];
+  /**
+   * The card turns over by hand (`FlipCard`): it has a back of its own (`CardStats.back`). Absent
+   * otherwise; an unrevealed location turns over by its reveal.
+   */
+  turnsOver?: true;
 }
 
 /**
@@ -474,8 +481,8 @@ export type MapEnemyView = EnemyView & {
 
 /**
  * The current agenda (`id`, to act on it), its name, the doom on the card itself and, when it has
- * one, the doom threshold for the player count. The threshold is compared with all doom in play
- * (`BoardView.doomInPlay`), not with `doom`.
+ * one, the doom threshold for the player count. The threshold is compared with `doomCounted`, all
+ * doom in play but that on other agendas, not with `doom`.
  */
 export interface AgendaView {
   id: InstanceId;
@@ -485,6 +492,11 @@ export interface AgendaView {
   /** The encounter set it belongs to (`CardStats.encounterCode`), whose icon its title prints. */
   encounterSet?: EncounterSetCode;
   doom: number;
+  /**
+   * The doom its threshold is compared with (`doomTowards`): all doom in play, but that on the
+   * other current agendas while several agenda decks are in play.
+   */
+  doomCounted: number;
   threshold?: number;
   /** Which further agenda deck it tops (`DeckNumber`); absent for the first. */
   number?: DeckNumber;
@@ -1417,6 +1429,19 @@ export class BoardView {
     return tokensOf(requireCard(this.state.cards, id));
   }
 
+  /**
+   * The versions the location `id` can be swapped for (`SwapCard`): the set-aside locations with
+   * its name, such as its Spectral version. Empty for a card that is no location on a map, since
+   * only locations swap.
+   */
+  versionsOf(id: InstanceId): readonly CardFaceView[] {
+    const card = requireCard(this.state.cards, id);
+    if (card.zone.kind !== 'location') return [];
+    return locationsNamed(this.ctx, this.state, cardNameOf(this.ctx, card))
+      .filter((other) => other.zone.kind === 'setAside')
+      .map((other) => cardFaceOf(this.ctx, this.state, other));
+  }
+
   /** The card `id` to read as its face (`CardFaceView`), such as an enemy its details show beside their page. */
   cardFace(id: InstanceId): CardFaceView {
     return cardFaceOf(this.ctx, this.state, requireCard(this.state.cards, id));
@@ -1447,7 +1472,7 @@ function ids(cards: readonly CardInstance[]): string {
 }
 
 function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): CardFaceView {
-  const { typeCode, imageSrc, backImageSrc, encounterCode } = cardStats(ctx.cards, card.code);
+  const { typeCode, imageSrc, backImageSrc, encounterCode, back } = cardStats(ctx.cards, card.code);
   return {
     id: card.id,
     code: card.code,
@@ -1458,8 +1483,10 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     ...(backImageSrc === undefined ? {} : { backImage: backImageSrc }),
     ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),
     ...(isBlank(state, card) ? { blank: true as const } : {}),
+    ...(card.exhausted ? { exhausted: true as const } : {}),
     ...(card.owner === undefined ? {} : { owner: card.owner }),
     ...listIfAny('hostChanges', hostChangesOf(ctx, state, card)),
+    ...(back === undefined ? {} : { turnsOver: true as const }),
   };
 }
 
@@ -1761,6 +1788,7 @@ function agendaView(
     ...(imageSrc === undefined ? {} : { image: imageSrc }),
     ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),
     doom: agenda.tokens.doom ?? 0,
+    doomCounted: doomTowards(state, agenda.id),
     ...(threshold === undefined ? {} : { threshold }),
     ...(number === undefined ? {} : { number }),
   };

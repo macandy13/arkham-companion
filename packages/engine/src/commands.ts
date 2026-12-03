@@ -32,7 +32,7 @@ import type {
   WoundKind,
   TestedAction,
 } from './state';
-import type { Zone } from './zone';
+import type { Zone, ZoneOf } from './zone';
 
 /**
  * Commands are intents from the UI; `handle` validates them and produces events. Any of them may
@@ -45,6 +45,7 @@ export type Command = AskedByCard &
     | MoveCard
     | AddMap
     | PutLocationIntoPlay
+    | RemoveLocation
     | AddConnection
     | RemoveConnection
     | RevealLocation
@@ -90,11 +91,11 @@ export type Command = AskedByCard &
     | UseReaction
     | ResolveRevelation
     | DefeatEnemy
-    | ExhaustEnemy
+    | ExhaustCard
     | RetreatEnemy
     | EvadeEnemy
     | SwapPlaces
-    | ReadyEnemy
+    | ReadyCard
     | MoveEnemy
     | MoveHunters
     | RequestDecision
@@ -227,6 +228,24 @@ export interface PutLocationIntoPlay {
   locationId: InstanceId;
   mapId: MapId;
   at?: GridCell;
+}
+
+/**
+ * Takes a location off the map as a card says, moving what stands there to another location
+ * first, since investigators and enemies are never at no location (RR "Being at No Location"): the
+ * active investigators there move to the location `moveTo` as a card effect moves them, ignoring
+ * connections and without paying a cost to enter, the enemies there follow, every other card there
+ * is discarded, and the location goes to `to` (out of the game unless given; set aside for one a
+ * scenario brings back), losing its tokens and attachments as any card leaving play does. Enemies
+ * that end next to an investigator engage them. `moveTo` must be another location in play.
+ * Produces the investigators' moves, a `CardMoved` per card there, the location's `CardMoved` with
+ * what leaving play brings, then any engagement.
+ */
+export interface RemoveLocation {
+  type: 'RemoveLocation';
+  locationId: InstanceId;
+  moveTo: InstanceId;
+  to?: ZoneOf<'outOfGame'> | ZoneOf<'setAside'>;
 }
 
 /**
@@ -1065,25 +1084,25 @@ export interface RetreatEnemy {
 }
 
 /**
- * Exhausts an enemy in play (after it attacked, or by a card effect). Exhausting an exhausted
- * enemy does nothing, as readying a ready one does. Produces `ExhaustChanged`.
+ * Exhausts a card in play (an enemy after it attacked, a story asset to use its ability, or by a
+ * card effect). Exhausting an exhausted card does nothing, as readying a
+ * ready one does. Produces `ExhaustChanged`.
  */
-export interface ExhaustEnemy {
-  type: 'ExhaustEnemy';
-  enemyId: InstanceId;
+export interface ExhaustCard {
+  type: 'ExhaustCard';
+  cardId: InstanceId;
 }
 
 /**
- * Readies an exhausted enemy in play (upkeep, or a card effect). A readied,
- * unengaged enemy with an investigator at its location engages, as the rules
- * demand. Readying a ready enemy does nothing, so "at the end of each turn:
- * ready it" (Umôrdhoth) resolves whether or not it is exhausted, and one a card keeps from
- * readying (Handcuffs, `isEnemyRestricted`) stays exhausted. Produces `ExhaustChanged`, then
- * `EnemyEngaged` or `DecisionRequested`.
+ * Readies an exhausted card in play (upkeep step 4.3, or a card effect). A readied, unengaged
+ * enemy with an investigator at its location engages, as the rules demand. Readying a ready card
+ * does nothing, so "at the end of each turn: ready it" (Umôrdhoth) resolves whether or not it is
+ * exhausted, and an enemy a card keeps from readying (Handcuffs, `isEnemyRestricted`) stays
+ * exhausted. Produces `ExhaustChanged`, then for an enemy `EnemyEngaged` or `DecisionRequested`.
  */
-export interface ReadyEnemy {
-  type: 'ReadyEnemy';
-  enemyId: InstanceId;
+export interface ReadyCard {
+  type: 'ReadyCard';
+  cardId: InstanceId;
 }
 
 /**
@@ -1330,7 +1349,7 @@ export interface HoldAgendaAdvance {
  * turn (the group ends every turn first, even one without actions). Produces
  * `PhaseChanged`, then per step `PhaseStepsChanged` and the events of the
  * step (`MoveTokens`, `CheckDoomThreshold`, `DrawCard`, `MoveHunters`,
- * `ActionsReset`, `ReadyEnemy`, `AdjustInvestigator`, `RoundEnded`).
+ * `ActionsReset`, `ReadyCard`, `AdjustInvestigator`, `RoundEnded`).
  */
 export interface NextPhase {
   type: 'NextPhase';

@@ -85,7 +85,7 @@ function attackOnAlice(kind: 'retaliate' | 'alert', skipLabel: string) {
   };
 }
 
-const exhaustEnemy: Command = { type: 'ExhaustEnemy', enemyId: enemy };
+const exhaustCard: Command = { type: 'ExhaustCard', cardId: enemy };
 
 describe('retaliate', () => {
   it('asks alice to resolve the attack of the ready retaliate enemy she failed to hit', () => {
@@ -153,7 +153,7 @@ describe('retaliate', () => {
     {
       name: 'an exhausted retaliate enemy',
       card: retaliateGhoul,
-      before: [exhaustEnemy],
+      before: [exhaustCard],
       result: 'fail',
     },
     { name: 'an enemy without retaliate', card: plainGhoul, before: [], result: 'fail' },
@@ -197,7 +197,7 @@ describe('alert', () => {
 
   it.each([
     { name: 'a passed evasion', card: alertGhoul, before: [], result: 'pass' },
-    { name: 'an exhausted alert enemy', card: alertGhoul, before: [exhaustEnemy], result: 'fail' },
+    { name: 'an exhausted alert enemy', card: alertGhoul, before: [exhaustCard], result: 'fail' },
     { name: 'an enemy without alert', card: plainGhoul, before: [], result: 'fail' },
   ])('does not attack after $name', ({ card, before, result }) => {
     const { context, state } = aliceAndBobInStudy.withCard(enemy, card, engagedWith(alice)).start();

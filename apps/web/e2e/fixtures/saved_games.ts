@@ -317,6 +317,30 @@ export function twoMapsExport(title: string): Buffer {
 }
 
 /**
+ * An export file of a solo game titled `title` of The Gathering laid out with two agenda decks and
+ * two act decks side by side, as Black Stars Rise lays out its agendas: They're Getting Out! tops
+ * a second agenda deck and What Have You Done? a second act deck. No scenario of ours has two
+ * decks yet, so The Gathering's own cards stand in.
+ */
+export function twoDecksExport(title: string): Buffer {
+  const codes = GATHERING_CODES;
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(theGatheringCards, [investigatorCardStats(roland)]),
+      scenario: {
+        ...theGathering,
+        agendaDeck: [codes.whatsGoingOn, codes.riseOfTheGhouls],
+        furtherAgendaDecks: [[codes.theyreGettingOut]],
+        actDeck: [codes.trapped, codes.theBarrier],
+        furtherActDecks: [[codes.whatHaveYouDone]],
+      },
+    },
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 3 },
+  );
+  return exportOf(title, table, 'two_decks');
+}
+
+/**
  * Like `houseOpenedExport`, but Roland Banks spends their last action investigating the Hallway and the
  * players have not reported the test yet, so the screen opens with the decision dialog asking
  * for its result.
@@ -425,7 +449,7 @@ export function ghoulPriestExhaustedExport(title: string): Buffer {
     enemyId: ghoulPriest,
     at: cardIn(table, GATHERING_CODES.cellar),
   });
-  table.play({ type: 'ExhaustEnemy', enemyId: ghoulPriest });
+  table.play({ type: 'ExhaustCard', cardId: ghoulPriest });
   return exportOf(title, table, 'ghoul_priest_exhausted');
 }
 
@@ -565,6 +589,38 @@ export function midnightMasksStartedExport(title: string): Buffer {
   );
   table.nextPhase();
   return exportOf(title, table, 'midnight_masks_started');
+}
+
+/**
+ * Like `midnightMasksStartedExport`, but the setup picked Downtown's First Bank of Arkham (shroud 3)
+ * and set its other version, Arkham Asylum (shroud 4), aside instead of leaving it out of the game,
+ * so the players can swap one Downtown for the other, as a card replacing a location with a set-aside
+ * version asks.
+ */
+export function downtownVersionAsideExport(title: string): Buffer {
+  const versionAside: ScenarioDefinition = {
+    ...theMidnightMasks,
+    setup: [
+      ...theMidnightMasks.setup,
+      { kind: 'setAside', codes: [MIDNIGHT_MASKS_CODES.downtownArkhamAsylum] },
+    ],
+  };
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(theMidnightMasksCards, [investigatorCardStats(roland)]),
+      scenario: versionAside,
+    },
+    // The seed that picks the First Bank, so Arkham Asylum is the version left to set aside.
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 4 },
+  );
+  if (
+    !Object.values(table.state.cards).some(
+      ({ code }) => code === MIDNIGHT_MASKS_CODES.downtownFirstBank,
+    )
+  )
+    throw new Error('seed 4 puts the First Bank into play');
+  table.nextPhase();
+  return exportOf(title, table, 'downtown_version_aside');
 }
 
 /**
