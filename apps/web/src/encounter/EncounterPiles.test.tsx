@@ -555,11 +555,14 @@ describe('HeaderPile', () => {
     });
   });
 
-  it('draws Rotting Remains for Alder from the discard pile', async () => {
+  it('draws Rotting Remains for Alder from the discard pile, leaving Ancient Evils in the deck', async () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'), { revealed: true })
         .withInvestigator(alder, { locationId: study, name: 'Alder' })
+        .withCard(instanceId('ancient_evils'), blankTreachery('Ancient Evils'), {
+          kind: 'encounterDeck',
+        })
         .withCard(instanceId('rotting_remains'), blankTreachery('Rotting Remains'), {
           kind: 'encounterDiscard',
         }),
@@ -583,7 +586,13 @@ describe('HeaderPile', () => {
     );
     await act(async () => {});
 
-    expect(table.board.encounter.discard).toEqual([]);
-    expect(table.events.map((event) => event.type)).toContain('EncounterCardDrawn');
+    expect(table.board.encounter.deck.map((card) => card.name)).toEqual(['Ancient Evils']);
+    expect(table.events).toContainEqual(
+      expect.objectContaining({
+        type: 'EncounterCardDrawn',
+        investigatorId: alder,
+        cardId: instanceId('rotting_remains'),
+      }),
+    );
   });
 });
