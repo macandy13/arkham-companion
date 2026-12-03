@@ -162,14 +162,10 @@ describe('SwapCard', () => {
     expect(replay(events, initial)).toEqual(state);
   });
 
-  it.each([
-    {
-      name: 'leaves the hall’s clue with the hall, as each card keeps its tokens',
-      tokens: undefined,
-      clues: undefined,
-    },
+  it.each<{ name: string; tokens?: 'move'; clues?: number }>([
+    { name: 'leaves the hall’s clue with the hall, as each card keeps its tokens' },
     { name: 'gives the hall’s clue to the Spectral version with `move`', tokens: 'move', clues: 1 },
-  ] as const)('$name', ({ tokens, clues }) => {
+  ])('on a swap, $name', ({ tokens, clues }) => {
     const { context, state } = table.start();
 
     const next = stateAfter(context, state, {
