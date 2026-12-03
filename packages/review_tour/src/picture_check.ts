@@ -23,24 +23,36 @@ export function uiFiles(changedFiles: readonly string[]): string[] {
 
 /**
  * Passes a PR that leaves the UI alone, one whose page shows a picture of the change (a spotlight
- * behaviour, or a golden the tour names), and one whose tour says why there is none; waits while
- * the preview is still taking this push's pictures; fails otherwise.
+ * behaviour, or a golden the tour names that the PR adds or rewrites: `changedGolden`), and one
+ * whose tour says why there is none. Waits while the preview is still taking this push's
+ * pictures; once it is done (`previewDone`) and took none, or otherwise, fails.
  */
 export function pictureCheck(
   changedUi: readonly string[],
   tour: Tour | undefined,
   spotlight: readonly SpotlightBehaviour[] | 'pending' | undefined,
+  changedGolden: (picture: string) => boolean,
+  previewDone: boolean,
 ): PictureCheck {
   if (changedUi.length === 0) return { state: 'success', description: 'No UI change' };
   if (tour?.noPicture !== undefined) {
     return { state: 'success', description: cut(`No picture: ${tour.noPicture}`) };
   }
-  const named = [...(tour?.stops ?? []), ...(tour?.evidence ?? [])].some((item) => item.picture);
+  const named = [...(tour?.stops ?? []), ...(tour?.evidence ?? [])].some(
+    (item) => item.picture !== undefined && changedGolden(item.picture),
+  );
   if ((Array.isArray(spotlight) && spotlight.length > 0) || named) {
     return { state: 'success', description: 'The review page pictures the UI change' };
   }
-  if (spotlight === 'pending') {
+  if (spotlight === 'pending' && !previewDone) {
     return { state: 'pending', description: 'Waiting for the PR preview to picture the UI change' };
+  }
+  if (spotlight === 'pending') {
+    return {
+      state: 'failure',
+      description:
+        'The PR preview took no pictures of this push (see its spotlight job); push again',
+    };
   }
   return {
     state: 'failure',

@@ -10,7 +10,8 @@
  *
  * `--published` is the page's folder as gh-pages holds it, whose `spotlight/` the preview
  * workflow fills with the PR's spotlight pictures (`readSpotlight`). `--check` writes the
- * `pictures` status (`pictureCheck`) there as JSON.
+ * `pictures` status (`pictureCheck`) there as JSON; `--preview-done` says the PR preview has
+ * finished for this push, so pictures still missing are missing for good.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -43,6 +44,7 @@ const { values } = parseArgs({
     out: required,
     published: { type: 'string' },
     check: { type: 'string' },
+    'preview-done': { type: 'boolean', default: false },
   },
 });
 const missing = Object.entries(values).filter(([, value]) => value === '');
@@ -159,7 +161,15 @@ const page = {
   changedLines: { all: allChanged, onTour },
 };
 if (values.check) {
-  const check = pictureCheck(uiFiles(changedFiles), tour, page.spotlight);
+  const changedGolden = (picture: string) =>
+    [...changedGoldens].some((path) => path.endsWith(`/${picture}`));
+  const check = pictureCheck(
+    uiFiles(changedFiles),
+    tour,
+    page.spotlight,
+    changedGolden,
+    values['preview-done'],
+  );
   writeFileSync(values.check, JSON.stringify(check));
 }
 mkdirSync(values.out, { recursive: true });
