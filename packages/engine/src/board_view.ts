@@ -990,7 +990,7 @@ export class BoardView {
 
   /**
    * The cards `deck` can advance to instead of its next one (`advanceTargets`), for the players'
-   * Advance to…: the deck's later cards first, then set-aside ones, then those out of the game.
+   * Advance to…: the deck's later cards first, then set-aside ones.
    */
   advanceTargets(deck: StageDeck): readonly AdvanceTarget[] {
     return advanceTargets(this.ctx, this.state, deck).map((id) => this.stageTarget(id));
