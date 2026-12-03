@@ -423,6 +423,7 @@ describe('RemoveLocation', () => {
     const barricadedHall = blankLocation('barricaded_hall', {
       restrictions: [{ cannot: 'enemiesMoveInto', of: 'self', exceptTraits: [trait('Elite')] }],
     });
+    const eliteRat = instanceId('elite_rat');
 
     it('moves alice to the hall and discards the rat engaged with her, as it has nowhere to go', () => {
       const { context, state } = newGame()
@@ -471,13 +472,17 @@ describe('RemoveLocation', () => {
         .withLocation(study, studyCard, { revealed: true })
         .withLocation(hall, barricadedHall, { revealed: true })
         .withInvestigator(alice, { locationId: study })
-        .withCard(rat, blankEnemy('elite_rat', { traits: [trait('Elite')] }), engagedWith(alice))
+        .withCard(
+          eliteRat,
+          blankEnemy('elite_rat', { traits: [trait('Elite')] }),
+          engagedWith(alice),
+        )
         .start();
 
       const after = stateAfter(context, state, removeStudyToHall);
 
       expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(hall);
-      expect(after.cards[rat]?.zone).toEqual(engagedWith(alice));
+      expect(after.cards[eliteRat]?.zone).toEqual(engagedWith(alice));
     });
 
     it('moves alice alone when no enemy is in the study', () => {
