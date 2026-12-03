@@ -1,7 +1,13 @@
 import { cardDbFrom, resolveValue, type CardStats, type EngineContext } from './cards';
 import type { CampaignLog } from './campaign/campaign_log';
 import type { ScenarioResolutions } from './campaign/resolution';
-import type { Command, StartScenario, StartingCard, StartingInvestigator } from './commands';
+import type {
+  Command,
+  DeckNumber,
+  StartScenario,
+  StartingCard,
+  StartingInvestigator,
+} from './commands';
 import { execute } from './execute';
 import {
   cardCode,
@@ -239,14 +245,20 @@ export class GameBuilder {
     return this.with({ cardData: [...this.spec.cardData, card] });
   }
 
-  /** The table with an agenda, face up, below the agendas added before it. */
-  withAgenda(id: InstanceId, card: CardStats): GameBuilder {
-    return this.withCard(id, card, { kind: 'agendaDeck' }, { faceUp: true });
+  /**
+   * The table with an agenda, face up, below the agendas added before it; with `number`, in that
+   * further agenda deck (`DeckNumber`, Black Stars Rise's second one).
+   */
+  withAgenda(id: InstanceId, card: CardStats, number?: DeckNumber): GameBuilder {
+    const zone: Zone =
+      number === undefined ? { kind: 'agendaDeck' } : { kind: 'agendaDeck', number };
+    return this.withCard(id, card, zone, { faceUp: true });
   }
 
-  /** The table with an act, face up, below the acts added before it. */
-  withAct(id: InstanceId, card: CardStats): GameBuilder {
-    return this.withCard(id, card, { kind: 'actDeck' }, { faceUp: true });
+  /** The table with an act, face up, below the acts added before it; `number` like `withAgenda`. */
+  withAct(id: InstanceId, card: CardStats, number?: DeckNumber): GameBuilder {
+    const zone: Zone = number === undefined ? { kind: 'actDeck' } : { kind: 'actDeck', number };
+    return this.withCard(id, card, zone, { faceUp: true });
   }
 
   /**

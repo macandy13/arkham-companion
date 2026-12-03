@@ -33,7 +33,7 @@ import {
   statValue,
   findInvestigator,
 } from './investigators';
-import { currentCard, requireCard } from './lookup';
+import { currentCardIds, requireCard } from './lookup';
 import { CommandRejected } from './rejection';
 import { isRestrictedFor } from './restrictions';
 import type { CardInstance, GameState, Investigator } from './state';
@@ -329,7 +329,8 @@ function offersActionsTo(
       return false;
     default:
       return (
-        currentCard(state, 'agenda')?.id === card.id || currentCard(state, 'act')?.id === card.id
+        currentCardIds(state, 'agenda').includes(card.id) ||
+        currentCardIds(state, 'act').includes(card.id)
       );
   }
 }

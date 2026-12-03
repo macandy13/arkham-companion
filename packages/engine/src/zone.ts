@@ -1,5 +1,5 @@
 import type { RelativeCard, RelativeInvestigator } from './abilities';
-import type { StageDeck } from './commands';
+import type { DeckNumber, StageDeck } from './commands';
 import type { InstanceId, InvestigatorId, MapId } from './ids';
 
 /** Where a card instance currently is (architecture "Game state"). */
@@ -17,8 +17,9 @@ export type Zone =
    * discarded only once the revelation has resolved, so it waits here.
    */
   | { kind: 'resolving' }
-  | { kind: 'agendaDeck' }
-  | { kind: 'actDeck' }
+  /** An agenda deck; `number` names a further one beside the first (`DeckNumber`). */
+  | { kind: 'agendaDeck'; number?: DeckNumber }
+  | { kind: 'actDeck'; number?: DeckNumber }
   /** Location card on a map. */
   | { kind: 'location'; mapId: MapId }
   /** Unengaged enemy (or other card) at a location. */
@@ -86,6 +87,9 @@ export function zoneKey(zone: Zone): ZoneKey {
     case 'scenarioDeck':
     case 'nextToDeck':
       return `${zone.kind}:${zone.deck}` as ZoneKey;
+    case 'agendaDeck':
+    case 'actDeck':
+      return (zone.number === undefined ? zone.kind : `${zone.kind}:${zone.number}`) as ZoneKey;
     default:
       return zone.kind as ZoneKey;
   }

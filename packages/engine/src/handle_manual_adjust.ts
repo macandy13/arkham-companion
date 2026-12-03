@@ -5,7 +5,7 @@ import { agendaThresholdDecision, isInPlay } from './doom';
 import type { ActionsAdjusted, CardMoved, Event, SkillBoostChanged, TokensChanged } from './events';
 import type { InstanceId } from './ids';
 import { activeInvestigator } from './investigators';
-import { cardsInZone, requireCard } from './lookup';
+import { cardsInZone, currentCardIds, requireCard } from './lookup';
 import { cardMoved, clearTokensEvents, discardEncounterCard, limitReached } from './placement';
 import { apply, replay } from './reducer';
 import { readyEnemyEngagements } from './engagement';
@@ -20,8 +20,11 @@ import { actionsAdjusted } from './turns';
  * point at a card outside its deck. Advancing is the only way to change it.
  */
 function assertNotCurrentStage(state: GameState, cardId: InstanceId): void {
-  const deck =
-    state.agenda.current === cardId ? 'agenda' : state.act.current === cardId ? 'act' : undefined;
+  const deck = currentCardIds(state, 'agenda').includes(cardId)
+    ? 'agenda'
+    : currentCardIds(state, 'act').includes(cardId)
+      ? 'act'
+      : undefined;
   if (deck) throw new CommandRejected({ code: 'currentStageCard', cardId, deck });
 }
 

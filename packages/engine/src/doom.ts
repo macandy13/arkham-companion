@@ -4,13 +4,13 @@ import type { AgendaAdvanceHeld, DecisionRequested } from './events';
 import { confirmOptions, requestDecision } from './decisions';
 import { decisionId } from './ids';
 import { activeInvestigators } from './investigators';
-import { currentCard, isBlank } from './lookup';
+import { currentCard, currentCardId, isBlank } from './lookup';
 import type { CardInstance, GameState } from './state';
 
 /**
  * Whether a card is in play, i.e. part of the table that doom is counted on:
  * on a map, at a location, engaged, in a threat area or play area, next to the act or agenda
- * deck, or attached to a card in play. Of the agenda and act decks only the current card is in play. Defined
+ * deck, or attached to a card in play. Of each agenda and act deck only the current card is in play. Defined
  * by zone alone because the state stores no card types.
  */
 export function isInPlay(state: GameState, card: CardInstance): boolean {
@@ -23,9 +23,9 @@ export function isInPlay(state: GameState, card: CardInstance): boolean {
     case 'nextToDeck':
       return true;
     case 'agendaDeck':
-      return state.agenda.current === card.id;
+      return currentCardId(state, 'agenda', zone.number) === card.id;
     case 'actDeck':
-      return state.act.current === card.id;
+      return currentCardId(state, 'act', zone.number) === card.id;
     case 'atLocation':
     case 'attachedTo': {
       const host = state.cards[zone.kind === 'atLocation' ? zone.locationId : zone.hostId];

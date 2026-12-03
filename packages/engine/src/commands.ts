@@ -716,6 +716,22 @@ export interface MoveTokens {
 export type StageDeck = 'agenda' | 'act';
 
 /**
+ * A further deck of agendas or acts in play beside the first one, numbered from 2: Black Stars
+ * Rise's second agenda deck, Threads of Fate's second and third act decks. The first deck has no
+ * number, so a scenario with one deck of each never names one.
+ */
+export type DeckNumber = 2 | 3 | 4;
+
+/** One deck of agendas or acts: its kind and, for a further deck, its number. */
+export interface DeckRef {
+  deck: StageDeck;
+  number?: DeckNumber;
+}
+
+/** Every `DeckNumber`, in order. */
+export const DECK_NUMBERS: readonly DeckNumber[] = [2, 3, 4];
+
+/**
  * Advances the current card of `deck`, paying nothing. Its first step clears the card's tokens:
  * an agenda removes all doom in play, an act the tokens on it, clues included (RR "Act Deck and
  * Agenda Deck"); an act's clues are the cost of its own `advanceBySpendingClues` action, whose
@@ -741,6 +757,8 @@ export interface Advance {
   resolution?: ResolutionId;
   /** The card that becomes current instead of the next one; see `advanceTargets`. */
   to?: InstanceId;
+  /** Which deck of that kind advances, when there are several; absent for the first. */
+  number?: DeckNumber;
 }
 
 /**
@@ -753,6 +771,8 @@ export interface ResetDeck {
   type: 'ResetDeck';
   deck: StageDeck;
   to: InstanceId;
+  /** Which deck of that kind resets, when there are several; absent for the first. */
+  number?: DeckNumber;
 }
 
 /**

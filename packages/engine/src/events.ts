@@ -1,6 +1,6 @@
 import type { CampaignLog, TraumaKind } from './campaign/campaign_log';
 import type { AbilityCommand } from './abilities';
-import type { ActionPaidFor, PlayerCardCommand, StageDeck } from './commands';
+import type { ActionPaidFor, DeckNumber, PlayerCardCommand, StageDeck } from './commands';
 import type {
   CardCode,
   DecisionId,
@@ -389,6 +389,8 @@ export interface CurrentCardChanged {
   type: 'CurrentCardChanged';
   deck: StageDeck;
   cardId?: InstanceId;
+  /** Which deck of that kind, when there are several; absent for the first. */
+  number?: DeckNumber;
 }
 
 /**

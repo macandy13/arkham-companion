@@ -1243,3 +1243,77 @@ describe('resetting a deck (ResetDeck)', () => {
     ]);
   });
 });
+
+describe('two agenda decks and two act decks side by side', () => {
+  const secondDeckAgenda1 = instanceId('second_deck_agenda1');
+  const secondDeckAgenda2 = instanceId('second_deck_agenda2');
+  const secondDeckAct = instanceId('second_deck_act');
+  /**
+   * The doom table's agendas 1 and 2 and acts 1 and 2 as the first decks; a second agenda deck
+   * of two agendas and a second act deck of one act; alice alone in the hall.
+   */
+  const { context, state } = aliceAlone
+    .withAgenda(secondDeckAgenda1, blankAgenda('second_deck_agenda1', fixed(4)), 2)
+    .withAgenda(
+      secondDeckAgenda2,
+      blankAgenda('second_deck_agenda2', fixed(6), { stage: { number: 2 } }),
+      2,
+    )
+    .withAct(secondDeckAct, blankAct('second_deck_act'), 2)
+    .start();
+
+  it('makes the top card of each deck current, all four in play', () => {
+    expect(state.agenda).toEqual({ current: agenda1, more: { 2: secondDeckAgenda1 } });
+    expect(state.act).toEqual({ current: act1, more: { 2: secondDeckAct } });
+    expect(isInPlay(state, state.cards[secondDeckAgenda1]!)).toBe(true);
+    expect(isInPlay(state, state.cards[secondDeckAgenda2]!)).toBe(false);
+  });
+
+  it('lists both current agendas on the board, the second with its deck number', () => {
+    expect(boardView(context, state).agendas.map(({ id, number }) => ({ id, number }))).toEqual([
+      { id: agenda1, number: undefined },
+      { id: secondDeckAgenda1, number: 2 },
+    ]);
+  });
+
+  it('advances only the second agenda deck, leaving agenda1 current', () => {
+    const next = stateAfter(context, state, { type: 'Advance', deck: 'agenda', number: 2 });
+
+    expect(next.agenda).toEqual({ current: agenda1, more: { 2: secondDeckAgenda2 } });
+    expect(next.cards[secondDeckAgenda1]!.zone).toEqual({ kind: 'outOfGame' });
+    expect(checkInvariants(next)).toEqual([]);
+  });
+
+  it('ends nothing when the second act deck runs out while act1 goes on', () => {
+    const next = stateAfter(context, state, { type: 'Advance', deck: 'act', number: 2 });
+
+    expect(next.act).toEqual({ current: act1 });
+    expect(next.meta.ended).toBeUndefined();
+  });
+
+  it('ends the scenario when the last card of the second act deck names resolution R1', () => {
+    const next = stateAfter(context, state, {
+      type: 'Advance',
+      deck: 'act',
+      number: 2,
+      resolution: resolutionId('R1'),
+    });
+
+    expect(next.meta.resolution).toBe(resolutionId('R1'));
+  });
+
+  it('offers only the second deck agenda2 to advance the second agenda deck to', () => {
+    expect(boardView(context, state).advanceTargets('agenda', 2)).toEqual([
+      expect.objectContaining({ id: secondDeckAgenda2, from: 'deck' }),
+    ]);
+  });
+
+  it('rejects moving the second deck current agenda by hand', () => {
+    expect(
+      rejectionFrom(context, state, {
+        type: 'ManualAdjust',
+        adjustment: { kind: 'moveCard', cardId: secondDeckAgenda1, to: { kind: 'outOfGame' } },
+      }),
+    ).toEqual({ code: 'currentStageCard', cardId: secondDeckAgenda1, deck: 'agenda' });
+  });
+});

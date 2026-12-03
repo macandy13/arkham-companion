@@ -43,7 +43,7 @@ import {
 } from './cards';
 import { dependsOnMargin, sameDecider } from './decisions';
 import { optionName } from './describe_decision';
-import type { Command, StageDeck } from './commands';
+import { type Command, type DeckNumber, type DeckRef, type StageDeck } from './commands';
 import { agendaThreshold, doomInPlay, hasActiveAbilities, isInPlay } from './doom';
 import { changesGameState, handle } from './handle';
 import { advanceTargets, resetTargets } from './handle_scenario';
@@ -80,6 +80,7 @@ import {
   cardsInZone,
   cardsOfType,
   currentCard,
+  currentCards,
   locationOfCard,
   isBlank,
   requireCard,
@@ -485,6 +486,8 @@ export interface AgendaView {
   encounterSet?: EncounterSetCode;
   doom: number;
   threshold?: number;
+  /** Which further agenda deck it tops (`DeckNumber`); absent for the first. */
+  number?: DeckNumber;
 }
 
 /**
@@ -500,6 +503,8 @@ export interface ActView {
   encounterSet?: EncounterSetCode;
   clues: number;
   advance?: ActAdvance;
+  /** Which further act deck it tops (`DeckNumber`); absent for the first. */
+  number?: DeckNumber;
 }
 
 /**
@@ -975,8 +980,19 @@ export class BoardView {
     );
   }
 
+  /** The first agenda deck's current agenda; `agendas` lists every deck's. */
   get agenda(): AgendaView | undefined {
-    return agendaView(this.ctx, this.state);
+    return this.agendas[0];
+  }
+
+  /**
+   * The current agenda of every agenda deck, the first deck's first (`currentCardIds`): Black
+   * Stars Rise runs two side by side. Each further one carries its `number`.
+   */
+  get agendas(): readonly AgendaView[] {
+    return currentCards(this.state, 'agenda').map(({ card, number }) =>
+      agendaView(this.ctx, this.state, card, number),
+    );
   }
 
   /** All doom the agenda's threshold counts: on every card in play and the players' (`doomInPlay`). */
@@ -984,24 +1000,36 @@ export class BoardView {
     return doomInPlay(this.state);
   }
 
+  /** The first act deck's current act; `acts` lists every deck's. */
   get act(): ActView | undefined {
-    return actView(this.ctx, this.state);
+    return this.acts[0];
+  }
+
+  /** The current act of every act deck, like `agendas` (Threads of Fate runs three). */
+  get acts(): readonly ActView[] {
+    return currentCards(this.state, 'act').map(({ card, number }) =>
+      actView(this.ctx, this.state, card, number),
+    );
   }
 
   /**
    * The cards `deck` can advance to instead of its next one (`advanceTargets`), for the players'
    * Advance to…: the deck's later cards first, then set-aside ones.
    */
-  advanceTargets(deck: StageDeck): readonly AdvanceTarget[] {
-    return advanceTargets(this.ctx, this.state, deck).map((id) => this.stageTarget(id));
+  advanceTargets(deck: StageDeck, number?: DeckNumber): readonly AdvanceTarget[] {
+    return advanceTargets(this.ctx, this.state, deckRef(deck, number)).map((id) =>
+      this.stageTarget(id),
+    );
   }
 
   /**
    * The cards `deck` can be reset to (`resetTargets`), for the players' Reset to…: the current
    * card first, then those out of the game.
    */
-  resetTargets(deck: StageDeck): readonly AdvanceTarget[] {
-    return resetTargets(this.ctx, this.state, deck).map((id) => this.stageTarget(id));
+  resetTargets(deck: StageDeck, number?: DeckNumber): readonly AdvanceTarget[] {
+    return resetTargets(this.ctx, this.state, deckRef(deck, number)).map((id) =>
+      this.stageTarget(id),
+    );
   }
 
   private stageTarget(id: InstanceId): AdvanceTarget {
@@ -1714,9 +1742,17 @@ function mapOf({ zone, id }: CardInstance): MapId {
   return zone.mapId;
 }
 
-function agendaView(ctx: EngineContext, state: GameState): AgendaView | undefined {
-  const agenda = currentCard(state, 'agenda');
-  if (!agenda) return undefined;
+/** The deck `deck`, or its further deck `number`, as a `DeckRef`. */
+function deckRef(deck: StageDeck, number: DeckNumber | undefined): DeckRef {
+  return number === undefined ? { deck } : { deck, number };
+}
+
+function agendaView(
+  ctx: EngineContext,
+  state: GameState,
+  agenda: CardInstance,
+  number: DeckNumber | undefined,
+): AgendaView {
   const { imageSrc, encounterCode } = cardStats(ctx.cards, agenda.code);
   const threshold = agendaThreshold(ctx, state, agenda);
   return {
@@ -1726,12 +1762,16 @@ function agendaView(ctx: EngineContext, state: GameState): AgendaView | undefine
     ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),
     doom: agenda.tokens.doom ?? 0,
     ...(threshold === undefined ? {} : { threshold }),
+    ...(number === undefined ? {} : { number }),
   };
 }
 
-function actView(ctx: EngineContext, state: GameState): ActView | undefined {
-  const act = currentCard(state, 'act');
-  if (!act) return undefined;
+function actView(
+  ctx: EngineContext,
+  state: GameState,
+  act: CardInstance,
+  number: DeckNumber | undefined,
+): ActView {
   const stats = cardStats(ctx.cards, act.code);
   const advance = actAdvance(ctx, state, stats);
   return {
@@ -1741,6 +1781,7 @@ function actView(ctx: EngineContext, state: GameState): ActView | undefined {
     ...(stats.encounterCode === undefined ? {} : { encounterSet: stats.encounterCode }),
     clues: act.tokens.clue ?? 0,
     ...(advance === undefined ? {} : { advance }),
+    ...(number === undefined ? {} : { number }),
   };
 }
 
