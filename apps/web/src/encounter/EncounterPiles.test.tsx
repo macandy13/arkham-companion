@@ -540,6 +540,50 @@ describe('HeaderPile', () => {
 
       expect(table.board.encounter.deck.map((card) => card.name)).toEqual(['Ancient Evils']);
       expect(table.board.encounter.discard.map((card) => card.name)).toEqual(['Rotting Remains']);
+      expect(table.events.map((event) => event.type)).toContain('DeckShuffled');
     });
+
+    it('shuffles the deck to end the search, back on the deck view', async () => {
+      const table = searchable();
+      const dialog = searchDeck(table);
+
+      fireEvent.click(dialog.getByRole('button', { name: 'Shuffle the deck' }));
+      await act(async () => {});
+
+      expect(table.events.map((event) => event.type)).toContain('DeckShuffled');
+      expect(screen.getByRole('button', { name: 'Search the deck' })).toBeTruthy();
+    });
+  });
+
+  it('draws Rotting Remains for Alder from the discard pile', async () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alder, { locationId: study, name: 'Alder' })
+        .withCard(instanceId('rotting_remains'), blankTreachery('Rotting Remains'), {
+          kind: 'encounterDiscard',
+        }),
+    );
+    render(
+      <PlayingOn table={table}>
+        <EncounterPiles board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Encounter discard pile, 1 card, Rotting Remains on top',
+      }),
+    );
+    const dialog = within(screen.getByRole('dialog'));
+
+    fireEvent.click(
+      within(dialog.getByRole('list', { name: 'Draw Rotting Remains' })).getByRole('button', {
+        name: 'Draw for Alder',
+      }),
+    );
+    await act(async () => {});
+
+    expect(table.board.encounter.discard).toEqual([]);
+    expect(table.events.map((event) => event.type)).toContain('EncounterCardDrawn');
   });
 });

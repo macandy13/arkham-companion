@@ -32,7 +32,8 @@ export type HeaderPileKind =
  * dialog); nothing is drawn while a step is queued (`usePlay().busy`) or when deck and discard pile are
  * both empty, and Search the deck (MH.7c) lays its cards out like a pile's, top first, each with a
  * "Draw for …" per investigator (a performed `DrawCard` with that `pick`) besides its places, and
- * a "Shuffle the deck" pill that ends the search, as a search of a deck does. The discard pile
+ * a "Shuffle the deck" pill that ends the search without a draw; a draw from the search
+ * shuffles the deck too, since a searched deck is shuffled when the search ends (RR "Search"). The discard pile
  * offers the same draws, for "search the encounter deck and discard pile for …".
  * Opened on a pile, it shows the pile's cards in a row (`PileStrip`) with the places the
  * players can put the chosen one (`CardMoves`), for a revelation the engine left to them; its
@@ -61,9 +62,14 @@ export function EncounterDialog({
   );
   const [searching, setSearching] = useState(false);
   const empty = deckCount === 0 && discard.length === 0;
-  const moves = (card: EncounterCardView, drawnFrom?: Zone) => (
+  /**
+   * The places `card` can go, and with `drawFrom` a "Draw for …" per investigator. A draw from
+   * the deck shuffles it first: the draw ends the search, and a searched deck is shuffled when the
+   * search ends (RR "Search"); the pick names the card, so the shuffle doesn't change which.
+   */
+  const moves = (card: EncounterCardView, { drawFrom }: { drawFrom?: Zone } = {}) => (
     <>
-      {drawnFrom && (
+      {drawFrom && (
         <menu aria-label={t('encounter.draw', { card: card.name })}>
           {drawers.map((investigator) => (
             <li key={investigator.id}>
@@ -72,12 +78,17 @@ export function EncounterDialog({
                 disabled={busy}
                 onClick={() => {
                   onClose();
-                  void actions.perform({
-                    type: 'DrawCard',
-                    investigatorId: investigator.id,
-                    from: drawnFrom,
-                    pick: { card: card.id },
-                  });
+                  void actions.perform(
+                    ...(drawFrom === encounterDeck
+                      ? [{ type: 'ShuffleEncounterDeck' } as const]
+                      : []),
+                    {
+                      type: 'DrawCard',
+                      investigatorId: investigator.id,
+                      from: drawFrom,
+                      pick: { card: card.id },
+                    },
+                  );
                 }}
               >
                 {t('encounter.drawFor', { name: investigator.name })}
@@ -119,7 +130,7 @@ export function EncounterDialog({
           board={board}
           title={t('header.encounterDeck')}
           cards={board.encounter.deck}
-          moves={(card) => moves(card, encounterDeck)}
+          moves={(card) => moves(card, { drawFrom: encounterDeck })}
         />
         <footer>
           <button
@@ -177,7 +188,7 @@ export function EncounterDialog({
         board={board}
         title={pile.title}
         cards={pile.cards}
-        moves={(card) => moves(card, start === 'discard' ? encounterDiscard : undefined)}
+        moves={(card) => moves(card, start === 'discard' ? { drawFrom: encounterDiscard } : {})}
       />
     </CardDialog>
   );

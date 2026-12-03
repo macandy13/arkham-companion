@@ -35,10 +35,21 @@ The cards below search or dig through a deck, draw from a deck of their own, or 
   Test: [`packages/engine/src/triggers.test.ts › a search for 1 copy per investigator › has alice, the lead, draw the copy in the deck first, then the first one in the discard`](../../../packages/engine/src/triggers.test.ts#L3543)
   Test: [`packages/engine/src/triggers.test.ts › a search for 1 copy per investigator › draws one copy for alice alone`](../../../packages/engine/src/triggers.test.ts#L3559)
 - A copy whose revelation was cancelled goes to the discard but was found already, so it isn't drawn a second time.
-  Test: [`packages/scenarios/src/spreading_flames/spreading_flames.test.ts › Spreading Flames act 3, Searching for Dr. Armitage › the search for 1 Fire! per investigator, 2 investigators › has the lead draw both copies one search found, not a cancelled one again`](../../../packages/scenarios/src/spreading_flames/spreading_flames.test.ts#L488)
+  Test: [`packages/scenarios/src/spreading_flames/spreading_flames.test.ts › Spreading Flames act 3, Searching for Dr. Armitage › the search for 1 Fire! per investigator, 2 investigators › has the lead draw both copies one search found, not a cancelled one again`](../../../packages/scenarios/src/spreading_flames/spreading_flames.test.ts#L493)
 - The encounter deck is shuffled once all of them are drawn ([Search](https://arkhamdb.com/rules#Search): "If an effect searches an entire deck, the deck must be shuffled upon completion of the search").
-  Test: [`packages/scenarios/src/spreading_flames/spreading_flames.test.ts › Spreading Flames act 3, Searching for Dr. Armitage › the search for 1 Fire! per investigator, 2 investigators › shuffles the encounter deck once both copies are drawn`](../../../packages/scenarios/src/spreading_flames/spreading_flames.test.ts#L501)
+  Test: [`packages/scenarios/src/spreading_flames/spreading_flames.test.ts › Spreading Flames act 3, Searching for Dr. Armitage › the search for 1 Fire! per investigator, 2 investigators › shuffles the encounter deck once both copies are drawn`](../../../packages/scenarios/src/spreading_flames/spreading_flames.test.ts#L506)
 - The lead picks the copies, and with them how many Fire! stay in the deck. The engine takes the first copies, deck first, without asking: the same shortcut as Mysterious Chanting (#346).
+
+A search the players carry out by hand (Search the deck in the encounter dialog, for a card the app leaves to them):
+
+- It shows all the deck's cards in their order, top first ([Search](https://arkhamdb.com/rules#Search): the searcher may look at all cards in the searched area). On one shared screen every player sees them, a simplification for a cooperative table.
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › lays the deck out top first`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L519)
+- A card the players pick from the deck or the discard pile is drawn and resolves like any draw.
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard of one named card › draws that card out of the discard pile, not the top of the deck`](../../../packages/engine/src/encounter.test.ts#L611)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › draws Rotting Remains for Alder from the discard pile`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L558)
+- The deck is shuffled when the search ends ([Search](https://arkhamdb.com/rules#Search): "If an effect searches an entire deck, the deck must be shuffled upon completion of the search"): a draw from the search shuffles it before drawing the picked card, and "Shuffle the deck" ends a search without a draw.
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › draws Rotting Remains for Alder from under Ancient Evils`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L529)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck to end the search, back on the deck view`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L546)
 
 ## A deck of its own
 
