@@ -123,11 +123,22 @@ const onTour = stops
   .flatMap((stop) => stop.code.flatMap((code) => code.lines))
   .filter((line) => line.kind === 'added' || line.kind === 'removed').length;
 
-/** Absent without a spotlight folder; pending while it holds an earlier push's pictures. */
+/**
+ * Absent without a spotlight folder or when the PR leaves the app alone (the preview takes no
+ * pictures then, and an older push's may still lie there); pending while the folder holds an
+ * earlier push's pictures. The file was written by the PR's own code, so a malformed one leaves
+ * the section out instead of failing the page.
+ */
 function spotlight(): PageInput['spotlight'] {
   const file = values.published && join(values.published, SPOTLIGHT_DIR, 'behaviours.json');
   if (!file || !existsSync(file)) return undefined;
-  return readSpotlight(JSON.parse(readFileSync(file, 'utf8')), head) ?? 'pending';
+  if (git('diff', '--name-only', base, head, '--', 'apps/web').trim() === '') return undefined;
+  try {
+    return readSpotlight(JSON.parse(readFileSync(file, 'utf8')), head) ?? 'pending';
+  } catch (error) {
+    console.warn('The spotlight pictures are left out:', error);
+    return undefined;
+  }
 }
 
 const page = {

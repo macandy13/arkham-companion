@@ -4,7 +4,7 @@ import type { StopPicture } from './render.ts';
  * The spotlight pictures of a PR (`docs/automation.md`, "Spotlight pictures"): one per changed
  * UI behaviour, before and after, on the tablet and the phone. The preview workflow writes them
  * with `behaviours.json` into the review page's `spotlight/` folder on gh-pages
- * (`apps/web/scripts/spotlight/cli.ts behaviours`), and the page shows them ahead of the stops.
+ * (`apps/web/scripts/spotlight/cli.ts publish`), and the page shows them ahead of the stops.
  */
 export interface SpotlightBehaviour {
   /** The new texts that mark it, as written in the translations (`{{placeholders}}` and all). */

@@ -73,6 +73,7 @@ jobs:
       - id: pick
         if: steps.texts.outputs.count != '0'
         working-directory: apps/web
+        continue-on-error: true
         run: |
           node scripts/spotlight/cli.ts pick "$SPOTLIGHT/head"
           grep=$(node scripts/spotlight/cli.ts replay "$SPOTLIGHT/head")
@@ -93,12 +94,15 @@ jobs:
           SPOTLIGHT_DIR: ${{ env.SPOTLIGHT }}/base
       - if: steps.texts.outputs.count != '0'
         working-directory: apps/web
+        continue-on-error: true
         run: node scripts/spotlight/cli.ts publish "$SPOTLIGHT/head" "$SPOTLIGHT/base" "$HEAD_SHA" "$SPOTLIGHT/out"
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      # Without new texts the folder is emptied, so an earlier push's pictures never stay.
-      # Pushes are retried onto the latest gh-pages, since previews and review pages push there too.
+      # Without new texts, or when a step above failed, the folder is emptied, so an earlier
+      # push's pictures never stay. Pushes are retried onto the latest gh-pages, since previews and
+      # review pages push there too.
       - name: Publish to gh-pages
+        if: ${{ !cancelled() }}
         run: |
           git fetch --depth=1 origin gh-pages
           git worktree add --detach "$RUNNER_TEMP/pages" FETCH_HEAD
