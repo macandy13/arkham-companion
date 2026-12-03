@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AdvanceTarget, BoardView, StageDeck } from '@arkham/engine';
+import { assertNever } from '@arkham/util';
 import type { PlayerEffect } from '../state/gameActions';
 import { ActionGroup } from './ActionRow';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -9,14 +10,16 @@ import { SplitAction, type ActionWay } from './SplitAction';
 
 /** What the players chose to do to the deck, waiting for their confirmation. */
 type Pending =
-  { readonly kind: 'next' } | { readonly kind: 'to' | 'reset'; readonly target: AdvanceTarget };
+  | { readonly kind: 'next' }
+  | { readonly kind: 'to'; readonly target: AdvanceTarget }
+  | { readonly kind: 'reset'; readonly target: AdvanceTarget };
 
 /**
  * The Advance pill of the agenda's or act's Adjust group (MH.6b), for what a card or an objective
  * the app leaves to the players says: a tap advances the current card to the next one, and its
  * menu advances it to another card (`BoardView.advanceTargets`: later in the deck, or set aside)
  * or resets the deck to an earlier card (`resetTargets`, `ResetDeck`). Each asks for a
- * confirmation first, since it turns the card over and resolves its back. The state lives in the
+ * confirmation first, since one tap changes which card the scenario is at. The state lives in the
  * header card rather than the pill, as the card's full view closes when one is picked and the
  * confirmation must outlive it: `group(onPick)` is the Adjust group, `dialog` the confirmation.
  */
@@ -77,18 +80,33 @@ export function useAdvanceByHand(
     );
   };
 
-  const effect = (chosen: Pending): PlayerEffect =>
-    chosen.kind === 'next'
-      ? { type: 'Advance', deck }
-      : chosen.kind === 'to'
-        ? { type: 'Advance', deck, to: chosen.target.id }
-        : { type: 'ResetDeck', deck, to: chosen.target.id };
-  const title = (chosen: Pending) =>
-    chosen.kind === 'next'
-      ? t('advanceByHand.nextTitle', { card: current.name })
-      : chosen.kind === 'to'
-        ? t('advanceByHand.toTitle', { card: current.name, target: targetName(chosen.target) })
-        : t(`advanceByHand.resetTitle.${deck}`, { target: targetName(chosen.target) });
+  const effect = (chosen: Pending): PlayerEffect => {
+    switch (chosen.kind) {
+      case 'next':
+        return { type: 'Advance', deck };
+      case 'to':
+        return { type: 'Advance', deck, to: chosen.target.id };
+      case 'reset':
+        return { type: 'ResetDeck', deck, to: chosen.target.id };
+      default:
+        return assertNever(chosen);
+    }
+  };
+  const title = (chosen: Pending): string => {
+    switch (chosen.kind) {
+      case 'next':
+        return t('advanceByHand.nextTitle', { card: current.name });
+      case 'to':
+        return t('advanceByHand.toTitle', {
+          card: current.name,
+          target: targetName(chosen.target),
+        });
+      case 'reset':
+        return t(`advanceByHand.resetTitle.${deck}`, { target: targetName(chosen.target) });
+      default:
+        return assertNever(chosen);
+    }
+  };
   const dialog = pending && (
     <ConfirmDialog
       title={title(pending)}
