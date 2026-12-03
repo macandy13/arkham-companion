@@ -85,6 +85,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'ReminderAdded':
     case 'CardBlanked':
     case 'ReminderRemoved':
+    case 'ScenarioCounterChanged':
       return 'board';
     case 'InvestigatorMoved':
     case 'InvestigatorChanged':

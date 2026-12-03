@@ -44,7 +44,7 @@ The header's small card shows only the name (a container query hides the rest fr
 
 - the upright card beside the page (decorative there, since the page repeats its rows);
 - "Scenario" and the difficulty's side as the kicker;
-- the cards set aside and the victory points on the page;
+- the cards set aside and the victory points on the page, then the scenario's named counters (`BoardView.scenarioCounters`), each count a button that opens its − / + bubble beside a Remove pill, and a field that adds a counter at 0 ([`ScenarioCounters`](../../apps/web/src/screens/ScenarioCounters.tsx), MH.7d);
 - with more than one active investigator, a pill that picks one of them at random and names who it picked ([`RandomInvestigator`](../../apps/web/src/screens/RandomInvestigator.tsx), MH.7b: Locked Inside's "a random investigator");
 - one row per symbol token at the page's print size, so it reads even when only the card's top shows (the shell's phone sheet; the phone itself opens the header cards in the detail view).
 

@@ -445,6 +445,25 @@ test('a set-aside location picked at random and chosen in the pile', async ({ pa
   await expect(pile.getByText('Picked at random.')).toBeVisible();
 });
 
+test('a Time counter added on the scenario card and raised to 1 in its bubble', async ({
+  page,
+  isMobile,
+}) => {
+  await resumeImportedGame(page, 'Scenario counter', studyCluesTakenExport('Scenario counter'));
+  const scenario = page.getByRole('region', { name: 'Scenario' });
+  // The phone's compact header opens its detail view on a tap first, where the card takes taps.
+  if (isMobile) await scenario.click();
+  await scenario.getByRole('heading').getByRole('button').click();
+  const card = page.getByRole('dialog').filter({ has: page.getByLabel('New counter') });
+
+  await card.getByLabel('New counter').fill('Time');
+  await card.getByRole('button', { name: 'Add a counter' }).click();
+  await card.getByRole('button', { name: 'Time: 0, change' }).click();
+  await page.getByRole('button', { name: 'Raise Time by 1' }).click();
+
+  await expect(card.getByRole('button', { name: 'Time: 1, change' })).toBeVisible();
+});
+
 test('Grasping Hands failed by 2 with no token drawn in the app, its margin of failure on the Failed row', async ({
   page,
 }) => {

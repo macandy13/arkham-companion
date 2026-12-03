@@ -368,6 +368,11 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
             ? names.card(event.picked.card)
             : names.investigator(event.picked.investigator),
       });
+    case 'ScenarioCounterChanged':
+      if (event.from === undefined)
+        return t('log.counterAdded', { name: event.name, to: event.to });
+      if (event.to === undefined) return t('log.counterRemoved', { name: event.name });
+      return t('log.counterChanged', { name: event.name, from: event.from, to: event.to });
     case 'RevelationResolved':
       // Resolving is the usual answer, which the revelation's own effects already show.
       if (!event.cancelled) return undefined;

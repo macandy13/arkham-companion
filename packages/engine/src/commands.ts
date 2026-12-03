@@ -7,6 +7,7 @@ import type { CardFilter } from './lookup';
 import type {
   CardCode,
   CodexEntry,
+  CounterName,
   DecisionId,
   InstanceId,
   InvestigatorId,
@@ -91,6 +92,8 @@ export type Command = AskedByCard &
     | GainSurge
     | BlankCard
     | PickAtRandom
+    | ChangeScenarioCounter
+    | RemoveScenarioCounter
     | UseReaction
     | ResolveRevelation
     | DefeatEnemy
@@ -1014,6 +1017,29 @@ export type RandomPickSet =
 export interface PickAtRandom {
   type: 'PickAtRandom';
   among: RandomPickSet;
+}
+
+/**
+ * A named counter on the scenario card goes up or down `by` (time, shelter, the strength of the
+ * abyss: "place 1 resource on the scenario card as time"). A counter the game doesn't keep yet is
+ * added at 0 first, so `by: 0` adds it. Rejected for a blank name (`blankCounterName`), a count
+ * below 0 (`counterBelowZero`) and a change by 0 of a counter that is kept (`changesNothing`).
+ * Produces `ScenarioCounterChanged`.
+ */
+export interface ChangeScenarioCounter {
+  type: 'ChangeScenarioCounter';
+  name: CounterName;
+  by: number;
+}
+
+/**
+ * Takes a counter off the scenario card, one the players no longer need or named wrongly.
+ * Rejected for a counter the game doesn't keep (`unknownCounter`). Produces
+ * `ScenarioCounterChanged` without `to`.
+ */
+export interface RemoveScenarioCounter {
+  type: 'RemoveScenarioCounter';
+  name: CounterName;
 }
 
 /**

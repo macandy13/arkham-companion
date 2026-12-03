@@ -3,6 +3,7 @@ import type { AbilityCommand } from './abilities';
 import type { ActionPaidFor, DeckNumber, PlayerCardCommand, StageDeck } from './commands';
 import type {
   CardCode,
+  CounterName,
   DecisionId,
   InstanceId,
   InvestigatorId,
@@ -46,6 +47,7 @@ export type Event =
   | ScenarioStarted
   | DeckShuffled
   | PickedAtRandom
+  | ScenarioCounterChanged
   | CardMoved
   | TokensChanged
   | ChaosBagChanged
@@ -139,6 +141,17 @@ export interface PickedAtRandom {
   picked: RandomPick;
   /** RNG state after the pick. */
   rngState: RngState;
+}
+
+/**
+ * A named counter on the scenario card changed (`GameState.counters`): added without `from`,
+ * removed without `to`. Produced by `ChangeScenarioCounter` and `RemoveScenarioCounter`.
+ */
+export interface ScenarioCounterChanged {
+  type: 'ScenarioCounterChanged';
+  name: CounterName;
+  from?: number;
+  to?: number;
 }
 
 /** A card instance changed zone or position within its zone. */

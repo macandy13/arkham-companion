@@ -105,6 +105,16 @@ export function apply(state: GameState, event: Event): GameState {
           },
         },
       };
+    case 'ScenarioCounterChanged': {
+      const counters = state.counters ?? {};
+      return {
+        ...state,
+        counters:
+          event.to === undefined
+            ? withoutKey(counters, event.name)
+            : { ...counters, [event.name]: event.to },
+      };
+    }
     case 'CardMoved':
       return applyCardMoved(state, event);
     case 'SurgeGained':

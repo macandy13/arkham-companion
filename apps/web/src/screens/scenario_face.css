@@ -223,6 +223,55 @@
 }
 
 /*
+ * The scenario's named counters (ScenarioCounterRows) among the page's values: the count a button
+ * in the values' big print that opens its bubble, and a small Remove pill beside it.
+ */
+#board > header > section dialog[data-dialog='scenario'] > article > dl dd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+#board > header > section dialog[data-dialog='scenario'] > article > dl dd > button {
+  font: inherit;
+}
+
+#board > header > section dialog[data-dialog='scenario'] > article > dl dd > button + button {
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-family-label);
+  font-size: var(--font-size-caption);
+}
+
+/* The field that adds a counter (AddScenarioCounter): its label over it, the Add pill beside it. */
+#board > header > section dialog[data-dialog='scenario'] > article > form {
+  display: flex;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+#board > header > section dialog[data-dialog='scenario'] > article > form > label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-family: var(--font-family-label);
+  font-size: var(--font-size-caption);
+}
+
+#board > header > section dialog[data-dialog='scenario'] > article > form > label > input {
+  box-sizing: border-box;
+  min-height: var(--button-compact);
+  padding-inline: var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-family-print);
+  font-size: var(--font-size-body);
+}
+
+/*
  * On the header's small card the difficulty and the rows are too small to read, so only the title
  * shows, like the printed card seen from across the table; a tap opens the full card. The rows
  * stay for screen readers. A custom property cannot stand in a container query, hence the width

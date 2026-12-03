@@ -30,6 +30,7 @@ import {
   type MapId,
   type ScenarioId,
   type ResolutionId,
+  type CounterName,
 } from './ids';
 import type { Defeat, EncounterCardDrawn } from './events';
 import type { GameMap } from './map';
@@ -786,6 +787,11 @@ export interface GameState {
   act: StageDeckState;
   /** Typed per scenario (zod schema in the scenario package). */
   scenario: unknown;
+  /**
+   * The named counters the players keep on the scenario card (time, shelter, the strength of the
+   * abyss), by name in the order they were added (`ScenarioCounterChanged`). None when absent.
+   */
+  counters?: Readonly<Record<CounterName, number>>;
   pending: Decision[];
 }
 
