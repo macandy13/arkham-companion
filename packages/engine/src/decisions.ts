@@ -40,6 +40,19 @@ export function pendingDecision(state: GameState, id: DecisionId): Decision | un
  * threshold, engagement, hunter ties) and must not ask twice; the
  * `RequestDecision` command is stricter and rejects a duplicate.
  */
+/**
+ * One past the highest number of the open decisions whose id is `<prefix>:<number>`: an id for a
+ * further question of that kind that cannot repeat one still open (`requestDecision` drops a
+ * repeated id).
+ */
+export function nextQuestionNumber(state: GameState, prefix: string): number {
+  const open = state.pending.flatMap(({ id }) => {
+    const [kind, number] = id.split(':');
+    return kind === prefix ? [Number(number)] : [];
+  });
+  return Math.max(0, ...open) + 1;
+}
+
 export function requestDecision(state: GameState, decision: Decision): DecisionRequested[] {
   if (state.pending.some((pending) => pending.id === decision.id)) return [];
   return [{ type: 'DecisionRequested', decision }];

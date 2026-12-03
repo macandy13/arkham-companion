@@ -147,7 +147,7 @@ export {
 } from './skill_modifiers';
 export { enemiesAt, enemiesMatching, type EnemyFilter, enemiesOnTable } from './enemies';
 export { CANCEL_REVELATION_OPTION, encounterDraw, isRevelationDecision } from './handle_encounter';
-export { doomInPlay, isInPlay } from './doom';
+export { doomInPlay, doomTowards, isInPlay } from './doom';
 export { checkInvariants } from './invariants';
 export { PHASE_OF_STEP, PHASE_STEP_TITLES } from './phases';
 export { BASE_ACTIONS_PER_TURN } from './turns';

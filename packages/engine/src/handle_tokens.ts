@@ -2,10 +2,11 @@ import { cardStats, resolveAmount, type EngineContext } from './cards';
 import type { MoveTokens, TokenHolder } from './commands';
 import { isInPlay } from './doom';
 import { defeatedByDamage } from './enemies';
-import type { Event } from './events';
-import type { InvestigatorId } from './ids';
+import type { DecisionRequested, Event } from './events';
+import { cardOptionLabels, nextQuestionNumber, requestDecision } from './decisions';
+import { decisionId, type InstanceId, type InvestigatorId } from './ids';
 import { isActiveInvestigator, requireInvestigator } from './investigators';
-import { requireCard } from './lookup';
+import { currentCardIds, requireCard } from './lookup';
 import { CommandRejected } from './rejection';
 import { isEnemyRestricted } from './restrictions';
 import type { CardInstance, GameState, TokenKind } from './state';
@@ -25,6 +26,9 @@ type ResolvedHolder =
 export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: MoveTokens): Event[] {
   if (cmd.from === 'pool' && (cmd.to === 'pool' || cmd.amount === 'all'))
     throw new CommandRejected({ code: 'invalidTokenMove' });
+  const agendas = currentCardIds(state, 'agenda');
+  if ((cmd.to === 'currentAgenda' || cmd.from === 'currentAgenda') && agendas.length > 1)
+    return whichAgenda(ctx, state, cmd, agendas);
   const from = resolveHolder(state, cmd.from, cmd.token);
   const to = resolveHolder(state, cmd.to, cmd.token);
   const wanted = wantedAmount(state, cmd, to);
@@ -42,6 +46,35 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
     ...changed(to, cmd.token, moved),
     ...defeatOf(ctx, state, to, cmd.token, moved),
   ];
+}
+
+/**
+ * "The current agenda" while several agenda decks are in play: the players decide which agenda
+ * (Black Stars Rise: "Whenever 1 or more doom is placed on 'the current agenda,' the players may
+ * decide which of the two agendas to place this doom on"), each option the same move with that
+ * agenda named. Numbered past the open questions of its kind, so a second placement asks again.
+ */
+function whichAgenda(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: MoveTokens,
+  agendas: readonly InstanceId[],
+): DecisionRequested[] {
+  const labels = cardOptionLabels(ctx, state, agendas);
+  const named = (holder: TokenHolder, id: InstanceId): TokenHolder =>
+    holder === 'currentAgenda' ? { card: id } : holder;
+  return requestDecision(state, {
+    id: decisionId(`whichAgenda:${nextQuestionNumber(state, 'whichAgenda')}`),
+    kind: 'chooseOption',
+    prompt: 'decision.whichAgenda',
+    decider: { kind: 'group' },
+    options: agendas.map((id, index) => ({
+      id: `agenda:${id}`,
+      label: labels[index] ?? id,
+      target: id,
+      commands: [{ ...cmd, from: named(cmd.from, id), to: named(cmd.to, id) }],
+    })),
+  });
 }
 
 function resolveHolder(state: GameState, holder: TokenHolder, token: TokenKind): ResolvedHolder {

@@ -226,6 +226,27 @@ describe('mythos phase', () => {
     ]);
   });
 
+  it('asks which of two agendas takes the mythos doom, then checks the threshold of the one picked as play goes on', () => {
+    const secondDeckAgenda = instanceId('second_deck_agenda');
+    const { context, state } = aliceAndBobWithTwoTreacheries
+      .withAgenda(secondDeckAgenda, blankAgenda('second_deck_agenda', fixed(1)), 2)
+      .start();
+
+    const asked = stateAfter(context, upkeepOf(context, state), next);
+    const placed = stateAfter(
+      context,
+      asked,
+      answer('whichAgenda:1', 'agenda:second_deck_agenda'),
+      next,
+    );
+
+    expect(asked.pending.map((decision) => decision.id)).toEqual(['whichAgenda:1']);
+    expect(placed.cards[secondDeckAgenda]!.tokens.doom).toBe(1);
+    expect(placed.pending.map((decision) => decision.id)).toEqual([
+      'advanceAgenda:second_deck_agenda',
+    ]);
+  });
+
   it('asks to advance the agenda at the threshold check (1.3) and draws only after the answer', () => {
     const { context, state } = aliceAndBobWithTwoTreacheries.start();
     const upkeep = stateAfter(context, upkeepOf(context, state), placeDoomOnAgenda(1));

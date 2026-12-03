@@ -950,6 +950,9 @@ export const appTexts = {
     pickOnMap: 'Auf der Karte wählen',
     test: 'Probe auf {{skill}} ({{difficulty}})',
     advanceAgenda: 'Schreitet die Agenda {{card}} voran?',
+    advanceWhichAgenda:
+      'Beide Agenden erreichen ihre Verderbensschwelle: Welche schreitet zuerst voran?',
+    whichAgenda: 'Welche Agenda gilt hier als die aktuelle?',
     chooseEngagement: 'Wen verwickelt {{card}} in einen Kampf?',
     choosePrey: 'Wen wählt die Beute von {{card}}? Sieh auf der Karte nach.',
     chooseHunterOrder: 'Welcher Jäger bewegt sich zuerst?',

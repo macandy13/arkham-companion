@@ -938,6 +938,8 @@ export const appTexts = {
     pickOnMap: 'Pick on the map',
     test: '{{skill}} test ({{difficulty}})',
     advanceAgenda: 'Does the agenda {{card}} advance?',
+    advanceWhichAgenda: 'Both agendas reach their doom threshold: which advances first?',
+    whichAgenda: 'Which agenda counts as the current one here?',
     chooseEngagement: 'Whom does {{card}} engage?',
     choosePrey: 'Whom does the prey of {{card}} pick? Check its card.',
     chooseHunterOrder: 'Which hunter moves first?',

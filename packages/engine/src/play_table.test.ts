@@ -228,6 +228,7 @@ describe('rejected and broken steps', () => {
       id: instanceId('broken_agenda'),
       name: 'broken_agenda',
       doom: 0,
+      doomCounted: 0,
       threshold: 5,
     });
   });
@@ -422,6 +423,7 @@ describe('turns, actions and tokens', () => {
       id: instanceId('agenda'),
       name: 'agenda',
       doom: 2,
+      doomCounted: 2,
       threshold: 5,
     });
   });
@@ -438,6 +440,7 @@ describe('turns, actions and tokens', () => {
       id: instanceId('agenda'),
       name: 'agenda',
       doom: 1,
+      doomCounted: 1,
       threshold: 5,
     });
   });

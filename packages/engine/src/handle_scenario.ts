@@ -89,7 +89,7 @@ export function handleAdvance(ctx: EngineContext, state: GameState, cmd: Advance
     throw new CommandRejected({ code: 'notAnAdvanceTarget', deck: cmd.deck, cardId: cmd.to });
   const cleared =
     cmd.deck === 'agenda'
-      ? doomRemoval(state)
+      ? doomRemoval(state, requireCurrentCard(state, 'agenda', cmd.number).id)
       : clearTokensEvents(requireCurrentCard(state, 'act', cmd.number));
   return [...cleared, ...reverseSide(state, cmd)];
 }
@@ -326,9 +326,19 @@ function deckZone({ deck, number }: DeckRef): Zone {
   return number === undefined ? { kind } : { kind, number };
 }
 
-/** Removes all doom in play: from cards and from the investigators' counters. */
-function doomRemoval(state: GameState): (TokensChanged | InvestigatorChanged)[] {
-  const fromCards = cardsWithDoom(state).flatMap((card) => clearTokensEvents(card, ['doom']));
+/**
+ * Removes all doom in play, from cards and from the investigators' counters, but that on the
+ * other current agendas: Black Stars Rise's "When one agenda advances, doom on the other agenda
+ * is not removed".
+ */
+function doomRemoval(
+  state: GameState,
+  advancing: InstanceId,
+): (TokensChanged | InvestigatorChanged)[] {
+  const otherAgendas = currentCardIds(state, 'agenda').filter((id) => id !== advancing);
+  const fromCards = cardsWithDoom(state)
+    .filter((card) => !otherAgendas.includes(card.id))
+    .flatMap((card) => clearTokensEvents(card, ['doom']));
   const fromPlayerCards: InvestigatorChanged[] = activeInvestigators(state)
     .filter((inv) => inv.doomOnPlayerCards > 0)
     .map((inv) => ({

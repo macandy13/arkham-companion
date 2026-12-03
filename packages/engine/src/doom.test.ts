@@ -10,6 +10,7 @@ import {
   checkInvariants,
   decisionId,
   doomInPlay,
+  doomTowards,
   isInPlay,
   endScenario,
   engagedWith,
@@ -38,6 +39,7 @@ import {
   takeDamage,
 } from './index';
 import { requireInvestigator } from './investigators';
+import { handleMoveTokens } from './handle_tokens';
 import { cardsInZone } from './lookup';
 import { answer, rejectionFrom, stateAfter } from '../test/utils';
 
@@ -1315,5 +1317,151 @@ describe('two agenda decks and two act decks side by side', () => {
         adjustment: { kind: 'moveCard', cardId: secondDeckAgenda1, to: { kind: 'outOfGame' } },
       }),
     ).toEqual({ code: 'currentStageCard', cardId: secondDeckAgenda1, deck: 'agenda' });
+  });
+});
+
+describe('doom with two agenda decks (Black Stars Rise)', () => {
+  const secondDeckAgenda1 = instanceId('second_deck_agenda1');
+  const secondDeckAgenda2 = instanceId('second_deck_agenda2');
+  /**
+   * The doom table's agendas 1 (threshold 3) and 2 as the first deck; a second agenda deck of
+   * second_deck_agenda1 (threshold 4) and second_deck_agenda2; the ghoul engaged with alice.
+   */
+  const { context, state } = aliceAlone
+    .withAgenda(secondDeckAgenda1, blankAgenda('second_deck_agenda1', fixed(4)), 2)
+    .withAgenda(
+      secondDeckAgenda2,
+      blankAgenda('second_deck_agenda2', fixed(6), { stage: { number: 2 } }),
+      2,
+    )
+    .start();
+  /** Doom on agenda1, on second_deck_agenda1 and on the ghoul. */
+  const withDoom = (onAgenda1: number, onSecond: number, onGhoul: number) =>
+    stateAfter(
+      context,
+      state,
+      ...(onAgenda1 > 0 ? [placeDoomOn(agenda1, onAgenda1)] : []),
+      ...(onSecond > 0 ? [placeDoomOn(secondDeckAgenda1, onSecond)] : []),
+      ...(onGhoul > 0 ? [placeDoomOn(ghoul, onGhoul)] : []),
+    );
+
+  it('counts the doom on agenda1 and the ghoul towards agenda1, not that on the other agenda', () => {
+    const doomed = withDoom(2, 3, 1);
+
+    expect(doomTowards(doomed, agenda1)).toBe(3);
+    expect(doomTowards(doomed, secondDeckAgenda1)).toBe(4);
+  });
+
+  it('asks only about agenda1 when it alone reaches its threshold', () => {
+    const asked = stateAfter(context, withDoom(2, 0, 1), { type: 'CheckDoomThreshold' });
+
+    expect(asked.pending.map(({ id, subject }) => ({ id, subject }))).toEqual([
+      { id: decisionId('advanceAgenda:agenda1'), subject: agenda1 },
+    ]);
+  });
+
+  it('lets the investigators pick which agenda advances when both reach their thresholds', () => {
+    const asked = stateAfter(context, withDoom(2, 3, 1), { type: 'CheckDoomThreshold' });
+
+    expect(asked.pending[0]).toMatchObject({
+      id: decisionId('advanceWhichAgenda'),
+      decider: { kind: 'group' },
+    });
+    expect(asked.pending[0]!.options.map(({ id }) => id)).toEqual([
+      'advance:agenda1',
+      'advance:second_deck_agenda1',
+      'no',
+      'held',
+    ]);
+  });
+
+  it('holds the advance by doom of both agendas once the investigators answer held', () => {
+    const held = stateAfter(
+      context,
+      withDoom(2, 3, 1),
+      { type: 'CheckDoomThreshold' },
+      answer('advanceWhichAgenda', 'held'),
+    );
+
+    const next = stateAfter(context, held, { type: 'CheckDoomThreshold' });
+
+    expect(next.pending).toEqual([]);
+  });
+
+  it('advances the second agenda deck, keeping the doom on agenda1 and removing the ghoul doom', () => {
+    const asked = stateAfter(context, withDoom(2, 3, 1), { type: 'CheckDoomThreshold' });
+
+    const next = stateAfter(
+      context,
+      asked,
+      answer('advanceWhichAgenda', 'advance:second_deck_agenda1'),
+    );
+
+    expect(next.agenda).toEqual({ current: agenda1, more: { 2: secondDeckAgenda2 } });
+    expect(next.cards[agenda1]!.tokens.doom).toBe(2);
+    expect(next.cards[ghoul]!.tokens.doom).toBeUndefined();
+    expect(next.pending).toEqual([]);
+  });
+
+  it('checks agenda1 again after the second deck advances, asking once its own 3 doom still meet it', () => {
+    const asked = stateAfter(context, withDoom(3, 4, 0), { type: 'CheckDoomThreshold' });
+
+    const next = stateAfter(
+      context,
+      asked,
+      answer('advanceWhichAgenda', 'advance:second_deck_agenda1'),
+    );
+
+    expect(next.pending.map(({ id }) => id)).toEqual([decisionId('advanceAgenda:agenda1')]);
+  });
+
+  it('asks which agenda the doom for the current agenda goes on, and places it on the one picked', () => {
+    const asked = stateAfter(context, state, placeDoomOnAgenda(1));
+
+    const placed = stateAfter(
+      context,
+      asked,
+      answer('whichAgenda:1', 'agenda:second_deck_agenda1'),
+    );
+
+    expect(asked.pending[0]!.options.map(({ id }) => id)).toEqual([
+      'agenda:agenda1',
+      'agenda:second_deck_agenda1',
+    ]);
+    expect(placed.cards[secondDeckAgenda1]!.tokens.doom).toBe(1);
+    expect(placed.cards[agenda1]!.tokens.doom).toBeUndefined();
+  });
+
+  it('asks a second time, under its own id, for doom placed while the first question is open', () => {
+    const asked = stateAfter(context, state, placeDoomOnAgenda(1));
+
+    const askedAgain = handleMoveTokens(context, asked, placeDoomOnAgenda(2));
+
+    expect(askedAgain).toEqual([
+      expect.objectContaining({
+        decision: expect.objectContaining({ id: decisionId('whichAgenda:2') }),
+      }),
+    ]);
+  });
+
+  it('asks which agenda doom removed from the current agenda comes off, and removes it there', () => {
+    const doomed = withDoom(2, 3, 0);
+    const removeFromCurrentAgenda = {
+      type: 'MoveTokens',
+      token: 'doom',
+      amount: 1,
+      from: 'currentAgenda',
+      to: 'pool',
+    } as const;
+
+    const removed = stateAfter(
+      context,
+      doomed,
+      removeFromCurrentAgenda,
+      answer('whichAgenda:1', 'agenda:second_deck_agenda1'),
+    );
+
+    expect(removed.cards[secondDeckAgenda1]!.tokens.doom).toBe(2);
+    expect(removed.cards[agenda1]!.tokens.doom).toBe(2);
   });
 });

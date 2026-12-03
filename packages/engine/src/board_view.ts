@@ -44,7 +44,7 @@ import {
 import { dependsOnMargin, sameDecider } from './decisions';
 import { optionName } from './describe_decision';
 import { type Command, type DeckNumber, type DeckRef, type StageDeck } from './commands';
-import { agendaThreshold, doomInPlay, hasActiveAbilities, isInPlay } from './doom';
+import { agendaThreshold, doomInPlay, doomTowards, hasActiveAbilities, isInPlay } from './doom';
 import { changesGameState, handle } from './handle';
 import { advanceTargets, resetTargets } from './handle_scenario';
 import { enemyHealth, isEngagedWith } from './enemies';
@@ -474,8 +474,8 @@ export type MapEnemyView = EnemyView & {
 
 /**
  * The current agenda (`id`, to act on it), its name, the doom on the card itself and, when it has
- * one, the doom threshold for the player count. The threshold is compared with all doom in play
- * (`BoardView.doomInPlay`), not with `doom`.
+ * one, the doom threshold for the player count. The threshold is compared with `doomCounted`, all
+ * doom in play but that on other agendas, not with `doom`.
  */
 export interface AgendaView {
   id: InstanceId;
@@ -485,6 +485,11 @@ export interface AgendaView {
   /** The encounter set it belongs to (`CardStats.encounterCode`), whose icon its title prints. */
   encounterSet?: EncounterSetCode;
   doom: number;
+  /**
+   * The doom its threshold is compared with (`doomTowards`): all doom in play, but that on the
+   * other current agendas while several agenda decks are in play.
+   */
+  doomCounted: number;
   threshold?: number;
   /** Which further agenda deck it tops (`DeckNumber`); absent for the first. */
   number?: DeckNumber;
@@ -1761,6 +1766,7 @@ function agendaView(
     ...(imageSrc === undefined ? {} : { image: imageSrc }),
     ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),
     doom: agenda.tokens.doom ?? 0,
+    doomCounted: doomTowards(state, agenda.id),
     ...(threshold === undefined ? {} : { threshold }),
     ...(number === undefined ? {} : { number }),
   };
