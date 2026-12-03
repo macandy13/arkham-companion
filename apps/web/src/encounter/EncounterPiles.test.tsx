@@ -554,6 +554,29 @@ describe('HeaderPile', () => {
       expect(screen.getByRole('button', { name: 'Search the deck' })).toBeTruthy();
     });
 
+    it('shuffles the deck and hands Rotting Remains to onPutIntoPlay, to attach it from under Ancient Evils', async () => {
+      const table = searchable();
+      const attaching: string[] = [];
+      render(
+        <PlayingOn table={table}>
+          <EncounterPiles
+            board={table.board}
+            onPutIntoPlay={(treachery) => attaching.push(treachery.name)}
+          />
+        </PlayingOn>,
+      );
+      fireEvent.click(screen.getByRole('button', { name: '2 cards left in the encounter deck' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Search the deck' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Rotting Remains' }));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Attach to a location' }));
+      await act(async () => {});
+
+      expect(attaching).toEqual(['Rotting Remains']);
+      expect(table.events.map((event) => event.type)).toContain('DeckShuffled');
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
     it('shuffles the deck when the search is closed', async () => {
       const table = searchable();
       const dialog = searchDeck(table);
