@@ -4329,9 +4329,9 @@ describe('effects on each investigator', () => {
 });
 
 describe('trigger bus failures', () => {
-  /** The cellar's revelation reveals the hall, which is revealed already. */
-  const rerevealingCellar = blankLocation('cellar', {
-    abilities: [whenRevealed(revealLocation(onlyCopy(cardCode('hall'))))],
+  /** The cellar's revelation reveals the second act, which is no location. */
+  const misreadCellar = blankLocation('cellar', {
+    abilities: [whenRevealed(revealLocation(onlyCopy(cardCode('second_act'))))],
   });
   /** Alice in the revealed hall next to the unrevealed cellar; the first act's reverse side runs `effects`. */
   const failingTable = (...effects: AbilityEffect[]) =>
@@ -4340,7 +4340,7 @@ describe('trigger bus failures', () => {
       .withAct(act1, blankAct('failing_act', { abilities: [whenAdvanced(...effects)] }))
       .withAct(act2, secondActCard)
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withLocation(cellar, rerevealingCellar)
+      .withLocation(cellar, misreadCellar)
       .withInvestigator(alice, { locationId: hall });
 
   it('rejects an act whose reverse side keeps advancing it', () => {
@@ -4352,14 +4352,16 @@ describe('trigger bus failures', () => {
   });
 
   it('rejects the originating command when a forced effect is invalid, naming its reason', () => {
-    const { context, state } = failingTable(revealLocation(onlyCopy(cardCode('hall')))).start();
+    const { context, state } = failingTable(
+      revealLocation(onlyCopy(cardCode('second_act'))),
+    ).start();
 
     const rejection = rejectionFrom(context, state, { type: 'Advance', deck: 'act' });
 
     expect(rejection).toEqual({
       code: 'triggeredCommandRejected',
       command: 'RevealLocation',
-      reason: { code: 'alreadyRevealed', cardId: hall },
+      reason: { code: 'notALocation', cardId: act2 },
     });
   });
 
@@ -4371,7 +4373,7 @@ describe('trigger bus failures', () => {
     expect(rejection).toEqual({
       code: 'triggeredCommandRejected',
       command: 'RevealLocation',
-      reason: { code: 'alreadyRevealed', cardId: hall },
+      reason: { code: 'notALocation', cardId: act2 },
     });
   });
 });

@@ -139,12 +139,18 @@ function validatedEdge(
 }
 
 /**
- * `RevealLocation`: flips the location and places its clues (`revealEvents`).
+ * `RevealLocation`: flips the location and places its clues (`revealEvents`). A card's reveal
+ * (not `strict`) of a location that is face up already does nothing: the players may have
+ * flipped it by hand, and The Barrier's reverse side must still resolve its other effects
+ * (Rules Reference, "Effects": resolve as much as possible).
  */
 export function handleRevealLocation(
   ctx: EngineContext,
   state: GameState,
   cmd: RevealLocation,
+  strict: boolean,
 ): (CardFlipped | TokensChanged)[] {
+  const card = state.cards[cmd.locationId];
+  if (!strict && card?.zone.kind === 'location' && card.faceUp) return [];
   return revealEvents(ctx, state, cmd.locationId);
 }
