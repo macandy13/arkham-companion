@@ -28,7 +28,7 @@ import { PNG } from 'pngjs';
 import { join } from 'node:path';
 // The file itself, not `@arkham/util` (see spotlight.ts).
 import { escapeRegExp } from '../../../../packages/util/src/string.ts';
-import { goldenCaption, GROUP_LIMIT, groupChanges } from './golden_groups.ts';
+import { goldenCaption, GROUP_LIMIT, groupChanges, outline, type Box } from './golden_groups.ts';
 import {
   behaviours,
   newUiTexts,
@@ -92,9 +92,11 @@ const GOLDENS = 'e2e/__screenshots__';
 /**
  * The changes the goldens show (`groupChanges`) that no new text marks: each group of rewritten
  * goldens once, pictured by its first golden on the desktop (a shot, else a flow's tablet
- * picture) and the phone, before from the base commit, after from the head's checkout.
+ * picture) and the phone, before from the base commit, after from the head's checkout. A group
+ * with a golden of a test that showed new texts is left out, since its change is most likely that
+ * behaviour, already pictured. `textTests` are those tests, as `SpotlightRecord.test` names them.
  */
-function goldenChanges(base: string, out: string) {
+function goldenChanges(base: string, out: string, textTests: ReadonlySet<string>) {
   const changed = git(
     'diff',
     '--no-renames',
@@ -122,13 +124,23 @@ function goldenChanges(base: string, out: string) {
       after: read('HEAD', path),
     })),
   );
-  const copy = (path: string | undefined, when: 'before' | 'after') => {
+  // The desktop golden's change is outlined like a spotlight picture's new texts; the phone lays
+  // the screen out differently, so its golden stays as it is.
+  const copy = (path: string | undefined, when: 'before' | 'after', box?: Box) => {
     if (path === undefined) return undefined;
     const file = `${when}-golden-${path.replace(/^.*__screenshots__\//, '').replace(/[^\w.-]+/g, '_')}`;
-    writeFileSync(join(out, file), show(when === 'before' ? base : 'HEAD', path));
+    const bytes = show(when === 'before' ? base : 'HEAD', path);
+    if (!box) writeFileSync(join(out, file), bytes);
+    else {
+      const picture = PNG.sync.read(bytes);
+      outline(picture, box);
+      writeFileSync(join(out, file), PNG.sync.write(picture));
+    }
     return file;
   };
-  return groups.slice(0, GROUP_LIMIT).map((names) => {
+  const marked = new Set([...textTests].map(testKey));
+  const unmarked = groups.filter(({ names }) => !names.some((name) => marked.has(goldenKey(name))));
+  return unmarked.slice(0, GROUP_LIMIT).map(({ names, box }) => {
     const name = names[0] ?? '';
     const tablet = desktop.find((golden) => golden.name === name)?.path;
     const phone = changed.find((path) => path.endsWith(`/screenshot-phone/${name}`));
@@ -136,10 +148,36 @@ function goldenChanges(base: string, out: string) {
       texts: [],
       test: goldenCaption(name),
       goldens: names.length,
-      tablet: { before: copy(tablet, 'before'), after: copy(tablet, 'after') },
+      tablet: { before: copy(tablet, 'before', box), after: copy(tablet, 'after', box) },
       phone: { before: copy(phone, 'before'), after: copy(phone, 'after') },
     };
   });
+}
+
+/**
+ * A golden's spec and test title with only letters and digits, as Playwright's file name keeps
+ * them, so a golden and a spotlight record of the same test compare equal.
+ */
+function goldenKey(name: string): string {
+  const parts = name.split('/');
+  return `${parts.at(-2)}/${(parts.at(-1) ?? '').replace(/\.png$/, '')}`
+    .replace(/[^\w/.]+/g, '')
+    .toLowerCase();
+}
+
+function testKey(test: string): string {
+  const [file, ...titles] = test.split(' › ');
+  return `${file}/${titles.join(' ')}`.replace(/[^\w/.]+/g, '').toLowerCase();
+}
+
+/** The golden changes, or none when they can't be read, so the text behaviours still publish. */
+function goldenChangesOrNone(base: string, out: string, textTests: ReadonlySet<string>) {
+  try {
+    return goldenChanges(base, out, textTests);
+  } catch (error) {
+    console.warn('The changed goldens are left out of the spotlight:', error);
+    return [];
+  }
 }
 
 /**
@@ -155,6 +193,7 @@ function publish(dir: string, baseDir: string, head: string, out: string): void 
     return `${prefix}-${name}`;
   };
   const [after, before] = [copy(dir, 'after'), copy(baseDir, 'before')];
+  const textRecords = records(dir).filter((record) => record.texts.length > 0);
   const published = behaviours(picks(dir), records(dir), records(baseDir)).map((behaviour) => ({
     ...behaviour,
     tablet: { before: before(behaviour.tablet.before), after: after(behaviour.tablet.after) },
@@ -162,7 +201,17 @@ function publish(dir: string, baseDir: string, head: string, out: string): void 
   }));
   writeFileSync(
     join(out, 'behaviours.json'),
-    JSON.stringify({ head, behaviours: [...published, ...goldenChanges('HEAD^1', out)] }, null, 2),
+    JSON.stringify(
+      {
+        head,
+        behaviours: [
+          ...published,
+          ...goldenChangesOrNone('HEAD^1', out, new Set(textRecords.map((record) => record.test))),
+        ],
+      },
+      null,
+      2,
+    ),
   );
 }
 

@@ -12,7 +12,7 @@ export interface Picture {
 }
 
 /** A rectangle of a picture, in pixels. */
-interface Box {
+export interface Box {
   readonly x: number;
   readonly y: number;
   readonly width: number;
@@ -82,25 +82,58 @@ function alike(a: Picture, b: Picture): boolean {
   return differing <= SAME_CHANGE * a.width * a.height;
 }
 
+/** Goldens that show the same change, led by the one that pictures it. */
+export interface GoldenGroup {
+  readonly names: readonly string[];
+  /** Where the change sits in the first golden; absent when its size changed. */
+  readonly box?: Box;
+}
+
 /**
  * The goldens grouped by their change: two goldens show the same change when the region that
  * changed looks alike before and after, wherever it sits on the screen. Goldens that only differ
  * by noise are left out. Groups come largest first, each led by its first golden by name.
  */
-export function groupChanges(goldens: readonly ChangedGolden[]): string[][] {
-  const groups: { before: Picture; after: Picture; names: string[] }[] = [];
+export function groupChanges(goldens: readonly ChangedGolden[]): GoldenGroup[] {
+  const groups: { before: Picture; after: Picture; names: string[]; box?: Box }[] = [];
   for (const golden of [...goldens].sort((a, b) => a.name.localeCompare(b.name))) {
     const box = changedBox(golden.before, golden.after);
     if (!box) continue;
-    const [before, after] =
-      golden.before.width === golden.after.width && golden.before.height === golden.after.height
-        ? [crop(golden.before, box), crop(golden.after, box)]
-        : [golden.before, golden.after];
+    const sameSize =
+      golden.before.width === golden.after.width && golden.before.height === golden.after.height;
+    const [before, after] = sameSize
+      ? [crop(golden.before, box), crop(golden.after, box)]
+      : [golden.before, golden.after];
     const group = groups.find((other) => alike(other.before, before) && alike(other.after, after));
     if (group) group.names.push(golden.name);
-    else groups.push({ before, after, names: [golden.name] });
+    else groups.push({ before, after, names: [golden.name], ...(sameSize && { box }) });
   }
-  return groups.map((group) => group.names).sort((a, b) => b.length - a.length);
+  return groups
+    .map(({ names, box }) => ({ names, ...(box && { box }) }))
+    .sort((a, b) => b.names.length - a.names.length);
+}
+
+/** The outline colour of the spotlight fixture's pictures, so both kinds read alike. */
+const OUTLINE = [0xe0, 0x24, 0x9a, 0xff] as const;
+/** How far the outline sits outside the box, and how thick it is. */
+const [OUTLINE_GAP, OUTLINE_WIDTH] = [4, 3];
+
+/** Draws an outline around `box` into `picture`, clipped to its edges, as the page shows a change. */
+export function outline(picture: Picture, box: Box): void {
+  const left = box.x - OUTLINE_GAP - OUTLINE_WIDTH;
+  const top = box.y - OUTLINE_GAP - OUTLINE_WIDTH;
+  const right = box.x + box.width - 1 + OUTLINE_GAP + OUTLINE_WIDTH;
+  const bottom = box.y + box.height - 1 + OUTLINE_GAP + OUTLINE_WIDTH;
+  for (let y = Math.max(0, top); y <= Math.min(picture.height - 1, bottom); y++) {
+    for (let x = Math.max(0, left); x <= Math.min(picture.width - 1, right); x++) {
+      const edge =
+        x < left + OUTLINE_WIDTH ||
+        x > right - OUTLINE_WIDTH ||
+        y < top + OUTLINE_WIDTH ||
+        y > bottom - OUTLINE_WIDTH;
+      if (edge) picture.data.set(OUTLINE, (y * picture.width + x) * 4);
+    }
+  }
 }
 
 /** How many groups the review page pictures, largest first; the rest are only counted. */

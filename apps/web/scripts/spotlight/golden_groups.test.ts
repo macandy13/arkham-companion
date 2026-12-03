@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changedBox, groupChanges, type Picture } from './golden_groups.ts';
+import { changedBox, goldenCaption, groupChanges, outline, type Picture } from './golden_groups.ts';
 
 const [dark, light, red] = [
   [10, 10, 10, 255],
@@ -59,8 +59,48 @@ describe('groupChanges', () => {
     };
 
     expect(groupChanges([buttonOnMap, newBackground, unchanged, buttonOnLog])).toEqual([
-      ['shots/log.spec.ts/the-log.png', 'shots/map.spec.ts/the-map.png'],
-      ['shots/campaign.spec.ts/the-campaign.png'],
+      {
+        names: ['shots/log.spec.ts/the-log.png', 'shots/map.spec.ts/the-map.png'],
+        box: { x: 3, y: 3, width: 2, height: 1 },
+      },
+      {
+        names: ['shots/campaign.spec.ts/the-campaign.png'],
+        box: { x: 0, y: 0, width: 6, height: 4 },
+      },
     ]);
+  });
+});
+
+describe('goldenCaption', () => {
+  it.each([
+    [
+      'shots/game_screen.spec.ts/The-Barrier-opened-as-a-full-card.png',
+      'game_screen.spec.ts › The Barrier opened as a full card',
+    ],
+    [
+      'play_act.spec.ts/advance-the-act-then-reset-it.png',
+      'play_act.spec.ts › advance the act then reset it',
+    ],
+    [
+      'shots/game_screen.spec.ts/the-header-with-its-piles--2e1b0-n-the-victory-display.png',
+      'game_screen.spec.ts › the header with its piles … n the victory display',
+    ],
+  ])('reads %s', (name, caption) => {
+    expect(goldenCaption(name)).toBe(caption);
+  });
+});
+
+describe('outline', () => {
+  it('draws a frame around the box, clipped to the picture, leaving the box itself', () => {
+    const picture = { width: 20, height: 20, data: new Uint8Array(20 * 20 * 4) };
+    const colourAt = (x: number, y: number) => [
+      ...picture.data.subarray((y * 20 + x) * 4, (y * 20 + x) * 4 + 4),
+    ];
+
+    outline(picture, { x: 8, y: 8, width: 2, height: 2 });
+
+    expect(colourAt(1, 1)).toEqual([0xe0, 0x24, 0x9a, 0xff]);
+    expect(colourAt(8, 8)).toEqual([0, 0, 0, 0]);
+    expect(colourAt(0, 0)).toEqual([0, 0, 0, 0]);
   });
 });
