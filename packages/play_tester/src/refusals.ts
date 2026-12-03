@@ -58,6 +58,8 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   // Setup and card data: the scenario itself is broken.
   invalidSeed: 'never',
   noNextAgenda: 'never',
+  notAnAdvanceTarget: 'never',
+  notAResetTarget: 'never',
   duplicateInvestigator: 'never',
   duplicateCard: 'never',
   unknownCard: 'never',

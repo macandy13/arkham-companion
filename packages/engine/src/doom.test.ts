@@ -20,6 +20,7 @@ import {
   investigatorId,
   leadDecides,
   newGame,
+  onlyCopy,
   nextToDeck,
   perInvestigator,
   whenAdvanced,
@@ -37,6 +38,7 @@ import {
   takeDamage,
 } from './index';
 import { requireInvestigator } from './investigators';
+import { cardsInZone } from './lookup';
 import { answer, rejectionFrom, stateAfter } from '../test/utils';
 
 const hall = instanceId('hall');
@@ -989,31 +991,22 @@ describe('advancing to a chosen card (Advance with to)', () => {
     })
     .start();
 
-  it('makes agenda3 current, skipping agenda2, which stays in the deck below it', () => {
+  it('makes agenda3 current and takes the skipped agenda2 out of the game', () => {
     const next = stateAfter(context, state, { type: 'Advance', deck: 'agenda', to: agenda3 });
 
     expect(next.agenda.current).toBe(agenda3);
-    expect(next.order['agendaDeck']).toEqual([agenda3, agenda2]);
+    expect(cardsInZone(next, { kind: 'agendaDeck' })).toEqual([agenda3]);
+    expect(next.cards[agenda2]!.zone).toEqual({ kind: 'outOfGame' });
     expect(next.cards[agenda1]!.zone).toEqual({ kind: 'outOfGame' });
     expect(checkInvariants(next)).toEqual([]);
   });
 
-  it('goes back to agenda1, out of the game, turning it face up again', () => {
-    const second = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
-
-    const back = stateAfter(context, second, { type: 'Advance', deck: 'agenda', to: agenda1 });
-
-    expect(back.agenda.current).toBe(agenda1);
-    expect(back.cards[agenda1]!.faceUp).toBe(true);
-    expect(back.order['agendaDeck']).toEqual([agenda1, agenda3]);
-    expect(back.cards[agenda2]!.zone).toEqual({ kind: 'outOfGame' });
-  });
-
-  it('puts the set-aside act on top of the act deck as the current act', () => {
+  it('makes the set-aside act 2b current in place of act2, which leaves the game', () => {
     const next = stateAfter(context, state, { type: 'Advance', deck: 'act', to: setAsideAct });
 
     expect(next.act.current).toBe(setAsideAct);
-    expect(next.order['actDeck']).toEqual([setAsideAct, act2]);
+    expect(cardsInZone(next, { kind: 'actDeck' })).toEqual([setAsideAct]);
+    expect(next.cards[act2]!.zone).toEqual({ kind: 'outOfGame' });
   });
 
   it('still removes all doom in play as the agenda advances to agenda3', () => {
@@ -1022,6 +1015,31 @@ describe('advancing to a chosen card (Advance with to)', () => {
     const next = stateAfter(context, doomed, { type: 'Advance', deck: 'agenda', to: agenda3 });
 
     expect(doomInPlay(next)).toBe(0);
+  });
+
+  it('resolves the reverse side of agenda1, a clue on the hall, before agenda3 follows', () => {
+    const { context: clueContext, state: clueTable } = newGame()
+      .withAgenda(
+        agenda1,
+        blankAgenda('clue_agenda', fixed(3), {
+          abilities: [whenAdvanced(placeCluesOn(onlyCopy(hallCard.code), 1))],
+        }),
+      )
+      .withAgenda(agenda2, secondAgendaCard)
+      .withAgenda(agenda3, blankAgenda('third_agenda', fixed(7), { stage: { number: 3 } }))
+      .withLocation(hall, hallCard, { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .start();
+
+    const { events } = execute(clueContext, clueTable, {
+      type: 'Advance',
+      deck: 'agenda',
+      to: agenda3,
+    });
+
+    const types = events.map((event) => event.type);
+    expect(types.indexOf('TokensChanged')).toBeGreaterThan(-1);
+    expect(types.indexOf('TokensChanged')).toBeLessThan(types.indexOf('CurrentCardChanged'));
   });
 
   it.each([
@@ -1038,6 +1056,14 @@ describe('advancing to a chosen card (Advance with to)', () => {
     });
   });
 
+  it('rejects advancing to agenda1 once it has left the game: that is a reset', () => {
+    const second = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+
+    expect(
+      rejectionFrom(context, second, { type: 'Advance', deck: 'agenda', to: agenda1 }),
+    ).toEqual({ code: 'notAnAdvanceTarget', deck: 'agenda', cardId: agenda1 });
+  });
+
   it('rejects a resolution, since agenda2 follows', () => {
     expect(
       rejectionFrom(context, state, {
@@ -1049,40 +1075,15 @@ describe('advancing to a chosen card (Advance with to)', () => {
     ).toEqual({ code: 'unexpectedResolution', deck: 'agenda' });
   });
 
-  it('advances the last agenda to agenda1 without asking for a resolution', () => {
-    const last = stateAfter(
-      context,
-      state,
-      { type: 'Advance', deck: 'agenda' },
-      { type: 'Advance', deck: 'agenda' },
-    );
-
-    const reset = stateAfter(context, last, { type: 'Advance', deck: 'agenda', to: agenda1 });
-
-    expect(reset.agenda.current).toBe(agenda1);
-    expect(reset.meta.ended).toBeUndefined();
-  });
-
-  it('names the third agenda as a card agenda2 can advance to, with its stage', () => {
-    const second = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
-
-    expect(boardView(context, second).advanceTargets('agenda')[0]).toEqual({
-      id: agenda3,
-      name: 'third_agenda',
-      stage: { number: 3 },
-      from: 'deck',
-    });
-  });
-
-  it('lists what the board offers each deck to advance to, from the deck, set aside and out of the game', () => {
-    const second = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
-    const board = boardView(context, second);
-
-    expect(board.advanceTargets('agenda')).toEqual([
-      expect.objectContaining({ id: agenda3, from: 'deck' }),
-      expect.objectContaining({ id: agenda1, from: 'outOfGame' }),
+  it('names the third agenda as a card agenda1 can advance to, with its stage', () => {
+    expect(boardView(context, state).advanceTargets('agenda')).toEqual([
+      expect.objectContaining({ id: agenda2, from: 'deck' }),
+      { id: agenda3, name: 'third_agenda', stage: { number: 3 }, from: 'deck' },
     ]);
-    expect(board.advanceTargets('act')).toEqual([
+  });
+
+  it('offers act2 from the deck and the set-aside act 2b to advance the act to', () => {
+    expect(boardView(context, state).advanceTargets('act')).toEqual([
       expect.objectContaining({ id: act2, from: 'deck' }),
       {
         id: setAsideAct,
@@ -1090,6 +1091,90 @@ describe('advancing to a chosen card (Advance with to)', () => {
         stage: { number: 2, variant: 'b' },
         from: 'setAside',
       },
+    ]);
+  });
+});
+
+describe('resetting a deck (ResetDeck)', () => {
+  const agenda3 = instanceId('agenda3');
+  /** Agendas 1 to 3 (agenda 3 stage 3), with alice alone in the hall; agenda1 has advanced. */
+  const { context, state: started } = aliceAlone
+    .withAgenda(agenda3, blankAgenda('third_agenda', fixed(7), { stage: { number: 3 } }))
+    .start();
+  const atAgenda2 = stateAfter(context, started, { type: 'Advance', deck: 'agenda' });
+
+  it('puts agenda1 back face up as the current agenda, with agenda2 and agenda3 behind it', () => {
+    const reset = stateAfter(context, atAgenda2, {
+      type: 'ResetDeck',
+      deck: 'agenda',
+      to: agenda1,
+    });
+
+    expect(reset.agenda.current).toBe(agenda1);
+    expect(reset.cards[agenda1]!.faceUp).toBe(true);
+    expect(cardsInZone(reset, { kind: 'agendaDeck' })).toEqual([agenda1, agenda2, agenda3]);
+    expect(checkInvariants(reset)).toEqual([]);
+  });
+
+  it('brings back agenda2 too when resetting from agenda3 to agenda1', () => {
+    const atAgenda3 = stateAfter(context, atAgenda2, { type: 'Advance', deck: 'agenda' });
+
+    const reset = stateAfter(context, atAgenda3, {
+      type: 'ResetDeck',
+      deck: 'agenda',
+      to: agenda1,
+    });
+
+    expect(cardsInZone(reset, { kind: 'agendaDeck' })).toEqual([agenda1, agenda2, agenda3]);
+    expect(reset.cards[agenda2]!.faceUp).toBe(true);
+  });
+
+  it('resolves no reverse side and keeps the doom in play', () => {
+    const doomed = stateAfter(context, atAgenda2, placeDoomOn(ghoul, 1));
+
+    const { events, state: reset } = execute(context, doomed, {
+      type: 'ResetDeck',
+      deck: 'agenda',
+      to: agenda1,
+    });
+
+    expect(events.map((event) => event.type)).not.toContain('AgendaAdvanced');
+    expect(reset.cards[ghoul]!.tokens.doom).toBe(1);
+  });
+
+  it('takes the doom off agenda2 as it goes back into the deck', () => {
+    const doomed = stateAfter(context, atAgenda2, placeDoomOnAgenda(2));
+
+    const reset = stateAfter(context, doomed, { type: 'ResetDeck', deck: 'agenda', to: agenda1 });
+
+    expect(reset.cards[agenda2]!.tokens.doom).toBeUndefined();
+  });
+
+  it('resets to the current agenda2 itself, keeping its doom (They Are Upon You!)', () => {
+    const doomed = stateAfter(context, atAgenda2, placeDoomOnAgenda(2));
+
+    const reset = stateAfter(context, doomed, { type: 'ResetDeck', deck: 'agenda', to: agenda2 });
+
+    expect(reset.agenda.current).toBe(agenda2);
+    expect(cardsInZone(reset, { kind: 'agendaDeck' })).toEqual([agenda2, agenda3]);
+    expect(reset.cards[agenda2]!.tokens.doom).toBe(2);
+  });
+
+  it.each([
+    { name: 'agenda3, still to come', to: agenda3 },
+    { name: 'act1, of the other deck', to: act1 },
+  ] as const)('rejects resetting the agenda deck to $name', ({ to }) => {
+    expect(rejectionFrom(context, atAgenda2, { type: 'ResetDeck', deck: 'agenda', to })).toEqual({
+      code: 'notAResetTarget',
+      deck: 'agenda',
+      cardId: to,
+    });
+  });
+
+  it('offers the current agenda2 and agenda1, out of the game, to reset to', () => {
+    expect(boardView(context, atAgenda2).resetTargets('agenda')).toEqual([
+      expect.objectContaining({ id: agenda2, from: 'deck' }),
+      expect.objectContaining({ id: agenda1, from: 'outOfGame' }),
     ]);
   });
 });
