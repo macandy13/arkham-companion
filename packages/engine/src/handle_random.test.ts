@@ -59,6 +59,21 @@ describe('PickAtRandom', () => {
     expect(first.state.meta.rngState).not.toEqual(state.meta.rngState);
   });
 
+  it('counts a card named twice once, so it is no likelier than the others', () => {
+    const { context, state } = threeSetAside.start();
+
+    const twice = execute(context, state, {
+      type: 'PickAtRandom',
+      among: { cards: [attic, attic, cellar] },
+    });
+    const once = execute(context, state, {
+      type: 'PickAtRandom',
+      among: { cards: [attic, cellar] },
+    });
+
+    expect(twice.events).toEqual(once.events);
+  });
+
   it.each([
     { what: 'nothing', among: { cards: [] }, rejection: { code: 'nothingToPick' } },
     {
