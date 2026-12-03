@@ -19,6 +19,7 @@ import {
   perInvestigator,
   replay,
   shortestPaths,
+  trait,
   type Command,
   type InstanceId,
   type Rejection,
@@ -420,7 +421,7 @@ describe('RemoveLocation', () => {
 
   describe('into a hall a card keeps enemies out of, as Barricade does', () => {
     const barricadedHall = blankLocation('barricaded_hall', {
-      restrictions: [{ cannot: 'enemiesMoveInto', of: 'self' }],
+      restrictions: [{ cannot: 'enemiesMoveInto', of: 'self', exceptTraits: [trait('Elite')] }],
     });
 
     it('moves alice to the hall and discards the rat engaged with her, as it has nowhere to go', () => {
@@ -463,6 +464,20 @@ describe('RemoveLocation', () => {
 
       expect(after.investigators.find(({ id }) => id === bob)?.locationId).toBe(hall);
       expect(after.cards[rat]?.zone).toEqual({ kind: 'encounterDiscard' });
+    });
+
+    it('moves alice to the hall with the elite_rat engaged with her, as it keeps out only non-Elite enemies', () => {
+      const { context, state } = newGame()
+        .withLocation(study, studyCard, { revealed: true })
+        .withLocation(hall, barricadedHall, { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(rat, blankEnemy('elite_rat', { traits: [trait('Elite')] }), engagedWith(alice))
+        .start();
+
+      const after = stateAfter(context, state, removeStudyToHall);
+
+      expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(hall);
+      expect(after.cards[rat]?.zone).toEqual(engagedWith(alice));
     });
 
     it('moves alice alone when no enemy is in the study', () => {
