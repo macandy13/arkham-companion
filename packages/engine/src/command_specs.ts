@@ -12,7 +12,11 @@ import { handleDealEnemyAttack, handleEnemyAttacks } from './attacks_of_opportun
 import { handleMarginEntry, handleRequestDecision, handleResolveDecision } from './decisions';
 import { agendaThresholdDecision, handleHoldAgendaAdvance } from './doom';
 import { readyEnemyEngagements } from './engagement';
+<<<<<<< HEAD
 import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
+=======
+import { handlePickAtRandom } from './handle_random';
+>>>>>>> df98621 (feat(engine,web): pick a card or an investigator at random (MH.7b))
 import type { Event } from './events';
 import { handleAttachPlayerCard } from './player_cards';
 import {
@@ -270,6 +274,7 @@ const COMMAND_SPECS: CommandSpecs = {
   EndScenario: { handle: (_ctx, _state, command) => handleEndScenario(command) },
   GainSurge: { handle: (_ctx, state, command) => handleGainSurge(state, command) },
   BlankCard: { handle: (_ctx, state, command) => handleBlankCard(state, command) },
+  PickAtRandom: { handle: (_ctx, state, command) => handlePickAtRandom(state, command) },
   UseReaction: { handle: handleUseReaction },
   ResolveRevelation: { handle: (_ctx, state, command) => handleResolveRevelation(state, command) },
   ShuffleEncounterDiscard: { handle: (_ctx, state) => handleShuffleEncounterDiscard(state) },

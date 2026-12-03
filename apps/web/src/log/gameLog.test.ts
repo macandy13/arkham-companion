@@ -280,6 +280,14 @@ describe('gameLog', () => {
     expect(lastStepOf(t, table)).toEqual(['Roland Banks cancels the revelation of Grasping Hands']);
   });
 
+  it('names the only investigator a random pick could pick', () => {
+    const table = PlayTable.start(rolandsTurn);
+
+    table.play({ type: 'PickAtRandom', among: { investigators: [roland] } });
+
+    expect(lastStepOf(t, table)).toEqual(['Roland Banks picked at random']);
+  });
+
   it('tells a fight that defeats an enemy', () => {
     const table = PlayTable.start(
       rolandsTurn.withCard(

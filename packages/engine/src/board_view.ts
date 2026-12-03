@@ -139,6 +139,7 @@ import type {
   Phase,
   PhaseStepId,
   QueuedStep,
+  RandomPick,
   SkillTest,
   TestedAction,
   SkillTestOutcome,
@@ -1079,6 +1080,14 @@ export class BoardView {
    * The victory points the players have earned so far: the cards in the victory display and the
    * cleared locations that print victory (`victoryPoints`), as the scenario's resolution counts them.
    */
+  /**
+   * The latest card or investigator picked at random (`GameMeta.lastRandomPick`), so the view that
+   * asked for the pick can show it (`number` tells picks apart); undefined before the first pick.
+   */
+  get lastRandomPick(): { pick: RandomPick; number: number } | undefined {
+    return this.state.meta.lastRandomPick;
+  }
+
   get victoryPoints(): number {
     return victoryPoints(this.ctx, this.state);
   }

@@ -112,6 +112,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'AbilityEffectSkipped':
       return 'byHand';
     case 'ScenarioStarted':
+    case 'PickedAtRandom':
     case 'DecisionRequested':
     case 'DecisionResolved':
     case 'DecisionWithdrawn':

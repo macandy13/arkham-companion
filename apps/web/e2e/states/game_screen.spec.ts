@@ -14,6 +14,7 @@ import {
   inTheParlorExport,
   investigationOpenExport,
   litaControlledExport,
+  studyCluesTakenExport,
   mythosDrawnExport,
   pilesFilledExport,
   resumeImportedGame,
@@ -428,6 +429,20 @@ test('Lita Chantler exhausted by hand from her card, then readied', async ({ pag
   ).toBeVisible();
   await lita.getByRole('button', { name: 'Ready' }).click();
   await expect(lita.getByRole('button', { name: 'Exhaust' })).toBeVisible();
+});
+
+test('a set-aside location picked at random and chosen in the pile', async ({ page, isMobile }) => {
+  await resumeImportedGame(page, 'Pick a location', studyCluesTakenExport('Pick a location'));
+  const scenario = page.getByRole('region', { name: 'Scenario' });
+  // The phone's compact header opens its detail view on a tap first, where the card takes taps.
+  if (isMobile) await scenario.click();
+  await scenario.getByRole('button', { name: /^Set aside, / }).click();
+  const pile = page.getByRole('dialog', { name: /^Set aside/ });
+  await pile.getByRole('button', { name: 'Attic', exact: true }).click();
+
+  await pile.getByRole('button', { name: /^Pick one of the \d+ locations at random$/ }).click();
+
+  await expect(pile.getByText('Picked at random.')).toBeVisible();
 });
 
 test('Grasping Hands failed by 2 with no token drawn in the app, its margin of failure on the Failed row', async ({
