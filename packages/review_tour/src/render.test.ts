@@ -264,4 +264,58 @@ describe('renderPage', () => {
     expect(html.includes('value="before"')).toBe(toggles);
     expect(html).toContain('data-variants="[{&quot;device&quot;:&quot;desktop&quot;');
   });
+
+  it('shows each changed behaviour ahead of the stops, with its texts cut short', () => {
+    const tour: Tour = {
+      concept: 'C.',
+      questions: [],
+      evidence: [],
+      stops: [{ title: 'The menu', text: 'T.', code: [] }],
+      rest: [],
+    };
+    const input: PageInput = {
+      pr: {
+        number: 1662,
+        title: 'feat(web): advance to',
+        url: 'https://github.com/o/r/pull/1662',
+        headSha: 'c0ffee1',
+      },
+      tour,
+      stops: [noContent],
+      evidence: [],
+      spotlight: [
+        {
+          texts: [
+            'Advance to {{card}}',
+            'For an objective the app leaves to you: the act turns over.',
+          ],
+          test: 'play_act.spec.ts › advance the act',
+          pictures: [{ device: 'desktop', changed: true, after: 'spotlight/after-act-6.png' }],
+        },
+      ],
+      changedLines: { all: 100, onTour: 10 },
+    };
+
+    const html = renderPage(input);
+
+    expect(html).toMatch(/<h2>What changes on screen<\/h2>[\s\S]*<h2>The menu<\/h2>/);
+    expect(html).toContain('<p>“Advance to …”, “For an objective the app leaves to you:…”</p>');
+    expect(html).toContain("The phone doesn't reach it in any test.");
+    expect(html).toContain('spotlight/after-act-6.png');
+    expect(html).toContain('<span>1 changed screen</span>');
+  });
+
+  it('says the pictures are on their way while the preview takes them', () => {
+    const tour: Tour = { concept: 'C.', questions: [], evidence: [], stops: [], rest: [] };
+    const html = renderPage({
+      pr: { number: 1662, title: 't', url: 'https://github.com/o/r/pull/1662', headSha: 'c0ffee1' },
+      tour,
+      stops: [],
+      evidence: [],
+      spotlight: 'pending',
+      changedLines: { all: 1, onTour: 0 },
+    });
+
+    expect(html).toContain('still being taken');
+  });
 });

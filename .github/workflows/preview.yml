@@ -40,6 +40,84 @@ jobs:
               - '.github/workflows/preview.yml'
               - '.github/actions/e2e_setup/**'
 
+  # Spotlight pictures for the review page (docs/automation.md, "Spotlight pictures"): one
+  # picture per changed UI behaviour, before and after, on the tablet and the phone, published
+  # to the review page's spotlight/ folder. review-tour.yml rebuilds the page once this workflow
+  # is done. A failing flow (many can't run on a phone yet) only leaves its pictures out.
+  spotlight:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-24.04
+    env:
+      SPOTLIGHT: ${{ github.workspace }}/spotlight
+      DIR: review-tour/pr-${{ github.event.number }}
+    steps:
+      # The merge commit and its first parent, the base it was built on.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - uses: ./.github/actions/e2e_setup
+      - id: texts
+        working-directory: apps/web
+        run: |
+          mkdir -p "$SPOTLIGHT/head" "$SPOTLIGHT/base"
+          node scripts/spotlight/cli.ts texts HEAD^1 HEAD > "$SPOTLIGHT/texts.json"
+          echo "count=$(jq length "$SPOTLIGHT/texts.json")" >> "$GITHUB_OUTPUT"
+      - if: steps.texts.outputs.count != '0'
+        working-directory: apps/web
+        continue-on-error: true
+        run: pnpm e2e:spotlight
+        env:
+          SPOTLIGHT_TEXTS: ${{ env.SPOTLIGHT }}/texts.json
+          SPOTLIGHT_DIR: ${{ env.SPOTLIGHT }}/head
+      - id: pick
+        if: steps.texts.outputs.count != '0'
+        working-directory: apps/web
+        run: |
+          node scripts/spotlight/cli.ts pick "$SPOTLIGHT/head"
+          grep=$(node scripts/spotlight/cli.ts replay "$SPOTLIGHT/head")
+          printf 'grep<<END_OF_GREP\n%s\nEND_OF_GREP\n' "$grep" >> "$GITHUB_OUTPUT"
+      # The base's own tests and app, photographed at the picked steps. A base without the
+      # spotlight fixture takes no pictures, so its behaviours show as new.
+      - if: steps.pick.outputs.grep != ''
+        continue-on-error: true
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
+          cd "$RUNNER_TEMP/base"
+          pnpm install --frozen-lockfile
+          cd apps/web
+          pnpm e2e:spotlight --grep "$TESTS"
+        env:
+          TESTS: ${{ steps.pick.outputs.grep }}
+          SPOTLIGHT_REPLAY: ${{ env.SPOTLIGHT }}/head/replay.json
+          SPOTLIGHT_DIR: ${{ env.SPOTLIGHT }}/base
+      - if: steps.texts.outputs.count != '0'
+        working-directory: apps/web
+        run: node scripts/spotlight/cli.ts publish "$SPOTLIGHT/head" "$SPOTLIGHT/base" "$HEAD_SHA" "$SPOTLIGHT/out"
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      # Without new texts the folder is emptied, so an earlier push's pictures never stay.
+      # Pushes are retried onto the latest gh-pages, since previews and review pages push there too.
+      - name: Publish to gh-pages
+        run: |
+          git fetch --depth=1 origin gh-pages
+          git worktree add --detach "$RUNNER_TEMP/pages" FETCH_HEAD
+          cd "$RUNNER_TEMP/pages"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf "$DIR/spotlight"
+          if [ -f "$SPOTLIGHT/out/behaviours.json" ]; then mkdir -p "$DIR" && cp -r "$SPOTLIGHT/out" "$DIR/spotlight"; fi
+          git add -A
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "Spotlight pictures for #${{ github.event.number }}"
+          for attempt in 1 2 3 4 5; do
+            git push origin HEAD:gh-pages && exit 0
+            sleep $((attempt * 3))
+            git fetch --depth=1 origin gh-pages
+            git rebase --onto FETCH_HEAD HEAD~1
+          done
+          exit 1
+
   preview:
     needs: changes
     # Also when apps/web didn't change or the PR closed, to update or remove the preview.
