@@ -23,6 +23,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # The `pictures` status: whether the review page shows the PR's UI change (pictureCheck).
+  statuses: write
 
 # bash -eo pipefail, so a failing CLI isn't hidden behind tee.
 defaults:
@@ -97,7 +99,7 @@ jobs:
           git fetch --no-tags origin "$BASE"
           node "$RUNNER_TEMP/tool/packages/review_tour/src/cli.ts" --body "$RUNNER_TEMP/body.md" --title "$TITLE" \
             --pr "$PR" --repo "$GITHUB_REPOSITORY" --base "$BASE" --head "$HEAD" --out "$RUNNER_TEMP/page" \
-            --published "$RUNNER_TEMP/pages/$DIR" | tee "$RUNNER_TEMP/out.txt"
+            --published "$RUNNER_TEMP/pages/$DIR" --check "$RUNNER_TEMP/check.json" | tee "$RUNNER_TEMP/out.txt"
           if [ -f "$RUNNER_TEMP/page/index.html" ]; then
             echo "summary=$(tail -n 1 "$RUNNER_TEMP/out.txt")" >> "$GITHUB_OUTPUT"
           fi
@@ -125,6 +127,15 @@ jobs:
             git rebase --onto FETCH_HEAD HEAD~1
           done
           exit 1
+      # Posted on the head commit, so it shows on the PR also from the run after the preview.
+      - if: steps.build.outcome == 'success' && hashFiles(format('{0}/check.json', runner.temp)) != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ steps.pr.outputs.head }}
+          PAGE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/${{ env.DIR }}/
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD" -f context=pictures -f target_url="$PAGE" \
+            -f state="$(jq -r .state "$RUNNER_TEMP/check.json")" -f description="$(jq -r .description "$RUNNER_TEMP/check.json")" --silent
       - if: steps.build.outputs.summary != ''
         uses: marocchino/sticky-pull-request-comment@v3
         with:

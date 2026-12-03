@@ -19,6 +19,11 @@ export interface Tour {
   readonly evidence: readonly TourEvidence[];
   /** Short lines for the page's folded "Not on the tour" box: the plumbing the stops leave out. */
   readonly rest: readonly string[];
+  /**
+   * Why a PR that changes UI files has no picture of the change (a refactor that looks the same),
+   * which passes the `pictures` check (`pictureCheck`) without one.
+   */
+  readonly noPicture?: string;
 }
 
 /** A decision the reviewer should check, answered on GitHub. */
@@ -125,6 +130,7 @@ function readTour(json: unknown): Tour {
       readEvidence(item, `evidence[${i}]`),
     ),
     rest: list(tour.rest, 'rest').map((line, i) => text(line, `rest[${i}]`)),
+    ...optional('noPicture', tour.noPicture, (value) => text(value, 'noPicture')),
   };
 }
 
@@ -198,6 +204,7 @@ const TOUR_FIELDS = [
   'stops',
   'evidence',
   'rest',
+  'noPicture',
 ] as const satisfies readonly (keyof Tour)[];
 const QUESTION_FIELDS = [
   'text',
