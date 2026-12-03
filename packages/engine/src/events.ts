@@ -50,6 +50,7 @@ export type Event =
   | WeaknessDrawn
   | ChaosTokenReleased
   | CardFlipped
+  | CardCodeChanged
   | ConnectionChanged
   | MapAdded
   | LayoutCellSet
@@ -198,6 +199,17 @@ export interface CardFlipped {
   cardId: InstanceId;
   /** The side that is showing afterwards. */
   faceUp: boolean;
+}
+
+/**
+ * The card `cardId` is now the card `code`: its back side of its own (`FlipCard`, `CardStats.back`)
+ * or the version it traded places with (`SwapCard`). It keeps its zone, tokens and what refers
+ * to it; the uses of its abilities start afresh, since they counted another card's abilities.
+ */
+export interface CardCodeChanged {
+  type: 'CardCodeChanged';
+  cardId: InstanceId;
+  code: CardCode;
 }
 
 /**

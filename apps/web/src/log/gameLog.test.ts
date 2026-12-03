@@ -14,6 +14,7 @@ import {
   placeDoomOnAgenda,
   PlayTable,
   type Phase,
+  setAside,
   skillTest,
   whenRevealed,
 } from '@arkham/engine';
@@ -127,6 +128,17 @@ describe('gameLog', () => {
       'Hallway is revealed',
       '1 clue on Hallway',
     ]);
+  });
+
+  it('says which card took the place of a swapped one, but not that the old one went aside', () => {
+    const nightStudy = instanceId('night_study');
+    const table = PlayTable.start(
+      rolandsTurn.withCard(nightStudy, blankLocation('Study at Night'), setAside),
+    );
+
+    table.play({ type: 'SwapCard', cardId: study, versionId: nightStudy });
+
+    expect(lastStepOf(t, table)).toEqual(['A card turns into Study at Night']);
   });
 
   it('names an investigation by its test and the clues found, without the counters it moved', () => {

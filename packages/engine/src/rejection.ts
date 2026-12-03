@@ -78,6 +78,8 @@ export type Rejection =
   | { code: 'selfConnection'; cardId: InstanceId }
   /** `RevealLocation` for a location that is already face up. */
   | { code: 'alreadyRevealed'; cardId: InstanceId }
+  /** `FlipCard` for a card without a back of its own that isn't an unrevealed location. */
+  | { code: 'noOtherSide'; cardId: InstanceId }
   /** The investigator has resigned or been defeated and can no longer act. */
   | { code: 'investigatorNotActive'; investigatorId: InvestigatorId }
   /** `MoveInvestigator` to a location that is not a neighbour of the current one. */
@@ -380,6 +382,8 @@ function describe(r: Rejection): string {
       return `${r.cardId} cannot connect to itself`;
     case 'alreadyRevealed':
       return `${r.cardId} is already revealed`;
+    case 'noOtherSide':
+      return `${r.cardId} has no other side to turn over to`;
     case 'investigatorNotActive':
       return `investigator ${r.investigatorId} is no longer in the scenario`;
     case 'notConnected':

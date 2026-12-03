@@ -48,6 +48,8 @@ export type Command = AskedByCard &
     | AddConnection
     | RemoveConnection
     | RevealLocation
+    | FlipCard
+    | SwapCard
     | MoveInvestigator
     | AdjustInvestigator
     | HealInvestigator
@@ -269,6 +271,42 @@ export interface RemoveConnection {
 export interface RevealLocation {
   type: 'RevealLocation';
   locationId: InstanceId;
+}
+
+/**
+ * Turns a card over, as a card says ("flip it to its story side") or the players do by hand. A
+ * card whose back is a card of its own (`CardStats.back`) becomes that card where it is, with its
+ * tokens and whatever is attached to it, at it or in it (`CardCodeChanged`). Any other card shows
+ * its other side: an unrevealed location is revealed as by `RevealLocation`. A revealed location
+ * without a back of its own, an act or agenda (which turns over by advancing, `Advance`) and a card
+ * with nothing else on its back are refused (`noOtherSide`).
+ */
+export interface FlipCard {
+  type: 'FlipCard';
+  cardId: InstanceId;
+}
+
+/**
+ * Replaces a location on the map with another version of it out of play, typically set aside
+ * ("replace it with its Spectral version"). The version takes its place with whatever is attached
+ * to it or at it and the investigators in it, and enters unrevealed; the replaced location is out
+ * of play where the version was. Only locations swap (`notALocation` otherwise), as on every card
+ * that swaps. Produces two `CardCodeChanged` (the two cards trade codes, so everything that refers
+ * to the place stays as it is), then `CardFlipped` for a revealed location and a `TokensChanged`
+ * per kind of token the replaced location takes with it.
+ */
+export interface SwapCard {
+  type: 'SwapCard';
+  cardId: InstanceId;
+  /** The version out of play that takes `cardId`'s place. */
+  versionId: InstanceId;
+  /**
+   * What happens to the replaced card's tokens. By the rules each card keeps its own (RR "Switch
+   * and Swap"), so they leave play with it, as Carcosa's copies of Dim Carcosa have it; `move` gives
+   * them to the version, as The Circle Undone's Spectral locations say ("all tokens and cards at
+   * the former location are now at the new location"). Default `leave`.
+   */
+  tokens?: 'leave' | 'move';
 }
 
 /**

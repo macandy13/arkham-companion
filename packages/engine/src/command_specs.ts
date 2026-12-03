@@ -21,6 +21,7 @@ import {
   handleRemoveConnection,
   handleRevealLocation,
 } from './handle_board';
+import { handleFlipCard, handleSwapCard } from './handle_card_sides';
 import {
   handleDrawWeakness,
   handleDrawCard,
@@ -214,6 +215,8 @@ const COMMAND_SPECS: CommandSpecs = {
   AddConnection: { handle: handleAddConnection },
   RemoveConnection: { handle: handleRemoveConnection },
   RevealLocation: { handle: handleRevealLocation },
+  FlipCard: { handle: handleFlipCard },
+  SwapCard: { handle: handleSwapCard },
   MoveInvestigator: {
     handle: handleMoveInvestigator,
     provokes: asAction,
