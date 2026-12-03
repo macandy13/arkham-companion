@@ -257,6 +257,8 @@ export {
   eachInZone,
   eachInPlay,
   revealLocation,
+  turnOver,
+  swapFor,
   skillTest,
   plusDifficultyPer,
   plusDifficultyIf,

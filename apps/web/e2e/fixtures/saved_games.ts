@@ -568,6 +568,38 @@ export function midnightMasksStartedExport(title: string): Buffer {
 }
 
 /**
+ * Like `midnightMasksStartedExport`, but the setup picked Downtown's First Bank of Arkham (shroud 3)
+ * and set its other version, Arkham Asylum (shroud 4), aside instead of leaving it out of the game,
+ * so the players can swap one Downtown for the other, as a card replacing a location with a set-aside
+ * version asks.
+ */
+export function downtownVersionAsideExport(title: string): Buffer {
+  const versionAside: ScenarioDefinition = {
+    ...theMidnightMasks,
+    setup: [
+      ...theMidnightMasks.setup,
+      { kind: 'setAside', codes: [MIDNIGHT_MASKS_CODES.downtownArkhamAsylum] },
+    ],
+  };
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(theMidnightMasksCards, [investigatorCardStats(roland)]),
+      scenario: versionAside,
+    },
+    // The seed that picks the First Bank, so Arkham Asylum is the version left to set aside.
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 4 },
+  );
+  if (
+    !Object.values(table.state.cards).some(
+      ({ code }) => code === MIDNIGHT_MASKS_CODES.downtownFirstBank,
+    )
+  )
+    throw new Error('seed 4 puts the First Bank into play');
+  table.nextPhase();
+  return exportOf(title, table, 'downtown_version_aside');
+}
+
+/**
  * Like `midnightMasksStartedExport`, but a Locked Door is attached to Rivertown by hand, so
  * Rivertown's tile has its slip with the chip that crosses out investigating.
  */

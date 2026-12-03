@@ -650,6 +650,18 @@ export const appTexts = {
     blankCaption: 'Blank',
     blanked: 'Its text box counts as blank until the end of the turn.',
   },
+  cardSides: {
+    turnOverCaption: 'Turn over',
+    turnOver: 'Turn {{card}} over',
+    swapCaption: 'Swap',
+    swapWays: 'Swap {{card}} for…',
+    swapFor: {
+      leave: 'Swap for the set-aside {{version}}',
+      move: 'Swap for the set-aside {{version}}, moving the tokens',
+    },
+    versionWithTraits: '{{name}} · {{traits}}',
+    versionNumbered: '{{name}} {{place}}',
+  },
   moveTo: {
     caption: 'Move',
     discardCaption: 'Discard',

@@ -203,6 +203,20 @@
 #board
   :is(dialog, dialog > article, [data-mode='location'], header > section)
   > footer:has(> section > h3)
+  button[data-icon='turnOver']::before {
+  mask-image: url('./icons/turn_over.svg');
+}
+
+#board
+  :is(dialog, dialog > article, [data-mode='location'], header > section)
+  > footer:has(> section > h3)
+  button[data-icon='swapVersion']::before {
+  mask-image: url('./icons/swap_version.svg');
+}
+
+#board
+  :is(dialog, dialog > article, [data-mode='location'], header > section)
+  > footer:has(> section > h3)
   button:is([data-cost='action'], [data-cost='free'])::after {
   content: '';
   position: absolute;

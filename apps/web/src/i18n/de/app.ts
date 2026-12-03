@@ -662,6 +662,18 @@ export const appTexts = {
     blankCaption: 'Leer',
     blanked: 'Ihr Textkasten gilt bis zum Ende des Zuges als leer.',
   },
+  cardSides: {
+    turnOverCaption: 'Umdrehen',
+    turnOver: '{{card}} umdrehen',
+    swapCaption: 'Tauschen',
+    swapWays: '{{card}} tauschen gegen…',
+    swapFor: {
+      leave: 'Tauschen gegen beiseitegelegte(n) {{version}}',
+      move: 'Tauschen gegen beiseitegelegte(n) {{version}}, Marker mitnehmen',
+    },
+    versionWithTraits: '{{name}} · {{traits}}',
+    versionNumbered: '{{name}} {{place}}',
+  },
   moveTo: {
     caption: 'Bewegen',
     discardCaption: 'Ablegen',

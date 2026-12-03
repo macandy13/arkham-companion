@@ -3,12 +3,14 @@ import { blankUntilTurnEnds, type BoardView, type CardFaceView } from '@arkham/e
 import { usePlay } from './PlayContext';
 import { ActionButton } from './ActionRow';
 import { MoveToAction } from './MoveToAction';
+import { CardSideActions } from './CardSideActions';
 
 /**
  * What the players do by hand to a card on the table, as a card or a correction says, the same
  * wherever the card opens (a treachery's details, an attached card's large view), as action-row
  * pills with an icon and a one-word caption, their full names for screen readers: Move it
- * (`MoveToAction`: a tap discards it, its menu puts it anywhere else, MH.2), and for a treachery
+ * (`MoveToAction`: a tap discards it, its menu puts it anywhere else, MH.2), turn it over or swap
+ * it for a set-aside version where it can be (`CardSideActions`, MH.5), and for a treachery
  * Blank until the end of the turn during a turn, as Roald Ellsworth does (`blankUntilTurnEnds`).
  * `onDone` runs as a pill is pressed, for a view that closes then; `onMoved` instead as a place is
  * picked, for a view that stays open on a blank card but must make way for the map, where the
@@ -34,6 +36,7 @@ export function CardAdjustments({
   return (
     <>
       <MoveToAction board={board} card={card} onDone={onMoved} />
+      <CardSideActions board={board} card={card} onDone={onDone} />
       {blankable && (
         <ActionButton
           icon="blank"
