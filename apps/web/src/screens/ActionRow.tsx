@@ -27,6 +27,8 @@ export type ActionIcon =
   | 'discard'
   | 'blank'
   | 'shuffle'
+  | 'turnOver'
+  | 'swapVersion'
   | 'advance';
 
 /**

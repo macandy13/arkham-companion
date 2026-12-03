@@ -1,7 +1,7 @@
 import { resolutionIds } from './campaign/resolution';
 import { poolTokensLeft, type PoolToken } from './chaos_bag';
 import { assertNever, listIfAny, recordIfAny, unique } from '@arkham/util';
-import { isLocationInPlay, neighbours, openConnections } from './board';
+import { isLocationInPlay, locationsNamed, neighbours, openConnections } from './board';
 import {
   cluesHeldForObjective,
   resolveEffect,
@@ -390,6 +390,11 @@ export interface CardFaceView {
    * nothing the app tracks; the map's slips draw them as chips.
    */
   hostChanges?: readonly HostChange[];
+  /**
+   * The card turns over by hand (`FlipCard`): it has a back of its own (`CardStats.back`). Absent
+   * otherwise; an unrevealed location turns over by its reveal.
+   */
+  turnsOver?: true;
 }
 
 /**
@@ -1417,6 +1422,19 @@ export class BoardView {
     return tokensOf(requireCard(this.state.cards, id));
   }
 
+  /**
+   * The versions the location `id` can be swapped for (`SwapCard`): the set-aside locations with
+   * its name, such as its Spectral version. Empty for a card that is no location on a map, since
+   * only locations swap.
+   */
+  versionsOf(id: InstanceId): readonly CardFaceView[] {
+    const card = requireCard(this.state.cards, id);
+    if (card.zone.kind !== 'location') return [];
+    return locationsNamed(this.ctx, this.state, cardNameOf(this.ctx, card))
+      .filter((other) => other.zone.kind === 'setAside')
+      .map((other) => cardFaceOf(this.ctx, this.state, other));
+  }
+
   /** The card `id` to read as its face (`CardFaceView`), such as an enemy its details show beside their page. */
   cardFace(id: InstanceId): CardFaceView {
     return cardFaceOf(this.ctx, this.state, requireCard(this.state.cards, id));
@@ -1447,7 +1465,7 @@ function ids(cards: readonly CardInstance[]): string {
 }
 
 function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): CardFaceView {
-  const { typeCode, imageSrc, backImageSrc, encounterCode } = cardStats(ctx.cards, card.code);
+  const { typeCode, imageSrc, backImageSrc, encounterCode, back } = cardStats(ctx.cards, card.code);
   return {
     id: card.id,
     code: card.code,
@@ -1460,6 +1478,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     ...(isBlank(state, card) ? { blank: true as const } : {}),
     ...(card.owner === undefined ? {} : { owner: card.owner }),
     ...listIfAny('hostChanges', hostChangesOf(ctx, state, card)),
+    ...(back === undefined ? {} : { turnsOver: true as const }),
   };
 }
 
