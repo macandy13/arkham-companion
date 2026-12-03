@@ -68,7 +68,6 @@ import {
   type CardCode,
   type CardImagePath,
   type CardName,
-  type CounterName,
   type EncounterSetCode,
   type InstanceId,
   type InvestigatorCode,
@@ -142,6 +141,7 @@ import type {
   PhaseStepId,
   QueuedStep,
   LastRandomPick,
+  ScenarioCounter,
   SkillTest,
   TestedAction,
   SkillTestOutcome,
@@ -631,12 +631,6 @@ export interface ProvokingActionView {
 /** The counts of one option of a `DecisionView`: its `amount` and its named amounts. */
 export type DecisionCounts = Partial<Record<'amount' | NamedAmount, AmountRange>>;
 
-/** One named counter on the scenario card (`BoardView.scenarioCounters`) and its count. */
-export interface ScenarioCounterView {
-  readonly name: CounterName;
-  readonly value: number;
-}
-
 /**
  * One card in an encounter pile (`EncounterPilesView`): its id and code to act on it, its printed
  * name and type, the picture of its front and its victory points where it prints them.
@@ -1102,11 +1096,8 @@ export class BoardView {
    * The named counters on the scenario card (`GameState.counters`), in the order the players added
    * them; none in a game that keeps none.
    */
-  get scenarioCounters(): readonly ScenarioCounterView[] {
-    return Object.entries(this.state.counters ?? {}).map(([name, value]) => ({
-      name: name as CounterName,
-      value,
-    }));
+  get scenarioCounters(): readonly ScenarioCounter[] {
+    return this.state.counters ?? [];
   }
 
   /**

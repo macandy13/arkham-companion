@@ -147,12 +147,9 @@ export interface PickedAtRandom {
  * A named counter on the scenario card changed (`GameState.counters`): added without `from`,
  * removed without `to`. Produced by `ChangeScenarioCounter` and `RemoveScenarioCounter`.
  */
-export interface ScenarioCounterChanged {
-  type: 'ScenarioCounterChanged';
-  name: CounterName;
-  from?: number;
-  to?: number;
-}
+export type ScenarioCounterChanged = { type: 'ScenarioCounterChanged'; name: CounterName } & (
+  { from?: undefined; to: number } | { from: number; to: number } | { from: number; to?: undefined }
+);
 
 /** A card instance changed zone or position within its zone. */
 export interface CardMoved {

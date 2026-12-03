@@ -37,6 +37,20 @@ import type { GameMap } from './map';
 import type { RngState } from './rng';
 import type { Zone, ZoneKey } from './zone';
 
+/**
+ * One named counter on the scenario card (`GameState.counters`, `BoardView.scenarioCounters`):
+ * the name the players gave it and its count, never below 0, as it counts tokens.
+ */
+export interface ScenarioCounter {
+  readonly name: CounterName;
+  readonly value: number;
+}
+
+/** The count of the counter `name` (`GameState.counters`), or undefined when the game keeps none. */
+export function counterValue(state: GameState, name: CounterName): number | undefined {
+  return state.counters?.find((counter) => counter.name === name)?.value;
+}
+
 /** One card or investigator picked at random (`PickAtRandom`, `GameMeta.lastRandomPick`). */
 export type RandomPick = { card: InstanceId } | { investigator: InvestigatorId };
 
@@ -789,9 +803,9 @@ export interface GameState {
   scenario: unknown;
   /**
    * The named counters the players keep on the scenario card (time, shelter, the strength of the
-   * abyss), by name in the order they were added (`ScenarioCounterChanged`). None when absent.
+   * abyss), in the order they were added (`ScenarioCounterChanged`). None when absent.
    */
-  counters?: Readonly<Record<CounterName, number>>;
+  counters?: readonly ScenarioCounter[];
   pending: Decision[];
 }
 

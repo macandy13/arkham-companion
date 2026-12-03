@@ -34,14 +34,25 @@ describe('scenario counters', () => {
     });
   });
 
-  it('keeps counters in the order they were added', () => {
+  it('keeps counters in the order they were added, a name of digits too', () => {
     const table = PlayTable.start(game);
     table.play({ type: 'ChangeScenarioCounter', name: counterName('Shelter'), by: 1 });
-    table.play({ type: 'ChangeScenarioCounter', name: time, by: 4 });
+    table.play({ type: 'ChangeScenarioCounter', name: counterName('10'), by: 4 });
 
     table.play({ type: 'ChangeScenarioCounter', name: counterName('Shelter'), by: 1 });
 
-    expect(table.board.scenarioCounters.map(({ name }) => name)).toEqual(['Shelter', 'Time']);
+    expect(table.board.scenarioCounters).toEqual([
+      { name: 'Shelter', value: 2 },
+      { name: '10', value: 4 },
+    ]);
+  });
+
+  it('counts a counter named "constructor" like any other', () => {
+    const table = PlayTable.start(game);
+
+    table.play({ type: 'ChangeScenarioCounter', name: counterName('constructor'), by: 1 });
+
+    expect(table.board.scenarioCounters).toEqual([{ name: 'constructor', value: 1 }]);
   });
 
   it('removes Time', () => {
@@ -65,25 +76,25 @@ describe('scenario counters', () => {
   it.each([
     {
       what: 'a blank name',
-      command: { type: 'ChangeScenarioCounter', name: counterName('  '), by: 1 },
+      command: { type: 'ChangeScenarioCounter' as const, name: counterName('  '), by: 1 },
       rejection: { code: 'blankCounterName' },
     },
     {
       what: 'Time below 0',
-      command: { type: 'ChangeScenarioCounter', name: time, by: -2 },
+      command: { type: 'ChangeScenarioCounter' as const, name: time, by: -2 },
       rejection: { code: 'counterBelowZero', name: 'Time' },
     },
     {
       what: 'a change of Time by 0',
-      command: { type: 'ChangeScenarioCounter', name: time, by: 0 },
+      command: { type: 'ChangeScenarioCounter' as const, name: time, by: 0 },
       rejection: { code: 'changesNothing', command: 'ChangeScenarioCounter' },
     },
     {
       what: 'removing a Shelter counter the game lacks',
-      command: { type: 'RemoveScenarioCounter', name: counterName('Shelter') },
+      command: { type: 'RemoveScenarioCounter' as const, name: counterName('Shelter') },
       rejection: { code: 'unknownCounter', name: 'Shelter' },
     },
-  ] as const)('refuses $what, with Time at 1', ({ command, rejection }) => {
+  ])('refuses $what, with Time at 1', ({ command, rejection }) => {
     const { context, state } = game.start();
     const withTime = execute(context, state, {
       type: 'ChangeScenarioCounter',

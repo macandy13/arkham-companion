@@ -70,6 +70,9 @@
 - Choosing "at random" (a set-aside location, an investigator) is no choice: the players name the cards or investigators the card's text allows, and the app picks one of them by chance with the game's seeded RNG, so the pick replays and undoes. The rules use the phrase (ST.3's chaos token, Lead Investigator, Random Basic Weaknesses) but define it no further; a pick from nothing is refused.
   Test: [`packages/engine/src/handle_random.test.ts › PickAtRandom › picks $what from the set only`](../../packages/engine/src/handle_random.test.ts#L41)
   Test: [`packages/engine/src/handle_random.test.ts › PickAtRandom › refuses to pick from $what`](../../packages/engine/src/handle_random.test.ts#L84)
+- A count the players keep on the scenario card (time, the strength of the abyss: resources placed there "as time") is tokens, so it has no upper limit and never goes below 0 ([Tokens, Running out of](https://arkhamdb.com/rules#Tokens_Running_out_of)). The app keeps it under the name the players give it and refuses a step below 0.
+  Test: [`packages/engine/src/handle_counters.test.ts › scenario counters › refuses $what, with Time at 1`](../../packages/engine/src/handle_counters.test.ts#L97)
+  Test: [`packages/engine/src/handle_counters.test.ts › scenario counters › raises and lowers Time, logging where it came from`](../../packages/engine/src/handle_counters.test.ts#L22)
 - A modified value is the printed value plus all active modifiers, applied together and recalculated whenever one starts or stops. A result below zero counts as zero.
   Test: [`packages/engine/src/modifiers.test.ts › effectiveValue › never goes below 0, e.g. -5 shroud on the study (shroud 3)`](../../packages/engine/src/modifiers.test.ts#L67)
   Test: [`packages/engine/src/modifiers.test.ts › skillValues › never goes below 0: intellect 2 with -5`](../../packages/engine/src/modifiers.test.ts#L221)

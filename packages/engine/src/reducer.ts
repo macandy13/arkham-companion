@@ -106,14 +106,16 @@ export function apply(state: GameState, event: Event): GameState {
         },
       };
     case 'ScenarioCounterChanged': {
-      const counters = state.counters ?? {};
-      return {
-        ...state,
-        counters:
-          event.to === undefined
-            ? withoutKey(counters, event.name)
-            : { ...counters, [event.name]: event.to },
-      };
+      const others = (state.counters ?? []).filter(({ name }) => name !== event.name);
+      const counters =
+        event.to === undefined
+          ? others
+          : event.from === undefined
+            ? [...others, { name: event.name, value: event.to }]
+            : (state.counters ?? []).map((counter) =>
+                counter.name === event.name ? { ...counter, value: event.to } : counter,
+              );
+      return { ...state, counters };
     }
     case 'CardMoved':
       return applyCardMoved(state, event);
