@@ -15,6 +15,10 @@ import {
   newGame,
   replay,
   setAside,
+  direct,
+  PlayTable,
+  takeHorror,
+  type CardAction,
   type Command,
   type Rejection,
 } from './index';
@@ -93,15 +97,15 @@ describe('FlipCard', () => {
       card: blankAgenda('rising_dread', fixed(3)),
     },
   ])('refuses to turn over $name', ({ card }) => {
-    const omen = instanceId('omen');
+    const cardToTurn = instanceId('card_to_turn');
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withCard(omen, card, attachedTo(hall))
+      .withCard(cardToTurn, card, attachedTo(hall))
       .start();
 
-    const rejection = rejectionFrom(context, state, { type: 'FlipCard', cardId: omen });
+    const rejection = rejectionFrom(context, state, { type: 'FlipCard', cardId: cardToTurn });
 
-    expect(rejection).toEqual({ code: 'noOtherSide', cardId: omen });
+    expect(rejection).toEqual({ code: 'noOtherSide', cardId: cardToTurn });
   });
 });
 
@@ -167,5 +171,35 @@ describe('SwapCard', () => {
     const { context, state } = table.start();
 
     expect(rejectionFrom(context, state, command)).toEqual(rejection);
+  });
+});
+
+describe('a card that changes', () => {
+  /** Once per game, the investigator who takes it takes 1 horror. */
+  const scareOncePerGame: CardAction = { effects: [direct(takeHorror(1))], limit: { per: 'game' } };
+  const nightHall = instanceId('night_hall');
+  /** Alice in the day hall, whose action she may take once per game, in her turn; its night version, with the same action, set aside. */
+  const alicesTurnInTheDayHall = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('day_hall', { actions: [scareOncePerGame] }), {
+          revealed: true,
+        })
+        .withCard(nightHall, blankLocation('night_hall', { actions: [scareOncePerGame] }), setAside)
+        .withInvestigator(alice, { locationId: hall }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    return table;
+  };
+
+  it('offers the action of its new card afresh, though alice used the old card’s', () => {
+    const table = alicesTurnInTheDayHall();
+    table.useCardAction(alice, hall);
+
+    table.play({ type: 'SwapCard', cardId: hall, versionId: nightHall });
+    table.useCardAction(alice, hall);
+
+    expect(table.board.investigator(alice).horror).toBe(2);
   });
 });
