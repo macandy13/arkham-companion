@@ -413,6 +413,23 @@ test('Lita Chantler under Roland Banks’ card, in their control', async ({ page
   await expect(cardsInPlay.getByRole('listitem')).toHaveText('Lita Chantler');
 });
 
+test('Lita Chantler exhausted by hand from her card, then readied', async ({ page }) => {
+  await resumeImportedGame(page, 'Lita exhausted', litaControlledExport('Lita exhausted'));
+  await page
+    .getByRole('region', { name: 'Roland Banks' })
+    .getByRole('button', { name: 'Read Lita Chantler' })
+    .click();
+  const lita = page.getByRole('dialog', { name: 'Lita Chantler' });
+
+  await lita.getByRole('button', { name: 'Exhaust' }).click();
+
+  await expect(
+    lita.getByText('It is exhausted until it is readied, at the latest in the upkeep phase.'),
+  ).toBeVisible();
+  await lita.getByRole('button', { name: 'Ready' }).click();
+  await expect(lita.getByRole('button', { name: 'Exhaust' })).toBeVisible();
+});
+
 test('Grasping Hands failed by 2 with no token drawn in the app, its margin of failure on the Failed row', async ({
   page,
 }) => {

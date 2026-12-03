@@ -539,7 +539,7 @@ describe('MapBoard', () => {
         })
         .withCard(instanceId('rats'), blankEnemy('rats'), atLocation(hallway)),
     );
-    table.play({ type: 'ExhaustEnemy', enemyId: ghoul });
+    table.play({ type: 'ExhaustCard', cardId: ghoul });
 
     render(
       <PlayingOn table={table}>
@@ -611,7 +611,7 @@ describe('MapBoard', () => {
         })
         .withCard(instanceId('rats'), blankEnemy('rats'), atLocation(hallway)),
     );
-    table.play({ type: 'ExhaustEnemy', enemyId: ghoul });
+    table.play({ type: 'ExhaustCard', cardId: ghoul });
 
     render(
       <PlayingOn table={table}>

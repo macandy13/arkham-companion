@@ -16,9 +16,9 @@ export type HeldIn = 'threatArea' | 'playArea';
  *   card as its picture, tapped to read it whole (`CardZoom`);
  * - whose area it lies in as the kicker, with their portrait;
  * - the card actions it offers the investigator whose turn it is (`CardActions`);
- * - for a treachery, what the players do to it by hand in an Adjust group (`CardAdjustments`):
- *   Discard, Blank (until the end of the turn) and Shuffle pills; once blank, the
- *   page says so and the card offers no actions.
+ * - what the players do to it by hand in an Adjust group (`CardAdjustments`): Move to… on every
+ *   card, Blank (until the end of the turn) on a treachery, Exhaust or Ready on a story asset; once
+ *   blank or exhausted, the page says so, and a blank card offers no actions.
  * A card action keeps it open and shows the decision it raises in place of its page
  * (`useDecisionHost`), so a test to discard follows beside the same card. Once the card leaves
  * play the small card goes, and with it this dialog; a Move to… closes it at once, since every
@@ -42,7 +42,6 @@ export function CardDetails({
   const close = useBackCloses(onClose);
   const hosted = useDecisionHost();
   const offered = cardActionsOn(board, card.id);
-  const treachery = card.type === 'treachery';
   return (
     <DetailsDialog
       board={board}
@@ -57,18 +56,13 @@ export function CardDetails({
     >
       <p>{t('cardDetails.tapToRead')}</p>
       {card.blank && <p>{t('cardDetails.blanked')}</p>}
-      {(offered.length > 0 || treachery) && (
-        <footer>
-          {offered.length > 0 && (
-            <CardActions board={board} offered={offered} onUse={hosted.host} />
-          )}
-          {treachery && (
-            <ActionGroup title={t('cardActions.adjust')}>
-              <CardAdjustments board={board} card={card} onMoved={close} />
-            </ActionGroup>
-          )}
-        </footer>
-      )}
+      {card.exhausted && <p>{t('cardDetails.exhausted')}</p>}
+      <footer>
+        {offered.length > 0 && <CardActions board={board} offered={offered} onUse={hosted.host} />}
+        <ActionGroup title={t('cardActions.adjust')}>
+          <CardAdjustments board={board} card={card} onMoved={close} />
+        </ActionGroup>
+      </footer>
     </DetailsDialog>
   );
 }

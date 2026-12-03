@@ -1105,7 +1105,7 @@ describe('trigger bus', () => {
       const after = stateAfter(
         context,
         state,
-        { type: 'ExhaustEnemy', enemyId: shade },
+        { type: 'ExhaustCard', cardId: shade },
         { type: 'EvadeEnemy', enemyId: shade, investigatorId: alice },
       );
 
@@ -4233,7 +4233,7 @@ describe('enemies that heal or ready themselves', () => {
         .withTurnOf(turnOf)
         .start();
       const before = exhaustedBefore
-        ? stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: restless })
+        ? stateAfter(context, state, { type: 'ExhaustCard', cardId: restless })
         : state;
 
       const after = stateAfter(context, before, { type: 'EndTurn', investigatorId: turnOf });

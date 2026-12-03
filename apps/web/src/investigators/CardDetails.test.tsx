@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
+  blankAsset,
   blankLocation,
   blankTreachery,
   decisionId,
@@ -13,6 +14,7 @@ import {
   instanceId,
   investigatorId,
   newGame,
+  playAreaOf,
   PlayTable,
   skillTest,
   threatAreaOf,
@@ -252,5 +254,42 @@ describe('CardDetails', () => {
     await act(async () => {});
 
     expect(table.board.cardsIn(threatAreaOf(alder))).toEqual([]);
+  });
+
+  it('exhausts the story asset alder controls, says so, and readies it again', async () => {
+    const lita = instanceId('lita');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alder, { locationId: study })
+        .withCard(lita, blankAsset('lita'), playAreaOf(alder))
+        .withTurnOf(alder),
+    );
+    const litaDetails = () => (
+      <PlayingOn table={table}>
+        <CardDetails
+          board={table.board}
+          card={table.board.cardFace(lita)}
+          owner={table.board.investigator(alder)}
+          heldIn="playArea"
+          onClose={() => {}}
+        />
+      </PlayingOn>
+    );
+    const { rerender } = render(litaDetails());
+
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Exhaust' }));
+    await act(async () => {});
+    rerender(litaDetails());
+    const exhausted = table.board.cardFace(lita).exhausted;
+    const said = screen.queryByText(
+      'It is exhausted until it is readied, at the latest in the upkeep phase.',
+    );
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Ready' }));
+    await act(async () => {});
+
+    expect(exhausted).toBe(true);
+    expect(said).not.toBeNull();
+    expect(table.board.cardFace(lita).exhausted).toBeUndefined();
   });
 });

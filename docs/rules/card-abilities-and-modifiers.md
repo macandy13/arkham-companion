@@ -57,6 +57,9 @@
   Test: [`packages/engine/src/board_view.test.ts › hostChanges › shows no trigger for a blank fog, since a blank text box has no abilities`](../../packages/engine/src/board_view.test.ts#L2280)
   - An effect "until the end of the turn" expires as the turn ends, before an "at the end of your turn" ability may initiate ([Lasting Effects](https://arkhamdb.com/rules#Lasting_Effects)), so the blank treachery's own Forced ability at the end of that turn still resolves.
     Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › gives the curse its text back as alice’s turn ends, so its Forced ability still scares her`](../../packages/engine/src/blank_text_box.test.ts#L91)
+- Any card in play can be exhausted and readied ([Exhaust](https://arkhamdb.com/rules#Exhaust_Exhausted), [Ready](https://arkhamdb.com/rules#Ready)): the rules name no card type that can't. The screen offers Exhaust and Ready by hand on enemies and assets, the cards that usually exhaust.
+  Test: [`packages/engine/src/handle_exhaust.test.ts › ExhaustCard and ReadyCard on a story asset › exhausts the asset and readies it again`](../../packages/engine/src/handle_exhaust.test.ts#L36)
+  Test: [`packages/engine/src/handle_exhaust.test.ts › ExhaustCard and ReadyCard on a story asset › exhausts a treachery in play too, as any card in play can be exhausted`](../../packages/engine/src/handle_exhaust.test.ts#L54)
 - A modified value is the printed value plus all active modifiers, applied together and recalculated whenever one starts or stops. A result below zero counts as zero.
   Test: [`packages/engine/src/modifiers.test.ts › effectiveValue › never goes below 0, e.g. -5 shroud on the study (shroud 3)`](../../packages/engine/src/modifiers.test.ts#L67)
   Test: [`packages/engine/src/modifiers.test.ts › skillValues › never goes below 0: intellect 2 with -5`](../../packages/engine/src/modifiers.test.ts#L221)

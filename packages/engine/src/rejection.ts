@@ -166,7 +166,10 @@ export type Rejection =
   | { code: 'notEngaged'; cardId: InstanceId }
   /** `GainSurge` for a card that is not a drawn card resolving. */
   | { code: 'notResolving'; cardId: InstanceId }
-  /** `BlankCard` for a card that is not in play, whose text box has nothing to blank. */
+  /**
+   * `BlankCard` for a card that is not in play, whose text box has nothing to blank, or
+   * `ExhaustCard`/`ReadyCard` for one out of play.
+   */
   | { code: 'cardNotInPlay'; cardId: InstanceId }
   /**
    * `Fight` against an aloof enemy nobody is engaged with (Rules Reference,

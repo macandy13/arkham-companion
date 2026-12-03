@@ -219,8 +219,8 @@ export type PhaseStepId =
   /** 4.2 Upkeep: reset each investigator's remaining actions (`ActionsReset`). */
   | 'resetActions'
   /**
-   * 4.3 Upkeep: ready each exhausted card. Only enemies are modelled; the players
-   * ready their own cards at the table.
+   * 4.3 Upkeep: ready each exhausted card in play the app tracks (enemies, story assets); the
+   * players ready their own cards at the table.
    */
   | 'readyExhausted'
   /**

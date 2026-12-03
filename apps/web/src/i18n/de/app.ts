@@ -664,6 +664,12 @@ export const appTexts = {
     blank: 'Bis zum Ende des Zuges leer',
     blankCaption: 'Leer',
     blanked: 'Ihr Textkasten gilt bis zum Ende des Zuges als leer.',
+    exhaust: 'Erschöpfen',
+    exhaustCaption: 'Erschöpfen',
+    ready: 'Spielbereit machen',
+    readyCaption: 'Bereit',
+    exhausted:
+      'Sie ist erschöpft, bis sie spielbereit gemacht wird, spätestens in der Unterhaltsphase.',
   },
   cardSides: {
     turnOverCaption: 'Umdrehen',

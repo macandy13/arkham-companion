@@ -6,9 +6,9 @@ import {
   disengageEnemy,
   type EnemyAction,
   evadeEnemy,
-  exhaustEnemy,
+  exhaustCard,
   type MapEnemyView,
-  readyEnemy,
+  readyCard,
   swapPlaces,
 } from '@arkham/engine';
 import { ActionButton, ActionGroup, CardActions, cardActionsOn } from '../screens/ActionRow';
@@ -186,7 +186,7 @@ export function EnemyDetails({
               caption={t('enemy.caption.ready')}
               name={t('enemy.ready')}
               disabled={busy}
-              onClick={step(() => actions.perform(readyEnemy(enemy.id)), 'stay')}
+              onClick={step(() => actions.perform(readyCard(enemy.id)), 'stay')}
             />
           ) : (
             <ActionButton
@@ -194,7 +194,7 @@ export function EnemyDetails({
               caption={t('enemy.caption.exhaust')}
               name={t('enemy.exhaust')}
               disabled={busy}
-              onClick={step(() => actions.perform(exhaustEnemy(enemy.id)), 'stay')}
+              onClick={step(() => actions.perform(exhaustCard(enemy.id)), 'stay')}
             />
           )}
           {effects.evade.map((investigator) => (

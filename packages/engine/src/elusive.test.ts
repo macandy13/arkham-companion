@@ -97,7 +97,7 @@ describe('RetreatEnemy', () => {
       .withCard(bat, elusiveBat, engagedWith(alice))
       .start();
 
-    const after = stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: bat }, retreat);
+    const after = stateAfter(context, state, { type: 'ExhaustCard', cardId: bat }, retreat);
 
     expect(after.cards[bat]?.zone).toEqual(engagedWith(alice));
   });

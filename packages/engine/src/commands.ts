@@ -91,11 +91,11 @@ export type Command = AskedByCard &
     | UseReaction
     | ResolveRevelation
     | DefeatEnemy
-    | ExhaustEnemy
+    | ExhaustCard
     | RetreatEnemy
     | EvadeEnemy
     | SwapPlaces
-    | ReadyEnemy
+    | ReadyCard
     | MoveEnemy
     | MoveHunters
     | RequestDecision
@@ -1084,25 +1084,25 @@ export interface RetreatEnemy {
 }
 
 /**
- * Exhausts an enemy in play (after it attacked, or by a card effect). Exhausting an exhausted
- * enemy does nothing, as readying a ready one does. Produces `ExhaustChanged`.
+ * Exhausts a card in play (an enemy after it attacked, a story asset to use its ability, or by a
+ * card effect). Exhausting an exhausted card does nothing, as readying a
+ * ready one does. Produces `ExhaustChanged`.
  */
-export interface ExhaustEnemy {
-  type: 'ExhaustEnemy';
-  enemyId: InstanceId;
+export interface ExhaustCard {
+  type: 'ExhaustCard';
+  cardId: InstanceId;
 }
 
 /**
- * Readies an exhausted enemy in play (upkeep, or a card effect). A readied,
- * unengaged enemy with an investigator at its location engages, as the rules
- * demand. Readying a ready enemy does nothing, so "at the end of each turn:
- * ready it" (Umôrdhoth) resolves whether or not it is exhausted, and one a card keeps from
- * readying (Handcuffs, `isEnemyRestricted`) stays exhausted. Produces `ExhaustChanged`, then
- * `EnemyEngaged` or `DecisionRequested`.
+ * Readies an exhausted card in play (upkeep step 4.3, or a card effect). A readied, unengaged
+ * enemy with an investigator at its location engages, as the rules demand. Readying a ready card
+ * does nothing, so "at the end of each turn: ready it" (Umôrdhoth) resolves whether or not it is
+ * exhausted, and an enemy a card keeps from readying (Handcuffs, `isEnemyRestricted`) stays
+ * exhausted. Produces `ExhaustChanged`, then for an enemy `EnemyEngaged` or `DecisionRequested`.
  */
-export interface ReadyEnemy {
-  type: 'ReadyEnemy';
-  enemyId: InstanceId;
+export interface ReadyCard {
+  type: 'ReadyCard';
+  cardId: InstanceId;
 }
 
 /**
@@ -1349,7 +1349,7 @@ export interface HoldAgendaAdvance {
  * turn (the group ends every turn first, even one without actions). Produces
  * `PhaseChanged`, then per step `PhaseStepsChanged` and the events of the
  * step (`MoveTokens`, `CheckDoomThreshold`, `DrawCard`, `MoveHunters`,
- * `ActionsReset`, `ReadyEnemy`, `AdjustInvestigator`, `RoundEnded`).
+ * `ActionsReset`, `ReadyCard`, `AdjustInvestigator`, `RoundEnded`).
  */
 export interface NextPhase {
   type: 'NextPhase';
