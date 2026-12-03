@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>#1671 review tour</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+:root {
+  --bg: #fbfbf9; --fg: #1d1f21; --muted: #6b6f73; --line: #e6e5e0; --soft: #f2f1ec;
+  --accent: #2f5d8a; --accent-fg: #ffffff; --ask: #fdf4dc; --ask-fg: #3d3115; --code-bg: #ffffff;
+  --add-bg: #e9f5ec; --add-mark: #2e7d47; --del-bg: #fbecea; --del-mark: #b0413a; --hl: #fff3c4;
+  --tok-key: #8a3ffc; --tok-str: #2e7d47; --tok-com: #8c9196; --tok-type: #2f5d8a; --ok: #2e7d47;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --radius: 8px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191b; --fg: #e8e8e6; --muted: #9a9ea3; --line: #2b2e31; --soft: #202326;
+    --accent: #8ab4e0; --accent-fg: #10161c; --ask: #2b2617; --ask-fg: #f0e3bd; --code-bg: #1c1f22;
+    --add-bg: #1d2e23; --add-mark: #7cc596; --del-bg: #33201f; --del-mark: #e48a83; --hl: #3a3420;
+    --tok-key: #c4a1ff; --tok-str: #8fd0a4; --tok-com: #7c8288; --tok-type: #8ab4e0; --ok: #7cc596;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font-body); -webkit-font-smoothing: antialiased; }
+main {
+  max-width: 720px; margin: 0 auto; display: grid; gap: 40px;
+  padding: 0 max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left));
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+code { font-family: var(--font-code); font-size: .88em; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+nav {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-left))); padding: 10px max(16px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+}
+nav .number { font-size: 14px; font-weight: 600; color: var(--muted); }
+nav ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+nav ol a {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--muted); background: var(--soft); font-size: 13px; font-weight: 600; text-decoration: none;
+}
+nav ol a.question { background: var(--ask); color: var(--ask-fg); }
+nav ol a.on { background: var(--accent); color: var(--accent-fg); }
+header { display: grid; gap: 12px; padding-top: 28px; }
+.kicker { font-size: 13px; color: var(--muted); }
+h1 { font-size: 28px; line-height: 1.2; font-weight: 650; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+.lead { display: grid; gap: 6px; }
+.lead h2 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.lead p { font-size: 18px; margin: 0; max-width: 60ch; }
+.entry { display: grid; gap: 6px; padding-top: 24px; border-top: 1px solid var(--line); }
+.entry h2 { font-size: 22px; line-height: 1.3; font-weight: 600; margin: 0; }
+.entry h2 a { color: var(--fg); text-decoration: none; }
+.entry h3 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 10px 0 0; }
+.entry p, .entry ul { margin: 0; max-width: 60ch; }
+.entry ul { padding-left: 20px; }
+.entry .links { display: flex; gap: 18px; margin-top: 10px; font-weight: 600; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin: 0; }
+.questions { background: var(--ask); color: var(--ask-fg); border-radius: var(--radius); padding: 18px 20px; display: grid; gap: 14px; }
+.questions h2 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin: 0; opacity: .75; }
+.questions ol { margin: 0; padding-left: 20px; display: grid; gap: 12px; }
+.questions p { margin: 0; font-size: 17px; }
+.questions .about { font-size: 13px; opacity: .75; }
+.questions a { color: inherit; font-size: 14px; font-weight: 500; }
+section.evidence { display: grid; gap: 14px; scroll-margin-top: 64px; }
+.evidence h2 { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.evidence ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; }
+.evidence li { display: grid; gap: 8px; padding-left: 28px; position: relative; }
+.evidence li::before { content: "✓"; position: absolute; left: 4px; color: var(--accent); font-weight: 600; }
+.evidence li > p { margin: 0; max-width: 62ch; }
+.evidence .test { font-size: 14px; color: var(--muted); }
+.example { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); overflow-x: auto; font: 13px/1.5 var(--font-code); font-variant-ligatures: none; }
+.usage { display: grid; gap: 4px; }
+.usage .when { margin: 4px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.example code { background: none; padding: 0; font-size: inherit; }
+.stop { display: grid; gap: 14px; scroll-margin-top: 64px; }
+.stop > header { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; padding: 0; }
+.stop-number {
+  grid-row: span 2; align-self: start; margin-top: 2px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--accent); color: var(--accent-fg); font-size: 13px; font-weight: 600;
+}
+.stop h2 { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.tag { font-size: 12px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.stop > p { margin: 0; max-width: 62ch; }
+figure { display: grid; gap: 8px; margin: 0; }
+.toggle { display: flex; flex-wrap: wrap; gap: 4px; }
+.segments { display: inline-flex; background: var(--soft); border-radius: 999px; padding: 3px; }
+.toggle button { font: 500 13px var(--font-body); color: var(--muted); background: transparent; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / 12%); }
+.frame { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--soft); }
+.frame img { display: block; width: 100%; height: auto; }
+.frame.phone { max-width: 280px; margin-inline: auto; }
+.frame .missing { padding: 24px; text-align: center; color: var(--muted); font-size: 14px; }
+.code { border: 1px solid var(--line); border-radius: var(--radius); background: var(--code-bg); overflow: hidden; }
+.code > header {
+  display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 8px 12px;
+  border-bottom: 1px solid var(--line); background: var(--soft); font-size: 13px; color: var(--muted);
+}
+.code .file { color: var(--fg); font-family: var(--font-code); font-size: 12.5px; overflow-wrap: anywhere; }
+.code > header a { margin-left: auto; }
+.code pre code { display: block; padding: 0; background: none; font-size: inherit; }
+.code pre { margin: 0; padding: 6px 0; font: 12.5px/1.6 var(--font-code); font-variant-ligatures: none; }
+.line { display: grid; grid-template-columns: 3.2em 1.4em minmax(0, 1fr); }
+.line .number { color: var(--muted); text-align: right; padding-right: .6em; user-select: none; opacity: .6; }
+.line .mark { color: var(--muted); user-select: none; }
+.line .text { padding: 0 12px 0 2ch; text-indent: -2ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.line.added { background: var(--add-bg); } .line.added .mark { color: var(--add-mark); }
+.line.removed { background: var(--del-bg); } .line.removed .mark { color: var(--del-mark); }
+.line.highlighted { background: var(--hl); }
+.line.gap .text { color: var(--muted); font-family: var(--font-body); font-size: 12px; }
+.k { color: var(--tok-key); } .s { color: var(--tok-str); } .c { color: var(--tok-com); font-style: italic; } .t { color: var(--tok-type); }
+.done { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.done p { margin: 0; color: var(--muted); }
+.done a { background: var(--accent); color: var(--accent-fg); border-radius: 999px; padding: 9px 20px; text-decoration: none; font-weight: 600; font-size: 15px; }
+details { border-top: 1px solid var(--line); padding-top: 16px; }
+summary { cursor: pointer; font-size: 15px; font-weight: 600; }
+details ul { padding-left: 20px; margin: 12px 0 0; display: grid; gap: 6px; font-size: 15px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Tour"><span class="number">#1671</span><ol><li><a class="question" href="#questions" aria-label="Questions">?</a></li><li><a href="#stop-1" data-stop="stop-1">1</a></li><li><a href="#stop-2" data-stop="stop-2">2</a></li><li><a href="#stop-3" data-stop="stop-3">3</a></li><li><a class="evidence" href="#evidence" aria-label="How we know it works">✓</a></li></ol></nav>
+<header>
+<p class="kicker">feat(engine,web) · MH.7b · as of 36bbe15</p>
+<h1>Pick a card or an investigator at random</h1>
+<p class="meta"><span>3 stops</span><span>1 question</span><span>60 of 489 changed lines on the tour</span></p>
+</header>
+<section class="lead"><h2>The problem</h2><p>About 400 encounter cards pick something at random: a set-aside location, an investigator, a card in a pile. Players playing by hand had to roll a die off the app, so the pick was neither logged nor undoable.</p></section>
+<section class="lead"><h2>What changes</h2><p><code>PickAtRandom</code> names a set of cards or investigators, and the engine draws one with the seeded RNG. The pick is logged and stored as the game's last pick with a running number, so the screen shows the pick it asked for. In a pile, the pill picks among the cards of the chosen card's type and then selects the picked card, so the players put it where the card says. On the scenario card, the pill names a random active investigator.</p></section>
+<section class="questions" id="questions"><h2>Question for you</h2><ol><li><p>Should the pick narrow the set by itself (a location of a given trait, a card not yet in play)?</p><span class="about">Concerns <a href="#stop-2">stop 2</a>. Picked: No: the pile pill picks among cards of one type, which covers the common case. Narrowing is follow-up #1652..</span></li></ol><a href="https://github.com/macandy13/arkham-companion/pull/1671">Answer on GitHub →</a></section>
+<section class="stop" id="stop-1">
+<header><span class="stop-number">1</span><span class="tag">Engine</span><h2>One seeded pick from a set</h2></header>
+<p>Each id is checked and a duplicate counts once, so every card is equally likely. An empty set is refused. The RNG state moves on with the pick, so a replay picks the same card.</p>
+
+<div class="code"><header><span class="file">packages/engine/src/handle_random.ts</span><span>new file</span><a href="https://github.com/macandy13/arkham-companion/pull/1671/files#diff-28624129502fa1eeeda97e6195fdc6278b361792eb74137280fa601be248bc37R10-R25">Open in diff</a></header><pre><code><span class="line context"><span class="number">10</span><span class="mark"> </span><span class="text">/**</span></span><span class="line context"><span class="number">11</span><span class="mark"> </span><span class="text"><span class="c"> * `PickAtRandom`: one of the set, drawn with the state's RNG; an id named twice counts once, so</span></span></span><span class="line context"><span class="number">12</span><span class="mark"> </span><span class="text"><span class="c"> * each card or investigator is as likely as the others.</span></span></span><span class="line context"><span class="number">13</span><span class="mark"> </span><span class="text"><span class="c"> */</span></span></span><span class="line context"><span class="number">14</span><span class="mark"> </span><span class="text"><span class="k">export</span> <span class="k">function</span> handlePickAtRandom(state: <span class="t">GameState</span>, cmd: <span class="t">PickAtRandom</span>): <span class="t">PickedAtRandom</span>[] {</span></span><span class="line context"><span class="number">15</span><span class="mark"> </span><span class="text">  <span class="k">const</span> { among } = cmd;</span></span><span class="line context"><span class="number">16</span><span class="mark"> </span><span class="text">  <span class="k">const</span> candidates: <span class="t">RandomPick</span>[] =</span></span><span class="line context"><span class="number">17</span><span class="mark"> </span><span class="text">    <span class="s">'cards'</span> in among</span></span><span class="line context"><span class="number">18</span><span class="mark"> </span><span class="text">      ? unique(among.cards).map((card) =&gt; ({ card: requireCard(state.cards, card).id }))</span></span><span class="line context"><span class="number">19</span><span class="mark"> </span><span class="text">      : unique(among.investigators).map((id) =&gt; ({</span></span><span class="line context"><span class="number">20</span><span class="mark"> </span><span class="text">          investigator: requireInvestigator(state, id).id,</span></span><span class="line context"><span class="number">21</span><span class="mark"> </span><span class="text">        }));</span></span><span class="line context"><span class="number">22</span><span class="mark"> </span><span class="text">  <span class="k">if</span> (candidates.length === 0) <span class="k">throw</span> <span class="k">new</span> <span class="t">CommandRejected</span>({ code: <span class="s">'nothingToPick'</span> });</span></span><span class="line highlighted"><span class="number">23</span><span class="mark"> </span><span class="text">  <span class="k">const</span> [index, rngState] = nextInt(state.meta.rngState, candidates.length);</span></span><span class="line context"><span class="number">24</span><span class="mark"> </span><span class="text">  <span class="k">return</span> [{ <span class="k">type</span>: <span class="s">'PickedAtRandom'</span>, picked: candidates[index]!, rngState }];</span></span><span class="line context"><span class="number">25</span><span class="mark"> </span><span class="text">}</span></span></code></pre></div>
+</section>
+<section class="stop" id="stop-2">
+<header><span class="stop-number">2</span><span class="tag">UI</span><h2>The screen shows the pick it asked for</h2></header>
+<p>The hook remembers the pick count when it asked, and shows the game's last pick only once a newer one arrives. That way a pill never shows an older pick or one made elsewhere.</p>
+
+<div class="code"><header><span class="file">apps/web/src/screens/useRandomPick.ts</span><span>new file</span><a href="https://github.com/macandy13/arkham-companion/pull/1671/files#diff-0419e7b982441d3593d59c6377afd299b3609fe8936c6733321e640aa3ae06cdR11-R31">Open in diff</a></header><pre><code><span class="line context"><span class="number">11</span><span class="mark"> </span><span class="text"><span class="k">export</span> <span class="k">function</span> useRandomPick(board: <span class="t">BoardView</span>): {</span></span><span class="line context"><span class="number">12</span><span class="mark"> </span><span class="text">  pick: (among: <span class="t">RandomPickSet</span>) =&gt; <span class="k">void</span>;</span></span><span class="line context"><span class="number">13</span><span class="mark"> </span><span class="text">  picked: <span class="t">RandomPick</span> | <span class="k">undefined</span>;</span></span><span class="line context"><span class="number">14</span><span class="mark"> </span><span class="text">  <span class="c">/** Forgets the pick, as the players turn to another card. */</span></span></span><span class="line context"><span class="number">15</span><span class="mark"> </span><span class="text">  reset: () =&gt; <span class="k">void</span>;</span></span><span class="line context"><span class="number">16</span><span class="mark"> </span><span class="text">} {</span></span><span class="line context"><span class="number">17</span><span class="mark"> </span><span class="text">  <span class="k">const</span> { actions } = usePlay();</span></span><span class="line context"><span class="number">18</span><span class="mark"> </span><span class="text">  <span class="k">const</span> [askedAfter, setAskedAfter] = useState&lt;number&gt;();</span></span><span class="line context"><span class="number">19</span><span class="mark"> </span><span class="text">  <span class="k">const</span> last = board.lastRandomPick;</span></span><span class="line context"><span class="number">20</span><span class="mark"> </span><span class="text">  <span class="k">const</span> picked =</span></span><span class="line highlighted"><span class="number">21</span><span class="mark"> </span><span class="text">    askedAfter !== <span class="k">undefined</span> &amp;&amp; last !== <span class="k">undefined</span> &amp;&amp; last.sequence &gt; askedAfter</span></span><span class="line context"><span class="number">22</span><span class="mark"> </span><span class="text">      ? last.pick</span></span><span class="line context"><span class="number">23</span><span class="mark"> </span><span class="text">      : <span class="k">undefined</span>;</span></span><span class="line context"><span class="number">24</span><span class="mark"> </span><span class="text">  <span class="k">return</span> {</span></span><span class="line context"><span class="number">25</span><span class="mark"> </span><span class="text">    picked,</span></span><span class="line context"><span class="number">26</span><span class="mark"> </span><span class="text">    reset: () =&gt; setAskedAfter(<span class="k">undefined</span>),</span></span><span class="line context"><span class="number">27</span><span class="mark"> </span><span class="text">    pick: (among) =&gt; {</span></span><span class="line context"><span class="number">28</span><span class="mark"> </span><span class="text">      setAskedAfter(last?.sequence ?? 0);</span></span><span class="line context"><span class="number">29</span><span class="mark"> </span><span class="text">      <span class="k">void</span> actions.perform({ <span class="k">type</span>: <span class="s">'PickAtRandom'</span>, among });</span></span><span class="line context"><span class="number">30</span><span class="mark"> </span><span class="text">    },</span></span><span class="line context"><span class="number">31</span><span class="mark"> </span><span class="text">  };</span></span></code></pre></div>
+</section>
+<section class="stop" id="stop-3">
+<header><span class="stop-number">3</span><span class="tag">UI · encounter pile</span><h2>Pick one of the pile's locations at random</h2></header>
+<p>When a pile holds more than one card of the chosen card's type, a pill picks one of them. The row then selects the picked card and says it was picked at random.</p>
+
+<div class="code"><header><span class="file">apps/web/src/encounter/EncounterDialog.tsx</span><span>+35 −4</span><a href="https://github.com/macandy13/arkham-companion/pull/1671/files#diff-8d3ec3687146dab1b411146efe073ca4f9f5051b075dcd9db98afe5c87c5b7bcR140-R185">Open in diff</a></header><pre><code><span class="line added"><span class="number">140</span><span class="mark">+</span><span class="text">  <span class="k">const</span> random = useRandomPick(board);</span></span><span class="line context"><span class="number">141</span><span class="mark"> </span><span class="text">  <span class="k">const</span> [chosenId, setChosenId] = useState(cards[0]?.id);</span></span><span class="line removed"><span class="number">134</span><span class="mark">−</span><span class="text">  <span class="k">const</span> chosen = cards.find((card) =&gt; card.id === chosenId) ?? cards[0];</span></span><span class="line added"><span class="number">142</span><span class="mark">+</span><span class="text">  <span class="k">const</span> picked = random.picked &amp;&amp; <span class="s">'card'</span> in random.picked ? random.picked.card : <span class="k">undefined</span>;</span></span><span class="line added"><span class="number">143</span><span class="mark">+</span><span class="text">  <span class="k">const</span> chosen =</span></span><span class="line added"><span class="number">144</span><span class="mark">+</span><span class="text">    cards.find((card) =&gt; card.id === picked) ??</span></span><span class="line added"><span class="number">145</span><span class="mark">+</span><span class="text">    cards.find((card) =&gt; card.id === chosenId) ??</span></span><span class="line added"><span class="number">146</span><span class="mark">+</span><span class="text">    cards[0];</span></span><span class="line context"><span class="number">147</span><span class="mark"> </span><span class="text">  <span class="k">if</span> (chosen === <span class="k">undefined</span>) <span class="k">return</span> &lt;p&gt;{t(<span class="s">'encounter.empty'</span>)}&lt;/p&gt;;</span></span><span class="line added"><span class="number">148</span><span class="mark">+</span><span class="text">  <span class="k">const</span> sameType = cards.filter((card) =&gt; card.<span class="k">type</span> === chosen.<span class="k">type</span>);</span></span><span class="line context"><span class="number">149</span><span class="mark"> </span><span class="text">  <span class="k">return</span> (</span></span><span class="line context"><span class="number">150</span><span class="mark"> </span><span class="text">    &lt;&gt;</span></span><span class="line context"><span class="number">151</span><span class="mark"> </span><span class="text">      &lt;<span class="t">CardStrip</span></span></span><span class="line context"><span class="number">152</span><span class="mark"> </span><span class="text">        label={title}</span></span><span class="line context"><span class="number">153</span><span class="mark"> </span><span class="text">        shown={<span class="t">STRIP_CARDS_SHOWN</span>}</span></span><span class="line context"><span class="number">154</span><span class="mark"> </span><span class="text">        earlierLabel={t(<span class="s">'encounter.earlierCards'</span>)}</span></span><span class="line context"><span class="number">155</span><span class="mark"> </span><span class="text">        laterLabel={t(<span class="s">'encounter.laterCards'</span>)}</span></span><span class="line context"><span class="number">156</span><span class="mark"> </span><span class="text">      &gt;</span></span><span class="line context"><span class="number">157</span><span class="mark"> </span><span class="text">        {cards.map((card) =&gt; (</span></span><span class="line context"><span class="number">158</span><span class="mark"> </span><span class="text">          &lt;<span class="t">StripCard</span></span></span><span class="line context"><span class="number">159</span><span class="mark"> </span><span class="text">            key={card.id}</span></span><span class="line context"><span class="number">160</span><span class="mark"> </span><span class="text">            card={card}</span></span><span class="line context"><span class="number">161</span><span class="mark"> </span><span class="text">            chosen={card.id === chosen.id}</span></span><span class="line removed"><span class="number">149</span><span class="mark">−</span><span class="text">            onChoose={() =&gt; setChosenId(card.id)}</span></span><span class="line added"><span class="number">162</span><span class="mark">+</span><span class="text">            onChoose={() =&gt; {</span></span><span class="line added"><span class="number">163</span><span class="mark">+</span><span class="text">              setChosenId(card.id);</span></span><span class="line added"><span class="number">164</span><span class="mark">+</span><span class="text">              random.reset();</span></span><span class="line added"><span class="number">165</span><span class="mark">+</span><span class="text">            }}</span></span><span class="line context"><span class="number">166</span><span class="mark"> </span><span class="text">          /&gt;</span></span><span class="line context"><span class="number">167</span><span class="mark"> </span><span class="text">        ))}</span></span><span class="line context"><span class="number">168</span><span class="mark"> </span><span class="text">      &lt;/<span class="t">CardStrip</span>&gt;</span></span><span class="line context"><span class="number">169</span><span class="mark"> </span><span class="text">      &lt;section aria-label={chosen.name}&gt;</span></span><span class="line context"><span class="number">170</span><span class="mark"> </span><span class="text">        &lt;h3&gt;</span></span><span class="line context"><span class="number">171</span><span class="mark"> </span><span class="text">          {chosen.name}</span></span><span class="line context"><span class="number">172</span><span class="mark"> </span><span class="text">          {chosen.victory !== <span class="k">undefined</span> &amp;&amp; (</span></span><span class="line context"><span class="number">173</span><span class="mark"> </span><span class="text">            &lt;data value={chosen.victory}&gt;{t(<span class="s">'encounter.victory'</span>, { count: chosen.victory })}&lt;/data&gt;</span></span><span class="line context"><span class="number">174</span><span class="mark"> </span><span class="text">          )}</span></span><span class="line context"><span class="number">175</span><span class="mark"> </span><span class="text">        &lt;/h3&gt;</span></span><span class="line added"><span class="number">176</span><span class="mark">+</span><span class="text">        {chosen.id === picked &amp;&amp; &lt;p&gt;{t(<span class="s">'encounter.pickedAtRandom'</span>)}&lt;/p&gt;}</span></span><span class="line added"><span class="number">177</span><span class="mark">+</span><span class="text">        {sameType.length &gt; 1 &amp;&amp; (</span></span><span class="line added"><span class="number">178</span><span class="mark">+</span><span class="text">          &lt;button</span></span><span class="line added"><span class="number">179</span><span class="mark">+</span><span class="text">            <span class="k">type</span>=<span class="s">&quot;button&quot;</span></span></span><span class="line added"><span class="number">180</span><span class="mark">+</span><span class="text">            disabled={busy}</span></span><span class="line highlighted"><span class="number">181</span><span class="mark">+</span><span class="text">            onClick={() =&gt; random.pick({ cards: sameType.map((card) =&gt; card.id) })}</span></span><span class="line added"><span class="number">182</span><span class="mark">+</span><span class="text">          &gt;</span></span><span class="line added"><span class="number">183</span><span class="mark">+</span><span class="text">            {t(<span class="s">`encounter.pickAtRandom.${randomPickKind(chosen.type)}`</span>, { count: sameType.length })}</span></span><span class="line added"><span class="number">184</span><span class="mark">+</span><span class="text">          &lt;/button&gt;</span></span><span class="line added"><span class="number">185</span><span class="mark">+</span><span class="text">        )}</span></span></code></pre></div>
+</section>
+<section class="evidence" id="evidence"><h2>How we know it works</h2><ul><li><p>The pick comes only from the named set.</p><p class="test">Checked by <code>packages/engine/src/handle_random.test.ts › PickAtRandom › picks $what from the set only</code></p></li><li><p>The same state picks the same card, and the RNG moves on.</p><p class="test">Checked by <code>packages/engine/src/handle_random.test.ts › PickAtRandom › picks the same card when replayed from the same state, and moves the RNG on</code></p></li><li><p>A pile picks one of its set-aside locations and selects it.</p><p class="test">Checked by <code>apps/web/e2e/states/game_screen.spec.ts › a set-aside location picked at random and chosen in the pile</code></p></li><li><p>The scenario card names a random investigator.</p><p class="test">Checked by <code>apps/web/src/screens/RandomInvestigator.test.tsx › RandomInvestigator › picks Alder or Brook at random and names who it picked</code></p></li></ul></section>
+<section class="done"><p>That's the whole change.</p><a href="https://github.com/macandy13/arkham-companion/pull/1671/files">Review on GitHub</a></section>
+<details><summary>Not on the tour</summary><ul><li><code>PickedAtRandom</code> event, <code>GameMeta.lastRandomPick</code>, <code>BoardView.lastRandomPick</code></li><li>Rejection <code>nothingToPick</code> (play tester: never)</li><li>Game log line</li><li>i18n strings</li></ul></details>
+</main>
+<script>
+document.querySelectorAll('figure[data-variants]').forEach((figure) => {
+  const variants = JSON.parse(figure.dataset.variants);
+  const state = { when: 'after', device: variants[0].device };
+  const frame = figure.querySelector('.frame');
+  const show = () => {
+    const variant = variants.find((v) => v.device === state.device);
+    const src = variant[state.when];
+    frame.classList.toggle('phone', state.device === 'phone');
+    frame.innerHTML = src
+      ? '<img alt="' + state.device + ', ' + state.when + '" src="' + src + '">'
+      : '<p class="missing">' + (state.when === 'before' ? 'New in this PR' : 'Removed in this PR') + '</p>';
+    figure.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === state.when || b.value === state.device)));
+  };
+  figure.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    state[b.name] = b.value;
+    show();
+  }));
+  show();
+});
+const dots = [...document.querySelectorAll('nav a[data-stop]')];
+const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+  if (entry.isIntersecting) dots.forEach((d) => d.classList.toggle('on', d.dataset.stop === entry.target.id));
+}), { rootMargin: '-40% 0px -55% 0px' });
+document.querySelectorAll('.stop').forEach((stop) => seen.observe(stop));
+</script>
+</body>
+</html>
