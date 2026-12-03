@@ -39,7 +39,7 @@ interface GameState {
 }
 ```
 
-**Several agenda or act decks** (Black Stars Rise): `StageDeckState` holds the first deck's top card in `current` and each further deck's in `more`, keyed by `DeckNumber` (2–4). A further deck is its own zone, `{ kind: 'agendaDeck', number: 2 }` (`zoneKey` `agendaDeck:2`), and commands that act on a deck (`Advance`, `ResetDeck`) name it with `number`; absent means the first. `currentCardIds` lists the current card of every deck; the board view lists them as `agendas` and `acts` (`agenda` and `act` are the first). Each agenda's threshold counts `doomTowards`: all doom in play but that on the other current agendas.
+**Several agenda or act decks** (Black Stars Rise): `StageDeckState` holds the first deck's top card in `current` and each further deck's in `more`, keyed by `DeckNumber` (2–4). A further deck is its own zone, `{ kind: 'agendaDeck', number: 2 }` (`zoneKey` `agendaDeck:2`), and commands that act on a deck (`Advance`, `ResetDeck`) name it with `number`; absent means the first; an `Advance` that a further deck's own card asks for, without a number, advances that card's deck ("advance" on Threads of Fate's act 2 means its own deck). `currentCardIds` lists the current card of every deck; the board view lists them as `agendas` and `acts` (`agenda` and `act` are the first). Each agenda's threshold counts `doomTowards`: all doom in play but that on the other current agendas.
 
 ## Extension points
 

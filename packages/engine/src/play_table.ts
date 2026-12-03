@@ -16,7 +16,7 @@ import { describeDecision, optionNamed } from './describe_decision';
 import type { ChangeCause } from './change_cause';
 import type { Event } from './events';
 import { formatBoard } from './format_board';
-import { decisionId, type InvestigatorId } from './ids';
+import { decisionId, type InstanceId, type InvestigatorId } from './ids';
 import { checkInvariants } from './invariants';
 import { requireCard } from './lookup';
 import { advanceActionOf } from './card_actions';
@@ -545,13 +545,16 @@ export class PlayTable {
   /**
    * The investigator whose turn it is takes the current act's `advanceBySpendingClues` action:
    * the investigators pay its clues, each the clues listed with them (omitted, the turn's
-   * investigator pays what they can and the others the rest), and the act advances.
+   * investigator pays what they can and the others the rest), and the act advances. `actId`
+   * names the current act of a further act deck; omitted, it is the first deck's.
    */
-  spendCluesToAdvanceAct(spend?: ReadonlyArray<readonly [InvestigatorRef, number]>): void {
+  spendCluesToAdvanceAct(
+    spend?: ReadonlyArray<readonly [InvestigatorRef, number]>,
+    actId: InstanceId | undefined = this.current.act.current,
+  ): void {
     const turn = this.current.meta.turn?.investigatorId;
     if (turn === undefined)
       throw new TableError('no investigator turn to spend clues in', this.formatted());
-    const actId = this.current.act.current;
     const action =
       actId === undefined ? -1 : advanceActionOf(this.ctx, requireCard(this.current.cards, actId));
     if (actId === undefined || action < 0)

@@ -26,6 +26,13 @@ export interface ScenarioDefinition {
   agendaDeck: readonly CardCode[];
   /** Act codes, first act first. */
   actDeck: readonly CardCode[];
+  /**
+   * The agenda decks a scenario runs beside the first (Black Stars Rise's second one), deck 2's
+   * codes first, each first agenda first; their top cards are current too (`StageDeckState`).
+   */
+  furtherAgendaDecks?: readonly (readonly CardCode[])[];
+  /** The act decks a scenario runs beside the first, like `furtherAgendaDecks`. */
+  furtherActDecks?: readonly (readonly CardCode[])[];
   setup: readonly SetupStep[];
   /**
    * The scenario's skill test modifiers in code (a "-X" token value, a

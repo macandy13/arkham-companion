@@ -1305,6 +1305,17 @@ describe('two agenda decks and two act decks side by side', () => {
     expect(next.meta.resolution).toBe(resolutionId('R1'));
   });
 
+  it('advances the second act deck when its act asks for an advance, as "advance" on it means', () => {
+    const next = stateAfter(context, state, {
+      type: 'Advance',
+      deck: 'act',
+      source: { cardId: secondDeckAct, window: 'roundEnds' },
+    });
+
+    expect(next.act).toEqual({ current: act1 });
+    expect(next.cards[secondDeckAct]!.zone).toEqual({ kind: 'outOfGame' });
+  });
+
   it('offers only the second deck agenda2 to advance the second agenda deck to', () => {
     expect(boardView(context, state).advanceTargets('agenda', 2)).toEqual([
       expect.objectContaining({ id: secondDeckAgenda2, from: 'deck' }),
