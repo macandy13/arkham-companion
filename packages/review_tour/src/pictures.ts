@@ -42,3 +42,43 @@ export function pictureVariants(
   }
   return variants;
 }
+
+/** A golden's repo path → its name below the project directory, as a stop's `picture` names it. */
+function pictureName(path: string): string | undefined {
+  const project = PROJECTS.find(({ project }) => path.startsWith(`${GOLDEN_DIR}/${project}/`));
+  return project && path.slice(`${GOLDEN_DIR}/${project.project}/`.length);
+}
+
+/**
+ * The goldens the PR adds or changes that the tour names nowhere, each name once whatever devices
+ * have it: new screens first, then rewritten ones. The page shows them after the stops, so a
+ * changed screen reaches the reviewer even when no stop picked it.
+ */
+export function unnamedChangedPictures(
+  changedFiles: readonly string[],
+  baseFiles: ReadonlySet<string>,
+  named: ReadonlySet<string>,
+): string[] {
+  const names = [...new Set(changedFiles.map(pictureName))]
+    .filter((name): name is string => name !== undefined && !named.has(name))
+    .sort();
+  const isNew = (name: string) =>
+    PROJECTS.every(({ project }) => !baseFiles.has(`${GOLDEN_DIR}/${project}/${name}`));
+  return [...names.filter(isNew), ...names.filter((name) => !isNew(name))];
+}
+
+/**
+ * A golden's caption, read back from its name: Playwright names the file after the test's title
+ * with each run of other characters as a dash (`play_act.spec.ts/advance-the-act.png` →
+ * "play_act: advance the act"). A long title is cut in the middle and marked with a short hash
+ * (`--2e1b0-`), shown as an ellipsis.
+ */
+export function pictureCaption(name: string): string {
+  const spec = /([^/]+)\.spec\.ts\//.exec(name)?.[1];
+  const title = (name.split('/').at(-1) ?? name)
+    .replace(/\.png$/, '')
+    .replace(/--[0-9a-f]{5}-/, ' … ')
+    .replace(/-+/g, ' ')
+    .trim();
+  return spec ? `${spec}: ${title}` : title;
+}
