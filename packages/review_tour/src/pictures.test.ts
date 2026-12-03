@@ -63,6 +63,12 @@ describe('unnamedChangedPictures', () => {
     ]);
   });
 
+  it('lists a golden the PR removes', () => {
+    expect(unnamedChangedPictures([boardPhone], new Set([boardPhone]), new Set())).toEqual([
+      'shots/board.spec.ts/board.png',
+    ]);
+  });
+
   it('ignores changed files outside the golden projects', () => {
     const elsewhere = 'apps/web/e2e/__screenshots__/screencast/play.spec.ts/x.png';
 

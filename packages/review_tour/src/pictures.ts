@@ -50,7 +50,7 @@ function pictureName(path: string): string | undefined {
 }
 
 /**
- * The goldens the PR adds or changes that the tour names nowhere, each name once whatever devices
+ * The goldens the PR adds, rewrites or removes that the tour names nowhere, each name once whatever devices
  * have it: new screens first, then rewritten ones. The page shows them after the stops, so a
  * changed screen reaches the reviewer even when no stop picked it.
  */

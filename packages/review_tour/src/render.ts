@@ -17,7 +17,7 @@ export interface PageInput {
   readonly stops: readonly StopContent[];
   /** The goldens of each of `tour.evidence`, in the same order; empty for one without a picture. */
   readonly evidence: readonly (readonly StopPicture[])[];
-  /** The goldens the PR adds or changes that no stop or evidence names (`unnamedChangedPictures`). */
+  /** The goldens the PR adds, rewrites or removes that no stop or evidence names (`unnamedChangedPictures`). */
   readonly screens: readonly ChangedScreen[];
   /** Added plus removed lines of the whole PR and of the code the stops show, for the "70 of 482" line. */
   readonly changedLines: { readonly all: number; readonly onTour: number };
@@ -38,7 +38,7 @@ export interface StopPicture {
   readonly after?: string;
 }
 
-/** A golden the PR adds or changes, with its caption read from its name (`pictureCaption`). */
+/** A golden the PR adds, rewrites or removes, with its caption read from its name (`pictureCaption`). */
 export interface ChangedScreen {
   readonly caption: string;
   readonly pictures: readonly StopPicture[];
@@ -184,7 +184,7 @@ function renderScreens(screens: readonly ChangedScreen[]): string {
     more.length > 0
       ? `<details><summary>${plural(more.length, 'more screen')}</summary><ul>${more.join('')}</ul></details>`
       : '';
-  return `<section class="screens" id="screens"><h2>Screens this PR changes</h2><p>Goldens the PR adds or rewrites that no stop shows.</p><ul>${shown.join('')}</ul>${rest}</section>`;
+  return `<section class="screens" id="screens"><h2>Screens this PR changes</h2><p>Goldens the PR adds, rewrites or removes that no stop shows.</p><ul>${shown.join('')}</ul>${rest}</section>`;
 }
 
 /** Each claim with what shows it: the test that checks it, an example in code, a golden. */
