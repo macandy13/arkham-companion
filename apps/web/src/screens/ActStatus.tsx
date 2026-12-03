@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type ActAdvance, type ActView, advanceAct, type BoardView } from '@arkham/engine';
+import { type ActAdvance, type ActView, type BoardView } from '@arkham/engine';
 import { HeaderPile, type PileProps } from '../encounter/EncounterPiles';
 import { CardActions, cardActionsOn } from './ActionRow';
-import { ConfirmDialog } from './ConfirmDialog';
+import { useAdvanceByHand } from './AdvanceByHand';
 import { useCluePayment } from './CluePaymentDialog';
 import { Token } from './Token';
 import type { HeaderCardKind } from './useDetailView';
@@ -19,8 +19,9 @@ import { HeaderSlot, HeaderCard, BookDetails } from './HeaderSlot';
  * that advances itself once clues lie on it, the token counts those. A double tap opens the bubble
  * of the tokens on the act (`TokenBubble`): those clues, placed as card effects do, and any other
  * token a card puts there. Once cards lie beneath it, they are fanned at its corner
- * like the discard pile at the deck's (`HeaderPile`), and a tap opens them in the encounter dialog. Its full card also offers "Advance by hand", after a
- * confirmation, for an objective the engine leaves to the players.
+ * like the discard pile at the deck's (`HeaderPile`), and a tap opens them in the encounter dialog. Its full card also offers Advance in its Adjust group
+ * (`useAdvanceByHand`): to the next act, another one or back, for an objective the engine leaves
+ * to the players.
  */
 export function ActStatus({
   board,
@@ -36,8 +37,8 @@ export function ActStatus({
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
   const [zoomed, setZoomed] = useState(false);
-  const [confirming, setConfirming] = useState(false);
   const { dialog, pay } = useCluePayment(board);
+  const byHand = useAdvanceByHand(board, 'act');
   const { act } = board;
   if (!act) return null;
   // Advancing can raise a decision (act 3's question), and that dialog must be the only one open.
@@ -73,19 +74,6 @@ export function ActStatus({
         {t('header.advanceAct')}
       </button>
     );
-  // Every act has it, since an objective the engine leaves to the players can only be met by hand.
-  const byHandButton = (
-    <button
-      type="button"
-      disabled={busy}
-      onClick={() => {
-        close();
-        setConfirming(true);
-      }}
-    >
-      {t('header.advanceActByHand')}
-    </button>
-  );
   const tokenAndPlate = advance && (
     <>
       {clueToken}
@@ -115,7 +103,7 @@ export function ActStatus({
       {full && (
         <footer>
           {actionRow}
-          {byHandButton}
+          {byHand.group()}
         </footer>
       )}
       {zoomed && !full && (
@@ -137,25 +125,13 @@ export function ActStatus({
           advances={
             <>
               {advanceButton(close, true)}
-              {byHandButton}
+              {byHand.group(close)}
             </>
           }
           onClose={close}
         />
       )}
-      {confirming && (
-        <ConfirmDialog
-          title={t('header.advanceActByHandTitle', { act: act.name })}
-          confirmLabel={t('header.advanceActByHand')}
-          onConfirm={() => {
-            setConfirming(false);
-            void actions.perform(advanceAct());
-          }}
-          onCancel={() => setConfirming(false)}
-        >
-          <p>{t('header.advanceActByHandText')}</p>
-        </ConfirmDialog>
-      )}
+      {byHand.dialog}
       {dialog}
     </HeaderSlot>
   );

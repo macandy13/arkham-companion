@@ -140,7 +140,8 @@ export function HeaderCard({
  * - what it is as the kicker, its name as the title;
  * - its count on the page (`value`: the doom in play, the clues that count towards advancing);
  * - the card actions it offers the investigator whose turn it is;
- * - the act's advances (`advances`): Advance as the dialog's one primary, and "Advance by hand".
+ * - the advances (`advances`): the act's Advance as the dialog's one primary, and the Adjust
+ *   group's Advance pill (`useAdvanceByHand`) on both.
  * A card action keeps it open and shows the decision it raises in place of its page
  * (`useDecisionHost`); Advance closes it first, since the act it was about is gone. The card text
  * joins it once the card data has text.

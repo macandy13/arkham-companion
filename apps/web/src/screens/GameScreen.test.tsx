@@ -436,12 +436,69 @@ describe('GameScreen header', () => {
     fireEvent.click(button('Trapped'));
     const card = await screen.findByRole('dialog', { name: 'Trapped' });
 
-    fireEvent.click(within(card).getByRole('button', { name: 'Advance by hand' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'Advance Trapped by hand' }));
     const confirm = await screen.findByRole('alertdialog', { name: 'Advance Trapped by hand?' });
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Advance by hand' }));
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Advance' }));
 
     expect(await screen.findByText('The Barrier')).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: 'Trapped' })).toBeNull();
+  });
+
+  it('advances the agenda by hand from its full card, whose back asks the lead to decide', async () => {
+    await renderTheGathering('game-screen-agenda-by-hand-test');
+    fireEvent.click(button("What's Going On?!"));
+    const card = await screen.findByRole('dialog', { name: "What's Going On?!" });
+
+    fireEvent.click(
+      within(card).getByRole('button', { name: "Advance What's Going On?! by hand" }),
+    );
+    const confirm = await screen.findByRole('alertdialog', {
+      name: "Advance What's Going On?! by hand?",
+    });
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Advance' }));
+
+    expect(await screen.findByText('The lead investigator must decide')).toBeTruthy();
+  });
+
+  it('advances Trapped straight to What Have You Done?, act 3, from the menu of its Advance pill', async () => {
+    await renderTheGathering('game-screen-act-advance-to-test');
+    fireEvent.click(button('Trapped'));
+    const card = await screen.findByRole('dialog', { name: 'Trapped' });
+
+    fireEvent.click(within(card).getByRole('button', { name: 'Advance Trapped to…' }));
+    fireEvent.click(
+      within(card).getByRole('button', { name: 'Advance to What Have You Done? (3a)' }),
+    );
+    const confirm = await screen.findByRole('alertdialog', {
+      name: 'Advance Trapped to What Have You Done? (3a)?',
+    });
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Advance' }));
+
+    const act = screen.getByRole('region', { name: 'Act' });
+    expect(await within(act).findByText('What Have You Done?')).toBeTruthy();
+  });
+
+  it('resets the act deck from The Barrier back to Trapped', async () => {
+    await renderTheGathering('game-screen-act-reset-test');
+    fireEvent.click(button('Trapped'));
+    let card = await screen.findByRole('dialog', { name: 'Trapped' });
+    fireEvent.click(within(card).getByRole('button', { name: 'Advance Trapped by hand' }));
+    let confirm = await screen.findByRole('alertdialog', { name: 'Advance Trapped by hand?' });
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Advance' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'The Barrier' }));
+    card = await screen.findByRole('dialog', { name: 'The Barrier' });
+
+    fireEvent.click(within(card).getByRole('button', { name: 'Advance The Barrier to…' }));
+    fireEvent.click(
+      within(card).getByRole('button', { name: 'Reset the act deck to Trapped (1a)' }),
+    );
+    confirm = await screen.findByRole('alertdialog', {
+      name: 'Reset the act deck to Trapped (1a)?',
+    });
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Reset' }));
+
+    const act = screen.getByRole('region', { name: 'Act' });
+    expect(await within(act).findByText('Trapped')).toBeTruthy();
   });
 
   it('keeps the act when the players cancel advancing it by hand', async () => {
@@ -449,7 +506,7 @@ describe('GameScreen header', () => {
     fireEvent.click(button('Trapped'));
     const card = await screen.findByRole('dialog', { name: 'Trapped' });
 
-    fireEvent.click(within(card).getByRole('button', { name: 'Advance by hand' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'Advance Trapped by hand' }));
     const confirm = await screen.findByRole('alertdialog', { name: 'Advance Trapped by hand?' });
     fireEvent.click(within(confirm).getByRole('button', { name: 'Cancel' }));
 
