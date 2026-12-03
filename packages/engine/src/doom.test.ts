@@ -1031,14 +1031,61 @@ describe('advancing to a chosen card (Advance with to)', () => {
       .withInvestigator(alice, { locationId: hall })
       .start();
 
-    const next = stateAfter(clueContext, clueTable, {
+    const { events } = execute(clueContext, clueTable, {
       type: 'Advance',
       deck: 'agenda',
       to: agenda3,
     });
 
-    expect(next.cards[hall]!.tokens.clue).toBe(1);
-    expect(next.agenda.current).toBe(agenda3);
+    const clueOnHall = events.findIndex(
+      (event) => event.type === 'TokensChanged' && event.cardId === hall,
+    );
+    const agenda3Current = events.findIndex(
+      (event) => event.type === 'CurrentCardChanged' && event.cardId === agenda3,
+    );
+    expect(clueOnHall).toBeGreaterThan(-1);
+    expect(clueOnHall).toBeLessThan(agenda3Current);
+  });
+
+  it('resolves the back of the set-aside act 2b when "advance to act 2b" advances it in turn', () => {
+    const backAct = instanceId('back_act');
+    const { context: backContext, state: backTable } = aliceAlone
+      .withCard(
+        backAct,
+        blankAct('back_act', {
+          stage: { number: 2, variant: 'b' },
+          abilities: [whenAdvanced(placeCluesOn(onlyCopy(hallCard.code), 1))],
+        }),
+        { kind: 'setAside' },
+      )
+      .start();
+
+    const advanced = stateAfter(
+      backContext,
+      backTable,
+      { type: 'Advance', deck: 'act', to: backAct },
+      { type: 'Advance', deck: 'act', resolution: resolutionId('R1') },
+    );
+
+    expect(advanced.cards[hall]!.tokens.clue).toBe(1);
+    expect(advanced.meta.resolution).toBe(resolutionId('R1'));
+  });
+
+  it('advances agenda2, the last, to a set-aside agenda without asking for a resolution', () => {
+    const extraAgenda = instanceId('extra_agenda');
+    const { context: extraContext, state: extraTable } = aliceAlone
+      .withCard(extraAgenda, blankAgenda('extra_agenda', fixed(4)), { kind: 'setAside' })
+      .start();
+    const atAgenda2 = stateAfter(extraContext, extraTable, { type: 'Advance', deck: 'agenda' });
+
+    const next = stateAfter(extraContext, atAgenda2, {
+      type: 'Advance',
+      deck: 'agenda',
+      to: extraAgenda,
+    });
+
+    expect(next.agenda.current).toBe(extraAgenda);
+    expect(next.meta.ended).toBeUndefined();
   });
 
   it.each([
@@ -1149,7 +1196,7 @@ describe('resetting a deck (ResetDeck)', () => {
     expect(reset.cards[agenda2]!.tokens.doom).toBeUndefined();
   });
 
-  it('resets to the current agenda2 itself, keeping its doom (They Are Upon You!)', () => {
+  it('resets to the current agenda2 itself, keeping its doom', () => {
     const doomed = stateAfter(context, atAgenda2, placeDoomOnAgenda(2));
 
     const reset = stateAfter(context, doomed, { type: 'ResetDeck', deck: 'agenda', to: agenda2 });
