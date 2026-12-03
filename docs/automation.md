@@ -36,6 +36,15 @@ A PR is reviewed on a phone in about a minute from its review page: the problem 
 - The page is one HTML file with its pictures linked from `raw.githubusercontent.com` at the base and head commits. It goes to gh-pages under `review-tour/pr-<n>/`, which `deploy.yml` leaves alone, so it works once Pages has deployed.
 - A sticky comment links it with its size ("4 stops · 1 question · 2 more changed screens · 50 of 482 changed lines on the tour"). A description without a block removes page and comment; a malformed block (a misnamed field too, so a stop never loses its picture quietly), or a stop pointing at a missing line or golden, fails the check with the reason. Closing the PR removes the page.
 
+### Spotlight pictures
+
+A golden is taken as its test ends, so it often shows the result of a new control rather than the control (a flow that ends on the map after a swap), and a change checked only by a state test has no picture at all. Spotlight pictures show each changed behaviour once, before and after, on the tablet and the phone, without anyone choosing them (milestone MA, task MA.7 #1658). Code in `apps/web/scripts/spotlight/` and `apps/web/e2e/fixtures/spotlight.ts`.
+
+- **Behaviours by their texts.** Almost every new control or dialog brings a label, so the PR's behaviours are found by the English UI texts it adds or rewords (`cli.ts texts`: string literals on added lines of `src/i18n/en/` that the base's translations don't hold; placeholders match any text).
+- **After.** The `spotlight` and `spotlight-phone` Playwright projects run every flow and screen spec with `SPOTLIGHT_TEXTS` and `SPOTLIGHT_DIR` set. A watcher in the page marks each visible element whose text, label, title or placeholder matches a text not seen yet, and the fixture photographs the screen with those elements outlined just before the test's next action (or as it ends), writing a record of the test, the step and the texts next to the PNG. Playwright has no hook between actions, so the fixture wraps the action methods of frames (where locators and page shortcuts end), the mouse and the keyboard, once per worker; without the variables nothing is wrapped.
+- **One picture per behaviour.** `cli.ts pick` keeps the fewest tablet pictures that show every new text, the one showing the most unseen texts first, at most six: a control many tests reach is pictured once. Each pick's phone picture is the same test's first phone picture with one of its texts, or, for a flow the phone can't play yet, the phone picture of another test that shows most of them.
+- **Before.** `cli.ts replay` lists each picked test and step; the base branch runs those tests with `SPOTLIGHT_REPLAY` and photographs each at the same step. A test the base doesn't have yet has no before picture: the screen is new. `cli.ts behaviours` puts the pictures of each behaviour together.
+
 ### Merge gate
 
 The owner reviews only what they can judge without reading code: how the app looks and behaves on screen, and the automation itself. Everything else merges on the session's own review (milestone MA, #1481).
