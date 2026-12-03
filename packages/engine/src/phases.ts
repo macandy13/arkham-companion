@@ -15,7 +15,7 @@ import type {
 import { isEnemyOnTable } from './enemies';
 import { activeInvestigator, playerOrder } from './investigators';
 import { canDrawEncounter, encounterDraw } from './handle_encounter';
-import { cardsOfType } from './lookup';
+import { cardsInPlay } from './doom';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
 import type { DueAttack, GameState, Phase, PhaseStep, PhaseStepId } from './state';
@@ -65,8 +65,8 @@ type AttackStep = Extract<PhaseStep, { id: 'enemiesAttack' }>;
  * What running one phase step produces: its own events, then commands handled
  * as follow-ups. The step loop stops after a step that raised a decision, but
  * not inside it: a step's later commands still run after an earlier one raised
- * a decision (e.g. one `ReadyEnemy` asking whom to engage, then the next
- * `ReadyEnemy`). Step authors must keep that invariant: the commands of one
+ * a decision (e.g. one `ReadyCard` asking whom to engage, then the next
+ * `ReadyCard`). Step authors must keep that invariant: the commands of one
  * step must not depend on the answer to a decision raised by an earlier one;
  * split them into separate steps if they do.
  */
@@ -289,9 +289,9 @@ function stepCommands(
     case 'huntersMove':
       return [{ type: 'MoveHunters' }];
     case 'readyExhausted':
-      return cardsOfType(ctx, state, 'enemy')
-        .filter((card) => card.exhausted && isEnemyOnTable(card))
-        .map((card) => ({ type: 'ReadyEnemy', enemyId: card.id }));
+      return cardsInPlay(state)
+        .filter((card) => card.exhausted)
+        .map((card) => ({ type: 'ReadyCard', cardId: card.id }));
     case 'drawAndGain':
       // Every investigator draws, then every one gains. The draw is deferred to the players
       // (`CommandDeferred`), as they hold the decks; it still goes through the engine so the log

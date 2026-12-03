@@ -91,8 +91,8 @@ function aliceTurn(): BuiltGame {
   return {
     context,
     state: stateAfter(context, state, {
-      type: 'ExhaustEnemy',
-      enemyId: aliceGhoul,
+      type: 'ExhaustCard',
+      cardId: aliceGhoul,
     }),
   };
 }

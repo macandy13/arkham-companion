@@ -525,7 +525,7 @@ describe('Stop the Rite', () => {
       let state = stateAfter(
         context,
         started,
-        { type: 'ExhaustEnemy', enemyId: zealot },
+        { type: 'ExhaustCard', cardId: zealot },
         { type: 'EndTurn', investigatorId: alice },
       );
       const roundBefore = state.meta.round;

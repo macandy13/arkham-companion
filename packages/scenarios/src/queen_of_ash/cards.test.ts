@@ -344,7 +344,7 @@ describe('Queen of Ash card abilities', () => {
       const state = stateAfter(
         context,
         started,
-        { type: 'ExhaustEnemy', enemyId: exhaustedMagician },
+        { type: 'ExhaustCard', cardId: exhaustedMagician },
         { type: 'EndTurn', investigatorId: alice },
         { type: 'NextPhase' },
       );

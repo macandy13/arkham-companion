@@ -379,6 +379,8 @@ export interface CardFaceView {
   encounterSet?: EncounterSetCode;
   /** Its text box counts as blank until the turn ends (`isBlank`, Roald Ellsworth); absent otherwise. */
   blank?: true;
+  /** It is exhausted, turned sideways (`ExhaustCard`); absent while it is ready. */
+  exhausted?: true;
   /** The investigator whose deck the card came from (`CardInstance.owner`), a drawn weakness; absent for an encounter card. */
   owner?: InvestigatorId;
   /**
@@ -1391,6 +1393,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     ...(backImageSrc === undefined ? {} : { backImage: backImageSrc }),
     ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),
     ...(isBlank(state, card) ? { blank: true as const } : {}),
+    ...(card.exhausted ? { exhausted: true as const } : {}),
     ...(card.owner === undefined ? {} : { owner: card.owner }),
     ...listIfAny('hostChanges', hostChangesOf(ctx, state, card)),
   };

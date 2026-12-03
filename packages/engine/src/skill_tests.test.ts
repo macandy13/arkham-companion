@@ -655,7 +655,7 @@ describe('Evade', () => {
   it('only disengages an enemy that is already exhausted', () => {
     const { context, state } = aliceInStudy.withCard(ghoul, ghoulCard, engagedWith(alice)).start();
 
-    const asked = stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: ghoul }, evade);
+    const asked = stateAfter(context, state, { type: 'ExhaustCard', cardId: ghoul }, evade);
 
     const events = handle(context, asked, answer('evade:alice:ghoul', 'pass'));
 

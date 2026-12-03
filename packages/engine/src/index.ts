@@ -147,6 +147,7 @@ export {
 export { enemiesAt, enemiesMatching, type EnemyFilter, enemiesOnTable } from './enemies';
 export { CANCEL_REVELATION_OPTION, encounterDraw, isRevelationDecision } from './handle_encounter';
 export { doomInPlay, isInPlay } from './doom';
+export { exhausts } from './exhaustion';
 export { checkInvariants } from './invariants';
 export { PHASE_OF_STEP, PHASE_STEP_TITLES } from './phases';
 export { BASE_ACTIONS_PER_TURN } from './turns';
@@ -235,7 +236,7 @@ export {
   locationWith,
   locationWithMost,
   readySelf,
-  readyEnemy,
+  readyCard,
   healEnemy,
   disengageEnemy,
   dealDamageTo,
@@ -244,7 +245,7 @@ export {
   youCannotThisRound,
   loseResources,
   endYourTurn,
-  exhaustEnemy,
+  exhaustCard,
   defeatEnemy,
   enemyAttacks,
   engagesYou,

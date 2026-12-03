@@ -648,6 +648,11 @@ export const appTexts = {
     blank: 'Blank until the end of the turn',
     blankCaption: 'Blank',
     blanked: 'Its text box counts as blank until the end of the turn.',
+    exhaust: 'Exhaust',
+    exhaustCaption: 'Exhaust',
+    ready: 'Ready',
+    readyCaption: 'Ready',
+    exhausted: 'It is exhausted until it is readied, at the latest in the upkeep phase.',
   },
   moveTo: {
     caption: 'Move',

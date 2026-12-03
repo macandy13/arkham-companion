@@ -562,7 +562,7 @@ export interface SkillTestEnded {
  * Enemy `enemyId` is now engaged with the investigator (zone `engaged`),
  * from an unengaged position or another investigator. Drops decisions about
  * the enemy (the pending engagement question is answered). Produced by
- * `SpawnEnemy`, `DrawCard`, `EngageEnemy`, `ReadyEnemy`, `MoveHunters`
+ * `SpawnEnemy`, `DrawCard`, `EngageEnemy`, `ReadyCard`, `MoveHunters`
  * and `StartScenario` (enemies starting at a location with investigators).
  */
 export interface EnemyEngaged {
@@ -622,7 +622,7 @@ export interface EnemyDefeated {
   locationId: InstanceId;
 }
 
-/** A card was exhausted or readied. Produced by `ExhaustEnemy` and `ReadyEnemy`. */
+/** A card was exhausted or readied. Produced by `ExhaustCard` and `ReadyCard`. */
 export interface ExhaustChanged {
   type: 'ExhaustChanged';
   cardId: InstanceId;

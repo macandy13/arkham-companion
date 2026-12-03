@@ -2019,7 +2019,7 @@ describe('enemy actions', () => {
   ])('card effects: $name', ({ card, zone, exhausted, expected }) => {
     const { context, state } = studyWith(card, zone);
     const now = exhausted
-      ? stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: ghoul })
+      ? stateAfter(context, state, { type: 'ExhaustCard', cardId: ghoul })
       : state;
 
     expect(boardView(context, now).enemyCardEffects(ghoul)).toEqual(expected);

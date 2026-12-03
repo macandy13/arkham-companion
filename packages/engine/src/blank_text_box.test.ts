@@ -155,7 +155,7 @@ describe('BlankCard on an Elite enemy', () => {
         .withCardData(handcuffs)
         .withTurnOf(alice),
     );
-    table.play({ type: 'ExhaustEnemy', enemyId: ghoul });
+    table.play({ type: 'ExhaustCard', cardId: ghoul });
     table.play({ type: 'AttachPlayerCard', hostId: ghoul, code: handcuffs.code });
     return table;
   };
@@ -172,7 +172,7 @@ describe('BlankCard on an Elite enemy', () => {
     const table = eliteGhoulInHandcuffs();
 
     table.play(blankUntilTurnEnds(ghoul));
-    table.play({ type: 'ReadyEnemy', enemyId: ghoul });
+    table.play({ type: 'ReadyCard', cardId: ghoul });
 
     expect(table.state.cards[ghoul]?.exhausted).toBe(true);
   });
