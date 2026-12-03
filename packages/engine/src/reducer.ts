@@ -2,7 +2,6 @@ import { currentUse } from './usage_limits';
 import { attackPrompt } from './forced_attacks';
 import { withoutFirst, withoutKey } from '@arkham/util';
 import { sameEdge } from './board';
-import { isInPlay } from './doom';
 import {
   withoutRemindersEndingAt,
   withoutRemindersOn,
@@ -200,10 +199,7 @@ export function apply(state: GameState, event: Event): GameState {
       return {
         ...state,
         meta: {
-          ...withoutRemindersEndingAt(
-            withoutKey(withoutKey(state.meta, 'blankCards'), 'agendaAdvanceHeld'),
-            'phase',
-          ),
+          ...withoutRemindersEndingAt(withoutKey(state.meta, 'agendaAdvanceHeld'), 'phase'),
           phase: event.phase,
           round: event.round,
           steps: event.steps,
@@ -216,10 +212,7 @@ export function apply(state: GameState, event: Event): GameState {
         ...state,
         meta: {
           ...withoutRemindersEndingAt(
-            withoutKey(
-              withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
-              'blankCards',
-            ),
+            withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
             'round',
           ),
           turnsTaken: [],
@@ -240,11 +233,6 @@ export function apply(state: GameState, event: Event): GameState {
       return { ...state, meta: withReminderAdded(state.meta, event.reminder) };
     case 'ReminderRemoved':
       return { ...state, meta: withReminderRemoved(state.meta, event.reminderId) };
-    case 'CardBlanked':
-      return {
-        ...state,
-        meta: { ...state.meta, blankCards: [...(state.meta.blankCards ?? []), event.cardId] },
-      };
     case 'TurnStarted':
       return {
         ...state,
@@ -285,7 +273,7 @@ export function apply(state: GameState, event: Event): GameState {
       return endTurn(
         {
           ...state,
-          meta: withoutRemindersEndingAt(withoutKey(state.meta, 'blankCards'), 'turn'),
+          meta: withoutRemindersEndingAt(state.meta, 'turn'),
         },
         event.investigatorId,
       );
@@ -352,26 +340,7 @@ function applyDeckShuffled(state: GameState, e: DeckShuffled): GameState {
 }
 
 function applyCardMoved(state: GameState, e: CardMoved): GameState {
-  return withoutRemindersOnCardOutOfPlay(
-    withoutBlankOutOfPlay(moveCard(state, e.cardId, e.to, e.index), e.cardId),
-    e.cardId,
-  );
-}
-
-/**
- * RR "Leaves Play": the lasting effects on a card expire as it leaves play, so the card `cardId`,
- * once moved out of play, is no longer blank (`GameMeta.blankCards`).
- */
-function withoutBlankOutOfPlay(state: GameState, cardId: InstanceId): GameState {
-  const card = state.cards[cardId];
-  const blank = state.meta.blankCards;
-  if (!card || !blank?.includes(card.id) || isInPlay(state, card)) return state;
-  const left = blank.filter((id) => id !== card.id);
-  return {
-    ...state,
-    meta:
-      left.length > 0 ? { ...state.meta, blankCards: left } : withoutKey(state.meta, 'blankCards'),
-  };
+  return withoutRemindersOnCardOutOfPlay(moveCard(state, e.cardId, e.to, e.index), e.cardId);
 }
 
 /** Moves a card to `to` (position `index`, default the end); unknown cards leave the state as is. */
@@ -430,10 +399,7 @@ function applyEnemyDefeated(state: GameState, e: EnemyDefeated): GameState {
     exhausted: false,
     tokens: {},
   }));
-  return withoutRemindersOnCardOutOfPlay(
-    withoutBlankOutOfPlay(withoutDecisionsAbout(cleared, e.enemyId), e.enemyId),
-    e.enemyId,
-  );
+  return withoutRemindersOnCardOutOfPlay(withoutDecisionsAbout(cleared, e.enemyId), e.enemyId);
 }
 
 /** Replaces one card with `update(card)`; unknown cards leave the state as is. */

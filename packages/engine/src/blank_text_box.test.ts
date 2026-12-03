@@ -94,7 +94,7 @@ describe('BlankCard', () => {
 
     table.endTurn(alice);
 
-    expect(table.state.meta.blankCards).toBeUndefined();
+    expect(table.state.meta.reminders).toBeUndefined();
     expect(table.board.investigator(alice).horror).toBe(1);
     expect(table.board.investigator(alice).forbidden).toEqual({ clues: ['spend'] });
   });
@@ -134,7 +134,7 @@ describe('BlankCard', () => {
 
     table.play({ type: 'MoveCard', cardId: curse, to: encounterDeck });
 
-    expect(table.state.meta.blankCards).toBeUndefined();
+    expect(table.state.meta.reminders).toBeUndefined();
     expect(table.board.cardFace(curse).traits).toEqual([trait('Terror')]);
   });
 });
@@ -183,7 +183,7 @@ describe('BlankCard on an Elite enemy', () => {
 
     table.play({ type: 'DefeatEnemy', enemyId: ghoul });
 
-    expect(table.state.meta.blankCards).toBeUndefined();
+    expect(table.state.meta.reminders).toBeUndefined();
     expect(table.board.cardFace(ghoul).traits).toEqual([trait('Elite')]);
   });
 });

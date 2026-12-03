@@ -1,10 +1,10 @@
 import { withoutKey } from '@arkham/util';
-import type { AddReminder, RemoveReminder } from './commands';
+import type { AddReminder, BlankCard, RemoveReminder } from './commands';
 import { isInPlay } from './doom';
 import type { ReminderAdded, ReminderRemoved } from './events';
 import { reminderId, type InstanceId, type InvestigatorId, type ReminderId } from './ids';
 import { activeInvestigator } from './investigators';
-import { requireCard } from './lookup';
+import { isBlank, requireCard } from './lookup';
 import { CommandRejected } from './rejection';
 import type { GameMeta, GameState } from './state';
 
@@ -28,8 +28,16 @@ export interface Reminder {
   on: ReminderHolder;
   /** The card whose effect this is, when it is not the holder itself. */
   cause?: InstanceId;
-  /** A line copied from the card that caused it, or the few words a player typed. */
-  text: string;
+  /**
+   * A line copied from the card that caused it, or the few words a player typed. Absent only on a
+   * blank reminder, which the screen names itself.
+   */
+  text?: string;
+  /**
+   * The holding card's text box counts as blank while this lasts (`BlankCard`, read by
+   * `isBlank`): the one reminder the engine applies itself.
+   */
+  blank?: true;
   ends: ReminderEnd;
 }
 
@@ -135,7 +143,7 @@ export function handleAddReminder(state: GameState, cmd: AddReminder): ReminderA
     throw new CommandRejected({ code: 'noTurnToRemindOf' });
   const text = cmd.text.trim();
   if (text === '') throw new CommandRejected({ code: 'emptyReminder' });
-  const id = reminderId(`reminder_${(state.meta.remindersAdded ?? 0) + 1}`);
+  const id = nextReminderId(state);
   return [
     {
       type: 'ReminderAdded',
@@ -144,9 +152,36 @@ export function handleAddReminder(state: GameState, cmd: AddReminder): ReminderA
   ];
 }
 
+/** The ID of the next reminder, numbered after all those ever added (`GameMeta.remindersAdded`). */
+function nextReminderId(state: GameState): ReminderId {
+  return reminderId(`reminder_${(state.meta.remindersAdded ?? 0) + 1}`);
+}
+
+/**
+ * `BlankCard`: a blank reminder on a card in play until the turn ends; nothing for a card already
+ * blank. Outside a turn it lasts until the phase ends, as before reminders (`ENDS_WITH`).
+ */
+export function handleBlankCard(state: GameState, cmd: BlankCard): ReminderAdded[] {
+  const card = requireCard(state.cards, cmd.cardId);
+  if (!isInPlay(state, card)) throw new CommandRejected({ code: 'cardNotInPlay', cardId: card.id });
+  if (isBlank(state, card)) return [];
+  return [
+    {
+      type: 'ReminderAdded',
+      reminder: { id: nextReminderId(state), on: { card: card.id }, blank: true, ends: cmd.until },
+    },
+  ];
+}
+
 /** `RemoveReminder`: removes a reminder the players are done with; rejects one that is gone. */
 export function handleRemoveReminder(state: GameState, cmd: RemoveReminder): ReminderRemoved[] {
   const reminder = state.meta.reminders?.find(({ id }) => id === cmd.reminderId);
   if (!reminder) throw new CommandRejected({ code: 'unknownReminder', reminderId: cmd.reminderId });
-  return [{ type: 'ReminderRemoved', reminderId: reminder.id, text: reminder.text }];
+  return [
+    {
+      type: 'ReminderRemoved',
+      reminderId: reminder.id,
+      ...(reminder.text !== undefined && { text: reminder.text }),
+    },
+  ];
 }
