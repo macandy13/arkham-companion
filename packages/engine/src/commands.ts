@@ -288,20 +288,24 @@ export interface FlipCard {
 
 /**
  * Replaces a card in play with another version of it out of play, typically set aside ("replace it
- * with its Spectral version, all tokens and cards at the former location are now at the new
- * location"). The version takes the card's place with its tokens, whatever is attached to it or at
- * it, and the investigators in it, and the replaced card is out of play where the version was. A
- * location's version enters unrevealed. Card texts differ on the tokens (Carcosa's copies of Dim
- * Carcosa keep none, and the rules' own default for a swap leaves each card its tokens); the
- * players take off what the card says with the token controls. Produces two `CardCodeChanged`
- * (the two cards trade codes, so everything that refers to the card's place stays as it is), then
- * `CardFlipped` for a revealed location.
+ * with its Spectral version"). The version takes the card's place with whatever is attached to it
+ * or at it and the investigators in it, and the replaced card is out of play where the version
+ * was. A location's version enters unrevealed. Produces two `CardCodeChanged` (the two cards trade
+ * codes, so everything that refers to the card's place stays as it is), then `CardFlipped` for a
+ * revealed location and a `TokensChanged` per kind of token the replaced card leaves behind.
  */
 export interface SwapCard {
   type: 'SwapCard';
   cardId: InstanceId;
   /** The version out of play that takes `cardId`'s place. */
   versionId: InstanceId;
+  /**
+   * What happens to the replaced card's tokens. By the rules each card keeps its own (RR "Switch
+   * and Swap"), so they leave play with it, as Carcosa's copies of Dim Carcosa have it; `move` gives
+   * them to the version, as The Circle Undone's Spectral locations say ("all tokens and cards at
+   * the former location are now at the new location"). Default `leave`.
+   */
+  tokens?: 'leave' | 'move';
 }
 
 /**

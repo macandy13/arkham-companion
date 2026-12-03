@@ -154,7 +154,6 @@ describe('SwapCard', () => {
       code: cardCode('spectral_hall'),
       zone: { kind: 'location' },
       faceUp: false,
-      tokens: { clue: 1 },
     });
     expect(state.cards[villager]?.zone).toEqual(atLocation(hall));
     expect(state.cards[fog]?.zone).toEqual(attachedTo(hall));
@@ -163,13 +162,33 @@ describe('SwapCard', () => {
     expect(replay(events, initial)).toEqual(state);
   });
 
-  it('places the Spectral version’s own clues when it is revealed, beside those it kept', () => {
+  it.each([
+    {
+      name: 'leaves the hall’s clue with the hall, as each card keeps its tokens',
+      tokens: undefined,
+      clues: undefined,
+    },
+    { name: 'gives the hall’s clue to the Spectral version with `move`', tokens: 'move', clues: 1 },
+  ] as const)('$name', ({ tokens, clues }) => {
+    const { context, state } = table.start();
+
+    const next = stateAfter(context, state, {
+      type: 'SwapCard',
+      cardId: hall,
+      versionId: spectralHall,
+      ...(tokens === undefined ? {} : { tokens }),
+    });
+
+    expect(next.cards[hall]?.tokens.clue).toBe(clues);
+  });
+
+  it('places the Spectral version’s own clues when it is revealed, beside those it was given', () => {
     const { context, state } = table.start();
 
     const next = stateAfter(
       context,
       state,
-      { type: 'SwapCard', cardId: hall, versionId: spectralHall },
+      { type: 'SwapCard', cardId: hall, versionId: spectralHall, tokens: 'move' },
       { type: 'RevealLocation', locationId: hall },
     );
 
@@ -235,6 +254,27 @@ describe('a card that changes', () => {
 
     table.play({ type: 'SwapCard', cardId: hall, versionId: spectralHall });
     table.play({ type: 'RevealLocation', locationId: hall });
+    table.useCardAction(alice, hall);
+
+    expect(table.board.investigator(alice).horror).toBe(2);
+  });
+
+  it('offers the action of the card on its back afresh, though alice used the front’s', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          hall,
+          blankLocation('day_hall', { actions: [scareOncePerGame], back: cardCode('night_hall') }),
+          { revealed: true },
+        )
+        .withCardData(blankLocation('night_hall', { actions: [scareOncePerGame] }))
+        .withInvestigator(alice, { locationId: hall }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.useCardAction(alice, hall);
+
+    table.play({ type: 'FlipCard', cardId: hall });
     table.useCardAction(alice, hall);
 
     expect(table.board.investigator(alice).horror).toBe(2);
