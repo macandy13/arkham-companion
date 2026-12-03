@@ -7,10 +7,18 @@ import type { StopPicture } from './render.ts';
  * (`apps/web/scripts/spotlight/cli.ts publish`), and the page shows them ahead of the stops.
  */
 export interface SpotlightBehaviour {
-  /** The new texts that mark it, as written in the translations (`{{placeholders}}` and all). */
+  /**
+   * The new texts that mark it, as written in the translations (`{{placeholders}}` and all);
+   * none for a change only the goldens show.
+   */
   readonly texts: readonly string[];
   /** The test that reached it, `play_act.spec.ts › advance the act`. */
   readonly test: string;
+  /**
+   * For a change no new text marks: how many rewritten goldens show it
+   * (`apps/web/scripts/spotlight/golden_groups.ts`), pictured by the test's golden.
+   */
+  readonly goldens?: number;
   /** Its pictures, as `StopPicture`s whose URLs are relative to the page. */
   readonly pictures: readonly StopPicture[];
 }
@@ -40,6 +48,10 @@ function readBehaviour(json: unknown, path: string): SpotlightBehaviour {
     throw new Error(`${path}.texts must be a list of strings`);
   }
   if (typeof item.test !== 'string') throw new Error(`${path}.test must be a string`);
+  const goldens = item.goldens;
+  if (goldens !== undefined && (typeof goldens !== 'number' || !Number.isInteger(goldens))) {
+    throw new Error(`${path}.goldens must be a whole number`);
+  }
   const pictures = (['tablet', 'phone'] as const).flatMap((device): StopPicture[] => {
     const before = picture(item[device], 'before', `${path}.${device}`);
     const after = picture(item[device], 'after', `${path}.${device}`);
@@ -54,7 +66,7 @@ function readBehaviour(json: unknown, path: string): SpotlightBehaviour {
       },
     ];
   });
-  return { texts, test: item.test, pictures };
+  return { texts, test: item.test, ...(goldens !== undefined && { goldens }), pictures };
 }
 
 function picture(json: unknown, when: 'before' | 'after', path: string): string | undefined {

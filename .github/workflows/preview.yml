@@ -92,14 +92,13 @@ jobs:
           TESTS: ${{ steps.pick.outputs.grep }}
           SPOTLIGHT_REPLAY: ${{ env.SPOTLIGHT }}/head/replay.json
           SPOTLIGHT_DIR: ${{ env.SPOTLIGHT }}/base
-      - if: steps.texts.outputs.count != '0'
-        working-directory: apps/web
+      # Also without new texts: the changes the goldens show are grouped and pictured too.
+      - working-directory: apps/web
         continue-on-error: true
         run: node scripts/spotlight/cli.ts publish "$SPOTLIGHT/head" "$SPOTLIGHT/base" "$HEAD_SHA" "$SPOTLIGHT/out"
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      # Without new texts, or when a step above failed, the folder is emptied, so an earlier
-      # push's pictures never stay. Pushes are retried onto the latest gh-pages, since previews and
+      # When a step above failed, the folder is emptied, so an earlier push's pictures never stay. Pushes are retried onto the latest gh-pages, since previews and
       # review pages push there too.
       - name: Publish to gh-pages
         if: ${{ !cancelled() }}

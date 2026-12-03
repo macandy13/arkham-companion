@@ -16,10 +16,19 @@
  * <base-dir> those of the base branch's replay.
  */
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { PNG } from 'pngjs';
 import { join } from 'node:path';
 // The file itself, not `@arkham/util` (see spotlight.ts).
 import { escapeRegExp } from '../../../../packages/util/src/string.ts';
+import { goldenCaption, GROUP_LIMIT, groupChanges } from './golden_groups.ts';
 import {
   behaviours,
   newUiTexts,
@@ -32,16 +41,22 @@ import {
 const [command, ...args] = process.argv.slice(2);
 
 function records(dir: string): SpotlightRecord[] {
+  if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((file) => file.endsWith('.json') && !['picks.json', 'replay.json'].includes(file))
     .map((file) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as SpotlightRecord);
 }
 
-const picks = (dir: string) =>
-  JSON.parse(readFileSync(join(dir, 'picks.json'), 'utf8')) as SpotlightRecord[];
+/** None when the PR brought no new texts, so `pick` never ran. */
+const picks = (dir: string): SpotlightRecord[] =>
+  existsSync(join(dir, 'picks.json'))
+    ? (JSON.parse(readFileSync(join(dir, 'picks.json'), 'utf8')) as SpotlightRecord[])
+    : [];
+
+const git = (...gitArgs: string[]) =>
+  execFileSync('git', gitArgs, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
 function texts(base: string, head: string): unknown {
-  const git = (...gitArgs: string[]) => execFileSync('git', gitArgs, { encoding: 'utf8' });
   const diff = git('diff', '--no-renames', base, head, '--', 'src/i18n/en/');
   const before = git('ls-tree', '--name-only', base, 'src/i18n/en/')
     .split('\n')
@@ -71,10 +86,66 @@ function replay(dir: string): string {
   return titles.map((title) => escapeRegExp(title)).join('|');
 }
 
+/** Where the goldens live below `apps/web`, one folder per Playwright project. */
+const GOLDENS = 'e2e/__screenshots__';
+
+/**
+ * The changes the goldens show (`groupChanges`) that no new text marks: each group of rewritten
+ * goldens once, pictured by its first golden on the desktop (a shot, else a flow's tablet
+ * picture) and the phone, before from the base commit, after from the head's checkout.
+ */
+function goldenChanges(base: string, out: string) {
+  const changed = git(
+    'diff',
+    '--no-renames',
+    '--diff-filter=M',
+    '--name-only',
+    '-z',
+    base,
+    'HEAD',
+    '--',
+    GOLDENS,
+  )
+    .split('\0')
+    .filter(Boolean);
+  const show = (commit: string, path: string) =>
+    execFileSync('git', ['show', `${commit}:${path}`], { maxBuffer: 64 * 1024 * 1024 });
+  const read = (commit: string, path: string) => PNG.sync.read(show(commit, path));
+  const desktop = changed.flatMap((path) => {
+    const name = /\/(?:screenshot|flow-picture)\/(.+)$/.exec(path)?.[1];
+    return name ? [{ name, path }] : [];
+  });
+  const groups = groupChanges(
+    desktop.map(({ name, path }) => ({
+      name,
+      before: read(base, path),
+      after: read('HEAD', path),
+    })),
+  );
+  const copy = (path: string | undefined, when: 'before' | 'after') => {
+    if (path === undefined) return undefined;
+    const file = `${when}-golden-${path.replace(/^.*__screenshots__\//, '').replace(/[^\w.-]+/g, '_')}`;
+    writeFileSync(join(out, file), show(when === 'before' ? base : 'HEAD', path));
+    return file;
+  };
+  return groups.slice(0, GROUP_LIMIT).map((names) => {
+    const name = names[0] ?? '';
+    const tablet = desktop.find((golden) => golden.name === name)?.path;
+    const phone = changed.find((path) => path.endsWith(`/screenshot-phone/${name}`));
+    return {
+      texts: [],
+      test: goldenCaption(name),
+      goldens: names.length,
+      tablet: { before: copy(tablet, 'before'), after: copy(tablet, 'after') },
+      phone: { before: copy(phone, 'before'), after: copy(phone, 'after') },
+    };
+  });
+}
+
 /**
  * The pictures under `after-` and `before-` names, since the PR's run and the base's name the
  * same test and step alike, and `behaviours.json` with the head commit, so the review page shows
- * them only for the push they were taken of.
+ * them only for the push they were taken of. Run from `apps/web` in the merge commit's checkout.
  */
 function publish(dir: string, baseDir: string, head: string, out: string): void {
   mkdirSync(out, { recursive: true });
@@ -91,7 +162,7 @@ function publish(dir: string, baseDir: string, head: string, out: string): void 
   }));
   writeFileSync(
     join(out, 'behaviours.json'),
-    JSON.stringify({ head, behaviours: published }, null, 2),
+    JSON.stringify({ head, behaviours: [...published, ...goldenChanges('HEAD^1', out)] }, null, 2),
   );
 }
 
