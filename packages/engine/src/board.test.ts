@@ -423,7 +423,7 @@ describe('RemoveLocation', () => {
       restrictions: [{ cannot: 'enemiesMoveInto', of: 'self' }],
     });
 
-    it('carries the rat engaged with alice into the hall, as it follows her move', () => {
+    it('carries the rat engaged with alice into the hall, as it cannot stay in the removed study', () => {
       const { context, state } = newGame()
         .withLocation(study, studyCard, { revealed: true })
         .withLocation(hall, barricadedHall, { revealed: true })

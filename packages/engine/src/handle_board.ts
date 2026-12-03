@@ -108,11 +108,12 @@ export function handlePutLocationIntoPlay(
 /**
  * `RemoveLocation`: each active investigator at the location moves to `moveTo` as a card effect
  * moves them (`investigatorMoveEvents`, ignoring connections: an unrevealed destination is
- * revealed, engaged enemies come along even where a card keeps enemies out, as they follow the
- * investigator's move rather than move themselves: our ruling), without paying its cost to enter,
+ * revealed, engaged enemies come along even where a card keeps enemies out, since they can't stay
+ * behind as the Barricade FAQ has them do once their location leaves play: our ruling), without paying its cost to enter,
  * as the removal is a mandatory instruction (RR "Additional Costs"). Then each unengaged enemy
- * there is placed at `moveTo`, so neither is left at no location (RR "Being at No Location"); an
- * enemy a card keeps out of `moveTo` (Barricade) could go nowhere, so the whole command is refused
+ * there is placed at `moveTo`, so neither is left at no location (RR "Being at No Location"); such
+ * an enemy moves in on its own, so a card that keeps it out of `moveTo` (Barricade) leaves it
+ * nowhere to go, and the whole command is refused
  * and the players pick another place. Every other card at the location (a story asset) is
  * discarded, as each card that removes a location says. Then the location leaves play as any card
  * does (RR "Leaves Play"): its attachments are discarded and its tokens returned. Engagement waits

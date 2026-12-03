@@ -18,8 +18,8 @@ import type { GameState } from './state';
  * behind an engaged enemy a card keeps out (Barricade FAQ) unless `carryEngaged`, and reveals the
  * destination the same way. See `handleMoveInvestigator` for the rules. `carryEngaged` is for a
  * removed location: the enemies engaged with its investigators come along whatever keeps enemies
- * out, as that is the investigator's move, not the enemy's (our ruling), and staying behind would
- * leave them at no location.
+ * out, as the Barricade FAQ's remedy, staying behind, is impossible once that location leaves play
+ * (our ruling).
  */
 export function investigatorMoveEvents(
   ctx: EngineContext,
