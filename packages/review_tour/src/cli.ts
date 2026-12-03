@@ -163,13 +163,13 @@ const page = {
 if (values.check) {
   const changedGolden = (picture: string) =>
     [...changedGoldens].some((path) => path.endsWith(`/${picture}`));
-  const check = pictureCheck(
-    uiFiles(changedFiles),
+  const check = pictureCheck({
+    changedUi: uiFiles(changedFiles),
     tour,
-    page.spotlight,
+    spotlight: page.spotlight,
     changedGolden,
-    values['preview-done'],
-  );
+    previewDone: values['preview-done'],
+  });
   writeFileSync(values.check, JSON.stringify(check));
 }
 mkdirSync(values.out, { recursive: true });

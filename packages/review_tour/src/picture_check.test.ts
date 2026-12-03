@@ -42,53 +42,46 @@ describe('pictureCheck', () => {
   const rewritten = (picture: string) => picture === 'play_act.spec.ts/advance.png';
   const untouched = () => false;
 
+  /** A UI change, after the preview, with no picture: each row changes what it names. */
+  const done = {
+    changedUi: ui,
+    tour: plainTour,
+    spotlight: [],
+    changedGolden: untouched,
+    previewDone: true,
+  };
+
   it.each([
-    ['passes a PR without UI changes', [], plainTour, [], rewritten, false, 'success'],
-    ['passes a spotlight picture', ui, plainTour, [advanceMenu], untouched, false, 'success'],
+    ['passes a PR without UI changes', { ...done, changedUi: [] }, 'success'],
+    ['passes a spotlight picture', { ...done, spotlight: [advanceMenu] }, 'success'],
     [
       'passes a golden the tour names that the PR rewrites',
-      ui,
-      tourWithGolden,
-      [],
-      rewritten,
-      false,
+      { ...done, tour: tourWithGolden, changedGolden: rewritten },
       'success',
     ],
     [
       'fails a golden the tour names that the PR leaves alone',
-      ui,
-      tourWithGolden,
-      [],
-      untouched,
-      true,
+      { ...done, tour: tourWithGolden },
       'failure',
     ],
     [
       'passes a tour that says why there is no picture',
-      ui,
-      tourWithReason,
-      [],
-      untouched,
-      false,
+      { ...done, tour: tourWithReason },
       'success',
     ],
-    ['waits for the preview', ui, plainTour, 'pending', untouched, false, 'pending'],
+    ['waits for the preview', { ...done, spotlight: 'pending', previewDone: false }, 'pending'],
     [
       'fails once the preview is done without pictures',
-      ui,
-      plainTour,
-      'pending',
-      untouched,
-      true,
+      { ...done, spotlight: 'pending' },
       'failure',
     ],
-    ['fails a UI change without any picture', ui, plainTour, [], untouched, false, 'failure'],
-  ] as const)('%s', (_case, changed, tour, spotlight, changedGolden, previewDone, state) => {
-    expect(pictureCheck(changed, tour, spotlight, changedGolden, previewDone).state).toBe(state);
+    ['fails a UI change without any picture', done, 'failure'],
+  ] as const)('%s', (_case, input, state) => {
+    expect(pictureCheck(input).state).toBe(state);
   });
 
   it('says how to fix a failure', () => {
-    expect(pictureCheck(ui, plainTour, [], untouched, true).description).toBe(
+    expect(pictureCheck(done).description).toBe(
       '1 UI file changes but no picture shows it: add a shot or flow that reaches it, or noPicture in the tour',
     );
   });

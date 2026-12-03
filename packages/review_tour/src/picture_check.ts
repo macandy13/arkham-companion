@@ -27,13 +27,20 @@ export function uiFiles(changedFiles: readonly string[]): string[] {
  * whose tour says why there is none. Waits while the preview is still taking this push's
  * pictures; once it is done (`previewDone`) and took none, or otherwise, fails.
  */
-export function pictureCheck(
-  changedUi: readonly string[],
-  tour: Tour | undefined,
-  spotlight: readonly SpotlightBehaviour[] | 'pending' | undefined,
-  changedGolden: (picture: string) => boolean,
-  previewDone: boolean,
-): PictureCheck {
+export function pictureCheck({
+  changedUi,
+  tour,
+  spotlight,
+  changedGolden,
+  previewDone,
+}: {
+  readonly changedUi: readonly string[];
+  readonly tour: Tour | undefined;
+  readonly spotlight: readonly SpotlightBehaviour[] | 'pending' | undefined;
+  /** Whether the PR adds or rewrites the golden of that name on some device. */
+  readonly changedGolden: (picture: string) => boolean;
+  readonly previewDone: boolean;
+}): PictureCheck {
   if (changedUi.length === 0) return { state: 'success', description: 'No UI change' };
   if (tour?.noPicture !== undefined) {
     return { state: 'success', description: cut(`No picture: ${tour.noPicture}`) };
