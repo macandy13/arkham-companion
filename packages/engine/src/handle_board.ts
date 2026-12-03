@@ -113,10 +113,10 @@ export function handlePutLocationIntoPlay(
  * "Additional Costs"). Then each enemy still there is placed at `moveTo`, so neither is left at no
  * location (RR "Being at No Location"); an enemy a card keeps out of `moveTo` (Barricade) has
  * nowhere to go and is discarded with the location's other cards (our ruling). Every other card
- * at the location (a story asset) is
- * discarded, as each card that removes a location says. Then the location leaves play as any card
- * does (RR "Leaves Play"): its attachments are discarded and its tokens returned. Engagement waits
- * until everything has moved, so each enemy engages by the rules once.
+ * at the location (a story asset) is discarded, as each card that removes a location says. Then
+ * the location leaves play as any card does (RR "Leaves Play"): its attachments are discarded and
+ * its tokens returned. Engagement waits until everything has moved, so each enemy engages by the
+ * rules once.
  */
 export function handleRemoveLocation(
   ctx: EngineContext,

@@ -88,7 +88,8 @@
     Test: [`packages/engine/src/board.test.ts › RemoveLocation › refuses to move alice into a parlor that prints "You cannot move into the parlor"`](../../packages/engine/src/board.test.ts#L404)
     Test: [`packages/engine/src/board.test.ts › RemoveLocation › into a hall a card keeps enemies out of, as Barricade does › moves alice to the hall and discards the rat engaged with her, as it has nowhere to go`](../../packages/engine/src/board.test.ts#L426)
     Test: [`packages/engine/src/board.test.ts › RemoveLocation › into a hall a card keeps enemies out of, as Barricade does › discards the ghoul alone in the study, as it has nowhere to go`](../../packages/engine/src/board.test.ts#L440)
+    Test: [`packages/engine/src/board.test.ts › RemoveLocation › into a hall a card keeps enemies out of, as Barricade does › discards the rat alice leaves behind with bob, once bob has moved to the hall too`](../../packages/engine/src/board.test.ts#L453)
   - What stands at the removed location can't be handed to that same location: a move never ends where it started ([Move](https://arkhamdb.com/rules#Move)).
-    Test: [`packages/engine/src/board.test.ts › RemoveLocation › rejects $name`](../../packages/engine/src/board.test.ts#L482)
+    Test: [`packages/engine/src/board.test.ts › RemoveLocation › rejects $name`](../../packages/engine/src/board.test.ts#L497)
   - A defeated or resigned investigator has left the scenario and stands nowhere ([Elimination](https://arkhamdb.com/rules#Elimination)).
     Test: [`packages/engine/src/invariants.test.ts › the invariants of an investigator › hold for a defeated investigator, who stands nowhere in the game any more`](../../packages/engine/src/invariants.test.ts#L41)

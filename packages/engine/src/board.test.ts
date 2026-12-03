@@ -450,6 +450,21 @@ describe('RemoveLocation', () => {
       expect(after.cards[ghoul]?.zone).toEqual({ kind: 'encounterDiscard' });
     });
 
+    it('discards the rat alice leaves behind with bob, once bob has moved to the hall too', () => {
+      const { context, state } = newGame()
+        .withLocation(study, studyCard, { revealed: true })
+        .withLocation(hall, barricadedHall, { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withInvestigator(bob, { locationId: study })
+        .withCard(rat, blankEnemy('rat'), engagedWith(alice))
+        .start();
+
+      const after = stateAfter(context, state, removeStudyToHall);
+
+      expect(after.investigators.find(({ id }) => id === bob)?.locationId).toBe(hall);
+      expect(after.cards[rat]?.zone).toEqual({ kind: 'encounterDiscard' });
+    });
+
     it('moves alice alone when no enemy is in the study', () => {
       const { context, state } = newGame()
         .withLocation(study, studyCard, { revealed: true })
