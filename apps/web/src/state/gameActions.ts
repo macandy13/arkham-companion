@@ -167,9 +167,9 @@ export interface GameActions {
   /**
    * The investigator whose turn it is takes the act's spend-clues action: the investigators spend
    * the clues listed with them (omitted, that investigator pays what they can and the others the
-   * rest) and the act advances.
+   * rest) and the act advances. `actId` names a further act deck's act; omitted, the first deck's.
    */
-  advanceAct(spend?: readonly ClueSpend[]): Promise<void>;
+  advanceAct(spend?: readonly ClueSpend[], actId?: InstanceId): Promise<void>;
   /** The players carry out `effects` from card text, in order, as one step. */
   perform(...effects: readonly PlayerEffect[]): Promise<void>;
   /** The players fix a mistake with `adjustments`, in order, as one step (`ManualAdjust`). */
@@ -267,10 +267,11 @@ export function gameActions(
         if (!asked) throw new CommandRejected({ code: 'noPendingDecision' });
         resolve(table, asked, then.option, then.counts);
       }),
-    advanceAct: (spend) =>
+    advanceAct: (spend, actId) =>
       play((table) =>
         table.spendCluesToAdvanceAct(
           spend?.map(({ investigator, clues }) => [investigator, clues]),
+          actId,
         ),
       ),
     perform: (...effects) =>

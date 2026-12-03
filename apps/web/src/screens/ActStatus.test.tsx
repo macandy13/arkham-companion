@@ -38,6 +38,7 @@ describe('ActStatus', () => {
       <PlayingOn table={table}>
         <ActStatus
           board={table.board}
+          act={table.board.act!}
           full={false}
           piles={{ board: table.board, onPutIntoPlay: () => {} }}
           onOpen={undefined}
@@ -57,5 +58,45 @@ describe('ActStatus', () => {
     );
 
     await expect.poll(() => table.board.act?.clues).toBe(1);
+  });
+
+  it('advances the second act deck by hand from its full card, leaving first_act current', async () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withAct(instanceId('first_act'), blankAct('first_act'))
+        .withAct(instanceId('second_deck_act1'), blankAct('second_deck_act1'), 2)
+        .withAct(
+          instanceId('second_deck_act2'),
+          blankAct('second_deck_act2', { stage: { number: 2 } }),
+          2,
+        )
+        .withInvestigator(alder, { locationId: study }),
+    );
+    const secondDeckAct = table.board.acts[1]!;
+    render(
+      <PlayingOn table={table}>
+        <ActStatus
+          board={table.board}
+          act={secondDeckAct}
+          full={false}
+          piles={{ board: table.board, onPutIntoPlay: () => {} }}
+          onOpen={undefined}
+        />
+      </PlayingOn>,
+    );
+    const slot = screen.getByRole('region', { name: 'Act · deck 2' });
+
+    fireEvent.click(within(slot).getByRole('button', { name: 'second_deck_act1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Advance second_deck_act1 by hand' }));
+    fireEvent.click(
+      within(
+        await screen.findByRole('alertdialog', { name: 'Advance second_deck_act1 by hand?' }),
+      ).getByRole('button', { name: 'Advance' }),
+    );
+
+    await expect
+      .poll(() => table.board.acts.map(({ name }) => name))
+      .toEqual(['first_act', 'second_deck_act2']);
   });
 });

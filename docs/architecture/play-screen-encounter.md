@@ -25,6 +25,8 @@ A tap on the agenda or act (or its name, a button for the keyboard) opens it on 
 - the act's Advance as the dialog's one brass primary.
 
 A card action keeps it open and shows the decision it raises in its place (`useDecisionHost`). Advance closes it first, since the act it was about is gone. On a phone the header cards open the detail view instead, as before.
+A scenario that runs several agenda or act decks side by side (Black Stars Rise) shows each deck's current card in its own place, from `BoardView.agendas` and `acts`, the further decks labelled with their number ("Agenda · deck 2"). Each place reads its own card: the agenda's token shows the doom its threshold counts (`AgendaView.doomCounted`, all doom in play but that on another deck's agenda), the act's advance spends clues for that act (`GameActions.advanceAct` with its id), and the Advance pill names the deck's number in every command it sends. The cards next to or beneath the deck lie beside the first deck's card. On a header wide enough to hold the chaos bag and token pool apart, the cards shrink (`--layout-header-card-height-crowded`) so the longer row still fits. The places are keyed by deck, so a card's open dialog outlives its advance.
+
 In the phone's [detail view](play-screen.md#detail-view) the agenda and act are shown full instead (`GameHeader` `full`): their card actions sit under them and a tap opens no dialog.
 
 The act's Advance button takes its spend-clues action for the investigator whose turn it is (`GameActions.advanceAct`), so it waits for a turn and enough clues.

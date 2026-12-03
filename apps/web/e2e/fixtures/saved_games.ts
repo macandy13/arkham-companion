@@ -317,6 +317,30 @@ export function twoMapsExport(title: string): Buffer {
 }
 
 /**
+ * An export file of a solo game titled `title` of The Gathering laid out with two agenda decks and
+ * two act decks side by side, as Black Stars Rise lays out its agendas: They're Getting Out! tops
+ * a second agenda deck and What Have You Done? a second act deck. No scenario of ours has two
+ * decks yet, so The Gathering's own cards stand in.
+ */
+export function twoDecksExport(title: string): Buffer {
+  const codes = GATHERING_CODES;
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(theGatheringCards, [investigatorCardStats(roland)]),
+      scenario: {
+        ...theGathering,
+        agendaDeck: [codes.whatsGoingOn, codes.riseOfTheGhouls],
+        furtherAgendaDecks: [[codes.theyreGettingOut]],
+        actDeck: [codes.trapped, codes.theBarrier],
+        furtherActDecks: [[codes.whatHaveYouDone]],
+      },
+    },
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 3 },
+  );
+  return exportOf(title, table, 'two_decks');
+}
+
+/**
  * Like `houseOpenedExport`, but Roland Banks spends their last action investigating the Hallway and the
  * players have not reported the test yet, so the screen opens with the decision dialog asking
  * for its result.

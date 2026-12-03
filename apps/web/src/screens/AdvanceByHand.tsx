@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AdvanceTarget, BoardView, StageDeck } from '@arkham/engine';
+import type { AdvanceTarget, BoardView, CardName, DeckNumber, StageDeck } from '@arkham/engine';
 import { assertNever } from '@arkham/util';
 import type { PlayerEffect } from '../state/gameActions';
 import { ActionGroup } from './ActionRow';
@@ -22,16 +22,19 @@ type Pending =
  * confirmation first, since one tap changes which card the scenario is at. The state lives in the
  * header card rather than the pill, as the card's full view closes when one is picked and the
  * confirmation must outlive it: `group(onPick)` is the Adjust group, `dialog` the confirmation.
+ * `current` is the deck's current card, with the `number` of a further deck (Black Stars Rise's
+ * second agenda deck), which every command it sends names.
  */
 export function useAdvanceByHand(
   board: BoardView,
   deck: StageDeck,
+  current: { readonly name: CardName; readonly number?: DeckNumber | undefined },
 ): { group: (onPick?: () => void) => ReactNode; dialog: ReactNode } {
   const { t } = useTranslation();
   const { actions, busy } = usePlay();
   const [pending, setPending] = useState<Pending | undefined>();
-  const current = deck === 'agenda' ? board.agenda : board.act;
-  if (!current) return { group: () => null, dialog: null };
+  const { number } = current;
+  const ref = number === undefined ? { deck } : { deck, number };
   const targetName = (target: AdvanceTarget) =>
     target.stage === undefined
       ? target.name
@@ -50,14 +53,14 @@ export function useAdvanceByHand(
       },
     });
     const ways = [
-      ...board.advanceTargets(deck).map((target) =>
+      ...board.advanceTargets(deck, number).map((target) =>
         way(`to:${target.id}`, t('advanceByHand.to', { card: targetName(target) }), {
           kind: 'to',
           target,
         }),
       ),
       ...board
-        .resetTargets(deck)
+        .resetTargets(deck, number)
         .map((target) =>
           way(
             `reset:${target.id}`,
@@ -83,11 +86,11 @@ export function useAdvanceByHand(
   const effect = (chosen: Pending): PlayerEffect => {
     switch (chosen.kind) {
       case 'next':
-        return { type: 'Advance', deck };
+        return { type: 'Advance', ...ref };
       case 'to':
-        return { type: 'Advance', deck, to: chosen.target.id };
+        return { type: 'Advance', ...ref, to: chosen.target.id };
       case 'reset':
-        return { type: 'ResetDeck', deck, to: chosen.target.id };
+        return { type: 'ResetDeck', ...ref, to: chosen.target.id };
       default:
         return assertNever(chosen);
     }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type BoardView } from '@arkham/engine';
+import { type AgendaView, type BoardView } from '@arkham/engine';
 import { HeaderPile, type PileProps } from '../encounter/EncounterPiles';
 import { CardActions, cardActionsOn } from './ActionRow';
 import { Token } from './Token';
@@ -9,31 +9,34 @@ import { HeaderSlot, HeaderCard, BookDetails } from './HeaderSlot';
 import { useAdvanceByHand } from './AdvanceByHand';
 
 /**
- * The current agenda as a landscape card (`data-card`, styled like the map's card faces): its
- * name and a big doom token with the doom its threshold counts (all doom in play, `doomInPlay`); a
+ * The current `agenda` of one agenda deck as a landscape card (`data-card`, styled like the map's
+ * card faces): its name and a big doom token with the doom its threshold counts
+ * (`AgendaView.doomCounted`: all doom in play, but that on another deck's agenda); a
  * double tap opens the bubble of the tokens on the agenda itself (`TokenBubble`): its doom, which
  * card effects place, and any other token a card puts there, which the card also shows.
  * It takes doom dropped on it: from the token pool (`TokenPool`), or moved off a location. The
  * cards in play next to the agenda deck (Tough Crowd) are fanned beside it (`HeaderPile`). Its
  * full card offers Advance in its Adjust group (`useAdvanceByHand`): to the next agenda, another
- * one or back, as a card says.
+ * one or back, as a card says. A further agenda deck (Black Stars Rise) names its number in the
+ * label; the cards next to the agenda deck lie beside the first deck's agenda.
  */
 export function AgendaStatus({
   board,
+  agenda,
   full,
   piles,
   onOpen,
 }: {
   board: BoardView;
+  agenda: AgendaView;
   full: boolean;
   piles: PileProps;
   onOpen: ((card: HeaderCardKind) => void) | undefined;
 }) {
   const { t } = useTranslation();
   const [zoomed, setZoomed] = useState(false);
-  const byHand = useAdvanceByHand(board, 'agenda');
-  const { agenda } = board;
-  if (!agenda) return null;
+  const byHand = useAdvanceByHand(board, 'agenda', agenda);
+  const doom = agenda.doomCounted;
   const close = () => setZoomed(false);
   const offered = cardActionsOn(board, agenda.id);
   const actionRow = offered.length > 0 && (
@@ -42,17 +45,26 @@ export function AgendaStatus({
   const doomToken = (
     <Token
       kind="doom"
-      count={board.doomInPlay}
+      count={doom}
       threshold={agenda.threshold}
       label={
         agenda.threshold === undefined
-          ? t('header.doom', { doom: board.doomInPlay })
-          : t('header.doomOf', { doom: board.doomInPlay, threshold: agenda.threshold })
+          ? t('header.doom', { doom })
+          : t('header.doomOf', { doom, threshold: agenda.threshold })
       }
     />
   );
   return (
-    <HeaderSlot label={t('header.agenda')} card="agenda" holder={agenda.id} onOpen={onOpen}>
+    <HeaderSlot
+      label={
+        agenda.number === undefined
+          ? t('header.agenda')
+          : t('header.agendaDeck', { number: agenda.number })
+      }
+      card="agenda"
+      holder={agenda.id}
+      onOpen={onOpen}
+    >
       <HeaderCard
         kind="agenda"
         name={agenda.name}
@@ -64,7 +76,9 @@ export function AgendaStatus({
       >
         {doomToken}
       </HeaderCard>
-      {board.encounter.nextToAgenda.length > 0 && <HeaderPile pile="nextToAgenda" {...piles} />}
+      {agenda.number === undefined && board.encounter.nextToAgenda.length > 0 && (
+        <HeaderPile pile="nextToAgenda" {...piles} />
+      )}
       {full && (
         <footer>
           {actionRow}
@@ -80,7 +94,7 @@ export function AgendaStatus({
           token={doomToken}
           value={{
             name: t('header.doomName'),
-            count: board.doomInPlay,
+            count: doom,
             ...(agenda.threshold === undefined ? {} : { threshold: agenda.threshold }),
           }}
           advances={byHand.group(close)}
