@@ -39,6 +39,7 @@ export const appTexts = {
     spawned: '{{enemy}} erscheint in {{location}}',
     enemyMoved: '{{enemy}} bewegt sich nach {{location}}',
     revealed: '{{card}} wird aufgedeckt',
+    becomes: 'Eine Karte wird zu {{card}}',
     tokensPlaced: '{{amount}} auf {{card}}',
     tokensRemoved: '{{amount}} von {{card}} entfernt',
     chaosBag: {
@@ -239,10 +240,6 @@ export const appTexts = {
     nextToAct_other: 'Neben dem Aktdeck, {{count}} Karten',
     nextToAgenda_one: 'Neben dem Agendadeck, {{count}} Karte',
     nextToAgenda_other: 'Neben dem Agendadeck, {{count}} Karten',
-    advanceActByHand: 'Von Hand vorrücken',
-    advanceActByHandTitle: '{{act}} von Hand vorrücken?',
-    advanceActByHandText:
-      'Für ein Ziel, das die App euch überlässt: Der Akt wird umgedreht und seine Rückseite abgehandelt, als hättet ihr es erreicht.',
     endScenario: 'Szenario beenden',
     endScenarioTitle: 'Mit welcher Auflösung soll das Szenario enden?',
     endScenarioText:
@@ -665,6 +662,44 @@ export const appTexts = {
     blank: 'Bis zum Ende des Zuges leer',
     blankCaption: 'Leer',
     blanked: 'Ihr Textkasten gilt bis zum Ende des Zuges als leer.',
+  },
+  cardSides: {
+    turnOverCaption: 'Umdrehen',
+    turnOver: '{{card}} umdrehen',
+    swapCaption: 'Tauschen',
+    swapWays: '{{card}} tauschen gegen…',
+    swapFor: {
+      leave: 'Tauschen gegen beiseitegelegte(n) {{version}}',
+      move: 'Tauschen gegen beiseitegelegte(n) {{version}}, Marker mitnehmen',
+    },
+    versionWithTraits: '{{name}} · {{traits}}',
+    versionNumbered: '{{name}} {{place}}',
+  },
+  advanceByHand: {
+    caption: 'Vorrücken',
+    ways: '{{card}} vorrücken zu …',
+    next: '{{card}} von Hand vorrücken',
+    to: 'Vorrücken zu {{card}}',
+    reset: {
+      agenda: 'Agendadeck zurücksetzen auf {{card}}',
+      act: 'Szenendeck zurücksetzen auf {{card}}',
+    },
+    staged: '{{name}} ({{stage}})',
+    nextTitle: '{{card}} von Hand vorrücken?',
+    toTitle: '{{card}} zu {{target}} vorrücken?',
+    resetTitle: {
+      agenda: 'Agendadeck auf {{target}} zurücksetzen?',
+      act: 'Szenendeck auf {{target}} zurücksetzen?',
+    },
+    confirm: 'Vorrücken',
+    resetConfirm: 'Zurücksetzen',
+    text: {
+      agenda:
+        'Wie eine Karte es sagt oder für Verderben, das die App nicht gezählt hat: Die Agenda wird umgedreht, alles Verderben im Spiel entfernt und ihre Rückseite abgehandelt.',
+      act: 'Für ein Ziel, das die App euch überlässt: Die Szene wird umgedreht und ihre Rückseite abgehandelt, als hättet ihr es erreicht.',
+    },
+    resetText:
+      'Wie eine Karte es sagt: Das Deck kehrt zu dieser Karte zurück, wie es war. Nichts wird umgedreht und kein Verderben entfernt.',
   },
   moveTo: {
     caption: 'Bewegen',

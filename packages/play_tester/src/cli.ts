@@ -16,6 +16,11 @@
  *                                        findings or not
  *   pnpm playtest --replay <record>      replays a record's steps on today's engine and stops at
  *                                        its failing step
+ *   pnpm playtest --baseline claude      plays realistic runs unchecked with the Claude player
+ *                                        (`--model <id>`, required; needs ANTHROPIC_API_KEY)
+ *                                        or `bot` and prints how many it won; `--scenario <id>`
+ *                                        keeps that scenario's runs. Run by hand, never nightly:
+ *                                        each of Claude's picks is an API call
  *
  * Exits with 1 when a game fails a check (or a replayed record still fails), so a script can stop.
  */
@@ -24,6 +29,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import Anthropic from '@anthropic-ai/sdk';
+import { formatBaseline, playBaseline, type BaselineGame, type BaselinePlayer } from './baseline';
+import { claudeChooser, type ClaudeUsage } from './claude_player';
 import { checkRun } from './play_run';
 import { nightlyFindings, nightlySummary, type WrittenRecord } from './nightly';
 import {
@@ -53,13 +61,26 @@ const { values } = parseArgs({
     style: { type: 'string' },
     findings: { type: 'string' },
     nightly: { type: 'boolean', default: false },
+    baseline: { type: 'string' },
+    model: { type: 'string' },
+    scenario: { type: 'string' },
   },
 });
+
+/** The baseline players `--baseline` takes. */
+const BASELINE_PLAYERS: readonly BaselinePlayer[] = ['claude', 'bot'];
+
+/** Runs drawn per baseline game asked for, so a `--scenario` filter still leaves enough. */
+const BASELINE_DRAWS = 20;
+
+/** Baseline games played at once: enough to overlap Claude's answers, few enough for rate limits. */
+const BASELINE_PARALLEL = 4;
 
 // pnpm runs the script in the package; a path the caller typed is relative to where they were.
 const callerDirectory = process.env.INIT_CWD ?? process.cwd();
 
-process.exitCode = values.replay === undefined ? playGames() : replayRecord(values.replay);
+if (values.baseline !== undefined) await playBaselines(values.baseline);
+else process.exitCode = values.replay === undefined ? playGames() : replayRecord(values.replay);
 
 function playGames(): number {
   const games = Number(values.games);
@@ -92,6 +113,43 @@ function playGames(): number {
     writeFileSync(join(out, 'findings.json'), JSON.stringify(findings, undefined, 2));
   }
   return written.length === 0 ? 0 : 1;
+}
+
+/**
+ * Plays `--games` realistic runs (of `--scenario` only, when named) with the baseline player
+ * named, a few at a time as the Claude player mostly waits for its answers, and prints the wins.
+ */
+async function playBaselines(named: string): Promise<void> {
+  const player = BASELINE_PLAYERS.find((name) => name === named);
+  if (!player)
+    throw new Error(`no baseline player ${named}; the players are ${BASELINE_PLAYERS.join(', ')}`);
+  const games = Number(values.games);
+  const runs = runsFrom(Number(values.seed), games * BASELINE_DRAWS, ['realistic'])
+    .filter(({ scenario }) => values.scenario === undefined || scenario === values.scenario)
+    .slice(0, games);
+  // The model is named on each run rather than defaulted, so the code never pins one that ages.
+  const model = values.model;
+  if (player === 'claude' && model === undefined)
+    throw new Error('the Claude baseline needs --model <id>');
+  const usage: ClaudeUsage = { calls: 0, inputTokens: 0, outputTokens: 0, failures: 0 };
+  const choose =
+    player === 'claude' && model !== undefined
+      ? claudeChooser(new Anthropic(), model, usage)
+      : undefined;
+  const played: BaselineGame[] = [];
+  const next = async (): Promise<void> => {
+    for (let run = runs.shift(); run; run = runs.shift()) {
+      const game = await playBaseline(run, player, choose);
+      console.log(`${run.scenario} ${run.difficulty} ${run.seats.join(', ')}: ${game.end}`);
+      played.push(game);
+    }
+  };
+  await Promise.all(Array.from({ length: BASELINE_PARALLEL }, next));
+  console.log(`Baseline of ${player === 'claude' ? model : 'the bot'}\n${formatBaseline(played)}`);
+  if (player === 'claude')
+    console.log(
+      `Claude calls: ${usage.calls} (${usage.failures} failed), tokens in ${usage.inputTokens}, out ${usage.outputTokens}`,
+    );
 }
 
 /** Writes `record` to `out` with its app export and report beside it; prints the report's path. */

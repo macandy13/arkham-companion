@@ -14,6 +14,7 @@ import {
 import { ActionButton, ActionGroup, CardActions, cardActionsOn } from '../screens/ActionRow';
 import { SplitAction } from '../screens/SplitAction';
 import { MoveToAction } from '../screens/MoveToAction';
+import { CardSideActions } from '../screens/CardSideActions';
 import { AttachedCards } from '../screens/AttachedCards';
 import { DetailsDialog, useDecisionHost } from '../screens/DetailsDialog';
 import { useBackCloses } from '../screens/useBackCloses';
@@ -37,7 +38,7 @@ import { usePlay } from '../screens/PlayContext';
  * with it (one pill whose menu names each investigator elsewhere, Ethereal Slip), defeat it,
  * and put it elsewhere with the Move to… pill every card has (`MoveToAction`): the discard pile,
  * the encounter deck, aside, the victory display, out of the game or beneath the act or agenda
- * (Smoke and Mirrors' interrogated suspects).
+ * (Smoke and Mirrors' interrogated suspects), and turn it over or swap it (`CardSideActions`).
  * Each button shows a short word and is named in full ("Fight · 1 action"). Fight, evade and
  * engage keep it open and show the decisions they raise in place of its page
  * (`useDecisionHost`: the test's result, an attack of opportunity), with the enemy still beside
@@ -235,6 +236,7 @@ export function EnemyDetails({
             onClick={step(() => actions.perform(defeatEnemy(enemy.id)), 'close')}
           />
           <MoveToAction board={board} card={board.cardFace(enemy.id)} onDone={close} />
+          <CardSideActions board={board} card={board.cardFace(enemy.id)} onDone={close} />
         </ActionGroup>
       </footer>
     </DetailsDialog>

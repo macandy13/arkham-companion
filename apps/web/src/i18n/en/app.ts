@@ -39,6 +39,7 @@ export const appTexts = {
     spawned: '{{enemy}} spawns at {{location}}',
     enemyMoved: '{{enemy}} moves to {{location}}',
     revealed: '{{card}} is revealed',
+    becomes: 'A card turns into {{card}}',
     tokensPlaced: '{{amount}} on {{card}}',
     tokensRemoved: '{{amount}} removed from {{card}}',
     chaosBag: {
@@ -236,10 +237,6 @@ export const appTexts = {
     nextToAct_other: 'Next to the act deck, {{count}} cards',
     nextToAgenda_one: 'Next to the agenda deck, {{count}} card',
     nextToAgenda_other: 'Next to the agenda deck, {{count}} cards',
-    advanceActByHand: 'Advance by hand',
-    advanceActByHandTitle: 'Advance {{act}} by hand?',
-    advanceActByHandText:
-      'For an objective the app leaves to you: the act turns over and its reverse side resolves as if you had met it.',
     endScenario: 'End the scenario',
     endScenarioTitle: 'End the scenario with which resolution?',
     endScenarioText:
@@ -653,6 +650,44 @@ export const appTexts = {
     blank: 'Blank until the end of the turn',
     blankCaption: 'Blank',
     blanked: 'Its text box counts as blank until the end of the turn.',
+  },
+  cardSides: {
+    turnOverCaption: 'Turn over',
+    turnOver: 'Turn {{card}} over',
+    swapCaption: 'Swap',
+    swapWays: 'Swap {{card}} for…',
+    swapFor: {
+      leave: 'Swap for the set-aside {{version}}',
+      move: 'Swap for the set-aside {{version}}, moving the tokens',
+    },
+    versionWithTraits: '{{name}} · {{traits}}',
+    versionNumbered: '{{name}} {{place}}',
+  },
+  advanceByHand: {
+    caption: 'Advance',
+    ways: 'Advance {{card}} to…',
+    next: 'Advance {{card}} by hand',
+    to: 'Advance to {{card}}',
+    reset: {
+      agenda: 'Reset the agenda deck to {{card}}',
+      act: 'Reset the act deck to {{card}}',
+    },
+    staged: '{{name}} ({{stage}})',
+    nextTitle: 'Advance {{card}} by hand?',
+    toTitle: 'Advance {{card}} to {{target}}?',
+    resetTitle: {
+      agenda: 'Reset the agenda deck to {{target}}?',
+      act: 'Reset the act deck to {{target}}?',
+    },
+    confirm: 'Advance',
+    resetConfirm: 'Reset',
+    text: {
+      agenda:
+        'As a card says, or for doom the app did not count: the agenda turns over, all doom in play is removed and its reverse side resolves.',
+      act: 'For an objective the app leaves to you: the act turns over and its reverse side resolves as if you had met it.',
+    },
+    resetText:
+      'As a card says: the deck goes back to that card as it was. Nothing turns over and no doom is removed.',
   },
   moveTo: {
     caption: 'Move',

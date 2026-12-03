@@ -4,6 +4,7 @@ import {
   ghoulPriestInCellarExport,
   houseOpenedExport,
   resumeImportedGame,
+  downtownVersionAsideExport,
   studyCluesTakenExport,
 } from './fixtures/saved_games';
 import { startQuickGame } from './fixtures/wizard';
@@ -431,5 +432,37 @@ test('remove the Hallway, moving Roland Banks to the Attic', async ({ page }) =>
     await takeTheWounds(page, 'Attic');
     await expect(room('Attic').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
     await expect(room('Hallway')).toHaveCount(0);
+  });
+});
+
+// Journey: a card replaces a location with its set-aside version: Downtown's First Bank of Arkham
+// gives way to Arkham Asylum, which comes in unrevealed in its place and is revealed there. It ends
+// on Downtown's details, whose Adjust group now offers the set-aside bank back.
+test('swap Downtown for its set-aside version and reveal it', async ({ page }) => {
+  const arkham = page.getByRole('figure', { name: 'Arkham' });
+  const downtown = arkham.getByRole('group', { name: 'Downtown' });
+  const details = page.getByRole('dialog', { name: 'Downtown' });
+
+  await test.step('Import a game whose Downtown has its other version set aside', async () => {
+    await resumeImportedGame(
+      page,
+      'Downtown version aside',
+      downtownVersionAsideExport('Downtown version aside'),
+    );
+    await expect(downtown).toContainText('Unrevealed');
+  });
+
+  await test.step('Open Downtown’s details and swap it for its set-aside version', async () => {
+    await downtown.getByRole('button', { name: 'Details of Downtown' }).click();
+    await details.getByRole('button', { name: 'Swap for the set-aside Downtown' }).click();
+    await expect(details.getByRole('button', { name: 'Reveal' })).toBeVisible();
+  });
+
+  await test.step('Reveal it: Arkham Asylum’s shroud 4 shows, and Swap offers the bank back', async () => {
+    await details.getByRole('button', { name: 'Reveal' }).click();
+    await expect(details.getByRole('img', { name: 'Shroud 4' })).toBeVisible();
+    await expect(
+      details.getByRole('button', { name: 'Swap for the set-aside Downtown' }),
+    ).toBeVisible();
   });
 });

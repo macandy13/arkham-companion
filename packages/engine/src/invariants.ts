@@ -3,6 +3,7 @@ import type { InstanceId } from './ids';
 import { defeatCause, statValue, findInvestigator } from './investigators';
 import { INVESTIGATOR_STATS, type GameState } from './state';
 import { zoneKey } from './zone';
+import { currentCardIds } from './lookup';
 
 /**
  * Returns a list of invariant violations (empty = state is consistent): every card is in exactly
@@ -74,9 +75,9 @@ function currentTurnErrors(state: GameState): string[] {
 function currentCardErrors(state: GameState): string[] {
   const errors: string[] = [];
   for (const [deck, current] of [
-    ['agenda', state.agenda.current],
-    ['act', state.act.current],
-  ] as const) {
+    ...currentCardIds(state, 'agenda').map((id) => ['agenda', id] as const),
+    ...currentCardIds(state, 'act').map((id) => ['act', id] as const),
+  ]) {
     if (current !== undefined && !state.cards[current])
       errors.push(`current ${deck} is unknown card ${current}`);
   }

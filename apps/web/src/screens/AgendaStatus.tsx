@@ -6,6 +6,7 @@ import { CardActions, cardActionsOn } from './ActionRow';
 import { Token } from './Token';
 import type { HeaderCardKind } from './useDetailView';
 import { HeaderSlot, HeaderCard, BookDetails } from './HeaderSlot';
+import { useAdvanceByHand } from './AdvanceByHand';
 
 /**
  * The current agenda as a landscape card (`data-card`, styled like the map's card faces): its
@@ -13,7 +14,9 @@ import { HeaderSlot, HeaderCard, BookDetails } from './HeaderSlot';
  * double tap opens the bubble of the tokens on the agenda itself (`TokenBubble`): its doom, which
  * card effects place, and any other token a card puts there, which the card also shows.
  * It takes doom dropped on it: from the token pool (`TokenPool`), or moved off a location. The
- * cards in play next to the agenda deck (Tough Crowd) are fanned beside it (`HeaderPile`).
+ * cards in play next to the agenda deck (Tough Crowd) are fanned beside it (`HeaderPile`). Its
+ * full card offers Advance in its Adjust group (`useAdvanceByHand`): to the next agenda, another
+ * one or back, as a card says.
  */
 export function AgendaStatus({
   board,
@@ -28,6 +31,7 @@ export function AgendaStatus({
 }) {
   const { t } = useTranslation();
   const [zoomed, setZoomed] = useState(false);
+  const byHand = useAdvanceByHand(board, 'agenda');
   const { agenda } = board;
   if (!agenda) return null;
   const close = () => setZoomed(false);
@@ -61,7 +65,12 @@ export function AgendaStatus({
         {doomToken}
       </HeaderCard>
       {board.encounter.nextToAgenda.length > 0 && <HeaderPile pile="nextToAgenda" {...piles} />}
-      {full && actionRow && <footer>{actionRow}</footer>}
+      {full && (
+        <footer>
+          {actionRow}
+          {byHand.group()}
+        </footer>
+      )}
       {zoomed && !full && (
         <BookDetails
           kind="agenda"
@@ -74,9 +83,11 @@ export function AgendaStatus({
             count: board.doomInPlay,
             ...(agenda.threshold === undefined ? {} : { threshold: agenda.threshold }),
           }}
+          advances={byHand.group(close)}
           onClose={close}
         />
       )}
+      {byHand.dialog}
     </HeaderSlot>
   );
 }

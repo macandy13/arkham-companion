@@ -49,6 +49,8 @@ export type Command = AskedByCard &
     | AddConnection
     | RemoveConnection
     | RevealLocation
+    | FlipCard
+    | SwapCard
     | MoveInvestigator
     | AdjustInvestigator
     | HealInvestigator
@@ -73,6 +75,7 @@ export type Command = AskedByCard &
     | ReleaseChaosToken
     | Advance
     | BecomeActAndAgenda
+    | ResetDeck
     | EndScenario
     | ShuffleEncounterDiscard
     | ShuffleEncounterDeck
@@ -288,6 +291,42 @@ export interface RemoveConnection {
 export interface RevealLocation {
   type: 'RevealLocation';
   locationId: InstanceId;
+}
+
+/**
+ * Turns a card over, as a card says ("flip it to its story side") or the players do by hand. A
+ * card whose back is a card of its own (`CardStats.back`) becomes that card where it is, with its
+ * tokens and whatever is attached to it, at it or in it (`CardCodeChanged`). Any other card shows
+ * its other side: an unrevealed location is revealed as by `RevealLocation`. A revealed location
+ * without a back of its own, an act or agenda (which turns over by advancing, `Advance`) and a card
+ * with nothing else on its back are refused (`noOtherSide`).
+ */
+export interface FlipCard {
+  type: 'FlipCard';
+  cardId: InstanceId;
+}
+
+/**
+ * Replaces a location on the map with another version of it out of play, typically set aside
+ * ("replace it with its Spectral version"). The version takes its place with whatever is attached
+ * to it or at it and the investigators in it, and enters unrevealed; the replaced location is out
+ * of play where the version was. Only locations swap (`notALocation` otherwise), as on every card
+ * that swaps. Produces two `CardCodeChanged` (the two cards trade codes, so everything that refers
+ * to the place stays as it is), then `CardFlipped` for a revealed location and a `TokensChanged`
+ * per kind of token the replaced location takes with it.
+ */
+export interface SwapCard {
+  type: 'SwapCard';
+  cardId: InstanceId;
+  /** The version out of play that takes `cardId`'s place. */
+  versionId: InstanceId;
+  /**
+   * What happens to the replaced card's tokens. By the rules each card keeps its own (RR "Switch
+   * and Swap"), so they leave play with it, as Carcosa's copies of Dim Carcosa have it; `move` gives
+   * them to the version, as The Circle Undone's Spectral locations say ("all tokens and cards at
+   * the former location are now at the new location"). Default `leave`.
+   */
+  tokens?: 'leave' | 'move';
 }
 
 /**
@@ -696,6 +735,22 @@ export interface MoveTokens {
 export type StageDeck = 'agenda' | 'act';
 
 /**
+ * A further deck of agendas or acts in play beside the first one, numbered from 2: Black Stars
+ * Rise's second agenda deck, Threads of Fate's second and third act decks. The first deck has no
+ * number, so a scenario with one deck of each never names one.
+ */
+export type DeckNumber = 2 | 3 | 4;
+
+/** One deck of agendas or acts: its kind and, for a further deck, its number. */
+export interface DeckRef {
+  deck: StageDeck;
+  number?: DeckNumber;
+}
+
+/** Every `DeckNumber`, in order. */
+export const DECK_NUMBERS: readonly DeckNumber[] = [2, 3, 4];
+
+/**
  * Advances the current card of `deck`, paying nothing. Its first step clears the card's tokens:
  * an agenda removes all doom in play, an act the tokens on it, clues included (RR "Act Deck and
  * Agenda Deck"); an act's clues are the cost of its own `advanceBySpendingClues` action, whose
@@ -703,6 +758,10 @@ export type StageDeck = 'agenda' | 'act';
  * to its reverse side (its `advanced` abilities), which resolves while it is still current; then
  * it leaves the game and the next card becomes current. The agenda advances by the "yes" answer
  * to its threshold question (see `ResolveDecision`) and by card effects.
+ * With `to`, that card becomes current instead of the next one ("advance to act 3a", Advance
+ * to… by hand): a later card of the deck or a set-aside card of the deck's type. It goes on top
+ * of the deck and the cards it skips leave the game (`completeAdvance`). "Advance to act 2b" is
+ * that card's reverse side: `to`, then an `Advance` of the new card.
  * Produces `TokensChanged`/`InvestigatorChanged` (the tokens), `CardFlipped`, `AgendaAdvanced`
  * or `ActAdvanced`, the reverse side's events, `CardMoved`, `CurrentCardChanged` and, for the
  * last card, `ScenarioEnded` unless the reverse side ended the scenario.
@@ -715,6 +774,24 @@ export interface Advance {
    * itself; rejected while further cards follow.
    */
   resolution?: ResolutionId;
+  /** The card that becomes current instead of the next one; see `advanceTargets`. */
+  to?: InstanceId;
+  /** Which deck of that kind advances, when there are several; absent for the first. */
+  number?: DeckNumber;
+}
+
+/**
+ * "Reset the agenda deck to agenda 1a" (Encore), "reset the act deck to act 1a" (Corner the
+ * Suspect): `to`, the current card or one of the deck's that left the game, becomes current again
+ * with the deck behind it as it was from there on. Nothing advances. Produces `CardMoved`,
+ * `CardFlipped` and `TokensChanged` for the cards that return, then `CurrentCardChanged`.
+ */
+export interface ResetDeck {
+  type: 'ResetDeck';
+  deck: StageDeck;
+  to: InstanceId;
+  /** Which deck of that kind resets, when there are several; absent for the first. */
+  number?: DeckNumber;
 }
 
 /**

@@ -878,7 +878,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
     expect(table.formatted()).toMatchInlineSnapshot(`
       "Round 7, upkeep phase
       Agenda: Rise of the Ghouls – doom 5/7
-      Act: The Barrier – needs 9 clues at Hallway when the round ends
+      Act: The Barrier – needs 9 clues held by investigators at Hallway when the round ends
       Map Study:
         no locations
       Map House:

@@ -888,6 +888,20 @@ describe('RevealLocation', () => {
     expect(rejection).toEqual({ code: 'alreadyRevealed', cardId: study });
   });
 
+  it("does nothing when a card's effect reveals a location that is face up already", () => {
+    const { context, state } = table.start();
+    const revealed = stateAfter(context, state, { type: 'RevealLocation', locationId: study });
+
+    const next = stateAfter(context, revealed, {
+      type: 'RevealLocation',
+      locationId: study,
+      source: { cardId: hall, window: 'revealed' },
+    });
+
+    // No second set of clues: the reveal has nothing left to do.
+    expect(next.cards[study]).toEqual(revealed.cards[study]);
+  });
+
   it.each([
     ['a card that is not on a map', attic, { code: 'notALocation', cardId: attic }],
     ['an unknown card', instanceId('nowhere'), { code: 'unknownCard', cardId: 'nowhere' }],
