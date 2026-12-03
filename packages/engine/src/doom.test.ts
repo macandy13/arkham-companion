@@ -34,6 +34,7 @@ import {
   type InstanceId,
   type UseCardAction,
   placeDoomOnAgenda,
+  removeDoomFromAgenda,
   placeDoomOn,
   placeCluesOn,
   takeDamage,
@@ -1432,6 +1433,20 @@ describe('doom with two agenda decks (Black Stars Rise)', () => {
     expect(placed.cards[agenda1]!.tokens.doom).toBeUndefined();
   });
 
+  it('places doom for the current agenda on the second deck agenda once the first deck has run out', () => {
+    const firstDeckOut = stateAfter(
+      context,
+      state,
+      { type: 'Advance', deck: 'agenda' },
+      { type: 'Advance', deck: 'agenda' },
+    );
+
+    const placed = stateAfter(context, firstDeckOut, placeDoomOnAgenda(1));
+
+    expect(firstDeckOut.agenda).toEqual({ more: { 2: secondDeckAgenda1 } });
+    expect(placed.cards[secondDeckAgenda1]!.tokens.doom).toBe(1);
+  });
+
   it('asks a second time, under its own id, for doom placed while the first question is open', () => {
     const asked = stateAfter(context, state, placeDoomOnAgenda(1));
 
@@ -1446,18 +1461,11 @@ describe('doom with two agenda decks (Black Stars Rise)', () => {
 
   it('asks which agenda doom removed from the current agenda comes off, and removes it there', () => {
     const doomed = withDoom(2, 3, 0);
-    const removeFromCurrentAgenda = {
-      type: 'MoveTokens',
-      token: 'doom',
-      amount: 1,
-      from: 'currentAgenda',
-      to: 'pool',
-    } as const;
 
     const removed = stateAfter(
       context,
       doomed,
-      removeFromCurrentAgenda,
+      removeDoomFromAgenda(1),
       answer('whichAgenda:1', 'agenda:second_deck_agenda1'),
     );
 

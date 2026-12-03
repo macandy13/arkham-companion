@@ -80,7 +80,8 @@ function whichAgenda(
 function resolveHolder(state: GameState, holder: TokenHolder, token: TokenKind): ResolvedHolder {
   if (holder === 'pool') return { kind: 'pool' };
   if (holder === 'currentAgenda' || 'card' in holder) {
-    const id = holder === 'currentAgenda' ? state.agenda.current : holder.card;
+    // Once the first agenda deck has run out, "the current agenda" is the one left in another deck.
+    const id = holder === 'currentAgenda' ? currentCardIds(state, 'agenda')[0] : holder.card;
     if (id === undefined) return { kind: 'absent' };
     const card = requireCard(state.cards, id);
     return isInPlay(state, card) ? { kind: 'card', card } : { kind: 'absent' };
