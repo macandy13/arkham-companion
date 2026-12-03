@@ -130,9 +130,30 @@ function stageNumber(ctx: EngineContext, state: GameState, cardId: InstanceId): 
 }
 
 /**
+ * The cards a reset to `to` puts back behind it, in stage order: the current card and the
+ * deck's cards out of the game of a later stage, one card per stage. Of several copies of a
+ * stage the one that left the game last is the one the deck went through, since a version it
+ * replaced (`toTopOfDeck`) left earlier; the current card's and `to`'s stages are taken.
+ */
+function cardsBehindReset(
+  ctx: EngineContext,
+  state: GameState,
+  deck: StageDeck,
+  to: InstanceId,
+): InstanceId[] {
+  const stageOf = (id: InstanceId) => stageNumber(ctx, state, id) ?? 0;
+  const current = state[deck].current;
+  const taken = new Map<number, InstanceId>([[stageOf(to), to]]);
+  if (current !== undefined && current !== to) taken.set(stageOf(current), current);
+  const outOfGame = resetTargets(ctx, state, deck).filter((id) => id !== current);
+  for (const id of outOfGame.reverse())
+    if (stageOf(id) > stageOf(to) && !taken.has(stageOf(id))) taken.set(stageOf(id), id);
+  return [...taken.values()].filter((id) => id !== to).sort((a, b) => stageOf(a) - stageOf(b));
+}
+
+/**
  * `ResetDeck`: the deck goes back to `to` as it was ("reset the agenda deck to agenda 1a",
- * Encore): `to`, the current card and the cards of the deck that left the game from `to`'s stage
- * on go back on top of the deck in stage order, face up and without tokens, and `to` becomes
+ * Encore): `to` and the cards behind it (`cardsBehindReset`) go back on top of the deck in stage order, face up and without tokens, and `to` becomes
  * current. Nothing advances, so no reverse side resolves and no doom is removed unless the card
  * says so in another effect.
  */
@@ -144,17 +165,7 @@ export function handleResetDeck(
   const { deck, to } = cmd;
   if (!resetTargets(ctx, state, deck).includes(to))
     throw new CommandRejected({ code: 'notAResetTarget', deck, cardId: to });
-  const from = stageNumber(ctx, state, to) ?? 0;
-  const current = state[deck].current;
-  const returning = resetTargets(ctx, state, deck).filter(
-    (id) => id === to || id === current || (stageNumber(ctx, state, id) ?? 0) >= from,
-  );
-  // Stable: copies of one stage keep the order they left the game in.
-  const ordered = [to, ...returning.filter((id) => id !== to)].sort(
-    (a, b) =>
-      (a === to ? -Infinity : (stageNumber(ctx, state, a) ?? from)) -
-      (b === to ? -Infinity : (stageNumber(ctx, state, b) ?? from)),
-  );
+  const ordered = [to, ...cardsBehindReset(ctx, state, deck, to)];
   return [
     ...ordered.flatMap((id, index) => {
       const card = requireCard(state.cards, id);

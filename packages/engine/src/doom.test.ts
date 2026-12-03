@@ -1031,15 +1031,14 @@ describe('advancing to a chosen card (Advance with to)', () => {
       .withInvestigator(alice, { locationId: hall })
       .start();
 
-    const { events } = execute(clueContext, clueTable, {
+    const next = stateAfter(clueContext, clueTable, {
       type: 'Advance',
       deck: 'agenda',
       to: agenda3,
     });
 
-    const types = events.map((event) => event.type);
-    expect(types.indexOf('TokensChanged')).toBeGreaterThan(-1);
-    expect(types.indexOf('TokensChanged')).toBeLessThan(types.indexOf('CurrentCardChanged'));
+    expect(next.cards[hall]!.tokens.clue).toBe(1);
+    expect(next.agenda.current).toBe(agenda3);
   });
 
   it.each([
@@ -1158,6 +1157,25 @@ describe('resetting a deck (ResetDeck)', () => {
     expect(reset.agenda.current).toBe(agenda2);
     expect(cardsInZone(reset, { kind: 'agendaDeck' })).toEqual([agenda2, agenda3]);
     expect(reset.cards[agenda2]!.tokens.doom).toBe(2);
+  });
+
+  it('brings back only act 2b, not the act2 it replaced, when resetting the act deck to act1', () => {
+    const setAsideAct = instanceId('set_aside_act');
+    const { context: actContext, state: actTable } = aliceAlone
+      .withCard(setAsideAct, blankAct('set_aside_act', { stage: { number: 2, variant: 'b' } }), {
+        kind: 'setAside',
+      })
+      .start();
+    const atAct2b = stateAfter(actContext, actTable, {
+      type: 'Advance',
+      deck: 'act',
+      to: setAsideAct,
+    });
+
+    const reset = stateAfter(actContext, atAct2b, { type: 'ResetDeck', deck: 'act', to: act1 });
+
+    expect(cardsInZone(reset, { kind: 'actDeck' })).toEqual([act1, setAsideAct]);
+    expect(reset.cards[act2]!.zone).toEqual({ kind: 'outOfGame' });
   });
 
   it.each([
