@@ -409,7 +409,8 @@ test('put the set-aside Attic into play below the Study', async ({ page }) => {
 });
 
 // Journey: a card replaces a location with its set-aside version: Downtown's First Bank of Arkham
-// gives way to Arkham Asylum, which comes in unrevealed in its place and is revealed there.
+// gives way to Arkham Asylum, which comes in unrevealed in its place and is revealed there. It ends
+// on Downtown's details, whose Adjust group now offers the set-aside bank back.
 test('swap Downtown for its set-aside version and reveal it', async ({ page }) => {
   const arkham = page.getByRole('figure', { name: 'Arkham' });
   const downtown = arkham.getByRole('group', { name: 'Downtown' });
@@ -430,9 +431,11 @@ test('swap Downtown for its set-aside version and reveal it', async ({ page }) =
     await expect(details.getByRole('button', { name: 'Reveal' })).toBeVisible();
   });
 
-  await test.step('Reveal it: Arkham Asylum’s shroud 4 shows on the map', async () => {
+  await test.step('Reveal it: Arkham Asylum’s shroud 4 shows, and Swap offers the bank back', async () => {
     await details.getByRole('button', { name: 'Reveal' }).click();
-    await details.getByRole('button', { name: 'Close' }).click();
-    await expect(downtown.getByRole('img', { name: 'Shroud 4' })).toBeVisible();
+    await expect(details.getByRole('img', { name: 'Shroud 4' })).toBeVisible();
+    await expect(
+      details.getByRole('button', { name: 'Swap for the set-aside Downtown' }),
+    ).toBeVisible();
   });
 });
