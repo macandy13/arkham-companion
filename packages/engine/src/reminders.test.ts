@@ -1,0 +1,186 @@
+import { describe, expect, it } from 'vitest';
+import {
+  addReminder,
+  blankLocation,
+  blankTreachery,
+  encounterDeck,
+  instanceId,
+  investigatorId,
+  newGame,
+  PlayTable,
+  reminderId,
+  removeReminder,
+  threatAreaOf,
+  type ReminderEnd,
+} from './index';
+import { rejectionFrom, rejectionOf } from '../test/utils';
+
+const alice = investigatorId('alice');
+const bob = investigatorId('bob');
+const hall = instanceId('hall');
+const curse = instanceId('curse');
+
+/** Alice in the hall with the curse in her threat area, on her turn in the investigation phase. */
+const aliceInHall = () =>
+  newGame()
+    .withLocation(hall, blankLocation('hall'), { revealed: true })
+    .withInvestigator(alice, { locationId: hall })
+    .withCard(curse, blankTreachery('curse'), threatAreaOf(alice))
+    .withTurnOf(alice);
+
+describe('AddReminder', () => {
+  it('puts "Flooded" on the hall until the scenario ends, as reminder_1', () => {
+    const table = PlayTable.start(aliceInHall());
+
+    table.play(addReminder({ on: { card: hall }, text: '  Flooded ', ends: 'scenario' }));
+
+    expect(table.state.meta.reminders).toEqual([
+      { id: reminderId('reminder_1'), on: { card: hall }, text: 'Flooded', ends: 'scenario' },
+    ]);
+  });
+
+  it('keeps the curse as the cause of a reminder on alice', () => {
+    const table = PlayTable.start(aliceInHall());
+
+    table.play(
+      addReminder({ on: { investigator: alice }, cause: curse, text: 'No clues', ends: 'round' }),
+    );
+
+    expect(table.state.meta.reminders).toEqual([
+      {
+        id: reminderId('reminder_1'),
+        on: { investigator: alice },
+        cause: curse,
+        text: 'No clues',
+        ends: 'round',
+      },
+    ]);
+  });
+
+  it('numbers a reminder on the table reminder_2 once reminder_1 is removed, so no ID comes back', () => {
+    const table = PlayTable.start(aliceInHall());
+    table.play(addReminder({ on: { card: hall }, text: 'Flooded', ends: 'scenario' }));
+    table.play(removeReminder(reminderId('reminder_1')));
+
+    table.play(addReminder({ on: 'table', text: 'Time 3', ends: 'scenario' }));
+
+    expect(table.state.meta.reminders).toEqual([
+      { id: reminderId('reminder_2'), on: 'table', text: 'Time 3', ends: 'scenario' },
+    ]);
+  });
+
+  it('rejects a reminder on the buried_curse, still in the encounter deck', () => {
+    const buried = instanceId('buried_curse');
+    const { context, state } = aliceInHall()
+      .withCard(buried, blankTreachery('buried_curse'), encounterDeck)
+      .start();
+
+    expect(
+      rejectionFrom(context, state, addReminder({ on: { card: buried }, text: 'x', ends: 'turn' })),
+    ).toEqual({ code: 'cardNotInPlay', cardId: buried });
+  });
+
+  it('rejects a reminder on bob, who has resigned', () => {
+    const table = PlayTable.start(aliceInHall().withInvestigator(bob, { locationId: hall }));
+    table.play({ type: 'Resign', investigatorId: bob, immediately: true });
+
+    expect(
+      rejectionOf(() =>
+        table.play(addReminder({ on: { investigator: bob }, text: 'x', ends: 'turn' })),
+      ),
+    ).toEqual({ code: 'investigatorNotActive', investigatorId: bob });
+  });
+
+  it('rejects a reminder of only spaces', () => {
+    const { context, state } = aliceInHall().start();
+
+    expect(
+      rejectionFrom(context, state, addReminder({ on: 'table', text: '   ', ends: 'turn' })),
+    ).toEqual({ code: 'emptyReminder' });
+  });
+});
+
+describe('a reminder on the hall ending on its own', () => {
+  /** The table with one reminder on the hall that ends with `ends`. */
+  const remindedUntil = (ends: ReminderEnd) => {
+    const table = PlayTable.start(aliceInHall());
+    table.play(addReminder({ on: { card: hall }, text: 'Darkened', ends }));
+    return table;
+  };
+  const remaining = (table: PlayTable) => table.state.meta.reminders?.length ?? 0;
+
+  it.each<{ ends: ReminderEnd; left: number }>([
+    { ends: 'turn', left: 0 },
+    { ends: 'phase', left: 1 },
+    { ends: 'round', left: 1 },
+    { ends: 'scenario', left: 1 },
+  ])('leaves $left reminder until the $ends ends as alice’s turn ends', ({ ends, left }) => {
+    const table = remindedUntil(ends);
+
+    table.endTurn(alice);
+
+    expect(remaining(table)).toBe(left);
+  });
+
+  it.each<{ ends: ReminderEnd; left: number }>([
+    { ends: 'phase', left: 0 },
+    { ends: 'round', left: 1 },
+    { ends: 'scenario', left: 1 },
+  ])(
+    'leaves $left reminder until the $ends ends as the investigation phase ends',
+    ({ ends, left }) => {
+      const table = remindedUntil(ends);
+      table.endTurn(alice);
+
+      table.nextPhase();
+
+      expect(table.board.phase).toBe('enemy');
+      expect(remaining(table)).toBe(left);
+    },
+  );
+
+  it.each<{ ends: ReminderEnd; left: number }>([
+    { ends: 'round', left: 0 },
+    { ends: 'scenario', left: 1 },
+  ])('leaves $left reminder until the $ends ends as round 1 ends', ({ ends, left }) => {
+    const table = remindedUntil(ends);
+    table.endTurn(alice);
+
+    table.nextPhase();
+    table.nextPhase();
+    table.nextPhase();
+
+    expect(table.board).toMatchObject({ round: 2, phase: 'mythos' });
+    expect(remaining(table)).toBe(left);
+  });
+
+  it('ends the reminder on the curse as the curse is shuffled into the encounter deck, but not the one on the hall', () => {
+    const table = PlayTable.start(aliceInHall());
+    table.play(addReminder({ on: { card: curse }, text: 'Blank', ends: 'scenario' }));
+    table.play(addReminder({ on: { card: hall }, text: 'Darkened', ends: 'scenario' }));
+
+    table.play({ type: 'MoveCard', cardId: curse, to: encounterDeck });
+
+    expect(table.state.meta.reminders?.map(({ text }) => text)).toEqual(['Darkened']);
+  });
+});
+
+describe('RemoveReminder', () => {
+  it('takes "Flooded" off the hall', () => {
+    const table = PlayTable.start(aliceInHall());
+    table.play(addReminder({ on: { card: hall }, text: 'Flooded', ends: 'scenario' }));
+
+    table.play(removeReminder(reminderId('reminder_1')));
+
+    expect(table.state.meta.reminders).toBeUndefined();
+  });
+
+  it('rejects a reminder that was never added', () => {
+    const { context, state } = aliceInHall().start();
+
+    expect(rejectionFrom(context, state, removeReminder(reminderId('reminder_7')))).toEqual({
+      code: 'unknownReminder',
+      reminderId: reminderId('reminder_7'),
+    });
+  });
+});

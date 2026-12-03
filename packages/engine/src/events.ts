@@ -7,11 +7,13 @@ import type {
   InstanceId,
   InvestigatorId,
   MapId,
+  ReminderId,
   ResolutionId,
   ScenarioId,
 } from './ids';
 import type { Edge, GameMap, GridCell } from './map';
 import type { Rejection } from './rejection';
+import type { Reminder } from './reminders';
 import type { InvestigatorRestriction } from './restrictions';
 import type { RngState } from './rng';
 import type {
@@ -64,6 +66,8 @@ export type Event =
   | DecisionWithdrawn
   | AgendaAdvanced
   | AgendaAdvanceHeld
+  | ReminderAdded
+  | ReminderRemoved
   | ActAdvanced
   | CurrentCardChanged
   | ScenarioEnded
@@ -372,6 +376,22 @@ export interface AgendaAdvanced {
 export interface AgendaAdvanceHeld {
   type: 'AgendaAdvanceHeld';
   until: 'phase';
+}
+
+/** A reminder joins `GameMeta.reminders`. Produced by `AddReminder`. */
+export interface ReminderAdded {
+  type: 'ReminderAdded';
+  reminder: Reminder;
+}
+
+/**
+ * The reminder `reminderId` leaves `GameMeta.reminders`; `text` only names it in the log.
+ * Produced by `RemoveReminder`.
+ */
+export interface ReminderRemoved {
+  type: 'ReminderRemoved';
+  reminderId: ReminderId;
+  text: string;
 }
 
 /** Like `AgendaAdvanced`, for the act deck. Produced by `Advance` of the act. */

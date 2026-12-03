@@ -11,10 +11,12 @@ import type {
   InstanceId,
   InvestigatorId,
   MapId,
+  ReminderId,
   ResolutionId,
   ScenarioId,
 } from './ids';
 import type { GridCell, MapPlacement, MapSpec } from './map';
+import type { ReminderEnd, ReminderHolder } from './reminders';
 import type { InvestigatorRestriction } from './restrictions';
 import type {
   Decision,
@@ -106,6 +108,8 @@ export type Command = AskedByCard &
     | ResolveDecision
     | CheckDoomThreshold
     | HoldAgendaAdvance
+    | AddReminder
+    | RemoveReminder
     | NextPhase
     | StartTurn
     | EndTurn
@@ -1334,6 +1338,26 @@ export interface CheckDoomThreshold {
 export interface HoldAgendaAdvance {
   type: 'HoldAgendaAdvance';
   until: 'phase';
+}
+
+/**
+ * Puts a reminder of a lasting effect on a card in play, an investigator or the table, for the
+ * players to apply ("until the end of the round", "this location gains …", flooded): a line of
+ * `cause`'s text or typed words, kept in view until it `ends` (`Reminder`). Produces
+ * `ReminderAdded`.
+ */
+export interface AddReminder {
+  type: 'AddReminder';
+  on: ReminderHolder;
+  cause?: InstanceId;
+  text: string;
+  ends: ReminderEnd;
+}
+
+/** Takes a reminder away before it ends on its own. Produces `ReminderRemoved`. */
+export interface RemoveReminder {
+  type: 'RemoveReminder';
+  reminderId: ReminderId;
 }
 
 /**

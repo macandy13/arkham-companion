@@ -1,6 +1,7 @@
 import type { AbilityUse } from './usage_limits';
 import type { TakenAction } from './action_costs';
 import type { LastingRestriction } from './restrictions';
+import type { Reminder } from './reminders';
 import type { AbilityEffect, OpenedWindow } from './abilities';
 import type { CampaignLog } from './campaign/campaign_log';
 import type { ChangeCause } from './change_cause';
@@ -644,6 +645,14 @@ export interface GameMeta {
    * phase changes, so the next check asks again. Absent otherwise.
    */
   agendaAdvanceHeld?: 'phase';
+  /**
+   * The lasting effects the app keeps in view for the players, oldest first (`ReminderAdded`).
+   * Each leaves as it ends (`ReminderEnd`: with the turn, the phase or the round), as its card
+   * leaves play, or when removed (`ReminderRemoved`). None when absent.
+   */
+  reminders?: Reminder[];
+  /** How many reminders were ever added, which numbers the next one's ID. None when absent. */
+  remindersAdded?: number;
   /** The turn in progress during the investigation phase; absent between turns. */
   turn?: Turn;
   leadInvestigator?: InvestigatorId;

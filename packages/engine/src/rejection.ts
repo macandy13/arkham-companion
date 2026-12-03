@@ -8,6 +8,7 @@ import type {
   InvestigatorCode,
   InvestigatorId,
   MapId,
+  ReminderId,
   EncounterSetCode,
   ScenarioId,
 } from './ids';
@@ -166,8 +167,15 @@ export type Rejection =
   | { code: 'notEngaged'; cardId: InstanceId }
   /** `GainSurge` for a card that is not a drawn card resolving. */
   | { code: 'notResolving'; cardId: InstanceId }
-  /** `BlankCard` for a card that is not in play, whose text box has nothing to blank. */
+  /**
+   * `BlankCard` for a card that is not in play, whose text box has nothing to blank, or
+   * `AddReminder` on one, where the reminder would end at once.
+   */
   | { code: 'cardNotInPlay'; cardId: InstanceId }
+  /** `AddReminder` without words, which would remind of nothing. */
+  | { code: 'emptyReminder' }
+  /** `RemoveReminder` for a reminder that has ended or was never added. */
+  | { code: 'unknownReminder'; reminderId: ReminderId }
   /**
    * `Fight` against an aloof enemy nobody is engaged with (Rules Reference,
    * "Aloof"); it has to be engaged first, e.g. with the Engage action.
@@ -455,6 +463,10 @@ function describe(r: Rejection): string {
     case 'enemyNotInPlay':
     case 'cardNotInPlay':
       return `${r.cardId} is not in play`;
+    case 'emptyReminder':
+      return 'a reminder needs words';
+    case 'unknownReminder':
+      return `no reminder ${r.reminderId}`;
     case 'noSpawnLocation':
       return `no spawn location for ${r.cardId}`;
     case 'alreadyEngaged':

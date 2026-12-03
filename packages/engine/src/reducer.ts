@@ -3,6 +3,12 @@ import { attackPrompt } from './forced_attacks';
 import { withoutFirst, withoutKey } from '@arkham/util';
 import { sameEdge } from './board';
 import { isInPlay } from './doom';
+import {
+  withoutRemindersEndingAt,
+  withoutRemindersOnCardOutOfPlay,
+  withReminderAdded,
+  withReminderRemoved,
+} from './reminders';
 import type {
   CardFlipped,
   ChaosBagChanged,
@@ -180,7 +186,10 @@ export function apply(state: GameState, event: Event): GameState {
       return {
         ...state,
         meta: {
-          ...withoutKey(withoutKey(state.meta, 'blankCards'), 'agendaAdvanceHeld'),
+          ...withoutRemindersEndingAt(
+            withoutKey(withoutKey(state.meta, 'blankCards'), 'agendaAdvanceHeld'),
+            'phase',
+          ),
           phase: event.phase,
           round: event.round,
           steps: event.steps,
@@ -192,9 +201,12 @@ export function apply(state: GameState, event: Event): GameState {
       return {
         ...state,
         meta: {
-          ...withoutKey(
-            withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
-            'blankCards',
+          ...withoutRemindersEndingAt(
+            withoutKey(
+              withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
+              'blankCards',
+            ),
+            'round',
           ),
           turnsTaken: [],
         },
@@ -210,6 +222,10 @@ export function apply(state: GameState, event: Event): GameState {
         },
       };
     }
+    case 'ReminderAdded':
+      return { ...state, meta: withReminderAdded(state.meta, event.reminder) };
+    case 'ReminderRemoved':
+      return { ...state, meta: withReminderRemoved(state.meta, event.reminderId) };
     case 'CardBlanked':
       return {
         ...state,
@@ -253,7 +269,10 @@ export function apply(state: GameState, event: Event): GameState {
       // RR "Lasting Effects": an effect "until the end of the turn" expires at that timing point,
       // before an "at the end of your turn" ability may initiate.
       return endTurn(
-        { ...state, meta: withoutKey(state.meta, 'blankCards') },
+        {
+          ...state,
+          meta: withoutRemindersEndingAt(withoutKey(state.meta, 'blankCards'), 'turn'),
+        },
         event.investigatorId,
       );
     case 'StepsQueued':
@@ -319,7 +338,10 @@ function applyDeckShuffled(state: GameState, e: DeckShuffled): GameState {
 }
 
 function applyCardMoved(state: GameState, e: CardMoved): GameState {
-  return withoutBlankOutOfPlay(moveCard(state, e.cardId, e.to, e.index), e.cardId);
+  return withoutRemindersOnCardOutOfPlay(
+    withoutBlankOutOfPlay(moveCard(state, e.cardId, e.to, e.index), e.cardId),
+    e.cardId,
+  );
 }
 
 /**

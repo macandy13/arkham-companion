@@ -1,5 +1,6 @@
 import type {
   AddConnection,
+  AddReminder,
   AdjustInvestigator,
   Adjustment,
   AttachPlayerCard,
@@ -14,11 +15,13 @@ import type {
   ReleaseChaosToken,
   RemoveConnection,
   RemoveLocation,
+  RemoveReminder,
   SealChaosToken,
   ShuffleEncounterDeck,
   SwapPlaces,
 } from './commands';
-import type { CardCode, InstanceId, InvestigatorId, MapId } from './ids';
+import type { CardCode, InstanceId, InvestigatorId, MapId, ReminderId } from './ids';
+import type { ReminderEnd, ReminderHolder } from './reminders';
 import type { ChaosToken, InvestigatorStat, SkillName, TokenKind } from './state';
 import { encounterDeck } from './zone';
 
@@ -63,6 +66,29 @@ export function swapPlaces(investigator: InvestigatorId, enemy: InstanceId): Swa
  */
 export function blankUntilTurnEnds(card: InstanceId): BlankCard {
   return { type: 'BlankCard', cardId: card, until: 'turn' };
+}
+
+/**
+ * A reminder the players put on a card, an investigator or the table: `text` (a line of `cause`,
+ * or typed words) until it `ends` (`AddReminder`).
+ */
+export function addReminder({
+  on,
+  text,
+  ends,
+  cause,
+}: {
+  on: ReminderHolder;
+  text: string;
+  ends: ReminderEnd;
+  cause?: InstanceId;
+}): AddReminder {
+  return { type: 'AddReminder', on, text, ends, ...(cause !== undefined && { cause }) };
+}
+
+/** Takes the reminder `id` away (`RemoveReminder`). */
+export function removeReminder(id: ReminderId): RemoveReminder {
+  return { type: 'RemoveReminder', reminderId: id };
 }
 
 /**

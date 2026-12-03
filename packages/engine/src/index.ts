@@ -11,6 +11,7 @@ export * from './cards';
 export * from './modifiers';
 export * from './scopes';
 export * from './restrictions';
+export type { Reminder, ReminderEnd, ReminderHolder } from './reminders';
 export * from './action_costs';
 export * from './enter_costs';
 export * from './blank_cards';

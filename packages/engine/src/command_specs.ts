@@ -11,6 +11,7 @@ import type {
 import { handleDealEnemyAttack, handleEnemyAttacks } from './attacks_of_opportunity';
 import { handleMarginEntry, handleRequestDecision, handleResolveDecision } from './decisions';
 import { agendaThresholdDecision, handleHoldAgendaAdvance } from './doom';
+import { handleAddReminder, handleRemoveReminder } from './reminders';
 import { readyEnemyEngagements } from './engagement';
 import type { Event } from './events';
 import { handleAttachPlayerCard } from './player_cards';
@@ -309,6 +310,8 @@ const COMMAND_SPECS: CommandSpecs = {
   },
   CheckDoomThreshold: { handle: (ctx, state) => agendaThresholdDecision(ctx, state) },
   HoldAgendaAdvance: { handle: (_ctx, _state, command) => handleHoldAgendaAdvance(command) },
+  AddReminder: { handle: (_ctx, state, command) => handleAddReminder(state, command) },
+  RemoveReminder: { handle: (_ctx, state, command) => handleRemoveReminder(state, command) },
   NextPhase: {
     handle: (ctx, state) => handleNextPhase(ctx, state),
     continueWith: () => [{ kind: 'phaseStep' }],
