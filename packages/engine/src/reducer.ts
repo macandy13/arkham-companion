@@ -93,7 +93,7 @@ export function apply(state: GameState, event: Event): GameState {
           rngState: event.rngState,
           lastRandomPick: {
             pick: event.picked,
-            number: (state.meta.lastRandomPick?.number ?? 0) + 1,
+            sequence: (state.meta.lastRandomPick?.sequence ?? 0) + 1,
           },
         },
       };

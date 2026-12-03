@@ -28,16 +28,24 @@ const threeSetAside = newGame()
 
 describe('PickAtRandom', () => {
   it.each([
-    ['a set-aside location', { cards: [attic, cellar, parlor] }, [attic, cellar, parlor]],
-    ['an investigator', { investigators: [alice, bob] }, [alice, bob]],
-  ] as const)('picks %s from the set only', (_what, among, set) => {
+    {
+      what: 'a set-aside location',
+      among: { cards: [attic, cellar, parlor] },
+      set: [{ card: attic }, { card: cellar }, { card: parlor }],
+    },
+    {
+      what: 'an investigator',
+      among: { investigators: [alice, bob] },
+      set: [{ investigator: alice }, { investigator: bob }],
+    },
+  ])('picks $what from the set only', ({ among, set }) => {
     const { context, state } = threeSetAside.start();
 
     const [picked] = execute(context, state, { type: 'PickAtRandom', among }).events.filter(
       (event): event is PickedAtRandom => event.type === 'PickedAtRandom',
     );
 
-    expect(set).toContain(Object.values(picked!.picked)[0]);
+    expect(set).toContainEqual(picked!.picked);
   });
 
   it('picks the same card when replayed from the same state, and moves the RNG on', () => {
@@ -52,13 +60,13 @@ describe('PickAtRandom', () => {
   });
 
   it.each([
-    ['nothing', { cards: [] }, { code: 'nothingToPick' }],
-    [
-      'a card the game lacks',
-      { cards: [instanceId('vault')] },
-      { code: 'unknownCard', cardId: 'vault' },
-    ],
-  ] as const)('refuses to pick from %s', (_what, among, rejection) => {
+    { what: 'nothing', among: { cards: [] }, rejection: { code: 'nothingToPick' } },
+    {
+      what: 'a card the game lacks',
+      among: { cards: [instanceId('vault')] },
+      rejection: { code: 'unknownCard', cardId: 'vault' },
+    },
+  ])('refuses to pick from $what', ({ among, rejection }) => {
     const { context, state } = threeSetAside.start();
 
     expect(rejectionFrom(context, state, { type: 'PickAtRandom', among })).toEqual(rejection);

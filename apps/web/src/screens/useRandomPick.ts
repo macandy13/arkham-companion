@@ -18,14 +18,14 @@ export function useRandomPick(board: BoardView): {
   const [askedAfter, setAskedAfter] = useState<number>();
   const last = board.lastRandomPick;
   const picked =
-    askedAfter !== undefined && last !== undefined && last.number > askedAfter
+    askedAfter !== undefined && last !== undefined && last.sequence > askedAfter
       ? last.pick
       : undefined;
   return {
     picked,
     reset: () => setAskedAfter(undefined),
     pick: (among) => {
-      setAskedAfter(last?.number ?? 0);
+      setAskedAfter(last?.sequence ?? 0);
       void actions.perform({ type: 'PickAtRandom', among });
     },
   };
