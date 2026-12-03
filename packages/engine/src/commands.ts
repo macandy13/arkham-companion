@@ -277,9 +277,9 @@ export interface RevealLocation {
  * Turns a card over, as a card says ("flip it to its story side") or the players do by hand. A
  * card whose back is a card of its own (`CardStats.back`) becomes that card where it is, with its
  * tokens and whatever is attached to it, at it or in it (`CardCodeChanged`). Any other card shows
- * its other side: an unrevealed location is revealed as by `RevealLocation`, a revealed one turns
- * face down again and keeps its clues (`CardFlipped`). An act or agenda turns over only by
- * advancing (`Advance`); a card with nothing else on its back is refused (`noOtherSide`).
+ * its other side: an unrevealed location is revealed as by `RevealLocation`. A revealed location
+ * without a back of its own, an act or agenda (which turns over by advancing, `Advance`) and a card
+ * with nothing else on its back are refused (`noOtherSide`).
  */
 export interface FlipCard {
   type: 'FlipCard';
@@ -287,11 +287,15 @@ export interface FlipCard {
 }
 
 /**
- * Replaces a card in play with another version of it out of play, typically set aside ("replace
- * each location with its Night version"). The version takes the card's place with its tokens,
- * whatever is attached to it or at it, and the investigators in it, and the replaced card is out
- * of play where the version was. Produces two `CardCodeChanged`: the two cards trade codes, so
- * everything that refers to the card's place (zone, connections, map cell) stays as it is.
+ * Replaces a card in play with another version of it out of play, typically set aside ("replace it
+ * with its Spectral version, all tokens and cards at the former location are now at the new
+ * location"). The version takes the card's place with its tokens, whatever is attached to it or at
+ * it, and the investigators in it, and the replaced card is out of play where the version was. A
+ * location's version enters unrevealed. Card texts differ on the tokens (Carcosa's copies of Dim
+ * Carcosa keep none, and the rules' own default for a swap leaves each card its tokens); the
+ * players take off what the card says with the token controls. Produces two `CardCodeChanged`
+ * (the two cards trade codes, so everything that refers to the card's place stays as it is), then
+ * `CardFlipped` for a revealed location.
  */
 export interface SwapCard {
   type: 'SwapCard';

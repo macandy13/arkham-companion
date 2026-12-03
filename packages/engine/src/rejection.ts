@@ -78,7 +78,7 @@ export type Rejection =
   | { code: 'selfConnection'; cardId: InstanceId }
   /** `RevealLocation` for a location that is already face up. */
   | { code: 'alreadyRevealed'; cardId: InstanceId }
-  /** `FlipCard` for a card with nothing else on its back: neither a back of its own nor a location. */
+  /** `FlipCard` for a card without a back of its own that isn't an unrevealed location. */
   | { code: 'noOtherSide'; cardId: InstanceId }
   /** The investigator has resigned or been defeated and can no longer act. */
   | { code: 'investigatorNotActive'; investigatorId: InvestigatorId }

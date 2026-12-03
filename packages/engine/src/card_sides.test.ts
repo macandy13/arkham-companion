@@ -77,14 +77,33 @@ describe('FlipCard', () => {
     expect(next.cards[hall]).toMatchObject({ faceUp: true, tokens: { clue: 2 } });
   });
 
-  it('turns a revealed location face down again, leaving its clues on it', () => {
+  it('turns a revealed day location to its night side, with its clues and no new ones', () => {
     const { context, state } = newGame()
-      .withLocation(hall, blankLocation('hall', { clues: fixed(2) }), { revealed: true })
+      .withLocation(
+        hall,
+        blankLocation('day_hall', { clues: fixed(2), back: cardCode('night_hall') }),
+        { revealed: true, clues: 1 },
+      )
+      .withCardData(blankLocation('night_hall', { clues: fixed(3) }))
       .start();
 
     const next = stateAfter(context, state, { type: 'FlipCard', cardId: hall });
 
-    expect(next.cards[hall]).toMatchObject({ faceUp: false, tokens: { clue: 2 } });
+    expect(next.cards[hall]).toMatchObject({
+      code: cardCode('night_hall'),
+      faceUp: true,
+      tokens: { clue: 1 },
+    });
+  });
+
+  it('refuses to turn a revealed location face down, as revealing it again would place its clues twice', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .start();
+
+    const rejection = rejectionFrom(context, state, { type: 'FlipCard', cardId: hall });
+
+    expect(rejection).toEqual({ code: 'noOtherSide', cardId: hall });
   });
 
   it.each([
@@ -110,31 +129,31 @@ describe('FlipCard', () => {
 });
 
 describe('SwapCard', () => {
-  const dayHall = blankLocation('day_hall', { clues: fixed(1) });
-  const nightHall = instanceId('night_hall');
+  const hallCard = blankLocation('hall', { clues: fixed(1) });
+  const spectralHall = instanceId('spectral_hall');
   const fog = instanceId('fog');
   /**
-   * The day hall with a clue, the fog attached, alice and an aloof villager (who doesn't engage her)
-   * in it; its night version set aside.
+   * The revealed hall with a clue, the fog attached, alice and an aloof villager (who doesn't engage
+   * her) in it; its Spectral version, with 2 clues printed, set aside.
    */
   const table = newGame()
-    .withLocation(hall, dayHall, { revealed: true })
+    .withLocation(hall, hallCard, { revealed: true })
     .withInvestigator(alice, { locationId: hall })
     .withCard(villager, blankEnemy('villager', { keywords: [{ name: 'aloof' }] }), atLocation(hall))
     .withCard(fog, blankTreachery('fog'), attachedTo(hall))
-    .withCard(nightHall, blankLocation('night_hall'), setAside);
+    .withCard(spectralHall, blankLocation('spectral_hall', { clues: fixed(2) }), setAside);
 
-  it('puts the night version where the day hall was, with everything on it and in it', () => {
+  it('puts the Spectral version where the hall was, unrevealed, with everything on it and in it', () => {
     const { context, state: initial } = table.start();
 
     const { state, events } = runFrom(context, initial, [
-      { type: 'SwapCard', cardId: hall, versionId: nightHall },
+      { type: 'SwapCard', cardId: hall, versionId: spectralHall },
     ]);
 
     expect(state.cards[hall]).toMatchObject({
-      code: cardCode('night_hall'),
+      code: cardCode('spectral_hall'),
       zone: { kind: 'location' },
-      faceUp: true,
+      faceUp: false,
       tokens: { clue: 1 },
     });
     expect(state.cards[villager]?.zone).toEqual(atLocation(hall));
@@ -144,23 +163,36 @@ describe('SwapCard', () => {
     expect(replay(events, initial)).toEqual(state);
   });
 
-  it('sets the day hall aside in place of its night version, ready to swap back', () => {
+  it('places the Spectral version’s own clues when it is revealed, beside those it kept', () => {
+    const { context, state } = table.start();
+
+    const next = stateAfter(
+      context,
+      state,
+      { type: 'SwapCard', cardId: hall, versionId: spectralHall },
+      { type: 'RevealLocation', locationId: hall },
+    );
+
+    expect(next.cards[hall]?.tokens.clue).toBe(3);
+  });
+
+  it('sets the hall aside in place of its Spectral version, ready to swap back', () => {
     const { context, state } = table.start();
 
     const next = stateAfter(context, state, {
       type: 'SwapCard',
       cardId: hall,
-      versionId: nightHall,
+      versionId: spectralHall,
     });
 
-    expect(next.cards[nightHall]).toMatchObject({ code: cardCode('day_hall'), zone: setAside });
+    expect(next.cards[spectralHall]).toMatchObject({ code: cardCode('hall'), zone: setAside });
   });
 
   it.each<{ name: string; command: Command; rejection: Rejection }>([
     {
       name: 'a card out of play',
-      command: { type: 'SwapCard', cardId: nightHall, versionId: fog },
-      rejection: { code: 'cardNotInPlay', cardId: nightHall },
+      command: { type: 'SwapCard', cardId: spectralHall, versionId: fog },
+      rejection: { code: 'cardNotInPlay', cardId: spectralHall },
     },
     {
       name: 'a version that is in play already',
@@ -177,15 +209,19 @@ describe('SwapCard', () => {
 describe('a card that changes', () => {
   /** Once per game, the investigator who takes it takes 1 horror. */
   const scareOncePerGame: CardAction = { effects: [direct(takeHorror(1))], limit: { per: 'game' } };
-  const nightHall = instanceId('night_hall');
-  /** Alice in the day hall, whose action she may take once per game, in her turn; its night version, with the same action, set aside. */
-  const alicesTurnInTheDayHall = () => {
+  const spectralHall = instanceId('spectral_hall');
+  /** Alice in the hall, whose action she may take once per game, in her turn; its Spectral version, with the same action, set aside. */
+  const alicesTurnInTheHall = () => {
     const table = PlayTable.start(
       newGame()
-        .withLocation(hall, blankLocation('day_hall', { actions: [scareOncePerGame] }), {
+        .withLocation(hall, blankLocation('hall', { actions: [scareOncePerGame] }), {
           revealed: true,
         })
-        .withCard(nightHall, blankLocation('night_hall', { actions: [scareOncePerGame] }), setAside)
+        .withCard(
+          spectralHall,
+          blankLocation('spectral_hall', { actions: [scareOncePerGame] }),
+          setAside,
+        )
         .withInvestigator(alice, { locationId: hall }),
     );
     table.nextPhase();
@@ -194,10 +230,11 @@ describe('a card that changes', () => {
   };
 
   it('offers the action of its new card afresh, though alice used the old card’s', () => {
-    const table = alicesTurnInTheDayHall();
+    const table = alicesTurnInTheHall();
     table.useCardAction(alice, hall);
 
-    table.play({ type: 'SwapCard', cardId: hall, versionId: nightHall });
+    table.play({ type: 'SwapCard', cardId: hall, versionId: spectralHall });
+    table.play({ type: 'RevealLocation', locationId: hall });
     table.useCardAction(alice, hall);
 
     expect(table.board.investigator(alice).horror).toBe(2);
