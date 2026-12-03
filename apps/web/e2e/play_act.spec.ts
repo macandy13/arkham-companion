@@ -78,10 +78,10 @@ test('advance the act by hand and end the scenario with a resolution', async ({ 
     await act.getByRole('button', { name: 'Trapped' }).click();
     await page
       .getByRole('dialog', { name: 'Trapped' })
-      .getByRole('button', { name: 'Advance by hand' })
+      .getByRole('button', { name: 'Advance Trapped by hand' })
       .click();
     const confirm = page.getByRole('alertdialog', { name: 'Advance Trapped by hand?' });
-    await confirm.getByRole('button', { name: 'Advance by hand' }).click();
+    await confirm.getByRole('button', { name: 'Advance' }).click();
     await expect(act.getByText('The Barrier')).toBeVisible();
   });
 
@@ -97,6 +97,39 @@ test('advance the act by hand and end the scenario with a resolution', async ({ 
     const dialog = page.locator('#resolution');
     await expect(dialog.getByRole('heading', { name: 'The scenario is over' })).toBeVisible();
     await expect(dialog.getByRole('radio', { name: 'Resolution 2 from the game' })).toBeChecked();
+  });
+});
+
+// Journey: a card names the act that comes next, and another sends the act deck back. The players
+// advance Trapped straight to act 3 from its Advance pill's menu, then reset the deck to Trapped.
+test('advance the act to a chosen act, then reset the act deck', async ({ page }) => {
+  const act = page.getByRole('region', { name: 'Act' });
+
+  await test.step('Import a game on act 1, Trapped', async () => {
+    await resumeImportedGame(page, 'Advance to', studyCluesTakenExport('Advance to'));
+    await expect(act.getByText('Trapped')).toBeVisible();
+  });
+
+  await test.step("Advance Trapped to What Have You Done? from its Advance pill's menu", async () => {
+    await act.getByRole('button', { name: 'Trapped' }).click();
+    const card = page.getByRole('dialog', { name: 'Trapped' });
+    await card.getByRole('button', { name: 'Advance Trapped to…' }).click();
+    await card.getByRole('button', { name: 'Advance to What Have You Done? (3a)' }).click();
+    const confirm = page.getByRole('alertdialog', {
+      name: 'Advance Trapped to What Have You Done? (3a)?',
+    });
+    await confirm.getByRole('button', { name: 'Advance' }).click();
+    await expect(act.getByText('What Have You Done?')).toBeVisible();
+  });
+
+  await test.step('Reset the act deck to Trapped', async () => {
+    await act.getByRole('button', { name: 'What Have You Done?' }).click();
+    const card = page.getByRole('dialog', { name: 'What Have You Done?' });
+    await card.getByRole('button', { name: 'Advance What Have You Done? to…' }).click();
+    await card.getByRole('button', { name: 'Reset the act deck to Trapped (1a)' }).click();
+    const confirm = page.getByRole('alertdialog', { name: 'Reset the act deck to Trapped (1a)?' });
+    await confirm.getByRole('button', { name: 'Reset' }).click();
+    await expect(act.getByText('Trapped')).toBeVisible();
   });
 });
 

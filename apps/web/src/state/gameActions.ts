@@ -68,6 +68,7 @@ export type PlayerEffect = Extract<
       | 'ReadyEnemy'
       | 'RemoveConnection'
       | 'ReleaseChaosToken'
+      | 'ResetDeck'
       | 'RevealLocation'
       | 'SealChaosToken'
       | 'ShuffleEncounterDeck'
