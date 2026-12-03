@@ -17,8 +17,6 @@ export interface PageInput {
   readonly stops: readonly StopContent[];
   /** The goldens of each of `tour.evidence`, in the same order; empty for one without a picture. */
   readonly evidence: readonly (readonly StopPicture[])[];
-  /** The goldens the PR adds or changes that no stop or evidence names (`unnamedChangedPictures`). */
-  readonly screens: readonly ChangedScreen[];
   /** Added plus removed lines of the whole PR and of the code the stops show, for the "70 of 482" line. */
   readonly changedLines: { readonly all: number; readonly onTour: number };
 }
@@ -36,12 +34,6 @@ export interface StopPicture {
   readonly changed: boolean;
   readonly before?: string;
   readonly after?: string;
-}
-
-/** A golden the PR adds or changes, with its caption read from its name (`pictureCaption`). */
-export interface ChangedScreen {
-  readonly caption: string;
-  readonly pictures: readonly StopPicture[];
 }
 
 /** One file's lines at a stop (`cutStopLines`), with a link to them in the PR's diff. */
@@ -69,7 +61,7 @@ export function renderPage(input: PageInput): string {
 </head>
 <body>
 <main>
-${renderNav(pr.number, tour, input.screens.length > 0)}
+${renderNav(pr.number, tour)}
 <header>
 <p class="kicker">${[...title.labels, `as of ${pr.headSha.slice(0, 7)}`].map(escapeHtml).join(' · ')}</p>
 <h1>${escapeHtml(title.headline)}</h1>
@@ -78,7 +70,6 @@ ${renderNav(pr.number, tour, input.screens.length > 0)}
 ${renderLead(tour)}
 ${renderQuestions(tour.questions, pr.url)}
 ${tour.stops.map((stop, index) => renderStop(stop, index + 1, input.stops[index])).join('\n')}
-${renderScreens(input.screens)}
 ${renderEvidence(tour.evidence, input.evidence)}
 <section class="done"><p>That's the whole change.</p><a href="${escapeHtml(pr.url)}/files">Review on GitHub</a></section>
 ${renderRest(tour.rest)}
@@ -89,7 +80,7 @@ ${renderRest(tour.rest)}
 `;
 }
 
-function renderNav(number: number, tour: Tour, screens: boolean): string {
+function renderNav(number: number, tour: Tour): string {
   const question =
     tour.questions.length > 0
       ? '<li><a class="question" href="#questions" aria-label="Questions">?</a></li>'
@@ -97,14 +88,11 @@ function renderNav(number: number, tour: Tour, screens: boolean): string {
   const stops = tour.stops.map(
     (_, i) => `<li><a href="#stop-${i + 1}" data-stop="stop-${i + 1}">${i + 1}</a></li>`,
   );
-  const screen = screens
-    ? '<li><a class="screens" href="#screens" aria-label="Screens this PR changes">▣</a></li>'
-    : '';
   const evidence =
     tour.evidence.length > 0
       ? '<li><a class="evidence" href="#evidence" aria-label="How we know it works">✓</a></li>'
       : '';
-  return `<nav aria-label="Tour"><span class="number">#${number}</span><ol>${question}${stops.join('')}${screen}${evidence}</ol></nav>`;
+  return `<nav aria-label="Tour"><span class="number">#${number}</span><ol>${question}${stops.join('')}${evidence}</ol></nav>`;
 }
 
 function renderMeta(input: PageInput): string {
@@ -116,13 +104,11 @@ function renderMeta(input: PageInput): string {
 /** The page's size line, also the PR comment that links the page: "4 stops", "1 question", "50 of 482 …". */
 export function tourSummary({
   tour,
-  screens,
   changedLines,
-}: Pick<PageInput, 'tour' | 'screens' | 'changedLines'>): string[] {
+}: Pick<PageInput, 'tour' | 'changedLines'>): string[] {
   return [
     plural(tour.stops.length, 'stop'),
     plural(tour.questions.length, 'question'),
-    ...(screens.length > 0 ? [plural(screens.length, 'more changed screen')] : []),
     `${changedLines.onTour} of ${changedLines.all} changed lines on the tour`,
   ];
 }
@@ -161,30 +147,6 @@ function renderStop(stop: TourStop, number: number, content: StopContent | undef
 ${content ? renderPictures(content.pictures) : ''}
 ${content?.code.map(renderCode).join('\n') ?? ''}
 </section>`;
-}
-
-/**
- * How many changed screens the page pictures; a change that rewrites every screen (a new font)
- * would otherwise bury the tour, so the rest are listed by caption.
- */
-const SCREEN_LIMIT = 6;
-
-/** The changed goldens no stop names, so every changed screen reaches the reviewer. */
-function renderScreens(screens: readonly ChangedScreen[]): string {
-  if (screens.length === 0) return '';
-  const shown = screens
-    .slice(0, SCREEN_LIMIT)
-    .map(
-      (screen) => `<li><p>${escapeHtml(screen.caption)}</p>${renderPictures(screen.pictures)}</li>`,
-    );
-  const more = screens
-    .slice(SCREEN_LIMIT)
-    .map((screen) => `<li>${escapeHtml(screen.caption)}</li>`);
-  const rest =
-    more.length > 0
-      ? `<details><summary>${plural(more.length, 'more screen')}</summary><ul>${more.join('')}</ul></details>`
-      : '';
-  return `<section class="screens" id="screens"><h2>Screens this PR changes</h2><p>Goldens the PR adds or rewrites that no stop shows.</p><ul>${shown.join('')}</ul>${rest}</section>`;
 }
 
 /** Each claim with what shows it: the test that checks it, an example in code, a golden. */

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   renderPage,
   splitTitle,
-  type ChangedScreen,
   type PageInput,
   type StopContent,
   type StopPicture,
@@ -34,7 +33,6 @@ describe('renderPage', () => {
     tour: Omit<Tour, 'evidence'> & Partial<Pick<Tour, 'evidence'>>,
     stops: readonly StopContent[],
     evidence: readonly (readonly StopPicture[])[] = [],
-    screens: readonly ChangedScreen[] = [],
   ): string {
     const input: PageInput = {
       pr: {
@@ -46,7 +44,6 @@ describe('renderPage', () => {
       tour: { evidence: [], ...tour },
       stops,
       evidence,
-      screens,
       changedLines: { all: 482, onTour: 50 },
     };
     return renderPage(input);
@@ -266,29 +263,5 @@ describe('renderPage', () => {
 
     expect(html.includes('value="before"')).toBe(toggles);
     expect(html).toContain('data-variants="[{&quot;device&quot;:&quot;desktop&quot;');
-  });
-
-  it('pictures the changed screens no stop shows and lists those past the limit', () => {
-    const screen = (caption: string): ChangedScreen => ({
-      caption,
-      pictures: [{ device: 'tablet', changed: true, after: `https://raw/${caption}.png` }],
-    });
-    const tour: Tour = { concept: 'C.', questions: [], evidence: [], stops: [], rest: [] };
-    const screens = ['one', 'two', 'three', 'four', 'five', 'six', 'seventh'].map(screen);
-
-    const html = page(tour, [], [], screens);
-
-    expect(html).toContain('<h2>Screens this PR changes</h2>');
-    expect(html).toContain('<li><p>six</p><figure');
-    expect(html).toContain('<summary>1 more screen</summary><ul><li>seventh</li></ul>');
-    expect(html).not.toContain('https://raw/seventh.png');
-    expect(html).toContain('<span>7 more changed screens</span>');
-    expect(html).toContain('href="#screens"');
-  });
-
-  it('leaves out the changed screens when every changed golden is on the tour', () => {
-    const tour: Tour = { concept: 'C.', questions: [], evidence: [], stops: [], rest: [] };
-
-    expect(page(tour, [])).not.toContain('Screens this PR changes');
   });
 });

@@ -14,7 +14,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { cutStopLines, parseDiff, type FileDiff } from './diff_lines.ts';
-import { GOLDEN_DIR, pictureCaption, pictureVariants, unnamedChangedPictures } from './pictures.ts';
+import { GOLDEN_DIR, pictureVariants } from './pictures.ts';
 import {
   renderPage,
   tourSummary,
@@ -66,19 +66,9 @@ const diffs =
 const goldens = (commit: string) =>
   new Set(git('ls-tree', '-r', '-z', '--name-only', commit, '--', GOLDEN_DIR).split('\0'));
 const [baseGoldens, headGoldens] = [goldens(base), goldens(head)];
-const changedGoldenList = git(
-  'diff',
-  '-z',
-  '--name-only',
-  '--no-renames',
-  base,
-  head,
-  '--',
-  GOLDEN_DIR,
-)
-  .split('\0')
-  .filter(Boolean);
-const changedGoldens = new Set(changedGoldenList);
+const changedGoldens = new Set(
+  git('diff', '-z', '--name-only', '--no-renames', base, head, '--', GOLDEN_DIR).split('\0'),
+);
 
 function rawUrl(commit: string, path: string): string {
   return `https://raw.githubusercontent.com/${repo}/${commit}/${path.split('/').map(encodeURIComponent).join('/')}`;
@@ -118,13 +108,6 @@ function stopContent(stop: TourStop): StopContent {
 }
 
 const stops = tour.stops.map(stopContent);
-const named = new Set(
-  [...tour.stops, ...tour.evidence].flatMap((item) => (item.picture ? [item.picture] : [])),
-);
-const screens = unnamedChangedPictures(changedGoldenList, baseGoldens, named).map((name) => ({
-  caption: pictureCaption(name),
-  pictures: pictureContent(name),
-}));
 // Binary files (goldens) count as "-" in numstat and are left out, like the size budget does.
 const allChanged = git('diff', '--numstat', '--no-renames', base, head)
   .split('\n')
@@ -139,7 +122,6 @@ const page = {
   tour,
   stops,
   evidence: tour.evidence.map((item) => pictureContent(item.picture)),
-  screens,
   changedLines: { all: allChanged, onTour },
 };
 mkdirSync(values.out, { recursive: true });
