@@ -219,6 +219,14 @@ export interface CardStats {
   imageSrc?: CardImagePath;
   /** The picture of its back on ArkhamDB, for the views only: a location's unrevealed side. */
   backImageSrc?: CardImagePath;
+  /**
+   * The card printed on its back, where the back is a card of its own with its own type and
+   * stats: a Bystander's story side, the Organist's other side, a location's day or night side.
+   * ArkhamDB links the two (carddata's `CardDef.linkedToCode`, on the front only); `cardDbFrom`
+   * links the back to its front too, so turning it over (`FlipCard`) works both ways. Absent for a
+   * card whose two sides share one code (a location's unrevealed side, an act's or agenda's b side).
+   */
+  back?: CardCode;
 }
 
 /**
@@ -292,10 +300,17 @@ export interface EngineContext {
  */
 export type ScenarioContext = EngineContext & { readonly scenario: ScenarioDefinition };
 
-/** Builds a `CardDb` from a list of definitions; a later duplicate code replaces an earlier one. */
+/**
+ * Builds a `CardDb` from a list of definitions; a later duplicate code replaces an earlier one. A
+ * card whose front names it as its `back` names that front as its own `back`.
+ */
 export function cardDbFrom(defs: Iterable<CardStats>): CardDb {
   const byCode = new Map<CardCode, CardStats>();
   for (const def of defs) byCode.set(def.code, withInstructions(def));
+  for (const def of byCode.values()) {
+    const back = def.back === undefined ? undefined : byCode.get(def.back);
+    if (back && back.back === undefined) byCode.set(back.code, { ...back, back: def.code });
+  }
   return {
     get: (code) => byCode.get(code),
     encounterSet: (encounterCode) =>

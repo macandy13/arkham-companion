@@ -48,6 +48,8 @@ export type Command = AskedByCard &
     | AddConnection
     | RemoveConnection
     | RevealLocation
+    | FlipCard
+    | SwapCard
     | MoveInvestigator
     | AdjustInvestigator
     | HealInvestigator
@@ -269,6 +271,33 @@ export interface RemoveConnection {
 export interface RevealLocation {
   type: 'RevealLocation';
   locationId: InstanceId;
+}
+
+/**
+ * Turns a card over, as a card says ("flip it to its story side") or the players do by hand. A
+ * card whose back is a card of its own (`CardStats.back`) becomes that card where it is, with its
+ * tokens and whatever is attached to it, at it or in it (`CardCodeChanged`). Any other card shows
+ * its other side: an unrevealed location is revealed as by `RevealLocation`, a revealed one turns
+ * face down again and keeps its clues (`CardFlipped`). An act or agenda turns over only by
+ * advancing (`Advance`); a card with nothing else on its back is refused (`noOtherSide`).
+ */
+export interface FlipCard {
+  type: 'FlipCard';
+  cardId: InstanceId;
+}
+
+/**
+ * Replaces a card in play with another version of it out of play, typically set aside ("replace
+ * each location with its Night version"). The version takes the card's place with its tokens,
+ * whatever is attached to it or at it, and the investigators in it, and the replaced card is out
+ * of play where the version was. Produces two `CardCodeChanged`: the two cards trade codes, so
+ * everything that refers to the card's place (zone, connections, map cell) stays as it is.
+ */
+export interface SwapCard {
+  type: 'SwapCard';
+  cardId: InstanceId;
+  /** The version out of play that takes `cardId`'s place. */
+  versionId: InstanceId;
 }
 
 /**

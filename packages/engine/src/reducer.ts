@@ -114,6 +114,11 @@ export function apply(state: GameState, event: Event): GameState {
       return applyChaosTokenReleased(state, event);
     case 'CardFlipped':
       return applyCardFlipped(state, event);
+    case 'CardCodeChanged':
+      return updateCard(state, event.cardId, (card) => ({
+        ...withoutKey(withoutKey(card, 'actionUses'), 'reactionUses'),
+        code: event.code,
+      }));
     case 'ConnectionChanged':
       return applyConnectionChanged(state, event);
     case 'MapAdded':

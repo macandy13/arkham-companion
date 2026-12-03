@@ -39,6 +39,7 @@ export const appTexts = {
     spawned: '{{enemy}} spawns at {{location}}',
     enemyMoved: '{{enemy}} moves to {{location}}',
     revealed: '{{card}} is revealed',
+    becomes: 'A card turns into {{card}}',
     tokensPlaced: '{{amount}} on {{card}}',
     tokensRemoved: '{{amount}} removed from {{card}}',
     chaosBag: {

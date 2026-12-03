@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import type {
+  CardCode,
   CardMoved,
   ChangeCause,
   EngineContext,
@@ -17,7 +18,13 @@ import type {
   SkillTestResolved,
   TokenKind,
 } from '@arkham/engine';
-import { DEFAULT_RELIANCE, noticeKindOf, PHASE_OF_STEP, showsNotice } from '@arkham/engine';
+import {
+  DEFAULT_RELIANCE,
+  isInPlay,
+  noticeKindOf,
+  PHASE_OF_STEP,
+  showsNotice,
+} from '@arkham/engine';
 import { assertNever, runsBy } from '@arkham/util';
 import type { GameLogSource } from '../state/appStore';
 
@@ -247,6 +254,7 @@ function namesIn(ctx: EngineContext, state: GameState): Names {
       // A card the state doesn't know (a log from other data) has no name; its id is all there is.
       return (code && ctx.cards.get(code)?.name) ?? id;
     },
+    printed: (code) => ctx.cards.get(code)?.name ?? code,
     investigator: (id) => state.investigators.find((inv) => inv.id === id)?.name ?? id,
   };
 }
@@ -254,6 +262,8 @@ function namesIn(ctx: EngineContext, state: GameState): Names {
 /** Printed names of the cards and investigators an event refers to. */
 interface Names {
   card(id: InstanceId): string;
+  /** The printed name of the card `code`, for an event that names a card by its code. */
+  printed(code: CardCode): string;
   investigator(id: InvestigatorId): string;
 }
 
@@ -275,6 +285,13 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
       return event.faceUp && state.cards[event.cardId]?.zone.kind === 'location'
         ? t('log.revealed', { card: names.card(event.cardId) })
         : undefined;
+    case 'CardCodeChanged': {
+      // A swap's other half is the replaced card going out of play, which needs no line of its own.
+      const card = state.cards[event.cardId];
+      return card && isInPlay(state, card)
+        ? t('log.becomes', { card: names.printed(event.code) })
+        : undefined;
+    }
     case 'TokensChanged':
       return t(event.delta > 0 ? 'log.tokensPlaced' : 'log.tokensRemoved', {
         amount: amount(t, event.token, event.delta),
