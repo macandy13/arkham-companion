@@ -108,6 +108,11 @@ export type Rejection =
   | { code: 'noCurrentCard'; deck: StageDeck }
   /** `BecomeActAndAgenda` with `next` while no agenda follows the current one. */
   | { code: 'noNextAgenda' }
+  /**
+   * `Advance` to a card that is not an agenda or act of that deck still to come, set aside or
+   * out of the game, or to the advancing card itself.
+   */
+  | { code: 'notAnAdvanceTarget'; deck: StageDeck; cardId: InstanceId }
   /** The last card of a deck advances, but neither its reverse side nor the command names a resolution. */
   | { code: 'resolutionRequired'; deck: StageDeck }
   /** A command after the scenario ended (`GameMeta.ended`); only `ManualAdjust` is still accepted. */
@@ -406,6 +411,8 @@ function describe(r: Rejection): string {
       return `there is no current ${r.deck}`;
     case 'noNextAgenda':
       return 'no agenda follows the current one';
+    case 'notAnAdvanceTarget':
+      return `the ${r.deck} cannot advance to ${r.cardId}`;
     case 'resolutionRequired':
       return `the last ${r.deck} needs a resolution`;
     case 'scenarioEnded':

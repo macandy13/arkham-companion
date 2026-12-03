@@ -32,6 +32,7 @@ import {
   cardStats,
   printedSymbols,
   resolveValue,
+  type CardStage,
   type CardStats,
   type CardType,
   type EngineContext,
@@ -45,6 +46,7 @@ import { optionName } from './describe_decision';
 import type { Command, StageDeck } from './commands';
 import { agendaThreshold, doomInPlay, hasActiveAbilities, isInPlay } from './doom';
 import { changesGameState, handle } from './handle';
+import { advanceTargets } from './handle_scenario';
 import { enemyHealth, isEngagedWith } from './enemies';
 import type { Keyword } from './keywords';
 import { attackPrompt } from './forced_attacks';
@@ -498,6 +500,18 @@ export interface ActView {
   encounterSet?: EncounterSetCode;
   clues: number;
   advance?: ActAdvance;
+}
+
+/**
+ * A card an agenda or act deck can advance to instead of its next one (`Advance.to`,
+ * `BoardView.advanceTargets`): its name and stage ("Agenda 1a"), and where it lies now: still
+ * in the deck, set aside, or out of the game (advanced before, so the deck goes back).
+ */
+export interface AdvanceTarget {
+  readonly id: InstanceId;
+  readonly name: CardName;
+  readonly stage?: CardStage;
+  readonly from: 'deck' | 'setAside' | 'outOfGame';
 }
 
 /**
@@ -971,6 +985,20 @@ export class BoardView {
 
   get act(): ActView | undefined {
     return actView(this.ctx, this.state);
+  }
+
+  /**
+   * The cards `deck` can advance to instead of its next one (`advanceTargets`), for the players'
+   * Advance to…: the deck's later cards first, then set-aside ones, then those out of the game.
+   */
+  advanceTargets(deck: StageDeck): readonly AdvanceTarget[] {
+    return advanceTargets(this.ctx, this.state, deck).map((id) => {
+      const card = requireCard(this.state.cards, id);
+      const { stage } = cardStats(this.ctx.cards, card.code);
+      const from =
+        card.zone.kind === 'setAside' || card.zone.kind === 'outOfGame' ? card.zone.kind : 'deck';
+      return { id, name: cardNameOf(this.ctx, card), ...(stage ? { stage } : {}), from };
+    });
   }
 
   /**

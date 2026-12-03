@@ -684,6 +684,11 @@ export type StageDeck = 'agenda' | 'act';
  * to its reverse side (its `advanced` abilities), which resolves while it is still current; then
  * it leaves the game and the next card becomes current. The agenda advances by the "yes" answer
  * to its threshold question (see `ResolveDecision`) and by card effects.
+ * With `to`, that card becomes current instead of the next one ("advance to act 2b", Advance
+ * to… by hand): a later card of the deck, a set-aside card of the deck's type, or one that left
+ * the game, which goes back face up (a deck reset to its first agenda). It goes on top of the
+ * deck; the cards it skipped stay there below it, for the players to remove by hand where the
+ * card says so.
  * Produces `TokensChanged`/`InvestigatorChanged` (the tokens), `CardFlipped`, `AgendaAdvanced`
  * or `ActAdvanced`, the reverse side's events, `CardMoved`, `CurrentCardChanged` and, for the
  * last card, `ScenarioEnded` unless the reverse side ended the scenario.
@@ -696,6 +701,8 @@ export interface Advance {
    * itself; rejected while further cards follow.
    */
   resolution?: ResolutionId;
+  /** The card that becomes current instead of the next one; see `advanceTargets`. */
+  to?: InstanceId;
 }
 
 /**

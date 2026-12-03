@@ -256,7 +256,7 @@ const COMMAND_SPECS: CommandSpecs = {
   },
   MoveTokens: { handle: handleMoveTokens },
   Advance: {
-    handle: (_ctx, state, command) => handleAdvance(state, command),
+    handle: handleAdvance,
     // The reverse side resolves before the next card becomes current.
     continueWith: finishAdvance,
   },

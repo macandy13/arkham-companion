@@ -6,6 +6,7 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  boardView,
   checkInvariants,
   decisionId,
   doomInPlay,
@@ -974,5 +975,110 @@ describe('a card next to the act or agenda deck', () => {
     const next = stateAfter(context, started, { type: 'Advance', deck: 'agenda' });
 
     expect(next.cards[toughCrowd]!.tokens.doom).toBeUndefined();
+  });
+});
+
+describe('advancing to a chosen card (Advance with to)', () => {
+  const agenda3 = instanceId('agenda3');
+  const setAsideAct = instanceId('set_aside_act');
+  /** Agendas 1 to 3, acts 1 and 2 and a set-aside act 2b, with alice alone in the hall. */
+  const { context, state } = aliceAlone
+    .withAgenda(agenda3, blankAgenda('third_agenda', fixed(7), { stage: { number: 3 } }))
+    .withCard(setAsideAct, blankAct('set_aside_act', { stage: { number: 2, variant: 'b' } }), {
+      kind: 'setAside',
+    })
+    .start();
+
+  it('makes agenda3 current, skipping agenda2, which stays in the deck below it', () => {
+    const next = stateAfter(context, state, { type: 'Advance', deck: 'agenda', to: agenda3 });
+
+    expect(next.agenda.current).toBe(agenda3);
+    expect(next.order['agendaDeck']).toEqual([agenda3, agenda2]);
+    expect(next.cards[agenda1]!.zone).toEqual({ kind: 'outOfGame' });
+    expect(checkInvariants(next)).toEqual([]);
+  });
+
+  it('goes back to agenda1, out of the game, turning it face up again', () => {
+    const second = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+
+    const back = stateAfter(context, second, { type: 'Advance', deck: 'agenda', to: agenda1 });
+
+    expect(back.agenda.current).toBe(agenda1);
+    expect(back.cards[agenda1]!.faceUp).toBe(true);
+    expect(back.order['agendaDeck']).toEqual([agenda1, agenda3]);
+    expect(back.cards[agenda2]!.zone).toEqual({ kind: 'outOfGame' });
+  });
+
+  it('puts the set-aside act on top of the act deck as the current act', () => {
+    const next = stateAfter(context, state, { type: 'Advance', deck: 'act', to: setAsideAct });
+
+    expect(next.act.current).toBe(setAsideAct);
+    expect(next.order['actDeck']).toEqual([setAsideAct, act2]);
+  });
+
+  it('still removes all doom in play as the agenda advances to agenda3', () => {
+    const doomed = stateAfter(context, state, placeDoomOnAgenda(2), placeDoomOn(ghoul, 1));
+
+    const next = stateAfter(context, doomed, { type: 'Advance', deck: 'agenda', to: agenda3 });
+
+    expect(doomInPlay(next)).toBe(0);
+  });
+
+  it.each([
+    { name: 'the current agenda1', deck: 'agenda', to: agenda1 },
+    { name: 'act2, from the other deck', deck: 'agenda', to: act2 },
+    { name: 'the set-aside act, for the agenda deck', deck: 'agenda', to: setAsideAct },
+    { name: 'the encounter deck treachery', deck: 'act', to: deckTreachery },
+    { name: 'the ghoul in play', deck: 'act', to: ghoul },
+  ] as const)('rejects advancing the $deck to $name', ({ deck, to }) => {
+    expect(rejectionFrom(context, state, { type: 'Advance', deck, to })).toEqual({
+      code: 'notAnAdvanceTarget',
+      deck,
+      cardId: to,
+    });
+  });
+
+  it('rejects a resolution, since agenda2 follows', () => {
+    expect(
+      rejectionFrom(context, state, {
+        type: 'Advance',
+        deck: 'agenda',
+        to: agenda2,
+        resolution: resolutionId('R1'),
+      }),
+    ).toEqual({ code: 'unexpectedResolution', deck: 'agenda' });
+  });
+
+  it('advances the last agenda to agenda1 without asking for a resolution', () => {
+    const last = stateAfter(
+      context,
+      state,
+      { type: 'Advance', deck: 'agenda' },
+      { type: 'Advance', deck: 'agenda' },
+    );
+
+    const reset = stateAfter(context, last, { type: 'Advance', deck: 'agenda', to: agenda1 });
+
+    expect(reset.agenda.current).toBe(agenda1);
+    expect(reset.meta.ended).toBeUndefined();
+  });
+
+  it('lists what the board offers each deck to advance to, from the deck, set aside and out of the game', () => {
+    const second = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+    const board = boardView(context, second);
+
+    expect(board.advanceTargets('agenda')).toEqual([
+      { id: agenda3, name: 'third_agenda', stage: { number: 3 }, from: 'deck' },
+      { id: agenda1, name: 'first_agenda', stage: { number: 1 }, from: 'outOfGame' },
+    ]);
+    expect(board.advanceTargets('act')).toEqual([
+      { id: act2, name: 'second_act', stage: { number: 2 }, from: 'deck' },
+      {
+        id: setAsideAct,
+        name: 'set_aside_act',
+        stage: { number: 2, variant: 'b' },
+        from: 'setAside',
+      },
+    ]);
   });
 });
