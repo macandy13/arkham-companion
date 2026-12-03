@@ -491,4 +491,55 @@ describe('HeaderPile', () => {
       within(dialog.getByRole('region', { name: chosen! })).getByText('Picked at random.'),
     ).toBeTruthy();
   });
+
+  describe('searching the encounter deck, Ancient Evils on top of Rotting Remains', () => {
+    const searchable = () =>
+      PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withInvestigator(alder, { locationId: study, name: 'Alder' })
+          .withCard(instanceId('ancient_evils'), blankTreachery('Ancient Evils'), {
+            kind: 'encounterDeck',
+          })
+          .withCard(instanceId('rotting_remains'), blankTreachery('Rotting Remains'), {
+            kind: 'encounterDeck',
+          }),
+      );
+    const searchDeck = (table: PlayTable) => {
+      render(
+        <PlayingOn table={table}>
+          <EncounterPiles board={table.board} onPutIntoPlay={() => {}} />
+        </PlayingOn>,
+      );
+      fireEvent.click(screen.getByRole('button', { name: '2 cards left in the encounter deck' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Search the deck' }));
+      return within(screen.getByRole('dialog', { name: 'Searching the encounter deck (2)' }));
+    };
+
+    it('lays the deck out top first', () => {
+      const dialog = searchDeck(searchable());
+
+      expect(
+        within(dialog.getByRole('list', { name: 'Encounter deck' }))
+          .getAllByRole('button')
+          .map((card) => card.ariaLabel),
+      ).toEqual(['Ancient Evils', 'Rotting Remains']);
+    });
+
+    it('draws Rotting Remains for Alder from under Ancient Evils', async () => {
+      const table = searchable();
+      const dialog = searchDeck(table);
+      fireEvent.click(dialog.getByRole('button', { name: 'Rotting Remains' }));
+
+      fireEvent.click(
+        within(dialog.getByRole('list', { name: 'Draw Rotting Remains' })).getByRole('button', {
+          name: 'Draw for Alder',
+        }),
+      );
+      await act(async () => {});
+
+      expect(table.board.encounter.deck.map((card) => card.name)).toEqual(['Ancient Evils']);
+      expect(table.board.encounter.discard.map((card) => card.name)).toEqual(['Rotting Remains']);
+    });
+  });
 });

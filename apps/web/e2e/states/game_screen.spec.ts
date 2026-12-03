@@ -445,6 +445,26 @@ test('a set-aside location picked at random and chosen in the pile', async ({ pa
   await expect(pile.getByText('Picked at random.')).toBeVisible();
 });
 
+test('the encounter deck searched, its cards laid out with a draw for Roland Banks', async ({
+  page,
+  isMobile,
+}) => {
+  await resumeImportedGame(page, 'Search the deck', studyCluesTakenExport('Search the deck'));
+  const encounter = page.getByRole('region', { name: 'Encounter deck' });
+  // The phone's compact header opens its detail view on a tap first, where the card takes taps.
+  if (isMobile) await encounter.click();
+  await encounter.getByRole('button', { name: /cards? left in the encounter deck$/ }).click();
+
+  await page
+    .getByRole('dialog', { name: 'Encounter deck' })
+    .getByRole('button', { name: 'Search the deck' })
+    .click();
+
+  const search = page.getByRole('dialog', { name: /^Searching the encounter deck/ });
+  await expect(search.getByRole('button', { name: 'Draw for Roland Banks' })).toBeVisible();
+  await expect(search.getByRole('button', { name: 'Shuffle the deck' })).toBeVisible();
+});
+
 test('Grasping Hands failed by 2 with no token drawn in the app, its margin of failure on the Failed row', async ({
   page,
 }) => {

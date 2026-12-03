@@ -1,6 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { BoardView, CardType, EncounterCardView } from '@arkham/engine';
+import {
+  encounterDeck,
+  encounterDiscard,
+  type BoardView,
+  type CardType,
+  type EncounterCardView,
+  type Zone,
+} from '@arkham/engine';
 import { matchingFirst } from '@arkham/util';
 import { useCardPicture } from '../catalog/cardImages';
 import { CardDialog } from '../screens/CardDialog';
@@ -23,7 +30,11 @@ export type HeaderPileKind =
  * first), as player cards and effects make an investigator draw outside the mythos phase. A draw
  * closes the dialog, so the card resolves in front of the players (its decisions in the decision
  * dialog); nothing is drawn while a step is queued (`usePlay().busy`) or when deck and discard pile are
- * both empty. Opened on a pile, it shows the pile's cards in a row (`PileStrip`) with the places the
+ * both empty, and Search the deck (MH.7c) lays its cards out like a pile's, top first, each with a
+ * "Draw for …" per investigator (a performed `DrawCard` with that `pick`) besides its places, and
+ * a "Shuffle the deck" pill that ends the search, as a search of a deck does. The discard pile
+ * offers the same draws, for "search the encounter deck and discard pile for …".
+ * Opened on a pile, it shows the pile's cards in a row (`PileStrip`) with the places the
  * players can put the chosen one (`CardMoves`), for a revelation the engine left to them; its
  * Spawn or Put into play closes the dialog and hands the card to `onPutIntoPlay`, so the players
  * pick on the map the location where the enemy spawns or the free place where the location goes. It is a wide page of the card shell without a card (`CardDialog`), since the piles'
@@ -48,16 +59,42 @@ export function EncounterDialog({
     board.investigators.filter((investigator) => investigator.status === 'active'),
     (investigator) => investigator.id === board.turn,
   );
+  const [searching, setSearching] = useState(false);
   const empty = deckCount === 0 && discard.length === 0;
-  const moves = (card: EncounterCardView) => (
-    <CardMoves
-      board={board}
-      card={card}
-      onPutIntoPlay={(picked) => {
-        onClose();
-        onPutIntoPlay(picked);
-      }}
-    />
+  const moves = (card: EncounterCardView, drawnFrom?: Zone) => (
+    <>
+      {drawnFrom && (
+        <menu aria-label={t('encounter.draw', { card: card.name })}>
+          {drawers.map((investigator) => (
+            <li key={investigator.id}>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  onClose();
+                  void actions.perform({
+                    type: 'DrawCard',
+                    investigatorId: investigator.id,
+                    from: drawnFrom,
+                    pick: { card: card.id },
+                  });
+                }}
+              >
+                {t('encounter.drawFor', { name: investigator.name })}
+              </button>
+            </li>
+          ))}
+        </menu>
+      )}
+      <CardMoves
+        board={board}
+        card={card}
+        onPutIntoPlay={(picked) => {
+          onClose();
+          onPutIntoPlay(picked);
+        }}
+      />
+    </>
   );
 
   const piles = {
@@ -69,6 +106,35 @@ export function EncounterDialog({
     nextToAgenda: { title: t('encounter.nextToAgenda'), cards: nextToAgenda },
   };
 
+  if (start === 'deck' && searching)
+    return (
+      <CardDialog
+        name="encounter"
+        kicker={t('header.encounterDeck')}
+        title={t('encounter.searching', { count: deckCount })}
+        onCancel={onClose}
+        onClose={onClose}
+      >
+        <PileStrip
+          board={board}
+          title={t('header.encounterDeck')}
+          cards={board.encounter.deck}
+          moves={(card) => moves(card, encounterDeck)}
+        />
+        <footer>
+          <button
+            type="button"
+            disabled={busy || deckCount === 0}
+            onClick={() => {
+              setSearching(false);
+              void actions.perform({ type: 'ShuffleEncounterDeck' });
+            }}
+          >
+            {t('encounter.shuffleAfterSearch')}
+          </button>
+        </footer>
+      </CardDialog>
+    );
   if (start === 'deck')
     return (
       <CardDialog
@@ -92,6 +158,9 @@ export function EncounterDialog({
               {t('encounter.drawFor', { name: investigator.name })}
             </button>
           ))}
+          <button type="button" disabled={deckCount === 0} onClick={() => setSearching(true)}>
+            {t('encounter.search')}
+          </button>
         </footer>
       </CardDialog>
     );
@@ -104,7 +173,12 @@ export function EncounterDialog({
       onCancel={onClose}
       onClose={onClose}
     >
-      <PileStrip board={board} title={pile.title} cards={pile.cards} moves={moves} />
+      <PileStrip
+        board={board}
+        title={pile.title}
+        cards={pile.cards}
+        moves={(card) => moves(card, start === 'discard' ? encounterDiscard : undefined)}
+      />
     </CardDialog>
   );
 }
