@@ -33,11 +33,13 @@ interface GameState {
   chaosBag: ChaosToken[];
   chaosBagChanges: ChaosBagChange[];   // in-game bag changes that last for the campaign
   sealedTokens: SealedToken[];         // out of the bag on a card, until released
-  agenda: { current?: InstanceId }; act: { current?: InstanceId };
+  agenda: StageDeckState; act: StageDeckState; // current card of each deck
   scenario: unknown;                     // per-scenario state
   pending: Decision[];                   // open questions for the players
 }
 ```
+
+**Several agenda or act decks** (Black Stars Rise): `StageDeckState` holds the first deck's top card in `current` and each further deck's in `more`, keyed by `DeckNumber` (2–4). A further deck is its own zone, `{ kind: 'agendaDeck', number: 2 }` (`zoneKey` `agendaDeck:2`), and commands that act on a deck (`Advance`, `ResetDeck`) name it with `number`; absent means the first. `currentCardIds` lists the current card of every deck; the board view lists them as `agendas` and `acts` (`agenda` and `act` are the first).
 
 ## Extension points
 

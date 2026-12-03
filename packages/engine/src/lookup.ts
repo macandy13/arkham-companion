@@ -1,5 +1,5 @@
 import { findInvestigator } from './investigators';
-import type { StageDeck } from './commands';
+import { DECK_NUMBERS, type DeckNumber, type StageDeck } from './commands';
 import { assertNever } from '@arkham/util';
 import {
   cardStats,
@@ -113,17 +113,58 @@ export function cardsNamed(
 }
 
 /** The current card of the agenda or act deck; none before setup or once the deck is used up. */
-export function currentCard(state: GameState, deck: StageDeck): CardInstance | undefined {
-  const id = state[deck].current;
+export function currentCard(
+  state: GameState,
+  deck: StageDeck,
+  number?: DeckNumber,
+): CardInstance | undefined {
+  const id = currentCardId(state, deck, number);
   return id === undefined ? undefined : state.cards[id];
+}
+
+/** The id of the current card of the first deck of `deck`, or of the further deck `number`. */
+export function currentCardId(
+  state: GameState,
+  deck: StageDeck,
+  number?: DeckNumber,
+): InstanceId | undefined {
+  return number === undefined ? state[deck].current : state[deck].more?.[number];
+}
+
+/**
+ * The current card of every deck of `deck`, the first deck's first, then the further decks' in
+ * number order (`DeckNumber`): all of them are in play.
+ */
+export function currentCardIds(state: GameState, deck: StageDeck): InstanceId[] {
+  return [state[deck].current, ...DECK_NUMBERS.map((number) => state[deck].more?.[number])].filter(
+    (id) => id !== undefined,
+  );
+}
+
+/**
+ * The current card of every deck of `deck`, with the number of each further deck (`DeckNumber`,
+ * absent for the first): the order of `currentCardIds`, the first deck's first.
+ */
+export function currentCards(
+  state: GameState,
+  deck: StageDeck,
+): { card: CardInstance; number: DeckNumber | undefined }[] {
+  return [undefined, ...DECK_NUMBERS].flatMap((number) => {
+    const card = currentCard(state, deck, number);
+    return card === undefined ? [] : [{ card, number }];
+  });
 }
 
 /**
  * The current card of the agenda or act deck; rejects (`noCurrentCard`) when the deck has none, before
  * setup or once it is used up.
  */
-export function requireCurrentCard(state: GameState, deck: StageDeck): CardInstance {
-  const id = state[deck].current;
+export function requireCurrentCard(
+  state: GameState,
+  deck: StageDeck,
+  number?: DeckNumber,
+): CardInstance {
+  const id = currentCardId(state, deck, number);
   if (id === undefined) throw new CommandRejected({ code: 'noCurrentCard', deck });
   return requireCard(state.cards, id);
 }

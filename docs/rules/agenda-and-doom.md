@@ -51,3 +51,14 @@ Card rulings: [Objectives and special acts and agendas](cards/objectives.md).
   Test: [`packages/engine/src/doom.test.ts › resetting a deck (ResetDeck) › resolves no reverse side and keeps the doom in play`](../../packages/engine/src/doom.test.ts#L1178)
   Test: [`packages/engine/src/doom.test.ts › resetting a deck (ResetDeck) › takes the doom off agenda2 as it goes back into the deck`](../../packages/engine/src/doom.test.ts#L1191)
   Test: [`packages/engine/src/doom.test.ts › resetting a deck (ResetDeck) › resets to the current agenda2 itself, keeping its doom`](../../packages/engine/src/doom.test.ts#L1199)
+
+## Several agenda or act decks
+
+A scenario like _Black Stars Rise_ puts two agenda decks (or two act decks) into play side by side. The rules above apply to each deck, with these differences (Black Stars Rise campaign guide):
+
+- The top card of each deck is current and in play. Advancing one deck leaves the other deck's current card as it is.
+  Test: [`packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › makes the top card of each deck current, all four in play`](../../packages/engine/src/doom.test.ts#L1265)
+  Test: [`packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › advances only the second agenda deck, leaving agenda1 current`](../../packages/engine/src/doom.test.ts#L1279)
+- Our reading (the guide is silent): a deck that runs out while another deck of its kind is still in play ends nothing, unless its last card names a resolution, as Black Stars Rise's last agendas do ("(→R3)").
+  Test: [`packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › ends nothing when the second act deck runs out while act1 goes on`](../../packages/engine/src/doom.test.ts#L1287)
+  Test: [`packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › ends the scenario when the last card of the second act deck names resolution R1`](../../packages/engine/src/doom.test.ts#L1294)
