@@ -108,8 +108,9 @@ export function handlePutLocationIntoPlay(
 /**
  * `RemoveLocation`: each active investigator at the location moves to `moveTo` as a card effect
  * moves them (`investigatorMoveEvents`, ignoring connections: an unrevealed destination is
- * revealed, engaged enemies come along unless a card keeps them out), without paying its cost to
- * enter, as the removal is a mandatory instruction (RR "Additional Costs"). Then each enemy still
+ * revealed, engaged enemies come along even where a card keeps enemies out, as they follow the
+ * investigator's move rather than move themselves: our ruling), without paying its cost to enter,
+ * as the removal is a mandatory instruction (RR "Additional Costs"). Then each unengaged enemy
  * there is placed at `moveTo`, so neither is left at no location (RR "Being at No Location"); an
  * enemy a card keeps out of `moveTo` (Barricade) could go nowhere, so the whole command is refused
  * and the players pick another place. Every other card at the location (a story asset) is
@@ -135,14 +136,19 @@ export function handleRemoveLocation(
   for (const { id, status, locationId } of state.investigators)
     if (status === 'active' && locationId === location.id)
       play(
-        investigatorMoveEvents(ctx, current, {
-          type: 'MoveInvestigator',
-          investigatorId: id,
-          to: destination.id,
-          ignoreConnections: true,
-          avoidEngagement: true,
-          paidAtTable: true,
-        }),
+        investigatorMoveEvents(
+          ctx,
+          current,
+          {
+            type: 'MoveInvestigator',
+            investigatorId: id,
+            to: destination.id,
+            ignoreConnections: true,
+            avoidEngagement: true,
+            paidAtTable: true,
+          },
+          { carryEngaged: true },
+        ),
       );
   play(
     cardsInZone(current, atLocation(location.id)).flatMap((cardId) => {
