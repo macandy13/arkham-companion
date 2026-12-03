@@ -15,17 +15,13 @@ import type { GameState } from './state';
  * The events of a `MoveInvestigator`, shared by its handler and by the commands that move an
  * investigator as part of something bigger (`RemoveLocation`), so every move pays an unrevealed
  * destination's cost to enter unless `paidAtTable` (a mandatory instruction pays none), leaves
- * behind an engaged enemy a card keeps out (Barricade FAQ) unless `carryEngaged`, and reveals the
- * destination the same way. See `handleMoveInvestigator` for the rules. `carryEngaged` is for a
- * removed location: the enemies engaged with its investigators come along whatever keeps enemies
- * out, as the Barricade FAQ's remedy, staying behind, is impossible once that location leaves play
- * (our ruling).
+ * behind an engaged enemy a card keeps out (Barricade FAQ)
+ * and reveals the destination the same way. See `handleMoveInvestigator` for the rules.
  */
 export function investigatorMoveEvents(
   ctx: EngineContext,
   state: GameState,
   cmd: MoveInvestigator,
-  { carryEngaged = false }: { carryEngaged?: boolean } = {},
 ): Event[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
   const destination = requireLocationInPlay(state, cmd.to);
@@ -51,7 +47,7 @@ export function investigatorMoveEvents(
   const from = investigator.locationId;
   // Barricade FAQ: an engaged enemy that cannot move into the destination disengages and stays.
   const leftBehind: Event[] =
-    from === undefined || carryEngaged
+    from === undefined
       ? []
       : cardsInZone(state, { kind: 'engaged', investigatorId: investigator.id })
           .map((id) => requireCard(state.cards, id))

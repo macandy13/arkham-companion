@@ -108,13 +108,12 @@ export function handlePutLocationIntoPlay(
 /**
  * `RemoveLocation`: each active investigator at the location moves to `moveTo` as a card effect
  * moves them (`investigatorMoveEvents`, ignoring connections: an unrevealed destination is
- * revealed, engaged enemies come along even where a card keeps enemies out, since they can't stay
- * behind as the Barricade FAQ has them do once their location leaves play: our ruling), without paying its cost to enter,
- * as the removal is a mandatory instruction (RR "Additional Costs"). Then each unengaged enemy
- * there is placed at `moveTo`, so neither is left at no location (RR "Being at No Location"); such
- * an enemy moves in on its own, so a card that keeps it out of `moveTo` (Barricade) leaves it
- * nowhere to go, and the whole command is refused
- * and the players pick another place. Every other card at the location (a story asset) is
+ * revealed, an engaged enemy a card keeps out of `moveTo` stays behind as the Barricade FAQ has
+ * it), without paying its cost to enter, as the removal is a mandatory instruction (RR
+ * "Additional Costs"). Then each enemy still there is placed at `moveTo`, so neither is left at no
+ * location (RR "Being at No Location"); an enemy a card keeps out of `moveTo` (Barricade) has
+ * nowhere to go and is discarded with the location's other cards (our ruling). Every other card
+ * at the location (a story asset) is
  * discarded, as each card that removes a location says. Then the location leaves play as any card
  * does (RR "Leaves Play"): its attachments are discarded and its tokens returned. Engagement waits
  * until everything has moved, so each enemy engages by the rules once.
@@ -137,27 +136,23 @@ export function handleRemoveLocation(
   for (const { id, status, locationId } of state.investigators)
     if (status === 'active' && locationId === location.id)
       play(
-        investigatorMoveEvents(
-          ctx,
-          current,
-          {
-            type: 'MoveInvestigator',
-            investigatorId: id,
-            to: destination.id,
-            ignoreConnections: true,
-            avoidEngagement: true,
-            paidAtTable: true,
-          },
-          { carryEngaged: true },
-        ),
+        investigatorMoveEvents(ctx, current, {
+          type: 'MoveInvestigator',
+          investigatorId: id,
+          to: destination.id,
+          ignoreConnections: true,
+          avoidEngagement: true,
+          paidAtTable: true,
+        }),
       );
   play(
     cardsInZone(current, atLocation(location.id)).flatMap((cardId) => {
       const card = requireCard(current.cards, cardId);
-      if (cardStats(ctx.cards, card.code).typeCode !== 'enemy')
+      if (
+        cardStats(ctx.cards, card.code).typeCode !== 'enemy' ||
+        isClosedToEnemy(ctx, current, card, requireCard(current.cards, destination.id))
+      )
         return discardEncounterCard(ctx, current, card.id);
-      if (isClosedToEnemy(ctx, current, card, requireCard(current.cards, destination.id)))
-        throw new CommandRejected({ code: 'enemyCannotMove', cardId: card.id, to: destination.id });
       return [moveCardEvent(card, atLocation(destination.id))];
     }),
   );
