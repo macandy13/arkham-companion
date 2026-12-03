@@ -2,6 +2,51 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.53](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.52...arkham-companion-v0.1.53) (2026-12-03)
+
+
+### Features
+
+* **engine,web:** cards in play next to the act or agenda deck (MH.2d) ([#1624](https://github.com/macandy13/arkham-companion/issues/1624)) ([342d4b4](https://github.com/macandy13/arkham-companion/commit/342d4b463e3e825dd2573d9857b4a1299990e5df))
+* **engine:** advance an act or agenda to a chosen card (MH.6a) ([1dc678e](https://github.com/macandy13/arkham-companion/commit/1dc678e74b7eb99600265e1791544ddbd3b64b62))
+* **engine:** advance an act or agenda to a chosen card, reset a deck (MH.6a) ([5934b44](https://github.com/macandy13/arkham-companion/commit/5934b44e7a12b22318703ef04f1281207935e950))
+* **engine:** reset an act or agenda deck; advancing to a card drops the skipped ones (MH.6a) ([acc63b1](https://github.com/macandy13/arkham-companion/commit/acc63b16a0ed102e66d65a683d9639e25c98fb7f))
+* **engine:** turn a card over or swap a location for a set-aside version (MH.5a) ([2e87c0c](https://github.com/macandy13/arkham-companion/commit/2e87c0cecadbb047fd059fc34be0c9e2102f6e5b))
+* **engine:** turn a card over or swap it for a set-aside version (MH.5a) ([6ff6758](https://github.com/macandy13/arkham-companion/commit/6ff6758986bd3b0017bbb9d15c50e81f1474e917))
+* **play_tester:** a Claude player baseline, run by hand (MP.4) ([10daa48](https://github.com/macandy13/arkham-companion/commit/10daa48fabb8ebb0657271d70a3c4345e65ff3ad))
+* **play_tester:** add a Claude player baseline, run by hand (MP.4) ([0ea57e4](https://github.com/macandy13/arkham-companion/commit/0ea57e4de7d98284d70639e382dfad62b3c536eb))
+* **play_tester:** stronger investigators and a shortcut style that reach every resolution (MP.11) ([#1623](https://github.com/macandy13/arkham-companion/issues/1623)) ([fc34885](https://github.com/macandy13/arkham-companion/commit/fc348858543099d8824fa0b658803359ed7312b4))
+* **play_tester:** the Claude baseline names its model on each run ([ed6ba3d](https://github.com/macandy13/arkham-companion/commit/ed6ba3da2389856f1f7cd52f3fedecc98a7a18c4))
+* **play_tester:** the lookahead bot plays towards the act's objective (MP.12) ([#1632](https://github.com/macandy13/arkham-companion/issues/1632)) ([a75796e](https://github.com/macandy13/arkham-companion/commit/a75796e767245c95c41affed98dd32b3db8ce20e))
+* **web:** a grey ring on an exhausted enemy's token (M3.16d1) ([#1612](https://github.com/macandy13/arkham-companion/issues/1612)) ([b51cc79](https://github.com/macandy13/arkham-companion/commit/b51cc79514e8fc33138aa540e61f498b00bec8ac))
+* **web:** a location's victory points as a chip in its text box (M3.16d2) ([#1613](https://github.com/macandy13/arkham-companion/issues/1613)) ([aff6e18](https://github.com/macandy13/arkham-companion/commit/aff6e18ad43d022b913a5a39be7f5412846889e7))
+* **web:** a Move to… menu on treacheries and attached cards (MH.2a) ([#1618](https://github.com/macandy13/arkham-companion/issues/1618)) ([ab5f1a2](https://github.com/macandy13/arkham-companion/commit/ab5f1a28a0ea033491a7fe3a07765a8089537b0c))
+* **web:** Advance to… and Reset to… on the act and the agenda (MH.6b) ([#1655](https://github.com/macandy13/arkham-companion/issues/1655)) ([3ee7db7](https://github.com/macandy13/arkham-companion/commit/3ee7db7f08c615e918b4735539010e17652df00e))
+* **web:** attach a treachery to a location picked on the map (MH.3b) ([#1631](https://github.com/macandy13/arkham-companion/issues/1631)) ([e3fa705](https://github.com/macandy13/arkham-companion/commit/e3fa705f32df62c12e3dc773d47e042e6fedf877))
+* **web:** enemy details offer the Move to… places (MH.2c) ([#1622](https://github.com/macandy13/arkham-companion/issues/1622)) ([d6f6194](https://github.com/macandy13/arkham-companion/commit/d6f6194e2d990da49cd5dcc72e17dfe1877600ba))
+* **web:** put a set-aside location onto a free place on the map (MH.3a) ([#1628](https://github.com/macandy13/arkham-companion/issues/1628)) ([586cea7](https://github.com/macandy13/arkham-companion/commit/586cea74f519cd0f4425c2893b369c91910d4134))
+* **web:** show an attached card's forced and reaction abilities as chips on its slip (M3.16c3) ([#1607](https://github.com/macandy13/arkham-companion/issues/1607)) ([33145d8](https://github.com/macandy13/arkham-companion/commit/33145d83ca90ffa5a69e91698387fb2eca1f39a2))
+* **web:** show what an attached card forbids on its location as struck-through chips (M3.16c2) ([#1606](https://github.com/macandy13/arkham-companion/issues/1606)) ([792dfb2](https://github.com/macandy13/arkham-companion/commit/792dfb2c6d4c3dca1589504403057c7cc19b0404))
+* **web:** the encounter piles offer the Move to… places (MH.2b) ([#1619](https://github.com/macandy13/arkham-companion/issues/1619)) ([f780e79](https://github.com/macandy13/arkham-companion/commit/f780e79d3f0344b728f4cb2e3ac46bb9637e3783))
+
+
+### Bug fixes
+
+* **engine:** a reset brings back one card per stage ([cc0137d](https://github.com/macandy13/arkham-companion/commit/cc0137dc47e38eb598909167526cfb53a7fdc08c))
+* **engine:** a swap leaves the replaced card's tokens behind unless it moves them ([8d085a6](https://github.com/macandy13/arkham-companion/commit/8d085a6070cf4b37fa36caeb5db7dc4bfae1b8ea))
+* **engine:** a swapped-in location enters unrevealed; no flipping a location face down ([9674a34](https://github.com/macandy13/arkham-companion/commit/9674a34cb18f42a296d1e60f1ac8951bdd235666))
+* **engine:** keep a location in play while an investigator stands in it (MP.11a) ([#1629](https://github.com/macandy13/arkham-companion/issues/1629)) ([872f88d](https://github.com/macandy13/arkham-companion/commit/872f88d9d38a23326856f6eb68ecfa8616aa5679))
+* **engine:** keep The Barrier's Spend option after the Parlor was flipped by hand ([010959e](https://github.com/macandy13/arkham-companion/commit/010959eba2da12a51a812f46436e3fa61251bb05))
+* **engine:** let a card's reveal of a face-up location do nothing ([5ddbd5f](https://github.com/macandy13/arkham-companion/commit/5ddbd5f0cbff5ff7ba213748c427b590c8b2143c))
+* **engine:** swap only locations, reusing the token clearing of placement ([11ec63f](https://github.com/macandy13/arkham-companion/commit/11ec63f2474ff1b441718b42ba108807b651404e))
+* **play_tester:** the baseline skips only refusals and types its ends ([cb809b8](https://github.com/macandy13/arkham-companion/commit/cb809b87c3168bccc19603681c7f4b7c07af37b1))
+
+
+### Documentation
+
+* **engine:** advance targets come from the deck and set aside only ([b46295a](https://github.com/macandy13/arkham-companion/commit/b46295a7e13493c90117a143937b5652c2cf7676))
+* **rules:** skipped stage cards leaving the game is a ruling ([9291fd3](https://github.com/macandy13/arkham-companion/commit/9291fd335f159c3e443742e68aa07ce15f0be8ed))
+
 ## [0.1.52](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.51...arkham-companion-v0.1.52) (2026-11-30)
 
 
