@@ -32,11 +32,12 @@ const hooks = new WeakMap<object, () => Promise<void>>();
  */
 export async function watchSpotlight(page: Page, testInfo: TestInfo): Promise<() => Promise<void>> {
   const dir = process.env.SPOTLIGHT_DIR;
-  if (!dir) return async () => {};
+  const project = testInfo.project.name;
+  if (!dir || !isSpotlightProject(project)) return async () => {};
   const test = testTitle(testInfo);
   const texts = await readJson<SpotlightText[]>(process.env.SPOTLIGHT_TEXTS);
   const replay = (await readJson<SpotlightReplay[]>(process.env.SPOTLIGHT_REPLAY)).filter(
-    (step) => step.test === test && step.project === testInfo.project.name,
+    (step) => step.test === test && step.project === project,
   );
   if (texts.length === 0 && replay.length === 0) return async () => {};
   await mkdir(dir, { recursive: true });
@@ -53,7 +54,7 @@ export async function watchSpotlight(page: Page, testInfo: TestInfo): Promise<()
       });
       const record: SpotlightRecord = {
         test,
-        project: testInfo.project.name as SpotlightProject,
+        project,
         action,
         texts: found.flatMap((index) => texts[index]?.text ?? []),
         picture,
@@ -87,6 +88,10 @@ export async function watchSpotlight(page: Page, testInfo: TestInfo): Promise<()
     hooks.delete(page);
     if (!page.isClosed()) await atAction('end');
   };
+}
+
+function isSpotlightProject(name: string): name is SpotlightProject {
+  return name === 'spotlight' || name === 'spotlight-phone';
 }
 
 /** How a spotlight record and a replay step name a test: its spec file and titles. */

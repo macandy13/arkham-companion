@@ -16,6 +16,7 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+// The file itself, not `@arkham/util` (see spotlight.ts).
 import { escapeRegExp } from '../../../../packages/util/src/string.ts';
 import {
   behaviours,

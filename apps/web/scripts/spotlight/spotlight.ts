@@ -8,6 +8,8 @@
  * the same step (`SpotlightReplay`) for the other pictures, which `behaviours` puts together.
  */
 
+// The file itself, not `@arkham/util`: plain `node` strips types but can't resolve the package's
+// extensionless re-exports.
 import { escapeRegExp } from '../../../../packages/util/src/string.ts';
 
 /** A text as the page should show it, with the pattern the page matches it by. */
@@ -60,10 +62,10 @@ export function newUiTexts(diff: string, before: string): SpotlightText[] {
     .split('\n')
     .filter((line) => line.startsWith('+') && !line.startsWith('+++'))
     .flatMap(literals);
-  const removed = new Set(literals(before));
+  const textsAtBase = new Set(literals(before));
   const texts = added.filter(
     (text) =>
-      !removed.has(text) && (text.replace(PLACEHOLDER, '').match(/\p{L}/gu)?.length ?? 0) >= 3,
+      !textsAtBase.has(text) && (text.replace(PLACEHOLDER, '').match(/\p{L}/gu)?.length ?? 0) >= 3,
   );
   return [...new Set(texts)].map((text) => ({ text, pattern: textPattern(text) }));
 }
