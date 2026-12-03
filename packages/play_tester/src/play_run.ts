@@ -82,13 +82,13 @@ export function attempts({
 }
 
 /** How many steps a game may take before it is cut off, a bound on the tester's own time. */
-const STEP_CAP = 5000;
+export const STEP_CAP = 5000;
 
 /**
  * The round a game must have ended by. The Gathering's agendas run out after about 15 rounds of
  * doom; a game still going at twice that is stuck, so it is a `liveness` finding.
  */
-const ROUND_CAP = 30;
+export const ROUND_CAP = 30;
 
 /**
  * Plays `run` with its bot until the game ends, a check fails (round `roundCap` passing
@@ -300,7 +300,7 @@ function undoesTo(table: PlayTable, before: GameState): boolean {
 }
 
 /** How the game on `table` has ended, if it has. */
-function gameEnd(table: PlayTable): GameEnd | undefined {
+export function gameEnd(table: PlayTable): GameEnd | undefined {
   const { board } = table;
   if (board.investigators.every(({ status }) => status !== 'active')) return 'eliminated';
   if (board.ended) return 'resolution';

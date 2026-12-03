@@ -38,6 +38,10 @@ flowchart LR
 - **Cancelling:** an open attack on one of its investigators who holds Dodge and can pay pays for it, then answers with the attack decision's cancel option. A drawn treachery's revelation question works the same with Ward of Protection, for its drawer only ("When you draw"); the horror the card costs comes right after the cancel. A step that answers the open decision (an answer, a test result, a payment) goes before the card effects still waiting for it.
 - **Soaking** is approximated: an ally or armour heals the damage or horror it would have taken right after, until its health or sanity is used up.
 
+## The Claude baseline
+
+`pnpm playtest --baseline claude --model <id> --games 20 --scenario the-gathering` measures how well a strong player does, so a change to the bots can be weighed against what is winnable at all; `--baseline bot` plays the same runs with the deck and lookahead bots. It is run by hand, never nightly, as each pick is an API call (`ANTHROPIC_API_KEY`; `--model <id>` names the model each time). [`playBaseline`](../../packages/play_tester/src/baseline.ts) plays realistic runs without the random steps and unchecked, since a Claude game can't be replayed, and counts a game won only when the act deck ended it (The Gathering's R3 and The Midnight Masks' R2 come from the agenda and are losses). The Claude player ([`claude_player.ts`](../../packages/play_tester/src/claude_player.ts)) leaves card plays to the deck bot and tests to the token draws, and picks among the steps the goal bot would ever take; it sees the board as text (`formatBoard`), its last steps and the numbered steps. No answer, a failed call or a refused pick leaves that pick to the lookahead bot. The act line says "clues held by investigators at Hallway when the round ends": "clues at Hallway" made an early trial investigate the empty Hallway for good.
+
 ## How a step is judged
 
 `checkedStep` plays one step and sorts what happened:
@@ -86,6 +90,7 @@ On PRs, [`ci.yml`](../../.github/workflows/ci.yml)'s `smoke` job runs `pnpm play
 - **A new verb:** a `Step` variant, its case in `playVerb` (and its basic action in `BASIC_ACTION_OF` when it is one), and where `offeredSteps` offers it.
 - **A new play style:** a `PLAY_STYLES` entry (`run.ts`) with its randomness, rare share and share of the runs.
 - **A new kind of act objective:** its window in `actObjective` (`objective.ts`).
+- **A new baseline player:** a `BaselinePlayer` and its step in `playBaseline` (`baseline.ts`).
 - **A new score for the lookahead bot:** a `POINTS` entry and its term in `progress` (`lookahead_bot.ts`).
 - **A new rule oracle:** an `Oracle` in `ORACLES` with its `docs/rules/` page; ask `rules-checker` to check it.
 - **A new check:** a `CheckId` and where `checkedStep` or `checkRun` finds it; `replaySteps` must find it again.

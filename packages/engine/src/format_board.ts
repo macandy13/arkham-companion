@@ -93,9 +93,10 @@ function actLine(ctx: EngineContext, state: GameState): string {
   const atRoundEnd = advance?.kind === 'spendCluesAtRoundEnd' ? advance : undefined;
   const clues = advance?.kind === 'cluesOnSelf' ? undefined : advance?.clues;
   const at = atRoundEnd?.location;
-  const where =
-    (at === undefined ? '' : ` at ${ctx.cards.get(at)?.name ?? at}`) +
-    (atRoundEnd ? ' when the round ends' : '');
+  // "clues at Hall" reads as clues on the Hall; the act counts the clues investigators there hold.
+  const where = atRoundEnd
+    ? ` held by investigators${at === undefined ? '' : ` at ${ctx.cards.get(at)?.name ?? at}`} when the round ends`
+    : '';
   const requirement =
     clues === undefined
       ? 'no clue requirement'
