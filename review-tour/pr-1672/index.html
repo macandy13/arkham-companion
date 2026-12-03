@@ -133,14 +133,14 @@ details ul { padding-left: 20px; margin: 12px 0 0; display: grid; gap: 6px; font
 <main>
 <nav aria-label="Tour"><span class="number">#1672</span><ol><li><a class="question" href="#questions" aria-label="Questions">?</a></li><li><a href="#stop-1" data-stop="stop-1">1</a></li><li><a href="#stop-2" data-stop="stop-2">2</a></li><li><a class="evidence" href="#evidence" aria-label="How we know it works">✓</a></li></ol></nav>
 <header>
-<p class="kicker">feat(web) · MA.7d · as of e959339</p>
+<p class="kicker">feat(web) · MA.7d · as of ca4e94e</p>
 <h1>Picture the changes the goldens show once per group</h1>
 <p class="meta"><span>2 stops</span><span>1 question</span><span>40 of 545 changed lines on the tour</span></p>
 </header>
 <section class="lead"><h2>The problem</h2><p>A restyled control rewrites every golden that shows it, and no new text marks it. On a PR that moved the tokens on every tile, 58 goldens changed; listing them would bury the one change they all show.</p></section>
 <section class="lead"><h2>What changes</h2><p>For each rewritten desktop or tablet golden, the pixels that changed are boxed. Two goldens are one change when that region looks alike before and after, wherever it sits on the screen. The three largest groups join &quot;What changes on screen&quot; as &quot;A change N goldens show&quot;, pictured by one golden on the desktop, with the region outlined, and the phone. A group with a golden of a test that showed new texts is left out, since that change is most likely the behaviour already pictured.</p></section>
 <section class="questions" id="questions"><h2>Question for you</h2><ol><li><p>On the 58-golden PR this made 30 groups (largest 14, then 4, 4, 4), because the same change looks different next to different tiles. Is the largest three enough, or should the page say how many more groups there are?</p><span class="about">Picked: the largest three.</span></li></ol><a href="https://github.com/macandy13/arkham-companion/pull/1672">Answer on GitHub →</a></section>
-
+<section class="spotlight" id="screens"><h2>What changes on screen</h2><p class="pending">The pictures of this push are still being taken; the page updates once the PR preview has run.</p></section>
 <section class="stop" id="stop-1">
 <header><span class="stop-number">1</span><span class="tag">Grouping</span><h2>Group goldens by the region that changed</h2></header>
 <p>Each golden's changed pixels are boxed (channels within 24 steps are noise) and the box is cropped from both pictures. A golden joins a group whose crops look alike, at most 2% of pixels apart, before and after.</p>
