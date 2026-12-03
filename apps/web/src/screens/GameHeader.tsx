@@ -13,7 +13,8 @@ import { ActStatus } from './ActStatus';
 /**
  * The play screen's header, laid out like the scenario's cards on the table, centred and each under
  * its label like the playmat's: the chaos bag at the left end (`ChaosBagButton`), the encounter deck
- * and its discard pile, the agenda, the act and the scenario card, the victory display, and the
+ * and its discard pile, the agenda, the act (each deck's, where a scenario runs several side by
+ * side) and the scenario card, the victory display, and the
  * token pool at the right end (`TokenPool`), the bag and the pool on either side of the cards. The scenario's name is the screen's heading. The cards' buttons wait while a
  * step is queued (`OpenGame.busy`), since a second tap would act on whatever the first one leaves
  * open; the agenda's doom and the act's clues change in place through their − / + bubbles. The round, the phase and the buttons that run the game sit in the status
@@ -57,8 +58,27 @@ export function GameHeader({
       <HeaderSlot label={t('header.encounterDeck')} card="encounter" onOpen={onOpenCard}>
         <EncounterPiles {...piles} />
       </HeaderSlot>
-      <AgendaStatus board={board} full={full} piles={piles} onOpen={onOpenCard} />
-      <ActStatus board={board} full={full} piles={piles} onOpen={onOpenCard} />
+      {/* Keyed by deck, not card, so an open card's dialog outlives the advance it starts. */}
+      {board.agendas.map((agenda) => (
+        <AgendaStatus
+          key={agenda.number ?? 1}
+          board={board}
+          agenda={agenda}
+          full={full}
+          piles={piles}
+          onOpen={onOpenCard}
+        />
+      ))}
+      {board.acts.map((act) => (
+        <ActStatus
+          key={act.number ?? 1}
+          board={board}
+          act={act}
+          full={full}
+          piles={piles}
+          onOpen={onOpenCard}
+        />
+      ))}
       <HeaderSlot label={t('header.scenario')} card="scenario" onOpen={onOpenCard}>
         <ScenarioStatus open={open} board={board} printed={printedReference} opens={!onOpenCard} />
         <HeaderPile pile="setAside" {...piles} />

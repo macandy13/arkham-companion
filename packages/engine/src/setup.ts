@@ -16,7 +16,12 @@ import {
   type ScenarioContext,
   type TokenAmount,
 } from './cards';
-import type { StartScenario, StartingCard, StartingInvestigator } from './commands';
+import {
+  DECK_NUMBERS,
+  type StartScenario,
+  type StartingCard,
+  type StartingInvestigator,
+} from './commands';
 import {
   instanceId,
   type CardCode,
@@ -374,6 +379,8 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     cards: [
       ...deckCards(def.agendaDeck, { kind: 'agendaDeck' }),
       ...deckCards(def.actDeck, { kind: 'actDeck' }),
+      ...furtherDeckCards(def.furtherAgendaDecks, 'agendaDeck'),
+      ...furtherDeckCards(def.furtherActDecks, 'actDeck'),
     ],
     chaosTokens: [],
     investigatorClues: 0,
@@ -469,6 +476,18 @@ function startingInvestigator(
 function deckCards(codes: readonly CardCode[], zone: Zone): DraftCard[] {
   // Agendas and acts are double-sided; face up means side "a" is showing.
   return codes.map((code, i) => ({ id: newId(code, codes.slice(0, i)), code, zone, faceUp: true }));
+}
+
+/** The cards of the further decks of `kind` (`ScenarioDefinition.furtherAgendaDecks`), deck 2 first. */
+function furtherDeckCards(
+  decks: readonly (readonly CardCode[])[] | undefined,
+  kind: 'agendaDeck' | 'actDeck',
+): DraftCard[] {
+  return (decks ?? []).flatMap((codes, index) => {
+    const number = DECK_NUMBERS[index];
+    if (number === undefined) throw new RangeError(`at most ${DECK_NUMBERS.length} further decks`);
+    return deckCards(codes, { kind, number });
+  });
 }
 
 /**
@@ -918,7 +937,13 @@ function encounterSetCards(ctx: EngineContext, set: EncounterSetCode): readonly 
  * enemy whether it is set aside before or after the deck is built.
  */
 function usedCopies(def: ScenarioDefinition, steps: readonly PlacingStep[]): Map<CardCode, number> {
-  const codes = [...def.agendaDeck, ...def.actDeck, ...steps.flatMap(stepCodes)];
+  const codes = [
+    ...def.agendaDeck,
+    ...def.actDeck,
+    ...(def.furtherAgendaDecks ?? []).flat(),
+    ...(def.furtherActDecks ?? []).flat(),
+    ...steps.flatMap(stepCodes),
+  ];
   const counts = new Map<CardCode, number>();
   for (const code of codes) counts.set(code, (counts.get(code) ?? 0) + 1);
   return counts;

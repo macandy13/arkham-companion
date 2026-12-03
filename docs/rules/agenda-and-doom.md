@@ -17,7 +17,7 @@ Card rulings: [Objectives and special acts and agendas](cards/objectives.md).
     Test: [`packages/engine/src/doom.test.ts › threshold check › asks nothing more this phase once a card holds the advance (Mystifying Song)`](../../packages/engine/src/doom.test.ts#L437)
     Test: [`packages/engine/src/doom.test.ts › threshold check › asks again at the first check after the phase the advance was held in`](../../packages/engine/src/doom.test.ts#L466)
     Test: [`packages/engine/src/doom.test.ts › threshold check › still advances the agenda by a card effect while the advance by doom is held`](../../packages/engine/src/doom.test.ts#L452)
-    Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › holds the advance by doom of both agendas once the investigators answer held`](../../packages/engine/src/doom.test.ts#L1379)
+    Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › holds the advance by doom of both agendas once the investigators answer held`](../../packages/engine/src/doom.test.ts#L1390)
 - A card that removes doom ("remove 1 doom from the current agenda", "remove all doom from it") takes as much as the card holds: one with less loses all of it, one with none loses nothing ([Effects](https://arkhamdb.com/rules#Effects)). Removed doom no longer counts towards the threshold.
   Test: [`packages/engine/src/scenario_effects.test.ts › card effects that remove doom › removes 1 doom from each Cultist enemy, as much as each holds`](../../packages/engine/src/scenario_effects.test.ts#L322)
   Test: [`packages/engine/src/scenario_effects.test.ts › card effects that remove doom › removes nothing from a card that has left play`](../../packages/engine/src/scenario_effects.test.ts#L348)
@@ -55,24 +55,29 @@ Card rulings: [Objectives and special acts and agendas](cards/objectives.md).
 
 ## Several agenda or act decks
 
-A scenario like _Black Stars Rise_ puts two agenda decks (or two act decks) into play side by side. The rules above apply to each deck, with these differences (Black Stars Rise campaign guide):
+A scenario like _Black Stars Rise_ puts two agenda decks (or two act decks) into play side by side. The rules above apply to each deck, with these differences (Black Stars Rise and Threads of Fate campaign guides):
 
 - The top card of each deck is current and in play. Advancing one deck leaves the other deck's current card as it is.
   Test: [`packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › makes the top card of each deck current, all four in play`](../../packages/engine/src/doom.test.ts#L1268)
   Test: [`packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › advances only the second agenda deck, leaving agenda1 current`](../../packages/engine/src/doom.test.ts#L1282)
+- Setup builds each further deck on its own, in stage order, its first card on top and current (Black Stars Rise: agendas 1a–3a and 1c–3c; Threads of Fate: "Each of these act decks is constructed separately, in numerical order").
+  Test: [`packages/engine/src/setup.test.ts › compileSetup › puts the agendas of a second agenda deck and a second act deck into decks numbered 2`](../../packages/engine/src/setup.test.ts#L94)
+- "Advance" in the text of a further deck's card advances that card's own deck (Threads of Fate: "The text of all three acts is considered active at all times", and each act's objective ends "… advance").
+  Test: [`packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › advances the second act deck when its act asks for an advance, as "advance" on it means`](../../packages/engine/src/doom.test.ts#L1308)
+  Test: [`packages/engine/src/play_table.test.ts › turns, actions and tokens › advances the second act deck by spending clues on its act, leaving first_act current`](../../packages/engine/src/play_table.test.ts#L485)
 - Our reading (the guide is silent): a deck that runs out while another deck of its kind is still in play ends nothing, unless its last card names a resolution, as Black Stars Rise's last agendas do ("(→R3)").
   Test: [`packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › ends nothing when the second act deck runs out while act1 goes on`](../../packages/engine/src/doom.test.ts#L1290)
   Test: [`packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › ends the scenario when the last card of the second act deck names resolution R1`](../../packages/engine/src/doom.test.ts#L1297)
 - Each agenda's threshold is compared with the doom on that agenda plus all doom in play that is not on an agenda; the doom on the other agenda does not count ("Doom on cards other than the two agendas … count towards the doom threshold of both agendas").
-  Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › counts the doom on agenda1 and the ghoul towards agenda1, not that on the other agenda`](../../packages/engine/src/doom.test.ts#L1349)
-  Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › asks only about agenda1 when it alone reaches its threshold`](../../packages/engine/src/doom.test.ts#L1356)
+  Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › counts the doom on agenda1 and the ghoul towards agenda1, not that on the other agenda`](../../packages/engine/src/doom.test.ts#L1360)
+  Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › asks only about agenda1 when it alone reaches its threshold`](../../packages/engine/src/doom.test.ts#L1367)
 - When both agendas reach their thresholds at once, the investigators choose which advances (the lead has the final say); the other is then checked again ("choose only one agenda to advance … then check the doom threshold of the other agenda").
-  Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › lets the investigators pick which agenda advances when both reach their thresholds`](../../packages/engine/src/doom.test.ts#L1364)
-  Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › checks agenda1 again after the second deck advances, asking once its own 3 doom still meet it`](../../packages/engine/src/doom.test.ts#L1407)
+  Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › lets the investigators pick which agenda advances when both reach their thresholds`](../../packages/engine/src/doom.test.ts#L1375)
+  Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › checks agenda1 again after the second deck advances, asking once its own 3 doom still meet it`](../../packages/engine/src/doom.test.ts#L1418)
 - An agenda that advances removes its own doom and the doom in play that is not on an agenda, but keeps the doom on the other agenda (an exception to "removes all doom in play" above; "doom on the other agenda is not removed").
-  Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › advances the second agenda deck, keeping the doom on agenda1 and removing the ghoul doom`](../../packages/engine/src/doom.test.ts#L1392)
+  Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › advances the second agenda deck, keeping the doom on agenda1 and removing the ghoul doom`](../../packages/engine/src/doom.test.ts#L1403)
 - Doom placed "on the current agenda", including the mythos phase's doom, goes on the agenda the investigators pick ("the players may decide which of the two agendas to place this doom on"). Our reading: doom taken from "the current agenda" likewise comes off the agenda they pick.
-  Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › asks which agenda the doom for the current agenda goes on, and places it on the one picked`](../../packages/engine/src/doom.test.ts#L1419)
-  Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › places doom for the current agenda on the second deck agenda once the first deck has run out`](../../packages/engine/src/doom.test.ts#L1436)
+  Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › asks which agenda the doom for the current agenda goes on, and places it on the one picked`](../../packages/engine/src/doom.test.ts#L1430)
+  Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › places doom for the current agenda on the second deck agenda once the first deck has run out`](../../packages/engine/src/doom.test.ts#L1447)
   Test: [`packages/engine/src/phases.test.ts › mythos phase › asks which of two agendas takes the mythos doom, then checks the threshold of the one picked as play goes on`](../../packages/engine/src/phases.test.ts#L229)
-  Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › asks which agenda doom removed from the current agenda comes off, and removes it there`](../../packages/engine/src/doom.test.ts#L1462)
+  Test: [`packages/engine/src/doom.test.ts › doom with two agenda decks (Black Stars Rise) › asks which agenda doom removed from the current agenda comes off, and removes it there`](../../packages/engine/src/doom.test.ts#L1473)

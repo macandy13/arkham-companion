@@ -21,15 +21,18 @@ import { HeaderSlot, HeaderCard, BookDetails } from './HeaderSlot';
  * token a card puts there. Once cards lie beneath it, they are fanned at its corner
  * like the discard pile at the deck's (`HeaderPile`), and a tap opens them in the encounter dialog. Its full card also offers Advance in its Adjust group
  * (`useAdvanceByHand`): to the next act, another one or back, for an objective the engine leaves
- * to the players.
+ * to the players. `act` is the current act of one act deck; a further deck (Threads of Fate) names
+ * its number in the label, and the cards beneath and next to the act lie by the first deck's act.
  */
 export function ActStatus({
   board,
+  act,
   full,
   piles,
   onOpen,
 }: {
   board: BoardView;
+  act: ActView;
   full: boolean;
   piles: PileProps;
   onOpen: ((card: HeaderCardKind) => void) | undefined;
@@ -38,9 +41,7 @@ export function ActStatus({
   const { t } = useTranslation();
   const [zoomed, setZoomed] = useState(false);
   const { dialog, pay } = useCluePayment(board);
-  const byHand = useAdvanceByHand(board, 'act');
-  const { act } = board;
-  if (!act) return null;
+  const byHand = useAdvanceByHand(board, 'act', act);
   // Advancing can raise a decision (act 3's question), and that dialog must be the only one open.
   const close = () => setZoomed(false);
   const offered = cardActionsOn(board, act.id);
@@ -67,7 +68,7 @@ export function ActStatus({
         onClick={() =>
           pay(advance.threshold, act.id, (spend) => {
             onAdvance?.();
-            void actions.advanceAct(spend);
+            void actions.advanceAct(spend, act.id);
           })
         }
       >
@@ -82,7 +83,14 @@ export function ActStatus({
   );
 
   return (
-    <HeaderSlot label={t('header.act')} card="act" holder={act.id} onOpen={onOpen}>
+    <HeaderSlot
+      label={
+        act.number === undefined ? t('header.act') : t('header.actDeck', { number: act.number })
+      }
+      card="act"
+      holder={act.id}
+      onOpen={onOpen}
+    >
       <HeaderCard
         kind="act"
         name={act.name}
@@ -98,8 +106,12 @@ export function ActStatus({
       >
         {tokenAndPlate}
       </HeaderCard>
-      {board.encounter.beneathAct.length > 0 && <HeaderPile pile="beneathAct" {...piles} />}
-      {board.encounter.nextToAct.length > 0 && <HeaderPile pile="nextToAct" {...piles} />}
+      {act.number === undefined && (
+        <>
+          {board.encounter.beneathAct.length > 0 && <HeaderPile pile="beneathAct" {...piles} />}
+          {board.encounter.nextToAct.length > 0 && <HeaderPile pile="nextToAct" {...piles} />}
+        </>
+      )}
       {full && (
         <footer>
           {actionRow}

@@ -16,6 +16,7 @@ import {
   mythosDrawnExport,
   mythosDrawnStepsExport,
   pilesFilledExport,
+  twoDecksExport,
   resumeImportedGame,
 } from '../fixtures/saved_games';
 
@@ -545,6 +546,17 @@ test('The Barrier opened as a full card', async ({ page, isMobile }) => {
   // A dialog on a tablet; on a phone the expanded header, which shows the act in full in its place.
   const card = isMobile ? act : page.getByRole('dialog', { name: 'The Barrier' });
   await expect(card.getByRole('img', { name: 'Clues 0 / 3' })).toBeInViewport();
+});
+
+test('two agenda decks and two act decks side by side in the header', async ({ page }) => {
+  await resumeImportedGame(page, 'Two decks', twoDecksExport('Two decks'));
+
+  await expect(page.getByRole('region', { name: 'Agenda · deck 2' })).toContainText(
+    /They.re Getting Out!/,
+  );
+  await expect(page.getByRole('region', { name: 'Act · deck 2' })).toContainText(
+    'What Have You Done?',
+  );
 });
 
 test('The Gathering’s reference card opened to read', async ({ page, isMobile }) => {

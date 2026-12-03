@@ -567,6 +567,8 @@
   );
   /* The cards in the header (encounter deck, agenda, act, scenario) are this tall. */
   --layout-header-card-height: 8rem;
+  /* With a second agenda or act deck in the header, its cards are this tall so the row still fits. */
+  --layout-header-card-height-crowded: 5.5rem;
   /* The chaos bag at the header's left end (ChaosBagButton) is this tall: our drawing of a cloth bag. */
   --header-bag-height: 4rem;
   /* The chaos bag and the token pool's tokens as small placeholders in the phone's compact header (GameHeader). */
@@ -1161,6 +1163,18 @@
   #board:not([data-view='map'], [data-view='investigators']) {
     --stat-token-size: 1.75rem;
     --stat-token-count-size: 0.875rem;
+  }
+}
+
+/*
+ * Two agenda or act decks side by side (Black Stars Rise) make the header's row two cards longer:
+ * on a header wide enough to hold the chaos bag and the token pool apart, the cards shrink so the
+ * row still fits between them. A narrower header wraps its row instead.
+ */
+@media (min-width: 64rem) {
+  #board:has(> header > [data-slot='agenda'] ~ [data-slot='agenda']),
+  #board:has(> header > [data-slot='act'] ~ [data-slot='act']) {
+    --layout-header-card-height: var(--layout-header-card-height-crowded);
   }
 }
 
