@@ -64,6 +64,7 @@ import { handleManualAdjust, handleMoveCard } from './handle_manual_adjust';
 import {
   handleAdvance,
   handleBecomeActAndAgenda,
+  handleResetDeck,
   handleEndScenario,
   handleChangeChaosBag,
   handleReleaseChaosToken,
@@ -259,10 +260,11 @@ const COMMAND_SPECS: CommandSpecs = {
   },
   MoveTokens: { handle: handleMoveTokens },
   Advance: {
-    handle: (_ctx, state, command) => handleAdvance(state, command),
+    handle: handleAdvance,
     // The reverse side resolves before the next card becomes current.
     continueWith: finishAdvance,
   },
+  ResetDeck: { handle: handleResetDeck },
   BecomeActAndAgenda: { handle: (_ctx, state, cmd) => handleBecomeActAndAgenda(state, cmd) },
   EndScenario: { handle: (_ctx, _state, command) => handleEndScenario(command) },
   GainSurge: { handle: (_ctx, state, command) => handleGainSurge(state, command) },
