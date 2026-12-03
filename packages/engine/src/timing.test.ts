@@ -420,6 +420,7 @@ describe('doom reaching the threshold outside the mythos phase', () => {
       id: instanceId('first_agenda'),
       name: 'first_agenda',
       doom: 2,
+      doomCounted: 2,
       threshold: 2,
     });
 
