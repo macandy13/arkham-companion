@@ -64,6 +64,7 @@ export {
   boardView,
   TableError,
   type ActAdvance,
+  type AdvanceTarget,
   type ActView,
   type AgendaView,
   type CardActionView,
@@ -146,7 +147,7 @@ export {
 } from './skill_modifiers';
 export { enemiesAt, enemiesMatching, type EnemyFilter, enemiesOnTable } from './enemies';
 export { CANCEL_REVELATION_OPTION, encounterDraw, isRevelationDecision } from './handle_encounter';
-export { doomInPlay, isInPlay } from './doom';
+export { doomInPlay, doomTowards, isInPlay } from './doom';
 export { exhausts } from './exhaustion';
 export { checkInvariants } from './invariants';
 export { PHASE_OF_STEP, PHASE_STEP_TITLES } from './phases';
@@ -258,6 +259,8 @@ export {
   eachInZone,
   eachInPlay,
   revealLocation,
+  turnOver,
+  swapFor,
   skillTest,
   plusDifficultyPer,
   plusDifficultyIf,

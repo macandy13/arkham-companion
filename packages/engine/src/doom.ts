@@ -1,16 +1,17 @@
 import { resolveValue, type EngineContext } from './cards';
-import type { HoldAgendaAdvance } from './commands';
+import { type Advance, type DeckNumber, type HoldAgendaAdvance } from './commands';
 import type { AgendaAdvanceHeld, DecisionRequested } from './events';
-import { confirmOptions, requestDecision } from './decisions';
-import { decisionId } from './ids';
+import { cardOptionLabels, confirmOptions, requestDecision } from './decisions';
+import { decisionId, type InstanceId } from './ids';
 import { activeInvestigators } from './investigators';
-import { currentCard, isBlank } from './lookup';
-import type { CardInstance, GameState } from './state';
+import { sum } from '@arkham/util';
+import { currentCardId, currentCards, isBlank } from './lookup';
+import type { CardInstance, DecisionOption, GameState } from './state';
 
 /**
  * Whether a card is in play, i.e. part of the table that doom is counted on:
  * on a map, at a location, engaged, in a threat area or play area, next to the act or agenda
- * deck, or attached to a card in play. Of the agenda and act decks only the current card is in play. Defined
+ * deck, or attached to a card in play. Of each agenda and act deck only the current card is in play. Defined
  * by zone alone because the state stores no card types.
  */
 export function isInPlay(state: GameState, card: CardInstance): boolean {
@@ -23,9 +24,9 @@ export function isInPlay(state: GameState, card: CardInstance): boolean {
     case 'nextToDeck':
       return true;
     case 'agendaDeck':
-      return state.agenda.current === card.id;
+      return currentCardId(state, 'agenda', zone.number) === card.id;
     case 'actDeck':
-      return state.act.current === card.id;
+      return currentCardId(state, 'act', zone.number) === card.id;
     case 'atLocation':
     case 'attachedTo': {
       const host = state.cards[zone.kind === 'atLocation' ? zone.locationId : zone.hostId];
@@ -113,28 +114,85 @@ export function agendaThreshold(
  * and the question comes back at the next check. Its third answer is for a card that stops the
  * advance until the end of the phase (`HoldAgendaAdvance`, Mystifying Song), played as the agenda
  * would advance; while that holds, the check asks nothing. A single pending question per agenda
- * is enough, so nothing is emitted while one is open.
+ * is enough, so nothing is emitted while one is open. With several agenda decks each agenda counts
+ * its own doom (`doomTowards`); when more than one is due, the investigators pick which advances, and the
+ * check runs again after it (Black Stars Rise).
  */
 export function agendaThresholdDecision(ctx: EngineContext, state: GameState): DecisionRequested[] {
-  const agenda = currentCard(state, 'agenda');
-  const threshold = agenda && agendaThreshold(ctx, state, agenda);
-  if (!agenda || threshold === undefined || doomInPlay(state) < threshold) return [];
   if (state.meta.agendaAdvanceHeld) return [];
+  const due = dueAgendas(ctx, state);
+  const [only] = due;
+  if (only === undefined) return [];
+  const held: DecisionOption = {
+    id: 'held',
+    label: 'decision.agendaHeld',
+    commands: [{ type: 'HoldAgendaAdvance', until: 'phase' }],
+  };
+  if (due.length === 1)
+    return requestDecision(state, {
+      id: decisionId(`advanceAgenda:${only.card.id}`),
+      kind: 'confirm',
+      subject: only.card.id,
+      prompt: 'decision.advanceAgenda',
+      decider: { kind: 'group' },
+      options: [...confirmOptions([advanceOf(only.number)], only.card.id), held],
+    });
+  // Black Stars Rise: with both thresholds met, the players pick one to advance, then check again.
+  const labels = cardOptionLabels(
+    ctx,
+    state,
+    due.map(({ card }) => card.id),
+  );
   return requestDecision(state, {
-    id: decisionId(`advanceAgenda:${agenda.id}`),
-    kind: 'confirm',
-    subject: agenda.id,
-    prompt: 'decision.advanceAgenda',
+    id: decisionId('advanceWhichAgenda'),
+    kind: 'chooseOption',
+    prompt: 'decision.advanceWhichAgenda',
     decider: { kind: 'group' },
     options: [
-      ...confirmOptions([{ type: 'Advance', deck: 'agenda' }], agenda.id),
-      {
-        id: 'held',
-        label: 'decision.agendaHeld',
-        commands: [{ type: 'HoldAgendaAdvance', until: 'phase' }],
-      },
+      ...due.map(({ card, number }, index) => ({
+        id: `advance:${card.id}`,
+        label: labels[index] ?? card.id,
+        target: card.id,
+        commands: [advanceOf(number), { type: 'CheckDoomThreshold' as const }],
+      })),
+      { id: 'no', label: 'decision.no', commands: [] },
+      held,
     ],
   });
+}
+
+/** `Advance` of the agenda deck `number`, the first without one. */
+function advanceOf(number: DeckNumber | undefined): Advance {
+  return number === undefined
+    ? { type: 'Advance', deck: 'agenda' }
+    : { type: 'Advance', deck: 'agenda', number };
+}
+
+/**
+ * The current agendas whose doom has reached their threshold (`doomTowards`), the first deck's
+ * first: with several agenda decks each is checked on its own (Black Stars Rise).
+ */
+function dueAgendas(
+  ctx: EngineContext,
+  state: GameState,
+): { card: CardInstance; number: DeckNumber | undefined }[] {
+  return currentCards(state, 'agenda').filter(({ card }) => {
+    const threshold = agendaThreshold(ctx, state, card);
+    return threshold !== undefined && doomTowards(state, card.id) >= threshold;
+  });
+}
+
+/**
+ * The doom `agendaId`'s threshold is compared with: all doom in play (`doomInPlay`) but the doom
+ * on the other current agendas. Black Stars Rise's guide: "Doom on cards other than the two
+ * agendas count towards the doom threshold of both agendas". With one agenda it is all doom in
+ * play.
+ */
+export function doomTowards(state: GameState, agendaId: InstanceId): number {
+  const onOtherAgendas = currentCards(state, 'agenda')
+    .filter(({ card }) => card.id !== agendaId)
+    .map(({ card }) => card.tokens.doom ?? 0);
+  return doomInPlay(state) - sum(onOtherAgendas);
 }
 
 /** `HoldAgendaAdvance`: holds the doom-threshold advance until the phase ends. */

@@ -12,6 +12,8 @@ import type {
   MoveCard,
   ReadyCard,
   RevealLocation,
+  FlipCard,
+  SwapCard,
   SpawnEnemy,
   RequestDecision,
   MoveTokens,
@@ -1757,6 +1759,23 @@ export function revealLocation(
   location: InstanceId | RelativeCard,
 ): RevealLocation & AbilityEffect {
   return { type: 'RevealLocation', locationId: location } as RevealLocation & AbilityEffect;
+}
+
+/** "Flip it to its story side": turns the card over (`FlipCard`). */
+export function turnOver(card: InstanceId): FlipCard {
+  return { type: 'FlipCard', cardId: card };
+}
+
+/**
+ * "Replace it with its Spectral version": `version`, out of play, takes the card's place
+ * (`SwapCard`), the card's tokens leaving with it unless `tokens` moves them.
+ */
+export function swapFor(
+  card: InstanceId,
+  version: InstanceId,
+  tokens: NonNullable<SwapCard['tokens']> = 'leave',
+): SwapCard {
+  return { type: 'SwapCard', cardId: card, versionId: version, tokens };
 }
 
 /**

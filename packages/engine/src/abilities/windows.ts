@@ -4,7 +4,7 @@ import { cardsWithActiveAbilities } from '../doom';
 import type { Event, SkillTestResolved } from '../events';
 import type { InstanceId, InvestigatorId } from '../ids';
 import { findInvestigator } from '../investigators';
-import { cardsInZone, cardsWhoseLocationIs, locationOfCard } from '../lookup';
+import { cardsInZone, cardsWhoseLocationIs, currentCardIds, locationOfCard } from '../lookup';
 import type { Decision, GameState } from '../state';
 import type { Zone } from '../zone';
 import { type ListenerScope, type WindowEvent, isEndingPhase } from './types';
@@ -293,7 +293,7 @@ const ENEMY_WINDOWS = {
  */
 function objectiveCards(state: GameState): InstanceId[] {
   // One card that is act and agenda at once (`BecomeActAndAgenda`) fulfils its objective once.
-  return unique([state.agenda.current, state.act.current].filter((cardId) => cardId !== undefined));
+  return unique([...currentCardIds(state, 'agenda'), ...currentCardIds(state, 'act')]);
 }
 
 /** Whether `zone` is beneath the current act, which some objectives count with the victory display. */

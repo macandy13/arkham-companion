@@ -72,6 +72,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
       return 'chaosBag';
     case 'CardMoved':
     case 'CardFlipped':
+    case 'CardCodeChanged':
     case 'ConnectionChanged':
     case 'MapAdded':
     case 'LayoutCellSet':

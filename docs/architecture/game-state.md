@@ -4,6 +4,7 @@ The whole table is one serialisable value, [`GameState`](../../packages/engine/s
 
 - Every physical card is one `CardInstance` with a unique ID, its card code and exactly one [`Zone`](../../packages/engine/src/zone.ts), so moving a card anywhere is the same operation.
 - The state stores codes, not card data; rules look stats up in the `CardDb`.
+- A card's `code` is the card that shows. `faceUp` turns a card whose two sides share a code (a location revealed, an encounter card drawn); a card whose back is a card of its own (`CardStats.back`: a Bystander's story side, a location's night side) becomes that card instead (`FlipCard` → `CardCodeChanged`). Swapping a location for a set-aside version of it (`SwapCard`, locations only) trades the two instances' codes rather than their places, so the version keeps everything the state holds by the card's ID: attachments, enemies and investigators at it, connections and its map cell; a location's version enters unrevealed, the replaced card's tokens leave play with it unless the swap moves them (`SwapCard.tokens`), and the replaced card waits set aside for the swap back. A changed card's ability uses start afresh.
 - Investigators are not card instances but seats with their own record.
 - A card beneath a location or the act is in the `beneath` zone of its host: out of play, face down until something flips it. `DrawCard` from `beneath(location)` draws the top card there like an encounter card, so it is turned up and spawns like a drawn enemy (Smoke and Mirrors' suspects); the board view counts those under `facedownBeneath` and lists the cards beneath the act under `encounter.beneathAct`.
 - A card put into play next to the act or agenda deck (Tough Crowd, Ooze and Filth) is in the `nextToDeck` zone of that deck (`nextToDeck('agenda')`): in play, so its abilities are active and its doom counts, but at no location, and it stays as the deck advances, unlike a card attached to the current act or agenda. The board view lists them under `encounter.nextToAct` and `encounter.nextToAgenda`.
@@ -32,11 +33,13 @@ interface GameState {
   chaosBag: ChaosToken[];
   chaosBagChanges: ChaosBagChange[];   // in-game bag changes that last for the campaign
   sealedTokens: SealedToken[];         // out of the bag on a card, until released
-  agenda: { current?: InstanceId }; act: { current?: InstanceId };
+  agenda: StageDeckState; act: StageDeckState; // current card of each deck
   scenario: unknown;                     // per-scenario state
   pending: Decision[];                   // open questions for the players
 }
 ```
+
+**Several agenda or act decks** (Black Stars Rise): `StageDeckState` holds the first deck's top card in `current` and each further deck's in `more`, keyed by `DeckNumber` (2–4). A further deck is its own zone, `{ kind: 'agendaDeck', number: 2 }` (`zoneKey` `agendaDeck:2`), and commands that act on a deck (`Advance`, `ResetDeck`) name it with `number`; absent means the first. `currentCardIds` lists the current card of every deck; the board view lists them as `agendas` and `acts` (`agenda` and `act` are the first). Each agenda's threshold counts `doomTowards`: all doom in play but that on the other current agendas.
 
 ## Extension points
 

@@ -144,6 +144,18 @@ describe('UseCardAction', () => {
       cardId: instanceId('agenda'),
     },
     {
+      name: 'the act of the second act deck, from the cellar',
+      setup: () =>
+        aliceInHallBobInCellar
+          .withAct(instanceId('first_act'), blankAct('first_act'))
+          .withAct(
+            instanceId('second_deck_act'),
+            blankAct('second_deck_act', { actions: [scareAction] }),
+            2,
+          ),
+      cardId: instanceId('second_deck_act'),
+    },
+    {
       name: 'an enemy at the cellar (a Parley)',
       setup: () =>
         aliceInHallBobInCellar.withCard(

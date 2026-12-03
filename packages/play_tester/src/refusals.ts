@@ -58,6 +58,8 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   // Setup and card data: the scenario itself is broken.
   invalidSeed: 'never',
   noNextAgenda: 'never',
+  notAnAdvanceTarget: 'never',
+  notAResetTarget: 'never',
   duplicateInvestigator: 'never',
   duplicateCard: 'never',
   unknownCard: 'never',
@@ -93,6 +95,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   negativeTokens: 'never',
   notALocation: 'never',
   alreadyRevealed: 'never',
+  noOtherSide: 'never',
   unexpectedResolution: 'never',
   noGroupCost: 'never',
   // The act's action is offered wherever the investigator is; a location with nothing beneath refuses it.

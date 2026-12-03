@@ -59,6 +59,7 @@ export type PlayerEffect = Extract<
       | 'EndScenario'
       | 'EvadeEnemy'
       | 'ExhaustCard'
+      | 'FlipCard'
       | 'HealEnemy'
       | 'MoveCard'
       | 'MoveEnemy'
@@ -68,10 +69,12 @@ export type PlayerEffect = Extract<
       | 'ReadyCard'
       | 'RemoveConnection'
       | 'ReleaseChaosToken'
+      | 'ResetDeck'
       | 'RevealLocation'
       | 'SealChaosToken'
       | 'ShuffleEncounterDeck'
       | 'SpawnEnemy'
+      | 'SwapCard'
       | 'SwapPlaces';
   }
 >;

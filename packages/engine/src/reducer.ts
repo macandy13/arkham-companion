@@ -25,6 +25,7 @@ import type {
   ScenarioEnded,
   ScenarioStarted,
   TokensChanged,
+  CurrentCardChanged,
 } from './events';
 import type { CardCode, InstanceId } from './ids';
 import type { GameMap } from './map';
@@ -36,8 +37,10 @@ import {
   type GameState,
   type Investigator,
   type SkillName,
+  type StageDeckState,
 } from './state';
 import { zoneKey, type Zone, type ZoneKey } from './zone';
+import { DECK_NUMBERS } from './commands';
 
 /**
  * A defeated or resigned investigator is out of the scenario; if it happens
@@ -114,6 +117,11 @@ export function apply(state: GameState, event: Event): GameState {
       return applyChaosTokenReleased(state, event);
     case 'CardFlipped':
       return applyCardFlipped(state, event);
+    case 'CardCodeChanged':
+      return updateCard(state, event.cardId, (card) => ({
+        ...withoutKey(withoutKey(card, 'actionUses'), 'reactionUses'),
+        code: event.code,
+      }));
     case 'ConnectionChanged':
       return applyConnectionChanged(state, event);
     case 'MapAdded':
@@ -144,7 +152,7 @@ export function apply(state: GameState, event: Event): GameState {
     case 'AgendaAdvanceHeld':
       return { ...state, meta: { ...state.meta, agendaAdvanceHeld: event.until } };
     case 'CurrentCardChanged':
-      return { ...state, [event.deck]: { current: event.cardId } };
+      return { ...state, [event.deck]: withCurrentCard(state[event.deck], event) };
     case 'ScenarioEnded':
       return applyScenarioEnded(state, event);
     case 'EncounterCardDrawn':
@@ -295,8 +303,8 @@ function applyScenarioStarted(e: ScenarioStarted): GameState {
     investigators: e.investigators,
     cards,
     order,
-    agenda: { current: order[zoneKey({ kind: 'agendaDeck' })]?.[0] },
-    act: { current: order[zoneKey({ kind: 'actDeck' })]?.[0] },
+    agenda: startingDecks(order, 'agendaDeck'),
+    act: startingDecks(order, 'actDeck'),
     board: { ...base.board, maps: e.maps },
     chaosBag: e.chaosBag,
   };
@@ -541,4 +549,29 @@ function withSkillBoost(inv: Investigator, skill: SkillName, delta: number): Inv
   const skillBoosts = boost === 0 ? others : { ...others, [skill]: boost };
   if (Object.keys(skillBoosts).length > 0) return { ...inv, skillBoosts };
   return withoutKey(inv, 'skillBoosts');
+}
+
+/** The deck state after `event` changed the current card of one of its decks. */
+function withCurrentCard(decks: StageDeckState, event: CurrentCardChanged): StageDeckState {
+  const { number, cardId } = event;
+  if (number === undefined)
+    return cardId === undefined ? withoutKey(decks, 'current') : { ...decks, current: cardId };
+  const others = withoutKey(decks.more ?? {}, number);
+  const more = cardId === undefined ? others : { ...others, [number]: cardId };
+  return Object.keys(more).length === 0 ? withoutKey(decks, 'more') : { ...decks, more };
+}
+
+/** Each deck's top card as the scenario starts: the first deck's and any further deck's. */
+function startingDecks(order: GameState['order'], kind: 'agendaDeck' | 'actDeck'): StageDeckState {
+  const current = order[zoneKey({ kind })]?.[0];
+  const more = Object.fromEntries(
+    DECK_NUMBERS.flatMap((number) => {
+      const top = order[zoneKey({ kind, number })]?.[0];
+      return top === undefined ? [] : [[number, top]];
+    }),
+  );
+  return {
+    ...(current === undefined ? {} : { current }),
+    ...(Object.keys(more).length === 0 ? {} : { more }),
+  };
 }

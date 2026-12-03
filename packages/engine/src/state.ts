@@ -16,6 +16,7 @@ import type {
   MoveInvestigator,
   PlayCard,
   UseCardAction,
+  DeckNumber,
 } from './commands';
 import {
   scenarioId,
@@ -727,6 +728,16 @@ export type HeldAction =
   | PlayCard;
 
 /**
+ * The current card of each deck of one kind (`StageDeck`): `current` for the first deck, `more`
+ * for further ones (`DeckNumber`, Black Stars Rise's second agenda deck), each absent once its
+ * deck has no card left. Set by `CurrentCardChanged`; `currentCardIds` lists them all.
+ */
+export interface StageDeckState {
+  current?: InstanceId;
+  more?: Partial<Record<DeckNumber, InstanceId>>;
+}
+
+/**
  * Complete state of one scenario in play. Only ever produced by the reducer
  * (`apply`/`replay`) from events; never mutated directly.
  */
@@ -751,8 +762,8 @@ export interface GameState {
   chaosBagChanges: ChaosBagChange[];
   /** Tokens out of `chaosBag` because a card sealed them, in the order sealed (`SealChaosToken`). */
   sealedTokens: SealedToken[];
-  agenda: { current?: InstanceId };
-  act: { current?: InstanceId };
+  agenda: StageDeckState;
+  act: StageDeckState;
   /** Typed per scenario (zod schema in the scenario package). */
   scenario: unknown;
   pending: Decision[];

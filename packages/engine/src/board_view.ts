@@ -1,7 +1,7 @@
 import { resolutionIds } from './campaign/resolution';
 import { poolTokensLeft, type PoolToken } from './chaos_bag';
 import { assertNever, listIfAny, recordIfAny, unique } from '@arkham/util';
-import { isLocationInPlay, neighbours, openConnections } from './board';
+import { isLocationInPlay, locationsNamed, neighbours, openConnections } from './board';
 import {
   cluesHeldForObjective,
   resolveEffect,
@@ -32,6 +32,7 @@ import {
   cardStats,
   printedSymbols,
   resolveValue,
+  type CardStage,
   type CardStats,
   type CardType,
   type EngineContext,
@@ -42,9 +43,10 @@ import {
 } from './cards';
 import { dependsOnMargin, sameDecider } from './decisions';
 import { optionName } from './describe_decision';
-import type { Command, StageDeck } from './commands';
-import { agendaThreshold, doomInPlay, hasActiveAbilities, isInPlay } from './doom';
+import { type Command, type DeckNumber, type DeckRef, type StageDeck } from './commands';
+import { agendaThreshold, doomInPlay, doomTowards, hasActiveAbilities, isInPlay } from './doom';
 import { changesGameState, handle } from './handle';
+import { advanceTargets, resetTargets } from './handle_scenario';
 import { enemyHealth, isEngagedWith } from './enemies';
 import type { Keyword } from './keywords';
 import { attackPrompt } from './forced_attacks';
@@ -78,6 +80,7 @@ import {
   cardsInZone,
   cardsOfType,
   currentCard,
+  currentCards,
   locationOfCard,
   isBlank,
   requireCard,
@@ -389,6 +392,11 @@ export interface CardFaceView {
    * nothing the app tracks; the map's slips draw them as chips.
    */
   hostChanges?: readonly HostChange[];
+  /**
+   * The card turns over by hand (`FlipCard`): it has a back of its own (`CardStats.back`). Absent
+   * otherwise; an unrevealed location turns over by its reveal.
+   */
+  turnsOver?: true;
 }
 
 /**
@@ -473,8 +481,8 @@ export type MapEnemyView = EnemyView & {
 
 /**
  * The current agenda (`id`, to act on it), its name, the doom on the card itself and, when it has
- * one, the doom threshold for the player count. The threshold is compared with all doom in play
- * (`BoardView.doomInPlay`), not with `doom`.
+ * one, the doom threshold for the player count. The threshold is compared with `doomCounted`, all
+ * doom in play but that on other agendas, not with `doom`.
  */
 export interface AgendaView {
   id: InstanceId;
@@ -484,7 +492,14 @@ export interface AgendaView {
   /** The encounter set it belongs to (`CardStats.encounterCode`), whose icon its title prints. */
   encounterSet?: EncounterSetCode;
   doom: number;
+  /**
+   * The doom its threshold is compared with (`doomTowards`): all doom in play, but that on the
+   * other current agendas while several agenda decks are in play.
+   */
+  doomCounted: number;
   threshold?: number;
+  /** Which further agenda deck it tops (`DeckNumber`); absent for the first. */
+  number?: DeckNumber;
 }
 
 /**
@@ -500,6 +515,21 @@ export interface ActView {
   encounterSet?: EncounterSetCode;
   clues: number;
   advance?: ActAdvance;
+  /** Which further act deck it tops (`DeckNumber`); absent for the first. */
+  number?: DeckNumber;
+}
+
+/**
+ * A card an agenda or act deck can advance to instead of its next one (`Advance.to`,
+ * `BoardView.advanceTargets`) or be reset to (`ResetDeck`, `BoardView.resetTargets`): its name
+ * and stage ("Agenda 1a"), and where it lies now: in the deck (the current card among them), set
+ * aside, or out of the game (advanced before).
+ */
+export interface AdvanceTarget {
+  readonly id: InstanceId;
+  readonly name: CardName;
+  readonly stage?: CardStage;
+  readonly from: 'deck' | 'setAside' | 'outOfGame';
 }
 
 /**
@@ -962,8 +992,19 @@ export class BoardView {
     );
   }
 
+  /** The first agenda deck's current agenda; `agendas` lists every deck's. */
   get agenda(): AgendaView | undefined {
-    return agendaView(this.ctx, this.state);
+    return this.agendas[0];
+  }
+
+  /**
+   * The current agenda of every agenda deck, the first deck's first (`currentCardIds`): Black
+   * Stars Rise runs two side by side. Each further one carries its `number`.
+   */
+  get agendas(): readonly AgendaView[] {
+    return currentCards(this.state, 'agenda').map(({ card, number }) =>
+      agendaView(this.ctx, this.state, card, number),
+    );
   }
 
   /** All doom the agenda's threshold counts: on every card in play and the players' (`doomInPlay`). */
@@ -971,8 +1012,44 @@ export class BoardView {
     return doomInPlay(this.state);
   }
 
+  /** The first act deck's current act; `acts` lists every deck's. */
   get act(): ActView | undefined {
-    return actView(this.ctx, this.state);
+    return this.acts[0];
+  }
+
+  /** The current act of every act deck, like `agendas` (Threads of Fate runs three). */
+  get acts(): readonly ActView[] {
+    return currentCards(this.state, 'act').map(({ card, number }) =>
+      actView(this.ctx, this.state, card, number),
+    );
+  }
+
+  /**
+   * The cards `deck` can advance to instead of its next one (`advanceTargets`), for the players'
+   * Advance to…: the deck's later cards first, then set-aside ones.
+   */
+  advanceTargets(deck: StageDeck, number?: DeckNumber): readonly AdvanceTarget[] {
+    return advanceTargets(this.ctx, this.state, deckRef(deck, number)).map((id) =>
+      this.stageTarget(id),
+    );
+  }
+
+  /**
+   * The cards `deck` can be reset to (`resetTargets`), for the players' Reset to…: the current
+   * card first, then those out of the game.
+   */
+  resetTargets(deck: StageDeck, number?: DeckNumber): readonly AdvanceTarget[] {
+    return resetTargets(this.ctx, this.state, deckRef(deck, number)).map((id) =>
+      this.stageTarget(id),
+    );
+  }
+
+  private stageTarget(id: InstanceId): AdvanceTarget {
+    const card = requireCard(this.state.cards, id);
+    const { stage } = cardStats(this.ctx.cards, card.code);
+    const from =
+      card.zone.kind === 'setAside' || card.zone.kind === 'outOfGame' ? card.zone.kind : 'deck';
+    return { id, name: cardNameOf(this.ctx, card), ...(stage ? { stage } : {}), from };
   }
 
   /**
@@ -1352,6 +1429,19 @@ export class BoardView {
     return tokensOf(requireCard(this.state.cards, id));
   }
 
+  /**
+   * The versions the location `id` can be swapped for (`SwapCard`): the set-aside locations with
+   * its name, such as its Spectral version. Empty for a card that is no location on a map, since
+   * only locations swap.
+   */
+  versionsOf(id: InstanceId): readonly CardFaceView[] {
+    const card = requireCard(this.state.cards, id);
+    if (card.zone.kind !== 'location') return [];
+    return locationsNamed(this.ctx, this.state, cardNameOf(this.ctx, card))
+      .filter((other) => other.zone.kind === 'setAside')
+      .map((other) => cardFaceOf(this.ctx, this.state, other));
+  }
+
   /** The card `id` to read as its face (`CardFaceView`), such as an enemy its details show beside their page. */
   cardFace(id: InstanceId): CardFaceView {
     return cardFaceOf(this.ctx, this.state, requireCard(this.state.cards, id));
@@ -1382,7 +1472,7 @@ function ids(cards: readonly CardInstance[]): string {
 }
 
 function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): CardFaceView {
-  const { typeCode, imageSrc, backImageSrc, encounterCode } = cardStats(ctx.cards, card.code);
+  const { typeCode, imageSrc, backImageSrc, encounterCode, back } = cardStats(ctx.cards, card.code);
   return {
     id: card.id,
     code: card.code,
@@ -1396,6 +1486,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     ...(card.exhausted ? { exhausted: true as const } : {}),
     ...(card.owner === undefined ? {} : { owner: card.owner }),
     ...listIfAny('hostChanges', hostChangesOf(ctx, state, card)),
+    ...(back === undefined ? {} : { turnsOver: true as const }),
   };
 }
 
@@ -1678,9 +1769,17 @@ function mapOf({ zone, id }: CardInstance): MapId {
   return zone.mapId;
 }
 
-function agendaView(ctx: EngineContext, state: GameState): AgendaView | undefined {
-  const agenda = currentCard(state, 'agenda');
-  if (!agenda) return undefined;
+/** The deck `deck`, or its further deck `number`, as a `DeckRef`. */
+function deckRef(deck: StageDeck, number: DeckNumber | undefined): DeckRef {
+  return number === undefined ? { deck } : { deck, number };
+}
+
+function agendaView(
+  ctx: EngineContext,
+  state: GameState,
+  agenda: CardInstance,
+  number: DeckNumber | undefined,
+): AgendaView {
   const { imageSrc, encounterCode } = cardStats(ctx.cards, agenda.code);
   const threshold = agendaThreshold(ctx, state, agenda);
   return {
@@ -1689,13 +1788,18 @@ function agendaView(ctx: EngineContext, state: GameState): AgendaView | undefine
     ...(imageSrc === undefined ? {} : { image: imageSrc }),
     ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),
     doom: agenda.tokens.doom ?? 0,
+    doomCounted: doomTowards(state, agenda.id),
     ...(threshold === undefined ? {} : { threshold }),
+    ...(number === undefined ? {} : { number }),
   };
 }
 
-function actView(ctx: EngineContext, state: GameState): ActView | undefined {
-  const act = currentCard(state, 'act');
-  if (!act) return undefined;
+function actView(
+  ctx: EngineContext,
+  state: GameState,
+  act: CardInstance,
+  number: DeckNumber | undefined,
+): ActView {
   const stats = cardStats(ctx.cards, act.code);
   const advance = actAdvance(ctx, state, stats);
   return {
@@ -1705,6 +1809,7 @@ function actView(ctx: EngineContext, state: GameState): ActView | undefined {
     ...(stats.encounterCode === undefined ? {} : { encounterSet: stats.encounterCode }),
     clues: act.tokens.clue ?? 0,
     ...(advance === undefined ? {} : { advance }),
+    ...(number === undefined ? {} : { number }),
   };
 }
 

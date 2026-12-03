@@ -16,6 +16,7 @@ import { isEnemyOnTable } from './enemies';
 import { activeInvestigator, playerOrder } from './investigators';
 import { canDrawEncounter, encounterDraw } from './handle_encounter';
 import { cardsInPlay } from './doom';
+import { currentCardIds } from './lookup';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
 import type { DueAttack, GameState, Phase, PhaseStep, PhaseStepId } from './state';
@@ -279,7 +280,7 @@ function stepCommands(
 ): Command[] {
   switch (step.id) {
     case 'placeDoom':
-      return state.agenda.current === undefined ? [] : [placeDoomOnAgenda(1)];
+      return currentCardIds(state, 'agenda').length === 0 ? [] : [placeDoomOnAgenda(1)];
     case 'checkDoomThreshold':
       return [{ type: 'CheckDoomThreshold' }];
     case 'drawEncounterCard':

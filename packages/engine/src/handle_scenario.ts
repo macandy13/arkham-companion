@@ -1,9 +1,11 @@
 import type {
   Advance,
   BecomeActAndAgenda,
+  DeckRef,
   ChangeChaosBag,
   EndScenario,
   ReleaseChaosToken,
+  ResetDeck,
   SealChaosToken,
   StageDeck,
 } from './commands';
@@ -24,12 +26,19 @@ import type {
   ScenarioEnded,
   TokensChanged,
 } from './events';
-import type { InstanceId, ResolutionId } from './ids';
-import { cardsInZone, requireCard, requireCurrentCard } from './lookup';
+import type { InstanceId } from './ids';
+import {
+  cardsInZone,
+  currentCardId,
+  currentCardIds,
+  requireCard,
+  requireCurrentCard,
+} from './lookup';
+import { sameZone, setAside, type Zone } from './zone';
 import { clearTokensEvents, moveCardEvent } from './placement';
 import { CommandRejected } from './rejection';
 import type { GameState } from './state';
-import { zoneKey } from './zone';
+import { cardStats, type EngineContext } from './cards';
 
 /**
  * `ChangeChaosBag`: a token into the chaos bag, or one copy of it out of the bag. Removing a token
@@ -73,13 +82,107 @@ export function handleReleaseChaosToken(
 /**
  * `Advance`, first step: the card's tokens are cleared, all doom in play for an agenda, and it
  * turns to its reverse side, staying current while that resolves; `completeAdvance` replaces it.
+ * A `to` card is checked here, before anything happens (`advanceTargets`).
  */
-export function handleAdvance(state: GameState, cmd: Advance): Event[] {
+export function handleAdvance(ctx: EngineContext, state: GameState, cmd: Advance): Event[] {
+  if (cmd.to !== undefined && !advanceTargets(ctx, state, cmd).includes(cmd.to))
+    throw new CommandRejected({ code: 'notAnAdvanceTarget', deck: cmd.deck, cardId: cmd.to });
   const cleared =
     cmd.deck === 'agenda'
-      ? doomRemoval(state)
-      : clearTokensEvents(requireCurrentCard(state, 'act'));
-  return [...cleared, ...reverseSide(state, cmd.deck, cmd.resolution)];
+      ? doomRemoval(state, requireCurrentCard(state, 'agenda', cmd.number).id)
+      : clearTokensEvents(requireCurrentCard(state, 'act', cmd.number));
+  return [...cleared, ...reverseSide(state, cmd)];
+}
+
+/**
+ * The cards `deck` can advance to instead of its next one (`Advance.to`): the cards of its
+ * type still in the deck below the current one, then the set-aside ones (another version of a
+ * stage, such as one of Awakening's three copies of act 2a), each zone in its order.
+ */
+export function advanceTargets(ctx: EngineContext, state: GameState, ref: DeckRef): InstanceId[] {
+  const current = currentCardId(state, ref.deck, ref.number);
+  return [deckZone(ref), setAside]
+    .flatMap((zone) => cardsInZone(state, zone))
+    .filter((id) => id !== current && isStageCard(ctx, state, ref.deck, id));
+}
+
+/**
+ * The cards `deck` can be reset to (`ResetDeck`): the current card itself (They Are Upon You!
+ * resets to its own agenda) and the cards of its type that left the game as the deck advanced.
+ */
+export function resetTargets(ctx: EngineContext, state: GameState, ref: DeckRef): InstanceId[] {
+  const current = currentCardId(state, ref.deck, ref.number);
+  return [
+    ...(current === undefined ? [] : [current]),
+    ...cardsInZone(state, { kind: 'outOfGame' }).filter((id) =>
+      isStageCard(ctx, state, ref.deck, id),
+    ),
+  ];
+}
+
+/** Whether `cardId` is an agenda (or act) card: both decks put their advanced cards out of the game. */
+function isStageCard(
+  ctx: EngineContext,
+  state: GameState,
+  deck: StageDeck,
+  cardId: InstanceId,
+): boolean {
+  return cardStats(ctx.cards, requireCard(state.cards, cardId).code).typeCode === deck;
+}
+
+/** The stage number a card prints ("Agenda 2a" is 2), or none for a card without one. */
+function stageNumber(ctx: EngineContext, state: GameState, cardId: InstanceId): number | undefined {
+  return cardStats(ctx.cards, requireCard(state.cards, cardId).code).stage?.number;
+}
+
+/**
+ * The cards a reset to `to` puts back behind it, in stage order: the current card and the
+ * deck's cards out of the game of a later stage, one card per stage. Of several copies of a
+ * stage the one that left the game last is the one the deck went through, since a version it
+ * replaced (`toTopOfDeck`) left earlier; the current card's and `to`'s stages are taken.
+ */
+function cardsBehindReset(
+  ctx: EngineContext,
+  state: GameState,
+  ref: DeckRef,
+  to: InstanceId,
+): InstanceId[] {
+  const stageOf = (id: InstanceId) => stageNumber(ctx, state, id) ?? 0;
+  const current = currentCardId(state, ref.deck, ref.number);
+  const taken = new Map<number, InstanceId>([[stageOf(to), to]]);
+  if (current !== undefined && current !== to) taken.set(stageOf(current), current);
+  const outOfGame = resetTargets(ctx, state, ref).filter((id) => id !== current);
+  for (const id of outOfGame.reverse())
+    if (stageOf(id) > stageOf(to) && !taken.has(stageOf(id))) taken.set(stageOf(id), id);
+  return [...taken.values()].filter((id) => id !== to).sort((a, b) => stageOf(a) - stageOf(b));
+}
+
+/**
+ * `ResetDeck`: the deck goes back to `to` as it was ("reset the agenda deck to agenda 1a",
+ * Encore): `to` and the cards behind it (`cardsBehindReset`) go back on top of the deck in stage order, face up and without tokens, and `to` becomes
+ * current. Nothing advances, so no reverse side resolves and no doom is removed unless the card
+ * says so in another effect.
+ */
+export function handleResetDeck(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: ResetDeck,
+): (CardMoved | CardFlipped | TokensChanged | CurrentCardChanged)[] {
+  const { deck, to } = cmd;
+  if (!resetTargets(ctx, state, cmd).includes(to))
+    throw new CommandRejected({ code: 'notAResetTarget', deck, cardId: to });
+  const ordered = [to, ...cardsBehindReset(ctx, state, cmd, to)];
+  return [
+    ...ordered.flatMap((id, index) => {
+      const card = requireCard(state.cards, id);
+      return [
+        moveCardEvent(card, deckZone(cmd), index),
+        ...(card.faceUp ? [] : [{ type: 'CardFlipped' as const, cardId: id, faceUp: true }]),
+        ...(id === to ? [] : clearTokensEvents(card)),
+      ];
+    }),
+    currentCardChanged(cmd, to),
+  ];
 }
 
 /**
@@ -102,30 +205,70 @@ export function handleAdvance(state: GameState, cmd: Advance): Event[] {
  * side raised a decision the players have answered meanwhile.
  */
 export function completeAdvance(
+  ctx: EngineContext,
   state: GameState,
-  deck: StageDeck,
+  cmd: Pick<Advance, 'deck' | 'number' | 'to' | 'resolution'>,
   cardId: InstanceId,
-  resolution: ResolutionId | undefined,
   asked: boolean,
 ): (CardMoved | CurrentCardChanged | ScenarioEnded)[] {
+  const { deck, to, resolution } = cmd;
   const card = requireCard(state.cards, cardId);
   // Its reverse side made it the act as well (`BecomeActAndAgenda`): it stays, and nothing follows.
   if (state.agenda.current === card.id && state.act.current === card.id) return [];
-  const nextId = nextCardId(state, deck, card.id);
+  const nextId = to ?? nextCardId(state, cmd, card.id);
   // A question that chose no resolution (a prey tie, say) leaves the fallback to end it.
   const decided = state.meta.ended === true || (asked && resolution === undefined);
   const replaced: (CardMoved | CurrentCardChanged)[] = [
     moveCardEvent(card, { kind: 'outOfGame' }),
-    currentCardChanged(deck, nextId),
+    ...(to === undefined ? [] : toTopOfDeck(ctx, state, cmd, card.id, to)),
+    currentCardChanged(cmd, nextId),
   ];
-  if (nextId !== undefined || decided) return replaced;
+  // Our reading: a deck that runs out beside another deck of its kind ends nothing unless its
+  // last card names a resolution (Black Stars Rise's last agendas read "(→R3)").
+  const anotherDeck = currentCardIds(state, deck).some((id) => id !== card.id);
+  if (nextId !== undefined || decided || (anotherDeck && resolution === undefined)) return replaced;
   if (resolution === undefined) throw new CommandRejected({ code: 'resolutionRequired', deck });
   return [...replaced, { type: 'ScenarioEnded', resolution }];
 }
 
-/** The event that makes `cardId` the current card of `deck`, or leaves the deck without one. */
-function currentCardChanged(deck: StageDeck, cardId: InstanceId | undefined): CurrentCardChanged {
-  return { type: 'CurrentCardChanged', deck, ...(cardId === undefined ? {} : { cardId }) };
+/**
+ * Puts the card an `Advance` goes to on top of its deck, and takes the cards it skips out of the
+ * game: those above it in the deck, and for a set-aside card the deck's cards of its stage or an
+ * earlier one, the version it replaces. Otherwise the deck would later turn up a card the
+ * scenario has passed (the act 2a that Finding a Way Inside did not choose).
+ */
+function toTopOfDeck(
+  ctx: EngineContext,
+  state: GameState,
+  ref: DeckRef,
+  advancing: InstanceId,
+  cardId: InstanceId,
+): CardMoved[] {
+  const card = requireCard(state.cards, cardId);
+  const inDeck = cardsInZone(state, deckZone(ref)).filter((id) => id !== advancing);
+  const stage = stageNumber(ctx, state, cardId);
+  const skipped = sameZone(card.zone, deckZone(ref))
+    ? inDeck.slice(0, inDeck.indexOf(cardId))
+    : inDeck.filter(
+        (id) => stage !== undefined && (stageNumber(ctx, state, id) ?? Infinity) <= stage,
+      );
+  return [
+    ...skipped.map((id) => moveCardEvent(requireCard(state.cards, id), { kind: 'outOfGame' })),
+    moveCardEvent(card, deckZone(ref), 0),
+  ];
+}
+
+/** The event that makes `cardId` the current card of the deck `ref`, or leaves it without one. */
+function currentCardChanged(
+  { deck, number }: DeckRef,
+  cardId: InstanceId | undefined,
+): CurrentCardChanged {
+  return {
+    type: 'CurrentCardChanged',
+    deck,
+    ...(cardId === undefined ? {} : { cardId }),
+    ...(number === undefined ? {} : { number }),
+  };
 }
 
 /**
@@ -137,13 +280,14 @@ export function handleBecomeActAndAgenda(
   cmd: BecomeActAndAgenda,
 ): (CardMoved | CurrentCardChanged)[] {
   const current = requireCurrentCard(state, 'agenda');
-  const actAndAgenda = cmd.next === true ? nextCardId(state, 'agenda', current.id) : current.id;
+  const actAndAgenda =
+    cmd.next === true ? nextCardId(state, { deck: 'agenda' }, current.id) : current.id;
   if (actAndAgenda === undefined) throw new CommandRejected({ code: 'noNextAgenda' });
   return [
     ...cardsInZone(state, { kind: 'actDeck' }).map((cardId) =>
       moveCardEvent(requireCard(state.cards, cardId), { kind: 'outOfGame' }),
     ),
-    currentCardChanged('act', actAndAgenda),
+    currentCardChanged({ deck: 'act' }, actAndAgenda),
   ];
 }
 
@@ -159,11 +303,11 @@ export function handleEndScenario(cmd: EndScenario): ScenarioEnded[] {
  */
 function reverseSide(
   state: GameState,
-  deck: StageDeck,
-  resolution: ResolutionId | undefined,
+  cmd: Pick<Advance, 'deck' | 'number' | 'to' | 'resolution'>,
 ): (CardFlipped | AgendaAdvanced | ActAdvanced)[] {
-  const card = requireCurrentCard(state, deck);
-  if (resolution !== undefined && nextCardId(state, deck, card.id) !== undefined)
+  const { deck, to, resolution } = cmd;
+  const card = requireCurrentCard(state, deck, cmd.number);
+  if (resolution !== undefined && (to ?? nextCardId(state, cmd, card.id)) !== undefined)
     throw new CommandRejected({ code: 'unexpectedResolution', deck });
   return [
     { type: 'CardFlipped', cardId: card.id, faceUp: false },
@@ -172,14 +316,29 @@ function reverseSide(
 }
 
 /** The card that follows `cardId` in a deck, if any. */
-function nextCardId(state: GameState, deck: StageDeck, cardId: InstanceId): InstanceId | undefined {
-  const zone = deck === 'agenda' ? 'agendaDeck' : 'actDeck';
-  return (state.order[zoneKey({ kind: zone })] ?? []).find((id) => id !== cardId);
+function nextCardId(state: GameState, ref: DeckRef, cardId: InstanceId): InstanceId | undefined {
+  return cardsInZone(state, deckZone(ref)).find((id) => id !== cardId);
 }
 
-/** Removes all doom in play: from cards and from the investigators' counters. */
-function doomRemoval(state: GameState): (TokensChanged | InvestigatorChanged)[] {
-  const fromCards = cardsWithDoom(state).flatMap((card) => clearTokensEvents(card, ['doom']));
+/** The zone holding the cards of the deck `ref`, the current one on top. */
+function deckZone({ deck, number }: DeckRef): Zone {
+  const kind = deck === 'agenda' ? 'agendaDeck' : 'actDeck';
+  return number === undefined ? { kind } : { kind, number };
+}
+
+/**
+ * Removes all doom in play, from cards and from the investigators' counters, but that on the
+ * other current agendas: Black Stars Rise's "When one agenda advances, doom on the other agenda
+ * is not removed".
+ */
+function doomRemoval(
+  state: GameState,
+  advancing: InstanceId,
+): (TokensChanged | InvestigatorChanged)[] {
+  const otherAgendas = currentCardIds(state, 'agenda').filter((id) => id !== advancing);
+  const fromCards = cardsWithDoom(state)
+    .filter((card) => !otherAgendas.includes(card.id))
+    .flatMap((card) => clearTokensEvents(card, ['doom']));
   const fromPlayerCards: InvestigatorChanged[] = activeInvestigators(state)
     .filter((inv) => inv.doomOnPlayerCards > 0)
     .map((inv) => ({

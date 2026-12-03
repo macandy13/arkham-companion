@@ -1101,6 +1101,7 @@ describe('agenda and act', () => {
       id: instanceId('first_agenda'),
       name: 'first_agenda',
       doom: 2,
+      doomCounted: 3,
       threshold: 3,
     });
     expect(board.doomInPlay).toBe(3);
@@ -1187,7 +1188,12 @@ describe('agenda and act', () => {
 
     const board = boardView(context, state);
 
-    expect(board.agenda).toEqual({ id: instanceId('final_agenda'), name: 'final_agenda', doom: 0 });
+    expect(board.agenda).toEqual({
+      id: instanceId('final_agenda'),
+      name: 'final_agenda',
+      doom: 0,
+      doomCounted: 0,
+    });
   });
 
   it('reads one card as act and agenda at once, without the threshold of its front', () => {
@@ -1206,7 +1212,7 @@ describe('agenda and act', () => {
       stateAfter(context, state, { type: 'Advance', deck: 'agenda' }),
     );
 
-    expect(board.agenda).toEqual({ id: devourer, name: 'devourer', doom: 0 });
+    expect(board.agenda).toEqual({ id: devourer, name: 'devourer', doom: 0, doomCounted: 0 });
     expect(board.act).toEqual({ id: devourer, name: 'devourer', clues: 0 });
   });
 
