@@ -4378,6 +4378,33 @@ describe('trigger bus failures', () => {
   });
 });
 
+describe("a card's reveal of a location that is face up already", () => {
+  it('reveals nothing and still resolves the rest of the act, the 1 doom it places on the agenda', () => {
+    // As when the players flipped the hall by hand before the act's reverse side reveals it.
+    const { context, state } = newGame()
+      .withAgenda(agenda1, firstAgendaCard)
+      .withAct(
+        act1,
+        blankAct('revealing_act', {
+          abilities: [
+            whenAdvanced(revealLocation(onlyCopy(cardCode('hall'))), placeDoomOnAgenda(1)),
+          ],
+        }),
+      )
+      .withAct(act2, secondActCard)
+      .withLocation(hall, blankLocation('hall', { clues: fixed(2) }), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .start();
+
+    const next = stateAfter(context, state, { type: 'Advance', deck: 'act' });
+
+    expect(next.act.current).toBe(act2);
+    // No second set of clues.
+    expect(next.cards[hall]?.tokens).toEqual(state.cards[hall]?.tokens);
+    expect(next.cards[agenda1]?.tokens.doom).toBe(1);
+  });
+});
+
 describe('trigger bus loop guard', () => {
   /**
    * The first act's reverse side places `actDoom` doom on the agenda, one

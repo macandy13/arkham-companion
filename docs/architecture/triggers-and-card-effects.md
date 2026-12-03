@@ -119,10 +119,11 @@ Commands on player cards (`DrawCards`, `SearchDeck`, `PlayCard`, `DiscardFromHan
 - The basic draw and play actions are these commands taken `asAction`, and the resource action is `GainResources` (which card effects use too) taken `asAction`, so all three provoke attacks of opportunity like the actions the engine carries out.
 - Supporting player cards later only changes those handlers.
 
-`handle` passes each handler whether its command is `strict`, that is, sent without a card. Commands also sent by the players or a rule step that refuse when they have nothing to do (`AdjustActions`, `EndTurn`, `DiscoverClues`, `RemoveConnection`, `EngageEnemy`, and `RevealLocation` for a location that is face up already, as the players may have flipped the Parlor by hand before The Barrier reveals it) are not strict when a card asks for them, and then do as much as they can (Rules Reference, "Effects"), so one effect never fails the whole ability. The players' buttons send them without one and keep refusing, since the board offers a button by dry-running its command.
+`handle` passes each handler whether its command is `strict`, that is, sent without a card. Commands also sent by the players or a rule step that refuse when they have nothing to do (`AdjustActions`, `EndTurn`, `DiscoverClues`, `RemoveConnection`, `EngageEnemy`, `RevealLocation` of a face-up location) are not strict when a card asks for them, and then do as much as they can (Rules Reference, "Effects"), so one effect never fails the whole ability. The players' buttons send them without one and keep refusing, since the board offers a button by dry-running its command.
 
 - `loseActions(1)` takes no more actions than remain, `loseActions('all')` all of them, outside the turn too, where they come off the round's actions (`delta: 'allRemaining'`, which the players may send too).
 - `endYourTurn()` does nothing outside the turn of the investigator the window names.
+- `revealLocation(location)` does nothing to a location that is face up already, as the players may have flipped it by hand (the Parlor before The Barrier advances), so the act's other effects still resolve.
 - `discoverClues(amount, location)` takes as many clues as the location has, at any location (by default the window's location, else the investigator's own), and none for an investigator a card forbids to discover clues.
 
 Factories write effects the way the card reads:

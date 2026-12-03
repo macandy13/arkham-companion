@@ -390,23 +390,6 @@ describe('The Gathering acts 2 and 3', () => {
     expect(checkInvariants(state)).toEqual([]);
   });
 
-  it('resolves act 2 when the players revealed the Parlor by hand before it advanced', () => {
-    const parlorRevealedByHand = stateAfter(
-      ctx,
-      startScenario(ctx, { playerCount: 2 }),
-      { type: 'Advance', deck: 'act' },
-      { type: 'RevealLocation', locationId: parlor },
-    );
-
-    const state = stateAfter(ctx, parlorRevealedByHand, { type: 'Advance', deck: 'act' });
-
-    expect(state.cards[parlor]?.tokens).toEqual(parlorRevealedByHand.cards[parlor]?.tokens);
-    expect(state.cards[lita]?.zone).toEqual({ kind: 'atLocation', locationId: parlor });
-    expect(codesIn(state, { kind: 'atLocation', locationId: hallway })).toEqual([
-      codes.ghoulPriest,
-    ]);
-  });
-
   it('advances act 3 when the Ghoul Priest is defeated and asks the lead whether to burn the house', () => {
     const asked = stateAfter(ctx, priestEngages(act2WaitingForPrey(), tank), {
       type: 'DefeatEnemy',
