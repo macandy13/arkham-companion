@@ -7,10 +7,10 @@ import type {
   DefeatEnemy,
   DisengageEnemy,
   EndScenario,
-  ExhaustEnemy,
+  ExhaustCard,
   HealEnemy,
   MoveCard,
-  ReadyEnemy,
+  ReadyCard,
   RevealLocation,
   FlipCard,
   SwapCard,
@@ -1254,7 +1254,7 @@ export function healSelf(amount: number): AbilityEffect {
 
 /** Readies the enemy that has the ability ("ready Umôrdhoth"). */
 export function readySelf(): AbilityEffect {
-  return readyEnemy({ ref: 'self' });
+  return readyCard({ ref: 'self' });
 }
 
 /**
@@ -1281,11 +1281,11 @@ export function healEnemy(
   return { type: 'HealEnemy', enemyId: enemy, amount } as HealEnemy & AbilityEffect;
 }
 
-/** "Ready it" (`ReadyEnemy`); an enemy that is ready already stays as it is. */
-export function readyEnemy(enemy: InstanceId): ReadyEnemy;
-export function readyEnemy(enemy: RelativeCard): AbilityEffect;
-export function readyEnemy(enemy: InstanceId | RelativeCard): ReadyEnemy & AbilityEffect {
-  return { type: 'ReadyEnemy', enemyId: enemy } as ReadyEnemy & AbilityEffect;
+/** "Ready it" (`ReadyCard`), an enemy or an asset; a card that is ready already stays as it is. */
+export function readyCard(card: InstanceId): ReadyCard;
+export function readyCard(card: RelativeCard): AbilityEffect;
+export function readyCard(card: InstanceId | RelativeCard): ReadyCard & AbilityEffect {
+  return { type: 'ReadyCard', cardId: card } as ReadyCard & AbilityEffect;
 }
 
 /** "Disengage it" (`DisengageEnemy`): it stays where it is, unengaged. */
@@ -1304,13 +1304,13 @@ export function retreatEnemy(enemy: RelativeCard): AbilityEffect {
 }
 
 /**
- * "Exhaust it / each enemy at your location" (`ExhaustEnemy`); an enemy that
+ * "Exhaust it / each enemy at your location" (`ExhaustCard`), an enemy or an asset; a card that
  * is exhausted already stays as it is.
  */
-export function exhaustEnemy(enemy: InstanceId): ExhaustEnemy;
-export function exhaustEnemy(enemy: RelativeCard): AbilityEffect;
-export function exhaustEnemy(enemy: InstanceId | RelativeCard): ExhaustEnemy & AbilityEffect {
-  return { type: 'ExhaustEnemy', enemyId: enemy } as ExhaustEnemy & AbilityEffect;
+export function exhaustCard(card: InstanceId): ExhaustCard;
+export function exhaustCard(card: RelativeCard): AbilityEffect;
+export function exhaustCard(card: InstanceId | RelativeCard): ExhaustCard & AbilityEffect {
+  return { type: 'ExhaustCard', cardId: card } as ExhaustCard & AbilityEffect;
 }
 
 /**

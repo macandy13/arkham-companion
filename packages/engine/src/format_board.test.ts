@@ -90,7 +90,7 @@ function startedBoard(): GameState {
     context,
     startState,
     { type: 'DamageEnemy', enemyId: ghoul, amount: 2 },
-    { type: 'ExhaustEnemy', enemyId: ghoul },
+    { type: 'ExhaustCard', cardId: ghoul },
   );
 }
 

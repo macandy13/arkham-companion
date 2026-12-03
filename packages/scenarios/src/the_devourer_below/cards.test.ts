@@ -613,7 +613,7 @@ describe('The Devourer Below card abilities', () => {
         .withCard(umordhoth, cardOf('01157'), atLocation(mainPath))
         .withTurnOf(alice)
         .start();
-      const exhausted = stateAfter(context, started, { type: 'ExhaustEnemy', enemyId: umordhoth });
+      const exhausted = stateAfter(context, started, { type: 'ExhaustCard', cardId: umordhoth });
 
       const state = stateAfter(context, exhausted, { type: 'EndTurn', investigatorId: alice });
 

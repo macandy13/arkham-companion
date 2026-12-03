@@ -201,7 +201,7 @@ describe('SpawnEnemy', () => {
 
   it('never engages an exhausted enemy', () => {
     const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, atLocation(attic)).start();
-    const exhausted = stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: ghoul });
+    const exhausted = stateAfter(context, state, { type: 'ExhaustCard', cardId: ghoul });
     const arrivedInHall = replay(
       [{ type: 'CardMoved', cardId: ghoul, from: atLocation(attic), to: atLocation(hall) }],
       exhausted,
@@ -453,7 +453,7 @@ describe('moving into an enemy`s location', () => {
 
   it('leaves an exhausted enemy unengaged', () => {
     const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, atLocation(cellar)).start();
-    const exhausted = stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: ghoul });
+    const exhausted = stateAfter(context, state, { type: 'ExhaustCard', cardId: ghoul });
 
     const after = stateAfter(context, exhausted, aliceMovesToCellar);
 
@@ -660,7 +660,7 @@ describe('MoveEnemy', () => {
 
   it('leaves an exhausted enemy unengaged at the investigator`s location', () => {
     const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, atLocation(cellar)).start();
-    const exhausted = stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: ghoul });
+    const exhausted = stateAfter(context, state, { type: 'ExhaustCard', cardId: ghoul });
 
     const after = stateAfter(context, exhausted, moveGhoulTo(hall));
 
@@ -726,7 +726,7 @@ describe('MoveEnemy toward a location', () => {
     const { context, state } = hallCellarAttic
       .withCard(ghoul, ghoulCard, atLocation(attic))
       .start();
-    const exhausted = stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: ghoul });
+    const exhausted = stateAfter(context, state, { type: 'ExhaustCard', cardId: ghoul });
 
     const after = stateAfter(context, exhausted, moveGhoulToward(hall));
 
@@ -842,7 +842,7 @@ describe('MoveEnemy toward a location', () => {
 
     it('attacks nobody when it arrives exhausted and engages nobody', () => {
       const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, atLocation(cellar)).start();
-      const exhausted = stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: ghoul });
+      const exhausted = stateAfter(context, state, { type: 'ExhaustCard', cardId: ghoul });
 
       const after = stateAfter(context, exhausted, attackingMove);
 
@@ -1006,7 +1006,7 @@ describe('damage and defeat', () => {
       .withCard(old, relicCard, encounterDiscard)
       .withCard(ghoul, ghoulCard, engagedWith(alice))
       .start();
-    const exhausted = stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: ghoul });
+    const exhausted = stateAfter(context, state, { type: 'ExhaustCard', cardId: ghoul });
 
     const after = stateAfter(context, exhausted, { type: 'DefeatEnemy', enemyId: ghoul });
 
@@ -1101,8 +1101,8 @@ describe('exhaust and ready', () => {
   it('exhausts and readies an enemy', () => {
     const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, engagedWith(alice)).start();
 
-    const exhausted = stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: ghoul });
-    const readied = stateAfter(context, exhausted, { type: 'ReadyEnemy', enemyId: ghoul });
+    const exhausted = stateAfter(context, state, { type: 'ExhaustCard', cardId: ghoul });
+    const readied = stateAfter(context, exhausted, { type: 'ReadyCard', cardId: ghoul });
 
     expect(exhausted.cards[ghoul]?.exhausted).toBe(true);
     expect(readied.cards[ghoul]?.exhausted).toBe(false);
@@ -1111,23 +1111,23 @@ describe('exhaust and ready', () => {
   it('readies nothing on a ready enemy', () => {
     const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, engagedWith(alice)).start();
 
-    const { events } = execute(context, state, { type: 'ReadyEnemy', enemyId: ghoul });
+    const { events } = execute(context, state, { type: 'ReadyCard', cardId: ghoul });
 
     expect(events).toEqual([]);
   });
 
   it('exhausts nothing on an exhausted enemy', () => {
     const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, engagedWith(alice)).start();
-    const exhausted = stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: ghoul });
+    const exhausted = stateAfter(context, state, { type: 'ExhaustCard', cardId: ghoul });
 
-    const { events } = execute(context, exhausted, { type: 'ExhaustEnemy', enemyId: ghoul });
+    const { events } = execute(context, exhausted, { type: 'ExhaustCard', cardId: ghoul });
 
     expect(events).toEqual([]);
   });
 
   it('engages when a readied unengaged enemy shares a location with an investigator', () => {
     const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, atLocation(attic)).start();
-    const exhausted = stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: ghoul });
+    const exhausted = stateAfter(context, state, { type: 'ExhaustCard', cardId: ghoul });
     const aliceInAttic = stateAfter(context, exhausted, {
       type: 'MoveInvestigator',
       investigatorId: alice,
@@ -1135,7 +1135,7 @@ describe('exhaust and ready', () => {
       ignoreConnections: true,
     });
 
-    const readied = stateAfter(context, aliceInAttic, { type: 'ReadyEnemy', enemyId: ghoul });
+    const readied = stateAfter(context, aliceInAttic, { type: 'ReadyCard', cardId: ghoul });
 
     expect(zoneOf(aliceInAttic, ghoul)).toEqual(atLocation(attic));
     expect(zoneOf(readied, ghoul)).toEqual(engagedWith(alice));
@@ -1155,7 +1155,7 @@ describe('enemyAttackList', () => {
       .withCard(forAlice, ghoulCard, engagedWith(alice))
       .withCard(tired, ghoulCard, engagedWith(alice))
       .start();
-    const withTired = stateAfter(context, state, { type: 'ExhaustEnemy', enemyId: tired });
+    const withTired = stateAfter(context, state, { type: 'ExhaustCard', cardId: tired });
 
     expect(enemyAttackList(context, withTired)).toEqual([
       { enemyId: forAlice, investigatorId: alice, damage: 1, horror: 2 },
@@ -1534,7 +1534,7 @@ describe('enemiesMatching with ready', () => {
         .withCard(ghoul, ghoulCard, atLocation(cellar))
         .start();
       const state = exhausted
-        ? stateAfter(context, started, { type: 'ExhaustEnemy', enemyId: ghoul })
+        ? stateAfter(context, started, { type: 'ExhaustCard', cardId: ghoul })
         : started;
 
       const enemies = enemiesMatching(context, state, { ready: true });

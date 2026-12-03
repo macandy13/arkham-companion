@@ -487,7 +487,7 @@ describe('MoveCard out of play', () => {
   it('readies an exhausted ghoul it sets aside, as cards enter play ready', () => {
     const { state } = run(context, [
       table.startCommand(),
-      { type: 'ExhaustEnemy', enemyId: ghoul },
+      { type: 'ExhaustCard', cardId: ghoul },
       { type: 'MoveCard', cardId: ghoul, to: setAside },
     ]);
 

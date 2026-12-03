@@ -128,8 +128,8 @@ describe('MoveHunters', () => {
       .withCard(instanceId('plain_ghoul'), plainGhoul, at('a'))
       .start();
     const exhausted = stateAfter(context, state, {
-      type: 'ExhaustEnemy',
-      enemyId: instanceId('tired_hunter'),
+      type: 'ExhaustCard',
+      cardId: instanceId('tired_hunter'),
     });
 
     expect(execute(context, exhausted, moveHunters).events).toEqual([]);

@@ -64,6 +64,9 @@
   Test: [`packages/engine/src/reminders.test.ts › a reminder on the hall ending on its own › leaves $left reminder until the $ends ends as the investigation phase ends`](../../packages/engine/src/reminders.test.ts#L142)
   Test: [`packages/engine/src/reminders.test.ts › a reminder on the hall ending on its own › leaves $left reminder until the $ends ends as round 1 ends`](../../packages/engine/src/reminders.test.ts#L157)
   Test: [`packages/engine/src/reminders.test.ts › AddReminder › rejects a reminder until the end of the turn while nobody takes a turn`](../../packages/engine/src/reminders.test.ts#L95)
+- Any card in play can be exhausted and readied ([Exhaust](https://arkhamdb.com/rules#Exhaust_Exhausted), [Ready](https://arkhamdb.com/rules#Ready)): the rules name no card type that can't. The screen offers Exhaust and Ready by hand on enemies and assets, the cards that usually exhaust.
+  Test: [`packages/engine/src/handle_exhaust.test.ts › ExhaustCard and ReadyCard on a story asset › exhausts the asset and readies it again`](../../packages/engine/src/handle_exhaust.test.ts#L36)
+  Test: [`packages/engine/src/handle_exhaust.test.ts › ExhaustCard and ReadyCard on a story asset › exhausts a treachery in play too, as any card in play can be exhausted`](../../packages/engine/src/handle_exhaust.test.ts#L54)
 - A modified value is the printed value plus all active modifiers, applied together and recalculated whenever one starts or stops. A result below zero counts as zero.
   Test: [`packages/engine/src/modifiers.test.ts › effectiveValue › never goes below 0, e.g. -5 shroud on the study (shroud 3)`](../../packages/engine/src/modifiers.test.ts#L67)
   Test: [`packages/engine/src/modifiers.test.ts › skillValues › never goes below 0: intellect 2 with -5`](../../packages/engine/src/modifiers.test.ts#L221)

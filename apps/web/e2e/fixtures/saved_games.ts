@@ -449,7 +449,7 @@ export function ghoulPriestExhaustedExport(title: string): Buffer {
     enemyId: ghoulPriest,
     at: cardIn(table, GATHERING_CODES.cellar),
   });
-  table.play({ type: 'ExhaustEnemy', enemyId: ghoulPriest });
+  table.play({ type: 'ExhaustCard', cardId: ghoulPriest });
   return exportOf(title, table, 'ghoul_priest_exhausted');
 }
 

@@ -13,6 +13,7 @@ import { handleMarginEntry, handleRequestDecision, handleResolveDecision } from 
 import { agendaThresholdDecision, handleHoldAgendaAdvance } from './doom';
 import { handleAddReminder, handleRemoveReminder } from './reminders';
 import { readyEnemyEngagements } from './engagement';
+import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
 import type { Event } from './events';
 import { handleAttachPlayerCard } from './player_cards';
 import {
@@ -41,10 +42,8 @@ import {
   handleDisengageEnemy,
   handleEngageEnemy,
   handleEvadeEnemy,
-  handleExhaustEnemy,
   handleRetreatEnemy,
   handleMoveEnemy,
-  handleReadyEnemy,
 } from './handle_enemy';
 import {
   handleAdjustInvestigator,
@@ -293,11 +292,11 @@ const COMMAND_SPECS: CommandSpecs = {
   DamageEnemy: { handle: handleDamageEnemy },
   HealEnemy: { handle: handleHealEnemy },
   DefeatEnemy: { handle: handleDefeatEnemy },
-  ExhaustEnemy: { handle: handleExhaustEnemy },
+  ExhaustCard: { handle: handleExhaustCard },
   RetreatEnemy: { handle: handleRetreatEnemy },
   EvadeEnemy: { handle: handleEvadeEnemy },
   SwapPlaces: { handle: handleSwapPlaces },
-  ReadyEnemy: { handle: handleReadyEnemy },
+  ReadyCard: { handle: handleReadyCard },
   MoveEnemy: { handle: handleMoveEnemy },
   MoveHunters: { handle: handleMoveHunters },
   RequestDecision: { handle: handleRequestDecision },

@@ -169,7 +169,8 @@ export type Rejection =
   | { code: 'notResolving'; cardId: InstanceId }
   /**
    * `BlankCard` for a card that is not in play, whose text box has nothing to blank, or
-   * `AddReminder` on one, where the reminder would end at once.
+   * `ExhaustCard`/`ReadyCard` for one out of play, or `AddReminder` on one, where the reminder
+   * would end at once.
    */
   | { code: 'cardNotInPlay'; cardId: InstanceId }
   /** `AddReminder` without words, which would remind of nothing. */

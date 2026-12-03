@@ -317,8 +317,8 @@ describe('attacks of opportunity', () => {
   it('does not ask when the engaged enemy is exhausted', () => {
     const { context, state: started } = ghoulOnAlice.withTurnOf(alice).start();
     const state = stateAfter(context, started, {
-      type: 'ExhaustEnemy',
-      enemyId: ghoul,
+      type: 'ExhaustCard',
+      cardId: ghoul,
     });
 
     const after = stateAfter(context, state, moveToCellar);

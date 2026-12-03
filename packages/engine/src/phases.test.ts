@@ -3,6 +3,7 @@ import {
   atEndOfRound,
   atLocation,
   blankAct,
+  blankAsset,
   blankAgenda,
   blankEnemy,
   blankLocation,
@@ -11,11 +12,13 @@ import {
   decisionId,
   discardSelf,
   engagedWith,
+  exhaustCard,
   execute,
   fixed,
   instanceId,
   investigatorId,
   newGame,
+  playAreaOf,
   putIntoThreatArea,
   threatAreaOf,
   whenRevealed,
@@ -558,7 +561,7 @@ describe('upkeep phase', () => {
       context,
       started,
       { type: 'DisengageEnemy', enemyId: instanceId('ghoul') },
-      { type: 'ExhaustEnemy', enemyId: instanceId('ghoul') },
+      { type: 'ExhaustCard', cardId: instanceId('ghoul') },
     );
 
     const upkeep = stateAfter(context, state, next, ...turnsOf(alice), next, next);
@@ -567,6 +570,17 @@ describe('upkeep phase', () => {
       exhausted: false,
       zone: engagedWith(alice),
     });
+  });
+
+  it('readies an exhausted story asset an investigator controls (4.3)', () => {
+    const { context, state: started } = aliceInHall
+      .withCard(instanceId('lita'), blankAsset('lita'), playAreaOf(alice))
+      .start();
+    const state = stateAfter(context, started, exhaustCard(instanceId('lita')));
+
+    const upkeep = stateAfter(context, state, next, ...turnsOf(alice), next, next);
+
+    expect(upkeep.cards[instanceId('lita')]!.exhausted).toBe(false);
   });
 
   it('gives each active investigator 1 resource (4.4)', () => {
