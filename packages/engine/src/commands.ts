@@ -287,12 +287,13 @@ export interface FlipCard {
 }
 
 /**
- * Replaces a card in play with another version of it out of play, typically set aside ("replace it
- * with its Spectral version"). The version takes the card's place with whatever is attached to it
- * or at it and the investigators in it, and the replaced card is out of play where the version
- * was. A location's version enters unrevealed. Produces two `CardCodeChanged` (the two cards trade
- * codes, so everything that refers to the card's place stays as it is), then `CardFlipped` for a
- * revealed location and a `TokensChanged` per kind of token the replaced card leaves behind.
+ * Replaces a location on the map with another version of it out of play, typically set aside
+ * ("replace it with its Spectral version"). The version takes its place with whatever is attached
+ * to it or at it and the investigators in it, and enters unrevealed; the replaced location is out
+ * of play where the version was. Only locations swap (`notALocation` otherwise), as on every card
+ * that swaps. Produces two `CardCodeChanged` (the two cards trade codes, so everything that refers
+ * to the place stays as it is), then `CardFlipped` for a revealed location and a `TokensChanged`
+ * per kind of token the replaced location takes with it.
  */
 export interface SwapCard {
   type: 'SwapCard';

@@ -132,12 +132,14 @@ describe('SwapCard', () => {
   const hallCard = blankLocation('hall', { clues: fixed(1) });
   const spectralHall = instanceId('spectral_hall');
   const fog = instanceId('fog');
+  const parlor = instanceId('parlor');
   /**
    * The revealed hall with a clue, the fog attached, alice and an aloof villager (who doesn't engage
-   * her) in it; its Spectral version, with 2 clues printed, set aside.
+   * her) in it, and the parlor; the hall's Spectral version, with 2 clues printed, set aside.
    */
   const table = newGame()
     .withLocation(hall, hallCard, { revealed: true })
+    .withLocation(parlor, blankLocation('parlor'))
     .withInvestigator(alice, { locationId: hall })
     .withCard(villager, blankEnemy('villager', { keywords: [{ name: 'aloof' }] }), atLocation(hall))
     .withCard(fog, blankTreachery('fog'), attachedTo(hall))
@@ -162,8 +164,12 @@ describe('SwapCard', () => {
     expect(replay(events, initial)).toEqual(state);
   });
 
-  it.each<{ name: string; tokens?: 'move'; clues?: number }>([
-    { name: 'leaves the hall’s clue with the hall, as each card keeps its tokens' },
+  it.each<{ name: string; tokens: 'leave' | 'move'; clues: number | undefined }>([
+    {
+      name: 'leaves the hall’s clue with the hall, as each card keeps its tokens',
+      tokens: 'leave',
+      clues: undefined,
+    },
     { name: 'gives the hall’s clue to the Spectral version with `move`', tokens: 'move', clues: 1 },
   ])('on a swap, $name', ({ tokens, clues }) => {
     const { context, state } = table.start();
@@ -172,7 +178,7 @@ describe('SwapCard', () => {
       type: 'SwapCard',
       cardId: hall,
       versionId: spectralHall,
-      ...(tokens === undefined ? {} : { tokens }),
+      tokens,
     });
 
     expect(next.cards[hall]?.tokens.clue).toBe(clues);
@@ -205,14 +211,24 @@ describe('SwapCard', () => {
 
   it.each<{ name: string; command: Command; rejection: Rejection }>([
     {
-      name: 'a card out of play',
-      command: { type: 'SwapCard', cardId: spectralHall, versionId: fog },
-      rejection: { code: 'cardNotInPlay', cardId: spectralHall },
+      name: 'a location out of play',
+      command: { type: 'SwapCard', cardId: spectralHall, versionId: hall },
+      rejection: { code: 'notALocation', cardId: spectralHall },
     },
     {
-      name: 'a version that is in play already',
+      name: 'the villager, an enemy rather than a location',
+      command: { type: 'SwapCard', cardId: villager, versionId: spectralHall },
+      rejection: { code: 'notALocation', cardId: villager },
+    },
+    {
+      name: 'the hall for the fog, a treachery rather than a location',
       command: { type: 'SwapCard', cardId: hall, versionId: fog },
-      rejection: { code: 'cardAlreadyInPlay', cardId: fog },
+      rejection: { code: 'notALocation', cardId: fog },
+    },
+    {
+      name: 'the hall for the parlor, which is in play already',
+      command: { type: 'SwapCard', cardId: hall, versionId: parlor },
+      rejection: { code: 'cardAlreadyInPlay', cardId: parlor },
     },
   ])('refuses to swap $name', ({ command, rejection }) => {
     const { context, state } = table.start();
