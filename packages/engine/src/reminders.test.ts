@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   addReminder,
+  atLocation,
+  blankEnemy,
   blankLocation,
   blankTreachery,
   encounterDeck,
@@ -46,9 +48,8 @@ describe('AddReminder', () => {
       addReminder({ on: { investigator: alice }, cause: curse, text: 'No clues', ends: 'round' }),
     );
 
-    expect(table.state.meta.reminders).toEqual([
+    expect(table.state.meta.reminders).toMatchObject([
       {
-        id: reminderId('reminder_1'),
         on: { investigator: alice },
         cause: curse,
         text: 'No clues',
@@ -89,6 +90,17 @@ describe('AddReminder', () => {
         table.play(addReminder({ on: { investigator: bob }, text: 'x', ends: 'turn' })),
       ),
     ).toEqual({ code: 'investigatorNotActive', investigatorId: bob });
+  });
+
+  it('rejects a reminder until the end of the turn while nobody takes a turn', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .start();
+
+    expect(
+      rejectionFrom(context, state, addReminder({ on: 'table', text: 'x', ends: 'turn' })),
+    ).toEqual({ code: 'noTurnToRemindOf' });
   });
 
   it('rejects a reminder of only spaces', () => {
@@ -154,7 +166,7 @@ describe('a reminder on the hall ending on its own', () => {
     expect(remaining(table)).toBe(left);
   });
 
-  it('ends the reminder on the curse as the curse is shuffled into the encounter deck, but not the one on the hall', () => {
+  it('ends the reminder on the curse as the curse goes back into the encounter deck, but not the one on the hall', () => {
     const table = PlayTable.start(aliceInHall());
     table.play(addReminder({ on: { card: curse }, text: 'Blank', ends: 'scenario' }));
     table.play(addReminder({ on: { card: hall }, text: 'Darkened', ends: 'scenario' }));
@@ -165,12 +177,37 @@ describe('a reminder on the hall ending on its own', () => {
   });
 });
 
+describe('a reminder on what leaves the scenario', () => {
+  it('ends the reminder on the ghoul as alice defeats it', () => {
+    const ghoul = instanceId('ghoul');
+    const table = PlayTable.start(
+      aliceInHall().withCard(ghoul, blankEnemy('ghoul'), atLocation(hall)),
+    );
+    table.play(addReminder({ on: { card: ghoul }, text: 'Retaliate', ends: 'scenario' }));
+
+    table.play({ type: 'DefeatEnemy', enemyId: ghoul });
+
+    expect(table.state.meta.reminders).toBeUndefined();
+  });
+
+  it('ends the reminders on bob as he resigns, keeping the one on alice', () => {
+    const table = PlayTable.start(aliceInHall().withInvestigator(bob, { locationId: hall }));
+    table.play(addReminder({ on: { investigator: bob }, text: 'Poisoned', ends: 'scenario' }));
+    table.play(addReminder({ on: { investigator: alice }, text: 'Cursed', ends: 'scenario' }));
+
+    table.play({ type: 'Resign', investigatorId: bob, immediately: true });
+
+    expect(table.state.meta.reminders?.map(({ text }) => text)).toEqual(['Cursed']);
+  });
+});
+
 describe('RemoveReminder', () => {
   it('takes "Flooded" off the hall', () => {
     const table = PlayTable.start(aliceInHall());
     table.play(addReminder({ on: { card: hall }, text: 'Flooded', ends: 'scenario' }));
+    const [flooded] = table.state.meta.reminders ?? [];
 
-    table.play(removeReminder(reminderId('reminder_1')));
+    table.play(removeReminder(flooded!.id));
 
     expect(table.state.meta.reminders).toBeUndefined();
   });

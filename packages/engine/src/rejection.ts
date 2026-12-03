@@ -174,6 +174,8 @@ export type Rejection =
   | { code: 'cardNotInPlay'; cardId: InstanceId }
   /** `AddReminder` without words, which would remind of nothing. */
   | { code: 'emptyReminder' }
+  /** `AddReminder` until the end of the turn while no turn is in progress. */
+  | { code: 'noTurnToRemindOf' }
   /** `RemoveReminder` for a reminder that has ended or was never added. */
   | { code: 'unknownReminder'; reminderId: ReminderId }
   /**
@@ -465,6 +467,8 @@ function describe(r: Rejection): string {
       return `${r.cardId} is not in play`;
     case 'emptyReminder':
       return 'a reminder needs words';
+    case 'noTurnToRemindOf':
+      return 'no turn is in progress for a reminder until its end';
     case 'unknownReminder':
       return `no reminder ${r.reminderId}`;
     case 'noSpawnLocation':

@@ -37,9 +37,9 @@ export interface Reminder {
 type ReminderTimingPoint = Exclude<ReminderEnd, 'scenario'>;
 
 /**
- * What ends with each timing point. A turn reminder made outside a turn (in the mythos phase, say)
- * ends with that phase instead, and every shorter reminder ends with the round, as the same
- * timing points close them (RR "Lasting Effects").
+ * What ends with each timing point (RR "Lasting Effects"). A turn always ends before its phase and
+ * a phase with its round, so the longer points also close the shorter reminders, should one be
+ * left.
  */
 const ENDS_WITH: Record<ReminderTimingPoint, readonly ReminderEnd[]> = {
   turn: ['turn'],
@@ -61,17 +61,43 @@ export function withoutRemindersEndingAt(meta: GameMeta, point: ReminderTimingPo
   );
 }
 
-/** `GameState` without the reminders on the card `cardId` once it is out of play (RR "Leaves Play"). */
+/** The card a reminder sits on, if it sits on one. */
+function heldByCard(on: ReminderHolder): InstanceId | undefined {
+  return typeof on !== 'string' && 'card' in on ? on.card : undefined;
+}
+
+/** The investigator a reminder sits on, if it sits on one. */
+function heldByInvestigator(on: ReminderHolder): InvestigatorId | undefined {
+  return typeof on !== 'string' && 'investigator' in on ? on.investigator : undefined;
+}
+
+/**
+ * `GameMeta` without the reminders on `holder`: a card that left play (RR "Leaves Play") or an
+ * investigator who left the scenario, whose reminders nobody needs any more.
+ */
+export function withoutRemindersOn(
+  meta: GameMeta,
+  holder: { card: InstanceId } | { investigator: InvestigatorId },
+): GameMeta {
+  const reminders = meta.reminders;
+  if (!reminders) return meta;
+  const gone = ({ on }: Reminder) =>
+    'card' in holder
+      ? heldByCard(on) === holder.card
+      : heldByInvestigator(on) === holder.investigator;
+  return reminders.some(gone)
+    ? withReminders(
+        meta,
+        reminders.filter((r) => !gone(r)),
+      )
+    : meta;
+}
+
+/** `GameState` without the reminders on the card `cardId` once it is out of play. */
 export function withoutRemindersOnCardOutOfPlay(state: GameState, cardId: InstanceId): GameState {
-  const reminders = state.meta.reminders;
   const card = state.cards[cardId];
-  if (!reminders || !card || isInPlay(state, card)) return state;
-  const kept = reminders.filter(
-    ({ on }) => typeof on === 'string' || !('card' in on) || on.card !== cardId,
-  );
-  return kept.length === reminders.length
-    ? state
-    : { ...state, meta: withReminders(state.meta, kept) };
+  if (!state.meta.reminders || !card || isInPlay(state, card)) return state;
+  return { ...state, meta: withoutRemindersOn(state.meta, { card: cardId }) };
 }
 
 /** `GameMeta` with the reminder `reminder` added and counted (`GameMeta.remindersAdded`). */
@@ -94,17 +120,19 @@ export function withReminderRemoved(meta: GameMeta, id: ReminderId): GameMeta {
 /**
  * `AddReminder`: numbers the reminder after those added before (`GameMeta.remindersAdded`), so an
  * ID is never reused. Rejects a card that is not in play (a reminder on it would expire at once),
- * an investigator who is not in the scenario, and a reminder without words.
+ * an investigator who is not in the scenario, a reminder without words, and one until the end of
+ * the turn outside a turn, as an effect that lasts until the end of a period can only be initiated
+ * during it (RR "Lasting Effects").
  */
 export function handleAddReminder(state: GameState, cmd: AddReminder): ReminderAdded[] {
   const { on, cause, ends } = cmd;
-  if (typeof on !== 'string') {
-    if ('card' in on) {
-      const card = requireCard(state.cards, on.card);
-      if (!isInPlay(state, card))
-        throw new CommandRejected({ code: 'cardNotInPlay', cardId: card.id });
-    } else activeInvestigator(state, on.investigator);
-  }
+  const cardId = heldByCard(on);
+  if (cardId !== undefined && !isInPlay(state, requireCard(state.cards, cardId)))
+    throw new CommandRejected({ code: 'cardNotInPlay', cardId });
+  const investigatorId = heldByInvestigator(on);
+  if (investigatorId !== undefined) activeInvestigator(state, investigatorId);
+  if (ends === 'turn' && state.meta.turn === undefined)
+    throw new CommandRejected({ code: 'noTurnToRemindOf' });
   const text = cmd.text.trim();
   if (text === '') throw new CommandRejected({ code: 'emptyReminder' });
   const id = reminderId(`reminder_${(state.meta.remindersAdded ?? 0) + 1}`);

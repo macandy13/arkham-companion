@@ -5,6 +5,7 @@ import { sameEdge } from './board';
 import { isInPlay } from './doom';
 import {
   withoutRemindersEndingAt,
+  withoutRemindersOn,
   withoutRemindersOnCardOutOfPlay,
   withReminderAdded,
   withReminderRemoved,
@@ -62,6 +63,7 @@ function applyInvestigatorLeft(
   // Their engaged enemies leave them, so the enemy phase attacks still asked of them go too.
   const after = {
     ...applied,
+    meta: withoutRemindersOn(applied.meta, { investigator: investigatorId }),
     pending: applied.pending.filter(
       (d) =>
         d.prompt !== attackPrompt('enemyPhase') ||
@@ -416,7 +418,10 @@ function applyEnemyDefeated(state: GameState, e: EnemyDefeated): GameState {
     exhausted: false,
     tokens: {},
   }));
-  return withoutBlankOutOfPlay(withoutDecisionsAbout(cleared, e.enemyId), e.enemyId);
+  return withoutRemindersOnCardOutOfPlay(
+    withoutBlankOutOfPlay(withoutDecisionsAbout(cleared, e.enemyId), e.enemyId),
+    e.enemyId,
+  );
 }
 
 /** Replaces one card with `update(card)`; unknown cards leave the state as is. */

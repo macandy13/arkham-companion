@@ -15,7 +15,6 @@ import {
   PlayTable,
   addReminder,
   removeReminder,
-  reminderId,
   type Phase,
   setAside,
   skillTest,
@@ -159,8 +158,9 @@ describe('gameLog', () => {
   it('names the words of a reminder taken away', () => {
     const table = PlayTable.start(rolandsTurn);
     table.play(addReminder({ on: { card: study }, text: 'Flooded', ends: 'scenario' }));
+    const [flooded] = table.state.meta.reminders ?? [];
 
-    table.play(removeReminder(reminderId('reminder_1')));
+    table.play(removeReminder(flooded!.id));
 
     expect(lastStepOf(t, table)).toEqual(['Reminder removed: Flooded']);
   });
