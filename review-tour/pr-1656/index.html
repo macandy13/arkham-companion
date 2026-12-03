@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>#1656 review tour</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+:root {
+  --bg: #fbfbf9; --fg: #1d1f21; --muted: #6b6f73; --line: #e6e5e0; --soft: #f2f1ec;
+  --accent: #2f5d8a; --accent-fg: #ffffff; --ask: #fdf4dc; --ask-fg: #3d3115; --code-bg: #ffffff;
+  --add-bg: #e9f5ec; --add-mark: #2e7d47; --del-bg: #fbecea; --del-mark: #b0413a; --hl: #fff3c4;
+  --tok-key: #8a3ffc; --tok-str: #2e7d47; --tok-com: #8c9196; --tok-type: #2f5d8a; --ok: #2e7d47;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --radius: 8px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191b; --fg: #e8e8e6; --muted: #9a9ea3; --line: #2b2e31; --soft: #202326;
+    --accent: #8ab4e0; --accent-fg: #10161c; --ask: #2b2617; --ask-fg: #f0e3bd; --code-bg: #1c1f22;
+    --add-bg: #1d2e23; --add-mark: #7cc596; --del-bg: #33201f; --del-mark: #e48a83; --hl: #3a3420;
+    --tok-key: #c4a1ff; --tok-str: #8fd0a4; --tok-com: #7c8288; --tok-type: #8ab4e0; --ok: #7cc596;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font-body); -webkit-font-smoothing: antialiased; }
+main {
+  max-width: 720px; margin: 0 auto; display: grid; gap: 40px;
+  padding: 0 max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left));
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+code { font-family: var(--font-code); font-size: .88em; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+nav {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-left))); padding: 10px max(16px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+}
+nav .number { font-size: 14px; font-weight: 600; color: var(--muted); }
+nav ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+nav ol a {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--muted); background: var(--soft); font-size: 13px; font-weight: 600; text-decoration: none;
+}
+nav ol a.question { background: var(--ask); color: var(--ask-fg); }
+nav ol a.on { background: var(--accent); color: var(--accent-fg); }
+header { display: grid; gap: 12px; padding-top: 28px; }
+.kicker { font-size: 13px; color: var(--muted); }
+h1 { font-size: 28px; line-height: 1.2; font-weight: 650; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+.lead { display: grid; gap: 6px; }
+.lead h2 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.lead p { font-size: 18px; margin: 0; max-width: 60ch; }
+.entry { display: grid; gap: 6px; padding-top: 24px; border-top: 1px solid var(--line); }
+.entry h2 { font-size: 22px; line-height: 1.3; font-weight: 600; margin: 0; }
+.entry h2 a { color: var(--fg); text-decoration: none; }
+.entry h3 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 10px 0 0; }
+.entry p, .entry ul { margin: 0; max-width: 60ch; }
+.entry ul { padding-left: 20px; }
+.entry .links { display: flex; gap: 18px; margin-top: 10px; font-weight: 600; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin: 0; }
+.questions { background: var(--ask); color: var(--ask-fg); border-radius: var(--radius); padding: 18px 20px; display: grid; gap: 14px; }
+.questions h2 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin: 0; opacity: .75; }
+.questions ol { margin: 0; padding-left: 20px; display: grid; gap: 12px; }
+.questions p { margin: 0; font-size: 17px; }
+.questions .about { font-size: 13px; opacity: .75; }
+.questions a { color: inherit; font-size: 14px; font-weight: 500; }
+section.evidence { display: grid; gap: 14px; scroll-margin-top: 64px; }
+.evidence h2 { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.evidence ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; }
+.evidence li { display: grid; gap: 8px; padding-left: 28px; position: relative; }
+.evidence li::before { content: "✓"; position: absolute; left: 4px; color: var(--accent); font-weight: 600; }
+.evidence li > p { margin: 0; max-width: 62ch; }
+.evidence .test { font-size: 14px; color: var(--muted); }
+.example { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); overflow-x: auto; font: 13px/1.5 var(--font-code); font-variant-ligatures: none; }
+.usage { display: grid; gap: 4px; }
+.usage .when { margin: 4px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.example code { background: none; padding: 0; font-size: inherit; }
+.stop { display: grid; gap: 14px; scroll-margin-top: 64px; }
+.stop > header { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; padding: 0; }
+.stop-number {
+  grid-row: span 2; align-self: start; margin-top: 2px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--accent); color: var(--accent-fg); font-size: 13px; font-weight: 600;
+}
+.stop h2 { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.tag { font-size: 12px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.stop > p { margin: 0; max-width: 62ch; }
+figure { display: grid; gap: 8px; margin: 0; }
+.toggle { display: flex; flex-wrap: wrap; gap: 4px; }
+.segments { display: inline-flex; background: var(--soft); border-radius: 999px; padding: 3px; }
+.toggle button { font: 500 13px var(--font-body); color: var(--muted); background: transparent; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / 12%); }
+.frame { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--soft); }
+.frame img { display: block; width: 100%; height: auto; }
+.frame.phone { max-width: 280px; margin-inline: auto; }
+.frame .missing { padding: 24px; text-align: center; color: var(--muted); font-size: 14px; }
+.code { border: 1px solid var(--line); border-radius: var(--radius); background: var(--code-bg); overflow: hidden; }
+.code > header {
+  display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 8px 12px;
+  border-bottom: 1px solid var(--line); background: var(--soft); font-size: 13px; color: var(--muted);
+}
+.code .file { color: var(--fg); font-family: var(--font-code); font-size: 12.5px; overflow-wrap: anywhere; }
+.code > header a { margin-left: auto; }
+.code pre code { display: block; padding: 0; background: none; font-size: inherit; }
+.code pre { margin: 0; padding: 6px 0; font: 12.5px/1.6 var(--font-code); font-variant-ligatures: none; }
+.line { display: grid; grid-template-columns: 3.2em 1.4em minmax(0, 1fr); }
+.line .number { color: var(--muted); text-align: right; padding-right: .6em; user-select: none; opacity: .6; }
+.line .mark { color: var(--muted); user-select: none; }
+.line .text { padding: 0 12px 0 2ch; text-indent: -2ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.line.added { background: var(--add-bg); } .line.added .mark { color: var(--add-mark); }
+.line.removed { background: var(--del-bg); } .line.removed .mark { color: var(--del-mark); }
+.line.highlighted { background: var(--hl); }
+.line.gap .text { color: var(--muted); font-family: var(--font-body); font-size: 12px; }
+.k { color: var(--tok-key); } .s { color: var(--tok-str); } .c { color: var(--tok-com); font-style: italic; } .t { color: var(--tok-type); }
+.done { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.done p { margin: 0; color: var(--muted); }
+.done a { background: var(--accent); color: var(--accent-fg); border-radius: 999px; padding: 9px 20px; text-decoration: none; font-weight: 600; font-size: 15px; }
+details { border-top: 1px solid var(--line); padding-top: 16px; }
+summary { cursor: pointer; font-size: 15px; font-weight: 600; }
+details ul { padding-left: 20px; margin: 12px 0 0; display: grid; gap: 6px; font-size: 15px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Tour"><span class="number">#1656</span><ol><li><a href="#stop-1" data-stop="stop-1">1</a></li><li><a href="#stop-2" data-stop="stop-2">2</a></li><li><a href="#stop-3" data-stop="stop-3">3</a></li><li><a class="evidence" href="#evidence" aria-label="How we know it works">✓</a></li></ol></nav>
+<header>
+<p class="kicker">feat(engine) · MH.6c · as of 6bf5eec</p>
+<h1>Several agenda and act decks side by side</h1>
+<p class="meta"><span>3 stops</span><span>0 questions</span><span>43 of 479 changed lines on the tour</span></p>
+</header>
+<section class="lead"><h2>The problem</h2><p>Some scenarios put two agenda decks or two act decks into play side by side (Black Stars Rise, Threads of Fate). The engine knew only one current agenda and one current act, so these scenarios could not be set up or played, not even by hand.</p></section>
+<section class="lead"><h2>What changes</h2><p>Each kind of deck can now have further decks, numbered 2 to 4. The top card of each is current and in play, commands that act on a deck (Advance, ResetDeck) name it by its number, and the board lists every current agenda and act. A deck that runs out while another deck of its kind goes on ends nothing, unless its last card names a resolution. The doom rules for two agendas follow in the next PR.</p></section>
+
+<section class="stop" id="stop-1">
+<header><span class="stop-number">1</span><span class="tag">State</span><h2>One current card per deck</h2></header>
+<p>The first deck keeps its <code>current</code> card, and further decks sit in <code>more</code> by their number. Each further deck is its own zone (<code>agendaDeck:2</code>), so the deck order and setup work as before.</p>
+
+<div class="code"><header><span class="file">packages/engine/src/state.ts</span><span>+13 −2</span><a href="https://github.com/macandy13/arkham-companion/pull/1656/files#diff-4b4a1348d7b38665f9848f716931528bc2cfe3c6a06a455988c59555afff866dR730-R738">Open in diff</a></header><pre><code><span class="line added"><span class="number">730</span><span class="mark">+</span><span class="text">/**</span></span><span class="line added"><span class="number">731</span><span class="mark">+</span><span class="text"><span class="c"> * The current card of each deck of one kind (`StageDeck`): `current` for the first deck, `more`</span></span></span><span class="line added"><span class="number">732</span><span class="mark">+</span><span class="text"><span class="c"> * for further ones (`DeckNumber`, Black Stars Rise's second agenda deck), each absent once its</span></span></span><span class="line added"><span class="number">733</span><span class="mark">+</span><span class="text"><span class="c"> * deck has no card left. Set by `CurrentCardChanged`; `currentCardIds` lists them all.</span></span></span><span class="line added"><span class="number">734</span><span class="mark">+</span><span class="text"><span class="c"> */</span></span></span><span class="line added"><span class="number">735</span><span class="mark">+</span><span class="text"><span class="k">export</span> <span class="k">interface</span> <span class="t">StageDeckState</span> {</span></span><span class="line added"><span class="number">736</span><span class="mark">+</span><span class="text">  current?: <span class="t">InstanceId</span>;</span></span><span class="line highlighted"><span class="number">737</span><span class="mark">+</span><span class="text">  more?: <span class="t">Partial</span>&lt;<span class="t">Record</span>&lt;<span class="t">DeckNumber</span>, <span class="t">InstanceId</span>&gt;&gt;;</span></span><span class="line added"><span class="number">738</span><span class="mark">+</span><span class="text">}</span></span></code></pre></div>
+</section>
+<section class="stop" id="stop-2">
+<header><span class="stop-number">2</span><span class="tag">Rule</span><h2>A deck that runs out beside another</h2></header>
+<p>When the last card of one deck advances and another deck of its kind is still in play, the scenario goes on. A resolution on that last card (Black Stars Rise's &quot;(→R3)&quot;) still ends it. The guide is silent here, so the rules page marks this as our reading.</p>
+
+<div class="code"><header><span class="file">packages/engine/src/handle_scenario.ts</span><span>+69 −49</span><a href="https://github.com/macandy13/arkham-companion/pull/1656/files#diff-13e550dd430c6a22bdd7245ca9e66ed3f62d025e5d3004d1a65cb548e33634a8R224-R232">Open in diff</a></header><pre><code><span class="line added"><span class="number">224</span><span class="mark">+</span><span class="text">    currentCardChanged(cmd, nextId),</span></span><span class="line context"><span class="number">225</span><span class="mark"> </span><span class="text">  ];</span></span><span class="line removed"><span class="number">219</span><span class="mark">−</span><span class="text">  <span class="k">if</span> (nextId !== <span class="k">undefined</span> || decided) <span class="k">return</span> replaced;</span></span><span class="line added"><span class="number">226</span><span class="mark">+</span><span class="text">  <span class="c">// Our reading: a deck that runs out beside another deck of its kind ends nothing unless its</span></span></span><span class="line added"><span class="number">227</span><span class="mark">+</span><span class="text">  <span class="c">// last card names a resolution (Black Stars Rise's last agendas read &quot;(→R3)&quot;).</span></span></span><span class="line added"><span class="number">228</span><span class="mark">+</span><span class="text">  <span class="k">const</span> anotherDeck = currentCardIds(state, deck).some((id) =&gt; id !== card.id);</span></span><span class="line highlighted"><span class="number">229</span><span class="mark">+</span><span class="text">  <span class="k">if</span> (nextId !== <span class="k">undefined</span> || decided || (anotherDeck &amp;&amp; resolution === <span class="k">undefined</span>)) <span class="k">return</span> replaced;</span></span><span class="line context"><span class="number">230</span><span class="mark"> </span><span class="text">  <span class="k">if</span> (resolution === <span class="k">undefined</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">CommandRejected</span>({ code: <span class="s">'resolutionRequired'</span>, deck });</span></span><span class="line context"><span class="number">231</span><span class="mark"> </span><span class="text">  <span class="k">return</span> [...replaced, { <span class="k">type</span>: <span class="s">'ScenarioEnded'</span>, resolution }];</span></span><span class="line context"><span class="number">232</span><span class="mark"> </span><span class="text">}</span></span></code></pre></div>
+<div class="code"><header><span class="file">docs/rules/agenda-and-doom.md</span><span>+11 −0</span><a href="https://github.com/macandy13/arkham-companion/pull/1656/files#diff-d07105d027e4065e6e1697a2f31eb835a3af0436930bc81bba723670b5e1c6deR55-R64">Open in diff</a></header><pre><code><span class="line added"><span class="number">55</span><span class="mark">+</span><span class="text">## Several agenda or act decks</span></span><span class="line added"><span class="number">56</span><span class="mark">+</span><span class="text"></span></span><span class="line added"><span class="number">57</span><span class="mark">+</span><span class="text">A scenario like _Black Stars Rise_ puts two agenda decks (or two act decks) into play side by side. The rules above apply to each deck, with these differences (Black Stars Rise campaign guide):</span></span><span class="line added"><span class="number">58</span><span class="mark">+</span><span class="text"></span></span><span class="line added"><span class="number">59</span><span class="mark">+</span><span class="text">- The top card of each deck is current and in play. Advancing one deck leaves the other deck's current card as it is.</span></span><span class="line added"><span class="number">60</span><span class="mark">+</span><span class="text">  Test: [`packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › makes the top card of each deck current, all four in play`](../../packages/engine/src/doom.test.ts#L1265)</span></span><span class="line highlighted"><span class="number">61</span><span class="mark">+</span><span class="text">  Test: [`packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › advances only the second agenda deck, leaving agenda1 current`](../../packages/engine/src/doom.test.ts#L1279)</span></span><span class="line added"><span class="number">62</span><span class="mark">+</span><span class="text">- Our reading (the guide is silent): a deck that runs out while another deck of its kind is still in play ends nothing, unless its last card names a resolution, as Black Stars Rise's last agendas do (&quot;(→R3)&quot;).</span></span><span class="line added"><span class="number">63</span><span class="mark">+</span><span class="text">  Test: [`packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › ends nothing when the second act deck runs out while act1 goes on`](../../packages/engine/src/doom.test.ts#L1287)</span></span><span class="line added"><span class="number">64</span><span class="mark">+</span><span class="text">  Test: [`packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › ends the scenario when the last card of the second act deck names resolution R1`](../../packages/engine/src/doom.test.ts#L1294)</span></span></code></pre></div>
+</section>
+<section class="stop" id="stop-3">
+<header><span class="stop-number">3</span><span class="tag">API</span><h2>Every current agenda and act on the board</h2></header>
+<p><code>BoardView.agendas</code> and <code>acts</code> list the current card of each deck, the first deck's first, and each further one carries its <code>number</code>. <code>agenda</code> and <code>act</code> stay the first deck's card, so the play screen is unchanged until the header shows several decks.</p>
+
+<div class="code"><header><span class="file">packages/engine/src/board_view.ts</span><span>+54 −13</span><a href="https://github.com/macandy13/arkham-companion/pull/1656/files#diff-69728c6085330bce46be6f42a0a7a56f5d7c0a8d6d4134613b9f161ab218ad21R988-R1012">Open in diff</a></header><pre><code><span class="line added"><span class="number">988</span><span class="mark">+</span><span class="text">  /**</span></span><span class="line added"><span class="number">989</span><span class="mark">+</span><span class="text"><span class="c">   * The current agenda of every agenda deck, the first deck's first (`currentCardIds`): Black</span></span></span><span class="line added"><span class="number">990</span><span class="mark">+</span><span class="text"><span class="c">   * Stars Rise runs two side by side. Each further one carries its `number`.</span></span></span><span class="line added"><span class="number">991</span><span class="mark">+</span><span class="text"><span class="c">   */</span></span></span><span class="line highlighted"><span class="number">992</span><span class="mark">+</span><span class="text">  get agendas(): <span class="k">readonly</span> <span class="t">AgendaView</span>[] {</span></span><span class="line added"><span class="number">993</span><span class="mark">+</span><span class="text">    <span class="k">return</span> currentCards(this.state, <span class="s">'agenda'</span>).map(({ card, number }) =&gt;</span></span><span class="line added"><span class="number">994</span><span class="mark">+</span><span class="text">      agendaView(this.ctx, this.state, card, number),</span></span><span class="line added"><span class="number">995</span><span class="mark">+</span><span class="text">    );</span></span><span class="line context"><span class="number">996</span><span class="mark"> </span><span class="text">  }</span></span><span class="line context"><span class="number">997</span><span class="mark"> </span><span class="text"></span></span><span class="line context"><span class="number">998</span><span class="mark"> </span><span class="text">  <span class="c">/** All doom the agenda's threshold counts: on every card in play and the players' (`doomInPlay`). */</span></span></span><span class="line context"><span class="number">999</span><span class="mark"> </span><span class="text">  get doomInPlay(): number {</span></span><span class="line context"><span class="number">1000</span><span class="mark"> </span><span class="text">    <span class="k">return</span> doomInPlay(this.state);</span></span><span class="line context"><span class="number">1001</span><span class="mark"> </span><span class="text">  }</span></span><span class="line context"><span class="number">1002</span><span class="mark"> </span><span class="text"></span></span><span class="line added"><span class="number">1003</span><span class="mark">+</span><span class="text">  <span class="c">/** The first act deck's current act; `acts` lists every deck's. */</span></span></span><span class="line context"><span class="number">1004</span><span class="mark"> </span><span class="text">  get act(): <span class="t">ActView</span> | <span class="k">undefined</span> {</span></span><span class="line removed"><span class="number">988</span><span class="mark">−</span><span class="text">    <span class="k">return</span> actView(this.ctx, this.state);</span></span><span class="line added"><span class="number">1005</span><span class="mark">+</span><span class="text">    <span class="k">return</span> this.acts[0];</span></span><span class="line added"><span class="number">1006</span><span class="mark">+</span><span class="text">  }</span></span><span class="line added"><span class="number">1007</span><span class="mark">+</span><span class="text"></span></span><span class="line added"><span class="number">1008</span><span class="mark">+</span><span class="text">  <span class="c">/** The current act of every act deck, like `agendas` (Threads of Fate runs three). */</span></span></span><span class="line added"><span class="number">1009</span><span class="mark">+</span><span class="text">  get acts(): <span class="k">readonly</span> <span class="t">ActView</span>[] {</span></span><span class="line added"><span class="number">1010</span><span class="mark">+</span><span class="text">    <span class="k">return</span> currentCards(this.state, <span class="s">'act'</span>).map(({ card, number }) =&gt;</span></span><span class="line added"><span class="number">1011</span><span class="mark">+</span><span class="text">      actView(this.ctx, this.state, card, number),</span></span><span class="line added"><span class="number">1012</span><span class="mark">+</span><span class="text">    );</span></span></code></pre></div>
+</section>
+<section class="evidence" id="evidence"><h2>How we know it works</h2><ul><li><p>The top card of each of two agenda decks and two act decks is current, all four in play.</p><p class="test">Checked by <code>packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › makes the top card of each deck current, all four in play</code></p></li><li><p>Advancing the second agenda deck leaves agenda1 current.</p><p class="test">Checked by <code>packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › advances only the second agenda deck, leaving agenda1 current</code></p></li><li><p>A last card naming R1 still ends the scenario beside another deck.</p><p class="test">Checked by <code>packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › ends the scenario when the last card of the second act deck names resolution R1</code></p></li></ul></section>
+<section class="done"><p>That's the whole change.</p><a href="https://github.com/macandy13/arkham-companion/pull/1656/files">Review on GitHub</a></section>
+<details><summary>Not on the tour</summary><ul><li><code>DeckNumber</code>, <code>DeckRef</code> and <code>number</code> on Advance, ResetDeck, CurrentCardChanged and the deck zones.</li><li>Lookups <code>currentCard(state, deck, number?)</code>, <code>currentCardIds</code>, <code>currentCards</code>; callers that meant every current card now use them (in play, invariants, manual adjust, card actions, windows).</li><li><code>GameBuilder.withAgenda</code>/<code>withAct</code> take a deck number.</li><li>Advance and reset targets per deck.</li><li>Docs: game-state architecture page, rules page section.</li></ul></details>
+</main>
+<script>
+document.querySelectorAll('figure[data-variants]').forEach((figure) => {
+  const variants = JSON.parse(figure.dataset.variants);
+  const state = { when: 'after', device: variants[0].device };
+  const frame = figure.querySelector('.frame');
+  const show = () => {
+    const variant = variants.find((v) => v.device === state.device);
+    const src = variant[state.when];
+    frame.classList.toggle('phone', state.device === 'phone');
+    frame.innerHTML = src
+      ? '<img alt="' + state.device + ', ' + state.when + '" src="' + src + '">'
+      : '<p class="missing">' + (state.when === 'before' ? 'New in this PR' : 'Removed in this PR') + '</p>';
+    figure.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === state.when || b.value === state.device)));
+  };
+  figure.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    state[b.name] = b.value;
+    show();
+  }));
+  show();
+});
+const dots = [...document.querySelectorAll('nav a[data-stop]')];
+const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+  if (entry.isIntersecting) dots.forEach((d) => d.classList.toggle('on', d.dataset.stop === entry.target.id));
+}), { rootMargin: '-40% 0px -55% 0px' });
+document.querySelectorAll('.stop').forEach((stop) => seen.observe(stop));
+</script>
+</body>
+</html>
