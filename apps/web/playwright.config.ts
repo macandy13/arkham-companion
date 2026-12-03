@@ -113,6 +113,31 @@ export default defineConfig<PictureOptions>({
       outputDir: 'test-results/screenshot-phone',
       use: { ...phone, ...picture, launchOptions: { executablePath } },
     },
+    // Spotlight pictures for the review page (e2e/fixtures/spotlight.ts): every flow and screen
+    // spec, on the tablet and the phone, without end pictures. Run only by the PR preview, with
+    // SPOTLIGHT_DIR set; flows a phone can't play yet just fail there.
+    {
+      name: 'spotlight',
+      testIgnore: /accessibility\.spec\.ts$/,
+      outputDir: 'test-results/spotlight',
+      use: {
+        ...tablet,
+        reducedMotion: 'reduce',
+        actionTimeout: 10_000,
+        launchOptions: { executablePath },
+      },
+    },
+    {
+      name: 'spotlight-phone',
+      testIgnore: /accessibility\.spec\.ts$/,
+      outputDir: 'test-results/spotlight-phone',
+      use: {
+        ...phone,
+        reducedMotion: 'reduce',
+        actionTimeout: 10_000,
+        launchOptions: { executablePath },
+      },
+    },
   ],
   webServer: {
     command: 'pnpm build --mode e2e && pnpm preview --port 4173 --strictPort',

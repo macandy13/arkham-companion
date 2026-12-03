@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import cards from './cards.json' with { type: 'json' };
 import packs from './packs.json' with { type: 'json' };
 import { mockCardArt } from './mock_card_art';
+import { watchSpotlight } from './spotlight';
 
 /** ArkhamDB endpoints the app reads, answered with the invented catalog. */
 const catalogFixtures = new Map<string, unknown>([
@@ -63,7 +64,8 @@ const PLAYMAT = /\/assets\/(playmat(?:_[a-z]+)?)-[\w-]+\.svg$/;
  * invented fixtures in this folder, card pictures with mock artworks, and every other non-local request
  * is aborted and recorded, so a test fails instead of silently reaching the network (the tests themselves must not)
  * or real card data. Each page draws a fixed `Math.random` sequence, and in the picture projects
- * the test is photographed once it has settled (`endPicture`).
+ * the test is photographed once it has settled (`endPicture`). On a PR, CI also photographs the
+ * PR's new UI texts as they appear (`watchSpotlight`).
  */
 export const test = base.extend<
   PictureOptions & PlaymatOptions & { externalRequests: string[]; picture: void; playmats: void }
@@ -100,7 +102,9 @@ export const test = base.extend<
           return (state - 1) / 2147483646;
         };
       });
+      const spotlightTaken = await watchSpotlight(page, testInfo);
       await use();
+      await spotlightTaken();
       if (!endPicture || testInfo.status !== 'passed') return;
       await waitUntilSettled(page);
       const path = testInfo.outputPath('end.png');
