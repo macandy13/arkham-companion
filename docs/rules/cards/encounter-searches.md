@@ -46,10 +46,11 @@ A search the players carry out by hand (Search the deck in the encounter dialog,
   Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › lays the deck out top first`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L519)
 - A card the players pick from the deck or the discard pile is drawn and resolves like any draw.
   Test: [`packages/engine/src/encounter.test.ts › DrawCard of one named card › draws that card out of the discard pile, not the top of the deck`](../../../packages/engine/src/encounter.test.ts#L611)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › draws Rotting Remains for Alder from the discard pile, leaving Ancient Evils in the deck`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L558)
-- The deck is shuffled when the search ends ([Search](https://arkhamdb.com/rules#Search): "If an effect searches an entire deck, the deck must be shuffled upon completion of the search"): a draw from the search shuffles it before drawing the picked card, and "Shuffle the deck" ends a search without a draw.
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › draws Rotting Remains for Alder from the discard pile, leaving Ancient Evils in the deck`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L569)
+- The deck is shuffled when the search ends ([Search](https://arkhamdb.com/rules#Search): "If an effect searches an entire deck, the deck must be shuffled upon completion of the search"), however the players end it: a draw, Spawn or Put into play from the search shuffles it first (the card is named, so the shuffle doesn't change which), "Shuffle the deck" ends a search without a draw, and closing the search shuffles it too.
   Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › draws Rotting Remains for Alder from under Ancient Evils`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L529)
   Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck to end the search, back on the deck view`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L546)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck when the search is closed`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L557)
 
 ## A deck of its own
 

@@ -553,6 +553,17 @@ describe('HeaderPile', () => {
       expect(table.events.map((event) => event.type)).toContain('DeckShuffled');
       expect(screen.getByRole('button', { name: 'Search the deck' })).toBeTruthy();
     });
+
+    it('shuffles the deck when the search is closed', async () => {
+      const table = searchable();
+      const dialog = searchDeck(table);
+
+      fireEvent.click(dialog.getByRole('button', { name: 'Close' }));
+      await act(async () => {});
+
+      expect(table.events.map((event) => event.type)).toContain('DeckShuffled');
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
   });
 
   it('draws Rotting Remains for Alder from the discard pile, leaving Ancient Evils in the deck', async () => {
