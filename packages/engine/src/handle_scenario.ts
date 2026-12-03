@@ -24,7 +24,7 @@ import type {
   ScenarioEnded,
   TokensChanged,
 } from './events';
-import type { InstanceId, ResolutionId } from './ids';
+import type { InstanceId } from './ids';
 import { cardsInZone, requireCard, requireCurrentCard } from './lookup';
 import { clearTokensEvents, moveCardEvent } from './placement';
 import { CommandRejected } from './rejection';
@@ -83,7 +83,7 @@ export function handleAdvance(ctx: EngineContext, state: GameState, cmd: Advance
     cmd.deck === 'agenda'
       ? doomRemoval(state)
       : clearTokensEvents(requireCurrentCard(state, 'act'));
-  return [...cleared, ...reverseSide(state, cmd, cmd.resolution)];
+  return [...cleared, ...reverseSide(state, cmd)];
 }
 
 /**
@@ -128,9 +128,8 @@ export function advanceTargets(
  */
 export function completeAdvance(
   state: GameState,
-  { deck, to }: Pick<Advance, 'deck' | 'to'>,
+  { deck, to, resolution }: Pick<Advance, 'deck' | 'to' | 'resolution'>,
   cardId: InstanceId,
-  resolution: ResolutionId | undefined,
   asked: boolean,
 ): (CardMoved | CardFlipped | CurrentCardChanged | ScenarioEnded)[] {
   const card = requireCard(state.cards, cardId);
@@ -201,8 +200,7 @@ export function handleEndScenario(cmd: EndScenario): ScenarioEnded[] {
  */
 function reverseSide(
   state: GameState,
-  { deck, to }: Pick<Advance, 'deck' | 'to'>,
-  resolution: ResolutionId | undefined,
+  { deck, to, resolution }: Pick<Advance, 'deck' | 'to' | 'resolution'>,
 ): (CardFlipped | AgendaAdvanced | ActAdvanced)[] {
   const card = requireCurrentCard(state, deck);
   if (resolution !== undefined && (to ?? nextCardId(state, deck, card.id)) !== undefined)

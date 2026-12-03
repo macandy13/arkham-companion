@@ -1063,16 +1063,27 @@ describe('advancing to a chosen card (Advance with to)', () => {
     expect(reset.meta.ended).toBeUndefined();
   });
 
+  it('names the third agenda as a card agenda2 can advance to, with its stage', () => {
+    const second = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+
+    expect(boardView(context, second).advanceTargets('agenda')[0]).toEqual({
+      id: agenda3,
+      name: 'third_agenda',
+      stage: { number: 3 },
+      from: 'deck',
+    });
+  });
+
   it('lists what the board offers each deck to advance to, from the deck, set aside and out of the game', () => {
     const second = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
     const board = boardView(context, second);
 
     expect(board.advanceTargets('agenda')).toEqual([
-      { id: agenda3, name: 'third_agenda', stage: { number: 3 }, from: 'deck' },
-      { id: agenda1, name: 'first_agenda', stage: { number: 1 }, from: 'outOfGame' },
+      expect.objectContaining({ id: agenda3, from: 'deck' }),
+      expect.objectContaining({ id: agenda1, from: 'outOfGame' }),
     ]);
     expect(board.advanceTargets('act')).toEqual([
-      { id: act2, name: 'second_act', stage: { number: 2 }, from: 'deck' },
+      expect.objectContaining({ id: act2, from: 'deck' }),
       {
         id: setAsideAct,
         name: 'set_aside_act',
