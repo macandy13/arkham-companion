@@ -472,6 +472,11 @@ export const appTexts = {
       oneWay: { out: 'nur von hier aus', in: 'nur hierher' },
     },
     reveal: 'Aufdecken',
+    remove: {
+      caption: 'Entfernen',
+      ways: '{{location}} entfernen, was dort ist, bewegen nach…',
+      to: 'Alles nach {{location}} bewegen',
+    },
   },
   skill: {
     willpower: 'Willenskraft',

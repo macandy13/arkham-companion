@@ -18,6 +18,7 @@ import {
   handleAddConnection,
   handleAddMap,
   handlePutLocationIntoPlay,
+  handleRemoveLocation,
   handleRemoveConnection,
   handleRevealLocation,
 } from './handle_board';
@@ -213,6 +214,7 @@ const COMMAND_SPECS: CommandSpecs = {
   MoveCard: { handle: (ctx, state, command) => handleMoveCard(ctx, state, command) },
   AddMap: { handle: handleAddMap },
   PutLocationIntoPlay: { handle: handlePutLocationIntoPlay },
+  RemoveLocation: { handle: handleRemoveLocation },
   AddConnection: { handle: handleAddConnection },
   RemoveConnection: { handle: handleRemoveConnection },
   RevealLocation: { handle: handleRevealLocation },

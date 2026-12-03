@@ -408,6 +408,33 @@ test('put the set-aside Attic into play below the Study', async ({ page }) => {
   });
 });
 
+// Journey: a card removes a location from play – open the Hallway's details, tap Remove and send
+// Roland Banks, who stands there, to the Attic as the Hallway leaves the map.
+test('remove the Hallway, moving Roland Banks to the Attic', async ({ page }) => {
+  const house = page.getByRole('figure', { name: 'House' });
+  const room = (name: string) => house.getByRole('group', { name });
+  const details = page.getByRole('dialog', { name: 'Hallway' });
+
+  await test.step('Import a game in which Roland Banks stands in the Hallway and open it', async () => {
+    await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+    await room('Hallway').click();
+  });
+
+  await test.step('Tap Remove: the places for what stands there list the connected ones first', async () => {
+    await details.getByRole('button', { name: 'Remove Hallway, moving what is there to…' }).click();
+    await expect(
+      details.getByRole('list', { name: 'Remove Hallway, moving what is there to…' }),
+    ).toContainText('Move everything to Attic');
+  });
+
+  await test.step('Move everything to the Attic: Roland Banks stands there, the Hallway is gone', async () => {
+    await details.getByRole('button', { name: 'Move everything to Attic' }).click();
+    await takeTheWounds(page, 'Attic');
+    await expect(room('Attic').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
+    await expect(room('Hallway')).toHaveCount(0);
+  });
+});
+
 // Journey: a card replaces a location with its set-aside version: Downtown's First Bank of Arkham
 // gives way to Arkham Asylum, which comes in unrevealed in its place and is revealed there. It ends
 // on Downtown's details, whose Adjust group now offers the set-aside bank back.

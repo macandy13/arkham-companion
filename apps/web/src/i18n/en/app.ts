@@ -466,6 +466,11 @@ export const appTexts = {
       oneWay: { out: 'one way from here', in: 'one way to here' },
     },
     reveal: 'Reveal',
+    remove: {
+      caption: 'Remove',
+      ways: 'Remove {{location}}, moving what is there to…',
+      to: 'Move everything to {{location}}',
+    },
   },
   skill: {
     willpower: 'Willpower',
