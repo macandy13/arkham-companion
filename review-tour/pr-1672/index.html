@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>#1672 review tour</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+:root {
+  --bg: #fbfbf9; --fg: #1d1f21; --muted: #6b6f73; --line: #e6e5e0; --soft: #f2f1ec;
+  --accent: #2f5d8a; --accent-fg: #ffffff; --ask: #fdf4dc; --ask-fg: #3d3115; --code-bg: #ffffff;
+  --add-bg: #e9f5ec; --add-mark: #2e7d47; --del-bg: #fbecea; --del-mark: #b0413a; --hl: #fff3c4;
+  --tok-key: #8a3ffc; --tok-str: #2e7d47; --tok-com: #8c9196; --tok-type: #2f5d8a; --ok: #2e7d47;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --radius: 8px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191b; --fg: #e8e8e6; --muted: #9a9ea3; --line: #2b2e31; --soft: #202326;
+    --accent: #8ab4e0; --accent-fg: #10161c; --ask: #2b2617; --ask-fg: #f0e3bd; --code-bg: #1c1f22;
+    --add-bg: #1d2e23; --add-mark: #7cc596; --del-bg: #33201f; --del-mark: #e48a83; --hl: #3a3420;
+    --tok-key: #c4a1ff; --tok-str: #8fd0a4; --tok-com: #7c8288; --tok-type: #8ab4e0; --ok: #7cc596;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font-body); -webkit-font-smoothing: antialiased; }
+main {
+  max-width: 720px; margin: 0 auto; display: grid; gap: 40px;
+  padding: 0 max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left));
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+code { font-family: var(--font-code); font-size: .88em; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+nav {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-left))); padding: 10px max(16px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+}
+nav .number { font-size: 14px; font-weight: 600; color: var(--muted); }
+nav ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+nav ol a {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--muted); background: var(--soft); font-size: 13px; font-weight: 600; text-decoration: none;
+}
+nav ol a.question { background: var(--ask); color: var(--ask-fg); }
+nav ol a.on { background: var(--accent); color: var(--accent-fg); }
+header { display: grid; gap: 12px; padding-top: 28px; }
+.kicker { font-size: 13px; color: var(--muted); }
+h1 { font-size: 28px; line-height: 1.2; font-weight: 650; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+.lead { display: grid; gap: 6px; }
+.lead h2 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.lead p { font-size: 18px; margin: 0; max-width: 60ch; }
+.entry { display: grid; gap: 6px; padding-top: 24px; border-top: 1px solid var(--line); }
+.entry h2 { font-size: 22px; line-height: 1.3; font-weight: 600; margin: 0; }
+.entry h2 a { color: var(--fg); text-decoration: none; }
+.entry h3 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 10px 0 0; }
+.entry p, .entry ul { margin: 0; max-width: 60ch; }
+.entry ul { padding-left: 20px; }
+.entry .links { display: flex; gap: 18px; margin-top: 10px; font-weight: 600; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin: 0; }
+.questions { background: var(--ask); color: var(--ask-fg); border-radius: var(--radius); padding: 18px 20px; display: grid; gap: 14px; }
+.questions h2 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin: 0; opacity: .75; }
+.questions ol { margin: 0; padding-left: 20px; display: grid; gap: 12px; }
+.questions p { margin: 0; font-size: 17px; }
+.questions .about { font-size: 13px; opacity: .75; }
+.questions a { color: inherit; font-size: 14px; font-weight: 500; }
+section.spotlight { display: grid; gap: 14px; scroll-margin-top: 64px; }
+.spotlight h2 { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.spotlight ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 22px; }
+.spotlight li { display: grid; gap: 8px; }
+.spotlight li > p { margin: 0; max-width: 62ch; }
+.spotlight .test, .spotlight .pending { font-size: 14px; color: var(--muted); margin: 0; }
+section.evidence { display: grid; gap: 14px; scroll-margin-top: 64px; }
+.evidence h2 { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.evidence ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; }
+.evidence li { display: grid; gap: 8px; padding-left: 28px; position: relative; }
+.evidence li::before { content: "✓"; position: absolute; left: 4px; color: var(--accent); font-weight: 600; }
+.evidence li > p { margin: 0; max-width: 62ch; }
+.evidence .test { font-size: 14px; color: var(--muted); }
+.example { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); overflow-x: auto; font: 13px/1.5 var(--font-code); font-variant-ligatures: none; }
+.usage { display: grid; gap: 4px; }
+.usage .when { margin: 4px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.example code { background: none; padding: 0; font-size: inherit; }
+.stop { display: grid; gap: 14px; scroll-margin-top: 64px; }
+.stop > header { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; padding: 0; }
+.stop-number {
+  grid-row: span 2; align-self: start; margin-top: 2px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--accent); color: var(--accent-fg); font-size: 13px; font-weight: 600;
+}
+.stop h2 { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.tag { font-size: 12px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.stop > p { margin: 0; max-width: 62ch; }
+figure { display: grid; gap: 8px; margin: 0; }
+.toggle { display: flex; flex-wrap: wrap; gap: 4px; }
+.segments { display: inline-flex; background: var(--soft); border-radius: 999px; padding: 3px; }
+.toggle button { font: 500 13px var(--font-body); color: var(--muted); background: transparent; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / 12%); }
+.frame { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--soft); }
+.frame img { display: block; width: 100%; height: auto; }
+.frame.phone { max-width: 280px; margin-inline: auto; }
+.frame .missing { padding: 24px; text-align: center; color: var(--muted); font-size: 14px; }
+.code { border: 1px solid var(--line); border-radius: var(--radius); background: var(--code-bg); overflow: hidden; }
+.code > header {
+  display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 8px 12px;
+  border-bottom: 1px solid var(--line); background: var(--soft); font-size: 13px; color: var(--muted);
+}
+.code .file { color: var(--fg); font-family: var(--font-code); font-size: 12.5px; overflow-wrap: anywhere; }
+.code > header a { margin-left: auto; }
+.code pre code { display: block; padding: 0; background: none; font-size: inherit; }
+.code pre { margin: 0; padding: 6px 0; font: 12.5px/1.6 var(--font-code); font-variant-ligatures: none; }
+.line { display: grid; grid-template-columns: 3.2em 1.4em minmax(0, 1fr); }
+.line .number { color: var(--muted); text-align: right; padding-right: .6em; user-select: none; opacity: .6; }
+.line .mark { color: var(--muted); user-select: none; }
+.line .text { padding: 0 12px 0 2ch; text-indent: -2ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.line.added { background: var(--add-bg); } .line.added .mark { color: var(--add-mark); }
+.line.removed { background: var(--del-bg); } .line.removed .mark { color: var(--del-mark); }
+.line.highlighted { background: var(--hl); }
+.line.gap .text { color: var(--muted); font-family: var(--font-body); font-size: 12px; }
+.k { color: var(--tok-key); } .s { color: var(--tok-str); } .c { color: var(--tok-com); font-style: italic; } .t { color: var(--tok-type); }
+.done { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.done p { margin: 0; color: var(--muted); }
+.done a { background: var(--accent); color: var(--accent-fg); border-radius: 999px; padding: 9px 20px; text-decoration: none; font-weight: 600; font-size: 15px; }
+details { border-top: 1px solid var(--line); padding-top: 16px; }
+summary { cursor: pointer; font-size: 15px; font-weight: 600; }
+details ul { padding-left: 20px; margin: 12px 0 0; display: grid; gap: 6px; font-size: 15px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Tour"><span class="number">#1672</span><ol><li><a class="question" href="#questions" aria-label="Questions">?</a></li><li><a href="#stop-1" data-stop="stop-1">1</a></li><li><a href="#stop-2" data-stop="stop-2">2</a></li><li><a class="evidence" href="#evidence" aria-label="How we know it works">✓</a></li></ol></nav>
+<header>
+<p class="kicker">feat(web) · MA.7d · as of e959339</p>
+<h1>Picture the changes the goldens show once per group</h1>
+<p class="meta"><span>2 stops</span><span>1 question</span><span>40 of 545 changed lines on the tour</span></p>
+</header>
+<section class="lead"><h2>The problem</h2><p>A restyled control rewrites every golden that shows it, and no new text marks it. On a PR that moved the tokens on every tile, 58 goldens changed; listing them would bury the one change they all show.</p></section>
+<section class="lead"><h2>What changes</h2><p>For each rewritten desktop or tablet golden, the pixels that changed are boxed. Two goldens are one change when that region looks alike before and after, wherever it sits on the screen. The three largest groups join &quot;What changes on screen&quot; as &quot;A change N goldens show&quot;, pictured by one golden on the desktop, with the region outlined, and the phone. A group with a golden of a test that showed new texts is left out, since that change is most likely the behaviour already pictured.</p></section>
+<section class="questions" id="questions"><h2>Question for you</h2><ol><li><p>On the 58-golden PR this made 30 groups (largest 14, then 4, 4, 4), because the same change looks different next to different tiles. Is the largest three enough, or should the page say how many more groups there are?</p><span class="about">Picked: the largest three.</span></li></ol><a href="https://github.com/macandy13/arkham-companion/pull/1672">Answer on GitHub →</a></section>
+
+<section class="stop" id="stop-1">
+<header><span class="stop-number">1</span><span class="tag">Grouping</span><h2>Group goldens by the region that changed</h2></header>
+<p>Each golden's changed pixels are boxed (channels within 24 steps are noise) and the box is cropped from both pictures. A golden joins a group whose crops look alike, at most 2% of pixels apart, before and after.</p>
+
+<div class="code"><header><span class="file">apps/web/scripts/spotlight/golden_groups.ts</span><span>new file</span><a href="https://github.com/macandy13/arkham-companion/pull/1672/files#diff-88fed696e877ce648080e828b0611473d284a7fb0cd47d2f727f6b7e6face9b9R97-R113">Open in diff</a></header><pre><code><span class="line context"><span class="number">97</span><span class="mark"> </span><span class="text"><span class="k">export</span> <span class="k">function</span> groupChanges(goldens: <span class="k">readonly</span> <span class="t">ChangedGolden</span>[]): <span class="t">GoldenGroup</span>[] {</span></span><span class="line context"><span class="number">98</span><span class="mark"> </span><span class="text">  <span class="k">const</span> groups: { before: <span class="t">Picture</span>; after: <span class="t">Picture</span>; names: string[]; box?: <span class="t">Box</span> }[] = [];</span></span><span class="line context"><span class="number">99</span><span class="mark"> </span><span class="text">  <span class="k">for</span> (<span class="k">const</span> golden of [...goldens].sort((a, b) =&gt; a.name.localeCompare(b.name))) {</span></span><span class="line context"><span class="number">100</span><span class="mark"> </span><span class="text">    <span class="k">const</span> box = changedBox(golden.before, golden.after);</span></span><span class="line context"><span class="number">101</span><span class="mark"> </span><span class="text">    <span class="k">if</span> (!box) continue;</span></span><span class="line context"><span class="number">102</span><span class="mark"> </span><span class="text">    <span class="k">const</span> sameSize =</span></span><span class="line context"><span class="number">103</span><span class="mark"> </span><span class="text">      golden.before.width === golden.after.width &amp;&amp; golden.before.height === golden.after.height;</span></span><span class="line context"><span class="number">104</span><span class="mark"> </span><span class="text">    <span class="k">const</span> [before, after] = sameSize</span></span><span class="line context"><span class="number">105</span><span class="mark"> </span><span class="text">      ? [crop(golden.before, box), crop(golden.after, box)]</span></span><span class="line context"><span class="number">106</span><span class="mark"> </span><span class="text">      : [golden.before, golden.after];</span></span><span class="line highlighted"><span class="number">107</span><span class="mark"> </span><span class="text">    <span class="k">const</span> group = groups.find((other) =&gt; alike(other.before, before) &amp;&amp; alike(other.after, after));</span></span><span class="line context"><span class="number">108</span><span class="mark"> </span><span class="text">    <span class="k">if</span> (group) group.names.push(golden.name);</span></span><span class="line context"><span class="number">109</span><span class="mark"> </span><span class="text">    <span class="k">else</span> groups.push({ before, after, names: [golden.name], ...(sameSize &amp;&amp; { box }) });</span></span><span class="line context"><span class="number">110</span><span class="mark"> </span><span class="text">  }</span></span><span class="line context"><span class="number">111</span><span class="mark"> </span><span class="text">  <span class="k">return</span> groups</span></span><span class="line context"><span class="number">112</span><span class="mark"> </span><span class="text">    .map(({ names, box }) =&gt; ({ names, ...(box &amp;&amp; { box }) }))</span></span><span class="line context"><span class="number">113</span><span class="mark"> </span><span class="text">    .sort((a, b) =&gt; b.names.length - a.names.length);</span></span></code></pre></div>
+</section>
+<section class="stop" id="stop-2">
+<header><span class="stop-number">2</span><span class="tag">Publish</span><h2>Leave out what the texts already show</h2></header>
+<p>A group whose goldens come from a test that showed new texts is dropped, matched by spec and title as Playwright's file names keep them. A golden error leaves the text behaviours published.</p>
+
+<div class="code"><header><span class="file">apps/web/scripts/spotlight/cli.ts</span><span>+126 −6</span><a href="https://github.com/macandy13/arkham-companion/pull/1672/files#diff-45262d223be49e7ad43f8dd38ff5e54353a171f995c90db0e19bee3df8aa2d8fR138-R160">Open in diff</a></header><pre><code><span class="line added"><span class="number">138</span><span class="mark">+</span><span class="text">    }</span></span><span class="line added"><span class="number">139</span><span class="mark">+</span><span class="text">    <span class="k">return</span> file;</span></span><span class="line added"><span class="number">140</span><span class="mark">+</span><span class="text">  };</span></span><span class="line added"><span class="number">141</span><span class="mark">+</span><span class="text">  <span class="k">const</span> marked = <span class="k">new</span> <span class="t">Set</span>([...textTests].map(testKey));</span></span><span class="line highlighted"><span class="number">142</span><span class="mark">+</span><span class="text">  <span class="k">const</span> unmarked = groups.filter(({ names }) =&gt; !names.some((name) =&gt; marked.has(goldenKey(name))));</span></span><span class="line added"><span class="number">143</span><span class="mark">+</span><span class="text">  <span class="k">return</span> unmarked.slice(0, <span class="t">GROUP_LIMIT</span>).map(({ names, box }) =&gt; {</span></span><span class="line added"><span class="number">144</span><span class="mark">+</span><span class="text">    <span class="k">const</span> name = names[0] ?? <span class="s">''</span>;</span></span><span class="line added"><span class="number">145</span><span class="mark">+</span><span class="text">    <span class="k">const</span> tablet = desktop.find((golden) =&gt; golden.name === name)?.path;</span></span><span class="line added"><span class="number">146</span><span class="mark">+</span><span class="text">    <span class="k">const</span> phone = changed.find((path) =&gt; path.endsWith(<span class="s">`/screenshot-phone/${name}`</span>));</span></span><span class="line added"><span class="number">147</span><span class="mark">+</span><span class="text">    <span class="k">return</span> {</span></span><span class="line added"><span class="number">148</span><span class="mark">+</span><span class="text">      texts: [],</span></span><span class="line added"><span class="number">149</span><span class="mark">+</span><span class="text">      test: goldenCaption(name),</span></span><span class="line added"><span class="number">150</span><span class="mark">+</span><span class="text">      goldens: names.length,</span></span><span class="line added"><span class="number">151</span><span class="mark">+</span><span class="text">      tablet: { before: copy(tablet, <span class="s">'before'</span>, box), after: copy(tablet, <span class="s">'after'</span>, box) },</span></span><span class="line added"><span class="number">152</span><span class="mark">+</span><span class="text">      phone: { before: copy(phone, <span class="s">'before'</span>), after: copy(phone, <span class="s">'after'</span>) },</span></span><span class="line added"><span class="number">153</span><span class="mark">+</span><span class="text">    };</span></span><span class="line added"><span class="number">154</span><span class="mark">+</span><span class="text">  });</span></span><span class="line added"><span class="number">155</span><span class="mark">+</span><span class="text">}</span></span><span class="line added"><span class="number">156</span><span class="mark">+</span><span class="text"></span></span><span class="line added"><span class="number">157</span><span class="mark">+</span><span class="text">/**</span></span><span class="line added"><span class="number">158</span><span class="mark">+</span><span class="text"><span class="c"> * A golden's spec and test title with only letters and digits, as Playwright's file name keeps</span></span></span><span class="line added"><span class="number">159</span><span class="mark">+</span><span class="text"><span class="c"> * them, so a golden and a spotlight record of the same test compare equal.</span></span></span><span class="line added"><span class="number">160</span><span class="mark">+</span><span class="text"><span class="c"> */</span></span></span></code></pre></div>
+</section>
+<section class="evidence" id="evidence"><h2>How we know it works</h2><ul><li><p>The same restyled button on two screens is one group; a new background is another.</p><p class="test">Checked by <code>golden_groups.test.ts › puts the same restyled button on two screens in one group, another change apart</code></p></li><li><p>On the PR that moved tile tokens (961ee8a), 58 rewritten goldens became 30 groups in 8 seconds, the largest showing 14 of them with the map outlined.</p><pre class="example"><code>cli.ts publish …  # 58 goldens
+<span class="c">// [14, 4, 4] goldens in the three groups shown</span></code></pre></li><li><p>The page captions such a change by how many goldens show it.</p><p class="test">Checked by <code>render.test.ts › captions a change only the goldens show by how many show it</code></p></li></ul></section>
+<section class="done"><p>That's the whole change.</p><a href="https://github.com/macandy13/arkham-companion/pull/1672/files">Review on GitHub</a></section>
+<details><summary>Not on the tour</summary><ul><li>New dev dependency <code>pngjs</code> (decoding goldens in the preview job).</li><li>preview.yml runs <code>publish</code> also without new texts.</li><li><code>docs/automation.md</code>, &quot;Spotlight pictures&quot;.</li></ul></details>
+</main>
+<script>
+document.querySelectorAll('figure[data-variants]').forEach((figure) => {
+  const variants = JSON.parse(figure.dataset.variants);
+  const state = { when: 'after', device: variants[0].device };
+  const frame = figure.querySelector('.frame');
+  const show = () => {
+    const variant = variants.find((v) => v.device === state.device);
+    const src = variant[state.when];
+    frame.classList.toggle('phone', state.device === 'phone');
+    frame.innerHTML = src
+      ? '<img alt="' + state.device + ', ' + state.when + '" src="' + src + '">'
+      : '<p class="missing">' + (state.when === 'before' ? 'New in this PR' : 'Removed in this PR') + '</p>';
+    figure.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === state.when || b.value === state.device)));
+  };
+  figure.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    state[b.name] = b.value;
+    show();
+  }));
+  show();
+});
+const dots = [...document.querySelectorAll('nav a[data-stop]')];
+const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+  if (entry.isIntersecting) dots.forEach((d) => d.classList.toggle('on', d.dataset.stop === entry.target.id));
+}), { rootMargin: '-40% 0px -55% 0px' });
+document.querySelectorAll('.stop').forEach((stop) => seen.observe(stop));
+</script>
+</body>
+</html>
