@@ -103,6 +103,7 @@ export const appTexts = {
     reminderAdded: 'Reminder on {{holder}}: {{text}}',
     reminderOnTable: 'Reminder: {{text}}',
     reminderRemoved: 'Reminder removed: {{text}}',
+    blankReminder: 'blank text box',
     playerCardAttached: '{{card}} attached to {{host}}',
     revelationCancelled: '{{investigator}} cancels the revelation of {{card}}',
     cardAction: '{{investigator}} uses {{card}}',

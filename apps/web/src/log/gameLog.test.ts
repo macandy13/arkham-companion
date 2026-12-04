@@ -4,6 +4,7 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  blankUntilTurnEnds,
   byName,
   codexEntry,
   engagedWith,
@@ -153,6 +154,18 @@ describe('gameLog', () => {
     table.play(addReminder({ on, text: 'Flooded', ends: 'scenario' }));
 
     expect(lastStepOf(t, table)).toEqual([line]);
+  });
+
+  it('tells that a card counts as blank, and that the blank text box is taken away', () => {
+    const table = PlayTable.start(rolandsTurn);
+    table.play(blankUntilTurnEnds(study));
+    const blanked = lastStepOf(t, table);
+    const [blank] = table.state.meta.reminders ?? [];
+
+    table.play(removeReminder(blank!.id));
+
+    expect(blanked).toEqual(['Study counts as blank until the end of the turn']);
+    expect(lastStepOf(t, table)).toEqual(['Reminder removed: blank text box']);
   });
 
   it('names the words of a reminder taken away', () => {

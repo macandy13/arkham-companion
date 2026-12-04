@@ -348,13 +348,15 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     case 'CardBlanked':
       return t('log.blanked', { card: names.card(event.cardId) });
     case 'ReminderAdded': {
-      const { on, text } = event.reminder;
+      const { on, text = '', blank } = event.reminder;
+      if (blank && typeof on !== 'string' && 'card' in on)
+        return t('log.blanked', { card: names.card(on.card) });
       if (on === 'table') return t('log.reminderOnTable', { text });
       const holder = 'card' in on ? names.card(on.card) : names.investigator(on.investigator);
       return t('log.reminderAdded', { holder, text });
     }
     case 'ReminderRemoved':
-      return t('log.reminderRemoved', { text: event.text });
+      return t('log.reminderRemoved', { text: event.text ?? t('log.blankReminder') });
     case 'PickedAtRandom':
       return t('log.pickedAtRandom', {
         name:

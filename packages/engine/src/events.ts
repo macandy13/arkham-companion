@@ -70,12 +70,12 @@ export type Event =
   | AgendaAdvanceHeld
   | ReminderAdded
   | ReminderRemoved
+  | CardBlanked
   | ActAdvanced
   | CurrentCardChanged
   | ScenarioEnded
   | EncounterCardDrawn
   | SurgeGained
-  | CardBlanked
   | RevelationResolved
   | CardActionUsed
   | ReactionUsed
@@ -391,7 +391,18 @@ export interface AgendaAdvanceHeld {
   until: 'phase';
 }
 
-/** A reminder joins `GameMeta.reminders`. Produced by `AddReminder`. */
+/**
+ * Only in game logs stored before blanks became reminders (MH.4b): the text box of `cardId`
+ * counts as blank until the turn ends. Replayed as the blank reminder `BlankCard` now adds, so
+ * those games still load; nothing produces it any more.
+ */
+export interface CardBlanked {
+  type: 'CardBlanked';
+  cardId: InstanceId;
+  until: 'turn';
+}
+
+/** A reminder joins `GameMeta.reminders`. Produced by `AddReminder` and `BlankCard`. */
 export interface ReminderAdded {
   type: 'ReminderAdded';
   reminder: Reminder;
@@ -404,7 +415,7 @@ export interface ReminderAdded {
 export interface ReminderRemoved {
   type: 'ReminderRemoved';
   reminderId: ReminderId;
-  text: string;
+  text?: string;
 }
 
 /** Like `AgendaAdvanced`, for the act deck. Produced by `Advance` of the act. */
@@ -488,16 +499,6 @@ export interface RevelationResolved {
 export interface SurgeGained {
   type: 'SurgeGained';
   cardId: InstanceId;
-}
-
-/**
- * The text box of the card `cardId` counts as blank until the turn ends
- * (`GameMeta.blankCards`). Produced by `BlankCard`.
- */
-export interface CardBlanked {
-  type: 'CardBlanked';
-  cardId: InstanceId;
-  until: 'turn';
 }
 
 /**

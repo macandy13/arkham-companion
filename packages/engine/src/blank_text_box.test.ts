@@ -7,6 +7,8 @@ import {
   blankLocation,
   blankPlayerAsset,
   boardView,
+  removeReminder,
+  replay,
   blankUntilTurnEnds,
   cardsInZones,
   blankTreachery,
@@ -94,7 +96,7 @@ describe('BlankCard', () => {
 
     table.endTurn(alice);
 
-    expect(table.state.meta.blankCards).toBeUndefined();
+    expect(table.state.meta.reminders).toBeUndefined();
     expect(table.board.investigator(alice).horror).toBe(1);
     expect(table.board.investigator(alice).forbidden).toEqual({ clues: ['spend'] });
   });
@@ -134,8 +136,39 @@ describe('BlankCard', () => {
 
     table.play({ type: 'MoveCard', cardId: curse, to: encounterDeck });
 
-    expect(table.state.meta.blankCards).toBeUndefined();
+    expect(table.state.meta.reminders).toBeUndefined();
     expect(table.board.cardFace(curse).traits).toEqual([trait('Terror')]);
+  });
+
+  it('gives the curse its Terror trait back once the players take its blank reminder away', () => {
+    const table = aliceCursed();
+    table.play(blankUntilTurnEnds(curse));
+    const [blank] = table.state.meta.reminders ?? [];
+
+    table.play(removeReminder(blank!.id));
+
+    expect(table.board.cardFace(curse).traits).toEqual([trait('Terror')]);
+  });
+
+  it('keeps the curse blanked between turns blank until the next turn, bob’s, ends', () => {
+    const table = aliceCursed();
+    table.endTurn(alice);
+    table.play(blankUntilTurnEnds(curse));
+    table.startTurn(bob);
+    const blankInBobsTurn = table.board.cardFace(curse).blank;
+
+    table.endTurn(bob);
+
+    expect(blankInBobsTurn).toBe(true);
+    expect(table.board.cardFace(curse).blank).toBeUndefined();
+  });
+
+  it('blanks the curse from a CardBlanked stored in an older game log', () => {
+    const table = aliceCursed();
+
+    const after = replay([{ type: 'CardBlanked', cardId: curse, until: 'turn' }], table.state);
+
+    expect(boardView(table.ctx, after).cardFace(curse).blank).toBe(true);
   });
 });
 
@@ -183,7 +216,7 @@ describe('BlankCard on an Elite enemy', () => {
 
     table.play({ type: 'DefeatEnemy', enemyId: ghoul });
 
-    expect(table.state.meta.blankCards).toBeUndefined();
+    expect(table.state.meta.reminders).toBeUndefined();
     expect(table.board.cardFace(ghoul).traits).toEqual([trait('Elite')]);
   });
 });

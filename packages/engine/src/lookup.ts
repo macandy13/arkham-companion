@@ -219,12 +219,17 @@ export function cardsInZones(
 }
 
 /**
- * Whether an effect treats the card's text box as blank for now (`GameMeta.blankCards`, Roald
+ * Whether an effect treats the card's text box as blank for now (a `Reminder.blank` on it, Roald
  * Ellsworth): it has none of its printed traits, abilities, modifiers, restrictions, keywords or
  * actions (RR "Blank"); what other cards give it stays.
  */
 export function isBlank(state: GameState, card: CardInstance): boolean {
-  return state.meta.blankCards?.includes(card.id) ?? false;
+  return (
+    state.meta.reminders?.some(
+      ({ blank, on }) =>
+        blank === true && typeof on !== 'string' && 'card' in on && on.card === card.id,
+    ) ?? false
+  );
 }
 
 /** The traits `card` has now: its printed ones, or none while its text box is blank (`isBlank`). */

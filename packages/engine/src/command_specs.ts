@@ -11,7 +11,7 @@ import type {
 import { handleDealEnemyAttack, handleEnemyAttacks } from './attacks_of_opportunity';
 import { handleMarginEntry, handleRequestDecision, handleResolveDecision } from './decisions';
 import { agendaThresholdDecision, handleHoldAgendaAdvance } from './doom';
-import { handleAddReminder, handleRemoveReminder } from './reminders';
+import { handleAddReminder, handleBlankCard, handleRemoveReminder } from './reminders';
 import { readyEnemyEngagements } from './engagement';
 import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
 import { handlePickAtRandom } from './handle_random';
@@ -30,7 +30,6 @@ import {
   handleDrawWeakness,
   handleDrawCard,
   handleGainSurge,
-  handleBlankCard,
   handleResolveRevelation,
   handleShuffleEncounterDeck,
   handleShuffleEncounterDiscard,

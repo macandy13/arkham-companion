@@ -645,13 +645,6 @@ export interface GameMeta {
    */
   lastingRestrictions?: LastingRestriction[];
   /**
-   * The cards in play whose text box counts as blank until the end of the turn (`CardBlanked`,
-   * read by `isBlank`). Cleared as the turn ends, before its "at the end of your turn" window
-   * (RR "Lasting Effects"), and, outside a turn, as the phase changes or the round ends. None
-   * when absent.
-   */
-  blankCards?: InstanceId[];
-  /**
    * The latest card or investigator picked at random (`PickedAtRandom`), so the screen shows the
    * pick it asked for; it stays until the next pick, and an undo takes it back with its step.
    * None when absent.
