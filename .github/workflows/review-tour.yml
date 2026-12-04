@@ -121,22 +121,6 @@ jobs:
           [ -f "$RUNNER_TEMP/check.json" ] || exit 0
           gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD" -f context=pictures -f target_url="$PAGE" \
             -f state="$(jq -r .state "$RUNNER_TEMP/check.json")" -f description="$(jq -r .description "$RUNNER_TEMP/check.json")" --silent
-      # The owner's review is requested here, not when open-pr.yml opens the PR, so a UI change
-      # reaches the review queue only once its page has the pictures: until the preview is done
-      # the `pictures` status is pending. Once per PR, for the bot's ready PRs; the owning session
-      # requests it again after a round of comments (docs/automation.md, "Review queue").
-      - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          OWNER: ${{ github.repository_owner }}
-        run: |
-          [ -f "$RUNNER_TEMP/check.json" ] || exit 0
-          [ "$(jq -r .state "$RUNNER_TEMP/check.json")" != pending ] || exit 0
-          jq -e '.state == "open" and (.draft | not) and .user.login == "arkham-claude[bot]"' "$RUNNER_TEMP/pr.json" > /dev/null || exit 0
-          jq -e --arg owner "$OWNER" 'any(.requested_reviewers[]; .login == $owner)' "$RUNNER_TEMP/pr.json" > /dev/null && exit 0
-          reviewed=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews?per_page=100" --jq "[.[] | select(.user.login == \"$OWNER\")] | length")
-          [ "$reviewed" = 0 ] || exit 0
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pulls/$PR/requested_reviewers" -f "reviewers[]=$OWNER" --silent
       # Only the page itself is replaced, since the preview's spotlight/ folder sits next to it;
       # a closed PR or a description without a block removes the whole folder. Pushes are retried
       # onto the latest gh-pages, since previews and main's deploy push there too.
@@ -161,6 +145,23 @@ jobs:
             git rebase --onto FETCH_HEAD HEAD~1
           done
           exit 1
+      # The owner's review is requested here, not when open-pr.yml opens the PR, so a UI change
+      # reaches the review queue only once its page has the pictures: until the preview is done
+      # the `pictures` status is pending (a draft marked ready before its preview ran waits for
+      # that run). Asked once per PR, for the bot's ready PRs, after the page is pushed (Pages
+      # deploys it a minute later); the owning session asks again after a round of comments
+      # (docs/automation.md, "Review queue"). A description without a tour still gets it.
+      - if: steps.build.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if [ -f "$RUNNER_TEMP/check.json" ] && [ "$(jq -r .state "$RUNNER_TEMP/check.json")" = pending ]; then exit 0; fi
+          jq -e '.state == "open" and (.draft | not) and .user.login == "arkham-claude[bot]"' "$RUNNER_TEMP/pr.json" > /dev/null || exit 0
+          asked=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/events?per_page=100" \
+            --jq "[.[] | select(.event == \"review_requested\" and .requested_reviewer.login == \"$OWNER\")] | length")
+          [ "$asked" = 0 ] || exit 0
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pulls/$PR/requested_reviewers" -f "reviewers[]=$OWNER" --silent
       - if: steps.build.outputs.summary != ''
         uses: marocchino/sticky-pull-request-comment@v3
         with:
