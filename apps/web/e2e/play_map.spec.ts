@@ -468,6 +468,30 @@ test('remind of the flooded Hallway and remove the reminder', async ({ page }) =
   });
 });
 
+// Journey: the reminder a card leaves on the Hallway stays in view on the map – remind of
+// "Flooded" from its details, close them, and read it on a slip on the Hallway's tile.
+test('see the flooded Hallway on the map', async ({ page }) => {
+  const hallway = page
+    .getByRole('figure', { name: 'House' })
+    .getByRole('group', { name: 'Hallway' });
+  const details = page.getByRole('dialog', { name: 'Hallway' });
+  const remind = page.getByRole('alertdialog', { name: 'Remind of Hallway' });
+
+  await test.step('Import a game in which the house is open and remind of "Flooded" on the Hallway', async () => {
+    await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+    await hallway.click();
+    await details.getByRole('button', { name: 'Put a reminder on Hallway' }).click();
+    await remind.getByRole('textbox', { name: 'Your words' }).fill('Flooded');
+    await remind.getByRole('radio', { name: 'Until we remove it' }).check();
+    await remind.getByRole('button', { name: 'Remind' }).click();
+  });
+
+  await test.step('Close the details: the Hallway’s tile carries the slip "Flooded"', async () => {
+    await details.getByRole('button', { name: 'Close' }).click();
+    await expect(hallway.getByRole('listitem', { name: 'Reminder: Flooded' })).toBeVisible();
+  });
+});
+
 // Journey: a card replaces a location with its set-aside version: Downtown's First Bank of Arkham
 // gives way to Arkham Asylum, which comes in unrevealed in its place and is revealed there. It ends
 // on Downtown's details, whose Adjust group now offers the set-aside bank back.

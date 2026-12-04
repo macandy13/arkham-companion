@@ -491,6 +491,13 @@
   --slip-colour: var(--color-card-asset);
 }
 
+/* A reminder's slip (MH.4d) is a note in the players' hand: brass, the colour of what they keep. */
+#map svg [data-part='attached'] > li[data-type='reminder'] {
+  --slip-colour: var(--color-accent);
+
+  font-family: inherit;
+}
+
 /* In the phone's location mode a slip is a button over its whole strip, still read as the slip. */
 #map svg [data-part='attached'] > li > button {
   display: flex;

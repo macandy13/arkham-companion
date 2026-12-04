@@ -673,6 +673,9 @@ export const appTexts = {
     exhausted: 'It is exhausted until it is readied, at the latest in the upkeep phase.',
   },
   reminders: {
+    slip: 'Reminder: {{text}}',
+    count_one: '{{count}} reminder',
+    count_other: '{{count}} reminders',
     caption: 'Remind',
     add: 'Put a reminder on {{card}}',
     title: 'Remind of {{card}}',
