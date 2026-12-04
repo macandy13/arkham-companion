@@ -318,4 +318,27 @@ describe('renderPage', () => {
 
     expect(html).toContain('still being taken');
   });
+
+  it('captions a change only the goldens show by how many show it', () => {
+    const tour: Tour = { concept: 'C.', questions: [], evidence: [], stops: [], rest: [] };
+    const html = renderPage({
+      pr: { number: 1670, title: 't', url: 'https://github.com/o/r/pull/1670', headSha: 'c0ffee1' },
+      tour,
+      stops: [],
+      evidence: [],
+      spotlight: [
+        {
+          texts: [],
+          test: 'map.spec.ts › the map',
+          goldens: 14,
+          pictures: [{ device: 'desktop', changed: true, after: 'spotlight/after-golden-map.png' }],
+        },
+      ],
+      changedLines: { all: 1, onTour: 0 },
+    });
+
+    expect(html).toContain(
+      '<p>A change 14 goldens show</p><p class="test">Pictured by <code>map.spec.ts › the map</code>.</p>',
+    );
+  });
 });

@@ -59,4 +59,20 @@ describe('readSpotlight', () => {
 
     expect(() => readSpotlight(file, head)).toThrow('behaviours[0].tablet.after');
   });
+
+  it('reads a change only the goldens show, with how many show it', () => {
+    const file = {
+      head,
+      behaviours: [
+        {
+          texts: [],
+          test: 'map.spec.ts › the map',
+          goldens: 14,
+          tablet: { before: 'b.png', after: 'a.png' },
+        },
+      ],
+    };
+
+    expect(readSpotlight(file, head)?.[0]).toMatchObject({ texts: [], goldens: 14 });
+  });
 });

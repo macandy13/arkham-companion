@@ -175,15 +175,31 @@ function renderSpotlight(spotlight: PageInput['spotlight']): string {
   }
   if (spotlight.length === 0) return '';
   const items = spotlight.map((behaviour) => {
-    const shown = behaviour.texts.slice(0, CAPTION_TEXTS).map((text) => `“${shownText(text)}”`);
-    const more = behaviour.texts.length - shown.length;
-    const texts = [...shown, ...(more > 0 ? [`${more} more`] : [])].join(', ');
     const phone = behaviour.pictures.some((picture) => picture.device === 'phone')
       ? ''
-      : " The phone doesn't reach it in any test.";
-    return `<li><p>${escapeHtml(texts)}</p><p class="test">Reached by <code>${escapeHtml(behaviour.test)}</code>, outlined.${phone}</p>${renderPictures(behaviour.pictures)}</li>`;
+      : behaviour.goldens === undefined
+        ? " The phone doesn't reach it in any test."
+        : '';
+    const test = escapeHtml(behaviour.test);
+    const [caption, source] =
+      behaviour.goldens === undefined
+        ? [escapeHtml(captionTexts(behaviour.texts)), `Reached by <code>${test}</code>, outlined.`]
+        : [
+            behaviour.goldens === 1
+              ? 'A change one golden shows'
+              : `A change ${behaviour.goldens} goldens show`,
+            `Pictured by <code>${test}</code>.`,
+          ];
+    return `<li><p>${caption}</p><p class="test">${source}${phone}</p>${renderPictures(behaviour.pictures)}</li>`;
   });
   return `<section class="spotlight" id="screens">${heading}<ul>${items.join('')}</ul></section>`;
+}
+
+/** A behaviour's texts as its caption quotes them: the first few, each cut short. */
+function captionTexts(texts: readonly string[]): string {
+  const shown = texts.slice(0, CAPTION_TEXTS).map((text) => `“${shownText(text)}”`);
+  const more = texts.length - shown.length;
+  return [...shown, ...(more > 0 ? [`${more} more`] : [])].join(', ');
 }
 
 /** How many of a behaviour's texts its caption quotes, and how long each may be. */
