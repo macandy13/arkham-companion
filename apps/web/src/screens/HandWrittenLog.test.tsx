@@ -10,7 +10,7 @@ import { ScenarioActions } from './ScenarioActions';
 const study = instanceId('study');
 const doubt = campaign.handWrittenRecord('Doubt');
 
-describe('HandWrittenLog', () => {
+describe('HandWrittenLog, written in from the Log group of ScenarioActions', () => {
   beforeAll(async () => {
     await initI18n('en');
   });
@@ -32,12 +32,13 @@ describe('HandWrittenLog', () => {
     </PlayingOn>
   );
   /** Names a new line (Record) or tally (Tally) in the action row's dialog. */
-  const name = (action: string, field: string, text: string) => {
+  const nameInDialog = (action: string, field: string, text: string) => {
     fireEvent.click(screen.getByRole('button', { name: action }));
     fireEvent.change(screen.getByRole('textbox', { name: field }), { target: { value: text } });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
   };
-  const recordLine = (text: string) => name('Write a line in the campaign log', 'Line', text);
+  const recordLine = (text: string) =>
+    nameInDialog('Write a line in the campaign log', 'Line', text);
 
   it('records a typed line in the campaign log', async () => {
     const table = inCampaign();
@@ -55,7 +56,7 @@ describe('HandWrittenLog', () => {
     const table = inCampaign();
     const { rerender } = render(page(table));
 
-    name('Add a tally', 'Name of the tally', 'Supplies');
+    nameInDialog('Add a tally', 'Name of the tally', 'Supplies');
     await act(async () => {});
     rerender(page(table));
 
