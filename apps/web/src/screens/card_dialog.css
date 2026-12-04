@@ -607,3 +607,36 @@
     animation: card-deals var(--duration-deal) ease-out;
   }
 }
+
+/*
+ * The reminders on a card (CardReminders, MH.4c), on every page that opens it: one row each, its
+ * words over how long it lasts in the muted note size, and the button that removes it at the end.
+ */
+#board section[data-part='reminders'] > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#board section[data-part='reminders'] > ul > li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--space-2);
+}
+
+#board section[data-part='reminders'] > ul > li > p {
+  grid-column: 1;
+  margin: 0;
+}
+
+#board section[data-part='reminders'] > ul > li > p + p {
+  font-size: var(--font-size-note);
+  color: var(--color-text-muted);
+}
+
+#board section[data-part='reminders'] > ul > li > button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-width: var(--touch-target);
+}

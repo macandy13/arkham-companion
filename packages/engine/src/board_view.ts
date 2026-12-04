@@ -51,6 +51,7 @@ import { enemyHealth, isEngagedWith } from './enemies';
 import type { Keyword } from './keywords';
 import { attackPrompt } from './forced_attacks';
 import { formatBoard } from './format_board';
+import { remindersOn, type ReminderHolder, type WordedReminder } from './reminders';
 import {
   cardMatcher,
   describeMatcher,
@@ -1436,6 +1437,14 @@ export class BoardView {
    */
   tokensOn(id: InstanceId): CardTokens {
     return tokensOf(requireCard(this.state.cards, id));
+  }
+
+  /**
+   * The reminders with words on `holder` (`remindersOn`), oldest first: what the players asked the
+   * app to keep in view on a card, an investigator or the table, each removable (`RemoveReminder`).
+   */
+  remindersOn(holder: ReminderHolder): readonly WordedReminder[] {
+    return remindersOn(this.state.meta, holder);
   }
 
   /**

@@ -16,6 +16,8 @@ import { SplitAction } from '../screens/SplitAction';
 import { MoveToAction } from '../screens/MoveToAction';
 import { CardSideActions } from '../screens/CardSideActions';
 import { AttachedCards } from '../screens/AttachedCards';
+import { CardReminders } from '../screens/CardReminders';
+import { RemindAction } from '../screens/RemindAction';
 import { DetailsDialog, useDecisionHost } from '../screens/DetailsDialog';
 import { useBackCloses } from '../screens/useBackCloses';
 import { EnemyCard } from './EnemyCard';
@@ -38,7 +40,8 @@ import { usePlay } from '../screens/PlayContext';
  * with it (one pill whose menu names each investigator elsewhere, Ethereal Slip), defeat it,
  * and put it elsewhere with the Move to… pill every card has (`MoveToAction`): the discard pile,
  * the encounter deck, aside, the victory display, out of the game or beneath the act or agenda
- * (Smoke and Mirrors' interrogated suspects), and turn it over or swap it (`CardSideActions`).
+ * (Smoke and Mirrors' interrogated suspects), turn it over or swap it (`CardSideActions`), and
+ * put a reminder on it (`RemindAction`, MH.4c), which its page lists (`CardReminders`).
  * Each button shows a short word and is named in full ("Fight · 1 action"). Fight, evade and
  * engage keep it open and show the decisions they raise in place of its page
  * (`useDecisionHost`: the test's result, an attack of opportunity), with the enemy still beside
@@ -111,6 +114,7 @@ export function EnemyDetails({
         </div>
       </dl>
       <AttachedCards board={board} host={enemy.id} />
+      <CardReminders board={board} cardId={enemy.id} />
       <footer>
         {(tested.length > 0 || allowed.includes('engage')) && (
           <ActionGroup title={t('enemy.actions')}>
@@ -237,6 +241,7 @@ export function EnemyDetails({
           />
           <MoveToAction board={board} card={board.cardFace(enemy.id)} onDone={close} />
           <CardSideActions board={board} card={board.cardFace(enemy.id)} onDone={close} />
+          <RemindAction board={board} card={board.cardFace(enemy.id)} />
         </ActionGroup>
       </footer>
     </DetailsDialog>

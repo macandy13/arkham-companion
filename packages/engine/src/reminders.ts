@@ -41,6 +41,9 @@ export interface Reminder {
   ends: ReminderEnd;
 }
 
+/** A reminder with words, as the players read it (`remindersOn`): every reminder but a blank one. */
+export type WordedReminder = Reminder & { text: string };
+
 /** The timing points that end reminders: the end of a turn, of a phase, of a round. */
 type ReminderTimingPoint = Exclude<ReminderEnd, 'scenario'>;
 
@@ -79,6 +82,14 @@ function heldByInvestigator(on: ReminderHolder): InvestigatorId | undefined {
   return typeof on !== 'string' && 'investigator' in on ? on.investigator : undefined;
 }
 
+/** The reminder held by `on` sits on `holder`: the same card, the same investigator or the table. */
+function isOn(on: ReminderHolder, holder: ReminderHolder): boolean {
+  if (on === 'table' || holder === 'table') return on === holder;
+  return (
+    heldByCard(on) === heldByCard(holder) && heldByInvestigator(on) === heldByInvestigator(holder)
+  );
+}
+
 /**
  * `GameMeta` without the reminders on `holder`: a card that left play (RR "Leaves Play") or an
  * investigator who left the scenario, whose reminders nobody needs any more.
@@ -89,16 +100,24 @@ export function withoutRemindersOn(
 ): GameMeta {
   const reminders = meta.reminders;
   if (!reminders) return meta;
-  const gone = ({ on }: Reminder) =>
-    'card' in holder
-      ? heldByCard(on) === holder.card
-      : heldByInvestigator(on) === holder.investigator;
+  const gone = ({ on }: Reminder) => isOn(on, holder);
   return reminders.some(gone)
     ? withReminders(
         meta,
         reminders.filter((r) => !gone(r)),
       )
     : meta;
+}
+
+/**
+ * The reminders with words on `holder`, in the order they were added (`BoardView.remindersOn`).
+ * A blank one is left out: the card's view says it is blank (`CardFaceView.blank`).
+ */
+export function remindersOn(meta: GameMeta, holder: ReminderHolder): readonly WordedReminder[] {
+  return (meta.reminders ?? []).filter(
+    (reminder): reminder is WordedReminder =>
+      reminder.text !== undefined && isOn(reminder.on, holder),
+  );
 }
 
 /** `GameState` without the reminders on the card `cardId` once it is out of play. */

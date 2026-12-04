@@ -362,6 +362,7 @@ describe('EnemyDetails', () => {
       'Defeat',
       'Discard ghoul',
       'Move ghoul to…',
+      'Put a reminder on ghoul',
     ]);
   });
 

@@ -1413,6 +1413,7 @@ describe('MapBoard', () => {
         'Defeat',
         'Discard rats',
         'Move rats to…',
+        'Put a reminder on rats',
         'Attach a card',
       ]);
     });
@@ -1488,6 +1489,7 @@ describe('MapBoard', () => {
         'Defeat',
         'Discard rats',
         'Move rats to…',
+        'Put a reminder on rats',
         'Attach a card',
       ]);
     });
@@ -1702,6 +1704,7 @@ describe('MapBoard', () => {
           'Investigate · 1 action',
           'Ways to investigate',
           'Take a clue, no test',
+          'Put a reminder on study',
           'Remove study, moving what is there to…',
           'Attach a card',
         ],
@@ -1714,6 +1717,7 @@ describe('MapBoard', () => {
           'Move here · 1 action',
           'Ways to move here',
           'Reveal',
+          'Put a reminder on hallway',
           'Remove hallway, moving what is there to…',
           'Attach a card',
         ],
@@ -1724,6 +1728,7 @@ describe('MapBoard', () => {
           'Close',
           'No location',
           'Reveal',
+          'Put a reminder on attic',
           'Remove attic, moving what is there to…',
           'Attach a card',
         ],
@@ -2022,6 +2027,7 @@ describe('MapBoard', () => {
         'Close',
         'study · attic',
         'Reveal',
+        'Put a reminder on hallway',
         'Remove hallway, moving what is there to…',
         'Attach a card',
       ]);
