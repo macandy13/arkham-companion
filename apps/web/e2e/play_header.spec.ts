@@ -178,3 +178,32 @@ test(
     });
   },
 );
+
+// Journey: card text that lasts for everyone has no card to sit on – open the status row's
+// Reminders, remind of "Time 3" on the table until we remove it, and read it in the list, which
+// the button's count follows.
+test('remind of a lasting effect on the table from the status row', async ({ page }) => {
+  const reminders = page.getByRole('dialog', { name: 'Reminders' });
+  const remind = page.getByRole('alertdialog', { name: 'New reminder' });
+
+  await test.step('Import a game in which the house is open and open the Reminders', async () => {
+    await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+    await page.getByRole('button', { name: 'Reminders', exact: true }).click();
+    await expect(reminders.getByText(/^No reminders\./)).toBeVisible();
+  });
+
+  await test.step('Remind of "Time 3" on the table until we remove it', async () => {
+    await reminders.getByRole('button', { name: 'Remind…' }).click();
+    await expect(remind.getByRole('radio', { name: 'Table' })).toBeChecked();
+    await remind.getByRole('textbox', { name: 'Your words' }).fill('Time 3');
+    await remind.getByRole('radio', { name: 'Until we remove it' }).check();
+    await remind.getByRole('button', { name: 'Remind' }).click();
+  });
+
+  await test.step('The list shows it under Table, and the button counts 1', async () => {
+    await expect(reminders.getByRole('region', { name: 'Table' }).getByRole('listitem')).toHaveText(
+      ['Time 3Until we remove it'],
+    );
+    await expect(page.getByRole('button', { name: 'Reminders, 1 reminder' })).toBeAttached();
+  });
+});

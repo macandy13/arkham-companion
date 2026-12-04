@@ -109,15 +109,19 @@ export function withoutRemindersOn(
     : meta;
 }
 
+/** The reminders with words, oldest first (`BoardView.reminders`): every reminder but a blank one. */
+export function wordedReminders(meta: GameMeta): readonly WordedReminder[] {
+  return (meta.reminders ?? []).filter(
+    (reminder): reminder is WordedReminder => reminder.text !== undefined,
+  );
+}
+
 /**
  * The reminders with words on `holder`, in the order they were added (`BoardView.remindersOn`).
  * A blank one is left out: the card's view says it is blank (`CardFaceView.blank`).
  */
 export function remindersOn(meta: GameMeta, holder: ReminderHolder): readonly WordedReminder[] {
-  return (meta.reminders ?? []).filter(
-    (reminder): reminder is WordedReminder =>
-      reminder.text !== undefined && isOn(reminder.on, holder),
-  );
+  return wordedReminders(meta).filter((reminder) => isOn(reminder.on, holder));
 }
 
 /** `GameState` without the reminders on the card `cardId` once it is out of play. */

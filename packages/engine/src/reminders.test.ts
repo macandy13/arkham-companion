@@ -217,6 +217,15 @@ describe('BoardView.remindersOn', () => {
     expect(table.board.remindersOn({ card: curse })).toEqual([]);
     expect(table.board.remindersOn('table')).toEqual([]);
   });
+
+  it('lists every reminder with words for the header, wherever it sits, without the blank on the curse', () => {
+    const table = PlayTable.start(aliceInHall());
+    table.play(addReminder({ on: 'table', text: 'Time 3', ends: 'scenario' }));
+    table.play(blankUntilTurnEnds(curse));
+    table.play(addReminder({ on: { investigator: alice }, text: 'Cursed', ends: 'round' }));
+
+    expect(table.board.reminders.map(({ text }) => text)).toEqual(['Time 3', 'Cursed']);
+  });
 });
 
 describe('RemoveReminder', () => {

@@ -803,6 +803,29 @@
   mask-image: url('./icons/log.svg');
 }
 
+#status button[data-icon='remind']::before {
+  mask-image: url('./icons/remind.svg');
+}
+
+/* How many reminders lie anywhere (RemindersButton) stands on the button's corner, as a token. */
+#status button[data-icon='remind'] {
+  position: relative;
+}
+
+#status button[data-icon='remind'][data-count]::after {
+  content: attr(data-count);
+  position: absolute;
+  inset-block-start: calc(-1 * var(--space-1));
+  inset-inline-end: calc(-1 * var(--space-1));
+  min-width: var(--space-3);
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-note);
+  line-height: var(--space-3);
+}
+
 #status button[data-icon='menu']::before {
   mask-image: url('./icons/menu.svg');
 }

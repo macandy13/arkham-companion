@@ -494,6 +494,23 @@ describe('InvestigatorBar', () => {
       expect(markersOf('alder')).toEqual(alderMarkers);
       expect(markersOf('brook')).toEqual(brookMarkers);
     });
+
+    it('adds a bookmark after the lead marker on alder, whom 2 reminders lie on, and none on brook', () => {
+      const table = alderAndBrook();
+      table.play(
+        addReminder({ on: { investigator: alder }, text: 'No resources', ends: 'scenario' }),
+      );
+      table.play(addReminder({ on: { investigator: alder }, text: 'Cursed', ends: 'scenario' }));
+
+      render(
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(markersOf('alder')).toEqual(['Lead investigator', '2 reminders']);
+      expect(markersOf('brook')).toEqual([]);
+    });
   });
 
   describe('the focused panel, swiped to on a phone', () => {
