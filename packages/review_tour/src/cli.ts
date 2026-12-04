@@ -6,10 +6,12 @@
  * page's summary ("4 stops · 1 question · …") as its last line.
  *
  *   node cli.ts --body <file> --title <PR title> --pr <number> --repo <owner/name>
- *     --base <sha> --head <sha> --out <dir> [--published <dir>]
+ *     --base <sha> --head <sha> --out <dir> [--published <dir>] [--check <file>]
  *
  * `--published` is the page's folder as gh-pages holds it, whose `spotlight/` the preview
- * workflow fills with the PR's spotlight pictures (`readSpotlight`).
+ * workflow fills with the PR's spotlight pictures (`readSpotlight`). `--check` writes the
+ * `pictures` status (`pictureCheck`) there as JSON; `--preview-done` says the PR preview has
+ * finished for this push, so pictures still missing are missing for good.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -26,6 +28,7 @@ import {
   type StopContent,
   type StopPicture,
 } from './render.ts';
+import { pictureCheck, uiFiles } from './picture_check.ts';
 import { readSpotlight, SPOTLIGHT_DIR } from './spotlight.ts';
 import { parseTour, type CodeRef, type TourStop } from './tour.ts';
 
@@ -40,6 +43,8 @@ const { values } = parseArgs({
     head: required,
     out: required,
     published: { type: 'string' },
+    check: { type: 'string' },
+    'preview-done': { type: 'boolean', default: false },
   },
 });
 const missing = Object.entries(values).filter(([, value]) => value === '');
@@ -123,16 +128,22 @@ const onTour = stops
   .flatMap((stop) => stop.code.flatMap((code) => code.lines))
   .filter((line) => line.kind === 'added' || line.kind === 'removed').length;
 
+const changedFiles = git('diff', '--name-only', '--no-renames', base, head)
+  .split('\n')
+  .filter(Boolean);
+
 /**
- * Absent without a spotlight folder or when the PR leaves the app alone (the preview takes no
- * pictures then, and an older push's may still lie there); pending while the folder holds an
- * earlier push's pictures. The file was written by the PR's own code, so a malformed one leaves
- * the section out instead of failing the page.
+ * Absent when the PR leaves the app alone (the preview takes no pictures then, and an older
+ * push's may still lie there); pending until the preview has published this push's pictures.
+ * The file was written by the PR's own code, so a malformed one leaves the section out instead
+ * of failing the page.
  */
 function spotlight(): PageInput['spotlight'] {
-  const file = values.published && join(values.published, SPOTLIGHT_DIR, 'behaviours.json');
-  if (!file || !existsSync(file)) return undefined;
-  if (git('diff', '--name-only', base, head, '--', 'apps/web').trim() === '') return undefined;
+  if (!values.published || !changedFiles.some((file) => file.startsWith('apps/web/'))) {
+    return undefined;
+  }
+  const file = join(values.published, SPOTLIGHT_DIR, 'behaviours.json');
+  if (!existsSync(file)) return 'pending';
   try {
     return readSpotlight(JSON.parse(readFileSync(file, 'utf8')), head) ?? 'pending';
   } catch (error) {
@@ -149,6 +160,18 @@ const page = {
   spotlight: spotlight(),
   changedLines: { all: allChanged, onTour },
 };
+if (values.check) {
+  const changedGolden = (picture: string) =>
+    [...changedGoldens].some((path) => path.endsWith(`/${picture}`));
+  const check = pictureCheck({
+    changedUi: uiFiles(changedFiles),
+    tour,
+    spotlight: page.spotlight,
+    changedGolden,
+    previewDone: values['preview-done'],
+  });
+  writeFileSync(values.check, JSON.stringify(check));
+}
 mkdirSync(values.out, { recursive: true });
 writeFileSync(join(values.out, 'index.html'), renderPage(page));
 // The last line is the summary review-tour.yml puts in the PR comment that links the page.

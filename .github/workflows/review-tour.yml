@@ -23,6 +23,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # The `pictures` status: whether the review page shows the PR's UI change (pictureCheck).
+  statuses: write
 
 # bash -eo pipefail, so a failing CLI isn't hidden behind tee.
 defaults:
@@ -99,12 +101,26 @@ jobs:
           cli="$RUNNER_TEMP/tool/packages/review_tour/src/cli.ts"
           extra=()
           grep -q "published:" "$cli" && extra+=(--published "$RUNNER_TEMP/pages/$DIR")
+          if grep -q "preview-done" "$cli"; then
+            extra+=(--check "$RUNNER_TEMP/check.json")
+            [ "$GITHUB_EVENT_NAME" = workflow_run ] && extra+=(--preview-done)
+          fi
           node "$cli" --body "$RUNNER_TEMP/body.md" --title "$TITLE" \
             --pr "$PR" --repo "$GITHUB_REPOSITORY" --base "$BASE" --head "$HEAD" --out "$RUNNER_TEMP/page" \
             "${extra[@]}" | tee "$RUNNER_TEMP/out.txt"
           if [ -f "$RUNNER_TEMP/page/index.html" ]; then
             echo "summary=$(tail -n 1 "$RUNNER_TEMP/out.txt")" >> "$GITHUB_OUTPUT"
           fi
+      # Posted on the head commit, so it shows on the PR also from the run after the preview.
+      - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ steps.pr.outputs.head }}
+          PAGE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/${{ env.DIR }}/
+        run: |
+          [ -f "$RUNNER_TEMP/check.json" ] || exit 0
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD" -f context=pictures -f target_url="$PAGE" \
+            -f state="$(jq -r .state "$RUNNER_TEMP/check.json")" -f description="$(jq -r .description "$RUNNER_TEMP/check.json")" --silent
       # Only the page itself is replaced, since the preview's spotlight/ folder sits next to it;
       # a closed PR or a description without a block removes the whole folder. Pushes are retried
       # onto the latest gh-pages, since previews and main's deploy push there too.
