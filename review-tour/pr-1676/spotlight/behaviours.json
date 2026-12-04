@@ -1,5 +1,5 @@
 {
-  "head": "91e95e3dc9b879a77635133d51f862a355207e6f",
+  "head": "4f2d51b2d3cd53986eb283087fbe76b22c6189d4",
   "behaviours": [
     {
       "texts": [
@@ -21,12 +21,12 @@
         "Searching the encounter deck ({{count}})",
         "Shuffle the deck"
       ],
-      "test": "game_screen.spec.ts › the encounter deck searched, its cards laid out with a draw for Roland Banks",
+      "test": "game_screen.spec.ts › The encounter deck searched, its cards laid out with a draw for Roland Banks",
       "tablet": {
-        "after": "after-spotlight-a67bb132fb446797a059-3b19267a65e5fa53ffb7-0-end.png"
+        "after": "after-spotlight-5270e11b7df01d3e6458-7450380c7dd20fe87a45-0-end.png"
       },
       "phone": {
-        "after": "after-spotlight-phone-a67bb132fb446797a059-7106fd653523cfc0a0f0-0-end.png"
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-fe837c757bd7d1452457-0-end.png"
       }
     }
   ]
