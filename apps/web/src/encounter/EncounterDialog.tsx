@@ -12,7 +12,7 @@ import { matchingFirst } from '@arkham/util';
 import { useCardPicture } from '../catalog/cardImages';
 import { CardDialog } from '../screens/CardDialog';
 import { CardStrip } from '../screens/CardStrip';
-import { PileCardActions } from './PileCardActions';
+import { PileCardActions, type RandomPick } from './PileCardActions';
 import { ActionButton, ActionGroup } from '../screens/ActionRow';
 import { encounterDraw } from '@arkham/engine';
 import { usePlay } from '../screens/PlayContext';
@@ -81,7 +81,7 @@ export function EncounterDialog({
    */
   const moves = (
     card: EncounterCardView,
-    random: PickAtRandom | undefined,
+    random: RandomPick | undefined,
     { drawFrom, children }: { drawFrom?: Zone; children?: ReactNode } = {},
   ) => {
     const searched = drawFrom === encounterDeck;
@@ -215,18 +215,14 @@ export function EncounterDialog({
  */
 const STRIP_CARDS_SHOWN = 5;
 
-/** A pile's pick of one of its cards at random, as the chosen card's Random pill offers it. */
-type PickAtRandom = { name: string; onPick: () => void };
-
 /**
  * One pile as a row of its cards, top card first, like the threat area's: past
  * `STRIP_CARDS_SHOWN` cards the row scrolls by whole cards, with a swipe or its arrows
  * (`CardStrip`). The card tapped (the top card at first) shows its name, victory points and the
  * actions on it (`moves`) under the row. Empty, it says so instead.
  * When the pile holds more than one card of the chosen card's type, `moves` gets a pick of one of
- * those at
- * random ("a set-aside location at random", MH.7b, `useRandomPick`); the row then chooses the
- * picked card and says so, so the players put it where the card says.
+ * those at random ("a set-aside location at random", MH.7b, `useRandomPick`); the row then
+ * chooses the picked card and says so, so the players put it where the card says.
  */
 function PileStrip({
   board,
@@ -237,7 +233,7 @@ function PileStrip({
   board: BoardView;
   title: string;
   cards: readonly EncounterCardView[];
-  moves: (card: EncounterCardView, random: PickAtRandom | undefined) => ReactNode;
+  moves: (card: EncounterCardView, random: RandomPick | undefined) => ReactNode;
 }) {
   const { t } = useTranslation();
   const random = useRandomPick(board);
