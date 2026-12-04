@@ -17,6 +17,7 @@ import {
   mythosDrawnStepsExport,
   pilesFilledExport,
   twoDecksExport,
+  studyCluesTakenExport,
   resumeImportedGame,
 } from '../fixtures/saved_games';
 
@@ -534,6 +535,27 @@ test(
     const revelation = page.getByRole('dialog', { name: 'Revelation of Crypt Chill' });
     await expect(revelation.getByRole('button', { name: 'Resolve' })).toBeVisible();
     await expect(revelation.getByRole('button', { name: 'Cancel revelation' })).toBeVisible();
+  },
+);
+
+test(
+  'The encounter deck searched, its cards laid out with a draw for Roland Banks',
+  { tag: '@shot' },
+  async ({ page, isMobile }) => {
+    await resumeImportedGame(page, 'Search the deck', studyCluesTakenExport('Search the deck'));
+    const encounter = page.getByRole('region', { name: 'Encounter deck' });
+    // The phone's compact header opens its detail view on a tap first, where the card takes taps.
+    if (isMobile) await encounter.click();
+    await encounter.getByRole('button', { name: /cards? left in the encounter deck$/ }).click();
+
+    await page
+      .getByRole('dialog', { name: 'Encounter deck' })
+      .getByRole('button', { name: 'Search the deck' })
+      .click();
+
+    const search = page.getByRole('dialog', { name: /^Searching the encounter deck/ });
+    await expect(search.getByRole('button', { name: 'Draw for Roland Banks' })).toBeVisible();
+    await expect(search.getByRole('button', { name: 'Shuffle the deck' })).toBeVisible();
   },
 );
 
