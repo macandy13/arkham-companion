@@ -1,0 +1,16 @@
+{
+  "head": "c1a7c6f92140e3aae44bf362aa8a34ca66f5b24d",
+  "behaviours": [
+    {
+      "texts": [
+        "Reminder: {{text}}"
+      ],
+      "test": "play_map.spec.ts › remind of the flooded Hallway and remove the reminder",
+      "tablet": {
+        "before": "before-spotlight-763182a31135ccd5a080-b6332dbbec295251f13b-0-9.png",
+        "after": "after-spotlight-763182a31135ccd5a080-b6332dbbec295251f13b-0-9.png"
+      },
+      "phone": {}
+    }
+  ]
+}
