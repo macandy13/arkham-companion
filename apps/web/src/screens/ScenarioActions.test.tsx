@@ -4,11 +4,11 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { blankLocation, instanceId, investigatorId, newGame, PlayTable } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { PlayingOn } from '../state/gameActions.test_support';
-import { RandomInvestigator } from './RandomInvestigator';
+import { ScenarioActions } from './ScenarioCounters';
 
 const study = instanceId('study');
 
-describe('RandomInvestigator', () => {
+describe('ScenarioActions, its random investigator', () => {
   beforeAll(async () => {
     await initI18n('en');
   });
@@ -23,7 +23,7 @@ describe('RandomInvestigator', () => {
     );
     const pill = () => (
       <PlayingOn table={table}>
-        <RandomInvestigator board={table.board} />
+        <ScenarioActions board={table.board} />
       </PlayingOn>
     );
     const { rerender } = render(pill());
@@ -44,7 +44,7 @@ describe('RandomInvestigator', () => {
 
     render(
       <PlayingOn table={table}>
-        <RandomInvestigator board={table.board} />
+        <ScenarioActions board={table.board} />
       </PlayingOn>,
     );
 

@@ -1,15 +1,19 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { counterName, type BoardView, type CounterName } from '@arkham/engine';
+import { ActionButton, ActionGroup } from './ActionRow';
+import { ConfirmDialog } from './ConfirmDialog';
 import { CounterBubble } from './CounterBubble';
 import { usePlay } from './PlayContext';
+import { useRandomPick } from './useRandomPick';
 
 /**
  * The named counters on the scenario card (MH.7d: time, shelter, the strength of the abyss), as
  * rows of the scenario page's list (`ScenarioDetails`): each counter's name beside its count, a
  * button that opens its − / + bubble (`CounterBubble`), one step a `ChangeScenarioCounter`, so the
  * game log records it and Undo takes it back. The counts' own buttons open the bubble at a single
- * tap, as they do nothing else. A Remove beside the count takes a counter off the card.
+ * tap, as they do nothing else. A delete icon beside the count takes a counter off the card, as a
+ * reminder's does (`CardReminders`).
  */
 export function ScenarioCounterRows({ board }: { board: BoardView }) {
   const { actions, busy } = usePlay();
@@ -31,11 +35,11 @@ export function ScenarioCounterRows({ board }: { board: BoardView }) {
             </button>
             <button
               type="button"
+              data-icon="delete"
+              aria-label={t('header.removeCounter', { name })}
               disabled={busy}
               onClick={() => void actions.perform({ type: 'RemoveScenarioCounter', name })}
-            >
-              {t('header.removeCounter', { name })}
-            </button>
+            />
           </dd>
         </div>
       ))}
@@ -64,41 +68,84 @@ export function ScenarioCounterRows({ board }: { board: BoardView }) {
 }
 
 /**
- * Adds a counter to the scenario card under the name the players type, at 0 (a
- * `ChangeScenarioCounter` by 0), for a scenario that keeps a count no card holds. A name already
- * on the card is kept as it is.
+ * The scenario page's action row (`ActionGroup` of icon pills, as the details windows show): Counter
+ * opens a dialog for the name of a counter to add at 0 (a `ChangeScenarioCounter` by 0), for a
+ * scenario that keeps a count no card holds, a name already on the card kept as it is; and with
+ * more than one active investigator, Random picks one of them (Locked Inside's "a random
+ * investigator", MH.7b, `useRandomPick`), named above the row.
  */
-export function AddScenarioCounter({ board }: { board: BoardView }) {
+export function ScenarioActions({ board }: { board: BoardView }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
-  const input = useRef<HTMLInputElement>(null);
-  // A pill, not the form's submit button, which would be the page's brass primary; Enter in the
-  // field still adds, as a form with one field submits on it.
-  const add = () => {
-    const field = input.current;
-    if (!field) return;
-    const name = counterName(field.value);
-    field.value = '';
+  const [adding, setAdding] = useState(false);
+  const random = useRandomPick(board);
+  const active = board.investigators.filter((investigator) => investigator.status === 'active');
+  const picked = random.picked && 'investigator' in random.picked ? random.picked : undefined;
+  const add = (typed: string) => {
+    setAdding(false);
+    const name = counterName(typed);
     if (name === '' || board.scenarioCounters.some((counter) => counter.name === name)) return;
     void actions.perform({ type: 'ChangeScenarioCounter', name, by: 0 });
   };
   return (
-    <form
-      aria-label={t('header.addCounter')}
-      onSubmit={(event) => {
-        event.preventDefault();
-        add();
-      }}
+    <>
+      {picked && (
+        <p role="status">
+          {t('header.pickedInvestigator', { name: board.investigator(picked.investigator).name })}
+        </p>
+      )}
+      <footer>
+        <ActionGroup title={t('cardActions.adjust')}>
+          <ActionButton
+            icon="add"
+            caption={t('header.counterCaption')}
+            name={t('header.addCounter')}
+            disabled={busy}
+            onClick={() => setAdding(true)}
+          />
+          {active.length > 1 && (
+            <ActionButton
+              icon="shuffle"
+              caption={t('encounter.actions.random')}
+              name={t('header.pickInvestigator')}
+              disabled={busy}
+              onClick={() => random.pick({ investigators: active.map(({ id }) => id) })}
+            />
+          )}
+        </ActionGroup>
+      </footer>
+      {adding && <AddCounterDialog onAdd={add} onCancel={() => setAdding(false)} />}
+    </>
+  );
+}
+
+/** Asks for the name of the counter to add, as the players read it off the card. */
+function AddCounterDialog({
+  onAdd,
+  onCancel,
+}: {
+  onAdd: (name: string) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const [name, setName] = useState('');
+  return (
+    <ConfirmDialog
+      title={t('header.addCounter')}
+      confirmLabel={t('header.addCounterConfirm')}
+      onConfirm={() => onAdd(name)}
+      onCancel={onCancel}
     >
       <label>
         {t('header.counterName')}
-        <input ref={input} name="counter" />
+        <input
+          type="text"
+          value={name}
+          required
+          pattern=".*\S.*"
+          onChange={(event) => setName(event.target.value)}
+        />
       </label>
-      <footer>
-        <button type="button" disabled={busy} onClick={add}>
-          {t('header.addCounter')}
-        </button>
-      </footer>
-    </form>
+    </ConfirmDialog>
   );
 }
