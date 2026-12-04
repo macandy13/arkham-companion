@@ -178,6 +178,19 @@ describe('gameLog', () => {
     expect(lastStepOf(t, table)).toEqual(['Reminder removed: Flooded']);
   });
 
+  it('reads a line picked from a card as plain words, adding and removing it', () => {
+    const table = PlayTable.start(rolandsTurn);
+    const line = '<b>Forced</b> – No [[Ghoul]] enters.';
+    table.play(addReminder({ on: 'table', text: line, ends: 'round' }));
+    const added = lastStepOf(t, table);
+    const [picked] = table.state.meta.reminders ?? [];
+
+    table.play(removeReminder(picked!.id));
+
+    expect(added).toEqual(['Reminder: Forced – No Ghoul enters.']);
+    expect(lastStepOf(t, table)).toEqual(['Reminder removed: Forced – No Ghoul enters.']);
+  });
+
   it('names an investigation by its test and the clues found, without the counters it moved', () => {
     const table = PlayTable.start(rolandsTurn);
     table.moveTo(byName('Roland Banks'), byName('Hallway'));

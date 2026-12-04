@@ -30,12 +30,12 @@ const renderRemindOn = (table: PlayTable, text?: string) =>
     </CardTextsContext.Provider>,
   );
 
-/** Alice in the revealed cellar, on her turn when `turn` is set. */
-const aliceInCellar = (turn: boolean) => {
+/** Alice in the revealed cellar, on her turn or between turns as `onHerTurn` says. */
+const aliceInCellar = ({ onHerTurn }: { onHerTurn: boolean }) => {
   const game = newGame()
     .withLocation(cellar, blankLocation('Cellar'), { revealed: true })
     .withInvestigator(alice, { locationId: cellar });
-  return PlayTable.start(turn ? game.withTurnOf(alice) : game);
+  return PlayTable.start(onHerTurn ? game.withTurnOf(alice) : game);
 };
 
 describe('RemindAction', () => {
@@ -45,7 +45,7 @@ describe('RemindAction', () => {
   afterEach(cleanup);
 
   it('reminds of the line the cellar prints until the end of the round, the choices it starts on', async () => {
-    const table = aliceInCellar(true);
+    const table = aliceInCellar({ onHerTurn: true });
     renderRemindOn(table, '<b>Forced</b> – After you enter the Cellar: take 1 damage.\nFlooded.');
 
     fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
@@ -59,7 +59,7 @@ describe('RemindAction', () => {
   });
 
   it('reminds of a few typed words until the players remove them', async () => {
-    const table = aliceInCellar(true);
+    const table = aliceInCellar({ onHerTurn: true });
     renderRemindOn(table, 'Flooded.');
 
     fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
@@ -77,7 +77,7 @@ describe('RemindAction', () => {
   });
 
   it('starts on own words for a card without text, and offers no end of the turn between turns', () => {
-    renderRemindOn(aliceInCellar(false));
+    renderRemindOn(aliceInCellar({ onHerTurn: false }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
 
@@ -89,7 +89,7 @@ describe('RemindAction', () => {
   });
 
   it('puts nothing on the cellar when the dialog is cancelled', () => {
-    const table = aliceInCellar(true);
+    const table = aliceInCellar({ onHerTurn: true });
     renderRemindOn(table, 'Flooded.');
 
     fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
