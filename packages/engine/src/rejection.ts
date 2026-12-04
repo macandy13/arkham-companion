@@ -145,6 +145,8 @@ export type Rejection =
   | { code: 'investigatorHasNoLocation'; investigatorId: InvestigatorId }
   /** No card with code `match` is set aside. */
   | { code: 'cardNotInZone'; zone: 'setAside'; match: string }
+  /** `PickAtRandom` from an empty set. */
+  | { code: 'nothingToPick' }
   /** An enemy command names a card whose type is not `enemy`. */
   | { code: 'notAnEnemy'; cardId: InstanceId }
   /** `SpawnEnemy` for an enemy that is already in play. */
@@ -453,6 +455,8 @@ function describe(r: Rejection): string {
       return `investigator ${r.investigatorId} is not at a location`;
     case 'cardNotInZone':
       return `no ${r.match} in ${r.zone}`;
+    case 'nothingToPick':
+      return 'there is nothing to pick from';
     case 'notAnEnemy':
       return `${r.cardId} is not an enemy`;
     case 'enemyAlreadyInPlay':

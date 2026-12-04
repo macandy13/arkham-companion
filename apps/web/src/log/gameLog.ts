@@ -355,6 +355,13 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     }
     case 'ReminderRemoved':
       return t('log.reminderRemoved', { text: event.text });
+    case 'PickedAtRandom':
+      return t('log.pickedAtRandom', {
+        name:
+          'card' in event.picked
+            ? names.card(event.picked.card)
+            : names.investigator(event.picked.investigator),
+      });
     case 'RevelationResolved':
       // Resolving is the usual answer, which the revelation's own effects already show.
       if (!event.cancelled) return undefined;

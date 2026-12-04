@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { BoardView, EncounterCardView } from '@arkham/engine';
+import type { BoardView, CardType, EncounterCardView } from '@arkham/engine';
 import { matchingFirst } from '@arkham/util';
 import { useCardPicture } from '../catalog/cardImages';
 import { CardDialog } from '../screens/CardDialog';
@@ -8,6 +8,7 @@ import { CardStrip } from '../screens/CardStrip';
 import { CardMoves } from './CardMoves';
 import { encounterDraw } from '@arkham/engine';
 import { usePlay } from '../screens/PlayContext';
+import { useRandomPick } from '../screens/useRandomPick';
 
 /** Where the encounter dialog opens (`EncounterDialog.start`): on the deck or on one of its piles. */
 export type EncounterPile = 'deck' | HeaderPileKind;
@@ -103,7 +104,7 @@ export function EncounterDialog({
       onCancel={onClose}
       onClose={onClose}
     >
-      <PileStrip title={pile.title} cards={pile.cards} moves={moves} />
+      <PileStrip board={board} title={pile.title} cards={pile.cards} moves={moves} />
     </CardDialog>
   );
 }
@@ -119,20 +120,32 @@ const STRIP_CARDS_SHOWN = 5;
  * `STRIP_CARDS_SHOWN` cards the row scrolls by whole cards, with a swipe or its arrows
  * (`CardStrip`). The card tapped (the top card at first) shows its name, victory points and the
  * places the players can put it (`moves`) under the row. Empty, it says so instead.
+ * When the pile holds more than one card of the chosen card's type, a pill picks one of those at
+ * random ("a set-aside location at random", MH.7b, `useRandomPick`); the row then chooses the
+ * picked card and says so, so the players put it where the card says.
  */
 function PileStrip({
+  board,
   title,
   cards,
   moves,
 }: {
+  board: BoardView;
   title: string;
   cards: readonly EncounterCardView[];
   moves: (card: EncounterCardView) => ReactNode;
 }) {
   const { t } = useTranslation();
+  const { busy } = usePlay();
+  const random = useRandomPick(board);
   const [chosenId, setChosenId] = useState(cards[0]?.id);
-  const chosen = cards.find((card) => card.id === chosenId) ?? cards[0];
+  const picked = random.picked && 'card' in random.picked ? random.picked.card : undefined;
+  const chosen =
+    cards.find((card) => card.id === picked) ??
+    cards.find((card) => card.id === chosenId) ??
+    cards[0];
   if (chosen === undefined) return <p>{t('encounter.empty')}</p>;
+  const sameType = cards.filter((card) => card.type === chosen.type);
   return (
     <>
       <CardStrip
@@ -146,7 +159,10 @@ function PileStrip({
             key={card.id}
             card={card}
             chosen={card.id === chosen.id}
-            onChoose={() => setChosenId(card.id)}
+            onChoose={() => {
+              setChosenId(card.id);
+              random.reset();
+            }}
           />
         ))}
       </CardStrip>
@@ -157,10 +173,25 @@ function PileStrip({
             <data value={chosen.victory}>{t('encounter.victory', { count: chosen.victory })}</data>
           )}
         </h3>
+        {chosen.id === picked && <p>{t('encounter.pickedAtRandom')}</p>}
+        {sameType.length > 1 && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => random.pick({ cards: sameType.map((card) => card.id) })}
+          >
+            {t(`encounter.pickAtRandom.${randomPickKind(chosen.type)}`, { count: sameType.length })}
+          </button>
+        )}
         {moves(chosen)}
       </section>
     </>
   );
+}
+
+/** The words a pile's random pick names its cards by (`encounter.pickAtRandom`). */
+function randomPickKind(type: CardType): 'enemy' | 'location' | 'treachery' | 'card' {
+  return type === 'enemy' || type === 'location' || type === 'treachery' ? type : 'card';
 }
 
 /**

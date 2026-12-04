@@ -114,6 +114,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   emptyReminder: 'never',
   noTurnToRemindOf: 'never',
   unknownReminder: 'never',
+  nothingToPick: 'never',
   enemyCannotMove: 'never',
   triggerLoop: 'never',
   triggeredCommandRejected: 'never',
