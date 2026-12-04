@@ -1,5 +1,5 @@
 {
-  "head": "f94d67538259cee79d45c00decd828a19499b9de",
+  "head": "34d49427cd1babd74f6e0179f15b5466f945edf3",
   "behaviours": [
     {
       "texts": [
@@ -33,6 +33,45 @@
         "after": "after-spotlight-763182a31135ccd5a080-b6332dbbec295251f13b-0-9.png"
       },
       "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › Frozen in Fear s details with its Move to menu 56828 lay out of the game beneath the act or agenda",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_Frozen-in-Fear-s-details-with-its-Move-to-menu-56828-lay-out-of-the-game-beneath-the-act-or-agenda.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_Frozen-in-Fear-s-details-with-its-Move-to-menu-56828-lay-out-of-the-game-beneath-the-act-or-agenda.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_Frozen-in-Fear-s-details-with-its-Move-to-menu-56828-lay-out-of-the-game-beneath-the-act-or-agenda.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_Frozen-in-Fear-s-details-with-its-Move-to-menu-56828-lay-out-of-the-game-beneath-the-act-or-agenda.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › the Attic’s connections ticked in the menu its 1838f s the Parlor connected as a card connects them",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-Attic_s-connections-ticked-in-the-menu-its-1838f-s-the-Parlor-connected-as-a-card-connects-them.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-Attic_s-connections-ticked-in-the-menu-its-1838f-s-the-Parlor-connected-as-a-card-connects-them.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_the-Attic_s-connections-ticked-in-the-menu-its-1838f-s-the-Parlor-connected-as-a-card-connects-them.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_the-Attic_s-connections-ticked-in-the-menu-its-1838f-s-the-Parlor-connected-as-a-card-connects-them.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › the Ghoul Priest s details opened from its car 7feb7 h Frozen in Fear raising the fight to 3 actions",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-Ghoul-Priest-s-details-opened-from-its-car-7feb7-h-Frozen-in-Fear-raising-the-fight-to-3-actions.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-Ghoul-Priest-s-details-opened-from-its-car-7feb7-h-Frozen-in-Fear-raising-the-fight-to-3-actions.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_the-Ghoul-Priest-s-details-opened-from-its-car-7feb7-h-Frozen-in-Fear-raising-the-fight-to-3-actions.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_the-Ghoul-Priest-s-details-opened-from-its-car-7feb7-h-Frozen-in-Fear-raising-the-fight-to-3-actions.png"
+      }
     }
   ]
 }
