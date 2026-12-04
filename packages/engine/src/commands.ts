@@ -88,6 +88,7 @@ export type Command = AskedByCard &
     | HealEnemy
     | GainSurge
     | BlankCard
+    | PickAtRandom
     | UseReaction
     | ResolveRevelation
     | DefeatEnemy
@@ -990,6 +991,25 @@ export interface ResolveRevelation {
 export interface GainSurge {
   type: 'GainSurge';
   cardId: InstanceId;
+}
+
+/**
+ * The set `PickAtRandom` picks from: cards (a set-aside location, a card in a pile, a location in
+ * play) or investigators. One kind at a time, as no card picks among cards and investigators at once.
+ */
+export type RandomPickSet =
+  { cards: readonly InstanceId[] } | { investigators: readonly InvestigatorId[] };
+
+/**
+ * "Choose a set-aside … location at random", "a random investigator" (Awakening, Locked Inside,
+ * Dunwich's random locations): picks one of `among` with the game's seeded RNG, so the pick is
+ * logged, replayed and undone like any step, and the players then do what the card says with it
+ * (put it into play, deal it damage). Rejected for an empty set (`nothingToPick`) or a card or
+ * investigator the game doesn't have. Produces `PickedAtRandom`.
+ */
+export interface PickAtRandom {
+  type: 'PickAtRandom';
+  among: RandomPickSet;
 }
 
 /**

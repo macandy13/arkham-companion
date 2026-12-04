@@ -35,6 +35,18 @@ import type { GameMap } from './map';
 import type { RngState } from './rng';
 import type { Zone, ZoneKey } from './zone';
 
+/** One card or investigator picked at random (`PickAtRandom`, `GameMeta.lastRandomPick`). */
+export type RandomPick = { card: InstanceId } | { investigator: InvestigatorId };
+
+/**
+ * The game's latest random pick (`GameMeta.lastRandomPick`): what was picked and how many picks
+ * the game has made so far, so the screen tells a new pick of the same card from the last one.
+ */
+export interface LastRandomPick {
+  pick: RandomPick;
+  sequence: number;
+}
+
 /** Kinds of tokens that can be placed on a card instance. */
 export type TokenKind = 'doom' | 'clue' | 'damage' | 'horror' | 'resource';
 /** The two kinds of wounds an investigator takes and heals ("heal 3 damage", "heal 1 horror"). */
@@ -638,6 +650,12 @@ export interface GameMeta {
    * when absent.
    */
   blankCards?: InstanceId[];
+  /**
+   * The latest card or investigator picked at random (`PickedAtRandom`), so the screen shows the
+   * pick it asked for; it stays until the next pick, and an undo takes it back with its step.
+   * None when absent.
+   */
+  lastRandomPick?: LastRandomPick;
   /**
    * Set while the agenda cannot advance by reaching its doom threshold (`AgendaAdvanceHeld`,
    * Mystifying Song): the threshold check asks nothing (`agendaThresholdDecision`). Cleared as the

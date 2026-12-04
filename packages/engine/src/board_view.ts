@@ -139,6 +139,7 @@ import type {
   Phase,
   PhaseStepId,
   QueuedStep,
+  LastRandomPick,
   SkillTest,
   TestedAction,
   SkillTestOutcome,
@@ -1073,6 +1074,14 @@ export class BoardView {
       nextToAct: cardsIn(nextToDeck('act')),
       nextToAgenda: cardsIn(nextToDeck('agenda')),
     };
+  }
+
+  /**
+   * The latest card or investigator picked at random (`GameMeta.lastRandomPick`), so the view that
+   * asked for the pick can show it; undefined before the first pick.
+   */
+  get lastRandomPick(): LastRandomPick | undefined {
+    return this.state.meta.lastRandomPick;
   }
 
   /**

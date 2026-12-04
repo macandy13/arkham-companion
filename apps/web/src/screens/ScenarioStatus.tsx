@@ -14,6 +14,7 @@ import { cardText } from '../catalog/cardText';
 import type { OpenGame } from '../state/appStore';
 import { CardDialog } from './CardDialog';
 import { ScenarioFace } from './ScenarioFace';
+import { RandomInvestigator } from './RandomInvestigator';
 
 /**
  * What the card catalog has for the side of the scenario reference card a game plays with
@@ -96,6 +97,7 @@ export function ScenarioStatus({
  * - on the page the cards set aside and the victory points so far (`BoardView.victoryPoints`);
  * - one row per symbol token at the page's print size, the token beside its printed text, since
  *   on the card they stay too small to read on a tablet.
+ * - a pill that picks an investigator at random (`RandomInvestigator`).
  * The chaos bag has a dialog of its own (`ChaosBagButton`).
  * The card is no instance in play (`BoardView.reference`), so the shell shows it as a `ShownCard`
  * built from its name and picture. Escape and its × close it.
@@ -150,6 +152,7 @@ function ScenarioDetails({
         </div>
       </dl>
       {reference && <ReferenceRows reference={reference} printed={printed} />}
+      <RandomInvestigator board={board} />
     </CardDialog>
   );
 }

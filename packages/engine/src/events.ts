@@ -27,6 +27,7 @@ import type {
   InvestigatorStat,
   Phase,
   PhaseStep,
+  RandomPick,
   SkillName,
   SkillTest,
   SkillTestOutcome,
@@ -42,6 +43,7 @@ import type { Zone } from './zone';
 export type Event =
   | ScenarioStarted
   | DeckShuffled
+  | PickedAtRandom
   | CardMoved
   | TokensChanged
   | ChaosBagChanged
@@ -121,6 +123,17 @@ export interface DeckShuffled {
   /** New order of the zone, top first. */
   order: InstanceId[];
   /** RNG state after the shuffle. */
+  rngState: RngState;
+}
+
+/**
+ * One card or investigator picked at random (`PickAtRandom`) with the state's RNG. Produced by
+ * `PickAtRandom`; the screen shows the pick and the log names it.
+ */
+export interface PickedAtRandom {
+  type: 'PickedAtRandom';
+  picked: RandomPick;
+  /** RNG state after the pick. */
   rngState: RngState;
 }
 

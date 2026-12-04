@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   blankAsset,
@@ -461,5 +461,34 @@ describe('HeaderPile', () => {
     const dialog = within(screen.getByRole('dialog'));
     expect(dialog.queryByRole('button', { name: 'Earlier cards' }) !== null).toBe(arrows);
     expect(dialog.queryByRole('button', { name: 'Later cards' }) !== null).toBe(arrows);
+  });
+
+  it('picks one of the set-aside locations at random, never Lita, and chooses it', async () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withCard(instanceId('lita'), blankAsset('Lita Chantler'), { kind: 'setAside' })
+        .withCard(instanceId('cellar'), blankLocation('Cellar'), { kind: 'setAside' })
+        .withCard(instanceId('attic'), blankLocation('Attic'), { kind: 'setAside' }),
+    );
+    const pile = () => (
+      <PlayingOn table={table}>
+        <HeaderPile pile="setAside" board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>
+    );
+    const { rerender } = render(pile());
+    fireEvent.click(screen.getByRole('button', { name: 'Set aside, 3 cards' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Set aside (3)' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Cellar' }));
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Pick one of the 2 locations at random' }));
+    await act(async () => {});
+    rerender(pile());
+
+    const chosen = dialog.getByRole('button', { pressed: true }).ariaLabel;
+    expect(['Cellar', 'Attic']).toContain(chosen);
+    expect(
+      within(dialog.getByRole('region', { name: chosen! })).getByText('Picked at random.'),
+    ).toBeTruthy();
   });
 });

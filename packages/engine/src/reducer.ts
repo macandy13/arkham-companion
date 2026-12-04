@@ -85,6 +85,18 @@ export function apply(state: GameState, event: Event): GameState {
       return applyScenarioStarted(event);
     case 'DeckShuffled':
       return applyDeckShuffled(state, event);
+    case 'PickedAtRandom':
+      return {
+        ...state,
+        meta: {
+          ...state.meta,
+          rngState: event.rngState,
+          lastRandomPick: {
+            pick: event.picked,
+            sequence: (state.meta.lastRandomPick?.sequence ?? 0) + 1,
+          },
+        },
+      };
     case 'CardMoved':
       return applyCardMoved(state, event);
     case 'SurgeGained':
