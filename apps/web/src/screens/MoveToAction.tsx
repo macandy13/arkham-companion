@@ -15,17 +15,20 @@ import {
  * the usual move, and whose menu lists every place it can go (`cardDestinations`), each a card
  * effect the players carry out (`useMoveTo`). One pill for
  * every card instead of a button per move keeps the group short and the same on every card.
- * `onDone` runs as a place is picked, for a view that closes then. Nothing is picked while a step
- * is queued (`usePlay().busy`).
+ * `onDone` runs as a place is picked, for a view that closes then. `onAttach` takes Attach to a
+ * location instead of the map pick, for an encounter pile that hands the card on (`onPutIntoPlay`).
+ * Nothing is picked while a step is queued (`usePlay().busy`).
  */
 export function MoveToAction({
   board,
   card,
   onDone,
+  onAttach,
 }: {
   board: BoardView;
   card: MovedCard & { name: CardName };
   onDone?: (() => void) | undefined;
+  onAttach?: (() => void) | undefined;
 }) {
   const { t } = useTranslation();
   const { busy } = usePlay();
@@ -38,7 +41,8 @@ export function MoveToAction({
     name: nameOf(destination),
     onPick: () => {
       onDone?.();
-      moveTo(destination);
+      if (destination.to === 'location' && onAttach) onAttach();
+      else moveTo(destination);
     },
   }));
   const [first, ...rest] = ways;

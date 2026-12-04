@@ -1248,7 +1248,7 @@ describe('agenda and act', () => {
 });
 
 describe('encounter piles', () => {
-  it('counts the deck and lists the discard pile top first, the set-aside cards, the victory display and the cards next to the agenda deck', () => {
+  it('counts and lists the deck, the discard pile top first, the set-aside cards, the victory display and the cards next to the agenda deck', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'))
       .withCard(instanceId('deck_card'), blankTreachery('deck_card'), { kind: 'encounterDeck' })
@@ -1272,6 +1272,15 @@ describe('encounter piles', () => {
 
     expect(boardView(context, state).encounter).toEqual({
       deckCount: 2,
+      deck: [
+        { id: 'deck_card', code: 'deck_card', name: 'deck_card', type: 'treachery' },
+        {
+          id: 'other_deck_card',
+          code: 'other_deck_card',
+          name: 'other_deck_card',
+          type: 'treachery',
+        },
+      ],
       discard: [
         {
           id: 'top_discard',
@@ -1305,6 +1314,7 @@ describe('encounter piles', () => {
 
     expect(boardView(context, state).encounter).toEqual({
       deckCount: 0,
+      deck: [],
       discard: [],
       setAside: [],
       victoryDisplay: [],

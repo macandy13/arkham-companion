@@ -651,6 +651,11 @@ export interface EncounterCardView {
  */
 export interface EncounterPilesView {
   deckCount: number;
+  /**
+   * The encounter deck's cards, top first, for a search of the deck ("search the encounter deck
+   * for …", MH.7c); the screen shows them only while the players search.
+   */
+  deck: readonly EncounterCardView[];
   discard: readonly EncounterCardView[];
   setAside: readonly EncounterCardView[];
   victoryDisplay: readonly EncounterCardView[];
@@ -1065,6 +1070,7 @@ export class BoardView {
       );
     return {
       deckCount: cardsInZone(this.state, encounterDeck).length,
+      deck: cardsIn(encounterDeck),
       discard: cardsIn(encounterDiscard),
       setAside: cardsIn(setAside),
       victoryDisplay: cardsIn(victoryDisplay),

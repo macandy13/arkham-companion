@@ -152,8 +152,8 @@
   text-transform: uppercase;
 }
 
-/* The places a card can be put (CardMoves): a wrapping row of buttons under its row. */
-#board :is(dialog[data-dialog='encounter'], #notices) menu {
+/* The places a drawn card can be put (CardMoves): a wrapping row of buttons under its line. */
+#board #notices menu {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);

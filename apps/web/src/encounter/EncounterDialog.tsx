@@ -1,11 +1,19 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { BoardView, CardType, EncounterCardView } from '@arkham/engine';
+import {
+  encounterDeck,
+  encounterDiscard,
+  type BoardView,
+  type CardType,
+  type EncounterCardView,
+  type Zone,
+} from '@arkham/engine';
 import { matchingFirst } from '@arkham/util';
 import { useCardPicture } from '../catalog/cardImages';
 import { CardDialog } from '../screens/CardDialog';
 import { CardStrip } from '../screens/CardStrip';
-import { CardMoves } from './CardMoves';
+import { PileCardActions, type RandomPick } from './PileCardActions';
+import { ActionButton, ActionGroup } from '../screens/ActionRow';
 import { encounterDraw } from '@arkham/engine';
 import { usePlay } from '../screens/PlayContext';
 import { useRandomPick } from '../screens/useRandomPick';
@@ -23,8 +31,14 @@ export type HeaderPileKind =
  * first), as player cards and effects make an investigator draw outside the mythos phase. A draw
  * closes the dialog, so the card resolves in front of the players (its decisions in the decision
  * dialog); nothing is drawn while a step is queued (`usePlay().busy`) or when deck and discard pile are
- * both empty. Opened on a pile, it shows the pile's cards in a row (`PileStrip`) with the places the
- * players can put the chosen one (`CardMoves`), for a revelation the engine left to them; its
+ * both empty, and Search the deck (MH.7c) lays its cards out like a pile's, top first, each with a
+ * Draw for each investigator (a performed `DrawCard` with that `pick`) besides its actions, and
+ * a Shuffle pill ("Shuffle the deck") that ends the search without a draw. Every other way out of the
+ * search (a draw, a Spawn or Put into play, closing the dialog) shuffles the deck too, since a
+ * searched deck is shuffled when the search ends (RR "Search"). The discard pile
+ * offers the same draws, for "search the encounter deck and discard pile for …".
+ * Opened on a pile, it shows the pile's cards in a row (`PileStrip`) with the chosen one's
+ * actions (`PileCardActions`), for a revelation the engine left to them; its
  * Spawn or Put into play closes the dialog and hands the card to `onPutIntoPlay`, so the players
  * pick on the map the location where the enemy spawns or the free place where the location goes. It is a wide page of the card shell without a card (`CardDialog`), since the piles'
  * cards are its content; on a phone held upright the page is a sheet.
@@ -48,17 +62,58 @@ export function EncounterDialog({
     board.investigators.filter((investigator) => investigator.status === 'active'),
     (investigator) => investigator.id === board.turn,
   );
+  const [searching, setSearching] = useState(false);
   const empty = deckCount === 0 && discard.length === 0;
-  const moves = (card: EncounterCardView) => (
-    <CardMoves
-      board={board}
-      card={card}
-      onPutIntoPlay={(picked) => {
-        onClose();
-        onPutIntoPlay(picked);
-      }}
-    />
-  );
+  const shuffle = { type: 'ShuffleEncounterDeck' } as const;
+  /**
+   * Leaves Search the deck: a searched deck is shuffled when the search ends (RR "Search"), however
+   * the players end it, so closing the dialog shuffles too.
+   */
+  const endSearch = () => {
+    onClose();
+    if (deckCount > 0) void actions.perform(shuffle);
+  };
+  /**
+   * The chosen card's actions (`PileCardActions`), and with `drawFrom` a Draw for each active
+   * investigator. A draw, Spawn or Put into play from the searched deck ends the search, so it
+   * shuffles the deck first; the card is named by id, so the shuffle doesn't change which. A move
+   * to a pile keeps the search open, as the players may look on.
+   */
+  const moves = (
+    card: EncounterCardView,
+    random: RandomPick | undefined,
+    { drawFrom, children }: { drawFrom?: Zone; children?: ReactNode } = {},
+  ) => {
+    const searched = drawFrom === encounterDeck;
+    return (
+      <PileCardActions
+        board={board}
+        card={card}
+        draw={
+          drawFrom && {
+            drawers,
+            onDraw: (investigatorId) => {
+              onClose();
+              void actions.perform(...(searched ? [shuffle] : []), {
+                type: 'DrawCard',
+                investigatorId,
+                from: drawFrom,
+                pick: { card: card.id },
+              });
+            },
+          }
+        }
+        onPickAtRandom={random}
+        onPutIntoPlay={(picked) => {
+          onClose();
+          if (searched) void actions.perform(shuffle);
+          onPutIntoPlay(picked);
+        }}
+      >
+        {children}
+      </PileCardActions>
+    );
+  };
 
   const piles = {
     discard: { title: t('encounter.discard'), cards: discard },
@@ -69,6 +124,41 @@ export function EncounterDialog({
     nextToAgenda: { title: t('encounter.nextToAgenda'), cards: nextToAgenda },
   };
 
+  if (start === 'deck' && searching)
+    return (
+      <CardDialog
+        name="encounter"
+        kicker={t('header.encounterDeck')}
+        title={t('encounter.searching', { count: deckCount })}
+        onCancel={endSearch}
+        onClose={endSearch}
+      >
+        <PileStrip
+          board={board}
+          title={t('header.encounterDeck')}
+          cards={board.encounter.deck}
+          moves={(card, random) =>
+            moves(card, random, {
+              drawFrom: encounterDeck,
+              children: (
+                <ActionGroup title={t('encounter.actions.search')}>
+                  <ActionButton
+                    icon="shuffle"
+                    caption={t('encounter.actions.shuffle')}
+                    name={t('encounter.shuffleAfterSearch')}
+                    disabled={busy}
+                    onClick={() => {
+                      setSearching(false);
+                      void actions.perform(shuffle);
+                    }}
+                  />
+                </ActionGroup>
+              ),
+            })
+          }
+        />
+      </CardDialog>
+    );
   if (start === 'deck')
     return (
       <CardDialog
@@ -92,6 +182,9 @@ export function EncounterDialog({
               {t('encounter.drawFor', { name: investigator.name })}
             </button>
           ))}
+          <button type="button" disabled={deckCount === 0} onClick={() => setSearching(true)}>
+            {t('encounter.search')}
+          </button>
         </footer>
       </CardDialog>
     );
@@ -104,7 +197,14 @@ export function EncounterDialog({
       onCancel={onClose}
       onClose={onClose}
     >
-      <PileStrip board={board} title={pile.title} cards={pile.cards} moves={moves} />
+      <PileStrip
+        board={board}
+        title={pile.title}
+        cards={pile.cards}
+        moves={(card, random) =>
+          moves(card, random, start === 'discard' ? { drawFrom: encounterDiscard } : {})
+        }
+      />
     </CardDialog>
   );
 }
@@ -119,10 +219,10 @@ const STRIP_CARDS_SHOWN = 5;
  * One pile as a row of its cards, top card first, like the threat area's: past
  * `STRIP_CARDS_SHOWN` cards the row scrolls by whole cards, with a swipe or its arrows
  * (`CardStrip`). The card tapped (the top card at first) shows its name, victory points and the
- * places the players can put it (`moves`) under the row. Empty, it says so instead.
- * When the pile holds more than one card of the chosen card's type, a pill picks one of those at
- * random ("a set-aside location at random", MH.7b, `useRandomPick`); the row then chooses the
- * picked card and says so, so the players put it where the card says.
+ * actions on it (`moves`) under the row. Empty, it says so instead.
+ * When the pile holds more than one card of the chosen card's type, `moves` gets a pick of one of
+ * those at random ("a set-aside location at random", MH.7b, `useRandomPick`); the row then
+ * chooses the picked card and says so, so the players put it where the card says.
  */
 function PileStrip({
   board,
@@ -133,10 +233,9 @@ function PileStrip({
   board: BoardView;
   title: string;
   cards: readonly EncounterCardView[];
-  moves: (card: EncounterCardView) => ReactNode;
+  moves: (card: EncounterCardView, random: RandomPick | undefined) => ReactNode;
 }) {
   const { t } = useTranslation();
-  const { busy } = usePlay();
   const random = useRandomPick(board);
   const [chosenId, setChosenId] = useState(cards[0]?.id);
   const picked = random.picked && 'card' in random.picked ? random.picked.card : undefined;
@@ -174,17 +273,18 @@ function PileStrip({
           )}
         </h3>
         {chosen.id === picked && <p>{t('encounter.pickedAtRandom')}</p>}
-        {sameType.length > 1 && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => random.pick({ cards: sameType.map((card) => card.id) })}
-          >
-            {t(`encounter.pickAtRandom.${randomPickKind(chosen.type)}`, { count: sameType.length })}
-          </button>
-        )}
-        {moves(chosen)}
       </section>
+      {moves(
+        chosen,
+        sameType.length > 1
+          ? {
+              name: t(`encounter.pickAtRandom.${randomPickKind(chosen.type)}`, {
+                count: sameType.length,
+              }),
+              onPick: () => random.pick({ cards: sameType.map((card) => card.id) }),
+            }
+          : undefined,
+      )}
     </>
   );
 }
