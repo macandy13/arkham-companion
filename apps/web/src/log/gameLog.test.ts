@@ -13,6 +13,8 @@ import {
   newGame,
   placeDoomOnAgenda,
   PlayTable,
+  addReminder,
+  removeReminder,
   type Phase,
   setAside,
   skillTest,
@@ -139,6 +141,28 @@ describe('gameLog', () => {
     table.play({ type: 'SwapCard', cardId: study, versionId: nightStudy });
 
     expect(lastStepOf(t, table)).toEqual(['A card turns into Study at Night']);
+  });
+
+  it.each([
+    [{ card: study }, 'Reminder on Study: Flooded'],
+    [{ investigator: roland }, 'Reminder on Roland Banks: Flooded'],
+    ['table', 'Reminder: Flooded'],
+  ] as const)('names what a reminder on %o sits on and its words', (on, line) => {
+    const table = PlayTable.start(rolandsTurn);
+
+    table.play(addReminder({ on, text: 'Flooded', ends: 'scenario' }));
+
+    expect(lastStepOf(t, table)).toEqual([line]);
+  });
+
+  it('names the words of a reminder taken away', () => {
+    const table = PlayTable.start(rolandsTurn);
+    table.play(addReminder({ on: { card: study }, text: 'Flooded', ends: 'scenario' }));
+    const [flooded] = table.state.meta.reminders ?? [];
+
+    table.play(removeReminder(flooded!.id));
+
+    expect(lastStepOf(t, table)).toEqual(['Reminder removed: Flooded']);
   });
 
   it('names an investigation by its test and the clues found, without the counters it moved', () => {

@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p scripts",
     "e2e": "playwright test --project=accessibility --project=flow-picture --project=screenshot --project=screenshot-phone",
     "playtest": "tsx src/playtest/cli.ts",
+    "e2e:spotlight": "playwright test --project=spotlight --project=spotlight-phone --workers=100% --retries=0 --reporter=dot",
     "e2e:screencast": "PLAYWRIGHT_JSON_OUTPUT_FILE=screencasts/recording.json playwright test --project=screencast --reporter=list,json"
   },
   "dependencies": {
@@ -42,11 +43,13 @@
     "@playwright/test": "^1.65.1",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.11",
+    "@types/pngjs": "^6.0.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.3.0",
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^31.0.1",
+    "pngjs": "^7.0.0",
     "tsx": "^4.23.15",
     "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0"

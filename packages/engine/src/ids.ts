@@ -64,6 +64,8 @@ export type CampaignId = Brand<string, 'CampaignId'>;
 export type MapId = Brand<string, 'MapId'>;
 /** ID of a pending `Decision`. */
 export type DecisionId = Brand<string, 'DecisionId'>;
+/** ID of a `Reminder` in `GameMeta.reminders`, numbered by the engine as it adds one. */
+export type ReminderId = Brand<string, 'ReminderId'>;
 /**
  * Number of an entry in a scenario's codex in the campaign guide ("([codex] 6)"), read by
  * `ReadCodexEntry`. A number, not a string, because the cards print it as one.
@@ -73,6 +75,7 @@ export type CodexEntry = Brand<number, 'CodexEntry'>;
 /** Constructors that tag a plain string with the matching ID brand. */
 export const instanceId = (id: string) => id as InstanceId;
 export const investigatorId = (id: string) => id as InvestigatorId;
+export const reminderId = (id: string) => id as ReminderId;
 export const investigatorCode = (code: string) => code as InvestigatorCode;
 export const cardCode = (code: string) => code as CardCode;
 export const cardName = (name: string) => name as CardName;

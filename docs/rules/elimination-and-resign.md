@@ -6,9 +6,11 @@ Card rulings: [Story assets and earned cards](cards/story-assets.md).
 - Defeat or resigning eliminates the investigator. Resigning is not a defeat.
   Test: [`packages/engine/src/elimination.test.ts › an investigator who %s › ends their turn`](../../packages/engine/src/elimination.test.ts#L137)
   Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › kills only the investigators who did not resign`](../../packages/engine/src/campaign/resolution.test.ts#L282)
+  - The lasting effects on an eliminated investigator end with them, as their cards leave play ([Leaves Play](https://arkhamdb.com/rules#Leaves_Play)); the app drops the reminders on them.
+    Test: [`packages/engine/src/reminders.test.ts › a reminder on what leaves the scenario › ends the reminders on bob as he resigns, keeping the one on alice`](../../packages/engine/src/reminders.test.ts#L193)
 - Resign is an action ability a card offers ("[action] Resign."): the Parlor, the Main Path and The Midnight Masks' agendas. Like Parley it provokes no attacks of opportunity.
   Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › resigns the investigator who takes a Resign action`](../../packages/engine/src/card_actions.test.ts#L122)
-  Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › with alice engaged with a ready ghoul › provokes none for Resign`](../../packages/engine/src/card_actions.test.ts#L344)
+  Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › with alice engaged with a ready ghoul › provokes none for Resign`](../../packages/engine/src/card_actions.test.ts#L356)
   - The only other way is a card effect that makes investigators resign ("Each investigator immediately resigns", Emergent Evils in Smoke and Mirrors), which takes no action, so provokes no attacks of opportunity, and happens in whatever phase the effect resolves ([The Arkham Grimoire v1.1](https://images-cdn.fantasyflightgames.com/filer_public/4e/da/4eda7782-c983-47cc-8d9f-ae372a44d87b/arkham_grimoire_v11.pdf), "Resign": only abilities with the Resign designator are actions).
     Test: [`packages/engine/src/elimination.test.ts › Resign › lets an effect resign Bob immediately outside the investigation phase`](../../packages/engine/src/elimination.test.ts#L505)
 - On elimination:
@@ -37,5 +39,5 @@ Card rulings: [Story assets and earned cards](cards/story-assets.md).
   Test: [`packages/engine/src/elimination.test.ts › DefeatInvestigator › records that a card effect defeated the investigator`](../../packages/engine/src/elimination.test.ts#L429)
   Test: [`packages/engine/src/elimination.test.ts › DefeatInvestigator › defeats an investigator outside their turn and the investigation phase`](../../packages/engine/src/elimination.test.ts#L440)
 - Eliminated investigators still count for per-investigator values, and only there ([Elimination](https://arkhamdb.com/rules#Elimination)): otherwise they are no longer in the game, so "if there are exactly 1 or 2 investigators in the game" (Miskatonic Quad, Merchant District) counts only those still playing.
-  Test: [`packages/engine/src/card_actions.test.ts › a fast action during your turn with 1 or 2 investigators in the game › offers alice the action with $game: $offered`](../../packages/engine/src/card_actions.test.ts#L775)
-  Test: [`packages/engine/src/doom.test.ts › Advance the act › keeps the starting player count after bob is defeated, so alice alone cannot pay`](../../packages/engine/src/doom.test.ts#L679)
+  Test: [`packages/engine/src/card_actions.test.ts › a fast action during your turn with 1 or 2 investigators in the game › offers alice the action with $game: $offered`](../../packages/engine/src/card_actions.test.ts#L787)
+  Test: [`packages/engine/src/doom.test.ts › Advance the act › keeps the starting player count after bob is defeated, so alice alone cannot pay`](../../packages/engine/src/doom.test.ts#L698)

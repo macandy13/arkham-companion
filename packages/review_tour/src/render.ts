@@ -2,6 +2,7 @@ import type { TourLine } from './diff_lines.ts';
 import { escapeHtml, highlightLine } from './highlight.ts';
 import { PAGE_CSS, PAGE_SCRIPT } from './page_assets.ts';
 import type { Device } from './pictures.ts';
+import type { SpotlightBehaviour } from './spotlight.ts';
 import type { Tour, TourEvidence, TourQuestion, TourStop } from './tour.ts';
 
 /** Everything `renderPage` needs, resolved by the CLI from the tour, the diff and the goldens. */
@@ -17,6 +18,11 @@ export interface PageInput {
   readonly stops: readonly StopContent[];
   /** The goldens of each of `tour.evidence`, in the same order; empty for one without a picture. */
   readonly evidence: readonly (readonly StopPicture[])[];
+  /**
+   * The PR's changed UI behaviours (`readSpotlight`); `pending` while the preview workflow is
+   * still taking this push's pictures, absent when it has none for the PR.
+   */
+  readonly spotlight?: readonly SpotlightBehaviour[] | 'pending';
   /** Added plus removed lines of the whole PR and of the code the stops show, for the "70 of 482" line. */
   readonly changedLines: { readonly all: number; readonly onTour: number };
 }
@@ -61,7 +67,7 @@ export function renderPage(input: PageInput): string {
 </head>
 <body>
 <main>
-${renderNav(pr.number, tour)}
+${renderNav(pr.number, tour, Array.isArray(input.spotlight) && input.spotlight.length > 0)}
 <header>
 <p class="kicker">${[...title.labels, `as of ${pr.headSha.slice(0, 7)}`].map(escapeHtml).join(' · ')}</p>
 <h1>${escapeHtml(title.headline)}</h1>
@@ -69,6 +75,7 @@ ${renderNav(pr.number, tour)}
 </header>
 ${renderLead(tour)}
 ${renderQuestions(tour.questions, pr.url)}
+${renderSpotlight(input.spotlight)}
 ${tour.stops.map((stop, index) => renderStop(stop, index + 1, input.stops[index])).join('\n')}
 ${renderEvidence(tour.evidence, input.evidence)}
 <section class="done"><p>That's the whole change.</p><a href="${escapeHtml(pr.url)}/files">Review on GitHub</a></section>
@@ -80,11 +87,14 @@ ${renderRest(tour.rest)}
 `;
 }
 
-function renderNav(number: number, tour: Tour): string {
+function renderNav(number: number, tour: Tour, screens: boolean): string {
   const question =
     tour.questions.length > 0
       ? '<li><a class="question" href="#questions" aria-label="Questions">?</a></li>'
       : '';
+  const screen = screens
+    ? '<li><a href="#screens" aria-label="What changes on screen">▣</a></li>'
+    : '';
   const stops = tour.stops.map(
     (_, i) => `<li><a href="#stop-${i + 1}" data-stop="stop-${i + 1}">${i + 1}</a></li>`,
   );
@@ -92,7 +102,7 @@ function renderNav(number: number, tour: Tour): string {
     tour.evidence.length > 0
       ? '<li><a class="evidence" href="#evidence" aria-label="How we know it works">✓</a></li>'
       : '';
-  return `<nav aria-label="Tour"><span class="number">#${number}</span><ol>${question}${stops.join('')}${evidence}</ol></nav>`;
+  return `<nav aria-label="Tour"><span class="number">#${number}</span><ol>${question}${screen}${stops.join('')}${evidence}</ol></nav>`;
 }
 
 function renderMeta(input: PageInput): string {
@@ -104,9 +114,13 @@ function renderMeta(input: PageInput): string {
 /** The page's size line, also the PR comment that links the page: "4 stops", "1 question", "50 of 482 …". */
 export function tourSummary({
   tour,
+  spotlight,
   changedLines,
-}: Pick<PageInput, 'tour' | 'changedLines'>): string[] {
+}: Pick<PageInput, 'tour' | 'spotlight' | 'changedLines'>): string[] {
   return [
+    ...(Array.isArray(spotlight) && spotlight.length > 0
+      ? [plural(spotlight.length, 'changed screen')]
+      : []),
     plural(tour.stops.length, 'stop'),
     plural(tour.questions.length, 'question'),
     `${changedLines.onTour} of ${changedLines.all} changed lines on the tour`,
@@ -147,6 +161,55 @@ function renderStop(stop: TourStop, number: number, content: StopContent | undef
 ${content ? renderPictures(content.pictures) : ''}
 ${content?.code.map(renderCode).join('\n') ?? ''}
 </section>`;
+}
+
+/**
+ * Each changed behaviour once, before and after on each device, ahead of the code: what the
+ * owner reviews a UI change by.
+ */
+function renderSpotlight(spotlight: PageInput['spotlight']): string {
+  const heading = '<h2>What changes on screen</h2>';
+  if (spotlight === undefined) return '';
+  if (spotlight === 'pending') {
+    return `<section class="spotlight" id="screens">${heading}<p class="pending">The pictures of this push are still being taken; the page updates once the PR preview has run.</p></section>`;
+  }
+  if (spotlight.length === 0) return '';
+  const items = spotlight.map((behaviour) => {
+    const phone = behaviour.pictures.some((picture) => picture.device === 'phone')
+      ? ''
+      : behaviour.goldens === undefined
+        ? " The phone doesn't reach it in any test."
+        : '';
+    const test = escapeHtml(behaviour.test);
+    const [caption, source] =
+      behaviour.goldens === undefined
+        ? [escapeHtml(captionTexts(behaviour.texts)), `Reached by <code>${test}</code>, outlined.`]
+        : [
+            behaviour.goldens === 1
+              ? 'A change one golden shows'
+              : `A change ${behaviour.goldens} goldens show`,
+            `Pictured by <code>${test}</code>.`,
+          ];
+    return `<li><p>${caption}</p><p class="test">${source}${phone}</p>${renderPictures(behaviour.pictures)}</li>`;
+  });
+  return `<section class="spotlight" id="screens">${heading}<ul>${items.join('')}</ul></section>`;
+}
+
+/** A behaviour's texts as its caption quotes them: the first few, each cut short. */
+function captionTexts(texts: readonly string[]): string {
+  const shown = texts.slice(0, CAPTION_TEXTS).map((text) => `“${shownText(text)}”`);
+  const more = texts.length - shown.length;
+  return [...shown, ...(more > 0 ? [`${more} more`] : [])].join(', ');
+}
+
+/** How many of a behaviour's texts its caption quotes, and how long each may be. */
+const CAPTION_TEXTS = 3;
+const CAPTION_LENGTH = 40;
+
+/** A translation as a reader sees it, cut short: a placeholder stands for some text. */
+function shownText(text: string): string {
+  const shown = text.replace(/\{\{\s*[\w.]+\s*\}\}/g, '…');
+  return shown.length > CAPTION_LENGTH ? `${shown.slice(0, CAPTION_LENGTH - 1).trimEnd()}…` : shown;
 }
 
 /** Each claim with what shows it: the test that checks it, an example in code, a golden. */
