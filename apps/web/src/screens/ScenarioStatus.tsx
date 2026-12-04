@@ -16,6 +16,7 @@ import { CardDialog } from './CardDialog';
 import { ScenarioFace } from './ScenarioFace';
 import { ScenarioActions } from './ScenarioActions';
 import { ScenarioCounterRows } from './ScenarioCounters';
+import { HandWrittenLog } from './HandWrittenLog';
 
 /**
  * What the card catalog has for the side of the scenario reference card a game plays with
@@ -102,6 +103,8 @@ export function ScenarioStatus({
  *   (`ScenarioCounterRows`, MH.7d);
  * - its action row (`ScenarioActions`): Counter adds a named counter, Random picks an
  *   investigator at random.
+ * - in a campaign game, the lines and tallies the players write in the campaign log
+ *   (`HandWrittenLog`, MH.7e).
  * The chaos bag has a dialog of its own (`ChaosBagButton`).
  * The card is no instance in play (`BoardView.reference`), so the shell shows it as a `ShownCard`
  * built from its name and picture. Escape and its × close it.
@@ -157,6 +160,7 @@ function ScenarioDetails({
         <ScenarioCounterRows board={board} />
       </dl>
       {reference && <ReferenceRows reference={reference} printed={printed} />}
+      <HandWrittenLog board={board} />
       <ScenarioActions board={board} />
     </CardDialog>
   );

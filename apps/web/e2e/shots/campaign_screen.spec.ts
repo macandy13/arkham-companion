@@ -60,3 +60,31 @@ test('the setup preview of The Midnight Masks', async ({ page }) => {
   );
   await expect(preview.getByRole('button', { name: 'Start game' })).toBeEnabled();
 });
+
+test('the campaign log on the scenario card, with a recorded line and a Supplies tally', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/#/new');
+  await page.getByRole('link', { name: 'New campaign' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: /Fake Seeker/ }).click();
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+  const scenario = page.getByRole('region', { name: 'Scenario' });
+  // The phone's compact header opens its detail view on a tap first, where the card takes taps.
+  if (isMobile) await scenario.click();
+  await scenario.getByRole('heading').getByRole('button').click();
+  const card = page.getByRole('dialog', { name: /The Gathering/ });
+
+  await card.getByRole('button', { name: 'Write a line in the campaign log' }).click();
+  await page.getByLabel('Line', { exact: true }).fill('We found the key');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await card.getByRole('button', { name: 'Add a tally' }).click();
+  await page.getByLabel('Name of the tally').fill('Supplies');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+
+  await expect(card.getByRole('button', { name: 'Supplies: 0, change' })).toBeVisible();
+});

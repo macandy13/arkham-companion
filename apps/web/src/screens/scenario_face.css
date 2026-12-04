@@ -236,11 +236,46 @@
   font: inherit;
 }
 
-#board > header > section dialog[data-dialog='scenario'] > article > dl dd > button[data-icon] {
+#board > header > section dialog[data-dialog='scenario'] > article > dl dd > button[data-icon],
+#board
+  > header
+  > section
+  dialog[data-dialog='scenario']
+  > article
+  > section
+  > ul
+  > li
+  > button[data-icon] {
   min-width: var(--button-compact);
   min-height: var(--button-compact);
   padding: 0;
   border-radius: var(--radius-round);
+}
+
+/* The players' own lines and tallies in the campaign log (HandWrittenLog), each with its control. */
+#board > header > section dialog[data-dialog='scenario'] > article > section > ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#board > header > section dialog[data-dialog='scenario'] > article > section > ul > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: var(--font-size-body);
+}
+
+#board > header > section dialog[data-dialog='scenario'] > article > section > h3 {
+  margin: 0;
+  font-size: var(--font-size-caption);
 }
 
 /*

@@ -31,7 +31,8 @@ export type ActionIcon =
   | 'turnOver'
   | 'swapVersion'
   | 'advance'
-  | 'add';
+  | 'add'
+  | 'record';
 
 /**
  * A titled group of buttons in a details window's action row (the enemy's, the location's, the
