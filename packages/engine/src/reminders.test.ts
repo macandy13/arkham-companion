@@ -5,6 +5,7 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  blankUntilTurnEnds,
   encounterDeck,
   instanceId,
   investigatorId,
@@ -198,6 +199,23 @@ describe('a reminder on what leaves the scenario', () => {
     table.play({ type: 'Resign', investigatorId: bob, immediately: true });
 
     expect(table.state.meta.reminders?.map(({ text }) => text)).toEqual(['Cursed']);
+  });
+});
+
+describe('BoardView.remindersOn', () => {
+  it('lists the reminders with words on the hall, oldest first, leaving out alice’s and the blank on the curse', () => {
+    const table = PlayTable.start(aliceInHall());
+    table.play(addReminder({ on: { card: hall }, text: 'Flooded', ends: 'scenario' }));
+    table.play(addReminder({ on: { investigator: alice }, text: 'Cursed', ends: 'round' }));
+    table.play(blankUntilTurnEnds(curse));
+    table.play(addReminder({ on: { card: hall }, text: 'Darkened', ends: 'round' }));
+
+    expect(table.board.remindersOn({ card: hall }).map(({ text }) => text)).toEqual([
+      'Flooded',
+      'Darkened',
+    ]);
+    expect(table.board.remindersOn({ card: curse })).toEqual([]);
+    expect(table.board.remindersOn('table')).toEqual([]);
   });
 });
 

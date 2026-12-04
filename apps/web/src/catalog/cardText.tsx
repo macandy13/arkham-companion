@@ -34,6 +34,9 @@ function symbolOf(name: string): CardSymbol | undefined {
   return alias ?? SYMBOLS.find((symbol) => symbol === name);
 }
 
+/** The parts of ArkhamDB markup, kept by a split: traits, symbols, bold or italic runs, other tags. */
+const MARKUP = /(\[\[[^\]]+\]\]|\[[a-z_]+\]|<b>.*?<\/b>|<i>.*?<\/i>|<\/?[a-z]+>)/;
+
 /**
  * Card text in ArkhamDB markup as running text: the traits it names in double brackets
  * (`[[Ghoul]]`) and the runs it sets bold or italic (`<b>Forced</b>`) emphasised, as the printed
@@ -43,7 +46,7 @@ function symbolOf(name: string): CardSymbol | undefined {
  * a React text node or element, never as HTML, so a tag left over in the text is shown, not run.
  */
 export function cardText(text: string): ReactNode[] {
-  const parts = text.split(/(\[\[[^\]]+\]\]|\[[a-z_]+\]|<b>.*?<\/b>|<i>.*?<\/i>|<\/?[a-z]+>)/);
+  const parts = text.split(MARKUP);
   return parts.map((part, index) => {
     const trait = /^\[\[([^\]]+)\]\]$/.exec(part)?.[1];
     if (trait !== undefined) return <em key={index}>{trait}</em>;
@@ -54,6 +57,26 @@ export function cardText(text: string): ReactNode[] {
     if (symbol) return <SymbolIcon key={index} symbol={symbol} />;
     return /^<\/?[a-z]+>$/.test(part) ? null : part;
   });
+}
+
+/**
+ * Card text in ArkhamDB markup as plain words, for a name read out or a log line: split into its
+ * parts as `cardText` reads them, the traits without their double brackets, the bold and italic
+ * runs as their words, other tags dropped; a symbol stays named in its brackets. Angle brackets
+ * left in the words (tags nested into each other, `<<b>i>`) go too, so no tag is left over,
+ * though the words only ever reach the page as text.
+ */
+export function plainCardText(text: string): string {
+  return text
+    .split(MARKUP)
+    .map((part) => {
+      const trait = /^\[\[([^\]]+)\]\]$/.exec(part)?.[1];
+      if (trait !== undefined) return trait;
+      const run = /^<([bi])>(.*)<\/\1>$/.exec(part)?.[2];
+      if (run !== undefined) return plainCardText(run);
+      return /^<\/?[a-z]+>$/.test(part) ? '' : part.replaceAll('<', '').replaceAll('>', '');
+    })
+    .join('');
 }
 
 /**

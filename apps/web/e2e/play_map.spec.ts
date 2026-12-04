@@ -435,6 +435,39 @@ test('remove the Hallway, moving Roland Banks to the Attic', async ({ page }) =>
   });
 });
 
+// Journey: a card floods the Hallway for the rest of the scenario – open its details, tap Remind,
+// type "Flooded" until the players remove it, then remove the reminder once the card says it ends.
+test('remind of the flooded Hallway and remove the reminder', async ({ page }) => {
+  const details = page.getByRole('dialog', { name: 'Hallway' });
+  const remind = page.getByRole('alertdialog', { name: 'Remind of Hallway' });
+  const reminders = details.getByRole('region', { name: 'Reminders' });
+
+  await test.step('Import a game in which the house is open and open the Hallway', async () => {
+    await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+    await page
+      .getByRole('figure', { name: 'House' })
+      .getByRole('group', { name: 'Hallway' })
+      .click();
+  });
+
+  await test.step('Tap Remind and type "Flooded" until we remove it', async () => {
+    await details.getByRole('button', { name: 'Put a reminder on Hallway' }).click();
+    await remind.getByRole('textbox', { name: 'Your words' }).fill('Flooded');
+    await remind.getByRole('radio', { name: 'Until we remove it' }).check();
+    await remind.getByRole('button', { name: 'Remind' }).click();
+  });
+
+  await test.step('The Hallway’s page lists "Flooded" until we remove it', async () => {
+    await expect(remind).toHaveCount(0);
+    await expect(reminders.getByRole('listitem')).toHaveText(['FloodedUntil we remove it']);
+  });
+
+  await test.step('Remove it: the Hallway has no reminder left', async () => {
+    await reminders.getByRole('button', { name: 'Remove the reminder “Flooded”' }).click();
+    await expect(reminders).toHaveCount(0);
+  });
+});
+
 // Journey: a card replaces a location with its set-aside version: Downtown's First Bank of Arkham
 // gives way to Arkham Asylum, which comes in unrevealed in its place and is revealed there. It ends
 // on Downtown's details, whose Adjust group now offers the set-aside bank back.

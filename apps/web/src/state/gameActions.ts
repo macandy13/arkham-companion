@@ -45,6 +45,7 @@ export type PlayerEffect = Extract<
   {
     type:
       | 'AddConnection'
+      | 'AddReminder'
       | 'AdjustInvestigator'
       | 'Advance'
       | 'AttachPlayerCard'
@@ -70,6 +71,7 @@ export type PlayerEffect = Extract<
       | 'ReadyCard'
       | 'RemoveConnection'
       | 'RemoveLocation'
+      | 'RemoveReminder'
       | 'ReleaseChaosToken'
       | 'ResetDeck'
       | 'RevealLocation'

@@ -2,7 +2,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { initI18n } from '../i18n';
-import { cardParagraphs, cardText } from './cardText';
+import { cardParagraphs, cardText, plainCardText } from './cardText';
 
 /** `text` rendered by `cardText`: what it reads, with each icon as `{its name}`, and its emphasised runs. */
 function rendered(text: string) {
@@ -96,5 +96,16 @@ describe('cardText', () => {
       'First ability.',
       'Second ability.',
     ]);
+  });
+});
+
+describe('plainCardText', () => {
+  it.each([
+    { text: 'No [[Ghoul]] enters', plain: 'No Ghoul enters' },
+    { text: '<b>Forced</b> – take 1 damage.', plain: 'Forced – take 1 damage.' },
+    { text: '[action]: Investigate.', plain: '[action]: Investigate.' },
+    { text: '<<b>script>x', plain: 'scriptx' },
+  ])('reads "$text" as "$plain"', ({ text, plain }) => {
+    expect(plainCardText(text)).toBe(plain);
   });
 });

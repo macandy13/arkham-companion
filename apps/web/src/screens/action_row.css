@@ -196,6 +196,13 @@
 #board
   :is(dialog, dialog > article, [data-mode='location'], header > section)
   > footer:has(> section > h3)
+  button[data-icon='remind']::before {
+  mask-image: url('./icons/remind.svg');
+}
+
+#board
+  :is(dialog, dialog > article, [data-mode='location'], header > section)
+  > footer:has(> section > h3)
   button[data-icon='shuffle']::before {
   mask-image: url('./icons/shuffle.svg');
 }

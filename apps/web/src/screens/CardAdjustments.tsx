@@ -11,6 +11,7 @@ import { usePlay } from './PlayContext';
 import { ActionButton } from './ActionRow';
 import { MoveToAction } from './MoveToAction';
 import { CardSideActions } from './CardSideActions';
+import { RemindAction } from './RemindAction';
 
 /**
  * What the players do by hand to a card on the table, as a card or a correction says, the same
@@ -20,7 +21,8 @@ import { CardSideActions } from './CardSideActions';
  * it for a set-aside version where it can be (`CardSideActions`, MH.5), and for a treachery
  * Blank until the end of the turn during a turn, as Roald Ellsworth does (`blankUntilTurnEnds`),
  * and for a card that exhausts (`exhausts`: a story asset) Exhaust or Ready, whichever changes it
- * (MH.7a); the card stays open on it, as using its ability doesn't end looking at it.
+ * (MH.7a); the card stays open on it, as using its ability doesn't end looking at it. Remind
+ * puts a reminder on it (`RemindAction`, MH.4c), which its page then lists (`CardReminders`).
  * `onDone` runs as a pill is pressed, for a view that closes then; `onMoved` instead as a place is
  * picked, for a view that stays open on a blank card but must make way for the map, where the
  * players tap the location a treachery is attached to. Nothing is pressed while a step
@@ -58,6 +60,7 @@ export function CardAdjustments({
           }}
         />
       )}
+      <RemindAction board={board} card={card} />
       {exhausts(card.type) && (
         <ActionButton
           icon={card.exhausted ? 'ready' : 'exhaust'}

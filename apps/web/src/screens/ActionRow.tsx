@@ -26,6 +26,7 @@ export type ActionIcon =
   | 'cardAction'
   | 'discard'
   | 'blank'
+  | 'remind'
   | 'shuffle'
   | 'turnOver'
   | 'swapVersion'

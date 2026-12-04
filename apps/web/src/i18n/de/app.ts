@@ -685,6 +685,24 @@ export const appTexts = {
     exhausted:
       'Sie ist erschöpft, bis sie spielbereit gemacht wird, spätestens in der Unterhaltsphase.',
   },
+  reminders: {
+    caption: 'Erinnern',
+    add: 'Erinnerung an {{card}} anlegen',
+    title: 'Erinnerung an {{card}}',
+    what: 'Was im Blick bleiben soll',
+    ownWords: 'In eigenen Worten',
+    words: 'Eure Worte',
+    until: 'Bis',
+    confirm: 'Erinnern',
+    heading: 'Erinnerungen',
+    remove: 'Erinnerung „{{text}}“ entfernen',
+    ends: {
+      turn: 'Bis zum Ende des Zuges',
+      phase: 'Bis zum Ende der Phase',
+      round: 'Bis zum Ende der Runde',
+      scenario: 'Bis wir sie entfernen',
+    },
+  },
   cardSides: {
     turnOverCaption: 'Umdrehen',
     turnOver: '{{card}} umdrehen',

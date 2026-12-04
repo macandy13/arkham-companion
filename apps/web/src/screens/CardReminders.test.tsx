@@ -1,0 +1,72 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import {
+  addReminder,
+  blankLocation,
+  instanceId,
+  investigatorId,
+  newGame,
+  PlayTable,
+} from '@arkham/engine';
+import { initI18n } from '../i18n';
+import { PlayingOn } from '../state/gameActions.test_support';
+import { CardReminders } from './CardReminders';
+
+const alice = investigatorId('alice');
+const cellar = instanceId('cellar');
+
+/** The reminders on the cellar on `table`. */
+const renderRemindersOf = (table: PlayTable) =>
+  render(
+    <PlayingOn table={table}>
+      <CardReminders board={table.board} cardId={cellar} />
+    </PlayingOn>,
+  );
+
+describe('CardReminders', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(cleanup);
+
+  /** Alice in the revealed cellar on her turn. */
+  const aliceInCellar = () =>
+    PlayTable.start(
+      newGame()
+        .withLocation(cellar, blankLocation('Cellar'), { revealed: true })
+        .withInvestigator(alice, { locationId: cellar })
+        .withTurnOf(alice),
+    );
+
+  it('lists the cellar’s reminders with how long each lasts, a trait drawn as the card draws it', () => {
+    const table = aliceInCellar();
+    table.play(addReminder({ on: { card: cellar }, text: 'Flooded', ends: 'scenario' }));
+    table.play(addReminder({ on: { card: cellar }, text: 'No [[Ghoul]] enters', ends: 'round' }));
+
+    renderRemindersOf(table);
+
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'FloodedUntil we remove it',
+      'No Ghoul entersUntil the end of the round',
+    ]);
+  });
+
+  it('removes "Flooded" with a tap on its button', async () => {
+    const table = aliceInCellar();
+    table.play(addReminder({ on: { card: cellar }, text: 'Flooded', ends: 'scenario' }));
+    renderRemindersOf(table);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Remove the reminder “Flooded”' }));
+    });
+
+    expect(table.board.remindersOn({ card: cellar })).toEqual([]);
+  });
+
+  it('shows nothing while the cellar has no reminder', () => {
+    const { container } = renderRemindersOf(aliceInCellar());
+
+    expect(container.childElementCount).toBe(0);
+  });
+});

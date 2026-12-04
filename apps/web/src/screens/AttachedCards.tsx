@@ -14,6 +14,7 @@ import { useCardPicture } from '../catalog/cardImages';
 import { TuckedCardsContext } from './CardDialog';
 import { ActionGroup } from './ActionRow';
 import { CardAdjustments } from './CardAdjustments';
+import { CardReminders } from './CardReminders';
 import { CardZoom } from './CardZoom';
 import { usePlay } from './PlayContext';
 
@@ -69,8 +70,8 @@ export function AttachedCards({ board, host }: { board: BoardView; host: Instanc
 }
 
 /**
- * An attached card opened large to read (`CardZoom`), with what the players do to it by hand
- * under it (`CardAdjustments`); shared by the fan and the slips on the location's card in the
+ * An attached card opened large to read (`CardZoom`), with its reminders (`CardReminders`) and
+ * what the players do to it by hand under it (`CardAdjustments`); shared by the fan and the slips on the location's card in the
  * phone's location mode (`InteractiveLocationCard`).
  */
 export function AttachedCardZoom({
@@ -85,6 +86,7 @@ export function AttachedCardZoom({
   const { t } = useTranslation();
   return (
     <CardZoom card={card} onClose={onClose}>
+      <CardReminders board={board} cardId={card.id} />
       <footer>
         <ActionGroup title={t('cardActions.adjust')}>
           <CardAdjustments board={board} card={card} onDone={onClose} />

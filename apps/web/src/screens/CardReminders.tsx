@@ -1,0 +1,38 @@
+import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
+import { removeReminder, type BoardView, type InstanceId } from '@arkham/engine';
+import { cardText, plainCardText } from '../catalog/cardText';
+import { usePlay } from './PlayContext';
+
+/**
+ * The reminders on the card `cardId` (`BoardView.remindersOn`, MH.4c) on its page: each its words,
+ * drawn as card text, and how long it lasts, with a button that removes it (a performed
+ * `RemoveReminder`) once the players are done with it before it ends. Nothing while there is none.
+ */
+export function CardReminders({ board, cardId }: { board: BoardView; cardId: InstanceId }) {
+  const { t } = useTranslation();
+  const { actions, busy } = usePlay();
+  const titleId = useId();
+  const reminders = board.remindersOn({ card: cardId });
+  if (reminders.length === 0) return null;
+  return (
+    <section aria-labelledby={titleId} data-part="reminders">
+      <h3 id={titleId}>{t('reminders.heading')}</h3>
+      <ul>
+        {reminders.map(({ id, text, ends }) => (
+          <li key={id}>
+            <p>{cardText(text)}</p>
+            <p>{t(`reminders.ends.${ends}`)}</p>
+            <button
+              type="button"
+              data-icon="delete"
+              aria-label={t('reminders.remove', { text: plainCardText(text) })}
+              disabled={busy}
+              onClick={() => void actions.perform(removeReminder(id))}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
