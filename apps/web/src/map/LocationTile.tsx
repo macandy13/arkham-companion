@@ -98,7 +98,7 @@ export function LocationTile({
   investigators,
   turnOrder,
   attached,
-  reminders = [],
+  reminders,
   slipActions,
   dragOf,
   onOpen,
@@ -111,7 +111,7 @@ export function LocationTile({
   /** The cards attached to the location (`BoardView.cardsIn`), each named on a slip. */
   attached: readonly CardFaceView[];
   /** The reminders on the location (`BoardView.remindersOn`), each a slip above the cards' (MH.4d). */
-  reminders?: readonly WordedReminder[];
+  reminders: readonly WordedReminder[];
   /** What a tap on a slip does where the tile is the location's card (`AttachedSlips`). */
   slipActions?: SlipActions;
   enemies: readonly MapEnemyView[];
@@ -477,10 +477,14 @@ export interface SlipActions {
  * The cards attached to the location, one slip each stacked up from the tile's foot, the first at
  * the bottom: a bar in the card type's colour, the card's name and a chip for each thing it changes
  * on the location (`HostChanges`), so the players see what lies on the location and what it does
- * without opening it. Above them a slip per reminder on the location, its words in plain text
- * (MH.4d: "Flooded"), which the location's page lists and removes (`CardReminders`). On the map a tap on the tile opens its details; in the phone's
- * location mode, with `actions`, each slip is a button that opens its card, and a + after the last
- * one attaches a card, so that view needs no fan below the card.
+ * without opening it.
+ *
+ * Above them lies a slip per reminder on the location, its words in plain text after a brass bar
+ * (MH.4d: "Flooded"), which the location's page lists and removes (`CardReminders`).
+ *
+ * On the map a tap on the tile opens its details; in the phone's location mode, with `actions`,
+ * each card's slip is a button that opens its card, and a + after the last one attaches a card, so
+ * that view needs no fan below the card.
  */
 function AttachedSlips({
   cards,
