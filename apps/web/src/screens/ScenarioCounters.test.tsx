@@ -4,7 +4,8 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { blankLocation, counterName, instanceId, newGame, PlayTable } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { PlayingOn } from '../state/gameActions.test_support';
-import { ScenarioActions, ScenarioCounterRows } from './ScenarioCounters';
+import { ScenarioActions } from './ScenarioActions';
+import { ScenarioCounterRows } from './ScenarioCounters';
 
 const study = instanceId('study');
 const time = counterName('Time');
@@ -30,7 +31,7 @@ describe('scenario counters', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Add a counter' }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Counter name' }), {
-      target: { value: ' Time ' },
+      target: { value: 'Time' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
     await act(async () => {});

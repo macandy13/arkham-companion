@@ -4,7 +4,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { blankLocation, instanceId, investigatorId, newGame, PlayTable } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { PlayingOn } from '../state/gameActions.test_support';
-import { ScenarioActions } from './ScenarioCounters';
+import { ScenarioActions } from './ScenarioActions';
 
 const study = instanceId('study');
 

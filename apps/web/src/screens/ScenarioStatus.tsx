@@ -14,7 +14,8 @@ import { cardText } from '../catalog/cardText';
 import type { OpenGame } from '../state/appStore';
 import { CardDialog } from './CardDialog';
 import { ScenarioFace } from './ScenarioFace';
-import { ScenarioActions, ScenarioCounterRows } from './ScenarioCounters';
+import { ScenarioActions } from './ScenarioActions';
+import { ScenarioCounterRows } from './ScenarioCounters';
 
 /**
  * What the card catalog has for the side of the scenario reference card a game plays with
