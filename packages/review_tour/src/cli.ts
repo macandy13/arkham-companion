@@ -6,22 +6,27 @@
  * page's summary ("4 stops · 1 question · …") as its last line.
  *
  *   node cli.ts --body <file> --title <PR title> --pr <number> --repo <owner/name>
- *     --base <sha> --head <sha> --out <dir>
+ *     --base <sha> --head <sha> --out <dir> [--published <dir>]
+ *
+ * `--published` is the page's folder as gh-pages holds it, whose `spotlight/` the preview
+ * workflow fills with the PR's spotlight pictures (`readSpotlight`).
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { cutStopLines, parseDiff, type FileDiff } from './diff_lines.ts';
 import { GOLDEN_DIR, pictureVariants } from './pictures.ts';
 import {
   renderPage,
+  type PageInput,
   tourSummary,
   type StopCode,
   type StopContent,
   type StopPicture,
 } from './render.ts';
+import { readSpotlight, SPOTLIGHT_DIR } from './spotlight.ts';
 import { parseTour, type CodeRef, type TourStop } from './tour.ts';
 
 const required = { type: 'string', default: '' } as const;
@@ -34,6 +39,7 @@ const { values } = parseArgs({
     base: required,
     head: required,
     out: required,
+    published: { type: 'string' },
   },
 });
 const missing = Object.entries(values).filter(([, value]) => value === '');
@@ -117,11 +123,30 @@ const onTour = stops
   .flatMap((stop) => stop.code.flatMap((code) => code.lines))
   .filter((line) => line.kind === 'added' || line.kind === 'removed').length;
 
+/**
+ * Absent without a spotlight folder or when the PR leaves the app alone (the preview takes no
+ * pictures then, and an older push's may still lie there); pending while the folder holds an
+ * earlier push's pictures. The file was written by the PR's own code, so a malformed one leaves
+ * the section out instead of failing the page.
+ */
+function spotlight(): PageInput['spotlight'] {
+  const file = values.published && join(values.published, SPOTLIGHT_DIR, 'behaviours.json');
+  if (!file || !existsSync(file)) return undefined;
+  if (git('diff', '--name-only', base, head, '--', 'apps/web').trim() === '') return undefined;
+  try {
+    return readSpotlight(JSON.parse(readFileSync(file, 'utf8')), head) ?? 'pending';
+  } catch (error) {
+    console.warn('The spotlight pictures are left out:', error);
+    return undefined;
+  }
+}
+
 const page = {
   pr: { number: Number(values.pr), title: values.title, url: prUrl, headSha: head },
   tour,
   stops,
   evidence: tour.evidence.map((item) => pictureContent(item.picture)),
+  spotlight: spotlight(),
   changedLines: { all: allChanged, onTour },
 };
 mkdirSync(values.out, { recursive: true });

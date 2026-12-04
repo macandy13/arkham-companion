@@ -8,10 +8,17 @@ name: Review tour
 # a description without a block removes page and comment, a malformed block fails the check with
 # the reason. The page is removed when the PR closes. Code in packages/review_tour; see
 # docs/automation.md, "Review tour". PRs from forks are skipped (no write token).
+# It also runs once the PR preview is done, whose spotlight job puts the pictures of the PR's
+# changed behaviours in the page's spotlight/ folder ("Spotlight pictures"); that run reads the
+# PR from the API, as the event names only the workflow run. A cancelled preview (a newer push
+# started) is left out, so it can't cancel the newer push's page build.
 
 on:
   pull_request:
     types: [opened, reopened, edited, synchronize, closed]
+  workflow_run:
+    workflows: [PR preview]
+    types: [completed]
 
 permissions:
   contents: write
@@ -23,59 +30,95 @@ defaults:
     shell: bash
 
 concurrency:
-  group: review-tour-${{ github.event.number }}
+  group: review-tour-${{ github.event.number || github.event.workflow_run.pull_requests[0].number }}
   cancel-in-progress: true
 
 jobs:
   page:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.conclusion != 'cancelled'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+      && github.event.workflow_run.pull_requests[0].number != '')
     runs-on: ubuntu-latest
     env:
-      PR: ${{ github.event.number }}
-      DIR: review-tour/pr-${{ github.event.number }}
+      PR: ${{ github.event.number || github.event.workflow_run.pull_requests[0].number }}
+      DIR: review-tour/pr-${{ github.event.number || github.event.workflow_run.pull_requests[0].number }}
     steps:
+      # The PR as it is now, for both events. A run after the preview leaves the page alone when
+      # the PR has moved on to another push or closed meanwhile.
+      - id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_HEAD: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$RUNNER_TEMP/pr.json"
+          jq -r '.body // ""' "$RUNNER_TEMP/pr.json" > "$RUNNER_TEMP/body.md"
+          {
+            echo "title=$(jq -r .title "$RUNNER_TEMP/pr.json")"
+            echo "base=$(jq -r .base.sha "$RUNNER_TEMP/pr.json")"
+            echo "base_ref=$(jq -r .base.ref "$RUNNER_TEMP/pr.json")"
+            echo "head=$(jq -r .head.sha "$RUNNER_TEMP/pr.json")"
+          } >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = workflow_run ] && { [ "$(jq -r .state "$RUNNER_TEMP/pr.json")" != open ] || [ "$(jq -r .head.sha "$RUNNER_TEMP/pr.json")" != "$RUN_HEAD" ]; }; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       # Full history: the page diffs the head against its merge base with the base branch.
-      - uses: actions/checkout@v7
+      - if: steps.pr.outputs.skip != 'true'
+        uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ steps.pr.outputs.head }}
           fetch-depth: ${{ github.event.action == 'closed' && 1 || 0 }}
-      - if: github.event.action != 'closed'
+      - if: steps.pr.outputs.skip != 'true' && github.event.action != 'closed'
         uses: actions/setup-node@v7
         with:
           node-version: 22
+      # The page's folder on gh-pages, which holds the spotlight pictures the preview published.
+      - if: steps.pr.outputs.skip != 'true'
+        run: |
+          git fetch --depth=1 origin gh-pages
+          git worktree add --detach "$RUNNER_TEMP/pages" FETCH_HEAD
       # The description is read fresh: the event's copy may predate a later edit. The CLI runs
       # from the base branch's tip, so a branch made before the review tour existed still gets a
       # page without merging main in; the event's base commit is no good for that, as it is the
       # base when the head was last pushed. A PR that changes the CLI shows its own renderer once
       # merged.
       - id: build
-        if: github.event.action != 'closed'
+        if: steps.pr.outputs.skip != 'true' && github.event.action != 'closed'
         env:
-          GH_TOKEN: ${{ github.token }}
-          TITLE: ${{ github.event.pull_request.title }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          BASE_REF: ${{ github.event.pull_request.base.ref }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
+          TITLE: ${{ steps.pr.outputs.title }}
+          BASE: ${{ steps.pr.outputs.base }}
+          BASE_REF: ${{ steps.pr.outputs.base_ref }}
+          HEAD: ${{ steps.pr.outputs.head }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body // ""' > "$RUNNER_TEMP/body.md"
           git fetch --no-tags origin "$BASE_REF"
           git worktree add --detach "$RUNNER_TEMP/tool" FETCH_HEAD
           git fetch --no-tags origin "$BASE"
-          node "$RUNNER_TEMP/tool/packages/review_tour/src/cli.ts" --body "$RUNNER_TEMP/body.md" --title "$TITLE" \
-            --pr "$PR" --repo "$GITHUB_REPOSITORY" --base "$BASE" --head "$HEAD" --out "$RUNNER_TEMP/page" | tee "$RUNNER_TEMP/out.txt"
+          # A base branch from before an option existed has a CLI that refuses it.
+          cli="$RUNNER_TEMP/tool/packages/review_tour/src/cli.ts"
+          extra=()
+          grep -q "published:" "$cli" && extra+=(--published "$RUNNER_TEMP/pages/$DIR")
+          node "$cli" --body "$RUNNER_TEMP/body.md" --title "$TITLE" \
+            --pr "$PR" --repo "$GITHUB_REPOSITORY" --base "$BASE" --head "$HEAD" --out "$RUNNER_TEMP/page" \
+            "${extra[@]}" | tee "$RUNNER_TEMP/out.txt"
           if [ -f "$RUNNER_TEMP/page/index.html" ]; then
             echo "summary=$(tail -n 1 "$RUNNER_TEMP/out.txt")" >> "$GITHUB_OUTPUT"
           fi
-      # Pushes are retried onto the latest gh-pages, since previews and main's deploy push there too.
+      # Only the page itself is replaced, since the preview's spotlight/ folder sits next to it;
+      # a closed PR or a description without a block removes the whole folder. Pushes are retried
+      # onto the latest gh-pages, since previews and main's deploy push there too.
       - name: Publish to gh-pages
+        if: steps.pr.outputs.skip != 'true'
         run: |
-          git fetch --depth=1 origin gh-pages
-          git worktree add --detach "$RUNNER_TEMP/pages" FETCH_HEAD
           cd "$RUNNER_TEMP/pages"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          rm -rf "$DIR"
-          if [ -f "$RUNNER_TEMP/page/index.html" ]; then mkdir -p "$DIR" && cp "$RUNNER_TEMP/page/index.html" "$DIR/"; fi
+          if [ -f "$RUNNER_TEMP/page/index.html" ]; then
+            mkdir -p "$DIR" && cp "$RUNNER_TEMP/page/index.html" "$DIR/"
+          else
+            rm -rf "$DIR"
+          fi
           git add -A
           if git diff --cached --quiet; then exit 0; fi
           git commit -q -m "Review tour for #$PR"
@@ -90,19 +133,22 @@ jobs:
         uses: marocchino/sticky-pull-request-comment@v3
         with:
           header: review-tour
+          number: ${{ env.PR }}
           message: |
             **[Review tour →](https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/${{ env.DIR }}/)** · ${{ steps.build.outputs.summary }}
 
-            <sub>Built from the description's review-tour block at ${{ github.event.pull_request.head.sha }}. The link works once Pages has deployed, a minute or two after a push.</sub>
-      - if: steps.build.outputs.summary == ''
+            <sub>Built from the description's review-tour block at ${{ steps.pr.outputs.head }}. The link works once Pages has deployed, a minute or two after a push.</sub>
+      - if: steps.pr.outputs.skip != 'true' && steps.build.outputs.summary == ''
         uses: marocchino/sticky-pull-request-comment@v3
         with:
           header: review-tour
+          number: ${{ env.PR }}
           delete: true
       # The old page stays up, so the comment says it is out of date and where the reason is.
       - if: failure() && steps.build.outcome == 'failure'
         uses: marocchino/sticky-pull-request-comment@v3
         with:
           header: review-tour
+          number: ${{ env.PR }}
           message: |
             **Review tour not updated:** the description's review-tour block is invalid. The reason is in the [check's log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).

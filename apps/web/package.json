@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p scripts",
     "e2e": "playwright test --project=accessibility --project=flow-picture --project=screenshot --project=screenshot-phone",
     "playtest": "tsx src/playtest/cli.ts",
+    "e2e:spotlight": "playwright test --project=spotlight --project=spotlight-phone --workers=100% --retries=0 --reporter=dot",
     "e2e:screencast": "PLAYWRIGHT_JSON_OUTPUT_FILE=screencasts/recording.json playwright test --project=screencast --reporter=list,json"
   },
   "dependencies": {

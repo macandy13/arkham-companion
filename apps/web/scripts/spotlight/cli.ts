@@ -7,14 +7,16 @@
  *   node scripts/spotlight/cli.ts replay <dir>            writes <dir>/replay.json, the steps to
  *                                                         photograph on the base; prints a --grep
  *                                                         pattern for their tests
- *   node scripts/spotlight/cli.ts behaviours <dir> <base-dir>
- *                                                         the behaviours with their pictures, as JSON
+ *   node scripts/spotlight/cli.ts publish <dir> <base-dir> <head-sha> <out-dir>
+ *                                                         copies each behaviour's pictures to
+ *                                                         <out-dir> with behaviours.json, which the
+ *                                                         review page reads
  *
  * <dir> holds the pictures and records of the PR's run of every test on the tablet and the phone,
  * <base-dir> those of the base branch's replay.
  */
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 // The file itself, not `@arkham/util` (see spotlight.ts).
 import { escapeRegExp } from '../../../../packages/util/src/string.ts';
@@ -69,6 +71,30 @@ function replay(dir: string): string {
   return titles.map((title) => escapeRegExp(title)).join('|');
 }
 
+/**
+ * The pictures under `after-` and `before-` names, since the PR's run and the base's name the
+ * same test and step alike, and `behaviours.json` with the head commit, so the review page shows
+ * them only for the push they were taken of.
+ */
+function publish(dir: string, baseDir: string, head: string, out: string): void {
+  mkdirSync(out, { recursive: true });
+  const copy = (from: string, prefix: string) => (name: string | undefined) => {
+    if (name === undefined) return undefined;
+    copyFileSync(join(from, name), join(out, `${prefix}-${name}`));
+    return `${prefix}-${name}`;
+  };
+  const [after, before] = [copy(dir, 'after'), copy(baseDir, 'before')];
+  const published = behaviours(picks(dir), records(dir), records(baseDir)).map((behaviour) => ({
+    ...behaviour,
+    tablet: { before: before(behaviour.tablet.before), after: after(behaviour.tablet.after) },
+    phone: { before: before(behaviour.phone.before), after: after(behaviour.phone.after) },
+  }));
+  writeFileSync(
+    join(out, 'behaviours.json'),
+    JSON.stringify({ head, behaviours: published }, null, 2),
+  );
+}
+
 switch (command) {
   case 'texts':
     console.log(JSON.stringify(texts(args[0] ?? 'HEAD^1', args[1] ?? 'HEAD'), null, 2));
@@ -79,9 +105,9 @@ switch (command) {
   case 'replay':
     console.log(replay(args[0] ?? '.'));
     break;
-  case 'behaviours': {
-    const [dir = '.', baseDir = '.'] = args;
-    console.log(JSON.stringify(behaviours(picks(dir), records(dir), records(baseDir)), null, 2));
+  case 'publish': {
+    const [dir = '.', baseDir = '.', head = '', out = 'spotlight'] = args;
+    publish(dir, baseDir, head, out);
     break;
   }
   default:
