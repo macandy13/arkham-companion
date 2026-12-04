@@ -345,6 +345,8 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
       });
     case 'SurgeGained':
       return t('log.surge', { card: names.card(event.cardId) });
+    case 'CardBlanked':
+      return t('log.blanked', { card: names.card(event.cardId) });
     case 'ReminderAdded': {
       const { on, text = '', blank } = event.reminder;
       if (blank && typeof on !== 'string' && 'card' in on)

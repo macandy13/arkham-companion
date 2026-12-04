@@ -8,6 +8,7 @@ import {
   withoutRemindersOnCardOutOfPlay,
   withReminderAdded,
   withReminderRemoved,
+  nextReminderId,
 } from './reminders';
 import type {
   CardFlipped,
@@ -233,6 +234,11 @@ export function apply(state: GameState, event: Event): GameState {
       return { ...state, meta: withReminderAdded(state.meta, event.reminder) };
     case 'ReminderRemoved':
       return { ...state, meta: withReminderRemoved(state.meta, event.reminderId) };
+    case 'CardBlanked': {
+      const on = { card: event.cardId };
+      const blank = { id: nextReminderId(state), on, blank: true as const, ends: event.until };
+      return { ...state, meta: withReminderAdded(state.meta, blank) };
+    }
     case 'TurnStarted':
       return {
         ...state,

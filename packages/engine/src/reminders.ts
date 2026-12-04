@@ -153,13 +153,14 @@ export function handleAddReminder(state: GameState, cmd: AddReminder): ReminderA
 }
 
 /** The ID of the next reminder, numbered after all those ever added (`GameMeta.remindersAdded`). */
-function nextReminderId(state: GameState): ReminderId {
+export function nextReminderId(state: GameState): ReminderId {
   return reminderId(`reminder_${(state.meta.remindersAdded ?? 0) + 1}`);
 }
 
 /**
  * `BlankCard`: a blank reminder on a card in play until the turn ends; nothing for a card already
- * blank. Outside a turn it lasts until the phase ends, as before reminders (`ENDS_WITH`).
+ * blank. Unlike `AddReminder` it takes no turn in progress: played between turns it lasts until
+ * the next turn or the phase ends (`ENDS_WITH`), as blanks did before they were reminders.
  */
 export function handleBlankCard(state: GameState, cmd: BlankCard): ReminderAdded[] {
   const card = requireCard(state.cards, cmd.cardId);
