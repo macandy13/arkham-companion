@@ -152,6 +152,17 @@
   text-transform: uppercase;
 }
 
+/*
+ * The chosen card's buttons (its random pick, its draws and CardMoves) are small pills, like the
+ * other details windows' actions, so the many places a card can go fit a few rows.
+ */
+#board dialog[data-dialog='encounter'] > article > section button,
+#board #notices menu button {
+  min-height: var(--button-compact);
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-note);
+}
+
 /* The places a card can be put (CardMoves): a wrapping row of buttons under its row. */
 #board :is(dialog[data-dialog='encounter'], #notices) menu {
   display: flex;
