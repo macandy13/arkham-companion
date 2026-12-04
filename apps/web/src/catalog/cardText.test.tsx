@@ -104,6 +104,7 @@ describe('plainCardText', () => {
     { text: 'No [[Ghoul]] enters', plain: 'No Ghoul enters' },
     { text: '<b>Forced</b> – take 1 damage.', plain: 'Forced – take 1 damage.' },
     { text: '[action]: Investigate.', plain: '[action]: Investigate.' },
+    { text: '<<b>script>x', plain: 'scriptx' },
   ])('reads "$text" as "$plain"', ({ text, plain }) => {
     expect(plainCardText(text)).toBe(plain);
   });

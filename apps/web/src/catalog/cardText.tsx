@@ -58,10 +58,15 @@ export function cardText(text: string): ReactNode[] {
 
 /**
  * Card text in ArkhamDB markup as plain words, for a name read out or a log line: the traits
- * without their double brackets, the tags dropped; a symbol stays named in its brackets.
+ * without their double brackets, the tags dropped; a symbol stays named in its brackets. Any angle
+ * bracket left over (tags nested into each other, `<<b>i>`) goes too, so no tag survives the
+ * stripping, though the words only ever reach the page as text.
  */
 export function plainCardText(text: string): string {
-  return text.replace(/\[\[([^\]]+)\]\]/g, '$1').replace(/<\/?[a-z]+>/g, '');
+  return text
+    .replace(/\[\[([^\]]+)\]\]/g, '$1')
+    .replace(/<\/?[a-z]+>/g, '')
+    .replace(/[<>]/g, '');
 }
 
 /**
