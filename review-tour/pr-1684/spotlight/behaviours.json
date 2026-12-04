@@ -1,0 +1,57 @@
+{
+  "head": "044b0c6493e9893f9b27c35c438bd42d9dfc1a8e",
+  "behaviours": [
+    {
+      "texts": [
+        "Add a counter",
+        "Counter"
+      ],
+      "test": "game_screen.spec.ts › A Time counter added on the scenario card and raised to 1 in its bubble",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-54345db778548dca74bd-0-5.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-cdd8cf06f72ca0977b84-0-6.png"
+      }
+    },
+    {
+      "texts": [
+        "Counter name",
+        "Add"
+      ],
+      "test": "game_screen.spec.ts › A Time counter added on the scenario card and raised to 1 in its bubble",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-54345db778548dca74bd-0-6.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-cdd8cf06f72ca0977b84-0-7.png"
+      }
+    },
+    {
+      "texts": [
+        "{{name}}: {{value}}, change",
+        "Remove {{name}}"
+      ],
+      "test": "game_screen.spec.ts › A Time counter added on the scenario card and raised to 1 in its bubble",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-54345db778548dca74bd-0-8.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-cdd8cf06f72ca0977b84-0-9.png"
+      }
+    },
+    {
+      "texts": [
+        "Lower {{name}} by 1",
+        "Raise {{name}} by 1"
+      ],
+      "test": "game_screen.spec.ts › A Time counter added on the scenario card and raised to 1 in its bubble",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-54345db778548dca74bd-0-9.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-cdd8cf06f72ca0977b84-0-10.png"
+      }
+    }
+  ]
+}
