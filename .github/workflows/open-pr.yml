@@ -84,5 +84,5 @@ jobs:
           fi
           printf '%s' "$body" > "$RUNNER_TEMP/body.md"
           url=$(gh pr create --repo "$REPO" --head "$BRANCH" --base "$BASE" --title "$TITLE" \
-            --body-file "$RUNNER_TEMP/body.md" --assignee "$OWNER" --reviewer "$OWNER" "${args[@]}")
+            --body-file "$RUNNER_TEMP/body.md" --assignee "$OWNER" "${args[@]}")
           echo "Opened $url" >> "$GITHUB_STEP_SUMMARY"
