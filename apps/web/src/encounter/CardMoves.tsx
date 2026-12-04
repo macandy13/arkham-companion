@@ -8,14 +8,14 @@ import { useDestinationName, useMoveTo } from '../screens/MoveToAction';
 const ON_MAP: ReadonlySet<CardPlaceView['kind']> = new Set(['atLocation', 'engaged']);
 
 /**
- * A button per place an encounter card in a pile or the drawn-cards notice can go, for the
- * players to put it where a revelation the engine left to them says: the same places as a card's
- * Move to… menu (`cardDestinations`, MH.2), each a card effect (`useMoveTo`). An enemy not on the
- * map comes first with Spawn, and a location not on the map with Put into play; these and a
+ * A button per place a card in the drawn-cards notice can go, for the players to put it where a
+ * revelation the engine left to them says: the same places as a card's Move to… menu
+ * (`cardDestinations`, MH.2), each a card effect (`useMoveTo`). An enemy off the map comes first
+ * with Spawn, and a location off the map with Put into play (`putsIntoPlay`); these and a
  * treachery's Attach to a location hand the card to `onPutIntoPlay`, for the players to tap the
  * location where the engine spawns and engages the enemy by the rules, the free place where the
- * location goes, or the location the treachery is attached to. A pile shows the list open rather
- * than as a split pill, since there it is the content.
+ * location goes, or the location the treachery is attached to. The notice lists them open under
+ * the card's line; a pile's chosen card shows them as an action row instead (`PileCardActions`).
  * Nothing is tapped while a step is queued (`usePlay().busy`).
  */
 export function CardMoves({
@@ -32,14 +32,13 @@ export function CardMoves({
   const face = board.cardFace(card.id);
   const nameOf = useDestinationName(board, face);
   const moveTo = useMoveTo(face);
-  const spawns = card.type === 'enemy' && !ON_MAP.has(board.placeOf(card.id).kind);
-  const offMap = card.type === 'location' && !board.locations.some(({ id }) => id === card.id);
+  const putting = putsIntoPlay(board, card);
   return (
     <menu aria-label={t('encounter.move.label', { card: card.name })}>
-      {(spawns || offMap) && (
+      {putting && (
         <li>
           <button type="button" disabled={busy} onClick={() => onPutIntoPlay(card)}>
-            {t(spawns ? 'encounter.move.spawn' : 'encounter.move.putIntoPlay')}
+            {t(`encounter.move.${putting}`)}
           </button>
         </li>
       )}
@@ -58,4 +57,18 @@ export function CardMoves({
       ))}
     </menu>
   );
+}
+
+/**
+ * How `card` comes onto the map, if it is off it: an enemy spawns, a location is put into play;
+ * undefined for a card on the map or of another type, which moves like any card.
+ */
+export function putsIntoPlay(
+  board: BoardView,
+  card: EncounterCardView,
+): 'spawn' | 'putIntoPlay' | undefined {
+  if (card.type === 'enemy' && !ON_MAP.has(board.placeOf(card.id).kind)) return 'spawn';
+  if (card.type === 'location' && !board.locations.some(({ id }) => id === card.id))
+    return 'putIntoPlay';
+  return undefined;
 }

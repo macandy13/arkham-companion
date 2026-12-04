@@ -114,11 +114,9 @@ test('move Dissonant Voices from the discard pile into Roland Banks’ threat ar
   });
 
   await test.step('Put Dissonant Voices, the top card, into Roland Banks’ threat area', async () => {
-    await page
-      .getByRole('dialog', { name: 'Discard pile (1)' })
-      .getByRole('region', { name: 'Dissonant Voices' })
-      .getByRole('button', { name: "Into Roland Banks's threat area" })
-      .click();
+    const pile = page.getByRole('dialog', { name: 'Discard pile (1)' });
+    await pile.getByRole('button', { name: 'Move Dissonant Voices to…' }).click();
+    await pile.getByRole('button', { name: "Into Roland Banks's threat area" }).click();
   });
 
   await test.step('Roland Banks’ threat area holds it, and the discard pile is empty', async () => {
@@ -136,7 +134,8 @@ test('move Dissonant Voices from the discard pile into Roland Banks’ threat ar
 });
 
 // Journey: a card tells the players to attach a treachery to a location the app leaves to them –
-// open the discard pile, tap Attach to a location on Dissonant Voices, then tap the Hallway.
+// open the discard pile, pick Attach to a location in Dissonant Voices' Move menu, then tap the
+// Hallway.
 test('attach Dissonant Voices from the discard pile to the Hallway', async ({ page }) => {
   const hallway = page
     .getByRole('figure', { name: 'House' })
@@ -149,12 +148,10 @@ test('attach Dissonant Voices from the discard pile to the Hallway', async ({ pa
       .click();
   });
 
-  await test.step('Tap Attach to a location: the map asks for the location', async () => {
-    await page
-      .getByRole('dialog', { name: 'Discard pile (1)' })
-      .getByRole('region', { name: 'Dissonant Voices' })
-      .getByRole('button', { name: 'Attach to a location' })
-      .click();
+  await test.step('Pick Attach to a location: the map asks for the location', async () => {
+    const pile = page.getByRole('dialog', { name: 'Discard pile (1)' });
+    await pile.getByRole('button', { name: 'Move Dissonant Voices to…' }).click();
+    await pile.getByRole('button', { name: 'Attach to a location' }).click();
     await expect(page.getByRole('status', { name: 'Choose a location to attach to' })).toHaveText(
       /Tap the location Dissonant Voices is attached to/,
     );

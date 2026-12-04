@@ -219,6 +219,7 @@ describe('EncounterPiles', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /^Encounter discard pile, 1 card/ }));
+    fireEvent.click(screen.getByRole('button', { name: `Move ${card.name} to…` }));
 
     const putIntoPlay = ['Spawn', 'Put into play', 'Attach to a location'].filter(
       (name) => screen.queryByRole('button', { name }) !== null,
@@ -271,6 +272,7 @@ describe('EncounterPiles', () => {
       }),
     );
 
+    fireEvent.click(screen.getByRole('button', { name: 'Move Rotting Remains to…' }));
     fireEvent.click(screen.getByRole('button', { name: 'Attach to a location' }));
 
     expect(attaching).toEqual(['Rotting Remains']);
@@ -294,9 +296,9 @@ describe('EncounterPiles', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Encounter discard pile, 1 card, Frozen in Fear on top' }),
     );
-    const frozenInFear = within(screen.getByRole('region', { name: 'Frozen in Fear' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move Frozen in Fear to…' }));
 
-    fireEvent.click(frozenInFear.getByRole('button', { name: "Into Alder's threat area" }));
+    fireEvent.click(screen.getByRole('button', { name: "Into Alder's threat area" }));
 
     await waitFor(() =>
       expect(table.board.investigator(alder).threatArea).toEqual(['Frozen in Fear']),
@@ -332,11 +334,9 @@ describe('EncounterPiles', () => {
         }),
       );
 
-      fireEvent.click(
-        within(screen.getByRole('region', { name: 'Frozen in Fear' })).getByRole('button', {
-          name: button,
-        }),
-      );
+      fireEvent.click(screen.getByRole('button', { name: 'Move Frozen in Fear to…' }));
+
+      fireEvent.click(screen.getByRole('button', { name: button }));
 
       await waitFor(() => expect(table.board.placeOf(frozenInFear)).toEqual(place));
     },
@@ -531,11 +531,7 @@ describe('HeaderPile', () => {
       const dialog = searchDeck(table);
       fireEvent.click(dialog.getByRole('button', { name: 'Rotting Remains' }));
 
-      fireEvent.click(
-        within(dialog.getByRole('list', { name: 'Draw Rotting Remains' })).getByRole('button', {
-          name: 'Draw for Alder',
-        }),
-      );
+      fireEvent.click(dialog.getByRole('button', { name: 'Draw for Alder' }));
       await act(async () => {});
 
       expect(table.board.encounter.deck.map((card) => card.name)).toEqual(['Ancient Evils']);
@@ -568,6 +564,7 @@ describe('HeaderPile', () => {
       fireEvent.click(screen.getByRole('button', { name: '2 cards left in the encounter deck' }));
       fireEvent.click(screen.getByRole('button', { name: 'Search the deck' }));
       fireEvent.click(screen.getByRole('button', { name: 'Rotting Remains' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Move Rotting Remains to…' }));
 
       fireEvent.click(screen.getByRole('button', { name: 'Attach to a location' }));
       await act(async () => {});
@@ -613,11 +610,7 @@ describe('HeaderPile', () => {
     );
     const dialog = within(screen.getByRole('dialog'));
 
-    fireEvent.click(
-      within(dialog.getByRole('list', { name: 'Draw Rotting Remains' })).getByRole('button', {
-        name: 'Draw for Alder',
-      }),
-    );
+    fireEvent.click(dialog.getByRole('button', { name: 'Draw for Alder' }));
     await act(async () => {});
 
     expect(table.board.encounter.deck.map((card) => card.name)).toEqual(['Ancient Evils']);
