@@ -70,6 +70,21 @@ describe('RecordCampaignStory', () => {
     });
   });
 
+  it.each([
+    { what: 'a line with no words', key: 'byHand:' },
+    { what: 'a line with spaces around its words', key: 'byHand: Lita joined us ' },
+  ])('refuses $what', ({ key }) => {
+    const { context, state } = inCampaign.start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'RecordCampaignStory',
+        key,
+        value: { kind: 'flag', value: true },
+      }),
+    ).toEqual({ code: 'invalidStoryRecord', key });
+  });
+
   it('refuses writing Doubt 1 again', () => {
     const { context, state } = inCampaign.start();
 

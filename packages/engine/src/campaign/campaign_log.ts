@@ -158,23 +158,16 @@ export function handWrittenRecords(log: CampaignLog): HandWrittenRecord[] {
 
 /** Whether `a` and `b` say the same, entry by entry for a list. */
 export function sameStoryValue(a: StoryValue | undefined, b: StoryValue): boolean {
-  if (a?.kind !== b.kind) return false;
-  switch (b.kind) {
-    case 'flag':
-    case 'count':
-      return (a as typeof b).value === b.value;
-    case 'list':
-      return shallowEqual((a as typeof b).entries, b.entries);
-    case 'crossableList': {
-      const entries = (a as typeof b).entries;
-      return (
-        entries.length === b.entries.length &&
-        entries.every((entry, index) => shallowEqual(entry, b.entries[index]!))
-      );
-    }
-    default:
-      return assertNever(b);
-  }
+  if (a === undefined) return false;
+  if ((a.kind === 'flag' && b.kind === 'flag') || (a.kind === 'count' && b.kind === 'count'))
+    return a.value === b.value;
+  if (a.kind === 'list' && b.kind === 'list') return shallowEqual(a.entries, b.entries);
+  if (a.kind === 'crossableList' && b.kind === 'crossableList')
+    return (
+      a.entries.length === b.entries.length &&
+      a.entries.every((entry, index) => shallowEqual(entry, b.entries[index]!))
+    );
+  return false;
 }
 
 /** The kinds of `StoryValue`; a record keeps its kind once written. */
