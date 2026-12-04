@@ -1,3 +1,4 @@
+import { handWrittenRecords, type HandWrittenRecord } from './campaign/campaign_log';
 import { resolutionIds } from './campaign/resolution';
 import { poolTokensLeft, type PoolToken } from './chaos_bag';
 import { assertNever, listIfAny, recordIfAny, unique } from '@arkham/util';
@@ -1098,6 +1099,15 @@ export class BoardView {
    */
   get scenarioCounters(): readonly ScenarioCounter[] {
     return this.state.counters ?? [];
+  }
+
+  /**
+   * The lines and tallies the players wrote in the campaign log themselves (MH.7e,
+   * `handWrittenRecords`), as the game's copy of the log holds them now; undefined in a standalone
+   * game, which keeps no log.
+   */
+  get handWrittenRecords(): readonly HandWrittenRecord[] | undefined {
+    return this.state.campaign && handWrittenRecords(this.state.campaign);
   }
 
   /**

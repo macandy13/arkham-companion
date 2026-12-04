@@ -1,4 +1,4 @@
-import { assertNever } from '@arkham/util';
+import { assertNever, shallowEqual } from '@arkham/util';
 import {
   type CardCode,
   campaignDefinitionId,
@@ -119,6 +119,62 @@ export function sameOutcome(a: ScenarioOutcome, b: ScenarioOutcome): boolean {
 export interface PlayedScenario {
   readonly scenarioId: ScenarioId;
   readonly outcome: ScenarioOutcome;
+}
+
+/**
+ * What starts the key of a story record the players wrote themselves (MH.7e): a card's "record in
+ * your campaign log" or a tally such as Doubt, for a campaign whose own records the app doesn't know yet. The
+ * prefix keeps such a record apart from the campaign's own keys, which setup and resolutions read.
+ */
+const HAND_WRITTEN = 'byHand:';
+
+/** The story record key of the players' own line or tally `text` (trimmed). */
+export function handWrittenRecord(text: string): string {
+  return `${HAND_WRITTEN}${text.trim()}`;
+}
+
+/** The players' words of a hand-written record `key`, or undefined for the campaign's own records. */
+export function handWrittenText(key: string): string | undefined {
+  return key.startsWith(HAND_WRITTEN) ? key.slice(HAND_WRITTEN.length) : undefined;
+}
+
+/**
+ * A record the players wrote themselves (`handWrittenRecord`): its key, their words and its value,
+ * a line while its flag is set, struck out once it is cleared, or a tally.
+ */
+export interface HandWrittenRecord {
+  readonly key: string;
+  readonly text: string;
+  readonly value: StoryValue;
+}
+
+/** The hand-written records of `log`, in the order first written. */
+export function handWrittenRecords(log: CampaignLog): HandWrittenRecord[] {
+  return Object.entries(log.story).flatMap(([key, value]) => {
+    const text = handWrittenText(key);
+    return text === undefined ? [] : [{ key, text, value }];
+  });
+}
+
+/** Whether `a` and `b` say the same, entry by entry for a list. */
+export function sameStoryValue(a: StoryValue | undefined, b: StoryValue): boolean {
+  if (a?.kind !== b.kind) return false;
+  switch (b.kind) {
+    case 'flag':
+    case 'count':
+      return (a as typeof b).value === b.value;
+    case 'list':
+      return shallowEqual((a as typeof b).entries, b.entries);
+    case 'crossableList': {
+      const entries = (a as typeof b).entries;
+      return (
+        entries.length === b.entries.length &&
+        entries.every((entry, index) => shallowEqual(entry, b.entries[index]!))
+      );
+    }
+    default:
+      return assertNever(b);
+  }
 }
 
 /** The kinds of `StoryValue`; a record keeps its kind once written. */

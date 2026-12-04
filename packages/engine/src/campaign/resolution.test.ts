@@ -122,6 +122,42 @@ describe('proposeResolution', () => {
     ]);
   });
 
+  it('proposes the Doubt the players raised during the game before the resolution’s steps', () => {
+    const doubt = campaign.handWrittenRecord('Doubt');
+    const resolutions: ScenarioResolutions = {
+      byId: {
+        [r1]: [{ kind: 'record', key: 'pastTheGate', value: { kind: 'flag', value: true } }],
+      },
+      none: [],
+    };
+    const log = makeCampaignLog({
+      investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
+    });
+    const { context, state } = table.withCampaign(log).start();
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(
+        context,
+        state,
+        { type: 'RecordCampaignStory', key: doubt, value: { kind: 'count', value: 2 } },
+        endWith(r1),
+      ),
+      resolutions,
+    );
+
+    expect(proposal).toEqual([
+      {
+        kind: 'command',
+        command: { type: 'RecordStory', key: doubt, value: { kind: 'count', value: 2 } },
+      },
+      {
+        kind: 'command',
+        command: { type: 'RecordStory', key: 'pastTheGate', value: { kind: 'flag', value: true } },
+      },
+    ]);
+  });
+
   describe('a game that put an elder thing token into the bag for the campaign and a cultist for the scenario', () => {
     const resolutions: ScenarioResolutions = {
       byId: {

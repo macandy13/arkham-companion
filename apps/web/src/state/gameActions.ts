@@ -68,6 +68,7 @@ export type PlayerEffect = Extract<
       | 'MoveTokens'
       | 'PickAtRandom'
       | 'ChangeScenarioCounter'
+      | 'RecordCampaignStory'
       | 'RemoveScenarioCounter'
       | 'PutLocationIntoPlay'
       | 'ReadyCard'

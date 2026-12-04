@@ -806,6 +806,12 @@ export interface GameState {
    * abyss), in the order they were added (`ScenarioCounterChanged`). None when absent.
    */
   counters?: readonly ScenarioCounter[];
+  /**
+   * The keys of the story records the players wrote during this game (`CampaignStoryRecorded`),
+   * in the order first written; their values are in `campaign.story`. The resolution writes them
+   * into the campaign log (`proposeResolution`). None when absent.
+   */
+  storyRecordedInGame?: readonly string[];
   pending: Decision[];
 }
 

@@ -147,8 +147,8 @@ export type ProposedChange =
   | { readonly kind: 'byHand'; readonly textKey: string };
 
 /**
- * The campaign log changes for an ended game: the steps of the resolution it
- * ended with (or of "no resolution"), then, in a campaign game, the chaos bag changes a card
+ * The campaign log changes for an ended game: the story records the players wrote during it
+ * (`storyRecordedInGame`), the steps of the resolution it ended with (or of "no resolution"), then, in a campaign game, the chaos bag changes a card
  * made for the rest of the campaign (`GameState.chaosBagChanges`), then 1 physical trauma for each
  * investigator defeated by damage, 1 mental trauma for each defeated by
  * horror, and the trauma a card effect named for its defeat (Rules
@@ -174,10 +174,24 @@ export function proposeResolution(
   if (steps === undefined) return undefined;
   const changes = steps.flatMap((step) => proposeStep(ctx, game, step));
   return withoutChangesForEliminated(game.campaign, [
+    ...storyRecordedInGame(game),
     ...changes,
     ...(game.campaign ? chaosBagCommands(game.campaign.chaosBag, game.chaosBagChanges) : []),
     ...game.investigators.flatMap(defeatTrauma),
   ]);
+}
+
+/**
+ * The story records the players wrote during `game` (`RecordCampaignStory`), as `RecordStory`
+ * commands with the values the game's copy of the log holds at its end. They come first: the
+ * resolution's own steps read that copy already, so a later step builds on them.
+ */
+function storyRecordedInGame(game: GameState): ProposedChange[] {
+  const story = game.campaign?.story ?? {};
+  return (game.storyRecordedInGame ?? []).flatMap((key) => {
+    const value = story[key];
+    return value === undefined ? [] : [command({ type: 'RecordStory', key, value })];
+  });
 }
 
 /**

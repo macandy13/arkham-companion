@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import {
+  campaign,
   tokenCounts,
   type CampaignLog,
   type CrossableEntry,
@@ -45,7 +46,10 @@ export function flagNoteKey(storyKey: string, record: string, value: boolean): s
   return `${storyKey}.${record}.${value ? 'yes' : 'no'}`;
 }
 
-/** The notes the log holds in `records`, each in the players' words. */
+/**
+ * The notes the log holds in `records`, each in the players' words, then the lines and tallies the
+ * players wrote themselves during a game (`campaign.handWrittenRecords`, MH.7e).
+ */
 function CampaignNotes({
   log,
   records,
@@ -62,11 +66,24 @@ function CampaignNotes({
     const key = flagNoteKey(storyKey, record, value.value);
     return i18n.exists(key) ? [{ record, text: t(key) }] : [];
   });
+  const handWritten = campaign.handWrittenRecords(log).flatMap(({ key, text, value }) => {
+    switch (value.kind) {
+      case 'count':
+        return [{ record: key, text: t('campaignLog.tally', { text, count: value.value }) }];
+      case 'flag':
+        return value.value ? [{ record: key, text }] : [];
+      case 'list':
+      case 'crossableList':
+        return [];
+      default:
+        return assertNever(value);
+    }
+  });
   return (
     <section id="campaign-notes" aria-labelledby="campaign-notes-title">
       <h2 id="campaign-notes-title">{t('campaignLog.notes')}</h2>
       <ul>
-        {lines.map(({ record, text }) => (
+        {[...lines, ...handWritten].map(({ record, text }) => (
           <li key={record}>{text}</li>
         ))}
       </ul>

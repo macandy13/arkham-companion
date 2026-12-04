@@ -1,4 +1,4 @@
-import type { CampaignLog, TraumaKind } from './campaign/campaign_log';
+import type { CampaignLog, StoryValue, TraumaKind } from './campaign/campaign_log';
 import type { AbilityCommand } from './abilities';
 import type { ActionPaidFor, DeckNumber, PlayerCardCommand, StageDeck } from './commands';
 import type {
@@ -48,6 +48,7 @@ export type Event =
   | DeckShuffled
   | PickedAtRandom
   | ScenarioCounterChanged
+  | CampaignStoryRecorded
   | CardMoved
   | TokensChanged
   | ChaosBagChanged
@@ -150,6 +151,13 @@ export interface PickedAtRandom {
 export type ScenarioCounterChanged = { type: 'ScenarioCounterChanged'; name: CounterName } & (
   { from?: undefined; to: number } | { from: number; to: number } | { from: number; to?: undefined }
 );
+
+/** A story record written during a campaign game. Produced by `RecordCampaignStory`. */
+export interface CampaignStoryRecorded {
+  type: 'CampaignStoryRecorded';
+  key: string;
+  value: StoryValue;
+}
 
 /** A card instance changed zone or position within its zone. */
 export interface CardMoved {

@@ -1,7 +1,7 @@
 import type { BasicAction } from './action_costs';
 import type { AbilityEffect, DifficultyChange, OpenedWindow, TimingWindow } from './abilities';
 import type { AttackKind, KeywordAttackKind } from './forced_attacks';
-import type { CampaignLog, TraumaKind } from './campaign/campaign_log';
+import type { CampaignLog, StoryValue, TraumaKind } from './campaign/campaign_log';
 import type { ScaledValue, TokenAmount, Trait } from './cards';
 import type { CardFilter } from './lookup';
 import type {
@@ -93,6 +93,7 @@ export type Command = AskedByCard &
     | BlankCard
     | PickAtRandom
     | ChangeScenarioCounter
+    | RecordCampaignStory
     | RemoveScenarioCounter
     | UseReaction
     | ResolveRevelation
@@ -1030,6 +1031,21 @@ export interface ChangeScenarioCounter {
   type: 'ChangeScenarioCounter';
   name: CounterName;
   by: number;
+}
+
+/**
+ * Writes a story record during a campaign game (a card's "record in your campaign log", a tally
+ * such as Doubt or supplies) into the game's copy of the campaign log (`GameState.campaign`), so the rest of the
+ * game reads it, and notes its key (`GameState.storyRecordedInGame`) for the resolution to write
+ * into the campaign log with its other changes (`proposeResolution`). Rejected in a standalone
+ * game (`noCampaign`), for a record the campaign log would refuse (`invalidStoryRecord`: a blank
+ * key, a count below 0, another kind than the record has) and for the value it holds already
+ * (`changesNothing`). Produces `CampaignStoryRecorded`.
+ */
+export interface RecordCampaignStory {
+  type: 'RecordCampaignStory';
+  key: string;
+  value: StoryValue;
 }
 
 /**

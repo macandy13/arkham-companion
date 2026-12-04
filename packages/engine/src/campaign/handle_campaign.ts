@@ -9,7 +9,7 @@ import type {
 } from './campaign_commands';
 import type { CampaignEvent } from './campaign_events';
 import { CAMPAIGN_PLAYER_CAUSE, type CampaignChangeCause } from './campaign_notices';
-import { MAX_TEAM_SIZE, isValidStoryValue } from './campaign_invariants';
+import { MAX_TEAM_SIZE, storyRecordProblem } from './campaign_invariants';
 import { findCurrentScenarioId, isStarted, type CampaignLog } from './campaign_log';
 import { replayEvents } from './campaign_reducer';
 import { CampaignCommandRejected } from './campaign_rejection';
@@ -170,20 +170,21 @@ function handleStartCampaign(
 
 function handleRecordStory(log: CampaignLog, command: RecordStory): CampaignEvent[] {
   const { key, value } = command;
-  // A key with spaces around it would be a second record next to the trimmed one.
-  if (key.trim() === '' || key !== key.trim())
-    throw new CampaignCommandRejected({ code: 'invalidStoryKey', key });
-  if (!isValidStoryValue(value))
-    throw new CampaignCommandRejected({ code: 'invalidStoryValue', key });
-  const recorded = log.story[key];
-  if (recorded && recorded.kind !== value.kind)
-    throw new CampaignCommandRejected({
-      code: 'storyKindMismatch',
-      key,
-      recorded: recorded.kind,
-      given: value.kind,
-    });
-  return [{ type: 'StoryRecorded', key, value }];
+  switch (storyRecordProblem(log, key, value)) {
+    case 'invalidStoryKey':
+      throw new CampaignCommandRejected({ code: 'invalidStoryKey', key });
+    case 'invalidStoryValue':
+      throw new CampaignCommandRejected({ code: 'invalidStoryValue', key });
+    case 'storyKindMismatch':
+      throw new CampaignCommandRejected({
+        code: 'storyKindMismatch',
+        key,
+        recorded: log.story[key]!.kind,
+        given: value.kind,
+      });
+    case undefined:
+      return [{ type: 'StoryRecorded', key, value }];
+  }
 }
 
 function handleRemoveChaosToken(log: CampaignLog, command: RemoveChaosToken): CampaignEvent[] {

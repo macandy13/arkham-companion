@@ -9,6 +9,7 @@ import {
   codexEntry,
   engagedWith,
   fixed,
+  campaign,
   counterName,
   instanceId,
   investigatorId,
@@ -339,6 +340,26 @@ describe('gameLog', () => {
 
     for (const by of steps)
       table.play({ type: 'ChangeScenarioCounter', name: counterName('Time'), by });
+
+    expect(lastStepOf(t, table)).toEqual([line]);
+  });
+
+  it.each([
+    {
+      what: 'a remembered line',
+      value: { kind: 'flag' as const, value: true },
+      line: 'Campaign log: Doubt',
+    },
+    { what: 'a tally', value: { kind: 'count' as const, value: 2 }, line: 'Campaign log: Doubt 2' },
+    {
+      what: 'a struck line',
+      value: { kind: 'flag' as const, value: false },
+      line: 'Campaign log: Doubt struck out',
+    },
+  ])('words $what the players wrote in the campaign log', ({ value, line }) => {
+    const table = PlayTable.start(rolandsTurn.withCampaign(campaign.createEmptyLog()));
+
+    table.play({ type: 'RecordCampaignStory', key: campaign.handWrittenRecord('Doubt'), value });
 
     expect(lastStepOf(t, table)).toEqual([line]);
   });

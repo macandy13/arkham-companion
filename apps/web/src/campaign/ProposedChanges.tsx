@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { assertNever } from '@arkham/util';
 import {
   campaign,
@@ -145,6 +146,8 @@ export function useDescribeCommand(
     (log && campaign.findInvestigator(log, code)?.name) ?? code;
 
   const story = (key: string, value: StoryValue): string => {
+    const handWritten = campaign.handWrittenText(key);
+    if (handWritten !== undefined) return handWrittenWords(t, handWritten, value);
     const record = `${storyKey}.${key}`;
     switch (value.kind) {
       case 'flag': {
@@ -208,4 +211,19 @@ export function useDescribeCommand(
         return assertNever(command);
     }
   };
+}
+
+/** A line or tally the players wrote during the game (MH.7e), in their own words. */
+function handWrittenWords(t: TFunction, text: string, value: StoryValue): string {
+  switch (value.kind) {
+    case 'count':
+      return t('campaignLog.tally', { text, count: value.value });
+    case 'flag':
+      return value.value ? text : t('resolution.struckOut', { text });
+    case 'list':
+    case 'crossableList':
+      return text;
+    default:
+      return assertNever(value);
+  }
 }
