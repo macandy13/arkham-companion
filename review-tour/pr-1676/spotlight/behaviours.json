@@ -1,0 +1,33 @@
+{
+  "head": "91e95e3dc9b879a77635133d51f862a355207e6f",
+  "behaviours": [
+    {
+      "texts": [
+        "Draw {{card}}",
+        "Search the deck"
+      ],
+      "test": "game_screen.spec.ts › Crypt Chill drawn for Roland Banks, asking whether its revelation resolves",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-1be53bcf7b51d85ee5c3-0-6.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-1be53bcf7b51d85ee5c3-0-6.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-91a073dc14410306f3b5-0-5.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-91a073dc14410306f3b5-0-5.png"
+      }
+    },
+    {
+      "texts": [
+        "Searching the encounter deck ({{count}})",
+        "Shuffle the deck"
+      ],
+      "test": "game_screen.spec.ts › the encounter deck searched, its cards laid out with a draw for Roland Banks",
+      "tablet": {
+        "after": "after-spotlight-a67bb132fb446797a059-3b19267a65e5fa53ffb7-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-a67bb132fb446797a059-7106fd653523cfc0a0f0-0-end.png"
+      }
+    }
+  ]
+}
