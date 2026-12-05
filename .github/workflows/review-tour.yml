@@ -11,8 +11,9 @@ name: Review tour
 # It also runs once the PR preview is done, whose spotlight job puts the pictures of the PR's
 # changed behaviours in the page's spotlight/ folder ("Spotlight pictures"); that run reads the
 # PR from the API, as the event names only the workflow run. A cancelled preview (a newer push
-# started) is left out, and its group is the job's, so it can't cancel the newer push's page build. Release Please's PRs
-# are skipped too: they merge by themselves and never wait for the owner's review.
+# started) is left out, and the concurrency group sits on the job (joined only once its `if`
+# passes), so it can't cancel the newer push's page build. Release Please's PRs are skipped too:
+# they merge by themselves and never wait for the owner's review.
 
 on:
   pull_request:
