@@ -1,9 +1,8 @@
 {
-  "head": "98264e2013d0f9d83b833a1897c6fd682ddedeac",
+  "head": "d772c0462c3d002d4665807cad9626eb22f6bfbf",
   "behaviours": [
     {
       "texts": [
-        "Campaign log",
         "Log",
         "Write a line in the campaign log",
         "Record",
@@ -21,19 +20,7 @@
     },
     {
       "texts": [
-        "Line"
-      ],
-      "test": "campaign_resolution.spec.ts › write a scenario resolution into the campaign log",
-      "tablet": {
-        "before": "before-spotlight-6db047788708b1b4eae3-371d39091fa6b990c5ba-0-11.png",
-        "after": "after-spotlight-6db047788708b1b4eae3-371d39091fa6b990c5ba-0-11.png"
-      },
-      "phone": {
-        "after": "after-spotlight-phone-49bb6ba9b4750975e822-79aac4ec718c3c25d066-0-12.png"
-      }
-    },
-    {
-      "texts": [
+        "Campaign log",
         "Strike out “{{line}}”"
       ],
       "test": "campaign_resolution.spec.ts › write a scenario resolution into the campaign log",
@@ -43,6 +30,19 @@
       },
       "phone": {
         "after": "after-spotlight-phone-49bb6ba9b4750975e822-79aac4ec718c3c25d066-0-14.png"
+      }
+    },
+    {
+      "texts": [
+        "Line"
+      ],
+      "test": "campaign_resolution.spec.ts › write a scenario resolution into the campaign log",
+      "tablet": {
+        "before": "before-spotlight-6db047788708b1b4eae3-371d39091fa6b990c5ba-0-11.png",
+        "after": "after-spotlight-6db047788708b1b4eae3-371d39091fa6b990c5ba-0-11.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-49bb6ba9b4750975e822-79aac4ec718c3c25d066-0-12.png"
       }
     },
     {
