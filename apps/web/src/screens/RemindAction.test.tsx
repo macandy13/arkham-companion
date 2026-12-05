@@ -46,7 +46,10 @@ describe('RemindAction', () => {
 
   it('reminds of the line the cellar prints until the end of the round, the choices it starts on', async () => {
     const table = aliceInCellar({ onHerTurn: true });
-    renderRemindOn(table, '<b>Forced</b> – After you enter the Cellar: take 1 damage.\nFlooded.');
+    renderRemindOn(
+      table,
+      '<b>Forced</b> – After you enter the Cellar: take 1 damage.\nSmoke-filled.',
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
     await act(async () => {
@@ -60,7 +63,7 @@ describe('RemindAction', () => {
 
   it('reminds of a few typed words until the players remove them', async () => {
     const table = aliceInCellar({ onHerTurn: true });
-    renderRemindOn(table, 'Flooded.');
+    renderRemindOn(table, 'Smoke-filled.');
 
     fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Your words' }), {
@@ -90,7 +93,7 @@ describe('RemindAction', () => {
 
   it('puts nothing on the cellar when the dialog is cancelled', () => {
     const table = aliceInCellar({ onHerTurn: true });
-    renderRemindOn(table, 'Flooded.');
+    renderRemindOn(table, 'Smoke-filled.');
 
     fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));

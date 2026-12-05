@@ -435,9 +435,9 @@ test('remove the Hallway, moving Roland Banks to the Attic', async ({ page }) =>
   });
 });
 
-// Journey: a card floods the Hallway for the rest of the scenario – open its details, tap Remind,
-// type "Flooded" until the players remove it, then remove the reminder once the card says it ends.
-test('remind of the flooded Hallway and remove the reminder', async ({ page }) => {
+// Journey: a card fills the Hallway with smoke for the rest of the scenario – open its details, tap Remind,
+// type "Smoke-filled" until the players remove it, then remove the reminder once the card says it ends.
+test('remind of the smoke-filled Hallway and remove the reminder', async ({ page }) => {
   const details = page.getByRole('dialog', { name: 'Hallway' });
   const remind = page.getByRole('alertdialog', { name: 'Remind of Hallway' });
   const reminders = details.getByRole('region', { name: 'Reminders' });
@@ -450,21 +450,45 @@ test('remind of the flooded Hallway and remove the reminder', async ({ page }) =
       .click();
   });
 
-  await test.step('Tap Remind and type "Flooded" until we remove it', async () => {
+  await test.step('Tap Remind and type "Smoke-filled" until we remove it', async () => {
     await details.getByRole('button', { name: 'Put a reminder on Hallway' }).click();
-    await remind.getByRole('textbox', { name: 'Your words' }).fill('Flooded');
+    await remind.getByRole('textbox', { name: 'Your words' }).fill('Smoke-filled');
     await remind.getByRole('radio', { name: 'Until we remove it' }).check();
     await remind.getByRole('button', { name: 'Remind' }).click();
   });
 
-  await test.step('The Hallway’s page lists "Flooded" until we remove it', async () => {
+  await test.step('The Hallway’s page lists "Smoke-filled" until we remove it', async () => {
     await expect(remind).toHaveCount(0);
-    await expect(reminders.getByRole('listitem')).toHaveText(['FloodedUntil we remove it']);
+    await expect(reminders.getByRole('listitem')).toHaveText(['Smoke-filledUntil we remove it']);
   });
 
   await test.step('Remove it: the Hallway has no reminder left', async () => {
-    await reminders.getByRole('button', { name: 'Remove the reminder “Flooded”' }).click();
+    await reminders.getByRole('button', { name: 'Remove the reminder “Smoke-filled”' }).click();
     await expect(reminders).toHaveCount(0);
+  });
+});
+
+// Journey: the reminder a card leaves on the Hallway stays in view on the map – remind of
+// "Smoke-filled" from its details, close them, and read it on a slip on the Hallway's tile.
+test('see the smoke-filled Hallway on the map', async ({ page }) => {
+  const hallway = page
+    .getByRole('figure', { name: 'House' })
+    .getByRole('group', { name: 'Hallway' });
+  const details = page.getByRole('dialog', { name: 'Hallway' });
+  const remind = page.getByRole('alertdialog', { name: 'Remind of Hallway' });
+
+  await test.step('Import a game in which the house is open and remind of "Smoke-filled" on the Hallway', async () => {
+    await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+    await hallway.click();
+    await details.getByRole('button', { name: 'Put a reminder on Hallway' }).click();
+    await remind.getByRole('textbox', { name: 'Your words' }).fill('Smoke-filled');
+    await remind.getByRole('radio', { name: 'Until we remove it' }).check();
+    await remind.getByRole('button', { name: 'Remind' }).click();
+  });
+
+  await test.step('Close the details: the Hallway’s tile carries the slip "Smoke-filled"', async () => {
+    await details.getByRole('button', { name: 'Close' }).click();
+    await expect(hallway.getByRole('listitem', { name: 'Reminder: Smoke-filled' })).toBeVisible();
   });
 });
 

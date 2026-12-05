@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  addReminder,
   afterTest,
   discardSelf,
   attachedTo,
@@ -337,6 +338,28 @@ describe('MapBoard', () => {
       expect([...slips].map((slip) => [slip.textContent, slip.dataset.type])).toEqual([
         ['obscuring_fog', 'treachery'],
         ['barricade', 'asset'],
+      ]);
+    });
+
+    it('stacks a slip per reminder on the study above its cards, in plain words', () => {
+      const table = PlayTable.start(
+        house.withCard(instanceId('barricade'), blankAsset('barricade'), attachedTo(study)),
+      );
+      table.play(addReminder({ on: { card: study }, text: 'Smoke-filled', ends: 'scenario' }));
+      table.play(addReminder({ on: { card: study }, text: 'No [[Ghoul]] enters', ends: 'round' }));
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      const slips = within(tile('study'))
+        .getByRole('list', { name: 'Attached' })
+        .querySelectorAll('li');
+      expect([...slips].map((slip) => [slip.textContent, slip.dataset.type])).toEqual([
+        ['barricade', 'asset'],
+        ['Smoke-filled', 'reminder'],
+        ['No Ghoul enters', 'reminder'],
       ]);
     });
 

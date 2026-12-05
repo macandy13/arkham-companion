@@ -1405,7 +1405,7 @@ export interface HoldAgendaAdvance {
 
 /**
  * Puts a reminder of a lasting effect on a card in play, an investigator or the table, for the
- * players to apply ("until the end of the round", "this location gains …", flooded): a line of
+ * players to apply ("until the end of the round", "this location gains …"): a line of
  * `cause`'s text or typed words, kept in view until it `ends` (`Reminder`). Produces
  * `ReminderAdded`.
  */

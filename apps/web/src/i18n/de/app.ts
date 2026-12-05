@@ -721,6 +721,9 @@ export const appTexts = {
       'Sie ist erschöpft, bis sie spielbereit gemacht wird, spätestens in der Unterhaltsphase.',
   },
   reminders: {
+    slip: 'Erinnerung: {{text}}',
+    count_one: '{{count}} Erinnerung',
+    count_other: '{{count}} Erinnerungen',
     caption: 'Erinnern',
     add: 'Erinnerung an {{card}} anlegen',
     title: 'Erinnerung an {{card}}',

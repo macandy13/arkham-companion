@@ -105,7 +105,10 @@ export function SmallCard({
       data-exhausted={card.exhausted}
     >
       <SmallCardArt image={card.image} />
-      <p>{card.name}</p>
+      <p>
+        {card.name}
+        <RemindersMark count={board.remindersOn({ card: card.id }).length} />
+      </p>
       <button
         type="button"
         aria-haspopup="dialog"
@@ -165,7 +168,10 @@ function EnemyCard({ board, enemy }: { board: BoardView; enemy: MapEnemyView }) 
       ].join(', ')}
     >
       <SmallCardArt image={enemy.image} />
-      <p>{enemy.name}</p>
+      <p>
+        {enemy.name}
+        <RemindersMark count={board.remindersOn({ card: enemy.id }).length} />
+      </p>
       {left !== undefined && (
         <data key={change?.key} value={left} data-delta={deltaText(change)}>
           {t('investigators.left', { left, max: enemy.health })}
@@ -211,4 +217,14 @@ function SmallCardArt({ image }: { image: CardImagePath | undefined }) {
       onError={picture.onError}
     />
   );
+}
+
+/**
+ * A bookmark on a small card's name plate while reminders lie on the card (MH.4d), named with how
+ * many for screen readers; the card's details list them (`CardReminders`). Nothing without one.
+ */
+function RemindersMark({ count }: { count: number }) {
+  const { t } = useTranslation();
+  if (count === 0) return null;
+  return <span role="img" data-part="reminders" aria-label={t('reminders.count', { count })} />;
 }

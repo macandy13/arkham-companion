@@ -13,7 +13,7 @@ const ENDS: readonly ReminderEnd[] = ['turn', 'phase', 'round', 'scenario'];
 
 /**
  * The Remind pill of a card's Adjust group (MH.4c): it opens `RemindDialog`, whose reminder goes
- * on the card (a performed `AddReminder`) for the players to keep in view, such as "Flooded" on a
+ * on the card (a performed `AddReminder`) for the players to keep in view, such as "Smoke-filled" on a
  * location or a line of a treachery that lasts until the end of the round. The card's page lists
  * it then (`CardReminders`), so the view around stays open.
  */

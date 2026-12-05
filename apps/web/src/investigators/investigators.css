@@ -507,6 +507,19 @@
   background: none;
 }
 
+/* A card with reminders (MH.4d) carries a brass bookmark rising from its name plate's end. */
+#board > #investigators > section li[data-card] > p > [data-part='reminders'] {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-end: var(--space-1);
+  width: var(--icon-size);
+  height: var(--icon-size);
+  background: var(--color-accent);
+  mask: url('../screens/icons/remind.svg') center / contain no-repeat;
+  /* The pictures theme hides the plate under the scan's printed name; the bookmark still shows. */
+  visibility: visible;
+}
+
 #board > #investigators > section li[data-card][data-exhausted] {
   opacity: var(--eliminated-opacity);
 }
