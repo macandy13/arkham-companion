@@ -228,6 +228,15 @@ describe('decideGate', () => {
       },
     },
     {
+      name: 'GitHub left out the package.json diff',
+      facts: {
+        author: bot,
+        headBranch: releaseBranch,
+        changedFiles: [changelog, packageJson],
+        packageJsonPatch: '',
+      },
+    },
+    {
       name: 'it comes from another release-please branch',
       facts: {
         author: bot,

@@ -110,7 +110,8 @@ const RELEASE_FILES: readonly string[] = [
 /**
  * Decides the gate for a PR. The owner's approval of the head commit always passes it; their
  * latest review asking for changes always sends it back to them. An approval of an earlier commit
- * counts for nothing, so a push after it is judged like any other. Without the owner, a PR passes only when it changes
+ * counts for nothing, so a push after it is judged like any other. Release Please's PR passes when
+ * it changes only the version and changelog. Otherwise, without the owner, a PR passes only when it changes
  * nothing the owner reviews, the newest trusted verdict is for the head commit, the reviewer
  * passed it, and, when rule code changed, the rules checker did too.
  */
@@ -175,18 +176,18 @@ function isReleasePr(pr: PullRequestFacts, policy: GatePolicy): boolean {
     pr.headBranch === RELEASE_BRANCH &&
     pr.changedFiles.length > 0 &&
     pr.changedFiles.every((file) => RELEASE_FILES.includes(file)) &&
-    changesOnlyVersion(pr.packageJsonPatch)
+    (!pr.changedFiles.includes('package.json' as RepoPath) ||
+      changesOnlyVersion(pr.packageJsonPatch))
   );
 }
 
 const VERSION_LINE = /^[+-]\s*"version": "[^"]*",?$/;
 
 // A unified diff's changed lines start with + or -; context lines and @@ hunk headers don't.
+// GitHub leaves the patch out of a diff too large to show, so no changed lines fails too.
 function changesOnlyVersion(patch: string): boolean {
-  return patch
-    .split('\n')
-    .filter((line) => line.startsWith('+') || line.startsWith('-'))
-    .every((line) => VERSION_LINE.test(line));
+  const changed = patch.split('\n').filter((line) => line.startsWith('+') || line.startsWith('-'));
+  return changed.length > 0 && changed.every((line) => VERSION_LINE.test(line));
 }
 
 // GitHub lists every review ever submitted; only the owner's last approving or rejecting one says
