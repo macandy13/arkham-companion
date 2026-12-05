@@ -1,6 +1,5 @@
 /**
- * The review page's stylesheet and script, inlined by `renderPage` (and the stylesheet by
- * `renderDigest`) so each page is one file.
+ * The daily digest page's stylesheet, inlined by `renderDigest` so the page is one file.
  * The look is deliberately its own, plain and quiet, not the app's: the page is read once on a
  * phone, and only the question is tinted so it is what the eye lands on.
  */
@@ -126,35 +125,4 @@ details { border-top: 1px solid var(--line); padding-top: 16px; }
 summary { cursor: pointer; font-size: 15px; font-weight: 600; }
 details ul { padding-left: 20px; margin: 12px 0 0; display: grid; gap: 6px; font-size: 15px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-`;
-
-/**
- * Switches a stop's picture between before and after and between devices (the variants sit in
- * the figure's \`data-variants\`), and marks the stop being read in the top bar.
- */
-export const PAGE_SCRIPT = `
-document.querySelectorAll('figure[data-variants]').forEach((figure) => {
-  const variants = JSON.parse(figure.dataset.variants);
-  const state = { when: 'after', device: variants[0].device };
-  const frame = figure.querySelector('.frame');
-  const show = () => {
-    const variant = variants.find((v) => v.device === state.device);
-    const src = variant[state.when];
-    frame.classList.toggle('phone', state.device === 'phone');
-    frame.innerHTML = src
-      ? '<img alt="' + state.device + ', ' + state.when + '" src="' + src + '">'
-      : '<p class="missing">' + (state.when === 'before' ? 'New in this PR' : 'Removed in this PR') + '</p>';
-    figure.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === state.when || b.value === state.device)));
-  };
-  figure.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-    state[b.name] = b.value;
-    show();
-  }));
-  show();
-});
-const dots = [...document.querySelectorAll('nav a[data-stop]')];
-const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
-  if (entry.isIntersecting) dots.forEach((d) => d.classList.toggle('on', d.dataset.stop === entry.target.id));
-}), { rootMargin: '-40% 0px -55% 0px' });
-document.querySelectorAll('.stop').forEach((stop) => seen.observe(stop));
 `;

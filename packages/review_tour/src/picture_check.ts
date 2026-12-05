@@ -3,7 +3,7 @@ import type { Tour } from './tour.ts';
 
 /**
  * The `pictures` commit status `review-tour.yml` posts: a PR that changes what the app shows must
- * reach its review page with a picture of the change, or say in its tour why there is none
+ * reach its review tour with a picture of the change, or say in its tour why there is none
  * (`Tour.noPicture`), so a UI change never depends on the session remembering a golden.
  */
 export interface PictureCheck {
@@ -49,7 +49,7 @@ export function pictureCheck({
     (item) => item.picture !== undefined && changedGolden(item.picture),
   );
   if ((Array.isArray(spotlight) && spotlight.length > 0) || named) {
-    return { state: 'success', description: 'The review page pictures the UI change' };
+    return { state: 'success', description: 'The review tour pictures the UI change' };
   }
   if (spotlight === 'pending' && !previewDone) {
     return { state: 'pending', description: 'Waiting for the PR preview to picture the UI change' };
