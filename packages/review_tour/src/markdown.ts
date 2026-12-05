@@ -1,3 +1,5 @@
+// A path, not `@arkham/util`: review-tour.yml runs the CLI with plain node, without an install.
+import { capitalise } from '../../util/src/string.ts';
 import type { TourLine } from './diff_lines.ts';
 import {
   captionTexts,
@@ -239,8 +241,4 @@ function escapeMarkdown(text: string): string {
 
 function escapeAttribute(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-}
-
-function capitalise(word: string): string {
-  return word.charAt(0).toUpperCase() + word.slice(1);
 }

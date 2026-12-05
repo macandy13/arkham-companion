@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   camelCaseToWords,
+  capitalise,
   commonWordPrefix,
   containsIgnoringCase,
   escapeRegExp,
@@ -160,5 +161,15 @@ describe('containsIgnoringCase', () => {
     { text: 'Roland Banks', search: 'daisy', contains: false },
   ])('$text contains "$search": $contains', ({ text, search, contains }) => {
     expect(containsIgnoringCase(text, search)).toBe(contains);
+  });
+});
+
+describe('capitalise', () => {
+  it.each([
+    { name: 'raises the first letter', text: 'desktop', expected: 'Desktop' },
+    { name: 'keeps a capital', text: 'Phone', expected: 'Phone' },
+    { name: 'keeps an empty string', text: '', expected: '' },
+  ])('$name', ({ text, expected }) => {
+    expect(capitalise(text)).toBe(expected);
   });
 });

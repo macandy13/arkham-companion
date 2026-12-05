@@ -54,9 +54,9 @@ const { values } = parseArgs({
     assets: { type: 'string', default: '' },
   },
 });
-const optionsFor = (name: string) =>
+const isRequired = (name: string) =>
   (name !== 'page' && name !== 'assets') || values.markdown !== undefined;
-const missing = Object.entries(values).filter(([name, value]) => value === '' && optionsFor(name));
+const missing = Object.entries(values).filter(([name, value]) => value === '' && isRequired(name));
 if (missing.length > 0) {
   console.error(`missing options: ${missing.map(([name]) => `--${name}`).join(', ')}`);
   process.exit(1);
