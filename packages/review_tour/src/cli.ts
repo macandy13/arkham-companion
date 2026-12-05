@@ -7,11 +7,14 @@
  *
  *   node cli.ts --body <file> --title <PR title> --pr <number> --repo <owner/name>
  *     --base <sha> --head <sha> --out <dir> [--published <dir>] [--check <file>]
+ *     [--markdown <file> --page <url> --assets <url>]
  *
  * `--published` is the page's folder as gh-pages holds it, whose `spotlight/` the preview
  * workflow fills with the PR's spotlight pictures (`readSpotlight`). `--check` writes the
  * `pictures` status (`pictureCheck`) there as JSON; `--preview-done` says the PR preview has
- * finished for this push, so pictures still missing are missing for good.
+ * finished for this push, so pictures still missing are missing for good. `--markdown` writes the
+ * tour as the description's Markdown section there (`renderMarkdown`), linking the page at
+ * `--page` and the spotlight pictures below `--assets`, the page's folder at a gh-pages commit.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -28,6 +31,7 @@ import {
   type StopContent,
   type StopPicture,
 } from './render.ts';
+import { renderMarkdown } from './markdown.ts';
 import { pictureCheck, uiFiles } from './picture_check.ts';
 import { readSpotlight, SPOTLIGHT_DIR } from './spotlight.ts';
 import { parseTour, type CodeRef, type TourStop } from './tour.ts';
@@ -45,9 +49,14 @@ const { values } = parseArgs({
     published: { type: 'string' },
     check: { type: 'string' },
     'preview-done': { type: 'boolean', default: false },
+    markdown: { type: 'string' },
+    page: { type: 'string', default: '' },
+    assets: { type: 'string', default: '' },
   },
 });
-const missing = Object.entries(values).filter(([, value]) => value === '');
+const optionsFor = (name: string) =>
+  (name !== 'page' && name !== 'assets') || values.markdown !== undefined;
+const missing = Object.entries(values).filter(([name, value]) => value === '' && optionsFor(name));
 if (missing.length > 0) {
   console.error(`missing options: ${missing.map(([name]) => `--${name}`).join(', ')}`);
   process.exit(1);
@@ -174,5 +183,11 @@ if (values.check) {
 }
 mkdirSync(values.out, { recursive: true });
 writeFileSync(join(values.out, 'index.html'), renderPage(page));
+if (values.markdown) {
+  writeFileSync(
+    values.markdown,
+    renderMarkdown(page, { page: values.page, spotlight: values.assets }),
+  );
+}
 // The last line is the summary review-tour.yml puts in the PR comment that links the page.
 console.log(tourSummary(page).join(' · '));

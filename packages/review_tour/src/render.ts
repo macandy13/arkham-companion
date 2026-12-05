@@ -196,7 +196,7 @@ function renderSpotlight(spotlight: PageInput['spotlight']): string {
 }
 
 /** A behaviour's texts as its caption quotes them: the first few, each cut short. */
-function captionTexts(texts: readonly string[]): string {
+export function captionTexts(texts: readonly string[]): string {
   const shown = texts.slice(0, CAPTION_TEXTS).map((text) => `“${shownText(text)}”`);
   const more = texts.length - shown.length;
   return [...shown, ...(more > 0 ? [`${more} more`] : [])].join(', ');

@@ -147,9 +147,9 @@ A PR is reviewed on a phone, in one sitting. Its size and shape decide whether t
 
 ### Writing the description
 
-The reviewer reads the PR's review page, not the diff or a long description: the problem first, then what changes, the questions, and a short tour of only the code that carries the change, each stop with its lines and, for UI, its goldens before and after ([automation.md, "Review tour"](automation.md#review-tour)). Most PRs should take a minute. Use `.github/pull_request_template.md`.
+The reviewer reads the review tour, not the diff: the problem first, then what changes, the questions, and a short tour of only the code that carries the change, each stop with its lines and, for UI, its goldens before and after. `review-tour.yml` writes the tour into the description itself, below the tour block, and also builds a review page with coloured code and picture toggles ([automation.md, "Review tour"](automation.md#review-tour)). Most PRs should take a minute. Use `.github/pull_request_template.md`.
 
-- **The body is short.** Two or three sentences: the problem, then how the PR solves it, `Closes #n`, the tour block, and one folded "Everything else" box. The required attribution block stays above everything. Never attribute a reason to a person ("Andy asked/chose/wanted …"); give the reason itself.
+- **The body is the tour.** `Closes #n`, the tour block, and one folded "Everything else" box; the workflow adds the readable tour between `<!-- tour:start -->` and `<!-- tour:end -->` below the block. Don't write the problem or the solution again above the block, and don't edit between the tour markers: the next run rewrites them (a body edit may send them back as they were). The required attribution block stays above everything. Never attribute a reason to a person ("Andy asked/chose/wanted …"); give the reason itself.
 - **The tour carries the walkthrough.** A `<!-- review-tour {…} -->` JSON block at the start of a line (format: `Tour` in [`tour.ts`](../packages/review_tour/src/tour.ts)):
   - `problem`: what is wrong or missing today and why it matters, in two to four sentences, for a reader who hasn't seen the issue. Say what a player or developer runs into, not which function is involved.
   - `concept`: how the PR solves it, in two to four sentences: the idea first, then the main parts.
