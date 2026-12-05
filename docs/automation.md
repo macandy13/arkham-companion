@@ -85,12 +85,23 @@ The owner reviews only what they can judge without reading code: how the app loo
 
 - **Dependabot** (`.github/dependabot.yml`): Monday, grouped npm minor/patch, npm major and GitHub Actions updates. CI checks them; merge when green.
 - **CodeQL** scheduled scan.
+- **Refactor scan** (`refactor-scan.yml`, Monday 01:41 UTC and by hand): ranks the production code by how far it goes past report-only limits and rewrites the open issue labelled `refactor-scan` with the worst files. See "Refactoring bot" below.
+- **Refactoring bot** (a scheduled Claude task in the project, Monday morning): makes one behaviour-preserving refactor PR from the scan. See "Refactoring bot" below.
 - **Docs sync** (a Claude routine, configured at claude.ai/code/routines): compares merged PRs with the task issues and `docs/architecture.md` with its component pages in `docs/architecture/`, opens a `docs:` PR for architecture drift and a sub-issue per unhandled follow-up under its task.
+
+### Refactoring bot
+
+Feature threads leave the code as their task needed it, so long functions and repeated blocks pile up between the streamline passes. Once a week the bot makes one small cleanup PR, so the code is tidied a little at a time instead of in a big pass.
+
+- **Picking.** `pnpm refactor:scan` (`packages/refactor_scan`) lints the production sources (not tests, E2E or translations) with limits that are not part of `pnpm lint`: complexity 15 (a `switch` counts once, since dispatch over a union is an exhaustive `switch` by rule), 80 lines per function, 500 per file, nesting 4, 5 parameters. It also finds runs of 10 or more code lines that appear twice. Each finding's measure over its limit is summed per file, and the files are ranked, worst first. A finding the bot judged fine goes into `accepted.ts` with its reason, so it stops ranking. The weekly `refactor-scan.yml` posts the ranking to the `refactor-scan` issue for the owner; it runs no model and costs nothing.
+- **The run.** A scheduled Claude task in the project starts a fresh session each Monday morning that follows `.claude/skills/refactoring-bot/SKILL.md`. It skips the week when a `refactor-bot` PR is still open, leaves out files that open PRs change and files the gate holds for the owner, refactors the highest remaining file without changing behaviour (test assertions and goldens stay as they are), and opens the PR as the bot with the `refactor-bot` label, `pr-reviewer` and, on rule code, `rules-checker`. The merge gate then merges it like any other PR. Runs count against the owner's Claude plan, not an API key.
+- **Stopping it.** Pause the scheduled task in the project. After two `refactor-bot` PRs closed unmerged in a row, the bot asks before making another.
 
 ## Inside Claude Code sessions (`.claude/`)
 
 - **SessionStart hook**: installs dependencies in fresh sessions.
 - **Stop hook**: runs typecheck, lint and tests when code changed; failures go back to Claude to fix.
+- **Skills**: `refactoring-bot`, the weekly refactoring bot's run (see "Refactoring bot").
 - **Subagents**: `rules-checker` (game rules vs. code, read-only), `pr-reviewer` (the branch against `REVIEW.md`, read-only) and `test-writer` (missing tests).
 - **Auto-fix**: for PRs opened from a cloud session, turn on Auto-fix in the session's CI bar (or tell Claude "watch this PR and fix CI failures") so it fixes failing checks on its own.
 

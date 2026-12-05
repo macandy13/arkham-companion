@@ -211,6 +211,15 @@ importers:
         specifier: ^4.23.15
         version: 4.23.15
 
+  packages/refactor_scan:
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      eslint:
+        specifier: ^10.15.0
+        version: 10.15.0(jiti@2.7.0)
+
   packages/review_digest:
     devDependencies:
       '@types/node':
