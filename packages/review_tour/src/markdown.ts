@@ -16,7 +16,7 @@ import type { Tour, TourEvidence, TourQuestion, TourStop } from './tour.ts';
  * The review tour as GitHub Markdown, which `review-tour.yml` writes into the PR description below
  * the tour block, so the description itself is the tour on GitHub and in its phone app: the
  * problem, what changes, the questions, the changed screens, the stops with their pictures and
- * lines, the evidence and the folded rest. `spotlight` is the PR's folder as a gh-pages commit
+ * lines, the evidence and the folded rest. `spotlightFolder` is the PR's folder as a gh-pages commit
  * serves it (raw.githubusercontent.com), ending in `/`, which the spotlight pictures' relative
  * URLs are resolved against.
  */
