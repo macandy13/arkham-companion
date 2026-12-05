@@ -106,6 +106,7 @@ jobs:
           cli="$RUNNER_TEMP/tool/packages/review_tour/src/cli.ts"
           if ! grep -q "assets: required" "$cli"; then
             echo "::notice::The base branch's review tour CLI predates the tour in the description."
+            echo "old_cli=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           extra=(--check "$RUNNER_TEMP/check.json")
@@ -127,10 +128,12 @@ jobs:
             -f target_url="${{ github.server_url }}/$GITHUB_REPOSITORY/pull/$PR" \
             -f state="$(jq -r .state "$RUNNER_TEMP/check.json")" -f description="$(jq -r .description "$RUNNER_TEMP/check.json")" --silent
       # A closed PR or a description without a block removes the PR's folder (the spotlight
-      # pictures); the review page that used to sit there is removed too. Pushes are retried onto
+      # pictures); a malformed block leaves it alone. The review page that used to sit there is removed too. Pushes are retried onto
       # the latest gh-pages, since previews and main's deploy push there too.
       - name: Clean up gh-pages
-        if: steps.pr.outputs.skip != 'true'
+        if: >-
+          steps.pr.outputs.skip != 'true' && (github.event.action == 'closed'
+          || (steps.build.outcome == 'success' && steps.build.outputs.old_cli != 'true'))
         run: |
           cd "$RUNNER_TEMP/pages"
           git config user.name "github-actions[bot]"
