@@ -9,6 +9,7 @@ import {
   BADGE_COUNT_RADIUS,
   BADGE_GRIP_RADIUS,
   BADGE_RADIUS,
+  bookmarkPoints,
   CONTENT,
   damageBadgeCentre,
   doomBadgeCentre,
@@ -26,8 +27,9 @@ import { TokenPicture } from './TokenPicture';
  * A red badge on its rim shows its damage and one across from it its doom, each pulsing with the
  * change (`RisingDelta`), a badge in a free corner each other token a card placed on it (clues on
  * a Fanatic: `otherTokens`, MH.1a), and an exhausted enemy's initial lies on its side, like
- * the exhausted card turned sideways (`data-exhausted`). Its accessible name says the same, with
- * whom of `investigators` it is engaged with. With `drag` it can be dragged; a `ghost` is the copy
+ * the exhausted card turned sideways (`data-exhausted`). A brass bookmark in the next free corner
+ * shows that `reminders` lie on it (MH.4d3), which its details list. Its accessible name says the
+ * same, with whom of `investigators` it is engaged with and how many reminders lie on it. With `drag` it can be dragged; a `ghost` is the copy
  * that follows the pointer. With `tokenDrag` a token can be dragged off its doom badge or a badge
  * of another kind instead (MH.1d), and with `damageDrag` a damage off its damage badge. Its id
  * (`data-enemy`) lets a token dropped on it from elsewhere find it (`tokenTargetAt`).
@@ -36,6 +38,7 @@ export function EnemyToken({
   enemy,
   investigators,
   centre,
+  reminders,
   engaged = false,
   drag,
   tokenDrag,
@@ -45,6 +48,8 @@ export function EnemyToken({
   enemy: MapEnemyView;
   investigators: readonly InvestigatorView[];
   centre: Point;
+  /** How many reminders lie on the enemy (`BoardView.remindersOn`). */
+  reminders: number;
   engaged?: boolean;
   drag?: DragHandlers;
   tokenDrag?: (kind: GameTokenKind) => DragHandlers | undefined;
@@ -56,7 +61,9 @@ export function EnemyToken({
   const states = [
     ...(engagedWith ? [t('map.engagedWith', { investigator: engagedWith })] : []),
     ...enemyConditions(enemy, t),
+    ...(reminders > 0 ? [t('reminders.count', { count: reminders })] : []),
   ];
+  const otherTokens = heldTokens(enemy.otherTokens);
   const damageChange = useCountChange(enemy.damage ?? 0);
   const doomChange = useCountChange(enemy.doom ?? 0);
   return (
@@ -109,7 +116,7 @@ export function EnemyToken({
           beside={{ enemy: enemy.id, engaged, ghost }}
         />
       ) : null}
-      {heldTokens(enemy.otherTokens).map(([kind, count], i) => (
+      {otherTokens.map(([kind, count], i) => (
         <Badge
           key={kind}
           kind={kind}
@@ -120,6 +127,18 @@ export function EnemyToken({
           beside={{ enemy: enemy.id, engaged, ghost }}
         />
       ))}
+      {reminders > 0 && (
+        <polygon
+          aria-hidden="true"
+          data-marker="reminders"
+          data-badge-of={enemy.id}
+          data-engaged={engaged || undefined}
+          data-ghost={ghost || undefined}
+          points={bookmarkPoints(otherBadgeCentre(centre, otherTokens.length))
+            .map(({ x, y }) => `${x},${y}`)
+            .join(' ')}
+        />
+      )}
     </>
   );
 }

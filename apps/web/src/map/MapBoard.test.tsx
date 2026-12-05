@@ -655,6 +655,27 @@ describe('MapBoard', () => {
     expect(tile('hallway').querySelector('[data-marker]')).toBeNull();
   });
 
+  it('puts a bookmark on the ghoul’s token while a reminder lies on it, and names it, as the rats have none', () => {
+    const ghoul = instanceId('ghoul');
+    const table = PlayTable.start(
+      house
+        .withCard(ghoul, blankEnemy('ghoul'), atLocation(study))
+        .withCard(instanceId('rats'), blankEnemy('rats'), atLocation(hallway)),
+    );
+    table.play(addReminder({ on: { card: ghoul }, text: 'Gains Retaliate', ends: 'round' }));
+
+    render(
+      <PlayingOn table={table}>
+        <MapBoard board={table.board} />
+      </PlayingOn>,
+    );
+
+    expect(within(tile('study')).getByRole('img', { name: 'ghoul, 1 reminder' })).toBeDefined();
+    expect(tile('study').querySelector('[data-marker="reminders"]')).not.toBeNull();
+    expect(within(tile('hallway')).getByRole('img', { name: 'rats' })).toBeDefined();
+    expect(tile('hallway').querySelector('[data-marker="reminders"]')).toBeNull();
+  });
+
   it('marks the lead investigator’s pawn and the pawn of the investigator whose turn it is', () => {
     const bea = investigatorId('bea');
     // The first investigator seated leads, as the first seat does at setup.

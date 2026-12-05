@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { range } from '@arkham/util';
 import type {
   CardFaceView,
+  InstanceId,
   InvestigatorView,
   LocationSymbol,
   LocationView,
@@ -99,7 +100,7 @@ export function LocationTile({
   investigators,
   turnOrder,
   attached,
-  reminders,
+  remindersOn,
   slipActions,
   dragOf,
   onOpen,
@@ -111,8 +112,11 @@ export function LocationTile({
   location: LocationView;
   /** The cards attached to the location (`BoardView.cardsIn`), each named on a slip. */
   attached: readonly CardFaceView[];
-  /** The reminders on the location (`BoardView.remindersOn`), each a slip above the cards' (MH.4d). */
-  reminders: readonly WordedReminder[];
+  /**
+   * The reminders on a card (`BoardView.remindersOn`): the location's each a slip above the cards'
+   * (MH.4d), an enemy's a bookmark on its token (MH.4d3).
+   */
+  remindersOn: (holder: { card: InstanceId }) => readonly WordedReminder[];
   /** What a tap on a slip does where the tile is the location's card (`AttachedSlips`). */
   slipActions?: SlipActions;
   enemies: readonly MapEnemyView[];
@@ -217,7 +221,7 @@ export function LocationTile({
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
       <AttachedSlips
         cards={attached}
-        reminders={reminders}
+        reminders={remindersOn({ card: location.id })}
         overTokens={footTokens.length > 0}
         {...(slipActions ? { actions: slipActions } : {})}
       />
@@ -240,6 +244,7 @@ export function LocationTile({
             enemy={piece.enemy}
             investigators={investigators}
             centre={piece.centre}
+            reminders={remindersOn({ card: piece.enemy.id }).length}
             engaged={piece.engaged}
             drag={dragOf({ enemy: piece.enemy })}
             tokenDrag={(kind) => dragOf({ token: kind, onEnemy: piece.enemy })}

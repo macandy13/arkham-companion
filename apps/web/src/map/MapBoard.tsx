@@ -348,7 +348,7 @@ function MapDrawing({
                       key={location.id}
                       location={location}
                       attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
-                      reminders={board.remindersOn({ card: location.id })}
+                      remindersOn={(holder) => board.remindersOn(holder)}
                       enemies={map.enemies[location.id] ?? []}
                       investigators={board.investigatorsAt(location.id)}
                       turnOrder={board}
@@ -454,7 +454,13 @@ function Ghost({
   board: BoardView;
 }) {
   return 'enemy' in piece ? (
-    <EnemyToken enemy={piece.enemy} investigators={board.investigators} centre={at} ghost />
+    <EnemyToken
+      enemy={piece.enemy}
+      investigators={board.investigators}
+      centre={at}
+      reminders={board.remindersOn({ card: piece.enemy.id }).length}
+      ghost
+    />
   ) : (
     <Pawn
       investigator={piece.investigator}

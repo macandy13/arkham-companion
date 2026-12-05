@@ -492,6 +492,39 @@ test('see the smoke-filled Hallway on the map', async ({ page }) => {
   });
 });
 
+// Journey: a card gives the Ghoul Priest Retaliate until the end of the round; the players remind
+// of it from the enemy's details, close them, and see the bookmark on its token on the map.
+test('see a reminder on the Ghoul Priest’s token on the map', async ({ page }) => {
+  const priest = page
+    .getByRole('figure', { name: 'House' })
+    .getByRole('group', { name: 'Cellar' })
+    .getByRole('img', { name: /^Ghoul Priest/ });
+  const details = page.getByRole('dialog', { name: 'Ghoul Priest' });
+  const remind = page.getByRole('alertdialog', { name: 'Remind of Ghoul Priest' });
+
+  await test.step('Import a game in which the Ghoul Priest lurks in the Cellar and open its details', async () => {
+    await resumeImportedGame(
+      page,
+      'The Ghoul Priest is out',
+      ghoulPriestInCellarExport('The Ghoul Priest is out'),
+    );
+    await priest.click();
+  });
+
+  await test.step('Remind of "Gains Retaliate" until the end of the round', async () => {
+    await details.getByRole('button', { name: 'Put a reminder on Ghoul Priest' }).click();
+    await remind.getByRole('textbox', { name: 'Your words' }).fill('Gains Retaliate');
+    await remind.getByRole('radio', { name: 'Until the end of the round' }).check();
+    await remind.getByRole('button', { name: 'Remind' }).click();
+  });
+
+  await test.step('Close the details: the Ghoul Priest’s token carries a bookmark', async () => {
+    await details.getByRole('button', { name: 'Close' }).click();
+    await expect(priest).toHaveAccessibleName('Ghoul Priest, 1 reminder');
+    await expect(page.locator('#map [data-marker="reminders"]')).toBeVisible();
+  });
+});
+
 // Journey: a card replaces a location with its set-aside version: Downtown's First Bank of Arkham
 // gives way to Arkham Asylum, which comes in unrevealed in its place and is revealed there. It ends
 // on Downtown's details, whose Adjust group now offers the set-aside bank back.
