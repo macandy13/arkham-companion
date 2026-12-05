@@ -1,10 +1,11 @@
 name: Refactor scan
 
-# Every Monday before the refactoring bot's run, ranks the production code by how far it goes
-# past report-only limits (complexity, function and file length, nesting, parameters,
-# duplicated runs) and rewrites the body of the open issue labelled `refactor-scan` with the
-# worst files. Free: no model runs here. The bot (.claude/skills/refactoring-bot/SKILL.md)
-# runs the same scan itself, so this issue is for the owner to see what it will pick from.
+# Every Monday before the refactoring bot's run, ranks the production code by hotspot: how far
+# it goes past report-only limits (complexity, function and file length, nesting, parameters,
+# duplicated runs) times how often it changed in 90 days. Rewrites the body of the open issue
+# labelled `refactor-scan` with the worst files. Free: no model runs here. The bot
+# (.claude/skills/refactoring-bot/SKILL.md) runs the same scan itself as one of its inputs, so
+# this issue is for the owner to see where it will look first.
 # Code in packages/refactor_scan; see docs/automation.md "Refactoring bot".
 
 on:
@@ -25,7 +26,10 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      # The whole history, since the ranking counts each file's commits.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
