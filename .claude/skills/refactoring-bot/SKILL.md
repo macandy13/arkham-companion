@@ -12,7 +12,7 @@ One run makes **at most one** small refactor PR that leaves behaviour unchanged,
 Stop, and report the reason in one line, when:
 
 - an open PR carries the `refactor-bot` label (`gh api 'repos/macandy13/arkham-companion/issues?labels=refactor-bot&state=open'` lists issues and PRs; a PR has `pull_request`): one bot PR at a time, so the owner never finds a queue of them;
-- the last two `refactor-bot` PRs were closed without merging: the owner doesn't want what the bot picks, so ask before the next one.
+- the last two `refactor-bot` PRs were closed without merging: the owner doesn't want what the bot picks. Report "two bot PRs closed unmerged, waiting for the owner" and open nothing until the owner replies.
 
 ## 2. Pick a target
 
@@ -37,7 +37,7 @@ Follow `CLAUDE.md` "Workflow for tasks" step 4 with these specifics:
 
 - Branch `claude/refactor-<topic>-<date>`; title `refactor(<package>): <what got simpler>`; the review tour's problem is the scan finding (name, measure and limit), and its evidence is the unchanged tests plus the scan's before and after.
 - Run `pr-reviewer`, and `rules-checker` when the PR touches `packages/engine/src/`, `packages/scenarios/src/` or `packages/carddata/src/` (its expected answer: no rule changed). Post the merge verdict.
-- Open it with `open-pr.yml`, then add the `refactor-bot` label (`gh api -X POST repos/macandy13/arkham-companion/issues/<n>/labels -f labels[]=refactor-bot`), enable auto-merge and subscribe to it. Fix failing checks and review comments until it merges; never skip or loosen a test to get green.
+- Open it with `open-pr.yml`, then add the `refactor-bot` label (`gh api -X POST repos/macandy13/arkham-companion/issues/<n>/labels -f labels[]=refactor-bot`) and subscribe to it. `auto_merge.yml` turns on auto-merge for the bot's PRs; only if it didn't, turn it on with `gh api -X PUT repos/macandy13/arkham-companion/pulls/<n>/ccr/auto_merge -f merge_method=squash`. Fix failing checks and review comments until it merges; never skip or loosen a test to get green.
 
 ## 5. Report
 

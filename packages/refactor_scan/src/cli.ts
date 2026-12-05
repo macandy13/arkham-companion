@@ -35,6 +35,11 @@ const { values } = parseArgs({
     limit: { type: 'string', default: '20' },
   },
 });
+const limit = Number(values.limit);
+if (!Number.isInteger(limit) || limit < 1) {
+  console.error(`--limit must be a positive whole number, not ${values.limit}`);
+  process.exit(1);
+}
 const commit =
   values.commit ||
   execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
@@ -67,6 +72,6 @@ process.stdout.write(
   renderReport(rankFiles([...candidatesFromLint(lint, root), ...duplicates], ACCEPTED), {
     commit,
     blobUrl: values['blob-url'] || `${root}`,
-    limit: Number(values.limit),
+    limit,
   }),
 );

@@ -91,7 +91,9 @@ describe('renderReport', () => {
   };
 
   it('links each finding to its line at the scanned commit', () => {
-    const report = renderReport(rankFiles([longReducer], []), context);
+    const reducerAt160Of80 = { ...longReducer, measure: 160, limit: 80 };
+
+    const report = renderReport(rankFiles([reducerAt160Of80], []), context);
 
     expect(report).toContain(
       "| 1 | `packages/engine/src/reducer.ts` | 2.0 | [L90](https://github.com/owner/repo/blob/53ee61f0123/packages/engine/src/reducer.ts#L90) Function 'apply' has too many lines (160). |",

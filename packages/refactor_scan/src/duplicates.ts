@@ -47,8 +47,8 @@ function codeLines(text: string): CodeLine[] {
 /**
  * Finds runs of at least `minLines` code lines that appear in two places (in two files, or
  * twice in one file without overlapping) and reports each run once, at its first place. A
- * run repeated in many places is reported against its first appearance only, so boilerplate
- * shared by ten files gives ten candidates, not forty-five.
+ * run repeated in many places is matched against its first appearance only, so boilerplate
+ * shared by ten files gives nine candidates on the first file, not forty-five pairs.
  */
 export function findDuplicates(files: readonly SourceFile[], minLines: number): Candidate[] {
   const lines = files.map((file) => codeLines(file.text));
