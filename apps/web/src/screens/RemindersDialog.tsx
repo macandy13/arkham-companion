@@ -135,7 +135,10 @@ function RemindersDialog({ board, onClose }: { board: BoardView; onClose: () => 
   );
 }
 
-/** Whether two holders the dialog offers are the same: the table, or the same investigator. */
+/**
+ * Whether two holders the dialog offers are the same: the table, or the same investigator. Cards
+ * never compare equal here, as the dialog offers no card holder (a card's own Remind pill does).
+ */
 function sameHolder(a: ReminderHolder, b: ReminderHolder): boolean {
   if (a === 'table' || b === 'table') return a === b;
   return 'investigator' in a && 'investigator' in b && a.investigator === b.investigator;
