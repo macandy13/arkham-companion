@@ -12,8 +12,9 @@ name: Review tour
 # It also runs once the PR preview is done, whose spotlight job puts the pictures of the PR's
 # changed behaviours in its review-tour/pr-<n>/spotlight/ folder on gh-pages ("Spotlight
 # pictures"); that run reads the PR from the API, as the event names only the workflow run. A
-# cancelled preview (a newer push started) is left out, so it can't cancel the newer push's tour.
-# Release Please's PRs are skipped too: they merge by themselves and never wait for the owner's review.
+# cancelled preview (a newer push started) is left out, and the concurrency group sits on the job
+# (joined only once its `if` passes), so it can't cancel the newer push's tour. Release Please's
+# PRs are skipped too: they merge by themselves and never wait for the owner's review.
 
 on:
   pull_request:
@@ -33,12 +34,17 @@ defaults:
   run:
     shell: bash
 
-concurrency:
-  group: review-tour-${{ github.event.number || github.event.workflow_run.pull_requests[0].number }}
-  cancel-in-progress: true
-
 jobs:
   tour:
+    # On the job, not the workflow: a workflow-level group is joined before the job's `if`, so the
+    # run started by a cancelled preview (an older push's) cancelled the newer push's tour build
+    # and left the PR's `tour` check cancelled, though it then skipped itself. Only a push or an
+    # edit cancels a build in progress; the run after the preview waits for it instead, so the
+    # PR's `tour` check isn't cancelled when a quick preview finishes first, and the run that
+    # knows the preview is done still comes last.
+    concurrency:
+      group: review-tour-${{ github.event.number || github.event.workflow_run.pull_requests[0].number }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     if: >-
       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
       && !startsWith(github.event.pull_request.head.ref, 'release-please--'))

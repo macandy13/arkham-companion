@@ -2,6 +2,14 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.55](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.54...arkham-companion-v0.1.55) (2026-12-05)
+
+
+### Features
+
+* **web:** show reminders on location tiles and small cards (MH.4d1) ([#1682](https://github.com/macandy13/arkham-companion/issues/1682)) ([3278469](https://github.com/macandy13/arkham-companion/commit/3278469bb9471dd35883594d0a2c409624f8eef3))
+* **web:** write campaign log lines and tallies on the scenario card (MH.7e) ([#1687](https://github.com/macandy13/arkham-companion/issues/1687)) ([53ee61f](https://github.com/macandy13/arkham-companion/commit/53ee61fc2c96bc5f9e6395086287afa4791d82ac))
+
 ## [0.1.54](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.53...arkham-companion-v0.1.54) (2026-12-05)
 
 

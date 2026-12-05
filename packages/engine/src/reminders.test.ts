@@ -32,13 +32,13 @@ const aliceInHall = () =>
     .withTurnOf(alice);
 
 describe('AddReminder', () => {
-  it('puts "Flooded" on the hall until the scenario ends, as reminder_1', () => {
+  it('puts "Smoke-filled" on the hall until the scenario ends, as reminder_1', () => {
     const table = PlayTable.start(aliceInHall());
 
-    table.play(addReminder({ on: { card: hall }, text: '  Flooded ', ends: 'scenario' }));
+    table.play(addReminder({ on: { card: hall }, text: '  Smoke-filled ', ends: 'scenario' }));
 
     expect(table.state.meta.reminders).toEqual([
-      { id: reminderId('reminder_1'), on: { card: hall }, text: 'Flooded', ends: 'scenario' },
+      { id: reminderId('reminder_1'), on: { card: hall }, text: 'Smoke-filled', ends: 'scenario' },
     ]);
   });
 
@@ -61,7 +61,7 @@ describe('AddReminder', () => {
 
   it('numbers a reminder on the table reminder_2 once reminder_1 is removed, so no ID comes back', () => {
     const table = PlayTable.start(aliceInHall());
-    table.play(addReminder({ on: { card: hall }, text: 'Flooded', ends: 'scenario' }));
+    table.play(addReminder({ on: { card: hall }, text: 'Smoke-filled', ends: 'scenario' }));
     table.play(removeReminder(reminderId('reminder_1')));
 
     table.play(addReminder({ on: 'table', text: 'Time 3', ends: 'scenario' }));
@@ -205,13 +205,13 @@ describe('a reminder on what leaves the scenario', () => {
 describe('BoardView.remindersOn', () => {
   it('lists the reminders with words on the hall, oldest first, leaving out alice’s and the blank on the curse', () => {
     const table = PlayTable.start(aliceInHall());
-    table.play(addReminder({ on: { card: hall }, text: 'Flooded', ends: 'scenario' }));
+    table.play(addReminder({ on: { card: hall }, text: 'Smoke-filled', ends: 'scenario' }));
     table.play(addReminder({ on: { investigator: alice }, text: 'Cursed', ends: 'round' }));
     table.play(blankUntilTurnEnds(curse));
     table.play(addReminder({ on: { card: hall }, text: 'Darkened', ends: 'round' }));
 
     expect(table.board.remindersOn({ card: hall }).map(({ text }) => text)).toEqual([
-      'Flooded',
+      'Smoke-filled',
       'Darkened',
     ]);
     expect(table.board.remindersOn({ card: curse })).toEqual([]);
@@ -220,12 +220,12 @@ describe('BoardView.remindersOn', () => {
 });
 
 describe('RemoveReminder', () => {
-  it('takes "Flooded" off the hall', () => {
+  it('takes "Smoke-filled" off the hall', () => {
     const table = PlayTable.start(aliceInHall());
-    table.play(addReminder({ on: { card: hall }, text: 'Flooded', ends: 'scenario' }));
-    const [flooded] = table.state.meta.reminders ?? [];
+    table.play(addReminder({ on: { card: hall }, text: 'Smoke-filled', ends: 'scenario' }));
+    const [smoky] = table.state.meta.reminders ?? [];
 
-    table.play(removeReminder(flooded!.id));
+    table.play(removeReminder(smoky!.id));
 
     expect(table.state.meta.reminders).toBeUndefined();
   });

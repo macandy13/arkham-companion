@@ -15,6 +15,7 @@ import type {
   MapEnemyView,
   PrintedActionView,
   ScaledValue,
+  WordedReminder,
 } from '@arkham/engine';
 import { LOCATION_ART, PORTRAIT_SCAN, artViewBox } from '../catalog/cardArt';
 import {
@@ -25,6 +26,7 @@ import {
   TILE_PER_SCAN,
 } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
+import { plainCardText } from '../catalog/cardText';
 import { cardActionCaption } from '../screens/ActionRow';
 import { useCountChange } from '../screens/countChange';
 import { useDoubleTap } from '../screens/useDoubleTap';
@@ -78,7 +80,7 @@ export type TilePiece =
  * value on the right with the clues left on it (`CountCircle`), doom under the clues when it has
  * any, and any other token a card placed on it (horror from Curtain Call: `otherTokens`, MH.1a)
  * in a row leftward from the doom; over the face the actions it prints in the text box (`PrintedActions`) and a slip per
- * attached card stacked up from its foot (`AttachedSlips`); then a pawn per investigator there down
+ * attached card and per reminder stacked up from its foot (`AttachedSlips`); then a pawn per investigator there down
  * the left edge, each with the enemies engaged with them beside it, and a round token per other
  * enemy at it down the right edge, clear of the shroud and clue discs (`piecesOnTile`).
  * `enemies` and `investigators` are the open game's pieces at this location, and `turnOrder`
@@ -96,6 +98,7 @@ export function LocationTile({
   investigators,
   turnOrder,
   attached,
+  reminders,
   slipActions,
   dragOf,
   onOpen,
@@ -107,6 +110,8 @@ export function LocationTile({
   location: LocationView;
   /** The cards attached to the location (`BoardView.cardsIn`), each named on a slip. */
   attached: readonly CardFaceView[];
+  /** The reminders on the location (`BoardView.remindersOn`), each a slip above the cards' (MH.4d). */
+  reminders: readonly WordedReminder[];
   /** What a tap on a slip does where the tile is the location's card (`AttachedSlips`). */
   slipActions?: SlipActions;
   enemies: readonly MapEnemyView[];
@@ -223,6 +228,7 @@ export function LocationTile({
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
       <AttachedSlips
         cards={attached}
+        reminders={reminders}
         overTokens={footTokens.length > 0}
         {...(slipActions ? { actions: slipActions } : {})}
       />
@@ -471,16 +477,23 @@ export interface SlipActions {
  * The cards attached to the location, one slip each stacked up from the tile's foot, the first at
  * the bottom: a bar in the card type's colour, the card's name and a chip for each thing it changes
  * on the location (`HostChanges`), so the players see what lies on the location and what it does
- * without opening it. On the map a tap on the tile opens its details; in the phone's
- * location mode, with `actions`, each slip is a button that opens its card, and a + after the last
- * one attaches a card, so that view needs no fan below the card.
+ * without opening it.
+ *
+ * Above them lies a slip per reminder on the location, its words in plain text after a brass bar
+ * (MH.4d: "Smoke-filled"), which the location's page lists and removes (`CardReminders`).
+ *
+ * On the map a tap on the tile opens its details; in the phone's location mode, with `actions`,
+ * each card's slip is a button that opens its card, and a + after the last one attaches a card, so
+ * that view needs no fan below the card.
  */
 function AttachedSlips({
   cards,
+  reminders,
   overTokens,
   actions,
 }: {
   cards: readonly CardFaceView[];
+  reminders: readonly WordedReminder[];
   /** Whether tokens lie in a row on the foot, which the slips then stack above. */
   overTokens: boolean;
   actions?: SlipActions;
@@ -488,7 +501,7 @@ function AttachedSlips({
   const { t } = useTranslation();
   const attach = actions?.onAttach;
   // The + takes two slips' height, so a finger finds it on the small card.
-  const count = cards.length + (attach ? 2 : 0);
+  const count = cards.length + reminders.length + (attach ? 2 : 0);
   if (count === 0) return null;
   // A slip's tap is its own, never half of the tile's double tap that opens the token bubble.
   return (
@@ -522,6 +535,15 @@ function AttachedSlips({
             </li>
           );
         })}
+        {reminders.map(({ id, text }) => (
+          <li
+            key={id}
+            data-type="reminder"
+            aria-label={t('reminders.slip', { text: plainCardText(text) })}
+          >
+            <span data-part="name">{plainCardText(text)}</span>
+          </li>
+        ))}
         {attach && (
           <li data-part="attach">
             <button
