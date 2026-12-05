@@ -2,6 +2,45 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.54](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.53...arkham-companion-v0.1.54) (2026-12-05)
+
+
+### Features
+
+* **engine,web:** exhaust and ready any card in play (MH.7a) ([#1649](https://github.com/macandy13/arkham-companion/issues/1649)) ([8b20dae](https://github.com/macandy13/arkham-companion/commit/8b20dae2f2e14266432c565c15e47da7f07642e8))
+* **engine,web:** named scenario counters on the scenario card (MH.7d) ([#1684](https://github.com/macandy13/arkham-companion/issues/1684)) ([46d5dee](https://github.com/macandy13/arkham-companion/commit/46d5dee38e4ac882d7605a4f1b553604fb114433))
+* **engine,web:** pick a card or an investigator at random (MH.7b) ([#1671](https://github.com/macandy13/arkham-companion/issues/1671)) ([02ea7ee](https://github.com/macandy13/arkham-companion/commit/02ea7ee51a93febdf7df0a57f56d3a148b219fa1))
+* **engine:** add reminders of lasting effects that expire (MH.4a) ([#1670](https://github.com/macandy13/arkham-companion/issues/1670)) ([7e19b03](https://github.com/macandy13/arkham-companion/commit/7e19b0311fb6c95f68b058f176516ceb2061cb34))
+* **engine:** remove a location from play, moving what stands there (MH.3c) ([fa45d79](https://github.com/macandy13/arkham-companion/commit/fa45d79113806239d3ba4cadf06d203c77bcd995))
+* **engine:** story records the players write during a campaign game (MH.7e) ([f8869b1](https://github.com/macandy13/arkham-companion/commit/f8869b184f64aa761a68ea6eb528c930c73013a2))
+* **review_tour:** a pictures check fails a UI change without a picture (MA.7e) ([a620b74](https://github.com/macandy13/arkham-companion/commit/a620b74a18f18fb23e83bccbecb4cc079ea8aaf4))
+* **review_tour:** a pictures check fails a UI change without a picture (MA.7e) ([97db376](https://github.com/macandy13/arkham-companion/commit/97db3763aeb9d41f5a2bba9386c196c65e60024e))
+* **review_tour:** show the spotlight pictures on the review page (MA.7c) ([15cbb66](https://github.com/macandy13/arkham-companion/commit/15cbb6612e3c72f79cf485eabbfc43e10343854d))
+* **review_tour:** show the spotlight pictures on the review page (MA.7c) ([d059e50](https://github.com/macandy13/arkham-companion/commit/d059e50011142bb4f3922671ba435f454843f7d6))
+* story records the players write during a campaign game, carried into the resolution (MH.7e) ([312ba18](https://github.com/macandy13/arkham-companion/commit/312ba186c79274d6d384f6d93ff5a1925bb5c98c))
+* **web:** picture the changes the goldens show once per group (MA.7d) ([db8a26f](https://github.com/macandy13/arkham-companion/commit/db8a26fe9f4dcf9b2ca6fb63285c75c47e9bf8eb))
+* **web:** picture the changes the goldens show once per group (MA.7d) ([b836883](https://github.com/macandy13/arkham-companion/commit/b836883b8b02b75d6fbb784f5d72e559bb5c0f3f))
+* **web:** remind of a card's lasting effect from its Adjust group (MH.4c) ([#1678](https://github.com/macandy13/arkham-companion/issues/1678)) ([c7c27c9](https://github.com/macandy13/arkham-companion/commit/c7c27c9e9a8eeaed90ef778bd6b7e18961e977cf))
+* **web:** search the encounter deck by hand (MH.7c) ([#1676](https://github.com/macandy13/arkham-companion/issues/1676)) ([f8d5b31](https://github.com/macandy13/arkham-companion/commit/f8d5b317c25ec05c4b4c4fcddc3a4803990cedcd))
+* **web:** spotlight pictures of a PR's changed UI behaviours (MA.7b) ([004e9ea](https://github.com/macandy13/arkham-companion/commit/004e9eac930820c02a83e0e2daef62878590e0de))
+* **web:** spotlight pictures of a PR's changed UI behaviours (MA.7b) ([#1662](https://github.com/macandy13/arkham-companion/issues/1662)) ([dfdc6c3](https://github.com/macandy13/arkham-companion/commit/dfdc6c3e936cbf26ba781ebf4143a5bd3948694c))
+* **web:** the header shows each deck's agenda and act (MH.6d) ([#1663](https://github.com/macandy13/arkham-companion/issues/1663)) ([41b9c0b](https://github.com/macandy13/arkham-companion/commit/41b9c0baa243150755f27bc6422a072ce873e0e4))
+
+
+### Bug fixes
+
+* **engine:** refuse a hand-written record with no words; narrow sameStoryValue (MH.7e) ([0ee6f7f](https://github.com/macandy13/arkham-companion/commit/0ee6f7f181b6e00ef46fc9d5facd34a462ffd2ff))
+* **review_tour:** post the pictures status; no pending forever ([45883ed](https://github.com/macandy13/arkham-companion/commit/45883ed20a1fcf1cd5e6c5cfce9948df15797995))
+* **review_tour:** spotlight review nits ([662a4ff](https://github.com/macandy13/arkham-companion/commit/662a4ff43d6b379355ff845412f35ded393c8fdf))
+* **web:** golden group review nits; outline the changed region ([e959339](https://github.com/macandy13/arkham-companion/commit/e959339313f6701b590569577216f26f9a91a5cf))
+
+
+### Refactoring
+
+* **engine:** blank until the end of the turn becomes a reminder (MH.4b) ([#1677](https://github.com/macandy13/arkham-companion/issues/1677)) ([2fcd082](https://github.com/macandy13/arkham-companion/commit/2fcd082bc2708d16b95d1be17ac0c58ebd1ba2d6))
+* **review_tour:** pictureCheck takes named options ([ac6a6b8](https://github.com/macandy13/arkham-companion/commit/ac6a6b8f7d21f0992a97574ce743178b390c6e45))
+* **web:** spotlight review nits ([00c82fd](https://github.com/macandy13/arkham-companion/commit/00c82fdc015ac7f466a718bbae7fea5a594666fa))
+
 ## [0.1.53](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.52...arkham-companion-v0.1.53) (2026-12-03)
 
 
