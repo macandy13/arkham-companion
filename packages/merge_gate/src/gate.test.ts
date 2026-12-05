@@ -27,7 +27,7 @@ const goldenFile = 'apps/web/e2e/__screenshots__/desktop/shots/play.png' as Repo
 const workflowFile = '.github/workflows/ci.yml' as RepoPath;
 
 const sessionBranch = 'claude/some-task' as BranchName;
-const releaseBranch = 'release-please--branches--main' as BranchName;
+const releaseBranch = 'release-please--branches--main--components--arkham-companion' as BranchName;
 const changelog = 'CHANGELOG.md' as RepoPath;
 const packageJson = 'package.json' as RepoPath;
 const releaseManifest = '.release-please-manifest.json' as RepoPath;
@@ -240,7 +240,7 @@ describe('decideGate', () => {
       name: 'it comes from another release-please branch',
       facts: {
         author: bot,
-        headBranch: 'release-please--branches--other' as BranchName,
+        headBranch: 'release-please--branches--main' as BranchName,
         changedFiles: [changelog],
       },
     },

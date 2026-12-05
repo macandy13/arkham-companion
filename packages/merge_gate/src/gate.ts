@@ -97,8 +97,11 @@ const RULES_PATHS: readonly string[] = [
   'docs/rules/',
 ];
 
-/** The branch Release Please opens its release PR for `main` from. */
-const RELEASE_BRANCH = 'release-please--branches--main';
+/**
+ * The branch Release Please opens its release PR for `main` from: it ends in the component, the
+ * `package-name` in `release-please-config.json`.
+ */
+const RELEASE_BRANCH = 'release-please--branches--main--components--arkham-companion';
 
 /** What a release PR changes: the version number and the changelog, nothing that runs. */
 const RELEASE_FILES: readonly string[] = [
