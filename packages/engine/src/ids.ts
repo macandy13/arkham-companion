@@ -35,6 +35,15 @@ export type CardName = Brand<string, 'CardName'>;
  * fetches the picture on the player's device, so card art is never bundled.
  */
 export type CardImagePath = Brand<string, 'CardImagePath'>;
+/**
+ * The name the players give a scenario counter ("Time", "Strength of the abyss"), its key in
+ * `GameState.counters`. Typed by the players, so it is open-ended like a card name.
+ */
+export type CounterName = Brand<string, 'CounterName'>;
+/** Brands `name`, trimmed, as a `CounterName`. */
+export function counterName(name: string): CounterName {
+  return name.trim() as CounterName;
+}
 /** ArkhamDB encounter set code, e.g. 'rats'; `CardStats.encounterCode`. */
 export type EncounterSetCode = Brand<string, 'EncounterSetCode'>;
 /** `ScenarioDefinition.id`, e.g. 'the-gathering'; wherever a game or campaign refers to a scenario. */

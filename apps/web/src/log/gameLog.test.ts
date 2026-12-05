@@ -9,6 +9,7 @@ import {
   codexEntry,
   engagedWith,
   fixed,
+  counterName,
   instanceId,
   investigatorId,
   newGame,
@@ -328,6 +329,27 @@ describe('gameLog', () => {
     table.cancelRevelation(byName('Grasping Hands'));
 
     expect(lastStepOf(t, table)).toEqual(['Roland Banks cancels the revelation of Grasping Hands']);
+  });
+
+  it.each([
+    { what: 'added', steps: [2], line: 'Counter Time added at 2' },
+    { what: 'raised', steps: [2, 1], line: 'Time: 2 → 3' },
+  ])('tells that the Time counter was $what', ({ steps, line }) => {
+    const table = PlayTable.start(rolandsTurn);
+
+    for (const by of steps)
+      table.play({ type: 'ChangeScenarioCounter', name: counterName('Time'), by });
+
+    expect(lastStepOf(t, table)).toEqual([line]);
+  });
+
+  it('tells that the Time counter was removed', () => {
+    const table = PlayTable.start(rolandsTurn);
+    table.play({ type: 'ChangeScenarioCounter', name: counterName('Time'), by: 1 });
+
+    table.play({ type: 'RemoveScenarioCounter', name: counterName('Time') });
+
+    expect(lastStepOf(t, table)).toEqual(['Counter Time removed']);
   });
 
   it('names the only investigator a random pick could pick', () => {

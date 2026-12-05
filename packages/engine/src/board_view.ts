@@ -141,6 +141,7 @@ import type {
   PhaseStepId,
   QueuedStep,
   LastRandomPick,
+  ScenarioCounter,
   SkillTest,
   TestedAction,
   SkillTestOutcome,
@@ -1089,6 +1090,14 @@ export class BoardView {
    */
   get lastRandomPick(): LastRandomPick | undefined {
     return this.state.meta.lastRandomPick;
+  }
+
+  /**
+   * The named counters on the scenario card (`GameState.counters`), in the order the players added
+   * them; none in a game that keeps none.
+   */
+  get scenarioCounters(): readonly ScenarioCounter[] {
+    return this.state.counters ?? [];
   }
 
   /**

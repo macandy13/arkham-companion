@@ -559,6 +559,29 @@ test(
   },
 );
 
+test(
+  'A Time counter added on the scenario card and raised to 1 in its bubble',
+  { tag: '@shot' },
+  async ({ page, isMobile }) => {
+    await resumeImportedGame(page, 'Scenario counter', studyCluesTakenExport('Scenario counter'));
+    const scenario = page.getByRole('region', { name: 'Scenario' });
+    // The phone's compact header opens its detail view on a tap first, where the card takes taps.
+    if (isMobile) await scenario.click();
+    await scenario.getByRole('heading').getByRole('button').click();
+    const card = page.getByRole('dialog').filter({
+      has: page.getByRole('button', { name: 'Add a counter' }),
+    });
+
+    await card.getByRole('button', { name: 'Add a counter' }).click();
+    await page.getByLabel('Counter name').fill('Time');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await card.getByRole('button', { name: 'Time: 0, change' }).click();
+    await page.getByRole('button', { name: 'Raise Time by 1' }).click();
+
+    await expect(card.getByRole('button', { name: 'Time: 1, change' })).toBeVisible();
+  },
+);
+
 test('The Barrier opened as a full card', async ({ page, isMobile }) => {
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
   const act = page.getByRole('region', { name: 'Act' });

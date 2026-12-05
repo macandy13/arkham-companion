@@ -3,6 +3,7 @@ import type { InvestigatorFate, StoryCondition } from './campaign/campaign_log';
 import type { CommandType, StageDeck } from './commands';
 import type {
   CardCode,
+  CounterName,
   DecisionId,
   InstanceId,
   InvestigatorCode,
@@ -147,6 +148,12 @@ export type Rejection =
   | { code: 'cardNotInZone'; zone: 'setAside'; match: string }
   /** `PickAtRandom` from an empty set. */
   | { code: 'nothingToPick' }
+  /** `ChangeScenarioCounter` with a name that is empty once trimmed. */
+  | { code: 'blankCounterName' }
+  /** `ChangeScenarioCounter` that would take the counter `name` below 0. */
+  | { code: 'counterBelowZero'; name: CounterName }
+  /** `RemoveScenarioCounter` of a counter the game doesn't keep. */
+  | { code: 'unknownCounter'; name: CounterName }
   /** An enemy command names a card whose type is not `enemy`. */
   | { code: 'notAnEnemy'; cardId: InstanceId }
   /** `SpawnEnemy` for an enemy that is already in play. */
@@ -457,6 +464,12 @@ function describe(r: Rejection): string {
       return `no ${r.match} in ${r.zone}`;
     case 'nothingToPick':
       return 'there is nothing to pick from';
+    case 'blankCounterName':
+      return 'a counter needs a name';
+    case 'counterBelowZero':
+      return `the ${r.name} counter cannot go below 0`;
+    case 'unknownCounter':
+      return `there is no ${r.name} counter`;
     case 'notAnEnemy':
       return `${r.cardId} is not an enemy`;
     case 'enemyAlreadyInPlay':

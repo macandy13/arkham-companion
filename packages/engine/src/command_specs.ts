@@ -15,6 +15,7 @@ import { handleAddReminder, handleBlankCard, handleRemoveReminder } from './remi
 import { readyEnemyEngagements } from './engagement';
 import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
 import { handlePickAtRandom } from './handle_random';
+import { handleChangeScenarioCounter, handleRemoveScenarioCounter } from './handle_counters';
 import type { Event } from './events';
 import { handleAttachPlayerCard } from './player_cards';
 import {
@@ -272,6 +273,12 @@ const COMMAND_SPECS: CommandSpecs = {
   GainSurge: { handle: (_ctx, state, command) => handleGainSurge(state, command) },
   BlankCard: { handle: (_ctx, state, command) => handleBlankCard(state, command) },
   PickAtRandom: { handle: (_ctx, state, command) => handlePickAtRandom(state, command) },
+  ChangeScenarioCounter: {
+    handle: (_ctx, state, command) => handleChangeScenarioCounter(state, command),
+  },
+  RemoveScenarioCounter: {
+    handle: (_ctx, state, command) => handleRemoveScenarioCounter(state, command),
+  },
   UseReaction: { handle: handleUseReaction },
   ResolveRevelation: { handle: (_ctx, state, command) => handleResolveRevelation(state, command) },
   ShuffleEncounterDiscard: { handle: (_ctx, state) => handleShuffleEncounterDiscard(state) },

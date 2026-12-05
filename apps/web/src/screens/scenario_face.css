@@ -223,6 +223,27 @@
 }
 
 /*
+ * The scenario's named counters (ScenarioCounterRows) among the page's values: the count a button
+ * in the values' big print that opens its bubble, and a round delete icon beside it.
+ */
+#board > header > section dialog[data-dialog='scenario'] > article > dl dd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+#board > header > section dialog[data-dialog='scenario'] > article > dl dd > button {
+  font: inherit;
+}
+
+#board > header > section dialog[data-dialog='scenario'] > article > dl dd > button[data-icon] {
+  min-width: var(--button-compact);
+  min-height: var(--button-compact);
+  padding: 0;
+  border-radius: var(--radius-round);
+}
+
+/*
  * On the header's small card the difficulty and the rows are too small to read, so only the title
  * shows, like the printed card seen from across the table; a tap opens the full card. The rows
  * stay for screen readers. A custom property cannot stand in a container query, hence the width
