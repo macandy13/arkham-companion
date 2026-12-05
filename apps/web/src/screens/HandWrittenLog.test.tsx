@@ -115,6 +115,12 @@ describe('HandWrittenLog, written in from the Log group of ScenarioActions', () 
     expect(table.state.campaign?.story[doubt]).toEqual({ kind: 'count', value: 2 });
   });
 
+  it('shows no campaign log heading while the game has no entries', () => {
+    render(page(PlayTable.start(standalone.withCampaign(campaign.createEmptyLog()))));
+
+    expect(screen.queryByRole('region', { name: 'Campaign log' })).toBeNull();
+  });
+
   it('shows nothing in a standalone game', () => {
     render(page(PlayTable.start(standalone)));
 

@@ -14,14 +14,17 @@ import { usePlay } from './PlayContext';
  * that …" lasts only for its scenario and is no campaign log entry (RR glossary), so it belongs to
  * a reminder instead. Each change is a `RecordCampaignStory`, kept with the game, logged and
  * undone like any step; the resolution writes them into the campaign log. A standalone game keeps
- * no log, so it shows nothing.
+ * no log, and a game with no entries yet has nothing to list, so both show nothing.
  */
 export function HandWrittenLog({ board }: { board: BoardView }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
   const [open, setOpen] = useState<{ key: string; anchor: Element }>();
-  const records = board.handWrittenRecords;
-  if (records === undefined) return null;
+  const records = board.handWrittenRecords?.filter(({ value }) =>
+    value.kind === 'flag' ? value.value : value.kind === 'count',
+  );
+  // An empty heading says nothing; the action row's Log group is what writes the first entry.
+  if (records === undefined || records.length === 0) return null;
   const record = (key: string, value: StoryValue) =>
     void actions.perform({ type: 'RecordCampaignStory', key, value });
   const shown = records.find(({ key }) => key === open?.key);
