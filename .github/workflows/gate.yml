@@ -4,7 +4,8 @@ name: Merge gate
 # commit status on the PR's head (packages/merge_gate, docs/automation.md, "Merge gate"). A PR
 # changing a screenshot golden, `.github/` or `.claude/` waits for the owner; any other PR passes
 # on the session's `<!-- merge-verdict {…} -->` comment for its head commit, with the rules
-# checker's pass when it changes rule code. The owner's approval always passes it.
+# checker's pass when it changes rule code. Release Please's PR passes when it changes only the
+# release files. The owner's approval always passes it.
 #
 # Every trigger runs this file and the gate's code from the default branch, so a PR can't loosen
 # the gate that judges it: `pull_request_target` and `issue_comment` do that themselves; a review
@@ -66,13 +67,15 @@ jobs:
         run: |
           pr_json=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
           head=$(jq -r .head.sha <<<"$pr_json")
+          branch=$(jq -r .head.ref <<<"$pr_json")
+          author=$(jq -r .user.login <<<"$pr_json")
           owner=$(jq -r .base.repo.owner.login <<<"$pr_json")
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename' > "$RUNNER_TEMP/files.txt"
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews" \
             --jq '.[] | {author: .user.login, state, commit: .commit_id}' > "$RUNNER_TEMP/reviews.ndjson"
           gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
             --jq '.[] | {author: .user.login, body}' > "$RUNNER_TEMP/comments.ndjson"
-          outcome=$(node packages/merge_gate/src/cli.ts --head "$head" --owner "$owner" \
+          outcome=$(node packages/merge_gate/src/cli.ts --head "$head" --branch "$branch" --author "$author" --owner "$owner" \
             --files "$RUNNER_TEMP/files.txt" --reviews "$RUNNER_TEMP/reviews.ndjson" \
             --comments "$RUNNER_TEMP/comments.ndjson")
           echo "$outcome"

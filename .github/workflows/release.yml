@@ -3,7 +3,12 @@ name: Release
 # Release Please reads the Conventional Commit titles merged into main, keeps
 # CHANGELOG.md up to date and maintains a "chore(main): release x.y.z" PR.
 # Merging that PR creates the git tag and the GitHub release.
-# Repo setting needed: Actions → General → "Allow GitHub Actions to create and approve pull requests".
+#
+# Release Please acts as the PR bot's GitHub App (arkham-claude[bot]), not GITHUB_TOKEN, so the
+# release PR merges by itself: a PR opened with GITHUB_TOKEN starts no workflows, so its required
+# checks would never report. As the bot's PR it gets CI, the merge gate passes it when it changes
+# only the release files (packages/merge_gate, "release PR"), and auto_merge.yml turns on
+# auto-merge. The App's merge then starts this workflow again, which tags the release.
 #
 # A push waits an hour before Release Please runs, and every newer push cancels
 # the waiting run, so the release PR is opened or refreshed only once main has
@@ -47,7 +52,16 @@ jobs:
           && !contains(github.event.head_commit.message, 'release-please--branches--')
           && !startsWith(github.event.head_commit.message, 'chore(main): release')
         run: sleep 3600
+      - uses: actions/create-github-app-token@v3
+        id: app
+        with:
+          app-id: ${{ vars.CLAUDE_BOT_APP_ID || secrets.CLAUDE_BOT_APP_ID }}
+          private-key: ${{ secrets.CLAUDE_BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
       - uses: googleapis/release-please-action@v5
         with:
+          token: ${{ steps.app.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json

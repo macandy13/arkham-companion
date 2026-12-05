@@ -11,7 +11,8 @@ name: Review tour
 # It also runs once the PR preview is done, whose spotlight job puts the pictures of the PR's
 # changed behaviours in the page's spotlight/ folder ("Spotlight pictures"); that run reads the
 # PR from the API, as the event names only the workflow run. A cancelled preview (a newer push
-# started) is left out, so it can't cancel the newer push's page build.
+# started) is left out, so it can't cancel the newer push's page build. Release Please's PRs
+# are skipped too: they merge by themselves and never wait for the owner's review.
 
 on:
   pull_request:
@@ -38,8 +39,10 @@ concurrency:
 jobs:
   page:
     if: >-
-      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+      && !startsWith(github.event.pull_request.head.ref, 'release-please--'))
       || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request'
+      && !startsWith(github.event.workflow_run.head_branch, 'release-please--')
       && github.event.workflow_run.conclusion != 'cancelled'
       && github.event.workflow_run.head_repository.full_name == github.repository
       && github.event.workflow_run.pull_requests[0].number != '')

@@ -4,6 +4,7 @@ import {
   type CommitSha,
   type GateOutcome,
   type GatePolicy,
+  type BranchName,
   type GitHubLogin,
   type PullRequestComment,
   type PullRequestFacts,
@@ -14,7 +15,7 @@ import {
 const owner = 'macandy13' as GitHubLogin;
 const bot = 'arkham-claude[bot]' as GitHubLogin;
 const stranger = 'someone-else' as GitHubLogin;
-const policy: GatePolicy = { owner, verdictAuthors: [owner, bot] };
+const policy: GatePolicy = { owner, verdictAuthors: [owner, bot], releaseAuthor: bot };
 
 const headSha = 'a'.repeat(40) as CommitSha;
 const olderSha = 'b'.repeat(40) as CommitSha;
@@ -25,12 +26,26 @@ const rulesPage = 'docs/rules/enemies.md' as RepoPath;
 const goldenFile = 'apps/web/e2e/__screenshots__/desktop/shots/play.png' as RepoPath;
 const workflowFile = '.github/workflows/ci.yml' as RepoPath;
 
+const sessionBranch = 'claude/some-task' as BranchName;
+const releaseBranch = 'release-please--branches--main' as BranchName;
+const changelog = 'CHANGELOG.md' as RepoPath;
+const packageJson = 'package.json' as RepoPath;
+const releaseManifest = '.release-please-manifest.json' as RepoPath;
+
 function verdictComment(author: GitHubLogin, verdict: object): PullRequestComment {
   return { author, body: `Review done.\n<!-- merge-verdict ${JSON.stringify(verdict)} -->` };
 }
 
 function pr(facts: Partial<PullRequestFacts>): PullRequestFacts {
-  return { headSha, changedFiles: [], reviews: [], comments: [], ...facts };
+  return {
+    author: bot,
+    headBranch: sessionBranch,
+    headSha,
+    changedFiles: [],
+    reviews: [],
+    comments: [],
+    ...facts,
+  };
 }
 
 describe('decideGate', () => {
@@ -175,5 +190,40 @@ describe('decideGate', () => {
     const outcome = decideGate(pr({ changedFiles: [rulesPage], comments: [verdict] }), policy);
 
     expect(outcome.kind).toBe('blocked');
+  });
+
+  it("passes Release Please's PR from the bot without a verdict", () => {
+    const outcome = decideGate(
+      pr({
+        author: bot,
+        headBranch: releaseBranch,
+        changedFiles: [changelog, packageJson, releaseManifest],
+      }),
+      policy,
+    );
+
+    expect(outcome).toEqual({
+      kind: 'pass',
+      reason: 'Release PR: only the version and changelog change.',
+    });
+  });
+
+  it.each<{ name: string; facts: Partial<PullRequestFacts> }>([
+    {
+      name: 'it changes a file besides the release files',
+      facts: { author: bot, headBranch: releaseBranch, changedFiles: [changelog, testFile] },
+    },
+    {
+      name: 'someone else opened it',
+      facts: { author: stranger, headBranch: releaseBranch, changedFiles: [changelog] },
+    },
+    {
+      name: "it isn't on Release Please's branch",
+      facts: { author: bot, headBranch: sessionBranch, changedFiles: [changelog] },
+    },
+  ])('waits for a verdict on a release-looking PR when $name', ({ facts }) => {
+    const outcome = decideGate(pr(facts), policy);
+
+    expect(outcome.kind).toBe('waiting');
   });
 });

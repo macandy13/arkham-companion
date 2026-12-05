@@ -4,8 +4,8 @@
  * workflow fetched from the REST API and prints the outcome as one JSON line,
  * `{"kind":"pass","reason":"…"}`, which the workflow turns into the `gate` commit status.
  *
- *   node cli.ts --head <sha> --owner <login> --files <paths.txt> --reviews <reviews.ndjson>
- *     --comments <comments.ndjson>
+ *   node cli.ts --head <sha> --branch <head ref> --author <login> --owner <login>
+ *     --files <paths.txt> --reviews <reviews.ndjson> --comments <comments.ndjson>
  *
  * `paths.txt` holds one changed path per line; the `.ndjson` files hold one
  * `{"author","state"}` review or `{"author","body"}` comment per line, oldest first.
@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import {
   decideGate,
+  type BranchName,
   type CommitSha,
   type GitHubLogin,
   type PullRequestComment,
@@ -21,7 +22,10 @@ import {
   type RepoPath,
 } from './gate.ts';
 
-/** The GitHub App that opens the sessions' PRs (`open-pr.yml`); it may post verdicts too. */
+/**
+ * The GitHub App that opens the sessions' PRs (`open-pr.yml`) and Release Please's (`release.yml`);
+ * it may post verdicts too.
+ */
 const PR_BOT = 'arkham-claude[bot]' as GitHubLogin;
 
 // Every option is required; an empty default lets the check below name all missing ones at once.
@@ -29,6 +33,8 @@ const stringOption = { type: 'string', default: '' } as const;
 const { values } = parseArgs({
   options: {
     head: stringOption,
+    branch: stringOption,
+    author: stringOption,
     owner: stringOption,
     files: stringOption,
     reviews: stringOption,
@@ -54,11 +60,13 @@ const owner = values.owner as GitHubLogin;
 
 const outcome = decideGate(
   {
+    author: values.author as GitHubLogin,
+    headBranch: values.branch as BranchName,
     headSha: values.head as CommitSha,
     changedFiles: lines(values.files) as RepoPath[],
     reviews,
     comments,
   },
-  { owner, verdictAuthors: [owner, PR_BOT] },
+  { owner, verdictAuthors: [owner, PR_BOT], releaseAuthor: PR_BOT },
 );
 console.log(JSON.stringify(outcome));

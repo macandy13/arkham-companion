@@ -21,8 +21,14 @@ export type GitHubLogin = Brand<string, 'GitHubLogin'>;
 /** A repo-relative file path as GitHub lists a PR's changed files. */
 export type RepoPath = Brand<string, 'RepoPath'>;
 
+/** A branch name without `refs/heads/`, as the REST API's `head.ref` gives it. */
+export type BranchName = Brand<string, 'BranchName'>;
+
 /** What the gate knows about a PR, read from the REST API by `gate.yml`. */
 export interface PullRequestFacts {
+  /** Who opened the PR (`user.login`). */
+  readonly author: GitHubLogin;
+  readonly headBranch: BranchName;
   readonly headSha: CommitSha;
   readonly changedFiles: readonly RepoPath[];
   /** Submitted reviews, oldest first, as `GET /pulls/{n}/reviews` lists them. */
@@ -53,6 +59,8 @@ export interface GatePolicy {
    * credential, so the owner's account is one of them; anyone else's verdict is ignored.
    */
   readonly verdictAuthors: readonly GitHubLogin[];
+  /** The account `release.yml` runs Release Please as; its release PRs need no review. */
+  readonly releaseAuthor: GitHubLogin;
 }
 
 /**
@@ -87,6 +95,16 @@ const RULES_PATHS: readonly string[] = [
   'docs/rules/',
 ];
 
+/** The branches Release Please opens its release PRs from (`release-please--branches--main`). */
+const RELEASE_BRANCH_PREFIX = 'release-please--';
+
+/** What a release PR changes: the version number and the changelog, nothing that runs. */
+const RELEASE_FILES: readonly string[] = [
+  'CHANGELOG.md',
+  'package.json',
+  '.release-please-manifest.json',
+];
+
 /**
  * Decides the gate for a PR. The owner's approval of the head commit always passes it; their
  * latest review asking for changes always sends it back to them. An approval of an earlier commit
@@ -116,6 +134,10 @@ export function decideGate(pr: PullRequestFacts, policy: GatePolicy): GateOutcom
     };
   }
 
+  if (isReleasePr(pr, policy)) {
+    return { kind: 'pass', reason: 'Release PR: only the version and changelog change.' };
+  }
+
   const verdict = latestVerdict(pr.comments, policy.verdictAuthors);
   const shortSha = pr.headSha.slice(0, 7);
   if (verdict?.sha !== pr.headSha) {
@@ -139,6 +161,19 @@ export function decideGate(pr: PullRequestFacts, policy: GatePolicy): GateOutcom
       ? `Reviewer and rules checker passed ${shortSha}.`
       : `Reviewer passed ${shortSha}.`,
   };
+}
+
+// Releases are for the owner alone, so a release PR merges by itself (docs/automation.md,
+// "Release Please"). It is trusted only from Release Please's account and branch, and only while
+// it touches nothing but the release files; a dependency change would also touch pnpm-lock.yaml
+// (CI installs with a frozen lockfile), so it still waits for a verdict.
+function isReleasePr(pr: PullRequestFacts, policy: GatePolicy): boolean {
+  return (
+    pr.author === policy.releaseAuthor &&
+    pr.headBranch.startsWith(RELEASE_BRANCH_PREFIX) &&
+    pr.changedFiles.length > 0 &&
+    pr.changedFiles.every((file) => RELEASE_FILES.includes(file))
+  );
 }
 
 // GitHub lists every review ever submitted; only the owner's last approving or rejecting one says
