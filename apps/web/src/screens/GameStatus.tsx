@@ -8,6 +8,7 @@ import { GameLogDialog } from '../log/GameLogDialog';
 import { EndScenarioDialog } from './EndScenarioDialog';
 import { GameExportButton } from './GameExportButton';
 import { OfflineMark } from './OfflineMark';
+import { RemindersButton } from './RemindersDialog';
 import { SavePicturesButton } from './SavePicturesButton';
 import { isLightSkin, TABLE_SKINS } from '../settings/settings';
 import { useSettings } from '../settings/useSettings';
@@ -16,7 +17,8 @@ import { usePlay } from './PlayContext';
 /**
  * The play screen's status row under the header, as in the prototype: the round as its heading,
  * the phase track with the current phase marked, then "Next", which runs the phase assistant, and
- * round icon buttons for undo, the game log (`GameLogDialog`) and the menu. A phone
+ * round icon buttons for undo, the reminders (`RemindersButton`, MH.4d2), the game log
+ * (`GameLogDialog`) and the menu. A phone
  * has room for only Next, undo and the menu at a touch size, so the menu also holds the game log,
  * which the stylesheet shows there only on a phone (game.css), and "End the scenario" with a
  * resolution the players pick (`EndScenarioDialog`), for an ending the engine leaves to them. The board's counts change in place
@@ -64,6 +66,7 @@ export function GameStatus({
         disabled={busy || !open.canUndo}
         onClick={() => void actions.undo()}
       />
+      <RemindersButton board={board} />
       {log && <LogButton onOpen={() => setLogOpen(true)} />}
       {log && logOpen && (
         <GameLogDialog
