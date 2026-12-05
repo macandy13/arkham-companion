@@ -1,14 +1,13 @@
 {
-  "head": "c2f0c69c72b159e39c859259af8598148000c048",
+  "head": "b5b2dc98f7ccc089728de165e6d8c3da97131321",
   "behaviours": [
     {
       "texts": [
         "Reminder: {{text}}"
       ],
-      "test": "play_map.spec.ts › remind of the flooded Hallway and remove the reminder",
+      "test": "play_map.spec.ts › remind of the smoke-filled Hallway and remove the reminder",
       "tablet": {
-        "before": "before-spotlight-763182a31135ccd5a080-b6332dbbec295251f13b-0-9.png",
-        "after": "after-spotlight-763182a31135ccd5a080-b6332dbbec295251f13b-0-9.png"
+        "after": "after-spotlight-763182a31135ccd5a080-9314b3cdb6bd6da5575a-0-9.png"
       },
       "phone": {}
     }
