@@ -1,30 +1,52 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { counterName, type BoardView } from '@arkham/engine';
+import { campaign, counterName, type BoardView, type StoryValue } from '@arkham/engine';
 import { ActionButton, ActionGroup } from './ActionRow';
 import { ConfirmDialog } from './ConfirmDialog';
 import { usePlay } from './PlayContext';
 import { useRandomPick } from './useRandomPick';
 
+/** What the players are naming in the scenario page's dialog: a counter, a log line or a tally. */
+type Naming = 'counter' | 'line' | 'tally';
+
 /**
- * The scenario page's action row (`ActionGroup` of icon pills, as the details windows show): Counter
- * opens a dialog for the name of a counter to add at 0 (a `ChangeScenarioCounter` by 0), for a
- * scenario that keeps a count no card holds, a name already on the card kept as it is; and with
- * more than one active investigator, Random picks one of them (Locked Inside's "a random
- * investigator", MH.7b, `useRandomPick`), named above the row.
+ * The scenario page's action row (`ActionGroup` of icon pills, as the details windows show):
+ * - Counter opens a dialog for the name of a counter to add at 0 (a `ChangeScenarioCounter` by 0),
+ *   for a scenario that keeps a count no card holds (MH.7d);
+ * - with more than one active investigator, Random picks one of them (Locked Inside's "a random
+ *   investigator", MH.7b, `useRandomPick`), named above the row;
+ * - in a campaign game, Record and Tally write a line or start a tally at 0 in the campaign log
+ *   (a `RecordCampaignStory`, MH.7e), for a card's "record in your campaign log", Conviction and
+ *   Doubt or supplies; the lines and tallies show above the row (`HandWrittenLog`).
+ * A name already on the card or in the log is kept as it is; a line struck out comes back when
+ * typed again.
  */
 export function ScenarioActions({ board }: { board: BoardView }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
-  const [adding, setAdding] = useState(false);
+  const [naming, setNaming] = useState<Naming>();
   const random = useRandomPick(board);
   const active = board.investigators.filter((investigator) => investigator.status === 'active');
   const picked = random.picked && 'investigator' in random.picked ? random.picked : undefined;
-  const add = (typed: string) => {
-    setAdding(false);
+  const records = board.handWrittenRecords;
+  const addCounter = (typed: string) => {
     const name = counterName(typed);
     if (name === '' || board.scenarioCounters.some((counter) => counter.name === name)) return;
     void actions.perform({ type: 'ChangeScenarioCounter', name, by: 0 });
+  };
+  const write = (typed: string, value: StoryValue) => {
+    if (typed.trim() === '') return;
+    const key = campaign.handWrittenRecord(typed);
+    const written = records?.find((entry) => entry.key === key)?.value;
+    const struck = written?.kind === 'flag' && !written.value;
+    if (written === undefined || (struck && value.kind === 'flag'))
+      void actions.perform({ type: 'RecordCampaignStory', key, value });
+  };
+  const named = (typed: string) => {
+    setNaming(undefined);
+    if (naming === 'counter') addCounter(typed);
+    else if (naming === 'line') write(typed, { kind: 'flag', value: true });
+    else if (naming === 'tally') write(typed, { kind: 'count', value: 0 });
   };
   return (
     <>
@@ -40,7 +62,7 @@ export function ScenarioActions({ board }: { board: BoardView }) {
             caption={t('header.counterCaption')}
             name={t('header.addCounter')}
             disabled={busy}
-            onClick={() => setAdding(true)}
+            onClick={() => setNaming('counter')}
           />
           {active.length > 1 && (
             <ActionButton
@@ -52,31 +74,58 @@ export function ScenarioActions({ board }: { board: BoardView }) {
             />
           )}
         </ActionGroup>
+        {records && (
+          <ActionGroup title={t('header.logGroup')}>
+            <ActionButton
+              icon="record"
+              caption={t('header.recordCaption')}
+              name={t('header.writeInLog')}
+              disabled={busy}
+              onClick={() => setNaming('line')}
+            />
+            <ActionButton
+              icon="add"
+              caption={t('header.tallyCaption')}
+              name={t('header.addTally')}
+              disabled={busy}
+              onClick={() => setNaming('tally')}
+            />
+          </ActionGroup>
+        )}
       </footer>
-      {adding && <AddCounterDialog onAdd={add} onCancel={() => setAdding(false)} />}
+      {naming && (
+        <NameDialog naming={naming} onName={named} onCancel={() => setNaming(undefined)} />
+      )}
     </>
   );
 }
 
-/** Asks for the name of the counter to add, as the players read it off the card. */
-function AddCounterDialog({
-  onAdd,
+/** Asks for the name of the counter, log line or tally to add, as the players read it off a card. */
+function NameDialog({
+  naming,
+  onName,
   onCancel,
 }: {
-  onAdd: (name: string) => void;
+  naming: Naming;
+  onName: (name: string) => void;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
   const [name, setName] = useState('');
+  const texts = {
+    counter: { title: 'header.addCounter', label: 'header.counterName' },
+    line: { title: 'header.writeInLog', label: 'header.logLine' },
+    tally: { title: 'header.addTally', label: 'header.tallyName' },
+  } as const;
   return (
     <ConfirmDialog
-      title={t('header.addCounter')}
+      title={t(texts[naming].title)}
       confirmLabel={t('header.addCounterConfirm')}
-      onConfirm={() => onAdd(name)}
+      onConfirm={() => onName(name)}
       onCancel={onCancel}
     >
       <label>
-        {t('header.counterName')}
+        {t(texts[naming].label)}
         <input
           type="text"
           value={name}
