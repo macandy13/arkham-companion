@@ -480,7 +480,7 @@ export interface SlipActions {
  * without opening it.
  *
  * Above them lies a slip per reminder on the location, its words in plain text after a brass bar
- * (MH.4d: "Flooded"), which the location's page lists and removes (`CardReminders`).
+ * (MH.4d: "Smoke-filled"), which the location's page lists and removes (`CardReminders`).
  *
  * On the map a tap on the tile opens its details; in the phone's location mode, with `actions`,
  * each card's slip is a button that opens its card, and a + after the last one attaches a card, so

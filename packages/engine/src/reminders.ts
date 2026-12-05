@@ -20,7 +20,7 @@ export type ReminderEnd = 'turn' | 'phase' | 'round' | 'scenario';
 
 /**
  * A lasting effect the app keeps in view for the players, who still apply it themselves: "until
- * the end of the round", "this location gains …", a location state such as flooded. Added by
+ * the end of the round", "this location gains …", a state a card gives a location. Added by
  * `AddReminder` and removed by `RemoveReminder` or as it ends (`ReminderEnd`), in the reducer.
  */
 export interface Reminder {

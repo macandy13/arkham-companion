@@ -345,7 +345,7 @@ describe('MapBoard', () => {
       const table = PlayTable.start(
         house.withCard(instanceId('barricade'), blankAsset('barricade'), attachedTo(study)),
       );
-      table.play(addReminder({ on: { card: study }, text: 'Flooded', ends: 'scenario' }));
+      table.play(addReminder({ on: { card: study }, text: 'Smoke-filled', ends: 'scenario' }));
       table.play(addReminder({ on: { card: study }, text: 'No [[Ghoul]] enters', ends: 'round' }));
       render(
         <PlayingOn table={table}>
@@ -358,7 +358,7 @@ describe('MapBoard', () => {
         .querySelectorAll('li');
       expect([...slips].map((slip) => [slip.textContent, slip.dataset.type])).toEqual([
         ['barricade', 'asset'],
-        ['Flooded', 'reminder'],
+        ['Smoke-filled', 'reminder'],
         ['No Ghoul enters', 'reminder'],
       ]);
     });

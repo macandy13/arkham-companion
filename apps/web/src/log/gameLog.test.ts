@@ -145,13 +145,13 @@ describe('gameLog', () => {
   });
 
   it.each([
-    [{ card: study }, 'Reminder on Study: Flooded'],
-    [{ investigator: roland }, 'Reminder on Roland Banks: Flooded'],
-    ['table', 'Reminder: Flooded'],
+    [{ card: study }, 'Reminder on Study: Smoke-filled'],
+    [{ investigator: roland }, 'Reminder on Roland Banks: Smoke-filled'],
+    ['table', 'Reminder: Smoke-filled'],
   ] as const)('names what a reminder on %o sits on and its words', (on, line) => {
     const table = PlayTable.start(rolandsTurn);
 
-    table.play(addReminder({ on, text: 'Flooded', ends: 'scenario' }));
+    table.play(addReminder({ on, text: 'Smoke-filled', ends: 'scenario' }));
 
     expect(lastStepOf(t, table)).toEqual([line]);
   });
@@ -170,12 +170,12 @@ describe('gameLog', () => {
 
   it('names the words of a reminder taken away', () => {
     const table = PlayTable.start(rolandsTurn);
-    table.play(addReminder({ on: { card: study }, text: 'Flooded', ends: 'scenario' }));
-    const [flooded] = table.state.meta.reminders ?? [];
+    table.play(addReminder({ on: { card: study }, text: 'Smoke-filled', ends: 'scenario' }));
+    const [smoky] = table.state.meta.reminders ?? [];
 
-    table.play(removeReminder(flooded!.id));
+    table.play(removeReminder(smoky!.id));
 
-    expect(lastStepOf(t, table)).toEqual(['Reminder removed: Flooded']);
+    expect(lastStepOf(t, table)).toEqual(['Reminder removed: Smoke-filled']);
   });
 
   it('reads a line picked from a card as plain words, adding and removing it', () => {
