@@ -1,20 +1,19 @@
 name: Review tour
 
-# Turns the review tour in a PR's description (a `<!-- review-tour {…} -->` block, written by the
-# session that opens the PR; docs/coding-guidelines.md §7) into a one-minute review page at
-# https://macandy13.github.io/arkham-companion/review-tour/pr-<number>/ and links it in a sticky
-# comment. Runs on every push and on description edits by people and the bot that opens PRs;
-# preview.yml's edit of the screencast section uses GITHUB_TOKEN, whose events start no workflow;
-# a description without a block removes page and comment, a malformed block fails the check with
-# the reason. The same tour is written into the description as Markdown, between the
-# `<!-- tour:start -->` and `<!-- tour:end -->` markers below the block, so the description reads
-# as the tour on GitHub too. The page is removed when the PR closes. Code in packages/review_tour; see
-# docs/automation.md, "Review tour". PRs from forks are skipped (no write token).
+# Writes the review tour in a PR's description (a `<!-- review-tour {…} -->` block, written by the
+# session that opens the PR; docs/coding-guidelines.md §7) out as Markdown into the description
+# itself, between the `<!-- tour:start -->` and `<!-- tour:end -->` markers below the block, so the
+# description is the tour on GitHub and in its phone app. Runs on every push and on description
+# edits by people and the bot that opens PRs; its own edit and preview.yml's edit of the screencast
+# section use GITHUB_TOKEN, whose events start no workflow. A description without a block loses the
+# section, a malformed block fails the check with the reason and says so in a sticky comment. Code
+# in packages/review_tour; see docs/automation.md, "Review tour". PRs from forks are skipped (no
+# write token).
 # It also runs once the PR preview is done, whose spotlight job puts the pictures of the PR's
-# changed behaviours in the page's spotlight/ folder ("Spotlight pictures"); that run reads the
-# PR from the API, as the event names only the workflow run. A cancelled preview (a newer push
-# started) is left out, so it can't cancel the newer push's page build. Release Please's PRs
-# are skipped too: they merge by themselves and never wait for the owner's review.
+# changed behaviours in its review-tour/pr-<n>/spotlight/ folder on gh-pages ("Spotlight
+# pictures"); that run reads the PR from the API, as the event names only the workflow run. A
+# cancelled preview (a newer push started) is left out, so it can't cancel the newer push's tour.
+# Release Please's PRs are skipped too: they merge by themselves and never wait for the owner's review.
 
 on:
   pull_request:
@@ -26,7 +25,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  # The `pictures` status: whether the review page shows the PR's UI change (pictureCheck).
+  # The `pictures` status: whether the tour shows the PR's UI change (pictureCheck).
   statuses: write
 
 # bash -eo pipefail, so a failing CLI isn't hidden behind tee.
@@ -39,7 +38,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  page:
+  tour:
     if: >-
       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
       && !startsWith(github.event.pull_request.head.ref, 'release-please--'))
@@ -52,9 +51,8 @@ jobs:
     env:
       PR: ${{ github.event.number || github.event.workflow_run.pull_requests[0].number }}
       DIR: review-tour/pr-${{ github.event.number || github.event.workflow_run.pull_requests[0].number }}
-      PAGE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/review-tour/pr-${{ github.event.number || github.event.workflow_run.pull_requests[0].number }}/
     steps:
-      # The PR as it is now, for both events. A run after the preview leaves the page alone when
+      # The PR as it is now, for both events. A run after the preview leaves the tour alone when
       # the PR has moved on to another push or closed meanwhile.
       - id: pr
         env:
@@ -72,7 +70,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_run ] && { [ "$(jq -r .state "$RUNNER_TEMP/pr.json")" != open ] || [ "$(jq -r .head.sha "$RUNNER_TEMP/pr.json")" != "$RUN_HEAD" ]; }; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
-      # Full history: the page diffs the head against its merge base with the base branch.
+      # Full history: the tour diffs the head against its merge base with the base branch.
       - if: steps.pr.outputs.skip != 'true'
         uses: actions/checkout@v7
         with:
@@ -82,14 +80,14 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
-      # The page's folder on gh-pages, which holds the spotlight pictures the preview published.
+      # The PR's folder on gh-pages, which holds the spotlight pictures the preview published.
       - if: steps.pr.outputs.skip != 'true'
         run: |
           git fetch --depth=1 origin gh-pages
           git worktree add --detach "$RUNNER_TEMP/pages" FETCH_HEAD
       # The description is read fresh: the event's copy may predate a later edit. The CLI runs
       # from the base branch's tip, so a branch made before the review tour existed still gets a
-      # page without merging main in; the event's base commit is no good for that, as it is the
+      # tour without merging main in; the event's base commit is no good for that, as it is the
       # base when the head was last pushed. A PR that changes the CLI shows its own renderer once
       # merged.
       - id: build
@@ -103,26 +101,21 @@ jobs:
           git fetch --no-tags origin "$BASE_REF"
           git worktree add --detach "$RUNNER_TEMP/tool" FETCH_HEAD
           git fetch --no-tags origin "$BASE"
-          # A base branch from before an option existed has a CLI that refuses it.
+          # A base branch from before the tour moved into the description has a CLI that writes a
+          # page instead; such a PR gets its tour once its base has this one.
           cli="$RUNNER_TEMP/tool/packages/review_tour/src/cli.ts"
-          extra=()
-          grep -q "published:" "$cli" && extra+=(--published "$RUNNER_TEMP/pages/$DIR")
-          if grep -q "preview-done" "$cli"; then
-            extra+=(--check "$RUNNER_TEMP/check.json")
-            [ "$GITHUB_EVENT_NAME" = workflow_run ] && extra+=(--preview-done)
+          if ! grep -q "assets: required" "$cli"; then
+            echo "::notice::The base branch's review tour CLI predates the tour in the description."
+            exit 0
           fi
+          extra=(--check "$RUNNER_TEMP/check.json")
+          [ "$GITHUB_EVENT_NAME" = workflow_run ] && extra+=(--preview-done)
           # The description links the spotlight pictures from the gh-pages commit that holds them,
           # as the raw host caches a branch URL for 5 minutes.
-          if grep -q "markdown:" "$cli"; then
-            assets="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git -C "$RUNNER_TEMP/pages" rev-parse HEAD)/$DIR/"
-            extra+=(--markdown "$RUNNER_TEMP/tour.md" --page "$PAGE" --assets "$assets")
-          fi
+          assets="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git -C "$RUNNER_TEMP/pages" rev-parse HEAD)/$DIR/"
           node "$cli" --body "$RUNNER_TEMP/body.md" --title "$TITLE" \
-            --pr "$PR" --repo "$GITHUB_REPOSITORY" --base "$BASE" --head "$HEAD" --out "$RUNNER_TEMP/page" \
-            "${extra[@]}" | tee "$RUNNER_TEMP/out.txt"
-          if [ -f "$RUNNER_TEMP/page/index.html" ]; then
-            echo "summary=$(tail -n 1 "$RUNNER_TEMP/out.txt")" >> "$GITHUB_OUTPUT"
-          fi
+            --pr "$PR" --repo "$GITHUB_REPOSITORY" --base "$BASE" --head "$HEAD" \
+            --markdown "$RUNNER_TEMP/tour.md" --assets "$assets" --published "$RUNNER_TEMP/pages/$DIR" "${extra[@]}"
       # Posted on the head commit, so it shows on the PR also from the run after the preview.
       - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
@@ -130,25 +123,22 @@ jobs:
           HEAD: ${{ steps.pr.outputs.head }}
         run: |
           [ -f "$RUNNER_TEMP/check.json" ] || exit 0
-          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD" -f context=pictures -f target_url="$PAGE" \
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD" -f context=pictures \
+            -f target_url="${{ github.server_url }}/$GITHUB_REPOSITORY/pull/$PR" \
             -f state="$(jq -r .state "$RUNNER_TEMP/check.json")" -f description="$(jq -r .description "$RUNNER_TEMP/check.json")" --silent
-      # Only the page itself is replaced, since the preview's spotlight/ folder sits next to it;
-      # a closed PR or a description without a block removes the whole folder. Pushes are retried
-      # onto the latest gh-pages, since previews and main's deploy push there too.
-      - name: Publish to gh-pages
+      # A closed PR or a description without a block removes the PR's folder (the spotlight
+      # pictures); the review page that used to sit there is removed too. Pushes are retried onto
+      # the latest gh-pages, since previews and main's deploy push there too.
+      - name: Clean up gh-pages
         if: steps.pr.outputs.skip != 'true'
         run: |
           cd "$RUNNER_TEMP/pages"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -f "$RUNNER_TEMP/page/index.html" ]; then
-            mkdir -p "$DIR" && cp "$RUNNER_TEMP/page/index.html" "$DIR/"
-          else
-            rm -rf "$DIR"
-          fi
+          if [ -f "$RUNNER_TEMP/tour.md" ]; then rm -f "$DIR/index.html"; else rm -rf "$DIR"; fi
           git add -A
           if git diff --cached --quiet; then exit 0; fi
-          git commit -q -m "Review tour for #$PR"
+          git commit -q -m "Review tour clean-up for #$PR"
           for attempt in 1 2 3 4 5; do
             git push origin HEAD:gh-pages && exit 0
             sleep $((attempt * 3))
@@ -165,16 +155,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tool="$RUNNER_TEMP/tool/packages/review_tour/src/body_cli.ts"
-          [ -f "$tool" ] || exit 0
+          grep -q "TOO_LONG" "$tool" 2>/dev/null || exit 0
           gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body // ""' > "$RUNNER_TEMP/now.md"
-          node "$tool" "$RUNNER_TEMP/now.md" "$RUNNER_TEMP/tour.md" "$PAGE" > "$RUNNER_TEMP/new-body.md"
+          node "$tool" "$RUNNER_TEMP/now.md" "$RUNNER_TEMP/tour.md" > "$RUNNER_TEMP/new-body.md"
           if cmp -s <(sed -z 's/\n*$//' "$RUNNER_TEMP/now.md") <(sed -z 's/\n*$//' "$RUNNER_TEMP/new-body.md"); then exit 0; fi
           gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$PR" -F "body=@$RUNNER_TEMP/new-body.md" --silent
       # The owner's review is requested here, not when open-pr.yml opens the PR, so a UI change
-      # reaches the review queue only once its page has the pictures: until the preview is done
+      # reaches the review queue only once its tour has the pictures: until the preview is done
       # the `pictures` status is pending (a draft marked ready before its preview ran waits for
-      # that run). Asked once per PR, for the bot's ready PRs, after the page is pushed (Pages
-      # deploys it a minute later); the owning session asks again after a round of comments
+      # that run). Asked once per PR, for the bot's ready PRs, after the tour is written into the
+      # description; the owning session asks again after a round of comments
       # (docs/automation.md, "Review queue"). A description without a tour still gets it.
       - if: steps.build.outcome == 'success'
         env:
@@ -187,22 +177,15 @@ jobs:
             --jq "[.[] | select(.event == \"review_requested\" and .requested_reviewer.login == \"$OWNER\")] | length")
           [ "$asked" = 0 ] || exit 0
           gh api -X POST "repos/$GITHUB_REPOSITORY/pulls/$PR/requested_reviewers" -f "reviewers[]=$OWNER" --silent
-      - if: steps.build.outputs.summary != ''
-        uses: marocchino/sticky-pull-request-comment@v3
-        with:
-          header: review-tour
-          number: ${{ env.PR }}
-          message: |
-            **[Review tour →](${{ env.PAGE }})** · ${{ steps.build.outputs.summary }}
-
-            <sub>Built from the description's review-tour block at ${{ steps.pr.outputs.head }}. The link works once Pages has deployed, a minute or two after a push.</sub>
-      - if: steps.pr.outputs.skip != 'true' && steps.build.outputs.summary == ''
+      # Removes the comment below once the block is valid again, and the link to the review page
+      # that older runs left.
+      - if: steps.build.outcome == 'success'
         uses: marocchino/sticky-pull-request-comment@v3
         with:
           header: review-tour
           number: ${{ env.PR }}
           delete: true
-      # The old page stays up, so the comment says it is out of date and where the reason is.
+      # The description keeps the last tour, so the comment says it is out of date and where the reason is.
       - if: failure() && steps.build.outcome == 'failure'
         uses: marocchino/sticky-pull-request-comment@v3
         with:

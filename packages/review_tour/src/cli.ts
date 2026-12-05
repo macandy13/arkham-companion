@@ -1,36 +1,34 @@
 /**
  * Command-line entry for the review tour, run with plain `node` (type stripping) by
  * `.github/workflows/review-tour.yml` in a checkout that has both commits. Reads the tour block
- * from the PR body and writes the page to `<out>/index.html`; writes nothing when the body has
- * no block, and fails with the reason when the block is malformed or points at nothing. Prints the
- * page's summary ("4 stops · 1 question · …") as its last line.
+ * from the PR body and writes it as the description's Markdown section to `--markdown`
+ * (`renderMarkdown`); writes nothing when the body has no block, and fails with the reason when
+ * the block is malformed or points at nothing. Prints the tour's size ("4 stops · 1 question · …").
  *
  *   node cli.ts --body <file> --title <PR title> --pr <number> --repo <owner/name>
- *     --base <sha> --head <sha> --out <dir> [--published <dir>] [--check <file>]
- *     [--markdown <file> --page <url> --assets <url>]
+ *     --base <sha> --head <sha> --markdown <file> --assets <url>
+ *     [--published <dir>] [--check <file>] [--preview-done]
  *
- * `--published` is the page's folder as gh-pages holds it, whose `spotlight/` the preview
- * workflow fills with the PR's spotlight pictures (`readSpotlight`). `--check` writes the
- * `pictures` status (`pictureCheck`) there as JSON; `--preview-done` says the PR preview has
- * finished for this push, so pictures still missing are missing for good. `--markdown` writes the
- * tour as the description's Markdown section there (`renderMarkdown`), linking the page at
- * `--page` and the spotlight pictures below `--assets`, the page's folder at a gh-pages commit.
+ * `--published` is the PR's folder as gh-pages holds it, whose `spotlight/` the preview workflow
+ * fills with the PR's spotlight pictures (`readSpotlight`); `--assets` is the same folder at a
+ * gh-pages commit, which the section links the pictures from. `--check` writes the `pictures`
+ * status (`pictureCheck`) there as JSON; `--preview-done` says the PR preview has finished for
+ * this push, so pictures still missing are missing for good.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { cutStopLines, parseDiff, type FileDiff } from './diff_lines.ts';
 import { GOLDEN_DIR, pictureVariants } from './pictures.ts';
 import {
-  renderPage,
-  type PageInput,
+  type TourInput,
   tourSummary,
   type StopCode,
   type StopContent,
   type StopPicture,
-} from './render.ts';
+} from './tour_input.ts';
 import { renderMarkdown } from './markdown.ts';
 import { pictureCheck, uiFiles } from './picture_check.ts';
 import { readSpotlight, SPOTLIGHT_DIR } from './spotlight.ts';
@@ -45,18 +43,14 @@ const { values } = parseArgs({
     repo: required,
     base: required,
     head: required,
-    out: required,
+    markdown: required,
+    assets: required,
     published: { type: 'string' },
     check: { type: 'string' },
     'preview-done': { type: 'boolean', default: false },
-    markdown: { type: 'string' },
-    page: { type: 'string', default: '' },
-    assets: { type: 'string', default: '' },
   },
 });
-const isRequired = (name: string) =>
-  (name !== 'page' && name !== 'assets') || values.markdown !== undefined;
-const missing = Object.entries(values).filter(([name, value]) => value === '' && isRequired(name));
+const missing = Object.entries(values).filter(([, value]) => value === '');
 if (missing.length > 0) {
   console.error(`missing options: ${missing.map(([name]) => `--${name}`).join(', ')}`);
   process.exit(1);
@@ -68,7 +62,7 @@ const prUrl = `https://github.com/${repo}/pull/${values.pr}`;
 
 const tour = parseTour(readFileSync(values.body, 'utf8'));
 if (tour === undefined) {
-  console.log('The PR body has no review-tour block; no page.');
+  console.log('The PR body has no review-tour block; no tour.');
   process.exit(0);
 }
 
@@ -145,9 +139,9 @@ const changedFiles = git('diff', '--name-only', '--no-renames', base, head)
  * Absent when the PR leaves the app alone (the preview takes no pictures then, and an older
  * push's may still lie there); pending until the preview has published this push's pictures.
  * The file was written by the PR's own code, so a malformed one leaves the section out instead
- * of failing the page.
+ * of failing the tour.
  */
-function spotlight(): PageInput['spotlight'] {
+function spotlight(): TourInput['spotlight'] {
   if (!values.published || !changedFiles.some((file) => file.startsWith('apps/web/'))) {
     return undefined;
   }
@@ -161,7 +155,7 @@ function spotlight(): PageInput['spotlight'] {
   }
 }
 
-const page = {
+const input = {
   pr: { number: Number(values.pr), title: values.title, url: prUrl, headSha: head },
   tour,
   stops,
@@ -175,19 +169,11 @@ if (values.check) {
   const check = pictureCheck({
     changedUi: uiFiles(changedFiles),
     tour,
-    spotlight: page.spotlight,
+    spotlight: input.spotlight,
     changedGolden,
     previewDone: values['preview-done'],
   });
   writeFileSync(values.check, JSON.stringify(check));
 }
-mkdirSync(values.out, { recursive: true });
-writeFileSync(join(values.out, 'index.html'), renderPage(page));
-if (values.markdown) {
-  writeFileSync(
-    values.markdown,
-    renderMarkdown(page, { page: values.page, spotlight: values.assets }),
-  );
-}
-// The last line is the summary review-tour.yml puts in the PR comment that links the page.
-console.log(tourSummary(page).join(' · '));
+writeFileSync(values.markdown, renderMarkdown(input, values.assets));
+console.log(tourSummary(input).join(' · '));

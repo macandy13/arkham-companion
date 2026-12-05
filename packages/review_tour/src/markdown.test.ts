@@ -2,22 +2,19 @@ import { describe, expect, it } from 'vitest';
 import {
   inlineMarkdown,
   renderMarkdown,
-  shortMarkdown,
   spliceTour,
+  TOO_LONG,
   TOUR_END,
   TOUR_START,
 } from './markdown.ts';
-import type { PageInput, StopCode } from './render.ts';
+import type { TourInput, StopCode } from './tour_input.ts';
 import type { Tour } from './tour.ts';
 
 describe('renderMarkdown', () => {
-  const links = {
-    page: 'https://o.github.io/r/review-tour/pr-1367/',
-    spotlight: 'https://raw.githubusercontent.com/o/r/pages_commit/review-tour/pr-1367/',
-  };
+  const spotlightFolder = 'https://raw.githubusercontent.com/o/r/pages_commit/review-tour/pr-1367/';
 
   /** A PR titled `feat(web): draw a weakness (ME.26c)` at head `071f14c4205`, without pictures. */
-  function markdown(tour: Partial<Tour>, rest: Partial<PageInput> = {}): string {
+  function markdown(tour: Partial<Tour>, rest: Partial<TourInput> = {}): string {
     return renderMarkdown(
       {
         pr: {
@@ -39,17 +36,17 @@ describe('renderMarkdown', () => {
         changedLines: { all: 482, onTour: 50 },
         ...rest,
       },
-      links,
+      spotlightFolder,
     );
   }
 
-  it('sits between the tour markers and links the page', () => {
+  it('sits between the tour markers and starts with the title’s labels and the tour’s size', () => {
     const section = markdown({});
 
     expect(section.startsWith(TOUR_START)).toBe(true);
     expect(section.endsWith(TOUR_END)).toBe(true);
     expect(section).toContain(
-      '_feat(web) · ME.26c · as of 071f14c · [Open the review page](https://o.github.io/r/review-tour/pr-1367/)_',
+      '_feat(web) · ME.26c · as of 071f14c · 0 stops · 0 questions · 50 of 482 changed lines on the tour_',
     );
   });
 
@@ -151,6 +148,49 @@ describe('renderMarkdown', () => {
     );
   });
 
+  it('quotes a behaviour’s first texts cut short, and counts the changed screens', () => {
+    const section = markdown(
+      {},
+      {
+        spotlight: [
+          {
+            texts: [
+              'Advance to {{card}}',
+              'For an objective the app leaves to you: the act turns over.',
+            ],
+            test: 'play_act.spec.ts › advance the act',
+            pictures: [{ device: 'desktop', changed: true, after: 'spotlight/after-act-6.png' }],
+          },
+        ],
+      },
+    );
+
+    expect(section).toContain(
+      '**“Advance to …”, “For an objective the app leaves to you:…”** · `play_act.spec.ts › advance the act`',
+    );
+    expect(section).toContain('· 1 changed screen ·');
+  });
+
+  it('captions a change only the goldens show by how many show it', () => {
+    const section = markdown(
+      {},
+      {
+        spotlight: [
+          {
+            texts: [],
+            test: 'map.spec.ts › the map',
+            goldens: 14,
+            pictures: [
+              { device: 'desktop', changed: true, after: 'spotlight/after-golden-map.png' },
+            ],
+          },
+        ],
+      },
+    );
+
+    expect(section).toContain('**A change 14 goldens show** · `map.spec.ts › the map`');
+  });
+
   it('says the spotlight pictures are on their way while the preview runs', () => {
     expect(markdown({}, { spotlight: 'pending' })).toContain(
       '### What changes on screen\n\n_The pictures of this push are still being taken._',
@@ -199,12 +239,11 @@ describe('inlineMarkdown', () => {
 
 describe('spliceTour', () => {
   const section = `${TOUR_START}\n\nnew tour\n\n${TOUR_END}`;
-  const fallback = shortMarkdown('https://page/');
 
   it('replaces the section between the markers and keeps the rest', () => {
     const body = `intro\n\n${TOUR_START}\nold tour\n${TOUR_END}\n\n<!-- screencasts:start -->`;
 
-    expect(spliceTour(body, section, fallback)).toBe(
+    expect(spliceTour(body, section, TOO_LONG)).toBe(
       `intro\n\n${section}\n\n<!-- screencasts:start -->`,
     );
   });
@@ -212,7 +251,7 @@ describe('spliceTour', () => {
   it('puts a first section right below the tour block', () => {
     const body = 'Closes #1\n\n<!-- review-tour {"concept": "x"} -->\n\n<details>else</details>';
 
-    expect(spliceTour(body, section, fallback)).toBe(
+    expect(spliceTour(body, section, TOO_LONG)).toBe(
       `Closes #1\n\n<!-- review-tour {"concept": "x"} -->\n\n${section}\n\n\n<details>else</details>`,
     );
   });
@@ -220,16 +259,16 @@ describe('spliceTour', () => {
   it('removes the section when the description has no tour any more', () => {
     const body = `Closes #1\n\n${TOUR_START}\nold tour\n${TOUR_END}\n`;
 
-    expect(spliceTour(body, '', fallback)).toBe('Closes #1\n\n\n');
+    expect(spliceTour(body, '', TOO_LONG)).toBe('Closes #1\n\n\n');
   });
 
   it('leaves a description without section or block alone when there is no tour', () => {
-    expect(spliceTour('Closes #1', '', fallback)).toBe('Closes #1');
+    expect(spliceTour('Closes #1', '', TOO_LONG)).toBe('Closes #1');
   });
 
-  it('only links the page when the tour would make the description too long', () => {
+  it('says what to shorten when the tour would make the description too long', () => {
     const long = `${TOUR_START}\n${'x'.repeat(70_000)}\n${TOUR_END}`;
 
-    expect(spliceTour('Closes #1', long, fallback)).toBe(`Closes #1\n\n${fallback}\n`);
+    expect(spliceTour('Closes #1', long, TOO_LONG)).toBe(`Closes #1\n\n${TOO_LONG}\n`);
   });
 });

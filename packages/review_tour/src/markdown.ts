@@ -4,45 +4,36 @@ import type { TourLine } from './diff_lines.ts';
 import {
   captionTexts,
   splitTitle,
-  type PageInput,
+  tourSummary,
+  type TourInput,
   type StopCode,
   type StopContent,
   type StopPicture,
-} from './render.ts';
+} from './tour_input.ts';
 import type { Tour, TourEvidence, TourQuestion, TourStop } from './tour.ts';
 
 /**
  * The review tour as GitHub Markdown, which `review-tour.yml` writes into the PR description below
- * the tour block, so the description itself reads as the tour on GitHub and in its phone app. It
- * shows what the review page shows, in the same order; what Markdown can't do it leaves to the
- * page, which the section links: coloured code, line numbers and the before/after toggles (the
- * section shows every picture at once instead).
+ * the tour block, so the description itself is the tour on GitHub and in its phone app: the
+ * problem, what changes, the questions, the changed screens, the stops with their pictures and
+ * lines, the evidence and the folded rest. `spotlight` is the PR's folder as a gh-pages commit
+ * serves it (raw.githubusercontent.com), ending in `/`, which the spotlight pictures' relative
+ * URLs are resolved against.
  */
-export function renderMarkdown(input: PageInput, links: MarkdownLinks): string {
+export function renderMarkdown(input: TourInput, spotlightFolder: string): string {
   const { tour } = input;
   return [
     TOUR_START,
-    `_${tourKicker(input)} · [Open the review page](${links.page})_`,
+    `_${tourKicker(input)}_`,
     ...lead(tour),
     ...questions(tour.questions),
-    ...spotlight(input.spotlight, links.spotlight),
+    ...spotlight(input.spotlight, spotlightFolder),
     ...tour.stops.flatMap((stop, index) => renderStop(stop, index + 1, input.stops[index])),
     ...evidence(tour.evidence, input.evidence),
     ...rest(tour.rest),
     `<sub>Written by the review tour workflow from the review-tour block above at ${input.pr.headSha.slice(0, 7)}; edits between the tour markers are overwritten.</sub>`,
     TOUR_END,
   ].join('\n\n');
-}
-
-/** Where the section's links point: the review page, and the folder that holds its spotlight pictures. */
-export interface MarkdownLinks {
-  readonly page: string;
-  /**
-   * The page's folder as a gh-pages commit serves it (raw.githubusercontent.com), ending in `/`;
-   * the spotlight pictures' relative URLs are resolved against it, since the description doesn't
-   * sit next to them as the page does.
-   */
-  readonly spotlight: string;
 }
 
 /** The markers around the section; text outside them is the author's and stays untouched. */
@@ -55,7 +46,7 @@ const BODY_LIMIT = 60_000;
 /**
  * The description with `section` between the tour markers. Without markers the section goes right
  * below the tour block, or at the end when there is no block. A section that would push the
- * description past GitHub's limit is replaced by `fallback`, so the edit never fails.
+ * description past GitHub's limit is replaced by `fallback` (`TOO_LONG`), so the edit never fails.
  */
 export function spliceTour(body: string, section: string, fallback: string): string {
   const spliced = replaceTour(body, section);
@@ -75,13 +66,12 @@ function replaceTour(body: string, section: string): string {
   return `${body.slice(0, after)}\n\n${section}\n${body.slice(after)}`;
 }
 
-/** The section for a description too long to hold the tour: only the link to the page. */
-export function shortMarkdown(page: string): string {
-  return `${TOUR_START}\n\n_The tour is too long for the description: [open the review page](${page})._\n\n${TOUR_END}`;
-}
+/** The section for a description too long to hold the tour: what to shorten. */
+export const TOO_LONG = `${TOUR_START}\n\n_The tour doesn't fit into the description, which GitHub limits to 65,536 characters: shorten the stops' line ranges._\n\n${TOUR_END}`;
 
-function tourKicker({ pr }: PageInput): string {
-  return [...splitTitle(pr.title).labels, `as of ${pr.headSha.slice(0, 7)}`]
+function tourKicker(input: TourInput): string {
+  const { labels } = splitTitle(input.pr.title);
+  return [...labels, `as of ${input.pr.headSha.slice(0, 7)}`, ...tourSummary(input)]
     .map(escapeMarkdown)
     .join(' · ');
 }
@@ -107,7 +97,7 @@ function questions(list: readonly TourQuestion[]): string[] {
   return [list.length === 1 ? '### Question for you' : '### Questions for you', items.join('\n')];
 }
 
-function spotlight(behaviours: PageInput['spotlight'], folder: string): string[] {
+function spotlight(behaviours: TourInput['spotlight'], folder: string): string[] {
   if (behaviours === undefined) return [];
   const heading = '### What changes on screen';
   if (behaviours === 'pending') {
@@ -141,7 +131,7 @@ function renderStop(stop: TourStop, number: number, content: StopContent | undef
   ];
 }
 
-function evidence(list: readonly TourEvidence[], pictures: PageInput['evidence']): string[] {
+function evidence(list: readonly TourEvidence[], pictures: TourInput['evidence']): string[] {
   if (list.length === 0) return [];
   return [
     '### How we know it works',
