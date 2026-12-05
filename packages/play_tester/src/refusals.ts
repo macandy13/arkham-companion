@@ -116,6 +116,8 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   unknownReminder: 'never',
   nothingToPick: 'never',
   blankCounterName: 'never',
+  noCampaign: 'never',
+  invalidStoryRecord: 'never',
   counterBelowZero: 'never',
   unknownCounter: 'never',
   enemyCannotMove: 'never',

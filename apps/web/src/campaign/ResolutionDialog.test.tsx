@@ -188,6 +188,22 @@ describe('ResolutionDialog', () => {
     });
   });
 
+  it('lists the Doubt the players raised during the game under the campaign notes', () => {
+    renderChanges(gatheringEndedWith('R1'), [
+      {
+        kind: 'command',
+        command: {
+          type: 'RecordStory',
+          key: campaign.handWrittenRecord('Doubt'),
+          value: { kind: 'count', value: 2 },
+        },
+      },
+    ]);
+
+    const notes = within(screen.getByRole('region', { name: 'Campaign Notes' }));
+    expect(notes.getByText('Doubt: 2')).toBeTruthy();
+  });
+
   it('lists a choice between two records under the campaign notes', () => {
     const houseStanding: CampaignCommand = {
       ...houseBurned,

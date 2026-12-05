@@ -6,6 +6,7 @@ import { type CardCatalog, toCardCode } from '@arkham/carddata';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   campaignDefinitionId,
+  campaign,
   cardCode,
   interludeId,
   investigatorCode,
@@ -394,6 +395,31 @@ describe('CampaignScreen', () => {
           .getAllByRole('listitem')
           .map((note) => note.textContent),
       ).toEqual(['Your house burned to the ground.', 'It was past midnight.']);
+    });
+
+    it('writes the players’ own line and tally after the guide’s notes', async () => {
+      const { gameStore, campaignId } = await storeCampaign(() => [
+        { type: 'StoryRecorded', key: 'itIsPastMidnight', value: { kind: 'flag', value: true } },
+        {
+          type: 'StoryRecorded',
+          key: campaign.handWrittenRecord('We found the key'),
+          value: { kind: 'flag', value: true },
+        },
+        {
+          type: 'StoryRecorded',
+          key: campaign.handWrittenRecord('Doubt'),
+          value: { kind: 'count', value: 2 },
+        },
+      ]);
+      renderLog(gameStore, `/campaign/${campaignId}`);
+
+      const notes = await screen.findByRole('region', { name: 'Campaign Notes' });
+
+      expect(
+        within(notes)
+          .getAllByRole('listitem')
+          .map((note) => note.textContent),
+      ).toEqual(['It was past midnight.', 'We found the key', 'Doubt: 2']);
     });
 
     it('lists the cultists interrogated and those who got away, a caught one crossed out', async () => {

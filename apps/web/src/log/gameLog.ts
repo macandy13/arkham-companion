@@ -19,11 +19,13 @@ import type {
   TokenKind,
 } from '@arkham/engine';
 import {
+  campaign,
   DEFAULT_RELIANCE,
   isInPlay,
   noticeKindOf,
   PHASE_OF_STEP,
   showsNotice,
+  type StoryValue,
 } from '@arkham/engine';
 import { assertNever, runsBy } from '@arkham/util';
 import { plainCardText } from '../catalog/cardText';
@@ -373,6 +375,8 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
         return t('log.counterAdded', { name: event.name, to: event.to });
       if (event.to === undefined) return t('log.counterRemoved', { name: event.name });
       return t('log.counterChanged', { name: event.name, from: event.from, to: event.to });
+    case 'CampaignStoryRecorded':
+      return storyLine(t, event.key, event.value);
     case 'RevelationResolved':
       // Resolving is the usual answer, which the revelation's own effects already show.
       if (!event.cancelled) return undefined;
@@ -543,4 +547,23 @@ function testLine(t: TFunction, names: Names, event: SkillTestResolved): string 
   return event.investigatorId === undefined
     ? line
     : t('log.by', { investigator: names.investigator(event.investigatorId), line });
+}
+
+/**
+ * A story record written during the game in the log's words: a hand-written line or tally in the
+ * players' own words (`campaign.handWrittenText`), any other record by its key.
+ */
+function storyLine(t: TFunction, key: string, value: StoryValue): string {
+  const text = campaign.handWrittenText(key) ?? key;
+  switch (value.kind) {
+    case 'count':
+      return t('log.storyCount', { text, count: value.value });
+    case 'flag':
+      return t(value.value ? 'log.storyRecorded' : 'log.storyStruck', { text });
+    case 'list':
+    case 'crossableList':
+      return t('log.storyRecorded', { text });
+    default:
+      return assertNever(value);
+  }
 }

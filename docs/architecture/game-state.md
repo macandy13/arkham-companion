@@ -35,6 +35,8 @@ interface GameState {
   board: Board;                          // maps with connections and layout
   chaosBag: ChaosToken[];
   chaosBagChanges: ChaosBagChange[];   // in-game bag changes that last for the campaign
+  storyRecordedInGame?: string[];      // story keys the players wrote in the log during the game
+  counters?: ScenarioCounter[];        // the players' named counters on the scenario card
   sealedTokens: SealedToken[];         // out of the bag on a card, until released
   agenda: StageDeckState; act: StageDeckState; // current card of each deck
   scenario: unknown;                     // per-scenario state

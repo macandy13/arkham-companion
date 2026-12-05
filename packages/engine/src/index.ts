@@ -358,6 +358,7 @@ export type {
   CampaignInvestigator,
   CampaignLog,
   CrossableEntry,
+  HandWrittenRecord,
   InvestigatorFate,
   PlayedScenario,
   ScenarioOutcome,

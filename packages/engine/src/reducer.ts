@@ -117,6 +117,18 @@ export function apply(state: GameState, event: Event): GameState {
               );
       return { ...state, counters };
     }
+    case 'CampaignStoryRecorded': {
+      if (state.campaign === undefined) return state;
+      const written = state.storyRecordedInGame ?? [];
+      return {
+        ...state,
+        campaign: {
+          ...state.campaign,
+          story: { ...state.campaign.story, [event.key]: event.value },
+        },
+        storyRecordedInGame: written.includes(event.key) ? written : [...written, event.key],
+      };
+    }
     case 'CardMoved':
       return applyCardMoved(state, event);
     case 'SurgeGained':

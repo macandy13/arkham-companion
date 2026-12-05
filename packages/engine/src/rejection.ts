@@ -148,6 +148,10 @@ export type Rejection =
   | { code: 'cardNotInZone'; zone: 'setAside'; match: string }
   /** `PickAtRandom` from an empty set. */
   | { code: 'nothingToPick' }
+  /** `RecordCampaignStory` in a standalone game, which keeps no campaign log. */
+  | { code: 'noCampaign' }
+  /** `RecordCampaignStory` of a record the campaign log refuses (blank key, bad value, other kind). */
+  | { code: 'invalidStoryRecord'; key: string }
   /** `ChangeScenarioCounter` with a name that is empty once trimmed. */
   | { code: 'blankCounterName' }
   /** `ChangeScenarioCounter` that would take the counter `name` below 0. */
@@ -464,6 +468,10 @@ function describe(r: Rejection): string {
       return `no ${r.match} in ${r.zone}`;
     case 'nothingToPick':
       return 'there is nothing to pick from';
+    case 'noCampaign':
+      return 'a standalone game keeps no campaign log';
+    case 'invalidStoryRecord':
+      return `the campaign log refuses this value for ${r.key}`;
     case 'blankCounterName':
       return 'a counter needs a name';
     case 'counterBelowZero':

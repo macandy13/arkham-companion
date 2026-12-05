@@ -52,6 +52,28 @@ export function isValidStoryValue(value: StoryValue): boolean {
   }
 }
 
+/** Why the campaign log refuses `RecordStory` of `value` under `key`, if it does. */
+export type StoryRecordProblem = 'invalidStoryKey' | 'invalidStoryValue' | 'storyKindMismatch';
+
+/**
+ * Why `log` would refuse to record `value` under `key`, or undefined when it records it: a blank
+ * key or one with spaces around it (a second record next to the trimmed one), a malformed value
+ * (`isValidStoryValue`), or another kind than the record has. Shared by the campaign's
+ * `RecordStory` and a game's `RecordCampaignStory`, so what a game accepts the resolution can
+ * write.
+ */
+export function storyRecordProblem(
+  log: CampaignLog,
+  key: string,
+  value: StoryValue,
+): StoryRecordProblem | undefined {
+  if (key.trim() === '' || key !== key.trim()) return 'invalidStoryKey';
+  if (!isValidStoryValue(value)) return 'invalidStoryValue';
+  const recorded = log.story[key];
+  if (recorded && recorded.kind !== value.kind) return 'storyKindMismatch';
+  return undefined;
+}
+
 function namesAreValid(names: readonly string[]): boolean {
   return duplicates(names).length === 0 && names.every((name) => name.trim() !== '');
 }

@@ -11,6 +11,7 @@ import {
   countTrauma,
   changeTrauma,
   storyHolds,
+  sameStoryValue,
   type CampaignInvestigator,
 } from './campaign_log';
 
@@ -157,4 +158,44 @@ describe('storyHolds', () => {
       ),
     ).toBeUndefined();
   });
+});
+
+describe('sameStoryValue', () => {
+  it.each([
+    {
+      written: { kind: 'list' as const, entries: ['Lita Chantler'] },
+      same: true,
+      label: 'the same list',
+    },
+    {
+      written: { kind: 'list' as const, entries: ['Lita Chantler', 'Herman Collins'] },
+      same: false,
+      label: 'a list with one more name',
+    },
+    {
+      written: {
+        kind: 'crossableList' as const,
+        entries: [{ name: 'Lita Chantler', crossedOut: false }],
+      },
+      same: false,
+      label: 'a crossable list of the same name',
+    },
+  ])('compares the list of Lita Chantler with $label: $same', ({ written, same }) => {
+    expect(sameStoryValue(written, { kind: 'list', entries: ['Lita Chantler'] })).toBe(same);
+  });
+
+  it.each([
+    { crossedOut: false, same: true },
+    { crossedOut: true, same: false },
+  ])(
+    'compares a crossable list of Lita Chantler with one where she is crossed out $crossedOut: $same',
+    ({ crossedOut, same }) => {
+      expect(
+        sameStoryValue(
+          { kind: 'crossableList', entries: [{ name: 'Lita Chantler', crossedOut }] },
+          { kind: 'crossableList', entries: [{ name: 'Lita Chantler', crossedOut: false }] },
+        ),
+      ).toBe(same);
+    },
+  );
 });
