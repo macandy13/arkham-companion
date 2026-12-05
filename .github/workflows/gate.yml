@@ -70,13 +70,15 @@ jobs:
           branch=$(jq -r .head.ref <<<"$pr_json")
           author=$(jq -r .user.login <<<"$pr_json")
           owner=$(jq -r .base.repo.owner.login <<<"$pr_json")
-          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename' > "$RUNNER_TEMP/files.txt"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" > "$RUNNER_TEMP/files.json"
+          jq -r '.[].filename' "$RUNNER_TEMP/files.json" > "$RUNNER_TEMP/files.txt"
+          jq -r '.[] | select(.filename == "package.json") | .patch // ""' "$RUNNER_TEMP/files.json" > "$RUNNER_TEMP/package.patch"
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews" \
             --jq '.[] | {author: .user.login, state, commit: .commit_id}' > "$RUNNER_TEMP/reviews.ndjson"
           gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
             --jq '.[] | {author: .user.login, body}' > "$RUNNER_TEMP/comments.ndjson"
           outcome=$(node packages/merge_gate/src/cli.ts --head "$head" --branch "$branch" --author "$author" --owner "$owner" \
-            --files "$RUNNER_TEMP/files.txt" --reviews "$RUNNER_TEMP/reviews.ndjson" \
+            --files "$RUNNER_TEMP/files.txt" --package-patch "$RUNNER_TEMP/package.patch" --reviews "$RUNNER_TEMP/reviews.ndjson" \
             --comments "$RUNNER_TEMP/comments.ndjson")
           echo "$outcome"
           {

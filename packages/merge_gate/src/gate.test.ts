@@ -31,6 +31,9 @@ const releaseBranch = 'release-please--branches--main' as BranchName;
 const changelog = 'CHANGELOG.md' as RepoPath;
 const packageJson = 'package.json' as RepoPath;
 const releaseManifest = '.release-please-manifest.json' as RepoPath;
+const versionBump =
+  '@@ -1,4 +1,4 @@\n {\n-  "version": "0.1.53",\n+  "version": "0.1.54",\n   "private": true,';
+const scriptChange = versionBump + '\n-    "test": "vitest run",\n+    "test": "exit 0",';
 
 function verdictComment(author: GitHubLogin, verdict: object): PullRequestComment {
   return { author, body: `Review done.\n<!-- merge-verdict ${JSON.stringify(verdict)} -->` };
@@ -42,6 +45,7 @@ function pr(facts: Partial<PullRequestFacts>): PullRequestFacts {
     headBranch: sessionBranch,
     headSha,
     changedFiles: [],
+    packageJsonPatch: '',
     reviews: [],
     comments: [],
     ...facts,
@@ -198,6 +202,7 @@ describe('decideGate', () => {
         author: bot,
         headBranch: releaseBranch,
         changedFiles: [changelog, packageJson, releaseManifest],
+        packageJsonPatch: versionBump,
       }),
       policy,
     );
@@ -212,6 +217,23 @@ describe('decideGate', () => {
     {
       name: 'it changes a file besides the release files',
       facts: { author: bot, headBranch: releaseBranch, changedFiles: [changelog, testFile] },
+    },
+    {
+      name: 'its package.json change is more than the version',
+      facts: {
+        author: bot,
+        headBranch: releaseBranch,
+        changedFiles: [changelog, packageJson],
+        packageJsonPatch: scriptChange,
+      },
+    },
+    {
+      name: 'it comes from another release-please branch',
+      facts: {
+        author: bot,
+        headBranch: 'release-please--branches--other' as BranchName,
+        changedFiles: [changelog],
+      },
     },
     {
       name: 'someone else opened it',

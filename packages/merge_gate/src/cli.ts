@@ -5,9 +5,11 @@
  * `{"kind":"pass","reason":"…"}`, which the workflow turns into the `gate` commit status.
  *
  *   node cli.ts --head <sha> --branch <head ref> --author <login> --owner <login>
- *     --files <paths.txt> --reviews <reviews.ndjson> --comments <comments.ndjson>
+ *     --files <paths.txt> --package-patch <patch.txt> --reviews <reviews.ndjson>
+ *     --comments <comments.ndjson>
  *
- * `paths.txt` holds one changed path per line; the `.ndjson` files hold one
+ * `paths.txt` holds one changed path per line; `patch.txt` the diff of `package.json` (empty when
+ * it isn't changed); the `.ndjson` files hold one
  * `{"author","state"}` review or `{"author","body"}` comment per line, oldest first.
  */
 import { readFileSync } from 'node:fs';
@@ -37,6 +39,7 @@ const { values } = parseArgs({
     author: stringOption,
     owner: stringOption,
     files: stringOption,
+    'package-patch': stringOption,
     reviews: stringOption,
     comments: stringOption,
   },
@@ -64,6 +67,7 @@ const outcome = decideGate(
     headBranch: values.branch as BranchName,
     headSha: values.head as CommitSha,
     changedFiles: lines(values.files) as RepoPath[],
+    packageJsonPatch: readFileSync(values['package-patch'], 'utf8'),
     reviews,
     comments,
   },

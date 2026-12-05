@@ -31,6 +31,8 @@ export interface PullRequestFacts {
   readonly headBranch: BranchName;
   readonly headSha: CommitSha;
   readonly changedFiles: readonly RepoPath[];
+  /** The diff of `package.json` as the files API's `patch` gives it; empty when it isn't changed. */
+  readonly packageJsonPatch: string;
   /** Submitted reviews, oldest first, as `GET /pulls/{n}/reviews` lists them. */
   readonly reviews: readonly PullRequestReview[];
   /** Conversation comments, oldest first, as `GET /issues/{n}/comments` lists them. */
@@ -95,8 +97,8 @@ const RULES_PATHS: readonly string[] = [
   'docs/rules/',
 ];
 
-/** The branches Release Please opens its release PRs from (`release-please--branches--main`). */
-const RELEASE_BRANCH_PREFIX = 'release-please--';
+/** The branch Release Please opens its release PR for `main` from. */
+const RELEASE_BRANCH = 'release-please--branches--main';
 
 /** What a release PR changes: the version number and the changelog, nothing that runs. */
 const RELEASE_FILES: readonly string[] = [
@@ -165,15 +167,26 @@ export function decideGate(pr: PullRequestFacts, policy: GatePolicy): GateOutcom
 
 // Releases are for the owner alone, so a release PR merges by itself (docs/automation.md,
 // "Release Please"). It is trusted only from Release Please's account and branch, and only while
-// it touches nothing but the release files; a dependency change would also touch pnpm-lock.yaml
-// (CI installs with a frozen lockfile), so it still waits for a verdict.
+// it touches nothing but the release files and package.json's version line: a script or
+// packageManager edit there would run in CI and on the owner's machine unreviewed.
 function isReleasePr(pr: PullRequestFacts, policy: GatePolicy): boolean {
   return (
     pr.author === policy.releaseAuthor &&
-    pr.headBranch.startsWith(RELEASE_BRANCH_PREFIX) &&
+    pr.headBranch === RELEASE_BRANCH &&
     pr.changedFiles.length > 0 &&
-    pr.changedFiles.every((file) => RELEASE_FILES.includes(file))
+    pr.changedFiles.every((file) => RELEASE_FILES.includes(file)) &&
+    changesOnlyVersion(pr.packageJsonPatch)
   );
+}
+
+const VERSION_LINE = /^[+-]\s*"version": "[^"]*",?$/;
+
+// A unified diff's changed lines start with + or -; context lines and @@ hunk headers don't.
+function changesOnlyVersion(patch: string): boolean {
+  return patch
+    .split('\n')
+    .filter((line) => line.startsWith('+') || line.startsWith('-'))
+    .every((line) => VERSION_LINE.test(line));
 }
 
 // GitHub lists every review ever submitted; only the owner's last approving or rejecting one says
