@@ -82,3 +82,8 @@ export function fileStem(text: string, fallback: string): string {
 export function containsIgnoringCase(text: string, search: string): boolean {
   return text.toLowerCase().includes(search.trim().toLowerCase());
 }
+
+/** The text with its first character in upper case: `desktop` → `Desktop`. */
+export function capitalise(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

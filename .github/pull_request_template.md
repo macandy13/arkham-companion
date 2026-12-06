@@ -1,6 +1,6 @@
-<!-- Two or three plain sentences: the problem, then how this PR solves it. `Closes #n`; for a slice of a stack, which one and what comes next. Plain words, no attribution to a person. -->
+<!-- `Closes #n`; for a slice of a stack, which one and what comes next. The problem and the solution go in the tour's `problem` and `concept`, not here. -->
 
-<!-- The review tour: the reviewer reads the page review-tour.yml builds from this block, so it carries the walkthrough. Rules: docs/coding-guidelines.md §7 "Writing the description"; format: `Tour` in packages/review_tour/src/tour.ts. Line numbers are at the head commit: update them after a push that moves them. -->
+<!-- The review tour: review-tour.yml writes it out below this block as the readable tour (between the tour:start and tour:end markers, rewritten on every run), so it carries the walkthrough. Rules: docs/coding-guidelines.md §7 "Writing the description"; format: `Tour` in packages/review_tour/src/tour.ts. Line numbers are at the head commit: update them after a push that moves them. -->
 <!-- review-tour
 {
   "problem": "…",
