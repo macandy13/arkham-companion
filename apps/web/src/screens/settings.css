@@ -17,7 +17,6 @@
 }
 
 #app > main > section[aria-labelledby='settings-about'] {
-  border-bottom: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-note);
 }
