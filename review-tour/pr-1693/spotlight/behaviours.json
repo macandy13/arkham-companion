@@ -1,23 +1,15 @@
 {
-  "head": "25075897f1caaea56c3615ac3c0ebe817226bfc9",
+  "head": "b82dffecff8eb46a79892f17f5eff3a1933597da",
   "behaviours": [
     {
       "texts": [
-        "No reminders. Put one on a card from its Adjust group, or on the table or an investigator here.",
-        "Remind…"
-      ],
-      "test": "play_header.spec.ts › remind of a lasting effect on the table from the status row",
-      "tablet": {
-        "after": "after-spotlight-61e7ecae7e410513c2ab-edf180906639848212e0-0-5.png"
-      },
-      "phone": {
-        "after": "after-spotlight-phone-61e7ecae7e410513c2ab-18ea9648e21233ce086a-0-5.png"
-      }
-    },
-    {
-      "texts": [
         "New reminder",
-        "Table"
+        "Table",
+        "Keep in view",
+        "In our own words…",
+        "Phase",
+        "Round",
+        "Until removed"
       ],
       "test": "play_header.spec.ts › remind of a lasting effect on the table from the status row",
       "tablet": {
@@ -29,16 +21,30 @@
     },
     {
       "texts": [
-        "Reminders"
+        "Reminders",
+        "Turn"
       ],
-      "test": "campaign_resolution.spec.ts › write a scenario resolution into the campaign log",
+      "test": "game_screen.spec.ts › a Cultist token added to the chaos bag as a card says, the Skull tapped to seal or remove it",
       "tablet": {
-        "before": "before-spotlight-6db047788708b1b4eae3-371d39091fa6b990c5ba-0-10.png",
-        "after": "after-spotlight-6db047788708b1b4eae3-371d39091fa6b990c5ba-0-10.png"
+        "before": "before-spotlight-5270e11b7df01d3e6458-c583f9ab5df3a138cbb6-0-4.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-c583f9ab5df3a138cbb6-0-4.png"
       },
       "phone": {
-        "before": "before-spotlight-phone-6db047788708b1b4eae3-ceb7fa7bfb58ec1e6c37-0-end.png",
-        "after": "after-spotlight-phone-6db047788708b1b4eae3-ceb7fa7bfb58ec1e6c37-0-end.png"
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-234717963f6b721c1c8d-0-4.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-234717963f6b721c1c8d-0-4.png"
+      }
+    },
+    {
+      "texts": [
+        "No reminders. Put one on a card from its Adjust group, or on the table or an investigator here.",
+        "Remind…"
+      ],
+      "test": "play_header.spec.ts › remind of a lasting effect on the table from the status row",
+      "tablet": {
+        "after": "after-spotlight-61e7ecae7e410513c2ab-edf180906639848212e0-0-5.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-61e7ecae7e410513c2ab-18ea9648e21233ce086a-0-5.png"
       }
     },
     {
