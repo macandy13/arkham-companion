@@ -1,6 +1,6 @@
 import { escapeHtml } from './highlight.ts';
 import { PAGE_CSS } from './page_assets.ts';
-import { inline, splitTitle } from './render.ts';
+import { inline, splitTitle } from './tour_input.ts';
 import { parseTour } from './tour.ts';
 
 /**

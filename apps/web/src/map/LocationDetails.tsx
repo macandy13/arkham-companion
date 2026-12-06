@@ -587,6 +587,7 @@ function LocationDrawing({
       <LocationTile
         location={location}
         attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
+        reminders={board.remindersOn({ card: location.id })}
         {...(slipActions ? { slipActions } : {})}
         enemies={board.enemiesAt(location.id)}
         investigators={board.investigatorsAt(location.id)}

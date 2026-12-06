@@ -21,10 +21,18 @@ export type GitHubLogin = Brand<string, 'GitHubLogin'>;
 /** A repo-relative file path as GitHub lists a PR's changed files. */
 export type RepoPath = Brand<string, 'RepoPath'>;
 
+/** A branch name without `refs/heads/`, as the REST API's `head.ref` gives it. */
+export type BranchName = Brand<string, 'BranchName'>;
+
 /** What the gate knows about a PR, read from the REST API by `gate.yml`. */
 export interface PullRequestFacts {
+  /** Who opened the PR (`user.login`). */
+  readonly author: GitHubLogin;
+  readonly headBranch: BranchName;
   readonly headSha: CommitSha;
   readonly changedFiles: readonly RepoPath[];
+  /** The diff of `package.json` as the files API's `patch` gives it; empty when it isn't changed. */
+  readonly packageJsonPatch: string;
   /** Submitted reviews, oldest first, as `GET /pulls/{n}/reviews` lists them. */
   readonly reviews: readonly PullRequestReview[];
   /** Conversation comments, oldest first, as `GET /issues/{n}/comments` lists them. */
@@ -53,6 +61,8 @@ export interface GatePolicy {
    * credential, so the owner's account is one of them; anyone else's verdict is ignored.
    */
   readonly verdictAuthors: readonly GitHubLogin[];
+  /** The account `release.yml` runs Release Please as; its release PRs need no review. */
+  readonly releaseAuthor: GitHubLogin;
 }
 
 /**
@@ -88,9 +98,23 @@ const RULES_PATHS: readonly string[] = [
 ];
 
 /**
+ * The branch Release Please opens its release PR for `main` from: it ends in the component, the
+ * `package-name` in `release-please-config.json`.
+ */
+const RELEASE_BRANCH = 'release-please--branches--main--components--arkham-companion';
+
+/** What a release PR changes: the version number and the changelog, nothing that runs. */
+const RELEASE_FILES: readonly string[] = [
+  'CHANGELOG.md',
+  'package.json',
+  '.release-please-manifest.json',
+];
+
+/**
  * Decides the gate for a PR. The owner's approval of the head commit always passes it; their
  * latest review asking for changes always sends it back to them. An approval of an earlier commit
- * counts for nothing, so a push after it is judged like any other. Without the owner, a PR passes only when it changes
+ * counts for nothing, so a push after it is judged like any other. Release Please's PR passes when
+ * it changes only the version and changelog. Otherwise, without the owner, a PR passes only when it changes
  * nothing the owner reviews, the newest trusted verdict is for the head commit, the reviewer
  * passed it, and, when rule code changed, the rules checker did too.
  */
@@ -116,6 +140,10 @@ export function decideGate(pr: PullRequestFacts, policy: GatePolicy): GateOutcom
     };
   }
 
+  if (isReleasePr(pr, policy)) {
+    return { kind: 'pass', reason: 'Release PR: only the version and changelog change.' };
+  }
+
   const verdict = latestVerdict(pr.comments, policy.verdictAuthors);
   const shortSha = pr.headSha.slice(0, 7);
   if (verdict?.sha !== pr.headSha) {
@@ -139,6 +167,30 @@ export function decideGate(pr: PullRequestFacts, policy: GatePolicy): GateOutcom
       ? `Reviewer and rules checker passed ${shortSha}.`
       : `Reviewer passed ${shortSha}.`,
   };
+}
+
+// Releases are for the owner alone, so a release PR merges by itself (docs/automation.md,
+// "Release Please"). It is trusted only from Release Please's account and branch, and only while
+// it touches nothing but the release files and package.json's version line: a script or
+// packageManager edit there would run in CI and on the owner's machine unreviewed.
+function isReleasePr(pr: PullRequestFacts, policy: GatePolicy): boolean {
+  return (
+    pr.author === policy.releaseAuthor &&
+    pr.headBranch === RELEASE_BRANCH &&
+    pr.changedFiles.length > 0 &&
+    pr.changedFiles.every((file) => RELEASE_FILES.includes(file)) &&
+    (!pr.changedFiles.includes('package.json' as RepoPath) ||
+      changesOnlyVersion(pr.packageJsonPatch))
+  );
+}
+
+const VERSION_LINE = /^[+-]\s*"version": "[^"]*",?$/;
+
+// A unified diff's changed lines start with + or -; context lines and @@ hunk headers don't.
+// GitHub leaves the patch out of a diff too large to show, so no changed lines fails too.
+function changesOnlyVersion(patch: string): boolean {
+  const changed = patch.split('\n').filter((line) => line.startsWith('+') || line.startsWith('-'));
+  return changed.length > 0 && changed.every((line) => VERSION_LINE.test(line));
 }
 
 // GitHub lists every review ever submitted; only the owner's last approving or rejecting one says

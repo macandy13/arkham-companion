@@ -238,6 +238,13 @@
 #board
   :is(dialog, dialog > article, [data-mode='location'], header > section)
   > footer:has(> section > h3)
+  button[data-icon='record']::before {
+  mask-image: url('./icons/book.svg');
+}
+
+#board
+  :is(dialog, dialog > article, [data-mode='location'], header > section)
+  > footer:has(> section > h3)
   button:is([data-cost='action'], [data-cost='free'])::after {
   content: '';
   position: absolute;

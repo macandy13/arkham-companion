@@ -1,10 +1,11 @@
 import { expect, test } from './fixtures/test';
 import { stepInvestigatorCounter } from './fixtures/counter_bubble';
 
-// Journey: a campaign's first game ends when its only investigator is driven out by horror; the
-// players confirm the resolution the game reached, check what it writes into the campaign log and
-// write it, read it there, take it back with Undo and write it again, then set up the next
-// scenario from the log.
+// Journey: the players record a line in the campaign log during a campaign's first game, which
+// ends when its only investigator is driven out by horror; the players confirm the resolution the
+// game reached, check what it writes into the campaign log (their line included) and write it,
+// read it there, take it back with Undo and write it again, then set up the next scenario from
+// the log.
 test('write a scenario resolution into the campaign log', async ({ page }) => {
   await test.step('Start a campaign with Fake Seeker alone', async () => {
     await page.goto('/#/new');
@@ -16,6 +17,22 @@ test('write a scenario resolution into the campaign log', async ({ page }) => {
     await page.getByRole('button', { name: 'Next' }).click();
     await page.getByRole('button', { name: 'Start game' }).click();
     await expect(page).toHaveURL(/#\/game\/.+/);
+  });
+
+  await test.step('The players record a line in the campaign log on the scenario card', async () => {
+    await page
+      .getByRole('region', { name: 'Scenario' })
+      .getByRole('heading')
+      .getByRole('button')
+      .click();
+    const card = page.getByRole('dialog', { name: /The Gathering/ });
+    await card.getByRole('button', { name: 'Write a line in the campaign log' }).click();
+    await page.getByLabel('Line', { exact: true }).fill('We found the key');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(card.getByRole('region', { name: 'Campaign log' })).toContainText(
+      'We found the key',
+    );
+    await card.getByRole('button', { name: 'Close' }).click();
   });
 
   await test.step('Fake Seeker takes 8 horror, all their sanity', async () => {
@@ -34,6 +51,7 @@ test('write a scenario resolution into the campaign log', async ({ page }) => {
     await expect(dialog).toContainText('The Gathering · No resolution');
     await expect(dialog).toContainText('Your house is still standing.');
     await expect(dialog).toContainText('Fake Seeker suffers 1 mental trauma');
+    await expect(dialog).toContainText('We found the key');
   });
 
   await test.step('Write it into the log and read it there', async () => {
@@ -42,6 +60,9 @@ test('write a scenario resolution into the campaign log', async ({ page }) => {
     await expect(page.getByRole('region', { name: 'Scenarios' })).toContainText('no resolution');
     await expect(page.getByRole('region', { name: 'Campaign Notes' })).toContainText(
       'Your house is still standing.',
+    );
+    await expect(page.getByRole('region', { name: 'Campaign Notes' })).toContainText(
+      'We found the key',
     );
   });
 

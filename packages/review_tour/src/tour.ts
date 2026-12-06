@@ -1,7 +1,7 @@
 /**
  * The review tour a session writes into a PR body as a hidden JSON block,
- * `<!-- review-tour {…} -->`. `review-tour.yml` turns it into the PR's review page
- * (`renderPage`): the open questions first, then one stop per interesting change, each with
+ * `<!-- review-tour {…} -->`. `review-tour.yml` writes it out in the description
+ * (`renderMarkdown`): the open questions first, then one stop per interesting change, each with
  * the code it points at (`cutStopLines`) and the goldens it names (`pictureVariants`).
  */
 export interface Tour {

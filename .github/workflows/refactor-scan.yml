@@ -1,0 +1,54 @@
+name: Refactor scan
+
+# Every Monday before the refactoring bot's run, ranks the production code by hotspot: how far
+# it goes past report-only limits (complexity, function and file length, nesting, parameters,
+# duplicated runs) times how often it changed in 90 days. Rewrites the body of the open issue
+# labelled `refactor-scan` with the worst files. Free: no model runs here. The bot
+# (.claude/skills/refactoring-bot/SKILL.md) runs the same scan itself as one of its inputs, so
+# this issue is for the owner to see where it will look first.
+# Code in packages/refactor_scan; see docs/automation.md "Refactoring bot".
+
+on:
+  schedule:
+    - cron: '41 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: refactor-scan
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # The whole history, since the ranking counts each file's commits.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Scan
+        run: |
+          pnpm --silent refactor:scan --commit "$GITHUB_SHA" \
+            --blob-url "https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA" > "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+      # One standing issue, rewritten each week, so the owner's list never fills with old reports.
+      - name: Update the refactor-scan issue
+        run: |
+          gh label create refactor-scan --description "The weekly refactor scan's ranking" --color 6b4f2a --force
+          issue=$(gh api "repos/$GITHUB_REPOSITORY/issues?labels=refactor-scan&state=open" --jq '.[0].number // empty')
+          if [ -z "$issue" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues" -f title="Refactor candidates" \
+              -f labels[]=refactor-scan -F body=@"$RUNNER_TEMP/report.md" > /dev/null
+          else
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$issue" -F body=@"$RUNNER_TEMP/report.md" > /dev/null
+          fi

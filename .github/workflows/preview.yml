@@ -40,10 +40,10 @@ jobs:
               - '.github/workflows/preview.yml'
               - '.github/actions/e2e_setup/**'
 
-  # Spotlight pictures for the review page (docs/automation.md, "Spotlight pictures"): one
+  # Spotlight pictures for the review tour (docs/automation.md, "Spotlight pictures"): one
   # picture per changed UI behaviour, before and after, on the tablet and the phone, published
-  # to the review page's spotlight/ folder. review-tour.yml rebuilds the page once this workflow
-  # is done. A failing flow (many can't run on a phone yet) only leaves its pictures out.
+  # to the PR's review-tour/pr-<n>/spotlight/ folder. review-tour.yml rewrites the tour once this
+  # workflow is done. A failing flow (many can't run on a phone yet) only leaves its pictures out.
   spotlight:
     needs: changes
     if: needs.changes.outputs.web == 'true'
@@ -99,7 +99,7 @@ jobs:
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       # When a step above failed, the folder is emptied, so an earlier push's pictures never stay. Pushes are retried onto the latest gh-pages, since previews and
-      # review pages push there too.
+      # review tours push there too.
       - name: Publish to gh-pages
         if: ${{ !cancelled() }}
         run: |

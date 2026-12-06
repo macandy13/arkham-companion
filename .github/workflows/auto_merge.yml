@@ -1,9 +1,9 @@
 name: Auto-merge
 
-# Turns on squash auto-merge for every ready PR that open-pr.yml opened for a session, once it
-# targets `main`: when it opens there, leaves draft, or GitHub retargets a stacked PR to `main`
-# after the one below it merged. The PR then merges by itself once the ruleset is satisfied (the
-# owner's approval, and the `gate` status once the ruleset requires it), so nobody has to press
+# Turns on squash auto-merge for every ready PR the bot opened (open-pr.yml for a session, or
+# release.yml's Release Please PR), once it targets `main`: when it opens there, leaves draft, or
+# GitHub retargets a stacked PR to `main` after the one below it merged. The PR then merges by
+# itself once the ruleset is satisfied (the required checks and the `gate` status), so nobody has to press
 # merge and a stack moves on alone (docs/automation.md, "Merge gate"). Stacked PRs are left alone
 # until then, as a squash into another PR's branch would bury the slice.
 #

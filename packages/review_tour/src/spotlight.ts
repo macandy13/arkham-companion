@@ -1,10 +1,10 @@
-import type { StopPicture } from './render.ts';
+import type { StopPicture } from './tour_input.ts';
 
 /**
  * The spotlight pictures of a PR (`docs/automation.md`, "Spotlight pictures"): one per changed
  * UI behaviour, before and after, on the tablet and the phone. The preview workflow writes them
- * with `behaviours.json` into the review page's `spotlight/` folder on gh-pages
- * (`apps/web/scripts/spotlight/cli.ts publish`), and the page shows them ahead of the stops.
+ * with `behaviours.json` into the PR's `review-tour/pr-<n>/spotlight/` folder on gh-pages
+ * (`apps/web/scripts/spotlight/cli.ts publish`), and the tour shows them ahead of the stops.
  */
 export interface SpotlightBehaviour {
   /**
@@ -23,7 +23,7 @@ export interface SpotlightBehaviour {
   readonly pictures: readonly StopPicture[];
 }
 
-/** The folder below the review page that holds the pictures and `behaviours.json`. */
+/** The folder below the PR's gh-pages folder that holds the pictures and `behaviours.json`. */
 export const SPOTLIGHT_DIR = 'spotlight';
 
 /** A picture's file name as the spotlight fixture writes it; anything else is refused. */

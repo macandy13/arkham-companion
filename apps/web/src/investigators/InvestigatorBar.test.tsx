@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  addReminder,
   blankAct,
   blankAsset,
   blankEnemy,
@@ -1721,6 +1722,29 @@ describe('InvestigatorBar', () => {
 
       expect(screen.getByRole('dialog', { name: 'frozen_in_fear' })).toBeTruthy();
       expect(table.board.investigator(alder)).toMatchObject({ actions: 2 });
+    });
+
+    it("marks dissonant_voices with a bookmark while a reminder lies on it, as the ghoul's has none", () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study'))
+          .withInvestigator(alder, { locationId: study })
+          .withCard(instanceId('voices'), blankTreachery('dissonant_voices'), threatAreaOf(alder))
+          .withCard(instanceId('ghoul'), blankEnemy('ghoul_minion'), engagedWith(alder))
+          .withTurnOf(alder),
+      );
+      table.play(
+        addReminder({ on: { card: instanceId('voices') }, text: 'No skill cards', ends: 'round' }),
+      );
+      render(
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} />
+        </PlayingOn>,
+      );
+
+      const threatArea = within(panel('alder')).getByRole('list', { name: 'Threat area' });
+      expect(within(threatArea).getAllByRole('img', { name: /reminder/ })).toHaveLength(1);
+      expect(within(threatArea).getByRole('img', { name: '1 reminder' })).toBeTruthy();
     });
 
     it('leaves the card whole while the threat area is empty', () => {
