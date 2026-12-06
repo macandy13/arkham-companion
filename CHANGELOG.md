@@ -2,6 +2,13 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.56](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.55...arkham-companion-v0.1.56) (2026-12-06)
+
+
+### Features
+
+* weekly refactor scan and refactoring bot playbook ([6edb199](https://github.com/macandy13/arkham-companion/commit/6edb1995953c672607deaa051d281a2d1cd0d5dd))
+
 ## [0.1.55](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.54...arkham-companion-v0.1.55) (2026-12-05)
 
 
