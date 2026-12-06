@@ -1,0 +1,13 @@
+{
+  "name": "@arkham/refactor_scan",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "eslint": "^10.15.0"
+  }
+}
