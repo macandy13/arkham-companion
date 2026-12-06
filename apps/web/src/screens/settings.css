@@ -7,20 +7,6 @@
   display: grid;
 }
 
-#settings > section,
-#app > main > section[aria-labelledby='settings-about'] {
-  display: grid;
-  grid-template-columns: var(--form-label-width) 1fr;
-  gap: var(--space-2) var(--space-4);
-  align-items: end;
-  padding-block: var(--space-3);
-  border-bottom: var(--border-width) solid var(--color-border);
-}
-
-#settings > section > :not(h2) {
-  grid-column: 2;
-}
-
 #settings > section:has(> label + label) {
   grid-template-columns: var(--form-label-width) 1fr 1fr;
 }
@@ -28,14 +14,6 @@
 #settings > section:has(> label + label) > label + label {
   grid-column: 3;
   grid-row: 1;
-}
-
-#settings h2,
-#app > main > section[aria-labelledby='settings-about'] > h2 {
-  grid-row: 1 / span 2;
-  align-self: start;
-  margin: 0;
-  padding-top: var(--space-3);
 }
 
 #app > main > section[aria-labelledby='settings-about'] {
@@ -100,58 +78,6 @@
 
 #app > main:has(#collection) > p {
   text-align: center;
-}
-
-/* The table's skins stand at the start of the row. */
-#settings fieldset {
-  justify-self: start;
-}
-
-/*
- * A choice of a few long answers ("What the app tells you", MD.3g): its options as ruled lines,
- * each with a mark drawn in ink, an open ring filled at its centre once chosen.
- */
-#settings fieldset[data-ruled] {
-  display: grid;
-  justify-self: stretch;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-#settings fieldset[data-ruled] > label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--touch-target);
-  padding-block: var(--space-1);
-  border-bottom: var(--border-width) solid var(--color-paper-rule);
-  font-family: var(--font-family-label);
-  font-size: var(--font-size-field);
-  cursor: pointer;
-}
-
-#settings fieldset[data-ruled] > label:last-child {
-  border-bottom: 0;
-}
-
-#settings fieldset[data-ruled] input {
-  flex: none;
-  width: var(--form-mark-size);
-  height: var(--form-mark-size);
-  margin: 0;
-  border: var(--border-width-line) solid var(--color-ink);
-  border-radius: var(--radius-round);
-  background: none;
-  appearance: none;
-}
-
-#settings fieldset[data-ruled] input:checked {
-  background: radial-gradient(var(--color-ink) 45%, transparent 50%);
-}
-
-#settings fieldset[data-ruled] input:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent);
 }
 
 /*

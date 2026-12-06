@@ -56,6 +56,7 @@ function RemindersDialog({ board, onClose }: { board: BoardView; onClose: () => 
   const close = useBackCloses(onClose);
   const [adding, setAdding] = useState(false);
   const [holder, setHolder] = useState<ReminderHolder>('table');
+  const onId = useId();
   const investigators = board.investigatorsInPlay;
   const cards = unique(board.reminders.flatMap(({ on }) => cardOf(on) ?? []));
   const groups = [
@@ -97,6 +98,7 @@ function RemindersDialog({ board, onClose }: { board: BoardView; onClose: () => 
       <footer>
         <button
           type="button"
+          data-primary
           aria-haspopup="dialog"
           disabled={busy}
           onClick={() => setAdding(true)}
@@ -115,20 +117,22 @@ function RemindersDialog({ board, onClose }: { board: BoardView; onClose: () => 
           }}
           onCancel={() => setAdding(false)}
         >
-          <fieldset>
-            <legend>{t('reminders.on')}</legend>
-            {holders.map((choice) => (
-              <label key={choice.key}>
-                <input
-                  type="radio"
-                  name="reminder-on"
-                  checked={sameHolder(choice.holder, holder)}
-                  onChange={() => setHolder(choice.holder)}
-                />
-                {choice.label}
-              </label>
-            ))}
-          </fieldset>
+          <section aria-labelledby={onId}>
+            <h3 id={onId}>{t('reminders.on')}</h3>
+            <fieldset aria-labelledby={onId} data-segmented>
+              {holders.map((choice) => (
+                <label key={choice.key}>
+                  <input
+                    type="radio"
+                    name="reminder-on"
+                    checked={sameHolder(choice.holder, holder)}
+                    onChange={() => setHolder(choice.holder)}
+                  />
+                  {choice.label}
+                </label>
+              ))}
+            </fieldset>
+          </section>
         </RemindDialog>
       )}
     </CardDialog>

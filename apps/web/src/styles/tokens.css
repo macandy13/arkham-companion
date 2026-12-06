@@ -255,6 +255,8 @@
   --font-size-field: 1.0625rem;
   /* The column of a form row's label (Settings, the wizard summary), and the height of a segmented choice's pill. */
   --form-label-width: 10rem;
+  /* The same column in a dialog's form (the Remind dialog), whose page is narrower. */
+  --form-label-width-dialog: 6.5rem;
   /* A table skin's pick on the Settings page: its playmat small, in the playmat's proportions. */
   --skin-pick-width: 7.5rem;
   --skin-pick-ratio: 8 / 5;

@@ -735,8 +735,9 @@ export const appTexts = {
     caption: 'Erinnern',
     add: 'Erinnerung an {{card}} anlegen',
     title: 'Erinnerung an {{card}}',
-    what: 'Was im Blick bleiben soll',
+    what: 'Im Blick',
     ownWords: 'In eigenen Worten',
+    ownWordsHint: 'In eigenen Worten …',
     words: 'Eure Worte',
     until: 'Bis',
     confirm: 'Erinnern',
@@ -747,6 +748,12 @@ export const appTexts = {
       phase: 'Bis zum Ende der Phase',
       round: 'Bis zum Ende der Runde',
       scenario: 'Bis wir sie entfernen',
+    },
+    endsShort: {
+      turn: 'Zug',
+      phase: 'Phase',
+      round: 'Runde',
+      scenario: 'Bis entfernt',
     },
   },
   cardSides: {

@@ -224,25 +224,17 @@
 
 /*
  * The parts of a card's page under its values (who is at a location, the cards attached to a
- * location or an enemy), on those details, the header's reminders (each holder's) and the phone's
- * location mode (map.css), not on the other card dialogs' pages (a skill test's rows): each a
+ * location or an enemy), on those details and the phone's location mode (map.css), not on the other card dialogs' pages (a skill test's rows): each a
  * column under its small title.
  */
-#board
-  :is(dialog[data-dialog='location'], dialog[data-dialog='enemy'], dialog[data-dialog='reminders'])
-  > article
-  > section,
+#board :is(dialog[data-dialog='location'], dialog[data-dialog='enemy']) > article > section,
 #map [data-mode='location'] > section {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
 }
 
-#board
-  :is(dialog[data-dialog='location'], dialog[data-dialog='enemy'], dialog[data-dialog='reminders'])
-  > article
-  > section
-  > h3,
+#board :is(dialog[data-dialog='location'], dialog[data-dialog='enemy']) > article > section > h3,
 #map [data-mode='location'] > section > h3 {
   margin: 0;
   font-size: var(--font-size-caption);
@@ -617,8 +609,9 @@
 }
 
 /*
- * The reminders on a card (CardReminders, MH.4c), on every page that opens it: one row each, its
- * words over how long it lasts in the muted note size, and the button that removes it at the end.
+ * The reminders on a card (CardReminders, MH.4c), on every page that opens it, and in the header's
+ * list: ruled lines as on Settings, each its words over how long it lasts in the muted note size,
+ * and the button that removes it at the end.
  */
 #board section[data-part='reminders'] > ul {
   margin: 0;
@@ -631,6 +624,21 @@
   grid-template-columns: 1fr auto;
   align-items: center;
   column-gap: var(--space-2);
+  padding: var(--space-1) 0;
+  /* Every box property set, so the home screen's framed `#app > main ul > li` stays off. */
+  border: 0;
+  border-bottom: var(--border-width) solid var(--color-paper-rule);
+  border-radius: 0;
+  background: none;
+}
+
+#board section[data-part='reminders'] > ul > li:last-child {
+  border-bottom: 0;
+}
+
+#board section[data-part='reminders'] > ul > li > p:first-child {
+  font-family: var(--font-family-label);
+  font-size: var(--font-size-field);
 }
 
 #board section[data-part='reminders'] > ul > li > p {
@@ -647,4 +655,37 @@
   grid-column: 2;
   grid-row: 1 / span 2;
   min-width: var(--touch-target);
+}
+
+/*
+ * The header's reminders (RemindersDialog, MH.4d2), written like Settings: a row per holder, its
+ * name in the label column of spaced capitals (base.css), its reminders as ruled lines beside it.
+ */
+#board dialog[data-dialog='reminders'] > article > section {
+  display: grid;
+  grid-template-columns: var(--form-label-width-dialog) 1fr;
+  gap: var(--space-2) var(--space-3);
+  padding-block: var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+#board dialog[data-dialog='reminders'] > article > section > h3 {
+  margin: 0;
+  padding-top: var(--space-3);
+}
+
+#board dialog[data-dialog='reminders'] > article > footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
+}
+
+@media (max-width: 40rem) {
+  #board dialog[data-dialog='reminders'] > article > section {
+    grid-template-columns: 1fr;
+  }
+
+  #board dialog[data-dialog='reminders'] > article > section > h3 {
+    padding-top: 0;
+  }
 }

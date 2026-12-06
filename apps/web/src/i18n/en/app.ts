@@ -722,8 +722,9 @@ export const appTexts = {
     caption: 'Remind',
     add: 'Put a reminder on {{card}}',
     title: 'Remind of {{card}}',
-    what: 'What to keep in view',
+    what: 'Keep in view',
     ownWords: 'In our own words',
+    ownWordsHint: 'In our own words…',
     words: 'Your words',
     until: 'Until',
     confirm: 'Remind',
@@ -734,6 +735,12 @@ export const appTexts = {
       phase: 'Until the end of the phase',
       round: 'Until the end of the round',
       scenario: 'Until we remove it',
+    },
+    endsShort: {
+      turn: 'Turn',
+      phase: 'Phase',
+      round: 'Round',
+      scenario: 'Until removed',
     },
   },
   cardSides: {

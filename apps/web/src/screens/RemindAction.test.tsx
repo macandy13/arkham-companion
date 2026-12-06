@@ -69,7 +69,7 @@ describe('RemindAction', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Your words' }), {
       target: { value: 'Darkened' },
     });
-    fireEvent.click(screen.getByRole('radio', { name: 'Until we remove it' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Until removed' }));
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
     });
@@ -87,8 +87,8 @@ describe('RemindAction', () => {
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'In our own words' }).checked).toBe(
       true,
     );
-    expect(screen.queryByRole('radio', { name: 'Until the end of the turn' })).toBeNull();
-    expect(screen.getByRole('radio', { name: 'Until the end of the phase' })).toBeDefined();
+    expect(screen.queryByRole('radio', { name: 'Turn' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Phase' })).toBeDefined();
   });
 
   it('puts nothing on the cellar when the dialog is cancelled', () => {
@@ -98,7 +98,7 @@ describe('RemindAction', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(table.board.remindersOn({ card: cellar })).toEqual([]);
   });
 });

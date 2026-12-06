@@ -184,7 +184,7 @@ test(
 // the button's count follows.
 test('remind of a lasting effect on the table from the status row', async ({ page }) => {
   const reminders = page.getByRole('dialog', { name: 'Reminders' });
-  const remind = page.getByRole('alertdialog', { name: 'New reminder' });
+  const remind = page.getByRole('dialog', { name: 'New reminder' });
 
   await test.step('Import a game in which the house is open and open the Reminders', async () => {
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
@@ -196,7 +196,7 @@ test('remind of a lasting effect on the table from the status row', async ({ pag
     await reminders.getByRole('button', { name: 'Remind…' }).click();
     await expect(remind.getByRole('radio', { name: 'Table' })).toBeChecked();
     await remind.getByRole('textbox', { name: 'Your words' }).fill('Time 3');
-    await remind.getByRole('radio', { name: 'Until we remove it' }).check();
+    await remind.getByRole('radio', { name: 'Until removed' }).check();
     await remind.getByRole('button', { name: 'Remind' }).click();
   });
 

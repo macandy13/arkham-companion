@@ -77,7 +77,7 @@ describe('RemindersButton', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reminders' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Remind…' }));
-    const remind = screen.getByRole('alertdialog', { name: 'New reminder' });
+    const remind = screen.getByRole('dialog', { name: 'New reminder' });
     fireEvent.click(within(remind).getByRole('radio', { name: 'alice' }));
     fireEvent.change(within(remind).getByRole('textbox', { name: 'Your words' }), {
       target: { value: 'No resources' },
@@ -97,7 +97,7 @@ describe('RemindersButton', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reminders' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Remind…' }));
-    const remind = screen.getByRole('alertdialog', { name: 'New reminder' });
+    const remind = screen.getByRole('dialog', { name: 'New reminder' });
     fireEvent.change(within(remind).getByRole('textbox', { name: 'Your words' }), {
       target: { value: 'Time 3' },
     });
