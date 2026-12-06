@@ -117,7 +117,7 @@ function RemindersDialog({ board, onClose }: { board: BoardView; onClose: () => 
           }}
           onCancel={() => setAdding(false)}
         >
-          <section aria-labelledby={onId}>
+          <section>
             <h3 id={onId}>{t('reminders.on')}</h3>
             <fieldset aria-labelledby={onId} data-segmented>
               {holders.map((choice) => (

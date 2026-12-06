@@ -191,24 +191,14 @@
   font-family: var(--font-family-label);
 }
 
-/* On a phone the label stands over its fields, and two fields share a row no longer. */
+/* On a phone two fields share a row no longer (base.css puts the label over them). */
 @media (max-width: 40rem) {
-  #settings > section,
-  #settings > section:has(> label + label),
-  #app > main > section[aria-labelledby='settings-about'] {
+  #settings > section:has(> label + label) {
     grid-template-columns: 1fr;
   }
 
-  #settings > section > :not(h2),
-  #settings > section:has(> label + label) > label + label,
-  #app > main > section[aria-labelledby='settings-about'] > p {
+  #settings > section:has(> label + label) > label + label {
     grid-column: 1;
     grid-row: auto;
-  }
-
-  #settings h2,
-  #app > main > section[aria-labelledby='settings-about'] > h2 {
-    grid-row: auto;
-    padding-top: 0;
   }
 }

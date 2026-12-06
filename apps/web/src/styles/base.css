@@ -553,6 +553,11 @@ fieldset[data-ruled] > :is(label, div) {
   cursor: pointer;
 }
 
+/* A row of one's own words is no label: a tap off its mark and line selects nothing. */
+fieldset[data-ruled] > div {
+  cursor: auto;
+}
+
 fieldset[data-ruled] > :is(label, div):last-child {
   border-bottom: 0;
 }
@@ -610,18 +615,25 @@ form[data-rows] > section:last-of-type {
   border-bottom: 0;
 }
 
-/* On a phone the label stands over its fields (Settings does the same in settings.css). */
+/* On a phone the label stands over its fields. */
 @media (max-width: 40rem) {
-  form[data-rows] > section {
+  #settings > section,
+  form[data-rows] > section,
+  #app > main > section[aria-labelledby='settings-about'] {
     grid-template-columns: 1fr;
   }
 
-  form[data-rows] > section > * {
+  #settings > section > :not(h2),
+  form[data-rows] > section > :not(h3),
+  #app > main > section[aria-labelledby='settings-about'] > p {
     grid-column: 1;
     grid-row: auto;
   }
 
-  form[data-rows] > section > h3 {
+  #settings > section > h2,
+  form[data-rows] > section > h3,
+  #app > main > section[aria-labelledby='settings-about'] > h2 {
+    grid-row: auto;
     padding-top: 0;
   }
 }

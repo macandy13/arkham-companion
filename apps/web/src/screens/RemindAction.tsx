@@ -119,7 +119,7 @@ export function RemindDialog({
         }}
       >
         {children}
-        <section aria-labelledby={whatId}>
+        <section>
           <h3 id={whatId}>{t('reminders.what')}</h3>
           <fieldset aria-labelledby={whatId} data-ruled>
             {lines.map((printed) => (
@@ -156,7 +156,7 @@ export function RemindDialog({
             </div>
           </fieldset>
         </section>
-        <section aria-labelledby={untilId}>
+        <section>
           <h3 id={untilId}>{t('reminders.until')}</h3>
           <fieldset aria-labelledby={untilId} data-segmented>
             {ENDS.filter((end) => end !== 'turn' || duringTurn).map((end) => (
