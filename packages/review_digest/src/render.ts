@@ -1,5 +1,5 @@
 import type { LineRange, UncoveredFile } from './diff_coverage.ts';
-import { SIZE_BUDGET, type PrSize } from './pr_size.ts';
+import type { PrSize } from './pr_size.ts';
 import type { TestNameChanges } from './test_names.ts';
 
 /** Everything the digest comment shows, gathered by `cli.ts`. */
@@ -13,8 +13,8 @@ export interface Digest {
 }
 
 /**
- * Renders the review digest as the Markdown of one PR comment: the size against the
- * budget, untested changed rules code, and the test names added and removed. Test names
+ * Renders the review digest as the Markdown of one PR comment: the PR's size,
+ * untested changed rules code, and the test names added and removed. Test names
  * sit in a collapsed block per file, so a big PR's list doesn't push the rest off a
  * phone screen.
  */
@@ -32,13 +32,8 @@ export function renderDigest(digest: Digest): string {
 }
 
 function sizeSection(size: PrSize): string[] {
-  const overBudget = size.production > SIZE_BUDGET.production || size.total > SIZE_BUDGET.total;
   return [
-    `**Size:** ${size.production} production / ${size.total} total changed lines ` +
-      `(budget ${SIZE_BUDGET.production} / ${SIZE_BUDGET.total}): ` +
-      (overBudget
-        ? '**over budget**, split it or explain why not (`docs/coding-guidelines.md` §7).'
-        : 'within budget.'),
+    `**Size:** ${size.production} production / ${size.total} total changed lines.`,
     `Tests ${size.test}, docs ${size.docs}; not counted: ${size.excluded} (lockfile, changelog, task files).`,
   ];
 }

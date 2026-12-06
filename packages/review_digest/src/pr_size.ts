@@ -6,10 +6,9 @@ export interface FileStat {
 }
 
 /**
- * Where a changed file's lines count against the PR size budget
- * (`docs/coding-guidelines.md` §7): `production` and `test` both count toward the total,
- * only `production` toward the production budget; `docs` counts toward the total;
- * `excluded` (lockfile, changelog, task checklists) counts nowhere.
+ * Where a changed file's lines count in the PR size the review digest reports:
+ * `production`, `test` and `docs` all count toward the total, which is what a reviewer
+ * reads; `excluded` (lockfile, changelog, task checklists) counts nowhere.
  */
 export type SizeCategory = 'production' | 'test' | 'docs' | 'excluded';
 
@@ -22,9 +21,6 @@ export interface PrSize {
   /** Production, test and docs lines: what a reviewer reads. */
   readonly total: number;
 }
-
-/** The size budget from `docs/coding-guidelines.md` §7. */
-export const SIZE_BUDGET = { production: 400, total: 1000 } as const;
 
 const EXCLUDED = [
   /^pnpm-lock\.yaml$/,
