@@ -87,12 +87,24 @@ The owner reviews only what they can judge without reading code: how the app loo
 
 - **Dependabot** (`.github/dependabot.yml`): Monday, grouped npm minor/patch, npm major and GitHub Actions updates. CI checks them; merge when green.
 - **CodeQL** scheduled scan.
+- **Refactor scan** (`refactor-scan.yml`, Monday 01:41 UTC and by hand): ranks the production code by hotspot (complexity and length times recent changes) and rewrites the open issue labelled `refactor-scan` with the worst files. See "Refactoring bot" below.
+- **Refactoring bot** (a scheduled Claude task in the project, Monday morning): reviews last week's changes and one rotating aspect of the codebase, makes at most one behaviour-preserving refactor PR and files issues for bigger findings. See "Refactoring bot" below.
 - **Docs sync** (a Claude routine, configured at claude.ai/code/routines): compares merged PRs with the task issues and `docs/architecture.md` with its component pages in `docs/architecture/`, opens a `docs:` PR for architecture drift and a sub-issue per unhandled follow-up under its task.
+
+### Refactoring bot
+
+Feature threads leave the code as their task needed it, so duplicated ideas, special cases and drift from the guidelines pile up between the streamline passes. Once a week the bot does a small streamline pass on its own: it reviews the code, makes at most one cleanup PR and files issues for what is too big for one.
+
+- **What it reviews** (`.claude/skills/refactoring-bot/SKILL.md`). First, last week's merged diff against `CLAUDE.md`, `REVIEW.md` and the coding guidelines, for what the PR reviews let through. Second, the whole codebase through one lens, rotating by week: duplicated concepts and special cases that should be engine primitives; drift from the ground rules; drift from the architecture pages; dead and obsolete code and repeated test claims. The findings are judged, not counted: a quick win that keeps behaviour becomes the run's one PR, a finding that needs a design choice becomes a `follow-up` issue for the owner, and a run that finds nothing worth a PR says so.
+- **Where it looks first.** `pnpm refactor:scan` (`packages/refactor_scan`) ranks the production sources (not tests, E2E or translations) by hotspot: how far a file's findings go past limits that are not part of `pnpm lint` (complexity 15 with a `switch` counted once, since dispatch over a union is an exhaustive `switch` by rule; 80 lines per function, 500 per file, nesting 4, 5 parameters; runs of 10 or more code lines that appear twice), times the commits that touched it in 90 days. Complex code that keeps changing costs every thread that touches it. A finding the bot judged fine goes into `accepted.ts` with its reason. The weekly `refactor-scan.yml` posts the ranking to the `refactor-scan` issue; it runs no model and costs nothing.
+- **Guardrails.** A scheduled Claude task in the project starts the run each Monday morning, on the owner's Claude plan, not an API key. It skips the week while a `refactor-bot` PR is open, leaves out files that open PRs change, files the gate holds for the owner and parked tasks, and keeps test assertions and goldens as they are. Its PR is opened as the bot with the `refactor-bot` label, goes through `pr-reviewer` and, on rule code, `rules-checker`, and the merge gate merges it like any other.
+- **Stopping it.** Pause the scheduled task in the project. After two `refactor-bot` PRs closed unmerged in a row, the bot waits for the owner before making another.
 
 ## Inside Claude Code sessions (`.claude/`)
 
 - **SessionStart hook**: installs dependencies in fresh sessions.
 - **Stop hook**: runs typecheck, lint and tests when code changed; failures go back to Claude to fix.
+- **Skills**: `refactoring-bot`, the weekly refactoring bot's run (see "Refactoring bot").
 - **Subagents**: `rules-checker` (game rules vs. code, read-only), `pr-reviewer` (the branch against `REVIEW.md`, read-only) and `test-writer` (missing tests).
 - **Auto-fix**: for PRs opened from a cloud session, turn on Auto-fix in the session's CI bar (or tell Claude "watch this PR and fix CI failures") so it fixes failing checks on its own.
 

@@ -26,6 +26,7 @@ export default defineConfig({
         'packages/merge_gate/src/verdict_cli.ts',
         'packages/review_digest/src/cli.ts',
         'packages/review_tour/src/cli.ts',
+        'packages/refactor_scan/src/cli.ts',
         'packages/play_tester/src/cli.ts',
         'apps/web/src/playtest/cli.ts',
         'apps/web/scripts/tsconfig.json',
