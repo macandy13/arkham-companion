@@ -48,8 +48,7 @@ jobs:
       - run: pnpm build
       - run: npx --yes @lhci/cli@0.15.1 autorun
 
-  # Comments a review digest (packages/review_digest): the PR size against the budget in
-  # docs/coding-guidelines.md §7, changed engine and scenario lines no test runs, and the
+  # Comments a review digest (packages/review_digest): the PR size, changed engine and scenario lines no test runs, and the
   # test names the PR adds and removes. Informational; the check job enforces tests and floors.
   review-digest:
     runs-on: ubuntu-latest
