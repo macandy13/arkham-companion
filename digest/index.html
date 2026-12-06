@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Digest 2026-12-05</title>
+<title>Digest 2026-12-06</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
 <style>
 :root {
@@ -132,11 +132,15 @@ details ul { padding-left: 20px; margin: 12px 0 0; display: grid; gap: 6px; font
 <body>
 <main>
 <header>
-<p class="kicker">macandy13/arkham-companion · 2026-12-05</p>
+<p class="kicker">macandy13/arkham-companion · 2026-12-06</p>
 <h1>Merged without you</h1>
-<p class="meta"><span>1 PR</span></p>
+<p class="meta"><span>3 PRs</span></p>
 </header>
-<section class="entry"><p class="kicker">#1670 · feat(engine) · MH.4a</p><h2><a href="https://github.com/macandy13/arkham-companion/pull/1670">Add reminders of lasting effects that expire</a></h2><h3>The problem</h3><p>Cards leave many lasting effects to the players: &quot;until the end of the round&quot;, &quot;this location gains …&quot;, flooded or darkened locations. The app had nowhere to keep them, so the players had to remember them.</p><h3>What changes</h3><p>The engine gets a reminder: a line from the card that caused it, or a few typed words, on a card in play, an investigator or the table. It ends with the turn, the phase or the round, or stays for the scenario until the players remove it. A reminder on a card ends as the card leaves play, and one on an investigator as they leave the scenario. The players still apply the effect; the app only keeps it in view. This slice is the engine and the game log; adding and showing reminders on the play screen come next (MH.4c, MH.4d).</p><h3>Why it merged</h3><p>Reviewer and rules checker passed 72cdec0.</p><h3>Rule claims added</h3><ul><li>A lasting effect lasts until its timing point (the end of the turn, the phase or the round) and expires there, before any &quot;at the end of …&quot; ability at that point may initiate; one that lasts until the end of a period can only be initiated during it ([Lasting Effects](https://arkhamdb.com/rules#Lasting_Effects)). The app keeps such effects in view as reminders that end by themselves; one for the rest of the scenario stays until the players remove it.</li><li>The lasting effects on an eliminated investigator end with them, as their cards leave play ([Leaves Play](https://arkhamdb.com/rules#Leaves_Play)); the app drops the reminders on them.</li></ul><p class="links"><a href="https://github.com/macandy13/arkham-companion/pull/1670">Revert</a> <a href="https://github.com/macandy13/arkham-companion/issues/new?title=Follow-up+to+%231670%3A+Add+reminders+of+lasting+effects+that+expire&amp;body=Follow-up+to+%231670.%0A%0A">Follow-up</a></p></section>
+<section class="entry"><p class="kicker">#1690 · chore(main)</p><h2><a href="https://github.com/macandy13/arkham-companion/pull/1690">Release arkham-companion 0.1.54</a></h2><h3>What changes</h3><p>:robot: I have created a release *beep* *boop*
+---</p><h3>Why it merged</h3><p>Release PR: only the version and changelog change.</p><p class="links"><a href="https://github.com/macandy13/arkham-companion/pull/1690">Revert</a> <a href="https://github.com/macandy13/arkham-companion/issues/new?title=Follow-up+to+%231690%3A+Release+arkham-companion+0.1.54&amp;body=Follow-up+to+%231690.%0A%0A">Follow-up</a></p></section>
+<section class="entry"><p class="kicker">#1692 · ci</p><h2><a href="https://github.com/macandy13/arkham-companion/pull/1692">Keep a cancelled preview from cancelling the review tour build</a></h2><h3>The problem</h3><p>After a second push to a PR, the review tour check often ended up cancelled. The page wasn't rebuilt for the new push, and the PR showed a cancelled check even though its tour was fine.</p><h3>What changes</h3><p>The 'only one page build per PR at a time' rule now applies only to runs that build a page. A run started by a cancelled preview is skipped without cancelling anything, and the run after a finished preview waits for the push's build rather than cancelling it. A newer push still replaces an older page build as before.</p><h3>Why it merged</h3><p>Needs the owner's review: the PR changes the GitHub automation.</p><p class="links"><a href="https://github.com/macandy13/arkham-companion/pull/1692">Revert</a> <a href="https://github.com/macandy13/arkham-companion/issues/new?title=Follow-up+to+%231692%3A+Keep+a+cancelled+preview+from+cancelling+the+review+tour+build&amp;body=Follow-up+to+%231692.%0A%0A">Follow-up</a></p></section>
+<section class="entry"><p class="kicker">#1696 · chore(main)</p><h2><a href="https://github.com/macandy13/arkham-companion/pull/1696">Release arkham-companion 0.1.55</a></h2><h3>What changes</h3><p>:robot: I have created a release *beep* *boop*
+---</p><h3>Why it merged</h3><p>Release PR: only the version and changelog change.</p><p class="links"><a href="https://github.com/macandy13/arkham-companion/pull/1696">Revert</a> <a href="https://github.com/macandy13/arkham-companion/issues/new?title=Follow-up+to+%231696%3A+Release+arkham-companion+0.1.55&amp;body=Follow-up+to+%231696.%0A%0A">Follow-up</a></p></section>
 </main>
 </body>
 </html>
