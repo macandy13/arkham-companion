@@ -439,7 +439,7 @@ test('remove the Hallway, moving Roland Banks to the Attic', async ({ page }) =>
 // type "Smoke-filled" until the players remove it, then remove the reminder once the card says it ends.
 test('remind of the smoke-filled Hallway and remove the reminder', async ({ page }) => {
   const details = page.getByRole('dialog', { name: 'Hallway' });
-  const remind = page.getByRole('alertdialog', { name: 'Remind of Hallway' });
+  const remind = page.getByRole('dialog', { name: 'Remind of Hallway' });
   const reminders = details.getByRole('region', { name: 'Reminders' });
 
   await test.step('Import a game in which the house is open and open the Hallway', async () => {
@@ -453,7 +453,7 @@ test('remind of the smoke-filled Hallway and remove the reminder', async ({ page
   await test.step('Tap Remind and type "Smoke-filled" until we remove it', async () => {
     await details.getByRole('button', { name: 'Put a reminder on Hallway' }).click();
     await remind.getByRole('textbox', { name: 'Your words' }).fill('Smoke-filled');
-    await remind.getByRole('radio', { name: 'Until we remove it' }).check();
+    await remind.getByRole('radio', { name: 'Until removed' }).check();
     await remind.getByRole('button', { name: 'Remind' }).click();
   });
 
@@ -475,14 +475,14 @@ test('see the smoke-filled Hallway on the map', async ({ page }) => {
     .getByRole('figure', { name: 'House' })
     .getByRole('group', { name: 'Hallway' });
   const details = page.getByRole('dialog', { name: 'Hallway' });
-  const remind = page.getByRole('alertdialog', { name: 'Remind of Hallway' });
+  const remind = page.getByRole('dialog', { name: 'Remind of Hallway' });
 
   await test.step('Import a game in which the house is open and remind of "Smoke-filled" on the Hallway', async () => {
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
     await hallway.click();
     await details.getByRole('button', { name: 'Put a reminder on Hallway' }).click();
     await remind.getByRole('textbox', { name: 'Your words' }).fill('Smoke-filled');
-    await remind.getByRole('radio', { name: 'Until we remove it' }).check();
+    await remind.getByRole('radio', { name: 'Until removed' }).check();
     await remind.getByRole('button', { name: 'Remind' }).click();
   });
 

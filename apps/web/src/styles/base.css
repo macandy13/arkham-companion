@@ -481,6 +481,8 @@ fieldset:is([data-segmented], [data-picks]) input {
 
 /* The labels of the guide's forms (Settings, the wizard), in spaced capitals. */
 #settings h2,
+form[data-rows] > section > h3,
+#board dialog[data-dialog='reminders'] > article > section > h3,
 #app > main > section[aria-labelledby='settings-about'] > h2,
 #wizard > fieldset > legend,
 #wizard > dl > dt {
@@ -489,6 +491,156 @@ fieldset:is([data-segmented], [data-picks]) input {
   font-weight: bold;
   letter-spacing: var(--log-label-tracking);
   text-transform: uppercase;
+}
+
+/*
+ * Forms written like a form of the campaign guide (MD.3c): Settings, and a dialog's form that
+ * takes the look (`data-rows`, the Remind dialog): one row per subject, its label in a column of
+ * spaced capitals, its fields as lines to write on.
+ */
+#settings > section,
+form[data-rows] > section,
+#app > main > section[aria-labelledby='settings-about'] {
+  display: grid;
+  grid-template-columns: var(--form-label-width) 1fr;
+  gap: var(--space-2) var(--space-4);
+  align-items: end;
+  padding-block: var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+#settings > section > :not(h2),
+form[data-rows] > section > :not(h3) {
+  grid-column: 2;
+}
+
+/* Settings' About closes the page, below the last rule. */
+#app > main > section[aria-labelledby='settings-about'] {
+  border-bottom: 0;
+}
+
+#settings > section > h2,
+form[data-rows] > section > h3,
+#app > main > section[aria-labelledby='settings-about'] > h2 {
+  grid-row: 1 / span 2;
+  align-self: start;
+  margin: 0;
+  padding-top: var(--space-3);
+}
+
+/* A row's choices (the table's skins, a reminder's pills) stand at its start. */
+#settings fieldset,
+form[data-rows] fieldset {
+  justify-self: start;
+}
+
+/*
+ * A choice of a few long answers ("What the app tells you", MD.3g; a reminder's words, MH.4d2):
+ * its options as ruled lines, each with a mark drawn in ink, an open ring filled at its centre once
+ * chosen.
+ */
+fieldset[data-ruled] {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset[data-ruled] > :is(label, div) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  padding-block: var(--space-1);
+  border-bottom: var(--border-width) solid var(--color-paper-rule);
+  font-family: var(--font-family-label);
+  font-size: var(--font-size-field);
+  cursor: pointer;
+}
+
+/* A row of one's own words is no label: a tap off its mark and line selects nothing. */
+fieldset[data-ruled] > div {
+  cursor: auto;
+}
+
+fieldset[data-ruled] > :is(label, div):last-child {
+  border-bottom: 0;
+}
+
+fieldset[data-ruled] input[type='radio'] {
+  flex: none;
+  width: var(--form-mark-size);
+  height: var(--form-mark-size);
+  margin: 0;
+  border: var(--border-width-line) solid var(--color-ink);
+  border-radius: var(--radius-round);
+  background: none;
+  appearance: none;
+}
+
+fieldset[data-ruled] input[type='radio']:checked {
+  background: radial-gradient(var(--color-ink) 45%, transparent 50%);
+}
+
+fieldset[data-ruled] input[type='radio']:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+}
+
+/* A ruled choice of one's own words (a reminder's) is the line to write them on, after its mark. */
+fieldset[data-ruled] input[type='text'] {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-bottom: var(--border-width-line) solid var(--color-border);
+  border-radius: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+}
+
+fieldset[data-ruled] input[type='text']::placeholder {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+/* The ruled lines take the row's whole width, unlike the other choices. */
+#settings fieldset[data-ruled],
+form[data-rows] fieldset[data-ruled] {
+  justify-self: stretch;
+}
+
+/* A dialog's page is narrower than a screen's, and so is the label column of its form. */
+form[data-rows] > section {
+  grid-template-columns: var(--form-label-width-dialog) 1fr;
+}
+
+form[data-rows] > section:last-of-type {
+  border-bottom: 0;
+}
+
+/* On a phone the label stands over its fields. */
+@media (max-width: 40rem) {
+  #settings > section,
+  form[data-rows] > section,
+  #app > main > section[aria-labelledby='settings-about'] {
+    grid-template-columns: 1fr;
+  }
+
+  #settings > section > :not(h2),
+  form[data-rows] > section > :not(h3),
+  #app > main > section[aria-labelledby='settings-about'] > p {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  #settings > section > h2,
+  form[data-rows] > section > h3,
+  #app > main > section[aria-labelledby='settings-about'] > h2 {
+    grid-row: auto;
+    padding-top: 0;
+  }
 }
 
 /* A screen's title stands centred over a small zodiac ring between two rules. */

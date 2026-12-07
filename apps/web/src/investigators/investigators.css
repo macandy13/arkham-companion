@@ -134,6 +134,11 @@
   --marker-icon: url('./icons/lead.svg');
 }
 
+/* Reminders on the investigator (MH.4d2), which the header's Reminders list shows. */
+#investigators [data-marker='reminders'] {
+  --marker-icon: url('../screens/icons/remind.svg');
+}
+
 #board [data-skill='willpower'] {
   --skill-icon: url('../symbols/willpower.svg');
   --skill-colour: var(--color-skill-willpower);

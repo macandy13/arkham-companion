@@ -52,7 +52,12 @@ import { enemyHealth, isEngagedWith } from './enemies';
 import type { Keyword } from './keywords';
 import { attackPrompt } from './forced_attacks';
 import { formatBoard } from './format_board';
-import { remindersOn, type ReminderHolder, type WordedReminder } from './reminders';
+import {
+  remindersOn,
+  wordedReminders,
+  type ReminderHolder,
+  type WordedReminder,
+} from './reminders';
 import {
   cardMatcher,
   describeMatcher,
@@ -1470,6 +1475,14 @@ export class BoardView {
    */
   remindersOn(holder: ReminderHolder): readonly WordedReminder[] {
     return remindersOn(this.state.meta, holder);
+  }
+
+  /**
+   * Every reminder with words (`wordedReminders`), oldest first, on whatever it sits: what the
+   * header's reminders list shows, the table's and the investigators' among them.
+   */
+  get reminders(): readonly WordedReminder[] {
+    return wordedReminders(this.state.meta);
   }
 
   /**
