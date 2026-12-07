@@ -5,14 +5,14 @@ const blobUrl = 'https://github.com/macandy13/arkham-companion/blob/abc123';
 const smallPr = { production: 120, test: 200, docs: 10, excluded: 1000, total: 330 };
 
 describe('renderDigest', () => {
-  it.each([
-    ['within budget', smallPr, 'within budget.'],
-    ['over the production budget', { ...smallPr, production: 401, total: 611 }, '**over budget**'],
-    ['over the total budget', { ...smallPr, test: 900, total: 1030 }, '**over budget**'],
-  ])('reports a PR %s', (_, size, expected) => {
-    const markdown = renderDigest({ size, uncovered: [], tests: [], blobUrl });
+  it('reports the size without judging it', () => {
+    const largePr = { production: 900, test: 1500, docs: 40, excluded: 1000, total: 2440 };
 
-    expect(markdown).toContain(expected);
+    const markdown = renderDigest({ size: largePr, uncovered: [], tests: [], blobUrl });
+
+    expect(markdown).toContain('**Size:** 900 production / 2440 total changed lines.');
+    expect(markdown).toContain('Tests 1500, docs 40; not counted: 1000');
+    expect(markdown).not.toContain('budget');
   });
 
   it('links each untested range to the lines at the PR head', () => {

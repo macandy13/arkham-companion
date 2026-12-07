@@ -122,7 +122,7 @@ function stopContent(stop: TourStop): StopContent {
 }
 
 const stops = tour.stops.map(stopContent);
-// Binary files (goldens) count as "-" in numstat and are left out, like the size budget does.
+// Binary files (goldens) count as "-" in numstat and are left out, like the review digest's size does.
 const allChanged = git('diff', '--numstat', '--no-renames', base, head)
   .split('\n')
   .map((line) => line.split('\t'))
