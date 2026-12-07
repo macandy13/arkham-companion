@@ -500,7 +500,7 @@ test('see a reminder on the Ghoul Priest’s token on the map', async ({ page })
     .getByRole('group', { name: 'Cellar' })
     .getByRole('img', { name: /^Ghoul Priest/ });
   const details = page.getByRole('dialog', { name: 'Ghoul Priest' });
-  const remind = page.getByRole('alertdialog', { name: 'Remind of Ghoul Priest' });
+  const remind = page.getByRole('dialog', { name: 'Remind of Ghoul Priest' });
 
   await test.step('Import a game in which the Ghoul Priest lurks in the Cellar and open its details', async () => {
     await resumeImportedGame(
@@ -514,7 +514,7 @@ test('see a reminder on the Ghoul Priest’s token on the map', async ({ page })
   await test.step('Remind of "Gains Retaliate" until the end of the round', async () => {
     await details.getByRole('button', { name: 'Put a reminder on Ghoul Priest' }).click();
     await remind.getByRole('textbox', { name: 'Your words' }).fill('Gains Retaliate');
-    await remind.getByRole('radio', { name: 'Until the end of the round' }).check();
+    await remind.getByRole('radio', { name: 'Round' }).check();
     await remind.getByRole('button', { name: 'Remind' }).click();
   });
 
