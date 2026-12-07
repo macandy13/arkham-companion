@@ -2,6 +2,13 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.57](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.56...arkham-companion-v0.1.57) (2026-12-07)
+
+
+### Refactoring
+
+* **web:** one ArtWindow and ScanImage for every card face's picture ([#1699](https://github.com/macandy13/arkham-companion/issues/1699)) ([078fce4](https://github.com/macandy13/arkham-companion/commit/078fce44f8cc849f3f9d88e4c563a67289719507))
+
 ## [0.1.56](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.55...arkham-companion-v0.1.56) (2026-12-06)
 
 
