@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { CardImagePath } from '@arkham/engine';
-import { artViewBox, type ScanArea } from '../catalog/cardArt';
+import { artViewBox, type ScanArea, type ScanSize } from '../catalog/cardArt';
 import { ScanImage } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
 import type { Point } from './mapLayout';
@@ -23,7 +23,7 @@ export function TokenPicture({
 }: {
   image: CardImagePath | undefined;
   area: ScanArea;
-  scan: { width: number; height: number };
+  scan: ScanSize;
   centre: Point;
   radius: number;
 }) {

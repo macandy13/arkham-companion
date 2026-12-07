@@ -5,7 +5,7 @@ import type { GameTokenKind } from '../tokens/GameToken';
 import { SvgGameToken } from '../tokens/SvgGameToken';
 import { type CountChange, deltaText, useCountChange } from '../screens/countChange';
 import '../symbols/sets.css';
-import { PORTRAIT_SCAN, artViewBox, type ScanArea } from './cardArt';
+import { PORTRAIT_SCAN, artViewBox, type ScanArea, type ScanSize } from './cardArt';
 import type { CardPicture } from './cardImages';
 import './card_face.css';
 
@@ -422,7 +422,7 @@ export function ScanImage({
   clipPath,
 }: {
   picture: CardPicture;
-  scan?: { readonly width: number; readonly height: number };
+  scan?: ScanSize;
   clipPath?: string;
 }) {
   return (
@@ -452,7 +452,7 @@ export function ArtWindow({
   picture: CardPicture;
   area: ScanArea;
   box: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
-  scan?: { readonly width: number; readonly height: number };
+  scan?: ScanSize;
 }) {
   return (
     <svg {...box} viewBox={artViewBox(area, scan)} preserveAspectRatio="xMidYMid slice">
