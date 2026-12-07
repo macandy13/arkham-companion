@@ -17,13 +17,14 @@ import type {
   ScaledValue,
   WordedReminder,
 } from '@arkham/engine';
-import { LOCATION_ART, PORTRAIT_SCAN, artViewBox } from '../catalog/cardArt';
+import { LOCATION_ART } from '../catalog/cardArt';
 import {
   CountCircle,
   RisingDelta,
   SCAN_TO_TILE,
   SetMedallion,
   TILE_PER_SCAN,
+  ArtWindow,
 } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
 import { plainCardText } from '../catalog/cardText';
@@ -162,19 +163,7 @@ export function LocationTile({
       <rect {...ART_WINDOW} />
       {picture && (
         <>
-          <svg
-            {...ART_WINDOW}
-            viewBox={artViewBox(LOCATION_ART)}
-            preserveAspectRatio="xMidYMid slice"
-          >
-            <image
-              href={picture.url}
-              {...PORTRAIT_SCAN}
-              preserveAspectRatio="none"
-              onLoad={picture.onLoad}
-              onError={picture.onError}
-            />
-          </svg>
+          <ArtWindow picture={picture} area={LOCATION_ART} box={ART_WINDOW} />
           <image
             href={picture.url}
             width={TILE.width}

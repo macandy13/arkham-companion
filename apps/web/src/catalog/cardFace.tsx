@@ -5,7 +5,8 @@ import type { GameTokenKind } from '../tokens/GameToken';
 import { SvgGameToken } from '../tokens/SvgGameToken';
 import { type CountChange, deltaText, useCountChange } from '../screens/countChange';
 import '../symbols/sets.css';
-import { PORTRAIT_SCAN } from './cardArt';
+import { PORTRAIT_SCAN, artViewBox, type ScanArea } from './cardArt';
+import type { CardPicture } from './cardImages';
 import './card_face.css';
 
 /**
@@ -407,6 +408,57 @@ export function tapered(d: string, width: number): string {
     });
   const outline = [...edge(1), ...edge(-1).reverse()];
   return `M ${outline.map(({ x, y }) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(' L ')} Z`;
+}
+
+/**
+ * A card's whole scan in a drawing, stretched to `scan` (`PORTRAIT_SCAN`, or `LANDSCAPE_SCAN` for
+ * an agenda or act) so the face's scan units line up with the picture's. It reports its load to
+ * `picture`, which decides whether the face shows it. Clipped by `clipPath` when the face lays the
+ * whole card over itself (the card pictures look); inside `ArtWindow` it is the art's source.
+ */
+export function ScanImage({
+  picture,
+  scan = PORTRAIT_SCAN,
+  clipPath,
+}: {
+  picture: CardPicture;
+  scan?: { readonly width: number; readonly height: number };
+  clipPath?: string;
+}) {
+  return (
+    <image
+      href={picture.url}
+      {...scan}
+      preserveAspectRatio="none"
+      clipPath={clipPath}
+      onLoad={picture.onLoad}
+      onError={picture.onError}
+    />
+  );
+}
+
+/**
+ * The `area` of a card's picture cut out into `box`, the box a face's art window takes in its
+ * drawing: a nested `svg` whose `viewBox` (`artViewBox`) shows only that part of the scan, filling
+ * the window and keeping its proportions. Every card face that shows the card's own art (location
+ * tile, enemy, treachery, agenda and act) cuts it this way.
+ */
+export function ArtWindow({
+  picture,
+  area,
+  box,
+  scan = PORTRAIT_SCAN,
+}: {
+  picture: CardPicture;
+  area: ScanArea;
+  box: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
+  scan?: { readonly width: number; readonly height: number };
+}) {
+  return (
+    <svg {...box} viewBox={artViewBox(area, scan)} preserveAspectRatio="xMidYMid slice">
+      <ScanImage picture={picture} scan={scan} />
+    </svg>
+  );
 }
 
 /** How wide an ornament line's tentacle is at its root, in scan units (the Eldritch card theme). */

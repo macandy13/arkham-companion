@@ -1,6 +1,13 @@
 import { useId } from 'react';
-import { ACT_ART, AGENDA_ART, LANDSCAPE_SCAN, artViewBox } from '../catalog/cardArt';
-import { NightSky, OrnamentLine, SetIcon, mirrored, scrollPath } from '../catalog/cardFace';
+import { ACT_ART, AGENDA_ART, LANDSCAPE_SCAN } from '../catalog/cardArt';
+import {
+  ArtWindow,
+  NightSky,
+  OrnamentLine,
+  SetIcon,
+  mirrored,
+  scrollPath,
+} from '../catalog/cardFace';
 import type { EncounterSetCode } from '@arkham/engine';
 import type { CardPicture } from '../catalog/cardImages';
 import type { Point } from '../map/mapLayout';
@@ -182,22 +189,17 @@ export function BookFace({
       </defs>
       <path data-part="art" d={paths.art} />
       {picture && (
-        <svg
-          x={across(kind, kind === 'act' ? BOOK_FACE.art.right : BOOK_FACE.art.left)}
-          y={0}
-          width={BOOK_FACE.art.right - BOOK_FACE.art.left}
-          height={height}
-          viewBox={artViewBox(artArea, LANDSCAPE_SCAN)}
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <image
-            href={picture.url}
-            {...LANDSCAPE_SCAN}
-            preserveAspectRatio="none"
-            onLoad={picture.onLoad}
-            onError={picture.onError}
-          />
-        </svg>
+        <ArtWindow
+          picture={picture}
+          area={artArea}
+          scan={LANDSCAPE_SCAN}
+          box={{
+            x: across(kind, kind === 'act' ? BOOK_FACE.art.right : BOOK_FACE.art.left),
+            y: 0,
+            width: BOOK_FACE.art.right - BOOK_FACE.art.left,
+            height,
+          }}
+        />
       )}
       <path data-part="cover" d={paths.cover} />
       {paths.stack.map((d, index) => (

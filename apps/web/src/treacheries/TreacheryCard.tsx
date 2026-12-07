@@ -1,13 +1,15 @@
 import { useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { sentences } from '@arkham/util';
-import { PORTRAIT_SCAN, TREACHERY_ART, artViewBox } from '../catalog/cardArt';
+import { PORTRAIT_SCAN, TREACHERY_ART } from '../catalog/cardArt';
 import {
   CARD_OUTLINE,
   NightSky,
   OrnamentLine,
   SetMedallion,
   type ShownCard,
+  ArtWindow,
+  ScanImage,
 } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
 import { cardParagraphs } from '../catalog/cardText';
@@ -73,21 +75,11 @@ export function TreacheryCard({ card, titleId }: { card: ShownCard; titleId?: st
       <g clipPath={`url(#${clipId})`} aria-hidden="true">
         <path data-part="art" d={TREACHERY_FRAME.art} fill={`url(#${hatchId})`} />
         {picture && (
-          <svg
-            x={0}
-            {...TREACHERY_FACE.art}
-            width={width}
-            viewBox={artViewBox(TREACHERY_ART)}
-            preserveAspectRatio="xMidYMid slice"
-          >
-            <image
-              href={picture.url}
-              {...PORTRAIT_SCAN}
-              preserveAspectRatio="none"
-              onLoad={picture.onLoad}
-              onError={picture.onError}
-            />
-          </svg>
+          <ArtWindow
+            picture={picture}
+            area={TREACHERY_ART}
+            box={{ x: 0, ...TREACHERY_FACE.art, width }}
+          />
         )}
         <path data-part="stone" d={TREACHERY_FRAME.stone} />
         <path data-part="window-rule" d={TREACHERY_FRAME.window} />
@@ -135,16 +127,7 @@ export function TreacheryCard({ card, titleId }: { card: ShownCard; titleId?: st
         </foreignObject>
       )}
       <path data-part="edge" d={CARD_OUTLINE} />
-      {picture && (
-        <image
-          href={picture.url}
-          {...PORTRAIT_SCAN}
-          preserveAspectRatio="none"
-          clipPath={`url(#${clipId})`}
-          onLoad={picture.onLoad}
-          onError={picture.onError}
-        />
-      )}
+      {picture && <ScanImage picture={picture} clipPath={`url(#${clipId})`} />}
     </svg>
   );
 }
