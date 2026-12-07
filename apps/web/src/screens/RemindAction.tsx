@@ -111,8 +111,8 @@ export function RemindDialog({
   const untilId = useId();
   const [line, setLine] = useState<string | undefined>(lines[0]);
   const [words, setWords] = useState('');
-  const [picked, setEnds] = useState<ReminderEnd>();
-  const ends = picked ?? (line === undefined ? 'round' : endOfLine(line, duringTurn));
+  const [pickedEnd, setPickedEnd] = useState<ReminderEnd>();
+  const ends = pickedEnd ?? (line === undefined ? 'round' : endOfLine(line, duringTurn));
   const own = line === undefined;
   useEffect(() => {
     dialog.current?.showModal();
@@ -174,7 +174,7 @@ export function RemindDialog({
                   type="radio"
                   name="reminder-ends"
                   checked={end === ends}
-                  onChange={() => setEnds(end)}
+                  onChange={() => setPickedEnd(end)}
                 />
                 {t(`reminders.endsShort.${end}`)}
               </label>

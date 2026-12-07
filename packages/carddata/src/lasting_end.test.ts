@@ -38,6 +38,33 @@ describe('lastingEndOf', () => {
       'Revelation – Attach to your location. Attached location gets +2 shroud until the end of the round.',
       'round',
     ],
+    [
+      'the remainder of the round',
+      'Each investigator gets -1 shroud for the remainder of the round.',
+      'round',
+    ],
+    ['the end of this round', 'You cannot draw cards until the end of this round.', 'round'],
+    [
+      'the remainder of the active investigator’s turn',
+      'It gets +1 fight until the end of the active investigator’s turn.',
+      'turn',
+    ],
+    ['the end of this phase', 'Enemies cannot move until the end of this phase.', 'phase'],
+    [
+      'a skill test, which a reminder cannot end at',
+      'You get +2 [intellect] for the remainder of this test.',
+      'scenario',
+    ],
+    [
+      'the next round, which a reminder cannot end at',
+      'You cannot move until the end of the next round.',
+      'scenario',
+    ],
+    [
+      'several durations, the shortest first',
+      'You get -1 [agility] until the end of the round. You cannot move until the end of your turn.',
+      'turn',
+    ],
   ])('reads %s', (_case, text, end) => {
     expect(lastingEndOf(text)).toBe(end);
   });
