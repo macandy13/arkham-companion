@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ScenarioId } from '@arkham/engine';
 import { AGENDA_ART, LANDSCAPE_SCAN, artViewBox } from '../catalog/cardArt';
+import { ScanImage } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
 import { findScenario } from '../scenarios/scenarioCatalog';
 
@@ -41,15 +42,7 @@ export function CoverArt({
         preserveAspectRatio="xMidYMid slice"
         data-picture={shown(!!picture?.shown)}
       >
-        {picture && (
-          <image
-            href={picture.url}
-            {...LANDSCAPE_SCAN}
-            preserveAspectRatio="none"
-            onLoad={picture.onLoad}
-            onError={picture.onError}
-          />
-        )}
+        {picture && <ScanImage picture={picture} scan={LANDSCAPE_SCAN} />}
       </svg>
       {keyArt && (
         <svg

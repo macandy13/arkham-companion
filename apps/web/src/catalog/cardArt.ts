@@ -9,6 +9,12 @@ export interface ScanArea {
   readonly height: number;
 }
 
+/** The size, in SVG user units, a card scan is drawn at in a face: `PORTRAIT_SCAN` or `LANDSCAPE_SCAN`. */
+export interface ScanSize {
+  readonly width: number;
+  readonly height: number;
+}
+
 /**
  * The size a portrait card scan is drawn at before its art is cut out, in SVG user units: the
  * usual ArkhamDB scan size. Larger scans have the same 5 : 7 shape, so they stretch to it by
@@ -84,10 +90,7 @@ export const ENEMY_AVATAR: ScanArea = {
  * the art fills its window and keeps its proportions. Whole units are close enough for a crop and
  * keep the attribute short.
  */
-export function artViewBox(
-  area: ScanArea,
-  scan: { width: number; height: number } = PORTRAIT_SCAN,
-): string {
+export function artViewBox(area: ScanArea, scan: ScanSize = PORTRAIT_SCAN): string {
   const { width, height } = scan;
   return [area.x * width, area.y * height, area.width * width, area.height * height]
     .map(Math.round)

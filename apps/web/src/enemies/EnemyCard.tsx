@@ -2,7 +2,7 @@ import { useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { EnemyStatsView, Keyword, MapEnemyView } from '@arkham/engine';
 import { sentences } from '@arkham/util';
-import { ENEMY_ART, PORTRAIT_SCAN, artViewBox } from '../catalog/cardArt';
+import { ENEMY_ART, PORTRAIT_SCAN } from '../catalog/cardArt';
 import {
   Brain,
   CARD_OUTLINE,
@@ -11,6 +11,8 @@ import {
   NightSky,
   OrnamentLine,
   SetMedallion,
+  ArtWindow,
+  ScanImage,
 } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
 import { cardText } from '../catalog/cardText';
@@ -90,17 +92,7 @@ export function EnemyCard({ enemy, stats }: { enemy: MapEnemyView; stats: EnemyS
       </defs>
       <g clipPath={`url(#${clipId})`} aria-hidden="true">
         <path data-part="art" d={ENEMY_FRAME.art} fill={`url(#${hatchId})`} />
-        {picture && (
-          <svg {...art} viewBox={artViewBox(ENEMY_ART)} preserveAspectRatio="xMidYMid slice">
-            <image
-              href={picture.url}
-              {...PORTRAIT_SCAN}
-              preserveAspectRatio="none"
-              onLoad={picture.onLoad}
-              onError={picture.onError}
-            />
-          </svg>
-        )}
+        {picture && <ArtWindow picture={picture} area={ENEMY_ART} box={art} />}
         <path data-part="lens" d={ENEMY_FRAME.lens} fill={`url(#${lensId})`} />
         <NightSky page={ENEMY_FRAME.lens} />
         <path data-part="watermark" d={ENEMY_FRAME.watermark} />
@@ -165,16 +157,7 @@ export function EnemyCard({ enemy, stats }: { enemy: MapEnemyView; stats: EnemyS
         set={stats.encounterSet}
       />
       <path data-part="edge" d={CARD_OUTLINE} />
-      {picture && (
-        <image
-          href={picture.url}
-          {...PORTRAIT_SCAN}
-          preserveAspectRatio="none"
-          clipPath={`url(#${clipId})`}
-          onLoad={picture.onLoad}
-          onError={picture.onError}
-        />
-      )}
+      {picture && <ScanImage picture={picture} clipPath={`url(#${clipId})`} />}
       {enemy.health !== undefined && (
         <CountCircle
           kind="damage"
