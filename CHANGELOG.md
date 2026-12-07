@@ -2,6 +2,19 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.58](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.57...arkham-companion-v0.1.58) (2026-12-07)
+
+
+### Features
+
+* **web:** list every reminder in the status row and remind the table or an investigator (MH.4d2) ([#1693](https://github.com/macandy13/arkham-companion/issues/1693)) ([3ecee17](https://github.com/macandy13/arkham-companion/commit/3ecee176983ab0b9012ca6c44ace8c6e2f3fc57e))
+* **web:** mark an enemy token with a bookmark while reminders lie on it (MH.4d3) ([#1702](https://github.com/macandy13/arkham-companion/issues/1702)) ([125b50c](https://github.com/macandy13/arkham-companion/commit/125b50c58703392fa544788815464266d0a26a10))
+
+
+### Documentation
+
+* remove the PR size budget ([b1c478b](https://github.com/macandy13/arkham-companion/commit/b1c478be26e278b950bce90ce0bbdac1bf7aac63))
+
 ## [0.1.57](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.56...arkham-companion-v0.1.57) (2026-12-07)
 
 
