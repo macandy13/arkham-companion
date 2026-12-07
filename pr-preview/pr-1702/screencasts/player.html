@@ -67,7 +67,7 @@
       const SPEEDS = [0.125, 0.25, 0.5, 1];
       // Filled in by `playerPage` (screencasts.ts) with this push's flows. The page plays only
       // a flow named there, so a crafted link can never make it load or link another URL.
-      const RECORDED = {"version":"910d033","flows":{}};
+      const RECORDED = {"version":"d3e6ac7","flows":{"see-a-reminder-on-the-ghoul-priest-s-token-on-the-map":"see a reminder on the Ghoul Priest’s token on the map"}};
       const params = new URLSearchParams(location.search);
       const flow = Object.keys(RECORDED.flows).find((slug) => slug === params.get('flow'));
       const requested = Number(params.get('speed'));
