@@ -916,3 +916,13 @@
   stroke-width: var(--free-place-stroke);
   stroke-dasharray: var(--free-place-dash);
 }
+
+/*
+ * An enemy with reminders (MH.4d3) carries a brass bookmark in a free corner of its rim, the same
+ * bookmark as on the small cards and in the header.
+ */
+#map svg polygon[data-marker='reminders'] {
+  fill: var(--color-accent);
+  stroke: var(--color-ink);
+  stroke-width: var(--border-width);
+}

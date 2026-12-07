@@ -76,6 +76,24 @@ const LEAD_MARKER_RADIUS = CONTENT.pawnRadius / 2;
 export const BADGE_RADIUS = CONTENT.pawnRadius / 2;
 
 /**
+ * The corners of the bookmark on an enemy token with reminders (MH.4d3), centred on `badge` (an
+ * `otherBadgeCentre`): a strip as tall as a badge and half as wide, notched at its foot like the
+ * Remind icon, so it reads as the same bookmark as on the small cards and in the header.
+ */
+export function bookmarkPoints(badge: Point): Point[] {
+  const half = BADGE_RADIUS / 2;
+  const top = badge.y - BADGE_RADIUS;
+  const foot = badge.y + BADGE_RADIUS;
+  return [
+    { x: badge.x - half, y: top },
+    { x: badge.x + half, y: top },
+    { x: badge.x + half, y: foot },
+    { x: badge.x, y: foot - half },
+    { x: badge.x - half, y: foot },
+  ];
+}
+
+/**
  * The unseen grip around a badge a token is dragged off (an enemy's doom): larger than the badge,
  * so a finger catches it, yet smaller than the pawn, so most of the enemy token stays its own.
  */
