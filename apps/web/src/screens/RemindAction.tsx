@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { unique } from '@arkham/util';
 import { lastingEndOf } from '@arkham/carddata';
 import { addReminder, type BoardView, type CardFaceView, type ReminderEnd } from '@arkham/engine';
@@ -45,19 +46,35 @@ export function RemindAction({ board, card }: { board: BoardView; card: CardFace
   );
 }
 
-/**
- * What a reminder of the card can say (MH.8): its whole text first, the lines it prints on either
- * side (`CardTexts`) run together, then each line once, in the catalog's markup. The whole text
- * comes first because it fits every card without anyone reading which sentence lasts: a card the
- * game runs no rules of is reminded of whole. A card of one line offers just that line.
- */
-function textLines(texts: { text?: string; backText?: string } | undefined): string[] {
-  const printed = [texts?.text, texts?.backText].flatMap((text) => text?.split('\n') ?? []);
-  const lines = unique(printed.map((line) => line.trim()).filter((line) => line !== ''));
-  return lines.length > 1 ? [lines.join(' '), ...lines] : lines;
+/** One thing a reminder can say: the card's words in its markup, under a caption naming them. */
+interface ReminderChoice {
+  caption: string;
+  text: string;
 }
 
-/** `RemindDialog` for the card `card`, offering the lines it prints (from the card catalog). */
+/**
+ * What a reminder of the card can say (MH.8): its whole text first, the lines it prints on either
+ * side (`CardTexts`) run together, then each line once, in the catalog's markup, captioned "Whole
+ * text", "Line 1", "Line 2" … so the players see where each comes from. The whole text comes first
+ * because it fits every card without anyone reading which sentence lasts: a card the game runs no
+ * rules of is reminded of whole. A card of one line offers just that line, as its whole text.
+ */
+function cardChoices(
+  texts: { text?: string; backText?: string } | undefined,
+  t: TFunction,
+): ReminderChoice[] {
+  const printed = [texts?.text, texts?.backText].flatMap((text) => text?.split('\n') ?? []);
+  const lines = unique(printed.map((line) => line.trim()).filter((line) => line !== ''));
+  if (lines.length === 0) return [];
+  const whole = { caption: t('reminders.wholeText'), text: lines.join(' ') };
+  if (lines.length === 1) return [whole];
+  return [
+    whole,
+    ...lines.map((text, index) => ({ caption: t('reminders.line', { number: index + 1 }), text })),
+  ];
+}
+
+/** `RemindDialog` for the card `card`, offering the text it prints (from the card catalog). */
 function CardRemindDialog({
   card,
   ...rest
@@ -71,7 +88,7 @@ function CardRemindDialog({
   return (
     <RemindDialog
       title={t('reminders.title', { card: card.name })}
-      lines={textLines(useCardTexts(card.code))}
+      choices={cardChoices(useCardTexts(card.code), t)}
       {...rest}
     />
   );
@@ -80,7 +97,7 @@ function CardRemindDialog({
 /**
  * What to remind of, and until when (MH.4c), written like a form of the campaign guide as
  * Settings is (`form[data-rows]`, base.css): a row per subject under its label in spaced capitals.
- * What: one of `lines` (a card's, drawn as the card draws it) as ruled lines, or a few words of the
+ * What: one of `choices` (a card's text under its caption, drawn as the card draws it) as ruled lines, or a few words of the
  * players' own on the last line when no line says it, the first line picked if there is any. Until:
  * pills for the end of the turn (only `duringTurn`, as the engine takes no turn reminder between
  * turns), the phase, the round, or none before the players remove it. Until the players pick one,
@@ -91,14 +108,14 @@ function CardRemindDialog({
  */
 export function RemindDialog({
   title,
-  lines,
+  choices,
   duringTurn,
   onRemind,
   onCancel,
   children,
 }: {
   title: string;
-  lines: readonly string[];
+  choices: readonly ReminderChoice[];
   duringTurn: boolean;
   onRemind: (text: string, ends: ReminderEnd) => void;
   onCancel: () => void;
@@ -109,7 +126,7 @@ export function RemindDialog({
   const titleId = useId();
   const whatId = useId();
   const untilId = useId();
-  const [line, setLine] = useState<string | undefined>(lines[0]);
+  const [line, setLine] = useState<string | undefined>(choices[0]?.text);
   const [words, setWords] = useState('');
   const [pickedEnd, setPickedEnd] = useState<ReminderEnd>();
   const ends = pickedEnd ?? (line === undefined ? 'round' : endOfLine(line, duringTurn));
@@ -131,15 +148,17 @@ export function RemindDialog({
         <section>
           <h3 id={whatId}>{t('reminders.what')}</h3>
           <fieldset aria-labelledby={whatId} data-ruled>
-            {lines.map((printed) => (
-              <label key={printed}>
+            {choices.map(({ caption, text }) => (
+              <label key={caption}>
                 <input
                   type="radio"
                   name="reminder-text"
-                  checked={printed === line}
-                  onChange={() => setLine(printed)}
+                  checked={text === line}
+                  onChange={() => setLine(text)}
                 />
-                <span>{cardText(printed)}</span>
+                <span>
+                  <span data-part="caption">{caption}</span> <span>{cardText(text)}</span>
+                </span>
               </label>
             ))}
             <div>
@@ -150,18 +169,21 @@ export function RemindDialog({
                 checked={own}
                 onChange={() => setLine(undefined)}
               />
-              <input
-                type="text"
-                aria-label={t('reminders.words')}
-                placeholder={t('reminders.ownWordsHint')}
-                value={words}
-                required={own}
-                pattern=".*\S.*"
-                onChange={(event) => {
-                  setWords(event.target.value);
-                  setLine(undefined);
-                }}
-              />
+              <span>
+                <span data-part="caption">{t('reminders.ownWords')}</span>
+                <input
+                  type="text"
+                  aria-label={t('reminders.words')}
+                  placeholder={t('reminders.ownWordsHint')}
+                  value={words}
+                  required={own}
+                  pattern=".*\S.*"
+                  onChange={(event) => {
+                    setWords(event.target.value);
+                    setLine(undefined);
+                  }}
+                />
+              </span>
             </div>
           </fieldset>
         </section>

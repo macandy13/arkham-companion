@@ -69,7 +69,7 @@ describe('RemindAction', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
       fireEvent.click(
-        screen.getByRole('radio', { name: 'You cannot move until the end of your turn.' }),
+        screen.getByRole('radio', { name: 'Line 2 You cannot move until the end of your turn.' }),
       );
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
@@ -104,7 +104,7 @@ describe('RemindAction', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
 
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'In our own words' }).checked).toBe(
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Your own words' }).checked).toBe(
       true,
     );
     expect(screen.queryByRole('radio', { name: 'Turn' })).toBeNull();

@@ -533,7 +533,7 @@ test('remind of the Ghoul Priest’s whole text until the end of the round its t
 }) => {
   const remind = page.getByRole('dialog', { name: 'Remind of Ghoul Priest' });
   const wholeText =
-    'Mock text for the screenshots, not the printed card. Each investigator at its location gets -1 Willpower until the end of the round.';
+    'Whole text Mock text for the screenshots, not the printed card. Each investigator at its location gets -1 Willpower until the end of the round.';
 
   await test.step('Import a game in which the Ghoul Priest lurks in the Cellar and tap Remind in its details', async () => {
     await resumeImportedGame(
