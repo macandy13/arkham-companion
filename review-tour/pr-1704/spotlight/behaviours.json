@@ -1,4 +1,20 @@
 {
-  "head": "9f7ca93e19acb5f7e20bb8cc24f6177866231a00",
-  "behaviours": []
+  "head": "f78b55d1974bef8c6a3a2873c936390506d16a58",
+  "behaviours": [
+    {
+      "texts": [
+        "Whole text",
+        "Line {{number}}",
+        "Your own words",
+        "A few words…"
+      ],
+      "test": "play_map.spec.ts › remind of the Ghoul Priest’s whole text until the end of the round its text names",
+      "tablet": {
+        "after": "after-spotlight-763182a31135ccd5a080-0af49d4e09dc5ef4d09d-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-763182a31135ccd5a080-3ead523ae2a59e09adb3-0-end.png"
+      }
+    }
+  ]
 }
