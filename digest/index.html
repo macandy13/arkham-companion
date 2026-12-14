@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Digest 2026-12-13</title>
+<title>Digest 2026-12-14</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
 <style>
 :root {
@@ -132,11 +132,11 @@ details ul { padding-left: 20px; margin: 12px 0 0; display: grid; gap: 6px; font
 <body>
 <main>
 <header>
-<p class="kicker">macandy13/arkham-companion · 2026-12-13</p>
+<p class="kicker">macandy13/arkham-companion · 2026-12-14</p>
 <h1>Merged without you</h1>
-<p class="meta"><span>0 PRs</span></p>
+<p class="meta"><span>1 PR</span></p>
 </header>
-<section class="lead"><p>Nothing merged without you.</p></section>
+<section class="entry"><p class="kicker">#1707 · refactor(engine)</p><h2><a href="https://github.com/macandy13/arkham-companion/pull/1707">Drop two comments that say the app can't do what it now does</a></h2><h3>The problem</h3><p>Two engine doc comments still describe limits that are gone, so the next reader learns something false. The default group clue split says the app has no way to name the payers yet (#488), but #488 is closed and the clue payment dialog now names them. PlayTable.removeDoom says it is a ManualAdjust because the engine has no command that removes doom by rule, but removeDoomFromAgenda does exactly that. Found by this week's lens (dead and obsolete code: comments naming closed issues, workarounds whose reason is gone); last week's merged diff and the hotspot list gave nothing smaller to fix.</p><h3>What changes</h3><p>Say why each piece is the way it is today: the engine's split is where the players' own split starts, and removeDoom is a by-hand correction, which is why it stays a ManualAdjust while a card the app resolves uses its ability. No code changes.</p><h3>Why it merged</h3><p>Reviewer and rules checker passed 7a36f1c.</p><p class="links"><a href="https://github.com/macandy13/arkham-companion/pull/1707">Revert</a> <a href="https://github.com/macandy13/arkham-companion/issues/new?title=Follow-up+to+%231707%3A+Drop+two+comments+that+say+the+app+can%27t+do+what+it+now+does&amp;body=Follow-up+to+%231707.%0A%0A">Follow-up</a></p></section>
 </main>
 </body>
 </html>
