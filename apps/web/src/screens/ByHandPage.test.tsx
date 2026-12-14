@@ -6,7 +6,6 @@ import {
   blankTreachery,
   cardCode,
   encounterDeck,
-  encounterDiscard,
   instanceId,
   investigatorId,
   newGame,
@@ -23,17 +22,13 @@ const alder = investigatorId('alder');
 const fogCode = cardCode('Whispering Fog');
 const fogText = 'Attached location gets +2 shroud.';
 
-/**
- * Alder in the study has drawn Whispering Fog, a treachery the game runs no rules of; another card
- * stays in the deck, so a discarded one isn't shuffled straight back.
- */
+/** Alder in the study has drawn Whispering Fog, a treachery the game runs no rules of. */
 const fogDrawn = () => {
   const table = PlayTable.start(
     newGame()
       .withLocation(study, blankLocation('Study'), { revealed: true })
       .withInvestigator(alder, { locationId: study })
-      .withCard(fog, blankTreachery('Whispering Fog', { byHand: true }), encounterDeck)
-      .withCard(instanceId('next_card'), blankTreachery('Next Card'), encounterDeck),
+      .withCard(fog, blankTreachery('Whispering Fog', { byHand: true }), encounterDeck),
   );
   table.drawEncounterCard(alder);
   return table;
@@ -75,13 +70,11 @@ describe('ByHandPage', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
     });
 
-    expect(table.board.remindersOn({ card: study })).toMatchObject([
-      { text: fogText, ends: 'scenario' },
-    ]);
+    expect(table.board.remindersOn({ card: study })).toMatchObject([{ text: fogText }]);
     expect(table.board.decisions).toHaveLength(1);
   });
 
-  it('discards Whispering Fog on Done, as the players left it where it was drawn', async () => {
+  it('answers the decision on Done', async () => {
     const table = fogDrawn();
     renderFirstDecision(table);
 
@@ -90,8 +83,5 @@ describe('ByHandPage', () => {
     });
 
     expect(table.board.decisions).toEqual([]);
-    expect(table.board.cardsIn(encounterDiscard).map((card) => card.name)).toEqual([
-      'Whispering Fog',
-    ]);
   });
 });

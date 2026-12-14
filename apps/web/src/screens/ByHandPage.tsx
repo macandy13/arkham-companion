@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
+import { matchingFirst } from '@arkham/util';
 import type { BoardView, DecisionView, InvestigatorView } from '@arkham/engine';
 import { cardParagraphs } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
@@ -66,10 +67,7 @@ function byHandHolders(
   drawer: InvestigatorView | undefined,
 ): HolderChoice[] {
   const location = drawer === undefined ? undefined : board.locationOf(drawer.id);
-  const investigators = board.investigatorsInPlay;
-  const ordered = drawer
-    ? [drawer, ...investigators.filter(({ id }) => id !== drawer.id)]
-    : investigators;
+  const ordered = matchingFirst(board.investigatorsInPlay, ({ id }) => id === drawer?.id);
   return [
     ...(location === undefined
       ? []
