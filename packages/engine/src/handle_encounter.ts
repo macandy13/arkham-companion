@@ -143,10 +143,15 @@ export function handleGainSurge(state: GameState, cmd: GainSurge): SurgeGained[]
  * window (`windowsOpenedBy`) to open or not.
  */
 export function handleResolveRevelation(
+  ctx: EngineContext,
   state: GameState,
   cmd: ResolveRevelation,
 ): RevelationResolved[] {
-  if (!cmd.byHand && requireCard(state.cards, cmd.cardId).zone.kind !== 'resolving')
+  const card = requireCard(state.cards, cmd.cardId);
+  // A card done by hand may already lie wherever the players put it (attached, shuffled back),
+  // but only one the game runs no rules of, which has no revelation for an outside "done" to run.
+  const doneByHand = cmd.byHand === true && cardStats(ctx.cards, card.code).byHand === true;
+  if (card.zone.kind !== 'resolving' && !doneByHand)
     throw new CommandRejected({ code: 'notResolving', cardId: cmd.cardId });
   const { cardId, investigatorId } = cmd;
   return [
@@ -361,13 +366,11 @@ function revealDrawn(
   };
   const resolving = cardMoved(state, requireCard(state.cards, cardId), resolvingZone);
   const revealed: CardFlipped = { type: 'CardFlipped', cardId, faceUp: true };
+  const decision = byHand
+    ? byHandDecision(cardId, investigator.id)
+    : revelationDecision(cardId, investigator.id);
   const asked: DecisionRequested[] = asksRevelation
-    ? [
-        {
-          type: 'DecisionRequested',
-          decision: (byHand ? byHandDecision : revelationDecision)(cardId, investigator.id),
-        },
-      ]
+    ? [{ type: 'DecisionRequested', decision }]
     : [];
   return [drawn, resolving, revealed, ...asked];
 }

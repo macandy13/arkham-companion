@@ -1477,6 +1477,39 @@ describe('a drawn card the game runs no rules of, done by hand', () => {
     ]);
   });
 
+  it('draws again for a surge card only after alice is done', () => {
+    const surgeByHand = blankTreachery('surge_by_hand', {
+      byHand: true,
+      keywords: [{ name: 'surge' }],
+    });
+    const { context, state } = aliceInHall
+      .withCard(instanceId('surge_card'), surgeByHand, encounterDeck)
+      .withCard(instanceId('next_card'), plainTreachery, encounterDeck)
+      .withCard(instanceId('bottom_card'), plainTreachery, encounterDeck)
+      .start();
+
+    const waiting = stateAfter(context, state, draw);
+    const after = stateAfter(context, waiting, answer('byHand:surge_card', 'done'));
+
+    expect(idsIn(waiting, encounterDeck)).toEqual(['next_card', 'bottom_card']);
+    expect(idsIn(after, encounterDiscard)).toEqual(['next_card', 'surge_card']);
+  });
+
+  it('refuses a done by hand for a card the game runs the rules of, which has a revelation to run', () => {
+    const { context, state } = aliceInHall
+      .withCard(instanceId('other_card'), plainTreachery, attachedTo(hall))
+      .start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'ResolveRevelation',
+        cardId: instanceId('other_card'),
+        investigatorId: alice,
+        byHand: true,
+      }),
+    ).toEqual({ code: 'notResolving', cardId: 'other_card' });
+  });
+
   it('refuses another draw while it waits', () => {
     const { context, state } = drawnFog.start();
 

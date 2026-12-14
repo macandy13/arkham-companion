@@ -290,7 +290,9 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: (_ctx, state, command) => handleRemoveScenarioCounter(state, command),
   },
   UseReaction: { handle: handleUseReaction },
-  ResolveRevelation: { handle: (_ctx, state, command) => handleResolveRevelation(state, command) },
+  ResolveRevelation: {
+    handle: (ctx, state, command) => handleResolveRevelation(ctx, state, command),
+  },
   ShuffleEncounterDiscard: { handle: (_ctx, state) => handleShuffleEncounterDiscard(state) },
   ShuffleEncounterDeck: { handle: (_ctx, state) => handleShuffleEncounterDeck(state) },
   EngageReadyEnemies: { handle: readyEnemyEngagements },
