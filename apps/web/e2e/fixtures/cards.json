@@ -77,5 +77,14 @@
     "encounter_code": "the_gathering",
     "traits": "Hazard.",
     "text": "Mock text for the screenshots, not the printed card.\n<b>Forced</b> - A mock ability with [action] and [[Hazard]]."
+  },
+  {
+    "code": "01116",
+    "name": "Ghoul Priest",
+    "type_code": "enemy",
+    "pack_code": "core",
+    "encounter_code": "the_gathering",
+    "traits": "Humanoid. Monster. Ghoul. Elite.",
+    "text": "Mock text for the screenshots, not the printed card.\nEach investigator at its location gets -1 [willpower] until the end of the round."
   }
 ]

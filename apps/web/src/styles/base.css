@@ -586,6 +586,23 @@ fieldset[data-ruled] input[type='radio']:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-accent);
 }
 
+/* A ruled choice's caption (a reminder's "Whole text", "Line 1") stands small over its words. */
+fieldset[data-ruled] [data-part='caption'] {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-log-label);
+  letter-spacing: var(--log-label-tracking);
+  text-transform: uppercase;
+}
+
+/* A choice of one's own words holds its caption over the line to write them on. */
+fieldset[data-ruled] > div > span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
 /* A ruled choice of one's own words (a reminder's) is the line to write them on, after its mark. */
 fieldset[data-ruled] input[type='text'] {
   flex: 1;

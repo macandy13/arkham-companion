@@ -44,12 +44,9 @@ describe('RemindAction', () => {
   });
   afterEach(cleanup);
 
-  it('reminds of the line the cellar prints until the end of the round, the choices it starts on', async () => {
+  it('reminds of the cellar’s whole text until the players remove it, the choices it starts on', async () => {
     const table = aliceInCellar({ onHerTurn: true });
-    renderRemindOn(
-      table,
-      '<b>Forced</b> – After you enter the Cellar: take 1 damage.\nSmoke-filled.',
-    );
+    renderRemindOn(table, 'Attached location gets +2 shroud.\nSmoke-filled.');
 
     fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
     await act(async () => {
@@ -57,9 +54,32 @@ describe('RemindAction', () => {
     });
 
     expect(table.board.remindersOn({ card: cellar })).toMatchObject([
-      { text: '<b>Forced</b> – After you enter the Cellar: take 1 damage.', ends: 'round' },
+      { text: 'Attached location gets +2 shroud. Smoke-filled.', ends: 'scenario' },
     ]);
   });
+
+  it.each([
+    { onHerTurn: true, ends: 'turn' },
+    { onHerTurn: false, ends: 'round' },
+  ])(
+    'reminds of one line until the end of the turn its words name (on her turn: $onHerTurn)',
+    async ({ onHerTurn, ends }) => {
+      const table = aliceInCellar({ onHerTurn });
+      renderRemindOn(table, 'Smoke-filled.\nYou cannot move until the end of your turn.');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
+      fireEvent.click(
+        screen.getByRole('radio', { name: 'Line 2 You cannot move until the end of your turn.' }),
+      );
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
+      });
+
+      expect(table.board.remindersOn({ card: cellar })).toMatchObject([
+        { text: 'You cannot move until the end of your turn.', ends },
+      ]);
+    },
+  );
 
   it('reminds of a few typed words until the players remove them', async () => {
     const table = aliceInCellar({ onHerTurn: true });
@@ -84,7 +104,7 @@ describe('RemindAction', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
 
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'In our own words' }).checked).toBe(
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Your own words' }).checked).toBe(
       true,
     );
     expect(screen.queryByRole('radio', { name: 'Turn' })).toBeNull();

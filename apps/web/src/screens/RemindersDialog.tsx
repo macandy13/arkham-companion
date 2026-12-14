@@ -109,7 +109,7 @@ function RemindersDialog({ board, onClose }: { board: BoardView; onClose: () => 
       {adding && (
         <RemindDialog
           title={t('reminders.newTitle')}
-          lines={[]}
+          choices={[]}
           duringTurn={board.turn !== undefined}
           onRemind={(text, ends) => {
             setAdding(false);

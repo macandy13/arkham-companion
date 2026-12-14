@@ -514,7 +514,7 @@ test('see a reminder on the Ghoul Priest’s token on the map', async ({ page })
   await test.step('Remind of "Gains Retaliate" until the end of the round', async () => {
     await details.getByRole('button', { name: 'Put a reminder on Ghoul Priest' }).click();
     await remind.getByRole('textbox', { name: 'Your words' }).fill('Gains Retaliate');
-    await remind.getByRole('radio', { name: 'Round' }).check();
+    await remind.getByRole('radio', { name: 'Round', exact: true }).check();
     await remind.getByRole('button', { name: 'Remind' }).click();
   });
 
@@ -522,6 +522,39 @@ test('see a reminder on the Ghoul Priest’s token on the map', async ({ page })
     await details.getByRole('button', { name: 'Close' }).click();
     await expect(priest).toHaveAccessibleName('Ghoul Priest, 1 reminder');
     await expect(page.locator('#map [data-marker="reminders"]')).toBeVisible();
+  });
+});
+
+// Journey: the players remind of the Ghoul Priest's whole text rather than pick the sentence that
+// lasts; the reminder ends when its text says, at the end of the round. It ends on the Remind
+// dialog with the whole text and the round picked.
+test('remind of the Ghoul Priest’s whole text until the end of the round its text names', async ({
+  page,
+}) => {
+  const remind = page.getByRole('dialog', { name: 'Remind of Ghoul Priest' });
+  const wholeText =
+    'Whole text Mock text for the screenshots, not the printed card. Each investigator at its location gets -1 Willpower until the end of the round.';
+
+  await test.step('Import a game in which the Ghoul Priest lurks in the Cellar and tap Remind in its details', async () => {
+    await resumeImportedGame(
+      page,
+      'The Ghoul Priest is out',
+      ghoulPriestInCellarExport('The Ghoul Priest is out'),
+    );
+    await page
+      .getByRole('figure', { name: 'House' })
+      .getByRole('group', { name: 'Cellar' })
+      .getByRole('img', { name: /^Ghoul Priest/ })
+      .click();
+    await page
+      .getByRole('dialog', { name: 'Ghoul Priest' })
+      .getByRole('button', { name: 'Put a reminder on Ghoul Priest' })
+      .click();
+  });
+
+  await test.step('The whole text comes first and is picked, until the end of the round', async () => {
+    await expect(remind.getByRole('radio', { name: wholeText })).toBeChecked();
+    await expect(remind.getByRole('radio', { name: 'Round', exact: true })).toBeChecked();
   });
 });
 

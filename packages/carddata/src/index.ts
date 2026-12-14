@@ -12,6 +12,7 @@ export * from './catalog';
 export * from './references';
 export * from './weaknesses';
 export * from './card_texts';
+export * from './lasting_end';
 export * from './keywords';
 export * from './campaign_guides';
 export * from './campaign_setup';
