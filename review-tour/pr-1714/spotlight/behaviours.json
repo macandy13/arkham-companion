@@ -1,0 +1,18 @@
+{
+  "head": "9ecc9191990bd1dd8221cad71a24bbb58f4ddfc4",
+  "behaviours": [
+    {
+      "texts": [
+        "The app doesn’t run this card. Do its text on the board, then tap Done.",
+        "Card text"
+      ],
+      "test": "play_investigators.spec.ts › do a drawn weakness treachery by hand",
+      "tablet": {
+        "after": "after-spotlight-cfb164258a84d005e9f8-9128a8809059271c6d8a-0-13.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-cfb164258a84d005e9f8-77d326dac4aa10a2f6c3-0-13.png"
+      }
+    }
+  ]
+}
