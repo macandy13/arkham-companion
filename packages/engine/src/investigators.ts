@@ -278,8 +278,9 @@ export function groupCluePayments(
 /**
  * A group payment of `required` clues when the players name no payers: `first` pays all they
  * can, then the other active investigators in seat order (or only those `among`, `clueSpendersAt`),
- * leaving out those a card forbids to spend clues. The players change it by naming the payers (`UseCardAction.spend`); the app has
- * no way to name them yet (#488).
+ * leaving out those a card forbids to spend clues. The players change it by naming the payers
+ * (`UseCardAction.spend`), as the app's clue payment dialog does whenever they have a choice of
+ * who pays; this split is where that dialog starts (`BoardView.cluePayers`).
  */
 export function defaultCluePayments(
   ctx: EngineContext,
