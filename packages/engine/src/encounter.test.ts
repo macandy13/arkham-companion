@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addReminder,
   direct,
   atLocation,
   attachedTo,
@@ -1404,5 +1405,84 @@ describe('the question a drawn treachery asks before its revelation', () => {
         investigatorId: alice,
       }),
     ).toEqual({ code: 'notResolving', cardId: 'deck_card' });
+  });
+});
+
+describe('a drawn card the game runs no rules of, done by hand', () => {
+  /** `fog_by_hand` is a treachery the game runs none of the rules of (`byHand`). */
+  const fogByHand = blankTreachery('fog_by_hand', { byHand: true });
+  const drawnFog = aliceInHall
+    .withCard(instanceId('fog_card'), fogByHand, encounterDeck)
+    .withCard(instanceId('next_card'), plainTreachery, encounterDeck);
+  const done = answer('byHand:fog_card', 'done');
+
+  it('waits on a by-hand page for alice, the card face up in the resolving zone', () => {
+    const { context, state } = drawnFog.start();
+
+    const waiting = stateAfter(context, state, draw);
+
+    expect(waiting.pending).toEqual([
+      expect.objectContaining({
+        id: 'byHand:fog_card',
+        kind: 'byHand',
+        decider: { kind: 'investigator', investigatorId: alice },
+      }),
+    ]);
+    expect(waiting.cards[instanceId('fog_card')]).toMatchObject({
+      zone: { kind: 'resolving' },
+      faceUp: true,
+    });
+  });
+
+  it('discards the card once alice is done, as she left it where it was drawn', () => {
+    const { context, state } = drawnFog.start();
+
+    const after = stateAfter(context, state, draw, done);
+
+    expect(after.pending).toEqual([]);
+    expect(idsIn(after, encounterDiscard)).toEqual(['fog_card']);
+  });
+
+  it('keeps the card on the hall where alice attached it by hand before she was done', () => {
+    const { context, state } = drawnFog.start();
+
+    const after = stateAfter(
+      context,
+      state,
+      draw,
+      { type: 'MoveCard', cardId: instanceId('fog_card'), to: attachedTo(hall) },
+      done,
+    );
+
+    expect(idsIn(after, attachedTo(hall))).toEqual(['fog_card']);
+    expect(idsIn(after, encounterDiscard)).toEqual([]);
+  });
+
+  it('takes a reminder on the hall while it waits', () => {
+    const { context, state } = drawnFog.start();
+
+    const after = stateAfter(
+      context,
+      state,
+      draw,
+      addReminder({
+        on: { card: hall },
+        text: 'Attached location gets +2 shroud.',
+        ends: 'scenario',
+      }),
+    );
+
+    expect(after.meta.reminders).toMatchObject([
+      { on: { card: 'hall' }, text: 'Attached location gets +2 shroud.', ends: 'scenario' },
+    ]);
+  });
+
+  it('refuses another draw while it waits', () => {
+    const { context, state } = drawnFog.start();
+
+    expect(rejectionFrom(context, stateAfter(context, state, draw), draw)).toEqual({
+      code: 'decisionPending',
+      decisionId: 'byHand:fog_card',
+    });
   });
 });

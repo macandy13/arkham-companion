@@ -130,6 +130,12 @@ export interface CommandSpec<C extends Command> {
    */
   allowedAfterEnd?: true;
   /**
+   * A step the players take by hand on the board (move a card, put a reminder): accepted from
+   * outside while a `byHand` decision is pending, since that decision waits for exactly these
+   * (a drawn card the game runs no rules of, MH.8b).
+   */
+  byHand?: true;
+  /**
    * The command as an action that provokes attacks of opportunity, if it is
    * one (`ActionCommand.asAction`); `handle` asks only for a player command
    * in that investigator's own turn (`isOwnTurnAction`). `Fight` and `Evade`
@@ -213,7 +219,7 @@ const COMMAND_SPECS: CommandSpecs = {
     allowedWhilePending: true,
     allowedAfterEnd: true,
   },
-  MoveCard: { handle: (ctx, state, command) => handleMoveCard(ctx, state, command) },
+  MoveCard: { handle: (ctx, state, command) => handleMoveCard(ctx, state, command), byHand: true },
   AddMap: { handle: handleAddMap },
   PutLocationIntoPlay: { handle: handlePutLocationIntoPlay },
   RemoveLocation: { handle: handleRemoveLocation },
@@ -321,8 +327,14 @@ const COMMAND_SPECS: CommandSpecs = {
   },
   CheckDoomThreshold: { handle: (ctx, state) => agendaThresholdDecision(ctx, state) },
   HoldAgendaAdvance: { handle: (_ctx, _state, command) => handleHoldAgendaAdvance(command) },
-  AddReminder: { handle: (_ctx, state, command) => handleAddReminder(state, command) },
-  RemoveReminder: { handle: (_ctx, state, command) => handleRemoveReminder(state, command) },
+  AddReminder: {
+    handle: (_ctx, state, command) => handleAddReminder(state, command),
+    byHand: true,
+  },
+  RemoveReminder: {
+    handle: (_ctx, state, command) => handleRemoveReminder(state, command),
+    byHand: true,
+  },
   NextPhase: {
     handle: (ctx, state) => handleNextPhase(ctx, state),
     continueWith: () => [{ kind: 'phaseStep' }],

@@ -146,7 +146,7 @@ export function handleResolveRevelation(
   state: GameState,
   cmd: ResolveRevelation,
 ): RevelationResolved[] {
-  if (requireCard(state.cards, cmd.cardId).zone.kind !== 'resolving')
+  if (!cmd.byHand && requireCard(state.cards, cmd.cardId).zone.kind !== 'resolving')
     throw new CommandRejected({ code: 'notResolving', cardId: cmd.cardId });
   const { cardId, investigatorId } = cmd;
   return [
@@ -195,6 +195,30 @@ function revelationDecision(cardId: InstanceId, investigatorId: InvestigatorId):
         id: CANCEL_REVELATION_OPTION,
         label: 'decision.cancelRevelation',
         commands: [answer(true)],
+      },
+    ],
+  };
+}
+
+/**
+ * The by-hand page of a drawn card the game runs no rules of (MH.8b): the card waits in
+ * `resolving` while the players do its text on the board with the by-hand steps the decision
+ * accepts meanwhile (Move to…, Remind: `CommandSpec.byHand`), then say they are done. Done
+ * resolves its revelation like `revelationDecision`'s answer, with no ability to run, so the card
+ * is placed as any drawn treachery (discarded) unless the players have moved it already.
+ */
+function byHandDecision(cardId: InstanceId, investigatorId: InvestigatorId): Decision {
+  return {
+    id: decisionId(`byHand:${cardId}`),
+    kind: 'byHand',
+    subject: cardId,
+    prompt: 'decision.byHand',
+    decider: { kind: 'investigator', investigatorId },
+    options: [
+      {
+        id: 'done',
+        label: 'decision.doneByHand',
+        commands: [{ type: 'ResolveRevelation', cardId, investigatorId, byHand: true }],
       },
     ],
   };
@@ -311,7 +335,8 @@ export function handleDrawWeakness(
 
 /**
  * Moves `cardId` into the `resolving` zone and reveals it as drawn by `investigator`; a treachery
- * whose revelation the app resolves asks the players first (`revelationDecision`).
+ * whose revelation the app resolves asks the players first (`revelationDecision`), and one the
+ * game runs no rules of (`CardStats.byHand`) waits for them to do it by hand (`byHandDecision`).
  */
 function revealDrawn(
   ctx: EngineContext,
@@ -321,9 +346,11 @@ function revealDrawn(
 ): Event[] {
   const stats = cardStats(ctx.cards, requireCard(state.cards, cardId).code);
   // Only a revelation the app resolves asks; one it has no abilities for the players do by hand.
+  const byHand = stats.typeCode === 'treachery' && stats.byHand === true;
   const asksRevelation =
-    stats.typeCode === 'treachery' &&
-    (stats.abilities ?? []).some((ability) => ability.window.on === 'revealed');
+    byHand ||
+    (stats.typeCode === 'treachery' &&
+      (stats.abilities ?? []).some((ability) => ability.window.on === 'revealed'));
   const drawn: EncounterCardDrawn = {
     type: 'EncounterCardDrawn',
     investigatorId: investigator.id,
@@ -335,7 +362,12 @@ function revealDrawn(
   const resolving = cardMoved(state, requireCard(state.cards, cardId), resolvingZone);
   const revealed: CardFlipped = { type: 'CardFlipped', cardId, faceUp: true };
   const asked: DecisionRequested[] = asksRevelation
-    ? [{ type: 'DecisionRequested', decision: revelationDecision(cardId, investigator.id) }]
+    ? [
+        {
+          type: 'DecisionRequested',
+          decision: (byHand ? byHandDecision : revelationDecision)(cardId, investigator.id),
+        },
+      ]
     : [];
   return [drawn, resolving, revealed, ...asked];
 }

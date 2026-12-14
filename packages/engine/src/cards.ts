@@ -227,6 +227,13 @@ export interface CardStats {
    * card whose two sides share one code (a location's unrevealed side, an act's or agenda's b side).
    */
   back?: CardCode;
+  /**
+   * Set for a card the game runs none of the rules of (an imported card without written abilities,
+   * MH.8b): drawn, it waits on a by-hand page (`byHandDecision`) while the players do its text on
+   * the board, and the game goes on once they say they are done. Only read for treacheries; an
+   * enemy spawns as any other and its abilities are played by hand.
+   */
+  byHand?: true;
 }
 
 /**

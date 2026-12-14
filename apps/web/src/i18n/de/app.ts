@@ -1113,6 +1113,8 @@ export const appTexts = {
     revelation: 'Enthüllung von {{card}}',
     resolveRevelation: 'Abhandeln',
     cancelRevelation: 'Enthüllung verhindern',
+    byHand: '{{card}} von Hand abhandeln',
+    doneByHand: 'Fertig',
     reaction: 'Reaktion von {{card}} nutzen?',
     useReaction: 'Nutzen',
     passReaction: 'Passen',
