@@ -10,14 +10,22 @@ The milestone's sub-issue list is the task order. Finished tasks before 2026-10-
 
 ## Campaign milestones
 
-Each campaign is one `MCx` milestone (tasks `MCx.1`, `MCx.2` …). Generic engine work that several campaigns need goes to ME instead, so a campaign milestone only holds what is new for it. A campaign starts by re-running the encounter rule census ([encounter-card-analysis.md](../encounter-card-analysis.md#encounter-rule-census)) and filing its blocking rules as tasks, ordered before the scenarios that need them.
+Each campaign is one `MCx` milestone (tasks `MCx.1`, `MCx.2` …). Generic engine work that several campaigns need goes to ME instead, so a campaign milestone only holds what is new for it.
+
+Since the by-hand toolset (MH) every card can be played by hand, so a scenario is playable once its cards, setup, map and resolutions are in, and its rules come later. A campaign milestone therefore goes in this order:
+
+1. **Extra play area**, if the campaign has one (the train, the Catacombs, the exploration deck, the Cosmos, the road, the expedition map, mini-cards, enemy-locations): the one thing the basic operations can't show.
+2. **Scenarios via the recipe below**, one task each, in campaign order, then the campaign flow (interludes, branching order) and a playtest of the whole campaign by hand.
+3. **Automation:** re-run the encounter rule census ([encounter-card-analysis.md](../encounter-card-analysis.md#encounter-rule-census)) on the campaign and file one task per by-hand step the players meet most, most common first. These never block play.
 
 ### Recipe per new scenario
 
-A fixed recipe keeps each new scenario small and predictable, and forces shared mechanics into the engine instead of copy-pasted scenario code.
+A fixed recipe keeps each new scenario small and predictable, and forces shared mechanics into the engine instead of copy-pasted scenario code. Rules are not part of it: a card the game doesn't run is played with the basic operations.
 
 1. **Import (Sonnet):** `pnpm carddata:fetch <pack>`; `pnpm carddata:campaign <campaign>` (the ArkhamCards import, M4.1) for the scenario's layouts, chaos bags and encounter sets.
 2. **Connections (Opus):** connection symbol extraction and review (M4.2) for the pack's locations. The symbols each campaign needs are listed in [location-symbols.md](../location-symbols.md).
-3. **Definition (Opus):** `ScenarioDefinition`, setup steps, setup test.
-4. **Mechanics (Opus):** special rules as card abilities; promote anything a second scenario needs into an engine primitive.
-5. **Playtest (Sonnet):** golden replay (the scenario's `end_to_end.test.ts`) and the playtest checklist in `docs/playtests/` ([the-gathering.md](../playtests/the-gathering.md) is the first).
+3. **Definition (Opus):** `ScenarioDefinition` with its cards, setup steps, map, act and agenda decks and resolutions, plus a setup test. Only what the game needs to run a round is written as rules: printed values, keywords and act and agenda advancing.
+4. **Hints (Sonnet):** a treachery whose text the game doesn't run gets `byHand` (the `treachery` builder's option), so drawn it waits on its by-hand page (MH.8b) with its text, Remind, Move to and Done. Enemies, locations, acts and agendas need no mark and get no prompt: the players play their text from their details, where Remind, Move to, Turn over and Advance to apply.
+5. **Playtest by hand (Sonnet):** play the scenario through with the basic operations only, following the playtest checklist in `docs/playtests/` ([the-gathering.md](../playtests/the-gathering.md) is the first). Each step that can't be done by hand is a gap in the basic operations and becomes a task under ME, which holds generic engine work since MH closed; each step that is tedious by hand goes on the campaign's automation list.
+
+Automating a card later replaces its `byHand` mark with abilities, written as card abilities; anything a second scenario needs becomes an engine primitive. The scenario's golden replay (`end_to_end.test.ts`) comes with its automation.

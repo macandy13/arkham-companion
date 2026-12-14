@@ -272,6 +272,11 @@ export interface TreacheryOptions {
   actions?: readonly CardAction[];
   /** Its "cannot" abilities (Locked Door: its location cannot be investigated). */
   restrictions?: readonly CardRestriction[];
+  /**
+   * Set for a treachery whose text the game doesn't run yet (`CardStats.byHand`): drawn, it waits
+   * for the players to do it by hand. Dropped once its abilities are written.
+   */
+  byHand?: true;
 }
 
 /** Card stats for a hand-entered treachery, with its front picture. */
@@ -287,6 +292,7 @@ export function treachery({
   modifiers,
   actions,
   restrictions,
+  byHand,
   pictures,
 }: TreacheryOptions): CardStats {
   return {
@@ -303,6 +309,7 @@ export function treachery({
     ...(modifiers ? { modifiers } : {}),
     ...(actions ? { actions } : {}),
     ...(restrictions ? { restrictions } : {}),
+    ...(byHand ? { byHand } : {}),
   };
 }
 
