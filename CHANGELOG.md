@@ -2,6 +2,14 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.60](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.59...arkham-companion-v0.1.60) (2026-12-14)
+
+
+### Features
+
+* **engine:** a drawn card the game doesn't run waits for the players (MH.8b1) ([#1713](https://github.com/macandy13/arkham-companion/issues/1713)) ([1f0e16a](https://github.com/macandy13/arkham-companion/commit/1f0e16a7e74efa09009a10e013ca09cd3f8db9a2))
+* **web:** remind of a card's whole text, ending as its text says (MH.8a) ([#1704](https://github.com/macandy13/arkham-companion/issues/1704)) ([0a7a9ce](https://github.com/macandy13/arkham-companion/commit/0a7a9ce71003a588ab8ab7a5bc9d538feec3a1b2))
+
 ## [0.1.59](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.58...arkham-companion-v0.1.59) (2026-12-14)
 
 
