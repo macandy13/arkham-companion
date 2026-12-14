@@ -78,7 +78,7 @@
     "position": 102,
     "quantity": 1,
     "traits": "Madness.",
-    "text": "Invented text for the tests, not a printed card.\n<b>Revelation</b> – Lose all your resources. You cannot gain resources until the end of the round."
+    "text": "Invented text for the tests, not a printed card.\n<b>Revelation</b> – Discard 3 resources. You cannot gain resources until the end of the round."
   },
   {
     "code": "01168",

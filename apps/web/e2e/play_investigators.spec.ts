@@ -236,7 +236,7 @@ test('do a drawn weakness treachery by hand', async ({ page }) => {
 
   await test.step('Its by-hand page shows its text', async () => {
     await expect(
-      byHand.getByRole('region', { name: 'Card text' }).getByText(/Lose all your resources/),
+      byHand.getByRole('region', { name: 'Card text' }).getByText(/Discard 3 resources/),
     ).toBeVisible();
   });
 
