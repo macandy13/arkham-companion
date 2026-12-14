@@ -728,7 +728,8 @@ export class PlayTable {
 
   /**
    * Doom the players take off the current agenda by hand, e.g. after a card effect or to fix a
-   * miscount. The engine has no command that removes doom by rule yet, so this is a `ManualAdjust`.
+   * miscount, so it is a `ManualAdjust`; a card that removes doom by rule does so through its
+   * ability (`removeDoomFromAgenda`).
    */
   removeDoom(amount: number): void {
     // A negative amount would turn into placed doom, which only `placeDoom` puts down by rule.
