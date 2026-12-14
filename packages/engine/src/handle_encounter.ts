@@ -350,7 +350,8 @@ function revealDrawn(
   cardId: InstanceId,
 ): Event[] {
   const stats = cardStats(ctx.cards, requireCard(state.cards, cardId).code);
-  // Only a revelation the app resolves asks; one it has no abilities for the players do by hand.
+  // A revelation the app resolves asks, and a card it runs no rules of waits on its by-hand page;
+  // a treachery without a revealed ability asks nothing, its text being left to the players.
   const byHand = stats.typeCode === 'treachery' && stats.byHand === true;
   const asksRevelation =
     byHand ||
