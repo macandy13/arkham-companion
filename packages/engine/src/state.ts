@@ -383,7 +383,8 @@ export type DecisionKind =
   | 'chooseLocation'
   | 'chooseCard'
   | 'chooseOption'
-  | 'skillTestResult';
+  | 'skillTestResult'
+  | 'byHand';
 
 /**
  * Who answers a decision: the lead investigator (ties, "of your choice" rules

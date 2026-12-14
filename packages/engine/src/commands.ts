@@ -980,14 +980,16 @@ export interface DamageEnemy {
  * window for `investigatorId`, its drawer, or with `cancelled` (a card such
  * as Ward of Protection) resolve none of it. Either way the card is then
  * placed as usual (discarded) and keywords such as surge still apply.
- * Rejected for a card that is not resolving (`notResolving`). Produces
- * `RevelationResolved`.
+ * Rejected for a card that is not resolving (`notResolving`), unless `byHand`: the players' "done"
+ * on a card they did by hand (`byHandDecision`), which they may have moved out of resolving
+ * already, so it is not placed again. Produces `RevelationResolved`.
  */
 export interface ResolveRevelation {
   type: 'ResolveRevelation';
   cardId: InstanceId;
   investigatorId: InvestigatorId;
   cancelled?: true;
+  byHand?: true;
 }
 
 /**

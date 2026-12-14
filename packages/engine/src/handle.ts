@@ -155,8 +155,8 @@ function checkpoint(resolution: Resolution): () => void {
 /**
  * Rejects a command from outside that its spec does not accept now: after
  * the scenario has ended (`allowedAfterEnd`) or while a decision is pending
- * (`allowedWhilePending`). Only checked for commands from outside; the rest
- * of a chain still resolves.
+ * (`allowedWhilePending`, or a by-hand step while a `byHand` decision waits for those). Only
+ * checked for commands from outside; the rest of a chain still resolves.
  */
 function assertAccepted<C extends Command>(
   state: GameState,
@@ -166,7 +166,8 @@ function assertAccepted<C extends Command>(
   if (state.meta.ended && !spec.allowedAfterEnd)
     throw new CommandRejected({ code: 'scenarioEnded', command: command.type });
   const [pending] = state.pending;
-  if (pending !== undefined && !spec.allowedWhilePending)
+  const byHandStep = pending?.kind === 'byHand' && spec.byHand;
+  if (pending !== undefined && !spec.allowedWhilePending && !byHandStep)
     throw new CommandRejected({ code: 'decisionPending', decisionId: pending.id });
 }
 

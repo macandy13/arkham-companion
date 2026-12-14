@@ -1099,6 +1099,8 @@ export const appTexts = {
     revelation: 'Revelation of {{card}}',
     resolveRevelation: 'Resolve',
     cancelRevelation: 'Cancel revelation',
+    byHand: 'Do {{card}} by hand',
+    doneByHand: 'Done',
     reaction: 'Use the reaction of {{card}}?',
     useReaction: 'Use it',
     passReaction: 'Pass',

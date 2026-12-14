@@ -143,10 +143,15 @@ export function handleGainSurge(state: GameState, cmd: GainSurge): SurgeGained[]
  * window (`windowsOpenedBy`) to open or not.
  */
 export function handleResolveRevelation(
+  ctx: EngineContext,
   state: GameState,
   cmd: ResolveRevelation,
 ): RevelationResolved[] {
-  if (requireCard(state.cards, cmd.cardId).zone.kind !== 'resolving')
+  const card = requireCard(state.cards, cmd.cardId);
+  // A card done by hand may already lie wherever the players put it (attached, shuffled back),
+  // but only one the game runs no rules of, which has no revelation for an outside "done" to run.
+  const doneByHand = cmd.byHand === true && cardStats(ctx.cards, card.code).byHand === true;
+  if (card.zone.kind !== 'resolving' && !doneByHand)
     throw new CommandRejected({ code: 'notResolving', cardId: cmd.cardId });
   const { cardId, investigatorId } = cmd;
   return [
@@ -195,6 +200,30 @@ function revelationDecision(cardId: InstanceId, investigatorId: InvestigatorId):
         id: CANCEL_REVELATION_OPTION,
         label: 'decision.cancelRevelation',
         commands: [answer(true)],
+      },
+    ],
+  };
+}
+
+/**
+ * The by-hand page of a drawn card the game runs no rules of (MH.8b): the card waits in
+ * `resolving` while the players do its text on the board with the by-hand steps the decision
+ * accepts meanwhile (Move to…, Remind: `CommandSpec.byHand`), then say they are done. Done
+ * resolves its revelation like `revelationDecision`'s answer, with no ability to run, so the card
+ * is placed as any drawn treachery (discarded) unless the players have moved it already.
+ */
+function byHandDecision(cardId: InstanceId, investigatorId: InvestigatorId): Decision {
+  return {
+    id: decisionId(`byHand:${cardId}`),
+    kind: 'byHand',
+    subject: cardId,
+    prompt: 'decision.byHand',
+    decider: { kind: 'investigator', investigatorId },
+    options: [
+      {
+        id: 'done',
+        label: 'decision.doneByHand',
+        commands: [{ type: 'ResolveRevelation', cardId, investigatorId, byHand: true }],
       },
     ],
   };
@@ -311,7 +340,8 @@ export function handleDrawWeakness(
 
 /**
  * Moves `cardId` into the `resolving` zone and reveals it as drawn by `investigator`; a treachery
- * whose revelation the app resolves asks the players first (`revelationDecision`).
+ * whose revelation the app resolves asks the players first (`revelationDecision`), and one the
+ * game runs no rules of (`CardStats.byHand`) waits for them to do it by hand (`byHandDecision`).
  */
 function revealDrawn(
   ctx: EngineContext,
@@ -320,10 +350,13 @@ function revealDrawn(
   cardId: InstanceId,
 ): Event[] {
   const stats = cardStats(ctx.cards, requireCard(state.cards, cardId).code);
-  // Only a revelation the app resolves asks; one it has no abilities for the players do by hand.
+  // A revelation the app resolves asks, and a card it runs no rules of waits on its by-hand page;
+  // a treachery without a revealed ability asks nothing, its text being left to the players.
+  const byHand = stats.typeCode === 'treachery' && stats.byHand === true;
   const asksRevelation =
-    stats.typeCode === 'treachery' &&
-    (stats.abilities ?? []).some((ability) => ability.window.on === 'revealed');
+    byHand ||
+    (stats.typeCode === 'treachery' &&
+      (stats.abilities ?? []).some((ability) => ability.window.on === 'revealed'));
   const drawn: EncounterCardDrawn = {
     type: 'EncounterCardDrawn',
     investigatorId: investigator.id,
@@ -334,8 +367,11 @@ function revealDrawn(
   };
   const resolving = cardMoved(state, requireCard(state.cards, cardId), resolvingZone);
   const revealed: CardFlipped = { type: 'CardFlipped', cardId, faceUp: true };
+  const decision = byHand
+    ? byHandDecision(cardId, investigator.id)
+    : revelationDecision(cardId, investigator.id);
   const asked: DecisionRequested[] = asksRevelation
-    ? [{ type: 'DecisionRequested', decision: revelationDecision(cardId, investigator.id) }]
+    ? [{ type: 'DecisionRequested', decision }]
     : [];
   return [drawn, resolving, revealed, ...asked];
 }
