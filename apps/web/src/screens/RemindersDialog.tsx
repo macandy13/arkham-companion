@@ -10,7 +10,7 @@ import {
 } from '@arkham/engine';
 import { CardDialog } from './CardDialog';
 import { ReminderList } from './CardReminders';
-import { RemindDialog } from './RemindAction';
+import { HolderRow, RemindDialog, type HolderChoice } from './RemindAction';
 import { usePlay } from './PlayContext';
 import { useBackCloses } from './useBackCloses';
 
@@ -55,8 +55,7 @@ function RemindersDialog({ board, onClose }: { board: BoardView; onClose: () => 
   const { actions, busy } = usePlay();
   const close = useBackCloses(onClose);
   const [adding, setAdding] = useState(false);
-  const [holder, setHolder] = useState<ReminderHolder>('table');
-  const onId = useId();
+  const [holderKey, setHolderKey] = useState('table');
   const investigators = board.investigatorsInPlay;
   const cards = unique(board.reminders.flatMap(({ on }) => cardOf(on) ?? []));
   const groups = [
@@ -72,7 +71,7 @@ function RemindersDialog({ board, onClose }: { board: BoardView; onClose: () => 
       reminders: board.remindersOn({ card }),
     })),
   ].filter(({ reminders }) => reminders.length > 0);
-  const holders: { key: string; holder: ReminderHolder; label: string }[] = [
+  const holders: HolderChoice[] = [
     { key: 'table', holder: 'table', label: t('reminders.onTable') },
     ...investigators.map(({ id, name }) => ({
       key: id,
@@ -113,39 +112,16 @@ function RemindersDialog({ board, onClose }: { board: BoardView; onClose: () => 
           duringTurn={board.turn !== undefined}
           onRemind={(text, ends) => {
             setAdding(false);
-            void actions.perform(addReminder({ on: holder, text, ends }));
+            const on = holders.find(({ key }) => key === holderKey)?.holder ?? 'table';
+            void actions.perform(addReminder({ on, text, ends }));
           }}
           onCancel={() => setAdding(false)}
         >
-          <section>
-            <h3 id={onId}>{t('reminders.on')}</h3>
-            <fieldset aria-labelledby={onId} data-segmented>
-              {holders.map((choice) => (
-                <label key={choice.key}>
-                  <input
-                    type="radio"
-                    name="reminder-on"
-                    checked={sameHolder(choice.holder, holder)}
-                    onChange={() => setHolder(choice.holder)}
-                  />
-                  {choice.label}
-                </label>
-              ))}
-            </fieldset>
-          </section>
+          <HolderRow holders={holders} picked={holderKey} onPick={setHolderKey} />
         </RemindDialog>
       )}
     </CardDialog>
   );
-}
-
-/**
- * Whether two holders the dialog offers are the same: the table, or the same investigator. Cards
- * never compare equal here, as the dialog offers no card holder (a card's own Remind pill does).
- */
-function sameHolder(a: ReminderHolder, b: ReminderHolder): boolean {
-  if (a === 'table' || b === 'table') return a === b;
-  return 'investigator' in a && 'investigator' in b && a.investigator === b.investigator;
 }
 
 /** The reminders on one holder in `RemindersDialog`, under its name. */

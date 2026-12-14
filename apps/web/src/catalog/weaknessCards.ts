@@ -13,8 +13,8 @@ import {
 /**
  * The `CardStats` that let the engine run the catalog's weakness `def` once an investigator draws
  * it (`DrawWeakness`): its enemy stats and keywords, and for a treachery whose revelation puts it
- * into the drawer's threat area, that revelation. Every other revelation is left to the players,
- * as for an encounter card the app has no abilities for.
+ * into the drawer's threat area, that revelation. Every other treachery is one the game runs no
+ * rules of (`byHand`, MH.8b): drawn, it waits on its by-hand page for the players to do its text.
  */
 export function weaknessCardStats(def: WeaknessDef): CardStats {
   return {
@@ -30,6 +30,7 @@ export function weaknessCardStats(def: WeaknessDef): CardStats {
     victory: def.victory,
     ...(def.keywords.length > 0 && { keywords: def.keywords }),
     ...(def.entersThreatArea && { abilities: [whenRevealed(putIntoThreatArea())] }),
+    ...(def.typeCode === 'treachery' && !def.entersThreatArea && { byHand: true }),
     ...(def.imageSrc === undefined ? {} : { imageSrc: cardImagePath(def.imageSrc) }),
   };
 }

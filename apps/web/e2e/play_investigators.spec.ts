@@ -216,6 +216,44 @@ test('draw a weakness enemy from the deck', async ({ page }) => {
   });
 });
 
+// Journey: an investigator draws a weakness treachery the app runs no rules of: it waits on its
+// by-hand page with its text, the players keep its lasting part in view as a reminder on Fake
+// Seeker, and the page stays open until they tap Done. It ends on that page.
+test('do a drawn weakness treachery by hand', async ({ page }) => {
+  const seeker = page.getByRole('region', { name: 'Fake Seeker' });
+  const byHand = page.getByRole('dialog', { name: 'Do Fake Paranoia by hand' });
+  const remind = page.getByRole('dialog', { name: 'Remind of Fake Paranoia' });
+
+  await test.step('Start a quick game and draw Fake Paranoia from Fake Seeker’s whole card', async () => {
+    await page.goto('/#/new');
+    await startQuickGame(page);
+    await seeker.getByRole('button', { name: "Show Fake Seeker's card" }).click();
+    await page.getByRole('button', { name: 'Draw a weakness' }).click();
+    const picker = page.getByRole('dialog', { name: 'Fake Seeker draws a weakness' });
+    await picker.getByRole('searchbox', { name: 'Search weaknesses' }).fill('paranoia');
+    await picker.getByRole('button', { name: 'Fake Paranoia' }).click();
+  });
+
+  await test.step('Its by-hand page shows its text', async () => {
+    await expect(
+      byHand.getByRole('region', { name: 'Card text' }).getByText(/Lose all your resources/),
+    ).toBeVisible();
+  });
+
+  await test.step('Remind of its last line on Fake Seeker until the end of the round', async () => {
+    await byHand.getByRole('button', { name: 'Put a reminder on Fake Paranoia' }).click();
+    await remind.getByRole('radio', { name: 'Fake Seeker' }).check();
+    await remind.getByRole('radio', { name: /^Line 2/ }).check();
+    await remind.getByRole('button', { name: 'Remind' }).click();
+    await expect(remind).toHaveCount(0);
+  });
+
+  await test.step('The page waits for Done, Fake Seeker carries the reminder', async () => {
+    await expect(byHand.getByRole('button', { name: 'Done' })).toBeVisible();
+    await expect(seeker.getByRole('img', { name: /reminder/ })).toBeVisible();
+  });
+});
+
 // Journey: a card effect moves Roland Banks (Astral Travel, Shortcut) – from his whole card the players
 // pick the destination on the map, to a connected room and then to one that isn't, with no action
 // spent.

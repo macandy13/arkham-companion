@@ -1101,6 +1101,8 @@ export const appTexts = {
     cancelRevelation: 'Cancel revelation',
     byHand: 'Do {{card}} by hand',
     doneByHand: 'Done',
+    byHandHint: 'The app doesn’t run this card. Do its text on the board, then tap Done.',
+    cardText: 'Card text',
     reaction: 'Use the reaction of {{card}}?',
     useReaction: 'Use it',
     passReaction: 'Pass',

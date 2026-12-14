@@ -70,6 +70,17 @@
     "enemy_horror": 1
   },
   {
+    "code": "90102",
+    "name": "Fake Paranoia",
+    "type_code": "treachery",
+    "subtype_code": "basicweakness",
+    "pack_code": "core",
+    "position": 102,
+    "quantity": 1,
+    "traits": "Madness.",
+    "text": "Invented text for the tests, not a printed card.\n<b>Revelation</b> – Lose all your resources. You cannot gain resources until the end of the round."
+  },
+  {
     "code": "01168",
     "name": "Obscuring Fog",
     "type_code": "treachery",
