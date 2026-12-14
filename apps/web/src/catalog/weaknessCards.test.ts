@@ -54,14 +54,19 @@ describe('weaknessCardStats', () => {
       name: 'puts a threat-area treachery into play there',
       entersThreatArea: true,
       abilities: [whenRevealed(putIntoThreatArea())],
+      byHand: undefined,
     },
     {
-      name: 'leaves any other revelation to the players',
+      name: 'leaves any other treachery to the players, on its by-hand page',
       entersThreatArea: false,
       abilities: undefined,
+      byHand: true,
     },
-  ])('$name', ({ entersThreatArea, abilities }) => {
-    expect(weaknessCardStats(weakness({ entersThreatArea })).abilities).toEqual(abilities);
+  ])('$name', ({ entersThreatArea, abilities, byHand }) => {
+    const stats = weaknessCardStats(weakness({ typeCode: 'treachery', entersThreatArea }));
+
+    expect(stats.abilities).toEqual(abilities);
+    expect(stats.byHand).toEqual(byHand);
   });
 });
 

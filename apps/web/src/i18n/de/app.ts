@@ -1115,6 +1115,9 @@ export const appTexts = {
     cancelRevelation: 'Enthüllung verhindern',
     byHand: '{{card}} von Hand abhandeln',
     doneByHand: 'Fertig',
+    byHandHint:
+      'Die App führt diese Karte nicht aus. Handelt ihren Text auf dem Tisch ab und tippt dann auf Fertig.',
+    cardText: 'Kartentext',
     reaction: 'Reaktion von {{card}} nutzen?',
     useReaction: 'Nutzen',
     passReaction: 'Passen',

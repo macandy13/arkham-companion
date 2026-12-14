@@ -20,6 +20,7 @@ import {
 } from '../investigators/TestCalculation';
 import type { DecisionAmounts } from '../state/gameActions';
 import { CardDialog } from './CardDialog';
+import { ByHandPage } from './ByHandPage';
 import { usePlay } from './PlayContext';
 
 /**
@@ -112,6 +113,20 @@ export function DecisionPage({
   board: BoardView;
   decision: DecisionView;
   onPicking?: (picking: boolean) => void;
+}) {
+  if (decision.kind === 'byHand') return <ByHandPage board={board} decision={decision} />;
+  return <AnswerPage board={board} decision={decision} onPicking={onPicking} />;
+}
+
+/** `DecisionPage` for every decision but a card done by hand: the question and its options. */
+function AnswerPage({
+  board,
+  decision,
+  onPicking,
+}: {
+  board: BoardView;
+  decision: DecisionView;
+  onPicking?: ((picking: boolean) => void) | undefined;
 }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();

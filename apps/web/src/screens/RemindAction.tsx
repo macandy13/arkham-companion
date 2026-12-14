@@ -3,7 +3,13 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { unique } from '@arkham/util';
 import { lastingEndOf } from '@arkham/carddata';
-import { addReminder, type BoardView, type CardFaceView, type ReminderEnd } from '@arkham/engine';
+import {
+  addReminder,
+  type BoardView,
+  type CardFaceView,
+  type ReminderEnd,
+  type ReminderHolder,
+} from '@arkham/engine';
 import { cardText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
 import { ActionButton } from './ActionRow';
@@ -12,16 +18,35 @@ import { usePlay } from './PlayContext';
 /** How long a reminder can last, shortest first, as the dialog offers them. */
 const ENDS: readonly ReminderEnd[] = ['turn', 'phase', 'round', 'scenario'];
 
+/** A place a reminder can go, as the Remind dialog's On row offers it, under its label. */
+export interface HolderChoice {
+  key: string;
+  holder: ReminderHolder;
+  label: string;
+}
+
 /**
  * The Remind pill of a card's Adjust group (MH.4c): it opens `RemindDialog`, whose reminder goes
  * on the card (a performed `AddReminder`) for the players to keep in view, such as "Smoke-filled" on a
  * location or a line of a treachery that lasts until the end of the round. The card's page lists
- * it then (`CardReminders`), so the view around stays open.
+ * it then (`CardReminders`), so the view around stays open. With `holders` (a drawn card done by
+ * hand, MH.8b2, which leaves play once done) the dialog asks where the reminder goes instead, the
+ * first holder picked.
  */
-export function RemindAction({ board, card }: { board: BoardView; card: CardFaceView }) {
+export function RemindAction({
+  board,
+  card,
+  holders,
+}: {
+  board: BoardView;
+  card: CardFaceView;
+  holders?: readonly HolderChoice[];
+}) {
   const { t } = useTranslation();
   const { actions, busy } = usePlay();
   const [open, setOpen] = useState(false);
+  const [holderKey, setHolderKey] = useState(holders?.[0]?.key);
+  const holder = holders?.find(({ key }) => key === holderKey)?.holder ?? { card: card.id };
   return (
     <>
       <ActionButton
@@ -29,7 +54,10 @@ export function RemindAction({ board, card }: { board: BoardView; card: CardFace
         caption={t('reminders.caption')}
         name={t('reminders.add', { card: card.name })}
         disabled={busy}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setHolderKey(holders?.[0]?.key);
+          setOpen(true);
+        }}
       />
       {open && (
         <CardRemindDialog
@@ -37,10 +65,12 @@ export function RemindAction({ board, card }: { board: BoardView; card: CardFace
           duringTurn={board.turn !== undefined}
           onRemind={(text, ends) => {
             setOpen(false);
-            void actions.perform(addReminder({ on: { card: card.id }, text, ends }));
+            void actions.perform(addReminder({ on: holder, text, ends }));
           }}
           onCancel={() => setOpen(false)}
-        />
+        >
+          {holders && <HolderRow holders={holders} picked={holderKey} onPick={setHolderKey} />}
+        </CardRemindDialog>
       )}
     </>
   );
@@ -83,6 +113,7 @@ function CardRemindDialog({
   duringTurn: boolean;
   onRemind: (text: string, ends: ReminderEnd) => void;
   onCancel: () => void;
+  children?: ReactNode;
 }) {
   const { t } = useTranslation();
   return (
@@ -218,4 +249,40 @@ export function RemindDialog({
 function endOfLine(line: string, duringTurn: boolean): ReminderEnd {
   const end = lastingEndOf(line);
   return end === 'turn' && !duringTurn ? 'round' : end;
+}
+
+/**
+ * The Remind dialog's On row: where the reminder goes, one pill per holder (`HolderChoice`), the
+ * one keyed `picked` checked. Shared by the header's Remind… (the table or an investigator,
+ * `RemindersDialog`) and a drawn card done by hand (`ByHandPage`).
+ */
+export function HolderRow({
+  holders,
+  picked,
+  onPick,
+}: {
+  holders: readonly HolderChoice[];
+  picked: string | undefined;
+  onPick: (key: string) => void;
+}) {
+  const { t } = useTranslation();
+  const onId = useId();
+  return (
+    <section>
+      <h3 id={onId}>{t('reminders.on')}</h3>
+      <fieldset aria-labelledby={onId} data-segmented>
+        {holders.map(({ key, label }) => (
+          <label key={key}>
+            <input
+              type="radio"
+              name="reminder-on"
+              checked={key === picked}
+              onChange={() => onPick(key)}
+            />
+            {label}
+          </label>
+        ))}
+      </fieldset>
+    </section>
+  );
 }
