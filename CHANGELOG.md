@@ -2,6 +2,18 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.61](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.60...arkham-companion-v0.1.61) (2026-12-14)
+
+
+### Features
+
+* **web:** the by-hand page for a drawn card the game doesn't run (MH.8b2) ([#1714](https://github.com/macandy13/arkham-companion/issues/1714)) ([b748928](https://github.com/macandy13/arkham-companion/commit/b74892821d836e03ab3c0bca38f76f2c14cadd65))
+
+
+### Documentation
+
+* import-with-hints recipe for campaigns (MH.9) ([#1724](https://github.com/macandy13/arkham-companion/issues/1724)) ([c225da0](https://github.com/macandy13/arkham-companion/commit/c225da0e58ad770f3553b6de52412365c57dfb57))
+
 ## [0.1.60](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.59...arkham-companion-v0.1.60) (2026-12-14)
 
 
