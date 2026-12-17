@@ -1,4 +1,31 @@
 {
-  "head": "aed8939a37824d9779bc26ddeec53b1559149bd7",
-  "behaviours": []
+  "head": "d1d60aff1743a0cb4ace54e9115ddd04a7dd7073",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "campaign_replacement.spec.ts › the replacement picker for the killed Fake Seeker",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_campaign_replacement.spec.ts_the-replacement-picker-for-the-killed-Fake-Seeker.png",
+        "after": "after-golden-screenshot_shots_campaign_replacement.spec.ts_the-replacement-picker-for-the-killed-Fake-Seeker.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_campaign_replacement.spec.ts_the-replacement-picker-for-the-killed-Fake-Seeker.png",
+        "after": "after-golden-screenshot-phone_shots_campaign_replacement.spec.ts_the-replacement-picker-for-the-killed-Fake-Seeker.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "home_screen.spec.ts › the question before a saved game is deleted",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_home_screen.spec.ts_the-question-before-a-saved-game-is-deleted.png",
+        "after": "after-golden-screenshot_shots_home_screen.spec.ts_the-question-before-a-saved-game-is-deleted.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_home_screen.spec.ts_the-question-before-a-saved-game-is-deleted.png",
+        "after": "after-golden-screenshot-phone_shots_home_screen.spec.ts_the-question-before-a-saved-game-is-deleted.png"
+      }
+    }
+  ]
 }
