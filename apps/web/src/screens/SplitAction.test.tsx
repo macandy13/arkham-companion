@@ -94,7 +94,7 @@ describe('SplitAction', () => {
     expect(sheet.contains(screen.getByRole('list', { name: 'Ways to fight' }))).toBe(true);
   });
 
-  it('stays open while its long list scrolls, and closes on a second press of the ⋮', () => {
+  it("stays open while its list scrolls, and a press on the ⋮ isn't one outside: its tap closes it", () => {
     renderFight({ withAction: true });
 
     tap('Ways to fight');
