@@ -160,8 +160,8 @@ const woods = ['Woods'];
  * - agenda 1's and 2's reverse sides (agenda 1's Monster spawn, agenda 2's
  *   willpower (6) tests and madness)
  * - act 2's reverse side (the enemies at the Ritual Site)
- * - the Arkham Woods' moving-out test and skill swaps (setup connects the
- *   Main Path to each Woods location)
+ * - Twisting Paths' moving-out test (setup connects the Main Path to each
+ *   Woods location)
  * - the Agents' constant and attack abilities (Screeching Byakhee, Yithian
  *   Observer), the madness weaknesses and Offer of Power's 2 cards
  */
@@ -291,6 +291,8 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     unrevealedConnectsTo: ['tilde'],
     shroud: 2,
     cluesPerInvestigator: 1,
+    // Old House.
+    investigatedWith: 'willpower',
     traits: woods,
   }),
   build.location({
@@ -302,6 +304,8 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     unrevealedConnectsTo: ['tilde'],
     shroud: 2,
     cluesPerInvestigator: 1,
+    // Cliffside.
+    investigatedWith: 'agility',
     traits: woods,
   }),
   build.location({
@@ -313,6 +317,8 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     unrevealedConnectsTo: ['tilde'],
     shroud: 2,
     cluesPerInvestigator: 1,
+    // Tangled Thicket.
+    investigatedWith: 'combat',
     traits: woods,
   }),
   build.location({

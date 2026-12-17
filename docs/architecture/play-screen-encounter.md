@@ -61,11 +61,11 @@ The piles lie as small fans of their top three cards, slightly turned against ea
 - the set-aside cards under the scenario card's,
 - and the victory display in its own slot with the victory points earned so far (`BoardView.victoryPoints`, the victory display plus cleared locations that print victory).
 
-An empty pile is a dashed card outline.
+An empty pile is a dashed card outline that opens nothing (a disabled button), since its dialog would only say it is empty; a pile emptied while its dialog is open says "No cards" there.
 
 ## Encounter dialog
 
-A tap on the deck or a pile opens the [encounter dialog](../../apps/web/src/encounter/EncounterDialog.tsx) on it.
+A tap on the deck or a pile with cards opens the [encounter dialog](../../apps/web/src/encounter/EncounterDialog.tsx) on it.
 It is a page of the card shell without a card ([`CardDialog`](../../apps/web/src/screens/CardDialog.tsx)), since the piles' cards are its content: the page of a pile with cards takes the wide dialog width (`--dialog-width-wide`), and on a phone held upright it is a sheet.
 It shows:
 

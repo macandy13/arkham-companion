@@ -24,6 +24,7 @@ export function CollectionScreen({
     subtitle: t('settings.title'),
     up: '/settings',
     heading: true,
+    returns: true,
   });
 
   function togglePack(code: string, owned: boolean) {
