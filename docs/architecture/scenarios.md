@@ -33,11 +33,12 @@ Once the scenario has ended, only `ManualAdjust` is accepted ([Command handling]
 - A location with `versions` ("one of the two Downtowns at random") goes into play as one of them, picked with the setup's seed so `compileSetup` stays pure; other steps and connections name it by its first code.
 - A map's `atRandom` locations ("choose 4 of the 6 Arkham Woods at random") fill its given cells with that many of the group, picked with the seed too; declared connections to the ones left out are dropped, so a scenario declares them once.
 - A `oneAtRandom` step applies the steps of one of its options, picked with the seed (one of four Agents sets), and `addChaosTokens` adds tokens to the bag the scenario starts with.
+- A `replaceDeckCard` step swaps an agenda or act of the scenario's decks for another version, inside a `oneAtRandom` that picks it ("use one of the two copies of Agenda 1a at random").
 - A `dealBeneath` step deals one card face down beneath each of its locations, in an order picked with the seed (Smoke and Mirrors' suspects).
 - A `spawnAtRandom` step spawns a number of enemies picked from a pool, each at a different one of its locations, both picked with the seed (Queen of Ash's Cultists); it resolves to `spawn` steps with the branches, so the spawned copies stay out of the encounter deck. `investigatorsStartWith` gives each investigator clues to begin with, and an `addChaosTokens` step may list its tokens per difficulty (`scenario.chaosTokensAdded`).
 - The branches and versions resolve before any step applies, so the encounter deck only leaves out the cards the chosen steps use.
 - `shuffleIntoEncounterDeck` adds single cards from sets the scenario doesn't gather (the Ghoul Priest).
-- A `scenarioDeck` step builds a deck of the scenario's own (The Midnight Masks' Cultist deck, a `scenarioDeck` zone), and a `shuffle` step shuffles the cards earlier steps put into any zone, with a seeded stream of its own so the game's RNG stays untouched; `DrawCard` from `scenarioDeck(deck)` draws its top card as an encounter draw, so an enemy spawns like a drawn enemy.
+- A `scenarioDeck` step builds a deck of the scenario's own (The Midnight Masks' Cultist deck, a `scenarioDeck` zone), and a `shuffle` step shuffles the cards earlier steps put into any zone, with a seeded stream of its own so the game's RNG stays untouched; `DrawCard` from `scenarioDeck(deck)` draws its top card as an encounter draw, so an enemy spawns like a drawn enemy. A `shuffle` with `keep` leaves only that many cards on top and takes the rest out of the game unseen ("remove 3 random cards from it").
 
 ## Hand-entered scenarios
 
