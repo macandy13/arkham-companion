@@ -1,10 +1,10 @@
 {
-  "head": "f68031eb81134e0eb99e9846392a0641abc16bcf",
+  "head": "955e1eaea3bde1dd1f1f755129ad02b76788b9db",
   "behaviours": [
     {
       "texts": [],
       "test": "play_act.spec.ts › advance the act by dragging a clue onto it",
-      "goldens": 25,
+      "goldens": 23,
       "tablet": {
         "before": "before-golden-flow-picture_play_act.spec.ts_advance-the-act-by-dragging-a-clue-onto-it.png",
         "after": "after-golden-flow-picture_play_act.spec.ts_advance-the-act-by-dragging-a-clue-onto-it.png"
