@@ -110,6 +110,12 @@ const inTheHallway = eachInvestigator({ at: onlyCopy(codes.hallway) });
  * codes: names, numbers, traits, keywords, connection symbols (read from the cards' pictures) and
  * what the game needs to run its acts and the house; no card text, JSON or images. Treacheries
  * whose text the game doesn't run are played by hand (`byHand`).
+ *
+ * Left to the players for now (MC1.10a3): the location abilities (the Study's action and its
+ * spawn at a location not in play, the Guest Hall's ban on draw actions, the Bedroom's and the
+ * Bathroom's failed-test penalties, the Field of Graves' and the Ghoul Pits' tests as they are
+ * entered), Grave-Eater's discard after it attacks and the Acolyte of Umôrdhoth's "cannot be
+ * evaded" while its investigator has no cards in hand.
  */
 export const returnToTheGatheringCardDefs: readonly CardStats[] = [
   build.act({

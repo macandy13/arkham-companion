@@ -15,6 +15,8 @@
     Test: [`packages/engine/src/setup.test.ts › compileSetup when on the number of investigators › spawns Acolytes at $acolytes with $players investigators`](../../packages/engine/src/setup.test.ts#L1258)
   - A step that asks the campaign log takes its "otherwise" steps when the log says no or never mentions the entry; a standalone game reads as an empty log.
     Test: [`packages/engine/src/setup.test.ts › compileSetup when on the campaign log › takes the otherwise steps in a standalone game`](../../packages/engine/src/setup.test.ts#L778)
+  - A setup that picks one of two versions of a location at random sets the chosen one aside and leaves the other out of the game (Return to the Gathering's Attic and Cellar).
+    Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering setup › sets aside the $attic Attic and the $cellar Cellar with seed $seed, leaving the others out`](../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L96)
 - Agenda and act decks in order with 1a on top;
   Test: [`packages/engine/src/setup.test.ts › compileSetup › puts agendas and acts into their decks in order, side a up`](../../packages/engine/src/setup.test.ts#L77)
 - Scenario reference card.

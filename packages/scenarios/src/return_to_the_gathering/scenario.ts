@@ -18,7 +18,8 @@ const cells = RETURN_HOUSE_CELLS;
  * Study, Guest Hall, Bedroom and Bathroom start in play, the investigators in the Study; one Attic
  * and one Cellar of the Core Set's and the new ones are set aside at random, the others left out;
  * the new Hallway replaces the Core Set's and is set aside with every other location. Chaos bags,
- * reference card, agendas and resolutions are The Gathering's.
+ * reference card, agendas and resolutions are The Gathering's. The card abilities the game doesn't
+ * run yet are listed with `returnToTheGatheringCardDefs`.
  */
 export const returnToTheGathering: ScenarioDefinition = {
   ...theGathering,

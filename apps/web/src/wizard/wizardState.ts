@@ -59,9 +59,9 @@ export type WizardTarget =
 
 /**
  * What the first step offers in `mode` (MD.3f): the campaigns, or in a quick game the scenarios,
- * of the packs the players own. A scenario belongs to its own packs (a Return to box's) or else
- * its campaign's; one outside any campaign has no packs listed and is always offered. Without owned packs (none set in Settings)
- * everything is offered.
+ * of the packs the players own. A scenario needs one of its own packs where it lists them (a
+ * Return to box's, which only plays with its Core Set), else one of its campaign's; one outside any
+ * campaign is always offered. Without owned packs (none set in Settings) everything is offered.
  */
 export function offeredTargets(mode: WizardMode, ownedPacks?: ReadonlySet<string>): WizardTarget[] {
   const owned = (packCodes: readonly string[] | undefined) =>
@@ -73,8 +73,9 @@ export function offeredTargets(mode: WizardMode, ownedPacks?: ReadonlySet<string
         .filter((entry) => owned(entry.packCodes))
         .map((entry) => ({ kind: 'campaign', entry }))
     : scenarioCatalog
-        .filter((entry) =>
-          owned(entry.packCodes ?? findCampaignOfScenario(entry.definition.id)?.packCodes),
+        .filter(
+          (entry) =>
+            owned(findCampaignOfScenario(entry.definition.id)?.packCodes) && owned(entry.packCodes),
         )
         .map((entry) => ({ kind: 'scenario', entry }));
 }

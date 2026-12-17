@@ -27,8 +27,9 @@ export interface PlayableScenario {
   readonly cards: CardDb;
   readonly textKey: string;
   /**
-   * The ArkhamDB packs holding the scenario's own cards when they are not its campaign's
-   * (`PlayableCampaign.packCodes`), as a Return to box's; omitted, the campaign's packs hold it.
+   * The ArkhamDB packs holding the scenario's own cards when its campaign's
+   * (`PlayableCampaign.packCodes`) don't, as a Return to box's (which only plays with its Core
+   * Set); the wizard offers it only to players who own one of these. Omitted, the campaign's do.
    */
   readonly packCodes?: readonly string[];
 }
@@ -62,8 +63,8 @@ export const SCENARIOS: readonly PlayableScenario[] = [
 
 /** Every playable campaign, in play order. */
 export const CAMPAIGNS: readonly PlayableCampaign[] = [
-  // The Revised Core Set reprints the Core Set with the same campaign; the Return to box adds
-  // scenarios of its own, which need it (`PlayableScenario.packCodes`).
+  // The Revised Core Set reprints the Core Set with the same campaign. The Return to box is listed
+  // too, so the collection settings offer it with the campaign it belongs to.
   {
     definition: nightOfTheZealot,
     textKey: 'nightOfTheZealot',
