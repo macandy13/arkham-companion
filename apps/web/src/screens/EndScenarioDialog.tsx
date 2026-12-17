@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ResolutionId } from '@arkham/engine';
-import { resolutionNumber } from '../scenarios/scenarioCatalog';
+import { resolutionMark, resolutionNumber } from '../scenarios/scenarioCatalog';
 import { ConfirmDialog } from './ConfirmDialog';
+import { ChoiceRows } from './ChoiceRows';
 
 /**
  * Ends the scenario by hand (MC2.19), from the play screen's menu: the scenario's `resolutions`
@@ -32,20 +33,17 @@ export function EndScenarioDialog({
       onCancel={onCancel}
     >
       <p>{t('header.endScenarioText')}</p>
-      <fieldset>
-        <legend>{t('header.endScenarioPick')}</legend>
-        {resolutions.map((resolution) => (
-          <label key={resolution}>
-            <input
-              type="radio"
-              name="end-scenario-resolution"
-              checked={resolution === picked}
-              onChange={() => setPicked(resolution)}
-            />
-            {t('resolution.numbered', { n: resolutionNumber(resolution) })}
-          </label>
-        ))}
-      </fieldset>
+      <ChoiceRows
+        legend={t('header.endScenarioPick')}
+        name="end-scenario-resolution"
+        rows={resolutions.map((resolution) => ({
+          key: resolution,
+          label: t('resolution.numbered', { n: resolutionNumber(resolution) }),
+          mark: resolutionMark(resolution),
+        }))}
+        picked={picked}
+        onPick={setPicked}
+      />
     </ConfirmDialog>
   );
 }

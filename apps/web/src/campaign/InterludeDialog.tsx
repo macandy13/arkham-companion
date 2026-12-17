@@ -9,6 +9,7 @@ import {
 import { ProposedChanges, confirmedCommands, useDescribeCommand } from './ProposedChanges';
 import './campaign_dialogs.css';
 import { ModalDialog } from '../screens/ModalDialog';
+import { ChoiceRows } from '../screens/ChoiceRows';
 
 /**
  * An interlude between two scenarios (MC1.6e), read like a resolution (`ResolutionDialog`): the
@@ -69,20 +70,16 @@ export function InterludeDialog({
         }}
       >
         {proposal.kind === 'question' ? (
-          <fieldset>
-            <legend>{t(proposal.question.questionKey)}</legend>
-            {proposal.question.options.map((labelKey, index) => (
-              <label key={labelKey}>
-                <input
-                  type="radio"
-                  name="interlude-answer"
-                  checked={selected === index}
-                  onChange={() => setSelected(index)}
-                />
-                {t(labelKey)}
-              </label>
-            ))}
-          </fieldset>
+          <ChoiceRows
+            legend={t(proposal.question.questionKey)}
+            name="interlude-answer"
+            rows={proposal.question.options.map((labelKey, index) => ({
+              key: index,
+              label: t(labelKey),
+            }))}
+            picked={selected}
+            onPick={setSelected}
+          />
         ) : (
           <ProposedChanges
             changes={proposal.changes}
