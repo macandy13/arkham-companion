@@ -130,7 +130,7 @@ describe('starting a table', () => {
   it('fails when the start leaves the state inconsistent, with the board attached', () => {
     const defeatedAtStart = game.withInvestigator(bob, {
       locationId: study,
-      health: { max: 0, damage: 0 },
+      health: 0,
     });
 
     expect(() => PlayTable.start(defeatedAtStart)).toThrow(
@@ -263,12 +263,12 @@ describe('the round', () => {
     table.nextPhase();
 
     const causes = table.entries
-      .filter(({ event }) => event.type === 'InvestigatorChanged' || event.type === 'PhaseChanged')
+      .filter(({ event }) => event.type === 'TokensChanged' || event.type === 'PhaseChanged')
       .map(({ event, cause }) => [event.type, cause]);
     // The upkeep begins by the players' Next; its resource is the rules' own step.
     expect(causes.slice(-2)).toEqual([
       ['PhaseChanged', undefined],
-      ['InvestigatorChanged', { kind: 'rule', step: 'drawAndGain' }],
+      ['TokensChanged', { kind: 'rule', step: 'drawAndGain' }],
     ]);
   });
 
@@ -369,7 +369,7 @@ describe('turns, actions and tokens', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'), { revealed: true })
-        .withInvestigator(alice, { locationId: study, resources: 2 }),
+        .withInvestigator(alice, { locationId: study, tokens: { resource: 2 } }),
     );
 
     table.takeResource(alice);
@@ -389,7 +389,7 @@ describe('turns, actions and tokens', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'), { revealed: true })
-        .withInvestigator(alice, { locationId: study, resources: 2 }),
+        .withInvestigator(alice, { locationId: study, tokens: { resource: 2 } }),
     );
 
     table.playCard(alice, 2);
@@ -463,8 +463,8 @@ describe('turns, actions and tokens', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
-        .withInvestigator(alice, { locationId: study, clues: 1 })
-        .withInvestigator(bob, { locationId: study, clues: 1 })
+        .withInvestigator(alice, { locationId: study, tokens: { clue: 1 } })
+        .withInvestigator(bob, { locationId: study, tokens: { clue: 1 } })
         .withAct(
           instanceId('first_act'),
           blankAct('first_act', { advance: { kind: 'spendClues', clues: fixed(2) } }),
@@ -486,7 +486,7 @@ describe('turns, actions and tokens', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
-        .withInvestigator(alice, { locationId: study, clues: 2 })
+        .withInvestigator(alice, { locationId: study, tokens: { clue: 2 } })
         .withAct(instanceId('first_act'), blankAct('first_act'))
         .withAct(
           instanceId('second_deck_act1'),
@@ -522,7 +522,7 @@ describe('turns, actions and tokens', () => {
   ])('refuses to spend clues on the act $when', ({ act, turn, error }) => {
     const game = newGame()
       .withLocation(study, blankLocation('study'))
-      .withInvestigator(alice, { locationId: study, clues: 1 })
+      .withInvestigator(alice, { locationId: study, tokens: { clue: 1 } })
       .withAct(instanceId('first_act'), act);
     const table = PlayTable.start(turn ? game.withTurnOf(alice) : game);
 

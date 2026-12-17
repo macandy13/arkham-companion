@@ -44,19 +44,17 @@ describe('preferredByPrey on counters and skills', () => {
     .withLocation(hall, blankLocation('hall'))
     .withInvestigator(alice, {
       locationId: hall,
-      health: { max: 7, damage: 4 },
-      sanity: { max: 6, horror: 1 },
-      clues: 3,
-      resources: 1,
+      health: 7,
+      sanity: 6,
       skills: { willpower: 3, intellect: 3, combat: 2, agility: 3 },
+      tokens: { damage: 4, horror: 1, clue: 3, resource: 1 },
     })
     .withInvestigator(bob, {
       locationId: hall,
-      health: { max: 9, damage: 1 },
-      sanity: { max: 6, horror: 3 },
-      clues: 3,
-      resources: 4,
+      health: 9,
+      sanity: 6,
       skills: { willpower: 3, intellect: 3, combat: 5, agility: 3 },
+      tokens: { damage: 1, horror: 3, clue: 3, resource: 4 },
     });
 
   it.each([
@@ -121,8 +119,8 @@ describe('preferredByPrey on counters and skills', () => {
   it("counts a card's sanity modifier: alice, 3 sanity left of 6 with -1 from a treachery in her threat area, has less left than bob at 3", () => {
     const game = newGame()
       .withLocation(hall, blankLocation('hall'))
-      .withInvestigator(alice, { locationId: hall, sanity: { max: 6, horror: 3 } })
-      .withInvestigator(bob, { locationId: hall, sanity: { max: 6, horror: 3 } })
+      .withInvestigator(alice, { locationId: hall, sanity: 6, tokens: { horror: 3 } })
+      .withInvestigator(bob, { locationId: hall, sanity: 6, tokens: { horror: 3 } })
       .withCard(
         instanceId('dread'),
         blankTreachery('dread', { modifiers: [{ value: 'sanity', of: 'threatArea', by: -1 }] }),
@@ -138,8 +136,9 @@ describe('preferredByPrey on counters and skills', () => {
     const game = aliceAndBob
       .withInvestigator(investigatorId('carol'), {
         locationId: hall,
-        health: { max: 1, damage: 1 },
+        health: 1,
         status: 'defeated',
+        tokens: { damage: 1 },
       })
       .withCard(hunter, preyCard('Lowest remaining health'), setAside)
       .start();
@@ -189,8 +188,8 @@ describe('preferredByPrey with "only" and naming texts', () => {
   const aliceInWoods = newGame()
     .withLocation(hall, blankLocation('hall', { traits: [trait('Woods')] }))
     .withLocation(cellar, blankLocation('cellar'))
-    .withInvestigator(alice, { locationId: hall, sanity: { max: 6, horror: 3 } })
-    .withInvestigator(bob, { locationId: cellar, sanity: { max: 6, horror: 1 } });
+    .withInvestigator(alice, { locationId: hall, sanity: 6, tokens: { horror: 3 } })
+    .withInvestigator(bob, { locationId: cellar, sanity: 6, tokens: { horror: 1 } });
 
   it.each([
     { prey: 'Lowest remaining sanity only', among: ['alice', 'bob'], expected: ['alice'] },

@@ -122,8 +122,8 @@ describe("a look ahead with the deck bot's hand", () => {
       .withConnection(hall, hard_study)
       .withInvestigator(alice, {
         locationId: hall,
-        resources: 5,
         skills: { willpower: 2, intellect: 2, combat: 2, agility: 2 },
+        tokens: { resource: 5 },
       })
       .withTurnOf(alice),
   );
@@ -161,8 +161,8 @@ describe('how the lookahead bot scores a change of the board', () => {
         .withLocation(easy_study, blankLocation('easy_study'), { revealed: true, clues: 2 })
         .withInvestigator(alice, {
           locationId: easy_study,
-          health: { max: 9, damage: 0 },
-          sanity: { max: 3, horror: 0 },
+          health: 9,
+          sanity: 3,
         }),
     );
 

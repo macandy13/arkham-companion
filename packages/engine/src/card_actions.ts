@@ -23,22 +23,17 @@ import {
 } from './cards';
 import type { ClueSpend, UseCardAction } from './commands';
 import { locationOf } from './enemies';
-import type { CardActionUsed, CommandDeferred, InvestigatorChanged } from './events';
-import type { InstanceId, InvestigatorId } from './ids';
-import {
-  activeInvestigator,
-  cluesHeldByGroup,
-  defaultCluePayments,
-  groupCluePayments,
-  statValue,
-  findInvestigator,
-} from './investigators';
-import { currentCardIds, requireCard } from './lookup';
+import type { CardActionUsed, CommandDeferred, TokensChanged } from './events';
+import type { CardCode, InstanceId, InvestigatorId } from './ids';
+import { activeInvestigator, cluePaymentsAt, findInvestigator } from './investigators';
+import { currentCardIds, requireCard, theOnlyCopy } from './lookup';
+import { cluesHeldForObjective } from './abilities/objectives';
 import { CommandRejected } from './rejection';
 import { isRestrictedFor } from './restrictions';
-import type { CardInstance, GameState, Investigator } from './state';
+import type { CardInstance, GameState, Investigator, TokenKind } from './state';
 import { withinLimit, type UsageLimit } from './usage_limits';
 import { requireTurnOf } from './turns';
+import { heldTokens } from './tokens';
 
 /**
  * An action ability printed on a card ("[action]: …", `CardStats.actions`), taken with
@@ -106,7 +101,8 @@ function actionWindow(cardId: InstanceId, investigatorId: InvestigatorId): Opene
  * What is paid before an action's effects resolve (Rules Reference, "Costs"); an action that
  * can't be paid for can't be taken. The investigator who takes it pays "Spend 5 resources:" or
  * "Spend 2 clues:" (`resources`, `clues`); the investigators pay "Spend 2 [per investigator]
- * clues, as a group:" (`groupClues`) together, at any location, choosing who pays how many.
+ * clues, as a group:" (`groupClues`) together, at any location unless the cost names one,
+ * choosing who pays how many.
  * "Choose and discard 4 cards from your hand:" (`handCards`) is the taker's too, but the game
  * holds no player cards, so the players discard by hand (`DiscardFromHand`, deferred).
  */
@@ -116,11 +112,21 @@ export type ActionCost =
    * [per_investigator] resources:", Naomi O'Bannion) is the taker's alone.
    */
   | { readonly spend: 'resources' | 'clues'; readonly amount: TokenAmount }
-  | { readonly spend: 'groupClues'; readonly amount: ScaledValue }
+  /**
+   * With `at`, only the investigators at the only copy of that location pay ("Only investigators
+   * in the Guest Hall may spend the requisite number of clues, as a group", Mysterious Gateway).
+   */
+  | { readonly spend: 'groupClues'; readonly amount: ScaledValue; readonly at?: CardCode }
   | { readonly spend: 'handCards'; readonly amount: number };
 
 /** A cost the investigators pay together in clues ("2 [per_investigator] clues, as a group"). */
 export type GroupClueCost = Extract<ActionCost, { spend: 'groupClues' }>;
+
+/** The tokens an investigator's own cost of an action spends. */
+const SPENT_TOKEN = { resources: 'resource', clues: 'clue' } as const satisfies Record<
+  'resources' | 'clues',
+  TokenKind
+>;
 
 /**
  * Whether `cost` can be paid for `investigator`'s action: they hold the resources or clues, or
@@ -136,20 +142,44 @@ function canPay(
   if (cost === undefined) return true;
   switch (cost.spend) {
     case 'resources':
-      return statValue(investigator, cost.spend) >= ownAmount(state, cost.amount);
+      return heldTokens(investigator, SPENT_TOKEN[cost.spend]) >= ownAmount(state, cost.amount);
     case 'clues':
       return (
         !isRestrictedFor(ctx, state, investigator.id, 'spend', 'clues') &&
-        statValue(investigator, cost.spend) >= ownAmount(state, cost.amount)
+        heldTokens(investigator, SPENT_TOKEN[cost.spend]) >= ownAmount(state, cost.amount)
       );
     case 'groupClues':
-      return cluesHeldByGroup(ctx, state) >= groupClueAmount(state, cost.amount);
+      return cluesHeldForObjective(ctx, state, cost.at) >= groupClueAmount(state, cost.amount);
     case 'handCards':
       // The game doesn't know the hand; the players don't take an action they can't pay for.
       return true;
     default:
       return assertNever(cost);
   }
+}
+
+/**
+ * The location whose investigators alone pay `cardId`'s group clue cost (`ActionCost`'s `at`, the
+ * act's advance included): its only copy, or none when the cost lets anyone pay.
+ */
+export function groupCostLocation(
+  ctx: EngineContext,
+  state: GameState,
+  cardId: InstanceId,
+): InstanceId | undefined {
+  const actions = withAdvance(cardStats(ctx.cards, requireCard(state.cards, cardId).code)).actions;
+  const at = actions?.find(({ cost }) => cost?.spend === 'groupClues' && cost.at)?.cost;
+  return at?.spend === 'groupClues' && at.at !== undefined ? theOnlyCopy(state, at.at) : undefined;
+}
+
+/**
+ * The location whose investigators pay a group cost that names `code`: its only copy, which
+ * `canPay` has already found holding the clues.
+ */
+function payersLocation(state: GameState, code: CardCode): InstanceId {
+  const id = theOnlyCopy(state, code);
+  if (id === undefined) throw new CommandRejected({ code: 'unknownCardCode', cardCode: code });
+  return id;
 }
 
 /**
@@ -177,7 +207,7 @@ function costPayment(
   investigator: Investigator,
   cost: ActionCost | undefined,
   spend: readonly ClueSpend[] | undefined,
-): (InvestigatorChanged | CommandDeferred)[] {
+): (TokensChanged | CommandDeferred)[] {
   if (spend !== undefined && cost?.spend !== 'groupClues')
     throw new CommandRejected({ code: 'noGroupCost' });
   if (cost === undefined) return [];
@@ -186,21 +216,21 @@ function costPayment(
     case 'clues':
       return [
         {
-          type: 'InvestigatorChanged',
+          type: 'TokensChanged',
           investigatorId: investigator.id,
-          stat: cost.spend,
+          token: SPENT_TOKEN[cost.spend],
           delta: -ownAmount(state, cost.amount),
         },
       ];
-    case 'groupClues': {
-      const required = groupClueAmount(state, cost.amount);
-      return groupCluePayments(
+    case 'groupClues':
+      return cluePaymentsAt(
         ctx,
         state,
-        spend ?? defaultCluePayments(ctx, state, investigator.id, required),
-        required,
+        spend,
+        groupClueAmount(state, cost.amount),
+        cost.at === undefined ? undefined : payersLocation(state, cost.at),
+        investigator.id,
       );
-    }
     case 'handCards':
       return [
         {
@@ -222,13 +252,18 @@ function costPayment(
  * The act's own way to advance (Rules Reference, "Clues" and "Act Deck"): during any investigator's
  * turn, as a [free] ability, the investigators spend `clues` as a group and advance the act. No act
  * prints it, so the act builders add it for an act with a clue threshold; an act whose objective
- * replaces the requirement leaves it out.
+ * replaces the requirement leaves it out, and one whose objective lets only the investigators at
+ * `location` spend them (Mysterious Gateway) names it.
  */
-function advanceBySpendingClues(clues: ScaledValue): CardAction {
+function advanceBySpendingClues(clues: ScaledValue, location: CardCode | undefined): CardAction {
   return {
     free: true,
     condition: { kind: 'turn' },
-    cost: { spend: 'groupClues', amount: clues },
+    cost: {
+      spend: 'groupClues',
+      amount: clues,
+      ...(location === undefined ? {} : { at: location }),
+    },
     effects: [advanceAct()],
   };
 }
@@ -246,7 +281,10 @@ export function withAdvance(stats: CardStats): CardStats {
     case 'spendClues':
       return {
         ...stats,
-        actions: [...(stats.actions ?? []), advanceBySpendingClues(advance.clues)],
+        actions: [
+          ...(stats.actions ?? []),
+          advanceBySpendingClues(advance.clues, advance.location),
+        ],
       };
     case 'spendCluesAtRoundEnd': {
       const { decision, clues, location } = advance;
@@ -483,7 +521,7 @@ export function handleUseCardAction(
   ctx: EngineContext,
   state: GameState,
   cmd: UseCardAction,
-): (CardActionUsed | InvestigatorChanged | CommandDeferred)[] {
+): (CardActionUsed | TokensChanged | CommandDeferred)[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
   const { free, limit, cost, condition } = cardActionOf(ctx, state, cmd);
   if (!free) requireTurnOf(state, investigator.id);

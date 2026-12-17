@@ -18,6 +18,7 @@ import {
   type DecisionId,
   type LocationSymbol,
   type ScaledValue,
+  type SkillName,
   type Trait,
 } from '@arkham/engine';
 
@@ -137,6 +138,8 @@ export interface LocationOptions {
   pictures?: PictureFormat;
   shroud: number;
   cluesPerInvestigator: number;
+  /** The skill it is investigated with instead of intellect (the Arkham Woods' Old House). */
+  investigatedWith?: SkillName;
   /** Printed traits such as Arkham or Central; none by default. */
   traits?: readonly string[];
   victory?: number;
@@ -166,6 +169,7 @@ function location({
   set,
   shroud,
   cluesPerInvestigator,
+  investigatedWith,
   traits = [],
   victory,
   abilities,
@@ -185,6 +189,7 @@ function location({
     traits: traitsOf(traits),
     shroud,
     clues: perInvestigator(cluesPerInvestigator),
+    ...(investigatedWith === undefined ? {} : { investigatedWith }),
     ...(victory === undefined ? {} : { victory }),
     ...(abilities === undefined ? {} : { abilities }),
     ...(actions === undefined ? {} : { actions }),

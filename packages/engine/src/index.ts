@@ -109,6 +109,7 @@ export type * from './setup';
 // the `campaign` namespace below.
 export * as scenario from './scenario_api';
 export * from './investigators';
+export * from './tokens';
 export { enemyAttackList, type EnemyAttack } from './enemies';
 export { describeDecision, optionName, optionNamed } from './describe_decision';
 export { ATTACK_SKIP_OPTION, isEnemyAttackDecision } from './forced_attacks';

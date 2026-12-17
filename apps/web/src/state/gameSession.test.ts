@@ -141,7 +141,8 @@ describe('GameSession on The Gathering', () => {
 
     const reopened = await GameSession.open(store, gameId, ctx);
     const resources = reopened.entries.filter(
-      ({ event }) => event.type === 'InvestigatorChanged' && event.stat === 'resources',
+      ({ event }) =>
+        event.type === 'TokensChanged' && 'investigatorId' in event && event.token === 'resource',
     );
     expect(resources.at(-1)?.cause).toEqual({ kind: 'rule', step: 'drawAndGain' });
   });

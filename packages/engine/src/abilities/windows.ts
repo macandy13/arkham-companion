@@ -191,7 +191,8 @@ export function windowsOpenedBy(
         ? addedToVictoryDisplay(state, event.cardId)
         : [];
     case 'TokensChanged': {
-      if (event.delta <= 0) return [];
+      // Investigators have no abilities of their own; a card counts the tokens placed on it.
+      if (event.delta <= 0 || !('cardId' in event)) return [];
       const window = { on: 'tokensPlaced', token: event.token } as const;
       return openFor(state, { window, subjectId: event.cardId }, 'self');
     }

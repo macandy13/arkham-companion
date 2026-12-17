@@ -66,7 +66,7 @@ function eliteCount(plus: number): CountedToken {
 
 /** The elder thing's "-1 for each clue you control", `times` that each on Hard/Expert. */
 function cluesYouControl(times: number): CountedToken {
-  return { kind: 'minusX', x: { kind: 'sum', of: statOf(you(), 'clues') }, times };
+  return { kind: 'minusX', x: { kind: 'sum', of: statOf(you(), 'clue') }, times };
 }
 
 /**
