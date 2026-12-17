@@ -579,6 +579,22 @@ describe('proposeResolution', () => {
     expect(proposal).toEqual(trauma);
   });
 
+  it('marks alice killed, with no trauma, after a card effect killed her', () => {
+    const resolutions: ScenarioResolutions = { byId: { [r1]: [] }, none: [] };
+    const { context, state } = table.start();
+    const killed: Command = { type: 'DefeatInvestigator', investigatorId: alice, killed: true };
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(context, state, killed, endWith(r1)),
+      resolutions,
+    );
+
+    expect(proposal).toEqual([
+      { kind: 'command', command: { type: 'MarkKilled', code: aliceCode } },
+    ]);
+  });
+
   it.each([
     ['the game is still running', [] as Command[]],
     ['the scenario does not define the resolution', [endWith(r9)]],
