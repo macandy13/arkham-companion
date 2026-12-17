@@ -87,7 +87,7 @@ import {
   youMustEither,
   yourLocation,
 } from '@arkham/engine';
-import { act, agenda, enemy, location, picturesOf, prey, treachery } from '../card_builders';
+import { decisionTextKey, picturesOf, prey, setBuilders } from '../card_builders';
 
 /**
  * ArkhamDB encounter set codes of Spreading Flames, the first scenario of the Core Set (2026)
@@ -200,14 +200,13 @@ export const CAMPUS_CELLS = {
 
 const codes = SPREADING_FLAMES_CODES;
 const sets = SPREADING_FLAMES_SETS;
-const own = sets.spreadingFlames;
-const cosmicEvils = 'scenario.spreadingFlames.cosmicEvils';
-const mutated = 'scenario.spreadingFlames.mutated';
-const forbiddenSecrets = 'scenario.spreadingFlames.forbiddenSecrets';
-const wildCompulsion = 'scenario.spreadingFlames.wildCompulsion';
-const stayOrGo = 'scenario.spreadingFlames.stayOrGo';
-/** ArkhamDB has the Core Set (2026)'s pictures as JPEGs. */
-const jpg = 'jpg';
+/** Builders for this scenario's own cards; ArkhamDB has the Core Set (2026)'s pictures as JPEGs. */
+const build = setBuilders(sets.spreadingFlames, 'jpg');
+const cosmicEvils = decisionTextKey(COSMIC_EVILS_DECISION);
+const mutated = decisionTextKey(MUTATED_DECISION);
+const forbiddenSecrets = decisionTextKey(FORBIDDEN_SECRETS_DECISION);
+const wildCompulsion = decisionTextKey(WILD_COMPULSION_DECISION);
+const stayOrGo = decisionTextKey(STAY_OR_GO_DECISION);
 
 /** "A Bystander enemy at your location", picked by the investigator taking the Parley when several are there. */
 const bystanderHere = { name: 'Bystander', at: yourLocation() } as const;
@@ -240,11 +239,9 @@ const parleyWithABystander = parleyAction({
  *   clues
  */
 export const spreadingFlamesCardDefs: readonly CardStats[] = [
-  agenda({
+  build.agenda({
     code: codes.pastCurfew,
     name: 'Past Curfew',
-    set: own,
-    pictures: jpg,
     stage: 1,
     doom: 3,
     actions: [parleyWithABystander],
@@ -252,11 +249,9 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
       forEachInvestigator(whenAdvanced(skillTest('willpower', 3, { onFail: [takeHorror(1)] }))),
     ],
   }),
-  agenda({
+  build.agenda({
     code: codes.litUp,
     name: 'Lit Up',
-    set: own,
-    pictures: jpg,
     stage: 2,
     doom: 5,
     actions: [parleyWithABystander],
@@ -266,11 +261,9 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
       forEachInvestigator(whenAdvanced(skillTest('agility', 3, { onFail: [takeDamage(1)] }))),
     ],
   }),
-  agenda({
+  build.agenda({
     code: codes.wildFlames,
     name: 'Wild Flames',
-    set: own,
-    pictures: jpg,
     stage: 3,
     doom: 10,
     actions: [parleyWithABystander],
@@ -279,11 +272,9 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
       whenAdvanced(defeatEachInvestigator({ trauma: 'physical' })),
     ],
   }),
-  act({
+  build.act({
     code: codes.whereTheresSmoke,
     name: "Where There's Smoke...",
-    set: own,
-    pictures: jpg,
     stage: 1,
     // The Dormitories come into play before the Servant of Flame spawns there.
     advance: {
@@ -303,11 +294,9 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  act({
+  build.act({
     code: codes.escapeTheDorms,
     name: 'Escape the Dorms',
-    set: own,
-    pictures: jpg,
     stage: 2,
     // Setting it aside heals the Servant of Flame, wherever it is, even from the victory display.
     abilities: [
@@ -324,11 +313,9 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  act({
+  build.act({
     code: codes.searchingForDrArmitage,
     name: 'Searching for Dr. Armitage',
-    set: own,
-    pictures: jpg,
     stage: 3,
     advance: {
       kind: 'spendCluesAtRoundEnd',
@@ -349,11 +336,9 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  act({
+  build.act({
     code: codes.blazeOfGlory,
     name: 'Blaze of Glory',
-    set: own,
-    pictures: jpg,
     stage: 4,
     actions: [
       {
@@ -383,22 +368,18 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  location({
+  build.location({
     code: codes.yourFriendsRoom,
     name: "Your Friend's Room",
-    set: own,
-    pictures: jpg,
     symbol: 'spade',
     connectsTo: ['triangle'],
     traits: ['Miskatonic'],
     shroud: 2,
     cluesPerInvestigator: 2,
   }),
-  enemy({
+  build.enemy({
     code: codes.servantOfFlame,
     name: 'Servant of Flame',
-    set: own,
-    pictures: jpg,
     traits: ['Humanoid', 'Elite'],
     fight: 4,
     evade: 4,
@@ -417,15 +398,14 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
     traits: [trait('Ally'), trait('Miskatonic')],
     // His printed sanity (3) isn't entered: no rule reads an ally's sanity yet.
     health: fixed(3),
-    encounterCode: own,
+    encounterCode: sets.spreadingFlames,
     quantity: 1,
-    ...picturesOf(codes.drHenryArmitage, 'front', jpg),
+    ...picturesOf(codes.drHenryArmitage, 'front', 'jpg'),
   },
-  location({
+  build.location({
     code: codes.miskatonicQuad,
     name: 'Miskatonic Quad',
     set: sets.miskatonicUniversity,
-    pictures: jpg,
     symbol: 'plus',
     // The circle and the heart name locations Spreading Flames never puts into play.
     connectsTo: ['triangle', 'hourglass', 'circle', 'heart', 'square', 'diamond'],
@@ -447,11 +427,10 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
       },
     ],
   }),
-  location({
+  build.location({
     code: codes.dormitories,
     name: 'Dormitories',
     set: sets.miskatonicUniversity,
-    pictures: jpg,
     symbol: 'triangle',
     connectsTo: ['spade', 'plus'],
     traits: ['Miskatonic'],
@@ -459,11 +438,10 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     actions: [{ effects: [heal('damage', 1), heal('horror', 1)], limit: { per: 'game' } }],
   }),
-  location({
+  build.location({
     code: codes.scienceHall,
     name: 'Science Hall',
     set: sets.miskatonicUniversity,
-    pictures: jpg,
     symbol: 'hourglass',
     connectsTo: ['plus'],
     traits: ['Miskatonic'],
@@ -472,11 +450,10 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
     victory: 1,
     abilities: [afterDiscoveringClues(discardFromHand(1))],
   }),
-  location({
+  build.location({
     code: codes.warrenObservatory,
     name: 'Warren Observatory',
     set: sets.miskatonicUniversity,
-    pictures: jpg,
     symbol: 'square',
     connectsTo: ['plus'],
     traits: ['Miskatonic'],
@@ -484,11 +461,10 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     abilities: [reaction(afterDiscoveringClues(drawCards(1)), { per: 'round' })],
   }),
-  location({
+  build.location({
     code: codes.orneLibrary,
     name: 'Orne Library',
     set: sets.miskatonicUniversity,
-    pictures: jpg,
     symbol: 'diamond',
     connectsTo: ['plus'],
     traits: ['Miskatonic'],
@@ -497,11 +473,10 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
     victory: 1,
     actions: [{ actions: 2, limit: { per: 'game' }, effects: [drawCards(3)] }],
   }),
-  enemy({
+  build.enemy({
     code: '12121',
     name: 'Cantor of Flame',
     set: sets.ashenPilgrims,
-    pictures: jpg,
     traits: ['Humanoid', 'Cultist'],
     fight: 2,
     evade: 2,
@@ -511,11 +486,10 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
     quantity: 2,
     keywords: [{ name: 'retaliate' }],
   }),
-  enemy({
+  build.enemy({
     code: '12122',
     name: 'Hellhound',
     set: sets.ashenPilgrims,
-    pictures: jpg,
     traits: ['Creature', 'Monster'],
     fight: 2,
     evade: 4,
@@ -526,11 +500,10 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'hunter' }],
     abilities: [duringPhase('enemy', afterAttacking(discardAsset()))],
   }),
-  enemy({
+  build.enemy({
     code: '12123',
     name: 'Bystander',
     set: sets.bystanders,
-    pictures: jpg,
     traits: ['Humanoid', 'Civilian'],
     fight: 1,
     evade: 1,
@@ -540,11 +513,10 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
     quantity: 3,
     keywords: [{ name: 'doomed' }],
   }),
-  treachery({
+  build.treachery({
     code: '12124',
     name: 'Cosmic Evils',
     set: sets.cosmicEvils,
-    pictures: jpg,
     traits: ['Omen'],
     quantity: 3,
     keywords: [{ name: 'peril' }],
@@ -565,21 +537,19 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  treachery({
+  build.treachery({
     code: '12125',
     name: 'Unspeakable Truths',
     set: sets.eldritchLore,
-    pictures: jpg,
     traits: ['Terror'],
     quantity: 2,
     abilities: [whenRevealed(putIntoThreatArea())],
     actions: [{ actions: 2, effects: [discardSelf()] }],
   }),
-  treachery({
+  build.treachery({
     code: '12126',
     name: 'Forbidden Secrets',
     set: sets.eldritchLore,
-    pictures: jpg,
     traits: ['Pact'],
     quantity: 2,
     abilities: [
@@ -602,11 +572,10 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  treachery({
+  build.treachery({
     code: '12127',
     name: 'Extraplanar Visions',
     set: sets.hallucinations,
-    pictures: jpg,
     traits: ['Power'],
     quantity: 2,
     abilities: [
@@ -620,11 +589,10 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  treachery({
+  build.treachery({
     code: '12128',
     name: 'Wild Compulsion',
     set: sets.hallucinations,
-    pictures: jpg,
     traits: ['Madness', 'Bane'],
     quantity: 2,
     abilities: [
@@ -650,11 +618,10 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  treachery({
+  build.treachery({
     code: codes.fire,
     name: 'Fire!',
     set: sets.fire,
-    pictures: jpg,
     traits: ['Hazard'],
     quantity: 5,
     // "without Fire! attached" is the limit of one per location.
@@ -670,11 +637,10 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
     ],
     actions: [{ effects: [skillTest('agility', 3, { onPass: [discardSelf()] })] }],
   }),
-  treachery({
+  build.treachery({
     code: '12130',
     name: 'Noxious Smoke',
     set: sets.fire,
-    pictures: jpg,
     traits: ['Hazard'],
     quantity: 2,
     abilities: [
@@ -685,11 +651,10 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  treachery({
+  build.treachery({
     code: '12131',
     name: 'Mutated!',
     set: sets.madScience,
-    pictures: jpg,
     traits: ['Mutation'],
     quantity: 2,
     abilities: [
@@ -712,11 +677,10 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  enemy({
+  build.enemy({
     code: '12132',
     name: 'Mutated Experiment',
     set: sets.madScience,
-    pictures: jpg,
     traits: ['Creature', 'Mutated'],
     fight: 3,
     evade: 3,

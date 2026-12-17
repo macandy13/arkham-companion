@@ -15,6 +15,7 @@ import {
   type EncounterSetCode,
   type Keyword,
   type CopyLimit,
+  type DecisionId,
   type LocationSymbol,
   type ScaledValue,
   type Trait,
@@ -24,7 +25,7 @@ import {
  * Builders for hand-entered scenario card data: each takes the printed
  * values of one card type, so a scenario's card list reads like the cards
  * and only names what is printed on them. Shared by every hand-entered
- * scenario, so the shape of `CardStats` they produce stays the same.
+ * scenario through `setBuilders`, so the shape of `CardStats` they produce stays the same.
  */
 
 /** Printed values of an agenda: its stage and doom threshold. */
@@ -48,7 +49,7 @@ export interface AgendaOptions {
 }
 
 /** Card stats for a hand-entered agenda of `set`, with both printed sides. */
-export function agenda({
+function agenda({
   code,
   name,
   set,
@@ -101,7 +102,7 @@ interface ActPrintedValues {
 }
 
 /** Card stats for a hand-entered act of `set`, with both printed sides. */
-export function act({
+function act({
   code,
   name,
   set,
@@ -159,7 +160,7 @@ export interface LocationOptions {
 }
 
 /** Card stats for a hand-entered location of `set`, with both printed sides. */
-export function location({
+function location({
   code,
   name,
   set,
@@ -226,7 +227,7 @@ export interface EnemyOptions {
 }
 
 /** Card stats for a hand-entered enemy, with its front picture (its back is the encounter back). */
-export function enemy({
+function enemy({
   code,
   set,
   traits,
@@ -280,7 +281,7 @@ export interface TreacheryOptions {
 }
 
 /** Card stats for a hand-entered treachery, with its front picture. */
-export function treachery({
+function treachery({
   code,
   name,
   set,
@@ -366,4 +367,35 @@ export function prey(detail: string): Keyword {
 /** The `spawn` keyword with the location it names. */
 export function spawn(detail: string): Keyword {
   return { name: 'spawn', detail };
+}
+
+/** `T` with its encounter set and picture format optional, case by case for a union. */
+type WithSetDefaults<T> = T extends { set: EncounterSetCode }
+  ? Omit<T, 'set' | 'pictures'> & { set?: EncounterSetCode; pictures?: PictureFormat }
+  : never;
+
+/**
+ * The card builders for a scenario's own encounter `set`, whose pictures ArkhamDB has as
+ * `pictures` (PNG when not given): each card takes the set and picture format unless it names others, so a card list
+ * gives only what is printed on its cards (a card of a shared set names that `set`).
+ */
+export function setBuilders(set: EncounterSetCode, pictures?: PictureFormat) {
+  const defaults = pictures === undefined ? { set } : { set, pictures };
+  return {
+    agenda: (options: WithSetDefaults<AgendaOptions>) => agenda({ ...defaults, ...options }),
+    act: (options: WithSetDefaults<ActOptions>) => act({ ...defaults, ...options }),
+    location: (options: WithSetDefaults<LocationOptions>) => location({ ...defaults, ...options }),
+    enemy: (options: WithSetDefaults<EnemyOptions>) => enemy({ ...defaults, ...options }),
+    treachery: (options: WithSetDefaults<TreacheryOptions>) =>
+      treachery({ ...defaults, ...options }),
+  };
+}
+
+/**
+ * The translation key under which a scenario decision's texts live: `scenario.<decision id>`, so
+ * a decision named `queenOfAsh.ashenRebirth` keeps its prompt and options under
+ * `scenario.queenOfAsh.ashenRebirth.*` without spelling the name twice.
+ */
+export function decisionTextKey(id: DecisionId): string {
+  return `scenario.${id}`;
 }
