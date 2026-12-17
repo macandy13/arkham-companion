@@ -212,6 +212,7 @@ export const appTexts = {
       agility: 'agility',
     },
     restricted: {
+      actions: { draw: '{{investigator}} cannot take draw actions this round' },
       cards: {
         play: '{{investigator}} cannot play {{cards}} this round',
         commit: '{{investigator}} cannot commit {{cards}} this round',
