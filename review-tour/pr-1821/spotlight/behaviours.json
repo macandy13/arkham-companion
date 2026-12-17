@@ -1,0 +1,19 @@
+{
+  "head": "a11b6056db988c55624860a3ee40ca545cf07605",
+  "behaviours": [
+    {
+      "texts": [
+        "{{faction}} · Chapter {{n}}"
+      ],
+      "test": "campaign_replacement.spec.ts › the setup preview with Roland Banks replacing Fake Seeker",
+      "tablet": {
+        "before": "before-spotlight-540e112527378919f2b1-e42277d24402785e3ff1-0-6.png",
+        "after": "after-spotlight-540e112527378919f2b1-e42277d24402785e3ff1-0-6.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-540e112527378919f2b1-1d2925b4983e6658c585-0-6.png",
+        "after": "after-spotlight-phone-540e112527378919f2b1-1d2925b4983e6658c585-0-6.png"
+      }
+    }
+  ]
+}
