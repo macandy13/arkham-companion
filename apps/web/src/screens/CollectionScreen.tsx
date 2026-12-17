@@ -20,7 +20,12 @@ export function CollectionScreen({
 }) {
   const { t } = useTranslation();
   const [settings, update] = useSettings();
-  useAppBar({ title: t('settings.collection'), subtitle: t('settings.title'), up: '/settings' });
+  useAppBar({
+    title: t('settings.collection'),
+    subtitle: t('settings.title'),
+    up: '/settings',
+    returns: true,
+  });
 
   function togglePack(code: string, owned: boolean) {
     const others = settings.ownedPacks.filter((c) => c !== code);

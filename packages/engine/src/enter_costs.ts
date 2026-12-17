@@ -1,6 +1,6 @@
 import { cardStats, resolveValue, type EngineContext } from './cards';
 import type { ClueSpend } from './commands';
-import type { InvestigatorChanged } from './events';
+import type { TokensChanged } from './events';
 import { cluesHeldByGroup, defaultCluePayments, groupCluePayments } from './investigators';
 import { CommandRejected } from './rejection';
 import type { CardInstance, GameState, Investigator } from './state';
@@ -31,7 +31,7 @@ export function enterCostPayment(
   investigator: Investigator,
   location: CardInstance,
   spend: readonly ClueSpend[] | undefined,
-): InvestigatorChanged[] {
+): TokensChanged[] {
   const required = enterCost(ctx, state, location);
   if (required === undefined) {
     if (spend !== undefined) throw new CommandRejected({ code: 'noGroupCost' });

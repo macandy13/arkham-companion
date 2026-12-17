@@ -20,9 +20,10 @@ export interface DrawnCard {
 
 /**
  * The encounter cards `events` (one step's) drew or moved out of the `resolving` zone, in the
- * order they were drawn, each read where it is now on `board`. A card still resolving is left out:
- * the decision dialog shows it until its revelation is answered, and that step then lists it, for
- * the investigator the board before the step (`before`) had it resolving for.
+ * order they were drawn, each read where it is now on `board`. A card the players see in a dialog
+ * is left out (MI.2b): one still resolving, which the decision dialog shows until its revelation is
+ * answered, and the one the board before the step (`before`) had resolving, whose dialog the step
+ * answered, so the slip never tells a card twice.
  */
 export function drawnCards(
   before: BoardView,
@@ -30,8 +31,7 @@ export function drawnCards(
   events: readonly Event[],
 ): DrawnCard[] {
   const drawnFor = new Map<InstanceId, InvestigatorId>();
-  const { resolving } = before;
-  if (resolving?.drawnBy !== undefined) drawnFor.set(resolving.id, resolving.drawnBy);
+  const answered = before.resolving?.id;
   const cards = unique(
     events.flatMap((event) => {
       if (event.type === 'EncounterCardDrawn') {
@@ -43,7 +43,7 @@ export function drawnCards(
   );
   return cards.flatMap((id): DrawnCard[] => {
     const place = board.placeOf(id);
-    if (place.kind === 'resolving') return [];
+    if (place.kind === 'resolving' || id === answered) return [];
     const investigator = drawnFor.get(id);
     return [
       {

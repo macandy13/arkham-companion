@@ -1,4 +1,5 @@
 import { assertNever } from '@arkham/util';
+import { groupNotices } from '../change_notices';
 import type { InterludeId, ScenarioId } from '../ids';
 import type { CampaignEvent } from './campaign_events';
 import { sameOutcome, type ScenarioOutcome } from './campaign_log';
@@ -52,19 +53,7 @@ export interface CausedCampaignEvents {
  * group by kind.
  */
 export function campaignNotices({ events, causes }: CausedCampaignEvents): CampaignNotice[] {
-  const notices: CampaignNotice[] = [];
-  events.forEach((event, index) => {
-    const cause = causes[index];
-    const kind = campaignNoticeKindOf(event);
-    if (cause === undefined || cause.kind === 'player' || kind === undefined) return;
-    const last = notices.at(-1);
-    if (last && last.kind === kind && sameCause(last.cause, cause)) {
-      notices[notices.length - 1] = { ...last, events: [...last.events, event] };
-    } else {
-      notices.push({ kind, cause, events: [event] });
-    }
-  });
-  return notices;
+  return groupNotices(events, causes, campaignNoticeKindOf, sameCause);
 }
 
 function sameCause(a: CampaignNotice['cause'], b: CampaignNotice['cause']): boolean {

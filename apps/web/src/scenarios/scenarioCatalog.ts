@@ -23,6 +23,8 @@ export interface ScenarioEntry {
   nameKey: string;
   definition: ScenarioDefinition;
   cards: CardDb;
+  /** The packs holding its own cards when they are not its campaign's (`PlayableScenario.packCodes`). */
+  packCodes?: readonly string[];
 }
 
 /** A campaign the wizard can start; it begins with the first scenario of `definition`. */
@@ -49,11 +51,12 @@ export interface CampaignEntry {
  * only reads this list.
  */
 export const scenarioCatalog: readonly ScenarioEntry[] = SCENARIOS.map(
-  ({ definition, cards, textKey }) => ({
+  ({ definition, cards, textKey, packCodes }) => ({
     id: definition.id,
     nameKey: `scenarios.${textKey}`,
     definition,
     cards: withPlayerCards(cards),
+    ...(packCodes === undefined ? {} : { packCodes }),
   }),
 );
 

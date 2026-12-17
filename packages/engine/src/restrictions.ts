@@ -29,12 +29,14 @@ export const LOCATION_RESTRICTIONS = ['moveInto', 'investigate'] as const;
  * (`InvestigatorRestriction`), in the order `Forbidden` lists them: The Masked Hunter's "you
  * cannot discover or spend clues" is `clues: discover, spend`, Dissonant Voices' "You cannot play
  * assets or events" `cards: play`, Languor's "you cannot play or commit cards of that type"
- * `cards: play, commit`. A new "cannot" (healing horror, gaining resources) adds its
- * verb, or its noun and verbs, here and a check in the handler that does it.
+ * `cards: play, commit`, the Guest Hall's "cannot take draw actions" `actions: draw` (the basic
+ * action only; a card effect still draws). A new "cannot" (healing horror, gaining resources)
+ * adds its verb, or its noun and verbs, here and a check in the handler that does it.
  */
 const RESTRICTED_VERBS = {
   clues: ['discover', 'spend'],
   cards: ['play', 'commit'],
+  actions: ['draw'],
 } as const;
 
 /** The verbs a restriction can forbid for each noun (`RESTRICTED_VERBS`). */
@@ -81,7 +83,7 @@ export interface EnemyLocationRestriction {
  * What a constant "cannot" ability forbids an enemy (`EnemyCardRestriction.cannot`):
  * - `ready`: it stays exhausted ("it cannot ready", Handcuffs).
  * - `placeDoom`: no doom is placed on it ("doom cannot be placed on it", Handcuffs).
- * - `damaged`: no damage is dealt to it ("cannot be damaged", A Gathering).
+ * - `damaged`: no damage is dealt or moved onto it ("cannot be damaged", A Gathering).
  * - `move`: it stays where it is ("cannot move", Elokoss): it takes no hunter step, a card effect
  *   leaves it in place, and an investigator it is engaged with moves away without it
  *   (`isClosedToEnemy`).
@@ -145,13 +147,14 @@ export interface PlayerCardFilter {
  */
 export type InvestigatorRestriction =
   | { cannot: readonly RestrictedVerbs['clues'][]; what: 'clues' }
-  | { cannot: readonly RestrictedVerbs['cards'][]; what: 'cards'; cards?: PlayerCardFilter };
+  | { cannot: readonly RestrictedVerbs['cards'][]; what: 'cards'; cards?: PlayerCardFilter }
+  | { cannot: readonly RestrictedVerbs['actions'][]; what: 'actions' };
 
 /**
- * A "cannot" about an investigator on a card, binding those `who` names: The Masked Hunter's is
- * `who: 'threatArea'`, so it binds the investigator it is engaged with.
+ * A "cannot" about an investigator on a card, binding those `of` names: The Masked Hunter's is
+ * `of: 'threatArea'`, so it binds the investigator it is engaged with.
  */
-export type InvestigatorCardRestriction = InvestigatorRestriction & { who: InvestigatorScope };
+export type InvestigatorCardRestriction = InvestigatorRestriction & { of: InvestigatorScope };
 
 /**
  * A "cannot" an effect gives one investigator until the round ends (`RestrictInvestigator`):
@@ -194,6 +197,7 @@ export function isRestricted(
     activeRestrictions(ctx, state, source).some(
       (restriction) =>
         'of' in restriction &&
+        !('what' in restriction) &&
         restriction.cannot === cannot &&
         namesCard(ctx, state, source, restriction.of, location),
     ),
@@ -274,6 +278,7 @@ export function hostRestrictions(
   return activeRestrictions(ctx, state, attached).filter(
     (restriction): restriction is HostRestriction =>
       'of' in restriction &&
+      !('what' in restriction) &&
       restriction.of === 'host' &&
       !(
         isEnemyCardRestriction(restriction) &&
@@ -320,9 +325,9 @@ export function isRestrictedFor<N extends RestrictedNoun>(
     cardsInPlay(state).some((source) =>
       activeRestrictions(ctx, state, source).some(
         (restriction) =>
-          'who' in restriction &&
+          'what' in restriction &&
           forbids(restriction) &&
-          binds(state, source, restriction.who, investigator),
+          binds(state, source, restriction.of, investigator),
       ),
     ) || lastingRestrictionsOf(state, investigator).some((restriction) => forbids(restriction))
   );
@@ -350,6 +355,7 @@ export function forbiddenFor(
   const byNoun: { [N in RestrictedNoun]: RestrictedVerbs[N][] } = {
     clues: verbs('clues'),
     cards: verbs('cards'),
+    actions: verbs('actions'),
   };
   return withoutEmptyLists(byNoun);
 }

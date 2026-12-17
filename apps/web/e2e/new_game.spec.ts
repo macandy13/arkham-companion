@@ -8,12 +8,12 @@ test('start a new game', async ({ page }) => {
   await test.step('Choose a quick game', async () => {
     await page.goto('/#/new');
     await expect(page.getByRole('heading', { level: 1, name: 'New game' })).toBeVisible();
-    await page.getByRole('link', { name: 'Quick game' }).click();
+    await page.getByRole('link', { name: 'One scenario', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Scenario' })).toBeVisible();
   });
 
   await test.step('Choose the scenario', async () => {
-    await page.getByRole('radio', { name: 'The Gathering' }).check();
+    await page.getByRole('radio', { name: 'The Gathering', exact: true }).check();
     await page.getByRole('button', { name: 'Next: Setup' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Setup' })).toBeVisible();
   });

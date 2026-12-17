@@ -53,6 +53,7 @@ import {
   whenRevealed,
   youMustEither,
   type AddMapStep,
+  type CardCode,
   type CardDb,
   type CardStats,
   resignAction,
@@ -151,6 +152,70 @@ export const theGatheringHouse: AddMapStep = {
 };
 
 /**
+ * Agenda 3, "They're Getting Out!", for the house whose Hallway is `hallway` and whose first act is
+ * `firstAct`: its text names the Hallway, and the Return to box swaps in a Hallway and an act 1 of
+ * its own (Return to the Gathering), so each scenario builds it with its own.
+ */
+export function theyreGettingOut(hallway: CardCode, firstAct: CardCode): CardStats {
+  return build.agenda({
+    code: codes.theyreGettingOut,
+    name: "They're Getting Out!",
+    stage: 3,
+    doom: 10,
+    // Before act 3 the investigators are trapped; at act 3 nobody is left, so the scenario ends
+    // without a resolution, and the resolution proposal carries the card's physical trauma.
+    abilities: [
+      atEndOfPhase(
+        'enemy',
+        moveEnemyTowards(
+          eachEnemy({ trait: trait('Ghoul'), unengaged: true }),
+          onlyCopy(codes.parlor),
+        ),
+      ),
+      forEachEnemy(
+        { trait: trait('Ghoul'), at: [onlyCopy(hallway), onlyCopy(codes.parlor)] },
+        atEndOfRound(placeDoomOnSelf(1)),
+      ),
+      duringAct(
+        [firstAct, codes.theBarrier],
+        whenAdvanced(endScenario(GATHERING_RESOLUTIONS.trapped)),
+      ),
+      duringAct(
+        [codes.whatHaveYouDone],
+        whenAdvanced(defeatEachInvestigator({ trauma: 'physical' })),
+      ),
+    ],
+  });
+}
+
+/**
+ * Act 2, "The Barrier", for the house whose Hallway is `hallway`, built per scenario like
+ * `theyreGettingOut`.
+ */
+export function theBarrier(hallway: CardCode): CardStats {
+  return build.act({
+    code: codes.theBarrier,
+    name: 'The Barrier',
+    stage: 2,
+    // Objective: no spend during a turn; the investigators in the Hallway are asked as the round
+    // ends. The Parlor has been in play, unrevealed, since act 1 put the house into play.
+    advance: {
+      kind: 'spendCluesAtRoundEnd',
+      decision: THE_BARRIER_DECISION,
+      clues: perInvestigator(3),
+      location: hallway,
+    },
+    abilities: [
+      whenAdvanced(
+        revealLocation(onlyCopy(codes.parlor)),
+        move(setAsideCopy(codes.litaChantler), atLocation(onlyCopy(codes.parlor))),
+        spawnEnemyAt(onlyCopy(codes.ghoulPriest), onlyCopy(hallway)),
+      ),
+    ],
+  });
+}
+
+/**
  * Hand-entered card data for The Gathering, keyed by the real ArkhamDB codes
  * so it lines up with the cached card data later. Only names, codes, numbers,
  * traits, keywords and abilities (revelation test skills and difficulties
@@ -194,35 +259,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  build.agenda({
-    code: codes.theyreGettingOut,
-    name: "They're Getting Out!",
-    stage: 3,
-    doom: 10,
-    // Before act 3 the investigators are trapped; at act 3 nobody is left, so the scenario ends
-    // without a resolution, and the resolution proposal carries the card's physical trauma.
-    abilities: [
-      atEndOfPhase(
-        'enemy',
-        moveEnemyTowards(
-          eachEnemy({ trait: trait('Ghoul'), unengaged: true }),
-          onlyCopy(codes.parlor),
-        ),
-      ),
-      forEachEnemy(
-        { trait: trait('Ghoul'), at: [onlyCopy(codes.hallway), onlyCopy(codes.parlor)] },
-        atEndOfRound(placeDoomOnSelf(1)),
-      ),
-      duringAct(
-        [codes.trapped, codes.theBarrier],
-        whenAdvanced(endScenario(GATHERING_RESOLUTIONS.trapped)),
-      ),
-      duringAct(
-        [codes.whatHaveYouDone],
-        whenAdvanced(defeatEachInvestigator({ trauma: 'physical' })),
-      ),
-    ],
-  }),
+  theyreGettingOut(codes.hallway, codes.trapped),
   build.act({
     code: codes.trapped,
     name: 'Trapped',
@@ -238,26 +275,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  build.act({
-    code: codes.theBarrier,
-    name: 'The Barrier',
-    stage: 2,
-    // Objective: no spend during a turn; the investigators in the Hallway are asked as the round
-    // ends. The Parlor has been in play, unrevealed, since act 1 put the house into play.
-    advance: {
-      kind: 'spendCluesAtRoundEnd',
-      decision: THE_BARRIER_DECISION,
-      clues: perInvestigator(3),
-      location: codes.hallway,
-    },
-    abilities: [
-      whenAdvanced(
-        revealLocation(onlyCopy(codes.parlor)),
-        move(setAsideCopy(codes.litaChantler), atLocation(onlyCopy(codes.parlor))),
-        spawnEnemyAt(onlyCopy(codes.ghoulPriest), onlyCopy(codes.hallway)),
-      ),
-    ],
-  }),
+  theBarrier(codes.hallway),
   build.act({
     code: codes.whatHaveYouDone,
     name: 'What Have You Done?',
@@ -461,7 +479,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     quantity: 2,
     abilities: [whenRevealed(putIntoThreatArea()), atEndOfRound(discardSelf())],
     restrictions: [
-      { cannot: ['play'], what: 'cards', who: 'threatArea', cards: { types: ['asset', 'event'] } },
+      { cannot: ['play'], what: 'cards', of: 'threatArea', cards: { types: ['asset', 'event'] } },
     ],
   }),
   build.treachery({

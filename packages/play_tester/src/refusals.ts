@@ -24,7 +24,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   investigatorNotAtLocation: 'expected',
   notEnoughClues: 'expected',
   wrongClueTotal: 'expected',
-  negativeInvestigatorStat: 'expected',
+  tooFewTokens: 'expected',
   changesNothing: 'expected',
   scenarioEnded: 'expected',
   resolutionRequired: 'expected',
@@ -88,7 +88,6 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   invalidStartingTokens: 'never',
   // Cards the engine itself moves: a refusal means a rule sent a wrong command.
   cardAlreadyInPlay: 'never',
-  tokenNotOnInvestigators: 'never',
   invalidTokenMove: 'never',
   cardNotInZone: 'never',
   hostingCycle: 'never',

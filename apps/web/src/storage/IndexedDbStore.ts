@@ -1,10 +1,9 @@
-import Dexie, { type EntityTable } from 'dexie';
+import Dexie, { type EntityTable, type Table } from 'dexie';
 import {
   STATE_VERSION,
   campaign,
   campaignId as toCampaignId,
   gameId as toGameId,
-  undoLastGroup,
   replay,
   type CampaignEvent,
   type CampaignId,
@@ -33,6 +32,9 @@ import {
 } from '@arkham/engine';
 import type { CardCatalog, CardDef } from '@arkham/carddata';
 import { withoutValue } from '@arkham/util';
+import { EventLogTables } from './eventLog';
+
+export { SeqConflictError } from './eventLog';
 
 /** A fresh UUID for a created, duplicated or imported game. */
 function newGameId(): GameId {
@@ -109,26 +111,14 @@ interface CatalogRow {
   catalog: CardCatalog;
 }
 
-/** Thrown by `appendEvents`/`appendCampaignEvents` when `expectedSeq` doesn't match the stored log. */
-export class SeqConflictError extends Error {
-  constructor(
-    readonly logId: GameId | CampaignId,
-    readonly expectedSeq: number,
-    readonly actualSeq: number,
-  ) {
-    super(`Log ${logId}: expected last seq ${expectedSeq}, found ${actualSeq}`);
-    this.name = 'SeqConflictError';
-  }
-}
-
 /** Dexie schema (architecture "Persistence"). Bump `version()` and add `upgrade` when it changes. */
 class ArkhamDb extends Dexie {
-  campaigns!: EntityTable<CampaignRow, 'campaignId'>;
-  games!: EntityTable<GameRow, 'gameId'>;
+  campaigns!: Table<CampaignRow, CampaignId>;
+  games!: Table<GameRow, GameId>;
   /** Append-only campaign event log, primary key `[campaignId+seq]`. */
-  campaignEvents!: EntityTable<StoredCampaignEvent, 'seq'>;
+  campaignEvents!: Table<StoredCampaignEvent, [CampaignId, number]>;
   /** Append-only event log, primary key `[gameId+seq]`. */
-  events!: EntityTable<StoredEvent, 'seq'>;
+  events!: Table<StoredEvent, [GameId, number]>;
   /** At most one snapshot per game. */
   snapshots!: EntityTable<Snapshot, 'gameId'>;
   cards!: EntityTable<CardRow, 'key'>;
@@ -162,9 +152,35 @@ const SNAPSHOT_INTERVAL = 50;
  */
 export class IndexedDbStore implements GameStore {
   private readonly db: ArkhamDb;
+  /** The games' rows and events. */
+  private readonly games: EventLogTables<
+    'gameId',
+    GameId,
+    GameRow,
+    StoredEvent,
+    Event,
+    ChangeCause
+  >;
+  /** The campaigns' rows and events. */
+  private readonly campaigns: EventLogTables<
+    'campaignId',
+    CampaignId,
+    CampaignRow,
+    StoredCampaignEvent,
+    CampaignEvent,
+    CampaignChangeCause
+  >;
 
   constructor(dbName = 'arkham-companion') {
     this.db = new ArkhamDb(dbName);
+    this.games = new EventLogTables(this.db, 'gameId', 'game', this.db.games, this.db.events);
+    this.campaigns = new EventLogTables(
+      this.db,
+      'campaignId',
+      'campaign',
+      this.db.campaigns,
+      this.db.campaignEvents,
+    );
   }
 
   async createGame(init: NewGame = {}): Promise<GameId> {
@@ -189,32 +205,7 @@ export class IndexedDbStore implements GameStore {
     commandId: string = crypto.randomUUID(),
     causes: readonly (ChangeCause | undefined)[] = [],
   ): Promise<StoredEvent[]> {
-    return this.db.transaction('rw', this.db.games, this.db.events, this.db.snapshots, async () => {
-      const game = await this.db.games.get(gameId);
-      if (!game) throw new Error(`Unknown game ${gameId}`);
-      if (expectedSeq !== undefined && expectedSeq !== game.lastSeq) {
-        throw new SeqConflictError(gameId, expectedSeq, game.lastSeq);
-      }
-      if (events.length === 0) return [];
-      const timestamp = Date.now();
-      const stored = events.map((event, i): StoredEvent => {
-        const cause = causes[i];
-        return {
-          gameId,
-          seq: game.lastSeq + i + 1,
-          timestamp,
-          commandId,
-          event,
-          ...(cause === undefined ? {} : { cause }),
-        };
-      });
-      await this.db.events.bulkAdd(stored);
-      await this.db.games.update(gameId, {
-        lastSeq: game.lastSeq + stored.length,
-        updatedAt: timestamp,
-      });
-      return stored;
-    });
+    return this.games.append(gameId, events, expectedSeq, commandId, causes);
   }
 
   async loadGame(gameId: GameId): Promise<LoadedGame | undefined> {
@@ -244,28 +235,14 @@ export class IndexedDbStore implements GameStore {
 
   async undoLast(gameId: GameId, expectedSeq?: number): Promise<LoadedGame | undefined> {
     await this.db.transaction('rw', this.db.games, this.db.events, this.db.snapshots, async () => {
-      const game = await this.db.games.get(gameId);
-      if (!game) return;
-      if (expectedSeq !== undefined && expectedSeq !== game.lastSeq) {
-        throw new SeqConflictError(gameId, expectedSeq, game.lastSeq);
-      }
-      const log = await this.loadEvents(gameId);
-      const { kept, removed } = undoLastGroup(log);
-      const [undone] = removed;
-      if (undone === undefined) return;
-      await this.db.events.bulkDelete(removed.map((e) => [gameId, e.seq] as unknown as number));
-      const lastSeq = kept.at(-1)?.seq ?? 0;
+      const undo = await this.games.undoLast(gameId, expectedSeq);
+      if (undo === undefined) return;
       // Played again after a reload, the next step gets the undone step's id back, and the
       // players haven't read its notices.
-      const readNotices = withoutValue(game.readNotices ?? {}, undone.commandId);
-      await this.db.games.update(gameId, {
-        lastSeq,
-        updatedAt: Date.now(),
-        readNotices,
-        progress: undefined,
-      });
+      const readNotices = withoutValue(undo.row.readNotices ?? {}, undo.undone.commandId);
+      await this.games.update(gameId, { readNotices, progress: undefined });
       const snapshot = await this.db.snapshots.get(gameId);
-      if (snapshot && snapshot.seq > lastSeq) await this.db.snapshots.delete(gameId);
+      if (snapshot && snapshot.seq > undo.lastSeq) await this.db.snapshots.delete(gameId);
     });
     return this.loadGame(gameId);
   }
@@ -278,22 +255,35 @@ export class IndexedDbStore implements GameStore {
       rows.map(async (row) =>
         hasCurrentProgress(row)
           ? toSummary(row, row.progress)
-          : (await this.loadGame(row.gameId))?.summary,
+          : (await this.readable(row.gameId, () => this.loadGame(row.gameId)))?.summary,
       ),
     );
     return listed.flatMap((summary) => (summary ? [summary] : []));
   }
 
-  async renameGame(gameId: GameId, title: string): Promise<void> {
-    if ((await this.db.games.update(gameId, { title })) === 0) {
-      throw new Error(`Unknown game ${gameId}`);
+  /**
+   * What `load` reads, or `undefined` with a warning when its log can't be replayed: one saved
+   * by a newer build of the app (the PR previews share the live app's storage) or by an older
+   * save format, which must not keep the other games and campaigns from their list.
+   */
+  private async readable<T>(
+    id: GameId | CampaignId,
+    load: () => Promise<T>,
+  ): Promise<T | undefined> {
+    try {
+      return await load();
+    } catch (error) {
+      console.warn(`Leaving out ${id}, whose log this app cannot replay.`, error);
+      return undefined;
     }
   }
 
+  async renameGame(gameId: GameId, title: string): Promise<void> {
+    await this.games.update(gameId, { title });
+  }
+
   async setGameReliance(gameId: GameId, reliance: Reliance): Promise<void> {
-    if ((await this.db.games.update(gameId, { reliance })) === 0) {
-      throw new Error(`Unknown game ${gameId}`);
-    }
+    await this.games.update(gameId, { reliance });
   }
 
   async loadReadNotices(gameId: GameId): Promise<ReadNotices> {
@@ -330,12 +320,8 @@ export class IndexedDbStore implements GameStore {
 
   async deleteGame(gameId: GameId): Promise<void> {
     await this.db.transaction('rw', this.db.games, this.db.events, this.db.snapshots, async () => {
-      await this.db.events
-        .where('[gameId+seq]')
-        .between([gameId, Dexie.minKey], [gameId, Dexie.maxKey])
-        .delete();
       await this.db.snapshots.delete(gameId);
-      await this.db.games.delete(gameId);
+      await this.games.delete(gameId);
     });
   }
 
@@ -347,23 +333,22 @@ export class IndexedDbStore implements GameStore {
     const gameId = newGameId();
     const now = Date.now();
     await this.db.transaction('rw', this.db.games, this.db.events, async () => {
-      await this.db.games.add({
-        gameId,
-        title: game.title,
-        createdAt: game.events[0]?.timestamp ?? now,
-        updatedAt: game.events.at(-1)?.timestamp ?? now,
-        lastSeq: game.events.length,
-      });
-      await this.db.events.bulkAdd(game.events.map((e, i) => ({ gameId, seq: i + 1, ...e })));
+      await this.games.addWithEvents(
+        {
+          gameId,
+          title: game.title,
+          createdAt: game.events[0]?.timestamp ?? now,
+          updatedAt: game.events.at(-1)?.timestamp ?? now,
+          lastSeq: game.events.length,
+        },
+        game.events,
+      );
     });
     return gameId;
   }
 
   async loadEvents(gameId: GameId, afterSeq = 0): Promise<StoredEvent[]> {
-    return this.db.events
-      .where('[gameId+seq]')
-      .between([gameId, afterSeq], [gameId, Dexie.maxKey], false, true)
-      .toArray();
+    return this.games.eventsOf(gameId, afterSeq);
   }
 
   async createCampaign(init: NewCampaign = {}): Promise<CampaignId> {
@@ -381,15 +366,11 @@ export class IndexedDbStore implements GameStore {
   }
 
   async setCampaignReliance(campaignId: CampaignId, reliance: Reliance): Promise<void> {
-    if ((await this.db.campaigns.update(campaignId, { reliance })) === 0) {
-      throw new Error(`Unknown campaign ${campaignId}`);
-    }
+    await this.campaigns.update(campaignId, { reliance });
   }
 
   async renameCampaign(campaignId: CampaignId, title: string): Promise<void> {
-    if ((await this.db.campaigns.update(campaignId, { title })) === 0) {
-      throw new Error(`Unknown campaign ${campaignId}`);
-    }
+    await this.campaigns.update(campaignId, { title });
   }
 
   async deleteCampaign(campaignId: CampaignId): Promise<void> {
@@ -404,11 +385,7 @@ export class IndexedDbStore implements GameStore {
       // Games carry no index on their campaign; a device holds few enough to scan.
       const games = await this.db.games.filter((game) => game.campaignId === campaignId).toArray();
       for (const { gameId } of games) await this.deleteGame(gameId);
-      await this.db.campaignEvents
-        .where('[campaignId+seq]')
-        .between([campaignId, Dexie.minKey], [campaignId, Dexie.maxKey])
-        .delete();
-      await this.db.campaigns.delete(campaignId);
+      await this.campaigns.delete(campaignId);
     });
   }
 
@@ -417,19 +394,17 @@ export class IndexedDbStore implements GameStore {
     const now = Date.now();
     const tables = [this.db.campaigns, this.db.campaignEvents, this.db.games, this.db.events];
     await this.db.transaction('rw', tables, async () => {
-      await this.db.campaigns.add({
-        campaignId,
-        title: imported.title,
-        ...(imported.reliance === undefined ? {} : { reliance: imported.reliance }),
-        createdAt: imported.events[0]?.timestamp ?? now,
-        updatedAt: imported.events.at(-1)?.timestamp ?? now,
-        lastSeq: imported.events.length,
-      });
-      await this.db.campaignEvents.bulkAdd(
-        imported.events.map((e, i) => ({
-          ...e,
+      await this.campaigns.addWithEvents(
+        {
           campaignId,
-          seq: i + 1,
+          title: imported.title,
+          ...(imported.reliance === undefined ? {} : { reliance: imported.reliance }),
+          createdAt: imported.events[0]?.timestamp ?? now,
+          updatedAt: imported.events.at(-1)?.timestamp ?? now,
+          lastSeq: imported.events.length,
+        },
+        imported.events.map((e) => ({
+          ...e,
           event: campaign.moveCampaignEvent(e.event, campaignId),
         })),
       );
@@ -454,32 +429,7 @@ export class IndexedDbStore implements GameStore {
     commandId: string = crypto.randomUUID(),
     causes: readonly (CampaignChangeCause | undefined)[] = [],
   ): Promise<StoredCampaignEvent[]> {
-    return this.db.transaction('rw', this.db.campaigns, this.db.campaignEvents, async () => {
-      const row = await this.db.campaigns.get(campaignId);
-      if (!row) throw new Error(`Unknown campaign ${campaignId}`);
-      if (expectedSeq !== undefined && expectedSeq !== row.lastSeq) {
-        throw new SeqConflictError(campaignId, expectedSeq, row.lastSeq);
-      }
-      if (events.length === 0) return [];
-      const timestamp = Date.now();
-      const stored = events.map((event, i): StoredCampaignEvent => {
-        const cause = causes[i];
-        return {
-          campaignId,
-          seq: row.lastSeq + i + 1,
-          timestamp,
-          commandId,
-          event,
-          ...(cause === undefined ? {} : { cause }),
-        };
-      });
-      await this.db.campaignEvents.bulkAdd(stored);
-      await this.db.campaigns.update(campaignId, {
-        lastSeq: row.lastSeq + stored.length,
-        updatedAt: timestamp,
-      });
-      return stored;
-    });
+    return this.campaigns.append(campaignId, events, expectedSeq, commandId, causes);
   }
 
   async loadCampaign(campaignId: CampaignId): Promise<LoadedCampaign | undefined> {
@@ -495,36 +445,22 @@ export class IndexedDbStore implements GameStore {
     campaignId: CampaignId,
     expectedSeq?: number,
   ): Promise<LoadedCampaign | undefined> {
-    await this.db.transaction('rw', this.db.campaigns, this.db.campaignEvents, async () => {
-      const row = await this.db.campaigns.get(campaignId);
-      if (!row) return;
-      if (expectedSeq !== undefined && expectedSeq !== row.lastSeq) {
-        throw new SeqConflictError(campaignId, expectedSeq, row.lastSeq);
-      }
-      const { kept, removed } = undoLastGroup(await this.loadCampaignEvents(campaignId));
-      if (removed.length === 0) return;
-      await this.db.campaignEvents.bulkDelete(
-        removed.map((e) => [campaignId, e.seq] as unknown as number),
-      );
-      await this.db.campaigns.update(campaignId, {
-        lastSeq: kept.at(-1)?.seq ?? 0,
-        updatedAt: Date.now(),
-      });
-    });
+    await this.db.transaction('rw', this.db.campaigns, this.db.campaignEvents, () =>
+      this.campaigns.undoLast(campaignId, expectedSeq),
+    );
     return this.loadCampaign(campaignId);
   }
 
   async listCampaigns(): Promise<CampaignSummary[]> {
     const rows = await this.db.campaigns.orderBy('updatedAt').reverse().toArray();
-    const loaded = await Promise.all(rows.map((row) => this.loadCampaign(row.campaignId)));
+    const loaded = await Promise.all(
+      rows.map((row) => this.readable(row.campaignId, () => this.loadCampaign(row.campaignId))),
+    );
     return loaded.flatMap((loadedCampaign) => (loadedCampaign ? [loadedCampaign.summary] : []));
   }
 
   async loadCampaignEvents(campaignId: CampaignId): Promise<StoredCampaignEvent[]> {
-    return this.db.campaignEvents
-      .where('[campaignId+seq]')
-      .between([campaignId, Dexie.minKey], [campaignId, Dexie.maxKey])
-      .toArray();
+    return this.campaigns.eventsOf(campaignId);
   }
 
   /** Replaces the cached cards of one language/pack (output of `pnpm carddata:fetch`). */
