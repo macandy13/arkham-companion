@@ -268,13 +268,12 @@ describe('trigger bus', () => {
       .withConnection(hall, cellar)
       .withInvestigator(alice, { locationId: hall });
 
-    it('runs the abilities of a card turned face up', () => {
+    it('runs the abilities of a card turned face up by a card effect, naming no investigator', () => {
       const { context, state: started } = revealTable.start();
 
       const { state } = execute(context, started, { type: 'RevealLocation', locationId: cellar });
 
       expect(state.cards[instanceId('dooming_agenda')]?.tokens.doom).toBe(1);
-      // Revealed by a card effect, not by a move: no investigator takes the horror.
       expect(tokensOf(state, alice).horror).toBe(0);
     });
 
