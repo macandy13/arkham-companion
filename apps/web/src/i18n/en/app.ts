@@ -943,6 +943,7 @@ export const appTexts = {
         damaged: 'Can’t be damaged',
         move: 'Can’t move',
         attackOfOpportunity: 'Makes no attacks of opportunity',
+        moreThan1DamagePerAttack: 'Takes at most 1 damage from each attack',
       },
     },
   },
