@@ -1,20 +1,13 @@
 import { expect, test } from '../fixtures/test';
 import { stepInvestigatorCounter } from '../fixtures/counter_bubble';
+import { startCampaign } from '../fixtures/wizard';
 
 // Corner cases of the campaign log,
 // checked by what the page holds, without a picture (coding guidelines §3).
 test.use({ endPicture: false });
 
 test('the chaos bag on the log of a campaign just started, its tokens drawn', async ({ page }) => {
-  await page.goto('/#/new');
-  await page.getByRole('link', { name: 'New campaign' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: /Fake Seeker/ }).click();
-  await page.getByRole('button', { name: 'Select', exact: true }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Start game' }).click();
-  await expect(page).toHaveURL(/#\/game\/.+/);
+  await startCampaign(page);
 
   await page.goto('/#/');
   await page.getByRole('button', { name: /^More for / }).click();
@@ -26,14 +19,7 @@ test('the chaos bag on the log of a campaign just started, its tokens drawn', as
 });
 
 test('the log right after that resolution was written', async ({ page }) => {
-  await page.goto('/#/new');
-  await page.getByRole('link', { name: 'New campaign' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: /Fake Seeker/ }).click();
-  await page.getByRole('button', { name: 'Select', exact: true }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Start game' }).click();
+  await startCampaign(page);
   await expect(page.getByRole('region', { name: 'Fake Seeker' })).toBeVisible();
   await stepInvestigatorCounter(page, 'Fake Seeker', 'sanity', 'Take horror', 8);
   const dialog = page.locator('#resolution');

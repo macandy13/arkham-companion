@@ -1,19 +1,12 @@
 import { expect, test } from '../fixtures/test';
 import { stepInvestigatorCounter } from '../fixtures/counter_bubble';
+import { startCampaign } from '../fixtures/wizard';
 
 // Situations on the campaign log, each photographed as it ends; corner cases are in
 // `e2e/states/` (coding guidelines §3).
 
 test('the log of a campaign just started', async ({ page }) => {
-  await page.goto('/#/new');
-  await page.getByRole('link', { name: 'New campaign' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: /Fake Seeker/ }).click();
-  await page.getByRole('button', { name: 'Select', exact: true }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Start game' }).click();
-  await expect(page).toHaveURL(/#\/game\/.+/);
+  await startCampaign(page);
 
   await page.goto('/#/');
   await page.getByRole('button', { name: /^More for / }).click();
@@ -23,14 +16,7 @@ test('the log of a campaign just started', async ({ page }) => {
 });
 
 test('the resolution of a game its only investigator lost to horror', async ({ page }) => {
-  await page.goto('/#/new');
-  await page.getByRole('link', { name: 'New campaign' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: /Fake Seeker/ }).click();
-  await page.getByRole('button', { name: 'Select', exact: true }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Start game' }).click();
+  await startCampaign(page);
   await expect(page.getByRole('region', { name: 'Fake Seeker' })).toBeVisible();
   await stepInvestigatorCounter(page, 'Fake Seeker', 'sanity', 'Take horror', 8);
 
@@ -38,14 +24,7 @@ test('the resolution of a game its only investigator lost to horror', async ({ p
 });
 
 test('the setup preview of The Midnight Masks', async ({ page }) => {
-  await page.goto('/#/new');
-  await page.getByRole('link', { name: 'New campaign' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: /Fake Seeker/ }).click();
-  await page.getByRole('button', { name: 'Select', exact: true }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Start game' }).click();
+  await startCampaign(page);
   await expect(page.getByRole('region', { name: 'Fake Seeker' })).toBeVisible();
   await stepInvestigatorCounter(page, 'Fake Seeker', 'sanity', 'Take horror', 8);
   const dialog = page.locator('#resolution');
@@ -65,14 +44,7 @@ test('the campaign log on the scenario card, with a recorded line and a Supplies
   page,
   isMobile,
 }) => {
-  await page.goto('/#/new');
-  await page.getByRole('link', { name: 'New campaign' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: /Fake Seeker/ }).click();
-  await page.getByRole('button', { name: 'Select', exact: true }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Start game' }).click();
+  await startCampaign(page);
   const scenario = page.getByRole('region', { name: 'Scenario' });
   // The phone's compact header opens its detail view on a tap first, where the card takes taps.
   if (isMobile) await scenario.click();

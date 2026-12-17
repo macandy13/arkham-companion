@@ -29,3 +29,21 @@ export async function seatQuickGame(page: Page, investigators: readonly string[]
   await page.getByRole('button', { name: 'Start game' }).click();
   await expect(page).toHaveURL(/#\/game\/.+/);
 }
+
+/**
+ * Starts a campaign from the `/new` landing page with the wizard's defaults (Night of the Zealot,
+ * Standard) and `investigator` alone, and ends on its first game's route. Flows that only need "a
+ * started campaign" use it; the campaign wizard's own journey is spelled out in `new_game.spec.ts`.
+ */
+export async function startCampaign(page: Page, investigator = 'Fake Seeker'): Promise<void> {
+  await page.goto('/#/new');
+  await page.getByRole('link', { name: 'New campaign' }).click();
+  // Past the campaign, then past the setup.
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: investigator }).click();
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await expect(page).toHaveURL(/#\/game\/.+/);
+}
