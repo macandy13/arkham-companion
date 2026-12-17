@@ -1,20 +1,23 @@
 import {
   cardCode,
   GRID_CELLS_PER_CARD,
-  cardsInZones,
   mapId,
   perInvestigator,
-  scenario,
   scenarioId,
   trait,
   victoryDisplay,
   type AddMapStep,
   type CardCode,
   type ScenarioDefinition,
-  type Zone,
   type SetupStep,
-  type TokenValue,
+  eachInZone,
+  beneath,
+  onlyCopy,
+  statOf,
+  you,
+  type CountedToken,
 } from '@arkham/engine';
+import { referenceCard } from '../reference_card';
 import { ASH_STORY } from '../brethren_of_ash/story';
 import { spreadingFlames } from '../spreading_flames/scenario';
 import { SMOKE_AND_MIRRORS_CODES, SMOKE_AND_MIRRORS_SETS } from './cards';
@@ -24,9 +27,6 @@ const codes = SMOKE_AND_MIRRORS_CODES;
 
 /** The map of Arkham's neighbourhoods, the only one Smoke and Mirrors plays on. */
 export const ARKHAM = mapId('arkham');
-
-/** Translation key prefix for Smoke and Mirrors' reference card effects. */
-const reference = 'scenario.smokeAndMirrors.reference';
 
 const oneCard = GRID_CELLS_PER_CARD;
 
@@ -50,28 +50,24 @@ const DEALT_BENEATH: readonly CardCode[] = [
   codes.waterfrontDistrict,
 ];
 
-/**
- * The skull token's "-X": X is the number of Elite enemies in the victory display and beneath
- * the act, and 2 more on Hard/Expert. Both sides print a "-X", so the value checks the difficulty.
- */
-const eliteCount: TokenValue = (ctx, state) => {
-  const act = state.act.current;
-  const zones: Zone[] = [
-    victoryDisplay,
-    ...(act === undefined ? [] : [{ kind: 'beneath', hostId: act } as const]),
-  ];
-  const elite = cardsInZones(ctx, state, zones, { trait: trait('Elite') }).length;
-  const more = scenario.pickReferenceSide(state.meta.difficulty) === 'hardExpert' ? 2 : 0;
-  // Subtracting from 0 rather than negating keeps "none" a plain 0, not -0, in the trace.
-  return 0 - (elite + more);
-};
+/** The skull token's "-X": X is the number of Elite enemies in the victory display and beneath the act, `plus` more. */
+function eliteCount(plus: number): CountedToken {
+  return {
+    kind: 'minusX',
+    x: {
+      kind: 'count',
+      of: eachInZone([victoryDisplay, beneath(onlyCopy(codes.augursOfFlame))], {
+        trait: trait('Elite'),
+      }),
+    },
+    plus,
+  };
+}
 
-/** The elder thing's "-1 for each clue you control", -2 each on Hard/Expert. */
-const cluesYouControl: TokenValue = (_ctx, state, test) => {
-  const clues = state.investigators.find(({ id }) => id === test.investigatorId)?.clues ?? 0;
-  const each = scenario.pickReferenceSide(state.meta.difficulty) === 'hardExpert' ? 2 : 1;
-  return 0 - clues * each;
-};
+/** The elder thing's "-1 for each clue you control", `times` that each on Hard/Expert. */
+function cluesYouControl(times: number): CountedToken {
+  return { kind: 'minusX', x: { kind: 'sum', of: statOf(you(), 'clues') }, times };
+}
 
 /**
  * Arkham as the campaign guide lays it out, three rows of three, with one of the two Downtowns,
@@ -139,20 +135,10 @@ export const smokeAndMirrors: ScenarioDefinition = {
   id: scenarioId('smoke-and-mirrors'),
   chaosBag: spreadingFlames.chaosBag,
   referenceCode: cardCode('12133'),
-  reference: {
-    easyStandard: {
-      skull: { effectKey: `${reference}.easyStandard.skull` },
-      cultist: { modifier: -1, effectKey: `${reference}.easyStandard.cultist` },
-      tablet: { modifier: -3, effectKey: `${reference}.easyStandard.tablet` },
-      elderThing: { effectKey: `${reference}.easyStandard.elderThing` },
-    },
-    hardExpert: {
-      skull: { effectKey: `${reference}.hardExpert.skull` },
-      cultist: { modifier: -3, effectKey: `${reference}.hardExpert.cultist` },
-      tablet: { modifier: -4, effectKey: `${reference}.hardExpert.tablet` },
-      elderThing: { effectKey: `${reference}.hardExpert.elderThing` },
-    },
-  },
+  reference: referenceCard('smokeAndMirrors', {
+    easyStandard: { skull: eliteCount(0), cultist: -1, tablet: -3, elderThing: cluesYouControl(1) },
+    hardExpert: { skull: eliteCount(2), cultist: -3, tablet: -4, elderThing: cluesYouControl(2) },
+  }),
   agendaDeck: [codes.arkhamAlive, codes.emergentEvils],
   actDeck: [codes.augursOfFlame],
   setup: [
@@ -181,6 +167,5 @@ export const smokeAndMirrors: ScenarioDefinition = {
     { kind: 'buildEncounterDeck', sets: Object.values(SMOKE_AND_MIRRORS_SETS) },
     { kind: 'addChaosTokens', tokens: ['cultist', 'cultist'] },
   ],
-  modifiers: { tokenValues: { skull: eliteCount, elderThing: cluesYouControl } },
   resolutions: smokeAndMirrorsResolutions,
 };

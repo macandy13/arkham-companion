@@ -20,7 +20,6 @@ import {
   perInvestigator,
   threatAreaOf,
   zoneKey,
-  type SkillModifierRegistry,
   type ScenarioReference,
 } from './index';
 import { rejectionOf } from '../test/utils';
@@ -261,22 +260,17 @@ describe('newGame', () => {
     expect(newGame().context().scenario).toBeUndefined();
   });
 
-  it('gives a context playing a scenario with the reference card and modifiers given', () => {
-    const modifiers: SkillModifierRegistry = { tokenValues: { skull: () => -1 } };
+  it('gives a context playing a scenario with the reference card given', () => {
     const reference: ScenarioReference = {
       easyStandard: { skull: { modifier: -1, effectKey: 'test.skull' } },
       hardExpert: {},
     };
 
-    const { scenario } = newGame()
-      .withReferenceCard(reference)
-      .withSkillModifiers(modifiers)
-      .context();
+    const { scenario } = newGame().withReferenceCard(reference).context();
 
     expect(scenario).toMatchObject({
       id: 'custom',
       reference,
-      modifiers,
       agendaDeck: [],
       actDeck: [],
       setup: [],
