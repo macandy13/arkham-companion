@@ -319,8 +319,8 @@ describe('enemy health and attack modifiers', () => {
     );
   });
 
-  /** "Attached enemy gets +1 damage and +1 horror for its attacks." */
-  const unnaturalStrength = blankTreachery('strength', {
+  /** A curse: "Attached enemy deals +1 damage and +1 horror." */
+  const strengthCurse = blankTreachery('strength', {
     modifiers: [
       { value: 'damage', of: 'host', by: 1 },
       { value: 'horror', of: 'host', by: 1 },
@@ -330,7 +330,7 @@ describe('enemy health and attack modifiers', () => {
   it('makes the ghoul’s enemy phase attack deal 2 damage and 2 horror', () => {
     const { context, state } = aliceInStudy
       .withCard(ghoul, brute, engagedWith(alice))
-      .withCard(strength, unnaturalStrength, attachedTo(ghoul))
+      .withCard(strength, strengthCurse, attachedTo(ghoul))
       .start();
 
     expect(enemyAttackList(context, state)).toEqual([
@@ -341,7 +341,7 @@ describe('enemy health and attack modifiers', () => {
   it('shows the raised attack in the ghoul’s details', () => {
     const { context, state } = aliceInStudy
       .withCard(ghoul, brute, engagedWith(alice))
-      .withCard(strength, unnaturalStrength, attachedTo(ghoul))
+      .withCard(strength, strengthCurse, attachedTo(ghoul))
       .start();
 
     expect(boardView(context, state).enemyStats(ghoul).attack).toEqual({ damage: 2, horror: 2 });

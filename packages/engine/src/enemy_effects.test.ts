@@ -182,13 +182,13 @@ describe('card effects that make an enemy attack', () => {
     expect(attacked.cards[ghoul]).toMatchObject({ exhausted: false, zone: atLocation(cellar) });
   });
 
-  it('asks alice to take the attack as modified: 2 damage and 3 horror with Unnatural Strength', () => {
+  it('asks alice to take the attack as modified: 2 damage and 3 horror with a +1 damage, +1 horror curse', () => {
     /** "After you enter the attic: the ghoul attacks you." */
     const atticCard = blankLocation('attic', {
       abilities: [afterEntering(enemyAttacks(onlyCopy(cardCode('ghoul'))))],
     });
     const strength = instanceId('strength');
-    /** "Attached enemy gets +1 damage and +1 horror for its attacks." */
+    /** A curse: "Attached enemy deals +1 damage and +1 horror." */
     const strengthCard = blankTreachery('strength', {
       modifiers: [
         { value: 'damage', of: 'host', by: 1 },
