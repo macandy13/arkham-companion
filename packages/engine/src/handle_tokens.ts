@@ -2,6 +2,7 @@ import { cardStats, resolveAmount, type EngineContext } from './cards';
 import type { MoveTokens, TokenHolder } from './commands';
 import { isInPlay } from './doom';
 import { defeatedByDamage } from './enemies';
+import { woundEvents } from './elimination';
 import type { DecisionRequested, Event } from './events';
 import { cardOptionLabels, nextQuestionNumber, requestDecision } from './decisions';
 import { decisionId, type InstanceId } from './ids';
@@ -42,6 +43,14 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
   if (moved === 0 || to.kind === 'absent' || sameHolder(from, to)) return [];
   if (to.kind === 'card' && !canHold(ctx, state, to.card, cmd.token, from.kind === 'pool'))
     return [];
+  if (to.kind === 'investigator' && (cmd.token === 'damage' || cmd.token === 'horror')) {
+    // Wounds on an investigator can defeat them, with the clean-up of any defeat.
+    const wounds = { damage: 0, horror: 0, [cmd.token]: moved };
+    return [
+      ...changed(from, cmd.token, -moved),
+      ...woundEvents(ctx, state, to.investigator, wounds),
+    ];
+  }
   return [
     ...changed(from, cmd.token, -moved),
     ...changed(to, cmd.token, moved),
@@ -93,9 +102,6 @@ function resolveHolder(state: GameState, holder: TokenHolder, token: TokenKind):
       ? { kind: 'absent' }
       : resolveHolder(state, { card: locationId }, token);
   }
-  // Their damage and horror are wounds, taken and healed by their own commands (ME.9d).
-  if (token !== 'clue' && token !== 'resource')
-    throw new CommandRejected({ code: 'tokenNotOnInvestigators', token });
   const investigator = requireInvestigator(state, holder.investigator);
   return isActiveInvestigator(state, investigator.id)
     ? { kind: 'investigator', investigator }
@@ -146,7 +152,8 @@ function changed(holder: ResolvedHolder, token: TokenKind, delta: number): Event
 }
 
 /**
- * Whether `token`s may land on `card`: damage moved off another card only on a card with health,
+ * Whether `token`s may land on `card`: no damage, placed or moved, on an enemy a card keeps from being
+ * damaged (`isEnemyRestricted` `damaged`, A Gathering), damage moved off another card only on a card with health,
  * and horror only on one with sanity (FAQ v2.5, moving damage/horror), and no doom on an enemy a
  * card keeps it off (`isEnemyRestricted`, Handcuffs). Tokens `placed` from the pool land wherever
  * the card text puts them, since that text is what lets them be there (Curtain Call's act places
@@ -160,6 +167,15 @@ function canHold(
   placed: boolean,
 ): boolean {
   const stats = cardStats(ctx.cards, card.code);
+  // A fight that hits it or an effect that damages each enemy still resolves; it just deals none.
+  // Moved damage is kept off too: "cannot be damaged" reads as no damage on it at all
+  // (docs/rules/cards/restrictions.md).
+  if (
+    token === 'damage' &&
+    stats.typeCode === 'enemy' &&
+    isEnemyRestricted(ctx, state, card, 'damaged')
+  )
+    return false;
   if (token === 'damage' && !placed) return stats.health !== undefined;
   if (token === 'horror' && !placed) return stats.sanity !== undefined;
   if (token === 'doom' && stats.typeCode === 'enemy')

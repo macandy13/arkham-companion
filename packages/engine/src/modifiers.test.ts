@@ -28,6 +28,7 @@ import {
   tokensOn,
   you,
 } from './index';
+import { dealDamageTo } from './abilities/dsl';
 import { requireInvestigator } from './investigators';
 import { requireCard } from './lookup';
 import { investigatorOf, stateAfter } from '../test/utils';
@@ -312,7 +313,7 @@ describe('enemy health and attack modifiers', () => {
         )
         .start();
 
-      const after = stateAfter(context, state, { type: 'DamageEnemy', enemyId: ghoul, amount: 3 });
+      const after = stateAfter(context, state, dealDamageTo(ghoul, 3));
 
       expect(after.cards[ghoul]?.zone.kind === 'engaged').toBe(!defeated);
     },
