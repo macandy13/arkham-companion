@@ -1,4 +1,18 @@
 {
-  "head": "6246ae8a7a4e54016345716dfde11681bd2a373a",
-  "behaviours": []
+  "head": "6c700aea1beabe424adbefbda46a691f1d83c62f",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › the game log after two rounds scrolled to the 05dac and phase what the app tells the players above",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-game-log-after-two-rounds-scrolled-to-the-05dac-and-phase-what-the-app-tells-the-players-above.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-game-log-after-two-rounds-scrolled-to-the-05dac-and-phase-what-the-app-tells-the-players-above.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_the-game-log-after-two-rounds-scrolled-to-the-05dac-and-phase-what-the-app-tells-the-players-above.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_the-game-log-after-two-rounds-scrolled-to-the-05dac-and-phase-what-the-app-tells-the-players-above.png"
+      }
+    }
+  ]
 }
