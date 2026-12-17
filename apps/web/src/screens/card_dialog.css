@@ -516,27 +516,28 @@
   }
 
   /*
-   * The thumbnail stands at the title's top, as far in from the sheet's left as the page's text;
-   * without anchor positioning it takes the top of a sheet with a handle and no attached cards.
+   * The thumbnail stands level with the title's top, as far in from the sheet's left as the page's
+   * text: below the handle, lower under a lowerable sheet's grab button and under the attached
+   * cards' fan. It is fixed there rather than anchored to the title, so a long page scrolls under
+   * it instead of carrying it off the sheet.
    */
   #board dialog[data-shell] > figure[data-part='cards'] {
     top: var(--card-dialog-thumb-top);
     width: var(--card-dialog-thumb-width);
   }
 
-  #board dialog[data-shell='above'] > figure[data-part='cards'] {
-    width: var(--card-dialog-thumb-landscape-width);
+  #board dialog[data-shell]:has(> article > button[data-part='grab']) > figure[data-part='cards'] {
+    top: var(--card-dialog-thumb-top-lowerable);
   }
 
-  @supports (anchor-name: --card-dialog-title) {
-    #board dialog[data-shell] > article > hgroup {
-      anchor-name: --card-dialog-title;
-    }
+  #board
+    dialog[data-shell]:not([data-lowered]):has(> [data-part='tucked'] > *)
+    > figure[data-part='cards'] {
+    top: calc(var(--card-dialog-thumb-top) + var(--attached-card-width) * 7 / 10);
+  }
 
-    #board dialog[data-shell] > figure[data-part='cards'] {
-      position-anchor: --card-dialog-title;
-      top: anchor(top);
-    }
+  #board dialog[data-shell='above'] > figure[data-part='cards'] {
+    width: var(--card-dialog-thumb-landscape-width);
   }
 
   #board dialog[data-shell='portrait'] > picture {
@@ -550,8 +551,12 @@
 
   #board dialog[data-shell] > article > hgroup {
     display: grid;
-    align-content: center;
+    align-content: end;
     justify-items: start;
+  }
+
+  #board dialog[data-shell]:is([data-shell='beside'], [data-shell='above']) > article > hgroup {
+    align-content: center;
   }
 
   #board dialog[data-shell] > article > hgroup,
