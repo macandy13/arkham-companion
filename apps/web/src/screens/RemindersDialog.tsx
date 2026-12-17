@@ -85,7 +85,7 @@ function RemindersDialog({ board, onClose }: { board: BoardView; onClose: () => 
       title={t('reminders.heading')}
       onCancel={(event) => {
         event.preventDefault();
-        // The Remind dialog's own Escape reaches this one too; it closes only that one.
+        // A `ModalDialog` opened from here keeps its Escape; this keeps out any other dialog's.
         if (event.target === event.currentTarget) close();
       }}
       onClose={close}

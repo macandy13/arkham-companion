@@ -1,13 +1,17 @@
+// handle.ts imports this module too; the cycle is safe because `stepsChangeState` is only called
+// while a command resolves, long after both modules have loaded.
+import { stepsChangeState } from '../handle';
 import { assertNever, shallowEqual, sum, withoutKey } from '@arkham/util';
 import { cardStats, comparableName, resolveAmount, type EngineContext } from '../cards';
 import type { Command, ResolveEffect, TestSkill } from '../commands';
-import { cardsInPlay } from '../doom';
+import type { Event } from '../events';
+import { cardsInPlay, doomInPlay } from '../doom';
 import { isBlank } from '../lookup';
 import { cardOptionLabels } from '../decisions';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from '../ids';
 import { distance, neighbours } from '../board';
 import { limitReached } from '../placement';
-import { reactionWithinLimit } from '../reactions';
+import { abilityWithinLimit } from '../ability_uses';
 import { enemiesAt, enemiesMatching } from '../enemies';
 import { isEmptyLocation } from '../engagement';
 import { investigatorMeasure } from '../modifiers';
@@ -16,7 +20,6 @@ import {
   isActiveInvestigator,
   playerOrder,
   requireInvestigator,
-  statValue,
 } from '../investigators';
 import {
   cardsInZones,
@@ -45,6 +48,7 @@ import {
   type AbilityChoice,
   type AbilityCondition,
   type AbilityEffect,
+  type CountedToken,
   type DifficultyChange,
   type PickedRef,
   type PickMeasure,
@@ -53,6 +57,7 @@ import {
   type RelativeInvestigator,
   type RepeatedRef,
   type TimingWindow,
+  type TokenX,
   type WindowEvent,
   defaultScope,
   inRange,
@@ -71,6 +76,7 @@ import {
   withSource,
   you,
 } from './dsl';
+import { heldTokens } from '../tokens';
 
 /**
  * The effects of the abilities the card `opened` names has in its window, as
@@ -95,16 +101,9 @@ export function abilitySteps(
     .flatMap(({ ability, index }) =>
       ability.reaction
         ? reactionOffer(state, card, ability, index, opened)
-        : repetitionsOf(ctx, state, ability, opened).flatMap((each) =>
-            ability.effects.map((effect) => ({ effect, opened: each })),
-          ),
+        : forcedSteps(ctx, state, card, ability, index, opened),
     )
-    .map(({ effect, opened: each }) => ({
-      kind: 'ability',
-      effect,
-      opened: each,
-      origin: effect.type,
-    }));
+    .map(({ effect, opened: each }) => abilityStep(effect, each));
 }
 
 /**
@@ -126,8 +125,53 @@ function hears(
 }
 
 /**
+ * A forced ability's effects as its window opens, once for each repetition (`repetitionsOf`).
+ * With a limit (`Ability.limit`), none once the limit is used up, and otherwise the effects
+ * follow a `UseAbility` that records this firing, once however many repetitions it has: the
+ * limit counts how often the ability fires, not what it does. A limited ability whose effects
+ * would change nothing doesn't fire, so it uses none of its limit (RR "Triggered Abilities": a
+ * forced ability with no potential to change the game state does not initiate); a dry run of
+ * its steps (`stepsChangeState`) tells.
+ */
+function forcedSteps(
+  ctx: EngineContext,
+  state: GameState,
+  card: CardInstance,
+  ability: Ability,
+  index: number,
+  opened: OpenedWindow,
+): { effect: AbilityEffect; opened: OpenedWindow }[] {
+  const steps = repetitionsOf(ctx, state, ability, opened).flatMap((each) =>
+    ability.effects.map((effect) => ({ effect, opened: each })),
+  );
+  if (ability.limit === undefined) return steps;
+  const { investigatorId } = opened;
+  if (!abilityWithinLimit(state, card, index, ability.limit, investigatorId)) return [];
+  const use: AbilityEffect = {
+    type: 'UseAbility',
+    cardId: { ref: 'self' },
+    ...(investigatorId === undefined ? {} : { investigatorId: { ref: 'windowInvestigator' } }),
+    ability: index,
+  };
+  // The dry run records the use first, so an ability whose effects open its own window again
+  // finds its limit used there instead of dry-running itself without end.
+  const dryRun = [
+    abilityStep(use, opened),
+    ...steps.map(({ effect, opened: each }) => abilityStep(effect, each)),
+  ];
+  const isChange = (event: Event): boolean => event.type !== 'AbilityUsed';
+  if (steps.length === 0 || !stepsChangeState(ctx, state, dryRun, isChange)) return [];
+  return [{ effect: use, opened }, ...steps];
+}
+
+/** The queued step that resolves `effect` of an ability in `opened`. */
+function abilityStep(effect: AbilityEffect, opened: OpenedWindow): AbilityStep {
+  return { kind: 'ability', effect, opened, origin: effect.type };
+}
+
+/**
  * A reaction's question as its window opens (`Ability.reaction`): the investigator the window
- * names uses it, which records the use (`UseReaction`) and resolves its effects, or passes. None
+ * names uses it, which records the use (`UseAbility`) and resolves its effects, or passes. None
  * when the window names no active investigator, one away from the card's location, or one whose
  * limit for the reaction is used up.
  */
@@ -143,9 +187,9 @@ function reactionOffer(
   // Rules Reference, "Triggered Abilities": a scenario card's ability is theirs only at its location.
   const at = locationOfCard(state, card);
   if (at !== undefined && requireInvestigator(state, investigatorId).locationId !== at) return [];
-  if (!reactionWithinLimit(state, card, index, ability.reaction?.limit, investigatorId)) return [];
+  if (!abilityWithinLimit(state, card, index, ability.limit, investigatorId)) return [];
   const use: AbilityEffect = {
-    type: 'UseReaction',
+    type: 'UseAbility',
     cardId: { ref: 'self' },
     investigatorId: { ref: 'windowInvestigator' },
     ability: index,
@@ -250,14 +294,14 @@ function afterTestEnds(
 
 /**
  * Whether `condition` holds in the window `opened` (see `AbilityCondition`). Without a window (a
- * resolution's question about the ended game, `gameHolds`) a reference to the window's card,
+ * resolution's question about the ended game, `proposeResolution`) a reference to the window's card,
  * investigator or location names nothing, and a picked reference has no candidates.
  */
 export function conditionHolds(
   ctx: EngineContext,
   state: GameState,
   condition: AbilityCondition,
-  opened: OpenedWindow | undefined,
+  opened: WindowView | undefined,
 ): boolean {
   const { playerCount } = state.meta;
   switch (condition.kind) {
@@ -300,6 +344,59 @@ export function conditionHolds(
   }
 }
 
+/**
+ * What conditions and quantities read of a window: an `OpenedWindow`, or a skill test as its
+ * chaos tokens see it (`tokenValue`), which no card opened, so `self` names nothing there.
+ */
+type WindowView = Omit<OpenedWindow, 'window' | 'scope' | 'cardId'> & { cardId?: InstanceId };
+
+/**
+ * The value of a symbol chaos token the scenario counts on the table (`CountedToken`), read as
+ * the test `investigatorId` takes at `locationId` resolves: `you()` is the tester and
+ * `yourLocation()` where they test.
+ */
+export function countedTokenValue(
+  ctx: EngineContext,
+  state: GameState,
+  test: { readonly investigatorId: InvestigatorId; readonly locationId?: InstanceId },
+  counted: CountedToken,
+): number {
+  const opened: WindowView = { investigatorId: test.investigatorId, locationId: test.locationId };
+  switch (counted.kind) {
+    case 'when':
+      return conditionHolds(ctx, state, counted.condition, opened)
+        ? counted.then
+        : counted.otherwise;
+    case 'minusX': {
+      const x = tokenX(ctx, state, counted.x, opened) * (counted.times ?? 1) + (counted.plus ?? 0);
+      // Subtracting from 0 rather than negating keeps "none" a plain 0, not -0, in the trace.
+      return 0 - x;
+    }
+    default:
+      return assertNever(counted);
+  }
+}
+
+/** The X of a "-X" token as `opened` reads it. */
+function tokenX(ctx: EngineContext, state: GameState, x: TokenX, opened: WindowView): number {
+  switch (x.kind) {
+    case 'count':
+      return countOf(ctx, state, x.of, opened);
+    case 'sum':
+      return sum(quantities(ctx, state, x.of, opened));
+    case 'highest':
+      return Math.max(0, ...quantities(ctx, state, x.of, opened));
+    case 'doomInPlay':
+      return doomInPlay(state);
+    case 'actNumber': {
+      const act = currentCard(state, 'act');
+      return act === undefined ? 0 : (cardStats(ctx.cards, act.code).stage?.number ?? 0);
+    }
+    default:
+      return assertNever(x);
+  }
+}
+
 /** How many things `of` names outside any window ("for each enemy beneath the act"). */
 export function countOnTable(ctx: EngineContext, state: GameState, of: RepeatedRef): number {
   return countOf(ctx, state, of, undefined);
@@ -310,11 +407,11 @@ function countOf(
   ctx: EngineContext,
   state: GameState,
   of: RepeatedRef | PickedRef,
-  opened: OpenedWindow | undefined,
+  opened: WindowView | undefined,
 ): number {
   const refs = windowRefs(ctx, state, opened);
   if (isRepeatedRef(of)) return eachId(ctx, state, of, refs).length;
-  if (opened === undefined) return 0;
+  if (opened?.cardId === undefined) return 0;
   return candidatesFor(ctx, state, of, opened.cardId, refs).length;
 }
 
@@ -323,13 +420,13 @@ function quantities(
   ctx: EngineContext,
   state: GameState,
   quantity: Quantity,
-  opened: OpenedWindow | undefined,
+  opened: WindowView | undefined,
 ): number[] {
   const refs = windowRefs(ctx, state, opened);
   switch (quantity.kind) {
     case 'stat':
       return namedIds(ctx, state, quantity.who, refs).map((id) =>
-        statValue(requireInvestigator(state, id as InvestigatorId), quantity.stat),
+        heldTokens(requireInvestigator(state, id as InvestigatorId), quantity.stat),
       );
     case 'tokens':
       return namedIds(ctx, state, quantity.on, refs).map(
@@ -340,6 +437,31 @@ function quantities(
     default:
       return assertNever(quantity);
   }
+}
+
+/**
+ * The total of `quantity` read from `source`'s point of view, outside any window: `self()` is the
+ * card, `you()` the investigator in whose threat area it is, an enemy engaged with them included;
+ * elsewhere `you()` names nobody, so it counts 0. What a constant modifier's "X" counts
+ * (`ModifierAmount`).
+ */
+export function quantityFrom(
+  ctx: EngineContext,
+  state: GameState,
+  quantity: Quantity,
+  source: CardInstance,
+): number {
+  // An engaged enemy is in its investigator's threat area too (RR "Threat Area"), as `binds` reads it.
+  const holder =
+    source.zone.kind === 'threatArea' || source.zone.kind === 'engaged'
+      ? source.zone.investigatorId
+      : undefined;
+  return sum(
+    quantities(ctx, state, quantity, {
+      cardId: source.id,
+      ...(holder === undefined ? {} : { investigatorId: holder }),
+    }),
+  );
 }
 
 /** The investigators or cards `ref` names: each one of an `each…` reference, else the one it stands for, if any. */
@@ -876,7 +998,7 @@ export function candidatesOf(
 function windowRefs(
   ctx: EngineContext,
   state: GameState,
-  opened: Pick<OpenedWindow, 'cardId' | 'investigatorId' | 'locationId' | 'thatCardId'> | undefined,
+  opened: WindowView | undefined,
 ): ResolvedRefs {
   if (opened === undefined) {
     return {
@@ -901,8 +1023,13 @@ function windowRefs(
     lead: activeLead(state),
     windowLocation:
       opened.locationId ??
-      (investigator && attachableLocation(ctx, state, opened.cardId, investigator)),
-    selfLocation: locationOfCard(state, requireCard(state.cards, opened.cardId)),
+      (investigator && opened.cardId !== undefined
+        ? attachableLocation(ctx, state, opened.cardId, investigator)
+        : undefined),
+    selfLocation:
+      opened.cardId === undefined
+        ? undefined
+        : locationOfCard(state, requireCard(state.cards, opened.cardId)),
     thatCard: opened.thatCardId,
     onlyCopy: (code) => theOnlyCopy(state, code),
     setAsideCopy: (code) => setAsideCopyOf(state, code, 0),

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   adjustStat,
+  advanceByHand,
+  drawPickedCard,
+  resetDeck,
   beneath,
   blankLocation,
   blankTreachery,
@@ -36,7 +39,13 @@ describe('what the play screen performs, built by name', () => {
   it.each<{ built: Command; expected: Command }>([
     {
       built: dealDamageTo(ghoul, 1),
-      expected: { type: 'DamageEnemy', enemyId: ghoul, amount: 1 },
+      expected: {
+        type: 'MoveTokens',
+        token: 'damage',
+        amount: 1,
+        from: 'pool',
+        to: { card: ghoul },
+      },
     },
     {
       built: evadeEnemy(ghoul, alice),
@@ -78,9 +87,32 @@ describe('what the play screen performs, built by name', () => {
       built: takeOneClue(hall, alice),
       expected: { type: 'DiscoverClues', investigatorId: alice, locationId: hall, amount: 1 },
     },
+    // The searched card is named, so the shuffle that ends the search doesn't change which.
+    {
+      built: drawPickedCard(alice, ghoul, encounterDeck),
+      expected: {
+        type: 'DrawCard',
+        investigatorId: alice,
+        from: encounterDeck,
+        pick: { card: ghoul },
+      },
+    },
+    // The first deck of a kind goes without a number.
+    {
+      built: advanceByHand({ deck: 'act' }),
+      expected: { type: 'Advance', deck: 'act' },
+    },
+    {
+      built: advanceByHand({ deck: 'agenda', number: 2 }, hall),
+      expected: { type: 'Advance', deck: 'agenda', number: 2, to: hall },
+    },
+    {
+      built: resetDeck({ deck: 'act' }, study),
+      expected: { type: 'ResetDeck', deck: 'act', to: study },
+    },
     {
       built: adjustStat('horror', 1, alice),
-      expected: { type: 'AdjustInvestigator', investigatorId: alice, stat: 'horror', delta: 1 },
+      expected: { type: 'AdjustInvestigator', investigatorId: alice, token: 'horror', delta: 1 },
     },
   ])('builds $expected.type', ({ built, expected }) => {
     expect(built).toEqual(expected);

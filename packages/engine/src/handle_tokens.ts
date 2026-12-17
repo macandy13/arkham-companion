@@ -1,21 +1,24 @@
+import { isPositiveInteger } from '@arkham/util';
 import { cardStats, resolveAmount, type EngineContext } from './cards';
 import type { MoveTokens, TokenHolder } from './commands';
 import { isInPlay } from './doom';
 import { defeatedByDamage } from './enemies';
+import { woundEvents } from './elimination';
 import type { DecisionRequested, Event } from './events';
 import { cardOptionLabels, nextQuestionNumber, requestDecision } from './decisions';
-import { decisionId, type InstanceId, type InvestigatorId } from './ids';
+import { decisionId, type InstanceId } from './ids';
 import { isActiveInvestigator, requireInvestigator } from './investigators';
 import { currentCardIds, requireCard } from './lookup';
-import { CommandRejected } from './rejection';
+import { CommandRejected, requirePositiveAmount } from './rejection';
 import { isEnemyRestricted } from './restrictions';
-import type { CardInstance, GameState, TokenKind } from './state';
+import type { CardInstance, GameState, Investigator, TokenKind } from './state';
+import { heldTokens } from './tokens';
 
 /** A `TokenHolder` looked up in the state: the pool, a card or an investigator, or nothing. */
 type ResolvedHolder =
   | { kind: 'pool' }
   | { kind: 'card'; card: CardInstance }
-  | { kind: 'investigator'; investigatorId: InvestigatorId; stat: 'clues' | 'resources' }
+  | { kind: 'investigator'; investigator: Investigator }
   | { kind: 'absent' };
 
 /**
@@ -32,15 +35,24 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
   const from = resolveHolder(state, cmd.from, cmd.token);
   const to = resolveHolder(state, cmd.to, cmd.token);
   const wanted = wantedAmount(state, cmd, to);
-  if (wanted !== 'all' && (!Number.isInteger(wanted) || wanted <= 0)) {
-    if (typeof cmd.amount === 'object' && 'upTo' in cmd.amount) return [];
-    throw new CommandRejected({ code: 'invalidTokenDelta', delta: wanted });
+  if (wanted !== 'all') {
+    const upTo = typeof cmd.amount === 'object' && 'upTo' in cmd.amount;
+    if (upTo && !isPositiveInteger(wanted)) return [];
+    requirePositiveAmount(wanted);
   }
   const held = heldBy(state, from, cmd.token);
   const moved = wanted === 'all' ? held : Math.min(wanted, held);
   if (moved === 0 || to.kind === 'absent' || sameHolder(from, to)) return [];
   if (to.kind === 'card' && !canHold(ctx, state, to.card, cmd.token, from.kind === 'pool'))
     return [];
+  if (to.kind === 'investigator' && (cmd.token === 'damage' || cmd.token === 'horror')) {
+    // Wounds on an investigator can defeat them, with the clean-up of any defeat.
+    const wounds = { damage: 0, horror: 0, [cmd.token]: moved };
+    return [
+      ...changed(from, cmd.token, -moved),
+      ...woundEvents(ctx, state, to.investigator, wounds),
+    ];
+  }
   return [
     ...changed(from, cmd.token, -moved),
     ...changed(to, cmd.token, moved),
@@ -92,19 +104,10 @@ function resolveHolder(state: GameState, holder: TokenHolder, token: TokenKind):
       ? { kind: 'absent' }
       : resolveHolder(state, { card: locationId }, token);
   }
-  const stat = investigatorStatOf(token);
   const investigator = requireInvestigator(state, holder.investigator);
   return isActiveInvestigator(state, investigator.id)
-    ? { kind: 'investigator', investigatorId: investigator.id, stat }
+    ? { kind: 'investigator', investigator }
     : { kind: 'absent' };
-}
-
-/** The investigator's counter that holds `token`s. */
-function investigatorStatOf(token: TokenKind): 'clues' | 'resources' {
-  // Their damage and horror are wounds, taken and healed by their own commands (ME.9d).
-  if (token === 'clue') return 'clues';
-  if (token === 'resource') return 'resources';
-  throw new CommandRejected({ code: 'tokenNotOnInvestigators', token });
 }
 
 /** The count the command asks for, before it is capped at what `from` holds. */
@@ -121,9 +124,9 @@ function heldBy(state: GameState, holder: ResolvedHolder, token: TokenKind): num
     case 'pool':
       return Number.POSITIVE_INFINITY;
     case 'card':
-      return holder.card.tokens[token] ?? 0;
+      return heldTokens(holder.card, token);
     case 'investigator':
-      return requireInvestigator(state, holder.investigatorId)[holder.stat];
+      return heldTokens(holder.investigator, token);
     case 'absent':
       return 0;
   }
@@ -132,7 +135,9 @@ function heldBy(state: GameState, holder: ResolvedHolder, token: TokenKind): num
 function sameHolder(a: ResolvedHolder, b: ResolvedHolder): boolean {
   if (a.kind === 'card' && b.kind === 'card') return a.card.id === b.card.id;
   return (
-    a.kind === 'investigator' && b.kind === 'investigator' && a.investigatorId === b.investigatorId
+    a.kind === 'investigator' &&
+    b.kind === 'investigator' &&
+    a.investigator.id === b.investigator.id
   );
 }
 
@@ -141,14 +146,7 @@ function changed(holder: ResolvedHolder, token: TokenKind, delta: number): Event
     case 'card':
       return [{ type: 'TokensChanged', cardId: holder.card.id, token, delta }];
     case 'investigator':
-      return [
-        {
-          type: 'InvestigatorChanged',
-          investigatorId: holder.investigatorId,
-          stat: holder.stat,
-          delta,
-        },
-      ];
+      return [{ type: 'TokensChanged', investigatorId: holder.investigator.id, token, delta }];
     case 'pool':
     case 'absent':
       return [];
@@ -156,7 +154,8 @@ function changed(holder: ResolvedHolder, token: TokenKind, delta: number): Event
 }
 
 /**
- * Whether `token`s may land on `card`: damage moved off another card only on a card with health,
+ * Whether `token`s may land on `card`: no damage, placed or moved, on an enemy a card keeps from being
+ * damaged (`isEnemyRestricted` `damaged`, A Gathering), damage moved off another card only on a card with health,
  * and horror only on one with sanity (FAQ v2.5, moving damage/horror), and no doom on an enemy a
  * card keeps it off (`isEnemyRestricted`, Handcuffs). Tokens `placed` from the pool land wherever
  * the card text puts them, since that text is what lets them be there (Curtain Call's act places
@@ -170,6 +169,15 @@ function canHold(
   placed: boolean,
 ): boolean {
   const stats = cardStats(ctx.cards, card.code);
+  // A fight that hits it or an effect that damages each enemy still resolves; it just deals none.
+  // Moved damage is kept off too: "cannot be damaged" reads as no damage on it at all
+  // (docs/rules/cards/restrictions.md).
+  if (
+    token === 'damage' &&
+    stats.typeCode === 'enemy' &&
+    isEnemyRestricted(ctx, state, card, 'damaged')
+  )
+    return false;
   if (token === 'damage' && !placed) return stats.health !== undefined;
   if (token === 'horror' && !placed) return stats.sanity !== undefined;
   if (token === 'doom' && stats.typeCode === 'enemy')
@@ -186,5 +194,5 @@ function defeatOf(
 ): Event[] {
   if (to.kind !== 'card' || token !== 'damage') return [];
   const stats = cardStats(ctx.cards, to.card.code);
-  return stats.typeCode === 'enemy' ? defeatedByDamage(state, to.card, stats, moved) : [];
+  return stats.typeCode === 'enemy' ? defeatedByDamage(ctx, state, to.card, moved) : [];
 }

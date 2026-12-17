@@ -2,7 +2,7 @@
 
 Bots play the real scenarios and judge every step, so rule bugs, crashes and broken states show up without a scripted test ([product.md, "Continuous play tester"](../product.md#continuous-play-tester-m1v4)).
 It is a package of its own, [`packages/play_tester`](../../packages/play_tester/src/), so it may use Node; it plays only through `PlayTable`, reads the board through `BoardView`, and checks with the engine's own `replay` and error types.
-Random games never run in `pnpm test`: the package's unit tests check the tester's own parts with named cards, plus one short smoke test (40 steps of The Gathering) that a run plays and plays the same twice.
+Random games never run in `pnpm test`: the package's unit tests check the tester's own parts with named cards, plus two smoke tests: 40 steps of The Gathering that a run plays and plays the same twice, and one whole campaign, whose games `checkRun` already plays twice ([Campaign runs](#campaign-runs)).
 
 ## How a game is played
 
@@ -26,6 +26,25 @@ flowchart LR
   - _deck_: plays player cards, and leaves the other steps to the lookahead bot ([The deck bot](#the-deck-bot)).
 - Tests are left open; a test of one investigator is answered first, by every style, by chaos tokens drawn from the bag as the players draw them (the engine's `drawTokens`, also behind the app's "Draw a token": another while a bless, curse, frost or blood says so) and valued by `suggestSkillTest` ([`test_answers.ts`](../../packages/play_tester/src/test_answers.ts), a random modifier for a token the engine can't value), any other like any decision.
 - [`playRun`](../../packages/play_tester/src/play_run.ts) plays until a resolution, every investigator out, a finding, or the step cap.
+
+## Campaign runs
+
+A campaign takes the log from one scenario to the next, so the tester also plays whole campaigns, each game from the log the one before wrote ([`campaign_run.ts`](../../packages/play_tester/src/campaign_run.ts)). It is the campaign's regression test: setup reading the log, every resolution written into it, and the log's own events, across all of its scenarios.
+
+```mermaid
+flowchart LR
+  START["StartCampaign<br/>compileStart"] --> GAME["Run with campaign: log<br/>checkRun"]
+  GAME -->|resolution or all out| WRITE["proposeResolution<br/>applyResolution"]
+  WRITE --> FALLEN["replaceTheFallen"]
+  FALLEN -->|next scenario| GAME
+  FALLEN -->|campaign ended| END["CampaignRunResult"]
+  GAME -->|finding or step cap| END
+```
+
+- A `CampaignRun` is the campaign (one of the playable `CAMPAIGNS`: Night of the Zealot and Brethren of Ash), its difficulty, the real investigators of the team in seat order, the play style of every game and a seed each game's two seeds are drawn from. `campaignRunsFrom(seed, campaigns, styles)` draws them as `runsFrom` draws games: one to three real investigators with a fighter among them (`withFighter`), a difficulty and a style by their shares. Blank investigators can't start a campaign, as the log needs each starting investigator's card.
+- `playCampaign` starts the campaign, then plays each scenario as a campaign game: a `Run` whose `campaign` is the log it starts from, so `setupOptions` gives `CampaignSetupOptions` and setup reads the log's difficulty, chaos bag, trauma and story records. Each game is checked like any run (`checkRun`), and a failing one is recorded and shrunk like any other; `shrink` keeps a campaign game's whole team, as its setup seats everyone. The record carries the log, so it replays on its own (`RECORD_VERSION` 6).
+- An ended game's resolution is written as the players confirm it unchanged (`campaign.proposeResolution`, `proposedCommands`, `applyResolution`). The killed and insane are then replaced (`replaceTheFallen`) by the next real investigator the campaign hasn't used, then by new blank ones, so a campaign reaches its last scenario however many fall (The Gathering's R3 kills everyone still in the house). After each resolution the log must keep its invariants (`campaign.checkInvariants`) and its events must replay to it; either failing is the campaign's `logFinding`.
+- A shortcut campaign takes about 2 to 4 seconds, a realistic one about 8. `pnpm test` plays one (seed 1, Easy, shortcut) as its smoke test; `pnpm playtest` plays `--campaigns` campaigns from its seed besides its games (5 by default), counts their games in the summary and records their failing games, and exits 1 on a broken log too.
 
 ## The deck bot
 
@@ -85,6 +104,7 @@ On PRs, [`ci.yml`](../../.github/workflows/ci.yml)'s `smoke` job runs `pnpm play
 ## Extension points
 
 - **A new scenario:** nothing here; its entry in `SCENARIOS` (`packages/scenarios/src/registry.ts`) adds it.
+- **A new campaign:** nothing here once its scenarios are playable: `CAMPAIGNS` (`packages/scenarios/src/registry.ts`) adds it to `campaignRunsFrom`; one whose next scenario depends on the log or that has interludes needs `playCampaign` to play them.
 - **A new real investigator:** an entry in `INVESTIGATORS` (`run.ts`), in every scenario's card data.
 - **A new rejection code:** its kind in `REFUSAL_KINDS`; typecheck fails until it is marked.
 - **A new verb:** a `Step` variant, its case in `playVerb` (and its basic action in `BASIC_ACTION_OF` when it is one), and where `offeredSteps` offers it.

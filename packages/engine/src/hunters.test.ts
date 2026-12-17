@@ -245,8 +245,8 @@ describe('MoveHunters', () => {
 
     it('lets prey pick between equally near investigators', () => {
       const { context, state } = split
-        .withInvestigator(alice, { locationId: instanceId('b'), clues: 1 })
-        .withInvestigator(bob, { locationId: instanceId('c'), clues: 2 })
+        .withInvestigator(alice, { locationId: instanceId('b'), tokens: { clue: 1 } })
+        .withInvestigator(bob, { locationId: instanceId('c'), tokens: { clue: 2 } })
         .withCard(hunter, mostCluesPreyHunter, at('a'))
         .start();
 
@@ -278,8 +278,8 @@ describe('MoveHunters', () => {
 
     it('asks for the destination after prey picked one investigator with two routes', () => {
       const { context, state } = fork
-        .withInvestigator(alice, { locationId: instanceId('d'), clues: 1 })
-        .withInvestigator(bob, { locationId: instanceId('d'), clues: 1 })
+        .withInvestigator(alice, { locationId: instanceId('d'), tokens: { clue: 1 } })
+        .withInvestigator(bob, { locationId: instanceId('d'), tokens: { clue: 1 } })
         .withCard(hunter, mostCluesPreyHunter, at('a'))
         .start();
 

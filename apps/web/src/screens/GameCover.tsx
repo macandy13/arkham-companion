@@ -1,14 +1,12 @@
 import type { TFunction } from 'i18next';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { GameSummary } from '@arkham/engine';
 import { findScenario } from '../scenarios/scenarioCatalog';
-import { ConfirmDialog } from './ConfirmDialog';
 import { CoverArt } from './CoverArt';
 import { CoverMenu } from './CoverMenu';
-import { CoverRename } from './CoverRename';
 import { TeamPortraits, type PortraitImages } from './TeamPortraits';
+import { useSavedItemActions } from './useSavedItemActions';
 
 interface GameCoverProps {
   readonly game: GameSummary;
@@ -49,9 +47,15 @@ export function GameCover({
   lastPlayed,
 }: GameCoverProps) {
   const { t } = useTranslation();
-  const [renaming, setRenaming] = useState(false);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const title = game.title || untitledLabel;
+  const saved = useSavedItemActions({
+    title,
+    savedTitle: game.title,
+    onRename,
+    onExport,
+    onDelete,
+    deleteWarning: t('games.deleteWarning'),
+  });
   const scenario = findScenario(game.scenarioId);
 
   return (
@@ -61,11 +65,9 @@ export function GameCover({
       <hgroup>
         <p>{t('home.oneScenario')}</p>
         <h2>{scenario ? t(scenario.nameKey) : t('games.notStarted')}</h2>
-        {!renaming && <p>{title}</p>}
+        {!saved.renaming && <p>{title}</p>}
       </hgroup>
-      {renaming && (
-        <CoverRename title={game.title} onRename={onRename} onClose={() => setRenaming(false)} />
-      )}
+      {saved.renameField}
       <p>{t('games.roundPhase', { round: game.round, phase: t(`games.phases.${game.phase}`) })}</p>
       <TeamPortraits team={game.investigators} images={images} />
       <footer>
@@ -75,28 +77,14 @@ export function GameCover({
         <CoverMenu
           title={title}
           actions={[
-            { label: t('games.rename'), icon: 'rename', onSelect: () => setRenaming(true) },
+            saved.rename,
             { label: t('games.duplicate'), icon: 'duplicate', onSelect: onDuplicate },
-            { label: t('games.export'), icon: 'export', onSelect: onExport },
-            {
-              label: t('games.delete'),
-              icon: 'delete',
-              danger: true,
-              onSelect: () => setConfirmingDelete(true),
-            },
+            saved.exportItem,
+            saved.remove,
           ]}
         />
       </footer>
-      {confirmingDelete && (
-        <ConfirmDialog
-          title={t('games.deleteTitle', { title })}
-          confirmLabel={t('games.delete')}
-          onConfirm={onDelete}
-          onCancel={() => setConfirmingDelete(false)}
-        >
-          <p>{t('games.deleteWarning')}</p>
-        </ConfirmDialog>
-      )}
+      {saved.deleteQuestion}
     </li>
   );
 }

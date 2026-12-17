@@ -203,6 +203,59 @@
   font-size: var(--font-size-note);
 }
 
+/* One bullet a change the game made. */
+#notices ul[data-part='changes'] {
+  padding-inline-start: var(--space-4);
+  list-style: disc;
+}
+
+#notices ul[data-part='changes'] > li {
+  display: list-item;
+}
+
+/* Whether the slip closes by itself: a quiet line beside its tick box. */
+#notices > aside[data-part='step'] > label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
+/*
+ * The countdown while the slip closes by itself: a brass line along its foot that drains over
+ * the time StepSlip waits (a still line for reduced motion). Unticking the box, or a dialog
+ * over the board, takes the line away; it starts full again when it comes back.
+ */
+#notices > aside[data-part='step'] {
+  position: relative;
+}
+
+#notices > aside[data-part='step'][data-closing]::after {
+  content: '';
+  position: absolute;
+  inset: auto var(--radius) 0;
+  block-size: var(--changes-notice-countdown-height);
+  background: var(--color-brass-deep);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #notices > aside[data-part='step'][data-closing]::after {
+    animation: changes-notice-countdown var(--changes-notice-closes-after) linear forwards;
+  }
+}
+
+@keyframes changes-notice-countdown {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
 #notices ul {
   padding-inline-start: 0;
   list-style: none;

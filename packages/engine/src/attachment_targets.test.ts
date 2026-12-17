@@ -4,7 +4,6 @@ import {
   atEndOfPhase,
   attachedTo,
   eachInvestigator,
-  requireInvestigator,
   takeHorror,
   thisLocation,
   attachTo,
@@ -22,7 +21,7 @@ import {
   whenRevealed,
   type Command,
 } from './index';
-import { answer, resolveRevelation, stateAfter } from '../test/utils';
+import { answer, resolveRevelation, stateAfter, tokensOf } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -223,9 +222,7 @@ describe('"this location" (thisLocation)', () => {
         { type: 'NextPhase' },
       );
 
-      expect([alice, bob].map((id) => requireInvestigator(after, id).sanity.horror)).toEqual([
-        1, 0,
-      ]);
+      expect([alice, bob].map((id) => tokensOf(after, id).horror)).toEqual([1, 0]);
     },
   );
 
@@ -247,6 +244,6 @@ describe('"this location" (thisLocation)', () => {
 
     const after = stateAfter(context, state, aliceDraws, resolveRevelation('scorching_revelation'));
 
-    expect(requireInvestigator(after, alice).sanity.horror).toBe(0);
+    expect(tokensOf(after, alice).horror).toBe(0);
   });
 });

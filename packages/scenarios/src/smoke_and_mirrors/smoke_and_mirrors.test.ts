@@ -57,7 +57,7 @@ function idsBeneath(state: GameState, location: InstanceId): InstanceId[] {
 
 /** `amount` clues for the investigator, as discovering them would give. */
 function cluesFor(amount: number): Command {
-  return { type: 'AdjustInvestigator', investigatorId: tank, stat: 'clues', delta: amount };
+  return { type: 'AdjustInvestigator', investigatorId: tank, token: 'clue', delta: amount };
 }
 
 describe('Smoke and Mirrors setup', () => {
@@ -192,7 +192,7 @@ describe('Smoke and Mirrors setup in the campaign', () => {
 });
 
 describe('Smoke and Mirrors reference card', () => {
-  it('gives the cultist and tablet modifiers per side and leaves the skull and elder thing open', () => {
+  it('prints the cultist and tablet modifiers per side and leaves the skull and elder thing to the table', () => {
     const { easyStandard, hardExpert } = smokeAndMirrors.reference;
 
     expect([
@@ -279,7 +279,7 @@ describe('Smoke and Mirrors act, Augurs of Flame', () => {
 
     expect(state.cards[hidden!]?.faceUp).toBe(true);
     expect(idsBeneath(state, northside)).toEqual([]);
-    expect(state.investigators[0]?.clues).toBe(0);
+    expect(state.investigators[0]?.tokens.clue ?? 0).toBe(0);
   });
 
   /** The six cards dealt beneath locations, all Elite, moved to the victory display in turn. */

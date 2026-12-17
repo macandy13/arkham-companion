@@ -72,13 +72,13 @@ const table = newGame()
   .withLocation(study, blankLocation('study'))
   .withInvestigator(alice, {
     locationId: study,
-    health: { max: 8, damage: 0 },
-    sanity: { max: 6, horror: 0 },
+    health: 8,
+    sanity: 6,
   })
   .withInvestigator(bob, {
     locationId: study,
-    health: { max: 8, damage: 0 },
-    sanity: { max: 6, horror: 0 },
+    health: 8,
+    sanity: 6,
   });
 
 describe('proposeResolution', () => {
@@ -254,7 +254,7 @@ describe('proposeResolution', () => {
 
   it('awards each investigator the victory points plus the bonus', () => {
     const resolutions: ScenarioResolutions = {
-      byId: { [r1]: [{ kind: 'awardXp', to: 'each', bonus: 2, victoryDisplay: true }] },
+      byId: { [r1]: [{ kind: 'awardXp', to: 'each', amount: 2, victoryDisplay: true }] },
       none: [],
     };
     const { context, state } = table
@@ -277,7 +277,7 @@ describe('proposeResolution', () => {
 
   it('proposes no experience when there is nothing to earn', () => {
     const resolutions: ScenarioResolutions = {
-      byId: { [r1]: [{ kind: 'awardXp', to: 'each', bonus: 0, victoryDisplay: true }] },
+      byId: { [r1]: [{ kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true }] },
       none: [],
     };
     const { context, state } = table.start();
@@ -296,7 +296,7 @@ describe('proposeResolution', () => {
       byId: {
         [r1]: [
           { kind: 'markDevoured', to: 'lead' },
-          { kind: 'awardXp', to: 'each', bonus: 2, victoryDisplay: false },
+          { kind: 'awardXp', to: 'each', amount: 2 },
         ],
       },
       none: [],
@@ -445,7 +445,7 @@ describe('proposeResolution', () => {
       byId: {
         [r1]: [
           { kind: 'addTrauma', to: 'each', trauma: 'mental', amount: 2 },
-          { kind: 'awardXp', to: 'each', bonus: 5, victoryDisplay: false },
+          { kind: 'awardXp', to: 'each', amount: 5 },
         ],
       },
       none: [],
@@ -511,7 +511,7 @@ describe('proposeResolution', () => {
 
   it('adds 1 physical trauma for a defeat by damage after the resolution steps', () => {
     const resolutions: ScenarioResolutions = {
-      byId: { [r1]: [{ kind: 'awardXp', to: 'lead', bonus: 1, victoryDisplay: false }] },
+      byId: { [r1]: [{ kind: 'awardXp', to: 'lead', amount: 1 }] },
       none: [],
     };
     const { context, state } = table.start();
@@ -1036,8 +1036,7 @@ describe('proposeResolution with steps that read the cards beneath the act', () 
           {
             kind: 'awardXp',
             to: 'each',
-            bonus: 0,
-            victoryDisplay: false,
+            amount: 0,
             perCardIn: eachInZone(beneathTheAct),
           },
         ],
@@ -1080,8 +1079,7 @@ describe('proposeResolution with steps that read the cards beneath the act', () 
     const proposal = proposalFor({
       kind: 'awardXp',
       to: 'each',
-      bonus: 1,
-      victoryDisplay: false,
+      amount: 1,
       perCardIn: eachInZone(beneathTheAct),
     });
 

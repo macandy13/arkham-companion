@@ -240,6 +240,9 @@
   --border-width: 1px;
   /* The line a field is written on (Settings, MD.3c), a little heavier than a rule. */
   --border-width-line: 1.5px;
+  /* The step slip (StepSlip): how long it stays while it tells only what the game did, the same as its CLOSES_AFTER_SECONDS, and its draining countdown line. */
+  --changes-notice-closes-after: 10s;
+  --changes-notice-countdown-height: 3px;
   /* What is written on that line. */
   --font-size-field: 1.0625rem;
   /* The column of a form row's label (Settings, the wizard summary), and the height of a segmented choice's pill. */
@@ -970,6 +973,8 @@
   --home-title-arch-line: 2px;
   /* The narrowest a cover on home's shelf gets before the shelf holds one fewer per row. */
   --cover-min-width: 14.5rem;
+  /* The widest a cover gets, so a short shelf stays covers centred under the title, not one wide slab. */
+  --cover-max-width: 19rem;
   /* A team member's round portrait on a cover. */
   --cover-portrait-size: 2.5rem;
   /* The art band across a cover's top, lower on an upright phone. */

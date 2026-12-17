@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   blankAgenda,
@@ -25,7 +25,11 @@ const roland = investigatorId('roland');
  * for players relying on the helpers as much as `reliance` (every change shows unless named). The
  * last step drew no card and skipped no effect.
  */
-const noticeFor = (table: PlayTable, reliance: Reliance = 'display') => (
+const noticeFor = (
+  table: PlayTable,
+  reliance: Reliance = 'display',
+  { onUndo = () => {}, busy = false, held = false } = {},
+) => (
   <StepSlip
     board={table.board}
     log={{ ctx: table.ctx, state: table.state, entries: [...table.entries], stepTimes: new Map() }}
@@ -34,6 +38,9 @@ const noticeFor = (table: PlayTable, reliance: Reliance = 'display') => (
     skipped={[]}
     onPutIntoPlay={() => {}}
     onDismiss={() => {}}
+    onUndo={onUndo}
+    busy={busy}
+    held={held}
   />
 );
 
@@ -44,6 +51,7 @@ describe('StepSlip', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 
   /**
@@ -89,9 +97,7 @@ describe('StepSlip', () => {
     rerender(noticeFor(table));
 
     expect(
-      within(screen.getByRole('status')).getByText(
-        'Not right? Undo the step, or adjust it by hand.',
-      ),
+      within(screen.getByRole('status')).getByText('Not right? Undo, or adjust it by hand.'),
     ).toBeTruthy();
   });
 
@@ -171,6 +177,71 @@ describe('StepSlip', () => {
     fireEvent.click(screen.getByRole('button', { name: 'OK' }));
 
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('takes the step back with its Undo', () => {
+    const table = beforeUpkeep();
+    const undo = vi.fn();
+    const { rerender } = render(noticeFor(table, 'display', { onUndo: undo }));
+    table.nextPhase();
+    rerender(noticeFor(table, 'display', { onUndo: undo }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(undo).toHaveBeenCalledOnce();
+  });
+
+  it('counts down and closes by itself after ten seconds', () => {
+    vi.useFakeTimers();
+    const table = beforeUpkeep();
+    const { rerender } = render(noticeFor(table));
+    table.nextPhase();
+    rerender(noticeFor(table));
+
+    act(() => vi.advanceTimersByTime(9_900));
+    expect(screen.getByRole('checkbox', { name: 'Close by itself' })).toHaveProperty(
+      'checked',
+      true,
+    );
+    act(() => vi.advanceTimersByTime(100));
+
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('keeps Undo waiting while a step is still being played', () => {
+    const table = beforeUpkeep();
+    const { rerender } = render(noticeFor(table));
+    table.nextPhase();
+    rerender(noticeFor(table, 'display', { busy: true }));
+
+    expect(screen.getByRole('button', { name: 'Undo' })).toHaveProperty('disabled', true);
+  });
+
+  it('holds its countdown while a dialog covers the board, then gives ten seconds afresh', () => {
+    vi.useFakeTimers();
+    const table = beforeUpkeep();
+    const { rerender } = render(noticeFor(table));
+    table.nextPhase();
+    rerender(noticeFor(table, 'display', { held: true }));
+
+    act(() => vi.advanceTimersByTime(60_000));
+    rerender(noticeFor(table));
+    act(() => vi.advanceTimersByTime(9_900));
+
+    expect(screen.getByRole('status', { name: 'What the game did' })).toBeTruthy();
+  });
+
+  it('stays until OK once the players untick Close by itself', () => {
+    vi.useFakeTimers();
+    const table = beforeUpkeep();
+    const { rerender } = render(noticeFor(table));
+    table.nextPhase();
+    rerender(noticeFor(table));
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Close by itself' }));
+    act(() => vi.advanceTimersByTime(60_000));
+
+    expect(screen.getByRole('status', { name: 'What the game did' })).toBeTruthy();
   });
 
   it('stays quiet about the step the game opened at', () => {

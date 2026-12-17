@@ -140,7 +140,7 @@ describe('changeNotices', () => {
       {
         kind: 'investigator',
         cause: { kind: 'card', cardId: rottingTreachery, window: { on: 'revealed' } },
-        events: ['InvestigatorChanged'],
+        events: ['TokensChanged'],
       },
       // The treachery goes to the discard pile, which is shuffled back into the empty deck.
       { kind: 'board', cause: drawStep, events: ['CardMoved', 'CardMoved'] },
@@ -246,7 +246,7 @@ describe('changeNotices', () => {
       action: 0,
     });
 
-    expect(result.events.map((event) => event.type)).toContain('InvestigatorChanged');
+    expect(result.events.map((event) => event.type)).toContain('TokensChanged');
     expect(changeNotices(result)).toEqual([]);
   });
 
@@ -281,6 +281,39 @@ describe('noticeKindOf', () => {
     },
     { event: { type: 'RoundEnded', round: 1 }, kind: undefined },
   ])('files $event.type under $kind', ({ event, kind }) => {
+    expect(noticeKindOf(event)).toBe(kind);
+  });
+
+  it.each<{ what: string; event: Event; kind: NoticeKind }>([
+    {
+      what: 'the ghoul at -2 fight',
+      event: {
+        type: 'ModifierAdded',
+        modifier: {
+          cardId: instanceId('ghoul'),
+          value: 'fight',
+          by: -2,
+          until: 'round',
+          sourceId: instanceId('dark_ritual'),
+        },
+      },
+      kind: 'board',
+    },
+    {
+      what: 'alice at +2 willpower',
+      event: {
+        type: 'ModifierAdded',
+        modifier: {
+          investigatorId: alice,
+          value: 'willpower',
+          by: 2,
+          until: 'test',
+          sourceId: instanceId('dark_ritual'),
+        },
+      },
+      kind: 'investigator',
+    },
+  ])('files a lasting modifier on $what under $kind', ({ event, kind }) => {
     expect(noticeKindOf(event)).toBe(kind);
   });
 });

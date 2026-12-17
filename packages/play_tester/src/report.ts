@@ -23,7 +23,7 @@ export function findingReport(record: RunRecord, recordPath: string): string {
   return [
     `## ${finding.check} at step ${finding.step}: ${headline}`,
     '',
-    `- Run: ${run.scenario}, ${run.difficulty}, seats ${run.seats.join(', ')}; game seed ${run.gameSeed}, ${run.style} play, player seed ${run.botSeed}`,
+    `- Run: ${run.scenario}, ${run.difficulty}, seats ${run.seats.join(', ')}; game seed ${run.gameSeed}, ${run.style} play, player seed ${run.botSeed}${campaignNote(run)}`,
     `- Tester: ${tester.version} at ${tester.commit}`,
     `- Replay: \`pnpm playtest --replay ${recordPath}\`; open \`${gameExportPath(recordPath)}\` in the app with "Import game"`,
     '',
@@ -82,4 +82,11 @@ export function reportPath(recordPath: string): string {
 /** `text` as a fenced block; boards, steps and messages hold no backtick fences of their own. */
 function fenced(text: string): string {
   return ['```', text, '```', ''].join('\n');
+}
+
+/** For a campaign game, the scenarios its log has played before it; nothing for a standalone one. */
+function campaignNote({ campaign }: RunRecord['run']): string {
+  if (!campaign) return '';
+  const played = campaign.playedScenarios.map(({ scenarioId }) => scenarioId);
+  return `; campaign game after ${played.length === 0 ? 'no scenario' : played.join(', ')}`;
 }

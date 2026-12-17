@@ -49,7 +49,7 @@ import {
   type GridCell,
   resignAction,
 } from '@arkham/engine';
-import { act, agenda, enemy, location, prey, treachery } from '../card_builders';
+import { decisionTextKey, prey, setBuilders } from '../card_builders';
 import { theMidnightMasksCards } from '../the_midnight_masks/cards';
 
 /**
@@ -139,11 +139,12 @@ export const DISRUPTING_THE_RITUAL_DECISION = decisionId('theDevourerBelow.disru
 
 const sets = DEVOURER_BELOW_SETS;
 const codes = DEVOURER_BELOW_CODES;
-const own = sets.theDevourerBelow;
-const offerOfPower = 'scenario.theDevourerBelow.offerOfPower';
-const quietGlade = 'scenario.theDevourerBelow.quietGlade';
-const umordhothsWrath = 'scenario.theDevourerBelow.umordhothsWrath';
-const litaSacrifice = 'scenario.theDevourerBelow.litaSacrifice';
+/** Builders for this scenario's own cards. */
+const build = setBuilders(sets.theDevourerBelow);
+const offerOfPower = decisionTextKey(OFFER_OF_POWER_DECISION);
+const quietGlade = decisionTextKey(QUIET_GLADE_DECISION);
+const umordhothsWrath = decisionTextKey(UMORDHOTHS_WRATH_DECISION);
+const litaSacrifice = decisionTextKey(LITA_SACRIFICE_DECISION);
 const woods = ['Woods'];
 
 /**
@@ -159,18 +160,16 @@ const woods = ['Woods'];
  * - agenda 1's and 2's reverse sides (agenda 1's Monster spawn, agenda 2's
  *   willpower (6) tests and madness)
  * - act 2's reverse side (the enemies at the Ritual Site)
- * - the Arkham Woods' moving-out test and skill swaps (setup connects the
- *   Main Path to each Woods location)
+ * - Twisting Paths' moving-out test (setup connects the Main Path to each
+ *   Woods location)
  * - the Agents' constant and attack abilities (Screeching Byakhee, Yithian
- *   Observer), the madness weaknesses, Offer of Power's 2 cards, and Dreams of
- *   R'lyeh's -1 willpower and -1 sanity
+ *   Observer), the madness weaknesses and Offer of Power's 2 cards
  */
 export const theDevourerBelowCardDefs: readonly CardStats[] = [
-  agenda({ code: '01143', name: 'The Arkham Woods', set: own, stage: 1, doom: 4 }),
-  agenda({
+  build.agenda({ code: '01143', name: 'The Arkham Woods', stage: 1, doom: 4 }),
+  build.agenda({
     code: '01144',
     name: 'The Ritual Begins',
-    set: own,
     stage: 2,
     doom: 5,
     // "Each enemy gets +1 fight and +1 evade."
@@ -179,10 +178,9 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
       { value: 'evade', of: 'eachEnemy', by: 1 },
     ],
   }),
-  agenda({
+  build.agenda({
     code: '01145',
     name: 'Vengeance Awaits',
-    set: own,
     stage: 3,
     doom: 5,
     abilities: [
@@ -206,10 +204,9 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
       whenEnemyDefeated(codes.umordhoth, endScenario(DEVOURER_BELOW_RESOLUTIONS.umordhothRepelled)),
     ],
   }),
-  act({
+  build.act({
     code: '01146',
     name: 'Investigating the Trail',
-    set: own,
     stage: 1,
     cluesPerInvestigator: 3,
     // Setup sets aside exactly the enemies recorded under "Cultists Who Got Away", all of them
@@ -223,17 +220,15 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  act({
+  build.act({
     code: '01147',
     name: 'Into the Darkness',
-    set: own,
     stage: 2,
     abilities: [whenAnInvestigatorEnters(codes.ritualSite, advanceAct())],
   }),
-  act({
+  build.act({
     code: '01148',
     name: 'Disrupting the Ritual',
-    set: own,
     stage: 3,
     // No clue requirement, so investigators can't pay for it: only the clues its action places
     // count, towards its objective.
@@ -250,25 +245,23 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     advance: { kind: 'cluesOnSelf', clues: perInvestigator(2) },
     abilities: [whenAdvanced(endScenario(DEVOURER_BELOW_RESOLUTIONS.ritualBroken))],
   }),
-  location({
+  build.location({
     code: '01149',
     name: 'Main Path',
     symbol: 'tilde',
     connectsTo: ['square', 'plus'],
-    set: own,
     shroud: 2,
     cluesPerInvestigator: 0,
     traits: woods,
     actions: [resignAction()],
   }),
-  location({
+  build.location({
     code: '01150',
     name: 'Arkham Woods',
     symbol: 'triangle',
     unrevealedSymbol: 'square',
     connectsTo: ['tilde', 'hourglass', 'diamond'],
     unrevealedConnectsTo: ['tilde'],
-    set: own,
     shroud: 4,
     cluesPerInvestigator: 1,
     traits: woods,
@@ -278,62 +271,63 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  location({
+  build.location({
     code: '01151',
     name: 'Arkham Woods',
     symbol: 't',
     unrevealedSymbol: 'square',
     connectsTo: ['tilde', 'diamond', 'double_slash'],
     unrevealedConnectsTo: ['tilde'],
-    set: own,
     shroud: 3,
     cluesPerInvestigator: 1,
     traits: woods,
   }),
-  location({
+  build.location({
     code: '01152',
     name: 'Arkham Woods',
     symbol: 'diamond',
     unrevealedSymbol: 'square',
     connectsTo: ['tilde', 'triangle', 't'],
     unrevealedConnectsTo: ['tilde'],
-    set: own,
     shroud: 2,
     cluesPerInvestigator: 1,
+    // Old House.
+    investigatedWith: 'willpower',
     traits: woods,
   }),
-  location({
+  build.location({
     code: '01153',
     name: 'Arkham Woods',
     symbol: 'hourglass',
     unrevealedSymbol: 'square',
     connectsTo: ['tilde', 'moon', 'triangle'],
     unrevealedConnectsTo: ['tilde'],
-    set: own,
     shroud: 2,
     cluesPerInvestigator: 1,
+    // Cliffside.
+    investigatedWith: 'agility',
     traits: woods,
   }),
-  location({
+  build.location({
     code: '01154',
     name: 'Arkham Woods',
     symbol: 'double_slash',
     unrevealedSymbol: 'square',
     connectsTo: ['tilde', 't', 'moon'],
     unrevealedConnectsTo: ['tilde'],
-    set: own,
     shroud: 2,
     cluesPerInvestigator: 1,
+    // Tangled Thicket.
+    investigatedWith: 'combat',
     traits: woods,
   }),
-  location({
+  build.location({
     code: '01155',
     name: 'Arkham Woods',
     symbol: 'moon',
     unrevealedSymbol: 'square',
     connectsTo: ['tilde', 'double_slash', 'hourglass'],
     unrevealedConnectsTo: ['tilde'],
-    set: own,
     shroud: 1,
     cluesPerInvestigator: 0,
     traits: woods,
@@ -350,21 +344,19 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
       },
     ],
   }),
-  location({
+  build.location({
     code: '01156',
     name: 'Ritual Site',
     symbol: 'plus',
     connectsTo: ['tilde'],
-    set: own,
     shroud: 3,
     cluesPerInvestigator: 2,
     traits: ['Cave'],
     abilities: [atEndOfRound(placeCluesOnSelfUpTo(perInvestigator(2)))],
   }),
-  enemy({
+  build.enemy({
     code: '01157',
     name: 'Umôrdhoth',
-    set: own,
     unique: true,
     traits: ['Ancient One', 'Elite'],
     fight: 5,
@@ -391,10 +383,9 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
       },
     ],
   }),
-  treachery({
+  build.treachery({
     code: '01158',
     name: "Umôrdhoth's Wrath",
-    set: own,
     traits: ['Curse'],
     quantity: 2,
     abilities: [
@@ -420,7 +411,7 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  enemy({
+  build.enemy({
     code: '01175',
     name: 'Screeching Byakhee',
     set: sets.agentsOfHastur,
@@ -434,7 +425,7 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     quantity: 2,
     keywords: [prey('Lowest remaining sanity'), { name: 'hunter' }],
   }),
-  treachery({
+  build.treachery({
     code: '01176',
     name: 'The Yellow Sign',
     set: sets.agentsOfHastur,
@@ -442,7 +433,7 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     quantity: 2,
     abilities: [whenRevealed(skillTest('willpower', 4, { onFail: [takeHorror(2)] }))],
   }),
-  enemy({
+  build.enemy({
     code: '01177',
     name: 'Yithian Observer',
     set: sets.agentsOfYogSothoth,
@@ -456,7 +447,7 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     quantity: 2,
     keywords: [prey('Fewest cards in hand')],
   }),
-  treachery({
+  build.treachery({
     code: '01178',
     name: 'Offer of Power',
     set: sets.agentsOfYogSothoth,
@@ -473,7 +464,7 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  enemy({
+  build.enemy({
     code: '01179',
     name: 'Relentless Dark Young',
     set: sets.agentsOfShubNiggurath,
@@ -487,7 +478,7 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     keywords: [prey('Lowest [agility]')],
     abilities: [atEndOfRound(healSelf(2))],
   }),
-  enemy({
+  build.enemy({
     code: '01180',
     name: 'Goat Spawn',
     set: sets.agentsOfShubNiggurath,
@@ -501,7 +492,7 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'hunter' }, { name: 'retaliate' }],
     abilities: [whenDefeated(takeHorror(1, eachInvestigator({ at: itsLocation() })))],
   }),
-  enemy({
+  build.enemy({
     code: '01181',
     name: 'Young Deep One',
     set: sets.agentsOfCthulhu,
@@ -515,13 +506,18 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     keywords: [prey('Lowest [combat]'), { name: 'hunter' }],
     abilities: [afterEngaging(takeHorror(1))],
   }),
-  treachery({
+  build.treachery({
     code: '01182',
     name: "Dreams of R'lyeh",
     set: sets.agentsOfCthulhu,
     traits: ['Omen'],
     quantity: 2,
     abilities: [whenRevealed(putIntoThreatArea())],
+    // "You get -1 [willpower] and -1 sanity."
+    modifiers: [
+      { value: 'willpower', of: 'threatArea', by: -1 },
+      { value: 'sanity', of: 'threatArea', by: -1 },
+    ],
     actions: [{ effects: [skillTest('willpower', 3, { onPass: [discardSelf()] })] }],
   }),
 ];

@@ -26,7 +26,7 @@ describe('the step the player plays', () => {
   /** Alice's turn in a study with 2 clues, with 5 resources; `noCards` holds no cards for her. */
   const game = newGame()
     .withLocation(study, blankLocation('study'), { revealed: true, clues: 2 })
-    .withInvestigator(alice, { locationId: study, resources: 5 })
+    .withInvestigator(alice, { locationId: study, tokens: { resource: 5 } })
     .withTurnOf(alice);
   const noCards = () => new DeckBot(new Map());
 

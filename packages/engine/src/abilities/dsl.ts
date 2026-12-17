@@ -3,18 +3,17 @@ import type {
   Advance,
   ChangeChaosBag,
   CommandSource,
-  DamageEnemy,
   DefeatEnemy,
   DisengageEnemy,
   EndScenario,
   ExhaustCard,
-  HealEnemy,
   MoveCard,
   ReadyCard,
   RevealLocation,
   FlipCard,
   SwapCard,
   SpawnEnemy,
+  ShuffleEncounterDeck,
   RequestDecision,
   MoveTokens,
   TokenHolder,
@@ -33,6 +32,9 @@ import {
 } from '../ids';
 import type { GridCell } from '../map';
 import type { UsageLimit } from '../usage_limits';
+import type { ModifierDuration } from '../lasting_modifiers';
+import { isSkillName } from '../state';
+import type { CardValue } from '../modifiers';
 import type { EnemyFilter } from '../enemies';
 import type { CardFilter } from '../lookup';
 import type { InvestigatorRestriction } from '../restrictions';
@@ -43,7 +45,6 @@ import type {
   ChaosBagChangeLasts,
   ChaosToken,
   DecisionOption,
-  InvestigatorStat,
   Phase,
   SkillTestOutcome,
   SkillName,
@@ -90,7 +91,16 @@ import type {
  * `reaction(afterDiscoveringClues(drawCards(1)), { per: 'round' })`.
  */
 export function reaction(ability: Ability, limit?: UsageLimit): Ability {
-  return { ...ability, reaction: limit === undefined ? {} : { limit } };
+  return { ...limited(ability, limit), reaction: true };
+}
+
+/**
+ * `ability` with a limit on how often it fires (`Ability.limit`): "Forced – The first time an
+ * investigator enters this location each round: …" is
+ * `limited(afterEntering(takeHorror(1)), { per: 'round', group: true })`. No limit leaves it as it is.
+ */
+export function limited(ability: Ability, limit: UsageLimit | undefined): Ability {
+  return limit === undefined ? ability : { ...ability, limit };
 }
 /**
  * A forced ability that fires when the card is revealed: its revelation for
@@ -626,13 +636,19 @@ export function direct<W extends TakeDamageAndHorror | WoundEffect>(wound: W): W
   return { ...wound, direct: true };
 }
 
-/** "Heal N damage" or "heal N horror" (St. Mary's Hospital, Arkham Asylum): as much as there is. */
+/**
+ * "Heal N damage" or "heal N horror" (St. Mary's Hospital, Arkham Asylum): up to `amount` of the
+ * investigator's wounds back to the pool (`MoveTokens`), as much as there is (an ID gives a plain
+ * command).
+ */
+export function heal(stat: WoundKind, amount: number, who: InvestigatorId): MoveTokens;
+export function heal(stat: WoundKind, amount: number, who?: RelativeInvestigator): AbilityEffect;
 export function heal(
   stat: WoundKind,
   amount: number,
-  who: RelativeInvestigator = { ref: 'windowInvestigator' },
-): AbilityEffect {
-  return { type: 'HealInvestigator', investigatorId: who, stat, amount };
+  who: InvestigatorId | RelativeInvestigator = { ref: 'windowInvestigator' },
+): TokenMove {
+  return tokenMove(stat, amount, { investigator: who }, 'pool');
 }
 
 /** "Draw the top card of the Cultist deck" (Uncovering the Conspiracy). */
@@ -786,6 +802,36 @@ export function youCannotThisRound(restriction: InvestigatorRestriction): Abilit
     restriction,
     until: 'round',
   };
+}
+
+/**
+ * "It gets -2 fight until the end of the round", "you get +2 [willpower] for this test"
+ * (`Modify`): a value of a card in play, or a skill of an investigator, changed by `by` until
+ * `until` ends. Written `modify(thatCard(), 'fight', -2, 'round')` or
+ * `modify(you(), 'willpower', 2, 'test')`; a skill names an investigator, any other value a card.
+ */
+export function modify(
+  card: RelativeCard,
+  value: CardValue,
+  by: number,
+  until: ModifierDuration,
+): AbilityEffect;
+export function modify(
+  who: RelativeInvestigator,
+  value: SkillName,
+  by: number,
+  until: ModifierDuration,
+): AbilityEffect;
+export function modify(
+  target: RelativeCard | RelativeInvestigator,
+  value: CardValue | SkillName,
+  by: number,
+  until: ModifierDuration,
+): AbilityEffect {
+  // The overloads pair a skill with an investigator and any other value with a card.
+  return isSkillName(value)
+    ? { type: 'Modify', investigatorId: target as RelativeInvestigator, value, by, until }
+    : { type: 'Modify', cardId: target as RelativeCard, value, by, until };
 }
 
 /** "End your turn" (`EndTurn`): does nothing outside the turn of the investigator the window names. */
@@ -986,7 +1032,7 @@ export function spendClues(amount: number): AbilityEffect {
   return {
     type: 'AdjustInvestigator',
     investigatorId: { ref: 'windowInvestigator' },
-    stat: 'clues',
+    token: 'clue',
     delta: -amount,
   };
 }
@@ -1125,13 +1171,13 @@ export function eachInZone(
 /**
  * "Place N doom on an asset you control" (Unnatural Decay): the game holds no player cards, so the
  * doom goes on the investigator the window names as doom on their player cards
- * (`doomOnPlayerCards`), which counts toward the doom threshold; which asset holds it is theirs.
+ * (their `doom` tokens), which counts toward the doom threshold; which asset holds it is theirs.
  */
 export function placeDoomOnYourAsset(amount: number): AbilityEffect {
   return {
     type: 'AdjustInvestigator',
     investigatorId: { ref: 'windowInvestigator' },
-    stat: 'doomOnPlayerCards',
+    token: 'doom',
     delta: amount,
   };
 }
@@ -1249,7 +1295,7 @@ export function placeCluesOn(
 
 /** Heals up to `amount` damage from the enemy that has the ability ("heal 2 damage from it"). */
 export function healSelf(amount: number): AbilityEffect {
-  return { type: 'HealEnemy', enemyId: { ref: 'self' }, amount };
+  return healEnemy({ ref: 'self' }, amount);
 }
 
 /** Readies the enemy that has the ability ("ready Umôrdhoth"). */
@@ -1258,27 +1304,22 @@ export function readySelf(): AbilityEffect {
 }
 
 /**
- * "Deal 1 damage to it / to each [[Monster]] enemy" (`DamageEnemy`): an enemy
- * the damage brings to its health is defeated in the same step, so its
- * `defeated` abilities fire. Written `dealDamageTo(eachEnemy({ trait: trait('Monster') }), 1)`.
+ * "Deal 1 damage to it / to each [[Monster]] enemy": damage from the pool (`MoveTokens`). An enemy
+ * the damage brings to its health is defeated in the same step, so its `defeated` abilities fire,
+ * and one a card keeps from being damaged takes none. Written
+ * `dealDamageTo(eachEnemy({ trait: trait('Monster') }), 1)`.
  */
-export function dealDamageTo(enemy: InstanceId, amount: TokenAmount): DamageEnemy;
+export function dealDamageTo(enemy: InstanceId, amount: TokenAmount): MoveTokens;
 export function dealDamageTo(enemy: RelativeCard, amount: TokenAmount): AbilityEffect;
-export function dealDamageTo(
-  enemy: InstanceId | RelativeCard,
-  amount: TokenAmount,
-): DamageEnemy & AbilityEffect {
-  return { type: 'DamageEnemy', enemyId: enemy, amount } as DamageEnemy & AbilityEffect;
+export function dealDamageTo(enemy: InstanceId | RelativeCard, amount: TokenAmount): TokenMove {
+  return tokenMove('damage', amount, 'pool', { card: enemy });
 }
 
-/** "Heal N damage from it" (`HealEnemy`): as much as it has. */
-export function healEnemy(enemy: InstanceId, amount: number): HealEnemy;
+/** "Heal N damage from it": up to `amount` of its damage back to the pool (`MoveTokens`). */
+export function healEnemy(enemy: InstanceId, amount: number): MoveTokens;
 export function healEnemy(enemy: RelativeCard, amount: number): AbilityEffect;
-export function healEnemy(
-  enemy: InstanceId | RelativeCard,
-  amount: number,
-): HealEnemy & AbilityEffect {
-  return { type: 'HealEnemy', enemyId: enemy, amount } as HealEnemy & AbilityEffect;
+export function healEnemy(enemy: InstanceId | RelativeCard, amount: number): TokenMove {
+  return tokenMove('damage', amount, { card: enemy }, 'pool');
 }
 
 /** "Ready it" (`ReadyCard`), an enemy or an asset; a card that is ready already stays as it is. */
@@ -1505,15 +1546,15 @@ export function duringPhase(phase: Phase, ability: Ability): Ability {
 /**
  * "If you have no clues, …": `ability` fires only while the investigator its
  * window names has `stat` within `range`, written
- * `ifYouHave('clues', { max: 0 }, whenRevealed(gainSurge()))` (False Lead).
+ * `ifYouHave('clue', { max: 0 }, whenRevealed(gainSurge()))` (False Lead).
  */
-export function ifYouHave(stat: InvestigatorStat, range: StatRange, ability: Ability): Ability {
+export function ifYouHave(stat: TokenKind, range: StatRange, ability: Ability): Ability {
   return ifValue(statOf(you(), stat), range, ability);
 }
 
 /**
  * "If the lead investigator has no clues, …", "if there are no clues on it, …": `ability` fires
- * only while `value` is within `range`, written `ifValue(statOf(lead(), 'clues'), { max: 0 }, …)`
+ * only while `value` is within `range`, written `ifValue(statOf(lead(), 'clue'), { max: 0 }, …)`
  * or `ifValue(tokensOn(self(), 'clue'), { max: 0 }, …)`. A stat of several investigators
  * (`eachInvestigator()`) holds only when each of them is in range; "any investigator" is a
  * `countOf` over `eachInvestigator` instead.
@@ -1532,7 +1573,7 @@ export function atLeast(value: Quantity, than: Quantity): AbilityCondition {
 }
 
 /** A stat of the investigator or investigators `who` names, for `ifValue`. */
-export function statOf(who: RelativeInvestigator, stat: InvestigatorStat): Quantity {
+export function statOf(who: RelativeInvestigator, stat: TokenKind): Quantity {
   return { kind: 'stat', stat, who };
 }
 
@@ -1631,23 +1672,31 @@ export function searchAndDraw(match: CardFilter): AbilityEffect {
 
 /**
  * "Shuffle the set-aside [card] into the encounter deck": one set-aside copy of each code, a code
- * listed twice taking two, then the deck is shuffled once. The shuffle is a step of its own, so the
- * deck is shuffled even when no copy was left to add (`docs/rules/encounter-draws.md`).
+ * listed twice taking two, then the deck is shuffled once. Several codes: the shuffle is a step of
+ * its own, so the deck is shuffled even when no copy was left to add. One code is shuffled in with
+ * its move, which leaves the card set aside when the deck is empty (RR "Discard Piles": no single
+ * card into an empty deck) and shuffles nothing when no copy is left, like an empty discard pile.
+ * Several codes of which one copy is left still put that one into an empty deck: the codes are
+ * counted, not the copies found (`docs/rules/encounter-draws.md`).
  */
 export function shuffleSetAsideIntoEncounterDeck(codes: readonly CardCode[]): AbilityEffect[] {
+  const [only, ...more] = codes;
+  if (only !== undefined && more.length === 0)
+    return [move(setAsideCopy(only), encounterDeck, 'shuffled')];
   return [...fromSetAside(codes, encounterDeck), shuffleEncounterDeck()];
 }
 
 /**
- * "Shuffle it into the encounter deck": the card with the ability goes into the deck, which is
- * then shuffled. A drawn card moved there while it resolves is not placed afterwards.
+ * "Shuffle it into the encounter deck": the card with the ability is shuffled into the deck. A
+ * drawn card moved there while it resolves is not placed afterwards; into an empty deck it does
+ * not go, as a single card (RR "Discard Piles"), so it is discarded as usual.
  */
 export function shuffleSelfIntoEncounterDeck(): AbilityEffect[] {
-  return [move(self(), encounterDeck), shuffleEncounterDeck()];
+  return [move(self(), encounterDeck, 'shuffled')];
 }
 
 /** "Shuffle the encounter deck." */
-export function shuffleEncounterDeck(): AbilityEffect {
+export function shuffleEncounterDeck(): ShuffleEncounterDeck & AbilityEffect {
   return { type: 'ShuffleEncounterDeck' };
 }
 
@@ -1853,21 +1902,21 @@ export function spawnEnemyAt(
  * encounter deck" `move(self(), encounterDeck, 'top')`. Only moves a rule gives a meaning of its
  * own keep a factory (`discard`, `putIntoThreatArea`, `attachTo`, `takeControl`, `fromSetAside`).
  */
-export function move(card: InstanceId, to: Zone, end?: 'top' | 'bottom'): MoveCard;
-export function move(
-  card: RelativeCard,
-  to: Templated<Zone>,
-  end?: 'top' | 'bottom',
-): AbilityEffect;
+export function move(card: InstanceId, to: Zone, end?: DeckEnd): MoveCard;
+export function move(card: RelativeCard, to: Templated<Zone>, end?: DeckEnd): AbilityEffect;
 export function move(
   card: InstanceId | RelativeCard,
   to: Zone | Templated<Zone>,
-  end: 'top' | 'bottom' = 'bottom',
+  end: DeckEnd = 'bottom',
 ): MoveCard & AbilityEffect {
   return {
     type: 'MoveCard',
     cardId: card,
     to,
     ...(end === 'top' && { index: 0 }),
+    ...(end === 'shuffled' && { shuffled: true }),
   } as MoveCard & AbilityEffect;
 }
+
+/** Where `move` puts a card in a deck or pile: on top, at the bottom, or shuffled in. */
+export type DeckEnd = 'top' | 'bottom' | 'shuffled';

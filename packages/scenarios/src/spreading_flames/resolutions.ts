@@ -31,7 +31,7 @@ const defeatedTheServant: readonly ResolutionStep[] = [
   { kind: 'record', key: ASH_STORY.defeatedTheirMaskedPursuer, value: yes },
   { kind: 'earnCard', to: 'each', card: SPREADING_FLAMES_CODES.drHenryArmitage, choose: true },
   { kind: 'byHand', textKey: `${byHandKeyPrefix}.earnArmitage` },
-  { kind: 'awardXp', to: 'each', bonus: 3, victoryDisplay: true },
+  { kind: 'awardXp', to: 'each', amount: 3, victoryDisplay: true },
 ];
 
 /** Spreading Flames' resolutions, in the campaign guide's order of steps. */
@@ -39,7 +39,7 @@ export const spreadingFlamesResolutions: ScenarioResolutions = {
   none: [
     universityBurned,
     guiltForTheUniversity,
-    { kind: 'awardXp', to: 'each', bonus: 2, victoryDisplay: true },
+    { kind: 'awardXp', to: 'each', amount: 2, victoryDisplay: true },
     upgradeDecks,
   ],
   byId: {
@@ -47,7 +47,7 @@ export const spreadingFlamesResolutions: ScenarioResolutions = {
       ...defeatedTheServant,
       { kind: 'record', key: ASH_STORY.savedMiskatonicUniversity, value: yes },
       // "Each investigator earns 1 bonus experience and suffers 1 physical trauma from the burns."
-      { kind: 'awardXp', to: 'each', bonus: 1, victoryDisplay: false },
+      { kind: 'awardXp', to: 'each', amount: 1 },
       { kind: 'addTrauma', to: 'each', trauma: 'physical', amount: 1 },
       upgradeDecks,
     ],

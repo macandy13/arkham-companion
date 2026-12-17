@@ -24,7 +24,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   investigatorNotAtLocation: 'expected',
   notEnoughClues: 'expected',
   wrongClueTotal: 'expected',
-  negativeInvestigatorStat: 'expected',
+  tooFewTokens: 'expected',
   changesNothing: 'expected',
   scenarioEnded: 'expected',
   resolutionRequired: 'expected',
@@ -44,7 +44,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   cardActionConditionUnmet: 'expected',
   enterCostUnpaid: 'expected',
   // A second offer of a limited reaction queued before the first was used; the players pass it.
-  reactionLimitReached: 'expected',
+  abilityLimitReached: 'expected',
   // Steps out of the round's order.
   decisionPending: 'expected',
   wrongPhase: 'expected',
@@ -57,6 +57,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   noCurrentCard: 'expected',
   // Setup and card data: the scenario itself is broken.
   invalidSeed: 'never',
+  modifierWithoutCard: 'never',
   removedLocationIsDestination: 'never',
   noNextAgenda: 'never',
   notAnAdvanceTarget: 'never',
@@ -87,7 +88,6 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   invalidStartingTokens: 'never',
   // Cards the engine itself moves: a refusal means a rule sent a wrong command.
   cardAlreadyInPlay: 'never',
-  tokenNotOnInvestigators: 'never',
   invalidTokenMove: 'never',
   cardNotInZone: 'never',
   hostingCycle: 'never',

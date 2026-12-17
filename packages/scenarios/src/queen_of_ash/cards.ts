@@ -79,7 +79,7 @@ import {
   youCannotThisRound,
   youMustEither,
 } from '@arkham/engine';
-import { act, agenda, enemy, location, picturesOf, treachery } from '../card_builders';
+import { decisionTextKey, picturesOf, setBuilders } from '../card_builders';
 import {
   SPREADING_FLAMES_CODES,
   SPREADING_FLAMES_SETS,
@@ -161,7 +161,7 @@ export const SLUICE_CONTROL_DECISION = decisionId('queenOfAsh.sluiceControl');
  * horror: take 2 direct damage or 2 direct horror. With more of one, that one applies unasked.
  */
 export const ASHEN_REBIRTH_DECISION = decisionId('queenOfAsh.ashenRebirth');
-const ashenRebirth = 'scenario.queenOfAsh.ashenRebirth';
+const ashenRebirth = decisionTextKey(ASHEN_REBIRTH_DECISION);
 const yourDamage = statOf(you(), 'damage');
 const yourHorror = statOf(you(), 'horror');
 
@@ -170,7 +170,7 @@ const yourHorror = statOf(you(), 'horror');
  * control, or take 2 damage.
  */
 export const UNNATURAL_DECAY_DECISION = decisionId('queenOfAsh.unnaturalDecay');
-const unnaturalDecay = 'scenario.queenOfAsh.unnaturalDecay';
+const unnaturalDecay = decisionTextKey(UNNATURAL_DECAY_DECISION);
 
 /**
  * Id of the card type a failed Dissonance or Torment has its drawer choose. The discards are
@@ -178,8 +178,8 @@ const unnaturalDecay = 'scenario.queenOfAsh.unnaturalDecay';
  */
 export const DISSONANCE_DECISION = decisionId('queenOfAsh.dissonance');
 export const TORMENT_DECISION = decisionId('queenOfAsh.torment');
-const dissonance = 'scenario.queenOfAsh.dissonance';
-const torment = 'scenario.queenOfAsh.torment';
+const dissonance = decisionTextKey(DISSONANCE_DECISION);
+const torment = decisionTextKey(TORMENT_DECISION);
 
 /**
  * Id of the question Languor asks its holder as their turn begins: what was the top card of their
@@ -187,7 +187,7 @@ const torment = 'scenario.queenOfAsh.torment';
  * card type they cannot play or commit this round.
  */
 export const LANGUOR_DECISION = decisionId('queenOfAsh.languor');
-const languor = 'scenario.queenOfAsh.languor';
+const languor = decisionTextKey(LANGUOR_DECISION);
 
 /** Languor's answers: a weakness, drawn by hand, or a card type its holder cannot use this round. */
 const languorOptions = [
@@ -216,9 +216,8 @@ function cardTypeOptions(key: string) {
 
 const codes = QUEEN_OF_ASH_CODES;
 const sets = QUEEN_OF_ASH_SETS;
-const own = sets.queenOfAsh;
-/** ArkhamDB has the Core Set (2026)'s pictures as JPEGs. */
-const jpg = 'jpg';
+/** Builders for this scenario's own cards; ArkhamDB has the Core Set (2026)'s pictures as JPEGs. */
+const build = setBuilders(sets.queenOfAsh, 'jpg');
 
 /** "A [[Cultist]] enemy with no doom on it" (Blasphemous Invocation). */
 const doomlessCultist = { trait: trait('Cultist'), withoutToken: 'doom' } as const;
@@ -230,7 +229,6 @@ const doomlessCultist = { trait: trait('Cultist'), withoutToken: 'doom' } as con
 const sewerTunnels = {
   name: 'Sewer Tunnels',
   set: sets.sewers,
-  pictures: jpg,
   traits: ['Sewer'],
   unrevealedSymbol: 'triangle',
   unrevealedConnectsTo: ['hourglass', 'circle'],
@@ -291,11 +289,9 @@ const willpowerOrHorror = skillTest('willpower', 4, { onFail: [direct(takeHorror
  * - Collector's deckbuilding: the players add it to their decks
  */
 export const queenOfAshCardDefs: readonly CardStats[] = [
-  agenda({
+  build.agenda({
     code: codes.aGathering,
     name: 'A Gathering',
-    set: own,
-    pictures: jpg,
     stage: 1,
     doom: 6,
     restrictions: [noDamageInTheFire],
@@ -304,11 +300,9 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
       forEachInvestigator(whenAdvanced(willpowerOrHorror)),
     ],
   }),
-  agenda({
+  build.agenda({
     code: codes.aRitual,
     name: 'A Ritual',
-    set: own,
-    pictures: jpg,
     stage: 2,
     doom: 10,
     restrictions: [noDamageInTheFire],
@@ -327,21 +321,17 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
   }),
   // Special agenda 3a is both the current act and agenda and prints no doom threshold. Its
   // reverse side kills each investigator, as the end without a resolution does too.
-  agenda({
+  build.agenda({
     code: codes.brethrenOfAsh,
     name: 'Brethren of Ash',
-    set: own,
-    pictures: jpg,
     stage: 3,
     abilities: [
       whenEnemyDefeated(codes.elokoss, endScenario(QUEEN_OF_ASH_RESOLUTIONS.elokossDefeated)),
     ],
   }),
-  act({
+  build.act({
     code: codes.searchTheSewers,
     name: 'Search the Sewers',
-    set: own,
-    pictures: jpg,
     stage: 1,
     // The investigator at the cistern draws a Fire!, whose revelation attaches it to the nearest
     // location without one: the cistern itself, as no Fire! is in play before.
@@ -359,11 +349,9 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  act({
+  build.act({
     code: codes.stopTheRite,
     name: 'Stop the Rite',
-    set: own,
-    pictures: jpg,
     stage: 2,
     actions: [
       {
@@ -386,11 +374,9 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
       whenAdvanced(endScenario(QUEEN_OF_ASH_RESOLUTIONS.elokossDefeated)),
     ],
   }),
-  location({
+  build.location({
     code: codes.undergroundCistern,
     name: 'Underground Cistern',
-    set: own,
-    pictures: jpg,
     symbol: 'circle',
     connectsTo: ['triangle', 'plus', 'spade', 'star', 'double_slash'],
     traits: ['Ritual Site'],
@@ -409,11 +395,9 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
       atEndOfPhase('investigation', discardEachEnemy(cultistsReadyHere)),
     ],
   }),
-  location({
+  build.location({
     code: codes.sluiceControl,
     name: 'Sluice Control',
-    set: own,
-    pictures: jpg,
     symbol: 'plus',
     connectsTo: ['circle'],
     traits: ['Sewer'],
@@ -436,11 +420,9 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
       },
     ],
   }),
-  treachery({
+  build.treachery({
     code: '12176',
     name: 'Ashen Rebirth',
-    set: own,
-    pictures: jpg,
     traits: ['Power'],
     quantity: 2,
     abilities: [
@@ -466,11 +448,9 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  enemy({
+  build.enemy({
     code: codes.queensKnight,
     name: "Queen's Knight",
-    set: own,
-    pictures: jpg,
     traits: ['Humanoid', 'Cultist'],
     fight: 2,
     evade: 2,
@@ -481,11 +461,9 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
     unique: true,
     keywords: [{ name: 'hunter' }],
   }),
-  enemy({
+  build.enemy({
     code: codes.heraldOfFlame,
     name: 'Herald of Flame',
-    set: own,
-    pictures: jpg,
     traits: ['Monster'],
     fight: 4,
     evade: 2,
@@ -496,11 +474,9 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
     unique: true,
     keywords: [{ name: 'hunter' }],
   }),
-  enemy({
+  build.enemy({
     code: codes.elokoss,
     name: 'Elokoss',
-    set: own,
-    pictures: jpg,
     traits: ['Ancient One', 'Flora', 'Elite'],
     fight: 5,
     evade: 5,
@@ -527,11 +503,9 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
       whenTokensOnSelf('clue', fixed(5), endScenario(QUEEN_OF_ASH_RESOLUTIONS.rebirthStopped)),
     ],
   }),
-  enemy({
+  build.enemy({
     code: codes.servantOfFlame,
     name: 'Servant of Flame',
-    set: own,
-    pictures: jpg,
     traits: ['Humanoid', 'Cultist', 'Elite'],
     fight: 4,
     evade: 4,
@@ -547,15 +521,14 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
     name: 'Collector',
     typeCode: 'asset',
     traits: [trait('Talent')],
-    encounterCode: own,
+    encounterCode: sets.queenOfAsh,
     quantity: 2,
-    ...picturesOf(codes.collector, 'front', jpg),
+    ...picturesOf(codes.collector, 'front', 'jpg'),
   },
-  location({
+  build.location({
     code: codes.sewerCulvert,
     name: 'Sewer Culvert',
     set: sets.sewers,
-    pictures: jpg,
     symbol: 'hourglass',
     connectsTo: ['triangle'],
     traits: ['Sewer', 'Central'],
@@ -563,7 +536,7 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     actions: [resignAction()],
   }),
-  location({
+  build.location({
     ...sewerTunnels,
     code: codes.infestedPipes,
     symbol: 'spade',
@@ -572,7 +545,7 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     abilities: [afterEntering(drawDiscardingUntil({ typeCode: 'enemy' }))],
   }),
-  location({
+  build.location({
     ...sewerTunnels,
     code: codes.overgrownTunnels,
     symbol: 'square',
@@ -581,7 +554,7 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     abilities: [afterEntering(loseActions(1))],
   }),
-  location({
+  build.location({
     ...sewerTunnels,
     code: codes.floodedCrypt,
     symbol: 'star',
@@ -591,7 +564,7 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
     victory: 1,
     abilities: [atEndOfTurn(takeHorror(1))],
   }),
-  location({
+  build.location({
     ...sewerTunnels,
     code: codes.smugglersCache,
     symbol: 'clover',
@@ -600,7 +573,7 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     abilities: [reaction(atEndOfTurn(gainResources(1)))],
   }),
-  location({
+  build.location({
     ...sewerTunnels,
     code: codes.toxicWastePit,
     symbol: 'double_slash',
@@ -610,11 +583,10 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
     victory: 1,
     abilities: [atEndOfTurn(discardFromHand(1))],
   }),
-  enemy({
+  build.enemy({
     code: '12188',
     name: 'Zealot',
     set: sets.cultists,
-    pictures: jpg,
     traits: ['Humanoid', 'Cultist'],
     fight: 2,
     evade: 2,
@@ -624,11 +596,10 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
     quantity: 3,
     keywords: [{ name: 'aloof' }],
   }),
-  enemy({
+  build.enemy({
     code: '12189',
     name: 'Dark Magician',
     set: sets.cultists,
-    pictures: jpg,
     traits: ['Humanoid', 'Cultist'],
     fight: 4,
     evade: 2,
@@ -638,11 +609,10 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
     victory: 1,
     keywords: [{ name: 'hunter' }, { name: 'retaliate' }],
   }),
-  treachery({
+  build.treachery({
     code: '12190',
     name: 'Blasphemous Invocation',
     set: sets.cultists,
-    pictures: jpg,
     traits: ['Hex'],
     quantity: 2,
     // "If you fail and no doom was placed": doom is placed whenever a Cultist without doom is
@@ -668,11 +638,10 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  treachery({
+  build.treachery({
     code: '12191',
     name: 'Unnatural Decay',
     set: sets.reekingDecay,
-    pictures: jpg,
     traits: ['Curse'],
     quantity: 2,
     abilities: [
@@ -688,21 +657,18 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  treachery({
+  build.treachery({
     code: '12192',
     name: 'Putrid Vapors',
     set: sets.reekingDecay,
-    pictures: jpg,
     traits: ['Hazard'],
     quantity: 2,
     abilities: [whenRevealed(skillTest('agility', 3, { onFail: [takeHorror(1)] }))],
   }),
-  treachery({
+  build.treachery({
     code: '12193',
-    // ArkhamDB spells the card's name "Langour"; the card prints "Languor".
-    name: 'Langour',
+    name: 'Languor',
     set: sets.torment,
-    pictures: jpg,
     traits: ['Hex', 'Bane'],
     quantity: 2,
     limit: 'onePerInvestigator',
@@ -712,11 +678,10 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
     ],
     actions: [{ actions: 2, effects: [discardSelf()] }],
   }),
-  treachery({
+  build.treachery({
     code: '12194',
     name: 'Dissonance',
     set: sets.torment,
-    pictures: jpg,
     traits: ['Curse', 'Bane'],
     quantity: 2,
     abilities: [
@@ -730,11 +695,10 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  treachery({
+  build.treachery({
     code: '12195',
     name: 'Torment',
     set: sets.torment,
-    pictures: jpg,
     traits: ['Power', 'Bane'],
     quantity: 2,
     keywords: [{ name: 'peril' }],

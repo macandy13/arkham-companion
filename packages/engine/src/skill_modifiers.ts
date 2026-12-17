@@ -3,6 +3,7 @@ import type { EngineContext } from './cards';
 import type { InstanceId, InvestigatorId } from './ids';
 import { findInvestigator, requireInvestigator } from './investigators';
 import { skillChanges } from './modifiers';
+import { countedTokenValue } from './abilities/resolve';
 import { CommandRejected } from './rejection';
 import { pickReferenceSide, type SymbolToken } from './scenario';
 import type {
@@ -63,28 +64,6 @@ export interface SkillTestInput {
   modifier?: number;
   tokens?: readonly ChaosToken[];
   addedSkill?: SkillName;
-}
-
-/**
- * The modifier of a symbol token whose value depends on the state, like
- * The Gathering's skull ("-X, where X is the number of Ghoul enemies at your
- * location"). Must be pure.
- */
-export type TokenValue = (ctx: EngineContext, state: GameState, test: SkillTestContext) => number;
-
-/**
- * The scenario's code-side contributions to skill tests
- * (`ScenarioDefinition.modifiers`, read from `EngineContext.scenario`), so a
- * scenario values its tokens without engine changes.
- */
-export interface SkillModifierRegistry {
-  /**
-   * Symbol token values computed from the state, for the reference card
-   * effects without a printed `modifier` (a "-X"). A printed modifier wins,
-   * so a token whose "-X" is on one side only (The Gathering's skull is -X
-   * on Easy/Standard, -2 on Hard/Expert) needs no check of the difficulty.
-   */
-  tokenValues?: Partial<Record<SymbolToken, TokenValue>>;
 }
 
 /** One change before its running total is known. */
@@ -206,8 +185,7 @@ export function withSuggestion(ctx: EngineContext, state: GameState, decision: D
  * The modifier pipeline: the investigator's printed skill, its lasting
  * boost (`Investigator.skillBoosts`) and the cards in play that change it (`skillChanges`), changed by the players' modifier and
  * then by the revealed chaos tokens (fixed values, the
- * reference card side for the difficulty, then the scenario's
- * `tokenValues`), against the test's printed difficulty (Rules Reference,
+ * reference card side for the difficulty, printed or `counted` on the table), against the test's printed difficulty (Rules Reference,
  * "Skill Tests", ST.5). Neither value goes below 0 (Rules Reference,
  * "Modifiers": a modified quantity cannot be reduced below zero), and the
  * auto-fail token, or a second frost token, makes the skill value 0 (ST.6;
@@ -351,8 +329,8 @@ function tokenChange(
     return { target: 'skill', source: { kind: 'chaosToken', token }, change: fixed };
   if (!isSymbolToken(token)) return undefined;
   const effect = ctx.scenario?.reference[pickReferenceSide(state.meta.difficulty)][token];
-  const value = ctx.scenario?.modifiers?.tokenValues?.[token];
-  const amount = effect?.modifier ?? value?.(ctx, state, test);
+  const amount =
+    effect?.modifier ?? (effect?.counted && countedTokenValue(ctx, state, test, effect.counted));
   if (amount === undefined) return undefined;
   const source: ModifierSource = {
     kind: 'chaosToken',

@@ -40,6 +40,7 @@ import {
   PlayTable,
   skillTest,
   skillTestDecision,
+  skillTestOfEither,
   whenRevealed,
   resignAction,
   takeHorror,
@@ -54,7 +55,7 @@ import {
   type Zone,
   placeDoomOnAgenda,
 } from './index';
-import { answer, stateAfter } from '../test/utils';
+import { answer, resolveRevelation, stateAfter } from '../test/utils';
 import { blankUntilTurnEnds } from './player_effects';
 
 const alice = investigatorId('alice');
@@ -138,7 +139,7 @@ describe('investigators', () => {
 
     expect(aliceView).toMatchObject({
       boosts: { combat: 1 },
-      boostedSkills: { willpower: 1, intellect: 2, combat: 4, agility: 4 },
+      skillValues: { willpower: 1, intellect: 2, combat: 4, agility: 4 },
     });
     expect(bobView).not.toHaveProperty('boosts');
   });
@@ -148,13 +149,11 @@ describe('investigators', () => {
       .withLocation(study, blankLocation('study'))
       .withInvestigator(alice, {
         locationId: study,
-        clues: 2,
-        resources: 5,
-        health: { max: 7, damage: 3 },
-        sanity: { max: 6, horror: 1 },
-        doomOnPlayerCards: 2,
+        health: 7,
+        sanity: 6,
         skills: { willpower: 1, intellect: 2, combat: 3, agility: 4 },
         imageSrc: cardImagePath('/bundles/cards/alice.png'),
+        tokens: { clue: 2, resource: 5, damage: 3, horror: 1, doom: 2 },
       })
       .withInvestigator(bob)
       .withCard(instanceId('frozen_in_fear'), blankTreachery('frozen_in_fear'), threatAreaOf(alice))
@@ -178,7 +177,7 @@ describe('investigators', () => {
         horror: 1,
         doom: 2,
         skills: { willpower: 1, intellect: 2, combat: 3, agility: 4 },
-        boostedSkills: { willpower: 1, intellect: 2, combat: 3, agility: 4 },
+        skillValues: { willpower: 1, intellect: 2, combat: 3, agility: 4 },
         image: '/bundles/cards/alice.png',
         actions: 3,
         threatArea: ['frozen_in_fear'],
@@ -191,6 +190,29 @@ describe('investigators', () => {
     expect(investigators[1]).not.toHaveProperty('controls');
     expect(investigators[1]).not.toHaveProperty('doom');
     expect(investigators[1]).not.toHaveProperty('image');
+  });
+
+  it('reads the health and sanity the cards in play give them: sanity 6 with -1 from a treachery in her threat area', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, {
+        locationId: study,
+        health: 7,
+        sanity: 6,
+        tokens: { horror: 1 },
+      })
+      .withCard(
+        instanceId('dread'),
+        blankTreachery('dread', { modifiers: [{ value: 'sanity', of: 'threatArea', by: -1 }] }),
+        threatAreaOf(alice),
+      )
+      .start();
+
+    expect(boardView(context, state).investigators[0]).toMatchObject({
+      health: 7,
+      sanity: 5,
+      horror: 1,
+    });
   });
 
   it('marks the investigators who have taken their turn this round', () => {
@@ -287,9 +309,9 @@ describe('investigators', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'))
       .withLocation(hallway, blankLocation('hallway'))
-      .withInvestigator(alice, { locationId: study, clues: 2 })
+      .withInvestigator(alice, { locationId: study, tokens: { clue: 2 } })
       .withInvestigator(bob, { locationId: hallway })
-      .withInvestigator(investigatorId('carol'), { clues: 1 })
+      .withInvestigator(investigatorId('carol'), { tokens: { clue: 1 } })
       .start();
     const board = boardView(context, state);
 
@@ -1083,8 +1105,8 @@ describe('agenda and act', () => {
   it('reads the current agenda with its doom and threshold, the doom in play, and the act with the clues held against its cost', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'))
-      .withInvestigator(alice, { locationId: study, clues: 1 })
-      .withInvestigator(bob, { locationId: study, clues: 2 })
+      .withInvestigator(alice, { locationId: study, tokens: { clue: 1 } })
+      .withInvestigator(bob, { locationId: study, tokens: { clue: 2 } })
       .withAgenda(instanceId('first_agenda'), blankAgenda('first_agenda', fixed(3)))
       .withAct(
         instanceId('first_act'),
@@ -1531,6 +1553,36 @@ describe('decisions and attacks', () => {
     ]);
   });
 
+  it('names the encounter card whose revelation asks a question about no card of its own', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, { locationId: study })
+      .withCard(
+        instanceId('visions'),
+        blankTreachery('visions', {
+          abilities: [
+            whenRevealed(
+              skillTestOfEither(decisionId('visions.skill'), ['willpower', 'agility'], 3),
+            ),
+          ],
+        }),
+        { kind: 'encounterDeck' },
+      )
+      .start();
+    const drawn = stateAfter(
+      context,
+      state,
+      { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
+      resolveRevelation('visions'),
+    );
+
+    const { decisions } = boardView(context, drawn);
+
+    expect(decisions).toEqual([
+      expect.objectContaining({ prompt: 'decision.chooseSkill', about: 'visions' }),
+    ]);
+  });
+
   it('fans the next two attacks of opportunity behind the first, the last one alone', () => {
     const { context, state } = ghoulOnAlice
       .withCard(instanceId('rat'), blankEnemy('rat'), engagedWith(alice))
@@ -1866,7 +1918,7 @@ describe('card actions', () => {
   it('leaves out the act’s spend-clues advance, which the act shows, and does not number it', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'), { revealed: true })
-      .withInvestigator(alice, { locationId: study, clues: 2 })
+      .withInvestigator(alice, { locationId: study, tokens: { clue: 2 } })
       .withAct(
         instanceId('first_act'),
         blankAct('first_act', {
@@ -1891,8 +1943,8 @@ describe('card actions', () => {
         }),
         { revealed: true },
       )
-      .withInvestigator(alice, { locationId: study, clues: 3 })
-      .withInvestigator(bob, { locationId: study, clues: 1 })
+      .withInvestigator(alice, { locationId: study, tokens: { clue: 3 } })
+      .withInvestigator(bob, { locationId: study, tokens: { clue: 1 } })
       .start();
 
     expect(boardView(context, state).cardActions(alice)).toEqual([
@@ -1907,7 +1959,7 @@ describe('card actions', () => {
         blankLocation('study', { actions: [{ effects: [], cost: { spend: 'clues', amount: 1 } }] }),
         { revealed: true },
       )
-      .withInvestigator(alice, { locationId: study, clues: 2 })
+      .withInvestigator(alice, { locationId: study, tokens: { clue: 2 } })
       .start();
 
     expect(boardView(context, state).cardActions(alice)).toEqual([
@@ -2438,7 +2490,7 @@ describe('encounter sets', () => {
 describe('clue payers', () => {
   /** An enemy that forbids the investigator engaged with it to spend clues, like The Masked Hunter. */
   const hunterCard = blankEnemy('hunter', {
-    restrictions: [{ cannot: ['spend'], what: 'clues', who: 'threatArea' }],
+    restrictions: [{ cannot: ['spend'], what: 'clues', of: 'threatArea' }],
   });
 
   it.each([
@@ -2457,8 +2509,8 @@ describe('clue payers', () => {
   ])('lists both with their clues and the split: $when', ({ first, required, pays }) => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'), { revealed: true })
-      .withInvestigator(alice, { locationId: study, clues: 2 })
-      .withInvestigator(bob, { locationId: study, clues: 4 })
+      .withInvestigator(alice, { locationId: study, tokens: { clue: 2 } })
+      .withInvestigator(bob, { locationId: study, tokens: { clue: 4 } })
       .start();
 
     expect(boardView(context, state).cluePayers(first, required)).toEqual([
@@ -2472,10 +2524,10 @@ describe('clue payers', () => {
       .withLocation(study, blankLocation('study'), { revealed: true })
       .withInvestigator(alice, {
         locationId: study,
-        clues: 2,
         imageSrc: cardImagePath('/bundles/cards/alice.png'),
+        tokens: { clue: 2 },
       })
-      .withInvestigator(bob, { locationId: study, clues: 4 })
+      .withInvestigator(bob, { locationId: study, tokens: { clue: 4 } })
       .start();
 
     expect(boardView(context, state).cluePayers(alice, 3)[0]).toEqual({
@@ -2490,8 +2542,8 @@ describe('clue payers', () => {
   it('leaves out alice while the hunter engaged with her forbids her to spend clues', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'), { revealed: true })
-      .withInvestigator(alice, { locationId: study, clues: 2 })
-      .withInvestigator(bob, { locationId: study, clues: 4 })
+      .withInvestigator(alice, { locationId: study, tokens: { clue: 2 } })
+      .withInvestigator(bob, { locationId: study, tokens: { clue: 4 } })
       .withCard(instanceId('hunter'), hunterCard, engagedWith(alice))
       .start();
 

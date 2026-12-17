@@ -1,5 +1,6 @@
+import { handleModify } from './lasting_modifiers';
 import type { EngineContext } from './cards';
-import { handleUseReaction } from './reactions';
+import { handleUseAbility } from './ability_uses';
 import type {
   ActionCommand,
   Advance,
@@ -38,8 +39,6 @@ import {
   surgeDraw,
 } from './handle_encounter';
 import {
-  handleDamageEnemy,
-  handleHealEnemy,
   handleDefeatEnemy,
   handleDisengageEnemy,
   handleEngageEnemy,
@@ -53,7 +52,6 @@ import {
   handleSpendCluesAsGroup,
   handleGainResources,
   handleSpendResources,
-  handleHealInvestigator,
   handleDefeatInvestigator,
   handleDiscoverClues,
   handleMoveInvestigator,
@@ -232,7 +230,6 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: handleMoveInvestigator,
     provokes: asAction,
   },
-  HealInvestigator: { handle: handleHealInvestigator },
   GainResources: {
     handle: (_ctx, state, command) => handleGainResources(state, command),
     provokes: asAction,
@@ -289,7 +286,7 @@ const COMMAND_SPECS: CommandSpecs = {
   RemoveScenarioCounter: {
     handle: (_ctx, state, command) => handleRemoveScenarioCounter(state, command),
   },
-  UseReaction: { handle: handleUseReaction },
+  UseAbility: { handle: handleUseAbility },
   ResolveRevelation: {
     handle: (ctx, state, command) => handleResolveRevelation(ctx, state, command),
   },
@@ -309,8 +306,6 @@ const COMMAND_SPECS: CommandSpecs = {
     provokes: asAction,
   },
   DisengageEnemy: { handle: handleDisengageEnemy },
-  DamageEnemy: { handle: handleDamageEnemy },
-  HealEnemy: { handle: handleHealEnemy },
   DefeatEnemy: { handle: handleDefeatEnemy },
   ExhaustCard: { handle: handleExhaustCard },
   RetreatEnemy: { handle: handleRetreatEnemy },
@@ -359,6 +354,7 @@ const COMMAND_SPECS: CommandSpecs = {
   AdjustActions: {
     handle: (_ctx, state, command, strict) => handleAdjustActions(state, command, strict),
   },
+  Modify: { handle: handleModify },
   RestrictInvestigator: {
     handle: (_ctx, state, command) => handleRestrictInvestigator(state, command),
   },

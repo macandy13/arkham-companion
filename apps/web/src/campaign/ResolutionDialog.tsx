@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { campaign, type CampaignCommand, type ScenarioOutcome } from '@arkham/engine';
 import type { PendingResolution } from '../state/appStore';
@@ -9,6 +9,7 @@ import {
 } from '../scenarios/scenarioCatalog';
 import { ProposedChanges, confirmedCommands, useDescribeCommand } from './ProposedChanges';
 import './campaign_dialogs.css';
+import { ModalDialog } from '../screens/ModalDialog';
 
 /**
  * The end of a scenario in two steps (MC1.6c, design: docs/product.md "Campaign screen"). First
@@ -36,7 +37,6 @@ export function ResolutionDialog({
   readonly onLater: () => void;
 }) {
   const { t } = useTranslation();
-  const dialog = useRef<HTMLDialogElement>(null);
   const [step, setStep] = useState<'pick' | 'changes'>('pick');
   const [outcome, setOutcome] = useState(resolution.reached);
   // The option each choice has picked, by the choice's place in the chosen resolution's changes.
@@ -45,10 +45,6 @@ export function ResolutionDialog({
     resolution.campaign,
     findCampaignOfScenario(resolution.scenarioId)?.storyKey,
   );
-
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
 
   const changes =
     resolution.options.find((option) => campaign.sameOutcome(option.outcome, outcome))?.changes ??
@@ -62,16 +58,7 @@ export function ResolutionDialog({
   const inCampaign = resolution.campaignId !== undefined;
 
   return (
-    <dialog
-      ref={dialog}
-      id="resolution"
-      aria-labelledby="resolution-title"
-      onCancel={(event) => {
-        // Escape is "Not yet", which the parent decides on, not the browser.
-        event.preventDefault();
-        onLater();
-      }}
-    >
+    <ModalDialog id="resolution" aria-labelledby="resolution-title" onCancel={onLater}>
       <hgroup>
         <p>{kicker}</p>
         <h2 id="resolution-title">
@@ -141,7 +128,7 @@ export function ResolutionDialog({
           </button>
         </footer>
       </form>
-    </dialog>
+    </ModalDialog>
   );
 }
 

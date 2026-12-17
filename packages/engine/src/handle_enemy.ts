@@ -1,9 +1,7 @@
-import { isClosedToEnemy, isEnemyRestricted } from './restrictions';
+import { isClosedToEnemy } from './restrictions';
 import { requireLocationInPlay } from './board';
-import { resolveAmount, type EngineContext } from './cards';
+import { type EngineContext } from './cards';
 import type {
-  DamageEnemy,
-  HealEnemy,
   DefeatEnemy,
   DisengageEnemy,
   EngageEnemy,
@@ -18,14 +16,7 @@ import { enemyWay } from './enemy_ways';
 import { preyPrompt } from './prey';
 import type { EnemyDefeated, EnemyDisengaged, EnemyEngaged, Event } from './events';
 import { exhaustChange } from './exhaustion';
-import {
-  defeatedByDamage,
-  enemyDefeatedEvent,
-  enemyOf,
-  isEngagedWith,
-  isEnemyOnTable,
-  locationOf,
-} from './enemies';
+import { enemyDefeatedEvent, enemyOf, isEngagedWith, isEnemyOnTable, locationOf } from './enemies';
 import { activeInvestigator, requireInvestigator } from './investigators';
 import type { InstanceId } from './ids';
 import { cardHasKeyword } from './card_keywords';
@@ -221,33 +212,6 @@ function withAttackOnEngaging(ctx: EngineContext, state: GameState, engaging: Ev
     }));
     return [{ ...event, decision: { ...event.decision, options } }];
   });
-}
-
-/** `DamageEnemy`: adds damage and defeats the enemy in the same step once it has as much as its health. */
-export function handleDamageEnemy(ctx: EngineContext, state: GameState, cmd: DamageEnemy): Event[] {
-  const { enemy, stats } = onTableEnemyOf(ctx, state, cmd.enemyId);
-  const amount = resolveAmount(cmd.amount, state.meta.playerCount);
-  if (!Number.isInteger(amount) || amount <= 0)
-    throw new CommandRejected({ code: 'invalidTokenDelta', delta: amount });
-  // A fight that hits it or an effect that damages each enemy still resolves; it just deals none.
-  if (isEnemyRestricted(ctx, state, enemy, 'damaged')) return [];
-  const damaged: Event = {
-    type: 'TokensChanged',
-    cardId: enemy.id,
-    token: 'damage',
-    delta: amount,
-  };
-  return [damaged, ...defeatedByDamage(state, enemy, stats, amount)];
-}
-
-/** `HealEnemy`: removes as much of the damage as the enemy has, up to the amount. */
-export function handleHealEnemy(ctx: EngineContext, state: GameState, cmd: HealEnemy): Event[] {
-  const { enemy } = onTableEnemyOf(ctx, state, cmd.enemyId);
-  if (!Number.isInteger(cmd.amount) || cmd.amount <= 0)
-    throw new CommandRejected({ code: 'invalidTokenDelta', delta: cmd.amount });
-  const healed = Math.min(cmd.amount, enemy.tokens.damage ?? 0);
-  if (healed === 0) return [];
-  return [{ type: 'TokensChanged', cardId: enemy.id, token: 'damage', delta: -healed }];
 }
 
 /** `DefeatEnemy`: to the victory display if the card has victory, else to the encounter discard. */

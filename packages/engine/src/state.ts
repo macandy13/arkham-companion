@@ -1,3 +1,4 @@
+import type { LastingModifier } from './lasting_modifiers';
 import type { AbilityUse } from './usage_limits';
 import type { TakenAction } from './action_costs';
 import type { LastingRestriction } from './restrictions';
@@ -63,7 +64,10 @@ export interface LastRandomPick {
   sequence: number;
 }
 
-/** Kinds of tokens that can be placed on a card instance. */
+/**
+ * Kinds of tokens a card instance or an investigator holds. An investigator's doom is the doom on
+ * their player cards, which the app does not model, so the players keep it on the investigator.
+ */
 export type TokenKind = 'doom' | 'clue' | 'damage' | 'horror' | 'resource';
 /** The two kinds of wounds an investigator takes and heals ("heal 3 damage", "heal 1 horror"). */
 export type WoundKind = 'damage' | 'horror';
@@ -99,10 +103,10 @@ export interface CardInstance {
    */
   actionUses?: readonly CardActionUse[];
   /**
-   * The uses of the card's reactions (`Ability.reaction`) that count towards their limits, oldest
-   * first. Recorded by `ReactionUsed`.
+   * The uses of the card's triggered abilities (forced and reactions) that count towards their
+   * limits (`Ability.limit`), oldest first. Recorded by `AbilityUsed`.
    */
-  reactionUses?: readonly ReactionUse[];
+  abilityUses?: readonly TriggeredAbilityUse[];
   /**
    * The investigator whose deck the card came from, for a weakness drawn from a player deck
    * (`DrawWeakness`). It resolves like an encounter card but is none: whenever it leaves play it
@@ -111,8 +115,8 @@ export interface CardInstance {
   owner?: InvestigatorId;
 }
 
-/** One use of the reaction that is ability number `ability` of a card (`CardInstance.reactionUses`). */
-export interface ReactionUse extends AbilityUse {
+/** One use of triggered ability number `ability` of a card (`CardInstance.abilityUses`). */
+export interface TriggeredAbilityUse extends AbilityUse {
   ability: number;
 }
 
@@ -127,17 +131,6 @@ export interface CardActionUse extends AbilityUse {
  */
 export type InvestigatorStatus = 'active' | 'resigned' | 'defeated';
 
-/** The investigator counters that commands and events can change. */
-export type InvestigatorStat = 'damage' | 'horror' | 'clues' | 'resources' | 'doomOnPlayerCards';
-/** All investigator stats, e.g. for iterating in tests. */
-export const INVESTIGATOR_STATS: readonly InvestigatorStat[] = [
-  'damage',
-  'horror',
-  'clues',
-  'resources',
-  'doomOnPlayerCards',
-];
-
 /**
  * A player's investigator. The investigator card itself is not a `CardInstance`;
  * cards in their threat area or engaged with them refer to `id` via their `Zone`.
@@ -149,16 +142,17 @@ export interface Investigator {
   name: string;
   seat: number;
   locationId?: InstanceId;
-  health: { max: number; damage: number };
-  sanity: { max: number; horror: number };
-  clues: number;
-  resources: number;
+  /** Their printed health, before the cards in play change it (`withModifiedLimits`). */
+  health: number;
+  /** Their printed sanity, before the cards in play change it. */
+  sanity: number;
   /**
-   * Doom on the investigator's player cards. The app does not model player
-   * cards, so the players keep this plain counter instead; it counts towards
-   * the doom total like doom on any card in play (`doomInPlay`).
+   * Their damage, horror, clues and resources, and the doom on their player cards, held like the
+   * tokens on a card (`CardInstance.tokens`) so one command moves them (`MoveTokens`) and one event
+   * records it (`TokensChanged`). Doom counts towards the doom total like doom on any card in play
+   * (`doomInPlay`). A kind they hold none of is left out.
    */
-  doomOnPlayerCards: number;
+  tokens: Partial<Record<TokenKind, number>>;
   /**
    * Actions the investigator has left this round. A plain counter the players
    * manage (`AdjustActions`): the engine cannot tell an action from a card
@@ -401,6 +395,11 @@ export type SkillName = 'willpower' | 'intellect' | 'combat' | 'agility';
 /** The skills in the order the cards print them. */
 export const SKILL_NAMES: readonly SkillName[] = ['willpower', 'intellect', 'combat', 'agility'];
 
+/** Whether `value` names a skill, not another value a modifier changes. */
+export function isSkillName(value: string): value is SkillName {
+  return (SKILL_NAMES as readonly string[]).includes(value);
+}
+
 /** The test the players resolve at the table for a `skillTestResult` decision. */
 export interface SkillTest {
   skill: SkillName;
@@ -600,7 +599,7 @@ type Answerable<C> = C extends Command ? { [K in keyof C]: AnswerableField<C[K]>
 
 /**
  * A command's field with its counts answerable, also those of the skill test it asks for. A field
- * that may be a number among other shapes counts too (`DamageEnemy.amount`, a `TokenAmount`).
+ * that may be a number among other shapes counts too (`MoveTokens.amount`, a `TokenAmount`).
  */
 type AnswerableField<V> =
   number extends Exclude<V, undefined>
@@ -660,6 +659,11 @@ export interface GameMeta {
    * (`InvestigatorRestricted`); cleared when the round ends. None when absent.
    */
   lastingRestrictions?: LastingRestriction[];
+  /**
+   * What effects change for a while (`ModifierAdded`), oldest first; each is cleared as its
+   * duration ends or its card leaves play (`lasting_modifiers.ts`). None when absent.
+   */
+  lastingModifiers?: LastingModifier[];
   /**
    * The latest card or investigator picked at random (`PickedAtRandom`), so the screen shows the
    * pick it asked for; it stays until the next pick, and an undo takes it back with its step.

@@ -1,15 +1,13 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import type { CampaignSummary, GameSummary } from '@arkham/engine';
 import { findCampaign, findScenario } from '../scenarios/scenarioCatalog';
 import { campaignKeyArt } from '../catalog/campaignKeyArt';
 import { CoverArt } from './CoverArt';
-import { ConfirmDialog } from './ConfirmDialog';
 import { CoverMenu } from './CoverMenu';
-import { CoverRename } from './CoverRename';
 import { campaignArtScenario, campaignStanding } from './shelf';
 import { TeamPortraits, type PortraitImages } from './TeamPortraits';
+import { useSavedItemActions } from './useSavedItemActions';
 
 /**
  * One campaign on the home shelf (MD.3b), its scenario games included: its box's key art over the
@@ -43,8 +41,14 @@ export function CampaignCover({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [renaming, setRenaming] = useState(false);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const saved = useSavedItemActions({
+    title: campaign.title,
+    savedTitle: campaign.title,
+    onRename,
+    onExport,
+    onDelete,
+    deleteWarning: t('campaignList.deleteWarning'),
+  });
   const entry = findCampaign(campaign.definitionId);
   const standing = campaignStanding(campaign, games, entry?.definition.scenarios ?? []);
   const log = `/campaign/${campaign.campaignId}`;
@@ -66,15 +70,9 @@ export function CampaignCover({
           })}
         </p>
         <h2>{entry ? t(entry.nameKey) : campaign.title}</h2>
-        {!renaming && <p>{campaign.title}</p>}
+        {!saved.renaming && <p>{campaign.title}</p>}
       </hgroup>
-      {renaming && (
-        <CoverRename
-          title={campaign.title}
-          onRename={onRename}
-          onClose={() => setRenaming(false)}
-        />
-      )}
+      {saved.renameField}
       {standing.kind === 'over' && <p>{t(`campaignList.result.${standing.result}`)}</p>}
       {standing.kind === 'ending' && <p>{t('home.ending')}</p>}
       {(standing.kind === 'playing' || standing.kind === 'setUp') && (
@@ -119,27 +117,13 @@ export function CampaignCover({
                   },
                 ]
               : []),
-            { label: t('games.rename'), icon: 'rename', onSelect: () => setRenaming(true) },
-            { label: t('games.export'), icon: 'export', onSelect: onExport },
-            {
-              label: t('games.delete'),
-              icon: 'delete',
-              danger: true,
-              onSelect: () => setConfirmingDelete(true),
-            },
+            saved.rename,
+            saved.exportItem,
+            saved.remove,
           ]}
         />
       </footer>
-      {confirmingDelete && (
-        <ConfirmDialog
-          title={t('games.deleteTitle', { title: campaign.title })}
-          confirmLabel={t('games.delete')}
-          onConfirm={onDelete}
-          onCancel={() => setConfirmingDelete(false)}
-        >
-          <p>{t('campaignList.deleteWarning')}</p>
-        </ConfirmDialog>
-      )}
+      {saved.deleteQuestion}
     </li>
   );
 }
