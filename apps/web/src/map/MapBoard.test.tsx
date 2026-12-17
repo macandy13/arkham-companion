@@ -4,15 +4,16 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import {
   addReminder,
   afterTest,
-  discardSelf,
-  attachedTo,
   atLocation,
-  blankEnemy,
+  attachedTo,
   blankAgenda,
-  blankLocation,
   blankAsset,
+  blankEnemy,
+  blankLocation,
   blankTreachery,
   cardImagePath,
+  dealDamageTo,
+  discardSelf,
   engagedWith,
   fixed,
   instanceId,
@@ -616,7 +617,7 @@ describe('MapBoard', () => {
     );
     const { rerender } = render(board());
 
-    table.play({ type: 'DamageEnemy', enemyId: ghoul, amount: 2 });
+    table.play(dealDamageTo(ghoul, 2));
     rerender(board());
 
     const badge = tile('study').querySelector<SVGElement>('[data-marker="damage"]');
@@ -1986,8 +1987,8 @@ describe('MapBoard', () => {
             })
             .withLocation(hallway, guarded, { at: { column: 3, row: 0 } })
             .withConnection(study, hallway)
-            .withInvestigator(alder, { locationId: study, clues })
-            .withInvestigator(bea, { locationId: study, clues })
+            .withInvestigator(alder, { locationId: study, tokens: { clue: clues } })
+            .withInvestigator(bea, { locationId: study, tokens: { clue: clues } })
             .withTurnOf(alder),
         );
 

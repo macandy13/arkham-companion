@@ -605,7 +605,7 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
       whenRevealed(
         skillTest('intellect', 2, {
           difficultyChanges: [
-            plusDifficultyIf({ kind: 'valueOf', value: statOf(you(), 'clues'), min: 2 }, 2),
+            plusDifficultyIf({ kind: 'valueOf', value: statOf(you(), 'clue'), min: 2 }, 2),
           ],
           onFail: [takeHorror(1), placeYourClues(1)],
         }),
@@ -658,8 +658,8 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     // not also attack. Two Gangsters engaging at once with 1 resource left both take it instead of
     // the second attacking; the players resolve that rare case by hand.
     abilities: [
-      ifYouHave('resources', { min: 1 }, afterEngaging(loseResources(1))),
-      ifYouHave('resources', { max: 0 }, afterEngaging(enemyAttacks())),
+      ifYouHave('resource', { min: 1 }, afterEngaging(loseResources(1))),
+      ifYouHave('resource', { max: 0 }, afterEngaging(enemyAttacks())),
     ],
   }),
   build.treachery({

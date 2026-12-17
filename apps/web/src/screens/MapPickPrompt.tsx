@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Notice } from './Notice';
 
 /**
  * Asks the players to tap a location on the map (`prompt`, under the notice's `label`): where an
@@ -15,11 +16,8 @@ export function MapPickPrompt({
 }) {
   const { t } = useTranslation();
   return (
-    <aside role="status" aria-label={label}>
+    <Notice kicker={label} actions={[{ label: t('games.cancel'), onClick: onCancel }]}>
       <p>{prompt}</p>
-      <button type="button" onClick={onCancel}>
-        {t('games.cancel')}
-      </button>
-    </aside>
+    </Notice>
   );
 }

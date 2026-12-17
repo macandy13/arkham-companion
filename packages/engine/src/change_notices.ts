@@ -83,6 +83,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'ModifierAdded':
       return 'cardId' in event.modifier ? 'board' : 'investigator';
     case 'TokensChanged':
+      return 'cardId' in event ? 'tokens' : 'investigator';
     case 'CluesDiscovered':
       return 'tokens';
     case 'ChaosBagChanged':
@@ -108,7 +109,6 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'CampaignStoryRecorded':
       return 'board';
     case 'InvestigatorMoved':
-    case 'InvestigatorChanged':
     case 'InvestigatorDefeated':
     case 'InvestigatorResigned':
     case 'LeadInvestigatorChanged':
