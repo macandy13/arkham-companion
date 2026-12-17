@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   afterEntering,
+  afterTokensPlaced,
   atEndOfRound,
   blankLocation,
   direct,
   forEachInvestigator,
+  heal,
   instanceId,
   investigatorId,
   limited,
@@ -143,5 +145,63 @@ describe('a forced ability with a limit', () => {
     table.nextPhase();
 
     expect(table.state.cards[vaultId]?.tokens.doom).toBe(1);
+  });
+});
+
+describe('a limited forced ability that would change nothing', () => {
+  const alice = investigatorId('alice');
+  const hall = instanceId('hall');
+  const chapel = instanceId('chapel');
+  /** "Forced – After you enter the chapel: Heal 1 horror. (Limit once per round.)" */
+  const chapelCard = blankLocation('chapel', {
+    abilities: [limited(afterEntering(heal('horror', 1)), { per: 'round' })],
+  });
+
+  it('uses none of its limit while alice has no horror, so it heals her on her next entry', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(chapel, chapelCard, { revealed: true })
+        .withConnection(hall, chapel)
+        .withInvestigator(alice, { locationId: hall }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.moveTo(alice, chapel);
+    table.moveTo(alice, hall);
+    table.takeHorror(alice, 1);
+
+    table.moveTo(alice, chapel);
+
+    expect(table.board.investigator(alice).horror).toBe(0);
+  });
+
+  it('records its use before it looks ahead, so one that places doom on itself places it once', () => {
+    /**
+     * "Forced – At the end of the round: Place 1 doom on the shrine." and "Forced – After doom is
+     * placed on the shrine: Place 1 doom on it. (Limit once per round.)"
+     */
+    const shrine = instanceId('shrine');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          shrine,
+          blankLocation('shrine', {
+            abilities: [
+              atEndOfRound(placeDoomOnSelf(1)),
+              limited(afterTokensPlaced('doom', placeDoomOnSelf(1)), { per: 'round' }),
+            ],
+          }),
+          { revealed: true },
+        )
+        .withInvestigator(alice, { locationId: shrine }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.endTurn(alice);
+    table.nextPhase();
+    table.nextPhase();
+
+    expect(table.state.cards[shrine]?.tokens.doom).toBe(2);
   });
 });

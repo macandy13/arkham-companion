@@ -3,7 +3,7 @@ import type { EngineContext } from './cards';
 import { enemiesAt, isEnemyCardOnTable } from './enemies';
 import type { InvestigatorId } from './ids';
 import { activeInvestigators } from './investigators';
-import { locationOfCard } from './lookup';
+import { currentCardIds, locationOfCard } from './lookup';
 import type { CardInstance, GameState } from './state';
 
 /**
@@ -18,8 +18,10 @@ import type { CardInstance, GameState } from './state';
  *   ones included ("Each non-Elite enemy at attached location gains aloof", Hiding Spot).
  * - `eachEnemy`: every enemy on the table, wherever it is ("Each enemy gets +1 fight and +1 evade",
  *   The Ritual Begins).
+ * - `currentAgenda`: each current agenda ("The current agenda gets +1 doom threshold").
  */
-export type CardScope = 'self' | 'host' | 'enemiesHere' | 'enemiesAtHost' | 'eachEnemy';
+export type CardScope =
+  'self' | 'host' | 'enemiesHere' | 'enemiesAtHost' | 'eachEnemy' | 'currentAgenda';
 
 /**
  * The investigators a constant ability binds, relative to the card that has it, shared by
@@ -30,12 +32,15 @@ export type CardScope = 'self' | 'host' | 'enemiesHere' | 'enemiesAtHost' | 'eac
  * - `investigatorsHere`: each active investigator at the card's location ("Each investigator at
  *   Whippoorwill's location gets -1 to each skill"); an engaged enemy is at its investigator's
  *   location (`locationOfCard`).
+ * - `controller`: the one in whose play area it is, for an asset's "you" ("Your maximum hand size
+ *   is increased by 2", Laboratory Assistant).
  */
-export type InvestigatorScope = 'threatArea' | 'investigatorsHere';
+export type InvestigatorScope = 'threatArea' | 'investigatorsHere' | 'controller';
 
 const INVESTIGATOR_SCOPES = {
   threatArea: true,
   investigatorsHere: true,
+  controller: true,
 } as const satisfies Record<InvestigatorScope, true>;
 
 /** Whether `scope` names investigators rather than cards. */
@@ -67,6 +72,8 @@ export function namesCard(
       );
     case 'eachEnemy':
       return isEnemyCardOnTable(ctx, card);
+    case 'currentAgenda':
+      return currentCardIds(state, 'agenda').includes(card.id);
     default:
       return assertNever(scope);
   }
@@ -94,6 +101,8 @@ export function binds(
         )
       );
     }
+    case 'controller':
+      return source.zone.kind === 'playArea' && source.zone.investigatorId === investigator;
     default:
       return assertNever(scope);
   }

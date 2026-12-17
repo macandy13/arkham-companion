@@ -27,7 +27,6 @@ import type {
   ChaosToken,
   Difficulty,
   Investigator,
-  InvestigatorStat,
   NamedAmount,
   SkillName,
   SkillTest,
@@ -57,7 +56,6 @@ export type Command = AskedByCard &
     | SwapCard
     | MoveInvestigator
     | AdjustInvestigator
-    | HealInvestigator
     | GainResources
     | SpendResources
     | DrawCards
@@ -88,8 +86,6 @@ export type Command = AskedByCard &
     | DrawCard
     | EngageEnemy
     | DisengageEnemy
-    | DamageEnemy
-    | HealEnemy
     | GainSurge
     | BlankCard
     | PickAtRandom
@@ -397,26 +393,14 @@ export interface MoveInvestigator extends ActionCommand {
 
 /**
  * Changes one of an active investigator's counters by `delta` (non-zero; a
- * negative delta heals or spends). Produces `InvestigatorChanged`, followed by
+ * negative delta heals or spends). Produces `TokensChanged`, followed by
  * `InvestigatorDefeated` if damage reached health or horror reached sanity.
  */
 export interface AdjustInvestigator {
   type: 'AdjustInvestigator';
   investigatorId: InvestigatorId;
-  stat: InvestigatorStat;
+  token: TokenKind;
   delta: number;
-}
-
-/**
- * "Heal N damage" or "heal N horror": takes up to `amount` (a positive integer) of `stat` off an
- * active investigator, as much as they have, since healing more than is there heals what is
- * (Rules Reference, "Heal"). Produces `InvestigatorChanged`, or nothing when there is none.
- */
-export interface HealInvestigator {
-  type: 'HealInvestigator';
-  investigatorId: InvestigatorId;
-  stat: WoundKind;
-  amount: number;
 }
 
 /**
@@ -447,7 +431,7 @@ export interface RestrictInvestigator {
 /**
  * The investigator gains `amount` resources (a positive integer): the basic resource action, taken
  * `asAction` for 1. A card's "gain N resources" is a `MoveTokens` from the pool (`gainResources`).
- * Produces `InvestigatorChanged`.
+ * Produces `TokensChanged`.
  */
 export interface GainResources extends ActionCommand {
   type: 'GainResources';
@@ -459,7 +443,7 @@ export interface GainResources extends ActionCommand {
  * The investigator pays `amount` resources (a positive integer) for a player card: its cost, or
  * what a card asks to spend ("spend 1 resource: +1 skill"). Allowed while a decision is pending, as
  * a fast card is paid for in the window the decision opens (Dodge against an attack, Lucky! on a
- * test) before its effect. Produces `InvestigatorChanged`; rejected when they have too few.
+ * test) before its effect. Produces `TokensChanged`; rejected when they have too few.
  */
 export interface SpendResources {
   type: 'SpendResources';
@@ -602,7 +586,7 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
  * An active investigator takes `damage` and `horror` from one effect ("take 1
  * horror and 1 damage"), placed at once like an attack's: neither is lost to a
  * defeat the other causes. Amounts are whole numbers, at least one above 0.
- * Produces an `InvestigatorChanged` per amount above 0, then
+ * Produces an `TokensChanged` per amount above 0, then
  * `InvestigatorDefeated` if damage reached health or horror reached sanity.
  *
  * Asked by a card (`source`) and not `direct`, it first asks the investigator (`woundsDecision`):
@@ -638,7 +622,7 @@ export interface DefeatInvestigator {
  * Asked by a card (`source`, "discover 1 clue at a location") or as the pass of an investigation
  * (`investigation`), the location may be any, as many clues as it has are taken, and an
  * investigator who may not discover clues (The Masked Hunter) takes none. Produces
- * `TokensChanged` (clues leave the location) and `InvestigatorChanged` (clues arrive).
+ * `TokensChanged` twice (clues leave the location and arrive on the investigator).
  */
 export interface DiscoverClues {
   type: 'DiscoverClues';
@@ -721,7 +705,8 @@ export interface ReleaseChaosToken {
 
 /**
  * Where `MoveTokens` takes tokens from or puts them: the token pool, the current agenda, a card,
- * an investigator (their clues and resources), or the location an investigator is at ("place 1
+ * an investigator (any of their tokens: damage, horror, clues, resources, doom on their player
+ * cards), or the location an investigator is at ("place 1
  * of your clues on your location"). The pool holds any number; a card holds tokens only while in
  * play (Rules Reference, "Leaves Play": its tokens return to the pool), and an investigator only
  * while in the scenario.
@@ -747,11 +732,13 @@ export type TokenMoveAmount = TokenAmount | 'all' | { upTo: TokenAmount };
  * control of 1 of the clues on Constance Dumaine". Moves as many as `from` holds, and none from
  * or to a card out of play or an investigator out of the scenario, since a card effect does as
  * much as it can (Rules Reference, "Effects"). Damage moves only onto a card with health and
- * horror only onto one with sanity (FAQ, October 2024). A card counting its own tokens
+ * horror only onto one with sanity (FAQ, October 2024); no damage, dealt or moved, lands on an
+ * enemy a card keeps from being damaged, and wounds on an investigator are placed by
+ * `woundEvents`, so they can defeat them ("heal 1 horror" is a move back to the pool). A card counting its own tokens
  * (`whenTokensOnSelf`) sees moved ones like placed ones, and an enemy that ends up with as much
  * damage as its health is defeated. Doom on the agenda is checked at the mythos threshold step
  * only (`CheckDoomThreshold`). The players' own corrections stay a `ManualAdjust`. Produces
- * `TokensChanged` for each card and `InvestigatorChanged` for each investigator, then any
+ * `TokensChanged` for each card and investigator, then any
  * `EnemyDefeated`.
  */
 export interface MoveTokens {
@@ -792,7 +779,7 @@ export const DECK_NUMBERS: readonly DeckNumber[] = [2, 3, 4];
  * to… by hand): a later card of the deck or a set-aside card of the deck's type. It goes on top
  * of the deck and the cards it skips leave the game (`completeAdvance`). "Advance to act 2b" is
  * that card's reverse side: `to`, then an `Advance` of the new card.
- * Produces `TokensChanged`/`InvestigatorChanged` (the tokens), `CardFlipped`, `AgendaAdvanced`
+ * Produces `TokensChanged` (the tokens), `CardFlipped`, `AgendaAdvanced`
  * or `ActAdvanced`, the reverse side's events, `CardMoved`, `CurrentCardChanged` and, for the
  * last card, `ScenarioEnded` unless the reverse side ended the scenario.
  */
@@ -851,7 +838,7 @@ export interface ClueSpend {
  * Barrier): the active investigators at `locationId`, or anywhere without one, pay `amount`
  * clues together, each what `spend` lists (omitted, the lead pays what they can, then the
  * others in seat order). Rejected like a `groupClues` cost (`groupCluePayments`), and for a
- * payer elsewhere (`investigatorNotAtLocation`). Produces an `InvestigatorChanged` per payment.
+ * payer elsewhere (`investigatorNotAtLocation`). Produces an `TokensChanged` per payment.
  */
 export interface SpendCluesAsGroup {
   type: 'SpendCluesAsGroup';
@@ -984,18 +971,6 @@ export interface DisengageEnemy {
 }
 
 /**
- * Puts `amount` (positive, "1 [per_investigator]" read against the player count) damage on an
- * enemy in play. An enemy with damage equal to or above its health (per `resolveValue`) is
- * defeated in the same step. Produces `TokensChanged`, then `EnemyDefeated`; nothing for an enemy
- * a card keeps from being damaged (`isEnemyRestricted` `damaged`, A Gathering).
- */
-export interface DamageEnemy {
-  type: 'DamageEnemy';
-  enemyId: InstanceId;
-  amount: TokenAmount;
-}
-
-/**
  * Answers the question every drawn treachery asks before its revelation
  * (`revelationDecision`): resolve it, which opens the card's `revealed`
  * window for `investigatorId`, its drawer, or with `cancelled` (a card such
@@ -1106,17 +1081,6 @@ export interface UseAbility {
   cardId: InstanceId;
   investigatorId?: InvestigatorId;
   ability: number;
-}
-
-/**
- * Removes up to `amount` (positive) damage from an enemy in play ("heal 2
- * damage from it"), as much as it has: healing an undamaged enemy does
- * nothing. Produces `TokensChanged`.
- */
-export interface HealEnemy {
-  type: 'HealEnemy';
-  enemyId: InstanceId;
-  amount: number;
 }
 
 /**
@@ -1603,7 +1567,7 @@ export interface SpendActions {
  * other kind leaves the enemy as it is (Rules Reference, "Attack of Opportunity") and does nothing
  * once its enemy has left the table or its investigator is no longer active, so a second attack of
  * opportunity on an investigator the first one defeated can still be answered.
- * Produces `PhaseStepsChanged` (enemy phase), `EnemyAttacked`, `InvestigatorChanged`, as usual
+ * Produces `PhaseStepsChanged` (enemy phase), `EnemyAttacked`, `TokensChanged`, as usual
  * `InvestigatorDefeated`, and `ExhaustChanged` (enemy phase).
  */
 export interface DealEnemyAttack {
@@ -1688,7 +1652,7 @@ export interface Investigate extends ActionCommand {
 /**
  * Fight action: the investigator attacks an enemy at their location, or with `atAnyLocation`
  * one elsewhere (Marksmanship), as a card allows (combat test against its fight value). A pass deals `damage` via
- * `DamageEnemy`, or the damage the players confirm in
+ * `MoveTokens` from the pool, or the damage the players confirm in
  * `ResolveDecision.amount` (effects that add damage on a good result).
  * Produces `DecisionRequested`.
  */

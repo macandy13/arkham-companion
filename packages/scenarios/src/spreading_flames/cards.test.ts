@@ -3,23 +3,23 @@ import {
   atLocation,
   attachedTo,
   blankEnemy,
-  fixed,
+  type CardStats,
+  type Command,
   encounterDeck,
   encounterDiscard,
   encounterSetCode,
   engagedWith,
   execute,
+  fixed,
   instanceId,
   investigatorId,
   newGame,
+  placeDoomOn,
+  placeDoomOnAgenda,
   requireInvestigator,
   resignAction,
   resolveValue,
   threatAreaOf,
-  type CardStats,
-  type Command,
-  placeDoomOn,
-  placeDoomOnAgenda,
 } from '@arkham/engine';
 import {
   answer,
@@ -29,6 +29,7 @@ import {
   runFrom,
   stateAfter,
   takeWounds,
+  tokensOf,
 } from '@arkham/engine/test/utils';
 import {
   COSMIC_EVILS_DECISION,
@@ -142,8 +143,8 @@ describe('Spreading Flames card abilities', () => {
       let builder = newGame()
         .withAct(blaze, cardOf(SPREADING_FLAMES_CODES.blazeOfGlory))
         .withLocation(quad, cardOf(SPREADING_FLAMES_CODES.miskatonicQuad), { revealed: true })
-        .withInvestigator(alice, { locationId: quad, clues: 1 })
-        .withInvestigator(bob, { locationId: quad, clues: 1 })
+        .withInvestigator(alice, { locationId: quad, tokens: { clue: 1 } })
+        .withInvestigator(bob, { locationId: quad, tokens: { clue: 1 } })
         .withTurnOf(alice);
       if (enemies.includes('servant'))
         builder = builder.withCard(servant, sturdyEnemy('servant'), engagedWith(alice));
@@ -164,16 +165,17 @@ describe('Spreading Flames card abilities', () => {
       const { state } = execute(context, started, aliceUsesBlaze);
 
       expect(state.cards[servant]?.tokens.damage).toBe(2);
-      expect(requireInvestigator(state, alice)).toMatchObject({ clues: 0, actionsRemaining: 3 });
-      expect(requireInvestigator(state, bob).clues).toBe(0);
+      expect(requireInvestigator(state, alice)).toMatchObject({ actionsRemaining: 3 });
+      expect(tokensOf(state, alice)).toMatchObject({ clue: 0 });
+      expect(tokensOf(state, bob).clue).toBe(0);
     });
 
     it("lets alice damage the enemy engaged with bob there, outside anyone's turn", () => {
       const { context, state: started } = newGame()
         .withAct(blaze, cardOf(SPREADING_FLAMES_CODES.blazeOfGlory))
         .withLocation(quad, cardOf(SPREADING_FLAMES_CODES.miskatonicQuad), { revealed: true })
-        .withInvestigator(alice, { locationId: quad, clues: 1 })
-        .withInvestigator(bob, { locationId: quad, clues: 1 })
+        .withInvestigator(alice, { locationId: quad, tokens: { clue: 1 } })
+        .withInvestigator(bob, { locationId: quad, tokens: { clue: 1 } })
         .withCard(servant, sturdyEnemy('servant'), engagedWith(bob))
         .start();
 
@@ -327,18 +329,16 @@ describe('Spreading Flames card abilities', () => {
         .withLocation(dormitories, cardOf('12117'), { revealed: true })
         .withInvestigator(alice, {
           locationId: dormitories,
-          health: { max: 9, damage: 2 },
-          sanity: { max: 9, horror: 2 },
+          health: 9,
+          sanity: 9,
+          tokens: { damage: 2, horror: 2 },
         })
         .withTurnOf(alice)
         .start();
 
       const state = stateAfter(context, started, useIt);
 
-      expect(requireInvestigator(state, alice)).toMatchObject({
-        health: { damage: 1 },
-        sanity: { horror: 1 },
-      });
+      expect(tokensOf(state, alice)).toMatchObject({ damage: 1, horror: 1 });
       expect(rejectionFrom(context, state, useIt)).toMatchObject({
         code: 'cardActionLimitReached',
       });
@@ -496,10 +496,7 @@ describe('Spreading Flames card abilities', () => {
 
       const state = stateAfter(context, drawn, answer(COSMIC_EVILS_DECISION, 'wounds'));
 
-      expect(requireInvestigator(state, alice)).toMatchObject({
-        health: { damage: 1 },
-        sanity: { horror: 1 },
-      });
+      expect(tokensOf(state, alice)).toMatchObject({ damage: 1, horror: 1 });
       expect(state.cards[agenda]?.tokens.doom ?? 0).toBe(0);
       expect(state.pending).toMatchObject([{ id: 'revelation:noxious_smoke' }]);
     });
@@ -528,7 +525,7 @@ describe('Spreading Flames card abilities', () => {
       );
 
       expect(chosen.pending).toMatchObject([{ skillTest: { skill: 'agility', difficulty: 3 } }]);
-      expect(requireInvestigator(state, alice).health.damage).toBe(2);
+      expect(tokensOf(state, alice).damage).toBe(2);
     });
   });
 
@@ -607,11 +604,8 @@ describe('Spreading Flames card abilities', () => {
 
         const state = stateAfter(context, failed, answer(MUTATED_DECISION, pick), ...taken);
 
-        expect(requireInvestigator(state, alice)).toMatchObject({
-          health: { damage },
-          sanity: { horror },
-        });
-        expect(requireInvestigator(state, bob).sanity.horror).toBe(bobsHorror);
+        expect(tokensOf(state, alice)).toMatchObject({ damage, horror });
+        expect(tokensOf(state, bob).horror).toBe(bobsHorror);
       },
     );
   });
@@ -626,7 +620,7 @@ describe('Spreading Flames card abilities', () => {
     ])('surges into Noxious Smoke when alice has $clues clues: $surges', ({ clues, surges }) => {
       const { context, state: started } = newGame()
         .withLocation(quad, cardOf('12116'), { revealed: true })
-        .withInvestigator(alice, { locationId: quad, clues })
+        .withInvestigator(alice, { locationId: quad, tokens: { clue: clues } })
         .withCard(forbiddenSecrets, cardOf('12126'), { kind: 'encounterDeck' })
         .withCard(noxiousSmoke, cardOf('12130'), { kind: 'encounterDeck' })
         .start();
@@ -656,7 +650,7 @@ describe('Spreading Flames card abilities', () => {
       ({ answers, clues, horror, quadClues, taken }) => {
         const { context, state: started } = newGame()
           .withLocation(quad, cardOf('12116'), { revealed: true })
-          .withInvestigator(alice, { locationId: quad, clues: 2 })
+          .withInvestigator(alice, { locationId: quad, tokens: { clue: 2 } })
           .withCard(forbiddenSecrets, cardOf('12126'), { kind: 'encounterDeck' })
           .start();
         const drawn = stateAfter(
@@ -676,7 +670,7 @@ describe('Spreading Flames card abilities', () => {
         );
 
         expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'intellect', difficulty: 3 } }]);
-        expect(requireInvestigator(state, alice)).toMatchObject({ clues, sanity: { horror } });
+        expect(tokensOf(state, alice)).toMatchObject({ clue: clues, horror });
         expect(started.cards[quad]?.tokens.clue ?? 0).toBe(0);
         expect(state.cards[quad]?.tokens.clue ?? 0).toBe(quadClues);
       },
@@ -727,7 +721,7 @@ describe('Spreading Flames card abilities', () => {
         expect(picked.pending).toMatchObject([
           { skillTest: { skill: 'intellect', difficulty: 3 } },
         ]);
-        expect(requireInvestigator(state, alice).health.damage).toBe(damage);
+        expect(tokensOf(state, alice).damage).toBe(damage);
         expect(randomDiscards).toHaveLength(discards);
       },
     );
@@ -742,7 +736,7 @@ describe('Spreading Flames card abilities', () => {
       ({ answers, resources, discards }) => {
         const { context, state: started } = newGame()
           .withLocation(quad, cardOf('12116'), { revealed: true })
-          .withInvestigator(alice, { locationId: quad, resources: 5 })
+          .withInvestigator(alice, { locationId: quad, tokens: { resource: 5 } })
           .withCard(instanceId('wild_compulsion'), cardOf('12128'), { kind: 'encounterDeck' })
           .start();
         const drawn = stateAfter(
@@ -764,7 +758,7 @@ describe('Spreading Flames card abilities', () => {
             event.command.atRandom === true,
         );
         expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'willpower', difficulty: 3 } }]);
-        expect(requireInvestigator(state, alice).resources).toBe(resources);
+        expect(tokensOf(state, alice).resource).toBe(resources);
         expect(randomDiscards).toHaveLength(discards);
         expect(state.pending).toEqual([]);
       },
@@ -866,9 +860,7 @@ describe('Spreading Flames card abilities', () => {
         { type: 'NextPhase' },
       );
 
-      expect([alice, bob].map((id) => requireInvestigator(state, id).health.damage)).toEqual([
-        1, 0,
-      ]);
+      expect([alice, bob].map((id) => tokensOf(state, id).damage)).toEqual([1, 0]);
       expect(state.cards[bystander]?.zone).toEqual(encounterDiscard);
       expect(state.cards[servant]?.tokens.damage ?? 0).toBe(0);
     });
@@ -919,9 +911,7 @@ describe('Spreading Flames card abilities', () => {
         takeWounds('mutated_experiment', 'bob'),
       );
 
-      expect([alice, bob].map((id) => requireInvestigator(state, id).sanity.horror)).toEqual([
-        1, 1,
-      ]);
+      expect([alice, bob].map((id) => tokensOf(state, id).horror)).toEqual([1, 1]);
     });
   });
 
@@ -1005,14 +995,14 @@ describe('Spreading Flames card abilities', () => {
         code: SPREADING_FLAMES_CODES.pastCurfew,
         skill: 'willpower',
         wound: 'horror',
-        bobAfter: { health: { damage: 0 }, sanity: { horror: 1 } },
+        bobAfter: { damage: 0, horror: 1 },
       },
       {
         agenda: 'Lit Up',
         code: SPREADING_FLAMES_CODES.litUp,
         skill: 'agility',
         wound: 'damage',
-        bobAfter: { health: { damage: 1 }, sanity: { horror: 0 } },
+        bobAfter: { damage: 1, horror: 0 },
       },
     ])(
       'tests alice, then bob, on $skill (3) as $agenda advances; only bob, who fails, takes 1 $wound',
@@ -1038,11 +1028,8 @@ describe('Spreading Flames card abilities', () => {
           { decider: { investigatorId: alice }, skillTest: { skill, difficulty: 3 } },
         ]);
         expect(aliceTested.pending).toMatchObject([{ decider: { investigatorId: bob } }]);
-        expect(requireInvestigator(state, alice)).toMatchObject({
-          health: { damage: 0 },
-          sanity: { horror: 0 },
-        });
-        expect(requireInvestigator(state, bob)).toMatchObject(bobAfter);
+        expect(tokensOf(state, alice)).toMatchObject({ damage: 0, horror: 0 });
+        expect(tokensOf(state, bob)).toMatchObject(bobAfter);
       },
     );
   });

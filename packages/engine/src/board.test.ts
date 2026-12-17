@@ -371,7 +371,7 @@ describe('RemoveLocation', () => {
         }),
         { revealed: false },
       )
-      .withInvestigator(alice, { locationId: study, clues: 0 })
+      .withInvestigator(alice, { locationId: study, tokens: { clue: 0 } })
       .start();
 
     const after = stateAfter(context, state, {

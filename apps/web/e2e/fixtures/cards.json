@@ -97,5 +97,13 @@
     "encounter_code": "the_gathering",
     "traits": "Humanoid. Monster. Ghoul. Elite.",
     "text": "Mock text for the screenshots, not the printed card.\nEach investigator at its location gets -1 [willpower] until the end of the round."
+  },
+  {
+    "code": "12127",
+    "name": "Extraplanar Visions",
+    "type_code": "treachery",
+    "pack_code": "core",
+    "traits": "Power.",
+    "text": "Mock text for the screenshots, not the printed card.\n<b>Revelation</b> – Test [willpower] or [intellect]. For each point you fail by, discard a card from your hand."
   }
 ]

@@ -103,7 +103,7 @@ const currentPhase = (page: Page) =>
 // and reload the page once round 2's mythos phase has drawn, the riskiest moment to lose the tab:
 // the game comes back exactly as it was, with the notice of what the mythos phase drew. What the
 // game does by itself, the upkeep's resource and the mythos phase's doom, shows in a notice that
-// fades away on its own.
+// stays until OK.
 test(
   'play two rounds and reload in the middle of the mythos phase',
   { tag: '@flow' },
@@ -122,14 +122,15 @@ test(
       }
     });
 
-    await test.step('The upkeep has Roland Banks draw 1 card and gives him 1 resource, and its notice fades away', async () => {
+    await test.step('The upkeep has Roland Banks draw 1 card and gives him 1 resource, and its notice goes on OK', async () => {
       const changes = page.getByRole('status', { name: 'What the game did' });
       await expect(changes.getByRole('listitem')).toHaveText([
         'Roland Banks draws 1 card (upkeep phase)',
         'Roland Banks gains 1 resource (upkeep phase)',
       ]);
-      await expect(changes).toContainText('Not right? Undo the step, or adjust it by hand.');
-      await expect(changes).toBeHidden({ timeout: 10_000 });
+      await expect(changes).toContainText('Not right? Undo, or adjust it by hand.');
+      await changes.getByRole('button', { name: 'OK' }).click();
+      await expect(changes).toBeHidden();
     });
 
     await test.step('Start round 2: its mythos phase draws Dissonant Voices for Roland Banks, who resolves it', async () => {

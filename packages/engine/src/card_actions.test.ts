@@ -41,7 +41,8 @@ import {
   type InvestigatorId,
   type UseCardAction,
 } from './index';
-import { answer, investigatorOf, rejectionFrom, stateAfter } from '../test/utils';
+import { answer, investigatorOf, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
+import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -84,7 +85,7 @@ describe('UseCardAction', () => {
 
     const after = stateAfter(context, state, useCardAction(alice, hall));
 
-    expect(investigatorOf(after, alice).sanity.horror).toBe(1);
+    expect(tokensOf(after, alice).horror).toBe(1);
   });
 
   it.each<{ kind: string; action: CardAction; left: number }>([
@@ -214,7 +215,7 @@ describe('UseCardAction', () => {
 
     const after = stateAfter(context, state, useCardAction(bob, cardId));
 
-    expect(investigatorOf(after, bob).sanity.horror).toBe(1);
+    expect(tokensOf(after, bob).horror).toBe(1);
   });
 
   it.each([
@@ -333,7 +334,7 @@ describe('UseCardAction', () => {
       const after = stateAfter(context, state, useCardAction(alice, hall, 0));
 
       expect(after.pending).toMatchObject([{ id: `attackOfOpportunity:${ghoul}` }]);
-      expect(investigatorOf(after, alice).sanity.horror).toBe(0);
+      expect(tokensOf(after, alice).horror).toBe(0);
     });
 
     it('resolves the action once the attack of opportunity is answered', () => {
@@ -347,10 +348,7 @@ describe('UseCardAction', () => {
       );
 
       expect(after.pending).toEqual([]);
-      expect(investigatorOf(after, alice)).toMatchObject({
-        health: { damage: 1 },
-        sanity: { horror: 1 },
-      });
+      expect(tokensOf(after, alice)).toMatchObject({ damage: 1, horror: 1 });
     });
 
     it('provokes none for Resign', () => {
@@ -381,7 +379,7 @@ describe('UseCardAction', () => {
 
       expect(after.pending).toEqual([]);
       expect(after.cards[ghoul]?.zone).toEqual({ kind: 'victoryDisplay' });
-      expect(investigatorOf(after, alice).health.damage).toBe(0);
+      expect(tokensOf(after, alice).damage).toBe(0);
     });
   });
 });
@@ -563,7 +561,7 @@ describe('actions that would change nothing', () => {
         }),
         { revealed: true },
       )
-      .withInvestigator(alice, { locationId: hall, health: { max: 9, damage } })
+      .withInvestigator(alice, { locationId: hall, health: 9, tokens: { damage } })
       .withTurnOf(alice);
 
   it('neither offers nor accepts healing alice with no damage', () => {
@@ -596,7 +594,7 @@ describe('action costs', () => {
         }),
         { revealed: true },
       )
-      .withInvestigator(alice, { locationId: hall, resources, clues: 1 })
+      .withInvestigator(alice, { locationId: hall, tokens: { resource: resources, clue: 1 } })
       .withTurnOf(alice);
 
   it('makes alice with 5 resources pay 2 before the action scares her', () => {
@@ -604,7 +602,7 @@ describe('action costs', () => {
 
     const after = stateAfter(context, state, useCardAction(alice, hall));
 
-    expect(investigatorOf(after, alice)).toMatchObject({ resources: 3, sanity: { horror: 1 } });
+    expect(tokensOf(after, alice)).toMatchObject({ resource: 3, horror: 1 });
   });
 
   it('neither offers nor accepts the action from alice with 1 resource', () => {
@@ -630,7 +628,7 @@ describe('action costs', () => {
       });
       const withAlice = newGame()
         .withLocation(hall, perInvestigatorScare, { revealed: true })
-        .withInvestigator(alice, { locationId: hall, resources: 5 });
+        .withInvestigator(alice, { locationId: hall, tokens: { resource: 5 } });
       const { context, state } = others
         .reduce((game, other) => game.withInvestigator(other, { locationId: hall }), withAlice)
         .withTurnOf(alice)
@@ -638,7 +636,7 @@ describe('action costs', () => {
 
       const after = stateAfter(context, state, useCardAction(alice, hall));
 
-      expect(investigatorOf(after, alice).resources).toBe(resources);
+      expect(tokensOf(after, alice).resource).toBe(resources);
     },
   );
 });
@@ -663,7 +661,7 @@ describe('free actions', () => {
     const after = stateAfter(context, state, useCardAction(investigator, hall));
 
     expect(after.pending).toEqual([]);
-    expect(investigatorOf(after, investigator).sanity.horror).toBe(1);
+    expect(tokensOf(after, investigator).horror).toBe(1);
   });
 
   it('offers it as free', () => {
@@ -833,8 +831,8 @@ describe('advancing the act by spending clues', () => {
       blankAct('first_act', { advance: { kind: 'spendClues', clues: perInvestigator(1) } }),
     )
     .withAct(instanceId('second_act'), blankAct('second_act'))
-    .withInvestigator(alice, { locationId: hall, clues: 1 })
-    .withInvestigator(bob, { locationId: hall, clues: 1 });
+    .withInvestigator(alice, { locationId: hall, tokens: { clue: 1 } })
+    .withInvestigator(bob, { locationId: hall, tokens: { clue: 1 } });
 
   it('lets alice advance it in bob`s turn, both paying a clue', () => {
     const table = PlayTable.start(firstActForOneCluePerInvestigator.withTurnOf(bob));
@@ -861,6 +859,78 @@ describe('advancing the act by spending clues', () => {
     const table = PlayTable.start(firstActForOneCluePerInvestigator);
 
     expect(table.board.act?.advance).toEqual({ kind: 'spendClues', held: 2, threshold: 2 });
+  });
+});
+
+describe('advancing an act whose clues only the investigators in the guest hall may spend', () => {
+  const firstAct = instanceId('first_act');
+  const guestHall = instanceId('guest_hall');
+  /**
+   * The first act advances for 3 clues that only the investigators in the guest hall spend
+   * (Mysterious Gateway's objective); alice is there with `aliceClues` clues and bob in the hall
+   * with 4, on alice's turn.
+   */
+  const guestHallActWith = (aliceClues: number) =>
+    newGame()
+      .withLocation(guestHall, blankLocation('guest_hall'), { revealed: true })
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withAct(
+        firstAct,
+        blankAct('first_act', {
+          advance: { kind: 'spendClues', clues: fixed(3), location: cardCode('guest_hall') },
+        }),
+      )
+      .withAct(instanceId('second_act'), blankAct('second_act'))
+      .withInvestigator(alice, { locationId: guestHall, tokens: { clue: aliceClues } })
+      .withInvestigator(bob, { locationId: hall, tokens: { clue: 4 } })
+      .withTurnOf(alice);
+
+  it('shows only alice’s 2 clues in the guest hall against its 3, not bob’s 4 in the hall', () => {
+    const table = PlayTable.start(guestHallActWith(2));
+
+    expect(table.board.act?.advance).toEqual({ kind: 'spendClues', held: 2, threshold: 3 });
+  });
+
+  it('refuses it while alice holds 2 of the 3 clues, though bob holds 4 in the hall', () => {
+    const table = PlayTable.start(guestHallActWith(2));
+
+    expect(rejectionFrom(table.ctx, table.state, useCardAction(alice, firstAct))).toEqual({
+      code: 'cardActionCostUnpaid',
+      cardId: firstAct,
+      action: 0,
+      investigatorId: alice,
+    });
+  });
+
+  it('advances it with alice’s 3 clues, bob keeping his 4', () => {
+    const table = PlayTable.start(guestHallActWith(3));
+
+    table.play(useCardAction(alice, firstAct));
+
+    expect(table.board.act?.name).toBe('second_act');
+    expect(table.board.perInvestigator('clues')).toEqual({ alice: 0, bob: 4 });
+  });
+
+  it('refuses bob paying from the hall', () => {
+    const table = PlayTable.start(guestHallActWith(3));
+    const bobPays: UseCardAction = {
+      ...useCardAction(alice, firstAct),
+      spend: [{ investigatorId: bob, amount: 3 }],
+    };
+
+    expect(rejectionFrom(table.ctx, table.state, bobPays)).toEqual({
+      code: 'investigatorNotAtLocation',
+      investigatorId: bob,
+      locationId: guestHall,
+    });
+  });
+
+  it('offers only alice in the guest hall as a payer', () => {
+    const table = PlayTable.start(guestHallActWith(3));
+
+    expect(table.board.cluePayers(alice, 3, firstAct)).toEqual([
+      { id: alice, name: 'alice', clues: 3, pays: 3 },
+    ]);
   });
 });
 
@@ -895,8 +965,8 @@ describe('advancing the act by spending clues at the end of the round', () => {
         }),
       )
       .withAct(instanceId('second_act'), blankAct('second_act'))
-      .withInvestigator(alice, { locationId: hall, clues: 1 })
-      .withInvestigator(bob, { locationId: bobAt, clues: 1 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 1 } })
+      .withInvestigator(bob, { locationId: bobAt, tokens: { clue: 1 } })
       .withTurnOf(alice);
 
   it('offers no spend during alice`s turn', () => {
@@ -918,7 +988,7 @@ describe('advancing the act by spending clues at the end of the round', () => {
 
     expect(asked.pending.map((decision) => decision.id)).toEqual([spendAtRoundEnd]);
     expect(spent.act.current).toBe(instanceId('second_act'));
-    expect(spent.investigators.map((inv) => [inv.id, inv.clues])).toEqual([
+    expect(spent.investigators.map((inv) => [inv.id, heldTokens(inv, 'clue')])).toEqual([
       [alice, 0],
       [bob, 0],
     ]);
@@ -931,7 +1001,7 @@ describe('advancing the act by spending clues at the end of the round', () => {
     const kept = stateAfter(context, asked, answer(spendAtRoundEnd, 'keep'));
 
     expect(kept.act.current).toBe(firstAct);
-    expect(kept.investigators.map((inv) => [inv.id, inv.clues])).toEqual([
+    expect(kept.investigators.map((inv) => [inv.id, heldTokens(inv, 'clue')])).toEqual([
       [alice, 1],
       [bob, 1],
     ]);
@@ -1001,8 +1071,8 @@ describe('advancing the act by spending clues anywhere at the end of the round',
         }),
       )
       .withAct(instanceId('second_act'), blankAct('second_act'))
-      .withInvestigator(alice, { locationId: hall, clues: 1 })
-      .withInvestigator(bob, { locationId: cellar, clues: 1 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 1 } })
+      .withInvestigator(bob, { locationId: cellar, tokens: { clue: 1 } })
       .withTurnOf(alice);
 
   it('counts the clues of alice in the hall and bob in the cellar together', () => {
@@ -1023,7 +1093,7 @@ describe('advancing the act by spending clues anywhere at the end of the round',
 
     expect(asked.pending.map((decision) => decision.id)).toEqual([spendAnywhere]);
     expect(spent.act.current).toBe(instanceId('second_act'));
-    expect(spent.investigators.map((inv) => [inv.id, inv.clues])).toEqual([
+    expect(spent.investigators.map((inv) => [inv.id, heldTokens(inv, 'clue')])).toEqual([
       [alice, 0],
       [bob, 0],
     ]);
@@ -1108,7 +1178,7 @@ describe('hand card costs', () => {
         source: { cardId: hall, window: 'action' },
       },
     });
-    expect(investigatorOf(after, alice)).toMatchObject({ sanity: { horror: 1 } });
+    expect(tokensOf(after, alice)).toMatchObject({ horror: 1 });
   });
 });
 
@@ -1127,8 +1197,8 @@ describe('group clue costs', () => {
         { revealed: true },
       )
       .withLocation(cellar, blankLocation('cellar'))
-      .withInvestigator(alice, { locationId: hall, clues: aliceClues })
-      .withInvestigator(bob, { locationId: cellar, clues: bobClues })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: aliceClues } })
+      .withInvestigator(bob, { locationId: cellar, tokens: { clue: bobClues } })
       .withTurnOf(alice);
 
   it('takes the 4 clues from alice and bob as they name them, bob paying from the cellar', () => {
@@ -1142,8 +1212,8 @@ describe('group clue costs', () => {
       ],
     });
 
-    expect(investigatorOf(after, alice)).toMatchObject({ clues: 2, sanity: { horror: 1 } });
-    expect(investigatorOf(after, bob)).toMatchObject({ clues: 0 });
+    expect(tokensOf(after, alice)).toMatchObject({ clue: 2, horror: 1 });
+    expect(tokensOf(after, bob)).toMatchObject({ clue: 0 });
   });
 
   it('takes all of alice’s 1 clue and 3 of bob’s 5 when nobody names the payers', () => {
@@ -1151,8 +1221,8 @@ describe('group clue costs', () => {
 
     const after = stateAfter(context, state, useCardAction(alice, hall));
 
-    expect(investigatorOf(after, alice)).toMatchObject({ clues: 0 });
-    expect(investigatorOf(after, bob)).toMatchObject({ clues: 2 });
+    expect(tokensOf(after, alice)).toMatchObject({ clue: 0 });
+    expect(tokensOf(after, bob)).toMatchObject({ clue: 2 });
   });
 
   it('takes 3 of bob’s 3 first and alice’s 1 when bob, in the second seat, takes it', () => {
@@ -1164,15 +1234,15 @@ describe('group clue costs', () => {
         }),
         { revealed: true },
       )
-      .withInvestigator(alice, { locationId: hall, clues: 3 })
-      .withInvestigator(bob, { locationId: hall, clues: 3 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 3 } })
+      .withInvestigator(bob, { locationId: hall, tokens: { clue: 3 } })
       .withTurnOf(bob)
       .start();
 
     const after = stateAfter(context, state, useCardAction(bob, hall));
 
-    expect(investigatorOf(after, bob)).toMatchObject({ clues: 0, sanity: { horror: 1 } });
-    expect(investigatorOf(after, alice)).toMatchObject({ clues: 2 });
+    expect(tokensOf(after, bob)).toMatchObject({ clue: 0, horror: 1 });
+    expect(tokensOf(after, alice)).toMatchObject({ clue: 2 });
   });
 
   it('neither offers nor accepts the action while the group holds only 3 clues', () => {
@@ -1204,7 +1274,7 @@ describe('group clue costs', () => {
         }),
         { revealed: true },
       )
-      .withInvestigator(alice, { locationId: hall, clues: 1 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 1 } })
       .withTurnOf(alice)
       .start();
 

@@ -36,8 +36,8 @@ const EXTREME_WORDS: Readonly<Record<string, 'most' | 'fewest' | undefined>> = {
 const COUNTERS: Readonly<Record<string, InvestigatorMeasure | undefined>> = {
   'remaining health': 'remainingHealth',
   'remaining sanity': 'remainingSanity',
-  clues: 'clues',
-  resources: 'resources',
+  clues: 'clue',
+  resources: 'resource',
   damage: 'damage',
   horror: 'horror',
 };

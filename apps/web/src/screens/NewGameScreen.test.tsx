@@ -88,7 +88,7 @@ describe('NewGameScreen', () => {
     expect(screen.getByRole('link', { name: 'New campaign' }).getAttribute('href')).toBe(
       '/new?mode=campaign',
     );
-    expect(screen.getByRole('link', { name: 'Quick game' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'One scenario' }).getAttribute('href')).toBe(
       '/new?mode=quick',
     );
   });

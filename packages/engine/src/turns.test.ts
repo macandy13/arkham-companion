@@ -20,8 +20,7 @@ import {
   type InvestigatorId,
   takeDamage,
 } from './index';
-import { requireInvestigator } from './investigators';
-import { answer, investigatorOf, rejectionFrom, stateAfter } from '../test/utils';
+import { answer, investigatorOf, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -228,9 +227,7 @@ describe('the end of a turn at a location', () => {
 
       const ended = stateAfter(context, state, endTurn(investigator));
 
-      expect([alice, bob].map((id) => requireInvestigator(ended, id).sanity.horror)).toEqual(
-        horror,
-      );
+      expect([alice, bob].map((id) => tokensOf(ended, id).horror)).toEqual(horror);
     },
   );
 });

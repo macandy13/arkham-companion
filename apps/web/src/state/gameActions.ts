@@ -7,17 +7,14 @@ import {
   type GameState,
   type InstanceId,
   type InvestigatorId,
-  type InvestigatorStat,
+  type TokenKind,
   type PlayTable,
   type ChaosToken,
   type ResolveDecision,
 } from '@arkham/engine';
 
-/** The investigator counters the screen's − / + bubbles change. */
-export type SteppedStat = Extract<
-  InvestigatorStat,
-  'resources' | 'damage' | 'horror' | 'doomOnPlayerCards'
->;
+/** The investigator's tokens the screen's − / + bubbles change. */
+export type SteppedStat = Extract<TokenKind, 'resource' | 'damage' | 'horror' | 'doom'>;
 
 /**
  * How an investigator moves, investigates, fights, evades or engages: as one of the turn
@@ -51,7 +48,6 @@ export type PlayerEffect = Extract<
       | 'AttachPlayerCard'
       | 'BlankCard'
       | 'ChangeChaosBag'
-      | 'DamageEnemy'
       | 'DefeatEnemy'
       | 'DiscoverClues'
       | 'DisengageEnemy'
@@ -61,7 +57,6 @@ export type PlayerEffect = Extract<
       | 'EvadeEnemy'
       | 'ExhaustCard'
       | 'FlipCard'
-      | 'HealEnemy'
       | 'MoveCard'
       | 'MoveEnemy'
       | 'MoveInvestigator'
