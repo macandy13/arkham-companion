@@ -240,9 +240,9 @@
   --border-width: 1px;
   /* The line a field is written on (Settings, MD.3c), a little heavier than a rule. */
   --border-width-line: 1.5px;
-  /* What the game did (ChangesNotice): how long it stays, the same as its CLOSES_AFTER_SECONDS, and its draining countdown line. */
-  --changes-notice-closes-after: 10s;
-  --changes-notice-countdown-height: 3px;
+  /* The step slip (StepSlip): how long it stays while it tells only what the game did, the same as its CLOSES_AFTER_SECONDS, and its draining countdown line. */
+  --step-slip-closes-after: 10s;
+  --step-slip-countdown-height: 3px;
   /* What is written on that line. */
   --font-size-field: 1.0625rem;
   /* The column of a form row's label (Settings, the wizard summary), and the height of a segmented choice's pill. */
