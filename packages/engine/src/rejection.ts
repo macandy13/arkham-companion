@@ -14,7 +14,7 @@ import type {
   ScenarioId,
 } from './ids';
 import type { ForbiddenStep, LocationRestriction } from './restrictions';
-import type { Decider, InvestigatorStat, NamedAmount, Phase, TokenKind } from './state';
+import type { Decider, NamedAmount, Phase, TokenKind } from './state';
 import { zoneKey, type Zone } from './zone';
 
 /**
@@ -98,12 +98,12 @@ export type Rejection =
   | { code: 'investigatorNotAtLocation'; investigatorId: InvestigatorId; locationId: InstanceId }
   /** `DiscoverClues` for more clues than the location has. */
   | { code: 'notEnoughClues'; cardId: InstanceId; available: number; requested: number }
-  /** An investigator counter would drop below zero. */
+  /** An investigator would hold fewer than no tokens of a kind: they pay more than they have. */
   | {
-      code: 'negativeInvestigatorStat';
+      code: 'tooFewTokens';
       investigatorId: InvestigatorId;
-      stat: InvestigatorStat;
-      current: number;
+      token: TokenKind;
+      held: number;
       delta: number;
     }
   /** `MoveTokens` from or to an investigator for a token investigators don't hold (doom, …). */
@@ -434,8 +434,8 @@ function describe(r: Rejection): string {
       return `investigator ${r.investigatorId} is not at ${r.locationId}`;
     case 'notEnoughClues':
       return `${r.cardId} has ${r.available} clues, ${r.requested} requested`;
-    case 'negativeInvestigatorStat':
-      return `${r.stat} of ${r.investigatorId} would become ${r.current + r.delta}`;
+    case 'tooFewTokens':
+      return `${r.investigatorId} holds ${r.held} ${r.token} tokens, ${-r.delta} wanted`;
     case 'tokenNotOnInvestigators':
       return `investigators hold no ${r.token} tokens`;
     case 'invalidTokenMove':

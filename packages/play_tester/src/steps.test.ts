@@ -28,7 +28,7 @@ describe('playing a step', () => {
     .withLocation(study, blankLocation('study'), { revealed: true, clues: 2 })
     .withLocation(hallway, blankLocation('hallway'), { revealed: true })
     .withConnection(study, hallway)
-    .withInvestigator(alice, { locationId: study, resources: 5 })
+    .withInvestigator(alice, { locationId: study, tokens: { resource: 5 } })
     .withTurnOf(alice);
 
   it('moves an investigator by the names of the investigator and the location', () => {

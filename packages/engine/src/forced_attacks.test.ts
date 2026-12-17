@@ -15,6 +15,7 @@ import {
 } from './index';
 import { attackDecision } from './forced_attacks';
 import { answer, investigatorOf, stateAfter } from '../test/utils';
+import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -47,8 +48,8 @@ const aliceAndBobInStudy = newGame()
   .withInvestigator(bob, { locationId: study });
 
 function wounds(state: GameState, investigator: typeof alice) {
-  const { health, sanity } = investigatorOf(state, investigator);
-  return { damage: health.damage, horror: sanity.horror };
+  const wounded = investigatorOf(state, investigator);
+  return { damage: heldTokens(wounded, 'damage'), horror: heldTokens(wounded, 'horror') };
 }
 
 const aliceFights: Command = { type: 'Fight', investigatorId: alice, enemyId: enemy };

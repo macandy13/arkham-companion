@@ -30,8 +30,8 @@ import {
   takeDamage,
   takeHorror,
 } from './index';
-import { requireInvestigator } from './investigators';
-import { answer, rejectionFrom, runFrom, stateAfter } from '../test/utils';
+import { answer, rejectionFrom, runFrom, stateAfter, tokensOf } from '../test/utils';
+import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -179,7 +179,7 @@ describe('NextPhase', () => {
 
   it('lets a defeated investigator`s turn go untaken', () => {
     const { context, state } = aliceInHall
-      .withInvestigator(bob, { locationId: hall, health: { max: 1, damage: 0 } })
+      .withInvestigator(bob, { locationId: hall, health: 1 })
       .start();
     const investigation = stateAfter(context, state, next, takeDamage(1, bob), ...turnsOf(alice));
 
@@ -389,10 +389,7 @@ describe('enemy phase', () => {
 
     const after = stateAfter(context, enemy, answer('enemyAttack:ghoul:alice', 'attack'));
 
-    expect(requireInvestigator(after, alice)).toMatchObject({
-      health: { damage: 2 },
-      sanity: { horror: 1 },
-    });
+    expect(tokensOf(after, alice)).toMatchObject({ damage: 2, horror: 1 });
     expect(after.cards[instanceId('ghoul')]!.exhausted).toBe(true);
     expect(after.meta.steps).toEqual([]);
   });
@@ -408,10 +405,7 @@ describe('enemy phase', () => {
       amounts: { damage: 1, horror: 0 },
     });
 
-    expect(requireInvestigator(after, alice)).toMatchObject({
-      health: { damage: 1 },
-      sanity: { horror: 0 },
-    });
+    expect(tokensOf(after, alice)).toMatchObject({ damage: 1, horror: 0 });
     expect(after.cards[instanceId('ghoul')]!.exhausted).toBe(true);
   });
 
@@ -423,10 +417,7 @@ describe('enemy phase', () => {
       answer('enemyAttack:ghoul:alice', 'skip'),
     ]);
 
-    expect(requireInvestigator(after, alice)).toMatchObject({
-      health: { damage: 0 },
-      sanity: { horror: 0 },
-    });
+    expect(tokensOf(after, alice)).toMatchObject({ damage: 0, horror: 0 });
     expect(events.map((event) => event.type)).not.toContain('EnemyAttacked');
     expect(after.cards[instanceId('ghoul')]!.exhausted).toBe(true);
     expect(after.meta.steps).toEqual([]);
@@ -436,8 +427,9 @@ describe('enemy phase', () => {
     const { context, state } = table
       .withInvestigator(alice, {
         locationId: hall,
-        health: { max: 3, damage: 1 },
-        sanity: { max: 3, horror: 2 },
+        health: 3,
+        sanity: 3,
+        tokens: { damage: 1, horror: 2 },
       })
       .withCard(instanceId('ghoul'), ghoulCard, engagedWith(alice))
       .start();
@@ -448,8 +440,8 @@ describe('enemy phase', () => {
     expect(events.map((event) => event.type)).toEqual([
       'DecisionResolved',
       'PhaseStepsChanged',
-      'InvestigatorChanged',
-      'InvestigatorChanged',
+      'TokensChanged',
+      'TokensChanged',
       'EnemyAttacked',
       'InvestigatorDefeated',
       'EnemyDisengaged',
@@ -513,7 +505,7 @@ describe('enemy phase', () => {
 
     const after = stateAfter(context, discarded, answer('enemyAttack:ghoul:alice', 'attack'));
 
-    expect(requireInvestigator(after, alice)).toMatchObject({ health: { damage: 0 } });
+    expect(tokensOf(after, alice)).toMatchObject({ damage: 0 });
     expect(after.meta).toMatchObject({ phase: 'enemy', steps: [] });
   });
 
@@ -527,7 +519,7 @@ describe('enemy phase', () => {
 
     const after = stateAfter(context, moved, answer('enemyAttack:ghoul:alice', 'attack'));
 
-    expect(requireInvestigator(after, alice)).toMatchObject({ health: { damage: 0 } });
+    expect(tokensOf(after, alice)).toMatchObject({ damage: 0 });
     expect(after.cards[instanceId('ghoul')]!.exhausted).toBe(false);
     expect(after.meta.steps).toEqual([]);
   });
@@ -585,14 +577,14 @@ describe('upkeep phase', () => {
 
   it('gives each active investigator 1 resource (4.4)', () => {
     const { context, state: started } = table
-      .withInvestigator(alice, { locationId: hall, resources: 0 })
-      .withInvestigator(bob, { locationId: hall, resources: 0, sanity: { max: 3, horror: 0 } })
+      .withInvestigator(alice, { locationId: hall, tokens: { resource: 0 } })
+      .withInvestigator(bob, { locationId: hall, sanity: 3, tokens: { resource: 0 } })
       .start();
     const state = stateAfter(context, started, next, takeHorror(3, bob), ...turnsOf(alice));
 
     const upkeep = stateAfter(context, state, next, next);
 
-    expect(upkeep.investigators.map((inv) => [inv.id, inv.resources])).toEqual([
+    expect(upkeep.investigators.map((inv) => [inv.id, heldTokens(inv, 'resource')])).toEqual([
       ['alice', 1],
       ['bob', 0],
     ]);
@@ -607,7 +599,7 @@ describe('upkeep phase', () => {
 
     const draws = runFrom(context, enemy, [next, next]).events.flatMap((event) => {
       if (event.type === 'CommandDeferred') return [`${event.command.investigatorId} draws`];
-      if (event.type === 'InvestigatorChanged' && event.stat === 'resources')
+      if (event.type === 'TokensChanged' && 'investigatorId' in event && event.token === 'resource')
         return [`${event.investigatorId} gains`];
       return [];
     });
@@ -618,7 +610,7 @@ describe('upkeep phase', () => {
   it('leaves a defeated investigator out of the upkeep draw (4.4)', () => {
     const { context, state: started } = table
       .withInvestigator(alice, { locationId: hall })
-      .withInvestigator(bob, { locationId: hall, sanity: { max: 3, horror: 0 } })
+      .withInvestigator(bob, { locationId: hall, sanity: 3 })
       .start();
     const state = stateAfter(context, started, next, takeHorror(3, bob), ...turnsOf(alice));
 
@@ -661,7 +653,7 @@ describe('upkeep phase', () => {
 describe('investigation phase', () => {
   it('lets the investigators advance the act during a turn', () => {
     const { context, state } = table
-      .withInvestigator(alice, { locationId: hall, clues: 1 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 1 } })
       .start();
     const turn = stateAfter(context, state, next, { type: 'StartTurn', investigatorId: alice });
 

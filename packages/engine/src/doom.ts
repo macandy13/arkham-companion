@@ -8,6 +8,7 @@ import { sum } from '@arkham/util';
 import { currentCardId, currentCards, isBlank } from './lookup';
 import { effectiveValue } from './modifiers';
 import type { CardInstance, DecisionOption, GameState } from './state';
+import { heldTokens } from './tokens';
 
 /**
  * Whether a card is in play, i.e. part of the table that doom is counted on:
@@ -85,7 +86,7 @@ export function cardsWithDoom(state: GameState): CardInstance[] {
 export function doomInPlay(state: GameState): number {
   const onCards = cardsWithDoom(state).reduce((sum, card) => sum + (card.tokens.doom ?? 0), 0);
   const onPlayerCards = activeInvestigators(state).reduce(
-    (sum, inv) => sum + inv.doomOnPlayerCards,
+    (sum, inv) => sum + heldTokens(inv, 'doom'),
     0,
   );
   return onCards + onPlayerCards;

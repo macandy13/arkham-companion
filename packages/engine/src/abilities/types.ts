@@ -9,7 +9,6 @@ import type {
   AnsweredAmount,
   Decision,
   DecisionOption,
-  InvestigatorStat,
   NamedAmount,
   Phase,
   SkillTest,
@@ -369,8 +368,7 @@ export type PickMeasure =
   | { kind: 'distanceToOther'; of: EachEnemyRef };
 
 /** What a `stat` measure reads from an investigator. */
-export type InvestigatorMeasure =
-  InvestigatorStat | 'remainingHealth' | 'remainingSanity' | SkillName;
+export type InvestigatorMeasure = TokenKind | 'remainingHealth' | 'remainingSanity' | SkillName;
 
 /**
  * Which locations in play `locationWith` picks among: those its print matches (`CardFilter`, "a
@@ -658,7 +656,7 @@ export type TokenX =
  *   Barrier); without a location, all of them anywhere ("Where There's Smoke…").
  */
 export type Quantity =
-  | { kind: 'stat'; stat: InvestigatorStat; who: RelativeInvestigator }
+  | { kind: 'stat'; stat: TokenKind; who: RelativeInvestigator }
   | { kind: 'tokens'; token: TokenKind; on: RelativeCard }
   | { kind: 'groupClues'; location?: CardCode };
 

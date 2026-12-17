@@ -126,15 +126,15 @@ export const appTexts = {
         up: '{{investigator}} erleidet {{amount}}',
         down: '{{investigator}} heilt {{amount}}',
       },
-      clues: {
+      clue: {
         up: '{{investigator}} erhält {{amount}}',
         down: '{{investigator}} verliert {{amount}}',
       },
-      resources: {
+      resource: {
         up: '{{investigator}} erhält {{amount}}',
         down: '{{investigator}} gibt {{amount}} aus',
       },
-      doomOnPlayerCards: {
+      doom: {
         up: '{{amount}} auf Karten von {{investigator}}',
         down: '{{amount}} von Karten von {{investigator}} entfernt',
       },
