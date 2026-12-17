@@ -1,5 +1,7 @@
 export const PACKAGE_NAME = '@arkham/scenarios';
 
+export { CAMPAIGNS, SCENARIOS, type PlayableCampaign, type PlayableScenario } from './registry';
+
 export { attachableCards, barricade, handcuffs, hidingSpot, playerCardDefs } from './player_cards';
 
 export { theGathering } from './the_gathering/scenario';

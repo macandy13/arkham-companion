@@ -12,7 +12,7 @@ import {
   type Difficulty,
   type InvestigatorCard,
 } from '@arkham/engine';
-import { nightOfTheZealot } from '@arkham/scenarios';
+import { CAMPAIGNS as PLAYABLE_CAMPAIGNS } from '@arkham/scenarios';
 import { checkRun, type RunResult } from './play_run';
 import {
   blankInvestigator,
@@ -28,8 +28,13 @@ import {
   type Run,
 } from './run';
 
-/** The campaigns the tester plays from start to end (`playCampaign`). */
-const CAMPAIGNS: readonly CampaignDefinition[] = [nightOfTheZealot];
+/**
+ * The campaigns the tester plays from start to end (`playCampaign`): every playable one
+ * (`CAMPAIGNS` of the scenarios package), as its scenarios are all among the tester's.
+ */
+const CAMPAIGNS: readonly CampaignDefinition[] = PLAYABLE_CAMPAIGNS.map(
+  ({ definition }) => definition,
+);
 
 /**
  * One campaign the tester plays from its first scenario to its end: the campaign, its difficulty,

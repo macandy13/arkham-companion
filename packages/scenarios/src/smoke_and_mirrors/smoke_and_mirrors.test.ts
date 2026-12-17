@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   cardDbWith,
   cardStats,
-  checkInvariants,
   instanceId,
   investigatorId,
   scenario,
@@ -140,20 +139,6 @@ describe('Smoke and Mirrors setup', () => {
 
     expect(state.chaosBag).toEqual([...spreadingFlames.chaosBag.hard, 'cultist', 'cultist']);
   });
-
-  it.each([
-    { playerCount: 1, seed: 1 },
-    { playerCount: 2, seed: -7 },
-    { playerCount: 3, seed: 2 ** 31 - 1 },
-    { playerCount: 4, seed: 0 },
-  ])(
-    'sets up a consistent state for $playerCount investigators (seed $seed)',
-    ({ playerCount, seed }) => {
-      const state = startScenario(ctx, { playerCount, seed });
-
-      expect(checkInvariants(state)).toEqual([]);
-    },
-  );
 });
 
 describe('Smoke and Mirrors setup in the campaign', () => {
