@@ -1,4 +1,5 @@
 import { currentUse } from './usage_limits';
+import { takenNow } from './action_costs';
 import { attackPrompt } from './forced_attacks';
 import { withoutFirst, withoutKey } from '@arkham/util';
 import { sameEdge } from './board';
@@ -140,11 +141,11 @@ export function apply(state: GameState, event: Event): GameState {
         actionUses: [...(card.actionUses ?? []), use],
       }));
     }
-    case 'ReactionUsed': {
+    case 'AbilityUsed': {
       const use = { ability: event.ability, ...currentUse(state, event.investigatorId) };
       return updateCard(state, event.cardId, (card) => ({
         ...card,
-        reactionUses: [...(card.reactionUses ?? []), use],
+        abilityUses: [...(card.abilityUses ?? []), use],
       }));
     }
     case 'TokensChanged':
@@ -163,7 +164,7 @@ export function apply(state: GameState, event: Event): GameState {
       return applyCardFlipped(state, event);
     case 'CardCodeChanged':
       return updateCard(state, event.cardId, (card) => ({
-        ...withoutKey(withoutKey(card, 'actionUses'), 'reactionUses'),
+        ...withoutKey(withoutKey(card, 'actionUses'), 'abilityUses'),
         code: event.code,
       }));
     case 'ConnectionChanged':
@@ -282,7 +283,7 @@ export function apply(state: GameState, event: Event): GameState {
         actionsRemaining: inv.actionsRemaining - event.amount,
       }));
       if (event.for.kind !== 'basic') return spent;
-      const taken = { investigatorId: event.investigatorId, action: event.for.action };
+      const taken = takenNow(state, event.investigatorId, event.for.action);
       return {
         ...spent,
         meta: { ...spent.meta, actionsTaken: [...(spent.meta.actionsTaken ?? []), taken] },

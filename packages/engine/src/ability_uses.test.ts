@@ -1,0 +1,139 @@
+import { describe, expect, it } from 'vitest';
+import {
+  afterEntering,
+  atEndOfRound,
+  blankLocation,
+  direct,
+  forEachInvestigator,
+  instanceId,
+  investigatorId,
+  limited,
+  newGame,
+  placeDoomOnSelf,
+  PlayTable,
+  takeHorror,
+  type UsageLimit,
+} from './index';
+
+describe('a forced ability with a limit', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const hall = instanceId('hall');
+  const attic = instanceId('attic');
+  /** "Forced – After you enter the attic: Take 1 horror.", fired no more often than `limit` allows. */
+  const atticWith = (limit: UsageLimit) =>
+    blankLocation('attic', { abilities: [limited(afterEntering(direct(takeHorror(1))), limit)] });
+  /** Alice and bob in the hall next to the attic, whose forced ability has `limit`; alice's turn in round 1. */
+  const bothInHallNextTo = (limit: UsageLimit) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(attic, atticWith(limit), { revealed: true })
+        .withConnection(hall, attic)
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: hall }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    return table;
+  };
+
+  it('fires only the first time alice enters the attic in a round with a limit once per round', () => {
+    const table = bothInHallNextTo({ per: 'round' });
+    table.moveTo(alice, attic);
+    table.moveTo(alice, hall);
+
+    table.moveTo(alice, attic);
+
+    expect(table.board.investigator(alice).horror).toBe(1);
+  });
+
+  it.each([
+    { limit: { per: 'round' } as const, bobsHorror: 1 },
+    { limit: { per: 'round', group: true } as const, bobsHorror: 0 },
+  ])(
+    'counts alice’s entry against bob only for a group limit: bob takes $bobsHorror horror',
+    ({ limit, bobsHorror }) => {
+      const table = bothInHallNextTo(limit);
+      table.moveTo(alice, attic);
+      table.endTurn(alice);
+      table.startTurn(bob);
+
+      table.moveTo(bob, attic);
+
+      expect(table.board.investigator(bob).horror).toBe(bobsHorror);
+    },
+  );
+
+  it('fires again for alice in the next round with a limit once per round', () => {
+    const table = bothInHallNextTo({ per: 'round' });
+    table.moveTo(alice, attic);
+    table.moveTo(alice, hall);
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+    table.nextPhase();
+    table.nextPhase();
+    table.nextPhase();
+    table.nextPhase();
+    table.startTurn(alice);
+
+    table.moveTo(alice, attic);
+
+    expect(table.board.investigator(alice).horror).toBe(2);
+  });
+
+  it('counts one firing for every investigator it repeats for', () => {
+    /** "Forced – At the end of the round: Each investigator takes 1 horror. (Limit once per game.)" */
+    const hauntedHall = blankLocation('haunted_hall', {
+      abilities: [
+        limited(forEachInvestigator(atEndOfRound(direct(takeHorror(1)))), { per: 'game' }),
+      ],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, hauntedHall, { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: hall }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+
+    table.nextPhase();
+    table.nextPhase();
+
+    expect(table.board.investigator(alice).horror).toBe(1);
+    expect(table.board.investigator(bob).horror).toBe(1);
+    expect(table.state.cards[hall]?.abilityUses).toHaveLength(1);
+  });
+
+  it('records a firing that names no investigator, so a limit once per game stops the next', () => {
+    /** "Forced – At the end of the round: Place 1 doom on the vault. (Limit once per game.)" */
+    const vault = blankLocation('vault', {
+      abilities: [limited(atEndOfRound(placeDoomOnSelf(1)), { per: 'game' })],
+    });
+    const vaultId = instanceId('vault');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(vaultId, vault, { revealed: true })
+        .withInvestigator(alice, { locationId: vaultId }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.endTurn(alice);
+    table.nextPhase();
+    table.nextPhase();
+    table.nextPhase();
+    table.nextPhase();
+    table.startTurn(alice);
+    table.endTurn(alice);
+
+    table.nextPhase();
+    table.nextPhase();
+
+    expect(table.state.cards[vaultId]?.tokens.doom).toBe(1);
+  });
+});

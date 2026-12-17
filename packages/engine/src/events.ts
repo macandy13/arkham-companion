@@ -81,7 +81,7 @@ export type Event =
   | SurgeGained
   | RevelationResolved
   | CardActionUsed
-  | ReactionUsed
+  | AbilityUsed
   | CommandDeferred
   | AbilityEffectSkipped
   | CluesDiscovered
@@ -532,15 +532,17 @@ export interface CardActionUsed {
 }
 
 /**
- * The investigator triggered reaction number `ability` (its index among the card's abilities) of
- * the card `cardId`; the reducer records the use (`CardInstance.reactionUses`) for the reaction's
- * limit. Produced by `UseReaction`.
+ * Triggered ability number `ability` (its index among the card's abilities) of the card `cardId`
+ * fired: a `reaction` the investigator used, or a limited forced ability, for the investigator its
+ * window names if any. The reducer records the use (`CardInstance.abilityUses`) for the ability's
+ * limit. Produced by `UseAbility`.
  */
-export interface ReactionUsed {
-  type: 'ReactionUsed';
+export interface AbilityUsed {
+  type: 'AbilityUsed';
   cardId: InstanceId;
   ability: number;
-  investigatorId: InvestigatorId;
+  investigatorId?: InvestigatorId;
+  reaction?: true;
 }
 
 /**

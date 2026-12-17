@@ -6,6 +6,7 @@ import type { InstanceId, InvestigatorId } from './ids';
 import { findInvestigator } from './investigators';
 import { isLocationCost, modifiersOn, type LocationAction } from './modifiers';
 import type { GameState } from './state';
+import { currentUse, withinLimit, type AbilityUse } from './usage_limits';
 
 /**
  * The basic actions an investigator takes in their turn (Rules Reference, "Actions"), by the
@@ -29,13 +30,22 @@ export const BASIC_ACTIONS = [
 ] as const;
 
 /**
- * A basic action an investigator paid for this round (`SpendActions.for`), recorded in
- * `GameMeta.actionsTaken` until the round ends, so a cost of the first one each round knows it
- * has been paid.
+ * A basic action an investigator paid for this round (`SpendActions.for`), with when they took it,
+ * recorded in `GameMeta.actionsTaken` until the round ends, so a cost of the first one each round
+ * (`ActionCostModifier.limit`) knows it has been paid.
  */
-export interface TakenAction {
+export interface TakenAction extends AbilityUse {
   investigatorId: InvestigatorId;
   action: BasicAction;
+}
+
+/** `investigator` pays for `action` now: the entry `GameMeta.actionsTaken` records. */
+export function takenNow(
+  state: GameState,
+  investigator: InvestigatorId,
+  action: BasicAction,
+): TakenAction {
+  return { ...currentUse(state, investigator), investigatorId: investigator, action };
 }
 
 /**
@@ -76,9 +86,11 @@ export function actionCost(
     .filter(
       (modifier) =>
         modifier.actions.includes(action) &&
-        !(
-          modifier.first === 'eachRound' &&
-          taken.some((each) => modifier.actions.includes(each.action))
+        withinLimit(
+          state,
+          taken.filter((each) => modifier.actions.includes(each.action)),
+          modifier.limit,
+          investigator,
         ),
     )
     .reduce((cost, modifier) => cost + modifier.by, free ? 0 : 1);
