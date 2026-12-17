@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useReturnHere } from './AppBar';
 import { NavLink } from 'react-router';
 import type { StoreApi } from 'zustand/vanilla';
 import { type BoardView, endScenario, ROUND_PHASES } from '@arkham/engine';
@@ -166,6 +167,7 @@ function GameMenu({
   children: (close: () => void) => ReactNode;
 }) {
   const { t } = useTranslation();
+  const here = useReturnHere();
   return (
     <Menu icon="menu" label={t('header.menu')} navLabel={t('nav.label')}>
       {(close) => (
@@ -187,7 +189,7 @@ function GameMenu({
               </NavLink>
             </li>
             <li>
-              <NavLink to="/settings" data-icon="settings">
+              <NavLink to="/settings" state={here} data-icon="settings">
                 {t('settings.title')}
               </NavLink>
             </li>

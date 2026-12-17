@@ -163,7 +163,7 @@ Players' cards stay physical, so these are reminders in every case.
 | Engage, disengage, exhaust, ready                  | 30    | 384   | Rules Covered; as an effect Command, Plan 5            |
 | Spawn a set-aside or found enemy                   | 12    | 236   | Covered                                                |
 | Attacks outside the enemy phase ("it attacks you") | 8     | 185   | Command (`DealEnemyAttack`); Plan 5                    |
-| Damage dealt to an enemy by an effect              | 4     | 72    | Command (`DamageEnemy`); Plan 5                        |
+| Damage dealt to an enemy by an effect              | 4     | 72    | Command (`dealDamageTo`); Plan 5                       |
 | Moves toward a target, or one step                 | 16    | 111   | Plan 6                                                 |
 | "Nearest" board queries                            | 16    | 244   | Plan 6                                                 |
 | Values "per investigator" in text                  | 37    | 489   | Plan 7; clue costs Plan 8                              |
@@ -235,7 +235,7 @@ The engine can't handle these cases yet, and the first version of the plan had n
 
 1. **Choose one of two costs** (step 4) – 18 Ch. 2 cards (13 only gap), 393 Ch. 1. Cosmic Evils 12124, Unnatural Decay 12191, Ashen Rebirth 12176, Mutated! 12131, Blood Moon 13101, Of the Night 13106, Nowhere to Hide 13107, the margin cards Forbidden Secrets 12126, Wild Compulsion 12128, Downpour 12158, Misinformation 13108; Main Street 13015, Factory Floor 13044/13045, Howard Wilkes 13084. Decisions already carry commands per option; card data needs a `chooseOne(…branches)` effect that raises one. A branch that hits player cards is a reminder option.
 2. **"Nearest" queries** (step 6) – 16 (11), 244. Fire! 12129, Aerial Pursuit 12163, Raising Suspicions 12160, Dark Magician 12189, Unnatural Strength 13098, Sanguine Rebirth 13092, Morbid Rituals 13114, Main Street 13015, Julia Stern's patrol 13024–13026, agendas 13002, 13004, 13033. A board query "nearest card matching …" with ties as a decision. Fire! (step 14) and Patrol (step 19) build on it.
-3. **Enemy healing** (step 5) – 11 (10), 127. Zburamoarte 13058–13060, Spawn of Zburamoarte 13097, Night Feeder 13110, Herald of Flame 12178, agenda 13003, act 12110. A negative `DamageEnemy` (or `HealEnemy`) as an ability effect, plus an "after it deals damage / attacks" window.
+3. **Enemy healing** (step 5) – 11 (10), 127. Zburamoarte 13058–13060, Spawn of Zburamoarte 13097, Night Feeder 13110, Herald of Flame 12178, agenda 13003, act 12110. A negative `dealDamageTo` (or `healEnemy`) as an ability effect, plus an "after it deals damage / attacks" window.
 4. **Place clues from the token pool** (step 11) – 10 (7), 170. Hidden Laboratory 13052/13055, Locked Chamber 13053/13056, Foyer 13076 ("up to its clue threshold"), Abigail Foreman 12143, Elokoss 12179, Loading Dock 13042, act 13037. A `PlaceClues` command on any card, with an "up to threshold" option.
 5. **Objective conditions** (step 11) – 10 (5), 221. Enters play (13006), leaves play (13007), an investigator enters a location (12172, 13074), all undefeated investigators at a location (12110), every survivor resigned (13036–13038), a card not in play at round end (13073), a count reached (12136). New timing windows (enter location, enemy enters / leaves play) plus a condition check at round end.
 6. **Test difficulty from the board** (step 20) – 8 (5), 121. Mutated! 12131, Red Herring 12161, Grisly Compulsion 13100, Abigail Foreman 12143, Secret Chamber 13057, Javier Rivera 13061, Loading Dock 13047, Sgt. Earl Monroe 12142; hand size (Extraplanar Visions 12127) is entered by players. Difficulty as a `ScaledValue`-like expression read when the test is raised.
@@ -302,7 +302,7 @@ Players trigger these with their own actions, so the app needs a way to activate
 ### Enemies
 
 - **Health "+N per investigator" on top of a printed value** – Cards: Elokoss 12179, Julia Stern 13024–13026, Zburamoarte 13058–13060, Howard Wilkes 13084–13086. Primitive: parse into `ScaledValue` (fixed + per investigator); today only "health per investigator" is read. Tier: auto
-- **Cannot move, cannot attack of opportunity, cannot be damaged while at a Fire! location** – Cards: Elokoss, Zburamoarte, agendas 12169/12170. Primitive: **enemy restrictions** read by hunters, AoO and `DamageEnemy`. Tier: auto
+- **Cannot move, cannot attack of opportunity, cannot be damaged while at a Fire! location** – Cards: Elokoss, Zburamoarte, agendas 12169/12170. Primitive: **enemy restrictions** read by hunters, AoO and `dealDamageTo`. Tier: auto
 - **Damage replacement: remove a snare instead, else no damage** – Cards: Julia Stern (River of Blood). Primitive: snare counter (`resource` tokens on her) and a damage hook. Tier: auto
 - **Reacts to its own damage: ready, damage others, damage another enemy, discard an attachment** – Cards: Queen's Knight 12177, Howard Wilkes, Unnatural Strength 13098. Primitive: trigger on `EnemyDamaged`. Tier: auto / assist
 - **Heals after dealing damage or attacking** – Cards: Zburamoarte, Spawn of Zburamoarte 13097, Night Feeder 13110, Herald of Flame 12178. Primitive: trigger on attack resolved. Tier: auto
