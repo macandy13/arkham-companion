@@ -2,7 +2,7 @@ import type { EngineContext } from './cards';
 import type { ClueSpend } from './commands';
 import type { CluesDiscovered, DefeatCause, TokensChanged } from './events';
 import type { InstanceId, InvestigatorId } from './ids';
-import { CommandRejected } from './rejection';
+import { CommandRejected, requirePositiveAmount } from './rejection';
 import { isRestrictedFor } from './restrictions';
 import { heldTokens } from './tokens';
 import type { GameState, Investigator, SkillName, SkillValues, TokenKind } from './state';
@@ -171,8 +171,7 @@ export function groupCluePayments(
 ): TokensChanged[] {
   const payers = new Set<InvestigatorId>();
   const payments = spend.map((payment): TokensChanged => {
-    if (!Number.isInteger(payment.amount) || payment.amount <= 0)
-      throw new CommandRejected({ code: 'invalidTokenDelta', delta: payment.amount });
+    requirePositiveAmount(payment.amount);
     const investigator = activeInvestigator(state, payment.investigatorId);
     if (payers.has(investigator.id))
       throw new CommandRejected({

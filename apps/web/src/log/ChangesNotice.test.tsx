@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   blankAgenda,
@@ -22,10 +22,17 @@ const roland = investigatorId('roland');
  * The notice for what `table` holds now: its log, as the app store hands it over, and its state,
  * for players relying on the helpers as much as `reliance` (every change shows unless named).
  */
-const noticeFor = (table: PlayTable, reliance: Reliance = 'display') => (
+const noticeFor = (
+  table: PlayTable,
+  reliance: Reliance = 'display',
+  { onUndo = () => {}, busy = false, held = false } = {},
+) => (
   <ChangesNotice
     log={{ ctx: table.ctx, state: table.state, entries: [...table.entries], stepTimes: new Map() }}
     reliance={reliance}
+    onUndo={onUndo}
+    busy={busy}
+    held={held}
   />
 );
 
@@ -36,6 +43,7 @@ describe('ChangesNotice', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 
   /**
@@ -81,45 +89,8 @@ describe('ChangesNotice', () => {
     rerender(noticeFor(table));
 
     expect(
-      within(screen.getByRole('status')).getByText(
-        'Not right? Undo the step, or adjust it by hand.',
-      ),
+      within(screen.getByRole('status')).getByText('Not right? Undo, or adjust it by hand.'),
     ).toBeTruthy();
-  });
-
-  it('stays among the notices under the map while no dialog is open', () => {
-    const table = beforeUpkeep();
-    const { rerender } = render(noticeFor(table));
-
-    table.nextPhase();
-    rerender(noticeFor(table));
-
-    expect(
-      screen.getByRole('status', { name: 'What the game did' }).getAttribute('popover'),
-    ).toBeNull();
-  });
-
-  it('shows above the enemy details the players have open while the step is played', () => {
-    const table = beforeUpkeep();
-    const withDetails = () => (
-      <>
-        <dialog open aria-label="Ghoul Priest" />
-        {noticeFor(table)}
-      </>
-    );
-    const shown: HTMLElement[] = [];
-    vi.spyOn(HTMLElement.prototype, 'showPopover').mockImplementation(function (this: HTMLElement) {
-      shown.push(this);
-    });
-    const { rerender } = render(withDetails());
-
-    table.nextPhase();
-    rerender(withDetails());
-
-    // jsdom never opens a popover, so it counts the notice as hidden, without a name.
-    const notice = screen.getByRole('status', { hidden: true });
-    expect(notice.getAttribute('popover')).toBe('manual');
-    expect(shown).toEqual([notice]);
   });
 
   it('starts afresh for a step played while the last notice still shows', () => {
@@ -127,7 +98,6 @@ describe('ChangesNotice', () => {
     const { rerender } = render(noticeFor(table));
     table.nextPhase();
     rerender(noticeFor(table));
-    const upkeepNotice = screen.getByRole('status', { name: 'What the game did' });
 
     table.nextPhase();
     rerender(noticeFor(table));
@@ -136,7 +106,6 @@ describe('ChangesNotice', () => {
     expect(within(mythosNotice).getByRole('listitem').textContent).toBe(
       '1 doom on What Lurks Below (mythos phase)',
     );
-    expect(mythosNotice).not.toBe(upkeepNotice);
   });
 
   it.each<[Reliance, string[]]>([
@@ -175,19 +144,96 @@ describe('ChangesNotice', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('goes once its fade has ended', () => {
+  it('stays through a later step that tells nothing, as a decision answered under it would', () => {
+    const table = beforeUpkeep();
+    const { rerender } = render(noticeFor(table, 'assist'));
+    table.nextPhase();
+    rerender(noticeFor(table, 'assist'));
+
+    // The mythos phase's doom is not told to players relying on the helpers to assist.
+    table.nextPhase();
+    rerender(noticeFor(table, 'assist'));
+
+    const notice = screen.getByRole('status', { name: 'What the game did' });
+    expect(within(notice).getAllByRole('listitem')[0]?.textContent).toBe(
+      'Roland Banks draws 1 card (upkeep phase)',
+    );
+  });
+
+  it('goes once the players tap OK', () => {
     const table = beforeUpkeep();
     const { rerender } = render(noticeFor(table));
     table.nextPhase();
     rerender(noticeFor(table));
 
-    // jsdom has no CSS animations, so React listens for the prefixed event there.
-    fireEvent(
-      screen.getByRole('status', { name: 'What the game did' }),
-      new Event('webkitAnimationEnd', { bubbles: true }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
 
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('takes the step back with its Undo', () => {
+    const table = beforeUpkeep();
+    const undo = vi.fn();
+    const { rerender } = render(noticeFor(table, 'display', { onUndo: undo }));
+    table.nextPhase();
+    rerender(noticeFor(table, 'display', { onUndo: undo }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(undo).toHaveBeenCalledOnce();
+  });
+
+  it('counts down and closes by itself after ten seconds', () => {
+    vi.useFakeTimers();
+    const table = beforeUpkeep();
+    const { rerender } = render(noticeFor(table));
+    table.nextPhase();
+    rerender(noticeFor(table));
+
+    act(() => vi.advanceTimersByTime(9_900));
+    expect(screen.getByRole('checkbox', { name: 'Close by itself' })).toHaveProperty(
+      'checked',
+      true,
+    );
+    act(() => vi.advanceTimersByTime(100));
+
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('keeps Undo waiting while a step is still being played', () => {
+    const table = beforeUpkeep();
+    const { rerender } = render(noticeFor(table));
+    table.nextPhase();
+    rerender(noticeFor(table, 'display', { busy: true }));
+
+    expect(screen.getByRole('button', { name: 'Undo' })).toHaveProperty('disabled', true);
+  });
+
+  it('holds its countdown while a dialog covers the board, then gives ten seconds afresh', () => {
+    vi.useFakeTimers();
+    const table = beforeUpkeep();
+    const { rerender } = render(noticeFor(table));
+    table.nextPhase();
+    rerender(noticeFor(table, 'display', { held: true }));
+
+    act(() => vi.advanceTimersByTime(60_000));
+    rerender(noticeFor(table));
+    act(() => vi.advanceTimersByTime(9_900));
+
+    expect(screen.getByRole('status', { name: 'What the game did' })).toBeTruthy();
+  });
+
+  it('stays until OK once the players untick Close by itself', () => {
+    vi.useFakeTimers();
+    const table = beforeUpkeep();
+    const { rerender } = render(noticeFor(table));
+    table.nextPhase();
+    rerender(noticeFor(table));
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Close by itself' }));
+    act(() => vi.advanceTimersByTime(60_000));
+
+    expect(screen.getByRole('status', { name: 'What the game did' })).toBeTruthy();
   });
 
   it('stays quiet about the step the game opened at', () => {

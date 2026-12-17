@@ -47,21 +47,6 @@
   overflow: auto;
 }
 
-/*
- * The play screen's notices wear the playmat's frame, drawn small so the board keeps its room. The
- * investigator panels have their card instead (investigators.css). A toast is a pill (base.css).
- */
-#notices > aside:not([data-toast]) {
-  border: var(--panel-frame-width-compact) solid;
-  border-image: var(--panel-frame) var(--panel-frame-slice) / var(--panel-frame-width-compact)
-    stretch;
-}
-
-/* On the parchment table the notices are parchment. */
-:root[data-theme='light'] #notices > aside:not([data-toast]) {
-  background: var(--panel-paper);
-}
-
 /* The table is open: only a brass rule parts the investigators from the map. */
 #investigators {
   border-top: var(--border-width) solid var(--color-border);
@@ -200,72 +185,73 @@
   display: none;
 }
 
-#notices > aside:not([data-toast]) {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  background: var(--color-background);
-}
-
-#notices > aside[data-toast] {
-  align-self: center;
-}
-
 /*
- * What the game did by itself (ChangesNotice) stays, then fades out; the screen drops it when the
- * fade ends. Only its opacity changes, so it stays under reduced motion too.
+ * One bullet a change the game made, not the framed lines `#app > main ul > li` gives the home
+ * screen: two ids beat its one.
  */
-@keyframes notice-fades {
-  from,
-  80% {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
+#notices > aside[data-part='changes'] > ul {
+  padding-inline-start: var(--space-4);
+  list-style: disc;
 }
 
-/* The changes, one a line, over how to set a wrong one right. */
-#notices > aside[data-part='changes'] {
-  flex-direction: column;
-  gap: var(--space-1);
-  align-items: flex-start;
-  animation: notice-fades var(--duration-notice) ease-in forwards;
-}
-
-/* Over an open dialog (ChangesNotice) it leaves the notices for the top layer, at the screen's foot. */
-#notices > aside[data-part='changes']:popover-open {
-  inset: auto 0 var(--space-4);
-  max-width: var(--layout-sheet-width);
-  margin-inline: auto;
-  padding: 0;
-  color: inherit;
-  /* It asks nothing, so a tap on the dialog's own buttons underneath goes through. */
-  pointer-events: none;
-}
-
-/* Plain lines, not the framed ones `#app > main ul > li` gives the home screen: two ids beat its one. */
 #notices > aside[data-part='changes'] li {
-  display: block;
+  display: list-item;
   padding: 0;
   border: none;
   background: none;
 }
 
-/* Why the game did a change, and how to set it right, read quieter than the change itself. */
-#notices > aside[data-part='changes'] li > span,
-#notices > aside[data-part='changes'] > p {
+/* Whether the notice closes by itself: a quiet line beside its tick box. */
+#notices > aside[data-part='changes'] > label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
   color: var(--color-text-muted);
-}
-
-#notices > aside[data-part='changes'] > p {
   font-size: var(--font-size-note);
 }
 
-#notices p,
-#notices ul {
-  margin: 0;
+/*
+ * The countdown while the notice closes by itself: a brass line along its foot that drains over
+ * the time ChangesNotice waits (a still line for reduced motion). Unticking the box, or a dialog
+ * over the board, takes the line away; it starts full again when it comes back.
+ */
+#notices > aside[data-part='changes'] {
+  position: relative;
+}
+
+#notices > aside[data-part='changes'][data-closing]::after {
+  content: '';
+  position: absolute;
+  inset: auto var(--radius) 0;
+  block-size: var(--changes-notice-countdown-height);
+  background: var(--color-brass-deep);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #notices > aside[data-part='changes'][data-closing]::after {
+    animation: changes-notice-countdown var(--changes-notice-closes-after) linear forwards;
+  }
+}
+
+@keyframes changes-notice-countdown {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Why the game did a change, and how to set it right, read quieter than the change itself. */
+#notices > aside[data-part='changes'] li > span,
+#notices > aside[data-part='changes'] > p:not([data-part]) {
+  color: var(--color-text-muted);
+}
+
+#notices > aside[data-part='changes'] > p:not([data-part]) {
+  font-size: var(--font-size-note);
 }
 
 #notices ul {
@@ -1142,6 +1128,11 @@
     min-height: var(--touch-target);
     padding: 0;
     border-radius: var(--radius-round);
+  }
+
+  /* The notices leave the expand button's corner free, so it stays in reach under them. */
+  #board:not([data-view='map']) #notices {
+    margin-inline-end: calc(var(--touch-target) + var(--space-3));
   }
 
   #board:not([data-view='map']) > #map > button[data-detail='expand']::before {

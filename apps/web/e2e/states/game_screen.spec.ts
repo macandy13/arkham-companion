@@ -325,7 +325,9 @@ test('Crypt Chill drawn for Roland Banks, its willpower test waiting', async ({
     .click();
 
   const cryptChill = page.getByRole('dialog', { name: 'Test for Crypt Chill' });
-  await expect(cryptChill.getByText('Crypt Chill, drawn for Roland Banks')).toBeVisible();
+  // The kicker names who decides and the title the card, so nothing under them says either again.
+  await expect(cryptChill.getByText('Roland Banks', { exact: false })).toHaveCount(1);
+  await expect(cryptChill.getByText(/Drawn for/)).toHaveCount(0);
   await expect(cryptChill.getByRole('button', { name: 'Read Crypt Chill' })).toBeVisible();
 });
 
