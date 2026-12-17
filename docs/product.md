@@ -247,8 +247,8 @@ The mockup of all card types in the three drawn themes, with the measuring overl
 
 **Three materials.**
 
-- **Table:** the playmat. It carries the game screen, the app bar, menus, toasts and the loading screen. A *skin* is a playmat plus the table tokens (background tones, an accent with light and deep shades, text, lines, header shade): Night and brass (today's), The Stars Are Right (a dark star chart with a nebula), Sunken R'lyeh (a drowned city with tentacles) and Parchment, the one light table for a bright room. The resource colour gets its own token instead of the accent.
-- **Paper:** a campaign-guide page (`#dccaa2`, edge `#bba06e`, ink `#2c2216`), the same in both themes. Every dialog and every screen's content is printed on it.
+- **Table:** the playmat. It carries the game screen, the app bar, menus and the loading screen. A *skin* is a playmat plus the table tokens (background tones, an accent with light and deep shades, text, lines, header shade): Night and brass (today's), The Stars Are Right (a dark star chart with a nebula), Sunken R'lyeh (a drowned city with tentacles) and Parchment, the one light table for a bright room. The resource colour gets its own token instead of the accent.
+- **Paper:** a campaign-guide page (`#dccaa2`, edge `#bba06e`, ink `#2c2216`), the same in both themes. Every dialog and every screen's content is printed on it, and so is every notice (a slip with its kicker and outlined pills).
 - **Cards:** the [card themes](#card-themes-m310), unchanged. Paper, ink, cards and game colours never change with the skin.
 
 **Type.** Federant for titles, primary buttons, the app bar and big numbers; Libre Caslon Text for kickers (italic) and labels (spaced capitals); Alegreya Sans for body and controls; Caveat only for what players wrote; Cinzel Decorative and Cinzel only in home's title. IM Fell English SC leaves the app's UI.

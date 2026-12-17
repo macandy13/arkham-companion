@@ -41,8 +41,6 @@
   --menu-shadow: 0 var(--space-2) var(--space-4) rgb(0 0 0 / 45%);
   --menu-min-width: 15rem;
   --split-menu-max-height: 11rem;
-  /* A toast's actions are text links, underlined a little below the text (MD.5b). */
-  --toast-link-offset: 0.2em;
   /* Behind an open dialog. */
   --color-scrim: rgb(3 8 7 / 78%);
   /* The play screen's header row darkens the playmat towards the top of the screen. */
@@ -110,14 +108,6 @@
   --color-card-text: #ece3cf;
   --color-card-text-muted: #b5ab95;
   --color-card-line: rgb(201 164 92 / 40%);
-  /*
-   * The frame of the play screen's notices (M3.12f), in the playmat's line style: brass rules with
-   * a quarter of the zodiac ring in each corner (panel_frame.svg, a `border-image` sliced where the
-   * corners end in its 96-unit drawing). Screens and dialogs are printed on paper instead (MD.1).
-   */
-  --panel-frame: url('./panel_frame.svg');
-  --panel-frame-slice: 24;
-  --panel-frame-width-compact: 1rem;
   /* The investigator whose turn it is: their card glows in the accent colour around its edge. */
   --turn-glow: 0 0 var(--space-3) var(--color-accent);
   /* The ornament under a screen's title (ornament_rule.svg), a small zodiac ring between rules. */
@@ -130,7 +120,6 @@
    * and rules, and a dark sepia edge. The same in both themes, like printed cards.
    */
   --color-parchment: #ebdfc2;
-  --color-parchment-shade: #d3bf93;
   --color-ink: #2b1e12;
   --color-ink-muted: #6a5536;
   --color-card-edge: #3d2b19;
@@ -251,6 +240,9 @@
   --border-width: 1px;
   /* The line a field is written on (Settings, MD.3c), a little heavier than a rule. */
   --border-width-line: 1.5px;
+  /* What the game did (ChangesNotice): how long it stays, the same as its CLOSES_AFTER_SECONDS, and its draining countdown line. */
+  --changes-notice-closes-after: 10s;
+  --changes-notice-countdown-height: 3px;
   /* What is written on that line. */
   --font-size-field: 1.0625rem;
   /* The column of a form row's label (Settings, the wizard summary), and the height of a segmented choice's pill. */
@@ -315,8 +307,6 @@
   --welcome-symbol-size: 2rem;
   /* The spinner's ticks, in the mark's 100-unit grid, bold enough to read at a line's height. */
   --spinner-tick-width: 9;
-  /* How long the game's own changes stay readable before their notice fades away. */
-  --duration-notice: 6s;
   /* The keyboard focus ring, in the accent colour. */
   --focus-ring-width: 2px;
   /* The play screen's menu, above the map and its floating controls. */
@@ -1087,16 +1077,6 @@
   --color-menu-danger: #a8413b;
   --menu-shadow: 0 var(--space-2) var(--space-4) rgb(40 30 15 / 30%);
   --playmat: var(--playmat-parchment);
-  --panel-frame: url('./panel_frame_light.svg');
-  /*
-   * On the parchment table the notices are parchment, a shade darker towards their edges like an
-   * old page; on the dark tables they stay see-through.
-   */
-  --panel-paper: radial-gradient(
-    ellipse at center,
-    var(--color-parchment) 55%,
-    var(--color-parchment-shade)
-  );
   --header-shade: linear-gradient(to bottom, rgb(250 245 232 / 90%), rgb(250 245 232 / 35%));
 }
 

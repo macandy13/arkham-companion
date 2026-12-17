@@ -425,7 +425,8 @@ export const appTexts = {
   },
   changes: {
     label: 'Was das Spiel getan hat',
-    correct: 'Stimmt nicht? Schritt zurücknehmen oder von Hand korrigieren.',
+    correct: 'Stimmt nicht? Zurücknehmen oder von Hand korrigieren.',
+    closesItself: 'Von selbst schließen',
   },
   skipped: {
     label: 'Von Hand erledigen',

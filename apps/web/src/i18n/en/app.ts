@@ -422,7 +422,8 @@ export const appTexts = {
   },
   changes: {
     label: 'What the game did',
-    correct: 'Not right? Undo the step, or adjust it by hand.',
+    correct: 'Not right? Undo, or adjust it by hand.',
+    closesItself: 'Close by itself',
   },
   skipped: {
     label: 'Do this by hand',
