@@ -185,14 +185,16 @@ describe('The Devourer Below card abilities', () => {
       { woodsName: 'Tangled Thicket', code: '01154', skill: 'combat' },
       { woodsName: 'Twisting Paths', code: '01151', skill: 'intellect' },
     ])('tests alice’s $skill as she investigates the $woodsName', ({ code, skill }) => {
-      const { context, state } = newGame()
-        .withLocation(woods, cardOf(code), { revealed: true })
-        .withInvestigator(alice, { locationId: woods })
-        .start();
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(woods, cardOf(code), { revealed: true })
+          .withInvestigator(alice, { locationId: woods })
+          .withTurnOf(alice),
+      );
 
-      const asked = stateAfter(context, state, { type: 'Investigate', investigatorId: alice });
+      table.investigate(alice, { result: 'open' });
 
-      expect(asked.pending[0]?.skillTest).toMatchObject({ skill, action: 'investigate' });
+      expect(table.board.decisions[0]?.test).toMatchObject({ skill, action: 'investigate' });
     });
   });
 

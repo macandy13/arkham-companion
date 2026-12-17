@@ -63,8 +63,8 @@ function investigationSkill(
 
 /**
  * `Investigate`: an intellect test (or the skill the location names: `investigationSkill`)
- * against the shroud of the investigator's location, or of `locationId` in play when a card investigates another one (`testAgainst`,
- * constant abilities included). A pass discovers 1 clue unless the players confirm another count,
+ * against the shroud of the investigator's location, or of `locationId` in play when a card
+ * investigates another one (`testAgainst`, constant abilities included). A pass discovers 1 clue unless the players confirm another count,
  * up to the clues on the location when the test starts (`investigationDiscovery`). A location
  * without clues makes the count not adjustable. Rejected at a location a card forbids
  * investigating (`isRestricted`, Locked Door).
