@@ -1747,6 +1747,16 @@ export function defeatEachInvestigator({ trauma }: { trauma?: TraumaKind } = {})
   };
 }
 
+/**
+ * "… is killed" (Umôrdhoth's Hunger), of `who`: defeated now, and killed in the campaign by the
+ * resolution (`DefeatInvestigator.killed`).
+ */
+export function killInvestigator(
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'DefeatInvestigator', investigatorId: who, killed: true };
+}
+
 /** "Each investigator immediately resigns" (Emergent Evils' reverse side), in any phase. */
 export function eachInvestigatorResigns(): AbilityEffect {
   return { type: 'Resign', investigatorId: { ref: 'eachInvestigator' }, immediately: true };

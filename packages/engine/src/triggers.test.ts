@@ -53,6 +53,7 @@ import {
   decisionId,
   describeDecision,
   defeatEachInvestigator,
+  killInvestigator,
   discardEachEnemyAt,
   discardSelf,
   disengageFromEachEnemy,
@@ -2347,6 +2348,31 @@ describe('objectives on each investigator being at a location', () => {
     const { state } = execute(context, started, { type: 'Advance', deck: 'agenda' });
 
     expect(state.act.current).toBe(act1);
+  });
+});
+
+describe('a card effect that kills investigators', () => {
+  const bob = investigatorId('bob');
+  /** "When this agenda advances, each investigator is killed." */
+  const killingAgenda = blankAgenda('killing_agenda', fixed(3), {
+    abilities: [whenAdvanced(killInvestigator(eachInvestigator()))],
+  });
+
+  it('defeats alice and bob, each defeat marked as a kill', () => {
+    const { context, state: started } = newGame()
+      .withAgenda(agenda1, killingAgenda)
+      .withAgenda(agenda2, secondAgendaCard)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: hall })
+      .start();
+
+    const { state } = execute(context, started, { type: 'Advance', deck: 'agenda' });
+
+    expect(state.investigators.map(({ status, defeat }) => ({ status, defeat }))).toEqual([
+      { status: 'defeated', defeat: { cause: 'cardEffect', killed: true } },
+      { status: 'defeated', defeat: { cause: 'cardEffect', killed: true } },
+    ]);
   });
 });
 
