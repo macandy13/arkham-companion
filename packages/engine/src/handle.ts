@@ -622,7 +622,19 @@ function dryRun(resolution: Resolution, steps: readonly Step[]): readonly Event[
  */
 export function changesGameState(ctx: EngineContext, state: GameState, command: Command): boolean {
   const steps = commandSpec(command).mustChangeState?.(command, ctx, state) ?? [];
-  if (steps.length === 0) return true;
+  return steps.length === 0 || stepsChangeState(ctx, state, steps);
+}
+
+/**
+ * Whether running `steps` from `state` would produce any event: a dry run, its result thrown away.
+ * Steps that would be rejected count as a change, as `changesGameState` says. A limited forced
+ * ability asks this before it records a use (`forcedSteps`).
+ */
+export function stepsChangeState(
+  ctx: EngineContext,
+  state: GameState,
+  steps: readonly Step[],
+): boolean {
   try {
     return dryRun(newResolution(ctx, state), steps).length > 0;
   } catch (error) {

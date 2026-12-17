@@ -43,7 +43,7 @@
     Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › gives the curse its text back once it is shuffled into the encounter deck`](../../packages/engine/src/blank_text_box.test.ts#L133)
     Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard on an Elite enemy › gives the blank ghoul its Elite trait back once it is defeated`](../../packages/engine/src/blank_text_box.test.ts#L213)
   - A treachery shuffled back into the encounter deck leaves play: it goes into the deck, which is then shuffled.
-    Test: [`packages/engine/src/player_effects.test.ts › shuffleIntoEncounterDeck › puts the curse from alice’s threat area into the encounter deck and shuffles it`](../../packages/engine/src/player_effects.test.ts#L103)
+    Test: [`packages/engine/src/player_effects.test.ts › shuffleIntoEncounterDeck › puts the curse from alice’s threat area into the encounter deck and shuffles it`](../../packages/engine/src/player_effects.test.ts#L129)
   - The app does this whenever an effect moves a card out of play (to the discard, a deck, the victory display, set aside, out of the game or beneath a card); a correction by hand moves the card alone.
 - An unrevealed location has only its unrevealed side's text. Its revealed side's abilities ("each enemy at this location gets +1 fight") apply once it is revealed. This is our reading of "do not read the revealed side" (Grimoire, Location Cards); no rule says it in one sentence.
   Test: [`packages/engine/src/board_view.test.ts › locations › the parlor's printed actions › are not printed on its unrevealed side`](../../packages/engine/src/board_view.test.ts#L527)
@@ -122,13 +122,15 @@
   Test: [`packages/engine/src/card_actions.test.ts › action limits › rejects a second use in the same turn with a limit once per $per`](../../packages/engine/src/card_actions.test.ts#L420)
   Test: [`packages/engine/src/card_actions.test.ts › limits of a free action › allows two uses in a turn, not three, when limited twice per round`](../../packages/engine/src/card_actions.test.ts#L545)
   - A forced ability with a limit fires no more often than it allows, and again in the next period. "The first time an investigator … each round" counts everyone's triggers together: our reading of the card's "an investigator", no ruling found.
-    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires only the first time alice enters the attic in a round with a limit once per round`](../../packages/engine/src/ability_uses.test.ts#L41)
-    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › counts alice’s entry against bob only for a group limit: bob takes $bobsHorror horror`](../../packages/engine/src/ability_uses.test.ts#L55)
-    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires again for alice in the next round with a limit once per round`](../../packages/engine/src/ability_uses.test.ts#L68)
+    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires only the first time alice enters the attic in a round with a limit once per round`](../../packages/engine/src/ability_uses.test.ts#L42)
+    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › counts alice’s entry against bob only for a group limit: bob takes $bobsHorror horror`](../../packages/engine/src/ability_uses.test.ts#L56)
+    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires again for alice in the next round with a limit once per round`](../../packages/engine/src/ability_uses.test.ts#L69)
   - A forced ability repeated for each investigator counts as one firing of its limit.
-    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires once per game however many investigators it repeats for`](../../packages/engine/src/ability_uses.test.ts#L86)
+    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires once per game however many investigators it repeats for`](../../packages/engine/src/ability_uses.test.ts#L87)
   - A forced ability whose timing names no investigator counts its firings together, so a limit once per game stops the second.
-    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › records a firing that names no investigator, so a limit once per game stops the next`](../../packages/engine/src/ability_uses.test.ts#L121)
+    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › records a firing that names no investigator, so a limit once per game stops the next`](../../packages/engine/src/ability_uses.test.ts#L122)
+  - A limited forced ability whose effects would change nothing does not initiate ([Triggered Abilities](https://arkhamdb.com/rules#Triggered_Abilities)), so it uses none of its limit: "heal 1 horror" on an investigator without horror leaves the limit for the next time.
+    Test: [`packages/engine/src/ability_uses.test.ts › a limited forced ability that would change nothing › uses none of its limit while alice has no horror, so it heals her on her next entry`](../../packages/engine/src/ability_uses.test.ts#L159)
   - A turn is one investigator's turn: a free action taken in alice's turn and again in bob's is used once in each turn.
   - Engine convention (no official ruling found): outside every turn (a free action in the mythos or enemy phase) the uses of one phase count as one turn, since no turn is in progress to tell them apart.
     Test: [`packages/engine/src/card_actions.test.ts › limits of a free action › counts the uses outside every turn in one phase as one turn: once per turn in the enemy phase`](../../packages/engine/src/card_actions.test.ts#L537)

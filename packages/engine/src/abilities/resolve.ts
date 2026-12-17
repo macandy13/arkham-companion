@@ -1,3 +1,4 @@
+import { stepsChangeState } from '../handle';
 import { assertNever, shallowEqual, sum, withoutKey } from '@arkham/util';
 import { cardStats, comparableName, resolveAmount, type EngineContext } from '../cards';
 import type { Command, ResolveEffect, TestSkill } from '../commands';
@@ -99,12 +100,7 @@ export function abilitySteps(
         ? reactionOffer(state, card, ability, index, opened)
         : forcedSteps(ctx, state, card, ability, index, opened),
     )
-    .map(({ effect, opened: each }) => ({
-      kind: 'ability',
-      effect,
-      opened: each,
-      origin: effect.type,
-    }));
+    .map(({ effect, opened: each }) => abilityStep(effect, each));
 }
 
 /**
@@ -129,7 +125,10 @@ function hears(
  * A forced ability's effects as its window opens, once for each repetition (`repetitionsOf`).
  * With a limit (`Ability.limit`), none once the limit is used up, and otherwise the effects
  * follow a `UseAbility` that records this firing, once however many repetitions it has: the
- * limit counts how often the ability fires, not what it does.
+ * limit counts how often the ability fires, not what it does. A limited ability whose effects
+ * would change nothing doesn't fire, so it uses none of its limit (RR "Triggered Abilities": a
+ * forced ability with no potential to change the game state does not initiate); a dry run of
+ * its steps (`stepsChangeState`) tells.
  */
 function forcedSteps(
   ctx: EngineContext,
@@ -151,7 +150,14 @@ function forcedSteps(
     ...(investigatorId === undefined ? {} : { investigatorId: { ref: 'windowInvestigator' } }),
     ability: index,
   };
-  return steps.length === 0 ? [] : [{ effect: use, opened }, ...steps];
+  const asSteps = steps.map(({ effect, opened: each }) => abilityStep(effect, each));
+  if (steps.length === 0 || !stepsChangeState(ctx, state, asSteps)) return [];
+  return [{ effect: use, opened }, ...steps];
+}
+
+/** The queued step that resolves `effect` of an ability in `opened`. */
+function abilityStep(effect: AbilityEffect, opened: OpenedWindow): AbilityStep {
+  return { kind: 'ability', effect, opened, origin: effect.type };
 }
 
 /**
