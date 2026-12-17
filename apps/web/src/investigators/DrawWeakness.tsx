@@ -44,7 +44,8 @@ export function WeaknessPicks({
   weaknesses: readonly WeaknessDef[];
   onDrawn: () => void;
 }) {
-  return <CardPickList {...useWeaknessPicks(investigator, weaknesses, onDrawn)} />;
+  const picks = useWeaknessPicks(investigator, weaknesses, onDrawn);
+  return <CardPickList {...picks} />;
 }
 
 /**
@@ -61,11 +62,12 @@ export function DrawWeaknessDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const picks = useWeaknessPicks(investigator, weaknesses);
   return (
     <CardPickDialog
       name="draw-weakness"
       title={t('weakness.drawFor', { investigator: investigator.name })}
-      {...useWeaknessPicks(investigator, weaknesses, () => {})}
+      {...picks}
       onClose={onClose}
     />
   );
@@ -74,12 +76,12 @@ export function DrawWeaknessDialog({
 /**
  * The pick list of the weaknesses, grouped (`weaknessGroups`: the investigator's own first, then
  * the basic ones, then other investigators') under a search box that narrows them by name; a pick
- * draws the weakness for the investigator, then calls `onDrawn`.
+ * draws the weakness for the investigator, then calls `onDrawn` (a `CardPickDialog` closes itself).
  */
 function useWeaknessPicks(
   investigator: InvestigatorView,
   weaknesses: readonly WeaknessDef[],
-  onDrawn: () => void,
+  onDrawn?: () => void,
 ): CardPickListProps<WeaknessDef> {
   const { actions } = usePlay();
   const { t } = useTranslation();
@@ -94,7 +96,7 @@ function useWeaknessPicks(
     search: { label: t('weakness.search'), text: search, onChange: setSearch },
     empty: t('weakness.none'),
     onPick: (card) => {
-      onDrawn();
+      onDrawn?.();
       void actions.perform(drawWeakness(investigator.id, card.code));
     },
   };

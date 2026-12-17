@@ -18,7 +18,8 @@ import { ModalDialog } from '../screens/ModalDialog';
  * gesture closes it too (`useBackCloses`), like the card zoom.
  * What the players do from the card that needs a page of its own (Draw a weakness's list, MI.6b)
  * turns the dialog's page to it (`page`) in place of the card, the investigator named over its
- * title, rather than opening a dialog over it; its Back to the card (and Escape) turns back.
+ * title, rather than opening a dialog over it; its Back to the card (and Escape) turns back. The
+ * phone's back gesture still closes the whole card, as it closes every card zoom.
  */
 export function InvestigatorCard({
   investigator,
