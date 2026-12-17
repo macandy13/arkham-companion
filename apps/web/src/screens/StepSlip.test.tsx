@@ -192,6 +192,19 @@ describe('StepSlip', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
+  it('goes with the next step even when that step opens a dialog', () => {
+    const table = beforeUpkeep();
+    const { rerender } = render(noticeFor(table, 'assist'));
+    table.nextPhase();
+    rerender(noticeFor(table, 'assist'));
+
+    // The mythos phase's doom is not told to players relying on the helpers to assist.
+    table.nextPhase();
+    rerender(noticeFor(table, 'assist', { held: true }));
+
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
   it('takes the step back with its Undo', () => {
     const table = beforeUpkeep();
     const undo = vi.fn();

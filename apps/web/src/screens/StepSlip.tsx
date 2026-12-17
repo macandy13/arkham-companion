@@ -32,9 +32,9 @@ interface Section {
  *
  * The changes are worked out here from the log, one bullet each, so only a step played while the
  * screen is open shows them: the step the game opened at, or went back to with Undo, has been seen
- * before. With them the slip offers Undo, which takes the step back. They stay until OK, Undo or a
- * step that changes something by itself, so changes made while a dialog was open still show once
- * it closes. The drawn cards and skipped effects are the last step's notices (`OpenGame.notices`),
+ * before. With them the slip offers Undo, which takes the step back. They stay until OK, Undo or the
+ * next step, unless that step answers a dialog the told step opened, so changes made while the
+ * dialog was open still show once it closes. The drawn cards and skipped effects are the last step's notices (`OpenGame.notices`),
  * which the store keeps across a reload until dismissed.
  *
  * A slip that tells only what the game did closes by itself after `CLOSES_AFTER_SECONDS`, shown
@@ -186,7 +186,7 @@ function useShownChanges(
     if (changes !== undefined && length > seen) {
       setShown(changes);
       setTold(told + 1);
-    } else if (length < seen || !(answering || held)) setShown(undefined);
+    } else if (length < seen || !answering) setShown(undefined);
   }
   const clear = useCallback(() => setShown(undefined), []);
   return [shown, clear, told];
