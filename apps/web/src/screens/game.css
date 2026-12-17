@@ -185,8 +185,8 @@
   display: none;
 }
 
-/* Plain lines, not the framed ones `#app > main ul > li` gives the home screen: two ids beat its one. */
-#notices > aside[data-part='changes'] li {
+/* Plain lines, not the framed ones `#app > main ul > li` gives the home screen: the attribute beats its elements. */
+#notices > aside[data-notice] li {
   display: block;
   padding: 0;
   border: none;
@@ -194,12 +194,12 @@
 }
 
 /* Why the game did a change, and how to set it right, read quieter than the change itself. */
-#notices > aside[data-part='changes'] li > span,
-#notices > aside[data-part='changes'] > p:not([data-part]) {
+#notices ul[data-part='changes'] > li > span,
+#notices p[data-part='correct'] {
   color: var(--color-text-muted);
 }
 
-#notices > aside[data-part='changes'] > p:not([data-part]) {
+#notices p[data-part='correct'] {
   font-size: var(--font-size-note);
 }
 

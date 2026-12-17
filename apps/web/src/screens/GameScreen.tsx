@@ -30,11 +30,9 @@ import { moveByCardTargets } from '../map/moveByCard';
 import { MapPickPrompt } from './MapPickPrompt';
 import { MapStrip } from './MapStrip';
 import { RejectionToast } from './RejectionToast';
-import { DrawnCardsNotice } from '../encounter/DrawnCardsNotice';
 import { ResolutionPrompt } from '../campaign/ResolutionPrompt';
 import { useJustDrawn } from '../encounter/justDrawn';
-import { SkippedEffectsNotice } from './SkippedEffectsNotice';
-import { ChangesNotice } from '../log/ChangesNotice';
+import { StepSlip } from './StepSlip';
 import { useDetailView } from './useDetailView';
 import { usePhone } from './usePhone';
 import { useVerticalSwipe } from './useVerticalSwipe';
@@ -325,9 +323,19 @@ export function GameScreen({
             )}
             <ResolutionPrompt key={open.gameId} store={store} open={open} />
             <div id="notices">
-              {open.log && (
-                <ChangesNotice key={open.gameId} log={open.log} reliance={open.reliance} />
-              )}
+              <StepSlip
+                key={open.gameId}
+                board={board}
+                log={open.log}
+                reliance={open.reliance}
+                drawn={drawn?.cards ?? []}
+                skipped={skipped?.effects ?? []}
+                onPutIntoPlay={putIntoPlay}
+                onDismiss={() => {
+                  store.getState().dismissNotice('drawnCards');
+                  store.getState().dismissNotice('skippedEffects');
+                }}
+              />
               {spawning && (
                 <MapPickPrompt
                   label={t('encounter.spawnLabel')}
@@ -354,20 +362,6 @@ export function GameScreen({
                   label={t('moveByCard.label')}
                   prompt={t('moveByCard.prompt', { investigator: mover.name })}
                   onCancel={() => store.getState().cancelPick()}
-                />
-              )}
-              {drawn && (
-                <DrawnCardsNotice
-                  board={board}
-                  drawn={drawn.cards}
-                  onPutIntoPlay={putIntoPlay}
-                  onDismiss={() => store.getState().dismissNotice('drawnCards')}
-                />
-              )}
-              {skipped && (
-                <SkippedEffectsNotice
-                  skipped={skipped.effects}
-                  onDismiss={() => store.getState().dismissNotice('skippedEffects')}
                 />
               )}
               {open.rejection && (
