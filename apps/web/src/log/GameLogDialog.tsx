@@ -128,19 +128,28 @@ function Section({
   );
 }
 
-/** One step: whose turn it was and when, then its lines, and the way back to it unless it is the newest. */
+/**
+ * One step: whose turn it was, when, and the way back to it unless it is the newest, all on one
+ * heading line above its lines, so going back takes no row of its own.
+ */
 function Step({ step, onGoBack }: { step: LogStep; onGoBack?: (step: LogStep) => void }) {
   const { t, i18n } = useTranslation();
   const time = step.timestamp === undefined ? undefined : new Date(step.timestamp);
+  const canGoBack = onGoBack !== undefined && step.later > 0;
   return (
     <li>
-      {(step.actor !== undefined || time !== undefined) && (
+      {(step.actor !== undefined || time !== undefined || canGoBack) && (
         <p>
           {step.actor}
           {time && (
             <time dateTime={time.toISOString()}>
               {time.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })}
             </time>
+          )}
+          {canGoBack && (
+            <button type="button" onClick={() => onGoBack(step)}>
+              {t('log.goBack')}
+            </button>
           )}
         </p>
       )}
@@ -151,11 +160,6 @@ function Step({ step, onGoBack }: { step: LogStep; onGoBack?: (step: LogStep) =>
           </li>
         ))}
       </ul>
-      {onGoBack && step.later > 0 && (
-        <button type="button" onClick={() => onGoBack(step)}>
-          {t('log.goBack')}
-        </button>
-      )}
     </li>
   );
 }
