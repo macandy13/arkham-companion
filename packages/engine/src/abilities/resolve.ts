@@ -277,7 +277,7 @@ function afterTestEnds(
 
 /**
  * Whether `condition` holds in the window `opened` (see `AbilityCondition`). Without a window (a
- * resolution's question about the ended game, `gameHolds`) a reference to the window's card,
+ * resolution's question about the ended game, `proposeResolution`) a reference to the window's card,
  * investigator or location names nothing, and a picked reference has no candidates.
  */
 export function conditionHolds(

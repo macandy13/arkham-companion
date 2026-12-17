@@ -36,7 +36,7 @@ export const interludeTestCampaign: CampaignEntry = {
                     value: { kind: 'flag', value: true },
                   },
                   { kind: 'awardXp', to: 'each', amount: 2 },
-                  { kind: 'earnCard', to: 'chosen', card: cardCode('01117') },
+                  { kind: 'earnCard', to: 'each', choose: true, card: cardCode('01117') },
                   { kind: 'addChaosToken', token: 'cultist' },
                   { kind: 'byHand', textKey: 'story.interludeTest.shuffleDecks' },
                 ],

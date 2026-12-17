@@ -376,13 +376,15 @@ export type {
   CampaignOptions,
   LogSheet,
 } from './campaign/campaign_definition';
+export type { InterludeDefinition, InterludeStep } from './campaign/interlude';
 export type {
-  InterludeDefinition,
-  InterludeProposal,
-  InterludeQuestion,
-  InterludeStep,
-  InterludeTarget,
-} from './campaign/interlude';
+  CampaignStep,
+  ProposedChange,
+  StepProposal,
+  StepQuestion,
+  StepSource,
+  StepTarget,
+} from './campaign/campaign_step';
 export type { CampaignContext, CampaignExecuteResult } from './campaign/handle_campaign';
 export type {
   CampaignChangeCause,
@@ -390,12 +392,7 @@ export type {
   CampaignNoticeKind,
   CausedCampaignEvents,
 } from './campaign/campaign_notices';
-export type {
-  ProposedChange,
-  ResolutionStep,
-  ResolutionTarget,
-  ScenarioResolutions,
-} from './campaign/resolution';
+export type { ResolutionStep, ScenarioResolutions } from './campaign/resolution';
 export {
   CampaignCommandRejected,
   type CampaignRejection,
