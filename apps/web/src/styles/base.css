@@ -494,6 +494,78 @@ fieldset:is([data-segmented], [data-picks]) input {
   opacity: 0;
 }
 
+/*
+ * The guide's choice rows outside a decision (`ChoiceRows`, `TickRows`, MI.3): a framed row per
+ * choice like a decision's answers, its key in a narrow column, what it picks, "from the game" at
+ * its end; the picked one outlined in ink, a tick in its key column when it has no key of its own.
+ */
+fieldset[data-choices] {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset[data-choices] > legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+}
+
+fieldset[data-choices] > label {
+  display: grid;
+  grid-template-columns: var(--decision-key-width) minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  min-height: var(--decision-row-height);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--color-paper-rim);
+  border-radius: var(--radius);
+  background: var(--color-paper-surface);
+  color: var(--color-ink);
+  font-family: var(--font-family);
+  font-size: var(--font-size-body);
+  cursor: pointer;
+}
+
+fieldset[data-choices] > label:has(:checked) {
+  border-color: var(--color-ink);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-ink);
+}
+
+fieldset[data-choices] > label:has(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+}
+
+fieldset[data-choices] input {
+  position: absolute;
+  width: var(--hidden-size);
+  height: var(--hidden-size);
+  opacity: 0;
+}
+
+fieldset[data-choices] [data-part='key'] {
+  font-family: var(--font-family-print);
+  font-size: var(--font-size-subtitle);
+  text-align: center;
+}
+
+fieldset[data-choices] > label:has(:checked) > [data-part='key']:empty::before {
+  content: '✓';
+}
+
+fieldset[data-choices] [data-part='note'] {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-note);
+}
+
+fieldset[data-choices] > label > em {
+  color: var(--color-ink-clue);
+  font-family: var(--font-family-label);
+  font-size: var(--font-size-note);
+}
+
 /* The labels of the guide's forms (Settings, the wizard), in spaced capitals. */
 #settings h2,
 form[data-rows] > section > h3,
