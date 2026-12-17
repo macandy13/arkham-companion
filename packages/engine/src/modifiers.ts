@@ -1,6 +1,12 @@
 import { assertNever } from '@arkham/util';
 import type { BasicAction } from './action_costs';
-import { cardStats, resolveValue, type EngineContext, type TokenAmount } from './cards';
+import {
+  cardStats,
+  resolveAmount,
+  resolveValue,
+  type EngineContext,
+  type TokenAmount,
+} from './cards';
 import { cardsInPlay, hasActiveAbilities } from './doom';
 import type { InvestigatorId } from './ids';
 import type { UsageLimit, UsagePeriod } from './usage_limits';
@@ -155,9 +161,9 @@ function amountOf(
   source: CardInstance,
   amount: ModifierAmount,
 ): number {
-  if (typeof amount === 'number') return amount;
-  if ('per' in amount) return amount.by * quantityFrom(ctx, state, amount.per, source);
-  return resolveValue(amount, state.meta.playerCount);
+  return typeof amount === 'object' && 'per' in amount
+    ? amount.by * quantityFrom(ctx, state, amount.per, source)
+    : resolveAmount(amount, state.meta.playerCount);
 }
 
 /**

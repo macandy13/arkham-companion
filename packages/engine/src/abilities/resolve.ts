@@ -426,7 +426,8 @@ function quantities(
 
 /**
  * The total of `quantity` read from `source`'s point of view, outside any window: `self()` is the
- * card, `you()` the investigator in whose threat area it is. What a constant modifier's "X" counts
+ * card, `you()` the investigator in whose threat area it is, an enemy engaged with them included;
+ * elsewhere `you()` names nobody, so it counts 0. What a constant modifier's "X" counts
  * (`ModifierAmount`).
  */
 export function quantityFrom(
@@ -435,7 +436,11 @@ export function quantityFrom(
   quantity: Quantity,
   source: CardInstance,
 ): number {
-  const holder = source.zone.kind === 'threatArea' ? source.zone.investigatorId : undefined;
+  // An engaged enemy is in its investigator's threat area too (RR "Threat Area"), as `binds` reads it.
+  const holder =
+    source.zone.kind === 'threatArea' || source.zone.kind === 'engaged'
+      ? source.zone.investigatorId
+      : undefined;
   return sum(
     quantities(ctx, state, quantity, {
       cardId: source.id,

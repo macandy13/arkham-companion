@@ -572,4 +572,22 @@ describe('modifier amounts per investigator and for each point of a quantity', (
 
     expect(skillValues(context, state, requireInvestigator(state, alice)).willpower).toBe(1);
   });
+
+  it('counts alice’s clues for a ghoul engaged with her: -1 willpower for each clue you have', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study, clues: 2 })
+      .withCard(
+        ghoul,
+        blankEnemy('ghoul', {
+          modifiers: [
+            { value: 'willpower', of: 'threatArea', by: { per: statOf(you(), 'clues'), by: -1 } },
+          ],
+        }),
+        engagedWith(alice),
+      )
+      .start();
+
+    expect(skillValues(context, state, requireInvestigator(state, alice)).willpower).toBe(1);
+  });
 });
