@@ -95,6 +95,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'LeadInvestigatorChanged':
     case 'ActionsAdjusted':
     case 'InvestigatorRestricted':
+    case 'ModifierAdded':
     case 'ActionsSpent':
     case 'ActionsReset':
     case 'SkillBoostChanged':

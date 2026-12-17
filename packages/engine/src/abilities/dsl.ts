@@ -33,6 +33,9 @@ import {
 } from '../ids';
 import type { GridCell } from '../map';
 import type { UsageLimit } from '../usage_limits';
+import type { ModifierDuration } from '../lasting_modifiers';
+import { isSkillName } from '../state';
+import type { CardValue } from '../modifiers';
 import type { EnemyFilter } from '../enemies';
 import type { CardFilter } from '../lookup';
 import type { InvestigatorRestriction } from '../restrictions';
@@ -795,6 +798,36 @@ export function youCannotThisRound(restriction: InvestigatorRestriction): Abilit
     restriction,
     until: 'round',
   };
+}
+
+/**
+ * "It gets -2 fight until the end of the round", "you get +2 [willpower] for this test"
+ * (`Modify`): a value of a card in play, or a skill of an investigator, changed by `by` until
+ * `until` ends. Written `modify(thatCard(), 'fight', -2, 'round')` or
+ * `modify(you(), 'willpower', 2, 'test')`; a skill names an investigator, any other value a card.
+ */
+export function modify(
+  card: RelativeCard,
+  value: CardValue,
+  by: number,
+  until: ModifierDuration,
+): AbilityEffect;
+export function modify(
+  who: RelativeInvestigator,
+  value: SkillName,
+  by: number,
+  until: ModifierDuration,
+): AbilityEffect;
+export function modify(
+  target: RelativeCard | RelativeInvestigator,
+  value: CardValue | SkillName,
+  by: number,
+  until: ModifierDuration,
+): AbilityEffect {
+  // The overloads pair a skill with an investigator and any other value with a card.
+  return isSkillName(value)
+    ? { type: 'Modify', investigatorId: target as RelativeInvestigator, value, by, until }
+    : { type: 'Modify', cardId: target as RelativeCard, value, by, until };
 }
 
 /** "End your turn" (`EndTurn`): does nothing outside the turn of the investigator the window names. */

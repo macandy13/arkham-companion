@@ -1,3 +1,5 @@
+import { isInPlay } from './doom';
+import { withoutModifiersEndingAt, withoutModifiersOf } from './lasting_modifiers';
 import { currentUse } from './usage_limits';
 import { takenNow } from './action_costs';
 import { attackPrompt } from './forced_attacks';
@@ -130,8 +132,13 @@ export function apply(state: GameState, event: Event): GameState {
         storyRecordedInGame: written.includes(event.key) ? written : [...written, event.key],
       };
     }
-    case 'CardMoved':
-      return applyCardMoved(state, event);
+    case 'CardMoved': {
+      const moved = applyCardMoved(state, event);
+      const card = moved.cards[event.cardId];
+      return card === undefined || isInPlay(moved, card)
+        ? moved
+        : { ...moved, meta: withoutModifiersOf(moved.meta, event.cardId) };
+    }
     case 'SurgeGained':
       return updateCard(state, event.cardId, (card) => ({ ...card, gainedSurge: true }));
     case 'CardActionUsed': {
@@ -206,7 +213,6 @@ export function apply(state: GameState, event: Event): GameState {
     case 'CommandDeferred':
     case 'CluesDiscovered':
     case 'SkillTestResolved':
-    case 'SkillTestEnded':
     case 'EnemyAttacked':
     case 'EnemyEvaded':
       return state;
@@ -237,13 +243,26 @@ export function apply(state: GameState, event: Event): GameState {
       return {
         ...state,
         meta: {
-          ...withoutRemindersEndingAt(
-            withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
+          ...withoutModifiersEndingAt(
+            withoutRemindersEndingAt(
+              withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
+              'round',
+            ),
             'round',
           ),
           turnsTaken: [],
         },
       };
+    case 'ModifierAdded':
+      return {
+        ...state,
+        meta: {
+          ...state.meta,
+          lastingModifiers: [...(state.meta.lastingModifiers ?? []), event.modifier],
+        },
+      };
+    case 'SkillTestEnded':
+      return { ...state, meta: withoutModifiersEndingAt(state.meta, 'test') };
     case 'InvestigatorRestricted': {
       const { investigatorId, restriction, until } = event;
       const lasting = { investigatorId, restriction, until };
@@ -304,7 +323,7 @@ export function apply(state: GameState, event: Event): GameState {
       return endTurn(
         {
           ...state,
-          meta: withoutRemindersEndingAt(state.meta, 'turn'),
+          meta: withoutModifiersEndingAt(withoutRemindersEndingAt(state.meta, 'turn'), 'turn'),
         },
         event.investigatorId,
       );

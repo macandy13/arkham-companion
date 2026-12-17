@@ -425,6 +425,7 @@ export type AbilityCommand =
           | 'AdjustInvestigator'
           | 'AdjustActions'
           | 'RestrictInvestigator'
+          | 'Modify'
           | 'EndTurn'
           | 'DiscoverClues'
           | 'HealInvestigator'

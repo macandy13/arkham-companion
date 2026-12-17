@@ -1,3 +1,4 @@
+import type { LastingModifier } from './lasting_modifiers';
 import type { CampaignLog, StoryValue, TraumaKind } from './campaign/campaign_log';
 import type { AbilityCommand } from './abilities';
 import type { ActionPaidFor, DeckNumber, PlayerCardCommand, StageDeck } from './commands';
@@ -99,6 +100,7 @@ export type Event =
   | TurnStarted
   | ActionsAdjusted
   | InvestigatorRestricted
+  | ModifierAdded
   | ActionsSpent
   | SkillBoostChanged
   | ActionsReset
@@ -613,9 +615,9 @@ export interface SkillTestResolved {
 }
 
 /**
- * A skill test ended (ST.8), after all its results (ST.7). Changes no state: it marks the end for
- * `windowsOpenedBy` (`testEnded`), where "after applying all results" keywords act (retaliate,
- * alert, elusive). Produced by `EndSkillTest`.
+ * A skill test ended (ST.8), after all its results (ST.7): it ends the modifiers given "for this
+ * test" (`LastingModifier`) and marks the end for `windowsOpenedBy` (`testEnded`), where "after
+ * applying all results" keywords act (retaliate, alert, elusive). Produced by `EndSkillTest`.
  */
 export interface SkillTestEnded {
   type: 'SkillTestEnded';
@@ -741,6 +743,15 @@ export interface TurnStarted {
  * An effect forbids the investigator something until the round ends
  * (`GameMeta.lastingRestrictions`). Produced by `RestrictInvestigator`.
  */
+/**
+ * An effect changes a value for a while (`GameMeta.lastingModifiers`) until its duration ends.
+ * Produced by `Modify`.
+ */
+export interface ModifierAdded {
+  type: 'ModifierAdded';
+  modifier: LastingModifier;
+}
+
 export interface InvestigatorRestricted {
   type: 'InvestigatorRestricted';
   investigatorId: InvestigatorId;

@@ -111,7 +111,7 @@ function investigatorValues(board: BoardView, t: Translate): StripValues | undef
   const items = investigatorCounters(investigator, board.turn === investigator.id, t);
   const skills = SKILL_NAMES.map((skill) => ({
     skill,
-    value: investigator.boostedSkills[skill],
+    value: investigator.skillValues[skill],
   }));
   const label = [
     investigator.name,
