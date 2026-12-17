@@ -8,6 +8,7 @@ import {
   type Ability,
   type ActAdvanceRule,
   type CardAction,
+  type CardCode,
   type Modifier,
   type GroupClueCost,
   type CardRestriction,
@@ -80,9 +81,18 @@ function agenda({
  */
 export type ActOptions = ActPrintedValues &
   (
-    | { cluesPerInvestigator?: number; advance?: never }
+    | {
+        cluesPerInvestigator?: number;
+        /**
+         * The location whose investigators alone may spend the clues ("Only investigators in the
+         * Guest Hall may spend the requisite number of clues, as a group", Mysterious Gateway).
+         */
+        spentAt?: CardCode;
+        advance?: never;
+      }
     | {
         cluesPerInvestigator?: never;
+        spentAt?: never;
         /** An objective that advances it instead of a clue threshold (The Barrier, Disrupting the Ritual). */
         advance: Exclude<ActAdvanceRule, { kind: 'spendClues' }>;
       }
@@ -109,6 +119,7 @@ function act({
   set,
   stage,
   cluesPerInvestigator,
+  spentAt,
   advance,
   abilities,
   actions,
@@ -118,7 +129,11 @@ function act({
     advance ??
     (cluesPerInvestigator === undefined
       ? undefined
-      : { kind: 'spendClues', clues: perInvestigator(cluesPerInvestigator) });
+      : {
+          kind: 'spendClues',
+          clues: perInvestigator(cluesPerInvestigator),
+          ...(spentAt === undefined ? {} : { location: spentAt }),
+        });
   return withAdvance({
     ...scenarioCard(code, name, set, pictures),
     typeCode: 'act',

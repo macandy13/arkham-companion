@@ -13,7 +13,7 @@ test('start a new game', async ({ page }) => {
   });
 
   await test.step('Choose the scenario', async () => {
-    await page.getByRole('radio', { name: 'The Gathering' }).check();
+    await page.getByRole('radio', { name: 'The Gathering', exact: true }).check();
     await page.getByRole('button', { name: 'Next: Setup' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Setup' })).toBeVisible();
   });
