@@ -49,13 +49,18 @@ export const appTexts = {
     horrorCount_other: '{{count}} Horror',
     resourceCount_one: '{{count}} Ressource',
     resourceCount_other: '{{count}} Ressourcen',
+    health: 'Ausdauer',
+    sanity: 'Geistige Gesundheit',
+    setup: 'Aufbau',
+    oneScenario: 'Ein Szenario',
+    yourGames: 'Deine Spiele',
   },
   app: { title: 'Arkham Companion' },
   startup: {
     progress: 'Die App startet',
     tagline: 'Das Begegnungsdeck wird gemischt …',
     steps: 'Schritte beim Start',
-    step: { games: 'Deine Spiele', cards: 'Kartendaten' },
+    step: { games: '$t(terms.yourGames)', cards: 'Kartendaten' },
   },
   detail: {
     close: 'Zurück zur Übersicht',
@@ -286,7 +291,7 @@ export const appTexts = {
     round: 'Runde {{round}}',
     phases: 'Phasen',
     menu: 'Menü',
-    allGames: 'Alle Spiele',
+    allGames: '$t(terms.yourGames)',
     thisGame: 'Dieses Spiel',
     next: 'Weiter',
     undo: 'Rückgängig',
@@ -474,7 +479,7 @@ export const appTexts = {
   },
   appBar: {
     up: 'Zurück',
-    games: 'Deine Spiele',
+    games: '$t(terms.yourGames)',
     settings: 'Für dieses Gerät',
     newGame: 'Eine Kampagne oder ein Szenario',
     campaign: 'Ein Kampagnenlogbuch durch alle Szenarien',
@@ -688,7 +693,7 @@ export const appTexts = {
     open: 'Details zu {{name}}',
     fight: 'Kampf',
     evade: '$t(terms.evade)',
-    health: 'Ausdauer',
+    health: '$t(terms.health)',
     attack: 'Angriff',
     attackValue: '{{damage}} Schaden, {{horror}} Horror',
     actions: 'Aktionen',
@@ -997,8 +1002,8 @@ export const appTexts = {
   },
   investigators: {
     title: '$t(terms.investigators)',
-    health: 'Ausdauer',
-    sanity: 'Geistige Gesundheit',
+    health: '$t(terms.health)',
+    sanity: '$t(terms.sanity)',
     clues: '$t(terms.clues)',
     resources: '$t(terms.resources)',
     resourcesShort: 'Ress.',
@@ -1223,15 +1228,15 @@ export const appTexts = {
     kicker: 'Zwischenspiel',
     read: 'Lest das Zwischenspiel {{name}} aus dem Kampagnenleitfaden vor.',
     readOn: 'Lest im Zwischenspiel weiter und antwortet, wie die Ermittler entscheiden.',
-    title: 'Ins Kampagnenprotokoll',
+    title: 'Ins Kampagnenlogbuch',
     begin: 'Zwischenspiel {{name}} lesen',
   },
   resolution: {
     written: {
       label: 'Ins Protokoll geschrieben',
       text: {
-        resolution: 'Die Auflösung steht im Kampagnenprotokoll.',
-        interlude: 'Das Zwischenspiel steht im Kampagnenprotokoll.',
+        resolution: 'Die Auflösung steht im Kampagnenlogbuch.',
+        interlude: 'Das Zwischenspiel steht im Kampagnenlogbuch.',
       },
       undo: 'Rückgängig',
       dismiss: 'OK',
@@ -1274,8 +1279,8 @@ export const appTexts = {
     insane: '{{name}} ist wahnsinnig',
     devoured: '{{name}} ist verschlungen',
     earnCard: '{{name}} erhält {{card}}',
-    addToken: 'Einen Marker {{token}} hinzufügen',
-    removeToken: 'Einen Marker {{token}} entfernen',
+    addToken: '$t(chaosBag.addToken)',
+    removeToken: '$t(chaosBag.remove)',
     campaignEnds: {
       won: 'Die Kampagne endet: Die Ermittler haben gewonnen.',
       lost: 'Die Kampagne endet: Die Ermittler haben verloren.',
@@ -1301,7 +1306,7 @@ export const appTexts = {
       title: '{{name}} ersetzen',
       choose: 'Wählen',
     },
-    fromTheLog: 'Aus dem Kampagnenprotokoll',
+    fromTheLog: 'Aus dem Kampagnenlogbuch',
     atLeastNames: {
       yes: 'Mindestens {{count}} Namen unter „{{heading}}“.',
       no: 'Weniger als {{count}} Namen unter „{{heading}}“.',
@@ -1339,7 +1344,7 @@ export const appTexts = {
     spendXp:
       'Vor dem Start darf jeder Ermittler seine nicht ausgegebene Erfahrung für Deckverbesserungen ausgeben.',
     unspentXp: '{{name}}: {{count}} nicht ausgegebene Erfahrung',
-    failed: 'Das Szenario ließ sich nicht aus dem Kampagnenprotokoll aufbauen.',
+    failed: 'Das Szenario ließ sich nicht aus dem Kampagnenlogbuch aufbauen.',
   },
   wizard: {
     noneOwned:
@@ -1356,7 +1361,7 @@ export const appTexts = {
       scenario: '$t(terms.scenario)',
       campaign: '$t(terms.campaign)',
       label: 'Schritte',
-      setup: 'Einrichtung',
+      setup: '$t(terms.setup)',
       investigators: '$t(terms.investigators)',
       summary: 'Zusammenfassung',
     },
@@ -1414,14 +1419,14 @@ export const appTexts = {
     close: 'Schließen',
     front: 'Vorderseite',
     back: 'Rückseite',
-    health: 'Leben',
-    sanity: 'Verstand',
+    health: '$t(terms.health)',
+    sanity: '$t(terms.sanity)',
     otherChapter: 'Version aus Kapitel {{n}} zeigen',
   },
   home: {
     lastPlayed: 'Zuletzt gespielt',
     team: '$t(terms.investigators)',
-    shelf: 'Deine Spiele',
+    shelf: '$t(terms.yourGames)',
     more: 'Mehr zu {{title}}',
     continue: 'Weiterspielen',
     campaignKicker: 'Kampagne · {{difficulty}}',
@@ -1431,7 +1436,7 @@ export const appTexts = {
     tagline: 'führt das Szenario, während ihr die Karten spielt',
     start: 'Ein Spiel beginnen oder laden',
     newCampaign: 'Neue Kampagne',
-    oneScenario: 'Ein Szenario',
+    oneScenario: '$t(terms.oneScenario)',
     load: 'Gespeichertes Spiel laden',
     welcome: {
       intro:
@@ -1445,12 +1450,12 @@ export const appTexts = {
     untitled: 'Spiel {{n}}',
     open: 'Öffnen',
     newCampaign: 'Neue Kampagne',
-    quickGame: 'Schnelles Spiel',
+    quickGame: '$t(terms.oneScenario)',
     notStarted: 'Nicht gestartet',
     noInvestigators: 'Noch keine',
     roundPhase: 'Runde {{round}}, {{phase}}',
     phases: {
-      setup: 'Aufbau',
+      setup: '$t(terms.setup)',
       mythos: 'Mythos',
       investigation: 'Ermittlung',
       enemy: 'Gegner',
@@ -1474,7 +1479,7 @@ export const appTexts = {
   campaignList: {
     readLog: 'Protokoll lesen',
     deleteWarning:
-      'Das Kampagnenprotokoll und die Spiele seiner Szenarien werden von diesem Gerät entfernt. Das kann nicht rückgängig gemacht werden.',
+      'Das Kampagnenlogbuch und die Spiele seiner Szenarien werden von diesem Gerät entfernt. Das kann nicht rückgängig gemacht werden.',
     result: {
       won: 'Die Ermittler haben gewonnen',
       lost: 'Die Ermittler haben verloren',

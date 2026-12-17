@@ -17,7 +17,7 @@ test('the investigator picker with its filter menu open, a cycle picked by its n
   page,
 }) => {
   await page.goto('/#/new');
-  await page.getByRole('link', { name: 'Quick game' }).first().click();
+  await page.getByRole('link', { name: 'One scenario', exact: true }).first().click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
 
@@ -32,7 +32,7 @@ test('the detail sheet of an investigator, with the traits and abilities their c
   page,
 }) => {
   await page.goto('/#/new');
-  await page.getByRole('link', { name: 'Quick game' }).first().click();
+  await page.getByRole('link', { name: 'One scenario', exact: true }).first().click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
 
@@ -44,7 +44,7 @@ test('the detail sheet of an investigator, with the traits and abilities their c
 
 test('the summary of a quick game with two investigators', async ({ page }) => {
   await page.goto('/#/new');
-  await page.getByRole('link', { name: 'Quick game' }).first().click();
+  await page.getByRole('link', { name: 'One scenario', exact: true }).first().click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('radio', { name: 'Hard' }).check();
   await page.getByRole('button', { name: 'Next' }).click();
