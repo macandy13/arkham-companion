@@ -43,7 +43,6 @@ import {
 import { requireInvestigator } from './investigators';
 import { answer, rejectionFrom, resolveRevelation, stateAfter, tokensOf } from '../test/utils';
 import { heldTokens } from './tokens';
-import { dealDamageTo } from './abilities/dsl';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -415,7 +414,13 @@ describe('Fight', () => {
           id: 'pass',
           amount: { default: 1, min: 1 },
           commands: [
-            dealDamageTo(ghoul, { answer: 'amount' }),
+            {
+              type: 'MoveTokens',
+              token: 'damage',
+              amount: { answer: 'amount' },
+              from: 'pool',
+              to: { card: ghoul },
+            },
             { type: 'EndSkillTest', subject: ghoul, action: 'fight', outcome: 'pass' },
           ],
         },
