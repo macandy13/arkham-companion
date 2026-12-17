@@ -1,11 +1,17 @@
 import { assertNever } from '@arkham/util';
 import type { BasicAction } from './action_costs';
-import { cardStats, type EngineContext } from './cards';
+import { cardStats, resolveValue, type EngineContext } from './cards';
 import { cardsInPlay, hasActiveAbilities } from './doom';
 import type { InvestigatorId } from './ids';
 import type { UsageLimit, UsagePeriod } from './usage_limits';
 import { lastingChanges } from './lasting_modifiers';
-import { binds, namesCard, type CardScope, type InvestigatorScope } from './scopes';
+import {
+  binds,
+  isInvestigatorScope,
+  namesCard,
+  type CardScope,
+  type InvestigatorScope,
+} from './scopes';
 import type { InvestigatorMeasure } from './abilities/types';
 import { boostedSkills, remainingHealth, remainingSanity, statValue } from './investigators';
 import type {
@@ -20,8 +26,12 @@ import type {
 /** The printed values of a location a modifier may change. */
 export type LocationValue = 'shroud';
 
-/** The printed values of an enemy a modifier may change. */
-export type EnemyValue = 'fight' | 'evade';
+/**
+ * The printed values of an enemy a modifier may change: its skill values, its health (Mask of
+ * Umôrdhoth's "+X health"; `enemyHealth`) and the damage and horror of its attacks (Unnatural
+ * Strength's "+1 damage"; `enemyAttackValues`).
+ */
+export type EnemyValue = 'fight' | 'evade' | 'health' | 'damage' | 'horror';
 
 /** The printed card values a modifier may change; `effectiveValue` reads them. */
 export type CardValue = LocationValue | EnemyValue;
@@ -158,9 +168,21 @@ export function modifiedValue(
     .filter(({ modifier }) => modifier.value === value)
     .map(({ source, modifier }) => ({ cardId: source.id, by: modifier.by }));
   return {
-    printed: cardStats(ctx.cards, card.code)[value] ?? 0,
+    printed: printedValue(ctx, state, card, value),
     changes: [...changes, ...lastingChanges(state, { cardId: card.id, value })],
   };
+}
+
+/** `value` as printed on `card`, 0 when it prints none; health scaled by the player count. */
+function printedValue(
+  ctx: EngineContext,
+  state: GameState,
+  card: CardInstance,
+  value: CardValue,
+): number {
+  const stats = cardStats(ctx.cards, card.code);
+  if (value !== 'health') return stats[value] ?? 0;
+  return stats.health === undefined ? 0 : resolveValue(stats.health, state.meta.playerCount);
 }
 
 /**
@@ -275,12 +297,19 @@ function names(
     case 'shroud':
     case 'fight':
     case 'evade':
+    case 'damage':
+    case 'horror':
       return subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
+    // An enemy's health and an investigator's share the word; the scope says whose it is.
+    case 'health':
+      return isInvestigatorScope(modifier.of)
+        ? subject.kind === 'investigator' &&
+            binds(state, source, modifier.of, subject.investigatorId)
+        : subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
     case 'willpower':
     case 'intellect':
     case 'combat':
     case 'agility':
-    case 'health':
     case 'sanity':
       return (
         subject.kind === 'investigator' && binds(state, source, modifier.of, subject.investigatorId)
