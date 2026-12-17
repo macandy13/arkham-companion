@@ -76,7 +76,7 @@ export interface Run {
  * (`SCENARIOS`), and only those (product.md "Continuous play tester"), so a finding always happens
  * in a game someone could play.
  */
-const TESTED: readonly ScenarioContext[] = SCENARIOS.map(({ definition, cards }) => ({
+const SCENARIO_CONTEXTS: readonly ScenarioContext[] = SCENARIOS.map(({ definition, cards }) => ({
   cards: cardDbWith(cards, zealotInvestigatorCards),
   scenario: definition,
 }));
@@ -142,7 +142,7 @@ function boosted(card: InvestigatorCard): InvestigatorCard {
  * blank ones added and every one `boosted`; fails for a scenario the tester does not know.
  */
 export function scenarioContext(run: Run): ScenarioContext {
-  const ctx = TESTED.find(({ scenario }) => scenario.id === run.scenario);
+  const ctx = SCENARIO_CONTEXTS.find(({ scenario }) => scenario.id === run.scenario);
   if (!ctx) throw new Error(`the play tester knows no scenario ${run.scenario}`);
   const seated = run.seats.map((name) => boosted(seatedInvestigator(name, run.blanks)));
   return { ...ctx, cards: cardDbWith(ctx.cards, seated.map(investigatorCardStats)) };
@@ -203,7 +203,7 @@ export function runsFrom(
       blanks.push(blank);
       return cardName(blank.name);
     };
-    const scenario = random.pick(TESTED).scenario.id;
+    const scenario = random.pick(SCENARIO_CONTEXTS).scenario.id;
     const difficulty =
       DIFFICULTIES[
         random.pickWeighted(DIFFICULTIES.map((difficulty) => DIFFICULTY_SHARES[difficulty]))
