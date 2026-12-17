@@ -60,10 +60,6 @@ describe('playing a whole campaign', () => {
     expect(campaign.replayEvents(played.events)).toEqual(played.log);
   });
 
-  it('plays the same campaign from the same run', () => {
-    expect(playCampaign(run).events).toEqual(played.events);
-  });
-
   it('fails for a campaign the tester does not know', () => {
     expect(() => playCampaign({ ...run, campaign: campaignDefinitionId('made-up') })).toThrow(
       'the play tester knows no campaign made-up',

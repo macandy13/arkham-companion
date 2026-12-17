@@ -2,7 +2,7 @@
 
 Bots play the real scenarios and judge every step, so rule bugs, crashes and broken states show up without a scripted test ([product.md, "Continuous play tester"](../product.md#continuous-play-tester-m1v4)).
 It is a package of its own, [`packages/play_tester`](../../packages/play_tester/src/), so it may use Node; it plays only through `PlayTable`, reads the board through `BoardView`, and checks with the engine's own `replay` and error types.
-Random games never run in `pnpm test`: the package's unit tests check the tester's own parts with named cards, plus two smoke tests: 40 steps of The Gathering that a run plays and plays the same twice, and one whole campaign ([Campaign runs](#campaign-runs)).
+Random games never run in `pnpm test`: the package's unit tests check the tester's own parts with named cards, plus two smoke tests: 40 steps of The Gathering that a run plays and plays the same twice, and one whole campaign, whose games `checkRun` already plays twice ([Campaign runs](#campaign-runs)).
 
 ## How a game is played
 
