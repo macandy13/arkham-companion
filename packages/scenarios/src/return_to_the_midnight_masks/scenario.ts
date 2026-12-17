@@ -114,14 +114,12 @@ function returnToStep(step: SetupStep): SetupStep[] {
 
 /**
  * The Midnight Masks' resolutions counting the eight Cultists and the enemy behind either version
- * of agenda 1.
+ * of agenda 1; R1 at either agenda 1 records The Masked Hunter, as the Core Set resolution prints.
  */
 export const returnToTheMidnightMasksResolutions = midnightMasksResolutions({
   cultistDeck,
-  hunters: [
-    { hunter: core.theMaskedHunter, agenda: core.predatorOrPrey },
-    { hunter: codes.narogath, agenda: codes.predatorOrPrey },
-  ],
+  hunters: [core.theMaskedHunter, codes.narogath],
+  agendaOnes: [core.predatorOrPrey, codes.predatorOrPrey],
 });
 
 /**

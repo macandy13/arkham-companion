@@ -128,23 +128,20 @@ describe('Return Cult of Umôrdhoth', () => {
     expect(table.state.pending.map((decision) => decision.id)).toEqual(['advanceAgenda:agenda']);
   });
 
-  it('has alice draw the top 3 encounter cards, then adds Alma Hill to the victory display', () => {
+  it('adds Alma Hill to the victory display, leaving her 3 encounter draws to the players', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(rivertown, blankLocation('rivertown'), { revealed: true })
         .withCard(alma, cardOf('50046'), atLocation(rivertown))
         .withCard(instanceId('first_curse'), blankTreachery('first_curse'), encounterDeck)
-        .withCard(instanceId('second_curse'), blankTreachery('second_curse'), encounterDeck)
-        .withCard(instanceId('third_curse'), blankTreachery('third_curse'), encounterDeck)
-        .withCard(instanceId('fourth_curse'), blankTreachery('fourth_curse'), encounterDeck)
         .withInvestigator(alice, { locationId: rivertown })
         .withTurnOf(alice),
     );
 
     table.useCardAction(alice, alma);
 
-    expect(table.board.namesIn(encounterDeck)).toEqual(['fourth_curse']);
     expect(table.state.cards[alma]?.zone).toEqual(victoryDisplay);
+    expect(table.board.namesIn(encounterDeck)).toEqual(['first_curse']);
   });
 });
 

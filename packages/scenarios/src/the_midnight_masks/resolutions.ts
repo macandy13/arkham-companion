@@ -27,21 +27,14 @@ const coreSetCultists: readonly CardCode[] = [
   codes.ruthTurner,
 ];
 
-/**
- * The enemy on the reverse side of an agenda 1 version (The Masked Hunter behind the Core Set's
- * Predator or Prey?), which the resolutions count with the Cultists.
- */
-interface AgendaOneHunter {
-  readonly hunter: CardCode;
-  readonly agenda: CardCode;
-}
-
 /** The cards a version of The Midnight Masks plays its Cultists with. */
 export interface MidnightMasksCultists {
   /** Every unique Cultist that can be in the Cultist deck. */
   readonly cultistDeck: readonly CardCode[];
   /** The enemies behind each version of agenda 1 the setup can pick. */
-  readonly hunters: readonly AgendaOneHunter[];
+  readonly hunters: readonly CardCode[];
+  /** Each version of agenda 1, Predator or Prey?, the setup can pick. */
+  readonly agendaOnes: readonly CardCode[];
 }
 
 /** "Record the names of each unique Cultist enemy in the victory display": the deck's and the hunters. */
@@ -49,7 +42,7 @@ function cultistsWeInterrogated({ cultistDeck, hunters }: MidnightMasksCultists)
   return {
     kind: 'recordNames',
     key: ZEALOT_STORY.cultistsWeInterrogated,
-    names: [...cultistDeck, ...hunters.map(({ hunter }) => hunter)].map((code) => ({
+    names: [...cultistDeck, ...hunters].map((code) => ({
       code,
       when: thereAre(eachInZone(victoryDisplay, { code }), { min: 1 }),
     })),
@@ -59,13 +52,13 @@ function cultistsWeInterrogated({ cultistDeck, hunters }: MidnightMasksCultists)
 /**
  * "Record the name of each unique enemy still remaining in the Cultist deck
  * or in play". A hunter is set aside only as its agenda 1's reverse side, so it
- * got away when in play or, with `hunterAtAgenda1`, while its agenda 1 is
- * current (R1: "If it is Agenda 1, record The Masked Hunter as well"). Recording
- * Return to's Narôgath that way, behind its own agenda 1, is our reading: the
- * Return to scenario card keeps the Core Set resolutions and no ruling names it.
+ * got away when in play. With `hunterAtAgenda1` (R1: "If it is Agenda 1, record
+ * 'The Masked Hunter' … as well") The Masked Hunter is recorded while any
+ * version of agenda 1 is current, as printed: the Return to scenario card keeps
+ * the Core Set resolutions, so its Narôgath counts only once in play.
  */
 function cultistsWhoGotAway(
-  { cultistDeck, hunters }: MidnightMasksCultists,
+  { cultistDeck, hunters, agendaOnes }: MidnightMasksCultists,
   { hunterAtAgenda1 }: { hunterAtAgenda1: boolean },
 ): ResolutionStep {
   return {
@@ -82,19 +75,20 @@ function cultistsWhoGotAway(
           ],
         } satisfies AbilityCondition,
       })),
-      ...hunters.map(({ hunter, agenda }) => {
+      ...hunters.map((hunter) => {
         const hunterInPlay = thereAre(eachInPlay({ code: hunter }), { min: 1 });
         return {
           code: hunter,
-          when: hunterAtAgenda1
-            ? ({
-                kind: 'anyOf',
-                conditions: [
-                  hunterInPlay,
-                  { kind: 'currentCard', deck: 'agenda', codes: [agenda] },
-                ],
-              } satisfies AbilityCondition)
-            : hunterInPlay,
+          when:
+            hunterAtAgenda1 && hunter === codes.theMaskedHunter
+              ? ({
+                  kind: 'anyOf',
+                  conditions: [
+                    hunterInPlay,
+                    { kind: 'currentCard', deck: 'agenda', codes: [...agendaOnes] },
+                  ],
+                } satisfies AbilityCondition)
+              : hunterInPlay,
         };
       }),
     ],
@@ -148,5 +142,6 @@ export function midnightMasksResolutions(cultists: MidnightMasksCultists): Scena
 /** The Midnight Masks' resolutions: the Core Set's five Cultists and The Masked Hunter. */
 export const theMidnightMasksResolutions: ScenarioResolutions = midnightMasksResolutions({
   cultistDeck: coreSetCultists,
-  hunters: [{ hunter: codes.theMaskedHunter, agenda: codes.predatorOrPrey }],
+  hunters: [codes.theMaskedHunter],
+  agendaOnes: [codes.predatorOrPrey],
 });

@@ -34,10 +34,15 @@ function twoPlayerTable(seed: number): PlayTable {
 
 describe('Return to the Midnight Masks setup', () => {
   it.each([
-    { seed: 1, agenda: returnTo.predatorOrPrey, setAside: ['Narôgath'] },
-    { seed: 3, agenda: coreSet.predatorOrPrey, setAside: ['The Masked Hunter'] },
+    { seed: 1, version: 'Return to', agenda: returnTo.predatorOrPrey, setAside: ['Narôgath'] },
+    {
+      seed: 3,
+      version: 'Core Set',
+      agenda: coreSet.predatorOrPrey,
+      setAside: ['The Masked Hunter'],
+    },
   ])(
-    'starts with the agenda 1 version $agenda with seed $seed and sets aside $setAside behind it',
+    'starts with the $version agenda 1 with seed $seed and sets aside $setAside behind it',
     ({ seed, agenda, setAside }) => {
       const table = twoPlayerTable(seed);
       const [first] = codesIn(table.state, { kind: 'agendaDeck' });
@@ -92,22 +97,24 @@ describe('Return to the Midnight Masks setup', () => {
   });
 
   it("builds the encounter deck with the Devourer's Cult and Masked Horrors, without the Dark Cult", () => {
-    const deck = new Set<string>(twoPlayerTable(1).board.namesIn(encounterDeck));
+    const deck = twoPlayerTable(1).board.namesIn(encounterDeck);
 
-    expect([...deck].filter((name) => ['Acolyte', 'Wizard of the Order'].includes(name))).toEqual(
-      [],
+    expect(deck).toEqual(
+      expect.arrayContaining([
+        'Disciple of the Devourer',
+        'Corpse-Taker',
+        'Mask of Umôrdhoth',
+        'Masked Horrors',
+      ]),
     );
-    expect(
-      ['Disciple of the Devourer', 'Corpse-Taker', 'Mask of Umôrdhoth', 'Masked Horrors'].every(
-        (name) => deck.has(name),
-      ),
-    ).toBe(true);
-    expect(deck.has('Narôgath') || deck.has('The Masked Hunter')).toBe(false);
+    for (const absent of ['Acolyte', 'Wizard of the Order', 'Narôgath', 'The Masked Hunter']) {
+      expect(deck).not.toContain(absent);
+    }
   });
 });
 
 describe('Return to the Midnight Masks resolutions', () => {
-  it('records the five Cultists seed 1 keeps, and Narôgath, as got away when R1 ends at its agenda 1', () => {
+  it('records the five Cultists seed 1 keeps, and The Masked Hunter as printed, as got away when R1 ends at the new agenda 1', () => {
     const table = twoPlayerTable(1);
     table.play({ type: 'EndScenario', resolution: MIDNIGHT_MASKS_RESOLUTIONS.conspiracyUncovered });
 
@@ -126,7 +133,7 @@ describe('Return to the Midnight Masks resolutions', () => {
             'Victoria Devereux',
             'Jeremiah Pierce',
             'Alma Hill',
-            'Narôgath',
+            'The Masked Hunter',
           ],
         },
       },

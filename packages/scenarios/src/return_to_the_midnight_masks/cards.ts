@@ -4,7 +4,6 @@ import {
   cardDbWith,
   cardImagePath,
   checkDoomThreshold,
-  encounterDeck,
   encounterSetCode,
   fixed,
   forEachPoint,
@@ -21,7 +20,6 @@ import {
   takeHorror,
   trait,
   victoryDisplay,
-  type AbilityEffect,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
@@ -61,15 +59,6 @@ const build = setBuilders(sets.returnToTheMidnightMasks);
 const arkham = ['Arkham'];
 const cultist = ['Humanoid', 'Cultist'];
 
-/** "Draw the top N cards of the encounter deck": one encounter draw each, by whoever parleyed. */
-function drawTopOfEncounterDeck(count: number): AbilityEffect[] {
-  return Array.from({ length: count }, () => ({
-    type: 'DrawCard',
-    investigatorId: { ref: 'windowInvestigator' },
-    from: encounterDeck,
-  }));
-}
-
 /**
  * Hand-entered card data for Return to the Midnight Masks' own cards and the Devourer's Cult, keyed
  * by the real ArkhamDB codes: names, traits, keywords, connection symbols (read from the cards'
@@ -78,8 +67,8 @@ function drawTopOfEncounterDeck(count: number): AbilityEffect[] {
  * Left to the players for now (#583): Easttown's tokens on an asset, Rivertown's doom removal for a
  * discarded card's icons, Narôgath's ban on parleying near it, Billy Cooper joining the victory
  * display after a Monster is defeated at his location, Masked Horrors, the Disciple of the
- * Devourer's doom or clue once in play, the Corpse-Taker's walk toward Rivertown or Main Path, and
- * Mask of Umôrdhoth.
+ * Devourer's doom or clue once in play, the Corpse-Taker's walk toward Rivertown or Main Path, Alma
+ * Hill's 3 encounter draws (drawn at once, RR "Drawing Cards"), and Mask of Umôrdhoth.
  */
 export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
   {
@@ -256,7 +245,9 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     keywords: [spawn('Southside')],
     actions: [
       parleyAction({
-        effects: [...drawTopOfEncounterDeck(3), move(self(), victoryDisplay)],
+        // Her 3 encounter cards are drawn at once (RR "Drawing Cards"), which the engine can't do
+        // yet: the players draw them at the table.
+        effects: [move(self(), victoryDisplay)],
       }),
     ],
   }),
