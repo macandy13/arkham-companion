@@ -983,6 +983,8 @@
   --home-title-arch-line: 2px;
   /* The narrowest a cover on home's shelf gets before the shelf holds one fewer per row. */
   --cover-min-width: 14.5rem;
+  /* The widest a cover gets, so a short shelf stays covers centred under the title, not one wide slab. */
+  --cover-max-width: 19rem;
   /* A team member's round portrait on a cover. */
   --cover-portrait-size: 2.5rem;
   /* The art band across a cover's top, lower on an upright phone. */
