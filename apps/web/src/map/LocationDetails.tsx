@@ -21,9 +21,8 @@ import {
 } from '../screens/ActionRow';
 import { useCluePayment } from '../screens/CluePaymentDialog';
 import { SplitAction } from '../screens/SplitAction';
-import { CardSideActions } from '../screens/CardSideActions';
+import { CardAdjustments } from '../screens/CardAdjustments';
 import { CardReminders } from '../screens/CardReminders';
-import { RemindAction } from '../screens/RemindAction';
 import { useDismiss } from '../screens/useDismiss';
 import type { ClueSpend, GameActions } from '../state/gameActions';
 import { CardPatterns } from './CardPatterns';
@@ -107,11 +106,12 @@ function LocationValues({ location }: { location: LocationView }) {
  * The page of a location's details: where a move from it goes
  * (`Connections`), and under it one row of what the
  * investigator whose turn it is can do there (`locationActions`) and the actions the location's
- * card offers them (`CardActions`, such as the Parlor's Resign), Reveal for an unrevealed one,
- * Turn over for one with a back of its own and Swap for one with set-aside versions (`CardSideActions`),
- * Remind, which puts a reminder on it (`RemindAction`, MH.4c, listed above the row by
- * `CardReminders`), and Remove, whose menu names the other locations, connected ones first, where what stands there
- * goes as the location leaves play (`removeLocation`, MH.3c), all as a card can tell the players to
+ * card offers them (`CardActions`, such as the Parlor's Resign), then the Adjust group every
+ * card's details share (`CardAdjustments`, MU.8, without Move to): Reveal for an unrevealed one and
+ * Remove, whose menu names the other locations, connected ones first, where what stands there goes
+ * as the location leaves play (`removeLocation`, MH.3c), then Turn over for one with a back of its own and Swap for
+ * one with set-aside versions, and Remind (MH.4c, listed above the row by `CardReminders`), all as a
+ * card can tell the players to
  * (its clues and doom change in its tile's − / + bubble,
  * `LocationBubble`). It reads the location fresh
  * from the board, so its counts follow each step. A move, a removal, an investigation or a card action calls
@@ -241,26 +241,26 @@ function LocationPage({
         {dialog}
         {printed.length > 0 && <CardActions board={board} offered={printed} onUse={onLeave} />}
         <ActionGroup title={t('cardActions.adjust')}>
-          {revealable && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void actions.perform(revealLocation(location.id))}
-            >
-              {t('location.reveal')}
-            </button>
-          )}
-          <CardSideActions board={board} card={face} />
-          <RemindAction board={board} card={face} />
-          {removal.length > 0 && (
-            <SplitAction
-              icon="discard"
-              caption={t('location.remove.caption')}
-              waysName={t('location.remove.ways', { location: location.name })}
-              ways={removal}
-              disabled={busy}
-            />
-          )}
+          <CardAdjustments board={board} card={face} movable={false}>
+            {revealable && (
+              <ActionButton
+                icon="turnOver"
+                caption={t('location.reveal')}
+                name={t('location.reveal')}
+                disabled={busy}
+                onClick={() => void actions.perform(revealLocation(location.id))}
+              />
+            )}
+            {removal.length > 0 && (
+              <SplitAction
+                icon="discard"
+                caption={t('location.remove.caption')}
+                waysName={t('location.remove.ways', { location: location.name })}
+                ways={removal}
+                disabled={busy}
+              />
+            )}
+          </CardAdjustments>
         </ActionGroup>
       </footer>
     </>

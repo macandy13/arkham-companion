@@ -3,6 +3,7 @@ import {
   byName,
   cardDbWith,
   checkInvariants,
+  instanceId,
   investigatorId,
   mapId,
   PlayTable,
@@ -14,6 +15,7 @@ import {
   answer,
   codesIn,
   investigatorSeats,
+  randomHandDiscards,
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
 import { GATHERING_CODES, WHATS_GOING_ON_DECISION } from '../the_gathering/cards';
@@ -27,6 +29,8 @@ const ctx: ScenarioContext = {
 const house = mapId('house');
 const tank = investigatorId('tank');
 const seeker = investigatorId('seeker');
+/** The encounter deck's one Grave-Eater (Ghouls of Umôrdhoth). */
+const graveEater = instanceId('50038#1');
 
 /** Two investigators, tank (the lead) and seeker, at a table shuffled with `seed`. */
 function twoPlayerTable(seed: number): PlayTable {
@@ -309,5 +313,91 @@ describe("Return to the Gathering agenda 3, They're Getting Out!", () => {
     expect(table.nextPhase()).toEqual({ round: 1, phase: 'upkeep' });
 
     expect(table.board.agenda?.doom).toBe(1);
+  });
+});
+
+describe('Return to the Gathering location and enemy abilities', () => {
+  /**
+   * Round 1 with two investigators (seed 1, the Return to Attic and Cellar): tank, given the act's
+   * 6 clues by hand, walks into the Guest Hall alone and advances Mysterious Gateway, which moves
+   * tank into the Hole in the Wall; tank passes its test. Seeker stays in the Study.
+   */
+  function twoThroughTheGateway(): PlayTable {
+    const table = twoPlayerTable(1);
+    table.nextPhase();
+    giveClues(table, tank, 6);
+    table.startTurn(tank);
+    table.moveTo(tank, byName('Guest Hall'));
+    table.spendCluesToAdvanceAct();
+    table.resolveTest('pass', { for: tank });
+    return table;
+  }
+
+  it('has tank discard 1 random card after failing to investigate the Bedroom', () => {
+    const table = soloTable(1);
+    table.nextPhase();
+    table.startTurn(tank);
+    table.moveTo(tank, byName('Guest Hall'));
+    table.moveTo(tank, byName('Bedroom'));
+    const logged = table.events.length;
+
+    table.investigate(tank, { result: 'fail' });
+
+    expect(randomHandDiscards(table.events.slice(logged), tank)).toBe(1);
+  });
+
+  it('has each investigator discard 1 random card per point tank fails the Field of Graves by', () => {
+    const table = twoThroughTheGateway();
+    table.moveTo(tank, byName('Attic'), { free: true });
+    table.moveTo(tank, byName('Field of Graves'), { free: true });
+    const logged = table.events.length;
+
+    table.resolveTest({ failedBy: 2 }, { for: tank });
+
+    const events = table.events.slice(logged);
+    expect([randomHandDiscards(events, tank), randomHandDiscards(events, seeker)]).toEqual([2, 2]);
+  });
+
+  it('has tank draw a Swarm of Rats per point failed in the Ghoul Pits, then shuffles the deck', () => {
+    const table = twoThroughTheGateway();
+    table.moveTo(tank, byName('Cellar'), { free: true });
+    table.moveTo(tank, byName('Ghoul Pits'), { free: true });
+    const logged = table.events.length;
+
+    table.resolveTest({ failedBy: 2 }, { for: tank });
+
+    expect(table.board.enemiesEngagedWith(tank).map((enemy) => enemy.name)).toEqual([
+      'Swarm of Rats',
+      'Swarm of Rats',
+    ]);
+    expect(table.events.slice(logged).map((event) => event.type)).toContain('DeckShuffled');
+  });
+
+  it('shuffles the encounter deck after tank passes the Ghoul Pits test too', () => {
+    const table = twoThroughTheGateway();
+    table.moveTo(tank, byName('Cellar'), { free: true });
+    table.moveTo(tank, byName('Ghoul Pits'), { free: true });
+    const logged = table.events.length;
+
+    table.resolveTest('pass', { for: tank });
+
+    const events = table.events.slice(logged);
+    expect(table.board.enemiesEngagedWith(tank)).toEqual([]);
+    expect(events.map((event) => event.type)).toContain('DeckShuffled');
+  });
+
+  it('has tank discard 1 random card after the Grave-Eater attacks', () => {
+    const table = soloTable(1);
+    table.nextPhase();
+    // No draw brings the Grave-Eater out on a fixed seed, so it spawns engaged with tank by hand.
+    table.play({ type: 'SpawnEnemy', enemyId: graveEater, engagedWith: tank });
+    table.startTurn(tank);
+    table.endTurn(tank);
+    table.nextPhase();
+    const logged = table.events.length;
+
+    table.resolveEnemyAttacks();
+
+    expect(randomHandDiscards(table.events.slice(logged), tank)).toBe(1);
   });
 });

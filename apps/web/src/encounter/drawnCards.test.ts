@@ -54,7 +54,7 @@ describe('drawnCards', () => {
     ]);
   });
 
-  it('leaves out a card still resolving, and lists it for alder once its revelation test is answered', () => {
+  it('leaves out a card the revelation dialog shows, while it resolves and once its test is answered', () => {
     const table = aldersDraw(
       blankTreachery('top_card', { abilities: [whenRevealed(skillTest('willpower', 4))] }),
     );
@@ -68,12 +68,6 @@ describe('drawnCards', () => {
 
     const answering = stepOn(table, () => table.answer(byName('top_card'), 'pass'));
 
-    expect(drawnCards(answering.before, answering.after, answering.events)).toEqual([
-      {
-        card: expect.objectContaining({ name: 'top_card' }),
-        drawnFor: alder,
-        place: { kind: 'encounterDiscard' },
-      },
-    ]);
+    expect(drawnCards(answering.before, answering.after, answering.events)).toEqual([]);
   });
 });

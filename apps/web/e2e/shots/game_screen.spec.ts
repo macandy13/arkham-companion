@@ -272,6 +272,17 @@ test('the house map in the Night and brass card style', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-card-theme', 'nightAndBrass');
 });
 
+test("the play screen's menu open: the game's own entries, then All games and Settings, no table skins", async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+
+  await page.getByRole('button', { name: 'Menu' }).click();
+
+  const menu = page.getByRole('navigation', { name: 'Main' });
+  await expect(menu.getByRole('link', { name: 'Settings' })).toBeVisible();
+});
+
 test('the game log after two rounds, scrolled to the newest step under its round and phase, what the app tells the players above', async ({
   page,
   isMobile,
