@@ -1640,10 +1640,12 @@ export function searchAndDraw(match: CardFilter): AbilityEffect {
 
 /**
  * "Shuffle the set-aside [card] into the encounter deck": one set-aside copy of each code, a code
- * listed twice taking two, then the deck is shuffled once. Several cards: the shuffle is a step of
- * its own, so the deck is shuffled even when no copy was left to add. One card is shuffled in with
- * its move, which leaves it set aside when the deck is empty (RR "Discard Piles": no single card
- * into an empty deck; `docs/rules/encounter-draws.md`).
+ * listed twice taking two, then the deck is shuffled once. Several codes: the shuffle is a step of
+ * its own, so the deck is shuffled even when no copy was left to add. One code is shuffled in with
+ * its move, which leaves the card set aside when the deck is empty (RR "Discard Piles": no single
+ * card into an empty deck) and shuffles nothing when no copy is left, like an empty discard pile.
+ * Several codes of which one copy is left still put that one into an empty deck: the codes are
+ * counted, not the copies found (`docs/rules/encounter-draws.md`).
  */
 export function shuffleSetAsideIntoEncounterDeck(codes: readonly CardCode[]): AbilityEffect[] {
   const [only, ...more] = codes;

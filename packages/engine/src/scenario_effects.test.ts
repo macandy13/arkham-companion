@@ -206,6 +206,26 @@ describe('card effects that shuffle cards into the encounter deck', () => {
     expect(after.cards[filler]?.zone).toEqual(encounterDeck);
     expect(events.map((event) => event.type)).toContain('DeckShuffled');
   });
+
+  it('leaves the deck in its order when the one card named is not set aside', () => {
+    /** "Revelation – Shuffle the set-aside Lurker into the encounter deck." */
+    const omenCard = blankTreachery('omen', {
+      abilities: [whenRevealed(...shuffleSetAsideIntoEncounterDeck([cardCode('lurker')]))],
+    });
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(omen, omenCard, encounterDeck)
+      .withCard(filler, fillerCard, encounterDeck)
+      .start();
+
+    const { events } = runFrom(context, state, [
+      { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
+      resolveRevelation('omen'),
+    ]);
+
+    expect(events.map((event) => event.type)).not.toContain('DeckShuffled');
+  });
 });
 
 describe('a single card shuffled into an empty encounter deck', () => {
