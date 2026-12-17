@@ -1,6 +1,19 @@
 {
-  "head": "81cbb967cb0af2eb160b8aadbdf6e50f532b527b",
+  "head": "a08f066d23aa8fb068f9ec6ef4d948224d8a8633",
   "behaviours": [
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › Crypt Chill drawn for Roland Banks asking whether its revelation resolves",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_Crypt-Chill-drawn-for-Roland-Banks-asking-whether-its-revelation-resolves.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_Crypt-Chill-drawn-for-Roland-Banks-asking-whether-its-revelation-resolves.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_Crypt-Chill-drawn-for-Roland-Banks-asking-whether-its-revelation-resolves.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_Crypt-Chill-drawn-for-Roland-Banks-asking-whether-its-revelation-resolves.png"
+      }
+    },
     {
       "texts": [],
       "test": "game_screen.spec.ts › Extraplanar Visions asking Roland Banks for a skill and the cards in his hand after committing",
