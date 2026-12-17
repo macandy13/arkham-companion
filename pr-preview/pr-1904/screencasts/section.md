@@ -1,6 +1,6 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of b98b363, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of c11117d, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
 
@@ -8,7 +8,7 @@ _The goldens this PR changes, as of b98b363, from the PR preview workflow; updat
 
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
-<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1904/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-brethren-of-ash-s-desktop-before.png?v=b98b363" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1904/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-brethren-of-ash-s-phone-before.png?v=b98b363" alt="Phone before" width="180"></td></tr>
+<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1904/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-brethren-of-ash-s-desktop-before.png?v=c11117d" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1904/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-brethren-of-ash-s-phone-before.png?v=c11117d" alt="Phone before" width="180"></td></tr>
 <tr><th>After</th><td>Removed</td><td>Removed</td></tr>
 </table>
 
@@ -17,7 +17,15 @@ _The goldens this PR changes, as of b98b363, from the PR preview workflow; updat
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
 <tr><th>Before</th><td>New</td><td>New</td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1904/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-its-return-to-version-and-brethren-of-ash-s-desktop-after.png?v=b98b363" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1904/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-its-return-to-version-and-brethren-of-ash-s-phone-after.png?v=b98b363" alt="Phone after" width="180"></td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1904/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-its-return-to-version-and-brethren-of-ash-s-desktop-after.png?v=c11117d" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1904/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-its-return-to-version-and-brethren-of-ash-s-phone-after.png?v=c11117d" alt="Phone after" width="180"></td></tr>
+</table>
+
+### a quick game's first step with Return to The Gathering after The Devourer Below
+
+<table>
+<tr><th></th><th>Desktop</th><th>Phone</th></tr>
+<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1904/screencasts/a-quick-game-s-first-step-with-return-to-the-gathering-after-the-devourer-below-desktop-before.png?v=c11117d" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1904/screencasts/a-quick-game-s-first-step-with-return-to-the-gathering-after-the-devourer-below-phone-before.png?v=c11117d" alt="Phone before" width="180"></td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1904/screencasts/a-quick-game-s-first-step-with-return-to-the-gathering-after-the-devourer-below-desktop-after.png?v=c11117d" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1904/screencasts/a-quick-game-s-first-step-with-return-to-the-gathering-after-the-devourer-below-phone-after.png?v=c11117d" alt="Phone after" width="180"></td></tr>
 </table>
 
 <!-- screencasts:end -->
