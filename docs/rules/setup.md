@@ -12,9 +12,13 @@
 - Each investigator gains 5 resources and draws 5 cards with one optional mulligan (weaknesses drawn now are set aside, replaced, and shuffled back afterwards);
 - Then the scenario setup (locations, starting positions, set-aside cards, encounter deck);
   - A step for "N or more investigators" counts the investigators chosen for this scenario.
-    Test: [`packages/engine/src/setup.test.ts › compileSetup when on the number of investigators › spawns Acolytes at $acolytes with $players investigators`](../../packages/engine/src/setup.test.ts#L1257)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup when on the number of investigators › spawns Acolytes at $acolytes with $players investigators`](../../packages/engine/src/setup.test.ts#L1283)
   - A step that asks the campaign log takes its "otherwise" steps when the log says no or never mentions the entry; a standalone game reads as an empty log.
     Test: [`packages/engine/src/setup.test.ts › compileSetup when on the campaign log › takes the otherwise steps in a standalone game`](../../packages/engine/src/setup.test.ts#L779)
+  - An instruction the players carry out themselves at the table (The Devourer Below, past midnight: each player discards 2 random cards from their opening hand, after the mulligan, since opening hands come before the scenario setup) is asked as a group decision as the game starts. Answering it changes nothing in the game.
+    Test: [`packages/engine/src/engine.test.ts › StartScenario › with a setup instruction the players carry out by hand › asks the group to do it, as the game starts, with "Done at the table" as the only answer`](../../packages/engine/src/engine.test.ts#L199)
+    Test: [`packages/engine/src/engine.test.ts › StartScenario › with a setup instruction the players carry out by hand › changes nothing but the question when the players answer it`](../../packages/engine/src/engine.test.ts#L213)
+    Test: [`packages/scenarios/src/the_devourer_below/the_devourer_below.test.ts › The Devourer Below setup in the campaign › asks each player to discard 2 random cards from their opening hand by hand when $when`](../../packages/scenarios/src/the_devourer_below/the_devourer_below.test.ts#L247)
 - Agenda and act decks in order with 1a on top;
   Test: [`packages/engine/src/setup.test.ts › compileSetup › puts agendas and acts into their decks in order, side a up`](../../packages/engine/src/setup.test.ts#L76)
 - Scenario reference card.

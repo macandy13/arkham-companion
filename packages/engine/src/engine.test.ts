@@ -201,7 +201,7 @@ describe('StartScenario', () => {
 
       expect(state.pending).toEqual([
         {
-          id: 'setupByHand:0',
+          id: `setupByHand:${pastMidnight}`,
           kind: 'confirm',
           prompt: pastMidnight,
           decider: { kind: 'group' },
@@ -214,7 +214,11 @@ describe('StartScenario', () => {
       const { state: asked } = run(context, [{ ...start, byHand: [pastMidnight] }]);
       const { state: done } = run(context, [
         { ...start, byHand: [pastMidnight] },
-        { type: 'ResolveDecision', decisionId: decisionId('setupByHand:0'), optionId: 'done' },
+        {
+          type: 'ResolveDecision',
+          decisionId: decisionId(`setupByHand:${pastMidnight}`),
+          optionId: 'done',
+        },
       ]);
 
       expect(done.pending).toEqual([]);

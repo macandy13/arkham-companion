@@ -172,7 +172,7 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 9', () => {
     `);
     // It is past midnight: the game asks each player to discard 2 random cards from their
     // opening hand, which they do at the table.
-    table.play(answer('setupByHand:0', 'done'));
+    table.play(answer('setupByHand:scenario.theDevourerBelow.setup.pastMidnight', 'done'));
     expect(table.state.pending).toEqual([]);
     // The seed fixes the encounter deck. Round 2 draws its first two cards;
     // agenda 1's reverse side shuffles the discard back in, which reorders the rest.

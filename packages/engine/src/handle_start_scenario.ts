@@ -65,21 +65,22 @@ export function handleStartScenario(
     (cmd.shuffleEncounterDeck ?? true)
       ? [started, ...encounterDeckShuffle(apply(state, started))]
       : [started];
-  const byHand = (cmd.byHand ?? []).map((textKey, index): DecisionRequested => ({
+  const byHand = (cmd.byHand ?? []).map((textKey): DecisionRequested => ({
     type: 'DecisionRequested',
-    decision: setupByHandDecision(textKey, index),
+    decision: setupByHandDecision(textKey),
   }));
   return [...shuffled, ...readyEnemyEngagements(ctx, replay(shuffled, state)), ...byHand];
 }
 
 /**
- * The players' setup instruction `textKey` (`ByHandStep`) as a question they answer once they have
- * carried it out ("Done at the table"), as the game can't do it for them: shown as the game starts, it reminds
- * them while the opening hands are still in front of them. The answer changes nothing in the game.
+ * The players' setup instruction `textKey` (`ByHandStep`) as a question they answer once they
+ * have carried it out ("Done at the table"), as the game can't do it for them: shown as the game
+ * starts, it reminds them while the opening hands are still in front of them. The answer changes
+ * nothing in the game.
  */
-function setupByHandDecision(textKey: string, index: number): Decision {
+function setupByHandDecision(textKey: string): Decision {
   return {
-    id: decisionId(`setupByHand:${index}`),
+    id: decisionId(`setupByHand:${textKey}`),
     kind: 'confirm',
     prompt: textKey,
     decider: { kind: 'group' },
