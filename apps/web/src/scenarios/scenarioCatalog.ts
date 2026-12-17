@@ -1,20 +1,4 @@
-import {
-  brethrenOfAsh,
-  nightOfTheZealot,
-  playerCardDefs,
-  queenOfAsh,
-  queenOfAshCards,
-  smokeAndMirrors,
-  smokeAndMirrorsCards,
-  spreadingFlames,
-  spreadingFlamesCards,
-  theDevourerBelow,
-  theDevourerBelowCards,
-  theGathering,
-  theGatheringCards,
-  theMidnightMasks,
-  theMidnightMasksCards,
-} from '@arkham/scenarios';
+import { CAMPAIGNS, playerCardDefs, SCENARIOS } from '@arkham/scenarios';
 import type {
   CampaignDefinition,
   CampaignDefinitionId,
@@ -61,66 +45,28 @@ export interface CampaignEntry {
 }
 
 /**
- * Every playable scenario. The wizard only reads this list, so replacing The Gathering test
- * scenario with real scenarios later means editing it here and nowhere else.
+ * Every playable scenario (`SCENARIOS`), with the player cards the players can attach. The wizard
+ * only reads this list.
  */
-export const scenarioCatalog: readonly ScenarioEntry[] = [
-  {
-    id: theGathering.id,
-    nameKey: 'scenarios.theGathering',
-    definition: theGathering,
-    cards: withPlayerCards(theGatheringCards),
-  },
-  {
-    id: theMidnightMasks.id,
-    nameKey: 'scenarios.theMidnightMasks',
-    definition: theMidnightMasks,
-    cards: withPlayerCards(theMidnightMasksCards),
-  },
-  {
-    id: theDevourerBelow.id,
-    nameKey: 'scenarios.theDevourerBelow',
-    definition: theDevourerBelow,
-    cards: withPlayerCards(theDevourerBelowCards),
-  },
-  {
-    id: spreadingFlames.id,
-    nameKey: 'scenarios.spreadingFlames',
-    definition: spreadingFlames,
-    cards: withPlayerCards(spreadingFlamesCards),
-  },
-  {
-    id: smokeAndMirrors.id,
-    nameKey: 'scenarios.smokeAndMirrors',
-    definition: smokeAndMirrors,
-    cards: withPlayerCards(smokeAndMirrorsCards),
-  },
-  {
-    id: queenOfAsh.id,
-    nameKey: 'scenarios.queenOfAsh',
-    definition: queenOfAsh,
-    cards: withPlayerCards(queenOfAshCards),
-  },
-];
+export const scenarioCatalog: readonly ScenarioEntry[] = SCENARIOS.map(
+  ({ definition, cards, textKey }) => ({
+    id: definition.id,
+    nameKey: `scenarios.${textKey}`,
+    definition,
+    cards: withPlayerCards(cards),
+  }),
+);
 
-/** Every playable campaign. */
-export const campaignCatalog: readonly CampaignEntry[] = [
-  {
-    id: nightOfTheZealot.id,
-    nameKey: 'campaigns.nightOfTheZealot',
-    definition: nightOfTheZealot,
-    storyKey: 'story.nightOfTheZealot',
-    // The Revised Core Set reprints the Core Set with the same campaign.
-    packCodes: ['core', 'rcore'],
-  },
-  {
-    id: brethrenOfAsh.id,
-    nameKey: 'campaigns.brethrenOfAsh',
-    definition: brethrenOfAsh,
-    storyKey: 'story.brethrenOfAsh',
-    packCodes: ['core_2026'],
-  },
-];
+/** Every playable campaign (`CAMPAIGNS`). */
+export const campaignCatalog: readonly CampaignEntry[] = CAMPAIGNS.map(
+  ({ definition, textKey, packCodes }) => ({
+    id: definition.id,
+    nameKey: `campaigns.${textKey}`,
+    definition,
+    storyKey: `story.${textKey}`,
+    packCodes,
+  }),
+);
 
 /** The scenario with `id`, if the catalog has it. */
 export function findScenario(id: ScenarioId): ScenarioEntry | undefined {
