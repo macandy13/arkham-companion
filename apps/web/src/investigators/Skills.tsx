@@ -37,7 +37,7 @@ export function Skills({
     (skill, anchor) => setBoosting({ skill, anchor }),
     setTesting,
   );
-  const { boostedSkills, boosts } = investigator;
+  const { skillValues, boosts } = investigator;
   // A defeated or resigned investigator has left the game, so their boosts no longer change.
   const off = busy || investigator.status !== 'active';
   const bubbled = investigator.status === 'active';
@@ -46,7 +46,7 @@ export function Skills({
       <ul aria-label={t('investigators.skills')}>
         {SKILL_NAMES.map((skill) => {
           const boost = boosts?.[skill] ?? 0;
-          const value = boostedSkills[skill];
+          const value = skillValues[skill];
           const name = t(`skill.${skill}`);
           return (
             <li key={skill} data-skill={skill}>

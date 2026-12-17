@@ -5,9 +5,10 @@ Card rulings: [Story assets and earned cards](cards/story-assets.md).
 
 - Defeat or resigning eliminates the investigator. Resigning is not a defeat.
   Test: [`packages/engine/src/elimination.test.ts › an investigator who %s › ends their turn`](../../packages/engine/src/elimination.test.ts#L137)
-  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › kills only the investigators who did not resign`](../../packages/engine/src/campaign/resolution.test.ts#L282)
+  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › kills only the investigators who did not resign`](../../packages/engine/src/campaign/resolution.test.ts#L318)
   - The lasting effects on an eliminated investigator end with them, as their cards leave play ([Leaves Play](https://arkhamdb.com/rules#Leaves_Play)); the app drops the reminders on them.
-    Test: [`packages/engine/src/reminders.test.ts › a reminder on what leaves the scenario › ends the reminders on bob as he resigns, keeping the one on alice`](../../packages/engine/src/reminders.test.ts#L193)
+    Test: [`packages/engine/src/reminders.test.ts › a reminder on what leaves the scenario › ends the reminders on bob as he resigns, keeping the one on alice`](../../packages/engine/src/reminders.test.ts#L194)
+    Test: [`packages/engine/src/lasting_modifiers.test.ts › Modify › ends alice’s +2 willpower as she $how`](../../packages/engine/src/lasting_modifiers.test.ts#L158)
 - Resign is an action ability a card offers ("[action] Resign."): the Parlor, the Main Path and The Midnight Masks' agendas. Like Parley it provokes no attacks of opportunity.
   Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › resigns the investigator who takes a Resign action`](../../packages/engine/src/card_actions.test.ts#L122)
   Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › with alice engaged with a ready ghoul › provokes none for Resign`](../../packages/engine/src/card_actions.test.ts#L356)

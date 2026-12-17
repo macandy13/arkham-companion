@@ -209,8 +209,8 @@ export interface InvestigatorView {
   skills: SkillValues;
   /** The lasting boosts of their skills (`Investigator.skillBoosts`), left out while there are none. */
   boosts?: Partial<SkillValues>;
-  /** Their skill values now, boosts and cards in play included (`skillValues`); the printed ones while nothing changes them. */
-  boostedSkills: SkillValues;
+  /** Their skill values now, with their boosts, the cards in play and the effects lasting a while (`skillValues`); the printed ones while nothing changes them. */
+  skillValues: SkillValues;
   /** The picture of their investigator card (`Investigator.imageSrc`), when the card data has one. */
   image?: CardImagePath;
   /** Actions left this round (`Investigator.actionsRemaining`). */
@@ -1666,7 +1666,7 @@ function freshInvestigatorView(
     ...(investigator.doomOnPlayerCards > 0 ? { doom: investigator.doomOnPlayerCards } : {}),
     skills: investigator.skills,
     ...(investigator.skillBoosts === undefined ? {} : { boosts: investigator.skillBoosts }),
-    boostedSkills: skillValues(ctx, state, investigator),
+    skillValues: skillValues(ctx, state, investigator),
     ...(investigator.imageSrc === undefined ? {} : { image: investigator.imageSrc }),
     actions: investigator.actionsRemaining,
     ...(state.meta.turnsTaken.includes(investigator.id) ? { turnTaken: true as const } : {}),

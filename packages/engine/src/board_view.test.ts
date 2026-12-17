@@ -138,7 +138,7 @@ describe('investigators', () => {
 
     expect(aliceView).toMatchObject({
       boosts: { combat: 1 },
-      boostedSkills: { willpower: 1, intellect: 2, combat: 4, agility: 4 },
+      skillValues: { willpower: 1, intellect: 2, combat: 4, agility: 4 },
     });
     expect(bobView).not.toHaveProperty('boosts');
   });
@@ -178,7 +178,7 @@ describe('investigators', () => {
         horror: 1,
         doom: 2,
         skills: { willpower: 1, intellect: 2, combat: 3, agility: 4 },
-        boostedSkills: { willpower: 1, intellect: 2, combat: 3, agility: 4 },
+        skillValues: { willpower: 1, intellect: 2, combat: 3, agility: 4 },
         image: '/bundles/cards/alice.png',
         actions: 3,
         threatArea: ['frozen_in_fear'],

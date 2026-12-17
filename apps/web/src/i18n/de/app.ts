@@ -145,6 +145,20 @@ export const appTexts = {
     roundEnded: 'Runde {{round}} endet',
     turnStarted: '{{investigator}} ist am Zug',
     turnEnded: 'Der Zug von {{investigator}} endet',
+    modified: {
+      test: '{{target}} erhält {{by}} {{value}} für diese Probe ({{card}})',
+      turn: '{{target}} erhält {{by}} {{value}} bis zum Ende des Zuges ({{card}})',
+      round: '{{target}} erhält {{by}} {{value}} bis zum Ende der Runde ({{card}})',
+    },
+    modifiedValue: {
+      shroud: 'Schleier',
+      fight: 'Kampf',
+      evade: 'Entkommen',
+      willpower: 'Willenskraft',
+      intellect: 'Intellekt',
+      combat: 'Kampfkraft',
+      agility: 'Geschick',
+    },
     restricted: {
       cards: {
         play: '{{investigator}} kann in dieser Runde keine {{cards}} spielen',

@@ -213,14 +213,12 @@ function SkillToggles({
               aria-pressed={chosen.includes(each)}
               aria-label={t('investigators.skillValue', {
                 skill: t(`skill.${each}`),
-                value: investigator.boostedSkills[each],
+                value: investigator.skillValues[each],
               })}
               data-skill={each}
               onClick={() => onPick(each)}
             >
-              <data value={investigator.boostedSkills[each]}>
-                {investigator.boostedSkills[each]}
-              </data>
+              <data value={investigator.skillValues[each]}>{investigator.skillValues[each]}</data>
             </button>
           </li>
         ))}

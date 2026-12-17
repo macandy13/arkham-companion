@@ -233,6 +233,7 @@ export {
   searchAndDrawCopies,
   reaction,
   limited,
+  modify,
   shuffleEncounterDeck,
   disengageFromEachEnemy,
   engageReadyEnemies,
@@ -349,6 +350,11 @@ export {
 } from './card_actions';
 export * from './store';
 export { type AbilityUse, type UsageLimit, type UsagePeriod } from './usage_limits';
+export {
+  type LastingModifier,
+  type ModifiedTarget,
+  type ModifierDuration,
+} from './lasting_modifiers';
 export { undoLastGroup } from './undo';
 // Campaign functions are reached as `campaign.handleCommand` and so on, so
 // their names don't repeat "campaign" (Andy on #64); the types stay flat.

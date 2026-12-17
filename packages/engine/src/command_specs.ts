@@ -1,3 +1,4 @@
+import { handleModify } from './lasting_modifiers';
 import type { EngineContext } from './cards';
 import { handleUseAbility } from './ability_uses';
 import type {
@@ -359,6 +360,7 @@ const COMMAND_SPECS: CommandSpecs = {
   AdjustActions: {
     handle: (_ctx, state, command, strict) => handleAdjustActions(state, command, strict),
   },
+  Modify: { handle: handleModify },
   RestrictInvestigator: {
     handle: (_ctx, state, command) => handleRestrictInvestigator(state, command),
   },

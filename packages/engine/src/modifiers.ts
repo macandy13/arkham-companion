@@ -4,6 +4,7 @@ import { cardStats, type EngineContext } from './cards';
 import { cardsInPlay, hasActiveAbilities } from './doom';
 import type { InvestigatorId } from './ids';
 import type { UsageLimit, UsagePeriod } from './usage_limits';
+import { lastingChanges } from './lasting_modifiers';
 import { binds, namesCard, type CardScope, type InvestigatorScope } from './scopes';
 import type { InvestigatorMeasure } from './abilities/types';
 import { boostedSkills, remainingHealth, remainingSanity, statValue } from './investigators';
@@ -135,7 +136,8 @@ export function effectiveValue(
 
 /**
  * `value` of `card` in parts: the printed value (0 when the card has none) and what each active
- * modifier naming it changes, with its card, in the order the cards are in play. A skill test
+ * modifier naming it changes, with its card, in the order the cards are in play, then what the
+ * effects lasting a while change (`lastingChanges`), oldest first. A skill test
  * keeps the parts (`SkillTest.modifiedFrom`), so its trace can say which card raised the difficulty.
  */
 export function modifiedValue(
@@ -147,12 +149,17 @@ export function modifiedValue(
   const changes = modifiersOn(ctx, state, { kind: 'card', card })
     .filter(({ modifier }) => modifier.value === value)
     .map(({ source, modifier }) => ({ cardId: source.id, by: modifier.by }));
-  return { printed: cardStats(ctx.cards, card.code)[value] ?? 0, changes };
+  return {
+    printed: cardStats(ctx.cards, card.code)[value] ?? 0,
+    changes: [...changes, ...lastingChanges(state, { cardId: card.id, value })],
+  };
 }
 
 /**
  * What the cards in play change `investigator`'s `skill` by, each with its card, in the order the
- * cards are in play. A skill test shows each as a step of its own (`skillTestSuggestion`).
+ * cards are in play, then the effects lasting a while (`lastingChanges`, "you get +2 [willpower]
+ * for this test"), oldest first. A skill test shows each as a step of its own
+ * (`skillTestSuggestion`).
  */
 export function skillChanges(
   ctx: EngineContext,
@@ -160,9 +167,10 @@ export function skillChanges(
   investigator: InvestigatorId,
   skill: SkillName,
 ): CardChange[] {
-  return modifiersOn(ctx, state, { kind: 'investigator', investigatorId: investigator })
+  const constant = modifiersOn(ctx, state, { kind: 'investigator', investigatorId: investigator })
     .filter(({ modifier }) => modifier.value === skill)
     .map(({ source, modifier }) => ({ cardId: source.id, by: modifier.by }));
+  return [...constant, ...lastingChanges(state, { investigatorId: investigator, value: skill })];
 }
 
 /**
