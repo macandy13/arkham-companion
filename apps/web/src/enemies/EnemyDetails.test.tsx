@@ -158,7 +158,8 @@ describe('EnemyDetails', () => {
 
       for (const menu of ways)
         fireEvent.click(within(group('Actions')).getByRole('button', { name: menu }));
-      fireEvent.click(within(group('Actions')).getByRole('button', { name: button }));
+      // A way of a ⋮ stands in its tray at the action row's foot, outside the group.
+      fireEvent.click(screen.getByRole('button', { name: button }));
 
       expect(onClose).not.toHaveBeenCalled();
       expect(table.board.decisions).toMatchObject([{ prompt, about: 'ghoul', for: alder }]);
@@ -171,7 +172,7 @@ describe('EnemyDetails', () => {
     renderGhoulDetails(table);
 
     fireEvent.click(within(group('Actions')).getByRole('button', { name: 'Ways to fight' }));
-    const ways = within(group('Actions')).getByRole('list', { name: 'Ways to fight' });
+    const ways = screen.getByRole('list', { name: 'Ways to fight' });
     const offered = within(ways)
       .getAllByRole('button')
       .map((button) => button.textContent);
@@ -456,7 +457,7 @@ describe('EnemyDetails', () => {
     const onClose = renderGhoulDetails(table);
 
     fireEvent.click(within(group('Adjust')).getByRole('button', { name: 'Ways to swap places' }));
-    const ways = within(group('Adjust')).getByRole('list', { name: 'Ways to swap places' });
+    const ways = screen.getByRole('list', { name: 'Ways to swap places' });
     expect(
       within(ways)
         .getAllByRole('button')

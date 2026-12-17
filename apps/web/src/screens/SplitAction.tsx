@@ -1,4 +1,5 @@
-import { useId, useState } from 'react';
+import { useId, useLayoutEffect, useState, type MouseEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { ActionButton, type ActionIcon } from './ActionRow';
 import { useDismiss } from './useDismiss';
 
@@ -21,6 +22,10 @@ export interface ActionWay {
  * itself opens the menu. One pill per action instead of a button per way keeps the row short:
  * the other ways are rare, but must stay one step away. The menu closes on a pick, Escape (which
  * then does not close the window around it) or a press elsewhere.
+ * In a window's action row (a `footer`) the ways unfold as a tray at the row's foot (MI.9),
+ * labelled with the action and its notch pointing at the pressed ⋮: the page grows to hold it
+ * rather than a popup that the window's scrolling page would cut off. Outside a row it opens under
+ * the pill as the app's other menus do.
  */
 export function SplitAction({
   icon,
@@ -40,7 +45,20 @@ export function SplitAction({
 }) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
-  const { ref, onKeyDown } = useDismiss<HTMLDivElement>(open, () => setOpen(false));
+  const [tray, setTray] = useState<HTMLUListElement | null>(null);
+  const { ref, onKeyDown } = useDismiss<HTMLDivElement>(open, () => setOpen(false), {
+    ...(tray === null ? {} : { besides: tray }),
+  });
+  // The action row the pill stands in, found as the ⋮ is pressed, which the tray unfolds in.
+  const [row, setRow] = useState<HTMLElement>();
+  useLayoutEffect(() => {
+    if (tray === null || !ref.current) return;
+    const toggle = ref.current.querySelector(':scope > button[aria-expanded]');
+    if (!toggle) return;
+    const pressed = toggle.getBoundingClientRect();
+    const notch = pressed.left + pressed.width / 2 - tray.getBoundingClientRect().left;
+    tray.style.setProperty('--tray-notch', `${notch}px`);
+  });
 
   if (primary !== undefined && ways.length === 0)
     return (
@@ -55,10 +73,31 @@ export function SplitAction({
     );
   const all = primary === undefined ? ways : [primary, ...ways];
   if (all.length === 0) return null;
+  const menu = (hold: ((element: HTMLUListElement | null) => void) | undefined) => (
+    <ul id={menuId} ref={hold} aria-label={waysName} data-tray={hold ? '' : undefined}>
+      {all.map((way) => (
+        <li key={way.key}>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => {
+              setOpen(false);
+              way.onPick();
+            }}
+          >
+            {way.name}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
   const toggle = {
     'aria-expanded': open,
     'aria-controls': menuId,
-    onClick: () => setOpen(!open),
+    onClick: (event: MouseEvent<HTMLButtonElement>) => {
+      setRow(event.currentTarget.closest('footer') ?? undefined);
+      setOpen(!open);
+    },
   };
   return (
     <div ref={ref} data-split onKeyDown={onKeyDown}>
@@ -91,24 +130,11 @@ export function SplitAction({
           />
         </>
       )}
-      {open && (
-        <ul id={menuId} aria-label={waysName}>
-          {all.map((way) => (
-            <li key={way.key}>
-              <button
-                type="button"
-                disabled={disabled}
-                onClick={() => {
-                  setOpen(false);
-                  way.onPick();
-                }}
-              >
-                {way.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      {open &&
+        (row === undefined
+          ? menu(undefined)
+          : // Into the row's element, as its last part, so it takes the row's whole width.
+            createPortal(menu(setTray), row))}
     </div>
   );
 }

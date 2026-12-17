@@ -82,4 +82,52 @@ describe('SplitAction', () => {
     expect(screen.queryByRole('list')).toBeNull();
     expect(picked).not.toHaveBeenCalled();
   });
+
+  describe("in a window's action row", () => {
+    /** The fight's split pill in a group of an action row (`footer`), with no free way. */
+    const renderRow = () => {
+      const picked = vi.fn<(way: string) => void>();
+      render(
+        <footer aria-label="Action row">
+          <section aria-label="Actions">
+            <SplitAction
+              icon="fight"
+              caption="Fight"
+              waysName="Ways to fight"
+              ways={[
+                {
+                  key: 'daisy',
+                  name: 'Fight by card effect · daisy',
+                  onPick: () => picked('daisy'),
+                },
+              ]}
+              disabled={false}
+            />
+          </section>
+        </footer>,
+      );
+      return picked;
+    };
+
+    it("unfolds the ways as a tray at the row's foot, outside the pill's group", () => {
+      renderRow();
+
+      tap('Ways to fight');
+
+      const tray = screen.getByRole('list', { name: 'Ways to fight' });
+      expect(tray.parentElement?.getAttribute('aria-label')).toBe('Action row');
+      expect(tray.parentElement?.lastElementChild).toBe(tray);
+    });
+
+    it('stays open on a press in the tray, and takes the way picked there', () => {
+      const picked = renderRow();
+      tap('Ways to fight');
+
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'Fight by card effect · daisy' }));
+      tap('Fight by card effect · daisy');
+
+      expect(picked).toHaveBeenCalledWith('daisy');
+      expect(screen.queryByRole('list', { name: 'Ways to fight' })).toBeNull();
+    });
+  });
 });

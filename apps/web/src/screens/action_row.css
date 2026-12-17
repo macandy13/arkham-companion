@@ -390,3 +390,112 @@
   margin: 0 0 var(--space-1);
   overflow-y: auto;
 }
+
+/*
+ * A ⋮'s ways in a window's action row (SplitAction, MI.9): a tray pressed into the paper at the
+ * row's foot, as wide as the row, so the page grows to hold it instead of cutting off a popup. Its
+ * label names the action, its notch points at the pressed ⋮ (`--tray-notch`, set by
+ * SplitAction), and each way is a ruled row. It unfolds downward with a short ease-out.
+ */
+#board
+  :is(dialog, dialog > article, [data-mode='location'], header > section)
+  > footer
+  > ul[data-tray] {
+  position: relative;
+  flex-basis: 100%;
+  display: grid;
+  margin: calc(var(--action-tray-notch) / 2 + var(--space-1)) 0 0;
+  padding: var(--space-2) var(--space-3);
+  list-style: none;
+  border: var(--border-width) solid var(--color-paper-rule);
+  border-radius: var(--radius);
+  background: var(--color-paper-surface);
+  box-shadow: var(--action-tray-shadow);
+  text-align: start;
+}
+
+#board
+  :is(dialog, dialog > article, [data-mode='location'], header > section)
+  > footer
+  > ul[data-tray]::before {
+  content: attr(aria-label);
+  padding-block-end: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  text-transform: uppercase;
+}
+
+#board
+  :is(dialog, dialog > article, [data-mode='location'], header > section)
+  > footer
+  > ul[data-tray]::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--action-tray-notch) / -2 - var(--border-width));
+  left: calc(var(--tray-notch, 50%) - var(--action-tray-notch) / 2);
+  width: var(--action-tray-notch);
+  height: var(--action-tray-notch);
+  border-top: var(--border-width) solid var(--color-paper-rule);
+  border-left: var(--border-width) solid var(--color-paper-rule);
+  background: var(--color-paper);
+  rotate: 45deg;
+}
+
+#app
+  #board
+  :is(dialog, dialog > article, [data-mode='location'], header > section)
+  > footer
+  > ul[data-tray]
+  > li {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+
+#app
+  #board
+  :is(dialog, dialog > article, [data-mode='location'], header > section)
+  > footer
+  > ul[data-tray]
+  > li
+  + li {
+  border-top: var(--border-width) solid var(--color-paper-rule);
+}
+
+/* A plain row, not a pill: the id over the shell's buttons on the paper. */
+#app
+  #board
+  :is(dialog, dialog > article, [data-mode='location'], header > section)
+  > footer
+  > ul[data-tray]
+  > li
+  > button {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-1) 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-align: start;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #board
+    :is(dialog, dialog > article, [data-mode='location'], header > section)
+    > footer
+    > ul[data-tray] {
+    animation: action-tray-unfolds var(--duration-tray) ease-out;
+  }
+}
+
+@keyframes action-tray-unfolds {
+  from {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--space-3));
+  }
+}
