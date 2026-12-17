@@ -1391,7 +1391,9 @@ export interface ResolveDecision {
   /**
    * Only for a `skillTestResult` decision: the chaos tokens the players revealed, when the app
    * drew them. The bless and curse tokens among them go back to their pool after the test
-   * (`ChaosBagChanged`) instead of into the bag. Ignored for any other decision.
+   * (`ChaosBagChanged`) instead of into the bag, and the symbol tokens among them resolve their
+   * reference card effects (`tokenEffectCommands`); an answer without them resolves none.
+   * Ignored for any other decision.
    */
   revealed?: readonly ChaosToken[];
   /**

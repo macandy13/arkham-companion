@@ -53,6 +53,11 @@ export const SYMBOL_TOKENS = [
   'elderThing',
 ] as const satisfies readonly SymbolToken[];
 
+/** Whether `token` is one of the symbol tokens a reference card defines (`SYMBOL_TOKENS`). */
+export function isSymbolToken(token: ChaosToken): token is SymbolToken {
+  return (SYMBOL_TOKENS as readonly ChaosToken[]).includes(token);
+}
+
 /**
  * Side of the scenario reference card: one side covers Easy and Standard, the
  * other Hard and Expert. `pickReferenceSide` picks it for a difficulty.

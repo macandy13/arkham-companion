@@ -18,8 +18,7 @@ import {
   type ScenarioReference,
   type SkillTestOutcome,
 } from './index';
-import { investigatorOf, stateAfter } from '../test/utils';
-import { answer, takeWounds } from '../test/utils/decisions';
+import { afterAnsweredTest, investigatorOf } from '../test/utils';
 
 const study = instanceId('study');
 const hall = instanceId('hall');
@@ -70,32 +69,13 @@ const aliceTested = newGame()
   .withCard(dread, blankTreachery('dread'), threatAreaOf(alice));
 const ghoulCard = blankEnemy('ghoul', { traits: [trait('Ghoul')] });
 
-/**
- * Alice's damage and horror once she answers her test with `outcome`, the app having drawn
- * `revealed`, and takes the wounds the tokens deal her.
- */
+/** Alice's damage and horror once she answers her test of `dread` with `outcome`, the app having drawn `revealed`. */
 function woundsAfter(
   table: typeof aliceTested,
   outcome: SkillTestOutcome,
   revealed: readonly ChaosToken[],
 ) {
-  const { context, state } = table.start();
-  let after = stateAfter(
-    context,
-    state,
-    {
-      type: 'TestSkill',
-      investigatorId: alice,
-      cardId: dread,
-      test: { skill: 'willpower', difficulty: 3 },
-      onPass: [],
-      onFail: [],
-    },
-    { ...answer(`test:${dread}`, outcome), revealed },
-  );
-  // Alice takes each wound the tokens deal her in full, as she has no asset to take a part.
-  while (after.pending.some(({ id }) => id === `wounds:${dread}:${alice}`))
-    after = stateAfter(context, after, takeWounds(dread, alice));
+  const after = afterAnsweredTest(table, { investigator: alice, card: dread, outcome, revealed });
   const { health, sanity } = investigatorOf(after, alice);
   return { damage: health.damage, horror: sanity.horror };
 }

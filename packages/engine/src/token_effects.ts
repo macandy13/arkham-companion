@@ -3,23 +3,25 @@ import type { OpenedWindow } from './abilities/windows';
 import type { EngineContext } from './cards';
 import type { Command, ResolveEffect } from './commands';
 import { answerOutcome, pendingDecision } from './decisions';
-import { pickReferenceSide, SYMBOL_TOKENS, type SymbolToken, type TokenEffect } from './scenario';
-import type { ChaosToken, Decision, GameState, SkillTestOutcome } from './state';
+import { isSymbolToken, pickReferenceSide, type TokenEffect } from './scenario';
+import type { Decision, GameState, SkillTestOutcome } from './state';
 
 /**
- * The effects the symbol tokens a skill test revealed have beyond their value
+ * The effects with `timing` the symbol tokens a skill test revealed have beyond their value
  * (`SymbolTokenEffect.effects`), as `ResolveEffect`s to run once the players answer the test, in
- * the order the tokens came out and each token's sentences in printed order. They resolve before
- * the test's results and the abilities that wait for its outcome, as the chaos symbol effects are
- * applied before the result is determined (Rules Reference, Appendix I, ST.4); one that applies
- * "if you fail" reads the answer. Each is the test's: the window names the tested card, the
- * tester ("you") and their location ("your location"). Nothing for an answer that is not to one
+ * the order the tokens came out and each token's sentences in printed order. `handle` runs the
+ * `revealed` ones before the abilities that wait for the test's outcome, as the chaos symbol
+ * effects are applied before the result is determined (Rules Reference, Appendix I, ST.4), and
+ * the `failed` ones ("If you fail, …") after those abilities, with the test's results (ST.7), as
+ * they depend on the outcome. Each is the test's: the window names the tested card, the tester
+ * ("you") and their location ("your location"). Nothing for an answer that is not to one
  * investigator's test, or that lists no revealed tokens.
  */
 export function tokenEffectCommands(
   ctx: EngineContext,
   state: GameState,
   command: Command,
+  timing: TokenEffect['timing'],
 ): ResolveEffect[] {
   if (command.type !== 'ResolveDecision' || command.revealed === undefined) return [];
   const decision = pendingDecision(state, command.decisionId);
@@ -29,7 +31,7 @@ export function tokenEffectCommands(
   const side = ctx.scenario?.reference[pickReferenceSide(state.meta.difficulty)];
   return command.revealed.filter(isSymbolToken).flatMap((token) =>
     (side?.[token]?.effects ?? [])
-      .filter((effect) => applies(ctx, state, effect, outcome, opened))
+      .filter((effect) => effect.timing === timing && applies(ctx, state, effect, outcome, opened))
       .flatMap((effect) =>
         effect.effects.map((each): ResolveEffect => ({
           type: 'ResolveEffect',
@@ -73,8 +75,4 @@ function applies(
 ): boolean {
   if (effect.timing === 'failed' && outcome !== 'fail') return false;
   return effect.condition === undefined || conditionHolds(ctx, state, effect.condition, opened);
-}
-
-function isSymbolToken(token: ChaosToken): token is SymbolToken {
-  return (SYMBOL_TOKENS as readonly ChaosToken[]).includes(token);
 }

@@ -15,7 +15,7 @@ import {
   type ScenarioReference,
   type SkillTestOutcome,
 } from '@arkham/engine';
-import { answer, investigatorOf, stateAfter, takeWounds } from '@arkham/engine/test/utils';
+import { afterAnsweredTest, investigatorOf } from '@arkham/engine/test/utils';
 import { theDevourerBelow, theGathering, theMidnightMasks } from '../index';
 
 const study = instanceId('study');
@@ -48,29 +48,13 @@ function aliceTesting(reference: ScenarioReference, difficulty: Difficulty) {
     .withCard(dread, blankTreachery('dread'), threatAreaOf(alice));
 }
 
-/** The state after Alice answers her test with `outcome` for `revealed` and takes its wounds. */
+/** The state after Alice answers her test of `dread` with `outcome` for `revealed` and takes its wounds. */
 function afterTest(
   table: ReturnType<typeof aliceTesting>,
   outcome: SkillTestOutcome,
   revealed: readonly ChaosToken[],
 ): GameState {
-  const { context, state } = table.start();
-  let after = stateAfter(
-    context,
-    state,
-    {
-      type: 'TestSkill',
-      investigatorId: alice,
-      cardId: dread,
-      test: { skill: 'willpower', difficulty: 3 },
-      onPass: [],
-      onFail: [],
-    },
-    { ...answer(`test:${dread}`, outcome), revealed },
-  );
-  while (after.pending.some(({ id }) => id === `wounds:${dread}:${alice}`))
-    after = stateAfter(context, after, takeWounds(dread, alice));
-  return after;
+  return afterAnsweredTest(table, { investigator: alice, card: dread, outcome, revealed });
 }
 
 const woundsOf = (state: GameState) => {

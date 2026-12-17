@@ -407,11 +407,13 @@ function resolveCommand(
     emit(resolution, own);
     return continuation;
   }
-  const tokenEffects = tokenEffectCommands(resolution.ctx, before, command).map(followUpStep);
+  const revealedEffects = tokenEffectCommands(resolution.ctx, before, command, 'revealed');
+  const failedEffects = tokenEffectCommands(resolution.ctx, before, command, 'failed');
   const triggered = emitWithEffects(resolution, own);
   return [
-    ...tokenEffects,
+    ...revealedEffects.map(followUpStep),
     ...triggered,
+    ...failedEffects.map(followUpStep),
     ...answerCommands(before, command).map(followUpStep),
     ...continuation,
   ];
