@@ -504,7 +504,7 @@ export function resolveEffect(
   opened: OpenedWindow,
 ): Command[] {
   if (effect.type === 'Repeat')
-    return range(tokenX(ctx, state, effect.times, opened)).flatMap(() =>
+    return range(tokenX(ctx, state, effect.repeatCount, opened)).flatMap(() =>
       effect.commands.flatMap((inner) => resolveEffect(ctx, state, inner, opened)),
     );
   const offered = withOfferedOptions(ctx, state, effect, opened);

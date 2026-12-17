@@ -125,7 +125,7 @@ export function whenEntersPlay(...effects: AbilityEffect[]): Ability {
  * `forEachCard(eachInZone({ kind: 'actDeck' }), placeResourcesOnSelf(1))`.
  */
 export function forEachCard(of: RepeatedRef, ...effects: AbilityEffect[]): AbilityEffect {
-  return { type: 'Repeat', times: { kind: 'count', of }, commands: effects };
+  return { type: 'Repeat', repeatCount: { kind: 'count', of }, commands: effects };
 }
 
 /**

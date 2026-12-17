@@ -407,14 +407,14 @@ export interface EachEnemyFilter extends EnemyFilter {
  * so card data may name one. Lists are templated item by item (the
  * outcomes of a `skillTest`). A command's `source` stays as it is: `resolveEffect` stamps it with
  * the card whose ability resolves, so the card data never names it, and an `AbilityRepeat`'s
- * `times` is read as it is when the ability resolves.
+ * `repeatCount` is read as it is when the ability resolves.
  */
 export type Templated<T> = T extends InstanceId
   ? RelativeCard
   : T extends InvestigatorId
     ? RelativeInvestigator
     : T extends object
-      ? { [K in keyof T]: K extends 'source' | 'times' ? T[K] : Templated<T[K]> }
+      ? { [K in keyof T]: K extends 'source' | 'repeatCount' ? T[K] : Templated<T[K]> }
       : T;
 
 /**
@@ -484,12 +484,12 @@ export type AbilityCommand =
 
 /**
  * "Place 1 resource on this card for each act remaining in the act deck" (Vault of Earthly
- * Demise): `commands` once for each of `times`, counted as the ability resolves (`forEachCard`).
+ * Demise): `commands` once for each of `repeatCount`, counted as the ability resolves (`forEachCard`).
  * Only card data has it: the ability expands it into that many copies of its commands.
  */
 interface AbilityRepeat {
   type: 'Repeat';
-  times: TokenX;
+  repeatCount: TokenX;
   commands: readonly AbilityCommand[];
 }
 

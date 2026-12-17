@@ -7,12 +7,14 @@ import {
   PlayTable,
   zoneKey,
   type CampaignLog,
+  type CardCode,
   type InstanceId,
   type ScenarioContext,
 } from '@arkham/engine';
 import {
   investigatorSeats,
   makeCampaignLog,
+  onlyCopyOf,
   rolandMember,
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
@@ -53,8 +55,7 @@ describe('Return to the Devourer Below setup', () => {
 
   it('connects Corpse-Ridden Clearing and Wooden Bridge once revealed, Lakeside without Great Willow only to the Main Path', () => {
     const table = soloTable(8);
-    const idOf = (code: string) =>
-      Object.values(table.state.cards).find((card) => card.code === code)!.id;
+    const idOf = (code: CardCode) => onlyCopyOf(table.state, code);
     const codesNextTo = (id: InstanceId) =>
       table.board.connectedTo(id).map((to) => table.state.cards[to]?.code);
     const newWoods = [
@@ -102,13 +103,11 @@ describe('the Vault of Earthly Demise', () => {
   /** Roland's table of seed 8, with the ids of Umôrdhoth, the Vault and the Main Path. */
   function vaultTable() {
     const table = soloTable(8);
-    const idOf = (code: string) =>
-      Object.values(table.state.cards).find((card) => card.code === code)!.id;
     return {
       table,
-      umordhoth: idOf(core.umordhoth),
-      vault: idOf(returnTo.vaultOfEarthlyDemise),
-      mainPath: idOf(core.mainPath),
+      umordhoth: onlyCopyOf(table.state, core.umordhoth),
+      vault: onlyCopyOf(table.state, returnTo.vaultOfEarthlyDemise),
+      mainPath: onlyCopyOf(table.state, core.mainPath),
     };
   }
 
