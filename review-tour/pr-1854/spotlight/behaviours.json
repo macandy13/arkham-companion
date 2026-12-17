@@ -1,4 +1,35 @@
 {
-  "head": "270c6205023d5dbbe5028d541207ebb3d8d72b27",
-  "behaviours": []
+  "head": "b3927a3c2e23efcdcaf659ad608a290c64173fb0",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_decisions.spec.ts › redraw a drawn token as a card says",
+      "goldens": 2,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_decisions.spec.ts_redraw-a-drawn-token-as-a-card-says.png",
+        "after": "after-golden-flow-picture_play_decisions.spec.ts_redraw-a-drawn-token-as-a-card-says.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_decisions.spec.ts › lower a decision to correct the board first",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_decisions.spec.ts_lower-a-decision-to-correct-the-board-first.png",
+        "after": "after-golden-flow-picture_play_decisions.spec.ts_lower-a-decision-to-correct-the-board-first.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_encounter.spec.ts › see what the mythos phase did above the dialog it opens",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_encounter.spec.ts_see-what-the-mythos-phase-did-above-the-dialog-it-opens.png",
+        "after": "after-golden-flow-picture_play_encounter.spec.ts_see-what-the-mythos-phase-did-above-the-dialog-it-opens.png"
+      },
+      "phone": {}
+    }
+  ]
 }
