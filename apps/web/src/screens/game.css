@@ -185,12 +185,58 @@
   display: none;
 }
 
-/* Plain lines, not the framed ones `#app > main ul > li` gives the home screen: two ids beat its one. */
+/*
+ * One bullet a change the game made, not the framed lines `#app > main ul > li` gives the home
+ * screen: two ids beat its one.
+ */
+#notices > aside[data-part='changes'] > ul {
+  padding-inline-start: var(--space-4);
+  list-style: disc;
+}
+
 #notices > aside[data-part='changes'] li {
-  display: block;
+  display: list-item;
   padding: 0;
   border: none;
   background: none;
+}
+
+/* Whether the notice closes by itself: a quiet line beside its tick box. */
+#notices > aside[data-part='changes'] > label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
+/*
+ * The countdown while the notice closes by itself: a brass line along its foot that drains over
+ * the time ChangesNotice waits. Unticking the box takes the line away; each new notice is a new
+ * element, so its line starts full.
+ */
+#notices > aside[data-part='changes'] {
+  position: relative;
+}
+
+#notices > aside[data-part='changes'][data-closing]::after {
+  content: '';
+  position: absolute;
+  inset: auto var(--radius) 0;
+  block-size: var(--changes-notice-countdown-height);
+  background: var(--color-brass-deep);
+  transform-origin: left;
+  animation: changes-notice-countdown var(--changes-notice-closes-after) linear;
+}
+
+@keyframes changes-notice-countdown {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
 }
 
 /* Why the game did a change, and how to set it right, read quieter than the change itself. */

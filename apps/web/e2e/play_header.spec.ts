@@ -128,7 +128,7 @@ test(
         'Roland Banks draws 1 card (upkeep phase)',
         'Roland Banks gains 1 resource (upkeep phase)',
       ]);
-      await expect(changes).toContainText('Not right? Undo the step, or adjust it by hand.');
+      await expect(changes).toContainText('Not right? Undo, or adjust it by hand.');
       await changes.getByRole('button', { name: 'OK' }).click();
       await expect(changes).toBeHidden();
     });

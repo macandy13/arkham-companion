@@ -324,7 +324,12 @@ export function GameScreen({
             <ResolutionPrompt key={open.gameId} store={store} open={open} />
             <div id="notices">
               {open.log && (
-                <ChangesNotice key={open.gameId} log={open.log} reliance={open.reliance} />
+                <ChangesNotice
+                  key={open.gameId}
+                  log={open.log}
+                  reliance={open.reliance}
+                  onUndo={() => void store.getState().actions.undo()}
+                />
               )}
               {spawning && (
                 <MapPickPrompt
