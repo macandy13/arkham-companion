@@ -750,6 +750,7 @@ export const appTexts = {
   },
   cardActions: {
     title: 'Card actions',
+    cardEffects: 'Card effects',
     adjust: 'Adjust',
   },
   cardDetails: {
@@ -882,11 +883,13 @@ export const appTexts = {
 
   moveByCard: {
     start: 'Move by card effect',
+    caption: 'Move',
     label: 'Choose where to move',
     prompt: 'Tap the location {{investigator}} moves to',
   },
   weakness: {
     draw: 'Draw a weakness',
+    drawCaption: 'Weakness',
     drawFor: '{{investigator}} draws a weakness',
     search: 'Search weaknesses',
     none: 'No weakness has that name.',
