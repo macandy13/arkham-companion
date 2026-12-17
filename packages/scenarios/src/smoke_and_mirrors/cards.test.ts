@@ -12,7 +12,6 @@ import {
   engagedWith,
   type Event,
   execute,
-  heldTokens,
   instanceId,
   type InvestigatorId,
   investigatorId,
@@ -205,7 +204,7 @@ describe('Smoke and Mirrors card abilities', () => {
         const state = stateAfter(context, started, aliceDraws('Rogue Gangster'));
 
         expect(state.cards[gangster]?.zone).toEqual(engagedWith(alice));
-        expect(heldTokens(requireInvestigator(state, alice), 'resource')).toBe(left);
+        expect(tokensOf(state, alice).resource).toBe(left);
         expect(state.pending.map((decision) => decision.id)).toEqual(
           attacks ? ['cardAttack:rogue_gangster:alice'] : [],
         );
@@ -232,7 +231,7 @@ describe('Smoke and Mirrors card abilities', () => {
         answer('reaction:first_bank:0', 'use'),
       );
 
-      expect(heldTokens(requireInvestigator(state, alice), 'resource')).toBe(1);
+      expect(tokensOf(state, alice).resource).toBe(1);
     });
   });
 
@@ -277,8 +276,8 @@ describe('Smoke and Mirrors card abilities', () => {
         answer('pick:sanatorium', 'bob'),
       );
 
-      expect(heldTokens(requireInvestigator(state, alice), 'horror')).toBe(2);
-      expect(heldTokens(requireInvestigator(state, bob), 'horror')).toBe(0);
+      expect(tokensOf(state, alice).horror).toBe(2);
+      expect(tokensOf(state, bob).horror).toBe(0);
     });
 
     it.each([
@@ -596,7 +595,7 @@ describe('Smoke and Mirrors card abilities', () => {
         action: 0,
       });
 
-      expect(heldTokens(requireInvestigator(state, alice), 'resource')).toBe(1);
+      expect(tokensOf(state, alice).resource).toBe(1);
       expect(codexReadBy(events)).toEqual([{ investigatorId: alice, entry: 3 }]);
     });
 
@@ -679,8 +678,8 @@ describe('Smoke and Mirrors card abilities', () => {
         { type: 'NextPhase' },
       );
 
-      expect(heldTokens(requireInvestigator(state, alice), 'damage')).toBe(1);
-      expect(heldTokens(requireInvestigator(state, bob), 'damage')).toBe(0);
+      expect(tokensOf(state, alice).damage).toBe(1);
+      expect(tokensOf(state, bob).damage).toBe(0);
     });
   });
 
@@ -1009,9 +1008,9 @@ describe('Smoke and Mirrors card abilities', () => {
         const state = stateAfter(context, drawn, answer('test:crossfire', result), ...taken);
 
         expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'agility', difficulty: 3 } }]);
-        expect(heldTokens(requireInvestigator(state, alice), 'damage')).toBe(damage);
-        expect(heldTokens(requireInvestigator(state, bob), 'damage')).toBe(damage);
-        expect(heldTokens(requireInvestigator(state, carol), 'damage')).toBe(0);
+        expect(tokensOf(state, alice).damage).toBe(damage);
+        expect(tokensOf(state, bob).damage).toBe(damage);
+        expect(tokensOf(state, carol).damage).toBe(0);
       },
     );
   });
@@ -1086,7 +1085,7 @@ describe('Smoke and Mirrors card abilities', () => {
         );
 
         expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'willpower', difficulty } }]);
-        expect(heldTokens(requireInvestigator(state, alice), 'horror')).toBe(2);
+        expect(tokensOf(state, alice).horror).toBe(2);
       },
     );
   });

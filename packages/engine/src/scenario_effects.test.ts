@@ -44,7 +44,6 @@ import {
 } from './index';
 import { requireInvestigator } from './investigators';
 import { rejectionFrom, resolveRevelation, runFrom, stateAfter, tokensOf } from '../test/utils';
-import { heldTokens } from './tokens';
 
 const hall = instanceId('hall');
 const study = instanceId('study');
@@ -565,7 +564,7 @@ describe('card effects that move tokens between cards', () => {
     const after = stateAfter(context, state, aliceEntersAttic);
 
     expect(after.cards[constance]?.tokens.clue).toBe(1);
-    expect(heldTokens(requireInvestigator(after, alice), 'clue')).toBe(1);
+    expect(tokensOf(after, alice).clue).toBe(1);
   });
 
   it.each([
@@ -602,7 +601,7 @@ describe('card effects that move tokens between cards', () => {
         to,
       });
 
-      expect(heldTokens(requireInvestigator(after, alice), 'clue')).toBe(aliceClues);
+      expect(tokensOf(after, alice).clue).toBe(aliceClues);
       expect(after.cards[hall]?.tokens.clue ?? 0).toBe(hallClues);
     },
   );

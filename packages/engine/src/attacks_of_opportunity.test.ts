@@ -16,7 +16,14 @@ import {
   type GameState,
   type QueuedStep,
 } from './index';
-import { answer, investigatorOf, pendingIds, rejectionFrom, stateAfter } from '../test/utils';
+import {
+  answer,
+  investigatorOf,
+  pendingIds,
+  rejectionFrom,
+  stateAfter,
+  tokensOf,
+} from '../test/utils';
 import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
@@ -312,8 +319,8 @@ describe('attacks of opportunity', () => {
 
     const after = stateAfter(context, held, answer(ghoulAttack, 'attack'));
 
-    expect(heldTokens(investigatorOf(held, alice), 'resource')).toBe(2);
-    expect(heldTokens(investigatorOf(after, alice), 'resource')).toBe(3);
+    expect(tokensOf(held, alice).resource).toBe(2);
+    expect(tokensOf(after, alice).resource).toBe(3);
   });
 
   it('does not ask when the engaged enemy is exhausted', () => {

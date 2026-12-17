@@ -14,7 +14,7 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
    - skull, cultist, tablet and elder thing use the scenario reference card,
      - a "-X" token counts what its reference card names (enemies, doom, clues, Fire!, the act's number) as the test resolves, "you" being the tester and "your location" where they are;
        Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › reads "$effect" on the table: $value`](../../packages/engine/src/skill_modifiers.test.ts#L522)
-       Test: [`packages/scenarios/src/the_gathering/the_gathering.test.ts › The Gathering skull token › is -X on Standard, X being the Ghoul enemies at the location, engaged ones included`](../../packages/scenarios/src/the_gathering/the_gathering.test.ts#L182)
+       Test: [`packages/scenarios/src/the_gathering/the_gathering.test.ts › The Gathering skull token › is -X on Standard, X being the Ghoul enemies at the location, engaged ones included`](../../packages/scenarios/src/the_gathering/the_gathering.test.ts#L183)
      - a token whose number changes with a condition ("-2, -4 instead at a Ritual Site") takes the number for where the tester is,
        Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › reads "$effect" on the table: $value`](../../packages/engine/src/skill_modifiers.test.ts#L522)
    - elder sign uses the tester's investigator card,
@@ -28,13 +28,13 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
    - Reactions and forced effects on "succeeded/failed" trigger here.
 7. Apply results in an order the tester chooses (clue discovered, damage dealt, card effects), including "if this test succeeds/fails" effects.
    - "After you succeed/fail" abilities are not results: they trigger in step 6, before these (Rules Reference, "Skill Test Results and Advanced Timing").
-     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after a basic action's test › fires for the investigated location and its attachment, before the clue`](../../packages/engine/src/triggers.test.ts#L751)
+     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after a basic action's test › fires for the investigated location and its attachment, before the clue`](../../packages/engine/src/triggers.test.ts#L749)
    - That includes "after you successfully investigate" and "after attached location is successfully investigated" (Obscuring Fog is discarded before the clue is discovered).
    - A card's own test ("After you fail this test") triggers them the same way, and its end (ST.8) comes after its results; an ability about an investigate, fight or evade action does not hear a card's test.
      Test: [`packages/engine/src/skill_tests.test.ts › windows of a card's own test › gives alice $horror horror and $damage damage when she answers $answered, not the investigate one`](../../packages/engine/src/skill_tests.test.ts#L912)
      Test: [`packages/engine/src/skill_tests.test.ts › windows of a card's own test › takes the fail’s horror before the test’s 2 damage, and the end’s damage after the test ended`](../../packages/engine/src/skill_tests.test.ts#L924)
    - "After you succeed at a skill test … at [X]'s location" (Margaret Liu) means a test about a card at X's location (the investigated location, the enemy fought), or the tester's own location for a test about a card at no location, such as a revelation. No rule says where a test takes place; this is our reading.
-     Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › offers Margaret Liu's reaction after alice succeeds by $margin at her location: $asked`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L512)
+     Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › offers Margaret Liu's reaction after alice succeeds by $margin at her location: $asked`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L511)
 8. Discard committed cards and return the tokens to the bag.
 
 Bless (+2), curse (-2), frost (-1) and the blood token (-1) each make the tester reveal another token, whose modifier also applies. A second frost token in the same test ends the reveals at once (no further token, though frost says to reveal another) and the test fails automatically, whatever was revealed before it ([RR "Frost Tokens"](https://arkhamdb.com/rules#Frost_Tokens)); frost tokens go back into the bag after the test, unlike bless and curse, which go to the token pool (card rulings: [Bless and curse tokens](cards/bless-and-curse.md)). When the bag has no token left to reveal, the app reveals none and resolves the test with the tokens already revealed: no rule says so, it is our reading of resolving as much as possible ("Golden Rules").
@@ -69,19 +69,19 @@ A test [succeeds by](https://arkhamdb.com/rules#Skill_Test_Timing) the modified 
 Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: base values, the players' modifier and tokens › suggests the margin of $name`](../../packages/engine/src/skill_modifiers.test.ts#L231)
 
 "After you succeed … by 2 or more" (Margaret Liu) is a threshold too: it counts only with a margin the players confirm, so a pass at her location asks for its margin.
-Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › offers Margaret Liu's reaction after alice succeeds by $margin at her location: $asked`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L512)
+Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › offers Margaret Liu's reaction after alice succeeds by $margin at her location: $asked`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L511)
 
 - "For each point you fail by" scales with it (Grasping Hands: 1 damage per point), so a fail by 0 (an auto-fail against difficulty 0) deals nothing. An effect that can be worked out at once is one effect ([For each](https://arkhamdb.com/rules#For_Each)): Grasping Hands failed by 3 is one "take 3 damage", not three wounds of 1.
-  Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › deals a fail by 3 as one wound of 3, not three of 1 (Rules Reference, "For each")`](../../packages/engine/src/triggers.test.ts#L1523)
-  Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › $case deals $damage damage`](../../packages/engine/src/triggers.test.ts#L1317)
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › deals a fail by 3 as one wound of 3, not three of 1 (Rules Reference, "For each")`](../../packages/engine/src/triggers.test.ts#L1521)
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › $case deals $damage damage`](../../packages/engine/src/triggers.test.ts#L1315)
 - False Lead's "place 1 of your clues on your location" for each point places as many as the investigator has when they have fewer ([golden rules](https://arkhamdb.com/rules#Golden_Rules): resolve as much as possible).
-  Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › places $placed of alice's $clues clues on the hall for a fail by $margin`](../../packages/engine/src/triggers.test.ts#L1593)
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › places $placed of alice's $clues clues on the hall for a fail by $margin`](../../packages/engine/src/triggers.test.ts#L1591)
 - An effect that can't be resolved at once, such as a choice, resolves once for each point ([For each](https://arkhamdb.com/rules#For_Each)), and the choice may differ from point to point (Umôrdhoth's Wrath: discard a card or take 1 damage and 1 horror, for each point).
-  Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Umôrdhoth's Wrath › asks alice once for each point she fails by: $name`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L289)
+  Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Umôrdhoth's Wrath › asks alice once for each point she fails by: $name`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L288)
 - "If you fail by 2 or more, … instead" (Blood and Rust: 2 damage instead of 1) replaces the outcome's effect once the margin reaches it ([Instead](https://arkhamdb.com/rules#Instead): a replacement effect); Feast of Locusts gives 2 horror, or 3 instead when failing by 4 or more. With several thresholds the engine applies the highest one reached (our reading of "instead"). An additive bonus ("succeed by 3 or more, deal +1 damage", Mi-Go Weapon) is written as a tier that repeats the base effect with the bonus folded in. A threshold counts only with a margin the players confirm.
-  Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › outcomes that change with the margin › with effects next to the margin entry and one per point in its tier › a fail by $margin gives $damage damage and $horror horror`](../../packages/engine/src/triggers.test.ts#L1488)
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › outcomes that change with the margin › with effects next to the margin entry and one per point in its tier › a fail by $margin gives $damage damage and $horror horror`](../../packages/engine/src/triggers.test.ts#L1486)
 - The players confirm the margin with their answer.
-  Test: [`packages/engine/src/decisions.test.ts › skill test outcome record › records the margin the answer gives`](../../packages/engine/src/decisions.test.ts#L419)
+  Test: [`packages/engine/src/decisions.test.ts › skill test outcome record › records the margin the answer gives`](../../packages/engine/src/decisions.test.ts#L417)
 
 ## Results that defeat the tester
 
@@ -89,7 +89,7 @@ When a fail's first part defeats the tester, its later parts that concern them a
 A card's unconditional text after the test ("Then, …") still resolves whether the test passed or failed, but not for a tester the fail defeated ([Resolution order](cards/resolution-order.md)).
 
 Horror and damage from one effect ("take 1 horror and 1 damage") are placed [simultaneously](https://arkhamdb.com/rules#Dealing_Damage_Horror), so both land even when either defeats.
-Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › defeats the investigator once with damage and horror counted together`](../../packages/engine/src/attacks_of_opportunity.test.ts#L166)
+Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › defeats the investigator once with damage and horror counted together`](../../packages/engine/src/attacks_of_opportunity.test.ts#L173)
 Defeated by both at once, the investigator chooses which trauma to suffer ([Trauma](https://arkhamdb.com/rules#Trauma)) (see [Campaign](campaign.md)).
 
 ## Step notes
@@ -97,10 +97,10 @@ Defeated by both at once, the investigator chooses which trauma to suffer ([Trau
 If auto-success or auto-failure is known before step 3, skip steps 3 and 4.
 [Variable difficulty](https://arkhamdb.com/rules#Variable_Difficulty_Skill_Tests) is fixed once step 6 checks it.
 The app reads a card's variable difficulty (Eager for Death's +1 per damage) as it asks for the test, since the players answer the test whole; a change before step 6 is theirs to count in the answer: a committed card that heals, or a chaos token's effect in step 4 that deals damage, spawns an enemy or moves clues.
-Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › Eager for Death › tests willpower ($difficulty) when alice has $damage damage, 2 horror on a fail`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L1067)
+Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › Eager for Death › tests willpower ($difficulty) when alice has $damage damage, 2 horror on a fail`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L1066)
 The same holds for a difficulty a card lowers ("decrease the difficulty by 1 for each damage on Sgt. Earl Monroe") and for an X counted on the board ("X is the number of clues on Abigail Foreman's location").
-Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › has alice test combat ($difficulty) to parley with Sgt. Earl Monroe, who has $damage damage, and read codex entry 4 on a pass`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L607)
-Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › has alice test intellect ($difficulty) to parley with Abigail Foreman at Northside, which has $clues clues, and on a pass place 1 more there and read codex entry 5`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L635)
+Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › has alice test combat ($difficulty) to parley with Sgt. Earl Monroe, who has $damage damage, and read codex entry 4 on a pass`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L606)
+Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › has alice test intellect ($difficulty) to parley with Abigail Foreman at Northside, which has $clues clues, and on a pass place 1 more there and read codex entry 5`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L634)
 A difficulty that counts the cards in the tester's hand (Extraplanar Visions) counts them after committing, since committed cards leave the hand before step 6; the app asks for that count as the tester picks the skill, so they enter the hand they will keep.
 Test: [`packages/engine/src/skill_tests.test.ts › test of either skill against a count the drawer enters › tests intellect against $difficulty when the drawer holds $cardsInHand cards`](../../packages/engine/src/skill_tests.test.ts#L1123)
 A difficulty never goes below 0 ([Modifiers](https://arkhamdb.com/rules#Modifiers): a value modified below 0 counts as 0).

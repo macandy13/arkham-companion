@@ -5,7 +5,7 @@ import type { InstanceId, InvestigatorId } from './ids';
 import { CommandRejected } from './rejection';
 import { isRestrictedFor } from './restrictions';
 import { heldTokens } from './tokens';
-import type { GameState, Investigator, SkillName, SkillValues } from './state';
+import type { GameState, Investigator, SkillName, SkillValues, TokenKind } from './state';
 
 /** Health the investigator has left; 0 or less means they are defeated. */
 export function remainingHealth(investigator: Investigator): number {
@@ -187,21 +187,7 @@ export function groupCluePayments(
         what: 'clues',
         investigatorId: investigator.id,
       });
-    const held = heldTokens(investigator, 'clue');
-    if (held < payment.amount)
-      throw new CommandRejected({
-        code: 'tooFewTokens',
-        investigatorId: investigator.id,
-        token: 'clue',
-        held,
-        delta: -payment.amount,
-      });
-    return {
-      type: 'TokensChanged',
-      investigatorId: investigator.id,
-      token: 'clue',
-      delta: -payment.amount,
-    };
+    return paidTokens(investigator, 'clue', payment.amount);
   });
   const spent = spend.reduce((sum, payment) => sum + payment.amount, 0);
   if (spent !== required) throw new CommandRejected({ code: 'wrongClueTotal', required, spent });
@@ -229,4 +215,34 @@ export function defaultCluePayments(
     left -= amount;
     return amount > 0 ? [{ investigatorId: investigator.id, amount }] : [];
   });
+}
+
+/** The investigator's `token`s change by `delta` (`TokensChanged`). */
+export function investigatorTokensChanged(
+  investigatorId: InvestigatorId,
+  token: TokenKind,
+  delta: number,
+): TokensChanged {
+  return { type: 'TokensChanged', investigatorId, token, delta };
+}
+
+/**
+ * The investigator pays `amount` of their `token`s: a cost in resources or clues. Rejected when
+ * they hold fewer (`tooFewTokens`), since a cost is paid in full or not at all.
+ */
+export function paidTokens(
+  investigator: Investigator,
+  token: TokenKind,
+  amount: number,
+): TokensChanged {
+  const held = heldTokens(investigator, token);
+  if (held < amount)
+    throw new CommandRejected({
+      code: 'tooFewTokens',
+      investigatorId: investigator.id,
+      token,
+      held,
+      delta: -amount,
+    });
+  return investigatorTokensChanged(investigator.id, token, -amount);
 }

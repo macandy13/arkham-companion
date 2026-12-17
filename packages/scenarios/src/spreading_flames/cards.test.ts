@@ -11,7 +11,6 @@ import {
   engagedWith,
   execute,
   fixed,
-  heldTokens,
   instanceId,
   investigatorId,
   newGame,
@@ -168,7 +167,7 @@ describe('Spreading Flames card abilities', () => {
       expect(state.cards[servant]?.tokens.damage).toBe(2);
       expect(requireInvestigator(state, alice)).toMatchObject({ actionsRemaining: 3 });
       expect(tokensOf(state, alice)).toMatchObject({ clue: 0 });
-      expect(heldTokens(requireInvestigator(state, bob), 'clue')).toBe(0);
+      expect(tokensOf(state, bob).clue).toBe(0);
     });
 
     it("lets alice damage the enemy engaged with bob there, outside anyone's turn", () => {
@@ -526,7 +525,7 @@ describe('Spreading Flames card abilities', () => {
       );
 
       expect(chosen.pending).toMatchObject([{ skillTest: { skill: 'agility', difficulty: 3 } }]);
-      expect(heldTokens(requireInvestigator(state, alice), 'damage')).toBe(2);
+      expect(tokensOf(state, alice).damage).toBe(2);
     });
   });
 
@@ -606,7 +605,7 @@ describe('Spreading Flames card abilities', () => {
         const state = stateAfter(context, failed, answer(MUTATED_DECISION, pick), ...taken);
 
         expect(tokensOf(state, alice)).toMatchObject({ damage, horror });
-        expect(heldTokens(requireInvestigator(state, bob), 'horror')).toBe(bobsHorror);
+        expect(tokensOf(state, bob).horror).toBe(bobsHorror);
       },
     );
   });
@@ -722,7 +721,7 @@ describe('Spreading Flames card abilities', () => {
         expect(picked.pending).toMatchObject([
           { skillTest: { skill: 'intellect', difficulty: 3 } },
         ]);
-        expect(heldTokens(requireInvestigator(state, alice), 'damage')).toBe(damage);
+        expect(tokensOf(state, alice).damage).toBe(damage);
         expect(randomDiscards).toHaveLength(discards);
       },
     );
@@ -759,7 +758,7 @@ describe('Spreading Flames card abilities', () => {
             event.command.atRandom === true,
         );
         expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'willpower', difficulty: 3 } }]);
-        expect(heldTokens(requireInvestigator(state, alice), 'resource')).toBe(resources);
+        expect(tokensOf(state, alice).resource).toBe(resources);
         expect(randomDiscards).toHaveLength(discards);
         expect(state.pending).toEqual([]);
       },
@@ -861,9 +860,7 @@ describe('Spreading Flames card abilities', () => {
         { type: 'NextPhase' },
       );
 
-      expect(
-        [alice, bob].map((id) => heldTokens(requireInvestigator(state, id), 'damage')),
-      ).toEqual([1, 0]);
+      expect([alice, bob].map((id) => tokensOf(state, id).damage)).toEqual([1, 0]);
       expect(state.cards[bystander]?.zone).toEqual(encounterDiscard);
       expect(state.cards[servant]?.tokens.damage ?? 0).toBe(0);
     });
@@ -914,9 +911,7 @@ describe('Spreading Flames card abilities', () => {
         takeWounds('mutated_experiment', 'bob'),
       );
 
-      expect(
-        [alice, bob].map((id) => heldTokens(requireInvestigator(state, id), 'horror')),
-      ).toEqual([1, 1]);
+      expect([alice, bob].map((id) => tokensOf(state, id).horror)).toEqual([1, 1]);
     });
   });
 

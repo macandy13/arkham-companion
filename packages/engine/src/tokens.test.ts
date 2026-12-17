@@ -3,7 +3,7 @@ import { blankInvestigator } from './blank_cards';
 import { heldTokens, withTokenDelta } from './tokens';
 
 describe('heldTokens', () => {
-  const investigator = blankInvestigator('alice', { tokens: { clue: 2 } });
+  const investigator = blankInvestigator('alice', { tokens: { clue: 2, resource: 5 } });
 
   it.each([
     ['clue', 2],

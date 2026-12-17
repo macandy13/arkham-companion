@@ -39,10 +39,9 @@ import {
   placeCluesOn,
   takeDamage,
 } from './index';
-import { requireInvestigator } from './investigators';
 import { handleMoveTokens } from './handle_tokens';
 import { cardsInZone } from './lookup';
-import { answer, rejectionFrom, stateAfter } from '../test/utils';
+import { answer, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
 import { heldTokens } from './tokens';
 
 const hall = instanceId('hall');
@@ -187,7 +186,7 @@ describe('placing clues (MoveTokens from the pool)', () => {
     const next = stateAfter(context, state, placeCluesOn(act1, 1));
 
     expect(next.cards[act1]!.tokens.clue).toBe(1);
-    expect(heldTokens(requireInvestigator(next, alice), 'clue')).toBe(1);
+    expect(tokensOf(next, alice).clue).toBe(1);
   });
 
   it('puts 2 clues per investigator on the current act for alice alone', () => {
@@ -549,7 +548,7 @@ describe('Advance the agenda', () => {
 
     expect(doomInPlay(next)).toBe(0);
     expect(next.cards[ghoul]!.tokens.doom).toBeUndefined();
-    expect(heldTokens(requireInvestigator(next, alice), 'doom')).toBe(0);
+    expect(tokensOf(next, alice).doom).toBe(0);
   });
 
   it('drops the pending question about the old agenda', () => {
@@ -850,7 +849,7 @@ describe('advancing an act without paying clues', () => {
     const next = stateAfter(context, state, { type: 'Advance', deck: 'act' });
 
     expect(next.act.current).toBe(act2);
-    expect(heldTokens(requireInvestigator(next, alice), 'clue')).toBe(3);
+    expect(tokensOf(next, alice).clue).toBe(3);
   });
 
   it('emits no payment events when no clues are paid', () => {

@@ -168,7 +168,7 @@ describe('Investigate', () => {
 
     const passed = stateAfter(context, state, investigate, answer('investigate:alice', 'pass'));
 
-    expect(heldTokens(requireInvestigator(passed, alice), 'clue')).toBe(1);
+    expect(tokensOf(passed, alice).clue).toBe(1);
     expect(passed.cards[study]!.tokens.clue).toBe(1);
   });
 
@@ -187,7 +187,7 @@ describe('Investigate', () => {
       answer('investigate:alice', 'pass'),
     );
 
-    expect(heldTokens(requireInvestigator(passed, alice), 'clue')).toBe(0);
+    expect(tokensOf(passed, alice).clue).toBe(0);
     expect(passed.pending).toEqual([]);
   });
 
@@ -206,7 +206,7 @@ describe('Investigate', () => {
       answer('investigate:alice', 'pass', 2),
     );
 
-    expect(heldTokens(requireInvestigator(passed, alice), 'clue')).toBe(1);
+    expect(tokensOf(passed, alice).clue).toBe(1);
   });
 
   it('discovers the number of clues the players confirm', () => {
@@ -214,7 +214,7 @@ describe('Investigate', () => {
 
     const passed = stateAfter(context, state, investigate, answer('investigate:alice', 'pass', 2));
 
-    expect(heldTokens(requireInvestigator(passed, alice), 'clue')).toBe(2);
+    expect(tokensOf(passed, alice).clue).toBe(2);
     expect(passed.cards[study]!.tokens.clue ?? 0).toBe(0);
   });
 
@@ -251,7 +251,7 @@ describe('Investigate', () => {
 
     const failed = stateAfter(context, state, investigate, answer('investigate:alice', 'fail'));
 
-    expect(heldTokens(requireInvestigator(failed, alice), 'clue')).toBe(0);
+    expect(tokensOf(failed, alice).clue).toBe(0);
     expect(failed.cards[study]!.tokens.clue).toBe(2);
   });
 
@@ -265,7 +265,7 @@ describe('Investigate', () => {
 
     const passed = stateAfter(context, inHallway, investigate, answer('investigate:alice', 'pass'));
 
-    expect(heldTokens(requireInvestigator(passed, alice), 'clue')).toBe(0);
+    expect(tokensOf(passed, alice).clue).toBe(0);
     expect(passed.pending).toEqual([]);
   });
 
@@ -382,7 +382,7 @@ describe('Investigate at a location with attachments', () => {
     const asked = stateAfter(context, state, investigate);
 
     const passed = stateAfter(context, asked, answer('investigate:alice', 'pass'));
-    expect(heldTokens(requireInvestigator(passed, alice), 'clue')).toBe(1);
+    expect(tokensOf(passed, alice).clue).toBe(1);
     expect(passed.order[zoneKey(attachedTo(study))]).toEqual([lastingFog]);
     expect(passed.order[zoneKey({ kind: 'encounterDiscard' })]).toEqual([fog]);
   });
@@ -599,7 +599,7 @@ describe('failed Fight', () => {
       answer('fight:alice:ghoul', 'fail'),
     );
 
-    expect(heldTokens(requireInvestigator(failed, bob), 'damage')).toBe(1);
+    expect(tokensOf(failed, bob).damage).toBe(1);
   });
 
   it.each<{ name: string; card: CardStats; zone: Zone; before: Command[] }>([
@@ -916,8 +916,8 @@ describe("windows of a card's own test", () => {
 
       const after = stateAfter(context, asked, answer('test:omen', answered));
 
-      expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(horror);
-      expect(heldTokens(requireInvestigator(after, alice), 'damage')).toBe(damage);
+      expect(tokensOf(after, alice).horror).toBe(horror);
+      expect(tokensOf(after, alice).damage).toBe(damage);
     },
   );
 
@@ -992,7 +992,7 @@ describe('test of either of two skills', () => {
       const resolved = stateAfter(context, picked, answer('test:sway', result));
 
       expect(picked.pending).toMatchObject([{ skillTest: { skill, difficulty: 3 } }]);
-      expect(heldTokens(requireInvestigator(resolved, alice), 'horror')).toBe(horror);
+      expect(tokensOf(resolved, alice).horror).toBe(horror);
     },
   );
 });
@@ -1289,6 +1289,6 @@ describe('card-driven skill test', () => {
 
     const failed = stateAfter(context, state, request, answer('mishap', 'fail'));
 
-    expect(heldTokens(requireInvestigator(failed, alice), 'horror')).toBe(2);
+    expect(tokensOf(failed, alice).horror).toBe(2);
   });
 });

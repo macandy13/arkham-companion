@@ -9,7 +9,6 @@ import {
   encounterSetCode,
   engagedWith,
   execute,
-  heldTokens,
   instanceId,
   investigatorId,
   newGame,
@@ -251,7 +250,7 @@ describe('The Devourer Below card abilities', () => {
       const state = stateAfter(context, drawn, answer(OFFER_OF_POWER_DECISION, optionId), ...taken);
 
       expect(state.cards[agenda]?.tokens.doom ?? 0).toBe(doom);
-      expect(heldTokens(requireInvestigator(state, alice), 'horror')).toBe(horror);
+      expect(tokensOf(state, alice).horror).toBe(horror);
     });
   });
 
@@ -355,7 +354,7 @@ describe('The Devourer Below card abilities', () => {
       const state = stateAfter(context, drawn, answer('test:yellow_sign', result), ...taken);
 
       expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'willpower', difficulty: 4 } }]);
-      expect(heldTokens(requireInvestigator(state, alice), 'horror')).toBe(horror);
+      expect(tokensOf(state, alice).horror).toBe(horror);
     });
   });
 
@@ -456,7 +455,7 @@ describe('The Devourer Below card abilities', () => {
         const state = stateAfter(context, chosen, answer('test:disrupting_the_ritual', result));
 
         expect(chosen.pending).toMatchObject([{ skillTest: { skill, difficulty: 3 } }]);
-        expect(heldTokens(requireInvestigator(state, alice), 'clue')).toBe(0);
+        expect(tokensOf(state, alice).clue).toBe(0);
         expect(state.cards[act]?.tokens.clue ?? 0).toBe(actClues);
       },
     );
@@ -567,9 +566,7 @@ describe('The Devourer Below card abilities', () => {
         takeWounds('goat_spawn', 'bob'),
       );
 
-      expect(
-        [alice, bob].map((id) => heldTokens(requireInvestigator(state, id), 'horror')),
-      ).toEqual([1, 1]);
+      expect([alice, bob].map((id) => tokensOf(state, id).horror)).toEqual([1, 1]);
     });
   });
 
@@ -591,7 +588,7 @@ describe('The Devourer Below card abilities', () => {
       );
 
       expect(state.cards[deepOne]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
-      expect(heldTokens(requireInvestigator(state, alice), 'horror')).toBe(1);
+      expect(tokensOf(state, alice).horror).toBe(1);
     });
   });
 

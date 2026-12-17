@@ -17,8 +17,7 @@ import {
   setAside,
   type Zone,
 } from './index';
-import { answer, investigatorOf, rejectionFrom, stateAfter } from '../test/utils';
-import { heldTokens } from './tokens';
+import { answer, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
@@ -172,7 +171,7 @@ describe('an enemy whose engaged investigator cannot discover or spend clues (Th
         answer(`investigate:${alice}`, 'pass'),
       );
 
-      expect(heldTokens(investigatorOf(passed, alice), 'clue')).toBe(clues);
+      expect(tokensOf(passed, alice).clue).toBe(clues);
     },
   );
 
@@ -227,8 +226,8 @@ describe('an enemy whose engaged investigator cannot discover or spend clues (Th
       action: 0,
     });
 
-    expect(heldTokens(investigatorOf(paid, alice), 'clue')).toBe(2);
-    expect(heldTokens(investigatorOf(paid, bob), 'clue')).toBe(0);
+    expect(tokensOf(paid, alice).clue).toBe(2);
+    expect(tokensOf(paid, bob).clue).toBe(0);
   });
 
   it('neither offers nor accepts alice an action that costs her own clue', () => {

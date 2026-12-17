@@ -300,7 +300,7 @@ describe('trigger bus', () => {
       });
 
       expect(state.cards[instanceId('dooming_agenda')]?.tokens.doom).toBe(1);
-      expect(state.investigators.find((inv) => inv.id === alice)?.tokens.horror ?? 0).toBe(0);
+      expect(tokensOf(state, alice).horror).toBe(0);
       expect(checkInvariants(state)).toEqual([]);
     });
 
@@ -477,8 +477,8 @@ describe('trigger bus', () => {
 
       const { state } = execute(context, started, move);
 
-      expect(heldTokens(requireInvestigator(state, alice), 'horror')).toBe(1);
-      expect(heldTokens(requireInvestigator(state, bob), 'horror')).toBe(0);
+      expect(tokensOf(state, alice).horror).toBe(1);
+      expect(tokensOf(state, bob).horror).toBe(0);
     });
 
     it('fires when the move reveals the location too', () => {
@@ -495,13 +495,13 @@ describe('trigger bus', () => {
         to: attic,
       });
 
-      expect(heldTokens(requireInvestigator(state, alice), 'horror')).toBe(1);
+      expect(tokensOf(state, alice).horror).toBe(1);
     });
 
     it('opens no window for an investigator who starts there', () => {
       const { state } = atticTable.start();
 
-      expect(heldTokens(requireInvestigator(state, bob), 'horror')).toBe(0);
+      expect(tokensOf(state, bob).horror).toBe(0);
       expect(state.pending).toEqual([]);
     });
 
@@ -518,7 +518,7 @@ describe('trigger bus', () => {
       });
 
       expect(requireInvestigator(state, alice)).toMatchObject({ locationId: attic });
-      expect(heldTokens(requireInvestigator(state, alice), 'horror')).toBe(0);
+      expect(tokensOf(state, alice).horror).toBe(0);
     });
   });
 
@@ -552,9 +552,7 @@ describe('trigger bus', () => {
           answer('test:haunting_dread', result),
         );
 
-        expect(after.investigators.find((inv) => inv.id === alice)?.tokens.horror ?? 0).toBe(
-          horror,
-        );
+        expect(tokensOf(after, alice).horror).toBe(horror);
         expect(after.cards[hauntingDread]?.zone).toEqual(threatAreaOf(alice));
       },
     );
@@ -654,7 +652,7 @@ describe('trigger bus', () => {
         investigatorId: alice,
       });
 
-      expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(horror);
+      expect(tokensOf(after, alice).horror).toBe(horror);
     });
 
     it('deals 1 horror when alice starts her turn at a location with the ability', () => {
@@ -672,7 +670,7 @@ describe('trigger bus', () => {
         investigatorId: alice,
       });
 
-      expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(1);
+      expect(tokensOf(after, alice).horror).toBe(1);
     });
 
     it.each(['investigation', 'enemy', 'mythos'] as const)(
@@ -732,7 +730,7 @@ describe('trigger bus', () => {
       );
 
       expect(after.cards[ghoul]?.tokens.doom).toBe(doom);
-      expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(horror);
+      expect(tokensOf(after, alice).horror).toBe(horror);
     });
 
     it('opens no fight window for an evade', () => {
@@ -895,7 +893,7 @@ describe('trigger bus', () => {
 
         const after = stateAfter(context, state, ...commands);
 
-        expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(horror);
+        expect(tokensOf(after, alice).horror).toBe(horror);
       },
     );
     it.each([
@@ -945,8 +943,8 @@ describe('trigger bus', () => {
 
       const after = stateAfter(context, state, command);
 
-      expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(1);
-      expect(heldTokens(requireInvestigator(after, bob), 'horror')).toBe(0);
+      expect(tokensOf(after, alice).horror).toBe(1);
+      expect(tokensOf(after, bob).horror).toBe(0);
     });
 
     it('opens no window for an enemy engaged at setup', () => {
@@ -957,7 +955,7 @@ describe('trigger bus', () => {
         .start();
 
       expect(state.cards[lurker]?.zone).toEqual(engagedWith(alice));
-      expect(heldTokens(requireInvestigator(state, alice), 'horror')).toBe(0);
+      expect(tokensOf(state, alice).horror).toBe(0);
     });
 
     it('places 1 doom on the location alice discovers a clue at', () => {
@@ -1024,8 +1022,8 @@ describe('trigger bus', () => {
 
       const after = stateAfter(context, state, ...commands);
 
-      expect(heldTokens(requireInvestigator(after, alice), 'damage')).toBe(1);
-      expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(1);
+      expect(tokensOf(after, alice).damage).toBe(1);
+      expect(tokensOf(after, alice).horror).toBe(1);
     });
 
     it('exhausts the ghast in the enemy phase only after its ability has resolved', () => {
@@ -1072,7 +1070,7 @@ describe('trigger bus', () => {
       });
 
       expect(requireInvestigator(after, alice).status).not.toBe('active');
-      expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(0);
+      expect(tokensOf(after, alice).horror).toBe(0);
     });
   });
 
@@ -1100,7 +1098,7 @@ describe('trigger bus', () => {
         answer('evade:alice:shade', result),
       );
 
-      expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(horror);
+      expect(tokensOf(after, alice).horror).toBe(horror);
     });
 
     it('fires for an exhausted enemy evaded by a card effect', () => {
@@ -1113,7 +1111,7 @@ describe('trigger bus', () => {
         { type: 'EvadeEnemy', enemyId: shade, investigatorId: alice },
       );
 
-      expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(1);
+      expect(tokensOf(after, alice).horror).toBe(1);
     });
 
     it('adds an enemy to the victory display once it is exhausted and disengaged', () => {
@@ -1196,9 +1194,9 @@ describe('trigger bus', () => {
         const after = stateAfter(context, state, command);
 
         expect(after.cards[wailingSpawn]?.zone).toEqual({ kind: 'encounterDiscard' });
-        expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(1);
-        expect(heldTokens(requireInvestigator(after, bob), 'horror')).toBe(1);
-        expect(heldTokens(requireInvestigator(after, carol), 'horror')).toBe(0);
+        expect(tokensOf(after, alice).horror).toBe(1);
+        expect(tokensOf(after, bob).horror).toBe(1);
+        expect(tokensOf(after, carol).horror).toBe(0);
       },
     );
   });
@@ -1323,7 +1321,7 @@ describe('trigger bus', () => {
         ...(answered === undefined ? {} : { margin: answered }),
       });
 
-      expect(state.investigators.find((inv) => inv.id === alice)?.tokens.damage ?? 0).toBe(damage);
+      expect(tokensOf(state, alice).damage).toBe(damage);
       expect(events.find((event) => event.type === 'SkillTestResolved')).toMatchObject({
         outcome: 'fail',
         margin: damage,
@@ -1460,7 +1458,7 @@ describe('trigger bus', () => {
           margin: 3,
         });
 
-        expect(state.investigators.find((inv) => inv.id === alice)?.tokens.clue ?? 0).toBe(3);
+        expect(tokensOf(state, alice).clue).toBe(3);
       });
 
       describe('with effects next to the margin entry and one per point in its tier', () => {
@@ -1574,7 +1572,7 @@ describe('trigger bus', () => {
         margin: 2,
       });
 
-      expect(state.investigators.find((inv) => inv.id === alice)?.tokens.horror ?? 0).toBe(2);
+      expect(tokensOf(state, alice).horror).toBe(2);
     });
 
     it('deals nothing on a pass', () => {
@@ -1583,7 +1581,7 @@ describe('trigger bus', () => {
 
       const { state } = execute(context, drawn, answer('test:grasping_hands', 'pass'));
 
-      expect(state.investigators.find((inv) => inv.id === alice)?.tokens.damage ?? 0).toBe(0);
+      expect(tokensOf(state, alice).damage).toBe(0);
     });
 
     it.each([
@@ -1610,7 +1608,7 @@ describe('trigger bus', () => {
           margin,
         });
 
-        expect(heldTokens(requireInvestigator(state, alice), 'clue')).toBe(kept);
+        expect(tokensOf(state, alice).clue).toBe(kept);
         expect(state.cards[hall]?.tokens.clue).toBe(placed);
       },
     );
@@ -2651,9 +2649,7 @@ describe('a choice for the lead investigator', () => {
     const state = stateAfter(context, asked, answer('burn_or_spare', optionId));
 
     expect(state.meta.ended).toBe(ended);
-    expect(state.investigators.find((inv) => inv.id === alice)?.tokens.horror ?? 0).toBe(
-      aliceHorror,
-    );
+    expect(tokensOf(state, alice).horror).toBe(aliceHorror);
     expect(state.pending).toEqual([]);
   });
 });
@@ -2708,8 +2704,8 @@ describe('a choice for the investigator who drew the card', () => {
     const state = stateAfter(context, asked, answer('offer', optionId));
 
     expect(state.cards[agenda1]?.tokens.doom).toBe(agendaDoom);
-    expect(heldTokens(requireInvestigator(state, bob), 'horror')).toBe(bobHorror);
-    expect(heldTokens(requireInvestigator(state, alice), 'horror')).toBe(0);
+    expect(tokensOf(state, bob).horror).toBe(bobHorror);
+    expect(tokensOf(state, alice).horror).toBe(0);
   });
 });
 
@@ -2805,7 +2801,7 @@ describe('a choice whose options are offered only while their condition holds', 
     const state = stateAfter(context, started, aliceDraws, resolveRevelation('clue_check'));
 
     expect(state.pending).toEqual([]);
-    expect(heldTokens(requireInvestigator(state, alice), 'horror')).toBe(0);
+    expect(tokensOf(state, alice).horror).toBe(0);
   });
 });
 
@@ -3363,7 +3359,7 @@ describe('a reaction the investigator may use or pass', () => {
 
     const after = stateAfter(context, asked, answer('reaction:bank:0', answered));
 
-    expect(heldTokens(requireInvestigator(after, alice), 'resource')).toBe(resources);
+    expect(tokensOf(after, alice).resource).toBe(resources);
     expect(after.pending).toEqual([]);
   });
 
@@ -3414,7 +3410,7 @@ describe('a reaction the investigator may use or pass', () => {
 
     const asked = stateAfter(context, state, aliceDiscovers);
 
-    expect(heldTokens(requireInvestigator(asked, alice), 'horror')).toBe(1);
+    expect(tokensOf(asked, alice).horror).toBe(1);
     expect(asked.pending.map((decision) => decision.id)).toEqual(['reaction:bank:0']);
   });
 
@@ -3508,7 +3504,7 @@ describe('an effect on an investigator the window investigator picks', () => {
 
     const after = stateAfter(context, state, aliceDiscovers);
 
-    expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(0);
+    expect(tokensOf(after, alice).horror).toBe(0);
     expect(after.pending).toEqual([]);
   });
 
@@ -3522,8 +3518,8 @@ describe('an effect on an investigator the window investigator picks', () => {
 
     const after = stateAfter(context, state, aliceDiscovers, answer('pick:chapel', 'bob'));
 
-    expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(1);
-    expect(heldTokens(requireInvestigator(after, bob), 'horror')).toBe(0);
+    expect(tokensOf(after, alice).horror).toBe(1);
+    expect(tokensOf(after, bob).horror).toBe(0);
   });
 
   it('heals alice without asking when she is the only one there', () => {
@@ -3535,7 +3531,7 @@ describe('an effect on an investigator the window investigator picks', () => {
 
     const after = stateAfter(context, state, aliceDiscovers);
 
-    expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(0);
+    expect(tokensOf(after, alice).horror).toBe(0);
     expect(after.pending).toEqual([]);
   });
 });
@@ -3583,7 +3579,7 @@ describe('a search for 1 copy per investigator', () => {
     const state = stateAfter(context, advanced, resolveRevelation('deck_omen'));
 
     expect(state.pending).toEqual([]);
-    expect(heldTokens(requireInvestigator(state, alice), 'horror')).toBe(1);
+    expect(tokensOf(state, alice).horror).toBe(1);
   });
 });
 
@@ -3693,7 +3689,7 @@ describe("a card test's outcomes, resolved after the answer", () => {
 
     expect(requireInvestigator(after, alice)).toMatchObject({ status: 'defeated' });
     expect(tokensOf(after, alice)).toMatchObject({ horror: 6 });
-    expect(heldTokens(requireInvestigator(after, bob), 'horror')).toBe(1);
+    expect(tokensOf(after, bob).horror).toBe(1);
   });
 
   it('repeats an outcome on each investigator for that outcome only', () => {
@@ -3705,8 +3701,8 @@ describe("a card test's outcomes, resolved after the answer", () => {
 
     const after = stateAfter(context, asked, answer('test:scream', 'fail'));
 
-    expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(1);
-    expect(heldTokens(requireInvestigator(after, bob), 'horror')).toBe(1);
+    expect(tokensOf(after, alice).horror).toBe(1);
+    expect(tokensOf(after, bob).horror).toBe(1);
   });
 });
 

@@ -1,19 +1,19 @@
 # Investigator actions against enemies
 
 - [Attacks of opportunity](https://arkhamdb.com/rules#Attack_of_Opportunity): if an investigator engaged with ready enemies spends an action on anything other than fight, evade, parley or resign, each of those enemies attacks them.
-  Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › asks the moving investigator to resolve the attack of a ready engaged enemy, at its printed damage and horror`](../../packages/engine/src/attacks_of_opportunity.test.ts#L61)
+  Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › asks the moving investigator to resolve the attack of a ready engaged enemy, at its printed damage and horror`](../../packages/engine/src/attacks_of_opportunity.test.ts#L68)
   Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › with alice engaged with a ready ghoul › provokes none for Resign`](../../packages/engine/src/card_actions.test.ts#L354)
   Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › with alice engaged with a ready ghoul › provokes none for a Parley, which adds the ghoul to the victory display`](../../packages/engine/src/card_actions.test.ts#L363)
   - The investigator picks the order.
   - The attacks happen after the action's costs are paid and before its effect, and the enemies don't exhaust.
-    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › deals the printed damage and horror on confirm and leaves the enemy ready`](../../packages/engine/src/attacks_of_opportunity.test.ts#L95)
-    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › the action that provokes attacks of opportunity › counts off the move once, before the attack, and not again when it resumes`](../../packages/engine/src/attacks_of_opportunity.test.ts#L382)
-    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › the action that provokes attacks of opportunity › asks for the investigate test only after the attack is resolved`](../../packages/engine/src/attacks_of_opportunity.test.ts#L465)
+    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › deals the printed damage and horror on confirm and leaves the enemy ready`](../../packages/engine/src/attacks_of_opportunity.test.ts#L102)
+    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › the action that provokes attacks of opportunity › counts off the move once, before the attack, and not again when it resumes`](../../packages/engine/src/attacks_of_opportunity.test.ts#L389)
+    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › the action that provokes attacks of opportunity › asks for the investigate test only after the attack is resolved`](../../packages/engine/src/attacks_of_opportunity.test.ts#L472)
   - Abilities costing several actions provoke only once per enemy.
   - [free]/fast abilities don't provoke.
     Test: [`packages/engine/src/card_actions.test.ts › free actions › lets $who, provoking no attack`](../../packages/engine/src/card_actions.test.ts#L658)
   - Only spending an action provokes: a card effect that moves an investigator, makes them investigate or engages an enemy without costing an action never provokes, while an ability that costs an action provokes like the basic action ([Action Designators](https://arkhamdb.com/rules#Action_Designators)).
-    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › does not ask when a decision answer moves the investigator`](../../packages/engine/src/attacks_of_opportunity.test.ts#L343)
+    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › does not ask when a decision answer moves the investigator`](../../packages/engine/src/attacks_of_opportunity.test.ts#L350)
     Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › with alice engaged with a ready ghoul › provokes an attack of opportunity for a plain action`](../../packages/engine/src/card_actions.test.ts#L331)
   - An attack of opportunity is an enemy attack, so an "after [this enemy] attacks you" ability fires after it as after an enemy-phase attack.
 - [Fight](https://arkhamdb.com/rules#Fight_Action): combat test against the enemy's fight value, which can target any enemy at the location.
@@ -33,19 +33,19 @@
   - Success (or any "evade" effect) exhausts the enemy if it is ready and moves it unengaged to your location.
     Test: [`packages/engine/src/skill_tests.test.ts › Evade › exhausts and disengages the enemy on a pass`](../../packages/engine/src/skill_tests.test.ts#L647)
     Test: [`packages/engine/src/skill_tests.test.ts › Evade › only disengages an enemy that is already exhausted`](../../packages/engine/src/skill_tests.test.ts#L656)
-    Test: [`packages/engine/src/enemies.test.ts › engagement commands › evading by a card effect $name`](../../packages/engine/src/enemies.test.ts#L571)
+    Test: [`packages/engine/src/enemies.test.ts › engagement commands › evading by a card effect $name`](../../packages/engine/src/enemies.test.ts#L570)
   - "Automatically evade" makes no test and isn't a successful evasion.
   - A card ability may evade an enemy the investigator isn't engaged with (Stray Cat, Cunning Distraction FAQ), at their location or elsewhere; the engine tests it the same way (`Evade.atAnyLocation`), and a pass exhausts it where it is (our reading: there is no threat area to move it out of).
     Test: [`packages/engine/src/skill_tests.test.ts › Evade › exhausts the unengaged ghoul in the hallway when a card lets alice evade at any location`](../../packages/engine/src/skill_tests.test.ts#L725)
   - Either way the enemy is evaded, so "after [this enemy] is evaded" (Ruth Turner) follows once it is exhausted and disengaged; a failed evasion opens nothing. The evasion happens in ST.7 (apply results), so this comes after the ST.6 "after you succeed" triggers.
-    Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy is evaded › deals alice $horror horror for a $result of her evasion`](../../packages/engine/src/triggers.test.ts#L1093)
-    Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy is evaded › fires for an exhausted enemy evaded by a card effect`](../../packages/engine/src/triggers.test.ts#L1106)
+    Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy is evaded › deals alice $horror horror for a $result of her evasion`](../../packages/engine/src/triggers.test.ts#L1091)
+    Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy is evaded › fires for an exhausted enemy evaded by a card effect`](../../packages/engine/src/triggers.test.ts#L1104)
   - "After you successfully evade [this enemy]" (Cornelia Akely) comes at the same point, but only after a passed evasion test, never after an automatic evade ([Automatic Failure/Success](https://arkhamdb.com/rules#Automatic_Failure_Success)).
 - [Engage](https://arkhamdb.com/rules#Engage_Action): take an enemy at your location into your threat area, even if it's exhausted, aloof or engaged with someone else (it disengages from them). Engaging and being engaged are the same event.
-  Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an engagement or a clue discovery › deals alice 1 horror when the lurker $name`](../../packages/engine/src/triggers.test.ts#L937)
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an engagement or a clue discovery › deals alice 1 horror when the lurker $name`](../../packages/engine/src/triggers.test.ts#L935)
 - [Move](https://arkhamdb.com/rules#Move): to a connecting location unless the effect says otherwise.
-  Test: [`packages/engine/src/investigators.test.ts › MoveInvestigator › rejects a location that is not connected`](../../packages/engine/src/investigators.test.ts#L85)
-  Test: [`packages/engine/src/investigators.test.ts › MoveInvestigator › allows an unconnected destination when connections are ignored`](../../packages/engine/src/investigators.test.ts#L95)
+  Test: [`packages/engine/src/investigators.test.ts › MoveInvestigator › rejects a location that is not connected`](../../packages/engine/src/investigators.test.ts#L84)
+  Test: [`packages/engine/src/investigators.test.ts › MoveInvestigator › allows an unconnected destination when connections are ignored`](../../packages/engine/src/investigators.test.ts#L94)
   - The connections are read from the card of the location you leave, on its side that is up: a location connects to each one whose symbol it prints at its foot. So a connection only one of the two cards prints goes one way; the 2026 rulebook ("Move") notes that revealing a location can change its connections, into a one-way route among others.
     Test: [`packages/engine/src/board.test.ts › neighbours along the printed connection symbols › lead from the path to $fromPath and back to $fromWoods with $revealing revealed`](../../packages/engine/src/board.test.ts#L689)
   - Card text can add connections no symbol shows, as long as its side is up (the Main Path "is connected to each other Woods location").
@@ -56,7 +56,7 @@
   - Hunters, patrols and "nearest" go by the same one-way connections ([Hunter](https://arkhamdb.com/rules#Hunter), [Nearest](https://arkhamdb.com/rules#Nearest)).
   - Leaving and entering happen together, and "moved to X" goes straight there.
   - A move to the current location, or one with no valid destination, can't happen.
-    Test: [`packages/engine/src/investigators.test.ts › MoveInvestigator › rejects moving to the current location`](../../packages/engine/src/investigators.test.ts#L117)
+    Test: [`packages/engine/src/investigators.test.ts › MoveInvestigator › rejects moving to the current location`](../../packages/engine/src/investigators.test.ts#L116)
   - A location's "after you enter" ability fires for every move into it, by an action or a card effect, after the move has resolved (a reveal and engagements included).
     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after entering a location › deals the horror to alice for $name, not to bob who was there`](../../packages/engine/src/triggers.test.ts#L475)
     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after entering a location › fires when the move reveals the location too`](../../packages/engine/src/triggers.test.ts#L484)

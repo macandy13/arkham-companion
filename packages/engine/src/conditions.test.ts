@@ -37,8 +37,7 @@ import {
   type Command,
   type AbilityCondition,
 } from './index';
-import { investigatorOf, resolveRevelation, stateAfter } from '../test/utils';
-import { heldTokens } from './tokens';
+import { resolveRevelation, stateAfter, tokensOf } from '../test/utils';
 
 const hall = instanceId('hall');
 const study = instanceId('study');
@@ -75,7 +74,7 @@ describe('a condition on the enemies at your location', () => {
 
     const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
 
-    expect(heldTokens(investigatorOf(after, alice), 'horror')).toBe(horror);
+    expect(tokensOf(after, alice).horror).toBe(horror);
   });
 });
 
@@ -136,7 +135,7 @@ describe('conditions combined with anyOf and not', () => {
 
       const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
 
-      expect(heldTokens(investigatorOf(after, alice), 'horror')).toBe(horror);
+      expect(tokensOf(after, alice).horror).toBe(horror);
     },
   );
 });
@@ -164,7 +163,7 @@ describe('a condition on the enemies at one of several locations', () => {
 
     const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
 
-    expect(heldTokens(investigatorOf(after, alice), 'horror')).toBe(1);
+    expect(tokensOf(after, alice).horror).toBe(1);
   });
 });
 
@@ -194,7 +193,7 @@ describe('a condition on the enemies engaged with you', () => {
 
     const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
 
-    expect(heldTokens(investigatorOf(after, alice), 'horror')).toBe(horror);
+    expect(tokensOf(after, alice).horror).toBe(horror);
   });
 });
 
@@ -224,7 +223,7 @@ describe('a condition on the investigators at a location', () => {
 
     const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
 
-    expect(heldTokens(investigatorOf(after, alice), 'horror')).toBe(horror);
+    expect(tokensOf(after, alice).horror).toBe(horror);
   });
 });
 
@@ -248,7 +247,7 @@ describe('a condition on the current agenda', () => {
 
     const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
 
-    expect(heldTokens(investigatorOf(after, alice), 'horror')).toBe(0);
+    expect(tokensOf(after, alice).horror).toBe(0);
   });
 
   it('gives alice 1 horror once the second agenda is current', () => {
@@ -258,7 +257,7 @@ describe('a condition on the current agenda', () => {
     const after = stateAfter(context, advanced, aliceDraws, resolveRevelation('omen'));
 
     expect(advanced.agenda.current).toBe(secondAgenda);
-    expect(heldTokens(investigatorOf(after, alice), 'horror')).toBe(1);
+    expect(tokensOf(after, alice).horror).toBe(1);
   });
 });
 
@@ -291,7 +290,7 @@ describe('a condition on a value every named investigator has', () => {
 
     const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
 
-    expect(heldTokens(investigatorOf(after, alice), 'horror')).toBe(horror);
+    expect(tokensOf(after, alice).horror).toBe(horror);
   });
 });
 
@@ -351,7 +350,7 @@ describe('a condition on a named card in play', () => {
 
     const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
 
-    expect(heldTokens(investigatorOf(after, alice), 'horror')).toBe(horror);
+    expect(tokensOf(after, alice).horror).toBe(horror);
   });
 });
 
@@ -384,7 +383,7 @@ describe('a condition on a named card at your location', () => {
 
     const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
 
-    expect(heldTokens(investigatorOf(after, alice), 'horror')).toBe(horror);
+    expect(tokensOf(after, alice).horror).toBe(horror);
   });
 });
 
@@ -415,7 +414,7 @@ describe('a condition on a stat of the lead investigator', () => {
       );
 
       expect(state.meta.leadInvestigator).toBe(alice);
-      expect(heldTokens(investigatorOf(after, bob), 'horror')).toBe(horror);
+      expect(tokensOf(after, bob).horror).toBe(horror);
     },
   );
 });
@@ -444,7 +443,7 @@ describe('a condition on the tokens on a named card', () => {
 
     const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
 
-    expect(heldTokens(investigatorOf(after, alice), 'horror')).toBe(horror);
+    expect(tokensOf(after, alice).horror).toBe(horror);
   });
 });
 

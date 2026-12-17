@@ -116,7 +116,7 @@ function heldBy(state: GameState, holder: ResolvedHolder, token: TokenKind): num
     case 'pool':
       return Number.POSITIVE_INFINITY;
     case 'card':
-      return holder.card.tokens[token] ?? 0;
+      return heldTokens(holder.card, token);
     case 'investigator':
       return heldTokens(holder.investigator, token);
     case 'absent':

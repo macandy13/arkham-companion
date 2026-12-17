@@ -14,7 +14,6 @@ import {
   takeDamageAndHorror,
 } from './index';
 import { answer, investigatorOf, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
-import { heldTokens } from './tokens';
 
 const hall = instanceId('hall');
 const cellar = instanceId('cellar');
@@ -278,7 +277,7 @@ describe('GainResources', () => {
       amount: 2,
     });
 
-    expect(heldTokens(investigatorOf(after, alice), 'resource')).toBe(7);
+    expect(tokensOf(after, alice).resource).toBe(7);
   });
 
   it.each([0, -1, 1.5])('rejects gaining %s resources', (amount) => {
@@ -303,7 +302,7 @@ describe('SpendResources', () => {
       amount: 1,
     });
 
-    expect(heldTokens(investigatorOf(after, alice), 'resource')).toBe(1);
+    expect(tokensOf(after, alice).resource).toBe(1);
   });
 
   it('pays while the attack of opportunity her resource action provoked is open', () => {
@@ -321,7 +320,7 @@ describe('SpendResources', () => {
     });
 
     expect(after.pending).toHaveLength(1);
-    expect(heldTokens(investigatorOf(after, alice), 'resource')).toBe(1);
+    expect(tokensOf(after, alice).resource).toBe(1);
   });
 
   it.each([
@@ -354,7 +353,7 @@ describe('PlayCard', () => {
   ])('spends a cost of $cost of her 3 resources, leaving $left', ({ cost, left }) => {
     const played = stateAfter(context, state, { type: 'PlayCard', investigatorId: alice, cost });
 
-    expect(heldTokens(investigatorOf(played, alice), 'resource')).toBe(left);
+    expect(tokensOf(played, alice).resource).toBe(left);
   });
 
   it('spends the cost before leaving the card to the players', () => {
@@ -553,7 +552,7 @@ describe('TakeDamageAndHorror', () => {
     expect(
       result.events.filter((event) => event.type === 'TokensChanged' && 'investigatorId' in event),
     ).toEqual([{ type: 'TokensChanged', investigatorId: alice, token: 'damage', delta: 1 }]);
-    expect(heldTokens(investigatorOf(result.state, alice), 'horror')).toBe(1);
+    expect(tokensOf(result.state, alice).horror).toBe(1);
   });
 
   it.each([
@@ -651,7 +650,7 @@ describe('DiscoverClues', () => {
     });
 
     expect(discovered.cards[hall]?.tokens.clue).toBe(1);
-    expect(heldTokens(investigatorOf(discovered, alice), 'clue')).toBe(1);
+    expect(tokensOf(discovered, alice).clue).toBe(1);
     expect(checkInvariants(discovered)).toEqual([]);
   });
 
@@ -704,7 +703,7 @@ describe('placing your clues on your location (placeYourClues)', () => {
 
       const placed = stateAfter(context, state, placeYourClues(amount, alice));
 
-      expect(heldTokens(investigatorOf(placed, alice), 'clue')).toBe(kept);
+      expect(tokensOf(placed, alice).clue).toBe(kept);
       expect(placed.cards[hall]?.tokens.clue ?? 0).toBe(onHall);
       expect(checkInvariants(placed)).toEqual([]);
     },
@@ -718,7 +717,7 @@ describe('placing your clues on your location (placeYourClues)', () => {
 
     const placed = stateAfter(context, state, placeYourClues(1, bob));
 
-    expect(heldTokens(investigatorOf(placed, bob), 'clue')).toBe(1);
+    expect(tokensOf(placed, bob).clue).toBe(1);
   });
 
   it('places no clues for an investigator who has left the scenario', () => {

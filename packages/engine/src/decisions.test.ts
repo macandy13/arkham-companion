@@ -28,9 +28,7 @@ import {
   takeHorror,
 } from './index';
 import { cardOptionLabels, sameDecider } from './decisions';
-import { requireInvestigator } from './investigators';
-import { answer, rejectionFrom, stateAfter, withPendingDecisions } from '../test/utils';
-import { heldTokens } from './tokens';
+import { answer, rejectionFrom, stateAfter, tokensOf, withPendingDecisions } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -171,7 +169,7 @@ describe('pending decisions', () => {
     const { state, events } = execute(context, asked, answer('pick_reward', 'gain_resource'));
 
     expect(events.map((e) => e.type)).toEqual(['DecisionResolved', 'TokensChanged']);
-    expect(heldTokens(requireInvestigator(state, alice), 'resource')).toBe(6);
+    expect(tokensOf(state, alice).resource).toBe(6);
     expect(state.pending).toEqual([]);
   });
 
@@ -294,7 +292,7 @@ describe('counts the answer confirms', () => {
       ...(amounts ? { amounts } : {}),
     });
 
-    expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(horror);
+    expect(tokensOf(after, alice).horror).toBe(horror);
   });
 
   it('rejects an option that names a count without a range for it', () => {
@@ -333,15 +331,15 @@ describe('skill test result', () => {
   it('discovers a clue when the test is passed', () => {
     const after = stateAfter(context, asked, answer('investigate_hall', 'pass'));
 
-    expect(heldTokens(requireInvestigator(after, alice), 'clue')).toBe(1);
+    expect(tokensOf(after, alice).clue).toBe(1);
     expect(after.cards[hall]?.tokens.clue).toBe(1);
   });
 
   it('adds one horror when the test is failed', () => {
     const after = stateAfter(context, asked, answer('investigate_hall', 'fail'));
 
-    expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(1);
-    expect(heldTokens(requireInvestigator(after, alice), 'clue')).toBe(0);
+    expect(tokensOf(after, alice).horror).toBe(1);
+    expect(tokensOf(after, alice).clue).toBe(0);
   });
 });
 
@@ -545,8 +543,8 @@ describe('decisions raised by card abilities', () => {
 
     expect(asked.pending.map((decision) => decision.id)).toEqual(['offer_each']);
     expect(answered.pending).toEqual([]);
-    expect(heldTokens(requireInvestigator(answered, alice), 'clue')).toBe(1);
-    expect(heldTokens(requireInvestigator(answered, bob), 'clue')).toBe(1);
+    expect(tokensOf(answered, alice).clue).toBe(1);
+    expect(tokensOf(answered, bob).clue).toBe(1);
   });
 
   it('rejects an ability that raises a decision that is already pending', () => {

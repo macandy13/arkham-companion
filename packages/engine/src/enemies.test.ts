@@ -27,8 +27,7 @@ import { requireInvestigator } from './investigators';
 import { engageEvents } from './engagement';
 import { enemiesMatching } from './enemies';
 import { replay } from './reducer';
-import { answer, rejectionFrom, stateAfter } from '../test/utils';
-import { heldTokens } from './tokens';
+import { answer, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -917,7 +916,7 @@ describe('SwapPlaces', () => {
 
     const after = stateAfter(context, state, swapAliceWithGhoul);
 
-    expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(1);
+    expect(tokensOf(after, alice).horror).toBe(1);
   });
 
   it('rejects the swap when a card keeps the ghoul out of the hall, as Barricade does', () => {

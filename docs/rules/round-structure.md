@@ -22,27 +22,27 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
 ## Investigation
 
 - Investigators pick among themselves who goes next. A turn runs to completion before the next one starts, and each investigator takes exactly one turn.
-  Test: [`packages/engine/src/turns.test.ts › StartTurn › starts the turn of the investigator the group picks, in any order`](../../packages/engine/src/turns.test.ts#L53)
-  Test: [`packages/engine/src/turns.test.ts › StartTurn › rejects a second turn in the same round`](../../packages/engine/src/turns.test.ts#L84)
-  Test: [`packages/engine/src/turns.test.ts › StartTurn › rejects a turn while another one is in progress`](../../packages/engine/src/turns.test.ts#L75)
+  Test: [`packages/engine/src/turns.test.ts › StartTurn › starts the turn of the investigator the group picks, in any order`](../../packages/engine/src/turns.test.ts#L51)
+  Test: [`packages/engine/src/turns.test.ts › StartTurn › rejects a second turn in the same round`](../../packages/engine/src/turns.test.ts#L82)
+  Test: [`packages/engine/src/turns.test.ts › StartTurn › rejects a turn while another one is in progress`](../../packages/engine/src/turns.test.ts#L73)
 - A turn has 3 actions, in any order and repeatable: investigate, move, draw, resource, play, activate an [action] ability, fight, engage, evade.
-  Test: [`packages/engine/src/turns.test.ts › remaining actions › start at 3 for every investigator when the scenario starts`](../../packages/engine/src/turns.test.ts#L240)
-  Test: [`packages/engine/src/turns.test.ts › remaining actions › count down as the players spend actions in the turn`](../../packages/engine/src/turns.test.ts#L247)
+  Test: [`packages/engine/src/turns.test.ts › remaining actions › start at 3 for every investigator when the scenario starts`](../../packages/engine/src/turns.test.ts#L236)
+  Test: [`packages/engine/src/turns.test.ts › remaining actions › count down as the players spend actions in the turn`](../../packages/engine/src/turns.test.ts#L243)
   - Play: the investigator pays the card's resource cost in full to play it ([Play](https://arkhamdb.com/rules#Play), [Costs](https://arkhamdb.com/rules#Costs)), so a cost above the resources they hold can't be paid. The app spends the cost the players tap (`PlayCard.cost`), after any attacks of opportunity, like a card action's cost for now; the action itself is paid before them.
-    Test: [`packages/engine/src/investigators.test.ts › PlayCard › spends a cost of $cost of her 3 resources, leaving $left`](../../packages/engine/src/investigators.test.ts#L354)
-    Test: [`packages/engine/src/investigators.test.ts › PlayCard › rejects a cost of 4, more than her 3 resources`](../../packages/engine/src/investigators.test.ts#L369)
+    Test: [`packages/engine/src/investigators.test.ts › PlayCard › spends a cost of $cost of her 3 resources, leaving $left`](../../packages/engine/src/investigators.test.ts#L353)
+    Test: [`packages/engine/src/investigators.test.ts › PlayCard › rejects a cost of 4, more than her 3 resources`](../../packages/engine/src/investigators.test.ts#L368)
   - [Basic actions](https://arkhamdb.com/rules#Basic_Action_Types) are draw, resource, move, investigate, fight, engage and evade.
 - An investigator may end the turn early.
-  Test: [`packages/engine/src/turns.test.ts › EndTurn › ends the turn and marks it taken for the round`](../../packages/engine/src/turns.test.ts#L106)
+  Test: [`packages/engine/src/turns.test.ts › EndTurn › ends the turn and marks it taken for the round`](../../packages/engine/src/turns.test.ts#L104)
   - A card's "end your turn" resolved outside that investigator's turn (mythos phase) does nothing ([Rite of Seeking FAQ](https://arkhamdb.com/card/02028)).
-    Test: [`packages/engine/src/investigator_effects.test.ts › a card effect that ends your turn › ends the turn of the investigator who entered`](../../packages/engine/src/investigator_effects.test.ts#L118)
-    Test: [`packages/engine/src/investigator_effects.test.ts › a card effect that ends your turn › does nothing when she enters during bob's turn`](../../packages/engine/src/investigator_effects.test.ts#L130)
+    Test: [`packages/engine/src/investigator_effects.test.ts › a card effect that ends your turn › ends the turn of the investigator who entered`](../../packages/engine/src/investigator_effects.test.ts#L117)
+    Test: [`packages/engine/src/investigator_effects.test.ts › a card effect that ends your turn › does nothing when she enters during bob's turn`](../../packages/engine/src/investigator_effects.test.ts#L129)
 - A card's "lose N actions" takes as many as remain and none once they are gone; its other parts still resolve ([Effects](https://arkhamdb.com/rules#Effects)), unless they follow a "then" ([Then](https://arkhamdb.com/rules#Then)). Lost outside the turn (mythos phase), they come off that round's turn (RR "Action").
-  Test: [`packages/engine/src/investigator_effects.test.ts › card effects that take actions away › lets the players take all remaining actions too, but not from an investigator with none`](../../packages/engine/src/investigator_effects.test.ts#L93)
+  Test: [`packages/engine/src/investigator_effects.test.ts › card effects that take actions away › lets the players take all remaining actions too, but not from an investigator with none`](../../packages/engine/src/investigator_effects.test.ts#L92)
   - "Lose all remaining actions" takes every action left this round, outside the turn too: drawn in the mythos phase, it leaves the investigator none for their turn, as upkeep has already refilled the round's 3.
   - "At the end of your turn" forced abilities (Frozen in Fear) resolve when the turn ends (framework step 2.2.2).
-    Test: [`packages/engine/src/turns.test.ts › the end of a turn › asks the investigator for the willpower test of Frozen in Fear in their threat area`](../../packages/engine/src/turns.test.ts#L169)
-    Test: [`packages/engine/src/turns.test.ts › the end of a turn › does not test at the end of another investigator's turn`](../../packages/engine/src/turns.test.ts#L198)
+    Test: [`packages/engine/src/turns.test.ts › the end of a turn › asks the investigator for the willpower test of Frozen in Fear in their threat area`](../../packages/engine/src/turns.test.ts#L167)
+    Test: [`packages/engine/src/turns.test.ts › the end of a turn › does not test at the end of another investigator's turn`](../../packages/engine/src/turns.test.ts#L196)
   - A turn cut short by defeat or resignation triggers none: elimination has already discarded the threat area.
   - "When your turn begins" forced abilities resolve as the turn starts (2.2).
 - The phase ends once every investigator has taken a turn (2.3): "at the end of the investigation phase" forced abilities resolve.
@@ -54,12 +54,12 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
 1. [Hunter](hunter.md) enemies move (also [patrol](https://arkhamdb.com/rules#Patrol) enemies).
    Test: [`packages/engine/src/phases.test.ts › enemy phase › moves the hunters (3.2), then lists the attacks of the ready engaged enemies (3.3)`](../../packages/engine/src/phases.test.ts#L328)
 2. In player order, each investigator resolves the attacks of all ready enemies engaged with them, in an order the investigator chooses, before the next investigator's.
-   Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › lists ready engaged enemies per investigator in seat order, with their damage and horror`](../../packages/engine/src/enemies.test.ts#L1151)
+   Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › lists ready engaged enemies per investigator in seat order, with their damage and horror`](../../packages/engine/src/enemies.test.ts#L1150)
    - An attack deals its damage and horror at the same time.
      Test: [`packages/engine/src/phases.test.ts › enemy phase › defeats an investigator once from damage and horror dealt together`](../../packages/engine/src/phases.test.ts#L426)
    - The enemy exhausts after its attack and any triggered abilities resolve.
      Test: [`packages/engine/src/phases.test.ts › enemy phase › deals the printed damage and horror of an attack, exhausts the enemy and ends the step`](../../packages/engine/src/phases.test.ts#L386)
-     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy attack › exhausts the ghast in the enemy phase only after its ability has resolved`](../../packages/engine/src/triggers.test.ts#L1031)
+     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy attack › exhausts the ghast in the enemy phase only after its ability has resolved`](../../packages/engine/src/triggers.test.ts#L1029)
    - A cancelled attack (Dodge) has no further consequences, but the enemy still exhausts ([Dodge FAQ](https://arkhamdb.com/card/01023)).
      Test: [`packages/engine/src/phases.test.ts › enemy phase › deals nothing for a cancelled attack, but the ghoul still exhausts`](../../packages/engine/src/phases.test.ts#L412)
    - The app asks about all of the step's attacks at once and leaves their order, across investigators too, to the players at the table.

@@ -85,7 +85,7 @@ describe('UseCardAction', () => {
 
     const after = stateAfter(context, state, useCardAction(alice, hall));
 
-    expect(heldTokens(investigatorOf(after, alice), 'horror')).toBe(1);
+    expect(tokensOf(after, alice).horror).toBe(1);
   });
 
   it.each<{ kind: string; action: CardAction; left: number }>([
@@ -215,7 +215,7 @@ describe('UseCardAction', () => {
 
     const after = stateAfter(context, state, useCardAction(bob, cardId));
 
-    expect(heldTokens(investigatorOf(after, bob), 'horror')).toBe(1);
+    expect(tokensOf(after, bob).horror).toBe(1);
   });
 
   it.each([
@@ -334,7 +334,7 @@ describe('UseCardAction', () => {
       const after = stateAfter(context, state, useCardAction(alice, hall, 0));
 
       expect(after.pending).toMatchObject([{ id: `attackOfOpportunity:${ghoul}` }]);
-      expect(heldTokens(investigatorOf(after, alice), 'horror')).toBe(0);
+      expect(tokensOf(after, alice).horror).toBe(0);
     });
 
     it('resolves the action once the attack of opportunity is answered', () => {
@@ -379,7 +379,7 @@ describe('UseCardAction', () => {
 
       expect(after.pending).toEqual([]);
       expect(after.cards[ghoul]?.zone).toEqual({ kind: 'victoryDisplay' });
-      expect(heldTokens(investigatorOf(after, alice), 'damage')).toBe(0);
+      expect(tokensOf(after, alice).damage).toBe(0);
     });
   });
 });
@@ -636,7 +636,7 @@ describe('action costs', () => {
 
       const after = stateAfter(context, state, useCardAction(alice, hall));
 
-      expect(heldTokens(investigatorOf(after, alice), 'resource')).toBe(resources);
+      expect(tokensOf(after, alice).resource).toBe(resources);
     },
   );
 });
@@ -661,7 +661,7 @@ describe('free actions', () => {
     const after = stateAfter(context, state, useCardAction(investigator, hall));
 
     expect(after.pending).toEqual([]);
-    expect(heldTokens(investigatorOf(after, investigator), 'horror')).toBe(1);
+    expect(tokensOf(after, investigator).horror).toBe(1);
   });
 
   it('offers it as free', () => {

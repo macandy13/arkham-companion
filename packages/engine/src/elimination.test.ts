@@ -27,7 +27,7 @@ import {
   takeDamage,
   takeHorror,
 } from './index';
-import { answer, investigatorOf, rejectionFrom, stateAfter } from '../test/utils';
+import { answer, investigatorOf, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
 import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
@@ -181,7 +181,7 @@ describe('an investigator who leaves', () => {
 
     const defeated = stateAfter(context, unplaced, takeDamage(8, alice));
 
-    expect(heldTokens(investigatorOf(defeated, alice), 'clue')).toBe(2);
+    expect(tokensOf(defeated, alice).clue).toBe(2);
     expect(defeated.cards[hall]?.tokens.clue).toBeUndefined();
   });
 

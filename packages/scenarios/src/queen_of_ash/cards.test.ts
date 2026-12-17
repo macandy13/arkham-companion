@@ -9,7 +9,6 @@ import {
   encounterSetCode,
   engagedWith,
   execute,
-  heldTokens,
   instanceId,
   investigatorId,
   newGame,
@@ -256,9 +255,7 @@ describe('Queen of Ash card abilities', () => {
 
       const state = stateAfter(context, ended, takeWounds('sewer_tunnel', 'alice'));
 
-      expect(
-        [alice, bob].map((id) => heldTokens(requireInvestigator(state, id), 'horror')),
-      ).toEqual([1, 0]);
+      expect([alice, bob].map((id) => tokensOf(state, id).horror)).toEqual([1, 0]);
     });
 
     it('leaves the discard of 1 card of her choice to alice in Toxic Waste Pit', () => {
@@ -292,7 +289,7 @@ describe('Queen of Ash card abilities', () => {
             decider: { kind: 'investigator', investigatorId: alice },
           },
         ]);
-        expect(heldTokens(requireInvestigator(state, alice), 'resource')).toBe(resources);
+        expect(tokensOf(state, alice).resource).toBe(resources);
       },
     );
   });
@@ -472,7 +469,7 @@ describe('Queen of Ash card abilities', () => {
       const state = stateAfter(context, drawn, answer('test:putrid_vapors', result), ...taken);
 
       expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'agility', difficulty: 3 } }]);
-      expect(heldTokens(requireInvestigator(state, alice), 'horror')).toBe(horror);
+      expect(tokensOf(state, alice).horror).toBe(horror);
     });
   });
 
