@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { cardName, instanceId } from '@arkham/engine';
-import { theGathering } from '@arkham/scenarios';
+import { campaign, campaignId, cardDbFrom, cardName, instanceId } from '@arkham/engine';
+import {
+  nightOfTheZealot,
+  rolandBanks,
+  theGathering,
+  theMidnightMasks,
+  zealotInvestigatorCards,
+} from '@arkham/scenarios';
 import type { RunRecord } from './record';
 import { findingReport, gameExportPath, reportPath } from './report';
 
@@ -9,7 +15,7 @@ describe('the report of a finding', () => {
   /** A recorded refusal after Roland's first resource, with the boards around it. */
   const record: RunRecord = {
     format: 'arkham-run',
-    version: 5,
+    version: 6,
     tester: { version: '0.0.0', commit: 'abc123' },
     run: {
       scenario: theGathering.id,
@@ -66,6 +72,29 @@ describe('the report of a finding', () => {
         '```',
         '',
       ].join('\n'),
+    );
+  });
+
+  it('names the scenarios a campaign game follows in its log', () => {
+    const { log } = campaign.executeCommands(
+      { cards: cardDbFrom(zealotInvestigatorCards) },
+      campaign.createEmptyLog(),
+      [
+        campaign.compileStart(nightOfTheZealot, {
+          campaignId: campaignId('reported_campaign'),
+          difficulty: 'standard',
+          investigators: [rolandBanks.code],
+        }),
+        { type: 'AdvanceScenario', outcome: { kind: 'noResolution' } },
+      ],
+    );
+    const campaignGame = {
+      ...record,
+      run: { ...record.run, scenario: theMidnightMasks.id, campaign: log },
+    };
+
+    expect(findingReport(campaignGame, path)).toContain(
+      '- Run: the-midnight-masks, standard, seats Roland Banks; game seed 24, realistic play, player seed 1; campaign game after the-gathering\n',
     );
   });
 
