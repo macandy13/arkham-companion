@@ -203,6 +203,7 @@ function Wizard({ store, catalogSource, mode, step }: WizardProps) {
             seats={choices.seats}
             onSeatsChange={(seats) => update({ seats })}
             ownedPacks={ownedPacks()}
+            titled={false}
           />
         )}
         {step === 'summary' && catalog.status === 'ready' && (

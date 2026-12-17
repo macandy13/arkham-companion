@@ -14,6 +14,11 @@ export interface AppBarContent {
   readonly subtitle?: string;
   /** Route of the screen above this one; the chevron goes there rather than back in history, so a deep link still has a way up. */
   readonly up: string;
+  /**
+   * The bar's name is the screen's heading (`h1`), for a page whose paper starts straight with its
+   * content (Settings, Collection, MI.16a) instead of naming itself a second time.
+   */
+  readonly heading?: boolean;
 }
 
 /** Lets a screen name itself in the app bar the layout draws above it (`useAppBar`). */
@@ -23,13 +28,13 @@ const AppBarContext = createContext<(content: AppBarContent | undefined) => void
  * Names the open screen in the app bar while it is mounted. The bar sits outside the screen's
  * paper page (`#app > main`), so the screen hands its title up instead of drawing it.
  */
-export function useAppBar({ title, subtitle, up }: AppBarContent) {
+export function useAppBar({ title, subtitle, up, heading }: AppBarContent) {
   const show = useContext(AppBarContext);
   // Before paint, so a screen never shows a frame of the app's title without its chevron.
   useLayoutEffect(() => {
-    show({ title, subtitle, up });
+    show({ title, subtitle, up, heading });
     return () => show(undefined);
-  }, [show, title, subtitle, up]);
+  }, [show, title, subtitle, up, heading]);
 }
 
 /**
@@ -49,7 +54,7 @@ export function AppBarFrame({ children }: { readonly children: ReactNode }) {
         {content && <Link to={content.up} data-icon="back" aria-label={t('appBar.up')} />}
         {/* Home names the app in its own title, so its bar holds only the menu. */}
         <div>
-          {content && <p>{content.title}</p>}
+          {content && (content.heading ? <h1>{content.title}</h1> : <p>{content.title}</p>)}
           {content?.subtitle && <p>{content.subtitle}</p>}
         </div>
         <OfflineMark />

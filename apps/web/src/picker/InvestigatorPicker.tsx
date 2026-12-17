@@ -24,6 +24,11 @@ interface InvestigatorPickerProps {
   readonly maxSeats?: number;
   /** Prefix for the host-relative image paths of the catalog. */
   readonly imageHost?: string;
+  /**
+   * Whether the picker shows its own heading; false where the page around it already says what
+   * to do (the new-game wizard's Investigators step, MI.16a), so the page names it once.
+   */
+  readonly titled?: boolean;
 }
 
 /**
@@ -41,6 +46,7 @@ export function InvestigatorPicker({
   ownedPacks,
   maxSeats = DEFAULT_MAX_SEATS,
   imageHost = CARD_IMAGE_HOST,
+  titled = true,
 }: InvestigatorPickerProps) {
   const { t } = useTranslation();
   const [filters, setFilters] = useState(NO_FILTERS);
@@ -61,8 +67,12 @@ export function InvestigatorPicker({
   }
 
   return (
-    <section id="investigator-picker" aria-labelledby="picker-heading">
-      <h2 id="picker-heading">{t('picker.title')}</h2>
+    <section
+      id="investigator-picker"
+      aria-labelledby={titled ? 'picker-heading' : undefined}
+      aria-label={titled ? undefined : t('picker.title')}
+    >
+      {titled && <h2 id="picker-heading">{t('picker.title')}</h2>}
       <PickerFilterBar
         filters={filters}
         packs={catalog.packs}
