@@ -11,8 +11,8 @@
     Test: [`packages/engine/src/board_view.test.ts › locations › counts the facedown cards beneath a location, never naming them`](../../packages/engine/src/board_view.test.ts#L489)
   - An attachment is in play while its host is.
   - A card put into play next to the act or agenda deck (Tough Crowd: "Put … into play next to the agenda deck"; Ooze and Filth: "… next to the act deck") is in play at no location, so its abilities are active. It has no host, so it stays as the deck advances until its own effect discards it: our reading of the card text, as no RR line names this spot. An agenda advance still removes its doom, like all doom in play.
-    Test: [`packages/engine/src/doom.test.ts › a card next to the act or agenda deck › keeps tough_crowd next to the $deck deck and in play as the deck advances`](../../packages/engine/src/doom.test.ts#L1040)
-    Test: [`packages/engine/src/doom.test.ts › a card next to the act or agenda deck › loses the doom on tough_crowd as the agenda advances, like all doom in play`](../../packages/engine/src/doom.test.ts#L1053)
+    Test: [`packages/engine/src/doom.test.ts › a card next to the act or agenda deck › keeps tough_crowd next to the $deck deck and in play as the deck advances`](../../packages/engine/src/doom.test.ts#L1039)
+    Test: [`packages/engine/src/doom.test.ts › a card next to the act or agenda deck › loses the doom on tough_crowd as the agenda advances, like all doom in play`](../../packages/engine/src/doom.test.ts#L1052)
 - A card whose back is a card of its own (a Bystander's story side, the Organist's other side) turns into that card where it stands, either way, keeping its tokens and attachments: flipping doesn't leave play ([Leaves Play](https://arkhamdb.com/rules#Leaves_Play)). An encounter card's back and an act's or agenda's b side don't turn over by hand (an act or agenda turns over by advancing).
   Test: [`packages/engine/src/card_sides.test.ts › FlipCard › turns an enemy into the story card on its back, where it was and with its damage`](../../packages/engine/src/card_sides.test.ts#L43)
   Test: [`packages/engine/src/card_sides.test.ts › FlipCard › turns the story card back into the enemy on its front`](../../packages/engine/src/card_sides.test.ts#L57)
@@ -93,6 +93,8 @@
   Test: [`packages/engine/src/modifiers.test.ts › effectiveValue › never goes below 0, e.g. -5 shroud on the study (shroud 3)`](../../packages/engine/src/modifiers.test.ts#L79)
   Test: [`packages/engine/src/modifiers.test.ts › skillValues › never goes below 0: intellect 2 with -5`](../../packages/engine/src/modifiers.test.ts#L238)
   Test: [`packages/engine/src/modifiers.test.ts › health and sanity modifiers on an investigator › never goes below 0: sanity 5 with -7`](../../packages/engine/src/modifiers.test.ts#L424)
+  - An investigator's maximum hand size (8, [Upkeep Phase](https://arkhamdb.com/rules#Upkeep_Phase) 4.5) is a modified value too; the players discard down to it themselves, and their panel shows it while a card changes it.
+    Test: [`packages/engine/src/modifiers.test.ts › a hand size modifier › shows alice’s hand size as $handSize with a $by hand size treachery in her threat area`](../../packages/engine/src/modifiers.test.ts#L659)
   - An enemy's health and the damage and horror of its attack are modified values too (Mask of Umôrdhoth's "+2 health", Unnatural Strength's "deals +1 damage"): damage defeats the enemy at its modified health, every attack deals the modified damage and horror, and the board shows them.
     Test: [`packages/engine/src/modifiers.test.ts › enemy health and attack modifiers › a ghoul (health 3) with $name is defeated by 3 damage: $defeated`](../../packages/engine/src/modifiers.test.ts#L304)
     Test: [`packages/engine/src/modifiers.test.ts › enemy health and attack modifiers › shows the ghoul’s raised health on the board: 3 + 2`](../../packages/engine/src/modifiers.test.ts#L321)
