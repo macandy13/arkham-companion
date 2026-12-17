@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ModalDialog } from './ModalDialog';
 
 /** Cards to pick from under one heading (`title`), or under none when the dialog lists one kind. */
-export interface CardPickGroup<Card> {
+interface CardPickGroup<Card> {
   readonly key: string;
   readonly title?: string;
   readonly cards: readonly Card[];
