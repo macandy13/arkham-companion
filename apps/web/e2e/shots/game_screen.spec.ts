@@ -42,11 +42,10 @@ test('the Attic’s connections ticked in the menu its line opens, the Parlor co
     .getByRole('dialog', { name: 'Attic' })
     .or(page.getByRole('region', { name: 'Attic' }));
 
-  // The line on a tablet, the pencil beside the × on a phone.
+  // The line on a tablet, the pencil after the connected places' pills on a phone.
   await details
     .getByRole('region', { name: 'Connected to' })
-    .getByRole('button')
-    .or(details.getByRole('button', { name: 'Change connections' }))
+    .getByRole('button', { expanded: false })
     .click();
   const connections = details.getByRole('list', { name: 'Change connections' });
   await connections.getByRole('button', { name: 'Parlor' }).click();
