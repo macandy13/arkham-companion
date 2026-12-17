@@ -4,7 +4,7 @@ import { resolveValue, type EngineContext } from './cards';
 import { describeDecision } from './describe_decision';
 import { agendaThreshold, doomInPlay } from './doom';
 import type { InstanceId, InvestigatorId, MapId } from './ids';
-import { cardNameOrId, cardsIn, cardsInZone, currentCard } from './lookup';
+import { printableCardName, cardsIn, cardsInZone, currentCard } from './lookup';
 import { mapLocations } from './map';
 import { PHASE_STEP_TITLES } from './phases';
 import type { CardInstance, Decision, GameState, Investigator, PhaseStep } from './state';
@@ -82,7 +82,7 @@ function agendaLine(ctx: EngineContext, state: GameState): string {
   if (!agenda) return 'Agenda: none';
   const threshold = agendaThreshold(ctx, state, agenda);
   const of = threshold === undefined ? '' : `/${threshold}`;
-  return `Agenda: ${cardNameOrId(ctx, state, agenda.id)} – doom ${doomInPlay(state)}${of}`;
+  return `Agenda: ${printableCardName(ctx, state, agenda.id)} – doom ${doomInPlay(state)}${of}`;
 }
 
 function actLine(ctx: EngineContext, state: GameState): string {
@@ -101,7 +101,7 @@ function actLine(ctx: EngineContext, state: GameState): string {
     clues === undefined
       ? 'no clue requirement'
       : `needs ${resolveValue(clues, state.meta.playerCount)} clues${where}`;
-  return `Act: ${cardNameOrId(ctx, state, act.id)} – ${requirement}`;
+  return `Act: ${printableCardName(ctx, state, act.id)} – ${requirement}`;
 }
 
 /**
@@ -118,7 +118,7 @@ function beneathLines(
   if (beneath.length === 0) return [];
   const facedown = beneath.filter((card) => !card.faceUp).length;
   const shown = [
-    ...beneath.filter((card) => card.faceUp).map((card) => cardNameOrId(ctx, state, card.id)),
+    ...beneath.filter((card) => card.faceUp).map((card) => printableCardName(ctx, state, card.id)),
     ...(facedown > 0 ? [`${facedown} facedown`] : []),
   ];
   return [`${indent}beneath: ${shown.join(', ')}`];
@@ -153,10 +153,12 @@ function locationLines(ctx: EngineContext, state: GameState, locationId: Instanc
     ...(present.length > 0 ? [`    investigators: ${present.map((i) => i.name).join(', ')}`] : []),
     ...enemies.map((card) => `    ${cardAtLocationLine(ctx, state, card)}`),
     ...(attached.length > 0
-      ? [`    attached: ${attached.map((card) => cardNameOrId(ctx, state, card.id)).join(', ')}`]
+      ? [
+          `    attached: ${attached.map((card) => printableCardName(ctx, state, card.id)).join(', ')}`,
+        ]
       : []),
     ...beneathLines(ctx, state, locationId, '    '),
-    `    connects to: ${listOrNone(neighbours(ctx, state, locationId).map((id) => cardNameOrId(ctx, state, id)))}`,
+    `    connects to: ${listOrNone(neighbours(ctx, state, locationId).map((id) => printableCardName(ctx, state, id)))}`,
   ];
 }
 
@@ -190,7 +192,7 @@ function investigatorLine(
   const where =
     investigator.locationId === undefined
       ? 'nowhere'
-      : cardNameOrId(ctx, state, investigator.locationId);
+      : printableCardName(ctx, state, investigator.locationId);
   const status = investigator.status === 'active' ? '' : ` (${investigator.status})`;
   const threatArea = namesIn(ctx, state, { kind: 'threatArea', investigatorId: investigator.id });
   return (
@@ -254,7 +256,7 @@ function suggestionLines({ suggestion }: Decision): string[] {
 }
 
 function labelOf(ctx: EngineContext, state: GameState, card: CardInstance): string {
-  return `${cardNameOrId(ctx, state, card.id)} [${card.id}]`;
+  return `${printableCardName(ctx, state, card.id)} [${card.id}]`;
 }
 
 function investigatorName(state: GameState, id: InvestigatorId): string {
@@ -262,7 +264,7 @@ function investigatorName(state: GameState, id: InvestigatorId): string {
 }
 
 function namesIn(ctx: EngineContext, state: GameState, zone: Zone): string[] {
-  return cardsIn(state, zone).map((card) => cardNameOrId(ctx, state, card.id));
+  return cardsIn(state, zone).map((card) => printableCardName(ctx, state, card.id));
 }
 
 /** One line per scenario deck that has cards ("Cultist deck: 5 cards"); not their order, which is hidden. */

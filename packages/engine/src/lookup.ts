@@ -34,14 +34,18 @@ export function cardNameOf(ctx: EngineContext, card: CardInstance): CardName {
 }
 
 /**
- * The printed name of the card `cardId`, or the id itself when the state has no such card or the
- * card data no definition for it: for text that must still read on a broken state, such as the
- * board printer's and a decision's option labels, where `cardNameOf` would throw. An id names its
- * card's code (`01111#1`), so the fallback still says which card it was.
+ * The printed name of the card `cardId` for text that must still read on a broken state, such as
+ * the board printer's and a decision's labels, where `cardNameOf` would throw: its code when the
+ * card data has no definition for it, its id when the state has no such card.
  */
-export function cardNameOrId(ctx: EngineContext, state: GameState, cardId: InstanceId): string {
+export function printableCardName(
+  ctx: EngineContext,
+  state: GameState,
+  cardId: InstanceId,
+): string {
   const card = state.cards[cardId];
-  return (card && ctx.cards.get(card.code)?.name) ?? cardId;
+  if (card === undefined) return cardId;
+  return ctx.cards.get(card.code)?.name ?? card.code;
 }
 
 /** The zone the card `cardId` is in; undefined for a card not in the state. */

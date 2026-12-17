@@ -11,7 +11,7 @@ import type {
 } from './events';
 import type { DecisionId, InstanceId, InvestigatorId } from './ids';
 import { isActiveInvestigator } from './investigators';
-import { cardNameOrId, requireCard } from './lookup';
+import { printableCardName, requireCard } from './lookup';
 import { CommandRejected } from './rejection';
 import { withSuggestion } from './skill_modifiers';
 import { NAMED_AMOUNTS } from './state';
@@ -73,13 +73,13 @@ export function cardOptionLabels(
   state: GameState,
   cardIds: readonly InstanceId[],
 ): string[] {
-  const names = cardIds.map((cardId) => cardNameOrId(ctx, state, cardId));
+  const names = cardIds.map((cardId) => printableCardName(ctx, state, cardId));
   const shared = new Set(duplicates(names));
   const withLocations = cardIds.map((cardId, i) => {
     const name = names[i] ?? cardId;
     const card = requireCard(state.cards, cardId);
     if (!shared.has(name) || !isEnemyOnTable(card)) return name;
-    return `${name} (${cardNameOrId(ctx, state, locationOf(state, card))})`;
+    return `${name} (${printableCardName(ctx, state, locationOf(state, card))})`;
   });
   return numberedDuplicates(withLocations);
 }

@@ -20,7 +20,7 @@ import {
 } from './index';
 import { locationsInPlay, locationsMatching, locationsNamed } from './board';
 import {
-  cardNameOrId,
+  printableCardName,
   cardNamesIn,
   cardsAtLocation,
   cardsIn,
@@ -212,21 +212,26 @@ describe('cardsIn and cardNamesIn', () => {
   });
 });
 
-describe('cardNameOrId', () => {
+describe('printableCardName', () => {
   const study = instanceId('study');
   const ghoul = instanceId('ghoul');
   const { context, state } = newGame()
     .withLocation(study, blankLocation('Study'))
-    .withCard(ghoul, blankEnemy('Ghoul'), atLocation(study))
+    .withCard(ghoul, blankEnemy('ghoul_card', { name: 'Ghoul' }), atLocation(study))
     .start();
   const withoutGhoulData = newGame().withLocation(study, blankLocation('Study')).start().context;
 
   it.each([
     { case: 'a card with card data', ctx: context, id: ghoul, name: 'Ghoul' },
-    { case: 'a card the card data lacks', ctx: withoutGhoulData, id: ghoul, name: 'ghoul' },
+    {
+      case: 'a card the card data lacks by its code',
+      ctx: withoutGhoulData,
+      id: ghoul,
+      name: 'ghoul_card',
+    },
     { case: 'an id that names no card', ctx: context, id: instanceId('missing'), name: 'missing' },
   ])('names $case', ({ ctx, id, name }) => {
-    expect(cardNameOrId(ctx, state, id)).toBe(name);
+    expect(printableCardName(ctx, state, id)).toBe(name);
   });
 });
 
