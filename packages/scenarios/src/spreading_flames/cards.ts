@@ -553,9 +553,9 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
     traits: ['Pact'],
     quantity: 2,
     abilities: [
-      ifYouHave('clues', { max: 0 }, whenRevealed(gainSurge())),
+      ifYouHave('clue', { max: 0 }, whenRevealed(gainSurge())),
       ifYouHave(
-        'clues',
+        'clue',
         { min: 1 },
         whenRevealed(
           skillTest('intellect', 3, {

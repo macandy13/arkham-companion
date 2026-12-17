@@ -68,11 +68,9 @@ describe('InvestigatorBar', () => {
         .withLocation(study, blankLocation('study'))
         .withInvestigator(alder, {
           locationId: study,
-          health: { max: 7, damage: 3 },
-          sanity: { max: 6, horror: 1 },
-          clues: 2,
-          resources: 4,
-          doomOnPlayerCards: 1,
+          health: 7,
+          sanity: 6,
+          tokens: { damage: 3, horror: 1, clue: 2, resource: 4, doom: 1 },
         })
         .withInvestigator(brook, { locationId: study }),
     );
@@ -107,8 +105,9 @@ describe('InvestigatorBar', () => {
           .withLocation(study, blankLocation('study'))
           .withInvestigator(alder, {
             locationId: study,
-            health: { max: 7, damage: 3 },
-            sanity: { max: 6, horror: 1 },
+            health: 7,
+            sanity: 6,
+            tokens: { damage: 3, horror: 1 },
           }),
       );
       render(
@@ -129,7 +128,7 @@ describe('InvestigatorBar', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
-        .withInvestigator(alder, { locationId: study, health: { max: 7, damage: 3 } }),
+        .withInvestigator(alder, { locationId: study, health: 7, tokens: { damage: 3 } }),
     );
     const bar = () => (
       <PlayingOn table={table}>
@@ -283,6 +282,28 @@ describe('InvestigatorBar', () => {
       expect(within(panel('alder')).getByText(line)).toBeTruthy();
     });
 
+    it('shows alder’s changed hand size on the line after where they are, and none for brook', () => {
+      const shackles = instanceId('shackles');
+      const table = PlayTable.start(
+        atStudy.withCard(
+          shackles,
+          blankTreachery('shackles', {
+            modifiers: [{ value: 'handSize', of: 'threatArea', by: -2 }],
+          }),
+          threatAreaOf(alder),
+        ),
+      );
+
+      render(
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(within(panel('alder')).getByText('Hand size 6')).toBeTruthy();
+      expect(within(panel('brook')).queryByText(/Hand size/)).toBeNull();
+    });
+
     it.each([
       { status: 'defeated' as const, line: 'Defeated' },
       { status: 'resigned' as const, line: 'Resigned' },
@@ -292,7 +313,7 @@ describe('InvestigatorBar', () => {
         const table = PlayTable.start(
           newGame()
             .withLocation(study, blankLocation('study'))
-            .withInvestigator(alder, { status, health: { max: 7, damage: 2 } }),
+            .withInvestigator(alder, { status, health: 7, tokens: { damage: 2 } }),
         );
 
         render(
@@ -656,10 +677,9 @@ describe('InvestigatorBar', () => {
       })
       .withInvestigator(alder, {
         locationId: study,
-        health: { max: 7, damage: 2 },
-        sanity: { max: 6, horror: 2 },
-        clues: 1,
-        resources: 3,
+        health: 7,
+        sanity: 6,
+        tokens: { damage: 2, horror: 2, clue: 1, resource: 3 },
       });
     const bubble = () => screen.getByRole('complementary', { name: /^alder · / });
     const doubleTap = (counter: HTMLElement) => {
@@ -704,9 +724,9 @@ describe('InvestigatorBar', () => {
           .withLocation(study, blankLocation('study'))
           .withInvestigator(alder, {
             locationId: study,
-            health: { max: 7, damage: 0 },
-            sanity: { max: 6, horror: 0 },
-            resources: 0,
+            health: 7,
+            sanity: 6,
+            tokens: { resource: 0 },
           }),
       );
       render(
@@ -1065,7 +1085,7 @@ describe('InvestigatorBar', () => {
         PlayTable.start(
           newGame()
             .withLocation(study, blankLocation('study'))
-            .withInvestigator(alder, { locationId: study, resources: 5 })
+            .withInvestigator(alder, { locationId: study, tokens: { resource: 5 } })
             .withTurnOf(alder),
         );
       const playSheet = () => screen.getByRole('dialog', { name: 'Play a card' });
@@ -1139,7 +1159,7 @@ describe('InvestigatorBar', () => {
     // Alder has 1 doom on his player cards, as a card placed it, and nothing else.
     const alderWithDoom = newGame()
       .withLocation(study, blankLocation('study'))
-      .withInvestigator(alder, { locationId: study, doomOnPlayerCards: 1 });
+      .withInvestigator(alder, { locationId: study, tokens: { doom: 1 } });
     const doomCounter = () => {
       const counter = panel('alder').querySelector<HTMLElement>('[data-stat="doom"] dd > *');
       if (!counter) throw new Error('alder shows no doom');
@@ -1239,7 +1259,7 @@ describe('InvestigatorBar', () => {
         newGame()
           .withLocation(study, blankLocation('study'), { revealed: true })
           .withLocation(hallway, blankLocation('hallway'), { revealed: true })
-          .withInvestigator(alder, { locationId: study, clues: 2 }),
+          .withInvestigator(alder, { locationId: study, tokens: { clue: 2 } }),
       );
       render(
         <>
@@ -1266,7 +1286,7 @@ describe('InvestigatorBar', () => {
       const table = PlayTable.start(
         newGame()
           .withLocation(study, blankLocation('study'), { revealed: true })
-          .withInvestigator(alder, { locationId: study, clues: 2 }),
+          .withInvestigator(alder, { locationId: study, tokens: { clue: 2 } }),
       );
       render(
         <>
@@ -1320,7 +1340,7 @@ describe('InvestigatorBar', () => {
               blankAct('first_act', { advance: { kind: 'spendClues', clues: perInvestigator(2) } }),
             )
             .withAct(instanceId('second_act'), blankAct('second_act'))
-            .withInvestigator(alder, { locationId: study, clues: 1 })
+            .withInvestigator(alder, { locationId: study, tokens: { clue: 1 } })
             .withTurnOf(alder),
         );
         renderWithAct(table, firstAct);
@@ -1341,7 +1361,7 @@ describe('InvestigatorBar', () => {
               blankAct('first_act', { advance: { kind: 'spendClues', clues: perInvestigator(2) } }),
             )
             .withAct(instanceId('second_act'), blankAct('second_act'))
-            .withInvestigator(alder, { locationId: study, clues: 2 })
+            .withInvestigator(alder, { locationId: study, tokens: { clue: 2 } })
             .withTurnOf(alder),
         );
         renderWithAct(table, firstAct);
@@ -1374,7 +1394,7 @@ describe('InvestigatorBar', () => {
               blankAct('second_deck_act2', { stage: { number: 2 } }),
               2,
             )
-            .withInvestigator(alder, { locationId: study, clues: 2 })
+            .withInvestigator(alder, { locationId: study, tokens: { clue: 2 } })
             .withTurnOf(alder),
         );
         renderWithAct(table, secondDeckAct);
@@ -1402,7 +1422,7 @@ describe('InvestigatorBar', () => {
             newGame()
               .withLocation(study, blankLocation('study'), { revealed: true })
               .withAct(firstAct, ritualAct)
-              .withInvestigator(alder, { locationId: study, clues: 2 })
+              .withInvestigator(alder, { locationId: study, tokens: { clue: 2 } })
               .withInvestigator(brook, { locationId: study })
               .withTurnOf(turn),
           );
@@ -1421,7 +1441,7 @@ describe('InvestigatorBar', () => {
       const table = PlayTable.start(
         newGame()
           .withLocation(study, blankLocation('study'), { revealed: true })
-          .withInvestigator(alder, { locationId: study, clues: 2 }),
+          .withInvestigator(alder, { locationId: study, tokens: { clue: 2 } }),
       );
       render(
         <PlayingOn table={table}>
@@ -1448,7 +1468,7 @@ describe('InvestigatorBar', () => {
       const table = PlayTable.start(
         newGame()
           .withLocation(study, blankLocation('study'), { revealed: true })
-          .withInvestigator(alder, { locationId: study, clues }),
+          .withInvestigator(alder, { locationId: study, tokens: { clue: clues } }),
       );
       render(
         <PlayingOn table={table} busy={busy}>
@@ -1476,9 +1496,9 @@ describe('InvestigatorBar', () => {
           .withLocation(study, blankLocation('study'), { revealed: true })
           .withInvestigator(alder, {
             locationId: study,
-            health: { max: 7, damage: 2 },
-            sanity: { max: 6, horror: 2 },
-            resources: 3,
+            health: 7,
+            sanity: 6,
+            tokens: { damage: 2, horror: 2, resource: 3 },
           }),
       );
 

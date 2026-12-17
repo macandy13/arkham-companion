@@ -27,7 +27,7 @@ import { requireInvestigator } from './investigators';
 import { engageEvents } from './engagement';
 import { enemiesMatching } from './enemies';
 import { replay } from './reducer';
-import { answer, rejectionFrom, stateAfter } from '../test/utils';
+import { answer, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -76,8 +76,8 @@ const aliceInHall = hallCellarAttic.withInvestigator(alice, { locationId: hall }
 /** The map with alice (seat 0) and bob (seat 1), both at `where`, with the given clues. */
 function aliceAndBobAt(where: InstanceId, clues: { alice: number; bob: number }): GameBuilder {
   return hallCellarAttic
-    .withInvestigator(alice, { locationId: where, clues: clues.alice })
-    .withInvestigator(bob, { locationId: where, clues: clues.bob });
+    .withInvestigator(alice, { locationId: where, tokens: { clue: clues.alice } })
+    .withInvestigator(bob, { locationId: where, tokens: { clue: clues.bob } });
 }
 
 describe('SpawnEnemy', () => {
@@ -705,9 +705,7 @@ describe('MoveEnemy toward a location', () => {
     ({ type: 'MoveEnemy', enemyId: ghoul, toward }) as const;
 
   it('moves an enemy in the attic one location towards the hall, into the cellar', () => {
-    const { context, state } = hallCellarAttic
-      .withCard(ghoul, ghoulCard, atLocation(attic))
-      .start();
+    const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, atLocation(attic)).start();
 
     const after = stateAfter(context, state, moveGhoulToward(hall));
 
@@ -723,9 +721,7 @@ describe('MoveEnemy toward a location', () => {
   });
 
   it('moves an exhausted enemy too', () => {
-    const { context, state } = hallCellarAttic
-      .withCard(ghoul, ghoulCard, atLocation(attic))
-      .start();
+    const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, atLocation(attic)).start();
     const exhausted = stateAfter(context, state, { type: 'ExhaustCard', cardId: ghoul });
 
     const after = stateAfter(context, exhausted, moveGhoulToward(hall));
@@ -738,7 +734,7 @@ describe('MoveEnemy toward a location', () => {
     { name: 'there is no path there', toward: instanceId('shed') },
     { name: 'the target is set aside, not in play', toward: instanceId('set_aside_parlor') },
   ])('leaves the enemy in the cellar when $name', ({ toward }) => {
-    const { context, state } = hallCellarAttic
+    const { context, state } = aliceInHall
       .withLocation(instanceId('shed'), blankLocation('shed'))
       .withCard(instanceId('set_aside_parlor'), blankLocation('parlor'), setAside)
       .withCard(ghoul, ghoulCard, atLocation(cellar))
@@ -773,9 +769,7 @@ describe('MoveEnemy toward a location', () => {
   });
 
   it('rejects a chosen step that is not the first of its shortest ways', () => {
-    const { context, state } = hallCellarAttic
-      .withCard(ghoul, ghoulCard, atLocation(attic))
-      .start();
+    const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, atLocation(attic)).start();
 
     expect(rejectionFrom(context, state, { ...moveGhoulToward(hall), to: hall })).toEqual({
       code: 'enemyCannotMove',
@@ -916,7 +910,7 @@ describe('SwapPlaces', () => {
 
     const after = stateAfter(context, state, swapAliceWithGhoul);
 
-    expect(requireInvestigator(after, alice).sanity.horror).toBe(1);
+    expect(tokensOf(after, alice).horror).toBe(1);
   });
 
   it('rejects the swap when a card keeps the ghoul out of the hall, as Barricade does', () => {
@@ -1320,8 +1314,8 @@ describe('SpawnEnemy with "Spawn - Engaged with prey" and prey "Most clues"', ()
   /** Alice in the hall and bob in the attic, with the given clues. */
   function aliceInHallBobInAttic(clues: { alice: number; bob: number }): GameBuilder {
     return hallCellarAttic
-      .withInvestigator(alice, { locationId: hall, clues: clues.alice })
-      .withInvestigator(bob, { locationId: attic, clues: clues.bob });
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: clues.alice } })
+      .withInvestigator(bob, { locationId: attic, tokens: { clue: clues.bob } });
   }
 
   it('spawns engaged with the investigator its prey picks, wherever they are, not the drawer', () => {

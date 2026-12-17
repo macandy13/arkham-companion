@@ -254,6 +254,18 @@ export function defeatedByDamage(
 }
 
 /**
+ * The defeats a lowered health causes: each enemy on the table whose damage has reached the health
+ * the cards in play now give it (`enemyHealth`), in card order. Damage defeats as it is dealt or
+ * moved (`defeatedByDamage`); this is for a modifier that lowers an enemy's health to the damage
+ * it already has, or a card raising it that leaves play, as defeat is checked constantly (Rules
+ * Reference, "Health and Damage"). The chain asks for it after every batch of events it emits
+ * (`emitWithDefeatChecks` in `handle.ts`), as for investigators (`limitDefeatEvents`).
+ */
+export function healthDefeatEvents(ctx: EngineContext, state: GameState): EnemyDefeated[] {
+  return enemiesOnTable(ctx, state).flatMap((enemy) => defeatedByDamage(ctx, state, enemy, 0));
+}
+
+/**
  * The `EnemyDefeated` of `enemy`: to the victory display if it has victory, else to the encounter
  * discard, or back to its owner for a weakness (`CardInstance.owner`), out of the scenario. Victory
  * wins for a weakness too: it replaces "the discard pile", whichever pile that is (Rules

@@ -1,6 +1,12 @@
 import { assertNever } from '@arkham/util';
 import type { BasicAction } from './action_costs';
-import { cardStats, resolveValue, type EngineContext } from './cards';
+import {
+  cardStats,
+  resolveAmount,
+  resolveValue,
+  type EngineContext,
+  type TokenAmount,
+} from './cards';
 import { cardsInPlay, hasActiveAbilities } from './doom';
 import type { InvestigatorId } from './ids';
 import type { UsageLimit, UsagePeriod } from './usage_limits';
@@ -12,8 +18,10 @@ import {
   type CardScope,
   type InvestigatorScope,
 } from './scopes';
-import type { InvestigatorMeasure } from './abilities/types';
-import { boostedSkills, remainingHealth, remainingSanity, statValue } from './investigators';
+import type { InvestigatorMeasure, Quantity } from './abilities/types';
+import { quantityFrom } from './abilities/resolve';
+import { boostedSkills, remainingHealth, remainingSanity } from './investigators';
+import { heldTokens } from './tokens';
 import type {
   CardChange,
   CardInstance,
@@ -45,6 +53,19 @@ export type CardValue = LocationValue | EnemyValue | AgendaValue;
  * against the changed ones (`withModifiedLimits`).
  */
 export type InvestigatorLimit = 'health' | 'sanity';
+
+/**
+ * Other investigator values a modifier may change: the hand size the upkeep phase checks
+ * ("Your maximum hand size is reduced by 2" is `{ value: 'handSize', of: 'threatArea', by: -2 }`).
+ * The players hold their hands, so the engine only shows it (`handSize`).
+ */
+export type InvestigatorValue = 'handSize';
+
+/**
+ * The hand size an investigator discards down to in the upkeep phase, unless a card changes it
+ * (Rules Reference, "Upkeep Phase", 4.5: "discards down to 8 cards").
+ */
+export const PRINTED_HAND_SIZE = 8;
 
 /**
  * Raises the cost of basic actions: Frozen in Fear's "The first move, fight, or evade action you
@@ -101,23 +122,33 @@ export type Modifier =
   | {
       value: LocationValue;
       of: Exclude<CardScope, 'enemiesHere' | 'enemiesAtHost' | 'eachEnemy' | 'currentAgenda'>;
-      by: number;
+      by: ModifierAmount;
     }
-  | { value: EnemyValue; of: Exclude<CardScope, 'currentAgenda'>; by: number }
-  | { value: AgendaValue; of: 'self' | 'currentAgenda'; by: number }
-  | { value: SkillName; of: InvestigatorScope; by: number }
-  | { value: InvestigatorLimit; of: InvestigatorScope; by: number }
+  | { value: EnemyValue; of: Exclude<CardScope, 'currentAgenda'>; by: ModifierAmount }
+  | { value: AgendaValue; of: 'self' | 'currentAgenda'; by: ModifierAmount }
+  | { value: SkillName; of: InvestigatorScope; by: ModifierAmount }
+  | { value: InvestigatorLimit; of: InvestigatorScope; by: ModifierAmount }
+  | { value: InvestigatorValue; of: InvestigatorScope; by: ModifierAmount }
   | ActionCostModifier
   | LocationActionCostModifier;
+
+/**
+ * How much a value modifier changes: a number, one per investigator ("+1 health per investigator",
+ * `perInvestigator(1)`), or `by` for each point of a quantity read from the modifier's own card
+ * ("+1 fight for each doom on it", `{ per: tokensOn(self(), 'doom'), by: 1 }`; `quantityFrom`).
+ * `modifiersOn` works it out, so readers see a number (`ActiveModifier.by`).
+ */
+export type ModifierAmount = TokenAmount | { per: Quantity; by: number };
 
 /** What a modifier is applied to: a card in play or an investigator. */
 export type ModifiedSubject =
   { kind: 'card'; card: CardInstance } | { kind: 'investigator'; investigatorId: InvestigatorId };
 
-/** A modifier that applies now, with the card whose constant ability it is. */
+/** A modifier that applies now, with the card whose constant ability it is and its amount now. */
 export interface ActiveModifier {
   source: CardInstance;
   modifier: Modifier;
+  by: number;
 }
 
 /**
@@ -134,8 +165,20 @@ export function modifiersOn(
     .flatMap((source) =>
       (cardStats(ctx.cards, source.code).modifiers ?? [])
         .filter((modifier) => names(ctx, state, source, modifier, subject))
-        .map((modifier) => ({ source, modifier })),
+        .map((modifier) => ({ source, modifier, by: amountOf(ctx, state, source, modifier.by) })),
     );
+}
+
+/** What `amount` of a modifier on `source` comes to now (`ModifierAmount`). */
+function amountOf(
+  ctx: EngineContext,
+  state: GameState,
+  source: CardInstance,
+  amount: ModifierAmount,
+): number {
+  return typeof amount === 'object' && 'per' in amount
+    ? amount.by * quantityFrom(ctx, state, amount.per, source)
+    : resolveAmount(amount, state.meta.playerCount);
 }
 
 /**
@@ -170,7 +213,7 @@ export function modifiedValue(
 ): { printed: number; changes: CardChange[] } {
   const changes = modifiersOn(ctx, state, { kind: 'card', card })
     .filter(({ modifier }) => modifier.value === value)
-    .map(({ source, modifier }) => ({ cardId: source.id, by: modifier.by }));
+    .map(({ source, by }) => ({ cardId: source.id, by }));
   return {
     printed: printedValue(ctx, state, card, value),
     changes: [...changes, ...lastingChanges(state, { cardId: card.id, value })],
@@ -207,7 +250,7 @@ export function skillChanges(
 ): CardChange[] {
   const constant = modifiersOn(ctx, state, { kind: 'investigator', investigatorId: investigator })
     .filter(({ modifier }) => modifier.value === skill)
-    .map(({ source, modifier }) => ({ cardId: source.id, by: modifier.by }));
+    .map(({ source, by }) => ({ cardId: source.id, by }));
   return [...constant, ...lastingChanges(state, { investigatorId: investigator, value: skill })];
 }
 
@@ -258,15 +301,34 @@ export function withModifiedLimits(
     Math.max(
       0,
       changes.reduce(
-        (total, { modifier }) => (modifier.value === value ? total + modifier.by : total),
+        (total, { modifier, by }) => (modifier.value === value ? total + by : total),
         printed,
       ),
     );
   return {
     ...investigator,
-    health: { ...investigator.health, max: limit('health', investigator.health.max) },
-    sanity: { ...investigator.sanity, max: limit('sanity', investigator.sanity.max) },
+    health: limit('health', investigator.health),
+    sanity: limit('sanity', investigator.sanity),
   };
+}
+
+/**
+ * The hand size `investigator` discards down to in the upkeep phase: the printed 8
+ * (`PRINTED_HAND_SIZE`) plus every active hand size modifier, never below 0. The players keep
+ * their hands, so only the investigator's view shows it (`InvestigatorView.handSize`).
+ */
+export function handSize(ctx: EngineContext, state: GameState, investigator: Investigator): number {
+  const changes = modifiersOn(ctx, state, {
+    kind: 'investigator',
+    investigatorId: investigator.id,
+  });
+  return Math.max(
+    0,
+    changes.reduce(
+      (total, { modifier, by }) => (modifier.value === 'handSize' ? total + by : total),
+      PRINTED_HAND_SIZE,
+    ),
+  );
 }
 
 /**
@@ -290,7 +352,7 @@ export function investigatorMeasure(
     case 'agility':
       return skillValues(ctx, state, investigator)[measure];
     default:
-      return statValue(investigator, measure);
+      return heldTokens(investigator, measure);
   }
 }
 
@@ -320,6 +382,7 @@ function names(
     case 'combat':
     case 'agility':
     case 'sanity':
+    case 'handSize':
       return (
         subject.kind === 'investigator' && binds(state, source, modifier.of, subject.investigatorId)
       );

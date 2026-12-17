@@ -66,7 +66,7 @@ describe('AppRoutes', () => {
     { path: '/', bar: [], up: false },
     { path: '/settings', bar: ['Settings', 'For this device'], up: true },
     { path: '/new', bar: ['New game', 'A campaign or one scenario'], up: true },
-    { path: '/new?mode=quick', bar: ['Quick game', 'One scenario, no campaign log'], up: true },
+    { path: '/new?mode=quick', bar: ['One scenario', 'One scenario, no campaign log'], up: true },
   ])('names $path in the app bar', ({ path, bar, up }) => {
     renderAt(path);
     const appBar = screen.getByRole('banner');

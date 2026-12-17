@@ -104,22 +104,27 @@ export type BlankInvestigatorFields = Partial<Omit<Investigator, 'id'>>;
  * damage, horror or clues, 3 actions, seat 0, not placed. Unlike a blank card
  * these are not zeros, because an investigator with no health or sanity is
  * defeated; the 5 resources are what every investigator starts a scenario
- * with. Their name and card code are their ID unless `fields` sets them.
+ * with, which `fields.tokens` changes kind by kind (`{ resource: 0 }` for none). Their name and
+ * card code are their ID unless `fields` sets them.
  */
 export function blankInvestigator(id: string, fields: BlankInvestigatorFields = {}): Investigator {
+  const { tokens, ...rest } = fields;
   return {
     code: investigatorCode(id),
     name: id,
     seat: 0,
-    health: { max: 8, damage: 0 },
-    sanity: { max: 6, horror: 0 },
-    clues: 0,
-    resources: 5,
-    doomOnPlayerCards: 0,
+    health: 8,
+    sanity: 6,
     actionsRemaining: 3,
     skills: { willpower: 3, intellect: 3, combat: 3, agility: 3 },
     status: 'active',
-    ...fields,
+    ...rest,
+    tokens: withoutZeros({ resource: 5, ...tokens }),
     id: investigatorId(id),
   };
+}
+
+/** The tokens without the kinds counted 0, which a holder leaves out (`withTokenDelta`). */
+function withoutZeros(tokens: Investigator['tokens']): Investigator['tokens'] {
+  return Object.fromEntries(Object.entries(tokens).filter(([, count]) => count !== 0));
 }

@@ -22,7 +22,7 @@ import {
   zoneKey,
   type ScenarioReference,
 } from './index';
-import { rejectionOf } from '../test/utils';
+import { rejectionOf, tokensOf } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -171,13 +171,14 @@ describe('newGame', () => {
     const { state } = newGame()
       .withLocation(study, studyCard)
       .withInvestigator(alice, { locationId: study })
-      .withInvestigator(bob, { clues: 2 })
+      .withInvestigator(bob, { tokens: { clue: 2 } })
       .start();
 
     expect(state.investigators).toMatchObject([
-      { id: alice, seat: 0, locationId: study, clues: 0 },
-      { id: bob, seat: 1, clues: 2 },
+      { id: alice, seat: 0, locationId: study },
+      { id: bob, seat: 1 },
     ]);
+    expect([tokensOf(state, alice).clue, tokensOf(state, bob).clue]).toEqual([0, 2]);
   });
 
   it('keeps the cards of a zone in the order they are added, top first', () => {
