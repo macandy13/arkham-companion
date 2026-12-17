@@ -112,25 +112,20 @@
 /*
  * Where the investigator is and how their round goes, a line under their card in the table's
  * colours, after the lead marker: a pentagon like the game's lead investigator token. The turn
- * needs no marker, since the turn controls' action arrows show whose turn it is.
+ * needs no marker, since the turn controls' action arrows show whose turn it is. A hand size a
+ * card changes gets a line of its own under it in the same quiet type: on a phone the turn
+ * controls leave no room beside the markers.
  */
-#board > #investigators > section > p[data-whereabouts] {
-  display: flex;
-  gap: var(--space-1);
-  align-items: center;
+#board > #investigators > section > :is(p[data-whereabouts], p[data-hand-size]) {
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-note);
 }
 
-/*
- * A hand size a card changes, on a line of its own under where they are, in the same quiet type:
- * on a phone the turn controls leave no room beside the markers.
- */
-#board > #investigators > section > p[data-hand-size] {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-note);
+#board > #investigators > section > p[data-whereabouts] {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
 }
 
 #investigators p[data-whereabouts] > [data-marker] {
