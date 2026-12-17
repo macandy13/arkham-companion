@@ -855,7 +855,16 @@ function withReplacedDeckCard(draft: SetupDraft, step: ReplaceDeckCardStep): Set
   return {
     ...draft,
     cards: draft.cards.map((card) =>
-      inDeck(card) ? { ...card, code: step.with, id: newId(step.with, []) } : card,
+      inDeck(card)
+        ? {
+            ...card,
+            code: step.with,
+            id: newId(
+              step.with,
+              draft.cards.map((other) => other.code),
+            ),
+          }
+        : card,
     ),
   };
 }
