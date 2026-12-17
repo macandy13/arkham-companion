@@ -615,6 +615,8 @@ export interface DefeatInvestigator {
   investigatorId: InvestigatorId;
   /** The 1 trauma the card adds, as in "is defeated and suffers 1 physical trauma". */
   trauma?: TraumaKind;
+  /** "… is killed": defeated, and killed in the campaign once the scenario ends (`Defeat.killed`). */
+  killed?: true;
 }
 
 /**

@@ -185,6 +185,7 @@ export {
   attachToLocation,
   atEndOfTurn,
   defeatEachInvestigator,
+  killInvestigator,
   eachInvestigatorResigns,
   discardEachEnemy,
   discardEachEnemyAt,
