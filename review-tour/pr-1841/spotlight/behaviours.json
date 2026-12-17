@@ -1,0 +1,21 @@
+{
+  "head": "1d3eaff6cf11ef769d55d4aaf6e070aa0d95de94",
+  "behaviours": [
+    {
+      "texts": [
+        "Card effects",
+        "Weakness",
+        "Move"
+      ],
+      "test": "game_screen.spec.ts › Roland Banks’ card opened whole from its art, to read its abilities",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-16aa7174163a485ac64d-0-end.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-16aa7174163a485ac64d-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-069ae4cc91161ad6c91a-0-end.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-069ae4cc91161ad6c91a-0-end.png"
+      }
+    }
+  ]
+}
