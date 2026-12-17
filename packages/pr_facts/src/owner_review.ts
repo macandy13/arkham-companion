@@ -6,11 +6,14 @@
 /** A submitted review as `GET /pulls/{n}/reviews` lists it: who, its state, on which commit. */
 export interface SubmittedReview {
   readonly author: string;
-  readonly state: string;
+  readonly state: ReviewState;
   readonly commit: string;
 }
 
-const DECIDING_STATES: readonly string[] = ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'];
+/** A review's `state` as the REST API gives it. */
+export type ReviewState = 'APPROVED' | 'CHANGES_REQUESTED' | 'COMMENTED' | 'DISMISSED' | 'PENDING';
+
+const DECIDING_STATES: readonly ReviewState[] = ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'];
 
 /**
  * The owner's last approving, rejecting or dismissed review: GitHub lists every review ever

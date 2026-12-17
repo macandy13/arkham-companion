@@ -28,6 +28,11 @@ describe('ownerApprovedHead', () => {
       approved: true,
     },
     {
+      name: "the owner's comment on the head",
+      reviews: [{ author: 'macandy13', state: 'COMMENTED', commit: 'head_after_fix' }],
+      approved: false,
+    },
+    {
       name: "the owner's approval, then a request for changes",
       reviews: [
         { author: 'macandy13', state: 'APPROVED', commit: 'head_after_fix' },

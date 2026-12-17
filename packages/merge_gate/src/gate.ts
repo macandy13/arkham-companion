@@ -9,7 +9,7 @@
  * with the rules checker standing in for the owner on rule code.
  */
 // A path, not a package: gate.yml runs the CLI with plain node, without an install.
-import { latestOwnerReview } from '../../pr_facts/src/owner_review.ts';
+import { latestOwnerReview, type ReviewState } from '../../pr_facts/src/owner_review.ts';
 import { parseVerdict, type MergeVerdict } from './verdict.ts';
 
 type Brand<T, B extends string> = T & { readonly __brand: B };
@@ -46,7 +46,7 @@ export interface PullRequestReview {
   readonly author: GitHubLogin;
   /** The commit the review was given on; an approval passes only that commit. */
   readonly commit: CommitSha;
-  readonly state: 'APPROVED' | 'CHANGES_REQUESTED' | 'COMMENTED' | 'DISMISSED' | 'PENDING';
+  readonly state: ReviewState;
 }
 
 /** One conversation comment; the gate looks for a `merge-verdict` block in it. */
