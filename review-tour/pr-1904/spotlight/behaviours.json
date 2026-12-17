@@ -1,0 +1,20 @@
+{
+  "head": "c11117d1310287ad97b29e43826fa94cbed9ca5f",
+  "behaviours": [
+    {
+      "texts": [
+        "Night of the Zealot",
+        "Return to the Night of the Zealot"
+      ],
+      "test": "campaign_resolution.spec.ts › write a scenario resolution into the campaign log",
+      "tablet": {
+        "before": "before-spotlight-6db047788708b1b4eae3-371d39091fa6b990c5ba-0-4.png",
+        "after": "after-spotlight-6db047788708b1b4eae3-371d39091fa6b990c5ba-0-4.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-6db047788708b1b4eae3-ceb7fa7bfb58ec1e6c37-0-3.png",
+        "after": "after-spotlight-phone-6db047788708b1b4eae3-ceb7fa7bfb58ec1e6c37-0-3.png"
+      }
+    }
+  ]
+}
