@@ -6,12 +6,12 @@ Ties go to the lead investigator.
 
 - "Highest [combat]" or "Lowest [agility]" compares the investigators' skill values (Ghoul Priest, Young Deep One, Relentless Dark Young). The app reads the skill value now (`skillValues`): the printed skill plus its lasting boost, which the players set for player cards in play (Beat Cop's +1 [combat]), and the modifiers of encounter cards in play ("You get -1 [combat]"), never below 0; a modifier that lasts only one test does not count.
   Test: [`packages/engine/src/prey.test.ts › preferredByPrey on counters and skills › "$prey" picks $expected`](../../packages/engine/src/prey.test.ts#L75)
-  Remaining health and sanity count from the modified limits (a card's -1 sanity lowers what is left).
-  Test: [`packages/engine/src/prey.test.ts › preferredByPrey on counters and skills › counts a card's sanity modifier: alice, 3 sanity left of 6 with -1 from a treachery in her threat area, has less left than bob at 3`](../../packages/engine/src/prey.test.ts#L121)
   Test: [`packages/engine/src/prey.test.ts › preferredByPrey on counters and skills › counts a lasting boost: alice, combat 2 boosted by 4, has the highest combat over bob at 5`](../../packages/engine/src/prey.test.ts#L81)
   Test: [`packages/engine/src/prey.test.ts › preferredByPrey on counters and skills › counts a card's skill modifier: bob, combat 5 with -3 from a treachery in his threat area, has the lowest combat`](../../packages/engine/src/prey.test.ts#L99)
 - "Most / Least remaining health or sanity", "Most damage / horror / clues / resources" compare the investigators' counters ("least" and "fewest" mean the same as "lowest").
   Test: [`packages/engine/src/prey.test.ts › preferredByPrey on counters and skills › "$prey" picks $expected`](../../packages/engine/src/prey.test.ts#L75)
+  Remaining health and sanity count from the modified limits (a card's -1 sanity lowers what is left).
+  Test: [`packages/engine/src/prey.test.ts › preferredByPrey on counters and skills › counts a card's sanity modifier: alice, 3 sanity left of 6 with -1 from a treachery in her threat area, has less left than bob at 3`](../../packages/engine/src/prey.test.ts#L121)
 - "Nearest to another [[Cultist]] enemy" (Narôgath): the investigator with the fewest connections ([Nearest](https://arkhamdb.com/rules#Nearest)) to the nearest other enemy with that trait. An engaged enemy counts at its investigator's location, and one no path reaches doesn't count. With none on the table everyone ties (our reading).
   Test: [`packages/engine/src/prey.test.ts › preferredByPrey "Nearest to another [[Cultist]] enemy" › picks the investigator nearest to another Cultist, not to the enemy itself`](../../packages/engine/src/prey.test.ts#L165)
   Test: [`packages/engine/src/prey.test.ts › preferredByPrey "Nearest to another [[Cultist]] enemy" › ignores enemies without the trait`](../../packages/engine/src/prey.test.ts#L171)
