@@ -1568,7 +1568,7 @@ function hostChangesOf(
       : { kind: 'cannot', cannot: restriction.cannot },
   );
   const changes = modifiersOn(ctx, state, { kind: 'card', card: host }).flatMap(
-    ({ source, modifier }): HostChange[] => {
+    ({ source, modifier, by }): HostChange[] => {
       if (source.id !== card.id) return [];
       switch (modifier.value) {
         case 'shroud':
@@ -1577,11 +1577,11 @@ function hostChangesOf(
         case 'damage':
         case 'horror':
         case 'doomThreshold':
-          return [{ kind: 'value', value: modifier.value, by: modifier.by }];
+          return [{ kind: 'value', value: modifier.value, by }];
         case 'health':
           return isInvestigatorScope(modifier.of)
             ? []
-            : [{ kind: 'value', value: modifier.value, by: modifier.by }];
+            : [{ kind: 'value', value: modifier.value, by }];
         case 'actionCost':
           return isLocationCost(modifier)
             ? [{ kind: 'actionCost', actions: modifier.actions, by: modifier.by }]
