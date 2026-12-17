@@ -123,6 +123,11 @@
   font-size: var(--font-size-note);
 }
 
+/* A hand size a card changes, after where they are. */
+#investigators p[data-whereabouts] > [data-hand-size]::before {
+  content: '· ';
+}
+
 #investigators p[data-whereabouts] > [data-marker] {
   width: var(--stat-icon-size);
   height: var(--stat-icon-size);
@@ -159,8 +164,11 @@
   --skill-colour: var(--color-skill-agility);
 }
 
-/* Small buttons, so the panel stays compact. */
-#investigators section button {
+/*
+ * Small buttons, so the panel stays compact. A dialog's footer opened from the panel keeps the
+ * design language's full-size pills, so its outlined choice stands as tall as the brass one.
+ */
+#investigators section button:where(:not(dialog footer > button)) {
   min-width: var(--button-compact);
   min-height: var(--button-compact);
   padding: 0 var(--space-1);

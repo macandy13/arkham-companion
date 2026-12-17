@@ -7,9 +7,9 @@ import type {
   ChaosTokenReleased,
   DecisionWithdrawn,
   Event,
-  InvestigatorChanged,
   InvestigatorDefeated,
   InvestigatorResigned,
+  TokensChanged,
 } from './events';
 import { replay } from './reducer';
 import {
@@ -17,12 +17,12 @@ import {
   cluesToLocationEvents,
   defeatCause,
   isActiveInvestigator,
-  withStatDelta,
 } from './investigators';
 import { withModifiedLimits } from './modifiers';
 import { cardsInZone, requireCard } from './lookup';
 import { discardEncounterCard, moveCardEvent } from './placement';
 import type { GameState, Investigator } from './state';
+import { heldTokens, withTokenDelta } from './tokens';
 
 /** Id of the decision that asks the group for a new lead investigator. */
 const NEW_LEAD_DECISION = decisionId('newLeadInvestigator');
@@ -90,7 +90,7 @@ export function investigatorLeavesEvents(
  * lowers a limit to what the investigator already has (Dreams of R'lyeh's -1 sanity with horror 1
  * below their sanity), as defeat is checked constantly (Rules Reference, "Health and Damage",
  * "Sanity and Horror"). The chain asks for it after every batch of events it emits
- * (`emitWithLimitDefeats` in `handle.ts`).
+ * (`emitWithDefeatChecks` in `handle.ts`).
  */
 export function limitDefeatEvents(ctx: EngineContext, state: GameState): Event[] {
   const events: Event[] = [];
@@ -124,7 +124,7 @@ function reaskedNewLead(state: GameState): Event[] {
 
 /**
  * `damage` and `horror` placed on an investigator at once (Rules Reference,
- * "Dealing Damage/Horror": placed simultaneously): an `InvestigatorChanged`
+ * "Dealing Damage/Horror": placed simultaneously): an `TokensChanged`
  * per amount above 0, then `beforeDefeat` (an attack's `EnemyAttacked`), then the
  * defeat both together cause, if any. Neither amount is lost to a defeat the
  * other causes, unlike two effects in a row. Amounts are checked by callers.
@@ -136,16 +136,16 @@ export function woundEvents(
   amounts: { damage: number; horror: number },
   beforeDefeat: readonly Event[] = [],
 ): Event[] {
-  const changes: InvestigatorChanged[] = (['damage', 'horror'] as const)
-    .filter((stat) => amounts[stat] > 0)
-    .map((stat) => ({
-      type: 'InvestigatorChanged',
+  const changes: TokensChanged[] = (['damage', 'horror'] as const)
+    .filter((token) => amounts[token] > 0)
+    .map((token) => ({
+      type: 'TokensChanged',
       investigatorId: investigator.id,
-      stat,
-      delta: amounts[stat],
+      token,
+      delta: amounts[token],
     }));
   const after = changes.reduce(
-    (inv, change) => withStatDelta(inv, change.stat, change.delta),
+    (inv, change) => withTokenDelta(inv, change.token, change.delta),
     investigator,
   );
   const cause = defeatCause(withModifiedLimits(ctx, state, after));
@@ -163,8 +163,9 @@ export function woundEvents(
 
 /** Clues move to the location they were found at, where the remaining investigators can discover them. */
 function clueEvents(investigator: Investigator): Event[] {
-  if (investigator.clues === 0 || investigator.locationId === undefined) return [];
-  return cluesToLocationEvents(investigator.id, investigator.locationId, investigator.clues);
+  const clues = heldTokens(investigator, 'clue');
+  if (clues === 0 || investigator.locationId === undefined) return [];
+  return cluesToLocationEvents(investigator.id, investigator.locationId, clues);
 }
 
 /**

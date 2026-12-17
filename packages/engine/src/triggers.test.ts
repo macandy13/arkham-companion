@@ -143,8 +143,11 @@ import {
   resolveRevelation,
   runFrom,
   stateAfter,
+  tokensOf,
 } from '../test/utils';
 import { cardsInZone } from './lookup';
+import { heldTokens } from './tokens';
+import { dealDamageTo } from './abilities/dsl';
 
 const hall = instanceId('hall');
 const cellar = instanceId('cellar');
@@ -265,12 +268,13 @@ describe('trigger bus', () => {
       .withConnection(hall, cellar)
       .withInvestigator(alice, { locationId: hall });
 
-    it('runs the abilities of a card turned face up', () => {
+    it('runs the abilities of a card turned face up by a card effect, naming no investigator', () => {
       const { context, state: started } = revealTable.start();
 
       const { state } = execute(context, started, { type: 'RevealLocation', locationId: cellar });
 
       expect(state.cards[instanceId('dooming_agenda')]?.tokens.doom).toBe(1);
+      expect(tokensOf(state, alice).horror).toBe(0);
     });
 
     it('places doom on the card itself when the ability names it', () => {
@@ -288,7 +292,7 @@ describe('trigger bus', () => {
       expect(state.cards[instanceId('second_agenda')]?.tokens.doom).toBeUndefined();
     });
 
-    it('resolves them within the move that revealed the location, naming no investigator', () => {
+    it('resolves them within the move that revealed the location, naming the investigator who entered', () => {
       const { context, state: started } = revealTable.start();
 
       const { state } = execute(context, started, {
@@ -298,7 +302,7 @@ describe('trigger bus', () => {
       });
 
       expect(state.cards[instanceId('dooming_agenda')]?.tokens.doom).toBe(1);
-      expect(state.investigators.find((inv) => inv.id === alice)?.sanity.horror).toBe(0);
+      expect(tokensOf(state, alice).horror).toBe(1);
       expect(checkInvariants(state)).toEqual([]);
     });
 
@@ -475,8 +479,8 @@ describe('trigger bus', () => {
 
       const { state } = execute(context, started, move);
 
-      expect(requireInvestigator(state, alice).sanity.horror).toBe(1);
-      expect(requireInvestigator(state, bob).sanity.horror).toBe(0);
+      expect(tokensOf(state, alice).horror).toBe(1);
+      expect(tokensOf(state, bob).horror).toBe(0);
     });
 
     it('fires when the move reveals the location too', () => {
@@ -493,13 +497,13 @@ describe('trigger bus', () => {
         to: attic,
       });
 
-      expect(requireInvestigator(state, alice).sanity.horror).toBe(1);
+      expect(tokensOf(state, alice).horror).toBe(1);
     });
 
     it('opens no window for an investigator who starts there', () => {
       const { state } = atticTable.start();
 
-      expect(requireInvestigator(state, bob).sanity.horror).toBe(0);
+      expect(tokensOf(state, bob).horror).toBe(0);
       expect(state.pending).toEqual([]);
     });
 
@@ -516,7 +520,7 @@ describe('trigger bus', () => {
       });
 
       expect(requireInvestigator(state, alice)).toMatchObject({ locationId: attic });
-      expect(requireInvestigator(state, alice).sanity.horror).toBe(0);
+      expect(tokensOf(state, alice).horror).toBe(0);
     });
   });
 
@@ -550,7 +554,7 @@ describe('trigger bus', () => {
           answer('test:haunting_dread', result),
         );
 
-        expect(after.investigators.find((inv) => inv.id === alice)?.sanity.horror).toBe(horror);
+        expect(tokensOf(after, alice).horror).toBe(horror);
         expect(after.cards[hauntingDread]?.zone).toEqual(threatAreaOf(alice));
       },
     );
@@ -650,7 +654,7 @@ describe('trigger bus', () => {
         investigatorId: alice,
       });
 
-      expect(requireInvestigator(after, alice).sanity.horror).toBe(horror);
+      expect(tokensOf(after, alice).horror).toBe(horror);
     });
 
     it('deals 1 horror when alice starts her turn at a location with the ability', () => {
@@ -668,7 +672,7 @@ describe('trigger bus', () => {
         investigatorId: alice,
       });
 
-      expect(requireInvestigator(after, alice).sanity.horror).toBe(1);
+      expect(tokensOf(after, alice).horror).toBe(1);
     });
 
     it.each(['investigation', 'enemy', 'mythos'] as const)(
@@ -728,7 +732,7 @@ describe('trigger bus', () => {
       );
 
       expect(after.cards[ghoul]?.tokens.doom).toBe(doom);
-      expect(requireInvestigator(after, alice).sanity.horror).toBe(horror);
+      expect(tokensOf(after, alice).horror).toBe(horror);
     });
 
     it('opens no fight window for an evade', () => {
@@ -765,7 +769,7 @@ describe('trigger bus', () => {
 
       const { state: after, events } = execute(context, asked, answer('investigate:alice', 'pass'));
 
-      expect(requireInvestigator(after, alice)).toMatchObject({ clues: 1, sanity: { horror: 1 } });
+      expect(tokensOf(after, alice)).toMatchObject({ clue: 1, horror: 1 });
       expect(after.cards[fog]?.zone).toEqual({ kind: 'encounterDiscard' });
       const discarded = events.findIndex((e) => e.type === 'CardMoved' && e.cardId === fog);
       const discovered = events.findIndex((e) => e.type === 'CluesDiscovered');
@@ -891,7 +895,7 @@ describe('trigger bus', () => {
 
         const after = stateAfter(context, state, ...commands);
 
-        expect(requireInvestigator(after, alice).sanity.horror).toBe(horror);
+        expect(tokensOf(after, alice).horror).toBe(horror);
       },
     );
     it.each([
@@ -941,8 +945,8 @@ describe('trigger bus', () => {
 
       const after = stateAfter(context, state, command);
 
-      expect(requireInvestigator(after, alice).sanity.horror).toBe(1);
-      expect(requireInvestigator(after, bob).sanity.horror).toBe(0);
+      expect(tokensOf(after, alice).horror).toBe(1);
+      expect(tokensOf(after, bob).horror).toBe(0);
     });
 
     it('opens no window for an enemy engaged at setup', () => {
@@ -953,7 +957,7 @@ describe('trigger bus', () => {
         .start();
 
       expect(state.cards[lurker]?.zone).toEqual(engagedWith(alice));
-      expect(requireInvestigator(state, alice).sanity.horror).toBe(0);
+      expect(tokensOf(state, alice).horror).toBe(0);
     });
 
     it('places 1 doom on the location alice discovers a clue at', () => {
@@ -1020,8 +1024,8 @@ describe('trigger bus', () => {
 
       const after = stateAfter(context, state, ...commands);
 
-      expect(requireInvestigator(after, alice).health.damage).toBe(1);
-      expect(requireInvestigator(after, alice).sanity.horror).toBe(1);
+      expect(tokensOf(after, alice).damage).toBe(1);
+      expect(tokensOf(after, alice).horror).toBe(1);
     });
 
     it('exhausts the ghast in the enemy phase only after its ability has resolved', () => {
@@ -1043,9 +1047,9 @@ describe('trigger bus', () => {
       expect(events.map((event) => event.type)).toEqual([
         'DecisionResolved',
         'PhaseStepsChanged',
-        'InvestigatorChanged', // the attack's damage
+        'TokensChanged', // the attack's damage
         'EnemyAttacked',
-        'InvestigatorChanged', // the ability's horror
+        'TokensChanged', // the ability's horror
         'ExhaustChanged',
       ]);
     });
@@ -1053,7 +1057,7 @@ describe('trigger bus', () => {
     it('drops the ability for an investigator the attack defeated', () => {
       const { context, state } = newGame()
         .withLocation(hall, blankLocation('hall'), { revealed: true })
-        .withInvestigator(alice, { locationId: hall, health: { max: 1, damage: 0 } })
+        .withInvestigator(alice, { locationId: hall, health: 1 })
         .withCard(ghast, ghastCard, engagedWith(alice))
         .withTurnOf(alice)
         .start();
@@ -1068,7 +1072,7 @@ describe('trigger bus', () => {
       });
 
       expect(requireInvestigator(after, alice).status).not.toBe('active');
-      expect(requireInvestigator(after, alice).sanity.horror).toBe(0);
+      expect(tokensOf(after, alice).horror).toBe(0);
     });
   });
 
@@ -1096,7 +1100,7 @@ describe('trigger bus', () => {
         answer('evade:alice:shade', result),
       );
 
-      expect(requireInvestigator(after, alice).sanity.horror).toBe(horror);
+      expect(tokensOf(after, alice).horror).toBe(horror);
     });
 
     it('fires for an exhausted enemy evaded by a card effect', () => {
@@ -1109,7 +1113,7 @@ describe('trigger bus', () => {
         { type: 'EvadeEnemy', enemyId: shade, investigatorId: alice },
       );
 
-      expect(requireInvestigator(after, alice).sanity.horror).toBe(1);
+      expect(tokensOf(after, alice).horror).toBe(1);
     });
 
     it('adds an enemy to the victory display once it is exhausted and disengaged', () => {
@@ -1174,7 +1178,7 @@ describe('trigger bus', () => {
       {
         name: 'engaged with alice, by damage',
         zone: engagedWith(alice),
-        command: { type: 'DamageEnemy', enemyId: wailingSpawn, amount: 1 },
+        command: dealDamageTo(wailingSpawn, 1),
       },
     ])(
       'deals 1 horror to each investigator in the hall when it is defeated $name',
@@ -1192,9 +1196,9 @@ describe('trigger bus', () => {
         const after = stateAfter(context, state, command);
 
         expect(after.cards[wailingSpawn]?.zone).toEqual({ kind: 'encounterDiscard' });
-        expect(requireInvestigator(after, alice).sanity.horror).toBe(1);
-        expect(requireInvestigator(after, bob).sanity.horror).toBe(1);
-        expect(requireInvestigator(after, carol).sanity.horror).toBe(0);
+        expect(tokensOf(after, alice).horror).toBe(1);
+        expect(tokensOf(after, bob).horror).toBe(1);
+        expect(tokensOf(after, carol).horror).toBe(0);
       },
     );
   });
@@ -1319,7 +1323,7 @@ describe('trigger bus', () => {
         ...(answered === undefined ? {} : { margin: answered }),
       });
 
-      expect(state.investigators.find((inv) => inv.id === alice)?.health.damage).toBe(damage);
+      expect(tokensOf(state, alice).damage).toBe(damage);
       expect(events.find((event) => event.type === 'SkillTestResolved')).toMatchObject({
         outcome: 'fail',
         margin: damage,
@@ -1371,10 +1375,7 @@ describe('trigger bus', () => {
             ...(margin === undefined ? {} : { margin }),
           });
 
-          expect(state.investigators.find((inv) => inv.id === alice)).toMatchObject({
-            sanity: { horror },
-            clues,
-          });
+          expect(tokensOf(state, alice)).toMatchObject({ horror, clue: clues });
         },
       );
 
@@ -1459,7 +1460,7 @@ describe('trigger bus', () => {
           margin: 3,
         });
 
-        expect(state.investigators.find((inv) => inv.id === alice)?.clues).toBe(3);
+        expect(tokensOf(state, alice).clue).toBe(3);
       });
 
       describe('with effects next to the margin entry and one per point in its tier', () => {
@@ -1498,10 +1499,7 @@ describe('trigger bus', () => {
               margin,
             });
 
-            expect(state.investigators.find((inv) => inv.id === alice)).toMatchObject({
-              health: { damage },
-              sanity: { horror },
-            });
+            expect(tokensOf(state, alice)).toMatchObject({ damage, horror });
           },
         );
       });
@@ -1531,7 +1529,9 @@ describe('trigger bus', () => {
         margin: 3,
       });
 
-      expect(events.filter((event) => event.type === 'InvestigatorChanged')).toHaveLength(1);
+      expect(
+        events.filter((event) => event.type === 'TokensChanged' && 'investigatorId' in event),
+      ).toHaveLength(1);
     });
 
     it('deals damage and horror together as one effect of each, times the margin', () => {
@@ -1554,10 +1554,7 @@ describe('trigger bus', () => {
 
       const { state } = execute(context, drawn, { ...answer('test:wounding', 'fail'), margin: 2 });
 
-      expect(state.investigators.find((inv) => inv.id === alice)).toMatchObject({
-        health: { damage: 2 },
-        sanity: { horror: 2 },
-      });
+      expect(tokensOf(state, alice)).toMatchObject({ damage: 2, horror: 2 });
     });
 
     it('deals horror for a card that names it', () => {
@@ -1577,7 +1574,7 @@ describe('trigger bus', () => {
         margin: 2,
       });
 
-      expect(state.investigators.find((inv) => inv.id === alice)?.sanity.horror).toBe(2);
+      expect(tokensOf(state, alice).horror).toBe(2);
     });
 
     it('deals nothing on a pass', () => {
@@ -1586,7 +1583,7 @@ describe('trigger bus', () => {
 
       const { state } = execute(context, drawn, answer('test:grasping_hands', 'pass'));
 
-      expect(state.investigators.find((inv) => inv.id === alice)?.health.damage).toBe(0);
+      expect(tokensOf(state, alice).damage).toBe(0);
     });
 
     it.each([
@@ -1603,7 +1600,7 @@ describe('trigger bus', () => {
         });
         const { context, state: started } = newGame()
           .withLocation(hall, blankLocation('hall'), { revealed: true, clues: 0 })
-          .withInvestigator(alice, { locationId: hall, clues })
+          .withInvestigator(alice, { locationId: hall, tokens: { clue: clues } })
           .withCard(instanceId('losing_trail'), losingTrailCard, { kind: 'encounterDeck' })
           .start();
         const drawn = stateAfter(context, started, aliceDraws, resolveRevelation('losing_trail'));
@@ -1613,7 +1610,7 @@ describe('trigger bus', () => {
           margin,
         });
 
-        expect(requireInvestigator(state, alice).clues).toBe(kept);
+        expect(tokensOf(state, alice).clue).toBe(kept);
         expect(state.cards[hall]?.tokens.clue).toBe(placed);
       },
     );
@@ -2654,7 +2651,7 @@ describe('a choice for the lead investigator', () => {
     const state = stateAfter(context, asked, answer('burn_or_spare', optionId));
 
     expect(state.meta.ended).toBe(ended);
-    expect(state.investigators.find((inv) => inv.id === alice)?.sanity.horror).toBe(aliceHorror);
+    expect(tokensOf(state, alice).horror).toBe(aliceHorror);
     expect(state.pending).toEqual([]);
   });
 });
@@ -2709,8 +2706,8 @@ describe('a choice for the investigator who drew the card', () => {
     const state = stateAfter(context, asked, answer('offer', optionId));
 
     expect(state.cards[agenda1]?.tokens.doom).toBe(agendaDoom);
-    expect(requireInvestigator(state, bob).sanity.horror).toBe(bobHorror);
-    expect(requireInvestigator(state, alice).sanity.horror).toBe(0);
+    expect(tokensOf(state, bob).horror).toBe(bobHorror);
+    expect(tokensOf(state, alice).horror).toBe(0);
   });
 });
 
@@ -2749,8 +2746,9 @@ describe('a choice whose options are offered only while their condition holds', 
         .withLocation(hall, blankLocation('hall'), { revealed: true })
         .withInvestigator(alice, {
           locationId: hall,
-          health: { max: 9, damage },
-          sanity: { max: 9, horror },
+          health: 9,
+          sanity: 9,
+          tokens: { damage, horror },
         })
         .withCard(rebirth, rebirthCard, { kind: 'encounterDeck' })
         .start();
@@ -2758,10 +2756,7 @@ describe('a choice whose options are offered only while their condition holds', 
       const state = stateAfter(context, started, aliceDraws, resolveRevelation('rebirth'));
 
       expect(state.pending).toEqual([]);
-      expect(requireInvestigator(state, alice)).toMatchObject({
-        health: { damage: damageAfter },
-        sanity: { horror: horrorAfter },
-      });
+      expect(tokensOf(state, alice)).toMatchObject({ damage: damageAfter, horror: horrorAfter });
     },
   );
 
@@ -2770,8 +2765,9 @@ describe('a choice whose options are offered only while their condition holds', 
       .withLocation(hall, blankLocation('hall'), { revealed: true })
       .withInvestigator(alice, {
         locationId: hall,
-        health: { max: 9, damage: 1 },
-        sanity: { max: 9, horror: 1 },
+        health: 9,
+        sanity: 9,
+        tokens: { damage: 1, horror: 1 },
       })
       .withCard(rebirth, rebirthCard, { kind: 'encounterDeck' })
       .start();
@@ -2791,7 +2787,7 @@ describe('a choice whose options are offered only while their condition holds', 
             {
               id: 'horror',
               label: 'Take 2 horror',
-              when: atLeast(statOf(you(), 'clues'), statOf(you(), 'resources')),
+              when: atLeast(statOf(you(), 'clue'), statOf(you(), 'resource')),
               effects: [direct(takeHorror(2))],
             },
           ]),
@@ -2800,14 +2796,14 @@ describe('a choice whose options are offered only while their condition holds', 
     });
     const { context, state: started } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withInvestigator(alice, { locationId: hall, clues: 0, resources: 3 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 0, resource: 3 } })
       .withCard(instanceId('clue_check'), clueCard, { kind: 'encounterDeck' })
       .start();
 
     const state = stateAfter(context, started, aliceDraws, resolveRevelation('clue_check'));
 
     expect(state.pending).toEqual([]);
-    expect(requireInvestigator(state, alice).sanity.horror).toBe(0);
+    expect(tokensOf(state, alice).horror).toBe(0);
   });
 });
 
@@ -2833,7 +2829,7 @@ describe('a choice without the options that cannot be resolved', () => {
     ({ clues, options }) => {
       const { context, state: started } = newGame()
         .withLocation(hall, blankLocation('hall'), { revealed: true })
-        .withInvestigator(alice, { locationId: hall, clues })
+        .withInvestigator(alice, { locationId: hall, tokens: { clue: clues } })
         .withCard(shadow, shadowCard, { kind: 'encounterDeck' })
         .start();
 
@@ -2861,7 +2857,7 @@ describe('a choice without the options that cannot be resolved', () => {
                 {
                   type: 'AdjustInvestigator',
                   investigatorId: { ref: 'windowInvestigator' },
-                  stat: 'resources',
+                  token: 'resource',
                   delta: -1,
                 },
               ],
@@ -2872,7 +2868,7 @@ describe('a choice without the options that cannot be resolved', () => {
     });
     const { context, state: started } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withInvestigator(alice, { locationId: hall, clues: 0, resources: 0 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 0, resource: 0 } })
       .withCard(drained, drainedCard, { kind: 'encounterDeck' })
       .start();
 
@@ -2884,13 +2880,13 @@ describe('a choice without the options that cannot be resolved', () => {
     );
 
     expect(state.pending).toEqual([]);
-    expect(requireInvestigator(state, alice)).toMatchObject({ clues: 0, resources: 0 });
+    expect(tokensOf(state, alice)).toMatchObject({ clue: 0, resource: 0 });
   });
 
   it('spends the clue alice chose to spend', () => {
     const { context, state: started } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withInvestigator(alice, { locationId: hall, clues: 1 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 1 } })
       .withCard(shadow, shadowCard, { kind: 'encounterDeck' })
       .start();
     const asked = stateAfter(
@@ -2902,7 +2898,7 @@ describe('a choice without the options that cannot be resolved', () => {
 
     const state = stateAfter(context, asked, answer('shadow', 'clue'));
 
-    expect(requireInvestigator(state, alice)).toMatchObject({ clues: 0, health: { damage: 0 } });
+    expect(tokensOf(state, alice)).toMatchObject({ clue: 0, damage: 0 });
   });
 
   it('asks with all options after a failed test on entering, as the graveyard does', () => {
@@ -2944,10 +2940,8 @@ describe('a choice without the options that cannot be resolved', () => {
 
     const state = stateAfter(context, failed, answer('graveyard', 'move'));
 
-    expect(requireInvestigator(state, alice)).toMatchObject({
-      locationId: rivertown,
-      sanity: { horror: 0 },
-    });
+    expect(requireInvestigator(state, alice)).toMatchObject({ locationId: rivertown });
+    expect(tokensOf(state, alice)).toMatchObject({ horror: 0 });
   });
 });
 
@@ -3308,7 +3302,7 @@ describe('an effect repeated for each investigator', () => {
 
     expect(advanced.pending).toMatchObject([{ decider: { investigatorId: alice } }]);
     expect(aliceTested.pending).toMatchObject([{ decider: { investigatorId: bob } }]);
-    expect(state.investigators.map((inv) => inv.sanity.horror)).toEqual([0, 1]);
+    expect(state.investigators.map((inv) => heldTokens(inv, 'horror'))).toEqual([0, 1]);
   });
 
   it('asks bob first while he is the lead investigator, as player order begins with the lead', () => {
@@ -3337,7 +3331,7 @@ describe('a reaction the investigator may use or pass', () => {
   const bankTable = () =>
     newGame()
       .withLocation(bank, bankCard, { revealed: true })
-      .withInvestigator(alice, { locationId: bank, resources: 0 })
+      .withInvestigator(alice, { locationId: bank, tokens: { resource: 0 } })
       .withInvestigator(bob, { locationId: bank })
       .withTurnOf(alice)
       .start();
@@ -3367,7 +3361,7 @@ describe('a reaction the investigator may use or pass', () => {
 
     const after = stateAfter(context, asked, answer('reaction:bank:0', answered));
 
-    expect(requireInvestigator(after, alice).resources).toBe(resources);
+    expect(tokensOf(after, alice).resource).toBe(resources);
     expect(after.pending).toEqual([]);
   });
 
@@ -3418,7 +3412,7 @@ describe('a reaction the investigator may use or pass', () => {
 
     const asked = stateAfter(context, state, aliceDiscovers);
 
-    expect(requireInvestigator(asked, alice).sanity.horror).toBe(1);
+    expect(tokensOf(asked, alice).horror).toBe(1);
     expect(asked.pending.map((decision) => decision.id)).toEqual(['reaction:bank:0']);
   });
 
@@ -3484,9 +3478,9 @@ describe('an effect on an investigator the window investigator picks', () => {
     const { context, state } = newGame()
       .withLocation(chapel, chapelCard, { revealed: true })
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withInvestigator(alice, { locationId: chapel, sanity: { max: 6, horror: 1 } })
-      .withInvestigator(bob, { locationId: chapel, sanity: { max: 6, horror: 1 } })
-      .withInvestigator(carol, { locationId: hall, sanity: { max: 6, horror: 1 } })
+      .withInvestigator(alice, { locationId: chapel, sanity: 6, tokens: { horror: 1 } })
+      .withInvestigator(bob, { locationId: chapel, sanity: 6, tokens: { horror: 1 } })
+      .withInvestigator(carol, { locationId: hall, sanity: 6, tokens: { horror: 1 } })
       .withTurnOf(alice)
       .start();
 
@@ -3505,41 +3499,41 @@ describe('an effect on an investigator the window investigator picks', () => {
   it('heals alice without asking when bob there has no horror to heal', () => {
     const { context, state } = newGame()
       .withLocation(chapel, chapelCard, { revealed: true })
-      .withInvestigator(alice, { locationId: chapel, sanity: { max: 6, horror: 1 } })
-      .withInvestigator(bob, { locationId: chapel, sanity: { max: 6, horror: 0 } })
+      .withInvestigator(alice, { locationId: chapel, sanity: 6, tokens: { horror: 1 } })
+      .withInvestigator(bob, { locationId: chapel, sanity: 6 })
       .withTurnOf(alice)
       .start();
 
     const after = stateAfter(context, state, aliceDiscovers);
 
-    expect(requireInvestigator(after, alice).sanity.horror).toBe(0);
+    expect(tokensOf(after, alice).horror).toBe(0);
     expect(after.pending).toEqual([]);
   });
 
   it('heals bob when alice picks him', () => {
     const { context, state } = newGame()
       .withLocation(chapel, chapelCard, { revealed: true })
-      .withInvestigator(alice, { locationId: chapel, sanity: { max: 6, horror: 1 } })
-      .withInvestigator(bob, { locationId: chapel, sanity: { max: 6, horror: 1 } })
+      .withInvestigator(alice, { locationId: chapel, sanity: 6, tokens: { horror: 1 } })
+      .withInvestigator(bob, { locationId: chapel, sanity: 6, tokens: { horror: 1 } })
       .withTurnOf(alice)
       .start();
 
     const after = stateAfter(context, state, aliceDiscovers, answer('pick:chapel', 'bob'));
 
-    expect(requireInvestigator(after, alice).sanity.horror).toBe(1);
-    expect(requireInvestigator(after, bob).sanity.horror).toBe(0);
+    expect(tokensOf(after, alice).horror).toBe(1);
+    expect(tokensOf(after, bob).horror).toBe(0);
   });
 
   it('heals alice without asking when she is the only one there', () => {
     const { context, state } = newGame()
       .withLocation(chapel, chapelCard, { revealed: true })
-      .withInvestigator(alice, { locationId: chapel, sanity: { max: 6, horror: 1 } })
+      .withInvestigator(alice, { locationId: chapel, sanity: 6, tokens: { horror: 1 } })
       .withTurnOf(alice)
       .start();
 
     const after = stateAfter(context, state, aliceDiscovers);
 
-    expect(requireInvestigator(after, alice).sanity.horror).toBe(0);
+    expect(tokensOf(after, alice).horror).toBe(0);
     expect(after.pending).toEqual([]);
   });
 });
@@ -3587,7 +3581,7 @@ describe('a search for 1 copy per investigator', () => {
     const state = stateAfter(context, advanced, resolveRevelation('deck_omen'));
 
     expect(state.pending).toEqual([]);
-    expect(requireInvestigator(state, alice).sanity.horror).toBe(1);
+    expect(tokensOf(state, alice).horror).toBe(1);
   });
 });
 
@@ -3687,19 +3681,17 @@ describe("a card test's outcomes, resolved after the answer", () => {
   it('accepts the fail when its first horror defeats alice, and still gives bob 1 horror', () => {
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withInvestigator(alice, { locationId: hall, sanity: { max: 6, horror: 5 } })
-      .withInvestigator(bob, { locationId: hall, sanity: { max: 6, horror: 0 } })
+      .withInvestigator(alice, { locationId: hall, sanity: 6, tokens: { horror: 5 } })
+      .withInvestigator(bob, { locationId: hall, sanity: 6 })
       .withCard(swoop, swoopCard, { kind: 'encounterDeck' })
       .start();
     const asked = stateAfter(context, state, aliceDraws, resolveRevelation('swoop'));
 
     const after = stateAfter(context, asked, answer('test:swoop', 'fail'));
 
-    expect(requireInvestigator(after, alice)).toMatchObject({
-      status: 'defeated',
-      sanity: { horror: 6 },
-    });
-    expect(requireInvestigator(after, bob).sanity.horror).toBe(1);
+    expect(requireInvestigator(after, alice)).toMatchObject({ status: 'defeated' });
+    expect(tokensOf(after, alice)).toMatchObject({ horror: 6 });
+    expect(tokensOf(after, bob).horror).toBe(1);
   });
 
   it('repeats an outcome on each investigator for that outcome only', () => {
@@ -3711,8 +3703,8 @@ describe("a card test's outcomes, resolved after the answer", () => {
 
     const after = stateAfter(context, asked, answer('test:scream', 'fail'));
 
-    expect(requireInvestigator(after, alice).sanity.horror).toBe(1);
-    expect(requireInvestigator(after, bob).sanity.horror).toBe(1);
+    expect(tokensOf(after, alice).horror).toBe(1);
+    expect(tokensOf(after, bob).horror).toBe(1);
   });
 });
 
@@ -3829,7 +3821,7 @@ describe("disengaging and moving after a card's test", () => {
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
       .withLocation(square, centralCard('square'), { revealed: true })
-      .withInvestigator(alice, { locationId: hall, sanity: { max: 6, horror: 5 } })
+      .withInvestigator(alice, { locationId: hall, sanity: 6, tokens: { horror: 5 } })
       .withCard(monster, monsterCard, engagedWith(alice))
       .withCard(wings, wingsCard, { kind: 'encounterDeck' })
       .start();
@@ -3930,8 +3922,8 @@ describe('a card that gains surge without clues', () => {
   /** "If you have no clues, it gains surge. If you have 1 or more clues, test intellect (4)." */
   const falseTrailCard = blankTreachery('false_trail', {
     abilities: [
-      ifYouHave('clues', { max: 0 }, whenRevealed(gainSurge())),
-      ifYouHave('clues', { min: 1 }, whenRevealed(skillTest('intellect', 4))),
+      ifYouHave('clue', { max: 0 }, whenRevealed(gainSurge())),
+      ifYouHave('clue', { min: 1 }, whenRevealed(skillTest('intellect', 4))),
     ],
   });
 
@@ -3941,7 +3933,7 @@ describe('a card that gains surge without clues', () => {
   ])('draws $drawn for alice with $clues clues', ({ clues, drawn, pending }) => {
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withInvestigator(alice, { locationId: hall, clues })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: clues } })
       .withCard(falseTrail, falseTrailCard, { kind: 'encounterDeck' })
       .withCard(nextCard, blankTreachery('next_card'), { kind: 'encounterDeck' })
       .start();
@@ -3959,7 +3951,7 @@ describe('a card that gains surge without clues', () => {
   it('places the card before the surge draw', () => {
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withInvestigator(alice, { locationId: hall, clues: 0 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 0 } })
       .withCard(falseTrail, falseTrailCard, { kind: 'encounterDeck' })
       .withCard(nextCard, blankTreachery('next_card'), { kind: 'encounterDeck' })
       .withCard(instanceId('untouched'), blankTreachery('untouched'), { kind: 'encounterDeck' })
@@ -3973,7 +3965,7 @@ describe('a card that gains surge without clues', () => {
   it('keeps no surge for the next draw of the card', () => {
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withInvestigator(alice, { locationId: hall, clues: 0 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 0 } })
       .withCard(falseTrail, falseTrailCard, { kind: 'encounterDeck' })
       .withCard(nextCard, blankTreachery('next_card'), { kind: 'encounterDeck' })
       .withCard(instanceId('untouched'), blankTreachery('untouched'), { kind: 'encounterDeck' })
@@ -3984,7 +3976,7 @@ describe('a card that gains surge without clues', () => {
       aliceDraws,
       resolveRevelation('false_trail'),
       { type: 'MoveCard', cardId: falseTrail, to: { kind: 'encounterDeck' }, index: 0 },
-      { type: 'AdjustInvestigator', investigatorId: alice, stat: 'clues', delta: 1 },
+      { type: 'AdjustInvestigator', investigatorId: alice, token: 'clue', delta: 1 },
     );
 
     const { events } = runFrom(context, surged, [aliceDraws, resolveRevelation('false_trail')]);
@@ -4043,7 +4035,7 @@ describe('a card that gains surge without clues', () => {
     });
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withInvestigator(alice, { locationId: hall, health: { max: 1, damage: 0 } })
+      .withInvestigator(alice, { locationId: hall, health: 1 })
       .withInvestigator(investigatorId('bob'), { locationId: hall })
       .withCard(deadly, deadlyCard, { kind: 'encounterDeck' })
       .withCard(nextCard, blankTreachery('next_card'), { kind: 'encounterDeck' })
@@ -4120,11 +4112,11 @@ describe('a card that gains surge without clues', () => {
   it('fires no "if you have" ability in a window that names no investigator', () => {
     const omen = instanceId('clueless_omen');
     const omenCard = blankTreachery('clueless_omen', {
-      abilities: [ifYouHave('clues', { max: 0 }, atEndOfRound(discardSelf()))],
+      abilities: [ifYouHave('clue', { max: 0 }, atEndOfRound(discardSelf()))],
     });
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withInvestigator(alice, { locationId: hall, clues: 0 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 0 } })
       .withCard(omen, omenCard, atLocation(hall))
       .withTurnOf(alice)
       .start();
@@ -4256,8 +4248,8 @@ describe('effects on each investigator', () => {
     abilities: [whenAdvanced(direct(takeHorror(1, { ref: 'eachInvestigator' })))],
   });
   /** One horror defeats an investigator with this sanity. */
-  const frail = { max: 1, horror: 0 };
-  const sturdy = { max: 5, horror: 0 };
+  const frail = 1;
+  const sturdy = 5;
   /** The hall and the first act; each test adds its agenda first, then alice, the lead. */
   const hallTable = newGame()
     .withAct(act1, firstActCard)
@@ -4296,7 +4288,7 @@ describe('effects on each investigator', () => {
 
     const { state } = execute(context, started, { type: 'Advance', deck: 'agenda' });
 
-    expect(state.investigators.map((inv) => inv.sanity.horror)).toEqual([1, 1, 1]);
+    expect(state.investigators.map((inv) => heldTokens(inv, 'horror'))).toEqual([1, 1, 1]);
     expect(state.pending.map((decision) => decision.options.map((option) => option.id))).toEqual([
       [bob, carol],
     ]);

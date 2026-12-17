@@ -49,13 +49,18 @@ export const appTexts = {
     horrorCount_other: '{{count}} horror',
     resourceCount_one: '{{count}} resource',
     resourceCount_other: '{{count}} resources',
+    health: 'Health',
+    sanity: 'Sanity',
+    setup: 'Setup',
+    oneScenario: 'One scenario',
+    yourGames: 'Your games',
   },
   app: { title: 'Arkham Companion' },
   startup: {
     progress: 'Starting the app',
     tagline: 'Shuffling the encounter deck…',
     steps: 'Start-up steps',
-    step: { games: 'Your games', cards: 'Card data' },
+    step: { games: '$t(terms.yourGames)', cards: 'Card data' },
   },
   detail: {
     close: 'Back to the overview',
@@ -120,15 +125,15 @@ export const appTexts = {
         up: '{{investigator}} takes {{amount}}',
         down: '{{investigator}} heals {{amount}}',
       },
-      clues: {
+      clue: {
         up: '{{investigator}} gains {{amount}}',
         down: '{{investigator}} loses {{amount}}',
       },
-      resources: {
+      resource: {
         up: '{{investigator}} gains {{amount}}',
         down: '{{investigator}} spends {{amount}}',
       },
-      doomOnPlayerCards: {
+      doom: {
         up: "{{amount}} on {{investigator}}'s cards",
         down: "{{amount}} removed from {{investigator}}'s cards",
       },
@@ -208,6 +213,7 @@ export const appTexts = {
       agility: 'agility',
     },
     restricted: {
+      actions: { draw: '{{investigator}} cannot take draw actions this round' },
       cards: {
         play: '{{investigator}} cannot play {{cards}} this round',
         commit: '{{investigator}} cannot commit {{cards}} this round',
@@ -287,7 +293,7 @@ export const appTexts = {
     round: 'Round {{round}}',
     phases: 'Phases',
     menu: 'Menu',
-    allGames: 'All games',
+    allGames: '$t(terms.yourGames)',
     thisGame: 'This game',
     next: 'Next',
     undo: 'Undo',
@@ -342,7 +348,7 @@ export const appTexts = {
   },
   encounter: {
     drawFor: 'Draw for {{name}}',
-    drawnFor: '{{card}}, drawn for {{name}}',
+    drawnFor: 'Drawn for {{name}}',
     keywords: 'Keywords',
     drawnLabel: 'Encounter cards drawn',
     move: {
@@ -417,7 +423,8 @@ export const appTexts = {
   },
   changes: {
     label: 'What the game did',
-    correct: 'Not right? Undo the step, or adjust it by hand.',
+    correct: 'Not right? Undo, or adjust it by hand.',
+    closesItself: 'Close by itself',
   },
   skipped: {
     label: 'Do this by hand',
@@ -474,7 +481,7 @@ export const appTexts = {
   },
   appBar: {
     up: 'Back',
-    games: 'Your games',
+    games: '$t(terms.yourGames)',
     settings: 'For this device',
     newGame: 'A campaign or one scenario',
     campaign: 'A campaign log through every scenario',
@@ -681,7 +688,7 @@ export const appTexts = {
     open: 'Details of {{name}}',
     fight: 'Fight',
     evade: '$t(terms.evade)',
-    health: 'Health',
+    health: '$t(terms.health)',
     attack: 'Attack',
     attackValue: '{{damage}} damage, {{horror}} horror',
     actions: 'Actions',
@@ -700,8 +707,6 @@ export const appTexts = {
     damage: 'Deal 1 damage',
     heal: 'Heal 1 damage',
     disengage: 'Disengage',
-    exhaust: '$t(terms.exhaust)',
-    ready: 'Ready',
     evadedBy: 'Evaded by {{name}}',
     swapWith: 'Swap places with {{name}}',
     engages: 'Engages {{name}}',
@@ -712,8 +717,6 @@ export const appTexts = {
       engage: 'Engage',
       damage: '$t(terms.damage)',
       disengage: 'Disengage',
-      exhaust: '$t(terms.exhaust)',
-      ready: 'Ready',
       evaded: 'Evaded',
       swap: 'Swap',
       defeat: '$t(terms.defeat)',
@@ -997,8 +1000,8 @@ export const appTexts = {
   investigators: {
     backToCard: 'Back to the card',
     title: '$t(terms.investigators)',
-    health: 'Health',
-    sanity: 'Sanity',
+    health: '$t(terms.health)',
+    sanity: '$t(terms.sanity)',
     clues: '$t(terms.clues)',
     resources: '$t(terms.resources)',
     resourcesShort: 'Res.',
@@ -1021,6 +1024,7 @@ export const appTexts = {
     counterBubble: '{{investigator}} · {{counter}}',
     turnAt: 'Turn · {{location}}',
     turnTakenAt: 'Turn taken · {{location}}',
+    handSize: 'Hand size {{count}}',
     offMap: 'Not at a location',
     lead: '$t(terms.leadInvestigator)',
     showCard: "Show {{name}}'s card",
@@ -1272,8 +1276,8 @@ export const appTexts = {
     insane: '{{name}} is driven insane',
     devoured: '{{name}} is devoured',
     earnCard: '{{name}} earns {{card}}',
-    addToken: 'Add a {{token}} token',
-    removeToken: 'Remove a {{token}} token',
+    addToken: '$t(chaosBag.addToken)',
+    removeToken: '$t(chaosBag.remove)',
     campaignEnds: {
       won: 'The campaign ends: the investigators won.',
       lost: 'The campaign ends: the investigators lost.',
@@ -1354,7 +1358,7 @@ export const appTexts = {
       scenario: '$t(terms.scenario)',
       campaign: '$t(terms.campaign)',
       label: 'Steps',
-      setup: 'Setup',
+      setup: '$t(terms.setup)',
       investigators: '$t(terms.investigators)',
       summary: 'Summary',
     },
@@ -1408,15 +1412,15 @@ export const appTexts = {
     remove: 'Remove',
     seated: 'Seat {{n}}',
     select: 'Select',
-    health: 'Health',
-    sanity: 'Sanity',
+    health: '$t(terms.health)',
+    sanity: '$t(terms.sanity)',
     sheetKicker: '{{faction}} · Chapter {{n}}',
     otherChapter: 'Show Chapter {{n}} version',
   },
   home: {
     lastPlayed: 'Last played',
     team: '$t(terms.investigators)',
-    shelf: 'Your games',
+    shelf: '$t(terms.yourGames)',
     more: 'More for {{title}}',
     continue: 'Continue',
     campaignKicker: 'Campaign · {{difficulty}}',
@@ -1426,7 +1430,7 @@ export const appTexts = {
     tagline: 'keeps the scenario while you play the cards',
     start: 'Start or load a game',
     newCampaign: 'New campaign',
-    oneScenario: 'One scenario',
+    oneScenario: '$t(terms.oneScenario)',
     load: 'Load a saved game',
     welcome: {
       intro:
@@ -1440,12 +1444,12 @@ export const appTexts = {
     untitled: 'Game {{n}}',
     open: 'Open',
     newCampaign: 'New campaign',
-    quickGame: 'Quick game',
+    quickGame: '$t(terms.oneScenario)',
     notStarted: 'Not started',
     noInvestigators: 'None yet',
     roundPhase: 'Round {{round}}, {{phase}}',
     phases: {
-      setup: 'Setup',
+      setup: '$t(terms.setup)',
       mythos: 'Mythos',
       investigation: 'Investigation',
       enemy: 'Enemy',

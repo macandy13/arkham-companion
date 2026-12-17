@@ -83,7 +83,7 @@ describe('the steps the random bot is offered', () => {
           blankLocation('hallway', { enterCost: { spend: 'groupClues', amount: fixed(2) } }),
         )
         .withConnection(study, hallway)
-        .withInvestigator(alice, { locationId: study, clues: 1 })
+        .withInvestigator(alice, { locationId: study, tokens: { clue: 1 } })
         .withTurnOf(alice),
     );
 

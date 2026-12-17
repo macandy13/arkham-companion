@@ -29,7 +29,7 @@ import {
   type Decision,
   type Difficulty,
   type GameState,
-  type InvestigatorStat,
+  type TokenKind,
   type Phase,
   type PhaseStep,
   type PhaseStepId,
@@ -695,12 +695,12 @@ export class PlayTable {
 
   /** The players' correction of the resource count. */
   gainResources(investigator: InvestigatorRef, amount: number): void {
-    this.adjust(investigator, 'resources', amount);
+    this.adjust(investigator, 'resource', amount);
   }
 
   /** Resources paid for a card the players play (the app does not track player cards). */
   spendResources(investigator: InvestigatorRef, amount: number): void {
-    this.adjust(investigator, 'resources', -amount);
+    this.adjust(investigator, 'resource', -amount);
   }
 
   /** Damage from a failed treachery test or an attack. */
@@ -775,8 +775,13 @@ export class PlayTable {
     return this.board.investigator(investigator).id;
   }
 
-  private adjust(investigator: InvestigatorRef, stat: InvestigatorStat, delta: number): void {
-    this.play({ type: 'AdjustInvestigator', investigatorId: this.seat(investigator), stat, delta });
+  private adjust(investigator: InvestigatorRef, token: TokenKind, delta: number): void {
+    this.play({
+      type: 'AdjustInvestigator',
+      investigatorId: this.seat(investigator),
+      token,
+      delta,
+    });
   }
 
   /**

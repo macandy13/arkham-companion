@@ -1,4 +1,4 @@
-import { assertNever } from '@arkham/util';
+import { assertNever, isPositiveInteger } from '@arkham/util';
 import type { InvestigatorFate, StoryCondition } from './campaign/campaign_log';
 import type { CommandType, StageDeck } from './commands';
 import type {
@@ -14,7 +14,7 @@ import type {
   ScenarioId,
 } from './ids';
 import type { ForbiddenStep, LocationRestriction } from './restrictions';
-import type { Decider, InvestigatorStat, NamedAmount, Phase, TokenKind } from './state';
+import type { Decider, NamedAmount, Phase, TokenKind } from './state';
 import { zoneKey, type Zone } from './zone';
 
 /**
@@ -98,16 +98,14 @@ export type Rejection =
   | { code: 'investigatorNotAtLocation'; investigatorId: InvestigatorId; locationId: InstanceId }
   /** `DiscoverClues` for more clues than the location has. */
   | { code: 'notEnoughClues'; cardId: InstanceId; available: number; requested: number }
-  /** An investigator counter would drop below zero. */
+  /** An investigator would hold fewer than no tokens of a kind: they pay more than they have. */
   | {
-      code: 'negativeInvestigatorStat';
+      code: 'tooFewTokens';
       investigatorId: InvestigatorId;
-      stat: InvestigatorStat;
-      current: number;
+      token: TokenKind;
+      held: number;
       delta: number;
     }
-  /** `MoveTokens` from or to an investigator for a token investigators don't hold (doom, …). */
-  | { code: 'tokenNotOnInvestigators'; token: TokenKind }
   /** `MoveTokens` from the pool to the pool, or `'all'` from the pool, which holds no count. */
   | { code: 'invalidTokenMove' }
   /** `Advance` while that deck has no current card. */
@@ -350,6 +348,25 @@ export class CommandRejected extends Error {
   }
 }
 
+/**
+ * Rejects an amount a command takes, gains, pays or deals that is not a positive whole number
+ * (`invalidTokenDelta`): zero or a fraction in a fixed amount is a mistake in the caller or the card data (only an
+ * "up to" move may come to nothing, which `handleMoveTokens` checks first).
+ */
+export function requirePositiveAmount(amount: number): void {
+  if (!isPositiveInteger(amount))
+    throw new CommandRejected({ code: 'invalidTokenDelta', delta: amount });
+}
+
+/**
+ * Rejects a signed token change that is not a whole, non-zero number (`invalidTokenDelta`); the
+ * by-hand adjustments take both signs, so only zero and fractions are mistakes.
+ */
+export function requireTokenDelta(delta: number): void {
+  if (!Number.isInteger(delta) || delta === 0)
+    throw new CommandRejected({ code: 'invalidTokenDelta', delta });
+}
+
 function describe(r: Rejection): string {
   switch (r.code) {
     case 'invalidSeed':
@@ -423,7 +440,9 @@ function describe(r: Rejection): string {
     case 'restricted':
       return `a card forbids ${locationRestrictionText(r.cannot)} ${r.locationId}`;
     case 'restrictedFor':
-      return `a card forbids ${r.investigatorId} to ${r.cannot} ${r.what}`;
+      return r.what === 'actions'
+        ? `a card forbids ${r.investigatorId} to take ${r.cannot} actions`
+        : `a card forbids ${r.investigatorId} to ${r.cannot} ${r.what}`;
     case 'alreadyAtLocation':
       return `investigator ${r.investigatorId} is already at ${r.locationId}`;
     case 'removedLocationIsDestination':
@@ -434,10 +453,8 @@ function describe(r: Rejection): string {
       return `investigator ${r.investigatorId} is not at ${r.locationId}`;
     case 'notEnoughClues':
       return `${r.cardId} has ${r.available} clues, ${r.requested} requested`;
-    case 'negativeInvestigatorStat':
-      return `${r.stat} of ${r.investigatorId} would become ${r.current + r.delta}`;
-    case 'tokenNotOnInvestigators':
-      return `investigators hold no ${r.token} tokens`;
+    case 'tooFewTokens':
+      return `${r.investigatorId} holds ${r.held} ${r.token} tokens, ${-r.delta} wanted`;
     case 'invalidTokenMove':
       return 'tokens move between the pool and a card or investigator, and never all of the pool';
     case 'noCurrentCard':
