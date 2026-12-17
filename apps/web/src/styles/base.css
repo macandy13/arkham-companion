@@ -497,7 +497,7 @@ fieldset[data-choices] > legend {
   padding: 0;
 }
 
-fieldset[data-choices] > label {
+fieldset[data-choices] > :is(label, div) {
   display: grid;
   grid-template-columns: var(--decision-key-width) minmax(0, 1fr) auto;
   gap: var(--space-1) var(--space-3);
@@ -513,16 +513,16 @@ fieldset[data-choices] > label {
   cursor: pointer;
 }
 
-fieldset[data-choices] > label:has(:checked) {
+fieldset[data-choices] > :is(label, div):has(:checked) {
   border-color: var(--color-ink);
   box-shadow: inset 0 0 0 var(--border-width) var(--color-ink);
 }
 
-fieldset[data-choices] > label:has(:focus-visible) {
+fieldset[data-choices] > :is(label, div):has(:focus-visible) {
   outline: var(--focus-ring-width) solid var(--color-accent);
 }
 
-fieldset[data-choices] input {
+fieldset[data-choices] input:is([type='radio'], [type='checkbox']) {
   position: absolute;
   width: var(--hidden-size);
   height: var(--hidden-size);
@@ -537,6 +537,29 @@ fieldset[data-choices] [data-part='key'] {
 
 fieldset[data-choices] > label:has(:checked) > [data-part='key']:empty::before {
   content: '✓';
+}
+
+/* A row of one's own words is no label: a tap off its line selects nothing. */
+fieldset[data-choices] > div {
+  cursor: auto;
+}
+
+/* The line to write one's own words on (a reminder's), in the row's middle column. */
+fieldset[data-choices] input[type='text'] {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-bottom: var(--border-width-line) solid var(--color-border);
+  border-radius: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+}
+
+fieldset[data-choices] input[type='text']::placeholder {
+  color: var(--color-text-muted);
+  font-style: italic;
 }
 
 fieldset[data-choices] [data-part='note'] {
@@ -606,97 +629,9 @@ form[data-rows] fieldset {
   justify-self: start;
 }
 
-/*
- * A choice of a few long answers ("What the app tells you", MD.3g; a reminder's words, MH.4d2):
- * its options as ruled lines, each with a mark drawn in ink, an open ring filled at its centre once
- * chosen.
- */
-fieldset[data-ruled] {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-fieldset[data-ruled] > :is(label, div) {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--touch-target);
-  padding-block: var(--space-1);
-  border-bottom: var(--border-width) solid var(--color-paper-rule);
-  font-family: var(--font-family-label);
-  font-size: var(--font-size-field);
-  cursor: pointer;
-}
-
-/* A row of one's own words is no label: a tap off its mark and line selects nothing. */
-fieldset[data-ruled] > div {
-  cursor: auto;
-}
-
-fieldset[data-ruled] > :is(label, div):last-child {
-  border-bottom: 0;
-}
-
-fieldset[data-ruled] input[type='radio'] {
-  flex: none;
-  width: var(--form-mark-size);
-  height: var(--form-mark-size);
-  margin: 0;
-  border: var(--border-width-line) solid var(--color-ink);
-  border-radius: var(--radius-round);
-  background: none;
-  appearance: none;
-}
-
-fieldset[data-ruled] input[type='radio']:checked {
-  background: radial-gradient(var(--color-ink) 45%, transparent 50%);
-}
-
-fieldset[data-ruled] input[type='radio']:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent);
-}
-
-/* A ruled choice's caption (a reminder's "Whole text", "Line 1") stands small over its words. */
-fieldset[data-ruled] [data-part='caption'] {
-  display: block;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-log-label);
-  letter-spacing: var(--log-label-tracking);
-  text-transform: uppercase;
-}
-
-/* A choice of one's own words holds its caption over the line to write them on. */
-fieldset[data-ruled] > div > span {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-/* A ruled choice of one's own words (a reminder's) is the line to write them on, after its mark. */
-fieldset[data-ruled] input[type='text'] {
-  flex: 1;
-  min-width: 0;
-  min-height: var(--touch-target);
-  padding: 0;
-  border: 0;
-  border-bottom: var(--border-width-line) solid var(--color-border);
-  border-radius: 0;
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-}
-
-fieldset[data-ruled] input[type='text']::placeholder {
-  color: var(--color-text-muted);
-  font-style: italic;
-}
-
-/* The ruled lines take the row's whole width, unlike the other choices. */
-#settings fieldset[data-ruled],
-form[data-rows] fieldset[data-ruled] {
+/* Choice rows take the row's whole width, unlike the pills. */
+#settings fieldset[data-choices],
+form[data-rows] fieldset[data-choices] {
   justify-self: stretch;
 }
 

@@ -12,6 +12,7 @@ import {
 } from '@arkham/engine';
 import { cardText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
+import { ChoiceRows } from './ChoiceRows';
 import { ActionButton } from './ActionRow';
 import { usePlay } from './PlayContext';
 import { ModalDialog } from './ModalDialog';
@@ -129,8 +130,9 @@ function CardRemindDialog({
 /**
  * What to remind of, and until when (MH.4c), written like a form of the campaign guide as
  * Settings is (`form[data-rows]`, base.css): a row per subject under its label in spaced capitals.
- * What: one of `choices` (a card's text under its caption, drawn as the card draws it) as ruled lines, or a few words of the
- * players' own on the last line when no line says it, the first line picked if there is any. Until:
+ * What: one of `choices` as choice rows (MI.3: its caption, the card's text under it as the card
+ * draws it), or a few words of the players' own on the last row, after a pen, when no line says
+ * it; the first line picked if there is any. Until:
  * pills for the end of the turn (only `duringTurn`, as the engine takes no turn reminder between
  * turns), the phase, the round, or none before the players remove it. Until the players pick one,
  * the end follows the picked line's own words (`lastingEndOf`: "until the end of the round", or
@@ -175,20 +177,17 @@ export function RemindDialog({
         {children}
         <section>
           <h3 id={whatId}>{t('reminders.what')}</h3>
-          <fieldset aria-labelledby={whatId} data-ruled>
-            {choices.map(({ caption, text }) => (
-              <label key={caption}>
-                <input
-                  type="radio"
-                  name="reminder-text"
-                  checked={text === line}
-                  onChange={() => setLine(text)}
-                />
-                <span>
-                  <span data-part="caption">{caption}</span> <span>{cardText(text)}</span>
-                </span>
-              </label>
-            ))}
+          <ChoiceRows
+            aria-labelledby={whatId}
+            name="reminder-text"
+            rows={choices.map(({ caption, text }) => ({
+              key: text,
+              label: caption,
+              note: cardText(text),
+            }))}
+            picked={line}
+            onPick={setLine}
+          >
             <div>
               <input
                 type="radio"
@@ -197,8 +196,11 @@ export function RemindDialog({
                 checked={own}
                 onChange={() => setLine(undefined)}
               />
+              {/* A pen, for the line the players write on. */}
+              <span data-part="key" aria-hidden="true">
+                ✎
+              </span>
               <span>
-                <span data-part="caption">{t('reminders.ownWords')}</span>
                 <input
                   type="text"
                   aria-label={t('reminders.words')}
@@ -213,7 +215,7 @@ export function RemindDialog({
                 />
               </span>
             </div>
-          </fieldset>
+          </ChoiceRows>
         </section>
         <section>
           <h3 id={untilId}>{t('reminders.until')}</h3>

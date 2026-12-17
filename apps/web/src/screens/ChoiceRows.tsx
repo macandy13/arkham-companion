@@ -30,17 +30,23 @@ export function ChoiceRows<K extends Key>({
   rows,
   picked,
   onPick,
-}: {
-  legend: string;
+  children,
+  ...named
+}: GroupName & {
   /** The radios' group name, unique on the page. */
   name: string;
   rows: readonly ChoiceRow<K>[];
   picked: K | undefined;
   onPick: (key: K) => void;
+  /**
+   * A last row of the caller's own after the rows, as a `div` holding a radio of the same `name`
+   * (the Remind dialog's line for the players' own words, which a label can't hold).
+   */
+  children?: ReactNode;
 }) {
   return (
-    <fieldset data-choices>
-      <legend>{legend}</legend>
+    <fieldset data-choices {...named}>
+      {legend !== undefined && <legend>{legend}</legend>}
       {rows.map((row) => (
         <Row key={row.key} row={row}>
           <input
@@ -51,9 +57,19 @@ export function ChoiceRows<K extends Key>({
           />
         </Row>
       ))}
+      {children}
     </fieldset>
   );
 }
+
+/**
+ * What names a list of rows: its own `legend`, or, in a form whose row heading already names it
+ * (Settings, the Remind dialog), that heading (`aria-labelledby`) or a name of its own (`aria-label`).
+ */
+type GroupName =
+  | { legend: string; 'aria-labelledby'?: never; 'aria-label'?: never }
+  | { legend?: never; 'aria-labelledby': string; 'aria-label'?: never }
+  | { legend?: never; 'aria-labelledby'?: never; 'aria-label': string };
 
 /**
  * Pick any of a list (MI.3): `ChoiceRows`' framed rows with hidden checkboxes, a tick in the key
@@ -98,7 +114,12 @@ function Row<K extends Key>({ row, children }: { row: ChoiceRow<K>; children: Re
       </span>
       <span>
         {row.label}
-        {row.note !== undefined && <span data-part="note">{row.note}</span>}
+        {row.note !== undefined && (
+          <>
+            {/* A space, so the row's name reads "Line 2 You cannot move …". */}{' '}
+            <span data-part="note">{row.note}</span>
+          </>
+        )}
       </span>
       {row.fromTheGame === true && (
         <>

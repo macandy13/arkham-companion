@@ -17,6 +17,7 @@ import {
 import { useSettings } from '../settings/useSettings';
 import { GAME_TOKEN_KINDS, GameToken } from '../tokens/GameToken';
 import { useAppBar } from './AppBar';
+import { ChoiceRows } from './ChoiceRows';
 import './settings.css';
 
 interface SettingsScreenProps {
@@ -147,19 +148,16 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
         </section>
         <section aria-labelledby="settings-reliance">
           <h2 id="settings-reliance">{t('settings.reliance')}</h2>
-          <fieldset aria-label={t('reliance.title')} data-ruled>
-            {RELIANCES.map((reliance) => (
-              <label key={reliance}>
-                <input
-                  type="radio"
-                  name="reliance"
-                  checked={settings.reliance === reliance}
-                  onChange={() => update({ reliance })}
-                />
-                {t(`reliance.levels.${reliance}`)}
-              </label>
-            ))}
-          </fieldset>
+          <ChoiceRows
+            aria-label={t('reliance.title')}
+            name="reliance"
+            rows={RELIANCES.map((reliance) => ({
+              key: reliance,
+              label: t(`reliance.levels.${reliance}`),
+            }))}
+            picked={settings.reliance}
+            onPick={(reliance) => update({ reliance })}
+          />
           <p>{t('settings.relianceNote')}</p>
         </section>
         <section aria-labelledby="settings-cards">
