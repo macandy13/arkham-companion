@@ -9,7 +9,7 @@ test("a new campaign's first step: Night of the Zealot's cover with its key art,
   await page.goto('/#/new');
   await page.getByRole('link', { name: 'New campaign' }).click();
 
-  await expect(page.getByRole('radio', { name: 'Night of the Zealot' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Night of the Zealot', exact: true })).toBeChecked();
   await expect(
     page.getByRole('radio', { name: 'Return to the Night of the Zealot' }),
   ).toBeVisible();
