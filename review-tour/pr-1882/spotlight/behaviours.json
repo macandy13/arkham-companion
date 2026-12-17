@@ -1,10 +1,10 @@
 {
-  "head": "3323018f441a58dfd2ae3ae8f118fcfaec950f95",
+  "head": "60a4db8dcd97823711a16568b0fa8fdba2d597fb",
   "behaviours": [
     {
       "texts": [],
       "test": "play_decisions.spec.ts › answer a decision in its dialog",
-      "goldens": 13,
+      "goldens": 18,
       "tablet": {
         "before": "before-golden-flow-picture_play_decisions.spec.ts_answer-a-decision-in-its-dialog.png",
         "after": "after-golden-flow-picture_play_decisions.spec.ts_answer-a-decision-in-its-dialog.png"
@@ -24,7 +24,7 @@
     {
       "texts": [],
       "test": "new_game.spec.ts › start a campaign and resume it from its log",
-      "goldens": 4,
+      "goldens": 5,
       "tablet": {
         "before": "before-golden-flow-picture_new_game.spec.ts_start-a-campaign-and-resume-it-from-its-log.png",
         "after": "after-golden-flow-picture_new_game.spec.ts_start-a-campaign-and-resume-it-from-its-log.png"
