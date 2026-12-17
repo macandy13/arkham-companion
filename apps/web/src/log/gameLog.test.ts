@@ -4,6 +4,7 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  atLocation,
   blankUntilTurnEnds,
   byName,
   codexEntry,
@@ -360,6 +361,38 @@ describe('gameLog', () => {
     const table = PlayTable.start(rolandsTurn.withCampaign(campaign.createEmptyLog()));
 
     table.play({ type: 'RecordCampaignStory', key: campaign.handWrittenRecord('Doubt'), value });
+
+    expect(lastStepOf(t, table)).toEqual([line]);
+  });
+
+  it.each([
+    {
+      what: "the Study's shroud until the end of the round",
+      target: { cardId: study, value: 'shroud' as const },
+      by: -1,
+      until: 'round' as const,
+      line: 'Study gets -1 shroud until the end of the round (Dark Ritual)',
+    },
+    {
+      what: "Roland's willpower for this test",
+      target: { investigatorId: roland, value: 'willpower' as const },
+      by: 2,
+      until: 'test' as const,
+      line: 'Roland Banks gets +2 willpower for this test (Dark Ritual)',
+    },
+  ])('tells a lasting change to $what and the card behind it', ({ target, by, until, line }) => {
+    const darkRitual = instanceId('dark_ritual');
+    const table = PlayTable.start(
+      rolandsTurn.withCard(darkRitual, blankTreachery('Dark Ritual'), atLocation(study)),
+    );
+
+    table.play({
+      type: 'Modify',
+      ...target,
+      by,
+      until,
+      source: { cardId: darkRitual, window: 'revealed' },
+    });
 
     expect(lastStepOf(t, table)).toEqual([line]);
   });

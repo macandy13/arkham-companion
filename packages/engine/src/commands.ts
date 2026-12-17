@@ -1,3 +1,4 @@
+import type { ModifiedTarget, ModifierDuration } from './lasting_modifiers';
 import type { BasicAction } from './action_costs';
 import type { AbilityEffect, DifficultyChange, OpenedWindow, TimingWindow } from './abilities';
 import type { AttackKind, KeywordAttackKind } from './forced_attacks';
@@ -123,6 +124,7 @@ export type Command = AskedByCard &
     | SetLeadInvestigator
     | AdjustActions
     | RestrictInvestigator
+    | Modify
     | SpendActions
     | DealEnemyAttack
     | EnemyAttacks
@@ -194,6 +196,12 @@ export interface MoveCard {
   to: Zone;
   /** Position in the destination, 0 = top (e.g. the top of the encounter discard); default the bottom. */
   index?: number;
+  /**
+   * "Shuffle it into the encounter deck": the destination, a deck, is shuffled once the card is in.
+   * Asked by a card (`source`), a single card is not shuffled into an empty deck: it stays where it
+   * is (Rules Reference, "Discard Piles").
+   */
+  shuffled?: true;
 }
 
 /**
@@ -410,6 +418,19 @@ export interface HealInvestigator {
   stat: WoundKind;
   amount: number;
 }
+
+/**
+ * An effect changes a value for a while (`LastingModifier`): "it gets -2 fight until the end of
+ * the round" on a card in play, "you get +2 [willpower] for this test" on an investigator's skill.
+ * Card data writes it `modify(target, value, by, until)`. Produces `ModifierAdded`, or nothing for
+ * a card out of play or an investigator out of the game.
+ */
+export type Modify = {
+  type: 'Modify';
+  /** The change, negative for "-2". */
+  by: number;
+  until: ModifierDuration;
+} & ModifiedTarget;
 
 /**
  * An effect forbids the investigator something until the round ends (`LastingRestriction`):

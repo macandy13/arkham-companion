@@ -63,6 +63,8 @@ function sameCause(a: ChangeNotice['cause'], b: ChangeNotice['cause']): boolean 
  */
 export function noticeKindOf(event: Event): NoticeKind | undefined {
   switch (event.type) {
+    case 'ModifierAdded':
+      return 'cardId' in event.modifier ? 'board' : 'investigator';
     case 'TokensChanged':
     case 'CluesDiscovered':
       return 'tokens';

@@ -144,6 +144,20 @@ export const appTexts = {
     roundEnded: 'Round {{round}} ends',
     turnStarted: "{{investigator}}'s turn begins",
     turnEnded: "{{investigator}}'s turn ends",
+    modified: {
+      test: '{{target}} gets {{by}} {{value}} for this test ({{card}})',
+      turn: '{{target}} gets {{by}} {{value}} until the end of the turn ({{card}})',
+      round: '{{target}} gets {{by}} {{value}} until the end of the round ({{card}})',
+    },
+    modifiedValue: {
+      shroud: 'shroud',
+      fight: 'fight',
+      evade: 'evade',
+      willpower: 'willpower',
+      intellect: 'intellect',
+      combat: 'combat',
+      agility: 'agility',
+    },
     restricted: {
       cards: {
         play: '{{investigator}} cannot play {{cards}} this round',
