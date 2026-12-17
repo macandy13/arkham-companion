@@ -1,7 +1,10 @@
+// handle.ts imports this module too; the cycle is safe because `stepsChangeState` is only called
+// while a command resolves, long after both modules have loaded.
 import { stepsChangeState } from '../handle';
 import { assertNever, shallowEqual, sum, withoutKey } from '@arkham/util';
 import { cardStats, comparableName, resolveAmount, type EngineContext } from '../cards';
 import type { Command, ResolveEffect, TestSkill } from '../commands';
+import type { Event } from '../events';
 import { cardsInPlay, doomInPlay } from '../doom';
 import { isBlank } from '../lookup';
 import { cardOptionLabels } from '../decisions';
@@ -150,8 +153,14 @@ function forcedSteps(
     ...(investigatorId === undefined ? {} : { investigatorId: { ref: 'windowInvestigator' } }),
     ability: index,
   };
-  const asSteps = steps.map(({ effect, opened: each }) => abilityStep(effect, each));
-  if (steps.length === 0 || !stepsChangeState(ctx, state, asSteps)) return [];
+  // The dry run records the use first, so an ability whose effects open its own window again
+  // finds its limit used there instead of dry-running itself without end.
+  const dryRun = [
+    abilityStep(use, opened),
+    ...steps.map(({ effect, opened: each }) => abilityStep(effect, each)),
+  ];
+  const isChange = (event: Event): boolean => event.type !== 'AbilityUsed';
+  if (steps.length === 0 || !stepsChangeState(ctx, state, dryRun, isChange)) return [];
   return [{ effect: use, opened }, ...steps];
 }
 

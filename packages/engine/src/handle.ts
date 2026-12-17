@@ -626,17 +626,19 @@ export function changesGameState(ctx: EngineContext, state: GameState, command: 
 }
 
 /**
- * Whether running `steps` from `state` would produce any event: a dry run, its result thrown away.
- * Steps that would be rejected count as a change, as `changesGameState` says. A limited forced
- * ability asks this before it records a use (`forcedSteps`).
+ * Whether running `steps` from `state` would produce any event that `counts`: a dry run, its result
+ * thrown away. Steps that would be rejected count as a change, as `changesGameState` says. A
+ * limited forced ability asks this before it records a use (`forcedSteps`), counting every event
+ * but the use records themselves.
  */
 export function stepsChangeState(
   ctx: EngineContext,
   state: GameState,
   steps: readonly Step[],
+  counts: (event: Event) => boolean = () => true,
 ): boolean {
   try {
-    return dryRun(newResolution(ctx, state), steps).length > 0;
+    return dryRun(newResolution(ctx, state), steps).some(counts);
   } catch (error) {
     if (!(error instanceof CommandRejected)) throw error;
     return true;

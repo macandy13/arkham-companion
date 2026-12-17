@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   afterEntering,
+  afterTokensPlaced,
   atEndOfRound,
   blankLocation,
   direct,
@@ -173,5 +174,31 @@ describe('a limited forced ability that would change nothing', () => {
     table.moveTo(alice, chapel);
 
     expect(table.board.investigator(alice).horror).toBe(0);
+  });
+
+  it('records its use before it looks ahead, so one that places doom on itself places it once', () => {
+    /** "Forced – After doom is placed on the shrine: Place 1 doom on it. (Limit once per round.)" */
+    const shrine = instanceId('shrine');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          shrine,
+          blankLocation('shrine', {
+            abilities: [
+              atEndOfRound(placeDoomOnSelf(1)),
+              limited(afterTokensPlaced('doom', placeDoomOnSelf(1)), { per: 'round' }),
+            ],
+          }),
+          { revealed: true },
+        )
+        .withInvestigator(alice, { locationId: shrine }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.endTurn(alice);
+    table.nextPhase();
+    table.nextPhase();
+
+    expect(table.state.cards[shrine]?.tokens.doom).toBe(2);
   });
 });
