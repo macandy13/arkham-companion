@@ -244,7 +244,7 @@ function defeatConsequences(investigator: Investigator): ProposedChange[] {
   const { defeat } = investigator;
   if (investigator.status === 'defeated' && defeat?.cause === 'cardEffect' && defeat.killed)
     return [command({ type: 'MarkKilled', code: investigator.code })];
-  const kinds = defeatConsequencesKinds(investigator);
+  const kinds = defeatTraumaKinds(investigator);
   const options = kinds.map((kind): CampaignCommand => ({
     type: 'AddTrauma',
     code: investigator.code,
@@ -256,7 +256,7 @@ function defeatConsequences(investigator: Investigator): ProposedChange[] {
 }
 
 /** The trauma kinds a defeat may cost; the player picks one when there are several. */
-function defeatConsequencesKinds(investigator: Investigator): TraumaKind[] {
+function defeatTraumaKinds(investigator: Investigator): TraumaKind[] {
   const { defeat } = investigator;
   if (investigator.status !== 'defeated' || defeat === undefined) return [];
   switch (defeat.cause) {
