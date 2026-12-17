@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  campaign,
   cardDbWith,
   investigatorCardStats,
   scenario as scenarioApi,
@@ -114,7 +115,7 @@ export function NextScenarioDialog({
   function choose(member: CampaignInvestigator, by: InvestigatorCode) {
     setChosen([
       ...chosen.filter(({ code }) => code !== member.code),
-      { type: 'ReplaceInvestigator', code: member.code, by },
+      campaign.replaceInvestigator(member.code, by),
     ]);
     setPicking(undefined);
   }

@@ -118,6 +118,22 @@ describe('preferredByPrey on counters and skills', () => {
     expect(picked(game)).toEqual(['bob']);
   });
 
+  it("counts a card's sanity modifier: alice, 3 sanity left of 6 with -1 from a treachery in her threat area, has less left than bob at 3", () => {
+    const game = newGame()
+      .withLocation(hall, blankLocation('hall'))
+      .withInvestigator(alice, { locationId: hall, sanity: { max: 6, horror: 3 } })
+      .withInvestigator(bob, { locationId: hall, sanity: { max: 6, horror: 3 } })
+      .withCard(
+        instanceId('dread'),
+        blankTreachery('dread', { modifiers: [{ value: 'sanity', of: 'threatArea', by: -1 }] }),
+        threatAreaOf(alice),
+      )
+      .withCard(hunter, preyCard('Lowest remaining sanity'), setAside)
+      .start();
+
+    expect(picked(game)).toEqual(['alice']);
+  });
+
   it('ignores a defeated investigator', () => {
     const game = aliceAndBob
       .withInvestigator(investigatorId('carol'), {

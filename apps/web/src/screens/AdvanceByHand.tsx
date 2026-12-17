@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AdvanceTarget, BoardView, CardName, DeckNumber, StageDeck } from '@arkham/engine';
+import { advanceByHand, resetDeck } from '@arkham/engine';
 import { assertNever } from '@arkham/util';
 import type { PlayerEffect } from '../state/gameActions';
 import { ActionGroup } from './ActionRow';
@@ -34,7 +35,7 @@ export function useAdvanceByHand(
   const { actions, busy } = usePlay();
   const [pending, setPending] = useState<Pending | undefined>();
   const { number } = current;
-  const ref = number === undefined ? { deck } : { deck, number };
+  const ref = { deck, number };
   const targetName = (target: AdvanceTarget) =>
     target.stage === undefined
       ? target.name
@@ -86,11 +87,11 @@ export function useAdvanceByHand(
   const effect = (chosen: Pending): PlayerEffect => {
     switch (chosen.kind) {
       case 'next':
-        return { type: 'Advance', ...ref };
+        return advanceByHand(ref);
       case 'to':
-        return { type: 'Advance', ...ref, to: chosen.target.id };
+        return advanceByHand(ref, chosen.target.id);
       case 'reset':
-        return { type: 'ResetDeck', ...ref, to: chosen.target.id };
+        return resetDeck(ref, chosen.target.id);
       default:
         return assertNever(chosen);
     }
