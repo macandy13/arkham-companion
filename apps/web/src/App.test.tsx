@@ -90,6 +90,18 @@ describe('AppRoutes', () => {
     expect(screen.getByRole('heading', { level: 1, name: above })).toBeTruthy();
   });
 
+  it('returns from Settings to the page it was opened from, not to home', async () => {
+    renderAt('/new');
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Settings' }));
+
+    fireEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Back' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'New game' })).toBeTruthy(),
+    );
+  });
+
   it("opens a place from the app bar's menu and closes the menu on the way", () => {
     renderAt('/');
 

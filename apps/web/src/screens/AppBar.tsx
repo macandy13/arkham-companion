@@ -1,6 +1,6 @@
 import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink, useLocation } from 'react-router';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { Menu } from './Menu';
 import { OfflineMark } from './OfflineMark';
 import './app_bar.css';
@@ -14,6 +14,12 @@ export interface AppBarContent {
   readonly subtitle?: string;
   /** Route of the screen above this one; the chevron goes there rather than back in history, so a deep link still has a way up. */
   readonly up: string;
+  /**
+   * A place opened from anywhere (Settings, from the game's menu or the app bar's): the chevron
+   * returns to the page the players came from while the app opened this one, and goes `up` only
+   * when nothing in the app came before it (a deep link or a reload).
+   */
+  readonly returns?: boolean;
 }
 
 /** Lets a screen name itself in the app bar the layout draws above it (`useAppBar`). */
@@ -23,13 +29,13 @@ const AppBarContext = createContext<(content: AppBarContent | undefined) => void
  * Names the open screen in the app bar while it is mounted. The bar sits outside the screen's
  * paper page (`#app > main`), so the screen hands its title up instead of drawing it.
  */
-export function useAppBar({ title, subtitle, up }: AppBarContent) {
+export function useAppBar({ title, subtitle, up, returns }: AppBarContent) {
   const show = useContext(AppBarContext);
   // Before paint, so a screen never shows a frame of the app's title without its chevron.
   useLayoutEffect(() => {
-    show({ title, subtitle, up });
+    show({ title, subtitle, up, returns });
     return () => show(undefined);
-  }, [show, title, subtitle, up]);
+  }, [show, title, subtitle, up, returns]);
 }
 
 /**
@@ -43,10 +49,24 @@ export function AppBarFrame({ children }: { readonly children: ReactNode }) {
   const [content, setContent] = useState<AppBarContent>();
   // A new screen starts with the menu closed, however the players left the last one.
   const { key } = useLocation();
+  const navigate = useNavigate();
+  // The router names the first page it shows 'default'; any later one was opened inside the app.
+  const cameFromApp = key !== 'default';
   return (
     <AppBarContext.Provider value={setContent}>
       <header>
-        {content && <Link to={content.up} data-icon="back" aria-label={t('appBar.up')} />}
+        {content && (
+          <Link
+            to={content.up}
+            data-icon="back"
+            aria-label={t('appBar.up')}
+            onClick={(event) => {
+              if (!content.returns || !cameFromApp) return;
+              event.preventDefault();
+              void navigate(-1);
+            }}
+          />
+        )}
         {/* Home names the app in its own title, so its bar holds only the menu. */}
         <div>
           {content && <p>{content.title}</p>}
