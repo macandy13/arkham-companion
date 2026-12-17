@@ -58,3 +58,17 @@
 [data-bubble='counter'] > footer [data-game-token] {
   width: var(--bubble-token-size);
 }
+
+/* Remove (a scenario's counter, MI.14b): an outlined pill with the delete icon and its word. */
+/* Under #app, so a sheet's stretching footer pills on a phone (card_dialog.css) don't reach it. */
+#app [data-bubble='counter'] > footer > button[data-part='remove'] {
+  flex: none;
+  gap: var(--space-1);
+  justify-content: center;
+  width: auto;
+  min-height: var(--button-compact);
+  height: auto;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-body);
+}

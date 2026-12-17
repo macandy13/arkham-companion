@@ -67,11 +67,13 @@ describe('scenario counters', () => {
     );
   });
 
-  it('removes Time', async () => {
+  it('removes Time from its bubble', async () => {
     const table = PlayTable.start(newGame().withLocation(study, blankLocation('study')));
     table.play({ type: 'ChangeScenarioCounter', name: time, by: 1 });
     render(page(table));
 
+    expect(screen.queryByRole('button', { name: 'Remove Time' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Time: 1, change' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove Time' }));
     await act(async () => {});
 

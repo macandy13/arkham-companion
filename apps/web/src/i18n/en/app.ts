@@ -268,6 +268,7 @@ export const appTexts = {
     pickInvestigator: 'Pick an investigator at random',
     counterValue: '{{name}}: {{value}}, change',
     removeCounter: 'Remove {{name}}',
+    removeCaption: 'Remove',
     lowerCounter: 'Lower {{name}} by 1',
     raiseCounter: 'Raise {{name}} by 1',
     counterName: 'Counter name',

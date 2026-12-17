@@ -271,6 +271,7 @@ export const appTexts = {
     pickInvestigator: 'Ermittler zufällig wählen',
     counterValue: '{{name}}: {{value}}, ändern',
     removeCounter: '{{name}} entfernen',
+    removeCaption: 'Entfernen',
     lowerCounter: '{{name}} um 1 senken',
     raiseCounter: '{{name}} um 1 erhöhen',
     counterName: 'Name des Zählers',
