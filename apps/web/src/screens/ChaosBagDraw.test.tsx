@@ -74,6 +74,7 @@ describe('ChaosBag Draw view', () => {
 
   it('seals a tapped pulled token on Roland and takes it off the paper', async () => {
     const table = PlayTable.start(game);
+    // The pull takes the first token in the bag, the −1.
     vi.spyOn(Math, 'random').mockReturnValue(0);
     render(
       <PlayingOn table={table}>
@@ -93,6 +94,7 @@ describe('ChaosBag Draw view', () => {
 
   it('puts a tapped pulled token back alone, keeping the others', () => {
     const table = PlayTable.start(game);
+    // Each pull takes the first token not pulled yet: the −1, then the skull.
     vi.spyOn(Math, 'random').mockReturnValue(0);
     render(
       <PlayingOn table={table}>
