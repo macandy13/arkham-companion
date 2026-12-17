@@ -129,6 +129,7 @@ import {
   type SkillTestInput,
 } from './skill_modifiers';
 import { skillTestOdds, type SkillTestOdds } from './skill_test_odds';
+import { tokensRevealingAnother } from './token_effects';
 import { victoryPoints } from './victory';
 import { cardKeywords } from './card_keywords';
 import type {
@@ -1270,6 +1271,16 @@ export class BoardView {
       this.state.chaosBag,
       input,
     );
+  }
+
+  /**
+   * The symbol tokens that make `investigator` reveal another token in a test now
+   * (`tokensRevealingAnother`), for the draw of the skill test dialog and the play tester
+   * (`drawTokens`, `continueDraw`).
+   */
+  revealingTokens(investigator: InvestigatorId): readonly SymbolToken[] {
+    const { locationId } = requireInvestigator(this.state, investigator);
+    return tokensRevealingAnother(this.ctx, this.state, investigator, locationId);
   }
 
   /** `investigator`'s `test` at their location, as token values see it. */

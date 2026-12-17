@@ -12,7 +12,7 @@ import {
   type CountedToken,
   type ScenarioDefinition,
 } from '@arkham/engine';
-import { asRevealed, ifYouFail, referenceCard } from '../reference_card';
+import { asRevealed, ifYouFail, referenceCard, revealAnother } from '../reference_card';
 import { GATHERING_CODES, GATHERING_SETS } from './cards';
 import { theGatheringResolutions } from './resolutions';
 
@@ -79,7 +79,11 @@ export const theGathering: ScenarioDefinition = {
     },
     hardExpert: {
       skull: -2,
-      cultist: { value: null, effects: [ifYouFail(takeHorror(2))] },
+      cultist: {
+        value: null,
+        effects: [ifYouFail(takeHorror(2))],
+        revealsAnother: revealAnother(),
+      },
       tablet: {
         value: -4,
         effects: [

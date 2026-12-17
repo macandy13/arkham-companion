@@ -4,6 +4,7 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  boardView,
   instanceId,
   investigatorId,
   newGame,
@@ -27,6 +28,7 @@ const alice = investigatorId('alice');
 const cultistCard = blankEnemy('cultist', { traits: [trait('Cultist')] });
 const ghoulCard = blankEnemy('ghoul', { traits: [trait('Ghoul')] });
 const monsterCard = blankEnemy('monster', { traits: [trait('Monster')] });
+const ancientOneCard = blankEnemy('ancient_one', { traits: [trait('Ancient One')] });
 
 /**
  * Alice (2 clues) in the study, next to the hall, testing her willpower against the treachery in
@@ -93,6 +95,18 @@ describe('The Gathering reference card', () => {
       expect(woundsOf(afterTest(table, 'pass', ['tablet']))).toEqual(wounds);
     },
   );
+
+  it.each([
+    { difficulty: 'standard' as const, revealing: [] },
+    { difficulty: 'hard' as const, revealing: ['cultist'] },
+  ])(
+    'makes alice reveal another token after $revealing on $difficulty',
+    ({ difficulty, revealing }) => {
+      const { context, state } = aliceTesting(theGathering.reference, difficulty).start();
+
+      expect(boardView(context, state).revealingTokens(alice)).toEqual(revealing);
+    },
+  );
 });
 
 describe('The Midnight Masks reference card', () => {
@@ -138,6 +152,22 @@ describe('The Midnight Masks reference card', () => {
       }).toEqual(clues);
     },
   );
+
+  it.each([
+    { cultists: 'with two Cultists in play', table: withTwoCultists('hard'), revealing: [] },
+    {
+      cultists: 'with no Cultist in play',
+      table: aliceTesting(theMidnightMasks.reference, 'hard'),
+      revealing: ['cultist'],
+    },
+  ])(
+    'makes alice reveal another token after $revealing on hard $cultists',
+    ({ table, revealing }) => {
+      const { context, state } = table.start();
+
+      expect(boardView(context, state).revealingTokens(alice)).toEqual(revealing);
+    },
+  );
 });
 
 describe('The Devourer Below reference card', () => {
@@ -172,6 +202,25 @@ describe('The Devourer Below reference card', () => {
       );
 
       expect(woundsOf(afterTest(table, 'pass', ['tablet']))).toEqual(wounds);
+    },
+  );
+
+  it.each([
+    { difficulty: 'standard' as const, ancientOne: 'in play', revealing: ['elderThing'] },
+    { difficulty: 'hard' as const, ancientOne: 'in play', revealing: ['elderThing'] },
+    { difficulty: 'hard' as const, ancientOne: 'set aside', revealing: [] },
+  ])(
+    'makes alice reveal another token after $revealing on $difficulty with an Ancient One $ancientOne',
+    ({ difficulty, ancientOne, revealing }) => {
+      const { context, state } = aliceTesting(theDevourerBelow.reference, difficulty)
+        .withCard(
+          instanceId('umordhoth'),
+          ancientOneCard,
+          ancientOne === 'in play' ? atLocation(hall) : { kind: 'setAside' },
+        )
+        .start();
+
+      expect(boardView(context, state).revealingTokens(alice)).toEqual(revealing);
     },
   );
 });

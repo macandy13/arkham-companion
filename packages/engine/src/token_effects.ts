@@ -3,7 +3,14 @@ import type { OpenedWindow } from './abilities/windows';
 import type { EngineContext } from './cards';
 import type { Command, ResolveEffect } from './commands';
 import { answerOutcome, pendingDecision } from './decisions';
-import { isSymbolToken, pickReferenceSide, type TokenEffect } from './scenario';
+import {
+  isSymbolToken,
+  pickReferenceSide,
+  SYMBOL_TOKENS,
+  type SymbolToken,
+  type TokenEffect,
+} from './scenario';
+import type { InstanceId, InvestigatorId } from './ids';
 import type { Decision, GameState, SkillTestOutcome } from './state';
 
 /**
@@ -75,4 +82,29 @@ function applies(
 ): boolean {
   if (effect.timing === 'failed' && outcome !== 'fail') return false;
   return effect.condition === undefined || conditionHolds(ctx, state, effect.condition, opened);
+}
+
+/**
+ * The symbol tokens that make `tester` reveal another token in a test now
+ * (`SymbolTokenEffect.revealsAnother`) on the reference card side for the game's difficulty: each
+ * whose condition holds with the tester as "you" and `locationId` as "your location". The draw
+ * (`drawTokens`, `continueDraw`) and the odds (`skillTestOdds`) take them, as the bless and curse
+ * tokens they know themselves. The board does not change while the tokens come out, so it is read
+ * once for the whole draw.
+ */
+export function tokensRevealingAnother(
+  ctx: EngineContext,
+  state: GameState,
+  tester: InvestigatorId,
+  locationId?: InstanceId,
+): SymbolToken[] {
+  const side = ctx.scenario?.reference[pickReferenceSide(state.meta.difficulty)];
+  const view = { investigatorId: tester, ...(locationId === undefined ? {} : { locationId }) };
+  return SYMBOL_TOKENS.filter((token) => {
+    const reveals = side?.[token]?.revealsAnother;
+    return (
+      reveals !== undefined &&
+      (reveals.condition === undefined || conditionHolds(ctx, state, reveals.condition, view))
+    );
+  });
 }

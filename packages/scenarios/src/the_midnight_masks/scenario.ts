@@ -13,9 +13,10 @@ import {
   type ScenarioDefinition,
   tokensOn,
   eachEnemy,
+  thereAre,
   type CountedToken,
 } from '@arkham/engine';
-import { asRevealed, ifYouFail, referenceCard } from '../reference_card';
+import { asRevealed, ifYouFail, referenceCard, revealAnother } from '../reference_card';
 import { GATHERING_CODES, GATHERING_SETS } from '../the_gathering/cards';
 import { theGathering } from '../the_gathering/scenario';
 import { ZEALOT_STORY } from '../night_of_the_zealot/story';
@@ -110,6 +111,7 @@ export const theMidnightMasks: ScenarioDefinition = {
       cultist: {
         value: -2,
         effects: [asRevealed([placeDoomOn(eachEnemy({ trait: trait('Cultist') }), 1)])],
+        revealsAnother: revealAnother(thereAre(eachEnemy({ trait: trait('Cultist') }), { max: 0 })),
       },
       tablet: { value: -4, effects: [ifYouFail(placeYourClues('all'))] },
     },
