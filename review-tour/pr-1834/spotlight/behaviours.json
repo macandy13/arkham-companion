@@ -1,4 +1,38 @@
 {
-  "head": "8a26ff6ed2b9d5d4a45281cd02297a7e7f4261f2",
-  "behaviours": []
+  "head": "9960ea5981c19c6d28f08c75d36df55a26a88fab",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_map.spec.ts › remind of the smoke filled Hallway and remove the reminder",
+      "goldens": 3,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_map.spec.ts_remind-of-the-smoke-filled-Hallway-and-remove-the-reminder.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_remind-of-the-smoke-filled-Hallway-and-remove-the-reminder.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › the Ghoul Priest s details opened from its car 7feb7 h Frozen in Fear raising the fight to 3 actions",
+      "goldens": 2,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-Ghoul-Priest-s-details-opened-from-its-car-7feb7-h-Frozen-in-Fear-raising-the-fight-to-3-actions.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-Ghoul-Priest-s-details-opened-from-its-car-7feb7-h-Frozen-in-Fear-raising-the-fight-to-3-actions.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_the-Ghoul-Priest-s-details-opened-from-its-car-7feb7-h-Frozen-in-Fear-raising-the-fight-to-3-actions.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_the-Ghoul-Priest-s-details-opened-from-its-car-7feb7-h-Frozen-in-Fear-raising-the-fight-to-3-actions.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "play_investigators.spec.ts › investigate another location by a card effect",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_investigators.spec.ts_investigate-another-location-by-a-card-effect.png",
+        "after": "after-golden-flow-picture_play_investigators.spec.ts_investigate-another-location-by-a-card-effect.png"
+      },
+      "phone": {}
+    }
+  ]
 }
