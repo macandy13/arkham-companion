@@ -769,27 +769,29 @@
  * under #board, or the panel's outlined pills (investigators.css) would win over the brass. It
  * lies on the table, so a table skin tints it.
  */
-#board > :is(#status, #investigators) button[data-primary] {
+#board > :is(#status, #investigators) button[data-primary],
+#board > #status > button:not([data-icon], [data-primary]) {
   padding-inline: var(--space-3);
+  font-family: var(--font-family-print);
+  font-size: var(--font-size-body);
+}
+
+#board > :is(#status, #investigators) button[data-primary] {
   border-color: var(--color-accent-deep);
   border-radius: var(--radius-pill);
   background: var(--table-button);
   color: var(--color-ink);
-  font-family: var(--font-family-print);
-  font-size: var(--font-size-body);
   box-shadow: var(--button-lift);
 }
 
 /*
  * While an investigator's turn is the step at hand, Next gives the brass to their Start turn or
- * End (MI.13): an outlined pill of the same size and print, so it doesn't jump when it turns brass.
+ * End (MI.13): an outlined pill of the same size and print (the rule above), so it doesn't jump
+ * when it turns brass.
  */
 #board > #status > button:not([data-icon], [data-primary]) {
-  padding-inline: var(--space-3);
   border-color: var(--color-accent);
   color: var(--color-accent);
-  font-family: var(--font-family-print);
-  font-size: var(--font-size-body);
 }
 
 #board > :is(#status, #investigators) button[data-primary]:disabled {

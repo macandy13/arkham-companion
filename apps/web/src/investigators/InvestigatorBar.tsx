@@ -44,7 +44,6 @@ export function InvestigatorBar({
    */
   onMoveByCard?: ((investigator: InvestigatorId) => void) | undefined;
 }) {
-  // The players pick who goes next in the investigation phase, once no turn is in progress.
   const [focus, setFocus] = useFocus(board);
   return (
     <>
