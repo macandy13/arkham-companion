@@ -40,7 +40,7 @@ Tablet landscape first. Header (round, phase, agenda/act, undo), map centre (pan
 **Game management**
 
 - **Home screen:** saved games and campaigns, newest first, each with scenario, investigators, round/phase and last played. Actions: resume, rename, duplicate, delete, export.
-- **Two ways to start:** *New campaign* (campaign and difficulty → investigators → summary; plays the scenarios in order with a campaign log) and *Quick game* (any single scenario and difficulty → investigators → summary; standalone chaos bag, no log). Investigators are 1–4 in player order. Confirming runs the setup and opens the board.
+- **Two ways to start:** *New campaign* (campaign and difficulty → investigators → summary; plays the scenarios in order with a campaign log) and *One scenario* (any single scenario and difficulty → investigators → summary; standalone chaos bag, no log). Investigators are 1–4 in player order. Confirming runs the setup and opens the board.
 - **Resume** restores the exact state (snapshot + replay). **Load** imports a JSON export as a new saved game.
 - **Auto-save** on every command; there is no manual save.
 
