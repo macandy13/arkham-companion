@@ -31,22 +31,26 @@ Card rulings: [Objectives and special acts and agendas](cards/objectives.md).
 - An "Objective –" is active only while its agenda or act is current: the cards below it in the deck are not in play.
   Test: [`packages/engine/src/triggers.test.ts › objectives on the current agenda and act › does not fire for an act that is not current yet`](../../packages/engine/src/triggers.test.ts#L2126)
   - Advancing by an objective spends no clues: the objective overrides the clue requirement (RR "Act Deck and Agenda Deck").
-    Test: [`packages/engine/src/doom.test.ts › advancing an act without paying clues › advances an act that has a clue threshold when no clues are paid`](../../packages/engine/src/doom.test.ts#L844)
+    Test: [`packages/engine/src/doom.test.ts › advancing an act without paying clues › advances an act that has a clue threshold when no clues are paid`](../../packages/engine/src/doom.test.ts#L923)
 - If the act has no "Objective –", the group may spend the required clues from any mix of investigators at any player window during an investigator's turn ([free] ability) to advance it. An "Objective –" replaces or adds to that requirement.
   Test: [`packages/engine/src/play_table.test.ts › turns, actions and tokens › advances the act by spending the clues of several investigators`](../../packages/engine/src/play_table.test.ts#L462)
-  Test: [`packages/engine/src/doom.test.ts › Advance the act › charges the clues per investigator and makes the next act current`](../../packages/engine/src/doom.test.ts#L621)
+  Test: [`packages/engine/src/doom.test.ts › Advance the act › charges the clues per investigator and makes the next act current`](../../packages/engine/src/doom.test.ts#L700)
   - The app models this as the act's own free action, offered during any investigator's turn; clues on the act don't count towards it.
     Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues › shows the clues alice and bob hold against its cost for two investigators`](../../packages/engine/src/card_actions.test.ts#L858)
-    Test: [`packages/engine/src/doom.test.ts › Advance the act › does not count clues on the act towards its cost, and removes them as it advances`](../../packages/engine/src/doom.test.ts#L646)
+    Test: [`packages/engine/src/doom.test.ts › Advance the act › does not count clues on the act towards its cost, and removes them as it advances`](../../packages/engine/src/doom.test.ts#L725)
+  - An objective may let only the investigators at one location spend them, still during any turn (Mysterious Gateway: "Only investigators in the Guest Hall may spend the requisite number of clues, as a group, to advance"): only their clues count, and a payer elsewhere is refused.
+    Test: [`packages/engine/src/card_actions.test.ts › advancing an act whose clues only the investigators in the guest hall may spend › refuses it while alice holds 2 of the 3 clues, though bob holds 4 in the hall`](../../packages/engine/src/card_actions.test.ts#L894)
+    Test: [`packages/engine/src/card_actions.test.ts › advancing an act whose clues only the investigators in the guest hall may spend › refuses bob paying from the hall`](../../packages/engine/src/card_actions.test.ts#L914)
+    Test: [`packages/engine/src/card_actions.test.ts › advancing an act whose clues only the investigators in the guest hall may spend › advances it with alice’s 3 clues, bob keeping his 4`](../../packages/engine/src/card_actions.test.ts#L905)
 - Advancing an act removes all tokens from it (RR "Act Deck and Agenda Deck" step 1), flips it, follows the back, and makes the next act current (unless the back names one).
-  Test: [`packages/engine/src/doom.test.ts › Advance the act › does not count clues on the act towards its cost, and removes them as it advances`](../../packages/engine/src/doom.test.ts#L646)
-  Test: [`packages/engine/src/doom.test.ts › Advance the act › charges the clues per investigator and makes the next act current`](../../packages/engine/src/doom.test.ts#L621)
+  Test: [`packages/engine/src/doom.test.ts › Advance the act › does not count clues on the act towards its cost, and removes them as it advances`](../../packages/engine/src/doom.test.ts#L725)
+  Test: [`packages/engine/src/doom.test.ts › Advance the act › charges the clues per investigator and makes the next act current`](../../packages/engine/src/doom.test.ts#L700)
 - For agenda and act alike, the back resolves completely first, including any choice it asks. Only then does the next card become current, and at that same moment the advanced card leaves the game (RR "Act Deck and Agenda Deck" step 3: "simultaneously removed").
   Test: [`packages/engine/src/triggers.test.ts › trigger bus › runs the reverse side of the advancing agenda before the next one becomes current`](../../packages/engine/src/triggers.test.ts#L182)
-  Test: [`packages/engine/src/doom.test.ts › a last act whose reverse side lets the lead investigator choose the resolution › keeps the last act in play while the question is open instead of asking for a resolution`](../../packages/engine/src/doom.test.ts#L781)
+  Test: [`packages/engine/src/doom.test.ts › a last act whose reverse side lets the lead investigator choose the resolution › keeps the last act in play while the question is open instead of asking for a resolution`](../../packages/engine/src/doom.test.ts#L860)
 - A "(→R#)" on any card ends the scenario with that resolution.
-  Test: [`packages/engine/src/doom.test.ts › Advance the act › ends the scenario with the resolution when the last act advances`](../../packages/engine/src/doom.test.ts#L707)
-  Test: [`packages/engine/src/doom.test.ts › Advance the agenda › ends the scenario with the resolution when the last agenda advances`](../../packages/engine/src/doom.test.ts#L569)
+  Test: [`packages/engine/src/doom.test.ts › Advance the act › ends the scenario with the resolution when the last act advances`](../../packages/engine/src/doom.test.ts#L786)
+  Test: [`packages/engine/src/doom.test.ts › Advance the agenda › ends the scenario with the resolution when the last agenda advances`](../../packages/engine/src/doom.test.ts#L648)
   - [Winning and losing](https://arkhamdb.com/rules#Winning_and_Losing): act resolutions are wins in standalone mode, anything else is a loss.
   - If every investigator is eliminated, the scenario ends with "no resolution".
     Test: [`packages/engine/src/elimination.test.ts › the last investigator leaving › ends the scenario without a resolution`](../../packages/engine/src/elimination.test.ts#L390)

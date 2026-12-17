@@ -17,7 +17,7 @@ For each draw:
    Test: [`packages/engine/src/encounter.test.ts › DrawCard › records peril on the draw`](../../packages/engine/src/encounter.test.ts#L223)
 3. Resolve its [revelation](https://arkhamdb.com/rules#Revelation) ability before it enters play (or, for a treachery, before it is discarded).
    Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › resolves the revelation of $drawn.code before placing it`](../../packages/engine/src/encounter.test.ts#L1250)
-   Test: [`packages/engine/src/skill_tests.test.ts › revelation test › keeps the card out of the discard while its revelation is resolved`](../../packages/engine/src/skill_tests.test.ts#L827)
+   Test: [`packages/engine/src/skill_tests.test.ts › revelation test › keeps the card out of the discard while its revelation is resolved`](../../packages/engine/src/skill_tests.test.ts#L847)
    - A treachery is discarded afterwards unless its revelation put it into play (2026 Core rulebook p. 18).
      Test: [`packages/engine/src/encounter.test.ts › DrawCard › puts a treachery that stays in play into the threat area`](../../packages/engine/src/encounter.test.ts#L124)
      Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › does not place a card its revelation has already moved`](../../packages/engine/src/encounter.test.ts#L1288)

@@ -1,42 +1,42 @@
 # Investigator actions against enemies
 
 - [Attacks of opportunity](https://arkhamdb.com/rules#Attack_of_Opportunity): if an investigator engaged with ready enemies spends an action on anything other than fight, evade, parley or resign, each of those enemies attacks them.
-  Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › asks the moving investigator to resolve the attack of a ready engaged enemy, at its printed damage and horror`](../../packages/engine/src/attacks_of_opportunity.test.ts#L68)
+  Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › asks the moving investigator to resolve the attack of a ready engaged enemy, at its printed damage and horror`](../../packages/engine/src/attacks_of_opportunity.test.ts#L70)
   Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › with alice engaged with a ready ghoul › provokes none for Resign`](../../packages/engine/src/card_actions.test.ts#L354)
   Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › with alice engaged with a ready ghoul › provokes none for a Parley, which adds the ghoul to the victory display`](../../packages/engine/src/card_actions.test.ts#L363)
   - The investigator picks the order.
   - The attacks happen after the action's costs are paid and before its effect, and the enemies don't exhaust.
-    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › deals the printed damage and horror on confirm and leaves the enemy ready`](../../packages/engine/src/attacks_of_opportunity.test.ts#L102)
-    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › the action that provokes attacks of opportunity › counts off the move once, before the attack, and not again when it resumes`](../../packages/engine/src/attacks_of_opportunity.test.ts#L389)
-    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › the action that provokes attacks of opportunity › asks for the investigate test only after the attack is resolved`](../../packages/engine/src/attacks_of_opportunity.test.ts#L472)
+    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › deals the printed damage and horror on confirm and leaves the enemy ready`](../../packages/engine/src/attacks_of_opportunity.test.ts#L104)
+    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › the action that provokes attacks of opportunity › counts off the move once, before the attack, and not again when it resumes`](../../packages/engine/src/attacks_of_opportunity.test.ts#L410)
+    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › the action that provokes attacks of opportunity › asks for the investigate test only after the attack is resolved`](../../packages/engine/src/attacks_of_opportunity.test.ts#L493)
   - Abilities costing several actions provoke only once per enemy.
   - [free]/fast abilities don't provoke.
     Test: [`packages/engine/src/card_actions.test.ts › free actions › lets $who, provoking no attack`](../../packages/engine/src/card_actions.test.ts#L658)
   - Only spending an action provokes: a card effect that moves an investigator, makes them investigate or engages an enemy without costing an action never provokes, while an ability that costs an action provokes like the basic action ([Action Designators](https://arkhamdb.com/rules#Action_Designators)).
-    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › does not ask when a decision answer moves the investigator`](../../packages/engine/src/attacks_of_opportunity.test.ts#L350)
+    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › does not ask when a decision answer moves the investigator`](../../packages/engine/src/attacks_of_opportunity.test.ts#L371)
     Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › with alice engaged with a ready ghoul › provokes an attack of opportunity for a plain action`](../../packages/engine/src/card_actions.test.ts#L331)
   - An attack of opportunity is an enemy attack, so an "after [this enemy] attacks you" ability fires after it as after an enemy-phase attack.
 - [Fight](https://arkhamdb.com/rules#Fight_Action): combat test against the enemy's fight value, which can target any enemy at the location.
-  Test: [`packages/engine/src/skill_tests.test.ts › Fight › asks alice for a combat test against the fight value, passing for the basic 1 damage or more`](../../packages/engine/src/skill_tests.test.ts#L402)
-  Test: [`packages/engine/src/skill_tests.test.ts › Fight › can attack an unengaged enemy at the location`](../../packages/engine/src/skill_tests.test.ts#L459)
+  Test: [`packages/engine/src/skill_tests.test.ts › Fight › asks alice for a combat test against the fight value, passing for the basic 1 damage or more`](../../packages/engine/src/skill_tests.test.ts#L422)
+  Test: [`packages/engine/src/skill_tests.test.ts › Fight › can attack an unengaged enemy at the location`](../../packages/engine/src/skill_tests.test.ts#L479)
   - Success deals 1 damage by default.
-    Test: [`packages/engine/src/skill_tests.test.ts › Fight › deals 1 damage on a pass by default`](../../packages/engine/src/skill_tests.test.ts#L432)
+    Test: [`packages/engine/src/skill_tests.test.ts › Fight › deals 1 damage on a pass by default`](../../packages/engine/src/skill_tests.test.ts#L452)
   - On failure against an enemy engaged with exactly one _other_ investigator, the damage goes to that investigator instead.
-    Test: [`packages/engine/src/skill_tests.test.ts › failed Fight › deals no damage for an enemy that is $name`](../../packages/engine/src/skill_tests.test.ts#L614)
+    Test: [`packages/engine/src/skill_tests.test.ts › failed Fight › deals no damage for an enemy that is $name`](../../packages/engine/src/skill_tests.test.ts#L634)
   - A card may let the investigator fight an enemy at another location (Marksmanship: a connecting location); the engine takes any location then (`Fight.atAnyLocation`), and the card's own limit is the players'. Aloof still blocks an attack on an unengaged aloof enemy there ([Aloof](https://arkhamdb.com/rules#Aloof)), unless the card ignores it as Marksmanship and Telescopic Sight do (`Fight.ignoreAloof`).
-    Test: [`packages/engine/src/skill_tests.test.ts › Fight › attacks the ghoul in the hallway when a card lets alice fight at any location`](../../packages/engine/src/skill_tests.test.ts#L536)
-    Test: [`packages/engine/src/skill_tests.test.ts › Fight › rejects an aloof ghoul in the hallway nobody is engaged with, even at any location`](../../packages/engine/src/skill_tests.test.ts#L515)
-    Test: [`packages/engine/src/skill_tests.test.ts › Fight › attacks an aloof ghoul in the hallway nobody is engaged with when the attack ignores aloof`](../../packages/engine/src/skill_tests.test.ts#L526)
+    Test: [`packages/engine/src/skill_tests.test.ts › Fight › attacks the ghoul in the hallway when a card lets alice fight at any location`](../../packages/engine/src/skill_tests.test.ts#L556)
+    Test: [`packages/engine/src/skill_tests.test.ts › Fight › rejects an aloof ghoul in the hallway nobody is engaged with, even at any location`](../../packages/engine/src/skill_tests.test.ts#L535)
+    Test: [`packages/engine/src/skill_tests.test.ts › Fight › attacks an aloof ghoul in the hallway nobody is engaged with when the attack ignores aloof`](../../packages/engine/src/skill_tests.test.ts#L546)
 - [Evade](https://arkhamdb.com/rules#Evade_Action): only against an enemy engaged with you; agility test against its evade value.
-  Test: [`packages/engine/src/skill_tests.test.ts › Evade › asks alice for an agility test against the evade value`](../../packages/engine/src/skill_tests.test.ts#L635)
-  Test: [`packages/engine/src/skill_tests.test.ts › Evade › rejects an enemy that is not engaged with the investigator`](../../packages/engine/src/skill_tests.test.ts#L710)
+  Test: [`packages/engine/src/skill_tests.test.ts › Evade › asks alice for an agility test against the evade value`](../../packages/engine/src/skill_tests.test.ts#L655)
+  Test: [`packages/engine/src/skill_tests.test.ts › Evade › rejects an enemy that is not engaged with the investigator`](../../packages/engine/src/skill_tests.test.ts#L730)
   - Success (or any "evade" effect) exhausts the enemy if it is ready and moves it unengaged to your location.
-    Test: [`packages/engine/src/skill_tests.test.ts › Evade › exhausts and disengages the enemy on a pass`](../../packages/engine/src/skill_tests.test.ts#L647)
-    Test: [`packages/engine/src/skill_tests.test.ts › Evade › only disengages an enemy that is already exhausted`](../../packages/engine/src/skill_tests.test.ts#L656)
+    Test: [`packages/engine/src/skill_tests.test.ts › Evade › exhausts and disengages the enemy on a pass`](../../packages/engine/src/skill_tests.test.ts#L667)
+    Test: [`packages/engine/src/skill_tests.test.ts › Evade › only disengages an enemy that is already exhausted`](../../packages/engine/src/skill_tests.test.ts#L676)
     Test: [`packages/engine/src/enemies.test.ts › engagement commands › evading by a card effect $name`](../../packages/engine/src/enemies.test.ts#L570)
   - "Automatically evade" makes no test and isn't a successful evasion.
   - A card ability may evade an enemy the investigator isn't engaged with (Stray Cat, Cunning Distraction FAQ), at their location or elsewhere; the engine tests it the same way (`Evade.atAnyLocation`), and a pass exhausts it where it is (our reading: there is no threat area to move it out of).
-    Test: [`packages/engine/src/skill_tests.test.ts › Evade › exhausts the unengaged ghoul in the hallway when a card lets alice evade at any location`](../../packages/engine/src/skill_tests.test.ts#L725)
+    Test: [`packages/engine/src/skill_tests.test.ts › Evade › exhausts the unengaged ghoul in the hallway when a card lets alice evade at any location`](../../packages/engine/src/skill_tests.test.ts#L745)
   - Either way the enemy is evaded, so "after [this enemy] is evaded" (Ruth Turner) follows once it is exhausted and disengaged; a failed evasion opens nothing. The evasion happens in ST.7 (apply results), so this comes after the ST.6 "after you succeed" triggers.
     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy is evaded › deals alice $horror horror for a $result of her evasion`](../../packages/engine/src/triggers.test.ts#L1091)
     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy is evaded › fires for an exhausted enemy evaded by a card effect`](../../packages/engine/src/triggers.test.ts#L1104)

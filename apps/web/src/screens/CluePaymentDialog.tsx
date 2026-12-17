@@ -167,7 +167,9 @@ export function useCluePayment(board: BoardView): {
   ) => {
     const first = board.turn;
     const payers =
-      required === undefined || first === undefined ? [] : board.cluePayers(first, required);
+      required === undefined || first === undefined
+        ? []
+        : board.cluePayers(first, required, cardId);
     if (required !== undefined && offersClueSplit(payers, required))
       setAsked({ required, cardId, payers, take });
     else take();
