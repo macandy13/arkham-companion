@@ -8,6 +8,10 @@
  *                                        and replays every committed record in `--findings <dir>`
  *                                        (`packages/play_tester/findings/` by default): one that
  *                                        still fails is a fixed bug come back, written out alike
+ *   pnpm playtest --campaigns 5          also plays 5 whole campaigns drawn from the seed (5 by
+ *                                        default), each game from the log the one before wrote;
+ *                                        their games count and are recorded like the others, and
+ *                                        a campaign log that fails its checks is printed
  *   pnpm playtest --style wild           plays only runs of that play style (`realistic` or
  *                                        `wild`; both by default, by their shares)
  *   pnpm playtest --nightly              also writes `summary.md` (the job summary, with the
@@ -32,6 +36,7 @@ import { parseArgs } from 'node:util';
 import Anthropic from '@anthropic-ai/sdk';
 import { formatBaseline, playBaseline, type BaselineGame, type BaselinePlayer } from './baseline';
 import { claudeChooser, type ClaudeUsage } from './claude_player';
+import { campaignRunsFrom, playCampaign } from './campaign_run';
 import { checkRun } from './play_run';
 import { nightlyFindings, nightlySummary, type WrittenRecord } from './nightly';
 import {
@@ -55,6 +60,7 @@ import { formatSummary, summarise } from './summary';
 const { values } = parseArgs({
   options: {
     games: { type: 'string', default: '100' },
+    campaigns: { type: 'string', default: '5' },
     seed: { type: 'string', default: '1' },
     replay: { type: 'string' },
     out: { type: 'string' },
@@ -85,7 +91,16 @@ else process.exitCode = values.replay === undefined ? playGames() : replayRecord
 function playGames(): number {
   const games = Number(values.games);
   const seed = Number(values.seed);
-  const results = runsFrom(seed, games, styles(values.style)).map((run) => checkRun(run));
+  const campaigns = campaignRunsFrom(seed, Number(values.campaigns), styles(values.style)).map(
+    (run) => playCampaign(run),
+  );
+  const brokenLogs = campaigns.filter(({ logFinding }) => logFinding !== undefined);
+  for (const { run, logFinding } of brokenLogs)
+    console.log(`Campaign ${run.campaign}, seed ${run.seed}: ${logFinding}`);
+  const results = [
+    ...runsFrom(seed, games, styles(values.style)).map((run) => checkRun(run)),
+    ...campaigns.flatMap(({ games: played }) => played),
+  ];
   const summary = summarise(results);
   console.log(`Play tester, seed ${seed}\n${formatSummary(summary)}`);
   const tester = testerVersion();
@@ -112,7 +127,7 @@ function playGames(): number {
     );
     writeFileSync(join(out, 'findings.json'), JSON.stringify(findings, undefined, 2));
   }
-  return written.length === 0 ? 0 : 1;
+  return written.length === 0 && brokenLogs.length === 0 ? 0 : 1;
 }
 
 /**

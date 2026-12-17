@@ -99,10 +99,10 @@ export interface CardInstance {
    */
   actionUses?: readonly CardActionUse[];
   /**
-   * The uses of the card's reactions (`Ability.reaction`) that count towards their limits, oldest
-   * first. Recorded by `ReactionUsed`.
+   * The uses of the card's triggered abilities (forced and reactions) that count towards their
+   * limits (`Ability.limit`), oldest first. Recorded by `AbilityUsed`.
    */
-  reactionUses?: readonly ReactionUse[];
+  abilityUses?: readonly TriggeredAbilityUse[];
   /**
    * The investigator whose deck the card came from, for a weakness drawn from a player deck
    * (`DrawWeakness`). It resolves like an encounter card but is none: whenever it leaves play it
@@ -111,8 +111,8 @@ export interface CardInstance {
   owner?: InvestigatorId;
 }
 
-/** One use of the reaction that is ability number `ability` of a card (`CardInstance.reactionUses`). */
-export interface ReactionUse extends AbilityUse {
+/** One use of triggered ability number `ability` of a card (`CardInstance.abilityUses`). */
+export interface TriggeredAbilityUse extends AbilityUse {
   ability: number;
 }
 

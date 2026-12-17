@@ -12,7 +12,7 @@ const SHRINK_TRIES = 400;
  * `result` cut down to a shorter game that still fails alike, the same check at the same kind of step
  * (`sameFailure`, the signature the nightly run files issues by) (product.md "Recording and
  * replay", Shrinking): first without an investigator who isn't needed (the lead stays, as setup
- * needs one), then without ever smaller chunks of steps, as long as each try still fails. A
+ * needs one; a campaign game keeps its whole team), then without ever smaller chunks of steps, as long as each try still fails. A
  * try plays its steps from the start, judging each (`checkedStep`); a step the shorter game no
  * longer allows is left out, and the game ends at its first finding. A finding that compares
  * whole games (`determinism`, `resume`) or no single step (a game past the round cap) is kept as
@@ -23,7 +23,9 @@ export function shrink(result: RunResult, tries = SHRINK_TRIES): RunResult {
   if (finding?.attempted === undefined) return result;
   const budget = { left: tries };
   let best = result;
-  for (const seat of result.run.seats.slice(1)) {
+  // A campaign game seats the whole team, as its setup demands, so only its steps shrink.
+  const droppable = result.run.campaign ? [] : result.run.seats.slice(1);
+  for (const seat of droppable) {
     if (budget.left <= 0) return best;
     const fewer = failsAlike(
       withoutSeat(best.run, seat),

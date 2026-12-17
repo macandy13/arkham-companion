@@ -460,7 +460,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
         value: 'actionCost',
         of: 'threatArea',
         actions: ['move', 'fight', 'evade'],
-        first: 'eachRound',
+        limit: { per: 'round' },
         by: 1,
       },
     ],
