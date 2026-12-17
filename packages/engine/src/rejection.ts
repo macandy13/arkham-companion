@@ -350,7 +350,8 @@ export class CommandRejected extends Error {
 
 /**
  * Rejects an amount a command takes, gains, pays or deals that is not a positive whole number
- * (`invalidTokenDelta`): zero or a fraction is a mistake in the caller or the card data, never a no-op.
+ * (`invalidTokenDelta`): zero or a fraction in a fixed amount is a mistake in the caller or the card data (only an
+ * "up to" move may come to nothing, which `handleMoveTokens` checks first).
  */
 export function requirePositiveAmount(amount: number): void {
   if (!isPositiveInteger(amount))
