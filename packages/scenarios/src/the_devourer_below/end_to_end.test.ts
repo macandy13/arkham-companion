@@ -135,7 +135,8 @@ const discardACard = 'scenario.theDevourerBelow.umordhothsWrath.discard';
 describe('The Devourer Below end to end: Roland and Daisy, seed 9', () => {
   it('plays from the campaign log to resolution 1: the Woods, the Cultists who got away at the Main Path, Roland falls holding them off, and Daisy breaks the ritual', () => {
     // Setup from the log: four Cultists got away, so agenda 1 starts with 2
-    // doom; the Ghoul Priest lives, so he is in the encounter deck. The
+    // doom; the Ghoul Priest lives, so he is in the encounter deck; it is past
+    // midnight, so the players discard by hand. The
     // Agents of Yog-Sothoth join it, and the Cultists who got away wait set
     // aside with the Ritual Site and Umôrdhoth.
     const log = afterTheMidnightMasks();
@@ -166,8 +167,13 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 9', () => {
       Encounter deck: 30 cards; discard: 0 cards
       Set aside: 6 cards
       Victory display: none
-      Pending decisions: none"
+      Pending decisions:
+        scenario.theDevourerBelow.setup.pastMidnight setup by hand done [confirm]"
     `);
+    // It is past midnight: the game asks each player to discard 2 random cards from their
+    // opening hand, which they do at the table.
+    table.play(answer('setupByHand:0', 'done'));
+    expect(table.state.pending).toEqual([]);
     // The seed fixes the encounter deck. Round 2 draws its first two cards;
     // agenda 1's reverse side shuffles the discard back in, which reorders the rest.
     expect(table.board.namesIn({ kind: 'encounterDeck' }).slice(0, 8)).toEqual([

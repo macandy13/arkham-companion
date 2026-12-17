@@ -209,6 +209,17 @@ export interface AddChaosTokensStep {
   tokens: readonly ChaosToken[] | Readonly<Record<Difficulty, readonly ChaosToken[]>>;
 }
 
+/**
+ * A setup instruction the players carry out at the table themselves, as the game tracks no
+ * player cards ("each player discards 2 random cards from their opening hand"): `textKey` is the
+ * translation key of its words. The game asks the players to do it once it has started
+ * (`StartScenario.byHand`), and the setup preview words it.
+ */
+export interface ByHandStep {
+  kind: 'byHand';
+  textKey: string;
+}
+
 /** Each investigator begins the game with `clues` clues from the token pool. */
 export interface InvestigatorsStartWithStep {
   kind: 'investigatorsStartWith';
@@ -256,7 +267,8 @@ type PlacingStep =
   | SpawnStep
   | MoveInvestigatorsStep
   | InvestigatorsStartWithStep
-  | AddChaosTokensStep;
+  | AddChaosTokensStep
+  | ByHandStep;
 
 /** Mixed into the setup seed for the location picks (`withPickedLocations`). */
 const VERSION_PICK_STREAM = 0x5e7c9;
@@ -320,6 +332,8 @@ interface SetupDraft {
   readonly chaosTokens: readonly ChaosToken[];
   /** Clues each investigator begins with (`investigatorsStartWith`). */
   readonly investigatorClues: number;
+  /** The translation keys of the `byHand` steps taken, in setup order. */
+  readonly byHand: readonly string[];
 }
 
 /** Read-only inputs every step needs. */
@@ -378,6 +392,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     ],
     chaosTokens: [],
     investigatorClues: 0,
+    byHand: [],
   };
   const draft = steps.reduce((state, step) => applyStep(state, step, env), initial);
   const location = draft.investigatorLocation;
@@ -395,6 +410,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     cards: draft.cards.map((card) => withRevealClues(card, env)),
     chaosBag: [...(log ? log.chaosBag : def.chaosBag[difficulty]), ...draft.chaosTokens],
     ...(log ? { campaign: log } : {}),
+    ...(draft.byHand.length > 0 && { byHand: draft.byHand }),
   };
 }
 
@@ -534,6 +550,7 @@ export function storyReadsOfSetup(
       case 'spawnAtRandom':
       case 'investigatorsStartWith':
       case 'addChaosTokens':
+      case 'byHand':
         return [];
       default:
         return assertNever(step);
@@ -675,6 +692,7 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'shuffle':
     case 'investigatorsStartWith':
     case 'addChaosTokens':
+    case 'byHand':
       return step;
   }
 }
@@ -727,6 +745,8 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         ...draft,
         chaosTokens: [...draft.chaosTokens, ...chaosTokensAdded(step, env.difficulty)],
       };
+    case 'byHand':
+      return { ...draft, byHand: [...draft.byHand, step.textKey] };
   }
 }
 

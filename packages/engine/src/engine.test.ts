@@ -8,6 +8,7 @@ import {
   blankTreachery,
   cardCode,
   checkInvariants,
+  decisionId,
   fixed,
   handle,
   instanceId,
@@ -190,6 +191,36 @@ describe('StartScenario', () => {
     const rejection = rejectionOf(() => game.start());
 
     expect(rejection).toEqual({ code: 'unknownCard', cardId: 'nowhere' });
+  });
+
+  describe('with a setup instruction the players carry out by hand', () => {
+    const pastMidnight = 'scenario.test.setup.discardTwo';
+
+    it('asks the group to do it, as the game starts, with "Done at the table" as the only answer', () => {
+      const { state } = run(context, [{ ...start, byHand: [pastMidnight] }]);
+
+      expect(state.pending).toEqual([
+        {
+          id: 'setupByHand:0',
+          kind: 'confirm',
+          prompt: pastMidnight,
+          decider: { kind: 'group' },
+          options: [{ id: 'done', label: 'decision.setupByHandDone', commands: [] }],
+        },
+      ]);
+    });
+
+    it('changes nothing but the question when the players answer it', () => {
+      const { state: asked } = run(context, [{ ...start, byHand: [pastMidnight] }]);
+      const { state: done } = run(context, [
+        { ...start, byHand: [pastMidnight] },
+        { type: 'ResolveDecision', decisionId: decisionId('setupByHand:0'), optionId: 'done' },
+      ]);
+
+      expect(done.pending).toEqual([]);
+      expect(done.cards).toEqual(asked.cards);
+      expect(done.investigators).toEqual(asked.investigators);
+    });
   });
 });
 

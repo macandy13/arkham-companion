@@ -1168,6 +1168,7 @@ export const appTexts = {
     resolveRevelation: 'Abhandeln',
     cancelRevelation: 'Enthüllung verhindern',
     byHand: '{{card}} von Hand abhandeln',
+    setupByHandDone: 'Am Tisch erledigt',
     doneByHand: 'Fertig',
     byHandHint:
       'Die App führt diese Karte nicht aus. Handelt ihren Text auf dem Tisch ab und tippt dann auf Fertig.',

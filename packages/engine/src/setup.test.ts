@@ -1123,6 +1123,32 @@ describe('compileSetup investigatorsStartWith', () => {
   });
 });
 
+describe('compileSetup byHand', () => {
+  it('passes the words of a by-hand step on to the game, which asks the players', () => {
+    const def = makeDefinition({
+      setup: [{ kind: 'byHand', textKey: 'scenario.test.setup.discardTwo' }],
+    });
+
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    expect(command.byHand).toEqual(['scenario.test.setup.discardTwo']);
+  });
+
+  it('passes none on for a setup without by-hand steps', () => {
+    const def = makeDefinition({ setup: [{ kind: 'investigatorsStartWith', clues: 1 }] });
+
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    expect(command.byHand).toBeUndefined();
+  });
+});
+
 describe('compileSetup spawnAtRandom', () => {
   const cultists = encounterSetCode('cultists');
   const zealot = blankEnemy('zealot', { encounterCode: cultists, quantity: 3 });

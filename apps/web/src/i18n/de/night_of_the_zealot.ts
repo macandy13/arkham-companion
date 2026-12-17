@@ -70,6 +70,9 @@ export const nightOfTheZealotTexts = {
         removeLita: 'Entfernt Lita Chantler aus dem Deck, in dem sie ist.',
         madnessWeakness: 'Jeder Ermittler nimmt eine zufällige Schwäche „Wahnsinn“ in sein Deck.',
       },
+      setup: {
+        pastMidnight: 'Jeder Spieler legt 2 zufällige Karten aus seiner Starthand ab.',
+      },
     },
   },
   scenarios: {
