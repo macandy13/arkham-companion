@@ -50,7 +50,7 @@ export function resolutionIds(resolutions: ScenarioResolutions): ResolutionId[] 
  * made for the rest of the campaign (`GameState.chaosBagChanges`), then 1 physical trauma for each
  * investigator defeated by damage, 1 mental trauma for each defeated by
  * horror, and the trauma a card effect named for its defeat (Rules
- * Reference, "Trauma"). The defeat trauma comes last so that a
+ * Reference, "Trauma"), or the death of one a card effect killed ("… is killed"). The defeat trauma comes last so that a
  * defeat which kills an investigator doesn't block the experience the
  * resolution awards them first. Someone the resolution kills, drives insane or
  * gives trauma up to their limit gets no further change. A defeat that reached
@@ -77,7 +77,7 @@ export function proposeResolution(
     ...storyRecordedInGame(game),
     ...changes,
     ...(game.campaign ? chaosBagCommands(game.campaign.chaosBag, game.chaosBagChanges) : []),
-    ...game.investigators.flatMap(defeatTrauma),
+    ...game.investigators.flatMap(defeatConsequences),
   ]);
 }
 
@@ -240,7 +240,10 @@ function chaosBagCommands(
   });
 }
 
-function defeatTrauma(investigator: Investigator): ProposedChange[] {
+function defeatConsequences(investigator: Investigator): ProposedChange[] {
+  const { defeat } = investigator;
+  if (investigator.status === 'defeated' && defeat?.cause === 'cardEffect' && defeat.killed)
+    return [command({ type: 'MarkKilled', code: investigator.code })];
   const kinds = defeatTraumaKinds(investigator);
   const options = kinds.map((kind): CampaignCommand => ({
     type: 'AddTrauma',
