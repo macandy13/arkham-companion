@@ -35,7 +35,7 @@ test('a game is started, resumed, managed and backed up', async ({ page }) => {
 
   await test.step('The game is listed with its investigators', async () => {
     await page.getByRole('button', { name: 'Menu' }).click();
-    await page.getByRole('link', { name: 'All games' }).click();
+    await page.getByRole('link', { name: 'Your games' }).click();
     await expect(items).toHaveCount(1);
     await expect(
       items.getByRole('list', { name: 'Investigators' }).getByRole('listitem'),
@@ -46,7 +46,7 @@ test('a game is started, resumed, managed and backed up', async ({ page }) => {
     await items.getByRole('link', { name: 'Continue' }).click();
     await expect(page).toHaveURL(gameUrl);
     await page.getByRole('button', { name: 'Menu' }).click();
-    await page.getByRole('link', { name: 'All games' }).click();
+    await page.getByRole('link', { name: 'Your games' }).click();
   });
 
   await test.step('Rename the game', async () => {
