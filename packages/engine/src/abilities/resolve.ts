@@ -153,7 +153,7 @@ function forcedSteps(
 
 /**
  * A reaction's question as its window opens (`Ability.reaction`): the investigator the window
- * names uses it, which records the use (`UseReaction`) and resolves its effects, or passes. None
+ * names uses it, which records the use (`UseAbility`) and resolves its effects, or passes. None
  * when the window names no active investigator, one away from the card's location, or one whose
  * limit for the reaction is used up.
  */

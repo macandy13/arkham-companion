@@ -83,7 +83,7 @@ describe('a forced ability with a limit', () => {
     expect(table.board.investigator(alice).horror).toBe(2);
   });
 
-  it('counts one firing for every investigator it repeats for', () => {
+  it('fires once per game however many investigators it repeats for', () => {
     /** "Forced – At the end of the round: Each investigator takes 1 horror. (Limit once per game.)" */
     const hauntedHall = blankLocation('haunted_hall', {
       abilities: [
@@ -104,10 +104,18 @@ describe('a forced ability with a limit', () => {
 
     table.nextPhase();
     table.nextPhase();
+    table.nextPhase();
+    table.nextPhase();
+    table.startTurn(alice);
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+
+    table.nextPhase();
+    table.nextPhase();
 
     expect(table.board.investigator(alice).horror).toBe(1);
     expect(table.board.investigator(bob).horror).toBe(1);
-    expect(table.state.cards[hall]?.abilityUses).toHaveLength(1);
   });
 
   it('records a firing that names no investigator, so a limit once per game stops the next', () => {
