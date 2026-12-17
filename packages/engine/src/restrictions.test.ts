@@ -346,6 +346,19 @@ describe('a location whose investigators cannot take draw actions (the Guest Hal
     ).toBe(2);
   });
 
+  it('rejects alice’s free draw action too, as it is still a draw action', () => {
+    const { context, state } = aliceInGuestHall.start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'DrawCards',
+        investigatorId: alice,
+        amount: 1,
+        asAction: 'free',
+      }),
+    ).toEqual({ code: 'restrictedFor', cannot: 'draw', what: 'actions', investigatorId: alice });
+  });
+
   it('leaves a card effect’s draw for alice to the players', () => {
     const { context, state } = aliceInGuestHall.start();
 

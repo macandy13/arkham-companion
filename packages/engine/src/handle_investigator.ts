@@ -137,11 +137,14 @@ export function deferToPlayers(
 
 /**
  * `DrawCards`: left to the players like `deferToPlayers`, but the draw action is rejected for an
- * investigator a card forbids to take it (the Guest Hall's "cannot take draw actions"); a card
- * effect's draw is no draw action, so it still goes to the players.
+ * investigator a card forbids to take it (the Guest Hall's "cannot take draw actions"), a free one
+ * too; a card effect's draw is no draw action, so it still goes to the players.
  */
 export function handleDrawCards(ctx: EngineContext, state: GameState, cmd: DrawCards): Event[] {
-  if (cmd.asAction === true && isRestrictedFor(ctx, state, cmd.investigatorId, 'draw', 'actions'))
+  if (
+    cmd.asAction !== undefined &&
+    isRestrictedFor(ctx, state, cmd.investigatorId, 'draw', 'actions')
+  )
     throw new CommandRejected({
       code: 'restrictedFor',
       cannot: 'draw',

@@ -333,7 +333,7 @@ describe('Return to the Gathering location and enemy abilities', () => {
     return table;
   }
 
-  it('forbids tank the draw action in the Guest Hall, not seeker in the Study', () => {
+  it('forbids tank the draw action in the Guest Hall, not seeker elsewhere', () => {
     const table = twoPlayerTable(1);
     table.nextPhase();
     table.startTurn(tank);
