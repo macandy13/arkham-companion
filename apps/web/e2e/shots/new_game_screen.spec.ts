@@ -3,13 +3,16 @@ import { expect, test } from '../fixtures/test';
 // Situations in the new game wizard, each photographed as it ends; corner cases are in
 // `e2e/states/` (coding guidelines §3).
 
-test("a new campaign's first step: Night of the Zealot's cover with its key art, then Brethren of Ash's", async ({
+test("a new campaign's first step: Night of the Zealot's cover with its key art, then its Return to version and Brethren of Ash's", async ({
   page,
 }) => {
   await page.goto('/#/new');
   await page.getByRole('link', { name: 'New campaign' }).click();
 
   await expect(page.getByRole('radio', { name: 'Night of the Zealot' })).toBeChecked();
+  await expect(
+    page.getByRole('radio', { name: 'Return to the Night of the Zealot' }),
+  ).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Brethren of Ash' })).toBeVisible();
 });
 

@@ -4,7 +4,7 @@ import { RELIANCES } from '@arkham/engine';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { sortedPacks } from '../picker/pickerLogic';
-import { campaignCatalog } from '../scenarios/scenarioCatalog';
+import { collectionCampaigns } from '../scenarios/scenarioCatalog';
 import {
   CARD_THEMES,
   CHAOS_DRAWS,
@@ -40,7 +40,7 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
   const [settings, update] = useSettings();
   useAppBar({ title: t('settings.title'), subtitle: t('appBar.settings'), up: '/', returns: true });
   const owned = sortedPacks(packs).filter((pack) => settings.ownedPacks.includes(pack.code));
-  const ownedCampaigns = campaignCatalog.filter((campaign) =>
+  const ownedCampaigns = collectionCampaigns.filter((campaign) =>
     campaign.packCodes.some((code) => settings.ownedPacks.includes(code)),
   );
 
@@ -56,7 +56,7 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
               : t('settings.nothingOwned')}
             <span>
               {t('settings.campaignsOwned', {
-                count: campaignCatalog.length,
+                count: collectionCampaigns.length,
                 owned: ownedCampaigns.length,
               })}
             </span>

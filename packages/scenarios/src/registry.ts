@@ -1,6 +1,6 @@
 import type { CampaignDefinition, CardDb, ScenarioDefinition } from '@arkham/engine';
 import { brethrenOfAsh } from './brethren_of_ash/campaign';
-import { nightOfTheZealot } from './night_of_the_zealot/campaign';
+import { nightOfTheZealot, returnToTheNightOfTheZealot } from './night_of_the_zealot/campaign';
 import { returnToTheGatheringCards } from './return_to_the_gathering/cards';
 import { returnToTheGathering } from './return_to_the_gathering/scenario';
 import { returnToTheMidnightMasksCards } from './return_to_the_midnight_masks/cards';
@@ -47,6 +47,17 @@ export interface PlayableCampaign {
   readonly definition: CampaignDefinition;
   readonly textKey: string;
   readonly packCodes: readonly string[];
+  /**
+   * The same campaign with a Return to box's scenarios, offered beside it to players who own
+   * `packCodes` (the box only plays with its Core Set). It names itself `campaigns.<textKey>` but
+   * shares this campaign's log words (`story.<this textKey>`) and its place in the collection,
+   * which lists the box with this campaign's packs.
+   */
+  readonly returnTo?: {
+    readonly definition: CampaignDefinition;
+    readonly textKey: string;
+    readonly packCodes: readonly string[];
+  };
 }
 
 /** Every playable scenario, in campaign order. */
@@ -85,6 +96,11 @@ export const CAMPAIGNS: readonly PlayableCampaign[] = [
     definition: nightOfTheZealot,
     textKey: 'nightOfTheZealot',
     packCodes: ['core', 'rcore', 'rtnotz'],
+    returnTo: {
+      definition: returnToTheNightOfTheZealot,
+      textKey: 'returnToTheNightOfTheZealot',
+      packCodes: ['rtnotz'],
+    },
   },
   { definition: brethrenOfAsh, textKey: 'brethrenOfAsh', packCodes: ['core_2026'] },
 ];

@@ -60,8 +60,11 @@ export const scenarioCatalog: readonly ScenarioEntry[] = SCENARIOS.map(
   }),
 );
 
-/** Every playable campaign (`CAMPAIGNS`). */
-export const campaignCatalog: readonly CampaignEntry[] = CAMPAIGNS.map(
+/**
+ * The campaigns the collection lists packs under (`CAMPAIGNS`), each once: a Return to version
+ * shares its campaign's packs, so it has no place of its own there.
+ */
+export const collectionCampaigns: readonly CampaignEntry[] = CAMPAIGNS.map(
   ({ definition, textKey, packCodes }) => ({
     id: definition.id,
     nameKey: `campaigns.${textKey}`,
@@ -69,6 +72,34 @@ export const campaignCatalog: readonly CampaignEntry[] = CAMPAIGNS.map(
     storyKey: `story.${textKey}`,
     packCodes,
   }),
+);
+
+/**
+ * Every playable campaign the wizard can start: each of `CAMPAIGNS`, followed by its Return to
+ * version (`PlayableCampaign.returnTo`), which keeps the campaign's log words.
+ */
+export const campaignCatalog: readonly CampaignEntry[] = CAMPAIGNS.flatMap(
+  ({ definition, textKey, packCodes, returnTo }) => {
+    const campaign: CampaignEntry = {
+      id: definition.id,
+      nameKey: `campaigns.${textKey}`,
+      definition,
+      storyKey: `story.${textKey}`,
+      packCodes,
+    };
+    return returnTo === undefined
+      ? [campaign]
+      : [
+          campaign,
+          {
+            id: returnTo.definition.id,
+            nameKey: `campaigns.${returnTo.textKey}`,
+            definition: returnTo.definition,
+            storyKey: campaign.storyKey,
+            packCodes: returnTo.packCodes,
+          },
+        ];
+  },
 );
 
 /** The scenario with `id`, if the catalog has it. */
