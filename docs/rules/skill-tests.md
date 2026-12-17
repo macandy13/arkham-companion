@@ -15,10 +15,8 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
      - a "-X" token counts what its reference card names (enemies, doom, clues, Fire!, the act's number) as the test resolves, "you" being the tester and "your location" where they are;
        Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › reads "$effect" on the table: $value`](../../packages/engine/src/skill_modifiers.test.ts#L522)
        Test: [`packages/scenarios/src/the_gathering/the_gathering.test.ts › The Gathering skull token › is -X on Standard, X being the Ghoul enemies at the location, engaged ones included`](../../packages/scenarios/src/the_gathering/the_gathering.test.ts#L182)
-       Test: `packages/scenarios/src/the_midnight_masks/the_midnight_masks.test.ts › The Midnight Masks skull token › is $skull on $difficulty: $counts`
-       Test: `packages/scenarios/src/smoke_and_mirrors/smoke_and_mirrors.test.ts › Smoke and Mirrors skull and elder thing tokens › makes the elder thing $value on $difficulty with $clues clues`
      - a token whose number changes with a condition ("-2, -4 instead at a Ritual Site") takes the number for where the tester is,
-       Test: `packages/scenarios/src/queen_of_ash/queen_of_ash.test.ts › Queen of Ash skull and tablet tokens › makes the tablet $value on $difficulty at $at`
+       Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › reads "$effect" on the table: $value`](../../packages/engine/src/skill_modifiers.test.ts#L522)
    - elder sign uses the tester's investigator card,
    - and auto-fail fails the test.
 5. Modified skill = base skill plus icons, the token's modifier and active effects.
