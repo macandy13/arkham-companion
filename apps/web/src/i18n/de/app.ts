@@ -956,6 +956,7 @@ export const appTexts = {
         damaged: 'Kann keinen Schaden nehmen',
         move: 'Kann sich nicht bewegen',
         attackOfOpportunity: 'Macht keine Gelegenheitsangriffe',
+        moreThan1DamagePerAttack: 'Erleidet höchstens 1 Schaden pro Angriff',
       },
     },
   },

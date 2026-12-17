@@ -12,9 +12,11 @@ import {
   instanceId,
   investigatorId,
   newGame,
+  type CardStats,
+  type Command,
   type Zone,
 } from './index';
-import { stateAfter } from '../test/utils';
+import { answer, rejectionFrom, stateAfter } from '../test/utils';
 import { dealDamageTo } from './abilities/dsl';
 
 const alice = investigatorId('alice');
@@ -87,5 +89,46 @@ describe('an enemy that cannot be damaged at a location with Fire! attached', ()
     );
 
     expect(after.cards[ghoul]?.tokens.damage).toBe(1);
+  });
+});
+
+describe('an enemy that cannot take more than 1 damage from each attack', () => {
+  /** Like Corpse-Ridden Clearing: "Each enemy at this location cannot take more than 1 damage from each attack." */
+  const clearingCard = blankLocation('clearing', {
+    restrictions: [{ cannot: 'moreThan1DamagePerAttack', of: 'enemiesHere' }],
+  });
+  /** Alice and a 3-health ghoul engaged with her at `location`, and her fight dealing 2 damage. */
+  const fightAt = (location: CardStats) => {
+    const { context, state } = newGame()
+      .withLocation(hall, location, { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(ghoul, blankEnemy('ghoul', { health: fixed(3) }), engagedWith(alice))
+      .withTurnOf(alice)
+      .start();
+    const fight: Command = { type: 'Fight', investigatorId: alice, enemyId: ghoul, damage: 2 };
+    return { context, state, fight };
+  };
+
+  it.each([
+    { where: 'in the clearing', location: clearingCard, damage: 1 },
+    { where: 'in a plain hall', location: blankLocation('hall'), damage: 2 },
+  ])('deals the ghoul $where $damage damage from a 2-damage attack', ({ location, damage }) => {
+    const { context, state, fight } = fightAt(location);
+
+    const after = stateAfter(context, state, fight, answer('fight:alice:ghoul', 'pass'));
+
+    expect(after.cards[ghoul]?.tokens.damage).toBe(damage);
+  });
+
+  it('rejects the players adding damage to the attack in the clearing', () => {
+    const { context, state, fight } = fightAt(clearingCard);
+
+    expect(
+      rejectionFrom(
+        context,
+        stateAfter(context, state, fight),
+        answer('fight:alice:ghoul', 'pass', 2),
+      ),
+    ).toMatchObject({ code: 'amountOutOfRange' });
   });
 });
