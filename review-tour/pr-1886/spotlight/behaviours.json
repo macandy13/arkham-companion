@@ -1,5 +1,5 @@
 {
-  "head": "8df0e40d665bedc025ce2cf612fcaa5e77478870",
+  "head": "f74cda31513870030630cc8ecca4e761dc0c592b",
   "behaviours": [
     {
       "texts": [
@@ -14,36 +14,6 @@
         "before": "before-spotlight-phone-6b4e6a0d2302cdd1dcd0-c6a4a60edc6425ac7b51-0-5.png",
         "after": "after-spotlight-phone-6b4e6a0d2302cdd1dcd0-c6a4a60edc6425ac7b51-0-5.png"
       }
-    },
-    {
-      "texts": [],
-      "test": "play_encounter.spec.ts › cancel the revelation of the Crypt Chill Roland Banks draws",
-      "goldens": 5,
-      "tablet": {
-        "before": "before-golden-flow-picture_play_encounter.spec.ts_cancel-the-revelation-of-the-Crypt-Chill-Roland-Banks-draws.png",
-        "after": "after-golden-flow-picture_play_encounter.spec.ts_cancel-the-revelation-of-the-Crypt-Chill-Roland-Banks-draws.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "play_act.spec.ts › advance the act by dragging a clue onto it",
-      "goldens": 3,
-      "tablet": {
-        "before": "before-golden-flow-picture_play_act.spec.ts_advance-the-act-by-dragging-a-clue-onto-it.png",
-        "after": "after-golden-flow-picture_play_act.spec.ts_advance-the-act-by-dragging-a-clue-onto-it.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "play_act.spec.ts › advance the act at the end of the round",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-flow-picture_play_act.spec.ts_advance-the-act-at-the-end-of-the-round.png",
-        "after": "after-golden-flow-picture_play_act.spec.ts_advance-the-act-at-the-end-of-the-round.png"
-      },
-      "phone": {}
     }
   ]
 }
