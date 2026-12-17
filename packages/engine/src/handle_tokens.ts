@@ -189,5 +189,5 @@ function defeatOf(
 ): Event[] {
   if (to.kind !== 'card' || token !== 'damage') return [];
   const stats = cardStats(ctx.cards, to.card.code);
-  return stats.typeCode === 'enemy' ? defeatedByDamage(state, to.card, stats, moved) : [];
+  return stats.typeCode === 'enemy' ? defeatedByDamage(ctx, state, to.card, moved) : [];
 }
