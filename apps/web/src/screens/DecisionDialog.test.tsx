@@ -672,6 +672,24 @@ describe('DecisionDialog', () => {
       },
     );
 
+    it('offers no Done for its revelation, whose rows answer on their tap', () => {
+      const table = graspingHandsDrawn();
+
+      renderFirstDecision(table);
+
+      expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Undo' })).toBeDefined();
+    });
+
+    it('offers Done for its test, whose Failed row asks the margin first', () => {
+      const table = graspingHandsDrawn();
+      table.resolveRevelation(byName('Grasping Hands'));
+
+      renderFirstDecision(table);
+
+      expect(screen.getByRole('button', { name: 'Done' })).toBeDefined();
+    });
+
     it.each([
       { taps: ['Failed', 'Done'], asked: [1] },
       { taps: ['Raise the Margin of failure', 'Raise the Margin of failure', 'Done'], asked: [3] },

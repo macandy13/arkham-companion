@@ -4,6 +4,7 @@ import {
   investigatorCardStats,
   TOKEN_KINDS,
   type CardStats,
+  type Event,
   type GameState,
   type Investigator,
   type InvestigatorId,
@@ -78,4 +79,22 @@ export function tokensOf(state: GameState, id: InvestigatorId | string): Record<
   return Object.fromEntries(
     TOKEN_KINDS.map((token) => [token, heldTokens(investigator, token)]),
   ) as Record<TokenKind, number>;
+}
+
+/**
+ * How many cards `investigator` (or anyone, when left out) is told to discard at random from their
+ * hand among `events`. The app doesn't know the hands, so each discard is a deferred
+ * `DiscardFromHand` left to the players (`CommandDeferred`), one per card.
+ */
+export function randomHandDiscards(
+  events: readonly Event[],
+  investigator?: InvestigatorId,
+): number {
+  return events.filter(
+    (event) =>
+      event.type === 'CommandDeferred' &&
+      event.command.type === 'DiscardFromHand' &&
+      event.command.atRandom === true &&
+      (investigator === undefined || event.command.investigatorId === investigator),
+  ).length;
 }
