@@ -1,6 +1,6 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of 33c0fed, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of 81cbb96, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
 
@@ -8,8 +8,8 @@ _The goldens this PR changes, as of 33c0fed, from the PR preview workflow; updat
 
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
-<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1773/screencasts/extraplanar-visions-asking-roland-banks-for-a-skill-and-the-cards-in-his-hand-after-committing-desktop-before.png?v=33c0fed" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1773/screencasts/extraplanar-visions-asking-roland-banks-for-a-skill-and-the-cards-in-his-hand-after-committing-phone-before.png?v=33c0fed" alt="Phone before" width="180"></td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1773/screencasts/extraplanar-visions-asking-roland-banks-for-a-skill-and-the-cards-in-his-hand-after-committing-desktop-after.png?v=33c0fed" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1773/screencasts/extraplanar-visions-asking-roland-banks-for-a-skill-and-the-cards-in-his-hand-after-committing-phone-after.png?v=33c0fed" alt="Phone after" width="180"></td></tr>
+<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1773/screencasts/extraplanar-visions-asking-roland-banks-for-a-skill-and-the-cards-in-his-hand-after-committing-desktop-before.png?v=81cbb96" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1773/screencasts/extraplanar-visions-asking-roland-banks-for-a-skill-and-the-cards-in-his-hand-after-committing-phone-before.png?v=81cbb96" alt="Phone before" width="180"></td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1773/screencasts/extraplanar-visions-asking-roland-banks-for-a-skill-and-the-cards-in-his-hand-after-committing-desktop-after.png?v=81cbb96" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1773/screencasts/extraplanar-visions-asking-roland-banks-for-a-skill-and-the-cards-in-his-hand-after-committing-phone-after.png?v=81cbb96" alt="Phone after" width="180"></td></tr>
 </table>
 
 <!-- screencasts:end -->
