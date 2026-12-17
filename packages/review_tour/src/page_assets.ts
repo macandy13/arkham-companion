@@ -1,5 +1,5 @@
 /**
- * The daily digest page's stylesheet, inlined by `renderDigest` so the page is one file.
+ * The "Merged without you" page's stylesheet, inlined by `renderDigest` so the page is one file.
  * The look is deliberately its own, plain and quiet, not the app's: the page is read once on a
  * phone, and only the question is tinted so it is what the eye lands on.
  */

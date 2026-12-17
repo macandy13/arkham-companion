@@ -3,7 +3,7 @@ import { findInvestigator, requireInvestigator } from './investigators';
 import type { EngineContext } from './cards';
 import type { DealEnemyAttack, EnemyAttacks } from './commands';
 import { requestDecision } from './decisions';
-import { enemyAttackEvents, readyEngagedEnemies } from './enemies';
+import { enemyAttackEvents, enemyAttackValues, readyEngagedEnemies } from './enemies';
 import type { DecisionRequested, Event } from './events';
 import { attackDecision } from './forced_attacks';
 import { enemyOf, isEnemyOnTable } from './enemies';
@@ -87,10 +87,10 @@ export function handleDealEnemyAttack(
 
 /** A forced attack (`ForcedAttackKind`): dealt at once, leaving the enemy as it is. */
 function forcedAttackEvents(ctx: EngineContext, state: GameState, cmd: DealEnemyAttack): Event[] {
-  const { enemy, stats } = enemyOf(ctx, state, cmd.enemyId);
+  const { enemy } = enemyOf(ctx, state, cmd.enemyId);
   const investigator = requireInvestigator(state, cmd.investigatorId);
   if (cmd.cancelled || investigator.status !== 'active' || !isEnemyOnTable(enemy)) return [];
-  const { damage = 0, horror = 0 } = stats;
+  const { damage, horror } = enemyAttackValues(ctx, state, enemy);
   return enemyAttackEvents(
     ctx,
     state,

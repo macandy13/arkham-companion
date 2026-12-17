@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   blankEnemy,
-  blankInvestigator,
   blankLocation,
   checkInvariants,
   engagedWith,
@@ -10,13 +9,11 @@ import {
   investigatorId,
   newGame,
   perInvestigator,
-  withStatDelta,
-  withStats,
   type Command,
   placeYourClues,
   takeDamageAndHorror,
 } from './index';
-import { answer, investigatorOf, rejectionFrom, stateAfter } from '../test/utils';
+import { answer, investigatorOf, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
 
 const hall = instanceId('hall');
 const cellar = instanceId('cellar');
@@ -150,7 +147,7 @@ describe('MoveInvestigator', () => {
     const defeated = stateAfter(context, state, {
       type: 'AdjustInvestigator',
       investigatorId: alice,
-      stat: 'damage',
+      token: 'damage',
       delta: 8,
     });
 
@@ -171,15 +168,16 @@ describe('HealInvestigator', () => {
   const { context, state } = hallCellarAttic
     .withInvestigator(alice, {
       locationId: hall,
-      health: { max: 5, damage: 2 },
-      sanity: { max: 5, horror: 1 },
+      health: 5,
+      sanity: 5,
+      tokens: { damage: 2, horror: 1 },
     })
     .start();
 
   it.each([
-    { stat: 'damage', amount: 1, left: { health: { damage: 1 }, sanity: { horror: 1 } } },
-    { stat: 'damage', amount: 3, left: { health: { damage: 0 }, sanity: { horror: 1 } } },
-    { stat: 'horror', amount: 3, left: { health: { damage: 2 }, sanity: { horror: 0 } } },
+    { stat: 'damage', amount: 1, left: { damage: 1, horror: 1 } },
+    { stat: 'damage', amount: 3, left: { damage: 0, horror: 1 } },
+    { stat: 'horror', amount: 3, left: { damage: 2, horror: 0 } },
   ] as const)(
     'heals $amount $stat of 2 damage and 1 horror, as much as there is',
     ({ stat, amount, left }) => {
@@ -190,7 +188,7 @@ describe('HealInvestigator', () => {
         amount,
       });
 
-      expect(investigatorOf(healed, alice)).toMatchObject(left);
+      expect(tokensOf(healed, alice)).toMatchObject(left);
     },
   );
 
@@ -256,7 +254,7 @@ describe('DrawCards', () => {
     const defeated = stateAfter(context, state, {
       type: 'AdjustInvestigator',
       investigatorId: alice,
-      stat: 'damage',
+      token: 'damage',
       delta: 8,
     });
 
@@ -269,7 +267,7 @@ describe('DrawCards', () => {
 
 describe('GainResources', () => {
   const { context, state } = hallCellarAttic
-    .withInvestigator(alice, { locationId: hall, resources: 5 })
+    .withInvestigator(alice, { locationId: hall, tokens: { resource: 5 } })
     .start();
 
   it('gives alice, at 5 resources, the 2 resources of a card effect', () => {
@@ -279,7 +277,7 @@ describe('GainResources', () => {
       amount: 2,
     });
 
-    expect(investigatorOf(after, alice).resources).toBe(7);
+    expect(tokensOf(after, alice).resource).toBe(7);
   });
 
   it.each([0, -1, 1.5])('rejects gaining %s resources', (amount) => {
@@ -292,7 +290,7 @@ describe('GainResources', () => {
 describe('SpendResources', () => {
   const ghoul = instanceId('ghoul');
   const { context, state } = hallCellarAttic
-    .withInvestigator(alice, { locationId: hall, resources: 2 })
+    .withInvestigator(alice, { locationId: hall, tokens: { resource: 2 } })
     .withCard(ghoul, blankEnemy('ghoul', { damage: 1 }), engagedWith(alice))
     .withTurnOf(alice)
     .start();
@@ -304,7 +302,7 @@ describe('SpendResources', () => {
       amount: 1,
     });
 
-    expect(investigatorOf(after, alice).resources).toBe(1);
+    expect(tokensOf(after, alice).resource).toBe(1);
   });
 
   it('pays while the attack of opportunity her resource action provoked is open', () => {
@@ -322,11 +320,11 @@ describe('SpendResources', () => {
     });
 
     expect(after.pending).toHaveLength(1);
-    expect(investigatorOf(after, alice).resources).toBe(1);
+    expect(tokensOf(after, alice).resource).toBe(1);
   });
 
   it.each([
-    { amount: 3, code: 'negativeInvestigatorStat' },
+    { amount: 3, code: 'tooFewTokens' },
     { amount: 0, code: 'invalidTokenDelta' },
   ])('rejects spending $amount of her 2 resources', ({ amount, code }) => {
     expect(
@@ -337,7 +335,7 @@ describe('SpendResources', () => {
 
 describe('PlayCard', () => {
   const { context, state } = hallCellarAttic
-    .withInvestigator(alice, { locationId: hall, resources: 3 })
+    .withInvestigator(alice, { locationId: hall, tokens: { resource: 3 } })
     .start();
 
   it('leaves the card alice plays to the players, as the game holds no player cards', () => {
@@ -355,14 +353,14 @@ describe('PlayCard', () => {
   ])('spends a cost of $cost of her 3 resources, leaving $left', ({ cost, left }) => {
     const played = stateAfter(context, state, { type: 'PlayCard', investigatorId: alice, cost });
 
-    expect(investigatorOf(played, alice).resources).toBe(left);
+    expect(tokensOf(played, alice).resource).toBe(left);
   });
 
   it('spends the cost before leaving the card to the players', () => {
     const play: Command = { type: 'PlayCard', investigatorId: alice, cost: 2 };
 
     expect(execute(context, state, play).events).toEqual([
-      { type: 'InvestigatorChanged', investigatorId: alice, stat: 'resources', delta: -2 },
+      { type: 'TokensChanged', investigatorId: alice, token: 'resource', delta: -2 },
       { type: 'CommandDeferred', command: play },
     ]);
   });
@@ -370,7 +368,7 @@ describe('PlayCard', () => {
   it('rejects a cost of 4, more than her 3 resources', () => {
     expect(
       rejectionFrom(context, state, { type: 'PlayCard', investigatorId: alice, cost: 4 }),
-    ).toMatchObject({ code: 'negativeInvestigatorStat', stat: 'resources', current: 3, delta: -4 });
+    ).toMatchObject({ code: 'tooFewTokens', token: 'resource', held: 3, delta: -4 });
   });
 
   it.each([-1, 1.5])('rejects a cost of %s', (cost) => {
@@ -384,9 +382,9 @@ describe('AdjustInvestigator', () => {
   const { context, state } = hallCellarAttic
     .withInvestigator(alice, {
       locationId: hall,
-      health: { max: 3, damage: 0 },
-      sanity: { max: 2, horror: 0 },
-      clues: 1,
+      health: 3,
+      sanity: 2,
+      tokens: { clue: 1 },
     })
     .start();
 
@@ -394,31 +392,26 @@ describe('AdjustInvestigator', () => {
     const adjusted = stateAfter(
       context,
       state,
-      { type: 'AdjustInvestigator', investigatorId: alice, stat: 'damage', delta: 2 },
-      { type: 'AdjustInvestigator', investigatorId: alice, stat: 'horror', delta: 1 },
-      { type: 'AdjustInvestigator', investigatorId: alice, stat: 'clues', delta: 2 },
-      { type: 'AdjustInvestigator', investigatorId: alice, stat: 'resources', delta: -3 },
+      { type: 'AdjustInvestigator', investigatorId: alice, token: 'damage', delta: 2 },
+      { type: 'AdjustInvestigator', investigatorId: alice, token: 'horror', delta: 1 },
+      { type: 'AdjustInvestigator', investigatorId: alice, token: 'clue', delta: 2 },
+      { type: 'AdjustInvestigator', investigatorId: alice, token: 'resource', delta: -3 },
     );
 
-    expect(investigatorOf(adjusted, alice)).toMatchObject({
-      health: { damage: 2 },
-      sanity: { horror: 1 },
-      clues: 3,
-      resources: 2,
-      status: 'active',
-    });
+    expect(investigatorOf(adjusted, alice)).toMatchObject({ status: 'active' });
+    expect(tokensOf(adjusted, alice)).toMatchObject({ damage: 2, horror: 1, clue: 3, resource: 2 });
   });
 
   it('defeats the investigator when damage reaches health', () => {
     const result = execute(context, state, {
       type: 'AdjustInvestigator',
       investigatorId: alice,
-      stat: 'damage',
+      token: 'damage',
       delta: 3,
     });
 
     expect(result.events.slice(0, 2).map((e) => e.type)).toEqual([
-      'InvestigatorChanged',
+      'TokensChanged',
       'InvestigatorDefeated',
     ]);
     expect(result.events[1]).toMatchObject({ cause: 'damage' });
@@ -429,21 +422,19 @@ describe('AdjustInvestigator', () => {
     const defeated = stateAfter(context, state, {
       type: 'AdjustInvestigator',
       investigatorId: alice,
-      stat: 'horror',
+      token: 'horror',
       delta: 5,
     });
 
-    expect(investigatorOf(defeated, alice)).toMatchObject({
-      status: 'defeated',
-      sanity: { horror: 5 },
-    });
+    expect(investigatorOf(defeated, alice)).toMatchObject({ status: 'defeated' });
+    expect(tokensOf(defeated, alice)).toMatchObject({ horror: 5 });
   });
 
   it('does not defeat the investigator while health and sanity remain', () => {
     const hurt = stateAfter(context, state, {
       type: 'AdjustInvestigator',
       investigatorId: alice,
-      stat: 'damage',
+      token: 'damage',
       delta: 2,
     });
 
@@ -455,14 +446,14 @@ describe('AdjustInvestigator', () => {
       rejectionFrom(context, state, {
         type: 'AdjustInvestigator',
         investigatorId: alice,
-        stat: 'clues',
+        token: 'clue',
         delta: -2,
       }),
     ).toEqual({
-      code: 'negativeInvestigatorStat',
+      code: 'tooFewTokens',
       investigatorId: alice,
-      stat: 'clues',
-      current: 1,
+      token: 'clue',
+      held: 1,
       delta: -2,
     });
   });
@@ -472,7 +463,7 @@ describe('AdjustInvestigator', () => {
       rejectionFrom(context, state, {
         type: 'AdjustInvestigator',
         investigatorId: alice,
-        stat: 'clues',
+        token: 'clue',
         delta: 0,
       }).code,
     ).toBe('invalidTokenDelta');
@@ -481,13 +472,13 @@ describe('AdjustInvestigator', () => {
   it('rejects adjusting a defeated investigator', () => {
     // Bob stays in the game, so the scenario goes on after Alice's defeat.
     const withBob = hallCellarAttic
-      .withInvestigator(alice, { locationId: hall, health: { max: 3, damage: 0 } })
+      .withInvestigator(alice, { locationId: hall, health: 3 })
       .withInvestigator(bob)
       .start();
     const defeated = stateAfter(withBob.context, withBob.state, {
       type: 'AdjustInvestigator',
       investigatorId: alice,
-      stat: 'damage',
+      token: 'damage',
       delta: 3,
     });
 
@@ -495,7 +486,7 @@ describe('AdjustInvestigator', () => {
       rejectionFrom(withBob.context, defeated, {
         type: 'AdjustInvestigator',
         investigatorId: alice,
-        stat: 'resources',
+        token: 'resource',
         delta: 1,
       }).code,
     ).toBe('investigatorNotActive');
@@ -507,7 +498,7 @@ describe('AdjustInvestigator', () => {
     const defeated = stateAfter(context, state, {
       type: 'AdjustInvestigator',
       investigatorId: alice,
-      stat: 'damage',
+      token: 'damage',
       delta: 8,
     });
 
@@ -520,8 +511,9 @@ describe('TakeDamageAndHorror', () => {
   const { context, state } = hallCellarAttic
     .withInvestigator(alice, {
       locationId: hall,
-      health: { max: 3, damage: 2 },
-      sanity: { max: 2, horror: 1 },
+      health: 3,
+      sanity: 2,
+      tokens: { damage: 2, horror: 1 },
     })
     .start();
   const aliceTakes = (damage: number, horror: number): Command =>
@@ -531,15 +523,12 @@ describe('TakeDamageAndHorror', () => {
     const result = execute(context, state, aliceTakes(1, 1));
 
     expect(result.events.slice(0, 3)).toMatchObject([
-      { type: 'InvestigatorChanged', stat: 'damage', delta: 1 },
-      { type: 'InvestigatorChanged', stat: 'horror', delta: 1 },
+      { type: 'TokensChanged', token: 'damage', delta: 1 },
+      { type: 'TokensChanged', token: 'horror', delta: 1 },
       { type: 'InvestigatorDefeated', cause: 'damageAndHorror' },
     ]);
-    expect(investigatorOf(result.state, alice)).toMatchObject({
-      status: 'defeated',
-      health: { damage: 3 },
-      sanity: { horror: 2 },
-    });
+    expect(investigatorOf(result.state, alice)).toMatchObject({ status: 'defeated' });
+    expect(tokensOf(result.state, alice)).toMatchObject({ damage: 3, horror: 2 });
   });
 
   it.each([
@@ -560,10 +549,10 @@ describe('TakeDamageAndHorror', () => {
   it('places no horror when the horror is 0', () => {
     const result = execute(context, state, aliceTakes(1, 0));
 
-    expect(result.events.filter((event) => event.type === 'InvestigatorChanged')).toEqual([
-      { type: 'InvestigatorChanged', investigatorId: alice, stat: 'damage', delta: 1 },
-    ]);
-    expect(investigatorOf(result.state, alice).sanity.horror).toBe(1);
+    expect(
+      result.events.filter((event) => event.type === 'TokensChanged' && 'investigatorId' in event),
+    ).toEqual([{ type: 'TokensChanged', investigatorId: alice, token: 'damage', delta: 1 }]);
+    expect(tokensOf(result.state, alice).horror).toBe(1);
   });
 
   it.each([
@@ -585,8 +574,8 @@ describe('damage and horror a card deals', () => {
   const { context, state } = hallCellarAttic
     .withInvestigator(alice, {
       locationId: hall,
-      health: { max: 5, damage: 0 },
-      sanity: { max: 5, horror: 0 },
+      health: 5,
+      sanity: 5,
     })
     .start();
   /** The curse's revelation deals alice 2 damage and 1 horror, `direct` or not. */
@@ -615,10 +604,7 @@ describe('damage and horror a card deals', () => {
         ],
       },
     ]);
-    expect(investigatorOf(asked, alice)).toMatchObject({
-      health: { damage: 0 },
-      sanity: { horror: 0 },
-    });
+    expect(tokensOf(asked, alice)).toMatchObject({ damage: 0, horror: 0 });
   });
 
   it.each([
@@ -641,17 +627,14 @@ describe('damage and horror a card deals', () => {
     const after = stateAfter(context, asked, { ...answer('wounds:curse:alice', 'take'), amounts });
 
     expect(after.pending).toEqual([]);
-    expect(investigatorOf(after, alice)).toMatchObject({ health: { damage }, sanity: { horror } });
+    expect(tokensOf(after, alice)).toMatchObject({ damage, horror });
   });
 
   it('places direct damage and horror on alice at once', () => {
     const after = stateAfter(context, state, curseDeals({ direct: true }));
 
     expect(after.pending).toEqual([]);
-    expect(investigatorOf(after, alice)).toMatchObject({
-      health: { damage: 2 },
-      sanity: { horror: 1 },
-    });
+    expect(tokensOf(after, alice)).toMatchObject({ damage: 2, horror: 1 });
   });
 });
 
@@ -667,7 +650,7 @@ describe('DiscoverClues', () => {
     });
 
     expect(discovered.cards[hall]?.tokens.clue).toBe(1);
-    expect(investigatorOf(discovered, alice).clues).toBe(1);
+    expect(tokensOf(discovered, alice).clue).toBe(1);
     expect(checkInvariants(discovered)).toEqual([]);
   });
 
@@ -715,12 +698,12 @@ describe('placing your clues on your location (placeYourClues)', () => {
     ({ clues, amount, kept, onHall }) => {
       const { context, state } = newGame()
         .withLocation(hall, blankLocation('hall'), { revealed: true, clues: 0 })
-        .withInvestigator(alice, { locationId: hall, clues })
+        .withInvestigator(alice, { locationId: hall, tokens: { clue: clues } })
         .start();
 
       const placed = stateAfter(context, state, placeYourClues(amount, alice));
 
-      expect(investigatorOf(placed, alice).clues).toBe(kept);
+      expect(tokensOf(placed, alice).clue).toBe(kept);
       expect(placed.cards[hall]?.tokens.clue ?? 0).toBe(onHall);
       expect(checkInvariants(placed)).toEqual([]);
     },
@@ -729,19 +712,19 @@ describe('placing your clues on your location (placeYourClues)', () => {
   it('places nothing for an investigator who is not on the map', () => {
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withInvestigator(bob, { clues: 1 })
+      .withInvestigator(bob, { tokens: { clue: 1 } })
       .start();
 
     const placed = stateAfter(context, state, placeYourClues(1, bob));
 
-    expect(investigatorOf(placed, bob).clues).toBe(1);
+    expect(tokensOf(placed, bob).clue).toBe(1);
   });
 
   it('places no clues for an investigator who has left the scenario', () => {
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true, clues: 0 })
       .withInvestigator(alice, { locationId: hall })
-      .withInvestigator(bob, { locationId: hall, clues: 2, status: 'resigned' })
+      .withInvestigator(bob, { locationId: hall, status: 'resigned', tokens: { clue: 2 } })
       .start();
 
     const { events } = execute(context, state, placeYourClues(1, bob));
@@ -752,7 +735,7 @@ describe('placing your clues on your location (placeYourClues)', () => {
   it('rejects an amount that is not positive', () => {
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withInvestigator(alice, { locationId: hall, clues: 1 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 1 } })
       .start();
 
     expect(rejectionFrom(context, state, placeYourClues(0, alice))).toEqual({
@@ -763,10 +746,10 @@ describe('placing your clues on your location (placeYourClues)', () => {
 });
 
 describe('investigator state over a sequence of adjustments', () => {
-  const adjust = (stat: 'damage' | 'horror' | 'clues' | 'resources', delta: number): Command => ({
+  const adjust = (token: 'damage' | 'horror' | 'clue' | 'resource', delta: number): Command => ({
     type: 'AdjustInvestigator',
     investigatorId: alice,
-    stat,
+    token,
     delta,
   });
 
@@ -775,15 +758,15 @@ describe('investigator state over a sequence of adjustments', () => {
     ['damage reaching health', [adjust('damage', 2), adjust('damage', 1)], 'defeated'],
     ['horror reaching sanity', [adjust('horror', 1), adjust('horror', 1)], 'defeated'],
     ['damage healed before health runs out', [adjust('damage', 2), adjust('damage', -2)], 'active'],
-    ['clues and resources only', [adjust('clues', 4), adjust('resources', -5)], 'active'],
+    ['clues and resources only', [adjust('clue', 4), adjust('resource', -5)], 'active'],
   ] as const)(
     'after %s the investigator is %s and the state is consistent',
     (_, commands, status) => {
       const { context, state } = hallCellarAttic
         .withInvestigator(alice, {
           locationId: hall,
-          health: { max: 3, damage: 0 },
-          sanity: { max: 2, horror: 0 },
+          health: 3,
+          sanity: 2,
         })
         .start();
 
@@ -793,50 +776,4 @@ describe('investigator state over a sequence of adjustments', () => {
       expect(checkInvariants(end)).toEqual([]);
     },
   );
-});
-
-describe('withStats', () => {
-  const base = blankInvestigator('a', {
-    health: { max: 8, damage: 3 },
-    sanity: { max: 6, horror: 2 },
-    clues: 1,
-    resources: 5,
-  });
-
-  it('sets each given stat to the absolute value', () => {
-    const result = withStats(base, { damage: 1, horror: 4, clues: 0, resources: 9 });
-
-    expect(result.health.damage).toBe(1);
-    expect(result.sanity.horror).toBe(4);
-    expect(result.clues).toBe(0);
-    expect(result.resources).toBe(9);
-  });
-
-  it('leaves stats that are not given alone', () => {
-    const result = withStats(base, { damage: 2 });
-
-    expect(result).toEqual({ ...base, health: { max: 8, damage: 2 } });
-  });
-
-  it('leaves the maximum health and sanity unchanged', () => {
-    const result = withStats(base, { damage: 7, horror: 5 });
-
-    expect(result.health.max).toBe(8);
-    expect(result.sanity.max).toBe(6);
-  });
-
-  it('returns an equal investigator for no stats and does not mutate the input', () => {
-    const result = withStats(base, {});
-
-    expect(result).toEqual(base);
-    expect(withStats(base, { clues: 4 })).not.toBe(base);
-    expect(base.clues).toBe(1);
-  });
-
-  it('applies values like withStatDelta, without clamping negatives', () => {
-    const result = withStats(base, { resources: -2 });
-
-    expect(result).toEqual(withStatDelta(base, 'resources', -7));
-    expect(result.resources).toBe(-2);
-  });
 });

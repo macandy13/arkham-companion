@@ -106,7 +106,7 @@ describe('what the play screen performs, built by name', () => {
     },
     {
       built: adjustStat('horror', 1, alice),
-      expected: { type: 'AdjustInvestigator', investigatorId: alice, stat: 'horror', delta: 1 },
+      expected: { type: 'AdjustInvestigator', investigatorId: alice, token: 'horror', delta: 1 },
     },
   ])('builds $expected.type', ({ built, expected }) => {
     expect(built).toEqual(expected);

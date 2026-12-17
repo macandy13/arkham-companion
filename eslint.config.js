@@ -86,16 +86,21 @@ export default tseslint.config(
       ],
     },
   },
-  // CLAUDE.md ground rule: storage only via GameStore, whose IndexedDB implementation is the
-  // one file allowed to touch Dexie.
+  // CLAUDE.md ground rule: storage only via GameStore, whose IndexedDB implementation (with the
+  // event log tables it keeps games and campaigns in) is the one place allowed to touch Dexie.
   {
     files: ['apps/web/**/*.{ts,tsx}'],
-    ignores: ['apps/web/src/storage/IndexedDbStore.ts'],
+    ignores: ['apps/web/src/storage/IndexedDbStore.ts', 'apps/web/src/storage/eventLog.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
-          paths: [{ name: 'dexie', message: 'Use GameStore; only IndexedDbStore talks to Dexie.' }],
+          paths: [
+            {
+              name: 'dexie',
+              message: 'Use GameStore; only IndexedDbStore (and its eventLog) talks to Dexie.',
+            },
+          ],
         },
       ],
     },

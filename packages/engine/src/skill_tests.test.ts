@@ -41,7 +41,8 @@ import {
   type Zone,
 } from './index';
 import { requireInvestigator } from './investigators';
-import { answer, rejectionFrom, resolveRevelation, stateAfter } from '../test/utils';
+import { answer, rejectionFrom, resolveRevelation, stateAfter, tokensOf } from '../test/utils';
+import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -167,7 +168,7 @@ describe('Investigate', () => {
 
     const passed = stateAfter(context, state, investigate, answer('investigate:alice', 'pass'));
 
-    expect(requireInvestigator(passed, alice).clues).toBe(1);
+    expect(tokensOf(passed, alice).clue).toBe(1);
     expect(passed.cards[study]!.tokens.clue).toBe(1);
   });
 
@@ -186,7 +187,7 @@ describe('Investigate', () => {
       answer('investigate:alice', 'pass'),
     );
 
-    expect(requireInvestigator(passed, alice).clues).toBe(0);
+    expect(tokensOf(passed, alice).clue).toBe(0);
     expect(passed.pending).toEqual([]);
   });
 
@@ -205,7 +206,7 @@ describe('Investigate', () => {
       answer('investigate:alice', 'pass', 2),
     );
 
-    expect(requireInvestigator(passed, alice).clues).toBe(1);
+    expect(tokensOf(passed, alice).clue).toBe(1);
   });
 
   it('discovers the number of clues the players confirm', () => {
@@ -213,7 +214,7 @@ describe('Investigate', () => {
 
     const passed = stateAfter(context, state, investigate, answer('investigate:alice', 'pass', 2));
 
-    expect(requireInvestigator(passed, alice).clues).toBe(2);
+    expect(tokensOf(passed, alice).clue).toBe(2);
     expect(passed.cards[study]!.tokens.clue ?? 0).toBe(0);
   });
 
@@ -250,7 +251,7 @@ describe('Investigate', () => {
 
     const failed = stateAfter(context, state, investigate, answer('investigate:alice', 'fail'));
 
-    expect(requireInvestigator(failed, alice).clues).toBe(0);
+    expect(tokensOf(failed, alice).clue).toBe(0);
     expect(failed.cards[study]!.tokens.clue).toBe(2);
   });
 
@@ -264,7 +265,7 @@ describe('Investigate', () => {
 
     const passed = stateAfter(context, inHallway, investigate, answer('investigate:alice', 'pass'));
 
-    expect(requireInvestigator(passed, alice).clues).toBe(0);
+    expect(tokensOf(passed, alice).clue).toBe(0);
     expect(passed.pending).toEqual([]);
   });
 
@@ -305,7 +306,8 @@ describe('Investigate another location', () => {
       subject: attic,
       skillTest: { skill: 'intellect', difficulty: 1, action: 'investigate' },
     });
-    expect(requireInvestigator(passed, alice)).toMatchObject({ clues: 1, locationId: study });
+    expect(requireInvestigator(passed, alice)).toMatchObject({ locationId: study });
+    expect(tokensOf(passed, alice)).toMatchObject({ clue: 1 });
     expect(passed.cards[attic]!.tokens.clue ?? 0).toBe(0);
   });
 
@@ -400,7 +402,7 @@ describe('Investigate at a location with attachments', () => {
     const asked = stateAfter(context, state, investigate);
 
     const passed = stateAfter(context, asked, answer('investigate:alice', 'pass'));
-    expect(requireInvestigator(passed, alice).clues).toBe(1);
+    expect(tokensOf(passed, alice).clue).toBe(1);
     expect(passed.order[zoneKey(attachedTo(study))]).toEqual([lastingFog]);
     expect(passed.order[zoneKey({ kind: 'encounterDiscard' })]).toEqual([fog]);
   });
@@ -586,7 +588,7 @@ describe('failed Fight', () => {
   const aliceAndHurtBobInStudy = newGame()
     .withLocation(study, studyCard)
     .withInvestigator(alice, { locationId: study })
-    .withInvestigator(bob, { locationId: study, health: { max: 3, damage: 1 } });
+    .withInvestigator(bob, { locationId: study, health: 3, tokens: { damage: 1 } });
   const fightForTwo: Command = { type: 'Fight', investigatorId: alice, enemyId: ghoul, damage: 2 };
 
   it('deals the attack`s damage to the other investigator engaged with the enemy, which can defeat them', () => {
@@ -596,10 +598,8 @@ describe('failed Fight', () => {
 
     const failed = stateAfter(context, state, fightForTwo, answer('fight:alice:ghoul', 'fail'));
 
-    expect(requireInvestigator(failed, bob)).toMatchObject({
-      health: { max: 3, damage: 3 },
-      status: 'defeated',
-    });
+    expect(requireInvestigator(failed, bob)).toMatchObject({ health: 3, status: 'defeated' });
+    expect(tokensOf(failed, bob)).toMatchObject({ damage: 3 });
   });
 
   it('deals no damage to bob when the enemy was moved onto alice while the test was open', () => {
@@ -619,7 +619,7 @@ describe('failed Fight', () => {
       answer('fight:alice:ghoul', 'fail'),
     );
 
-    expect(requireInvestigator(failed, bob).health.damage).toBe(1);
+    expect(tokensOf(failed, bob).damage).toBe(1);
   });
 
   it.each<{ name: string; card: CardStats; zone: Zone; before: Command[] }>([
@@ -642,7 +642,7 @@ describe('failed Fight', () => {
       answer('fight:alice:ghoul', 'fail'),
     );
 
-    expect(failed.investigators.map((inv) => [inv.id, inv.health.damage])).toEqual([
+    expect(failed.investigators.map((inv) => [inv.id, heldTokens(inv, 'damage')])).toEqual([
       ['alice', 0],
       ['bob', 1],
     ]);
@@ -878,10 +878,7 @@ describe('revelation test', () => {
     );
 
     expect(failed.pending).toEqual([]);
-    expect(requireInvestigator(failed, alice)).toMatchObject({
-      health: { damage: 0 },
-      sanity: { horror: 0 },
-    });
+    expect(tokensOf(failed, alice)).toMatchObject({ damage: 0, horror: 0 });
   });
 
   it('puts a treachery into the threat area before its test, as its revelation lists them', () => {
@@ -939,8 +936,8 @@ describe("windows of a card's own test", () => {
 
       const after = stateAfter(context, asked, answer('test:omen', answered));
 
-      expect(requireInvestigator(after, alice).sanity.horror).toBe(horror);
-      expect(requireInvestigator(after, alice).health.damage).toBe(damage);
+      expect(tokensOf(after, alice).horror).toBe(horror);
+      expect(tokensOf(after, alice).damage).toBe(damage);
     },
   );
 
@@ -951,7 +948,8 @@ describe("windows of a card's own test", () => {
     const { events } = execute(context, asked, answer('test:omen', 'fail'));
 
     const steps = events.flatMap((event) => {
-      if (event.type === 'InvestigatorChanged') return [`${event.stat} +${event.delta}`];
+      if (event.type === 'TokensChanged' && 'investigatorId' in event)
+        return [`${event.token} +${event.delta}`];
       return event.type === 'SkillTestEnded' ? ['test ended'] : [];
     });
     expect(steps).toEqual(['horror +1', 'damage +2', 'test ended', 'damage +1']);
@@ -1014,7 +1012,7 @@ describe('test of either of two skills', () => {
       const resolved = stateAfter(context, picked, answer('test:sway', result));
 
       expect(picked.pending).toMatchObject([{ skillTest: { skill, difficulty: 3 } }]);
-      expect(requireInvestigator(resolved, alice).sanity.horror).toBe(horror);
+      expect(tokensOf(resolved, alice).horror).toBe(horror);
     },
   );
 });
@@ -1085,7 +1083,7 @@ describe('test of either of two skills that defeats its tester', () => {
   it("drops the fail's horror once its damage defeated the tester", () => {
     const { context, state } = newGame()
       .withLocation(study, studyCard, { revealed: true })
-      .withInvestigator(alice, { locationId: study, health: { max: 5, damage: 4 } })
+      .withInvestigator(alice, { locationId: study, health: 5, tokens: { damage: 4 } })
       .withInvestigator(bob, { locationId: study })
       .withCard(ruin, ruinousTreachery, { kind: 'encounterDeck' })
       .start();
@@ -1099,10 +1097,8 @@ describe('test of either of two skills that defeats its tester', () => {
 
     const failed = stateAfter(context, picked, answer('test:ruin', 'fail'));
 
-    expect(requireInvestigator(failed, alice)).toMatchObject({
-      status: 'defeated',
-      sanity: { horror: 0 },
-    });
+    expect(requireInvestigator(failed, alice)).toMatchObject({ status: 'defeated' });
+    expect(tokensOf(failed, alice)).toMatchObject({ horror: 0 });
   });
 });
 
@@ -1206,7 +1202,7 @@ describe('test difficulty from the table', () => {
       whenRevealed(
         skillTest('intellect', 2, {
           difficultyChanges: [
-            plusDifficultyIf({ kind: 'valueOf', value: statOf(you(), 'clues'), min: 2 }, 2),
+            plusDifficultyIf({ kind: 'valueOf', value: statOf(you(), 'clue'), min: 2 }, 2),
           ],
         }),
       ),
@@ -1235,7 +1231,7 @@ describe('test difficulty from the table', () => {
     { damage: 3, difficulty: 5 },
   ])('adds 1 for each damage: with $damage damage it is $difficulty', ({ damage, difficulty }) => {
     const { context, state } = studyNextToHallway
-      .withInvestigator(alice, { locationId: study, health: { max: 8, damage } })
+      .withInvestigator(alice, { locationId: study, health: 8, tokens: { damage } })
       .withCard(drawnTreachery, perDamageTreachery, { kind: 'encounterDeck' })
       .start();
 
@@ -1246,7 +1242,7 @@ describe('test difficulty from the table', () => {
 
   it('never lowers the difficulty below 0', () => {
     const { context, state } = studyNextToHallway
-      .withInvestigator(alice, { locationId: study, health: { max: 8, damage: 3 } })
+      .withInvestigator(alice, { locationId: study, health: 8, tokens: { damage: 3 } })
       .withCard(drawnTreachery, lessPerDamageTreachery, { kind: 'encounterDeck' })
       .start();
 
@@ -1260,7 +1256,7 @@ describe('test difficulty from the table', () => {
     { clues: 2, difficulty: 4 },
   ])('adds 2 for 2 or more clues: with $clues clues it is $difficulty', ({ clues, difficulty }) => {
     const { context, state } = studyNextToHallway
-      .withInvestigator(alice, { locationId: study, clues })
+      .withInvestigator(alice, { locationId: study, tokens: { clue: clues } })
       .withCard(drawnTreachery, cluesTreachery, { kind: 'encounterDeck' })
       .start();
 
@@ -1313,6 +1309,6 @@ describe('card-driven skill test', () => {
 
     const failed = stateAfter(context, state, request, answer('mishap', 'fail'));
 
-    expect(requireInvestigator(failed, alice).sanity.horror).toBe(2);
+    expect(tokensOf(failed, alice).horror).toBe(2);
   });
 });
