@@ -5,7 +5,10 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
 
 1. Determine the skill (willpower, intellect, combat or agility). Difficulty is the fight value, shroud, evade value, or the number in parentheses on the card, each with its active modifiers (Obscuring Fog's +2 shroud).
    Test: [`packages/engine/src/skill_modifiers.test.ts › suggestions on skill test decisions › raises Fight with the enemy's fight value as the difficulty`](../../packages/engine/src/skill_modifiers.test.ts#L574)
-   Test: [`packages/engine/src/skill_tests.test.ts › Investigate at a location with attachments › names each attachment in the trace of the difficulty`](../../packages/engine/src/skill_tests.test.ts#L365)
+   Test: [`packages/engine/src/skill_tests.test.ts › Investigate at a location with attachments › names each attachment in the trace of the difficulty`](../../packages/engine/src/skill_tests.test.ts#L385)
+   - An investigation tests intellect, unless the location says it "is investigated using" another skill "instead of the skill indicated by the investigation attempt" (the Arkham Woods' Old House, Cliffside and Tangled Thicket), a constant of its revealed side.
+     Test: [`packages/engine/src/skill_tests.test.ts › Investigate a location investigated with another skill › tests alice’s $skill at the $side old house`](../../packages/engine/src/skill_tests.test.ts#L346)
+     Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Arkham Woods investigated with another skill › tests alice’s $skill as she investigates the $woodsName`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L185)
 2. Commit cards: the tester commits any number, and each other investigator at the same location commits up to one. Each matching or wild icon gives +1.
 3. Reveal a chaos token.
    Test: [`packages/engine/src/draw_tokens.test.ts › revealTokens › reveals $count of $bag: $revealed`](../../packages/engine/src/draw_tokens.test.ts#L266)
@@ -31,8 +34,8 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
      Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after a basic action's test › fires for the investigated location and its attachment, before the clue`](../../packages/engine/src/triggers.test.ts#L749)
    - That includes "after you successfully investigate" and "after attached location is successfully investigated" (Obscuring Fog is discarded before the clue is discovered).
    - A card's own test ("After you fail this test") triggers them the same way, and its end (ST.8) comes after its results; an ability about an investigate, fight or evade action does not hear a card's test.
-     Test: [`packages/engine/src/skill_tests.test.ts › windows of a card's own test › gives alice $horror horror and $damage damage when she answers $answered, not the investigate one`](../../packages/engine/src/skill_tests.test.ts#L912)
-     Test: [`packages/engine/src/skill_tests.test.ts › windows of a card's own test › takes the fail’s horror before the test’s 2 damage, and the end’s damage after the test ended`](../../packages/engine/src/skill_tests.test.ts#L924)
+     Test: [`packages/engine/src/skill_tests.test.ts › windows of a card's own test › gives alice $horror horror and $damage damage when she answers $answered, not the investigate one`](../../packages/engine/src/skill_tests.test.ts#L932)
+     Test: [`packages/engine/src/skill_tests.test.ts › windows of a card's own test › takes the fail’s horror before the test’s 2 damage, and the end’s damage after the test ended`](../../packages/engine/src/skill_tests.test.ts#L944)
    - "After you succeed at a skill test … at [X]'s location" (Margaret Liu) means a test about a card at X's location (the investigated location, the enemy fought), or the tester's own location for a test about a card at no location, such as a revelation. No rule says where a test takes place; this is our reading.
      Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › offers Margaret Liu's reaction after alice succeeds by $margin at her location: $asked`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L511)
 8. Discard committed cards and return the tokens to the bag.
@@ -77,7 +80,7 @@ Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mir
 - False Lead's "place 1 of your clues on your location" for each point places as many as the investigator has when they have fewer ([golden rules](https://arkhamdb.com/rules#Golden_Rules): resolve as much as possible).
   Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › places $placed of alice's $clues clues on the hall for a fail by $margin`](../../packages/engine/src/triggers.test.ts#L1591)
 - An effect that can't be resolved at once, such as a choice, resolves once for each point ([For each](https://arkhamdb.com/rules#For_Each)), and the choice may differ from point to point (Umôrdhoth's Wrath: discard a card or take 1 damage and 1 horror, for each point).
-  Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Umôrdhoth's Wrath › asks alice once for each point she fails by: $name`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L288)
+  Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Umôrdhoth's Wrath › asks alice once for each point she fails by: $name`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L310)
 - "If you fail by 2 or more, … instead" (Blood and Rust: 2 damage instead of 1) replaces the outcome's effect once the margin reaches it ([Instead](https://arkhamdb.com/rules#Instead): a replacement effect); Feast of Locusts gives 2 horror, or 3 instead when failing by 4 or more. With several thresholds the engine applies the highest one reached (our reading of "instead"). An additive bonus ("succeed by 3 or more, deal +1 damage", Mi-Go Weapon) is written as a tier that repeats the base effect with the bonus folded in. A threshold counts only with a margin the players confirm.
   Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › outcomes that change with the margin › with effects next to the margin entry and one per point in its tier › a fail by $margin gives $damage damage and $horror horror`](../../packages/engine/src/triggers.test.ts#L1486)
 - The players confirm the margin with their answer.
@@ -89,7 +92,7 @@ When a fail's first part defeats the tester, its later parts that concern them a
 A card's unconditional text after the test ("Then, …") still resolves whether the test passed or failed, but not for a tester the fail defeated ([Resolution order](cards/resolution-order.md)).
 
 Horror and damage from one effect ("take 1 horror and 1 damage") are placed [simultaneously](https://arkhamdb.com/rules#Dealing_Damage_Horror), so both land even when either defeats.
-Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › defeats the investigator once with damage and horror counted together`](../../packages/engine/src/attacks_of_opportunity.test.ts#L173)
+Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › defeats the investigator once with damage and horror counted together`](../../packages/engine/src/attacks_of_opportunity.test.ts#L194)
 Defeated by both at once, the investigator chooses which trauma to suffer ([Trauma](https://arkhamdb.com/rules#Trauma)) (see [Campaign](campaign.md)).
 
 ## Step notes
@@ -102,6 +105,6 @@ The same holds for a difficulty a card lowers ("decrease the difficulty by 1 for
 Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › has alice test combat ($difficulty) to parley with Sgt. Earl Monroe, who has $damage damage, and read codex entry 4 on a pass`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L606)
 Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › has alice test intellect ($difficulty) to parley with Abigail Foreman at Northside, which has $clues clues, and on a pass place 1 more there and read codex entry 5`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L634)
 A difficulty that counts the cards in the tester's hand (Extraplanar Visions) counts them after committing, since committed cards leave the hand before step 6; the app asks for that count as the tester picks the skill, so they enter the hand they will keep.
-Test: [`packages/engine/src/skill_tests.test.ts › test of either skill against a count the drawer enters › tests intellect against $difficulty when the drawer holds $cardsInHand cards`](../../packages/engine/src/skill_tests.test.ts#L1123)
+Test: [`packages/engine/src/skill_tests.test.ts › test of either skill against a count the drawer enters › tests intellect against $difficulty when the drawer holds $cardsInHand cards`](../../packages/engine/src/skill_tests.test.ts#L1143)
 A difficulty never goes below 0 ([Modifiers](https://arkhamdb.com/rules#Modifiers): a value modified below 0 counts as 0).
-Test: [`packages/engine/src/skill_tests.test.ts › test difficulty from the table › never lowers the difficulty below 0`](../../packages/engine/src/skill_tests.test.ts#L1223)
+Test: [`packages/engine/src/skill_tests.test.ts › test difficulty from the table › never lowers the difficulty below 0`](../../packages/engine/src/skill_tests.test.ts#L1243)
