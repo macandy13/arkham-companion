@@ -212,8 +212,8 @@
 
 /*
  * The countdown while the notice closes by itself: a brass line along its foot that drains over
- * the time ChangesNotice waits. Unticking the box takes the line away; each new notice is a new
- * element, so its line starts full.
+ * the time ChangesNotice waits (a still line for reduced motion). Unticking the box, or a dialog
+ * over the board, takes the line away; it starts full again when it comes back.
  */
 #notices > aside[data-part='changes'] {
   position: relative;
@@ -226,7 +226,12 @@
   block-size: var(--changes-notice-countdown-height);
   background: var(--color-brass-deep);
   transform-origin: left;
-  animation: changes-notice-countdown var(--changes-notice-closes-after) linear;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #notices > aside[data-part='changes'][data-closing]::after {
+    animation: changes-notice-countdown var(--changes-notice-closes-after) linear forwards;
+  }
 }
 
 @keyframes changes-notice-countdown {

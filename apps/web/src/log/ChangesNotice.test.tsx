@@ -22,11 +22,17 @@ const roland = investigatorId('roland');
  * The notice for what `table` holds now: its log, as the app store hands it over, and its state,
  * for players relying on the helpers as much as `reliance` (every change shows unless named).
  */
-const noticeFor = (table: PlayTable, reliance: Reliance = 'display', onUndo = () => {}) => (
+const noticeFor = (
+  table: PlayTable,
+  reliance: Reliance = 'display',
+  { onUndo = () => {}, busy = false, held = false } = {},
+) => (
   <ChangesNotice
     log={{ ctx: table.ctx, state: table.state, entries: [...table.entries], stepTimes: new Map() }}
     reliance={reliance}
     onUndo={onUndo}
+    busy={busy}
+    held={held}
   />
 );
 
@@ -168,9 +174,9 @@ describe('ChangesNotice', () => {
   it('takes the step back with its Undo', () => {
     const table = beforeUpkeep();
     const undo = vi.fn();
-    const { rerender } = render(noticeFor(table, 'display', undo));
+    const { rerender } = render(noticeFor(table, 'display', { onUndo: undo }));
     table.nextPhase();
-    rerender(noticeFor(table, 'display', undo));
+    rerender(noticeFor(table, 'display', { onUndo: undo }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
 
@@ -192,6 +198,29 @@ describe('ChangesNotice', () => {
     act(() => vi.advanceTimersByTime(100));
 
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('keeps Undo waiting while a step is still being played', () => {
+    const table = beforeUpkeep();
+    const { rerender } = render(noticeFor(table));
+    table.nextPhase();
+    rerender(noticeFor(table, 'display', { busy: true }));
+
+    expect(screen.getByRole('button', { name: 'Undo' })).toHaveProperty('disabled', true);
+  });
+
+  it('holds its countdown while a dialog covers the board, then gives ten seconds afresh', () => {
+    vi.useFakeTimers();
+    const table = beforeUpkeep();
+    const { rerender } = render(noticeFor(table));
+    table.nextPhase();
+    rerender(noticeFor(table, 'display', { held: true }));
+
+    act(() => vi.advanceTimersByTime(60_000));
+    rerender(noticeFor(table));
+    act(() => vi.advanceTimersByTime(9_900));
+
+    expect(screen.getByRole('status', { name: 'What the game did' })).toBeTruthy();
   });
 
   it('stays until OK once the players untick Close by itself', () => {

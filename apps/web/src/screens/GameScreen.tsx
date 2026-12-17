@@ -329,6 +329,8 @@ export function GameScreen({
                   log={open.log}
                   reliance={open.reliance}
                   onUndo={() => void store.getState().actions.undo()}
+                  busy={open.busy}
+                  held={decision !== undefined}
                 />
               )}
               {spawning && (

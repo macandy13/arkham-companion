@@ -16,8 +16,9 @@ const CLOSES_AFTER_SECONDS = 10;
  * What the game did by itself in the step just played (`automaticChanges`, M3.13a): the doom of
  * the mythos phase, the resources of the upkeep, one bullet a change. It asks nothing, so it never
  * holds up play: it stays at the foot of the map, like every notice, until OK, its Undo (which
- * takes the step back), a step that changes something by itself, or its countdown runs out, so
- * changes made while a dialog was open still show once it closes. The countdown of
+ * takes the step back), a step that changes something by itself, or its countdown runs out. The
+ * countdown waits while a dialog the step opened covers the board (`held`), so changes made while
+ * a dialog was open still show once it closes. The countdown of
  * `CLOSES_AFTER_SECONDS` starts afresh with each notice (each notice is a new element, so its
  * line drains anew), shown as a line along its foot that drains; the players can untick "Close by itself"
  * to keep notices until OK, which holds for the rest of the game on this screen. Only a step played
@@ -28,12 +29,21 @@ export function ChangesNotice({
   log,
   reliance,
   onUndo,
+  busy = false,
+  held = false,
 }: {
   log: GameLogSource;
   /** How much the players rely on the helpers, which decides the changes told (`showsNotice`). */
   reliance: Reliance;
   /** Takes back the last step, the one whose changes the notice tells. */
   onUndo: () => void;
+  /** Whether a step is still being played, so Undo waits, as every Undo does. */
+  busy?: boolean;
+  /**
+   * Whether a dialog the step opened covers the board: the countdown waits for it and starts
+   * afresh once it is answered, so the players get to read the notice.
+   */
+  held?: boolean;
 }) {
   const { t } = useTranslation();
   const changes = useMemo(
@@ -55,11 +65,12 @@ export function ChangesNotice({
     }
   }
   const [closesItself, setClosesItself] = useState(true);
+  const counting = shown !== undefined && closesItself && !held;
   useEffect(() => {
-    if (shown === undefined || !closesItself) return;
+    if (!counting) return;
     const close = setTimeout(() => setShown(undefined), CLOSES_AFTER_SECONDS * 1000);
     return () => clearTimeout(close);
-  }, [shown, closesItself]);
+  }, [counting, shown]);
   if (shown === undefined) return null;
 
   return (
@@ -67,9 +78,9 @@ export function ChangesNotice({
       key={told}
       kicker={t('changes.label')}
       data-part="changes"
-      data-closing={closesItself || undefined}
+      data-closing={counting || undefined}
       actions={[
-        { label: t('header.undo'), onClick: onUndo },
+        { label: t('header.undo'), onClick: onUndo, disabled: busy },
         { label: t('notice.dismiss'), onClick: () => setShown(undefined) },
       ]}
     >
