@@ -1,35 +1,4 @@
 {
-  "head": "8499793f39ca518e2386b022e4361b93d66b1569",
-  "behaviours": [
-    {
-      "texts": [],
-      "test": "play_act.spec.ts › advance the act at the end of the round",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-flow-picture_play_act.spec.ts_advance-the-act-at-the-end-of-the-round.png",
-        "after": "after-golden-flow-picture_play_act.spec.ts_advance-the-act-at-the-end-of-the-round.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "play_encounter.spec.ts › cancel the revelation of the Crypt Chill Roland Banks draws",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-flow-picture_play_encounter.spec.ts_cancel-the-revelation-of-the-Crypt-Chill-Roland-Banks-draws.png",
-        "after": "after-golden-flow-picture_play_encounter.spec.ts_cancel-the-revelation-of-the-Crypt-Chill-Roland-Banks-draws.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "play_header.spec.ts › play two rounds and reload in the middle of the mythos phase",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-flow-picture_play_header.spec.ts_play-two-rounds-and-reload-in-the-middle-of-the-mythos-phase.png",
-        "after": "after-golden-flow-picture_play_header.spec.ts_play-two-rounds-and-reload-in-the-middle-of-the-mythos-phase.png"
-      },
-      "phone": {}
-    }
-  ]
+  "head": "7dc6f67eacb309e67ad91d05826327d0212c0fcc",
+  "behaviours": []
 }
