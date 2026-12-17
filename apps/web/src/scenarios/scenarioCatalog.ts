@@ -86,6 +86,11 @@ export function resolutionNumber(id: ResolutionId): string {
   return /\d+$/.exec(id)?.[0] ?? id;
 }
 
+/** Resolution `id`'s key in a row of resolutions, as the guide marks it: "R2". */
+export function resolutionMark(id: ResolutionId): string {
+  return `R${resolutionNumber(id)}`;
+}
+
 /**
  * Campaigns only the end-to-end tests open (`interludeTestCampaign`): in their build alone, and
  * never in `campaignCatalog`, so the wizard and the settings don't offer them.
