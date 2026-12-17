@@ -83,9 +83,7 @@ describe('ChangesNotice', () => {
     rerender(noticeFor(table));
 
     expect(
-      within(screen.getByRole('status')).getByText(
-        'Not right? Undo, or adjust it by hand.',
-      ),
+      within(screen.getByRole('status')).getByText('Not right? Undo, or adjust it by hand.'),
     ).toBeTruthy();
   });
 
