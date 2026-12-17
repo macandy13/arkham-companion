@@ -1,6 +1,6 @@
 /**
  * Where the owner stands on a PR, read the same way by the merge gate (whether a PR may merge)
- * and the daily digest (which merged PRs the owner never approved), so the two can't drift.
+ * and the "Merged without you" page (which merged PRs the owner never approved), so the two can't drift.
  */
 
 /** A submitted review as `GET /pulls/{n}/reviews` lists it: who, its state, on which commit. */

@@ -6,7 +6,7 @@ import { inline, splitTitle } from './tour_input.ts';
 import { parseTour } from './tour.ts';
 
 /**
- * The daily digest (MA.6): one page listing the PRs that merged without the owner's approval,
+ * The "Merged without you" page (MA.6, once called the daily digest): one page listing the PRs that merged without the owner's approval,
  * so the owner keeps oversight of what the merge gate let through without a review queue.
  * `digest.yml` collects a day's merged PRs through the API, `digest_cli.ts` turns them into
  * the page with `renderDigest`, and the workflow publishes it on gh-pages next to the tours.
@@ -75,7 +75,7 @@ export function renderDigest({ repo, date, prs }: DigestInput): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Digest ${escapeHtml(date)}</title>
+<title>Merged without you ${escapeHtml(date)}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
 <style>${PAGE_CSS}</style>
 </head>
