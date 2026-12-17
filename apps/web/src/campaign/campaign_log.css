@@ -344,6 +344,18 @@
     border-top: var(--sheet-frame-width) double;
   }
 
+  /*
+   * The phone stacks the columns, so seats no one has taken would fill screens with empty boxes
+   * before the scenarios: only the seated investigators show, one alone across the card.
+   */
+  #campaign-investigators > ol > li[data-seat='empty'] {
+    display: none;
+  }
+
+  #campaign-investigators > ol:not(:has(> li:nth-child(2):not([data-seat='empty']))) {
+    --campaign-log-columns: 1;
+  }
+
   /* Half a phone column is too narrow for "Physical" in tracked capitals, so they shrink and close up. */
   #campaign-investigators dd > dl > dt {
     padding-inline: var(--space-1);

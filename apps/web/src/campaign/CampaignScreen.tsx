@@ -94,7 +94,7 @@ export function CampaignScreen({
             <InvestigatorColumn key={member.code} member={member} />
           ))}
           {range(campaign.MAX_TEAM_SIZE - log.investigators.length).map((blank) => (
-            <InvestigatorColumn key={blank} />
+            <InvestigatorColumn key={blank} empty />
           ))}
         </ol>
       </section>
@@ -175,13 +175,20 @@ function CampaignOver({
 
 /**
  * One investigator's column of the index card, with the fields of the printed log. Without a
- * `member` only the printed labels show, like a seat on the sheet no one has taken yet.
+ * `member` only the printed labels show, like a seat on the sheet no one has taken yet; such a
+ * seat is marked `data-seat="empty"`, so the phone, which stacks the columns, can leave it out.
  */
-function InvestigatorColumn({ member }: { readonly member?: CampaignInvestigator }) {
+function InvestigatorColumn({
+  member,
+  empty = false,
+}: {
+  readonly member?: CampaignInvestigator;
+  readonly empty?: boolean;
+}) {
   const { t } = useTranslation();
   const unspentXp = member && member.xpEarned - member.xpSpent;
   return (
-    <li>
+    <li data-seat={empty ? 'empty' : undefined}>
       <dl>
         <dt>{t('campaignLog.investigator')}</dt>
         <dd>
