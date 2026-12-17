@@ -21,6 +21,11 @@ import {
   boardView,
   enemyAttackList,
   type Command,
+  perInvestigator,
+  self,
+  statOf,
+  tokensOn,
+  you,
 } from './index';
 import { requireInvestigator } from './investigators';
 import { requireCard } from './lookup';
@@ -174,7 +179,11 @@ describe('modifiersOn', () => {
     });
 
     expect(active).toEqual([
-      { source: requireCard(state.cards, fog), modifier: { value: 'shroud', of: 'host', by: 2 } },
+      {
+        source: requireCard(state.cards, fog),
+        modifier: { value: 'shroud', of: 'host', by: 2 },
+        by: 2,
+      },
     ]);
   });
 
@@ -185,6 +194,7 @@ describe('modifiersOn', () => {
       {
         source: requireCard(state.cards, heavy),
         modifier: { value: 'actionCost', of: 'threatArea', actions: ['move'], by: 1 },
+        by: 1,
       },
     ]);
     expect(
@@ -496,4 +506,70 @@ describe('health and sanity modifiers on an investigator', () => {
       expect(investigatorOf(moved, alice)).toMatchObject(expected);
     },
   );
+});
+
+describe('modifier amounts per investigator and for each point of a quantity', () => {
+  const bob = investigatorId('bob');
+  const idol = instanceId('idol');
+  /** A ghoul with fight 3 in the study, where alice and bob are. */
+  const ghoulInStudy = newGame()
+    .withLocation(study, blankLocation('study'), { revealed: true })
+    .withInvestigator(alice, { locationId: study })
+    .withInvestigator(bob, { locationId: study })
+    .withCard(ghoul, ghoulCard, atLocation(study));
+
+  it('gives the ghoul +1 fight per investigator: 3 + 2 for alice and bob', () => {
+    const { context, state } = ghoulInStudy
+      .withCard(
+        idol,
+        blankTreachery('idol', {
+          modifiers: [{ value: 'fight', of: 'host', by: perInvestigator(1) }],
+        }),
+        attachedTo(ghoul),
+      )
+      .start();
+
+    expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'fight')).toBe(5);
+  });
+
+  it.each([
+    { doom: 0, fight: 3 },
+    { doom: 2, fight: 5 },
+  ])(
+    'gives the ghoul +1 fight for each doom on the idol: $doom doom, fight $fight',
+    ({ doom, fight }) => {
+      const { context, state } = ghoulInStudy
+        .withCard(
+          idol,
+          blankTreachery('idol', {
+            modifiers: [
+              { value: 'fight', of: 'host', by: { per: tokensOn(self(), 'doom'), by: 1 } },
+            ],
+          }),
+          attachedTo(ghoul),
+          { tokens: { doom } },
+        )
+        .start();
+
+      expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'fight')).toBe(fight);
+    },
+  );
+
+  it('gives alice -1 willpower for each clue she has, read by the treachery in her threat area', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study, clues: 2 })
+      .withCard(
+        idol,
+        blankTreachery('idol', {
+          modifiers: [
+            { value: 'willpower', of: 'threatArea', by: { per: statOf(you(), 'clues'), by: -1 } },
+          ],
+        }),
+        threatAreaOf(alice),
+      )
+      .start();
+
+    expect(skillValues(context, state, requireInvestigator(state, alice)).willpower).toBe(1);
+  });
 });
