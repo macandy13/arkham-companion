@@ -36,7 +36,11 @@ export interface ReturnState {
 
 function returnStateOf(location: Location): ReturnState | undefined {
   const state: unknown = location.state;
-  return typeof state === 'object' && state !== null && 'returnTo' in state
+  // The browser keeps the state across reloads and app versions, so check its shape first.
+  return typeof state === 'object' &&
+    state !== null &&
+    'returnTo' in state &&
+    typeof state.returnTo === 'string'
     ? (state as ReturnState)
     : undefined;
 }
@@ -94,8 +98,7 @@ export function AppBarFrame({ children }: { readonly children: ReactNode }) {
               aria-label={t('appBar.up')}
             />
           ) : (
-            // Up to a parent place hands the way back on, so that place still returns.
-            <Link to={content.up} state={from} data-icon="back" aria-label={t('appBar.up')} />
+            <Link to={content.up} data-icon="back" aria-label={t('appBar.up')} />
           ))}
         {/* Home names the app in its own title, so its bar holds only the menu. */}
         <div>
