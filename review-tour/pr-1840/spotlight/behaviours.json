@@ -1,4 +1,31 @@
 {
-  "head": "a055697ac86c3814c22d259f7a5dc708989c46bd",
-  "behaviours": []
+  "head": "3805d605d51298229ce24f534e06d69fda9e3969",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › Roland Banks playing a card 3 of his 5 resources tapped to pay it",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-playing-a-card-3-of-his-5-resources-tapped-to-pay-it.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-playing-a-card-3-of-his-5-resources-tapped-to-pay-it.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_Roland-Banks-playing-a-card-3-of-his-5-resources-tapped-to-pay-it.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_Roland-Banks-playing-a-card-3-of-his-5-resources-tapped-to-pay-it.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › Roland Banks’ card opened whole from its art to read its abilities",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks_-card-opened-whole-from-its-art-to-read-its-abilities.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks_-card-opened-whole-from-its-art-to-read-its-abilities.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_Roland-Banks_-card-opened-whole-from-its-art-to-read-its-abilities.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_Roland-Banks_-card-opened-whole-from-its-art-to-read-its-abilities.png"
+      }
+    }
+  ]
 }
