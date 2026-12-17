@@ -327,7 +327,7 @@ describe('GameScreen header', () => {
     const card = await screen.findByRole('dialog', { name: "What's Going On?!" });
 
     expect(within(card).getByText('Agenda')).toBeTruthy();
-    expect(await within(card).findByText('1 of 3')).toBeTruthy();
+    expect(await within(card).findByText('1 / 3')).toBeTruthy();
   });
 
   it("offers the act's Advance as its full card's one primary, with the clues alder holds", async () => {
@@ -341,7 +341,7 @@ describe('GameScreen header', () => {
     fireEvent.click(button('Trapped'));
     const card = await screen.findByRole('dialog', { name: 'Trapped' });
 
-    expect(within(card).getByText('1 of 2')).toBeTruthy();
+    expect(within(card).getByText('1 / 2')).toBeTruthy();
     expect(within(card).queryByRole('region', { name: 'On the act' })).toBeNull();
     const advance = within(card).getByRole('button', { name: 'Advance' });
     expect(advance.hasAttribute('data-primary')).toBe(true);

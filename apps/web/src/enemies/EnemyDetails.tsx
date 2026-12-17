@@ -25,6 +25,7 @@ import { healthLeft } from './enemyHealth';
 import './enemies.css';
 import { type How } from '../state/gameActions';
 import { usePlay } from '../screens/PlayContext';
+import { CardStats } from '../screens/CardStats';
 
 /**
  * One enemy in full, opened by a tap on its card or its map token, on the card shell
@@ -99,20 +100,17 @@ export function EnemyDetails({
       title={enemy.name}
       onClose={close}
     >
-      <dl>
-        <div>
-          <dt>{t('enemy.fight')}</dt>
-          <dd>{stats.fight}</dd>
-        </div>
-        <div>
-          <dt>{t('enemy.health')}</dt>
-          <dd>{left === undefined ? '–' : t('enemy.healthLeft', { left, max: enemy.health })}</dd>
-        </div>
-        <div>
-          <dt>{t('enemy.evade')}</dt>
-          <dd>{stats.evade}</dd>
-        </div>
-      </dl>
+      <CardStats
+        stats={[
+          { symbol: 'fight', label: t('enemy.fight'), value: stats.fight },
+          {
+            symbol: 'health',
+            label: t('enemy.health'),
+            value: left === undefined ? '–' : t('enemy.healthLeft', { left, max: enemy.health }),
+          },
+          { symbol: 'evade', label: t('enemy.evade'), value: stats.evade },
+        ]}
+      />
       <AttachedCards board={board} host={enemy.id} />
       <CardReminders board={board} cardId={enemy.id} />
       <footer>

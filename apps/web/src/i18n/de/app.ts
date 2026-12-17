@@ -327,7 +327,7 @@ export const appTexts = {
     doomName: 'Verderben im Spiel',
     cluesHeld: 'Hinweise der Ermittler',
     cluesOnAct: 'Hinweise auf der Szene',
-    countOf: '{{count}} von {{threshold}}',
+    countOf: '{{count}} / {{threshold}}',
     advanceAct: '$t(terms.advance)',
     beneathAct_one: 'Unter dem Akt, {{count}} Karte',
     beneathAct_other: 'Unter dem Akt, {{count}} Karten',

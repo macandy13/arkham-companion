@@ -324,7 +324,7 @@ export const appTexts = {
     doomName: 'Doom in play',
     cluesHeld: 'Clues the investigators hold',
     cluesOnAct: 'Clues on the act',
-    countOf: '{{count}} of {{threshold}}',
+    countOf: '{{count}} / {{threshold}}',
     advanceAct: '$t(terms.advance)',
     beneathAct_one: 'Beneath the act, {{count}} card',
     beneathAct_other: 'Beneath the act, {{count}} cards',
