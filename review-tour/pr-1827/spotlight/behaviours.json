@@ -1,5 +1,5 @@
 {
-  "head": "291bdcd9955ee7d3e53b786d24dc8c7fd406ccb4",
+  "head": "f28c061e80f9869696f10eefba6e4ab3ca3eb569",
   "behaviours": [
     {
       "texts": [],
@@ -9,10 +9,7 @@
         "before": "before-golden-screenshot_shots_game_screen.spec.ts_Frozen-in-Fear-s-details-with-its-Move-to-menu-56828-lay-out-of-the-game-beneath-the-act-or-agenda.png",
         "after": "after-golden-screenshot_shots_game_screen.spec.ts_Frozen-in-Fear-s-details-with-its-Move-to-menu-56828-lay-out-of-the-game-beneath-the-act-or-agenda.png"
       },
-      "phone": {
-        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_Frozen-in-Fear-s-details-with-its-Move-to-menu-56828-lay-out-of-the-game-beneath-the-act-or-agenda.png",
-        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_Frozen-in-Fear-s-details-with-its-Move-to-menu-56828-lay-out-of-the-game-beneath-the-act-or-agenda.png"
-      }
+      "phone": {}
     },
     {
       "texts": [],
@@ -22,10 +19,7 @@
         "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-Ghoul-Priest-s-ways-to-fight-opened-from-i-8f16b-s-as-an-action-without-one-or-by-card-effect.png",
         "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-Ghoul-Priest-s-ways-to-fight-opened-from-i-8f16b-s-as-an-action-without-one-or-by-card-effect.png"
       },
-      "phone": {
-        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_the-Ghoul-Priest-s-ways-to-fight-opened-from-i-8f16b-s-as-an-action-without-one-or-by-card-effect.png",
-        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_the-Ghoul-Priest-s-ways-to-fight-opened-from-i-8f16b-s-as-an-action-without-one-or-by-card-effect.png"
-      }
+      "phone": {}
     }
   ]
 }
