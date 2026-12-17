@@ -27,7 +27,7 @@ export const TuckedCardsContext = createContext<HTMLElement | null>(null);
 const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act', 'investigator']);
 
 /**
- * The shell of an in-game dialog (MD.2a, the design language's "card beside the page"): a modal
+ * The shell of every dialog about a card, in the game and the investigator picker (MD.2a, the design language's "card beside the page"): a modal
  * `<dialog>` holding the card it is about and a page of the guide with the title, its kicker and
  * the dialog's own content (`children`). On a tablet the card stands beside the page, a sideways
  * card (agenda, act) over it; without a card, the investigator who acts (`actor`) stands large
