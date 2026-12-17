@@ -3,6 +3,7 @@ import {
   atLocation,
   attachedTo,
   blankAgenda,
+  blankAsset,
   blankEnemy,
   blankLocation,
   blankTreachery,
@@ -23,6 +24,7 @@ import {
   enemyAttackList,
   type Command,
   perInvestigator,
+  playAreaOf,
   self,
   statOf,
   tokensOn,
@@ -672,6 +674,27 @@ describe('a hand size modifier', () => {
       expect(boardView(context, state).investigator(alice).handSize).toBe(handSize);
     },
   );
+
+  it('raises only alice’s hand size to 10 with a lab assistant in her play area, not bob’s', () => {
+    const bob = investigatorId('bob');
+    const assistant = instanceId('assistant');
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .withInvestigator(bob, { locationId: study })
+      .withCard(
+        assistant,
+        blankAsset('lab_assistant', {
+          modifiers: [{ value: 'handSize', of: 'controller', by: 2 }],
+        }),
+        playAreaOf(alice),
+      )
+      .start();
+
+    const board = boardView(context, state);
+    expect(board.investigator(alice).handSize).toBe(10);
+    expect(board.investigator(bob).handSize).toBeUndefined();
+  });
 
   it('leaves alice’s hand size out while nothing changes the printed 8', () => {
     const { context, state } = newGame()
