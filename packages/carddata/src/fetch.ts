@@ -7,10 +7,10 @@ import { normalisePack } from './schema';
 
 /**
  * The packs `pnpm carddata:fetch` loads without arguments: the Chapter One core set first,
- * since Night of the Zealot is the first campaign, then the Chapter Two core set and Children
- * of Blood.
+ * since Night of the Zealot is the first campaign, with its Return to box, then the Chapter Two
+ * core set and Children of Blood.
  */
-export const DEFAULT_PACKS = ['core', 'core_2026', 'cob'];
+export const DEFAULT_PACKS = ['core', 'rtnotz', 'core_2026', 'cob'];
 
 export function packUrl(lang: CardLanguage, pack: string): string {
   return `${arkhamDbHost(lang)}/api/public/cards/${pack}.json?encounter=1`;
