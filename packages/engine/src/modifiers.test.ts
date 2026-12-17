@@ -3,6 +3,7 @@ import {
   atLocation,
   attachedTo,
   blankAgenda,
+  blankAsset,
   blankEnemy,
   blankLocation,
   blankTreachery,
@@ -23,11 +24,13 @@ import {
   enemyAttackList,
   type Command,
   perInvestigator,
+  playAreaOf,
   self,
   statOf,
   tokensOn,
   you,
 } from './index';
+import { dealDamageTo } from './abilities/dsl';
 import { requireInvestigator } from './investigators';
 import { requireCard } from './lookup';
 import { investigatorOf, stateAfter } from '../test/utils';
@@ -312,7 +315,7 @@ describe('enemy health and attack modifiers', () => {
         )
         .start();
 
-      const after = stateAfter(context, state, { type: 'DamageEnemy', enemyId: ghoul, amount: 3 });
+      const after = stateAfter(context, state, dealDamageTo(ghoul, 3));
 
       expect(after.cards[ghoul]?.zone.kind === 'engaged').toBe(!defeated);
     },
@@ -645,5 +648,60 @@ describe('an enemy whose health drops to its damage', () => {
     });
 
     expect(boardView(context, discarded).enemies.some(({ name }) => name === 'ghoul')).toBe(false);
+  });
+});
+
+describe('a hand size modifier', () => {
+  const shackles = instanceId('shackles');
+
+  it.each([
+    { by: -2, handSize: 6 },
+    { by: 1, handSize: 9 },
+    { by: -10, handSize: 0 },
+  ])(
+    'shows alice’s hand size as $handSize with a $by hand size treachery in her threat area',
+    ({ by, handSize }) => {
+      const { context, state } = newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(
+          shackles,
+          blankTreachery('shackles', { modifiers: [{ value: 'handSize', of: 'threatArea', by }] }),
+          threatAreaOf(alice),
+        )
+        .start();
+
+      expect(boardView(context, state).investigator(alice).handSize).toBe(handSize);
+    },
+  );
+
+  it('raises only alice’s hand size to 10 with a lab assistant in her play area, not bob’s', () => {
+    const bob = investigatorId('bob');
+    const assistant = instanceId('assistant');
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .withInvestigator(bob, { locationId: study })
+      .withCard(
+        assistant,
+        blankAsset('lab_assistant', {
+          modifiers: [{ value: 'handSize', of: 'controller', by: 2 }],
+        }),
+        playAreaOf(alice),
+      )
+      .start();
+
+    const board = boardView(context, state);
+    expect(board.investigator(alice).handSize).toBe(10);
+    expect(board.investigator(bob).handSize).toBeUndefined();
+  });
+
+  it('leaves alice’s hand size out while nothing changes the printed 8', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .start();
+
+    expect(boardView(context, state).investigator(alice).handSize).toBeUndefined();
   });
 });

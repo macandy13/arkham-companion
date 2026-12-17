@@ -347,7 +347,7 @@ export const appTexts = {
   },
   encounter: {
     drawFor: 'Draw for {{name}}',
-    drawnFor: '{{card}}, drawn for {{name}}',
+    drawnFor: 'Drawn for {{name}}',
     keywords: 'Keywords',
     drawnLabel: 'Encounter cards drawn',
     move: {
@@ -422,7 +422,8 @@ export const appTexts = {
   },
   changes: {
     label: 'What the game did',
-    correct: 'Not right? Undo the step, or adjust it by hand.',
+    correct: 'Not right? Undo, or adjust it by hand.',
+    closesItself: 'Close by itself',
   },
   skipped: {
     label: 'Do this by hand',
@@ -1025,6 +1026,7 @@ export const appTexts = {
     counterBubble: '{{investigator}} · {{counter}}',
     turnAt: 'Turn · {{location}}',
     turnTakenAt: 'Turn taken · {{location}}',
+    handSize: 'Hand size {{count}}',
     offMap: 'Not at a location',
     lead: '$t(terms.leadInvestigator)',
     showCard: "Show {{name}}'s card",

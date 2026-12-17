@@ -113,7 +113,7 @@ export function enemyOf(
 /**
  * The health of `enemy` now: printed, scaled by the player count, with the modifiers that change
  * it (`effectiveValue`); undefined when it prints none: such an enemy cannot be defeated by damage
- * (`handleDamageEnemy`).
+ * (`defeatedByDamage`).
  */
 export function enemyHealth(
   ctx: EngineContext,
@@ -239,7 +239,7 @@ export function isEnemyCardOnTable(ctx: EngineContext, card: CardInstance): bool
 
 /**
  * The enemy's defeat once `added` damage gives it as much as its health, whether dealt
- * (`DamageEnemy`) or moved onto it (`MoveTokens`); nothing for an enemy without health.
+ * or moved onto it (`MoveTokens`); nothing for an enemy without health.
  */
 export function defeatedByDamage(
   ctx: EngineContext,

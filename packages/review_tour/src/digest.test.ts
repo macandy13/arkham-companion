@@ -13,48 +13,15 @@ const mergedPr = (overrides: Partial<MergedPr>): MergedPr => ({
 });
 
 describe('mergedWithoutOwner', () => {
-  it.each([
-    { name: 'no review', reviews: [], listed: true },
-    {
-      name: "the owner's approval of the head",
+  // Which review counts as the owner's approval is owner_review.test.ts's table.
+  it("lists only the PRs whose head the owner didn't approve", () => {
+    const approved = mergedPr({
+      number: 1501,
       reviews: [{ author: 'macandy13', state: 'APPROVED', commit: 'head_after_fix' }],
-      listed: false,
-    },
-    {
-      name: "the owner's approval of an earlier commit",
-      reviews: [{ author: 'macandy13', state: 'APPROVED', commit: 'head_before_fix' }],
-      listed: true,
-    },
-    {
-      name: "someone else's approval of the head",
-      reviews: [{ author: 'arkham-claude[bot]', state: 'APPROVED', commit: 'head_after_fix' }],
-      listed: true,
-    },
-    {
-      name: "the owner's approval of the head, then a request for changes",
-      reviews: [
-        { author: 'macandy13', state: 'APPROVED', commit: 'head_after_fix' },
-        { author: 'macandy13', state: 'CHANGES_REQUESTED', commit: 'head_after_fix' },
-      ],
-      listed: true,
-    },
-    {
-      name: "the owner's approval of the head, then a comment",
-      reviews: [
-        { author: 'macandy13', state: 'APPROVED', commit: 'head_after_fix' },
-        { author: 'macandy13', state: 'COMMENTED', commit: 'head_after_fix' },
-      ],
-      listed: false,
-    },
-    {
-      name: "the owner's comment on the head",
-      reviews: [{ author: 'macandy13', state: 'COMMENTED', commit: 'head_after_fix' }],
-      listed: true,
-    },
-  ])('lists a PR with $name: $listed', ({ reviews, listed }) => {
-    const pr = mergedPr({ headSha: 'head_after_fix', reviews });
+    });
+    const unreviewed = mergedPr({ number: 1502, reviews: [] });
 
-    expect(mergedWithoutOwner([pr], 'macandy13')).toEqual(listed ? [pr] : []);
+    expect(mergedWithoutOwner([approved, unreviewed], 'macandy13')).toEqual([unreviewed]);
   });
 });
 

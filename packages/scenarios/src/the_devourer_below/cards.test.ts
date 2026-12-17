@@ -174,6 +174,28 @@ describe('The Devourer Below card abilities', () => {
     );
   });
 
+  describe('Arkham Woods investigated with another skill', () => {
+    const woods = instanceId('woods');
+
+    it.each([
+      { woodsName: 'Old House', code: '01152', skill: 'willpower' },
+      { woodsName: 'Cliffside', code: '01153', skill: 'agility' },
+      { woodsName: 'Tangled Thicket', code: '01154', skill: 'combat' },
+      { woodsName: 'Twisting Paths', code: '01151', skill: 'intellect' },
+    ])('tests alice’s $skill as she investigates the $woodsName', ({ code, skill }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(woods, cardOf(code), { revealed: true })
+          .withInvestigator(alice, { locationId: woods })
+          .withTurnOf(alice),
+      );
+
+      table.investigate(alice, { result: 'open' });
+
+      expect(table.board.decisions[0]?.test).toMatchObject({ skill, action: 'investigate' });
+    });
+  });
+
   describe('Arkham Woods (Quiet Glade)', () => {
     const quietGlade = instanceId('quiet_glade');
     /** Alice in the Quiet Glade on her turn, with `damage` and `horror`. */

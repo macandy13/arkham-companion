@@ -123,6 +123,11 @@
   font-size: var(--font-size-note);
 }
 
+/* A hand size a card changes, after where they are. */
+#investigators p[data-whereabouts] > [data-hand-size]::before {
+  content: '· ';
+}
+
 #investigators p[data-whereabouts] > [data-marker] {
   width: var(--stat-icon-size);
   height: var(--stat-icon-size);

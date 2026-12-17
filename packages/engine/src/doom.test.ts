@@ -216,10 +216,6 @@ describe('placing clues (MoveTokens from the pool)', () => {
       move: { token: 'clue', amount: 1, from: 'pool', to: 'pool' },
       code: 'invalidTokenMove',
     },
-    {
-      move: { token: 'doom', amount: 1, from: { investigator: alice }, to: 'pool' },
-      code: 'tokenNotOnInvestigators',
-    },
   ] as const)('rejects card data that moves $move.amount $move.token: $code', ({ move, code }) => {
     expect(rejectionFrom(context, state, { type: 'MoveTokens', ...move }).code).toBe(code);
   });

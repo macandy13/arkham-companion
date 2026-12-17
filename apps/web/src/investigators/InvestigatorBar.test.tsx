@@ -9,6 +9,7 @@ import {
   blankLocation,
   blankTreachery,
   cardImagePath,
+  dealDamageTo,
   engagedWith,
   fixed,
   instanceId,
@@ -16,8 +17,8 @@ import {
   newGame,
   perInvestigator,
   placeCluesOnSelf,
-  PlayTable,
   playAreaOf,
+  PlayTable,
   resignAction,
   threatAreaOf,
 } from '@arkham/engine';
@@ -280,6 +281,28 @@ describe('InvestigatorBar', () => {
       );
 
       expect(within(panel('alder')).getByText(line)).toBeTruthy();
+    });
+
+    it('shows alder’s changed hand size on the line after where they are, and none for brook', () => {
+      const shackles = instanceId('shackles');
+      const table = PlayTable.start(
+        atStudy.withCard(
+          shackles,
+          blankTreachery('shackles', {
+            modifiers: [{ value: 'handSize', of: 'threatArea', by: -2 }],
+          }),
+          threatAreaOf(alder),
+        ),
+      );
+
+      render(
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(within(panel('alder')).getByText('Hand size 6')).toBeTruthy();
+      expect(within(panel('brook')).queryByText(/Hand size/)).toBeNull();
     });
 
     it.each([
@@ -1623,7 +1646,7 @@ describe('InvestigatorBar', () => {
       );
       const { rerender } = render(bar());
 
-      table.play({ type: 'DamageEnemy', enemyId: ghoul, amount: 1 });
+      table.play(dealDamageTo(ghoul, 1));
       rerender(bar());
 
       const threatArea = within(panel('alder')).getByRole('list', { name: 'Threat area' });

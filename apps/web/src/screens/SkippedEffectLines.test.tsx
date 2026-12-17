@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { codexEntry, investigatorId, trait } from '@arkham/engine';
 import { initI18n } from '../i18n';
-import { SkippedEffectsNotice } from './SkippedEffectsNotice';
+import { SkippedEffectLines } from './SkippedEffectLines';
 
-describe('SkippedEffectsNotice', () => {
+describe('SkippedEffectLines', () => {
   const roland = investigatorId('roland');
   beforeAll(() => initI18n('en'));
   afterEach(cleanup);
 
   it('names the card, the skipped effect and the missing card, and asks to do it by hand', () => {
     render(
-      <SkippedEffectsNotice
+      <SkippedEffectLines
         skipped={[
           {
             kind: 'missingCard',
@@ -21,26 +21,24 @@ describe('SkippedEffectsNotice', () => {
             missing: ['Ghoul Priest'],
           },
         ]}
-        onDismiss={() => {}}
       />,
     );
 
-    expect(screen.getByRole('status', { name: 'Do this by hand' }).textContent).toContain(
+    expect(screen.getByRole('list').textContent).toContain(
       'The Barrier: spawning the enemy was skipped, as the game does not hold exactly one copy of Ghoul Priest. Please do it by hand.',
     );
   });
 
   it('falls back to a general text for an effect without its own', () => {
     render(
-      <SkippedEffectsNotice
+      <SkippedEffectLines
         skipped={[
           { kind: 'missingCard', card: 'The Barrier', effect: 'MoveTokens', missing: ['Parlor'] },
         ]}
-        onDismiss={() => {}}
       />,
     );
 
-    expect(screen.getByRole('status').textContent).toContain('The Barrier: an effect was skipped');
+    expect(screen.getByRole('list').textContent).toContain('The Barrier: an effect was skipped');
   });
 
   it.each([
@@ -75,18 +73,17 @@ describe('SkippedEffectsNotice', () => {
     },
   ] as const)('asks the players to do what the game left to them: $text', ({ command, text }) => {
     render(
-      <SkippedEffectsNotice
+      <SkippedEffectLines
         skipped={[{ kind: 'deferred', investigator: 'Roland Banks', command }]}
-        onDismiss={() => {}}
       />,
     );
 
-    expect(screen.getByRole('status').textContent).toContain(text);
+    expect(screen.getByRole('list').textContent).toContain(text);
   });
 
   it('names the card that asked for the step', () => {
     render(
-      <SkippedEffectsNotice
+      <SkippedEffectLines
         skipped={[
           {
             kind: 'deferred',
@@ -95,33 +92,11 @@ describe('SkippedEffectsNotice', () => {
             command: { type: 'DrawCards', investigatorId: roland, amount: 1 },
           },
         ]}
-        onDismiss={() => {}}
       />,
     );
 
-    expect(screen.getByRole('status').textContent).toContain(
+    expect(screen.getByRole('list').textContent).toContain(
       'Your House asks Roland Banks to draw 1 card. Please do it by hand.',
     );
-  });
-
-  it('is dismissed with OK', () => {
-    const onDismiss = vi.fn();
-    render(
-      <SkippedEffectsNotice
-        skipped={[
-          {
-            kind: 'missingCard',
-            card: 'The Barrier',
-            effect: 'SpawnEnemy',
-            missing: ['Ghoul Priest'],
-          },
-        ]}
-        onDismiss={onDismiss}
-      />,
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
-
-    expect(onDismiss).toHaveBeenCalledOnce();
   });
 });
