@@ -123,9 +123,14 @@
   font-size: var(--font-size-note);
 }
 
-/* A hand size a card changes, after where they are. */
-#investigators p[data-whereabouts] > [data-hand-size]::before {
-  content: '· ';
+/*
+ * A hand size a card changes, on a line of its own under where they are, in the same quiet type:
+ * on a phone the turn controls leave no room beside the markers.
+ */
+#board > #investigators > section > p[data-hand-size] {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
 }
 
 #investigators p[data-whereabouts] > [data-marker] {

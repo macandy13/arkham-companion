@@ -21,6 +21,7 @@ import {
 import {
   DEVOURER_BELOW_CODES,
   GATHERING_CODES,
+  laboratoryAssistant,
   MIDNIGHT_MASKS_CODES,
   SMOKE_AND_MIRRORS_CODES,
   smokeAndMirrors,
@@ -421,6 +422,26 @@ export function litaControlledExport(title: string): Buffer {
     },
   });
   return exportOf(title, table, 'lita_controlled');
+}
+
+/**
+ * Like `houseOpenedExport`, but Roland Banks controls a Laboratory Assistant, so their maximum
+ * hand size is 10. No screen puts an ally into play, so it is attached to the Hallway and moved
+ * into their play area by hand. The app's own card data has it (`playerCardDefs`).
+ */
+export function labAssistantControlledExport(title: string): Buffer {
+  const table = houseOpened(theGathering, [laboratoryAssistant]);
+  const hallway = cardIn(table, GATHERING_CODES.hallway);
+  table.play({ type: 'AttachPlayerCard', hostId: hallway, code: laboratoryAssistant.code });
+  table.play({
+    type: 'ManualAdjust',
+    adjustment: {
+      kind: 'moveCard',
+      cardId: cardIn(table, laboratoryAssistant.code),
+      to: { kind: 'playArea', investigatorId: rolandId },
+    },
+  });
+  return exportOf(title, table, 'lab_assistant_controlled');
 }
 
 /**

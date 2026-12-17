@@ -1,4 +1,4 @@
-import { cardCode, trait, type AttachmentHost, type CardStats } from '@arkham/engine';
+import { cardCode, fixed, trait, type AttachmentHost, type CardStats } from '@arkham/engine';
 import { picturesOf } from './card_builders';
 
 /*
@@ -53,12 +53,31 @@ export const hidingSpot: CardStats = {
   keywordGrants: [{ gains: 'aloof', of: 'enemiesAtHost', exceptTraits: [trait('Elite')] }],
 };
 
+/**
+ * Laboratory Assistant (12032, Core Set 2026): "Your maximum hand size is increased by 2", which
+ * its controller's panel shows. It attaches to nothing, so no card's details offer it; its
+ * reaction (draw 2 cards) and its sanity are left to the players.
+ */
+export const laboratoryAssistant: CardStats = {
+  code: cardCode('12032'),
+  ...picturesOf('12032', 'front'),
+  name: 'Laboratory Assistant',
+  typeCode: 'asset',
+  traits: [trait('Ally'), trait('Miskatonic'), trait('Science')],
+  health: fixed(1),
+  modifiers: [{ value: 'handSize', of: 'controller', by: 2 }],
+};
+
 /** The player cards above from the Core Set, which the ArkhamDB check holds to its data. */
 export const coreSetPlayerCardDefs: readonly CardStats[] = [barricade];
+
+/** The player cards above from the Core Set 2026, which the ArkhamDB check holds to its data. */
+export const coreSet2026PlayerCardDefs: readonly CardStats[] = [laboratoryAssistant];
 
 /** Every player card above, for the `CardDb` of each scenario the app plays. */
 export const playerCardDefs: readonly CardStats[] = [
   ...coreSetPlayerCardDefs,
+  ...coreSet2026PlayerCardDefs,
   handcuffs,
   hidingSpot,
 ];

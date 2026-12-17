@@ -282,7 +282,7 @@ describe('InvestigatorBar', () => {
       expect(within(panel('alder')).getByText(line)).toBeTruthy();
     });
 
-    it('shows alder’s changed hand size on the line after where they are, and none for brook', () => {
+    it('shows alder’s changed hand size on a line under where they are, and none for brook', () => {
       const shackles = instanceId('shackles');
       const table = PlayTable.start(
         atStudy.withCard(
