@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   campaign,
@@ -20,6 +20,7 @@ import { ReplacementPicker } from './ReplacementPicker';
 import { storyReadLines, type StoryReadLine } from './storyReads';
 import './campaign_dialogs.css';
 import { Spinner } from '../brand/AppMark';
+import { ModalDialog } from '../screens/ModalDialog';
 
 /**
  * The setup preview of a campaign's next scenario (MC1.6d1, docs/product.md "Campaign screen"):
@@ -49,7 +50,6 @@ export function NextScenarioDialog({
   readonly onCancel: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const dialog = useRef<HTMLDialogElement>(null);
   const fromTheLog = entry ? logLines(entry.storyKey) : [];
   const catalog = useCatalog(catalogSource);
   const [busy, setBusy] = useState(false);
@@ -68,10 +68,6 @@ export function NextScenarioDialog({
     chosen.find(({ code }) => code === member.code);
   const ready =
     catalog.status === 'ready' && eliminated.every((member) => replacementOf(member) !== undefined);
-
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
 
   function logLines(storyKey: string): StoryReadLine[] {
     try {
@@ -121,12 +117,7 @@ export function NextScenarioDialog({
   }
 
   return (
-    <dialog
-      ref={dialog}
-      id="next-scenario"
-      aria-labelledby="next-scenario-title"
-      onCancel={onCancel}
-    >
+    <ModalDialog id="next-scenario" aria-labelledby="next-scenario-title" onCancel={onCancel}>
       <hgroup>
         {entry && <p>{t(entry.nameKey)}</p>}
         <h2 id="next-scenario-title">{t('nextScenario.title', { scenario: scenarioName })}</h2>
@@ -246,7 +237,7 @@ export function NextScenarioDialog({
           onCancel={() => setPicking(undefined)}
         />
       )}
-    </dialog>
+    </ModalDialog>
   );
 }
 

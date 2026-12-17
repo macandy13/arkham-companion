@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { unique } from '@arkham/util';
@@ -14,6 +14,7 @@ import { cardText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
 import { ActionButton } from './ActionRow';
 import { usePlay } from './PlayContext';
+import { ModalDialog } from './ModalDialog';
 
 /** How long a reminder can last, shortest first, as the dialog offers them. */
 const ENDS: readonly ReminderEnd[] = ['turn', 'phase', 'round', 'scenario'];
@@ -153,7 +154,6 @@ export function RemindDialog({
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const whatId = useId();
   const untilId = useId();
@@ -162,11 +162,8 @@ export function RemindDialog({
   const [pickedEnd, setPickedEnd] = useState<ReminderEnd>();
   const ends = pickedEnd ?? (line === undefined ? 'round' : endOfLine(line, duringTurn));
   const own = line === undefined;
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
   return (
-    <dialog ref={dialog} aria-labelledby={titleId} data-dialog="remind" onCancel={onCancel}>
+    <ModalDialog aria-labelledby={titleId} data-dialog="remind" onCancel={onCancel}>
       <h2 id={titleId}>{title}</h2>
       <form
         data-rows
@@ -241,7 +238,7 @@ export function RemindDialog({
           <button type="submit">{t('reminders.confirm')}</button>
         </footer>
       </form>
-    </dialog>
+    </ModalDialog>
   );
 }
 

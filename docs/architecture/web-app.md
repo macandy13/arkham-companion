@@ -78,7 +78,7 @@ The screens draw the mark with [`AppMark`](../../apps/web/src/brand/AppMark.tsx)
 
 ## Strings
 
-UI strings live in [`i18n/`](../../apps/web/src/i18n/), one folder per language: `app.ts` holds the app's own strings, and each campaign has a file of its own (`night_of_the_zealot.ts`) with its name, scenario names, scenario choices and story records. [`index.ts`](../../apps/web/src/i18n/index.ts) joins them by section (`CAMPAIGN_SECTIONS`: `campaigns`, `scenarios`, `scenario`, `story`), so the app's file doesn't grow with every campaign. The tests check that German has every English key and that no two campaigns write the same key.
+UI strings live in [`i18n/`](../../apps/web/src/i18n/), one folder per language: `app.ts` holds the app's own strings, and each campaign has a file of its own (`night_of_the_zealot.ts`) with its name, scenario names, scenario choices and story records. [`index.ts`](../../apps/web/src/i18n/index.ts) joins them by section (`CAMPAIGN_SECTIONS`: `campaigns`, `scenarios`, `scenario`, `story`), so the app's file doesn't grow with every campaign. A game word that several places show (Exhaust, Investigators, "{{count}} damage") is written once in `app.ts`'s `terms` section, and the places nest it (`'$t(terms.exhaust)'`, i18next nesting, which passes `count` on), so each language translates it once. The tests check that German has every English key, that no two campaigns write the same key, and that every nested term exists.
 
 ## Extension points
 

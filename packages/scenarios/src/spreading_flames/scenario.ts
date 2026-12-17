@@ -1,31 +1,14 @@
-import {
-  cardCode,
-  cardStats,
-  currentCard,
-  scenario,
-  scenarioId,
-  type ScenarioDefinition,
-  type TokenValue,
-} from '@arkham/engine';
+import { cardCode, scenarioId, type ScenarioDefinition, type CountedToken } from '@arkham/engine';
+import { referenceCard } from '../reference_card';
 import { CAMPUS, CAMPUS_CELLS, SPREADING_FLAMES_CODES, SPREADING_FLAMES_SETS } from './cards';
 import { spreadingFlamesResolutions } from './resolutions';
 
 const codes = SPREADING_FLAMES_CODES;
 
-/** Translation key prefix for Spreading Flames' reference card effects. */
-const reference = 'scenario.spreadingFlames.reference';
-
-/**
- * The skull token's "-X": X is the current act's number on Easy/Standard and 1 more on
- * Hard/Expert. Both sides print a "-X", so the value checks the difficulty.
- */
-const actNumber: TokenValue = (ctx, state) => {
-  const act = currentCard(state, 'act');
-  const stage = act === undefined ? 0 : (cardStats(ctx.cards, act.code).stage?.number ?? 0);
-  const more = scenario.pickReferenceSide(state.meta.difficulty) === 'hardExpert' ? 1 : 0;
-  // Subtracting from 0 rather than negating keeps "no act" a plain 0, not -0, in the trace.
-  return 0 - (stage + more);
-};
+/** The skull token's "-X": X is the current act's number, `plus` more. */
+function actNumber(plus: number): CountedToken {
+  return { kind: 'minusX', x: { kind: 'actNumber' }, plus };
+}
 
 /**
  * Spreading Flames (Core Set, 2026, scenario I of Brethren of Ash), set up as the campaign guide
@@ -60,18 +43,10 @@ export const spreadingFlames: ScenarioDefinition = {
     ],
   },
   referenceCode: cardCode('12105'),
-  reference: {
-    easyStandard: {
-      skull: { effectKey: `${reference}.easyStandard.skull` },
-      tablet: { modifier: -1, effectKey: `${reference}.easyStandard.tablet` },
-      elderThing: { modifier: -3, effectKey: `${reference}.easyStandard.elderThing` },
-    },
-    hardExpert: {
-      skull: { effectKey: `${reference}.hardExpert.skull` },
-      tablet: { modifier: -2, effectKey: `${reference}.hardExpert.tablet` },
-      elderThing: { modifier: -4, effectKey: `${reference}.hardExpert.elderThing` },
-    },
-  },
+  reference: referenceCard('spreadingFlames', {
+    easyStandard: { skull: actNumber(0), tablet: -1, elderThing: -3 },
+    hardExpert: { skull: actNumber(1), tablet: -2, elderThing: -4 },
+  }),
   agendaDeck: [codes.pastCurfew, codes.litUp, codes.wildFlames],
   actDeck: [
     codes.whereTheresSmoke,
@@ -102,6 +77,5 @@ export const spreadingFlames: ScenarioDefinition = {
     { kind: 'moveInvestigators', to: codes.yourFriendsRoom },
     { kind: 'buildEncounterDeck', sets: Object.values(SPREADING_FLAMES_SETS) },
   ],
-  modifiers: { tokenValues: { skull: actNumber } },
   resolutions: spreadingFlamesResolutions,
 };

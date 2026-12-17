@@ -1,35 +1,27 @@
 import {
-  cardStats,
-  enemiesAt,
+  eachEnemy,
   mapId,
   cardCode,
   scenarioId,
   trait,
+  yourLocation,
+  type CountedToken,
   type ScenarioDefinition,
-  type TokenValue,
 } from '@arkham/engine';
+import { referenceCard } from '../reference_card';
 import { GATHERING_CODES, GATHERING_SETS } from './cards';
 import { theGatheringResolutions } from './resolutions';
 
 const codes = GATHERING_CODES;
 const sets = GATHERING_SETS;
 
-/** Translation key prefix for The Gathering's reference card effects. */
-const reference = 'scenario.theGathering.reference';
-
 /**
- * The skull token on Easy/Standard: -X, where X is the number of Ghoul
- * enemies at the testing investigator's location (engaged ones included,
- * since they are at that location too). The printed -2 of Hard/Expert comes
- * from `reference` and takes precedence.
+ * The skull token on Easy/Standard: -X, where X is the number of Ghoul enemies at the testing
+ * investigator's location (engaged ones included, since they are at that location too).
  */
-const ghoulsAtYourLocation: TokenValue = (ctx, state, test) => {
-  if (test.locationId === undefined) return 0;
-  const ghouls = enemiesAt(ctx, state, test.locationId).filter((enemy) =>
-    cardStats(ctx.cards, enemy.code).traits.includes(trait('Ghoul')),
-  );
-  // Subtracting from 0 rather than negating keeps "no Ghouls" a plain 0, not -0, in the trace.
-  return 0 - ghouls.length;
+const ghoulsAtYourLocation: CountedToken = {
+  kind: 'minusX',
+  x: { kind: 'count', of: eachEnemy({ trait: trait('Ghoul'), at: yourLocation() }) },
 };
 
 /**
@@ -70,18 +62,10 @@ export const theGathering: ScenarioDefinition = {
     ],
   },
   referenceCode: cardCode('01104'),
-  reference: {
-    easyStandard: {
-      skull: { effectKey: `${reference}.easyStandard.skull` },
-      cultist: { modifier: -1, effectKey: `${reference}.easyStandard.cultist` },
-      tablet: { modifier: -2, effectKey: `${reference}.easyStandard.tablet` },
-    },
-    hardExpert: {
-      skull: { modifier: -2, effectKey: `${reference}.hardExpert.skull` },
-      cultist: { effectKey: `${reference}.hardExpert.cultist` },
-      tablet: { modifier: -4, effectKey: `${reference}.hardExpert.tablet` },
-    },
-  },
+  reference: referenceCard('theGathering', {
+    easyStandard: { skull: ghoulsAtYourLocation, cultist: -1, tablet: -2 },
+    hardExpert: { skull: -2, cultist: null, tablet: -4 },
+  }),
   agendaDeck: [codes.whatsGoingOn, codes.riseOfTheGhouls, codes.theyreGettingOut],
   actDeck: [codes.trapped, codes.theBarrier, codes.whatHaveYouDone],
   setup: [
@@ -105,6 +89,5 @@ export const theGathering: ScenarioDefinition = {
     { kind: 'moveInvestigators', to: codes.study },
     { kind: 'buildEncounterDeck', sets: Object.values(sets) },
   ],
-  modifiers: { tokenValues: { skull: ghoulsAtYourLocation } },
   resolutions: theGatheringResolutions,
 };

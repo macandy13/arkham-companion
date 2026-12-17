@@ -716,8 +716,7 @@ describe('Queen of Ash card abilities', () => {
         .start();
 
       const { state } = runFrom(context, started, [
-        // ArkhamDB spells the card's name "Langour".
-        aliceDraws('Langour'),
+        aliceDraws('Languor'),
         resolveRevelation('languor'),
       ]);
 
