@@ -4,7 +4,7 @@ import { resolveValue, type EngineContext } from './cards';
 import { describeDecision } from './describe_decision';
 import { agendaThreshold, doomInPlay } from './doom';
 import type { InstanceId, InvestigatorId, MapId } from './ids';
-import { cardsIn, cardsInZone, currentCard } from './lookup';
+import { printableCardName, cardsIn, cardsInZone, currentCard } from './lookup';
 import { mapLocations } from './map';
 import { PHASE_STEP_TITLES } from './phases';
 import type { CardInstance, Decision, GameState, Investigator, PhaseStep } from './state';
@@ -82,7 +82,7 @@ function agendaLine(ctx: EngineContext, state: GameState): string {
   if (!agenda) return 'Agenda: none';
   const threshold = agendaThreshold(ctx, state, agenda);
   const of = threshold === undefined ? '' : `/${threshold}`;
-  return `Agenda: ${nameOf(ctx, agenda)} – doom ${doomInPlay(state)}${of}`;
+  return `Agenda: ${printableCardName(ctx, state, agenda.id)} – doom ${doomInPlay(state)}${of}`;
 }
 
 function actLine(ctx: EngineContext, state: GameState): string {
@@ -101,7 +101,7 @@ function actLine(ctx: EngineContext, state: GameState): string {
     clues === undefined
       ? 'no clue requirement'
       : `needs ${resolveValue(clues, state.meta.playerCount)} clues${where}`;
-  return `Act: ${nameOf(ctx, act)} – ${requirement}`;
+  return `Act: ${printableCardName(ctx, state, act.id)} – ${requirement}`;
 }
 
 /**
@@ -118,7 +118,7 @@ function beneathLines(
   if (beneath.length === 0) return [];
   const facedown = beneath.filter((card) => !card.faceUp).length;
   const shown = [
-    ...beneath.filter((card) => card.faceUp).map((card) => nameOf(ctx, card)),
+    ...beneath.filter((card) => card.faceUp).map((card) => printableCardName(ctx, state, card.id)),
     ...(facedown > 0 ? [`${facedown} facedown`] : []),
   ];
   return [`${indent}beneath: ${shown.join(', ')}`];
@@ -149,14 +149,16 @@ function locationLines(ctx: EngineContext, state: GameState, locationId: Instanc
   ];
   const attached = cardsIn(state, { kind: 'attachedTo', hostId: locationId });
   return [
-    `  ${labelOf(ctx, location)} – ${revealed}`,
+    `  ${labelOf(ctx, state, location)} – ${revealed}`,
     ...(present.length > 0 ? [`    investigators: ${present.map((i) => i.name).join(', ')}`] : []),
     ...enemies.map((card) => `    ${cardAtLocationLine(ctx, state, card)}`),
     ...(attached.length > 0
-      ? [`    attached: ${attached.map((card) => nameOf(ctx, card)).join(', ')}`]
+      ? [
+          `    attached: ${attached.map((card) => printableCardName(ctx, state, card.id)).join(', ')}`,
+        ]
       : []),
     ...beneathLines(ctx, state, locationId, '    '),
-    `    connects to: ${listOrNone(neighbours(ctx, state, locationId).map((id) => nameOfId(ctx, state, id)))}`,
+    `    connects to: ${listOrNone(neighbours(ctx, state, locationId).map((id) => printableCardName(ctx, state, id)))}`,
   ];
 }
 
@@ -178,8 +180,8 @@ function cardAtLocationLine(ctx: EngineContext, state: GameState, card: CardInst
         : []),
   ];
   return details.length === 0
-    ? labelOf(ctx, card)
-    : `${labelOf(ctx, card)} – ${details.join(', ')}`;
+    ? labelOf(ctx, state, card)
+    : `${labelOf(ctx, state, card)} – ${details.join(', ')}`;
 }
 
 function investigatorLine(
@@ -190,7 +192,7 @@ function investigatorLine(
   const where =
     investigator.locationId === undefined
       ? 'nowhere'
-      : nameOfId(ctx, state, investigator.locationId);
+      : printableCardName(ctx, state, investigator.locationId);
   const status = investigator.status === 'active' ? '' : ` (${investigator.status})`;
   const threatArea = namesIn(ctx, state, { kind: 'threatArea', investigatorId: investigator.id });
   return (
@@ -253,18 +255,8 @@ function suggestionLines({ suggestion }: Decision): string[] {
   ];
 }
 
-// A card without a definition is shown by its code, so a broken card db still prints.
-function nameOf(ctx: EngineContext, card: CardInstance): string {
-  return ctx.cards.get(card.code)?.name ?? card.code;
-}
-
-function labelOf(ctx: EngineContext, card: CardInstance): string {
-  return `${nameOf(ctx, card)} [${card.id}]`;
-}
-
-function nameOfId(ctx: EngineContext, state: GameState, id: InstanceId): string {
-  const card = state.cards[id];
-  return card ? nameOf(ctx, card) : id;
+function labelOf(ctx: EngineContext, state: GameState, card: CardInstance): string {
+  return `${printableCardName(ctx, state, card.id)} [${card.id}]`;
 }
 
 function investigatorName(state: GameState, id: InvestigatorId): string {
@@ -272,7 +264,7 @@ function investigatorName(state: GameState, id: InvestigatorId): string {
 }
 
 function namesIn(ctx: EngineContext, state: GameState, zone: Zone): string[] {
-  return cardsIn(state, zone).map((card) => nameOf(ctx, card));
+  return cardsIn(state, zone).map((card) => printableCardName(ctx, state, card.id));
 }
 
 /** One line per scenario deck that has cards ("Cultist deck: 5 cards"); not their order, which is hidden. */

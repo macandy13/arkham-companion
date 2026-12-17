@@ -254,7 +254,7 @@ describe('proposeResolution', () => {
 
   it('awards each investigator the victory points plus the bonus', () => {
     const resolutions: ScenarioResolutions = {
-      byId: { [r1]: [{ kind: 'awardXp', to: 'each', bonus: 2, victoryDisplay: true }] },
+      byId: { [r1]: [{ kind: 'awardXp', to: 'each', amount: 2, victoryDisplay: true }] },
       none: [],
     };
     const { context, state } = table
@@ -277,7 +277,7 @@ describe('proposeResolution', () => {
 
   it('proposes no experience when there is nothing to earn', () => {
     const resolutions: ScenarioResolutions = {
-      byId: { [r1]: [{ kind: 'awardXp', to: 'each', bonus: 0, victoryDisplay: true }] },
+      byId: { [r1]: [{ kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true }] },
       none: [],
     };
     const { context, state } = table.start();
@@ -296,7 +296,7 @@ describe('proposeResolution', () => {
       byId: {
         [r1]: [
           { kind: 'markDevoured', to: 'lead' },
-          { kind: 'awardXp', to: 'each', bonus: 2, victoryDisplay: false },
+          { kind: 'awardXp', to: 'each', amount: 2 },
         ],
       },
       none: [],
@@ -445,7 +445,7 @@ describe('proposeResolution', () => {
       byId: {
         [r1]: [
           { kind: 'addTrauma', to: 'each', trauma: 'mental', amount: 2 },
-          { kind: 'awardXp', to: 'each', bonus: 5, victoryDisplay: false },
+          { kind: 'awardXp', to: 'each', amount: 5 },
         ],
       },
       none: [],
@@ -511,7 +511,7 @@ describe('proposeResolution', () => {
 
   it('adds 1 physical trauma for a defeat by damage after the resolution steps', () => {
     const resolutions: ScenarioResolutions = {
-      byId: { [r1]: [{ kind: 'awardXp', to: 'lead', bonus: 1, victoryDisplay: false }] },
+      byId: { [r1]: [{ kind: 'awardXp', to: 'lead', amount: 1 }] },
       none: [],
     };
     const { context, state } = table.start();
@@ -803,6 +803,76 @@ describe('proposeResolution with steps that read the game', () => {
     },
   );
 
+  it.each([
+    [
+      'the log says the house still stands',
+      { kind: 'story', story: { kind: 'flag', key: 'houseStillStanding', value: true } },
+      true,
+    ],
+    [
+      'the log names 1 cultist who got away',
+      { kind: 'story', story: { kind: 'atLeastNames', key: 'cultistsWhoGotAway', count: 1 } },
+      false,
+    ],
+  ] satisfies [string, AbilityCondition, boolean][])(
+    'reads the campaign log: takes the "then" steps only when %s',
+    (_, condition, holds) => {
+      const houseStanding = makeCampaignLog({
+        investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
+        story: { houseStillStanding: { kind: 'flag', value: true } },
+      });
+      const { context, state } = table.withCampaign(houseStanding).start();
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, state, endWith(r1)),
+        {
+          byId: { [r1]: [{ kind: 'when', condition, then: [flagGhoulPriestDead] }] },
+          none: [],
+        },
+      );
+
+      expect(proposal).toEqual(
+        holds
+          ? [
+              {
+                kind: 'command',
+                command: {
+                  type: 'RecordStory',
+                  key: 'ghoulPriestStillAlive',
+                  value: { kind: 'flag', value: false },
+                },
+              },
+            ]
+          : [],
+      );
+    },
+  );
+
+  it('reads a standalone game as an empty campaign log', () => {
+    const { context, state } = table.start();
+
+    const proposal = campaign.proposeResolution(context, stateAfter(context, state, endWith(r1)), {
+      byId: {
+        [r1]: [
+          {
+            kind: 'when',
+            condition: {
+              kind: 'story',
+              story: { kind: 'flag', key: 'houseStillStanding', value: false },
+            },
+            then: [{ kind: 'addChaosToken', token: 'cultist' }],
+          },
+        ],
+      },
+      none: [],
+    });
+
+    expect(proposal).toEqual([
+      { kind: 'command', command: { type: 'AddChaosToken', token: 'cultist' } },
+    ]);
+  });
+
   it('finds no candidate for a picked reference, which only a window picks from', () => {
     const { context, state } = masksTable
       .withLocation(instanceId('cellar'), blankLocation('cellar'), { revealed: true, clues: 2 })
@@ -966,8 +1036,7 @@ describe('proposeResolution with steps that read the cards beneath the act', () 
           {
             kind: 'awardXp',
             to: 'each',
-            bonus: 0,
-            victoryDisplay: false,
+            amount: 0,
             perCardIn: eachInZone(beneathTheAct),
           },
         ],
@@ -1010,8 +1079,7 @@ describe('proposeResolution with steps that read the cards beneath the act', () 
     const proposal = proposalFor({
       kind: 'awardXp',
       to: 'each',
-      bonus: 1,
-      victoryDisplay: false,
+      amount: 1,
       perCardIn: eachInZone(beneathTheAct),
     });
 

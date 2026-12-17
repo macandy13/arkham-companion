@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { scenarioId, cardName, investigatorCode, type CardName } from '@arkham/engine';
-import { theGathering } from '@arkham/scenarios';
+import {
+  campaign,
+  campaignId,
+  scenarioId,
+  cardName,
+  investigatorCode,
+  type CardName,
+} from '@arkham/engine';
+import { daisyWalker, nightOfTheZealot, rolandBanks, theGathering } from '@arkham/scenarios';
 import { range, sum } from '@arkham/util';
 import {
   blankInvestigator,
@@ -175,6 +182,25 @@ describe('setting up a run', () => {
       sanity: 12,
       skills: { willpower: 4, intellect: 5, combat: 6, agility: 4 },
     });
+  });
+
+  it('sets up a campaign game from its log, with the difficulty and trauma it records', () => {
+    const { cards } = scenarioContext(run);
+    const { log } = campaign.executeCommands({ cards }, campaign.createEmptyLog(), [
+      campaign.compileStart(nightOfTheZealot, {
+        campaignId: campaignId('hard_campaign'),
+        difficulty: 'hard',
+        investigators: [daisyWalker.code, rolandBanks.code],
+      }),
+      { type: 'AddTrauma', code: rolandBanks.code, kind: 'physical', amount: 1 },
+    ]);
+    const table = setUpTable({ ...run, campaign: log });
+
+    expect(table.board.reference?.difficulty).toBe('hard');
+    expect(table.board.investigators.map(({ name, damage }) => ({ name, damage }))).toEqual([
+      { name: 'Daisy Walker', damage: 0 },
+      { name: 'Roland Banks', damage: 1 },
+    ]);
   });
 
   it('fails for a scenario the tester does not know', () => {

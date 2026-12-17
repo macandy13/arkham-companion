@@ -1,0 +1,298 @@
+import { assertNever } from '@arkham/util';
+import type { AbilityCondition, RepeatedRef } from '../abilities';
+import type { CardCode, InvestigatorCode } from '../ids';
+import type { ChaosToken } from '../state';
+import type { CampaignCommand } from './campaign_commands';
+import type { CampaignResult, LogCondition, StoryValue, TraumaKind } from './campaign_log';
+
+/**
+ * What a campaign step reads: the `game` that just ended (a resolution) or the campaign `log`
+ * alone (an interlude, played between two scenarios). The steps are the same language either
+ * way; only what names investigators, what conditions may ask and what counts a table differ.
+ */
+export type StepSource = 'game' | 'log';
+
+/**
+ * Whose campaign log entry a step changes. In a resolution:
+ * - `each`: every investigator who played the scenario, defeated and resigned ones included;
+ * - `lead`: the lead investigator at the scenario's end;
+ * - `notResigned`: everyone who did not resign (The Gathering's R3: "each investigator who has
+ *   not resigned is killed");
+ * - `resigned`: everyone who resigned, the ones R3 leaves alive.
+ *
+ * An interlude has no game to read a lead or a resignation from, so it names only `each`, the
+ * living team.
+ */
+export type StepTarget<S extends StepSource = 'game'> = S extends 'game'
+  ? 'each' | 'lead' | 'notResigned' | 'resigned'
+  : 'each';
+
+/**
+ * What a `when` step asks: the table and the game's copy of the log in a resolution
+ * (`AbilityCondition`), the log and the team's size in an interlude (`LogCondition`).
+ */
+type StepCondition<S extends StepSource> = S extends 'game' ? AbilityCondition : LogCondition;
+
+/**
+ * One step of a resolution (`S` = `game`) or an interlude (`S` = `log`) as the campaign guide
+ * prints it, as data on the scenario or campaign definition. `proposeSteps` turns the steps into
+ * campaign commands for the players to confirm; only story keys, card codes and token names are
+ * entered, never the guide's text. An investigator step changes the entry of each investigator
+ * `to` names, or with `choose` of one of them the players pick ("choose an investigator to earn
+ * …"), offered as a choice.
+ */
+export type CampaignStep<S extends StepSource> =
+  | { readonly kind: 'record'; readonly key: string; readonly value: StoryValue }
+  /**
+   * The players record one of `values` as `key`, as something at the table decides (Smoke and
+   * Mirrors: "draw one of them at random. If it is the harbinger…"): offered as a choice, the
+   * first value picked until they change it.
+   */
+  | { readonly kind: 'recordChoice'; readonly key: string; readonly values: readonly StoryValue[] }
+  | { readonly kind: 'addChaosToken'; readonly token: ChaosToken }
+  | { readonly kind: 'removeChaosToken'; readonly token: ChaosToken }
+  /**
+   * Experience: `amount`, plus what a resolution's table adds: with `victoryDisplay`, the
+   * scenario's victory points ("experience equal to the Victory X value of each card in the
+   * victory display"), and 1 for each card `perCardIn` names ("1 bonus experience for each enemy
+   * beneath the act").
+   */
+  | {
+      readonly kind: 'awardXp';
+      readonly to: StepTarget<S>;
+      readonly amount: number;
+      readonly choose?: true;
+      readonly victoryDisplay?: GameOnly<S, boolean>;
+      readonly perCardIn?: GameOnly<S, RepeatedRef>;
+    }
+  | {
+      readonly kind: 'addTrauma';
+      readonly to: StepTarget<S>;
+      readonly trauma: TraumaKind;
+      readonly amount: number;
+      readonly choose?: true;
+    }
+  /** "… earns the Lita Chantler card". */
+  | {
+      readonly kind: 'earnCard';
+      readonly to: StepTarget<S>;
+      readonly card: CardCode;
+      readonly choose?: true;
+    }
+  | { readonly kind: 'markKilled'; readonly to: StepTarget<S> }
+  | { readonly kind: 'markInsane'; readonly to: StepTarget<S> }
+  /** "… is devoured" (2026 Core Set): out of the campaign like a killed investigator. */
+  | { readonly kind: 'markDevoured'; readonly to: StepTarget<S> }
+  /** "The investigators win!": the campaign ends with `result` (`EndCampaign`). */
+  | { readonly kind: 'endCampaign'; readonly result: CampaignResult }
+  /**
+   * A step about the players' own cards, which the app doesn't track (earning a story asset,
+   * upgrading decks): shown for the players to do by hand. `textKey` is the translation key of
+   * what to do.
+   */
+  | { readonly kind: 'byHand'; readonly textKey: string }
+  /**
+   * `then` when `condition` holds, else `otherwise`. A resolution reads it on the ended game's
+   * table outside any timing window, so it names cards by where they are (`eachInZone`,
+   * `eachInPlay`, `onlyCopy`), or in the game's copy of the log (`story`); an interlude reads the
+   * log and counts every seat of the team (`players`), as setup's `WhenStep` does.
+   */
+  | {
+      readonly kind: 'when';
+      readonly condition: StepCondition<S>;
+      readonly then: readonly CampaignStep<S>[];
+      readonly otherwise?: readonly CampaignStep<S>[];
+    }
+  /**
+   * Writes the printed names of the `names` cards whose condition holds as the list record `key`,
+   * as in "record the name of each unique Cultist enemy in the victory display under 'Cultists We
+   * Interrogated'". Records nothing when no condition holds. Only a resolution has cards to name.
+   */
+  | {
+      readonly kind: 'recordNames';
+      readonly key: string;
+      readonly names: readonly {
+        readonly code: CardCode;
+        readonly when: GameOnly<S, StepCondition<S>>;
+      }[];
+    }
+  /**
+   * "The investigators must decide (choose one)": the steps of the option the players pick.
+   * `questionKey` and each `labelKey` are translation keys naming the choice, not its text. Only
+   * an interlude asks: a resolution's proposal has no questions yet.
+   */
+  | {
+      readonly kind: 'decide';
+      readonly questionKey: LogOnly<S, string>;
+      readonly options: readonly {
+        readonly labelKey: string;
+        readonly steps: readonly CampaignStep<S>[];
+      }[];
+    };
+
+/** `T` in a resolution's steps, `never` (no such step) in an interlude's. */
+type GameOnly<S extends StepSource, T> = S extends 'game' ? T : never;
+
+/** `T` in an interlude's steps, `never` (no such step) in a resolution's. */
+type LogOnly<S extends StepSource, T> = S extends 'log' ? T : never;
+
+/**
+ * One change `proposeSteps` proposes: a campaign command, a choice of one command among
+ * `options` (the trauma of a defeat by damage and horror at once), or a step the players do by
+ * hand. The players confirm or edit the list, picking an option for each choice, before the
+ * commands go to `handleCommand`.
+ */
+export type ProposedChange =
+  | { readonly kind: 'command'; readonly command: CampaignCommand }
+  | { readonly kind: 'choice'; readonly options: readonly CampaignCommand[] }
+  | { readonly kind: 'byHand'; readonly textKey: string };
+
+/** A `decide` step the players have not answered yet, as `proposeSteps` asks it. */
+export interface StepQuestion {
+  readonly questionKey: string;
+  /** The options' `labelKey`s; the answer is an index into them. */
+  readonly options: readonly string[];
+}
+
+/**
+ * What the steps propose for the answers given so far: the next question while a `decide`
+ * step is unanswered, else the changes to confirm.
+ */
+export type StepProposal =
+  | { readonly kind: 'question'; readonly question: StepQuestion }
+  | { readonly kind: 'changes'; readonly changes: readonly ProposedChange[] };
+
+/**
+ * What the steps read, from the ended game (`proposeResolution`) or the log
+ * (`proposeInterlude`): whether a condition holds, whom a target names, what a table adds to an
+ * experience award and the printed name of a card.
+ */
+export interface StepReader<S extends StepSource> {
+  holds(condition: StepCondition<S>): boolean;
+  targets(to: StepTarget<S>): readonly InvestigatorCode[];
+  tableXp(step: Extract<CampaignStep<S>, { kind: 'awardXp' }>): number;
+  cardName(code: CardCode): string;
+}
+
+/**
+ * The changes `steps` propose as `reader` reads them. `answers` are the players' picks for the
+ * `decide` steps, in the order the guide asks them: a later question may depend on an earlier
+ * answer, so the proposal stops at the first `decide` step without a valid answer and asks it.
+ */
+export function proposeSteps<S extends StepSource>(
+  reader: StepReader<S>,
+  steps: readonly CampaignStep<S>[],
+  answers: readonly number[] = [],
+): StepProposal {
+  const changes: ProposedChange[] = [];
+  let answered = 0;
+
+  // Returns the question that stops the walk, if any.
+  function walk(list: readonly CampaignStep<S>[]): StepQuestion | undefined {
+    for (const step of list) {
+      const question = walkStep(step);
+      if (question) return question;
+    }
+    return undefined;
+  }
+
+  function walkStep(step: CampaignStep<S>): StepQuestion | undefined {
+    switch (step.kind) {
+      case 'when':
+        return walk(reader.holds(step.condition) ? step.then : (step.otherwise ?? []));
+      case 'decide': {
+        const option = step.options[answers[answered] ?? -1];
+        if (option === undefined)
+          return {
+            questionKey: step.questionKey,
+            options: step.options.map((each) => each.labelKey),
+          };
+        answered += 1;
+        return walk(option.steps);
+      }
+      default:
+        changes.push(...proposeStep(reader, step));
+        return undefined;
+    }
+  }
+
+  const question = walk(steps);
+  return question ? { kind: 'question', question } : { kind: 'changes', changes };
+}
+
+function proposeStep<S extends StepSource>(
+  reader: StepReader<S>,
+  step: Exclude<CampaignStep<S>, { kind: 'when' | 'decide' }>,
+): ProposedChange[] {
+  switch (step.kind) {
+    case 'record':
+      return [command({ type: 'RecordStory', key: step.key, value: step.value })];
+    case 'recordChoice':
+      return [
+        {
+          kind: 'choice',
+          options: step.values.map((value) => ({ type: 'RecordStory', key: step.key, value })),
+        },
+      ];
+    case 'addChaosToken':
+      return [command({ type: 'AddChaosToken', token: step.token })];
+    case 'removeChaosToken':
+      return [command({ type: 'RemoveChaosToken', token: step.token })];
+    case 'awardXp': {
+      const amount = step.amount + reader.tableXp(step);
+      // `AwardXp` takes only positive amounts; earning nothing is no change to confirm.
+      if (amount <= 0) return [];
+      return changesPerTarget(reader, step, (code) => ({ type: 'AwardXp', code, amount }));
+    }
+    case 'addTrauma':
+      return changesPerTarget(reader, step, (code) => ({
+        type: 'AddTrauma',
+        code,
+        kind: step.trauma,
+        amount: step.amount,
+      }));
+    case 'earnCard':
+      return changesPerTarget(reader, step, (code) => ({
+        type: 'EarnCard',
+        code,
+        card: step.card,
+      }));
+    // A mark names its investigators outright: a choice of whom to eliminate would leave the
+    // later steps unable to tell who is gone (`withoutChangesForEliminated`).
+    case 'markKilled':
+      return changesPerTarget(reader, { to: step.to }, (code) => ({ type: 'MarkKilled', code }));
+    case 'markInsane':
+      return changesPerTarget(reader, { to: step.to }, (code) => ({ type: 'MarkInsane', code }));
+    case 'markDevoured':
+      return changesPerTarget(reader, { to: step.to }, (code) => ({ type: 'MarkDevoured', code }));
+    case 'endCampaign':
+      return [command({ type: 'EndCampaign', result: step.result })];
+    case 'byHand':
+      return [{ kind: 'byHand', textKey: step.textKey }];
+    case 'recordNames': {
+      const entries = step.names
+        .filter(({ when }) => reader.holds(when))
+        .map(({ code }) => reader.cardName(code));
+      if (entries.length === 0) return [];
+      return [command({ type: 'RecordStory', key: step.key, value: { kind: 'list', entries } })];
+    }
+    default:
+      return assertNever(step);
+  }
+}
+
+/** The step's command for each investigator it names, or a choice of one with `choose`. */
+function changesPerTarget<S extends StepSource>(
+  reader: StepReader<S>,
+  step: { readonly to: StepTarget<S>; readonly choose?: true },
+  commandFor: (code: InvestigatorCode) => CampaignCommand,
+): ProposedChange[] {
+  const commands = reader.targets(step.to).map(commandFor);
+  if (!step.choose) return commands.map(command);
+  return commands.length > 0 ? [{ kind: 'choice', options: commands }] : [];
+}
+
+/** `campaignCommand` as a proposed change, for a resolution or an interlude. */
+export function command(campaignCommand: CampaignCommand): ProposedChange {
+  return { kind: 'command', command: campaignCommand };
+}

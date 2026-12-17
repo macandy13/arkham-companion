@@ -1,0 +1,55 @@
+import type { CampaignDefinition, CardDb, ScenarioDefinition } from '@arkham/engine';
+import { brethrenOfAsh } from './brethren_of_ash/campaign';
+import { nightOfTheZealot } from './night_of_the_zealot/campaign';
+import { queenOfAshCards } from './queen_of_ash/cards';
+import { queenOfAsh } from './queen_of_ash/scenario';
+import { smokeAndMirrorsCards } from './smoke_and_mirrors/cards';
+import { smokeAndMirrors } from './smoke_and_mirrors/scenario';
+import { spreadingFlamesCards } from './spreading_flames/cards';
+import { spreadingFlames } from './spreading_flames/scenario';
+import { theDevourerBelowCards } from './the_devourer_below/cards';
+import { theDevourerBelow } from './the_devourer_below/scenario';
+import { theGatheringCards } from './the_gathering/cards';
+import { theGathering } from './the_gathering/scenario';
+import { theMidnightMasksCards } from './the_midnight_masks/cards';
+import { theMidnightMasks } from './the_midnight_masks/scenario';
+
+/**
+ * A scenario the app plays: its definition, the encounter cards the engine needs to run it, and
+ * the stem of its translation keys (the app names it `scenarios.<textKey>`). Every list of
+ * scenarios (the web app's catalog, the play tester, the setup tests) maps over `SCENARIOS`, so
+ * a new scenario is one entry here.
+ */
+export interface PlayableScenario {
+  readonly definition: ScenarioDefinition;
+  readonly cards: CardDb;
+  readonly textKey: string;
+}
+
+/**
+ * A campaign the app plays: its definition, the stem of its translation keys (`campaigns.<textKey>`
+ * names it, `story.<textKey>` holds its log's words) and the ArkhamDB packs that contain it
+ * (`PackDef.code`), which the settings offer for the collection.
+ */
+export interface PlayableCampaign {
+  readonly definition: CampaignDefinition;
+  readonly textKey: string;
+  readonly packCodes: readonly string[];
+}
+
+/** Every playable scenario, in campaign order. */
+export const SCENARIOS: readonly PlayableScenario[] = [
+  { definition: theGathering, cards: theGatheringCards, textKey: 'theGathering' },
+  { definition: theMidnightMasks, cards: theMidnightMasksCards, textKey: 'theMidnightMasks' },
+  { definition: theDevourerBelow, cards: theDevourerBelowCards, textKey: 'theDevourerBelow' },
+  { definition: spreadingFlames, cards: spreadingFlamesCards, textKey: 'spreadingFlames' },
+  { definition: smokeAndMirrors, cards: smokeAndMirrorsCards, textKey: 'smokeAndMirrors' },
+  { definition: queenOfAsh, cards: queenOfAshCards, textKey: 'queenOfAsh' },
+];
+
+/** Every playable campaign, in play order. */
+export const CAMPAIGNS: readonly PlayableCampaign[] = [
+  // The Revised Core Set reprints the Core Set with the same campaign.
+  { definition: nightOfTheZealot, textKey: 'nightOfTheZealot', packCodes: ['core', 'rcore'] },
+  { definition: brethrenOfAsh, textKey: 'brethrenOfAsh', packCodes: ['core_2026'] },
+];

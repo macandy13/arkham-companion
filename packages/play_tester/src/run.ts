@@ -16,26 +16,16 @@ import {
   type InvestigatorCard,
   type RngState,
   type ScenarioContext,
+  type CampaignLog,
   type ScenarioId,
+  type SetupOptions,
   type SkillName,
   type SkillValues,
-  type StandaloneSetupOptions,
 } from '@arkham/engine';
 import {
   daisyWalker,
-  queenOfAsh,
-  queenOfAshCards,
   rolandBanks,
-  smokeAndMirrors,
-  smokeAndMirrorsCards,
-  spreadingFlames,
-  spreadingFlamesCards,
-  theDevourerBelow,
-  theDevourerBelowCards,
-  theGathering,
-  theGatheringCards,
-  theMidnightMasks,
-  theMidnightMasksCards,
+  SCENARIOS,
   wendyAdams,
   zealotInvestigatorCards,
 } from '@arkham/scenarios';
@@ -80,24 +70,26 @@ export interface Run {
   readonly gameSeed: number;
   readonly style: PlayStyle;
   readonly botSeed: number;
+  /**
+   * The campaign log a campaign game starts from (`playCampaign`), whose difficulty, chaos bag,
+   * trauma and story records its setup reads; absent for a standalone game. Kept on the run, so
+   * a record of a failing campaign game replays on its own.
+   */
+  readonly campaign?: CampaignLog;
 }
 
 /**
- * The scenarios the tester plays, each with the context its table runs in. Only the real ones
- * (product.md "Continuous play tester"): a finding then always happens in a game someone could
- * play.
+ * The scenarios the tester plays, each with the context its table runs in: every playable one
+ * (`SCENARIOS`), and only those (product.md "Continuous play tester"), so a finding always happens
+ * in a game someone could play.
  */
-const SCENARIOS: readonly ScenarioContext[] = [
-  { cards: cardDbWith(theGatheringCards, zealotInvestigatorCards), scenario: theGathering },
-  { cards: cardDbWith(theMidnightMasksCards, zealotInvestigatorCards), scenario: theMidnightMasks },
-  { cards: cardDbWith(theDevourerBelowCards, zealotInvestigatorCards), scenario: theDevourerBelow },
-  { cards: cardDbWith(spreadingFlamesCards, zealotInvestigatorCards), scenario: spreadingFlames },
-  { cards: cardDbWith(smokeAndMirrorsCards, zealotInvestigatorCards), scenario: smokeAndMirrors },
-  { cards: cardDbWith(queenOfAshCards, zealotInvestigatorCards), scenario: queenOfAsh },
-];
+const SCENARIO_CONTEXTS: readonly ScenarioContext[] = SCENARIOS.map(({ definition, cards }) => ({
+  cards: cardDbWith(cards, zealotInvestigatorCards),
+  scenario: definition,
+}));
 
 /** The real investigators a run seats, all of them in every scenario's card data. */
-const INVESTIGATORS: readonly InvestigatorCard[] = [rolandBanks, daisyWalker, wendyAdams];
+export const INVESTIGATORS: readonly InvestigatorCard[] = [rolandBanks, daisyWalker, wendyAdams];
 
 /**
  * The combat an investigator needs to count as the group's fighter (Roland Banks' 4). Every
@@ -157,7 +149,7 @@ function boosted(card: InvestigatorCard): InvestigatorCard {
  * blank ones added and every one `boosted`; fails for a scenario the tester does not know.
  */
 export function scenarioContext(run: Run): ScenarioContext {
-  const ctx = SCENARIOS.find(({ scenario }) => scenario.id === run.scenario);
+  const ctx = SCENARIO_CONTEXTS.find(({ scenario }) => scenario.id === run.scenario);
   if (!ctx) throw new Error(`the play tester knows no scenario ${run.scenario}`);
   const seated = run.seats.map((name) => boosted(seatedInvestigator(name, run.blanks)));
   return { ...ctx, cards: cardDbWith(ctx.cards, seated.map(investigatorCardStats)) };
@@ -169,18 +161,18 @@ export function setUpTable(run: Run): PlayTable {
 }
 
 /**
- * How `run`'s scenario is set up: its seats, difficulty and game seed. The web replay starts a
- * saved game with them (`startGame`), so it plays the same game as `setUpTable`.
+ * How `run`'s scenario is set up: its seats and game seed, and its difficulty or, in a campaign
+ * game, the log it starts from. The web replay starts a saved game with them (`startGame`), so it
+ * plays the same game as `setUpTable`.
  */
-export function setupOptions(run: Run): StandaloneSetupOptions {
-  return {
-    seed: run.gameSeed,
-    difficulty: run.difficulty,
-    investigators: run.seats.map((name) => {
-      const card = seatedInvestigator(name, run.blanks);
-      return { id: investigatorId(card.code), code: card.code };
-    }),
-  };
+export function setupOptions(run: Run): SetupOptions {
+  const investigators = run.seats.map((name) => {
+    const card = seatedInvestigator(name, run.blanks);
+    return { id: investigatorId(card.code), code: card.code };
+  });
+  return run.campaign
+    ? { seed: run.gameSeed, campaign: run.campaign, investigators }
+    : { seed: run.gameSeed, difficulty: run.difficulty, investigators };
 }
 
 /**
@@ -218,11 +210,8 @@ export function runsFrom(
       blanks.push(blank);
       return cardName(blank.name);
     };
-    const scenario = random.pick(SCENARIOS).scenario.id;
-    const difficulty =
-      DIFFICULTIES[
-        random.pickWeighted(DIFFICULTIES.map((difficulty) => DIFFICULTY_SHARES[difficulty]))
-      ]!;
+    const scenario = random.pick(SCENARIO_CONTEXTS).scenario.id;
+    const difficulty = pickDifficulty(random);
     const seats = withFighter(Array.from({ length: 1 + random.below(MAX_SEATS) }, seat), blanks);
     return {
       scenario,
@@ -230,10 +219,22 @@ export function runsFrom(
       seats,
       blanks,
       gameSeed: random.u32(),
-      style: styles[random.pickWeighted(styles.map((style) => PLAY_STYLES[style].share))]!,
+      style: pickStyle(styles, random),
       botSeed: random.u32(),
     };
   });
+}
+
+/** A difficulty drawn by its share of a night's mix (`DIFFICULTY_SHARES`). */
+export function pickDifficulty(random: SeededRandom): Difficulty {
+  return DIFFICULTIES[
+    random.pickWeighted(DIFFICULTIES.map((difficulty) => DIFFICULTY_SHARES[difficulty]))
+  ]!;
+}
+
+/** One of `styles`, drawn by its share of a night's mix (`PLAY_STYLES`). */
+export function pickStyle(styles: readonly PlayStyle[], random: SeededRandom): PlayStyle {
+  return styles[random.pickWeighted(styles.map((style) => PLAY_STYLES[style].share))]!;
 }
 
 /**
@@ -241,7 +242,7 @@ export function runsFrom(
  * seat given to Roland Banks, who is then still unseated. A blank investigator who loses the seat
  * leaves `blanks` too; as the last one drawn, the others keep their numbers.
  */
-function withFighter(seats: CardName[], blanks: InvestigatorCard[]): CardName[] {
+export function withFighter(seats: CardName[], blanks: InvestigatorCard[]): CardName[] {
   if (seats.some((name) => seatedInvestigator(name, blanks).skills.combat >= FIGHTER_COMBAT))
     return seats;
   const last = seats.at(-1)!;

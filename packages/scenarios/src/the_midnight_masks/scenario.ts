@@ -118,8 +118,11 @@ export const theMidnightMasks: ScenarioDefinition = {
   actDeck: [codes.uncoveringTheConspiracy],
   setup: [
     {
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: ZEALOT_STORY.houseStillStanding, value: true },
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: ZEALOT_STORY.houseStillStanding, value: true },
+      },
       then: [arkham(true), { kind: 'moveInvestigators', to: codes.yourHouse }],
       otherwise: [arkham(false), { kind: 'moveInvestigators', to: codes.rivertown }],
     },
@@ -137,8 +140,8 @@ export const theMidnightMasks: ScenarioDefinition = {
     { kind: 'shuffle', zone: scenarioDeck('cultist') },
     { kind: 'setAside', codes: [codes.theMaskedHunter] },
     {
-      kind: 'whenPlayers',
-      atLeast: 2,
+      kind: 'when',
+      condition: { kind: 'players', atLeast: 2 },
       then: [
         {
           kind: 'spawn',
@@ -149,20 +152,23 @@ export const theMidnightMasks: ScenarioDefinition = {
       ],
     },
     {
-      kind: 'whenPlayers',
-      atLeast: 3,
+      kind: 'when',
+      condition: { kind: 'players', atLeast: 3 },
       then: [
         { kind: 'spawn', code: codes.acolyte, at: codes.downtownFirstBank, tokens: acolyteDoom },
       ],
     },
     {
-      kind: 'whenPlayers',
-      atLeast: 4,
+      kind: 'when',
+      condition: { kind: 'players', atLeast: 4 },
       then: [{ kind: 'spawn', code: codes.acolyte, at: codes.graveyard, tokens: acolyteDoom }],
     },
     {
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: ZEALOT_STORY.ghoulPriestStillAlive, value: true },
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: ZEALOT_STORY.ghoulPriestStillAlive, value: true },
+      },
       then: [{ kind: 'shuffleIntoEncounterDeck', codes: [GATHERING_CODES.ghoulPriest] }],
     },
     {

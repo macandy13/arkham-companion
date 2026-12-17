@@ -57,6 +57,7 @@ import {
   defaultScope,
   inRange,
 } from './types';
+import { logConditionAnswer } from '../campaign/campaign_log';
 import type { OpenedWindow } from './windows';
 import { cluesHeldForObjective } from './objectives';
 import {
@@ -276,7 +277,7 @@ function afterTestEnds(
 
 /**
  * Whether `condition` holds in the window `opened` (see `AbilityCondition`). Without a window (a
- * resolution's question about the ended game, `gameHolds`) a reference to the window's card,
+ * resolution's question about the ended game, `proposeResolution`) a reference to the window's card,
  * investigator or location names nothing, and a picked reference has no candidates.
  */
 export function conditionHolds(
@@ -319,6 +320,8 @@ export function conditionHolds(
       return condition.conditions.some((each) => conditionHolds(ctx, state, each, opened));
     case 'not':
       return !conditionHolds(ctx, state, condition.condition, opened);
+    case 'story':
+      return logConditionAnswer(state.campaign?.story ?? {}, playerCount, condition);
     default:
       return assertNever(condition);
   }

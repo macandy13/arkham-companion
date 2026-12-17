@@ -1,12 +1,7 @@
 import { assertNever, withoutFirst } from '@arkham/util';
-import {
-  conditionHolds,
-  countOnTable,
-  type AbilityCondition,
-  type RepeatedRef,
-} from '../abilities';
+import { conditionHolds, countOnTable } from '../abilities';
 import { cardStats, type EngineContext } from '../cards';
-import type { CardCode, InvestigatorCode, ResolutionId } from '../ids';
+import type { InvestigatorCode, ResolutionId } from '../ids';
 import type { ChaosBagChange, ChaosToken, GameState, Investigator } from '../state';
 import { victoryPoints } from '../victory';
 import type { CampaignCommand } from './campaign_commands';
@@ -15,11 +10,17 @@ import {
   findCurrentScenarioId,
   findTraumaFate,
   type CampaignLog,
-  type CampaignResult,
   type ScenarioOutcome,
-  type StoryValue,
   type TraumaKind,
 } from './campaign_log';
+import {
+  command,
+  proposeSteps,
+  type CampaignStep,
+  type ProposedChange,
+  type StepReader,
+  type StepTarget,
+} from './campaign_step';
 import { CampaignCommandRejected } from './campaign_rejection';
 import {
   executeCommands,
@@ -27,99 +28,8 @@ import {
   type CampaignExecuteResult,
 } from './handle_campaign';
 
-/** Whose campaign log entry a resolution step changes, read from the game that just ended. */
-export type ResolutionTarget =
-  /** Every investigator who played the scenario, defeated and resigned ones included. */
-  | 'each'
-  /** The lead investigator at the scenario's end. */
-  | 'lead'
-  /** Everyone who did not resign, e.g. The Gathering's R3: "each investigator who has not resigned is killed". */
-  | 'notResigned'
-  /** Everyone who resigned, the ones R3 leaves alive. */
-  | 'resigned';
-
-/**
- * One step of a resolution as the campaign guide prints it, as data on the
- * `ScenarioDefinition`. `proposeResolution` turns the steps into campaign
- * commands for the players to confirm; only the story keys and token names
- * are entered, never the guide's text.
- */
-export type ResolutionStep =
-  | { readonly kind: 'record'; readonly key: string; readonly value: StoryValue }
-  /**
-   * The players record one of `values` as `key`, as something at the table decides (Smoke and
-   * Mirrors: "draw one of them at random. If it is the harbinger…"): offered as a choice, the
-   * first value picked until they change it.
-   */
-  | {
-      readonly kind: 'recordChoice';
-      readonly key: string;
-      readonly values: readonly StoryValue[];
-    }
-  | { readonly kind: 'addChaosToken'; readonly token: ChaosToken }
-  | { readonly kind: 'removeChaosToken'; readonly token: ChaosToken }
-  /**
-   * Experience: `bonus` plus, with `victoryDisplay`, the scenario's victory
-   * points (`victoryPoints`), as in "each investigator earns experience equal
-   * to the Victory X value of each card in the victory display", plus 1 for
-   * each card `perCardIn` names ("1 bonus experience for each enemy beneath the act").
-   */
-  | {
-      readonly kind: 'awardXp';
-      readonly to: ResolutionTarget;
-      readonly bonus: number;
-      readonly victoryDisplay: boolean;
-      readonly perCardIn?: RepeatedRef;
-    }
-  | {
-      readonly kind: 'addTrauma';
-      readonly to: ResolutionTarget;
-      readonly trauma: TraumaKind;
-      readonly amount: number;
-    }
-  | { readonly kind: 'markKilled'; readonly to: ResolutionTarget }
-  /**
-   * "… earns the Lita Chantler card": `card` for each of `to`, or with `choose`, for one of them
-   * the players pick ("choose an investigator to earn …"), offered as a choice.
-   */
-  | {
-      readonly kind: 'earnCard';
-      readonly to: ResolutionTarget;
-      readonly card: CardCode;
-      readonly choose?: true;
-    }
-  | { readonly kind: 'markInsane'; readonly to: ResolutionTarget }
-  /** "… is devoured" (2026 Core Set): out of the campaign like a killed investigator. */
-  | { readonly kind: 'markDevoured'; readonly to: ResolutionTarget }
-  /** "The investigators win!": the campaign ends with `result` (`EndCampaign`). */
-  | { readonly kind: 'endCampaign'; readonly result: CampaignResult }
-  /**
-   * A step about the players' own cards, which the app doesn't track (earning
-   * a story asset, upgrading decks): shown for the players to do by hand.
-   * `textKey` is the translation key of what to do.
-   */
-  | { readonly kind: 'byHand'; readonly textKey: string }
-  /**
-   * `then` when `condition` holds on the ended game's table, else `otherwise`; read outside any
-   * timing window, so it names cards by where they are (`eachInZone`, `eachInPlay`, `onlyCopy`).
-   */
-  | {
-      readonly kind: 'when';
-      readonly condition: AbilityCondition;
-      readonly then: readonly ResolutionStep[];
-      readonly otherwise?: readonly ResolutionStep[];
-    }
-  /**
-   * Writes the printed names of the `names` cards whose condition holds as
-   * the list record `key`, as in "record the name of each unique Cultist
-   * enemy in the victory display under 'Cultists We Interrogated'". Records
-   * nothing when no condition holds.
-   */
-  | {
-      readonly kind: 'recordNames';
-      readonly key: string;
-      readonly names: readonly { readonly code: CardCode; readonly when: AbilityCondition }[];
-    };
+/** One step of a resolution: a `CampaignStep` read from the game that just ended. */
+export type ResolutionStep = CampaignStep<'game'>;
 
 /** A scenario's resolutions, on `ScenarioDefinition.resolutions`. */
 export interface ScenarioResolutions {
@@ -133,18 +43,6 @@ export interface ScenarioResolutions {
 export function resolutionIds(resolutions: ScenarioResolutions): ResolutionId[] {
   return Object.keys(resolutions.byId) as ResolutionId[];
 }
-
-/**
- * One change `proposeResolution` proposes: a campaign command, a choice of
- * one command among `options` (the trauma of a defeat by damage and horror at
- * once), or a step the players do by hand. The players confirm or edit the
- * list, picking an option for each choice, before the commands go to
- * `handleCommand`.
- */
-export type ProposedChange =
-  | { readonly kind: 'command'; readonly command: CampaignCommand }
-  | { readonly kind: 'choice'; readonly options: readonly CampaignCommand[] }
-  | { readonly kind: 'byHand'; readonly textKey: string };
 
 /**
  * The campaign log changes for an ended game: the story records the players wrote during it
@@ -172,7 +70,9 @@ export function proposeResolution(
   if (game.meta.ended !== true) return undefined;
   const steps = outcome.kind === 'noResolution' ? resolutions.none : resolutions.byId[outcome.id];
   if (steps === undefined) return undefined;
-  const changes = steps.flatMap((step) => proposeStep(ctx, game, step));
+  const proposal = proposeSteps(gameReader(ctx, game), steps);
+  // A resolution's steps have no `decide`, so they never ask a question.
+  const changes = proposal.kind === 'changes' ? proposal.changes : [];
   return withoutChangesForEliminated(game.campaign, [
     ...storyRecordedInGame(game),
     ...changes,
@@ -291,79 +191,19 @@ export function gameOutcome(game: GameState): ScenarioOutcome {
     : { kind: 'resolution', id: game.meta.resolution };
 }
 
-function proposeStep(ctx: EngineContext, game: GameState, step: ResolutionStep): ProposedChange[] {
-  switch (step.kind) {
-    case 'record':
-      return [command({ type: 'RecordStory', key: step.key, value: step.value })];
-    case 'recordChoice':
-      return [
-        {
-          kind: 'choice',
-          options: step.values.map((value) => ({ type: 'RecordStory', key: step.key, value })),
-        },
-      ];
-    case 'addChaosToken':
-      return [command({ type: 'AddChaosToken', token: step.token })];
-    case 'removeChaosToken':
-      return [command({ type: 'RemoveChaosToken', token: step.token })];
-    case 'awardXp': {
-      const amount =
-        step.bonus +
-        (step.victoryDisplay ? victoryPoints(ctx, game) : 0) +
-        (step.perCardIn === undefined ? 0 : countOnTable(ctx, game, step.perCardIn));
-      // `AwardXp` takes only positive amounts; earning nothing is no change to confirm.
-      if (amount <= 0) return [];
-      return targetCodes(game, step.to).map((code) => command({ type: 'AwardXp', code, amount }));
-    }
-    case 'addTrauma':
-      return targetCodes(game, step.to).map((code) =>
-        command({ type: 'AddTrauma', code, kind: step.trauma, amount: step.amount }),
-      );
-    case 'markKilled':
-      return targetCodes(game, step.to).map((code) => command({ type: 'MarkKilled', code }));
-    case 'markInsane':
-      return targetCodes(game, step.to).map((code) => command({ type: 'MarkInsane', code }));
-    case 'markDevoured':
-      return targetCodes(game, step.to).map((code) => command({ type: 'MarkDevoured', code }));
-    case 'earnCard': {
-      const earns = targetCodes(game, step.to).map((code): CampaignCommand => ({
-        type: 'EarnCard',
-        code,
-        card: step.card,
-      }));
-      if (!step.choose) return earns.map(command);
-      return earns.length > 0 ? [{ kind: 'choice', options: earns }] : [];
-    }
-    case 'endCampaign':
-      return [command({ type: 'EndCampaign', result: step.result })];
-    case 'byHand':
-      return [{ kind: 'byHand', textKey: step.textKey }];
-    case 'when': {
-      const steps = gameHolds(ctx, game, step.condition) ? step.then : (step.otherwise ?? []);
-      return steps.flatMap((inner) => proposeStep(ctx, game, inner));
-    }
-    case 'recordNames': {
-      const entries = step.names
-        .filter(({ when }) => gameHolds(ctx, game, when))
-        .map(({ code }) => cardStats(ctx.cards, code).name);
-      if (entries.length === 0) return [];
-      return [command({ type: 'RecordStory', key: step.key, value: { kind: 'list', entries } })];
-    }
-    default:
-      return assertNever(step);
-  }
+/** The ended `game` as resolution steps read it; conditions outside any timing window. */
+function gameReader(ctx: EngineContext, game: GameState): StepReader<'game'> {
+  return {
+    holds: (condition) => conditionHolds(ctx, game, condition, undefined),
+    targets: (to) => targetInvestigators(game, to).map((investigator) => investigator.code),
+    tableXp: (step) =>
+      (step.victoryDisplay ? victoryPoints(ctx, game) : 0) +
+      (step.perCardIn === undefined ? 0 : countOnTable(ctx, game, step.perCardIn)),
+    cardName: (code) => cardStats(ctx.cards, code).name,
+  };
 }
 
-/** Whether `condition` holds on the ended `game`'s table, outside any timing window. */
-function gameHolds(ctx: EngineContext, game: GameState, condition: AbilityCondition): boolean {
-  return conditionHolds(ctx, game, condition, undefined);
-}
-
-function targetCodes(game: GameState, target: ResolutionTarget): InvestigatorCode[] {
-  return targetInvestigators(game, target).map((investigator) => investigator.code);
-}
-
-function targetInvestigators(game: GameState, target: ResolutionTarget): Investigator[] {
+function targetInvestigators(game: GameState, target: StepTarget): Investigator[] {
   switch (target) {
     case 'each':
       return game.investigators;
@@ -428,9 +268,4 @@ function defeatTraumaKinds(investigator: Investigator): TraumaKind[] {
     default:
       return assertNever(defeat);
   }
-}
-
-/** `campaignCommand` as a proposed change, for a resolution or an interlude. */
-export function command(campaignCommand: CampaignCommand): ProposedChange {
-  return { kind: 'command', command: campaignCommand };
 }

@@ -11,7 +11,7 @@ import type {
 } from './events';
 import type { DecisionId, InstanceId, InvestigatorId } from './ids';
 import { isActiveInvestigator } from './investigators';
-import { requireCard } from './lookup';
+import { printableCardName, requireCard } from './lookup';
 import { CommandRejected } from './rejection';
 import { withSuggestion } from './skill_modifiers';
 import { NAMED_AMOUNTS } from './state';
@@ -73,20 +73,15 @@ export function cardOptionLabels(
   state: GameState,
   cardIds: readonly InstanceId[],
 ): string[] {
-  const names = cardIds.map((cardId) => cardName(ctx, state, cardId));
+  const names = cardIds.map((cardId) => printableCardName(ctx, state, cardId));
   const shared = new Set(duplicates(names));
   const withLocations = cardIds.map((cardId, i) => {
     const name = names[i] ?? cardId;
     const card = requireCard(state.cards, cardId);
     if (!shared.has(name) || !isEnemyOnTable(card)) return name;
-    return `${name} (${cardName(ctx, state, locationOf(state, card))})`;
+    return `${name} (${printableCardName(ctx, state, locationOf(state, card))})`;
   });
   return numberedDuplicates(withLocations);
-}
-
-/** The printed name of the card `cardId`, or its ID when the card data has no definition for it. */
-function cardName(ctx: EngineContext, state: GameState, cardId: InstanceId): string {
-  return ctx.cards.get(requireCard(state.cards, cardId).code)?.name ?? cardId;
 }
 
 /**
