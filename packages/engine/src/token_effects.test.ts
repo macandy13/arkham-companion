@@ -22,10 +22,10 @@ import {
 import {
   afterAnsweredTest,
   answer,
-  investigatorOf,
   runFrom,
   stateAfter,
   takeWounds,
+  tokensOf,
 } from '../test/utils';
 
 const study = instanceId('study');
@@ -86,8 +86,8 @@ function woundsAfter(
   revealed: readonly ChaosToken[],
 ) {
   const after = afterAnsweredTest(table, { investigator: alice, card: dread, outcome, revealed });
-  const { tokens } = investigatorOf(after, alice);
-  return { damage: tokens.damage ?? 0, horror: tokens.horror ?? 0 };
+  const { damage, horror } = tokensOf(after, alice);
+  return { damage, horror };
 }
 
 describe('symbol token effects in a skill test', () => {

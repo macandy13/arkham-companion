@@ -15,7 +15,7 @@ import {
   type ScenarioReference,
   type SkillTestOutcome,
 } from '@arkham/engine';
-import { afterAnsweredTest, investigatorOf } from '@arkham/engine/test/utils';
+import { afterAnsweredTest, tokensOf } from '@arkham/engine/test/utils';
 import { theDevourerBelow, theGathering, theMidnightMasks } from '../index';
 
 const study = instanceId('study');
@@ -58,8 +58,8 @@ function afterTest(
 }
 
 const woundsOf = (state: GameState) => {
-  const { tokens } = investigatorOf(state, alice);
-  return { damage: tokens.damage ?? 0, horror: tokens.horror ?? 0 };
+  const { damage, horror } = tokensOf(state, alice);
+  return { damage, horror };
 };
 
 describe('The Gathering reference card', () => {
@@ -133,7 +133,7 @@ describe('The Midnight Masks reference card', () => {
       ]);
 
       expect({
-        alice: investigatorOf(state, alice).tokens.clue ?? 0,
+        alice: tokensOf(state, alice).clue,
         study: state.cards[study]?.tokens.clue,
       }).toEqual(clues);
     },
