@@ -181,7 +181,7 @@ export interface MoveInvestigatorsStep {
  * `otherwise` steps when it answers no ("If the Ghoul Priest is still alive, shuffle him into the
  * encounter deck", "if there are 3 or more investigators"). A standalone game has no log and
  * answers as an empty one (`storyHolds`). Interludes and resolutions branch with a `when` step
- * of the same shape.
+ * of the same shape (resolutions on an `AbilityCondition`).
  */
 export interface WhenStep {
   kind: 'when';

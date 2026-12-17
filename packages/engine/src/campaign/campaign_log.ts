@@ -96,8 +96,8 @@ export type StoryCondition =
 
 /**
  * A condition answered by the campaign log and the team's size alone, so setup and interludes,
- * which have no table to look at, can ask it, and so can a resolution or an ability, whose
- * `AbilityCondition` includes it:
+ * which have no table to look at, can ask it; a resolution or an ability can ask `story` too
+ * (`AbilityCondition`):
  * - `story`: the log's story answers `story` with yes (`storyHolds`);
  * - `players`: at least `atLeast` investigators play ("if there are 3 or more investigators").
  */
