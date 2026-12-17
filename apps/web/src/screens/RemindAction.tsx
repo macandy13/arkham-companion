@@ -196,10 +196,7 @@ export function RemindDialog({
                 checked={own}
                 onChange={() => setLine(undefined)}
               />
-              {/* A pen, for the line the players write on. */}
-              <span data-part="key" aria-hidden="true">
-                ✎
-              </span>
+              <span data-part="key" />
               <span>
                 <input
                   type="text"

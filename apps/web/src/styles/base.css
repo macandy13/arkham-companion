@@ -539,9 +539,13 @@ fieldset[data-choices] > label:has(:checked) > [data-part='key']:empty::before {
   content: '✓';
 }
 
-/* A row of one's own words is no label: a tap off its line selects nothing. */
+/* A row of one's own words is no label: a tap off its line selects nothing. Its key is a pen. */
 fieldset[data-choices] > div {
   cursor: auto;
+}
+
+fieldset[data-choices] > div > [data-part='key']::before {
+  content: '✎';
 }
 
 /* The line to write one's own words on (a reminder's), in the row's middle column. */
