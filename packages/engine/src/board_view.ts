@@ -23,8 +23,10 @@ import { actionCost, type ActionCostQuery, type BasicAction } from './action_cos
 import { enterCost } from './enter_costs';
 import {
   effectiveValue,
+  handSize,
   isLocationCost,
   modifiersOn,
+  PRINTED_HAND_SIZE,
   skillValues,
   withModifiedLimits,
   type CardValue,
@@ -208,6 +210,11 @@ export interface InvestigatorView {
   horror: number;
   /** Doom on their player cards (their `doom` tokens), left out while there is none. */
   doom?: number;
+  /**
+   * The hand size they discard down to in the upkeep phase (`handSize`), left out while the
+   * cards in play leave it at the printed 8.
+   */
+  handSize?: number;
   /** The printed willpower, intellect, combat and agility, the base of their skill tests. */
   skills: SkillValues;
   /** The lasting boosts of their skills (`Investigator.skillBoosts`), left out while there are none. */
@@ -1592,6 +1599,7 @@ function hostChangesOf(
         case 'combat':
         case 'agility':
         case 'sanity':
+        case 'handSize':
           return [];
         default:
           return assertNever(modifier);
@@ -1665,6 +1673,7 @@ function freshInvestigatorView(
 ): InvestigatorView {
   const at = nameOfId(ctx, state, investigator.locationId);
   const limits = withModifiedLimits(ctx, state, investigator);
+  const hand = handSize(ctx, state, investigator);
   return {
     id: investigator.id,
     code: investigator.code,
@@ -1678,6 +1687,7 @@ function freshInvestigatorView(
     sanity: limits.sanity,
     horror: heldTokens(investigator, 'horror'),
     ...(investigator.tokens.doom === undefined ? {} : { doom: investigator.tokens.doom }),
+    ...(hand === PRINTED_HAND_SIZE ? {} : { handSize: hand }),
     skills: investigator.skills,
     ...(investigator.skillBoosts === undefined ? {} : { boosts: investigator.skillBoosts }),
     skillValues: skillValues(ctx, state, investigator),
