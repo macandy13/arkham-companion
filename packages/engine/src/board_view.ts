@@ -247,7 +247,10 @@ export interface EnemyView {
   /** The printed name of the location it is at. */
   at?: CardName;
   engagedWith?: InvestigatorId;
-  /** Its health for this game's player count (`enemyHealth`); left out when it prints none. */
+  /**
+   * Its health for this game's player count, modifiers included (`enemyHealth`); left out when it
+   * prints none.
+   */
   health?: number;
   damage?: number;
   /** The doom on it (Cult of Umôrdhoth cultists gain doom), left out while there is none. */

@@ -3,8 +3,10 @@ import {
   afterEntering,
   afterEvaded,
   atLocation,
+  attachedTo,
   blankEnemy,
   blankLocation,
+  blankTreachery,
   cardCode,
   dealDamageTo,
   defeatEnemy,
@@ -178,6 +180,35 @@ describe('card effects that make an enemy attack', () => {
       sanity: { horror: 1 },
     });
     expect(attacked.cards[ghoul]).toMatchObject({ exhausted: false, zone: atLocation(cellar) });
+  });
+
+  it('asks alice to take the attack as modified: 2 damage and 3 horror with Unnatural Strength', () => {
+    /** "After you enter the attic: the ghoul attacks you." */
+    const atticCard = blankLocation('attic', {
+      abilities: [afterEntering(enemyAttacks(onlyCopy(cardCode('ghoul'))))],
+    });
+    const strength = instanceId('strength');
+    /** "Attached enemy gets +1 damage and +1 horror for its attacks." */
+    const strengthCard = blankTreachery('strength', {
+      modifiers: [
+        { value: 'damage', of: 'host', by: 1 },
+        { value: 'horror', of: 'host', by: 1 },
+      ],
+    });
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(attic, atticCard, { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withCard(ghoul, ghoulCard, atLocation(cellar))
+      .withCard(strength, strengthCard, attachedTo(ghoul))
+      .start();
+
+    const asked = stateAfter(context, state, aliceEntersAttic);
+
+    expect(asked.pending[0]).toMatchObject({
+      options: [{ id: 'attack', amounts: { damage: { default: 2 }, horror: { default: 3 } } }, {}],
+    });
   });
 
   it('lets alice cancel the attack', () => {

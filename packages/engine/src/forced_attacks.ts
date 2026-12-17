@@ -78,7 +78,7 @@ export function attackDecision(
             horror: { answer: 'horror' },
           },
         ],
-        amounts: printedAttack(ctx, state, enemyId),
+        amounts: attackAmounts(ctx, state, enemyId),
       },
       {
         id: ATTACK_SKIP_OPTION,
@@ -132,8 +132,11 @@ export function attackPrompt(kind: AttackKind): string {
   return ASKED[kind].prompt;
 }
 
-/** The enemy's printed damage and horror, as the amounts an attack option starts from. */
-function printedAttack(ctx: EngineContext, state: GameState, enemyId: InstanceId) {
+/**
+ * The damage and horror the enemy's attack deals now, modifiers included (`enemyAttackValues`), as
+ * the amounts an attack option starts from; the players can lower them.
+ */
+function attackAmounts(ctx: EngineContext, state: GameState, enemyId: InstanceId) {
   const { damage, horror } = enemyAttackValues(ctx, state, requireCard(state.cards, enemyId));
   return { damage: { default: damage, min: 0 }, horror: { default: horror, min: 0 } };
 }

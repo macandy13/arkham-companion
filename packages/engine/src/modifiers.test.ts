@@ -282,7 +282,7 @@ describe('enemy health and attack modifiers', () => {
       defeated: false,
     },
     {
-      name: 'no change',
+      name: '+2 shroud, which is no health',
       modifier: { value: 'shroud', of: 'host', by: 2 } as const,
       defeated: true,
     },

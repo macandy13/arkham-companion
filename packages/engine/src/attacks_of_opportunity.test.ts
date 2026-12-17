@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   apply,
   atLocation,
+  attachedTo,
   blankEnemy,
   blankLocation,
+  blankTreachery,
   decisionId,
   encounterDeck,
   engagedWith,
@@ -99,6 +101,25 @@ describe('attacks of opportunity', () => {
     expect(wounds(after)).toEqual({ damage: 1, horror: 2 });
     expect(after.cards[ghoul]?.exhausted).toBe(false);
     expect(after.pending).toEqual([]);
+  });
+
+  it('deals the attack as modified: 2 damage and 3 horror with Unnatural Strength on the ghoul', () => {
+    const strength = instanceId('strength');
+    /** "Attached enemy gets +1 damage and +1 horror for its attacks." */
+    const strengthCard = blankTreachery('strength', {
+      modifiers: [
+        { value: 'damage', of: 'host', by: 1 },
+        { value: 'horror', of: 'host', by: 1 },
+      ],
+    });
+    const { context, state } = ghoulOnAlice
+      .withCard(strength, strengthCard, attachedTo(ghoul))
+      .withTurnOf(alice)
+      .start();
+
+    const after = stateAfter(context, state, moveToCellar, answer(ghoulAttack, 'attack'));
+
+    expect(wounds(after)).toEqual({ damage: 2, horror: 3 });
   });
 
   it('deals the damage and horror the players lower it to when assets soak part of the attack', () => {
