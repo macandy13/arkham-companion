@@ -16,6 +16,9 @@ import { ModalDialog } from '../screens/ModalDialog';
  * flavour on its notebook page (`printed`, blank until the catalog has them). A native modal
  * `<dialog>` brings focus trapping and Escape; on a phone it fills the screen and the back
  * gesture closes it too (`useBackCloses`), like the card zoom.
+ * What the players do from the card that needs a page of its own (Draw a weakness's list, MI.6b)
+ * turns the dialog's page to it (`page`) in place of the card, the investigator named over its
+ * title, rather than opening a dialog over it; its Back to the card (and Escape) turns back.
  */
 export function InvestigatorCard({
   investigator,
@@ -23,6 +26,7 @@ export function InvestigatorCard({
   picture,
   onClose,
   footer,
+  page,
   children,
 }: {
   investigator: InvestigatorView;
@@ -31,20 +35,57 @@ export function InvestigatorCard({
   onClose: () => void;
   /** What the players can do with the investigator from here, under the card (`DrawWeakness`). */
   footer?: ReactNode;
+  /** The page the dialog has turned to, shown in place of the card until `onBack`. */
+  page?: TurnedPage;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
   const nameId = useId();
+  const pageTitleId = useId();
   const close = useBackCloses(onClose);
   return (
-    <ModalDialog aria-labelledby={nameId} onCancel={close} data-dialog="investigator-card">
+    <ModalDialog
+      aria-labelledby={page ? pageTitleId : nameId}
+      onCancel={page ? page.onBack : close}
+      data-dialog="investigator-card"
+      data-turned={page ? '' : undefined}
+    >
       <button type="button" data-icon="close" aria-label={t('cardZoom.close')} onClick={close} />
-      <WholeCard investigator={investigator} printed={printed} picture={picture} nameId={nameId}>
-        {children}
-      </WholeCard>
-      {footer}
+      {page ? (
+        <>
+          <hgroup>
+            <p>{investigator.name}</p>
+            <h2 id={pageTitleId}>{page.title}</h2>
+          </hgroup>
+          {page.content}
+          <footer>
+            <button type="button" onClick={page.onBack}>
+              {t('investigators.backToCard')}
+            </button>
+          </footer>
+        </>
+      ) : (
+        <>
+          <WholeCard
+            investigator={investigator}
+            printed={printed}
+            picture={picture}
+            nameId={nameId}
+          >
+            {children}
+          </WholeCard>
+          {footer}
+        </>
+      )}
     </ModalDialog>
   );
+}
+
+/** A page the whole card's dialog turns to: its title, what it shows, and the way back. */
+export interface TurnedPage {
+  readonly title: string;
+  readonly content: ReactNode;
+  readonly onBack: () => void;
 }
 
 /**

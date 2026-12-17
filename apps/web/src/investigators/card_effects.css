@@ -15,10 +15,36 @@
 }
 
 /*
- * The weakness picker: the search box over the groups, a field on the paper like the investigator
- * picker's, and each group a column of names to tap.
+ * The whole card's dialog turned to a page (Draw a weakness, MI.6b): as wide as the card it stands
+ * in for, its parts from the page's start, the way back at its end.
  */
-#investigators dialog[data-dialog='draw-weakness'] > input[type='search'] {
+#investigators dialog[data-dialog='investigator-card'][data-turned] {
+  align-items: stretch;
+  width: var(--layout-zoom-landscape-width);
+  max-width: 100%;
+  padding-block-start: var(--space-5);
+}
+
+/* On a phone, where the card's dialog fills the screen, the page starts at its top. */
+@media (orientation: portrait) and (max-width: 40rem) {
+  #investigators dialog[data-dialog='investigator-card'][data-turned][open] {
+    justify-content: flex-start;
+  }
+}
+
+#investigators dialog[data-dialog='investigator-card'][data-turned] > footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/*
+ * The weakness picker, in its own dialog or on the whole card's page: the search box over the
+ * groups, a field on the paper like the investigator picker's, and each group a column of names to
+ * tap.
+ */
+#investigators
+  dialog:is([data-dialog='draw-weakness'], [data-dialog='investigator-card'][data-turned])
+  > input[type='search'] {
   box-sizing: border-box;
   width: 100%;
   min-height: var(--button-compact);
@@ -31,11 +57,17 @@
   font: inherit;
 }
 
-#investigators dialog[data-dialog='draw-weakness'] > section > h3 {
+#investigators
+  dialog:is([data-dialog='draw-weakness'], [data-dialog='investigator-card'][data-turned])
+  > section
+  > h3 {
   margin-block: var(--space-2);
 }
 
-#investigators dialog[data-dialog='draw-weakness'] > section > ul {
+#investigators
+  dialog:is([data-dialog='draw-weakness'], [data-dialog='investigator-card'][data-turned])
+  > section
+  > ul {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -45,7 +77,11 @@
 }
 
 /* One id plus the dialog's attribute, so it outranks the home screen's framed `#app > main ul > li`. */
-#investigators dialog[data-dialog='draw-weakness'] > section > ul > li {
+#investigators
+  dialog:is([data-dialog='draw-weakness'], [data-dialog='investigator-card'][data-turned])
+  > section
+  > ul
+  > li {
   padding: 0;
   border: none;
   background: none;

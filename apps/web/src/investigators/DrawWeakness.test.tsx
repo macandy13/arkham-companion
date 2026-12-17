@@ -12,7 +12,7 @@ import {
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { PlayingOn } from '../state/gameActions.test_support';
-import { DrawWeakness } from './DrawWeakness';
+import { InvestigatorBar } from './InvestigatorBar';
 
 const alice = investigatorId('alice');
 const study = instanceId('study');
@@ -39,54 +39,87 @@ const aliceInStudy = () =>
       .withCardData(blankEnemy('stalker')),
   );
 
-const renderDrawWeakness = (table: PlayTable, weaknesses: readonly WeaknessDef[]) =>
+/** Alice's panel on the bar, with the catalog's `weaknesses`; `whole` as on the phone's expanded bar. */
+const renderBar = (
+  table: PlayTable,
+  weaknesses: readonly WeaknessDef[] | undefined,
+  whole = false,
+) =>
   render(
     <PlayingOn table={table}>
-      <DrawWeakness investigator={table.board.investigator(alice)} weaknesses={weaknesses} />
+      <InvestigatorBar board={table.board} weaknesses={weaknesses} whole={whole} />
     </PlayingOn>,
   );
 
-describe('DrawWeakness', () => {
+/** Opens alice's whole card and turns it to the weaknesses. */
+function drawFromTheCard() {
+  fireEvent.click(screen.getByRole('button', { name: "Show alice's card" }));
+  fireEvent.click(screen.getByRole('button', { name: 'Draw a weakness' }));
+}
+
+describe('Draw a weakness', () => {
   beforeAll(async () => {
     await initI18n('en');
   });
   afterEach(cleanup);
 
-  it('narrows the weaknesses by the search', () => {
-    renderDrawWeakness(aliceInStudy(), [stalker, dread]);
+  it("turns alice's whole card to the weaknesses, under her name, instead of opening a dialog over it", () => {
+    renderBar(aliceInStudy(), [stalker, dread]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Draw a weakness' }));
-    fireEvent.change(screen.getByRole('searchbox', { hidden: true }), {
+    drawFromTheCard();
+
+    const page = screen.getByRole('dialog', { name: 'Draw a weakness' });
+    expect(screen.getAllByRole('dialog')).toEqual([page]);
+    expect(within(page).getByText('alice')).toBeTruthy();
+  });
+
+  it('narrows the weaknesses by the search', () => {
+    renderBar(aliceInStudy(), [stalker, dread]);
+
+    drawFromTheCard();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search weaknesses' }), {
       target: { value: 'sta' },
     });
 
-    const dialog = screen.getByRole('dialog', { hidden: true });
+    const page = screen.getByRole('dialog', { name: 'Draw a weakness' });
     expect(
-      within(dialog)
-        .getAllByRole('listitem', { hidden: true })
+      within(page)
+        .getAllByRole('listitem')
         .map((item) => item.textContent),
     ).toEqual(['Stalker']);
   });
 
-  it('draws the picked weakness, which spawns engaged with alice, and closes', async () => {
-    const table = aliceInStudy();
-    renderDrawWeakness(table, [stalker]);
+  it('turns back to the card', () => {
+    renderBar(aliceInStudy(), [stalker]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Draw a weakness' }));
-    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Stalker' }));
+    drawFromTheCard();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the card' }));
+
+    expect(screen.getByRole('dialog', { name: 'alice' })).toBeTruthy();
+  });
+
+  it('draws the picked weakness, which spawns engaged with alice, and closes the card', async () => {
+    const table = aliceInStudy();
+    renderBar(table, [stalker]);
+
+    drawFromTheCard();
+    fireEvent.click(screen.getByRole('button', { name: 'Stalker' }));
     await act(async () => {});
 
     expect(table.board.enemiesEngagedWith(alice).map((enemy) => enemy.name)).toEqual(['stalker']);
-    expect(screen.queryByRole('dialog', { hidden: true })).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it("opens the weaknesses in a dialog of their own on the phone's expanded bar", () => {
+    renderBar(aliceInStudy(), [stalker], true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Draw a weakness' }));
+
+    expect(screen.getByRole('dialog', { name: 'alice draws a weakness' })).toBeTruthy();
   });
 
   it('offers nothing before the catalog has weaknesses', () => {
-    const table = aliceInStudy();
-    render(
-      <PlayingOn table={table}>
-        <DrawWeakness investigator={table.board.investigator(alice)} weaknesses={undefined} />
-      </PlayingOn>,
-    );
+    renderBar(aliceInStudy(), undefined, true);
 
     expect(screen.queryByRole('button', { name: 'Draw a weakness' })).toBeNull();
   });
