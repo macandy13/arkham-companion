@@ -14,8 +14,7 @@ interface WelcomePageProps {
  * Home while the shelf is empty (MD.4c, design language "Screens"): the app's title on the
  * table as home has it (`AppTitle`, MI.15b), then a page of the guide's paper with what the app
  * does and what stays on the table, the two ways in as rows, loading a saved game and the fan
- * notice. Once a game is stored, home shows its
- * title on the table and the shelf instead.
+ * notice. Once a game is stored, home shows its title on the table and the shelf instead.
  */
 export function WelcomePage({ onLoad }: WelcomePageProps) {
   const { t } = useTranslation();
