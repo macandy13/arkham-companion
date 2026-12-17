@@ -1,4 +1,8 @@
 import {
+  thereAre,
+  takeDamageAndHorror,
+  takeDamage,
+  takeHorror,
   eachEnemy,
   mapId,
   cardCode,
@@ -8,7 +12,7 @@ import {
   type CountedToken,
   type ScenarioDefinition,
 } from '@arkham/engine';
-import { referenceCard } from '../reference_card';
+import { asRevealed, ifYouFail, referenceCard } from '../reference_card';
 import { GATHERING_CODES, GATHERING_SETS } from './cards';
 import { theGatheringResolutions } from './resolutions';
 
@@ -23,6 +27,11 @@ const ghoulsAtYourLocation: CountedToken = {
   kind: 'minusX',
   x: { kind: 'count', of: eachEnemy({ trait: trait('Ghoul'), at: yourLocation() }) },
 };
+
+/** The tablet token's "If there is a [[Ghoul]] enemy at your location". */
+const aGhoulAtYourLocation = thereAre(eachEnemy({ trait: trait('Ghoul'), at: yourLocation() }), {
+  min: 1,
+});
 
 /**
  * The Gathering (Core Set, 2016, scenario I of Night of the Zealot), set up as
@@ -63,8 +72,21 @@ export const theGathering: ScenarioDefinition = {
   },
   referenceCode: cardCode('01104'),
   reference: referenceCard('theGathering', {
-    easyStandard: { skull: ghoulsAtYourLocation, cultist: -1, tablet: -2 },
-    hardExpert: { skull: -2, cultist: null, tablet: -4 },
+    easyStandard: {
+      skull: ghoulsAtYourLocation,
+      cultist: { value: -1, effects: [ifYouFail(takeHorror(1))] },
+      tablet: { value: -2, effects: [asRevealed([takeDamage(1)], aGhoulAtYourLocation)] },
+    },
+    hardExpert: {
+      skull: -2,
+      cultist: { value: null, effects: [ifYouFail(takeHorror(2))] },
+      tablet: {
+        value: -4,
+        effects: [
+          asRevealed([takeDamageAndHorror({ damage: 1, horror: 1 })], aGhoulAtYourLocation),
+        ],
+      },
+    },
   }),
   agendaDeck: [codes.whatsGoingOn, codes.riseOfTheGhouls, codes.theyreGettingOut],
   actDeck: [codes.trapped, codes.theBarrier, codes.whatHaveYouDone],

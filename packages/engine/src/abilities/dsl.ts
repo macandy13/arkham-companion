@@ -563,13 +563,13 @@ export function takeDamage(
 }
 
 /**
- * "Place N of your clues on your location" (False Lead): a `MoveTokens` from the investigator to
- * the location they are at, as many as they have; none without a location.
+ * "Place N of your clues on your location" (False Lead), or `'all'` of them: a `MoveTokens` from
+ * the investigator to the location they are at, as many as they have; none without a location.
  */
-export function placeYourClues(amount: number, who: InvestigatorId): MoveTokens;
-export function placeYourClues(amount: number, who?: RelativeInvestigator): AbilityEffect;
+export function placeYourClues(amount: number | 'all', who: InvestigatorId): MoveTokens;
+export function placeYourClues(amount: number | 'all', who?: RelativeInvestigator): AbilityEffect;
 export function placeYourClues(
-  amount: number,
+  amount: number | 'all',
   who: InvestigatorId | RelativeInvestigator = { ref: 'windowInvestigator' },
 ): TokenMove {
   return tokenMove('clue', amount, { investigator: who }, { locationOf: who });
