@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { initI18n } from '../i18n';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -22,6 +22,6 @@ describe('ConfirmDialog', () => {
     );
 
     const question = screen.getByRole('alertdialog', { name: 'Delete “The house is open”?' });
-    expect(question.querySelector('hgroup > p')?.textContent).toBe('Your games');
+    expect(within(question).getByText('Your games')).toBeDefined();
   });
 });
