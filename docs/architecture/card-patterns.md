@@ -15,9 +15,9 @@ A "cannot" is a `CardStats.restrictions` entry, never an ability.
 - Locked Door, "The attached location cannot be investigated":
   `restrictions: [{ cannot: 'investigate', of: 'host' }]`.
 - The Masked Hunter, "While you are engaged with The Masked Hunter, you cannot discover or spend clues":
-  `restrictions: [{ cannot: ['discover', 'spend'], what: 'clues', who: 'threatArea' }]`.
+  `restrictions: [{ cannot: ['discover', 'spend'], what: 'clues', of: 'threatArea' }]`.
 - Dissonant Voices, "You cannot play assets or events":
-  `restrictions: [{ cannot: ['play'], what: 'cards', who: 'threatArea', cards: { types: ['asset', 'event'] } }]`.
+  `restrictions: [{ cannot: ['play'], what: 'cards', of: 'threatArea', cards: { types: ['asset', 'event'] } }]`.
 
 ## Modifiers
 
@@ -27,7 +27,7 @@ A buff or nerf of a number is a `CardStats.modifiers` entry, named by the value 
 - "Each enemy at this location gets +1 fight": `modifiers: [{ value: 'fight', of: 'enemiesHere', by: 1 }]`.
 - Whippoorwill, "Each investigator at Whippoorwill's location gets -1 to each skill": `modifiers: SKILL_NAMES.map((skill) => ({ value: skill, of: 'investigatorsHere', by: -1 }))`.
 - Frozen in Fear, "The first move, fight, or evade action you perform each round costs 1 additional action":
-  `modifiers: [{ value: 'actionCost', of: 'threatArea', actions: ['move', 'fight', 'evade'], first: 'eachRound', by: 1 }]`.
+  `modifiers: [{ value: 'actionCost', of: 'threatArea', actions: ['move', 'fight', 'evade'], limit: { per: 'round' }, by: 1 }]`.
 - Waterfront District, "As an additional cost to investigate Waterfront District, you must spend 1 action": `modifiers: [{ value: 'actionCost', of: 'self', actions: ['investigate'], by: 1 }]`;
   Arcane Lock, "As an additional cost to enter or leave attached location, you must spend 1 action": `{ value: 'actionCost', of: 'host', actions: ['enter', 'leave'], by: 1 }`.
 - Underground Cistern, "As an additional cost to enter Underground Cistern, investigators must spend 3 [per_investigator] clues, as a group" (its unrevealed side): `enterCost: { spend: 'groupClues', amount: perInvestigator(3) }`.

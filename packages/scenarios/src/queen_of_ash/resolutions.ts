@@ -35,14 +35,14 @@ export const queenOfAshResolutions: ScenarioResolutions = {
   byId: {
     [QUEEN_OF_ASH_RESOLUTIONS.elokossDefeated]: [
       { kind: 'record', key: ASH_STORY.defeatedElokossAndTheBrethren, value: yes },
-      { kind: 'awardXp', to: 'each', bonus: 5, victoryDisplay: true },
+      { kind: 'awardXp', to: 'each', amount: 5, victoryDisplay: true },
       collector,
       ...twoAndTwoTrauma,
       { kind: 'endCampaign', result: 'won' },
     ],
     [QUEEN_OF_ASH_RESOLUTIONS.rebirthStopped]: [
       { kind: 'record', key: ASH_STORY.stoppedElokosssRebirth, value: yes },
-      { kind: 'awardXp', to: 'each', bonus: 5, victoryDisplay: true },
+      { kind: 'awardXp', to: 'each', amount: 5, victoryDisplay: true },
       collector,
       ...twoAndTwoTrauma,
       { kind: 'endCampaign', result: 'won' },
@@ -50,7 +50,7 @@ export const queenOfAshResolutions: ScenarioResolutions = {
     [QUEEN_OF_ASH_RESOLUTIONS.ritualFlooded]: [
       { kind: 'record', key: ASH_STORY.floodedTheSummoningRitual, value: yes },
       { kind: 'markKilled', to: 'notResigned' },
-      { kind: 'awardXp', to: 'resigned', bonus: 3, victoryDisplay: true },
+      { kind: 'awardXp', to: 'resigned', amount: 3, victoryDisplay: true },
       collector,
       { kind: 'addTrauma', to: 'resigned', trauma: 'mental', amount: 3 },
       { kind: 'endCampaign', result: 'won' },

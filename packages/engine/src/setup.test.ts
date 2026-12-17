@@ -37,6 +37,7 @@ import {
   standardInvestigatorCards,
   wendy,
 } from '../test/utils';
+import { heldTokens } from './tokens';
 
 const main = mapId('main');
 /** A card db with only the standard investigators, whom `makeSetupOptions` seats. */
@@ -261,11 +262,9 @@ describe('compileSetup', () => {
         code: daisy.code,
         name: 'Daisy Walker',
         seat: 0,
-        health: { max: 5, damage: 0 },
-        sanity: { max: 9, horror: 0 },
-        clues: 0,
-        resources: 5,
-        doomOnPlayerCards: 0,
+        health: 5,
+        sanity: 9,
+        tokens: { resource: 5 },
         skills: daisy.skills,
         imageSrc: '/bundles/cards/01002.png',
         status: 'active',
@@ -665,9 +664,9 @@ describe('compileSetup in a campaign', () => {
       campaign: log,
     });
 
-    expect(command.investigators).toMatchObject([
-      { code: daisy.code, health: { damage: 0 }, sanity: { horror: 1 } },
-      { code: roland.code, health: { damage: 2 }, sanity: { horror: 0 } },
+    expect(command.investigators.map(({ code, tokens }) => [code, tokens])).toEqual([
+      [daisy.code, { horror: 1, resource: 5 }],
+      [roland.code, { damage: 2, resource: 5 }],
     ]);
   });
 
@@ -717,7 +716,7 @@ describe('compileSetup in a campaign', () => {
   });
 });
 
-describe('compileSetup whenStory', () => {
+describe('compileSetup when on the campaign log', () => {
   const theMidnightMasks = scenarioId('the_midnight_masks');
   const rolandSeat = { id: investigatorId('roland'), code: roland.code };
   const yourHouse = blankLocation('your_house');
@@ -743,8 +742,8 @@ describe('compileSetup whenStory', () => {
   const startAtHouseIfStanding: SetupStep[] = [
     mainMap('your_house', 'rivertown'),
     {
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: 'houseStillStanding', value: true },
+      kind: 'when',
+      condition: { kind: 'story', story: { kind: 'flag', key: 'houseStillStanding', value: true } },
       then: [{ kind: 'moveInvestigators', to: cardCode('your_house') }],
       otherwise: [{ kind: 'moveInvestigators', to: cardCode('rivertown') }],
     },
@@ -794,8 +793,11 @@ describe('compileSetup whenStory', () => {
     (_, alive, deck) => {
       const setup: SetupStep[] = [
         {
-          kind: 'whenStory',
-          condition: { kind: 'flag', key: 'ghoulPriestStillAlive', value: true },
+          kind: 'when',
+          condition: {
+            kind: 'story',
+            story: { kind: 'flag', key: 'ghoulPriestStillAlive', value: true },
+          },
           then: [{ kind: 'buildEncounterDeck', sets: [encounterSetCode('ghouls')] }],
           otherwise: [
             {
@@ -1116,7 +1118,9 @@ describe('compileSetup investigatorsStartWith', () => {
       makeSetupOptions({ investigators: investigatorSeats(2) }),
     );
 
-    expect(command.investigators.map((investigator) => investigator.clues)).toEqual([1, 1]);
+    expect(command.investigators.map((investigator) => heldTokens(investigator, 'clue'))).toEqual([
+      1, 1,
+    ]);
   });
 });
 
@@ -1221,7 +1225,7 @@ describe('compileSetup spawnAtRandom', () => {
   });
 });
 
-describe('compileSetup whenPlayers', () => {
+describe('compileSetup when on the number of investigators', () => {
   const ctx = {
     cards: cardDbFrom([
       blankLocation('southside'),
@@ -1235,13 +1239,13 @@ describe('compileSetup whenPlayers', () => {
     setup: [
       mainMap('southside', 'graveyard'),
       {
-        kind: 'whenPlayers',
-        atLeast: 2,
+        kind: 'when',
+        condition: { kind: 'players', atLeast: 2 },
         then: [{ kind: 'spawn', code: cardCode('acolyte'), at: cardCode('southside') }],
       },
       {
-        kind: 'whenPlayers',
-        atLeast: 3,
+        kind: 'when',
+        condition: { kind: 'players', atLeast: 3 },
         then: [{ kind: 'spawn', code: cardCode('acolyte'), at: cardCode('graveyard') }],
       },
     ],
@@ -1285,9 +1289,18 @@ describe('storyReadsOfSetup', () => {
   };
   /** The Midnight Masks' reads: the house, then the Ghoul Priest. */
   const masksSetup: SetupStep[] = [
-    { kind: 'whenStory', condition: houseStanding, then: [atYourHouse], otherwise: [inRivertown] },
+    {
+      kind: 'when',
+      condition: { kind: 'story', story: houseStanding },
+      then: [atYourHouse],
+      otherwise: [inRivertown],
+    },
     { kind: 'setAside', codes: [cardCode('the_masked_hunter')] },
-    { kind: 'whenStory', condition: ghoulPriestAlive, then: [ghoulPriestShuffledIn] },
+    {
+      kind: 'when',
+      condition: { kind: 'story', story: ghoulPriestAlive },
+      then: [ghoulPriestShuffledIn],
+    },
   ];
   /** Roland alone, with `story` in the log. */
   const rolandWith = (story: CampaignLog['story']) =>
@@ -1322,9 +1335,15 @@ describe('storyReadsOfSetup', () => {
   ])('reads an entry inside a step for 2 or more investigators: %s', (_, team, reads) => {
     const forTwo: SetupStep[] = [
       {
-        kind: 'whenPlayers',
-        atLeast: 2,
-        then: [{ kind: 'whenStory', condition: ghoulPriestAlive, then: [ghoulPriestShuffledIn] }],
+        kind: 'when',
+        condition: { kind: 'players', atLeast: 2 },
+        then: [
+          {
+            kind: 'when',
+            condition: { kind: 'story', story: ghoulPriestAlive },
+            then: [ghoulPriestShuffledIn],
+          },
+        ],
       },
     ];
 

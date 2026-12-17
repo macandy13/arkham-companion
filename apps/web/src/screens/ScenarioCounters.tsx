@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BoardView, CounterName } from '@arkham/engine';
+import { changeScenarioCounter, removeScenarioCounter } from '@arkham/engine';
 import { CounterBubble } from './CounterBubble';
 import { usePlay } from './PlayContext';
 
@@ -35,7 +36,7 @@ export function ScenarioCounterRows({ board }: { board: BoardView }) {
               data-icon="delete"
               aria-label={t('header.removeCounter', { name })}
               disabled={busy}
-              onClick={() => void actions.perform({ type: 'RemoveScenarioCounter', name })}
+              onClick={() => void actions.perform(removeScenarioCounter(name))}
             />
           </dd>
         </div>
@@ -53,8 +54,7 @@ export function ScenarioCounterRows({ board }: { board: BoardView }) {
                 disabled: busy || shown.value === 0,
               },
               raise: { label: t('header.raiseCounter', { name: shown.name }), disabled: busy },
-              onStep: (by) =>
-                void actions.perform({ type: 'ChangeScenarioCounter', name: shown.name, by }),
+              onStep: (by) => void actions.perform(changeScenarioCounter(shown.name, by)),
             },
           ]}
           onClose={() => setOpen(undefined)}

@@ -1,9 +1,6 @@
 import {
   GRID_CELLS_PER_CARD,
-  doomInPlay,
-  enemiesOnTable,
   mapId,
-  scenario,
   scenarioDeck,
   cardCode,
   scenarioId,
@@ -11,8 +8,11 @@ import {
   type AddMapStep,
   type MapLocation,
   type ScenarioDefinition,
-  type TokenValue,
+  tokensOn,
+  eachEnemy,
+  type CountedToken,
 } from '@arkham/engine';
+import { referenceCard } from '../reference_card';
 import { GATHERING_CODES, GATHERING_SETS } from '../the_gathering/cards';
 import { theGathering } from '../the_gathering/scenario';
 import { ZEALOT_STORY } from '../night_of_the_zealot/story';
@@ -27,23 +27,14 @@ const oneCard = GRID_CELLS_PER_CARD;
 /** Acolyte's "after it enters play: place 1 doom on it" triggers during setup too (FAQ). */
 const acolyteDoom = { doom: 1 };
 
-/** Translation key prefix for The Midnight Masks' reference card effects. */
-const reference = 'scenario.theMidnightMasks.reference';
-
-/**
- * The skull token's "-X": on Easy/Standard X is the most doom on one Cultist
- * enemy in play, on Hard/Expert the doom in play all together (agenda
- * included). Both sides print a "-X", so the value checks the difficulty.
- */
-const doomOfTheCult: TokenValue = (ctx, state) => {
-  if (scenario.pickReferenceSide(state.meta.difficulty) === 'hardExpert')
-    return 0 - doomInPlay(state);
-  const cultistDoom = enemiesOnTable(ctx, state, trait('Cultist')).map(
-    (card) => card.tokens.doom ?? 0,
-  );
-  // Subtracting from 0 rather than negating keeps "no doom" a plain 0, not -0, in the trace.
-  return 0 - Math.max(0, ...cultistDoom);
+/** The skull token's "-X" on Easy/Standard: X is the most doom on one Cultist enemy in play. */
+const mostDoomOnACultist: CountedToken = {
+  kind: 'minusX',
+  x: { kind: 'highest', of: tokensOn(eachEnemy({ trait: trait('Cultist') }), 'doom') },
 };
+
+/** The skull token's "-X" on Hard/Expert: X is the doom in play all together (agenda included). */
+const allDoomInPlay: CountedToken = { kind: 'minusX', x: { kind: 'doomInPlay' } };
 
 /**
  * Arkham's 3×3 grid as the campaign guide lays it out, Downtown and
@@ -102,24 +93,19 @@ export const theMidnightMasks: ScenarioDefinition = {
   id: scenarioId('the-midnight-masks'),
   chaosBag: theGathering.chaosBag,
   referenceCode: cardCode('01120'),
-  reference: {
-    easyStandard: {
-      skull: { effectKey: `${reference}.easyStandard.skull` },
-      cultist: { modifier: -2, effectKey: `${reference}.easyStandard.cultist` },
-      tablet: { modifier: -3, effectKey: `${reference}.easyStandard.tablet` },
-    },
-    hardExpert: {
-      skull: { effectKey: `${reference}.hardExpert.skull` },
-      cultist: { modifier: -2, effectKey: `${reference}.hardExpert.cultist` },
-      tablet: { modifier: -4, effectKey: `${reference}.hardExpert.tablet` },
-    },
-  },
+  reference: referenceCard('theMidnightMasks', {
+    easyStandard: { skull: mostDoomOnACultist, cultist: -2, tablet: -3 },
+    hardExpert: { skull: allDoomInPlay, cultist: -2, tablet: -4 },
+  }),
   agendaDeck: [codes.predatorOrPrey, codes.timeIsRunningShort],
   actDeck: [codes.uncoveringTheConspiracy],
   setup: [
     {
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: ZEALOT_STORY.houseStillStanding, value: true },
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: ZEALOT_STORY.houseStillStanding, value: true },
+      },
       then: [arkham(true), { kind: 'moveInvestigators', to: codes.yourHouse }],
       otherwise: [arkham(false), { kind: 'moveInvestigators', to: codes.rivertown }],
     },
@@ -137,8 +123,8 @@ export const theMidnightMasks: ScenarioDefinition = {
     { kind: 'shuffle', zone: scenarioDeck('cultist') },
     { kind: 'setAside', codes: [codes.theMaskedHunter] },
     {
-      kind: 'whenPlayers',
-      atLeast: 2,
+      kind: 'when',
+      condition: { kind: 'players', atLeast: 2 },
       then: [
         {
           kind: 'spawn',
@@ -149,20 +135,23 @@ export const theMidnightMasks: ScenarioDefinition = {
       ],
     },
     {
-      kind: 'whenPlayers',
-      atLeast: 3,
+      kind: 'when',
+      condition: { kind: 'players', atLeast: 3 },
       then: [
         { kind: 'spawn', code: codes.acolyte, at: codes.downtownFirstBank, tokens: acolyteDoom },
       ],
     },
     {
-      kind: 'whenPlayers',
-      atLeast: 4,
+      kind: 'when',
+      condition: { kind: 'players', atLeast: 4 },
       then: [{ kind: 'spawn', code: codes.acolyte, at: codes.graveyard, tokens: acolyteDoom }],
     },
     {
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: ZEALOT_STORY.ghoulPriestStillAlive, value: true },
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: ZEALOT_STORY.ghoulPriestStillAlive, value: true },
+      },
       then: [{ kind: 'shuffleIntoEncounterDeck', codes: [GATHERING_CODES.ghoulPriest] }],
     },
     {
@@ -176,6 +165,5 @@ export const theMidnightMasks: ScenarioDefinition = {
       ],
     },
   ],
-  modifiers: { tokenValues: { skull: doomOfTheCult } },
   resolutions: theMidnightMasksResolutions,
 };

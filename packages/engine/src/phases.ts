@@ -306,7 +306,7 @@ function stepCommands(
         ...playerOrder(state).map((inv): Command => ({
           type: 'AdjustInvestigator',
           investigatorId: inv.id,
-          stat: 'resources',
+          token: 'resource',
           delta: 1,
         })),
       ];

@@ -1,6 +1,7 @@
 import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation } from 'react-router';
+import { Menu } from './Menu';
 import { OfflineMark } from './OfflineMark';
 import './app_bar.css';
 
@@ -62,17 +63,9 @@ export function AppBarFrame({ children }: { readonly children: ReactNode }) {
 /** The app bar's ⋮ menu: the app's places. */
 function AppMenu() {
   const { t } = useTranslation();
-  const [expanded, setExpanded] = useState(false);
   return (
-    <nav aria-label={t('nav.label')}>
-      <button
-        type="button"
-        data-icon="more"
-        aria-label={t('header.menu')}
-        aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
-      />
-      {expanded && (
+    <Menu icon="more" label={t('header.menu')} navLabel={t('nav.label')}>
+      {() => (
         <ul>
           <li>
             <NavLink to="/" end data-icon="games">
@@ -86,6 +79,6 @@ function AppMenu() {
           </li>
         </ul>
       )}
-    </nav>
+    </Menu>
   );
 }

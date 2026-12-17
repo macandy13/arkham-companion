@@ -14,7 +14,7 @@ import type {
   ScenarioId,
 } from './ids';
 import type { ForbiddenStep, LocationRestriction } from './restrictions';
-import type { Decider, InvestigatorStat, NamedAmount, Phase, TokenKind } from './state';
+import type { Decider, NamedAmount, Phase, TokenKind } from './state';
 import { zoneKey, type Zone } from './zone';
 
 /**
@@ -42,7 +42,7 @@ export type Rejection =
       investigatorCode: InvestigatorCode;
       fate: Exclude<InvestigatorFate, 'alive'>;
     }
-  /** A setup step asks about story record `key` as a `condition`, but the log holds another kind of record there. */
+  /** A setup step or a condition on the table asks about story record `key` as a `condition`, but the log holds another kind of record there. */
   | { code: 'storyConditionMismatch'; key: string; condition: StoryCondition['kind'] }
   /** A campaign setup leaves a member of the log's team without a seat. */
   | { code: 'campaignMemberNotSeated'; investigatorCode: InvestigatorCode }
@@ -98,12 +98,12 @@ export type Rejection =
   | { code: 'investigatorNotAtLocation'; investigatorId: InvestigatorId; locationId: InstanceId }
   /** `DiscoverClues` for more clues than the location has. */
   | { code: 'notEnoughClues'; cardId: InstanceId; available: number; requested: number }
-  /** An investigator counter would drop below zero. */
+  /** An investigator would hold fewer than no tokens of a kind: they pay more than they have. */
   | {
-      code: 'negativeInvestigatorStat';
+      code: 'tooFewTokens';
       investigatorId: InvestigatorId;
-      stat: InvestigatorStat;
-      current: number;
+      token: TokenKind;
+      held: number;
       delta: number;
     }
   /** `MoveTokens` from or to an investigator for a token investigators don't hold (doom, …). */
@@ -243,12 +243,14 @@ export type Rejection =
       action: number;
       investigatorId: InvestigatorId;
     }
-  /** `UseReaction` on a reaction its limit allows no more of now ("(Limit once per round.)"). */
+  /** `Modify` that no card asked for: a lasting modifier names the card whose effect it is. */
+  | { code: 'modifierWithoutCard' }
+  /** `UseAbility` on a reaction its limit allows no more of now ("(Limit once per round.)"). */
   | {
-      code: 'reactionLimitReached';
+      code: 'abilityLimitReached';
       cardId: InstanceId;
       ability: number;
-      investigatorId: InvestigatorId;
+      investigatorId?: InvestigatorId;
     }
   /** `UseCardAction` on an action whose cost the investigator can't pay ("Spend 5 resources:"). */
   | {
@@ -371,7 +373,7 @@ function describe(r: Rejection): string {
     case 'investigatorNeedsReplacement':
       return `investigator ${r.investigatorCode} is ${r.fate} and must be replaced first`;
     case 'storyConditionMismatch':
-      return `setup asks story record ${r.key} as a ${r.condition}, but the log holds another kind`;
+      return `a condition asks story record ${r.key} as a ${r.condition}, but the log holds another kind`;
     case 'campaignMemberNotSeated':
       return `investigator ${r.investigatorCode} of the campaign's team has no seat`;
     case 'unknownMap':
@@ -432,8 +434,8 @@ function describe(r: Rejection): string {
       return `investigator ${r.investigatorId} is not at ${r.locationId}`;
     case 'notEnoughClues':
       return `${r.cardId} has ${r.available} clues, ${r.requested} requested`;
-    case 'negativeInvestigatorStat':
-      return `${r.stat} of ${r.investigatorId} would become ${r.current + r.delta}`;
+    case 'tooFewTokens':
+      return `${r.investigatorId} holds ${r.held} ${r.token} tokens, ${-r.delta} wanted`;
     case 'tokenNotOnInvestigators':
       return `investigators hold no ${r.token} tokens`;
     case 'invalidTokenMove':
@@ -541,8 +543,10 @@ function describe(r: Rejection): string {
       return `${r.investigatorId} cannot take the actions of ${r.cardId} now`;
     case 'cardActionLimitReached':
       return `${r.investigatorId} has used action ${r.action} of ${r.cardId} as often as its limit allows`;
-    case 'reactionLimitReached':
-      return `${r.investigatorId} has used reaction ${r.ability} of ${r.cardId} as often as its limit allows`;
+    case 'modifierWithoutCard':
+      return 'a lasting modifier needs the card whose effect it is';
+    case 'abilityLimitReached':
+      return `${r.investigatorId ?? 'nobody'} has used ability ${r.ability} of ${r.cardId} as often as its limit allows`;
     case 'cardActionCostUnpaid':
       return `${r.investigatorId} cannot pay the cost of action ${r.action} of ${r.cardId}`;
     case 'enterCostUnpaid':

@@ -1,13 +1,21 @@
 import { assertNever, withoutKey } from '@arkham/util';
 import { cardStats, type EngineContext } from './cards';
-import type { Adjustment, ManualAdjust, MoveCard } from './commands';
+import type { Adjustment, AskedByCard, ManualAdjust, MoveCard } from './commands';
 import { agendaThresholdDecision, isInPlay } from './doom';
-import type { ActionsAdjusted, CardMoved, Event, SkillBoostChanged, TokensChanged } from './events';
+import type {
+  ActionsAdjusted,
+  CardMoved,
+  DeckShuffled,
+  Event,
+  SkillBoostChanged,
+  TokensChanged,
+} from './events';
 import type { InstanceId } from './ids';
 import { activeInvestigator } from './investigators';
 import { cardsInZone, currentCardIds, requireCard } from './lookup';
 import { cardMoved, clearTokensEvents, discardEncounterCard, limitReached } from './placement';
 import { apply, replay } from './reducer';
+import { shuffle } from './rng';
 import { readyEnemyEngagements } from './engagement';
 import { discardPileOf } from './player_cards';
 import { CommandRejected } from './rejection';
@@ -36,15 +44,22 @@ function assertNotCurrentStage(state: GameState, cardId: InstanceId): void {
  * (Rules Reference, "Leaves Play"; "Escape the Dorms" removes Your Friend's Room with its Fire! and sets
  * the Servant of Flame aside healed); a correction moves the card alone. A card whose limit is
  * reached there (`limitReached`) does not move: the limit keeps it out, so a revelation leaves it
- * in `resolving`, to be discarded.
+ * in `resolving`, to be discarded. `shuffled` shuffles the deck it went into; a card's effect
+ * shuffles no single card into an empty deck (RR "Discard Piles"), so that card stays too.
  */
-export function handleMoveCard(ctx: EngineContext, state: GameState, cmd: MoveCard): Event[] {
+export function handleMoveCard(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: MoveCard & AskedByCard,
+): Event[] {
   const card = requireCard(state.cards, cmd.cardId);
   // A player card discarded from the table goes back to its owner, out of the scenario's game.
   const to: Zone = cmd.to.kind === 'encounterDiscard' ? discardPileOf(ctx, card) : cmd.to;
   if (limitReached(ctx, state, card.id, to) || strandsAnInvestigator(state, card, to)) return [];
+  if (cmd.shuffled && cmd.source !== undefined && cardsInZone(state, to).length === 0) return [];
   const moved = cardMoved(state, card, to, cmd.index);
-  if (!leavesPlay(state, card, to)) return [moved];
+  const placed: Event[] = cmd.shuffled ? [moved, shuffledWith(state, to, card.id)] : [moved];
+  if (!leavesPlay(state, card, to)) return placed;
   const attachments = cardsInZone(state, attachedTo(card.id)).flatMap((attachedId) =>
     discardEncounterCard(ctx, state, attachedId),
   );
@@ -52,8 +67,15 @@ export function handleMoveCard(ctx: EngineContext, state: GameState, cmd: MoveCa
   const readied: Event[] = card.exhausted
     ? [{ type: 'ExhaustChanged', cardId: card.id, exhausted: false }]
     : [];
-  const left = [...attachments, ...clearTokensEvents(card), ...readied, moved];
+  const left = [...attachments, ...clearTokensEvents(card), ...readied, ...placed];
   return [...left, ...engagementsOnceGrantsLeave(ctx, state, left)];
+}
+
+/** The deck `zone` shuffled with `cardId` added, in an order drawn from the state's RNG. */
+function shuffledWith(state: GameState, zone: Zone, cardId: InstanceId): DeckShuffled {
+  const deck = [...cardsInZone(state, zone).filter((id) => id !== cardId), cardId];
+  const [order, rngState] = shuffle(deck, state.meta.rngState);
+  return { type: 'DeckShuffled', zone, order, rngState };
 }
 
 /**

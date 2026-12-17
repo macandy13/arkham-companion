@@ -159,6 +159,14 @@ export interface ReplaceInvestigator {
   readonly by: InvestigatorCode;
 }
 
+/** The team member `code` hands their seat to the newcomer `by` (`ReplaceInvestigator`). */
+export function replaceInvestigator(
+  code: InvestigatorCode,
+  by: InvestigatorCode,
+): ReplaceInvestigator {
+  return { type: 'ReplaceInvestigator', code, by };
+}
+
 /**
  * A player leaves the campaign between scenarios (Rules Reference, "Joining or Leaving a
  * Campaign"): their team member moves to `formerInvestigators` with trauma, XP and story cards,

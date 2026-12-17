@@ -66,7 +66,7 @@ export type CampaignRejection =
   | { code: 'interludeAlreadyPlayed'; interludeId: InterludeId }
   /** `applyInterlude` for an interlude that does not follow the last played scenario. */
   | { code: 'interludeNotDue'; interludeId: InterludeId }
-  /** An interlude's `whenStory` asks a record as `condition`, but the log holds another kind. */
+  /** An interlude's `when` step asks a record as `condition`, but the log holds another kind. */
   | { code: 'storyConditionMismatch'; key: string; condition: StoryCondition['kind'] }
   /** `AdjustCampaign` delta that is zero or not an integer. */
   | { code: 'invalidDelta'; delta: number }

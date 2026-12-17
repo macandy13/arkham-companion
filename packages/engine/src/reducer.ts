@@ -1,4 +1,7 @@
+import { isInPlay } from './doom';
+import { withoutModifiersEndingAt, withoutModifiersOn } from './lasting_modifiers';
 import { currentUse } from './usage_limits';
+import { takenNow } from './action_costs';
 import { attackPrompt } from './forced_attacks';
 import { withoutFirst, withoutKey } from '@arkham/util';
 import { sameEdge } from './board';
@@ -37,7 +40,7 @@ import type {
 import type { CardCode, InstanceId } from './ids';
 import type { GameMap } from './map';
 import { seedRng } from './rng';
-import { withStatDelta } from './investigators';
+import { withTokenDelta } from './tokens';
 import {
   emptyState,
   type CardInstance,
@@ -63,7 +66,9 @@ function applyInvestigatorLeft(
   // Their engaged enemies leave them, so the enemy phase attacks still asked of them go too.
   const after = {
     ...applied,
-    meta: withoutRemindersOn(applied.meta, { investigator: investigatorId }),
+    meta: withoutModifiersOn(withoutRemindersOn(applied.meta, { investigator: investigatorId }), {
+      investigatorId,
+    }),
     pending: applied.pending.filter(
       (d) =>
         d.prompt !== attackPrompt('enemyPhase') ||
@@ -140,11 +145,11 @@ export function apply(state: GameState, event: Event): GameState {
         actionUses: [...(card.actionUses ?? []), use],
       }));
     }
-    case 'ReactionUsed': {
+    case 'AbilityUsed': {
       const use = { ability: event.ability, ...currentUse(state, event.investigatorId) };
       return updateCard(state, event.cardId, (card) => ({
         ...card,
-        reactionUses: [...(card.reactionUses ?? []), use],
+        abilityUses: [...(card.abilityUses ?? []), use],
       }));
     }
     case 'TokensChanged':
@@ -163,7 +168,7 @@ export function apply(state: GameState, event: Event): GameState {
       return applyCardFlipped(state, event);
     case 'CardCodeChanged':
       return updateCard(state, event.cardId, (card) => ({
-        ...withoutKey(withoutKey(card, 'actionUses'), 'reactionUses'),
+        ...withoutKey(withoutKey(card, 'actionUses'), 'abilityUses'),
         code: event.code,
       }));
     case 'ConnectionChanged':
@@ -174,8 +179,6 @@ export function apply(state: GameState, event: Event): GameState {
       return applyLayoutCellSet(state, event);
     case 'InvestigatorMoved':
       return applyInvestigator(state, event, (inv) => ({ ...inv, locationId: event.to }));
-    case 'InvestigatorChanged':
-      return applyInvestigator(state, event, (inv) => withStatDelta(inv, event.stat, event.delta));
     case 'InvestigatorDefeated':
       return applyInvestigatorLeft(state, event.investigatorId, {
         status: 'defeated',
@@ -205,7 +208,6 @@ export function apply(state: GameState, event: Event): GameState {
     case 'CommandDeferred':
     case 'CluesDiscovered':
     case 'SkillTestResolved':
-    case 'SkillTestEnded':
     case 'EnemyAttacked':
     case 'EnemyEvaded':
       return state;
@@ -236,13 +238,26 @@ export function apply(state: GameState, event: Event): GameState {
       return {
         ...state,
         meta: {
-          ...withoutRemindersEndingAt(
-            withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
+          ...withoutModifiersEndingAt(
+            withoutRemindersEndingAt(
+              withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
+              'round',
+            ),
             'round',
           ),
           turnsTaken: [],
         },
       };
+    case 'ModifierAdded':
+      return {
+        ...state,
+        meta: {
+          ...state.meta,
+          lastingModifiers: [...(state.meta.lastingModifiers ?? []), event.modifier],
+        },
+      };
+    case 'SkillTestEnded':
+      return { ...state, meta: withoutModifiersEndingAt(state.meta, 'test') };
     case 'InvestigatorRestricted': {
       const { investigatorId, restriction, until } = event;
       const lasting = { investigatorId, restriction, until };
@@ -282,7 +297,7 @@ export function apply(state: GameState, event: Event): GameState {
         actionsRemaining: inv.actionsRemaining - event.amount,
       }));
       if (event.for.kind !== 'basic') return spent;
-      const taken = { investigatorId: event.investigatorId, action: event.for.action };
+      const taken = takenNow(state, event.investigatorId, event.for.action);
       return {
         ...spent,
         meta: { ...spent.meta, actionsTaken: [...(spent.meta.actionsTaken ?? []), taken] },
@@ -303,7 +318,7 @@ export function apply(state: GameState, event: Event): GameState {
       return endTurn(
         {
           ...state,
-          meta: withoutRemindersEndingAt(state.meta, 'turn'),
+          meta: withoutModifiersEndingAt(withoutRemindersEndingAt(state.meta, 'turn'), 'turn'),
         },
         event.investigatorId,
       );
@@ -369,8 +384,19 @@ function applyDeckShuffled(state: GameState, e: DeckShuffled): GameState {
   };
 }
 
+/**
+ * `state` without the lasting effects on the card `cardId` once it is out of play, its reminders
+ * and its lasting modifiers (RR "Leaves Play"), whichever way it left: moved or defeated.
+ */
+function withoutLastingOnCardOutOfPlay(state: GameState, cardId: InstanceId): GameState {
+  const reminded = withoutRemindersOnCardOutOfPlay(state, cardId);
+  const card = reminded.cards[cardId];
+  if (card === undefined || isInPlay(reminded, card)) return reminded;
+  return { ...reminded, meta: withoutModifiersOn(reminded.meta, { cardId }) };
+}
+
 function applyCardMoved(state: GameState, e: CardMoved): GameState {
-  return withoutRemindersOnCardOutOfPlay(moveCard(state, e.cardId, e.to, e.index), e.cardId);
+  return withoutLastingOnCardOutOfPlay(moveCard(state, e.cardId, e.to, e.index), e.cardId);
 }
 
 /** Moves a card to `to` (position `index`, default the end); unknown cards leave the state as is. */
@@ -429,7 +455,7 @@ function applyEnemyDefeated(state: GameState, e: EnemyDefeated): GameState {
     exhausted: false,
     tokens: {},
   }));
-  return withoutRemindersOnCardOutOfPlay(withoutDecisionsAbout(cleared, e.enemyId), e.enemyId);
+  return withoutLastingOnCardOutOfPlay(withoutDecisionsAbout(cleared, e.enemyId), e.enemyId);
 }
 
 /** Replaces one card with `update(card)`; unknown cards leave the state as is. */
@@ -475,13 +501,14 @@ function applyChaosTokenReleased(state: GameState, e: ChaosTokenReleased): GameS
 }
 
 function applyTokensChanged(state: GameState, e: TokensChanged): GameState {
+  if ('investigatorId' in e)
+    return applyInvestigator(state, e, (inv) => withTokenDelta(inv, e.token, e.delta));
   const card = state.cards[e.cardId];
   if (!card) return state;
-  const tokens = { ...card.tokens };
-  const value = (tokens[e.token] ?? 0) + e.delta;
-  if (value === 0) delete tokens[e.token];
-  else tokens[e.token] = value;
-  return { ...state, cards: { ...state.cards, [e.cardId]: { ...card, tokens } } };
+  return {
+    ...state,
+    cards: { ...state.cards, [e.cardId]: withTokenDelta(card, e.token, e.delta) },
+  };
 }
 
 function applyCardFlipped(state: GameState, e: CardFlipped): GameState {

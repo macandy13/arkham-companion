@@ -1,19 +1,20 @@
 import {
   cardCode,
-  cardStats,
   fixed,
   GRID_CELLS_PER_CARD,
-  isInPlay,
   perInvestigator,
-  scenario,
   scenarioId,
   trait,
   type CardCode,
   type ChaosToken,
   type Difficulty,
   type ScenarioDefinition,
-  type TokenValue,
+  eachInPlay,
+  thereAre,
+  yourLocation,
+  type CountedToken,
 } from '@arkham/engine';
+import { referenceCard } from '../reference_card';
 import { ASH_STORY } from '../brethren_of_ash/story';
 import { SPREADING_FLAMES_CODES } from '../spreading_flames/cards';
 import { spreadingFlames } from '../spreading_flames/scenario';
@@ -22,9 +23,6 @@ import { queenOfAshResolutions } from './resolutions';
 
 const codes = QUEEN_OF_ASH_CODES;
 const fire = SPREADING_FLAMES_CODES.fire;
-
-/** Translation key prefix for Queen of Ash's reference card effects. */
-const reference = 'scenario.queenOfAsh.reference';
 
 const oneCard = GRID_CELLS_PER_CARD;
 
@@ -58,34 +56,20 @@ const INTRO_TOKENS: Readonly<Record<Difficulty, readonly ChaosToken[]>> = {
   expert: ['elderThing', 'tablet', 'cultist', 'skull'],
 };
 
-/** Whether the reference card's Hard/Expert side is in use. */
-const hardExpert = (difficulty: Difficulty) =>
-  scenario.pickReferenceSide(difficulty) === 'hardExpert';
+/** "-X": X is the number of Fire! treacheries in play, `times` over. */
+function firesInPlay(times: number): CountedToken {
+  return { kind: 'minusX', x: { kind: 'count', of: eachInPlay({ code: fire }) }, times };
+}
 
 /**
- * The skull token's "-X": X is the number of Fire! treacheries in play, twice that on
- * Hard/Expert.
+ * The tablet's -2, or -4 at a Ritual Site location, on Easy/Standard. Hard/Expert prints -4,
+ * whose automatic failure at a Ritual Site is its effect.
  */
-const firesInPlay: TokenValue = (_ctx, state) => {
-  const fires = Object.values(state.cards).filter(
-    (card) => card.code === fire && isInPlay(state, card),
-  ).length;
-  // Subtracting from 0 rather than negating keeps "none" a plain 0, not -0, in the trace.
-  return 0 - fires * (hardExpert(state.meta.difficulty) ? 2 : 1);
-};
-
-/**
- * The tablet's -2, or -4 at a Ritual Site location on Easy/Standard; -4 on Hard/Expert, whose
- * automatic failure at a Ritual Site is its effect.
- */
-const ritualSite: TokenValue = (ctx, state, test) => {
-  if (hardExpert(state.meta.difficulty)) return -4;
-  const locationId = state.investigators.find(({ id }) => id === test.investigatorId)?.locationId;
-  const location = locationId === undefined ? undefined : state.cards[locationId];
-  const atRitualSite =
-    location !== undefined &&
-    cardStats(ctx.cards, location.code).traits?.includes(trait('Ritual Site')) === true;
-  return atRitualSite ? -4 : -2;
+const ritualSite: CountedToken = {
+  kind: 'when',
+  condition: thereAre(eachInPlay({ at: yourLocation(), trait: trait('Ritual Site') }), { min: 1 }),
+  then: -4,
+  otherwise: -2,
 };
 
 /**
@@ -113,27 +97,20 @@ export const queenOfAsh: ScenarioDefinition = {
     expert: [...spreadingFlames.chaosBag.expert, 'cultist', 'cultist'],
   },
   referenceCode: cardCode('12168'),
-  reference: {
-    easyStandard: {
-      skull: { effectKey: `${reference}.easyStandard.skull` },
-      cultist: { modifier: -2, effectKey: `${reference}.easyStandard.cultist` },
-      tablet: { effectKey: `${reference}.easyStandard.tablet` },
-      elderThing: { modifier: -3, effectKey: `${reference}.easyStandard.elderThing` },
-    },
-    hardExpert: {
-      skull: { effectKey: `${reference}.hardExpert.skull` },
-      cultist: { modifier: -3, effectKey: `${reference}.hardExpert.cultist` },
-      tablet: { effectKey: `${reference}.hardExpert.tablet` },
-      elderThing: { modifier: -5, effectKey: `${reference}.hardExpert.elderThing` },
-    },
-  },
+  reference: referenceCard('queenOfAsh', {
+    easyStandard: { skull: firesInPlay(1), cultist: -2, tablet: ritualSite, elderThing: -3 },
+    hardExpert: { skull: firesInPlay(2), cultist: -3, tablet: -4, elderThing: -5 },
+  }),
   agendaDeck: [codes.aGathering, codes.aRitual, codes.brethrenOfAsh],
   actDeck: [codes.searchTheSewers, codes.stopTheRite],
   setup: [
     { kind: 'addChaosTokens', tokens: INTRO_TOKENS },
     {
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: ASH_STORY.discoveredTheCultsWhereabouts, value: true },
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: ASH_STORY.discoveredTheCultsWhereabouts, value: true },
+      },
       then: [],
       otherwise: [
         { kind: 'placeTokens', target: codes.aGathering, token: 'doom', amount: fixed(1) },
@@ -154,13 +131,19 @@ export const queenOfAsh: ScenarioDefinition = {
       connections: SEWER_TUNNELS.map((tunnel) => ({ from: codes.sewerCulvert, to: tunnel })),
     },
     {
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: ASH_STORY.scouredArkhamForAnswers, value: true },
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: ASH_STORY.scouredArkhamForAnswers, value: true },
+      },
       then: [{ kind: 'investigatorsStartWith', clues: 1 }],
     },
     {
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: ASH_STORY.stirredUpTrouble, value: true },
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: ASH_STORY.stirredUpTrouble, value: true },
+      },
       then: [
         {
           kind: 'spawnAtRandom',
@@ -173,14 +156,17 @@ export const queenOfAsh: ScenarioDefinition = {
       ],
     },
     {
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: ASH_STORY.killedTheServantOfFlame, value: true },
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: ASH_STORY.killedTheServantOfFlame, value: true },
+      },
       then: [],
       otherwise: [{ kind: 'setAside', codes: [codes.servantOfFlame] }],
     },
     {
-      kind: 'whenPlayers',
-      atLeast: 3,
+      kind: 'when',
+      condition: { kind: 'players', atLeast: 3 },
       then: [{ kind: 'placeTokens', target: codes.aGathering, token: 'doom', amount: fixed(1) }],
     },
     {
@@ -203,6 +189,5 @@ export const queenOfAsh: ScenarioDefinition = {
       exclude: [codes.servantOfFlame],
     },
   ],
-  modifiers: { tokenValues: { skull: firesInPlay, tablet: ritualSite } },
   resolutions: queenOfAshResolutions,
 };

@@ -40,7 +40,7 @@ Tablet landscape first. Header (round, phase, agenda/act, undo), map centre (pan
 **Game management**
 
 - **Home screen:** saved games and campaigns, newest first, each with scenario, investigators, round/phase and last played. Actions: resume, rename, duplicate, delete, export.
-- **Two ways to start:** *New campaign* (campaign and difficulty → investigators → summary; plays the scenarios in order with a campaign log) and *Quick game* (any single scenario and difficulty → investigators → summary; standalone chaos bag, no log). Investigators are 1–4 in player order. Confirming runs the setup and opens the board.
+- **Two ways to start:** *New campaign* (campaign and difficulty → investigators → summary; plays the scenarios in order with a campaign log) and *One scenario* (any single scenario and difficulty → investigators → summary; standalone chaos bag, no log). Investigators are 1–4 in player order. Confirming runs the setup and opens the board.
 - **Resume** restores the exact state (snapshot + replay). **Load** imports a JSON export as a new saved game.
 - **Auto-save** on every command; there is no manual save.
 
@@ -72,6 +72,7 @@ flowchart LR
   MC1 --> M9[M9 Publication]
   M3 --> MD[MD Design language]
   ME --> MS[MS Streamlining]
+  ME --> MF[MF Engine follow-ups]
   M1V --> MP[MP Smarter play tester]
 ```
 
@@ -84,7 +85,8 @@ flowchart LR
 | [M2 Game management UI](https://github.com/macandy13/arkham-companion/issues/264) | Investigator catalog, home screen with saved games, new-game wizard with investigator picker, resume, export/import | Needs only engine setup, and gives M3 real saved games to work with | Pick investigators, start, leave and resume games on a tablet; back them up |
 | [M3 Play screen UI](https://github.com/macandy13/arkham-companion/issues/265) | Header, map with pan/zoom, investigator bar, encounter panel, decision dialog, card zoom, event log; sandbox scenario playable on a tablet | Built on the proven engine with fake data, so only UI issues remain | A full game loop on a tablet (with the sandbox scenario) |
 | [M4 Scenario data + first scenario](https://github.com/macandy13/arkham-companion/issues/266) | ArkhamCards layout import, connection symbol extraction, manual connection editor; the generic rules *Night of the Zealot* needs; *The Gathering* complete | Engine and UI are proven; now only data and scenario rules can break | The first real scenario, playable at the table; a recipe for every later one |
-| [ME Engine consistency](https://github.com/macandy13/arkham-companion/issues/545) | Easy wins from the [encounter rule census](encounter-card-analysis.md#encounter-rule-census): existing commands usable by cards, symmetric conditions and references, keyword details, variants of supported rules; keeping the census current | Makes the rules the engine already has work everywhere before new ones are added; ME.1–ME.3 first, the rest interleaved with MC1 | More encounter cards automated in every campaign, no new screens |
+| [ME Engine consistency](https://github.com/macandy13/arkham-companion/issues/545) | Easy wins from the [encounter rule census](encounter-card-analysis.md#encounter-rule-census): existing commands usable by cards, symmetric conditions and references, keyword details, variants of supported rules; keeping the census current | Made the rules the engine already had work everywhere before new ones were added (done; later generic engine work goes to MF) | More encounter cards automated in every campaign, no new screens |
+| [MF Engine follow-ups](https://github.com/macandy13/arkham-companion/issues/1847) | Generic engine work found after ME closed: follow-ups deferred until a supported card needs them, and gaps playtests find in the basic operations | ME is done; generic engine work still needs a home outside the campaign milestones | Engine rules ready as the campaigns that need them arrive |
 | [MC1 Night of the Zealot](https://github.com/macandy13/arkham-companion/issues/552) | *The Gathering*, *The Midnight Masks* and *The Devourer Below* (done), the remaining Night of the Zealot rules (scenario actions, constant modifiers, attachments, objectives), campaign screen, export, and the *Return to* box | Reuses the M4 recipe; the first campaign is the reference for every later one | The first complete campaign, with or without Return to, no paper log needed |
 | [M6 Comfort](https://github.com/macandy13/arkham-companion/issues/268) | Chaos bag module, card and UI languages, auto-layout, offline preload, polish | Nice to have, nothing blocks play | Cards in the group's language, reliable offline play, tidier maps, smoother app |
 | [MD Design language](https://github.com/macandy13/arkham-companion/issues/740) | One look for the whole app: playmat skins, campaign-guide paper for every dialog and screen, menus and toasts, welcome and loading screens, token sets | The campaign log brought the paper look; the other screens follow before more dialogs are built in the old style | A consistent, themed app with tokens like the ones on the table |
@@ -120,7 +122,7 @@ Designs for parts that have a milestone but no code yet. The PR that builds one 
 ### Campaign mode ([M1C](https://github.com/macandy13/arkham-companion/issues/262), [MC1](https://github.com/macandy13/arkham-companion/issues/552))
 
 - **Campaign log:** investigators, trauma, XP, killed or insane, story records, chaos bag. `GameState.campaign` is a stub until then.
-- **Chaos bag:** standalone uses the scenario default per difficulty; a campaign uses the log, modified by resolutions. Scenarios that build on earlier ones read the log in their setup (`whenStory` steps).
+- **Chaos bag:** standalone uses the scenario default per difficulty; a campaign uses the log, modified by resolutions. Scenarios that build on earlier ones read the log in their setup (`when` steps).
 - **Resolutions:** declarative steps (`record`, `addChaosToken`, `removeChaosToken`, `awardXp`, `addTrauma`), confirmed by the players. Deck upgrades stay with the players.
 - **Campaign screen:** a clickable prototype is at [`/prototype/campaign_log/`](https://macandy13.github.io/arkham-companion/prototype/campaign_log/) ([source](../apps/web/public/prototype/campaign_log/index.html); `?demo=gatheringEnded`, `afterMasks`, `killed`, `over`, `newCampaign` pick an example state). The log is drawn after the Core Set's campaign log sheet: a collage of papers on a starfield, in the same look in both app themes, like the cards.
   - *Index card:* "Campaign Log:" and the campaign name in script, then four investigator columns as on the paper sheet, one per investigator and the rest left blank: player name, investigator, unspent XP (an old value is crossed out and the new one written next to it), physical and mental trauma as tally marks, earned story assets and weaknesses. Tapping a column opens the investigator: spend XP, correct the log (Done/Cancel, one undo step), leave the campaign (they stay in the log and may rejoin between scenarios), or pick a replacement for a killed or insane one.

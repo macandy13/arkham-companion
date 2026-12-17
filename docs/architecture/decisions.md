@@ -31,6 +31,8 @@ Player cards change a draw after it is out (ME.24), so the dialog keeps it as a 
 
 Before the draw, [`skillTestOdds`](../../packages/engine/src/skill_test_odds.ts) works out how likely the test is to pass from the bag: every way `drawTokens` could draw, each valued by `skillTestSuggestion`. A draw with a token the engine has no number for (the elder sign, a symbol whose effect replaces its number) counts as `unknown` rather than a guess. Draws that revealed the same tokens share their odds, so a bag full of bless and curse tokens stays quick.
 
+A symbol token's value comes from the reference card side for the difficulty: its printed `modifier`, or `counted`, a value the table decides as the test resolves ([`CountedToken`](../../packages/engine/src/abilities/types.ts)). That is data, read by `countedTokenValue` with the ability references: "-X" where X counts what a reference names (`count`: "Ghoul enemies at your location"), sums or takes the highest of a `Quantity` ("clues you control", "most doom on a Cultist enemy"), or reads the doom in play or the act's number, `times` over and `plus` more; or a number that changes with an `AbilityCondition` ("-4 instead at a Ritual Site"). `you()` is the tester and `yourLocation()` where they test.
+
 Sealed tokens are out of `GameState.chaosBag` (`SealChaosToken`, `ReleaseChaosToken`, rules "Skill tests"), so no draw reveals them.
 
 The answer stays the players' pass or fail.
@@ -40,4 +42,4 @@ The answer stays the players' pass or fail.
 - **Ask the players something:** return a `RequestDecision`; helpers for common shapes are in [`decisions.ts`](../../packages/engine/src/decisions.ts).
 - **A new kind of question:** a `DecisionKind`, plus its debug sentence in [`describe_decision.ts`](../../packages/engine/src/describe_decision.ts). A new adjustable count is a name in `NAMED_AMOUNTS`.
 - **A new skill-tested action:** a `TestedAction`, and its handler raising the test with its results as the options' commands (`skillTest` in [`skill_tests.ts`](../../packages/engine/src/skill_tests.ts)).
-- **A board-dependent token value ("-X"):** a `tokenValues` entry in the scenario's `modifiers`.
+- **A board-dependent token value ("-X"):** a `CountedToken` on the reference card side (`SymbolTokenEffect.counted`), written with the scenarios' `referenceCard`; a new thing to count is a `TokenX` kind, read in `countedTokenValue`.

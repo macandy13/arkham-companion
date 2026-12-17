@@ -2,8 +2,9 @@ import { assertNever, drawWithoutReplacement } from '@arkham/util';
 import {
   findCurrentScenarioId,
   findInvestigator,
-  storyHolds,
+  logConditionAnswer,
   type CampaignLog,
+  type LogCondition,
   type StoryCondition,
 } from './campaign/campaign_log';
 import {
@@ -40,6 +41,7 @@ import type { ScenarioDefinition } from './scenario';
 import { spawnZone } from './spawn';
 import type { ChaosToken, Difficulty, TokenKind } from './state';
 import { sameZone, scenarioDeck, type ScenarioDeck, type Zone } from './zone';
+import { withTokenDelta } from './tokens';
 
 /**
  * A location an `AddMapStep` puts into play, unrevealed unless `faceUp`, drawn in its `at` cell
@@ -176,14 +178,15 @@ export interface MoveInvestigatorsStep {
 }
 
 /**
- * Steps that apply only when the campaign log's story answers `condition`
- * with yes, `otherwise` steps when it answers no ("If the Ghoul Priest is
- * still alive, shuffle him into the encounter deck"). A standalone game has
- * no log and answers as an empty one (`storyHolds`).
+ * Steps that apply only when the campaign log or the team's size answers `condition` with yes,
+ * `otherwise` steps when it answers no ("If the Ghoul Priest is still alive, shuffle him into the
+ * encounter deck", "if there are 3 or more investigators"). A standalone game has no log and
+ * answers as an empty one (`storyHolds`). Interludes and resolutions branch with a `when` step
+ * of the same shape (resolutions on an `AbilityCondition`).
  */
-export interface WhenStoryStep {
-  kind: 'whenStory';
-  condition: StoryCondition;
+export interface WhenStep {
+  kind: 'when';
+  condition: LogCondition;
   then: readonly SetupStep[];
   otherwise?: readonly SetupStep[];
 }
@@ -229,24 +232,16 @@ export interface SpawnAtRandomStep {
   tokens?: Readonly<Partial<Record<CardCode, Partial<Record<TokenKind, number>>>>>;
 }
 
-/** Steps that apply only with at least `atLeast` investigators ("if there are 3 or more"). */
-export interface WhenPlayersStep {
-  kind: 'whenPlayers';
-  atLeast: number;
-  then: readonly SetupStep[];
-}
-
 /**
  * One declarative setup instruction (architecture "Scenarios"). Cards are
  * referred to by card code; a step that targets an existing card
  * (`placeTokens`, `spawn.at`, `moveInvestigators`) needs exactly one instance
  * of that code created by an earlier step.
  */
-export type SetupStep =
-  PlacingStep | WhenStoryStep | WhenPlayersStep | OneAtRandomStep | SpawnAtRandomStep;
+export type SetupStep = PlacingStep | WhenStep | OneAtRandomStep | SpawnAtRandomStep;
 
 /**
- * A setup step that changes the table; `WhenStoryStep`s, `WhenPlayersStep`s,
+ * A setup step that changes the table; `WhenStep`s,
  * `OneAtRandomStep`s and `SpawnAtRandomStep`s resolve to these, and locations to one of their versions, before any is
  * applied.
  */
@@ -393,8 +388,11 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     difficulty,
     seed: options.seed,
     investigators: options.investigators.map((seat, index) => ({
-      ...withTrauma(startingInvestigator(ctx, seat, index), log),
-      clues: draft.investigatorClues,
+      ...withTokenDelta(
+        withTrauma(startingInvestigator(ctx, seat, index), log),
+        'clue',
+        draft.investigatorClues,
+      ),
       ...(location === undefined ? {} : { locationId: location }),
     })),
     maps: draft.maps,
@@ -443,8 +441,11 @@ function withTrauma(
   if (!member) return investigator;
   return {
     ...investigator,
-    health: { ...investigator.health, damage: member.physicalTrauma },
-    sanity: { ...investigator.sanity, horror: member.mentalTrauma },
+    tokens: withTokenDelta(
+      withTokenDelta(investigator, 'damage', member.physicalTrauma),
+      'horror',
+      member.mentalTrauma,
+    ).tokens,
   };
 }
 
@@ -461,11 +462,9 @@ function startingInvestigator(
     code,
     name: card.name,
     seat,
-    health: { max: card.health, damage: 0 },
-    sanity: { max: card.sanity, horror: 0 },
-    clues: 0,
-    resources: STARTING_RESOURCES,
-    doomOnPlayerCards: 0,
+    health: card.health,
+    sanity: card.sanity,
+    tokens: { resource: STARTING_RESOURCES },
     skills: card.skills,
     ...(card.imageSrc === undefined ? {} : { imageSrc: card.imageSrc }),
     status: 'active',
@@ -491,7 +490,7 @@ function furtherDeckCards(
 }
 
 /**
- * A campaign log entry a setup reads (`WhenStoryStep`) and the steps it takes for the log, which
+ * A campaign log entry a setup reads (a `WhenStep` on a `story` condition) and the steps it takes for the log, which
  * the setup preview shows the players ("The Ghoul Priest is still out there → he is shuffled
  * into the encounter deck"). Produced by `storyReadsOfSetup`.
  */
@@ -515,12 +514,14 @@ export function storyReadsOfSetup(
 ): readonly StoryRead[] {
   return setup.flatMap((step): readonly StoryRead[] => {
     switch (step.kind) {
-      case 'whenPlayers':
-        return log.investigators.length >= step.atLeast ? storyReadsOfSetup(step.then, log) : [];
-      case 'whenStory': {
-        const holds = storyAnswer(log.story, step.condition);
+      case 'when': {
+        const { condition } = step;
+        const holds = logConditionAnswer(log.story, log.investigators.length, condition);
         const steps = holds ? step.then : (step.otherwise ?? []);
-        return [{ condition: step.condition, holds, steps }, ...storyReadsOfSetup(steps, log)];
+        // Only story conditions read the log; the team's size is no entry to show.
+        const read =
+          condition.kind === 'story' ? [{ condition: condition.story, holds, steps }] : [];
+        return [...read, ...storyReadsOfSetup(steps, log)];
       }
       // Which option a oneAtRandom step takes depends on the seed, not the log, so the preview
       // can't name it before setup.
@@ -543,21 +544,6 @@ export function storyReadsOfSetup(
         return assertNever(step);
     }
   });
-}
-
-/**
- * The log's answer to a `WhenStoryStep`'s condition. Throws `CommandRejected` when the entry has
- * another kind than the condition reads, which is a scenario data error.
- */
-function storyAnswer(story: CampaignLog['story'], condition: StoryCondition): boolean {
-  const holds = storyHolds(story, condition);
-  if (holds === undefined)
-    throw new CommandRejected({
-      code: 'storyConditionMismatch',
-      key: condition.key,
-      condition: condition.kind,
-    });
-  return holds;
 }
 
 /** What decides which conditional and random steps apply. */
@@ -583,23 +569,21 @@ function seededPicker(seed: number): (bound: number) => number {
 }
 
 /**
- * The steps that apply, in order, with each `WhenStoryStep`, `WhenPlayersStep` and
+ * The steps that apply, in order, with each `WhenStep` and
  * `OneAtRandomStep` replaced by the steps it picks.
  */
 function placingSteps(steps: readonly SetupStep[], picks: StepPicks): readonly PlacingStep[] {
   const { story, playerCount } = picks;
   return steps.flatMap((step) => {
     switch (step.kind) {
-      case 'whenPlayers':
-        return playerCount >= step.atLeast ? placingSteps(step.then, picks) : [];
+      case 'when': {
+        const holds = logConditionAnswer(story, playerCount, step.condition);
+        return placingSteps(holds ? step.then : (step.otherwise ?? []), picks);
+      }
       case 'oneAtRandom':
         return placingSteps(step.options[picks.pick(step.options.length)] ?? [], picks);
       case 'spawnAtRandom':
         return randomSpawns(step, picks);
-      case 'whenStory': {
-        const holds = storyAnswer(story, step.condition);
-        return placingSteps(holds ? step.then : (step.otherwise ?? []), picks);
-      }
       default:
         return [step];
     }

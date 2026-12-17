@@ -1,6 +1,12 @@
 import { scenarioId } from '../ids';
 import { describe, expect, it } from 'vitest';
-import { daisyMember, makeCampaignLog, rolandMember, wendyMember } from '../../test/utils';
+import {
+  daisyMember,
+  makeCampaignLog,
+  rejectionOf,
+  rolandMember,
+  wendyMember,
+} from '../../test/utils';
 import {
   countAvailableXp,
   findInvestigator,
@@ -11,6 +17,9 @@ import {
   countTrauma,
   changeTrauma,
   storyHolds,
+  logConditionAnswer,
+  logConditionHolds,
+  type LogCondition,
   sameStoryValue,
   type CampaignInvestigator,
 } from './campaign_log';
@@ -157,6 +166,44 @@ describe('storyHolds', () => {
         { kind: 'atLeastNames', key: 'cultistsWhoGotAway', count: 1 },
       ),
     ).toBeUndefined();
+  });
+});
+
+describe('logConditionHolds', () => {
+  const houseStanding = { houseStillStanding: { kind: 'flag', value: true } } as const;
+
+  it.each([
+    [
+      'the house still stands',
+      { kind: 'story', story: { kind: 'flag', key: 'houseStillStanding', value: true } },
+      true,
+    ],
+    [
+      'the house burned',
+      { kind: 'story', story: { kind: 'flag', key: 'houseStillStanding', value: false } },
+      false,
+    ],
+    ['2 or more investigators play', { kind: 'players', atLeast: 2 }, true],
+    ['3 or more investigators play', { kind: 'players', atLeast: 3 }, false],
+  ] satisfies [string, LogCondition, boolean][])(
+    'answers "%s" for 2 investigators whose house still stands',
+    (_, condition, holds) => {
+      expect(logConditionHolds(houseStanding, 2, condition)).toBe(holds);
+    },
+  );
+
+  it('has no answer for a story record of another kind than the condition asks about', () => {
+    const asksAList: LogCondition = {
+      kind: 'story',
+      story: { kind: 'atLeastNames', key: 'houseStillStanding', count: 1 },
+    };
+
+    expect(logConditionHolds(houseStanding, 2, asksAList)).toBeUndefined();
+    expect(rejectionOf(() => logConditionAnswer(houseStanding, 2, asksAList))).toEqual({
+      code: 'storyConditionMismatch',
+      key: 'houseStillStanding',
+      condition: 'atLeastNames',
+    });
   });
 });
 

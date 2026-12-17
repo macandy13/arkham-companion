@@ -1,4 +1,4 @@
-import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useContext, useId, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -17,6 +17,7 @@ import { CardAdjustments } from './CardAdjustments';
 import { CardReminders } from './CardReminders';
 import { CardZoom } from './CardZoom';
 import { usePlay } from './PlayContext';
+import { CardPickDialog } from './CardPickDialog';
 
 /**
  * The cards attached to a location or an enemy (`host`), fanned as small cards across the bottom
@@ -142,12 +143,7 @@ function AttachedCard({ card, onOpen }: { card: CardFaceView; onOpen: () => void
   );
 }
 
-/**
- * The player cards that attach to `host`, by name, to pick the one the players attached at the
- * table, and Cancel. A native modal `<dialog>` over the details brings focus trapping and Escape,
- * which closes only it. It leaves the phone's back gesture to the details (`useBackCloses`),
- * since each card entry's back step closes every card that listens, and this one is small.
- */
+/** The player cards that attach to `host`, by name, to pick the one the players attached at the table. */
 function AttachCardDialog({
   host,
   cards,
@@ -160,43 +156,14 @@ function AttachCardDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const titleId = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby={titleId}
-      data-dialog="attach-card"
-      onCancel={(event) => {
-        // React passes `cancel` on to the details around it, and Escape here closes only this one.
-        event.stopPropagation();
-        onClose();
-      }}
-    >
-      <h2 id={titleId}>{t('attached.attachTo', { host })}</h2>
-      <ul>
-        {cards.map((card) => (
-          <li key={card.code}>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onAttach(card);
-              }}
-            >
-              {card.name}
-            </button>
-          </li>
-        ))}
-      </ul>
-      <footer>
-        <button type="button" onClick={onClose}>
-          {t('games.cancel')}
-        </button>
-      </footer>
-    </dialog>
+    <CardPickDialog
+      name="attach-card"
+      title={t('attached.attachTo', { host })}
+      groups={[{ key: 'cards', cards }]}
+      keyOf={(card) => card.code}
+      onPick={onAttach}
+      onClose={onClose}
+    />
   );
 }

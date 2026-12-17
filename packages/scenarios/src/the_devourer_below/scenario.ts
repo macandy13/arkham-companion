@@ -1,6 +1,5 @@
 import {
   cardStats,
-  enemiesOnTable,
   cardCode,
   scenarioId,
   trait,
@@ -9,8 +8,10 @@ import {
   type MapConnection,
   type ScenarioDefinition,
   type SetupStep,
-  type TokenValue,
+  eachEnemy,
+  type CountedToken,
 } from '@arkham/engine';
+import { referenceCard } from '../reference_card';
 import { GATHERING_CODES, GATHERING_SETS } from '../the_gathering/cards';
 import { theGathering } from '../the_gathering/scenario';
 import {
@@ -31,13 +32,11 @@ import { theDevourerBelowResolutions } from './resolutions';
 const codes = DEVOURER_BELOW_CODES;
 const sets = DEVOURER_BELOW_SETS;
 
-/** Translation key prefix for The Devourer Below's reference card effects. */
-const reference = 'scenario.theDevourerBelow.reference';
-
 /** The skull token's "-X" on Easy/Standard: X is the number of Monster enemies in play. */
-const monstersInPlay: TokenValue = (ctx, state) =>
-  // Subtracting from 0 rather than negating keeps "no Monster" a plain 0, not -0, in the trace.
-  0 - enemiesOnTable(ctx, state, trait('Monster')).length;
+const monstersInPlay: CountedToken = {
+  kind: 'minusX',
+  x: { kind: 'count', of: eachEnemy({ trait: trait('Monster') }) },
+};
 
 /**
  * The six Arkham Woods, in the order of the ring their revealed sides print (each to the two
@@ -77,8 +76,11 @@ const theWoods: AddMapStep = {
 
 /** "Place 1 doom on agenda 1a" for each step of 2 Cultists who got away (1–2: 1, 3–4: 2, 5–6: 3). */
 const doomForCultistsWhoGotAway: readonly SetupStep[] = [1, 3, 5].map((count) => ({
-  kind: 'whenStory',
-  condition: { kind: 'atLeastNames', key: ZEALOT_STORY.cultistsWhoGotAway, count },
+  kind: 'when',
+  condition: {
+    kind: 'story',
+    story: { kind: 'atLeastNames', key: ZEALOT_STORY.cultistsWhoGotAway, count },
+  },
   then: [{ kind: 'placeTokens', target: codes.theArkhamWoods, token: 'doom', amount: 1 }],
 }));
 
@@ -96,11 +98,14 @@ const setAsideCultistsWhoGotAway: readonly SetupStep[] = [
   MIDNIGHT_MASKS_CODES.ruthTurner,
   MIDNIGHT_MASKS_CODES.theMaskedHunter,
 ].map((code) => ({
-  kind: 'whenStory',
+  kind: 'when',
   condition: {
-    kind: 'listsName',
-    key: ZEALOT_STORY.cultistsWhoGotAway,
-    name: cardStats(theMidnightMasksCards, code).name,
+    kind: 'story',
+    story: {
+      kind: 'listsName',
+      key: ZEALOT_STORY.cultistsWhoGotAway,
+      name: cardStats(theMidnightMasksCards, code).name,
+    },
   },
   then: [{ kind: 'setAside', codes: [code] }],
 }));
@@ -124,20 +129,10 @@ export const theDevourerBelow: ScenarioDefinition = {
   id: scenarioId('the-devourer-below'),
   chaosBag: theGathering.chaosBag,
   referenceCode: cardCode('01142'),
-  reference: {
-    easyStandard: {
-      skull: { effectKey: `${reference}.easyStandard.skull` },
-      cultist: { modifier: -2, effectKey: `${reference}.easyStandard.cultist` },
-      tablet: { modifier: -3, effectKey: `${reference}.easyStandard.tablet` },
-      elderThing: { modifier: -5, effectKey: `${reference}.easyStandard.elderThing` },
-    },
-    hardExpert: {
-      skull: { modifier: -3, effectKey: `${reference}.hardExpert.skull` },
-      cultist: { modifier: -4, effectKey: `${reference}.hardExpert.cultist` },
-      tablet: { modifier: -5, effectKey: `${reference}.hardExpert.tablet` },
-      elderThing: { modifier: -7, effectKey: `${reference}.hardExpert.elderThing` },
-    },
-  },
+  reference: referenceCard('theDevourerBelow', {
+    easyStandard: { skull: monstersInPlay, cultist: -2, tablet: -3, elderThing: -5 },
+    hardExpert: { skull: -3, cultist: -4, tablet: -5, elderThing: -7 },
+  }),
   agendaDeck: [codes.theArkhamWoods, codes.theRitualBegins, codes.vengeanceAwaits],
   actDeck: [codes.investigatingTheTrail, codes.intoTheDarkness, codes.disruptingTheRitual],
   setup: [
@@ -167,11 +162,13 @@ export const theDevourerBelow: ScenarioDefinition = {
     ...doomForCultistsWhoGotAway,
     { kind: 'addChaosTokens', tokens: ['elderThing'] },
     {
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: ZEALOT_STORY.ghoulPriestStillAlive, value: true },
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: ZEALOT_STORY.ghoulPriestStillAlive, value: true },
+      },
       then: [{ kind: 'shuffleIntoEncounterDeck', codes: [GATHERING_CODES.ghoulPriest] }],
     },
   ],
-  modifiers: { tokenValues: { skull: monstersInPlay } },
   resolutions: theDevourerBelowResolutions,
 };

@@ -38,9 +38,12 @@ import {
   removeTokens,
   gainResources,
   gainClues,
+  move,
+  type CardStats,
+  type InstanceId,
 } from './index';
 import { requireInvestigator } from './investigators';
-import { rejectionFrom, resolveRevelation, runFrom, stateAfter } from '../test/utils';
+import { rejectionFrom, resolveRevelation, runFrom, stateAfter, tokensOf } from '../test/utils';
 
 const hall = instanceId('hall');
 const study = instanceId('study');
@@ -159,6 +162,7 @@ describe('card effects that shuffle cards into the encounter deck', () => {
       .withLocation(hall, blankLocation('hall'), { revealed: true })
       .withInvestigator(alice, { locationId: hall })
       .withCard(omen, omenCard, encounterDeck)
+      .withCard(filler, fillerCard, encounterDeck)
       .withCard(lurker, blankTreachery('lurker'), setAside)
       .start();
 
@@ -173,10 +177,14 @@ describe('card effects that shuffle cards into the encounter deck', () => {
     expect(after.cards[omen]?.zone).toEqual(encounterDiscard);
   });
 
-  it('adds nothing but still shuffles the deck when the card is not set aside', () => {
-    /** "Revelation – Shuffle the set-aside Lurker into the encounter deck." */
+  it('adds nothing but still shuffles the deck when the cards are not set aside', () => {
+    /** "Revelation – Shuffle the set-aside Lurker and Stalker into the encounter deck." */
     const omenCard = blankTreachery('omen', {
-      abilities: [whenRevealed(...shuffleSetAsideIntoEncounterDeck([cardCode('lurker')]))],
+      abilities: [
+        whenRevealed(
+          ...shuffleSetAsideIntoEncounterDeck([cardCode('lurker'), cardCode('stalker')]),
+        ),
+      ],
     });
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
@@ -197,6 +205,103 @@ describe('card effects that shuffle cards into the encounter deck', () => {
     expect(after.cards[omen]?.zone).toEqual(encounterDiscard);
     expect(after.cards[filler]?.zone).toEqual(encounterDeck);
     expect(events.map((event) => event.type)).toContain('DeckShuffled');
+  });
+
+  it('leaves the deck in its order when the one card named is not set aside', () => {
+    /** "Revelation – Shuffle the set-aside Lurker into the encounter deck." */
+    const omenCard = blankTreachery('omen', {
+      abilities: [whenRevealed(...shuffleSetAsideIntoEncounterDeck([cardCode('lurker')]))],
+    });
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(omen, omenCard, encounterDeck)
+      .withCard(filler, fillerCard, encounterDeck)
+      .start();
+
+    const { events } = runFrom(context, state, [
+      { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
+      resolveRevelation('omen'),
+    ]);
+
+    expect(events.map((event) => event.type)).not.toContain('DeckShuffled');
+  });
+});
+
+describe('a single card shuffled into an empty encounter deck', () => {
+  const omen = instanceId('omen');
+  const lurker = instanceId('lurker');
+  const stalker = instanceId('stalker');
+  /**
+   * Alice in the hall draws the omen, the only card of the encounter deck, which empties it; the
+   * `setAsideCards` are blank treacheries set aside.
+   */
+  const drawOmen = (omenCard: CardStats, setAsideCards: InstanceId[]) => {
+    const table = setAsideCards.reduce(
+      (game, card) => game.withCard(card, blankTreachery(card), setAside),
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(omen, omenCard, encounterDeck),
+    );
+    const { context, state } = table.start();
+    return runFrom(context, state, [
+      { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
+      resolveRevelation('omen'),
+    ]);
+  };
+
+  it('discards a drawn treachery that shuffles itself in, before the empty deck takes the discard back', () => {
+    /** "Revelation – Shuffle it into the encounter deck." */
+    const omenCard = blankTreachery('omen', {
+      abilities: [whenRevealed(...shuffleSelfIntoEncounterDeck())],
+    });
+
+    const { events } = drawOmen(omenCard, []);
+
+    const omenMoves = events.flatMap((event) =>
+      event.type === 'CardMoved' && event.cardId === omen ? [event.to.kind] : [],
+    );
+    expect(omenMoves).toEqual(['resolving', 'encounterDiscard', 'encounterDeck']);
+  });
+
+  it('leaves the one set-aside card set aside', () => {
+    /** "Revelation – Shuffle the set-aside Lurker into the encounter deck." */
+    const omenCard = blankTreachery('omen', {
+      abilities: [whenRevealed(...shuffleSetAsideIntoEncounterDeck([cardCode('lurker')]))],
+    });
+
+    const { state: after } = drawOmen(omenCard, [lurker]);
+
+    expect(after.cards[lurker]?.zone).toEqual(setAside);
+  });
+
+  it('shuffles two set-aside cards in, as they are not a single card', () => {
+    /** "Revelation – Shuffle the set-aside Lurker and Stalker into the encounter deck." */
+    const omenCard = blankTreachery('omen', {
+      abilities: [
+        whenRevealed(
+          ...shuffleSetAsideIntoEncounterDeck([cardCode('lurker'), cardCode('stalker')]),
+        ),
+      ],
+    });
+
+    const { state: after } = drawOmen(omenCard, [lurker, stalker]);
+
+    expect(after.cards[lurker]?.zone).toEqual(encounterDeck);
+    expect(after.cards[stalker]?.zone).toEqual(encounterDeck);
+  });
+
+  it('shuffles the card in when the players move it by hand', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(lurker, blankTreachery('lurker'), setAside)
+      .start();
+
+    const after = stateAfter(context, state, move(lurker, encounterDeck, 'shuffled'));
+
+    expect(after.cards[lurker]?.zone).toEqual(encounterDeck);
   });
 });
 
@@ -452,14 +557,14 @@ describe('card effects that move tokens between cards', () => {
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
       .withLocation(attic, atticCard, { revealed: true })
-      .withInvestigator(alice, { locationId: hall, clues: 0 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 0 } })
       .withCard(constance, blankEnemy('constance'), atLocation(hall), { tokens: { clue: 2 } })
       .start();
 
     const after = stateAfter(context, state, aliceEntersAttic);
 
     expect(after.cards[constance]?.tokens.clue).toBe(1);
-    expect(requireInvestigator(after, alice).clues).toBe(1);
+    expect(tokensOf(after, alice).clue).toBe(1);
   });
 
   it.each([
@@ -485,7 +590,7 @@ describe('card effects that move tokens between cards', () => {
         .withLocation(hall, blankLocation('hall', { shroud: 1, clues: fixed(1) }), {
           revealed: true,
         })
-        .withInvestigator(alice, { locationId: hall, clues: 2 })
+        .withInvestigator(alice, { locationId: hall, tokens: { clue: 2 } })
         .start();
 
       const after = stateAfter(context, state, {
@@ -496,7 +601,7 @@ describe('card effects that move tokens between cards', () => {
         to,
       });
 
-      expect(requireInvestigator(after, alice).clues).toBe(aliceClues);
+      expect(tokensOf(after, alice).clue).toBe(aliceClues);
       expect(after.cards[hall]?.tokens.clue ?? 0).toBe(hallClues);
     },
   );
@@ -507,12 +612,12 @@ describe('card effects that move tokens between cards', () => {
   ])('alice $effect from the pool', ({ move, resources, clues }) => {
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withInvestigator(alice, { locationId: hall, resources: 3, clues: 0 })
+      .withInvestigator(alice, { locationId: hall, tokens: { resource: 3, clue: 0 } })
       .start();
 
     const after = stateAfter(context, state, move);
 
-    expect(requireInvestigator(after, alice)).toMatchObject({ resources, clues });
+    expect(tokensOf(after, alice)).toMatchObject({ resource: resources, clue: clues });
   });
 
   it('moves nothing from a card that has left play', () => {
@@ -583,7 +688,9 @@ describe('card effects that move tokens between cards', () => {
       .withLocation(hall, blankLocation('hall'), { revealed: true })
       .withLocation(study, blankLocation('study'), { revealed: true })
       .withInvestigator(alice, { locationId: hall })
-      .withCard(acolyte, blankEnemy('acolyte'), atLocation(study), { tokens: { [token]: 1 } })
+      .withCard(acolyte, blankEnemy('acolyte', { health: fixed(3) }), atLocation(study), {
+        tokens: { [token]: 1 },
+      })
       .withCard(mother, blankEnemy('mother', { health: fixed(3) }), atLocation(study))
       .start();
     const to = token === 'damage' ? agenda : mother;

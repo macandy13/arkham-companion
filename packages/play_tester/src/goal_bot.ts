@@ -85,7 +85,7 @@ function betterAgainst(
   investigator: InvestigatorId,
   enemy: InstanceId,
 ): 'fight' | 'evade' {
-  const { combat, agility } = board.investigator(investigator).boostedSkills;
+  const { combat, agility } = board.investigator(investigator).skillValues;
   const { fight, evade } = board.enemyStats(enemy);
   return combat - fight >= agility - evade ? 'fight' : 'evade';
 }

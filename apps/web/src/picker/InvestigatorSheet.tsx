@@ -1,8 +1,9 @@
 import type { InvestigatorDef } from '@arkham/carddata';
 import { SKILL_NAMES } from '@arkham/engine';
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cardParagraphs } from '../catalog/cardText';
+import { ModalDialog } from '../screens/ModalDialog';
 
 interface InvestigatorSheetProps {
   readonly investigator: InvestigatorDef;
@@ -40,17 +41,12 @@ export function InvestigatorSheet({
   onClose,
 }: InvestigatorSheetProps) {
   const { t } = useTranslation();
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
   const faces = [investigator.imageSrc, investigator.backImageSrc].filter(
     (src): src is string => src !== undefined,
   );
 
   return (
-    <dialog
-      ref={dialog}
+    <ModalDialog
       aria-labelledby="picker-sheet-heading"
       onCancel={onClose}
       data-dialog="investigator"
@@ -112,6 +108,6 @@ export function InvestigatorSheet({
           </button>
         </footer>
       )}
-    </dialog>
+    </ModalDialog>
   );
 }

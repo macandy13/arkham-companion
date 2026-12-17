@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   atLocation,
   boardView,
+  type CardStats,
+  type Command,
   encounterDeck,
   encounterDiscard,
   encounterSetCode,
@@ -14,8 +16,6 @@ import {
   resignAction,
   resolveValue,
   threatAreaOf,
-  type CardStats,
-  type Command,
 } from '@arkham/engine';
 import {
   answer,
@@ -25,6 +25,7 @@ import {
   runFrom,
   stateAfter,
   takeWounds,
+  tokensOf,
 } from '@arkham/engine/test/utils';
 import {
   DISSONANCE_DECISION,
@@ -238,7 +239,7 @@ describe('Queen of Ash card abilities', () => {
       const { context, state: started } = newGame()
         .withLocation(culvert, cardOf('12182'), { revealed: true })
         .withLocation(tunnel, cardOf(code), { revealed: true })
-        .withInvestigator(alice, { locationId: tunnel, resources: 1 })
+        .withInvestigator(alice, { locationId: tunnel, tokens: { resource: 1 } })
         .withInvestigator(bob, { locationId: culvert })
         .withTurnOf(alice)
         .start();
@@ -254,9 +255,7 @@ describe('Queen of Ash card abilities', () => {
 
       const state = stateAfter(context, ended, takeWounds('sewer_tunnel', 'alice'));
 
-      expect([alice, bob].map((id) => requireInvestigator(state, id).sanity.horror)).toEqual([
-        1, 0,
-      ]);
+      expect([alice, bob].map((id) => tokensOf(state, id).horror)).toEqual([1, 0]);
     });
 
     it('leaves the discard of 1 card of her choice to alice in Toxic Waste Pit', () => {
@@ -290,7 +289,7 @@ describe('Queen of Ash card abilities', () => {
             decider: { kind: 'investigator', investigatorId: alice },
           },
         ]);
-        expect(requireInvestigator(state, alice).resources).toBe(resources);
+        expect(tokensOf(state, alice).resource).toBe(resources);
       },
     );
   });
@@ -372,7 +371,7 @@ describe('Queen of Ash card abilities', () => {
         const { context, state: started } = newGame()
           .withLocation(cistern, cardOf('12174'), { revealed: from === cistern })
           .withLocation(sluice, cardOf('12175'), { revealed: from === sluice })
-          .withInvestigator(alice, { locationId: from, clues: 6 })
+          .withInvestigator(alice, { locationId: from, tokens: { clue: 6 } })
           .withInvestigator(bob, { locationId: from })
           .withTurnOf(alice)
           .start();
@@ -384,10 +383,8 @@ describe('Queen of Ash card abilities', () => {
           asAction: true,
         });
 
-        expect(requireInvestigator(state, alice)).toMatchObject({
-          locationId: to,
-          clues: 6 - cost,
-        });
+        expect(requireInvestigator(state, alice)).toMatchObject({ locationId: to });
+        expect(tokensOf(state, alice)).toMatchObject({ clue: 6 - cost });
       },
     );
   });
@@ -399,7 +396,7 @@ describe('Queen of Ash card abilities', () => {
     const aliceSpendsAClueOn = (onElokoss: number) => {
       const { context, state: started } = newGame()
         .withLocation(cistern, cardOf('12174'), { revealed: true })
-        .withInvestigator(alice, { locationId: cistern, clues: 1 })
+        .withInvestigator(alice, { locationId: cistern, tokens: { clue: 1 } })
         .withCard(elokoss, cardOf('12179'), atLocation(cistern), { tokens: { clue: onElokoss } })
         .withTurnOf(alice)
         .start();
@@ -415,8 +412,8 @@ describe('Queen of Ash card abilities', () => {
       const bob = investigatorId('bob');
       const { context, state } = newGame()
         .withLocation(cistern, cardOf('12174'), { revealed: true })
-        .withInvestigator(alice, { locationId: cistern, clues: 1 })
-        .withInvestigator(bob, { locationId: cistern, clues: 1 })
+        .withInvestigator(alice, { locationId: cistern, tokens: { clue: 1 } })
+        .withInvestigator(bob, { locationId: cistern, tokens: { clue: 1 } })
         .withCard(elokoss, cardOf('12179'), atLocation(cistern))
         .withTurnOf(alice)
         .start();
@@ -434,7 +431,8 @@ describe('Queen of Ash card abilities', () => {
     it('takes 1 clue per investigator from alice as a fast ability and places 1 clue on Elokoss', () => {
       const { state } = aliceSpendsAClueOn(0);
 
-      expect(requireInvestigator(state, alice)).toMatchObject({ clues: 0, actionsRemaining: 3 });
+      expect(requireInvestigator(state, alice)).toMatchObject({ actionsRemaining: 3 });
+      expect(tokensOf(state, alice)).toMatchObject({ clue: 0 });
       expect(state.cards[elokoss]?.tokens.clue).toBe(1);
     });
 
@@ -471,7 +469,7 @@ describe('Queen of Ash card abilities', () => {
       const state = stateAfter(context, drawn, answer('test:putrid_vapors', result), ...taken);
 
       expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'agility', difficulty: 3 } }]);
-      expect(requireInvestigator(state, alice).sanity.horror).toBe(horror);
+      expect(tokensOf(state, alice).horror).toBe(horror);
     });
   });
 
@@ -488,8 +486,9 @@ describe('Queen of Ash card abilities', () => {
           .withLocation(culvert, cardOf('12182'), { revealed: true })
           .withInvestigator(alice, {
             locationId: culvert,
-            health: { max: 9, damage },
-            sanity: { max: 9, horror },
+            health: 9,
+            sanity: 9,
+            tokens: { damage, horror },
           })
           .withCard(ashenRebirth, cardOf('12176'), { kind: 'encounterDeck' })
           .start();
@@ -504,10 +503,7 @@ describe('Queen of Ash card abilities', () => {
 
         expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'willpower', difficulty: 4 } }]);
         expect(state.pending).toEqual([]);
-        expect(requireInvestigator(state, alice)).toMatchObject({
-          health: { damage: damageAfter },
-          sanity: { horror: horrorAfter },
-        });
+        expect(tokensOf(state, alice)).toMatchObject({ damage: damageAfter, horror: horrorAfter });
       },
     );
 
@@ -521,8 +517,9 @@ describe('Queen of Ash card abilities', () => {
           .withLocation(culvert, cardOf('12182'), { revealed: true })
           .withInvestigator(alice, {
             locationId: culvert,
-            health: { max: 9, damage: 1 },
-            sanity: { max: 9, horror: 1 },
+            health: 9,
+            sanity: 9,
+            tokens: { damage: 1, horror: 1 },
           })
           .withCard(ashenRebirth, cardOf('12176'), { kind: 'encounterDeck' })
           .start();
@@ -536,10 +533,7 @@ describe('Queen of Ash card abilities', () => {
           answer(ASHEN_REBIRTH_DECISION, pick),
         );
 
-        expect(requireInvestigator(state, alice)).toMatchObject({
-          health: { damage: damageAfter },
-          sanity: { horror: horrorAfter },
-        });
+        expect(tokensOf(state, alice)).toMatchObject({ damage: damageAfter, horror: horrorAfter });
       },
     );
   });
@@ -577,10 +571,7 @@ describe('Queen of Ash card abilities', () => {
         );
 
         expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'willpower', difficulty: 4 } }]);
-        expect(requireInvestigator(state, alice)).toMatchObject({
-          doomOnPlayerCards: doomOnAssets,
-          health: { damage },
-        });
+        expect(tokensOf(state, alice)).toMatchObject({ doom: doomOnAssets, damage });
       },
     );
   });
@@ -716,8 +707,7 @@ describe('Queen of Ash card abilities', () => {
         .start();
 
       const { state } = runFrom(context, started, [
-        // ArkhamDB spells the card's name "Langour".
-        aliceDraws('Langour'),
+        aliceDraws('Languor'),
         resolveRevelation('languor'),
       ]);
 
@@ -783,7 +773,7 @@ describe('Queen of Ash card abilities', () => {
         .withAct(instanceId('stop_the_rite'), cardOf('12173'))
         .withLocation(culvert, cardOf('12182'), { revealed: true })
         .withLocation(cistern, cardOf('12174'), { revealed: true })
-        .withInvestigator(alice, { locationId: culvert, clues: 1 })
+        .withInvestigator(alice, { locationId: culvert, tokens: { clue: 1 } })
         .withCard(fireElsewhere, cardOf('12129'), { kind: 'attachedTo', hostId: cistern })
         .withTurnOf(alice);
       return (
@@ -804,7 +794,8 @@ describe('Queen of Ash card abilities', () => {
 
       const { state } = execute(context, started, aliceUsesStopTheRite);
 
-      expect(requireInvestigator(state, alice)).toMatchObject({ clues: 0, actionsRemaining: 3 });
+      expect(requireInvestigator(state, alice)).toMatchObject({ actionsRemaining: 3 });
+      expect(tokensOf(state, alice)).toMatchObject({ clue: 0 });
       expect(state.cards[fireHere]?.zone).toEqual(encounterDiscard);
       expect(state.cards[fireElsewhere]?.zone).toEqual({ kind: 'attachedTo', hostId: cistern });
     });

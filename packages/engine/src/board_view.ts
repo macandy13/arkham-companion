@@ -23,9 +23,12 @@ import { actionCost, type ActionCostQuery, type BasicAction } from './action_cos
 import { enterCost } from './enter_costs';
 import {
   effectiveValue,
+  handSize,
   isLocationCost,
   modifiersOn,
+  PRINTED_HAND_SIZE,
   skillValues,
+  withModifiedLimits,
   type CardValue,
   type LocationAction,
 } from './modifiers';
@@ -48,7 +51,8 @@ import { type Command, type DeckNumber, type DeckRef, type StageDeck } from './c
 import { agendaThreshold, doomInPlay, doomTowards, hasActiveAbilities, isInPlay } from './doom';
 import { changesGameState, handle } from './handle';
 import { advanceTargets, resetTargets } from './handle_scenario';
-import { enemyHealth, isEngagedWith } from './enemies';
+import { isInvestigatorScope } from './scopes';
+import { enemyAttackValues, enemyHealth, isEngagedWith } from './enemies';
 import type { Keyword } from './keywords';
 import { attackPrompt } from './forced_attacks';
 import { formatBoard } from './format_board';
@@ -165,6 +169,7 @@ import {
   victoryDisplay,
   type Zone,
 } from './zone';
+import { heldTokens } from './tokens';
 
 /**
  * A usage error of a test table: an unknown or ambiguous name, a decision or
@@ -197,20 +202,25 @@ export interface InvestigatorView {
   at?: CardName;
   clues: number;
   resources: number;
-  /** The printed health, which `damage` counts down from. */
+  /** The health `damage` counts down from: the printed one, changed by the cards in play (`withModifiedLimits`). */
   health: number;
   damage: number;
-  /** The printed sanity, which `horror` counts down from. */
+  /** The sanity `horror` counts down from: the printed one, changed by the cards in play (Dreams of R'lyeh). */
   sanity: number;
   horror: number;
-  /** Doom on their player cards (`Investigator.doomOnPlayerCards`). */
+  /** Doom on their player cards (their `doom` tokens), left out while there is none. */
   doom?: number;
+  /**
+   * The hand size they discard down to in the upkeep phase (`handSize`), left out while the
+   * cards in play leave it at the printed 8.
+   */
+  handSize?: number;
   /** The printed willpower, intellect, combat and agility, the base of their skill tests. */
   skills: SkillValues;
   /** The lasting boosts of their skills (`Investigator.skillBoosts`), left out while there are none. */
   boosts?: Partial<SkillValues>;
-  /** Their skill values now, boosts and cards in play included (`skillValues`); the printed ones while nothing changes them. */
-  boostedSkills: SkillValues;
+  /** Their skill values now, with their boosts, the cards in play and the effects lasting a while (`skillValues`); the printed ones while nothing changes them. */
+  skillValues: SkillValues;
   /** The picture of their investigator card (`Investigator.imageSrc`), when the card data has one. */
   image?: CardImagePath;
   /** Actions left this round (`Investigator.actionsRemaining`). */
@@ -247,7 +257,10 @@ export interface EnemyView {
   /** The printed name of the location it is at. */
   at?: CardName;
   engagedWith?: InvestigatorId;
-  /** Its health for this game's player count (`enemyHealth`); left out when it prints none. */
+  /**
+   * Its health for this game's player count, modifiers included (`enemyHealth`); left out when it
+   * prints none.
+   */
   health?: number;
   damage?: number;
   /** The doom on it (Cult of Umôrdhoth cultists gain doom), left out while there is none. */
@@ -942,9 +955,8 @@ export class BoardView {
     return clueSpenders(this.ctx, this.state).map((inv) => {
       const { name, image } = investigatorView(this.ctx, this.state, inv);
       const pays = split.find(({ investigatorId }) => investigatorId === inv.id)?.amount ?? 0;
-      return image
-        ? { id: inv.id, name, image, clues: inv.clues, pays }
-        : { id: inv.id, name, clues: inv.clues, pays };
+      const clues = heldTokens(inv, 'clue');
+      return image ? { id: inv.id, name, image, clues, pays } : { id: inv.id, name, clues, pays };
     });
   }
 
@@ -1286,21 +1298,21 @@ export class BoardView {
   }
 
   /**
-   * What the card of the enemy with id `enemy` prints, for its details: fight and evade as they
-   * are now (constant abilities included, `effectiveValue`), the damage and horror of its attack,
+   * What the card of the enemy with id `enemy` prints, for its details: fight, evade and the
+   * damage and horror of its attack as they are now (modifiers included, `effectiveValue`),
    * its traits, keywords (gained ones included, `cardKeywords`) and victory points, and its picture. Kept apart from `EnemyView`, which every board read lists, since only the details
    * window needs them.
    */
   enemyStats(enemy: InstanceId): EnemyStatsView {
     const card = requireCard(this.state.cards, enemy);
     const stats = cardStats(this.ctx.cards, card.code);
-    const { damage = 0, horror = 0, imageSrc, encounterCode, victory } = stats;
+    const { imageSrc, encounterCode, victory } = stats;
     return {
       ...(imageSrc === undefined ? {} : { image: imageSrc }),
       ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),
       fight: effectiveValue(this.ctx, this.state, card, 'fight'),
       evade: effectiveValue(this.ctx, this.state, card, 'evade'),
-      attack: { damage, horror },
+      attack: enemyAttackValues(this.ctx, this.state, card),
       traits: traitsOf(this.ctx, this.state, card),
       keywords: cardKeywords(this.ctx, this.state, card),
       ...(victory === undefined ? {} : { victory }),
@@ -1567,22 +1579,31 @@ function hostChangesOf(
       : { kind: 'cannot', cannot: restriction.cannot },
   );
   const changes = modifiersOn(ctx, state, { kind: 'card', card: host }).flatMap(
-    ({ source, modifier }): HostChange[] => {
+    ({ source, modifier, by }): HostChange[] => {
       if (source.id !== card.id) return [];
       switch (modifier.value) {
         case 'shroud':
         case 'fight':
         case 'evade':
-          return [{ kind: 'value', value: modifier.value, by: modifier.by }];
+        case 'damage':
+        case 'horror':
+        case 'doomThreshold':
+          return [{ kind: 'value', value: modifier.value, by }];
+        case 'health':
+          return isInvestigatorScope(modifier.of)
+            ? []
+            : [{ kind: 'value', value: modifier.value, by }];
         case 'actionCost':
           return isLocationCost(modifier)
             ? [{ kind: 'actionCost', actions: modifier.actions, by: modifier.by }]
             : [];
-        // A skill modifier names investigators, never the card it is attached to.
+        // A skill or limit modifier names investigators, never the card it is attached to.
         case 'willpower':
         case 'intellect':
         case 'combat':
         case 'agility':
+        case 'sanity':
+        case 'handSize':
           return [];
         default:
           return assertNever(modifier);
@@ -1655,22 +1676,25 @@ function freshInvestigatorView(
   investigator: Investigator,
 ): InvestigatorView {
   const at = nameOfId(ctx, state, investigator.locationId);
+  const limits = withModifiedLimits(ctx, state, investigator);
+  const hand = handSize(ctx, state, investigator);
   return {
     id: investigator.id,
     code: investigator.code,
     name: cardName(investigator.name),
     status: investigator.status,
     ...(at === undefined ? {} : { at }),
-    clues: investigator.clues,
-    resources: investigator.resources,
-    health: investigator.health.max,
-    damage: investigator.health.damage,
-    sanity: investigator.sanity.max,
-    horror: investigator.sanity.horror,
-    ...(investigator.doomOnPlayerCards > 0 ? { doom: investigator.doomOnPlayerCards } : {}),
+    clues: heldTokens(investigator, 'clue'),
+    resources: heldTokens(investigator, 'resource'),
+    health: limits.health,
+    damage: heldTokens(investigator, 'damage'),
+    sanity: limits.sanity,
+    horror: heldTokens(investigator, 'horror'),
+    ...(investigator.tokens.doom === undefined ? {} : { doom: investigator.tokens.doom }),
+    ...(hand === PRINTED_HAND_SIZE ? {} : { handSize: hand }),
     skills: investigator.skills,
     ...(investigator.skillBoosts === undefined ? {} : { boosts: investigator.skillBoosts }),
-    boostedSkills: skillValues(ctx, state, investigator),
+    skillValues: skillValues(ctx, state, investigator),
     ...(investigator.imageSrc === undefined ? {} : { image: investigator.imageSrc }),
     actions: investigator.actionsRemaining,
     ...(state.meta.turnsTaken.includes(investigator.id) ? { turnTaken: true as const } : {}),
@@ -1702,7 +1726,7 @@ function mapEnemyView(ctx: EngineContext, state: GameState, enemy: CardInstance)
 
 function enemyView(ctx: EngineContext, state: GameState, enemy: CardInstance): EnemyView {
   const at = nameOfId(ctx, state, locationOfCard(state, enemy));
-  const health = enemyHealth(cardStats(ctx.cards, enemy.code), state);
+  const health = enemyHealth(ctx, state, enemy);
   return {
     name: cardNameOf(ctx, enemy),
     ...(at === undefined ? {} : { at }),

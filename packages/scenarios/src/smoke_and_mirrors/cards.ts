@@ -71,7 +71,7 @@ import {
   you,
   yourLocation,
 } from '@arkham/engine';
-import { act, agenda, enemy, location, prey, treachery } from '../card_builders';
+import { decisionTextKey, prey, setBuilders } from '../card_builders';
 
 /**
  * ArkhamDB encounter set codes of Smoke and Mirrors, the second scenario of the Core Set (2026)
@@ -140,15 +140,14 @@ export const ARCANE_LOCK_DECISION = decisionId('smokeAndMirrors.arcaneLock');
  */
 export const SANATORIUM_DECISION = decisionId('smokeAndMirrors.sanatorium');
 
-const downpour = 'scenario.smokeAndMirrors.downpour';
-const sanatorium = 'scenario.smokeAndMirrors.sanatorium';
+const downpour = decisionTextKey(DOWNPOUR_DECISION);
+const sanatorium = decisionTextKey(SANATORIUM_DECISION);
 
 const codes = SMOKE_AND_MIRRORS_CODES;
 const sets = SMOKE_AND_MIRRORS_SETS;
-const own = sets.smokeAndMirrors;
+/** Builders for this scenario's own cards; ArkhamDB has the Core Set (2026)'s pictures as JPEGs. */
+const build = setBuilders(sets.smokeAndMirrors, 'jpg');
 const suspects = sets.peopleOfArkham;
-/** ArkhamDB has the Core Set (2026)'s pictures as JPEGs. */
-const jpg = 'jpg';
 
 /**
  * Hand-entered card data for Smoke and Mirrors, keyed by the real ArkhamDB codes; like Spreading
@@ -177,11 +176,9 @@ const jpg = 'jpg';
  *   University (In Flames) deals to allies
  */
 export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
-  agenda({
+  build.agenda({
     code: codes.arkhamAlive,
     name: 'Arkham Alive',
-    set: own,
-    pictures: jpg,
     stage: 1,
     doom: 10,
     actions: [resignAction()],
@@ -197,21 +194,17 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  agenda({
+  build.agenda({
     code: codes.emergentEvils,
     name: 'Emergent Evils',
-    set: own,
-    pictures: jpg,
     stage: 2,
     doom: 8,
     actions: [resignAction()],
     abilities: [whenAdvanced(eachInvestigatorResigns())],
   }),
-  act({
+  build.act({
     code: codes.augursOfFlame,
     name: 'Augurs of Flame',
-    set: own,
-    pictures: jpg,
     stage: 1,
     actions: [
       {
@@ -230,21 +223,17 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
       whenAdvanced(endScenario(SMOKE_AND_MIRRORS_RESOLUTIONS.culpritFound)),
     ],
   }),
-  treachery({
+  build.treachery({
     code: codes.markOfElokoss,
     name: 'Mark of Elokoss',
-    set: own,
-    pictures: jpg,
     traits: ['Curse'],
     quantity: 4,
     abilities: [whenRevealed(putIntoThreatArea())],
     actions: [{ actions: 2, effects: [discardSelf()] }],
   }),
-  enemy({
+  build.enemy({
     code: codes.servantOfFlame,
     name: 'Servant of Flame',
-    set: own,
-    pictures: jpg,
     traits: ['Humanoid', 'Cultist', 'Elite'],
     fight: 4,
     evade: 4,
@@ -255,11 +244,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     unique: true,
     keywords: [{ name: 'hunter' }, { name: 'retaliate' }, { name: 'elusive' }],
   }),
-  enemy({
+  build.enemy({
     code: codes.davidRenfield,
     name: 'David Renfield',
     set: suspects,
-    pictures: jpg,
     traits: ['Humanoid', 'Silver Twilight', 'Elite'],
     fight: 1,
     evade: 4,
@@ -271,11 +259,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'aloof' }],
     abilities: [reaction(afterSucceedingHere({ action: 'investigate' }, codex(1)))],
   }),
-  enemy({
+  build.enemy({
     code: codes.corneliaAkely,
     name: 'Cornelia Akely',
     set: suspects,
-    pictures: jpg,
     traits: ['Humanoid', 'Worker', 'Elite'],
     fight: 3,
     evade: 3,
@@ -287,11 +274,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'alert' }],
     abilities: [reaction(afterEvadingSuccessfully(readySelf(), codex(2)))],
   }),
-  enemy({
+  build.enemy({
     code: codes.naomiOBannion,
     name: "Naomi O'Bannion",
     set: suspects,
-    pictures: jpg,
     traits: ['Humanoid', 'Syndicate', 'Elite'],
     fight: 4,
     evade: 2,
@@ -308,11 +294,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
       }),
     ],
   }),
-  enemy({
+  build.enemy({
     code: codes.sgtEarlMonroe,
     name: 'Sgt. Earl Monroe',
     set: suspects,
-    pictures: jpg,
     traits: ['Humanoid', 'Police', 'Elite'],
     fight: 3,
     evade: 3,
@@ -333,11 +318,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
       }),
     ],
   }),
-  enemy({
+  build.enemy({
     code: codes.abigailForeman,
     name: 'Abigail Foreman',
     set: suspects,
-    pictures: jpg,
     traits: ['Humanoid', 'Miskatonic', 'Elite'],
     fight: 2,
     evade: 4,
@@ -358,11 +342,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
       }),
     ],
   }),
-  enemy({
+  build.enemy({
     code: codes.margaretLiu,
     name: 'Margaret Liu',
     set: suspects,
-    pictures: jpg,
     traits: ['Humanoid', 'Socialite', 'Elite'],
     fight: 1,
     evade: 5,
@@ -374,11 +357,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'aloof' }],
     abilities: [reaction(afterSucceedingHere({ by: 2 }, codex(6)))],
   }),
-  location({
+  build.location({
     code: codes.downtownFirstBank,
     name: 'Downtown',
     set: sets.arkham,
-    pictures: jpg,
     symbol: 'triangle',
     connectsTo: ['moon', 't'],
     traits: ['Arkham'],
@@ -387,11 +369,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     victory: 1,
     abilities: [reaction(afterDiscoveringClues(gainResources(1)))],
   }),
-  location({
+  build.location({
     code: codes.downtownSanatorium,
     name: 'Downtown',
     set: sets.arkham,
-    pictures: jpg,
     symbol: 'triangle',
     connectsTo: ['moon', 't'],
     traits: ['Arkham'],
@@ -417,44 +398,40 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  location({
+  build.location({
     code: codes.uptownHospital,
     name: 'Uptown',
     set: sets.arkham,
-    pictures: jpg,
     symbol: 'plus',
     connectsTo: ['diamond', 'square'],
     traits: ['Arkham'],
     shroud: 2,
     cluesPerInvestigator: 2,
   }),
-  location({
+  build.location({
     code: codes.uptownMagickShoppe,
     name: 'Uptown',
     set: sets.arkham,
-    pictures: jpg,
     symbol: 'plus',
     connectsTo: ['diamond', 'square'],
     traits: ['Arkham'],
     shroud: 3,
     cluesPerInvestigator: 2,
   }),
-  location({
+  build.location({
     code: codes.northside,
     name: 'Northside',
     set: sets.arkham,
-    pictures: jpg,
     symbol: 't',
     connectsTo: ['diamond', 'triangle'],
     traits: ['Arkham'],
     shroud: 3,
     cluesPerInvestigator: 2,
   }),
-  location({
+  build.location({
     code: codes.easttown,
     name: 'Easttown',
     set: sets.arkham,
-    pictures: jpg,
     symbol: 'moon',
     connectsTo: ['circle', 'triangle', 'spade'],
     traits: ['Arkham'],
@@ -471,11 +448,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  location({
+  build.location({
     code: codes.merchantDistrict,
     name: 'Merchant District',
     set: sets.arkham,
-    pictures: jpg,
     symbol: 'circle',
     connectsTo: ['moon', 'diamond', 'square', 'spade'],
     traits: ['Arkham', 'Central'],
@@ -496,11 +472,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
       },
     ],
   }),
-  location({
+  build.location({
     code: codes.waterfrontDistrict,
     name: 'Waterfront District',
     set: sets.arkham,
-    pictures: jpg,
     symbol: 'spade',
     connectsTo: ['circle', 'moon'],
     traits: ['Arkham'],
@@ -509,22 +484,20 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     victory: 1,
     modifiers: [{ value: 'actionCost', of: 'self', actions: ['investigate'], by: 1 }],
   }),
-  location({
+  build.location({
     code: codes.southside,
     name: 'Southside',
     set: sets.arkham,
-    pictures: jpg,
     symbol: 'square',
     connectsTo: ['plus', 'hourglass', 'circle'],
     traits: ['Arkham'],
     shroud: 2,
     cluesPerInvestigator: 2,
   }),
-  location({
+  build.location({
     code: codes.frenchHill,
     name: 'French Hill',
     set: sets.arkham,
-    pictures: jpg,
     symbol: 'hourglass',
     connectsTo: ['square'],
     traits: ['Arkham'],
@@ -532,11 +505,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 2,
     victory: 1,
   }),
-  location({
+  build.location({
     code: codes.miskatonicUniversityInFlames,
     name: 'Miskatonic University',
     set: sets.arkham,
-    pictures: jpg,
     symbol: 'diamond',
     connectsTo: ['t', 'plus', 'circle'],
     traits: ['Arkham'],
@@ -551,11 +523,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  location({
+  build.location({
     code: codes.miskatonicUniversityQuietCampus,
     name: 'Miskatonic University',
     set: sets.arkham,
-    pictures: jpg,
     symbol: 'diamond',
     connectsTo: ['t', 'plus', 'circle'],
     traits: ['Arkham'],
@@ -563,11 +534,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     victory: 1,
   }),
-  treachery({
+  build.treachery({
     code: '12157',
     name: 'Arcane Lock',
     set: sets.arcaneLock,
-    pictures: jpg,
     traits: ['Hex', 'Obstacle'],
     quantity: 2,
     limit: 'onePerLocation',
@@ -583,11 +553,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
       },
     ],
   }),
-  treachery({
+  build.treachery({
     code: '12158',
     name: 'Downpour',
     set: sets.badWeather,
-    pictures: jpg,
     traits: ['Hazard'],
     quantity: 2,
     abilities: [
@@ -605,21 +574,19 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  treachery({
+  build.treachery({
     code: '12159',
     name: 'Flash Flood',
     set: sets.badWeather,
-    pictures: jpg,
     traits: ['Hazard'],
     quantity: 2,
     modifiers: [{ value: 'shroud', of: 'host', by: 4 }],
     abilities: [whenRevealed(attachToLocation()), atEndOfRound(discardSelf())],
   }),
-  treachery({
+  build.treachery({
     code: '12160',
     name: 'Raising Suspicions',
     set: sets.deadEnds,
-    pictures: jpg,
     traits: ['Blunder'],
     quantity: 2,
     // "If no doom was placed by this effect" happens exactly when no enemy is without doom.
@@ -628,29 +595,27 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
       ifNoCandidate(nearestEnemy({ withoutToken: 'doom' }), whenRevealed(gainSurge())),
     ],
   }),
-  treachery({
+  build.treachery({
     code: '12161',
     name: 'Red Herring',
     set: sets.deadEnds,
-    pictures: jpg,
     traits: ['Scheme'],
     quantity: 2,
     abilities: [
       whenRevealed(
         skillTest('intellect', 2, {
           difficultyChanges: [
-            plusDifficultyIf({ kind: 'valueOf', value: statOf(you(), 'clues'), min: 2 }, 2),
+            plusDifficultyIf({ kind: 'valueOf', value: statOf(you(), 'clue'), min: 2 }, 2),
           ],
           onFail: [takeHorror(1), placeYourClues(1)],
         }),
       ),
     ],
   }),
-  enemy({
+  build.enemy({
     code: '12162',
     name: 'Bat Horror',
     set: sets.flyingTerrors,
-    pictures: jpg,
     traits: ['Monster'],
     fight: 3,
     evade: 4,
@@ -660,11 +625,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     quantity: 2,
     keywords: [{ name: 'hunter' }, { name: 'elusive' }],
   }),
-  treachery({
+  build.treachery({
     code: '12163',
     name: 'Aerial Pursuit',
     set: sets.flyingTerrors,
-    pictures: jpg,
     traits: ['Scheme'],
     quantity: 2,
     keywords: [{ name: 'surge' }],
@@ -678,11 +642,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  enemy({
+  build.enemy({
     code: '12164',
     name: 'Rogue Gangster',
     set: sets.gangsOfArkham,
-    pictures: jpg,
     traits: ['Humanoid', 'Syndicate'],
     fight: 3,
     evade: 3,
@@ -695,15 +658,14 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     // not also attack. Two Gangsters engaging at once with 1 resource left both take it instead of
     // the second attacking; the players resolve that rare case by hand.
     abilities: [
-      ifYouHave('resources', { min: 1 }, afterEngaging(loseResources(1))),
-      ifYouHave('resources', { max: 0 }, afterEngaging(enemyAttacks())),
+      ifYouHave('resource', { min: 1 }, afterEngaging(loseResources(1))),
+      ifYouHave('resource', { max: 0 }, afterEngaging(enemyAttacks())),
     ],
   }),
-  treachery({
+  build.treachery({
     code: '12165',
     name: 'Crossfire',
     set: sets.gangsOfArkham,
-    pictures: jpg,
     traits: ['Hazard'],
     quantity: 2,
     abilities: [
@@ -714,11 +676,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  enemy({
+  build.enemy({
     code: '12166',
     name: 'Whippoorwill',
     set: sets.whippoorwills,
-    pictures: jpg,
     traits: ['Creature'],
     fight: 2,
     evade: 4,
@@ -729,11 +690,10 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'aloof' }, { name: 'hunter' }],
     modifiers: SKILL_NAMES.map((skill) => ({ value: skill, of: 'investigatorsHere', by: -1 })),
   }),
-  treachery({
+  build.treachery({
     code: '12167',
     name: 'Eager for Death',
     set: sets.whippoorwills,
-    pictures: jpg,
     traits: ['Omen'],
     quantity: 2,
     abilities: [

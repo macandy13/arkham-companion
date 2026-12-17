@@ -1,3 +1,4 @@
+import type { LastingModifier } from './lasting_modifiers';
 import type { CampaignLog, StoryValue, TraumaKind } from './campaign/campaign_log';
 import type { AbilityCommand } from './abilities';
 import type { ActionPaidFor, DeckNumber, PlayerCardCommand, StageDeck } from './commands';
@@ -27,7 +28,6 @@ import type {
   Decision,
   Difficulty,
   Investigator,
-  InvestigatorStat,
   Phase,
   PhaseStep,
   RandomPick,
@@ -62,7 +62,6 @@ export type Event =
   | MapAdded
   | LayoutCellSet
   | InvestigatorMoved
-  | InvestigatorChanged
   | InvestigatorDefeated
   | InvestigatorResigned
   | LeadInvestigatorChanged
@@ -81,7 +80,7 @@ export type Event =
   | SurgeGained
   | RevelationResolved
   | CardActionUsed
-  | ReactionUsed
+  | AbilityUsed
   | CommandDeferred
   | AbilityEffectSkipped
   | CluesDiscovered
@@ -99,6 +98,7 @@ export type Event =
   | TurnStarted
   | ActionsAdjusted
   | InvestigatorRestricted
+  | ModifierAdded
   | ActionsSpent
   | SkillBoostChanged
   | ActionsReset
@@ -217,13 +217,20 @@ export interface ChaosTokenReleased {
   investigatorId: InvestigatorId;
 }
 
-/** Tokens of one kind were added to (`delta` > 0) or removed from a card. */
-export interface TokensChanged {
+/**
+ * Tokens of one kind were added to (`delta` > 0) or removed from a card or an investigator
+ * (`Investigator.tokens`: their damage, horror, clues, resources and the doom on their player
+ * cards). The one event for every token that changes holder or count, whichever command did it;
+ * the reducer adds `delta` as is, since the handlers already kept counts from going below 0.
+ */
+export type TokensChanged = {
   type: 'TokensChanged';
-  cardId: InstanceId;
   token: TokenKind;
   delta: number;
-}
+} & TokenHolderRef;
+
+/** The holder a `TokensChanged` names: a card instance or an investigator. */
+export type TokenHolderRef = { cardId: InstanceId } | { investigatorId: InvestigatorId };
 
 /**
  * A card was turned over (location revealed, later agenda/act advanced).
@@ -294,22 +301,11 @@ export interface InvestigatorMoved {
 }
 
 /**
- * One of an investigator's counters changed by `delta`. Produced by
- * `AdjustInvestigator`, `DiscoverClues` and `MoveTokens`; the reducer adds `delta` as is.
- */
-export interface InvestigatorChanged {
-  type: 'InvestigatorChanged';
-  investigatorId: InvestigatorId;
-  stat: InvestigatorStat;
-  delta: number;
-}
-
-/**
  * An investigator ran out of health (`damage`) or sanity (`horror`), or a
  * card effect defeated them (`cardEffect`, `DefeatInvestigator`); their status
  * becomes `defeated`, and a turn in progress ends with them. Produced by
  * `AdjustInvestigator` and `DealEnemyAttack` right after the
- * `InvestigatorChanged` that caused it, and by `DefeatInvestigator`, followed
+ * `TokensChanged` that caused it, and by `DefeatInvestigator`, followed
  * by the clean-up events (`investigatorLeavesEvents`). The defeat matters to
  * the campaign: a defeat by damage or horror earns trauma by itself, one by a
  * card effect only the trauma the card names.
@@ -532,15 +528,17 @@ export interface CardActionUsed {
 }
 
 /**
- * The investigator triggered reaction number `ability` (its index among the card's abilities) of
- * the card `cardId`; the reducer records the use (`CardInstance.reactionUses`) for the reaction's
- * limit. Produced by `UseReaction`.
+ * Triggered ability number `ability` (its index among the card's abilities) of the card `cardId`
+ * fired: a `reaction` the investigator used, or a limited forced ability, for the investigator its
+ * window names if any. The reducer records the use (`CardInstance.abilityUses`) for the ability's
+ * limit. Produced by `UseAbility`.
  */
-export interface ReactionUsed {
-  type: 'ReactionUsed';
+export interface AbilityUsed {
+  type: 'AbilityUsed';
   cardId: InstanceId;
   ability: number;
-  investigatorId: InvestigatorId;
+  investigatorId?: InvestigatorId;
+  reaction?: true;
 }
 
 /**
@@ -570,7 +568,7 @@ export interface AbilityEffectSkipped {
 /**
  * The investigator discovered `amount` clues at `locationId`. Only a record
  * for the log and for "after you discover clues" abilities: the clues move
- * with the `TokensChanged` and `InvestigatorChanged` before it, and the
+ * with the `TokensChanged` before it, and the
  * reducer ignores this event. Produced by `DiscoverClues`.
  */
 export interface CluesDiscovered {
@@ -611,9 +609,9 @@ export interface SkillTestResolved {
 }
 
 /**
- * A skill test ended (ST.8), after all its results (ST.7). Changes no state: it marks the end for
- * `windowsOpenedBy` (`testEnded`), where "after applying all results" keywords act (retaliate,
- * alert, elusive). Produced by `EndSkillTest`.
+ * A skill test ended (ST.8), after all its results (ST.7): it ends the modifiers given "for this
+ * test" (`LastingModifier`) and marks the end for `windowsOpenedBy` (`testEnded`), where "after
+ * applying all results" keywords act (retaliate, alert, elusive). Produced by `EndSkillTest`.
  */
 export interface SkillTestEnded {
   type: 'SkillTestEnded';
@@ -640,7 +638,7 @@ export interface EnemyEngaged {
 
 /**
  * Enemy `enemyId` attacked the investigator; follows the attack's damage and
- * horror (`InvestigatorChanged`). Changes no state: it marks the attack for
+ * horror (`TokensChanged`). Changes no state: it marks the attack for
  * `windowsOpenedBy` (`attacked`), since the damage alone names no enemy.
  * Produced by `DealEnemyAttack` (`enemyAttackEvents`).
  */
@@ -733,6 +731,15 @@ export interface RoundEnded {
 export interface TurnStarted {
   type: 'TurnStarted';
   investigatorId: InvestigatorId;
+}
+
+/**
+ * An effect changes a value for a while (`GameMeta.lastingModifiers`) until its duration ends.
+ * Produced by `Modify`.
+ */
+export interface ModifierAdded {
+  type: 'ModifierAdded';
+  modifier: LastingModifier;
 }
 
 /**

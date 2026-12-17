@@ -1,21 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  type CampaignLog,
   cardDbWith,
-  engagedWith,
   cardStats,
+  type Command,
+  engagedWith,
+  type GameState,
+  heldTokens,
   instanceId,
+  type InstanceId,
   investigatorId,
   newGame,
   scenario,
-  skillTestSuggestion,
-  zoneKey,
-  type CampaignLog,
-  type Command,
-  type GameState,
-  type InstanceId,
   type ScenarioContext,
+  skillTestSuggestion,
   type Zone,
+  zoneKey,
 } from '@arkham/engine';
 import {
   answer,
@@ -60,7 +61,7 @@ function namesIn(state: GameState, zone: Zone): string[] {
 const tankTakesClues = (clues: number): Command => ({
   type: 'AdjustInvestigator',
   investigatorId: tank,
-  stat: 'clues',
+  token: 'clue',
   delta: clues,
 });
 
@@ -220,7 +221,7 @@ describe('Queen of Ash setup in the campaign', () => {
     ({ scoured, clues }) => {
       const command = setupWith(ASH_STORY.scouredArkhamForAnswers, scoured);
 
-      expect(command.investigators[0]?.clues).toBe(clues);
+      expect(command.investigators[0]?.tokens.clue ?? 0).toBe(clues);
     },
   );
 
@@ -257,7 +258,7 @@ describe('Queen of Ash setup in the campaign', () => {
 });
 
 describe('Queen of Ash reference card', () => {
-  it('gives the cultist and elder thing modifiers per side and leaves the skull and tablet open', () => {
+  it('prints the cultist and elder thing modifiers per side, the tablet on Hard/Expert, and leaves the rest to the table', () => {
     const { easyStandard, hardExpert } = queenOfAsh.reference;
 
     expect([
@@ -271,7 +272,7 @@ describe('Queen of Ash reference card', () => {
       hardExpert.cultist?.modifier,
       hardExpert.tablet?.modifier,
       hardExpert.elderThing?.modifier,
-    ]).toEqual([undefined, -3, undefined, -5]);
+    ]).toEqual([undefined, -3, -4, -5]);
   });
 });
 
@@ -378,7 +379,7 @@ describe('Queen of Ash agendas and acts', () => {
     expect(tested.pending).toMatchObject([
       { decider: { investigatorId: tank }, skillTest: { skill: 'willpower', difficulty: 4 } },
     ]);
-    expect(state.investigators.map((inv) => [inv.id, inv.sanity.horror])).toEqual([
+    expect(state.investigators.map((inv) => [inv.id, heldTokens(inv, 'horror')])).toEqual([
       [tank, 1],
       [seeker, 0],
     ]);

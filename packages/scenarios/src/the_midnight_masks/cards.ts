@@ -60,7 +60,7 @@ import {
   resignAction,
   parleyAction,
 } from '@arkham/engine';
-import { act, agenda, enemy, location, prey, spawn, treachery } from '../card_builders';
+import { decisionTextKey, prey, setBuilders, spawn } from '../card_builders';
 import { theGatheringCards } from '../the_gathering/cards';
 
 /**
@@ -124,9 +124,10 @@ export const GRAVEYARD_DECISION = decisionId('theMidnightMasks.graveyard');
 
 const codes = MIDNIGHT_MASKS_CODES;
 const sets = MIDNIGHT_MASKS_SETS;
-const own = sets.theMidnightMasks;
-const huntingShadow = 'scenario.theMidnightMasks.huntingShadow';
-const graveyard = 'scenario.theMidnightMasks.graveyard';
+/** Builders for this scenario's own cards. */
+const build = setBuilders(sets.theMidnightMasks);
+const huntingShadow = decisionTextKey(HUNTING_SHADOW_DECISION);
+const graveyard = decisionTextKey(GRAVEYARD_DECISION);
 const arkham = ['Arkham'];
 const cultist = ['Humanoid', 'Cultist'];
 
@@ -150,10 +151,9 @@ const cultist = ['Humanoid', 'Cultist'];
  */
 export const theMidnightMasksCardDefs: readonly CardStats[] = [
   {
-    ...agenda({
+    ...build.agenda({
       code: '01121a',
       name: 'Predator or Prey?',
-      set: own,
       stage: 1,
       doom: 6,
       actions: [resignAction()],
@@ -161,19 +161,17 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     // Agenda 1's reverse side is The Masked Hunter (01121b), not an agenda back of its own.
     backImageSrc: cardImagePath('/bundles/cards/01121b.png'),
   },
-  agenda({
+  build.agenda({
     code: '01122',
     name: 'Time Is Running Short',
-    set: own,
     stage: 2,
     doom: 8,
     abilities: [whenAdvanced(endScenario(MIDNIGHT_MASKS_RESOLUTIONS.pastMidnight))],
     actions: [resignAction()],
   }),
-  act({
+  build.act({
     code: '01123',
     name: 'Uncovering the Conspiracy',
-    set: own,
     stage: 1,
     abilities: [
       whenVictoryDisplayHolds(
@@ -190,92 +188,84 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
       },
     ],
   }),
-  location({
+  build.location({
     code: '01124',
     name: 'Your House',
     symbol: 'tilde',
     connectsTo: ['circle'],
-    set: own,
     shroud: 2,
     cluesPerInvestigator: 1,
     traits: arkham,
     actions: [{ effects: [drawCards(1), gainResources(1)], limit: { per: 'turn' } }],
   }),
-  location({
+  build.location({
     code: '01125',
     name: 'Rivertown',
     symbol: 'circle',
     connectsTo: ['moon', 'diamond', 'square', 'tilde', 'hourglass'],
-    set: own,
     shroud: 1,
     cluesPerInvestigator: 1,
     traits: [...arkham, 'Central'],
   }),
-  location({
+  build.location({
     code: '01126',
     name: 'Southside',
     symbol: 'square',
     connectsTo: ['diamond', 'plus', 'circle'],
-    set: own,
     shroud: 3,
     cluesPerInvestigator: 1,
     traits: arkham,
     // Historical Society.
     actions: [{ effects: [drawCards(3)], limit: { per: 'game' } }],
   }),
-  location({
+  build.location({
     code: '01127',
     name: 'Southside',
     symbol: 'square',
     connectsTo: ['diamond', 'plus', 'circle'],
-    set: own,
     shroud: 2,
     cluesPerInvestigator: 1,
     traits: arkham,
     // Ma's Boarding House.
     actions: [{ effects: [searchDeck([trait('Ally')])], limit: { per: 'game' } }],
   }),
-  location({
+  build.location({
     code: '01128',
     name: "St. Mary's Hospital",
     symbol: 'plus',
     connectsTo: ['diamond', 'square'],
-    set: own,
     shroud: 2,
     cluesPerInvestigator: 1,
     traits: arkham,
     actions: [{ effects: [heal('damage', 3)], limit: { per: 'game' } }],
   }),
-  location({
+  build.location({
     code: '01129',
     name: 'Miskatonic University',
     symbol: 'diamond',
     connectsTo: ['t', 'plus', 'circle', 'square'],
-    set: own,
     shroud: 4,
     cluesPerInvestigator: 2,
     traits: arkham,
     victory: 1,
     actions: [{ effects: [searchDeck([trait('Tome'), trait('Spell')], { top: 6 })] }],
   }),
-  location({
+  build.location({
     code: '01130',
     name: 'Downtown',
     symbol: 'triangle',
     connectsTo: ['moon', 't'],
-    set: own,
     shroud: 3,
     cluesPerInvestigator: 1,
     traits: arkham,
     // First Bank of Arkham.
     actions: [{ effects: [gainResources(3)], limit: { per: 'game' } }],
   }),
-  location({
+  build.location({
     code: '01131',
     name: 'Downtown',
     symbol: 'triangle',
     connectsTo: ['moon', 't'],
-    set: own,
     shroud: 4,
     cluesPerInvestigator: 2,
     traits: arkham,
@@ -283,22 +273,20 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     // Arkham Asylum.
     actions: [{ effects: [heal('horror', 3)], limit: { per: 'game' } }],
   }),
-  location({
+  build.location({
     code: '01132',
     name: 'Easttown',
     symbol: 'moon',
     connectsTo: ['circle', 'triangle'],
-    set: own,
     shroud: 2,
     cluesPerInvestigator: 1,
     traits: arkham,
   }),
-  location({
+  build.location({
     code: '01133',
     name: 'Graveyard',
     symbol: 'hourglass',
     connectsTo: ['circle'],
-    set: own,
     shroud: 1,
     cluesPerInvestigator: 2,
     traits: arkham,
@@ -320,12 +308,11 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  location({
+  build.location({
     code: '01134',
     name: 'Northside',
     symbol: 't',
     connectsTo: ['diamond', 'triangle'],
-    set: own,
     shroud: 3,
     cluesPerInvestigator: 2,
     traits: arkham,
@@ -338,10 +325,9 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
       },
     ],
   }),
-  treachery({
+  build.treachery({
     code: '01135',
     name: 'Hunting Shadow',
-    set: own,
     traits: ['Curse'],
     quantity: 3,
     keywords: [{ name: 'peril' }],
@@ -354,25 +340,23 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  treachery({
+  build.treachery({
     code: '01136',
     name: 'False Lead',
-    set: own,
     traits: [],
     quantity: 2,
     abilities: [
-      ifYouHave('clues', { max: 0 }, whenRevealed(gainSurge())),
+      ifYouHave('clue', { max: 0 }, whenRevealed(gainSurge())),
       ifYouHave(
-        'clues',
+        'clue',
         { min: 1 },
         whenRevealed(skillTest('intellect', 4, { onFail: [forEachPoint(placeYourClues(1))] })),
       ),
     ],
   }),
-  enemy({
+  build.enemy({
     code: '01121b',
     name: 'The Masked Hunter',
-    set: own,
     traits: [...cultist, 'Elite'],
     fight: 4,
     evade: 2,
@@ -383,9 +367,9 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     victory: 2,
     unique: true,
     keywords: [spawn('Engaged with prey'), prey('Most clues'), { name: 'hunter' }],
-    restrictions: [{ cannot: ['discover', 'spend'], what: 'clues', who: 'threatArea' }],
+    restrictions: [{ cannot: ['discover', 'spend'], what: 'clues', of: 'threatArea' }],
   }),
-  enemy({
+  build.enemy({
     code: '01137',
     name: '"Wolf-Man" Drew',
     set: sets.cultOfUmordhoth,
@@ -402,7 +386,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     // lands the same unless a player card (Guard Dog) damages him during his attack.
     abilities: [afterAttacking(healSelf(1))],
   }),
-  enemy({
+  build.enemy({
     code: '01138',
     name: 'Herman Collins',
     set: sets.cultOfUmordhoth,
@@ -422,11 +406,11 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
       }),
     ],
   }),
-  enemy({
+  build.enemy({
     code: '01139',
     name: 'Peter Warren',
     set: sets.cultOfUmordhoth,
-    traits: cultist,
+    traits: [...cultist, 'Miskatonic'],
     fight: 2,
     evade: 3,
     health: fixed(3),
@@ -442,7 +426,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
       }),
     ],
   }),
-  enemy({
+  build.enemy({
     code: '01140',
     name: 'Victoria Devereux',
     set: sets.cultOfUmordhoth,
@@ -462,7 +446,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
       }),
     ],
   }),
-  enemy({
+  build.enemy({
     code: '01141',
     name: 'Ruth Turner',
     set: sets.cultOfUmordhoth,
@@ -477,7 +461,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     keywords: [spawn("St. Mary's Hospital")],
     abilities: [afterEvaded(move(self(), victoryDisplay))],
   }),
-  enemy({
+  build.enemy({
     code: '01169',
     name: 'Acolyte',
     set: sets.darkCult,
@@ -490,7 +474,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     quantity: 3,
     keywords: [spawn('Any empty location')],
   }),
-  enemy({
+  build.enemy({
     code: '01170',
     name: 'Wizard of the Order',
     set: sets.darkCult,
@@ -503,7 +487,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     keywords: [spawn('Any empty location'), { name: 'retaliate' }],
     abilities: [atEndOfPhase('mythos', placeDoomOnSelf(1))],
   }),
-  treachery({
+  build.treachery({
     code: '01171',
     name: 'Mysterious Chanting',
     set: sets.darkCult,
@@ -519,7 +503,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
       whenRevealed(shuffleEncounterDeck()),
     ],
   }),
-  enemy({
+  build.enemy({
     code: '01172',
     name: 'Hunting Nightgaunt',
     set: sets.nightgaunts,
@@ -532,7 +516,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     quantity: 2,
     keywords: [{ name: 'hunter' }],
   }),
-  treachery({
+  build.treachery({
     code: '01173',
     name: 'On Wings of Darkness',
     set: sets.nightgaunts,
@@ -547,7 +531,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  treachery({
+  build.treachery({
     code: MIDNIGHT_MASKS_CODES.lockedDoor,
     name: 'Locked Door',
     set: sets.lockedDoors,

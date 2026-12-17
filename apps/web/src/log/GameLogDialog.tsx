@@ -58,7 +58,7 @@ export function GameLogDialog({
       title={t('log.title')}
       onCancel={(event) => {
         event.preventDefault();
-        // React passes the confirm's own Escape on to this dialog; that one closes only the confirm.
+        // A `ModalDialog` opened from here keeps its Escape; this keeps out any other dialog's.
         if (event.target === event.currentTarget) close();
       }}
       onClose={close}

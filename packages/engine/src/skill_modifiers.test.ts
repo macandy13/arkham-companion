@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   CommandRejected,
+  blankAct,
+  blankAgenda,
   blankEnemy,
   blankLocation,
   blankTreachery,
   decisionId,
+  eachEnemy,
+  eachInPlay,
   engagedWith,
   fixed,
   instanceId,
@@ -14,12 +18,19 @@ import {
   revealsAnotherToken,
   skillTestDecision,
   skillTestSuggestion,
+  statOf,
   suggestSkillTest,
+  thereAre,
   tokenModifier,
+  tokensOn,
   trait,
+  you,
+  yourLocation,
   type ChaosToken,
   type Command,
+  type CountedToken,
   type Difficulty,
+  type InstanceId,
   type ScenarioReference,
   type SkillName,
   type SkillTestContext,
@@ -419,19 +430,131 @@ describe('skillTestSuggestion: scenario reference card', () => {
 
     expect(suggestion).toMatchObject({ skill: 4, unknownTokens: ['cultist', 'tablet'] });
   });
+});
 
-  it('asks the scenario for the value of a symbol without a printed number ("-X")', () => {
-    const minusTwo = aliceInStudy
-      .withReferenceCard(reference)
-      .withSkillModifiers({ tokenValues: { skull: () => -2, cultist: () => -5 } })
-      .context();
+describe('skillTestSuggestion: a symbol token the table decides', () => {
+  const cultist = instanceId('cultist');
+  const ritualSite = instanceId('ritual_site');
+  /**
+   * Alice in the study with 2 clues, engaged with a Ghoul; a Cultist with 3 doom in the ritual
+   * site; the agenda holds 1 doom and the current act is act 2. Alice's intellect is 4.
+   */
+  const table = newGame()
+    .withLocation(study, studyCard)
+    .withInvestigator(alice, {
+      locationId: study,
+      skills: { willpower: 2, intellect: 4, combat: 3, agility: 1 },
+      tokens: { clue: 2 },
+    })
+    .withLocation(ritualSite, blankLocation('ritual_site', { traits: [trait('Ritual Site')] }))
+    .withCard(ghoul, ghoulCard, engagedWith(alice))
+    .withCard(
+      cultist,
+      blankEnemy('cultist', { traits: [trait('Cultist')] }),
+      { kind: 'atLocation', locationId: ritualSite },
+      { tokens: { doom: 3 } },
+    )
+    .withCard(
+      instanceId('agenda'),
+      blankAgenda('agenda', fixed(5)),
+      { kind: 'agendaDeck' },
+      {
+        faceUp: true,
+        tokens: { doom: 1 },
+      },
+    )
+    .withAct(instanceId('act'), blankAct('act_2', { stage: { number: 2 } }));
+  const ghoulsHere = eachEnemy({ trait: trait('Ghoul'), at: yourLocation() });
 
-    const suggestion = skillTestSuggestion(minusTwo, aliceInStudy.start().state, investigateStudy, {
-      tokens: ['skull', 'cultist'],
+  const ritualSiteTablet: CountedToken = {
+    kind: 'when',
+    condition: thereAre(eachInPlay({ at: yourLocation(), trait: trait('Ritual Site') }), {
+      min: 1,
+    }),
+    then: -4,
+    otherwise: -2,
+  };
+  const testAt = (locationId: InstanceId): SkillTestContext => ({
+    ...investigateStudy,
+    locationId,
+  });
+
+  it.each<{ effect: string; counted: CountedToken; value: number; test?: SkillTestContext }>([
+    {
+      effect: '-X, X the Ghoul enemies at your location',
+      counted: { kind: 'minusX', x: { kind: 'count', of: ghoulsHere } },
+      value: -1,
+    },
+    {
+      effect: '-X, X twice the clues you control',
+      counted: { kind: 'minusX', x: { kind: 'sum', of: statOf(you(), 'clue') }, times: 2 },
+      value: -4,
+    },
+    {
+      effect: '-X, X the highest doom on a Cultist enemy',
+      counted: {
+        kind: 'minusX',
+        x: { kind: 'highest', of: tokensOn(eachEnemy({ trait: trait('Cultist') }), 'doom') },
+      },
+      value: -3,
+    },
+    {
+      effect: '-X, X the total doom in play, agenda included',
+      counted: { kind: 'minusX', x: { kind: 'doomInPlay' } },
+      value: -4,
+    },
+    {
+      effect: '-X, X 1 more than the act number',
+      counted: { kind: 'minusX', x: { kind: 'actNumber' }, plus: 1 },
+      value: -3,
+    },
+    {
+      effect: '-2, -4 instead at a Ritual Site, in the study',
+      counted: ritualSiteTablet,
+      value: -2,
+    },
+    {
+      effect: '-2, -4 instead at a Ritual Site, at the ritual site',
+      counted: ritualSiteTablet,
+      value: -4,
+      test: testAt(ritualSite),
+    },
+  ])('reads "$effect" on the table: $value', ({ counted, value, test = investigateStudy }) => {
+    const reference: ScenarioReference = {
+      easyStandard: { skull: { counted, effectKey: 'test.skull' } },
+      hardExpert: {},
+    };
+    const { context, state } = table.withReferenceCard(reference).start();
+
+    const suggestion = skillTestSuggestion(context, state, test, { tokens: ['skull'] });
+
+    expect(suggestion.trace).toContainEqual({
+      target: 'skill',
+      source: { kind: 'chaosToken', token: 'skull', effectKey: 'test.skull' },
+      change: value,
+      total: 4 + value,
     });
+  });
 
-    // The skull has no number on Easy/Standard (-2 from the scenario); the cultist's printed -1 wins over -5.
-    expect(suggestion.skill).toBe(1);
+  it('counts none as a plain 0, not -0', () => {
+    const reference: ScenarioReference = {
+      easyStandard: {
+        skull: {
+          counted: {
+            kind: 'minusX',
+            x: { kind: 'count', of: eachEnemy({ trait: trait('Monster') }) },
+          },
+          effectKey: 'test.skull',
+        },
+      },
+      hardExpert: {},
+    };
+    const { context, state } = table.withReferenceCard(reference).start();
+
+    const suggestion = skillTestSuggestion(context, state, investigateStudy, { tokens: ['skull'] });
+
+    const skull = suggestion.trace.find(({ source }) => source.kind === 'chaosToken');
+    expect(Object.is(skull?.change, 0)).toBe(true);
   });
 });
 

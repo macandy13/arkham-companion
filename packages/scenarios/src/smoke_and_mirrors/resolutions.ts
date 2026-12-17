@@ -57,7 +57,7 @@ const killedTheServant: ResolutionStep = {
 const experience: ResolutionStep = {
   kind: 'awardXp',
   to: 'each',
-  bonus: 0,
+  amount: 0,
   victoryDisplay: true,
   perCardIn: eachInZone(beneathTheAct),
 };
@@ -85,7 +85,7 @@ const servantBeneathTheAct: ResolutionStep = {
   condition: thereAre(eachInZone(beneathTheAct, { code: codes.servantOfFlame }), { min: 1 }),
   then: [
     { kind: 'record', key: ASH_STORY.theServantOfFlameEscaped, value: yes },
-    { kind: 'awardXp', to: 'each', bonus: 1, victoryDisplay: false },
+    { kind: 'awardXp', to: 'each', amount: 1 },
     bearMarkOfElokoss,
     upgradeDecks,
   ],
