@@ -83,7 +83,7 @@
   /*
    * The colours of the location connection symbols, as the printed cards colour each symbol (map
    * tiles), sampled from the card pictures: Night of the Zealot's, Return to the Night of the
-   * Zealot's for heart and star, the Core Set (2026)'s for spade and clover; the same in both
+   * Zealot's for heart, star and comma, the Core Set (2026)'s for spade and clover; the same in both
    * themes, like the cards.
    */
   --color-connection-circle: #a78f32;
@@ -100,6 +100,7 @@
   --color-connection-star: #322331;
   --color-connection-spade: #ab629b;
   --color-connection-clover: #82946d;
+  --color-connection-comma: #764729;
   /*
    * The face of a card drawn by the app (map tiles, attachments): dark in both themes, like the
    * printed cards, so these are not redefined for the light theme.
