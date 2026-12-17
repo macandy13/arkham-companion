@@ -56,7 +56,6 @@ export type Command = AskedByCard &
     | SwapCard
     | MoveInvestigator
     | AdjustInvestigator
-    | HealInvestigator
     | GainResources
     | SpendResources
     | DrawCards
@@ -87,8 +86,6 @@ export type Command = AskedByCard &
     | DrawCard
     | EngageEnemy
     | DisengageEnemy
-    | DamageEnemy
-    | HealEnemy
     | GainSurge
     | BlankCard
     | PickAtRandom
@@ -404,18 +401,6 @@ export interface AdjustInvestigator {
   investigatorId: InvestigatorId;
   token: TokenKind;
   delta: number;
-}
-
-/**
- * "Heal N damage" or "heal N horror": takes up to `amount` (a positive integer) of `stat` off an
- * active investigator, as much as they have, since healing more than is there heals what is
- * (Rules Reference, "Heal"). Produces `TokensChanged`, or nothing when there is none.
- */
-export interface HealInvestigator {
-  type: 'HealInvestigator';
-  investigatorId: InvestigatorId;
-  stat: WoundKind;
-  amount: number;
 }
 
 /**
@@ -983,18 +968,6 @@ export interface DisengageEnemy {
 }
 
 /**
- * Puts `amount` (positive, "1 [per_investigator]" read against the player count) damage on an
- * enemy in play. An enemy with damage equal to or above its health (per `resolveValue`) is
- * defeated in the same step. Produces `TokensChanged`, then `EnemyDefeated`; nothing for an enemy
- * a card keeps from being damaged (`isEnemyRestricted` `damaged`, A Gathering).
- */
-export interface DamageEnemy {
-  type: 'DamageEnemy';
-  enemyId: InstanceId;
-  amount: TokenAmount;
-}
-
-/**
  * Answers the question every drawn treachery asks before its revelation
  * (`revelationDecision`): resolve it, which opens the card's `revealed`
  * window for `investigatorId`, its drawer, or with `cancelled` (a card such
@@ -1105,17 +1078,6 @@ export interface UseAbility {
   cardId: InstanceId;
   investigatorId?: InvestigatorId;
   ability: number;
-}
-
-/**
- * Removes up to `amount` (positive) damage from an enemy in play ("heal 2
- * damage from it"), as much as it has: healing an undamaged enemy does
- * nothing. Produces `TokensChanged`.
- */
-export interface HealEnemy {
-  type: 'HealEnemy';
-  enemyId: InstanceId;
-  amount: number;
 }
 
 /**
@@ -1687,7 +1649,7 @@ export interface Investigate extends ActionCommand {
 /**
  * Fight action: the investigator attacks an enemy at their location, or with `atAnyLocation`
  * one elsewhere (Marksmanship), as a card allows (combat test against its fight value). A pass deals `damage` via
- * `DamageEnemy`, or the damage the players confirm in
+ * `MoveTokens` from the pool, or the damage the players confirm in
  * `ResolveDecision.amount` (effects that add damage on a good result).
  * Produces `DecisionRequested`.
  */

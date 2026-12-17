@@ -126,7 +126,15 @@ export function handleFight(ctx: EngineContext, state: GameState, cmd: Fight): D
     test: { ...testAgainst(ctx, state, 'combat', enemy, 'fight'), action: 'fight' },
     passAmount: { default: damage, min: 1 },
     outcomes: {
-      onPass: [{ type: 'DamageEnemy', enemyId: enemy.id, amount: { answer: 'amount' } }],
+      onPass: [
+        {
+          type: 'MoveTokens',
+          token: 'damage',
+          amount: { answer: 'amount' },
+          from: 'pool',
+          to: { card: enemy.id },
+        },
+      ],
       onFail: [
         { type: 'FailedAttack', investigatorId: investigator.id, enemyId: enemy.id, damage },
       ],

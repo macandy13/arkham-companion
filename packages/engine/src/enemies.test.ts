@@ -28,6 +28,7 @@ import { engageEvents } from './engagement';
 import { enemiesMatching } from './enemies';
 import { replay } from './reducer';
 import { answer, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
+import { dealDamageTo, healEnemy } from './abilities/dsl';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -959,7 +960,7 @@ describe('damage and defeat', () => {
   it('puts damage on an enemy without defeating it below its health', () => {
     const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, engagedWith(alice)).start();
 
-    const after = stateAfter(context, state, { type: 'DamageEnemy', enemyId: ghoul, amount: 1 });
+    const after = stateAfter(context, state, dealDamageTo(ghoul, 1));
 
     expect(after.cards[ghoul]?.tokens).toEqual({ damage: 1 });
     expect(zoneOf(after, ghoul)).toEqual(engagedWith(alice));
@@ -971,17 +972,9 @@ describe('damage and defeat', () => {
       .withInvestigator(bob, { locationId: attic })
       .withCard(ghoul, ghoulCard, engagedWith(alice))
       .start();
-    const threeOfFourDamage = stateAfter(context, state, {
-      type: 'DamageEnemy',
-      enemyId: ghoul,
-      amount: 3,
-    });
+    const threeOfFourDamage = stateAfter(context, state, dealDamageTo(ghoul, 3));
 
-    const fourthDamage = execute(context, threeOfFourDamage, {
-      type: 'DamageEnemy',
-      enemyId: ghoul,
-      amount: 1,
-    });
+    const fourthDamage = execute(context, threeOfFourDamage, dealDamageTo(ghoul, 1));
 
     expect(zoneOf(threeOfFourDamage, ghoul)).toEqual(engagedWith(alice));
     expect(fourthDamage.events.map((e) => e.type)).toEqual(['TokensChanged', 'EnemyDefeated']);
@@ -1038,18 +1031,16 @@ describe('damage and defeat', () => {
       amount: 0,
       rejection: { code: 'invalidTokenDelta', delta: 0 },
     },
-    {
-      name: 'damage on an enemy that is not in play',
-      zone: setAside,
-      amount: 1,
-      rejection: { code: 'enemyNotInPlay', cardId: ghoul },
-    },
   ])('rejects $name', ({ zone, amount, rejection }) => {
     const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, zone).start();
 
-    expect(rejectionFrom(context, state, { type: 'DamageEnemy', enemyId: ghoul, amount })).toEqual(
-      rejection,
-    );
+    expect(rejectionFrom(context, state, dealDamageTo(ghoul, amount))).toEqual(rejection);
+  });
+
+  it('deals no damage to an enemy set aside, as an effect does what it can', () => {
+    const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, setAside).start();
+
+    expect(execute(context, state, dealDamageTo(ghoul, 1)).events).toEqual([]);
   });
 });
 
@@ -1062,7 +1053,7 @@ describe('healing', () => {
       .withCard(ghoul, ghoulCard, engagedWith(alice), { tokens: { damage } })
       .start();
 
-    const after = stateAfter(context, state, { type: 'HealEnemy', enemyId: ghoul, amount: heal });
+    const after = stateAfter(context, state, healEnemy(ghoul, heal));
 
     expect(after.cards[ghoul]?.tokens).toEqual(left);
   });
@@ -1070,7 +1061,7 @@ describe('healing', () => {
   it('heals nothing from an undamaged enemy', () => {
     const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, engagedWith(alice)).start();
 
-    const { events } = execute(context, state, { type: 'HealEnemy', enemyId: ghoul, amount: 1 });
+    const { events } = execute(context, state, healEnemy(ghoul, 1));
 
     expect(events).toEqual([]);
   });
@@ -1082,18 +1073,16 @@ describe('healing', () => {
       amount: 0,
       rejection: { code: 'invalidTokenDelta', delta: 0 },
     },
-    {
-      name: 'healing an enemy that is not in play',
-      zone: setAside,
-      amount: 1,
-      rejection: { code: 'enemyNotInPlay', cardId: ghoul },
-    },
   ])('rejects $name', ({ zone, amount, rejection }) => {
     const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, zone).start();
 
-    expect(rejectionFrom(context, state, { type: 'HealEnemy', enemyId: ghoul, amount })).toEqual(
-      rejection,
-    );
+    expect(rejectionFrom(context, state, healEnemy(ghoul, amount))).toEqual(rejection);
+  });
+
+  it('heals nothing on an enemy set aside, as an effect does what it can', () => {
+    const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, setAside).start();
+
+    expect(execute(context, state, healEnemy(ghoul, 1)).events).toEqual([]);
   });
 });
 

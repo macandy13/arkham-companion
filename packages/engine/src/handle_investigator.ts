@@ -4,7 +4,6 @@ import type {
   AdjustInvestigator,
   GainResources,
   SpendResources,
-  HealInvestigator,
   PlayCard,
   PlayerCardCommand,
   RestrictInvestigator,
@@ -47,7 +46,7 @@ import { isClosedToEnemy, isRestrictedFor } from './restrictions';
 import type { Decision, GameState } from './state';
 import { decisionId, type InstanceId, type InvestigatorId } from './ids';
 import { requestDecision } from './decisions';
-import { heldTokens, withTokenDelta } from './tokens';
+import { withTokenDelta } from './tokens';
 
 /**
  * `MoveInvestigator`: moves to a connected location (or any location in play
@@ -95,20 +94,6 @@ export function handleSwapPlaces(ctx: EngineContext, state: GameState, cmd: Swap
   });
   const swapped = [placed, ...moved];
   return [...swapped, ...engageEvents(ctx, replay(swapped, state), enemy.id)];
-}
-
-/** `HealInvestigator`: heals what the investigator has of `stat`, up to `amount`. */
-export function handleHealInvestigator(
-  _ctx: EngineContext,
-  state: GameState,
-  cmd: HealInvestigator,
-): Event[] {
-  const investigator = activeInvestigator(state, cmd.investigatorId);
-  if (!Number.isInteger(cmd.amount) || cmd.amount <= 0)
-    throw new CommandRejected({ code: 'invalidTokenDelta', delta: cmd.amount });
-  const healed = Math.min(cmd.amount, heldTokens(investigator, cmd.stat));
-  if (healed === 0) return [];
-  return [investigatorTokensChanged(investigator.id, cmd.stat, -healed)];
 }
 
 /** `GainResources`: adds the resources, rejecting an amount that is not a positive integer. */

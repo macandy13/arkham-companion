@@ -27,7 +27,7 @@ Each ruling below says what the card refuses, whom it binds and what still happe
   - Committing skills is still allowed, and so is a card an effect puts into play, which isn't played.
 - Languor ("After your turn begins: Discard the top card of your deck. If it is a weakness, draw it. Otherwise, you cannot play or commit cards of that type (asset, event, or skill) this round") asks its holder, as each of their turns begins, what they discarded:
   - A weakness they draw, and nothing is forbidden.
-    Test: [`packages/scenarios/src/queen_of_ash/cards.test.ts › Queen of Ash card abilities › Languor › asks alice what she discarded as her turn begins; a $answer forbids her $forbids this round`](../../../packages/scenarios/src/queen_of_ash/cards.test.ts#L725)
+    Test: [`packages/scenarios/src/queen_of_ash/cards.test.ts › Queen of Ash card abilities › Languor › asks alice what she discarded as her turn begins; a $answer forbids her $forbids this round`](../../../packages/scenarios/src/queen_of_ash/cards.test.ts#L722)
   - Otherwise, until the round ends (after the upkeep phase, RR "Round"), they cannot play cards of that type or commit them to a skill test: an asset or event is neither played nor committed for its icons, a skill is not committed.
     Test: [`packages/engine/src/lasting_restrictions.test.ts › RestrictInvestigator › shows alice what she cannot do this round: $name`](../../../packages/engine/src/lasting_restrictions.test.ts#L54)
     Test: [`packages/engine/src/lasting_restrictions.test.ts › RestrictInvestigator › lifts the restriction as the round ends`](../../../packages/engine/src/lasting_restrictions.test.ts#L64)
@@ -56,10 +56,10 @@ Each ruling below says what the card refuses, whom it binds and what still happe
   - Flipping clues to their doom side is not placing doom.
   - Effects that don't ready the enemy still work on it: Dance of the Yellow King still moves it, engages it and has it attack.
 - A Gathering and A Ritual ("Each enemy at a location with a copy of Fire! attached cannot be damaged") deal no damage to an enemy at a burning location while either is the current agenda:
-  Test: [`packages/engine/src/enemy_damage_restrictions.test.ts › an enemy that cannot be damaged at a location with Fire! attached › deals the ghoul $where $damage damage`](../../../packages/engine/src/enemy_damage_restrictions.test.ts#L46)
+  Test: [`packages/engine/src/enemy_damage_restrictions.test.ts › an enemy that cannot be damaged at a location with Fire! attached › deals the ghoul $where $damage damage`](../../../packages/engine/src/enemy_damage_restrictions.test.ts#L47)
   - A fight against it can still be made and still succeeds or fails; a hit deals nothing, and so does Fire!'s own damage as the investigation phase ends, or any effect that damages each enemy.
   - It counts only where the enemy is when the damage would be dealt: once the Fire! is discarded, or the enemy moves away, it takes damage again.
-    Test: [`packages/engine/src/enemy_damage_restrictions.test.ts › an enemy that cannot be damaged at a location with Fire! attached › damages the ghoul in the hall again once the agenda has left play`](../../../packages/engine/src/enemy_damage_restrictions.test.ts#L54)
+    Test: [`packages/engine/src/enemy_damage_restrictions.test.ts › an enemy that cannot be damaged at a location with Fire! attached › damages the ghoul in the hall again once the agenda has left play`](../../../packages/engine/src/enemy_damage_restrictions.test.ts#L55)
   - "After you successfully attack" reactions still trigger, since success is decided before the damage (FAQ v2.5 §1.7); "after damage is dealt" ones don't, as none was dealt ([Dealing Damage/Horror](https://arkhamdb.com/rules#Dealing_Damage_Horror)).
   - Moving damage onto such an enemy is still allowed: no ruling says whether moving is damaging (unverified; no Core Set (2026) card does it).
 - Elokoss ("cannot move, and cannot make attacks of opportunity") stays where she spawned:

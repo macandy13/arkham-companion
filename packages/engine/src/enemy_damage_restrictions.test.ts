@@ -14,6 +14,7 @@ import {
   type Zone,
 } from './index';
 import { stateAfter } from '../test/utils';
+import { dealDamageTo } from './abilities/dsl';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
@@ -46,7 +47,7 @@ describe('an enemy that cannot be damaged at a location with Fire! attached', ()
   ])('deals the ghoul $where $damage damage', ({ zone, damage }) => {
     const { context, state } = ghoulIn(zone);
 
-    const after = stateAfter(context, state, { type: 'DamageEnemy', enemyId: ghoul, amount: 1 });
+    const after = stateAfter(context, state, dealDamageTo(ghoul, 1));
 
     expect(after.cards[ghoul]?.tokens.damage ?? 0).toBe(damage);
   });
@@ -58,7 +59,7 @@ describe('an enemy that cannot be damaged at a location with Fire! attached', ()
       context,
       state,
       { type: 'MoveCard', cardId: instanceId('agenda'), to: { kind: 'outOfGame' } },
-      { type: 'DamageEnemy', enemyId: ghoul, amount: 1 },
+      dealDamageTo(ghoul, 1),
     );
 
     expect(after.cards[ghoul]?.tokens.damage).toBe(1);

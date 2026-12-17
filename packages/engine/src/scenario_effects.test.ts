@@ -43,7 +43,14 @@ import {
   type InstanceId,
 } from './index';
 import { requireInvestigator } from './investigators';
-import { rejectionFrom, resolveRevelation, runFrom, stateAfter, tokensOf } from '../test/utils';
+import {
+  investigatorOf,
+  rejectionFrom,
+  resolveRevelation,
+  runFrom,
+  stateAfter,
+  tokensOf,
+} from '../test/utils';
 
 const hall = instanceId('hall');
 const study = instanceId('study');
@@ -618,6 +625,51 @@ describe('card effects that move tokens between cards', () => {
     const after = stateAfter(context, state, move);
 
     expect(tokensOf(after, alice)).toMatchObject({ resource: resources, clue: clues });
+  });
+
+  it.each([
+    { wound: 'damage', health: 2, sanity: 6, status: 'defeated' },
+    { wound: 'horror', health: 8, sanity: 2, status: 'defeated' },
+    { wound: 'damage', health: 3, sanity: 6, status: 'active' },
+  ] as const)(
+    'moves 2 $wound from the acolyte onto alice with $health health and $sanity sanity: she is $status',
+    ({ wound, health, sanity, status }) => {
+      const { context, state } = newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall, health, sanity })
+        .withCard(acolyte, blankEnemy('acolyte', { health: fixed(5) }), atLocation(hall), {
+          tokens: { [wound]: 2 },
+        })
+        .start();
+
+      const after = stateAfter(context, state, {
+        type: 'MoveTokens',
+        token: wound,
+        amount: 2,
+        from: { card: acolyte },
+        to: { investigator: alice },
+      });
+
+      expect(tokensOf(after, alice)[wound]).toBe(2);
+      expect(investigatorOf(after, alice).status).toBe(status);
+    },
+  );
+
+  it('places doom from the pool on alice, as doom on her player cards', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'MoveTokens',
+      token: 'doom',
+      amount: 1,
+      from: 'pool',
+      to: { investigator: alice },
+    });
+
+    expect(tokensOf(after, alice).doom).toBe(1);
   });
 
   it('moves nothing from a card that has left play', () => {

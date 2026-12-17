@@ -113,7 +113,7 @@ export function enemyOf(
 
 /**
  * The health of an enemy with `stats` in this game, scaled by the player count, or undefined when
- * it prints none: such an enemy cannot be defeated by damage (`handleDamageEnemy`).
+ * it prints none: such an enemy cannot be defeated by damage (`defeatedByDamage`).
  */
 export function enemyHealth(stats: CardStats, state: GameState): number | undefined {
   return stats.health && resolveValue(stats.health, state.meta.playerCount);
@@ -217,7 +217,7 @@ export function isEnemyCardOnTable(ctx: EngineContext, card: CardInstance): bool
 
 /**
  * The enemy's defeat once `added` damage gives it as much as its health, whether dealt
- * (`DamageEnemy`) or moved onto it (`MoveTokens`); nothing for an enemy without health.
+ * or moved onto it (`MoveTokens`); nothing for an enemy without health.
  */
 export function defeatedByDamage(
   state: GameState,
