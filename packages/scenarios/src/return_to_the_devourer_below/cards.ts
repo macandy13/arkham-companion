@@ -44,13 +44,14 @@ export const RETURN_TO_THE_DEVOURER_BELOW_CODES = {
   arkhamWoodsLakeside: cardCode('50034'),
   arkhamWoodsCorpseRiddenClearing: cardCode('50035'),
   arkhamWoodsWoodenBridge: cardCode('50036'),
+  umordhothsHunger: cardCode('50037'),
 } as const;
 
 /**
  * Id of Umôrdhoth's Hunger's question to each investigator after their random discard: is their
  * hand empty now? The game doesn't track hands, so only they can say, and an empty hand kills them.
  */
-export const UMORDHOTHS_HUNGER_DECISION = decisionId('returnToTheDevourerBelow.umordhothsHunger');
+const UMORDHOTHS_HUNGER_DECISION = decisionId('returnToTheDevourerBelow.umordhothsHunger');
 
 const sets = RETURN_TO_THE_DEVOURER_BELOW_SETS;
 const umordhothsHunger = decisionTextKey(UMORDHOTHS_HUNGER_DECISION);
