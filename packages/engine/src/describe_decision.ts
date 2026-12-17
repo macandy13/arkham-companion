@@ -1,5 +1,6 @@
 import { camelCaseToWords } from '@arkham/util';
 import type { EngineContext } from './cards';
+import { printableCardName } from './lookup';
 import {
   NAMED_AMOUNTS,
   type AmountRange,
@@ -96,6 +97,5 @@ export function optionNamed(decision: Decision, name: string): DecisionOption | 
 }
 
 function subjectName(ctx: EngineContext, state: GameState, decision: Decision): string {
-  const card = decision.subject === undefined ? undefined : state.cards[decision.subject];
-  return card ? (ctx.cards.get(card.code)?.name ?? card.code) : '';
+  return decision.subject === undefined ? '' : printableCardName(ctx, state, decision.subject);
 }

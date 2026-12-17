@@ -1628,15 +1628,15 @@ export interface FailedAttack {
 }
 
 /**
- * The skill test of a basic action ends (ST.8): the last command of each of its outcomes, after
- * the test's results, so that "after applying all results" abilities see them. Produces
- * `SkillTestEnded`.
+ * A skill test ends (ST.8): the last command of each of its outcomes, after the test's results,
+ * so that "after applying all results" abilities see them. `action` names the basic action the
+ * test belongs to, absent for a card's test. Produces `SkillTestEnded`.
  */
 export interface EndSkillTest {
   type: 'EndSkillTest';
   investigatorId: InvestigatorId;
   subject: InstanceId;
-  action: TestedAction;
+  action?: TestedAction;
   outcome: SkillTestOutcome;
 }
 

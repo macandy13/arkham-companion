@@ -189,14 +189,14 @@ jobs:
       # Removes the comment below once the block is valid again, and the link to the review page
       # that older runs left.
       - if: steps.build.outcome == 'success'
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           header: review-tour
           number: ${{ env.PR }}
           delete: true
       # The description keeps the last tour, so the comment says it is out of date and where the reason is.
       - if: failure() && steps.build.outcome == 'failure'
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           header: review-tour
           number: ${{ env.PR }}

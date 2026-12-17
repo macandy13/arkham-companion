@@ -1,5 +1,6 @@
 import { expect, test } from './fixtures/test';
 import { stepInvestigatorCounter } from './fixtures/counter_bubble';
+import { startCampaign } from './fixtures/wizard';
 
 // Journey: the players record a line in the campaign log during a campaign's first game, which
 // ends when its only investigator is driven out by horror; the players confirm the resolution the
@@ -8,15 +9,7 @@ import { stepInvestigatorCounter } from './fixtures/counter_bubble';
 // the log.
 test('write a scenario resolution into the campaign log', async ({ page }) => {
   await test.step('Start a campaign with Fake Seeker alone', async () => {
-    await page.goto('/#/new');
-    await page.getByRole('link', { name: 'New campaign' }).click();
-    await page.getByRole('button', { name: 'Next' }).click();
-    await page.getByRole('button', { name: 'Next' }).click();
-    await page.getByRole('button', { name: /Fake Seeker/ }).click();
-    await page.getByRole('button', { name: 'Select', exact: true }).click();
-    await page.getByRole('button', { name: 'Next' }).click();
-    await page.getByRole('button', { name: 'Start game' }).click();
-    await expect(page).toHaveURL(/#\/game\/.+/);
+    await startCampaign(page, 'Fake Seeker');
   });
 
   await test.step('The players record a line in the campaign log on the scenario card', async () => {

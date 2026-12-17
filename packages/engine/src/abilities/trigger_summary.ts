@@ -62,7 +62,10 @@ export function triggerSummary(ability: Ability): TriggerSummary | undefined {
 function triggerWhen(window: Ability['window']): TriggerWhen | undefined {
   switch (window.on) {
     case 'tested':
-      return { on: 'tested', action: window.action, outcome: window.outcome };
+      // A chip names the action; a card's own test ("after you fail this test") has none.
+      return window.action === undefined
+        ? undefined
+        : { on: 'tested', action: window.action, outcome: window.outcome };
     case 'roundEnds':
       return { on: 'roundEnds' };
     default:

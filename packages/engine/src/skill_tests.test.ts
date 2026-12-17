@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   direct,
+  execute,
   atLocation,
   attachedTo,
   anEnemy,
@@ -804,8 +805,20 @@ describe('revelation test', () => {
         skillTest: { skill: 'willpower', difficulty: 4 },
         suggestion: expect.objectContaining({ skill: 2, difficulty: 4, outcome: 'fail' }),
         options: [
-          { id: 'pass', label: 'decision.pass', commands: [] },
-          { id: 'fail', label: 'decision.fail', commands: [] },
+          {
+            id: 'pass',
+            label: 'decision.pass',
+            commands: [
+              { type: 'EndSkillTest', investigatorId: alice, subject: chill, outcome: 'pass' },
+            ],
+          },
+          {
+            id: 'fail',
+            label: 'decision.fail',
+            commands: [
+              { type: 'EndSkillTest', investigatorId: alice, subject: chill, outcome: 'fail' },
+            ],
+          },
         ],
       },
     ]);
@@ -872,6 +885,56 @@ describe('revelation test', () => {
     const drawn = stateAfter(context, state, draw);
 
     expect(drawn.pending).toEqual([]);
+  });
+});
+
+describe("windows of a card's own test", () => {
+  const omen = instanceId('omen');
+  const draw: Command = { type: 'DrawCard', investigatorId: alice, from: encounterDeck };
+  /**
+   * "Revelation – Test [willpower] (4). If you fail, take 2 damage. After you fail this test: take
+   * 1 horror. After this test ends: take 1 damage. After you fail to investigate it: take 1 more
+   * horror."
+   */
+  const omenCard = blankTreachery('omen', {
+    abilities: [
+      whenRevealed(skillTest('willpower', 4, { onFail: [direct(takeDamage(2))] })),
+      { window: { on: 'tested', outcome: 'fail' }, effects: [direct(takeHorror(1))] },
+      { window: { on: 'testEnded', outcome: 'fail' }, effects: [direct(takeDamage(1))] },
+      afterTest('investigate', 'fail', direct(takeHorror(1))),
+    ],
+  });
+  const omenOnTop = aliceInStudy
+    .withCard(omen, omenCard, { kind: 'encounterDeck' })
+    .withCard(instanceId('next_card'), plainTreachery, { kind: 'encounterDeck' });
+
+  it.each([
+    { answered: 'fail', horror: 1, damage: 3 },
+    { answered: 'pass', horror: 0, damage: 0 },
+  ])(
+    'gives alice $horror horror and $damage damage when she answers $answered, not the investigate one',
+    ({ answered, horror, damage }) => {
+      const { context, state } = omenOnTop.start();
+      const asked = stateAfter(context, state, draw, resolveRevelation('omen'));
+
+      const after = stateAfter(context, asked, answer('test:omen', answered));
+
+      expect(requireInvestigator(after, alice).sanity.horror).toBe(horror);
+      expect(requireInvestigator(after, alice).health.damage).toBe(damage);
+    },
+  );
+
+  it('takes the fail’s horror before the test’s 2 damage, and the end’s damage after the test ended', () => {
+    const { context, state } = omenOnTop.start();
+    const asked = stateAfter(context, state, draw, resolveRevelation('omen'));
+
+    const { events } = execute(context, asked, answer('test:omen', 'fail'));
+
+    const steps = events.flatMap((event) => {
+      if (event.type === 'InvestigatorChanged') return [`${event.stat} +${event.delta}`];
+      return event.type === 'SkillTestEnded' ? ['test ended'] : [];
+    });
+    expect(steps).toEqual(['horror +1', 'damage +2', 'test ended', 'damage +1']);
   });
 });
 

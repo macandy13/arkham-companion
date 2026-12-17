@@ -72,6 +72,10 @@ describe('triggerSummary', () => {
 
   it.each<{ card: string; ability: Ability }>([
     {
+      card: 'a curse that frightens whoever fails its own test, which no action names',
+      ability: { window: { on: 'tested', outcome: 'fail' }, effects: [takeHorror(1)] },
+    },
+    {
       card: 'a revelation, resolved before the card lay anywhere',
       ability: whenRevealed(attachToLocation()),
     },
