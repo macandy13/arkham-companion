@@ -7,6 +7,7 @@ import {
   blankLocation,
   blankTreachery,
   effectiveValue,
+  encounterDiscard,
   engagedWith,
   instanceId,
   investigatorId,
@@ -589,5 +590,60 @@ describe('modifier amounts per investigator and for each point of a quantity', (
       .start();
 
     expect(skillValues(context, state, requireInvestigator(state, alice)).willpower).toBe(1);
+  });
+});
+
+describe('an enemy whose health drops to its damage', () => {
+  const curse = instanceId('curse');
+  /** A ghoul with health 3. */
+  const frailGhoul = blankEnemy('ghoul', { health: { fixed: 3, perInvestigator: 0 } });
+
+  it.each([
+    { damage: 2, defeated: true },
+    { damage: 1, defeated: false },
+  ])(
+    'defeats the ghoul (health 3) with $damage damage as a -1 health curse attaches to it: $defeated',
+    ({ damage, defeated }) => {
+      const { context, state } = newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(ghoul, frailGhoul, atLocation(study), { tokens: { damage } })
+        .withCard(
+          curse,
+          blankTreachery('curse', { modifiers: [{ value: 'health', of: 'host', by: -1 }] }),
+          setAside,
+        )
+        .start();
+      const attached = stateAfter(context, state, {
+        type: 'MoveCard',
+        cardId: curse,
+        to: attachedTo(ghoul),
+      });
+
+      expect(boardView(context, attached).enemies.some(({ name }) => name === 'ghoul')).toBe(
+        !defeated,
+      );
+    },
+  );
+
+  it('defeats the ghoul (health 3) with 4 damage as the +2 health strength on it is discarded', () => {
+    const strength = instanceId('strength');
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .withCard(ghoul, frailGhoul, atLocation(study), { tokens: { damage: 4 } })
+      .withCard(
+        strength,
+        blankTreachery('strength', { modifiers: [{ value: 'health', of: 'host', by: 2 }] }),
+        attachedTo(ghoul),
+      )
+      .start();
+    const discarded = stateAfter(context, state, {
+      type: 'MoveCard',
+      cardId: strength,
+      to: encounterDiscard,
+    });
+
+    expect(boardView(context, discarded).enemies.some(({ name }) => name === 'ghoul')).toBe(false);
   });
 });

@@ -90,7 +90,7 @@ export function investigatorLeavesEvents(
  * lowers a limit to what the investigator already has (Dreams of R'lyeh's -1 sanity with horror 1
  * below their sanity), as defeat is checked constantly (Rules Reference, "Health and Damage",
  * "Sanity and Horror"). The chain asks for it after every batch of events it emits
- * (`emitWithLimitDefeats` in `handle.ts`).
+ * (`emitWithDefeatChecks` in `handle.ts`).
  */
 export function limitDefeatEvents(ctx: EngineContext, state: GameState): Event[] {
   const events: Event[] = [];
