@@ -34,7 +34,7 @@ test('the house map with Roland Banks in the Hallway', async ({ page }) => {
   await expect(hallway.getByRole('img', { name: 'Roland Banks' })).toBeVisible();
 });
 
-test('Roland Banks controlling a Laboratory Assistant, their hand size of 10 under where they are', async ({
+test('Roland Banks controlling a Laboratory Assistant, their hand size of 10 on a quiet line under where they are, kept on the phone’s compact panel', async ({
   page,
 }) => {
   await resumeImportedGame(

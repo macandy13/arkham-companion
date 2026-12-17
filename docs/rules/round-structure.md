@@ -54,7 +54,7 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
 1. [Hunter](hunter.md) enemies move (also [patrol](https://arkhamdb.com/rules#Patrol) enemies).
    Test: [`packages/engine/src/phases.test.ts › enemy phase › moves the hunters (3.2), then lists the attacks of the ready engaged enemies (3.3)`](../../packages/engine/src/phases.test.ts#L328)
 2. In player order, each investigator resolves the attacks of all ready enemies engaged with them, in an order the investigator chooses, before the next investigator's.
-   Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › lists ready engaged enemies per investigator in seat order, with their damage and horror`](../../packages/engine/src/enemies.test.ts#L1150)
+   Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › lists ready engaged enemies per investigator in seat order, with their damage and horror`](../../packages/engine/src/enemies.test.ts#L1144)
    - An attack deals its damage and horror at the same time.
      Test: [`packages/engine/src/phases.test.ts › enemy phase › defeats an investigator once from damage and horror dealt together`](../../packages/engine/src/phases.test.ts#L426)
    - The enemy exhausts after its attack and any triggered abilities resolve.
@@ -64,9 +64,9 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
      Test: [`packages/engine/src/phases.test.ts › enemy phase › deals nothing for a cancelled attack, but the ghoul still exhausts`](../../packages/engine/src/phases.test.ts#L412)
    - The app asks about all of the step's attacks at once and leaves their order, across investigators too, to the players at the table.
    - An attack a card makes outside this step ("it attacks you") deals the enemy's printed damage and horror the same way, can go to assets and be cancelled, and counts as an enemy attack for "after it attacks you". It needs no engagement and doesn't exhaust the enemy unless the text says "as if it were the enemy phase" ([As if…](https://arkhamdb.com/rules#As_if) FAQ). It needs no ready enemy either unless the text says so (our reading). "Attacks each investigator at its location" attacks them one at a time; the lead investigator picks the order, which the app leaves to the table and asks in player order.
-     Test: [`packages/engine/src/enemy_effects.test.ts › card effects that make an enemy attack › asks alice to take the printed attack, lowered by what her assets soak`](../../packages/engine/src/enemy_effects.test.ts#L150)
-     Test: [`packages/engine/src/enemy_effects.test.ts › card effects that make an enemy attack › lets alice cancel the attack`](../../packages/engine/src/enemy_effects.test.ts#L180)
-     Test: [`packages/engine/src/enemy_effects.test.ts › card effects that make an enemy attack › asks each investigator in the attic in turn, when the ghoul attacks each of them`](../../packages/engine/src/enemy_effects.test.ts#L200)
+     Test: [`packages/engine/src/enemy_effects.test.ts › card effects that make an enemy attack › asks alice to take the printed attack, lowered by what her assets soak`](../../packages/engine/src/enemy_effects.test.ts#L152)
+     Test: [`packages/engine/src/enemy_effects.test.ts › card effects that make an enemy attack › lets alice cancel the attack`](../../packages/engine/src/enemy_effects.test.ts#L211)
+     Test: [`packages/engine/src/enemy_effects.test.ts › card effects that make an enemy attack › asks each investigator in the attic in turn, when the ghoul attacks each of them`](../../packages/engine/src/enemy_effects.test.ts#L231)
 3. The phase ends (3.4): "at the end of the enemy phase" forced abilities resolve.
 
 ## Upkeep
@@ -82,4 +82,4 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
 4. In player order, anyone holding more than 8 cards discards down to 8. A card can change that hand size ([modified values](card-abilities-and-modifiers.md)); the players discard themselves, and an investigator's panel shows the changed size.
 5. The upkeep phase and the round end together (framework step 4.6): "until the end of the round" effects expire and "at the end of the round" forced abilities resolve (Dissonant Voices is discarded), then a round-end objective that is not forced, such as The Barrier's clue spend ([objectives](cards/objectives.md)).
    Test: [`packages/engine/src/phases.test.ts › upkeep phase › ends the round (4.6) by discarding the cards that last until the end of the round`](../../packages/engine/src/phases.test.ts#L637)
-   Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › asks as the round ends with alice and bob in the hall, and both pay a clue to advance`](../../packages/engine/src/card_actions.test.ts#L911)
+   Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › asks as the round ends with alice and bob in the hall, and both pay a clue to advance`](../../packages/engine/src/card_actions.test.ts#L983)

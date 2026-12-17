@@ -2,10 +2,11 @@ import { cardCode, fixed, trait, type AttachmentHost, type CardStats } from '@ar
 import { picturesOf } from './card_builders';
 
 /*
- * The player cards the players can attach to an enemy or a location in the app
- * (`AttachPlayerCard`), entered by hand like the scenarios' cards: the stats
- * the engine reads, what the card does to its host and where its picture is, which the card zoom
- * shows the players to read what it does; no card text.
+ * The player cards the app knows, entered by hand like the scenarios' cards: those the players
+ * can attach to an enemy or a location (`AttachPlayerCard`) and those whose constant ability the
+ * board shows while they are in play (Laboratory Assistant). The stats the engine reads, what the
+ * card does and where its picture is, which the card zoom shows the players to read what it does;
+ * no card text.
  */
 
 /**
