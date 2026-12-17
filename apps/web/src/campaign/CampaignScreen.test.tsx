@@ -176,6 +176,15 @@ describe('CampaignScreen', () => {
       );
     });
 
+    it('marks the blank columns as empty seats, which the phone leaves out', async () => {
+      const investigators = await renderPlayedLog();
+
+      const seats = within(investigators)
+        .getAllByRole('listitem')
+        .map((column) => column.dataset.seat ?? 'taken');
+      expect(seats).toEqual(['taken', 'empty', 'empty', 'empty']);
+    });
+
     it('ticks The Gathering with R1 and marks The Midnight Masks as next', async () => {
       await renderPlayedLog();
       const scenarios = screen.getByRole('region', { name: 'Scenarios' });
