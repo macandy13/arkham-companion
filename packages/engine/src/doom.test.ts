@@ -38,6 +38,7 @@ import {
   placeDoomOn,
   placeCluesOn,
   takeDamage,
+  threatAreaOf,
 } from './index';
 import { requireInvestigator } from './investigators';
 import { handleMoveTokens } from './handle_tokens';
@@ -349,6 +350,43 @@ describe('doom total', () => {
     );
 
     expect(doomInPlay(state)).toBe(0);
+  });
+});
+
+describe('a modified doom threshold', () => {
+  const delay = instanceId('delay');
+  /** A treachery: "The current agenda gets +1 doom threshold." */
+  const delayCard = blankTreachery('delay', {
+    modifiers: [{ value: 'doomThreshold', of: 'currentAgenda', by: 1 }],
+  });
+  /** Alice alone with the delay in her threat area; the first agenda advances at 3 doom. */
+  const delayed = aliceAlone.withCard(delay, delayCard, threatAreaOf(alice));
+
+  it.each([
+    { doom: 3, asked: false },
+    { doom: 4, asked: true },
+  ])('asks to advance the first agenda (3 + 1) at $doom doom: $asked', ({ doom, asked }) => {
+    const { context, state } = delayed.start();
+
+    const next = stateAfter(context, state, placeDoomOnAgenda(doom), {
+      type: 'CheckDoomThreshold',
+    });
+
+    expect(next.pending.length > 0).toBe(asked);
+  });
+
+  it('shows the first agenda’s threshold as 4', () => {
+    const { context, state } = delayed.start();
+
+    expect(boardView(context, state).agenda?.threshold).toBe(4);
+  });
+
+  it('raises the second agenda’s threshold once it is current: 5 + 1', () => {
+    const { context, state } = delayed.start();
+
+    const advanced = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+
+    expect(boardView(context, advanced).agenda?.threshold).toBe(6);
   });
 });
 

@@ -1575,6 +1575,7 @@ function hostChangesOf(
         case 'health':
         case 'damage':
         case 'horror':
+        case 'doomThreshold':
           return [{ kind: 'value', value: modifier.value, by: modifier.by }];
         case 'actionCost':
           return isLocationCost(modifier)

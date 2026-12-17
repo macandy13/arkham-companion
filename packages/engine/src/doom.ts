@@ -1,4 +1,4 @@
-import { resolveValue, type EngineContext } from './cards';
+import type { EngineContext } from './cards';
 import { type Advance, type DeckNumber, type HoldAgendaAdvance } from './commands';
 import type { AgendaAdvanceHeld, DecisionRequested } from './events';
 import { cardOptionLabels, confirmOptions, requestDecision } from './decisions';
@@ -6,6 +6,7 @@ import { decisionId, type InstanceId } from './ids';
 import { activeInvestigators } from './investigators';
 import { sum } from '@arkham/util';
 import { currentCardId, currentCards, isBlank } from './lookup';
+import { effectiveValue } from './modifiers';
 import type { CardInstance, DecisionOption, GameState } from './state';
 
 /**
@@ -91,17 +92,18 @@ export function doomInPlay(state: GameState): number {
 }
 
 /**
- * The doom `agenda` needs to advance, for this many players; none when it prints no
- * threshold. Face down, as act and agenda at once (The Devourer Below's Vengeance Awaits),
- * it shows its reverse side, which prints none, so its doom no longer advances it.
+ * The doom `agenda` needs to advance, for this many players, with the modifiers that change it
+ * (`effectiveValue`, "the current agenda gets +1 doom threshold"); none when it prints no
+ * threshold. Face down, as act and agenda at once (The Devourer Below's Vengeance Awaits), it
+ * shows its reverse side, which prints none, so its doom no longer advances it.
  */
 export function agendaThreshold(
   ctx: EngineContext,
   state: GameState,
   agenda: CardInstance,
 ): number | undefined {
-  const threshold = agenda.faceUp ? ctx.cards.get(agenda.code)?.doom : undefined;
-  return threshold === undefined ? undefined : resolveValue(threshold, state.meta.playerCount);
+  const printed = agenda.faceUp ? ctx.cards.get(agenda.code)?.doom : undefined;
+  return printed === undefined ? undefined : effectiveValue(ctx, state, agenda, 'doomThreshold');
 }
 
 /**

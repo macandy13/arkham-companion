@@ -27,8 +27,11 @@ export type LocationValue = 'shroud';
  */
 export type EnemyValue = 'fight' | 'evade' | 'health' | 'damage' | 'horror';
 
+/** The printed value of an agenda a modifier may change: its doom threshold (`agendaThreshold`). */
+export type AgendaValue = 'doomThreshold';
+
 /** The printed card values a modifier may change; `effectiveValue` reads them. */
-export type CardValue = LocationValue | EnemyValue;
+export type CardValue = LocationValue | EnemyValue | AgendaValue;
 
 /**
  * Raises the cost of basic actions: Frozen in Fear's "The first move, fight, or evade action you
@@ -84,10 +87,11 @@ export interface LocationActionCostModifier {
 export type Modifier =
   | {
       value: LocationValue;
-      of: Exclude<CardScope, 'enemiesHere' | 'enemiesAtHost' | 'eachEnemy'>;
+      of: Exclude<CardScope, 'enemiesHere' | 'enemiesAtHost' | 'eachEnemy' | 'currentAgenda'>;
       by: number;
     }
-  | { value: EnemyValue; of: CardScope; by: number }
+  | { value: EnemyValue; of: Exclude<CardScope, 'currentAgenda'>; by: number }
+  | { value: AgendaValue; of: 'self' | 'currentAgenda'; by: number }
   | { value: SkillName; of: InvestigatorScope; by: number }
   | ActionCostModifier
   | LocationActionCostModifier;
@@ -159,7 +163,10 @@ export function modifiedValue(
   };
 }
 
-/** `value` as printed on `card`, 0 when it prints none; health scaled by the player count. */
+/**
+ * `value` as printed on `card`, 0 when it prints none; health and the doom threshold scaled by the
+ * player count.
+ */
 function printedValue(
   ctx: EngineContext,
   state: GameState,
@@ -167,8 +174,9 @@ function printedValue(
   value: CardValue,
 ): number {
   const stats = cardStats(ctx.cards, card.code);
-  if (value !== 'health') return stats[value] ?? 0;
-  return stats.health === undefined ? 0 : resolveValue(stats.health, state.meta.playerCount);
+  if (value !== 'health' && value !== 'doomThreshold') return stats[value] ?? 0;
+  const scaled = value === 'health' ? stats.health : stats.doom;
+  return scaled === undefined ? 0 : resolveValue(scaled, state.meta.playerCount);
 }
 
 /**
@@ -255,6 +263,7 @@ function names(
     case 'health':
     case 'damage':
     case 'horror':
+    case 'doomThreshold':
       return subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
     case 'willpower':
     case 'intellect':
