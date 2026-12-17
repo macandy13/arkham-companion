@@ -1,4 +1,41 @@
 {
-  "head": "e4893d5b471560da22cf0fda7a50fa5349f63d7b",
-  "behaviours": []
+  "head": "2ddc2803e8325b15459dfeb4975b654b58d34c25",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "settings.spec.ts › change the settings",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_settings.spec.ts_change-the-settings.png",
+        "after": "after-golden-flow-picture_settings.spec.ts_change-the-settings.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "new_game_screen.spec.ts › the investigator picker with its filter menu open a cycle picked by its name",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_new_game_screen.spec.ts_the-investigator-picker-with-its-filter-menu-open-a-cycle-picked-by-its-name.png",
+        "after": "after-golden-screenshot_shots_new_game_screen.spec.ts_the-investigator-picker-with-its-filter-menu-open-a-cycle-picked-by-its-name.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_new_game_screen.spec.ts_the-investigator-picker-with-its-filter-menu-open-a-cycle-picked-by-its-name.png",
+        "after": "after-golden-screenshot-phone_shots_new_game_screen.spec.ts_the-investigator-picker-with-its-filter-menu-open-a-cycle-picked-by-its-name.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "settings_screen.spec.ts › the collection the Core Set ticked",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_settings_screen.spec.ts_the-collection-the-Core-Set-ticked.png",
+        "after": "after-golden-screenshot_shots_settings_screen.spec.ts_the-collection-the-Core-Set-ticked.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_settings_screen.spec.ts_the-collection-the-Core-Set-ticked.png",
+        "after": "after-golden-screenshot-phone_shots_settings_screen.spec.ts_the-collection-the-Core-Set-ticked.png"
+      }
+    }
+  ]
 }
