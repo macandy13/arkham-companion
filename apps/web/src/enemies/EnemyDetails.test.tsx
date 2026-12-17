@@ -356,13 +356,13 @@ describe('EnemyDetails', () => {
     expect(offered.map((button) => button.getAttribute('aria-label'))).toEqual([
       'Deal 1 damage',
       'Disengage',
-      'Exhaust',
       'Evaded by alder',
       'Engages brook',
       'Defeat',
       'Discard ghoul',
       'Move ghoul to…',
       'Put a reminder on ghoul',
+      'Exhaust',
     ]);
   });
 
