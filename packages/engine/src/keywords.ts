@@ -41,6 +41,6 @@ export function hasKeyword(stats: CardStats, name: KeywordName): boolean {
  */
 export interface KeywordGrant {
   gains: KeywordName;
-  of: CardScope;
+  of: Exclude<CardScope, 'currentAgenda'>;
   exceptTraits?: readonly Trait[];
 }

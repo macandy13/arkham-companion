@@ -40,7 +40,7 @@ import type {
 import type { CardCode, InstanceId } from './ids';
 import type { GameMap } from './map';
 import { seedRng } from './rng';
-import { withStatDelta } from './investigators';
+import { withTokenDelta } from './tokens';
 import {
   emptyState,
   type CardInstance,
@@ -179,8 +179,6 @@ export function apply(state: GameState, event: Event): GameState {
       return applyLayoutCellSet(state, event);
     case 'InvestigatorMoved':
       return applyInvestigator(state, event, (inv) => ({ ...inv, locationId: event.to }));
-    case 'InvestigatorChanged':
-      return applyInvestigator(state, event, (inv) => withStatDelta(inv, event.stat, event.delta));
     case 'InvestigatorDefeated':
       return applyInvestigatorLeft(state, event.investigatorId, {
         status: 'defeated',
@@ -503,13 +501,14 @@ function applyChaosTokenReleased(state: GameState, e: ChaosTokenReleased): GameS
 }
 
 function applyTokensChanged(state: GameState, e: TokensChanged): GameState {
+  if ('investigatorId' in e)
+    return applyInvestigator(state, e, (inv) => withTokenDelta(inv, e.token, e.delta));
   const card = state.cards[e.cardId];
   if (!card) return state;
-  const tokens = { ...card.tokens };
-  const value = (tokens[e.token] ?? 0) + e.delta;
-  if (value === 0) delete tokens[e.token];
-  else tokens[e.token] = value;
-  return { ...state, cards: { ...state.cards, [e.cardId]: { ...card, tokens } } };
+  return {
+    ...state,
+    cards: { ...state.cards, [e.cardId]: withTokenDelta(card, e.token, e.delta) },
+  };
 }
 
 function applyCardFlipped(state: GameState, e: CardFlipped): GameState {

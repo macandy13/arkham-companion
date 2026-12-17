@@ -10,7 +10,6 @@ import type {
   InvestigatorId,
   InvestigatorRestricted,
   ModifierAdded,
-  InvestigatorStat,
   LoggedEvent,
   EventType,
   Phase,
@@ -155,12 +154,13 @@ function eventLines(
   return entries.flatMap(({ event, cause }) => {
     // A discovery is the only clue change of its step: no rule moves clues while a test resolves.
     const isDiscovery =
-      (event.type === 'TokensChanged' &&
-        event.token === 'clue' &&
-        discoveries.some((found) => found.locationId === event.cardId)) ||
-      (event.type === 'InvestigatorChanged' &&
-        event.stat === 'clues' &&
-        discoveries.some((found) => found.investigatorId === event.investigatorId));
+      event.type === 'TokensChanged' &&
+      event.token === 'clue' &&
+      discoveries.some((found) =>
+        'cardId' in event
+          ? found.locationId === event.cardId
+          : found.investigatorId === event.investigatorId,
+      );
     if (isDiscovery) return [];
     const text = eventLine(t, names, state, event);
     if (text === undefined) return [];
@@ -195,7 +195,7 @@ function causeOf(t: TFunction, names: Names, cause: ChangeCause): string | undef
 
 /**
  * Events the screen already tells another way: where the game is (the phase tracker, the turn
- * controls) and the encounter cards drawn (`DrawnCardsNotice`).
+ * controls) and the encounter cards drawn (`DrawnCardLines`).
  */
 const TOLD_ELSEWHERE: ReadonlySet<EventType> = new Set<EventType>([
   'PhaseChanged',
@@ -297,6 +297,11 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
         : undefined;
     }
     case 'TokensChanged':
+      if ('investigatorId' in event)
+        return t(`log.investigator.${event.token}.${event.delta > 0 ? 'up' : 'down'}`, {
+          investigator: names.investigator(event.investigatorId),
+          amount: amount(t, event.token, event.delta),
+        });
       return t(event.delta > 0 ? 'log.tokensPlaced' : 'log.tokensRemoved', {
         amount: amount(t, event.token, event.delta),
         card: names.card(event.cardId),
@@ -319,11 +324,6 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
       return t('log.chaosBag.released', {
         token: t(`chaosToken.${event.token}`),
         investigator: names.investigator(event.investigatorId),
-      });
-    case 'InvestigatorChanged':
-      return t(`log.investigator.${event.stat}.${event.delta > 0 ? 'up' : 'down'}`, {
-        investigator: names.investigator(event.investigatorId),
-        amount: amount(t, STAT_TOKENS[event.stat], event.delta),
       });
     case 'InvestigatorMoved':
       return t(event.from === undefined ? 'log.placedAt' : 'log.moved', {
@@ -540,15 +540,6 @@ function playerCardLine(t: TFunction, names: Names, command: PlayerCardCommand):
       return assertNever(command);
   }
 }
-
-/** The token each investigator counter counts, to name its amount. */
-const STAT_TOKENS: Readonly<Record<InvestigatorStat, TokenKind>> = {
-  damage: 'damage',
-  horror: 'horror',
-  clues: 'clue',
-  resources: 'resource',
-  doomOnPlayerCards: 'doom',
-};
 
 /** "2 doom", "1 clue": `delta` tokens of `token`, whichever way they went. */
 function amount(t: TFunction, token: TokenKind, delta: number): string {

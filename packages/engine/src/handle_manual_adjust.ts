@@ -18,7 +18,7 @@ import { apply, replay } from './reducer';
 import { shuffle } from './rng';
 import { readyEnemyEngagements } from './engagement';
 import { discardPileOf } from './player_cards';
-import { CommandRejected } from './rejection';
+import { CommandRejected, requireTokenDelta } from './rejection';
 import type { CardInstance, GameState } from './state';
 import { attachedTo, type Zone } from './zone';
 import { actionsAdjusted } from './turns';
@@ -153,9 +153,7 @@ function handleAdjustment(
     }
     case 'tokens': {
       const card = requireCard(state.cards, adj.cardId);
-      if (!Number.isInteger(adj.delta) || adj.delta === 0) {
-        throw new CommandRejected({ code: 'invalidTokenDelta', delta: adj.delta });
-      }
+      requireTokenDelta(adj.delta);
       if ((card.tokens[adj.token] ?? 0) + adj.delta < 0) {
         throw new CommandRejected({
           code: 'negativeTokens',

@@ -101,7 +101,7 @@ const playRoundOne: Command[] = [
 
 /** `amount` clues for the investigator, as discovering them would give. */
 function cluesFor(investigator: InvestigatorId, amount: number): Command {
-  return { type: 'AdjustInvestigator', investigatorId: investigator, stat: 'clues', delta: amount };
+  return { type: 'AdjustInvestigator', investigatorId: investigator, token: 'clue', delta: amount };
 }
 
 describe('Spreading Flames setup', () => {

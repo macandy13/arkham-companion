@@ -14,7 +14,7 @@ test('the spinner on paper while the wizard refreshes the investigators', async 
 
   await page.goto('/#/new');
   await page.reload();
-  await page.getByRole('link', { name: 'Quick game' }).first().click();
+  await page.getByRole('link', { name: 'One scenario', exact: true }).first().click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
 

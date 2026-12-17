@@ -1008,8 +1008,8 @@ describe('surge after the drawn card has resolved', () => {
       switch (e.type) {
         case 'EncounterCardDrawn':
           return [`draws ${e.cardId}`];
-        case 'InvestigatorChanged':
-          return [`alice ${e.stat} +${e.delta}`];
+        case 'TokensChanged':
+          return 'investigatorId' in e ? [`alice ${e.token} +${e.delta}`] : [];
         case 'CardMoved':
           return e.from.kind === 'resolving' && e.to.kind === 'encounterDiscard'
             ? [`discards ${e.cardId}`]
@@ -1166,8 +1166,8 @@ describe('revelation before the drawn card is placed', () => {
       switch (e.type) {
         case 'EncounterCardDrawn':
           return [`draws ${e.cardId}`];
-        case 'InvestigatorChanged':
-          return [`alice ${e.stat} +${e.delta}`];
+        case 'TokensChanged':
+          return 'investigatorId' in e ? [`alice ${e.token} +${e.delta}`] : [];
         case 'CardMoved':
           return e.from.kind === 'resolving' ? [`${e.cardId} to ${e.to.kind}`] : [];
         default:
@@ -1265,7 +1265,9 @@ describe('revelation before the drawn card is placed', () => {
 
     const { events } = execute(context, state, draw);
 
-    const revelationAt = events.findIndex((e) => e.type === 'InvestigatorChanged');
+    const revelationAt = events.findIndex(
+      (e) => e.type === 'TokensChanged' && 'investigatorId' in e,
+    );
     const beforeRevelation = replay(events.slice(0, revelationAt), state);
     expect(beforeRevelation.cards[instanceId('drawn_foe')]?.zone).toEqual({ kind: 'resolving' });
   });
@@ -1345,7 +1347,7 @@ describe('the question a drawn treachery asks before its revelation', () => {
       faceUp: true,
       zone: { kind: 'resolving' },
     });
-    expect(asked.investigators[0]?.health.damage).toBe(0);
+    expect(asked.investigators[0]?.tokens.damage ?? 0).toBe(0);
   });
 
   it('discards a cancelled card without its revelation and records the cancel', () => {
@@ -1365,7 +1367,7 @@ describe('the question a drawn treachery asks before its revelation', () => {
       investigatorId: alice,
       cancelled: true,
     });
-    expect(after.investigators[0]?.health.damage).toBe(0);
+    expect(after.investigators[0]?.tokens.damage ?? 0).toBe(0);
     expect(idsIn(after, encounterDiscard)).toEqual(['burning_card']);
   });
 

@@ -57,7 +57,7 @@ describe('EncounterPiles', () => {
     ).toBe('2');
   });
 
-  it('shows an empty discard pile as its outline only', () => {
+  it('shows an empty discard pile as its outline only, which opens nothing', () => {
     const table = PlayTable.start(newGame().withLocation(study, blankLocation('study')));
 
     render(
@@ -67,7 +67,9 @@ describe('EncounterPiles', () => {
     );
 
     expect(screen.getByRole('button', { name: '0 cards left in the encounter deck' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Encounter discard pile' }).textContent).toBe('');
+    const discard = screen.getByRole('button', { name: 'Encounter discard pile' });
+    expect(discard.textContent).toBe('');
+    expect(discard).toHaveProperty('disabled', true);
   });
 
   it('opens the discard pile on the page of the encounter deck, a row of its cards, top card first and chosen', () => {

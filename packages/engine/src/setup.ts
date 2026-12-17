@@ -41,6 +41,7 @@ import type { ScenarioDefinition } from './scenario';
 import { spawnZone } from './spawn';
 import type { ChaosToken, Difficulty, TokenKind } from './state';
 import { sameZone, scenarioDeck, type ScenarioDeck, type Zone } from './zone';
+import { withTokenDelta } from './tokens';
 
 /**
  * A location an `AddMapStep` puts into play, unrevealed unless `faceUp`, drawn in its `at` cell
@@ -387,8 +388,11 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     difficulty,
     seed: options.seed,
     investigators: options.investigators.map((seat, index) => ({
-      ...withTrauma(startingInvestigator(ctx, seat, index), log),
-      clues: draft.investigatorClues,
+      ...withTokenDelta(
+        withTrauma(startingInvestigator(ctx, seat, index), log),
+        'clue',
+        draft.investigatorClues,
+      ),
       ...(location === undefined ? {} : { locationId: location }),
     })),
     maps: draft.maps,
@@ -437,8 +441,11 @@ function withTrauma(
   if (!member) return investigator;
   return {
     ...investigator,
-    health: { ...investigator.health, damage: member.physicalTrauma },
-    sanity: { ...investigator.sanity, horror: member.mentalTrauma },
+    tokens: withTokenDelta(
+      withTokenDelta(investigator, 'damage', member.physicalTrauma),
+      'horror',
+      member.mentalTrauma,
+    ).tokens,
   };
 }
 
@@ -455,11 +462,9 @@ function startingInvestigator(
     code,
     name: card.name,
     seat,
-    health: { max: card.health, damage: 0 },
-    sanity: { max: card.sanity, horror: 0 },
-    clues: 0,
-    resources: STARTING_RESOURCES,
-    doomOnPlayerCards: 0,
+    health: card.health,
+    sanity: card.sanity,
+    tokens: { resource: STARTING_RESOURCES },
     skills: card.skills,
     ...(card.imageSrc === undefined ? {} : { imageSrc: card.imageSrc }),
     status: 'active',

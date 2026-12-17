@@ -47,8 +47,8 @@ export function Counters({
   const clueDrag = useClueDrag(board, id);
   const damageBack = useReturnToPool('damage', () => adjust('damage', -1));
   const horrorBack = useReturnToPool('horror', () => adjust('horror', -1));
-  const resourceBack = useReturnToPool('resource', () => adjust('resources', -1));
-  const doomBack = useReturnToPool('doom', () => adjust('doomOnPlayerCards', -1));
+  const resourceBack = useReturnToPool('resource', () => adjust('resource', -1));
+  const doomBack = useReturnToPool('doom', () => adjust('doom', -1));
   const doom = investigator.doom ?? 0;
   const dragOff = (count: number, drag: TokenDragHandlers) =>
     off || count === 0 ? undefined : drag;
@@ -91,14 +91,14 @@ export function Counters({
         disabled: off || investigator.resources === 0,
       },
       raise: { label: t('investigators.gainResource'), disabled: off },
-      onStep: (delta) => adjust('resources', delta),
+      onStep: (delta) => adjust('resource', delta),
     },
     doom: {
       label: t('investigators.doom'),
       value: doom,
       lower: { label: t('tokens.doom.remove'), disabled: off || doom === 0 },
       raise: { label: t('tokens.doom.add'), disabled: off },
-      onStep: (delta) => adjust('doomOnPlayerCards', delta),
+      onStep: (delta) => adjust('doom', delta),
     },
   };
   // Not while a step is queued, nor once they left the game.
