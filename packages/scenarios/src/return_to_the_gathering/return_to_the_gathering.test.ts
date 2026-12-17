@@ -16,8 +16,8 @@ import {
   investigatorSeats,
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
-import { WHATS_GOING_ON_DECISION } from '../the_gathering/cards';
-import { returnToTheGatheringCards } from './cards';
+import { GATHERING_CODES, WHATS_GOING_ON_DECISION } from '../the_gathering/cards';
+import { RETURN_TO_THE_GATHERING_CODES, returnToTheGatheringCards } from './cards';
 import { returnToTheGathering } from './scenario';
 
 const ctx: ScenarioContext = {
@@ -88,10 +88,15 @@ describe('Return to the Gathering setup', () => {
     expect(table.board.location(byName('Study'))).toMatchObject({ revealed: true, clues: 2 });
   });
 
+  const returnToAttic = RETURN_TO_THE_GATHERING_CODES.attic;
+  const returnToCellar = RETURN_TO_THE_GATHERING_CODES.cellar;
+  const coreAttic = GATHERING_CODES.attic;
+  const coreCellar = GATHERING_CODES.cellar;
+
   it.each([
-    { seed: 1, attic: 'Return to', cellar: 'Return to', kept: ['50018', '50020'] },
-    { seed: 3, attic: 'Core Set', cellar: 'Core Set', kept: ['01113', '01114'] },
-    { seed: 4, attic: 'Return to', cellar: 'Core Set', kept: ['50018', '01114'] },
+    { seed: 1, attic: 'Return to', cellar: 'Return to', kept: [returnToAttic, returnToCellar] },
+    { seed: 3, attic: 'Core Set', cellar: 'Core Set', kept: [coreAttic, coreCellar] },
+    { seed: 4, attic: 'Return to', cellar: 'Core Set', kept: [returnToAttic, coreCellar] },
   ])(
     'sets aside the $attic Attic and the $cellar Cellar with seed $seed, leaving the others out',
     ({ seed, kept }) => {
@@ -262,6 +267,7 @@ describe('Return to the Gathering house', () => {
   it('spawns the Ghoul Priest in the Hole in the Wall, engaging tank there, as The Barrier advances', () => {
     const table = throughTheGateway(1);
 
+    // The round-end spend is the engine's (card_actions.test.ts); this is only its reverse side.
     table.play({ type: 'Advance', deck: 'act' });
 
     expect(table.board.investigator(tank).at).toBe('Hallway');

@@ -8,6 +8,7 @@ import {
   type Ability,
   type ActAdvanceRule,
   type CardAction,
+  type CardCode,
   type Modifier,
   type GroupClueCost,
   type CardRestriction,
@@ -86,7 +87,7 @@ export type ActOptions = ActPrintedValues &
          * The location whose investigators alone may spend the clues ("Only investigators in the
          * Guest Hall may spend the requisite number of clues, as a group", Mysterious Gateway).
          */
-        spentAt?: string;
+        spentAt?: CardCode;
         advance?: never;
       }
     | {
@@ -131,7 +132,7 @@ function act({
       : {
           kind: 'spendClues',
           clues: perInvestigator(cluesPerInvestigator),
-          ...(spentAt === undefined ? {} : { location: cardCode(spentAt) }),
+          ...(spentAt === undefined ? {} : { location: spentAt }),
         });
   return withAdvance({
     ...scenarioCard(code, name, set, pictures),

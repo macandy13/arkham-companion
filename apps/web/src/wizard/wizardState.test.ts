@@ -72,6 +72,16 @@ describe('offeredTargets', () => {
       owned: ['rcore'],
       scenarios: ['the-gathering', 'the-midnight-masks', 'the-devourer-below'],
     },
+    // The Return to box only plays with its Core Set, so its owners are offered the campaign too.
+    {
+      owned: ['rtnotz'],
+      scenarios: [
+        'the-gathering',
+        'the-midnight-masks',
+        'the-devourer-below',
+        'return-to-the-gathering',
+      ],
+    },
     {
       owned: ['rcore', 'rtnotz'],
       scenarios: [
