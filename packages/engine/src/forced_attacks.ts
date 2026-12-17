@@ -1,7 +1,8 @@
 import { assertNever } from '@arkham/util';
-import { cardStats, type EngineContext } from './cards';
+import type { EngineContext } from './cards';
 import { decisionId, type DecisionId, type InstanceId, type InvestigatorId } from './ids';
 import { requireCard } from './lookup';
+import { enemyAttackValues } from './enemies';
 import type { Decision, GameState } from './state';
 
 /**
@@ -133,7 +134,7 @@ export function attackPrompt(kind: AttackKind): string {
 
 /** The enemy's printed damage and horror, as the amounts an attack option starts from. */
 function printedAttack(ctx: EngineContext, state: GameState, enemyId: InstanceId) {
-  const { damage = 0, horror = 0 } = cardStats(ctx.cards, requireCard(state.cards, enemyId).code);
+  const { damage, horror } = enemyAttackValues(ctx, state, requireCard(state.cards, enemyId));
   return { damage: { default: damage, min: 0 }, horror: { default: horror, min: 0 } };
 }
 

@@ -1,5 +1,6 @@
-import { cardStats, resolveValue, type CardStats, type EngineContext, type Trait } from './cards';
+import { cardStats, type CardStats, type EngineContext, type Trait } from './cards';
 import { woundEvents } from './elimination';
+import { effectiveValue } from './modifiers';
 import type { EnemyAttacked, EnemyDefeated, Event } from './events';
 import type { InstanceId, InvestigatorId } from './ids';
 import { cardsInZone, matchesCard, requireCard, traitsOf, type CardFilter } from './lookup';
@@ -32,12 +33,10 @@ export interface EnemyAttack {
 export function enemyAttackList(ctx: EngineContext, state: GameState): EnemyAttack[] {
   return playerOrder(state).flatMap((investigator) =>
     readyEngagedEnemies(ctx, state, investigator).map((enemyId) => {
-      const stats = cardStats(ctx.cards, requireCard(state.cards, enemyId).code);
       return {
         enemyId,
         investigatorId: investigator.id,
-        damage: stats.damage ?? 0,
-        horror: stats.horror ?? 0,
+        ...enemyAttackValues(ctx, state, requireCard(state.cards, enemyId)),
       };
     }),
   );
@@ -112,11 +111,34 @@ export function enemyOf(
 }
 
 /**
- * The health of an enemy with `stats` in this game, scaled by the player count, or undefined when
- * it prints none: such an enemy cannot be defeated by damage (`handleDamageEnemy`).
+ * The health of `enemy` now: printed, scaled by the player count, with the modifiers that change
+ * it (`effectiveValue`); undefined when it prints none: such an enemy cannot be defeated by damage
+ * (`handleDamageEnemy`).
  */
-export function enemyHealth(stats: CardStats, state: GameState): number | undefined {
-  return stats.health && resolveValue(stats.health, state.meta.playerCount);
+export function enemyHealth(
+  ctx: EngineContext,
+  state: GameState,
+  enemy: CardInstance,
+): number | undefined {
+  return cardStats(ctx.cards, enemy.code).health === undefined
+    ? undefined
+    : effectiveValue(ctx, state, enemy, 'health');
+}
+
+/**
+ * The damage and horror `enemy`'s attacks deal now: printed, with the modifiers that change them
+ * (`effectiveValue`). Every attack reads them: the enemy phase, attacks of opportunity and attacks
+ * a card makes.
+ */
+export function enemyAttackValues(
+  ctx: EngineContext,
+  state: GameState,
+  enemy: CardInstance,
+): { damage: number; horror: number } {
+  return {
+    damage: effectiveValue(ctx, state, enemy, 'damage'),
+    horror: effectiveValue(ctx, state, enemy, 'horror'),
+  };
 }
 
 /** Whether the enemy is in the investigator's engaged zone (a massive enemy never is). */
@@ -220,12 +242,13 @@ export function isEnemyCardOnTable(ctx: EngineContext, card: CardInstance): bool
  * (`DamageEnemy`) or moved onto it (`MoveTokens`); nothing for an enemy without health.
  */
 export function defeatedByDamage(
+  ctx: EngineContext,
   state: GameState,
   enemy: CardInstance,
-  stats: CardStats,
   added: number,
 ): EnemyDefeated[] {
-  const health = enemyHealth(stats, state);
+  const stats = cardStats(ctx.cards, enemy.code);
+  const health = enemyHealth(ctx, state, enemy);
   if (health === undefined || (enemy.tokens.damage ?? 0) + added < health) return [];
   return [enemyDefeatedEvent(state, enemy, stats)];
 }

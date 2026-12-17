@@ -16,9 +16,12 @@ import {
   skillValues,
   threatAreaOf,
   type CardValue,
+  boardView,
+  enemyAttackList,
 } from './index';
 import { requireInvestigator } from './investigators';
 import { requireCard } from './lookup';
+import { stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const study = instanceId('study');
@@ -258,5 +261,89 @@ describe('skillValues with a modifier of each investigator at its location', () 
     expect(skillValues(context, state, requireInvestigator(state, alice)).willpower).toBe(
       willpower,
     );
+  });
+});
+
+describe('enemy health and attack modifiers', () => {
+  const strength = instanceId('strength');
+  /** A ghoul with health 3 whose attack deals 1 damage and 1 horror. */
+  const brute = blankEnemy('ghoul', {
+    fight: 3,
+    evade: 2,
+    health: { fixed: 3, perInvestigator: 0 },
+    damage: 1,
+    horror: 1,
+  });
+
+  it.each([
+    {
+      name: '+2 health',
+      modifier: { value: 'health', of: 'host', by: 2 } as const,
+      defeated: false,
+    },
+    {
+      name: 'no change',
+      modifier: { value: 'shroud', of: 'host', by: 2 } as const,
+      defeated: true,
+    },
+  ])(
+    'a ghoul (health 3) with $name is defeated by 3 damage: $defeated',
+    ({ modifier, defeated }) => {
+      const { context, state } = aliceInStudy
+        .withCard(ghoul, brute, engagedWith(alice))
+        .withCard(
+          strength,
+          blankTreachery('strength', { modifiers: [modifier] }),
+          attachedTo(ghoul),
+        )
+        .start();
+
+      const after = stateAfter(context, state, { type: 'DamageEnemy', enemyId: ghoul, amount: 3 });
+
+      expect(after.cards[ghoul]?.zone.kind === 'engaged').toBe(!defeated);
+    },
+  );
+
+  it('shows the ghoul’s raised health on the board: 3 + 2', () => {
+    const { context, state } = aliceInStudy
+      .withCard(ghoul, brute, engagedWith(alice))
+      .withCard(
+        strength,
+        blankTreachery('strength', { modifiers: [{ value: 'health', of: 'host', by: 2 }] }),
+        attachedTo(ghoul),
+      )
+      .start();
+
+    expect(boardView(context, state).enemies).toContainEqual(
+      expect.objectContaining({ name: 'ghoul', health: 5 }),
+    );
+  });
+
+  /** "Attached enemy gets +1 damage and +1 horror for its attacks." */
+  const unnaturalStrength = blankTreachery('strength', {
+    modifiers: [
+      { value: 'damage', of: 'host', by: 1 },
+      { value: 'horror', of: 'host', by: 1 },
+    ],
+  });
+
+  it('makes the ghoul’s enemy phase attack deal 2 damage and 2 horror', () => {
+    const { context, state } = aliceInStudy
+      .withCard(ghoul, brute, engagedWith(alice))
+      .withCard(strength, unnaturalStrength, attachedTo(ghoul))
+      .start();
+
+    expect(enemyAttackList(context, state)).toEqual([
+      { enemyId: ghoul, investigatorId: alice, damage: 2, horror: 2 },
+    ]);
+  });
+
+  it('shows the raised attack in the ghoul’s details', () => {
+    const { context, state } = aliceInStudy
+      .withCard(ghoul, brute, engagedWith(alice))
+      .withCard(strength, unnaturalStrength, attachedTo(ghoul))
+      .start();
+
+    expect(boardView(context, state).enemyStats(ghoul).attack).toEqual({ damage: 2, horror: 2 });
   });
 });

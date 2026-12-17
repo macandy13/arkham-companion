@@ -48,7 +48,7 @@ import { type Command, type DeckNumber, type DeckRef, type StageDeck } from './c
 import { agendaThreshold, doomInPlay, doomTowards, hasActiveAbilities, isInPlay } from './doom';
 import { changesGameState, handle } from './handle';
 import { advanceTargets, resetTargets } from './handle_scenario';
-import { enemyHealth, isEngagedWith } from './enemies';
+import { enemyAttackValues, enemyHealth, isEngagedWith } from './enemies';
 import type { Keyword } from './keywords';
 import { attackPrompt } from './forced_attacks';
 import { formatBoard } from './format_board';
@@ -1282,21 +1282,21 @@ export class BoardView {
   }
 
   /**
-   * What the card of the enemy with id `enemy` prints, for its details: fight and evade as they
-   * are now (constant abilities included, `effectiveValue`), the damage and horror of its attack,
+   * What the card of the enemy with id `enemy` prints, for its details: fight, evade and the
+   * damage and horror of its attack as they are now (modifiers included, `effectiveValue`),
    * its traits, keywords (gained ones included, `cardKeywords`) and victory points, and its picture. Kept apart from `EnemyView`, which every board read lists, since only the details
    * window needs them.
    */
   enemyStats(enemy: InstanceId): EnemyStatsView {
     const card = requireCard(this.state.cards, enemy);
     const stats = cardStats(this.ctx.cards, card.code);
-    const { damage = 0, horror = 0, imageSrc, encounterCode, victory } = stats;
+    const { imageSrc, encounterCode, victory } = stats;
     return {
       ...(imageSrc === undefined ? {} : { image: imageSrc }),
       ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),
       fight: effectiveValue(this.ctx, this.state, card, 'fight'),
       evade: effectiveValue(this.ctx, this.state, card, 'evade'),
-      attack: { damage, horror },
+      attack: enemyAttackValues(this.ctx, this.state, card),
       traits: traitsOf(this.ctx, this.state, card),
       keywords: cardKeywords(this.ctx, this.state, card),
       ...(victory === undefined ? {} : { victory }),
@@ -1569,6 +1569,9 @@ function hostChangesOf(
         case 'shroud':
         case 'fight':
         case 'evade':
+        case 'health':
+        case 'damage':
+        case 'horror':
           return [{ kind: 'value', value: modifier.value, by: modifier.by }];
         case 'actionCost':
           return isLocationCost(modifier)
@@ -1698,7 +1701,7 @@ function mapEnemyView(ctx: EngineContext, state: GameState, enemy: CardInstance)
 
 function enemyView(ctx: EngineContext, state: GameState, enemy: CardInstance): EnemyView {
   const at = nameOfId(ctx, state, locationOfCard(state, enemy));
-  const health = enemyHealth(cardStats(ctx.cards, enemy.code), state);
+  const health = enemyHealth(ctx, state, enemy);
   return {
     name: cardNameOf(ctx, enemy),
     ...(at === undefined ? {} : { at }),
