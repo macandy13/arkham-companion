@@ -434,7 +434,13 @@ describe('Fight', () => {
           id: 'pass',
           amount: { default: 1, min: 1 },
           commands: [
-            { type: 'DamageEnemy', enemyId: ghoul, amount: { answer: 'amount' } },
+            {
+              type: 'MoveTokens',
+              token: 'damage',
+              amount: { answer: 'amount' },
+              from: 'pool',
+              to: { card: ghoul },
+            },
             { type: 'EndSkillTest', subject: ghoul, action: 'fight', outcome: 'pass' },
           ],
         },

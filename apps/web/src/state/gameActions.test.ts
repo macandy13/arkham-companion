@@ -3,8 +3,9 @@ import {
   atLocation,
   blankEnemy,
   blankLocation,
-  direct,
   cardName,
+  dealDamageTo,
+  direct,
   engagedWith,
   fixed,
   instanceId,
@@ -201,10 +202,7 @@ describe('gameActions', () => {
   it('performs card effects in order: damage, then defeat, of the ghoul', async () => {
     const table = aldersTurn();
 
-    await actionsOn(table).perform(
-      { type: 'DamageEnemy', enemyId: ghoul, amount: 1 },
-      { type: 'DefeatEnemy', enemyId: ghoul },
-    );
+    await actionsOn(table).perform(dealDamageTo(ghoul, 1), { type: 'DefeatEnemy', enemyId: ghoul });
 
     expect(table.board.enemies.map(({ name }) => name)).toEqual(['lurker']);
     expect(table.board.investigator(alder)).toMatchObject({ actions: 3 });

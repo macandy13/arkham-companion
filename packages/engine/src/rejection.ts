@@ -106,8 +106,6 @@ export type Rejection =
       held: number;
       delta: number;
     }
-  /** `MoveTokens` from or to an investigator for a token investigators don't hold (doom, …). */
-  | { code: 'tokenNotOnInvestigators'; token: TokenKind }
   /** `MoveTokens` from the pool to the pool, or `'all'` from the pool, which holds no count. */
   | { code: 'invalidTokenMove' }
   /** `Advance` while that deck has no current card. */
@@ -436,8 +434,6 @@ function describe(r: Rejection): string {
       return `${r.cardId} has ${r.available} clues, ${r.requested} requested`;
     case 'tooFewTokens':
       return `${r.investigatorId} holds ${r.held} ${r.token} tokens, ${-r.delta} wanted`;
-    case 'tokenNotOnInvestigators':
-      return `investigators hold no ${r.token} tokens`;
     case 'invalidTokenMove':
       return 'tokens move between the pool and a card or investigator, and never all of the pool';
     case 'noCurrentCard':
