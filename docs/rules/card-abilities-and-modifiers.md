@@ -4,7 +4,7 @@
 
 - A constant ability applies only while its card is in play.
   Test: [`packages/engine/src/modifiers.test.ts › effectiveValue with a modifier of each enemy › gives nothing while the agenda waits under the current one: the ghoul keeps fight 3`](../../packages/engine/src/modifiers.test.ts#L132)
-  Test: [`packages/engine/src/enemy_damage_restrictions.test.ts › an enemy that cannot be damaged at a location with Fire! attached › damages the ghoul in the hall again once the agenda has left play`](../../packages/engine/src/enemy_damage_restrictions.test.ts#L55)
+  Test: [`packages/engine/src/enemy_damage_restrictions.test.ts › an enemy that cannot be damaged at a location with Fire! attached › damages the ghoul in the hall again once the agenda has left play`](../../packages/engine/src/enemy_damage_restrictions.test.ts#L78)
   - Set-aside, removed, in-deck, in-hand, discarded and victory-display cards are out of play, so their abilities do nothing.
   - A card placed beneath a location or the act is out of play too, face down unless the effect says otherwise: our reading of [In Play and Out of Play](https://arkhamdb.com/rules#In_Play_and_Out_of_Play) (only cards in a threat area, at a location or put into play next to the act or agenda deck are in play), as the Smoke and Mirrors guide separates "in play" from "beneath a location". Moving an in-play card there makes it leave play.
     Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › moves the ghoul beneath the hall without its damage, as cards beneath another are out of play`](../../packages/engine/src/engine.test.ts#L446)

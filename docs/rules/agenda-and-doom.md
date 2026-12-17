@@ -7,6 +7,7 @@ Card rulings: [Objectives and special acts and agendas](cards/objectives.md).
   Test: [`packages/engine/src/doom.test.ts › doom total › counts the doom on tough_crowd, in play next to the agenda deck`](../../packages/engine/src/doom.test.ts#L308)
   Test: [`packages/engine/src/doom.test.ts › doom total › adds agenda, other cards in play and investigators player-card doom`](../../packages/engine/src/doom.test.ts#L295)
   Test: [`packages/engine/src/doom.test.ts › doom total › ignores doom on cards outside play`](../../packages/engine/src/doom.test.ts#L318)
+  Test: [`packages/engine/src/scenario_effects.test.ts › card effects that move tokens between cards › places doom from the pool on alice, as doom on her player cards`](../../packages/engine/src/scenario_effects.test.ts#L658)
   Test: [`packages/engine/src/doom.test.ts › threshold check › counts doom on other cards and player cards towards the threshold`](../../packages/engine/src/doom.test.ts#L395)
 - The agenda advances at the mythos "check doom threshold" step when doom in play is at or above its threshold and the agenda has no "Objective –". Outside that step it only advances when a card says so: Ancient Evils' "This effect can cause the current agenda to advance" checks the threshold right after its doom (`checkDoomThreshold`).
   Test: [`packages/engine/src/doom.test.ts › threshold check › asks to advance the agenda when a check finds the threshold reached`](../../packages/engine/src/doom.test.ts#L366)

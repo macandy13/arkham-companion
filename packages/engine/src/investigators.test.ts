@@ -3,15 +3,16 @@ import {
   blankEnemy,
   blankLocation,
   checkInvariants,
+  type Command,
   engagedWith,
   execute,
   instanceId,
   investigatorId,
   newGame,
   perInvestigator,
-  type Command,
   placeYourClues,
   takeDamageAndHorror,
+  type WoundKind,
 } from './index';
 import { answer, investigatorOf, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
 import { heal } from './abilities/dsl';
@@ -175,11 +176,11 @@ describe('heal', () => {
     })
     .start();
 
-  it.each([
+  it.each<{ stat: WoundKind; amount: number; left: { damage: number; horror: number } }>([
     { stat: 'damage', amount: 1, left: { damage: 1, horror: 1 } },
     { stat: 'damage', amount: 3, left: { damage: 0, horror: 1 } },
     { stat: 'horror', amount: 3, left: { damage: 2, horror: 0 } },
-  ] as const)(
+  ])(
     'heals $amount $stat of 2 damage and 1 horror, as much as there is',
     ({ stat, amount, left }) => {
       const healed = stateAfter(context, state, heal(stat, amount, alice));

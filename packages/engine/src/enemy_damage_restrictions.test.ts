@@ -8,6 +8,7 @@ import {
   cardCode,
   engagedWith,
   fixed,
+  type GameBuilder,
   instanceId,
   investigatorId,
   newGame,
@@ -29,9 +30,12 @@ const burningAgenda = blankAgenda('burning_agenda', fixed(6), {
 });
 
 describe('an enemy that cannot be damaged at a location with Fire! attached', () => {
-  /** The burning agenda current, a Fire! attached to the hall, alice in the hall and a 3-health ghoul in `zone`. */
-  const ghoulIn = (zone: Zone) =>
-    newGame()
+  /**
+   * The burning agenda current, a Fire! attached to the hall, alice in the hall and a 3-health
+   * ghoul in `zone`, plus what `more` adds.
+   */
+  const ghoulIn = (zone: Zone, more: (table: GameBuilder) => GameBuilder = (table) => table) =>
+    more(newGame())
       .withAgenda(instanceId('agenda'), burningAgenda)
       .withLocation(hall, blankLocation('hall'), { revealed: true })
       .withLocation(cellar, blankLocation('cellar'), { revealed: true })
@@ -50,6 +54,25 @@ describe('an enemy that cannot be damaged at a location with Fire! attached', ()
     const after = stateAfter(context, state, dealDamageTo(ghoul, 1));
 
     expect(after.cards[ghoul]?.tokens.damage ?? 0).toBe(damage);
+  });
+
+  it('lets damage moved off a wounded rat land on the ghoul in the burning hall, as moving is not dealing', () => {
+    const rat = instanceId('rat');
+    const { context, state } = ghoulIn(atLocation(hall), (table) =>
+      table.withCard(rat, blankEnemy('rat', { health: fixed(2) }), atLocation(cellar), {
+        tokens: { damage: 1 },
+      }),
+    );
+
+    const after = stateAfter(context, state, {
+      type: 'MoveTokens',
+      token: 'damage',
+      amount: 1,
+      from: { card: rat },
+      to: { card: ghoul },
+    });
+
+    expect(after.cards[ghoul]?.tokens.damage).toBe(1);
   });
 
   it('damages the ghoul in the hall again once the agenda has left play', () => {

@@ -25,6 +25,7 @@ import type {
   SkillTest,
   SkillTestOutcome,
 } from './state';
+import { dealDamageTo } from './abilities/dsl';
 
 /**
  * A `skill` test against `value` of `card` now (`effectiveValue`), with the printed value and the
@@ -126,15 +127,7 @@ export function handleFight(ctx: EngineContext, state: GameState, cmd: Fight): D
     test: { ...testAgainst(ctx, state, 'combat', enemy, 'fight'), action: 'fight' },
     passAmount: { default: damage, min: 1 },
     outcomes: {
-      onPass: [
-        {
-          type: 'MoveTokens',
-          token: 'damage',
-          amount: { answer: 'amount' },
-          from: 'pool',
-          to: { card: enemy.id },
-        },
-      ],
+      onPass: [dealDamageTo(enemy.id, { answer: 'amount' })],
       onFail: [
         { type: 'FailedAttack', investigatorId: investigator.id, enemyId: enemy.id, damage },
       ],

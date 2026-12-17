@@ -8,39 +8,41 @@ import {
   blankLocation,
   blankTreachery,
   cardCode,
+  type CardStats,
+  type Command,
   eachEnemy,
   encounterDeck,
   encounterDiscard,
   execute,
   fixed,
+  fromSetAside,
+  gainClues,
+  gainResources,
+  type InstanceId,
   instanceId,
   investigatorId,
+  type InvestigatorStatus,
+  move,
+  moveTokens,
   neighbours,
   newGame,
   onlyCopy,
-  moveTokens,
+  placeDoomOnAgenda,
+  placeTokens,
   removeConnection,
   removeDoomFrom,
   removeDoomFromAgenda,
+  removeTokens,
   setAside,
-  fromSetAside,
   shuffleSelfIntoEncounterDeck,
   shuffleSetAsideIntoEncounterDeck,
   takeCluesFrom,
-  trait,
   threatAreaOf,
-  whenRevealed,
-  zoneKey,
-  type Command,
   type TokenKind,
-  placeDoomOnAgenda,
-  placeTokens,
-  removeTokens,
-  gainResources,
-  gainClues,
-  move,
-  type CardStats,
-  type InstanceId,
+  trait,
+  whenRevealed,
+  type WoundKind,
+  zoneKey,
 } from './index';
 import { requireInvestigator } from './investigators';
 import {
@@ -627,11 +629,11 @@ describe('card effects that move tokens between cards', () => {
     expect(tokensOf(after, alice)).toMatchObject({ resource: resources, clue: clues });
   });
 
-  it.each([
+  it.each<{ wound: WoundKind; health: number; sanity: number; status: InvestigatorStatus }>([
     { wound: 'damage', health: 2, sanity: 6, status: 'defeated' },
     { wound: 'horror', health: 8, sanity: 2, status: 'defeated' },
     { wound: 'damage', health: 3, sanity: 6, status: 'active' },
-  ] as const)(
+  ])(
     'moves 2 $wound from the acolyte onto alice with $health health and $sanity sanity: she is $status',
     ({ wound, health, sanity, status }) => {
       const { context, state } = newGame()

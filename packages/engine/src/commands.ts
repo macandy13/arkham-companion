@@ -705,7 +705,8 @@ export interface ReleaseChaosToken {
 
 /**
  * Where `MoveTokens` takes tokens from or puts them: the token pool, the current agenda, a card,
- * an investigator (their clues and resources), or the location an investigator is at ("place 1
+ * an investigator (any of their tokens: damage, horror, clues, resources, doom on their player
+ * cards), or the location an investigator is at ("place 1
  * of your clues on your location"). The pool holds any number; a card holds tokens only while in
  * play (Rules Reference, "Leaves Play": its tokens return to the pool), and an investigator only
  * while in the scenario.
@@ -731,7 +732,9 @@ export type TokenMoveAmount = TokenAmount | 'all' | { upTo: TokenAmount };
  * control of 1 of the clues on Constance Dumaine". Moves as many as `from` holds, and none from
  * or to a card out of play or an investigator out of the scenario, since a card effect does as
  * much as it can (Rules Reference, "Effects"). Damage moves only onto a card with health and
- * horror only onto one with sanity (FAQ, October 2024). A card counting its own tokens
+ * horror only onto one with sanity (FAQ, October 2024); damage dealt from the pool lands on no
+ * enemy a card keeps from being damaged, and wounds on an investigator are placed by
+ * `woundEvents`, so they can defeat them ("heal 1 horror" is a move back to the pool). A card counting its own tokens
  * (`whenTokensOnSelf`) sees moved ones like placed ones, and an enemy that ends up with as much
  * damage as its health is defeated. Doom on the agenda is checked at the mythos threshold step
  * only (`CheckDoomThreshold`). The players' own corrections stay a `ManualAdjust`. Produces
