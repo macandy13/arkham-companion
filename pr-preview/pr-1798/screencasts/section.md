@@ -1,6 +1,6 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of 0058be2, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of e2b145c, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
 
@@ -9,7 +9,7 @@ _The goldens this PR changes, as of 0058be2, from the PR preview workflow; updat
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
 <tr><th>Before</th><td>New</td><td>New</td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1798/screencasts/the-by-hand-discard-of-a-game-set-up-past-midnight-desktop-after.png?v=0058be2" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1798/screencasts/the-by-hand-discard-of-a-game-set-up-past-midnight-phone-after.png?v=0058be2" alt="Phone after" width="180"></td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1798/screencasts/the-by-hand-discard-of-a-game-set-up-past-midnight-desktop-after.png?v=e2b145c" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1798/screencasts/the-by-hand-discard-of-a-game-set-up-past-midnight-phone-after.png?v=e2b145c" alt="Phone after" width="180"></td></tr>
 </table>
 
 <!-- screencasts:end -->
