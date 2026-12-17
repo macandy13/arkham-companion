@@ -210,6 +210,16 @@ test('open a location over the map and move on from it on a phone', async ({ pag
     );
   });
 
+  await test.step('Turn the sheet to the Cellar, whose tile lies under it', async () => {
+    const underSheet = page
+      .getByRole('dialog', { name: 'Hallway' })
+      .getByRole('navigation', { name: 'Under this sheet' });
+    await underSheet.getByRole('button', { name: 'Cellar' }).click();
+    await expect(page.getByRole('dialog', { name: 'Cellar' })).toBeInViewport();
+    await map.getByRole('button', { name: 'Details of Hallway' }).click();
+    await expect(page.getByRole('dialog', { name: 'Hallway' })).toBeInViewport();
+  });
+
   await test.step('Tap the Attic lit on the map', async () => {
     await map.getByRole('button', { name: 'Details of Attic' }).click();
     await expect(page.getByRole('dialog', { name: 'Attic' })).toBeInViewport();

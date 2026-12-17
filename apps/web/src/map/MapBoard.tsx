@@ -39,6 +39,7 @@ import {
   type Point,
 } from './mapLayout';
 import { usePieceDrag } from './usePieceDrag';
+import { useNeighboursUnderSheet } from './underSheet';
 import { piecePlaces, useGlides, type PiecePlace } from './glides';
 import { investigatorAt } from '../investigators/dropTarget';
 import { overTokenPool } from '../screens/headerDropTarget';
@@ -313,6 +314,7 @@ function MapDrawing({
   const openId = sheet ? sheet.shown : detailsFor;
   const detailsLocation = map.locations.find(({ id }) => id === openId);
   const neighbours = sheet && detailsLocation ? board.connectedTo(detailsLocation.id) : [];
+  const [underSheet, measureSheet] = useNeighboursUnderSheet(svg, neighbours);
   // Kept open while its own step is queued, its buttons off, so it doesn't flicker on each tap.
   const bubbleLocation = onPick
     ? undefined
@@ -332,6 +334,7 @@ function MapDrawing({
         maxScale={MAX_ZOOM}
         panning={{ excluded: ['g[data-drag]', 'g[role="button"]'] }}
         doubleClick={{ excluded: ['g[data-location]'] }}
+        onTransformed={sheet ? measureSheet : undefined}
       >
         <ZoomControls />
         <TransformComponent>
@@ -416,6 +419,14 @@ function MapDrawing({
           location={detailsLocation}
           onClose={sheet ? sheet.onClose : () => setDetailsFor(undefined)}
           overBoard={sheet !== undefined}
+          underSheet={
+            sheet && {
+              locations: map.locations.filter(
+                ({ id }) => neighbours.includes(id) && underSheet.includes(id),
+              ),
+              onOpen: sheet.onOpen,
+            }
+          }
         />
       )}
       {bubbleLocation && bubble && (

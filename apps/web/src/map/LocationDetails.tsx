@@ -5,6 +5,7 @@ import {
   type BoardView,
   connectLocations,
   disconnectLocations,
+  type InstanceId,
   type LocationView,
   removeLocation,
   revealLocation,
@@ -47,6 +48,7 @@ export function LocationDetails({
   location,
   onClose,
   overBoard = false,
+  underSheet,
 }: {
   board: BoardView;
   location: LocationView;
@@ -56,6 +58,11 @@ export function LocationDetails({
    * on a neighbour lit there turns it to that location (`MapBoard`'s `sheet`).
    */
   overBoard?: boolean;
+  /**
+   * On the sheet over the map, the location's neighbours whose tiles lie under it (MI.7b), each a
+   * pill that turns the sheet to it (`onOpen`), as the map can't be tapped there.
+   */
+  underSheet?: UnderSheet | undefined;
 }) {
   const hosted = useDecisionHost();
   return (
@@ -70,6 +77,7 @@ export function LocationDetails({
       overBoard={overBoard}
     >
       <LocationValues location={location} />
+      {underSheet && <UnderSheetPills {...underSheet} />}
       <AttachedCards board={board} host={location.id} />
       <LocationPage
         board={board}
@@ -79,6 +87,30 @@ export function LocationDetails({
         onTest={hosted.host}
       />
     </DetailsDialog>
+  );
+}
+
+/** The neighbours under the sheet over the map, and how to turn the sheet to one of them. */
+interface UnderSheet {
+  locations: readonly LocationView[];
+  onOpen: (location: InstanceId) => void;
+}
+
+/**
+ * A pill for each neighbour under the sheet over the map (`useNeighboursUnderSheet`), named after
+ * it, that turns the sheet to it, as its lit tile can't be tapped there.
+ */
+function UnderSheetPills({ locations, onOpen }: UnderSheet) {
+  const { t } = useTranslation();
+  if (locations.length === 0) return null;
+  return (
+    <nav aria-label={t('location.underSheet')} data-part="under-sheet">
+      {locations.map(({ id, name }) => (
+        <button key={id} type="button" onClick={() => onOpen(id)}>
+          {name}
+        </button>
+      ))}
+    </nav>
   );
 }
 
