@@ -13,6 +13,7 @@ import {
   zoneOf,
   type CardCode,
   type CardStats,
+  type Difficulty,
   type InstanceId,
   type InvestigatorCard,
   type ScenarioDefinition,
@@ -59,13 +60,17 @@ const rolandId = investigatorId('roland');
  * house: Roland Banks takes the Study's two clues and spends them. `replaced` stand in for the
  * scenario's cards of the same code.
  */
-function houseOpened(scenario: ScenarioDefinition, replaced: readonly CardStats[] = []): PlayTable {
+function houseOpened(
+  scenario: ScenarioDefinition,
+  replaced: readonly CardStats[] = [],
+  difficulty: Difficulty = 'standard',
+): PlayTable {
   const table = PlayTable.setUp(
     {
       cards: cardDbWith(theGatheringCards, [investigatorCardStats(roland), ...replaced]),
       scenario,
     },
-    { investigators: [{ id: rolandId, code: roland.code }], seed: 3 },
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 3, difficulty },
   );
   table.nextPhase();
   table.startTurn(rolandId);
@@ -349,6 +354,16 @@ export function investigationOpenExport(title: string): Buffer {
   const table = houseOpened(theGathering);
   table.investigate(rolandId, { result: 'open' });
   return exportOf(title, table, 'investigation_open');
+}
+
+/**
+ * Like `investigationOpenExport`, but on Hard, where The Gathering's cultist token says "Reveal
+ * another token", so a cultist the players draw in the dialog brings out one more.
+ */
+export function hardInvestigationOpenExport(title: string): Buffer {
+  const table = houseOpened(theGathering, [], 'hard');
+  table.investigate(rolandId, { result: 'open' });
+  return exportOf(title, table, 'hard_investigation_open');
 }
 
 /**
