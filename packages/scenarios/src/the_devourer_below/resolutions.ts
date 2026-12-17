@@ -15,9 +15,9 @@ const twoAndTwoTrauma: readonly ResolutionStep[] = [
   { kind: 'addTrauma', to: 'each', trauma: 'mental', amount: 2 },
 ];
 
-/** Victory points plus `bonus` for each investigator. */
-function victoryXp(bonus: number): ResolutionStep {
-  return { kind: 'awardXp', to: 'each', amount: bonus, victoryDisplay: true };
+/** Victory points plus `amount` for each investigator. */
+function victoryXp(amount: number): ResolutionStep {
+  return { kind: 'awardXp', to: 'each', amount, victoryDisplay: true };
 }
 
 /**

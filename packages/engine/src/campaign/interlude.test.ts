@@ -88,7 +88,7 @@ describe('proposeInterlude', () => {
     });
   });
 
-  it("takes a resolution's steps too: a story choice and one investigator driven insane", () => {
+  it("takes a resolution's steps too: a story choice and the team driven insane", () => {
     const proposal = campaign.proposeInterlude(
       afterFirstScenario,
       interludeOf(
@@ -100,7 +100,7 @@ describe('proposeInterlude', () => {
             { kind: 'flag', value: false },
           ],
         },
-        { kind: 'markInsane', to: 'each', choose: true },
+        { kind: 'markInsane', to: 'each' },
       ),
       [],
     );
@@ -115,13 +115,8 @@ describe('proposeInterlude', () => {
             { type: 'RecordStory', key: 'sidedWith', value: { kind: 'flag', value: false } },
           ],
         },
-        {
-          kind: 'choice',
-          options: [
-            { type: 'MarkInsane', code: rolandMember.code },
-            { type: 'MarkInsane', code: daisyMember.code },
-          ],
-        },
+        { kind: 'command', command: { type: 'MarkInsane', code: rolandMember.code } },
+        { kind: 'command', command: { type: 'MarkInsane', code: daisyMember.code } },
       ],
     });
   });

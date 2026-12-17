@@ -242,23 +242,29 @@ function proposeStep<S extends StepSource>(
       const amount = step.amount + reader.tableXp(step);
       // `AwardXp` takes only positive amounts; earning nothing is no change to confirm.
       if (amount <= 0) return [];
-      return forEach(reader, step, (code) => ({ type: 'AwardXp', code, amount }));
+      return changesPerTarget(reader, step, (code) => ({ type: 'AwardXp', code, amount }));
     }
     case 'addTrauma':
-      return forEach(reader, step, (code) => ({
+      return changesPerTarget(reader, step, (code) => ({
         type: 'AddTrauma',
         code,
         kind: step.trauma,
         amount: step.amount,
       }));
     case 'earnCard':
-      return forEach(reader, step, (code) => ({ type: 'EarnCard', code, card: step.card }));
+      return changesPerTarget(reader, step, (code) => ({
+        type: 'EarnCard',
+        code,
+        card: step.card,
+      }));
+    // A mark names its investigators outright: a choice of whom to eliminate would leave the
+    // later steps unable to tell who is gone (`withoutChangesForEliminated`).
     case 'markKilled':
-      return forEach(reader, step, (code) => ({ type: 'MarkKilled', code }));
+      return changesPerTarget(reader, { to: step.to }, (code) => ({ type: 'MarkKilled', code }));
     case 'markInsane':
-      return forEach(reader, step, (code) => ({ type: 'MarkInsane', code }));
+      return changesPerTarget(reader, { to: step.to }, (code) => ({ type: 'MarkInsane', code }));
     case 'markDevoured':
-      return forEach(reader, step, (code) => ({ type: 'MarkDevoured', code }));
+      return changesPerTarget(reader, { to: step.to }, (code) => ({ type: 'MarkDevoured', code }));
     case 'endCampaign':
       return [command({ type: 'EndCampaign', result: step.result })];
     case 'byHand':
@@ -276,7 +282,7 @@ function proposeStep<S extends StepSource>(
 }
 
 /** The step's command for each investigator it names, or a choice of one with `choose`. */
-function forEach<S extends StepSource>(
+function changesPerTarget<S extends StepSource>(
   reader: StepReader<S>,
   step: { readonly to: StepTarget<S>; readonly choose?: true },
   commandFor: (code: InvestigatorCode) => CampaignCommand,
