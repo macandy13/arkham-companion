@@ -5,7 +5,7 @@ import type { Event, SkillTestResolved } from '../events';
 import type { InstanceId, InvestigatorId } from '../ids';
 import { findInvestigator } from '../investigators';
 import { cardsInZone, cardsWhoseLocationIs, currentCardIds, locationOfCard } from '../lookup';
-import type { Decision, GameState } from '../state';
+import type { Decision, GameState, SkillTestOutcome, TestedAction } from '../state';
 import type { Zone } from '../zone';
 import { type ListenerScope, type WindowEvent, isEndingPhase } from './types';
 
@@ -163,18 +163,18 @@ export function windowsOpenedBy(
     case 'SkillTestResolved': {
       const { action, subject, outcome, investigatorId } = event;
       const succeeded = outcome === 'pass' ? succeededWindows(state, event) : [];
-      if (action === undefined || subject === undefined) return succeeded;
+      if (subject === undefined) return succeeded;
       const self = [subject, ...cardsInZone(state, { kind: 'attachedTo', hostId: subject })];
-      const window = { on: 'tested', action, outcome } as const;
-      return [
-        ...openFor(state, { window, subjectId: subject, investigatorId, self }, 'self'),
-        ...succeeded,
-      ];
+      const tested = testWindows('tested', outcome, action).flatMap((window) =>
+        openFor(state, { window, subjectId: subject, investigatorId, self }, 'self'),
+      );
+      return [...tested, ...succeeded];
     }
     case 'SkillTestEnded': {
       const { action, outcome, subject, investigatorId } = event;
-      const window = { on: 'testEnded', action, outcome } as const;
-      return openFor(state, { window, subjectId: subject, investigatorId }, 'self');
+      return testWindows('testEnded', outcome, action).flatMap((window) =>
+        openFor(state, { window, subjectId: subject, investigatorId }, 'self'),
+      );
     }
     case 'RoundEnded':
       return openFor(state, { window: { on: 'roundEnds' } }, 'inPlay');
@@ -212,6 +212,19 @@ export function windowsOpenedBy(
     default:
       return [];
   }
+}
+
+/**
+ * The `tested` or `testEnded` windows of a test: one for any test and one more for the basic
+ * action it belongs to, as `succeededWindows` does, so "after you fail this test" hears a card's
+ * own test and "after you fail to evade it" only the evade action's.
+ */
+function testWindows(
+  on: 'tested' | 'testEnded',
+  outcome: SkillTestOutcome,
+  action: TestedAction | undefined,
+): WindowEvent[] {
+  return [{ on, outcome }, ...(action === undefined ? [] : [{ on, action, outcome }])];
 }
 
 /**
