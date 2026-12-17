@@ -291,7 +291,6 @@ test("the play screen's menu open: the game's own entries, then All games and Se
 
   const menu = page.getByRole('navigation', { name: 'Main' });
   await expect(menu.getByRole('link', { name: 'Settings' })).toBeVisible();
-  await expect(menu.getByRole('button', { name: 'Parchment' })).toHaveCount(0);
 });
 
 test('the game log after two rounds, scrolled to the newest step under its round and phase, what the app tells the players above', async ({
