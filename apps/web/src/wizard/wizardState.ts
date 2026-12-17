@@ -73,9 +73,8 @@ export function offeredTargets(mode: WizardMode, ownedPacks?: ReadonlySet<string
         .filter((entry) => owned(entry.packCodes))
         .map((entry) => ({ kind: 'campaign', entry }))
     : scenarioCatalog
-        .filter(
-          (entry) =>
-            owned(findCampaignOfScenario(entry.definition.id)?.packCodes) && owned(entry.packCodes),
+        .filter((entry) =>
+          owned(entry.packCodes ?? findCampaignOfScenario(entry.definition.id)?.packCodes),
         )
         .map((entry) => ({ kind: 'scenario', entry }));
 }
