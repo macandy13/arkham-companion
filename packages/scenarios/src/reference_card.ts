@@ -88,7 +88,7 @@ export function ifYouFailAfterTheTest(...effects: TokenEffect['effects']): Token
  * encounter deck." (the Hard/Expert skulls of Night of the Zealot): the tester draws the first
  * match, deck first (`searchAndDraw`), then the deck is shuffled.
  */
-export function searchAndDrawA(enemyTrait: Trait): TokenEffect['effects'] {
+export function searchForEnemyAndDraw(enemyTrait: Trait): TokenEffect['effects'] {
   return [searchAndDraw({ trait: enemyTrait, typeCode: 'enemy' }), shuffleEncounterDeck()];
 }
 

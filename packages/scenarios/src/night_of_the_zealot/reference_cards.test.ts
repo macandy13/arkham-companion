@@ -17,7 +17,7 @@ import {
   type ScenarioReference,
   type SkillTestOutcome,
 } from '@arkham/engine';
-import { afterAnsweredTest, codesIn, investigatorOf } from '@arkham/engine/test/utils';
+import { afterAnsweredTest, answerTest, codesIn, investigatorOf } from '@arkham/engine/test/utils';
 import { theDevourerBelow, theGathering, theMidnightMasks } from '../index';
 
 const study = instanceId('study');
@@ -123,6 +123,27 @@ describe('The Gathering reference card', () => {
 
       expect(state.cards[instanceId('ghoul')]?.zone).toEqual(ghoul);
       expect(codesIn(state, { kind: 'encounterDeck' })).toEqual(deck);
+    },
+  );
+
+  it.each([
+    { outcome: 'fail' as const, shuffled: true },
+    { outcome: 'pass' as const, shuffled: false },
+  ])(
+    'shuffles the encounter deck after the skull’s search on hard when alice answers $outcome: $shuffled',
+    ({ outcome, shuffled }) => {
+      const table = aliceTesting(theGathering.reference, 'hard')
+        .withCard(instanceId('plain'), blankTreachery('plain'), { kind: 'encounterDeck' })
+        .withCard(instanceId('ghoul'), ghoulCard, { kind: 'encounterDeck' });
+
+      const { events } = answerTest(table, {
+        investigator: alice,
+        card: dread,
+        outcome,
+        revealed: ['skull'],
+      });
+
+      expect(events.some(({ type }) => type === 'DeckShuffled')).toBe(shuffled);
     },
   );
 });

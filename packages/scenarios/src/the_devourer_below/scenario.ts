@@ -22,7 +22,7 @@ import {
   ifYouFailAfterTheTest,
   referenceCard,
   revealAnother,
-  searchAndDrawA,
+  searchForEnemyAndDraw,
 } from '../reference_card';
 import { GATHERING_CODES, GATHERING_SETS } from '../the_gathering/cards';
 import { theGathering } from '../the_gathering/scenario';
@@ -158,7 +158,10 @@ export const theDevourerBelow: ScenarioDefinition = {
       elderThing: { value: -5, revealsAnother: revealAnother(anAncientOneInPlay) },
     },
     hardExpert: {
-      skull: { value: -3, effects: [ifYouFailAfterTheTest(...searchAndDrawA(trait('Monster')))] },
+      skull: {
+        value: -3,
+        effects: [ifYouFailAfterTheTest(...searchForEnemyAndDraw(trait('Monster')))],
+      },
       cultist: { value: -4, effects: [asRevealed([placeDoomOn(nearestEnemy(), 2)])] },
       tablet: {
         value: -5,

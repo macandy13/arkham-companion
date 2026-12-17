@@ -18,7 +18,7 @@ import {
   ifYouFailAfterTheTest,
   referenceCard,
   revealAnother,
-  searchAndDrawA,
+  searchForEnemyAndDraw,
 } from '../reference_card';
 import { GATHERING_CODES, GATHERING_SETS } from './cards';
 import { theGatheringResolutions } from './resolutions';
@@ -85,7 +85,10 @@ export const theGathering: ScenarioDefinition = {
       tablet: { value: -2, effects: [asRevealed([takeDamage(1)], aGhoulAtYourLocation)] },
     },
     hardExpert: {
-      skull: { value: -2, effects: [ifYouFailAfterTheTest(...searchAndDrawA(trait('Ghoul')))] },
+      skull: {
+        value: -2,
+        effects: [ifYouFailAfterTheTest(...searchForEnemyAndDraw(trait('Ghoul')))],
+      },
       cultist: {
         value: null,
         effects: [ifYouFail(takeHorror(2))],
