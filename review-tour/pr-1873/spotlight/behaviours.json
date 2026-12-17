@@ -1,4 +1,32 @@
 {
-  "head": "7e81b342ec8d25e61cb56bab0df37222b88debb4",
-  "behaviours": []
+  "head": "fbbba4f1cc473226567d0c75d8f329fe5ff15013",
+  "behaviours": [
+    {
+      "texts": [
+        "Hand size",
+        "Hand",
+        "Hand size {{count}}"
+      ],
+      "test": "game_screen.spec.ts › Roland Banks controlling a Laboratory Assistant, their hand size of 10 a counter on their card",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-d8da33ba08e8a89fe5ac-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-2063092643edecf3ca38-0-end.png"
+      }
+    },
+    {
+      "texts": [
+        "Lower the hand size",
+        "Raise the hand size"
+      ],
+      "test": "game_screen.spec.ts › Roland Banks’ hand size raised by hand on his whole card, for a player card the app doesn’t know",
+      "tablet": {
+        "after": "after-spotlight-a67bb132fb446797a059-01564623ec24e14ea56e-0-6.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-a67bb132fb446797a059-0532eb08608e2fa9bc4e-0-6.png"
+      }
+    }
+  ]
 }
