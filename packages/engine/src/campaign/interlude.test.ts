@@ -88,12 +88,50 @@ describe('proposeInterlude', () => {
     });
   });
 
+  it("takes a resolution's steps too: a story choice and one investigator driven insane", () => {
+    const proposal = campaign.proposeInterlude(
+      afterFirstScenario,
+      interludeOf(
+        {
+          kind: 'recordChoice',
+          key: 'sidedWith',
+          values: [
+            { kind: 'flag', value: true },
+            { kind: 'flag', value: false },
+          ],
+        },
+        { kind: 'markInsane', to: 'each', choose: true },
+      ),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'choice',
+          options: [
+            { type: 'RecordStory', key: 'sidedWith', value: { kind: 'flag', value: true } },
+            { type: 'RecordStory', key: 'sidedWith', value: { kind: 'flag', value: false } },
+          ],
+        },
+        {
+          kind: 'choice',
+          options: [
+            { type: 'MarkInsane', code: rolandMember.code },
+            { type: 'MarkInsane', code: daisyMember.code },
+          ],
+        },
+      ],
+    });
+  });
+
   it('offers a card one investigator earns as a choice between the living team', () => {
     const drMilan = cardCode('02080');
 
     const proposal = campaign.proposeInterlude(
       afterFirstScenario,
-      interludeOf({ kind: 'earnCard', to: 'chosen', card: drMilan }),
+      interludeOf({ kind: 'earnCard', to: 'each', choose: true, card: drMilan }),
       [],
     );
 
