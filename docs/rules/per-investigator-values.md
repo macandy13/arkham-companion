@@ -8,4 +8,4 @@
 - The product is treated as the printed value, so it is applied before any other modifier.
   Test: [`packages/engine/src/doom.test.ts › a modified doom threshold › adds +1 after scaling: an agenda printing 2 per investigator needs 5 doom for alice and bob`](../../packages/engine/src/doom.test.ts#L381)
 - A modifier "per investigator" ("+1 fight per investigator") is multiplied the same way.
-  Test: [`packages/engine/src/modifiers.test.ts › modifier amounts per investigator and for each point of a quantity › gives the ghoul +1 fight per investigator: 3 + 2 for alice and bob`](../../packages/engine/src/modifiers.test.ts#L525)
+  Test: [`packages/engine/src/modifiers.test.ts › modifier amounts per investigator and for each point of a quantity › gives the ghoul +1 fight per investigator: 3 + 2 for alice and bob`](../../packages/engine/src/modifiers.test.ts#L526)

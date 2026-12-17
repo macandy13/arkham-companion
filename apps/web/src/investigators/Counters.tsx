@@ -167,16 +167,17 @@ export function Counters({
             {...bubbleFor('doom')}
           />
         )}
-        {(whole || investigator.handSize !== undefined || open?.kind === 'handSize') && (
-          <Stat
-            kind="handSize"
-            label={t('investigators.handSize')}
-            short={t('investigators.handSizeShort')}
-            value={hand}
-            shown={t('investigators.handSizeOf', { count: hand })}
-            {...bubbleFor('handSize')}
-          />
-        )}
+        {investigator.status === 'active' &&
+          (whole || investigator.handSize !== undefined || open?.kind === 'handSize') && (
+            <Stat
+              kind="handSize"
+              label={t('investigators.handSize')}
+              short={t('investigators.handSizeShort')}
+              value={hand}
+              shown={t('investigators.handSizeOf', { count: hand })}
+              {...bubbleFor('handSize')}
+            />
+          )}
       </dl>
       {clueDrag.shown}
       {damageBack.shown}

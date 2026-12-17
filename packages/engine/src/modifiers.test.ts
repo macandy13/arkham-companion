@@ -34,7 +34,7 @@ import {
 import { dealDamageTo } from './abilities/dsl';
 import { requireInvestigator } from './investigators';
 import { requireCard } from './lookup';
-import { investigatorOf, stateAfter } from '../test/utils';
+import { investigatorOf, rejectionFrom, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const study = instanceId('study');
@@ -729,6 +729,35 @@ describe('a hand size modifier', () => {
     );
 
     expect(boardView(context, corrected).investigator(alice).handSize).toBe(handSize);
+  });
+
+  it('forgets alice’s own hand size change once it is back at 0', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .start();
+    const correct = (delta: number): Command => ({
+      type: 'ManualAdjust',
+      adjustment: correctHandSize(alice, delta),
+    });
+
+    const after = stateAfter(context, stateAfter(context, state, correct(2)), correct(-2));
+
+    expect(investigatorOf(after, alice).handSizeChange).toBeUndefined();
+  });
+
+  it.each([0, 0.5])('rejects a hand size change of %s', (delta) => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'ManualAdjust',
+        adjustment: correctHandSize(alice, delta),
+      }),
+    ).toEqual({ code: 'invalidModifierAmount', amount: delta });
   });
 
   it('leaves alice’s hand size out while nothing changes the printed 8', () => {
