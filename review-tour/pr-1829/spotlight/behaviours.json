@@ -1,4 +1,35 @@
 {
-  "head": "ad6ef2e2aa8ae001ca9c98db16eb0a13c3d449c8",
-  "behaviours": []
+  "head": "34565457956f2045db037c815ab0d47c3cb138c8",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_act.spec.ts › advance the act by dragging a clue onto it",
+      "goldens": 25,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_act.spec.ts_advance-the-act-by-dragging-a-clue-onto-it.png",
+        "after": "after-golden-flow-picture_play_act.spec.ts_advance-the-act-by-dragging-a-clue-onto-it.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_phone.spec.ts › expand the header in place and swipe through its cards on a phone",
+      "goldens": 5,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_phone.spec.ts_expand-the-header-in-place-and-swipe-through-its-cards-on-a-phone.png",
+        "after": "after-golden-flow-picture_play_phone.spec.ts_expand-the-header-in-place-and-swipe-through-its-cards-on-a-phone.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_map.spec.ts › read the map",
+      "goldens": 4,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_map.spec.ts_read-the-map.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_read-the-map.png"
+      },
+      "phone": {}
+    }
+  ]
 }
