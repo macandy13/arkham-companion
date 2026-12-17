@@ -75,7 +75,7 @@ describe('Modify', () => {
       investigatorId: alice,
       value: 'willpower',
       by: 2,
-      until: 'turn',
+      until: 'round',
       source: { cardId: darkRitual, window: 'revealed' },
     });
 
@@ -104,7 +104,7 @@ describe('Modify', () => {
     expect(rejection).toEqual({ code: 'modifierWithoutCard' });
   });
 
-  it('ends with the card leaving play, so the ghoul doesn’t bring it back', () => {
+  it('ends with the ghoul leaving play', () => {
     const { context, state } = aliceWithGhoul.start();
     const weakened = stateAfter(context, state, ghoulGets(-2, 'round'));
 
@@ -208,23 +208,32 @@ describe('how long a lasting modifier lasts', () => {
     expect(ghoulFight(table)).toBe(3);
   });
 
-  it.each<{ until: Modify['until'] }>([{ until: 'test' }, { until: 'turn' }])(
-    'ends a modifier left over until the $until as the round ends',
-    ({ until }) => {
-      const table = PlayTable.start(aliceWithGhoul);
-      table.nextPhase();
-      table.startTurn(alice);
-      table.endTurn(alice);
-      table.nextPhase();
-      table.play(ghoulGets(-2, until));
-      expect(table.state.meta.lastingModifiers).toHaveLength(1);
+  it('adds nothing until the end of the turn while nobody takes a turn', () => {
+    const table = PlayTable.start(aliceWithGhoul);
+    table.nextPhase();
+    table.startTurn(alice);
+    table.endTurn(alice);
+    table.nextPhase();
 
-      // From the enemy phase, the upkeep phase runs to the end of the round on its own.
-      table.nextPhase();
+    table.play(ghoulGets(-2, 'turn'));
 
-      expect(table.state.meta.lastingModifiers).toBeUndefined();
-    },
-  );
+    expect(table.state.meta.lastingModifiers).toBeUndefined();
+  });
+
+  it('ends a modifier left over until the end of a test as the round ends', () => {
+    const table = PlayTable.start(aliceWithGhoul);
+    table.nextPhase();
+    table.startTurn(alice);
+    table.endTurn(alice);
+    table.nextPhase();
+    table.play(ghoulGets(-2, 'test'));
+    expect(table.state.meta.lastingModifiers).toHaveLength(1);
+
+    // From the enemy phase, the upkeep phase runs to the end of the round on its own.
+    table.nextPhase();
+
+    expect(table.state.meta.lastingModifiers).toBeUndefined();
+  });
 });
 
 describe('a modifier until the end of the turn and an ability at the end of the turn', () => {

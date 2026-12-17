@@ -37,8 +37,8 @@ export type LastingModifier = ModifiedTarget & {
 
 /**
  * `Modify`: the lasting modifier, from the card that asked for it (`AskedByCard.source`). Nothing
- * for a card out of play, an investigator out of the game, or a change of 0, as a card effect does
- * what it can. Rejected without a source (`modifierWithoutCard`): the players enter their own
+ * for a card out of play, an investigator out of the game, a change of 0, or one until the end of
+ * the turn outside every turn, as a card effect does what it can. Rejected without a source (`modifierWithoutCard`): the players enter their own
  * boosts as corrections (`skillBoost`), and a modifier names the card behind it.
  */
 export function handleModify(
@@ -47,7 +47,8 @@ export function handleModify(
   cmd: Modify & AskedByCard,
 ): ModifierAdded[] {
   if (cmd.source === undefined) throw new CommandRejected({ code: 'modifierWithoutCard' });
-  if (cmd.by === 0) return [];
+  // RR "Lasting Effects": an effect until the end of a period can only be initiated during it.
+  if (cmd.by === 0 || (cmd.until === 'turn' && state.meta.turn === undefined)) return [];
   const { by, until } = cmd;
   const sourceId = cmd.source.cardId;
   if ('cardId' in cmd) {
