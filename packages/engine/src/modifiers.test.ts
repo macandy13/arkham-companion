@@ -14,9 +14,11 @@ import {
   newGame,
   setAside,
   skillValues,
+  takeHorror,
   threatAreaOf,
   withModifiedLimits,
   type CardValue,
+  type Command,
 } from './index';
 import { requireInvestigator } from './investigators';
 import { requireCard } from './lookup';
@@ -305,30 +307,57 @@ describe('health and sanity modifiers on an investigator', () => {
     );
   });
 
-  it('defeats alice by horror at her 4th horror while the treachery is in her threat area', () => {
-    const { context, state } = aliceWithThreeHorror
-      .withCard(dread, minusOneSanity, threatAreaOf(alice))
-      .start();
-    const after = stateAfter(context, state, {
-      type: 'AdjustInvestigator',
-      investigatorId: alice,
-      stat: 'horror',
-      delta: 1,
-    });
+  it.each([
+    { by: 'a card effect', command: takeHorror(1, alice) },
+    {
+      by: 'a correction by hand',
+      command: {
+        type: 'AdjustInvestigator',
+        investigatorId: alice,
+        stat: 'horror',
+        delta: 1,
+      } satisfies Command,
+    },
+  ])(
+    'defeats alice by horror at her 4th horror from $by while the treachery is in her threat area',
+    ({ command }) => {
+      const { context, state } = aliceWithThreeHorror
+        .withCard(dread, minusOneSanity, threatAreaOf(alice))
+        .start();
+      const after = stateAfter(context, state, command);
 
-    expect(investigatorOf(after, alice)).toMatchObject({
-      status: 'defeated',
-      defeat: { cause: 'horror' },
-    });
-  });
+      expect(investigatorOf(after, alice)).toMatchObject({
+        status: 'defeated',
+        defeat: { cause: 'horror' },
+      });
+    },
+  );
 
   it.each([
-    { value: 'sanity' as const, damage: 0, horror: 4, outcome: 'defeated by horror' },
-    { value: 'sanity' as const, damage: 0, horror: 3, outcome: 'active' },
-    { value: 'health' as const, damage: 4, horror: 0, outcome: 'defeated by damage' },
+    {
+      value: 'sanity' as const,
+      damage: 0,
+      horror: 4,
+      outcome: 'defeated by horror',
+      expected: { status: 'defeated', defeat: { cause: 'horror' } },
+    },
+    {
+      value: 'sanity' as const,
+      damage: 0,
+      horror: 3,
+      outcome: 'active',
+      expected: { status: 'active' },
+    },
+    {
+      value: 'health' as const,
+      damage: 4,
+      horror: 0,
+      outcome: 'defeated by damage',
+      expected: { status: 'defeated', defeat: { cause: 'damage' } },
+    },
   ])(
     'leaves alice (health 5, sanity 5) with $damage damage and $horror horror $outcome as a -1 $value treachery enters her threat area',
-    ({ value, damage, horror, outcome }) => {
+    ({ value, damage, horror, expected }) => {
       const { context, state } = newGame()
         .withLocation(study, blankLocation('study'), { revealed: true })
         .withInvestigator(alice, {
@@ -348,9 +377,7 @@ describe('health and sanity modifiers on an investigator', () => {
         to: threatAreaOf(alice),
       });
 
-      const { status, defeat } = investigatorOf(moved, alice);
-
-      expect(defeat ? `${status} by ${defeat.cause}` : status).toBe(outcome);
+      expect(investigatorOf(moved, alice)).toMatchObject(expected);
     },
   );
 });
