@@ -51,6 +51,11 @@ describe('RestrictInvestigator', () => {
       restriction: noCardsThisRound,
       forbidden: { cards: ['play', 'commit'] },
     },
+    {
+      name: 'draw actions, which the screen also forbids',
+      restriction: { cannot: ['draw'], what: 'actions' },
+      forbidden: { actions: ['draw'] },
+    },
   ])('shows alice what she cannot do this round: $name', ({ restriction, forbidden }) => {
     const { context, state } = aliceInHall.start();
 
