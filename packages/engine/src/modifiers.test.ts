@@ -595,7 +595,7 @@ describe('modifier amounts per investigator and for each point of a quantity', (
 
 describe('an enemy whose health drops to its damage', () => {
   const curse = instanceId('curse');
-  /** A ghoul with health 3 in the study. */
+  /** A ghoul with health 3. */
   const frailGhoul = blankEnemy('ghoul', { health: { fixed: 3, perInvestigator: 0 } });
 
   it.each([
