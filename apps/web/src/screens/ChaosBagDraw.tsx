@@ -17,7 +17,8 @@ import { useDismiss } from './useDismiss';
  * the game, so pulling is no step and Undo has nothing to take back.
  *
  * `ChaosBag` keeps `pulled`, so the pulls stay while the players look at the other tabs; it passes
- * only those still in the bag (`stillInBag`), as a step taken elsewhere can take one out.
+ * only those still in the bag (`keptWithin`), as a step taken elsewhere (Undo, a token sealed or
+ * removed in another tab) can take one out.
  */
 export function ChaosBagDraw({
   board,
@@ -63,17 +64,19 @@ export function ChaosBagDraw({
             {pulled.map((token, index) => {
               const open = index === picked;
               const name = t(`chaosToken.${token}`);
+              const nth = t('chaosBag.pulledNth', { count: index + 1, ordinal: true });
               return (
                 <li key={index}>
                   <button
                     type="button"
                     data-menu
+                    aria-label={t('chaosBag.pulledToken', { token: name, nth })}
                     aria-expanded={open}
                     disabled={busy}
                     onClick={() => setPicked(open ? undefined : index)}
                   >
                     <ChaosTokenFace token={token} />
-                    {t('chaosBag.pulledNth', { count: index + 1, ordinal: true })}
+                    {nth}
                   </button>
                   {open && (
                     <ul aria-label={t('chaosBag.pulledActions', { token: name })}>
@@ -117,20 +120,4 @@ export function ChaosBagDraw({
       </footer>
     </>
   );
-}
-
-/**
- * The pulled tokens still in the bag, in the order they were pulled: a step taken while they lie
- * out (Undo, a token sealed or removed in another tab) can take one out of the bag, and a pulled
- * token must be one the bag holds.
- */
-export function stillInBag(
-  bag: readonly ChaosToken[],
-  pulled: readonly ChaosToken[],
-): ChaosToken[] {
-  const kept: ChaosToken[] = [];
-  for (const token of pulled) {
-    if (withoutEach(bag, kept).includes(token)) kept.push(token);
-  }
-  return kept;
 }

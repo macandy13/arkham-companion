@@ -247,6 +247,7 @@ export const appTexts = {
     pulledNth_ordinal_two: '{{count}}nd',
     pulledNth_ordinal_few: '{{count}}rd',
     pulledNth_ordinal_other: '{{count}}th',
+    pulledToken: '{{nth}}: {{token}}',
     pulledActions: 'Seal the {{token}} or put it back',
     putItBack: 'Put the {{token}} back',
     putThemBack: 'Put them back',

@@ -14,9 +14,9 @@ import {
   type SealChaosToken,
   tokenCounts,
 } from '@arkham/engine';
-import { cycledIndex } from '@arkham/util';
+import { cycledIndex, keptWithin } from '@arkham/util';
 import { ChaosTokenFace } from '../tokens/ChaosTokenFace';
-import { ChaosBagDraw, stillInBag } from './ChaosBagDraw';
+import { ChaosBagDraw } from './ChaosBagDraw';
 import { useDismiss } from './useDismiss';
 import './chaos_bag.css';
 import { usePlay } from './PlayContext';
@@ -133,7 +133,7 @@ export function ChaosBag({ board }: { board: BoardView }) {
         {view === 'draw' && (
           <ChaosBagDraw
             board={board}
-            pulled={stillInBag(board.chaosBag, pulled)}
+            pulled={keptWithin(pulled, board.chaosBag)}
             onPulled={setPulled}
           />
         )}

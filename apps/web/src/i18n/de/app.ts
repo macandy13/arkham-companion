@@ -249,6 +249,7 @@ export const appTexts = {
     pulledNth_ordinal_two: '{{count}}.',
     pulledNth_ordinal_few: '{{count}}.',
     pulledNth_ordinal_other: '{{count}}.',
+    pulledToken: '{{nth}}: {{token}}',
     pulledActions: '{{token}} versiegeln oder zurücklegen',
     putItBack: '{{token}} zurücklegen',
     putThemBack: 'Alle zurücklegen',

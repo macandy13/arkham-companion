@@ -1,18 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import {
-  blankLocation,
-  type ChaosToken,
-  instanceId,
-  investigatorId,
-  newGame,
-  PlayTable,
-} from '@arkham/engine';
+import { blankLocation, instanceId, investigatorId, newGame, PlayTable } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { PlayingOn } from '../state/gameActions.test_support';
 import { ChaosBag } from './ChaosBag';
-import { stillInBag } from './ChaosBagDraw';
 
 const study = instanceId('study');
 const roland = investigatorId('roland');
@@ -62,8 +54,8 @@ describe('ChaosBag Draw view', () => {
     expect(
       within(pulled)
         .getAllByRole('button')
-        .map((button) => button.textContent),
-    ).toEqual(['−11st', 'Skull2nd']);
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['1st: −1', '2nd: Skull']);
     expect(table.board.chaosBag).toEqual(['-1', 'skull', 'elderSign']);
   });
 
@@ -90,7 +82,7 @@ describe('ChaosBag Draw view', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Pull a token' }));
-    fireEvent.click(screen.getByRole('button', { name: '−11st' }));
+    fireEvent.click(screen.getByRole('button', { name: '1st: −1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Seal −1 on Roland Banks' }));
 
     await waitFor(() =>
@@ -110,15 +102,15 @@ describe('ChaosBag Draw view', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Pull a token' }));
     fireEvent.click(screen.getByRole('button', { name: 'Pull another' }));
-    fireEvent.click(screen.getByRole('button', { name: '−11st' }));
+    fireEvent.click(screen.getByRole('button', { name: '1st: −1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Put the −1 back' }));
 
     const pulled = screen.getByRole('list', { name: 'Pulled tokens' });
     expect(
       within(pulled)
         .getAllByRole('button')
-        .map((button) => button.textContent),
-    ).toEqual(['Skull1st']);
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['1st: Skull']);
   });
 
   it('puts every pulled token back, showing the bag again', () => {
@@ -134,20 +126,5 @@ describe('ChaosBag Draw view', () => {
 
     expect(screen.queryByRole('list', { name: 'Pulled tokens' })).toBeNull();
     expect(screen.getByRole('button', { name: 'The bag, 3 tokens: pull one' })).toBeTruthy();
-  });
-});
-
-describe('stillInBag', () => {
-  it.each<[string, ChaosToken[], ChaosToken[], ChaosToken[]]>([
-    [
-      'keeps pulls the bag holds, in order',
-      ['-1', 'skull', '-1'],
-      ['skull', '-1'],
-      ['skull', '-1'],
-    ],
-    ['drops a pull whose token left the bag', ['-1'], ['skull', '-1'], ['-1']],
-    ['keeps no more copies than the bag holds', ['-1', 'skull'], ['-1', '-1'], ['-1']],
-  ])('%s', (_case, bag, pulled, kept) => {
-    expect(stillInBag(bag, pulled)).toEqual(kept);
   });
 });
