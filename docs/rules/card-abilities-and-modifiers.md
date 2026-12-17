@@ -136,13 +136,17 @@
   Test: [`packages/engine/src/card_actions.test.ts › action limits › rejects a second use in the same turn with a limit once per $per`](../../packages/engine/src/card_actions.test.ts#L420)
   Test: [`packages/engine/src/card_actions.test.ts › limits of a free action › allows two uses in a turn, not three, when limited twice per round`](../../packages/engine/src/card_actions.test.ts#L545)
   - A forced ability with a limit fires no more often than it allows, and again in the next period. "The first time an investigator … each round" counts everyone's triggers together: our reading of the card's "an investigator", no ruling found.
-    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires only the first time alice enters the attic in a round with a limit once per round`](../../packages/engine/src/ability_uses.test.ts#L41)
-    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › counts alice’s entry against bob only for a group limit: bob takes $bobsHorror horror`](../../packages/engine/src/ability_uses.test.ts#L55)
-    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires again for alice in the next round with a limit once per round`](../../packages/engine/src/ability_uses.test.ts#L68)
+    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires only the first time alice enters the attic in a round with a limit once per round`](../../packages/engine/src/ability_uses.test.ts#L43)
+    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › counts alice’s entry against bob only for a group limit: bob takes $bobsHorror horror`](../../packages/engine/src/ability_uses.test.ts#L57)
+    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires again for alice in the next round with a limit once per round`](../../packages/engine/src/ability_uses.test.ts#L70)
   - A forced ability repeated for each investigator counts as one firing of its limit.
-    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires once per game however many investigators it repeats for`](../../packages/engine/src/ability_uses.test.ts#L86)
+    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires once per game however many investigators it repeats for`](../../packages/engine/src/ability_uses.test.ts#L88)
   - A forced ability whose timing names no investigator counts its firings together, so a limit once per game stops the second.
-    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › records a firing that names no investigator, so a limit once per game stops the next`](../../packages/engine/src/ability_uses.test.ts#L121)
+    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › records a firing that names no investigator, so a limit once per game stops the next`](../../packages/engine/src/ability_uses.test.ts#L123)
+  - A limited forced ability whose effects would change nothing does not initiate ([Triggered Abilities](https://arkhamdb.com/rules#Triggered_Abilities)), so it uses none of its limit: "heal 1 horror" on an investigator without horror leaves the limit for the next time.
+    Test: [`packages/engine/src/ability_uses.test.ts › a limited forced ability that would change nothing › uses none of its limit while alice has no horror, so it heals her on her next entry`](../../packages/engine/src/ability_uses.test.ts#L160)
+  - A limited forced ability whose effect sets off its own timing again (doom placed on a card that places doom on itself after doom is placed) fires once within its limit, not without end.
+    Test: [`packages/engine/src/ability_uses.test.ts › a limited forced ability that would change nothing › records its use before it looks ahead, so one that places doom on itself places it once`](../../packages/engine/src/ability_uses.test.ts#L179)
   - A turn is one investigator's turn: a free action taken in alice's turn and again in bob's is used once in each turn.
   - Engine convention (no official ruling found): outside every turn (a free action in the mythos or enemy phase) the uses of one phase count as one turn, since no turn is in progress to tell them apart.
     Test: [`packages/engine/src/card_actions.test.ts › limits of a free action › counts the uses outside every turn in one phase as one turn: once per turn in the enemy phase`](../../packages/engine/src/card_actions.test.ts#L537)
