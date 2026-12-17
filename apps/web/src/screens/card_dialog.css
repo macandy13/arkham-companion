@@ -159,11 +159,11 @@
   margin: auto;
   background: currentcolor;
   mask: url('./icons/back.svg') center / contain no-repeat;
-  rotate: -90deg;
+  rotate: var(--card-dialog-lower-turn);
 }
 
 #board dialog[data-shell][data-lowered] > article > button[data-part='grab']::before {
-  rotate: 90deg;
+  rotate: var(--card-dialog-raise-turn);
 }
 
 /* The title keeps clear of the button as of the ×, so it stays centred; the sheet's handle sits above it. */

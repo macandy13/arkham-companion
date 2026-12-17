@@ -380,6 +380,9 @@
   --card-dialog-peek-portrait: 2.875rem;
   --card-dialog-peek-portrait-title-height: 3.5rem;
   --card-dialog-peek-turn: -2deg;
+  /* The lower control's chevron (MI.16b): the back chevron turned to point down, or up when lowered. */
+  --card-dialog-lower-turn: -90deg;
+  --card-dialog-raise-turn: 90deg;
   /*
    * A card dialog lowered out of the board's way (CardDialog `lowerable`): only this much of its
    * page shows along the bottom, its handle, kicker and title.

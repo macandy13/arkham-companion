@@ -26,7 +26,7 @@ The game cannot go on without an answer, so:
 
 - Escape does not close it,
 - Undo in it takes back the step that raised it,
-- and its lower control (the phone's grab handle, a chevron button elsewhere) lowers it to a strip along the bottom (`CardDialog`'s `lowered` and `onLower`: the modal makes the board inert, so the lowered dialog is shown as a plain one), so the players can reach the board and its header, for example to correct a count in its bubble first; the grab handle raises it again.
+- and its lower control (the phone's grab handle, a chevron button elsewhere) lowers it to a strip along the bottom (`CardDialog`'s `lowered` and `onLower`: the modal makes the board inert, so the lowered dialog is shown as a plain one), so the players can reach the board and its header, for example to correct a count in its bubble first; the same control raises it again.
 
 ## In a details dialog
 
