@@ -1,6 +1,26 @@
 {
-  "head": "d88ef5b0609e81ebbe92d4d438c499d3e78df3f7",
+  "head": "001133b2f9ccb8ed5cbfb4f325d3761bbf5c3139",
   "behaviours": [
+    {
+      "texts": [],
+      "test": "play_decisions.spec.ts › lower a decision to correct the board first",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_decisions.spec.ts_lower-a-decision-to-correct-the-board-first.png",
+        "after": "after-golden-flow-picture_play_decisions.spec.ts_lower-a-decision-to-correct-the-board-first.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_decisions.spec.ts › redraw a drawn token as a card says",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_decisions.spec.ts_redraw-a-drawn-token-as-a-card-says.png",
+        "after": "after-golden-flow-picture_play_decisions.spec.ts_redraw-a-drawn-token-as-a-card-says.png"
+      },
+      "phone": {}
+    },
     {
       "texts": [],
       "test": "play_investigators.spec.ts › do a drawn weakness treachery by hand",
@@ -8,26 +28,6 @@
       "tablet": {
         "before": "before-golden-flow-picture_play_investigators.spec.ts_do-a-drawn-weakness-treachery-by-hand.png",
         "after": "after-golden-flow-picture_play_investigators.spec.ts_do-a-drawn-weakness-treachery-by-hand.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "game_screen.spec.ts › Extraplanar Visions asking Roland Banks for a skill and the cards in his hand after committing",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-screenshot_shots_game_screen.spec.ts_Extraplanar-Visions-asking-Roland-Banks-for-a-skill-and-the-cards-in-his-hand-after-committing.png",
-        "after": "after-golden-screenshot_shots_game_screen.spec.ts_Extraplanar-Visions-asking-Roland-Banks-for-a-skill-and-the-cards-in-his-hand-after-committing.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "game_screen.spec.ts › the attack of opportunity Roland Banks provokes by taking a resource",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-attack-of-opportunity-Roland-Banks-provokes-by-taking-a-resource.png",
-        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-attack-of-opportunity-Roland-Banks-provokes-by-taking-a-resource.png"
       },
       "phone": {}
     }
