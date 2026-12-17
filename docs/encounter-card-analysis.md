@@ -346,7 +346,7 @@ Players trigger these with their own actions, so the app needs a way to activate
 
 ### Chaos bag and tokens
 
-- **Symbol values from the board: act or agenda number, Elite enemies in the victory display and under the act, Fire! copies in play, sealed tokens, clues you control, at a Ritual Site** – Cards: reference cards 12105, 12133, 12168, 13001, 13031, 13068. Primitive: `tokenValues` modifiers (exist)
+- **Symbol values from the board: act or agenda number, Elite enemies in the victory display and under the act, Fire! copies in play, sealed tokens, clues you control, at a Ritual Site** – Cards: reference cards 12105, 12133, 12168, 13001, 13031, 13068. Primitive: `CountedToken` on the reference card (exists)
 - **"Reveal another token", "automatically fail instead"** – Cards: same. Primitive: skill test suggestion (exists for printed values)
 - **Blood token: add to the bag, seal on an investigator (max 3), release; total in bag and sealed max 12; persists across scenarios** – Cards: 40 Children of Blood cards. Primitive: **sealed tokens** on investigators + chaos bag counts in the campaign log
 - **"Remember that …": scenario-scoped records used as conditions** – Cards: 13018, 13042, 13046, 13048, 13061. Primitive: scenario records (the campaign log's typed records, scoped to the game)

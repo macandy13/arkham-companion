@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   campaign,
@@ -8,6 +8,7 @@ import {
 } from '@arkham/engine';
 import { ProposedChanges, confirmedCommands, useDescribeCommand } from './ProposedChanges';
 import './campaign_dialogs.css';
+import { ModalDialog } from '../screens/ModalDialog';
 
 /**
  * An interlude between two scenarios (MC1.6e), read like a resolution (`ResolutionDialog`): the
@@ -38,17 +39,12 @@ export function InterludeDialog({
   readonly onLater: () => void;
 }) {
   const { t } = useTranslation();
-  const dialog = useRef<HTMLDialogElement>(null);
   const [answers, setAnswers] = useState<readonly number[]>([]);
   // The option the open question has picked, before "Next" makes it an answer.
   const [selected, setSelected] = useState(0);
   // The option each choice has picked, by the choice's place in the changes.
   const [picks, setPicks] = useState<ReadonlyMap<number, number>>(new Map());
   const describe = useDescribeCommand(log, storyKey);
-
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
 
   const proposal = campaign.proposeInterlude(log, interlude, answers);
   const name = t(`${storyKey}.interludes.${interlude.id}`);
@@ -59,16 +55,7 @@ export function InterludeDialog({
   };
 
   return (
-    <dialog
-      ref={dialog}
-      id="interlude"
-      aria-labelledby="interlude-title"
-      onCancel={(event) => {
-        // Escape is "Not yet", which the parent decides on, not the browser.
-        event.preventDefault();
-        onLater();
-      }}
-    >
+    <ModalDialog id="interlude" aria-labelledby="interlude-title" onCancel={onLater}>
       <hgroup>
         <p>{t('interlude.kicker')}</p>
         <h2 id="interlude-title">{proposal.kind === 'question' ? name : t('interlude.title')}</h2>
@@ -121,6 +108,6 @@ export function InterludeDialog({
           </button>
         </footer>
       </form>
-    </dialog>
+    </ModalDialog>
   );
 }

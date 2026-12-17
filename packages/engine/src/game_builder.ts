@@ -21,7 +21,6 @@ import {
 import type { Edge, GridCell, MapSpec } from './map';
 import { blankInvestigator } from './blank_cards';
 import type { ScenarioDefinition, ScenarioReference } from './scenario';
-import type { SkillModifierRegistry } from './skill_modifiers';
 import {
   emptyState,
   type ChaosToken,
@@ -122,12 +121,12 @@ interface GameSpec {
 }
 
 /**
- * What `withReferenceCard`, `withSkillModifiers` and `withResolutions` set: the
+ * What `withReferenceCard` and `withResolutions` set: the
  * parts of a `ScenarioDefinition` the engine reads while it plays. The setup
  * parts don't apply, since the builder places the table itself.
  */
 type ScenarioRules = Partial<
-  Pick<ScenarioDefinition, 'reference' | 'referenceCode' | 'modifiers' | 'resolutions'>
+  Pick<ScenarioDefinition, 'reference' | 'referenceCode' | 'resolutions'>
 >;
 
 const EMPTY_SPEC: GameSpec = {
@@ -281,11 +280,6 @@ export class GameBuilder {
     return this.withRules({ reference, ...(code ? { referenceCode: code } : {}) });
   }
 
-  /** The table playing a scenario with these skill test modifiers in place of any given before. */
-  withSkillModifiers(modifiers: SkillModifierRegistry): GameBuilder {
-    return this.withRules({ modifiers });
-  }
-
   /** The table playing a scenario with these resolutions in place of any given before. */
   withResolutions(resolutions: ScenarioResolutions): GameBuilder {
     return this.withRules({ resolutions });
@@ -293,8 +287,8 @@ export class GameBuilder {
 
   /**
    * A context whose card db holds the definition of every card on the table,
-   * and a scenario when `withReferenceCard`, `withSkillModifiers` or
-   * `withResolutions` gave one.
+   * and a scenario when `withReferenceCard` or `withResolutions` gave
+   * one.
    */
   context(): EngineContext {
     const { rules } = this.spec;
@@ -417,12 +411,7 @@ function beginTurn(investigator: InvestigatorId): Command[] {
 }
 
 /** A scenario with `rules` and nothing to set up: the builder places the table itself. */
-function scenarioOf({
-  reference,
-  referenceCode,
-  modifiers,
-  resolutions,
-}: ScenarioRules): ScenarioDefinition {
+function scenarioOf({ reference, referenceCode, resolutions }: ScenarioRules): ScenarioDefinition {
   return {
     id: CUSTOM_SCENARIO,
     chaosBag: { easy: [], standard: [], hard: [], expert: [] },
@@ -431,7 +420,6 @@ function scenarioOf({
     agendaDeck: [],
     actDeck: [],
     setup: [],
-    ...(modifiers ? { modifiers } : {}),
     ...(resolutions ? { resolutions } : {}),
   };
 }

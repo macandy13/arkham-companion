@@ -192,7 +192,7 @@ describe('Smoke and Mirrors setup in the campaign', () => {
 });
 
 describe('Smoke and Mirrors reference card', () => {
-  it('gives the cultist and tablet modifiers per side and leaves the skull and elder thing open', () => {
+  it('prints the cultist and tablet modifiers per side and leaves the skull and elder thing to the table', () => {
     const { easyStandard, hardExpert } = smokeAndMirrors.reference;
 
     expect([

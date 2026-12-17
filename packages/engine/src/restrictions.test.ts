@@ -123,7 +123,7 @@ describe('an enemy whose engaged investigator cannot discover or spend clues (Th
   const cultist = instanceId('cultist');
   /** An enemy that forbids the investigator engaged with it to discover or spend clues. */
   const hunterCard = blankEnemy('hunter', {
-    restrictions: [{ cannot: ['discover', 'spend'], what: 'clues', who: 'threatArea' }],
+    restrictions: [{ cannot: ['discover', 'spend'], what: 'clues', of: 'threatArea' }],
   });
   /**
    * Alice (2 clues) and bob (2 clues) in the hall with 3 clues, on alice's turn; the hunter is
@@ -255,7 +255,7 @@ describe('a treachery whose investigator cannot play assets or events (Dissonant
   /** A treachery that forbids the investigator whose threat area holds it to play assets or events. */
   const voicesCard = blankTreachery('voices', {
     restrictions: [
-      { cannot: ['play'], what: 'cards', who: 'threatArea', cards: { types: ['asset', 'event'] } },
+      { cannot: ['play'], what: 'cards', of: 'threatArea', cards: { types: ['asset', 'event'] } },
     ],
   });
   /** Alice and bob in the hall, the voices in alice's threat area. */
@@ -293,7 +293,7 @@ describe('a treachery whose investigator cannot play assets or events (Dissonant
     { cards: 'Firearm cards', filter: { traits: [trait('Firearm')] } },
   ])('leaves alice’s play to the players when a card forbids her $cards', ({ filter }) => {
     const narrower = blankTreachery('voices', {
-      restrictions: [{ cannot: ['play'], what: 'cards', who: 'threatArea', cards: filter }],
+      restrictions: [{ cannot: ['play'], what: 'cards', of: 'threatArea', cards: filter }],
     });
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })

@@ -257,7 +257,7 @@ describe('Queen of Ash setup in the campaign', () => {
 });
 
 describe('Queen of Ash reference card', () => {
-  it('gives the cultist and elder thing modifiers per side and leaves the skull and tablet open', () => {
+  it('prints the cultist and elder thing modifiers per side, the tablet on Hard/Expert, and leaves the rest to the table', () => {
     const { easyStandard, hardExpert } = queenOfAsh.reference;
 
     expect([
@@ -271,7 +271,7 @@ describe('Queen of Ash reference card', () => {
       hardExpert.cultist?.modifier,
       hardExpert.tablet?.modifier,
       hardExpert.elderThing?.modifier,
-    ]).toEqual([undefined, -3, undefined, -5]);
+    ]).toEqual([undefined, -3, -4, -5]);
   });
 });
 
