@@ -1,6 +1,8 @@
 import type { CampaignDefinition, CardDb, ScenarioDefinition } from '@arkham/engine';
 import { brethrenOfAsh } from './brethren_of_ash/campaign';
 import { nightOfTheZealot } from './night_of_the_zealot/campaign';
+import { returnToTheGatheringCards } from './return_to_the_gathering/cards';
+import { returnToTheGathering } from './return_to_the_gathering/scenario';
 import { queenOfAshCards } from './queen_of_ash/cards';
 import { queenOfAsh } from './queen_of_ash/scenario';
 import { smokeAndMirrorsCards } from './smoke_and_mirrors/cards';
@@ -24,6 +26,11 @@ export interface PlayableScenario {
   readonly definition: ScenarioDefinition;
   readonly cards: CardDb;
   readonly textKey: string;
+  /**
+   * The ArkhamDB packs holding the scenario's own cards when they are not its campaign's
+   * (`PlayableCampaign.packCodes`), as a Return to box's; omitted, the campaign's packs hold it.
+   */
+  readonly packCodes?: readonly string[];
 }
 
 /**
@@ -42,6 +49,12 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: theGathering, cards: theGatheringCards, textKey: 'theGathering' },
   { definition: theMidnightMasks, cards: theMidnightMasksCards, textKey: 'theMidnightMasks' },
   { definition: theDevourerBelow, cards: theDevourerBelowCards, textKey: 'theDevourerBelow' },
+  {
+    definition: returnToTheGathering,
+    cards: returnToTheGatheringCards,
+    textKey: 'returnToTheGathering',
+    packCodes: ['rtnotz'],
+  },
   { definition: spreadingFlames, cards: spreadingFlamesCards, textKey: 'spreadingFlames' },
   { definition: smokeAndMirrors, cards: smokeAndMirrorsCards, textKey: 'smokeAndMirrors' },
   { definition: queenOfAsh, cards: queenOfAshCards, textKey: 'queenOfAsh' },
@@ -49,7 +62,12 @@ export const SCENARIOS: readonly PlayableScenario[] = [
 
 /** Every playable campaign, in play order. */
 export const CAMPAIGNS: readonly PlayableCampaign[] = [
-  // The Revised Core Set reprints the Core Set with the same campaign.
-  { definition: nightOfTheZealot, textKey: 'nightOfTheZealot', packCodes: ['core', 'rcore'] },
+  // The Revised Core Set reprints the Core Set with the same campaign; the Return to box adds
+  // scenarios of its own, which need it (`PlayableScenario.packCodes`).
+  {
+    definition: nightOfTheZealot,
+    textKey: 'nightOfTheZealot',
+    packCodes: ['core', 'rcore', 'rtnotz'],
+  },
   { definition: brethrenOfAsh, textKey: 'brethrenOfAsh', packCodes: ['core_2026'] },
 ];

@@ -62,6 +62,7 @@ describe('offeredTargets', () => {
         'the-gathering',
         'the-midnight-masks',
         'the-devourer-below',
+        'return-to-the-gathering',
         'spreading-flames',
         'smoke-and-mirrors',
         'queen-of-ash',
@@ -70,6 +71,15 @@ describe('offeredTargets', () => {
     {
       owned: ['rcore'],
       scenarios: ['the-gathering', 'the-midnight-masks', 'the-devourer-below'],
+    },
+    {
+      owned: ['rcore', 'rtnotz'],
+      scenarios: [
+        'the-gathering',
+        'the-midnight-masks',
+        'the-devourer-below',
+        'return-to-the-gathering',
+      ],
     },
     {
       owned: ['core_2026'],
