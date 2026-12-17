@@ -194,6 +194,7 @@ export function isRestricted(
     activeRestrictions(ctx, state, source).some(
       (restriction) =>
         'of' in restriction &&
+        !('what' in restriction) &&
         restriction.cannot === cannot &&
         namesCard(ctx, state, source, restriction.of, location),
     ),
@@ -274,6 +275,7 @@ export function hostRestrictions(
   return activeRestrictions(ctx, state, attached).filter(
     (restriction): restriction is HostRestriction =>
       'of' in restriction &&
+      !('what' in restriction) &&
       restriction.of === 'host' &&
       !(
         isEnemyCardRestriction(restriction) &&
