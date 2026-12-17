@@ -203,11 +203,6 @@
   font-size: var(--font-size-note);
 }
 
-#notices p,
-#notices ul {
-  margin: 0;
-}
-
 #notices ul {
   padding-inline-start: 0;
   list-style: none;

@@ -215,7 +215,7 @@ button[data-icon][aria-expanded] {
 
 /*
  * A notice (`Notice`, MI.2): a slip of the guide's paper, its kicker in the dialogs' italic over
- * what it says, its actions as outlined pills at its foot. Every screen places its notices.
+ * what it says, its actions as outlined pills beside that. Every screen places its notices.
  */
 aside[data-notice] {
   display: grid;

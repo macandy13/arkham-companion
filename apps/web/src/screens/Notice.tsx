@@ -10,7 +10,7 @@ export interface NoticeAction {
 /**
  * The one look of everything the app tells the players without asking a question (MI.2): a slip
  * of the guide's paper with a kicker naming what kind of notice it is (`kicker`, also its
- * accessible name), what it says (`children`) and its `actions` as outlined pills at its foot.
+ * accessible name), what it says (`children`) and its `actions` as outlined pills beside that.
  * What the game did, the cards drawn, the effects to do by hand, a pick on the map, a refused
  * action and the campaign log's Undo all take it, so a notice reads the same wherever it comes
  * from. Each screen places its notices; the play screen stacks them at the foot of the map.
