@@ -1,0 +1,24 @@
+{
+  "head": "7526135a83be0cb4f1ed8ae851ff70b748dadfbf",
+  "behaviours": [
+    {
+      "texts": [
+        "Your games",
+        "Card data",
+        "One scenario",
+        "Setup",
+        "Health",
+        "Sanity"
+      ],
+      "test": "new_game.spec.ts › start a new game",
+      "tablet": {
+        "before": "before-spotlight-6c9a2c83a0c320942c96-9bcff8435c597ef7e04e-0-18.png",
+        "after": "after-spotlight-6c9a2c83a0c320942c96-9bcff8435c597ef7e04e-0-18.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-6c9a2c83a0c320942c96-b664e4d91a2525c09674-0-2.png",
+        "after": "after-spotlight-phone-6c9a2c83a0c320942c96-b664e4d91a2525c09674-0-2.png"
+      }
+    }
+  ]
+}
