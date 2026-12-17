@@ -1,6 +1,26 @@
 {
-  "head": "dcbcbc6d1cb41bce0e60e899005bd10bd431e4b5",
+  "head": "5bb26e03a40b929e8e291c235e55e3228e2e1f7c",
   "behaviours": [
+    {
+      "texts": [],
+      "test": "play_act.spec.ts › advance the act to a chosen act then reset the act deck",
+      "goldens": 22,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_act.spec.ts_advance-the-act-to-a-chosen-act-then-reset-the-act-deck.png",
+        "after": "after-golden-flow-picture_play_act.spec.ts_advance-the-act-to-a-chosen-act-then-reset-the-act-deck.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_investigators.spec.ts › gain a resource from the counter bubble",
+      "goldens": 7,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_investigators.spec.ts_gain-a-resource-from-the-counter-bubble.png",
+        "after": "after-golden-flow-picture_play_investigators.spec.ts_gain-a-resource-from-the-counter-bubble.png"
+      },
+      "phone": {}
+    },
     {
       "texts": [],
       "test": "new_game.spec.ts › start a campaign and resume it from its log",
@@ -8,26 +28,6 @@
       "tablet": {
         "before": "before-golden-flow-picture_new_game.spec.ts_start-a-campaign-and-resume-it-from-its-log.png",
         "after": "after-golden-flow-picture_new_game.spec.ts_start-a-campaign-and-resume-it-from-its-log.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "play_encounter.spec.ts › hold the agenda with a card as it would advance",
-      "goldens": 4,
-      "tablet": {
-        "before": "before-golden-flow-picture_play_encounter.spec.ts_hold-the-agenda-with-a-card-as-it-would-advance.png",
-        "after": "after-golden-flow-picture_play_encounter.spec.ts_hold-the-agenda-with-a-card-as-it-would-advance.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "play_map.spec.ts › remind of the smoke filled Hallway and remove the reminder",
-      "goldens": 2,
-      "tablet": {
-        "before": "before-golden-flow-picture_play_map.spec.ts_remind-of-the-smoke-filled-Hallway-and-remove-the-reminder.png",
-        "after": "after-golden-flow-picture_play_map.spec.ts_remind-of-the-smoke-filled-Hallway-and-remove-the-reminder.png"
       },
       "phone": {}
     }
