@@ -185,7 +185,7 @@ describe('card effects that discover clues', () => {
     const hunter = instanceId('hunter');
     /** "You cannot discover clues" while engaged with it (The Masked Hunter). */
     const hunterCard = blankEnemy('hunter', {
-      restrictions: [{ cannot: ['discover'], what: 'clues', who: 'threatArea' }],
+      restrictions: [{ cannot: ['discover'], what: 'clues', of: 'threatArea' }],
     });
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })

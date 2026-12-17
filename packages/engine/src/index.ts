@@ -141,10 +141,8 @@ export {
   skillTestSuggestion,
   suggestSkillTest,
   tokenModifier,
-  type SkillModifierRegistry,
   type SkillTestContext,
   type SkillTestInput,
-  type TokenValue,
 } from './skill_modifiers';
 export { enemiesAt, enemiesMatching, type EnemyFilter, enemiesOnTable } from './enemies';
 export { CANCEL_REVELATION_OPTION, encounterDraw, isRevelationDecision } from './handle_encounter';
@@ -317,6 +315,8 @@ export type {
   Ability,
   AbilityChoice,
   AbilityCondition,
+  CountedToken,
+  TokenX,
   DifficultyChange,
   AbilityCommand,
   AbilityEffect,

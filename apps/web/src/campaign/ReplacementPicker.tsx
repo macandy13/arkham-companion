@@ -1,8 +1,9 @@
 import type { CardCatalog, CardCode } from '@arkham/carddata';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { investigatorCode, type InvestigatorCode } from '@arkham/engine';
 import { InvestigatorPicker } from '../picker/InvestigatorPicker';
+import { ModalDialog } from '../screens/ModalDialog';
 
 /**
  * The investigator picker for one killed or insane team member's seat (MC1.6d3), over the setup
@@ -22,17 +23,11 @@ export function ReplacementPicker({
   readonly onCancel: () => void;
 }) {
   const { t } = useTranslation();
-  const dialog = useRef<HTMLDialogElement>(null);
   const [seats, setSeats] = useState<CardCode[]>([]);
   const [chosen] = seats;
 
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
-
   return (
-    <dialog
-      ref={dialog}
+    <ModalDialog
       id="replacement-picker"
       aria-labelledby="replacement-picker-title"
       onCancel={onCancel}
@@ -55,6 +50,6 @@ export function ReplacementPicker({
           </button>
         </footer>
       </form>
-    </dialog>
+    </ModalDialog>
   );
 }

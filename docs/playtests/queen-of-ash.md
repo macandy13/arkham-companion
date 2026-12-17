@@ -62,7 +62,7 @@ The scripted golden game is [`end_to_end.test.ts`](../../packages/scenarios/src/
 **Encounter cards**
 
 - [ ] Putrid Vapors: 1 horror on a failed agility (3) test.
-- [ ] Languor (spelled "Langour" in the app, as on ArkhamDB) goes to the drawer's threat area; its two-action discard counts off two actions. A second copy drawn by the same investigator is discarded.
+- [ ] Languor goes to the drawer's threat area; its two-action discard counts off two actions. A second copy drawn by the same investigator is discarded.
 - [ ] As its holder's turn begins, the app asks what the top card of their deck was; naming a card type puts "cannot play or commit … this round" in the game log, and the round's end lifts it.
 - [ ] Blasphemous Invocation: willpower (3); each point failed places 1 doom on a Cultist enemy without doom, the drawer picking among several; with no such Cultist in play, a fail draws a Cultist enemy from the encounter deck or discard pile.
 - [ ] Ashen Rebirth: willpower (4); a fail deals 2 direct damage or 2 direct horror, whichever the drawer has more of, and asks only on a tie.
