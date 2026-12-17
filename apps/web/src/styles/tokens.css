@@ -368,13 +368,12 @@
   --card-dialog-peek-portrait-title-height: 3.5rem;
   /*
    * On a phone a card dialog's card is a thumbnail on the sheet, left of its title (MI.8): this
-   * wide upright, the landscape one wider, and this far down the sheet, level with the title: under
-   * the handle, or under a lowerable sheet's grab button.
+   * wide upright, the landscape one wider, reaching this far over the sheet's top edge. It stays
+   * narrow enough to end left of the handle, which is centred on the sheet's top.
    */
-  --card-dialog-thumb-width: 4rem;
-  --card-dialog-thumb-landscape-width: 5.5rem;
-  --card-dialog-thumb-top: 1.8125rem;
-  --card-dialog-thumb-top-lowerable: 3.3125rem;
+  --card-dialog-thumb-width: 5.5rem;
+  --card-dialog-thumb-landscape-width: 6.5rem;
+  --card-dialog-thumb-overhang: 1.5rem;
   /*
    * A card dialog lowered out of the board's way (CardDialog `lowerable`): only this much of its
    * page shows along the bottom, its handle, kicker and title.
