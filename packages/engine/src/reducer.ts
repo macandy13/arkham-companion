@@ -1,5 +1,5 @@
 import { isInPlay } from './doom';
-import { withoutModifiersEndingAt, withoutModifiersOf } from './lasting_modifiers';
+import { withoutModifiersEndingAt, withoutModifiersOn } from './lasting_modifiers';
 import { currentUse } from './usage_limits';
 import { takenNow } from './action_costs';
 import { attackPrompt } from './forced_attacks';
@@ -66,7 +66,9 @@ function applyInvestigatorLeft(
   // Their engaged enemies leave them, so the enemy phase attacks still asked of them go too.
   const after = {
     ...applied,
-    meta: withoutRemindersOn(applied.meta, { investigator: investigatorId }),
+    meta: withoutModifiersOn(withoutRemindersOn(applied.meta, { investigator: investigatorId }), {
+      investigatorId,
+    }),
     pending: applied.pending.filter(
       (d) =>
         d.prompt !== attackPrompt('enemyPhase') ||
@@ -132,13 +134,8 @@ export function apply(state: GameState, event: Event): GameState {
         storyRecordedInGame: written.includes(event.key) ? written : [...written, event.key],
       };
     }
-    case 'CardMoved': {
-      const moved = applyCardMoved(state, event);
-      const card = moved.cards[event.cardId];
-      return card === undefined || isInPlay(moved, card)
-        ? moved
-        : { ...moved, meta: withoutModifiersOf(moved.meta, event.cardId) };
-    }
+    case 'CardMoved':
+      return applyCardMoved(state, event);
     case 'SurgeGained':
       return updateCard(state, event.cardId, (card) => ({ ...card, gainedSurge: true }));
     case 'CardActionUsed': {
@@ -389,8 +386,19 @@ function applyDeckShuffled(state: GameState, e: DeckShuffled): GameState {
   };
 }
 
+/**
+ * `state` without the lasting effects on the card `cardId` once it is out of play, its reminders
+ * and its lasting modifiers (RR "Leaves Play"), whichever way it left: moved or defeated.
+ */
+function withoutLastingOnCardOutOfPlay(state: GameState, cardId: InstanceId): GameState {
+  const reminded = withoutRemindersOnCardOutOfPlay(state, cardId);
+  const card = reminded.cards[cardId];
+  if (card === undefined || isInPlay(reminded, card)) return reminded;
+  return { ...reminded, meta: withoutModifiersOn(reminded.meta, { cardId }) };
+}
+
 function applyCardMoved(state: GameState, e: CardMoved): GameState {
-  return withoutRemindersOnCardOutOfPlay(moveCard(state, e.cardId, e.to, e.index), e.cardId);
+  return withoutLastingOnCardOutOfPlay(moveCard(state, e.cardId, e.to, e.index), e.cardId);
 }
 
 /** Moves a card to `to` (position `index`, default the end); unknown cards leave the state as is. */
@@ -449,7 +457,7 @@ function applyEnemyDefeated(state: GameState, e: EnemyDefeated): GameState {
     exhausted: false,
     tokens: {},
   }));
-  return withoutRemindersOnCardOutOfPlay(withoutDecisionsAbout(cleared, e.enemyId), e.enemyId);
+  return withoutLastingOnCardOutOfPlay(withoutDecisionsAbout(cleared, e.enemyId), e.enemyId);
 }
 
 /** Replaces one card with `update(card)`; unknown cards leave the state as is. */

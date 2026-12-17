@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atEndOfTurn,
   atLocation,
+  threatAreaOf,
   blankEnemy,
   blankLocation,
   blankTreachery,
@@ -114,6 +116,60 @@ describe('Modify', () => {
 
     expect(after.meta.lastingModifiers).toBeUndefined();
   });
+
+  it('ends with the ghoul defeated', () => {
+    const { context, state } = aliceWithGhoul.start();
+    const weakened = stateAfter(context, state, ghoulGets(-2, 'round'));
+
+    const after = stateAfter(context, weakened, { type: 'DefeatEnemy', enemyId: ghoul });
+
+    expect(after.meta.lastingModifiers).toBeUndefined();
+  });
+
+  it('stays on the ghoul when the dark ritual whose effect it is leaves play', () => {
+    const { context, state } = aliceWithGhoul.start();
+    const weakened = stateAfter(context, state, ghoulGets(-2, 'round'));
+
+    const after = stateAfter(context, weakened, {
+      type: 'MoveCard',
+      cardId: darkRitual,
+      to: { kind: 'encounterDiscard' },
+    });
+
+    expect(effectiveValue(context, after, requireCard(after.cards, ghoul), 'fight')).toBe(1);
+  });
+
+  it('adds nothing for a ghoul out of play', () => {
+    const { context, state } = aliceWithGhoul.start();
+    const discarded = stateAfter(context, state, {
+      type: 'MoveCard',
+      cardId: ghoul,
+      to: { kind: 'encounterDiscard' },
+    });
+
+    const after = stateAfter(context, discarded, ghoulGets(-2, 'round'));
+
+    expect(after.meta.lastingModifiers).toBeUndefined();
+  });
+
+  it.each<{ how: string; leaves: Command }>([
+    { how: 'is defeated', leaves: { type: 'DefeatInvestigator', investigatorId: alice } },
+    { how: 'resigns', leaves: { type: 'Resign', investigatorId: alice, immediately: true } },
+  ])('ends alice’s +2 willpower as she $how', ({ leaves }) => {
+    const { context, state } = aliceWithGhoul.start();
+    const boosted = stateAfter(context, state, {
+      type: 'Modify',
+      investigatorId: alice,
+      value: 'willpower',
+      by: 2,
+      until: 'round',
+      source: { cardId: darkRitual, window: 'revealed' },
+    });
+
+    const after = stateAfter(context, boosted, leaves);
+
+    expect(after.meta.lastingModifiers).toBeUndefined();
+  });
 });
 
 describe('how long a lasting modifier lasts', () => {
@@ -151,6 +207,52 @@ describe('how long a lasting modifier lasts', () => {
 
     expect(ghoulFight(table)).toBe(3);
   });
+
+  it.each<{ until: Modify['until'] }>([{ until: 'test' }, { until: 'turn' }])(
+    'ends a modifier left over until the $until as the round ends',
+    ({ until }) => {
+      const table = PlayTable.start(aliceWithGhoul);
+      table.nextPhase();
+      table.startTurn(alice);
+      table.endTurn(alice);
+      table.nextPhase();
+      table.play(ghoulGets(-2, until));
+      expect(table.state.meta.lastingModifiers).toHaveLength(1);
+
+      // From the enemy phase, the upkeep phase runs to the end of the round on its own.
+      table.nextPhase();
+
+      expect(table.state.meta.lastingModifiers).toBeUndefined();
+    },
+  );
+});
+
+describe('a modifier until the end of the turn and an ability at the end of the turn', () => {
+  const haunting = instanceId('haunting');
+  /** "Forced – At the end of your turn: Test [willpower] (3)." in alice's threat area. */
+  const hauntingCard = blankTreachery('haunting', {
+    abilities: [atEndOfTurn(skillTest('willpower', 3))],
+  });
+
+  it('tests alice’s willpower 2 without the +2 that lasted until the end of her turn', () => {
+    const table = PlayTable.start(
+      aliceWithGhoul.withCard(haunting, hauntingCard, threatAreaOf(alice)),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.play({
+      type: 'Modify',
+      investigatorId: alice,
+      value: 'willpower',
+      by: 2,
+      until: 'turn',
+      source: { cardId: darkRitual, window: 'revealed' },
+    });
+
+    table.endTurn(alice);
+
+    expect(table.state.pending[0]?.suggestion).toMatchObject({ skill: 2, outcome: 'fail' });
+  });
 });
 
 describe('a modifier for this test', () => {
@@ -183,14 +285,26 @@ describe('a modifier for this test', () => {
 
     expect(skillValues(context, after, requireInvestigator(after, alice)).willpower).toBe(2);
   });
+});
 
-  it('gives a card -2 fight with a card reference', () => {
+describe('modify', () => {
+  it('names a card for a card value', () => {
     expect(modify(thatCard(), 'fight', -2, 'round')).toEqual({
       type: 'Modify',
       cardId: { ref: 'thatCard' },
       value: 'fight',
       by: -2,
       until: 'round',
+    });
+  });
+
+  it('names an investigator for a skill', () => {
+    expect(modify(you(), 'willpower', 2, 'test')).toEqual({
+      type: 'Modify',
+      investigatorId: { ref: 'windowInvestigator' },
+      value: 'willpower',
+      by: 2,
+      until: 'test',
     });
   });
 });

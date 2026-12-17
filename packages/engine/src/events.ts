@@ -740,10 +740,6 @@ export interface TurnStarted {
 }
 
 /**
- * An effect forbids the investigator something until the round ends
- * (`GameMeta.lastingRestrictions`). Produced by `RestrictInvestigator`.
- */
-/**
  * An effect changes a value for a while (`GameMeta.lastingModifiers`) until its duration ends.
  * Produced by `Modify`.
  */
@@ -752,6 +748,10 @@ export interface ModifierAdded {
   modifier: LastingModifier;
 }
 
+/**
+ * An effect forbids the investigator something until the round ends
+ * (`GameMeta.lastingRestrictions`). Produced by `RestrictInvestigator`.
+ */
 export interface InvestigatorRestricted {
   type: 'InvestigatorRestricted';
   investigatorId: InvestigatorId;

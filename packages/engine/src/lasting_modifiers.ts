@@ -96,14 +96,20 @@ export function withoutModifiersEndingAt(meta: GameMeta, point: ModifierDuration
 }
 
 /**
- * `meta` without the lasting modifiers of `cardId`, which left play: an effect on a card ends as
- * it leaves play (RR "Out of Play"), so it doesn't follow the card back.
+ * `meta` without the lasting modifiers on a card that left play or an investigator who left the
+ * game: an effect on them ends as they leave (RR "Leaves Play"), so it doesn't follow a card back.
+ * Those an effect of theirs gave others stay (RR "Lasting Effects").
  */
-export function withoutModifiersOf(meta: GameMeta, cardId: InstanceId): GameMeta {
+export function withoutModifiersOn(
+  meta: GameMeta,
+  on: { cardId: InstanceId } | { investigatorId: InvestigatorId },
+): GameMeta {
   return withLastingModifiers(
     meta,
-    (meta.lastingModifiers ?? []).filter(
-      (modifier) => !('cardId' in modifier) || modifier.cardId !== cardId,
+    (meta.lastingModifiers ?? []).filter((modifier) =>
+      'cardId' in on
+        ? !('cardId' in modifier) || modifier.cardId !== on.cardId
+        : !('investigatorId' in modifier) || modifier.investigatorId !== on.investigatorId,
     ),
   );
 }

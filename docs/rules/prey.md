@@ -4,7 +4,7 @@
 Ties go to the lead investigator.
 "Only" in the prey text makes the enemy ignore everyone else for moving and engaging, though others can still engage it with an action or a card.
 
-- "Highest [combat]" or "Lowest [agility]" compares the investigators' skill values (Ghoul Priest, Young Deep One, Relentless Dark Young). The app reads the skill value now (`skillValues`): the printed skill plus its lasting boost, which the players set for player cards in play (Beat Cop's +1 [combat]), and the modifiers of encounter cards in play ("You get -1 [combat]"), never below 0; a modifier that lasts only one test does not count.
+- "Highest [combat]" or "Lowest [agility]" compares the investigators' skill values (Ghoul Priest, Young Deep One, Relentless Dark Young). The app reads the skill value now (`skillValues`): the printed skill plus its lasting boost, which the players set for player cards in play (Beat Cop's +1 [combat]), and the modifiers of encounter cards in play ("You get -1 [combat]"), the modifiers that effects give for a while (a "for this test" one only while that test runs), never below 0; the icons committed to a test do not count.
   Test: [`packages/engine/src/prey.test.ts › preferredByPrey on counters and skills › "$prey" picks $expected`](../../packages/engine/src/prey.test.ts#L75)
   Test: [`packages/engine/src/prey.test.ts › preferredByPrey on counters and skills › counts a lasting boost: alice, combat 2 boosted by 4, has the highest combat over bob at 5`](../../packages/engine/src/prey.test.ts#L81)
   Test: [`packages/engine/src/prey.test.ts › preferredByPrey on counters and skills › counts a card's skill modifier: bob, combat 5 with -3 from a treachery in his threat area, has the lowest combat`](../../packages/engine/src/prey.test.ts#L99)
