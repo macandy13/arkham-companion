@@ -360,6 +360,7 @@ export type {
   CrossableEntry,
   HandWrittenRecord,
   InvestigatorFate,
+  LogCondition,
   PlayedScenario,
   ScenarioOutcome,
   StoryCondition,

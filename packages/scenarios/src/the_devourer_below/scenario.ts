@@ -77,8 +77,11 @@ const theWoods: AddMapStep = {
 
 /** "Place 1 doom on agenda 1a" for each step of 2 Cultists who got away (1–2: 1, 3–4: 2, 5–6: 3). */
 const doomForCultistsWhoGotAway: readonly SetupStep[] = [1, 3, 5].map((count) => ({
-  kind: 'whenStory',
-  condition: { kind: 'atLeastNames', key: ZEALOT_STORY.cultistsWhoGotAway, count },
+  kind: 'when',
+  condition: {
+    kind: 'story',
+    story: { kind: 'atLeastNames', key: ZEALOT_STORY.cultistsWhoGotAway, count },
+  },
   then: [{ kind: 'placeTokens', target: codes.theArkhamWoods, token: 'doom', amount: 1 }],
 }));
 
@@ -96,11 +99,14 @@ const setAsideCultistsWhoGotAway: readonly SetupStep[] = [
   MIDNIGHT_MASKS_CODES.ruthTurner,
   MIDNIGHT_MASKS_CODES.theMaskedHunter,
 ].map((code) => ({
-  kind: 'whenStory',
+  kind: 'when',
   condition: {
-    kind: 'listsName',
-    key: ZEALOT_STORY.cultistsWhoGotAway,
-    name: cardStats(theMidnightMasksCards, code).name,
+    kind: 'story',
+    story: {
+      kind: 'listsName',
+      key: ZEALOT_STORY.cultistsWhoGotAway,
+      name: cardStats(theMidnightMasksCards, code).name,
+    },
   },
   then: [{ kind: 'setAside', codes: [code] }],
 }));
@@ -167,8 +173,11 @@ export const theDevourerBelow: ScenarioDefinition = {
     ...doomForCultistsWhoGotAway,
     { kind: 'addChaosTokens', tokens: ['elderThing'] },
     {
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: ZEALOT_STORY.ghoulPriestStillAlive, value: true },
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: ZEALOT_STORY.ghoulPriestStillAlive, value: true },
+      },
       then: [{ kind: 'shuffleIntoEncounterDeck', codes: [GATHERING_CODES.ghoulPriest] }],
     },
   ],

@@ -118,8 +118,11 @@ describe('proposeInterlude', () => {
     const proposal = campaign.proposeInterlude(
       { ...afterFirstScenario, investigators: [rolandMember], story },
       interludeOf({
-        kind: 'whenStory',
-        condition: { kind: 'flag', key: 'rescuedTheProfessor', value: true },
+        kind: 'when',
+        condition: {
+          kind: 'story',
+          story: { kind: 'flag', key: 'rescuedTheProfessor', value: true },
+        },
         then: [{ kind: 'awardXp', to: 'each', amount: 3 }],
         otherwise: [{ kind: 'awardXp', to: 'each', amount: 1 }],
       }),
@@ -133,6 +136,41 @@ describe('proposeInterlude', () => {
       ],
     });
   });
+
+  it.each([
+    {
+      team: 'Roland and Daisy alive',
+      investigators: [rolandMember, daisyMember],
+      xp: [
+        { type: 'AwardXp', code: rolandMember.code, amount: 3 },
+        { type: 'AwardXp', code: daisyMember.code, amount: 3 },
+      ],
+    },
+    {
+      team: 'Daisy killed',
+      investigators: [rolandMember, { ...daisyMember, fate: 'killed' as const }],
+      xp: [{ type: 'AwardXp', code: rolandMember.code, amount: 1 }],
+    },
+  ])(
+    'counts only the living team for "2 or more investigators": $team',
+    ({ investigators, xp }) => {
+      const proposal = campaign.proposeInterlude(
+        { ...afterFirstScenario, investigators },
+        interludeOf({
+          kind: 'when',
+          condition: { kind: 'players', atLeast: 2 },
+          then: [{ kind: 'awardXp', to: 'each', amount: 3 }],
+          otherwise: [{ kind: 'awardXp', to: 'each', amount: 1 }],
+        }),
+        [],
+      );
+
+      expect(proposal).toEqual({
+        kind: 'changes',
+        changes: xp.map((command) => ({ kind: 'command', command })),
+      });
+    },
+  );
 
   describe('a decision of the players, with a second one behind its first option', () => {
     const decision = interludeOf({
@@ -215,8 +253,8 @@ describe('proposeInterlude', () => {
 
   it('refuses a story condition that asks a record of another kind than the log holds', () => {
     const asksAFlag = interludeOf({
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: 'cultistsWhoGotAway', value: true },
+      kind: 'when',
+      condition: { kind: 'story', story: { kind: 'flag', key: 'cultistsWhoGotAway', value: true } },
       then: [],
     });
     const holdsAList = {

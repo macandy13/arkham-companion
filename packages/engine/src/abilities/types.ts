@@ -19,6 +19,7 @@ import type {
   TokenKind,
 } from '../state';
 import type { Zone } from '../zone';
+import type { LogCondition } from '../campaign/campaign_log';
 
 /**
  * The moment a card ability fires (architecture "Triggers and card effects"): the event it waits
@@ -609,7 +610,13 @@ export type AbilityCondition =
   /** At least one of `conditions` holds. */
   | { kind: 'anyOf'; conditions: readonly AbilityCondition[] }
   /** `condition` does not hold. */
-  | { kind: 'not'; condition: AbilityCondition };
+  | { kind: 'not'; condition: AbilityCondition }
+  /**
+   * What the campaign log or the team's size answers, as setup and interludes ask it ("if the
+   * Ghoul Priest is still alive"); a standalone game answers as an empty log, and `players`
+   * counts the investigators the game started with.
+   */
+  | LogCondition;
 
 /**
  * A number on the table a `valueOf` condition reads:

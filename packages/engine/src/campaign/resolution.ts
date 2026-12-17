@@ -100,8 +100,9 @@ export type ResolutionStep =
    */
   | { readonly kind: 'byHand'; readonly textKey: string }
   /**
-   * `then` when `condition` holds on the ended game's table, else `otherwise`; read outside any
-   * timing window, so it names cards by where they are (`eachInZone`, `eachInPlay`, `onlyCopy`).
+   * `then` when `condition` holds on the ended game's table or in its copy of the campaign log
+   * (`story`), else `otherwise`, like setup's `WhenStep`; read outside any timing window, so it
+   * names cards by where they are (`eachInZone`, `eachInPlay`, `onlyCopy`).
    */
   | {
       readonly kind: 'when';

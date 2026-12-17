@@ -803,6 +803,54 @@ describe('proposeResolution with steps that read the game', () => {
     },
   );
 
+  it.each([
+    [
+      'the log says the house still stands',
+      { kind: 'story', story: { kind: 'flag', key: 'houseStillStanding', value: true } },
+      true,
+    ],
+    [
+      'the log names 1 cultist who got away',
+      { kind: 'story', story: { kind: 'atLeastNames', key: 'cultistsWhoGotAway', count: 1 } },
+      false,
+    ],
+    ['2 or more investigators play', { kind: 'players', atLeast: 2 }, true],
+    ['3 or more investigators play', { kind: 'players', atLeast: 3 }, false],
+  ] satisfies [string, AbilityCondition, boolean][])(
+    'reads the campaign log and the team: takes the "then" steps only when %s',
+    (_, condition, holds) => {
+      const houseStanding = makeCampaignLog({
+        investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
+        story: { houseStillStanding: { kind: 'flag', value: true } },
+      });
+      const { context, state } = table.withCampaign(houseStanding).start();
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, state, endWith(r1)),
+        {
+          byId: { [r1]: [{ kind: 'when', condition, then: [flagGhoulPriestDead] }] },
+          none: [],
+        },
+      );
+
+      expect(proposal).toEqual(
+        holds
+          ? [
+              {
+                kind: 'command',
+                command: {
+                  type: 'RecordStory',
+                  key: 'ghoulPriestStillAlive',
+                  value: { kind: 'flag', value: false },
+                },
+              },
+            ]
+          : [],
+      );
+    },
+  );
+
   it('finds no candidate for a picked reference, which only a window picks from', () => {
     const { context, state } = masksTable
       .withLocation(instanceId('cellar'), blankLocation('cellar'), { revealed: true, clues: 2 })

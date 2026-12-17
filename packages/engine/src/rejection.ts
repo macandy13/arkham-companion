@@ -42,7 +42,7 @@ export type Rejection =
       investigatorCode: InvestigatorCode;
       fate: Exclude<InvestigatorFate, 'alive'>;
     }
-  /** A setup step asks about story record `key` as a `condition`, but the log holds another kind of record there. */
+  /** A setup step or a condition on the table asks about story record `key` as a `condition`, but the log holds another kind of record there. */
   | { code: 'storyConditionMismatch'; key: string; condition: StoryCondition['kind'] }
   /** A campaign setup leaves a member of the log's team without a seat. */
   | { code: 'campaignMemberNotSeated'; investigatorCode: InvestigatorCode }
@@ -371,7 +371,7 @@ function describe(r: Rejection): string {
     case 'investigatorNeedsReplacement':
       return `investigator ${r.investigatorCode} is ${r.fate} and must be replaced first`;
     case 'storyConditionMismatch':
-      return `setup asks story record ${r.key} as a ${r.condition}, but the log holds another kind`;
+      return `a condition asks story record ${r.key} as a ${r.condition}, but the log holds another kind`;
     case 'campaignMemberNotSeated':
       return `investigator ${r.investigatorCode} of the campaign's team has no seat`;
     case 'unknownMap':

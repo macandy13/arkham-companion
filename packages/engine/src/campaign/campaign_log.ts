@@ -10,6 +10,7 @@ import {
   type ResolutionId,
   type ScenarioId,
 } from '../ids';
+import { CommandRejected } from '../rejection';
 import type { ChaosToken, Difficulty } from '../state';
 
 /**
@@ -66,7 +67,7 @@ export interface CrossableEntry {
 /**
  * The value of a story record in the campaign log ("The investigators
  * burned the house", "cultists who got away"). Typed instead of a loose
- * `unknown`, so setup steps (`whenStory`) and resolutions (M1C.3/M1C.4) can read it
+ * `unknown`, so setup steps (`when`) and resolutions (M1C.3/M1C.4) can read it
  * safely and the UI knows how to show it.
  */
 export type StoryValue =
@@ -81,7 +82,7 @@ export type StoryValue =
 
 /**
  * A question about the story records of the campaign log, asked by a
- * scenario's setup (`WhenStoryStep`), e.g. "if the Ghoul Priest is still
+ * `LogCondition` (`story`), e.g. "if the Ghoul Priest is still
  * alive". A record never written answers as if empty: a flag reads false and
  * a list has no names, which is also how a standalone game (no log) answers.
  */
@@ -92,6 +93,17 @@ export type StoryCondition =
   | { readonly kind: 'atLeastNames'; readonly key: string; readonly count: number }
   /** The list record `key` holds `name`, not crossed out ("if Ruth Turner got away"). */
   | { readonly kind: 'listsName'; readonly key: string; readonly name: string };
+
+/**
+ * A condition answered by the campaign log and the team's size alone, so setup and interludes,
+ * which have no table to look at, can ask it, and so can a resolution or an ability, whose
+ * `AbilityCondition` includes it:
+ * - `story`: the log's story answers `story` with yes (`storyHolds`);
+ * - `players`: at least `atLeast` investigators play ("if there are 3 or more investigators").
+ */
+export type LogCondition =
+  | { readonly kind: 'story'; readonly story: StoryCondition }
+  | { readonly kind: 'players'; readonly atLeast: number };
 
 /**
  * How the whole campaign ended, as its last resolution says: "The investigators win!", "The
@@ -317,6 +329,45 @@ export function storyHolds(
     default:
       return assertNever(condition);
   }
+}
+
+/**
+ * Whether `condition` holds for a team of `playerCount` investigators whose log has `story`.
+ * `undefined` like `storyHolds` when a story record has another kind than the condition asks
+ * about, which the caller rejects as `storyConditionMismatch`.
+ */
+export function logConditionHolds(
+  story: CampaignLog['story'],
+  playerCount: number,
+  condition: LogCondition,
+): boolean | undefined {
+  switch (condition.kind) {
+    case 'story':
+      return storyHolds(story, condition.story);
+    case 'players':
+      return playerCount >= condition.atLeast;
+    default:
+      return assertNever(condition);
+  }
+}
+
+/**
+ * `logConditionHolds` for a game's setup or table: throws the game's `CommandRejected`
+ * (`storyConditionMismatch`) where that answers `undefined`, a mistake in the scenario's data.
+ */
+export function logConditionAnswer(
+  story: CampaignLog['story'],
+  playerCount: number,
+  condition: LogCondition,
+): boolean {
+  const holds = logConditionHolds(story, playerCount, condition);
+  if (holds === undefined && condition.kind === 'story')
+    throw new CommandRejected({
+      code: 'storyConditionMismatch',
+      key: condition.story.key,
+      condition: condition.story.kind,
+    });
+  return holds === true;
 }
 
 /** The names a list record holds that are not crossed out; `undefined` for a record that is no list. */
