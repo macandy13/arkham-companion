@@ -255,10 +255,24 @@ export class IndexedDbStore implements GameStore {
       rows.map(async (row) =>
         hasCurrentProgress(row)
           ? toSummary(row, row.progress)
-          : (await this.loadGame(row.gameId))?.summary,
+          : (await this.readable(row.gameId, () => this.loadGame(row.gameId)))?.summary,
       ),
     );
     return listed.flatMap((summary) => (summary ? [summary] : []));
+  }
+
+  /**
+   * What `load` reads, or `undefined` with a warning when its log can't be replayed: one saved
+   * by a newer build of the app (the PR previews share the live app's storage) or by an older
+   * save format, which must not keep the other games and campaigns from their list.
+   */
+  private async readable<T>(id: string, load: () => Promise<T>): Promise<T | undefined> {
+    try {
+      return await load();
+    } catch (error) {
+      console.warn(`Leaving out ${id}, whose log this app cannot replay.`, error);
+      return undefined;
+    }
   }
 
   async renameGame(gameId: GameId, title: string): Promise<void> {
@@ -436,7 +450,9 @@ export class IndexedDbStore implements GameStore {
 
   async listCampaigns(): Promise<CampaignSummary[]> {
     const rows = await this.db.campaigns.orderBy('updatedAt').reverse().toArray();
-    const loaded = await Promise.all(rows.map((row) => this.loadCampaign(row.campaignId)));
+    const loaded = await Promise.all(
+      rows.map((row) => this.readable(row.campaignId, () => this.loadCampaign(row.campaignId))),
+    );
     return loaded.flatMap((loadedCampaign) => (loadedCampaign ? [loadedCampaign.summary] : []));
   }
 
