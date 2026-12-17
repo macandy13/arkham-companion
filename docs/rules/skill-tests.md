@@ -4,7 +4,7 @@
 Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood](cards/children-of-blood.md).
 
 1. Determine the skill (willpower, intellect, combat or agility). Difficulty is the fight value, shroud, evade value, or the number in parentheses on the card, each with its active modifiers (Obscuring Fog's +2 shroud).
-   Test: [`packages/engine/src/skill_modifiers.test.ts › suggestions on skill test decisions › raises Fight with the enemy's fight value as the difficulty`](../../packages/engine/src/skill_modifiers.test.ts#L574)
+   Test: [`packages/engine/src/skill_modifiers.test.ts › suggestions on skill test decisions › raises Fight with the enemy's fight value as the difficulty`](../../packages/engine/src/skill_modifiers.test.ts#L595)
    Test: [`packages/engine/src/skill_tests.test.ts › Investigate at a location with attachments › names each attachment in the trace of the difficulty`](../../packages/engine/src/skill_tests.test.ts#L363)
 2. Commit cards: the tester commits any number, and each other investigator at the same location commits up to one. Each matching or wild icon gives +1.
 3. Reveal a chaos token.
@@ -19,6 +19,8 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
        Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › reads "$effect" on the table: $value`](../../packages/engine/src/skill_modifiers.test.ts#L522)
      - a token that says "Reveal another token" makes the tester reveal one more, like a bless, always or while its condition holds as it comes out ("If there are no [[Cultist]] enemies in play"); one with no printed number counts as 0 (our reading: no number means no modifier), so the tokens it brings out decide the test;
        Test: [`packages/engine/src/draw_tokens.test.ts › a draw with a symbol token that says "Reveal another token" › draws $drawn from two cultists and a −1 while $revealing reveal another`](../../packages/engine/src/draw_tokens.test.ts#L58)
+       Test: [`packages/engine/src/draw_tokens.test.ts › a draw with a symbol token that says "Reveal another token" › goes on from a drawn cultist that reveals another, and then is finished`](../../packages/engine/src/draw_tokens.test.ts#L64)
+       Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › counts a cultist that says "Reveal another token" and prints no number as 0, with the -1 after it`](../../packages/engine/src/skill_modifiers.test.ts#L539)
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Gathering reference card › makes alice reveal another token after $revealing on $difficulty`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L103)
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Midnight Masks reference card › makes alice reveal another token after $revealing on hard $cultists`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L164)
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Devourer Below reference card › makes alice reveal another token after $revealing on $difficulty with an Ancient One $ancientOne`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L213)

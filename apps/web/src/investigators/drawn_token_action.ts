@@ -28,7 +28,7 @@ export function applyTokenAction(
   action: DrawnTokenAction,
   bag: readonly ChaosToken[],
   random: () => number,
-  revealing: readonly ChaosToken[] = [],
+  revealing: readonly ChaosToken[],
 ): TestDraw {
   switch (action.kind) {
     case 'ignore':

@@ -536,6 +536,27 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
     });
   });
 
+  it('counts a cultist that says "Reveal another token" and prints no number as 0, with the -1 after it', () => {
+    const reference: ScenarioReference = {
+      easyStandard: { cultist: { effectKey: 'test.cultist', revealsAnother: {} } },
+      hardExpert: {},
+    };
+    const { context, state } = table.withReferenceCard(reference).start();
+
+    const suggestion = skillTestSuggestion(context, state, investigateStudy, {
+      tokens: ['cultist', '-1'],
+    });
+
+    expect(suggestion.unknownTokens).toEqual([]);
+    expect(suggestion.skill).toBe(3);
+    expect(suggestion.trace).toContainEqual({
+      target: 'skill',
+      source: { kind: 'chaosToken', token: 'cultist', effectKey: 'test.cultist' },
+      change: 0,
+      total: 4,
+    });
+  });
+
   it('counts none as a plain 0, not -0', () => {
     const reference: ScenarioReference = {
       easyStandard: {
