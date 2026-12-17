@@ -14,6 +14,8 @@ import {
   requireInvestigator,
   threatAreaOf,
   resolveValue,
+  skillValues,
+  withModifiedLimits,
   type CardStats,
   type Command,
 } from '@arkham/engine';
@@ -376,6 +378,43 @@ describe('The Devourer Below card abilities', () => {
       ]);
 
       expect(state.cards[dreams]?.zone).toEqual(threatAreaOf(alice));
+    });
+
+    it('gives alice -1 willpower and -1 sanity while in her threat area', () => {
+      const { context, state } = newGame()
+        .withLocation(mainPath, cardOf('01149'), { revealed: true })
+        .withInvestigator(alice, {
+          locationId: mainPath,
+          skills: { willpower: 3, intellect: 3, combat: 3, agility: 3 },
+          sanity: { max: 5, horror: 0 },
+        })
+        .withCard(dreams, cardOf('01182'), threatAreaOf(alice))
+        .start();
+
+      const investigator = requireInvestigator(state, alice);
+
+      expect(skillValues(context, state, investigator).willpower).toBe(2);
+      expect(withModifiedLimits(context, state, investigator).sanity.max).toBe(4);
+    });
+
+    it('defeats alice with sanity 5 by her 4th horror', () => {
+      const { context, state } = newGame()
+        .withLocation(mainPath, cardOf('01149'), { revealed: true })
+        .withInvestigator(alice, { locationId: mainPath, sanity: { max: 5, horror: 3 } })
+        .withCard(dreams, cardOf('01182'), threatAreaOf(alice))
+        .start();
+
+      const after = stateAfter(context, state, {
+        type: 'AdjustInvestigator',
+        investigatorId: alice,
+        stat: 'horror',
+        delta: 1,
+      });
+
+      expect(requireInvestigator(after, alice)).toMatchObject({
+        status: 'defeated',
+        defeat: { cause: 'horror' },
+      });
     });
 
     it.each([

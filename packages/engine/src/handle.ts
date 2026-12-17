@@ -17,7 +17,7 @@ import {
   surgeDraw,
 } from './handle_encounter';
 import { completeAdvance } from './handle_scenario';
-import { newLeadInvestigatorEvents } from './elimination';
+import { limitDefeatEvents, newLeadInvestigatorEvents } from './elimination';
 import { exhaustAfterAttack, nextStepPlan } from './phases';
 import { apply } from './reducer';
 import { handleSpendActions } from './turns';
@@ -457,8 +457,19 @@ function resolveAtOnce(
 /** Emits `events` and returns the follow-ups their forced effects trigger. */
 function emitWithEffects(resolution: Resolution, events: readonly Event[]): Step[] {
   const before = resolution.state;
+  const emitted = emitWithLimitDefeats(resolution, events);
+  return triggeredSteps(resolution.ctx, before, emitted);
+}
+
+/**
+ * `events`, then the defeats they cause by changing an investigator's health or sanity
+ * (`limitDefeatEvents`), as defeat is checked constantly; returns both, for their triggers.
+ */
+function emitWithLimitDefeats(resolution: Resolution, events: readonly Event[]): Event[] {
   emit(resolution, events);
-  return triggeredSteps(resolution.ctx, before, events);
+  const defeats = limitDefeatEvents(resolution.ctx, resolution.state);
+  emit(resolution, defeats);
+  return [...events, ...defeats];
 }
 
 /** Continuation steps of a follow-up belong to it, so a rejection names it. */
@@ -481,10 +492,10 @@ function resolvePhaseStep(resolution: Resolution, budget: TriggerBudget): Step[]
   const [step] = resolution.state.meta.steps;
   if (step) resolution.cause = { kind: 'rule', step: step.id };
   const before = resolution.state;
-  emit(resolution, plan.events);
+  const emitted = emitWithLimitDefeats(resolution, plan.events);
   return [
     ...plan.commands.map(followUpStep),
-    ...triggeredSteps(resolution.ctx, before, plan.events),
+    ...triggeredSteps(resolution.ctx, before, emitted),
     { kind: 'phaseStep' },
   ];
 }

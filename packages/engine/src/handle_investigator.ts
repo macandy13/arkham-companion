@@ -37,6 +37,7 @@ import {
   statValue,
   withStatDelta,
 } from './investigators';
+import { withModifiedLimits } from './modifiers';
 import { investigatorMoveEvents } from './investigator_moves';
 import { enemyOf, isEnemyOnTable, locationOf } from './enemies';
 import { moveCardEvent } from './placement';
@@ -254,7 +255,9 @@ export function handleAdjustInvestigator(
     stat: cmd.stat,
     delta: cmd.delta,
   };
-  const cause = defeatCause(withStatDelta(investigator, cmd.stat, cmd.delta));
+  const cause = defeatCause(
+    withModifiedLimits(ctx, state, withStatDelta(investigator, cmd.stat, cmd.delta)),
+  );
   if (cause === undefined) return [changed];
   return [
     changed,

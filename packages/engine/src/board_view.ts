@@ -26,6 +26,7 @@ import {
   isLocationCost,
   modifiersOn,
   skillValues,
+  withModifiedLimits,
   type CardValue,
   type LocationAction,
 } from './modifiers';
@@ -197,10 +198,10 @@ export interface InvestigatorView {
   at?: CardName;
   clues: number;
   resources: number;
-  /** The printed health, which `damage` counts down from. */
+  /** The health `damage` counts down from: the printed one, changed by the cards in play (`withModifiedLimits`). */
   health: number;
   damage: number;
-  /** The printed sanity, which `horror` counts down from. */
+  /** The sanity `horror` counts down from: the printed one, changed by the cards in play (Dreams of R'lyeh). */
   sanity: number;
   horror: number;
   /** Doom on their player cards (`Investigator.doomOnPlayerCards`). */
@@ -1574,11 +1575,13 @@ function hostChangesOf(
           return isLocationCost(modifier)
             ? [{ kind: 'actionCost', actions: modifier.actions, by: modifier.by }]
             : [];
-        // A skill modifier names investigators, never the card it is attached to.
+        // A skill or limit modifier names investigators, never the card it is attached to.
         case 'willpower':
         case 'intellect':
         case 'combat':
         case 'agility':
+        case 'health':
+        case 'sanity':
           return [];
         default:
           return assertNever(modifier);
@@ -1651,6 +1654,7 @@ function freshInvestigatorView(
   investigator: Investigator,
 ): InvestigatorView {
   const at = nameOfId(ctx, state, investigator.locationId);
+  const limits = withModifiedLimits(ctx, state, investigator);
   return {
     id: investigator.id,
     code: investigator.code,
@@ -1659,9 +1663,9 @@ function freshInvestigatorView(
     ...(at === undefined ? {} : { at }),
     clues: investigator.clues,
     resources: investigator.resources,
-    health: investigator.health.max,
+    health: limits.health.max,
     damage: investigator.health.damage,
-    sanity: investigator.sanity.max,
+    sanity: limits.sanity.max,
     horror: investigator.sanity.horror,
     ...(investigator.doomOnPlayerCards > 0 ? { doom: investigator.doomOnPlayerCards } : {}),
     skills: investigator.skills,
