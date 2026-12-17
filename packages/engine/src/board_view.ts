@@ -567,7 +567,11 @@ export type ActAdvance =
  */
 export interface DecisionView extends ChoiceView {
   kind: Decision['kind'];
-  /** The printed name of the card the decision is about (`Decision.subject`). */
+  /**
+   * The printed name of the card the decision is about (`Decision.subject`), else of the encounter
+   * card whose revelation asks it, the same card as `card`: a question a revelation asks ("which
+   * skill do you test?") names the card that asks it.
+   */
   about?: CardName;
   /**
    * The card the dialog shows beside its question: the card the decision is about, else the
@@ -1894,9 +1898,9 @@ function actAdvance(
 }
 
 function decisionView(ctx: EngineContext, state: GameState, decision: Decision): DecisionView {
-  const about = nameOfId(ctx, state, decision.subject);
   const [resolving] = cardsInZone(state, resolvingZone);
   const cardId = decision.subject ?? resolving;
+  const about = nameOfId(ctx, state, cardId);
   const card =
     cardId === undefined ? undefined : cardFaceOf(ctx, state, requireCard(state.cards, cardId));
   const waiting = waitingCards(ctx, state, decision);
