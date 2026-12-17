@@ -42,7 +42,9 @@ describe('i18n resources', () => {
       path.split('.').reduce<unknown>((at, key) => (at as Record<string, unknown>)[key], app),
     );
     const nested = strings.flatMap((text) =>
-      [...String(text).matchAll(/\$t\(terms\.(\w+)\)/g)].map((match) => match[1] ?? match[0]),
+      [...String(text).matchAll(/\$t\(terms\.(?<term>\w+)\)/g)].flatMap((match) =>
+        match.groups?.term === undefined ? [] : [match.groups.term],
+      ),
     );
     const terms = Object.keys(app.terms).map((term) => term.replace(/_(one|other)$/, ''));
     expect(nested.filter((term) => !terms.includes(term))).toEqual([]);
