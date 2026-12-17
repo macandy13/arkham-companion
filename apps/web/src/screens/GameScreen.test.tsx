@@ -713,15 +713,15 @@ describe('GameScreen header', () => {
     const dialog = await screen.findByRole('alertdialog', {
       name: 'End the scenario with which resolution?',
     });
-    const picks = within(dialog).getAllByRole('radio');
+    expect(
+      ['Resolution 1', 'Resolution 2', 'Resolution 3'].map((name) =>
+        within(dialog).getByRole('radio', { name }),
+      ),
+    ).toEqual(within(dialog).getAllByRole('radio'));
+
     fireEvent.click(within(dialog).getByRole('radio', { name: 'Resolution 2' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'End the scenario' }));
 
-    expect(picks.map((radio) => radio.parentElement?.textContent)).toEqual([
-      'Resolution 1',
-      'Resolution 2',
-      'Resolution 3',
-    ]);
     await waitFor(() => expect(store.getState().current?.state.meta.resolution).toBe('R2'));
   });
 
