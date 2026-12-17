@@ -1,5 +1,10 @@
 import {
   GRID_CELLS_PER_CARD,
+  afterAttacking,
+  afterTest,
+  searchAndDraw,
+  shuffleEncounterDeck,
+  skillTest,
   cardCode,
   cardDbWith,
   discardAtRandom,
@@ -102,6 +107,9 @@ function putSetAsideIntoPlay(locations: readonly CardCode[], at: GridCell): Abil
   }));
 }
 
+/** Swarm of Rats, of the Core Set's Rats set, which the Ghoul Pits draw. */
+const swarmOfRats = cardCode('01159');
+
 /** The investigator Mysterious Gateway moves into the Hole in the Wall, its only one then. */
 const inTheHallway = eachInvestigator({ at: onlyCopy(codes.hallway) });
 
@@ -111,11 +119,10 @@ const inTheHallway = eachInvestigator({ at: onlyCopy(codes.hallway) });
  * what the game needs to run its acts and the house; no card text, JSON or images. Treacheries
  * whose text the game doesn't run are played by hand (`byHand`).
  *
- * Left to the players for now (MC1.10a3): the location abilities (the Study's action and its
- * spawn at a location not in play, the Guest Hall's ban on draw actions, the Bedroom's and the
- * Bathroom's failed-test penalties, the Field of Graves' and the Ghoul Pits' tests as they are
- * entered), Grave-Eater's discard after it attacks and the Acolyte of Umôrdhoth's "cannot be
- * evaded" while its investigator has no cards in hand.
+ * Left to the players for now (#1878): the Study's action and its spawn at a location not in
+ * play, the Guest Hall's ban on draw actions, the Bathroom's lost actions after a symbol token,
+ * and the Acolyte of Umôrdhoth's "cannot be evaded" while its investigator has no cards in hand
+ * (the app doesn't know the hands).
  */
 export const returnToTheGatheringCardDefs: readonly CardStats[] = [
   build.act({
@@ -173,6 +180,7 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
     connectsTo: ['t'],
     shroud: 2,
     cluesPerInvestigator: 1,
+    abilities: [afterTest('investigate', 'fail', discardAtRandom(1))],
   }),
   build.location({
     code: codes.bathroom,
@@ -216,6 +224,13 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
     shroud: 2,
     cluesPerInvestigator: 1,
     victory: 1,
+    abilities: [
+      whenRevealed(
+        skillTest('willpower', 4, {
+          onFail: [forEachPoint(discardAtRandom(1, eachInvestigator()))],
+        }),
+      ),
+    ],
   }),
   build.location({
     code: codes.cellar,
@@ -235,6 +250,13 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
     shroud: 4,
     cluesPerInvestigator: 1,
     victory: 1,
+    abilities: [
+      whenRevealed(
+        skillTest('agility', 3, {
+          onFail: [forEachPoint(searchAndDraw({ code: swarmOfRats })), shuffleEncounterDeck()],
+        }),
+      ),
+    ],
   }),
   build.enemy({
     code: '50022',
@@ -278,6 +300,7 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
     damage: 1,
     horror: 1,
     quantity: 3,
+    abilities: [afterAttacking(discardAtRandom(1))],
   }),
   build.enemy({
     code: '50039',

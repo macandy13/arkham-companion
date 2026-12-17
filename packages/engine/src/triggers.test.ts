@@ -291,7 +291,7 @@ describe('trigger bus', () => {
       expect(state.cards[instanceId('second_agenda')]?.tokens.doom).toBeUndefined();
     });
 
-    it('resolves them within the move that revealed the location, naming no investigator', () => {
+    it('resolves them within the move that revealed the location, naming the investigator who entered', () => {
       const { context, state: started } = revealTable.start();
 
       const { state } = execute(context, started, {
@@ -301,7 +301,7 @@ describe('trigger bus', () => {
       });
 
       expect(state.cards[instanceId('dooming_agenda')]?.tokens.doom).toBe(1);
-      expect(tokensOf(state, alice).horror).toBe(0);
+      expect(tokensOf(state, alice).horror).toBe(1);
       expect(checkInvariants(state)).toEqual([]);
     });
 
