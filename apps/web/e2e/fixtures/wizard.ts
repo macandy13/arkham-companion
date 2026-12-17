@@ -33,8 +33,9 @@ export async function seatQuickGame(page: Page, investigators: readonly string[]
 
 /**
  * Starts a campaign from the `/new` landing page with the wizard's defaults (Night of the Zealot,
- * Standard) and `investigator` of the invented catalog alone, and ends on its first game's route. Flows that only need "a
- * started campaign" use it; the campaign wizard's own journey is spelled out in `new_game.spec.ts`.
+ * Standard) and `investigator` of the invented catalog alone, and ends on its first game's route.
+ * Flows that only need "a started campaign" use it; the campaign wizard's own journey is spelled
+ * out in `new_game.spec.ts`.
  */
 export async function startCampaign(page: Page, investigator: string): Promise<void> {
   await page.goto('/#/new');
