@@ -49,7 +49,8 @@ import { type Command, type DeckNumber, type DeckRef, type StageDeck } from './c
 import { agendaThreshold, doomInPlay, doomTowards, hasActiveAbilities, isInPlay } from './doom';
 import { changesGameState, handle } from './handle';
 import { advanceTargets, resetTargets } from './handle_scenario';
-import { enemyHealth, isEngagedWith } from './enemies';
+import { isInvestigatorScope } from './scopes';
+import { enemyAttackValues, enemyHealth, isEngagedWith } from './enemies';
 import type { Keyword } from './keywords';
 import { attackPrompt } from './forced_attacks';
 import { formatBoard } from './format_board';
@@ -249,7 +250,10 @@ export interface EnemyView {
   /** The printed name of the location it is at. */
   at?: CardName;
   engagedWith?: InvestigatorId;
-  /** Its health for this game's player count (`enemyHealth`); left out when it prints none. */
+  /**
+   * Its health for this game's player count, modifiers included (`enemyHealth`); left out when it
+   * prints none.
+   */
   health?: number;
   damage?: number;
   /** The doom on it (Cult of Umôrdhoth cultists gain doom), left out while there is none. */
@@ -1283,21 +1287,21 @@ export class BoardView {
   }
 
   /**
-   * What the card of the enemy with id `enemy` prints, for its details: fight and evade as they
-   * are now (constant abilities included, `effectiveValue`), the damage and horror of its attack,
+   * What the card of the enemy with id `enemy` prints, for its details: fight, evade and the
+   * damage and horror of its attack as they are now (modifiers included, `effectiveValue`),
    * its traits, keywords (gained ones included, `cardKeywords`) and victory points, and its picture. Kept apart from `EnemyView`, which every board read lists, since only the details
    * window needs them.
    */
   enemyStats(enemy: InstanceId): EnemyStatsView {
     const card = requireCard(this.state.cards, enemy);
     const stats = cardStats(this.ctx.cards, card.code);
-    const { damage = 0, horror = 0, imageSrc, encounterCode, victory } = stats;
+    const { imageSrc, encounterCode, victory } = stats;
     return {
       ...(imageSrc === undefined ? {} : { image: imageSrc }),
       ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),
       fight: effectiveValue(this.ctx, this.state, card, 'fight'),
       evade: effectiveValue(this.ctx, this.state, card, 'evade'),
-      attack: { damage, horror },
+      attack: enemyAttackValues(this.ctx, this.state, card),
       traits: traitsOf(this.ctx, this.state, card),
       keywords: cardKeywords(this.ctx, this.state, card),
       ...(victory === undefined ? {} : { victory }),
@@ -1564,13 +1568,20 @@ function hostChangesOf(
       : { kind: 'cannot', cannot: restriction.cannot },
   );
   const changes = modifiersOn(ctx, state, { kind: 'card', card: host }).flatMap(
-    ({ source, modifier }): HostChange[] => {
+    ({ source, modifier, by }): HostChange[] => {
       if (source.id !== card.id) return [];
       switch (modifier.value) {
         case 'shroud':
         case 'fight':
         case 'evade':
-          return [{ kind: 'value', value: modifier.value, by: modifier.by }];
+        case 'damage':
+        case 'horror':
+        case 'doomThreshold':
+          return [{ kind: 'value', value: modifier.value, by }];
+        case 'health':
+          return isInvestigatorScope(modifier.of)
+            ? []
+            : [{ kind: 'value', value: modifier.value, by }];
         case 'actionCost':
           return isLocationCost(modifier)
             ? [{ kind: 'actionCost', actions: modifier.actions, by: modifier.by }]
@@ -1580,7 +1591,6 @@ function hostChangesOf(
         case 'intellect':
         case 'combat':
         case 'agility':
-        case 'health':
         case 'sanity':
           return [];
         default:
@@ -1702,7 +1712,7 @@ function mapEnemyView(ctx: EngineContext, state: GameState, enemy: CardInstance)
 
 function enemyView(ctx: EngineContext, state: GameState, enemy: CardInstance): EnemyView {
   const at = nameOfId(ctx, state, locationOfCard(state, enemy));
-  const health = enemyHealth(cardStats(ctx.cards, enemy.code), state);
+  const health = enemyHealth(ctx, state, enemy);
   return {
     name: cardNameOf(ctx, enemy),
     ...(at === undefined ? {} : { at }),

@@ -688,7 +688,9 @@ describe('card effects that move tokens between cards', () => {
       .withLocation(hall, blankLocation('hall'), { revealed: true })
       .withLocation(study, blankLocation('study'), { revealed: true })
       .withInvestigator(alice, { locationId: hall })
-      .withCard(acolyte, blankEnemy('acolyte'), atLocation(study), { tokens: { [token]: 1 } })
+      .withCard(acolyte, blankEnemy('acolyte', { health: fixed(3) }), atLocation(study), {
+        tokens: { [token]: 1 },
+      })
       .withCard(mother, blankEnemy('mother', { health: fixed(3) }), atLocation(study))
       .start();
     const to = token === 'damage' ? agenda : mother;

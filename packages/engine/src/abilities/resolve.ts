@@ -1,6 +1,10 @@
+// handle.ts imports this module too; the cycle is safe because `stepsChangeState` is only called
+// while a command resolves, long after both modules have loaded.
+import { stepsChangeState } from '../handle';
 import { assertNever, shallowEqual, sum, withoutKey } from '@arkham/util';
 import { cardStats, comparableName, resolveAmount, type EngineContext } from '../cards';
 import type { Command, ResolveEffect, TestSkill } from '../commands';
+import type { Event } from '../events';
 import { cardsInPlay, doomInPlay } from '../doom';
 import { isBlank } from '../lookup';
 import { cardOptionLabels } from '../decisions';
@@ -99,12 +103,7 @@ export function abilitySteps(
         ? reactionOffer(state, card, ability, index, opened)
         : forcedSteps(ctx, state, card, ability, index, opened),
     )
-    .map(({ effect, opened: each }) => ({
-      kind: 'ability',
-      effect,
-      opened: each,
-      origin: effect.type,
-    }));
+    .map(({ effect, opened: each }) => abilityStep(effect, each));
 }
 
 /**
@@ -129,7 +128,10 @@ function hears(
  * A forced ability's effects as its window opens, once for each repetition (`repetitionsOf`).
  * With a limit (`Ability.limit`), none once the limit is used up, and otherwise the effects
  * follow a `UseAbility` that records this firing, once however many repetitions it has: the
- * limit counts how often the ability fires, not what it does.
+ * limit counts how often the ability fires, not what it does. A limited ability whose effects
+ * would change nothing doesn't fire, so it uses none of its limit (RR "Triggered Abilities": a
+ * forced ability with no potential to change the game state does not initiate); a dry run of
+ * its steps (`stepsChangeState`) tells.
  */
 function forcedSteps(
   ctx: EngineContext,
@@ -151,7 +153,20 @@ function forcedSteps(
     ...(investigatorId === undefined ? {} : { investigatorId: { ref: 'windowInvestigator' } }),
     ability: index,
   };
-  return steps.length === 0 ? [] : [{ effect: use, opened }, ...steps];
+  // The dry run records the use first, so an ability whose effects open its own window again
+  // finds its limit used there instead of dry-running itself without end.
+  const dryRun = [
+    abilityStep(use, opened),
+    ...steps.map(({ effect, opened: each }) => abilityStep(effect, each)),
+  ];
+  const isChange = (event: Event): boolean => event.type !== 'AbilityUsed';
+  if (steps.length === 0 || !stepsChangeState(ctx, state, dryRun, isChange)) return [];
+  return [{ effect: use, opened }, ...steps];
+}
+
+/** The queued step that resolves `effect` of an ability in `opened`. */
+function abilityStep(effect: AbilityEffect, opened: OpenedWindow): AbilityStep {
+  return { kind: 'ability', effect, opened, origin: effect.type };
 }
 
 /**
@@ -422,6 +437,31 @@ function quantities(
     default:
       return assertNever(quantity);
   }
+}
+
+/**
+ * The total of `quantity` read from `source`'s point of view, outside any window: `self()` is the
+ * card, `you()` the investigator in whose threat area it is, an enemy engaged with them included;
+ * elsewhere `you()` names nobody, so it counts 0. What a constant modifier's "X" counts
+ * (`ModifierAmount`).
+ */
+export function quantityFrom(
+  ctx: EngineContext,
+  state: GameState,
+  quantity: Quantity,
+  source: CardInstance,
+): number {
+  // An engaged enemy is in its investigator's threat area too (RR "Threat Area"), as `binds` reads it.
+  const holder =
+    source.zone.kind === 'threatArea' || source.zone.kind === 'engaged'
+      ? source.zone.investigatorId
+      : undefined;
+  return sum(
+    quantities(ctx, state, quantity, {
+      cardId: source.id,
+      ...(holder === undefined ? {} : { investigatorId: holder }),
+    }),
+  );
 }
 
 /** The investigators or cards `ref` names: each one of an `each…` reference, else the one it stands for, if any. */
