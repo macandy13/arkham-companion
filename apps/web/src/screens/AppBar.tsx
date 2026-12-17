@@ -1,6 +1,6 @@
 import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router';
+import { Link, NavLink, useLocation, type Location } from 'react-router';
 import { Menu } from './Menu';
 import { OfflineMark } from './OfflineMark';
 import './app_bar.css';
@@ -15,11 +15,42 @@ export interface AppBarContent {
   /** Route of the screen above this one; the chevron goes there rather than back in history, so a deep link still has a way up. */
   readonly up: string;
   /**
-   * A place opened from anywhere (Settings, from the game's menu or the app bar's): the chevron
-   * returns to the page the players came from while the app opened this one, and goes `up` only
-   * when nothing in the app came before it (a deep link or a reload).
+   * A place opened from anywhere (Settings from the game's menu or the app bar's, Collection from
+   * the wizard): the chevron returns to the page whose link opened it (`ReturnState`), and goes
+   * `up` only when no link said where from (a deep link).
    */
   readonly returns?: boolean;
+}
+
+/**
+ * Where a place was opened from, carried in the router's location state by the link that opened
+ * it (`useReturnHere`). It nests, so Settings → Collection → back → back still ends where
+ * Settings was opened.
+ */
+export interface ReturnState {
+  /** Path and search of the page that opened the place. */
+  readonly returnTo: string;
+  /** That page's own return state, given back to it on the way back. */
+  readonly returnState?: ReturnState;
+}
+
+function returnStateOf(location: Location): ReturnState | undefined {
+  const state: unknown = location.state;
+  return typeof state === 'object' && state !== null && 'returnTo' in state
+    ? (state as ReturnState)
+    : undefined;
+}
+
+/**
+ * The location state for a link to a place (Settings, Collection), so its chevron comes back to
+ * this page.
+ */
+export function useReturnHere(): ReturnState {
+  const location = useLocation();
+  return {
+    returnTo: location.pathname + location.search,
+    returnState: returnStateOf(location),
+  };
 }
 
 /** Lets a screen name itself in the app bar the layout draws above it (`useAppBar`). */
@@ -48,25 +79,24 @@ export function AppBarFrame({ children }: { readonly children: ReactNode }) {
   const { t } = useTranslation();
   const [content, setContent] = useState<AppBarContent>();
   // A new screen starts with the menu closed, however the players left the last one.
-  const { key } = useLocation();
-  const navigate = useNavigate();
-  // The router names the first page it shows 'default'; any later one was opened inside the app.
-  const cameFromApp = key !== 'default';
+  const location = useLocation();
+  const { key } = location;
+  const from = returnStateOf(location);
   return (
     <AppBarContext.Provider value={setContent}>
       <header>
-        {content && (
-          <Link
-            to={content.up}
-            data-icon="back"
-            aria-label={t('appBar.up')}
-            onClick={(event) => {
-              if (!content.returns || !cameFromApp) return;
-              event.preventDefault();
-              void navigate(-1);
-            }}
-          />
-        )}
+        {content &&
+          (content.returns && from ? (
+            <Link
+              to={from.returnTo}
+              state={from.returnState}
+              data-icon="back"
+              aria-label={t('appBar.up')}
+            />
+          ) : (
+            // Up to a parent place hands the way back on, so that place still returns.
+            <Link to={content.up} state={from} data-icon="back" aria-label={t('appBar.up')} />
+          ))}
         {/* Home names the app in its own title, so its bar holds only the menu. */}
         <div>
           {content && <p>{content.title}</p>}
@@ -83,6 +113,10 @@ export function AppBarFrame({ children }: { readonly children: ReactNode }) {
 /** The app bar's ⋮ menu: the app's places. */
 function AppMenu() {
   const { t } = useTranslation();
+  const here = useReturnHere();
+  const location = useLocation();
+  // Opening Settings from Settings keeps its way back rather than pointing at itself.
+  const toSettings = location.pathname === '/settings' ? returnStateOf(location) : here;
   return (
     <Menu icon="more" label={t('header.menu')} navLabel={t('nav.label')}>
       {() => (
@@ -93,7 +127,7 @@ function AppMenu() {
             </NavLink>
           </li>
           <li>
-            <NavLink to="/settings" data-icon="settings">
+            <NavLink to="/settings" state={toSettings} data-icon="settings">
               {t('settings.title')}
             </NavLink>
           </li>
