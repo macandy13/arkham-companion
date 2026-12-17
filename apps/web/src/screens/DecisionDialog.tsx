@@ -102,8 +102,9 @@ export function decisionHeading(
 
 /**
  * A decision's page (`DecisionDialog`): what it is about, its test with the draw, and its
- * options with Undo, Pick on the map (with `onPicking`) and Done at the foot. Its draw and picks
- * belong to one decision, so the caller mounts one page per decision.
+ * options with Undo, Pick on the map (with `onPicking`) and, when a row is picked before it
+ * answers, Done at the foot. Its draw and picks belong to one decision, so the caller mounts one
+ * page per decision.
  */
 export function DecisionPage({
   board,
@@ -171,6 +172,14 @@ function AnswerPage({
   };
 
   const actor = actorOf(board, decision);
+  // Done only answers a row the players pick first (counts, a follow-up or a margin to give); a
+  // plain row answers on its tap, so a dialog of plain rows shows no Done it could never use.
+  const needsDone = decision.options.some(
+    (option) =>
+      decision.counts?.[option] !== undefined ||
+      decision.followUps?.[option] !== undefined ||
+      asksMarginOf(option),
+  );
   return (
     <>
       {board.resolving && <ResolvingCard board={board} card={board.resolving} />}
@@ -290,9 +299,11 @@ function AnswerPage({
               {t('decision.pickOnMap')}
             </button>
           )}
-          <button type="submit" disabled={busy || picked === undefined}>
-            {t('decision.done')}
-          </button>
+          {needsDone && (
+            <button type="submit" disabled={busy || picked === undefined}>
+              {t('decision.done')}
+            </button>
+          )}
         </footer>
       </form>
     </>
