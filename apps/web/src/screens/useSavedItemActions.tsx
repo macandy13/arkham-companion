@@ -18,6 +18,22 @@ interface SavedItem {
   readonly deleteWarning: string;
 }
 
+/** What `useSavedItemActions` gives a cover to place. */
+interface SavedItemActions {
+  /** Whether the rename field is open, so the cover hides the title it replaces. */
+  readonly renaming: boolean;
+  /** The ⋮ menu's Rename, which opens `renameField`. */
+  readonly rename: CoverAction;
+  /** The ⋮ menu's Export. */
+  readonly exportItem: CoverAction;
+  /** The ⋮ menu's Delete, which opens `deleteQuestion`. */
+  readonly remove: CoverAction;
+  /** The rename field while it is open, rendered under the title. */
+  readonly renameField: ReactNode;
+  /** The delete question while it is open, rendered at the cover's end. */
+  readonly deleteQuestion: ReactNode;
+}
+
 /**
  * The ⋮ menu entries every saved item on the home shelf shares (Rename, Export, Delete), with the
  * rename field and the delete question they open, so a game's and a campaign's cover ask the same
@@ -32,14 +48,7 @@ export function useSavedItemActions({
   onExport,
   onDelete,
   deleteWarning,
-}: SavedItem): {
-  readonly renaming: boolean;
-  readonly rename: CoverAction;
-  readonly exportItem: CoverAction;
-  readonly remove: CoverAction;
-  readonly renameField: ReactNode;
-  readonly deleteQuestion: ReactNode;
-} {
+}: SavedItem): SavedItemActions {
   const { t } = useTranslation();
   const [renaming, setRenaming] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
