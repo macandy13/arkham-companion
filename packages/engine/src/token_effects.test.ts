@@ -4,6 +4,7 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  direct,
   eachEnemy,
   instanceId,
   investigatorId,
@@ -18,12 +19,20 @@ import {
   type ScenarioReference,
   type SkillTestOutcome,
 } from './index';
-import { afterAnsweredTest, investigatorOf } from '../test/utils';
+import {
+  afterAnsweredTest,
+  answer,
+  investigatorOf,
+  runFrom,
+  stateAfter,
+  takeWounds,
+} from '../test/utils';
 
 const study = instanceId('study');
 const hall = instanceId('hall');
 const ghoul = instanceId('ghoul');
 const dread = instanceId('dread');
+const omen = instanceId('omen');
 const alice = investigatorId('alice');
 
 /**
@@ -61,6 +70,7 @@ const aliceTested = newGame()
   .withReferenceCard(reference)
   .withLocation(study, blankLocation('study'), { revealed: true })
   .withLocation(hall, blankLocation('hall'), { revealed: true })
+  .withConnection(study, hall)
   .withInvestigator(alice, {
     locationId: study,
     health: { max: 5, damage: 0 },
@@ -110,6 +120,39 @@ describe('symbol token effects in a skill test', () => {
       damage: 1,
       horror: 1,
     });
+  });
+
+  it('deals the tablet’s damage before the reaction to the fail, and the cultist’s horror after it', () => {
+    /** "After you fail this test: take 2 damage." */
+    const omenCard = blankTreachery('omen', {
+      abilities: [{ window: { on: 'tested', outcome: 'fail' }, effects: [direct(takeDamage(2))] }],
+    });
+    const { context, state } = aliceTested
+      .withCard(ghoul, ghoulCard, atLocation(study))
+      .withCard(omen, omenCard, threatAreaOf(alice))
+      .start();
+    const asked = stateAfter(context, state, {
+      type: 'TestSkill',
+      investigatorId: alice,
+      cardId: omen,
+      test: { skill: 'willpower', difficulty: 3 },
+      onPass: [],
+      onFail: [],
+    });
+
+    let { state: after, events } = runFrom(context, asked, [
+      { ...answer(`test:${omen}`, 'fail'), revealed: ['tablet', 'cultist'] },
+    ]);
+    while (after.pending.some(({ id }) => id === `wounds:${omen}:${alice}`)) {
+      const taken = runFrom(context, after, [takeWounds(omen, alice)]);
+      after = taken.state;
+      events = [...events, ...taken.events];
+    }
+
+    const wounds = events.flatMap((event) =>
+      event.type === 'InvestigatorChanged' ? [`${event.stat} +${event.delta}`] : [],
+    );
+    expect(wounds).toEqual(['damage +1', 'damage +2', 'horror +1']);
   });
 
   it('does nothing for a test answered without the tokens drawn in the app', () => {
