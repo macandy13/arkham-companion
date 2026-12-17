@@ -58,8 +58,8 @@ const { context, state: startState } = newGame()
   .withInvestigator(alice, {
     name: 'Alice',
     locationId: hall,
-    clues: 1,
     skills: { willpower: 3, intellect: 4, combat: 2, agility: 1 },
+    tokens: { clue: 1 },
   })
   .withInvestigator(bob, { name: 'Bob', locationId: attic })
   .withCard(

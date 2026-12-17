@@ -1986,8 +1986,8 @@ describe('MapBoard', () => {
             })
             .withLocation(hallway, guarded, { at: { column: 3, row: 0 } })
             .withConnection(study, hallway)
-            .withInvestigator(alder, { locationId: study, clues })
-            .withInvestigator(bea, { locationId: study, clues })
+            .withInvestigator(alder, { locationId: study, tokens: { clue: clues } })
+            .withInvestigator(bea, { locationId: study, tokens: { clue: clues } })
             .withTurnOf(alder),
         );
 

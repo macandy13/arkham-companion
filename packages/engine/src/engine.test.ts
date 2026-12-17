@@ -437,12 +437,14 @@ describe('MoveCard out of play', () => {
   const fire = instanceId('fire');
   /**
    * Alice in the study; next door the hall holds 2 clues and has the fire attached, and the ghoul
-   * at the hall has 3 damage.
+   * (health 5) at the hall has 3 damage.
    */
   const table = aliceInStudy
     .withLocation(hall, blankLocation('hall'), { revealed: true, clues: 2 })
     .withCard(fire, blankTreachery('fire'), attachedTo(hall))
-    .withCard(ghoul, ghoulCard, atLocation(hall), { tokens: { damage: 3 } });
+    .withCard(ghoul, blankEnemy('ghoul', { health: fixed(5) }), atLocation(hall), {
+      tokens: { damage: 3 },
+    });
   const context = table.context();
 
   it('discards what is attached to the hall and its clues when it is removed from the game', () => {

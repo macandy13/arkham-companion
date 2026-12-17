@@ -3,29 +3,29 @@
 [Setting up the game](https://arkhamdb.com/rules#Appendix_III_Setting_Up_The_Game), in order:
 
 - Choose investigators; in a campaign each starts with damage equal to their physical trauma and horror equal to their mental trauma;
-  Test: [`packages/engine/src/setup.test.ts › compileSetup in a campaign › starts each investigator with damage for physical and horror for mental trauma`](../../packages/engine/src/setup.test.ts#L653)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup in a campaign › starts each investigator with damage for physical and horror for mental trauma`](../../packages/engine/src/setup.test.ts#L652)
 - Choose the lead investigator;
 - Shuffle decks;
 - Build the chaos bag from the campaign (or keep the previous scenario's bag);
-  Test: [`packages/engine/src/setup.test.ts › compileSetup › copies identity, difficulty, seed and the chaos bag for the difficulty`](../../packages/engine/src/setup.test.ts#L56)
-  Test: [`packages/engine/src/setup.test.ts › compileSetup in a campaign › takes the difficulty and the chaos bag from the log and passes the log on`](../../packages/engine/src/setup.test.ts#L639)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup › copies identity, difficulty, seed and the chaos bag for the difficulty`](../../packages/engine/src/setup.test.ts#L57)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup in a campaign › takes the difficulty and the chaos bag from the log and passes the log on`](../../packages/engine/src/setup.test.ts#L638)
 - Each investigator gains 5 resources and draws 5 cards with one optional mulligan (weaknesses drawn now are set aside, replaced, and shuffled back afterwards);
 - Then the scenario setup (locations, starting positions, set-aside cards, encounter deck);
   - A step for "N or more investigators" counts the investigators chosen for this scenario.
-    Test: [`packages/engine/src/setup.test.ts › compileSetup when on the number of investigators › spawns Acolytes at $acolytes with $players investigators`](../../packages/engine/src/setup.test.ts#L1283)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup when on the number of investigators › spawns Acolytes at $acolytes with $players investigators`](../../packages/engine/src/setup.test.ts#L1284)
   - A step that asks the campaign log takes its "otherwise" steps when the log says no or never mentions the entry; a standalone game reads as an empty log.
-    Test: [`packages/engine/src/setup.test.ts › compileSetup when on the campaign log › takes the otherwise steps in a standalone game`](../../packages/engine/src/setup.test.ts#L779)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup when on the campaign log › takes the otherwise steps in a standalone game`](../../packages/engine/src/setup.test.ts#L778)
   - An instruction the players carry out themselves at the table (The Devourer Below, past midnight: each player discards 2 random cards from their opening hand, after the mulligan, since opening hands come before the scenario setup) is asked as a group decision as the game starts. Answering it changes nothing in the game.
     Test: [`packages/engine/src/engine.test.ts › StartScenario › with a setup instruction the players carry out by hand › asks the group to do it, as the game starts, with "Done at the table" as the only answer`](../../packages/engine/src/engine.test.ts#L199)
     Test: [`packages/engine/src/engine.test.ts › StartScenario › with a setup instruction the players carry out by hand › changes nothing but the question when the players answer it`](../../packages/engine/src/engine.test.ts#L213)
     Test: [`packages/scenarios/src/the_devourer_below/the_devourer_below.test.ts › The Devourer Below setup in the campaign › asks each player to discard 2 random cards from their opening hand by hand when $when`](../../packages/scenarios/src/the_devourer_below/the_devourer_below.test.ts#L247)
 - Agenda and act decks in order with 1a on top;
-  Test: [`packages/engine/src/setup.test.ts › compileSetup › puts agendas and acts into their decks in order, side a up`](../../packages/engine/src/setup.test.ts#L76)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup › puts agendas and acts into their decks in order, side a up`](../../packages/engine/src/setup.test.ts#L77)
 - Scenario reference card.
 
 There are no player windows during setup.
 [Surge](encounter-draws.md) still applies to cards drawn during setup.
 
 Setup's own placements and engagements are not game events, so no "after" ability fires for them (our reading; no rule says so), with one ruled exception: a forced "after it enters play" ability still triggers for an enemy spawned during setup ([FAQ, Acolyte](https://arkhamdb.com/card/01169): it gets its 1 doom), so the setup step places those tokens itself.
-Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an engagement or a clue discovery › opens no window for an enemy engaged at setup`](../../packages/engine/src/triggers.test.ts#L948)
-Test: [`packages/engine/src/setup.test.ts › compileSetup › spawns an enemy with the doom its "after it enters play" ability places`](../../packages/engine/src/setup.test.ts#L209)
+Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an engagement or a clue discovery › opens no window for an enemy engaged at setup`](../../packages/engine/src/triggers.test.ts#L950)
+Test: [`packages/engine/src/setup.test.ts › compileSetup › spawns an enemy with the doom its "after it enters play" ability places`](../../packages/engine/src/setup.test.ts#L210)

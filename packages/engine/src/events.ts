@@ -28,7 +28,6 @@ import type {
   Decision,
   Difficulty,
   Investigator,
-  InvestigatorStat,
   Phase,
   PhaseStep,
   RandomPick,
@@ -63,7 +62,6 @@ export type Event =
   | MapAdded
   | LayoutCellSet
   | InvestigatorMoved
-  | InvestigatorChanged
   | InvestigatorDefeated
   | InvestigatorResigned
   | LeadInvestigatorChanged
@@ -219,13 +217,20 @@ export interface ChaosTokenReleased {
   investigatorId: InvestigatorId;
 }
 
-/** Tokens of one kind were added to (`delta` > 0) or removed from a card. */
-export interface TokensChanged {
+/**
+ * Tokens of one kind were added to (`delta` > 0) or removed from a card or an investigator
+ * (`Investigator.tokens`: their damage, horror, clues, resources and the doom on their player
+ * cards). The one event for every token that changes holder or count, whichever command did it;
+ * the reducer adds `delta` as is, since the handlers already kept counts from going below 0.
+ */
+export type TokensChanged = {
   type: 'TokensChanged';
-  cardId: InstanceId;
   token: TokenKind;
   delta: number;
-}
+} & TokenHolderRef;
+
+/** The holder a `TokensChanged` names: a card instance or an investigator. */
+export type TokenHolderRef = { cardId: InstanceId } | { investigatorId: InvestigatorId };
 
 /**
  * A card was turned over (location revealed, later agenda/act advanced).
@@ -296,22 +301,11 @@ export interface InvestigatorMoved {
 }
 
 /**
- * One of an investigator's counters changed by `delta`. Produced by
- * `AdjustInvestigator`, `DiscoverClues` and `MoveTokens`; the reducer adds `delta` as is.
- */
-export interface InvestigatorChanged {
-  type: 'InvestigatorChanged';
-  investigatorId: InvestigatorId;
-  stat: InvestigatorStat;
-  delta: number;
-}
-
-/**
  * An investigator ran out of health (`damage`) or sanity (`horror`), or a
  * card effect defeated them (`cardEffect`, `DefeatInvestigator`); their status
  * becomes `defeated`, and a turn in progress ends with them. Produced by
  * `AdjustInvestigator` and `DealEnemyAttack` right after the
- * `InvestigatorChanged` that caused it, and by `DefeatInvestigator`, followed
+ * `TokensChanged` that caused it, and by `DefeatInvestigator`, followed
  * by the clean-up events (`investigatorLeavesEvents`). The defeat matters to
  * the campaign: a defeat by damage or horror earns trauma by itself, one by a
  * card effect only the trauma the card names.
@@ -574,7 +568,7 @@ export interface AbilityEffectSkipped {
 /**
  * The investigator discovered `amount` clues at `locationId`. Only a record
  * for the log and for "after you discover clues" abilities: the clues move
- * with the `TokensChanged` and `InvestigatorChanged` before it, and the
+ * with the `TokensChanged` before it, and the
  * reducer ignores this event. Produced by `DiscoverClues`.
  */
 export interface CluesDiscovered {
@@ -644,7 +638,7 @@ export interface EnemyEngaged {
 
 /**
  * Enemy `enemyId` attacked the investigator; follows the attack's damage and
- * horror (`InvestigatorChanged`). Changes no state: it marks the attack for
+ * horror (`TokensChanged`). Changes no state: it marks the attack for
  * `windowsOpenedBy` (`attacked`), since the damage alone names no enemy.
  * Produced by `DealEnemyAttack` (`enemyAttackEvents`).
  */

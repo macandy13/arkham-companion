@@ -346,9 +346,9 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     traits: [],
     quantity: 2,
     abilities: [
-      ifYouHave('clues', { max: 0 }, whenRevealed(gainSurge())),
+      ifYouHave('clue', { max: 0 }, whenRevealed(gainSurge())),
       ifYouHave(
-        'clues',
+        'clue',
         { min: 1 },
         whenRevealed(skillTest('intellect', 4, { onFail: [forEachPoint(placeYourClues(1))] })),
       ),
@@ -367,7 +367,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     victory: 2,
     unique: true,
     keywords: [spawn('Engaged with prey'), prey('Most clues'), { name: 'hunter' }],
-    restrictions: [{ cannot: ['discover', 'spend'], what: 'clues', who: 'threatArea' }],
+    restrictions: [{ cannot: ['discover', 'spend'], what: 'clues', of: 'threatArea' }],
   }),
   build.enemy({
     code: '01137',
