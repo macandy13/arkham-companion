@@ -213,7 +213,15 @@ export function handleEndSkillTest(
   _state: GameState,
   { investigatorId, subject, action, outcome }: EndSkillTest,
 ): SkillTestEnded[] {
-  return [{ type: 'SkillTestEnded', investigatorId, subject, action, outcome }];
+  return [
+    {
+      type: 'SkillTestEnded',
+      investigatorId,
+      subject,
+      ...(action === undefined ? {} : { action }),
+      outcome,
+    },
+  ];
 }
 
 /**
@@ -258,26 +266,23 @@ interface SkillTestRequest {
 
 /**
  * The `skillTestResult` decision of a test, answered by the investigator
- * taking it, with the suggested modified values (`withSuggestion`). The test of a basic action
- * ends after each outcome's results (`EndSkillTest`, ST.8).
+ * taking it, with the suggested modified values (`withSuggestion`). Every test ends after each
+ * outcome's results (`EndSkillTest`, ST.8).
  */
 function skillTest(
   ctx: EngineContext,
   state: GameState,
   { investigator, id, prompt, subject, test, passAmount, outcomes }: SkillTestRequest,
 ): DecisionRequested[] {
-  const ended = (outcome: SkillTestOutcome): AnswerableCommand[] =>
-    test.action === undefined
-      ? []
-      : [
-          {
-            type: 'EndSkillTest',
-            investigatorId: investigator.id,
-            subject,
-            action: test.action,
-            outcome,
-          },
-        ];
+  const ended = (outcome: SkillTestOutcome): AnswerableCommand[] => [
+    {
+      type: 'EndSkillTest',
+      investigatorId: investigator.id,
+      subject,
+      ...(test.action === undefined ? {} : { action: test.action }),
+      outcome,
+    },
+  ];
   const asked = skillTestDecision(
     {
       id: decisionId(id),

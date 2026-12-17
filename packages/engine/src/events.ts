@@ -611,16 +611,17 @@ export interface SkillTestResolved {
 }
 
 /**
- * A basic action's skill test ended (ST.8), after all its results (ST.7). Changes no state: it
- * marks the end for `windowsOpenedBy` (`testEnded`), where "after applying all results"
- * keywords act (retaliate, alert, elusive). Produced by `EndSkillTest`.
+ * A skill test ended (ST.8), after all its results (ST.7). Changes no state: it marks the end for
+ * `windowsOpenedBy` (`testEnded`), where "after applying all results" keywords act (retaliate,
+ * alert, elusive). Produced by `EndSkillTest`.
  */
 export interface SkillTestEnded {
   type: 'SkillTestEnded';
   investigatorId: InvestigatorId;
-  /** The location investigated or the enemy attacked or evaded. */
+  /** The location investigated, the enemy attacked or evaded, or the card whose test it was. */
   subject: InstanceId;
-  action: TestedAction;
+  /** The basic action the test belonged to; absent for a card's test. */
+  action?: TestedAction;
   outcome: SkillTestOutcome;
 }
 

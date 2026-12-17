@@ -60,21 +60,23 @@ export type WindowEvent =
   /**
    * "After [this location / attached location] is successfully
    * investigated", "after you fail to evade [this enemy]": the investigator
-   * passed or failed the test of a basic action (`SkillTestResolved.action`)
-   * against the location or enemy. Opened for that card and each card
-   * attached to it, naming the tester, at ST.6: before the test's results
-   * (the clue discovered), as the Rules Reference times "after you
-   * successfully investigate". A test that is no investigation, attack or
-   * evasion (a revelation's) opens none; a player card's "Investigate." is
-   * an `Investigate` command, so it opens it like the basic action.
+   * passed or failed a test about the card (`SkillTestResolved.subject`), any test, or with
+   * `action` the basic action's (`SkillTestResolved.action`) against the location or enemy.
+   * Opened for that card and each card attached to it, naming the tester, at ST.6: before the
+   * test's results (the clue discovered), as the Rules Reference times "after you successfully
+   * investigate". Without `action` it is any test about the card: its own test ("After you fail
+   * this test", a revelation's test about the treachery) and a basic action against it alike, so
+   * a card with both reads "this test" as any of them until one needs it narrower; a player card's "Investigate." is an `Investigate`
+   * command, so it opens it like the basic action.
    */
-  | { on: 'tested'; action: TestedAction; outcome: SkillTestOutcome }
+  | { on: 'tested'; action?: TestedAction; outcome: SkillTestOutcome }
   /**
    * "After applying all results of that skill test" (retaliate, alert) and "after it is attacked"
-   * (elusive): the skill test of a basic action against the card ended (`SkillTestEnded`, ST.8),
-   * its results applied. Opened for the location or enemy tested, naming the tester.
+   * (elusive): a skill test about the card ended (`SkillTestEnded`, ST.8), its results applied;
+   * with `action`, the test of that basic action against the location or enemy. Opened for the
+   * card tested, naming the tester.
    */
-  | { on: 'testEnded'; action: TestedAction; outcome: SkillTestOutcome }
+  | { on: 'testEnded'; action?: TestedAction; outcome: SkillTestOutcome }
   /**
    * "After you succeed at a skill test at [this card]'s location" (Margaret Liu), or "after you
    * successfully investigate [its] location" with `action` (David Renfield): an investigator
