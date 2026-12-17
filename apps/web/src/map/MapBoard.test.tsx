@@ -42,7 +42,8 @@ const alder = investigatorId('alder');
 
 /**
  * A house map: the Study revealed with 2 clues and 1 doom, laid out left of the Hallway, which is
- * unrevealed without clues or doom, like the Attic, which has no cell.
+ * unrevealed without clues or doom, like the Attic, which has no cell. The Study connects to the
+ * Hallway, and the Hallway one way to the Attic.
  */
 const house = newGame()
   .withMap(mapId('main'), { name: 'House' })
@@ -2215,6 +2216,14 @@ describe('MapBoard', () => {
       expect(screen.getByRole('dialog', { name: 'hallway' })).toBeTruthy();
       expect(screen.queryByRole('dialog', { name: 'study' })).toBeNull();
       expect(lit()).toEqual(['study', 'attic']);
+    });
+
+    it('closes from Escape pressed anywhere, since the sheet is no modal', () => {
+      render(<PhoneMap table={PlayTable.start(house)} opened={study} />);
+
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(screen.queryByRole('dialog')).toBeNull();
     });
 
     it('lights nothing once the sheet is closed', () => {

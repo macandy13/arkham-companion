@@ -106,7 +106,8 @@ export function CardDialog({
   useEffect(() => {
     if (!overBoard || !onClose) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      // A modal over the sheet (a card zoomed from it) takes its own Escape, leaving the sheet open.
+      if (event.key === 'Escape' && !document.querySelector('dialog:modal')) onClose();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
