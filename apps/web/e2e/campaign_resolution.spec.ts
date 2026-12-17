@@ -9,7 +9,7 @@ import { startCampaign } from './fixtures/wizard';
 // the log.
 test('write a scenario resolution into the campaign log', async ({ page }) => {
   await test.step('Start a campaign with Fake Seeker alone', async () => {
-    await startCampaign(page);
+    await startCampaign(page, 'Fake Seeker');
   });
 
   await test.step('The players record a line in the campaign log on the scenario card', async () => {

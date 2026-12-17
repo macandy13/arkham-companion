@@ -65,7 +65,7 @@ test('a decision dialog with a token drawn', async ({ page }) => {
 });
 
 test('the campaign log', async ({ page }) => {
-  await startCampaign(page);
+  await startCampaign(page, 'Fake Seeker');
   await page.goto('/#/');
   await page.getByRole('button', { name: /^More for / }).click();
   await page.getByRole('button', { name: 'Read the log' }).click();

@@ -7,7 +7,7 @@ import { startCampaign } from '../fixtures/wizard';
 test.use({ endPicture: false });
 
 test('the chaos bag on the log of a campaign just started, its tokens drawn', async ({ page }) => {
-  await startCampaign(page);
+  await startCampaign(page, 'Fake Seeker');
 
   await page.goto('/#/');
   await page.getByRole('button', { name: /^More for / }).click();
@@ -19,7 +19,7 @@ test('the chaos bag on the log of a campaign just started, its tokens drawn', as
 });
 
 test('the log right after that resolution was written', async ({ page }) => {
-  await startCampaign(page);
+  await startCampaign(page, 'Fake Seeker');
   await expect(page.getByRole('region', { name: 'Fake Seeker' })).toBeVisible();
   await stepInvestigatorCounter(page, 'Fake Seeker', 'sanity', 'Take horror', 8);
   const dialog = page.locator('#resolution');

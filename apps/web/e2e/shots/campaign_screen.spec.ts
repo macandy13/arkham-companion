@@ -6,7 +6,7 @@ import { startCampaign } from '../fixtures/wizard';
 // `e2e/states/` (coding guidelines §3).
 
 test('the log of a campaign just started', async ({ page }) => {
-  await startCampaign(page);
+  await startCampaign(page, 'Fake Seeker');
 
   await page.goto('/#/');
   await page.getByRole('button', { name: /^More for / }).click();
@@ -16,7 +16,7 @@ test('the log of a campaign just started', async ({ page }) => {
 });
 
 test('the resolution of a game its only investigator lost to horror', async ({ page }) => {
-  await startCampaign(page);
+  await startCampaign(page, 'Fake Seeker');
   await expect(page.getByRole('region', { name: 'Fake Seeker' })).toBeVisible();
   await stepInvestigatorCounter(page, 'Fake Seeker', 'sanity', 'Take horror', 8);
 
@@ -24,7 +24,7 @@ test('the resolution of a game its only investigator lost to horror', async ({ p
 });
 
 test('the setup preview of The Midnight Masks', async ({ page }) => {
-  await startCampaign(page);
+  await startCampaign(page, 'Fake Seeker');
   await expect(page.getByRole('region', { name: 'Fake Seeker' })).toBeVisible();
   await stepInvestigatorCounter(page, 'Fake Seeker', 'sanity', 'Take horror', 8);
   const dialog = page.locator('#resolution');
@@ -44,7 +44,7 @@ test('the campaign log on the scenario card, with a recorded line and a Supplies
   page,
   isMobile,
 }) => {
-  await startCampaign(page);
+  await startCampaign(page, 'Fake Seeker');
   const scenario = page.getByRole('region', { name: 'Scenario' });
   // The phone's compact header opens its detail view on a tap first, where the card takes taps.
   if (isMobile) await scenario.click();
