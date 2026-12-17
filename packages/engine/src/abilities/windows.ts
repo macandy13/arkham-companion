@@ -1,7 +1,7 @@
 import { assertNever, unique } from '@arkham/util';
 import { cardStats, type EngineContext } from '../cards';
-import { cardsWithActiveAbilities } from '../doom';
-import type { Event, SkillTestResolved } from '../events';
+import { cardsWithActiveAbilities, isInPlay } from '../doom';
+import type { CardMoved, Event, SkillTestResolved } from '../events';
 import type { InstanceId, InvestigatorId } from '../ids';
 import { findInvestigator } from '../investigators';
 import { cardsInZone, cardsWhoseLocationIs, currentCardIds, locationOfCard } from '../lookup';
@@ -84,6 +84,18 @@ function listeners(state: GameState, occurrence: Occurrence, scope: ListenerScop
     default:
       return assertNever(scope);
   }
+}
+
+/**
+ * The `enteredPlay` window of a card `moved` from out of play into play, for it and the cards
+ * attached to it, which come into play with it; nothing for any other move.
+ */
+function enteredPlay(state: GameState, moved: CardMoved): OpenedWindow[] {
+  const card = state.cards[moved.cardId];
+  if (card === undefined || !isInPlay(state, card)) return [];
+  if (isInPlay(state, { ...card, zone: moved.from })) return [];
+  const self = [card.id, ...cardsInZone(state, { kind: 'attachedTo', hostId: card.id })];
+  return openFor(state, { window: { on: 'enteredPlay' }, subjectId: card.id, self }, 'self');
 }
 
 /**
@@ -199,9 +211,9 @@ export function windowsOpenedBy(
     case 'ActAdvanced':
       return openFor(state, { window: { on: 'advanced' }, subjectId: event.cardId }, 'self');
     case 'CardMoved':
-      return event.to.kind === 'victoryDisplay' || isBeneathAct(state, event.to)
-        ? addedToVictoryDisplay(state, event.cardId)
-        : [];
+      if (event.to.kind === 'victoryDisplay' || isBeneathAct(state, event.to))
+        return addedToVictoryDisplay(state, event.cardId);
+      return enteredPlay(state, event);
     case 'TokensChanged': {
       // Investigators have no abilities of their own; a card counts the tokens placed on it.
       if (event.delta <= 0 || !('cardId' in event)) return [];

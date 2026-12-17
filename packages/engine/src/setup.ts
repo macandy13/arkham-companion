@@ -150,6 +150,17 @@ export interface ReplaceDeckCardStep {
 }
 
 /**
+ * Attaches one copy of `code` to the card `to` already placed ("After setting the Umôrdhoth enemy
+ * aside, flip this card over and attach it to Umôrdhoth", Return to the Devourer Below). It is in
+ * play while its host is, so a card attached to a set-aside one comes into play with it.
+ */
+export interface AttachStep {
+  kind: 'attach';
+  code: CardCode;
+  to: CardCode;
+}
+
+/**
  * Deals one copy of each code face down beneath the locations with codes `beneath`, one card each
  * in a random order ("shuffle each remaining card along with the Servant of Flame and deal 1 card
  * facedown beneath Northside, Downtown, …"), with the setup's seed on the `ShuffleStep`s' stream.
@@ -269,6 +280,7 @@ type PlacingStep =
   | ScenarioDeckStep
   | ShuffleStep
   | ReplaceDeckCardStep
+  | AttachStep
   | DealBeneathStep
   | PlaceTokensStep
   | SpawnStep
@@ -550,6 +562,7 @@ export function storyReadsOfSetup(
       case 'scenarioDeck':
       case 'shuffle':
       case 'replaceDeckCard':
+      case 'attach':
       case 'dealBeneath':
       case 'placeTokens':
       case 'spawn':
@@ -700,6 +713,8 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'investigatorsStartWith':
     case 'addChaosTokens':
       return step;
+    case 'attach':
+      return { ...step, to: picked(step.to) };
   }
 }
 
@@ -724,6 +739,11 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
       return withKept(withShuffled(draft, step.zone, env.pick), step.zone, step.keep);
     case 'replaceDeckCard':
       return withReplacedDeckCard(draft, step);
+    case 'attach':
+      return withCard(draft, step.code, {
+        kind: 'attachedTo',
+        hostId: targetId(draft.cards, step.to),
+      });
     case 'dealBeneath':
       return dealtBeneath(draft, step, env.pick);
     case 'buildEncounterDeck':
@@ -1005,6 +1025,8 @@ function stepCodes(step: PlacingStep): readonly CardCode[] {
       return step.codes;
     case 'replaceDeckCard':
       return [step.with];
+    case 'attach':
+      return [step.code];
     default:
       return [];
   }

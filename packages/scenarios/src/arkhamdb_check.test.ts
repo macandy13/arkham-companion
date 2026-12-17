@@ -12,7 +12,10 @@ import {
   RETURN_TO_THE_MIDNIGHT_MASKS_CODES,
   returnToTheMidnightMasksCardDefs,
 } from './return_to_the_midnight_masks/cards';
-import { returnToTheDevourerBelowCardDefs } from './return_to_the_devourer_below/cards';
+import {
+  RETURN_TO_THE_DEVOURER_BELOW_CODES,
+  returnToTheDevourerBelowCardDefs,
+} from './return_to_the_devourer_below/cards';
 import { smokeAndMirrorsCardDefs } from './smoke_and_mirrors/cards';
 import { spreadingFlamesCardDefs } from './spreading_flames/cards';
 import { theDevourerBelowCardDefs } from './the_devourer_below/cards';
@@ -161,11 +164,13 @@ function cachedPack(pack: CheckedPack): readonly CardDef[] {
 
 /**
  * Cards ArkhamDB doesn't list as cards of their own: The Masked Hunter and Narôgath are the reverse
- * sides of the two agenda 1 versions (01121a, 50026a), which the pack data only links to.
+ * sides of the two agenda 1 versions (01121a, 50026a), and the Vault of Earthly Demise that of
+ * Return to the Devourer Below's scenario card (50032a), which the pack data only links to.
  */
 const reverseSides: readonly string[] = [
   MIDNIGHT_MASKS_CODES.theMaskedHunter,
   RETURN_TO_THE_MIDNIGHT_MASKS_CODES.narogath,
+  RETURN_TO_THE_DEVOURER_BELOW_CODES.vaultOfEarthlyDemise,
 ];
 
 /** Each hand-entered card with a label for the test name. */

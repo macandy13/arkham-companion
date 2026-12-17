@@ -111,6 +111,24 @@ export function whenRevealed(...effects: AbilityEffect[]): Ability {
 }
 
 /**
+ * A forced ability "when [this card] enters play", also heard by the cards attached to it, which
+ * enter play with it: Vault of Earthly Demise's "When Umôrdhoth enters play", on the card attached
+ * to the set-aside Umôrdhoth.
+ */
+export function whenEntersPlay(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'enteredPlay' }, effects };
+}
+
+/**
+ * "… for each act remaining in the act deck": `effects` once for each card `of` names, counted as
+ * the ability resolves (`AbilityRepeat`), written
+ * `forEachCard(eachInZone({ kind: 'actDeck' }), placeResourcesOnSelf(1))`.
+ */
+export function forEachCard(of: RepeatedRef, ...effects: AbilityEffect[]): AbilityEffect {
+  return { type: 'Repeat', times: { kind: 'count', of }, commands: effects };
+}
+
+/**
  * A forced ability "at the end of your turn" of a card in a threat area,
  * written `atEndOfTurn(skillTest('willpower', 3, { onPass: [discardSelf()] }))`, or "when you end
  * your turn at this location" of a location, for the investigator ending it there:
@@ -1125,6 +1143,11 @@ function tokenMove(
 ): TokenMove {
   // One literal for both shapes; each factory's overloads give the caller its precise type.
   return { type: 'MoveTokens', token, amount, from, to } as TokenMove;
+}
+
+/** "Place N resources on this card": resources from the token pool on the card with the ability. */
+export function placeResourcesOnSelf(amount: number): AbilityEffect {
+  return tokenMove('resource', amount, 'pool', { card: { ref: 'self' } });
 }
 
 /** "Place N doom on the current agenda": doom from the token pool (`MoveTokens`). */

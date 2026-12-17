@@ -73,7 +73,7 @@ describe('Return to the Devourer Below setup', () => {
     });
   });
 
-  it("builds the encounter deck with Ghouls of Umôrdhoth, the Devourer's Cult and Umôrdhoth's Hunger, not their Core Set sets", () => {
+  it("builds the encounter deck with Ghouls of Umôrdhoth, the Devourer's Cult and Umôrdhoth's Hunger, not their Core Set sets or the Vault", () => {
     const deck = soloTable(1).board.namesIn(encounterDeck);
 
     expect(deck).toEqual(
@@ -86,9 +86,48 @@ describe('Return to the Devourer Below setup', () => {
         "Umôrdhoth's Hunger",
       ]),
     );
-    for (const absent of ['Ghoul Minion', 'Ravenous Ghoul', 'Acolyte', 'Wizard of the Order']) {
+    for (const absent of [
+      'Ghoul Minion',
+      'Ravenous Ghoul',
+      'Acolyte',
+      'Wizard of the Order',
+      'Vault of Earthly Demise',
+    ]) {
       expect(deck).not.toContain(absent);
     }
+  });
+});
+
+describe('the Vault of Earthly Demise', () => {
+  /** Roland's table of seed 8, with the ids of Umôrdhoth, the Vault and the Main Path. */
+  function vaultTable() {
+    const table = soloTable(8);
+    const idOf = (code: string) =>
+      Object.values(table.state.cards).find((card) => card.code === code)!.id;
+    return {
+      table,
+      umordhoth: idOf(core.umordhoth),
+      vault: idOf(returnTo.vaultOfEarthlyDemise),
+      mainPath: idOf(core.mainPath),
+    };
+  }
+
+  it('is attached to the set-aside Umôrdhoth at setup, with no resources yet', () => {
+    const { table, umordhoth, vault } = vaultTable();
+
+    expect(table.state.cards[vault]?.zone).toEqual({ kind: 'attachedTo', hostId: umordhoth });
+    expect(table.state.cards[vault]?.tokens.resource).toBeUndefined();
+  });
+
+  // Agenda 3 spawns him at the Ritual Site; spawning him at the Main Path enters play the same way.
+  it('gets 1 resource for each of the 3 acts as Umôrdhoth enters play, giving him +3 fight and +3 health', () => {
+    const { table, umordhoth, vault, mainPath } = vaultTable();
+
+    table.play({ type: 'SpawnEnemy', enemyId: umordhoth, at: mainPath });
+
+    expect(table.state.cards[vault]?.tokens.resource).toBe(3);
+    expect(table.board.enemyStats(umordhoth).fight).toBe(5 + 3);
+    expect(table.board.enemy(umordhoth).health).toBe(10 + 3);
   });
 });
 
