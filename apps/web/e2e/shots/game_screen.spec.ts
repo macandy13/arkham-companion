@@ -100,11 +100,7 @@ test('the Hallway’s details, its card with Roland Banks on it, on Roland Banks
 
   await page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Hallway' }).click();
 
-  // A dialog on a tablet, the location mode in place of the map on a phone.
-  const details = page
-    .getByRole('dialog', { name: 'Hallway' })
-    .or(page.getByRole('region', { name: 'Hallway' }));
-  // A picture in the dialog; on the phone a group, since its slips are buttons.
+  const details = page.getByRole('dialog', { name: 'Hallway' });
   await expect(details.getByLabel('The card of Hallway')).toBeVisible();
   await expect(details.getByRole('button', { name: 'Investigate · 1 action' })).toBeVisible();
 });
@@ -246,10 +242,7 @@ test('the Hallway’s details with Obscuring Fog attached, on a slip at its card
 }) => {
   await resumeImportedGame(page, 'Fog in the Hallway', fogOnHallwayExport('Fog in the Hallway'));
   await page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Hallway' }).click();
-  // A dialog on a tablet, the location mode in place of the map on a phone.
-  const details = page
-    .getByRole('dialog', { name: 'Hallway' })
-    .or(page.getByRole('region', { name: 'Hallway' }));
+  const details = page.getByRole('dialog', { name: 'Hallway' });
 
   await expect(details.getByRole('button', { name: 'Read Obscuring Fog' })).toBeVisible();
 });
@@ -259,10 +252,7 @@ test('Obscuring Fog read from the Hallway’s details, its game text printed on 
 }) => {
   await resumeImportedGame(page, 'Fog in the Hallway', fogOnHallwayExport('Fog in the Hallway'));
   await page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Hallway' }).click();
-  // A dialog on a tablet, the location mode in place of the map on a phone.
-  const details = page
-    .getByRole('dialog', { name: 'Hallway' })
-    .or(page.getByRole('region', { name: 'Hallway' }));
+  const details = page.getByRole('dialog', { name: 'Hallway' });
 
   await details.getByRole('button', { name: 'Read Obscuring Fog' }).click();
 

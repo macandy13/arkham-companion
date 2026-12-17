@@ -19,7 +19,7 @@ import './card_dialog.css';
  * Where a part of the page can put cards tucked under the page's edge, half outside it
  * (`data-part='tucked'`, after the `<article>`): the attached-card fan (`AttachedCards`, ME.31b).
  * Inside the article they would be cut off by its scrolling, so they go to this sibling through
- * a portal; null outside a card dialog (the phone's location mode), where they stay in place.
+ * a portal; null outside a card dialog, where they stay in place.
  */
 export const TuckedCardsContext = createContext<HTMLElement | null>(null);
 
@@ -56,6 +56,7 @@ export function CardDialog({
   onClose,
   lowered = false,
   onLower,
+  overBoard = false,
   children,
 }: {
   /** The dialog's `data-dialog`, which its own stylesheet styles its content by. */
@@ -83,6 +84,12 @@ export function CardDialog({
    * asks to lower it, or to raise it again when it is `lowered`.
    */
   onLower?: (lowered: boolean) => void;
+  /**
+   * Whether it is a sheet over the board that leaves the board in reach (a location's details on
+   * the phone, whose neighbours on the map turn it to them): shown plain rather than modal, so the
+   * board takes taps, and Escape anywhere closes it (`onClose`), since a plain dialog hears none.
+   */
+  overBoard?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -93,9 +100,17 @@ export function CardDialog({
     if (!element) return;
     // A modal makes the board inert, so a lowered dialog is shown as a plain one instead.
     if (element.open) element.close();
-    if (lowered) element.show();
+    if (lowered || overBoard) element.show();
     else element.showModal();
-  }, [lowered]);
+  }, [lowered, overBoard]);
+  useEffect(() => {
+    if (!overBoard || !onClose) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [overBoard, onClose]);
   const [zoomed, setZoomed] = useState(false);
   const [tucked, setTucked] = useState<HTMLElement | null>(null);
   const layout = card === undefined ? (actor ? 'portrait' : 'page') : orientationOf(card);
@@ -108,6 +123,7 @@ export function CardDialog({
       data-dialog={name}
       data-shell={layout}
       data-lowered={lowered || undefined}
+      data-over-board={overBoard || undefined}
     >
       {card && (
         <figure data-part="cards" data-just-drawn={justDrawn || undefined}>

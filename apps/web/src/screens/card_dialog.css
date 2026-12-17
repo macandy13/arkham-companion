@@ -224,18 +224,16 @@
 
 /*
  * The parts of a card's page under its values (who is at a location, the cards attached to a
- * location or an enemy), on those details and the phone's location mode (map.css), not on the other card dialogs' pages (a skill test's rows): each a
- * column under its small title.
+ * location or an enemy), on those details, not on the other card dialogs' pages (a skill test's rows):
+ * each a column under its small title.
  */
-#board :is(dialog[data-dialog='location'], dialog[data-dialog='enemy']) > article > section,
-#map [data-mode='location'] > section {
+#board :is(dialog[data-dialog='location'], dialog[data-dialog='enemy']) > article > section {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
 }
 
-#board :is(dialog[data-dialog='location'], dialog[data-dialog='enemy']) > article > section > h3,
-#map [data-mode='location'] > section > h3 {
+#board :is(dialog[data-dialog='location'], dialog[data-dialog='enemy']) > article > section > h3 {
   margin: 0;
   font-size: var(--font-size-caption);
   font-weight: normal;
@@ -243,8 +241,7 @@
   text-transform: uppercase;
 }
 
-#board :is(dialog[data-dialog='location'], dialog[data-dialog='enemy']) > article > section > ul,
-#map [data-mode='location'] > section > ul {
+#board :is(dialog[data-dialog='location'], dialog[data-dialog='enemy']) > article > section > ul {
   margin: 0;
   padding-left: var(--space-3);
 }
@@ -255,9 +252,7 @@
  * at the end that attaches another. Each shows its picture once loaded, its name on the card's
  * pattern before.
  */
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
-  > section[data-part='attached']
-  > ul {
+#board dialog[data-shell] > [data-part='tucked'] > section[data-part='attached'] > ul {
   display: flex;
   align-items: flex-end;
   margin: 0;
@@ -265,32 +260,29 @@
   list-style: none;
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
-  > section[data-part='attached']
-  > ul
-  > li {
+#board dialog[data-shell] > [data-part='tucked'] > section[data-part='attached'] > ul > li {
   padding: 0;
   border: 0;
   background: none;
   rotate: calc(-1 * var(--attached-card-turn));
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+#board
+  dialog[data-shell]
+  > [data-part='tucked']
   > section[data-part='attached']
   > ul
   > li:nth-child(even) {
   rotate: var(--attached-card-turn);
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
-  > section[data-part='attached']
-  > ul
-  > li
-  + li {
+#board dialog[data-shell] > [data-part='tucked'] > section[data-part='attached'] > ul > li + li {
   margin-inline-start: calc(-1 * var(--attached-card-overlap));
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+#board
+  dialog[data-shell]
+  > [data-part='tucked']
   > section[data-part='attached']
   > ul
   > li
@@ -310,7 +302,9 @@
   font-size: var(--font-size-caption);
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+#board
+  dialog[data-shell]
+  > [data-part='tucked']
   > section[data-part='attached']
   > ul
   > li
@@ -320,7 +314,9 @@
   align-self: center;
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+#board
+  dialog[data-shell]
+  > [data-part='tucked']
   > section[data-part='attached']
   > ul
   > li
@@ -331,13 +327,17 @@
   object-fit: cover;
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+#board
+  dialog[data-shell]
+  > [data-part='tucked']
   > section[data-part='attached']
   > ul
   > li
   > button:not([data-picture])
   > img,
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+#board
+  dialog[data-shell]
+  > [data-part='tucked']
   > section[data-part='attached']
   > ul
   > li
@@ -346,7 +346,9 @@
   visibility: hidden;
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+#board
+  dialog[data-shell]
+  > [data-part='tucked']
   > section[data-part='attached']
   > ul
   > li
@@ -356,7 +358,9 @@
   color: var(--color-ink-muted);
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+#board
+  dialog[data-shell]
+  > [data-part='tucked']
   > section[data-part='attached']
   button[data-icon='add']::before {
   mask-image: url('./icons/add.svg');
@@ -582,6 +586,21 @@
     position-anchor: none;
     inset: 0 calc(var(--touch-target) + var(--space-4)) auto auto;
     translate: 0 -50%;
+  }
+
+  /*
+   * A location's details over the map (CardDialog `overBoard`, MI.7) are no modal: the sheet lies
+   * fixed along the bottom, low enough that the map above shows the location's neighbours.
+   */
+  #board dialog[data-shell][data-over-board][open] {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--layer-lowered-dialog);
+    margin: 0;
+  }
+
+  #board dialog[data-shell][data-over-board] > article {
+    max-height: var(--card-dialog-over-board-height);
   }
 
   #board dialog[data-shell]:not([data-lowered]):has(> [data-part='tucked'] > *) > article {

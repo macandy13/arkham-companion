@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   addReminder,
@@ -17,6 +18,7 @@ import {
   engagedWith,
   fixed,
   instanceId,
+  type InstanceId,
   investigatorId,
   mapId,
   newGame,
@@ -2175,6 +2177,53 @@ describe('MapBoard', () => {
 
       expect(table.board.investigator(alder)).toMatchObject({ clues: 1, actions: 3 });
       expect(details('study')).toBeTruthy();
+    });
+  });
+
+  describe("a location's details as the sheet over the phone's map", () => {
+    /** The phone's map, keeping which location its sheet shows as the game screen does. */
+    function PhoneMap({ table, opened }: { table: PlayTable; opened?: InstanceId }) {
+      const [shown, setShown] = useState(opened);
+      return (
+        <PlayingOn table={table}>
+          <MapBoard
+            board={table.board}
+            sheet={{ shown, onOpen: setShown, onClose: () => setShown(undefined) }}
+          />
+        </PlayingOn>
+      );
+    }
+    const lit = () =>
+      [...document.querySelectorAll('g[data-card="location"][data-neighbour]')].map((tile) =>
+        tile.getAttribute('aria-label'),
+      );
+
+    it('shows the hallway over the map with the study and the attic it connects to lit', () => {
+      render(<PhoneMap table={PlayTable.start(house)} opened={hallway} />);
+
+      expect(screen.getByRole('dialog', { name: 'hallway' }).hasAttribute('data-over-board')).toBe(
+        true,
+      );
+      expect(lit()).toEqual(['study', 'attic']);
+    });
+
+    it('turns the sheet to the hallway from a tap on its lit tile', () => {
+      render(<PhoneMap table={PlayTable.start(house)} opened={study} />);
+
+      tapOnce(tile('hallway'));
+
+      expect(screen.getByRole('dialog', { name: 'hallway' })).toBeTruthy();
+      expect(screen.queryByRole('dialog', { name: 'study' })).toBeNull();
+      expect(lit()).toEqual(['study', 'attic']);
+    });
+
+    it('lights nothing once the sheet is closed', () => {
+      render(<PhoneMap table={PlayTable.start(house)} opened={study} />);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(lit()).toEqual([]);
     });
   });
 

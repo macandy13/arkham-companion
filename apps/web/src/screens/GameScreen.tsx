@@ -19,8 +19,7 @@ import { noticeOf, type AppState } from '../state/appStore';
 import { useCatalog, type CatalogSource } from '../catalog/useCatalog';
 import { CardTextsContext, type CardTextLookup } from '../catalog/cardTexts';
 import { InvestigatorBar } from '../investigators/InvestigatorBar';
-import { LocationFocus } from '../map/LocationFocus';
-import { MapBoard } from '../map/MapBoard';
+import { MapBoard, type LocationSheet } from '../map/MapBoard';
 import { DecisionDialog } from './DecisionDialog';
 import { DecisionHostContext } from './DetailsDialog';
 import { DetailControls } from './DetailControls';
@@ -56,8 +55,9 @@ import { PlayProvider } from './PlayContext';
  * whole screen (`DetailControls`) with a strip above and below it (`MapStrip`). A swipe down on
  * the header or up on the investigators expands them too, and the opposite swipe folds them
  * (`useVerticalSwipe`, `swipeAction`). A tap on a
- * location there or in the compact view shows that location in the map row (`LocationFocus`), the
- * location mode, until the players go back to the map; while they choose where an enemy spawns,
+ * location there or in the compact view opens the whole-screen map with that location's details as
+ * a sheet over it (`LocationSheet`), its neighbours lit on the map, until its × brings the map
+ * back; while they choose where an enemy spawns,
  * or pick the answer to the open decision on the map (`DecisionView.locations`), the map shows,
  * its pickable locations lit. Picking belongs to the decision it was started for, so the next
  * one opens raised; a tap on a location the decision cannot pick raises the dialog again. A
@@ -173,8 +173,11 @@ export function GameScreen({
     spawning || placing || attaching || picking || mover
       ? undefined
       : board.locations.find(({ id }) => id === focusId);
-  const showLocation =
-    showDetail && ((location: InstanceId) => showDetail({ row: 'map', location }));
+  const sheet: LocationSheet | undefined = showDetail && {
+    shown: focused?.id,
+    onOpen: (location) => showDetail({ row: 'map', location }),
+    onClose: () => detail.go({ row: 'map' }),
+  };
 
   const host = {
     decision: decision && pending !== undefined ? { view: decision, id: pending } : undefined,
@@ -227,55 +230,42 @@ export function GameScreen({
               {detailTarget?.row === 'map' && (
                 <MapStrip board={board} to="cards" onGo={detail.go} />
               )}
-              {focused ? (
-                <LocationFocus
-                  board={board}
-                  location={focused}
-                  onGo={(location) => detail.go({ row: 'map', location })}
-                  onMap={() => detail.go({ row: 'map' })}
-                />
-              ) : (
-                <MapBoard
-                  board={board}
-                  onPick={
-                    spawning
+              <MapBoard
+                board={board}
+                onPick={
+                  spawning
+                    ? (location) => {
+                        store.getState().cancelPick();
+                        void store.getState().actions.perform(spawnEnemyAt(spawning.id, location));
+                      }
+                    : attaching
                       ? (location) => {
                           store.getState().cancelPick();
                           void store
                             .getState()
-                            .actions.perform(spawnEnemyAt(spawning.id, location));
+                            .actions.perform(move(attaching.id, attachedTo(location)));
                         }
-                      : attaching
+                      : mover
                         ? (location) => {
                             store.getState().cancelPick();
-                            void store
-                              .getState()
-                              .actions.perform(move(attaching.id, attachedTo(location)));
+                            void store.getState().actions.move(location, { byCard: mover.id });
                           }
-                        : mover
-                          ? (location) => {
-                              store.getState().cancelPick();
-                              void store.getState().actions.move(location, { byCard: mover.id });
-                            }
-                          : picking
-                            ? pickAnswer
-                            : undefined
-                  }
-                  pickable={pickable}
-                  onPickPlace={
-                    placing
-                      ? (mapId, at) => {
-                          store.getState().cancelPick();
-                          void store
-                            .getState()
-                            .actions.perform(placeLocation(placing.id, mapId, at));
-                        }
-                      : undefined
-                  }
-                  onOpenLocation={showLocation}
-                />
-              )}
-              {/* A location shown alone needs the room for its card; the map's strip leads on. */}
+                        : picking
+                          ? pickAnswer
+                          : undefined
+                }
+                pickable={pickable}
+                onPickPlace={
+                  placing
+                    ? (mapId, at) => {
+                        store.getState().cancelPick();
+                        void store.getState().actions.perform(placeLocation(placing.id, mapId, at));
+                      }
+                    : undefined
+                }
+                sheet={sheet}
+              />
+              {/* The location sheet covers the foot of the map, where the strip would lead on. */}
               {detailTarget?.row === 'map' && !focused && (
                 <MapStrip board={board} to="investigators" onGo={detail.go} />
               )}

@@ -434,6 +434,14 @@
   filter: var(--turn-piece-glow);
 }
 
+/*
+ * While a location's details lie over the map on a phone (MI.7), its neighbours glow the same
+ * way, as the places a tap turns the sheet to.
+ */
+#map g[data-card='location'][data-neighbour] {
+  filter: var(--turn-piece-glow);
+}
+
 #board > header [data-card='agenda'] {
   border-color: var(--color-card-agenda);
 }
@@ -1153,7 +1161,7 @@
 
 /*
  * On a phone held upright an enemy's details, a zoomed card, an investigator's whole card or the game log fill the screen
- * (M3.14g, like the location mode), without the frame and the dimmed board around them, the × at
+ * (M3.14g), without the frame and the dimmed board around them, the × at
  * the top left where the detail view keeps its own. `[open]` outweighs the dialogs' own rules
  * (enemies.css, card_zoom.css, investigator_face.css, game_log.css).
  */
@@ -1289,218 +1297,9 @@
    * The map row: the map between its two strips (MapStrip). The map takes every touch, for panning
    * and pinching, so the browser never scrolls the page before the map's own handlers claim it.
    */
-  #board[data-view='map'] > #map figure {
+  #board[data-view='map'] > #map > figure {
     position: relative;
     touch-action: none;
-  }
-
-  /* The location mode (LocationFocus) fills the room between the strips and scrolls on its own. */
-  #board[data-view='map'] > #map > section[data-mode='location'] {
-    flex: 1;
-    flex-wrap: nowrap;
-    align-self: stretch;
-    min-height: 0;
-    overflow-y: auto;
-    padding: var(--space-2) var(--space-3);
-  }
-
-  /* Each part keeps its height, so the column scrolls instead of squeezing them. */
-  #board[data-view='map'] > #map > section[data-mode='location'] > * {
-    flex: none;
-  }
-
-  /* The × that brings the map back takes the dialog's (base.css), in the section's padding corner. */
-  #board[data-view='map'] > #map > section[data-mode='location'] > button[data-icon='close'] {
-    top: var(--space-2);
-    right: var(--space-3);
-  }
-
-  /* The title with the shroud and clues beside it, clear of the pencil and the × at its end. */
-  #board[data-view='map'] > #map > section[data-mode='location'] > hgroup {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: var(--space-2);
-    min-height: var(--touch-target);
-    padding-inline-end: calc(2 * var(--touch-target) + var(--space-2));
-  }
-
-  #board[data-view='map'] > #map > section[data-mode='location'] > hgroup > p {
-    margin: 0;
-    color: var(--color-text-muted);
-  }
-
-  /* The pencil that changes the connections stands left of the ×, its menu opening below it. */
-  #board[data-view='map']
-    > #map
-    > section[data-mode='location']
-    [data-part='connections'][data-compact] {
-    position: absolute;
-    top: var(--space-2);
-    right: calc(var(--space-3) + var(--touch-target) + var(--space-2));
-  }
-
-  #board[data-view='map']
-    > #map
-    > section[data-mode='location']
-    [data-part='connections'][data-compact]
-    > button[data-icon] {
-    justify-content: center;
-    width: var(--touch-target);
-    padding: 0;
-    border-style: solid;
-    border-radius: var(--radius-round);
-  }
-
-  #board[data-view='map']
-    > #map
-    > section[data-mode='location']
-    [data-part='connections'][data-compact]
-    > button[data-icon]::before {
-    order: 0;
-    color: var(--color-text);
-  }
-
-  #board[data-view='map']
-    > #map
-    > section[data-mode='location']
-    [data-part='connections'][data-compact]
-    > button[aria-expanded]
-    + ul {
-    inset-inline: auto 0;
-  }
-
-  /*
-   * The location's card with its neighbours around it (LocationFocus), each side's tiles in a line
-   * along it, as they lie on the map; the side tiles are slim and those above and below are chips,
-   * so the card keeps most of the width. A new location slides in from the side it was tapped on.
-   */
-  #board[data-view='map'] [data-compass] {
-    display: grid;
-    grid-template:
-      '. above .' auto
-      'left card right' auto
-      '. below .' auto / auto 1fr auto;
-    gap: var(--space-1);
-    align-items: center;
-    justify-items: center;
-  }
-
-  #board[data-view='map'] [data-compass] > svg {
-    grid-area: card;
-    width: 100%;
-    filter: var(--piece-shadow);
-  }
-
-  #board[data-view='map'] [data-compass] > ul {
-    display: flex;
-    gap: var(--space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  #board[data-view='map'] [data-compass] > ul[data-side='above'] {
-    grid-area: above;
-  }
-
-  #board[data-view='map'] [data-compass] > ul[data-side='below'] {
-    grid-area: below;
-  }
-
-  #board[data-view='map'] [data-compass] > ul[data-side='left'] {
-    grid-area: left;
-    flex-direction: column;
-  }
-
-  #board[data-view='map'] [data-compass] > ul[data-side='right'] {
-    grid-area: right;
-    flex-direction: column;
-  }
-
-  /* Beside the card a neighbour is a slim tile, its symbol over its name. */
-  #board[data-view='map'] [data-compass] > ul:is([data-side='left'], [data-side='right']) button {
-    width: var(--layout-neighbour-side-width);
-    padding: var(--space-1) 0;
-    font-size: var(--font-size-caption);
-  }
-
-  /* Above and below the card a neighbour is a chip, its symbol before its name. */
-  #board[data-view='map'] [data-compass] > ul:is([data-side='above'], [data-side='below']) button {
-    flex-direction: row;
-    width: auto;
-    padding: var(--space-1) var(--space-2);
-  }
-
-  #board[data-view='map'] [data-compass] > ul button > svg {
-    width: var(--layout-neighbour-symbol);
-    height: var(--layout-neighbour-symbol);
-  }
-
-  /* Resets the home screen's framed list items, which `#app > main ul > li` gives every list. */
-  #board[data-view='map'] [data-compass] > ul > li {
-    padding: 0;
-    border: none;
-    background: none;
-  }
-
-  /* A neighbour: a small parchment tile with its symbol and name, and who is there. */
-  #board[data-view='map'] [data-compass] > ul button {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-1);
-    width: var(--layout-neighbour-width);
-    padding: var(--space-1);
-    border: var(--card-border-width) solid var(--color-accent);
-    border-radius: var(--radius);
-    background: var(--color-parchment);
-    color: var(--color-ink);
-    font-size: var(--font-size-note);
-  }
-
-  #board[data-view='map'] [data-compass] > ul button[data-blocked] {
-    border-style: dashed;
-    border-color: var(--color-doom);
-  }
-
-  #board[data-view='map'] [data-compass] > ul button[data-one-way='in'] {
-    border-style: dotted;
-  }
-
-  #board[data-view='map'] [data-compass] > ul button > [data-pieces] {
-    display: flex;
-    gap: var(--space-1);
-    font-weight: bold;
-  }
-
-  @keyframes location-arrives {
-    from {
-      opacity: 0;
-      translate: var(--arrive-from);
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    #board[data-view='map'] > #map > section[data-mode='location'][data-from] {
-      animation: location-arrives var(--duration-slide) ease-out;
-    }
-
-    #board[data-view='map'] > #map > section[data-from='above'] {
-      --arrive-from: 0 calc(-1 * var(--space-5));
-    }
-
-    #board[data-view='map'] > #map > section[data-from='below'] {
-      --arrive-from: 0 var(--space-5);
-    }
-
-    #board[data-view='map'] > #map > section[data-from='left'] {
-      --arrive-from: calc(-1 * var(--space-5)) 0;
-    }
-
-    #board[data-view='map'] > #map > section[data-from='right'] {
-      --arrive-from: var(--space-5) 0;
-    }
   }
 
   /* The zoom buttons float over the map's corner, under the upper strip; the tabs take a line. */

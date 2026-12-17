@@ -1,6 +1,5 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from './fixtures/test';
-import { dragTo } from './fixtures/drag';
 import { takeTheWounds } from './fixtures/wounds';
 import {
   cluesToShareExport,
@@ -192,47 +191,50 @@ test('open the map on a phone and go on from its strips', async ({ page }) => {
   });
 });
 
-// Journey: on a phone, a tap on the Hallway in the compact map shows it in the map row in place of
-// the map, its neighbours around it, with the token pool under it, whose horror is dragged onto
-// the Hallway's card; a tap on the Attic above it shows the Attic, where Roland Banks moves, and
-// the Map button brings the map back.
-test('open a location in the map row and move on from it on a phone', async ({ page }) => {
+// Journey: on a phone, a tap on the Hallway in the compact map opens the whole map with the
+// Hallway's details as a low sheet over it and the Attic it connects to lit; a tap on the Attic's
+// tile turns the sheet to the Attic, where Roland Banks moves and the sheet stays, and its × leaves
+// the map.
+test('open a location over the map and move on from it on a phone', async ({ page }) => {
   const board = page.locator('#board');
-  const shown = page.locator('#map > section[data-mode="location"]');
+  const map = page.getByRole('figure', { name: 'House' });
 
   await test.step('Tap the Hallway on the map', async () => {
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
     await page.getByRole('button', { name: 'Details of Hallway' }).click();
     await expect(board).toHaveAttribute('data-view', 'map');
-    await expect(shown.getByRole('heading', { name: 'Hallway' })).toBeInViewport();
+    await expect(page.getByRole('dialog', { name: 'Hallway' })).toBeInViewport();
+    await expect(map.getByRole('group', { name: 'Attic' })).toHaveAttribute(
+      'data-neighbour',
+      'true',
+    );
   });
 
-  await test.step('Drag horror from the token pool under it onto its card, as a card places it', async () => {
-    const pool = page.getByRole('region', { name: 'Token pool' });
-    const card = shown.getByRole('group', { name: 'The card of Hallway' });
-    await dragTo(page, pool.getByRole('img', { name: 'Horror from the pool' }), card);
-    await expect(card.getByRole('img', { name: '1 horror' })).toBeVisible();
-  });
-
-  await test.step('Jump to the Attic beside it', async () => {
-    await shown.getByRole('button', { name: /^Go to Attic/ }).click();
-    await expect(shown.getByRole('heading', { name: 'Attic' })).toBeInViewport();
+  await test.step('Tap the Attic lit on the map', async () => {
+    await map.getByRole('button', { name: 'Details of Attic' }).click();
+    await expect(page.getByRole('dialog', { name: 'Attic' })).toBeInViewport();
+    await expect(page.getByRole('dialog', { name: 'Hallway' })).toHaveCount(0);
   });
 
   await test.step('Move Roland Banks there', async () => {
-    await shown.getByRole('button', { name: 'Move here · 1 action' }).click();
+    await page
+      .getByRole('dialog', { name: 'Attic' })
+      .getByRole('button', { name: 'Move here · 1 action' })
+      .click();
     await takeTheWounds(page, 'Attic');
+    // The sheet stays on the Attic, Roland Banks now standing on its card.
     await expect(
-      shown
-        .getByRole('group', { name: 'The card of Attic' })
-        .getByRole('img', { name: /^Roland Banks/ }),
+      page.getByRole('dialog', { name: 'Attic' }).getByRole('img', { name: /^Roland Banks/ }),
     ).toBeVisible();
   });
 
-  await test.step('Go back to the whole map', async () => {
-    await shown.getByRole('button', { name: 'Back to the map' }).click();
-    await expect(page.getByRole('figure', { name: 'House' })).toBeInViewport();
-    await expect(shown).toHaveCount(0);
+  await test.step('Close the sheet, keeping the whole map', async () => {
+    await page
+      .getByRole('dialog', { name: 'Attic' })
+      .getByRole('button', { name: 'Close' })
+      .click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(map).toBeInViewport();
   });
 });
 

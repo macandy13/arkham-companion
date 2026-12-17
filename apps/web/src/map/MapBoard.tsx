@@ -64,7 +64,7 @@ export function MapBoard({
   onPick,
   pickable,
   onPickPlace,
-  onOpenLocation,
+  sheet,
 }: {
   board: BoardView;
   /**
@@ -79,15 +79,18 @@ export function MapBoard({
    * outlines (`freePlaces`) and a tap on one picks it, with the map it is on.
    */
   onPickPlace?: (mapId: MapId, cell: GridCell) => void;
-  /** Where a tap on a tile shows its location instead of its details dialog (the phone). */
-  onOpenLocation?: (location: InstanceId) => void;
+  /** The phone's location details, a sheet over the map that the screen keeps (`LocationSheet`). */
+  sheet?: LocationSheet;
 }) {
   const { t } = useTranslation();
   const idPrefix = useId();
   const [chosen, setChosen] = useState<MapId>();
   const shown = board.maps.filter((map) => map.visible && map.locations.length > 0);
   // A chosen map whose locations have all left play is no longer shown, so the first one is.
-  const current = shown.find((map) => map.id === chosen) ?? shown[0];
+  const current =
+    shown.find((map) => map.id === chosen) ??
+    shown.find((map) => map.locations.some(({ id }) => id === sheet?.shown)) ??
+    shown[0];
   if (!current) return null;
   if (shown.length === 1)
     return (
@@ -97,7 +100,7 @@ export function MapBoard({
         onPick={onPick}
         pickable={pickable}
         onPickPlace={onPickPlace}
-        onOpenLocation={onOpenLocation}
+        sheet={sheet}
       />
     );
 
@@ -147,11 +150,23 @@ export function MapBoard({
           onPick={onPick}
           pickable={pickable}
           onPickPlace={onPickPlace}
-          onOpenLocation={onOpenLocation}
+          sheet={sheet}
         />
       </div>
     </>
   );
+}
+
+/**
+ * The phone's location details as a sheet over the map (MI.7), kept by the game screen in its
+ * view history: the location it shows (`shown`, none while closed), what a tap on a tile does
+ * (`onOpen`: show that location, from a closed sheet or turning an open one) and its × (`onClose`).
+ * While it shows a location, the map lights that location's neighbours (`BoardView.connectedTo`).
+ */
+export interface LocationSheet {
+  shown: InstanceId | undefined;
+  onOpen: (location: InstanceId) => void;
+  onClose: () => void;
 }
 
 /** Furthest the players can zoom into a map, as a multiple of the drawing fitted to the area. */
@@ -186,8 +201,9 @@ type DraggedPiece = TilePiece & { from: InstanceId };
  *   drop anywhere else leaves the damage where it is.
  *
  * A tap on a tile opens its details (`LocationDetails`): what the investigator whose turn it is
- * can do there, when no piece is dragged; on a phone it calls
- * `onOpenLocation` instead, which shows the location in place of the map. A double tap on a tile
+ * can do there, when no piece is dragged; on a phone the screen keeps which one is open (`sheet`),
+ * a sheet over the map with the location's neighbours lit, a tap on one turning the sheet to it.
+ * A double tap on a tile
  * opens the bubble of its tokens instead (`LocationBubble`), unless a step is queued
  * or the players pick a location; the map's own zoom on a double click is off
  * over the tiles for it. A tap on an enemy
@@ -202,14 +218,14 @@ function MapDrawing({
   onPick,
   pickable,
   onPickPlace,
-  onOpenLocation,
+  sheet,
 }: {
   map: MapView;
   board: BoardView;
   onPick?: (location: InstanceId) => void;
   pickable?: readonly InstanceId[] | undefined;
   onPickPlace?: ((mapId: MapId, cell: GridCell) => void) | undefined;
-  onOpenLocation?: (location: InstanceId) => void;
+  sheet?: LocationSheet | undefined;
 }) {
   const { actions, busy } = usePlay();
   const investigators = board.investigators;
@@ -294,7 +310,9 @@ function MapDrawing({
   const tappedEnemy = enemiesHere.find(({ id }) => id === enemyFor);
   // Gone once defeated, or moved off this map, which closes its bubble.
   const bubbleEnemy = onPick ? undefined : enemiesHere.find(({ id }) => id === enemyBubble?.enemy);
-  const detailsLocation = map.locations.find(({ id }) => id === detailsFor);
+  const openId = sheet ? sheet.shown : detailsFor;
+  const detailsLocation = map.locations.find(({ id }) => id === openId);
+  const neighbours = sheet && detailsLocation ? board.connectedTo(detailsLocation.id) : [];
   // Kept open while its own step is queued, its buttons off, so it doesn't flicker on each tap.
   const bubbleLocation = onPick
     ? undefined
@@ -353,9 +371,10 @@ function MapDrawing({
                       investigators={board.investigatorsAt(location.id)}
                       turnOrder={board}
                       pickable={onPick !== undefined && (pickable?.includes(location.id) ?? true)}
+                      neighbour={neighbours.includes(location.id)}
                       onOpen={() => {
                         // A tile is no place to put a location, so a tap on it waits for one.
-                        if (!onPickPlace) (onPick ?? onOpenLocation ?? setDetailsFor)(location.id);
+                        if (!onPickPlace) (onPick ?? sheet?.onOpen ?? setDetailsFor)(location.id);
                       }}
                       onDoubleTap={
                         stepping
@@ -391,9 +410,12 @@ function MapDrawing({
       )}
       {detailsLocation && (
         <LocationDetails
+          // The sheet turns to another location as a new page, its scroll and menus afresh.
+          key={detailsLocation.id}
           board={board}
           location={detailsLocation}
-          onClose={() => setDetailsFor(undefined)}
+          onClose={sheet ? sheet.onClose : () => setDetailsFor(undefined)}
+          overBoard={sheet !== undefined}
         />
       )}
       {bubbleLocation && bubble && (

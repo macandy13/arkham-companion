@@ -89,7 +89,7 @@ export type TilePiece =
  * says whose pawns carry the lead and turn markers; `dragOf` gives the drag handlers of each
  * piece that can be dragged now. A tap on the tile, or its details button in
  * the top right corner, calls `onOpen`; a press that moves further (`isTap`: a pan, a piece
- * dragged) is no tap. Without `onOpen` (the card in the location details and the location mode) it
+ * dragged) is no tap. Without `onOpen` (the card in the location details) it
  * has no details button. With `onDoubleTap` a double tap on the tile calls it with the tile instead
  * (`useDoubleTap`, the bubble of its tokens), so a single tap opens the details only once no second
  * one came.
@@ -101,11 +101,11 @@ export function LocationTile({
   turnOrder,
   attached,
   remindersOn,
-  slipActions,
   dragOf,
   onOpen,
   onDoubleTap,
   pickable = false,
+  neighbour = false,
   x,
   y,
 }: {
@@ -117,8 +117,6 @@ export function LocationTile({
    * (MH.4d), an enemy's a bookmark on its token (MH.4d3).
    */
   remindersOn: (holder: { card: InstanceId }) => readonly WordedReminder[];
-  /** What a tap on a slip does where the tile is the location's card (`AttachedSlips`). */
-  slipActions?: SlipActions;
   enemies: readonly MapEnemyView[];
   investigators: readonly InvestigatorView[];
   turnOrder: TurnOrder;
@@ -127,6 +125,11 @@ export function LocationTile({
   onDoubleTap?: (tile: SVGGElement) => void;
   /** Lit as a location the players may pick now (`MapBoard`'s `pickable`). */
   pickable?: boolean;
+  /**
+   * Lit as connected to the location whose details sheet is open over the map on a phone, so a tap
+   * turns the sheet to it (`MapBoard`'s `sheet`).
+   */
+  neighbour?: boolean;
   x: number;
   y: number;
 }) {
@@ -159,6 +162,7 @@ export function LocationTile({
       data-side={location.revealed ? 'revealed' : 'unrevealed'}
       data-picture={picture?.shown ? 'shown' : undefined}
       data-pickable={pickable || undefined}
+      data-neighbour={neighbour || undefined}
       transform={`translate(${x} ${y})`}
       onPointerDown={onOpen || onDoubleTap ? onPointerDown : undefined}
       onClick={onOpen || onDoubleTap ? onClick : undefined}
@@ -223,7 +227,6 @@ export function LocationTile({
         cards={attached}
         reminders={remindersOn({ card: location.id })}
         overTokens={footTokens.length > 0}
-        {...(slipActions ? { actions: slipActions } : {})}
       />
       {location.revealed && (location.printedActions || location.victory !== undefined) && (
         <TextBox actions={location.printedActions ?? []} victory={location.victory} />
@@ -456,18 +459,6 @@ function TextBox({
 }
 
 /**
- * What the slips on a location's card do in the phone's location mode
- * (`InteractiveLocationCard`): `onOpen` opens an attached card to read and adjust, `onAttach`
- * attaches one the players attached at the table (absent when no player card attaches to a
- * location), both off while `disabled`.
- */
-export interface SlipActions {
-  onOpen: (card: CardFaceView) => void;
-  onAttach?: () => void;
-  disabled: boolean;
-}
-
-/**
  * The cards attached to the location, one slip each stacked up from the tile's foot, the first at
  * the bottom: a bar in the card type's colour, the card's name and a chip for each thing it changes
  * on the location (`HostChanges`), so the players see what lies on the location and what it does
@@ -475,60 +466,29 @@ export interface SlipActions {
  *
  * Above them lies a slip per reminder on the location, its words in plain text after a brass bar
  * (MH.4d: "Smoke-filled"), which the location's page lists and removes (`CardReminders`).
- *
- * On the map a tap on the tile opens its details; in the phone's location mode, with `actions`,
- * each card's slip is a button that opens its card, and a + after the last one attaches a card, so
- * that view needs no fan below the card.
  */
 function AttachedSlips({
   cards,
   reminders,
   overTokens,
-  actions,
 }: {
   cards: readonly CardFaceView[];
   reminders: readonly WordedReminder[];
   /** Whether tokens lie in a row on the foot, which the slips then stack above. */
   overTokens: boolean;
-  actions?: SlipActions;
 }) {
   const { t } = useTranslation();
-  const attach = actions?.onAttach;
-  // The + takes two slips' height, so a finger finds it on the small card.
-  const count = cards.length + reminders.length + (attach ? 2 : 0);
+  const count = cards.length + reminders.length;
   if (count === 0) return null;
-  // A slip's tap is its own, never half of the tile's double tap that opens the token bubble.
   return (
     <foreignObject {...slipsBox(count, overTokens)}>
       <ul data-part="attached" aria-label={t('attached.title')}>
-        {cards.map((card) => {
-          const slip = (
-            <>
-              <span data-part="name">{card.name}</span>
-              <HostChanges changes={card.hostChanges} />
-            </>
-          );
-          return (
-            <li key={card.id} data-type={card.type}>
-              {actions ? (
-                <button
-                  type="button"
-                  aria-haspopup="dialog"
-                  aria-label={t('cardZoom.open', { name: card.name })}
-                  disabled={actions.disabled}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    actions.onOpen(card);
-                  }}
-                >
-                  {slip}
-                </button>
-              ) : (
-                slip
-              )}
-            </li>
-          );
-        })}
+        {cards.map((card) => (
+          <li key={card.id} data-type={card.type}>
+            <span data-part="name">{card.name}</span>
+            <HostChanges changes={card.hostChanges} />
+          </li>
+        ))}
         {reminders.map(({ id, text }) => (
           <li
             key={id}
@@ -538,21 +498,6 @@ function AttachedSlips({
             <span data-part="name">{plainCardText(text)}</span>
           </li>
         ))}
-        {attach && (
-          <li data-part="attach">
-            <button
-              type="button"
-              data-icon="add"
-              aria-haspopup="dialog"
-              aria-label={t('attached.attach')}
-              disabled={actions.disabled}
-              onClick={(event) => {
-                event.stopPropagation();
-                attach();
-              }}
-            />
-          </li>
-        )}
       </ul>
     </foreignObject>
   );
@@ -561,23 +506,16 @@ function AttachedSlips({
 /**
  * The location's connection symbol (`LocationView.symbol`) in the tile's top left corner, as on the
  * printed card: a small disc in the symbol's colour with a light glyph, where the card prints it
- * (`CORNER_DISC`) unless a drawing of its own gives it a `centre` (the location mode's
- * neighbours). Named for screen readers, since its shape alone says nothing.
+ * (`CORNER_DISC`). Named for screen readers, since its shape alone says nothing.
  */
-export function ConnectionSymbol({
-  symbol,
-  centre = CORNER_DISC,
-}: {
-  symbol: LocationSymbol;
-  centre?: Point;
-}) {
+function ConnectionSymbol({ symbol }: { symbol: LocationSymbol }) {
   const { t } = useTranslation();
   return (
     <g
       role="img"
       aria-label={t('map.connectionSymbol', { symbol: t(`map.symbols.${symbol}`) })}
       data-connection={symbol}
-      transform={`translate(${centre.x} ${centre.y})`}
+      transform={`translate(${CORNER_DISC.x} ${CORNER_DISC.y})`}
     >
       <circle r={CONNECTION_RADIUS} />
       <path d={connectionGlyph(symbol, CONNECTION_GLYPH_SIZE)} />
@@ -592,7 +530,7 @@ export function ConnectionSymbol({
 const CORNER_DISC: Point = { x: 25 * TILE_PER_SCAN, y: 18 * TILE_PER_SCAN };
 
 /** The symbol's disc, as large as the printed one beside the name. */
-export const CONNECTION_RADIUS = 13.5 * TILE_PER_SCAN;
+const CONNECTION_RADIUS = 13.5 * TILE_PER_SCAN;
 
 /** The glyph's reach from the disc's centre: a third of the disc, like the printed one. */
 const CONNECTION_GLYPH_SIZE = CONNECTION_RADIUS / 3;

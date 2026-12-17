@@ -48,7 +48,7 @@ It rearranges the same parts and adds no second copy of them:
 
 - The header expands in place (`cards`, M3.15a): its seven places (the chaos bag, its four cards, the victory display and the token pool, which it can open on: `HeaderCardKind` `'pool'`, also by a swipe down on it) snap sideways at a larger card size, with their labels, piles and plates back. The status row, the map and the compact investigator stay, and the map shrinks to the room left.
 - The investigator bar expands in place the same way (`investigators`, M3.15b): every panel snaps sideways, the whole card (`WholeCard` in [`InvestigatorCard.tsx`](../../apps/web/src/investigators/InvestigatorCard.tsx), the card the art opens elsewhere, with its notebook page) in place of the strip, under the compact header and the shrunk map.
-- The map (`map`) takes the whole screen, the other parts stepping aside, all but the token pool (MH.1e): its tokens stay in one row under the map at full size and drag (`GameHeader` `poolUnderMap`), so a token goes straight onto a location, an enemy or a pawn, also in the location mode.
+- The map (`map`) takes the whole screen, the other parts stepping aside, all but the token pool (MH.1e): its tokens stay in one row under the map at full size and drag (`GameHeader` `poolUnderMap`), so a token goes straight onto a location, an enemy or a pawn, also while a location's sheet is open.
 - A vertical swipe does the same as the taps (M3.15c, [`useVerticalSwipe`](../../apps/web/src/screens/useVerticalSwipe.ts) on the board, [`swipeAction`](../../apps/web/src/screens/detailSwipe.ts)): down on the compact header expands it on the card under the finger, up on the compact investigators expands their bar on the panel under it, and the opposite swipe folds the expanded part. A swipe must travel twice as far up or down as across, so the sideways scrolling stays; a touch on a token to drag (`[data-drag]`) and the whole-screen map's panning never swipe.
 - Beside an expanded part, a tap on the compact header, the map's expand button or the investigator's name moves the view there (`useDetailView().go`, which changes the target without a new history entry).
 
@@ -69,18 +69,13 @@ On the whole-screen map the map takes every touch (`touch-action: none`, besides
 The strip's accessible name says them in words.
 A tap on a strip expands the header on the agenda or the investigator bar on that investigator's panel (`go`).
 
-### Location mode
+### Location sheet over the map
 
-On a phone a tap on a location, in the compact map or the whole-screen map, shows that location on the whole screen in place of the map (`{ row: 'map', location }`, [`LocationFocus`](../../apps/web/src/map/LocationFocus.tsx)) instead of the details dialog the tablet opens. The strip above it stays; the investigators' strip below steps aside, so the card keeps the room.
+On a phone a tap on a location, in the compact map or the whole-screen map, opens the whole-screen map (`{ row: 'map', location }`) with the location's [details](../../apps/web/src/map/LocationDetails.tsx) as a low sheet along the bottom over it (MI.7, `MapBoard`'s `sheet`), the same card dialog the tablet opens.
 
-- Its content ([`LocationContent`](../../apps/web/src/map/LocationDetails.tsx)) is the title with the shroud and clues beside it, the card, and the parts the details dialog's page shows too (`LocationPage`): the action row or the corrections, with the connections behind a pencil beside the × (`compact`), since the neighbours already show them. Who is there stands on the card, and its attached cards are slips on it that open them, with a + to attach one (`InteractiveLocationCard`), so the card keeps the room. The stylesheets share those rules (`:is(dialog[data-dialog='location'] > article, [data-mode='location'])`; its sections take the details' rules in `card_dialog.css`).
-- Its connected locations sit around the card, each on the side where its tile lies on the map (`neighboursOf` in [`mapLayout.ts`](../../apps/web/src/map/mapLayout.ts): above or below where the centres lie further apart down than across, otherwise left or right). The side tiles are slim (symbol over name) and those above and below are one-line chips, so the card keeps most of the width.
-  - Each neighbour is a small tile with its connection symbol, its name and the initials of who is there.
-  - A barricaded neighbour (a card forbids moving in) has a dashed red frame, and a one-way connection into the shown location a dotted one; the tile's name says both.
-  - A tap on a neighbour shows it instead (`go`, no new history entry), sliding in from that side unless the players prefer reduced motion.
-- It stays on the location after a move or an investigation, since it is a row, not a window over it.
-- The × in the corner ("Back to the map") brings the whole map back, and so does the location leaving play. While the players choose where a spawned enemy goes, the map shows until they place it.
-- It takes the focus as it opens, so a keyboard tap on a tile's "i" button lands on it.
+- The sheet is no modal (`CardDialog` `overBoard`: `show()` rather than `showModal()`, Escape still closes it), so the map above it keeps its pans, taps and drags; it stays at most `--card-dialog-over-board-height` high, its page scrolling within it.
+- The tiles of the locations it connects to glow (`LocationTile` `neighbour`, from `BoardView.connectedTo`), and a tap on any tile turns the sheet to that location (`go`, no new history entry).
+- It stays on the location after a move or an investigation; its × closes the sheet and keeps the whole map, and so does the location leaving play. While the players choose where a spawned enemy goes, the sheet steps aside until they place it.
 
 ### Cards over the whole screen
 

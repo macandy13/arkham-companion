@@ -371,10 +371,7 @@ test('the Parlor’s details with its Resign among Roland Banks’ card actions'
   // On a phone the investigator panel lies over the Parlor's tile, so the keyboard opens it.
   await page.getByRole('button', { name: 'Details of Parlor' }).press('Enter');
 
-  // A dialog on a tablet, the location mode in place of the map on a phone.
-  const parlor = page
-    .getByRole('dialog', { name: 'Parlor' })
-    .or(page.getByRole('region', { name: 'Parlor' }));
+  const parlor = page.getByRole('dialog', { name: 'Parlor' });
   await expect(
     parlor
       .getByRole('region', { name: 'Card actions' })
@@ -390,10 +387,7 @@ test('the unrevealed Parlor’s details, its barrier offering Roland Banks no mo
   // On a phone the investigator panel lies over the Parlor's tile, so the keyboard opens it.
   await page.getByRole('button', { name: 'Details of Parlor' }).press('Enter');
 
-  // A dialog on a tablet, the location mode in place of the map on a phone.
-  const parlor = page
-    .getByRole('dialog', { name: 'Parlor' })
-    .or(page.getByRole('region', { name: 'Parlor' }));
+  const parlor = page.getByRole('dialog', { name: 'Parlor' });
   await expect(parlor.getByRole('heading', { name: 'Parlor' })).toBeVisible();
   await expect(parlor.getByRole('button', { name: /^Move here/ })).toHaveCount(0);
 });

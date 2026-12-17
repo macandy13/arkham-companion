@@ -1026,36 +1026,28 @@ describe('GameScreen on a phone held upright', () => {
     expect(board()?.getAttribute('data-view')).toBe('map');
   });
 
-  it('shows the Study on the whole screen from a tap on its tile, instead of its details', async () => {
+  it('opens the Study’s details over the whole map from a tap on its tile', async () => {
     await renderTheGathering('phone-location-test');
 
     fireEvent.click(screen.getByRole('button', { name: 'Details of Study' }));
 
     expect(board()?.getAttribute('data-view')).toBe('map');
-    const study = screen.getByRole('region', { name: 'Study' });
-    expect(within(study).getByRole('group', { name: 'The card of Study' })).toBeTruthy();
-    expect(document.activeElement).toBe(study);
-    expect(screen.queryByRole('dialog', { name: 'Study' })).toBeNull();
-    expect(screen.queryByRole('figure', { name: 'Study' })).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Study' }).hasAttribute('data-over-board')).toBe(
+      true,
+    );
+    expect(screen.getByRole('figure', { name: 'Study' })).toBeTruthy();
   });
 
-  it('brings the whole map back from the × in a location’s corner', async () => {
+  it('keeps the whole map when the Study’s details close', async () => {
     await renderTheGathering('phone-location-map-test');
     fireEvent.click(screen.getByRole('button', { name: 'Details of Study' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Back to the map' }));
+    fireEvent.click(
+      within(screen.getByRole('dialog', { name: 'Study' })).getByRole('button', { name: 'Close' }),
+    );
 
-    expect(screen.queryByRole('region', { name: 'Study' })).toBeNull();
-    expect(screen.getByRole('figure', { name: 'Study' })).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: 'Study' })).toBeNull();
     expect(board()?.getAttribute('data-view')).toBe('map');
-  });
-
-  it('shows one × in a location’s view, the one back to the map', async () => {
-    await renderTheGathering('phone-location-one-close-test');
-    fireEvent.click(screen.getByRole('button', { name: 'Details of Study' }));
-
-    expect(screen.getByRole('button', { name: 'Back to the map' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Back to the overview' })).toBeNull();
   });
 
   it.each([

@@ -85,10 +85,13 @@ export function DetailsDialog({
   kicker,
   title,
   onClose,
+  overBoard = false,
   children,
 }: {
   board: BoardView;
   hosted: HostedDecision;
+  /** A sheet over the board that leaves it in reach while it shows its page (`CardDialog`). */
+  overBoard?: boolean;
   /** The card in play the details are about, whose decisions keep it beside the page. */
   card?: CardFaceView;
   onClose: () => void;
@@ -110,6 +113,7 @@ export function DetailsDialog({
         title={title}
         onCancel={onClose}
         onClose={onClose}
+        overBoard={overBoard}
       >
         {children}
       </CardDialog>

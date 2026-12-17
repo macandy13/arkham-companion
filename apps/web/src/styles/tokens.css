@@ -281,7 +281,7 @@
   --touch-target: 2.75rem;
   /* Buttons on a card (the act's advance), small so the card stays compact. */
   --button-compact: 1.75rem;
-  /* How long a new location takes to slide in, in the phone's location mode. */
+  /* How long a short slide or fade takes (the map's tile swell, the brand mark). */
   --duration-slide: 0.25s;
   /* A pawn or enemy that goes to another location glides there on the map (M6.5b, `useGlides`). */
   --duration-glide: 0.45s;
@@ -386,6 +386,11 @@
    */
   --card-dialog-lowered-height: 7.5rem;
   /*
+   * A location's details over the map on a phone (MI.7): the sheet stays this low, so the map
+   * above it shows the location's neighbours; the page scrolls within it.
+   */
+  --card-dialog-over-board-height: 50dvh;
+  /*
    * The cards waiting behind a card dialog's card (`DecisionView.waiting`): each one further out
    * is turned by the angle and shifted by the shift sideways and half as much up, to the left on
    * a tablet and, by the smaller phone shift, to the right on a phone (card_dialog.css), where the
@@ -450,12 +455,6 @@
   --layout-zoom-card-width: 15rem;
   /* A sideways card zoomed (an investigator card), wide enough to read its abilities. */
   --layout-zoom-landscape-width: 30rem;
-  /* A neighbour's tile beside the location's card in the phone's location mode, as in the prototype. */
-  --layout-neighbour-width: 4.8rem;
-  /* A neighbour's slim tile on the card's left or right, so the card keeps most of the width. */
-  --layout-neighbour-side-width: 2.75rem;
-  /* A neighbour's connection symbol in the location mode. */
-  --layout-neighbour-symbol: 1.5rem;
   /* Connection lines on the map, in its SVG user units (mapLayout.ts TILE). */
   --map-line-width: 3px;
   /*

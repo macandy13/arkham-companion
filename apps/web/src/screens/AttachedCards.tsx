@@ -23,7 +23,7 @@ import { CardPickDialog } from './CardPickDialog';
  * The cards attached to a location or an enemy (`host`), fanned as small cards across the bottom
  * edge of its details, half outside the page, like cards tucked under it (ME.31b): in a card
  * dialog they go to its `TuckedCardsContext` slot, since the scrolling page would cut them off;
- * in the phone's location mode they stay in place. A card opens large to read, its picture saying
+ * elsewhere they stay in place. A card opens large to read, its picture saying
  * what it does (`CardZoom`), with what the players do to it by hand under it, as a Forced ability
  * or a card says (`CardAdjustments`: Move to…; for a treachery also Blank until the end of
  * the turn, for an asset Exhaust or Ready). A dashed card at the end attaches a player card the players
@@ -72,10 +72,9 @@ export function AttachedCards({ board, host }: { board: BoardView; host: Instanc
 
 /**
  * An attached card opened large to read (`CardZoom`), with its reminders (`CardReminders`) and
- * what the players do to it by hand under it (`CardAdjustments`); shared by the fan and the slips on the location's card in the
- * phone's location mode (`InteractiveLocationCard`).
+ * what the players do to it by hand under it (`CardAdjustments`).
  */
-export function AttachedCardZoom({
+function AttachedCardZoom({
   board,
   card,
   onClose,
@@ -102,7 +101,7 @@ export function AttachedCardZoom({
  * host's card type), and the dialog to pick one (`AttachCardDialog`), which attaches it (a
  * performed `AttachPlayerCard`); `open` is undefined when no card attaches to such a host.
  */
-export function useAttachCard(
+function useAttachCard(
   board: BoardView,
   host: InstanceId,
 ): { open: (() => void) | undefined; dialog: ReactNode } {

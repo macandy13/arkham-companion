@@ -65,7 +65,6 @@ export const appTexts = {
   detail: {
     close: 'Zurück zur Übersicht',
     openMap: 'Karte auf dem ganzen Bildschirm zeigen',
-    showMap: 'Zurück zur Karte',
   },
   log: {
     because: '({{cause}})',
@@ -576,17 +575,6 @@ export const appTexts = {
       title: 'Verbunden mit',
       change: 'Verbindungen ändern',
       none: 'Keinem Ort',
-    },
-    side: {
-      above: 'Oben',
-      left: 'Links',
-      right: 'Rechts',
-      below: 'Unten',
-    },
-    neighbour: {
-      goTo: 'Zu {{name}}',
-      blocked: 'verbarrikadiert',
-      oneWay: { out: 'nur von hier aus', in: 'nur hierher' },
     },
     reveal: 'Aufdecken',
     remove: {

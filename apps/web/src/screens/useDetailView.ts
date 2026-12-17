@@ -9,7 +9,7 @@ export type HeaderCardKind = 'encounter' | 'agenda' | 'act' | 'scenario' | 'pool
 
 /**
  * What the phone's detail view shows: a header card in the cards row, the map row (the whole map,
- * or one `location` in its place, the location mode), or an investigator's panel in the
+ * with one `location`'s details as a sheet over it), or an investigator's panel in the
  * investigators row.
  */
 export type DetailTarget =

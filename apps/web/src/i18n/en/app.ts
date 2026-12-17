@@ -65,7 +65,6 @@ export const appTexts = {
   detail: {
     close: 'Back to the overview',
     openMap: 'Show the map on the whole screen',
-    showMap: 'Back to the map',
   },
   log: {
     because: '({{cause}})',
@@ -570,17 +569,6 @@ export const appTexts = {
       title: 'Connected to',
       change: 'Change connections',
       none: 'No location',
-    },
-    side: {
-      above: 'Above',
-      left: 'To the left',
-      right: 'To the right',
-      below: 'Below',
-    },
-    neighbour: {
-      goTo: 'Go to {{name}}',
-      blocked: 'barricaded',
-      oneWay: { out: 'one way from here', in: 'one way to here' },
     },
     reveal: 'Reveal',
     remove: {
