@@ -1,7 +1,7 @@
 import { assertNever, shallowEqual, sum, withoutKey } from '@arkham/util';
 import { cardStats, comparableName, resolveAmount, type EngineContext } from '../cards';
 import type { Command, ResolveEffect, TestSkill } from '../commands';
-import { cardsInPlay } from '../doom';
+import { cardsInPlay, doomInPlay } from '../doom';
 import { isBlank } from '../lookup';
 import { cardOptionLabels } from '../decisions';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from '../ids';
@@ -45,6 +45,7 @@ import {
   type AbilityChoice,
   type AbilityCondition,
   type AbilityEffect,
+  type CountedToken,
   type DifficultyChange,
   type PickedRef,
   type PickMeasure,
@@ -53,6 +54,7 @@ import {
   type RelativeInvestigator,
   type RepeatedRef,
   type TimingWindow,
+  type TokenX,
   type WindowEvent,
   defaultScope,
   inRange,
@@ -257,7 +259,7 @@ export function conditionHolds(
   ctx: EngineContext,
   state: GameState,
   condition: AbilityCondition,
-  opened: OpenedWindow | undefined,
+  opened: WindowView | undefined,
 ): boolean {
   const { playerCount } = state.meta;
   switch (condition.kind) {
@@ -300,6 +302,59 @@ export function conditionHolds(
   }
 }
 
+/**
+ * What conditions and quantities read of a window: an `OpenedWindow`, or a skill test as its
+ * chaos tokens see it (`tokenValue`), which no card opened, so `self` names nothing there.
+ */
+type WindowView = Omit<OpenedWindow, 'window' | 'scope' | 'cardId'> & { cardId?: InstanceId };
+
+/**
+ * The value of a symbol chaos token the scenario counts on the table (`CountedToken`), read as
+ * the test `investigatorId` takes at `locationId` resolves: `you()` is the tester and
+ * `yourLocation()` where they test.
+ */
+export function countedTokenValue(
+  ctx: EngineContext,
+  state: GameState,
+  test: { readonly investigatorId: InvestigatorId; readonly locationId?: InstanceId },
+  counted: CountedToken,
+): number {
+  const opened: WindowView = { investigatorId: test.investigatorId, locationId: test.locationId };
+  switch (counted.kind) {
+    case 'when':
+      return conditionHolds(ctx, state, counted.condition, opened)
+        ? counted.then
+        : counted.otherwise;
+    case 'minusX': {
+      const x = tokenX(ctx, state, counted.x, opened) * (counted.times ?? 1) + (counted.plus ?? 0);
+      // Subtracting from 0 rather than negating keeps "none" a plain 0, not -0, in the trace.
+      return 0 - x;
+    }
+    default:
+      return assertNever(counted);
+  }
+}
+
+/** The X of a "-X" token as `opened` reads it. */
+function tokenX(ctx: EngineContext, state: GameState, x: TokenX, opened: WindowView): number {
+  switch (x.kind) {
+    case 'count':
+      return countOf(ctx, state, x.of, opened);
+    case 'sum':
+      return sum(quantities(ctx, state, x.of, opened));
+    case 'highest':
+      return Math.max(0, ...quantities(ctx, state, x.of, opened));
+    case 'doomInPlay':
+      return doomInPlay(state);
+    case 'actNumber': {
+      const act = currentCard(state, 'act');
+      return act === undefined ? 0 : (cardStats(ctx.cards, act.code).stage?.number ?? 0);
+    }
+    default:
+      return assertNever(x);
+  }
+}
+
 /** How many things `of` names outside any window ("for each enemy beneath the act"). */
 export function countOnTable(ctx: EngineContext, state: GameState, of: RepeatedRef): number {
   return countOf(ctx, state, of, undefined);
@@ -310,11 +365,11 @@ function countOf(
   ctx: EngineContext,
   state: GameState,
   of: RepeatedRef | PickedRef,
-  opened: OpenedWindow | undefined,
+  opened: WindowView | undefined,
 ): number {
   const refs = windowRefs(ctx, state, opened);
   if (isRepeatedRef(of)) return eachId(ctx, state, of, refs).length;
-  if (opened === undefined) return 0;
+  if (opened?.cardId === undefined) return 0;
   return candidatesFor(ctx, state, of, opened.cardId, refs).length;
 }
 
@@ -323,7 +378,7 @@ function quantities(
   ctx: EngineContext,
   state: GameState,
   quantity: Quantity,
-  opened: OpenedWindow | undefined,
+  opened: WindowView | undefined,
 ): number[] {
   const refs = windowRefs(ctx, state, opened);
   switch (quantity.kind) {
@@ -876,7 +931,7 @@ export function candidatesOf(
 function windowRefs(
   ctx: EngineContext,
   state: GameState,
-  opened: Pick<OpenedWindow, 'cardId' | 'investigatorId' | 'locationId' | 'thatCardId'> | undefined,
+  opened: WindowView | undefined,
 ): ResolvedRefs {
   if (opened === undefined) {
     return {
@@ -901,8 +956,13 @@ function windowRefs(
     lead: activeLead(state),
     windowLocation:
       opened.locationId ??
-      (investigator && attachableLocation(ctx, state, opened.cardId, investigator)),
-    selfLocation: locationOfCard(state, requireCard(state.cards, opened.cardId)),
+      (investigator && opened.cardId !== undefined
+        ? attachableLocation(ctx, state, opened.cardId, investigator)
+        : undefined),
+    selfLocation:
+      opened.cardId === undefined
+        ? undefined
+        : locationOfCard(state, requireCard(state.cards, opened.cardId)),
     thatCard: opened.thatCardId,
     onlyCopy: (code) => theOnlyCopy(state, code),
     setAsideCopy: (code) => setAsideCopyOf(state, code, 0),
