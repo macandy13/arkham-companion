@@ -43,29 +43,41 @@
   background: none;
 }
 
-/* A round and phase heads its steps and stays on top while they scroll under it. */
-#board dialog[data-dialog='log'] h3 {
+/*
+ * A round and phase heads its steps and stays on top while they scroll under it. Its first step's
+ * time and way back sit at the heading line's end, clear of the rule beneath.
+ */
+#board dialog[data-dialog='log'] header {
   position: sticky;
   top: 0;
-  margin: 0;
-  padding-block: var(--space-1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-1) var(--space-2);
   border-block-end: var(--border-width) solid var(--color-accent);
   background: var(--color-background);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
+#board dialog[data-dialog='log'] h3 {
+  margin: 0;
+  color: var(--color-text);
   font-size: var(--font-size-body);
 }
 
 /* A step: whose turn and when on one line, then its lines, a rule before the next step. */
-#board dialog[data-dialog='log'] h3 + ol > li {
+#board dialog[data-dialog='log'] header + ol > li {
   display: grid;
   gap: var(--space-1);
   padding-block: var(--space-2);
 }
 
-#board dialog[data-dialog='log'] h3 + ol > li:not(:last-child) {
+#board dialog[data-dialog='log'] header + ol > li:not(:last-child) {
   border-block-end: var(--border-width) solid var(--color-border);
 }
 
-#board dialog[data-dialog='log'] h3 + ol > li > p {
+#board dialog[data-dialog='log'] header + ol > li > p {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -74,17 +86,20 @@
   font-size: var(--font-size-note);
 }
 
-#board dialog[data-dialog='log'] h3 + ol > li > ul {
+#board dialog[data-dialog='log'] header + ol > li > ul {
   gap: var(--space-1);
 }
 
 /* The time and going back sit at the line's end, whichever of them comes first. */
-#board dialog[data-dialog='log'] h3 + ol > li > p > :is(time, button:not(time ~ button)) {
+#board
+  dialog[data-dialog='log']
+  :is(header, header + ol > li > p)
+  > :is(time, button:not(time ~ button)) {
   margin-inline-start: auto;
 }
 
-/* Going back is a small button on the heading line, so it takes no row and the lines stay what the eye reads. */
-#board dialog[data-dialog='log'] h3 + ol > li > p > button {
+/* Going back is a small button on its step's line, so it takes no row and the lines stay what the eye reads. */
+#board dialog[data-dialog='log'] :is(header, header + ol > li > p) > button {
   min-height: var(--button-compact);
   font-size: var(--font-size-note);
 }
