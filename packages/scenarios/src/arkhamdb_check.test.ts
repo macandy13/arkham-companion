@@ -5,7 +5,7 @@ import type { CardDef } from '@arkham/carddata';
 import { CACHE_DIR } from '@arkham/carddata/src/fetch';
 import type { CardStats, ScaledValue } from '@arkham/engine';
 import { describe, expect, it } from 'vitest';
-import { coreSetPlayerCardDefs } from './player_cards';
+import { coreSet2026PlayerCardDefs, coreSetPlayerCardDefs } from './player_cards';
 import { queenOfAshCardDefs } from './queen_of_ash/cards';
 import { smokeAndMirrorsCardDefs } from './smoke_and_mirrors/cards';
 import { spreadingFlamesCardDefs } from './spreading_flames/cards';
@@ -179,7 +179,12 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
   {
     campaign: 'Brethren of Ash',
     pack: 'core_2026',
-    cards: [...spreadingFlamesCardDefs, ...smokeAndMirrorsCardDefs, ...queenOfAshCardDefs],
+    cards: [
+      ...spreadingFlamesCardDefs,
+      ...smokeAndMirrorsCardDefs,
+      ...queenOfAshCardDefs,
+      ...coreSet2026PlayerCardDefs,
+    ],
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);

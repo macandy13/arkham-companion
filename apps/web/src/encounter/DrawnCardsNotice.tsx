@@ -4,6 +4,7 @@ import type { BoardView, CardPlaceView, EncounterCardView, InvestigatorId } from
 import { assertNever } from '@arkham/util';
 import { CardMoves } from './CardMoves';
 import type { DrawnCard } from './drawnCards';
+import { Notice } from '../screens/Notice';
 
 /**
  * Tells the players which encounter cards the last step drew and where each went
@@ -52,7 +53,10 @@ export function DrawnCardsNotice({
   };
 
   return (
-    <aside role="status" aria-label={t('encounter.drawnLabel')}>
+    <Notice
+      kicker={t('encounter.drawnLabel')}
+      actions={[{ label: t('notice.dismiss'), onClick: onDismiss }]}
+    >
       <ul>
         {drawn.map(({ card, drawnFor, place }) => (
           <DrawnLine key={card.id} board={board} card={card} onPutIntoPlay={onPutIntoPlay}>
@@ -66,10 +70,7 @@ export function DrawnCardsNotice({
           </DrawnLine>
         ))}
       </ul>
-      <button type="button" onClick={onDismiss}>
-        {t('notice.dismiss')}
-      </button>
-    </aside>
+    </Notice>
   );
 }
 

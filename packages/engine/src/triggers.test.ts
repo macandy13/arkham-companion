@@ -147,6 +147,7 @@ import {
 } from '../test/utils';
 import { cardsInZone } from './lookup';
 import { heldTokens } from './tokens';
+import { dealDamageTo } from './abilities/dsl';
 
 const hall = instanceId('hall');
 const cellar = instanceId('cellar');
@@ -1176,7 +1177,7 @@ describe('trigger bus', () => {
       {
         name: 'engaged with alice, by damage',
         zone: engagedWith(alice),
-        command: { type: 'DamageEnemy', enemyId: wailingSpawn, amount: 1 },
+        command: dealDamageTo(wailingSpawn, 1),
       },
     ])(
       'deals 1 horror to each investigator in the hall when it is defeated $name',

@@ -2,7 +2,7 @@ import type { EngineContext } from './cards';
 import type { ClueSpend } from './commands';
 import type { CluesDiscovered, DefeatCause, TokensChanged } from './events';
 import type { InstanceId, InvestigatorId } from './ids';
-import { CommandRejected } from './rejection';
+import { CommandRejected, requirePositiveAmount } from './rejection';
 import { isRestrictedFor } from './restrictions';
 import { heldTokens } from './tokens';
 import type { GameState, Investigator, SkillName, SkillValues, TokenKind } from './state';
@@ -171,8 +171,7 @@ export function groupCluePayments(
 ): TokensChanged[] {
   const payers = new Set<InvestigatorId>();
   const payments = spend.map((payment): TokensChanged => {
-    if (!Number.isInteger(payment.amount) || payment.amount <= 0)
-      throw new CommandRejected({ code: 'invalidTokenDelta', delta: payment.amount });
+    requirePositiveAmount(payment.amount);
     const investigator = activeInvestigator(state, payment.investigatorId);
     if (payers.has(investigator.id))
       throw new CommandRejected({
@@ -215,6 +214,37 @@ export function defaultCluePayments(
     left -= amount;
     return amount > 0 ? [{ investigatorId: investigator.id, amount }] : [];
   });
+}
+
+/**
+ * The events that pay a group clue cost of `required` by the investigators at `locationId` (every
+ * investigator who may spend clues without one, `clueSpendersAt`): each what `spend` lists, or
+ * `first` all they can and then the others in seat order. Rejects a payer elsewhere
+ * (`investigatorNotAtLocation`), so "only investigators in the Guest Hall may spend" holds whoever
+ * sends the split.
+ */
+export function cluePaymentsAt(
+  ctx: EngineContext,
+  state: GameState,
+  spend: readonly ClueSpend[] | undefined,
+  required: number,
+  locationId: InstanceId | undefined,
+  first: InvestigatorId | undefined,
+): TokensChanged[] {
+  const payers = clueSpendersAt(ctx, state, locationId);
+  const split = spend ?? defaultCluePayments(ctx, state, first, required, payers);
+  if (locationId !== undefined) {
+    const elsewhere = split.find(
+      ({ investigatorId }) => !payers.some((inv) => inv.id === investigatorId),
+    );
+    if (elsewhere !== undefined)
+      throw new CommandRejected({
+        code: 'investigatorNotAtLocation',
+        investigatorId: elsewhere.investigatorId,
+        locationId,
+      });
+  }
+  return groupCluePayments(ctx, state, split, required);
 }
 
 /** The investigator's `token`s change by `delta` (`TokensChanged`). */

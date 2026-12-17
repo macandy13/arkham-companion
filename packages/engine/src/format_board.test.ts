@@ -23,6 +23,7 @@ import {
   placeDoomOnAgenda,
 } from './index';
 import { stateAfter } from '../test/utils';
+import { dealDamageTo } from './abilities/dsl';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -86,12 +87,10 @@ const { context, state: startState } = newGame()
   .start();
 
 function startedBoard(): GameState {
-  return stateAfter(
-    context,
-    startState,
-    { type: 'DamageEnemy', enemyId: ghoul, amount: 2 },
-    { type: 'ExhaustCard', cardId: ghoul },
-  );
+  return stateAfter(context, startState, dealDamageTo(ghoul, 2), {
+    type: 'ExhaustCard',
+    cardId: ghoul,
+  });
 }
 
 describe('formatBoard', () => {

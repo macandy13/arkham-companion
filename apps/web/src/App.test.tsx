@@ -90,6 +90,30 @@ describe('AppRoutes', () => {
     expect(screen.getByRole('heading', { level: 1, name: above })).toBeTruthy();
   });
 
+  it('returns from Settings and its Collection to the game board Settings was opened from', async () => {
+    const store = createAppStore(new IndexedDbStore('app-routes-return-test'));
+    const id = await store.getState().startScenario({
+      title: 'Friday night',
+      ctx: { cards: theGatheringCards, scenario: theGathering },
+      difficulty: 'easy',
+      seed: 3,
+      investigators: [],
+    });
+    renderAt(`/game/${id}`, store);
+    fireEvent.click(await screen.findByRole('button', { name: 'Menu' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Settings' }));
+    fireEvent.click(await screen.findByRole('link', { name: /Nothing ticked yet/ }));
+    const back = () =>
+      fireEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Back' }));
+
+    back();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy();
+    back();
+
+    await screen.findByRole('button', { name: 'Menu' });
+    expect(document.querySelector('#app > header')).toBeNull();
+  });
+
   it("opens a place from the app bar's menu and closes the menu on the way", () => {
     renderAt('/');
 

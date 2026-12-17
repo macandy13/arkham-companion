@@ -1,4 +1,4 @@
-import { assertNever } from '@arkham/util';
+import { assertNever, isPositiveInteger } from '@arkham/util';
 import type { InvestigatorFate, StoryCondition } from './campaign/campaign_log';
 import type { CommandType, StageDeck } from './commands';
 import type {
@@ -106,8 +106,6 @@ export type Rejection =
       held: number;
       delta: number;
     }
-  /** `MoveTokens` from or to an investigator for a token investigators don't hold (doom, …). */
-  | { code: 'tokenNotOnInvestigators'; token: TokenKind }
   /** `MoveTokens` from the pool to the pool, or `'all'` from the pool, which holds no count. */
   | { code: 'invalidTokenMove' }
   /** `Advance` while that deck has no current card. */
@@ -350,6 +348,25 @@ export class CommandRejected extends Error {
   }
 }
 
+/**
+ * Rejects an amount a command takes, gains, pays or deals that is not a positive whole number
+ * (`invalidTokenDelta`): zero or a fraction in a fixed amount is a mistake in the caller or the card data (only an
+ * "up to" move may come to nothing, which `handleMoveTokens` checks first).
+ */
+export function requirePositiveAmount(amount: number): void {
+  if (!isPositiveInteger(amount))
+    throw new CommandRejected({ code: 'invalidTokenDelta', delta: amount });
+}
+
+/**
+ * Rejects a signed token change that is not a whole, non-zero number (`invalidTokenDelta`); the
+ * by-hand adjustments take both signs, so only zero and fractions are mistakes.
+ */
+export function requireTokenDelta(delta: number): void {
+  if (!Number.isInteger(delta) || delta === 0)
+    throw new CommandRejected({ code: 'invalidTokenDelta', delta });
+}
+
 function describe(r: Rejection): string {
   switch (r.code) {
     case 'invalidSeed':
@@ -436,8 +453,6 @@ function describe(r: Rejection): string {
       return `${r.cardId} has ${r.available} clues, ${r.requested} requested`;
     case 'tooFewTokens':
       return `${r.investigatorId} holds ${r.held} ${r.token} tokens, ${-r.delta} wanted`;
-    case 'tokenNotOnInvestigators':
-      return `investigators hold no ${r.token} tokens`;
     case 'invalidTokenMove':
       return 'tokens move between the pool and a card or investigator, and never all of the pool';
     case 'noCurrentCard':
