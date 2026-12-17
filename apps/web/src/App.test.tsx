@@ -68,7 +68,7 @@ describe('AppRoutes', () => {
     { path: '/new', bar: ['New game', 'A campaign or one scenario'], heading: undefined, up: true },
     {
       path: '/new?mode=quick',
-      bar: ['Quick game', 'One scenario, no campaign log'],
+      bar: ['One scenario', 'One scenario, no campaign log'],
       heading: undefined,
       up: true,
     },

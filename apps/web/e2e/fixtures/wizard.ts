@@ -9,7 +9,7 @@ export async function startQuickGame(
   page: Page,
   investigators: readonly string[] = ['Fake Seeker'],
 ): Promise<void> {
-  await page.getByRole('link', { name: 'Quick game' }).first().click();
+  await page.getByRole('link', { name: 'One scenario', exact: true }).first().click();
   await seatQuickGame(page, investigators);
 }
 

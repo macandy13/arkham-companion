@@ -1,7 +1,8 @@
 import { allConnections, isLocationInPlay, sameEdge } from './board';
 import type { InstanceId } from './ids';
-import { defeatCause, statValue, findInvestigator } from './investigators';
-import { INVESTIGATOR_STATS, type GameState } from './state';
+import { defeatCause, findInvestigator } from './investigators';
+import { heldTokens } from './tokens';
+import { TOKEN_KINDS, type GameState } from './state';
 import { zoneKey } from './zone';
 import { currentCardIds } from './lookup';
 
@@ -122,8 +123,8 @@ function decisionErrors(state: GameState): string[] {
 function investigatorErrors(state: GameState): string[] {
   const errors: string[] = [];
   for (const inv of state.investigators) {
-    for (const stat of INVESTIGATOR_STATS) {
-      if (statValue(inv, stat) < 0) errors.push(`investigator ${inv.id} has negative ${stat}`);
+    for (const token of TOKEN_KINDS) {
+      if (heldTokens(inv, token) < 0) errors.push(`investigator ${inv.id} has negative ${token}`);
     }
     if (!Number.isInteger(inv.actionsRemaining) || inv.actionsRemaining < 0)
       errors.push(`investigator ${inv.id} has ${inv.actionsRemaining} actions remaining`);
