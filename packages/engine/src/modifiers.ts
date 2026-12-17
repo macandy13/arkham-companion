@@ -314,7 +314,8 @@ export function withModifiedLimits(
 
 /**
  * The hand size `investigator` discards down to in the upkeep phase: the printed 8
- * (`PRINTED_HAND_SIZE`) plus every active hand size modifier, never below 0. The players keep
+ * (`PRINTED_HAND_SIZE`) plus every active hand size modifier and the players' own change
+ * (`Investigator.handSizeChange`), never below 0. The players keep
  * their hands, so only the investigator's view shows it (`InvestigatorView.handSize`).
  */
 export function handSize(ctx: EngineContext, state: GameState, investigator: Investigator): number {
@@ -326,7 +327,7 @@ export function handSize(ctx: EngineContext, state: GameState, investigator: Inv
     0,
     changes.reduce(
       (total, { modifier, by }) => (modifier.value === 'handSize' ? total + by : total),
-      PRINTED_HAND_SIZE,
+      PRINTED_HAND_SIZE + (investigator.handSizeChange ?? 0),
     ),
   );
 }

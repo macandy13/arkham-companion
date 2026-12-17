@@ -28,9 +28,7 @@ import { Skills } from './Skills';
  * cards they control (`PlayArea`) and their turn controls. Before where they are, a pentagon marks
  * the lead investigator, like the game's lead investigator token, and a bookmark that reminders
  * lie on them (MH.4d2, listed by the header's Reminders); whose turn it is needs no
- * marker, since only their turn controls carry the action arrows. A hand size a card changes
- * (`InvestigatorView.handSize`) gets a line under where they are, for the upkeep phase's discard, which the
- * players do themselves. Health and sanity show what is left of the printed value, like
+ * marker, since only their turn controls carry the action arrows. Health and sanity show what is left of the printed value, like
  * the dials, while the damage and horror taken lie on them like the tokens on the card.
  */
 export function InvestigatorPanel({
@@ -189,7 +187,7 @@ export function InvestigatorPanel({
           footer={cardEffects}
         >
           <Skills board={board} investigator={investigator} />
-          <Counters board={board} investigator={investigator} />
+          <Counters board={board} investigator={investigator} whole />
         </InvestigatorCard>
       )}
       <p data-whereabouts="">
@@ -203,9 +201,6 @@ export function InvestigatorPanel({
         )}
         <span>{statusLine(investigator, onTurn, t)}</span>
       </p>
-      {investigator.handSize !== undefined && investigator.status === 'active' && (
-        <p data-hand-size="">{t('investigators.handSize', { count: investigator.handSize })}</p>
-      )}
       <PlayArea
         board={board}
         investigator={investigator}

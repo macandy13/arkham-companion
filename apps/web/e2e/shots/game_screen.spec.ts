@@ -34,7 +34,7 @@ test('the house map with Roland Banks in the Hallway', async ({ page }) => {
   await expect(hallway.getByRole('img', { name: 'Roland Banks' })).toBeVisible();
 });
 
-test('Roland Banks controlling a Laboratory Assistant, their hand size of 10 on a quiet line under where they are, kept on the phone’s compact panel', async ({
+test('Roland Banks controlling a Laboratory Assistant, their hand size of 10 a counter on their card', async ({
   page,
 }) => {
   await resumeImportedGame(
@@ -44,7 +44,7 @@ test('Roland Banks controlling a Laboratory Assistant, their hand size of 10 on 
   );
 
   const roland = page.getByRole('region', { name: 'Roland Banks' });
-  await expect(roland.getByText('Hand size 10')).toBeVisible();
+  await expect(roland.getByRole('img', { name: 'Hand size 10' })).toBeVisible();
 });
 
 test('the Attic’s connections ticked in the menu its line opens, the Parlor connected as a card connects them', async ({

@@ -7,6 +7,7 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  correctHandSize,
   effectiveValue,
   encounterDiscard,
   engagedWith,
@@ -694,6 +695,40 @@ describe('a hand size modifier', () => {
     const board = boardView(context, state);
     expect(board.investigator(alice).handSize).toBe(10);
     expect(board.investigator(bob).handSize).toBeUndefined();
+  });
+
+  it.each([
+    {
+      corrections: [2],
+      handSize: 12,
+      with: 'a lab assistant and +2 for a card the app doesn’t know',
+    },
+    { corrections: [2, -2], handSize: 10, with: 'a lab assistant and a +2 taken back' },
+    { corrections: [-12], handSize: 0, with: 'a lab assistant and -12' },
+  ])('shows alice’s hand size as $handSize with $with', ({ corrections, handSize }) => {
+    const assistant = instanceId('assistant');
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .withCard(
+        assistant,
+        blankAsset('lab_assistant', {
+          modifiers: [{ value: 'handSize', of: 'controller', by: 2 }],
+        }),
+        playAreaOf(alice),
+      )
+      .start();
+
+    const corrected = corrections.reduce(
+      (current, delta) =>
+        stateAfter(context, current, {
+          type: 'ManualAdjust',
+          adjustment: correctHandSize(alice, delta),
+        }),
+      state,
+    );
+
+    expect(boardView(context, corrected).investigator(alice).handSize).toBe(handSize);
   });
 
   it('leaves alice’s hand size out while nothing changes the printed 8', () => {

@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import {
   adjustStat,
   type BoardView,
+  correctHandSize,
+  PRINTED_HAND_SIZE,
   type InvestigatorView,
   placeYourClues,
   takeOneClue,
@@ -26,15 +28,20 @@ import { usePlay } from '../screens/PlayContext';
  * header's token pool, which heals, spends or removes it (`useReturnToPool`). A double tap on a counter opens its − / + bubble
  * (`CounterBubble`, M6.9), whose steps go by rule, so damage can defeat; a
  * clue goes to or comes from their location, as dragging it does, since the game's clues only
- * move between investigators and locations.
+ * move between investigators and locations. The hand size, which the players discard down to in
+ * the upkeep phase, shows while it isn't the printed 8, and always on the `whole` card, where the
+ * players correct it for a player card the app doesn't know (`correctHandSize`).
  */
 export function Counters({
   board,
   investigator,
+  whole = false,
 }: {
   /** The board a clue dragged off the card lands on (`useClueDrag`). */
   board: BoardView;
   investigator: InvestigatorView;
+  /** On the whole card (`InvestigatorCard`), which shows the hand size even at the printed 8. */
+  whole?: boolean;
 }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
@@ -50,6 +57,7 @@ export function Counters({
   const resourceBack = useReturnToPool('resource', () => adjust('resource', -1));
   const doomBack = useReturnToPool('doom', () => adjust('doom', -1));
   const doom = investigator.doom ?? 0;
+  const hand = investigator.handSize ?? PRINTED_HAND_SIZE;
   const dragOff = (count: number, drag: TokenDragHandlers) =>
     off || count === 0 ? undefined : drag;
   const [open, setOpen] = useState<{ kind: StatKind; anchor: Element }>();
@@ -99,6 +107,13 @@ export function Counters({
       lower: { label: t('tokens.doom.remove'), disabled: off || doom === 0 },
       raise: { label: t('tokens.doom.add'), disabled: off },
       onStep: (delta) => adjust('doom', delta),
+    },
+    handSize: {
+      label: t('investigators.handSize'),
+      value: hand,
+      lower: { label: t('investigators.lowerHandSize'), disabled: off || hand === 0 },
+      raise: { label: t('investigators.raiseHandSize'), disabled: off },
+      onStep: (delta) => void actions.correct(correctHandSize(id, delta)),
     },
   };
   // Not while a step is queued, nor once they left the game.
@@ -152,6 +167,16 @@ export function Counters({
             {...bubbleFor('doom')}
           />
         )}
+        {(whole || investigator.handSize !== undefined || open?.kind === 'handSize') && (
+          <Stat
+            kind="handSize"
+            label={t('investigators.handSize')}
+            short={t('investigators.handSizeShort')}
+            value={hand}
+            shown={t('investigators.handSizeOf', { count: hand })}
+            {...bubbleFor('handSize')}
+          />
+        )}
       </dl>
       {clueDrag.shown}
       {damageBack.shown}
@@ -192,9 +217,9 @@ export function statusLine(
 /**
  * The counters of an investigator's panel, which the stylesheet gives their icons by. A double tap
  * opens a − / + bubble on each, doom too, which shows once a card places it and goes when the
- * players remove it.
+ * players remove it, and the hand size, which no token counts.
  */
-type StatKind = 'health' | 'sanity' | 'clues' | 'resources' | 'doom';
+type StatKind = 'health' | 'sanity' | 'clues' | 'resources' | 'doom' | 'handSize';
 
 /** What a counter's bubble shows and does (`CounterBubble`): its name, count and two steps. */
 interface Bubble {
@@ -209,7 +234,7 @@ interface Bubble {
  * The token each counter counts (MD.8b), which it shows its count on. Health and sanity count the
  * damage and horror taken, but show what is left on their printed symbol instead (`PipRing`).
  */
-const STAT_TOKENS: Record<StatKind, GameTokenKind> = {
+const STAT_TOKENS: Record<Exclude<StatKind, 'handSize'>, GameTokenKind> = {
   health: 'damage',
   sanity: 'horror',
   clues: 'clue',
@@ -276,6 +301,12 @@ function Stat({
               )}
               <PipRing max={printed.max} taken={printed.taken} radius={PIP_RING_RADIUS} />
             </svg>
+            <data key={change?.key} value={value} data-delta={deltaText(change)}>
+              {value}
+            </data>
+          </span>
+        ) : kind === 'handSize' ? (
+          <span role="img" aria-label={shown} data-hand="" {...bubble}>
             <data key={change?.key} value={value} data-delta={deltaText(change)}>
               {value}
             </data>

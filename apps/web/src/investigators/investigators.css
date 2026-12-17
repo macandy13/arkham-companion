@@ -112,20 +112,20 @@
 /*
  * Where the investigator is and how their round goes, a line under their card in the table's
  * colours, after the lead marker: a pentagon like the game's lead investigator token. The turn
- * needs no marker, since the turn controls' action arrows show whose turn it is. A hand size a
- * card changes gets a line of its own under it in the same quiet type: on a phone the turn
- * controls leave no room beside the markers.
+ * needs no marker, since the turn controls' action arrows show whose turn it is.
  */
-#board > #investigators > section > :is(p[data-whereabouts], p[data-hand-size]) {
+#board > #investigators > section > p[data-whereabouts] {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-note);
 }
 
-#board > #investigators > section > p[data-whereabouts] {
-  display: flex;
-  gap: var(--space-1);
-  align-items: center;
+/* A hand size a card changes, after where they are. */
+#investigators p[data-whereabouts] > [data-hand-size]::before {
+  content: '· ';
 }
 
 #investigators p[data-whereabouts] > [data-marker] {
@@ -244,6 +244,33 @@
   display: grid;
   justify-content: center;
   margin: 0;
+}
+
+/*
+ * The hand size, which no token counts: a small parchment card edged in the page's muted ink, its
+ * size written on it, quieter than the tokens beside it; on the tablet's banner it lies on the art.
+ */
+:is(#investigators, [data-strip]) [data-stat='handSize'] {
+  --stat-colour: var(--color-ink-muted);
+}
+
+#investigators [data-stat='handSize'] dt::before {
+  content: none;
+}
+
+#investigators dd > [data-hand] {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--stat-hand-width);
+  aspect-ratio: 5 / 7;
+  border: var(--border-width) solid var(--stat-colour);
+  border-radius: var(--card-slip-radius);
+  background: var(--color-parchment);
+  color: var(--stat-colour);
+  font-size: var(--token-count-size);
+  font-variant-numeric: lining-nums;
 }
 
 /* The counter's token (`GameToken`), its count in the token's disc. */
