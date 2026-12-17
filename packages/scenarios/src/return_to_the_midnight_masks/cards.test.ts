@@ -111,6 +111,23 @@ describe('Return Cult of Umôrdhoth', () => {
     expect(table.board.agenda?.doom).toBe(2);
   });
 
+  it('advances the agenda when the doom alice fails Jeremiah Pierce by reaches its threshold', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withAgenda(agenda, blankAgenda('agenda', fixed(2)))
+        .withLocation(rivertown, blankLocation('rivertown'), { revealed: true })
+        .withCard(jeremiah, cardOf('50044'), atLocation(rivertown))
+        .withInvestigator(alice, { locationId: rivertown })
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, jeremiah);
+    table.resolveTest({ failedBy: 2 }, { for: alice });
+
+    expect(table.board.agenda?.doom).toBe(2);
+    expect(table.state.pending.map((decision) => decision.id)).toEqual(['advanceAgenda:agenda']);
+  });
+
   it('has alice draw the top 3 encounter cards, then adds Alma Hill to the victory display', () => {
     const table = PlayTable.start(
       newGame()

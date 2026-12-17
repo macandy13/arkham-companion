@@ -70,11 +70,9 @@ function returnToStep(step: SetupStep): SetupStep[] {
       ];
     case 'spawn':
       // "Search for any 1-health Cultist enemy" instead of an Acolyte: the Devourer's Cult's
-      // Disciple is the deck's one. Its "after you spawn" choice is no Acolyte doom, so the
-      // players resolve it at the table.
-      return step.code === core.acolyte
-        ? [{ kind: 'spawn', code: codes.discipleOfTheDevourer, at: step.at }]
-        : [step];
+      // Disciple is the deck's one. Its forced "after you spawn" ability triggers during setup as
+      // the Acolyte's does, and with no clues yet its only choice is 1 doom: the Acolyte's tokens.
+      return step.code === core.acolyte ? [{ ...step, code: codes.discipleOfTheDevourer }] : [step];
     case 'scenarioDeck':
       return [{ ...step, codes: cultistDeck }];
     case 'shuffle':

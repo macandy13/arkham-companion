@@ -4,13 +4,19 @@ import {
   campaign,
   cardDbWith,
   encounterDeck,
+  instanceId,
   PlayTable,
+  victoryDisplay,
   type ScenarioContext,
 } from '@arkham/engine';
 import { codesIn, investigatorSeats, standardInvestigatorCards } from '@arkham/engine/test/utils';
 import { ZEALOT_STORY } from '../night_of_the_zealot/story';
-import { MIDNIGHT_MASKS_RESOLUTIONS } from '../the_midnight_masks/cards';
-import { returnToTheMidnightMasksCards } from './cards';
+import { MIDNIGHT_MASKS_CODES, MIDNIGHT_MASKS_RESOLUTIONS } from '../the_midnight_masks/cards';
+import {
+  RETURN_TO_THE_MIDNIGHT_MASKS_CODES,
+  RETURN_TO_THE_MIDNIGHT_MASKS_SETS,
+  returnToTheMidnightMasksCards,
+} from './cards';
 import { returnToTheMidnightMasks, returnToTheMidnightMasksResolutions } from './scenario';
 
 const ctx: ScenarioContext = {
@@ -18,6 +24,8 @@ const ctx: ScenarioContext = {
   scenario: returnToTheMidnightMasks,
 };
 const cultistDeck = { kind: 'scenarioDeck', deck: 'cultist' } as const;
+const returnTo = RETURN_TO_THE_MIDNIGHT_MASKS_CODES;
+const coreSet = MIDNIGHT_MASKS_CODES;
 
 /** Two investigators at a table shuffled with `seed`. */
 function twoPlayerTable(seed: number): PlayTable {
@@ -26,15 +34,15 @@ function twoPlayerTable(seed: number): PlayTable {
 
 describe('Return to the Midnight Masks setup', () => {
   it.each([
-    { seed: 1, agenda: 'Predator or Prey? (50026a)', setAside: ['Narôgath'] },
-    { seed: 3, agenda: 'Predator or Prey? (01121a)', setAside: ['The Masked Hunter'] },
+    { seed: 1, agenda: returnTo.predatorOrPrey, setAside: ['Narôgath'] },
+    { seed: 3, agenda: coreSet.predatorOrPrey, setAside: ['The Masked Hunter'] },
   ])(
-    'starts with the agenda 1 version of seed $seed and sets aside $setAside behind it',
+    'starts with the agenda 1 version $agenda with seed $seed and sets aside $setAside behind it',
     ({ seed, agenda, setAside }) => {
       const table = twoPlayerTable(seed);
       const [first] = codesIn(table.state, { kind: 'agendaDeck' });
 
-      expect(`Predator or Prey? (${first})`).toBe(agenda);
+      expect(first).toBe(agenda);
       expect(table.board.namesIn({ kind: 'setAside' })).toEqual(setAside);
     },
   );
@@ -57,36 +65,30 @@ describe('Return to the Midnight Masks setup', () => {
   });
 
   it.each([
-    {
-      seed: 1,
-      returnTo: ['Easttown', 'Miskatonic University', 'Rivertown'],
-      versions: ['50027#1', '01134#1', '50029#1', '50030#1'],
-    },
-    {
-      seed: 3,
-      returnTo: ['Northside', 'Rivertown'],
-      versions: ['01132#1', '50028#1', '01129#1', '50030#1'],
-    },
+    { seed: 1, returnToVersions: ['Easttown', 'Miskatonic University', 'Rivertown'] },
+    { seed: 3, returnToVersions: ['Northside', 'Rivertown'] },
   ])(
-    'puts the Return to $returnTo and the Core Set others into play with seed $seed',
-    ({ seed, versions }) => {
+    'puts the Return to $returnToVersions and the Core Set others into play with seed $seed',
+    ({ seed, returnToVersions }) => {
       const table = twoPlayerTable(seed);
-      const versionOf = (name: string) => table.board.location(byName(name)).id;
+      const isReturnToVersion = (name: string) =>
+        table.board.location(byName(name)).encounterSet ===
+        RETURN_TO_THE_MIDNIGHT_MASKS_SETS.returnToTheMidnightMasks;
 
       expect(
-        ['Easttown', 'Northside', 'Miskatonic University', 'Rivertown'].map(versionOf),
-      ).toEqual(versions);
+        ['Easttown', 'Northside', 'Miskatonic University', 'Rivertown'].filter(isReturnToVersion),
+      ).toEqual(returnToVersions);
     },
   );
 
-  it('spawns a Disciple of the Devourer for the second investigator, no Acolyte', () => {
+  it('spawns a Disciple of the Devourer with 1 doom for the second investigator, no Acolyte', () => {
     const table = twoPlayerTable(1);
 
     expect(
       table.board
         .enemiesAt(table.board.location(byName('Southside')).id)
-        .map((enemy) => enemy.name),
-    ).toEqual(['Disciple of the Devourer']);
+        .map((enemy) => ({ name: enemy.name, doom: enemy.doom })),
+    ).toEqual([{ name: 'Disciple of the Devourer', doom: 1 }]);
   });
 
   it("builds the encounter deck with the Devourer's Cult and Masked Horrors, without the Dark Cult", () => {
@@ -105,7 +107,7 @@ describe('Return to the Midnight Masks setup', () => {
 });
 
 describe('Return to the Midnight Masks resolutions', () => {
-  it('records Narôgath with the Cultists who got away when R1 ends at its agenda 1', () => {
+  it('records the five Cultists seed 1 keeps, and Narôgath, as got away when R1 ends at its agenda 1', () => {
     const table = twoPlayerTable(1);
     table.play({ type: 'EndScenario', resolution: MIDNIGHT_MASKS_RESOLUTIONS.conspiracyUncovered });
 
@@ -127,6 +129,29 @@ describe('Return to the Midnight Masks resolutions', () => {
             'Narôgath',
           ],
         },
+      },
+    });
+  });
+
+  it('records Alma Hill and Narôgath in the victory display as interrogated after R2', () => {
+    const table = twoPlayerTable(1);
+    for (const code of [returnTo.almaHill, returnTo.narogath]) {
+      // The play table has no verb to defeat a set-aside enemy, so a board edit puts it there.
+      table.play({
+        type: 'ManualAdjust',
+        adjustment: { kind: 'moveCard', cardId: instanceId(`${code}#1`), to: victoryDisplay },
+      });
+    }
+    table.play({ type: 'EndScenario', resolution: MIDNIGHT_MASKS_RESOLUTIONS.pastMidnight });
+
+    expect(
+      campaign.proposeResolution(ctx, table.state, returnToTheMidnightMasksResolutions),
+    ).toContainEqual({
+      kind: 'command',
+      command: {
+        type: 'RecordStory',
+        key: ZEALOT_STORY.cultistsWeInterrogated,
+        value: { kind: 'list', entries: ['Alma Hill', 'Narôgath'] },
       },
     });
   });

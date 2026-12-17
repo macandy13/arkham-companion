@@ -19,7 +19,7 @@ const yes: StoryValue = { kind: 'flag', value: true };
 const no: StoryValue = { kind: 'flag', value: false };
 
 /** The five unique Cultists of the Core Set's Cultist deck. */
-const cultistDeck: readonly CardCode[] = [
+const coreSetCultists: readonly CardCode[] = [
   codes.wolfManDrew,
   codes.hermanCollins,
   codes.peterWarren,
@@ -60,7 +60,9 @@ function cultistsWeInterrogated({ cultistDeck, hunters }: MidnightMasksCultists)
  * "Record the name of each unique enemy still remaining in the Cultist deck
  * or in play". A hunter is set aside only as its agenda 1's reverse side, so it
  * got away when in play or, with `hunterAtAgenda1`, while its agenda 1 is
- * current (R1: "If it is Agenda 1, record The Masked Hunter as well").
+ * current (R1: "If it is Agenda 1, record The Masked Hunter as well"). Recording
+ * Return to's Narôgath that way, behind its own agenda 1, is our reading: the
+ * Return to scenario card keeps the Core Set resolutions and no ruling names it.
  */
 function cultistsWhoGotAway(
   { cultistDeck, hunters }: MidnightMasksCultists,
@@ -145,6 +147,6 @@ export function midnightMasksResolutions(cultists: MidnightMasksCultists): Scena
 
 /** The Midnight Masks' resolutions: the Core Set's five Cultists and The Masked Hunter. */
 export const theMidnightMasksResolutions: ScenarioResolutions = midnightMasksResolutions({
-  cultistDeck,
+  cultistDeck: coreSetCultists,
   hunters: [{ hunter: codes.theMaskedHunter, agenda: codes.predatorOrPrey }],
 });

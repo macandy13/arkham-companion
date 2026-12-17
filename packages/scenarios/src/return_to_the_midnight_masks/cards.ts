@@ -3,6 +3,7 @@ import {
   cardCode,
   cardDbWith,
   cardImagePath,
+  checkDoomThreshold,
   encounterDeck,
   encounterSetCode,
   fixed,
@@ -75,10 +76,10 @@ function drawTopOfEncounterDeck(count: number): AbilityEffect[] {
  * pictures, the same as the Core Set's versions) and values, no card text.
  *
  * Left to the players for now (#583): Easttown's tokens on an asset, Rivertown's doom removal for a
- * discarded card's icons, Narôgath's ban on parleying near it and its prey "nearest to another
- * Cultist enemy" (the players pick), Billy Cooper joining the victory display after a Monster is
- * defeated at his location, Masked Horrors, the Disciple of the Devourer's doom or clue, the
- * Corpse-Taker's walk toward Rivertown, and Mask of Umôrdhoth.
+ * discarded card's icons, Narôgath's ban on parleying near it, Billy Cooper joining the victory
+ * display after a Monster is defeated at his location, Masked Horrors, the Disciple of the
+ * Devourer's doom or clue once in play, the Corpse-Taker's walk toward Rivertown or Main Path, and
+ * Mask of Umôrdhoth.
  */
 export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
   {
@@ -218,7 +219,10 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
       parleyAction({
         effects: [
           move(self(), victoryDisplay),
-          skillTest('willpower', 4, { onFail: [forEachPoint(placeDoomOnAgenda(1))] }),
+          skillTest('willpower', 4, {
+            // "This can cause the current agenda to advance."
+            onFail: [forEachPoint(placeDoomOnAgenda(1)), checkDoomThreshold()],
+          }),
         ],
       }),
     ],
