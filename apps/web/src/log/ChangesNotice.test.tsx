@@ -138,6 +138,22 @@ describe('ChangesNotice', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
+  it('stays through a later step that tells nothing, as a decision answered under it would', () => {
+    const table = beforeUpkeep();
+    const { rerender } = render(noticeFor(table, 'assist'));
+    table.nextPhase();
+    rerender(noticeFor(table, 'assist'));
+
+    // The mythos phase's doom is not told to players relying on the helpers to assist.
+    table.nextPhase();
+    rerender(noticeFor(table, 'assist'));
+
+    const notice = screen.getByRole('status', { name: 'What the game did' });
+    expect(within(notice).getAllByRole('listitem')[0]?.textContent).toBe(
+      'Roland Banks draws 1 card (upkeep phase)',
+    );
+  });
+
   it('goes once the players tap OK', () => {
     const table = beforeUpkeep();
     const { rerender } = render(noticeFor(table));

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Notice } from './Notice';
 
@@ -14,7 +14,8 @@ describe('Notice', () => {
       </Notice>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    const notice = screen.getByRole('status', { name: 'Choose a spawn location' });
+    fireEvent.click(within(notice).getByRole('button', { name: 'Cancel' }));
 
     expect(onCancel).toHaveBeenCalledOnce();
   });
