@@ -266,7 +266,10 @@ export class IndexedDbStore implements GameStore {
    * by a newer build of the app (the PR previews share the live app's storage) or by an older
    * save format, which must not keep the other games and campaigns from their list.
    */
-  private async readable<T>(id: string, load: () => Promise<T>): Promise<T | undefined> {
+  private async readable<T>(
+    id: GameId | CampaignId,
+    load: () => Promise<T>,
+  ): Promise<T | undefined> {
     try {
       return await load();
     } catch (error) {
