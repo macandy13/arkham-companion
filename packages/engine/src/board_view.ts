@@ -13,6 +13,7 @@ import {
 import {
   advanceActionOf,
   cardActionsOfferedTo,
+  groupCostLocation,
   printedActions,
   type OfferedCardAction,
   type PrintedActionView,
@@ -23,8 +24,10 @@ import { actionCost, type ActionCostQuery, type BasicAction } from './action_cos
 import { enterCost } from './enter_costs';
 import {
   effectiveValue,
+  handSize,
   isLocationCost,
   modifiersOn,
+  PRINTED_HAND_SIZE,
   skillValues,
   withModifiedLimits,
   type CardValue,
@@ -107,7 +110,7 @@ import {
 import { NAMED_AMOUNTS, TOKEN_KINDS } from './state';
 import {
   cluesHeldByGroup,
-  clueSpenders,
+  clueSpendersAt,
   defaultCluePayments,
   requireInvestigator,
 } from './investigators';
@@ -167,6 +170,7 @@ import {
   victoryDisplay,
   type Zone,
 } from './zone';
+import { heldTokens } from './tokens';
 
 /**
  * A usage error of a test table: an unknown or ambiguous name, a decision or
@@ -205,8 +209,13 @@ export interface InvestigatorView {
   /** The sanity `horror` counts down from: the printed one, changed by the cards in play (Dreams of R'lyeh). */
   sanity: number;
   horror: number;
-  /** Doom on their player cards (`Investigator.doomOnPlayerCards`). */
+  /** Doom on their player cards (their `doom` tokens), left out while there is none. */
   doom?: number;
+  /**
+   * The hand size they discard down to in the upkeep phase (`handSize`), left out while the
+   * cards in play leave it at the printed 8.
+   */
+  handSize?: number;
   /** The printed willpower, intellect, combat and agility, the base of their skill tests. */
   skills: SkillValues;
   /** The lasting boosts of their skills (`Investigator.skillBoosts`), left out while there are none. */
@@ -548,8 +557,8 @@ export interface AdvanceTarget {
 
 /**
  * How clues advance the current act, with the clues it needs for the starting player count:
- * the investigators spend the clues they hold (`spendClues`, its `advanceBySpendingClues`
- * action, which the turn's investigator takes), or it advances itself once enough clues lie on it
+ * the investigators (at one location, if it names one) spend the clues they hold (`spendClues`,
+ * its `advanceBySpendingClues` action, which the turn's investigator takes), or it advances itself once enough clues lie on it
  * (`cluesOnAct`, an objective like Disrupting the Ritual's, `whenTokensOnSelf`), or the
  * investigators (at one location, if it names one) may spend them when the round ends
  * (`spendCluesAtRoundEnd`, The Barrier's `advanceBySpendingCluesAtRoundEnd`, which asks then):
@@ -572,7 +581,11 @@ export type ActAdvance =
  */
 export interface DecisionView extends ChoiceView {
   kind: Decision['kind'];
-  /** The printed name of the card the decision is about (`Decision.subject`). */
+  /**
+   * The printed name of the card the decision is about (`Decision.subject`), else of the encounter
+   * card whose revelation asks it, the same card as `card`: a question a revelation asks ("which
+   * skill do you test?") names the card that asks it.
+   */
   about?: CardName;
   /**
    * The card the dialog shows beside its question: the card the decision is about, else the
@@ -935,17 +948,25 @@ export class BoardView {
    * Who may pay a group clue cost of `required` that `first` takes the action for (the act's
    * advance, a `CardActionView.groupClues` cost): the active investigators no card forbids to spend
    * clues, in seat order, each with the clues they hold and what the engine's split has them pay
-   * when the players name no payers (`first` all they can, then the others). The players change
-   * the split and send it as `UseCardAction.spend`.
+   * when the players name no payers (`first` all they can, then the others). With `payingFor`, the
+   * card whose cost it is, only those at the location its group cost names (`ActionCost`'s `at`,
+   * Mysterious Gateway's Guest Hall). The players change the split and send it as
+   * `UseCardAction.spend`.
    */
-  cluePayers(first: InvestigatorId, required: number): readonly CluePayerView[] {
-    const split = defaultCluePayments(this.ctx, this.state, first, required);
-    return clueSpenders(this.ctx, this.state).map((inv) => {
+  cluePayers(
+    first: InvestigatorId,
+    required: number,
+    payingFor?: InstanceId,
+  ): readonly CluePayerView[] {
+    const at =
+      payingFor === undefined ? undefined : groupCostLocation(this.ctx, this.state, payingFor);
+    const among = clueSpendersAt(this.ctx, this.state, at);
+    const split = defaultCluePayments(this.ctx, this.state, first, required, among);
+    return among.map((inv) => {
       const { name, image } = investigatorView(this.ctx, this.state, inv);
       const pays = split.find(({ investigatorId }) => investigatorId === inv.id)?.amount ?? 0;
-      return image
-        ? { id: inv.id, name, image, clues: inv.clues, pays }
-        : { id: inv.id, name, clues: inv.clues, pays };
+      const clues = heldTokens(inv, 'clue');
+      return image ? { id: inv.id, name, image, clues, pays } : { id: inv.id, name, clues, pays };
     });
   }
 
@@ -1592,6 +1613,7 @@ function hostChangesOf(
         case 'combat':
         case 'agility':
         case 'sanity':
+        case 'handSize':
           return [];
         default:
           return assertNever(modifier);
@@ -1665,19 +1687,21 @@ function freshInvestigatorView(
 ): InvestigatorView {
   const at = nameOfId(ctx, state, investigator.locationId);
   const limits = withModifiedLimits(ctx, state, investigator);
+  const hand = handSize(ctx, state, investigator);
   return {
     id: investigator.id,
     code: investigator.code,
     name: cardName(investigator.name),
     status: investigator.status,
     ...(at === undefined ? {} : { at }),
-    clues: investigator.clues,
-    resources: investigator.resources,
-    health: limits.health.max,
-    damage: investigator.health.damage,
-    sanity: limits.sanity.max,
-    horror: investigator.sanity.horror,
-    ...(investigator.doomOnPlayerCards > 0 ? { doom: investigator.doomOnPlayerCards } : {}),
+    clues: heldTokens(investigator, 'clue'),
+    resources: heldTokens(investigator, 'resource'),
+    health: limits.health,
+    damage: heldTokens(investigator, 'damage'),
+    sanity: limits.sanity,
+    horror: heldTokens(investigator, 'horror'),
+    ...(investigator.tokens.doom === undefined ? {} : { doom: investigator.tokens.doom }),
+    ...(hand === PRINTED_HAND_SIZE ? {} : { handSize: hand }),
     skills: investigator.skills,
     ...(investigator.skillBoosts === undefined ? {} : { boosts: investigator.skillBoosts }),
     skillValues: skillValues(ctx, state, investigator),
@@ -1901,16 +1925,20 @@ function actAdvance(
         threshold,
       };
     case 'spendClues':
-      return { kind: 'spendClues', held: cluesHeldByGroup(ctx, state), threshold };
+      return {
+        kind: 'spendClues',
+        held: cluesHeldForObjective(ctx, state, advance.location),
+        threshold,
+      };
     default:
       return assertNever(advance);
   }
 }
 
 function decisionView(ctx: EngineContext, state: GameState, decision: Decision): DecisionView {
-  const about = nameOfId(ctx, state, decision.subject);
   const [resolving] = cardsInZone(state, resolvingZone);
   const cardId = decision.subject ?? resolving;
+  const about = nameOfId(ctx, state, cardId);
   const card =
     cardId === undefined ? undefined : cardFaceOf(ctx, state, requireCard(state.cards, cardId));
   const waiting = waitingCards(ctx, state, decision);

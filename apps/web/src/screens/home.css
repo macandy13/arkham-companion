@@ -99,11 +99,13 @@
 
 /*
  * The shelf: each campaign and each game of one scenario a cover of campaign-guide paper
- * (base.css), as many side by side as fit. A cover's foot keeps to its bottom edge, so the buttons
- * of covers in one row line up, with the ⋮ menu at its end.
+ * (base.css), as many side by side as fit, centred under the title like it, so one or two covers
+ * don't hang on the left. A cover's foot keeps to its bottom edge, so the buttons of covers in one
+ * row line up, with the ⋮ menu at its end.
  */
 #app > main > #shelf {
-  grid-template-columns: repeat(auto-fill, minmax(var(--cover-min-width), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(var(--cover-min-width), var(--cover-max-width)));
+  justify-content: center;
   gap: var(--space-3);
 }
 

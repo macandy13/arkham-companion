@@ -14,16 +14,16 @@ Each card does one or more of these, including what it costs the investigator (D
 | the investigator takes damage or horror | 5     | `TakeDamageAndHorror`                                                   | yes    |
 | spend resources for a boost             | 5     | `SpendResources`                                                        | yes    |
 | +1 to a skill while in play             | 3     | `ManualAdjust` `skillBoost`                                             | yes    |
-| damage to an enemy                      | 15    | `DamageEnemy`                                                           | yes    |
+| damage to an enemy                      | 15    | `dealDamageTo`                                                          | yes    |
 | discover clues                          | 5     | `DiscoverClues`                                                         | yes    |
-| heal damage or horror                   | 3     | `HealInvestigator`                                                      | yes    |
+| heal damage or horror                   | 3     | `heal`                                                                  | yes    |
 | gain resources                          | 4     | `GainResources`                                                         | yes    |
 | evade an enemy                          | 3     | `EvadeEnemy`                                                            | yes    |
 | move or disengage                       | 2     | `MoveInvestigator`, `DisengageEnemy`                                    | yes    |
 | an extra action                         | 1     | `ManualAdjust` `actions`                                                | yes    |
 | draw an encounter card                  | 1     | `DrawCard`                                                              | yes    |
-| doom on a player card                   | 1     | `AdjustInvestigator` `doomOnPlayerCards`                                | yes    |
-| an asset takes damage or horror         | 9     | `HealInvestigator` right after, up to what the asset can take           | approx |
+| doom on a player card                   | 1     | `AdjustInvestigator` `doom`                                             | yes    |
+| an asset takes damage or horror         | 9     | `heal` right after, up to what the asset can take                       | approx |
 | cancel an attack or a revelation        | 2     | the attack decision's cancel option, `ResolveRevelation` `cancelled`    | yes    |
 | enemies cannot move in or attack        | 1     | none                                                                    | no     |
 | draw, search or hold player cards       | 14    | the bot's own hand and deck, nothing on the table                       | bot    |

@@ -2,6 +2,7 @@ import type { PlayerCardCommand } from '@arkham/engine';
 import { assertNever } from '@arkham/util';
 import { useTranslation } from 'react-i18next';
 import type { SkippedEffect } from '../state/gameSession';
+import { Notice } from './Notice';
 
 /**
  * Tells the players which card effects of the last action they resolve by hand
@@ -74,16 +75,16 @@ export function SkippedEffectsNotice({
   };
 
   return (
-    <aside role="status" aria-label={t('skipped.label')}>
+    <Notice
+      kicker={t('skipped.label')}
+      actions={[{ label: t('notice.dismiss'), onClick: onDismiss }]}
+    >
       <ul>
         {skipped.map((effect, index) => (
           // The same effect can be skipped twice in one step, so the position keeps the keys apart.
           <li key={index}>{describe(effect)}</li>
         ))}
       </ul>
-      <button type="button" onClick={onDismiss}>
-        {t('notice.dismiss')}
-      </button>
-    </aside>
+    </Notice>
   );
 }

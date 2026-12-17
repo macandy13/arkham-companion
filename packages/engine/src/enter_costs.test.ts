@@ -27,8 +27,8 @@ describe('the cost to enter a location', () => {
         .withLocation(tunnel, blankLocation('tunnel'), { revealed: true })
         .withLocation(cistern, guardedCistern, { revealed: false })
         .withConnection(tunnel, cistern)
-        .withInvestigator(alice, { locationId: tunnel, clues: aliceClues })
-        .withInvestigator(bob, { locationId: tunnel, clues: bobClues })
+        .withInvestigator(alice, { locationId: tunnel, tokens: { clue: aliceClues } })
+        .withInvestigator(bob, { locationId: tunnel, tokens: { clue: bobClues } })
         .withTurnOf(alice),
     );
 
@@ -108,7 +108,7 @@ describe('the cost to enter a location', () => {
         .withLocation(tunnel, blankLocation('tunnel'), { revealed: true })
         .withLocation(cistern, guardedCistern, { revealed: true })
         .withConnection(tunnel, cistern)
-        .withInvestigator(alice, { locationId: tunnel, clues: 1 })
+        .withInvestigator(alice, { locationId: tunnel, tokens: { clue: 1 } })
         .withTurnOf(alice),
     );
 

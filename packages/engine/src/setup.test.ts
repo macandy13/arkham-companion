@@ -37,6 +37,7 @@ import {
   standardInvestigatorCards,
   wendy,
 } from '../test/utils';
+import { heldTokens } from './tokens';
 
 const main = mapId('main');
 /** A card db with only the standard investigators, whom `makeSetupOptions` seats. */
@@ -261,11 +262,9 @@ describe('compileSetup', () => {
         code: daisy.code,
         name: 'Daisy Walker',
         seat: 0,
-        health: { max: 5, damage: 0 },
-        sanity: { max: 9, horror: 0 },
-        clues: 0,
-        resources: 5,
-        doomOnPlayerCards: 0,
+        health: 5,
+        sanity: 9,
+        tokens: { resource: 5 },
         skills: daisy.skills,
         imageSrc: '/bundles/cards/01002.png',
         status: 'active',
@@ -665,9 +664,9 @@ describe('compileSetup in a campaign', () => {
       campaign: log,
     });
 
-    expect(command.investigators).toMatchObject([
-      { code: daisy.code, health: { damage: 0 }, sanity: { horror: 1 } },
-      { code: roland.code, health: { damage: 2 }, sanity: { horror: 0 } },
+    expect(command.investigators.map(({ code, tokens }) => [code, tokens])).toEqual([
+      [daisy.code, { horror: 1, resource: 5 }],
+      [roland.code, { damage: 2, resource: 5 }],
     ]);
   });
 
@@ -1119,7 +1118,9 @@ describe('compileSetup investigatorsStartWith', () => {
       makeSetupOptions({ investigators: investigatorSeats(2) }),
     );
 
-    expect(command.investigators.map((investigator) => investigator.clues)).toEqual([1, 1]);
+    expect(command.investigators.map((investigator) => heldTokens(investigator, 'clue'))).toEqual([
+      1, 1,
+    ]);
   });
 });
 

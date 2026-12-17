@@ -1,11 +1,14 @@
 import {
   blankInvestigator,
+  heldTokens,
   investigatorCardStats,
+  TOKEN_KINDS,
   type CardStats,
   type GameState,
   type Investigator,
   type InvestigatorId,
   type InvestigatorSeat,
+  type TokenKind,
 } from '../../src/index';
 
 /**
@@ -16,23 +19,23 @@ import {
 export const standardInvestigators: readonly Investigator[] = [
   blankInvestigator('tank', {
     seat: 0,
-    health: { max: 9, damage: 0 },
-    sanity: { max: 5, horror: 0 },
+    health: 9,
+    sanity: 5,
   }),
   blankInvestigator('seeker', {
     seat: 1,
-    health: { max: 6, damage: 0 },
-    sanity: { max: 9, horror: 0 },
+    health: 6,
+    sanity: 9,
   }),
   blankInvestigator('rogue', {
     seat: 2,
-    health: { max: 7, damage: 0 },
-    sanity: { max: 7, horror: 0 },
+    health: 7,
+    sanity: 7,
   }),
   blankInvestigator('mystic', {
     seat: 3,
-    health: { max: 5, damage: 0 },
-    sanity: { max: 8, horror: 0 },
+    health: 5,
+    sanity: 8,
   }),
 ];
 
@@ -48,8 +51,8 @@ export const standardInvestigatorCards: readonly CardStats[] = standardInvestiga
   investigatorCardStats({
     code: inv.code,
     name: inv.name,
-    health: inv.health.max,
-    sanity: inv.sanity.max,
+    health: inv.health,
+    sanity: inv.sanity,
     skills: inv.skills,
   }),
 );
@@ -64,4 +67,15 @@ export function investigatorOf(state: GameState, id: InvestigatorId | string): I
   const found = state.investigators.find((inv) => inv.id === id);
   if (!found) throw new Error(`no investigator ${id}`);
   return found;
+}
+
+/**
+ * How many tokens of each kind the investigator `id` holds in `state`, 0 for a kind they hold
+ * none of (`Investigator.tokens` leaves those out), so an assertion can say "no horror".
+ */
+export function tokensOf(state: GameState, id: InvestigatorId | string): Record<TokenKind, number> {
+  const investigator = investigatorOf(state, id);
+  return Object.fromEntries(
+    TOKEN_KINDS.map((token) => [token, heldTokens(investigator, token)]),
+  ) as Record<TokenKind, number>;
 }
