@@ -6,6 +6,7 @@ import {
   investigationOpenExport,
   resumeImportedGame,
 } from './fixtures/saved_games';
+import { startCampaign } from './fixtures/wizard';
 
 /** The axe violations on the page as it stands, by rule, with the elements that break it. */
 async function violations(page: Page) {
@@ -64,15 +65,7 @@ test('a decision dialog with a token drawn', async ({ page }) => {
 });
 
 test('the campaign log', async ({ page }) => {
-  await page.goto('/#/new');
-  await page.getByRole('link', { name: 'New campaign' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: /Fake Seeker/ }).click();
-  await page.getByRole('button', { name: 'Select', exact: true }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Start game' }).click();
-  await expect(page).toHaveURL(/#\/game\/.+/);
+  await startCampaign(page, 'Fake Seeker');
   await page.goto('/#/');
   await page.getByRole('button', { name: /^More for / }).click();
   await page.getByRole('button', { name: 'Read the log' }).click();
