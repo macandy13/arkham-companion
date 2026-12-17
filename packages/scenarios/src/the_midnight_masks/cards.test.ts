@@ -15,7 +15,7 @@ import {
   victoryDisplay,
   type CardStats,
 } from '@arkham/engine';
-import { answer, cardIn, rejectionOf } from '@arkham/engine/test/utils';
+import { answer, cardIn, rejectionOf, tokensOf } from '@arkham/engine/test/utils';
 import {
   GRAVEYARD_DECISION,
   HUNTING_SHADOW_DECISION,
@@ -147,9 +147,9 @@ describe('The Midnight Masks card abilities', () => {
       .withLocation(location, cardOf(code), { revealed: true })
       .withInvestigator(alice, {
         locationId: location,
-        health: { max: 9, damage: 4 },
-        sanity: { max: 9, horror: 3 },
-        resources: 5,
+        health: 9,
+        sanity: 9,
+        tokens: { damage: 4, horror: 3, resource: 5 },
       })
       .withTurnOf(alice);
 
@@ -197,7 +197,7 @@ describe('The Midnight Masks card abilities', () => {
       const table = PlayTable.start(
         newGame()
           .withLocation(location, cardOf(code), { revealed: true })
-          .withInvestigator(alice, { locationId: location, resources: 5 })
+          .withInvestigator(alice, { locationId: location, tokens: { resource: 5 } })
           .withTurnOf(alice),
       );
 
@@ -252,8 +252,8 @@ describe('The Midnight Masks card abilities', () => {
       const table = PlayTable.start(
         newGame()
           .withLocation(northside, cardOf('01134'), { revealed: true })
-          .withInvestigator(alice, { locationId: northside, resources: 5 })
-          .withInvestigator(bob, { locationId: northside, resources: 5 }),
+          .withInvestigator(alice, { locationId: northside, tokens: { resource: 5 } })
+          .withInvestigator(bob, { locationId: northside, tokens: { resource: 5 } }),
       );
       table.nextPhase();
       return table;
@@ -280,8 +280,8 @@ describe('The Midnight Masks card abilities', () => {
     const atRivertown = () =>
       newGame()
         .withLocation(rivertown, cardOf('01125'), { revealed: true })
-        .withInvestigator(alice, { locationId: rivertown, clues: 3 })
-        .withInvestigator(bob, { locationId: rivertown, clues: 3 })
+        .withInvestigator(alice, { locationId: rivertown, tokens: { clue: 3 } })
+        .withInvestigator(bob, { locationId: rivertown, tokens: { clue: 3 } })
         .withAct(act, cardOf('01123'))
         .withTurnOf(alice);
     /** Alice draws a cultist with the act's action, paying 1 clue and bob 3. */
@@ -370,15 +370,18 @@ describe('The Midnight Masks card abilities', () => {
   });
 
   describe.each([
-    { code: '01139', name: 'Peter Warren', holds: { clues: 2 }, after: { clues: 0 } },
-    { code: '01140', name: 'Victoria Devereux', holds: { resources: 5 }, after: { resources: 0 } },
+    { code: '01139', name: 'Peter Warren', holds: { clue: 2 }, after: { clues: 0 } },
+    { code: '01140', name: 'Victoria Devereux', holds: { resource: 5 }, after: { resources: 0 } },
   ])('$name', ({ code, name, holds, after }) => {
     const cultist = instanceId('cultist');
     /** Alice engaged with the cultist at Rivertown on her turn, holding `holds`. */
-    const aliceEngaged = (holding: { clues?: number; resources?: number }) =>
+    const aliceEngaged = (holding: { clue?: number; resource?: number }) =>
       newGame()
         .withLocation(rivertown, cardOf('01125'), { revealed: true })
-        .withInvestigator(alice, { locationId: rivertown, clues: 0, resources: 0, ...holding })
+        .withInvestigator(alice, {
+          locationId: rivertown,
+          tokens: { clue: 0, resource: 0, ...holding },
+        })
         .withCard(cultist, cardOf(code), engagedWith(alice))
         .withTurnOf(alice);
 
@@ -435,7 +438,7 @@ describe('The Midnight Masks card abilities', () => {
       const table = PlayTable.start(
         newGame()
           .withLocation(rivertown, cardOf('01125'), { revealed: true })
-          .withInvestigator(alice, { locationId: rivertown, clues: 1 })
+          .withInvestigator(alice, { locationId: rivertown, tokens: { clue: 1 } })
           .withCard(shadow, cardOf('01135'), encounterDeck),
       );
       table.drawEncounterCard(alice);
@@ -480,7 +483,7 @@ describe('The Midnight Masks card abilities', () => {
       const table = PlayTable.start(
         newGame()
           .withLocation(rivertown, cardOf('01125'), { revealed: true })
-          .withInvestigator(alice, { locationId: rivertown, clues: 0 })
+          .withInvestigator(alice, { locationId: rivertown, tokens: { clue: 0 } })
           .withCard(falseLead, cardOf('01136'), encounterDeck)
           .withCard(shadow, cardOf('01135'), encounterDeck),
       );
@@ -495,7 +498,7 @@ describe('The Midnight Masks card abilities', () => {
       const table = PlayTable.start(
         newGame()
           .withLocation(rivertown, cardOf('01125'), { revealed: true, clues: 0 })
-          .withInvestigator(alice, { locationId: rivertown, clues: 3 })
+          .withInvestigator(alice, { locationId: rivertown, tokens: { clue: 3 } })
           .withCard(falseLead, cardOf('01136'), encounterDeck),
       );
       table.drawEncounterCard(alice);
@@ -620,8 +623,9 @@ describe('The Midnight Masks card abilities', () => {
           .withLocation(rivertown, cardOf('01125'), { revealed: true })
           .withInvestigator(alice, {
             locationId: rivertown,
-            health: { max: 8, damage: 0 },
-            sanity: { max: 6, horror: 5 },
+            health: 8,
+            sanity: 6,
+            tokens: { horror: 5 },
           })
           .withCard(onWings, cardOf('01173'), encounterDeck),
       );
@@ -631,11 +635,8 @@ describe('The Midnight Masks card abilities', () => {
       table.resolveTest('fail');
       table.takeWounds(alice);
 
-      expect(requireInvestigator(table.state, alice)).toMatchObject({
-        status: 'defeated',
-        health: { damage: 1 },
-        sanity: { horror: 6 },
-      });
+      expect(requireInvestigator(table.state, alice)).toMatchObject({ status: 'defeated' });
+      expect(tokensOf(table.state, alice)).toMatchObject({ damage: 1, horror: 6 });
     });
 
     it('deals 1 horror and 1 damage for a failed test, then moves alice to Rivertown without the Wizard but with the Nightgaunt', () => {
@@ -659,11 +660,8 @@ describe('The Midnight Masks card abilities', () => {
       table.resolveTest('fail');
       table.takeWounds(alice);
 
-      expect(requireInvestigator(table.state, alice)).toMatchObject({
-        locationId: rivertown,
-        health: { damage: 1 },
-        sanity: { horror: 1 },
-      });
+      expect(requireInvestigator(table.state, alice)).toMatchObject({ locationId: rivertown });
+      expect(tokensOf(table.state, alice)).toMatchObject({ damage: 1, horror: 1 });
       expect(table.state.cards[wizard]?.zone).toEqual(atLocation(graveyard));
       expect(table.state.cards[nightgaunt]?.zone).toEqual(engagedWith(alice));
     });

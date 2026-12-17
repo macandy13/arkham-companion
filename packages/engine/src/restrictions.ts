@@ -81,7 +81,7 @@ export interface EnemyLocationRestriction {
  * What a constant "cannot" ability forbids an enemy (`EnemyCardRestriction.cannot`):
  * - `ready`: it stays exhausted ("it cannot ready", Handcuffs).
  * - `placeDoom`: no doom is placed on it ("doom cannot be placed on it", Handcuffs).
- * - `damaged`: no damage is dealt to it ("cannot be damaged", A Gathering).
+ * - `damaged`: no damage is dealt or moved onto it ("cannot be damaged", A Gathering).
  * - `move`: it stays where it is ("cannot move", Elokoss): it takes no hunter step, a card effect
  *   leaves it in place, and an investigator it is engaged with moves away without it
  *   (`isClosedToEnemy`).

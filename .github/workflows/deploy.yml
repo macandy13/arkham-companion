@@ -2,7 +2,7 @@ name: Deploy
 
 # Publishes main to the root of the gh-pages branch. PR previews live under
 # gh-pages/pr-preview/ (see preview.yml), review tour pictures under gh-pages/review-tour/
-# (review-tour.yml) and the daily digest under gh-pages/digest/ (digest.yml); all three are
+# (review-tour.yml) and the "Merged without you" page under gh-pages/digest/ (digest.yml); all three are
 # left untouched here.
 # Repo setting: Pages → Source: "Deploy from a branch" → gh-pages / (root).
 

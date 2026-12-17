@@ -121,7 +121,7 @@ describe('a surge after its card`s revelation', () => {
       belowTheSurge(
         newGame()
           .withLocation(hall, blankLocation('hall'))
-          .withInvestigator(alice, { locationId: hall, health: { max: 8, damage: 0 } })
+          .withInvestigator(alice, { locationId: hall, health: 8 })
           // Bob keeps the scenario going, so the surge stops because alice is out, not because the game ended.
           .withInvestigator(bob, { locationId: hall })
           .withCard(instanceId('surging_card'), deadlySurge, encounterDeck),
@@ -252,7 +252,7 @@ describe('a forced effect that asks two questions', () => {
           {
             type: 'AdjustInvestigator',
             investigatorId: { ref: 'lead' },
-            stat: 'resources',
+            token: 'resource',
             delta: 1,
           },
         ],
@@ -269,7 +269,7 @@ describe('a forced effect that asks two questions', () => {
     )
     .withAct(instanceId('next_act'), blankAct('next_act'))
     .withLocation(hall, blankLocation('hall'))
-    .withInvestigator(alice, { locationId: hall, resources: 0 });
+    .withInvestigator(alice, { locationId: hall, tokens: { resource: 0 } });
 
   it('asks the second question only once the first is answered', () => {
     const table = PlayTable.start(game);
@@ -301,7 +301,7 @@ describe('a defeat during the investigator`s own turn', () => {
   /** The hall with alice on her turn, a treachery testing her at the end of her turn, and bob. */
   const game = newGame()
     .withLocation(hall, blankLocation('hall'))
-    .withInvestigator(alice, { locationId: hall, health: { max: 3, damage: 0 } })
+    .withInvestigator(alice, { locationId: hall, health: 3 })
     .withInvestigator(bob, { locationId: hall })
     .withCard(instanceId('frozen'), frozen, threatAreaOf(alice))
     .withTurnOf(alice);
@@ -326,7 +326,7 @@ describe('enemy attacks after one of them defeated the investigator', () => {
   /** The hall with alice (3 health) engaged with a ghoul dealing 3 damage and a rat; bob keeps the game going. */
   const game = newGame()
     .withLocation(hall, blankLocation('hall'))
-    .withInvestigator(alice, { locationId: hall, health: { max: 3, damage: 0 } })
+    .withInvestigator(alice, { locationId: hall, health: 3 })
     .withInvestigator(bob, { locationId: hall })
     .withCard(
       instanceId('ghoul'),
@@ -440,8 +440,8 @@ describe('a per-investigator threshold after an investigator is eliminated', () 
     )
     .withAct(instanceId('next_act'), blankAct('next_act', { stage: { number: 2 } }))
     .withLocation(hall, blankLocation('hall'))
-    .withInvestigator(alice, { locationId: hall, health: { max: 3, damage: 0 } })
-    .withInvestigator(bob, { locationId: hall, clues: 4 })
+    .withInvestigator(alice, { locationId: hall, health: 3 })
+    .withInvestigator(bob, { locationId: hall, tokens: { clue: 4 } })
     .withTurnOf(bob);
 
   it('still counts the defeated investigator', () => {

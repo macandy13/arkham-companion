@@ -213,6 +213,7 @@ describe('The Midnight Masks end to end: Roland and Daisy, seed 40', () => {
     expect(table.board.decisions).toEqual([
       {
         prompt: 'scenario.theMidnightMasks.huntingShadow.prompt',
+        about: 'Hunting Shadow',
         kind: 'chooseOption',
         card: expect.objectContaining({ name: 'Hunting Shadow' }),
         for: daisy,

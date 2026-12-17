@@ -1,19 +1,20 @@
 import type { EngineContext } from './cards';
 import type { ClueSpend } from './commands';
-import type { CluesDiscovered, DefeatCause, InvestigatorChanged, TokensChanged } from './events';
+import type { CluesDiscovered, DefeatCause, TokensChanged } from './events';
 import type { InstanceId, InvestigatorId } from './ids';
-import { CommandRejected } from './rejection';
+import { CommandRejected, requirePositiveAmount } from './rejection';
 import { isRestrictedFor } from './restrictions';
-import type { GameState, Investigator, InvestigatorStat, SkillName, SkillValues } from './state';
+import { heldTokens } from './tokens';
+import type { GameState, Investigator, SkillName, SkillValues, TokenKind } from './state';
 
 /** Health the investigator has left; 0 or less means they are defeated. */
 export function remainingHealth(investigator: Investigator): number {
-  return investigator.health.max - investigator.health.damage;
+  return investigator.health - heldTokens(investigator, 'damage');
 }
 
 /** Sanity the investigator has left; 0 or less means they are defeated. */
 export function remainingSanity(investigator: Investigator): number {
-  return investigator.sanity.max - investigator.sanity.horror;
+  return investigator.sanity - heldTokens(investigator, 'horror');
 }
 
 /**
@@ -30,78 +31,6 @@ export function defeatCause(
   if (outOfHealth) return 'damage';
   if (outOfSanity) return 'horror';
   return undefined;
-}
-
-/** Current value of one counter; damage and horror are stored inside `health` and `sanity`. */
-export function statValue(investigator: Investigator, stat: InvestigatorStat): number {
-  switch (stat) {
-    case 'damage':
-      return investigator.health.damage;
-    case 'horror':
-      return investigator.sanity.horror;
-    case 'clues':
-      return investigator.clues;
-    case 'resources':
-      return investigator.resources;
-    case 'doomOnPlayerCards':
-      return investigator.doomOnPlayerCards;
-  }
-}
-
-/**
- * A copy of the investigator with one counter changed by `delta`. Shared by the
- * reducer and by `handle`, which uses it to ask `defeatCause` about the outcome
- * before emitting events.
- */
-export function withStatDelta(
-  investigator: Investigator,
-  stat: InvestigatorStat,
-  delta: number,
-): Investigator {
-  switch (stat) {
-    case 'damage':
-      return {
-        ...investigator,
-        health: { ...investigator.health, damage: investigator.health.damage + delta },
-      };
-    case 'horror':
-      return {
-        ...investigator,
-        sanity: { ...investigator.sanity, horror: investigator.sanity.horror + delta },
-      };
-    case 'clues':
-      return { ...investigator, clues: investigator.clues + delta };
-    case 'resources':
-      return { ...investigator, resources: investigator.resources + delta };
-    case 'doomOnPlayerCards':
-      return { ...investigator, doomOnPlayerCards: investigator.doomOnPlayerCards + delta };
-  }
-}
-
-/**
- * A copy of the investigator with each given counter set to an absolute value,
- * e.g. `withStats(investigator, { damage: 2, horror: 1 })`; counters left out
- * keep their value. Expressed as `withStatDelta` steps, so it changes state the
- * same way the reducer does and does no clamping or validation of its own: like
- * the reducer, it can produce a negative counter, and rejecting those is the
- * command handler's job. Mainly for building states in tests and scenario setup.
- *
- * `health.max` and `sanity.max` are not tracked stats (no event adjusts them)
- * and are not covered; set them when constructing the investigator.
- */
-export function withStats(
-  investigator: Investigator,
-  values: Readonly<Partial<Record<InvestigatorStat, number>>>,
-): Investigator {
-  // Object.entries widens the keys to string; the Partial<Record<…>> type guarantees they are stats.
-  const entries = Object.entries(values) as [InvestigatorStat, number | undefined][];
-  return entries.reduce(
-    (current, [stat, value]) =>
-      value === undefined
-        ? current
-        : withStatDelta(current, stat, value - statValue(current, stat)),
-    investigator,
-  );
 }
 
 /**
@@ -140,10 +69,10 @@ export function discoverCluesEvents(
   investigatorId: InvestigatorId,
   locationId: InstanceId,
   amount: number,
-): [TokensChanged, InvestigatorChanged, CluesDiscovered] {
+): [TokensChanged, TokensChanged, CluesDiscovered] {
   return [
     { type: 'TokensChanged', cardId: locationId, token: 'clue', delta: -amount },
-    { type: 'InvestigatorChanged', investigatorId, stat: 'clues', delta: amount },
+    { type: 'TokensChanged', investigatorId, token: 'clue', delta: amount },
     { type: 'CluesDiscovered', investigatorId, locationId, amount },
   ];
 }
@@ -153,9 +82,9 @@ export function cluesToLocationEvents(
   investigatorId: InvestigatorId,
   locationId: InstanceId,
   amount: number,
-): [InvestigatorChanged, TokensChanged] {
+): [TokensChanged, TokensChanged] {
   return [
-    { type: 'InvestigatorChanged', investigatorId, stat: 'clues', delta: -amount },
+    { type: 'TokensChanged', investigatorId, token: 'clue', delta: -amount },
     { type: 'TokensChanged', cardId: locationId, token: 'clue', delta: amount },
   ];
 }
@@ -176,12 +105,15 @@ export function activeInvestigators(state: GameState): Investigator[] {
  * forbids to spend clues (`isRestrictedFor`, The Masked Hunter) don't count.
  */
 export function cluesHeldByGroup(ctx: EngineContext, state: GameState): number {
-  return clueSpenders(ctx, state).reduce((sum, inv) => sum + inv.clues, 0);
+  return clueSpenders(ctx, state).reduce((sum, inv) => sum + heldTokens(inv, 'clue'), 0);
 }
 
 /** The clues the investigators at `locationId` who may spend clues hold between them (`clueSpendersAt`). */
 export function cluesHeldAt(ctx: EngineContext, state: GameState, locationId: InstanceId): number {
-  return clueSpendersAt(ctx, state, locationId).reduce((sum, inv) => sum + inv.clues, 0);
+  return clueSpendersAt(ctx, state, locationId).reduce(
+    (sum, inv) => sum + heldTokens(inv, 'clue'),
+    0,
+  );
 }
 
 /**
@@ -226,7 +158,7 @@ export function activeInvestigator(state: GameState, id: InvestigatorId): Invest
 }
 
 /**
- * One `InvestigatorChanged` per payment of clues the investigators spend "as a group" (advancing
+ * One `TokensChanged` per payment of clues the investigators spend "as a group" (advancing
  * the act, Uncovering the Conspiracy's action): the payers choose who pays how many. Rejects a
  * payment that is not a whole number above 0, a payer listed twice, without that many clues or
  * forbidden to spend clues (`restrictedFor`), and payments that do not add up to `required`.
@@ -236,11 +168,10 @@ export function groupCluePayments(
   state: GameState,
   spend: readonly ClueSpend[],
   required: number,
-): InvestigatorChanged[] {
+): TokensChanged[] {
   const payers = new Set<InvestigatorId>();
-  const payments = spend.map((payment): InvestigatorChanged => {
-    if (!Number.isInteger(payment.amount) || payment.amount <= 0)
-      throw new CommandRejected({ code: 'invalidTokenDelta', delta: payment.amount });
+  const payments = spend.map((payment): TokensChanged => {
+    requirePositiveAmount(payment.amount);
     const investigator = activeInvestigator(state, payment.investigatorId);
     if (payers.has(investigator.id))
       throw new CommandRejected({
@@ -255,20 +186,7 @@ export function groupCluePayments(
         what: 'clues',
         investigatorId: investigator.id,
       });
-    if (investigator.clues < payment.amount)
-      throw new CommandRejected({
-        code: 'negativeInvestigatorStat',
-        investigatorId: investigator.id,
-        stat: 'clues',
-        current: investigator.clues,
-        delta: -payment.amount,
-      });
-    return {
-      type: 'InvestigatorChanged',
-      investigatorId: investigator.id,
-      stat: 'clues',
-      delta: -payment.amount,
-    };
+    return paidTokens(investigator, 'clue', payment.amount);
   });
   const spent = spend.reduce((sum, payment) => sum + payment.amount, 0);
   if (spent !== required) throw new CommandRejected({ code: 'wrongClueTotal', required, spent });
@@ -292,8 +210,69 @@ export function defaultCluePayments(
   const payers = [...among].sort((a, b) => Number(b.id === first) - Number(a.id === first));
   let left = required;
   return payers.flatMap((investigator) => {
-    const amount = Math.min(left, investigator.clues);
+    const amount = Math.min(left, heldTokens(investigator, 'clue'));
     left -= amount;
     return amount > 0 ? [{ investigatorId: investigator.id, amount }] : [];
   });
+}
+
+/**
+ * The events that pay a group clue cost of `required` by the investigators at `locationId` (every
+ * investigator who may spend clues without one, `clueSpendersAt`): each what `spend` lists, or
+ * `first` all they can and then the others in seat order. Rejects a payer elsewhere
+ * (`investigatorNotAtLocation`), so "only investigators in the Guest Hall may spend" holds whoever
+ * sends the split.
+ */
+export function cluePaymentsAt(
+  ctx: EngineContext,
+  state: GameState,
+  spend: readonly ClueSpend[] | undefined,
+  required: number,
+  locationId: InstanceId | undefined,
+  first: InvestigatorId | undefined,
+): TokensChanged[] {
+  const payers = clueSpendersAt(ctx, state, locationId);
+  const split = spend ?? defaultCluePayments(ctx, state, first, required, payers);
+  if (locationId !== undefined) {
+    const elsewhere = split.find(
+      ({ investigatorId }) => !payers.some((inv) => inv.id === investigatorId),
+    );
+    if (elsewhere !== undefined)
+      throw new CommandRejected({
+        code: 'investigatorNotAtLocation',
+        investigatorId: elsewhere.investigatorId,
+        locationId,
+      });
+  }
+  return groupCluePayments(ctx, state, split, required);
+}
+
+/** The investigator's `token`s change by `delta` (`TokensChanged`). */
+export function investigatorTokensChanged(
+  investigatorId: InvestigatorId,
+  token: TokenKind,
+  delta: number,
+): TokensChanged {
+  return { type: 'TokensChanged', investigatorId, token, delta };
+}
+
+/**
+ * The investigator pays `amount` of their `token`s: a cost in resources or clues. Rejected when
+ * they hold fewer (`tooFewTokens`), since a cost is paid in full or not at all.
+ */
+export function paidTokens(
+  investigator: Investigator,
+  token: TokenKind,
+  amount: number,
+): TokensChanged {
+  const held = heldTokens(investigator, token);
+  if (held < amount)
+    throw new CommandRejected({
+      code: 'tooFewTokens',
+      investigatorId: investigator.id,
+      token,
+      held,
+      delta: -amount,
+    });
+  return investigatorTokensChanged(investigator.id, token, -amount);
 }

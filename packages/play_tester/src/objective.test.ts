@@ -6,6 +6,8 @@ import {
   blankEnemy,
   blankLocation,
   cardCode,
+  type CardStats,
+  dealDamageTo,
   fixed,
   instanceId,
   investigatorId,
@@ -15,7 +17,6 @@ import {
   whenAnInvestigatorEnters,
   whenEnemyDefeated,
   whenVictoryDisplayHolds,
-  type CardStats,
 } from '@arkham/engine';
 import { actObjective, objectivePoints } from './objective';
 
@@ -83,10 +84,10 @@ describe("the act's objective", () => {
   it('scores each hit on the objective enemy, and its defeat on top of them', () => {
     const table = tableWithAct(defeatTheGhoul);
     const hit = table.fork();
-    hit.play({ type: 'DamageEnemy', enemyId: ghoul, amount: 2 });
+    hit.play(dealDamageTo(ghoul, 2));
     const defeated = table.fork();
     const logged = defeated.events.length;
-    defeated.play({ type: 'DamageEnemy', enemyId: ghoul, amount: 3 });
+    defeated.play(dealDamageTo(ghoul, 3));
 
     // 2 hits at 10 points each.
     expect(objectivePoints(table, hit, [])).toBe(20);
