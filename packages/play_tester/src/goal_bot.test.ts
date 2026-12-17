@@ -171,7 +171,7 @@ describe('the steps the goal bot wants', () => {
           }),
         )
         .withAct(instanceId('next_act'), blankAct('next_act'))
-        .withInvestigator(alice, { locationId: hall, clues: 1 })
+        .withInvestigator(alice, { locationId: hall, tokens: { clue: 1 } })
         .withTurnOf(alice),
     );
     table.endTurn(alice);

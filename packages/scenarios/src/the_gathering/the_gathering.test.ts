@@ -462,7 +462,7 @@ describe('The Gathering agenda 1', () => {
   const tank = investigatorId('tank');
   const seeker = investigatorId('seeker');
   const horrorOf = (state: GameState, investigator: typeof tank) =>
-    state.investigators.find((inv) => inv.id === investigator)?.sanity.horror;
+    state.investigators.find((inv) => inv.id === investigator)?.tokens.horror ?? 0;
 
   it('asks the lead, tank, to choose once agenda 1 advances', () => {
     const asked = stateAfter(ctx, startScenario(ctx, { playerCount: 2 }), {

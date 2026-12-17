@@ -28,6 +28,7 @@ import { engageEvents } from './engagement';
 import { enemiesMatching } from './enemies';
 import { replay } from './reducer';
 import { answer, rejectionFrom, stateAfter } from '../test/utils';
+import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -76,8 +77,8 @@ const aliceInHall = hallCellarAttic.withInvestigator(alice, { locationId: hall }
 /** The map with alice (seat 0) and bob (seat 1), both at `where`, with the given clues. */
 function aliceAndBobAt(where: InstanceId, clues: { alice: number; bob: number }): GameBuilder {
   return hallCellarAttic
-    .withInvestigator(alice, { locationId: where, clues: clues.alice })
-    .withInvestigator(bob, { locationId: where, clues: clues.bob });
+    .withInvestigator(alice, { locationId: where, tokens: { clue: clues.alice } })
+    .withInvestigator(bob, { locationId: where, tokens: { clue: clues.bob } });
 }
 
 describe('SpawnEnemy', () => {
@@ -916,7 +917,7 @@ describe('SwapPlaces', () => {
 
     const after = stateAfter(context, state, swapAliceWithGhoul);
 
-    expect(requireInvestigator(after, alice).sanity.horror).toBe(1);
+    expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(1);
   });
 
   it('rejects the swap when a card keeps the ghoul out of the hall, as Barricade does', () => {
@@ -1320,8 +1321,8 @@ describe('SpawnEnemy with "Spawn - Engaged with prey" and prey "Most clues"', ()
   /** Alice in the hall and bob in the attic, with the given clues. */
   function aliceInHallBobInAttic(clues: { alice: number; bob: number }): GameBuilder {
     return hallCellarAttic
-      .withInvestigator(alice, { locationId: hall, clues: clues.alice })
-      .withInvestigator(bob, { locationId: attic, clues: clues.bob });
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: clues.alice } })
+      .withInvestigator(bob, { locationId: attic, tokens: { clue: clues.bob } });
   }
 
   it('spawns engaged with the investigator its prey picks, wherever they are, not the drawer', () => {

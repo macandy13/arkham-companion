@@ -43,6 +43,7 @@ import { requireInvestigator } from './investigators';
 import { handleMoveTokens } from './handle_tokens';
 import { cardsInZone } from './lookup';
 import { answer, rejectionFrom, stateAfter } from '../test/utils';
+import { heldTokens } from './tokens';
 
 const hall = instanceId('hall');
 const ghoul = instanceId('ghoul');
@@ -160,7 +161,7 @@ describe('placing doom (MoveTokens from the pool)', () => {
 function expectedDoom(state: GameState): number {
   const onCard = (id: typeof hall): number => state.cards[id]!.tokens.doom ?? 0;
   const agenda = state.agenda.current === undefined ? 0 : onCard(state.agenda.current);
-  const counters = state.investigators.reduce((sum, inv) => sum + inv.doomOnPlayerCards, 0);
+  const counters = state.investigators.reduce((sum, inv) => sum + heldTokens(inv, 'doom'), 0);
   return agenda + onCard(hall) + onCard(ghoul) + counters;
 }
 
@@ -169,7 +170,7 @@ const placeDoom = (cardId: typeof hall | undefined, amount: number): Command =>
 const playerCardDoom = (investigator: typeof alice, delta: number): Command => ({
   type: 'AdjustInvestigator',
   investigatorId: investigator,
-  stat: 'doomOnPlayerCards',
+  token: 'doom',
   delta,
 });
 const manualDoom = (cardId: typeof hall, delta: number): Command => ({
@@ -179,14 +180,14 @@ const manualDoom = (cardId: typeof hall, delta: number): Command => ({
 
 describe('placing clues (MoveTokens from the pool)', () => {
   const { context, state } = doomTable
-    .withInvestigator(alice, { locationId: hall, clues: 1 })
+    .withInvestigator(alice, { locationId: hall, tokens: { clue: 1 } })
     .start();
 
   it('puts clues from the pool on the current act, not alice’s', () => {
     const next = stateAfter(context, state, placeCluesOn(act1, 1));
 
     expect(next.cards[act1]!.tokens.clue).toBe(1);
-    expect(requireInvestigator(next, alice).clues).toBe(1);
+    expect(heldTokens(requireInvestigator(next, alice), 'clue')).toBe(1);
   });
 
   it('puts 2 clues per investigator on the current act for alice alone', () => {
@@ -302,7 +303,7 @@ describe('doom total', () => {
     const state = stateAfter(context, started, placeDoomOnAgenda(1), placeDoomOn(ghoul, 1), {
       type: 'AdjustInvestigator',
       investigatorId: alice,
-      stat: 'doomOnPlayerCards',
+      token: 'doom',
       delta: 2,
     });
 
@@ -339,12 +340,12 @@ describe('doom total', () => {
 
   it('ignores the player-card doom of a defeated investigator', () => {
     const { context, state: started } = doomTable
-      .withInvestigator(alice, { locationId: hall, health: { max: 1, damage: 0 } })
+      .withInvestigator(alice, { locationId: hall, health: 1 })
       .start();
     const state = stateAfter(
       context,
       started,
-      { type: 'AdjustInvestigator', investigatorId: alice, stat: 'doomOnPlayerCards', delta: 2 },
+      { type: 'AdjustInvestigator', investigatorId: alice, token: 'doom', delta: 2 },
       takeDamage(1, alice),
     );
 
@@ -401,7 +402,7 @@ describe('threshold check', () => {
       context,
       state,
       placeDoomOn(ghoul, 2),
-      { type: 'AdjustInvestigator', investigatorId: alice, stat: 'doomOnPlayerCards', delta: 1 },
+      { type: 'AdjustInvestigator', investigatorId: alice, token: 'doom', delta: 1 },
       { type: 'CheckDoomThreshold' },
     );
 
@@ -499,18 +500,18 @@ describe('threshold check', () => {
     const withDoom = stateAfter(context, state, {
       type: 'AdjustInvestigator',
       investigatorId: alice,
-      stat: 'doomOnPlayerCards',
+      token: 'doom',
       delta: 2,
     });
 
     const events = eventsOf(context, withDoom, {
       type: 'AdjustInvestigator',
       investigatorId: alice,
-      stat: 'doomOnPlayerCards',
+      token: 'doom',
       delta: -1,
     });
 
-    expect(events.map((e) => e.type)).toEqual(['InvestigatorChanged']);
+    expect(events.map((e) => e.type)).toEqual(['TokensChanged']);
   });
 
   it('rejects player-card doom below zero', () => {
@@ -518,10 +519,10 @@ describe('threshold check', () => {
       rejectionFrom(context, state, {
         type: 'AdjustInvestigator',
         investigatorId: alice,
-        stat: 'doomOnPlayerCards',
+        token: 'doom',
         delta: -1,
       }).code,
-    ).toBe('negativeInvestigatorStat');
+    ).toBe('tooFewTokens');
   });
 });
 
@@ -530,7 +531,7 @@ describe('Advance the agenda', () => {
   const state = stateAfter(context, started, placeDoomOnAgenda(2), placeDoomOn(ghoul, 1), {
     type: 'AdjustInvestigator',
     investigatorId: alice,
-    stat: 'doomOnPlayerCards',
+    token: 'doom',
     delta: 1,
   });
 
@@ -548,7 +549,7 @@ describe('Advance the agenda', () => {
 
     expect(doomInPlay(next)).toBe(0);
     expect(next.cards[ghoul]!.tokens.doom).toBeUndefined();
-    expect(requireInvestigator(next, alice).doomOnPlayerCards).toBe(0);
+    expect(heldTokens(requireInvestigator(next, alice), 'doom')).toBe(0);
   });
 
   it('drops the pending question about the old agenda', () => {
@@ -605,8 +606,8 @@ describe('Advance the agenda', () => {
 
 describe('Advance the act', () => {
   const { context, state } = doomTable
-    .withInvestigator(alice, { locationId: hall, clues: 3 })
-    .withInvestigator(bob, { locationId: hall, clues: 2 })
+    .withInvestigator(alice, { locationId: hall, tokens: { clue: 3 } })
+    .withInvestigator(bob, { locationId: hall, tokens: { clue: 2 } })
     .withTurnOf(alice)
     .start();
   /** Alice takes the first act's spend-clues action, the investigators paying `spend`. */
@@ -628,7 +629,7 @@ describe('Advance the act', () => {
       ]),
     );
 
-    expect(next.investigators.map((inv) => inv.clues)).toEqual([0, 1]);
+    expect(next.investigators.map((inv) => heldTokens(inv, 'clue'))).toEqual([0, 1]);
     expect(next.act.current).toBe(act2);
     expect(next.cards[act1]!.zone).toEqual({ kind: 'outOfGame' });
     expect(next.cards[act1]!.faceUp).toBe(false);
@@ -661,10 +662,10 @@ describe('Advance the act', () => {
     expect(
       rejectionFrom(context, state, spendOnFirstAct([{ investigatorId: bob, amount: 4 }])),
     ).toEqual({
-      code: 'negativeInvestigatorStat',
+      code: 'tooFewTokens',
       investigatorId: bob,
-      stat: 'clues',
-      current: 2,
+      token: 'clue',
+      held: 2,
       delta: -4,
     });
   });
@@ -843,18 +844,18 @@ describe('a last act whose reverse side asks something that names no resolution'
 describe('advancing an act without paying clues', () => {
   it('advances an act that has a clue threshold when no clues are paid', () => {
     const { context, state } = doomTable
-      .withInvestigator(alice, { locationId: hall, clues: 3 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 3 } })
       .start();
 
     const next = stateAfter(context, state, { type: 'Advance', deck: 'act' });
 
     expect(next.act.current).toBe(act2);
-    expect(requireInvestigator(next, alice).clues).toBe(3);
+    expect(heldTokens(requireInvestigator(next, alice), 'clue')).toBe(3);
   });
 
   it('emits no payment events when no clues are paid', () => {
     const { context, state } = doomTable
-      .withInvestigator(alice, { locationId: hall, clues: 3 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 3 } })
       .start();
 
     expect(
@@ -877,7 +878,7 @@ describe('cards without a threshold', () => {
     .withAct(plainAct, plainActCard)
     .withAct(nextAct, nextActCard)
     .withLocation(hall, hallCard, { revealed: true })
-    .withInvestigator(alice, { locationId: hall, clues: 3 })
+    .withInvestigator(alice, { locationId: hall, tokens: { clue: 3 } })
     .start();
 
   it('never asks to advance an agenda that has no doom threshold', () => {
@@ -1041,7 +1042,7 @@ describe('advancing to a chosen card (Advance with to)', () => {
     });
 
     const clueOnHall = events.findIndex(
-      (event) => event.type === 'TokensChanged' && event.cardId === hall,
+      (event) => event.type === 'TokensChanged' && 'cardId' in event && event.cardId === hall,
     );
     const agenda3Current = events.findIndex(
       (event) => event.type === 'CurrentCardChanged' && event.cardId === agenda3,

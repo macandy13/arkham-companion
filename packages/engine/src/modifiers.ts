@@ -7,7 +7,8 @@ import type { UsageLimit, UsagePeriod } from './usage_limits';
 import { lastingChanges } from './lasting_modifiers';
 import { binds, namesCard, type CardScope, type InvestigatorScope } from './scopes';
 import type { InvestigatorMeasure } from './abilities/types';
-import { boostedSkills, remainingHealth, remainingSanity, statValue } from './investigators';
+import { boostedSkills, remainingHealth, remainingSanity } from './investigators';
+import { heldTokens } from './tokens';
 import type {
   CardChange,
   CardInstance,
@@ -234,8 +235,8 @@ export function withModifiedLimits(
     );
   return {
     ...investigator,
-    health: { ...investigator.health, max: limit('health', investigator.health.max) },
-    sanity: { ...investigator.sanity, max: limit('sanity', investigator.sanity.max) },
+    health: limit('health', investigator.health),
+    sanity: limit('sanity', investigator.sanity),
   };
 }
 
@@ -260,7 +261,7 @@ export function investigatorMeasure(
     case 'agility':
       return skillValues(ctx, state, investigator)[measure];
     default:
-      return statValue(investigator, measure);
+      return heldTokens(investigator, measure);
   }
 }
 

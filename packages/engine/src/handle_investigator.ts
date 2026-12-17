@@ -21,7 +21,6 @@ import { engageEvents } from './engagement';
 import type {
   CluesDiscovered,
   Event,
-  InvestigatorChanged,
   InvestigatorRestricted,
   LeadInvestigatorChanged,
   TokensChanged,
@@ -34,8 +33,6 @@ import {
   groupCluePayments,
   defeatCause,
   discoverCluesEvents,
-  statValue,
-  withStatDelta,
 } from './investigators';
 import { withModifiedLimits } from './modifiers';
 import { investigatorMoveEvents } from './investigator_moves';
@@ -45,9 +42,10 @@ import { requireCard } from './lookup';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
 import { isClosedToEnemy, isRestrictedFor } from './restrictions';
-import type { Decision, GameState } from './state';
+import type { Decision, GameState, Investigator, TokenKind } from './state';
 import { decisionId, type InstanceId, type InvestigatorId } from './ids';
 import { requestDecision } from './decisions';
+import { heldTokens, withTokenDelta } from './tokens';
 
 /**
  * `MoveInvestigator`: moves to a connected location (or any location in play
@@ -106,31 +104,17 @@ export function handleHealInvestigator(
   const investigator = activeInvestigator(state, cmd.investigatorId);
   if (!Number.isInteger(cmd.amount) || cmd.amount <= 0)
     throw new CommandRejected({ code: 'invalidTokenDelta', delta: cmd.amount });
-  const healed = Math.min(cmd.amount, statValue(investigator, cmd.stat));
+  const healed = Math.min(cmd.amount, heldTokens(investigator, cmd.stat));
   if (healed === 0) return [];
-  return [
-    {
-      type: 'InvestigatorChanged',
-      investigatorId: investigator.id,
-      stat: cmd.stat,
-      delta: -healed,
-    },
-  ];
+  return [investigatorTokens(investigator.id, cmd.stat, -healed)];
 }
 
 /** `GainResources`: adds the resources, rejecting an amount that is not a positive integer. */
-export function handleGainResources(state: GameState, cmd: GainResources): InvestigatorChanged[] {
+export function handleGainResources(state: GameState, cmd: GainResources): TokensChanged[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
   if (!Number.isInteger(cmd.amount) || cmd.amount <= 0)
     throw new CommandRejected({ code: 'invalidTokenDelta', delta: cmd.amount });
-  return [
-    {
-      type: 'InvestigatorChanged',
-      investigatorId: investigator.id,
-      stat: 'resources',
-      delta: cmd.amount,
-    },
-  ];
+  return [investigatorTokens(investigator.id, 'resource', cmd.amount)];
 }
 
 /** `RestrictInvestigator`: the restriction for an active investigator; nothing for one who left. */
@@ -145,26 +129,34 @@ export function handleRestrictInvestigator(
 }
 
 /** `SpendResources`: a positive whole amount the investigator has, taken off their resources. */
-export function handleSpendResources(state: GameState, cmd: SpendResources): InvestigatorChanged[] {
+export function handleSpendResources(state: GameState, cmd: SpendResources): TokensChanged[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
   if (!Number.isInteger(cmd.amount) || cmd.amount <= 0)
     throw new CommandRejected({ code: 'invalidTokenDelta', delta: cmd.amount });
-  if (investigator.resources < cmd.amount)
+  return [paidTokens(investigator, 'resource', cmd.amount)];
+}
+
+/** The investigator's `token`s change by `delta` (`TokensChanged`). */
+function investigatorTokens(
+  investigatorId: InvestigatorId,
+  token: TokenKind,
+  delta: number,
+): TokensChanged {
+  return { type: 'TokensChanged', investigatorId, token, delta };
+}
+
+/** The investigator pays `amount` of their `token`s; rejected when they hold fewer (`tooFewTokens`). */
+function paidTokens(investigator: Investigator, token: TokenKind, amount: number): TokensChanged {
+  const held = heldTokens(investigator, token);
+  if (held < amount)
     throw new CommandRejected({
-      code: 'negativeInvestigatorStat',
+      code: 'tooFewTokens',
       investigatorId: investigator.id,
-      stat: 'resources',
-      current: investigator.resources,
-      delta: -cmd.amount,
+      token,
+      held,
+      delta: -amount,
     });
-  return [
-    {
-      type: 'InvestigatorChanged',
-      investigatorId: investigator.id,
-      stat: 'resources',
-      delta: -cmd.amount,
-    },
-  ];
+  return investigatorTokens(investigator.id, token, -amount);
 }
 
 /**
@@ -186,7 +178,7 @@ export function deferToPlayers(
  * `PlayCard`: left to the players like `deferToPlayers`, but rejected for an investigator a card
  * forbids to play every card (`isRestrictedFor`, Dissonant Voices' "assets or events", the only
  * cards played), which the engine can refuse without seeing the card. A named `cost` is spent
- * first (`InvestigatorChanged` on resources), rejected when it is no whole number or more than
+ * first (`TokensChanged` on resources), rejected when it is no whole number or more than
  * they hold.
  */
 export function handlePlayCard(ctx: EngineContext, state: GameState, cmd: PlayCard): Event[] {
@@ -201,28 +193,13 @@ export function handlePlayCard(ctx: EngineContext, state: GameState, cmd: PlayCa
 }
 
 /** The resources `PlayCard` spends on its `cost`: none when unset or 0. */
-function costEvents(state: GameState, cmd: PlayCard): InvestigatorChanged[] {
+function costEvents(state: GameState, cmd: PlayCard): TokensChanged[] {
   if (cmd.cost === undefined) return [];
   const investigator = activeInvestigator(state, cmd.investigatorId);
   if (!Number.isInteger(cmd.cost) || cmd.cost < 0)
     throw new CommandRejected({ code: 'invalidTokenDelta', delta: cmd.cost });
-  if (cmd.cost > investigator.resources)
-    throw new CommandRejected({
-      code: 'negativeInvestigatorStat',
-      investigatorId: investigator.id,
-      stat: 'resources',
-      current: investigator.resources,
-      delta: -cmd.cost,
-    });
-  if (cmd.cost === 0) return [];
-  return [
-    {
-      type: 'InvestigatorChanged',
-      investigatorId: investigator.id,
-      stat: 'resources',
-      delta: -cmd.cost,
-    },
-  ];
+  const paid = paidTokens(investigator, 'resource', cmd.cost);
+  return cmd.cost === 0 ? [] : [paid];
 }
 
 /**
@@ -239,24 +216,12 @@ export function handleAdjustInvestigator(
   const investigator = activeInvestigator(state, cmd.investigatorId);
   if (!Number.isInteger(cmd.delta) || cmd.delta === 0)
     throw new CommandRejected({ code: 'invalidTokenDelta', delta: cmd.delta });
-  const current = statValue(investigator, cmd.stat);
-  if (current + cmd.delta < 0)
-    throw new CommandRejected({
-      code: 'negativeInvestigatorStat',
-      investigatorId: investigator.id,
-      stat: cmd.stat,
-      current,
-      delta: cmd.delta,
-    });
-
-  const changed: InvestigatorChanged = {
-    type: 'InvestigatorChanged',
-    investigatorId: investigator.id,
-    stat: cmd.stat,
-    delta: cmd.delta,
-  };
+  const changed =
+    cmd.delta < 0
+      ? paidTokens(investigator, cmd.token, -cmd.delta)
+      : investigatorTokens(investigator.id, cmd.token, cmd.delta);
   const cause = defeatCause(
-    withModifiedLimits(ctx, state, withStatDelta(investigator, cmd.stat, cmd.delta)),
+    withModifiedLimits(ctx, state, withTokenDelta(investigator, cmd.token, cmd.delta)),
   );
   if (cause === undefined) return [changed];
   return [
@@ -368,7 +333,7 @@ export function handleDiscoverClues(
   state: GameState,
   cmd: DiscoverClues,
   strict: boolean,
-): (TokensChanged | InvestigatorChanged | CluesDiscovered)[] {
+): (TokensChanged | CluesDiscovered)[] {
   if (!strict || cmd.investigation) return cardDiscovery(ctx, state, cmd);
   const investigator = activeInvestigator(state, cmd.investigatorId);
   if (isRestrictedFor(ctx, state, investigator.id, 'discover', 'clues'))
@@ -407,7 +372,7 @@ function cardDiscovery(
   ctx: EngineContext,
   state: GameState,
   cmd: DiscoverClues,
-): (TokensChanged | InvestigatorChanged | CluesDiscovered)[] {
+): (TokensChanged | CluesDiscovered)[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
   if (!Number.isInteger(cmd.amount) || cmd.amount <= 0)
     throw new CommandRejected({ code: 'invalidTokenDelta', delta: cmd.amount });
@@ -425,7 +390,7 @@ export function handleSpendCluesAsGroup(
   ctx: EngineContext,
   state: GameState,
   cmd: SpendCluesAsGroup,
-): InvestigatorChanged[] {
+): TokensChanged[] {
   const required = resolveValue(cmd.amount, state.meta.playerCount);
   const payers = clueSpendersAt(ctx, state, cmd.locationId);
   const spend =

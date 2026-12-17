@@ -276,8 +276,9 @@ describe('health and sanity modifiers on an investigator', () => {
     .withLocation(study, blankLocation('study'), { revealed: true })
     .withInvestigator(alice, {
       locationId: study,
-      health: { max: 5, damage: 0 },
-      sanity: { max: 5, horror: 3 },
+      health: 5,
+      sanity: 5,
+      tokens: { horror: 3 },
     });
 
   it.each([
@@ -287,7 +288,7 @@ describe('health and sanity modifiers on an investigator', () => {
     const { context, state } = aliceWithThreeHorror.withCard(dread, minusOneSanity, zone).start();
     const limits = withModifiedLimits(context, state, requireInvestigator(state, alice));
 
-    expect({ health: limits.health.max, sanity: limits.sanity.max }).toEqual({
+    expect({ health: limits.health, sanity: limits.sanity }).toEqual({
       health: 5,
       sanity,
     });
@@ -302,9 +303,7 @@ describe('health and sanity modifiers on an investigator', () => {
       )
       .start();
 
-    expect(withModifiedLimits(context, state, requireInvestigator(state, alice)).sanity.max).toBe(
-      0,
-    );
+    expect(withModifiedLimits(context, state, requireInvestigator(state, alice)).sanity).toBe(0);
   });
 
   it.each([
@@ -314,7 +313,7 @@ describe('health and sanity modifiers on an investigator', () => {
       command: {
         type: 'AdjustInvestigator',
         investigatorId: alice,
-        stat: 'horror',
+        token: 'horror',
         delta: 1,
       } satisfies Command,
     },
@@ -362,8 +361,9 @@ describe('health and sanity modifiers on an investigator', () => {
         .withLocation(study, blankLocation('study'), { revealed: true })
         .withInvestigator(alice, {
           locationId: study,
-          health: { max: 5, damage },
-          sanity: { max: 5, horror },
+          health: 5,
+          sanity: 5,
+          tokens: { damage, horror },
         })
         .withCard(
           dread,

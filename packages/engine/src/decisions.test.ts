@@ -30,6 +30,7 @@ import {
 import { cardOptionLabels, sameDecider } from './decisions';
 import { requireInvestigator } from './investigators';
 import { answer, rejectionFrom, stateAfter, withPendingDecisions } from '../test/utils';
+import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -64,7 +65,7 @@ const setAside: Zone = { kind: 'setAside' };
 const gainResource: Command = {
   type: 'AdjustInvestigator',
   investigatorId: alice,
-  stat: 'resources',
+  token: 'resource',
   delta: 1,
 };
 
@@ -169,8 +170,8 @@ describe('pending decisions', () => {
   it('runs the commands of the chosen option and clears the decision in one event list', () => {
     const { state, events } = execute(context, asked, answer('pick_reward', 'gain_resource'));
 
-    expect(events.map((e) => e.type)).toEqual(['DecisionResolved', 'InvestigatorChanged']);
-    expect(requireInvestigator(state, alice).resources).toBe(6);
+    expect(events.map((e) => e.type)).toEqual(['DecisionResolved', 'TokensChanged']);
+    expect(heldTokens(requireInvestigator(state, alice), 'resource')).toBe(6);
     expect(state.pending).toEqual([]);
   });
 
@@ -260,7 +261,7 @@ describe('counts the answer confirms', () => {
           {
             type: 'AdjustInvestigator',
             investigatorId: alice,
-            stat: 'horror',
+            token: 'horror',
             delta: { answer: 'horror' },
           },
         ],
@@ -273,7 +274,7 @@ describe('counts the answer confirms', () => {
           {
             type: 'AdjustInvestigator',
             investigatorId: alice,
-            stat: 'horror',
+            token: 'horror',
             delta: { answer: 'horror' },
           },
         ],
@@ -293,7 +294,7 @@ describe('counts the answer confirms', () => {
       ...(amounts ? { amounts } : {}),
     });
 
-    expect(requireInvestigator(after, alice).sanity.horror).toBe(horror);
+    expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(horror);
   });
 
   it('rejects an option that names a count without a range for it', () => {
@@ -332,15 +333,15 @@ describe('skill test result', () => {
   it('discovers a clue when the test is passed', () => {
     const after = stateAfter(context, asked, answer('investigate_hall', 'pass'));
 
-    expect(requireInvestigator(after, alice).clues).toBe(1);
+    expect(heldTokens(requireInvestigator(after, alice), 'clue')).toBe(1);
     expect(after.cards[hall]?.tokens.clue).toBe(1);
   });
 
   it('adds one horror when the test is failed', () => {
     const after = stateAfter(context, asked, answer('investigate_hall', 'fail'));
 
-    expect(requireInvestigator(after, alice).sanity.horror).toBe(1);
-    expect(requireInvestigator(after, alice).clues).toBe(0);
+    expect(heldTokens(requireInvestigator(after, alice), 'horror')).toBe(1);
+    expect(heldTokens(requireInvestigator(after, alice), 'clue')).toBe(0);
   });
 });
 
@@ -496,7 +497,7 @@ describe('decisions raised by card abilities', () => {
         {
           type: 'AdjustInvestigator',
           investigatorId: { ref: 'lead' },
-          stat: 'resources',
+          token: 'resource',
           delta: 1,
         },
       ],
@@ -544,8 +545,8 @@ describe('decisions raised by card abilities', () => {
 
     expect(asked.pending.map((decision) => decision.id)).toEqual(['offer_each']);
     expect(answered.pending).toEqual([]);
-    expect(requireInvestigator(answered, alice).clues).toBe(1);
-    expect(requireInvestigator(answered, bob).clues).toBe(1);
+    expect(heldTokens(requireInvestigator(answered, alice), 'clue')).toBe(1);
+    expect(heldTokens(requireInvestigator(answered, bob), 'clue')).toBe(1);
   });
 
   it('rejects an ability that raises a decision that is already pending', () => {

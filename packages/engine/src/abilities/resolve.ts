@@ -16,7 +16,6 @@ import {
   isActiveInvestigator,
   playerOrder,
   requireInvestigator,
-  statValue,
 } from '../investigators';
 import {
   cardsInZones,
@@ -73,6 +72,7 @@ import {
   withSource,
   you,
 } from './dsl';
+import { heldTokens } from '../tokens';
 
 /**
  * The effects of the abilities the card `opened` names has in its window, as
@@ -411,7 +411,7 @@ function quantities(
   switch (quantity.kind) {
     case 'stat':
       return namedIds(ctx, state, quantity.who, refs).map((id) =>
-        statValue(requireInvestigator(state, id as InvestigatorId), quantity.stat),
+        heldTokens(requireInvestigator(state, id as InvestigatorId), quantity.stat),
       );
     case 'tokens':
       return namedIds(ctx, state, quantity.on, refs).map(

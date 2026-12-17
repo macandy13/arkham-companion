@@ -4,18 +4,19 @@ import { isInPlay } from './doom';
 import { defeatedByDamage } from './enemies';
 import type { DecisionRequested, Event } from './events';
 import { cardOptionLabels, nextQuestionNumber, requestDecision } from './decisions';
-import { decisionId, type InstanceId, type InvestigatorId } from './ids';
+import { decisionId, type InstanceId } from './ids';
 import { isActiveInvestigator, requireInvestigator } from './investigators';
 import { currentCardIds, requireCard } from './lookup';
 import { CommandRejected } from './rejection';
 import { isEnemyRestricted } from './restrictions';
-import type { CardInstance, GameState, TokenKind } from './state';
+import type { CardInstance, GameState, Investigator, TokenKind } from './state';
+import { heldTokens } from './tokens';
 
 /** A `TokenHolder` looked up in the state: the pool, a card or an investigator, or nothing. */
 type ResolvedHolder =
   | { kind: 'pool' }
   | { kind: 'card'; card: CardInstance }
-  | { kind: 'investigator'; investigatorId: InvestigatorId; stat: 'clues' | 'resources' }
+  | { kind: 'investigator'; investigator: Investigator }
   | { kind: 'absent' };
 
 /**
@@ -92,19 +93,13 @@ function resolveHolder(state: GameState, holder: TokenHolder, token: TokenKind):
       ? { kind: 'absent' }
       : resolveHolder(state, { card: locationId }, token);
   }
-  const stat = investigatorStatOf(token);
+  // Their damage and horror are wounds, taken and healed by their own commands (ME.9d).
+  if (token !== 'clue' && token !== 'resource')
+    throw new CommandRejected({ code: 'tokenNotOnInvestigators', token });
   const investigator = requireInvestigator(state, holder.investigator);
   return isActiveInvestigator(state, investigator.id)
-    ? { kind: 'investigator', investigatorId: investigator.id, stat }
+    ? { kind: 'investigator', investigator }
     : { kind: 'absent' };
-}
-
-/** The investigator's counter that holds `token`s. */
-function investigatorStatOf(token: TokenKind): 'clues' | 'resources' {
-  // Their damage and horror are wounds, taken and healed by their own commands (ME.9d).
-  if (token === 'clue') return 'clues';
-  if (token === 'resource') return 'resources';
-  throw new CommandRejected({ code: 'tokenNotOnInvestigators', token });
 }
 
 /** The count the command asks for, before it is capped at what `from` holds. */
@@ -123,7 +118,7 @@ function heldBy(state: GameState, holder: ResolvedHolder, token: TokenKind): num
     case 'card':
       return holder.card.tokens[token] ?? 0;
     case 'investigator':
-      return requireInvestigator(state, holder.investigatorId)[holder.stat];
+      return heldTokens(holder.investigator, token);
     case 'absent':
       return 0;
   }
@@ -132,7 +127,9 @@ function heldBy(state: GameState, holder: ResolvedHolder, token: TokenKind): num
 function sameHolder(a: ResolvedHolder, b: ResolvedHolder): boolean {
   if (a.kind === 'card' && b.kind === 'card') return a.card.id === b.card.id;
   return (
-    a.kind === 'investigator' && b.kind === 'investigator' && a.investigatorId === b.investigatorId
+    a.kind === 'investigator' &&
+    b.kind === 'investigator' &&
+    a.investigator.id === b.investigator.id
   );
 }
 
@@ -141,14 +138,7 @@ function changed(holder: ResolvedHolder, token: TokenKind, delta: number): Event
     case 'card':
       return [{ type: 'TokensChanged', cardId: holder.card.id, token, delta }];
     case 'investigator':
-      return [
-        {
-          type: 'InvestigatorChanged',
-          investigatorId: holder.investigatorId,
-          stat: holder.stat,
-          delta,
-        },
-      ];
+      return [{ type: 'TokensChanged', investigatorId: holder.investigator.id, token, delta }];
     case 'pool':
     case 'absent':
       return [];

@@ -63,7 +63,7 @@ describe('parsePrey', () => {
     const loaded = cardDbFrom([hunter]).get(cardCode('hunter'));
 
     expect(loaded?.preyOn).toMatchObject({
-      select: { best: { measure: { kind: 'stat', stat: 'clues' }, extreme: 'most' } },
+      select: { best: { measure: { kind: 'stat', stat: 'clue' }, extreme: 'most' } },
     });
   });
 });

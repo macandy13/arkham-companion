@@ -166,6 +166,7 @@ import {
   victoryDisplay,
   type Zone,
 } from './zone';
+import { heldTokens } from './tokens';
 
 /**
  * A usage error of a test table: an unknown or ambiguous name, a decision or
@@ -204,7 +205,7 @@ export interface InvestigatorView {
   /** The sanity `horror` counts down from: the printed one, changed by the cards in play (Dreams of R'lyeh). */
   sanity: number;
   horror: number;
-  /** Doom on their player cards (`Investigator.doomOnPlayerCards`). */
+  /** Doom on their player cards (their `doom` tokens), left out while there is none. */
   doom?: number;
   /** The printed willpower, intellect, combat and agility, the base of their skill tests. */
   skills: SkillValues;
@@ -939,9 +940,8 @@ export class BoardView {
     return clueSpenders(this.ctx, this.state).map((inv) => {
       const { name, image } = investigatorView(this.ctx, this.state, inv);
       const pays = split.find(({ investigatorId }) => investigatorId === inv.id)?.amount ?? 0;
-      return image
-        ? { id: inv.id, name, image, clues: inv.clues, pays }
-        : { id: inv.id, name, clues: inv.clues, pays };
+      const clues = heldTokens(inv, 'clue');
+      return image ? { id: inv.id, name, image, clues, pays } : { id: inv.id, name, clues, pays };
     });
   }
 
@@ -1661,13 +1661,13 @@ function freshInvestigatorView(
     name: cardName(investigator.name),
     status: investigator.status,
     ...(at === undefined ? {} : { at }),
-    clues: investigator.clues,
-    resources: investigator.resources,
-    health: limits.health.max,
-    damage: investigator.health.damage,
-    sanity: limits.sanity.max,
-    horror: investigator.sanity.horror,
-    ...(investigator.doomOnPlayerCards > 0 ? { doom: investigator.doomOnPlayerCards } : {}),
+    clues: heldTokens(investigator, 'clue'),
+    resources: heldTokens(investigator, 'resource'),
+    health: limits.health,
+    damage: heldTokens(investigator, 'damage'),
+    sanity: limits.sanity,
+    horror: heldTokens(investigator, 'horror'),
+    ...(investigator.tokens.doom === undefined ? {} : { doom: investigator.tokens.doom }),
     skills: investigator.skills,
     ...(investigator.skillBoosts === undefined ? {} : { boosts: investigator.skillBoosts }),
     skillValues: skillValues(ctx, state, investigator),

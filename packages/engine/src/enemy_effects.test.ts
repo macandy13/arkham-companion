@@ -26,7 +26,7 @@ import {
   type Command,
 } from './index';
 import { requireInvestigator } from './investigators';
-import { answer, investigatorOf, pendingIds, rejectionFrom, stateAfter } from '../test/utils';
+import { answer, pendingIds, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
 
 const hall = instanceId('hall');
 const attic = instanceId('attic');
@@ -173,10 +173,7 @@ describe('card effects that make an enemy attack', () => {
         { id: 'skip', label: 'decision.attackCancelled' },
       ],
     });
-    expect(investigatorOf(attacked, alice)).toMatchObject({
-      health: { damage: 1 },
-      sanity: { horror: 1 },
-    });
+    expect(tokensOf(attacked, alice)).toMatchObject({ damage: 1, horror: 1 });
     expect(attacked.cards[ghoul]).toMatchObject({ exhausted: false, zone: atLocation(cellar) });
   });
 
@@ -196,10 +193,7 @@ describe('card effects that make an enemy attack', () => {
 
     const cancelled = stateAfter(context, asked, answer(`cardAttack:${ghoul}:${alice}`, 'skip'));
 
-    expect(investigatorOf(cancelled, alice)).toMatchObject({
-      health: { damage: 0 },
-      sanity: { horror: 0 },
-    });
+    expect(tokensOf(cancelled, alice)).toMatchObject({ damage: 0, horror: 0 });
     expect(cancelled.pending).toEqual([]);
   });
 

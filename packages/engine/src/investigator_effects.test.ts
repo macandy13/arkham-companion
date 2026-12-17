@@ -17,6 +17,7 @@ import {
 } from './index';
 import { requireInvestigator } from './investigators';
 import { rejectionFrom, stateAfter } from '../test/utils';
+import { heldTokens } from './tokens';
 
 const hall = instanceId('hall');
 const attic = instanceId('attic');
@@ -163,7 +164,7 @@ describe('card effects that discover clues', () => {
 
       const after = stateAfter(context, state, aliceEntersAttic);
 
-      expect(requireInvestigator(after, alice).clues).toBe(discovered);
+      expect(heldTokens(requireInvestigator(after, alice), 'clue')).toBe(discovered);
       expect(after.cards[attic]?.tokens.clue ?? 0).toBe(atticClues - discovered);
     },
   );
@@ -177,7 +178,7 @@ describe('card effects that discover clues', () => {
 
     const after = stateAfter(context, state, aliceEntersAttic);
 
-    expect(requireInvestigator(after, alice).clues).toBe(1);
+    expect(heldTokens(requireInvestigator(after, alice), 'clue')).toBe(1);
     expect(after.cards[study]?.tokens.clue).toBe(1);
   });
 
@@ -203,7 +204,7 @@ describe('card effects that discover clues', () => {
 
     const after = stateAfter(context, state, aliceEntersAttic);
 
-    expect(requireInvestigator(after, alice).clues).toBe(0);
+    expect(heldTokens(requireInvestigator(after, alice), 'clue')).toBe(0);
     expect(after.cards[attic]?.tokens.clue).toBe(2);
   });
 });

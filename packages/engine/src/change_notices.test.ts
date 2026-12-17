@@ -140,7 +140,7 @@ describe('changeNotices', () => {
       {
         kind: 'investigator',
         cause: { kind: 'card', cardId: rottingTreachery, window: { on: 'revealed' } },
-        events: ['InvestigatorChanged'],
+        events: ['TokensChanged'],
       },
       // The treachery goes to the discard pile, which is shuffled back into the empty deck.
       { kind: 'board', cause: drawStep, events: ['CardMoved', 'CardMoved'] },
@@ -246,7 +246,7 @@ describe('changeNotices', () => {
       action: 0,
     });
 
-    expect(result.events.map((event) => event.type)).toContain('InvestigatorChanged');
+    expect(result.events.map((event) => event.type)).toContain('TokensChanged');
     expect(changeNotices(result)).toEqual([]);
   });
 

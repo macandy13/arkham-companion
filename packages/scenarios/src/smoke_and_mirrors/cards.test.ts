@@ -3,25 +3,26 @@ import {
   actionCost,
   atLocation,
   blankTreachery,
+  type CardStats,
+  type Command,
   effectiveValue,
   encounterDeck,
   encounterDiscard,
-  engagedWith,
   encounterSetCode,
+  engagedWith,
+  type Event,
   execute,
+  heldTokens,
   instanceId,
+  type InvestigatorId,
   investigatorId,
+  type LocationSymbol,
   newGame,
   requireInvestigator,
   resignAction,
   resolveValue,
   skillValues,
   threatAreaOf,
-  type CardStats,
-  type Command,
-  type Event,
-  type InvestigatorId,
-  type LocationSymbol,
   type Zone,
 } from '@arkham/engine';
 import {
@@ -32,6 +33,7 @@ import {
   runFrom,
   stateAfter,
   takeWounds,
+  tokensOf,
 } from '@arkham/engine/test/utils';
 import {
   ARCANE_LOCK_DECISION,
@@ -194,7 +196,7 @@ describe('Smoke and Mirrors card abilities', () => {
         const gangster = instanceId('rogue_gangster');
         const { context, state: started } = newGame()
           .withLocation(northside, cardOf('12149'), { revealed: true })
-          .withInvestigator(alice, { locationId: northside, resources })
+          .withInvestigator(alice, { locationId: northside, tokens: { resource: resources } })
           .withCard(gangster, cardOf('12164'), encounterDeck)
           .withCard(instanceId('bottom_card'), cardOf('12164'), encounterDeck)
           .withTurnOf(alice)
@@ -203,7 +205,7 @@ describe('Smoke and Mirrors card abilities', () => {
         const state = stateAfter(context, started, aliceDraws('Rogue Gangster'));
 
         expect(state.cards[gangster]?.zone).toEqual(engagedWith(alice));
-        expect(requireInvestigator(state, alice).resources).toBe(left);
+        expect(heldTokens(requireInvestigator(state, alice), 'resource')).toBe(left);
         expect(state.pending.map((decision) => decision.id)).toEqual(
           attacks ? ['cardAttack:rogue_gangster:alice'] : [],
         );
@@ -219,7 +221,7 @@ describe('Smoke and Mirrors card abilities', () => {
           revealed: true,
           clues: 2,
         })
-        .withInvestigator(alice, { locationId: bank, resources: 0 })
+        .withInvestigator(alice, { locationId: bank, tokens: { resource: 0 } })
         .withTurnOf(alice)
         .start();
 
@@ -230,7 +232,7 @@ describe('Smoke and Mirrors card abilities', () => {
         answer('reaction:first_bank:0', 'use'),
       );
 
-      expect(requireInvestigator(state, alice).resources).toBe(1);
+      expect(heldTokens(requireInvestigator(state, alice), 'resource')).toBe(1);
     });
   });
 
@@ -252,9 +254,14 @@ describe('Smoke and Mirrors card abilities', () => {
         })
         .withInvestigator(alice, {
           locationId: sanatorium,
-          sanity: { max: 6, horror: horror.alice },
+          sanity: 6,
+          tokens: { horror: horror.alice },
         })
-        .withInvestigator(bob, { locationId: sanatorium, sanity: { max: 6, horror: horror.bob } })
+        .withInvestigator(bob, {
+          locationId: sanatorium,
+          sanity: 6,
+          tokens: { horror: horror.bob },
+        })
         .withTurnOf(alice)
         .start();
 
@@ -270,8 +277,8 @@ describe('Smoke and Mirrors card abilities', () => {
         answer('pick:sanatorium', 'bob'),
       );
 
-      expect(requireInvestigator(state, alice).sanity.horror).toBe(2);
-      expect(requireInvestigator(state, bob).sanity.horror).toBe(0);
+      expect(heldTokens(requireInvestigator(state, alice), 'horror')).toBe(2);
+      expect(heldTokens(requireInvestigator(state, bob), 'horror')).toBe(0);
     });
 
     it.each([
@@ -576,7 +583,7 @@ describe('Smoke and Mirrors card abilities', () => {
     it("has alice spend 2 of her 3 resources, 1 for each of the 2 investigators, to parley with Naomi O'Bannion and read codex entry 3", () => {
       const { context, state: started } = newGame()
         .withLocation(northside, cardOf(SMOKE_AND_MIRRORS_CODES.northside), { revealed: true })
-        .withInvestigator(alice, { locationId: northside, resources: 3 })
+        .withInvestigator(alice, { locationId: northside, tokens: { resource: 3 } })
         .withInvestigator(bob, { locationId: northside })
         .withCard(suspect, cardOf(SMOKE_AND_MIRRORS_CODES.naomiOBannion), engagedWith(alice))
         .withTurnOf(alice)
@@ -589,7 +596,7 @@ describe('Smoke and Mirrors card abilities', () => {
         action: 0,
       });
 
-      expect(requireInvestigator(state, alice).resources).toBe(1);
+      expect(heldTokens(requireInvestigator(state, alice), 'resource')).toBe(1);
       expect(codexReadBy(events)).toEqual([{ investigatorId: alice, entry: 3 }]);
     });
 
@@ -672,8 +679,8 @@ describe('Smoke and Mirrors card abilities', () => {
         { type: 'NextPhase' },
       );
 
-      expect(requireInvestigator(state, alice).health.damage).toBe(1);
-      expect(requireInvestigator(state, bob).health.damage).toBe(0);
+      expect(heldTokens(requireInvestigator(state, alice), 'damage')).toBe(1);
+      expect(heldTokens(requireInvestigator(state, bob), 'damage')).toBe(0);
     });
   });
 
@@ -1002,9 +1009,9 @@ describe('Smoke and Mirrors card abilities', () => {
         const state = stateAfter(context, drawn, answer('test:crossfire', result), ...taken);
 
         expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'agility', difficulty: 3 } }]);
-        expect(requireInvestigator(state, alice).health.damage).toBe(damage);
-        expect(requireInvestigator(state, bob).health.damage).toBe(damage);
-        expect(requireInvestigator(state, carol).health.damage).toBe(0);
+        expect(heldTokens(requireInvestigator(state, alice), 'damage')).toBe(damage);
+        expect(heldTokens(requireInvestigator(state, bob), 'damage')).toBe(damage);
+        expect(heldTokens(requireInvestigator(state, carol), 'damage')).toBe(0);
       },
     );
   });
@@ -1016,7 +1023,7 @@ describe('Smoke and Mirrors card abilities', () => {
     ])('tests intellect ($difficulty) when alice holds $clues clues', ({ clues, difficulty }) => {
       const { context, state: started } = newGame()
         .withLocation(northside, cardOf('12149'), { revealed: true })
-        .withInvestigator(alice, { locationId: northside, clues })
+        .withInvestigator(alice, { locationId: northside, tokens: { clue: clues } })
         .withCard(instanceId('red_herring'), cardOf('12161'), { kind: 'encounterDeck' })
         .start();
 
@@ -1033,7 +1040,7 @@ describe('Smoke and Mirrors card abilities', () => {
     it('gives alice 1 horror and places 1 of her clues on Northside (2 clues) on a fail', () => {
       const { context, state: started } = newGame()
         .withLocation(northside, cardOf('12149'), { revealed: true })
-        .withInvestigator(alice, { locationId: northside, clues: 2 })
+        .withInvestigator(alice, { locationId: northside, tokens: { clue: 2 } })
         .withCard(instanceId('red_herring'), cardOf('12161'), { kind: 'encounterDeck' })
         .start();
 
@@ -1046,7 +1053,7 @@ describe('Smoke and Mirrors card abilities', () => {
         takeWounds('red_herring', 'alice'),
       );
 
-      expect(requireInvestigator(state, alice)).toMatchObject({ clues: 1, sanity: { horror: 1 } });
+      expect(tokensOf(state, alice)).toMatchObject({ clue: 1, horror: 1 });
       expect(started.cards[northside]?.tokens.clue).toBe(2);
       expect(state.cards[northside]?.tokens.clue).toBe(3);
     });
@@ -1061,7 +1068,7 @@ describe('Smoke and Mirrors card abilities', () => {
       ({ damage, difficulty }) => {
         const { context, state: started } = newGame()
           .withLocation(northside, cardOf('12149'), { revealed: true })
-          .withInvestigator(alice, { locationId: northside, health: { max: 8, damage } })
+          .withInvestigator(alice, { locationId: northside, health: 8, tokens: { damage } })
           .withCard(instanceId('eager_for_death'), cardOf('12167'), { kind: 'encounterDeck' })
           .start();
         const drawn = stateAfter(
@@ -1079,7 +1086,7 @@ describe('Smoke and Mirrors card abilities', () => {
         );
 
         expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'willpower', difficulty } }]);
-        expect(requireInvestigator(state, alice).sanity.horror).toBe(2);
+        expect(heldTokens(requireInvestigator(state, alice), 'horror')).toBe(2);
       },
     );
   });
@@ -1093,7 +1100,7 @@ describe('Smoke and Mirrors card abilities', () => {
       ({ answers, actions, clues, northsideClues }) => {
         const { context, state: started } = newGame()
           .withLocation(northside, cardOf('12149'), { revealed: true })
-          .withInvestigator(alice, { locationId: northside, clues: 2 })
+          .withInvestigator(alice, { locationId: northside, tokens: { clue: 2 } })
           .withCard(instanceId('downpour'), cardOf('12158'), { kind: 'encounterDeck' })
           .start();
         const drawn = stateAfter(
@@ -1113,10 +1120,8 @@ describe('Smoke and Mirrors card abilities', () => {
         expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'agility', difficulty: 3 } }]);
         expect(started.cards[northside]?.tokens.clue).toBe(2);
         expect(requireInvestigator(started, alice).actionsRemaining).toBe(3);
-        expect(requireInvestigator(state, alice)).toMatchObject({
-          actionsRemaining: actions,
-          clues,
-        });
+        expect(requireInvestigator(state, alice)).toMatchObject({ actionsRemaining: actions });
+        expect(tokensOf(state, alice)).toMatchObject({ clue: clues });
         expect(state.cards[northside]?.tokens.clue).toBe(northsideClues);
       },
     );

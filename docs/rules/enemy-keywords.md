@@ -3,30 +3,30 @@
 Card rulings: [Children of Blood](cards/children-of-blood.md) (Predator).
 
 - [Massive](https://arkhamdb.com/rules#Massive): when ready it counts as engaged with every investigator at its location, but it never sits in a threat area and doesn't follow investigators who move away.
-  Test: [`packages/engine/src/enemies.test.ts › engagement commands › rejects engaging a massive enemy, which already counts as engaged with everyone at its location`](../../packages/engine/src/enemies.test.ts#L541)
-  Test: [`packages/engine/src/enemy_effects.test.ts › a card effect that makes an enemy engage you › leaves a massive ghoul where it is`](../../packages/engine/src/enemy_effects.test.ts#L295)
-  Test: [`packages/engine/src/skill_tests.test.ts › Fight › can attack a massive aloof enemy, which counts as engaged with everyone at its location`](../../packages/engine/src/skill_tests.test.ts#L489)
+  Test: [`packages/engine/src/enemies.test.ts › engagement commands › rejects engaging a massive enemy, which already counts as engaged with everyone at its location`](../../packages/engine/src/enemies.test.ts#L542)
+  Test: [`packages/engine/src/enemy_effects.test.ts › a card effect that makes an enemy engage you › leaves a massive ghoul where it is`](../../packages/engine/src/enemy_effects.test.ts#L289)
+  Test: [`packages/engine/src/skill_tests.test.ts › Fight › can attack a massive aloof enemy, which counts as engaged with everyone at its location`](../../packages/engine/src/skill_tests.test.ts#L492)
   - In the enemy phase it attacks each of them in an order the lead investigator picks, and exhausts after the last attack.
-    Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › includes a ready massive enemy for every investigator at its location`](../../packages/engine/src/enemies.test.ts#L1186)
-    Test: [`packages/engine/src/phases.test.ts › enemy phase › exhausts a massive enemy only after it attacked everyone at its location`](../../packages/engine/src/phases.test.ts#L465)
+    Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › includes a ready massive enemy for every investigator at its location`](../../packages/engine/src/enemies.test.ts#L1187)
+    Test: [`packages/engine/src/phases.test.ts › enemy phase › exhausts a massive enemy only after it attacked everyone at its location`](../../packages/engine/src/phases.test.ts#L481)
   - When exhausted it is engaged with nobody.
   - Its attack of opportunity only hits the investigator who provoked it.
-    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › includes a ready massive enemy at the investigator location`](../../packages/engine/src/attacks_of_opportunity.test.ts#L244)
+    Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › includes a ready massive enemy at the investigator location`](../../packages/engine/src/attacks_of_opportunity.test.ts#L246)
   - A failed attack against it hits no other investigator.
   - Investigators who become engaged mid-attack are added to its targets, and if it exhausts early its remaining attacks are skipped.
 - [Retaliate](https://arkhamdb.com/rules#Retaliate): when an investigator fails an attack (combat test) against it while it is ready, it attacks that investigator after the test's results. It doesn't exhaust, and engagement doesn't matter.
-  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › asks alice to resolve the attack of the ready retaliate enemy she failed to hit`](../../packages/engine/src/forced_attacks.test.ts#L91)
-  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › deals the attack and leaves the enemy ready`](../../packages/engine/src/forced_attacks.test.ts#L101)
-  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › first deals the failed attack to bob, who is engaged with the enemy, then attacks alice`](../../packages/engine/src/forced_attacks.test.ts#L134)
+  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › asks alice to resolve the attack of the ready retaliate enemy she failed to hit`](../../packages/engine/src/forced_attacks.test.ts#L92)
+  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › deals the attack and leaves the enemy ready`](../../packages/engine/src/forced_attacks.test.ts#L102)
+  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › first deals the failed attack to bob, who is engaged with the enemy, then attacks alice`](../../packages/engine/src/forced_attacks.test.ts#L135)
 - [Alert](https://arkhamdb.com/rules#Alert): when an investigator fails an evade (evasion test) against it while it is ready, it attacks after the test's results. It doesn't exhaust, and engagement doesn't matter.
-  Test: [`packages/engine/src/forced_attacks.test.ts › alert › asks alice to resolve the attack of the alert enemy she failed to evade`](../../packages/engine/src/forced_attacks.test.ts#L170)
-  Test: [`packages/engine/src/forced_attacks.test.ts › alert › deals the attack, and the enemy stays ready and engaged with alice`](../../packages/engine/src/forced_attacks.test.ts#L180)
+  Test: [`packages/engine/src/forced_attacks.test.ts › alert › asks alice to resolve the attack of the alert enemy she failed to evade`](../../packages/engine/src/forced_attacks.test.ts#L171)
+  Test: [`packages/engine/src/forced_attacks.test.ts › alert › deals the attack, and the enemy stays ready and engaged with alice`](../../packages/engine/src/forced_attacks.test.ts#L181)
   - The [2026 Core rulebook](https://images-cdn.fantasyflightgames.com/filer_public/0e/d0/0ed09507-1705-47ed-a630-cd15885cabb0/ahc100_rulebook-web.pdf) (keyword glossary: "fails an evasion test targeting a ready enemy with the alert keyword") names "ready"; the older Rules Reference text leaves it out.
-    Test: [`packages/engine/src/forced_attacks.test.ts › alert › does not attack after $name`](../../packages/engine/src/forced_attacks.test.ts#L202)
+    Test: [`packages/engine/src/forced_attacks.test.ts › alert › does not attack after $name`](../../packages/engine/src/forced_attacks.test.ts#L203)
 - An exhausted enemy makes no keyword, attack-of-opportunity or enemy-phase attack (2026 Core rulebook: exhausted enemies "do not perform attacks of opportunity" and do not attack in the enemy phase; retaliate and alert name a ready enemy). Any of these attacks can be cancelled by a card ([Cancel](https://arkhamdb.com/rules#Cancel)).
-  Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › does not ask when the engaged enemy is exhausted`](../../packages/engine/src/attacks_of_opportunity.test.ts#L317)
-  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › does not attack after $name`](../../packages/engine/src/forced_attacks.test.ts#L160)
-  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › deals nothing when the players cancel the attack`](../../packages/engine/src/forced_attacks.test.ts#L118)
+  Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › does not ask when the engaged enemy is exhausted`](../../packages/engine/src/attacks_of_opportunity.test.ts#L319)
+  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › does not attack after $name`](../../packages/engine/src/forced_attacks.test.ts#L161)
+  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › deals nothing when the players cancel the attack`](../../packages/engine/src/forced_attacks.test.ts#L119)
 - [Elusive](https://arkhamdb.com/rules#Elusive) (also on Core Set (2026) cards, e.g. Bat Horror): after it attacks or is attacked while ready, it disengages, moves to a connecting location (without investigators if possible) and exhausts.
   Test: [`packages/engine/src/elusive.test.ts › an elusive enemy after it attacks or is attacked › retreats after it attacks`](../../packages/engine/src/elusive.test.ts#L198)
   Test: [`packages/engine/src/elusive.test.ts › RetreatEnemy › moves to the connecting location without investigators, disengaged and exhausted`](../../packages/engine/src/elusive.test.ts#L43)
