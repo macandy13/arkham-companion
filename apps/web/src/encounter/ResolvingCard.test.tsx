@@ -12,11 +12,13 @@ import {
   skillTest,
   whenRevealed,
 } from '@arkham/engine';
+import { CardTextsContext } from '../catalog/cardTexts';
 import { initI18n } from '../i18n';
 import { ResolvingCard } from './ResolvingCard';
 
 const study = instanceId('study');
 const alder = investigatorId('alder');
+const brook = investigatorId('brook');
 
 describe('ResolvingCard', () => {
   beforeAll(async () => {
@@ -24,34 +26,74 @@ describe('ResolvingCard', () => {
   });
   afterEach(cleanup);
 
-  it('names the card being resolved, whom it was drawn for and its keywords as badges', () => {
+  /** Alder draws Crypt Chill, a peril and surge treachery whose revelation tests willpower. */
+  function cryptChillDrawnForAlder() {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'), { revealed: true })
         .withInvestigator(alder, { locationId: study, name: 'Alder' })
+        .withInvestigator(brook, { locationId: study, name: 'Brook' })
         .withCard(
           instanceId('crypt_chill'),
-          blankTreachery('Crypt Chill', {
+          blankTreachery('crypt_chill', {
             keywords: [{ name: 'peril' }, { name: 'surge' }],
             abilities: [whenRevealed(skillTest('willpower', 4))],
           }),
           { kind: 'encounterDeck' },
         )
-        .withCard(instanceId('next_card'), blankTreachery('Rotting Remains'), {
+        .withCard(instanceId('next_card'), blankTreachery('rotting_remains'), {
           kind: 'encounterDeck',
         }),
     );
     table.play({ type: 'DrawCard', investigatorId: alder, from: encounterDeck });
     const resolving = table.board.resolving;
     if (!resolving) throw new Error('Crypt Chill is resolving');
+    return { board: table.board, resolving };
+  }
 
-    render(<ResolvingCard board={table.board} card={resolving} />);
+  it('prints the card text, so the players read what it asks and what failing costs', () => {
+    const { board, resolving } = cryptChillDrawnForAlder();
+    const cryptChillText = { text: 'Test willpower (4).\nIf you fail, take 2 damage.' };
 
-    expect(screen.getByText('Crypt Chill, drawn for Alder')).toBeTruthy();
+    render(
+      <CardTextsContext.Provider
+        value={(code) => (code === resolving.code ? cryptChillText : undefined)}
+      >
+        <ResolvingCard board={board} card={resolving} decider={alder} />
+      </CardTextsContext.Provider>,
+    );
+
+    expect(
+      within(screen.getByRole('region', { name: 'Card text' }))
+        .getAllByRole('paragraph')
+        .map((line) => line.textContent),
+    ).toEqual(['Test willpower (4).', 'If you fail, take 2 damage.']);
+  });
+
+  it('shows its keywords as badges', () => {
+    const { board, resolving } = cryptChillDrawnForAlder();
+
+    render(<ResolvingCard board={board} card={resolving} decider={alder} />);
+
     expect(
       within(screen.getByRole('list', { name: 'Keywords' }))
         .getAllByRole('listitem')
         .map((badge) => badge.textContent),
     ).toEqual(['Peril', 'Surge']);
   });
+
+  it.each([
+    { decider: alder, deciderName: 'Alder', drawnForLine: null },
+    { decider: brook, deciderName: 'Brook', drawnForLine: 'Drawn for Alder' },
+  ])(
+    'says whom it was drawn for only when someone else decides ($deciderName)',
+    ({ decider, drawnForLine }) => {
+      const { board, resolving } = cryptChillDrawnForAlder();
+
+      render(<ResolvingCard board={board} card={resolving} decider={decider} />);
+
+      expect(screen.queryByText(/Drawn for/)?.textContent ?? null).toBe(drawnForLine);
+      expect(screen.queryByText(/crypt_chill/)).toBeNull();
+    },
+  );
 });

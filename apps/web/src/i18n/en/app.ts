@@ -347,7 +347,7 @@ export const appTexts = {
   },
   encounter: {
     drawFor: 'Draw for {{name}}',
-    drawnFor: '{{card}}, drawn for {{name}}',
+    drawnFor: 'Drawn for {{name}}',
     keywords: 'Keywords',
     drawnLabel: 'Encounter cards drawn',
     move: {
