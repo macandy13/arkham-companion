@@ -235,18 +235,18 @@
   content: '';
   position: absolute;
   inset: auto var(--radius) 0;
-  block-size: var(--changes-notice-countdown-height);
+  block-size: var(--step-slip-countdown-height);
   background: var(--color-brass-deep);
   transform-origin: left;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   #notices > aside[data-part='step'][data-closing]::after {
-    animation: changes-notice-countdown var(--changes-notice-closes-after) linear forwards;
+    animation: step-slip-countdown var(--step-slip-closes-after) linear forwards;
   }
 }
 
-@keyframes changes-notice-countdown {
+@keyframes step-slip-countdown {
   from {
     transform: scaleX(1);
   }

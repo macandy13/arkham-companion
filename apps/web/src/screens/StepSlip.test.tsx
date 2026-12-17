@@ -152,11 +152,11 @@ describe('StepSlip', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('stays through a later step that tells nothing, as a decision answered under it would', () => {
+  it('stays through answering a dialog the step opened, which tells nothing', () => {
     const table = beforeUpkeep();
     const { rerender } = render(noticeFor(table, 'assist'));
     table.nextPhase();
-    rerender(noticeFor(table, 'assist'));
+    rerender(noticeFor(table, 'assist', { held: true }));
 
     // The mythos phase's doom is not told to players relying on the helpers to assist.
     table.nextPhase();
@@ -166,6 +166,19 @@ describe('StepSlip', () => {
     expect(within(notice).getAllByRole('listitem')[0]?.textContent).toBe(
       'Roland Banks draws 1 card (upkeep phase)',
     );
+  });
+
+  it('goes with the next step played on the board, even one that tells nothing', () => {
+    const table = beforeUpkeep();
+    const { rerender } = render(noticeFor(table, 'assist'));
+    table.nextPhase();
+    rerender(noticeFor(table, 'assist'));
+
+    // The mythos phase's doom is not told to players relying on the helpers to assist.
+    table.nextPhase();
+    rerender(noticeFor(table, 'assist'));
+
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('goes once the players tap OK', () => {
@@ -325,11 +338,20 @@ describe('StepSlip', () => {
       expect(
         within(slip)
           .getAllByRole('list')
-          .map((list) => list.textContent),
+          .map((list) =>
+            within(list)
+              .getAllByRole('listitem')
+              .map((item) => item.textContent),
+          ),
       ).toEqual([
-        'Roland Banks draws 1 card (upkeep phase)Roland Banks gains 1 resource (upkeep phase)',
-        'Crypt Chill for Roland Banks: discard pile',
-        'The Barrier: spawning the enemy was skipped, as the game does not hold exactly one copy of Ghoul Priest. Please do it by hand.',
+        [
+          'Roland Banks draws 1 card (upkeep phase)',
+          'Roland Banks gains 1 resource (upkeep phase)',
+        ],
+        ['Crypt Chill for Roland Banks: discard pile'],
+        [
+          'The Barrier: spawning the enemy was skipped, as the game does not hold exactly one copy of Ghoul Priest. Please do it by hand.',
+        ],
       ]);
     });
 
@@ -339,6 +361,19 @@ describe('StepSlip', () => {
       render(slipFor(table));
 
       expect(screen.getByRole('status', { name: 'Encounter cards drawn' })).toBeTruthy();
+    });
+
+    it('waits for OK, without Close by itself, as the cards drawn need the players', () => {
+      vi.useFakeTimers();
+      const table = upkeepWithCryptChill();
+      const { rerender } = render(slipFor(table));
+      table.nextPhase();
+      rerender(slipFor(table));
+
+      act(() => vi.advanceTimersByTime(60_000));
+
+      expect(screen.getByRole('status', { name: 'What the game did' })).toBeTruthy();
+      expect(screen.queryByRole('checkbox', { name: 'Close by itself' })).toBeNull();
     });
 
     it('clears all of it with one OK', () => {

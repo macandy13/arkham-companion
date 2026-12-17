@@ -12,7 +12,7 @@ import { Notice } from './Notice';
 
 /**
  * How long a slip that tells only what the game did stays before it closes by itself, in seconds:
- * the same time as `--changes-notice-closes-after` (tokens.css), over which its countdown line drains.
+ * the same time as `--step-slip-closes-after` (tokens.css), over which its countdown line drains.
  */
 const CLOSES_AFTER_SECONDS = 10;
 
@@ -76,7 +76,7 @@ export function StepSlip({
   held?: boolean;
 }) {
   const { t } = useTranslation();
-  const [changes, clearChanges, told] = useShownChanges(log, reliance);
+  const [changes, clearChanges, told] = useShownChanges(log, reliance, held);
   const [closesItself, setClosesItself] = useState(true);
   const onlyChanges = changes !== undefined && drawn.length === 0 && skipped.length === 0;
   const counting = onlyChanges && closesItself && !held;
@@ -158,11 +158,12 @@ export function StepSlip({
 /**
  * The changes the slip shows for `log`, a way to clear them and how many times changes were told
  * (which keys the slip): those of the last step played while it showed that changed something by
- * itself, until cleared or undone.
+ * itself, until cleared or undone. `held` tells whether a dialog the step opened covers the board.
  */
 function useShownChanges(
   log: GameLogSource | undefined,
   reliance: Reliance,
+  held: boolean,
 ): [AutomaticChanges | undefined, () => void, number] {
   const { t } = useTranslation();
   const changes = useMemo(
@@ -173,16 +174,19 @@ function useShownChanges(
   const [seen, setSeen] = useState(length);
   const [shown, setShown] = useState<AutomaticChanges>();
   const [told, setTold] = useState(0);
+  const [answering, setAnswering] = useState(held);
   // Worked out while rendering rather than in an effect, so the slip shows with the step's board.
-  // A later step that changes nothing by itself (answering a decision the step opened) keeps it, so
-  // changes made while a dialog covered the board are still there when it closes; Undo drops it.
+  // Answering a dialog the step opened changes nothing by itself yet keeps the changes, so those
+  // made while the dialog covered the board are still there when it closes. Any other step that
+  // changes nothing drops them, so one slip never tells two steps and Undo takes back the step it
+  // tells; Undo drops them too.
+  if (held !== answering) setAnswering(held);
   if (length !== seen) {
     setSeen(length);
-    if (length < seen) setShown(undefined);
-    else if (changes !== undefined) {
+    if (changes !== undefined && length > seen) {
       setShown(changes);
       setTold(told + 1);
-    }
+    } else if (length < seen || !(answering || held)) setShown(undefined);
   }
   const clear = useCallback(() => setShown(undefined), []);
   return [shown, clear, told];
