@@ -1,4 +1,31 @@
 {
-  "head": "f495950a0097f7a5515038ecf409a6f567f2ead9",
-  "behaviours": []
+  "head": "6fc7b115f44f210418da68dff9981de68e3937f8",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "home_screen.spec.ts › the welcome page on a first start with nothing stored",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_home_screen.spec.ts_the-welcome-page-on-a-first-start-with-nothing-stored.png",
+        "after": "after-golden-screenshot_shots_home_screen.spec.ts_the-welcome-page-on-a-first-start-with-nothing-stored.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_home_screen.spec.ts_the-welcome-page-on-a-first-start-with-nothing-stored.png",
+        "after": "after-golden-screenshot-phone_shots_home_screen.spec.ts_the-welcome-page-on-a-first-start-with-nothing-stored.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "startup_screen.spec.ts › the loading screen with the games loaded and the card data on its way",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_startup_screen.spec.ts_the-loading-screen-with-the-games-loaded-and-the-card-data-on-its-way.png",
+        "after": "after-golden-screenshot_shots_startup_screen.spec.ts_the-loading-screen-with-the-games-loaded-and-the-card-data-on-its-way.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_startup_screen.spec.ts_the-loading-screen-with-the-games-loaded-and-the-card-data-on-its-way.png",
+        "after": "after-golden-screenshot-phone_shots_startup_screen.spec.ts_the-loading-screen-with-the-games-loaded-and-the-card-data-on-its-way.png"
+      }
+    }
+  ]
 }
