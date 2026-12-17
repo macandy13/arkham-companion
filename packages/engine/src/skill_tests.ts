@@ -1,6 +1,7 @@
 import { takeDamage } from './abilities';
 import { effectiveValue, modifiedValue, type CardValue } from './modifiers';
-import type { EngineContext } from './cards';
+import { cardStats, type EngineContext } from './cards';
+import { hasActiveAbilities } from './doom';
 import type { EndSkillTest, Evade, FailedAttack, Fight, Investigate, TestSkill } from './commands';
 import { requestDecision, skillTestDecision, type SkillTestOutcomes } from './decisions';
 import type { DecisionRequested, Event, SkillTestEnded } from './events';
@@ -46,9 +47,24 @@ function testAgainst(
 }
 
 /**
- * `Investigate`: an intellect test against the shroud of the investigator's
- * location, or of `locationId` in play when a card investigates another one (`testAgainst`,
- * constant abilities included). A pass discovers 1 clue unless the players confirm another count,
+ * The skill an investigation of `location` tests: intellect, or the one its revealed side names
+ * instead (`CardStats.investigatedWith`, the Arkham Woods' Old House: willpower).
+ */
+function investigationSkill(
+  ctx: EngineContext,
+  state: GameState,
+  location: CardInstance,
+): SkillName {
+  const instead = hasActiveAbilities(state, location)
+    ? cardStats(ctx.cards, location.code).investigatedWith
+    : undefined;
+  return instead ?? 'intellect';
+}
+
+/**
+ * `Investigate`: an intellect test (or the skill the location names: `investigationSkill`)
+ * against the shroud of the investigator's location, or of `locationId` in play when a card
+ * investigates another one (`testAgainst`, constant abilities included). A pass discovers 1 clue unless the players confirm another count,
  * up to the clues on the location when the test starts (`investigationDiscovery`). A location
  * without clues makes the count not adjustable. Rejected at a location a card forbids
  * investigating (`isRestricted`, Locked Door).
@@ -88,7 +104,10 @@ export function handleInvestigate(
     id: `investigate:${investigator.id}`,
     prompt: 'decision.investigate',
     subject: location.id,
-    test: { ...testAgainst(ctx, state, 'intellect', location, 'shroud'), action: 'investigate' },
+    test: {
+      ...testAgainst(ctx, state, investigationSkill(ctx, state, location), location, 'shroud'),
+      action: 'investigate',
+    },
     ...(clues > 0 ? { passAmount: { default: 1, min: 1, max: clues } } : {}),
     outcomes: { onPass: [discovery], onFail: [] },
   });

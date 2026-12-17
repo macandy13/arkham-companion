@@ -6,7 +6,7 @@ import type { CardRestriction } from './restrictions';
 import type { Brand, CardCode, CardImagePath, DecisionId, EncounterSetCode } from './ids';
 import type { Keyword, KeywordGrant } from './keywords';
 import type { ScenarioDefinition } from './scenario';
-import type { SkillValues } from './state';
+import type { SkillName, SkillValues } from './state';
 import { CommandRejected } from './rejection';
 import { parsePrey, type PreyInstruction } from './prey_instruction';
 import { parseSpawn, type SpawnInstruction } from './spawn_instruction';
@@ -121,6 +121,12 @@ export interface CardStats {
   /** Only on agendas and acts. */
   stage?: CardStage;
   shroud?: number;
+  /**
+   * Only on locations: the skill an investigation of it tests instead of the one the attempt
+   * names ("This location is investigated using [willpower] instead …", the Arkham Woods' Old
+   * House). A constant of its revealed side, so `investigationSkill` reads it only then.
+   */
+  investigatedWith?: SkillName;
   /**
    * What the investigators pay to enter an unrevealed location, on top of the move, printed on
    * that side: "As an additional cost to enter Underground Cistern, investigators must spend 3
