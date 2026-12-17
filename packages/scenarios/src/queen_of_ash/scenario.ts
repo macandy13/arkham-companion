@@ -132,8 +132,11 @@ export const queenOfAsh: ScenarioDefinition = {
   setup: [
     { kind: 'addChaosTokens', tokens: INTRO_TOKENS },
     {
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: ASH_STORY.discoveredTheCultsWhereabouts, value: true },
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: ASH_STORY.discoveredTheCultsWhereabouts, value: true },
+      },
       then: [],
       otherwise: [
         { kind: 'placeTokens', target: codes.aGathering, token: 'doom', amount: fixed(1) },
@@ -154,13 +157,19 @@ export const queenOfAsh: ScenarioDefinition = {
       connections: SEWER_TUNNELS.map((tunnel) => ({ from: codes.sewerCulvert, to: tunnel })),
     },
     {
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: ASH_STORY.scouredArkhamForAnswers, value: true },
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: ASH_STORY.scouredArkhamForAnswers, value: true },
+      },
       then: [{ kind: 'investigatorsStartWith', clues: 1 }],
     },
     {
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: ASH_STORY.stirredUpTrouble, value: true },
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: ASH_STORY.stirredUpTrouble, value: true },
+      },
       then: [
         {
           kind: 'spawnAtRandom',
@@ -173,14 +182,17 @@ export const queenOfAsh: ScenarioDefinition = {
       ],
     },
     {
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: ASH_STORY.killedTheServantOfFlame, value: true },
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: ASH_STORY.killedTheServantOfFlame, value: true },
+      },
       then: [],
       otherwise: [{ kind: 'setAside', codes: [codes.servantOfFlame] }],
     },
     {
-      kind: 'whenPlayers',
-      atLeast: 3,
+      kind: 'when',
+      condition: { kind: 'players', atLeast: 3 },
       then: [{ kind: 'placeTokens', target: codes.aGathering, token: 'doom', amount: fixed(1) }],
     },
     {

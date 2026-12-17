@@ -157,8 +157,11 @@ export const smokeAndMirrors: ScenarioDefinition = {
   actDeck: [codes.augursOfFlame],
   setup: [
     {
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: ASH_STORY.savedMiskatonicUniversity, value: true },
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: ASH_STORY.savedMiskatonicUniversity, value: true },
+      },
       then: [
         arkham(codes.miskatonicUniversityQuietCampus),
         { kind: 'placeTokens', target: codes.arkhamAlive, token: 'doom', amount: 1 },

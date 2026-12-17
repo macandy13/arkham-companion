@@ -57,6 +57,7 @@ import {
   defaultScope,
   inRange,
 } from './types';
+import { logConditionAnswer } from '../campaign/campaign_log';
 import type { OpenedWindow } from './windows';
 import { cluesHeldForObjective } from './objectives';
 import {
@@ -292,6 +293,8 @@ export function conditionHolds(
       return condition.conditions.some((each) => conditionHolds(ctx, state, each, opened));
     case 'not':
       return !conditionHolds(ctx, state, condition.condition, opened);
+    case 'story':
+      return logConditionAnswer(state.campaign?.story ?? {}, playerCount, condition);
     default:
       return assertNever(condition);
   }

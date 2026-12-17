@@ -118,8 +118,38 @@ describe('proposeInterlude', () => {
     const proposal = campaign.proposeInterlude(
       { ...afterFirstScenario, investigators: [rolandMember], story },
       interludeOf({
-        kind: 'whenStory',
-        condition: { kind: 'flag', key: 'rescuedTheProfessor', value: true },
+        kind: 'when',
+        condition: {
+          kind: 'story',
+          story: { kind: 'flag', key: 'rescuedTheProfessor', value: true },
+        },
+        then: [{ kind: 'awardXp', to: 'each', amount: 3 }],
+        otherwise: [{ kind: 'awardXp', to: 'each', amount: 1 }],
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'command', command: { type: 'AwardXp', code: rolandMember.code, amount: xp } },
+      ],
+    });
+  });
+
+  it.each([
+    { team: 'Roland alone', investigators: [rolandMember], xp: 1 },
+    {
+      team: 'Roland and Daisy, killed and not yet replaced',
+      investigators: [rolandMember, { ...daisyMember, fate: 'killed' as const }],
+      xp: 3,
+    },
+  ])('counts every seat for "2 or more investigators": $team', ({ investigators, xp }) => {
+    const proposal = campaign.proposeInterlude(
+      { ...afterFirstScenario, investigators },
+      interludeOf({
+        kind: 'when',
+        condition: { kind: 'players', atLeast: 2 },
         then: [{ kind: 'awardXp', to: 'each', amount: 3 }],
         otherwise: [{ kind: 'awardXp', to: 'each', amount: 1 }],
       }),
@@ -215,8 +245,8 @@ describe('proposeInterlude', () => {
 
   it('refuses a story condition that asks a record of another kind than the log holds', () => {
     const asksAFlag = interludeOf({
-      kind: 'whenStory',
-      condition: { kind: 'flag', key: 'cultistsWhoGotAway', value: true },
+      kind: 'when',
+      condition: { kind: 'story', story: { kind: 'flag', key: 'cultistsWhoGotAway', value: true } },
       then: [],
     });
     const holdsAList = {
