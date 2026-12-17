@@ -24,6 +24,7 @@ import {
 import {
   answer,
   cardIn,
+  randomHandDiscards,
   rejectionFrom,
   resolveRevelation,
   runFrom,
@@ -712,17 +713,11 @@ describe('Spreading Flames card abilities', () => {
           ...taken,
         ]);
 
-        const randomDiscards = events.filter(
-          (event) =>
-            event.type === 'CommandDeferred' &&
-            event.command.type === 'DiscardFromHand' &&
-            event.command.atRandom === true,
-        );
         expect(picked.pending).toMatchObject([
           { skillTest: { skill: 'intellect', difficulty: 3 } },
         ]);
         expect(tokensOf(state, alice).damage).toBe(damage);
-        expect(randomDiscards).toHaveLength(discards);
+        expect(randomHandDiscards(events)).toBe(discards);
       },
     );
   });
@@ -751,15 +746,9 @@ describe('Spreading Flames card abilities', () => {
           ...answers.map((option) => answer(WILD_COMPULSION_DECISION, option)),
         ]);
 
-        const randomDiscards = events.filter(
-          (event) =>
-            event.type === 'CommandDeferred' &&
-            event.command.type === 'DiscardFromHand' &&
-            event.command.atRandom === true,
-        );
         expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'willpower', difficulty: 3 } }]);
         expect(tokensOf(state, alice).resource).toBe(resources);
-        expect(randomDiscards).toHaveLength(discards);
+        expect(randomHandDiscards(events)).toBe(discards);
         expect(state.pending).toEqual([]);
       },
     );

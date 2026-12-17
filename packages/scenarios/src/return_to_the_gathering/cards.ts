@@ -252,7 +252,9 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
     victory: 1,
     abilities: [
       whenRevealed(
+        // "Shuffle the encounter deck" is a sentence of its own, so a passed test shuffles too.
         skillTest('agility', 3, {
+          onPass: [shuffleEncounterDeck()],
           onFail: [forEachPoint(searchAndDraw({ code: swarmOfRats })), shuffleEncounterDeck()],
         }),
       ),

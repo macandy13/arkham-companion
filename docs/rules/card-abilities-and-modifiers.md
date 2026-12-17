@@ -8,7 +8,7 @@
   - Set-aside, removed, in-deck, in-hand, discarded and victory-display cards are out of play, so their abilities do nothing.
   - A card placed beneath a location or the act is out of play too, face down unless the effect says otherwise: our reading of [In Play and Out of Play](https://arkhamdb.com/rules#In_Play_and_Out_of_Play) (only cards in a threat area, at a location or put into play next to the act or agenda deck are in play), as the Smoke and Mirrors guide separates "in play" from "beneath a location". Moving an in-play card there makes it leave play.
     Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › moves the ghoul beneath the hall without its damage, as cards beneath another are out of play`](../../packages/engine/src/engine.test.ts#L448)
-    Test: [`packages/engine/src/board_view.test.ts › locations › counts the facedown cards beneath a location, never naming them`](../../packages/engine/src/board_view.test.ts#L489)
+    Test: [`packages/engine/src/board_view.test.ts › locations › counts the facedown cards beneath a location, never naming them`](../../packages/engine/src/board_view.test.ts#L490)
   - An attachment is in play while its host is.
   - A card put into play next to the act or agenda deck (Tough Crowd: "Put … into play next to the agenda deck"; Ooze and Filth: "… next to the act deck") is in play at no location, so its abilities are active. It has no host, so it stays as the deck advances until its own effect discards it: our reading of the card text, as no RR line names this spot. An agenda advance still removes its doom, like all doom in play.
     Test: [`packages/engine/src/doom.test.ts › a card next to the act or agenda deck › keeps tough_crowd next to the $deck deck and in play as the deck advances`](../../packages/engine/src/doom.test.ts#L1035)
@@ -46,9 +46,9 @@
     Test: [`packages/engine/src/player_effects.test.ts › shuffleIntoEncounterDeck › puts the curse from alice’s threat area into the encounter deck and shuffles it`](../../packages/engine/src/player_effects.test.ts#L135)
   - The app does this whenever an effect moves a card out of play (to the discard, a deck, the victory display, set aside, out of the game or beneath a card); a correction by hand moves the card alone.
 - An unrevealed location has only its unrevealed side's text. Its revealed side's abilities ("each enemy at this location gets +1 fight") apply once it is revealed. This is our reading of "do not read the revealed side" (Grimoire, Location Cards); no rule says it in one sentence.
-  Test: [`packages/engine/src/board_view.test.ts › locations › the parlor's printed actions › are not printed on its unrevealed side`](../../packages/engine/src/board_view.test.ts#L526)
-  Test: [`packages/engine/src/board_view.test.ts › locations › the attic's victory points › are printed on its revealed side`](../../packages/engine/src/board_view.test.ts#L541)
-  Test: [`packages/engine/src/board_view.test.ts › locations › the attic's victory points › are not printed on its unrevealed side`](../../packages/engine/src/board_view.test.ts#L547)
+  Test: [`packages/engine/src/board_view.test.ts › locations › the parlor's printed actions › are not printed on its unrevealed side`](../../packages/engine/src/board_view.test.ts#L527)
+  Test: [`packages/engine/src/board_view.test.ts › locations › the attic's victory points › are printed on its revealed side`](../../packages/engine/src/board_view.test.ts#L542)
+  Test: [`packages/engine/src/board_view.test.ts › locations › the attic's victory points › are not printed on its unrevealed side`](../../packages/engine/src/board_view.test.ts#L548)
   Test: [`packages/engine/src/modifiers.test.ts › effectiveValue with a modifier of the card itself › adds the shroud a revealed location gives itself: 2 + 1`](../../packages/engine/src/modifiers.test.ts#L155)
 - A card whose text box is treated as blank ([Blank](https://arkhamdb.com/rules#Blank)) counts as having none of its printed content there: its traits, keywords, constant abilities (modifiers and "cannot"s), forced and triggered abilities and actions don't apply, while its title and printed values stay. What other cards give it is not blanked, and a permanent card keeps the permanent keyword (no card in the app has it yet). Roald Ellsworth blanks a treachery in play "until the end of this turn"; only a card in play can be blanked.
   Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › lifts the extra cost of alice’s first move while the curse is blank`](../../packages/engine/src/blank_text_box.test.ts#L61)
@@ -58,7 +58,7 @@
   Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard on an Elite enemy › shows the blank ghoul without its Elite trait`](../../packages/engine/src/blank_text_box.test.ts#L196)
   Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard on an Elite enemy › keeps the blank ghoul, no longer Elite, from readying in handcuffs`](../../packages/engine/src/blank_text_box.test.ts#L204)
   Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › rejects blanking a curse still in the encounter deck`](../../packages/engine/src/blank_text_box.test.ts#L120)
-  Test: [`packages/engine/src/board_view.test.ts › hostChanges › shows no trigger for a blank fog, since a blank text box has no abilities`](../../packages/engine/src/board_view.test.ts#L2317)
+  Test: [`packages/engine/src/board_view.test.ts › hostChanges › shows no trigger for a blank fog, since a blank text box has no abilities`](../../packages/engine/src/board_view.test.ts#L2348)
   - An effect "until the end of the turn" expires as the turn ends, before an "at the end of your turn" ability may initiate ([Lasting Effects](https://arkhamdb.com/rules#Lasting_Effects)), so the blank treachery's own Forced ability at the end of that turn still resolves.
     Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › gives the curse its text back as alice’s turn ends, so its Forced ability still scares her`](../../packages/engine/src/blank_text_box.test.ts#L93)
 - A lasting effect lasts until its timing point (the end of the turn, the phase or the round) and expires there, before any "at the end of …" ability at that point may initiate; one that lasts until the end of a period can only be initiated during it ([Lasting Effects](https://arkhamdb.com/rules#Lasting_Effects)). The app keeps such effects in view as reminders that end by themselves; one for the rest of the scenario stays until the players remove it.
@@ -97,6 +97,9 @@
     Test: [`packages/engine/src/modifiers.test.ts › a hand size modifier › shows alice’s hand size as $handSize with a $by hand size treachery in her threat area`](../../packages/engine/src/modifiers.test.ts#L662)
   - An asset's "you" is the investigator who controls it, the one in whose play area it is ([You/Your](https://arkhamdb.com/rules#You_Your), [In Play and Out of Play](https://arkhamdb.com/rules#In_Play_and_Out_of_Play)); Laboratory Assistant raises its controller's hand size to 10.
     Test: [`packages/engine/src/modifiers.test.ts › a hand size modifier › raises only alice’s hand size to 10 with a lab assistant in her play area, not bob’s`](../../packages/engine/src/modifiers.test.ts#L678)
+  - An encounter card's forced "you" is the investigator its timing point names: the one who failed while investigating the Bedroom, the one the Grave-Eater attacked.
+    Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering location and enemy abilities › has tank discard 1 random card after failing to investigate the Bedroom`](../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L337)
+    Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering location and enemy abilities › has tank discard 1 random card after the Grave-Eater attacks`](../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L390)
   - An enemy's health and the damage and horror of its attack are modified values too (Mask of Umôrdhoth's "+2 health", Unnatural Strength's "deals +1 damage"): damage defeats the enemy at its modified health, every attack deals the modified damage and horror, and the board shows them.
     Test: [`packages/engine/src/modifiers.test.ts › enemy health and attack modifiers › a ghoul (health 3) with $name is defeated by 3 damage: $defeated`](../../packages/engine/src/modifiers.test.ts#L307)
     Test: [`packages/engine/src/modifiers.test.ts › enemy health and attack modifiers › shows the ghoul’s raised health on the board: 3 + 2`](../../packages/engine/src/modifiers.test.ts#L324)
@@ -104,7 +107,7 @@
     Test: [`packages/engine/src/modifiers.test.ts › enemy health and attack modifiers › shows the raised attack in the ghoul’s details`](../../packages/engine/src/modifiers.test.ts#L358)
     Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › deals the attack as modified: 2 damage and 3 horror with a +1 damage, +1 horror curse on the ghoul`](../../packages/engine/src/attacks_of_opportunity.test.ts#L114)
     Test: [`packages/engine/src/enemy_effects.test.ts › card effects that make an enemy attack › asks alice to take the attack as modified: 2 damage and 3 horror with a +1 damage, +1 horror curse`](../../packages/engine/src/enemy_effects.test.ts#L182)
-    Test: [`packages/engine/src/board_view.test.ts › enemies › reads an enemy's health for the number of investigators`](../../packages/engine/src/board_view.test.ts#L891)
+    Test: [`packages/engine/src/board_view.test.ts › enemies › reads an enemy's health for the number of investigators`](../../packages/engine/src/board_view.test.ts#L892)
   - An enemy whose modified health drops to its damage or below (a "+X health" card leaving play, a "-1 health" modifier starting) is defeated at once, after the batch of events that lowered it, as the game state is checked constantly ([Modifiers](https://arkhamdb.com/rules#Modifiers), [Health and Damage](https://arkhamdb.com/rules#Health_and_Damage)).
     Test: [`packages/engine/src/modifiers.test.ts › an enemy whose health drops to its damage › defeats the ghoul (health 3) with $damage damage as a -1 health curse attaches to it: $defeated`](../../packages/engine/src/modifiers.test.ts#L608)
     Test: [`packages/engine/src/modifiers.test.ts › an enemy whose health drops to its damage › defeats the ghoul (health 3) with 4 damage as the +2 health strength on it is discarded`](../../packages/engine/src/modifiers.test.ts#L632)
@@ -129,15 +132,15 @@
   - and the current agenda's and act's by any investigator.
   - An unrevealed location offers none, as it has only its unrevealed side's text.
 - A [reaction ability](https://arkhamdb.com/rules#Triggered_Abilities) ("[reaction] After you discover clues here: …") is optional: the investigator it names ("you", the one who met its condition) may use it or pass.
-  Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › asks alice, who discovered the clue, to use the bank's reaction or pass`](../../packages/engine/src/triggers.test.ts#L3338)
-  Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › gives alice $resources resources when she answers $answered`](../../packages/engine/src/triggers.test.ts#L3357)
+  Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › asks alice, who discovered the clue, to use the bank's reaction or pass`](../../packages/engine/src/triggers.test.ts#L3340)
+  Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › gives alice $resources resources when she answers $answered`](../../packages/engine/src/triggers.test.ts#L3359)
   - It may be used once each time its condition is met, within its limit.
-    Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › offers it to alice again after she passed`](../../packages/engine/src/triggers.test.ts#L3388)
-    Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › rejects a second use by alice in the same round`](../../packages/engine/src/triggers.test.ts#L3441)
+    Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › offers it to alice again after she passed`](../../packages/engine/src/triggers.test.ts#L3390)
+    Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › rejects a second use by alice in the same round`](../../packages/engine/src/triggers.test.ts#L3443)
   - A location's reaction, like its actions above, is open only to investigators at that location.
-    Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › offers the vault reaction at the end of her turn to alice $where: $asked`](../../packages/engine/src/triggers.test.ts#L3422)
+    Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › offers the vault reaction at the end of her turn to alice $where: $asked`](../../packages/engine/src/triggers.test.ts#L3424)
   - [Forced abilities](timing-of-forced-effects.md) on the same timing point resolve before reactions to it.
-    Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › resolves a forced ability on the same discovery before it asks about the reaction`](../../packages/engine/src/triggers.test.ts#L3397)
+    Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › resolves a forced ability on the same discovery before it asks about the reaction`](../../packages/engine/src/triggers.test.ts#L3399)
 - [Limits](https://arkhamdb.com/rules#Limits_and_Maximums): "(Limit once per turn/round/phase/game.)" counts each investigator's uses apart, "(Group limit once per game.)" everyone's together; "twice per round" allows two.
   Test: [`packages/engine/src/card_actions.test.ts › action limits › rejects a second use in the same turn with a limit once per $per`](../../packages/engine/src/card_actions.test.ts#L418)
   Test: [`packages/engine/src/card_actions.test.ts › limits of a free action › allows two uses in a turn, not three, when limited twice per round`](../../packages/engine/src/card_actions.test.ts#L543)
@@ -165,7 +168,7 @@
     Test: [`packages/engine/src/card_actions.test.ts › actions that would change nothing › offers and heals alice with 1 damage`](../../packages/engine/src/card_actions.test.ts#L577)
   - An action whose effect is done at the table (no effect the engine runs) is always offered.
   - Engine reading (unverified, no official ruling found): Spreading Flames' agendas' Parley ("Test [intellect] (2). If you succeed, discard a Bystander enemy at your location") is offered only with a Bystander at the taker's location, since the test alone would act on nothing.
-    Test: [`packages/scenarios/src/spreading_flames/cards.test.ts › Spreading Flames card abilities › the agendas' Parley › refuses the Parley with the only Bystander at the Dormitories, away from alice`](../../packages/scenarios/src/spreading_flames/cards.test.ts#L978)
+    Test: [`packages/scenarios/src/spreading_flames/cards.test.ts › Spreading Flames card abilities › the agendas' Parley › refuses the Parley with the only Bystander at the Dormitories, away from alice`](../../packages/scenarios/src/spreading_flames/cards.test.ts#L967)
   - The rule holds for every triggered ability, reactions included; Arkham Sanatorium's reaction stays offered with no horror to heal, since its [[Ally]] half is done at the table.
 - [Costs](https://arkhamdb.com/rules#Costs): the text before the colon ("Spend 5 resources:") is paid in full before the effect; an action whose cost can't be paid can't be taken.
   Test: [`packages/engine/src/card_actions.test.ts › action costs › makes alice with 5 resources pay 2 before the action scares her`](../../packages/engine/src/card_actions.test.ts#L600)
@@ -173,10 +176,10 @@
   - Attacks of opportunity come after the costs are paid; the engine pays the action itself before them, but the card's clue or resource cost after them for now.
   - Card rulings: [Costs of card actions and basic actions](cards/action-costs.md).
 - An effect's target must be one it would change ([Target](https://arkhamdb.com/rules#Target)): "heal 1 horror from an investigator at this location" offers only those with horror, and heals the only one without asking.
-  Test: [`packages/engine/src/triggers.test.ts › an effect on an investigator the window investigator picks › heals alice without asking when bob there has no horror to heal`](../../packages/engine/src/triggers.test.ts#L3498)
-  Test: [`packages/engine/src/triggers.test.ts › an effect on an investigator the window investigator picks › heals alice without asking when she is the only one there`](../../packages/engine/src/triggers.test.ts#L3526)
+  Test: [`packages/engine/src/triggers.test.ts › an effect on an investigator the window investigator picks › heals alice without asking when bob there has no horror to heal`](../../packages/engine/src/triggers.test.ts#L3500)
+  Test: [`packages/engine/src/triggers.test.ts › an effect on an investigator the window investigator picks › heals alice without asking when she is the only one there`](../../packages/engine/src/triggers.test.ts#L3528)
 - "You must either A or B" (and "the lead investigator must decide") offers only the options that can change the game state ([Must](https://arkhamdb.com/rules#Must)):
-  Test: [`packages/engine/src/triggers.test.ts › a choice without the options that cannot be resolved › offers alice with $clues clues only the options that can be resolved`](../../packages/engine/src/triggers.test.ts#L2827)
+  Test: [`packages/engine/src/triggers.test.ts › a choice without the options that cannot be resolved › offers alice with $clues clues only the options that can be resolved`](../../packages/engine/src/triggers.test.ts#L2829)
   Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Arkham Woods (Quiet Glade) › lets alice pick only the horror when she has no damage`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L242)
   - with no clues, "spend 1 clue or take 2 damage" leaves only the damage,
   - and with no damage the Quiet Glade's "heal 1 damage or 1 horror" leaves only the horror.
@@ -184,5 +187,5 @@
   - Without an asset, Unnatural Decay's "place 1 doom on an asset you control" can't be chosen, so its drawer takes the 2 damage; the engine doesn't track assets, so the players keep to this at the table.
   - An option done at the table (no effect the engine runs) always stays.
   - With neither possible, nothing happens ([Effects](https://arkhamdb.com/rules#Effects): resolve as much as you are able).
-    Test: [`packages/engine/src/triggers.test.ts › a choice without the options that cannot be resolved › asks nothing when alice can resolve no option`](../../packages/engine/src/triggers.test.ts#L2844)
+    Test: [`packages/engine/src/triggers.test.ts › a choice without the options that cannot be resolved › asks nothing when alice can resolve no option`](../../packages/engine/src/triggers.test.ts#L2846)
   - An option that resolves only in part is still allowed by the rule; the engine drops it for now (no Night of the Zealot card has one).

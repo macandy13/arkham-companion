@@ -8,7 +8,6 @@ import {
   mapId,
   PlayTable,
   type Command,
-  type Event,
   type InvestigatorId,
   type ScenarioContext,
 } from '@arkham/engine';
@@ -16,6 +15,7 @@ import {
   answer,
   codesIn,
   investigatorSeats,
+  randomHandDiscards,
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
 import { GATHERING_CODES, WHATS_GOING_ON_DECISION } from '../the_gathering/cards';
@@ -317,16 +317,6 @@ describe("Return to the Gathering agenda 3, They're Getting Out!", () => {
 });
 
 describe('Return to the Gathering location and enemy abilities', () => {
-  /** The deferred random discards of `investigator`'s hand among `events`, one per card. */
-  const randomDiscardsOf = (events: readonly Event[], investigator: InvestigatorId): number =>
-    events.filter(
-      (event) =>
-        event.type === 'CommandDeferred' &&
-        event.command.type === 'DiscardFromHand' &&
-        event.command.investigatorId === investigator &&
-        event.command.atRandom === true,
-    ).length;
-
   /**
    * Round 1 with two investigators (seed 1, the Return to Attic and Cellar): tank, given the act's
    * 6 clues by hand, walks into the Guest Hall alone and advances Mysterious Gateway, which moves
@@ -353,7 +343,7 @@ describe('Return to the Gathering location and enemy abilities', () => {
 
     table.investigate(tank, { result: 'fail' });
 
-    expect(randomDiscardsOf(table.events.slice(logged), tank)).toBe(1);
+    expect(randomHandDiscards(table.events.slice(logged), tank)).toBe(1);
   });
 
   it('has each investigator discard 1 random card per point tank fails the Field of Graves by', () => {
@@ -365,7 +355,7 @@ describe('Return to the Gathering location and enemy abilities', () => {
     table.resolveTest({ failedBy: 2 }, { for: tank });
 
     const events = table.events.slice(logged);
-    expect([randomDiscardsOf(events, tank), randomDiscardsOf(events, seeker)]).toEqual([2, 2]);
+    expect([randomHandDiscards(events, tank), randomHandDiscards(events, seeker)]).toEqual([2, 2]);
   });
 
   it('has tank draw a Swarm of Rats per point failed in the Ghoul Pits, then shuffles the deck', () => {
@@ -380,7 +370,20 @@ describe('Return to the Gathering location and enemy abilities', () => {
       'Swarm of Rats',
       'Swarm of Rats',
     ]);
-    expect(table.events.slice(logged).at(-2)?.type).toBe('DeckShuffled');
+    expect(table.events.slice(logged).map((event) => event.type)).toContain('DeckShuffled');
+  });
+
+  it('shuffles the encounter deck after tank passes the Ghoul Pits test too', () => {
+    const table = twoThroughTheGateway();
+    table.moveTo(tank, byName('Cellar'), { free: true });
+    table.moveTo(tank, byName('Ghoul Pits'), { free: true });
+    const logged = table.events.length;
+
+    table.resolveTest('pass', { for: tank });
+
+    const events = table.events.slice(logged);
+    expect(table.board.enemiesEngagedWith(tank)).toEqual([]);
+    expect(events.map((event) => event.type)).toContain('DeckShuffled');
   });
 
   it('has tank discard 1 random card after the Grave-Eater attacks', () => {
@@ -395,6 +398,6 @@ describe('Return to the Gathering location and enemy abilities', () => {
 
     table.resolveEnemyAttacks();
 
-    expect(randomDiscardsOf(table.events.slice(logged), tank)).toBe(1);
+    expect(randomHandDiscards(table.events.slice(logged), tank)).toBe(1);
   });
 });

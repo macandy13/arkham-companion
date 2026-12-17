@@ -274,6 +274,8 @@ describe('trigger bus', () => {
       const { state } = execute(context, started, { type: 'RevealLocation', locationId: cellar });
 
       expect(state.cards[instanceId('dooming_agenda')]?.tokens.doom).toBe(1);
+      // Revealed by a card effect, not by a move: no investigator takes the horror.
+      expect(tokensOf(state, alice).horror).toBe(0);
     });
 
     it('places doom on the card itself when the ability names it', () => {
