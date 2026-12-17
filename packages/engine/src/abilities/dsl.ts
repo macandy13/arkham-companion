@@ -15,6 +15,7 @@ import type {
   FlipCard,
   SwapCard,
   SpawnEnemy,
+  ShuffleEncounterDeck,
   RequestDecision,
   MoveTokens,
   TokenHolder,
@@ -1697,7 +1698,7 @@ export function shuffleSelfIntoEncounterDeck(): AbilityEffect[] {
 }
 
 /** "Shuffle the encounter deck." */
-export function shuffleEncounterDeck(): AbilityEffect {
+export function shuffleEncounterDeck(): ShuffleEncounterDeck & AbilityEffect {
   return { type: 'ShuffleEncounterDeck' };
 }
 

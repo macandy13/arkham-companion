@@ -13,6 +13,7 @@ import {
   gameId as toGameId,
   type InstanceId,
   spawnEnemyAt,
+  placeLocation,
 } from '@arkham/engine';
 import { noticeOf, type AppState } from '../state/appStore';
 import { useCatalog, type CatalogSource } from '../catalog/useCatalog';
@@ -265,12 +266,9 @@ export function GameScreen({
                     placing
                       ? (mapId, at) => {
                           store.getState().cancelPick();
-                          void store.getState().actions.perform({
-                            type: 'PutLocationIntoPlay',
-                            locationId: placing.id,
-                            mapId,
-                            at,
-                          });
+                          void store
+                            .getState()
+                            .actions.perform(placeLocation(placing.id, mapId, at));
                         }
                       : undefined
                   }

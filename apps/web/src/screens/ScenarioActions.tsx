@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { campaign, counterName, type BoardView, type StoryValue } from '@arkham/engine';
+import {
+  campaign,
+  counterName,
+  type BoardView,
+  type StoryValue,
+  changeScenarioCounter,
+  recordStory,
+} from '@arkham/engine';
 import { ActionButton, ActionGroup } from './ActionRow';
 import { ConfirmDialog } from './ConfirmDialog';
 import { usePlay } from './PlayContext';
@@ -32,7 +39,7 @@ export function ScenarioActions({ board }: { board: BoardView }) {
   const addCounter = (typed: string) => {
     const name = counterName(typed);
     if (name === '' || board.scenarioCounters.some((counter) => counter.name === name)) return;
-    void actions.perform({ type: 'ChangeScenarioCounter', name, by: 0 });
+    void actions.perform(changeScenarioCounter(name, 0));
   };
   const write = (typed: string, value: StoryValue) => {
     if (typed.trim() === '') return;
@@ -40,7 +47,7 @@ export function ScenarioActions({ board }: { board: BoardView }) {
     const written = records?.find((entry) => entry.key === key)?.value;
     const struck = written?.kind === 'flag' && !written.value;
     if (written === undefined || (struck && value.kind === 'flag'))
-      void actions.perform({ type: 'RecordCampaignStory', key, value });
+      void actions.perform(recordStory(key, value));
   };
   const named = (typed: string) => {
     setNaming(undefined);
