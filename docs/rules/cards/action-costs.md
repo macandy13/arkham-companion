@@ -6,7 +6,7 @@ The cards below have costs the whole group pays, or that the players pay at the 
 
 - "The investigators spend 2 clues per investigator, as a group" (Uncovering the Conspiracy) is paid by any investigators together, wherever they are, splitting it as they choose, like advancing the act ([Act Deck and Agenda Deck](https://arkhamdb.com/rules#Act_Deck_and_Agenda_Deck)).
   Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Uncovering the Conspiracy › spends 4 clues of the group and spawns the top cultist, Herman Collins, in the Graveyard`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L294)
-  Test: [`packages/engine/src/card_actions.test.ts › group clue costs › takes the 4 clues from alice and bob as they name them, bob paying from the cellar`](../../../packages/engine/src/card_actions.test.ts#L1132)
+  Test: [`packages/engine/src/card_actions.test.ts › group clue costs › takes the 4 clues from alice and bob as they name them, bob paying from the cellar`](../../../packages/engine/src/card_actions.test.ts#L1204)
 - "Spend 1 [per_investigator] clues:" without "as a group" (Elokoss) is the triggering investigator's alone, from their own clues: only the controller of an ability pays its costs ([Costs](https://arkhamdb.com/rules#Costs)).
   Test: [`packages/scenarios/src/queen_of_ash/cards.test.ts › Queen of Ash card abilities › Elokoss › refuses alice's spend when the 2 clues it costs 2 investigators need bob's clue beside her`](../../../packages/scenarios/src/queen_of_ash/cards.test.ts#L411)
   Test: [`packages/scenarios/src/queen_of_ash/cards.test.ts › Queen of Ash card abilities › Elokoss › takes 1 clue per investigator from alice as a fast ability and places 1 clue on Elokoss`](../../../packages/scenarios/src/queen_of_ash/cards.test.ts#L431)
@@ -15,12 +15,12 @@ The cards below have costs the whole group pays, or that the players pay at the 
     Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › has alice spend 2 of her 3 resources, 1 for each of the 2 investigators, to parley with Naomi O'Bannion and read codex entry 3`](../../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L582)
   - "Per investigator" counts the investigators who started the scenario.
   - When the players have a split to choose (more than one of them holds clues, and together more than the cost), the app asks who pays how many, starting from the engine's split: the investigator taking the action pays what they can and the others the rest, in seat order.
-    Test: [`packages/engine/src/card_actions.test.ts › group clue costs › takes all of alice’s 1 clue and 3 of bob’s 5 when nobody names the payers`](../../../packages/engine/src/card_actions.test.ts#L1147)
-    Test: [`packages/engine/src/card_actions.test.ts › group clue costs › takes 3 of bob’s 3 first and alice’s 1 when bob, in the second seat, takes it`](../../../packages/engine/src/card_actions.test.ts#L1156)
+    Test: [`packages/engine/src/card_actions.test.ts › group clue costs › takes all of alice’s 1 clue and 3 of bob’s 5 when nobody names the payers`](../../../packages/engine/src/card_actions.test.ts#L1219)
+    Test: [`packages/engine/src/card_actions.test.ts › group clue costs › takes 3 of bob’s 3 first and alice’s 1 when bob, in the second seat, takes it`](../../../packages/engine/src/card_actions.test.ts#L1228)
   - The engine pays the action before the attacks of opportunity, but a card action's clue cost after the attacks of opportunity it provokes, not before them, and only this card notices: if an attack of opportunity defeats the investigator taking it, their clues drop to their location before the cost is paid, so the group may no longer afford it (the rules would have spent those clues first).
 - "Choose and discard 4 cards from your hand" (Herman Collins' Parley) is paid by the players, since the game holds no player cards; the app trusts that they can pay it.
   Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › adds Herman Collins to the victory display, leaving alice’s 4 discards to the players`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L406)
-  Test: [`packages/engine/src/card_actions.test.ts › hand card costs › leaves alice’s discard of 4 cards to the players and still scares her`](../../../packages/engine/src/card_actions.test.ts#L1085)
+  Test: [`packages/engine/src/card_actions.test.ts › hand card costs › leaves alice’s discard of 4 cards to the players and still scares her`](../../../packages/engine/src/card_actions.test.ts#L1157)
 
 A card can also raise what a basic action costs, paid in actions when it is taken ([Actions](https://arkhamdb.com/rules#Actions), [Costs](https://arkhamdb.com/rules#Costs)).
 
