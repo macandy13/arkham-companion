@@ -544,6 +544,56 @@
   inset-inline: 0 auto;
 }
 
+/*
+ * On the sheet over the map (MI.7b) the connected locations are pills of their own, each turning
+ * the sheet to that location, and the pencil a round button after them.
+ */
+#map [data-part='connections']:has(> button[aria-label]) {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+#map [data-part='connections']:has(> button[aria-label]) > h3 {
+  flex-basis: 100%;
+}
+
+#map [data-part='connections'] > ul[data-part='neighbours'] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#map [data-part='connections'] > ul[data-part='neighbours'] > li {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+#map [data-part='connections'] > ul[data-part='neighbours'] > li > button {
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-pill);
+}
+
+#map [data-part='connections'] > button[data-icon][aria-expanded][aria-label] {
+  justify-content: center;
+  width: auto;
+  min-width: var(--touch-target);
+  padding: 0;
+  border-style: solid;
+  border-radius: var(--radius-round);
+}
+
+#map [data-part='connections'] > button[data-icon][aria-expanded][aria-label]::before {
+  color: var(--color-text);
+}
+
 /* A tap on a tile opens its details. */
 #map svg g[data-card='location'] {
   cursor: pointer;

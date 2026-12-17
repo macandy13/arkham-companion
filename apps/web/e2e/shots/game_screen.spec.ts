@@ -95,7 +95,6 @@ test('Roland Banks with four treacheries and the Ghoul Priest, scrolled on to th
 
 test('the Hallway’s details, its card with Roland Banks on it, on Roland Banks’ turn', async ({
   page,
-  isMobile,
 }) => {
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
@@ -104,12 +103,6 @@ test('the Hallway’s details, its card with Roland Banks on it, on Roland Banks
   const details = page.getByRole('dialog', { name: 'Hallway' });
   await expect(details.getByLabel('The card of Hallway')).toBeVisible();
   await expect(details.getByRole('button', { name: 'Investigate · 1 action' })).toBeVisible();
-  // On a phone the details are a sheet over the map, which covers the Cellar's tile; its pill
-  // shows a frame after the sheet, so the picture waits for it.
-  if (isMobile)
-    await expect(
-      details.getByRole('navigation', { name: 'Under this sheet' }).getByRole('button'),
-    ).toHaveText(['Cellar']);
 });
 
 test.describe('each table with its own playmat', () => {

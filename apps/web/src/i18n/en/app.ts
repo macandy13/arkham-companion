@@ -550,7 +550,6 @@ export const appTexts = {
     facts: 'Shroud {{shroud}} · Clues {{clues}}',
     shroud: '$t(terms.shroud)',
     cluesLeft: '$t(terms.clues)',
-    underSheet: 'Under this sheet',
     cluesOf: '{{left}} / {{value}}',
     unrevealed: '$t(terms.unrevealed)',
     card: 'The card of {{name}}',

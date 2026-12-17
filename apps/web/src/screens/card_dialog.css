@@ -708,19 +708,3 @@
     padding-top: 0;
   }
 }
-
-/*
- * The neighbours under the sheet over the map (MI.7b): a row of outlined pills under the
- * location's values, each pointing down to where its tile lies.
- */
-#board dialog[data-over-board] > article > nav[data-part='under-sheet'] {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-}
-
-#board dialog[data-over-board] > article > nav[data-part='under-sheet'] > button::after {
-  content: '↓';
-  margin-inline-start: var(--space-1);
-}

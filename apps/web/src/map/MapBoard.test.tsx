@@ -2226,35 +2226,19 @@ describe('MapBoard', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
 
-    describe("with the sheet's top edge 400 px down and the attic's tile at 500 px under it", () => {
-      afterEach(() => vi.restoreAllMocks());
-      beforeEach(() => {
-        vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
-          this: Element,
-        ) {
-          const top =
-            this.tagName === 'DIALOG'
-              ? 400
-              : this.getAttribute('aria-label') === 'attic'
-                ? 500
-                : 100;
-          return DOMRect.fromRect({ x: 0, y: top, width: 100, height: 100 });
-        });
+    it("lists the hallway's neighbours as pills, each turning the sheet to it", () => {
+      render(<PhoneMap table={PlayTable.start(house)} opened={hallway} />);
+
+      const neighbours = within(screen.getByRole('dialog', { name: 'hallway' })).getByRole('list', {
+        name: 'Connected to',
       });
+      const names = within(neighbours)
+        .getAllByRole('button')
+        .map((pill) => pill.textContent);
+      fireEvent.click(within(neighbours).getByRole('button', { name: 'attic' }));
 
-      it('offers a pill for the attic alone, which turns the sheet to it', async () => {
-        render(<PhoneMap table={PlayTable.start(house)} opened={hallway} />);
-
-        const pills = await screen.findByRole('navigation', { name: 'Under this sheet' });
-        expect(
-          within(pills)
-            .getAllByRole('button')
-            .map((pill) => pill.textContent),
-        ).toEqual(['attic']);
-        fireEvent.click(within(pills).getByRole('button', { name: 'attic' }));
-
-        expect(screen.getByRole('dialog', { name: 'attic' })).toBeTruthy();
-      });
+      expect(names).toEqual(['study', 'attic']);
+      expect(screen.getByRole('dialog', { name: 'attic' })).toBeTruthy();
     });
 
     it('lights nothing once the sheet is closed', () => {

@@ -47,7 +47,7 @@ export function LocationDetails({
   location,
   onClose,
   overBoard = false,
-  underSheet,
+  onOpen,
 }: {
   board: BoardView;
   location: LocationView;
@@ -58,10 +58,10 @@ export function LocationDetails({
    */
   overBoard?: boolean;
   /**
-   * On the sheet over the map, the location's neighbours whose tiles lie under it (MI.7b), each a
-   * pill that turns the sheet to it (`onOpen`), as the map can't be tapped there.
+   * On the sheet over the map, turns the sheet to another location: the connected locations it
+   * lists then take a tap (MI.7b), so a neighbour whose tile lies under the sheet stays in reach.
    */
-  underSheet?: UnderSheet | undefined;
+  onOpen?: (location: InstanceId) => void;
 }) {
   const hosted = useDecisionHost();
   return (
@@ -76,7 +76,6 @@ export function LocationDetails({
       overBoard={overBoard}
     >
       <LocationValues location={location} />
-      {underSheet && <UnderSheetPills {...underSheet} />}
       <AttachedCards board={board} host={location.id} />
       <LocationPage
         board={board}
@@ -84,32 +83,9 @@ export function LocationDetails({
         // The sheet stays on the location after a move, so the players see where they went.
         onLeave={overBoard ? undefined : onClose}
         onTest={hosted.host}
+        {...(onOpen ? { onOpen } : {})}
       />
     </DetailsDialog>
-  );
-}
-
-/** The neighbours under the sheet over the map, and how to turn the sheet to one of them. */
-interface UnderSheet {
-  locations: readonly LocationView[];
-  onOpen: (location: InstanceId) => void;
-}
-
-/**
- * A pill for each neighbour under the sheet over the map (`useNeighboursUnderSheet`), named after
- * it, that turns the sheet to it, as its lit tile can't be tapped there.
- */
-function UnderSheetPills({ locations, onOpen }: UnderSheet) {
-  const { t } = useTranslation();
-  if (locations.length === 0) return null;
-  return (
-    <nav aria-label={t('location.underSheet')} data-part="under-sheet">
-      {locations.map(({ id, name }) => (
-        <button key={id} type="button" onClick={() => onOpen(id)}>
-          {name}
-        </button>
-      ))}
-    </nav>
   );
 }
 
@@ -156,11 +132,13 @@ function LocationPage({
   location,
   onLeave,
   onTest,
+  onOpen,
 }: {
   board: BoardView;
   location: LocationView;
   onLeave?: () => void;
   onTest?: () => void;
+  onOpen?: (location: InstanceId) => void;
 }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
@@ -266,7 +244,7 @@ function LocationPage({
 
   return (
     <>
-      <Connections board={board} location={location} />
+      <Connections board={board} location={location} {...(onOpen ? { onOpen } : {})} />
       <CardReminders board={board} cardId={location.id} />
       <footer>
         {pills.length > 0 && <ActionGroup title={t('location.actions')}>{pills}</ActionGroup>}
@@ -307,9 +285,19 @@ function LocationPage({
  * location's map (`connectLocations`) or cuts their connection (`disconnectLocations`), only one
  * way when only this location leads there, since the cards allow no move back to cut. Performed
  * as the card effect it is. The menu stays open for the next change and closes on Escape (which
- * then does not close the window around it) or a press elsewhere.
+ * then does not close the window around it) or a press elsewhere. On the sheet over the map
+ * (`onOpen`, MI.7b) each connected location is a pill of its own that turns the sheet to it, the
+ * pencil beside them: one place for the neighbours, also those whose tiles lie under the sheet.
  */
-function Connections({ board, location }: { board: BoardView; location: LocationView }) {
+function Connections({
+  board,
+  location,
+  onOpen,
+}: {
+  board: BoardView;
+  location: LocationView;
+  onOpen?: (location: InstanceId) => void;
+}) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
   const titleId = useId();
@@ -319,20 +307,40 @@ function Connections({ board, location }: { board: BoardView; location: Location
   const others = board.locations.filter(({ id }) => id !== location.id);
   if (others.length === 0) return null;
   const connected = board.connectedTo(location.id);
-  const names = others.filter(({ id }) => connected.includes(id)).map(({ name }) => name);
+  const neighbours = others.filter(({ id }) => connected.includes(id));
+  const names = neighbours.map(({ name }) => name);
+  const toggle = {
+    type: 'button',
+    'data-icon': 'rename',
+    'aria-expanded': open,
+    'aria-controls': menuId,
+    onClick: () => setOpen(!open),
+  } as const;
   return (
     <section ref={ref} aria-labelledby={titleId} data-part="connections" onKeyDown={onKeyDown}>
       <h3 id={titleId}>{t('location.connections.title')}</h3>
-      <button
-        type="button"
-        data-icon="rename"
-        aria-expanded={open}
-        aria-controls={menuId}
-        aria-describedby={titleId}
-        onClick={() => setOpen(!open)}
-      >
-        {names.length === 0 ? t('location.connections.none') : names.join(' · ')}
-      </button>
+      {onOpen ? (
+        <>
+          {neighbours.length === 0 ? (
+            <p>{t('location.connections.none')}</p>
+          ) : (
+            <ul aria-labelledby={titleId} data-part="neighbours">
+              {neighbours.map(({ id, name }) => (
+                <li key={id}>
+                  <button type="button" onClick={() => onOpen(id)}>
+                    {name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <button {...toggle} aria-label={t('location.connections.change')} />
+        </>
+      ) : (
+        <button {...toggle} aria-describedby={titleId}>
+          {names.length === 0 ? t('location.connections.none') : names.join(' · ')}
+        </button>
+      )}
       {open && (
         <ul id={menuId} aria-label={t('location.connections.change')}>
           {others.map((other) => {

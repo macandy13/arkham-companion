@@ -75,7 +75,7 @@ On a phone a tap on a location, in the compact map or the whole-screen map, open
 
 - The sheet is no modal (`CardDialog` `overBoard`: `show()` rather than `showModal()`, Escape still closes it), so the map above it keeps its pans, taps and drags; it stays at most `--card-dialog-over-board-height` high, its page scrolling within it.
 - The tiles of the locations it connects to glow (`LocationTile` `neighbour`, from `BoardView.connectedTo`), and a tap on any tile turns the sheet to that location (`go`, no new history entry).
-- A neighbour whose tile lies under the sheet (its middle below the sheet's top edge, measured on the page by [`useNeighboursUnderSheet`](../../apps/web/src/map/underSheet.ts) after each render, pan, zoom and resize of the sheet) gets a pill under the location's values, named after it with a ↓, that turns the sheet to it (MI.7b), since its tile can't be tapped there.
+- Its "Connected to" line lists each connected location as a pill of its own that turns the sheet there too (`LocationDetails` `onOpen`, MI.7b), the pencil that changes the connections beside them: a neighbour whose tile lies under the sheet stays in reach, without a second list of the same places.
 - It stays on the location after a move or an investigation; its × closes the sheet and keeps the whole map, and so does the location leaving play. While the players choose where a spawned enemy goes, the sheet steps aside until they place it.
 
 ### Cards over the whole screen

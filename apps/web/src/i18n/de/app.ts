@@ -556,7 +556,6 @@ export const appTexts = {
     facts: 'Schleier {{shroud}} · Hinweise {{clues}}',
     shroud: '$t(terms.shroud)',
     cluesLeft: '$t(terms.clues)',
-    underSheet: 'Unter diesem Blatt',
     cluesOf: '{{left}} / {{value}}',
     unrevealed: '$t(terms.unrevealed)',
     card: 'Die Karte von {{name}}',
