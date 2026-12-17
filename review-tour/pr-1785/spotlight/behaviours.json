@@ -1,4 +1,35 @@
 {
-  "head": "cf21e71da86fb1156833d81402cb2160918e90aa",
-  "behaviours": []
+  "head": "82c8ff1a61724155b7a0abfa326105be667d950c",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_encounter.spec.ts › take the attack of an engaged enemy in the enemy phase",
+      "goldens": 2,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_encounter.spec.ts_take-the-attack-of-an-engaged-enemy-in-the-enemy-phase.png",
+        "after": "after-golden-flow-picture_play_encounter.spec.ts_take-the-attack-of-an-engaged-enemy-in-the-enemy-phase.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_act.spec.ts › advance the act at the end of the round",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_act.spec.ts_advance-the-act-at-the-end-of-the-round.png",
+        "after": "after-golden-flow-picture_play_act.spec.ts_advance-the-act-at-the-end-of-the-round.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_act.spec.ts › advance the act by dragging a clue onto it",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_act.spec.ts_advance-the-act-by-dragging-a-clue-onto-it.png",
+        "after": "after-golden-flow-picture_play_act.spec.ts_advance-the-act-by-dragging-a-clue-onto-it.png"
+      },
+      "phone": {}
+    }
+  ]
 }
