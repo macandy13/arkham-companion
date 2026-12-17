@@ -1,5 +1,5 @@
 {
-  "head": "4d6240182eac0bdc9c2f355dd93262eb9a5aa203",
+  "head": "d1609f4839111c1864f683f9404141c049de6da7",
   "behaviours": [
     {
       "texts": [],
@@ -26,15 +26,15 @@
     },
     {
       "texts": [],
-      "test": "settings_screen.spec.ts › the settings with the unofficial fan project notice",
+      "test": "settings_screen.spec.ts › the collection the Core Set ticked",
       "goldens": 1,
       "tablet": {
-        "before": "before-golden-screenshot_shots_settings_screen.spec.ts_the-settings-with-the-unofficial-fan-project-notice.png",
-        "after": "after-golden-screenshot_shots_settings_screen.spec.ts_the-settings-with-the-unofficial-fan-project-notice.png"
+        "before": "before-golden-screenshot_shots_settings_screen.spec.ts_the-collection-the-Core-Set-ticked.png",
+        "after": "after-golden-screenshot_shots_settings_screen.spec.ts_the-collection-the-Core-Set-ticked.png"
       },
       "phone": {
-        "before": "before-golden-screenshot-phone_shots_settings_screen.spec.ts_the-settings-with-the-unofficial-fan-project-notice.png",
-        "after": "after-golden-screenshot-phone_shots_settings_screen.spec.ts_the-settings-with-the-unofficial-fan-project-notice.png"
+        "before": "before-golden-screenshot-phone_shots_settings_screen.spec.ts_the-collection-the-Core-Set-ticked.png",
+        "after": "after-golden-screenshot-phone_shots_settings_screen.spec.ts_the-collection-the-Core-Set-ticked.png"
       }
     }
   ]
