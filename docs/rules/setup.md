@@ -12,9 +12,13 @@
 - Each investigator gains 5 resources and draws 5 cards with one optional mulligan (weaknesses drawn now are set aside, replaced, and shuffled back afterwards);
 - Then the scenario setup (locations, starting positions, set-aside cards, encounter deck);
   - A step for "N or more investigators" counts the investigators chosen for this scenario.
-    Test: [`packages/engine/src/setup.test.ts › compileSetup when on the number of investigators › spawns Acolytes at $acolytes with $players investigators`](../../packages/engine/src/setup.test.ts#L1258)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup when on the number of investigators › spawns Acolytes at $acolytes with $players investigators`](../../packages/engine/src/setup.test.ts#L1344)
   - A step that asks the campaign log takes its "otherwise" steps when the log says no or never mentions the entry; a standalone game reads as an empty log.
     Test: [`packages/engine/src/setup.test.ts › compileSetup when on the campaign log › takes the otherwise steps in a standalone game`](../../packages/engine/src/setup.test.ts#L778)
+  - A setup that builds the agenda deck from one of two versions of an agenda at random puts the chosen one in that agenda's place and leaves the other out of the game (Return to The Midnight Masks' Agenda 1a).
+    Test: [`packages/engine/src/setup.test.ts › compileSetup replaceDeckCard › starts the agenda deck with $agenda and sets aside $setAside, seed $seed`](../../packages/engine/src/setup.test.ts#L1092)
+  - A setup that shuffles a deck and removes some random cards without looking keeps the top cards and puts the rest out of the game, unrevealed (Return to The Midnight Masks' Cultist deck, cut to 5).
+    Test: [`packages/engine/src/setup.test.ts › compileSetup shuffle keeping some cards › keeps the top 2 of the 4 shuffled cultists and takes the other 2 out of the game`](../../packages/engine/src/setup.test.ts#L1126)
   - A setup that picks one of two versions of a location at random sets the chosen one aside and leaves the other out of the game (Return to the Gathering's Attic and Cellar).
     Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering setup › sets aside the $attic Attic and the $cellar Cellar with seed $seed, leaving the others out`](../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L105)
 - Agenda and act decks in order with 1a on top;
