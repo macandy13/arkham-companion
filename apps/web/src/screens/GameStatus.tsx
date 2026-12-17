@@ -120,6 +120,7 @@ export function GameStatus({
       </GameMenu>
       {ending && (
         <EndScenarioDialog
+          kicker={open.scenarioNameKey ? t(open.scenarioNameKey) : t('header.thisGame')}
           resolutions={board.resolutions}
           onEnd={(resolution) => {
             setEnding(false);

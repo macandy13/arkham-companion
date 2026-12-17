@@ -12,10 +12,13 @@ import { ConfirmDialog } from './ConfirmDialog';
  * "No resolution".
  */
 export function EndScenarioDialog({
+  kicker,
   resolutions,
   onEnd,
   onCancel,
 }: {
+  /** The scenario's name, over the question. */
+  readonly kicker: string;
   readonly resolutions: readonly ResolutionId[];
   readonly onEnd: (resolution: ResolutionId) => void;
   readonly onCancel: () => void;
@@ -24,6 +27,7 @@ export function EndScenarioDialog({
   const [picked, setPicked] = useState(resolutions[0]);
   return (
     <ConfirmDialog
+      kicker={kicker}
       title={t('header.endScenarioTitle')}
       confirmLabel={t('header.endScenarioConfirm')}
       onConfirm={() => {
