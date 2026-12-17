@@ -14,8 +14,9 @@ export async function startQuickGame(
 }
 
 /**
- * Runs the quick-game wizard from its first step (where the home screen's "One scenario" leads),
- * seating the named investigators of the invented catalog in order, and ends on the game route.
+ * Runs the wizard from its first step (where the home screen's "One scenario" leads, or New
+ * campaign), seating the named investigators of the invented catalog in order, and ends on the
+ * game route. Both wizards take the same steps: past the scenario or campaign, past the setup.
  */
 export async function seatQuickGame(page: Page, investigators: readonly string[]): Promise<void> {
   // Past the scenario, then past the setup.
@@ -38,15 +39,5 @@ export async function seatQuickGame(page: Page, investigators: readonly string[]
 export async function startCampaign(page: Page, investigator: string): Promise<void> {
   await page.goto('/#/new');
   await page.getByRole('link', { name: 'New campaign' }).click();
-  // Past the campaign, then past the setup.
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page
-    .getByRole('list', { name: 'Investigators' })
-    .getByRole('button', { name: investigator })
-    .click();
-  await page.getByRole('button', { name: 'Select', exact: true }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Start game' }).click();
-  await expect(page).toHaveURL(/#\/game\/.+/);
+  await seatQuickGame(page, [investigator]);
 }
