@@ -41,7 +41,7 @@ import { enemyOf, isEnemyOnTable, locationOf } from './enemies';
 import { moveCardEvent } from './placement';
 import { requireCard } from './lookup';
 import { replay } from './reducer';
-import { CommandRejected } from './rejection';
+import { CommandRejected, requirePositiveAmount, requireTokenDelta } from './rejection';
 import { isClosedToEnemy, isRestrictedFor } from './restrictions';
 import type { Decision, GameState } from './state';
 import { decisionId, type InstanceId, type InvestigatorId } from './ids';
@@ -99,8 +99,7 @@ export function handleSwapPlaces(ctx: EngineContext, state: GameState, cmd: Swap
 /** `GainResources`: adds the resources, rejecting an amount that is not a positive integer. */
 export function handleGainResources(state: GameState, cmd: GainResources): TokensChanged[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
-  if (!Number.isInteger(cmd.amount) || cmd.amount <= 0)
-    throw new CommandRejected({ code: 'invalidTokenDelta', delta: cmd.amount });
+  requirePositiveAmount(cmd.amount);
   return [investigatorTokensChanged(investigator.id, 'resource', cmd.amount)];
 }
 
@@ -118,8 +117,7 @@ export function handleRestrictInvestigator(
 /** `SpendResources`: a positive whole amount the investigator has, taken off their resources. */
 export function handleSpendResources(state: GameState, cmd: SpendResources): TokensChanged[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
-  if (!Number.isInteger(cmd.amount) || cmd.amount <= 0)
-    throw new CommandRejected({ code: 'invalidTokenDelta', delta: cmd.amount });
+  requirePositiveAmount(cmd.amount);
   return [paidTokens(investigator, 'resource', cmd.amount)];
 }
 
@@ -178,8 +176,7 @@ export function handleAdjustInvestigator(
   cmd: AdjustInvestigator,
 ): Event[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
-  if (!Number.isInteger(cmd.delta) || cmd.delta === 0)
-    throw new CommandRejected({ code: 'invalidTokenDelta', delta: cmd.delta });
+  requireTokenDelta(cmd.delta);
   const changed =
     cmd.delta < 0
       ? paidTokens(investigator, cmd.token, -cmd.delta)
@@ -307,8 +304,7 @@ export function handleDiscoverClues(
       what: 'clues',
       investigatorId: investigator.id,
     });
-  if (!Number.isInteger(cmd.amount) || cmd.amount <= 0)
-    throw new CommandRejected({ code: 'invalidTokenDelta', delta: cmd.amount });
+  requirePositiveAmount(cmd.amount);
   const location = requireCard(state.cards, cmd.locationId);
   if (investigator.locationId !== cmd.locationId)
     throw new CommandRejected({
@@ -338,8 +334,7 @@ function cardDiscovery(
   cmd: DiscoverClues,
 ): (TokensChanged | CluesDiscovered)[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
-  if (!Number.isInteger(cmd.amount) || cmd.amount <= 0)
-    throw new CommandRejected({ code: 'invalidTokenDelta', delta: cmd.amount });
+  requirePositiveAmount(cmd.amount);
   const location = requireCard(state.cards, cmd.locationId);
   const amount = Math.min(cmd.amount, location.tokens.clue ?? 0);
   if (amount === 0 || isRestrictedFor(ctx, state, investigator.id, 'discover', 'clues')) return [];

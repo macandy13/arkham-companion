@@ -1,4 +1,4 @@
-import { assertNever } from '@arkham/util';
+import { assertNever, isPositiveInteger } from '@arkham/util';
 import type { InvestigatorFate, StoryCondition } from './campaign/campaign_log';
 import type { CommandType, StageDeck } from './commands';
 import type {
@@ -346,6 +346,24 @@ export class CommandRejected extends Error {
     this.name = 'CommandRejected';
     this.rejection = rejection;
   }
+}
+
+/**
+ * Rejects an amount a command takes, gains, pays or deals that is not a positive whole number
+ * (`invalidTokenDelta`): zero or a fraction is a mistake in the caller or the card data, never a no-op.
+ */
+export function requirePositiveAmount(amount: number): void {
+  if (!isPositiveInteger(amount))
+    throw new CommandRejected({ code: 'invalidTokenDelta', delta: amount });
+}
+
+/**
+ * Rejects a signed token change that is not a whole, non-zero number (`invalidTokenDelta`); the
+ * by-hand adjustments take both signs, so only zero and fractions are mistakes.
+ */
+export function requireTokenDelta(delta: number): void {
+  if (!Number.isInteger(delta) || delta === 0)
+    throw new CommandRejected({ code: 'invalidTokenDelta', delta });
 }
 
 function describe(r: Rejection): string {

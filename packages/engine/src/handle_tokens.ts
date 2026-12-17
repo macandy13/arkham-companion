@@ -1,3 +1,4 @@
+import { isPositiveInteger } from '@arkham/util';
 import { cardStats, resolveAmount, type EngineContext } from './cards';
 import type { MoveTokens, TokenHolder } from './commands';
 import { isInPlay } from './doom';
@@ -8,7 +9,7 @@ import { cardOptionLabels, nextQuestionNumber, requestDecision } from './decisio
 import { decisionId, type InstanceId } from './ids';
 import { isActiveInvestigator, requireInvestigator } from './investigators';
 import { currentCardIds, requireCard } from './lookup';
-import { CommandRejected } from './rejection';
+import { CommandRejected, requirePositiveAmount } from './rejection';
 import { isEnemyRestricted } from './restrictions';
 import type { CardInstance, GameState, Investigator, TokenKind } from './state';
 import { heldTokens } from './tokens';
@@ -34,9 +35,10 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
   const from = resolveHolder(state, cmd.from, cmd.token);
   const to = resolveHolder(state, cmd.to, cmd.token);
   const wanted = wantedAmount(state, cmd, to);
-  if (wanted !== 'all' && (!Number.isInteger(wanted) || wanted <= 0)) {
-    if (typeof cmd.amount === 'object' && 'upTo' in cmd.amount) return [];
-    throw new CommandRejected({ code: 'invalidTokenDelta', delta: wanted });
+  if (wanted !== 'all') {
+    const upTo = typeof cmd.amount === 'object' && 'upTo' in cmd.amount;
+    if (upTo && !isPositiveInteger(wanted)) return [];
+    requirePositiveAmount(wanted);
   }
   const held = heldBy(state, from, cmd.token);
   const moved = wanted === 'all' ? held : Math.min(wanted, held);
