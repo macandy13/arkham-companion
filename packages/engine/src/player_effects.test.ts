@@ -39,7 +39,13 @@ describe('what the play screen performs, built by name', () => {
   it.each<{ built: Command; expected: Command }>([
     {
       built: dealDamageTo(ghoul, 1),
-      expected: { type: 'DamageEnemy', enemyId: ghoul, amount: 1 },
+      expected: {
+        type: 'MoveTokens',
+        token: 'damage',
+        amount: 1,
+        from: 'pool',
+        to: { card: ghoul },
+      },
     },
     {
       built: evadeEnemy(ghoul, alice),
@@ -106,7 +112,7 @@ describe('what the play screen performs, built by name', () => {
     },
     {
       built: adjustStat('horror', 1, alice),
-      expected: { type: 'AdjustInvestigator', investigatorId: alice, stat: 'horror', delta: 1 },
+      expected: { type: 'AdjustInvestigator', investigatorId: alice, token: 'horror', delta: 1 },
     },
   ])('builds $expected.type', ({ built, expected }) => {
     expect(built).toEqual(expected);

@@ -32,22 +32,13 @@
 
 /*
  * The weakness picker, in its own dialog or on the whole card's page: the search box over the
- * groups, a field on the paper like the investigator picker's, and each group a column of names to
- * tap.
+ * groups (the one search field, base.css), and each group a column of names to tap.
  */
 #investigators
   dialog:is([data-dialog='draw-weakness'], [data-dialog='investigator-card'][data-turned])
   > input[type='search'] {
-  box-sizing: border-box;
   width: 100%;
-  min-height: var(--button-compact);
   margin-block: var(--space-3);
-  padding-inline: var(--space-2);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
 }
 
 #investigators

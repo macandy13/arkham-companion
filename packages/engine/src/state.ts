@@ -64,7 +64,10 @@ export interface LastRandomPick {
   sequence: number;
 }
 
-/** Kinds of tokens that can be placed on a card instance. */
+/**
+ * Kinds of tokens a card instance or an investigator holds. An investigator's doom is the doom on
+ * their player cards, which the app does not model, so the players keep it on the investigator.
+ */
 export type TokenKind = 'doom' | 'clue' | 'damage' | 'horror' | 'resource';
 /** The two kinds of wounds an investigator takes and heals ("heal 3 damage", "heal 1 horror"). */
 export type WoundKind = 'damage' | 'horror';
@@ -128,17 +131,6 @@ export interface CardActionUse extends AbilityUse {
  */
 export type InvestigatorStatus = 'active' | 'resigned' | 'defeated';
 
-/** The investigator counters that commands and events can change. */
-export type InvestigatorStat = 'damage' | 'horror' | 'clues' | 'resources' | 'doomOnPlayerCards';
-/** All investigator stats, e.g. for iterating in tests. */
-export const INVESTIGATOR_STATS: readonly InvestigatorStat[] = [
-  'damage',
-  'horror',
-  'clues',
-  'resources',
-  'doomOnPlayerCards',
-];
-
 /**
  * A player's investigator. The investigator card itself is not a `CardInstance`;
  * cards in their threat area or engaged with them refer to `id` via their `Zone`.
@@ -150,16 +142,17 @@ export interface Investigator {
   name: string;
   seat: number;
   locationId?: InstanceId;
-  health: { max: number; damage: number };
-  sanity: { max: number; horror: number };
-  clues: number;
-  resources: number;
+  /** Their printed health, before the cards in play change it (`withModifiedLimits`). */
+  health: number;
+  /** Their printed sanity, before the cards in play change it. */
+  sanity: number;
   /**
-   * Doom on the investigator's player cards. The app does not model player
-   * cards, so the players keep this plain counter instead; it counts towards
-   * the doom total like doom on any card in play (`doomInPlay`).
+   * Their damage, horror, clues and resources, and the doom on their player cards, held like the
+   * tokens on a card (`CardInstance.tokens`) so one command moves them (`MoveTokens`) and one event
+   * records it (`TokensChanged`). Doom counts towards the doom total like doom on any card in play
+   * (`doomInPlay`). A kind they hold none of is left out.
    */
-  doomOnPlayerCards: number;
+  tokens: Partial<Record<TokenKind, number>>;
   /**
    * Actions the investigator has left this round. A plain counter the players
    * manage (`AdjustActions`): the engine cannot tell an action from a card
@@ -606,7 +599,7 @@ type Answerable<C> = C extends Command ? { [K in keyof C]: AnswerableField<C[K]>
 
 /**
  * A command's field with its counts answerable, also those of the skill test it asks for. A field
- * that may be a number among other shapes counts too (`DamageEnemy.amount`, a `TokenAmount`).
+ * that may be a number among other shapes counts too (`MoveTokens.amount`, a `TokenAmount`).
  */
 type AnswerableField<V> =
   number extends Exclude<V, undefined>

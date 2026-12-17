@@ -49,13 +49,18 @@ export const appTexts = {
     horrorCount_other: '{{count}} Horror',
     resourceCount_one: '{{count}} Ressource',
     resourceCount_other: '{{count}} Ressourcen',
+    health: 'Ausdauer',
+    sanity: 'Geistige Gesundheit',
+    setup: 'Aufbau',
+    oneScenario: 'Ein Szenario',
+    yourGames: 'Deine Spiele',
   },
   app: { title: 'Arkham Companion' },
   startup: {
     progress: 'Die App startet',
     tagline: 'Das Begegnungsdeck wird gemischt …',
     steps: 'Schritte beim Start',
-    step: { games: 'Deine Spiele', cards: 'Kartendaten' },
+    step: { games: '$t(terms.yourGames)', cards: 'Kartendaten' },
   },
   detail: {
     close: 'Zurück zur Übersicht',
@@ -121,15 +126,15 @@ export const appTexts = {
         up: '{{investigator}} erleidet {{amount}}',
         down: '{{investigator}} heilt {{amount}}',
       },
-      clues: {
+      clue: {
         up: '{{investigator}} erhält {{amount}}',
         down: '{{investigator}} verliert {{amount}}',
       },
-      resources: {
+      resource: {
         up: '{{investigator}} erhält {{amount}}',
         down: '{{investigator}} gibt {{amount}} aus',
       },
-      doomOnPlayerCards: {
+      doom: {
         up: '{{amount}} auf Karten von {{investigator}}',
         down: '{{amount}} von Karten von {{investigator}} entfernt',
       },
@@ -209,6 +214,7 @@ export const appTexts = {
       agility: 'Geschick',
     },
     restricted: {
+      actions: { draw: '{{investigator}} kann in dieser Runde keine Ziehen-Aktionen durchführen' },
       cards: {
         play: '{{investigator}} kann in dieser Runde keine {{cards}} spielen',
         commit: '{{investigator}} kann in dieser Runde keine {{cards}} einsetzen',
@@ -290,7 +296,7 @@ export const appTexts = {
     round: 'Runde {{round}}',
     phases: 'Phasen',
     menu: 'Menü',
-    allGames: 'Alle Spiele',
+    allGames: '$t(terms.yourGames)',
     thisGame: 'Dieses Spiel',
     next: 'Weiter',
     undo: 'Rückgängig',
@@ -345,7 +351,7 @@ export const appTexts = {
   },
   encounter: {
     drawFor: 'Für {{name}} ziehen',
-    drawnFor: '{{card}}, gezogen für {{name}}',
+    drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
     drawnLabel: 'Gezogene Begegnungskarten',
     move: {
@@ -420,7 +426,8 @@ export const appTexts = {
   },
   changes: {
     label: 'Was das Spiel getan hat',
-    correct: 'Stimmt nicht? Schritt zurücknehmen oder von Hand korrigieren.',
+    correct: 'Stimmt nicht? Zurücknehmen oder von Hand korrigieren.',
+    closesItself: 'Von selbst schließen',
   },
   skipped: {
     label: 'Von Hand erledigen',
@@ -478,7 +485,7 @@ export const appTexts = {
   },
   appBar: {
     up: 'Zurück',
-    games: 'Deine Spiele',
+    games: '$t(terms.yourGames)',
     settings: 'Für dieses Gerät',
     newGame: 'Eine Kampagne oder ein Szenario',
     campaign: 'Ein Kampagnenlogbuch durch alle Szenarien',
@@ -692,7 +699,7 @@ export const appTexts = {
     open: 'Details zu {{name}}',
     fight: 'Kampf',
     evade: '$t(terms.evade)',
-    health: 'Ausdauer',
+    health: '$t(terms.health)',
     attack: 'Angriff',
     attackValue: '{{damage}} Schaden, {{horror}} Horror',
     actions: 'Aktionen',
@@ -711,8 +718,6 @@ export const appTexts = {
     damage: '1 Schaden zufügen',
     heal: '1 Schaden heilen',
     disengage: 'Aus dem Kampf lösen',
-    exhaust: '$t(terms.exhaust)',
-    ready: 'Spielbereit machen',
     evadedBy: '{{name}} entkommt',
     swapWith: 'Plätze tauschen mit {{name}}',
     engages: 'Verwickelt {{name}} in einen Kampf',
@@ -723,8 +728,6 @@ export const appTexts = {
       engage: 'Verwickeln',
       damage: '$t(terms.damage)',
       disengage: 'Lösen',
-      exhaust: '$t(terms.exhaust)',
-      ready: 'Bereit',
       evaded: 'Abgehängt',
       swap: 'Tauschen',
       defeat: '$t(terms.defeat)',
@@ -1013,8 +1016,8 @@ export const appTexts = {
   investigators: {
     backToCard: 'Zurück zur Karte',
     title: '$t(terms.investigators)',
-    health: 'Ausdauer',
-    sanity: 'Geistige Gesundheit',
+    health: '$t(terms.health)',
+    sanity: '$t(terms.sanity)',
     clues: '$t(terms.clues)',
     resources: '$t(terms.resources)',
     resourcesShort: 'Ress.',
@@ -1037,6 +1040,7 @@ export const appTexts = {
     counterBubble: '{{investigator}} · {{counter}}',
     turnAt: 'Am Zug · {{location}}',
     turnTakenAt: 'Zug beendet · {{location}}',
+    handSize: 'Handkartenlimit {{count}}',
     offMap: 'An keinem Ort',
     lead: '$t(terms.leadInvestigator)',
     showCard: 'Karte von {{name}} zeigen',
@@ -1239,21 +1243,21 @@ export const appTexts = {
     kicker: 'Zwischenspiel',
     read: 'Lest das Zwischenspiel {{name}} aus dem Kampagnenleitfaden vor.',
     readOn: 'Lest im Zwischenspiel weiter und antwortet, wie die Ermittler entscheiden.',
-    title: 'Ins Kampagnenprotokoll',
+    title: 'Ins Kampagnenlogbuch',
     begin: 'Zwischenspiel {{name}} lesen',
   },
   resolution: {
     written: {
-      label: 'Ins Protokoll geschrieben',
+      label: 'Ins Logbuch geschrieben',
       text: {
-        resolution: 'Die Auflösung steht im Kampagnenprotokoll.',
-        interlude: 'Das Zwischenspiel steht im Kampagnenprotokoll.',
+        resolution: 'Die Auflösung steht im Kampagnenlogbuch.',
+        interlude: 'Das Zwischenspiel steht im Kampagnenlogbuch.',
       },
       undo: 'Rückgängig',
       dismiss: 'OK',
       undoFailed: {
-        resolution: 'Die Auflösung ließ sich nicht aus dem Protokoll zurücknehmen.',
-        interlude: 'Das Zwischenspiel ließ sich nicht aus dem Protokoll zurücknehmen.',
+        resolution: 'Die Auflösung ließ sich nicht aus dem Logbuch zurücknehmen.',
+        interlude: 'Das Zwischenspiel ließ sich nicht aus dem Logbuch zurücknehmen.',
       },
     },
     over: 'Das Szenario ist vorbei',
@@ -1290,8 +1294,8 @@ export const appTexts = {
     insane: '{{name}} ist wahnsinnig',
     devoured: '{{name}} ist verschlungen',
     earnCard: '{{name}} erhält {{card}}',
-    addToken: 'Einen Marker {{token}} hinzufügen',
-    removeToken: 'Einen Marker {{token}} entfernen',
+    addToken: '$t(chaosBag.addToken)',
+    removeToken: '$t(chaosBag.remove)',
     campaignEnds: {
       won: 'Die Kampagne endet: Die Ermittler haben gewonnen.',
       lost: 'Die Kampagne endet: Die Ermittler haben verloren.',
@@ -1317,7 +1321,7 @@ export const appTexts = {
       title: '{{name}} ersetzen',
       choose: 'Wählen',
     },
-    fromTheLog: 'Aus dem Kampagnenprotokoll',
+    fromTheLog: 'Aus dem Kampagnenlogbuch',
     atLeastNames: {
       yes: 'Mindestens {{count}} Namen unter „{{heading}}“.',
       no: 'Weniger als {{count}} Namen unter „{{heading}}“.',
@@ -1355,7 +1359,7 @@ export const appTexts = {
     spendXp:
       'Vor dem Start darf jeder Ermittler seine nicht ausgegebene Erfahrung für Deckverbesserungen ausgeben.',
     unspentXp: '{{name}}: {{count}} nicht ausgegebene Erfahrung',
-    failed: 'Das Szenario ließ sich nicht aus dem Kampagnenprotokoll aufbauen.',
+    failed: 'Das Szenario ließ sich nicht aus dem Kampagnenlogbuch aufbauen.',
   },
   wizard: {
     noneOwned:
@@ -1372,11 +1376,11 @@ export const appTexts = {
       scenario: '$t(terms.scenario)',
       campaign: '$t(terms.campaign)',
       label: 'Schritte',
-      setup: 'Einrichtung',
+      setup: '$t(terms.setup)',
       investigators: '$t(terms.investigators)',
       summary: 'Zusammenfassung',
     },
-    investigatorLine: '{{name}} (Leben {{health}}, Verstand {{sanity}})',
+    investigatorLine: '{{name}} ($t(terms.health) {{health}}, $t(terms.sanity) {{sanity}})',
     loadingCatalog: 'Ermittler werden geladen…',
     catalogFailed:
       'Die Ermittler konnten nicht geladen werden. Prüfe die Verbindung und versuche es erneut.',
@@ -1427,25 +1431,25 @@ export const appTexts = {
     remove: 'Entfernen',
     seated: 'Platz {{n}}',
     select: 'Wählen',
-    health: 'Leben',
-    sanity: 'Verstand',
+    health: '$t(terms.health)',
+    sanity: '$t(terms.sanity)',
     sheetKicker: '{{faction}} · Kapitel {{n}}',
     otherChapter: 'Version aus Kapitel {{n}} zeigen',
   },
   home: {
     lastPlayed: 'Zuletzt gespielt',
     team: '$t(terms.investigators)',
-    shelf: 'Deine Spiele',
+    shelf: '$t(terms.yourGames)',
     more: 'Mehr zu {{title}}',
     continue: 'Weiterspielen',
     campaignKicker: 'Kampagne · {{difficulty}}',
     chapter: 'Kapitel {{n}}: {{scenario}}',
     setUp: 'Kapitel {{n}} aufbauen',
-    ending: 'Alle Szenarien gespielt; das Protokoll schreibt das Ende',
+    ending: 'Alle Szenarien gespielt; das Logbuch schreibt das Ende',
     tagline: 'führt das Szenario, während ihr die Karten spielt',
     start: 'Ein Spiel beginnen oder laden',
     newCampaign: 'Neue Kampagne',
-    oneScenario: 'Ein Szenario',
+    oneScenario: '$t(terms.oneScenario)',
     load: 'Gespeichertes Spiel laden',
     welcome: {
       intro:
@@ -1459,12 +1463,12 @@ export const appTexts = {
     untitled: 'Spiel {{n}}',
     open: 'Öffnen',
     newCampaign: 'Neue Kampagne',
-    quickGame: 'Schnelles Spiel',
+    quickGame: '$t(terms.oneScenario)',
     notStarted: 'Nicht gestartet',
     noInvestigators: 'Noch keine',
     roundPhase: 'Runde {{round}}, {{phase}}',
     phases: {
-      setup: 'Aufbau',
+      setup: '$t(terms.setup)',
       mythos: 'Mythos',
       investigation: 'Ermittlung',
       enemy: 'Gegner',
@@ -1486,9 +1490,9 @@ export const appTexts = {
       'Das Spiel und sein Verlauf werden von diesem Gerät entfernt. Das kann nicht rückgängig gemacht werden.',
   },
   campaignList: {
-    readLog: 'Protokoll lesen',
+    readLog: 'Logbuch lesen',
     deleteWarning:
-      'Das Kampagnenprotokoll und die Spiele seiner Szenarien werden von diesem Gerät entfernt. Das kann nicht rückgängig gemacht werden.',
+      'Das Kampagnenlogbuch und die Spiele seiner Szenarien werden von diesem Gerät entfernt. Das kann nicht rückgängig gemacht werden.',
     result: {
       won: 'Die Ermittler haben gewonnen',
       lost: 'Die Ermittler haben verloren',

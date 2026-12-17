@@ -17,7 +17,7 @@ import {
   setAside,
   type Zone,
 } from './index';
-import { answer, investigatorOf, rejectionFrom, stateAfter } from '../test/utils';
+import { answer, investigatorOf, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
@@ -132,8 +132,8 @@ describe('an enemy whose engaged investigator cannot discover or spend clues (Th
   const hallWithHunter = (hunterZone: Zone) =>
     newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true, clues: 3 })
-      .withInvestigator(alice, { locationId: hall, clues: 2 })
-      .withInvestigator(bob, { locationId: hall, clues: 2 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 2 } })
+      .withInvestigator(bob, { locationId: hall, tokens: { clue: 2 } })
       .withCard(hunter, hunterCard, hunterZone)
       .withAct(act, blankAct('act', { advance: { kind: 'spendClues', clues: perInvestigator(1) } }))
       .withTurnOf(alice);
@@ -171,7 +171,7 @@ describe('an enemy whose engaged investigator cannot discover or spend clues (Th
         answer(`investigate:${alice}`, 'pass'),
       );
 
-      expect(investigatorOf(passed, alice).clues).toBe(clues);
+      expect(tokensOf(passed, alice).clue).toBe(clues);
     },
   );
 
@@ -226,8 +226,8 @@ describe('an enemy whose engaged investigator cannot discover or spend clues (Th
       action: 0,
     });
 
-    expect(investigatorOf(paid, alice).clues).toBe(2);
-    expect(investigatorOf(paid, bob).clues).toBe(0);
+    expect(tokensOf(paid, alice).clue).toBe(2);
+    expect(tokensOf(paid, bob).clue).toBe(0);
   });
 
   it('neither offers nor accepts alice an action that costs her own clue', () => {
@@ -304,5 +304,76 @@ describe('a treachery whose investigator cannot play assets or events (Dissonant
     expect(
       stateAfter(context, state, { type: 'PlayCard', investigatorId: alice }).investigators,
     ).toEqual(state.investigators);
+  });
+});
+
+describe('a location whose investigators cannot take draw actions (the Guest Hall)', () => {
+  const bob = investigatorId('bob');
+  const guestHall = instanceId('guest_hall');
+  /** A location that forbids each investigator in it to take draw actions. */
+  const guestHallCard = blankLocation('guest_hall', {
+    restrictions: [{ cannot: ['draw'], what: 'actions', of: 'investigatorsHere' }],
+  });
+  /** Alice in the guest hall, bob in the hall next door. */
+  const aliceInGuestHall = newGame()
+    .withLocation(guestHall, guestHallCard, { revealed: true })
+    .withLocation(hall, blankLocation('hall'), { revealed: true })
+    .withConnection(guestHall, hall)
+    .withInvestigator(alice, { locationId: guestHall })
+    .withInvestigator(bob, { locationId: hall });
+
+  it('rejects alice’s draw action and lets bob spend an action on his', () => {
+    const { context, state } = aliceInGuestHall.start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'DrawCards',
+        investigatorId: alice,
+        amount: 1,
+        asAction: true,
+      }),
+    ).toEqual({ code: 'restrictedFor', cannot: 'draw', what: 'actions', investigatorId: alice });
+    expect(
+      investigatorOf(
+        stateAfter(context, state, {
+          type: 'DrawCards',
+          investigatorId: bob,
+          amount: 1,
+          asAction: true,
+        }),
+        bob,
+      ).actionsRemaining,
+    ).toBe(2);
+  });
+
+  it('rejects alice’s free draw action too, as it is still a draw action', () => {
+    const { context, state } = aliceInGuestHall.start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'DrawCards',
+        investigatorId: alice,
+        amount: 1,
+        asAction: 'free',
+      }),
+    ).toEqual({ code: 'restrictedFor', cannot: 'draw', what: 'actions', investigatorId: alice });
+  });
+
+  it('leaves a card effect’s draw for alice to the players', () => {
+    const { context, state } = aliceInGuestHall.start();
+
+    expect(
+      stateAfter(context, state, { type: 'DrawCards', investigatorId: alice, amount: 1 })
+        .investigators,
+    ).toEqual(state.investigators);
+  });
+
+  it('shows the draw action forbidden on alice only', () => {
+    const table = PlayTable.start(aliceInGuestHall);
+
+    expect(table.board.perInvestigator('forbidden')).toEqual({
+      alice: { actions: ['draw'] },
+      bob: undefined,
+    });
   });
 });

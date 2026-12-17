@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WrittenKind } from '../state/appStore';
+import { Notice } from '../screens/Notice';
 
 /**
  * The toast under the campaign log after a resolution or an interlude (`kind`) was written into it
  * (`AppState.writtenResolution`): the entries are in ink now, and "Undo" takes them back out
  * (`AppState.undoResolution`), so the game proposes its resolution, or the campaign its
- * interlude, again. "OK" keeps them. A toast (`data-toast`): a pill with its actions as text links.
+ * interlude, again. "OK" keeps them. A `Notice`.
  */
 export function ResolutionUndo({
   kind,
@@ -22,20 +23,14 @@ export function ResolutionUndo({
   const [busy, setBusy] = useState(false);
 
   return (
-    <aside
+    <Notice
       id="resolution-written"
-      role="status"
-      data-toast
-      aria-label={t('resolution.written.label')}
-    >
-      <p>
-        {t(failed ? `resolution.written.undoFailed.${kind}` : `resolution.written.text.${kind}`)}
-      </p>
-      <footer>
-        <button
-          type="button"
-          disabled={busy || failed}
-          onClick={() => {
+      kicker={t('resolution.written.label')}
+      actions={[
+        {
+          label: t('resolution.written.undo'),
+          disabled: busy || failed,
+          onClick: () => {
             setBusy(true);
             onUndo()
               .catch((error: unknown) => {
@@ -43,14 +38,14 @@ export function ResolutionUndo({
                 setFailed(true);
               })
               .finally(() => setBusy(false));
-          }}
-        >
-          {t('resolution.written.undo')}
-        </button>
-        <button type="button" onClick={onDismiss}>
-          {t('resolution.written.dismiss')}
-        </button>
-      </footer>
-    </aside>
+          },
+        },
+        { label: t('resolution.written.dismiss'), onClick: onDismiss },
+      ]}
+    >
+      <p>
+        {t(failed ? `resolution.written.undoFailed.${kind}` : `resolution.written.text.${kind}`)}
+      </p>
+    </Notice>
   );
 }

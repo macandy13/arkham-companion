@@ -1,5 +1,6 @@
-import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useDismiss } from './useDismiss';
 import './paper_bubble.css';
 
 /**
@@ -10,9 +11,9 @@ export type BubbleKind = 'counter' | 'token';
 
 /**
  * A small sheet of paper over the element it is about (`anchor`), pointing at it, titled with what
- * it changes (`title`) over its controls (`children`). A press anywhere else, or Escape, closes it
- * (`onClose`), as does a scroll or a resize, which would move the anchor away from under it.
- * It goes to the page's body, so a card's clipped panels can't cut it, or into the open dialog the
+ * it changes (`title`) over its controls (`children`). A press anywhere else, or Escape wherever
+ * the focus is, closes it (`onClose`, `useDismiss`), as does a scroll or a resize, which would
+ * move the anchor away from under it. It goes to the page's body, so a card's clipped panels can't cut it, or into the open dialog the
  * anchor lies in, since a modal dialog makes the rest of the page inert; custom properties place
  * it by the anchor's place on the screen, kept on the screen, above the anchor where it fits.
  */
@@ -29,7 +30,10 @@ export function PaperBubble({
   onClose: () => void;
   children: ReactNode;
 }) {
-  const bubble = useRef<HTMLElement>(null);
+  const { ref: bubble } = useDismiss<HTMLElement>(true, onClose, {
+    besides: anchor,
+    escapeAnywhere: true,
+  });
   const heading = useId();
   // On every render, not only a new anchor: its contents can change its size (a count, a next step).
   useLayoutEffect(() => {
@@ -51,30 +55,15 @@ export function PaperBubble({
     element.toggleAttribute('data-below', below);
   });
   useEffect(() => {
-    const away = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!bubble.current?.contains(target) && !anchor.contains(target)) onClose();
-    };
-    // Caught first and kept from the dialog around it, so Escape closes the bubble alone.
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      event.stopPropagation();
-      onClose();
-    };
     // It stays where it was placed, so it closes once the anchor moves away under it.
     const moved = () => onClose();
-    document.addEventListener('pointerdown', away);
-    document.addEventListener('keydown', escape, true);
     document.addEventListener('scroll', moved, true);
     window.addEventListener('resize', moved);
     return () => {
-      document.removeEventListener('pointerdown', away);
-      document.removeEventListener('keydown', escape, true);
       document.removeEventListener('scroll', moved, true);
       window.removeEventListener('resize', moved);
     };
-  }, [anchor, onClose]);
+  }, [onClose]);
   return createPortal(
     <aside ref={bubble} aria-labelledby={heading} data-bubble={kind}>
       <h2 id={heading}>{title}</h2>
