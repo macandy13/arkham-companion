@@ -1233,7 +1233,7 @@ export const appTexts = {
   },
   resolution: {
     written: {
-      label: 'Ins Protokoll geschrieben',
+      label: 'Ins Logbuch geschrieben',
       text: {
         resolution: 'Die Auflösung steht im Kampagnenlogbuch.',
         interlude: 'Das Zwischenspiel steht im Kampagnenlogbuch.',
@@ -1241,8 +1241,8 @@ export const appTexts = {
       undo: 'Rückgängig',
       dismiss: 'OK',
       undoFailed: {
-        resolution: 'Die Auflösung ließ sich nicht aus dem Protokoll zurücknehmen.',
-        interlude: 'Das Zwischenspiel ließ sich nicht aus dem Protokoll zurücknehmen.',
+        resolution: 'Die Auflösung ließ sich nicht aus dem Logbuch zurücknehmen.',
+        interlude: 'Das Zwischenspiel ließ sich nicht aus dem Logbuch zurücknehmen.',
       },
     },
     over: 'Das Szenario ist vorbei',
@@ -1365,7 +1365,7 @@ export const appTexts = {
       investigators: '$t(terms.investigators)',
       summary: 'Zusammenfassung',
     },
-    investigatorLine: '{{name}} (Leben {{health}}, Verstand {{sanity}})',
+    investigatorLine: '{{name}} ($t(terms.health) {{health}}, $t(terms.sanity) {{sanity}})',
     loadingCatalog: 'Ermittler werden geladen…',
     catalogFailed:
       'Die Ermittler konnten nicht geladen werden. Prüfe die Verbindung und versuche es erneut.',
@@ -1432,7 +1432,7 @@ export const appTexts = {
     campaignKicker: 'Kampagne · {{difficulty}}',
     chapter: 'Kapitel {{n}}: {{scenario}}',
     setUp: 'Kapitel {{n}} aufbauen',
-    ending: 'Alle Szenarien gespielt; das Protokoll schreibt das Ende',
+    ending: 'Alle Szenarien gespielt; das Logbuch schreibt das Ende',
     tagline: 'führt das Szenario, während ihr die Karten spielt',
     start: 'Ein Spiel beginnen oder laden',
     newCampaign: 'Neue Kampagne',
@@ -1477,7 +1477,7 @@ export const appTexts = {
       'Das Spiel und sein Verlauf werden von diesem Gerät entfernt. Das kann nicht rückgängig gemacht werden.',
   },
   campaignList: {
-    readLog: 'Protokoll lesen',
+    readLog: 'Logbuch lesen',
     deleteWarning:
       'Das Kampagnenlogbuch und die Spiele seiner Szenarien werden von diesem Gerät entfernt. Das kann nicht rückgängig gemacht werden.',
     result: {
