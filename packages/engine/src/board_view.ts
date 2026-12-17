@@ -13,6 +13,7 @@ import {
 import {
   advanceActionOf,
   cardActionsOfferedTo,
+  groupCostLocation,
   printedActions,
   type OfferedCardAction,
   type PrintedActionView,
@@ -109,7 +110,7 @@ import {
 import { NAMED_AMOUNTS, TOKEN_KINDS } from './state';
 import {
   cluesHeldByGroup,
-  clueSpenders,
+  clueSpendersAt,
   defaultCluePayments,
   requireInvestigator,
 } from './investigators';
@@ -556,8 +557,8 @@ export interface AdvanceTarget {
 
 /**
  * How clues advance the current act, with the clues it needs for the starting player count:
- * the investigators spend the clues they hold (`spendClues`, its `advanceBySpendingClues`
- * action, which the turn's investigator takes), or it advances itself once enough clues lie on it
+ * the investigators (at one location, if it names one) spend the clues they hold (`spendClues`,
+ * its `advanceBySpendingClues` action, which the turn's investigator takes), or it advances itself once enough clues lie on it
  * (`cluesOnAct`, an objective like Disrupting the Ritual's, `whenTokensOnSelf`), or the
  * investigators (at one location, if it names one) may spend them when the round ends
  * (`spendCluesAtRoundEnd`, The Barrier's `advanceBySpendingCluesAtRoundEnd`, which asks then):
@@ -580,7 +581,11 @@ export type ActAdvance =
  */
 export interface DecisionView extends ChoiceView {
   kind: Decision['kind'];
-  /** The printed name of the card the decision is about (`Decision.subject`). */
+  /**
+   * The printed name of the card the decision is about (`Decision.subject`), else of the encounter
+   * card whose revelation asks it, the same card as `card`: a question a revelation asks ("which
+   * skill do you test?") names the card that asks it.
+   */
   about?: CardName;
   /**
    * The card the dialog shows beside its question: the card the decision is about, else the
@@ -943,12 +948,21 @@ export class BoardView {
    * Who may pay a group clue cost of `required` that `first` takes the action for (the act's
    * advance, a `CardActionView.groupClues` cost): the active investigators no card forbids to spend
    * clues, in seat order, each with the clues they hold and what the engine's split has them pay
-   * when the players name no payers (`first` all they can, then the others). The players change
-   * the split and send it as `UseCardAction.spend`.
+   * when the players name no payers (`first` all they can, then the others). With `payingFor`, the
+   * card whose cost it is, only those at the location its group cost names (`ActionCost`'s `at`,
+   * Mysterious Gateway's Guest Hall). The players change the split and send it as
+   * `UseCardAction.spend`.
    */
-  cluePayers(first: InvestigatorId, required: number): readonly CluePayerView[] {
-    const split = defaultCluePayments(this.ctx, this.state, first, required);
-    return clueSpenders(this.ctx, this.state).map((inv) => {
+  cluePayers(
+    first: InvestigatorId,
+    required: number,
+    payingFor?: InstanceId,
+  ): readonly CluePayerView[] {
+    const at =
+      payingFor === undefined ? undefined : groupCostLocation(this.ctx, this.state, payingFor);
+    const among = clueSpendersAt(this.ctx, this.state, at);
+    const split = defaultCluePayments(this.ctx, this.state, first, required, among);
+    return among.map((inv) => {
       const { name, image } = investigatorView(this.ctx, this.state, inv);
       const pays = split.find(({ investigatorId }) => investigatorId === inv.id)?.amount ?? 0;
       const clues = heldTokens(inv, 'clue');
@@ -1911,16 +1925,20 @@ function actAdvance(
         threshold,
       };
     case 'spendClues':
-      return { kind: 'spendClues', held: cluesHeldByGroup(ctx, state), threshold };
+      return {
+        kind: 'spendClues',
+        held: cluesHeldForObjective(ctx, state, advance.location),
+        threshold,
+      };
     default:
       return assertNever(advance);
   }
 }
 
 function decisionView(ctx: EngineContext, state: GameState, decision: Decision): DecisionView {
-  const about = nameOfId(ctx, state, decision.subject);
   const [resolving] = cardsInZone(state, resolvingZone);
   const cardId = decision.subject ?? resolving;
+  const about = nameOfId(ctx, state, cardId);
   const card =
     cardId === undefined ? undefined : cardFaceOf(ctx, state, requireCard(state.cards, cardId));
   const waiting = waitingCards(ctx, state, decision);

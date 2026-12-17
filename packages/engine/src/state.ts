@@ -599,7 +599,7 @@ type Answerable<C> = C extends Command ? { [K in keyof C]: AnswerableField<C[K]>
 
 /**
  * A command's field with its counts answerable, also those of the skill test it asks for. A field
- * that may be a number among other shapes counts too (`DamageEnemy.amount`, a `TokenAmount`).
+ * that may be a number among other shapes counts too (`MoveTokens.amount`, a `TokenAmount`).
  */
 type AnswerableField<V> =
   number extends Exclude<V, undefined>

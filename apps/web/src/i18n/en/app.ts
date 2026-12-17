@@ -347,7 +347,7 @@ export const appTexts = {
   },
   encounter: {
     drawFor: 'Draw for {{name}}',
-    drawnFor: '{{card}}, drawn for {{name}}',
+    drawnFor: 'Drawn for {{name}}',
     keywords: 'Keywords',
     drawnLabel: 'Encounter cards drawn',
     move: {
@@ -422,7 +422,8 @@ export const appTexts = {
   },
   changes: {
     label: 'What the game did',
-    correct: 'Not right? Undo the step, or adjust it by hand.',
+    correct: 'Not right? Undo, or adjust it by hand.',
+    closesItself: 'Close by itself',
   },
   skipped: {
     label: 'Do this by hand',
@@ -705,8 +706,6 @@ export const appTexts = {
     damage: 'Deal 1 damage',
     heal: 'Heal 1 damage',
     disengage: 'Disengage',
-    exhaust: '$t(terms.exhaust)',
-    ready: 'Ready',
     evadedBy: 'Evaded by {{name}}',
     swapWith: 'Swap places with {{name}}',
     engages: 'Engages {{name}}',
@@ -717,8 +716,6 @@ export const appTexts = {
       engage: 'Engage',
       damage: '$t(terms.damage)',
       disengage: 'Disengage',
-      exhaust: '$t(terms.exhaust)',
-      ready: 'Ready',
       evaded: 'Evaded',
       swap: 'Swap',
       defeat: '$t(terms.defeat)',

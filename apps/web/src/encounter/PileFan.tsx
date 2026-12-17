@@ -10,8 +10,9 @@ const FANNED_CARDS = 3;
  * pile on the table, with `value` on a disc: the encounter discard pile at the deck's lower right
  * corner and the set-aside cards at the scenario card's (their card counts), or the victory display
  * in its own slot (the victory points earned, which cleared locations add to even while it is
- * empty). Without cards, it is only the dashed outline of a card. A
- * tap opens the encounter dialog on it (`onOpen`).
+ * empty). Without cards, it is only the dashed outline of a card, and opens nothing, as a dialog
+ * would only say it is empty. A tap on a pile with cards opens the encounter dialog on it
+ * (`onOpen`).
  */
 export function PileFan({
   pile,
@@ -28,7 +29,13 @@ export function PileFan({
 }) {
   const fanned = cards.slice(0, FANNED_CARDS).reverse();
   return (
-    <button type="button" aria-label={label} data-pile={pile} onClick={onOpen}>
+    <button
+      type="button"
+      aria-label={label}
+      data-pile={pile}
+      disabled={cards.length === 0}
+      onClick={onOpen}
+    >
       {fanned.length > 0 && (
         <ul>
           {fanned.map((card) => (

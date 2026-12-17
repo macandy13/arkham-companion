@@ -147,6 +147,7 @@ import {
 } from '../test/utils';
 import { cardsInZone } from './lookup';
 import { heldTokens } from './tokens';
+import { dealDamageTo } from './abilities/dsl';
 
 const hall = instanceId('hall');
 const cellar = instanceId('cellar');
@@ -267,12 +268,13 @@ describe('trigger bus', () => {
       .withConnection(hall, cellar)
       .withInvestigator(alice, { locationId: hall });
 
-    it('runs the abilities of a card turned face up', () => {
+    it('runs the abilities of a card turned face up by a card effect, naming no investigator', () => {
       const { context, state: started } = revealTable.start();
 
       const { state } = execute(context, started, { type: 'RevealLocation', locationId: cellar });
 
       expect(state.cards[instanceId('dooming_agenda')]?.tokens.doom).toBe(1);
+      expect(tokensOf(state, alice).horror).toBe(0);
     });
 
     it('places doom on the card itself when the ability names it', () => {
@@ -290,7 +292,7 @@ describe('trigger bus', () => {
       expect(state.cards[instanceId('second_agenda')]?.tokens.doom).toBeUndefined();
     });
 
-    it('resolves them within the move that revealed the location, naming no investigator', () => {
+    it('resolves them within the move that revealed the location, naming the investigator who entered', () => {
       const { context, state: started } = revealTable.start();
 
       const { state } = execute(context, started, {
@@ -300,7 +302,7 @@ describe('trigger bus', () => {
       });
 
       expect(state.cards[instanceId('dooming_agenda')]?.tokens.doom).toBe(1);
-      expect(tokensOf(state, alice).horror).toBe(0);
+      expect(tokensOf(state, alice).horror).toBe(1);
       expect(checkInvariants(state)).toEqual([]);
     });
 
@@ -1176,7 +1178,7 @@ describe('trigger bus', () => {
       {
         name: 'engaged with alice, by damage',
         zone: engagedWith(alice),
-        command: { type: 'DamageEnemy', enemyId: wailingSpawn, amount: 1 },
+        command: dealDamageTo(wailingSpawn, 1),
       },
     ])(
       'deals 1 horror to each investigator in the hall when it is defeated $name',

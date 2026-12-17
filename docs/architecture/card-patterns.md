@@ -26,6 +26,7 @@ A buff or nerf of a number is a `CardStats.modifiers` entry, named by the value 
 - Obscuring Fog, "Attached location gets +2 shroud": `modifiers: [{ value: 'shroud', of: 'host', by: 2 }]`.
 - "Each enemy at this location gets +1 fight": `modifiers: [{ value: 'fight', of: 'enemiesHere', by: 1 }]`.
 - Whippoorwill, "Each investigator at Whippoorwill's location gets -1 to each skill": `modifiers: SKILL_NAMES.map((skill) => ({ value: skill, of: 'investigatorsHere', by: -1 }))`.
+- The Arkham Woods' Old House, "This location is investigated using [willpower] instead of the skill indicated by the investigation attempt": no modifier, as it changes a skill and not a number, but `investigatedWith: 'willpower'` on the location; `Investigate` tests that skill once the location is revealed (`investigationSkill`).
 - Frozen in Fear, "The first move, fight, or evade action you perform each round costs 1 additional action":
   `modifiers: [{ value: 'actionCost', of: 'threatArea', actions: ['move', 'fight', 'evade'], limit: { per: 'round' }, by: 1 }]`.
 - Waterfront District, "As an additional cost to investigate Waterfront District, you must spend 1 action": `modifiers: [{ value: 'actionCost', of: 'self', actions: ['investigate'], by: 1 }]`;

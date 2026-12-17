@@ -120,7 +120,8 @@
   justify-content: start;
 }
 
-#investigator-picker input,
+/* Its other fields; the search box is the one search field (base.css). */
+#investigator-picker input:not([type='search']),
 #investigator-picker select {
   min-height: var(--button-compact);
   box-sizing: border-box;

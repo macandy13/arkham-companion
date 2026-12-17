@@ -5,8 +5,9 @@ import type { CardDef } from '@arkham/carddata';
 import { CACHE_DIR } from '@arkham/carddata/src/fetch';
 import type { CardStats, ScaledValue } from '@arkham/engine';
 import { describe, expect, it } from 'vitest';
-import { coreSetPlayerCardDefs } from './player_cards';
+import { coreSet2026PlayerCardDefs, coreSetPlayerCardDefs } from './player_cards';
 import { queenOfAshCardDefs } from './queen_of_ash/cards';
+import { returnToTheGatheringCardDefs } from './return_to_the_gathering/cards';
 import { smokeAndMirrorsCardDefs } from './smoke_and_mirrors/cards';
 import { spreadingFlamesCardDefs } from './spreading_flames/cards';
 import { theDevourerBelowCardDefs } from './the_devourer_below/cards';
@@ -139,7 +140,7 @@ function arkhamDbStats(def: CardDef): PrintedStats {
 }
 
 /** The ArkhamDB packs whose hand-entered cards this check holds to the fetched ones. */
-type CheckedPack = 'core' | 'core_2026';
+type CheckedPack = 'core' | 'rtnotz' | 'core_2026';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -177,9 +178,19 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     ],
   },
   {
+    campaign: 'Return to the Night of the Zealot',
+    pack: 'rtnotz',
+    cards: returnToTheGatheringCardDefs,
+  },
+  {
     campaign: 'Brethren of Ash',
     pack: 'core_2026',
-    cards: [...spreadingFlamesCardDefs, ...smokeAndMirrorsCardDefs, ...queenOfAshCardDefs],
+    cards: [
+      ...spreadingFlamesCardDefs,
+      ...smokeAndMirrorsCardDefs,
+      ...queenOfAshCardDefs,
+      ...coreSet2026PlayerCardDefs,
+    ],
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);

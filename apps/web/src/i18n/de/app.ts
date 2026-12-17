@@ -350,7 +350,7 @@ export const appTexts = {
   },
   encounter: {
     drawFor: 'Für {{name}} ziehen',
-    drawnFor: '{{card}}, gezogen für {{name}}',
+    drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
     drawnLabel: 'Gezogene Begegnungskarten',
     move: {
@@ -425,7 +425,8 @@ export const appTexts = {
   },
   changes: {
     label: 'Was das Spiel getan hat',
-    correct: 'Stimmt nicht? Schritt zurücknehmen oder von Hand korrigieren.',
+    correct: 'Stimmt nicht? Zurücknehmen oder von Hand korrigieren.',
+    closesItself: 'Von selbst schließen',
   },
   skipped: {
     label: 'Von Hand erledigen',
@@ -716,8 +717,6 @@ export const appTexts = {
     damage: '1 Schaden zufügen',
     heal: '1 Schaden heilen',
     disengage: 'Aus dem Kampf lösen',
-    exhaust: '$t(terms.exhaust)',
-    ready: 'Spielbereit machen',
     evadedBy: '{{name}} entkommt',
     swapWith: 'Plätze tauschen mit {{name}}',
     engages: 'Verwickelt {{name}} in einen Kampf',
@@ -728,8 +727,6 @@ export const appTexts = {
       engage: 'Verwickeln',
       damage: '$t(terms.damage)',
       disengage: 'Lösen',
-      exhaust: '$t(terms.exhaust)',
-      ready: 'Bereit',
       evaded: 'Abgehängt',
       swap: 'Tauschen',
       defeat: '$t(terms.defeat)',
