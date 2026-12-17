@@ -7,6 +7,7 @@ import {
   blankLocation,
   blankTreachery,
   effectiveValue,
+  encounterDiscard,
   engagedWith,
   instanceId,
   investigatorId,
@@ -21,6 +22,11 @@ import {
   boardView,
   enemyAttackList,
   type Command,
+  perInvestigator,
+  self,
+  statOf,
+  tokensOn,
+  you,
 } from './index';
 import { requireInvestigator } from './investigators';
 import { requireCard } from './lookup';
@@ -174,7 +180,11 @@ describe('modifiersOn', () => {
     });
 
     expect(active).toEqual([
-      { source: requireCard(state.cards, fog), modifier: { value: 'shroud', of: 'host', by: 2 } },
+      {
+        source: requireCard(state.cards, fog),
+        modifier: { value: 'shroud', of: 'host', by: 2 },
+        by: 2,
+      },
     ]);
   });
 
@@ -185,6 +195,7 @@ describe('modifiersOn', () => {
       {
         source: requireCard(state.cards, heavy),
         modifier: { value: 'actionCost', of: 'threatArea', actions: ['move'], by: 1 },
+        by: 1,
       },
     ]);
     expect(
@@ -496,4 +507,143 @@ describe('health and sanity modifiers on an investigator', () => {
       expect(investigatorOf(moved, alice)).toMatchObject(expected);
     },
   );
+});
+
+describe('modifier amounts per investigator and for each point of a quantity', () => {
+  const bob = investigatorId('bob');
+  const idol = instanceId('idol');
+  /** A ghoul with fight 3 in the study, where alice and bob are. */
+  const ghoulInStudy = newGame()
+    .withLocation(study, blankLocation('study'), { revealed: true })
+    .withInvestigator(alice, { locationId: study })
+    .withInvestigator(bob, { locationId: study })
+    .withCard(ghoul, ghoulCard, atLocation(study));
+
+  it('gives the ghoul +1 fight per investigator: 3 + 2 for alice and bob', () => {
+    const { context, state } = ghoulInStudy
+      .withCard(
+        idol,
+        blankTreachery('idol', {
+          modifiers: [{ value: 'fight', of: 'host', by: perInvestigator(1) }],
+        }),
+        attachedTo(ghoul),
+      )
+      .start();
+
+    expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'fight')).toBe(5);
+  });
+
+  it.each([
+    { doom: 0, fight: 3 },
+    { doom: 2, fight: 5 },
+  ])(
+    'gives the ghoul +1 fight for each doom on the idol: $doom doom, fight $fight',
+    ({ doom, fight }) => {
+      const { context, state } = ghoulInStudy
+        .withCard(
+          idol,
+          blankTreachery('idol', {
+            modifiers: [
+              { value: 'fight', of: 'host', by: { per: tokensOn(self(), 'doom'), by: 1 } },
+            ],
+          }),
+          attachedTo(ghoul),
+          { tokens: { doom } },
+        )
+        .start();
+
+      expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'fight')).toBe(fight);
+    },
+  );
+
+  it('gives alice -1 willpower for each clue she has, read by the treachery in her threat area', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study, clues: 2 })
+      .withCard(
+        idol,
+        blankTreachery('idol', {
+          modifiers: [
+            { value: 'willpower', of: 'threatArea', by: { per: statOf(you(), 'clues'), by: -1 } },
+          ],
+        }),
+        threatAreaOf(alice),
+      )
+      .start();
+
+    expect(skillValues(context, state, requireInvestigator(state, alice)).willpower).toBe(1);
+  });
+
+  it('counts alice’s clues for a ghoul engaged with her: -1 willpower for each clue you have', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study, clues: 2 })
+      .withCard(
+        ghoul,
+        blankEnemy('ghoul', {
+          modifiers: [
+            { value: 'willpower', of: 'threatArea', by: { per: statOf(you(), 'clues'), by: -1 } },
+          ],
+        }),
+        engagedWith(alice),
+      )
+      .start();
+
+    expect(skillValues(context, state, requireInvestigator(state, alice)).willpower).toBe(1);
+  });
+});
+
+describe('an enemy whose health drops to its damage', () => {
+  const curse = instanceId('curse');
+  /** A ghoul with health 3. */
+  const frailGhoul = blankEnemy('ghoul', { health: { fixed: 3, perInvestigator: 0 } });
+
+  it.each([
+    { damage: 2, defeated: true },
+    { damage: 1, defeated: false },
+  ])(
+    'defeats the ghoul (health 3) with $damage damage as a -1 health curse attaches to it: $defeated',
+    ({ damage, defeated }) => {
+      const { context, state } = newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(ghoul, frailGhoul, atLocation(study), { tokens: { damage } })
+        .withCard(
+          curse,
+          blankTreachery('curse', { modifiers: [{ value: 'health', of: 'host', by: -1 }] }),
+          setAside,
+        )
+        .start();
+      const attached = stateAfter(context, state, {
+        type: 'MoveCard',
+        cardId: curse,
+        to: attachedTo(ghoul),
+      });
+
+      expect(boardView(context, attached).enemies.some(({ name }) => name === 'ghoul')).toBe(
+        !defeated,
+      );
+    },
+  );
+
+  it('defeats the ghoul (health 3) with 4 damage as the +2 health strength on it is discarded', () => {
+    const strength = instanceId('strength');
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .withCard(ghoul, frailGhoul, atLocation(study), { tokens: { damage: 4 } })
+      .withCard(
+        strength,
+        blankTreachery('strength', { modifiers: [{ value: 'health', of: 'host', by: 2 }] }),
+        attachedTo(ghoul),
+      )
+      .start();
+    const discarded = stateAfter(context, state, {
+      type: 'MoveCard',
+      cardId: strength,
+      to: encounterDiscard,
+    });
+
+    expect(boardView(context, discarded).enemies.some(({ name }) => name === 'ghoul')).toBe(false);
+  });
 });
