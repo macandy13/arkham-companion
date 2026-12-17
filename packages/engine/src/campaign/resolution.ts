@@ -77,7 +77,7 @@ export function proposeResolution(
     ...storyRecordedInGame(game),
     ...changes,
     ...(game.campaign ? chaosBagCommands(game.campaign.chaosBag, game.chaosBagChanges) : []),
-    ...game.investigators.flatMap(defeatTrauma),
+    ...game.investigators.flatMap(defeatConsequences),
   ]);
 }
 
@@ -240,11 +240,11 @@ function chaosBagCommands(
   });
 }
 
-function defeatTrauma(investigator: Investigator): ProposedChange[] {
+function defeatConsequences(investigator: Investigator): ProposedChange[] {
   const { defeat } = investigator;
   if (investigator.status === 'defeated' && defeat?.cause === 'cardEffect' && defeat.killed)
     return [command({ type: 'MarkKilled', code: investigator.code })];
-  const kinds = defeatTraumaKinds(investigator);
+  const kinds = defeatConsequencesKinds(investigator);
   const options = kinds.map((kind): CampaignCommand => ({
     type: 'AddTrauma',
     code: investigator.code,
@@ -256,7 +256,7 @@ function defeatTrauma(investigator: Investigator): ProposedChange[] {
 }
 
 /** The trauma kinds a defeat may cost; the player picks one when there are several. */
-function defeatTraumaKinds(investigator: Investigator): TraumaKind[] {
+function defeatConsequencesKinds(investigator: Investigator): TraumaKind[] {
   const { defeat } = investigator;
   if (investigator.status !== 'defeated' || defeat === undefined) return [];
   switch (defeat.cause) {
