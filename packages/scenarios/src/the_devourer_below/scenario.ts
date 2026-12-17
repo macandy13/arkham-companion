@@ -17,7 +17,13 @@ import {
   eachEnemy,
   type CountedToken,
 } from '@arkham/engine';
-import { asRevealed, referenceCard, revealAnother } from '../reference_card';
+import {
+  asRevealed,
+  ifYouFailAfterTheTest,
+  referenceCard,
+  revealAnother,
+  searchAndDrawA,
+} from '../reference_card';
 import { GATHERING_CODES, GATHERING_SETS } from '../the_gathering/cards';
 import { theGathering } from '../the_gathering/scenario';
 import {
@@ -152,7 +158,7 @@ export const theDevourerBelow: ScenarioDefinition = {
       elderThing: { value: -5, revealsAnother: revealAnother(anAncientOneInPlay) },
     },
     hardExpert: {
-      skull: -3,
+      skull: { value: -3, effects: [ifYouFailAfterTheTest(...searchAndDrawA(trait('Monster')))] },
       cultist: { value: -4, effects: [asRevealed([placeDoomOn(nearestEnemy(), 2)])] },
       tablet: {
         value: -5,

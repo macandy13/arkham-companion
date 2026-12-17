@@ -20,7 +20,7 @@ import type { Decision, GameState, SkillTestOutcome } from './state';
  * `revealed` ones before the abilities that wait for the test's outcome, as the chaos symbol
  * effects are applied before the result is determined (Rules Reference, Appendix I, ST.4), and
  * the `failed` ones ("If you fail, …") after those abilities, with the test's results (ST.7), as
- * they depend on the outcome. Each is the test's: the window names the tested card, the tester
+ * they depend on the outcome, and the `afterFailedTest` ones once the test has ended (ST.8). Each is the test's: the window names the tested card, the tester
  * ("you") and their location ("your location"). Nothing for an answer that is not to one
  * investigator's test, or that lists no revealed tokens.
  */
@@ -80,7 +80,7 @@ function applies(
   outcome: SkillTestOutcome,
   opened: OpenedWindow,
 ): boolean {
-  if (effect.timing === 'failed' && outcome !== 'fail') return false;
+  if (effect.timing !== 'revealed' && outcome !== 'fail') return false;
   return effect.condition === undefined || conditionHolds(ctx, state, effect.condition, opened);
 }
 

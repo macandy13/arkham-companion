@@ -12,7 +12,14 @@ import {
   type CountedToken,
   type ScenarioDefinition,
 } from '@arkham/engine';
-import { asRevealed, ifYouFail, referenceCard, revealAnother } from '../reference_card';
+import {
+  asRevealed,
+  ifYouFail,
+  ifYouFailAfterTheTest,
+  referenceCard,
+  revealAnother,
+  searchAndDrawA,
+} from '../reference_card';
 import { GATHERING_CODES, GATHERING_SETS } from './cards';
 import { theGatheringResolutions } from './resolutions';
 
@@ -78,7 +85,7 @@ export const theGathering: ScenarioDefinition = {
       tablet: { value: -2, effects: [asRevealed([takeDamage(1)], aGhoulAtYourLocation)] },
     },
     hardExpert: {
-      skull: -2,
+      skull: { value: -2, effects: [ifYouFailAfterTheTest(...searchAndDrawA(trait('Ghoul')))] },
       cultist: {
         value: null,
         effects: [ifYouFail(takeHorror(2))],

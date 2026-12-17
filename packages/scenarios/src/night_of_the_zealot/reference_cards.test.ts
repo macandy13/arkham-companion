@@ -5,6 +5,7 @@ import {
   blankLocation,
   blankTreachery,
   boardView,
+  engagedWith,
   instanceId,
   investigatorId,
   newGame,
@@ -16,7 +17,7 @@ import {
   type ScenarioReference,
   type SkillTestOutcome,
 } from '@arkham/engine';
-import { afterAnsweredTest, investigatorOf } from '@arkham/engine/test/utils';
+import { afterAnsweredTest, codesIn, investigatorOf } from '@arkham/engine/test/utils';
 import { theDevourerBelow, theGathering, theMidnightMasks } from '../index';
 
 const study = instanceId('study');
@@ -105,6 +106,23 @@ describe('The Gathering reference card', () => {
       const { context, state } = aliceTesting(theGathering.reference, difficulty).start();
 
       expect(boardView(context, state).revealingTokens(alice)).toEqual(revealing);
+    },
+  );
+
+  it.each([
+    { outcome: 'fail' as const, ghoul: engagedWith(alice), deck: ['plain'] },
+    { outcome: 'pass' as const, ghoul: { kind: 'encounterDeck' }, deck: ['plain', 'ghoul'] },
+  ])(
+    'engages alice with the Ghoul from under the encounter deck for the skull on hard when she answers $outcome',
+    ({ outcome, ghoul, deck }) => {
+      const table = aliceTesting(theGathering.reference, 'hard')
+        .withCard(instanceId('plain'), blankTreachery('plain'), { kind: 'encounterDeck' })
+        .withCard(instanceId('ghoul'), ghoulCard, { kind: 'encounterDeck' });
+
+      const state = afterTest(table, outcome, ['skull']);
+
+      expect(state.cards[instanceId('ghoul')]?.zone).toEqual(ghoul);
+      expect(codesIn(state, { kind: 'encounterDeck' })).toEqual(deck);
     },
   );
 });
@@ -223,4 +241,16 @@ describe('The Devourer Below reference card', () => {
       expect(boardView(context, state).revealingTokens(alice)).toEqual(revealing);
     },
   );
+
+  it('engages alice with a Monster from the encounter discard pile for the skull on hard when she fails', () => {
+    const table = aliceTesting(theDevourerBelow.reference, 'hard').withCard(
+      instanceId('monster'),
+      monsterCard,
+      { kind: 'encounterDiscard' },
+    );
+
+    const state = afterTest(table, 'fail', ['skull']);
+
+    expect(state.cards[instanceId('monster')]?.zone).toEqual(engagedWith(alice));
+  });
 });
