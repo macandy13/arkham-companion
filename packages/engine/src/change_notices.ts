@@ -30,19 +30,36 @@ export interface ChangeNotice {
  * events in between (a phase step done, a decision asked) don't split a group.
  */
 export function changeNotices({ events, causes }: CausedEvents): ChangeNotice[] {
-  const notices: ChangeNotice[] = [];
+  return groupNotices(events, causes, noticeKindOf, sameCause);
+}
+
+/**
+ * The events the players didn't cause themselves, grouped into notices while their kind
+ * (`kindOf`) and cause (`sameCause`) stay the same; an event of no kind is left out. Shared by
+ * the game's `changeNotices` and the campaign's `campaignNotices`.
+ */
+export function groupNotices<E, C extends { readonly kind: string }, K>(
+  events: readonly E[],
+  causes: readonly (C | undefined)[],
+  kindOf: (event: E) => K | undefined,
+  sameCause: (a: Exclude<C, { kind: 'player' }>, b: Exclude<C, { kind: 'player' }>) => boolean,
+): { kind: K; cause: Exclude<C, { kind: 'player' }>; events: E[] }[] {
+  const notices: { kind: K; cause: Exclude<C, { kind: 'player' }>; events: E[] }[] = [];
   events.forEach((event, index) => {
     const cause = causes[index];
-    const kind = noticeKindOf(event);
-    if (cause === undefined || cause.kind === 'player' || kind === undefined) return;
+    const kind = kindOf(event);
+    if (cause === undefined || !byTheGame(cause) || kind === undefined) return;
     const last = notices.at(-1);
-    if (last && last.kind === kind && sameCause(last.cause, cause)) {
-      notices[notices.length - 1] = { ...last, events: [...last.events, event] };
-    } else {
-      notices.push({ kind, cause, events: [event] });
-    }
+    if (last && last.kind === kind && sameCause(last.cause, cause)) last.events.push(event);
+    else notices.push({ kind, cause, events: [event] });
   });
   return notices;
+}
+
+function byTheGame<C extends { readonly kind: string }>(
+  cause: C,
+): cause is Exclude<C, { kind: 'player' }> {
+  return cause.kind !== 'player';
 }
 
 function sameCause(a: ChangeNotice['cause'], b: ChangeNotice['cause']): boolean {
@@ -66,6 +83,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'ModifierAdded':
       return 'cardId' in event.modifier ? 'board' : 'investigator';
     case 'TokensChanged':
+      return 'cardId' in event ? 'tokens' : 'investigator';
     case 'CluesDiscovered':
       return 'tokens';
     case 'ChaosBagChanged':
@@ -91,7 +109,6 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'CampaignStoryRecorded':
       return 'board';
     case 'InvestigatorMoved':
-    case 'InvestigatorChanged':
     case 'InvestigatorDefeated':
     case 'InvestigatorResigned':
     case 'LeadInvestigatorChanged':

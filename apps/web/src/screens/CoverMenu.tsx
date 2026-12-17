@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Menu } from './Menu';
 
 /** The line icons a cover's menu entries take (base.css draws each). */
 type CoverActionIcon = 'campaign-log' | 'rename' | 'duplicate' | 'export' | 'delete';
@@ -16,7 +16,7 @@ export interface CoverAction {
 /**
  * A cover's ⋮ menu at the end of its foot (MD.3b): a round icon button that opens its actions
  * under it, drawn by base.css's menu rule, each with its line icon and Delete in red. Choosing an
- * action closes it again.
+ * action closes it again, as do a press elsewhere and Escape (`Menu`).
  */
 export function CoverMenu({
   title,
@@ -27,17 +27,9 @@ export function CoverMenu({
   readonly actions: readonly CoverAction[];
 }) {
   const { t } = useTranslation();
-  const [expanded, setExpanded] = useState(false);
   return (
-    <div>
-      <button
-        type="button"
-        data-icon="more"
-        aria-label={t('home.more', { title })}
-        aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
-      />
-      {expanded && (
+    <Menu icon="more" label={t('home.more', { title })}>
+      {(close) => (
         <ul>
           {actions.map(({ label, icon, danger, onSelect }) => (
             <li key={label}>
@@ -46,7 +38,7 @@ export function CoverMenu({
                 data-icon={icon}
                 data-danger={danger}
                 onClick={() => {
-                  setExpanded(false);
+                  close();
                   onSelect();
                 }}
               >
@@ -56,6 +48,6 @@ export function CoverMenu({
           ))}
         </ul>
       )}
-    </div>
+    </Menu>
   );
 }

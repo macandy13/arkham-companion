@@ -8,6 +8,8 @@
  * §3), and changes to the automation itself. Everything else passes on the session's verdict,
  * with the rules checker standing in for the owner on rule code.
  */
+// A path, not a package: gate.yml runs the CLI with plain node, without an install.
+import { latestOwnerReview, type ReviewState } from '../../pr_facts/src/owner_review.ts';
 import { parseVerdict, type MergeVerdict } from './verdict.ts';
 
 type Brand<T, B extends string> = T & { readonly __brand: B };
@@ -44,7 +46,7 @@ export interface PullRequestReview {
   readonly author: GitHubLogin;
   /** The commit the review was given on; an approval passes only that commit. */
   readonly commit: CommitSha;
-  readonly state: 'APPROVED' | 'CHANGES_REQUESTED' | 'COMMENTED' | 'DISMISSED' | 'PENDING';
+  readonly state: ReviewState;
 }
 
 /** One conversation comment; the gate looks for a `merge-verdict` block in it. */
@@ -84,6 +86,8 @@ const OWNER_PATHS: readonly { readonly prefix: string; readonly what: string }[]
   { prefix: 'apps/web/e2e/__screenshots__/', what: 'changes a screenshot golden' },
   { prefix: '.github/', what: 'changes the GitHub automation' },
   { prefix: 'packages/merge_gate/', what: 'changes the merge gate' },
+  // The gate reads the owner's reviews through this file, so it is part of the gate too.
+  { prefix: 'packages/pr_facts/src/owner_review.ts', what: 'changes the merge gate' },
   { prefix: '.claude/', what: 'changes the Claude Code setup' },
   { prefix: 'CLAUDE.md', what: 'changes the session instructions' },
   { prefix: 'REVIEW.md', what: 'changes the review rules' },
@@ -191,23 +195,6 @@ const VERSION_LINE = /^[+-]\s*"version": "[^"]*",?$/;
 function changesOnlyVersion(patch: string): boolean {
   const changed = patch.split('\n').filter((line) => line.startsWith('+') || line.startsWith('-'));
   return changed.length > 0 && changed.every((line) => VERSION_LINE.test(line));
-}
-
-// GitHub lists every review ever submitted; only the owner's last approving or rejecting one says
-// where they stand, as a later comment-only review doesn't withdraw an approval.
-function latestOwnerReview(
-  reviews: readonly PullRequestReview[],
-  owner: GitHubLogin,
-): PullRequestReview | undefined {
-  return reviews
-    .filter(
-      (review) =>
-        review.author === owner &&
-        (review.state === 'APPROVED' ||
-          review.state === 'CHANGES_REQUESTED' ||
-          review.state === 'DISMISSED'),
-    )
-    .at(-1);
 }
 
 function latestVerdict(

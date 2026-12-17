@@ -1,10 +1,12 @@
+// A path, not a package: digest.yml runs the CLI with plain node, without an install.
+import { ownerApprovedHead, type SubmittedReview } from '../../pr_facts/src/owner_review.ts';
 import { escapeHtml } from './highlight.ts';
 import { PAGE_CSS } from './page_assets.ts';
 import { inline, splitTitle } from './tour_input.ts';
 import { parseTour } from './tour.ts';
 
 /**
- * The daily digest (MA.6): one page listing the PRs that merged without the owner's approval,
+ * The "Merged without you" page (MA.6, once called the daily digest): one page listing the PRs that merged without the owner's approval,
  * so the owner keeps oversight of what the merge gate let through without a review queue.
  * `digest.yml` collects a day's merged PRs through the API, `digest_cli.ts` turns them into
  * the page with `renderDigest`, and the workflow publishes it on gh-pages next to the tours.
@@ -18,36 +20,22 @@ export interface MergedPr {
   readonly body: string;
   /** The PR's last head commit, the one the owner would have had to approve. */
   readonly headSha: string;
-  readonly reviews: readonly PrReview[];
+  readonly reviews: readonly SubmittedReview[];
   /** The `gate` commit status on the head (`gate.yml`), absent when the gate never ran on it. */
   readonly gate?: { readonly state: string; readonly description: string };
   /** The changed files, with the diff GitHub returns for each (missing for binary or huge ones). */
   readonly files: readonly { readonly filename: string; readonly patch?: string }[];
 }
 
-/** One review on a PR: who, `APPROVED` / `CHANGES_REQUESTED` / `COMMENTED`, and on which commit. */
-interface PrReview {
-  readonly author: string;
-  readonly state: string;
-  readonly commit: string;
-}
-
 /**
  * The PRs whose owner's last approving or rejecting review isn't an approval of the head: those
  * the gate passed on the session's verdict. This is the gate's own reading (`latestOwnerReview`
- * in `packages/merge_gate/src/gate.ts`): a later comment doesn't withdraw an approval, a request
+ * in `packages/pr_facts/src/owner_review.ts`): a later comment doesn't withdraw an approval, a request
  * for changes or a dismissal does, and an approval of an earlier commit doesn't count.
  */
 export function mergedWithoutOwner(prs: readonly MergedPr[], owner: string): MergedPr[] {
-  return prs.filter((pr) => {
-    const latest = pr.reviews
-      .filter((review) => review.author === owner && DECIDING_STATES.includes(review.state))
-      .at(-1);
-    return !(latest?.state === 'APPROVED' && latest.commit === pr.headSha);
-  });
+  return prs.filter((pr) => !ownerApprovedHead(pr.reviews, owner, pr.headSha));
 }
-
-const DECIDING_STATES = ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'];
 
 const RULES_PAGE = /^docs\/rules\/.+\.md$/;
 const ADDED_LIST_ITEM = /^\+\s*- (.+)$/;
@@ -87,7 +75,7 @@ export function renderDigest({ repo, date, prs }: DigestInput): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Digest ${escapeHtml(date)}</title>
+<title>Merged without you ${escapeHtml(date)}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
 <style>${PAGE_CSS}</style>
 </head>

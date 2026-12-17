@@ -72,13 +72,13 @@ const table = newGame()
   .withLocation(study, blankLocation('study'))
   .withInvestigator(alice, {
     locationId: study,
-    health: { max: 8, damage: 0 },
-    sanity: { max: 6, horror: 0 },
+    health: 8,
+    sanity: 6,
   })
   .withInvestigator(bob, {
     locationId: study,
-    health: { max: 8, damage: 0 },
-    sanity: { max: 6, horror: 0 },
+    health: 8,
+    sanity: 6,
   });
 
 describe('proposeResolution', () => {

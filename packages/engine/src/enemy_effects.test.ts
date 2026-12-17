@@ -3,8 +3,10 @@ import {
   afterEntering,
   afterEvaded,
   atLocation,
+  attachedTo,
   blankEnemy,
   blankLocation,
+  blankTreachery,
   cardCode,
   dealDamageTo,
   defeatEnemy,
@@ -26,7 +28,7 @@ import {
   type Command,
 } from './index';
 import { requireInvestigator } from './investigators';
-import { answer, investigatorOf, pendingIds, rejectionFrom, stateAfter } from '../test/utils';
+import { answer, pendingIds, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
 
 const hall = instanceId('hall');
 const attic = instanceId('attic');
@@ -173,11 +175,37 @@ describe('card effects that make an enemy attack', () => {
         { id: 'skip', label: 'decision.attackCancelled' },
       ],
     });
-    expect(investigatorOf(attacked, alice)).toMatchObject({
-      health: { damage: 1 },
-      sanity: { horror: 1 },
-    });
+    expect(tokensOf(attacked, alice)).toMatchObject({ damage: 1, horror: 1 });
     expect(attacked.cards[ghoul]).toMatchObject({ exhausted: false, zone: atLocation(cellar) });
+  });
+
+  it('asks alice to take the attack as modified: 2 damage and 3 horror with a +1 damage, +1 horror curse', () => {
+    /** "After you enter the attic: the ghoul attacks you." */
+    const atticCard = blankLocation('attic', {
+      abilities: [afterEntering(enemyAttacks(onlyCopy(cardCode('ghoul'))))],
+    });
+    const strength = instanceId('strength');
+    /** A curse: "Attached enemy deals +1 damage and +1 horror." */
+    const strengthCard = blankTreachery('strength', {
+      modifiers: [
+        { value: 'damage', of: 'host', by: 1 },
+        { value: 'horror', of: 'host', by: 1 },
+      ],
+    });
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(attic, atticCard, { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withCard(ghoul, ghoulCard, atLocation(cellar))
+      .withCard(strength, strengthCard, attachedTo(ghoul))
+      .start();
+
+    const asked = stateAfter(context, state, aliceEntersAttic);
+
+    expect(asked.pending[0]).toMatchObject({
+      options: [{ id: 'attack', amounts: { damage: { default: 2 }, horror: { default: 3 } } }, {}],
+    });
   });
 
   it('lets alice cancel the attack', () => {
@@ -196,10 +224,7 @@ describe('card effects that make an enemy attack', () => {
 
     const cancelled = stateAfter(context, asked, answer(`cardAttack:${ghoul}:${alice}`, 'skip'));
 
-    expect(investigatorOf(cancelled, alice)).toMatchObject({
-      health: { damage: 0 },
-      sanity: { horror: 0 },
-    });
+    expect(tokensOf(cancelled, alice)).toMatchObject({ damage: 0, horror: 0 });
     expect(cancelled.pending).toEqual([]);
   });
 
