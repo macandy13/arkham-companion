@@ -224,7 +224,7 @@ describe('printableCardName', () => {
   it.each([
     { case: 'a card with card data', ctx: context, id: ghoul, name: 'Ghoul' },
     {
-      case: 'a card the card data lacks by its code',
+      case: 'a card without card data by its code',
       ctx: withoutGhoulData,
       id: ghoul,
       name: 'ghoul_card',
