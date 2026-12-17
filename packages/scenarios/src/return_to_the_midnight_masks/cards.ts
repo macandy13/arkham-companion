@@ -1,0 +1,268 @@
+import {
+  atEndOfPhase,
+  cardCode,
+  cardDbWith,
+  cardImagePath,
+  encounterDeck,
+  encounterSetCode,
+  fixed,
+  forEachPoint,
+  gainClues,
+  locationWith,
+  move,
+  moveTo,
+  parleyAction,
+  placeDoomOnAgenda,
+  placeDoomOnSelf,
+  resignAction,
+  self,
+  skillTest,
+  takeHorror,
+  trait,
+  victoryDisplay,
+  type AbilityEffect,
+  type CardDb,
+  type CardStats,
+} from '@arkham/engine';
+import { prey, setBuilders, spawn } from '../card_builders';
+import { MIDNIGHT_MASKS_SETS, theMidnightMasksCards } from '../the_midnight_masks/cards';
+
+/**
+ * ArkhamDB encounter set codes of Return to the Midnight Masks (Return to the Night of the Zealot,
+ * 2017): the scenario's own set, the three new Cultists, and the Devourer's Cult, which replaces the
+ * Core Set's Dark Cult, with the Core Set's sets it keeps.
+ */
+export const RETURN_TO_THE_MIDNIGHT_MASKS_SETS = {
+  theMidnightMasks: MIDNIGHT_MASKS_SETS.theMidnightMasks,
+  returnToTheMidnightMasks: encounterSetCode('return_to_the_midnight_masks'),
+  returnCult: encounterSetCode('return_cult'),
+  theDevourersCult: encounterSetCode('the_devourers_cult'),
+  nightgaunts: MIDNIGHT_MASKS_SETS.nightgaunts,
+  lockedDoors: MIDNIGHT_MASKS_SETS.lockedDoors,
+} as const;
+
+/** ArkhamDB card codes of the Return to cards the scenario definition refers to by name. */
+export const RETURN_TO_THE_MIDNIGHT_MASKS_CODES = {
+  predatorOrPrey: cardCode('50026a'),
+  narogath: cardCode('50026b'),
+  easttown: cardCode('50027'),
+  northside: cardCode('50028'),
+  miskatonicUniversity: cardCode('50029'),
+  rivertown: cardCode('50030'),
+  jeremiahPierce: cardCode('50044'),
+  billyCooper: cardCode('50045'),
+  almaHill: cardCode('50046'),
+  discipleOfTheDevourer: cardCode('50041'),
+} as const;
+
+const sets = RETURN_TO_THE_MIDNIGHT_MASKS_SETS;
+const build = setBuilders(sets.returnToTheMidnightMasks);
+const arkham = ['Arkham'];
+const cultist = ['Humanoid', 'Cultist'];
+
+/** "Draw the top N cards of the encounter deck": one encounter draw each, by whoever parleyed. */
+function drawTopOfEncounterDeck(count: number): AbilityEffect[] {
+  return Array.from({ length: count }, () => ({
+    type: 'DrawCard',
+    investigatorId: { ref: 'windowInvestigator' },
+    from: encounterDeck,
+  }));
+}
+
+/**
+ * Hand-entered card data for Return to the Midnight Masks' own cards and the Devourer's Cult, keyed
+ * by the real ArkhamDB codes: names, traits, keywords, connection symbols (read from the cards'
+ * pictures, the same as the Core Set's versions) and values, no card text.
+ *
+ * Left to the players for now (#583): Easttown's tokens on an asset, Rivertown's doom removal for a
+ * discarded card's icons, Narôgath's ban on parleying near it and its prey "nearest to another
+ * Cultist enemy" (the players pick), Billy Cooper joining the victory display after a Monster is
+ * defeated at his location, Masked Horrors, the Disciple of the Devourer's doom or clue, the
+ * Corpse-Taker's walk toward Rivertown, and Mask of Umôrdhoth.
+ */
+export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
+  {
+    ...build.agenda({
+      code: '50026a',
+      name: 'Predator or Prey?',
+      stage: 1,
+      doom: 6,
+      actions: [resignAction()],
+    }),
+    // Agenda 1's reverse side is Narôgath (50026b), not an agenda back of its own.
+    backImageSrc: cardImagePath('/bundles/cards/50026b.png'),
+  },
+  build.enemy({
+    code: '50026b',
+    name: 'Narôgath',
+    traits: ['Humanoid', 'Monster', 'Cultist', 'Elite'],
+    fight: 3,
+    evade: 3,
+    // "+3 health per investigator" on a printed 4.
+    health: { fixed: 4, perInvestigator: 3 },
+    damage: 1,
+    horror: 2,
+    victory: 2,
+    unique: true,
+    keywords: [
+      spawn('Engaged with prey'),
+      prey('Nearest to another Cultist enemy'),
+      { name: 'hunter' },
+    ],
+  }),
+  build.location({
+    code: '50027',
+    name: 'Easttown',
+    symbol: 'moon',
+    connectsTo: ['circle', 'triangle'],
+    shroud: 4,
+    cluesPerInvestigator: 2,
+    traits: arkham,
+    victory: 1,
+  }),
+  build.location({
+    code: '50028',
+    name: 'Northside',
+    symbol: 't',
+    connectsTo: ['diamond', 'triangle'],
+    shroud: 2,
+    cluesPerInvestigator: 1,
+    traits: arkham,
+    actions: [
+      {
+        effects: [moveTo(locationWith({ trait: trait('Arkham') }))],
+        limit: { per: 'game' },
+      },
+    ],
+  }),
+  build.location({
+    code: '50029',
+    name: 'Miskatonic University',
+    symbol: 'diamond',
+    connectsTo: ['t', 'plus', 'circle', 'square'],
+    shroud: 3,
+    cluesPerInvestigator: 1,
+    traits: arkham,
+    actions: [
+      {
+        // "Take 2 horror:" is the cost; nothing can stop it, so it resolves first like one.
+        effects: [takeHorror(2), gainClues(1)],
+        limit: { per: 'game' },
+      },
+    ],
+  }),
+  build.location({
+    code: '50030',
+    name: 'Rivertown',
+    symbol: 'circle',
+    connectsTo: ['moon', 'diamond', 'square', 'tilde', 'hourglass'],
+    shroud: 4,
+    cluesPerInvestigator: 1,
+    traits: [...arkham, 'Central'],
+  }),
+  build.treachery({
+    code: '50031',
+    name: 'Masked Horrors',
+    traits: ['Power', 'Scheme'],
+    quantity: 2,
+    byHand: true,
+  }),
+  build.enemy({
+    code: '50041',
+    name: 'Disciple of the Devourer',
+    set: sets.theDevourersCult,
+    traits: cultist,
+    fight: 3,
+    evade: 1,
+    health: fixed(1),
+    damage: 1,
+    horror: 0,
+    quantity: 3,
+    keywords: [spawn('Farthest empty location')],
+  }),
+  build.enemy({
+    code: '50042',
+    name: 'Corpse-Taker',
+    set: sets.theDevourersCult,
+    traits: ['Monster', 'Servitor', 'Cultist'],
+    fight: 4,
+    evade: 3,
+    health: fixed(3),
+    damage: 1,
+    horror: 2,
+    keywords: [spawn('Farthest empty location')],
+    abilities: [atEndOfPhase('mythos', placeDoomOnSelf(1))],
+  }),
+  build.treachery({
+    code: '50043',
+    name: 'Mask of Umôrdhoth',
+    set: sets.theDevourersCult,
+    traits: ['Item', 'Mask'],
+    quantity: 2,
+    byHand: true,
+  }),
+  build.enemy({
+    code: '50044',
+    name: 'Jeremiah Pierce',
+    set: sets.returnCult,
+    traits: cultist,
+    fight: 4,
+    evade: 4,
+    health: fixed(3),
+    damage: 1,
+    horror: 1,
+    victory: 1,
+    unique: true,
+    keywords: [spawn('Your House. Otherwise, Rivertown')],
+    actions: [
+      parleyAction({
+        effects: [
+          move(self(), victoryDisplay),
+          skillTest('willpower', 4, { onFail: [forEachPoint(placeDoomOnAgenda(1))] }),
+        ],
+      }),
+    ],
+  }),
+  build.enemy({
+    code: '50045',
+    name: 'Billy Cooper',
+    set: sets.returnCult,
+    traits: cultist,
+    fight: 5,
+    evade: 2,
+    health: fixed(4),
+    damage: 2,
+    horror: 0,
+    victory: 1,
+    unique: true,
+    keywords: [spawn('Easttown')],
+  }),
+  build.enemy({
+    code: '50046',
+    name: 'Alma Hill',
+    set: sets.returnCult,
+    traits: cultist,
+    fight: 3,
+    evade: 3,
+    health: fixed(3),
+    damage: 0,
+    horror: 2,
+    victory: 1,
+    unique: true,
+    keywords: [spawn('Southside')],
+    actions: [
+      parleyAction({
+        effects: [...drawTopOfEncounterDeck(3), move(self(), victoryDisplay)],
+      }),
+    ],
+  }),
+];
+
+/**
+ * Card data for Return to the Midnight Masks: The Midnight Masks' (and through it The Gathering's)
+ * and the Return to cards. Put it in the `EngineContext` to play it.
+ */
+export const returnToTheMidnightMasksCards: CardDb = cardDbWith(
+  theMidnightMasksCards,
+  returnToTheMidnightMasksCardDefs,
+);
