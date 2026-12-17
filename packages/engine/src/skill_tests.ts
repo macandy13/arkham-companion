@@ -12,7 +12,7 @@ import { decisionId, type InstanceId } from './ids';
 import { cardHasKeyword } from './card_keywords';
 import { requireCard } from './lookup';
 import { requireLocationInPlay } from './board';
-import { CommandRejected } from './rejection';
+import { CommandRejected, requirePositiveAmount } from './rejection';
 import { isRestricted } from './restrictions';
 import { withSuggestion } from './skill_modifiers';
 import type {
@@ -135,8 +135,7 @@ export function handleFight(ctx: EngineContext, state: GameState, cmd: Fight): D
   if (!cmd.ignoreAloof && isUnengagedAloof(ctx, state, enemy))
     throw new CommandRejected({ code: 'aloofNotEngaged', cardId: enemy.id });
   const damage = cmd.damage ?? 1;
-  if (!Number.isInteger(damage) || damage <= 0)
-    throw new CommandRejected({ code: 'invalidTokenDelta', delta: damage });
+  requirePositiveAmount(damage);
   return skillTest(ctx, state, {
     investigator,
     id: `fight:${investigator.id}:${enemy.id}`,
