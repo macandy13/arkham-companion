@@ -6,7 +6,7 @@ test.use({ endPicture: false });
 
 test("a quick game's setup step after the scenario: only the difficulty", async ({ page }) => {
   await page.goto('/#/new');
-  await page.getByRole('link', { name: 'Quick game' }).first().click();
+  await page.getByRole('link', { name: 'One scenario', exact: true }).first().click();
   await page.getByRole('button', { name: 'Next' }).click();
 
   await page.getByRole('radio', { name: 'Hard' }).check();
@@ -18,7 +18,7 @@ test('the investigators step with two picked, their names pinned beside the next
   page,
 }) => {
   await page.goto('/#/new');
-  await page.getByRole('link', { name: 'Quick game' }).first().click();
+  await page.getByRole('link', { name: 'One scenario', exact: true }).first().click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   const portraits = page.getByRole('list', { name: 'Investigators' });
@@ -37,7 +37,7 @@ test('the investigators step when the card data could not be loaded, with its re
   // A first start without network: nothing is cached, so the wizard has no investigators.
   await page.route(isCardList, (route) => route.abort());
   await page.goto('/#/new');
-  await page.getByRole('link', { name: 'Quick game' }).first().click();
+  await page.getByRole('link', { name: 'One scenario', exact: true }).first().click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
 

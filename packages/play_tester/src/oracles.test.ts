@@ -32,7 +32,7 @@ describe('the round structure', () => {
   /** Alice in the study with 5 resources, under an agenda that 10 doom advance, so no round here advances it. */
   const game = newGame()
     .withLocation(study, blankLocation('study'), { revealed: true })
-    .withInvestigator(alice, { locationId: study, resources: 5 })
+    .withInvestigator(alice, { locationId: study, tokens: { resource: 5 } })
     .withAgenda(instanceId('agenda'), blankAgenda('agenda', fixed(10)));
 
   /** A table of `game` at the end of round 1's enemy phase, alice's turn taken. */
@@ -133,8 +133,8 @@ describe('an upkeep that stops for a question', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'), { revealed: true })
-        .withInvestigator(alice, { locationId: study, resources: 5 })
-        .withInvestigator(bob, { locationId: study, resources: 5 })
+        .withInvestigator(alice, { locationId: study, tokens: { resource: 5 } })
+        .withInvestigator(bob, { locationId: study, tokens: { resource: 5 } })
         .withCard(ghoul, blankEnemy('ghoul'), engagedWith(alice)),
     );
     table.nextPhase();
@@ -265,7 +265,7 @@ describe('advancing the act', () => {
     PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'), { revealed: true })
-        .withInvestigator(alice, { locationId: study, clues })
+        .withInvestigator(alice, { locationId: study, tokens: { clue: clues } })
         .withAct(
           instanceId('first_act'),
           blankAct('first_act', { advance: { kind: 'spendClues', clues: fixed(2) } }),
@@ -289,7 +289,7 @@ describe('advancing the act', () => {
     const asking = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'), { revealed: true })
-        .withInvestigator(alice, { locationId: study, clues: 1 })
+        .withInvestigator(alice, { locationId: study, tokens: { clue: 1 } })
         .withAct(
           instanceId('first_act'),
           blankAct('first_act', { advance: { kind: 'spendClues', clues: fixed(2) } }),
@@ -415,7 +415,7 @@ describe('moving the hunters', () => {
         .withLocation(attic, blankLocation('attic'), { revealed: true })
         .withLocation(study, burningStudy, { revealed: true })
         .withConnection(attic, study)
-        .withInvestigator(alice, { locationId: study, health: { max: 8, damage: 7 } })
+        .withInvestigator(alice, { locationId: study, health: 8, tokens: { damage: 7 } })
         .withCard(ghoul, hunterGhoul, { kind: 'atLocation', locationId: attic }),
     );
     const before = table.board;
@@ -441,7 +441,7 @@ describe('moving the hunters', () => {
         .withLocation(hallway, blankLocation('hallway'), { revealed: true })
         .withConnection(study, hallway)
         .withInvestigator(bob, { locationId: hallway })
-        .withInvestigator(alice, { locationId: study, health: { max: 8, damage: 7 } })
+        .withInvestigator(alice, { locationId: study, health: 8, tokens: { damage: 7 } })
         .withCard(
           ghoul,
           blankEnemy('ghoul', { keywords: [{ name: 'hunter' }, { name: 'aloof' }] }),
@@ -473,7 +473,7 @@ describe('moving the hunters', () => {
         .withLocation(study, burningStudy, { revealed: true })
         .withLocation(hallway, blankLocation('hallway'), { revealed: true })
         .withConnection(attic, study)
-        .withInvestigator(alice, { locationId: study, health: { max: 8, damage: 7 } })
+        .withInvestigator(alice, { locationId: study, health: 8, tokens: { damage: 7 } })
         .withInvestigator(bob, { locationId: hallway })
         .withInvestigator(carol, { locationId: hallway })
         .withCard(ghoul, hunterGhoul, { kind: 'atLocation', locationId: attic }),

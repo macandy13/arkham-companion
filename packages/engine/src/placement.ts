@@ -1,11 +1,18 @@
 import { assertNever } from '@arkham/util';
 import { cardStats, type CopyLimit, type EngineContext } from './cards';
-import type { CardMoved, Event, TokensChanged } from './events';
+import type { CardMoved, Event, TokenHolderRef, TokensChanged } from './events';
 import { requireCard } from './lookup';
 import { discardPileOf } from './player_cards';
 import { CommandRejected } from './rejection';
 import type { InstanceId } from './ids';
-import { TOKEN_KINDS, type CardInstance, type GameState, type TokenKind } from './state';
+import {
+  TOKEN_KINDS,
+  type CardInstance,
+  type GameState,
+  type Investigator,
+  type TokenKind,
+} from './state';
+import { heldTokens } from './tokens';
 import { sameZone, zoneKey, type Zone } from './zone';
 
 /** The IDs a zone may refer to, used to validate card placements. */
@@ -105,14 +112,16 @@ export function cardMoved(
   return moveCardEvent(card, to, index);
 }
 
-/** Removes every token of the given kinds (default all) from `card`; no event for a kind it has none of. */
+/** Removes every token of the given kinds (default all) from a card or an investigator; no event for a kind it holds none of. */
 export function clearTokensEvents(
-  card: CardInstance,
+  holder: CardInstance | Investigator,
   tokens: readonly TokenKind[] = TOKEN_KINDS,
 ): TokensChanged[] {
+  const ref: TokenHolderRef =
+    'seat' in holder ? { investigatorId: holder.id } : { cardId: holder.id };
   return tokens.flatMap((token) => {
-    const amount = card.tokens[token] ?? 0;
-    return amount === 0 ? [] : [{ type: 'TokensChanged', cardId: card.id, token, delta: -amount }];
+    const amount = heldTokens(holder, token);
+    return amount === 0 ? [] : [{ type: 'TokensChanged', ...ref, token, delta: -amount }];
   });
 }
 

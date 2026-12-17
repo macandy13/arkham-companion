@@ -22,7 +22,7 @@ Each card does one or more of these, including what it costs the investigator (D
 | move or disengage                       | 2     | `MoveInvestigator`, `DisengageEnemy`                                    | yes    |
 | an extra action                         | 1     | `ManualAdjust` `actions`                                                | yes    |
 | draw an encounter card                  | 1     | `DrawCard`                                                              | yes    |
-| doom on a player card                   | 1     | `AdjustInvestigator` `doomOnPlayerCards`                                | yes    |
+| doom on a player card                   | 1     | `AdjustInvestigator` `doom`                                             | yes    |
 | an asset takes damage or horror         | 9     | `HealInvestigator` right after, up to what the asset can take           | approx |
 | cancel an attack or a revelation        | 2     | the attack decision's cancel option, `ResolveRevelation` `cancelled`    | yes    |
 | enemies cannot move in or attack        | 1     | none                                                                    | no     |

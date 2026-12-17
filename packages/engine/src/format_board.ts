@@ -17,6 +17,7 @@ import {
   type ScenarioDeck,
   type Zone,
 } from './zone';
+import { heldTokens } from './tokens';
 
 /**
  * The board as plain text, for debugging and test failure messages: round and
@@ -197,9 +198,9 @@ function investigatorLine(
   const threatArea = namesIn(ctx, state, { kind: 'threatArea', investigatorId: investigator.id });
   return (
     `  ${investigator.name}${status} – ${where}; ` +
-    `damage ${investigator.health.damage}/${investigator.health.max}, ` +
-    `horror ${investigator.sanity.horror}/${investigator.sanity.max}, ` +
-    `${investigator.clues} clues, ${investigator.resources} resources, ` +
+    `damage ${heldTokens(investigator, 'damage')}/${investigator.health}, ` +
+    `horror ${heldTokens(investigator, 'horror')}/${investigator.sanity}, ` +
+    `${heldTokens(investigator, 'clue')} clues, ${heldTokens(investigator, 'resource')} resources, ` +
     `actions left ${investigator.actionsRemaining}; ` +
     `threat area: ${listOrNone(threatArea)}`
   );
