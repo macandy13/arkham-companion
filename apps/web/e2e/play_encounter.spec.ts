@@ -8,8 +8,8 @@ import {
 
 // Journey: a player card tells Roland Banks to draw from the encounter deck on his turn – open the
 // encounter dialog from the header, draw for him, resolve the revelation of the treachery he drew,
-// answer its test and see where the card went. A reload while the test waits, and another after it, lose neither the test nor the notice; once
-// dismissed, the notice stays away after a reload.
+// answer its test and see where the card went. A reload while the test waits loses nothing. The
+// players saw the card in its dialogs, so no slip tells it again.
 test('draw an encounter card for Roland Banks on his turn', { tag: '@flow' }, async ({ page }) => {
   await test.step('Resume a game after two mythos phases and start Roland Banks’ turn', async () => {
     await resumeImportedGame(page, 'Two mythos draws', mythosDrawnExport('Two mythos draws'));
@@ -40,30 +40,15 @@ test('draw an encounter card for Roland Banks on his turn', { tag: '@flow' }, as
     await cryptChill.getByRole('button', { name: 'Passed' }).click();
   });
 
-  await test.step('Crypt Chill resolves: a notice and the discard pile say where it went', async () => {
-    await expect(page.getByRole('status', { name: 'Encounter cards drawn' })).toHaveText(
-      /Crypt Chill for Roland Banks: discard pile/,
-    );
-    await page.reload();
-    await expect(page.getByRole('status', { name: 'Encounter cards drawn' })).toHaveText(
-      /Crypt Chill for Roland Banks: discard pile/,
-    );
+  await test.step('Crypt Chill resolves: the discard pile says where it went, no slip tells it again', async () => {
     await expect(
       page.getByRole('button', {
         name: 'Encounter discard pile, 2 cards, Crypt Chill on top',
       }),
     ).toBeVisible();
-  });
-
-  await test.step('Dismiss the notice: a reload does not bring it back', async () => {
-    const notice = page.getByRole('status', { name: 'Encounter cards drawn' });
-    await notice.getByRole('button', { name: 'OK' }).click();
-    await expect(notice).toBeHidden();
-    await page.reload();
     await expect(
-      page.getByRole('button', { name: 'Encounter discard pile, 2 cards, Crypt Chill on top' }),
-    ).toBeVisible();
-    await expect(notice).toBeHidden();
+      page.getByRole('status').filter({ hasText: 'Crypt Chill for Roland Banks' }),
+    ).toHaveCount(0);
   });
 });
 
@@ -91,9 +76,6 @@ test(
 
     await test.step('No test starts, and Crypt Chill lies on the discard pile', async () => {
       await expect(page.getByRole('dialog', { name: 'Test for Crypt Chill' })).toHaveCount(0);
-      await expect(page.getByRole('status', { name: 'Encounter cards drawn' })).toHaveText(
-        /Crypt Chill for Roland Banks: discard pile/,
-      );
       await expect(
         page.getByRole('button', { name: 'Encounter discard pile, 2 cards, Crypt Chill on top' }),
       ).toBeVisible();

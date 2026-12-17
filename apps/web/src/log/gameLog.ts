@@ -195,7 +195,7 @@ function causeOf(t: TFunction, names: Names, cause: ChangeCause): string | undef
 
 /**
  * Events the screen already tells another way: where the game is (the phase tracker, the turn
- * controls) and the encounter cards drawn (`DrawnCardsNotice`).
+ * controls) and the encounter cards drawn (`DrawnCardLines`).
  */
 const TOLD_ELSEWHERE: ReadonlySet<EventType> = new Set<EventType>([
   'PhaseChanged',

@@ -102,8 +102,9 @@ export function decisionHeading(
 
 /**
  * A decision's page (`DecisionDialog`): what it is about, its test with the draw, and its
- * options with Undo, Pick on the map (with `onPicking`) and Done at the foot. Its draw and picks
- * belong to one decision, so the caller mounts one page per decision.
+ * options with Undo, Pick on the map (with `onPicking`) and, when a row is picked before it
+ * answers, Done at the foot. Its draw and picks belong to one decision, so the caller mounts one
+ * page per decision.
  */
 export function DecisionPage({
   board,
@@ -171,6 +172,13 @@ function AnswerPage({
   };
 
   const actor = actorOf(board, decision);
+  // A row with counts, a follow-up or a margin to give is picked first and answered with Done; a
+  // plain row answers on its tap, so a dialog of plain rows shows no Done it could never use.
+  const picksFirst = (option: string) =>
+    decision.counts?.[option] !== undefined ||
+    decision.followUps?.[option] !== undefined ||
+    asksMarginOf(option);
+  const needsDone = decision.options.some(picksFirst);
   return (
     <>
       {board.resolving && (
@@ -209,8 +217,7 @@ function AnswerPage({
             // The margin is part of the outcome's answer, so its row is picked, then Done, like a
             // row with counts; no max, since the dialog doesn't know the test's modified difficulty.
             const marginHere = asksMarginOf(option);
-            const withCounts =
-              decision.counts?.[option] !== undefined || followUp !== undefined || marginHere;
+            const withCounts = picksFirst(option);
             return (
               <li key={index}>
                 <button
@@ -292,9 +299,11 @@ function AnswerPage({
               {t('decision.pickOnMap')}
             </button>
           )}
-          <button type="submit" disabled={busy || picked === undefined}>
-            {t('decision.done')}
-          </button>
+          {needsDone && (
+            <button type="submit" disabled={busy || picked === undefined}>
+              {t('decision.done')}
+            </button>
+          )}
         </footer>
       </form>
     </>

@@ -76,6 +76,7 @@ export const nightOfTheZealotTexts = {
     theGathering: 'The Gathering',
     theMidnightMasks: 'The Midnight Masks',
     theDevourerBelow: 'The Devourer Below',
+    returnToTheGathering: 'Return to The Gathering',
   },
   campaigns: { nightOfTheZealot: 'Night of the Zealot' },
   // The campaign notes in our own words, not the campaign guide's.
