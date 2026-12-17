@@ -333,6 +333,26 @@ describe('Investigate another location', () => {
   });
 });
 
+describe('Investigate a location investigated with another skill', () => {
+  const oldHouse = instanceId('old_house');
+  /** "This location is investigated using [willpower] instead of …" */
+  const oldHouseCard = blankLocation('old_house', { shroud: 2, investigatedWith: 'willpower' });
+
+  it.each([
+    { side: 'revealed', revealed: true, skill: 'willpower' },
+    { side: 'unrevealed', revealed: false, skill: 'intellect' },
+  ])('tests alice’s $skill at the $side old house', ({ revealed, skill }) => {
+    const { context, state } = newGame()
+      .withLocation(oldHouse, oldHouseCard, { revealed })
+      .withInvestigator(alice, { locationId: oldHouse })
+      .start();
+
+    const asked = stateAfter(context, state, { type: 'Investigate', investigatorId: alice });
+
+    expect(asked.pending[0]?.skillTest).toMatchObject({ skill, action: 'investigate' });
+  });
+});
+
 describe('Investigate at a location with attachments', () => {
   const investigate: Command = { type: 'Investigate', investigatorId: alice };
   const fog = instanceId('fog_card');
