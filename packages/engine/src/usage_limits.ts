@@ -6,8 +6,10 @@ import type { GameState, Phase } from './state';
  * "(Limit once per turn.)", "(Limit once per round.)", "(Group limit once per game.)": how often an
  * ability may be used (Rules Reference, "Limits and Maximums"). A limit counts each investigator's
  * uses apart; a group limit counts everyone's together. One type for the limits of one card, so card
- * actions and, with MC2.3, triggered abilities count them alike (`withinLimit`); a "Max" across all
- * copies of a card isn't one, and no scenario card has one yet.
+ * actions, triggered abilities (forced and reactions, `Ability.limit`) and the first actions of a
+ * round that a cost modifier raises (`ActionCostModifier.limit`) count them alike (`withinLimit`).
+ * "The first time … each round" is the same limit, `{ per: 'round' }`. A "Max" across all copies
+ * of a card isn't one, and no scenario card has one yet.
  */
 export interface UsageLimit {
   readonly per: UsagePeriod;
@@ -20,23 +22,25 @@ export interface UsageLimit {
 export type UsagePeriod = 'turn' | 'round' | 'phase' | 'game';
 
 /**
- * One use of a limited ability: who used it and when, which is all a limit asks. `turnOf` is the
- * investigator whose turn was in progress, absent outside every turn (a free action in the mythos
- * phase). Kept on the card instance that has the ability (`CardInstance.actionUses`), so its uses
- * would reset if the card left play and came back; no limited card does that yet.
+ * One use of a limited ability: who used it and when, which is all a limit asks. `investigatorId`
+ * is absent for a forced ability whose window names no investigator ("When the round ends"); a
+ * limit counts such uses together. `turnOf` is the investigator whose turn was in progress, absent
+ * outside every turn (a free action in the mythos phase). Kept on the card instance that has the
+ * ability (`CardInstance.actionUses`, `CardInstance.abilityUses`), so its uses would reset if the
+ * card left play and came back; no limited card does that yet.
  */
 export interface AbilityUse {
-  investigatorId: InvestigatorId;
+  investigatorId?: InvestigatorId;
   round: number;
   phase: Phase;
   turnOf?: InvestigatorId;
 }
 
-/** When `investigatorId` uses an ability now: the use a reducer records. */
-export function currentUse(state: GameState, investigatorId: InvestigatorId): AbilityUse {
+/** When `investigatorId` (or nobody) uses an ability now: the use a reducer records. */
+export function currentUse(state: GameState, investigatorId?: InvestigatorId): AbilityUse {
   const turnOf = state.meta.turn?.investigatorId;
   return {
-    investigatorId,
+    ...(investigatorId === undefined ? {} : { investigatorId }),
     round: state.meta.round,
     phase: state.meta.phase,
     ...(turnOf === undefined ? {} : { turnOf }),
@@ -52,7 +56,7 @@ export function withinLimit(
   state: GameState,
   uses: readonly AbilityUse[],
   limit: UsageLimit | undefined,
-  investigatorId: InvestigatorId,
+  investigatorId: InvestigatorId | undefined,
 ): boolean {
   if (limit === undefined) return true;
   const now = currentUse(state, investigatorId);

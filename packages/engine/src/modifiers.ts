@@ -3,6 +3,7 @@ import type { BasicAction } from './action_costs';
 import { cardStats, type EngineContext } from './cards';
 import { cardsInPlay, hasActiveAbilities } from './doom';
 import type { InvestigatorId } from './ids';
+import type { UsageLimit, UsagePeriod } from './usage_limits';
 import { binds, namesCard, type CardScope, type InvestigatorScope } from './scopes';
 import type { InvestigatorMeasure } from './abilities/types';
 import { boostedSkills, remainingHealth, remainingSanity, statValue } from './investigators';
@@ -27,7 +28,7 @@ export type CardValue = LocationValue | EnemyValue;
 /**
  * Raises the cost of basic actions: Frozen in Fear's "The first move, fight, or evade action you
  * perform each round costs 1 additional action" is `{ value: 'actionCost', of: 'threatArea',
- * actions: ['move', 'fight', 'evade'], first: 'eachRound', by: 1 }`; `actionCost` reads it. A
+ * actions: ['move', 'fight', 'evade'], limit: { per: 'round' }, by: 1 }`; `actionCost` reads it. A
  * card that raises the actions aimed at a location instead is a `LocationActionCostModifier`.
  */
 export interface ActionCostModifier {
@@ -35,10 +36,12 @@ export interface ActionCostModifier {
   of: InvestigatorScope;
   actions: readonly BasicAction[];
   /**
-   * Only the first of `actions` the investigator performs each round costs more: once they have
-   * counted one off this round (`GameMeta.actionsTaken`), the rest cost the usual one.
+   * Only the first of `actions` the investigator performs each round (or `times` of them, or each
+   * turn or phase) costs more: the same `UsageLimit` as an ability's, counted over the actions they
+   * paid for (`GameMeta.actionsTaken`), after which the rest cost the usual one. Those are kept
+   * for the round only, so a limit can't span more than a round.
    */
-  first?: 'eachRound';
+  limit?: UsageLimit & { per: Exclude<UsagePeriod, 'game'> };
   /** The additional actions it costs. */
   by: number;
 }

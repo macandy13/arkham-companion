@@ -95,7 +95,7 @@ export type Command = AskedByCard &
     | ChangeScenarioCounter
     | RecordCampaignStory
     | RemoveScenarioCounter
-    | UseReaction
+    | UseAbility
     | ResolveRevelation
     | DefeatEnemy
     | ExhaustCard
@@ -1074,15 +1074,16 @@ export interface BlankCard {
 }
 
 /**
- * The investigator triggers reaction number `ability` of the card `cardId` (`Ability.reaction`):
- * the "use" option of the question the reaction asks as its window opens puts this in front of
- * the reaction's effects. Produces `ReactionUsed`, which counts towards the reaction's limit; the
- * limit is checked when the question is asked.
+ * Triggered ability number `ability` of the card `cardId` fires: the "use" option of a reaction's
+ * question puts this in front of the reaction's effects, with the investigator who uses it, and a
+ * forced ability with a limit (`Ability.limit`) puts it in front of its own, with the investigator
+ * its window names, if any. Produces `AbilityUsed`, which counts towards the limit; the limit is
+ * checked as the window opens.
  */
-export interface UseReaction {
-  type: 'UseReaction';
+export interface UseAbility {
+  type: 'UseAbility';
   cardId: InstanceId;
-  investigatorId: InvestigatorId;
+  investigatorId?: InvestigatorId;
   ability: number;
 }
 

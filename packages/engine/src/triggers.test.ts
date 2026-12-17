@@ -3448,7 +3448,7 @@ describe('a reaction the investigator may use or pass', () => {
   it('rejects a second use by alice in the same round', () => {
     const { context, state } = bankTable();
     const useBank: Command = {
-      type: 'UseReaction',
+      type: 'UseAbility',
       cardId: bank,
       investigatorId: alice,
       ability: 0,
@@ -3456,7 +3456,7 @@ describe('a reaction the investigator may use or pass', () => {
     const used = stateAfter(context, state, useBank);
 
     expect(rejectionFrom(context, used, useBank)).toEqual({
-      code: 'reactionLimitReached',
+      code: 'abilityLimitReached',
       cardId: bank,
       ability: 0,
       investigatorId: alice,

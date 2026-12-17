@@ -232,6 +232,7 @@ export {
   searchAndDraw,
   searchAndDrawCopies,
   reaction,
+  limited,
   shuffleEncounterDeck,
   disengageFromEachEnemy,
   engageReadyEnemies,

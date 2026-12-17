@@ -103,6 +103,14 @@
 - [Limits](https://arkhamdb.com/rules#Limits_and_Maximums): "(Limit once per turn/round/phase/game.)" counts each investigator's uses apart, "(Group limit once per game.)" everyone's together; "twice per round" allows two.
   Test: [`packages/engine/src/card_actions.test.ts › action limits › rejects a second use in the same turn with a limit once per $per`](../../packages/engine/src/card_actions.test.ts#L420)
   Test: [`packages/engine/src/card_actions.test.ts › limits of a free action › allows two uses in a turn, not three, when limited twice per round`](../../packages/engine/src/card_actions.test.ts#L545)
+  - A forced ability with a limit fires no more often than it allows, and again in the next period. "The first time an investigator … each round" counts everyone's triggers together: our reading of the card's "an investigator", no ruling found.
+    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires only the first time alice enters the attic in a round with a limit once per round`](../../packages/engine/src/ability_uses.test.ts#L41)
+    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › counts alice’s entry against bob only for a group limit: bob takes $bobsHorror horror`](../../packages/engine/src/ability_uses.test.ts#L55)
+    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires again for alice in the next round with a limit once per round`](../../packages/engine/src/ability_uses.test.ts#L68)
+  - A forced ability repeated for each investigator counts as one firing of its limit.
+    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires once per game however many investigators it repeats for`](../../packages/engine/src/ability_uses.test.ts#L86)
+  - A forced ability whose timing names no investigator counts its firings together, so a limit once per game stops the second.
+    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › records a firing that names no investigator, so a limit once per game stops the next`](../../packages/engine/src/ability_uses.test.ts#L121)
   - A turn is one investigator's turn: a free action taken in alice's turn and again in bob's is used once in each turn.
   - Engine convention (no official ruling found): outside every turn (a free action in the mythos or enemy phase) the uses of one phase count as one turn, since no turn is in progress to tell them apart.
     Test: [`packages/engine/src/card_actions.test.ts › limits of a free action › counts the uses outside every turn in one phase as one turn: once per turn in the enemy phase`](../../packages/engine/src/card_actions.test.ts#L537)
