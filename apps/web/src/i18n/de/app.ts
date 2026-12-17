@@ -1057,6 +1057,12 @@ export const appTexts = {
     takeResource: 'Ressource nehmen',
     drawCard: 'Karte ziehen',
     playCard: 'Karte spielen',
+    basicCaption: {
+      investigate: '$t(terms.investigate)',
+      takeResource: 'Ressource',
+      drawCard: 'Ziehen',
+      playCard: 'Spielen',
+    },
     cardAction: { resign: 'Aufgeben', parley: 'Verhandeln', plain: '$t(terms.action)' },
     cardActionNumbered: '{{action}} {{number}}',
     cardActionOn: '{{action}} · {{card}}',
