@@ -763,8 +763,9 @@
 }
 
 /*
- * The board's next steps follow the design language (base.css): "Next" in the status row and the turn's own step in an investigator's panel ("Start turn",
- * "End") are one brass pill of one size, so the two read as the same kind of button. It stands
+ * The board's next steps follow the design language (base.css): "Next" in the status row and the
+ * turn's own step in an investigator's panel ("Start turn", "End") are one brass pill of one size,
+ * so the two read as the same kind of button; only one of them is brass at a time (MI.13). It stands
  * under #board, or the panel's outlined pills (investigators.css) would win over the brass. It
  * lies on the table, so a table skin tints it.
  */
@@ -777,6 +778,18 @@
   font-family: var(--font-family-print);
   font-size: var(--font-size-body);
   box-shadow: var(--button-lift);
+}
+
+/*
+ * While an investigator's turn is the step at hand, Next gives the brass to their Start turn or
+ * End (MI.13): an outlined pill of the same size and print, so it doesn't jump when it turns brass.
+ */
+#board > #status > button:not([data-icon], [data-primary]) {
+  padding-inline: var(--space-3);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-family: var(--font-family-print);
+  font-size: var(--font-size-body);
 }
 
 #board > :is(#status, #investigators) button[data-primary]:disabled {

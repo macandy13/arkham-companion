@@ -14,6 +14,7 @@ import { SavePicturesButton } from './SavePicturesButton';
 import { isLightSkin, TABLE_SKINS } from '../settings/settings';
 import { useSettings } from '../settings/useSettings';
 import { usePlay } from './PlayContext';
+import { turnIsTheStep } from '../investigators/turnSteps';
 
 /**
  * The play screen's status row under the header, as in the prototype: the round as its heading,
@@ -24,8 +25,9 @@ import { usePlay } from './PlayContext';
  * which the stylesheet shows there only on a phone (game.css), and "End the scenario" with a
  * resolution the players pick (`EndScenarioDialog`), for an ending the engine leaves to them. The board's counts change in place
  * through their − / + bubbles (`CounterBubble`, M6.10), so there is no mode for corrections.
- * Next is the row's primary (`data-primary`), the brass pill the turn's own step
- * in an investigator's panel takes too (game.css). Its buttons wait while a step is queued (`OpenGame.busy`), since a second tap would act
+ * Next is the row's primary (`data-primary`, the brass pill) unless an investigator's turn is the
+ * step at hand (`turnIsTheStep`, MI.13): then their panel's Start turn or End is the one brass step
+ * and Next an outlined pill. Its buttons wait while a step is queued (`OpenGame.busy`), since a second tap would act
  * on whatever the first one leaves open; the log opens meanwhile, only its going back waits.
  * `board` is the open game's `OpenGame.board`.
  */
@@ -57,7 +59,12 @@ export function GameStatus({
           </li>
         ))}
       </ol>
-      <button type="button" data-primary disabled={busy} onClick={() => void actions.nextPhase()}>
+      <button
+        type="button"
+        data-primary={turnIsTheStep(board) ? undefined : ''}
+        disabled={busy}
+        onClick={() => void actions.nextPhase()}
+      >
         {t('header.next')}
       </button>
       <button
