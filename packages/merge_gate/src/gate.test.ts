@@ -120,6 +120,10 @@ describe('decideGate', () => {
       reason: "Needs the owner's review: the PR changes the merge gate.",
     },
     {
+      file: 'packages/pr_facts/src/owner_review.ts' as RepoPath,
+      reason: "Needs the owner's review: the PR changes the merge gate.",
+    },
+    {
       file: 'REVIEW.md' as RepoPath,
       reason: "Needs the owner's review: the PR changes the review rules.",
     },

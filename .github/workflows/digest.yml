@@ -1,4 +1,4 @@
-name: Daily digest
+name: Merged without you
 
 # Every morning, one page of the PRs that merged in the day up to 05:00 UTC without the owner's
 # approval of their head (MA.6, docs/automation.md "Merge gate"): each with its review tour's
@@ -105,10 +105,10 @@ jobs:
         run: |
           # A scheduled run's payload has no repository object, so the name comes from GITHUB_REPOSITORY.
           URL="https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/digest/$DATE/"
-          gh label create digest --description "The daily digest of PRs merged without the owner" --color 2f5d8a --force
+          gh label create digest --description "The daily page of PRs merged without the owner" --color 2f5d8a --force
           issue=$(gh issue list --repo "$GITHUB_REPOSITORY" --label digest --state open --json number --jq '.[0].number // empty')
           if [ -z "$issue" ]; then
-            issue=$(gh issue create --repo "$GITHUB_REPOSITORY" --label digest --title "Daily digest" \
+            issue=$(gh issue create --repo "$GITHUB_REPOSITORY" --label digest --title "Merged without you" \
               --body "Each morning a comment here links the page of PRs that merged without the owner's approval. Pin this issue." | grep -oE '[0-9]+$')
           fi
           gh issue comment "$issue" --repo "$GITHUB_REPOSITORY" \

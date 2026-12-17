@@ -78,8 +78,8 @@ describe('CardActions with a group clue cost', () => {
           }),
           { revealed: true },
         )
-        .withInvestigator(alder, { locationId: study, clues: alderClues })
-        .withInvestigator(bea, { locationId: study, clues: beaClues })
+        .withInvestigator(alder, { locationId: study, tokens: { clue: alderClues } })
+        .withInvestigator(bea, { locationId: study, tokens: { clue: beaClues } })
         .withTurnOf(alder),
     );
 

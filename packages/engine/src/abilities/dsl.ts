@@ -47,7 +47,6 @@ import type {
   ChaosBagChangeLasts,
   ChaosToken,
   DecisionOption,
-  InvestigatorStat,
   Phase,
   SkillTestOutcome,
   SkillName,
@@ -1029,7 +1028,7 @@ export function spendClues(amount: number): AbilityEffect {
   return {
     type: 'AdjustInvestigator',
     investigatorId: { ref: 'windowInvestigator' },
-    stat: 'clues',
+    token: 'clue',
     delta: -amount,
   };
 }
@@ -1168,13 +1167,13 @@ export function eachInZone(
 /**
  * "Place N doom on an asset you control" (Unnatural Decay): the game holds no player cards, so the
  * doom goes on the investigator the window names as doom on their player cards
- * (`doomOnPlayerCards`), which counts toward the doom threshold; which asset holds it is theirs.
+ * (their `doom` tokens), which counts toward the doom threshold; which asset holds it is theirs.
  */
 export function placeDoomOnYourAsset(amount: number): AbilityEffect {
   return {
     type: 'AdjustInvestigator',
     investigatorId: { ref: 'windowInvestigator' },
-    stat: 'doomOnPlayerCards',
+    token: 'doom',
     delta: amount,
   };
 }
@@ -1548,15 +1547,15 @@ export function duringPhase(phase: Phase, ability: Ability): Ability {
 /**
  * "If you have no clues, …": `ability` fires only while the investigator its
  * window names has `stat` within `range`, written
- * `ifYouHave('clues', { max: 0 }, whenRevealed(gainSurge()))` (False Lead).
+ * `ifYouHave('clue', { max: 0 }, whenRevealed(gainSurge()))` (False Lead).
  */
-export function ifYouHave(stat: InvestigatorStat, range: StatRange, ability: Ability): Ability {
+export function ifYouHave(stat: TokenKind, range: StatRange, ability: Ability): Ability {
   return ifValue(statOf(you(), stat), range, ability);
 }
 
 /**
  * "If the lead investigator has no clues, …", "if there are no clues on it, …": `ability` fires
- * only while `value` is within `range`, written `ifValue(statOf(lead(), 'clues'), { max: 0 }, …)`
+ * only while `value` is within `range`, written `ifValue(statOf(lead(), 'clue'), { max: 0 }, …)`
  * or `ifValue(tokensOn(self(), 'clue'), { max: 0 }, …)`. A stat of several investigators
  * (`eachInvestigator()`) holds only when each of them is in range; "any investigator" is a
  * `countOf` over `eachInvestigator` instead.
@@ -1575,7 +1574,7 @@ export function atLeast(value: Quantity, than: Quantity): AbilityCondition {
 }
 
 /** A stat of the investigator or investigators `who` names, for `ifValue`. */
-export function statOf(who: RelativeInvestigator, stat: InvestigatorStat): Quantity {
+export function statOf(who: RelativeInvestigator, stat: TokenKind): Quantity {
   return { kind: 'stat', stat, who };
 }
 

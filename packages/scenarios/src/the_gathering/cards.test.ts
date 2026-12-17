@@ -9,7 +9,6 @@ import {
   playAreaOf,
   PlayTable,
   putIntoThreatArea,
-  requireInvestigator,
   threatAreaOf,
   whenRevealed,
   type CardStats,
@@ -24,6 +23,7 @@ import {
   runFrom,
   stateAfter,
   takeWounds,
+  tokensOf,
 } from '@arkham/engine/test/utils';
 import { CRYPT_CHILL_DECISION, WHATS_GOING_ON_DECISION, theGatheringCards } from './cards';
 
@@ -237,7 +237,7 @@ describe('The Gathering treacheries', () => {
           event.type === 'CommandDeferred' ? [event.command] : [],
         );
 
-        expect(requireInvestigator(after, alice)).toMatchObject({ health: { damage } });
+        expect(tokensOf(after, alice)).toMatchObject({ damage });
         expect(deferredCommands).toEqual(deferred);
       },
     );

@@ -167,7 +167,7 @@ describe('gameActions', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'), { revealed: true })
-        .withInvestigator(alder, { locationId: study, resources: 2 })
+        .withInvestigator(alder, { locationId: study, tokens: { resource: 2 } })
         .withCard(ghoul, blankEnemy('ghoul'), engagedWith(alder))
         .withTurnOf(alder),
     );

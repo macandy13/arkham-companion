@@ -24,7 +24,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   investigatorNotAtLocation: 'expected',
   notEnoughClues: 'expected',
   wrongClueTotal: 'expected',
-  negativeInvestigatorStat: 'expected',
+  tooFewTokens: 'expected',
   changesNothing: 'expected',
   scenarioEnded: 'expected',
   resolutionRequired: 'expected',
