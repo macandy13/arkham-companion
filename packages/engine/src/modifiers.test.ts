@@ -323,23 +323,34 @@ describe('health and sanity modifiers on an investigator', () => {
   });
 
   it.each([
-    { horror: 4, status: 'defeated' },
-    { horror: 3, status: 'active' },
+    { value: 'sanity' as const, damage: 0, horror: 4, outcome: 'defeated by horror' },
+    { value: 'sanity' as const, damage: 0, horror: 3, outcome: 'active' },
+    { value: 'health' as const, damage: 4, horror: 0, outcome: 'defeated by damage' },
   ])(
-    'leaves alice with $horror horror $status as the treachery enters her threat area',
-    ({ horror, status }) => {
+    'leaves alice (health 5, sanity 5) with $damage damage and $horror horror $outcome as a -1 $value treachery enters her threat area',
+    ({ value, damage, horror, outcome }) => {
       const { context, state } = newGame()
         .withLocation(study, blankLocation('study'), { revealed: true })
-        .withInvestigator(alice, { locationId: study, sanity: { max: 5, horror } })
-        .withCard(dread, minusOneSanity, setAside)
+        .withInvestigator(alice, {
+          locationId: study,
+          health: { max: 5, damage },
+          sanity: { max: 5, horror },
+        })
+        .withCard(
+          dread,
+          blankTreachery('dread', { modifiers: [{ value, of: 'threatArea', by: -1 }] }),
+          setAside,
+        )
         .start();
-      const after = stateAfter(context, state, {
+      const moved = stateAfter(context, state, {
         type: 'MoveCard',
         cardId: dread,
         to: threatAreaOf(alice),
       });
 
-      expect(investigatorOf(after, alice).status).toBe(status);
+      const { status, defeat } = investigatorOf(moved, alice);
+
+      expect(defeat ? `${status} by ${defeat.cause}` : status).toBe(outcome);
     },
   );
 });

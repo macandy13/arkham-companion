@@ -448,10 +448,12 @@ function resolveAtOnce(
     );
     if (resolution.state.pending.length > before.pending.length) {
       const rest = commands.slice(index + 1).map(followUpStep);
-      return [...triggeredSteps(resolution.ctx, before, events), ...continuations, ...rest];
+      const emitted = [...events, ...emitWithLimitDefeats(resolution, [])];
+      return [...triggeredSteps(resolution.ctx, before, emitted), ...continuations, ...rest];
     }
   }
-  return [...triggeredSteps(resolution.ctx, before, events), ...continuations];
+  const emitted = [...events, ...emitWithLimitDefeats(resolution, [])];
+  return [...triggeredSteps(resolution.ctx, before, emitted), ...continuations];
 }
 
 /** Emits `events` and returns the follow-ups their forced effects trigger. */

@@ -193,6 +193,28 @@ describe('investigators', () => {
     expect(investigators[1]).not.toHaveProperty('image');
   });
 
+  it('reads the health and sanity the cards in play give them: sanity 6 with -1 from a treachery in her threat area', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, {
+        locationId: study,
+        health: { max: 7, damage: 0 },
+        sanity: { max: 6, horror: 1 },
+      })
+      .withCard(
+        instanceId('dread'),
+        blankTreachery('dread', { modifiers: [{ value: 'sanity', of: 'threatArea', by: -1 }] }),
+        threatAreaOf(alice),
+      )
+      .start();
+
+    expect(boardView(context, state).investigators[0]).toMatchObject({
+      health: 7,
+      sanity: 5,
+      horror: 1,
+    });
+  });
+
   it('marks the investigators who have taken their turn this round', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'))

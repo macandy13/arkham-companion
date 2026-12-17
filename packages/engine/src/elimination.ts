@@ -83,11 +83,14 @@ export function investigatorLeavesEvents(
 /**
  * The defeats a changed limit causes: each active investigator whose damage or horror has reached
  * the health or sanity the cards in play now give them (`withModifiedLimits`), one after the other
- * in seat order, each leaving as any defeated investigator does (`investigatorLeavesEvents`).
- * Damage and horror defeat as they are placed (`woundEvents`); this is for a card that comes into
- * play and lowers a limit to what the investigator already has (Dreams of R'lyeh's -1 sanity with
- * horror 1 below their sanity), as defeat is checked constantly (Rules Reference, "Health and
- * Damage", "Sanity and Horror"). `triggeredSteps` asks for it after every batch of events.
+ * in seat order, each leaving as any defeated investigator does (`investigatorLeavesEvents`). Each
+ * departure is worked out on the state the one before left, as a departure discards cards (the
+ * departed one's threat area) and asks for a new lead, which the next one must see. Damage and
+ * horror defeat as they are placed (`woundEvents`); this is for a card that comes into play and
+ * lowers a limit to what the investigator already has (Dreams of R'lyeh's -1 sanity with horror 1
+ * below their sanity), as defeat is checked constantly (Rules Reference, "Health and Damage",
+ * "Sanity and Horror"). The chain asks for it after every batch of events it emits
+ * (`emitWithLimitDefeats` in `handle.ts`).
  */
 export function limitDefeatEvents(ctx: EngineContext, state: GameState): Event[] {
   const events: Event[] = [];

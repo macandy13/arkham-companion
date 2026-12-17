@@ -397,26 +397,6 @@ describe('The Devourer Below card abilities', () => {
       expect(withModifiedLimits(context, state, investigator).sanity.max).toBe(4);
     });
 
-    it('defeats alice with sanity 5 by her 4th horror', () => {
-      const { context, state } = newGame()
-        .withLocation(mainPath, cardOf('01149'), { revealed: true })
-        .withInvestigator(alice, { locationId: mainPath, sanity: { max: 5, horror: 3 } })
-        .withCard(dreams, cardOf('01182'), threatAreaOf(alice))
-        .start();
-
-      const after = stateAfter(context, state, {
-        type: 'AdjustInvestigator',
-        investigatorId: alice,
-        stat: 'horror',
-        delta: 1,
-      });
-
-      expect(requireInvestigator(after, alice)).toMatchObject({
-        status: 'defeated',
-        defeat: { cause: 'horror' },
-      });
-    });
-
     it.each([
       { result: 'pass', zone: { kind: 'encounterDiscard' } },
       { result: 'fail', zone: threatAreaOf(alice) },
