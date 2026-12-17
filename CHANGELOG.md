@@ -2,6 +2,41 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.63](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.62...arkham-companion-v0.1.63) (2026-12-17)
+
+
+### Features
+
+* **engine:** an act's clues only the investigators at one location may spend (MC1.10a1) ([#1864](https://github.com/macandy13/arkham-companion/issues/1864)) ([a85b4dd](https://github.com/macandy13/arkham-companion/commit/a85b4dd216fe715c7580d86b65b9c95beb03370b))
+* **engine:** an asset's controller as a modifier scope, for Laboratory Assistant (MF.2) ([#1872](https://github.com/macandy13/arkham-companion/issues/1872)) ([9405e06](https://github.com/macandy13/arkham-companion/commit/9405e065939275d84225a7b13e05ae06e126ef4f))
+* hand size modifiers, shown on the investigator panel (ME.7e6) ([#1855](https://github.com/macandy13/arkham-companion/issues/1855)) ([7adc0e9](https://github.com/macandy13/arkham-companion/commit/7adc0e9ae77f68babb0558945ec346035859bc48))
+* **scenarios:** the Arkham Woods are investigated with the skill they print (MC1.12) ([#1858](https://github.com/macandy13/arkham-companion/issues/1858)) ([a0475d3](https://github.com/macandy13/arkham-companion/commit/a0475d31298dfc876844e731895a9f9c00c8abb8))
+* **web:** an empty pile opens nothing (MI.16d) ([#1868](https://github.com/macandy13/arkham-companion/issues/1868)) ([b53c588](https://github.com/macandy13/arkham-companion/commit/b53c588b1b3e790dad0e6114593e1066391988a5))
+* **web:** one name per screen and game word (MU.11b) ([#1799](https://github.com/macandy13/arkham-companion/issues/1799)) ([4fcf2e5](https://github.com/macandy13/arkham-companion/commit/4fcf2e55f8df83a1ebb8e8daaaba33aede2b3293))
+* **web:** one notice look for everything the app tells the players (MI.2a) ([#1785](https://github.com/macandy13/arkham-companion/issues/1785)) ([0e42ce2](https://github.com/macandy13/arkham-companion/commit/0e42ce247102e8f5e291fb4aeec4866b6cce4a61))
+* **web:** the campaign log on the phone shows only seated investigators (MI.16c) ([#1866](https://github.com/macandy13/arkham-companion/issues/1866)) ([24206ba](https://github.com/macandy13/arkham-companion/commit/24206ba1040785ff3e79a6083bce7517ae837c23))
+* **web:** the home shelf is centred under the title while short (MI.16e) ([#1870](https://github.com/macandy13/arkham-companion/issues/1870)) ([cd13a35](https://github.com/macandy13/arkham-companion/commit/cd13a35df05a8ef28c42931527e56640e2781eef))
+
+
+### Bug fixes
+
+* **engine:** name the card whose revelation asks a question (MI.1) ([#1773](https://github.com/macandy13/arkham-companion/issues/1773)) ([059d2c5](https://github.com/macandy13/arkham-companion/commit/059d2c50dd018006bd0b900b238036afd59fce1c))
+* **web:** return from Settings to the page it was opened from (MI.18) ([#1861](https://github.com/macandy13/arkham-companion/issues/1861)) ([d258c3a](https://github.com/macandy13/arkham-companion/commit/d258c3a50cadffd8e528265924e1e5376686bdc4))
+
+
+### Refactoring
+
+* **engine:** heal and enemy damage move tokens (MU.1b) ([#1822](https://github.com/macandy13/arkham-companion/issues/1822)) ([c9e0f68](https://github.com/macandy13/arkham-companion/commit/c9e0f681322223d6ee8afd6bf2b847cc643bc0bc))
+* **engine:** investigators hold tokens like cards (MU.1a) ([#1816](https://github.com/macandy13/arkham-companion/issues/1816)) ([3e54159](https://github.com/macandy13/arkham-companion/commit/3e541592340359eee762cdd85a802dac79f88782))
+* **engine:** one positive-amount guard (MU.15) ([#1825](https://github.com/macandy13/arkham-companion/issues/1825)) ([2d411ac](https://github.com/macandy13/arkham-companion/commit/2d411ac2a7a6b13b1b03c40a408c793918d51e43))
+* one shared reading of a PR for the tooling (MU.13) ([#1826](https://github.com/macandy13/arkham-companion/issues/1826)) ([f0d6dd8](https://github.com/macandy13/arkham-companion/commit/f0d6dd878225dafc584051409d19b7b49bb4a2c8))
+
+
+### Documentation
+
+* add the MF engine follow-ups milestone ([#1849](https://github.com/macandy13/arkham-companion/issues/1849)) ([c36bd26](https://github.com/macandy13/arkham-companion/commit/c36bd260eda2e65835457ba82385375582deebd9))
+* link the live app in the README ([#1853](https://github.com/macandy13/arkham-companion/issues/1853)) ([c9efafc](https://github.com/macandy13/arkham-companion/commit/c9efafc3fa4fd1ef6e24bda00a9e206edb3fff85))
+
 ## [0.1.62](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.61...arkham-companion-v0.1.62) (2026-12-17)
 
 
