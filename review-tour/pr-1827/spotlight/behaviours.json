@@ -1,4 +1,31 @@
 {
-  "head": "ec94f23caa384668e4cbc1cf6a05d1f07f32c41f",
-  "behaviours": []
+  "head": "291bdcd9955ee7d3e53b786d24dc8c7fd406ccb4",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › Frozen in Fear s details with its Move to menu 56828 lay out of the game beneath the act or agenda",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_Frozen-in-Fear-s-details-with-its-Move-to-menu-56828-lay-out-of-the-game-beneath-the-act-or-agenda.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_Frozen-in-Fear-s-details-with-its-Move-to-menu-56828-lay-out-of-the-game-beneath-the-act-or-agenda.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_Frozen-in-Fear-s-details-with-its-Move-to-menu-56828-lay-out-of-the-game-beneath-the-act-or-agenda.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_Frozen-in-Fear-s-details-with-its-Move-to-menu-56828-lay-out-of-the-game-beneath-the-act-or-agenda.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › the Ghoul Priest s ways to fight opened from i 8f16b s as an action without one or by card effect",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-Ghoul-Priest-s-ways-to-fight-opened-from-i-8f16b-s-as-an-action-without-one-or-by-card-effect.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-Ghoul-Priest-s-ways-to-fight-opened-from-i-8f16b-s-as-an-action-without-one-or-by-card-effect.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_the-Ghoul-Priest-s-ways-to-fight-opened-from-i-8f16b-s-as-an-action-without-one-or-by-card-effect.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_the-Ghoul-Priest-s-ways-to-fight-opened-from-i-8f16b-s-as-an-action-without-one-or-by-card-effect.png"
+      }
+    }
+  ]
 }
