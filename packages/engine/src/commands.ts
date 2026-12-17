@@ -732,7 +732,7 @@ export type TokenMoveAmount = TokenAmount | 'all' | { upTo: TokenAmount };
  * control of 1 of the clues on Constance Dumaine". Moves as many as `from` holds, and none from
  * or to a card out of play or an investigator out of the scenario, since a card effect does as
  * much as it can (Rules Reference, "Effects"). Damage moves only onto a card with health and
- * horror only onto one with sanity (FAQ, October 2024); damage dealt from the pool lands on no
+ * horror only onto one with sanity (FAQ, October 2024); no damage, dealt or moved, lands on an
  * enemy a card keeps from being damaged, and wounds on an investigator are placed by
  * `woundEvents`, so they can defeat them ("heal 1 horror" is a move back to the pool). A card counting its own tokens
  * (`whenTokensOnSelf`) sees moved ones like placed ones, and an enemy that ends up with as much
