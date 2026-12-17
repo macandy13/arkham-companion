@@ -1,4 +1,4 @@
-import { CAMPAIGNS, playerCardDefs, SCENARIOS } from '@arkham/scenarios';
+import { CAMPAIGNS, playerCardDefs, SCENARIOS, type PlayableCampaign } from '@arkham/scenarios';
 import type {
   CampaignDefinition,
   CampaignDefinitionId,
@@ -60,47 +60,43 @@ export const scenarioCatalog: readonly ScenarioEntry[] = SCENARIOS.map(
   }),
 );
 
-/**
- * The campaigns the collection lists packs under (`CAMPAIGNS`), each once: a Return to version
- * shares its campaign's packs, so it has no place of its own there.
- */
-export const collectionCampaigns: readonly CampaignEntry[] = CAMPAIGNS.map(
-  ({ definition, textKey, packCodes }) => ({
+/** The wizard's entry of a playable campaign itself, without its Return to version. */
+function campaignEntry({ definition, textKey, packCodes }: PlayableCampaign): CampaignEntry {
+  return {
     id: definition.id,
     nameKey: `campaigns.${textKey}`,
     definition,
     storyKey: `story.${textKey}`,
     packCodes,
-  }),
-);
+  };
+}
+
+/**
+ * The campaigns the collection lists packs under (`CAMPAIGNS`), each once: a Return to version
+ * shares its campaign's packs, so it has no place of its own there.
+ */
+export const collectionCampaigns: readonly CampaignEntry[] = CAMPAIGNS.map(campaignEntry);
 
 /**
  * Every playable campaign the wizard can start: each of `CAMPAIGNS`, followed by its Return to
  * version (`PlayableCampaign.returnTo`), which keeps the campaign's log words.
  */
-export const campaignCatalog: readonly CampaignEntry[] = CAMPAIGNS.flatMap(
-  ({ definition, textKey, packCodes, returnTo }) => {
-    const campaign: CampaignEntry = {
-      id: definition.id,
-      nameKey: `campaigns.${textKey}`,
-      definition,
-      storyKey: `story.${textKey}`,
-      packCodes,
-    };
-    return returnTo === undefined
-      ? [campaign]
-      : [
-          campaign,
-          {
-            id: returnTo.definition.id,
-            nameKey: `campaigns.${returnTo.textKey}`,
-            definition: returnTo.definition,
-            storyKey: campaign.storyKey,
-            packCodes: returnTo.packCodes,
-          },
-        ];
-  },
-);
+export const campaignCatalog: readonly CampaignEntry[] = CAMPAIGNS.flatMap((playable) => {
+  const campaign = campaignEntry(playable);
+  const { returnTo } = playable;
+  return returnTo === undefined
+    ? [campaign]
+    : [
+        campaign,
+        {
+          id: returnTo.definition.id,
+          nameKey: `campaigns.${returnTo.textKey}`,
+          definition: returnTo.definition,
+          storyKey: campaign.storyKey,
+          packCodes: returnTo.packCodes,
+        },
+      ];
+});
 
 /** The scenario with `id`, if the catalog has it. */
 export function findScenario(id: ScenarioId): ScenarioEntry | undefined {
