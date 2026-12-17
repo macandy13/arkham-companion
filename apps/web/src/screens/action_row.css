@@ -301,9 +301,7 @@
 
 /*
  * One action's pill with its other ways (SplitAction, ME.31): the action's button and the ⋮ that
- * opens its menu side by side in the group's button row. The menu takes the app's menu look
- * (base.css) but opens upwards, since the row sits at the foot of the window and a menu below it
- * would be cut off.
+ * opens its ways side by side in the group's button row; the ways unfold in the row's tray below.
  */
 #board
   :is(dialog, dialog > article, [data-mode='location'], header > section)
@@ -379,22 +377,9 @@
 }
 
 /*
- * A long menu (a card's Move to… places, MH.2) scrolls within a height that fits above the pill
- * inside the smallest details window, which would otherwise cut off its first lines.
- */
-#app #board [data-split] > button[aria-expanded] + ul {
-  top: auto;
-  bottom: 100%;
-  inset-inline: 0 auto;
-  max-height: var(--split-menu-max-height);
-  margin: 0 0 var(--space-1);
-  overflow-y: auto;
-}
-
-/*
  * A ⋮'s ways in a window's action row (SplitAction, MI.9): a tray pressed into the paper at the
  * row's foot, as wide as the row, so the page grows to hold it instead of cutting off a popup. Its
- * label names the action, its notch points at the pressed ⋮ (`--tray-notch`, set by
+ * label names the action, its notch points at the pressed ⋮ (`--tray-notch-x`, set by
  * SplitAction), and each way is a ruled row. It unfolds downward with a short ease-out.
  */
 #board
@@ -432,7 +417,7 @@
   content: '';
   position: absolute;
   top: calc(var(--action-tray-notch) / -2 - var(--border-width));
-  left: calc(var(--tray-notch, 50%) - var(--action-tray-notch) / 2);
+  left: calc(var(--tray-notch-x, 50%) - var(--action-tray-notch) / 2);
   width: var(--action-tray-notch);
   height: var(--action-tray-notch);
   border-top: var(--border-width) solid var(--color-paper-rule);

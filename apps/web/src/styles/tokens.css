@@ -40,7 +40,6 @@
   --color-menu-danger: #e0645a;
   --menu-shadow: 0 var(--space-2) var(--space-4) rgb(0 0 0 / 45%);
   --menu-min-width: 15rem;
-  --split-menu-max-height: 11rem;
   /*
    * A ⋮'s ways unfolded as a tray at the foot of a window's action row (MI.9): pressed into the
    * paper, a notch pointing up at the ⋮, unfolding with a short ease-out.

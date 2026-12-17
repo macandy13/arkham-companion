@@ -124,7 +124,10 @@ describe('SplitAction', () => {
       tap('Ways to fight');
 
       fireEvent.pointerDown(screen.getByRole('button', { name: 'Fight by card effect · daisy' }));
+      const stillOpen = screen.queryByRole('list', { name: 'Ways to fight' });
       tap('Fight by card effect · daisy');
+
+      expect(stillOpen).not.toBeNull();
 
       expect(picked).toHaveBeenCalledWith('daisy');
       expect(screen.queryByRole('list', { name: 'Ways to fight' })).toBeNull();

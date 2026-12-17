@@ -57,7 +57,7 @@ export function SplitAction({
     if (!toggle) return;
     const pressed = toggle.getBoundingClientRect();
     const notch = pressed.left + pressed.width / 2 - tray.getBoundingClientRect().left;
-    tray.style.setProperty('--tray-notch', `${notch}px`);
+    tray.style.setProperty('--tray-notch-x', `${notch}px`);
   });
 
   if (primary !== undefined && ways.length === 0)
