@@ -15,16 +15,17 @@ export function Menu({
   children,
 }: {
   /** The button's line icon. */
-  icon: 'more' | 'menu';
+  readonly icon: 'more' | 'menu';
   /** The button's name ("Menu", "More for The Gathering"). */
-  label: string;
+  readonly label: string;
   /** Names the menu as a navigation landmark; without it the menu is a plain block. */
-  navLabel?: string;
-  children: (close: () => void) => ReactNode;
+  readonly navLabel?: string;
+  readonly children: (close: () => void) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const { ref, onKeyDown } = useDismiss<HTMLElement>(open, close);
+  // A callback ref, since one `RefObject<HTMLElement>` types as neither a `div`'s nor a `nav`'s ref.
   const hold = (element: HTMLElement | null) => {
     ref.current = element;
   };
