@@ -4,7 +4,7 @@
 
 - A constant ability applies only while its card is in play.
   Test: [`packages/engine/src/modifiers.test.ts › effectiveValue with a modifier of each enemy › gives nothing while the agenda waits under the current one: the ghoul keeps fight 3`](../../packages/engine/src/modifiers.test.ts#L141)
-  Test: [`packages/engine/src/enemy_damage_restrictions.test.ts › an enemy that cannot be damaged at a location with Fire! attached › damages the ghoul in the hall again once the agenda has left play`](../../packages/engine/src/enemy_damage_restrictions.test.ts#L78)
+  Test: [`packages/engine/src/enemy_damage_restrictions.test.ts › an enemy that cannot be damaged at a location with Fire! attached › damages the ghoul in the hall again once the agenda has left play`](../../packages/engine/src/enemy_damage_restrictions.test.ts#L79)
   - Set-aside, removed, in-deck, in-hand, discarded and victory-display cards are out of play, so their abilities do nothing.
   - A card placed beneath a location or the act is out of play too, face down unless the effect says otherwise: our reading of [In Play and Out of Play](https://arkhamdb.com/rules#In_Play_and_Out_of_Play) (only cards in a threat area, at a location or put into play next to the act or agenda deck are in play), as the Smoke and Mirrors guide separates "in play" from "beneath a location". Moving an in-play card there makes it leave play.
     Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › moves the ghoul beneath the hall without its damage, as cards beneath another are out of play`](../../packages/engine/src/engine.test.ts#L448)
@@ -93,6 +93,8 @@
   Test: [`packages/engine/src/modifiers.test.ts › effectiveValue › never goes below 0, e.g. -5 shroud on the study (shroud 3)`](../../packages/engine/src/modifiers.test.ts#L80)
   Test: [`packages/engine/src/modifiers.test.ts › skillValues › never goes below 0: intellect 2 with -5`](../../packages/engine/src/modifiers.test.ts#L239)
   Test: [`packages/engine/src/modifiers.test.ts › health and sanity modifiers on an investigator › never goes below 0: sanity 5 with -7`](../../packages/engine/src/modifiers.test.ts#L425)
+  - An investigator's maximum hand size (8, [Upkeep Phase](https://arkhamdb.com/rules#Upkeep_Phase) 4.5) is a modified value too; the players discard down to it themselves, and their panel shows it while a card changes it.
+    Test: [`packages/engine/src/modifiers.test.ts › a hand size modifier › shows alice’s hand size as $handSize with a $by hand size treachery in her threat area`](../../packages/engine/src/modifiers.test.ts#L660)
   - An enemy's health and the damage and horror of its attack are modified values too (Mask of Umôrdhoth's "+2 health", Unnatural Strength's "deals +1 damage"): damage defeats the enemy at its modified health, every attack deals the modified damage and horror, and the board shows them.
     Test: [`packages/engine/src/modifiers.test.ts › enemy health and attack modifiers › a ghoul (health 3) with $name is defeated by 3 damage: $defeated`](../../packages/engine/src/modifiers.test.ts#L305)
     Test: [`packages/engine/src/modifiers.test.ts › enemy health and attack modifiers › shows the ghoul’s raised health on the board: 3 + 2`](../../packages/engine/src/modifiers.test.ts#L322)
