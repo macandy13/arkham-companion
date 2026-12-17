@@ -1576,6 +1576,7 @@ function hostChangesOf(
         case 'evade':
         case 'damage':
         case 'horror':
+        case 'doomThreshold':
           return [{ kind: 'value', value: modifier.value, by: modifier.by }];
         case 'health':
           return isInvestigatorScope(modifier.of)
