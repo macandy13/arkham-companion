@@ -28,7 +28,7 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Midnight Masks reference card › leaves alice $clues.alice of her 2 clues for the tablet on $difficulty when she answers $outcome`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L129)
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Devourer Below reference card › places $doom doom on the nearest enemy for the cultist on $difficulty`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L148)
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Devourer Below reference card › wounds alice for the tablet on $difficulty with a Monster at her location`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L166)
-       Test: [`packages/engine/src/token_effects.test.ts › symbol token effects in a skill test › uses the side of the reference card for the difficulty: none on Hard here`](../../packages/engine/src/token_effects.test.ts#L162)
+       Test: [`packages/engine/src/token_effects.test.ts › symbol token effects in a skill test › uses the side of the reference card for the difficulty: none on Hard here`](../../packages/engine/src/token_effects.test.ts#L164)
    - elder sign uses the tester's investigator card,
    - and auto-fail fails the test.
 5. Modified skill = base skill plus icons, the token's modifier and active effects.

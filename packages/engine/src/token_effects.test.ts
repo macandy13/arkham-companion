@@ -73,8 +73,8 @@ const aliceTested = newGame()
   .withConnection(study, hall)
   .withInvestigator(alice, {
     locationId: study,
-    health: { max: 5, damage: 0 },
-    sanity: { max: 5, horror: 0 },
+    health: 5,
+    sanity: 5,
   })
   .withCard(dread, blankTreachery('dread'), threatAreaOf(alice));
 const ghoulCard = blankEnemy('ghoul', { traits: [trait('Ghoul')] });
@@ -86,8 +86,8 @@ function woundsAfter(
   revealed: readonly ChaosToken[],
 ) {
   const after = afterAnsweredTest(table, { investigator: alice, card: dread, outcome, revealed });
-  const { health, sanity } = investigatorOf(after, alice);
-  return { damage: health.damage, horror: sanity.horror };
+  const { tokens } = investigatorOf(after, alice);
+  return { damage: tokens.damage ?? 0, horror: tokens.horror ?? 0 };
 }
 
 describe('symbol token effects in a skill test', () => {
@@ -150,7 +150,9 @@ describe('symbol token effects in a skill test', () => {
     }
 
     const wounds = events.flatMap((event) =>
-      event.type === 'InvestigatorChanged' ? [`${event.stat} +${event.delta}`] : [],
+      event.type === 'TokensChanged' && 'investigatorId' in event
+        ? [`${event.token} +${event.delta}`]
+        : [],
     );
     expect(wounds).toEqual(['damage +1', 'damage +2', 'horror +1']);
   });
