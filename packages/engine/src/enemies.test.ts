@@ -706,9 +706,7 @@ describe('MoveEnemy toward a location', () => {
     ({ type: 'MoveEnemy', enemyId: ghoul, toward }) as const;
 
   it('moves an enemy in the attic one location towards the hall, into the cellar', () => {
-    const { context, state } = hallCellarAttic
-      .withCard(ghoul, ghoulCard, atLocation(attic))
-      .start();
+    const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, atLocation(attic)).start();
 
     const after = stateAfter(context, state, moveGhoulToward(hall));
 
@@ -724,9 +722,7 @@ describe('MoveEnemy toward a location', () => {
   });
 
   it('moves an exhausted enemy too', () => {
-    const { context, state } = hallCellarAttic
-      .withCard(ghoul, ghoulCard, atLocation(attic))
-      .start();
+    const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, atLocation(attic)).start();
     const exhausted = stateAfter(context, state, { type: 'ExhaustCard', cardId: ghoul });
 
     const after = stateAfter(context, exhausted, moveGhoulToward(hall));
@@ -739,7 +735,7 @@ describe('MoveEnemy toward a location', () => {
     { name: 'there is no path there', toward: instanceId('shed') },
     { name: 'the target is set aside, not in play', toward: instanceId('set_aside_parlor') },
   ])('leaves the enemy in the cellar when $name', ({ toward }) => {
-    const { context, state } = hallCellarAttic
+    const { context, state } = aliceInHall
       .withLocation(instanceId('shed'), blankLocation('shed'))
       .withCard(instanceId('set_aside_parlor'), blankLocation('parlor'), setAside)
       .withCard(ghoul, ghoulCard, atLocation(cellar))
@@ -774,9 +770,7 @@ describe('MoveEnemy toward a location', () => {
   });
 
   it('rejects a chosen step that is not the first of its shortest ways', () => {
-    const { context, state } = hallCellarAttic
-      .withCard(ghoul, ghoulCard, atLocation(attic))
-      .start();
+    const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, atLocation(attic)).start();
 
     expect(rejectionFrom(context, state, { ...moveGhoulToward(hall), to: hall })).toEqual({
       code: 'enemyCannotMove',
