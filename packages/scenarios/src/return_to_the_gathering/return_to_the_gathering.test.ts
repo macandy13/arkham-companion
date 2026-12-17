@@ -333,6 +333,18 @@ describe('Return to the Gathering location and enemy abilities', () => {
     return table;
   }
 
+  it('forbids tank the draw action in the Guest Hall, not seeker in the Study', () => {
+    const table = twoPlayerTable(1);
+    table.nextPhase();
+    table.startTurn(tank);
+    table.moveTo(tank, byName('Guest Hall'));
+
+    expect(table.board.perInvestigator('forbidden')).toEqual({
+      tank: { actions: ['draw'] },
+      seeker: undefined,
+    });
+  });
+
   it('has tank discard 1 random card after failing to investigate the Bedroom', () => {
     const table = soloTable(1);
     table.nextPhase();

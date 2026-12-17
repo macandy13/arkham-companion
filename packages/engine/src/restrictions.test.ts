@@ -17,7 +17,7 @@ import {
   setAside,
   type Zone,
 } from './index';
-import { answer, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
+import { answer, investigatorOf, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
@@ -304,5 +304,63 @@ describe('a treachery whose investigator cannot play assets or events (Dissonant
     expect(
       stateAfter(context, state, { type: 'PlayCard', investigatorId: alice }).investigators,
     ).toEqual(state.investigators);
+  });
+});
+
+describe('a location whose investigators cannot take draw actions (the Guest Hall)', () => {
+  const bob = investigatorId('bob');
+  const guestHall = instanceId('guest_hall');
+  /** A location that forbids each investigator in it to take draw actions. */
+  const guestHallCard = blankLocation('guest_hall', {
+    restrictions: [{ cannot: ['draw'], what: 'actions', of: 'investigatorsHere' }],
+  });
+  /** Alice in the guest hall, bob in the hall next door. */
+  const aliceInGuestHall = newGame()
+    .withLocation(guestHall, guestHallCard, { revealed: true })
+    .withLocation(hall, blankLocation('hall'), { revealed: true })
+    .withConnection(guestHall, hall)
+    .withInvestigator(alice, { locationId: guestHall })
+    .withInvestigator(bob, { locationId: hall });
+
+  it('rejects alice’s draw action and lets bob spend an action on his', () => {
+    const { context, state } = aliceInGuestHall.start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'DrawCards',
+        investigatorId: alice,
+        amount: 1,
+        asAction: true,
+      }),
+    ).toEqual({ code: 'restrictedFor', cannot: 'draw', what: 'actions', investigatorId: alice });
+    expect(
+      investigatorOf(
+        stateAfter(context, state, {
+          type: 'DrawCards',
+          investigatorId: bob,
+          amount: 1,
+          asAction: true,
+        }),
+        bob,
+      ).actionsRemaining,
+    ).toBe(2);
+  });
+
+  it('leaves a card effect’s draw for alice to the players', () => {
+    const { context, state } = aliceInGuestHall.start();
+
+    expect(
+      stateAfter(context, state, { type: 'DrawCards', investigatorId: alice, amount: 1 })
+        .investigators,
+    ).toEqual(state.investigators);
+  });
+
+  it('shows the draw action forbidden on alice only', () => {
+    const table = PlayTable.start(aliceInGuestHall);
+
+    expect(table.board.perInvestigator('forbidden')).toEqual({
+      alice: { actions: ['draw'] },
+      bob: undefined,
+    });
   });
 });

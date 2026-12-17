@@ -49,6 +49,7 @@ import {
 import {
   handleAdjustInvestigator,
   deferToPlayers,
+  handleDrawCards,
   handleSpendCluesAsGroup,
   handleGainResources,
   handleSpendResources,
@@ -238,7 +239,7 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: (_ctx, state, command) => handleSpendResources(state, command),
     allowedWhilePending: true,
   },
-  DrawCards: { handle: deferToPlayers, provokes: asAction },
+  DrawCards: { handle: handleDrawCards, provokes: asAction },
   SearchDeck: { handle: deferToPlayers },
   DiscardFromHand: { handle: deferToPlayers },
   DiscardAsset: { handle: deferToPlayers },
