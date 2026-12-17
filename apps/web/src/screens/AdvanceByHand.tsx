@@ -35,7 +35,7 @@ export function useAdvanceByHand(
   const { actions, busy } = usePlay();
   const [pending, setPending] = useState<Pending | undefined>();
   const { number } = current;
-  const ref = number === undefined ? { deck } : { deck, number };
+  const ref = { deck, number };
   const targetName = (target: AdvanceTarget) =>
     target.stage === undefined
       ? target.name

@@ -231,7 +231,7 @@ export function drawPickedCard(
  */
 export interface StageDeckRef {
   readonly deck: StageDeck;
-  readonly number?: DeckNumber;
+  readonly number?: DeckNumber | undefined;
 }
 
 /**
