@@ -356,20 +356,24 @@
   --card-dialog-kicker-portrait-size: 1.875rem;
   /*
    * On a phone held upright a card dialog is a sheet along the bottom, rounded at its top, with a
-   * grab handle; its card peeks out over the sheet's top edge by this much, beside the title,
-   * which stands at least as tall as the part of the card over the sheet.
+   * grab handle, leaving `--card-dialog-peek` of the screen above it; an investigator's portrait
+   * peeks out over the sheet's top edge, beside the title, which stands at least as tall as the
+   * part of the portrait over the sheet.
    */
   --card-dialog-sheet-radius: 1.125rem;
   --card-dialog-grab-width: 2.5rem;
   --card-dialog-grab-height: 0.25rem;
-  --card-dialog-peek-width: 10.5rem;
   --card-dialog-peek: 7.375rem;
-  --card-dialog-peek-title-height: 6rem;
-  --card-dialog-peek-landscape-width: 12.5rem;
-  --card-dialog-peek-landscape: 5.25rem;
   --card-dialog-peek-portrait: 2.875rem;
   --card-dialog-peek-portrait-title-height: 3.5rem;
-  --card-dialog-peek-turn: -2deg;
+  /*
+   * On a phone a card dialog's card is a thumbnail on the sheet, left of its title (MI.8): this
+   * wide upright, the landscape one wider, and this far down where anchor positioning is missing
+   * (the sheet's padding and its handle).
+   */
+  --card-dialog-thumb-width: 4rem;
+  --card-dialog-thumb-landscape-width: 5.5rem;
+  --card-dialog-thumb-top: 3.5rem;
   /*
    * A card dialog lowered out of the board's way (CardDialog `lowerable`): only this much of its
    * page shows along the bottom, its handle, kicker and title.

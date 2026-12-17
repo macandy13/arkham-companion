@@ -466,8 +466,9 @@
 
 /*
  * A phone held upright: the page is a sheet along the bottom, rounded at its top with a grab
- * handle, its footer's buttons sharing its width. The card peeks out over the sheet's top edge on
- * the left, the title beside it; a tap on it shows it whole.
+ * handle, its footer's buttons sharing its width. The card lies as a small thumbnail on the
+ * sheet, left of the kicker and the title (MI.8); a tap on it shows it whole. An investigator's
+ * portrait still peeks out over the sheet's top edge.
  */
 @media (orientation: portrait) and (max-width: 40rem) {
   #board dialog[data-shell][open] {
@@ -514,15 +515,28 @@
     margin: 0;
   }
 
-  #board dialog[data-shell='beside'] > figure[data-part='cards'] {
-    top: calc(-1 * var(--card-dialog-peek));
-    width: var(--card-dialog-peek-width);
-    rotate: var(--card-dialog-peek-turn);
+  /*
+   * The thumbnail stands at the title's top, as far in from the sheet's left as the page's text;
+   * without anchor positioning it takes the top of a sheet with a handle and no attached cards.
+   */
+  #board dialog[data-shell] > figure[data-part='cards'] {
+    top: var(--card-dialog-thumb-top);
+    width: var(--card-dialog-thumb-width);
   }
 
   #board dialog[data-shell='above'] > figure[data-part='cards'] {
-    top: calc(-1 * var(--card-dialog-peek-landscape));
-    width: var(--card-dialog-peek-landscape-width);
+    width: var(--card-dialog-thumb-landscape-width);
+  }
+
+  @supports (anchor-name: --card-dialog-title) {
+    #board dialog[data-shell] > article > hgroup {
+      anchor-name: --card-dialog-title;
+    }
+
+    #board dialog[data-shell] > figure[data-part='cards'] {
+      position-anchor: --card-dialog-title;
+      top: anchor(top);
+    }
   }
 
   #board dialog[data-shell='portrait'] > picture {
@@ -536,7 +550,7 @@
 
   #board dialog[data-shell] > article > hgroup {
     display: grid;
-    align-content: end;
+    align-content: center;
     justify-items: start;
   }
 
@@ -549,19 +563,15 @@
     justify-content: flex-start;
   }
 
+  /* The title beside the thumbnail, at least as tall as it, so the rows start under both. */
   #board dialog[data-shell='beside'] > article > hgroup {
-    min-height: var(--card-dialog-peek-title-height);
-    margin-inline-start: calc(var(--card-dialog-peek-width) + var(--space-2));
+    min-height: calc(var(--card-dialog-thumb-width) * 7 / 5);
+    margin-inline-start: calc(var(--card-dialog-thumb-width) + var(--space-2));
   }
 
-  /*
-   * A sideways card leaves too little room beside it for a title, so the title starts under it,
-   * past the part of the card that lies on the sheet.
-   */
   #board dialog[data-shell='above'] > article > hgroup {
-    margin-block-start: calc(
-      var(--card-dialog-peek-landscape-width) * 5 / 7 - var(--card-dialog-peek-landscape)
-    );
+    min-height: calc(var(--card-dialog-thumb-landscape-width) * 5 / 7);
+    margin-inline-start: calc(var(--card-dialog-thumb-landscape-width) + var(--space-2));
   }
 
   #board dialog[data-shell='portrait'] > article > hgroup {
@@ -575,7 +585,7 @@
 
   /*
    * The sheet's bottom is the screen's, so on a phone the fan lies over the sheet's top edge
-   * instead, at the right, clear of the × and of the card peeking out at the left, and the sheet
+   * instead, at the right, clear of the ×, and the sheet
    * keeps room under its top edge for the half that lies on it.
    */
   #board dialog[data-shell] > [data-part='tucked'] {
