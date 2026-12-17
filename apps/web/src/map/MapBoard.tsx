@@ -334,7 +334,7 @@ function MapDrawing({
         maxScale={MAX_ZOOM}
         panning={{ excluded: ['g[data-drag]', 'g[role="button"]'] }}
         doubleClick={{ excluded: ['g[data-location]'] }}
-        onTransformed={sheet ? measureSheet : undefined}
+        {...(sheet ? { onTransformed: measureSheet } : {})}
       >
         <ZoomControls />
         <TransformComponent>
