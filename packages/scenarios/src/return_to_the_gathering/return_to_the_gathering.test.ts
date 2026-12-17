@@ -1,0 +1,313 @@
+import { describe, expect, it } from 'vitest';
+import {
+  byName,
+  cardDbWith,
+  checkInvariants,
+  investigatorId,
+  mapId,
+  PlayTable,
+  type Command,
+  type InvestigatorId,
+  type ScenarioContext,
+} from '@arkham/engine';
+import {
+  answer,
+  codesIn,
+  investigatorSeats,
+  standardInvestigatorCards,
+} from '@arkham/engine/test/utils';
+import { GATHERING_CODES, WHATS_GOING_ON_DECISION } from '../the_gathering/cards';
+import { RETURN_TO_THE_GATHERING_CODES, returnToTheGatheringCards } from './cards';
+import { returnToTheGathering } from './scenario';
+
+const ctx: ScenarioContext = {
+  cards: cardDbWith(returnToTheGatheringCards, standardInvestigatorCards),
+  scenario: returnToTheGathering,
+};
+const house = mapId('house');
+const tank = investigatorId('tank');
+const seeker = investigatorId('seeker');
+
+/** Two investigators, tank (the lead) and seeker, at a table shuffled with `seed`. */
+function twoPlayerTable(seed: number): PlayTable {
+  return PlayTable.setUp(ctx, { investigators: investigatorSeats(2), seed });
+}
+
+/** One investigator, tank, at a table shuffled with `seed`. */
+function soloTable(seed: number): PlayTable {
+  return PlayTable.setUp(ctx, { investigators: investigatorSeats(1), seed });
+}
+
+/** The players give `investigator` `clues` clues by hand, as if found earlier. */
+function giveClues(table: PlayTable, investigator: InvestigatorId, clues: number): void {
+  table.play({
+    type: 'AdjustInvestigator',
+    investigatorId: investigator,
+    token: 'clue',
+    delta: clues,
+  });
+}
+
+/**
+ * Round 1 of a solo game shuffled with `seed`: tank, with 3 clues given by hand, walks into the
+ * Guest Hall and advances Mysterious Gateway, which moves tank into the Hole in the Wall; tank
+ * passes its test.
+ */
+function throughTheGateway(seed: number): PlayTable {
+  const table = soloTable(seed);
+  table.nextPhase();
+  giveClues(table, tank, 3);
+  table.startTurn(tank);
+  table.moveTo(tank, byName('Guest Hall'));
+  table.spendCluesToAdvanceAct();
+  table.resolveTest('pass', { for: tank });
+  return table;
+}
+
+describe('Return to the Gathering setup', () => {
+  it('replaces act 1 with Mysterious Gateway and keeps the Core Set agendas and acts 2 and 3', () => {
+    const table = soloTable(1);
+
+    expect(table.board.namesIn({ kind: 'agendaDeck' })).toEqual([
+      "What's Going On?!",
+      'Rise of the Ghouls',
+      "They're Getting Out!",
+    ]);
+    expect(table.board.namesIn({ kind: 'actDeck' })).toEqual([
+      'Mysterious Gateway',
+      'The Barrier',
+      'What Have You Done?',
+    ]);
+  });
+
+  it('starts the investigators in the Study, next to the Guest Hall, Bedroom and Bathroom', () => {
+    const table = twoPlayerTable(1);
+
+    expect(table.board.locationsOn(house)).toEqual(['Study', 'Bedroom', 'Guest Hall', 'Bathroom']);
+    expect(table.board.perInvestigator('at')).toEqual({ tank: 'Study', seeker: 'Study' });
+    expect(table.board.location(byName('Study'))).toMatchObject({ revealed: true, clues: 2 });
+  });
+
+  const returnToAttic = RETURN_TO_THE_GATHERING_CODES.attic;
+  const returnToCellar = RETURN_TO_THE_GATHERING_CODES.cellar;
+  const coreAttic = GATHERING_CODES.attic;
+  const coreCellar = GATHERING_CODES.cellar;
+
+  it.each([
+    { seed: 1, attic: 'Return to', cellar: 'Return to', kept: [returnToAttic, returnToCellar] },
+    { seed: 3, attic: 'Core Set', cellar: 'Core Set', kept: [coreAttic, coreCellar] },
+    { seed: 4, attic: 'Return to', cellar: 'Core Set', kept: [returnToAttic, coreCellar] },
+  ])(
+    'sets aside the $attic Attic and the $cellar Cellar with seed $seed, leaving the others out',
+    ({ seed, kept }) => {
+      const table = soloTable(seed);
+
+      expect(table.board.namesIn({ kind: 'setAside' })).toEqual([
+        'Attic',
+        'Cellar',
+        'Hallway',
+        'Parlor',
+        'Field of Graves',
+        'Ghoul Pits',
+        'Ghoul Priest',
+        'Lita Chantler',
+      ]);
+      expect(codesIn(table.state, { kind: 'setAside' }).slice(0, 2)).toEqual(kept);
+    },
+  );
+
+  it('builds the encounter deck from the Ghouls of Umôrdhoth instead of the Core Set Ghouls', () => {
+    const table = soloTable(1);
+
+    const deck = table.board.namesIn({ kind: 'encounterDeck' });
+
+    expect(deck).toEqual(
+      expect.arrayContaining([
+        'Corpse-Hungry Ghoul',
+        'Ghoul from the Depths',
+        "The Zealot's Seal",
+        'Grave-Eater',
+        'Acolyte of Umôrdhoth',
+        'Chill from Below',
+      ]),
+    );
+    expect(deck).not.toContain('Ghoul Minion');
+    expect(deck).not.toContain('Ravenous Ghoul');
+    expect(deck).not.toContain('Grasping Hands');
+  });
+});
+
+describe('Return to the Gathering act 1, Mysterious Gateway', () => {
+  /**
+   * Round 1: tank (3 clues, given by hand) walks into the Guest Hall; seeker (3 clues) stays in
+   * the Study unless `seekerToo`, then goes there first.
+   */
+  function inTheGuestHall({ seekerToo }: { seekerToo: boolean }): PlayTable {
+    const table = twoPlayerTable(1);
+    table.nextPhase();
+    giveClues(table, tank, 3);
+    giveClues(table, seeker, 3);
+    if (seekerToo) {
+      table.startTurn(seeker);
+      table.moveTo(seeker, byName('Guest Hall'));
+      table.endTurn(seeker);
+    }
+    table.startTurn(tank);
+    table.moveTo(tank, byName('Guest Hall'));
+    return table;
+  }
+
+  it.each([
+    { seekerToo: false, held: 3 },
+    { seekerToo: true, held: 6 },
+  ])(
+    'counts $held clues towards its 6 when seeker joins tank in the Guest Hall: $seekerToo',
+    ({ seekerToo, held }) => {
+      const table = inTheGuestHall({ seekerToo });
+
+      expect(table.board.act?.advance).toMatchObject({ held, threshold: 6 });
+    },
+  );
+
+  it('puts the Hole in the Wall into play and the lead picks who in the Guest Hall moves there', () => {
+    const table = inTheGuestHall({ seekerToo: true });
+
+    table.spendCluesToAdvanceAct();
+
+    expect(table.board.locationsOn(house)).toContain('Hallway');
+    expect(table.board.decisions).toMatchObject([
+      { kind: 'chooseInvestigator', options: ['tank', 'seeker'] },
+    ]);
+  });
+
+  it('reveals the Hole in the Wall as seeker enters, putting the Attic, Cellar and Parlor into play', () => {
+    const table = inTheGuestHall({ seekerToo: true });
+    table.spendCluesToAdvanceAct();
+
+    table.answer(byName('Mysterious Gateway'), 'seeker');
+
+    expect(table.board.perInvestigator('at')).toEqual({ tank: 'Guest Hall', seeker: 'Hallway' });
+    expect(table.board.location(byName('Hallway')).revealed).toBe(true);
+    expect(table.board.locationsOn(house)).toEqual([
+      'Study',
+      'Bedroom',
+      'Guest Hall',
+      'Bathroom',
+      'Hallway',
+      'Attic',
+      'Cellar',
+      'Parlor',
+    ]);
+    expect(checkInvariants(table.state)).toEqual([]);
+  });
+
+  it('has seeker test willpower (4) and discard 1 random card for each point failed by', () => {
+    const table = inTheGuestHall({ seekerToo: true });
+    table.spendCluesToAdvanceAct();
+    table.answer(byName('Mysterious Gateway'), 'seeker');
+    const asked = table.state.pending;
+    const logged = table.events.length;
+
+    table.resolveTest({ failedBy: 2 }, { for: seeker });
+
+    expect(asked).toMatchObject([
+      { kind: 'skillTestResult', skillTest: { skill: 'willpower', difficulty: 4 } },
+    ]);
+    const discardOne = {
+      type: 'CommandDeferred',
+      command: expect.objectContaining({
+        type: 'DiscardFromHand',
+        investigatorId: seeker,
+        amount: 1,
+        atRandom: true,
+      }),
+    };
+    expect(table.events.slice(logged).filter((e) => e.type === 'CommandDeferred')).toEqual([
+      discardOne,
+      discardOne,
+    ]);
+    expect(table.board.act?.name).toBe('The Barrier');
+  });
+});
+
+describe('Return to the Gathering house', () => {
+  it.each([
+    { room: 'Attic', puts: 'Field of Graves' },
+    { room: 'Cellar', puts: 'Ghoul Pits' },
+  ])('puts the $puts into play as tank enters the Return to $room', ({ room, puts }) => {
+    // Seed 1 sets aside the Return to Attic and Cellar.
+    const table = throughTheGateway(1);
+
+    table.moveTo(tank, byName(room));
+
+    expect(table.board.locationsOn(house)).toContain(puts);
+    expect(checkInvariants(table.state)).toEqual([]);
+  });
+
+  it('keeps the Field of Graves set aside when the Core Set Attic was chosen', () => {
+    // Seed 3 sets aside the Core Set Attic and Cellar.
+    const table = throughTheGateway(3);
+
+    table.moveTo(tank, byName('Attic'));
+
+    expect(table.board.namesIn({ kind: 'setAside' })).toContain('Field of Graves');
+  });
+
+  it("counts tank's clues in the Hole in the Wall towards The Barrier's spend as the round ends", () => {
+    const table = throughTheGateway(1);
+
+    giveClues(table, tank, 3);
+
+    expect(table.board.act).toMatchObject({
+      name: 'The Barrier',
+      advance: { kind: 'spendCluesAtRoundEnd', held: 3, threshold: 3 },
+    });
+  });
+
+  it('spawns the Ghoul Priest in the Hole in the Wall, engaging tank there, as The Barrier advances', () => {
+    const table = throughTheGateway(1);
+
+    // The round-end spend is the engine's (card_actions.test.ts); this is only its reverse side.
+    table.play({ type: 'Advance', deck: 'act' });
+
+    expect(table.board.investigator(tank).at).toBe('Hallway');
+    expect(table.board.enemiesEngagedWith(tank).map((enemy) => enemy.name)).toEqual([
+      'Ghoul Priest',
+    ]);
+  });
+});
+
+describe("Return to the Gathering agenda 3, They're Getting Out!", () => {
+  // No table verb advances an agenda without its doom, so these advance it directly.
+  const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
+
+  /** `table` at agenda 3, agenda 1's choice answered with the random discards. */
+  function toAgenda3(table: PlayTable): PlayTable {
+    table.play(advanceAgenda);
+    table.play(answer(WHATS_GOING_ON_DECISION, 'discard'));
+    table.play(advanceAgenda);
+    return table;
+  }
+
+  it('traps the investigators (R3) when it advances during Mysterious Gateway', () => {
+    const table = toAgenda3(soloTable(1));
+
+    table.play(advanceAgenda);
+
+    expect(table.state.meta).toMatchObject({ ended: true, resolution: 'R3' });
+  });
+
+  it('places 1 doom for the Flesh-Eater engaged with tank in the Hole in the Wall as the round ends', () => {
+    // Seed 1: agenda 2 has tank draw the Flesh-Eater, which spawns at the Attic.
+    const table = toAgenda3(throughTheGateway(1));
+    table.moveEnemy(byName('Flesh-Eater'), byName('Hallway'));
+    table.endTurn(tank);
+    table.nextPhase();
+    table.resolveEnemyAttacks();
+    expect(table.board.agenda?.doom).toBe(0);
+
+    expect(table.nextPhase()).toEqual({ round: 1, phase: 'upkeep' });
+
+    expect(table.board.agenda?.doom).toBe(1);
+  });
+});
