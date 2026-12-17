@@ -8,6 +8,10 @@ import { describe, expect, it } from 'vitest';
 import { coreSet2026PlayerCardDefs, coreSetPlayerCardDefs } from './player_cards';
 import { queenOfAshCardDefs } from './queen_of_ash/cards';
 import { returnToTheGatheringCardDefs } from './return_to_the_gathering/cards';
+import {
+  RETURN_TO_THE_MIDNIGHT_MASKS_CODES,
+  returnToTheMidnightMasksCardDefs,
+} from './return_to_the_midnight_masks/cards';
 import { smokeAndMirrorsCardDefs } from './smoke_and_mirrors/cards';
 import { spreadingFlamesCardDefs } from './spreading_flames/cards';
 import { theDevourerBelowCardDefs } from './the_devourer_below/cards';
@@ -155,10 +159,13 @@ function cachedPack(pack: CheckedPack): readonly CardDef[] {
 }
 
 /**
- * Cards ArkhamDB doesn't list as cards of their own: The Masked Hunter is the reverse side of
- * agenda 1 (01121a), which the pack data only links to.
+ * Cards ArkhamDB doesn't list as cards of their own: The Masked Hunter and Narôgath are the reverse
+ * sides of the two agenda 1 versions (01121a, 50026a), which the pack data only links to.
  */
-const reverseSides: readonly string[] = [MIDNIGHT_MASKS_CODES.theMaskedHunter];
+const reverseSides: readonly string[] = [
+  MIDNIGHT_MASKS_CODES.theMaskedHunter,
+  RETURN_TO_THE_MIDNIGHT_MASKS_CODES.narogath,
+];
 
 /** Each hand-entered card with a label for the test name. */
 const labelled = (cards: readonly CardStats[]) =>
@@ -180,7 +187,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
   {
     campaign: 'Return to the Night of the Zealot',
     pack: 'rtnotz',
-    cards: returnToTheGatheringCardDefs,
+    cards: [...returnToTheGatheringCardDefs, ...returnToTheMidnightMasksCardDefs],
   },
   {
     campaign: 'Brethren of Ash',

@@ -3,6 +3,8 @@ import { brethrenOfAsh } from './brethren_of_ash/campaign';
 import { nightOfTheZealot } from './night_of_the_zealot/campaign';
 import { returnToTheGatheringCards } from './return_to_the_gathering/cards';
 import { returnToTheGathering } from './return_to_the_gathering/scenario';
+import { returnToTheMidnightMasksCards } from './return_to_the_midnight_masks/cards';
+import { returnToTheMidnightMasks } from './return_to_the_midnight_masks/scenario';
 import { queenOfAshCards } from './queen_of_ash/cards';
 import { queenOfAsh } from './queen_of_ash/scenario';
 import { smokeAndMirrorsCards } from './smoke_and_mirrors/cards';
@@ -54,6 +56,12 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     definition: returnToTheGathering,
     cards: returnToTheGatheringCards,
     textKey: 'returnToTheGathering',
+    packCodes: ['rtnotz'],
+  },
+  {
+    definition: returnToTheMidnightMasks,
+    cards: returnToTheMidnightMasksCards,
+    textKey: 'returnToTheMidnightMasks',
     packCodes: ['rtnotz'],
   },
   { definition: spreadingFlames, cards: spreadingFlamesCards, textKey: 'spreadingFlames' },
