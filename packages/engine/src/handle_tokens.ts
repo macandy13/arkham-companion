@@ -152,8 +152,8 @@ function changed(holder: ResolvedHolder, token: TokenKind, delta: number): Event
 }
 
 /**
- * Whether `token`s may land on `card`: no damage placed on an enemy a card keeps from being damaged
- * (`isEnemyRestricted` `damaged`, A Gathering), damage moved off another card only on a card with health,
+ * Whether `token`s may land on `card`: no damage, placed or moved, on an enemy a card keeps from being
+ * damaged (`isEnemyRestricted` `damaged`, A Gathering), damage moved off another card only on a card with health,
  * and horror only on one with sanity (FAQ v2.5, moving damage/horror), and no doom on an enemy a
  * card keeps it off (`isEnemyRestricted`, Handcuffs). Tokens `placed` from the pool land wherever
  * the card text puts them, since that text is what lets them be there (Curtain Call's act places
@@ -168,9 +168,14 @@ function canHold(
 ): boolean {
   const stats = cardStats(ctx.cards, card.code);
   // A fight that hits it or an effect that damages each enemy still resolves; it just deals none.
-  // Damage moved onto it is not dealt, so nothing keeps it off (docs/rules/cards/restrictions.md).
-  const restricted = stats.typeCode === 'enemy' && isEnemyRestricted(ctx, state, card, 'damaged');
-  if (token === 'damage' && placed && restricted) return false;
+  // Moved damage is kept off too: "cannot be damaged" reads as no damage on it at all
+  // (docs/rules/cards/restrictions.md).
+  if (
+    token === 'damage' &&
+    stats.typeCode === 'enemy' &&
+    isEnemyRestricted(ctx, state, card, 'damaged')
+  )
+    return false;
   if (token === 'damage' && !placed) return stats.health !== undefined;
   if (token === 'horror' && !placed) return stats.sanity !== undefined;
   if (token === 'doom' && stats.typeCode === 'enemy')

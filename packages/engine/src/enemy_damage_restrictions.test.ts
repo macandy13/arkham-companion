@@ -56,7 +56,7 @@ describe('an enemy that cannot be damaged at a location with Fire! attached', ()
     expect(after.cards[ghoul]?.tokens.damage ?? 0).toBe(damage);
   });
 
-  it('lets damage moved off a wounded rat land on the ghoul in the burning hall, as moving is not dealing', () => {
+  it('keeps damage moved off a wounded rat off the ghoul in the burning hall, leaving it on the rat', () => {
     const rat = instanceId('rat');
     const { context, state } = ghoulIn(atLocation(hall), (table) =>
       table.withCard(rat, blankEnemy('rat', { health: fixed(2) }), atLocation(cellar), {
@@ -72,7 +72,8 @@ describe('an enemy that cannot be damaged at a location with Fire! attached', ()
       to: { card: ghoul },
     });
 
-    expect(after.cards[ghoul]?.tokens.damage).toBe(1);
+    expect(after.cards[ghoul]?.tokens.damage ?? 0).toBe(0);
+    expect(after.cards[rat]?.tokens.damage).toBe(1);
   });
 
   it('damages the ghoul in the hall again once the agenda has left play', () => {
