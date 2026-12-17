@@ -1076,6 +1076,11 @@
     border-radius: var(--radius-round);
   }
 
+  /* The notices leave the expand button's corner free, so it stays in reach under them. */
+  #board:not([data-view='map']) #notices {
+    margin-inline-end: calc(var(--touch-target) + var(--space-3));
+  }
+
   #board:not([data-view='map']) > #map > button[data-detail='expand']::before {
     mask-image: url('../map/icons/expand.svg');
   }
