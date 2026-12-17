@@ -320,6 +320,7 @@ describe('StepSlip', () => {
         skipped={[barrierSkipped]}
         onPutIntoPlay={() => {}}
         onDismiss={onDismiss}
+        onUndo={() => {}}
       />
     );
     const upkeepWithCryptChill = () => {
