@@ -1,21 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import {
   blankEnemy,
+  blankLocation,
   blankTreachery,
   type CardStats,
   type Command,
   encounterDeck,
   engagedWith,
   fixed,
+  type GameBuilder,
   instanceId,
   investigatorId,
   newGame,
   requireInvestigator,
   skillTest,
+  threatAreaOf,
   whenRevealed,
 } from '@arkham/engine';
 import { answer, cardIn, resolveRevelation, stateAfter } from '@arkham/engine/test/utils';
-import { UMORDHOTHS_HUNGER_DECISION, returnToTheDevourerBelowCards } from './cards';
+import {
+  RETURN_TO_THE_DEVOURER_BELOW_CODES,
+  UMORDHOTHS_HUNGER_DECISION,
+  returnToTheDevourerBelowCards,
+} from './cards';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -23,6 +30,10 @@ const woods = instanceId('woods');
 
 /** The card with `code` in Return to the Devourer Below's card data. */
 const cardOf = (code: string) => cardIn(returnToTheDevourerBelowCards, code);
+const corpseRiddenClearing = cardOf(
+  RETURN_TO_THE_DEVOURER_BELOW_CODES.arkhamWoodsCorpseRiddenClearing,
+);
+const greatWillow = cardOf(RETURN_TO_THE_DEVOURER_BELOW_CODES.arkhamWoodsGreatWillow);
 
 /** Alice draws the top card of the encounter deck. */
 const aliceDraws: Command = { type: 'DrawCard', investigatorId: alice, from: encounterDeck };
@@ -32,7 +43,7 @@ describe('Arkham Woods (Corpse-Ridden Clearing)', () => {
   it('deals a 3-health ghoul engaged with alice there 1 damage from a 2-damage attack', () => {
     const ghoul = instanceId('ghoul');
     const { context, state } = newGame()
-      .withLocation(woods, cardOf('50035'), { revealed: true })
+      .withLocation(woods, corpseRiddenClearing, { revealed: true })
       .withInvestigator(alice, { locationId: woods })
       .withCard(ghoul, blankEnemy('ghoul', { health: fixed(3) }), engagedWith(alice))
       .withTurnOf(alice)
@@ -56,26 +67,32 @@ describe('Arkham Woods (Great Willow)', () => {
   });
   const nextCard = instanceId('next_card');
 
-  /** Alice in the revealed Great Willow, the encounter deck holding the given cards top first. */
-  const aliceInGreatWillow = (...deck: { id: string; card: CardStats }[]) =>
+  /**
+   * Alice in the revealed Great Willow on her turn, the encounter deck holding `deck` top first,
+   * plus what `more` adds.
+   */
+  const aliceInGreatWillow = (
+    deck: { id: string; card: CardStats }[],
+    more: (table: GameBuilder) => GameBuilder = (table) => table,
+  ) =>
     deck
       .reduce(
         (table, { id, card }) => table.withCard(instanceId(id), card, { kind: 'encounterDeck' }),
-        newGame()
-          .withLocation(woods, cardOf('50033'), { revealed: true })
-          .withInvestigator(alice, { locationId: woods }),
+        more(newGame().withLocation(woods, greatWillow, { revealed: true })),
       )
+      .withInvestigator(alice, { locationId: woods })
+      .withTurnOf(alice)
       .start();
 
   it.each([
     { outcome: 'pass', nextCardIn: 'encounterDiscard', as: 'surges into the next card' },
     { outcome: 'fail', nextCardIn: 'encounterDeck', as: 'does not surge' },
   ])('the testing treachery alice draws there $as on a $outcome', ({ outcome, nextCardIn }) => {
-    const { context, state } = aliceInGreatWillow(
+    const { context, state } = aliceInGreatWillow([
       { id: 'testing_treachery', card: testingTreachery },
       { id: 'next_card', card: blankTreachery('next_card') },
       { id: 'untouched', card: blankTreachery('untouched') },
-    );
+    ]);
 
     const after = stateAfter(
       context,
@@ -95,12 +112,12 @@ describe('Arkham Woods (Great Willow)', () => {
         abilities: [whenRevealed(skillTest('willpower', 2))],
       }),
     };
-    const { context, state } = aliceInGreatWillow(
+    const { context, state } = aliceInGreatWillow([
       { id: 'testing_treachery', card: testingTreachery },
       second,
       { id: 'next_card', card: blankTreachery('next_card') },
       { id: 'untouched', card: blankTreachery('untouched') },
-    );
+    ]);
 
     const after = stateAfter(
       context,
@@ -114,16 +131,65 @@ describe('Arkham Woods (Great Willow)', () => {
 
     expect(after.cards[nextCard]?.zone.kind).toBe('encounterDeck');
   });
+
+  it('gives no surge to the testing treachery alice draws in other woods', () => {
+    const otherWoods = instanceId('other_woods');
+    const { context, state } = newGame()
+      .withLocation(woods, greatWillow, { revealed: true })
+      .withLocation(otherWoods, blankLocation('other_woods'), { revealed: true })
+      .withInvestigator(alice, { locationId: otherWoods })
+      .withCard(instanceId('testing_treachery'), testingTreachery, { kind: 'encounterDeck' })
+      .withCard(nextCard, blankTreachery('next_card'), { kind: 'encounterDeck' })
+      .withCard(instanceId('untouched'), blankTreachery('untouched'), { kind: 'encounterDeck' })
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      aliceDraws,
+      resolveRevelation('testing_treachery'),
+      answer('test:testing_treachery', 'pass'),
+    );
+
+    expect(after.cards[nextCard]?.zone.kind).toBe('encounterDeck');
+  });
+
+  it('keeps the round’s surge after alice passes a test on a treachery in her threat area', () => {
+    const clinging = instanceId('clinging_treachery');
+    const clingingTreachery = blankTreachery('clinging_treachery', {
+      actions: [{ effects: [skillTest('willpower', 2)] }],
+    });
+    const { context, state } = aliceInGreatWillow(
+      [
+        { id: 'testing_treachery', card: testingTreachery },
+        { id: 'next_card', card: blankTreachery('next_card') },
+        { id: 'untouched', card: blankTreachery('untouched') },
+      ],
+      (table) => table.withCard(clinging, clingingTreachery, threatAreaOf(alice)),
+    );
+
+    const after = stateAfter(
+      context,
+      state,
+      { type: 'UseCardAction', investigatorId: alice, cardId: clinging, action: 0 },
+      answer('test:clinging_treachery', 'pass'),
+      aliceDraws,
+      resolveRevelation('testing_treachery'),
+      answer('test:testing_treachery', 'pass'),
+    );
+
+    expect(after.cards[nextCard]?.zone.kind).toBe('encounterDiscard');
+  });
 });
 
 describe("Umôrdhoth's Hunger", () => {
   const hunger = instanceId('umordhoths_hunger');
   const ghoul = instanceId('ghoul');
 
-  /** Alice and bob in the woods, a wounded ghoul engaged with bob and Umôrdhoth's Hunger on the encounter deck. */
+  /** Alice and bob in plain woods, a wounded ghoul engaged with bob and Umôrdhoth's Hunger on the encounter deck. */
   const hungerDrawnByAlice = () => {
     const { context, state } = newGame()
-      .withLocation(woods, cardOf('50035'), { revealed: true })
+      .withLocation(woods, blankLocation('woods'), { revealed: true })
       .withInvestigator(alice, { locationId: woods })
       .withInvestigator(bob, { locationId: woods })
       .withCard(ghoul, blankEnemy('ghoul', { health: fixed(3) }), engagedWith(bob), {
@@ -154,7 +220,7 @@ describe("Umôrdhoth's Hunger", () => {
     expect(requireInvestigator(after, bob).status).toBe('active');
   });
 
-  it('heals 1 damage from the ghoul once both investigators have answered', () => {
+  it('heals 1 damage from the ghoul, an enemy in play', () => {
     const { context, state } = hungerDrawnByAlice();
 
     const after = stateAfter(
