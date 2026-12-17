@@ -11,6 +11,7 @@ import {
   newGame,
 } from './index';
 import { stateAfter } from '../test/utils';
+import { dealDamageTo } from './abilities/dsl';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
@@ -36,11 +37,7 @@ describe('Doomed', () => {
   it('places 1 doom on Past Curfew, threshold 3, when 1 damage defeats the bystander', () => {
     const { context, state } = bystanderInTheHall(3);
 
-    const after = stateAfter(context, state, {
-      type: 'DamageEnemy',
-      enemyId: bystander,
-      amount: 1,
-    });
+    const after = stateAfter(context, state, dealDamageTo(bystander, 1));
 
     expect(after.cards[bystander]?.zone).toEqual(encounterDiscard);
     expect(after.cards[pastCurfew]?.tokens.doom).toBe(1);

@@ -1,10 +1,11 @@
 import type { ScenarioId } from '@arkham/engine';
 import { assertNever } from '@arkham/util';
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { campaignKeyArt } from '../catalog/campaignKeyArt';
 import { findCampaignOfScenario } from '../scenarios/scenarioCatalog';
+import { useReturnHere } from '../screens/AppBar';
 import { CoverArt } from '../screens/CoverArt';
 import { offeredTargets, type WizardChoices, type WizardTarget } from './wizardState';
 
@@ -13,6 +14,15 @@ interface TargetCoversProps {
   /** The packs the players own (Settings); without any, every campaign and scenario is offered. */
   readonly ownedPacks?: ReadonlySet<string>;
   readonly onChange: (changes: Partial<WizardChoices>) => void;
+}
+
+/** The link to the collection, whose chevron comes back to the wizard (`useReturnHere`). */
+function CollectionLink({ children }: { children?: ReactNode }) {
+  return (
+    <Link to="/settings/collection" state={useReturnHere()}>
+      {children}
+    </Link>
+  );
 }
 
 /**
@@ -29,10 +39,7 @@ export function TargetCovers({ choices, ownedPacks, onChange }: TargetCoversProp
       {/* The owned packs can leave nothing to offer; the collection is where to change that. */}
       {targets.length === 0 && (
         <p>
-          <Trans
-            i18nKey="wizard.noneOwned"
-            components={{ collection: <Link to="/settings/collection" /> }}
-          />
+          <Trans i18nKey="wizard.noneOwned" components={{ collection: <CollectionLink /> }} />
         </p>
       )}
       {targets.map((target) => (
