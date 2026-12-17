@@ -20,6 +20,7 @@ import {
 } from './index';
 import { locationsInPlay, locationsMatching, locationsNamed } from './board';
 import {
+  cardNameOrId,
   cardNamesIn,
   cardsAtLocation,
   cardsIn,
@@ -208,6 +209,24 @@ describe('cardsIn and cardNamesIn', () => {
 
     expect(cardsIn(state, atLocation(study)).map((card) => card.id)).toEqual([ghoul, rat]);
     expect(cardNamesIn(context, state, atLocation(study))).toEqual(['ghoul', 'rat']);
+  });
+});
+
+describe('cardNameOrId', () => {
+  const study = instanceId('study');
+  const ghoul = instanceId('ghoul');
+  const { context, state } = newGame()
+    .withLocation(study, blankLocation('Study'))
+    .withCard(ghoul, blankEnemy('Ghoul'), atLocation(study))
+    .start();
+  const withoutGhoulData = newGame().withLocation(study, blankLocation('Study')).start().context;
+
+  it.each([
+    { case: 'a card with card data', ctx: context, id: ghoul, name: 'Ghoul' },
+    { case: 'a card the card data lacks', ctx: withoutGhoulData, id: ghoul, name: 'ghoul' },
+    { case: 'an id that names no card', ctx: context, id: instanceId('missing'), name: 'missing' },
+  ])('names $case', ({ ctx, id, name }) => {
+    expect(cardNameOrId(ctx, state, id)).toBe(name);
   });
 });
 
