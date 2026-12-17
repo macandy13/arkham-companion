@@ -214,6 +214,7 @@ export const appTexts = {
       agility: 'Geschick',
     },
     restricted: {
+      actions: { draw: '{{investigator}} kann in dieser Runde keine Ziehen-Aktionen durchführen' },
       cards: {
         play: '{{investigator}} kann in dieser Runde keine {{cards}} spielen',
         commit: '{{investigator}} kann in dieser Runde keine {{cards}} einsetzen',
@@ -717,8 +718,6 @@ export const appTexts = {
     damage: '1 Schaden zufügen',
     heal: '1 Schaden heilen',
     disengage: 'Aus dem Kampf lösen',
-    exhaust: '$t(terms.exhaust)',
-    ready: 'Spielbereit machen',
     evadedBy: '{{name}} entkommt',
     swapWith: 'Plätze tauschen mit {{name}}',
     engages: 'Verwickelt {{name}} in einen Kampf',
@@ -729,8 +728,6 @@ export const appTexts = {
       engage: 'Verwickeln',
       damage: '$t(terms.damage)',
       disengage: 'Lösen',
-      exhaust: '$t(terms.exhaust)',
-      ready: 'Bereit',
       evaded: 'Abgehängt',
       swap: 'Tauschen',
       defeat: '$t(terms.defeat)',

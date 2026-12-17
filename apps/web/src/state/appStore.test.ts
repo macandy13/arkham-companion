@@ -33,7 +33,7 @@ import {
 } from '@arkham/scenarios';
 import { GameImportError } from '../storage/importError';
 import { IndexedDbStore, SeqConflictError } from '../storage/IndexedDbStore';
-import { createAppStore, noticeOf, type ImportedFile } from './appStore';
+import { createAppStore, type ImportedFile } from './appStore';
 import type { GameActions } from './gameActions';
 
 const started: Event = {
@@ -926,18 +926,17 @@ describe('appStore', () => {
         });
 
         // Seed 3 puts Dissonant Voices on top of the encounter deck.
-        it('shows the encounter card a draw put in a threat area until the players dismiss it', async () => {
+        it('leaves out the encounter card the players resolved in its revelation dialog', async () => {
           const store = await aldersTurn('actions-drawn-cards-test');
           await store.getState().actions.perform(encounterDraw(investigatorId('alder')));
+
           await store.getState().actions.answer('resolve');
-          const open = store.getState().current;
-          const shown = open && noticeOf(open, 'drawnCards');
 
-          store.getState().dismissNotice('drawnCards');
-
-          expect(shown?.cards.map(({ card, place }) => [card.name, place.kind])).toEqual([
-            ['Dissonant Voices', 'threatArea'],
-          ]);
+          expect(
+            store.getState().current?.board?.investigator(investigatorId('alder')),
+          ).toMatchObject({
+            threatArea: ['Dissonant Voices'],
+          });
           expect(store.getState().current?.notices).toEqual([]);
         });
 

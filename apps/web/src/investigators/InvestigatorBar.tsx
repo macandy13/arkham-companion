@@ -4,6 +4,7 @@ import { type PrintedInvestigator, type WeaknessDef } from '@arkham/carddata';
 import './investigators.css';
 import './card_effects.css';
 import { InvestigatorPanel } from './InvestigatorPanel';
+import { canStartTurn } from './turnSteps';
 
 /**
  * The bar of investigator panels along the foot of the play screen, one per investigator in seat
@@ -43,8 +44,6 @@ export function InvestigatorBar({
    */
   onMoveByCard?: ((investigator: InvestigatorId) => void) | undefined;
 }) {
-  // The players pick who goes next in the investigation phase, once no turn is in progress.
-  const picking = board.phase === 'investigation' && board.turn === undefined;
   const [focus, setFocus] = useFocus(board);
   return (
     <>
@@ -69,9 +68,7 @@ export function InvestigatorBar({
           onTurn={board.turn === investigator.id}
           lead={board.lead === investigator.id}
           engaged={board.enemiesEngagedWith(investigator.id)}
-          canStart={
-            picking && investigator.status === 'active' && investigator.turnTaken === undefined
-          }
+          canStart={canStartTurn(board, investigator)}
         />
       ))}
     </>
