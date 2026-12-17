@@ -102,7 +102,7 @@ export function playCampaign(
   if (!definition) throw new Error(`the play tester knows no campaign ${run.campaign}`);
   const random = new SeededRandom(run.seed);
   const games: RunResult[] = [];
-  const blanks: InvestigatorCard[] = [];
+  let blanks: readonly InvestigatorCard[] = [];
   const events: CampaignEvent[] = [];
   const firstGame = gameOf(run, definition.scenarios[0]!, random);
   let log = execute(campaign.createEmptyLog(), events, (from) =>
@@ -143,8 +143,11 @@ export function playCampaign(
         campaign.proposedCommands(proposed),
       ),
     );
-    if (log.result === undefined)
-      log = execute(log, events, (from) => replaceTheFallen(game, from, blanks, random));
+    if (log.result === undefined) {
+      const replaced = replaceTheFallen({ ...game, blanks }, log, random);
+      events.push(...replaced.events);
+      ({ log, blanks } = replaced);
+    }
     const broken = logError(log, events);
     if (broken) return stopped(broken);
     const scenario = campaign.findCurrentScenarioId(log);
@@ -153,7 +156,7 @@ export function playCampaign(
         ? {
             ...gameOf(run, scenario, random),
             seats: teamSeats(log),
-            blanks: [...blanks],
+            blanks,
             campaign: log,
           }
         : undefined;
@@ -179,19 +182,24 @@ function gameOf(run: CampaignRun, scenario: Run['scenario'], random: SeededRando
 /**
  * `log` with each killed or insane team member replaced, as the players do before the next
  * scenario (`ReplaceInvestigator`): by the next real investigator the campaign hasn't used yet,
- * then by a new blank one (`blankInvestigator`, added to `blanks`), so the campaign goes on to
- * its last scenario however many fall. The tester strengthens a newcomer like any seated
+ * then by a new blank one (`blankInvestigator`), so the campaign goes on to its last scenario
+ * however many fall. `game.blanks` are the blank investigators the campaign has so far; the
+ * result holds them with the new ones. The tester strengthens a newcomer like any seated
  * investigator (`scenarioContext`).
  */
 export function replaceTheFallen(
   game: Run,
   log: CampaignLog,
-  blanks: InvestigatorCard[],
   random: SeededRandom,
-): { log: CampaignLog; events: readonly CampaignEvent[] } {
+): {
+  log: CampaignLog;
+  events: readonly CampaignEvent[];
+  blanks: readonly InvestigatorCard[];
+} {
   const used = new Set([...log.investigators, ...log.formerInvestigators].map(({ code }) => code));
   const unused = INVESTIGATORS.filter(({ code }) => !used.has(code));
   const fallen = log.investigators.filter(({ fate }) => fate !== 'alive');
+  const blanks = [...game.blanks];
   const newcomers = fallen.map((_, index) => {
     const real = unused[index];
     if (real) return real;
@@ -201,7 +209,7 @@ export function replaceTheFallen(
   });
   const seats = newcomers.map(({ name }) => cardName(name));
   const { cards } = scenarioContext({ ...game, seats, blanks });
-  return campaign.executeCommands(
+  const replaced = campaign.executeCommands(
     { cards },
     log,
     fallen.map(({ code }, index) => ({
@@ -210,6 +218,7 @@ export function replaceTheFallen(
       by: newcomers[index]!.code,
     })),
   );
+  return { log: replaced.log, events: replaced.events, blanks };
 }
 
 /** The log's team by printed name in seat order: who plays the next scenario. */

@@ -9,7 +9,6 @@ import {
   type CardName,
 } from '@arkham/engine';
 import {
-  daisyWalker,
   nightOfTheZealot,
   rolandBanks,
   theDevourerBelow,
@@ -18,7 +17,7 @@ import {
   wendyAdams,
 } from '@arkham/scenarios';
 import { campaignRunsFrom, playCampaign, replaceTheFallen, type CampaignRun } from './campaign_run';
-import { scenarioContext, SeededRandom, type Run } from './run';
+import { scenarioContext, seatedInvestigator, SeededRandom, type Run } from './run';
 
 const roland = cardName('Roland Banks');
 const daisy = cardName('Daisy Walker');
@@ -87,15 +86,10 @@ describe('replacing the killed and insane before the next scenario', () => {
   /** Night of the Zealot started for `team`, then `changes` written. */
   function logOf(team: readonly CardName[], changes: readonly CampaignCommand[]): CampaignLog {
     const { cards } = scenarioContext({ ...nextGame, seats: team });
-    const codes = {
-      [roland]: rolandBanks.code,
-      [daisy]: daisyWalker.code,
-      [wendy]: wendyAdams.code,
-    };
     const start = campaign.compileStart(nightOfTheZealot, {
       campaignId: campaignId('replacements'),
       difficulty: 'standard',
-      investigators: team.map((name) => codes[name]!),
+      investigators: team.map((name) => seatedInvestigator(name, []).code),
     });
     return campaign.executeCommands({ cards }, campaign.createEmptyLog(), [start, ...changes]).log;
   }
@@ -118,8 +112,7 @@ describe('replacing the killed and insane before the next scenario', () => {
   ] satisfies { team: CardName[]; changes: CampaignCommand[]; after: string[] }[])(
     'team $team with $changes.length fallen plays on as $after',
     ({ team, changes, after }) => {
-      const blanks: Run['blanks'][number][] = [];
-      const { log } = replaceTheFallen(nextGame, logOf(team, changes), blanks, new SeededRandom(1));
+      const { log, blanks } = replaceTheFallen(nextGame, logOf(team, changes), new SeededRandom(1));
 
       expect(log.investigators.map(({ name }) => name)).toEqual(after);
       expect(log.investigators.every(({ fate }) => fate === 'alive')).toBe(true);
