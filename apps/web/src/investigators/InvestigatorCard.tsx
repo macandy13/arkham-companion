@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { classOf, type PrintedInvestigator } from '@arkham/carddata';
 import type { InvestigatorView } from '@arkham/engine';
@@ -6,6 +6,7 @@ import { cardParagraphs } from '../catalog/cardText';
 import type { CardPicture } from '../catalog/cardImages';
 import { useBackCloses } from '../screens/useBackCloses';
 import { InvestigatorFace } from './InvestigatorFace';
+import { ModalDialog } from '../screens/ModalDialog';
 
 /**
  * An investigator's whole card, opened from the art of the play screen's compact card (the
@@ -34,28 +35,15 @@ export function InvestigatorCard({
 }) {
   const { t } = useTranslation();
   const nameId = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
   const close = useBackCloses(onClose);
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby={nameId}
-      onCancel={(event) => {
-        // React passes `cancel` on to the dialogs around it, and Escape here closes only the card.
-        event.stopPropagation();
-        close();
-      }}
-      data-dialog="investigator-card"
-    >
+    <ModalDialog aria-labelledby={nameId} onCancel={close} data-dialog="investigator-card">
       <button type="button" data-icon="close" aria-label={t('cardZoom.close')} onClick={close} />
       <WholeCard investigator={investigator} printed={printed} picture={picture} nameId={nameId}>
         {children}
       </WholeCard>
       {footer}
-    </dialog>
+    </ModalDialog>
   );
 }
 

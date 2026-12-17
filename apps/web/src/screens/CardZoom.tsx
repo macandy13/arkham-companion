@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { sentences } from '@arkham/util';
 import type { ShownCard } from '../catalog/cardFace';
@@ -8,6 +8,7 @@ import { useCardTexts } from '../catalog/cardTexts';
 import { TreacheryCard } from '../treacheries/TreacheryCard';
 import { useBackCloses } from './useBackCloses';
 import './card_zoom.css';
+import { ModalDialog } from './ModalDialog';
 
 /**
  * One card picked up to read (`ShownCard`), as big as a zoomed card: a treachery's front drawn
@@ -33,10 +34,6 @@ export function CardZoom({
 }) {
   const { t } = useTranslation();
   const titleId = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
   const close = useBackCloses(onClose);
   const [side, setSide] = useState<'front' | 'back'>('front');
   const picture = useCardPicture(side === 'front' ? card.image : card.backImage);
@@ -44,16 +41,7 @@ export function CardZoom({
   const text = side === 'front' ? texts?.text : texts?.backText;
 
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby={titleId}
-      onCancel={(event) => {
-        // React passes `cancel` on to the dialogs around it, and Escape here closes only the zoom.
-        event.stopPropagation();
-        close();
-      }}
-      data-dialog="card-zoom"
-    >
+    <ModalDialog aria-labelledby={titleId} onCancel={close} data-dialog="card-zoom">
       <button type="button" data-icon="close" aria-label={t('cardZoom.close')} onClick={close} />
       {card.type === 'treachery' && side === 'front' ? (
         <TreacheryCard card={card} titleId={titleId} />
@@ -79,6 +67,6 @@ export function CardZoom({
         </button>
       )}
       {children}
-    </dialog>
+    </ModalDialog>
   );
 }
