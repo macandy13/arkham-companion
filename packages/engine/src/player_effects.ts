@@ -1,29 +1,42 @@
+import type { StoryValue } from './campaign/campaign_log';
 import type {
   AddConnection,
   AddReminder,
   AdjustInvestigator,
   Adjustment,
+  Advance,
   AttachPlayerCard,
   BlankCard,
+  ChangeScenarioCounter,
+  DeckNumber,
   DiscoverClues,
+  DrawCard,
   DrawWeakness,
   EvadeEnemy,
   MoveCard,
   MoveEnemy,
   MoveInvestigator,
   MoveTokens,
+  PickAtRandom,
+  PutLocationIntoPlay,
+  RandomPickSet,
+  RecordCampaignStory,
   ReleaseChaosToken,
   RemoveConnection,
   RemoveLocation,
   RemoveReminder,
+  RemoveScenarioCounter,
+  ResetDeck,
   SealChaosToken,
   ShuffleEncounterDeck,
+  StageDeck,
   SwapPlaces,
 } from './commands';
-import type { CardCode, InstanceId, InvestigatorId, MapId, ReminderId } from './ids';
+import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId, ReminderId } from './ids';
+import type { GridCell } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
 import type { ChaosToken, InvestigatorStat, SkillName, TokenKind } from './state';
-import { encounterDeck } from './zone';
+import { encounterDeck, type Zone } from './zone';
 
 /*
  * What the players carry out by hand on the play screen that card data never writes, as plain
@@ -198,4 +211,73 @@ export function removeLocation({
   moveTo: InstanceId;
 }): RemoveLocation {
   return { type: 'RemoveLocation', locationId: location, moveTo };
+}
+
+/**
+ * The investigator draws the card `card` the players picked in `from` (a searched deck, a
+ * discard pile) and resolves it as an encounter card (`DrawCard` with `pick`).
+ */
+export function drawPickedCard(
+  investigator: InvestigatorId,
+  card: InstanceId,
+  from: Zone,
+): DrawCard {
+  return { type: 'DrawCard', investigatorId: investigator, from, pick: { card } };
+}
+
+/**
+ * Which stage deck the players advance or reset by hand: the agenda or act deck, and with
+ * `number` the second, third or fourth of that kind.
+ */
+export interface StageDeckRef {
+  readonly deck: StageDeck;
+  readonly number?: DeckNumber;
+}
+
+/**
+ * The players advance `stage` by hand (`Advance`): to the next card, or with `to` to another card
+ * of the deck, as a card tells them ("advance to act 3b").
+ */
+export function advanceByHand(stage: StageDeckRef, to?: InstanceId): Advance {
+  return { type: 'Advance', ...stageFields(stage), ...(to && { to }) };
+}
+
+/** The players turn `stage` back to its card `to` (`ResetDeck`), as a card tells them. */
+export function resetDeck(stage: StageDeckRef, to: InstanceId): ResetDeck {
+  return { type: 'ResetDeck', ...stageFields(stage), to };
+}
+
+function stageFields({ deck, number }: StageDeckRef): Pick<Advance, 'deck' | 'number'> {
+  return number === undefined ? { deck } : { deck, number };
+}
+
+/**
+ * The named counter on the scenario card goes up or down `by` (`ChangeScenarioCounter`); `by: 0`
+ * adds a counter the game doesn't keep yet.
+ */
+export function changeScenarioCounter(name: CounterName, by: number): ChangeScenarioCounter {
+  return { type: 'ChangeScenarioCounter', name, by };
+}
+
+/** The players take the named counter off the scenario card (`RemoveScenarioCounter`). */
+export function removeScenarioCounter(name: CounterName): RemoveScenarioCounter {
+  return { type: 'RemoveScenarioCounter', name };
+}
+
+/** The players write `value` under `key` into the game's campaign log by hand (`RecordCampaignStory`). */
+export function recordStory(key: string, value: StoryValue): RecordCampaignStory {
+  return { type: 'RecordCampaignStory', key, value };
+}
+
+/**
+ * The players put the location `location` onto the map `map` in the cell they chose
+ * (`PutLocationIntoPlay`), as a card brings a set-aside location into play.
+ */
+export function placeLocation(location: InstanceId, map: MapId, at: GridCell): PutLocationIntoPlay {
+  return { type: 'PutLocationIntoPlay', locationId: location, mapId: map, at };
+}
+
+/** The game picks one of `among` at random with its seeded RNG (`PickAtRandom`). */
+export function pickAtRandom(among: RandomPickSet): PickAtRandom {
+  return { type: 'PickAtRandom', among };
 }

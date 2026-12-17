@@ -7,6 +7,8 @@ import {
   type CardType,
   type EncounterCardView,
   type Zone,
+  drawPickedCard,
+  shuffleEncounterDeck,
 } from '@arkham/engine';
 import { matchingFirst } from '@arkham/util';
 import { useCardPicture } from '../catalog/cardImages';
@@ -64,7 +66,7 @@ export function EncounterDialog({
   );
   const [searching, setSearching] = useState(false);
   const empty = deckCount === 0 && discard.length === 0;
-  const shuffle = { type: 'ShuffleEncounterDeck' } as const;
+  const shuffle = shuffleEncounterDeck();
   /**
    * Leaves Search the deck: a searched deck is shuffled when the search ends (RR "Search"), however
    * the players end it, so closing the dialog shuffles too.
@@ -94,12 +96,10 @@ export function EncounterDialog({
             drawers,
             onDraw: (investigatorId) => {
               onClose();
-              void actions.perform(...(searched ? [shuffle] : []), {
-                type: 'DrawCard',
-                investigatorId,
-                from: drawFrom,
-                pick: { card: card.id },
-              });
+              void actions.perform(
+                ...(searched ? [shuffle] : []),
+                drawPickedCard(investigatorId, card.id, drawFrom),
+              );
             },
           }
         }

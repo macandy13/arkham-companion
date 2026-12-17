@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { BoardView, RandomPick, RandomPickSet } from '@arkham/engine';
+import { pickAtRandom } from '@arkham/engine';
 import { usePlay } from './PlayContext';
 
 /**
@@ -26,7 +27,7 @@ export function useRandomPick(board: BoardView): {
     reset: () => setAskedAfter(undefined),
     pick: (among) => {
       setAskedAfter(last?.sequence ?? 0);
-      void actions.perform({ type: 'PickAtRandom', among });
+      void actions.perform(pickAtRandom(among));
     },
   };
 }

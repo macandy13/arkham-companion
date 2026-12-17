@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type BoardView, type StoryValue } from '@arkham/engine';
+import { type BoardView, type StoryValue, recordStory } from '@arkham/engine';
 import { assertNever } from '@arkham/util';
 import { CounterBubble } from './CounterBubble';
 import { usePlay } from './PlayContext';
@@ -25,8 +25,7 @@ export function HandWrittenLog({ board }: { board: BoardView }) {
   );
   // An empty heading says nothing; the action row's Log group is what writes the first entry.
   if (records === undefined || records.length === 0) return null;
-  const record = (key: string, value: StoryValue) =>
-    void actions.perform({ type: 'RecordCampaignStory', key, value });
+  const record = (key: string, value: StoryValue) => void actions.perform(recordStory(key, value));
   const shown = records.find(({ key }) => key === open?.key);
   return (
     <section aria-labelledby="hand-written-log-title">

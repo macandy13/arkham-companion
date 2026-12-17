@@ -100,6 +100,29 @@ export default tseslint.config(
       ],
     },
   },
+  // Components never write command literals (#1446): they build commands with the engine's
+  // factories, so a command's shape changes in one place. Only the play state (`state/`), which
+  // turns the player's moves into commands, writes them. Repeats the catch rule because this
+  // block replaces the shared block's options.
+  {
+    files: ['apps/web/src/**/*.{ts,tsx}'],
+    ignores: ['apps/web/src/state/**', 'apps/web/src/i18n/**', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CatchClause > BlockStatement[body.length=0]',
+          message: 'Do not swallow errors: console.warn them with context or rethrow.',
+        },
+        {
+          selector:
+            'Property[key.name="type"][value.type="Literal"][value.value=/^[A-Z][A-Za-z]+$/]',
+          message:
+            "Build the command with the engine's factory (player_effects.ts, the ability DSL) instead of a literal.",
+        },
+      ],
+    },
+  },
   {
     files: ['apps/web/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },
