@@ -350,7 +350,7 @@ export const appTexts = {
   },
   encounter: {
     drawFor: 'Für {{name}} ziehen',
-    drawnFor: '{{card}}, gezogen für {{name}}',
+    drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
     drawnLabel: 'Gezogene Begegnungskarten',
     move: {
