@@ -4,22 +4,29 @@
 Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood](cards/children-of-blood.md).
 
 1. Determine the skill (willpower, intellect, combat or agility). Difficulty is the fight value, shroud, evade value, or the number in parentheses on the card, each with its active modifiers (Obscuring Fog's +2 shroud).
-   Test: [`packages/engine/src/skill_modifiers.test.ts › suggestions on skill test decisions › raises Fight with the enemy's fight value as the difficulty`](../../packages/engine/src/skill_modifiers.test.ts#L451)
+   Test: [`packages/engine/src/skill_modifiers.test.ts › suggestions on skill test decisions › raises Fight with the enemy's fight value as the difficulty`](../../packages/engine/src/skill_modifiers.test.ts#L574)
    Test: [`packages/engine/src/skill_tests.test.ts › Investigate at a location with attachments › names each attachment in the trace of the difficulty`](../../packages/engine/src/skill_tests.test.ts#L363)
 2. Commit cards: the tester commits any number, and each other investigator at the same location commits up to one. Each matching or wild icon gives +1.
 3. Reveal a chaos token.
    Test: [`packages/engine/src/draw_tokens.test.ts › revealTokens › reveals $count of $bag: $revealed`](../../packages/engine/src/draw_tokens.test.ts#L266)
 4. Resolve its symbol:
-   Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: scenario reference card › takes a symbol token modifier from the side for the difficulty, with its effect text`](../../packages/engine/src/skill_modifiers.test.ts#L384)
+   Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: scenario reference card › takes a symbol token modifier from the side for the difficulty, with its effect text`](../../packages/engine/src/skill_modifiers.test.ts#L395)
    - skull, cultist, tablet and elder thing use the scenario reference card,
+     - a "-X" token counts what its reference card names (enemies, doom, clues, Fire!, the act's number) as the test resolves, "you" being the tester and "your location" where they are;
+       Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › reads "$effect" on the table: $value`](../../packages/engine/src/skill_modifiers.test.ts#L522)
+       Test: [`packages/scenarios/src/the_gathering/the_gathering.test.ts › The Gathering skull token › is -X on Standard, X being the Ghoul enemies at the location, engaged ones included`](../../packages/scenarios/src/the_gathering/the_gathering.test.ts#L182)
+       Test: `packages/scenarios/src/the_midnight_masks/the_midnight_masks.test.ts › The Midnight Masks skull token › is $skull on $difficulty: $counts`
+       Test: `packages/scenarios/src/smoke_and_mirrors/smoke_and_mirrors.test.ts › Smoke and Mirrors skull and elder thing tokens › makes the elder thing $value on $difficulty with $clues clues`
+     - a token whose number changes with a condition ("-2, -4 instead at a Ritual Site") takes the number for where the tester is,
+       Test: `packages/scenarios/src/queen_of_ash/queen_of_ash.test.ts › Queen of Ash skull and tablet tokens › makes the tablet $value on $difficulty at $at`
    - elder sign uses the tester's investigator card,
    - and auto-fail fails the test.
 5. Modified skill = base skill plus icons, the token's modifier and active effects.
-   Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: base values, the players' modifier and tokens › starts from the investigator skill and the printed difficulty`](../../packages/engine/src/skill_modifiers.test.ts#L89)
+   Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: base values, the players' modifier and tokens › starts from the investigator skill and the printed difficulty`](../../packages/engine/src/skill_modifiers.test.ts#L100)
 6. Success if the skill is at or above the difficulty.
    Test: [`packages/engine/src/board_view.test.ts › a skill test outside any decision › takes alice's willpower 3 against 3 with $input to $skill, a $outcome by $margin`](../../packages/engine/src/board_view.test.ts#L316)
    - Auto-fail sets the skill to 0, and auto-success sets the difficulty to 0.
-     Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: base values, the players' modifier and tokens › makes the skill 0 and the test a fail on auto-fail, as a step of the trace`](../../packages/engine/src/skill_modifiers.test.ts#L166)
+     Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: base values, the players' modifier and tokens › makes the skill 0 and the test a fail on auto-fail, as a step of the trace`](../../packages/engine/src/skill_modifiers.test.ts#L177)
    - Reactions and forced effects on "succeeded/failed" trigger here.
 7. Apply results in an order the tester chooses (clue discovered, damage dealt, card effects), including "if this test succeeds/fails" effects.
    - "After you succeed/fail" abilities are not results: they trigger in step 6, before these (Rules Reference, "Skill Test Results and Advanced Timing").
@@ -61,7 +68,7 @@ Player cards change revealed tokens (the app's `TestDraw`, ME.24):
 ## Margin of success and failure
 
 A test [succeeds by](https://arkhamdb.com/rules#Skill_Test_Timing) the modified skill minus the difficulty ("succeed by 2 or more") and fails by the difficulty minus the modified skill; after an [auto-fail](https://arkhamdb.com/rules#Automatic_Failure_Success), whose skill is 0, that is the whole difficulty. The Rules Reference doesn't define the margin; this is our reading of ST.6, so a skill equal to the difficulty succeeds by 0.
-Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: base values, the players' modifier and tokens › suggests the margin of $name`](../../packages/engine/src/skill_modifiers.test.ts#L220)
+Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: base values, the players' modifier and tokens › suggests the margin of $name`](../../packages/engine/src/skill_modifiers.test.ts#L231)
 
 "After you succeed … by 2 or more" (Margaret Liu) is a threshold too: it counts only with a margin the players confirm, so a pass at her location asks for its margin.
 Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › offers Margaret Liu's reaction after alice succeeds by $margin at her location: $asked`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L505)

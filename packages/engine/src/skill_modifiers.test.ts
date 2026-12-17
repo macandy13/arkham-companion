@@ -30,6 +30,7 @@ import {
   type Command,
   type CountedToken,
   type Difficulty,
+  type InstanceId,
   type ScenarioReference,
   type SkillName,
   type SkillTestContext,
@@ -436,7 +437,7 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
   const ritualSite = instanceId('ritual_site');
   /**
    * Alice in the study with 2 clues, engaged with a Ghoul; a Cultist with 3 doom in the ritual
-   * site; the agenda holds 1 doom and the current act is act 2.
+   * site; the agenda holds 1 doom and the current act is act 2. Alice's intellect is 4.
    */
   const table = newGame()
     .withLocation(study, studyCard)
@@ -453,11 +454,32 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
       { kind: 'atLocation', locationId: ritualSite },
       { tokens: { doom: 3 } },
     )
-    .withAgenda(instanceId('agenda'), blankAgenda('agenda', fixed(5)))
+    .withCard(
+      instanceId('agenda'),
+      blankAgenda('agenda', fixed(5)),
+      { kind: 'agendaDeck' },
+      {
+        faceUp: true,
+        tokens: { doom: 1 },
+      },
+    )
     .withAct(instanceId('act'), blankAct('act_2', { stage: { number: 2 } }));
   const ghoulsHere = eachEnemy({ trait: trait('Ghoul'), at: yourLocation() });
 
-  it.each<{ effect: string; counted: CountedToken; value: number }>([
+  const ritualSiteTablet: CountedToken = {
+    kind: 'when',
+    condition: thereAre(eachInPlay({ at: yourLocation(), trait: trait('Ritual Site') }), {
+      min: 1,
+    }),
+    then: -4,
+    otherwise: -2,
+  };
+  const testAt = (locationId: InstanceId): SkillTestContext => ({
+    ...investigateStudy,
+    locationId,
+  });
+
+  it.each<{ effect: string; counted: CountedToken; value: number; test?: SkillTestContext }>([
     {
       effect: '-X, X the Ghoul enemies at your location',
       counted: { kind: 'minusX', x: { kind: 'count', of: ghoulsHere } },
@@ -477,9 +499,9 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
       value: -3,
     },
     {
-      effect: '-X, X the total doom in play',
+      effect: '-X, X the total doom in play, agenda included',
       counted: { kind: 'minusX', x: { kind: 'doomInPlay' } },
-      value: -3,
+      value: -4,
     },
     {
       effect: '-X, X 1 more than the act number',
@@ -487,25 +509,24 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
       value: -3,
     },
     {
-      effect: '-2, -4 instead at a Ritual Site',
-      counted: {
-        kind: 'when',
-        condition: thereAre(eachInPlay({ at: yourLocation(), trait: trait('Ritual Site') }), {
-          min: 1,
-        }),
-        then: -4,
-        otherwise: -2,
-      },
+      effect: '-2, -4 instead at a Ritual Site, in the study',
+      counted: ritualSiteTablet,
       value: -2,
     },
-  ])('reads "$effect" on the table: $value', ({ counted, value }) => {
+    {
+      effect: '-2, -4 instead at a Ritual Site, at the ritual site',
+      counted: ritualSiteTablet,
+      value: -4,
+      test: testAt(ritualSite),
+    },
+  ])('reads "$effect" on the table: $value', ({ counted, value, test = investigateStudy }) => {
     const reference: ScenarioReference = {
       easyStandard: { skull: { counted, effectKey: 'test.skull' } },
       hardExpert: {},
     };
     const { context, state } = table.withReferenceCard(reference).start();
 
-    const suggestion = skillTestSuggestion(context, state, investigateStudy, { tokens: ['skull'] });
+    const suggestion = skillTestSuggestion(context, state, test, { tokens: ['skull'] });
 
     expect(suggestion.trace).toContainEqual({
       target: 'skill',
