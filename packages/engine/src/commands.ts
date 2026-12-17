@@ -194,6 +194,12 @@ export interface MoveCard {
   to: Zone;
   /** Position in the destination, 0 = top (e.g. the top of the encounter discard); default the bottom. */
   index?: number;
+  /**
+   * "Shuffle it into the encounter deck": the destination, a deck, is shuffled once the card is in.
+   * Asked by a card (`source`), a single card is not shuffled into an empty deck: it stays where it
+   * is (Rules Reference, "Discard Piles").
+   */
+  shuffled?: true;
 }
 
 /**
