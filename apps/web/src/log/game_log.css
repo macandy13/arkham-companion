@@ -50,14 +50,9 @@
 #board dialog[data-dialog='log'] header {
   position: sticky;
   top: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   padding-block: var(--space-1) var(--space-2);
   border-block-end: var(--border-width) solid var(--color-accent);
   background: var(--color-background);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-note);
 }
 
 #board dialog[data-dialog='log'] h3 {
@@ -77,13 +72,17 @@
   border-block-end: var(--border-width) solid var(--color-border);
 }
 
-#board dialog[data-dialog='log'] header + ol > li > p {
+/* A step's line and a section's heading line: the text first, the time and way back at the end. */
+#board dialog[data-dialog='log'] :is(header, header + ol > li > p) {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-note);
+}
+
+#board dialog[data-dialog='log'] header + ol > li > p {
+  margin: 0;
 }
 
 #board dialog[data-dialog='log'] header + ol > li > ul {
@@ -98,7 +97,7 @@
   margin-inline-start: auto;
 }
 
-/* Going back is a small button on its step's line, so it takes no row and the lines stay what the eye reads. */
+/* Going back is a small button on its step's or its section's heading line, so it takes no row and the lines stay what the eye reads. */
 #board dialog[data-dialog='log'] :is(header, header + ol > li > p) > button {
   min-height: var(--button-compact);
   font-size: var(--font-size-note);

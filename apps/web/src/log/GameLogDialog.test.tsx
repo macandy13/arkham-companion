@@ -132,7 +132,7 @@ describe('GameLogDialog', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it("puts a section's first step's way back on its heading's line, which goes back to that step", () => {
+  it("puts a section's first step's way back on its heading's line, counting the steps after that step", () => {
     const table = PlayTable.start(rolandsTurn);
     table.takeDamage(byName('Roland Banks'), 2);
     render(
