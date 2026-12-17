@@ -1,33 +1,33 @@
 {
-  "head": "42780a8a47ab4dbe2d2146a2092eb8758d7d0060",
+  "head": "dcbcbc6d1cb41bce0e60e899005bd10bd431e4b5",
   "behaviours": [
     {
       "texts": [],
-      "test": "play_decisions.spec.ts › answer a decision in its dialog",
-      "goldens": 17,
+      "test": "new_game.spec.ts › start a campaign and resume it from its log",
+      "goldens": 5,
       "tablet": {
-        "before": "before-golden-flow-picture_play_decisions.spec.ts_answer-a-decision-in-its-dialog.png",
-        "after": "after-golden-flow-picture_play_decisions.spec.ts_answer-a-decision-in-its-dialog.png"
+        "before": "before-golden-flow-picture_new_game.spec.ts_start-a-campaign-and-resume-it-from-its-log.png",
+        "after": "after-golden-flow-picture_new_game.spec.ts_start-a-campaign-and-resume-it-from-its-log.png"
       },
       "phone": {}
     },
     {
       "texts": [],
-      "test": "play_map.spec.ts › move doom between the token pool and the map",
-      "goldens": 6,
-      "tablet": {
-        "before": "before-golden-flow-picture_play_map.spec.ts_move-doom-between-the-token-pool-and-the-map.png",
-        "after": "after-golden-flow-picture_play_map.spec.ts_move-doom-between-the-token-pool-and-the-map.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "play_investigators.spec.ts › take damage horror and resources from the token pool and heal it back",
+      "test": "play_encounter.spec.ts › hold the agenda with a card as it would advance",
       "goldens": 4,
       "tablet": {
-        "before": "before-golden-flow-picture_play_investigators.spec.ts_take-damage-horror-and-resources-from-the-token-pool-and-heal-it-back.png",
-        "after": "after-golden-flow-picture_play_investigators.spec.ts_take-damage-horror-and-resources-from-the-token-pool-and-heal-it-back.png"
+        "before": "before-golden-flow-picture_play_encounter.spec.ts_hold-the-agenda-with-a-card-as-it-would-advance.png",
+        "after": "after-golden-flow-picture_play_encounter.spec.ts_hold-the-agenda-with-a-card-as-it-would-advance.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_map.spec.ts › remind of the smoke filled Hallway and remove the reminder",
+      "goldens": 2,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_map.spec.ts_remind-of-the-smoke-filled-Hallway-and-remove-the-reminder.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_remind-of-the-smoke-filled-Hallway-and-remove-the-reminder.png"
       },
       "phone": {}
     }
