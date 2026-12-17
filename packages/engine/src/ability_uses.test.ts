@@ -177,7 +177,10 @@ describe('a limited forced ability that would change nothing', () => {
   });
 
   it('records its use before it looks ahead, so one that places doom on itself places it once', () => {
-    /** "Forced – After doom is placed on the shrine: Place 1 doom on it. (Limit once per round.)" */
+    /**
+     * "Forced – At the end of the round: Place 1 doom on the shrine." and "Forced – After doom is
+     * placed on the shrine: Place 1 doom on it. (Limit once per round.)"
+     */
     const shrine = instanceId('shrine');
     const table = PlayTable.start(
       newGame()
