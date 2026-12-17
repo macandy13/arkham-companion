@@ -47,21 +47,6 @@
   overflow: auto;
 }
 
-/*
- * The play screen's notices wear the playmat's frame, drawn small so the board keeps its room. The
- * investigator panels have their card instead (investigators.css). A toast is a pill (base.css).
- */
-#notices > aside:not([data-toast]) {
-  border: var(--panel-frame-width-compact) solid;
-  border-image: var(--panel-frame) var(--panel-frame-slice) / var(--panel-frame-width-compact)
-    stretch;
-}
-
-/* On the parchment table the notices are parchment. */
-:root[data-theme='light'] #notices > aside:not([data-toast]) {
-  background: var(--panel-paper);
-}
-
 /* The table is open: only a brass rule parts the investigators from the map. */
 #investigators {
   border-top: var(--border-width) solid var(--color-border);
@@ -200,51 +185,6 @@
   display: none;
 }
 
-#notices > aside:not([data-toast]) {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  background: var(--color-background);
-}
-
-#notices > aside[data-toast] {
-  align-self: center;
-}
-
-/*
- * What the game did by itself (ChangesNotice) stays, then fades out; the screen drops it when the
- * fade ends. Only its opacity changes, so it stays under reduced motion too.
- */
-@keyframes notice-fades {
-  from,
-  80% {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
-}
-
-/* The changes, one a line, over how to set a wrong one right. */
-#notices > aside[data-part='changes'] {
-  flex-direction: column;
-  gap: var(--space-1);
-  align-items: flex-start;
-  animation: notice-fades var(--duration-notice) ease-in forwards;
-}
-
-/* Over an open dialog (ChangesNotice) it leaves the notices for the top layer, at the screen's foot. */
-#notices > aside[data-part='changes']:popover-open {
-  inset: auto 0 var(--space-4);
-  max-width: var(--layout-sheet-width);
-  margin-inline: auto;
-  padding: 0;
-  color: inherit;
-  /* It asks nothing, so a tap on the dialog's own buttons underneath goes through. */
-  pointer-events: none;
-}
-
 /* Plain lines, not the framed ones `#app > main ul > li` gives the home screen: two ids beat its one. */
 #notices > aside[data-part='changes'] li {
   display: block;
@@ -255,11 +195,11 @@
 
 /* Why the game did a change, and how to set it right, read quieter than the change itself. */
 #notices > aside[data-part='changes'] li > span,
-#notices > aside[data-part='changes'] > p {
+#notices > aside[data-part='changes'] > p:not([data-part]) {
   color: var(--color-text-muted);
 }
 
-#notices > aside[data-part='changes'] > p {
+#notices > aside[data-part='changes'] > p:not([data-part]) {
   font-size: var(--font-size-note);
 }
 

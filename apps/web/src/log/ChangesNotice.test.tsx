@@ -87,47 +87,11 @@ describe('ChangesNotice', () => {
     ).toBeTruthy();
   });
 
-  it('stays among the notices under the map while no dialog is open', () => {
-    const table = beforeUpkeep();
-    const { rerender } = render(noticeFor(table));
-
-    table.nextPhase();
-    rerender(noticeFor(table));
-
-    expect(
-      screen.getByRole('status', { name: 'What the game did' }).getAttribute('popover'),
-    ).toBeNull();
-  });
-
-  it('shows above the enemy details the players have open while the step is played', () => {
-    const table = beforeUpkeep();
-    const withDetails = () => (
-      <>
-        <dialog open aria-label="Ghoul Priest" />
-        {noticeFor(table)}
-      </>
-    );
-    const shown: HTMLElement[] = [];
-    vi.spyOn(HTMLElement.prototype, 'showPopover').mockImplementation(function (this: HTMLElement) {
-      shown.push(this);
-    });
-    const { rerender } = render(withDetails());
-
-    table.nextPhase();
-    rerender(withDetails());
-
-    // jsdom never opens a popover, so it counts the notice as hidden, without a name.
-    const notice = screen.getByRole('status', { hidden: true });
-    expect(notice.getAttribute('popover')).toBe('manual');
-    expect(shown).toEqual([notice]);
-  });
-
   it('starts afresh for a step played while the last notice still shows', () => {
     const table = beforeUpkeep();
     const { rerender } = render(noticeFor(table));
     table.nextPhase();
     rerender(noticeFor(table));
-    const upkeepNotice = screen.getByRole('status', { name: 'What the game did' });
 
     table.nextPhase();
     rerender(noticeFor(table));
@@ -136,7 +100,6 @@ describe('ChangesNotice', () => {
     expect(within(mythosNotice).getByRole('listitem').textContent).toBe(
       '1 doom on What Lurks Below (mythos phase)',
     );
-    expect(mythosNotice).not.toBe(upkeepNotice);
   });
 
   it.each<[Reliance, string[]]>([
@@ -175,17 +138,13 @@ describe('ChangesNotice', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('goes once its fade has ended', () => {
+  it('goes once the players tap OK', () => {
     const table = beforeUpkeep();
     const { rerender } = render(noticeFor(table));
     table.nextPhase();
     rerender(noticeFor(table));
 
-    // jsdom has no CSS animations, so React listens for the prefixed event there.
-    fireEvent(
-      screen.getByRole('status', { name: 'What the game did' }),
-      new Event('webkitAnimationEnd', { bubbles: true }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
 
     expect(screen.queryByRole('status')).toBeNull();
   });

@@ -468,7 +468,7 @@
 }
 
 /*
- * The toast after a resolution was written (ResolutionUndo.tsx, drawn by base.css): it stays at
+ * The notice after a resolution was written (ResolutionUndo.tsx, a `Notice`): it stays at
  * the foot of the screen while the players look over the inked entries.
  */
 #campaign-log > #resolution-written {
