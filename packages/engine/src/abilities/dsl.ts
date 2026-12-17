@@ -90,7 +90,16 @@ import type {
  * `reaction(afterDiscoveringClues(drawCards(1)), { per: 'round' })`.
  */
 export function reaction(ability: Ability, limit?: UsageLimit): Ability {
-  return { ...ability, reaction: limit === undefined ? {} : { limit } };
+  return { ...limited(ability, limit), reaction: true };
+}
+
+/**
+ * `ability` with a limit on how often it fires (`Ability.limit`): "Forced – The first time an
+ * investigator enters this location each round: …" is
+ * `limited(afterEntering(takeHorror(1)), { per: 'round', group: true })`. No limit leaves it as it is.
+ */
+export function limited(ability: Ability, limit: UsageLimit | undefined): Ability {
+  return limit === undefined ? ability : { ...ability, limit };
 }
 /**
  * A forced ability that fires when the card is revealed: its revelation for

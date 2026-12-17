@@ -24,7 +24,7 @@ const frozenCard = blankTreachery('frozen', {
       value: 'actionCost',
       of: 'threatArea',
       actions: ['move', 'fight', 'evade'],
-      first: 'eachRound',
+      limit: { per: 'round' },
       by: 1,
     },
   ],
@@ -81,7 +81,9 @@ describe('actionCost', () => {
       table.moveTo(alice, study);
 
       expect(table.board.investigator(alice).actions).toBe(1);
-      expect(table.state.meta.actionsTaken).toEqual([{ investigatorId: alice, action: 'move' }]);
+      expect(table.state.meta.actionsTaken).toEqual([
+        { investigatorId: alice, action: 'move', round: 1, phase: 'investigation', turnOf: alice },
+      ]);
       expect(table.events).toContainEqual({
         type: 'ActionsSpent',
         investigatorId: alice,
@@ -178,10 +180,12 @@ describe('actionCost', () => {
       amount: 0,
       for: { kind: 'basic', action: 'move' },
     });
-    expect(table.state.meta.actionsTaken).toEqual([{ investigatorId: alice, action: 'move' }]);
+    expect(table.state.meta.actionsTaken).toEqual([
+      { investigatorId: alice, action: 'move', round: 1, phase: 'investigation', turnOf: alice },
+    ]);
   });
 
-  it('raises every investigate action, not only the first, without `first`', () => {
+  it('raises every investigate action, not only the first, without a `limit`', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(hall, blankLocation('hall'), { revealed: true })

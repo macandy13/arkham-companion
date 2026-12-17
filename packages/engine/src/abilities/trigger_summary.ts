@@ -36,8 +36,7 @@ export interface TriggerSummary {
 /**
  * `ability` as a `TriggerSummary`, or nothing when part of it is more than a chip can say: a
  * revelation (resolved before the card lay anywhere), a window an attachment doesn't hear, a
- * condition, a repetition, a reaction's
- * limit, a window heard by other cards than the usual ones, wounds for anyone but the investigator
+ * condition, a repetition, a limit, a window heard by other cards than the usual ones, wounds for anyone but the investigator
  * the window names or direct ones, or an effect outside `TriggerResult`. Such a card shows
  * only its name, and a tap opens its text, rather than a chip that tells half of it.
  */
@@ -45,7 +44,7 @@ export function triggerSummary(ability: Ability): TriggerSummary | undefined {
   if (
     ability.condition ||
     ability.forEach ||
-    ability.reaction?.limit ||
+    ability.limit ||
     ability.window.of ||
     ability.window.filter
   ) {
@@ -56,7 +55,7 @@ export function triggerSummary(ability: Ability): TriggerSummary | undefined {
   if (!when || then.length === 0 || !then.every((result) => result !== undefined)) {
     return undefined;
   }
-  return { reaction: ability.reaction !== undefined, when, then };
+  return { reaction: ability.reaction === true, when, then };
 }
 
 function triggerWhen(window: Ability['window']): TriggerWhen | undefined {

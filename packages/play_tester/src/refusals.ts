@@ -44,7 +44,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   cardActionConditionUnmet: 'expected',
   enterCostUnpaid: 'expected',
   // A second offer of a limited reaction queued before the first was used; the players pass it.
-  reactionLimitReached: 'expected',
+  abilityLimitReached: 'expected',
   // Steps out of the round's order.
   decisionPending: 'expected',
   wrongPhase: 'expected',

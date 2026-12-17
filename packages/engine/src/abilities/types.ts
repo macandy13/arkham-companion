@@ -456,7 +456,7 @@ export type AbilityCommand =
           | 'ExhaustCard'
           | 'RetreatEnemy'
           | 'GainSurge'
-          | 'UseReaction'
+          | 'UseAbility'
           | 'MoveInvestigator'
           | 'AddMap'
           | 'PutLocationIntoPlay'
@@ -681,9 +681,17 @@ export interface Ability {
   /**
    * "[reaction] After you discover 1 or more clues at this location: Gain 1 resource." The players
    * choose to trigger it (`reaction`): as its window opens, the investigator it names is asked to
-   * use it or pass, within its `limit` ("(Limit once per round.)"). Absent, the ability is forced.
+   * use it or pass. Absent, the ability is forced.
    */
-  reaction?: { limit?: UsageLimit };
+  reaction?: true;
+  /**
+   * "(Limit once per round.)", "Forced – The first time … each round": how often the ability may
+   * fire, checked as its window opens (`abilityWithinLimit`). A use up to the limit is neither
+   * offered nor fired; a fired one is recorded by `UseAbility`. A limit without `group` counts the
+   * uses of each investigator the window names apart, so a card's "the first time an investigator
+   * … each round" is a group limit.
+   */
+  limit?: UsageLimit;
   effects: readonly AbilityEffect[];
 }
 

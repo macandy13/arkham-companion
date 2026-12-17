@@ -39,7 +39,7 @@ const scareAction: CardAction = { effects: [direct(takeHorror(1))] };
 const curseCard = blankTreachery('curse', {
   traits: [trait('Terror')],
   modifiers: [
-    { value: 'actionCost', of: 'threatArea', actions: ['move'], first: 'eachRound', by: 1 },
+    { value: 'actionCost', of: 'threatArea', actions: ['move'], limit: { per: 'round' }, by: 1 },
   ],
   restrictions: [{ cannot: ['spend'], what: 'clues', who: 'threatArea' }],
   abilities: [atEndOfTurn(direct(takeHorror(1)))],

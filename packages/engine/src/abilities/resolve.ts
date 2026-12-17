@@ -7,7 +7,7 @@ import { cardOptionLabels } from '../decisions';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from '../ids';
 import { distance, neighbours } from '../board';
 import { limitReached } from '../placement';
-import { reactionWithinLimit } from '../reactions';
+import { abilityWithinLimit } from '../ability_uses';
 import { enemiesAt, enemiesMatching } from '../enemies';
 import { isEmptyLocation } from '../engagement';
 import { investigatorMeasure } from '../modifiers';
@@ -95,9 +95,7 @@ export function abilitySteps(
     .flatMap(({ ability, index }) =>
       ability.reaction
         ? reactionOffer(state, card, ability, index, opened)
-        : repetitionsOf(ctx, state, ability, opened).flatMap((each) =>
-            ability.effects.map((effect) => ({ effect, opened: each })),
-          ),
+        : forcedSteps(ctx, state, card, ability, index, opened),
     )
     .map(({ effect, opened: each }) => ({
       kind: 'ability',
@@ -126,8 +124,37 @@ function hears(
 }
 
 /**
+ * A forced ability's effects as its window opens, once for each repetition (`repetitionsOf`).
+ * With a limit (`Ability.limit`), none once the limit is used up, and otherwise the effects
+ * follow a `UseAbility` that records this firing, once however many repetitions it has: the
+ * limit counts how often the ability fires, not what it does.
+ */
+function forcedSteps(
+  ctx: EngineContext,
+  state: GameState,
+  card: CardInstance,
+  ability: Ability,
+  index: number,
+  opened: OpenedWindow,
+): { effect: AbilityEffect; opened: OpenedWindow }[] {
+  const steps = repetitionsOf(ctx, state, ability, opened).flatMap((each) =>
+    ability.effects.map((effect) => ({ effect, opened: each })),
+  );
+  if (ability.limit === undefined) return steps;
+  const { investigatorId } = opened;
+  if (!abilityWithinLimit(state, card, index, ability.limit, investigatorId)) return [];
+  const use: AbilityEffect = {
+    type: 'UseAbility',
+    cardId: { ref: 'self' },
+    ...(investigatorId === undefined ? {} : { investigatorId: { ref: 'windowInvestigator' } }),
+    ability: index,
+  };
+  return steps.length === 0 ? [] : [{ effect: use, opened }, ...steps];
+}
+
+/**
  * A reaction's question as its window opens (`Ability.reaction`): the investigator the window
- * names uses it, which records the use (`UseReaction`) and resolves its effects, or passes. None
+ * names uses it, which records the use (`UseAbility`) and resolves its effects, or passes. None
  * when the window names no active investigator, one away from the card's location, or one whose
  * limit for the reaction is used up.
  */
@@ -143,9 +170,9 @@ function reactionOffer(
   // Rules Reference, "Triggered Abilities": a scenario card's ability is theirs only at its location.
   const at = locationOfCard(state, card);
   if (at !== undefined && requireInvestigator(state, investigatorId).locationId !== at) return [];
-  if (!reactionWithinLimit(state, card, index, ability.reaction?.limit, investigatorId)) return [];
+  if (!abilityWithinLimit(state, card, index, ability.limit, investigatorId)) return [];
   const use: AbilityEffect = {
-    type: 'UseReaction',
+    type: 'UseAbility',
     cardId: { ref: 'self' },
     investigatorId: { ref: 'windowInvestigator' },
     ability: index,

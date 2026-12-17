@@ -121,7 +121,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'DecisionResolved':
     case 'DecisionWithdrawn':
     case 'CardActionUsed':
-    case 'ReactionUsed':
+    case 'AbilityUsed':
     case 'SkillTestResolved':
     case 'SkillTestEnded':
     case 'PhaseChanged':
