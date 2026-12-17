@@ -1,18 +1,64 @@
 import { describe, expect, it } from 'vitest';
-import { encounterSetCode } from '@arkham/engine';
-import { treachery } from './card_builders';
+import { cardImagePath, decisionId, encounterSetCode } from '@arkham/engine';
+import { decisionTextKey, setBuilders } from './card_builders';
 
 describe('treachery', () => {
   it('marks a treachery the game does not run as done by hand', () => {
-    const stats = treachery({
+    const stats = setBuilders(encounterSetCode('test_set')).treachery({
       code: '90001',
       name: 'Plain Treachery',
-      set: encounterSetCode('test_set'),
       traits: [],
       quantity: 1,
       byHand: true,
     });
 
     expect(stats.byHand).toBe(true);
+  });
+});
+
+describe('setBuilders', () => {
+  const build = setBuilders(encounterSetCode('own_set'), 'jpg');
+
+  it('gives a card the scenario set and picture format when it names neither', () => {
+    const stats = build.treachery({
+      code: '90001',
+      name: 'Plain Treachery',
+      traits: [],
+      quantity: 1,
+    });
+
+    expect(stats.encounterCode).toBe(encounterSetCode('own_set'));
+    expect(stats.imageSrc).toBe(cardImagePath('/bundles/cards/90001.jpg'));
+  });
+
+  it('keeps the set a card of a shared set names', () => {
+    const stats = build.treachery({
+      code: '90002',
+      name: 'Shared Treachery',
+      set: encounterSetCode('shared_set'),
+      traits: [],
+      quantity: 1,
+    });
+
+    expect(stats.encounterCode).toBe(encounterSetCode('shared_set'));
+  });
+
+  it('falls back to PNG pictures when the set gives no format', () => {
+    const stats = setBuilders(encounterSetCode('own_set')).agenda({
+      code: '90003',
+      name: 'Plain Agenda',
+      stage: 1,
+      doom: 4,
+    });
+
+    expect(stats.imageSrc).toBe(cardImagePath('/bundles/cards/90003.png'));
+  });
+});
+
+describe('decisionTextKey', () => {
+  it('keeps a decision’s texts under scenario.<decision id>', () => {
+    expect(decisionTextKey(decisionId('queenOfAsh.ashenRebirth'))).toBe(
+      'scenario.queenOfAsh.ashenRebirth',
+    );
   });
 });

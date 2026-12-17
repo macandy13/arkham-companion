@@ -57,7 +57,7 @@ import {
   type CardStats,
   resignAction,
 } from '@arkham/engine';
-import { act, agenda, enemy, location, picturesOf, prey, spawn, treachery } from '../card_builders';
+import { decisionTextKey, picturesOf, prey, setBuilders, spawn } from '../card_builders';
 
 /**
  * ArkhamDB encounter set codes of The Gathering (Core Set, 2016): the
@@ -119,9 +119,11 @@ export const BURN_THE_HOUSE_DECISION = decisionId('theGathering.burnTheHouse');
 
 const codes = GATHERING_CODES;
 const sets = GATHERING_SETS;
-const whatsGoingOn = 'scenario.theGathering.whatsGoingOn';
-const burnTheHouse = 'scenario.theGathering.burnTheHouse';
-const cryptChill = 'scenario.theGathering.cryptChill';
+/** Builders for this scenario's own cards. */
+const build = setBuilders(sets.theGathering);
+const whatsGoingOn = decisionTextKey(WHATS_GOING_ON_DECISION);
+const burnTheHouse = decisionTextKey(BURN_THE_HOUSE_DECISION);
+const cryptChill = decisionTextKey(CRYPT_CHILL_DECISION);
 const ghoulTraits = ['Humanoid', 'Monster', 'Ghoul'];
 
 /** One card step on the layout grid, which is finer than a card. */
@@ -158,9 +160,8 @@ export const theGatheringHouse: AddMapStep = {
  * data; it is also the test scenario for the generic rules.
  */
 export const theGatheringCardDefs: readonly CardStats[] = [
-  agenda({
+  build.agenda({
     code: codes.whatsGoingOn,
-    set: sets.theGathering,
     name: "What's Going On?!",
     stage: 1,
     doom: 3,
@@ -181,9 +182,8 @@ export const theGatheringCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  agenda({
+  build.agenda({
     code: codes.riseOfTheGhouls,
-    set: sets.theGathering,
     name: 'Rise of the Ghouls',
     stage: 2,
     doom: 7,
@@ -194,9 +194,8 @@ export const theGatheringCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  agenda({
+  build.agenda({
     code: codes.theyreGettingOut,
-    set: sets.theGathering,
     name: "They're Getting Out!",
     stage: 3,
     doom: 10,
@@ -224,9 +223,8 @@ export const theGatheringCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  act({
+  build.act({
     code: codes.trapped,
-    set: sets.theGathering,
     name: 'Trapped',
     stage: 1,
     cluesPerInvestigator: 2,
@@ -240,9 +238,8 @@ export const theGatheringCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  act({
+  build.act({
     code: codes.theBarrier,
-    set: sets.theGathering,
     name: 'The Barrier',
     stage: 2,
     // Objective: no spend during a turn; the investigators in the Hallway are asked as the round
@@ -261,9 +258,8 @@ export const theGatheringCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  act({
+  build.act({
     code: codes.whatHaveYouDone,
-    set: sets.theGathering,
     name: 'What Have You Done?',
     stage: 3,
     // Objective: the act advances by itself once the Ghoul Priest is defeated.
@@ -285,27 +281,24 @@ export const theGatheringCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  location({
+  build.location({
     code: codes.study,
-    set: sets.theGathering,
     name: 'Study',
     symbol: 'circle',
     connectsTo: [],
     shroud: 2,
     cluesPerInvestigator: 2,
   }),
-  location({
+  build.location({
     code: codes.hallway,
-    set: sets.theGathering,
     name: 'Hallway',
     symbol: 'square',
     connectsTo: ['triangle', 'plus', 'diamond'],
     shroud: 1,
     cluesPerInvestigator: 0,
   }),
-  location({
+  build.location({
     code: codes.attic,
-    set: sets.theGathering,
     name: 'Attic',
     symbol: 'triangle',
     connectsTo: ['square'],
@@ -314,9 +307,8 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     victory: 1,
     abilities: [afterEntering(takeHorror(1))],
   }),
-  location({
+  build.location({
     code: codes.cellar,
-    set: sets.theGathering,
     name: 'Cellar',
     symbol: 'plus',
     connectsTo: ['square'],
@@ -325,9 +317,8 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     victory: 1,
     abilities: [afterEntering(takeDamage(1))],
   }),
-  location({
+  build.location({
     code: codes.parlor,
-    set: sets.theGathering,
     name: 'Parlor',
     symbol: 'diamond',
     connectsTo: ['square'],
@@ -337,10 +328,9 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     // The barrier on its unrevealed side: act 2 reveals it.
     restrictions: [{ cannot: 'moveInto', of: 'self', unrevealed: true }],
   }),
-  enemy({
+  build.enemy({
     code: codes.ghoulPriest,
     name: 'Ghoul Priest',
-    set: sets.theGathering,
     traits: [...ghoulTraits, 'Elite'],
     fight: 4,
     evade: 4,
@@ -366,10 +356,9 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     actions: [parleyAction({ effects: [skillTest('intellect', 4, { onPass: [takeControl()] })] })],
     ...picturesOf(codes.litaChantler, 'front'),
   },
-  enemy({
+  build.enemy({
     code: '01118',
     name: 'Flesh-Eater',
-    set: sets.theGathering,
     traits: ghoulTraits,
     fight: 4,
     evade: 1,
@@ -379,10 +368,9 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     victory: 1,
     keywords: [spawn('Attic')],
   }),
-  enemy({
+  build.enemy({
     code: '01119',
     name: 'Icy Ghoul',
-    set: sets.theGathering,
     traits: ghoulTraits,
     fight: 3,
     evade: 4,
@@ -392,7 +380,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     victory: 1,
     keywords: [spawn('Cellar')],
   }),
-  enemy({
+  build.enemy({
     code: '01159',
     name: 'Swarm of Rats',
     set: sets.rats,
@@ -405,7 +393,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     quantity: 3,
     keywords: [{ name: 'hunter' }],
   }),
-  enemy({
+  build.enemy({
     code: '01160',
     name: 'Ghoul Minion',
     set: sets.ghouls,
@@ -417,7 +405,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     horror: 1,
     quantity: 3,
   }),
-  enemy({
+  build.enemy({
     code: '01161',
     name: 'Ravenous Ghoul',
     set: sets.ghouls,
@@ -429,7 +417,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     horror: 1,
     keywords: [prey('Lowest remaining health')],
   }),
-  treachery({
+  build.treachery({
     code: '01162',
     name: 'Grasping Hands',
     set: sets.ghouls,
@@ -437,7 +425,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     quantity: 3,
     abilities: [whenRevealed(skillTest('agility', 3, { onFail: [forEachPoint(takeDamage(1))] }))],
   }),
-  treachery({
+  build.treachery({
     code: '01163',
     name: 'Rotting Remains',
     set: sets.strikingFear,
@@ -445,7 +433,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     quantity: 3,
     abilities: [whenRevealed(skillTest('willpower', 3, { onFail: [forEachPoint(takeHorror(1))] }))],
   }),
-  treachery({
+  build.treachery({
     code: '01164',
     name: 'Frozen in Fear',
     set: sets.strikingFear,
@@ -465,7 +453,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
       },
     ],
   }),
-  treachery({
+  build.treachery({
     code: '01165',
     name: 'Dissonant Voices',
     set: sets.strikingFear,
@@ -476,7 +464,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
       { cannot: ['play'], what: 'cards', who: 'threatArea', cards: { types: ['asset', 'event'] } },
     ],
   }),
-  treachery({
+  build.treachery({
     code: '01166',
     name: 'Ancient Evils',
     set: sets.ancientEvils,
@@ -484,7 +472,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     quantity: 3,
     abilities: [whenRevealed(placeDoomOnAgenda(1), checkDoomThreshold())],
   }),
-  treachery({
+  build.treachery({
     code: '01167',
     name: 'Crypt Chill',
     set: sets.chillingCold,
@@ -504,7 +492,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  treachery({
+  build.treachery({
     code: codes.obscuringFog,
     name: 'Obscuring Fog',
     set: sets.chillingCold,
