@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import '@fontsource/cinzel/latin-700.css';
 import '@fontsource/cinzel-decorative/latin-700.css';
@@ -32,9 +31,9 @@ const STAR = 'M0 -10 L2.4 -2.4 L10 0 L2.4 2.4 L0 10 L-2.4 2.4 L-10 0 L-2.4 -2.4 
  * It is in the spirit of the game's boxes, not a copy of their logo, which the fan policy does not
  * license. The name stays the same in every language, so its words are not translated; the screen
  * reader reads the app's title. Colours, type and the wear come from home_title.css; ids are
- * fixed because the title appears once on any screen (`AppTitle`).
+ * fixed because the title appears once on any screen (`AppTitle`, its only user).
  */
-function HomeTitle() {
+export function HomeTitle() {
   const { t } = useTranslation();
   return (
     <svg id="home-title" viewBox="0 0 640 260" role="img" aria-label={t('app.title')}>
@@ -111,21 +110,5 @@ function HomeTitle() {
         Companion
       </text>
     </svg>
-  );
-}
-
-/**
- * The app's one title treatment (MI.15b): `HomeTitle` as the screen's heading with a line under
- * its foot, laid on the table. Home, its welcome page and the loading screen all open with it, so
- * the app's name has one face; `line` is home's tagline or the loading screen's word.
- */
-export function AppTitle({ line }: { line: ReactNode }) {
-  return (
-    <hgroup data-part="app-title">
-      <h1>
-        <HomeTitle />
-      </h1>
-      <p>{line}</p>
-    </hgroup>
   );
 }

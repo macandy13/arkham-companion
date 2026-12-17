@@ -10,7 +10,7 @@ import { GameImportError } from '../storage/importError';
 import { CampaignCover } from './CampaignCover';
 import { downloadCampaignExport, downloadGameExport } from './downloadFile';
 import { GameCover, untitledLabel } from './GameCover';
-import { AppTitle } from './HomeTitle';
+import { AppTitle } from './AppTitle';
 import { LoadGameLabel } from './LoadGameLabel';
 import { shelfEntries } from './shelf';
 import type { PortraitImages } from './TeamPortraits';

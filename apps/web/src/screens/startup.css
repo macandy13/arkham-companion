@@ -14,13 +14,18 @@
   color: var(--color-text-muted);
 }
 
+/* The progress bar only counts the steps for assistive technology; it takes no row. */
+#startup > [role='progressbar'] {
+  position: absolute;
+}
+
 #startup > p {
   margin: 0;
   font-family: var(--font-family-label);
   font-style: italic;
 }
 
-#startup > [role='progressbar'] > ul {
+#startup > ul {
   display: grid;
   gap: var(--space-1);
   margin: 0;
@@ -29,14 +34,14 @@
   font-size: var(--font-size-note);
 }
 
-#startup > [role='progressbar'] > ul > li::before {
+#startup > ul > li::before {
   content: '○ ';
 }
 
-#startup > [role='progressbar'] > ul > li[data-done] {
+#startup > ul > li[data-done] {
   color: var(--color-text);
 }
 
-#startup > [role='progressbar'] > ul > li[data-done]::before {
+#startup > ul > li[data-done]::before {
   content: '✓ ';
 }

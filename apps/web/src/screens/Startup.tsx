@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Spinner } from '../brand/AppMark';
-import { AppTitle } from './HomeTitle';
+import { AppTitle } from './AppTitle';
 import './startup.css';
 
 /** What the app loads before its first screen, in the order the loading screen lists it. */
@@ -54,7 +54,8 @@ interface StartupScreenProps {
 /**
  * The loading screen on the table (design language "Screens"): the app's title as home has it
  * (`AppTitle`, MI.15b), the turning spinner with its word, and the steps, each ticked off when
- * done; the steps are the progress bar.
+ * done; an empty progress bar beside them counts the finished steps for assistive technology,
+ * so the steps stay a list of their own.
  */
 function StartupScreen({ finished }: StartupScreenProps) {
   const { t } = useTranslation();
@@ -71,15 +72,14 @@ function StartupScreen({ finished }: StartupScreenProps) {
         aria-valuemin={0}
         aria-valuemax={STARTUP_STEPS.length}
         aria-valuenow={finished.size}
-      >
-        <ul aria-label={t('startup.steps')}>
-          {STARTUP_STEPS.map((step) => (
-            <li key={step} data-done={finished.has(step) || undefined}>
-              {t(`startup.step.${step}`)}
-            </li>
-          ))}
-        </ul>
-      </div>
+      />
+      <ul aria-label={t('startup.steps')}>
+        {STARTUP_STEPS.map((step) => (
+          <li key={step} data-done={finished.has(step) || undefined}>
+            {t(`startup.step.${step}`)}
+          </li>
+        ))}
+      </ul>
     </main>
   );
 }

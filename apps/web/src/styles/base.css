@@ -725,6 +725,7 @@ dialog[data-shell] > article:has(> button[data-icon='close']) > hgroup {
 }
 
 dialog hgroup > p,
+#app > main > hgroup > p,
 hgroup[data-part='app-title'] > p {
   margin: 0;
   color: var(--color-text-muted);
