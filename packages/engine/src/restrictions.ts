@@ -148,10 +148,10 @@ export type InvestigatorRestriction =
   | { cannot: readonly RestrictedVerbs['cards'][]; what: 'cards'; cards?: PlayerCardFilter };
 
 /**
- * A "cannot" about an investigator on a card, binding those `who` names: The Masked Hunter's is
- * `who: 'threatArea'`, so it binds the investigator it is engaged with.
+ * A "cannot" about an investigator on a card, binding those `of` names: The Masked Hunter's is
+ * `of: 'threatArea'`, so it binds the investigator it is engaged with.
  */
-export type InvestigatorCardRestriction = InvestigatorRestriction & { who: InvestigatorScope };
+export type InvestigatorCardRestriction = InvestigatorRestriction & { of: InvestigatorScope };
 
 /**
  * A "cannot" an effect gives one investigator until the round ends (`RestrictInvestigator`):
@@ -320,9 +320,9 @@ export function isRestrictedFor<N extends RestrictedNoun>(
     cardsInPlay(state).some((source) =>
       activeRestrictions(ctx, state, source).some(
         (restriction) =>
-          'who' in restriction &&
+          'what' in restriction &&
           forbids(restriction) &&
-          binds(state, source, restriction.who, investigator),
+          binds(state, source, restriction.of, investigator),
       ),
     ) || lastingRestrictionsOf(state, investigator).some((restriction) => forbids(restriction))
   );

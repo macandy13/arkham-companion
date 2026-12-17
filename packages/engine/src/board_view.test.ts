@@ -2438,7 +2438,7 @@ describe('encounter sets', () => {
 describe('clue payers', () => {
   /** An enemy that forbids the investigator engaged with it to spend clues, like The Masked Hunter. */
   const hunterCard = blankEnemy('hunter', {
-    restrictions: [{ cannot: ['spend'], what: 'clues', who: 'threatArea' }],
+    restrictions: [{ cannot: ['spend'], what: 'clues', of: 'threatArea' }],
   });
 
   it.each([

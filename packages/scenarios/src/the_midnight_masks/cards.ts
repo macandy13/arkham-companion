@@ -383,7 +383,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     victory: 2,
     unique: true,
     keywords: [spawn('Engaged with prey'), prey('Most clues'), { name: 'hunter' }],
-    restrictions: [{ cannot: ['discover', 'spend'], what: 'clues', who: 'threatArea' }],
+    restrictions: [{ cannot: ['discover', 'spend'], what: 'clues', of: 'threatArea' }],
   }),
   enemy({
     code: '01137',
