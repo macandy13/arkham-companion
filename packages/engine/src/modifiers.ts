@@ -5,7 +5,13 @@ import { cardsInPlay, hasActiveAbilities } from './doom';
 import type { InvestigatorId } from './ids';
 import type { UsageLimit, UsagePeriod } from './usage_limits';
 import { lastingChanges } from './lasting_modifiers';
-import { binds, namesCard, type CardScope, type InvestigatorScope } from './scopes';
+import {
+  binds,
+  isInvestigatorScope,
+  namesCard,
+  type CardScope,
+  type InvestigatorScope,
+} from './scopes';
 import type { InvestigatorMeasure } from './abilities/types';
 import { boostedSkills, remainingHealth, remainingSanity, statValue } from './investigators';
 import type {
@@ -32,6 +38,13 @@ export type AgendaValue = 'doomThreshold';
 
 /** The printed card values a modifier may change; `effectiveValue` reads them. */
 export type CardValue = LocationValue | EnemyValue | AgendaValue;
+
+/**
+ * The printed limits of an investigator a modifier may change: Dreams of R'lyeh's "You get -1
+ * sanity" is `{ value: 'sanity', of: 'threatArea', by: -1 }`. Defeat counts damage and horror
+ * against the changed ones (`withModifiedLimits`).
+ */
+export type InvestigatorLimit = 'health' | 'sanity';
 
 /**
  * Raises the cost of basic actions: Frozen in Fear's "The first move, fight, or evade action you
@@ -93,6 +106,7 @@ export type Modifier =
   | { value: EnemyValue; of: Exclude<CardScope, 'currentAgenda'>; by: number }
   | { value: AgendaValue; of: 'self' | 'currentAgenda'; by: number }
   | { value: SkillName; of: InvestigatorScope; by: number }
+  | { value: InvestigatorLimit; of: InvestigatorScope; by: number }
   | ActionCostModifier
   | LocationActionCostModifier;
 
@@ -225,8 +239,39 @@ export function skillValues(
 }
 
 /**
+ * `investigator` with the health and sanity the cards in play give them now: the printed values
+ * plus every active modifier of that limit, never below 0 (Rules Reference, "Modifiers"). Defeat
+ * (`defeatCause`), remaining health and sanity and the investigator's view read this copy, so a
+ * card that lowers sanity defeats with that much less horror. Damage and horror stay as they are.
+ */
+export function withModifiedLimits(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: Investigator,
+): Investigator {
+  const changes = modifiersOn(ctx, state, {
+    kind: 'investigator',
+    investigatorId: investigator.id,
+  });
+  if (changes.length === 0) return investigator;
+  const limit = (value: InvestigatorLimit, printed: number) =>
+    Math.max(
+      0,
+      changes.reduce(
+        (total, { modifier }) => (modifier.value === value ? total + modifier.by : total),
+        printed,
+      ),
+    );
+  return {
+    ...investigator,
+    health: { ...investigator.health, max: limit('health', investigator.health.max) },
+    sanity: { ...investigator.sanity, max: limit('sanity', investigator.sanity.max) },
+  };
+}
+
+/**
  * What `measure` reads from `investigator` (`InvestigatorMeasure`): a counter, remaining health or
- * sanity, or a skill with its boosts and the changes in play (`skillValues`).
+ * sanity (of the limits the cards in play give, `withModifiedLimits`), or a skill with its boosts and the changes in play (`skillValues`).
  */
 export function investigatorMeasure(
   ctx: EngineContext,
@@ -236,9 +281,9 @@ export function investigatorMeasure(
 ): number {
   switch (measure) {
     case 'remainingHealth':
-      return remainingHealth(investigator);
+      return remainingHealth(withModifiedLimits(ctx, state, investigator));
     case 'remainingSanity':
-      return remainingSanity(investigator);
+      return remainingSanity(withModifiedLimits(ctx, state, investigator));
     case 'willpower':
     case 'intellect':
     case 'combat':
@@ -260,15 +305,21 @@ function names(
     case 'shroud':
     case 'fight':
     case 'evade':
-    case 'health':
     case 'damage':
     case 'horror':
     case 'doomThreshold':
       return subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
+    // An enemy's health and an investigator's share the word; the scope says whose it is.
+    case 'health':
+      return isInvestigatorScope(modifier.of)
+        ? subject.kind === 'investigator' &&
+            binds(state, source, modifier.of, subject.investigatorId)
+        : subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
     case 'willpower':
     case 'intellect':
     case 'combat':
     case 'agility':
+    case 'sanity':
       return (
         subject.kind === 'investigator' && binds(state, source, modifier.of, subject.investigatorId)
       );

@@ -162,8 +162,7 @@ const woods = ['Woods'];
  * - the Arkham Woods' moving-out test and skill swaps (setup connects the
  *   Main Path to each Woods location)
  * - the Agents' constant and attack abilities (Screeching Byakhee, Yithian
- *   Observer), the madness weaknesses, Offer of Power's 2 cards, and Dreams of
- *   R'lyeh's -1 willpower and -1 sanity
+ *   Observer), the madness weaknesses and Offer of Power's 2 cards
  */
 export const theDevourerBelowCardDefs: readonly CardStats[] = [
   agenda({ code: '01143', name: 'The Arkham Woods', set: own, stage: 1, doom: 4 }),
@@ -522,6 +521,11 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     traits: ['Omen'],
     quantity: 2,
     abilities: [whenRevealed(putIntoThreatArea())],
+    // "You get -1 [willpower] and -1 sanity."
+    modifiers: [
+      { value: 'willpower', of: 'threatArea', by: -1 },
+      { value: 'sanity', of: 'threatArea', by: -1 },
+    ],
     actions: [{ effects: [skillTest('willpower', 3, { onPass: [discardSelf()] })] }],
   }),
 ];

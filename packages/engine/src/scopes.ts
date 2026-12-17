@@ -35,6 +35,18 @@ export type CardScope =
  */
 export type InvestigatorScope = 'threatArea' | 'investigatorsHere';
 
+const INVESTIGATOR_SCOPES = {
+  threatArea: true,
+  investigatorsHere: true,
+} as const satisfies Record<InvestigatorScope, true>;
+
+/** Whether `scope` names investigators rather than cards. */
+export function isInvestigatorScope(
+  scope: CardScope | InvestigatorScope,
+): scope is InvestigatorScope {
+  return scope in INVESTIGATOR_SCOPES;
+}
+
 /** Whether `scope`, read from `source`, names `card`. */
 export function namesCard(
   ctx: EngineContext,
