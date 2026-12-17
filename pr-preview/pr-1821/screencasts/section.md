@@ -1,6 +1,6 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of dcb079a, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of 19ef61d, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
 
@@ -8,8 +8,8 @@ _The goldens this PR changes, as of dcb079a, from the PR preview workflow; updat
 
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
-<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1821/screencasts/the-detail-sheet-of-an-investigator-with-the-traits-and-abilities-their-card-prints-desktop-before.png?v=dcb079a" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1821/screencasts/the-detail-sheet-of-an-investigator-with-the-traits-and-abilities-their-card-prints-phone-before.png?v=dcb079a" alt="Phone before" width="180"></td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1821/screencasts/the-detail-sheet-of-an-investigator-with-the-traits-and-abilities-their-card-prints-desktop-after.png?v=dcb079a" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1821/screencasts/the-detail-sheet-of-an-investigator-with-the-traits-and-abilities-their-card-prints-phone-after.png?v=dcb079a" alt="Phone after" width="180"></td></tr>
+<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1821/screencasts/the-detail-sheet-of-an-investigator-with-the-traits-and-abilities-their-card-prints-desktop-before.png?v=19ef61d" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1821/screencasts/the-detail-sheet-of-an-investigator-with-the-traits-and-abilities-their-card-prints-phone-before.png?v=19ef61d" alt="Phone before" width="180"></td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1821/screencasts/the-detail-sheet-of-an-investigator-with-the-traits-and-abilities-their-card-prints-desktop-after.png?v=19ef61d" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1821/screencasts/the-detail-sheet-of-an-investigator-with-the-traits-and-abilities-their-card-prints-phone-after.png?v=19ef61d" alt="Phone after" width="180"></td></tr>
 </table>
 
 <!-- screencasts:end -->
