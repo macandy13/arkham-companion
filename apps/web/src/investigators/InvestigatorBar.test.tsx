@@ -1141,6 +1141,12 @@ describe('InvestigatorBar', () => {
         board: (table: PlayTable) =>
           investigatorWhere(table.board, alder, { forbidden: { cards: ['play'] } }),
       },
+      {
+        button: 'Draw a card',
+        state: 'alder may not take draw actions',
+        board: (table: PlayTable) =>
+          investigatorWhere(table.board, alder, { forbidden: { actions: ['draw'] } }),
+      },
     ])('turns "$button" off while $state', ({ button, board }) => {
       const table = PlayTable.start(twoAtStudy.withTurnOf(alder));
       render(

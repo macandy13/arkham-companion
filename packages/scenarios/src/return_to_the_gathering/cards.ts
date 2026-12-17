@@ -120,7 +120,7 @@ const inTheHallway = eachInvestigator({ at: onlyCopy(codes.hallway) });
  * whose text the game doesn't run are played by hand (`byHand`).
  *
  * Left to the players for now (#1878): the Study's action and its spawn at a location not in
- * play, the Guest Hall's ban on draw actions, the Bathroom's lost actions after a symbol token,
+ * play, the Bathroom's lost actions after a symbol token,
  * and the Acolyte of Umôrdhoth's "cannot be evaded" while its investigator has no cards in hand
  * (the app doesn't know the hands).
  */
@@ -172,6 +172,7 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
     connectsTo: ['circle', 'heart', 'star', 'square'],
     shroud: 1,
     cluesPerInvestigator: 0,
+    restrictions: [{ cannot: ['draw'], what: 'actions', of: 'investigatorsHere' }],
   }),
   build.location({
     code: codes.bedroom,
