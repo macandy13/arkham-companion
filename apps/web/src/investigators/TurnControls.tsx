@@ -22,7 +22,7 @@ const BASIC_ACTIONS = ['investigate', 'takeResource', 'drawCard', 'playCard'] as
  * the players handle at the table (`BASIC_ACTIONS`; play asks first which resources pay for the card,
  * `PlayCardDialog`), investigate off where a card forbids it
  * (`LocationView.forbidden`, Locked Door) and play while a card forbids them to
- * play (`InvestigatorView.forbidden`, Dissonant Voices); then a button per card action the cards offer them (`BoardView.cardActions`, named by its
+ * play or draw (`InvestigatorView.forbidden`, Dissonant Voices, the Guest Hall); then a button per card action the cards offer them (`BoardView.cardActions`, named by its
  * designator and card: "Resign · Parlor"; one with a group clue cost asks who pays, `useCluePayment`) and End, as in the prototype's turn row. Before it,
  * when the players may pick them next (`canStart`: the investigation phase, no turn in progress,
  * not taken this round), "Start turn", since the players choose the order. "Start turn" and End
@@ -65,7 +65,8 @@ export function TurnControls({
     at !== undefined && board.location(at).forbidden?.includes('investigate') === true;
   const isOff = (action: (typeof BASIC_ACTIONS)[number]) =>
     (action === 'investigate' && cannotInvestigate) ||
-    (action === 'playCard' && investigator.forbidden?.cards?.includes('play') === true);
+    (action === 'playCard' && investigator.forbidden?.cards?.includes('play') === true) ||
+    (action === 'drawCard' && investigator.forbidden?.actions?.includes('draw') === true);
   return (
     <div role="group" aria-label={t('investigators.turn')}>
       <ul aria-label={t('investigators.actionsLeft', { count: left })}>
