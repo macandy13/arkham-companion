@@ -14,11 +14,15 @@ import {
   newGame,
   setAside,
   skillValues,
+  takeHorror,
   threatAreaOf,
+  withModifiedLimits,
   type CardValue,
+  type Command,
 } from './index';
 import { requireInvestigator } from './investigators';
 import { requireCard } from './lookup';
+import { investigatorOf, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const study = instanceId('study');
@@ -259,4 +263,121 @@ describe('skillValues with a modifier of each investigator at its location', () 
       willpower,
     );
   });
+});
+
+describe('health and sanity modifiers on an investigator', () => {
+  const dread = instanceId('dread');
+  /** A treachery that gives the investigator in whose threat area it is -1 sanity. */
+  const minusOneSanity = blankTreachery('dread', {
+    modifiers: [{ value: 'sanity', of: 'threatArea', by: -1 }],
+  });
+  /** Alice in the study with health 5 and sanity 5, 3 horror on her. */
+  const aliceWithThreeHorror = newGame()
+    .withLocation(study, blankLocation('study'), { revealed: true })
+    .withInvestigator(alice, {
+      locationId: study,
+      health: { max: 5, damage: 0 },
+      sanity: { max: 5, horror: 3 },
+    });
+
+  it.each([
+    { name: 'in her threat area', zone: threatAreaOf(alice), sanity: 4 },
+    { name: 'set aside', zone: setAside, sanity: 5 },
+  ])('gives alice sanity $sanity with the treachery $name', ({ zone, sanity }) => {
+    const { context, state } = aliceWithThreeHorror.withCard(dread, minusOneSanity, zone).start();
+    const limits = withModifiedLimits(context, state, requireInvestigator(state, alice));
+
+    expect({ health: limits.health.max, sanity: limits.sanity.max }).toEqual({
+      health: 5,
+      sanity,
+    });
+  });
+
+  it('never goes below 0: sanity 5 with -7', () => {
+    const { context, state } = aliceWithThreeHorror
+      .withCard(
+        dread,
+        blankTreachery('dread', { modifiers: [{ value: 'sanity', of: 'threatArea', by: -7 }] }),
+        threatAreaOf(alice),
+      )
+      .start();
+
+    expect(withModifiedLimits(context, state, requireInvestigator(state, alice)).sanity.max).toBe(
+      0,
+    );
+  });
+
+  it.each([
+    { by: 'a card effect', command: takeHorror(1, alice) },
+    {
+      by: 'a correction by hand',
+      command: {
+        type: 'AdjustInvestigator',
+        investigatorId: alice,
+        stat: 'horror',
+        delta: 1,
+      } satisfies Command,
+    },
+  ])(
+    'defeats alice by horror at her 4th horror from $by while the treachery is in her threat area',
+    ({ command }) => {
+      const { context, state } = aliceWithThreeHorror
+        .withCard(dread, minusOneSanity, threatAreaOf(alice))
+        .start();
+      const after = stateAfter(context, state, command);
+
+      expect(investigatorOf(after, alice)).toMatchObject({
+        status: 'defeated',
+        defeat: { cause: 'horror' },
+      });
+    },
+  );
+
+  it.each([
+    {
+      value: 'sanity' as const,
+      damage: 0,
+      horror: 4,
+      outcome: 'defeated by horror',
+      expected: { status: 'defeated', defeat: { cause: 'horror' } },
+    },
+    {
+      value: 'sanity' as const,
+      damage: 0,
+      horror: 3,
+      outcome: 'active',
+      expected: { status: 'active' },
+    },
+    {
+      value: 'health' as const,
+      damage: 4,
+      horror: 0,
+      outcome: 'defeated by damage',
+      expected: { status: 'defeated', defeat: { cause: 'damage' } },
+    },
+  ])(
+    'leaves alice (health 5, sanity 5) with $damage damage and $horror horror $outcome as a -1 $value treachery enters her threat area',
+    ({ value, damage, horror, expected }) => {
+      const { context, state } = newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, {
+          locationId: study,
+          health: { max: 5, damage },
+          sanity: { max: 5, horror },
+        })
+        .withCard(
+          dread,
+          blankTreachery('dread', { modifiers: [{ value, of: 'threatArea', by: -1 }] }),
+          setAside,
+        )
+        .start();
+      const moved = stateAfter(context, state, {
+        type: 'MoveCard',
+        cardId: dread,
+        to: threatAreaOf(alice),
+      });
+
+      expect(investigatorOf(moved, alice)).toMatchObject(expected);
+    },
+  );
 });
