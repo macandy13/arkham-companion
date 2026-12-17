@@ -351,6 +351,36 @@ describe('enemy health and attack modifiers', () => {
   });
 });
 
+describe('a health modifier, by whose health its scope names', () => {
+  /** A ghoul with health 3. */
+  const healthyGhoul = blankEnemy('ghoul', { health: { fixed: 3, perInvestigator: 0 } });
+
+  it.each([
+    { of: 'investigatorsHere' as const, aliceHealth: 7, ghoulHealth: 3 },
+    { of: 'enemiesHere' as const, aliceHealth: 8, ghoulHealth: 2 },
+  ])(
+    '-1 health of $of: alice health $aliceHealth, ghoul $ghoulHealth',
+    ({ of, aliceHealth, ghoulHealth }) => {
+      const { context, state } = newGame()
+        .withLocation(
+          study,
+          blankLocation('study', { modifiers: [{ value: 'health', of, by: -1 }] }),
+          { revealed: true },
+        )
+        .withInvestigator(alice, { locationId: study, health: { max: 8, damage: 0 } })
+        .withCard(ghoul, healthyGhoul, atLocation(study))
+        .start();
+
+      expect(withModifiedLimits(context, state, requireInvestigator(state, alice)).health.max).toBe(
+        aliceHealth,
+      );
+      expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'health')).toBe(
+        ghoulHealth,
+      );
+    },
+  );
+});
+
 describe('health and sanity modifiers on an investigator', () => {
   const dread = instanceId('dread');
   /** A treachery that gives the investigator in whose threat area it is -1 sanity. */

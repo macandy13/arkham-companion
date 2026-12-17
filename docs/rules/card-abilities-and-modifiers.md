@@ -92,7 +92,7 @@
 - A modified value is the printed value plus all active modifiers, applied together and recalculated whenever one starts or stops. A result below zero counts as zero.
   Test: [`packages/engine/src/modifiers.test.ts › effectiveValue › never goes below 0, e.g. -5 shroud on the study (shroud 3)`](../../packages/engine/src/modifiers.test.ts#L73)
   Test: [`packages/engine/src/modifiers.test.ts › skillValues › never goes below 0: intellect 2 with -5`](../../packages/engine/src/modifiers.test.ts#L227)
-  Test: [`packages/engine/src/modifiers.test.ts › health and sanity modifiers on an investigator › never goes below 0: sanity 5 with -7`](../../packages/engine/src/modifiers.test.ts#L382)
+  Test: [`packages/engine/src/modifiers.test.ts › health and sanity modifiers on an investigator › never goes below 0: sanity 5 with -7`](../../packages/engine/src/modifiers.test.ts#L412)
   - An enemy's health and the damage and horror of its attack are modified values too (Mask of Umôrdhoth's "+2 health", Unnatural Strength's "deals +1 damage"): damage defeats the enemy at its modified health, every attack deals the modified damage and horror, and the board shows them.
     Test: [`packages/engine/src/modifiers.test.ts › enemy health and attack modifiers › a ghoul (health 3) with $name is defeated by 3 damage: $defeated`](../../packages/engine/src/modifiers.test.ts#L293)
     Test: [`packages/engine/src/modifiers.test.ts › enemy health and attack modifiers › shows the ghoul’s raised health on the board: 3 + 2`](../../packages/engine/src/modifiers.test.ts#L310)
@@ -104,7 +104,7 @@
   - Not modelled yet: an enemy whose modified health drops to its damage or below (a "+X health" card leaving play, a "-1 health" modifier starting) is not checked for defeat until it takes more damage. The rules check the game state constantly ([Modifiers](https://arkhamdb.com/rules#Modifiers), [Health and Damage](https://arkhamdb.com/rules#Health_and_Damage)), which points to defeat at once; no card in our scenarios lowers an enemy's health (#1788).
 - A card in a threat area that says "You get -1 [willpower] and -1 sanity" (Dreams of R'lyeh) changes that investigator's skill and sanity while it is there; defeat counts against the changed sanity ([Damage, horror and defeat](damage-horror-and-defeat.md)).
   Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Dreams of R'lyeh › gives alice -1 willpower and -1 sanity while in her threat area`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L383)
-  Test: [`packages/engine/src/modifiers.test.ts › health and sanity modifiers on an investigator › gives alice sanity $sanity with the treachery $name`](../../packages/engine/src/modifiers.test.ts#L372)
+  Test: [`packages/engine/src/modifiers.test.ts › health and sanity modifiers on an investigator › gives alice sanity $sanity with the treachery $name`](../../packages/engine/src/modifiers.test.ts#L402)
 - "Cannot" is absolute: no ability or effect overrides it ([Cannot](https://arkhamdb.com/rules#Cannot)). Card rulings: [Restrictions](cards/restrictions.md).
 - An engaged enemy is at its investigator's location, so "each enemy at X" includes enemies engaged with investigators at X.
   Test: [`packages/engine/src/conditions.test.ts › a condition on the enemies at your location › gives alice $horror horror while the ghoul is $ghoulIs`](../../packages/engine/src/conditions.test.ts#L66)
