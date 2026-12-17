@@ -1,33 +1,48 @@
 {
-  "head": "4ef0ae86421df9f229ab3328ea5b1d2d1da3f99e",
+  "head": "86e8c8c7d4112342ae1b3930d2f694f394bca09b",
   "behaviours": [
     {
-      "texts": [],
-      "test": "play_encounter.spec.ts › take the attack of an engaged enemy in the enemy phase",
-      "goldens": 2,
+      "texts": [
+        "Not right? Undo, or adjust it by hand.",
+        "Close by itself"
+      ],
+      "test": "game_screen.spec.ts › the upkeep's notice of what the game did, its cause and how to set it right",
       "tablet": {
-        "before": "before-golden-flow-picture_play_encounter.spec.ts_take-the-attack-of-an-engaged-enemy-in-the-enemy-phase.png",
-        "after": "after-golden-flow-picture_play_encounter.spec.ts_take-the-attack-of-an-engaged-enemy-in-the-enemy-phase.png"
+        "before": "before-spotlight-5270e11b7df01d3e6458-753714b00ce075c62f26-0-end.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-753714b00ce075c62f26-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-fc1b91e1ca47f8a6a335-0-end.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-fc1b91e1ca47f8a6a335-0-end.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "play_encounter.spec.ts › cancel the revelation of the Crypt Chill Roland Banks draws",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_encounter.spec.ts_cancel-the-revelation-of-the-Crypt-Chill-Roland-Banks-draws.png",
+        "after": "after-golden-flow-picture_play_encounter.spec.ts_cancel-the-revelation-of-the-Crypt-Chill-Roland-Banks-draws.png"
       },
       "phone": {}
     },
     {
       "texts": [],
-      "test": "play_act.spec.ts › advance the act at the end of the round",
+      "test": "play_investigators.spec.ts › draw a weakness enemy from the deck",
       "goldens": 1,
       "tablet": {
-        "before": "before-golden-flow-picture_play_act.spec.ts_advance-the-act-at-the-end-of-the-round.png",
-        "after": "after-golden-flow-picture_play_act.spec.ts_advance-the-act-at-the-end-of-the-round.png"
+        "before": "before-golden-flow-picture_play_investigators.spec.ts_draw-a-weakness-enemy-from-the-deck.png",
+        "after": "after-golden-flow-picture_play_investigators.spec.ts_draw-a-weakness-enemy-from-the-deck.png"
       },
       "phone": {}
     },
     {
       "texts": [],
-      "test": "play_act.spec.ts › advance the act by dragging a clue onto it",
+      "test": "play_map.spec.ts › move on the map",
       "goldens": 1,
       "tablet": {
-        "before": "before-golden-flow-picture_play_act.spec.ts_advance-the-act-by-dragging-a-clue-onto-it.png",
-        "after": "after-golden-flow-picture_play_act.spec.ts_advance-the-act-by-dragging-a-clue-onto-it.png"
+        "before": "before-golden-flow-picture_play_map.spec.ts_move-on-the-map.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_move-on-the-map.png"
       },
       "phone": {}
     }
