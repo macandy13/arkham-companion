@@ -1,5 +1,5 @@
-import Dexie, { type EntityTable, type Table } from 'dexie';
-import { undoLastGroup } from '@arkham/engine';
+import Dexie, { type Table } from 'dexie';
+import { undoLastGroup, type CampaignId, type GameId } from '@arkham/engine';
 
 /**
  * A saved event log's row: what `IndexedDbStore` keeps beside the events of a game or a campaign,
@@ -28,7 +28,7 @@ interface LogEvent<E, C> {
  */
 export class SeqConflictError extends Error {
   constructor(
-    readonly logId: string,
+    readonly logId: GameId | CampaignId,
     readonly expectedSeq: number,
     readonly actualSeq: number,
   ) {
@@ -45,7 +45,7 @@ export class SeqConflictError extends Error {
  */
 export class EventLogTables<
   K extends string,
-  Id extends string,
+  Id extends GameId | CampaignId,
   Row extends LogRow & Record<K, Id>,
   Stored extends LogEvent<E, C> & Record<K, Id>,
   E,
@@ -57,7 +57,7 @@ export class EventLogTables<
     private readonly idField: K,
     /** What an unknown id is called in errors ("game", "campaign"). */
     private readonly kind: string,
-    readonly rows: EntityTable<Row, K>,
+    readonly rows: Table<Row, Id>,
     readonly events: Table<Stored, [Id, number]>,
   ) {}
 
@@ -85,6 +85,7 @@ export class EventLogTables<
       this.checkSeq(id, row, expectedSeq);
       if (events.length === 0) return [];
       const timestamp = Date.now();
+      // A computed `[this.idField]` key widens to an index signature, so the row is cast back.
       const stored = events.map((event, i) => {
         const cause = causes[i];
         return {
@@ -114,7 +115,7 @@ export class EventLogTables<
     id: Id,
     expectedSeq: number | undefined,
   ): Promise<{ row: Row; undone: Stored; lastSeq: number } | undefined> {
-    const row = await this.rows.get(id as never);
+    const row = await this.rows.get(id);
     if (!row) return undefined;
     this.checkSeq(id, row, expectedSeq);
     const { kept, removed } = undoLastGroup(await this.eventsOf(id));
@@ -129,7 +130,7 @@ export class EventLogTables<
   /** Changes fields of the log's row; throws for an unknown id. */
   async update(id: Id, changes: Partial<Row>): Promise<void> {
     // Dexie types an update's changes by key path, which a generic row can't name.
-    if ((await this.rows.update(id as never, changes as never)) === 0) {
+    if ((await this.rows.update(id, changes as never)) === 0) {
       throw new Error(`Unknown ${this.kind} ${id}`);
     }
   }
@@ -140,20 +141,21 @@ export class EventLogTables<
       .where(`[${this.idField}+seq]`)
       .between([id, Dexie.minKey], [id, Dexie.maxKey])
       .delete();
-    await this.rows.delete(id as never);
+    await this.rows.delete(id);
   }
 
   /** Writes `events` as the whole log of the new row `row`, numbered from 1 (an import, a copy). */
   async addWithEvents(row: Row, events: readonly Omit<Stored, K | 'seq'>[]): Promise<void> {
     const id = row[this.idField];
     await this.rows.add(row);
+    // Cast back as in `append`: the computed id key widens to an index signature.
     await this.events.bulkAdd(
       events.map((e, i) => ({ ...e, [this.idField]: id, seq: i + 1 }) as unknown as Stored),
     );
   }
 
   private async existing(id: Id): Promise<Row> {
-    const row = await this.rows.get(id as never);
+    const row = await this.rows.get(id);
     if (!row) throw new Error(`Unknown ${this.kind} ${id}`);
     return row;
   }

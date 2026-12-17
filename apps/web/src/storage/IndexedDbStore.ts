@@ -113,8 +113,8 @@ interface CatalogRow {
 
 /** Dexie schema (architecture "Persistence"). Bump `version()` and add `upgrade` when it changes. */
 class ArkhamDb extends Dexie {
-  campaigns!: EntityTable<CampaignRow, 'campaignId'>;
-  games!: EntityTable<GameRow, 'gameId'>;
+  campaigns!: Table<CampaignRow, CampaignId>;
+  games!: Table<GameRow, GameId>;
   /** Append-only campaign event log, primary key `[campaignId+seq]`. */
   campaignEvents!: Table<StoredCampaignEvent, [CampaignId, number]>;
   /** Append-only event log, primary key `[gameId+seq]`. */
