@@ -71,6 +71,13 @@ export const nightOfTheZealotTexts = {
         madnessWeakness: 'Each investigator adds a random Madness weakness to their deck.',
       },
     },
+    returnToTheDevourerBelow: {
+      umordhothsHunger: {
+        prompt: '{{card}}: after your random discard, is your hand empty?',
+        cardsLeft: 'No, I still have cards in hand',
+        handEmpty: 'Yes, my hand is empty: I am killed',
+      },
+    },
   },
   scenarios: {
     theGathering: 'The Gathering',
