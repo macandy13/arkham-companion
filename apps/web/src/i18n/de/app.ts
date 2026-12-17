@@ -1038,6 +1038,7 @@ export const appTexts = {
     counterBubble: '{{investigator}} · {{counter}}',
     turnAt: 'Am Zug · {{location}}',
     turnTakenAt: 'Zug beendet · {{location}}',
+    handSize: 'Handkartenlimit {{count}}',
     offMap: 'An keinem Ort',
     lead: '$t(terms.leadInvestigator)',
     showCard: 'Karte von {{name}} zeigen',

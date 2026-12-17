@@ -648,3 +648,37 @@ describe('an enemy whose health drops to its damage', () => {
     expect(boardView(context, discarded).enemies.some(({ name }) => name === 'ghoul')).toBe(false);
   });
 });
+
+describe('a hand size modifier', () => {
+  const shackles = instanceId('shackles');
+
+  it.each([
+    { by: -2, handSize: 6 },
+    { by: 1, handSize: 9 },
+    { by: -10, handSize: 0 },
+  ])(
+    'shows alice’s hand size as $handSize with a $by hand size treachery in her threat area',
+    ({ by, handSize }) => {
+      const { context, state } = newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(
+          shackles,
+          blankTreachery('shackles', { modifiers: [{ value: 'handSize', of: 'threatArea', by }] }),
+          threatAreaOf(alice),
+        )
+        .start();
+
+      expect(boardView(context, state).investigator(alice).handSize).toBe(handSize);
+    },
+  );
+
+  it('leaves alice’s hand size out while nothing changes the printed 8', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .start();
+
+    expect(boardView(context, state).investigator(alice).handSize).toBeUndefined();
+  });
+});

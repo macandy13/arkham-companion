@@ -1025,6 +1025,7 @@ export const appTexts = {
     counterBubble: '{{investigator}} · {{counter}}',
     turnAt: 'Turn · {{location}}',
     turnTakenAt: 'Turn taken · {{location}}',
+    handSize: 'Hand size {{count}}',
     offMap: 'Not at a location',
     lead: '$t(terms.leadInvestigator)',
     showCard: "Show {{name}}'s card",
