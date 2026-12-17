@@ -43,7 +43,7 @@ import {
   type InstanceId,
 } from './index';
 import { requireInvestigator } from './investigators';
-import { rejectionFrom, resolveRevelation, runFrom, stateAfter } from '../test/utils';
+import { rejectionFrom, resolveRevelation, runFrom, stateAfter, tokensOf } from '../test/utils';
 
 const hall = instanceId('hall');
 const study = instanceId('study');
@@ -557,14 +557,14 @@ describe('card effects that move tokens between cards', () => {
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
       .withLocation(attic, atticCard, { revealed: true })
-      .withInvestigator(alice, { locationId: hall, clues: 0 })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 0 } })
       .withCard(constance, blankEnemy('constance'), atLocation(hall), { tokens: { clue: 2 } })
       .start();
 
     const after = stateAfter(context, state, aliceEntersAttic);
 
     expect(after.cards[constance]?.tokens.clue).toBe(1);
-    expect(requireInvestigator(after, alice).clues).toBe(1);
+    expect(tokensOf(after, alice).clue).toBe(1);
   });
 
   it.each([
@@ -590,7 +590,7 @@ describe('card effects that move tokens between cards', () => {
         .withLocation(hall, blankLocation('hall', { shroud: 1, clues: fixed(1) }), {
           revealed: true,
         })
-        .withInvestigator(alice, { locationId: hall, clues: 2 })
+        .withInvestigator(alice, { locationId: hall, tokens: { clue: 2 } })
         .start();
 
       const after = stateAfter(context, state, {
@@ -601,7 +601,7 @@ describe('card effects that move tokens between cards', () => {
         to,
       });
 
-      expect(requireInvestigator(after, alice).clues).toBe(aliceClues);
+      expect(tokensOf(after, alice).clue).toBe(aliceClues);
       expect(after.cards[hall]?.tokens.clue ?? 0).toBe(hallClues);
     },
   );
@@ -612,12 +612,12 @@ describe('card effects that move tokens between cards', () => {
   ])('alice $effect from the pool', ({ move, resources, clues }) => {
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withInvestigator(alice, { locationId: hall, resources: 3, clues: 0 })
+      .withInvestigator(alice, { locationId: hall, tokens: { resource: 3, clue: 0 } })
       .start();
 
     const after = stateAfter(context, state, move);
 
-    expect(requireInvestigator(after, alice)).toMatchObject({ resources, clues });
+    expect(tokensOf(after, alice)).toMatchObject({ resource: resources, clue: clues });
   });
 
   it('moves nothing from a card that has left play', () => {
@@ -688,7 +688,9 @@ describe('card effects that move tokens between cards', () => {
       .withLocation(hall, blankLocation('hall'), { revealed: true })
       .withLocation(study, blankLocation('study'), { revealed: true })
       .withInvestigator(alice, { locationId: hall })
-      .withCard(acolyte, blankEnemy('acolyte'), atLocation(study), { tokens: { [token]: 1 } })
+      .withCard(acolyte, blankEnemy('acolyte', { health: fixed(3) }), atLocation(study), {
+        tokens: { [token]: 1 },
+      })
       .withCard(mother, blankEnemy('mother', { health: fixed(3) }), atLocation(study))
       .start();
     const to = token === 'damage' ? agenda : mother;

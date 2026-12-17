@@ -15,12 +15,17 @@ import { signed } from '../tokens/tokenValue';
 
 /**
  * The symbol each changed value shows on a chip (`data-symbol`): the shroud's own glyph, and the
- * skill an enemy's fight or evade is tested against.
+ * skill an enemy's fight or evade is tested against, the health heart, an attack's damage and
+ * horror, and the doom of an agenda's threshold.
  */
 const VALUE_SYMBOL = {
   shroud: 'shroud',
   fight: 'combat',
   evade: 'agility',
+  health: 'heart',
+  damage: 'damage',
+  horror: 'horror',
+  doomThreshold: 'doom',
 } as const satisfies Record<CardValue, string>;
 
 /** The symbol of each action aimed at a location that a card can make cost more. */

@@ -27,7 +27,8 @@ import {
   takeDamage,
   takeHorror,
 } from './index';
-import { answer, investigatorOf, rejectionFrom, stateAfter } from '../test/utils';
+import { answer, investigatorOf, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
+import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -77,7 +78,7 @@ const threeInvestigators = newGame()
   .withLocation(hall, hallCard)
   .withLocation(cellar, blankLocation('cellar'))
   .withConnection(hall, cellar)
-  .withInvestigator(alice, { locationId: hall, clues: 2 })
+  .withInvestigator(alice, { locationId: hall, tokens: { clue: 2 } })
   .withInvestigator(bob, { locationId: hall })
   .withInvestigator(carol, { locationId: cellar })
   .withCard(aliceGhoul, ghoulCard, engagedWith(alice), { tokens: { damage: 1 } })
@@ -109,7 +110,7 @@ describe.each([
   };
 
   it('puts their clues on their location', () => {
-    expect(investigatorOf(after(), alice).clues).toBe(0);
+    expect(heldTokens(investigatorOf(after(), alice), 'clue')).toBe(0);
     expect(after().cards[hall]?.tokens.clue).toBe(2);
   });
 
@@ -174,13 +175,13 @@ describe('an investigator who leaves', () => {
   it('keeps the clues of an investigator without a location with them', () => {
     const { context, state: unplaced } = newGame()
       .withLocation(hall, hallCard)
-      .withInvestigator(alice, { clues: 2 })
+      .withInvestigator(alice, { tokens: { clue: 2 } })
       .withInvestigator(bob, { locationId: hall })
       .start();
 
     const defeated = stateAfter(context, unplaced, takeDamage(8, alice));
 
-    expect(investigatorOf(defeated, alice).clues).toBe(2);
+    expect(tokensOf(defeated, alice).clue).toBe(2);
     expect(defeated.cards[hall]?.tokens.clue).toBeUndefined();
   });
 

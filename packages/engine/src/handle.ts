@@ -19,6 +19,7 @@ import {
 } from './handle_encounter';
 import { completeAdvance } from './handle_scenario';
 import { limitDefeatEvents, newLeadInvestigatorEvents } from './elimination';
+import { healthDefeatEvents } from './enemies';
 import { exhaustAfterAttack, nextStepPlan } from './phases';
 import { apply } from './reducer';
 import { handleSpendActions } from './turns';
@@ -459,30 +460,33 @@ function resolveAtOnce(
     );
     if (resolution.state.pending.length > before.pending.length) {
       const rest = commands.slice(index + 1).map(followUpStep);
-      const emitted = [...events, ...emitWithLimitDefeats(resolution, [])];
+      const emitted = [...events, ...emitWithDefeatChecks(resolution, [])];
       return [...triggeredSteps(resolution.ctx, before, emitted), ...continuations, ...rest];
     }
   }
-  const emitted = [...events, ...emitWithLimitDefeats(resolution, [])];
+  const emitted = [...events, ...emitWithDefeatChecks(resolution, [])];
   return [...triggeredSteps(resolution.ctx, before, emitted), ...continuations];
 }
 
 /** Emits `events` and returns the follow-ups their forced effects trigger. */
 function emitWithEffects(resolution: Resolution, events: readonly Event[]): Step[] {
   const before = resolution.state;
-  const emitted = emitWithLimitDefeats(resolution, events);
+  const emitted = emitWithDefeatChecks(resolution, events);
   return triggeredSteps(resolution.ctx, before, emitted);
 }
 
 /**
  * `events`, then the defeats they cause by changing an investigator's health or sanity
- * (`limitDefeatEvents`), as defeat is checked constantly; returns both, for their triggers.
+ * (`limitDefeatEvents`) or an enemy's health (`healthDefeatEvents`), as defeat is checked
+ * constantly; returns all of them, for their triggers.
  */
-function emitWithLimitDefeats(resolution: Resolution, events: readonly Event[]): Event[] {
+function emitWithDefeatChecks(resolution: Resolution, events: readonly Event[]): Event[] {
   emit(resolution, events);
   const defeats = limitDefeatEvents(resolution.ctx, resolution.state);
   emit(resolution, defeats);
-  return [...events, ...defeats];
+  const enemyDefeats = healthDefeatEvents(resolution.ctx, resolution.state);
+  emit(resolution, enemyDefeats);
+  return [...events, ...defeats, ...enemyDefeats];
 }
 
 /** Continuation steps of a follow-up belong to it, so a rejection names it. */
@@ -505,7 +509,7 @@ function resolvePhaseStep(resolution: Resolution, budget: TriggerBudget): Step[]
   const [step] = resolution.state.meta.steps;
   if (step) resolution.cause = { kind: 'rule', step: step.id };
   const before = resolution.state;
-  const emitted = emitWithLimitDefeats(resolution, plan.events);
+  const emitted = emitWithDefeatChecks(resolution, plan.events);
   return [
     ...plan.commands.map(followUpStep),
     ...triggeredSteps(resolution.ctx, before, emitted),
@@ -633,9 +637,23 @@ function dryRun(resolution: Resolution, steps: readonly Step[]): readonly Event[
  */
 export function changesGameState(ctx: EngineContext, state: GameState, command: Command): boolean {
   const steps = commandSpec(command).mustChangeState?.(command, ctx, state) ?? [];
-  if (steps.length === 0) return true;
+  return steps.length === 0 || stepsChangeState(ctx, state, steps);
+}
+
+/**
+ * Whether running `steps` from `state` would produce any event that `counts`: a dry run, its result
+ * thrown away. Steps that would be rejected count as a change, as `changesGameState` says. A
+ * limited forced ability asks this before it records a use (`forcedSteps`), counting every event
+ * but the use records themselves.
+ */
+export function stepsChangeState(
+  ctx: EngineContext,
+  state: GameState,
+  steps: readonly Step[],
+  counts: (event: Event) => boolean = () => true,
+): boolean {
   try {
-    return dryRun(newResolution(ctx, state), steps).length > 0;
+    return dryRun(newResolution(ctx, state), steps).some(counts);
   } catch (error) {
     if (!(error instanceof CommandRejected)) throw error;
     return true;

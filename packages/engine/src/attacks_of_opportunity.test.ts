@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   apply,
   atLocation,
+  attachedTo,
   blankEnemy,
   blankLocation,
+  blankTreachery,
   decisionId,
   encounterDeck,
   engagedWith,
@@ -16,7 +18,15 @@ import {
   type GameState,
   type QueuedStep,
 } from './index';
-import { answer, investigatorOf, pendingIds, rejectionFrom, stateAfter } from '../test/utils';
+import {
+  answer,
+  investigatorOf,
+  pendingIds,
+  rejectionFrom,
+  stateAfter,
+  tokensOf,
+} from '../test/utils';
+import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
@@ -52,8 +62,8 @@ const moveToCellar: Command = {
 const ghoulAttack = decisionId(`attackOfOpportunity:${ghoul}`);
 
 function wounds(state: GameState): { damage: number; horror: number } {
-  const { health, sanity } = investigatorOf(state, alice);
-  return { damage: health.damage, horror: sanity.horror };
+  const investigator = investigatorOf(state, alice);
+  return { damage: heldTokens(investigator, 'damage'), horror: heldTokens(investigator, 'horror') };
 }
 
 describe('attacks of opportunity', () => {
@@ -99,6 +109,25 @@ describe('attacks of opportunity', () => {
     expect(wounds(after)).toEqual({ damage: 1, horror: 2 });
     expect(after.cards[ghoul]?.exhausted).toBe(false);
     expect(after.pending).toEqual([]);
+  });
+
+  it('deals the attack as modified: 2 damage and 3 horror with a +1 damage, +1 horror curse on the ghoul', () => {
+    const strength = instanceId('strength');
+    /** A curse: "Attached enemy deals +1 damage and +1 horror." */
+    const strengthCard = blankTreachery('strength', {
+      modifiers: [
+        { value: 'damage', of: 'host', by: 1 },
+        { value: 'horror', of: 'host', by: 1 },
+      ],
+    });
+    const { context, state } = ghoulOnAlice
+      .withCard(strength, strengthCard, attachedTo(ghoul))
+      .withTurnOf(alice)
+      .start();
+
+    const after = stateAfter(context, state, moveToCellar, answer(ghoulAttack, 'attack'));
+
+    expect(wounds(after)).toEqual({ damage: 2, horror: 3 });
   });
 
   it('deals the damage and horror the players lower it to when assets soak part of the attack', () => {
@@ -166,8 +195,9 @@ describe('attacks of opportunity', () => {
     const { context, state } = hallAndCellar
       .withInvestigator(alice, {
         locationId: hall,
-        health: { max: 8, damage: 7 },
-        sanity: { max: 6, horror: 5 },
+        health: 8,
+        sanity: 6,
+        tokens: { damage: 7, horror: 5 },
       })
       .withCard(ghoul, ghoulCard, engagedWith(alice))
       .withTurnOf(alice)
@@ -186,7 +216,7 @@ describe('attacks of opportunity', () => {
 
   it('asks once per ready engaged enemy, and drops the second attack once the first defeated the investigator', () => {
     const { context, state } = hallAndCellar
-      .withInvestigator(alice, { locationId: hall, health: { max: 8, damage: 7 } })
+      .withInvestigator(alice, { locationId: hall, health: 8, tokens: { damage: 7 } })
       .withCard(ghoul, ghoulCard, engagedWith(alice))
       .withCard(rat, ratCard, engagedWith(alice))
       .withTurnOf(alice)
@@ -296,7 +326,7 @@ describe('attacks of opportunity', () => {
 
   it('gives alice, at 2 resources, the resource of her resource action only after the ghoul`s attack', () => {
     const { context, state: started } = hallAndCellar
-      .withInvestigator(alice, { locationId: hall, resources: 2 })
+      .withInvestigator(alice, { locationId: hall, tokens: { resource: 2 } })
       .withCard(ghoul, ghoulCard, engagedWith(alice))
       .withTurnOf(alice)
       .start();
@@ -310,8 +340,8 @@ describe('attacks of opportunity', () => {
 
     const after = stateAfter(context, held, answer(ghoulAttack, 'attack'));
 
-    expect(investigatorOf(held, alice).resources).toBe(2);
-    expect(investigatorOf(after, alice).resources).toBe(3);
+    expect(tokensOf(held, alice).resource).toBe(2);
+    expect(tokensOf(after, alice).resource).toBe(3);
   });
 
   it('does not ask when the engaged enemy is exhausted', () => {
@@ -421,7 +451,7 @@ describe('the action that provokes attacks of opportunity', () => {
 
   it('drops the move when the attack defeats the investigator, who stays in the hall', () => {
     const { context, state } = hallAndCellar
-      .withInvestigator(alice, { locationId: hall, health: { max: 8, damage: 7 } })
+      .withInvestigator(alice, { locationId: hall, health: 8, tokens: { damage: 7 } })
       .withCard(ghoul, ghoulCard, engagedWith(alice))
       .withTurnOf(alice)
       .start();

@@ -13,6 +13,7 @@ import {
   zoneOf,
   type CardCode,
   type CardStats,
+  type Difficulty,
   type InstanceId,
   type InvestigatorCard,
   type ScenarioDefinition,
@@ -59,13 +60,17 @@ const rolandId = investigatorId('roland');
  * house: Roland Banks takes the Study's two clues and spends them. `replaced` stand in for the
  * scenario's cards of the same code.
  */
-function houseOpened(scenario: ScenarioDefinition, replaced: readonly CardStats[] = []): PlayTable {
+function houseOpened(
+  scenario: ScenarioDefinition,
+  replaced: readonly CardStats[] = [],
+  difficulty: Difficulty = 'standard',
+): PlayTable {
   const table = PlayTable.setUp(
     {
       cards: cardDbWith(theGatheringCards, [investigatorCardStats(roland), ...replaced]),
       scenario,
     },
-    { investigators: [{ id: rolandId, code: roland.code }], seed: 3 },
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 3, difficulty },
   );
   table.nextPhase();
   table.startTurn(rolandId);
@@ -116,7 +121,7 @@ export function cluesToShareExport(title: string): Buffer {
     table.play({
       type: 'AdjustInvestigator',
       investigatorId: investigator,
-      stat: 'clues',
+      token: 'clue',
       delta: 3,
     });
   return exportOf(title, table, 'clues_to_share');
@@ -194,7 +199,7 @@ export function twoGhoulPriestsExport(title: string): Buffer {
     ),
   };
   const table = houseOpened(twoPriests);
-  table.play({ type: 'AdjustInvestigator', investigatorId: rolandId, stat: 'clues', delta: 3 });
+  table.play({ type: 'AdjustInvestigator', investigatorId: rolandId, token: 'clue', delta: 3 });
   return exportOf(title, table, 'two_ghoul_priests');
 }
 
@@ -352,6 +357,16 @@ export function investigationOpenExport(title: string): Buffer {
 }
 
 /**
+ * Like `investigationOpenExport`, but on Hard, where The Gathering's cultist token says "Reveal
+ * another token", so a cultist the players draw in the dialog brings out one more.
+ */
+export function hardInvestigationOpenExport(title: string): Buffer {
+  const table = houseOpened(theGathering, [], 'hard');
+  table.investigate(rolandId, { result: 'open' });
+  return exportOf(title, table, 'hard_investigation_open');
+}
+
+/**
  * Like `houseOpenedExport`, but Obscuring Fog (+2 shroud) is attached to the Hallway where Roland
  * Banks stands, put there by hand to keep the script short, so its card peeks out at the tile.
  */
@@ -459,8 +474,8 @@ export function ghoulPriestExhaustedExport(title: string): Buffer {
  */
 export function rolandHurtExport(title: string): Buffer {
   const table = houseOpened(theGathering);
-  table.play({ type: 'AdjustInvestigator', investigatorId: rolandId, stat: 'damage', delta: 3 });
-  table.play({ type: 'AdjustInvestigator', investigatorId: rolandId, stat: 'horror', delta: 1 });
+  table.play({ type: 'AdjustInvestigator', investigatorId: rolandId, token: 'damage', delta: 3 });
+  table.play({ type: 'AdjustInvestigator', investigatorId: rolandId, token: 'horror', delta: 1 });
   return exportOf(title, table, 'roland_hurt');
 }
 

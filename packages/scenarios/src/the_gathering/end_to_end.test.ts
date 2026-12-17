@@ -29,22 +29,23 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  blankTreachery,
   byName,
   campaign,
-  blankTreachery,
   campaignId,
   cardDbWith,
   cardName,
   enemyMatching,
+  heldTokens,
   instanceId,
   investigatorId,
   mapId,
   PlayTable,
   replay,
   scenario,
+  type ScenarioContext,
   suggestSkillTest,
   trait,
-  type ScenarioContext,
 } from '@arkham/engine';
 import { answer } from '@arkham/engine/test/utils';
 import {
@@ -1368,10 +1369,10 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
     );
     const rivertown = instanceId(`${MIDNIGHT_MASKS_CODES.rivertown}#1`);
     expect(
-      masks.investigators.map(({ id, locationId, sanity }) => ({
-        id,
-        locationId,
-        horror: sanity.horror,
+      masks.investigators.map((investigator) => ({
+        id: investigator.id,
+        locationId: investigator.locationId,
+        horror: heldTokens(investigator, 'horror'),
       })),
     ).toEqual([
       { id: roland, locationId: rivertown, horror: 1 },

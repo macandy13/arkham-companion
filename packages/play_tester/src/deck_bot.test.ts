@@ -25,7 +25,7 @@ describe('the deck bot', () => {
   /** Alice's turn in the study, 2 clues there, with 5 resources and 3 actions. */
   const game = newGame()
     .withLocation(study, blankLocation('study'), { revealed: true, clues: 2 })
-    .withInvestigator(alice, { locationId: study, resources: 5 })
+    .withInvestigator(alice, { locationId: study, tokens: { resource: 5 } })
     .withTurnOf(alice);
   const random = new SeededRandom(1);
   /** A bot whose only deck is Alice's, its first cards her opening hand. */
@@ -86,7 +86,7 @@ describe('the deck bot', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'), { revealed: true, clues: 5 })
-        .withInvestigator(alice, { locationId: study, resources: 10 })
+        .withInvestigator(alice, { locationId: study, tokens: { resource: 10 } })
         .withTurnOf(alice),
     );
     const bot = botWithHand(
@@ -247,7 +247,7 @@ describe('the deck bot', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'), { revealed: true })
-        .withInvestigator(alice, { locationId: study, resources: 1 })
+        .withInvestigator(alice, { locationId: study, tokens: { resource: 1 } })
         .withCard(ghoul, blankEnemy('ghoul', { damage: 1 }), engagedWith(alice))
         .withCard(rat, blankEnemy('rat', { damage: 1 }), engagedWith(alice))
         .withTurnOf(alice),
@@ -272,7 +272,7 @@ describe('the deck bot', () => {
       const table = PlayTable.start(
         newGame()
           .withLocation(study, blankLocation('study'), { revealed: true })
-          .withInvestigator(alice, { locationId: study, resources })
+          .withInvestigator(alice, { locationId: study, tokens: { resource: resources } })
           .withCard(
             crypt_chill,
             blankTreachery('crypt_chill', {
