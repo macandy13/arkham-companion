@@ -426,7 +426,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     code: '01139',
     name: 'Peter Warren',
     set: sets.cultOfUmordhoth,
-    traits: cultist,
+    traits: [...cultist, 'Miskatonic'],
     fight: 2,
     evade: 3,
     health: fixed(3),

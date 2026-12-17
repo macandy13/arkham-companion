@@ -699,8 +699,7 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
   }),
   treachery({
     code: '12193',
-    // ArkhamDB spells the card's name "Langour"; the card prints "Languor".
-    name: 'Langour',
+    name: 'Languor',
     set: sets.torment,
     pictures: jpg,
     traits: ['Hex', 'Bane'],

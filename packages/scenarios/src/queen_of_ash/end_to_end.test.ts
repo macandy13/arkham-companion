@@ -185,21 +185,21 @@ describe('Queen of Ash end to end: Roland and Daisy, seed 1, after Spreading Fla
       ['Underground Cistern', 'Underground Cistern', 'Underground Cistern'],
     );
 
-    // Round 4 – mythos: the agenda's doom reaches 4; Roland's Langour goes to his threat area and
+    // Round 4 – mythos: the agenda's doom reaches 4; Roland's Languor goes to his threat area and
     // Daisy passes the willpower test (3) of Blasphemous Invocation.
     expect(table.nextPhase()).toEqual({ round: 4, phase: 'mythos', step: 'drawEncounterCard' });
-    table.resolveRevelation(byName('Langour'));
+    table.resolveRevelation(byName('Languor'));
     expect(table.nextPhase()).toEqual({ round: 4, phase: 'mythos', step: 'drawEncounterCard' });
     table.resolveRevelation(byName('Blasphemous Invocation'));
     expect(table.board.decisions).toMatchObject([{ test: { skill: 'willpower', difficulty: 3 } }]);
     table.answerOnly('pass');
     expect(table.nextPhase()).toEqual({ round: 4, phase: 'investigation' });
     expect(table.board.agenda).toMatchObject({ name: 'A Gathering', doom: 4 });
-    expect(table.board.investigator(roland).threatArea).toEqual(['Langour']);
+    expect(table.board.investigator(roland).threatArea).toEqual(['Languor']);
 
     // Round 4 – investigation: Daisy takes a clue at Overgrown Tunnels and walks through the
     // culvert to Smuggler's Cache, where ending her turn lets her gain 1 resource.
-    // As Roland's turn begins, Langour has him discard the top card of his deck: an event, so he
+    // As Roland's turn begins, Languor has him discard the top card of his deck: an event, so he
     // cannot play or commit events this round.
     // Entering the unrevealed Sluice Control costs 1 clue per investigator as a group: Roland's and Daisy's.
     // Roland enters, again without an attack of opportunity from Elokoss, and opens the sluice valve:
