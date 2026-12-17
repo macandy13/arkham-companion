@@ -158,7 +158,7 @@ describe('EnemyDetails', () => {
 
       for (const menu of ways)
         fireEvent.click(within(group('Actions')).getByRole('button', { name: menu }));
-      // A way of a ⋮ stands in its tray at the action row's foot, outside the group.
+      // A ⋮'s ways float over the window, outside the pill's group.
       fireEvent.click(screen.getByRole('button', { name: button }));
 
       expect(onClose).not.toHaveBeenCalled();

@@ -83,54 +83,27 @@ describe('SplitAction', () => {
     expect(picked).not.toHaveBeenCalled();
   });
 
-  describe("in a window's action row", () => {
-    /** The fight's split pill in a group of an action row (`footer`), with no free way. */
-    const renderRow = () => {
-      const picked = vi.fn<(way: string) => void>();
-      render(
-        <footer aria-label="Action row">
-          <section aria-label="Actions">
-            <SplitAction
-              icon="fight"
-              caption="Fight"
-              waysName="Ways to fight"
-              ways={[
-                {
-                  key: 'daisy',
-                  name: 'Fight by card effect · daisy',
-                  onPick: () => picked('daisy'),
-                },
-              ]}
-              disabled={false}
-            />
-          </section>
-        </footer>,
-      );
-      return picked;
-    };
+  it('floats its ways on a sheet titled with them, under the pressed ⋮', () => {
+    renderFight({ withAction: true });
 
-    it("unfolds the ways as a tray at the row's foot, outside the pill's group", () => {
-      renderRow();
+    tap('Ways to fight');
 
-      tap('Ways to fight');
+    const sheet = screen.getByRole('complementary', { name: 'Ways to fight' });
+    expect(sheet.dataset['bubble']).toBe('menu');
+    expect(sheet.hasAttribute('data-below')).toBe(true);
+    expect(sheet.contains(screen.getByRole('list', { name: 'Ways to fight' }))).toBe(true);
+  });
 
-      const tray = screen.getByRole('list', { name: 'Ways to fight' });
-      expect(tray.parentElement?.getAttribute('aria-label')).toBe('Action row');
-      expect(tray.parentElement?.lastElementChild).toBe(tray);
-    });
+  it('stays open while its long list scrolls, and closes on a second press of the ⋮', () => {
+    renderFight({ withAction: true });
 
-    it('stays open on a press in the tray, and takes the way picked there', () => {
-      const picked = renderRow();
-      tap('Ways to fight');
+    tap('Ways to fight');
+    fireEvent.scroll(screen.getByRole('list', { name: 'Ways to fight' }));
+    const afterScroll = screen.queryByRole('list');
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Ways to fight' }));
+    tap('Ways to fight');
 
-      fireEvent.pointerDown(screen.getByRole('button', { name: 'Fight by card effect · daisy' }));
-      const stillOpen = screen.queryByRole('list', { name: 'Ways to fight' });
-      tap('Fight by card effect · daisy');
-
-      expect(stillOpen).not.toBeNull();
-
-      expect(picked).toHaveBeenCalledWith('daisy');
-      expect(screen.queryByRole('list', { name: 'Ways to fight' })).toBeNull();
-    });
+    expect(afterScroll).not.toBeNull();
+    expect(screen.queryByRole('list')).toBeNull();
   });
 });

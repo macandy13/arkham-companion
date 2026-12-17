@@ -40,13 +40,8 @@
   --color-menu-danger: #e0645a;
   --menu-shadow: 0 var(--space-2) var(--space-4) rgb(0 0 0 / 45%);
   --menu-min-width: 15rem;
-  /*
-   * A ⋮'s ways unfolded as a tray at the foot of a window's action row (MI.9): pressed into the
-   * paper, a notch pointing up at the ⋮, unfolding with a short ease-out.
-   */
-  --action-tray-shadow: inset 0 1px 4px rgb(44 34 22 / 30%);
-  --action-tray-notch: 0.75rem;
-  --duration-tray: 0.2s;
+  /* An action's ways (SplitAction's bubble) scroll past this, so the bubble fits on a phone. */
+  --split-menu-max-height: min(16rem, 45dvh);
   /* Behind an open dialog. */
   --color-scrim: rgb(3 8 7 / 78%);
   /* The play screen's header row darkens the playmat towards the top of the screen. */
