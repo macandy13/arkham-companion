@@ -1,10 +1,10 @@
 {
-  "head": "a2b1c49f4f155d601f278f3715419a882b79a1c6",
+  "head": "42780a8a47ab4dbe2d2146a2092eb8758d7d0060",
   "behaviours": [
     {
       "texts": [],
       "test": "play_decisions.spec.ts › answer a decision in its dialog",
-      "goldens": 18,
+      "goldens": 17,
       "tablet": {
         "before": "before-golden-flow-picture_play_decisions.spec.ts_answer-a-decision-in-its-dialog.png",
         "after": "after-golden-flow-picture_play_decisions.spec.ts_answer-a-decision-in-its-dialog.png"
@@ -23,11 +23,11 @@
     },
     {
       "texts": [],
-      "test": "new_game.spec.ts › start a campaign and resume it from its log",
-      "goldens": 5,
+      "test": "play_investigators.spec.ts › take damage horror and resources from the token pool and heal it back",
+      "goldens": 4,
       "tablet": {
-        "before": "before-golden-flow-picture_new_game.spec.ts_start-a-campaign-and-resume-it-from-its-log.png",
-        "after": "after-golden-flow-picture_new_game.spec.ts_start-a-campaign-and-resume-it-from-its-log.png"
+        "before": "before-golden-flow-picture_play_investigators.spec.ts_take-damage-horror-and-resources-from-the-token-pool-and-heal-it-back.png",
+        "after": "after-golden-flow-picture_play_investigators.spec.ts_take-damage-horror-and-resources-from-the-token-pool-and-heal-it-back.png"
       },
       "phone": {}
     }
