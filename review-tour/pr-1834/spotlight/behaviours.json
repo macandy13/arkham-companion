@@ -1,39 +1,33 @@
 {
-  "head": "6fe32f1322672701ed19ea0a13e3c117fadf7cd3",
+  "head": "42091a3f58992097cc2d23e3ad44d90bb43b4d2f",
   "behaviours": [
     {
       "texts": [],
-      "test": "campaign_screen.spec.ts › the campaign log on the scenario card with a recorded line and a Supplies tally",
-      "goldens": 1,
+      "test": "play_map.spec.ts › remind of the smoke filled Hallway and remove the reminder",
+      "goldens": 2,
       "tablet": {
-        "before": "before-golden-screenshot_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png",
-        "after": "after-golden-screenshot_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png"
+        "before": "before-golden-flow-picture_play_map.spec.ts_remind-of-the-smoke-filled-Hallway-and-remove-the-reminder.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_remind-of-the-smoke-filled-Hallway-and-remove-the-reminder.png"
       },
-      "phone": {
-        "before": "before-golden-screenshot-phone_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png",
-        "after": "after-golden-screenshot-phone_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png"
-      }
+      "phone": {}
     },
     {
       "texts": [],
-      "test": "game_screen.spec.ts › A Time counter added on the scenario card and raised to 1 in its bubble",
+      "test": "play_investigators.spec.ts › investigate another location by a card effect",
       "goldens": 1,
       "tablet": {
-        "before": "before-golden-screenshot_shots_game_screen.spec.ts_A-Time-counter-added-on-the-scenario-card-and-raised-to-1-in-its-bubble.png",
-        "after": "after-golden-screenshot_shots_game_screen.spec.ts_A-Time-counter-added-on-the-scenario-card-and-raised-to-1-in-its-bubble.png"
+        "before": "before-golden-flow-picture_play_investigators.spec.ts_investigate-another-location-by-a-card-effect.png",
+        "after": "after-golden-flow-picture_play_investigators.spec.ts_investigate-another-location-by-a-card-effect.png"
       },
-      "phone": {
-        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_A-Time-counter-added-on-the-scenario-card-and-raised-to-1-in-its-bubble.png",
-        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_A-Time-counter-added-on-the-scenario-card-and-raised-to-1-in-its-bubble.png"
-      }
+      "phone": {}
     },
     {
       "texts": [],
-      "test": "game_screen.spec.ts › The Barrier opened as a full card",
+      "test": "play_map.spec.ts › fight an enemy from the map",
       "goldens": 1,
       "tablet": {
-        "before": "before-golden-screenshot_shots_game_screen.spec.ts_The-Barrier-opened-as-a-full-card.png",
-        "after": "after-golden-screenshot_shots_game_screen.spec.ts_The-Barrier-opened-as-a-full-card.png"
+        "before": "before-golden-flow-picture_play_map.spec.ts_fight-an-enemy-from-the-map.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_fight-an-enemy-from-the-map.png"
       },
       "phone": {}
     }
