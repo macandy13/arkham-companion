@@ -216,6 +216,37 @@ export function defaultCluePayments(
   });
 }
 
+/**
+ * The events that pay a group clue cost of `required` by the investigators at `locationId` (every
+ * investigator who may spend clues without one, `clueSpendersAt`): each what `spend` lists, or
+ * `first` all they can and then the others in seat order. Rejects a payer elsewhere
+ * (`investigatorNotAtLocation`), so "only investigators in the Guest Hall may spend" holds whoever
+ * sends the split.
+ */
+export function cluePaymentsAt(
+  ctx: EngineContext,
+  state: GameState,
+  spend: readonly ClueSpend[] | undefined,
+  required: number,
+  locationId: InstanceId | undefined,
+  first: InvestigatorId | undefined,
+): TokensChanged[] {
+  const payers = clueSpendersAt(ctx, state, locationId);
+  const split = spend ?? defaultCluePayments(ctx, state, first, required, payers);
+  if (locationId !== undefined) {
+    const elsewhere = split.find(
+      ({ investigatorId }) => !payers.some((inv) => inv.id === investigatorId),
+    );
+    if (elsewhere !== undefined)
+      throw new CommandRejected({
+        code: 'investigatorNotAtLocation',
+        investigatorId: elsewhere.investigatorId,
+        locationId,
+      });
+  }
+  return groupCluePayments(ctx, state, split, required);
+}
+
 /** The investigator's `token`s change by `delta` (`TokensChanged`). */
 export function investigatorTokensChanged(
   investigatorId: InvestigatorId,
