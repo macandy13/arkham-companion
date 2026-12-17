@@ -64,8 +64,9 @@ export type WindowEvent =
    * `action` the basic action's (`SkillTestResolved.action`) against the location or enemy.
    * Opened for that card and each card attached to it, naming the tester, at ST.6: before the
    * test's results (the clue discovered), as the Rules Reference times "after you successfully
-   * investigate". Without `action` it is a card's own test too ("After you fail this test", a
-   * revelation's test about the treachery); a player card's "Investigate." is an `Investigate`
+   * investigate". Without `action` it is any test about the card: its own test ("After you fail
+   * this test", a revelation's test about the treachery) and a basic action against it alike, so
+   * a card with both reads "this test" as any of them until one needs it narrower; a player card's "Investigate." is an `Investigate`
    * command, so it opens it like the basic action.
    */
   | { on: 'tested'; action?: TestedAction; outcome: SkillTestOutcome }

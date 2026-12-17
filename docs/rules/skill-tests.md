@@ -5,7 +5,7 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
 
 1. Determine the skill (willpower, intellect, combat or agility). Difficulty is the fight value, shroud, evade value, or the number in parentheses on the card, each with its active modifiers (Obscuring Fog's +2 shroud).
    Test: [`packages/engine/src/skill_modifiers.test.ts › suggestions on skill test decisions › raises Fight with the enemy's fight value as the difficulty`](../../packages/engine/src/skill_modifiers.test.ts#L451)
-   Test: [`packages/engine/src/skill_tests.test.ts › Investigate at a location with attachments › names each attachment in the trace of the difficulty`](../../packages/engine/src/skill_tests.test.ts#L362)
+   Test: [`packages/engine/src/skill_tests.test.ts › Investigate at a location with attachments › names each attachment in the trace of the difficulty`](../../packages/engine/src/skill_tests.test.ts#L363)
 2. Commit cards: the tester commits any number, and each other investigator at the same location commits up to one. Each matching or wild icon gives +1.
 3. Reveal a chaos token.
    Test: [`packages/engine/src/draw_tokens.test.ts › revealTokens › reveals $count of $bag: $revealed`](../../packages/engine/src/draw_tokens.test.ts#L266)
@@ -26,7 +26,7 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
      Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after a basic action's test › fires for the investigated location and its attachment, before the clue`](../../packages/engine/src/triggers.test.ts#L747)
    - That includes "after you successfully investigate" and "after attached location is successfully investigated" (Obscuring Fog is discarded before the clue is discovered).
    - A card's own test ("After you fail this test") triggers them the same way, and its end (ST.8) comes after its results; an ability about an investigate, fight or evade action does not hear a card's test.
-     Test: [`packages/engine/src/skill_tests.test.ts › windows of a card's own test › gives alice $horror horror and $damage damage when she answers $answered, not the investigate one`](../../packages/engine/src/skill_tests.test.ts#L913)
+     Test: [`packages/engine/src/skill_tests.test.ts › windows of a card's own test › gives alice $horror horror and $damage damage when she answers $answered, not the investigate one`](../../packages/engine/src/skill_tests.test.ts#L915)
    - "After you succeed at a skill test … at [X]'s location" (Margaret Liu) means a test about a card at X's location (the investigated location, the enemy fought), or the tester's own location for a test about a card at no location, such as a revelation. No rule says where a test takes place; this is our reading.
      Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › offers Margaret Liu's reaction after alice succeeds by $margin at her location: $asked`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L505)
 8. Discard committed cards and return the tokens to the bag.
@@ -96,6 +96,6 @@ The same holds for a difficulty a card lowers ("decrease the difficulty by 1 for
 Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › has alice test combat ($difficulty) to parley with Sgt. Earl Monroe, who has $damage damage, and read codex entry 4 on a pass`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L600)
 Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › has alice test intellect ($difficulty) to parley with Abigail Foreman at Northside, which has $clues clues, and on a pass place 1 more there and read codex entry 5`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L628)
 A difficulty that counts the cards in the tester's hand (Extraplanar Visions) counts them after committing, since committed cards leave the hand before step 6; the app asks for that count as the tester picks the skill, so they enter the hand they will keep.
-Test: [`packages/engine/src/skill_tests.test.ts › test of either skill against a count the drawer enters › tests intellect against $difficulty when the drawer holds $cardsInHand cards`](../../packages/engine/src/skill_tests.test.ts#L1112)
+Test: [`packages/engine/src/skill_tests.test.ts › test of either skill against a count the drawer enters › tests intellect against $difficulty when the drawer holds $cardsInHand cards`](../../packages/engine/src/skill_tests.test.ts#L1127)
 A difficulty never goes below 0 ([Modifiers](https://arkhamdb.com/rules#Modifiers): a value modified below 0 counts as 0).
-Test: [`packages/engine/src/skill_tests.test.ts › test difficulty from the table › never lowers the difficulty below 0`](../../packages/engine/src/skill_tests.test.ts#L1212)
+Test: [`packages/engine/src/skill_tests.test.ts › test difficulty from the table › never lowers the difficulty below 0`](../../packages/engine/src/skill_tests.test.ts#L1227)
