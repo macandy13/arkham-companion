@@ -185,7 +185,7 @@ describe('actionCost', () => {
     ]);
   });
 
-  it('raises every investigate action, not only the first, without `first`', () => {
+  it('raises every investigate action, not only the first, without a `limit`', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(hall, blankLocation('hall'), { revealed: true })
