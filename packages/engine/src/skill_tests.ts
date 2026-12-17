@@ -12,7 +12,7 @@ import { decisionId, type InstanceId } from './ids';
 import { cardHasKeyword } from './card_keywords';
 import { requireCard } from './lookup';
 import { requireLocationInPlay } from './board';
-import { CommandRejected } from './rejection';
+import { CommandRejected, requirePositiveAmount } from './rejection';
 import { isRestricted } from './restrictions';
 import { withSuggestion } from './skill_modifiers';
 import type {
@@ -135,8 +135,7 @@ export function handleFight(ctx: EngineContext, state: GameState, cmd: Fight): D
   if (!cmd.ignoreAloof && isUnengagedAloof(ctx, state, enemy))
     throw new CommandRejected({ code: 'aloofNotEngaged', cardId: enemy.id });
   const damage = cmd.damage ?? 1;
-  if (!Number.isInteger(damage) || damage <= 0)
-    throw new CommandRejected({ code: 'invalidTokenDelta', delta: damage });
+  requirePositiveAmount(damage);
   return skillTest(ctx, state, {
     investigator,
     id: `fight:${investigator.id}:${enemy.id}`,
@@ -145,7 +144,16 @@ export function handleFight(ctx: EngineContext, state: GameState, cmd: Fight): D
     test: { ...testAgainst(ctx, state, 'combat', enemy, 'fight'), action: 'fight' },
     passAmount: { default: damage, min: 1 },
     outcomes: {
-      onPass: [{ type: 'DamageEnemy', enemyId: enemy.id, amount: { answer: 'amount' } }],
+      // The damage is the players' answer, so it is written out: the DSL factories take numbers.
+      onPass: [
+        {
+          type: 'MoveTokens',
+          token: 'damage',
+          amount: { answer: 'amount' },
+          from: 'pool',
+          to: { card: enemy.id },
+        },
+      ],
       onFail: [
         { type: 'FailedAttack', investigatorId: investigator.id, enemyId: enemy.id, damage },
       ],

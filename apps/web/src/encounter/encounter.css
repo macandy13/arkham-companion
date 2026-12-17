@@ -115,15 +115,22 @@
 }
 
 /*
- * Whom the card being resolved was drawn for, under the decision dialog's title (ResolvingCard),
- * and its keywords as badges in the encounter colour.
+ * The card being resolved, under the decision dialog's title (ResolvingCard): its text, which says
+ * what it asks and what failing costs, its keywords as badges in the encounter colour, and whom it
+ * was drawn for when someone else decides.
  */
 #board dialog[data-dialog='decision'] section[data-part='resolving'] {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+
+#board dialog[data-dialog='decision'] section[data-part='resolving'] > section {
+  justify-self: stretch;
+}
+
+#board dialog[data-dialog='decision'] section[data-part='resolving'] > section > p {
+  margin: 0;
 }
 
 #board dialog[data-dialog='decision'] section[data-part='resolving'] > p {
