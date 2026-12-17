@@ -9,6 +9,7 @@ import {
   blankLocation,
   blankTreachery,
   cardImagePath,
+  dealDamageTo,
   engagedWith,
   fixed,
   instanceId,
@@ -16,8 +17,8 @@ import {
   newGame,
   perInvestigator,
   placeCluesOnSelf,
-  PlayTable,
   playAreaOf,
+  PlayTable,
   resignAction,
   threatAreaOf,
 } from '@arkham/engine';
@@ -1661,7 +1662,7 @@ describe('InvestigatorBar', () => {
       );
       const { rerender } = render(bar());
 
-      table.play({ type: 'DamageEnemy', enemyId: ghoul, amount: 1 });
+      table.play(dealDamageTo(ghoul, 1));
       rerender(bar());
 
       const threatArea = within(panel('alder')).getByRole('list', { name: 'Threat area' });

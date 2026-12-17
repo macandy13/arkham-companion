@@ -5,8 +5,8 @@ import { TokenBubble } from '../tokens/TokenBubble';
 
 /**
  * The token bubble a double tap on an enemy opens (M6.10, MH.1a), on the map or in a threat area,
- * titled with its name: its damage, dealt by rule (`DamageEnemy`, performed, which defeats it at
- * its health) and healed (`HealEnemy`), and its doom, then any other token on it (clues a card
+ * titled with its name: its damage, dealt by rule (`dealDamageTo`, performed, which defeats it at
+ * its health) and healed (`healEnemy`), and its doom, then any other token on it (clues a card
  * places on a Fanatic) and the others to place (`TokenBubble`).
  */
 export function EnemyBubble({
