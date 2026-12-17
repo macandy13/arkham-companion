@@ -1,6 +1,12 @@
 import { scenarioId } from '../ids';
 import { describe, expect, it } from 'vitest';
-import { daisyMember, makeCampaignLog, rolandMember, wendyMember } from '../../test/utils';
+import {
+  daisyMember,
+  makeCampaignLog,
+  rejectionOf,
+  rolandMember,
+  wendyMember,
+} from '../../test/utils';
 import {
   countAvailableXp,
   findInvestigator,
@@ -193,9 +199,11 @@ describe('logConditionHolds', () => {
     };
 
     expect(logConditionHolds(houseStanding, 2, asksAList)).toBeUndefined();
-    expect(() => logConditionAnswer(houseStanding, 2, asksAList)).toThrow(
-      'a condition asks story record houseStillStanding as a atLeastNames',
-    );
+    expect(rejectionOf(() => logConditionAnswer(houseStanding, 2, asksAList))).toEqual({
+      code: 'storyConditionMismatch',
+      key: 'houseStillStanding',
+      condition: 'atLeastNames',
+    });
   });
 });
 

@@ -138,39 +138,31 @@ describe('proposeInterlude', () => {
   });
 
   it.each([
+    { team: 'Roland alone', investigators: [rolandMember], xp: 1 },
     {
-      team: 'Roland and Daisy alive',
-      investigators: [rolandMember, daisyMember],
-      xp: [
-        { type: 'AwardXp', code: rolandMember.code, amount: 3 },
-        { type: 'AwardXp', code: daisyMember.code, amount: 3 },
-      ],
-    },
-    {
-      team: 'Daisy killed',
+      team: 'Roland and Daisy, killed and not yet replaced',
       investigators: [rolandMember, { ...daisyMember, fate: 'killed' as const }],
-      xp: [{ type: 'AwardXp', code: rolandMember.code, amount: 1 }],
+      xp: 3,
     },
-  ])(
-    'counts only the living team for "2 or more investigators": $team',
-    ({ investigators, xp }) => {
-      const proposal = campaign.proposeInterlude(
-        { ...afterFirstScenario, investigators },
-        interludeOf({
-          kind: 'when',
-          condition: { kind: 'players', atLeast: 2 },
-          then: [{ kind: 'awardXp', to: 'each', amount: 3 }],
-          otherwise: [{ kind: 'awardXp', to: 'each', amount: 1 }],
-        }),
-        [],
-      );
+  ])('counts every seat for "2 or more investigators": $team', ({ investigators, xp }) => {
+    const proposal = campaign.proposeInterlude(
+      { ...afterFirstScenario, investigators },
+      interludeOf({
+        kind: 'when',
+        condition: { kind: 'players', atLeast: 2 },
+        then: [{ kind: 'awardXp', to: 'each', amount: 3 }],
+        otherwise: [{ kind: 'awardXp', to: 'each', amount: 1 }],
+      }),
+      [],
+    );
 
-      expect(proposal).toEqual({
-        kind: 'changes',
-        changes: xp.map((command) => ({ kind: 'command', command })),
-      });
-    },
-  );
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'command', command: { type: 'AwardXp', code: rolandMember.code, amount: xp } },
+      ],
+    });
+  });
 
   describe('a decision of the players, with a second one behind its first option', () => {
     const decision = interludeOf({

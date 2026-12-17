@@ -294,7 +294,6 @@ export function conditionHolds(
     case 'not':
       return !conditionHolds(ctx, state, condition.condition, opened);
     case 'story':
-    case 'players':
       return logConditionAnswer(state.campaign?.story ?? {}, playerCount, condition);
     default:
       return assertNever(condition);

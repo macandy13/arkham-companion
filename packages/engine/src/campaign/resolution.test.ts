@@ -814,10 +814,8 @@ describe('proposeResolution with steps that read the game', () => {
       { kind: 'story', story: { kind: 'atLeastNames', key: 'cultistsWhoGotAway', count: 1 } },
       false,
     ],
-    ['2 or more investigators play', { kind: 'players', atLeast: 2 }, true],
-    ['3 or more investigators play', { kind: 'players', atLeast: 3 }, false],
   ] satisfies [string, AbilityCondition, boolean][])(
-    'reads the campaign log and the team: takes the "then" steps only when %s',
+    'reads the campaign log: takes the "then" steps only when %s',
     (_, condition, holds) => {
       const houseStanding = makeCampaignLog({
         investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
@@ -850,6 +848,30 @@ describe('proposeResolution with steps that read the game', () => {
       );
     },
   );
+
+  it('reads a standalone game as an empty campaign log', () => {
+    const { context, state } = table.start();
+
+    const proposal = campaign.proposeResolution(context, stateAfter(context, state, endWith(r1)), {
+      byId: {
+        [r1]: [
+          {
+            kind: 'when',
+            condition: {
+              kind: 'story',
+              story: { kind: 'flag', key: 'houseStillStanding', value: false },
+            },
+            then: [{ kind: 'addChaosToken', token: 'cultist' }],
+          },
+        ],
+      },
+      none: [],
+    });
+
+    expect(proposal).toEqual([
+      { kind: 'command', command: { type: 'AddChaosToken', token: 'cultist' } },
+    ]);
+  });
 
   it('finds no candidate for a picked reference, which only a window picks from', () => {
     const { context, state } = masksTable

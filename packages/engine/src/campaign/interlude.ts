@@ -61,8 +61,8 @@ export type InterludeStep =
     }
   | { readonly kind: 'earnCard'; readonly to: InterludeTarget; readonly card: CardCode }
   /**
-   * `then` when the log or the team's size answers `condition` with yes ("if the investigators
-   * rescued …"), else `otherwise`, like setup's `WhenStep`.
+   * `then` when the log or the team's size (every seat, as setup counts it) answers `condition`
+   * with yes ("if the investigators rescued …"), else `otherwise`, like setup's `WhenStep`.
    */
   | {
       readonly kind: 'when';
@@ -136,9 +136,9 @@ export function proposeInterlude(
     for (const step of steps) {
       if (step.kind === 'when') {
         const { condition } = step;
-        // Killed and insane investigators have left the team, so only the living count.
-        const team = log.investigators.filter((investigator) => investigator.fate === 'alive');
-        const holds = logConditionHolds(log.story, team.length, condition);
+        // A killed or insane investigator's player stays and picks a newcomer (Rules Reference,
+        // "Campaign Play"), so every seat counts; a replaced one has left `investigators`.
+        const holds = logConditionHolds(log.story, log.investigators.length, condition);
         if (holds === undefined && condition.kind === 'story')
           throw new CampaignCommandRejected({
             code: 'storyConditionMismatch',

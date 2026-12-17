@@ -612,11 +612,12 @@ export type AbilityCondition =
   /** `condition` does not hold. */
   | { kind: 'not'; condition: AbilityCondition }
   /**
-   * What the campaign log or the team's size answers, as setup and interludes ask it ("if the
-   * Ghoul Priest is still alive"); a standalone game answers as an empty log, and `players`
-   * counts the investigators the game started with.
+   * What the game's copy of the campaign log answers, as setup and interludes ask it ("if the
+   * Ghoul Priest is still alive"); a standalone game answers as an empty log. The other
+   * `LogCondition`, `players`, stays out: during play eliminated investigators no longer count
+   * (Rules Reference, "Elimination"), which `countOf(eachInvestigator())` already answers.
    */
-  | LogCondition;
+  | Extract<LogCondition, { kind: 'story' }>;
 
 /**
  * A number on the table a `valueOf` condition reads:
