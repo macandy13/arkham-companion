@@ -1,0 +1,238 @@
+import { isDeepStrictEqual } from 'node:util';
+import {
+  campaign,
+  campaignId,
+  cardName,
+  PlayTable,
+  type CampaignDefinition,
+  type CampaignDefinitionId,
+  type CampaignEvent,
+  type CampaignLog,
+  type CardName,
+  type Difficulty,
+  type InvestigatorCard,
+} from '@arkham/engine';
+import { nightOfTheZealot } from '@arkham/scenarios';
+import { checkRun, type RunResult } from './play_run';
+import {
+  blankInvestigator,
+  INVESTIGATORS,
+  pickDifficulty,
+  pickStyle,
+  PLAY_STYLE_NAMES,
+  scenarioContext,
+  seatedInvestigator,
+  SeededRandom,
+  withFighter,
+  type PlayStyle,
+  type Run,
+} from './run';
+
+/** The campaigns the tester plays from start to end (`playCampaign`). */
+const CAMPAIGNS: readonly CampaignDefinition[] = [nightOfTheZealot];
+
+/**
+ * One campaign the tester plays from its first scenario to its end: the campaign, its difficulty,
+ * the real investigators of its team by printed name in seat order, the play style of every game
+ * and the seed each game's two seeds are drawn from. The same run always plays the same campaign.
+ */
+export interface CampaignRun {
+  readonly campaign: CampaignDefinitionId;
+  readonly difficulty: Difficulty;
+  readonly seats: readonly CardName[];
+  readonly style: PlayStyle;
+  readonly seed: number;
+}
+
+/**
+ * `campaigns` campaign runs drawn from `seed`, as `runsFrom` draws games: each a campaign, a
+ * difficulty and one of `styles` by their shares, and one to three of the real investigators in a
+ * random seat order, one of them a fighter (`withFighter`). Blank investigators join only as
+ * replacements (`replaceTheFallen`): the campaign log needs each starting investigator's card.
+ */
+export function campaignRunsFrom(
+  seed: number,
+  campaigns: number,
+  styles: readonly PlayStyle[] = PLAY_STYLE_NAMES,
+): CampaignRun[] {
+  const random = new SeededRandom(seed);
+  return Array.from({ length: campaigns }, (): CampaignRun => {
+    const team = random
+      .shuffle(INVESTIGATORS)
+      .slice(0, 1 + random.below(INVESTIGATORS.length))
+      .map(({ name }) => cardName(name));
+    return {
+      campaign: random.pick(CAMPAIGNS).id,
+      difficulty: pickDifficulty(random),
+      seats: withFighter(team, []),
+      style: pickStyle(styles, random),
+      seed: random.u32(),
+    };
+  });
+}
+
+/**
+ * One played campaign: its games in the order they were played, each checked like any run
+ * (`checkRun`), the campaign log the last resolution left with the events that wrote it, and how
+ * the campaign ended. `result` is absent when a game stopped it (a finding, the step cap) or the
+ * log failed a check; `logFinding` then says what the log got wrong.
+ */
+export interface CampaignRunResult {
+  readonly run: CampaignRun;
+  readonly games: readonly RunResult[];
+  readonly log: CampaignLog;
+  readonly events: readonly CampaignEvent[];
+  readonly result?: CampaignLog['result'];
+  readonly logFinding?: string;
+}
+
+/**
+ * Plays `run` as players play a campaign: starts it from its definition, then plays the log's
+ * next scenario as a campaign game (`Run.campaign`, so setup reads the log) and writes the
+ * resolution it ends with into the log as the players confirm it unchanged
+ * (`campaign.proposeResolution`, `campaign.applyResolution`), replacing the killed and insane
+ * (`replaceTheFallen`), until the campaign ends. Each game is checked like any run; the log is
+ * checked after each resolution: its invariants hold and its events replay to it.
+ */
+export function playCampaign(
+  run: CampaignRun,
+  options: { stepCap?: number; roundCap?: number } = {},
+): CampaignRunResult {
+  const definition = CAMPAIGNS.find(({ id }) => id === run.campaign);
+  if (!definition) throw new Error(`the play tester knows no campaign ${run.campaign}`);
+  const random = new SeededRandom(run.seed);
+  const games: RunResult[] = [];
+  const blanks: InvestigatorCard[] = [];
+  const events: CampaignEvent[] = [];
+  const firstGame = gameOf(run, definition.scenarios[0]!, random);
+  let log = execute(campaign.createEmptyLog(), events, (from) =>
+    campaign.executeCommand(
+      { cards: scenarioContext(firstGame).cards },
+      from,
+      campaign.compileStart(definition, {
+        campaignId: campaignId(`playtest_${run.seed}`),
+        difficulty: run.difficulty,
+        investigators: run.seats.map((name) => seatedInvestigator(name, []).code),
+      }),
+    ),
+  );
+  const stopped = (logFinding?: string): CampaignRunResult => ({
+    run,
+    games,
+    log,
+    events,
+    ...(logFinding !== undefined && { logFinding }),
+  });
+  let next: Run | undefined = { ...firstGame, campaign: log };
+  while (next) {
+    const game = next;
+    const played = checkRun(game, options);
+    games.push(played);
+    if (played.end === 'finding' || played.end === 'stepCap') return stopped();
+    const ctx = scenarioContext(game);
+    const state = PlayTable.resume(ctx, played.log).state;
+    const proposed = ctx.scenario.resolutions
+      ? campaign.proposeResolution(ctx, state, ctx.scenario.resolutions)
+      : undefined;
+    if (!proposed) return stopped(`${game.scenario} ended with no resolution to write`);
+    log = execute(log, events, (from) =>
+      campaign.applyResolution(
+        { cards: ctx.cards },
+        from,
+        state,
+        campaign.proposedCommands(proposed),
+      ),
+    );
+    if (log.result === undefined)
+      log = execute(log, events, (from) => replaceTheFallen(game, from, blanks, random));
+    const broken = logError(log, events);
+    if (broken) return stopped(broken);
+    const scenario = campaign.findCurrentScenarioId(log);
+    next =
+      log.result === undefined && scenario
+        ? {
+            ...gameOf(run, scenario, random),
+            seats: teamSeats(log),
+            blanks: [...blanks],
+            campaign: log,
+          }
+        : undefined;
+  }
+  return log.result === undefined
+    ? stopped('the campaign ran out of scenarios without ending')
+    : { ...stopped(), result: log.result };
+}
+
+/** The next game of `run`: `scenario` with the run's seats and style and two seeds drawn now. */
+function gameOf(run: CampaignRun, scenario: Run['scenario'], random: SeededRandom): Run {
+  return {
+    scenario,
+    difficulty: run.difficulty,
+    seats: run.seats,
+    blanks: [],
+    gameSeed: random.u32(),
+    style: run.style,
+    botSeed: random.u32(),
+  };
+}
+
+/**
+ * `log` with each killed or insane team member replaced, as the players do before the next
+ * scenario (`ReplaceInvestigator`): by the next real investigator the campaign hasn't used yet,
+ * then by a new blank one (`blankInvestigator`, added to `blanks`), so the campaign goes on to
+ * its last scenario however many fall. The tester strengthens a newcomer like any seated
+ * investigator (`scenarioContext`).
+ */
+export function replaceTheFallen(
+  game: Run,
+  log: CampaignLog,
+  blanks: InvestigatorCard[],
+  random: SeededRandom,
+): { log: CampaignLog; events: readonly CampaignEvent[] } {
+  const used = new Set([...log.investigators, ...log.formerInvestigators].map(({ code }) => code));
+  const unused = INVESTIGATORS.filter(({ code }) => !used.has(code));
+  const fallen = log.investigators.filter(({ fate }) => fate !== 'alive');
+  const newcomers = fallen.map((_, index) => {
+    const real = unused[index];
+    if (real) return real;
+    const blank = blankInvestigator(blanks.length + 1, random);
+    blanks.push(blank);
+    return blank;
+  });
+  const seats = newcomers.map(({ name }) => cardName(name));
+  const { cards } = scenarioContext({ ...game, seats, blanks });
+  return campaign.executeCommands(
+    { cards },
+    log,
+    fallen.map(({ code }, index) => ({
+      type: 'ReplaceInvestigator',
+      code,
+      by: newcomers[index]!.code,
+    })),
+  );
+}
+
+/** The log's team by printed name in seat order: who plays the next scenario. */
+function teamSeats(log: CampaignLog): CardName[] {
+  return log.investigators.map(({ name }) => cardName(name));
+}
+
+/** The log `change` leaves `log` with; its events are added to `events`. */
+function execute(
+  log: CampaignLog,
+  events: CampaignEvent[],
+  change: (log: CampaignLog) => { log: CampaignLog; events: readonly CampaignEvent[] },
+): CampaignLog {
+  const changed = change(log);
+  events.push(...changed.events);
+  return changed.log;
+}
+
+/** What is wrong with `log`: a broken invariant, or `events` replaying to another log. */
+function logError(log: CampaignLog, events: readonly CampaignEvent[]): string | undefined {
+  const [broken] = campaign.checkInvariants(log);
+  if (broken !== undefined) return `the campaign log breaks an invariant: ${broken}`;
+  if (!isDeepStrictEqual(campaign.replayEvents(events), log))
+    return 'the campaign events no longer replay to the campaign log';
+  return undefined;
+}
