@@ -1,36 +1,39 @@
 {
-  "head": "9960ea5981c19c6d28f08c75d36df55a26a88fab",
+  "head": "6fe32f1322672701ed19ea0a13e3c117fadf7cd3",
   "behaviours": [
     {
       "texts": [],
-      "test": "play_map.spec.ts › remind of the smoke filled Hallway and remove the reminder",
-      "goldens": 3,
+      "test": "campaign_screen.spec.ts › the campaign log on the scenario card with a recorded line and a Supplies tally",
+      "goldens": 1,
       "tablet": {
-        "before": "before-golden-flow-picture_play_map.spec.ts_remind-of-the-smoke-filled-Hallway-and-remove-the-reminder.png",
-        "after": "after-golden-flow-picture_play_map.spec.ts_remind-of-the-smoke-filled-Hallway-and-remove-the-reminder.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "game_screen.spec.ts › the Ghoul Priest s details opened from its car 7feb7 h Frozen in Fear raising the fight to 3 actions",
-      "goldens": 2,
-      "tablet": {
-        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-Ghoul-Priest-s-details-opened-from-its-car-7feb7-h-Frozen-in-Fear-raising-the-fight-to-3-actions.png",
-        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-Ghoul-Priest-s-details-opened-from-its-car-7feb7-h-Frozen-in-Fear-raising-the-fight-to-3-actions.png"
+        "before": "before-golden-screenshot_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png",
+        "after": "after-golden-screenshot_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png"
       },
       "phone": {
-        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_the-Ghoul-Priest-s-details-opened-from-its-car-7feb7-h-Frozen-in-Fear-raising-the-fight-to-3-actions.png",
-        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_the-Ghoul-Priest-s-details-opened-from-its-car-7feb7-h-Frozen-in-Fear-raising-the-fight-to-3-actions.png"
+        "before": "before-golden-screenshot-phone_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png",
+        "after": "after-golden-screenshot-phone_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png"
       }
     },
     {
       "texts": [],
-      "test": "play_investigators.spec.ts › investigate another location by a card effect",
+      "test": "game_screen.spec.ts › A Time counter added on the scenario card and raised to 1 in its bubble",
       "goldens": 1,
       "tablet": {
-        "before": "before-golden-flow-picture_play_investigators.spec.ts_investigate-another-location-by-a-card-effect.png",
-        "after": "after-golden-flow-picture_play_investigators.spec.ts_investigate-another-location-by-a-card-effect.png"
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_A-Time-counter-added-on-the-scenario-card-and-raised-to-1-in-its-bubble.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_A-Time-counter-added-on-the-scenario-card-and-raised-to-1-in-its-bubble.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_A-Time-counter-added-on-the-scenario-card-and-raised-to-1-in-its-bubble.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_A-Time-counter-added-on-the-scenario-card-and-raised-to-1-in-its-bubble.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › The Barrier opened as a full card",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_The-Barrier-opened-as-a-full-card.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_The-Barrier-opened-as-a-full-card.png"
       },
       "phone": {}
     }
