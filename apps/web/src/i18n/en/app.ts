@@ -1407,11 +1407,9 @@ export const appTexts = {
     remove: 'Remove',
     seated: 'Seat {{n}}',
     select: 'Select',
-    close: 'Close',
-    front: 'Front',
-    back: 'Back',
     health: 'Health',
     sanity: 'Sanity',
+    sheetKicker: '{{faction}} · Chapter {{n}}',
     otherChapter: 'Show Chapter {{n}} version',
   },
   home: {

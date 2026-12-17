@@ -1423,11 +1423,9 @@ export const appTexts = {
     remove: 'Entfernen',
     seated: 'Platz {{n}}',
     select: 'Wählen',
-    close: 'Schließen',
-    front: 'Vorderseite',
-    back: 'Rückseite',
     health: 'Leben',
     sanity: 'Verstand',
+    sheetKicker: '{{faction}} · Kapitel {{n}}',
     otherChapter: 'Version aus Kapitel {{n}} zeigen',
   },
   home: {

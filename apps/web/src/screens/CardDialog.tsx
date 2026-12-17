@@ -24,7 +24,7 @@ import './card_dialog.css';
 export const TuckedCardsContext = createContext<HTMLElement | null>(null);
 
 /** The cards printed sideways, which stand over the page rather than beside it. */
-const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act']);
+const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act', 'investigator']);
 
 /**
  * The shell of an in-game dialog (MD.2a, the design language's "card beside the page"): a modal
@@ -52,6 +52,7 @@ export function CardDialog({
   actor,
   kicker,
   title,
+  subtitle,
   onCancel,
   onClose,
   lowered = false,
@@ -73,6 +74,8 @@ export function CardDialog({
   actor?: InvestigatorView;
   kicker?: ReactNode;
   title: ReactNode;
+  /** A line under the title that belongs to it, as a card's subtitle does (an investigator's). */
+  subtitle?: ReactNode;
   onCancel: (event: SyntheticEvent<HTMLDialogElement>) => void;
   /** For a dialog the players may leave: the × in the page's corner. */
   onClose?: () => void;
@@ -153,6 +156,7 @@ export function CardDialog({
             </p>
           )}
           <h2 id={titleId}>{title}</h2>
+          {subtitle !== undefined && <p>{subtitle}</p>}
         </hgroup>
         <TuckedCardsContext.Provider value={tucked}>{children}</TuckedCardsContext.Provider>
       </article>

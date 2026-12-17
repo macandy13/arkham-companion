@@ -25,7 +25,6 @@ function renderSheet(shown: InvestigatorDef) {
     <InvestigatorSheet
       investigator={shown}
       seatsFull={false}
-      imageUrl={(src) => src}
       onSelect={() => {}}
       onMakeLead={() => {}}
       onRemove={() => {}}
@@ -61,6 +60,14 @@ describe('InvestigatorSheet', () => {
         .getAllByRole('img')
         .map((icon) => icon.getAttribute('aria-label')),
     ).toEqual(['Reaction', 'Elder Sign']);
+  });
+
+  it("prints the investigator's subtitle under their name", () => {
+    renderSheet({ ...investigator({}), subname: 'The Fake' });
+
+    const name = screen.getByRole('heading', { name: 'Fake Hero' });
+
+    expect(name.nextElementSibling?.textContent).toBe('The Fake');
   });
 
   it('leaves the card text out for an investigator whose data has none', () => {

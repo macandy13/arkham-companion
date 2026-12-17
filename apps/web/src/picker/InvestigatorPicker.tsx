@@ -29,7 +29,7 @@ interface InvestigatorPickerProps {
 /**
  * Investigator picker (product.md "UI concept", MD.3d2): the search and filter control and the
  * investigators' portraits in pages (`PortraitPages`), the picked ones first and numbered in seat
- * order (`pickerList`). Tapping a portrait opens the detail sheet over the screen: "Select" there takes the next
+ * order (`pickerList`). Tapping a portrait opens the detail sheet, a card dialog,: "Select" there takes the next
  * free seat; a picked investigator's sheet makes them the lead investigator or removes them. The
  * seats are the order round the table, so making one lead turns the table to them rather than
  * moving them alone (Rules Reference, "Player Order"); any other order is picked again.
@@ -87,7 +87,6 @@ export function InvestigatorPicker({
           otherChapter={open.otherChapterCode ? byCode.get(open.otherChapterCode) : undefined}
           seatNumber={seatNumber(seats, open.code)}
           seatsFull={seats.length >= maxSeats}
-          imageUrl={imageUrl}
           onSelect={() => changeSeats([...seats, open.code])}
           onMakeLead={() => changeSeats(rotateTo(seats, seats.indexOf(open.code)))}
           onRemove={() => changeSeats(seats.filter((code) => code !== open.code))}

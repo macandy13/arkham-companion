@@ -228,18 +228,25 @@ describe('InvestigatorPicker', () => {
     expect(screen.getByText('No investigators match the filters.')).toBeTruthy();
   });
 
-  it('shows health, sanity, skills and both card faces in the detail sheet', () => {
+  it('shows the class and chapter, health, sanity and skills in the detail sheet', () => {
     render(<Harness />);
 
     openPortrait('Alder');
     const sheet = screen.getByRole('dialog', { name: 'Alder' });
 
+    expect(within(sheet).getByText('Seeker · Chapter 1')).toBeTruthy();
     expect(within(sheet).getByText('Health').nextElementSibling?.textContent).toBe('6');
     expect(within(sheet).getByText('Sanity').nextElementSibling?.textContent).toBe('8');
     expect(within(sheet).getByText('Intellect').nextElementSibling?.textContent).toBe('4');
-    expect(within(sheet).getByText('Ch. 1')).toBeTruthy();
-    expect(within(sheet).getByAltText('Front')).toBeTruthy();
-    expect(within(sheet).getByAltText('Back')).toBeTruthy();
+  });
+
+  it("opens the investigator's card from the detail sheet, which turns over to its back", () => {
+    render(<Harness />);
+
+    openPortrait('Alder');
+    fireEvent.click(screen.getByRole('button', { name: 'Read Alder' }));
+
+    expect(screen.getByRole('button', { name: 'Turn it over' })).toBeTruthy();
   });
 
   it('counts the filters set on the filter button', () => {
@@ -302,7 +309,7 @@ describe('InvestigatorPicker', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show Chapter 2 version' }));
 
     const sheet = screen.getByRole('dialog', { name: 'Alder' });
-    expect(within(sheet).getByText('Ch. 2')).toBeTruthy();
+    expect(within(sheet).getByText('Seeker · Chapter 2')).toBeTruthy();
   });
 
   it('closes the detail sheet', () => {
