@@ -673,7 +673,7 @@ export interface EnemyDisengaged {
 /**
  * The enemy was defeated and moves to `to` (victory display or encounter
  * discard). The reducer also removes its tokens and exhaustion and drops
- * decisions about it. Produced by `DefeatEnemy` and `DamageEnemy`.
+ * decisions about it. Produced by `DefeatEnemy` and by `MoveTokens` that brings its damage to its health.
  */
 export interface EnemyDefeated {
   type: 'EnemyDefeated';

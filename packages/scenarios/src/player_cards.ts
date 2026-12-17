@@ -61,11 +61,12 @@ export const hidingSpot: CardStats = {
  */
 export const laboratoryAssistant: CardStats = {
   code: cardCode('12032'),
-  ...picturesOf('12032', 'front'),
+  ...picturesOf('12032', 'front', 'jpg'),
   name: 'Laboratory Assistant',
   typeCode: 'asset',
   traits: [trait('Ally'), trait('Miskatonic'), trait('Science')],
   health: fixed(1),
+  quantity: 2,
   modifiers: [{ value: 'handSize', of: 'controller', by: 2 }],
 };
 

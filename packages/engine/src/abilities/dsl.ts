@@ -3,12 +3,10 @@ import type {
   Advance,
   ChangeChaosBag,
   CommandSource,
-  DamageEnemy,
   DefeatEnemy,
   DisengageEnemy,
   EndScenario,
   ExhaustCard,
-  HealEnemy,
   MoveCard,
   ReadyCard,
   RevealLocation,
@@ -638,13 +636,19 @@ export function direct<W extends TakeDamageAndHorror | WoundEffect>(wound: W): W
   return { ...wound, direct: true };
 }
 
-/** "Heal N damage" or "heal N horror" (St. Mary's Hospital, Arkham Asylum): as much as there is. */
+/**
+ * "Heal N damage" or "heal N horror" (St. Mary's Hospital, Arkham Asylum): up to `amount` of the
+ * investigator's wounds back to the pool (`MoveTokens`), as much as there is (an ID gives a plain
+ * command).
+ */
+export function heal(stat: WoundKind, amount: number, who: InvestigatorId): MoveTokens;
+export function heal(stat: WoundKind, amount: number, who?: RelativeInvestigator): AbilityEffect;
 export function heal(
   stat: WoundKind,
   amount: number,
-  who: RelativeInvestigator = { ref: 'windowInvestigator' },
-): AbilityEffect {
-  return { type: 'HealInvestigator', investigatorId: who, stat, amount };
+  who: InvestigatorId | RelativeInvestigator = { ref: 'windowInvestigator' },
+): TokenMove {
+  return tokenMove(stat, amount, { investigator: who }, 'pool');
 }
 
 /** "Draw the top card of the Cultist deck" (Uncovering the Conspiracy). */
@@ -1291,7 +1295,7 @@ export function placeCluesOn(
 
 /** Heals up to `amount` damage from the enemy that has the ability ("heal 2 damage from it"). */
 export function healSelf(amount: number): AbilityEffect {
-  return { type: 'HealEnemy', enemyId: { ref: 'self' }, amount };
+  return healEnemy({ ref: 'self' }, amount);
 }
 
 /** Readies the enemy that has the ability ("ready Umôrdhoth"). */
@@ -1300,27 +1304,22 @@ export function readySelf(): AbilityEffect {
 }
 
 /**
- * "Deal 1 damage to it / to each [[Monster]] enemy" (`DamageEnemy`): an enemy
- * the damage brings to its health is defeated in the same step, so its
- * `defeated` abilities fire. Written `dealDamageTo(eachEnemy({ trait: trait('Monster') }), 1)`.
+ * "Deal 1 damage to it / to each [[Monster]] enemy": damage from the pool (`MoveTokens`). An enemy
+ * the damage brings to its health is defeated in the same step, so its `defeated` abilities fire,
+ * and one a card keeps from being damaged takes none. Written
+ * `dealDamageTo(eachEnemy({ trait: trait('Monster') }), 1)`.
  */
-export function dealDamageTo(enemy: InstanceId, amount: TokenAmount): DamageEnemy;
+export function dealDamageTo(enemy: InstanceId, amount: TokenAmount): MoveTokens;
 export function dealDamageTo(enemy: RelativeCard, amount: TokenAmount): AbilityEffect;
-export function dealDamageTo(
-  enemy: InstanceId | RelativeCard,
-  amount: TokenAmount,
-): DamageEnemy & AbilityEffect {
-  return { type: 'DamageEnemy', enemyId: enemy, amount } as DamageEnemy & AbilityEffect;
+export function dealDamageTo(enemy: InstanceId | RelativeCard, amount: TokenAmount): TokenMove {
+  return tokenMove('damage', amount, 'pool', { card: enemy });
 }
 
-/** "Heal N damage from it" (`HealEnemy`): as much as it has. */
-export function healEnemy(enemy: InstanceId, amount: number): HealEnemy;
+/** "Heal N damage from it": up to `amount` of its damage back to the pool (`MoveTokens`). */
+export function healEnemy(enemy: InstanceId, amount: number): MoveTokens;
 export function healEnemy(enemy: RelativeCard, amount: number): AbilityEffect;
-export function healEnemy(
-  enemy: InstanceId | RelativeCard,
-  amount: number,
-): HealEnemy & AbilityEffect {
-  return { type: 'HealEnemy', enemyId: enemy, amount } as HealEnemy & AbilityEffect;
+export function healEnemy(enemy: InstanceId | RelativeCard, amount: number): TokenMove {
+  return tokenMove('damage', amount, { card: enemy }, 'pool');
 }
 
 /** "Ready it" (`ReadyCard`), an enemy or an asset; a card that is ready already stays as it is. */

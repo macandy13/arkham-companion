@@ -3,17 +3,19 @@ import {
   blankEnemy,
   blankLocation,
   checkInvariants,
+  type Command,
   engagedWith,
   execute,
   instanceId,
   investigatorId,
   newGame,
   perInvestigator,
-  type Command,
   placeYourClues,
   takeDamageAndHorror,
+  type WoundKind,
 } from './index';
 import { answer, investigatorOf, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
+import { heal } from './abilities/dsl';
 
 const hall = instanceId('hall');
 const cellar = instanceId('cellar');
@@ -164,7 +166,7 @@ describe('MoveInvestigator', () => {
   });
 });
 
-describe('HealInvestigator', () => {
+describe('heal', () => {
   const { context, state } = hallCellarAttic
     .withInvestigator(alice, {
       locationId: hall,
@@ -174,51 +176,29 @@ describe('HealInvestigator', () => {
     })
     .start();
 
-  it.each([
+  it.each<{ stat: WoundKind; amount: number; left: { damage: number; horror: number } }>([
     { stat: 'damage', amount: 1, left: { damage: 1, horror: 1 } },
     { stat: 'damage', amount: 3, left: { damage: 0, horror: 1 } },
     { stat: 'horror', amount: 3, left: { damage: 2, horror: 0 } },
-  ] as const)(
+  ])(
     'heals $amount $stat of 2 damage and 1 horror, as much as there is',
     ({ stat, amount, left }) => {
-      const healed = stateAfter(context, state, {
-        type: 'HealInvestigator',
-        investigatorId: alice,
-        stat,
-        amount,
-      });
+      const healed = stateAfter(context, state, heal(stat, amount, alice));
 
       expect(tokensOf(healed, alice)).toMatchObject(left);
     },
   );
 
   it('changes nothing once the horror is healed', () => {
-    const unhurt = stateAfter(context, state, {
-      type: 'HealInvestigator',
-      investigatorId: alice,
-      stat: 'horror',
-      amount: 1,
-    });
+    const unhurt = stateAfter(context, state, heal('horror', 1, alice));
 
-    expect(
-      execute(context, unhurt, {
-        type: 'HealInvestigator',
-        investigatorId: alice,
-        stat: 'horror',
-        amount: 1,
-      }).events,
-    ).toEqual([]);
+    expect(execute(context, unhurt, heal('horror', 1, alice)).events).toEqual([]);
   });
 
   it.each([0, -1, 1.5])('rejects healing %s', (amount) => {
-    expect(
-      rejectionFrom(context, state, {
-        type: 'HealInvestigator',
-        investigatorId: alice,
-        stat: 'damage',
-        amount,
-      }),
-    ).toMatchObject({ code: 'invalidTokenDelta' });
+    expect(rejectionFrom(context, state, heal('damage', amount, alice))).toMatchObject({
+      code: 'invalidTokenDelta',
+    });
   });
 });
 

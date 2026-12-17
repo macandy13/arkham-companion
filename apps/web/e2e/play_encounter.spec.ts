@@ -196,17 +196,22 @@ test('spawn the set-aside Ghoul Priest in the Attic', async ({ page }) => {
 });
 
 // Journey: the mythos phase places the agenda's third doom and asks at once whether it advances;
-// the notice of the doom shows above that question, not hidden under it.
-test('see what the mythos phase did above the dialog it opens', async ({ page }) => {
+// the notice of the doom waits under that question and is still there once it is answered.
+test('see what the mythos phase did once the dialog it opens is answered', async ({ page }) => {
   await test.step('Resume a game in the upkeep of round 3 and go on to the mythos phase', async () => {
     await resumeImportedGame(page, 'Fourth mythos', beforeFourthMythosExport('Fourth mythos'));
     await page.getByRole('button', { name: 'Next' }).click();
   });
 
-  await test.step('The agenda asks whether it advances; the doom notice shows above it', async () => {
-    await expect(page.getByText("Does the agenda What's Going On?! advance?")).toBeVisible();
-    // Shown above the dialog: in the top layer, as an open popover.
-    await expect(page.locator('[data-part="changes"]:popover-open')).toContainText(
+  await test.step('Answer the agenda’s question; the doom notice is still there', async () => {
+    const question = page.getByRole('dialog', {
+      name: "Does the agenda What's Going On?! advance?",
+    });
+    await question
+      .getByRole('button', { name: 'Not until the end of the phase (a card stops it)' })
+      .click();
+    await expect(question).toBeHidden();
+    await expect(page.getByRole('status', { name: 'What the game did' })).toContainText(
       "1 doom on What's Going On?!",
     );
   });
