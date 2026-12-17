@@ -23,19 +23,8 @@ import {
 } from '@arkham/engine';
 import {
   daisyWalker,
-  queenOfAsh,
-  queenOfAshCards,
   rolandBanks,
-  smokeAndMirrors,
-  smokeAndMirrorsCards,
-  spreadingFlames,
-  spreadingFlamesCards,
-  theDevourerBelow,
-  theDevourerBelowCards,
-  theGathering,
-  theGatheringCards,
-  theMidnightMasks,
-  theMidnightMasksCards,
+  SCENARIOS,
   wendyAdams,
   zealotInvestigatorCards,
 } from '@arkham/scenarios';
@@ -83,18 +72,14 @@ export interface Run {
 }
 
 /**
- * The scenarios the tester plays, each with the context its table runs in. Only the real ones
- * (product.md "Continuous play tester"): a finding then always happens in a game someone could
- * play.
+ * The scenarios the tester plays, each with the context its table runs in: every playable one
+ * (`SCENARIOS`), and only those (product.md "Continuous play tester"), so a finding always happens
+ * in a game someone could play.
  */
-const SCENARIOS: readonly ScenarioContext[] = [
-  { cards: cardDbWith(theGatheringCards, zealotInvestigatorCards), scenario: theGathering },
-  { cards: cardDbWith(theMidnightMasksCards, zealotInvestigatorCards), scenario: theMidnightMasks },
-  { cards: cardDbWith(theDevourerBelowCards, zealotInvestigatorCards), scenario: theDevourerBelow },
-  { cards: cardDbWith(spreadingFlamesCards, zealotInvestigatorCards), scenario: spreadingFlames },
-  { cards: cardDbWith(smokeAndMirrorsCards, zealotInvestigatorCards), scenario: smokeAndMirrors },
-  { cards: cardDbWith(queenOfAshCards, zealotInvestigatorCards), scenario: queenOfAsh },
-];
+const TESTED: readonly ScenarioContext[] = SCENARIOS.map(({ definition, cards }) => ({
+  cards: cardDbWith(cards, zealotInvestigatorCards),
+  scenario: definition,
+}));
 
 /** The real investigators a run seats, all of them in every scenario's card data. */
 const INVESTIGATORS: readonly InvestigatorCard[] = [rolandBanks, daisyWalker, wendyAdams];
@@ -157,7 +142,7 @@ function boosted(card: InvestigatorCard): InvestigatorCard {
  * blank ones added and every one `boosted`; fails for a scenario the tester does not know.
  */
 export function scenarioContext(run: Run): ScenarioContext {
-  const ctx = SCENARIOS.find(({ scenario }) => scenario.id === run.scenario);
+  const ctx = TESTED.find(({ scenario }) => scenario.id === run.scenario);
   if (!ctx) throw new Error(`the play tester knows no scenario ${run.scenario}`);
   const seated = run.seats.map((name) => boosted(seatedInvestigator(name, run.blanks)));
   return { ...ctx, cards: cardDbWith(ctx.cards, seated.map(investigatorCardStats)) };
@@ -218,7 +203,7 @@ export function runsFrom(
       blanks.push(blank);
       return cardName(blank.name);
     };
-    const scenario = random.pick(SCENARIOS).scenario.id;
+    const scenario = random.pick(TESTED).scenario.id;
     const difficulty =
       DIFFICULTIES[
         random.pickWeighted(DIFFICULTIES.map((difficulty) => DIFFICULTY_SHARES[difficulty]))

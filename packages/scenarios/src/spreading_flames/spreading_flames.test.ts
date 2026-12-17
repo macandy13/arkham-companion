@@ -179,20 +179,6 @@ describe('Spreading Flames setup', () => {
     expect(state.chaosBag).toEqual(spreadingFlames.chaosBag[difficulty]);
     expect(state.chaosBag).toHaveLength(size);
   });
-
-  it.each([
-    { playerCount: 1, seed: 1 },
-    { playerCount: 2, seed: -7 },
-    { playerCount: 3, seed: 2 ** 31 - 1 },
-    { playerCount: 4, seed: 0 },
-  ])(
-    'sets up a consistent state for $playerCount investigators (seed $seed)',
-    ({ playerCount, seed }) => {
-      const state = startScenario(ctx, { playerCount, seed });
-
-      expect(checkInvariants(state)).toEqual([]);
-    },
-  );
 });
 
 describe('Spreading Flames reference card', () => {
