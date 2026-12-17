@@ -213,6 +213,7 @@ export const appTexts = {
       agility: 'agility',
     },
     restricted: {
+      actions: { draw: '{{investigator}} cannot take draw actions this round' },
       cards: {
         play: '{{investigator}} cannot play {{cards}} this round',
         commit: '{{investigator}} cannot commit {{cards}} this round',
@@ -706,8 +707,6 @@ export const appTexts = {
     damage: 'Deal 1 damage',
     heal: 'Heal 1 damage',
     disengage: 'Disengage',
-    exhaust: '$t(terms.exhaust)',
-    ready: 'Ready',
     evadedBy: 'Evaded by {{name}}',
     swapWith: 'Swap places with {{name}}',
     engages: 'Engages {{name}}',
@@ -718,8 +717,6 @@ export const appTexts = {
       engage: 'Engage',
       damage: '$t(terms.damage)',
       disengage: 'Disengage',
-      exhaust: '$t(terms.exhaust)',
-      ready: 'Ready',
       evaded: 'Evaded',
       swap: 'Swap',
       defeat: '$t(terms.defeat)',

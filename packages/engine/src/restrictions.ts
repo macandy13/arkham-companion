@@ -29,12 +29,14 @@ export const LOCATION_RESTRICTIONS = ['moveInto', 'investigate'] as const;
  * (`InvestigatorRestriction`), in the order `Forbidden` lists them: The Masked Hunter's "you
  * cannot discover or spend clues" is `clues: discover, spend`, Dissonant Voices' "You cannot play
  * assets or events" `cards: play`, Languor's "you cannot play or commit cards of that type"
- * `cards: play, commit`. A new "cannot" (healing horror, gaining resources) adds its
- * verb, or its noun and verbs, here and a check in the handler that does it.
+ * `cards: play, commit`, the Guest Hall's "cannot take draw actions" `actions: draw` (the basic
+ * action only; a card effect still draws). A new "cannot" (healing horror, gaining resources)
+ * adds its verb, or its noun and verbs, here and a check in the handler that does it.
  */
 const RESTRICTED_VERBS = {
   clues: ['discover', 'spend'],
   cards: ['play', 'commit'],
+  actions: ['draw'],
 } as const;
 
 /** The verbs a restriction can forbid for each noun (`RESTRICTED_VERBS`). */
@@ -145,7 +147,8 @@ export interface PlayerCardFilter {
  */
 export type InvestigatorRestriction =
   | { cannot: readonly RestrictedVerbs['clues'][]; what: 'clues' }
-  | { cannot: readonly RestrictedVerbs['cards'][]; what: 'cards'; cards?: PlayerCardFilter };
+  | { cannot: readonly RestrictedVerbs['cards'][]; what: 'cards'; cards?: PlayerCardFilter }
+  | { cannot: readonly RestrictedVerbs['actions'][]; what: 'actions' };
 
 /**
  * A "cannot" about an investigator on a card, binding those `of` names: The Masked Hunter's is
@@ -352,6 +355,7 @@ export function forbiddenFor(
   const byNoun: { [N in RestrictedNoun]: RestrictedVerbs[N][] } = {
     clues: verbs('clues'),
     cards: verbs('cards'),
+    actions: verbs('actions'),
   };
   return withoutEmptyLists(byNoun);
 }
