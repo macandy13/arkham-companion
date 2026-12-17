@@ -47,7 +47,6 @@
   --action-tray-shadow: inset 0 1px 4px rgb(44 34 22 / 30%);
   --action-tray-notch: 0.75rem;
   --duration-tray: 0.2s;
-  --split-menu-max-height: 11rem;
   /* Behind an open dialog. */
   --color-scrim: rgb(3 8 7 / 78%);
   /* The play screen's header row darkens the playmat towards the top of the screen. */
