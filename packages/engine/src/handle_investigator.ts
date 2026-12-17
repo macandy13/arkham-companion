@@ -26,11 +26,9 @@ import type {
 } from './events';
 import {
   activeInvestigator,
-  clueSpendersAt,
-  defaultCluePayments,
+  cluePaymentsAt,
   defeatCause,
   discoverCluesEvents,
-  groupCluePayments,
   investigatorTokensChanged,
   paidTokens,
   requireInvestigator,
@@ -356,19 +354,12 @@ export function handleSpendCluesAsGroup(
   cmd: SpendCluesAsGroup,
 ): TokensChanged[] {
   const required = resolveValue(cmd.amount, state.meta.playerCount);
-  const payers = clueSpendersAt(ctx, state, cmd.locationId);
-  const spend =
-    cmd.spend ?? defaultCluePayments(ctx, state, state.meta.leadInvestigator, required, payers);
-  if (cmd.locationId !== undefined) {
-    const elsewhere = spend.find(
-      ({ investigatorId }) => !payers.some((inv) => inv.id === investigatorId),
-    );
-    if (elsewhere !== undefined)
-      throw new CommandRejected({
-        code: 'investigatorNotAtLocation',
-        investigatorId: elsewhere.investigatorId,
-        locationId: cmd.locationId,
-      });
-  }
-  return groupCluePayments(ctx, state, spend, required);
+  return cluePaymentsAt(
+    ctx,
+    state,
+    cmd.spend,
+    required,
+    cmd.locationId,
+    state.meta.leadInvestigator,
+  );
 }

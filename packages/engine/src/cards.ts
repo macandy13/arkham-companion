@@ -352,13 +352,14 @@ function withInstructions(def: CardStats): CardStats {
  * How an act advances (Rules Reference, "Act Deck"):
  *
  * - `spendClues`: its printed clue threshold, which the investigators spend as a group during any
- *   turn (`advanceBySpendingClues`).
+ *   turn (`advanceBySpendingClues`), only those at `location` when its objective names one
+ *   (Mysterious Gateway's "Only investigators in the Guest Hall may spend").
  * - `spendCluesAtRoundEnd`: an objective that asks, as the round ends, whether those at `location`
  *   (everyone without one) spend `clues` as a group, the lead deciding (`decision`; The Barrier).
  * - `cluesOnSelf`: an objective that advances it once `clues` are on it (Disrupting the Ritual).
  */
 export type ActAdvanceRule =
-  | { kind: 'spendClues'; clues: ScaledValue }
+  | { kind: 'spendClues'; clues: ScaledValue; location?: CardCode }
   | { kind: 'spendCluesAtRoundEnd'; clues: ScaledValue; location?: CardCode; decision: DecisionId }
   | { kind: 'cluesOnSelf'; clues: ScaledValue };
 

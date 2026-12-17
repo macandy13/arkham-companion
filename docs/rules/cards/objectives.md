@@ -32,13 +32,13 @@ The cards below add when an objective is checked, what counts towards it, and ac
     Test: [`packages/engine/src/triggers.test.ts › objectives on the victory display and beneath the act › does not count a card beneath a location`](../../../packages/engine/src/triggers.test.ts#L2507)
 
 - "When the round ends, investigators in the Hallway may, as a group, spend the requisite number of clues to advance" (The Barrier, The Gathering act 2) replaces the usual spend: it can't be spent during a turn, and only clues of investigators in the Hallway count.
-  Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › rejects bob in the cellar paying for the investigators in the hall`](../../../packages/engine/src/card_actions.test.ts#L951)
+  Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › rejects bob in the cellar paying for the investigators in the hall`](../../../packages/engine/src/card_actions.test.ts#L1023)
   - The app asks the lead as the round ends, once those in the Hallway hold enough; the group may also keep them.
-    Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › asks as the round ends with alice and bob in the hall, and both pay a clue to advance`](../../../packages/engine/src/card_actions.test.ts#L911)
-    Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › leaves the act and both clues as they are when the lead keeps them`](../../../packages/engine/src/card_actions.test.ts#L925)
+    Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › asks as the round ends with alice and bob in the hall, and both pay a clue to advance`](../../../packages/engine/src/card_actions.test.ts#L983)
+    Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › leaves the act and both clues as they are when the lead keeps them`](../../../packages/engine/src/card_actions.test.ts#L997)
   - It resolves after They're Getting Out!'s forced round-end doom (forced before non-forced, RR "Forced Abilities"), so a Ghoul Priest it spawns adds no doom that round.
 - "At the end of the round, investigators may spend the requisite clues, as a group, to advance" (Where There's Smoke…, Spreading Flames act 1) is the same objective without a place: the clues of every investigator count, wherever they are.
-  Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues anywhere at the end of the round › counts the clues of alice in the hall and bob in the cellar together`](../../../packages/engine/src/card_actions.test.ts#L1006)
+  Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues anywhere at the end of the round › counts the clues of alice in the hall and bob in the cellar together`](../../../packages/engine/src/card_actions.test.ts#L1078)
   Test: [`packages/scenarios/src/spreading_flames/spreading_flames.test.ts › Spreading Flames act 1, Where There's Smoke... › asks as round 1 ends once the investigators hold 2 clues each between them, wherever they are`](../../../packages/scenarios/src/spreading_flames/spreading_flames.test.ts#L261)
   - Searching for Dr. Armitage (act 3) names a place again: only investigators at Orne Library.
     Test: [`packages/scenarios/src/spreading_flames/spreading_flames.test.ts › Spreading Flames act 3, Searching for Dr. Armitage › asks as round 1 ends with both investigators and their 6 clues at $at: $asked`](../../../packages/scenarios/src/spreading_flames/spreading_flames.test.ts#L447)
@@ -46,9 +46,9 @@ The cards below add when an objective is checked, what counts towards it, and ac
 ## Acts that advance on their own clues
 
 - Disrupting the Ritual (The Devourer Below, act 3) has no clue requirement: its objective advances it once 2 clues per investigator lie on it.
-  Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Disrupting the Ritual › advances by itself to R1 once a pass places the second clue a lone investigator needs`](../../../packages/scenarios/src/the_devourer_below/cards.test.ts#L463)
+  Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Disrupting the Ritual › advances by itself to R1 once a pass places the second clue a lone investigator needs`](../../../packages/scenarios/src/the_devourer_below/cards.test.ts#L485)
   - Only its own action puts clues there, 1 from the token pool on a passed test (the clue its cost spends is not one of them).
-    Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Disrupting the Ritual › spends alice’s clue on a $skill (3) test; a $result places $actClues clue on the act`](../../../packages/scenarios/src/the_devourer_below/cards.test.ts#L445)
+    Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Disrupting the Ritual › spends alice’s clue on a $skill (3) test; a $result places $actClues clue on the act`](../../../packages/scenarios/src/the_devourer_below/cards.test.ts#L467)
   - Investigators can't spend clues to advance it.
   - The app checks the objective as clues arrive and advances the act itself; clues put on it by hand, a correction, don't trigger it.
     Test: [`packages/engine/src/triggers.test.ts › objectives on a card's own tokens › $outcome when a clue is placed on the act holding $clues`](../../../packages/engine/src/triggers.test.ts#L2538)
@@ -59,7 +59,7 @@ The cards below add when an objective is checked, what counts towards it, and ac
 - Doom "for each [[Ghoul]] enemy in the Hallway or Parlor" (They're Getting Out!, at the end of the round) counts the matching enemies there as the round-end window opens, engaged ones included (an engaged enemy is at its investigator's location).
   Test: [`packages/engine/src/triggers.test.ts › an effect repeated for each Ghoul enemy in the Hall or Parlor › places 2 doom for the ghoul engaged with alice in the hall and the one in the parlor`](../../../packages/engine/src/triggers.test.ts#L3254)
   - Placed outside the mythos phase, it can only advance the agenda at the next threshold check.
-    Test: [`packages/engine/src/doom.test.ts › threshold check › does not ask when doom reaches the threshold outside a check`](../../../packages/engine/src/doom.test.ts#L360)
+    Test: [`packages/engine/src/doom.test.ts › threshold check › does not ask when doom reaches the threshold outside a check`](../../../packages/engine/src/doom.test.ts#L439)
   - Our reading: counting as the window opens rather than as the effect resolves differs only if another round-end ability moved a Ghoul first, which no Night of the Zealot card does.
 - Ritual Site (The Devourer Below): "At the end of the round, if there are fewer than 2 clues per investigator on Ritual Site: Add clues to it until it has 2 clues per investigator on it."
   Test: [`packages/engine/src/triggers.test.ts › trigger bus › turn-end and round-end abilities › tops up the $cellar cellar to 4 clues at the end of the round only once revealed`](../../../packages/engine/src/triggers.test.ts#L597)
