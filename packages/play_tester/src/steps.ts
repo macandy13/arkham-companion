@@ -284,14 +284,14 @@ function cardEffectCommand(table: PlayTable, investigator: CardName, effect: Car
         horror: effect.horror,
       };
     case 'resources':
-      return { type: 'AdjustInvestigator', investigatorId, stat: 'resources', delta: effect.delta };
+      return { type: 'AdjustInvestigator', investigatorId, token: 'resource', delta: effect.delta };
     case 'pay':
       return { type: 'SpendResources', investigatorId, amount: effect.resources };
     case 'doomOnPlayerCards':
       return {
         type: 'AdjustInvestigator',
         investigatorId,
-        stat: 'doomOnPlayerCards',
+        token: 'doom',
         delta: effect.delta,
       };
     case 'skillBoost':

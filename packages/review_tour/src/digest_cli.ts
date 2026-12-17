@@ -1,5 +1,5 @@
 /**
- * Command-line entry for the daily digest (MA.6), run with plain `node` by `digest.yml`. Reads a
+ * Command-line entry for the "Merged without you" page (MA.6), run with plain `node` by `digest.yml`. Reads a
  * day's merged PRs as NDJSON (one `MergedPr` per line), keeps those merged without the owner's
  * approval and writes the page to `<out>/index.html`. Prints how many PRs it lists.
  *

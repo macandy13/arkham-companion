@@ -116,7 +116,7 @@ export function cluesToShareExport(title: string): Buffer {
     table.play({
       type: 'AdjustInvestigator',
       investigatorId: investigator,
-      stat: 'clues',
+      token: 'clue',
       delta: 3,
     });
   return exportOf(title, table, 'clues_to_share');
@@ -194,7 +194,7 @@ export function twoGhoulPriestsExport(title: string): Buffer {
     ),
   };
   const table = houseOpened(twoPriests);
-  table.play({ type: 'AdjustInvestigator', investigatorId: rolandId, stat: 'clues', delta: 3 });
+  table.play({ type: 'AdjustInvestigator', investigatorId: rolandId, token: 'clue', delta: 3 });
   return exportOf(title, table, 'two_ghoul_priests');
 }
 
@@ -459,8 +459,8 @@ export function ghoulPriestExhaustedExport(title: string): Buffer {
  */
 export function rolandHurtExport(title: string): Buffer {
   const table = houseOpened(theGathering);
-  table.play({ type: 'AdjustInvestigator', investigatorId: rolandId, stat: 'damage', delta: 3 });
-  table.play({ type: 'AdjustInvestigator', investigatorId: rolandId, stat: 'horror', delta: 1 });
+  table.play({ type: 'AdjustInvestigator', investigatorId: rolandId, token: 'damage', delta: 3 });
+  table.play({ type: 'AdjustInvestigator', investigatorId: rolandId, token: 'horror', delta: 1 });
   return exportOf(title, table, 'roland_hurt');
 }
 

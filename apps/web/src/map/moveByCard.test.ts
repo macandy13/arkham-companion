@@ -46,7 +46,7 @@ describe('moveByCardTargets', () => {
           cistern,
           blankLocation('cistern', { enterCost: { spend: 'groupClues', amount: fixed(3) } }),
         )
-        .withInvestigator(alder, { locationId: study, clues: 2 }),
+        .withInvestigator(alder, { locationId: study, tokens: { clue: 2 } }),
     );
 
     expect(moveByCardTargets(table.board, alder)).toEqual([hall]);

@@ -44,6 +44,10 @@ concurrency:
 
 jobs:
   gate:
+    # Not called `gate`: its check run would share the required status's name, and when a later
+    # event's run cancels this one (concurrency above), GitHub blocks the PR on the cancelled check
+    # although the App's `gate` status passed.
+    name: gate decision
     # A plain issue's comments don't concern any PR; a review on a fork's PR names no PR here.
     if: >-
       (github.event_name != 'issue_comment' || github.event.issue.pull_request) &&

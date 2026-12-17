@@ -20,7 +20,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { cutStopLines, parseDiff, type FileDiff } from './diff_lines.ts';
+import { parseDiff, type FileDiff } from '../../pr_facts/src/diff.ts';
+import { cutStopLines } from './diff_lines.ts';
 import { GOLDEN_DIR, pictureVariants } from './pictures.ts';
 import {
   type TourInput,

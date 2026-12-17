@@ -443,8 +443,8 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
     .withLocation(study, studyCard)
     .withInvestigator(alice, {
       locationId: study,
-      clues: 2,
       skills: { willpower: 2, intellect: 4, combat: 3, agility: 1 },
+      tokens: { clue: 2 },
     })
     .withLocation(ritualSite, blankLocation('ritual_site', { traits: [trait('Ritual Site')] }))
     .withCard(ghoul, ghoulCard, engagedWith(alice))
@@ -487,7 +487,7 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
     },
     {
       effect: '-X, X twice the clues you control',
-      counted: { kind: 'minusX', x: { kind: 'sum', of: statOf(you(), 'clues') }, times: 2 },
+      counted: { kind: 'minusX', x: { kind: 'sum', of: statOf(you(), 'clue') }, times: 2 },
       value: -4,
     },
     {

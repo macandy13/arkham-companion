@@ -35,7 +35,7 @@ import type {
 import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId, ReminderId } from './ids';
 import type { GridCell } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
-import type { ChaosToken, InvestigatorStat, SkillName, TokenKind } from './state';
+import type { ChaosToken, SkillName, TokenKind } from './state';
 import { encounterDeck, type Zone } from './zone';
 
 /*
@@ -46,16 +46,16 @@ import { encounterDeck, type Zone } from './zone';
  */
 
 /**
- * `delta` more (or, negative, fewer) of the investigator's `stat` (`AdjustInvestigator`), as a
+ * `delta` more (or, negative, fewer) of the investigator's `token`s (`AdjustInvestigator`), as a
  * counter's stepper or a token dragged onto their card changes it: damage and horror can defeat
  * them, as the rules say.
  */
 export function adjustStat(
-  stat: InvestigatorStat,
+  token: TokenKind,
   delta: number,
   investigator: InvestigatorId,
 ): AdjustInvestigator {
-  return { type: 'AdjustInvestigator', investigatorId: investigator, stat, delta };
+  return { type: 'AdjustInvestigator', investigatorId: investigator, token, delta };
 }
 
 /** "[Investigator] evaded it": the enemy is evaded by them as a card effect evades it (`EvadeEnemy`). */
