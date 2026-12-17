@@ -3,6 +3,8 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  type CardCode,
+  CommandRejected,
   type CardStats,
   engagedWith,
   fixed,
@@ -25,12 +27,10 @@ const woods = instanceId('woods');
 const codes = RETURN_TO_THE_DEVOURER_BELOW_CODES;
 
 /** The card with `code` in Return to the Devourer Below's card data. */
-const cardOf = (code: string) => cardIn(returnToTheDevourerBelowCards, code);
+const cardOf = (code: CardCode) => cardIn(returnToTheDevourerBelowCards, code);
 
 describe('Arkham Woods (Corpse-Ridden Clearing)', () => {
-  // A weapon's damage is set on the Fight command itself; `PlayTable.fight`'s `damage` is the
-  // amount the players confirm after the test, which the clearing rejects above 1.
-  it('deals a 3-health ghoul engaged with alice there 1 damage from a 2-damage attack', () => {
+  it('rejects the players dealing 2 damage with alice’s hit on a ghoul there', () => {
     const ghoul = instanceId('ghoul');
     const table = PlayTable.start(
       newGame()
@@ -40,10 +40,7 @@ describe('Arkham Woods (Corpse-Ridden Clearing)', () => {
         .withTurnOf(alice),
     );
 
-    table.play({ type: 'Fight', investigatorId: alice, enemyId: ghoul, damage: 2 });
-    table.answer(ghoul, 'pass');
-
-    expect(table.state.cards[ghoul]?.tokens.damage).toBe(1);
+    expect(() => table.fight(alice, ghoul, { damage: 2 })).toThrow(CommandRejected);
   });
 });
 
