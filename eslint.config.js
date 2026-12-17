@@ -86,16 +86,44 @@ export default tseslint.config(
       ],
     },
   },
-  // CLAUDE.md ground rule: storage only via GameStore, whose IndexedDB implementation is the
-  // one file allowed to touch Dexie.
+  // CLAUDE.md ground rule: storage only via GameStore, whose IndexedDB implementation (with the
+  // event log tables it keeps games and campaigns in) is the one place allowed to touch Dexie.
   {
     files: ['apps/web/**/*.{ts,tsx}'],
-    ignores: ['apps/web/src/storage/IndexedDbStore.ts'],
+    ignores: ['apps/web/src/storage/IndexedDbStore.ts', 'apps/web/src/storage/eventLog.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
-          paths: [{ name: 'dexie', message: 'Use GameStore; only IndexedDbStore talks to Dexie.' }],
+          paths: [
+            {
+              name: 'dexie',
+              message: 'Use GameStore; only IndexedDbStore (and its eventLog) talks to Dexie.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // Components never write command literals (#1446): they build commands with the engine's
+  // factories, so a command's shape changes in one place. Only the play state (`state/`), which
+  // turns the player's moves into commands, writes them. Repeats the catch rule because this
+  // block replaces the shared block's options.
+  {
+    files: ['apps/web/src/**/*.{ts,tsx}'],
+    ignores: ['apps/web/src/state/**', 'apps/web/src/i18n/**', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CatchClause > BlockStatement[body.length=0]',
+          message: 'Do not swallow errors: console.warn them with context or rethrow.',
+        },
+        {
+          selector:
+            'Property[key.name="type"][value.type="Literal"][value.value=/^[A-Z][A-Za-z]+$/]',
+          message:
+            "Build the command with the engine's factory (player_effects.ts, the ability DSL) instead of a literal.",
         },
       ],
     },

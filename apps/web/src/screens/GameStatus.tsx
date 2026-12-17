@@ -7,6 +7,7 @@ import type { AppState, OpenGame } from '../state/appStore';
 import { GameLogDialog } from '../log/GameLogDialog';
 import { EndScenarioDialog } from './EndScenarioDialog';
 import { GameExportButton } from './GameExportButton';
+import { Menu } from './Menu';
 import { OfflineMark } from './OfflineMark';
 import { RemindersButton } from './RemindersDialog';
 import { SavePicturesButton } from './SavePicturesButton';
@@ -166,22 +167,14 @@ function GameMenu({
   children: (close: () => void) => ReactNode;
 }) {
   const { t } = useTranslation();
-  const [expanded, setExpanded] = useState(false);
   return (
-    <nav aria-label={t('nav.label')}>
-      <button
-        type="button"
-        data-icon="menu"
-        aria-label={t('header.menu')}
-        aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
-      />
-      {expanded && (
+    <Menu icon="menu" label={t('header.menu')} navLabel={t('nav.label')}>
+      {(close) => (
         <div>
           <section aria-labelledby="game-menu-game">
             <h3 id="game-menu-game">{heading}</h3>
             <ul>
-              {children(() => setExpanded(false))}
+              {children(close)}
               <li>
                 <GameExportButton store={store} />
               </li>
@@ -204,7 +197,7 @@ function GameMenu({
           </ul>
         </div>
       )}
-    </nav>
+    </Menu>
   );
 }
 

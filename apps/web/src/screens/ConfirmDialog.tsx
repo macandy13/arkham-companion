@@ -1,5 +1,6 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ModalDialog } from './ModalDialog';
 
 interface ConfirmDialogProps {
   readonly title: string;
@@ -23,14 +24,9 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const { t } = useTranslation();
-  const dialog = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
 
   return (
-    <dialog ref={dialog} role="alertdialog" aria-labelledby="confirm-title" onCancel={onCancel}>
+    <ModalDialog role="alertdialog" aria-labelledby="confirm-title" onCancel={onCancel}>
       <h2 id="confirm-title">{title}</h2>
       <form
         onSubmit={(event) => {
@@ -46,6 +42,6 @@ export function ConfirmDialog({
           <button type="submit">{confirmLabel}</button>
         </footer>
       </form>
-    </dialog>
+    </ModalDialog>
   );
 }

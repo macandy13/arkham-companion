@@ -20,7 +20,7 @@ const upgradeDecks: ResolutionStep = { kind: 'byHand', textKey: `${byHandKeyPref
 const victoryPlusInsight: ResolutionStep = {
   kind: 'awardXp',
   to: 'each',
-  bonus: 2,
+  amount: 2,
   victoryDisplay: true,
 };
 
@@ -54,7 +54,7 @@ export const theGatheringResolutions: ScenarioResolutions = {
     ],
     [GATHERING_RESOLUTIONS.leftStanding]: [
       { kind: 'record', key: ZEALOT_STORY.houseStillStanding, value: yes },
-      { kind: 'awardXp', to: 'lead', bonus: 1, victoryDisplay: false },
+      { kind: 'awardXp', to: 'lead', amount: 1 },
       victoryPlusInsight,
       upgradeDecks,
     ],

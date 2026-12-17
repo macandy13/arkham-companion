@@ -84,7 +84,7 @@ const ghoulPriestDefeated: ResolutionStep = {
   then: [{ kind: 'record', key: ZEALOT_STORY.ghoulPriestStillAlive, value: no }],
 };
 
-const victoryXp: ResolutionStep = { kind: 'awardXp', to: 'each', bonus: 0, victoryDisplay: true };
+const victoryXp: ResolutionStep = { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true };
 const upgradeDecks: ResolutionStep = {
   kind: 'byHand',
   textKey: 'scenario.theMidnightMasks.resolution.upgradeDecks',

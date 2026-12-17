@@ -1,9 +1,10 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WeaknessDef } from '@arkham/carddata';
 import { drawWeakness, type InvestigatorView } from '@arkham/engine';
 import { weaknessGroups } from './weakness_groups';
 import { usePlay } from '../screens/PlayContext';
+import { CardPickDialog } from '../screens/CardPickDialog';
 
 /**
  * "Draw a weakness" on an investigator's whole card: the players drew a weakness enemy or
@@ -42,9 +43,7 @@ export function DrawWeakness({
 
 /**
  * The weaknesses to pick from, grouped (`weaknessGroups`: the investigator's own first, then the
- * basic ones, then other investigators') under a search box that narrows them by name. A native
- * modal `<dialog>`; Escape closes only it, not the card it opened from, and it doesn't take the
- * phone's back step (`useBackCloses`), which would close that card too.
+ * basic ones, then other investigators') under a search box that narrows them by name.
  */
 function DrawWeaknessDialog({
   investigator,
@@ -58,58 +57,21 @@ function DrawWeaknessDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const titleId = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
   const [search, setSearch] = useState('');
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
-  const groups = weaknessGroups(weaknesses, investigator.code, search);
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby={titleId}
-      data-dialog="draw-weakness"
-      onCancel={(event) => {
-        // React passes `cancel` on to the dialogs around it, and Escape here closes only this one.
-        event.stopPropagation();
-        onClose();
-      }}
-    >
-      <h2 id={titleId}>{t('weakness.drawFor', { investigator: investigator.name })}</h2>
-      <input
-        type="search"
-        aria-label={t('weakness.search')}
-        placeholder={t('weakness.search')}
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-      />
-      {groups.map(({ group, cards }) => (
-        <section key={group} aria-label={t(`weakness.group.${group}`)}>
-          <h3>{t(`weakness.group.${group}`)}</h3>
-          <ul>
-            {cards.map((card) => (
-              <li key={card.code}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onDraw(card);
-                  }}
-                >
-                  {card.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      {groups.length === 0 && <p>{t('weakness.none')}</p>}
-      <footer>
-        <button type="button" onClick={onClose}>
-          {t('games.cancel')}
-        </button>
-      </footer>
-    </dialog>
+    <CardPickDialog
+      name="draw-weakness"
+      title={t('weakness.drawFor', { investigator: investigator.name })}
+      groups={weaknessGroups(weaknesses, investigator.code, search).map(({ group, cards }) => ({
+        key: group,
+        title: t(`weakness.group.${group}`),
+        cards,
+      }))}
+      keyOf={(card) => card.code}
+      search={{ label: t('weakness.search'), text: search, onChange: setSearch }}
+      empty={t('weakness.none')}
+      onPick={onDraw}
+      onClose={onClose}
+    />
   );
 }

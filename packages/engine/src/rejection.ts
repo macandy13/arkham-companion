@@ -243,12 +243,14 @@ export type Rejection =
       action: number;
       investigatorId: InvestigatorId;
     }
-  /** `UseReaction` on a reaction its limit allows no more of now ("(Limit once per round.)"). */
+  /** `Modify` that no card asked for: a lasting modifier names the card whose effect it is. */
+  | { code: 'modifierWithoutCard' }
+  /** `UseAbility` on a reaction its limit allows no more of now ("(Limit once per round.)"). */
   | {
-      code: 'reactionLimitReached';
+      code: 'abilityLimitReached';
       cardId: InstanceId;
       ability: number;
-      investigatorId: InvestigatorId;
+      investigatorId?: InvestigatorId;
     }
   /** `UseCardAction` on an action whose cost the investigator can't pay ("Spend 5 resources:"). */
   | {
@@ -541,8 +543,10 @@ function describe(r: Rejection): string {
       return `${r.investigatorId} cannot take the actions of ${r.cardId} now`;
     case 'cardActionLimitReached':
       return `${r.investigatorId} has used action ${r.action} of ${r.cardId} as often as its limit allows`;
-    case 'reactionLimitReached':
-      return `${r.investigatorId} has used reaction ${r.ability} of ${r.cardId} as often as its limit allows`;
+    case 'modifierWithoutCard':
+      return 'a lasting modifier needs the card whose effect it is';
+    case 'abilityLimitReached':
+      return `${r.investigatorId ?? 'nobody'} has used ability ${r.ability} of ${r.cardId} as often as its limit allows`;
     case 'cardActionCostUnpaid':
       return `${r.investigatorId} cannot pay the cost of action ${r.action} of ${r.cardId}`;
     case 'enterCostUnpaid':

@@ -32,4 +32,22 @@ describe('i18n resources', () => {
   ])('the %s app strings leave the campaign sections to the campaigns', (_language, app) => {
     expect(CAMPAIGN_SECTIONS.filter((section) => section in app)).toEqual([]);
   });
+
+  // A nested game word (`$t(terms.exhaust)`) that names no term would show its key on screen.
+  it.each([
+    ['en', appEn],
+    ['de', appDe],
+  ])('every %s game word nested from terms is a term', (_language, app) => {
+    const strings = keys(app).map((path) =>
+      path.split('.').reduce<unknown>((at, key) => (at as Record<string, unknown>)[key], app),
+    );
+    const nested = strings.flatMap((text) =>
+      [...String(text).matchAll(/\$t\(terms\.(?<term>\w+)\)/g)].flatMap((match) =>
+        match.groups?.term === undefined ? [] : [match.groups.term],
+      ),
+    );
+    const terms = Object.keys(app.terms).map((term) => term.replace(/_(one|other)$/, ''));
+    expect(nested.filter((term) => !terms.includes(term))).toEqual([]);
+    expect(nested.length).toBeGreaterThan(0);
+  });
 });

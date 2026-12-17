@@ -2,7 +2,7 @@ import type { ScenarioResolutions } from './campaign/resolution';
 import type { CardCode, ScenarioId } from './ids';
 import type { SetupStep } from './setup';
 import type { ChaosToken, Difficulty } from './state';
-import type { SkillModifierRegistry } from './skill_modifiers';
+import type { CountedToken } from './abilities/types';
 
 /**
  * A scenario as data (architecture "Scenarios"): its agendas and acts, chaos bag,
@@ -35,12 +35,6 @@ export interface ScenarioDefinition {
   furtherActDecks?: readonly (readonly CardCode[])[];
   setup: readonly SetupStep[];
   /**
-   * The scenario's skill test modifiers in code (a "-X" token value, a
-   * scenario-wide rule). Like `reference`, the engine reads them from
-   * `EngineContext.scenario`; `compileSetup` doesn't.
-   */
-  modifiers?: SkillModifierRegistry;
-  /**
    * What each resolution writes to the campaign log, which
    * `campaign.proposeResolution` reads once the game has ended. Absent for a
    * scenario that is only played standalone so far.
@@ -69,7 +63,7 @@ export type ReferenceSide = 'easyStandard' | 'hardExpert';
  * The scenario reference card as data: per side, the effect of each symbol
  * token the scenario uses (a token missing from a side has no special effect
  * there). Only numbers and translation keys – no card text – so it can be
- * committed. Skill test suggestions read the `modifier` of a revealed token
+ * committed. Skill test suggestions read the `modifier` or `counted` value of a revealed token
  * from here (`skillTestSuggestion`); the rest of the effect stays with the players.
  */
 export type ScenarioReference = Record<
@@ -80,11 +74,15 @@ export type ScenarioReference = Record<
 /** What one symbol token does on one side of a scenario reference card. */
 export interface SymbolTokenEffect {
   /**
-   * The printed skill test modifier, e.g. -2. Absent when the effect defines
-   * it (a "−X" that counts something in play) or replaces it ("reveal
-   * another token"); the effect text then says how.
+   * The printed skill test modifier, e.g. -2. Absent when the table decides it (`counted`) or
+   * the effect replaces it ("reveal another token"); the effect text then says how.
    */
   readonly modifier?: number;
+  /**
+   * The value the table decides as the test resolves: a "-X" that counts something in play, or
+   * a number that changes with a condition (`CountedToken`, read by `countedTokenValue`).
+   */
+  readonly counted?: CountedToken;
   /** Translation key of the effect text, e.g. 'scenario.theGathering.skull.easyStandard'. */
   readonly effectKey: string;
 }

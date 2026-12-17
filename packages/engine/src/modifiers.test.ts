@@ -7,6 +7,7 @@ import {
   blankLocation,
   blankTreachery,
   effectiveValue,
+  encounterDiscard,
   engagedWith,
   instanceId,
   investigatorId,
@@ -14,11 +15,22 @@ import {
   newGame,
   setAside,
   skillValues,
+  takeHorror,
   threatAreaOf,
+  withModifiedLimits,
   type CardValue,
+  boardView,
+  enemyAttackList,
+  type Command,
+  perInvestigator,
+  self,
+  statOf,
+  tokensOn,
+  you,
 } from './index';
 import { requireInvestigator } from './investigators';
 import { requireCard } from './lookup';
+import { investigatorOf, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const study = instanceId('study');
@@ -168,7 +180,11 @@ describe('modifiersOn', () => {
     });
 
     expect(active).toEqual([
-      { source: requireCard(state.cards, fog), modifier: { value: 'shroud', of: 'host', by: 2 } },
+      {
+        source: requireCard(state.cards, fog),
+        modifier: { value: 'shroud', of: 'host', by: 2 },
+        by: 2,
+      },
     ]);
   });
 
@@ -179,6 +195,7 @@ describe('modifiersOn', () => {
       {
         source: requireCard(state.cards, heavy),
         modifier: { value: 'actionCost', of: 'threatArea', actions: ['move'], by: 1 },
+        by: 1,
       },
     ]);
     expect(
@@ -258,5 +275,375 @@ describe('skillValues with a modifier of each investigator at its location', () 
     expect(skillValues(context, state, requireInvestigator(state, alice)).willpower).toBe(
       willpower,
     );
+  });
+});
+
+describe('enemy health and attack modifiers', () => {
+  const strength = instanceId('strength');
+  /** A ghoul with health 3 whose attack deals 1 damage and 1 horror. */
+  const brute = blankEnemy('ghoul', {
+    fight: 3,
+    evade: 2,
+    health: { fixed: 3, perInvestigator: 0 },
+    damage: 1,
+    horror: 1,
+  });
+
+  it.each([
+    {
+      name: '+2 health',
+      modifier: { value: 'health', of: 'host', by: 2 } as const,
+      defeated: false,
+    },
+    {
+      name: '+2 shroud, which is no health',
+      modifier: { value: 'shroud', of: 'host', by: 2 } as const,
+      defeated: true,
+    },
+  ])(
+    'a ghoul (health 3) with $name is defeated by 3 damage: $defeated',
+    ({ modifier, defeated }) => {
+      const { context, state } = aliceInStudy
+        .withCard(ghoul, brute, engagedWith(alice))
+        .withCard(
+          strength,
+          blankTreachery('strength', { modifiers: [modifier] }),
+          attachedTo(ghoul),
+        )
+        .start();
+
+      const after = stateAfter(context, state, { type: 'DamageEnemy', enemyId: ghoul, amount: 3 });
+
+      expect(after.cards[ghoul]?.zone.kind === 'engaged').toBe(!defeated);
+    },
+  );
+
+  it('shows the ghoul’s raised health on the board: 3 + 2', () => {
+    const { context, state } = aliceInStudy
+      .withCard(ghoul, brute, engagedWith(alice))
+      .withCard(
+        strength,
+        blankTreachery('strength', { modifiers: [{ value: 'health', of: 'host', by: 2 }] }),
+        attachedTo(ghoul),
+      )
+      .start();
+
+    expect(boardView(context, state).enemies).toContainEqual(
+      expect.objectContaining({ name: 'ghoul', health: 5 }),
+    );
+  });
+
+  /** A curse: "Attached enemy deals +1 damage and +1 horror." */
+  const strengthCurse = blankTreachery('strength', {
+    modifiers: [
+      { value: 'damage', of: 'host', by: 1 },
+      { value: 'horror', of: 'host', by: 1 },
+    ],
+  });
+
+  it('makes the ghoul’s enemy phase attack deal 2 damage and 2 horror', () => {
+    const { context, state } = aliceInStudy
+      .withCard(ghoul, brute, engagedWith(alice))
+      .withCard(strength, strengthCurse, attachedTo(ghoul))
+      .start();
+
+    expect(enemyAttackList(context, state)).toEqual([
+      { enemyId: ghoul, investigatorId: alice, damage: 2, horror: 2 },
+    ]);
+  });
+
+  it('shows the raised attack in the ghoul’s details', () => {
+    const { context, state } = aliceInStudy
+      .withCard(ghoul, brute, engagedWith(alice))
+      .withCard(strength, strengthCurse, attachedTo(ghoul))
+      .start();
+
+    expect(boardView(context, state).enemyStats(ghoul).attack).toEqual({ damage: 2, horror: 2 });
+  });
+});
+
+describe('a health modifier, by whose health its scope names', () => {
+  /** A ghoul with health 3. */
+  const healthyGhoul = blankEnemy('ghoul', { health: { fixed: 3, perInvestigator: 0 } });
+
+  it.each([
+    { of: 'investigatorsHere' as const, aliceHealth: 7, ghoulHealth: 3 },
+    { of: 'enemiesHere' as const, aliceHealth: 8, ghoulHealth: 2 },
+  ])(
+    '-1 health of $of: alice health $aliceHealth, ghoul $ghoulHealth',
+    ({ of, aliceHealth, ghoulHealth }) => {
+      const { context, state } = newGame()
+        .withLocation(
+          study,
+          blankLocation('study', { modifiers: [{ value: 'health', of, by: -1 }] }),
+          { revealed: true },
+        )
+        .withInvestigator(alice, { locationId: study, health: { max: 8, damage: 0 } })
+        .withCard(ghoul, healthyGhoul, atLocation(study))
+        .start();
+
+      expect(withModifiedLimits(context, state, requireInvestigator(state, alice)).health.max).toBe(
+        aliceHealth,
+      );
+      expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'health')).toBe(
+        ghoulHealth,
+      );
+    },
+  );
+});
+
+describe('health and sanity modifiers on an investigator', () => {
+  const dread = instanceId('dread');
+  /** A treachery that gives the investigator in whose threat area it is -1 sanity. */
+  const minusOneSanity = blankTreachery('dread', {
+    modifiers: [{ value: 'sanity', of: 'threatArea', by: -1 }],
+  });
+  /** Alice in the study with health 5 and sanity 5, 3 horror on her. */
+  const aliceWithThreeHorror = newGame()
+    .withLocation(study, blankLocation('study'), { revealed: true })
+    .withInvestigator(alice, {
+      locationId: study,
+      health: { max: 5, damage: 0 },
+      sanity: { max: 5, horror: 3 },
+    });
+
+  it.each([
+    { name: 'in her threat area', zone: threatAreaOf(alice), sanity: 4 },
+    { name: 'set aside', zone: setAside, sanity: 5 },
+  ])('gives alice sanity $sanity with the treachery $name', ({ zone, sanity }) => {
+    const { context, state } = aliceWithThreeHorror.withCard(dread, minusOneSanity, zone).start();
+    const limits = withModifiedLimits(context, state, requireInvestigator(state, alice));
+
+    expect({ health: limits.health.max, sanity: limits.sanity.max }).toEqual({
+      health: 5,
+      sanity,
+    });
+  });
+
+  it('never goes below 0: sanity 5 with -7', () => {
+    const { context, state } = aliceWithThreeHorror
+      .withCard(
+        dread,
+        blankTreachery('dread', { modifiers: [{ value: 'sanity', of: 'threatArea', by: -7 }] }),
+        threatAreaOf(alice),
+      )
+      .start();
+
+    expect(withModifiedLimits(context, state, requireInvestigator(state, alice)).sanity.max).toBe(
+      0,
+    );
+  });
+
+  it.each([
+    { by: 'a card effect', command: takeHorror(1, alice) },
+    {
+      by: 'a correction by hand',
+      command: {
+        type: 'AdjustInvestigator',
+        investigatorId: alice,
+        stat: 'horror',
+        delta: 1,
+      } satisfies Command,
+    },
+  ])(
+    'defeats alice by horror at her 4th horror from $by while the treachery is in her threat area',
+    ({ command }) => {
+      const { context, state } = aliceWithThreeHorror
+        .withCard(dread, minusOneSanity, threatAreaOf(alice))
+        .start();
+      const after = stateAfter(context, state, command);
+
+      expect(investigatorOf(after, alice)).toMatchObject({
+        status: 'defeated',
+        defeat: { cause: 'horror' },
+      });
+    },
+  );
+
+  it.each([
+    {
+      value: 'sanity' as const,
+      damage: 0,
+      horror: 4,
+      outcome: 'defeated by horror',
+      expected: { status: 'defeated', defeat: { cause: 'horror' } },
+    },
+    {
+      value: 'sanity' as const,
+      damage: 0,
+      horror: 3,
+      outcome: 'active',
+      expected: { status: 'active' },
+    },
+    {
+      value: 'health' as const,
+      damage: 4,
+      horror: 0,
+      outcome: 'defeated by damage',
+      expected: { status: 'defeated', defeat: { cause: 'damage' } },
+    },
+  ])(
+    'leaves alice (health 5, sanity 5) with $damage damage and $horror horror $outcome as a -1 $value treachery enters her threat area',
+    ({ value, damage, horror, expected }) => {
+      const { context, state } = newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, {
+          locationId: study,
+          health: { max: 5, damage },
+          sanity: { max: 5, horror },
+        })
+        .withCard(
+          dread,
+          blankTreachery('dread', { modifiers: [{ value, of: 'threatArea', by: -1 }] }),
+          setAside,
+        )
+        .start();
+      const moved = stateAfter(context, state, {
+        type: 'MoveCard',
+        cardId: dread,
+        to: threatAreaOf(alice),
+      });
+
+      expect(investigatorOf(moved, alice)).toMatchObject(expected);
+    },
+  );
+});
+
+describe('modifier amounts per investigator and for each point of a quantity', () => {
+  const bob = investigatorId('bob');
+  const idol = instanceId('idol');
+  /** A ghoul with fight 3 in the study, where alice and bob are. */
+  const ghoulInStudy = newGame()
+    .withLocation(study, blankLocation('study'), { revealed: true })
+    .withInvestigator(alice, { locationId: study })
+    .withInvestigator(bob, { locationId: study })
+    .withCard(ghoul, ghoulCard, atLocation(study));
+
+  it('gives the ghoul +1 fight per investigator: 3 + 2 for alice and bob', () => {
+    const { context, state } = ghoulInStudy
+      .withCard(
+        idol,
+        blankTreachery('idol', {
+          modifiers: [{ value: 'fight', of: 'host', by: perInvestigator(1) }],
+        }),
+        attachedTo(ghoul),
+      )
+      .start();
+
+    expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'fight')).toBe(5);
+  });
+
+  it.each([
+    { doom: 0, fight: 3 },
+    { doom: 2, fight: 5 },
+  ])(
+    'gives the ghoul +1 fight for each doom on the idol: $doom doom, fight $fight',
+    ({ doom, fight }) => {
+      const { context, state } = ghoulInStudy
+        .withCard(
+          idol,
+          blankTreachery('idol', {
+            modifiers: [
+              { value: 'fight', of: 'host', by: { per: tokensOn(self(), 'doom'), by: 1 } },
+            ],
+          }),
+          attachedTo(ghoul),
+          { tokens: { doom } },
+        )
+        .start();
+
+      expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'fight')).toBe(fight);
+    },
+  );
+
+  it('gives alice -1 willpower for each clue she has, read by the treachery in her threat area', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study, clues: 2 })
+      .withCard(
+        idol,
+        blankTreachery('idol', {
+          modifiers: [
+            { value: 'willpower', of: 'threatArea', by: { per: statOf(you(), 'clues'), by: -1 } },
+          ],
+        }),
+        threatAreaOf(alice),
+      )
+      .start();
+
+    expect(skillValues(context, state, requireInvestigator(state, alice)).willpower).toBe(1);
+  });
+
+  it('counts alice’s clues for a ghoul engaged with her: -1 willpower for each clue you have', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study, clues: 2 })
+      .withCard(
+        ghoul,
+        blankEnemy('ghoul', {
+          modifiers: [
+            { value: 'willpower', of: 'threatArea', by: { per: statOf(you(), 'clues'), by: -1 } },
+          ],
+        }),
+        engagedWith(alice),
+      )
+      .start();
+
+    expect(skillValues(context, state, requireInvestigator(state, alice)).willpower).toBe(1);
+  });
+});
+
+describe('an enemy whose health drops to its damage', () => {
+  const curse = instanceId('curse');
+  /** A ghoul with health 3. */
+  const frailGhoul = blankEnemy('ghoul', { health: { fixed: 3, perInvestigator: 0 } });
+
+  it.each([
+    { damage: 2, defeated: true },
+    { damage: 1, defeated: false },
+  ])(
+    'defeats the ghoul (health 3) with $damage damage as a -1 health curse attaches to it: $defeated',
+    ({ damage, defeated }) => {
+      const { context, state } = newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(ghoul, frailGhoul, atLocation(study), { tokens: { damage } })
+        .withCard(
+          curse,
+          blankTreachery('curse', { modifiers: [{ value: 'health', of: 'host', by: -1 }] }),
+          setAside,
+        )
+        .start();
+      const attached = stateAfter(context, state, {
+        type: 'MoveCard',
+        cardId: curse,
+        to: attachedTo(ghoul),
+      });
+
+      expect(boardView(context, attached).enemies.some(({ name }) => name === 'ghoul')).toBe(
+        !defeated,
+      );
+    },
+  );
+
+  it('defeats the ghoul (health 3) with 4 damage as the +2 health strength on it is discarded', () => {
+    const strength = instanceId('strength');
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .withCard(ghoul, frailGhoul, atLocation(study), { tokens: { damage: 4 } })
+      .withCard(
+        strength,
+        blankTreachery('strength', { modifiers: [{ value: 'health', of: 'host', by: 2 }] }),
+        attachedTo(ghoul),
+      )
+      .start();
+    const discarded = stateAfter(context, state, {
+      type: 'MoveCard',
+      cardId: strength,
+      to: encounterDiscard,
+    });
+
+    expect(boardView(context, discarded).enemies.some(({ name }) => name === 'ghoul')).toBe(false);
   });
 });

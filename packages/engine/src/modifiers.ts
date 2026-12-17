@@ -1,10 +1,25 @@
 import { assertNever } from '@arkham/util';
 import type { BasicAction } from './action_costs';
-import { cardStats, type EngineContext } from './cards';
+import {
+  cardStats,
+  resolveAmount,
+  resolveValue,
+  type EngineContext,
+  type TokenAmount,
+} from './cards';
 import { cardsInPlay, hasActiveAbilities } from './doom';
 import type { InvestigatorId } from './ids';
-import { binds, namesCard, type CardScope, type InvestigatorScope } from './scopes';
-import type { InvestigatorMeasure } from './abilities/types';
+import type { UsageLimit, UsagePeriod } from './usage_limits';
+import { lastingChanges } from './lasting_modifiers';
+import {
+  binds,
+  isInvestigatorScope,
+  namesCard,
+  type CardScope,
+  type InvestigatorScope,
+} from './scopes';
+import type { InvestigatorMeasure, Quantity } from './abilities/types';
+import { quantityFrom } from './abilities/resolve';
 import { boostedSkills, remainingHealth, remainingSanity, statValue } from './investigators';
 import type {
   CardChange,
@@ -18,16 +33,30 @@ import type {
 /** The printed values of a location a modifier may change. */
 export type LocationValue = 'shroud';
 
-/** The printed values of an enemy a modifier may change. */
-export type EnemyValue = 'fight' | 'evade';
+/**
+ * The printed values of an enemy a modifier may change: its skill values, its health (Mask of
+ * Umôrdhoth's "+X health"; `enemyHealth`) and the damage and horror of its attacks (Unnatural
+ * Strength's "+1 damage"; `enemyAttackValues`).
+ */
+export type EnemyValue = 'fight' | 'evade' | 'health' | 'damage' | 'horror';
+
+/** The printed value of an agenda a modifier may change: its doom threshold (`agendaThreshold`). */
+export type AgendaValue = 'doomThreshold';
 
 /** The printed card values a modifier may change; `effectiveValue` reads them. */
-export type CardValue = LocationValue | EnemyValue;
+export type CardValue = LocationValue | EnemyValue | AgendaValue;
+
+/**
+ * The printed limits of an investigator a modifier may change: Dreams of R'lyeh's "You get -1
+ * sanity" is `{ value: 'sanity', of: 'threatArea', by: -1 }`. Defeat counts damage and horror
+ * against the changed ones (`withModifiedLimits`).
+ */
+export type InvestigatorLimit = 'health' | 'sanity';
 
 /**
  * Raises the cost of basic actions: Frozen in Fear's "The first move, fight, or evade action you
  * perform each round costs 1 additional action" is `{ value: 'actionCost', of: 'threatArea',
- * actions: ['move', 'fight', 'evade'], first: 'eachRound', by: 1 }`; `actionCost` reads it. A
+ * actions: ['move', 'fight', 'evade'], limit: { per: 'round' }, by: 1 }`; `actionCost` reads it. A
  * card that raises the actions aimed at a location instead is a `LocationActionCostModifier`.
  */
 export interface ActionCostModifier {
@@ -35,10 +64,12 @@ export interface ActionCostModifier {
   of: InvestigatorScope;
   actions: readonly BasicAction[];
   /**
-   * Only the first of `actions` the investigator performs each round costs more: once they have
-   * counted one off this round (`GameMeta.actionsTaken`), the rest cost the usual one.
+   * Only the first of `actions` the investigator performs each round (or `times` of them, or each
+   * turn or phase) costs more: the same `UsageLimit` as an ability's, counted over the actions they
+   * paid for (`GameMeta.actionsTaken`), after which the rest cost the usual one. Those are kept
+   * for the round only, so a limit can't span more than a round.
    */
-  first?: 'eachRound';
+  limit?: UsageLimit & { per: Exclude<UsagePeriod, 'game'> };
   /** The additional actions it costs. */
   by: number;
 }
@@ -76,22 +107,33 @@ export interface LocationActionCostModifier {
 export type Modifier =
   | {
       value: LocationValue;
-      of: Exclude<CardScope, 'enemiesHere' | 'enemiesAtHost' | 'eachEnemy'>;
-      by: number;
+      of: Exclude<CardScope, 'enemiesHere' | 'enemiesAtHost' | 'eachEnemy' | 'currentAgenda'>;
+      by: ModifierAmount;
     }
-  | { value: EnemyValue; of: CardScope; by: number }
-  | { value: SkillName; of: InvestigatorScope; by: number }
+  | { value: EnemyValue; of: Exclude<CardScope, 'currentAgenda'>; by: ModifierAmount }
+  | { value: AgendaValue; of: 'self' | 'currentAgenda'; by: ModifierAmount }
+  | { value: SkillName; of: InvestigatorScope; by: ModifierAmount }
+  | { value: InvestigatorLimit; of: InvestigatorScope; by: ModifierAmount }
   | ActionCostModifier
   | LocationActionCostModifier;
+
+/**
+ * How much a value modifier changes: a number, one per investigator ("+1 health per investigator",
+ * `perInvestigator(1)`), or `by` for each point of a quantity read from the modifier's own card
+ * ("+1 fight for each doom on it", `{ per: tokensOn(self(), 'doom'), by: 1 }`; `quantityFrom`).
+ * `modifiersOn` works it out, so readers see a number (`ActiveModifier.by`).
+ */
+export type ModifierAmount = TokenAmount | { per: Quantity; by: number };
 
 /** What a modifier is applied to: a card in play or an investigator. */
 export type ModifiedSubject =
   { kind: 'card'; card: CardInstance } | { kind: 'investigator'; investigatorId: InvestigatorId };
 
-/** A modifier that applies now, with the card whose constant ability it is. */
+/** A modifier that applies now, with the card whose constant ability it is and its amount now. */
 export interface ActiveModifier {
   source: CardInstance;
   modifier: Modifier;
+  by: number;
 }
 
 /**
@@ -108,8 +150,20 @@ export function modifiersOn(
     .flatMap((source) =>
       (cardStats(ctx.cards, source.code).modifiers ?? [])
         .filter((modifier) => names(ctx, state, source, modifier, subject))
-        .map((modifier) => ({ source, modifier })),
+        .map((modifier) => ({ source, modifier, by: amountOf(ctx, state, source, modifier.by) })),
     );
+}
+
+/** What `amount` of a modifier on `source` comes to now (`ModifierAmount`). */
+function amountOf(
+  ctx: EngineContext,
+  state: GameState,
+  source: CardInstance,
+  amount: ModifierAmount,
+): number {
+  return typeof amount === 'object' && 'per' in amount
+    ? amount.by * quantityFrom(ctx, state, amount.per, source)
+    : resolveAmount(amount, state.meta.playerCount);
 }
 
 /**
@@ -132,7 +186,8 @@ export function effectiveValue(
 
 /**
  * `value` of `card` in parts: the printed value (0 when the card has none) and what each active
- * modifier naming it changes, with its card, in the order the cards are in play. A skill test
+ * modifier naming it changes, with its card, in the order the cards are in play, then what the
+ * effects lasting a while change (`lastingChanges`), oldest first. A skill test
  * keeps the parts (`SkillTest.modifiedFrom`), so its trace can say which card raised the difficulty.
  */
 export function modifiedValue(
@@ -143,13 +198,34 @@ export function modifiedValue(
 ): { printed: number; changes: CardChange[] } {
   const changes = modifiersOn(ctx, state, { kind: 'card', card })
     .filter(({ modifier }) => modifier.value === value)
-    .map(({ source, modifier }) => ({ cardId: source.id, by: modifier.by }));
-  return { printed: cardStats(ctx.cards, card.code)[value] ?? 0, changes };
+    .map(({ source, by }) => ({ cardId: source.id, by }));
+  return {
+    printed: printedValue(ctx, state, card, value),
+    changes: [...changes, ...lastingChanges(state, { cardId: card.id, value })],
+  };
+}
+
+/**
+ * `value` as printed on `card`, 0 when it prints none; health and the doom threshold scaled by the
+ * player count.
+ */
+function printedValue(
+  ctx: EngineContext,
+  state: GameState,
+  card: CardInstance,
+  value: CardValue,
+): number {
+  const stats = cardStats(ctx.cards, card.code);
+  if (value !== 'health' && value !== 'doomThreshold') return stats[value] ?? 0;
+  const scaled = value === 'health' ? stats.health : stats.doom;
+  return scaled === undefined ? 0 : resolveValue(scaled, state.meta.playerCount);
 }
 
 /**
  * What the cards in play change `investigator`'s `skill` by, each with its card, in the order the
- * cards are in play. A skill test shows each as a step of its own (`skillTestSuggestion`).
+ * cards are in play, then the effects lasting a while (`lastingChanges`, "you get +2 [willpower]
+ * for this test"), oldest first. A skill test shows each as a step of its own
+ * (`skillTestSuggestion`).
  */
 export function skillChanges(
   ctx: EngineContext,
@@ -157,9 +233,10 @@ export function skillChanges(
   investigator: InvestigatorId,
   skill: SkillName,
 ): CardChange[] {
-  return modifiersOn(ctx, state, { kind: 'investigator', investigatorId: investigator })
+  const constant = modifiersOn(ctx, state, { kind: 'investigator', investigatorId: investigator })
     .filter(({ modifier }) => modifier.value === skill)
-    .map(({ source, modifier }) => ({ cardId: source.id, by: modifier.by }));
+    .map(({ source, by }) => ({ cardId: source.id, by }));
+  return [...constant, ...lastingChanges(state, { investigatorId: investigator, value: skill })];
 }
 
 /**
@@ -190,8 +267,39 @@ export function skillValues(
 }
 
 /**
+ * `investigator` with the health and sanity the cards in play give them now: the printed values
+ * plus every active modifier of that limit, never below 0 (Rules Reference, "Modifiers"). Defeat
+ * (`defeatCause`), remaining health and sanity and the investigator's view read this copy, so a
+ * card that lowers sanity defeats with that much less horror. Damage and horror stay as they are.
+ */
+export function withModifiedLimits(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: Investigator,
+): Investigator {
+  const changes = modifiersOn(ctx, state, {
+    kind: 'investigator',
+    investigatorId: investigator.id,
+  });
+  if (changes.length === 0) return investigator;
+  const limit = (value: InvestigatorLimit, printed: number) =>
+    Math.max(
+      0,
+      changes.reduce(
+        (total, { modifier, by }) => (modifier.value === value ? total + by : total),
+        printed,
+      ),
+    );
+  return {
+    ...investigator,
+    health: { ...investigator.health, max: limit('health', investigator.health.max) },
+    sanity: { ...investigator.sanity, max: limit('sanity', investigator.sanity.max) },
+  };
+}
+
+/**
  * What `measure` reads from `investigator` (`InvestigatorMeasure`): a counter, remaining health or
- * sanity, or a skill with its boosts and the changes in play (`skillValues`).
+ * sanity (of the limits the cards in play give, `withModifiedLimits`), or a skill with its boosts and the changes in play (`skillValues`).
  */
 export function investigatorMeasure(
   ctx: EngineContext,
@@ -201,9 +309,9 @@ export function investigatorMeasure(
 ): number {
   switch (measure) {
     case 'remainingHealth':
-      return remainingHealth(investigator);
+      return remainingHealth(withModifiedLimits(ctx, state, investigator));
     case 'remainingSanity':
-      return remainingSanity(investigator);
+      return remainingSanity(withModifiedLimits(ctx, state, investigator));
     case 'willpower':
     case 'intellect':
     case 'combat':
@@ -225,11 +333,21 @@ function names(
     case 'shroud':
     case 'fight':
     case 'evade':
+    case 'damage':
+    case 'horror':
+    case 'doomThreshold':
       return subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
+    // An enemy's health and an investigator's share the word; the scope says whose it is.
+    case 'health':
+      return isInvestigatorScope(modifier.of)
+        ? subject.kind === 'investigator' &&
+            binds(state, source, modifier.of, subject.investigatorId)
+        : subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
     case 'willpower':
     case 'intellect':
     case 'combat':
     case 'agility':
+    case 'sanity':
       return (
         subject.kind === 'investigator' && binds(state, source, modifier.of, subject.investigatorId)
       );

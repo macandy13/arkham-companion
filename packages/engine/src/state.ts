@@ -1,3 +1,4 @@
+import type { LastingModifier } from './lasting_modifiers';
 import type { AbilityUse } from './usage_limits';
 import type { TakenAction } from './action_costs';
 import type { LastingRestriction } from './restrictions';
@@ -99,10 +100,10 @@ export interface CardInstance {
    */
   actionUses?: readonly CardActionUse[];
   /**
-   * The uses of the card's reactions (`Ability.reaction`) that count towards their limits, oldest
-   * first. Recorded by `ReactionUsed`.
+   * The uses of the card's triggered abilities (forced and reactions) that count towards their
+   * limits (`Ability.limit`), oldest first. Recorded by `AbilityUsed`.
    */
-  reactionUses?: readonly ReactionUse[];
+  abilityUses?: readonly TriggeredAbilityUse[];
   /**
    * The investigator whose deck the card came from, for a weakness drawn from a player deck
    * (`DrawWeakness`). It resolves like an encounter card but is none: whenever it leaves play it
@@ -111,8 +112,8 @@ export interface CardInstance {
   owner?: InvestigatorId;
 }
 
-/** One use of the reaction that is ability number `ability` of a card (`CardInstance.reactionUses`). */
-export interface ReactionUse extends AbilityUse {
+/** One use of triggered ability number `ability` of a card (`CardInstance.abilityUses`). */
+export interface TriggeredAbilityUse extends AbilityUse {
   ability: number;
 }
 
@@ -401,6 +402,11 @@ export type SkillName = 'willpower' | 'intellect' | 'combat' | 'agility';
 /** The skills in the order the cards print them. */
 export const SKILL_NAMES: readonly SkillName[] = ['willpower', 'intellect', 'combat', 'agility'];
 
+/** Whether `value` names a skill, not another value a modifier changes. */
+export function isSkillName(value: string): value is SkillName {
+  return (SKILL_NAMES as readonly string[]).includes(value);
+}
+
 /** The test the players resolve at the table for a `skillTestResult` decision. */
 export interface SkillTest {
   skill: SkillName;
@@ -660,6 +666,11 @@ export interface GameMeta {
    * (`InvestigatorRestricted`); cleared when the round ends. None when absent.
    */
   lastingRestrictions?: LastingRestriction[];
+  /**
+   * What effects change for a while (`ModifierAdded`), oldest first; each is cleared as its
+   * duration ends or its card leaves play (`lasting_modifiers.ts`). None when absent.
+   */
+  lastingModifiers?: LastingModifier[];
   /**
    * The latest card or investigator picked at random (`PickedAtRandom`), so the screen shows the
    * pick it asked for; it stays until the next pick, and an undo takes it back with its step.

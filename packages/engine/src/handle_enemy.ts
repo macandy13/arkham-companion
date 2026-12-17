@@ -225,7 +225,7 @@ function withAttackOnEngaging(ctx: EngineContext, state: GameState, engaging: Ev
 
 /** `DamageEnemy`: adds damage and defeats the enemy in the same step once it has as much as its health. */
 export function handleDamageEnemy(ctx: EngineContext, state: GameState, cmd: DamageEnemy): Event[] {
-  const { enemy, stats } = onTableEnemyOf(ctx, state, cmd.enemyId);
+  const { enemy } = onTableEnemyOf(ctx, state, cmd.enemyId);
   const amount = resolveAmount(cmd.amount, state.meta.playerCount);
   if (!Number.isInteger(amount) || amount <= 0)
     throw new CommandRejected({ code: 'invalidTokenDelta', delta: amount });
@@ -237,7 +237,7 @@ export function handleDamageEnemy(ctx: EngineContext, state: GameState, cmd: Dam
     token: 'damage',
     delta: amount,
   };
-  return [damaged, ...defeatedByDamage(state, enemy, stats, amount)];
+  return [damaged, ...defeatedByDamage(ctx, state, enemy, amount)];
 }
 
 /** `HealEnemy`: removes as much of the damage as the enemy has, up to the amount. */

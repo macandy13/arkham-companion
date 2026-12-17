@@ -1,5 +1,6 @@
+import { handleModify } from './lasting_modifiers';
 import type { EngineContext } from './cards';
-import { handleUseReaction } from './reactions';
+import { handleUseAbility } from './ability_uses';
 import type {
   ActionCommand,
   Advance,
@@ -289,7 +290,7 @@ const COMMAND_SPECS: CommandSpecs = {
   RemoveScenarioCounter: {
     handle: (_ctx, state, command) => handleRemoveScenarioCounter(state, command),
   },
-  UseReaction: { handle: handleUseReaction },
+  UseAbility: { handle: handleUseAbility },
   ResolveRevelation: {
     handle: (ctx, state, command) => handleResolveRevelation(ctx, state, command),
   },
@@ -359,6 +360,7 @@ const COMMAND_SPECS: CommandSpecs = {
   AdjustActions: {
     handle: (_ctx, state, command, strict) => handleAdjustActions(state, command, strict),
   },
+  Modify: { handle: handleModify },
   RestrictInvestigator: {
     handle: (_ctx, state, command) => handleRestrictInvestigator(state, command),
   },

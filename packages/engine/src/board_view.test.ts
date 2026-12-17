@@ -138,7 +138,7 @@ describe('investigators', () => {
 
     expect(aliceView).toMatchObject({
       boosts: { combat: 1 },
-      boostedSkills: { willpower: 1, intellect: 2, combat: 4, agility: 4 },
+      skillValues: { willpower: 1, intellect: 2, combat: 4, agility: 4 },
     });
     expect(bobView).not.toHaveProperty('boosts');
   });
@@ -178,7 +178,7 @@ describe('investigators', () => {
         horror: 1,
         doom: 2,
         skills: { willpower: 1, intellect: 2, combat: 3, agility: 4 },
-        boostedSkills: { willpower: 1, intellect: 2, combat: 3, agility: 4 },
+        skillValues: { willpower: 1, intellect: 2, combat: 3, agility: 4 },
         image: '/bundles/cards/alice.png',
         actions: 3,
         threatArea: ['frozen_in_fear'],
@@ -191,6 +191,28 @@ describe('investigators', () => {
     expect(investigators[1]).not.toHaveProperty('controls');
     expect(investigators[1]).not.toHaveProperty('doom');
     expect(investigators[1]).not.toHaveProperty('image');
+  });
+
+  it('reads the health and sanity the cards in play give them: sanity 6 with -1 from a treachery in her threat area', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, {
+        locationId: study,
+        health: { max: 7, damage: 0 },
+        sanity: { max: 6, horror: 1 },
+      })
+      .withCard(
+        instanceId('dread'),
+        blankTreachery('dread', { modifiers: [{ value: 'sanity', of: 'threatArea', by: -1 }] }),
+        threatAreaOf(alice),
+      )
+      .start();
+
+    expect(boardView(context, state).investigators[0]).toMatchObject({
+      health: 7,
+      sanity: 5,
+      horror: 1,
+    });
   });
 
   it('marks the investigators who have taken their turn this round', () => {
@@ -2438,7 +2460,7 @@ describe('encounter sets', () => {
 describe('clue payers', () => {
   /** An enemy that forbids the investigator engaged with it to spend clues, like The Masked Hunter. */
   const hunterCard = blankEnemy('hunter', {
-    restrictions: [{ cannot: ['spend'], what: 'clues', who: 'threatArea' }],
+    restrictions: [{ cannot: ['spend'], what: 'clues', of: 'threatArea' }],
   });
 
   it.each([

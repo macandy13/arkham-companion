@@ -19,7 +19,7 @@ The row also caches what the home screen shows of the state (scenario, round, ph
 
 Every command is written before the UI updates, so a refresh or flat battery loses nothing.
 The log is also the export format: a game's file ([`gameExport`](../../apps/web/src/storage/gameExport.ts)) holds its log, a campaign's ([`campaignExport`](../../apps/web/src/storage/campaignExport.ts)) its log and its games' logs, and home loads either through one button (`parseExportFile`, told apart by `format`). Both modules validate with zod, so the store imports them only when a file is exported or imported; the error an import throws ([`importError`](../../apps/web/src/storage/importError.ts)) lives apart, so home can word it without loading them. An import gets new ids; a campaign's logs name their campaign (`CampaignStarted`, and the copy of the log in each game's `ScenarioStarted`), so `importCampaign` moves them to the new id (`campaign.moveCampaignEvent`, `campaign.moveGameEvent`).
-[`IndexedDbStore`](../../apps/web/src/storage/IndexedDbStore.ts) implements it with Dexie; localStorage holds only device settings.
+[`IndexedDbStore`](../../apps/web/src/storage/IndexedDbStore.ts) implements it with Dexie; localStorage holds only device settings. Games and campaigns are both event logs, a row with a title, `lastSeq` and times plus events keyed by `[id+seq]`, so their appends (with the `expectedSeq` check), undo of the last command group, renames, deletes and imports are written once in [`EventLogTables`](../../apps/web/src/storage/eventLog.ts); the store keeps only what differs around it (a game's snapshots, progress cache and read notices, a campaign's games).
 
 ## Extension points
 

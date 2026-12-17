@@ -283,4 +283,37 @@ describe('noticeKindOf', () => {
   ])('files $event.type under $kind', ({ event, kind }) => {
     expect(noticeKindOf(event)).toBe(kind);
   });
+
+  it.each<{ what: string; event: Event; kind: NoticeKind }>([
+    {
+      what: 'the ghoul at -2 fight',
+      event: {
+        type: 'ModifierAdded',
+        modifier: {
+          cardId: instanceId('ghoul'),
+          value: 'fight',
+          by: -2,
+          until: 'round',
+          sourceId: instanceId('dark_ritual'),
+        },
+      },
+      kind: 'board',
+    },
+    {
+      what: 'alice at +2 willpower',
+      event: {
+        type: 'ModifierAdded',
+        modifier: {
+          investigatorId: alice,
+          value: 'willpower',
+          by: 2,
+          until: 'test',
+          sourceId: instanceId('dark_ritual'),
+        },
+      },
+      kind: 'investigator',
+    },
+  ])('files a lasting modifier on $what under $kind', ({ event, kind }) => {
+    expect(noticeKindOf(event)).toBe(kind);
+  });
 });

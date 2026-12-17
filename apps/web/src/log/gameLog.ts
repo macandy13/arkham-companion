@@ -9,6 +9,7 @@ import type {
   InstanceId,
   InvestigatorId,
   InvestigatorRestricted,
+  ModifierAdded,
   InvestigatorStat,
   LoggedEvent,
   EventType,
@@ -389,11 +390,14 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
         investigator: names.investigator(event.investigatorId),
         card: names.card(event.cardId),
       });
-    case 'ReactionUsed':
-      return t('log.reaction', {
-        investigator: names.investigator(event.investigatorId),
-        card: names.card(event.cardId),
-      });
+    case 'AbilityUsed':
+      // A limited forced ability records its firing too; its effects tell the log what it did.
+      return event.reaction && event.investigatorId
+        ? t('log.reaction', {
+            investigator: names.investigator(event.investigatorId),
+            card: names.card(event.cardId),
+          })
+        : undefined;
     case 'CommandDeferred':
       return playerCardLine(t, names, event.command);
     case 'CluesDiscovered':
@@ -432,6 +436,8 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
       return t('log.turnEnded', { investigator: names.investigator(event.investigatorId) });
     case 'InvestigatorRestricted':
       return restrictedLine(t, names, event);
+    case 'ModifierAdded':
+      return modifiedLine(t, names, event);
     // The players see the question in the decision dialog and its answer in the lines that follow;
     // the rest is the engine's own bookkeeping, or a notice the play screen shows by itself.
     case 'MapAdded':
@@ -458,6 +464,20 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     default:
       return assertNever(event);
   }
+}
+
+/** "The ghoul gets -2 fight until the end of the round (Dark Ritual)" for a lasting modifier. */
+function modifiedLine(t: TFunction, names: Names, { modifier }: ModifierAdded): string {
+  const target =
+    'cardId' in modifier
+      ? names.card(modifier.cardId)
+      : names.investigator(modifier.investigatorId);
+  return t(`log.modified.${modifier.until}`, {
+    target,
+    by: modifier.by > 0 ? `+${modifier.by}` : `${modifier.by}`,
+    value: t(`log.modifiedValue.${modifier.value}`),
+    card: names.card(modifier.sourceId),
+  });
 }
 
 /**

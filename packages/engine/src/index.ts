@@ -141,10 +141,8 @@ export {
   skillTestSuggestion,
   suggestSkillTest,
   tokenModifier,
-  type SkillModifierRegistry,
   type SkillTestContext,
   type SkillTestInput,
-  type TokenValue,
 } from './skill_modifiers';
 export { enemiesAt, enemiesMatching, type EnemyFilter, enemiesOnTable } from './enemies';
 export { CANCEL_REVELATION_OPTION, encounterDraw, isRevelationDecision } from './handle_encounter';
@@ -232,6 +230,8 @@ export {
   searchAndDraw,
   searchAndDrawCopies,
   reaction,
+  limited,
+  modify,
   shuffleEncounterDeck,
   disengageFromEachEnemy,
   engageReadyEnemies,
@@ -315,6 +315,8 @@ export type {
   Ability,
   AbilityChoice,
   AbilityCondition,
+  CountedToken,
+  TokenX,
   DifficultyChange,
   AbilityCommand,
   AbilityEffect,
@@ -348,6 +350,11 @@ export {
 } from './card_actions';
 export * from './store';
 export { type AbilityUse, type UsageLimit, type UsagePeriod } from './usage_limits';
+export {
+  type LastingModifier,
+  type ModifiedTarget,
+  type ModifierDuration,
+} from './lasting_modifiers';
 export { undoLastGroup } from './undo';
 // Campaign functions are reached as `campaign.handleCommand` and so on, so
 // their names don't repeat "campaign" (Andy on #64); the types stay flat.
@@ -375,13 +382,15 @@ export type {
   CampaignOptions,
   LogSheet,
 } from './campaign/campaign_definition';
+export type { InterludeDefinition, InterludeStep } from './campaign/interlude';
 export type {
-  InterludeDefinition,
-  InterludeProposal,
-  InterludeQuestion,
-  InterludeStep,
-  InterludeTarget,
-} from './campaign/interlude';
+  CampaignStep,
+  ProposedChange,
+  StepProposal,
+  StepQuestion,
+  StepSource,
+  StepTarget,
+} from './campaign/campaign_step';
 export type { CampaignContext, CampaignExecuteResult } from './campaign/handle_campaign';
 export type {
   CampaignChangeCause,
@@ -389,12 +398,7 @@ export type {
   CampaignNoticeKind,
   CausedCampaignEvents,
 } from './campaign/campaign_notices';
-export type {
-  ProposedChange,
-  ResolutionStep,
-  ResolutionTarget,
-  ScenarioResolutions,
-} from './campaign/resolution';
+export type { ResolutionStep, ScenarioResolutions } from './campaign/resolution';
 export {
   CampaignCommandRejected,
   type CampaignRejection,

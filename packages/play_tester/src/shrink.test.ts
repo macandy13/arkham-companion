@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { cardName, instanceId } from '@arkham/engine';
-import { theGathering } from '@arkham/scenarios';
+import { campaign, campaignId, cardName, instanceId } from '@arkham/engine';
+import { daisyWalker, nightOfTheZealot, rolandBanks, theGathering } from '@arkham/scenarios';
 import type { CheckId, RunResult } from './play_run';
-import type { Run } from './run';
+import { scenarioContext, type Run } from './run';
 import { shrink } from './shrink';
 import type { Step } from './steps';
 
@@ -62,6 +62,23 @@ describe('shrinking a failing game', () => {
     expect(shrunk.run.seats).toEqual([roland]);
     expect(shrunk.steps).toEqual([]);
     expect(shrunk.finding).toMatchObject({ check: 'refusal', step: 0, attempted: unprintedAction });
+  });
+
+  it('keeps the whole team of a campaign game, as its setup seats everyone', () => {
+    const { log } = campaign.executeCommand(
+      { cards: scenarioContext(run).cards },
+      campaign.createEmptyLog(),
+      campaign.compileStart(nightOfTheZealot, {
+        campaignId: campaignId('shrunk_campaign'),
+        difficulty: 'standard',
+        investigators: [rolandBanks.code, daisyWalker.code],
+      }),
+    );
+    const result = failing(toDaisysTurn, 'refusal', unprintedAction);
+    const shrunk = shrink({ ...result, run: { ...run, campaign: log } });
+
+    expect(shrunk.run.seats).toEqual([roland, daisy]);
+    expect(shrunk.steps).toEqual([]);
   });
 
   it('keeps a game whose shorter versions do not fail', () => {

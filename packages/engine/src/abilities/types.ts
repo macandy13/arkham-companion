@@ -426,6 +426,7 @@ export type AbilityCommand =
           | 'AdjustInvestigator'
           | 'AdjustActions'
           | 'RestrictInvestigator'
+          | 'Modify'
           | 'EndTurn'
           | 'DiscoverClues'
           | 'HealInvestigator'
@@ -456,7 +457,7 @@ export type AbilityCommand =
           | 'ExhaustCard'
           | 'RetreatEnemy'
           | 'GainSurge'
-          | 'UseReaction'
+          | 'UseAbility'
           | 'MoveInvestigator'
           | 'AddMap'
           | 'PutLocationIntoPlay'
@@ -622,6 +623,32 @@ export type AbilityCondition =
   | Extract<LogCondition, { kind: 'story' }>;
 
 /**
+ * A symbol chaos token's value the scenario reference card has the table decide
+ * (`SymbolTokenEffect.counted`), read as the test resolves (`countedTokenValue`):
+ * - `minusX`: "-X", X being `x` (`TokenX`) `times` over, plus `plus` ("X is twice the number of
+ *   clues you control", "X is 1 more than the current act's number");
+ * - `when`: `then` while `condition` holds, else `otherwise` ("-2. -4 instead if you are at a
+ *   [[Ritual Site]]").
+ */
+export type CountedToken =
+  | { kind: 'minusX'; x: TokenX; times?: number; plus?: number }
+  | { kind: 'when'; condition: AbilityCondition; then: number; otherwise: number };
+
+/**
+ * The X of a "-X" token:
+ * - `count`: how many things `of` names ("the number of [[Ghoul]] enemies at your location");
+ * - `sum` / `highest`: the total or the largest of the values `of` reads ("the number of clues
+ *   you control", "the highest number of doom on a [[Cultist]] enemy");
+ * - `doomInPlay`: the total doom in play, as the agenda counts it;
+ * - `actNumber`: the current act's number.
+ */
+export type TokenX =
+  | { kind: 'count'; of: RepeatedRef }
+  | { kind: 'sum' | 'highest'; of: Quantity }
+  | { kind: 'doomInPlay' }
+  | { kind: 'actNumber' };
+
+/**
  * A number on the table a `valueOf` condition reads:
  * - `stat`: what each investigator `who` names has of `stat`; every one of them must be within
  *   the range, and none named (a window without an investigator) fails.
@@ -681,9 +708,17 @@ export interface Ability {
   /**
    * "[reaction] After you discover 1 or more clues at this location: Gain 1 resource." The players
    * choose to trigger it (`reaction`): as its window opens, the investigator it names is asked to
-   * use it or pass, within its `limit` ("(Limit once per round.)"). Absent, the ability is forced.
+   * use it or pass. Absent, the ability is forced.
    */
-  reaction?: { limit?: UsageLimit };
+  reaction?: true;
+  /**
+   * "(Limit once per round.)", "Forced – The first time … each round": how often the ability may
+   * fire, checked as its window opens (`abilityWithinLimit`). A use up to the limit is neither
+   * offered nor fired; a fired one is recorded by `UseAbility`. A limit without `group` counts the
+   * uses of each investigator the window names apart, so a card's "the first time an investigator
+   * … each round" is a group limit.
+   */
+  limit?: UsageLimit;
   effects: readonly AbilityEffect[];
 }
 

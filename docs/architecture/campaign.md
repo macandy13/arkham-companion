@@ -32,21 +32,25 @@ flowchart TD
 
 ## Resolutions
 
+Resolutions and interludes speak one step language, `CampaignStep<S>` ([`campaign_step.ts`](../../packages/engine/src/campaign/campaign_step.ts)), compiled by one `proposeSteps` into `ProposedChange`s. `S` says what the steps read: `'game'`, the game that just ended (a resolution, `ResolutionStep`), or `'log'`, the campaign log alone (an interlude, `InterludeStep`). The type keeps a step that needs a table out of an interlude: it names only `each`, asks a `LogCondition` and has no `recordNames` or table XP, and only an interlude has `decide`. A `StepReader` answers what the steps read (conditions, targets, table XP, card names) for the game or the log.
+
 A scenario's resolutions are data on `ScenarioDefinition.resolutions` ([`resolution.ts`](../../packages/engine/src/campaign/resolution.ts)): per resolution id, plus "no resolution", a list of `ResolutionStep`s:
 
 - record,
 - chaos tokens,
-- XP from a bonus and the [victory points](../../packages/engine/src/victory.ts), plus 1 per card the `perCardIn` reference names (`eachInZone(beneath(onlyCopy(act)))` for "1 bonus experience for each enemy beneath the act", counted by `countOnTable`),
+- XP: an `amount`, the [victory points](../../packages/engine/src/victory.ts), plus 1 per card the `perCardIn` reference names (`eachInZone(beneath(onlyCopy(act)))` for "1 bonus experience for each enemy beneath the act", counted by `countOnTable`),
 - trauma,
-- killed/insane,
-- a story card earned (`earnCard`, by each target or, with `choose`, a `choice` of one of them),
+- killed/insane/devoured,
+- a story card earned (`earnCard`),
 - the end of the campaign,
 - a record the players pick among `values` (`recordChoice`, a `choice`, when a draw at the table decides),
 - or a step the players do by hand.
 
+An investigator step changes each investigator its target names or, with `choose`, offers a `choice` of one of them.
+
 Steps that read the ended game:
 
-- `when` picks its steps by an [`AbilityCondition`](triggers-and-card-effects.md), the conditions abilities use, read on the ended game's table outside any timing window (`gameHolds`, `conditionHolds` without a window): `thereAre(eachInZone(victoryDisplay, { code }), { min: 1 })` for a card in the victory display, `eachInPlay` for one in play, `eachInZone` over `setAside`, `scenarioDeck(deck)`, `outOfGame` (an agenda or act that advanced) or `beneath(onlyCopy(act))` (beneath an act that left the game), `{ min: 6 }` with a trait for "6 Elite enemies", `currentCard` for the current agenda, `story` (the `LogCondition` setup and interludes ask) for the game's copy of the log, and `anyOf` and the rest to combine them. A reference to the window's card or investigator names nothing there, and a picked reference has no candidates
+- `when` picks its steps by an [`AbilityCondition`](triggers-and-card-effects.md), the conditions abilities use, read on the ended game's table outside any timing window (`conditionHolds` without a window): `thereAre(eachInZone(victoryDisplay, { code }), { min: 1 })` for a card in the victory display, `eachInPlay` for one in play, `eachInZone` over `setAside`, `scenarioDeck(deck)`, `outOfGame` (an agenda or act that advanced) or `beneath(onlyCopy(act))` (beneath an act that left the game), `{ min: 6 }` with a trait for "6 Elite enemies", `currentCard` for the current agenda, `story` (the `LogCondition` setup and interludes ask) for the game's copy of the log, and `anyOf` and the rest to combine them. A reference to the window's card or investigator names nothing there, and a picked reference has no candidates
 - and `recordNames` writes the names of the cards whose condition holds as a list record.
 
 Steps name their target (`each`, `lead`, `notResigned`, `resigned`) instead of investigators, so `campaign.proposeResolution` reads the ended game and turns them into campaign commands. In a campaign game they are followed by an `AddChaosToken` or `RemoveChaosToken` for each chaos bag change a card made "permanently" during the scenario (the game's `ChangeChaosBag` with `lasts: 'campaign'`, kept in `GameState.chaosBagChanges`; a change for the scenario only stays out of the log, and so does every bless and curse change, which `ChangeChaosBag` keeps for the scenario since those tokens never carry over), then by the trauma of each defeat:
@@ -75,13 +79,12 @@ Between scenarios a player may leave and another join (Rules Reference, "Joining
 
 An interlude is story read between two scenarios that writes to the log (MC1.6e). `CampaignDefinition.interludes` lists them ([`interlude.ts`](../../packages/engine/src/campaign/interlude.ts)), each after the scenario it follows (`afterScenario`); `campaign.findDueInterlude` names the one due before the next scenario: after the last played scenario, not yet in `CampaignLog.playedInterludes`, and the campaign not over.
 
-Its `InterludeStep`s are a resolution's steps that need no ended game (record, chaos tokens, the end of the campaign, by hand), plus:
+Its `InterludeStep`s are a resolution's steps that need no ended game (record, a record choice, chaos tokens, XP, trauma, story cards, killed/insane/devoured, the end of the campaign, by hand), where `each` is the living team (with `choose`, one of them), plus:
 
-- XP, trauma and a story card for `each` living investigator or one the players pick (`chosen`, a `choice` like a resolution's);
 - `when`, which picks its steps by a `LogCondition`, like setup's: a `story` condition on the log or `players` for the team's size, every seat counting (a killed investigator's player stays and picks a newcomer);
 - `decide`, the guide's "the investigators must decide": the steps of the option the players pick.
 
-`campaign.proposeInterlude(log, interlude, answers)` reads the steps in order with the players' answers to the `decide` steps so far. It asks the first one without an answer (`InterludeProposal` `question`), since a later question can hang on an earlier answer, and else proposes the changes, filtered like a resolution's (`withoutChangesForEliminated`). `campaign.applyInterlude` writes the confirmed commands and `CompleteInterlude` in one step, all or none, each with the cause `{ kind: 'interlude', interludeId }`.
+`campaign.proposeInterlude(log, interlude, answers)` reads the steps in order with the players' answers to the `decide` steps so far. It asks the first one without an answer (`StepProposal` `question`), since a later question can hang on an earlier answer, and else proposes the changes, filtered like a resolution's (`withoutChangesForEliminated`). `campaign.applyInterlude` writes the confirmed commands and `CompleteInterlude` in one step, all or none, each with the cause `{ kind: 'interlude', interludeId }`.
 
 Story keys of a campaign live next to its definition ([`story.ts`](../../packages/scenarios/src/night_of_the_zealot/story.ts)), so the scenario that writes a record and the one that reads it share the key.
 
@@ -93,6 +96,5 @@ Story keys of a campaign live next to its definition ([`story.ts`](../../package
 - **A new kind of log sheet** (tally, checklist, roster, track; see docs/product.md "Campaign screen"): a `LogSheet` case and its drawing in the web app's `CampaignSheets.tsx`.
 - **A new command or record:** add it in `campaign/` with its events, reducer case and invariant.
 - **A new correction:** a `CampaignAdjustment` case in `handle_campaign_adjustment.ts` that produces the regular event.
-- **A new kind of interlude step:** an `InterludeStep` case and its command in `interlude.ts`'s `proposeStep`.
-- **A new kind of resolution step:** a `ResolutionStep` case and its command in `proposeStep`; a new target is a `ResolutionTarget` case.
+- **A new kind of resolution or interlude step:** a `CampaignStep` case and its command in `campaign_step.ts`'s `proposeStep`; a step that reads the table takes a `GameOnly` field or a new `StepReader` method. A new target is a `StepTarget` case, read in `resolution.ts`'s `targetInvestigators`.
 - **A new question about the ended game:** usually a new reference or `Quantity` the condition reads, as for abilities.
