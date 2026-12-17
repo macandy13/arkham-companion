@@ -213,6 +213,7 @@ export const appTexts = {
       agility: 'Geschick',
     },
     restricted: {
+      actions: { draw: '{{investigator}} kann in dieser Runde keine Ziehen-Aktionen durchführen' },
       cards: {
         play: '{{investigator}} kann in dieser Runde keine {{cards}} spielen',
         commit: '{{investigator}} kann in dieser Runde keine {{cards}} einsetzen',
