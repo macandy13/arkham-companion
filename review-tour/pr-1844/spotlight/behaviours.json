@@ -1,4 +1,15 @@
 {
-  "head": "036ad2eae453bbe804f0c2896052907f59a8cd80",
-  "behaviours": []
+  "head": "921ef05560546a10e6c20c8690da0aefaf99ec8e",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_header.spec.ts › play the phases from the header",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_header.spec.ts_play-the-phases-from-the-header.png",
+        "after": "after-golden-flow-picture_play_header.spec.ts_play-the-phases-from-the-header.png"
+      },
+      "phone": {}
+    }
+  ]
 }
