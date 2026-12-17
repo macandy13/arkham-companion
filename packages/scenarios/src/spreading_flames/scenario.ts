@@ -1,9 +1,4 @@
-import {
-  cardCode,
-  scenarioId,
-  type ScenarioDefinition,
-  type CountedToken,
-} from '@arkham/engine';
+import { cardCode, scenarioId, type ScenarioDefinition, type CountedToken } from '@arkham/engine';
 import { referenceCard } from '../reference_card';
 import { CAMPUS, CAMPUS_CELLS, SPREADING_FLAMES_CODES, SPREADING_FLAMES_SETS } from './cards';
 import { spreadingFlamesResolutions } from './resolutions';
