@@ -1,19 +1,4 @@
 {
-  "head": "dda416d1d4e1109ddc39d12e3d1ac2266f0cb786",
-  "behaviours": [
-    {
-      "texts": [
-        "Under this sheet"
-      ],
-      "test": "play_phone.spec.ts › open a location over the map and move on from it on a phone",
-      "tablet": {
-        "before": "before-spotlight-6b4e6a0d2302cdd1dcd0-0b0b43177b4a4235ea07-0-5.png",
-        "after": "after-spotlight-6b4e6a0d2302cdd1dcd0-0b0b43177b4a4235ea07-0-5.png"
-      },
-      "phone": {
-        "before": "before-spotlight-phone-6b4e6a0d2302cdd1dcd0-c6a4a60edc6425ac7b51-0-5.png",
-        "after": "after-spotlight-phone-6b4e6a0d2302cdd1dcd0-c6a4a60edc6425ac7b51-0-5.png"
-      }
-    }
-  ]
+  "head": "cc8473f6acd0bb314fed0223a7a22175f4849d20",
+  "behaviours": []
 }
