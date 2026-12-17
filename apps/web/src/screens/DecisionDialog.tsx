@@ -172,14 +172,13 @@ function AnswerPage({
   };
 
   const actor = actorOf(board, decision);
-  // Done only answers a row the players pick first (counts, a follow-up or a margin to give); a
+  // A row with counts, a follow-up or a margin to give is picked first and answered with Done; a
   // plain row answers on its tap, so a dialog of plain rows shows no Done it could never use.
-  const needsDone = decision.options.some(
-    (option) =>
-      decision.counts?.[option] !== undefined ||
-      decision.followUps?.[option] !== undefined ||
-      asksMarginOf(option),
-  );
+  const picksFirst = (option: string) =>
+    decision.counts?.[option] !== undefined ||
+    decision.followUps?.[option] !== undefined ||
+    asksMarginOf(option);
+  const needsDone = decision.options.some(picksFirst);
   return (
     <>
       {board.resolving && <ResolvingCard board={board} card={board.resolving} />}
@@ -216,8 +215,7 @@ function AnswerPage({
             // The margin is part of the outcome's answer, so its row is picked, then Done, like a
             // row with counts; no max, since the dialog doesn't know the test's modified difficulty.
             const marginHere = asksMarginOf(option);
-            const withCounts =
-              decision.counts?.[option] !== undefined || followUp !== undefined || marginHere;
+            const withCounts = picksFirst(option);
             return (
               <li key={index}>
                 <button
