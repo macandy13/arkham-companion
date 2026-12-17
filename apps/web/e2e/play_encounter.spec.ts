@@ -8,8 +8,8 @@ import {
 
 // Journey: a player card tells Roland Banks to draw from the encounter deck on his turn – open the
 // encounter dialog from the header, draw for him, resolve the revelation of the treachery he drew,
-// answer its test and see where the card went. A reload while the test waits, and another after it, lose neither the test nor the notice; once
-// dismissed, the notice stays away after a reload.
+// answer its test and see where the card went. A reload while the test waits loses nothing. The
+// players saw the card in its dialogs, so no slip tells it again.
 test('draw an encounter card for Roland Banks on his turn', { tag: '@flow' }, async ({ page }) => {
   await test.step('Resume a game after two mythos phases and start Roland Banks’ turn', async () => {
     await resumeImportedGame(page, 'Two mythos draws', mythosDrawnExport('Two mythos draws'));
@@ -40,30 +40,15 @@ test('draw an encounter card for Roland Banks on his turn', { tag: '@flow' }, as
     await cryptChill.getByRole('button', { name: 'Passed' }).click();
   });
 
-  await test.step('Crypt Chill resolves: a notice and the discard pile say where it went', async () => {
-    await expect(page.getByRole('status', { name: 'Encounter cards drawn' })).toHaveText(
-      /Crypt Chill for Roland Banks: discard pile/,
-    );
-    await page.reload();
-    await expect(page.getByRole('status', { name: 'Encounter cards drawn' })).toHaveText(
-      /Crypt Chill for Roland Banks: discard pile/,
-    );
+  await test.step('Crypt Chill resolves: the discard pile says where it went, no slip tells it again', async () => {
     await expect(
       page.getByRole('button', {
         name: 'Encounter discard pile, 2 cards, Crypt Chill on top',
       }),
     ).toBeVisible();
-  });
-
-  await test.step('Dismiss the notice: a reload does not bring it back', async () => {
-    const notice = page.getByRole('status', { name: 'Encounter cards drawn' });
-    await notice.getByRole('button', { name: 'OK' }).click();
-    await expect(notice).toBeHidden();
-    await page.reload();
     await expect(
-      page.getByRole('button', { name: 'Encounter discard pile, 2 cards, Crypt Chill on top' }),
-    ).toBeVisible();
-    await expect(notice).toBeHidden();
+      page.getByRole('status').filter({ hasText: 'Crypt Chill for Roland Banks' }),
+    ).toHaveCount(0);
   });
 });
 
@@ -91,9 +76,6 @@ test(
 
     await test.step('No test starts, and Crypt Chill lies on the discard pile', async () => {
       await expect(page.getByRole('dialog', { name: 'Test for Crypt Chill' })).toHaveCount(0);
-      await expect(page.getByRole('status', { name: 'Encounter cards drawn' })).toHaveText(
-        /Crypt Chill for Roland Banks: discard pile/,
-      );
       await expect(
         page.getByRole('button', { name: 'Encounter discard pile, 2 cards, Crypt Chill on top' }),
       ).toBeVisible();
@@ -196,17 +178,22 @@ test('spawn the set-aside Ghoul Priest in the Attic', async ({ page }) => {
 });
 
 // Journey: the mythos phase places the agenda's third doom and asks at once whether it advances;
-// the notice of the doom shows above that question, not hidden under it.
-test('see what the mythos phase did above the dialog it opens', async ({ page }) => {
+// the notice of the doom waits under that question and is still there once it is answered.
+test('see what the mythos phase did once the dialog it opens is answered', async ({ page }) => {
   await test.step('Resume a game in the upkeep of round 3 and go on to the mythos phase', async () => {
     await resumeImportedGame(page, 'Fourth mythos', beforeFourthMythosExport('Fourth mythos'));
     await page.getByRole('button', { name: 'Next' }).click();
   });
 
-  await test.step('The agenda asks whether it advances; the doom notice shows above it', async () => {
-    await expect(page.getByText("Does the agenda What's Going On?! advance?")).toBeVisible();
-    // Shown above the dialog: in the top layer, as an open popover.
-    await expect(page.locator('[data-part="changes"]:popover-open')).toContainText(
+  await test.step('Answer the agenda’s question; the doom notice is still there', async () => {
+    const question = page.getByRole('dialog', {
+      name: "Does the agenda What's Going On?! advance?",
+    });
+    await question
+      .getByRole('button', { name: 'Not until the end of the phase (a card stops it)' })
+      .click();
+    await expect(question).toBeHidden();
+    await expect(page.getByRole('status', { name: 'What the game did' })).toContainText(
       "1 doom on What's Going On?!",
     );
   });

@@ -86,7 +86,10 @@ function listeners(state: GameState, occurrence: Occurrence, scope: ListenerScop
   }
 }
 
-/** The `revealed` window of the card turned face up, naming who drew it when it was drawn. */
+/**
+ * The `revealed` window of the card turned face up, naming who drew it when it was drawn, or who
+ * entered it when a location was revealed by their move.
+ */
 function revealed(state: GameState, cardId: InstanceId, investigatorId?: InvestigatorId) {
   return openFor(state, { window: { on: 'revealed' }, subjectId: cardId, investigatorId }, 'self');
 }
@@ -108,7 +111,16 @@ export function windowsOpenedBy(
       const drawn = events.find(
         (e) => e.type === 'EncounterCardDrawn' && e.cardId === event.cardId,
       );
-      if (drawn?.type !== 'EncounterCardDrawn') return revealed(state, event.cardId);
+      if (drawn?.type !== 'EncounterCardDrawn') {
+        // A location turned face up as an investigator enters it is revealed by them ("After you
+        // reveal Field of Graves: Test [willpower] (4)", RR "Locations").
+        const entered = events.find((e) => e.type === 'InvestigatorMoved' && e.to === event.cardId);
+        return revealed(
+          state,
+          event.cardId,
+          entered?.type === 'InvestigatorMoved' ? entered.investigatorId : undefined,
+        );
+      }
       // A treachery's revelation waits for the players' answer (`RevelationResolved`).
       if (drawn.asksRevelation) return [];
       return revealed(state, event.cardId, drawn.investigatorId);
@@ -191,7 +203,8 @@ export function windowsOpenedBy(
         ? addedToVictoryDisplay(state, event.cardId)
         : [];
     case 'TokensChanged': {
-      if (event.delta <= 0) return [];
+      // Investigators have no abilities of their own; a card counts the tokens placed on it.
+      if (event.delta <= 0 || !('cardId' in event)) return [];
       const window = { on: 'tokensPlaced', token: event.token } as const;
       return openFor(state, { window, subjectId: event.cardId }, 'self');
     }

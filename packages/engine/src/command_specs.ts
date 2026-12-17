@@ -39,8 +39,6 @@ import {
   surgeDraw,
 } from './handle_encounter';
 import {
-  handleDamageEnemy,
-  handleHealEnemy,
   handleDefeatEnemy,
   handleDisengageEnemy,
   handleEngageEnemy,
@@ -51,10 +49,10 @@ import {
 import {
   handleAdjustInvestigator,
   deferToPlayers,
+  handleDrawCards,
   handleSpendCluesAsGroup,
   handleGainResources,
   handleSpendResources,
-  handleHealInvestigator,
   handleDefeatInvestigator,
   handleDiscoverClues,
   handleMoveInvestigator,
@@ -233,7 +231,6 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: handleMoveInvestigator,
     provokes: asAction,
   },
-  HealInvestigator: { handle: handleHealInvestigator },
   GainResources: {
     handle: (_ctx, state, command) => handleGainResources(state, command),
     provokes: asAction,
@@ -242,7 +239,7 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: (_ctx, state, command) => handleSpendResources(state, command),
     allowedWhilePending: true,
   },
-  DrawCards: { handle: deferToPlayers, provokes: asAction },
+  DrawCards: { handle: handleDrawCards, provokes: asAction },
   SearchDeck: { handle: deferToPlayers },
   DiscardFromHand: { handle: deferToPlayers },
   DiscardAsset: { handle: deferToPlayers },
@@ -310,8 +307,6 @@ const COMMAND_SPECS: CommandSpecs = {
     provokes: asAction,
   },
   DisengageEnemy: { handle: handleDisengageEnemy },
-  DamageEnemy: { handle: handleDamageEnemy },
-  HealEnemy: { handle: handleHealEnemy },
   DefeatEnemy: { handle: handleDefeatEnemy },
   ExhaustCard: { handle: handleExhaustCard },
   RetreatEnemy: { handle: handleRetreatEnemy },

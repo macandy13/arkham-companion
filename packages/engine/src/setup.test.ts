@@ -37,6 +37,7 @@ import {
   standardInvestigatorCards,
   wendy,
 } from '../test/utils';
+import { heldTokens } from './tokens';
 
 const main = mapId('main');
 /** A card db with only the standard investigators, whom `makeSetupOptions` seats. */
@@ -261,11 +262,9 @@ describe('compileSetup', () => {
         code: daisy.code,
         name: 'Daisy Walker',
         seat: 0,
-        health: { max: 5, damage: 0 },
-        sanity: { max: 9, horror: 0 },
-        clues: 0,
-        resources: 5,
-        doomOnPlayerCards: 0,
+        health: 5,
+        sanity: 9,
+        tokens: { resource: 5 },
         skills: daisy.skills,
         imageSrc: '/bundles/cards/01002.png',
         status: 'active',
@@ -665,9 +664,9 @@ describe('compileSetup in a campaign', () => {
       campaign: log,
     });
 
-    expect(command.investigators).toMatchObject([
-      { code: daisy.code, health: { damage: 0 }, sanity: { horror: 1 } },
-      { code: roland.code, health: { damage: 2 }, sanity: { horror: 0 } },
+    expect(command.investigators.map(({ code, tokens }) => [code, tokens])).toEqual([
+      [daisy.code, { horror: 1, resource: 5 }],
+      [roland.code, { damage: 2, resource: 5 }],
     ]);
   });
 
@@ -1064,6 +1063,92 @@ describe('compileSetup oneAtRandom', () => {
   });
 });
 
+describe('compileSetup replaceDeckCard', () => {
+  /** Agenda 1 is the plain predator or, at random, the new predator; agenda 2 stays. */
+  const def = makeDefinition({
+    agendaDeck: [cardCode('plain_predator'), cardCode('second_agenda')],
+    setup: [
+      {
+        kind: 'oneAtRandom',
+        options: [
+          [{ kind: 'setAside', codes: [cardCode('masked_hunter')] }],
+          [
+            {
+              kind: 'replaceDeckCard',
+              code: cardCode('plain_predator'),
+              with: cardCode('new_predator'),
+            },
+            { kind: 'setAside', codes: [cardCode('charnel_lord')] },
+          ],
+        ],
+      },
+    ],
+  });
+
+  it.each([
+    { seed: 1, agenda: 'new_predator#1', setAside: 'charnel_lord#1' },
+    { seed: 3, agenda: 'plain_predator#1', setAside: 'masked_hunter#1' },
+  ])(
+    'starts the agenda deck with $agenda and sets aside $setAside, seed $seed',
+    ({ seed, agenda, setAside }) => {
+      const command = scenario.compileSetup(
+        { cards: investigatorCards, scenario: def },
+        makeSetupOptions({ seed }),
+      );
+
+      expect(command.cards.map((card) => [card.id, card.zone.kind])).toEqual([
+        [agenda, 'agendaDeck'],
+        ['second_agenda#1', 'agendaDeck'],
+        [setAside, 'setAside'],
+      ]);
+    },
+  );
+
+  it('rejects replacing an agenda the decks do not hold', () => {
+    const missing = makeDefinition({
+      agendaDeck: [cardCode('second_agenda')],
+      setup: [
+        {
+          kind: 'replaceDeckCard',
+          code: cardCode('plain_predator'),
+          with: cardCode('new_predator'),
+        },
+      ],
+    });
+
+    expect(() =>
+      scenario.compileSetup({ cards: investigatorCards, scenario: missing }, makeSetupOptions()),
+    ).toThrow(CommandRejected);
+  });
+});
+
+describe('compileSetup shuffle keeping some cards', () => {
+  it('keeps the top 2 of the 4 shuffled cultists and takes the other 2 out of the game', () => {
+    const def = makeDefinition({
+      setup: [
+        {
+          kind: 'scenarioDeck',
+          deck: 'cultist',
+          codes: ['cultist_a', 'cultist_b', 'cultist_c', 'cultist_d'].map(cardCode),
+        },
+        { kind: 'shuffle', zone: { kind: 'scenarioDeck', deck: 'cultist' }, keep: 2 },
+      ],
+    });
+
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions({ seed: 1 }),
+    );
+
+    expect(command.cards.map((card) => card.zone.kind)).toEqual([
+      'scenarioDeck',
+      'scenarioDeck',
+      'outOfGame',
+      'outOfGame',
+    ]);
+  });
+});
+
 describe('compileSetup addChaosTokens', () => {
   it('adds the tokens to the bag the scenario starts with', () => {
     const def = makeDefinition({
@@ -1119,7 +1204,9 @@ describe('compileSetup investigatorsStartWith', () => {
       makeSetupOptions({ investigators: investigatorSeats(2) }),
     );
 
-    expect(command.investigators.map((investigator) => investigator.clues)).toEqual([1, 1]);
+    expect(command.investigators.map((investigator) => heldTokens(investigator, 'clue'))).toEqual([
+      1, 1,
+    ]);
   });
 });
 

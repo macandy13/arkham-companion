@@ -66,7 +66,7 @@ describe('AppRoutes', () => {
     { path: '/', bar: [], up: false },
     { path: '/settings', bar: ['Settings', 'For this device'], up: true },
     { path: '/new', bar: ['New game', 'A campaign or one scenario'], up: true },
-    { path: '/new?mode=quick', bar: ['Quick game', 'One scenario, no campaign log'], up: true },
+    { path: '/new?mode=quick', bar: ['One scenario', 'One scenario, no campaign log'], up: true },
   ])('names $path in the app bar', ({ path, bar, up }) => {
     renderAt(path);
     const appBar = screen.getByRole('banner');
@@ -88,6 +88,30 @@ describe('AppRoutes', () => {
     fireEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Back' }));
 
     expect(screen.getByRole('heading', { level: 1, name: above })).toBeTruthy();
+  });
+
+  it('returns from Settings and its Collection to the game board Settings was opened from', async () => {
+    const store = createAppStore(new IndexedDbStore('app-routes-return-test'));
+    const id = await store.getState().startScenario({
+      title: 'Friday night',
+      ctx: { cards: theGatheringCards, scenario: theGathering },
+      difficulty: 'easy',
+      seed: 3,
+      investigators: [],
+    });
+    renderAt(`/game/${id}`, store);
+    fireEvent.click(await screen.findByRole('button', { name: 'Menu' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Settings' }));
+    fireEvent.click(await screen.findByRole('link', { name: /Nothing ticked yet/ }));
+    const back = () =>
+      fireEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Back' }));
+
+    back();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy();
+    back();
+
+    await screen.findByRole('button', { name: 'Menu' });
+    expect(document.querySelector('#app > header')).toBeNull();
   });
 
   it("opens a place from the app bar's menu and closes the menu on the way", () => {

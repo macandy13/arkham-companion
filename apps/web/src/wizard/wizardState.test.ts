@@ -62,6 +62,8 @@ describe('offeredTargets', () => {
         'the-gathering',
         'the-midnight-masks',
         'the-devourer-below',
+        'return-to-the-gathering',
+        'return-to-the-midnight-masks',
         'spreading-flames',
         'smoke-and-mirrors',
         'queen-of-ash',
@@ -70,6 +72,27 @@ describe('offeredTargets', () => {
     {
       owned: ['rcore'],
       scenarios: ['the-gathering', 'the-midnight-masks', 'the-devourer-below'],
+    },
+    // The Return to box only plays with its Core Set, so its owners are offered the campaign too.
+    {
+      owned: ['rtnotz'],
+      scenarios: [
+        'the-gathering',
+        'the-midnight-masks',
+        'the-devourer-below',
+        'return-to-the-gathering',
+        'return-to-the-midnight-masks',
+      ],
+    },
+    {
+      owned: ['rcore', 'rtnotz'],
+      scenarios: [
+        'the-gathering',
+        'the-midnight-masks',
+        'the-devourer-below',
+        'return-to-the-gathering',
+        'return-to-the-midnight-masks',
+      ],
     },
     {
       owned: ['core_2026'],

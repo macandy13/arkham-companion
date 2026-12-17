@@ -41,6 +41,7 @@ import type { ScenarioDefinition } from './scenario';
 import { spawnZone } from './spawn';
 import type { ChaosToken, Difficulty, TokenKind } from './state';
 import { sameZone, scenarioDeck, type ScenarioDeck, type Zone } from './zone';
+import { withTokenDelta } from './tokens';
 
 /**
  * A location an `AddMapStep` puts into play, unrevealed unless `faceUp`, drawn in its `at` cell
@@ -130,6 +131,22 @@ export interface ScenarioDeckStep {
 export interface ShuffleStep {
   kind: 'shuffle';
   zone: Zone;
+  /**
+   * How many cards stay in `zone` after the shuffle, from the top; the rest leave the game unseen
+   * ("Shuffle the Cultist deck and remove 3 random cards from it, without looking at them").
+   */
+  keep?: number;
+}
+
+/**
+ * Puts `with` in place of the agenda or act `code` of the scenario's decks ("Construct the agenda
+ * deck using one of the two copies of Agenda 1a at random"), inside a `OneAtRandomStep` that picks
+ * the version. The replaced card stays out of the game.
+ */
+export interface ReplaceDeckCardStep {
+  kind: 'replaceDeckCard';
+  code: CardCode;
+  with: CardCode;
 }
 
 /**
@@ -251,6 +268,7 @@ type PlacingStep =
   | ShuffleIntoEncounterDeckStep
   | ScenarioDeckStep
   | ShuffleStep
+  | ReplaceDeckCardStep
   | DealBeneathStep
   | PlaceTokensStep
   | SpawnStep
@@ -387,8 +405,11 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     difficulty,
     seed: options.seed,
     investigators: options.investigators.map((seat, index) => ({
-      ...withTrauma(startingInvestigator(ctx, seat, index), log),
-      clues: draft.investigatorClues,
+      ...withTokenDelta(
+        withTrauma(startingInvestigator(ctx, seat, index), log),
+        'clue',
+        draft.investigatorClues,
+      ),
       ...(location === undefined ? {} : { locationId: location }),
     })),
     maps: draft.maps,
@@ -437,8 +458,11 @@ function withTrauma(
   if (!member) return investigator;
   return {
     ...investigator,
-    health: { ...investigator.health, damage: member.physicalTrauma },
-    sanity: { ...investigator.sanity, horror: member.mentalTrauma },
+    tokens: withTokenDelta(
+      withTokenDelta(investigator, 'damage', member.physicalTrauma),
+      'horror',
+      member.mentalTrauma,
+    ).tokens,
   };
 }
 
@@ -455,11 +479,9 @@ function startingInvestigator(
     code,
     name: card.name,
     seat,
-    health: { max: card.health, damage: 0 },
-    sanity: { max: card.sanity, horror: 0 },
-    clues: 0,
-    resources: STARTING_RESOURCES,
-    doomOnPlayerCards: 0,
+    health: card.health,
+    sanity: card.sanity,
+    tokens: { resource: STARTING_RESOURCES },
     skills: card.skills,
     ...(card.imageSrc === undefined ? {} : { imageSrc: card.imageSrc }),
     status: 'active',
@@ -527,6 +549,7 @@ export function storyReadsOfSetup(
       case 'shuffleIntoEncounterDeck':
       case 'scenarioDeck':
       case 'shuffle':
+      case 'replaceDeckCard':
       case 'dealBeneath':
       case 'placeTokens':
       case 'spawn':
@@ -673,6 +696,7 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'shuffleIntoEncounterDeck':
     case 'scenarioDeck':
     case 'shuffle':
+    case 'replaceDeckCard':
     case 'investigatorsStartWith':
     case 'addChaosTokens':
       return step;
@@ -697,7 +721,9 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         draft,
       );
     case 'shuffle':
-      return withShuffled(draft, step.zone, env.pick);
+      return withKept(withShuffled(draft, step.zone, env.pick), step.zone, step.keep);
+    case 'replaceDeckCard':
+      return withReplacedDeckCard(draft, step);
     case 'dealBeneath':
       return dealtBeneath(draft, step, env.pick);
     case 'buildEncounterDeck':
@@ -802,6 +828,43 @@ function withShuffled(draft: SetupDraft, zone: Zone, pick: (bound: number) => nu
     ...draft,
     cards: draft.cards.map((card) =>
       sameZone(card.zone, zone) ? (remaining.splice(pick(remaining.length), 1)[0] ?? card) : card,
+    ),
+  };
+}
+
+/** The draft with only the top `keep` cards left in `zone`, the others out of the game. */
+function withKept(draft: SetupDraft, zone: Zone, keep: number | undefined): SetupDraft {
+  if (keep === undefined) return draft;
+  let left = keep;
+  return {
+    ...draft,
+    cards: draft.cards.map((card) => {
+      if (!sameZone(card.zone, zone)) return card;
+      left -= 1;
+      return left >= 0 ? card : { ...card, zone: { kind: 'outOfGame' } };
+    }),
+  };
+}
+
+/** The draft with the agenda or act `step.code` swapped for `step.with`, in its place. */
+function withReplacedDeckCard(draft: SetupDraft, step: ReplaceDeckCardStep): SetupDraft {
+  const inDeck = (card: DraftCard) =>
+    card.code === step.code && (card.zone.kind === 'agendaDeck' || card.zone.kind === 'actDeck');
+  if (!draft.cards.some(inDeck))
+    throw new CommandRejected({ code: 'setupTargetNotFound', cardCode: step.code });
+  return {
+    ...draft,
+    cards: draft.cards.map((card) =>
+      inDeck(card)
+        ? {
+            ...card,
+            code: step.with,
+            id: newId(
+              step.with,
+              draft.cards.map((other) => other.code),
+            ),
+          }
+        : card,
     ),
   };
 }
@@ -940,6 +1003,8 @@ function stepCodes(step: PlacingStep): readonly CardCode[] {
     case 'scenarioDeck':
     case 'dealBeneath':
       return step.codes;
+    case 'replaceDeckCard':
+      return [step.with];
     default:
       return [];
   }

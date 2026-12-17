@@ -13,11 +13,23 @@ test("a new campaign's first step: Night of the Zealot's cover with its key art,
   await expect(page.getByRole('radio', { name: 'Brethren of Ash' })).toBeVisible();
 });
 
+test("a quick game's first step with Return to The Gathering after The Devourer Below", async ({
+  page,
+}) => {
+  await page.goto('/#/new?mode=quick');
+
+  const returnTo = page.getByRole('radio', { name: 'Return to The Gathering' });
+  await returnTo.click();
+
+  await expect(returnTo).toBeChecked();
+  await expect(returnTo).toBeInViewport();
+});
+
 test('the investigator picker with its filter menu open, a cycle picked by its name', async ({
   page,
 }) => {
   await page.goto('/#/new');
-  await page.getByRole('link', { name: 'Quick game' }).first().click();
+  await page.getByRole('link', { name: 'One scenario', exact: true }).first().click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
 
@@ -32,7 +44,7 @@ test('the detail sheet of an investigator, with the traits and abilities their c
   page,
 }) => {
   await page.goto('/#/new');
-  await page.getByRole('link', { name: 'Quick game' }).first().click();
+  await page.getByRole('link', { name: 'One scenario', exact: true }).first().click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
 
@@ -44,7 +56,7 @@ test('the detail sheet of an investigator, with the traits and abilities their c
 
 test('the summary of a quick game with two investigators', async ({ page }) => {
   await page.goto('/#/new');
-  await page.getByRole('link', { name: 'Quick game' }).first().click();
+  await page.getByRole('link', { name: 'One scenario', exact: true }).first().click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('radio', { name: 'Hard' }).check();
   await page.getByRole('button', { name: 'Next' }).click();

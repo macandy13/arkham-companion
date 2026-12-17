@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   atLocation,
   blankEnemy,
+  type CardStats,
+  type Command,
   decisionId,
   encounterDeck,
   encounterSetCode,
@@ -12,12 +14,10 @@ import {
   newGame,
   PlayTable,
   requireInvestigator,
-  threatAreaOf,
   resolveValue,
   skillValues,
+  threatAreaOf,
   withModifiedLimits,
-  type CardStats,
-  type Command,
 } from '@arkham/engine';
 import {
   answer,
@@ -27,6 +27,7 @@ import {
   runFrom,
   stateAfter,
   takeWounds,
+  tokensOf,
 } from '@arkham/engine/test/utils';
 import {
   DEVOURER_BELOW_RESOLUTIONS,
@@ -168,12 +169,31 @@ describe('The Devourer Below card abilities', () => {
         expect(entered.pending).toMatchObject([
           { skillTest: { skill: 'willpower', difficulty: 4 } },
         ]);
-        expect(requireInvestigator(state, alice)).toMatchObject({
-          health: { damage },
-          sanity: { horror },
-        });
+        expect(tokensOf(state, alice)).toMatchObject({ damage, horror });
       },
     );
+  });
+
+  describe('Arkham Woods investigated with another skill', () => {
+    const woods = instanceId('woods');
+
+    it.each([
+      { woodsName: 'Old House', code: '01152', skill: 'willpower' },
+      { woodsName: 'Cliffside', code: '01153', skill: 'agility' },
+      { woodsName: 'Tangled Thicket', code: '01154', skill: 'combat' },
+      { woodsName: 'Twisting Paths', code: '01151', skill: 'intellect' },
+    ])('tests alice’s $skill as she investigates the $woodsName', ({ code, skill }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(woods, cardOf(code), { revealed: true })
+          .withInvestigator(alice, { locationId: woods })
+          .withTurnOf(alice),
+      );
+
+      table.investigate(alice, { result: 'open' });
+
+      expect(table.board.decisions[0]?.test).toMatchObject({ skill, action: 'investigate' });
+    });
   });
 
   describe('Arkham Woods (Quiet Glade)', () => {
@@ -184,8 +204,9 @@ describe('The Devourer Below card abilities', () => {
         .withLocation(quietGlade, cardOf('01155'), { revealed: true })
         .withInvestigator(alice, {
           locationId: quietGlade,
-          health: { max: 9, damage },
-          sanity: { max: 9, horror },
+          health: 9,
+          sanity: 9,
+          tokens: { damage, horror },
         })
         .withTurnOf(alice);
     const useIt: Command = {
@@ -196,14 +217,14 @@ describe('The Devourer Below card abilities', () => {
     };
 
     it.each([
-      { optionId: 'damage', left: { health: { damage: 1 }, sanity: { horror: 2 } } },
-      { optionId: 'horror', left: { health: { damage: 2 }, sanity: { horror: 1 } } },
+      { optionId: 'damage', left: { damage: 1, horror: 2 } },
+      { optionId: 'horror', left: { damage: 2, horror: 1 } },
     ])('heals the 1 $optionId alice picks, once per turn', ({ optionId, left }) => {
       const { context, state: started } = aliceInTheGlade(2, 2).start();
 
       const state = stateAfter(context, started, useIt, answer(QUIET_GLADE_DECISION, optionId));
 
-      expect(requireInvestigator(state, alice)).toMatchObject(left);
+      expect(tokensOf(state, alice)).toMatchObject(left);
       expect(rejectionFrom(context, state, useIt)).toMatchObject({
         code: 'cardActionLimitReached',
       });
@@ -251,7 +272,7 @@ describe('The Devourer Below card abilities', () => {
       const state = stateAfter(context, drawn, answer(OFFER_OF_POWER_DECISION, optionId), ...taken);
 
       expect(state.cards[agenda]?.tokens.doom ?? 0).toBe(doom);
-      expect(requireInvestigator(state, alice).sanity.horror).toBe(horror);
+      expect(tokensOf(state, alice).horror).toBe(horror);
     });
   });
 
@@ -302,10 +323,7 @@ describe('The Devourer Below card abilities', () => {
 
       const state = stateAfter(context, failed, ...answers);
 
-      expect(requireInvestigator(state, alice)).toMatchObject({
-        health: { damage },
-        sanity: { horror },
-      });
+      expect(tokensOf(state, alice)).toMatchObject({ damage, horror });
       expect(state.pending).toEqual([]);
     });
 
@@ -358,7 +376,7 @@ describe('The Devourer Below card abilities', () => {
       const state = stateAfter(context, drawn, answer('test:yellow_sign', result), ...taken);
 
       expect(drawn.pending).toMatchObject([{ skillTest: { skill: 'willpower', difficulty: 4 } }]);
-      expect(requireInvestigator(state, alice).sanity.horror).toBe(horror);
+      expect(tokensOf(state, alice).horror).toBe(horror);
     });
   });
 
@@ -386,7 +404,7 @@ describe('The Devourer Below card abilities', () => {
         .withInvestigator(alice, {
           locationId: mainPath,
           skills: { willpower: 3, intellect: 3, combat: 3, agility: 3 },
-          sanity: { max: 5, horror: 0 },
+          sanity: 5,
         })
         .withCard(dreams, cardOf('01182'), threatAreaOf(alice))
         .start();
@@ -394,7 +412,7 @@ describe('The Devourer Below card abilities', () => {
       const investigator = requireInvestigator(state, alice);
 
       expect(skillValues(context, state, investigator).willpower).toBe(2);
-      expect(withModifiedLimits(context, state, investigator).sanity.max).toBe(4);
+      expect(withModifiedLimits(context, state, investigator).sanity).toBe(4);
     });
 
     it.each([
@@ -431,7 +449,7 @@ describe('The Devourer Below card abilities', () => {
     /** Alice with 1 clue on her turn, while Disrupting the Ritual is the act. */
     const aliceWithAClue = newGame()
       .withLocation(mainPath, cardOf('01149'), { revealed: true })
-      .withInvestigator(alice, { locationId: mainPath, clues: 1 })
+      .withInvestigator(alice, { locationId: mainPath, tokens: { clue: 1 } })
       .withAct(act, cardOf('01148'))
       .withTurnOf(alice);
     const disrupt: Command = {
@@ -459,7 +477,7 @@ describe('The Devourer Below card abilities', () => {
         const state = stateAfter(context, chosen, answer('test:disrupting_the_ritual', result));
 
         expect(chosen.pending).toMatchObject([{ skillTest: { skill, difficulty: 3 } }]);
-        expect(requireInvestigator(state, alice).clues).toBe(0);
+        expect(tokensOf(state, alice).clue).toBe(0);
         expect(state.cards[act]?.tokens.clue ?? 0).toBe(actClues);
       },
     );
@@ -467,7 +485,7 @@ describe('The Devourer Below card abilities', () => {
     it('advances by itself to R1 once a pass places the second clue a lone investigator needs', () => {
       const { context, state: started } = newGame()
         .withLocation(mainPath, cardOf('01149'), { revealed: true })
-        .withInvestigator(alice, { locationId: mainPath, clues: 1 })
+        .withInvestigator(alice, { locationId: mainPath, tokens: { clue: 1 } })
         .withCard(act, cardOf('01148'), { kind: 'actDeck' }, { faceUp: true, tokens: { clue: 1 } })
         .withTurnOf(alice)
         .start();
@@ -505,8 +523,8 @@ describe('The Devourer Below card abilities', () => {
       .withLocation(mainPath, cardOf('01149'), { revealed: true })
       .withInvestigator(alice, {
         locationId: mainPath,
-        health: { max: 8, damage: 0 },
-        sanity: { max: 8, horror: 0 },
+        health: 8,
+        sanity: 8,
       })
       .withCard(umordhoth, cardOf('01157'), atLocation(mainPath))
       .withTurnOf(alice);
@@ -523,10 +541,7 @@ describe('The Devourer Below card abilities', () => {
       );
 
       expect(taken.pending).toMatchObject([{ id: 'attackOfOpportunity:umordhoth' }]);
-      expect(requireInvestigator(attacked, alice)).toMatchObject({
-        health: { damage: 3 },
-        sanity: { horror: 3 },
-      });
+      expect(tokensOf(attacked, alice)).toMatchObject({ damage: 3, horror: 3 });
       expect(attacked.pending).toMatchObject([
         { id: LITA_SACRIFICE_DECISION, decider: { kind: 'investigator', investigatorId: alice } },
       ]);
@@ -573,9 +588,7 @@ describe('The Devourer Below card abilities', () => {
         takeWounds('goat_spawn', 'bob'),
       );
 
-      expect([alice, bob].map((id) => requireInvestigator(state, id).sanity.horror)).toEqual([
-        1, 1,
-      ]);
+      expect([alice, bob].map((id) => tokensOf(state, id).horror)).toEqual([1, 1]);
     });
   });
 
@@ -597,7 +610,7 @@ describe('The Devourer Below card abilities', () => {
       );
 
       expect(state.cards[deepOne]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
-      expect(requireInvestigator(state, alice).sanity.horror).toBe(1);
+      expect(tokensOf(state, alice).horror).toBe(1);
     });
   });
 

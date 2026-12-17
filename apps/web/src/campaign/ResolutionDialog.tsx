@@ -5,11 +5,13 @@ import type { PendingResolution } from '../state/appStore';
 import {
   findCampaignOfScenario,
   findScenario,
+  resolutionMark,
   resolutionNumber,
 } from '../scenarios/scenarioCatalog';
 import { ProposedChanges, confirmedCommands, useDescribeCommand } from './ProposedChanges';
 import './campaign_dialogs.css';
 import { ModalDialog } from '../screens/ModalDialog';
+import { ChoiceRows } from '../screens/ChoiceRows';
 
 /**
  * The end of a scenario in two steps (MC1.6c, design: docs/product.md "Campaign screen"). First
@@ -77,29 +79,23 @@ export function ResolutionDialog({
         }}
       >
         {step === 'pick' && (
-          <fieldset>
-            <legend>{t('resolution.pickResolution')}</legend>
-            {resolution.options.map((option) => (
-              <label key={outcomeKey(option.outcome)}>
-                <input
-                  type="radio"
-                  name="resolution-outcome"
-                  checked={campaign.sameOutcome(option.outcome, outcome)}
-                  onChange={() => {
-                    setOutcome(option.outcome);
-                    setPicks(new Map());
-                  }}
-                />
-                {outcomeName(t, option.outcome)}
-                {campaign.sameOutcome(option.outcome, resolution.reached) && (
-                  <>
-                    {/* A space, so the radio's name reads "No resolution from the game". */}{' '}
-                    <em>{t('decision.fromTheGame')}</em>
-                  </>
-                )}
-              </label>
-            ))}
-          </fieldset>
+          <ChoiceRows
+            legend={t('resolution.pickResolution')}
+            name="resolution-outcome"
+            rows={resolution.options.map(({ outcome: option }) => ({
+              key: outcomeKey(option),
+              label: outcomeName(t, option),
+              mark: outcomeMark(option),
+              fromTheGame: campaign.sameOutcome(option, resolution.reached),
+            }))}
+            picked={outcomeKey(outcome)}
+            onPick={(key) => {
+              const option = resolution.options.find((each) => outcomeKey(each.outcome) === key);
+              if (option === undefined) return;
+              setOutcome(option.outcome);
+              setPicks(new Map());
+            }}
+          />
         )}
         {step === 'changes' && (
           <ProposedChanges
@@ -144,6 +140,11 @@ function outcomeName(t: Translate, outcome: ScenarioOutcome): string {
   return outcome.kind === 'noResolution'
     ? t('resolution.none')
     : t('resolution.numbered', { n: resolutionNumber(outcome.id) });
+}
+
+/** The key column of `outcome`'s row, as the guide marks it: "R2", or a dash for no resolution. */
+function outcomeMark(outcome: ScenarioOutcome): string {
+  return outcome.kind === 'noResolution' ? '—' : resolutionMark(outcome.id);
 }
 
 /** Which part of the campaign guide the players read aloud for `outcome`. */

@@ -1,4 +1,3 @@
-import { assertNever } from '@arkham/util';
 import {
   adjustStat,
   dealDamageTo,
@@ -59,23 +58,16 @@ export function tokenTargetAt(client: Point): TokenTarget | undefined {
  * placed there (`placeTokens`), so doom counts towards the agenda and a resource on a story asset
  * is its own; damage on an enemy dealt to it (`dealDamageTo`), so it can defeat it; damage or
  * horror on an investigator taken by rule and a resource or clue on them gained (`adjustStat`,
- * `gainClues`); doom on them lands on their player cards (`doomOnPlayerCards`, which the game
+ * `gainClues`); doom on them lands on their player cards (their `doom` tokens, which the game
  * does not model card by card), where it counts towards the agenda.
  */
 export function dropFromPool(kind: TokenKind, target: TokenTarget): PlayerEffect {
   if ('investigator' in target) {
     switch (kind) {
-      case 'damage':
-      case 'horror':
-        return adjustStat(kind, 1, target.investigator);
-      case 'resource':
-        return adjustStat('resources', 1, target.investigator);
       case 'clue':
         return gainClues(1, target.investigator);
-      case 'doom':
-        return adjustStat('doomOnPlayerCards', 1, target.investigator);
       default:
-        return assertNever(kind);
+        return adjustStat(kind, 1, target.investigator);
     }
   }
   if ('enemy' in target) {

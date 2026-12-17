@@ -12,7 +12,7 @@ import { GAME_TOKEN_KINDS, heldTokens } from './GameToken';
 
 /**
  * How one kind of token steps on a card where the rules give it a command of its own (`TokenBubble`):
- * an enemy's damage is dealt (`DamageEnemy`, which defeats it at its health) and healed, not
+ * an enemy's damage is dealt (`dealDamageTo`, which defeats it at its health) and healed, not
  * placed, so its − and + say so (`lower`, `raise`) and take the step themselves (`onStep`).
  */
 export interface TokenStep {

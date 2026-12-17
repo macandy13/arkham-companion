@@ -175,13 +175,14 @@ function CampaignOver({
 
 /**
  * One investigator's column of the index card, with the fields of the printed log. Without a
- * `member` only the printed labels show, like a seat on the sheet no one has taken yet.
+ * `member` only the printed labels show, like a seat on the sheet no one has taken yet; such a
+ * seat is marked `data-seat="empty"`, so the phone, which stacks the columns, can leave it out.
  */
 function InvestigatorColumn({ member }: { readonly member?: CampaignInvestigator }) {
   const { t } = useTranslation();
   const unspentXp = member && member.xpEarned - member.xpSpent;
   return (
-    <li>
+    <li data-seat={member ? undefined : 'empty'}>
       <dl>
         <dt>{t('campaignLog.investigator')}</dt>
         <dd>

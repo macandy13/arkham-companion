@@ -33,7 +33,7 @@ import {
 } from '@arkham/scenarios';
 import { GameImportError } from '../storage/importError';
 import { IndexedDbStore, SeqConflictError } from '../storage/IndexedDbStore';
-import { createAppStore, noticeOf, type ImportedFile } from './appStore';
+import { createAppStore, type ImportedFile } from './appStore';
 import type { GameActions } from './gameActions';
 
 const started: Event = {
@@ -152,7 +152,7 @@ describe('appStore', () => {
       store.getState().actions.perform({
         type: 'AdjustInvestigator',
         investigatorId: investigator,
-        stat: 'horror',
+        token: 'horror',
         delta: alder.sanity,
       });
     const campaignStart = {
@@ -895,18 +895,18 @@ describe('appStore', () => {
         });
 
         it.each([
-          { stat: 'resources', delta: -2, expected: { resources: 3 } },
-          { stat: 'damage', delta: 1, expected: { damage: 1 } },
-          { stat: 'horror', delta: 2, expected: { horror: 2 } },
+          { token: 'resource', delta: -2, expected: { resources: 3 } },
+          { token: 'damage', delta: 1, expected: { damage: 1 } },
+          { token: 'horror', delta: 2, expected: { horror: 2 } },
         ] as const)(
-          'steps $stat by $delta (from 5 resources, no damage, no horror)',
-          async ({ stat, delta, expected }) => {
-            const store = await aldersTurn(`actions-adjust-${stat}-test`);
+          'steps $token by $delta (from 5 resources, no damage, no horror)',
+          async ({ token, delta, expected }) => {
+            const store = await aldersTurn(`actions-adjust-${token}-test`);
 
             await store.getState().actions.perform({
               type: 'AdjustInvestigator',
               investigatorId: investigatorId('alder'),
-              stat,
+              token,
               delta,
             });
 
@@ -926,18 +926,17 @@ describe('appStore', () => {
         });
 
         // Seed 3 puts Dissonant Voices on top of the encounter deck.
-        it('shows the encounter card a draw put in a threat area until the players dismiss it', async () => {
+        it('leaves out the encounter card the players resolved in its revelation dialog', async () => {
           const store = await aldersTurn('actions-drawn-cards-test');
           await store.getState().actions.perform(encounterDraw(investigatorId('alder')));
+
           await store.getState().actions.answer('resolve');
-          const open = store.getState().current;
-          const shown = open && noticeOf(open, 'drawnCards');
 
-          store.getState().dismissNotice('drawnCards');
-
-          expect(shown?.cards.map(({ card, place }) => [card.name, place.kind])).toEqual([
-            ['Dissonant Voices', 'threatArea'],
-          ]);
+          expect(
+            store.getState().current?.board?.investigator(investigatorId('alder')),
+          ).toMatchObject({
+            threatArea: ['Dissonant Voices'],
+          });
           expect(store.getState().current?.notices).toEqual([]);
         });
 
