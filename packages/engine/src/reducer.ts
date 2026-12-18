@@ -83,7 +83,11 @@ function applyInvestigatorLeft(
 
 function defeatOf(event: InvestigatorDefeated): Defeat {
   if (event.cause !== 'cardEffect') return { cause: event.cause };
-  return { cause: 'cardEffect', ...(event.trauma === undefined ? {} : { trauma: event.trauma }) };
+  return {
+    cause: 'cardEffect',
+    ...(event.trauma === undefined ? {} : { trauma: event.trauma }),
+    ...(event.killed === undefined ? {} : { killed: event.killed }),
+  };
 }
 
 function endTurn(state: GameState, investigatorId: Investigator['id']): GameState {

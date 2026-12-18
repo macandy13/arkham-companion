@@ -1063,6 +1063,123 @@ describe('compileSetup oneAtRandom', () => {
   });
 });
 
+describe('compileSetup replaceDeckCard', () => {
+  /** Agenda 1 is the plain predator or, at random, the new predator; agenda 2 stays. */
+  const def = makeDefinition({
+    agendaDeck: [cardCode('plain_predator'), cardCode('second_agenda')],
+    setup: [
+      {
+        kind: 'oneAtRandom',
+        options: [
+          [{ kind: 'setAside', codes: [cardCode('masked_hunter')] }],
+          [
+            {
+              kind: 'replaceDeckCard',
+              code: cardCode('plain_predator'),
+              with: cardCode('new_predator'),
+            },
+            { kind: 'setAside', codes: [cardCode('charnel_lord')] },
+          ],
+        ],
+      },
+    ],
+  });
+
+  it.each([
+    { seed: 1, agenda: 'new_predator#1', setAside: 'charnel_lord#1' },
+    { seed: 3, agenda: 'plain_predator#1', setAside: 'masked_hunter#1' },
+  ])(
+    'starts the agenda deck with $agenda and sets aside $setAside, seed $seed',
+    ({ seed, agenda, setAside }) => {
+      const command = scenario.compileSetup(
+        { cards: investigatorCards, scenario: def },
+        makeSetupOptions({ seed }),
+      );
+
+      expect(command.cards.map((card) => [card.id, card.zone.kind])).toEqual([
+        [agenda, 'agendaDeck'],
+        ['second_agenda#1', 'agendaDeck'],
+        [setAside, 'setAside'],
+      ]);
+    },
+  );
+
+  it('rejects replacing an agenda the decks do not hold', () => {
+    const missing = makeDefinition({
+      agendaDeck: [cardCode('second_agenda')],
+      setup: [
+        {
+          kind: 'replaceDeckCard',
+          code: cardCode('plain_predator'),
+          with: cardCode('new_predator'),
+        },
+      ],
+    });
+
+    expect(() =>
+      scenario.compileSetup({ cards: investigatorCards, scenario: missing }, makeSetupOptions()),
+    ).toThrow(CommandRejected);
+  });
+});
+
+describe('compileSetup attach', () => {
+  it('attaches the vault to the set-aside devourer', () => {
+    const def = makeDefinition({
+      setup: [
+        { kind: 'setAside', codes: [cardCode('devourer')] },
+        { kind: 'attach', code: cardCode('vault'), to: cardCode('devourer') },
+      ],
+    });
+
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    expect(command.cards.map((card) => [card.id, card.zone])).toEqual([
+      ['devourer#1', { kind: 'setAside' }],
+      ['vault#1', { kind: 'attachedTo', hostId: 'devourer#1' }],
+    ]);
+  });
+
+  it('rejects attaching to a card the setup has not placed', () => {
+    const def = makeDefinition({
+      setup: [{ kind: 'attach', code: cardCode('vault'), to: cardCode('devourer') }],
+    });
+
+    expect(() =>
+      scenario.compileSetup({ cards: investigatorCards, scenario: def }, makeSetupOptions()),
+    ).toThrow(CommandRejected);
+  });
+});
+
+describe('compileSetup shuffle keeping some cards', () => {
+  it('keeps the top 2 of the 4 shuffled cultists and takes the other 2 out of the game', () => {
+    const def = makeDefinition({
+      setup: [
+        {
+          kind: 'scenarioDeck',
+          deck: 'cultist',
+          codes: ['cultist_a', 'cultist_b', 'cultist_c', 'cultist_d'].map(cardCode),
+        },
+        { kind: 'shuffle', zone: { kind: 'scenarioDeck', deck: 'cultist' }, keep: 2 },
+      ],
+    });
+
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions({ seed: 1 }),
+    );
+
+    expect(command.cards.map((card) => card.zone.kind)).toEqual([
+      'scenarioDeck',
+      'scenarioDeck',
+      'outOfGame',
+      'outOfGame',
+    ]);
+  });
+});
+
 describe('compileSetup addChaosTokens', () => {
   it('adds the tokens to the bag the scenario starts with', () => {
     const def = makeDefinition({

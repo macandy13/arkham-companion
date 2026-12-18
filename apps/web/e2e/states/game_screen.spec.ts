@@ -7,6 +7,7 @@ import {
   graspingHandsDrawnExport,
   graveyardTestExport,
   tangledThicketRevealedExport,
+  corpseRiddenClearingRevealedExport,
   rolandSurroundedExport,
   rolandHurtExport,
   rolandThreatenedExport,
@@ -482,6 +483,20 @@ test('the Tangled Thicket revealed with its double slash, the other Arkham Woods
   const map = page.locator('#map');
 
   await expect(map.getByRole('img', { name: 'Connection symbol: double slash' })).toHaveCount(1);
+  await expect(map.getByRole('img', { name: 'Connection symbol: square' })).toHaveCount(3);
+});
+
+test('the Corpse-Ridden Clearing revealed with its comma, the other Arkham Woods still showing their square', async ({
+  page,
+}) => {
+  await resumeImportedGame(
+    page,
+    'The Corpse-Ridden Clearing revealed',
+    corpseRiddenClearingRevealedExport('The Corpse-Ridden Clearing revealed'),
+  );
+  const map = page.locator('#map');
+
+  await expect(map.getByRole('img', { name: 'Connection symbol: comma' })).toHaveCount(1);
   await expect(map.getByRole('img', { name: 'Connection symbol: square' })).toHaveCount(3);
 });
 

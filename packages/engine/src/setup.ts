@@ -131,6 +131,33 @@ export interface ScenarioDeckStep {
 export interface ShuffleStep {
   kind: 'shuffle';
   zone: Zone;
+  /**
+   * How many cards stay in `zone` after the shuffle, from the top; the rest leave the game unseen
+   * ("Shuffle the Cultist deck and remove 3 random cards from it, without looking at them").
+   */
+  keep?: number;
+}
+
+/**
+ * Puts `with` in place of the agenda or act `code` of the scenario's decks ("Construct the agenda
+ * deck using one of the two copies of Agenda 1a at random"), inside a `OneAtRandomStep` that picks
+ * the version. The replaced card stays out of the game.
+ */
+export interface ReplaceDeckCardStep {
+  kind: 'replaceDeckCard';
+  code: CardCode;
+  with: CardCode;
+}
+
+/**
+ * Attaches one copy of `code` to the card `to` already placed ("After setting the Umôrdhoth enemy
+ * aside, flip this card over and attach it to Umôrdhoth", Return to the Devourer Below). It is in
+ * play while its host is, so a card attached to a set-aside one comes into play with it.
+ */
+export interface AttachStep {
+  kind: 'attach';
+  code: CardCode;
+  to: CardCode;
 }
 
 /**
@@ -252,6 +279,8 @@ type PlacingStep =
   | ShuffleIntoEncounterDeckStep
   | ScenarioDeckStep
   | ShuffleStep
+  | ReplaceDeckCardStep
+  | AttachStep
   | DealBeneathStep
   | PlaceTokensStep
   | SpawnStep
@@ -532,6 +561,8 @@ export function storyReadsOfSetup(
       case 'shuffleIntoEncounterDeck':
       case 'scenarioDeck':
       case 'shuffle':
+      case 'replaceDeckCard':
+      case 'attach':
       case 'dealBeneath':
       case 'placeTokens':
       case 'spawn':
@@ -678,9 +709,12 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'shuffleIntoEncounterDeck':
     case 'scenarioDeck':
     case 'shuffle':
+    case 'replaceDeckCard':
     case 'investigatorsStartWith':
     case 'addChaosTokens':
       return step;
+    case 'attach':
+      return { ...step, to: picked(step.to) };
   }
 }
 
@@ -702,7 +736,14 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         draft,
       );
     case 'shuffle':
-      return withShuffled(draft, step.zone, env.pick);
+      return withKept(withShuffled(draft, step.zone, env.pick), step.zone, step.keep);
+    case 'replaceDeckCard':
+      return withReplacedDeckCard(draft, step);
+    case 'attach':
+      return withCard(draft, step.code, {
+        kind: 'attachedTo',
+        hostId: targetId(draft.cards, step.to),
+      });
     case 'dealBeneath':
       return dealtBeneath(draft, step, env.pick);
     case 'buildEncounterDeck':
@@ -807,6 +848,43 @@ function withShuffled(draft: SetupDraft, zone: Zone, pick: (bound: number) => nu
     ...draft,
     cards: draft.cards.map((card) =>
       sameZone(card.zone, zone) ? (remaining.splice(pick(remaining.length), 1)[0] ?? card) : card,
+    ),
+  };
+}
+
+/** The draft with only the top `keep` cards left in `zone`, the others out of the game. */
+function withKept(draft: SetupDraft, zone: Zone, keep: number | undefined): SetupDraft {
+  if (keep === undefined) return draft;
+  let left = keep;
+  return {
+    ...draft,
+    cards: draft.cards.map((card) => {
+      if (!sameZone(card.zone, zone)) return card;
+      left -= 1;
+      return left >= 0 ? card : { ...card, zone: { kind: 'outOfGame' } };
+    }),
+  };
+}
+
+/** The draft with the agenda or act `step.code` swapped for `step.with`, in its place. */
+function withReplacedDeckCard(draft: SetupDraft, step: ReplaceDeckCardStep): SetupDraft {
+  const inDeck = (card: DraftCard) =>
+    card.code === step.code && (card.zone.kind === 'agendaDeck' || card.zone.kind === 'actDeck');
+  if (!draft.cards.some(inDeck))
+    throw new CommandRejected({ code: 'setupTargetNotFound', cardCode: step.code });
+  return {
+    ...draft,
+    cards: draft.cards.map((card) =>
+      inDeck(card)
+        ? {
+            ...card,
+            code: step.with,
+            id: newId(
+              step.with,
+              draft.cards.map((other) => other.code),
+            ),
+          }
+        : card,
     ),
   };
 }
@@ -945,6 +1023,10 @@ function stepCodes(step: PlacingStep): readonly CardCode[] {
     case 'scenarioDeck':
     case 'dealBeneath':
       return step.codes;
+    case 'replaceDeckCard':
+      return [step.with];
+    case 'attach':
+      return [step.code];
     default:
       return [];
   }

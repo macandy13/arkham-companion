@@ -132,7 +132,9 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
     case 'buildEncounterDeck':
     case 'scenarioDeck':
     case 'shuffle':
+    case 'replaceDeckCard':
     case 'dealBeneath':
+    case 'attach':
       return [];
     default:
       return assertNever(step);

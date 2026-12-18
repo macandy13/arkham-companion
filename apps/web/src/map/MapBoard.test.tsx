@@ -1452,13 +1452,13 @@ describe('MapBoard', () => {
         'Ways to evade',
         'Engage · 1 action',
         'Deal 1 damage',
-        'Exhaust',
         'Evaded by alder',
         'Engages alder',
         'Defeat',
         'Discard rats',
         'Move rats to…',
         'Put a reminder on rats',
+        'Exhaust',
         'Attach a card',
       ]);
     });
@@ -1529,12 +1529,12 @@ describe('MapBoard', () => {
         'Ways to fight',
         'Ways to evade',
         'Deal 1 damage',
-        'Exhaust',
         'Ways to swap places',
         'Defeat',
         'Discard rats',
         'Move rats to…',
         'Put a reminder on rats',
+        'Exhaust',
         'Attach a card',
       ]);
     });
@@ -1749,8 +1749,8 @@ describe('MapBoard', () => {
           'Investigate · 1 action',
           'Ways to investigate',
           'Take a clue, no test',
-          'Put a reminder on study',
           'Remove study, moving what is there to…',
+          'Put a reminder on study',
           'Attach a card',
         ],
       },
@@ -1762,8 +1762,8 @@ describe('MapBoard', () => {
           'Move here · 1 action',
           'Ways to move here',
           'Reveal',
-          'Put a reminder on hallway',
           'Remove hallway, moving what is there to…',
+          'Put a reminder on hallway',
           'Attach a card',
         ],
       },
@@ -1773,8 +1773,8 @@ describe('MapBoard', () => {
           'Close',
           'No location',
           'Reveal',
-          'Put a reminder on attic',
           'Remove attic, moving what is there to…',
+          'Put a reminder on attic',
           'Attach a card',
         ],
       },
@@ -1919,7 +1919,7 @@ describe('MapBoard', () => {
       const moves = within(details('hallway')).getByRole('region', { name: 'Actions' });
       const move = within(moves).getByRole('button', { name: 'Move here · 1 action' });
       fireEvent.click(within(moves).getByRole('button', { name: 'Ways to move here' }));
-      const ways = within(moves).getByRole('list', { name: 'Ways to move here' });
+      const ways = within(details('hallway')).getByRole('list', { name: 'Ways to move here' });
 
       expect(move.dataset['cost']).toBe('action');
       expect(
@@ -1945,7 +1945,7 @@ describe('MapBoard', () => {
       const moves = within(details('hallway')).getByRole('region', { name: 'Actions' });
       const move = within(moves).getByRole('button', { name: 'Move here · 2 actions' });
       fireEvent.click(within(moves).getByRole('button', { name: 'Ways to move here' }));
-      const ways = within(moves).getByRole('list', { name: 'Ways to move here' });
+      const ways = within(details('hallway')).getByRole('list', { name: 'Ways to move here' });
 
       expect(move.dataset['actions']).toBe('2');
       expect(
@@ -2072,8 +2072,8 @@ describe('MapBoard', () => {
         'Close',
         'study · attic',
         'Reveal',
-        'Put a reminder on hallway',
         'Remove hallway, moving what is there to…',
+        'Put a reminder on hallway',
         'Attach a card',
       ]);
     });
