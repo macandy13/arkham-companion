@@ -1058,7 +1058,6 @@ export const appTexts = {
   settings: {
     title: 'Settings',
     collection: 'Collection',
-    collectionTitle: 'Your collection',
     collectionNote: 'New games offer only what you own.',
     nothingOwned: 'Nothing ticked yet',
     campaignsOwned_one: '{{owned}} of {{count}} campaign',
