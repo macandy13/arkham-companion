@@ -862,6 +862,78 @@ describe('advancing the act by spending clues', () => {
   });
 });
 
+describe('advancing an act whose clues only the investigators in the guest hall may spend', () => {
+  const firstAct = instanceId('first_act');
+  const guestHall = instanceId('guest_hall');
+  /**
+   * The first act advances for 3 clues that only the investigators in the guest hall spend
+   * (Mysterious Gateway's objective); alice is there with `aliceClues` clues and bob in the hall
+   * with 4, on alice's turn.
+   */
+  const guestHallActWith = (aliceClues: number) =>
+    newGame()
+      .withLocation(guestHall, blankLocation('guest_hall'), { revealed: true })
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withAct(
+        firstAct,
+        blankAct('first_act', {
+          advance: { kind: 'spendClues', clues: fixed(3), location: cardCode('guest_hall') },
+        }),
+      )
+      .withAct(instanceId('second_act'), blankAct('second_act'))
+      .withInvestigator(alice, { locationId: guestHall, tokens: { clue: aliceClues } })
+      .withInvestigator(bob, { locationId: hall, tokens: { clue: 4 } })
+      .withTurnOf(alice);
+
+  it('shows only alice’s 2 clues in the guest hall against its 3, not bob’s 4 in the hall', () => {
+    const table = PlayTable.start(guestHallActWith(2));
+
+    expect(table.board.act?.advance).toEqual({ kind: 'spendClues', held: 2, threshold: 3 });
+  });
+
+  it('refuses it while alice holds 2 of the 3 clues, though bob holds 4 in the hall', () => {
+    const table = PlayTable.start(guestHallActWith(2));
+
+    expect(rejectionFrom(table.ctx, table.state, useCardAction(alice, firstAct))).toEqual({
+      code: 'cardActionCostUnpaid',
+      cardId: firstAct,
+      action: 0,
+      investigatorId: alice,
+    });
+  });
+
+  it('advances it with alice’s 3 clues, bob keeping his 4', () => {
+    const table = PlayTable.start(guestHallActWith(3));
+
+    table.play(useCardAction(alice, firstAct));
+
+    expect(table.board.act?.name).toBe('second_act');
+    expect(table.board.perInvestigator('clues')).toEqual({ alice: 0, bob: 4 });
+  });
+
+  it('refuses bob paying from the hall', () => {
+    const table = PlayTable.start(guestHallActWith(3));
+    const bobPays: UseCardAction = {
+      ...useCardAction(alice, firstAct),
+      spend: [{ investigatorId: bob, amount: 3 }],
+    };
+
+    expect(rejectionFrom(table.ctx, table.state, bobPays)).toEqual({
+      code: 'investigatorNotAtLocation',
+      investigatorId: bob,
+      locationId: guestHall,
+    });
+  });
+
+  it('offers only alice in the guest hall as a payer', () => {
+    const table = PlayTable.start(guestHallActWith(3));
+
+    expect(table.board.cluePayers(alice, 3, firstAct)).toEqual([
+      { id: alice, name: 'alice', clues: 3, pays: 3 },
+    ]);
+  });
+});
+
 describe('advancing the act by spending clues at the end of the round', () => {
   const firstAct = instanceId('first_act');
   const spendAtRoundEnd = decisionId('spend_at_round_end');

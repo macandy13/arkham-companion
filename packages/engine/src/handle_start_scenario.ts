@@ -1,24 +1,25 @@
 import { cardStats, type EngineContext } from './cards';
 import type { StartScenario, StartingCard, StartingInvestigator } from './commands';
 import { readyEnemyEngagements } from './engagement';
-import type { DeckShuffled, Event, ScenarioStarted } from './events';
+import type { DecisionRequested, DeckShuffled, Event, ScenarioStarted } from './events';
 import { validateConnections, validateLayout } from './board';
-import { instanceId, type InstanceId, type MapId } from './ids';
+import { decisionId, instanceId, type InstanceId, type MapId } from './ids';
 import { requireCard } from './lookup';
 import { createMap, type GameMap, type MapSpec } from './map';
 import { validateZone, type ZoneRefs } from './placement';
 import { apply, replay } from './reducer';
 import { CommandRejected } from './rejection';
 import { shuffle } from './rng';
-import type { CardInstance, GameState, TokenKind } from './state';
+import type { CardInstance, Decision, GameState, TokenKind } from './state';
 import { BASE_ACTIONS_PER_TURN } from './turns';
 import { zoneKey, type Zone } from './zone';
 
 /**
  * `StartScenario`: validates the compiled setup (card codes, zones,
  * connections, starting locations) and returns `ScenarioStarted`, the
- * encounter deck's shuffle and the engagements of enemies that start at an
- * investigator's location.
+ * encounter deck's shuffle, the engagements of enemies that start at an
+ * investigator's location and a decision per setup instruction the players carry out themselves
+ * (`setupByHandDecision`).
  */
 export function handleStartScenario(
   ctx: EngineContext,
@@ -64,7 +65,27 @@ export function handleStartScenario(
     (cmd.shuffleEncounterDeck ?? true)
       ? [started, ...encounterDeckShuffle(apply(state, started))]
       : [started];
-  return [...shuffled, ...readyEnemyEngagements(ctx, replay(shuffled, state))];
+  const byHand = (cmd.byHand ?? []).map((textKey): DecisionRequested => ({
+    type: 'DecisionRequested',
+    decision: setupByHandDecision(textKey),
+  }));
+  return [...shuffled, ...readyEnemyEngagements(ctx, replay(shuffled, state)), ...byHand];
+}
+
+/**
+ * The players' setup instruction `textKey` (`ByHandStep`) as a question they answer once they
+ * have carried it out ("Done at the table"), as the game can't do it for them: shown as the game
+ * starts, it reminds them while the opening hands are still in front of them. The answer changes
+ * nothing in the game.
+ */
+function setupByHandDecision(textKey: string): Decision {
+  return {
+    id: decisionId(`setupByHand:${textKey}`),
+    kind: 'confirm',
+    prompt: textKey,
+    decider: { kind: 'group' },
+    options: [{ id: 'done', label: 'decision.setupByHandDone', commands: [] }],
+  };
 }
 
 /** The investigators' IDs; rejects a duplicate. */

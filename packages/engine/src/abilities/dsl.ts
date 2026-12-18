@@ -3,12 +3,10 @@ import type {
   Advance,
   ChangeChaosBag,
   CommandSource,
-  DamageEnemy,
   DefeatEnemy,
   DisengageEnemy,
   EndScenario,
   ExhaustCard,
-  HealEnemy,
   MoveCard,
   ReadyCard,
   RevealLocation,
@@ -75,6 +73,7 @@ import type {
   DifficultyChange,
   EachEnemyFilter,
   EachInPlayRef,
+  EachInvestigatorRef,
   EndingPhase,
   LocationFilter,
   PickedRef,
@@ -110,6 +109,24 @@ export function limited(ability: Ability, limit: UsageLimit | undefined): Abilit
  */
 export function whenRevealed(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'revealed' }, effects };
+}
+
+/**
+ * A forced ability "when [this card] enters play", also heard by the cards attached to it, which
+ * enter play with it: Vault of Earthly Demise's "When Umôrdhoth enters play", on the card attached
+ * to the set-aside Umôrdhoth.
+ */
+export function whenEntersPlay(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'enteredPlay' }, effects };
+}
+
+/**
+ * "… for each act remaining in the act deck": `effects` once for each card `of` names, counted as
+ * the ability resolves (`AbilityRepeat`), written
+ * `forEachCard(eachInZone({ kind: 'actDeck' }), placeResourcesOnSelf(1))`.
+ */
+export function forEachCard(of: RepeatedRef, ...effects: AbilityEffect[]): AbilityEffect {
+  return { type: 'Repeat', repeatCount: { kind: 'count', of }, commands: effects };
 }
 
 /**
@@ -218,6 +235,16 @@ export function afterDiscoveringClues(...effects: AbilityEffect[]): Ability {
 /** A forced ability "at the end of the round", written `atEndOfRound(discardSelf())`. */
 export function atEndOfRound(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'roundEnds' }, effects };
+}
+
+/**
+ * "After a [[Monster]] enemy is defeated at [this card]'s location" (Billy Cooper): the `defeated`
+ * window heard by the cards at the location the enemy was defeated at (`here`), for an enemy
+ * `filter` matches, written `afterEnemyDefeatedHere({ trait: trait('Monster') }, move(self(),
+ * victoryDisplay))`.
+ */
+export function afterEnemyDefeatedHere(filter: CardFilter, ...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'defeated', of: 'here', filter }, effects };
 }
 
 /**
@@ -479,6 +506,22 @@ type PickedCard = Extract<RelativeCard, { ref: 'pick' }>;
 const NEAREST = { measure: { kind: 'distance' }, extreme: 'fewest' } as const;
 
 /**
+ * "Toward Rivertown or Main Path" on an enemy: of the locations in play `filter` matches, the one
+ * nearest to the card with the ability (`PickMeasure` `distance` from `self`), the lead
+ * investigator picking between equally near ones; none when none is in play, so a move toward it
+ * is left out. Written `moveEnemyTowards(self(), nearestToIt({ name: ['Rivertown', 'Main Path']
+ * }), { forced: true })` (Corpse-Taker).
+ */
+export function nearestToIt(filter: CardFilter): PickedCard {
+  return {
+    ref: 'pick',
+    among: eachInPlay({ ...filter, typeCode: 'location' }),
+    best: { measure: { kind: 'distance', from: 'self' }, extreme: 'fewest' },
+    chooser: 'lead',
+  };
+}
+
+/**
  * "The location with the most clues and without a copy of [this card] attached": the lead
  * investigator picks among those with as many (`Selector`).
  */
@@ -564,14 +607,26 @@ export function takeDamage(
 /**
  * "Place N of your clues on your location" (False Lead), or `'all'` of them: a `MoveTokens` from
  * the investigator to the location they are at, as many as they have; none without a location.
+ * With `on`, onto that card instead: "place 1 of your clues on its location" is
+ * `placeYourClues(1, you(), thisLocation())` (Disciple of the Devourer).
  */
 export function placeYourClues(amount: number | 'all', who: InvestigatorId): MoveTokens;
-export function placeYourClues(amount: number | 'all', who?: RelativeInvestigator): AbilityEffect;
+export function placeYourClues(
+  amount: number | 'all',
+  who?: RelativeInvestigator,
+  on?: RelativeCard,
+): AbilityEffect;
 export function placeYourClues(
   amount: number | 'all',
   who: InvestigatorId | RelativeInvestigator = { ref: 'windowInvestigator' },
+  on?: RelativeCard,
 ): TokenMove {
-  return tokenMove('clue', amount, { investigator: who }, { locationOf: who });
+  return tokenMove(
+    'clue',
+    amount,
+    { investigator: who },
+    on === undefined ? { locationOf: who } : { card: on },
+  );
 }
 
 /**
@@ -638,13 +693,19 @@ export function direct<W extends TakeDamageAndHorror | WoundEffect>(wound: W): W
   return { ...wound, direct: true };
 }
 
-/** "Heal N damage" or "heal N horror" (St. Mary's Hospital, Arkham Asylum): as much as there is. */
+/**
+ * "Heal N damage" or "heal N horror" (St. Mary's Hospital, Arkham Asylum): up to `amount` of the
+ * investigator's wounds back to the pool (`MoveTokens`), as much as there is (an ID gives a plain
+ * command).
+ */
+export function heal(stat: WoundKind, amount: number, who: InvestigatorId): MoveTokens;
+export function heal(stat: WoundKind, amount: number, who?: RelativeInvestigator): AbilityEffect;
 export function heal(
   stat: WoundKind,
   amount: number,
-  who: RelativeInvestigator = { ref: 'windowInvestigator' },
-): AbilityEffect {
-  return { type: 'HealInvestigator', investigatorId: who, stat, amount };
+  who: InvestigatorId | RelativeInvestigator = { ref: 'windowInvestigator' },
+): TokenMove {
+  return tokenMove(stat, amount, { investigator: who }, 'pool');
 }
 
 /** "Draw the top card of the Cultist deck" (Uncovering the Conspiracy). */
@@ -991,10 +1052,11 @@ export function loseResources(
 /**
  * "Each investigator [at a location]" (`eachInvestigator`), which repeats the effect for each, in
  * player order: `takeHorror(1, eachInvestigator({ at: itsLocation() }))`; with `notAt`, each one
- * elsewhere.
+ * elsewhere; with `holding`, each one with that many tokens: `takeHorror(2, eachInvestigator({
+ * holding: { token: 'clue', min: 2 } }))` (Masked Horrors).
  */
 export function eachInvestigator(
-  filter: { at?: RelativeCard; notAt?: RelativeCard } = {},
+  filter: Pick<EachInvestigatorRef, 'at' | 'notAt' | 'holding'> = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };
 }
@@ -1121,6 +1183,11 @@ function tokenMove(
 ): TokenMove {
   // One literal for both shapes; each factory's overloads give the caller its precise type.
   return { type: 'MoveTokens', token, amount, from, to } as TokenMove;
+}
+
+/** "Place N resources on this card": resources from the token pool on the card with the ability. */
+export function placeResourcesOnSelf(amount: number): AbilityEffect {
+  return tokenMove('resource', amount, 'pool', { card: { ref: 'self' } });
 }
 
 /** "Place N doom on the current agenda": doom from the token pool (`MoveTokens`). */
@@ -1291,7 +1358,7 @@ export function placeCluesOn(
 
 /** Heals up to `amount` damage from the enemy that has the ability ("heal 2 damage from it"). */
 export function healSelf(amount: number): AbilityEffect {
-  return { type: 'HealEnemy', enemyId: { ref: 'self' }, amount };
+  return healEnemy({ ref: 'self' }, amount);
 }
 
 /** Readies the enemy that has the ability ("ready Umôrdhoth"). */
@@ -1300,27 +1367,22 @@ export function readySelf(): AbilityEffect {
 }
 
 /**
- * "Deal 1 damage to it / to each [[Monster]] enemy" (`DamageEnemy`): an enemy
- * the damage brings to its health is defeated in the same step, so its
- * `defeated` abilities fire. Written `dealDamageTo(eachEnemy({ trait: trait('Monster') }), 1)`.
+ * "Deal 1 damage to it / to each [[Monster]] enemy": damage from the pool (`MoveTokens`). An enemy
+ * the damage brings to its health is defeated in the same step, so its `defeated` abilities fire,
+ * and one a card keeps from being damaged takes none. Written
+ * `dealDamageTo(eachEnemy({ trait: trait('Monster') }), 1)`.
  */
-export function dealDamageTo(enemy: InstanceId, amount: TokenAmount): DamageEnemy;
+export function dealDamageTo(enemy: InstanceId, amount: TokenAmount): MoveTokens;
 export function dealDamageTo(enemy: RelativeCard, amount: TokenAmount): AbilityEffect;
-export function dealDamageTo(
-  enemy: InstanceId | RelativeCard,
-  amount: TokenAmount,
-): DamageEnemy & AbilityEffect {
-  return { type: 'DamageEnemy', enemyId: enemy, amount } as DamageEnemy & AbilityEffect;
+export function dealDamageTo(enemy: InstanceId | RelativeCard, amount: TokenAmount): TokenMove {
+  return tokenMove('damage', amount, 'pool', { card: enemy });
 }
 
-/** "Heal N damage from it" (`HealEnemy`): as much as it has. */
-export function healEnemy(enemy: InstanceId, amount: number): HealEnemy;
+/** "Heal N damage from it": up to `amount` of its damage back to the pool (`MoveTokens`). */
+export function healEnemy(enemy: InstanceId, amount: number): MoveTokens;
 export function healEnemy(enemy: RelativeCard, amount: number): AbilityEffect;
-export function healEnemy(
-  enemy: InstanceId | RelativeCard,
-  amount: number,
-): HealEnemy & AbilityEffect {
-  return { type: 'HealEnemy', enemyId: enemy, amount } as HealEnemy & AbilityEffect;
+export function healEnemy(enemy: InstanceId | RelativeCard, amount: number): TokenMove {
+  return tokenMove('damage', amount, { card: enemy }, 'pool');
 }
 
 /** "Ready it" (`ReadyCard`), an enemy or an asset; a card that is ready already stays as it is. */
@@ -1536,6 +1598,29 @@ export function duringAgenda(agendas: readonly CardCode[], ability: Ability): Ab
 }
 
 /**
+ * "If …, …": `ability` fires only while `condition` holds, for a condition the other wrappers
+ * don't name (`ifValue`, `duringAgenda`), written `ifCondition(not(atStage('agenda', [1])), …)`.
+ * Like them it replaces a condition `ability` already has.
+ */
+export function ifCondition(condition: AbilityCondition, ability: Ability): Ability {
+  return { ...ability, condition };
+}
+
+/** "Not …": holds while `condition` does not. */
+export function not(condition: AbilityCondition): AbilityCondition {
+  return { kind: 'not', condition };
+}
+
+/**
+ * "If the current agenda is agenda 1": the current act or agenda (`deck`) is at one of `stages`,
+ * whichever version of the stage it is; `not(atStage('agenda', [1]))` for "is not agenda 1"
+ * (Disciple of the Devourer), for `ifCondition` or a choice option's `when`.
+ */
+export function atStage(deck: 'act' | 'agenda', stages: readonly number[]): AbilityCondition {
+  return { kind: 'currentStage', deck, stages };
+}
+
+/**
  * "… during the enemy phase": `ability` fires only while the game is in `phase`, written
  * `duringPhase('enemy', afterAttacking(discardAsset()))` (Hellhound). Like the other condition
  * wrappers it replaces a condition `ability` already has, so they don't nest.
@@ -1723,6 +1808,16 @@ export function defeatEachInvestigator({ trauma }: { trauma?: TraumaKind } = {})
     investigatorId: { ref: 'eachInvestigator' },
     ...(trauma === undefined ? {} : { trauma }),
   };
+}
+
+/**
+ * "… is killed" (Umôrdhoth's Hunger), of `who`: defeated now, and killed in the campaign by the
+ * resolution (`DefeatInvestigator.killed`).
+ */
+export function killInvestigator(
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'DefeatInvestigator', investigatorId: who, killed: true };
 }
 
 /** "Each investigator immediately resigns" (Emergent Evils' reverse side), in any phase. */

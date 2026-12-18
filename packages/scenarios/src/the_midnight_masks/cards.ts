@@ -36,6 +36,7 @@ import {
   onlyCopy,
   placeDoomOn,
   placeDoomOnSelf,
+  whenEntersPlay,
   resolutionId,
   searchAndDraw,
   searchDeck,
@@ -140,7 +141,6 @@ const cultist = ['Humanoid', 'Cultist'];
  *
  * - agenda 1 turning into The Masked Hunter
  * - Your House's hold on the Ghoul Priest and Easttown's cost reduction
- * - Acolyte's doom as it enters play during the game (setup places it)
  * - Hunting Nightgaunt's constant ability
  * - the players' pick among several Cultist enemies for Mysterious Chanting's
  *   search: the engine draws the first match (#346)
@@ -473,6 +473,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     horror: 0,
     quantity: 3,
     keywords: [spawn('Any empty location')],
+    abilities: [whenEntersPlay(placeDoomOnSelf(1))],
   }),
   build.enemy({
     code: '01170',

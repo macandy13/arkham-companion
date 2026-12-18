@@ -16,7 +16,7 @@
  *
  * What the engine leaves to the players is done by hand, as at the table:
  * agenda 1's reverse side putting
- * The Masked Hunter into play, an Acolyte's doom as it enters play, Locked
+ * The Masked Hunter into play, Locked
  * Door, and the 4 cards Daisy discards from her hand for Herman Collins'
  * parley. The engine counts off each action, so each turn takes at most 3.
  */
@@ -27,7 +27,6 @@ import {
   campaign,
   campaignId,
   cardDbWith,
-  enemyMatching,
   instanceId,
   investigatorId,
   PlayTable,
@@ -36,9 +35,7 @@ import {
   zoneKey,
   type CampaignCommand,
   type CampaignLog,
-  type CardRef,
   type ScenarioContext,
-  placeDoomOn,
 } from '@arkham/engine';
 import { answer } from '@arkham/engine/test/utils';
 import {
@@ -156,12 +153,6 @@ describe('The Midnight Masks end to end: Roland and Daisy, seed 40', () => {
     ]);
     expect(table.board.namesIn({ kind: 'encounterDeck' })).toContain('Ghoul Priest');
 
-    /** An Acolyte entering play during the game places 1 doom on itself; the players do it. */
-    const acolyteDoomAt = (location: CardRef) =>
-      table.play(
-        placeDoomOn(table.board.enemyId(enemyMatching(byName('Acolyte'), { at: location })), 1),
-      );
-
     // Round 1 – the first round has no mythos phase. Both take a clue in Your
     // House and one in Rivertown.
     expect(table.nextPhase()).toEqual({ round: 1, phase: 'investigation' });
@@ -213,6 +204,7 @@ describe('The Midnight Masks end to end: Roland and Daisy, seed 40', () => {
     expect(table.board.decisions).toEqual([
       {
         prompt: 'scenario.theMidnightMasks.huntingShadow.prompt',
+        about: 'Hunting Shadow',
         kind: 'chooseOption',
         card: expect.objectContaining({ name: 'Hunting Shadow' }),
         for: daisy,
@@ -423,7 +415,6 @@ describe('The Midnight Masks end to end: Roland and Daisy, seed 40', () => {
     // clues, Downtown.
     expect(table.nextPhase()).toEqual({ round: 5, phase: 'mythos', step: 'drawEncounterCard' });
     table.answer(byName('Acolyte'), "St. Mary's Hospital");
-    acolyteDoomAt(byName("St. Mary's Hospital"));
     expect(table.nextPhase()).toEqual({ round: 5, phase: 'mythos', step: 'drawEncounterCard' });
     table.resolveRevelation(byName('Locked Door'));
     // Downtown can't be investigated while the door is attached.

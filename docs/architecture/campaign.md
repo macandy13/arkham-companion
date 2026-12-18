@@ -58,7 +58,7 @@ Steps name their target (`each`, `lead`, `notResigned`, `resigned`) instead of i
 - 1 physical for damage,
 - 1 mental for horror,
 - a `choice` between them for both at once (`damageAndHorror`),
-- and what a card effect names (`Investigator.defeat`, e.g. `defeatEachInvestigator({ trauma: 'physical' })`).
+- and what a card effect names (`Investigator.defeat`, e.g. `defeatEachInvestigator({ trauma: 'physical' })`); a card effect that kills (`killInvestigator`, `Defeat.killed`) proposes `MarkKilled` instead of trauma.
 
 An investigator the proposal kills, drives insane, or gives trauma up to their health or sanity on the log gets no change after that one, since the campaign rejects commands for them.
 

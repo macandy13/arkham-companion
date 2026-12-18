@@ -1,6 +1,7 @@
-import { useId, useState } from 'react';
+import { useId, useState, type MouseEvent } from 'react';
 import { ActionButton, type ActionIcon } from './ActionRow';
-import { useDismiss } from './useDismiss';
+import { PaperBubble } from './PaperBubble';
+import './menu_bubble.css';
 
 /** One way to take an action: a line of a `SplitAction`'s menu, or the tap of its pill. */
 export interface ActionWay {
@@ -19,8 +20,11 @@ export interface ActionWay {
  * menu of every way, `primary` first, then the other `ways` (without an action, by card effect
  * for each investigator). Without a `primary`, as outside an investigator's turn, the pill
  * itself opens the menu. One pill per action instead of a button per way keeps the row short:
- * the other ways are rare, but must stay one step away. The menu closes on a pick, Escape (which
- * then does not close the window around it) or a press elsewhere.
+ * the other ways are rare, but must stay one step away. The menu is a sheet of paper floating
+ * from the pressed control (`PaperBubble`, MI.9), titled with what it does and pointing at it,
+ * under it where it fits: over the page rather than in it, so a window's scrolling page can't cut
+ * it off, and scrolling inside when long. It closes on a pick, Escape (which then does not close
+ * the window around it) or a press elsewhere.
  */
 export function SplitAction({
   icon,
@@ -38,9 +42,10 @@ export function SplitAction({
   ways: readonly ActionWay[];
   disabled: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  // The control that opened the menu, which it floats from; none while it is closed.
+  const [anchor, setAnchor] = useState<HTMLButtonElement>();
+  const close = () => setAnchor(undefined);
   const menuId = useId();
-  const { ref, onKeyDown } = useDismiss<HTMLDivElement>(open, () => setOpen(false));
 
   if (primary !== undefined && ways.length === 0)
     return (
@@ -56,12 +61,13 @@ export function SplitAction({
   const all = primary === undefined ? ways : [primary, ...ways];
   if (all.length === 0) return null;
   const toggle = {
-    'aria-expanded': open,
+    'aria-expanded': anchor !== undefined,
     'aria-controls': menuId,
-    onClick: () => setOpen(!open),
+    onClick: (event: MouseEvent<HTMLButtonElement>) =>
+      setAnchor(anchor === undefined ? event.currentTarget : undefined),
   };
   return (
-    <div ref={ref} data-split onKeyDown={onKeyDown}>
+    <div data-split>
       {primary === undefined ? (
         <button
           type="button"
@@ -91,23 +97,25 @@ export function SplitAction({
           />
         </>
       )}
-      {open && (
-        <ul id={menuId} aria-label={waysName}>
-          {all.map((way) => (
-            <li key={way.key}>
-              <button
-                type="button"
-                disabled={disabled}
-                onClick={() => {
-                  setOpen(false);
-                  way.onPick();
-                }}
-              >
-                {way.name}
-              </button>
-            </li>
-          ))}
-        </ul>
+      {anchor !== undefined && (
+        <PaperBubble anchor={anchor} title={waysName} kind="menu" side="below" onClose={close}>
+          <ul id={menuId} aria-label={waysName}>
+            {all.map((way) => (
+              <li key={way.key}>
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => {
+                    close();
+                    way.onPick();
+                  }}
+                >
+                  {way.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </PaperBubble>
       )}
     </div>
   );

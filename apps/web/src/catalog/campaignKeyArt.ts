@@ -1,4 +1,5 @@
 import type { CampaignDefinitionId } from '@arkham/engine';
+import { CAMPAIGNS } from '@arkham/scenarios';
 
 /**
  * Where Fantasy Flight Games keeps the pictures of its product pages; a campaign's key art is the
@@ -20,9 +21,14 @@ const KEY_ART: Readonly<Record<string, string>> = {
   'brethren-of-ash': `${FFG_IMAGES}/2026/09/FFG_AHC100_Hero-Slider.webp`,
 };
 
-/** The address of the key art of campaign `id`, if it has one. */
+/**
+ * The address of the key art of campaign `id`, if it has one. A Return to version
+ * (`PlayableCampaign.returnTo`) shows its campaign's key art: the Return to box has no art of its
+ * own on FFG's pages, and it is the same campaign played with new cards.
+ */
 export function campaignKeyArt(id: CampaignDefinitionId): string | undefined {
-  return KEY_ART[id];
+  const returnedTo = CAMPAIGNS.find((playable) => playable.returnTo?.definition.id === id);
+  return KEY_ART[returnedTo?.definition.id ?? id];
 }
 
 /** Every campaign's key art, for the end-to-end tests to answer with a mock artwork. */

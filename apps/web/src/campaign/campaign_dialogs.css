@@ -48,23 +48,10 @@
   font-size: var(--font-size-hand);
 }
 
-:is(#resolution, #interlude) fieldset {
-  margin: 0;
-  padding: 0;
-  border: none;
-}
-
 :is(#resolution, #interlude) legend {
   color: var(--color-text-muted);
   font-family: var(--font-family);
   font-size: var(--font-size-caption);
-}
-
-:is(#resolution, #interlude) label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
 }
 
 :is(#resolution, #interlude, #next-scenario) [role='alert'] {
@@ -80,12 +67,6 @@
   margin-block: var(--space-3) var(--space-1);
   color: var(--color-text);
   font-size: var(--font-size-body);
-}
-
-/* The resolution the game reached, beside its name like the decisions' "from the game". */
-#resolution label > em {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-caption);
 }
 
 /* The setup preview's difficulty and team, a label above each value like the log's fields. */
@@ -131,11 +112,6 @@
 #replacement-picker {
   width: min(var(--dialog-width-wide), 100%);
   max-width: min(var(--dialog-width-wide), 100%);
-}
-
-/* The dialog's title names whom the pick replaces, so the picker's own title would repeat it. */
-#replacement-picker #picker-heading {
-  display: none;
 }
 
 #replacement-picker footer {

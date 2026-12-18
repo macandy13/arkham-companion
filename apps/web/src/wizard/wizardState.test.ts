@@ -62,6 +62,9 @@ describe('offeredTargets', () => {
         'the-gathering',
         'the-midnight-masks',
         'the-devourer-below',
+        'return-to-the-gathering',
+        'return-to-the-midnight-masks',
+        'return-to-the-devourer-below',
         'spreading-flames',
         'smoke-and-mirrors',
         'queen-of-ash',
@@ -70,6 +73,29 @@ describe('offeredTargets', () => {
     {
       owned: ['rcore'],
       scenarios: ['the-gathering', 'the-midnight-masks', 'the-devourer-below'],
+    },
+    // The Return to box only plays with its Core Set, so its owners are offered the campaign too.
+    {
+      owned: ['rtnotz'],
+      scenarios: [
+        'the-gathering',
+        'the-midnight-masks',
+        'the-devourer-below',
+        'return-to-the-gathering',
+        'return-to-the-midnight-masks',
+        'return-to-the-devourer-below',
+      ],
+    },
+    {
+      owned: ['rcore', 'rtnotz'],
+      scenarios: [
+        'the-gathering',
+        'the-midnight-masks',
+        'the-devourer-below',
+        'return-to-the-gathering',
+        'return-to-the-midnight-masks',
+        'return-to-the-devourer-below',
+      ],
     },
     {
       owned: ['core_2026'],
@@ -81,8 +107,15 @@ describe('offeredTargets', () => {
   });
 
   it.each([
-    { owned: undefined, campaigns: ['night-of-the-zealot', 'brethren-of-ash'] },
+    {
+      owned: undefined,
+      campaigns: ['night-of-the-zealot', 'return-to-the-night-of-the-zealot', 'brethren-of-ash'],
+    },
     { owned: ['core'], campaigns: ['night-of-the-zealot'] },
+    {
+      owned: ['rcore', 'rtnotz'],
+      campaigns: ['night-of-the-zealot', 'return-to-the-night-of-the-zealot'],
+    },
     { owned: ['core_2026'], campaigns: ['brethren-of-ash'] },
     { owned: ['dwl'], campaigns: [] },
   ])('offers the campaigns of the packs $owned', ({ owned, campaigns }) => {

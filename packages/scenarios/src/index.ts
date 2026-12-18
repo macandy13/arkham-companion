@@ -2,7 +2,14 @@ export const PACKAGE_NAME = '@arkham/scenarios';
 
 export { CAMPAIGNS, SCENARIOS, type PlayableCampaign, type PlayableScenario } from './registry';
 
-export { attachableCards, barricade, handcuffs, hidingSpot, playerCardDefs } from './player_cards';
+export {
+  attachableCards,
+  barricade,
+  handcuffs,
+  hidingSpot,
+  laboratoryAssistant,
+  playerCardDefs,
+} from './player_cards';
 
 export { theGathering } from './the_gathering/scenario';
 export {
@@ -17,7 +24,7 @@ export {
   theGatheringCards,
   theGatheringHouse,
 } from './the_gathering/cards';
-export { nightOfTheZealot } from './night_of_the_zealot/campaign';
+export { nightOfTheZealot, returnToTheNightOfTheZealot } from './night_of_the_zealot/campaign';
 export { ZEALOT_STORY } from './night_of_the_zealot/story';
 export { theGatheringResolutions } from './the_gathering/resolutions';
 export {
@@ -44,6 +51,13 @@ export {
 } from './the_devourer_below/cards';
 export { theDevourerBelow } from './the_devourer_below/scenario';
 export { theDevourerBelowResolutions } from './the_devourer_below/resolutions';
+export {
+  RETURN_TO_THE_DEVOURER_BELOW_CODES,
+  returnToTheDevourerBelowCards,
+} from './return_to_the_devourer_below/cards';
+export { returnToTheDevourerBelow } from './return_to_the_devourer_below/scenario';
+export { returnToTheGathering } from './return_to_the_gathering/scenario';
+export { returnToTheMidnightMasks } from './return_to_the_midnight_masks/scenario';
 export { daisyWalker, rolandBanks, wendyAdams, zealotInvestigatorCards } from './investigators';
 export {
   CAMPUS,

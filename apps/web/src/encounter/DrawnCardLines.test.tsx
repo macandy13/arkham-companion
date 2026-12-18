@@ -14,13 +14,13 @@ import {
   PlayTable,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
-import { DrawnCardsNotice } from './DrawnCardsNotice';
+import { DrawnCardLines } from './DrawnCardLines';
 import { PlayingOn } from '../state/gameActions.test_support';
 
 const study = instanceId('study');
 const alder = investigatorId('alder');
 
-describe('DrawnCardsNotice', () => {
+describe('DrawnCardLines', () => {
   beforeAll(async () => {
     await initI18n('en');
   });
@@ -43,7 +43,7 @@ describe('DrawnCardsNotice', () => {
 
     render(
       <PlayingOn table={table}>
-        <DrawnCardsNotice
+        <DrawnCardLines
           board={board}
           drawn={[
             {
@@ -57,13 +57,12 @@ describe('DrawnCardsNotice', () => {
             },
           ]}
           onPutIntoPlay={() => {}}
-          onDismiss={() => {}}
         />
       </PlayingOn>,
     );
 
     expect(
-      within(screen.getByRole('status', { name: 'Encounter cards drawn' }))
+      within(screen.getByRole('list'))
         .getAllByRole('listitem')
         .map((line) => line.textContent),
     ).toEqual(['Crypt Chill for Alder: discard pile', 'Ghoul Minion: at Study']);
@@ -84,11 +83,10 @@ describe('DrawnCardsNotice', () => {
     const { board } = table;
     render(
       <PlayingOn table={table}>
-        <DrawnCardsNotice
+        <DrawnCardLines
           board={board}
           drawn={[{ card: board.encounterCard(ghoul), place: board.placeOf(ghoul) }]}
           onPutIntoPlay={() => {}}
-          onDismiss={() => {}}
         />
       </PlayingOn>,
     );

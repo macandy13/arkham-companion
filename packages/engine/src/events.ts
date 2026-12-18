@@ -101,6 +101,7 @@ export type Event =
   | ModifierAdded
   | ActionsSpent
   | SkillBoostChanged
+  | HandSizeChanged
   | ActionsReset
   | TurnEnded
   | StepsQueued
@@ -167,6 +168,12 @@ export interface CardMoved {
   to: Zone;
   /** Position in the destination zone (0 = top). Omitted = bottom/end. */
   index?: number;
+  /**
+   * The investigator who put it into play, when one did: the drawer of an enemy that spawns from
+   * their encounter draw ("after you spawn …", Disciple of the Devourer). The `enteredPlay` window
+   * names them.
+   */
+  by?: InvestigatorId;
 }
 
 /** A token was added to the chaos bag or one copy removed from it. Produced by `ChangeChaosBag`. */
@@ -328,6 +335,11 @@ export type Defeat =
       readonly cause: 'cardEffect';
       /** The 1 trauma the card names; absent when it names none. */
       readonly trauma?: TraumaKind;
+      /**
+       * "… is killed" (Umôrdhoth's Hunger): the investigator is out of the campaign, which the
+       * resolution writes to the log (`MarkKilled`) in place of defeat trauma.
+       */
+      readonly killed?: true;
     };
 
 /** Why an investigator was defeated. */
@@ -673,7 +685,7 @@ export interface EnemyDisengaged {
 /**
  * The enemy was defeated and moves to `to` (victory display or encounter
  * discard). The reducer also removes its tokens and exhaustion and drops
- * decisions about it. Produced by `DefeatEnemy` and `DamageEnemy`.
+ * decisions about it. Produced by `DefeatEnemy` and by `MoveTokens` that brings its damage to its health.
  */
 export interface EnemyDefeated {
   type: 'EnemyDefeated';
@@ -774,6 +786,16 @@ export interface ActionsSpent {
   investigatorId: InvestigatorId;
   amount: number;
   for: ActionPaidFor;
+}
+
+/**
+ * An investigator's hand size changed by `delta` (`Investigator.handSizeChange`). Produced by a
+ * `ManualAdjust` of kind `handSize`.
+ */
+export interface HandSizeChanged {
+  type: 'HandSizeChanged';
+  investigatorId: InvestigatorId;
+  delta: number;
 }
 
 /**

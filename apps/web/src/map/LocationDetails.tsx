@@ -22,9 +22,8 @@ import {
 } from '../screens/ActionRow';
 import { useCluePayment } from '../screens/CluePaymentDialog';
 import { SplitAction } from '../screens/SplitAction';
-import { CardSideActions } from '../screens/CardSideActions';
+import { CardAdjustments } from '../screens/CardAdjustments';
 import { CardReminders } from '../screens/CardReminders';
-import { RemindAction } from '../screens/RemindAction';
 import { useDismiss } from '../screens/useDismiss';
 import type { ClueSpend, GameActions } from '../state/gameActions';
 import { CardPatterns } from './CardPatterns';
@@ -91,11 +90,13 @@ function LocationValues({ location }: { location: LocationView }) {
 }
 
 /**
- * What the players see of one location in the phone's location mode (`LocationFocus`): its name
- * as a heading (`titleId`) with its shroud and clues beside it, its card, drawn like its tile with
- * the pieces on it, and the parts the details' page shows too (`LocationPage`), its connections
- * behind a pencil (`compact`), since the screen is small and they change rarely. The location mode
- * sets its neighbours around the card (`around`).
+ * What the players see of one location in the phone's location mode (`LocationFocus`): the
+ * location's card, drawn like its tile with the pieces on it, on the table, where the location mode
+ * sets its neighbours around it (`around`), and under it a paper sheet like a card dialog's page:
+ * the kicker, its name as a heading (`titleId`) with its shroud and clues under it, and the parts
+ * the details' page shows too (`LocationPage`), its connections behind a pencil (`compact`), since
+ * the screen is small and they change rarely. The card keeps the table's look, so its tokens still
+ * drag to and from the pool; the sheet holds what the players read and tap.
  */
 export function LocationContent({
   board,
@@ -111,22 +112,22 @@ export function LocationContent({
   onLeave?: () => void;
 }) {
   const { t } = useTranslation();
+  const card = <InteractiveLocationCard board={board} location={location} />;
   return (
     <>
-      <hgroup>
-        <h2 id={titleId}>{location.name}</h2>
-        <p>
-          {location.revealed
-            ? t('location.facts', { shroud: location.shroud, clues: location.clues })
-            : t('location.unrevealed')}
-        </p>
-      </hgroup>
-      {around ? (
-        around(<InteractiveLocationCard board={board} location={location} />)
-      ) : (
-        <InteractiveLocationCard board={board} location={location} />
-      )}
-      <LocationPage board={board} location={location} compact {...(onLeave ? { onLeave } : {})} />
+      <div data-part="table">{around ? around(card) : card}</div>
+      <article data-part="sheet">
+        <hgroup>
+          <p>{t('terms.location')}</p>
+          <h2 id={titleId}>{location.name}</h2>
+          <p>
+            {location.revealed
+              ? t('location.facts', { shroud: location.shroud, clues: location.clues })
+              : t('location.unrevealed')}
+          </p>
+        </hgroup>
+        <LocationPage board={board} location={location} compact {...(onLeave ? { onLeave } : {})} />
+      </article>
     </>
   );
 }
@@ -135,11 +136,12 @@ export function LocationContent({
  * The parts of a location both the details and the location mode show: where a move from it goes
  * (`Connections`), and under it one row of what the
  * investigator whose turn it is can do there (`locationActions`) and the actions the location's
- * card offers them (`CardActions`, such as the Parlor's Resign), Reveal for an unrevealed one,
- * Turn over for one with a back of its own and Swap for one with set-aside versions (`CardSideActions`),
- * Remind, which puts a reminder on it (`RemindAction`, MH.4c, listed above the row by
- * `CardReminders`), and Remove, whose menu names the other locations, connected ones first, where what stands there
- * goes as the location leaves play (`removeLocation`, MH.3c), all as a card can tell the players to
+ * card offers them (`CardActions`, such as the Parlor's Resign), then the Adjust group every
+ * card's details share (`CardAdjustments`, MU.8, without Move to): Reveal for an unrevealed one and
+ * Remove, whose menu names the other locations, connected ones first, where what stands there goes
+ * as the location leaves play (`removeLocation`, MH.3c), then Turn over for one with a back of its own and Swap for
+ * one with set-aside versions, and Remind (MH.4c, listed above the row by `CardReminders`), all as a
+ * card can tell the players to
  * (its clues and doom change in its tile's − / + bubble,
  * `LocationBubble`). It reads the location fresh
  * from the board, so its counts follow each step. A move, a removal, an investigation or a card action calls
@@ -272,26 +274,26 @@ function LocationPage({
         {dialog}
         {printed.length > 0 && <CardActions board={board} offered={printed} onUse={onLeave} />}
         <ActionGroup title={t('cardActions.adjust')}>
-          {revealable && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void actions.perform(revealLocation(location.id))}
-            >
-              {t('location.reveal')}
-            </button>
-          )}
-          <CardSideActions board={board} card={face} />
-          <RemindAction board={board} card={face} />
-          {removal.length > 0 && (
-            <SplitAction
-              icon="discard"
-              caption={t('location.remove.caption')}
-              waysName={t('location.remove.ways', { location: location.name })}
-              ways={removal}
-              disabled={busy}
-            />
-          )}
+          <CardAdjustments board={board} card={face} movable={false}>
+            {revealable && (
+              <ActionButton
+                icon="turnOver"
+                caption={t('location.reveal')}
+                name={t('location.reveal')}
+                disabled={busy}
+                onClick={() => void actions.perform(revealLocation(location.id))}
+              />
+            )}
+            {removal.length > 0 && (
+              <SplitAction
+                icon="discard"
+                caption={t('location.remove.caption')}
+                waysName={t('location.remove.ways', { location: location.name })}
+                ways={removal}
+                disabled={busy}
+              />
+            )}
+          </CardAdjustments>
         </ActionGroup>
       </footer>
     </>
