@@ -84,6 +84,7 @@ export type Command = AskedByCard &
     | EngageReadyEnemies
     | SpawnEnemy
     | DrawCard
+    | DrawEncounterCards
     | EngageEnemy
     | DisengageEnemy
     | GainSurge
@@ -918,6 +919,27 @@ export interface DrawCard {
   /** A card other than the top card of the (first) zone; see `DrawPick`. */
   pick?: DrawPick;
 }
+
+/**
+ * "Draw the top 3 cards of the encounter deck" (Alma Hill). Rules Reference, "Drawing Cards": the
+ * cards one ability draws are drawn simultaneously, so the top `count` cards are fixed as it
+ * starts, and the drawer resolves them one at a time in the order they choose: a `chooseCard`
+ * decision (`drawOrder`) whose options draw the chosen card (`DrawCard` with a `card` pick) and
+ * then ask again about the rest (`cards`). A deck with fewer cards is reset and the draw completed
+ * from the new deck. A card that left the encounter deck before its turn (searched, discarded) is
+ * not drawn. Produces `DecisionRequested`, or the one draw's events.
+ */
+export type DrawEncounterCards = {
+  type: 'DrawEncounterCards';
+  investigatorId: InvestigatorId;
+} & (
+  | { count: number; cards?: never }
+  | {
+      /** The cards already drawn that are still to resolve, in deck order. */
+      cards: readonly InstanceId[];
+      count?: never;
+    }
+);
 
 /**
  * Which card a `DrawCard` draws instead of the top one:

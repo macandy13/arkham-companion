@@ -7,6 +7,7 @@ import type {
   Command,
   CommandType,
   DrawCard,
+  DrawEncounterCards,
   DrawWeakness,
 } from './commands';
 import { handleDealEnemyAttack, handleEnemyAttacks } from './attacks_of_opportunity';
@@ -32,6 +33,7 @@ import { handleFlipCard, handleSwapCard } from './handle_card_sides';
 import {
   handleDrawWeakness,
   handleDrawCard,
+  handleDrawEncounterCards,
   handleGainSurge,
   handleResolveRevelation,
   handleShuffleEncounterDeck,
@@ -189,10 +191,13 @@ function finishAdvance(command: Advance, own: readonly Event[]): Continuation[] 
 }
 
 /**
- * `DrawCard` and `DrawWeakness`, continued: the drawn card is placed once its revelation has
- * resolved, then a surge draws the next card.
+ * `DrawCard`, `DrawWeakness` and the last card of `DrawEncounterCards`, continued: the drawn card
+ * is placed once its revelation has resolved, then a surge draws the next card.
  */
-function placeDrawnCard(_command: DrawCard | DrawWeakness, own: readonly Event[]): Continuation[] {
+function placeDrawnCard(
+  _command: DrawCard | DrawWeakness | DrawEncounterCards,
+  own: readonly Event[],
+): Continuation[] {
   const drawn = own.find((event) => event.type === 'EncounterCardDrawn');
   const surge = surgeDraw(own);
   return [
@@ -299,6 +304,7 @@ const COMMAND_SPECS: CommandSpecs = {
   SpawnEnemy: { handle: handleSpawnEnemy },
   // The card's revelation resolves before the card is placed.
   DrawCard: { handle: handleDrawCard, continueWith: placeDrawnCard },
+  DrawEncounterCards: { handle: handleDrawEncounterCards, continueWith: placeDrawnCard },
   EngageEnemy: {
     handle: handleEngageEnemy,
     // The other engaged enemies attack: the one being engaged is not engaged yet, and a massive

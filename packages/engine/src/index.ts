@@ -235,6 +235,7 @@ export {
   forEachEnemy,
   forEachInvestigator,
   searchAndDraw,
+  drawTopEncounterCards,
   searchAndDrawCopies,
   reaction,
   limited,

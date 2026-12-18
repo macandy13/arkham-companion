@@ -3,12 +3,18 @@
 [Mythos step 1.4](https://arkhamdb.com/rules#Mythos_Phase), [encounter deck](https://arkhamdb.com/rules#Encounter_Deck).
 Card rulings: [Searching, drawing and attaching encounter cards](cards/encounter-searches.md).
 A player card or effect that makes an investigator draw outside the mythos phase follows the same steps.
-Several encounter cards drawn by one ability ("Draw the top 3 cards of the encounter deck", Alma Hill's Parley) are drawn simultaneously ([Drawing Cards](https://arkhamdb.com/rules#Drawing_Cards)), then each resolved. The app can't draw them together yet, so Alma's draws are left to the players.
-Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › Return Cult of Umôrdhoth › adds Alma Hill to the victory display, leaving her 3 encounter draws to the players`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L156)
-A [weakness](https://arkhamdb.com/rules#Weakness) enemy or treachery drawn from a player deck (Mob Enforcer, Haunted) resolves as if it were an encounter card, so it follows the same steps from step 2, peril and surge included; a surge draws from the encounter deck. It is not an encounter card: when it is discarded or defeated it goes to its owner's discard pile, not the encounter discard, which the app shows as the card leaving the scenario.
-Test: [`packages/engine/src/weaknesses.test.ts › DrawWeakness › draws an encounter card for surge, as an encounter card does`](../../packages/engine/src/weaknesses.test.ts#L127)
-Test: [`packages/engine/src/weaknesses.test.ts › DrawWeakness › gives a resolved treachery back to its owner, not to the encounter discard`](../../packages/engine/src/weaknesses.test.ts#L118)
-Test: [`packages/engine/src/weaknesses.test.ts › DrawWeakness › gives a discarded weakness in the threat area back to its owner`](../../packages/engine/src/weaknesses.test.ts#L153)
+Several encounter cards drawn by one ability ("Draw the top 3 cards of the encounter deck", Alma Hill's Parley) are drawn simultaneously ([Drawing Cards](https://arkhamdb.com/rules#Drawing_Cards)): which cards they are is fixed as the draw starts, and the drawer then resolves them one at a time, in the order they choose (our reading of how simultaneous draws resolve; no ruling found). An effect after the draw ("Then, add Alma Hill to the victory display") waits until all of them have resolved.
+Test: [`packages/engine/src/draw_encounter_cards.test.ts › drawing the top cards of the encounter deck together › draws the top 3, alice resolving them in the order she picks, then adds the informant to the victory display`](../../packages/engine/src/draw_encounter_cards.test.ts#L67)
+Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › Return Cult of Umôrdhoth › has alice draw the top 3 encounter cards, then adds Alma Hill to the victory display`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L156)
+
+- A shuffle of the encounter deck while one of them resolves doesn't change the others: they were drawn already.
+  Test: [`packages/engine/src/draw_encounter_cards.test.ts › drawing the top cards of the encounter deck together › draws the 3 it took even when the first one shuffles the encounter deck`](../../packages/engine/src/draw_encounter_cards.test.ts#L90)
+- A deck with fewer cards is reset from the discard and the draw completed from the new deck ("If a deck empties middraw, reset the deck and complete the draw").
+  Test: [`packages/engine/src/draw_encounter_cards.test.ts › drawing the top cards of the encounter deck together › resets the deck from the discard when it holds only 2, and draws the third from the new deck`](../../packages/engine/src/draw_encounter_cards.test.ts#L111)
+  A [weakness](https://arkhamdb.com/rules#Weakness) enemy or treachery drawn from a player deck (Mob Enforcer, Haunted) resolves as if it were an encounter card, so it follows the same steps from step 2, peril and surge included; a surge draws from the encounter deck. It is not an encounter card: when it is discarded or defeated it goes to its owner's discard pile, not the encounter discard, which the app shows as the card leaving the scenario.
+  Test: [`packages/engine/src/weaknesses.test.ts › DrawWeakness › draws an encounter card for surge, as an encounter card does`](../../packages/engine/src/weaknesses.test.ts#L127)
+  Test: [`packages/engine/src/weaknesses.test.ts › DrawWeakness › gives a resolved treachery back to its owner, not to the encounter discard`](../../packages/engine/src/weaknesses.test.ts#L118)
+  Test: [`packages/engine/src/weaknesses.test.ts › DrawWeakness › gives a discarded weakness in the threat area back to its owner`](../../packages/engine/src/weaknesses.test.ts#L153)
 
 For each draw:
 

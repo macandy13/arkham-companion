@@ -24,16 +24,16 @@ The cards below have costs the whole group pays, or that the players pay at the 
   Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › adds Herman Collins to the victory display, leaving alice’s 4 discards to the players`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L406)
   Test: [`packages/engine/src/card_actions.test.ts › hand card costs › leaves alice’s discard of 4 cards to the players and still scares her`](../../../packages/engine/src/card_actions.test.ts#L1157)
 - "Discard a card with X [willpower] icons: Remove X doom from a [[Cultist]] enemy in play" (Return to Rivertown, group limit once per game) is paid by the players too: they discard the card and say how many icons it has (1 to 4, the most a player card has: Say Your Prayers), and the investigator taking it picks the Cultist that loses that much doom.
-  Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › Rivertown › removes 2 doom from the Cultist for a discarded card with 2 willpower icons`](../../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L286)
-  Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › Rivertown › is offered no more once used, its limit being once per game`](../../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L309)
-  Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › Rivertown › asks alice how many willpower icons, 1 to 4, the discarded card has`](../../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L296)
+  Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › Rivertown › removes 2 doom from the Cultist for a discarded card with 2 willpower icons`](../../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L298)
+  Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › Rivertown › is offered no more once used, its limit being once per game`](../../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L321)
+  Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › Rivertown › asks alice how many willpower icons, 1 to 4, the discarded card has`](../../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L308)
   - The investigator taking it picks which Cultist, when several are in play.
     Test: [`packages/engine/src/skill_tests.test.ts › a per-point effect that picks an enemy › asks which Cultist gets the first point, then places the second on the other`](../../../packages/engine/src/skill_tests.test.ts#L1055)
   - A Cultist with less doom than X loses all it has.
     Test: [`packages/engine/src/scenario_effects.test.ts › card effects that remove doom › removes 1 doom from each Cultist enemy, as much as each holds`](../../../packages/engine/src/scenario_effects.test.ts#L436)
   - A card with no [willpower] icons would remove no doom, so X = 0 isn't offered ([Triggered Abilities](https://arkhamdb.com/rules#Triggered_Abilities): an ability needs the potential to change the game state).
   - With no Cultist in play it would change nothing, so it is not offered.
-    Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › Rivertown › is not offered while no Cultist is in play`](../../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L317)
+    Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › Rivertown › is not offered while no Cultist is in play`](../../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L329)
 
 A card can also raise what a basic action costs, paid in actions when it is taken ([Actions](https://arkhamdb.com/rules#Actions), [Costs](https://arkhamdb.com/rules#Costs)).
 

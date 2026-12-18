@@ -1742,6 +1742,17 @@ export function searchAndDrawCopies(
 }
 
 /**
+ * "Draw the top 3 cards of the encounter deck" (`DrawEncounterCards`): drawn together, then
+ * resolved one at a time in the order the drawer picks (Alma Hill).
+ */
+export function drawTopEncounterCards(
+  count: number,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'DrawEncounterCards', investigatorId: who, count };
+}
+
+/**
  * "Search the encounter deck and discard pile for a [[Cultist]] enemy and
  * draw it": the investigator the window names draws the first card that
  * matches, deck first (`DrawCard` with `match`); nothing when none does.

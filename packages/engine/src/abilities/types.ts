@@ -477,6 +477,7 @@ export type AbilityCommand =
           | 'ShuffleEncounterDiscard'
           | 'ShuffleEncounterDeck'
           | 'DrawCard'
+          | 'DrawEncounterCards'
           | 'DefeatInvestigator'
           | 'Resign'
           | 'EndScenario';

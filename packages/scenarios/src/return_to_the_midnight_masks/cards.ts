@@ -7,6 +7,7 @@ import {
   cardDbWith,
   cardImagePath,
   checkDoomThreshold,
+  drawTopEncounterCards,
   decisionId,
   eachInPlay,
   eachInvestigator,
@@ -114,8 +115,7 @@ const withTwoClues = { token: 'clue', min: 2 } as const;
  * by the real ArkhamDB codes: names, traits, keywords, connection symbols (read from the cards'
  * pictures, the same as the Core Set's versions) and values, no card text.
  *
- * Left to the players for now (#583): Easttown's tokens on an asset, Alma Hill's 3 encounter draws
- * (drawn at once, RR "Drawing Cards"), and Mask of Umôrdhoth.
+ * Left to the players for now (#583): Easttown's tokens on an asset and Mask of Umôrdhoth.
  */
 export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
   {
@@ -364,9 +364,7 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     keywords: [spawn('Southside')],
     actions: [
       parleyAction({
-        // Her 3 encounter cards are drawn at once (RR "Drawing Cards"), which the engine can't do
-        // yet: the players draw them at the table.
-        effects: [move(self(), victoryDisplay)],
+        effects: [drawTopEncounterCards(3), move(self(), victoryDisplay)],
       }),
     ],
   }),
