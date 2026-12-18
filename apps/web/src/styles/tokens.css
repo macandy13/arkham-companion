@@ -293,17 +293,13 @@
   --token-drop-scale: 1.4;
   --ease-land: cubic-bezier(0.3, 1.4, 0.6, 1);
   /*
-   * The app mark (MD.4b, `AppMark`): its unlit ticks and short star are faint; the loading screen's
-   * next tick breathes, and the inline spinner turns once in this time, a tick at a step.
+   * The app mark's ticks as the inline spinner (MD.4b, `Spinner`): the unlit ones are faint, and
+   * it turns once in this time, a tick at a step.
    */
   --mark-unlit-opacity: 0.25;
-  --mark-short-star-opacity: 0.55;
-  --duration-mark-pulse: 0.7s;
   --duration-spinner: 1.8s;
-  --mark-startup-size: 9.5rem;
   --spinner-size: 1.25em;
-  /* Home's welcome page (MD.4c): the mark over the name, the text's measure, the rows' symbols. */
-  --welcome-mark-size: 7rem;
+  /* Home's welcome page (MD.4c): the text's measure, the rows' symbols. */
   --welcome-text-width: 34rem;
   --welcome-text-line-height: 1.5;
   --welcome-symbol-size: 2rem;

@@ -1,20 +1,10 @@
-/* The app mark (`AppMark`) and its ring as the inline spinner (`Spinner`), MD.4b. */
-svg[data-mark],
+/* The app mark's ring as the inline spinner (`Spinner`), MD.4b. */
 svg[data-spinner] {
   fill: none;
   stroke: currentColor;
 }
 
-svg[data-mark] path {
-  fill: currentColor;
-  stroke: none;
-}
-
-svg[data-mark] path[data-short] {
-  opacity: var(--mark-short-star-opacity);
-}
-
-svg:is([data-mark], [data-spinner]) line:not([data-lit]) {
+svg[data-spinner] line:not([data-lit]) {
   opacity: var(--mark-unlit-opacity);
 }
 
@@ -31,22 +21,8 @@ svg[data-spinner] line {
 
 /* Motion only where the player has not asked for less: the ticks then simply stand lit or dim. */
 @media (prefers-reduced-motion: no-preference) {
-  svg[data-mark] line {
-    transition: opacity var(--duration-slide);
-  }
-
-  svg[data-mark] line[data-next] {
-    animation: mark-next-tick var(--duration-mark-pulse) ease-in-out infinite alternate;
-  }
-
   svg[data-spinner] {
     animation: mark-spin var(--duration-spinner) steps(36) infinite;
-  }
-}
-
-@keyframes mark-next-tick {
-  to {
-    opacity: 1;
   }
 }
 
