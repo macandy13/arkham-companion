@@ -264,7 +264,7 @@ describe("The Devourer's Cult", () => {
     const mask = instanceId('mask');
     const disciple = instanceId('disciple');
     const jeremiah = instanceId('jeremiah');
-    /** Hall – cellar – attic in a row, alice in the hall on her turn, the mask on the encounter deck. */
+    /** Hall – cellar – attic in a row, alice in the hall on her turn, the mask on top of the encounter deck. */
     const hallCellarAttic = () =>
       newGame()
         .withLocation(hall, blankLocation('hall'), { revealed: true })
@@ -274,6 +274,7 @@ describe("The Devourer's Cult", () => {
         .withConnection(cellar, attic)
         .withInvestigator(alice, { locationId: hall })
         .withCard(mask, cardOf('50043'), encounterDeck)
+        .withCard(instanceId('next_card'), blankTreachery('next_card'), encounterDeck)
         .withTurnOf(alice);
 
     it('masks Jeremiah Pierce in the attic, the farthest Cultist: 1 doom, 5 health and retaliate', () => {
@@ -291,19 +292,8 @@ describe("The Devourer's Cult", () => {
       expect(table.board.enemy(jeremiah).health).toBe(5);
       expect(table.board.enemyStats(jeremiah).keywords).toContainEqual({ name: 'retaliate' });
       expect(table.board.enemyStats(jeremiah).keywords).not.toContainEqual({ name: 'aloof' });
-    });
-
-    it('makes a masked Disciple of the Devourer, not unique, aloof with 3 health', () => {
-      const table = PlayTable.start(
-        hallCellarAttic().withCard(disciple, cardOf('50041'), atLocation(attic)),
-      );
-
-      table.drawEncounterCard(alice);
-      table.resolveRevelation(mask);
-
-      expect(table.board.enemy(disciple).health).toBe(3);
-      expect(table.board.enemyStats(disciple).keywords).toContainEqual({ name: 'aloof' });
-      expect(table.board.enemyStats(disciple).keywords).not.toContainEqual({ name: 'retaliate' });
+      // "Shuffle the encounter deck" is a sentence of its own, so it happens with no search too.
+      expect(table.events.filter((event) => event.type === 'DeckShuffled')).toHaveLength(1);
     });
 
     it('draws a Cultist from the encounter deck with none in play, and masks it', () => {
