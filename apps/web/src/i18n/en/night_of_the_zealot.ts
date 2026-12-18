@@ -74,6 +74,13 @@ export const nightOfTheZealotTexts = {
         pastMidnight: 'Each player discards 2 random cards from their opening hand.',
       },
     },
+    returnToTheMidnightMasks: {
+      discipleOfTheDevourer: {
+        prompt: '{{card}}: you must either',
+        doom: 'Place 1 doom on it',
+        clue: 'Place 1 of your clues on its location',
+      },
+    },
     returnToTheDevourerBelow: {
       umordhothsHunger: {
         prompt: '{{card}}: after your random discard, is your hand empty?',

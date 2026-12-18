@@ -67,6 +67,9 @@ export function spawnEvents(
   if (isEnemyOnTable(enemy))
     throw new CommandRejected({ code: 'enemyAlreadyInPlay', cardId: enemyId });
   const plan = spawnPlan(ctx, state, enemy, stats, target);
+  // The answer to a spawn choice still spawns it for the drawer, whose ability may name them.
+  const spawner =
+    target.investigatorId === undefined ? {} : { investigatorId: target.investigatorId };
   if (plan.kind === 'chooseInvestigator')
     return chooseInvestigator(
       state,
@@ -74,7 +77,7 @@ export function spawnEvents(
       `spawn:${enemyId}`,
       preyPrompt(ctx, state, enemy, 'decision.chooseEngagement'),
       plan.candidates,
-      (chosen) => ({ type: 'SpawnEnemy', enemyId, engagedWith: chosen.id }),
+      (chosen) => ({ type: 'SpawnEnemy', enemyId, engagedWith: chosen.id, ...spawner }),
     );
   if (plan.kind === 'choose')
     return chooseLocation(
@@ -84,7 +87,7 @@ export function spawnEvents(
       `spawn:${enemyId}`,
       'decision.chooseSpawnLocation',
       plan.candidates,
-      (chosen) => ({ type: 'SpawnEnemy', enemyId, at: chosen }),
+      (chosen) => ({ type: 'SpawnEnemy', enemyId, at: chosen, ...spawner }),
       // Rules Reference, "Spawn": the investigator encountering the card chooses, not the lead.
       target.investigatorId === undefined
         ? { kind: 'lead' }
@@ -92,7 +95,7 @@ export function spawnEvents(
     );
   // Index 0 is the top, and the discard's top is what "topmost" effects look for.
   if (plan.kind === 'discard') return [cardMoved(state, enemy, discardPileOf(ctx, enemy), 0)];
-  const placed = cardMoved(state, enemy, spawnZone(plan.locationId));
+  const placed = { ...cardMoved(state, enemy, spawnZone(plan.locationId)), ...byOf(target) };
   return [
     placed,
     ...engageEvents(ctx, replay([placed], state), enemyId, plan.engageId, plan.whateverPrey),
@@ -231,4 +234,9 @@ function preySpawn(ctx: EngineContext, state: GameState, enemy: CardInstance): S
   if (only === undefined) return { kind: 'discard' };
   if (candidates.length > 1) return { kind: 'chooseInvestigator', candidates };
   return engagedSpawn(state, only.id);
+}
+
+/** The drawer as `CardMoved.by`, when the spawn is theirs. */
+function byOf(target: SpawnTarget): { by?: InvestigatorId } {
+  return target.investigatorId === undefined ? {} : { by: target.investigatorId };
 }

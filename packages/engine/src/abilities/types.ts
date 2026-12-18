@@ -601,6 +601,11 @@ export type AbilityCondition =
   /** The current act or agenda (`deck`) is one of `codes` ("If it is act 3", "if it is agenda 2"). */
   | { kind: 'currentCard'; deck: 'act' | 'agenda'; codes: readonly CardCode[] }
   /**
+   * The current act or agenda (`deck`) is at one of `stages` (`CardStage.number`), whichever of a
+   * stage's versions it is ("if the current agenda is not agenda 1", with `not`).
+   */
+  | { kind: 'currentStage'; deck: 'act' | 'agenda'; stages: readonly number[] }
+  /**
    * The number of things `of` names as the window opens is within the range: the cards or
    * investigators of an `each…` reference, counted as an effect on each of them would repeat
    * ("if there are no [[Cultist]] enemies in play", "if no enemy is engaged with you", "6 unique

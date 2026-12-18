@@ -74,6 +74,13 @@ export const nightOfTheZealotTexts = {
         pastMidnight: 'Jeder Spieler legt 2 zufällige Karten aus seiner Starthand ab.',
       },
     },
+    returnToTheMidnightMasks: {
+      discipleOfTheDevourer: {
+        prompt: '{{card}}: Du musst entweder',
+        doom: '1 Verderben auf ihn legen',
+        clue: '1 deiner Hinweise an seinen Ort legen',
+      },
+    },
     returnToTheDevourerBelow: {
       umordhothsHunger: {
         prompt: '{{card}}: Ist deine Hand nach dem zufälligen Ablegen leer?',
