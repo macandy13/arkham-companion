@@ -67,6 +67,7 @@ export function useSavedItemActions({
     ),
     deleteQuestion: confirmingDelete && (
       <ConfirmDialog
+        kicker={t('home.shelf')}
         title={t('games.deleteTitle', { title })}
         confirmLabel={t('games.delete')}
         onConfirm={onDelete}

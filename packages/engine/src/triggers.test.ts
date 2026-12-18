@@ -53,6 +53,7 @@ import {
   decisionId,
   describeDecision,
   defeatEachInvestigator,
+  killInvestigator,
   discardEachEnemyAt,
   discardSelf,
   disengageFromEachEnemy,
@@ -119,6 +120,9 @@ import {
   whenVictoryDisplayHolds,
   whenTokensOnSelf,
   whenRevealed,
+  whenEntersPlay,
+  forEachCard,
+  placeResourcesOnSelf,
   whenTurnBegins,
   you,
   youMustEither,
@@ -2347,6 +2351,31 @@ describe('objectives on each investigator being at a location', () => {
   });
 });
 
+describe('a card effect that kills investigators', () => {
+  const bob = investigatorId('bob');
+  /** "When this agenda advances, each investigator is killed." */
+  const killingAgenda = blankAgenda('killing_agenda', fixed(3), {
+    abilities: [whenAdvanced(killInvestigator(eachInvestigator()))],
+  });
+
+  it('defeats alice and bob, each defeat marked as a kill', () => {
+    const { context, state: started } = newGame()
+      .withAgenda(agenda1, killingAgenda)
+      .withAgenda(agenda2, secondAgendaCard)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: hall })
+      .start();
+
+    const { state } = execute(context, started, { type: 'Advance', deck: 'agenda' });
+
+    expect(state.investigators.map(({ status, defeat }) => ({ status, defeat }))).toEqual([
+      { status: 'defeated', defeat: { cause: 'cardEffect', killed: true } },
+      { status: 'defeated', defeat: { cause: 'cardEffect', killed: true } },
+    ]);
+  });
+});
+
 describe("a pick the lead makes on an act's reverse side", () => {
   const bob = investigatorId('bob');
   const storyAsset = instanceId('story_asset');
@@ -4479,5 +4508,45 @@ describe('trigger bus loop guard', () => {
 
     expect(rejection).toEqual({ code: 'triggerLoop', limit: MAX_TRIGGERED_COMMANDS });
     expect(state).toEqual(snapshot);
+  });
+});
+
+describe('abilities of a card attached to a set-aside enemy, when the enemy enters play', () => {
+  const devourer = instanceId('devourer');
+  const vault = instanceId('vault');
+  /** Like the Vault of Earthly Demise: 1 resource on itself for each act in the act deck. */
+  const vaultCard = blankTreachery('vault', {
+    abilities: [
+      whenEntersPlay(forEachCard(eachInZone({ kind: 'actDeck' }), placeResourcesOnSelf(1))),
+    ],
+  });
+
+  function withVault(devourerZone: Zone) {
+    return newGame()
+      .withAct(act1, firstActCard)
+      .withAct(act2, secondActCard)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withInvestigator(alice, { locationId: cellar })
+      .withCard(devourer, blankEnemy('devourer'), devourerZone)
+      .withCard(vault, vaultCard, attachedTo(devourer))
+      .start();
+  }
+
+  it('places 1 resource on the vault for each of the 2 acts when the devourer spawns', () => {
+    const { context, state } = withVault(setAside);
+
+    const after = stateAfter(context, state, { type: 'SpawnEnemy', enemyId: devourer, at: hall });
+
+    expect(after.cards[vault]?.tokens.resource).toBe(2);
+  });
+
+  it('places nothing when the devourer, already in play, moves to the cellar', () => {
+    const { context, state } = withVault(atLocation(hall));
+
+    const after = stateAfter(context, state, { type: 'MoveEnemy', enemyId: devourer, to: cellar });
+
+    expect(after.cards[devourer]?.zone).toEqual(engagedWith(alice));
+    expect(after.cards[vault]?.tokens.resource).toBeUndefined();
   });
 });

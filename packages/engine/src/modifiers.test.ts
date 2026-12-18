@@ -559,6 +559,27 @@ describe('modifier amounts per investigator and for each point of a quantity', (
     },
   );
 
+  it('gives the ghoul +1 health per investigator for each of the 2 resources on the vault: 1 + 2 × 2', () => {
+    const { context, state } = ghoulInStudy
+      .withCard(
+        idol,
+        blankTreachery('vault', {
+          modifiers: [
+            {
+              value: 'health',
+              of: 'host',
+              by: { per: tokensOn(self(), 'resource'), by: perInvestigator(1) },
+            },
+          ],
+        }),
+        attachedTo(ghoul),
+        { tokens: { resource: 2 } },
+      )
+      .start();
+
+    expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'health')).toBe(5);
+  });
+
   it('gives alice -1 willpower for each clue she has, read by the treachery in her threat area', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'), { revealed: true })

@@ -63,6 +63,8 @@ describe('offeredTargets', () => {
         'the-midnight-masks',
         'the-devourer-below',
         'return-to-the-gathering',
+        'return-to-the-midnight-masks',
+        'return-to-the-devourer-below',
         'spreading-flames',
         'smoke-and-mirrors',
         'queen-of-ash',
@@ -80,6 +82,8 @@ describe('offeredTargets', () => {
         'the-midnight-masks',
         'the-devourer-below',
         'return-to-the-gathering',
+        'return-to-the-midnight-masks',
+        'return-to-the-devourer-below',
       ],
     },
     {
@@ -89,6 +93,8 @@ describe('offeredTargets', () => {
         'the-midnight-masks',
         'the-devourer-below',
         'return-to-the-gathering',
+        'return-to-the-midnight-masks',
+        'return-to-the-devourer-below',
       ],
     },
     {
