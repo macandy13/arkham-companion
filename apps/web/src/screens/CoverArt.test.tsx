@@ -31,6 +31,12 @@ describe('CoverArt', () => {
     expect(container.querySelector('svg')).toBeTruthy();
     expect(container.querySelector('image')).toBeNull();
   });
+  it('gives Return to the Night of the Zealot the key art of Night of the Zealot’s box', () => {
+    expect(campaignKeyArt(campaignDefinitionId('return-to-the-night-of-the-zealot'))).toBe(
+      'https://cdn.svc.asmodee.net/production-fantasyflightgames/uploads/image-converter/2026/09/FFG_AHC60_Hero-Slider.webp',
+    );
+  });
+
   it('lays the key art of Night of the Zealot’s box over the agenda art', () => {
     const keyArt = campaignKeyArt(campaignDefinitionId('night-of-the-zealot'));
     const { container } = render(
