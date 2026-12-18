@@ -175,15 +175,26 @@ describe('Masked Horrors', () => {
   const agenda = instanceId('agenda');
   const maskedHorrors = instanceId('masked_horrors');
 
-  /** Alice and bob in Rivertown with these clues, Masked Horrors on top of the encounter deck. */
-  const tableWithClues = (clues: { alice: number; bob: number }, doomThreshold = 10) =>
+  /**
+   * Alice and bob in Rivertown with these clues, Masked Horrors on top of the encounter deck, the
+   * agenda's doom threshold 10 unless given.
+   */
+  const tableWithClues = ({
+    alice: aliceClues,
+    bob: bobClues,
+    doomThreshold = 10,
+  }: {
+    alice: number;
+    bob: number;
+    doomThreshold?: number;
+  }) =>
     PlayTable.start(
       newGame()
         .withAgenda(agenda, blankAgenda('agenda', fixed(doomThreshold)))
         .withLocation(rivertown, blankLocation('rivertown'), { revealed: true })
         .withCard(maskedHorrors, cardOf('50031'), encounterDeck)
-        .withInvestigator(alice, { locationId: rivertown, tokens: { clue: clues.alice } })
-        .withInvestigator(bob, { locationId: rivertown, tokens: { clue: clues.bob } })
+        .withInvestigator(alice, { locationId: rivertown, tokens: { clue: aliceClues } })
+        .withInvestigator(bob, { locationId: rivertown, tokens: { clue: bobClues } })
         .withTurnOf(alice),
     );
 
@@ -198,8 +209,19 @@ describe('Masked Horrors', () => {
     expect(table.board.agenda?.doom).toBe(0);
   });
 
+  it('places no doom when bob’s assets soak all his horror, as it is still dealt', () => {
+    const table = tableWithClues({ alice: 1, bob: 2 });
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(maskedHorrors);
+    table.takeWounds(bob, { horror: 0 });
+
+    expect(table.board.perInvestigator('horror')).toEqual({ alice: 0, bob: 0 });
+    expect(table.board.agenda?.doom).toBe(0);
+  });
+
   it('places 1 doom on the agenda when nobody has 2 clues, which can advance it', () => {
-    const table = tableWithClues({ alice: 1, bob: 0 }, 1);
+    const table = tableWithClues({ alice: 1, bob: 0, doomThreshold: 1 });
 
     table.drawEncounterCard(alice);
     table.resolveRevelation(maskedHorrors);

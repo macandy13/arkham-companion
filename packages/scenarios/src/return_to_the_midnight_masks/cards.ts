@@ -171,7 +171,7 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     quantity: 2,
     abilities: [
       whenRevealed(takeHorror(2, eachInvestigator({ holding: withTwoClues }))),
-      // Horror is dealt exactly when someone holds 2 clues: no card cancels the revelation's horror.
+      // Soaked horror is still dealt; horror player cards prevent entirely is the players' to undo.
       ifThereAre(
         eachInvestigator({ holding: withTwoClues }),
         { max: 0 },

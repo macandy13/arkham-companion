@@ -3,7 +3,7 @@
 [Dealing damage/horror](https://arkhamdb.com/rules#Dealing_Damage_Horror), [defeat](https://arkhamdb.com/rules#Defeat).
 Card rulings: [Resolution order](cards/resolution-order.md).
 
-- When an investigator is dealt damage or horror, they may assign it to their assets that have health or sanity (no more than would defeat each asset), and the rest goes on the investigator. Prevention happens between assigning and applying, and everything is applied at once.
+- When an investigator is dealt damage or horror, they may assign it to their assets that have health or sanity (no more than would defeat each asset), and the rest goes on the investigator. Prevention happens between assigning and applying, and everything is applied at once; damage or horror an asset takes is dealt, but if none is applied, none was dealt ("if no horror is dealt", Masked Horrors).
   Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › deals the damage and horror the players lower it to when assets soak part of the attack`](../../packages/engine/src/attacks_of_opportunity.test.ts#L133)
   Test: [`packages/engine/src/phases.test.ts › enemy phase › deals the reduced amounts the players enter when assets soak part of an attack`](../../packages/engine/src/phases.test.ts#L397)
   - The same holds for damage and horror a card deals outside an attack ("take 1 horror"): the app asks the investigator, starting from the full amounts, and places what they leave on themselves; the players place what their assets take.
