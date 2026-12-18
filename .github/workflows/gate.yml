@@ -94,9 +94,15 @@ jobs:
             | last // empty | select(.state == "APPROVED" and .commit != $head) | .commit' "$RUNNER_TEMP/reviews.ndjson")
           since_approval=()
           compare() { gh api "repos/$GITHUB_REPOSITORY/compare/$base...$1" > "$RUNNER_TEMP/$2.json"; }
+          # A file missing at a merge base (404) has no blob there; any other error drops the
+          # comparison, so the PR waits for a fresh approval rather than being compared loosely.
           blob_at() {
-            gh api "repos/$GITHUB_REPOSITORY/contents/$(jq -rn --arg p "$2" '$p | split("/") | map(@uri) | join("/")')?ref=$1" \
-              --jq .sha 2>/dev/null || echo absent
+            local url out
+            url="repos/$GITHUB_REPOSITORY/contents/$(jq -rn --arg p "$2" '$p | split("/") | map(@uri) | join("/")')?ref=$1"
+            if out=$(gh api "$url" --jq .sha 2>&1); then echo "$out"
+            elif grep -q 'HTTP 404' <<<"$out"; then echo absent
+            else echo "::warning::Could not read $2 at $1: $out" >&2; return 1
+            fi
           }
           if [ -n "$approved" ] && compare "$approved" approved && compare "$head" head &&
             jq -e '.files != null and (.files | length) < 300' "$RUNNER_TEMP/approved.json" > /dev/null; then
@@ -105,16 +111,16 @@ jobs:
             head_base=$(jq -r .merge_base_commit.sha "$RUNNER_TEMP/head.json")
             : > "$RUNNER_TEMP/base_files.txt"
             # Only files whose diff differs at all can matter, and goldens never do.
-            jq -rs 'group_by(.path)[] | select(length == 1 or .[0] != .[1]) | .[0].path
+            if jq -rs 'group_by(.path)[] | select(length == 1 or .[0] != .[1]) | .[0].path
               | select((startswith("apps/web/e2e/__screenshots__/") and endswith(".png")) | not)' \
               "$RUNNER_TEMP/approved_files.ndjson" "$RUNNER_TEMP/files.ndjson" |
               while read -r path; do
-                if [ "$(blob_at "$approved_base" "$path")" != "$(blob_at "$head_base" "$path")" ]; then
-                  echo "$path" >> "$RUNNER_TEMP/base_files.txt"
-                fi
-              done
-            since_approval=(--approved-commit "$approved" --approved-files "$RUNNER_TEMP/approved_files.ndjson"
-              --base-files "$RUNNER_TEMP/base_files.txt")
+                before=$(blob_at "$approved_base" "$path") && after=$(blob_at "$head_base" "$path") || exit 1
+                if [ "$before" != "$after" ]; then echo "$path" >> "$RUNNER_TEMP/base_files.txt"; fi
+              done; then
+              since_approval=(--approved-commit "$approved" --approved-files "$RUNNER_TEMP/approved_files.ndjson"
+                --base-files "$RUNNER_TEMP/base_files.txt")
+            fi
           elif [ -n "$approved" ]; then
             echo "::warning::Could not compare the owner's approved commit $approved with the head; it needs a fresh approval."
           fi

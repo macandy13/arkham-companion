@@ -20,6 +20,7 @@ const policy: GatePolicy = { owner, verdictAuthors: [owner, bot], releaseAuthor:
 
 const headSha = 'a'.repeat(40) as CommitSha;
 const olderSha = 'b'.repeat(40) as CommitSha;
+const otherApprovedSha = 'c'.repeat(40) as CommitSha;
 
 const testFile = 'apps/web/src/play/header.test.tsx' as RepoPath;
 const engineFile = 'packages/engine/src/doom.ts' as RepoPath;
@@ -170,7 +171,7 @@ describe('decideGate', () => {
       {
         name: 'the diffs belong to another approval',
         reviews: [approval],
-        approvedCommit: 'c'.repeat(40) as CommitSha,
+        approvedCommit: otherApprovedSha,
         approved: [testChange],
         head: [testChange],
         baseFiles: [],
