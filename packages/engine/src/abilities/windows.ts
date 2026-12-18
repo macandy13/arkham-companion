@@ -96,10 +96,9 @@ function enteredPlay(state: GameState, moved: CardMoved): OpenedWindow[] {
   if (card === undefined || !isInPlay(state, card)) return [];
   if (isInPlay(state, { ...card, zone: moved.from })) return [];
   const self = [card.id, ...cardsInZone(state, { kind: 'attachedTo', hostId: card.id })];
-  const investigatorId = moved.by;
   return openFor(
     state,
-    { window: { on: 'enteredPlay' }, subjectId: card.id, investigatorId, self },
+    { window: { on: 'enteredPlay' }, subjectId: card.id, investigatorId: moved.by, self },
     'self',
   );
 }

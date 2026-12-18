@@ -77,7 +77,7 @@ const DISCIPLE_DECISION = decisionId('returnToTheMidnightMasks.discipleOfTheDevo
 const disciple = decisionTextKey(DISCIPLE_DECISION);
 /** "Place 1 of your clues on its location": from the spawner onto the Disciple's location. */
 const placeYourCluesHere = placeYourClues(1, you(), thisLocation());
-/** The spawner has a clue to place: "either" offers only what they can do (RR "Either/Or"). */
+/** The spawner has a clue to place: "either" offers only what they can do (RR "Must"). */
 const ifYouHaveAClue: AbilityCondition = { kind: 'valueOf', value: statOf(you(), 'clue'), min: 1 };
 
 const sets = RETURN_TO_THE_MIDNIGHT_MASKS_SETS;

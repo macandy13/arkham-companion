@@ -299,6 +299,15 @@ describe("The Devourer's Cult", () => {
       expect(table.state.cards[disciple]?.tokens.doom).toBe(1);
     });
 
+    it('places only 1 doom on it after agenda 1 when alice has no clue', () => {
+      const table = discipleOnTop({ clues: 0, agendaStage: 2 });
+
+      table.drawEncounterCard(alice);
+
+      expect(table.state.cards[disciple]?.tokens.doom).toBe(1);
+      expect(table.board.location(graveyard).clues).toBe(0);
+    });
+
     it('does both after agenda 1: 1 doom on it and 1 of alice’s clues on its location', () => {
       const table = discipleOnTop({ clues: 2, agendaStage: 2 });
 
