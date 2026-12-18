@@ -1,0 +1,38 @@
+{
+  "head": "a30f4cfc4c00769f20ed452bb87c61a2534a7538",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_investigators.spec.ts › do a drawn weakness treachery by hand",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_investigators.spec.ts_do-a-drawn-weakness-treachery-by-hand.png",
+        "after": "after-golden-flow-picture_play_investigators.spec.ts_do-a-drawn-weakness-treachery-by-hand.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_phone.spec.ts › open the map on a phone and go on from its strips",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_phone.spec.ts_open-the-map-on-a-phone-and-go-on-from-its-strips.png",
+        "after": "after-golden-flow-picture_play_phone.spec.ts_open-the-map-on-a-phone-and-go-on-from-its-strips.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › The encounter deck searched its cards laid out with a draw for Roland Banks",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_The-encounter-deck-searched-its-cards-laid-out-with-a-draw-for-Roland-Banks.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_The-encounter-deck-searched-its-cards-laid-out-with-a-draw-for-Roland-Banks.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_The-encounter-deck-searched-its-cards-laid-out-with-a-draw-for-Roland-Banks.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_The-encounter-deck-searched-its-cards-laid-out-with-a-draw-for-Roland-Banks.png"
+      }
+    }
+  ]
+}
