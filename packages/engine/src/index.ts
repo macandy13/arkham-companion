@@ -312,6 +312,9 @@ export {
   whenVictoryDisplayHolds,
   whenTokensOnSelf,
   whenRevealed,
+  whenEntersPlay,
+  forEachCard,
+  placeResourcesOnSelf,
 } from './abilities';
 export type {
   Ability,

@@ -1,7 +1,14 @@
 import {
   cardCode,
   cardDbWith,
+  eachInZone,
   encounterSetCode,
+  forEachCard,
+  perInvestigator,
+  placeResourcesOnSelf,
+  self,
+  tokensOn,
+  whenEntersPlay,
   type CardDb,
   type CardStats,
   type LocationSymbol,
@@ -31,11 +38,14 @@ export const RETURN_TO_THE_DEVOURER_BELOW_CODES = {
   arkhamWoodsLakeside: cardCode('50034'),
   arkhamWoodsCorpseRiddenClearing: cardCode('50035'),
   arkhamWoodsWoodenBridge: cardCode('50036'),
+  vaultOfEarthlyDemise: cardCode('50032b'),
 } as const;
 
 const sets = RETURN_TO_THE_DEVOURER_BELOW_SETS;
 const build = setBuilders(sets.returnToTheDevourerBelow);
 const woods = ['Woods'];
+/** The resources on the Vault of Earthly Demise, X of its "+X fight" and "+X health". */
+const vaultResources = tokensOn(self(), 'resource');
 
 /** A new Arkham Woods: unrevealed like the Core Set's six, its revealed side linked to one other. */
 function arkhamWoods(
@@ -65,7 +75,7 @@ function arkhamWoods(
  *
  * Left to the players for now (#1900): Great Willow's surge, Lakeside's and Wooden Bridge's
  * additional chaos token, Corpse-Ridden Clearing's 1 damage per attack, and Umôrdhoth's Hunger.
- * The Vault of Earthly Demise, the scenario card's back, comes with #1898.
+ * The Vault of Earthly Demise, the scenario card's back, is attached to Umôrdhoth at setup.
  */
 export const returnToTheDevourerBelowCardDefs: readonly CardStats[] = [
   arkhamWoods('50033', { symbol: 'heart', connectsTo: ['tilde', 'star'], shroud: 4 }),
@@ -78,6 +88,21 @@ export const returnToTheDevourerBelowCardDefs: readonly CardStats[] = [
     traits: ['Power'],
     quantity: 2,
     byHand: true,
+  }),
+  build.treachery({
+    code: '50032b',
+    name: 'Vault of Earthly Demise',
+    traits: ['Eldritch', 'Otherworld'],
+    quantity: 1,
+    // "Cannot leave play" needs no rule: only Umôrdhoth's defeat would discard it with its host,
+    // and that ends the scenario.
+    modifiers: [
+      { value: 'fight', of: 'host', by: { per: vaultResources, by: 1 } },
+      { value: 'health', of: 'host', by: { per: vaultResources, by: perInvestigator(1) } },
+    ],
+    abilities: [
+      whenEntersPlay(forEachCard(eachInZone({ kind: 'actDeck' }), placeResourcesOnSelf(1))),
+    ],
   }),
 ];
 
