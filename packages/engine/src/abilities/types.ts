@@ -159,7 +159,9 @@ export type WindowEvent =
    * naming the location it was at and no investigator. It resolves once the
    * enemy has left play, a stand-in for "when" (before the defeat) that
    * changes nothing while the effect only needs "its location", which the
-   * event records, for every card that hears it. Then the current agenda and act hear it, for an objective on the enemy
+   * event records, for every card that hears it. The cards at that location hear it next
+   * (`here`, "after a [[Monster]] enemy is defeated at Billy Cooper's location",
+   * `afterEnemyDefeatedHere`). Then the current agenda and act hear it, for an objective on the enemy
    * (`currentActOrAgenda`, "if the Ghoul Priest is defeated, advance"); only the current ones,
    * so a used-up act or agenda never fires again.
    */

@@ -1,4 +1,5 @@
 import {
+  afterEnemyDefeatedHere,
   atEndOfPhase,
   cardCode,
   cardDbWith,
@@ -70,8 +71,7 @@ const withTwoClues = { token: 'clue', min: 2 } as const;
  * pictures, the same as the Core Set's versions) and values, no card text.
  *
  * Left to the players for now (#583): Easttown's tokens on an asset, Rivertown's doom removal for a
- * discarded card's icons, Billy Cooper joining the victory
- * display after a Monster is defeated at his location, the Disciple of the
+ * discarded card's icons, the Disciple of the
  * Devourer's doom or clue once in play, the Corpse-Taker's walk toward Rivertown or Main Path, Alma
  * Hill's 3 encounter draws (drawn at once, RR "Drawing Cards"), and Mask of Umôrdhoth.
  */
@@ -251,6 +251,7 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     victory: 1,
     unique: true,
     keywords: [spawn('Easttown')],
+    abilities: [afterEnemyDefeatedHere({ trait: trait('Monster') }, move(self(), victoryDisplay))],
   }),
   build.enemy({
     code: '50046',

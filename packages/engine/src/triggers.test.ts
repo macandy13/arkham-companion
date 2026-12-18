@@ -39,6 +39,7 @@ import {
   nextAgendaBecomesActAndAgenda,
   afterTest,
   afterSucceedingHere,
+  afterEnemyDefeatedHere,
   atLocation,
   attachedTo,
   blankAct,
@@ -4580,5 +4581,82 @@ describe('each investigator holding a number of tokens', () => {
     table.takeWounds(carol);
 
     expect(table.board.perInvestigator('horror')).toEqual({ alice: 0, bob: 1, carol: 1 });
+  });
+});
+
+describe('abilities after an enemy is defeated at their location', () => {
+  const study = instanceId('study');
+  const cellar = instanceId('cellar');
+  const watcher = instanceId('watcher');
+  const victim = instanceId('victim');
+  /** "After a [[Monster]] enemy is defeated at this enemy's location: add it to the victory display." */
+  const watcherCard = blankEnemy('watcher', {
+    keywords: [{ name: 'aloof' }],
+    abilities: [afterEnemyDefeatedHere({ trait: trait('Monster') }, move(self(), victoryDisplay))],
+  });
+  /**
+   * Alice in the study on her turn, the victim with those traits engaged with her, the watcher
+   * where `watcherIn` puts it.
+   */
+  const watched = (victimTraits: readonly string[], watcherIn: Zone) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(watcher, watcherCard, watcherIn)
+        .withCard(
+          victim,
+          blankEnemy('victim', { traits: victimTraits.map(trait), health: fixed(1) }),
+          engagedWith(alice),
+        )
+        .withTurnOf(alice),
+    );
+
+  it.each([
+    {
+      victim: 'a Monster',
+      where: 'at its location',
+      traits: ['Monster'],
+      watcherIn: atLocation(study),
+      outcome: 'joins the victory display',
+    },
+    {
+      victim: 'a Monster',
+      where: 'while it is engaged with alice',
+      traits: ['Monster'],
+      watcherIn: engagedWith(alice),
+      outcome: 'joins the victory display',
+    },
+    {
+      victim: 'a Humanoid',
+      where: 'at its location',
+      traits: ['Humanoid'],
+      watcherIn: atLocation(study),
+      outcome: 'stays',
+    },
+    {
+      victim: 'a Monster',
+      where: 'at another location',
+      traits: ['Monster'],
+      watcherIn: atLocation(cellar),
+      outcome: 'stays',
+    },
+  ])('the watcher $outcome when alice defeats $victim $where', ({ traits, watcherIn, outcome }) => {
+    const table = watched(traits, watcherIn);
+
+    table.fight(alice, victim, { damage: 1 });
+
+    expect(table.state.cards[watcher]?.zone.kind === 'victoryDisplay').toBe(
+      outcome === 'joins the victory display',
+    );
+  });
+
+  it('the watcher joins the victory display when a card effect defeats a Monster at its location', () => {
+    const table = watched(['Monster'], atLocation(study));
+
+    table.play({ type: 'DefeatEnemy', enemyId: victim });
+
+    expect(table.state.cards[watcher]?.zone).toEqual(victoryDisplay);
   });
 });

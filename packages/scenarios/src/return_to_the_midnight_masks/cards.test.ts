@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   atLocation,
   blankAgenda,
+  blankEnemy,
   blankLocation,
   blankTreachery,
   byName,
   encounterDeck,
+  engagedWith,
   fixed,
   instanceId,
   investigatorId,
@@ -126,6 +128,27 @@ describe('Return Cult of Umôrdhoth', () => {
 
     expect(table.board.agenda?.doom).toBe(2);
     expect(table.state.pending.map((decision) => decision.id)).toEqual(['advanceAgenda:agenda']);
+  });
+
+  it('adds Billy Cooper to the victory display after alice defeats a Monster at his location', () => {
+    const billy = instanceId('billy_cooper');
+    const monster = instanceId('monster');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(rivertown, blankLocation('rivertown'), { revealed: true })
+        .withCard(billy, cardOf('50045'), atLocation(rivertown))
+        .withCard(
+          monster,
+          blankEnemy('monster', { traits: [trait('Monster')], health: fixed(1) }),
+          engagedWith(alice),
+        )
+        .withInvestigator(alice, { locationId: rivertown })
+        .withTurnOf(alice),
+    );
+
+    table.fight(alice, monster, { damage: 1 });
+
+    expect(table.state.cards[billy]?.zone).toEqual(victoryDisplay);
   });
 
   it('adds Alma Hill to the victory display, leaving her 3 encounter draws to the players', () => {
