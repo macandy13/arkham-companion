@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
   attachedTo,
   blankAct,
   blankEnemy,
@@ -13,11 +14,20 @@ import {
   instanceId,
   investigatorId,
   newGame,
+  parleyAction,
+  resignAction,
   PlayTable,
   setAside,
   type Zone,
 } from './index';
-import { answer, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
+import {
+  answer,
+  investigatorOf,
+  rejectionFrom,
+  rejectionOf,
+  stateAfter,
+  tokensOf,
+} from '../test/utils';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
@@ -304,5 +314,197 @@ describe('a treachery whose investigator cannot play assets or events (Dissonant
     expect(
       stateAfter(context, state, { type: 'PlayCard', investigatorId: alice }).investigators,
     ).toEqual(state.investigators);
+  });
+});
+
+describe('a location whose investigators cannot take draw actions (the Guest Hall)', () => {
+  const bob = investigatorId('bob');
+  const guestHall = instanceId('guest_hall');
+  /** A location that forbids each investigator in it to take draw actions. */
+  const guestHallCard = blankLocation('guest_hall', {
+    restrictions: [{ cannot: ['draw'], what: 'actions', of: 'investigatorsHere' }],
+  });
+  /** Alice in the guest hall, bob in the hall next door. */
+  const aliceInGuestHall = newGame()
+    .withLocation(guestHall, guestHallCard, { revealed: true })
+    .withLocation(hall, blankLocation('hall'), { revealed: true })
+    .withConnection(guestHall, hall)
+    .withInvestigator(alice, { locationId: guestHall })
+    .withInvestigator(bob, { locationId: hall });
+
+  it('rejects alice’s draw action and lets bob spend an action on his', () => {
+    const { context, state } = aliceInGuestHall.start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'DrawCards',
+        investigatorId: alice,
+        amount: 1,
+        asAction: true,
+      }),
+    ).toEqual({ code: 'restrictedFor', cannot: 'draw', what: 'actions', investigatorId: alice });
+    expect(
+      investigatorOf(
+        stateAfter(context, state, {
+          type: 'DrawCards',
+          investigatorId: bob,
+          amount: 1,
+          asAction: true,
+        }),
+        bob,
+      ).actionsRemaining,
+    ).toBe(2);
+  });
+
+  it('rejects alice’s free draw action too, as it is still a draw action', () => {
+    const { context, state } = aliceInGuestHall.start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'DrawCards',
+        investigatorId: alice,
+        amount: 1,
+        asAction: 'free',
+      }),
+    ).toEqual({ code: 'restrictedFor', cannot: 'draw', what: 'actions', investigatorId: alice });
+  });
+
+  it('leaves a card effect’s draw for alice to the players', () => {
+    const { context, state } = aliceInGuestHall.start();
+
+    expect(
+      stateAfter(context, state, { type: 'DrawCards', investigatorId: alice, amount: 1 })
+        .investigators,
+    ).toEqual(state.investigators);
+  });
+
+  it('shows the draw action forbidden on alice only', () => {
+    const table = PlayTable.start(aliceInGuestHall);
+
+    expect(table.board.perInvestigator('forbidden')).toEqual({
+      alice: { actions: ['draw'] },
+      bob: undefined,
+    });
+  });
+});
+
+describe('an enemy that forbids Parley with Cultists at and next to its location while ready (Narôgath)', () => {
+  const street = instanceId('street');
+  const farStreet = instanceId('far_street');
+  const brute = instanceId('brute');
+  const cultist = instanceId('cultist');
+  const ghoul = instanceId('ghoul');
+  /**
+   * "While ready, each investigator at its location or a connecting location cannot Parley with
+   * Cultist enemies."
+   */
+  const bruteCard = blankEnemy('brute', {
+    restrictions: [
+      {
+        cannot: ['parley'],
+        what: 'actions',
+        with: { typeCode: 'enemy', trait: trait('Cultist') },
+        of: 'investigatorsHereOrConnecting',
+        whileReady: true,
+      },
+    ],
+  });
+  /** A Cultist enemy with a Parley, a free Parley, a plain action and a Resign. */
+  const cultistCard = blankEnemy('cultist', {
+    traits: [trait('Cultist')],
+    actions: [
+      parleyAction({ effects: [takeHorror(1)] }),
+      parleyAction({ free: true, effects: [takeHorror(1)] }),
+      { effects: [takeHorror(1)] },
+      resignAction(),
+    ],
+  });
+  /** A Ghoul enemy, no Cultist, with a Parley. */
+  const ghoulCard = blankEnemy('ghoul', {
+    traits: [trait('Ghoul')],
+    actions: [parleyAction({ effects: [takeHorror(1)] })],
+  });
+  /**
+   * hall – street – far street in a row, the brute in the hall (or engaged with alice), alice, the
+   * cultist and the ghoul at `at`.
+   */
+  const aliceAt = (at: typeof hall, bruteIn: Zone = atLocation(hall)) =>
+    newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(street, blankLocation('street'), { revealed: true })
+      .withLocation(farStreet, blankLocation('far_street'), { revealed: true })
+      .withConnection(hall, street)
+      .withConnection(street, farStreet)
+      .withCard(brute, bruteCard, bruteIn)
+      .withCard(cultist, cultistCard, atLocation(at))
+      .withCard(ghoul, ghoulCard, atLocation(at))
+      .withInvestigator(alice, { locationId: at })
+      .withTurnOf(alice);
+  /** The cards and designators of the card actions offered to alice. */
+  const offered = (table: PlayTable) =>
+    table.board
+      .cardActions(alice)
+      .map(({ card, designator }) => `${card} ${designator ?? 'plain'}`);
+
+  it.each([
+    {
+      where: "at the brute's location",
+      at: hall,
+      bruteIn: atLocation(hall),
+      cultistParleys: false,
+    },
+    {
+      where: 'engaged with the brute',
+      at: hall,
+      bruteIn: engagedWith(alice),
+      cultistParleys: false,
+    },
+    {
+      where: 'at a connecting location',
+      at: street,
+      bruteIn: atLocation(hall),
+      cultistParleys: false,
+    },
+    { where: 'two locations away', at: farStreet, bruteIn: atLocation(hall), cultistParleys: true },
+  ])(
+    'lets alice parley with the cultist $where: $cultistParleys',
+    ({ at, bruteIn, cultistParleys }) => {
+      const table = PlayTable.start(aliceAt(at, bruteIn));
+
+      expect(offered(table)).toEqual([
+        ...(cultistParleys ? ['cultist parley', 'cultist parley'] : []),
+        'cultist plain',
+        'cultist resign',
+        'ghoul parley',
+      ]);
+    },
+  );
+
+  it.each([
+    { kind: 'Parley', action: 0 },
+    { kind: 'free Parley', action: 1 },
+  ])('rejects alice’s $kind with the cultist next to the brute', ({ action }) => {
+    const table = PlayTable.start(aliceAt(street));
+
+    expect(rejectionOf(() => table.useCardAction(alice, cultist, action))).toEqual({
+      code: 'restrictedFor',
+      cannot: 'parley',
+      what: 'actions',
+      investigatorId: alice,
+    });
+  });
+
+  it('lets alice parley with the cultist once the brute is exhausted', () => {
+    const table = PlayTable.start(aliceAt(hall, engagedWith(alice)));
+
+    table.evade(alice, brute);
+
+    expect(offered(table)).toEqual([
+      'cultist parley',
+      'cultist parley',
+      'cultist plain',
+      'cultist resign',
+      'ghoul parley',
+    ]);
   });
 });

@@ -214,51 +214,48 @@ button[data-icon][aria-expanded] {
 }
 
 /*
- * A toast (MD.5b, `data-toast`): a pill of the raised table at the foot of the screen, its message
- * and then its actions as text links (the refusal's OK, the campaign log's Undo and OK). Like a
- * menu it keeps the table's colours wherever it lies; each screen places it.
+ * A notice (`Notice`, MI.2): a slip of the guide's paper, its kicker in the dialogs' italic over
+ * what it says, its actions as outlined pills beside that. Every screen places its notices.
  */
-aside[data-toast] {
-  --color-text: var(--table-text);
-  --color-text-muted: var(--table-text-muted);
-  --color-border: var(--table-border);
-  --color-accent: var(--table-accent);
-
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+aside[data-notice] {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: end;
   gap: var(--space-1) var(--space-3);
-  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-menu);
-  box-shadow: var(--menu-shadow);
-  color: var(--color-text);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
 }
 
-aside[data-toast] > p {
+/* The kicker and what the notice says stack on the left, its actions stand at their right. */
+aside[data-notice] > :not(footer) {
+  grid-column: 1;
+}
+
+aside[data-notice] > footer {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+aside[data-notice] > p,
+aside[data-notice] > ul {
   margin: 0;
 }
 
-aside[data-toast] > footer {
-  display: flex;
-  gap: var(--space-1);
-}
-
-aside[data-toast] button {
-  min-height: var(--touch-target);
-  padding-inline: var(--space-2);
-  border: 0;
-  background: none;
-  color: var(--color-accent);
-  font-weight: bold;
-  text-decoration: underline;
-  text-underline-offset: var(--toast-link-offset);
-}
-
-aside[data-toast] button:disabled {
+aside[data-notice] > [data-part='kicker'] {
   color: var(--color-text-muted);
-  text-decoration: none;
+  font-family: var(--font-family-label);
+  font-style: italic;
+}
+
+aside[data-notice] > footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+aside[data-notice] > footer > button {
+  border-radius: var(--radius-pill);
+  background: none;
 }
 
 /*
@@ -341,17 +338,36 @@ button:not(:disabled):hover {
 }
 
 /*
+ * The one search field (MI.17b): the wizard's investigator picker, the replacement picker and
+ * Draw a weakness all search in a pill of the surface with a rule round it; the brass ring is the
+ * focus ring above, so it shows only while the players type. Screens set only its width and place.
+ */
+input[type='search'] {
+  box-sizing: border-box;
+  min-height: var(--button-compact);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+/*
  * Every screen outside play and every dialog is printed on campaign-guide paper (MD.1), the same in
  * both themes. The table's colour tokens are redefined on the paper, so what lies on it (text,
  * buttons, fields, lines, the game's clue and doom colours) turns to ink without rules of its own.
  * The campaign log brings its own papers on a starfield, so it keeps the table's tokens, and home
- * lays its title straight on the table, with each game a cover of its own paper (`#shelf`). Home's
- * welcome page has no title on the table, so it is a paper page like the others.
+ * lays its title straight on the table, with each game a cover of its own paper (`#shelf`); its
+ * welcome page lies under the same title as a page of paper of its own (`#welcome`).
  */
 #app > main:not(:has(#board, #campaign-log, #home-title)),
 #shelf > li,
+#welcome,
 dialog,
-[data-bubble] {
+section[data-mode='location'] > [data-part='sheet'],
+[data-bubble],
+aside[data-notice] {
   --color-background: var(--color-paper);
   --color-text: var(--color-ink);
   --color-text-muted: var(--color-ink-muted);
@@ -368,9 +384,12 @@ dialog,
 /* A card dialog (CardDialog) is only the frame around its card and page, so the page is the paper. */
 #app > main:not(:has(#board, #campaign-log, #home-title)),
 #shelf > li,
+#welcome,
 dialog:where(:not([data-shell])),
 dialog[data-shell] > article,
-[data-bubble] {
+section[data-mode='location'] > [data-part='sheet'],
+[data-bubble],
+aside[data-notice] {
   border: var(--border-width) solid var(--color-paper-rim);
   border-radius: var(--radius);
   background: var(--guide-paper);
@@ -477,6 +496,78 @@ fieldset:is([data-segmented], [data-picks]) input {
   width: var(--hidden-size);
   height: var(--hidden-size);
   opacity: 0;
+}
+
+/*
+ * The guide's choice rows outside a decision (`ChoiceRows`, `TickRows`, MI.3): a framed row per
+ * choice like a decision's answers, its key in a narrow column, what it picks, "from the game" at
+ * its end; the picked one outlined in ink, a tick in its key column when it has no key of its own.
+ */
+fieldset[data-choices] {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset[data-choices] > legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+}
+
+fieldset[data-choices] > label {
+  display: grid;
+  grid-template-columns: var(--decision-key-width) minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  min-height: var(--decision-row-height);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--color-paper-rim);
+  border-radius: var(--radius);
+  background: var(--color-paper-surface);
+  color: var(--color-ink);
+  font-family: var(--font-family);
+  font-size: var(--font-size-body);
+  cursor: pointer;
+}
+
+fieldset[data-choices] > label:has(:checked) {
+  border-color: var(--color-ink);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-ink);
+}
+
+fieldset[data-choices] > label:has(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+}
+
+fieldset[data-choices] input {
+  position: absolute;
+  width: var(--hidden-size);
+  height: var(--hidden-size);
+  opacity: 0;
+}
+
+fieldset[data-choices] [data-part='key'] {
+  font-family: var(--font-family-print);
+  font-size: var(--font-size-subtitle);
+  text-align: center;
+}
+
+fieldset[data-choices] > label:has(:checked) > [data-part='key']:empty::before {
+  content: '✓';
+}
+
+fieldset[data-choices] [data-part='note'] {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-note);
+}
+
+fieldset[data-choices] > label > em {
+  color: var(--color-ink-clue);
+  font-family: var(--font-family-label);
+  font-size: var(--font-size-note);
 }
 
 /* The labels of the guide's forms (Settings, the wizard), in spaced capitals. */
@@ -723,7 +814,9 @@ dialog[data-shell] > article:has(> button[data-icon='close']) > hgroup {
 }
 
 dialog hgroup > p,
-#app > main > hgroup > p {
+section[data-mode='location'] > [data-part='sheet'] > hgroup > p,
+#app > main > hgroup > p,
+hgroup[data-part='app-title'] > p {
   margin: 0;
   color: var(--color-text-muted);
   font-family: var(--font-family-label);
@@ -732,6 +825,21 @@ dialog hgroup > p,
 
 dialog::backdrop {
   background: var(--color-scrim);
+}
+
+/*
+ * A question about no card (MI.5) stays centred on a phone, never a bottom sheet like a card
+ * dialog: it keeps a margin of table around it, and its footer's buttons share the width.
+ */
+@media (max-width: 40rem) {
+  /* Beats the alert dialog's narrower width, which is wider than a phone. */
+  dialog:not([data-shell]) {
+    max-width: calc(100% - 2 * var(--space-3));
+  }
+
+  dialog:where(:not([data-shell])) footer:has(> button[type='submit']) > button {
+    flex: 1;
+  }
 }
 
 [aria-current='page'] {

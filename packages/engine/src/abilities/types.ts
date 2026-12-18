@@ -140,6 +140,13 @@ export type WindowEvent =
    */
   | { on: 'addedToVictoryDisplay' }
   /**
+   * The card entered play from out of play (`CardMoved` from a zone out of play into one in
+   * play, such as a set-aside enemy spawning), heard by it and by each card attached to it, which
+   * enters play with it: "When Umôrdhoth enters play" on the Vault of Earthly Demise attached to
+   * him. A move within play opens nothing.
+   */
+  | { on: 'enteredPlay' }
+  /**
    * Tokens of `token` were placed on the card (`TokensChanged` with a positive delta): for an
    * objective on the card's own tokens ("If there are 2 clues per investigator on this Act,
    * advance", `whenTokensOnSelf`), which checks the count with a `valueOf` condition on the card's `tokens`. Names
@@ -152,7 +159,9 @@ export type WindowEvent =
    * naming the location it was at and no investigator. It resolves once the
    * enemy has left play, a stand-in for "when" (before the defeat) that
    * changes nothing while the effect only needs "its location", which the
-   * event records, for every card that hears it. Then the current agenda and act hear it, for an objective on the enemy
+   * event records, for every card that hears it. The cards at that location hear it next
+   * (`here`, "after a [[Monster]] enemy is defeated at Billy Cooper's location",
+   * `afterEnemyDefeatedHere`). Then the current agenda and act hear it, for an objective on the enemy
    * (`currentActOrAgenda`, "if the Ghoul Priest is defeated, advance"); only the current ones,
    * so a used-up act or agenda never fires again.
    */
@@ -302,8 +311,8 @@ export type EachInPlayRef = {
 /**
  * Each investigator still in the scenario, in player order; only those at `at` when given, at a
  * location `atLocationWith` matches ("Investigator at a [[Woods]] location"), named `name`
- * ("Daisy Walker", compared ignoring case with `Investigator.name`, a plain string too), or the bearer of the weakness `bearerOf` names (its
- * `CardInstance.owner`; nobody for a card nobody owns).
+ * ("Daisy Walker", compared ignoring case with `Investigator.name`, a plain string too), the bearer of the weakness `bearerOf` names (its
+ * `CardInstance.owner`; nobody for a card nobody owns), or holding a number of tokens (`holding`).
  */
 export type EachInvestigatorRef = {
   ref: 'eachInvestigator';
@@ -313,6 +322,8 @@ export type EachInvestigatorRef = {
   atLocationWith?: CardFilter;
   name?: string;
   bearerOf?: RelativeCard;
+  /** Only those holding a number of `token`s in range ("each investigator with 2 or more clues"). */
+  holding?: { token: TokenKind } & StatRange;
 };
 
 /**
@@ -354,7 +365,9 @@ interface Selector<Among> {
  * - `distance`: the connections from the location of the investigator the window names to the
  *   candidate's location, the drawer's own location at 0, one with no path there an infinite
  *   number away. Without that location every candidate is as near as any other, so the players
- *   choose among them all.
+ *   choose among them all. With `from: 'self'` it counts from the location of the card with the
+ *   ability instead (`selfLocation`): "toward Rivertown or Main Path" on an enemy heads for the
+ *   one nearer to it.
  * - `stat`: an investigator's counter, remaining health or sanity, or skill with its lasting
  *   boosts (`InvestigatorMeasure`): "Highest [combat]", "Most clues".
  * - `distanceToOther`: the connections from an investigator's location to the nearest enemy `of`
@@ -363,7 +376,7 @@ interface Selector<Among> {
  */
 export type PickMeasure =
   | { kind: 'tokens'; token: TokenKind }
-  | { kind: 'distance' }
+  | { kind: 'distance'; from?: 'self' }
   | { kind: 'stat'; stat: InvestigatorMeasure }
   | { kind: 'distanceToOther'; of: EachEnemyRef };
 
@@ -399,14 +412,15 @@ export interface EachEnemyFilter extends EnemyFilter {
  * fires. Map IDs stay as they are: a scenario's maps are fixed by its setup,
  * so card data may name one. Lists are templated item by item (the
  * outcomes of a `skillTest`). A command's `source` stays as it is: `resolveEffect` stamps it with
- * the card whose ability resolves, so the card data never names it.
+ * the card whose ability resolves, so the card data never names it, and an `AbilityRepeat`'s
+ * `repeatCount` is read as it is when the ability resolves.
  */
 export type Templated<T> = T extends InstanceId
   ? RelativeCard
   : T extends InvestigatorId
     ? RelativeInvestigator
     : T extends object
-      ? { [K in keyof T]: K extends 'source' ? T[K] : Templated<T[K]> }
+      ? { [K in keyof T]: K extends 'source' | 'repeatCount' ? T[K] : Templated<T[K]> }
       : T;
 
 /**
@@ -427,7 +441,6 @@ export type AbilityCommand =
           | 'Modify'
           | 'EndTurn'
           | 'DiscoverClues'
-          | 'HealInvestigator'
           | 'GainResources'
           | 'DrawCards'
           | 'SearchDeck'
@@ -443,8 +456,6 @@ export type AbilityCommand =
           | 'MoveCard'
           | 'RevealLocation'
           | 'SpawnEnemy'
-          | 'HealEnemy'
-          | 'DamageEnemy'
           | 'DefeatEnemy'
           | 'MoveEnemy'
           | 'DisengageEnemy'
@@ -474,7 +485,19 @@ export type AbilityCommand =
   | AbilityTest
   | AbilityForEachPoint
   | AbilityByMargin
-  | AbilityChoice;
+  | AbilityChoice
+  | AbilityRepeat;
+
+/**
+ * "Place 1 resource on this card for each act remaining in the act deck" (Vault of Earthly
+ * Demise): `commands` once for each of `repeatCount`, counted as the ability resolves (`forEachCard`).
+ * Only card data has it: the ability expands it into that many copies of its commands.
+ */
+interface AbilityRepeat {
+  type: 'Repeat';
+  repeatCount: TokenX;
+  commands: readonly AbilityCommand[];
+}
 
 /**
  * `TestSkill` with outcomes that are ability commands too, so a test in card
@@ -577,6 +600,11 @@ export type AbilityEffect = Templated<AbilityCommand>;
 export type AbilityCondition =
   /** The current act or agenda (`deck`) is one of `codes` ("If it is act 3", "if it is agenda 2"). */
   | { kind: 'currentCard'; deck: 'act' | 'agenda'; codes: readonly CardCode[] }
+  /**
+   * The current act or agenda (`deck`) is at one of `stages` (`CardStage.number`), whichever of a
+   * stage's versions it is ("if the current agenda is not agenda 1", with `not`).
+   */
+  | { kind: 'currentStage'; deck: 'act' | 'agenda'; stages: readonly number[] }
   /**
    * The number of things `of` names as the window opens is within the range: the cards or
    * investigators of an `each…` reference, counted as an effect on each of them would repeat

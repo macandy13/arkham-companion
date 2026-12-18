@@ -13,7 +13,7 @@ test('start a new game', async ({ page }) => {
   });
 
   await test.step('Choose the scenario', async () => {
-    await page.getByRole('radio', { name: 'The Gathering' }).check();
+    await page.getByRole('radio', { name: 'The Gathering', exact: true }).check();
     await page.getByRole('button', { name: 'Next: Setup' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Setup' })).toBeVisible();
   });
@@ -86,7 +86,9 @@ test('start a campaign and resume it from its log', async ({ page }) => {
   await test.step('Choose a new campaign', async () => {
     await page.goto('/#/new');
     await page.getByRole('link', { name: 'New campaign' }).click();
-    await expect(page.getByRole('radio', { name: 'Night of the Zealot' })).toBeChecked();
+    await expect(
+      page.getByRole('radio', { name: 'Night of the Zealot', exact: true }),
+    ).toBeChecked();
   });
 
   await test.step('Pick the difficulty and the team', async () => {

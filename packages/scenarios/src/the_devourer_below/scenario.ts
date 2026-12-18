@@ -132,8 +132,8 @@ const anAncientOneInPlay = thereAre(eachEnemy({ trait: trait('Ancient One') }), 
  * encounter deck, doom on agenda 1 for the Cultists who got away in The Midnight Masks, an
  * elder thing token in the bag, and the Ghoul Priest shuffled in while he is still alive. A
  * standalone game reads as an empty log: no doom and no Ghoul Priest. "It is past midnight"
- * makes each player discard 2 random cards from their opening hand, which the players do by
- * hand. The elder thing token joins this scenario's bag only; as the campaign's last scenario,
+ * makes each player discard 2 random cards from their opening hand, which the game asks the
+ * players to do by hand once it starts (`byHand`). The elder thing token joins this scenario's bag only; as the campaign's last scenario,
  * that is all of "the remainder of the campaign". Pass the whole definition as
  * `EngineContext.scenario` with The Gathering's (Ghouls, Striking Fear, Ancient Evils, the
  * Ghoul Priest) and The Midnight Masks' (Dark Cult, the cultists who got away) cards joined in. The reference card's
@@ -198,6 +198,14 @@ export const theDevourerBelow: ScenarioDefinition = {
         story: { kind: 'flag', key: ZEALOT_STORY.ghoulPriestStillAlive, value: true },
       },
       then: [{ kind: 'shuffleIntoEncounterDeck', codes: [GATHERING_CODES.ghoulPriest] }],
+    },
+    {
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: ZEALOT_STORY.itIsPastMidnight, value: true },
+      },
+      then: [{ kind: 'byHand', textKey: 'scenario.theDevourerBelow.setup.pastMidnight' }],
     },
   ],
   resolutions: theDevourerBelowResolutions,

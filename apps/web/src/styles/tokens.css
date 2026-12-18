@@ -40,9 +40,8 @@
   --color-menu-danger: #e0645a;
   --menu-shadow: 0 var(--space-2) var(--space-4) rgb(0 0 0 / 45%);
   --menu-min-width: 15rem;
-  --split-menu-max-height: 11rem;
-  /* A toast's actions are text links, underlined a little below the text (MD.5b). */
-  --toast-link-offset: 0.2em;
+  /* An action's ways (SplitAction's bubble) scroll past this, so the bubble fits on a phone. */
+  --split-menu-max-height: min(16rem, 45dvh);
   /* Behind an open dialog. */
   --color-scrim: rgb(3 8 7 / 78%);
   /* The play screen's header row darkens the playmat towards the top of the screen. */
@@ -85,7 +84,7 @@
   /*
    * The colours of the location connection symbols, as the printed cards colour each symbol (map
    * tiles), sampled from the card pictures: Night of the Zealot's, Return to the Night of the
-   * Zealot's for heart and star, the Core Set (2026)'s for spade and clover; the same in both
+   * Zealot's for heart, star and comma, the Core Set (2026)'s for spade and clover; the same in both
    * themes, like the cards.
    */
   --color-connection-circle: #a78f32;
@@ -102,6 +101,7 @@
   --color-connection-star: #322331;
   --color-connection-spade: #ab629b;
   --color-connection-clover: #82946d;
+  --color-connection-comma: #764729;
   /*
    * The face of a card drawn by the app (map tiles, attachments): dark in both themes, like the
    * printed cards, so these are not redefined for the light theme.
@@ -110,14 +110,6 @@
   --color-card-text: #ece3cf;
   --color-card-text-muted: #b5ab95;
   --color-card-line: rgb(201 164 92 / 40%);
-  /*
-   * The frame of the play screen's notices (M3.12f), in the playmat's line style: brass rules with
-   * a quarter of the zodiac ring in each corner (panel_frame.svg, a `border-image` sliced where the
-   * corners end in its 96-unit drawing). Screens and dialogs are printed on paper instead (MD.1).
-   */
-  --panel-frame: url('./panel_frame.svg');
-  --panel-frame-slice: 24;
-  --panel-frame-width-compact: 1rem;
   /* The investigator whose turn it is: their card glows in the accent colour around its edge. */
   --turn-glow: 0 0 var(--space-3) var(--color-accent);
   /* The ornament under a screen's title (ornament_rule.svg), a small zodiac ring between rules. */
@@ -130,7 +122,6 @@
    * and rules, and a dark sepia edge. The same in both themes, like printed cards.
    */
   --color-parchment: #ebdfc2;
-  --color-parchment-shade: #d3bf93;
   --color-ink: #2b1e12;
   --color-ink-muted: #6a5536;
   --color-card-edge: #3d2b19;
@@ -251,6 +242,9 @@
   --border-width: 1px;
   /* The line a field is written on (Settings, MD.3c), a little heavier than a rule. */
   --border-width-line: 1.5px;
+  /* The step slip (StepSlip): how long it stays while it tells only what the game did, the same as its CLOSES_AFTER_SECONDS, and its draining countdown line. */
+  --step-slip-closes-after: 10s;
+  --step-slip-countdown-height: 3px;
   /* What is written on that line. */
   --font-size-field: 1.0625rem;
   /* The column of a form row's label (Settings, the wizard summary), and the height of a segmented choice's pill. */
@@ -299,24 +293,18 @@
   --token-drop-scale: 1.4;
   --ease-land: cubic-bezier(0.3, 1.4, 0.6, 1);
   /*
-   * The app mark (MD.4b, `AppMark`): its unlit ticks and short star are faint; the loading screen's
-   * next tick breathes, and the inline spinner turns once in this time, a tick at a step.
+   * The app mark's ticks as the inline spinner (MD.4b, `Spinner`): the unlit ones are faint, and
+   * it turns once in this time, a tick at a step.
    */
   --mark-unlit-opacity: 0.25;
-  --mark-short-star-opacity: 0.55;
-  --duration-mark-pulse: 0.7s;
   --duration-spinner: 1.8s;
-  --mark-startup-size: 9.5rem;
   --spinner-size: 1.25em;
-  /* Home's welcome page (MD.4c): the mark over the name, the text's measure, the rows' symbols. */
-  --welcome-mark-size: 7rem;
+  /* Home's welcome page (MD.4c): the text's measure, the rows' symbols. */
   --welcome-text-width: 34rem;
   --welcome-text-line-height: 1.5;
   --welcome-symbol-size: 2rem;
   /* The spinner's ticks, in the mark's 100-unit grid, bold enough to read at a line's height. */
   --spinner-tick-width: 9;
-  /* How long the game's own changes stay readable before their notice fades away. */
-  --duration-notice: 6s;
   /* The keyboard focus ring, in the accent colour. */
   --focus-ring-width: 2px;
   /* The play screen's menu, above the map and its floating controls. */
@@ -366,20 +354,26 @@
   --card-dialog-kicker-portrait-size: 1.875rem;
   /*
    * On a phone held upright a card dialog is a sheet along the bottom, rounded at its top, with a
-   * grab handle; its card peeks out over the sheet's top edge by this much, beside the title,
-   * which stands at least as tall as the part of the card over the sheet.
+   * grab handle, leaving `--card-dialog-peek` of the screen above it; an investigator's portrait
+   * peeks out over the sheet's top edge, beside the title, which stands at least as tall as the
+   * part of the portrait over the sheet.
    */
   --card-dialog-sheet-radius: 1.125rem;
   --card-dialog-grab-width: 2.5rem;
   --card-dialog-grab-height: 0.25rem;
-  --card-dialog-peek-width: 10.5rem;
   --card-dialog-peek: 7.375rem;
-  --card-dialog-peek-title-height: 6rem;
-  --card-dialog-peek-landscape-width: 12.5rem;
-  --card-dialog-peek-landscape: 5.25rem;
   --card-dialog-peek-portrait: 2.875rem;
   --card-dialog-peek-portrait-title-height: 3.5rem;
-  --card-dialog-peek-turn: -2deg;
+  /* The phone's location mode's paper sheet grows to half the screen, then scrolls. */
+  --location-sheet-max-height: 50dvh;
+  /*
+   * On a phone a card dialog's card is a thumbnail on the sheet, left of its title (MI.8): this
+   * wide upright, the landscape one wider, reaching this far over the sheet's top edge. It stays
+   * narrow enough to end left of the handle, which is centred on the sheet's top.
+   */
+  --card-dialog-thumb-width: 5.5rem;
+  --card-dialog-thumb-landscape-width: 6.5rem;
+  --card-dialog-thumb-overhang: 1.5rem;
   /*
    * A card dialog lowered out of the board's way (CardDialog `lowerable`): only this much of its
    * page shows along the bottom, its handle, kicker and title.
@@ -647,6 +641,9 @@
   --investigator-resources-x: 394;
   --investigator-doom-x: 204;
   --investigator-doom-y: 106;
+  --investigator-hand-x: 204;
+  --investigator-hand-y: 72;
+  --investigator-hand-width: 18;
   /*
    * The banner's scan lift (INVESTIGATOR_FACE `art.lift`), undone in the card pictures theme, and
    * how far its page strip stretches there to the card's foot, over the scan's abilities.
@@ -713,6 +710,7 @@
   --picker-count-size: 1.125rem;
   /* The round counters along the foot of an investigator card, and their tokens' count discs. */
   --stat-token-size: 2.25rem;
+  --stat-hand-width: calc(var(--stat-token-size) * 0.64);
   --stat-token-count-size: 1rem;
   /*
    * Health's and sanity's printed symbol: its pips' width in the symbol drawing's units (so they
@@ -983,6 +981,8 @@
   --home-title-arch-line: 2px;
   /* The narrowest a cover on home's shelf gets before the shelf holds one fewer per row. */
   --cover-min-width: 14.5rem;
+  /* The widest a cover gets, so a short shelf stays covers centred under the title, not one wide slab. */
+  --cover-max-width: 19rem;
   /* A team member's round portrait on a cover. */
   --cover-portrait-size: 2.5rem;
   /* The art band across a cover's top, lower on an upright phone. */
@@ -1006,6 +1006,8 @@
   --investigator-counters-y: 256;
   --investigator-doom-x: 256;
   --investigator-doom-y: 220;
+  --investigator-hand-x: 394;
+  --investigator-hand-y: 220;
   --investigator-page-left: 244;
   --investigator-page-top: 64;
   --investigator-page-width: 160;
@@ -1057,6 +1059,9 @@
   --investigator-resources-x: 328;
   --investigator-doom-x: 394;
   --investigator-doom-y: 65;
+  --investigator-hand-x: 394;
+  --investigator-hand-y: 65;
+  --investigator-hand-beside-doom-x: 361;
   --investigator-portrait-left: 6;
   --investigator-portrait-top: 8;
   --investigator-portrait-size: 72;
@@ -1087,16 +1092,6 @@
   --color-menu-danger: #a8413b;
   --menu-shadow: 0 var(--space-2) var(--space-4) rgb(40 30 15 / 30%);
   --playmat: var(--playmat-parchment);
-  --panel-frame: url('./panel_frame_light.svg');
-  /*
-   * On the parchment table the notices are parchment, a shade darker towards their edges like an
-   * old page; on the dark tables they stay see-through.
-   */
-  --panel-paper: radial-gradient(
-    ellipse at center,
-    var(--color-parchment) 55%,
-    var(--color-parchment-shade)
-  );
   --header-shade: linear-gradient(to bottom, rgb(250 245 232 / 90%), rgb(250 245 232 / 35%));
 }
 

@@ -1,7 +1,7 @@
 // handle.ts imports this module too; the cycle is safe because `stepsChangeState` is only called
 // while a command resolves, long after both modules have loaded.
 import { stepsChangeState } from '../handle';
-import { assertNever, shallowEqual, sum, withoutKey } from '@arkham/util';
+import { assertNever, range, shallowEqual, sum, withoutKey } from '@arkham/util';
 import { cardStats, comparableName, resolveAmount, type EngineContext } from '../cards';
 import type { Command, ResolveEffect, TestSkill } from '../commands';
 import type { Event } from '../events';
@@ -166,7 +166,15 @@ function forcedSteps(
 
 /** The queued step that resolves `effect` of an ability in `opened`. */
 function abilityStep(effect: AbilityEffect, opened: OpenedWindow): AbilityStep {
-  return { kind: 'ability', effect, opened, origin: effect.type };
+  return { kind: 'ability', effect, opened, origin: effectOrigin(effect) };
+}
+
+/**
+ * The command a rejection of `effect`'s step names (`QueuedStep.origin`): the effect's own, or
+ * `ResolveEffect` for a `Repeat`, which no command type stands for.
+ */
+export function effectOrigin(effect: AbilityEffect): Command['type'] {
+  return effect.type === 'Repeat' ? 'ResolveEffect' : effect.type;
 }
 
 /**
@@ -308,6 +316,11 @@ export function conditionHolds(
     case 'currentCard': {
       const current = currentCard(state, condition.deck);
       return current !== undefined && condition.codes.includes(current.code);
+    }
+    case 'currentStage': {
+      const current = currentCard(state, condition.deck);
+      const stage = current && cardStats(ctx.cards, current.code).stage?.number;
+      return stage !== undefined && condition.stages.includes(stage);
     }
     case 'countOf':
       return inRange(countOf(ctx, state, condition.of, opened), condition, playerCount);
@@ -495,6 +508,10 @@ export function resolveEffect(
   effect: AbilityEffect,
   opened: OpenedWindow,
 ): Command[] {
+  if (effect.type === 'Repeat')
+    return range(tokenX(ctx, state, effect.repeatCount, opened)).flatMap(() =>
+      effect.commands.flatMap((inner) => resolveEffect(ctx, state, inner, opened)),
+    );
   const offered = withOfferedOptions(ctx, state, effect, opened);
   if (Array.isArray(offered))
     return offered.flatMap((inner) => resolveEffect(ctx, state, inner, opened));
@@ -703,9 +720,11 @@ function measureOf(
       return card?.tokens[measure.token] ?? 0;
     case 'distance': {
       const from =
-        refs.windowInvestigator === undefined
-          ? undefined
-          : requireInvestigator(state, refs.windowInvestigator).locationId;
+        measure.from === 'self'
+          ? refs.selfLocation
+          : refs.windowInvestigator === undefined
+            ? undefined
+            : requireInvestigator(state, refs.windowInvestigator).locationId;
       if (from === undefined) return 0;
       const to = card === undefined ? undefined : locationOfCard(state, card);
       return to === undefined ? Infinity : distance(ctx, state, from, to);
@@ -878,7 +897,9 @@ function eachId(
             (bearer === undefined || inv.id === bearer) &&
             (each.name === undefined || comparableName(inv.name) === comparableName(each.name)) &&
             (each.atLocationWith === undefined ||
-              isAtLocationWith(ctx, state, inv, each.atLocationWith)),
+              isAtLocationWith(ctx, state, inv, each.atLocationWith)) &&
+            (each.holding === undefined ||
+              inRange(heldTokens(inv, each.holding.token), each.holding, state.meta.playerCount)),
         )
         .map((inv) => inv.id);
     }

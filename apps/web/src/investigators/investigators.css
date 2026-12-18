@@ -123,6 +123,11 @@
   font-size: var(--font-size-note);
 }
 
+/* A hand size a card changes, after where they are. */
+#investigators p[data-whereabouts] > [data-hand-size]::before {
+  content: '· ';
+}
+
 #investigators p[data-whereabouts] > [data-marker] {
   width: var(--stat-icon-size);
   height: var(--stat-icon-size);
@@ -159,8 +164,11 @@
   --skill-colour: var(--color-skill-agility);
 }
 
-/* Small buttons, so the panel stays compact. */
-#investigators section button {
+/*
+ * Small buttons, so the panel stays compact. A dialog's footer opened from the panel keeps the
+ * design language's full-size pills, so its outlined choice stands as tall as the brass one.
+ */
+#investigators section button:where(:not(dialog footer > button)) {
   min-width: var(--button-compact);
   min-height: var(--button-compact);
   padding: 0 var(--space-1);
@@ -239,6 +247,33 @@
   display: grid;
   justify-content: center;
   margin: 0;
+}
+
+/*
+ * The hand size, which no token counts: a small parchment card edged in the page's muted ink, its
+ * size written on it, quieter than the tokens beside it; on the tablet's banner it lies on the art.
+ */
+:is(#investigators, [data-strip]) [data-stat='handSize'] {
+  --stat-colour: var(--color-ink-muted);
+}
+
+#investigators [data-stat='handSize'] dt::before {
+  content: none;
+}
+
+#investigators dd > [data-hand] {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--stat-hand-width);
+  aspect-ratio: 5 / 7;
+  border: var(--border-width) solid var(--stat-colour);
+  border-radius: var(--card-slip-radius);
+  background: var(--color-parchment);
+  color: var(--stat-colour);
+  font-size: var(--token-count-size);
+  font-variant-numeric: lining-nums;
 }
 
 /* The counter's token (`GameToken`), its count in the token's disc. */
@@ -322,6 +357,25 @@
 
 #board > #investigators [role='group'] > ul > li[data-left] {
   opacity: 1;
+}
+
+/*
+ * The basic actions are icons with a one-word caption under them, like the details windows'
+ * action row (action_row.css), so a new player needn't guess the crate and the hand.
+ */
+#investigators [role='group'] > button[data-icon] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-items: center;
+  padding: var(--space-1);
+  border-radius: var(--radius);
+  font-size: var(--font-size-caption);
+  white-space: nowrap;
+}
+
+#investigators [role='group'] > button[data-icon]::before {
+  margin: 0;
 }
 
 #investigators button[data-icon='investigate']::before {
@@ -613,6 +667,20 @@
     min-width: var(--touch-target);
     min-height: var(--touch-target);
     font-size: var(--font-size-body);
+  }
+
+  /*
+   * The phone's bar has no room for the basic actions' captions beside the pips and End: round
+   * icons, their full names still read out (aria-label).
+   */
+  #board:not([data-view='investigators'])
+    > #investigators
+    > section
+    > [role='group']
+    > button[data-icon] {
+    padding: 0;
+    border-radius: var(--radius-round);
+    font-size: 0;
   }
 
   #board:not([data-view='investigators'])

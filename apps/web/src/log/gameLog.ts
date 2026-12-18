@@ -195,7 +195,7 @@ function causeOf(t: TFunction, names: Names, cause: ChangeCause): string | undef
 
 /**
  * Events the screen already tells another way: where the game is (the phase tracker, the turn
- * controls) and the encounter cards drawn (`DrawnCardsNotice`).
+ * controls) and the encounter cards drawn (`DrawnCardLines`).
  */
 const TOLD_ELSEWHERE: ReadonlySet<EventType> = new Set<EventType>([
   'PhaseChanged',
@@ -454,6 +454,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     case 'ActionsAdjusted':
     case 'ActionsSpent':
     case 'SkillBoostChanged':
+    case 'HandSizeChanged':
     case 'ActionsReset':
     case 'SkillTestEnded':
     case 'StepsQueued':
@@ -495,7 +496,7 @@ function cardMovedLine(t: TFunction, names: Names, { cardId, from, to }: CardMov
 }
 
 /** The order the verbs of a restriction take in its log key, whatever order the card lists them. */
-const VERB_ORDER = ['play', 'commit', 'discover', 'spend'] as const;
+const VERB_ORDER = ['play', 'commit', 'discover', 'spend', 'draw', 'parley'] as const;
 
 /**
  * "Alice cannot play or commit skills this round": the verbs name the key, the cards a list of
@@ -506,7 +507,7 @@ function restrictedLine(t: TFunction, names: Names, event: InvestigatorRestricte
   const { restriction } = event;
   const verbs = VERB_ORDER.filter((verb) => restriction.cannot.some((cannot) => cannot === verb));
   const key = `log.restricted.${restriction.what}.${verbs.join('_')}`;
-  if (restriction.what === 'clues') return t(key, { investigator });
+  if (restriction.what !== 'cards') return t(key, { investigator });
   const types = restriction.cards?.types ?? [];
   const cards =
     types.length === 0

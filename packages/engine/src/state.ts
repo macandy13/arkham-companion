@@ -177,6 +177,12 @@ export interface Investigator {
    */
   skillBoosts?: Partial<SkillValues>;
   /**
+   * How much player cards the app does not model change their hand size (Dr. Mya Badry's +2), as
+   * the players set it (`ManualAdjust` of kind `handSize`): signed, added to the printed 8 and the
+   * cards' modifiers (`handSize`). Left out at 0.
+   */
+  handSizeChange?: number;
+  /**
    * The picture of their investigator card (`InvestigatorCard.imageSrc`), copied at setup because
    * the investigator cards are not in the card data a resumed game runs with.
    */
@@ -599,7 +605,7 @@ type Answerable<C> = C extends Command ? { [K in keyof C]: AnswerableField<C[K]>
 
 /**
  * A command's field with its counts answerable, also those of the skill test it asks for. A field
- * that may be a number among other shapes counts too (`DamageEnemy.amount`, a `TokenAmount`).
+ * that may be a number among other shapes counts too (`MoveTokens.amount`, a `TokenAmount`).
  */
 type AnswerableField<V> =
   number extends Exclude<V, undefined>

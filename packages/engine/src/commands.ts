@@ -56,7 +56,6 @@ export type Command = AskedByCard &
     | SwapCard
     | MoveInvestigator
     | AdjustInvestigator
-    | HealInvestigator
     | GainResources
     | SpendResources
     | DrawCards
@@ -87,8 +86,6 @@ export type Command = AskedByCard &
     | DrawCard
     | EngageEnemy
     | DisengageEnemy
-    | DamageEnemy
-    | HealEnemy
     | GainSurge
     | BlankCard
     | PickAtRandom
@@ -174,6 +171,11 @@ export interface StartScenario {
   campaign?: CampaignLog;
   /** Shuffle the encounter deck after setup (default true). */
   shuffleEncounterDeck?: boolean;
+  /**
+   * The translation keys of setup instructions the players carry out themselves (`ByHandStep`),
+   * each asked as a decision once the game has started (`setupByHandDecision`).
+   */
+  byHand?: readonly string[];
 }
 
 /** Manual correction by the players ("assistant, not referee"). */
@@ -224,13 +226,15 @@ export interface AddMap {
 /**
  * The concrete corrections a `ManualAdjust` can make. `actions` changes an
  * investigator's remaining actions, like `AdjustActions`; `skillBoost` changes
- * the lasting boost of one of their skills (`Investigator.skillBoosts`).
+ * the lasting boost of one of their skills (`Investigator.skillBoosts`); `handSize` changes their
+ * hand size by a card the app doesn't know (`Investigator.handSizeChange`).
  */
 export type Adjustment =
   | { kind: 'moveCard'; cardId: InstanceId; to: Zone; index?: number }
   | { kind: 'tokens'; cardId: InstanceId; token: TokenKind; delta: number }
   | { kind: 'actions'; investigatorId: InvestigatorId; delta: number }
-  | { kind: 'skillBoost'; investigatorId: InvestigatorId; skill: SkillName; delta: number };
+  | { kind: 'skillBoost'; investigatorId: InvestigatorId; skill: SkillName; delta: number }
+  | { kind: 'handSize'; investigatorId: InvestigatorId; delta: number };
 
 /**
  * Puts one location that is out of play (typically set aside) onto the map
@@ -404,18 +408,6 @@ export interface AdjustInvestigator {
   investigatorId: InvestigatorId;
   token: TokenKind;
   delta: number;
-}
-
-/**
- * "Heal N damage" or "heal N horror": takes up to `amount` (a positive integer) of `stat` off an
- * active investigator, as much as they have, since healing more than is there heals what is
- * (Rules Reference, "Heal"). Produces `TokensChanged`, or nothing when there is none.
- */
-export interface HealInvestigator {
-  type: 'HealInvestigator';
-  investigatorId: InvestigatorId;
-  stat: WoundKind;
-  amount: number;
 }
 
 /**
@@ -630,6 +622,8 @@ export interface DefeatInvestigator {
   investigatorId: InvestigatorId;
   /** The 1 trauma the card adds, as in "is defeated and suffers 1 physical trauma". */
   trauma?: TraumaKind;
+  /** "… is killed": defeated, and killed in the campaign once the scenario ends (`Defeat.killed`). */
+  killed?: true;
 }
 
 /**
@@ -720,7 +714,8 @@ export interface ReleaseChaosToken {
 
 /**
  * Where `MoveTokens` takes tokens from or puts them: the token pool, the current agenda, a card,
- * an investigator (their clues and resources), or the location an investigator is at ("place 1
+ * an investigator (any of their tokens: damage, horror, clues, resources, doom on their player
+ * cards), or the location an investigator is at ("place 1
  * of your clues on your location"). The pool holds any number; a card holds tokens only while in
  * play (Rules Reference, "Leaves Play": its tokens return to the pool), and an investigator only
  * while in the scenario.
@@ -746,7 +741,9 @@ export type TokenMoveAmount = TokenAmount | 'all' | { upTo: TokenAmount };
  * control of 1 of the clues on Constance Dumaine". Moves as many as `from` holds, and none from
  * or to a card out of play or an investigator out of the scenario, since a card effect does as
  * much as it can (Rules Reference, "Effects"). Damage moves only onto a card with health and
- * horror only onto one with sanity (FAQ, October 2024). A card counting its own tokens
+ * horror only onto one with sanity (FAQ, October 2024); no damage, dealt or moved, lands on an
+ * enemy a card keeps from being damaged, and wounds on an investigator are placed by
+ * `woundEvents`, so they can defeat them ("heal 1 horror" is a move back to the pool). A card counting its own tokens
  * (`whenTokensOnSelf`) sees moved ones like placed ones, and an enemy that ends up with as much
  * damage as its health is defeated. Doom on the agenda is checked at the mythos threshold step
  * only (`CheckDoomThreshold`). The players' own corrections stay a `ManualAdjust`. Produces
@@ -983,18 +980,6 @@ export interface DisengageEnemy {
 }
 
 /**
- * Puts `amount` (positive, "1 [per_investigator]" read against the player count) damage on an
- * enemy in play. An enemy with damage equal to or above its health (per `resolveValue`) is
- * defeated in the same step. Produces `TokensChanged`, then `EnemyDefeated`; nothing for an enemy
- * a card keeps from being damaged (`isEnemyRestricted` `damaged`, A Gathering).
- */
-export interface DamageEnemy {
-  type: 'DamageEnemy';
-  enemyId: InstanceId;
-  amount: TokenAmount;
-}
-
-/**
  * Answers the question every drawn treachery asks before its revelation
  * (`revelationDecision`): resolve it, which opens the card's `revealed`
  * window for `investigatorId`, its drawer, or with `cancelled` (a card such
@@ -1105,17 +1090,6 @@ export interface UseAbility {
   cardId: InstanceId;
   investigatorId?: InvestigatorId;
   ability: number;
-}
-
-/**
- * Removes up to `amount` (positive) damage from an enemy in play ("heal 2
- * damage from it"), as much as it has: healing an undamaged enemy does
- * nothing. Produces `TokensChanged`.
- */
-export interface HealEnemy {
-  type: 'HealEnemy';
-  enemyId: InstanceId;
-  amount: number;
 }
 
 /**
@@ -1689,7 +1663,7 @@ export interface Investigate extends ActionCommand {
 /**
  * Fight action: the investigator attacks an enemy at their location, or with `atAnyLocation`
  * one elsewhere (Marksmanship), as a card allows (combat test against its fight value). A pass deals `damage` via
- * `DamageEnemy`, or the damage the players confirm in
+ * `MoveTokens` from the pool, or the damage the players confirm in
  * `ResolveDecision.amount` (effects that add damage on a good result).
  * Produces `DecisionRequested`.
  */

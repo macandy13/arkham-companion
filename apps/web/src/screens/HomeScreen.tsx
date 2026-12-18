@@ -10,7 +10,7 @@ import { GameImportError } from '../storage/importError';
 import { CampaignCover } from './CampaignCover';
 import { downloadCampaignExport, downloadGameExport } from './downloadFile';
 import { GameCover, untitledLabel } from './GameCover';
-import { HomeTitle } from './HomeTitle';
+import { AppTitle } from './AppTitle';
 import { LoadGameLabel } from './LoadGameLabel';
 import { shelfEntries } from './shelf';
 import type { PortraitImages } from './TeamPortraits';
@@ -76,12 +76,7 @@ export function HomeScreen({
 
   return (
     <>
-      <hgroup>
-        <h1>
-          <HomeTitle />
-        </h1>
-        <p>{t('home.tagline')}</p>
-      </hgroup>
+      <AppTitle line={t('home.tagline')} />
       <nav aria-label={t('home.start')}>
         <Link to="/new?mode=campaign" data-primary>
           {t('home.newCampaign')}

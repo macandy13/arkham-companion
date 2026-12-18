@@ -55,6 +55,19 @@ export type CardValue = LocationValue | EnemyValue | AgendaValue;
 export type InvestigatorLimit = 'health' | 'sanity';
 
 /**
+ * Other investigator values a modifier may change: the hand size the upkeep phase checks
+ * ("Your maximum hand size is reduced by 2" is `{ value: 'handSize', of: 'threatArea', by: -2 }`).
+ * The players hold their hands, so the engine only shows it (`handSize`).
+ */
+export type InvestigatorValue = 'handSize';
+
+/**
+ * The hand size an investigator discards down to in the upkeep phase, unless a card changes it
+ * (Rules Reference, "Upkeep Phase", 4.5: "discards down to 8 cards").
+ */
+export const PRINTED_HAND_SIZE = 8;
+
+/**
  * Raises the cost of basic actions: Frozen in Fear's "The first move, fight, or evade action you
  * perform each round costs 1 additional action" is `{ value: 'actionCost', of: 'threatArea',
  * actions: ['move', 'fight', 'evade'], limit: { per: 'round' }, by: 1 }`; `actionCost` reads it. A
@@ -115,16 +128,19 @@ export type Modifier =
   | { value: AgendaValue; of: 'self' | 'currentAgenda'; by: ModifierAmount }
   | { value: SkillName; of: InvestigatorScope; by: ModifierAmount }
   | { value: InvestigatorLimit; of: InvestigatorScope; by: ModifierAmount }
+  | { value: InvestigatorValue; of: InvestigatorScope; by: ModifierAmount }
   | ActionCostModifier
   | LocationActionCostModifier;
 
 /**
  * How much a value modifier changes: a number, one per investigator ("+1 health per investigator",
  * `perInvestigator(1)`), or `by` for each point of a quantity read from the modifier's own card
- * ("+1 fight for each doom on it", `{ per: tokensOn(self(), 'doom'), by: 1 }`; `quantityFrom`).
+ * ("+1 fight for each doom on it", `{ per: tokensOn(self(), 'doom'), by: 1 }`; `quantityFrom`),
+ * that `by` one per investigator too ("+X health per investigator", Vault of Earthly Demise:
+ * `{ per: tokensOn(self(), 'resource'), by: perInvestigator(1) }`).
  * `modifiersOn` works it out, so readers see a number (`ActiveModifier.by`).
  */
-export type ModifierAmount = TokenAmount | { per: Quantity; by: number };
+export type ModifierAmount = TokenAmount | { per: Quantity; by: TokenAmount };
 
 /** What a modifier is applied to: a card in play or an investigator. */
 export type ModifiedSubject =
@@ -163,7 +179,8 @@ function amountOf(
   amount: ModifierAmount,
 ): number {
   return typeof amount === 'object' && 'per' in amount
-    ? amount.by * quantityFrom(ctx, state, amount.per, source)
+    ? resolveAmount(amount.by, state.meta.playerCount) *
+        quantityFrom(ctx, state, amount.per, source)
     : resolveAmount(amount, state.meta.playerCount);
 }
 
@@ -299,6 +316,26 @@ export function withModifiedLimits(
 }
 
 /**
+ * The hand size `investigator` discards down to in the upkeep phase: the printed 8
+ * (`PRINTED_HAND_SIZE`) plus every active hand size modifier and the players' own change
+ * (`Investigator.handSizeChange`), never below 0. The players keep
+ * their hands, so only the investigator's view shows it (`InvestigatorView.handSize`).
+ */
+export function handSize(ctx: EngineContext, state: GameState, investigator: Investigator): number {
+  const changes = modifiersOn(ctx, state, {
+    kind: 'investigator',
+    investigatorId: investigator.id,
+  });
+  return Math.max(
+    0,
+    changes.reduce(
+      (total, { modifier, by }) => (modifier.value === 'handSize' ? total + by : total),
+      PRINTED_HAND_SIZE + (investigator.handSizeChange ?? 0),
+    ),
+  );
+}
+
+/**
  * What `measure` reads from `investigator` (`InvestigatorMeasure`): a counter, remaining health or
  * sanity (of the limits the cards in play give, `withModifiedLimits`), or a skill with its boosts and the changes in play (`skillValues`).
  */
@@ -342,21 +379,24 @@ function names(
     case 'health':
       return isInvestigatorScope(modifier.of)
         ? subject.kind === 'investigator' &&
-            binds(state, source, modifier.of, subject.investigatorId)
+            binds(ctx, state, source, modifier.of, subject.investigatorId)
         : subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
     case 'willpower':
     case 'intellect':
     case 'combat':
     case 'agility':
     case 'sanity':
+    case 'handSize':
       return (
-        subject.kind === 'investigator' && binds(state, source, modifier.of, subject.investigatorId)
+        subject.kind === 'investigator' &&
+        binds(ctx, state, source, modifier.of, subject.investigatorId)
       );
     case 'actionCost':
       if (isLocationCost(modifier))
         return subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
       return (
-        subject.kind === 'investigator' && binds(state, source, modifier.of, subject.investigatorId)
+        subject.kind === 'investigator' &&
+        binds(ctx, state, source, modifier.of, subject.investigatorId)
       );
     default:
       return assertNever(modifier);

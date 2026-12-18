@@ -1,4 +1,4 @@
-import { CAMPAIGNS, playerCardDefs, SCENARIOS } from '@arkham/scenarios';
+import { CAMPAIGNS, playerCardDefs, SCENARIOS, type PlayableCampaign } from '@arkham/scenarios';
 import type {
   CampaignDefinition,
   CampaignDefinitionId,
@@ -23,6 +23,8 @@ export interface ScenarioEntry {
   nameKey: string;
   definition: ScenarioDefinition;
   cards: CardDb;
+  /** The packs holding its own cards when they are not its campaign's (`PlayableScenario.packCodes`). */
+  packCodes?: readonly string[];
 }
 
 /** A campaign the wizard can start; it begins with the first scenario of `definition`. */
@@ -49,24 +51,52 @@ export interface CampaignEntry {
  * only reads this list.
  */
 export const scenarioCatalog: readonly ScenarioEntry[] = SCENARIOS.map(
-  ({ definition, cards, textKey }) => ({
+  ({ definition, cards, textKey, packCodes }) => ({
     id: definition.id,
     nameKey: `scenarios.${textKey}`,
     definition,
     cards: withPlayerCards(cards),
+    ...(packCodes === undefined ? {} : { packCodes }),
   }),
 );
 
-/** Every playable campaign (`CAMPAIGNS`). */
-export const campaignCatalog: readonly CampaignEntry[] = CAMPAIGNS.map(
-  ({ definition, textKey, packCodes }) => ({
+/** The wizard's entry of a playable campaign itself, without its Return to version. */
+function campaignEntry({ definition, textKey, packCodes }: PlayableCampaign): CampaignEntry {
+  return {
     id: definition.id,
     nameKey: `campaigns.${textKey}`,
     definition,
     storyKey: `story.${textKey}`,
     packCodes,
-  }),
-);
+  };
+}
+
+/**
+ * The campaigns the collection lists packs under (`CAMPAIGNS`), each once: a Return to version
+ * shares its campaign's packs, so it has no place of its own there.
+ */
+export const collectionCampaigns: readonly CampaignEntry[] = CAMPAIGNS.map(campaignEntry);
+
+/**
+ * Every playable campaign the wizard can start: each of `CAMPAIGNS`, followed by its Return to
+ * version (`PlayableCampaign.returnTo`), which keeps the campaign's log words.
+ */
+export const campaignCatalog: readonly CampaignEntry[] = CAMPAIGNS.flatMap((playable) => {
+  const campaign = campaignEntry(playable);
+  const { returnTo } = playable;
+  return returnTo === undefined
+    ? [campaign]
+    : [
+        campaign,
+        {
+          id: returnTo.definition.id,
+          nameKey: `campaigns.${returnTo.textKey}`,
+          definition: returnTo.definition,
+          storyKey: campaign.storyKey,
+          packCodes: returnTo.packCodes,
+        },
+      ];
+});
 
 /** The scenario with `id`, if the catalog has it. */
 export function findScenario(id: ScenarioId): ScenarioEntry | undefined {
@@ -84,6 +114,11 @@ export function findCampaignOfScenario(id: ScenarioId): CampaignEntry | undefine
  */
 export function resolutionNumber(id: ResolutionId): string {
   return /\d+$/.exec(id)?.[0] ?? id;
+}
+
+/** Resolution `id`'s key in a row of resolutions, as the guide marks it: "R2". */
+export function resolutionMark(id: ResolutionId): string {
+  return `R${resolutionNumber(id)}`;
 }
 
 /**

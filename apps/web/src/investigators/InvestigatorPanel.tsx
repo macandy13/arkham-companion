@@ -187,7 +187,7 @@ export function InvestigatorPanel({
           footer={cardEffects}
         >
           <Skills board={board} investigator={investigator} />
-          <Counters board={board} investigator={investigator} />
+          <Counters board={board} investigator={investigator} whole />
         </InvestigatorCard>
       )}
       <p data-whereabouts="">

@@ -8,6 +8,7 @@ import {
   type Ability,
   type ActAdvanceRule,
   type CardAction,
+  type CardCode,
   type Modifier,
   type GroupClueCost,
   type CardRestriction,
@@ -18,6 +19,7 @@ import {
   type DecisionId,
   type LocationSymbol,
   type ScaledValue,
+  type SkillName,
   type Trait,
 } from '@arkham/engine';
 
@@ -79,9 +81,18 @@ function agenda({
  */
 export type ActOptions = ActPrintedValues &
   (
-    | { cluesPerInvestigator?: number; advance?: never }
+    | {
+        cluesPerInvestigator?: number;
+        /**
+         * The location whose investigators alone may spend the clues ("Only investigators in the
+         * Guest Hall may spend the requisite number of clues, as a group", Mysterious Gateway).
+         */
+        spentAt?: CardCode;
+        advance?: never;
+      }
     | {
         cluesPerInvestigator?: never;
+        spentAt?: never;
         /** An objective that advances it instead of a clue threshold (The Barrier, Disrupting the Ritual). */
         advance: Exclude<ActAdvanceRule, { kind: 'spendClues' }>;
       }
@@ -108,6 +119,7 @@ function act({
   set,
   stage,
   cluesPerInvestigator,
+  spentAt,
   advance,
   abilities,
   actions,
@@ -117,7 +129,11 @@ function act({
     advance ??
     (cluesPerInvestigator === undefined
       ? undefined
-      : { kind: 'spendClues', clues: perInvestigator(cluesPerInvestigator) });
+      : {
+          kind: 'spendClues',
+          clues: perInvestigator(cluesPerInvestigator),
+          ...(spentAt === undefined ? {} : { location: spentAt }),
+        });
   return withAdvance({
     ...scenarioCard(code, name, set, pictures),
     typeCode: 'act',
@@ -137,6 +153,8 @@ export interface LocationOptions {
   pictures?: PictureFormat;
   shroud: number;
   cluesPerInvestigator: number;
+  /** The skill it is investigated with instead of intellect (the Arkham Woods' Old House). */
+  investigatedWith?: SkillName;
   /** Printed traits such as Arkham or Central; none by default. */
   traits?: readonly string[];
   victory?: number;
@@ -166,6 +184,7 @@ function location({
   set,
   shroud,
   cluesPerInvestigator,
+  investigatedWith,
   traits = [],
   victory,
   abilities,
@@ -185,6 +204,7 @@ function location({
     traits: traitsOf(traits),
     shroud,
     clues: perInvestigator(cluesPerInvestigator),
+    ...(investigatedWith === undefined ? {} : { investigatedWith }),
     ...(victory === undefined ? {} : { victory }),
     ...(abilities === undefined ? {} : { abilities }),
     ...(actions === undefined ? {} : { actions }),

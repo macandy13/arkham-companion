@@ -214,6 +214,10 @@ export const appTexts = {
       agility: 'Geschick',
     },
     restricted: {
+      actions: {
+        draw: '{{investigator}} kann in dieser Runde keine Ziehen-Aktionen durchführen',
+        parley: '{{investigator}} kann in dieser Runde nicht verhandeln',
+      },
       cards: {
         play: '{{investigator}} kann in dieser Runde keine {{cards}} spielen',
         commit: '{{investigator}} kann in dieser Runde keine {{cards}} einsetzen',
@@ -350,7 +354,7 @@ export const appTexts = {
   },
   encounter: {
     drawFor: 'Für {{name}} ziehen',
-    drawnFor: '{{card}}, gezogen für {{name}}',
+    drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
     drawnLabel: 'Gezogene Begegnungskarten',
     move: {
@@ -425,7 +429,8 @@ export const appTexts = {
   },
   changes: {
     label: 'Was das Spiel getan hat',
-    correct: 'Stimmt nicht? Schritt zurücknehmen oder von Hand korrigieren.',
+    correct: 'Stimmt nicht? Zurücknehmen oder von Hand korrigieren.',
+    closesItself: 'Von selbst schließen',
   },
   skipped: {
     label: 'Von Hand erledigen',
@@ -532,6 +537,7 @@ export const appTexts = {
       star: 'Stern',
       spade: 'Pik',
       clover: 'Kleeblatt',
+      comma: 'Komma',
     },
     shroud: 'Schleier {{shroud}}',
     clues: 'Hinweise {{count}}',
@@ -716,8 +722,6 @@ export const appTexts = {
     damage: '1 Schaden zufügen',
     heal: '1 Schaden heilen',
     disengage: 'Aus dem Kampf lösen',
-    exhaust: '$t(terms.exhaust)',
-    ready: 'Spielbereit machen',
     evadedBy: '{{name}} entkommt',
     swapWith: 'Plätze tauschen mit {{name}}',
     engages: 'Verwickelt {{name}} in einen Kampf',
@@ -728,8 +732,6 @@ export const appTexts = {
       engage: 'Verwickeln',
       damage: '$t(terms.damage)',
       disengage: 'Lösen',
-      exhaust: '$t(terms.exhaust)',
-      ready: 'Bereit',
       evaded: 'Abgehängt',
       swap: 'Tauschen',
       defeat: '$t(terms.defeat)',
@@ -958,6 +960,7 @@ export const appTexts = {
         damaged: 'Kann keinen Schaden nehmen',
         move: 'Kann sich nicht bewegen',
         attackOfOpportunity: 'Macht keine Gelegenheitsangriffe',
+        moreThan1DamagePerAttack: 'Erleidet höchstens 1 Schaden pro Angriff',
       },
     },
   },
@@ -1038,6 +1041,11 @@ export const appTexts = {
     counterBubble: '{{investigator}} · {{counter}}',
     turnAt: 'Am Zug · {{location}}',
     turnTakenAt: 'Zug beendet · {{location}}',
+    handSize: 'Handkartenlimit',
+    handSizeShort: 'Hand',
+    handSizeOf: 'Handkartenlimit {{count}}',
+    lowerHandSize: 'Handkartenlimit senken',
+    raiseHandSize: 'Handkartenlimit erhöhen',
     offMap: 'An keinem Ort',
     lead: '$t(terms.leadInvestigator)',
     showCard: 'Karte von {{name}} zeigen',
@@ -1056,6 +1064,12 @@ export const appTexts = {
     takeResource: 'Ressource nehmen',
     drawCard: 'Karte ziehen',
     playCard: 'Karte spielen',
+    basicCaption: {
+      investigate: '$t(terms.investigate)',
+      takeResource: 'Ressource',
+      drawCard: 'Ziehen',
+      playCard: 'Spielen',
+    },
     cardAction: { resign: 'Aufgeben', parley: 'Verhandeln', plain: '$t(terms.action)' },
     cardActionNumbered: '{{action}} {{number}}',
     cardActionOn: '{{action}} · {{card}}',
@@ -1065,7 +1079,6 @@ export const appTexts = {
   settings: {
     title: 'Einstellungen',
     collection: 'Sammlung',
-    collectionTitle: 'Deine Sammlung',
     collectionNote: 'Neue Spiele bieten nur an, was du besitzt.',
     nothingOwned: 'Noch nichts angekreuzt',
     campaignsOwned_one: '{{owned}} von {{count}} Kampagne',
@@ -1185,6 +1198,7 @@ export const appTexts = {
     resolveRevelation: 'Abhandeln',
     cancelRevelation: 'Enthüllung verhindern',
     byHand: '{{card}} von Hand abhandeln',
+    setupByHandDone: 'Am Tisch erledigt',
     doneByHand: 'Fertig',
     byHandHint:
       'Die App führt diese Karte nicht aus. Handelt ihren Text auf dem Tisch ab und tippt dann auf Fertig.',

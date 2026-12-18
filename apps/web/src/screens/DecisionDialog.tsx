@@ -26,8 +26,8 @@ import { usePlay } from './PlayContext';
 /**
  * The first open decision (`BoardView.decisions[0]`) as a card dialog over the board
  * (`CardDialog`): the card it is about beside the page (`DecisionView.card`), the investigator who
- * answers it in the kicker over the question in the players' words, whom the encounter card being
- * resolved was drawn for and its keywords, if its revelation asked (`ResolvingCard`), for an
+ * answers it in the kicker over the question in the players' words, the encounter card being
+ * resolved, its text and keywords, if its revelation asked (`ResolvingCard`), for an
  * attack of opportunity the action that provoked it (`DecisionView.provokedBy`), the test of a skill test, and
  * one button per option, answered through `GameActions.answer` with the default
  * counts. A skill test one investigator takes also brings the test block of the skill test
@@ -102,8 +102,9 @@ export function decisionHeading(
 
 /**
  * A decision's page (`DecisionDialog`): what it is about, its test with the draw, and its
- * options with Undo, Pick on the map (with `onPicking`) and Done at the foot. Its draw and picks
- * belong to one decision, so the caller mounts one page per decision.
+ * options with Undo, Pick on the map (with `onPicking`) and, when a row is picked before it
+ * answers, Done at the foot. Its draw and picks belong to one decision, so the caller mounts one
+ * page per decision.
  */
 export function DecisionPage({
   board,
@@ -171,9 +172,18 @@ function AnswerPage({
   };
 
   const actor = actorOf(board, decision);
+  // A row with counts, a follow-up or a margin to give is picked first and answered with Done; a
+  // plain row answers on its tap, so a dialog of plain rows shows no Done it could never use.
+  const picksFirst = (option: string) =>
+    decision.counts?.[option] !== undefined ||
+    decision.followUps?.[option] !== undefined ||
+    asksMarginOf(option);
+  const needsDone = decision.options.some(picksFirst);
   return (
     <>
-      {board.resolving && <ResolvingCard board={board} card={board.resolving} />}
+      {board.resolving && (
+        <ResolvingCard board={board} card={board.resolving} decider={decision.for} />
+      )}
       {decision.provokedBy && actor && (
         <p>
           {t(`decision.provokedBy.${decision.provokedBy.action}`, {
@@ -207,8 +217,7 @@ function AnswerPage({
             // The margin is part of the outcome's answer, so its row is picked, then Done, like a
             // row with counts; no max, since the dialog doesn't know the test's modified difficulty.
             const marginHere = asksMarginOf(option);
-            const withCounts =
-              decision.counts?.[option] !== undefined || followUp !== undefined || marginHere;
+            const withCounts = picksFirst(option);
             return (
               <li key={index}>
                 <button
@@ -290,9 +299,11 @@ function AnswerPage({
               {t('decision.pickOnMap')}
             </button>
           )}
-          <button type="submit" disabled={busy || picked === undefined}>
-            {t('decision.done')}
-          </button>
+          {needsDone && (
+            <button type="submit" disabled={busy || picked === undefined}>
+              {t('decision.done')}
+            </button>
+          )}
         </footer>
       </form>
     </>

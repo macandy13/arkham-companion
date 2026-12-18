@@ -13,6 +13,7 @@ import {
   rolandThreatenedExport,
   houseOpenedExport,
   investigationOpenExport,
+  labAssistantControlledExport,
   mythosDrawnExport,
   mythosDrawnStepsExport,
   pilesFilledExport,
@@ -31,6 +32,19 @@ test('the house map with Roland Banks in the Hallway', async ({ page }) => {
     .getByRole('figure', { name: 'House' })
     .getByRole('group', { name: 'Hallway' });
   await expect(hallway.getByRole('img', { name: 'Roland Banks' })).toBeVisible();
+});
+
+test('Roland Banks controlling a Laboratory Assistant, their hand size of 10 a counter on their card', async ({
+  page,
+}) => {
+  await resumeImportedGame(
+    page,
+    'Laboratory Assistant',
+    labAssistantControlledExport('Laboratory Assistant'),
+  );
+
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  await expect(roland.getByRole('img', { name: 'Hand size 10' })).toBeVisible();
 });
 
 test('the Attic’s connections ticked in the menu its line opens, the Parlor connected as a card connects them', async ({
@@ -280,6 +294,17 @@ test('the house map in the Night and brass card style', async ({ page }) => {
 
   await expect(page.getByRole('region', { name: 'Roland Banks' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-card-theme', 'nightAndBrass');
+});
+
+test("the play screen's menu open: the game's own entries, then All games and Settings, no table skins", async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+
+  await page.getByRole('button', { name: 'Menu' }).click();
+
+  const menu = page.getByRole('navigation', { name: 'Main' });
+  await expect(menu.getByRole('link', { name: 'Settings' })).toBeVisible();
 });
 
 test('the game log after two rounds, scrolled to the newest step under its round and phase, what the app tells the players above', async ({

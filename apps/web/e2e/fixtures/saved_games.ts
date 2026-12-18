@@ -22,7 +22,11 @@ import {
 import {
   DEVOURER_BELOW_CODES,
   GATHERING_CODES,
+  laboratoryAssistant,
   MIDNIGHT_MASKS_CODES,
+  RETURN_TO_THE_DEVOURER_BELOW_CODES,
+  returnToTheDevourerBelow,
+  returnToTheDevourerBelowCards,
   SMOKE_AND_MIRRORS_CODES,
   smokeAndMirrors,
   smokeAndMirrorsCards,
@@ -439,6 +443,26 @@ export function litaControlledExport(title: string): Buffer {
 }
 
 /**
+ * Like `houseOpenedExport`, but Roland Banks controls a Laboratory Assistant, so their maximum
+ * hand size is 10. No screen puts an ally into play, so it is attached to the Hallway and moved
+ * into their play area by hand. The app's own card data has it (`playerCardDefs`).
+ */
+export function labAssistantControlledExport(title: string): Buffer {
+  const table = houseOpened(theGathering, [laboratoryAssistant]);
+  const hallway = cardIn(table, GATHERING_CODES.hallway);
+  table.play({ type: 'AttachPlayerCard', hostId: hallway, code: laboratoryAssistant.code });
+  table.play({
+    type: 'ManualAdjust',
+    adjustment: {
+      kind: 'moveCard',
+      cardId: cardIn(table, laboratoryAssistant.code),
+      to: { kind: 'playArea', investigatorId: rolandId },
+    },
+  });
+  return exportOf(title, table, 'lab_assistant_controlled');
+}
+
+/**
  * Like `houseOpenedExport`, but the Ghoul Priest, set aside at setup, has spawned in the Cellar,
  * given by hand to keep the script short, so a spec has an enemy to drag around the house.
  */
@@ -680,6 +704,29 @@ export function tangledThicketRevealedExport(title: string): Buffer {
   table.startTurn(rolandId);
   table.moveTo(rolandId, cardIn(table, DEVOURER_BELOW_CODES.arkhamWoodsTangledThicket));
   return exportOf(title, table, 'tangled_thicket_revealed');
+}
+
+/**
+ * An export file of a solo game of Return to the Devourer Below titled `title`, started from the
+ * catalog's card data: on Roland Banks' first turn they move from the Main Path into the new Arkham
+ * Woods Corpse-Ridden Clearing, one of the four woods seed 8 sets out, which reveals it, so its
+ * comma shows while the other three still show the square of their unrevealed side.
+ */
+export function corpseRiddenClearingRevealedExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(returnToTheDevourerBelowCards, [investigatorCardStats(roland)]),
+      scenario: returnToTheDevourerBelow,
+    },
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 8 },
+  );
+  table.nextPhase();
+  table.startTurn(rolandId);
+  table.moveTo(
+    rolandId,
+    cardIn(table, RETURN_TO_THE_DEVOURER_BELOW_CODES.arkhamWoodsCorpseRiddenClearing),
+  );
+  return exportOf(title, table, 'corpse_ridden_clearing_revealed');
 }
 
 /**

@@ -30,10 +30,12 @@ import {
 
 /**
  * The campaigns the tester plays from start to end (`playCampaign`): every playable one
- * (`CAMPAIGNS` of the scenarios package), as its scenarios are all among the tester's.
+ * (`CAMPAIGNS` of the scenarios package) and its Return to version, as their scenarios are all
+ * among the tester's.
  */
-const CAMPAIGNS: readonly CampaignDefinition[] = PLAYABLE_CAMPAIGNS.map(
-  ({ definition }) => definition,
+const CAMPAIGNS: readonly CampaignDefinition[] = PLAYABLE_CAMPAIGNS.flatMap(
+  ({ definition, returnTo }) =>
+    returnTo === undefined ? [definition] : [definition, returnTo.definition],
 );
 
 /**

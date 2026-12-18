@@ -6,7 +6,7 @@ import type { CardRestriction } from './restrictions';
 import type { Brand, CardCode, CardImagePath, DecisionId, EncounterSetCode } from './ids';
 import type { Keyword, KeywordGrant } from './keywords';
 import type { ScenarioDefinition } from './scenario';
-import type { SkillValues } from './state';
+import type { SkillName, SkillValues } from './state';
 import { CommandRejected } from './rejection';
 import { parsePrey, type PreyInstruction } from './prey_instruction';
 import { parseSpawn, type SpawnInstruction } from './spawn_instruction';
@@ -121,6 +121,12 @@ export interface CardStats {
   /** Only on agendas and acts. */
   stage?: CardStage;
   shroud?: number;
+  /**
+   * Only on locations: the skill an investigation of it tests instead of the one the attempt
+   * names ("This location is investigated using [willpower] instead …", the Arkham Woods' Old
+   * House). A constant of its revealed side, so `investigationSkill` reads it only then.
+   */
+  investigatedWith?: SkillName;
   /**
    * What the investigators pay to enter an unrevealed location, on top of the move, printed on
    * that side: "As an additional cost to enter Underground Cistern, investigators must spend 3
@@ -255,7 +261,8 @@ export type LocationSymbol =
   | 'heart'
   | 'star'
   | 'spade'
-  | 'clover';
+  | 'clover'
+  | 'comma';
 
 /**
  * "Limit 1 per location" (Obscuring Fog, attached to a location) or "Limit 1 per investigator"
@@ -346,13 +353,14 @@ function withInstructions(def: CardStats): CardStats {
  * How an act advances (Rules Reference, "Act Deck"):
  *
  * - `spendClues`: its printed clue threshold, which the investigators spend as a group during any
- *   turn (`advanceBySpendingClues`).
+ *   turn (`advanceBySpendingClues`), only those at `location` when its objective names one
+ *   (Mysterious Gateway's "Only investigators in the Guest Hall may spend").
  * - `spendCluesAtRoundEnd`: an objective that asks, as the round ends, whether those at `location`
  *   (everyone without one) spend `clues` as a group, the lead deciding (`decision`; The Barrier).
  * - `cluesOnSelf`: an objective that advances it once `clues` are on it (Disrupting the Ritual).
  */
 export type ActAdvanceRule =
-  | { kind: 'spendClues'; clues: ScaledValue }
+  | { kind: 'spendClues'; clues: ScaledValue; location?: CardCode }
   | { kind: 'spendCluesAtRoundEnd'; clues: ScaledValue; location?: CardCode; decision: DecisionId }
   | { kind: 'cluesOnSelf'; clues: ScaledValue };
 

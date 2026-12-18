@@ -40,6 +40,7 @@ import {
   PlayTable,
   skillTest,
   skillTestDecision,
+  skillTestOfEither,
   whenRevealed,
   resignAction,
   takeHorror,
@@ -54,7 +55,7 @@ import {
   type Zone,
   placeDoomOnAgenda,
 } from './index';
-import { answer, stateAfter } from '../test/utils';
+import { answer, resolveRevelation, stateAfter } from '../test/utils';
 import { blankUntilTurnEnds } from './player_effects';
 
 const alice = investigatorId('alice');
@@ -1549,6 +1550,36 @@ describe('decisions and attacks', () => {
         counts: { attack: { damage: { default: 1, min: 0 }, horror: { default: 2, min: 0 } } },
         provokedBy: { action: 'Investigate', card: 'study' },
       },
+    ]);
+  });
+
+  it('names the encounter card whose revelation asks a question about no card of its own', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, { locationId: study })
+      .withCard(
+        instanceId('visions'),
+        blankTreachery('visions', {
+          abilities: [
+            whenRevealed(
+              skillTestOfEither(decisionId('visions.skill'), ['willpower', 'agility'], 3),
+            ),
+          ],
+        }),
+        { kind: 'encounterDeck' },
+      )
+      .start();
+    const drawn = stateAfter(
+      context,
+      state,
+      { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
+      resolveRevelation('visions'),
+    );
+
+    const { decisions } = boardView(context, drawn);
+
+    expect(decisions).toEqual([
+      expect.objectContaining({ prompt: 'decision.chooseSkill', about: 'visions' }),
     ]);
   });
 

@@ -192,6 +192,25 @@ describe('IndexedDbStore', () => {
     expect(summary).toMatchObject({ scenarioId: 'test' });
   });
 
+  it('lists the other games, leaving out with a warning one whose log has an event this app lacks', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const readable = await store.createGame({ title: 'Readable' });
+    await store.appendEvents(readable, [started]);
+    const fromNewerApp = await store.createGame({ title: 'From a newer app' });
+    // An event type a newer build of the app added, unknown to this one's reducer.
+    const unknownEvent = { type: 'EventOfANewerApp' } as unknown as Event;
+    await store.appendEvents(fromNewerApp, [started, unknownEvent, tokens(1)]);
+
+    const list = await store.listGames();
+
+    expect(list.map(({ title }) => title)).toEqual(['Readable']);
+    expect(warn).toHaveBeenCalledWith(
+      `Leaving out ${fromNewerApp}, whose log this app cannot replay.`,
+      expect.any(TypeError),
+    );
+    warn.mockRestore();
+  });
+
   it('replays a game played since the last list', async () => {
     const id = await store.createGame();
     await store.listGames();

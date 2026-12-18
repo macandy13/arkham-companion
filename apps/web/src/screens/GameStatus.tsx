@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useReturnHere } from './AppBar';
 import { NavLink } from 'react-router';
 import type { StoreApi } from 'zustand/vanilla';
 import { type BoardView, endScenario, ROUND_PHASES } from '@arkham/engine';
@@ -11,9 +12,8 @@ import { Menu } from './Menu';
 import { OfflineMark } from './OfflineMark';
 import { RemindersButton } from './RemindersDialog';
 import { SavePicturesButton } from './SavePicturesButton';
-import { isLightSkin, TABLE_SKINS } from '../settings/settings';
-import { useSettings } from '../settings/useSettings';
 import { usePlay } from './PlayContext';
+import { turnIsTheStep } from '../investigators/turnSteps';
 
 /**
  * The play screen's status row under the header, as in the prototype: the round as its heading,
@@ -24,8 +24,9 @@ import { usePlay } from './PlayContext';
  * which the stylesheet shows there only on a phone (game.css), and "End the scenario" with a
  * resolution the players pick (`EndScenarioDialog`), for an ending the engine leaves to them. The board's counts change in place
  * through their − / + bubbles (`CounterBubble`, M6.10), so there is no mode for corrections.
- * Next is the row's primary (`data-primary`), the brass pill the turn's own step
- * in an investigator's panel takes too (game.css). Its buttons wait while a step is queued (`OpenGame.busy`), since a second tap would act
+ * Next is the row's primary (`data-primary`, the brass pill) unless an investigator's turn is the
+ * step at hand (`turnIsTheStep`, MI.13): then their panel's Start turn or End is the one brass step
+ * and Next an outlined pill. Its buttons wait while a step is queued (`OpenGame.busy`), since a second tap would act
  * on whatever the first one leaves open; the log opens meanwhile, only its going back waits.
  * `board` is the open game's `OpenGame.board`.
  */
@@ -41,6 +42,7 @@ export function GameStatus({
   const { t } = useTranslation();
   const { actions, busy } = usePlay();
   const { log } = open;
+  const scenarioName = open.scenarioNameKey ? t(open.scenarioNameKey) : t('header.thisGame');
   const [logOpen, setLogOpen] = useState(false);
   const [ending, setEnding] = useState(false);
   return (
@@ -57,7 +59,12 @@ export function GameStatus({
           </li>
         ))}
       </ol>
-      <button type="button" data-primary disabled={busy} onClick={() => void actions.nextPhase()}>
+      <button
+        type="button"
+        data-primary={turnIsTheStep(board) ? undefined : ''}
+        disabled={busy}
+        onClick={() => void actions.nextPhase()}
+      >
         {t('header.next')}
       </button>
       <button
@@ -80,10 +87,7 @@ export function GameStatus({
         />
       )}
       <OfflineMark />
-      <GameMenu
-        store={store}
-        heading={open.scenarioNameKey ? t(open.scenarioNameKey) : t('header.thisGame')}
-      >
+      <GameMenu store={store} heading={scenarioName}>
         {(close) => (
           <>
             {log && (
@@ -121,6 +125,7 @@ export function GameStatus({
       </GameMenu>
       {ending && (
         <EndScenarioDialog
+          scenarioName={scenarioName}
           resolutions={board.resolutions}
           onEnd={(resolution) => {
             setEnding(false);
@@ -152,8 +157,9 @@ function LogButton({ onOpen, inMenu = false }: { onOpen: () => void; inMenu?: bo
 /**
  * The play screen's menu behind a round icon button (MD.5a): the game's own entries under the
  * scenario's name (the status row's buttons a phone moves into it, given by `children` with the
- * way to close the menu as they act, and the game's export), the table skins, then
- * the way back to the game list and the settings, which the title bar holds on the other screens.
+ * way to close the menu as they act, and the game's export), then the way back to the game list
+ * and the settings, which the title bar holds on the other screens; the table skins stay in
+ * Settings alone (MI.15a).
  * The play screen leaves the title bar out, so the table keeps its height.
  */
 function GameMenu({
@@ -167,6 +173,7 @@ function GameMenu({
   children: (close: () => void) => ReactNode;
 }) {
   const { t } = useTranslation();
+  const here = useReturnHere();
   return (
     <Menu icon="menu" label={t('header.menu')} navLabel={t('nav.label')}>
       {(close) => (
@@ -181,8 +188,6 @@ function GameMenu({
             </ul>
           </section>
           <hr />
-          <TableMenuSection />
-          <hr />
           <ul>
             <li>
               <NavLink to="/" data-icon="games">
@@ -190,7 +195,7 @@ function GameMenu({
               </NavLink>
             </li>
             <li>
-              <NavLink to="/settings" data-icon="settings">
+              <NavLink to="/settings" state={here} data-icon="settings">
                 {t('settings.title')}
               </NavLink>
             </li>
@@ -198,30 +203,5 @@ function GameMenu({
         </div>
       )}
     </Menu>
-  );
-}
-
-/** The table skins, as in Settings, so the players change the table without leaving play. */
-function TableMenuSection() {
-  const { t } = useTranslation();
-  const [settings, update] = useSettings();
-  return (
-    <section aria-labelledby="game-menu-table">
-      <h3 id="game-menu-table">{t('settings.table')}</h3>
-      <ul>
-        {TABLE_SKINS.map((tableSkin) => (
-          <li key={tableSkin}>
-            <button
-              type="button"
-              data-icon={isLightSkin(tableSkin) ? 'day' : 'night'}
-              aria-pressed={settings.tableSkin === tableSkin}
-              onClick={() => update({ tableSkin })}
-            >
-              {t(`settings.tableSkins.${tableSkin}`)}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

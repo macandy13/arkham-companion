@@ -36,6 +36,8 @@ export function connectionGlyph(symbol: LocationSymbol, s: number): string {
       return `M 0 ${-s} C ${s * 1.2} ${-s * 0.1} ${s * 0.8} ${s * 0.75} 0 ${s * 0.25} C ${-s * 0.8} ${s * 0.75} ${-s * 1.2} ${-s * 0.1} 0 ${-s} Z M 0 ${s * 0.25} L ${s * 0.35} ${s} H ${-s * 0.35} Z`;
     case 'clover':
       return clover(s);
+    case 'comma':
+      return comma(s);
     default:
       return assertNever(symbol);
   }
@@ -61,6 +63,16 @@ function clover(s: number): string {
     leaf(-s * 0.5, s * 0.1),
     leaf(s * 0.5, s * 0.1),
     `M 0 ${s * 0.1} V ${s}`,
+  ].join(' ');
+}
+
+/** A comma: a round head in the upper half with a tail curling down to the lower left. */
+function comma(s: number): string {
+  const r = s * 0.45;
+  const y = -s * 0.3;
+  return [
+    `M ${-r} ${y} A ${r} ${r} 0 1 0 ${r} ${y} A ${r} ${r} 0 1 0 ${-r} ${y} Z`,
+    `M ${r} ${y} C ${r} ${s * 0.4} ${s * 0.1} ${s * 0.8} ${-s * 0.5} ${s}`,
   ].join(' ');
 }
 

@@ -9,6 +9,7 @@ import {
   blankLocation,
   blankTreachery,
   cardImagePath,
+  dealDamageTo,
   engagedWith,
   fixed,
   instanceId,
@@ -16,8 +17,8 @@ import {
   newGame,
   perInvestigator,
   placeCluesOnSelf,
-  PlayTable,
   playAreaOf,
+  PlayTable,
   resignAction,
   threatAreaOf,
 } from '@arkham/engine';
@@ -280,6 +281,28 @@ describe('InvestigatorBar', () => {
       );
 
       expect(within(panel('alder')).getByText(line)).toBeTruthy();
+    });
+
+    it('shows alder’s changed hand size as a counter on her card, and none for brook at the printed 8', () => {
+      const shackles = instanceId('shackles');
+      const table = PlayTable.start(
+        atStudy.withCard(
+          shackles,
+          blankTreachery('shackles', {
+            modifiers: [{ value: 'handSize', of: 'threatArea', by: -2 }],
+          }),
+          threatAreaOf(alder),
+        ),
+      );
+
+      render(
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(within(panel('alder')).getByRole('img', { name: 'Hand size 6' })).toBeTruthy();
+      expect(within(panel('brook')).queryByRole('img', { name: /Hand size/ })).toBeNull();
     });
 
     it.each([
@@ -1043,6 +1066,22 @@ describe('InvestigatorBar', () => {
       expect(within(panel('alder')).queryByRole('button', { name: / · study$/ })).toBeNull();
     });
 
+    it.each([
+      { name: 'Investigate', caption: 'Investigate' },
+      { name: 'Take a resource', caption: 'Resource' },
+      { name: 'Draw a card', caption: 'Draw' },
+      { name: 'Play a card', caption: 'Play' },
+    ])('captions "$name" with one word under its icon: $caption', ({ name, caption }) => {
+      const table = PlayTable.start(twoAtStudy.withTurnOf(alder));
+      render(
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(within(panel('alder')).getByRole('button', { name }).textContent).toBe(caption);
+    });
+
     it('"Investigate" leaves the test of the investigation to the decision dialog', async () => {
       const table = PlayTable.start(twoAtStudy.withTurnOf(alder));
       render(
@@ -1117,6 +1156,12 @@ describe('InvestigatorBar', () => {
         state: 'alder may not play cards',
         board: (table: PlayTable) =>
           investigatorWhere(table.board, alder, { forbidden: { cards: ['play'] } }),
+      },
+      {
+        button: 'Draw a card',
+        state: 'alder may not take draw actions',
+        board: (table: PlayTable) =>
+          investigatorWhere(table.board, alder, { forbidden: { actions: ['draw'] } }),
       },
     ])('turns "$button" off while $state', ({ button, board }) => {
       const table = PlayTable.start(twoAtStudy.withTurnOf(alder));
@@ -1623,7 +1668,7 @@ describe('InvestigatorBar', () => {
       );
       const { rerender } = render(bar());
 
-      table.play({ type: 'DamageEnemy', enemyId: ghoul, amount: 1 });
+      table.play(dealDamageTo(ghoul, 1));
       rerender(bar());
 
       const threatArea = within(panel('alder')).getByRole('list', { name: 'Threat area' });
