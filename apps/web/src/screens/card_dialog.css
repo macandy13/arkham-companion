@@ -152,11 +152,6 @@
   border-radius: var(--radius-round);
 }
 
-/* Beside the × where a page has both. */
-#board dialog[data-shell] > article:has(> button[data-icon='close']) > button[data-part='grab'] {
-  right: calc(var(--dialog-close-inset) + var(--touch-target) + var(--space-2));
-}
-
 #board dialog[data-shell] > article > button[data-part='grab']::before {
   content: '';
   display: block;
