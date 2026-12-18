@@ -15,7 +15,9 @@ const BASIC_ACTIONS = ['investigate', 'takeResource', 'drawCard', 'playCard'] as
 
 /**
  * The turn controls on an investigator's panel. While it is their turn: a pip per action, filled
- * for each one left (`InvestigatorView.actions`), then the basic actions as icon buttons:
+ * for each one left (`InvestigatorView.actions`), then the basic actions as icon buttons with a
+ * one-word caption under the icon, as in the details windows' action row (the full name for
+ * screen readers):
  * investigate (its test goes to the decision dialog), take a resource, and draw and play, whose cards
  * the players handle at the table (`BASIC_ACTIONS`; play asks first which resources pay for the card,
  * `PlayCardDialog`), investigate off where a card forbids it
@@ -77,11 +79,12 @@ export function TurnControls({
           key={action}
           type="button"
           aria-label={t(`investigators.${action}`)}
-          title={t(`investigators.${action}`)}
           data-icon={action}
           disabled={busy || isOff(action)}
           onClick={() => (action === 'playCard' ? setPlaying(true) : void actions[action]())}
-        />
+        >
+          {t(`investigators.basicCaption.${action}`)}
+        </button>
       ))}
       {board.cardActions(investigator.id).map((offer) => {
         const { cardId, action, groupClues } = offer;

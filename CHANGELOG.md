@@ -2,6 +2,16 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.65](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.64...arkham-companion-v0.1.65) (2026-12-17)
+
+
+### Features
+
+* **engine:** cap an attack's damage at 1 at Corpse-Ridden Clearing (MC1.10c4b) ([#1908](https://github.com/macandy13/arkham-companion/issues/1908)) ([239c514](https://github.com/macandy13/arkham-companion/commit/239c514ebe3f66f4ab08359804fa704ed772820b))
+* **engine:** kill an investigator by a card effect (MC1.10c4a) ([#1906](https://github.com/macandy13/arkham-companion/issues/1906)) ([a6d486b](https://github.com/macandy13/arkham-companion/commit/a6d486b30ae2344ad4dcae8202937ea4b9b90d14))
+* **scenarios:** Return to the Midnight Masks (MC1.10b2) ([#1895](https://github.com/macandy13/arkham-companion/issues/1895)) ([42f86ad](https://github.com/macandy13/arkham-companion/commit/42f86add0eb735bcaf94ee4018b512ba2a934e86))
+* **web:** show a card dialog's card as a thumbnail beside the title on a phone (MI.8) ([#1883](https://github.com/macandy13/arkham-companion/issues/1883)) ([d5f7dd5](https://github.com/macandy13/arkham-companion/commit/d5f7dd5267a388b8960f115bde70bbdda425b59e))
+
 ## [0.1.64](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.63...arkham-companion-v0.1.64) (2026-12-17)
 
 
