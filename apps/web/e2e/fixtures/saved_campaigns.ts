@@ -101,6 +101,33 @@ export function gatheringKilledEvents(
 }
 
 /**
+ * The events of a Night of the Zealot campaign on Easy with `team` that played The Gathering to
+ * its resolution 1 and The Midnight Masks to its resolution 2, so "It is past midnight": the log
+ * then waits for The Devourer Below.
+ */
+export function pastMidnightEvents(
+  campaignId: string,
+  team: readonly LoggedInvestigator[],
+): unknown[] {
+  return [
+    zealotStarted(campaignId, team),
+    {
+      type: 'ScenarioPlayed',
+      scenarioId: 'the-gathering',
+      outcome: { kind: 'resolution', id: 'R1' },
+    },
+    { type: 'ScenarioPositionChanged', position: 1 },
+    { type: 'StoryRecorded', key: 'itIsPastMidnight', value: { kind: 'flag', value: true } },
+    {
+      type: 'ScenarioPlayed',
+      scenarioId: 'the-midnight-masks',
+      outcome: { kind: 'resolution', id: 'R2' },
+    },
+    { type: 'ScenarioPositionChanged', position: 2 },
+  ];
+}
+
+/**
  * The events of the E2E builds' interlude test campaign (`interludeTestCampaign`) on Easy with
  * `team`, The Gathering played to its resolution 1: its interlude "A Sleepless Night" is due.
  */

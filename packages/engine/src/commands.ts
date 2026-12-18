@@ -171,6 +171,11 @@ export interface StartScenario {
   campaign?: CampaignLog;
   /** Shuffle the encounter deck after setup (default true). */
   shuffleEncounterDeck?: boolean;
+  /**
+   * The translation keys of setup instructions the players carry out themselves (`ByHandStep`),
+   * each asked as a decision once the game has started (`setupByHandDecision`).
+   */
+  byHand?: readonly string[];
 }
 
 /** Manual correction by the players ("assistant, not referee"). */

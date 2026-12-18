@@ -70,6 +70,9 @@ export const nightOfTheZealotTexts = {
         removeLita: 'Remove Lita Chantler from the deck that holds her.',
         madnessWeakness: 'Each investigator adds a random Madness weakness to their deck.',
       },
+      setup: {
+        pastMidnight: 'Each player discards 2 random cards from their opening hand.',
+      },
     },
     returnToTheDevourerBelow: {
       umordhothsHunger: {
