@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { initI18n } from '../i18n';
-import { ChoiceRows, TickRows } from './ChoiceRows';
+import { ChoiceRows } from './ChoiceRows';
 
 describe('ChoiceRows', () => {
   beforeAll(() => initI18n('en'));
@@ -46,31 +46,5 @@ describe('ChoiceRows', () => {
     fireEvent.click(screen.getByText('Resolution 1'));
 
     expect(onPick).toHaveBeenCalledWith('R1');
-  });
-});
-
-describe('TickRows', () => {
-  afterEach(cleanup);
-
-  const packs = [
-    { key: 'core', label: 'Core Set' },
-    { key: 'dunwich', label: 'The Dunwich Legacy' },
-  ];
-
-  it('ticks the rows picked and toggles the one tapped', () => {
-    const onToggle = vi.fn();
-    render(
-      <TickRows
-        legend="Night of the Zealot"
-        rows={packs}
-        picked={new Set(['core'])}
-        onToggle={onToggle}
-      />,
-    );
-
-    fireEvent.click(screen.getByRole('checkbox', { name: 'The Dunwich Legacy' }));
-
-    expect(screen.getByRole('checkbox', { name: 'Core Set' })).toHaveProperty('checked', true);
-    expect(onToggle).toHaveBeenCalledWith('dunwich', true);
   });
 });

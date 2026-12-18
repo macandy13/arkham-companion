@@ -495,7 +495,7 @@ fieldset:is([data-segmented], [data-picks]) input {
 }
 
 /*
- * The guide's choice rows outside a decision (`ChoiceRows`, `TickRows`, MI.3): a framed row per
+ * The guide's choice rows outside a decision (`ChoiceRows`, MI.3): a framed row per
  * choice like a decision's answers, its key in a narrow column, what it picks, "from the game" at
  * its end; the picked one outlined in ink, a tick in its key column when it has no key of its own.
  */
@@ -648,8 +648,55 @@ form[data-rows] fieldset {
   justify-self: start;
 }
 
-/* Choice rows take the row's whole width, unlike the pills. */
-#settings fieldset[data-choices],
+/*
+ * Settings' choice of a few long answers ("What the app tells you", MD.3g): its options as ruled
+ * lines, each with a radio drawn in ink, an open ring filled at its centre once chosen. Settings
+ * keeps the form's own marks; the choice rows are for the game's dialogs.
+ */
+fieldset[data-ruled] {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset[data-ruled] > label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  padding-block: var(--space-1);
+  border-bottom: var(--border-width) solid var(--color-paper-rule);
+  font-family: var(--font-family-label);
+  font-size: var(--font-size-field);
+  cursor: pointer;
+}
+
+fieldset[data-ruled] > label:last-child {
+  border-bottom: 0;
+}
+
+fieldset[data-ruled] input[type='radio'] {
+  flex: none;
+  width: var(--form-mark-size);
+  height: var(--form-mark-size);
+  margin: 0;
+  border: var(--border-width-line) solid var(--color-ink);
+  border-radius: var(--radius-round);
+  background: none;
+  appearance: none;
+}
+
+fieldset[data-ruled] input[type='radio']:checked {
+  background: radial-gradient(var(--color-ink) 45%, transparent 50%);
+}
+
+fieldset[data-ruled] input[type='radio']:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+}
+
+/* Ruled lines and choice rows take the row's whole width, unlike the pills. */
+#settings fieldset[data-ruled],
 form[data-rows] fieldset[data-choices] {
   justify-self: stretch;
 }

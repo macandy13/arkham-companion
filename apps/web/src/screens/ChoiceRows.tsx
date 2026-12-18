@@ -1,7 +1,7 @@
 import type { Key, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-/** One row of a `ChoiceRows` or `TickRows` list. */
+/** One row of a `ChoiceRows` list. */
 export interface ChoiceRow<K extends Key> {
   readonly key: K;
   /** What the row picks, its accessible name. */
@@ -70,37 +70,6 @@ type GroupName =
   | { legend: string; 'aria-labelledby'?: never; 'aria-label'?: never }
   | { legend?: never; 'aria-labelledby': string; 'aria-label'?: never }
   | { legend?: never; 'aria-labelledby'?: never; 'aria-label': string };
-
-/**
- * Pick any of a list (MI.3): `ChoiceRows`' framed rows with hidden checkboxes, a tick in the key
- * column of each row picked, as the collection's packs.
- */
-export function TickRows<K extends Key>({
-  legend,
-  rows,
-  picked,
-  onToggle,
-}: {
-  legend: string;
-  rows: readonly ChoiceRow<K>[];
-  picked: ReadonlySet<K>;
-  onToggle: (key: K, on: boolean) => void;
-}) {
-  return (
-    <fieldset data-choices>
-      <legend>{legend}</legend>
-      {rows.map((row) => (
-        <Row key={row.key} row={row}>
-          <input
-            type="checkbox"
-            checked={picked.has(row.key)}
-            onChange={(event) => onToggle(row.key, event.currentTarget.checked)}
-          />
-        </Row>
-      ))}
-    </fieldset>
-  );
-}
 
 /** One framed row: its hidden `children` input, key column, label with its note, and tag. */
 function Row<K extends Key>({ row, children }: { row: ChoiceRow<K>; children: ReactNode }) {
