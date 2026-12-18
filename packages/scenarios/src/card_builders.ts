@@ -15,6 +15,7 @@ import {
   type CardStats,
   type EncounterSetCode,
   type Keyword,
+  type KeywordGrant,
   type CopyLimit,
   type DecisionId,
   type LocationSymbol,
@@ -293,6 +294,8 @@ export interface TreacheryOptions {
   actions?: readonly CardAction[];
   /** Its "cannot" abilities (Locked Door: its location cannot be investigated). */
   restrictions?: readonly CardRestriction[];
+  /** Keywords it gives other cards (Mask of Umôrdhoth: its enemy gains aloof or retaliate). */
+  keywordGrants?: readonly KeywordGrant[];
   /**
    * Set for a treachery whose text the game doesn't run yet (`CardStats.byHand`): drawn, it waits
    * for the players to do it by hand. Dropped once its abilities are written.
@@ -313,6 +316,7 @@ function treachery({
   modifiers,
   actions,
   restrictions,
+  keywordGrants,
   byHand,
   pictures,
 }: TreacheryOptions): CardStats {
@@ -330,6 +334,7 @@ function treachery({
     ...(modifiers ? { modifiers } : {}),
     ...(actions ? { actions } : {}),
     ...(restrictions ? { restrictions } : {}),
+    ...(keywordGrants ? { keywordGrants } : {}),
     ...(byHand ? { byHand } : {}),
   };
 }

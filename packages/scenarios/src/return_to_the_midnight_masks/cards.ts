@@ -2,34 +2,42 @@ import {
   afterEnemyDefeatedHere,
   anEnemy,
   atEndOfPhase,
+  attachTo,
   atStage,
   cardCode,
   cardDbWith,
   cardImagePath,
   checkDoomThreshold,
-  decisionId,
-  eachInPlay,
-  eachInvestigator,
   encounterSetCode,
+  ifThereAre,
+  eachEnemy,
+  eachInvestigator,
+  farthestEnemy,
   fixed,
   forEachPoint,
   gainClues,
+  host,
+  decisionId,
+  eachInPlay,
   ifCondition,
-  ifThereAre,
   locationWith,
   move,
   moveEnemyTowards,
   moveTo,
+  nearestEnemy,
   moveTokens,
   nearestToIt,
   not,
   parleyAction,
+  placeDoomOn,
   placeDoomOnAgenda,
   placeDoomOnSelf,
   removeDoomFrom,
   placeYourClues,
   resignAction,
+  searchAndDraw,
   self,
+  shuffleEncounterDeck,
   skillTest,
   statOf,
   takeHorror,
@@ -114,8 +122,8 @@ const withTwoClues = { token: 'clue', min: 2 } as const;
  * by the real ArkhamDB codes: names, traits, keywords, connection symbols (read from the cards'
  * pictures, the same as the Core Set's versions) and values, no card text.
  *
- * Left to the players for now (#583): Easttown's tokens on an asset, Alma Hill's 3 encounter draws
- * (drawn at once, RR "Drawing Cards"), and Mask of Umôrdhoth.
+ * Left to the players for now (#583): Easttown's tokens on an asset, and Alma Hill's 3 encounter
+ * draws (drawn at once, RR "Drawing Cards").
  */
 export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
   {
@@ -307,7 +315,25 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     set: sets.theDevourersCult,
     traits: ['Item', 'Mask'],
     quantity: 2,
-    byHand: true,
+    abilities: [
+      whenRevealed(attachTo(farthestEnemy({ trait: trait('Cultist') })), placeDoomOn(host(), 1)),
+      // Read as the card is revealed: with no Cultist in play the attach above found nobody, and
+      // the Cultist drawn here is then the only one in play.
+      ifThereAre(
+        eachEnemy({ trait: trait('Cultist') }),
+        { max: 0 },
+        whenRevealed(
+          searchAndDraw({ trait: trait('Cultist'), typeCode: 'enemy' }),
+          attachTo(nearestEnemy({ trait: trait('Cultist') })),
+        ),
+      ),
+      whenRevealed(shuffleEncounterDeck()),
+    ],
+    modifiers: [{ value: 'health', of: 'host', by: 2 }],
+    keywordGrants: [
+      { gains: 'aloof', of: 'host', unique: false },
+      { gains: 'retaliate', of: 'host', unique: true },
+    ],
   }),
   build.enemy({
     code: '50044',
