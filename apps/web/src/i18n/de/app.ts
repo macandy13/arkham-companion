@@ -1011,6 +1011,7 @@ export const appTexts = {
     curse: '$t(terms.curse)',
   },
   investigators: {
+    backToCard: 'Zurück zur Karte',
     title: '$t(terms.investigators)',
     health: '$t(terms.health)',
     sanity: '$t(terms.sanity)',

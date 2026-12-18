@@ -593,6 +593,21 @@ test(
   },
 );
 
+test('Roland Banks’s whole card turned to Draw a weakness, the basic weaknesses to pick from', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+
+  await page.getByRole('button', { name: "Show Roland Banks's card" }).click();
+  await page.getByRole('button', { name: 'Draw a weakness' }).click();
+
+  await expect(
+    page
+      .getByRole('dialog', { name: 'Draw a weakness' })
+      .getByRole('button', { name: 'Back to the card' }),
+  ).toBeVisible();
+});
+
 test('The Barrier opened as a full card', async ({ page, isMobile }) => {
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
   const act = page.getByRole('region', { name: 'Act' });
