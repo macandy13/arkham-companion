@@ -5,6 +5,9 @@ import {
   cardImagePath,
   checkDoomThreshold,
   encounterSetCode,
+  whenRevealed,
+  ifThereAre,
+  eachInvestigator,
   fixed,
   forEachPoint,
   gainClues,
@@ -58,6 +61,8 @@ const sets = RETURN_TO_THE_MIDNIGHT_MASKS_SETS;
 const build = setBuilders(sets.returnToTheMidnightMasks);
 const arkham = ['Arkham'];
 const cultist = ['Humanoid', 'Cultist'];
+/** "Each investigator with 2 or more clues" (Masked Horrors). */
+const withTwoClues = { token: 'clue', min: 2 } as const;
 
 /**
  * Hand-entered card data for Return to the Midnight Masks' own cards and the Devourer's Cult, keyed
@@ -66,7 +71,7 @@ const cultist = ['Humanoid', 'Cultist'];
  *
  * Left to the players for now (#583): Easttown's tokens on an asset, Rivertown's doom removal for a
  * discarded card's icons, Billy Cooper joining the victory
- * display after a Monster is defeated at his location, Masked Horrors, the Disciple of the
+ * display after a Monster is defeated at his location, the Disciple of the
  * Devourer's doom or clue once in play, the Corpse-Taker's walk toward Rivertown or Main Path, Alma
  * Hill's 3 encounter draws (drawn at once, RR "Drawing Cards"), and Mask of Umôrdhoth.
  */
@@ -164,7 +169,15 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     name: 'Masked Horrors',
     traits: ['Power', 'Scheme'],
     quantity: 2,
-    byHand: true,
+    abilities: [
+      whenRevealed(takeHorror(2, eachInvestigator({ holding: withTwoClues }))),
+      // Horror is dealt exactly when someone holds 2 clues: no card cancels the revelation's horror.
+      ifThereAre(
+        eachInvestigator({ holding: withTwoClues }),
+        { max: 0 },
+        whenRevealed(placeDoomOnAgenda(1), checkDoomThreshold()),
+      ),
+    ],
   }),
   build.enemy({
     code: '50041',

@@ -169,6 +169,47 @@ describe('Narôgath', () => {
   });
 });
 
+describe('Masked Horrors', () => {
+  const bob = investigatorId('bob');
+  const rivertown = instanceId('rivertown');
+  const agenda = instanceId('agenda');
+  const maskedHorrors = instanceId('masked_horrors');
+
+  /** Alice and bob in Rivertown with these clues, Masked Horrors on top of the encounter deck. */
+  const tableWithClues = (clues: { alice: number; bob: number }, doomThreshold = 10) =>
+    PlayTable.start(
+      newGame()
+        .withAgenda(agenda, blankAgenda('agenda', fixed(doomThreshold)))
+        .withLocation(rivertown, blankLocation('rivertown'), { revealed: true })
+        .withCard(maskedHorrors, cardOf('50031'), encounterDeck)
+        .withInvestigator(alice, { locationId: rivertown, tokens: { clue: clues.alice } })
+        .withInvestigator(bob, { locationId: rivertown, tokens: { clue: clues.bob } })
+        .withTurnOf(alice),
+    );
+
+  it('gives 2 horror to each investigator with 2 or more clues, and no doom', () => {
+    const table = tableWithClues({ alice: 1, bob: 2 });
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(maskedHorrors);
+    table.takeWounds(bob);
+
+    expect(table.board.perInvestigator('horror')).toEqual({ alice: 0, bob: 2 });
+    expect(table.board.agenda?.doom).toBe(0);
+  });
+
+  it('places 1 doom on the agenda when nobody has 2 clues, which can advance it', () => {
+    const table = tableWithClues({ alice: 1, bob: 0 }, 1);
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(maskedHorrors);
+
+    expect(table.board.perInvestigator('horror')).toEqual({ alice: 0, bob: 0 });
+    expect(table.board.agenda?.doom).toBe(1);
+    expect(table.state.pending.map((decision) => decision.id)).toEqual(['advanceAgenda:agenda']);
+  });
+});
+
 describe("The Devourer's Cult", () => {
   it('places 1 doom on the Corpse-Taker as the mythos phase of round 2 ends', () => {
     const rivertown = instanceId('rivertown');
