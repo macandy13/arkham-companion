@@ -42,6 +42,7 @@ export function GameStatus({
   const { t } = useTranslation();
   const { actions, busy } = usePlay();
   const { log } = open;
+  const scenarioName = open.scenarioNameKey ? t(open.scenarioNameKey) : t('header.thisGame');
   const [logOpen, setLogOpen] = useState(false);
   const [ending, setEnding] = useState(false);
   return (
@@ -86,10 +87,7 @@ export function GameStatus({
         />
       )}
       <OfflineMark />
-      <GameMenu
-        store={store}
-        heading={open.scenarioNameKey ? t(open.scenarioNameKey) : t('header.thisGame')}
-      >
+      <GameMenu store={store} heading={scenarioName}>
         {(close) => (
           <>
             {log && (
@@ -127,6 +125,7 @@ export function GameStatus({
       </GameMenu>
       {ending && (
         <EndScenarioDialog
+          scenarioName={scenarioName}
           resolutions={board.resolutions}
           onEnd={(resolution) => {
             setEnding(false);

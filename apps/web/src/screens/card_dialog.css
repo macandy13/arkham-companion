@@ -476,7 +476,8 @@
 
 /*
  * The menu of a location's connections opens downwards over the tucked cards, which would cover its
- * last lines, so they step aside while it is open; the action row's menus open upwards and leave them.
+ * last lines, so they step aside while it is open; the action row's menus float over the window on
+ * a paper bubble and leave them.
  */
 #board
   dialog[data-shell]:has(> article [data-part='connections'] > button[aria-expanded='true'])

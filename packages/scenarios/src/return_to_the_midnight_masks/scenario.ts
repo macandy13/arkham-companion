@@ -3,6 +3,7 @@ import { GATHERING_SETS } from '../the_gathering/cards';
 import { MIDNIGHT_MASKS_CODES } from '../the_midnight_masks/cards';
 import { midnightMasksResolutions } from '../the_midnight_masks/resolutions';
 import { theMidnightMasks } from '../the_midnight_masks/scenario';
+import { returnToSetup } from '../return_to';
 import { RETURN_TO_THE_MIDNIGHT_MASKS_CODES, RETURN_TO_THE_MIDNIGHT_MASKS_SETS } from './cards';
 
 const codes = RETURN_TO_THE_MIDNIGHT_MASKS_CODES;
@@ -28,30 +29,6 @@ const locationVersions = new Map([
   [core.rivertown, codes.rivertown],
   [core.miskatonicUniversity, codes.miskatonicUniversity],
 ]);
-
-/**
- * `steps` with `change` applied to each placing step, inside the branches of `when` and
- * `oneAtRandom` steps too, so a step the Core Set setup nests (the Acolytes for 2 or more players)
- * changes like a top-level one.
- */
-function mapSteps(
-  steps: readonly SetupStep[],
-  change: (step: SetupStep) => SetupStep[],
-): SetupStep[] {
-  return steps.flatMap((step): SetupStep[] => {
-    if (step.kind === 'when')
-      return [
-        {
-          ...step,
-          then: mapSteps(step.then, change),
-          ...(step.otherwise && { otherwise: mapSteps(step.otherwise, change) }),
-        },
-      ];
-    if (step.kind === 'oneAtRandom')
-      return [{ ...step, options: step.options.map((option) => mapSteps(option, change)) }];
-    return change(step);
-  });
-}
 
 /** One of The Midnight Masks' setup steps as the Return to box changes it. */
 function returnToStep(step: SetupStep): SetupStep[] {
@@ -135,6 +112,6 @@ export const returnToTheMidnightMasksResolutions = midnightMasksResolutions({
 export const returnToTheMidnightMasks: ScenarioDefinition = {
   ...theMidnightMasks,
   id: scenarioId('return-to-the-midnight-masks'),
-  setup: mapSteps(theMidnightMasks.setup, returnToStep),
+  setup: returnToSetup(theMidnightMasks.setup, returnToStep),
   resolutions: returnToTheMidnightMasksResolutions,
 };

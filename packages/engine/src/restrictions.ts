@@ -89,6 +89,8 @@ export interface EnemyLocationRestriction {
  *   (`isClosedToEnemy`).
  * - `attackOfOpportunity`: an action of an investigator engaged with it does not provoke its attack
  *   ("cannot make attacks of opportunity", Elokoss).
+ * - `moreThan1DamagePerAttack`: an attack against it deals at most 1 damage ("cannot take more than
+ *   1 damage from each attack performed against it", Corpse-Ridden Clearing's enemies).
  */
 export type EnemyRestriction = (typeof ENEMY_RESTRICTIONS)[number];
 
@@ -99,6 +101,7 @@ const ENEMY_RESTRICTIONS = [
   'damaged',
   'move',
   'attackOfOpportunity',
+  'moreThan1DamagePerAttack',
 ] as const;
 
 /**
@@ -106,12 +109,13 @@ const ENEMY_RESTRICTIONS = [
  * Handcuffs ("If the attached enemy is non-Elite, it cannot ready"). An enemy with one of
  * `exceptTraits` is not held, and with `atLocationWith` only an enemy whose location has a card
  * attached that matches it: `{ cannot: 'damaged', of: 'eachEnemy', atLocationWith: { code: fire }
- * }` is A Gathering ("Each enemy at a location with a copy of Fire! attached cannot be damaged").
+ * }` is A Gathering ("Each enemy at a location with a copy of Fire! attached cannot be damaged"),
+ * and `of: 'enemiesHere'` a location's "each enemy at this location" (Corpse-Ridden Clearing).
  * Read by `isEnemyRestricted`.
  */
 export interface EnemyCardRestriction {
   cannot: EnemyRestriction;
-  of: Extract<CardScope, 'self' | 'host' | 'eachEnemy'>;
+  of: Extract<CardScope, 'self' | 'host' | 'eachEnemy' | 'enemiesHere'>;
   exceptTraits?: readonly Trait[];
   atLocationWith?: CardFilter;
 }

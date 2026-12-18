@@ -12,6 +12,7 @@ import {
   RETURN_TO_THE_MIDNIGHT_MASKS_CODES,
   returnToTheMidnightMasksCardDefs,
 } from './return_to_the_midnight_masks/cards';
+import { returnToTheDevourerBelowCardDefs } from './return_to_the_devourer_below/cards';
 import { smokeAndMirrorsCardDefs } from './smoke_and_mirrors/cards';
 import { spreadingFlamesCardDefs } from './spreading_flames/cards';
 import { theDevourerBelowCardDefs } from './the_devourer_below/cards';
@@ -187,7 +188,11 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
   {
     campaign: 'Return to the Night of the Zealot',
     pack: 'rtnotz',
-    cards: [...returnToTheGatheringCardDefs, ...returnToTheMidnightMasksCardDefs],
+    cards: [
+      ...returnToTheGatheringCardDefs,
+      ...returnToTheMidnightMasksCardDefs,
+      ...returnToTheDevourerBelowCardDefs,
+    ],
   },
   {
     campaign: 'Brethren of Ash',

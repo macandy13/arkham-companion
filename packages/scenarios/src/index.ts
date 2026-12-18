@@ -51,6 +51,11 @@ export {
 } from './the_devourer_below/cards';
 export { theDevourerBelow } from './the_devourer_below/scenario';
 export { theDevourerBelowResolutions } from './the_devourer_below/resolutions';
+export {
+  RETURN_TO_THE_DEVOURER_BELOW_CODES,
+  returnToTheDevourerBelowCards,
+} from './return_to_the_devourer_below/cards';
+export { returnToTheDevourerBelow } from './return_to_the_devourer_below/scenario';
 export { daisyWalker, rolandBanks, wendyAdams, zealotInvestigatorCards } from './investigators';
 export {
   CAMPUS,

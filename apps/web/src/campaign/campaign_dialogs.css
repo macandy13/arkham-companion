@@ -114,11 +114,6 @@
   max-width: min(var(--dialog-width-wide), 100%);
 }
 
-/* The dialog's title names whom the pick replaces, so the picker's own title would repeat it. */
-#replacement-picker #picker-heading {
-  display: none;
-}
-
 #replacement-picker footer {
   margin-block-start: var(--space-4);
 }
