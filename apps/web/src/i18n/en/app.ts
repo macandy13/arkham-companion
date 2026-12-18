@@ -944,6 +944,7 @@ export const appTexts = {
         damaged: 'Can’t be damaged',
         move: 'Can’t move',
         attackOfOpportunity: 'Makes no attacks of opportunity',
+        moreThan1DamagePerAttack: 'Takes at most 1 damage from each attack',
       },
     },
   },
@@ -1043,6 +1044,12 @@ export const appTexts = {
     takeResource: 'Take a resource',
     drawCard: 'Draw a card',
     playCard: 'Play a card',
+    basicCaption: {
+      investigate: '$t(terms.investigate)',
+      takeResource: 'Resource',
+      drawCard: 'Draw',
+      playCard: 'Play',
+    },
     cardAction: { resign: 'Resign', parley: 'Parley', plain: '$t(terms.action)' },
     cardActionNumbered: '{{action}} {{number}}',
     cardActionOn: '{{action}} · {{card}}',
@@ -1052,7 +1059,6 @@ export const appTexts = {
   settings: {
     title: 'Settings',
     collection: 'Collection',
-    collectionTitle: 'Your collection',
     collectionNote: 'New games offer only what you own.',
     nothingOwned: 'Nothing ticked yet',
     campaignsOwned_one: '{{owned}} of {{count}} campaign',

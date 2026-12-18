@@ -126,6 +126,7 @@ function NameDialog({
   } as const;
   return (
     <ConfirmDialog
+      kicker={t('terms.scenario')}
       title={t(texts[naming].title)}
       confirmLabel={t('header.addCounterConfirm')}
       onConfirm={() => onName(name)}

@@ -10,7 +10,7 @@ test('change the settings', async ({ page }) => {
 
   await test.step('Tick a box on the collection page and go back', async () => {
     await page.getByRole('link', { name: /campaign/ }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Your collection' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Collection' })).toBeVisible();
     await page.getByRole('checkbox', { name: 'Core Set', exact: true }).check();
     await page.getByRole('link', { name: 'Back' }).click();
     await expect(page.getByRole('link', { name: /campaign/ })).toContainText('Core Set');

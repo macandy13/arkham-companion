@@ -38,7 +38,13 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
   const { t, i18n } = useTranslation();
   const here = useReturnHere();
   const [settings, update] = useSettings();
-  useAppBar({ title: t('settings.title'), subtitle: t('appBar.settings'), up: '/', returns: true });
+  useAppBar({
+    title: t('settings.title'),
+    subtitle: t('appBar.settings'),
+    up: '/',
+    heading: true,
+    returns: true,
+  });
   const owned = sortedPacks(packs).filter((pack) => settings.ownedPacks.includes(pack.code));
   const ownedCampaigns = collectionCampaigns.filter((campaign) =>
     campaign.packCodes.some((code) => settings.ownedPacks.includes(code)),
@@ -46,7 +52,6 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
 
   return (
     <>
-      <h1>{t('settings.title')}</h1>
       <form id="settings">
         <section aria-labelledby="settings-collection">
           <h2 id="settings-collection">{t('settings.collection')}</h2>
