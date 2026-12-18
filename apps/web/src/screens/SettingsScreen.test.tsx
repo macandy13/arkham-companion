@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { i18next, initI18n } from '../i18n';
 import { loadSettings, saveSettings, DEFAULT_SETTINGS } from '../settings/settings';
-import { campaignCatalog } from '../scenarios/scenarioCatalog';
+import { collectionCampaigns } from '../scenarios/scenarioCatalog';
 import { SettingsScreen } from './SettingsScreen';
 
 const packs: PackDef[] = [
@@ -48,9 +48,10 @@ describe('SettingsScreen', () => {
     saveSettings({ ...DEFAULT_SETTINGS, ownedPacks: ['core'] });
     renderSettings();
 
-    // Out of every campaign the app plays, so the count grows as campaigns are added.
+    // Out of every campaign the collection lists, so the count grows as campaigns are added; a
+    // Return to version counts with its campaign.
     expect(
-      screen.getByText(`1 of ${campaignCatalog.length} campaign`, { exact: false }),
+      screen.getByText(`1 of ${collectionCampaigns.length} campaign`, { exact: false }),
     ).toBeTruthy();
   });
 

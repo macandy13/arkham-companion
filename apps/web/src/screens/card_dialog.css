@@ -239,14 +239,14 @@
  * column under its small title.
  */
 #board :is(dialog[data-dialog='location'], dialog[data-dialog='enemy']) > article > section,
-#map [data-mode='location'] > section {
+#map [data-mode='location'] > [data-part='sheet'] > section {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
 }
 
 #board :is(dialog[data-dialog='location'], dialog[data-dialog='enemy']) > article > section > h3,
-#map [data-mode='location'] > section > h3 {
+#map [data-mode='location'] > [data-part='sheet'] > section > h3 {
   margin: 0;
   font-size: var(--font-size-caption);
   font-weight: normal;
@@ -255,7 +255,7 @@
 }
 
 #board :is(dialog[data-dialog='location'], dialog[data-dialog='enemy']) > article > section > ul,
-#map [data-mode='location'] > section > ul {
+#map [data-mode='location'] > [data-part='sheet'] > section > ul {
   margin: 0;
   padding-left: var(--space-3);
 }
@@ -409,7 +409,8 @@
 
 /*
  * The menu of a location's connections opens downwards over the tucked cards, which would cover its
- * last lines, so they step aside while it is open; the action row's menus open upwards and leave them.
+ * last lines, so they step aside while it is open; the action row's menus float over the window on
+ * a paper bubble and leave them.
  */
 #board
   dialog[data-shell]:has(> article [data-part='connections'] > button[aria-expanded='true'])

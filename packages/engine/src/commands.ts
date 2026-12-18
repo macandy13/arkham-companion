@@ -171,6 +171,11 @@ export interface StartScenario {
   campaign?: CampaignLog;
   /** Shuffle the encounter deck after setup (default true). */
   shuffleEncounterDeck?: boolean;
+  /**
+   * The translation keys of setup instructions the players carry out themselves (`ByHandStep`),
+   * each asked as a decision once the game has started (`setupByHandDecision`).
+   */
+  byHand?: readonly string[];
 }
 
 /** Manual correction by the players ("assistant, not referee"). */
@@ -221,13 +226,15 @@ export interface AddMap {
 /**
  * The concrete corrections a `ManualAdjust` can make. `actions` changes an
  * investigator's remaining actions, like `AdjustActions`; `skillBoost` changes
- * the lasting boost of one of their skills (`Investigator.skillBoosts`).
+ * the lasting boost of one of their skills (`Investigator.skillBoosts`); `handSize` changes their
+ * hand size by a card the app doesn't know (`Investigator.handSizeChange`).
  */
 export type Adjustment =
   | { kind: 'moveCard'; cardId: InstanceId; to: Zone; index?: number }
   | { kind: 'tokens'; cardId: InstanceId; token: TokenKind; delta: number }
   | { kind: 'actions'; investigatorId: InvestigatorId; delta: number }
-  | { kind: 'skillBoost'; investigatorId: InvestigatorId; skill: SkillName; delta: number };
+  | { kind: 'skillBoost'; investigatorId: InvestigatorId; skill: SkillName; delta: number }
+  | { kind: 'handSize'; investigatorId: InvestigatorId; delta: number };
 
 /**
  * Puts one location that is out of play (typically set aside) onto the map
@@ -615,6 +622,8 @@ export interface DefeatInvestigator {
   investigatorId: InvestigatorId;
   /** The 1 trauma the card adds, as in "is defeated and suffers 1 physical trauma". */
   trauma?: TraumaKind;
+  /** "… is killed": defeated, and killed in the campaign once the scenario ends (`Defeat.killed`). */
+  killed?: true;
 }
 
 /**

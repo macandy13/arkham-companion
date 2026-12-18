@@ -454,6 +454,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     case 'ActionsAdjusted':
     case 'ActionsSpent':
     case 'SkillBoostChanged':
+    case 'HandSizeChanged':
     case 'ActionsReset':
     case 'SkillTestEnded':
     case 'StepsQueued':

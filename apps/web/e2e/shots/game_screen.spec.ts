@@ -13,6 +13,7 @@ import {
   rolandThreatenedExport,
   houseOpenedExport,
   investigationOpenExport,
+  labAssistantControlledExport,
   mythosDrawnExport,
   mythosDrawnStepsExport,
   pilesFilledExport,
@@ -31,6 +32,19 @@ test('the house map with Roland Banks in the Hallway', async ({ page }) => {
     .getByRole('figure', { name: 'House' })
     .getByRole('group', { name: 'Hallway' });
   await expect(hallway.getByRole('img', { name: 'Roland Banks' })).toBeVisible();
+});
+
+test('Roland Banks controlling a Laboratory Assistant, their hand size of 10 a counter on their card', async ({
+  page,
+}) => {
+  await resumeImportedGame(
+    page,
+    'Laboratory Assistant',
+    labAssistantControlledExport('Laboratory Assistant'),
+  );
+
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  await expect(roland.getByRole('img', { name: 'Hand size 10' })).toBeVisible();
 });
 
 test('the Attic’s connections ticked in the menu its line opens, the Parlor connected as a card connects them', async ({

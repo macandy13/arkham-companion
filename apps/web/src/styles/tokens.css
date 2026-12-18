@@ -40,7 +40,8 @@
   --color-menu-danger: #e0645a;
   --menu-shadow: 0 var(--space-2) var(--space-4) rgb(0 0 0 / 45%);
   --menu-min-width: 15rem;
-  --split-menu-max-height: 11rem;
+  /* An action's ways (SplitAction's bubble) scroll past this, so the bubble fits on a phone. */
+  --split-menu-max-height: min(16rem, 45dvh);
   /* Behind an open dialog. */
   --color-scrim: rgb(3 8 7 / 78%);
   /* The play screen's header row darkens the playmat towards the top of the screen. */
@@ -83,7 +84,7 @@
   /*
    * The colours of the location connection symbols, as the printed cards colour each symbol (map
    * tiles), sampled from the card pictures: Night of the Zealot's, Return to the Night of the
-   * Zealot's for heart and star, the Core Set (2026)'s for spade and clover; the same in both
+   * Zealot's for heart, star and comma, the Core Set (2026)'s for spade and clover; the same in both
    * themes, like the cards.
    */
   --color-connection-circle: #a78f32;
@@ -100,6 +101,7 @@
   --color-connection-star: #322331;
   --color-connection-spade: #ab629b;
   --color-connection-clover: #82946d;
+  --color-connection-comma: #764729;
   /*
    * The face of a card drawn by the app (map tiles, attachments): dark in both themes, like the
    * printed cards, so these are not redefined for the light theme.
@@ -291,17 +293,13 @@
   --token-drop-scale: 1.4;
   --ease-land: cubic-bezier(0.3, 1.4, 0.6, 1);
   /*
-   * The app mark (MD.4b, `AppMark`): its unlit ticks and short star are faint; the loading screen's
-   * next tick breathes, and the inline spinner turns once in this time, a tick at a step.
+   * The app mark's ticks as the inline spinner (MD.4b, `Spinner`): the unlit ones are faint, and
+   * it turns once in this time, a tick at a step.
    */
   --mark-unlit-opacity: 0.25;
-  --mark-short-star-opacity: 0.55;
-  --duration-mark-pulse: 0.7s;
   --duration-spinner: 1.8s;
-  --mark-startup-size: 9.5rem;
   --spinner-size: 1.25em;
-  /* Home's welcome page (MD.4c): the mark over the name, the text's measure, the rows' symbols. */
-  --welcome-mark-size: 7rem;
+  /* Home's welcome page (MD.4c): the text's measure, the rows' symbols. */
   --welcome-text-width: 34rem;
   --welcome-text-line-height: 1.5;
   --welcome-symbol-size: 2rem;
@@ -369,6 +367,8 @@
   /* The lower control's chevron (MI.16b): the back chevron turned to point down, or up when lowered. */
   --card-dialog-lower-turn: -90deg;
   --card-dialog-raise-turn: 90deg;
+  /* The phone's location mode's paper sheet grows to half the screen, then scrolls. */
+  --location-sheet-max-height: 50dvh;
   /*
    * On a phone a card dialog's card is a thumbnail on the sheet, left of its title (MI.8): this
    * wide upright, the landscape one wider, reaching this far over the sheet's top edge. It stays
@@ -644,6 +644,9 @@
   --investigator-resources-x: 394;
   --investigator-doom-x: 204;
   --investigator-doom-y: 106;
+  --investigator-hand-x: 204;
+  --investigator-hand-y: 72;
+  --investigator-hand-width: 18;
   /*
    * The banner's scan lift (INVESTIGATOR_FACE `art.lift`), undone in the card pictures theme, and
    * how far its page strip stretches there to the card's foot, over the scan's abilities.
@@ -710,6 +713,7 @@
   --picker-count-size: 1.125rem;
   /* The round counters along the foot of an investigator card, and their tokens' count discs. */
   --stat-token-size: 2.25rem;
+  --stat-hand-width: calc(var(--stat-token-size) * 0.64);
   --stat-token-count-size: 1rem;
   /*
    * Health's and sanity's printed symbol: its pips' width in the symbol drawing's units (so they
@@ -1005,6 +1009,8 @@
   --investigator-counters-y: 256;
   --investigator-doom-x: 256;
   --investigator-doom-y: 220;
+  --investigator-hand-x: 394;
+  --investigator-hand-y: 220;
   --investigator-page-left: 244;
   --investigator-page-top: 64;
   --investigator-page-width: 160;
@@ -1056,6 +1062,9 @@
   --investigator-resources-x: 328;
   --investigator-doom-x: 394;
   --investigator-doom-y: 65;
+  --investigator-hand-x: 394;
+  --investigator-hand-y: 65;
+  --investigator-hand-beside-doom-x: 361;
   --investigator-portrait-left: 6;
   --investigator-portrait-top: 8;
   --investigator-portrait-size: 72;

@@ -18,21 +18,22 @@
   min-width: 0;
 }
 
-#app > header p {
+#app > header :is(h1, p) {
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-#app > header p:first-child {
+#app > header :is(h1, p):first-child {
+  font-weight: normal;
   color: var(--color-accent);
   font-family: var(--font-family-print);
   font-size: var(--font-size-title);
   line-height: var(--app-bar-title-line-height);
 }
 
-#app > header p + p {
+#app > header :is(h1, p) + p {
   color: var(--color-text-muted);
   font-size: var(--font-size-note);
 }
