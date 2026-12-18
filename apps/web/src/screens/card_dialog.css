@@ -140,15 +140,21 @@
  * The control of a dialog that can be lowered: it lowers the dialog to a strip along the bottom of
  * the screen and raises it again. Lowered, the dialog is no modal (CardDialog), so the board takes
  * taps; only the page's control and title show, without its card. Where the page is no sheet it is
- * a round button in the corner across from the ×, its chevron pointing where the page goes
+ * a round button in the page's upper right corner, where the × of other windows stands (a decision
+ * has none), clear of the card at the page's left, its chevron pointing where the page goes
  * (MI.16b); on the phone's sheet it is the grab handle (below).
  */
 #board dialog[data-shell] > article > button[data-part='grab'] {
   position: absolute;
   top: var(--dialog-close-inset);
-  left: var(--dialog-close-inset);
+  right: var(--dialog-close-inset);
   padding: 0;
   border-radius: var(--radius-round);
+}
+
+/* Beside the × where a page has both. */
+#board dialog[data-shell] > article:has(> button[data-icon='close']) > button[data-part='grab'] {
+  right: calc(var(--dialog-close-inset) + var(--touch-target) + var(--space-2));
 }
 
 #board dialog[data-shell] > article > button[data-part='grab']::before {
@@ -166,7 +172,7 @@
   rotate: var(--card-dialog-raise-turn);
 }
 
-/* The title keeps clear of the button as of the ×, so it stays centred; the sheet's handle sits above it. */
+/* The title keeps clear of the button as of the ×, on both sides so it stays centred; the sheet's handle sits above it. */
 @media not ((orientation: portrait) and (max-width: 40rem)) {
   #board dialog[data-shell] > article:has(> button[data-part='grab']) > hgroup {
     padding-inline: var(--touch-target);
