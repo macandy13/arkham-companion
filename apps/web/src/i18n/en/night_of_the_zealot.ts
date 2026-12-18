@@ -70,6 +70,16 @@ export const nightOfTheZealotTexts = {
         removeLita: 'Remove Lita Chantler from the deck that holds her.',
         madnessWeakness: 'Each investigator adds a random Madness weakness to their deck.',
       },
+      setup: {
+        pastMidnight: 'Each player discards 2 random cards from their opening hand.',
+      },
+    },
+    returnToTheDevourerBelow: {
+      umordhothsHunger: {
+        prompt: '{{card}}: after your random discard, is your hand empty?',
+        cardsLeft: 'No, I still have cards in hand',
+        handEmpty: 'Yes, my hand is empty: I am killed',
+      },
     },
   },
   scenarios: {
@@ -78,8 +88,12 @@ export const nightOfTheZealotTexts = {
     theDevourerBelow: 'The Devourer Below',
     returnToTheGathering: 'Return to The Gathering',
     returnToTheMidnightMasks: 'Return to The Midnight Masks',
+    returnToTheDevourerBelow: 'Return to The Devourer Below',
   },
-  campaigns: { nightOfTheZealot: 'Night of the Zealot' },
+  campaigns: {
+    nightOfTheZealot: 'Night of the Zealot',
+    returnToTheNightOfTheZealot: 'Return to the Night of the Zealot',
+  },
   // The campaign notes in our own words, not the campaign guide's.
   story: {
     nightOfTheZealot: {

@@ -285,6 +285,7 @@ export function handleDefeatInvestigator(
     investigatorId: investigator.id,
     cause: 'cardEffect',
     ...(cmd.trauma === undefined ? {} : { trauma: cmd.trauma }),
+    ...(cmd.killed === undefined ? {} : { killed: cmd.killed }),
   });
 }
 

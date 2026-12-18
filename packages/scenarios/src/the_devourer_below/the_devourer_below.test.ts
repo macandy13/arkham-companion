@@ -236,6 +236,28 @@ describe('The Devourer Below setup in the campaign', () => {
     expect(command.cards.find((card) => card.id === agenda)?.tokens?.doom).toBe(doom);
   });
 
+  it.each([
+    {
+      when: 'it was past midnight',
+      pastMidnight: true,
+      byHand: ['scenario.theDevourerBelow.setup.pastMidnight'],
+    },
+    { when: 'it was not past midnight', pastMidnight: false, byHand: undefined },
+  ])(
+    'asks each player to discard 2 random cards from their opening hand by hand when $when',
+    ({ pastMidnight, byHand }) => {
+      const command = scenario.compileSetup(ctx, {
+        seed: 1,
+        investigators: [rolandSeat],
+        campaign: logWith({
+          [ZEALOT_STORY.itIsPastMidnight]: { kind: 'flag', value: pastMidnight },
+        }),
+      });
+
+      expect(command.byHand).toEqual(byHand);
+    },
+  );
+
   /** Peter Warren and The Masked Hunter got away; the others were interrogated. */
   const peterAndTheHunter: CampaignLog['story'] = {
     [ZEALOT_STORY.cultistsWhoGotAway]: {

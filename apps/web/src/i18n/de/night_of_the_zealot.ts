@@ -70,6 +70,16 @@ export const nightOfTheZealotTexts = {
         removeLita: 'Entfernt Lita Chantler aus dem Deck, in dem sie ist.',
         madnessWeakness: 'Jeder Ermittler nimmt eine zufällige Schwäche „Wahnsinn“ in sein Deck.',
       },
+      setup: {
+        pastMidnight: 'Jeder Spieler legt 2 zufällige Karten aus seiner Starthand ab.',
+      },
+    },
+    returnToTheDevourerBelow: {
+      umordhothsHunger: {
+        prompt: '{{card}}: Ist deine Hand nach dem zufälligen Ablegen leer?',
+        cardsLeft: 'Nein, ich habe noch Karten auf der Hand',
+        handEmpty: 'Ja, meine Hand ist leer: Ich werde getötet',
+      },
     },
   },
   scenarios: {
@@ -78,8 +88,12 @@ export const nightOfTheZealotTexts = {
     theDevourerBelow: 'Der Verschlinger aus der Tiefe',
     returnToTheGathering: 'Rückkehr zu: Die Zusammenkunft',
     returnToTheMidnightMasks: 'Rückkehr zu: Die Mitternachtsmasken',
+    returnToTheDevourerBelow: 'Rückkehr zu: Der Verschlinger aus der Tiefe',
   },
-  campaigns: { nightOfTheZealot: 'Die Nacht des Zeloten' },
+  campaigns: {
+    nightOfTheZealot: 'Die Nacht des Zeloten',
+    returnToTheNightOfTheZealot: 'Rückkehr zu: Die Nacht des Zeloten',
+  },
   story: {
     nightOfTheZealot: {
       houseStillStanding: {

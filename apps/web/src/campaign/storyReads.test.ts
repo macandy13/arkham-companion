@@ -73,6 +73,23 @@ describe('storyReadLines', () => {
     ]);
   });
 
+  it('words a step the players do by hand: "It was past midnight" has each player discard 2 cards', () => {
+    expect(
+      linesOf([
+        {
+          condition: { kind: 'flag', key: 'itIsPastMidnight', value: true },
+          holds: true,
+          steps: [{ kind: 'byHand', textKey: 'scenario.theDevourerBelow.setup.pastMidnight' }],
+        },
+      ]),
+    ).toEqual([
+      {
+        entry: 'It was past midnight.',
+        effects: ['Each player discards 2 random cards from their opening hand.'],
+      },
+    ]);
+  });
+
   it('counts the names under a list heading for doom on The Arkham Woods', () => {
     expect(
       linesOf([

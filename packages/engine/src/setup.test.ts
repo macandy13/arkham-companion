@@ -1122,6 +1122,37 @@ describe('compileSetup replaceDeckCard', () => {
   });
 });
 
+describe('compileSetup attach', () => {
+  it('attaches the vault to the set-aside devourer', () => {
+    const def = makeDefinition({
+      setup: [
+        { kind: 'setAside', codes: [cardCode('devourer')] },
+        { kind: 'attach', code: cardCode('vault'), to: cardCode('devourer') },
+      ],
+    });
+
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    expect(command.cards.map((card) => [card.id, card.zone])).toEqual([
+      ['devourer#1', { kind: 'setAside' }],
+      ['vault#1', { kind: 'attachedTo', hostId: 'devourer#1' }],
+    ]);
+  });
+
+  it('rejects attaching to a card the setup has not placed', () => {
+    const def = makeDefinition({
+      setup: [{ kind: 'attach', code: cardCode('vault'), to: cardCode('devourer') }],
+    });
+
+    expect(() =>
+      scenario.compileSetup({ cards: investigatorCards, scenario: def }, makeSetupOptions()),
+    ).toThrow(CommandRejected);
+  });
+});
+
 describe('compileSetup shuffle keeping some cards', () => {
   it('keeps the top 2 of the 4 shuffled cultists and takes the other 2 out of the game', () => {
     const def = makeDefinition({
@@ -1207,6 +1238,32 @@ describe('compileSetup investigatorsStartWith', () => {
     expect(command.investigators.map((investigator) => heldTokens(investigator, 'clue'))).toEqual([
       1, 1,
     ]);
+  });
+});
+
+describe('compileSetup byHand', () => {
+  it('passes the words of a by-hand step on to the game, which asks the players', () => {
+    const def = makeDefinition({
+      setup: [{ kind: 'byHand', textKey: 'scenario.test.setup.discardTwo' }],
+    });
+
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    expect(command.byHand).toEqual(['scenario.test.setup.discardTwo']);
+  });
+
+  it('passes none on for a setup without by-hand steps', () => {
+    const def = makeDefinition({ setup: [{ kind: 'investigatorsStartWith', clues: 1 }] });
+
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    expect(command.byHand).toBeUndefined();
   });
 });
 

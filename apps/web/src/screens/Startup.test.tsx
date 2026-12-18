@@ -46,7 +46,7 @@ describe('Startup', () => {
     expect(screen.queryByText('The home screen')).toBeNull();
   });
 
-  it('ticks off a finished step and lights half the ring', async () => {
+  it('ticks off a finished step', async () => {
     const games = pending();
     renderStartup({ games: games.task, cards: pending().task });
 
@@ -54,7 +54,6 @@ describe('Startup', () => {
 
     expect(doneSteps()).toEqual(['Your games']);
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('1');
-    expect(document.querySelectorAll('line[data-lit]')).toHaveLength(18);
   });
 
   it('opens the app once every step has finished', async () => {

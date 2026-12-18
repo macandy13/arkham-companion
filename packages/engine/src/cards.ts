@@ -261,7 +261,8 @@ export type LocationSymbol =
   | 'heart'
   | 'star'
   | 'spade'
-  | 'clover';
+  | 'clover'
+  | 'comma';
 
 /**
  * "Limit 1 per location" (Obscuring Fog, attached to a location) or "Limit 1 per investigator"

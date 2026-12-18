@@ -1,0 +1,60 @@
+/*
+ * An action's ways behind a ⋮ (SplitAction) on a paper bubble (PaperBubble, MI.9): one line per
+ * way, a touch target each, ink on the paper like the window it floats over. A long list (a card's
+ * Move to… places) scrolls inside the bubble, so it stays on the screen above or below its ⋮. The
+ * list's selectors name `#app` (or the body, where a bubble outside a dialog goes), so they beat
+ * the screens' plain list rules, as the app's menus do (base.css).
+ */
+[data-bubble='menu'] {
+  display: grid;
+  gap: var(--space-1);
+  min-width: var(--menu-min-width);
+  max-width: calc(100vw - 2 * var(--bubble-margin));
+  box-sizing: border-box;
+}
+
+[data-bubble='menu'] > h2 {
+  text-align: start;
+}
+
+:is(#app, body) [data-bubble='menu'] > ul {
+  display: grid;
+  gap: 0;
+  max-height: var(--split-menu-max-height);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+:is(#app, body) [data-bubble='menu'] > ul > li {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+:is(#app, body) [data-bubble='menu'] > ul > li + li {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+:is(#app, body) [data-bubble='menu'] > ul > li > button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-1) var(--space-2);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+}
+
+:is(#app, body) [data-bubble='menu'] > ul > li > button:not(:disabled):hover {
+  background: var(--color-menu-hover);
+}

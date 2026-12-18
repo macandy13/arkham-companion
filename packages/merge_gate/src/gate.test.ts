@@ -11,6 +11,7 @@ import {
   type PullRequestReview,
   type RepoPath,
 } from './gate.ts';
+import type { FileDiff } from './redraw.ts';
 
 const owner = 'macandy13' as GitHubLogin;
 const bot = 'arkham-claude[bot]' as GitHubLogin;
@@ -19,6 +20,7 @@ const policy: GatePolicy = { owner, verdictAuthors: [owner, bot], releaseAuthor:
 
 const headSha = 'a'.repeat(40) as CommitSha;
 const olderSha = 'b'.repeat(40) as CommitSha;
+const otherApprovedSha = 'c'.repeat(40) as CommitSha;
 
 const testFile = 'apps/web/src/play/header.test.tsx' as RepoPath;
 const engineFile = 'packages/engine/src/doom.ts' as RepoPath;
@@ -103,6 +105,108 @@ describe('decideGate', () => {
     const outcome = decideGate(pr({ changedFiles: [goldenFile], reviews }), policy);
 
     expect(outcome.kind).toBe(kind);
+  });
+
+  describe('an approval of an older commit after a base merge', () => {
+    const approval: PullRequestReview = { author: owner, state: 'APPROVED', commit: olderSha };
+    const testChange: FileDiff = {
+      path: testFile,
+      status: 'modified',
+      blob: 'test_blob',
+      patch: '@@ -1,2 +1,3 @@\n import x;\n+it("shows the title");',
+    };
+    const approvedGolden: FileDiff = { path: goldenFile, status: 'modified', blob: 'golden_one' };
+    const redrawnGolden: FileDiff = { path: goldenFile, status: 'modified', blob: 'golden_two' };
+    const workflowChange: FileDiff = {
+      path: workflowFile,
+      status: 'modified',
+      blob: 'workflow_blob',
+      patch: '@@ -3,2 +3,3 @@\n on:\n+  push:',
+    };
+
+    it('still passes when only the goldens were redrawn', () => {
+      const outcome = decideGate(
+        pr({
+          changedFiles: [testFile, goldenFile],
+          reviews: [approval],
+          sinceApproval: {
+            approvedCommit: olderSha,
+            approvedFiles: [testChange, approvedGolden],
+            headFiles: [testChange, redrawnGolden],
+            baseFiles: [],
+          },
+        }),
+        policy,
+      );
+
+      expect(outcome).toEqual({
+        kind: 'pass',
+        reason:
+          'Approved by the owner on bbbbbbb; since then only the base and the goldens changed.',
+      });
+    });
+
+    it.each<{
+      name: string;
+      reviews: PullRequestReview[];
+      approvedCommit: CommitSha;
+      approved: FileDiff[];
+      head: FileDiff[];
+      baseFiles: RepoPath[];
+    }>([
+      {
+        name: 'the code changed since',
+        reviews: [approval],
+        approvedCommit: olderSha,
+        approved: [testChange],
+        head: [
+          {
+            ...testChange,
+            blob: 'other_test_blob',
+            patch: '@@ -1,2 +1,3 @@\n import x;\n+it("hides it");',
+          },
+        ],
+        baseFiles: [testFile],
+      },
+      {
+        name: 'the diffs belong to another approval',
+        reviews: [approval],
+        approvedCommit: otherApprovedSha,
+        approved: [testChange],
+        head: [testChange],
+        baseFiles: [],
+      },
+      {
+        name: 'the owner asked for changes after approving',
+        reviews: [approval, { author: owner, state: 'CHANGES_REQUESTED', commit: olderSha }],
+        approvedCommit: olderSha,
+        approved: [testChange],
+        head: [testChange],
+        baseFiles: [],
+      },
+      {
+        name: 'the base changed a workflow the PR changes too',
+        reviews: [approval],
+        approvedCommit: olderSha,
+        approved: [workflowChange],
+        head: [{ ...workflowChange, blob: 'workflow_blob_after_base_merge' }],
+        baseFiles: [workflowFile],
+      },
+    ])(
+      'waits for the owner when $name',
+      ({ reviews, approvedCommit, approved, head, baseFiles }) => {
+        const outcome = decideGate(
+          pr({
+            changedFiles: [...head.map((file) => file.path), goldenFile],
+            reviews,
+            sinceApproval: { approvedCommit, approvedFiles: approved, headFiles: head, baseFiles },
+          }),
+          policy,
+        );
+
+        expect(outcome.kind).toBe('needs-owner');
+      },
+    );
   });
 
   it.each<{ file: RepoPath; reason: string }>([
