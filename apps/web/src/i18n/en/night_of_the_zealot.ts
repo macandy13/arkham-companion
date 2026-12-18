@@ -80,6 +80,13 @@ export const nightOfTheZealotTexts = {
         doom: 'Place 1 doom on it',
         clue: 'Place 1 of your clues on its location',
       },
+      rivertown: {
+        prompt: '{{card}}: how many willpower icons does the card you discarded have?',
+        icons1: '1 icon',
+        icons2: '2 icons',
+        icons3: '3 icons',
+        icons4: '4 icons',
+      },
     },
     returnToTheDevourerBelow: {
       umordhothsHunger: {

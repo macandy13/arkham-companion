@@ -80,6 +80,13 @@ export const nightOfTheZealotTexts = {
         doom: '1 Verderben auf ihn legen',
         clue: '1 deiner Hinweise an seinen Ort legen',
       },
+      rivertown: {
+        prompt: '{{card}}: Wie viele Willenskraft-Symbole hat die abgelegte Karte?',
+        icons1: '1 Symbol',
+        icons2: '2 Symbole',
+        icons3: '3 Symbole',
+        icons4: '4 Symbole',
+      },
     },
     returnToTheDevourerBelow: {
       umordhothsHunger: {

@@ -257,6 +257,57 @@ describe('Masked Horrors', () => {
   });
 });
 
+describe('Rivertown', () => {
+  const rivertown = instanceId('rivertown');
+  const graveyard = instanceId('graveyard');
+  const cultist = instanceId('cultist');
+  const ghoul = instanceId('ghoul');
+  /** Rivertown's answer "2 icons" to how many willpower icons the discarded card has. */
+  const twoIcons = 'scenario.returnToTheMidnightMasks.rivertown.icons2';
+  /**
+   * Alice at Rivertown on her turn; a Cultist with 3 doom in `cultistIn`, by default waiting at the
+   * Graveyard, and a Ghoul with 2 doom there, so neither engages her.
+   */
+  const aliceAtRivertown = ({ cultistIn = atLocation(graveyard) }: { cultistIn?: Zone } = {}) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(rivertown, cardOf('50030'), { revealed: true })
+        .withLocation(graveyard, blankLocation('graveyard'), { revealed: true })
+        .withInvestigator(alice, { locationId: rivertown })
+        .withCard(cultist, blankEnemy('cultist', { traits: [trait('Cultist')] }), cultistIn, {
+          tokens: { doom: 3 },
+        })
+        .withCard(ghoul, blankEnemy('ghoul', { traits: [trait('Ghoul')] }), atLocation(graveyard), {
+          tokens: { doom: 2 },
+        })
+        .withTurnOf(alice),
+    );
+
+  it('removes 2 doom from the Cultist for a discarded card with 2 willpower icons', () => {
+    const table = aliceAtRivertown();
+
+    table.useCardAction(alice, rivertown);
+    table.answerOnly(twoIcons);
+
+    expect(table.state.cards[cultist]?.tokens.doom).toBe(1);
+    expect(table.state.cards[ghoul]?.tokens.doom).toBe(2);
+  });
+
+  it('is offered no more once used, its limit being once per game', () => {
+    const table = aliceAtRivertown();
+    table.useCardAction(alice, rivertown);
+    table.answerOnly(twoIcons);
+
+    expect(table.board.cardActions(alice)).toEqual([]);
+  });
+
+  it('is not offered while no Cultist is in play', () => {
+    const table = aliceAtRivertown({ cultistIn: encounterDeck });
+
+    expect(table.board.cardActions(alice)).toEqual([]);
+  });
+});
+
 describe("The Devourer's Cult", () => {
   describe('Disciple of the Devourer', () => {
     const rivertown = instanceId('rivertown');
