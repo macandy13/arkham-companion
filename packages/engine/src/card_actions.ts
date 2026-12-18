@@ -5,6 +5,7 @@ import {
   advanceAct,
   advanceBySpendingCluesAtRoundEnd,
   conditionHolds,
+  effectOrigin,
   whenTokensOnSelf,
   type AbilityCondition,
   type AbilityEffect,
@@ -573,6 +574,6 @@ export function cardActionSteps(
     kind: 'ability',
     effect,
     opened,
-    origin: effect.type,
+    origin: effectOrigin(effect),
   }));
 }

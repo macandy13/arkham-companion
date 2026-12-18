@@ -140,6 +140,13 @@ export type WindowEvent =
    */
   | { on: 'addedToVictoryDisplay' }
   /**
+   * The card entered play from out of play (`CardMoved` from a zone out of play into one in
+   * play, such as a set-aside enemy spawning), heard by it and by each card attached to it, which
+   * enters play with it: "When Umôrdhoth enters play" on the Vault of Earthly Demise attached to
+   * him. A move within play opens nothing.
+   */
+  | { on: 'enteredPlay' }
+  /**
    * Tokens of `token` were placed on the card (`TokensChanged` with a positive delta): for an
    * objective on the card's own tokens ("If there are 2 clues per investigator on this Act,
    * advance", `whenTokensOnSelf`), which checks the count with a `valueOf` condition on the card's `tokens`. Names
@@ -399,14 +406,15 @@ export interface EachEnemyFilter extends EnemyFilter {
  * fires. Map IDs stay as they are: a scenario's maps are fixed by its setup,
  * so card data may name one. Lists are templated item by item (the
  * outcomes of a `skillTest`). A command's `source` stays as it is: `resolveEffect` stamps it with
- * the card whose ability resolves, so the card data never names it.
+ * the card whose ability resolves, so the card data never names it, and an `AbilityRepeat`'s
+ * `repeatCount` is read as it is when the ability resolves.
  */
 export type Templated<T> = T extends InstanceId
   ? RelativeCard
   : T extends InvestigatorId
     ? RelativeInvestigator
     : T extends object
-      ? { [K in keyof T]: K extends 'source' ? T[K] : Templated<T[K]> }
+      ? { [K in keyof T]: K extends 'source' | 'repeatCount' ? T[K] : Templated<T[K]> }
       : T;
 
 /**
@@ -471,7 +479,19 @@ export type AbilityCommand =
   | AbilityTest
   | AbilityForEachPoint
   | AbilityByMargin
-  | AbilityChoice;
+  | AbilityChoice
+  | AbilityRepeat;
+
+/**
+ * "Place 1 resource on this card for each act remaining in the act deck" (Vault of Earthly
+ * Demise): `commands` once for each of `repeatCount`, counted as the ability resolves (`forEachCard`).
+ * Only card data has it: the ability expands it into that many copies of its commands.
+ */
+interface AbilityRepeat {
+  type: 'Repeat';
+  repeatCount: TokenX;
+  commands: readonly AbilityCommand[];
+}
 
 /**
  * `TestSkill` with outcomes that are ability commands too, so a test in card
