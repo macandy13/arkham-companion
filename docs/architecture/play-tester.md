@@ -104,7 +104,7 @@ On PRs, [`ci.yml`](../../.github/workflows/ci.yml)'s `smoke` job runs `pnpm play
 ## Extension points
 
 - **A new scenario:** nothing here; its entry in `SCENARIOS` (`packages/scenarios/src/registry.ts`) adds it.
-- **A new campaign:** nothing here once its scenarios are playable: `CAMPAIGNS` (`packages/scenarios/src/registry.ts`) adds it to `campaignRunsFrom`; one whose next scenario depends on the log or that has interludes needs `playCampaign` to play them.
+- **A new campaign:** nothing here once its scenarios are playable: `CAMPAIGNS` (`packages/scenarios/src/registry.ts`) adds it to `campaignRunsFrom`, with its Return to version (`PlayableCampaign.returnTo`) when it has one; one whose next scenario depends on the log or that has interludes needs `playCampaign` to play them.
 - **A new real investigator:** an entry in `INVESTIGATORS` (`run.ts`), in every scenario's card data.
 - **A new rejection code:** its kind in `REFUSAL_KINDS`; typecheck fails until it is marked.
 - **A new verb:** a `Step` variant, its case in `playVerb` (and its basic action in `BASIC_ACTION_OF` when it is one), and where `offeredSteps` offers it.
