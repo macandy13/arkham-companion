@@ -1330,7 +1330,7 @@
   /*
    * The sheet: the card dialog's page on a phone (card_dialog.css), rounded at its top with the
    * handle a sheet shows, holding the kicker, the title and the values over the action row. It
-   * scrolls on its own when the reminders make it taller than half the room.
+   * scrolls on its own when the reminders make it taller than half the screen.
    */
   #board[data-view='map'] > #map > section[data-mode='location'] > [data-part='sheet'] {
     display: flex;

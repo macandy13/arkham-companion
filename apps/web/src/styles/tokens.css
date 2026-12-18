@@ -366,10 +366,10 @@
   --card-dialog-grab-width: 2.5rem;
   --card-dialog-grab-height: 0.25rem;
   --card-dialog-peek: 7.375rem;
-  /* The phone's location mode keeps at least half the room for the card on the table. */
-  --location-sheet-max-height: 50dvh;
   --card-dialog-peek-portrait: 2.875rem;
   --card-dialog-peek-portrait-title-height: 3.5rem;
+  /* The phone's location mode's paper sheet grows to half the screen, then scrolls. */
+  --location-sheet-max-height: 50dvh;
   /*
    * On a phone a card dialog's card is a thumbnail on the sheet, left of its title (MI.8): this
    * wide upright, the landscape one wider, reaching this far over the sheet's top edge. It stays
