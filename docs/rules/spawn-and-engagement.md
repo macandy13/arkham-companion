@@ -20,6 +20,8 @@
     Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with "Spawn - Any empty location" › counts a location with only a story asset as empty`](../../packages/engine/src/enemies.test.ts#L1214)
   - With none, the enemy is discarded.
     Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with "Spawn - Any empty location" › discards the enemy when no location is empty`](../../packages/engine/src/enemies.test.ts#L1276)
+- A spawning enemy enters play, so its forced "after it enters play" ability fires then: the Acolyte places 1 doom on itself as it spawns from an encounter draw ([Setup](setup.md) places that doom for an Acolyte spawned during setup).
+  Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › places 1 doom on an Acolyte as it spawns from the encounter deck`](../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L558)
 - "Spawn – Any location (empty, if able)": an empty location if there is one, else any location.
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › spawns "Any location (empty, if able)" in the only empty location`](../../packages/engine/src/enemies.test.ts#L1426)
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › asks among every location for "Any location (empty, if able)" when none is empty`](../../packages/engine/src/enemies.test.ts#L1437)
