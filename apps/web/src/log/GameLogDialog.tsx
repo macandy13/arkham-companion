@@ -88,6 +88,7 @@ export function GameLogDialog({
       </ol>
       {onGoBack && goingBack && (
         <ConfirmDialog
+          kicker={t('terms.gameLog')}
           title={t('log.goBackTitle')}
           confirmLabel={t('log.goBack')}
           onConfirm={() => {

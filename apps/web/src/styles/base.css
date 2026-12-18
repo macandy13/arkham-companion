@@ -821,6 +821,21 @@ dialog::backdrop {
   background: var(--color-scrim);
 }
 
+/*
+ * A question about no card (MI.5) stays centred on a phone, never a bottom sheet like a card
+ * dialog: it keeps a margin of table around it, and its footer's buttons share the width.
+ */
+@media (max-width: 40rem) {
+  /* Beats the alert dialog's narrower width, which is wider than a phone. */
+  dialog:not([data-shell]) {
+    max-width: calc(100% - 2 * var(--space-3));
+  }
+
+  dialog:where(:not([data-shell])) footer:has(> button[type='submit']) > button {
+    flex: 1;
+  }
+}
+
 [aria-current='page'] {
   font-weight: bold;
 }
