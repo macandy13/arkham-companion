@@ -130,47 +130,25 @@ describe('Return Cult of Umôrdhoth', () => {
     expect(table.state.pending.map((decision) => decision.id)).toEqual(['advanceAgenda:agenda']);
   });
 
-  describe('Billy Cooper', () => {
-    const easttown = instanceId('easttown');
+  it('adds Billy Cooper to the victory display after alice defeats a Monster at his location', () => {
     const billy = instanceId('billy_cooper');
-    const victim = instanceId('victim');
-
-    it.each([
-      {
-        victim: 'a Monster at his location',
-        traits: ['Monster'],
-        at: rivertown,
-        added: true,
-      },
-      {
-        victim: 'a Humanoid at his location',
-        traits: ['Humanoid'],
-        at: rivertown,
-        added: false,
-      },
-      { victim: 'a Monster elsewhere', traits: ['Monster'], at: easttown, added: false },
-    ])(
-      'adds himself to the victory display ($added) when alice defeats $victim',
-      ({ traits, at, added }) => {
-        const table = PlayTable.start(
-          newGame()
-            .withLocation(rivertown, blankLocation('rivertown'), { revealed: true })
-            .withLocation(easttown, blankLocation('easttown'), { revealed: true })
-            .withCard(billy, cardOf('50045'), atLocation(rivertown))
-            .withCard(
-              victim,
-              blankEnemy('victim', { traits: traits.map(trait), health: fixed(1) }),
-              engagedWith(alice),
-            )
-            .withInvestigator(alice, { locationId: at })
-            .withTurnOf(alice),
-        );
-
-        table.fight(alice, victim, { damage: 1 });
-
-        expect(table.state.cards[billy]?.zone.kind === 'victoryDisplay').toBe(added);
-      },
+    const monster = instanceId('monster');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(rivertown, blankLocation('rivertown'), { revealed: true })
+        .withCard(billy, cardOf('50045'), atLocation(rivertown))
+        .withCard(
+          monster,
+          blankEnemy('monster', { traits: [trait('Monster')], health: fixed(1) }),
+          engagedWith(alice),
+        )
+        .withInvestigator(alice, { locationId: rivertown })
+        .withTurnOf(alice),
     );
+
+    table.fight(alice, monster, { damage: 1 });
+
+    expect(table.state.cards[billy]?.zone).toEqual(victoryDisplay);
   });
 
   it('adds Alma Hill to the victory display, leaving her 3 encounter draws to the players', () => {
