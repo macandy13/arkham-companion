@@ -219,6 +219,8 @@ export {
   placeCluesOnSelf,
   placeCluesOnSelfUpTo,
   nearestEnemy,
+  farthestEnemy,
+  host,
   nearestLocation,
   nearestToIt,
   thisLocation,

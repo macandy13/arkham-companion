@@ -246,6 +246,12 @@ export type RelativeCard =
   /** The card this repetition of a `forEach` ability is for (`thatCard()`); none outside one. */
   | { ref: 'thatCard' }
   /**
+   * The card the card with the ability is attached to (`host()`), read as each effect resolves, so
+   * an effect after an attach names the new host: "attach to the farthest [[Cultist]] enemy and
+   * place 1 doom on that enemy" (Mask of Umôrdhoth). None while it is attached to nothing.
+   */
+  | { ref: 'host' }
+  /**
    * The one copy of `code` in the game, in whatever zone: for a scenario's
    * unique cards ("the Parlor", "the Ghoul Priest"); none while the game holds
    * no copy or several, and the effect is skipped with `AbilityEffectSkipped`.

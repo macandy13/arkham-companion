@@ -20,6 +20,8 @@
     Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with "Spawn - Any empty location" › counts a location with only a story asset as empty`](../../packages/engine/src/enemies.test.ts#L1214)
   - With none, the enemy is discarded.
     Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with "Spawn - Any empty location" › discards the enemy when no location is empty`](../../packages/engine/src/enemies.test.ts#L1276)
+- A spawning enemy enters play, so its forced "after it enters play" ability fires then: the Acolyte places 1 doom on itself as it spawns from an encounter draw ([Setup](setup.md) places that doom for an Acolyte spawned during setup).
+  Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › places 1 doom on an Acolyte as it spawns from the encounter deck`](../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L558)
 - "Spawn – Any location (empty, if able)": an empty location if there is one, else any location.
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › spawns "Any location (empty, if able)" in the only empty location`](../../packages/engine/src/enemies.test.ts#L1426)
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › asks among every location for "Any location (empty, if able)" when none is empty`](../../packages/engine/src/enemies.test.ts#L1437)
@@ -43,7 +45,7 @@
     Test: [`packages/scenarios/src/spreading_flames/spreading_flames.test.ts › Spreading Flames act 3, Searching for Dr. Armitage › spawns the Servant of Flame at Miskatonic Quad, engaging the tank there, with 3 clues per investigator on the Quad`](../../packages/scenarios/src/spreading_flames/spreading_flames.test.ts#L462)
   - There is no limit on enemies engaged with one investigator.
 - Engaging an enemy and being engaged by it are the same ([engage action](https://arkhamdb.com/rules#Engage_Action)), so "after [this enemy] engages you" (Rogue Gangster) fires however the engagement came about: spawning engaged, a move by either side, the engage action or a card's "engages you".
-  Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an engagement or a clue discovery › deals alice 1 horror when the lurker $name`](../../packages/engine/src/triggers.test.ts#L944)
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an engagement or a clue discovery › deals alice 1 horror when the lurker $name`](../../packages/engine/src/triggers.test.ts#L947)
 - An exhausted enemy doesn't engage, but engages the moment it readies if it shares a location with an investigator.
   Test: [`packages/engine/src/phases.test.ts › upkeep phase › readies exhausted enemies (4.3), which engage investigators at their location`](../../packages/engine/src/phases.test.ts#L548)
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › never engages an exhausted enemy`](../../packages/engine/src/enemies.test.ts#L203)
@@ -95,13 +97,13 @@
   - A defeated or resigned investigator has left the scenario and stands nowhere ([Elimination](https://arkhamdb.com/rules#Elimination)).
     Test: [`packages/engine/src/invariants.test.ts › the invariants of an investigator › hold for a defeated investigator, who stands nowhere in the game any more`](../../packages/engine/src/invariants.test.ts#L41)
 - "After you spawn [this enemy]" names the investigator who drew it, also when they pick its spawn location.
-  Test: [`packages/engine/src/triggers.test.ts › abilities after you spawn an enemy › names bob, who drew it, when it spawns at the only empty location`](../../packages/engine/src/triggers.test.ts#L4693)
-  Test: [`packages/engine/src/triggers.test.ts › abilities after you spawn an enemy › still names bob once he picks one of two empty locations for it`](../../packages/engine/src/triggers.test.ts#L4701)
+  Test: [`packages/engine/src/triggers.test.ts › abilities after you spawn an enemy › names bob, who drew it, when it spawns at the only empty location`](../../packages/engine/src/triggers.test.ts#L4801)
+  Test: [`packages/engine/src/triggers.test.ts › abilities after you spawn an enemy › still names bob once he picks one of two empty locations for it`](../../packages/engine/src/triggers.test.ts#L4809)
   - Disciple of the Devourer ("You must either place 1 doom on it or place 1 of your clues on its location. If the current agenda is not agenda 1, do both instead"): its location is where it spawned, not the drawer's; a drawer without clues can only place the doom, so the app asks nothing ([Must](https://arkhamdb.com/rules#Must)); after agenda 1 it does both.
-    Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › Disciple of the Devourer › lets alice place 1 of her clues on its location instead of doom during agenda 1`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L360)
-    Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › Disciple of the Devourer › places 1 doom on it without asking when alice has no clue during agenda 1`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L371)
-    Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › Disciple of the Devourer › does both after agenda 1: 1 doom on it and 1 of alice’s clues on its location`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L389)
+    Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › Disciple of the Devourer › lets alice place 1 of her clues on its location instead of doom during agenda 1`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L418)
+    Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › Disciple of the Devourer › places 1 doom on it without asking when alice has no clue during agenda 1`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L429)
+    Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › Disciple of the Devourer › does both after agenda 1: 1 doom on it and 1 of alice’s clues on its location`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L447)
     - "Agenda 1" is the agenda's stage, whichever version of it is in play (Return to the Midnight Masks has two).
       Test: [`packages/engine/src/conditions.test.ts › a condition on the current agenda’s stage › gives alice $horror horror during $agenda`](../../packages/engine/src/conditions.test.ts#L277)
     - A drawer without clues then places only the doom, as much of the effect as they can ([Effects](https://arkhamdb.com/rules#Effects)).
-      Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › Disciple of the Devourer › places only 1 doom on it after agenda 1 when alice has no clue`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L380)
+      Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › Disciple of the Devourer › places only 1 doom on it after agenda 1 when alice has no clue`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L438)
