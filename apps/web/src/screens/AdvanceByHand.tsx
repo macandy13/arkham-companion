@@ -113,6 +113,7 @@ export function useAdvanceByHand(
   };
   const dialog = pending && (
     <ConfirmDialog
+      kicker={t(`terms.${deck}`)}
       title={title(pending)}
       confirmLabel={t(
         pending.kind === 'reset' ? 'advanceByHand.resetConfirm' : 'advanceByHand.confirm',

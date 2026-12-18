@@ -82,4 +82,28 @@ describe('SplitAction', () => {
     expect(screen.queryByRole('list')).toBeNull();
     expect(picked).not.toHaveBeenCalled();
   });
+
+  it('floats its ways on a sheet titled with them, under the pressed ⋮', () => {
+    renderFight({ withAction: true });
+
+    tap('Ways to fight');
+
+    const sheet = screen.getByRole('complementary', { name: 'Ways to fight' });
+    expect(sheet.dataset['bubble']).toBe('menu');
+    expect(sheet.hasAttribute('data-below')).toBe(true);
+    expect(sheet.contains(screen.getByRole('list', { name: 'Ways to fight' }))).toBe(true);
+  });
+
+  it("stays open while its list scrolls, and a press on the ⋮ isn't one outside: its tap closes it", () => {
+    renderFight({ withAction: true });
+
+    tap('Ways to fight');
+    fireEvent.scroll(screen.getByRole('list', { name: 'Ways to fight' }));
+    const afterScroll = screen.queryByRole('list');
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Ways to fight' }));
+    tap('Ways to fight');
+
+    expect(afterScroll).not.toBeNull();
+    expect(screen.queryByRole('list')).toBeNull();
+  });
 });

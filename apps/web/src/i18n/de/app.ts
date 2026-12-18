@@ -1057,6 +1057,12 @@ export const appTexts = {
     takeResource: 'Ressource nehmen',
     drawCard: 'Karte ziehen',
     playCard: 'Karte spielen',
+    basicCaption: {
+      investigate: '$t(terms.investigate)',
+      takeResource: 'Ressource',
+      drawCard: 'Ziehen',
+      playCard: 'Spielen',
+    },
     cardAction: { resign: 'Aufgeben', parley: 'Verhandeln', plain: '$t(terms.action)' },
     cardActionNumbered: '{{action}} {{number}}',
     cardActionOn: '{{action}} · {{card}}',
@@ -1066,7 +1072,6 @@ export const appTexts = {
   settings: {
     title: 'Einstellungen',
     collection: 'Sammlung',
-    collectionTitle: 'Deine Sammlung',
     collectionNote: 'Neue Spiele bieten nur an, was du besitzt.',
     nothingOwned: 'Noch nichts angekreuzt',
     campaignsOwned_one: '{{owned}} von {{count}} Kampagne',
