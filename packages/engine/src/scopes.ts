@@ -35,7 +35,7 @@ export type CardScope =
  *   location (`locationOfCard`).
  * - `investigatorsHereOrConnecting`: each active investigator at the card's location or at a
  *   location connecting to it ("each investigator at its location or a connecting location",
- *   Narôgath); connecting goes by the connections open now (`neighbours`).
+ *   Narôgath); connecting goes by the connections open now out of its location (`neighbours`).
  * - `controller`: the one in whose play area it is, for an asset's "you" ("Your maximum hand size
  *   is increased by 2", Laboratory Assistant).
  */

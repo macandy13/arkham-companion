@@ -15,6 +15,7 @@ import {
   investigatorId,
   newGame,
   parleyAction,
+  resignAction,
   PlayTable,
   setAside,
   type Zone,
@@ -408,13 +409,14 @@ describe('an enemy that forbids Parley with Cultists at and next to its location
       },
     ],
   });
-  /** A Cultist enemy with a Parley, a free Parley and a plain action. */
+  /** A Cultist enemy with a Parley, a free Parley, a plain action and a Resign. */
   const cultistCard = blankEnemy('cultist', {
     traits: [trait('Cultist')],
     actions: [
       parleyAction({ effects: [takeHorror(1)] }),
       parleyAction({ free: true, effects: [takeHorror(1)] }),
       { effects: [takeHorror(1)] },
+      resignAction(),
     ],
   });
   /** A Ghoul enemy, no Cultist, with a Parley. */
@@ -445,18 +447,38 @@ describe('an enemy that forbids Parley with Cultists at and next to its location
       .map(({ card, designator }) => `${card} ${designator ?? 'plain'}`);
 
   it.each([
-    { where: "at the brute's location", at: hall, cultistParleys: false },
-    { where: 'at a connecting location', at: street, cultistParleys: false },
-    { where: 'two locations away', at: farStreet, cultistParleys: true },
-  ])('lets alice parley with the cultist $where: $cultistParleys', ({ at, cultistParleys }) => {
-    const table = PlayTable.start(aliceAt(at));
+    {
+      where: "at the brute's location",
+      at: hall,
+      bruteIn: atLocation(hall),
+      cultistParleys: false,
+    },
+    {
+      where: 'engaged with the brute',
+      at: hall,
+      bruteIn: engagedWith(alice),
+      cultistParleys: false,
+    },
+    {
+      where: 'at a connecting location',
+      at: street,
+      bruteIn: atLocation(hall),
+      cultistParleys: false,
+    },
+    { where: 'two locations away', at: farStreet, bruteIn: atLocation(hall), cultistParleys: true },
+  ])(
+    'lets alice parley with the cultist $where: $cultistParleys',
+    ({ at, bruteIn, cultistParleys }) => {
+      const table = PlayTable.start(aliceAt(at, bruteIn));
 
-    expect(offered(table)).toEqual([
-      ...(cultistParleys ? ['cultist parley', 'cultist parley'] : []),
-      'cultist plain',
-      'ghoul parley',
-    ]);
-  });
+      expect(offered(table)).toEqual([
+        ...(cultistParleys ? ['cultist parley', 'cultist parley'] : []),
+        'cultist plain',
+        'cultist resign',
+        'ghoul parley',
+      ]);
+    },
+  );
 
   it.each([
     { kind: 'Parley', action: 0 },
@@ -481,6 +503,7 @@ describe('an enemy that forbids Parley with Cultists at and next to its location
       'cultist parley',
       'cultist parley',
       'cultist plain',
+      'cultist resign',
       'ghoul parley',
     ]);
   });
