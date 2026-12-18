@@ -365,7 +365,9 @@ interface Selector<Among> {
  * - `distance`: the connections from the location of the investigator the window names to the
  *   candidate's location, the drawer's own location at 0, one with no path there an infinite
  *   number away. Without that location every candidate is as near as any other, so the players
- *   choose among them all.
+ *   choose among them all. With `from: 'self'` it counts from the location of the card with the
+ *   ability instead (`selfLocation`): "toward Rivertown or Main Path" on an enemy heads for the
+ *   one nearer to it.
  * - `stat`: an investigator's counter, remaining health or sanity, or skill with its lasting
  *   boosts (`InvestigatorMeasure`): "Highest [combat]", "Most clues".
  * - `distanceToOther`: the connections from an investigator's location to the nearest enemy `of`
@@ -374,7 +376,7 @@ interface Selector<Among> {
  */
 export type PickMeasure =
   | { kind: 'tokens'; token: TokenKind }
-  | { kind: 'distance' }
+  | { kind: 'distance'; from?: 'self' }
   | { kind: 'stat'; stat: InvestigatorMeasure }
   | { kind: 'distanceToOther'; of: EachEnemyRef };
 

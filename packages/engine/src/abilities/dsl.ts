@@ -506,6 +506,22 @@ type PickedCard = Extract<RelativeCard, { ref: 'pick' }>;
 const NEAREST = { measure: { kind: 'distance' }, extreme: 'fewest' } as const;
 
 /**
+ * "Toward Rivertown or Main Path" on an enemy: of the locations in play `filter` matches, the one
+ * nearest to the card with the ability (`PickMeasure` `distance` from `self`), the lead
+ * investigator picking between equally near ones; none when none is in play, so a move toward it
+ * is left out. Written `moveEnemyTowards(self(), nearestToIt({ name: ['Rivertown', 'Main Path']
+ * }), { forced: true })` (Corpse-Taker).
+ */
+export function nearestToIt(filter: CardFilter): PickedCard {
+  return {
+    ref: 'pick',
+    among: eachInPlay({ ...filter, typeCode: 'location' }),
+    best: { measure: { kind: 'distance', from: 'self' }, extreme: 'fewest' },
+    chooser: 'lead',
+  };
+}
+
+/**
  * "The location with the most clues and without a copy of [this card] attached": the lead
  * investigator picks among those with as many (`Selector`).
  */

@@ -281,4 +281,54 @@ describe("The Devourer's Cult", () => {
 
     expect(table.state.cards[corpseTaker]?.tokens.doom).toBe(1);
   });
+
+  describe('the Corpse-Taker at the end of the enemy phase', () => {
+    const rivertown = instanceId('rivertown');
+    const graveyard = instanceId('graveyard');
+    const attic = instanceId('attic');
+    const corpseTaker = instanceId('corpse_taker');
+    /**
+     * Rivertown connecting to the Graveyard, the Corpse-Taker with 2 doom at `start`, an agenda
+     * with none; alice alone in the attic, so nothing engages or attacks.
+     */
+    const corpseTakerAt = (start: typeof graveyard) =>
+      PlayTable.start(
+        newGame()
+          .withAgenda(instanceId('agenda'), blankAgenda('agenda', fixed(10)))
+          .withLocation(rivertown, cardOf('50030'), { revealed: true })
+          .withLocation(graveyard, blankLocation('graveyard'), { revealed: true })
+          .withLocation(attic, blankLocation('attic'), { revealed: true })
+          .withConnection(rivertown, graveyard)
+          .withCard(corpseTaker, cardOf('50042'), atLocation(start), { tokens: { doom: 2 } })
+          .withInvestigator(alice, { locationId: attic }),
+      );
+    /** Round 1 runs on to the end of its enemy phase. */
+    const endEnemyPhase = (table: PlayTable) => {
+      table.nextPhase();
+      table.startTurn(alice);
+      table.endTurn(alice);
+      table.nextPhase();
+      table.nextPhase();
+    };
+
+    it('walks from the Graveyard to Rivertown, keeping its doom', () => {
+      const table = corpseTakerAt(graveyard);
+
+      endEnemyPhase(table);
+
+      expect(table.state.cards[corpseTaker]?.zone).toEqual(atLocation(rivertown));
+      expect(table.state.cards[corpseTaker]?.tokens.doom).toBe(2);
+      expect(table.board.agenda?.doom).toBe(0);
+    });
+
+    it('moves its 2 doom to the agenda instead when already at Rivertown', () => {
+      const table = corpseTakerAt(rivertown);
+
+      endEnemyPhase(table);
+
+      expect(table.state.cards[corpseTaker]?.zone).toEqual(atLocation(rivertown));
+      expect(table.state.cards[corpseTaker]?.tokens.doom ?? 0).toBe(0);
+      expect(table.board.agenda?.doom).toBe(2);
+    });
+  });
 });

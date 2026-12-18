@@ -217,6 +217,7 @@ export {
   placeCluesOnSelfUpTo,
   nearestEnemy,
   nearestLocation,
+  nearestToIt,
   thisLocation,
   healSelf,
   gainSurge,

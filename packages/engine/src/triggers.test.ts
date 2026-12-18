@@ -81,6 +81,7 @@ import {
   MAX_TRIGGERED_COMMANDS,
   moveEachInvestigatorTo,
   moveEnemyTowards,
+  nearestToIt,
   newGame,
   PlayTable,
   setAside,
@@ -4658,5 +4659,71 @@ describe('abilities after an enemy is defeated at their location', () => {
     table.play({ type: 'DefeatEnemy', enemyId: victim });
 
     expect(table.state.cards[watcher]?.zone).toEqual(victoryDisplay);
+  });
+});
+
+describe('an enemy moving toward the nearer of two locations', () => {
+  const dock = instanceId('dock');
+  const river = instanceId('river');
+  const path = instanceId('path');
+  const attic = instanceId('attic');
+  const walker = instanceId('walker');
+  /** "Forced – At the end of the enemy phase: this enemy moves once toward River or Path." */
+  const walkerCard = blankEnemy('walker', {
+    abilities: [
+      atEndOfPhase(
+        'enemy',
+        moveEnemyTowards(self(), nearestToIt({ name: ['river', 'path'] }), { forced: true }),
+      ),
+    ],
+  });
+  /**
+   * River – dock – hall – path in a row, the walker at `start`, alice alone in the attic on her
+   * turn; with `pathInPlay` false the path is left out of the game.
+   */
+  const walkerAt = (start: InstanceId, { pathInPlay = true } = {}) => {
+    const builder = newGame()
+      .withLocation(river, blankLocation('river'), { revealed: true })
+      .withLocation(dock, blankLocation('dock'), { revealed: true })
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(attic, blankLocation('attic'), { revealed: true })
+      .withConnection(river, dock)
+      .withConnection(dock, hall)
+      .withInvestigator(alice, { locationId: attic })
+      .withCard(walker, walkerCard, atLocation(start))
+      .withTurnOf(alice);
+    return PlayTable.start(
+      pathInPlay
+        ? builder
+            .withLocation(path, blankLocation('path'), { revealed: true })
+            .withConnection(hall, path)
+        : builder,
+    );
+  };
+  /** Alice ends her turn, and the phases run on to the end of the enemy phase. */
+  const endEnemyPhase = (table: PlayTable) => {
+    table.endTurn(alice);
+    while (table.state.meta.phase !== 'enemy') table.nextPhase();
+    table.nextPhase();
+  };
+
+  it.each([
+    { start: dock, from: 'the dock', to: 'the river, 1 away', end: river },
+    { start: hall, from: 'the hall', to: 'the path, 1 away', end: path },
+    { start: river, from: 'the river', to: 'nowhere, already there', end: river },
+  ])('moves the walker from $from to $to', ({ start, end }) => {
+    const table = walkerAt(start);
+
+    endEnemyPhase(table);
+
+    expect(table.state.cards[walker]?.zone).toEqual(atLocation(end));
+  });
+
+  it('heads for the river, 2 away, while the path is out of play', () => {
+    const table = walkerAt(hall, { pathInPlay: false });
+
+    endEnemyPhase(table);
+
+    expect(table.state.cards[walker]?.zone).toEqual(atLocation(dock));
   });
 });
