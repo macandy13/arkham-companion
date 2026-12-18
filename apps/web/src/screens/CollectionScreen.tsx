@@ -48,7 +48,7 @@ export function CollectionScreen({
                     <input
                       type="checkbox"
                       checked={settings.ownedPacks.includes(pack.code)}
-                      onChange={(e) => togglePack(pack.code, e.target.checked)}
+                      onChange={(event) => togglePack(pack.code, event.target.checked)}
                     />
                     {pack.name}
                   </label>
