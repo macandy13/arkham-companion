@@ -1,5 +1,5 @@
 {
-  "head": "f1c997de7977a4dcad6ff9f2d2a0e2582fe56620",
+  "head": "6aca99465333d4e14b793909942ac328741d7800",
   "behaviours": [
     {
       "texts": [],
@@ -23,11 +23,11 @@
     },
     {
       "texts": [],
-      "test": "play_investigators.spec.ts › investigate another location by a card effect",
+      "test": "play_investigators.spec.ts › do a drawn weakness treachery by hand",
       "goldens": 1,
       "tablet": {
-        "before": "before-golden-flow-picture_play_investigators.spec.ts_investigate-another-location-by-a-card-effect.png",
-        "after": "after-golden-flow-picture_play_investigators.spec.ts_investigate-another-location-by-a-card-effect.png"
+        "before": "before-golden-flow-picture_play_investigators.spec.ts_do-a-drawn-weakness-treachery-by-hand.png",
+        "after": "after-golden-flow-picture_play_investigators.spec.ts_do-a-drawn-weakness-treachery-by-hand.png"
       },
       "phone": {}
     }
