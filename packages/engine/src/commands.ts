@@ -939,7 +939,10 @@ export type DrawEncounterCards = {
       cards?: never;
     }
   | {
-      /** The cards drawn together still waiting in the `drawn` zone, in deck order. */
+      /**
+       * The cards drawn together still waiting in the `drawn` zone, in deck order. Only the
+       * `drawOrder` options issue this form; ids outside the `drawn` zone are ignored.
+       */
       cards: readonly InstanceId[];
       count?: never;
     }

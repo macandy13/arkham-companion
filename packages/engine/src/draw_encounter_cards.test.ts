@@ -145,6 +145,17 @@ describe('drawing the top cards of the encounter deck together', () => {
     expect(table.state.cards[rat]?.zone).toEqual(encounterDiscard);
     expect(table.state.cards[ghoul]?.zone).toEqual(encounterDiscard);
     expect(table.state.pending).toEqual([]);
+    // Our reading: the ability resolves as completely as it can, so its "Then" part still happens.
+    expect(table.state.cards[informant]?.zone).toEqual(victoryDisplay);
+  });
+
+  it('draws only the 1 card the deck and discard hold, then adds the informant to the victory display', () => {
+    const table = informantWith([[rat, ratCard]]);
+
+    table.useCardAction(alice, informant);
+
+    expect(table.state.cards[rat]?.zone).toEqual(engagedWith(alice));
+    expect(table.state.cards[informant]?.zone).toEqual(victoryDisplay);
   });
 
   it('draws the next deck card for a surge on the first, not one of the other two', () => {
