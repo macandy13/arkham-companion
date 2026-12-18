@@ -130,16 +130,20 @@ const SPENT_TOKEN = { resources: 'resource', clues: 'clue' } as const satisfies 
 >;
 
 /**
- * Whether a card forbids `investigator` every action with `designator` (Narôgath's "cannot
- * Parley", `actions: parley`); a plain action or a Resign is never forbidden this way.
+ * Whether a card forbids `investigator` the action with `designator` on `card` (Narôgath's
+ * "cannot Parley with Cultist enemies", `actions: parley`); a plain action or a Resign is never
+ * forbidden this way.
  */
 function isDesignatorRestricted(
   ctx: EngineContext,
   state: GameState,
   investigator: InvestigatorId,
   designator: CardAction['designator'],
+  card: CardInstance,
 ): boolean {
-  return designator === 'parley' && isRestrictedFor(ctx, state, investigator, 'parley', 'actions');
+  return (
+    designator === 'parley' && isRestrictedFor(ctx, state, investigator, 'parley', 'actions', card)
+  );
 }
 
 /**
@@ -437,7 +441,7 @@ export function cardActionsOfferedTo(
     const advance = advanceActionOf(ctx, card);
     return actions.flatMap(
       ({ designator, free, actions: actionCost, limit, cost, condition }, action) =>
-        !isDesignatorRestricted(ctx, state, investigator.id, designator) &&
+        !isDesignatorRestricted(ctx, state, investigator.id, designator, card) &&
         actionWithinLimit(state, card, action, limit, investigator.id) &&
         canPay(ctx, state, investigator, cost) &&
         actionConditionHolds(ctx, state, investigator, card.id, condition)
@@ -548,7 +552,7 @@ export function handleUseCardAction(
       cardId: cmd.cardId,
       investigatorId: investigator.id,
     });
-  if (isDesignatorRestricted(ctx, state, investigator.id, designator))
+  if (isDesignatorRestricted(ctx, state, investigator.id, designator, card))
     throw new CommandRejected({
       code: 'restrictedFor',
       cannot: 'parley',

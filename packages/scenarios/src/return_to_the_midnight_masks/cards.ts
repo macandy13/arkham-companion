@@ -103,6 +103,7 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
       {
         cannot: ['parley'],
         what: 'actions',
+        with: { typeCode: 'enemy', trait: trait('Cultist') },
         of: 'investigatorsHereOrConnecting',
         whileReady: true,
       },
