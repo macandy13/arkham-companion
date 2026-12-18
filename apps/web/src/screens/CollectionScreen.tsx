@@ -1,7 +1,7 @@
 import type { PackDef } from '@arkham/carddata';
 import { useTranslation } from 'react-i18next';
 import { sortedPacks } from '../picker/pickerLogic';
-import { campaignCatalog } from '../scenarios/scenarioCatalog';
+import { collectionCampaigns } from '../scenarios/scenarioCatalog';
 import { useSettings } from '../settings/useSettings';
 import { useAppBar } from './AppBar';
 import { TickRows } from './ChoiceRows';
@@ -24,6 +24,7 @@ export function CollectionScreen({
     title: t('settings.collection'),
     subtitle: t('settings.title'),
     up: '/settings',
+    heading: true,
     returns: true,
   });
 
@@ -34,12 +35,11 @@ export function CollectionScreen({
 
   return (
     <>
-      <h1>{t('settings.collectionTitle')}</h1>
       {packs.length === 0 ? (
         <p>{t('settings.noPacks')}</p>
       ) : (
         <form id="collection">
-          {campaignCatalog.map((campaign) => (
+          {collectionCampaigns.map((campaign) => (
             <TickRows
               key={campaign.id}
               legend={t(campaign.nameKey)}

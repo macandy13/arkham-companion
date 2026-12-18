@@ -7,7 +7,9 @@ import {
   emptyState,
   execute,
   zoneKey,
+  type CardCode,
   type Command,
+  type InstanceId,
   type Decision,
   type Difficulty,
   type EngineContext,
@@ -19,6 +21,7 @@ import {
   type StandaloneSetupOptions,
   type Zone,
 } from '../../src/index';
+import { theOnlyCopy } from '../../src/lookup';
 import { investigatorSeats } from './investigators';
 
 /**
@@ -101,6 +104,16 @@ export function run(
   commands: readonly Command[],
 ): { state: GameState; events: Event[] } {
   return runFrom(ctx, emptyState(), commands);
+}
+
+/**
+ * The id of the only copy of `code` in the game (`theOnlyCopy`), for a scenario test naming a card
+ * its setup placed; fails the test when there is none or several.
+ */
+export function onlyCopyOf(state: GameState, code: CardCode): InstanceId {
+  const id = theOnlyCopy(state, code);
+  if (id === undefined) throw new Error(`no single copy of ${code} in the game`);
+  return id;
 }
 
 /** Card codes in a zone, top first. */

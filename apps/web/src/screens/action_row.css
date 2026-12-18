@@ -309,9 +309,8 @@
 
 /*
  * One action's pill with its other ways (SplitAction, ME.31): the action's button and the ⋮ that
- * opens its menu side by side in the group's button row. The menu takes the app's menu look
- * (base.css) but opens upwards, since the row sits at the foot of the window and a menu below it
- * would be cut off.
+ * opens its menu side by side in the group's button row. The menu floats over the page on a
+ * paper bubble (menu_bubble.css).
  */
 #board
   :is(dialog, dialog > article, [data-mode='location'], header > section, [data-investigator])
@@ -384,17 +383,4 @@
   > footer:has(> section > h3)
   button[data-icon='more']::before {
   mask-image: url('./icons/more.svg');
-}
-
-/*
- * A long menu (a card's Move to… places, MH.2) scrolls within a height that fits above the pill
- * inside the smallest details window, which would otherwise cut off its first lines.
- */
-#app #board [data-split] > button[aria-expanded] + ul {
-  top: auto;
-  bottom: 100%;
-  inset-inline: 0 auto;
-  max-height: var(--split-menu-max-height);
-  margin: 0 0 var(--space-1);
-  overflow-y: auto;
 }

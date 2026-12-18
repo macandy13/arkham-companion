@@ -101,6 +101,7 @@ export type Event =
   | ModifierAdded
   | ActionsSpent
   | SkillBoostChanged
+  | HandSizeChanged
   | ActionsReset
   | TurnEnded
   | StepsQueued
@@ -328,6 +329,11 @@ export type Defeat =
       readonly cause: 'cardEffect';
       /** The 1 trauma the card names; absent when it names none. */
       readonly trauma?: TraumaKind;
+      /**
+       * "… is killed" (Umôrdhoth's Hunger): the investigator is out of the campaign, which the
+       * resolution writes to the log (`MarkKilled`) in place of defeat trauma.
+       */
+      readonly killed?: true;
     };
 
 /** Why an investigator was defeated. */
@@ -774,6 +780,16 @@ export interface ActionsSpent {
   investigatorId: InvestigatorId;
   amount: number;
   for: ActionPaidFor;
+}
+
+/**
+ * An investigator's hand size changed by `delta` (`Investigator.handSizeChange`). Produced by a
+ * `ManualAdjust` of kind `handSize`.
+ */
+export interface HandSizeChanged {
+  type: 'HandSizeChanged';
+  investigatorId: InvestigatorId;
+  delta: number;
 }
 
 /**

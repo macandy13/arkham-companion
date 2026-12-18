@@ -123,6 +123,13 @@ describe('InvestigatorPicker', () => {
   });
   afterEach(cleanup);
 
+  it('names its section without a heading of its own, as the page around it says what to do', () => {
+    render(<Harness />);
+
+    expect(screen.getByRole('region', { name: 'Choose investigators' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Choose investigators' })).toBeNull();
+  });
+
   it('lists every investigator', () => {
     render(<Harness />);
 

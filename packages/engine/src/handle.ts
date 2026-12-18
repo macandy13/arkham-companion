@@ -1,6 +1,6 @@
 import { actionPayment } from './action_costs';
 import { findInvestigator } from './investigators';
-import { missingCopies, resolveEffect } from './abilities';
+import { effectOrigin, missingCopies, resolveEffect } from './abilities';
 import type { EngineContext } from './cards';
 import { commandSpec, type CommandSpec, type Continuation, type Step } from './command_specs';
 import type { Command, DrawCard } from './commands';
@@ -322,7 +322,7 @@ function resolveQueuedStep(
     case 'command':
       if (step.command.type === 'ResolveEffect') {
         const { effect, opened } = step.command;
-        return [{ kind: 'ability', effect, opened, origin: effect.type }];
+        return [{ kind: 'ability', effect, opened, origin: effectOrigin(effect) }];
       }
       return resolveCommand(resolution, step.command, step.origin, budget);
     case 'finishAdvance': {

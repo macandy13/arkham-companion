@@ -185,6 +185,7 @@ export {
   attachToLocation,
   atEndOfTurn,
   defeatEachInvestigator,
+  killInvestigator,
   eachInvestigatorResigns,
   discardEachEnemy,
   discardEachEnemyAt,
@@ -311,6 +312,9 @@ export {
   whenVictoryDisplayHolds,
   whenTokensOnSelf,
   whenRevealed,
+  whenEntersPlay,
+  forEachCard,
+  placeResourcesOnSelf,
 } from './abilities';
 export type {
   Ability,

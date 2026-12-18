@@ -283,7 +283,7 @@ describe('InvestigatorBar', () => {
       expect(within(panel('alder')).getByText(line)).toBeTruthy();
     });
 
-    it('shows alder’s changed hand size on the line after where they are, and none for brook', () => {
+    it('shows alder’s changed hand size as a counter on her card, and none for brook at the printed 8', () => {
       const shackles = instanceId('shackles');
       const table = PlayTable.start(
         atStudy.withCard(
@@ -301,8 +301,8 @@ describe('InvestigatorBar', () => {
         </PlayingOn>,
       );
 
-      expect(within(panel('alder')).getByText('Hand size 6')).toBeTruthy();
-      expect(within(panel('brook')).queryByText(/Hand size/)).toBeNull();
+      expect(within(panel('alder')).getByRole('img', { name: 'Hand size 6' })).toBeTruthy();
+      expect(within(panel('brook')).queryByRole('img', { name: /Hand size/ })).toBeNull();
     });
 
     it.each([
@@ -1064,6 +1064,22 @@ describe('InvestigatorBar', () => {
       );
 
       expect(within(panel('alder')).queryByRole('button', { name: / · study$/ })).toBeNull();
+    });
+
+    it.each([
+      { name: 'Investigate', caption: 'Investigate' },
+      { name: 'Take a resource', caption: 'Resource' },
+      { name: 'Draw a card', caption: 'Draw' },
+      { name: 'Play a card', caption: 'Play' },
+    ])('captions "$name" with one word under its icon: $caption', ({ name, caption }) => {
+      const table = PlayTable.start(twoAtStudy.withTurnOf(alder));
+      render(
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(within(panel('alder')).getByRole('button', { name }).textContent).toBe(caption);
     });
 
     it('"Investigate" leaves the test of the investigation to the decision dialog', async () => {
