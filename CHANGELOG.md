@@ -2,6 +2,19 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.66](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.65...arkham-companion-v0.1.66) (2026-12-18)
+
+
+### Features
+
+* **scenarios:** attach the Vault of Earthly Demise to Umôrdhoth (MC1.10c2) ([#1903](https://github.com/macandy13/arkham-companion/issues/1903)) ([9ce8196](https://github.com/macandy13/arkham-companion/commit/9ce8196dbd388f987c82291f3df217a24646bf9f))
+* **scenarios:** Return to the Devourer Below (MC1.10c1) ([#1901](https://github.com/macandy13/arkham-companion/issues/1901)) ([6e607e6](https://github.com/macandy13/arkham-companion/commit/6e607e6d2e5f6dc9e079bddadf9e6e86296d79f2))
+* **scenarios:** Umôrdhoth's Hunger, Corpse-Ridden Clearing and Great Willow abilities (MC1.10c4c) ([#1910](https://github.com/macandy13/arkham-companion/issues/1910)) ([4ed98c1](https://github.com/macandy13/arkham-companion/commit/4ed98c174b6d12b438d6020cb379a89d1cfdb88f))
+* **web:** a ⋮'s ways unfold as a tray in the action row (MI.9) ([#1827](https://github.com/macandy13/arkham-companion/issues/1827)) ([be97168](https://github.com/macandy13/arkham-companion/commit/be97168ec8d8b976c31deeb9d5d0b82ed08a80f7))
+* **web:** caption the investigator panel's action buttons (MI.17a) ([#1875](https://github.com/macandy13/arkham-companion/issues/1875)) ([04633a0](https://github.com/macandy13/arkham-companion/commit/04633a0d9776bd7d40ffd8d5df9d96eda07f6ae0))
+* **web:** questions carry a kicker and stay centred on a phone (MI.5) ([9039714](https://github.com/macandy13/arkham-companion/commit/90397144772f36b9a444b4e43cf2f01987731920))
+* **web:** say each page's name once (MI.16a) ([a9b2f1c](https://github.com/macandy13/arkham-companion/commit/a9b2f1c688258fe030ace45a98f35a855c6b5492))
+
 ## [0.1.65](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.64...arkham-companion-v0.1.65) (2026-12-17)
 
 
