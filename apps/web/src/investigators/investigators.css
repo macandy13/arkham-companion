@@ -332,6 +332,25 @@
   opacity: 1;
 }
 
+/*
+ * The basic actions are icons with a one-word caption under them, like the details windows'
+ * action row (action_row.css), so a new player needn't guess the crate and the hand.
+ */
+#investigators [role='group'] > button[data-icon] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-items: center;
+  padding: var(--space-1);
+  border-radius: var(--radius);
+  font-size: var(--font-size-caption);
+  white-space: nowrap;
+}
+
+#investigators [role='group'] > button[data-icon]::before {
+  margin: 0;
+}
+
 #investigators button[data-icon='investigate']::before {
   mask-image: url('./icons/investigate.svg');
 }
@@ -621,6 +640,20 @@
     min-width: var(--touch-target);
     min-height: var(--touch-target);
     font-size: var(--font-size-body);
+  }
+
+  /*
+   * The phone's bar has no room for the basic actions' captions beside the pips and End: round
+   * icons, their full names still read out (aria-label).
+   */
+  #board:not([data-view='investigators'])
+    > #investigators
+    > section
+    > [role='group']
+    > button[data-icon] {
+    padding: 0;
+    border-radius: var(--radius-round);
+    font-size: 0;
   }
 
   #board:not([data-view='investigators'])
