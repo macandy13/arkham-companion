@@ -168,10 +168,8 @@ describe('Return Cult of Umôrdhoth', () => {
 
     table.useCardAction(alice, alma);
     table.answerOnly('crow');
-    const ratAfterCrow = table.state.cards[instanceId('rat')]?.zone;
     table.answerOnly('rat');
 
-    expect(ratAfterCrow).toEqual(encounterDeck);
     expect(table.board.enemiesEngagedWith(alice).map(({ name }) => name)).toEqual([
       'rat',
       'ghoul',

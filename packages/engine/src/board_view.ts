@@ -1198,6 +1198,7 @@ export class BoardView {
         return { kind: zone.kind, deck: zone.deck };
       case 'scenarioDeck':
       case 'outOfGame':
+      case 'drawn':
       case 'agendaDeck':
       case 'actDeck':
       case 'location':

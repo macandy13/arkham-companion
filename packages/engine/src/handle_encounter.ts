@@ -29,7 +29,14 @@ import { replay } from './reducer';
 import { CommandRejected } from './rejection';
 import { shuffle } from './rng';
 import type { CardInstance, Decision, GameState, Investigator } from './state';
-import { encounterDeck, encounterDiscard, resolvingZone, sameZone, type Zone } from './zone';
+import {
+  drawnZone,
+  encounterDeck,
+  encounterDiscard,
+  resolvingZone,
+  sameZone,
+  type Zone,
+} from './zone';
 
 /**
  * `DrawCard`: draws one card into the `resolving` zone and turns it face up. The card is the top
@@ -122,8 +129,8 @@ function rejectEmptyDeck(): never {
 }
 
 /**
- * `DrawEncounterCards`: the top cards are fixed as it starts (`drawnTogether`), then the drawer picks
- * which to resolve first while more than one is left (see the command).
+ * `DrawEncounterCards`: the top cards leave the deck together (`drawnTogether`), then the drawer
+ * picks which to resolve next while more than one waits (see the command).
  */
 export function handleDrawEncounterCards(
   ctx: EngineContext,
@@ -140,23 +147,23 @@ export function handleDrawEncounterCards(
     });
     return [...events, ...drawn];
   }
-  const left = cmd.cards.filter((id) => sameZone(requireCard(state.cards, id).zone, encounterDeck));
-  const [only, ...others] = left;
-  if (only === undefined) return [];
+  const waiting = cmd.cards.filter((id) => sameZone(requireCard(state.cards, id).zone, drawnZone));
+  const [next, ...others] = waiting;
+  if (next === undefined) return [];
   const drawOf = (card: InstanceId): DrawCard => ({
     type: 'DrawCard',
     investigatorId: investigator.id,
-    from: encounterDeck,
+    from: drawnZone,
     pick: { card },
   });
-  if (others.length === 0) return handleDrawCard(ctx, state, drawOf(only));
-  const labels = cardOptionLabels(ctx, state, left);
+  if (others.length === 0) return handleDrawCard(ctx, state, drawOf(next));
+  const labels = cardOptionLabels(ctx, state, waiting);
   return requestDecision(state, {
     id: decisionId('drawOrder'),
     kind: 'chooseCard',
     decider: { kind: 'investigator', investigatorId: investigator.id },
     prompt: 'decision.chooseDrawOrder',
-    options: left.map((card, i) => ({
+    options: waiting.map((card, i) => ({
       id: card,
       label: labels[i] ?? card,
       target: card,
@@ -165,7 +172,7 @@ export function handleDrawEncounterCards(
         {
           type: 'DrawEncounterCards',
           investigatorId: investigator.id,
-          cards: left.filter((other) => other !== card),
+          cards: waiting.filter((other) => other !== card),
         },
       ],
     })),
@@ -173,19 +180,25 @@ export function handleDrawEncounterCards(
 }
 
 /**
- * The top `count` cards of the encounter deck, drawn together: with fewer in the deck, the discard
- * is shuffled back in (Rules Reference, "Drawing Cards": "If a deck empties middraw, reset the
- * deck and complete the draw") and the rest come from the top of the new deck. The cards stay in
- * the deck until each is drawn in turn.
+ * The top `count` cards of the encounter deck, moved together to the `drawn` zone, where no
+ * surge or effect on the deck reaches them. With fewer in the deck, the discard is shuffled back
+ * in (Rules Reference, "Drawing Cards": "If a deck empties middraw, reset the deck and complete
+ * the draw") and the rest come from the top of the new deck.
  */
 function drawnTogether(state: GameState, count: number): { events: Event[]; cards: InstanceId[] } {
+  const take = (from: GameState, ids: readonly InstanceId[]): Event[] =>
+    ids.map((id) => cardMoved(from, requireCard(from.cards, id), drawnZone));
   const first = cardsInZone(state, encounterDeck).slice(0, count);
-  if (first.length === count) return { events: [], cards: first };
-  const events = shuffleInto(state, cardsInZone(state, encounterDiscard), encounterDeck);
-  const rest = cardsInZone(replay(events, state), encounterDeck)
-    .filter((id) => !first.includes(id))
-    .slice(0, count - first.length);
-  return { events, cards: [...first, ...rest] };
+  const taken = take(state, first);
+  if (first.length === count) return { events: taken, cards: [...first] };
+  const emptied = replay(taken, state);
+  const reset = shuffleInto(emptied, cardsInZone(emptied, encounterDiscard), encounterDeck);
+  const refilled = replay(reset, emptied);
+  const rest = cardsInZone(refilled, encounterDeck).slice(0, count - first.length);
+  return {
+    events: [...taken, ...reset, ...take(refilled, rest)],
+    cards: [...first, ...rest],
+  };
 }
 
 /**

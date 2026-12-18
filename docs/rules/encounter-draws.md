@@ -11,10 +11,13 @@ Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › Re
   Test: [`packages/engine/src/draw_encounter_cards.test.ts › drawing the top cards of the encounter deck together › draws the 3 it took even when the first one shuffles the encounter deck`](../../packages/engine/src/draw_encounter_cards.test.ts#L90)
 - A deck with fewer cards is reset from the discard and the draw completed from the new deck ("If a deck empties middraw, reset the deck and complete the draw").
   Test: [`packages/engine/src/draw_encounter_cards.test.ts › drawing the top cards of the encounter deck together › resets the deck from the discard when it holds only 2, and draws the third from the new deck`](../../packages/engine/src/draw_encounter_cards.test.ts#L111)
-  A [weakness](https://arkhamdb.com/rules#Weakness) enemy or treachery drawn from a player deck (Mob Enforcer, Haunted) resolves as if it were an encounter card, so it follows the same steps from step 2, peril and surge included; a surge draws from the encounter deck. It is not an encounter card: when it is discarded or defeated it goes to its owner's discard pile, not the encounter discard, which the app shows as the card leaving the scenario.
-  Test: [`packages/engine/src/weaknesses.test.ts › DrawWeakness › draws an encounter card for surge, as an encounter card does`](../../packages/engine/src/weaknesses.test.ts#L127)
-  Test: [`packages/engine/src/weaknesses.test.ts › DrawWeakness › gives a resolved treachery back to its owner, not to the encounter discard`](../../packages/engine/src/weaknesses.test.ts#L118)
-  Test: [`packages/engine/src/weaknesses.test.ts › DrawWeakness › gives a discarded weakness in the threat area back to its owner`](../../packages/engine/src/weaknesses.test.ts#L153)
+- A surge on one of them draws the next card of the encounter deck, never one of the others: they left the deck as the draw started.
+  Test: [`packages/engine/src/draw_encounter_cards.test.ts › drawing the top cards of the encounter deck together › draws the next deck card for a surge on the first, not one of the other two`](../../packages/engine/src/draw_encounter_cards.test.ts#L131)
+
+A [weakness](https://arkhamdb.com/rules#Weakness) enemy or treachery drawn from a player deck (Mob Enforcer, Haunted) resolves as if it were an encounter card, so it follows the same steps from step 2, peril and surge included; a surge draws from the encounter deck. It is not an encounter card: when it is discarded or defeated it goes to its owner's discard pile, not the encounter discard, which the app shows as the card leaving the scenario.
+Test: [`packages/engine/src/weaknesses.test.ts › DrawWeakness › draws an encounter card for surge, as an encounter card does`](../../packages/engine/src/weaknesses.test.ts#L127)
+Test: [`packages/engine/src/weaknesses.test.ts › DrawWeakness › gives a resolved treachery back to its owner, not to the encounter discard`](../../packages/engine/src/weaknesses.test.ts#L118)
+Test: [`packages/engine/src/weaknesses.test.ts › DrawWeakness › gives a discarded weakness in the threat area back to its owner`](../../packages/engine/src/weaknesses.test.ts#L153)
 
 For each draw:
 

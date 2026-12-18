@@ -119,5 +119,28 @@ describe('drawing the top cards of the encounter deck together', () => {
     table.useCardAction(alice, informant);
 
     expect(offered(table)).toEqual([rat, ghoul, cultist]);
+
+    table.answerOnly('cultist');
+    table.answerOnly('rat');
+
+    expect(table.state.cards[cultist]?.zone).toEqual(engagedWith(alice));
+    expect(table.state.cards[ghoul]?.zone).toEqual(engagedWith(alice));
+    expect(table.state.cards[informant]?.zone).toEqual(victoryDisplay);
+  });
+
+  it('draws the next deck card for a surge on the first, not one of the other two', () => {
+    const surger = instanceId('surger');
+    const table = informantWith([
+      [surger, blankTreachery('surger', { keywords: [{ name: 'surge' }] })],
+      [rat, ratCard],
+      [ghoul, ghoulCard],
+      [bystander, bystanderCard],
+    ]);
+    table.useCardAction(alice, informant);
+
+    table.answerOnly('surger');
+
+    expect(table.state.cards[bystander]?.zone).toEqual(engagedWith(alice));
+    expect(offered(table)).toEqual([rat, ghoul]);
   });
 });
