@@ -1,5 +1,5 @@
 {
-  "head": "882e0164796c2e7e4386eb3f7d56403760da83a0",
+  "head": "1aa41170d54ec3119a87b626b57490a83507de3f",
   "behaviours": [
     {
       "texts": [
@@ -13,6 +13,18 @@
       "phone": {
         "before": "before-spotlight-phone-540e112527378919f2b1-1d2925b4983e6658c585-0-6.png",
         "after": "after-spotlight-phone-540e112527378919f2b1-1d2925b4983e6658c585-0-6.png"
+      }
+    },
+    {
+      "texts": [
+        "Back to the card"
+      ],
+      "test": "game_screen.spec.ts › Roland Banks’s whole card turned to Draw a weakness, the basic weaknesses to pick from",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-2d19395fb2a78c2258ec-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-ae083077cf6d666af92b-0-end.png"
       }
     }
   ]
