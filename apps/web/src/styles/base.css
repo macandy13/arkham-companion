@@ -365,6 +365,7 @@ input[type='search'] {
 #shelf > li,
 #welcome,
 dialog,
+section[data-mode='location'] > [data-part='sheet'],
 [data-bubble],
 aside[data-notice] {
   --color-background: var(--color-paper);
@@ -386,6 +387,7 @@ aside[data-notice] {
 #welcome,
 dialog:where(:not([data-shell])),
 dialog[data-shell] > article,
+section[data-mode='location'] > [data-part='sheet'],
 [data-bubble],
 aside[data-notice] {
   border: var(--border-width) solid var(--color-paper-rim);
@@ -812,6 +814,7 @@ dialog[data-shell] > article:has(> button[data-icon='close']) > hgroup {
 }
 
 dialog hgroup > p,
+section[data-mode='location'] > [data-part='sheet'] > hgroup > p,
 #app > main > hgroup > p,
 hgroup[data-part='app-title'] > p {
   margin: 0;
