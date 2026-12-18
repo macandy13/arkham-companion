@@ -3,7 +3,8 @@
 [Dealing damage/horror](https://arkhamdb.com/rules#Dealing_Damage_Horror), [defeat](https://arkhamdb.com/rules#Defeat).
 Card rulings: [Resolution order](cards/resolution-order.md).
 
-- When an investigator is dealt damage or horror, they may assign it to their assets that have health or sanity (no more than would defeat each asset), and the rest goes on the investigator. Prevention happens between assigning and applying, and everything is applied at once.
+- When an investigator is dealt damage or horror, they may assign it to their assets that have health or sanity (no more than would defeat each asset), and the rest goes on the investigator. Prevention happens between assigning and applying, and everything is applied at once; damage or horror an asset takes is dealt, but if none is applied, none was dealt ("if no horror is dealt", Masked Horrors).
+  Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › Masked Horrors › places no doom when bob’s assets soak all his horror, as it is still dealt`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L212)
   Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › deals the damage and horror the players lower it to when assets soak part of the attack`](../../packages/engine/src/attacks_of_opportunity.test.ts#L133)
   Test: [`packages/engine/src/phases.test.ts › enemy phase › deals the reduced amounts the players enter when assets soak part of an attack`](../../packages/engine/src/phases.test.ts#L397)
   - The same holds for damage and horror a card deals outside an attack ("take 1 horror"): the app asks the investigator, starting from the full amounts, and places what they leave on themselves; the players place what their assets take.
@@ -52,6 +53,6 @@ Card rulings: [Resolution order](cards/resolution-order.md).
     Test: [`packages/engine/src/doomed.test.ts › Doomed › places no doom when the bystander is discarded, which is no defeat`](../../packages/engine/src/doomed.test.ts#L55)
 - A defeated asset goes to its owner's discard.
 - A "when [this enemy] is defeated" forced ability ([When](https://arkhamdb.com/rules#Ability): before the defeat's impact) resolves after the enemy has gone, and "this location" is where it was (Goat Spawn: "each investigator at this location takes 1 horror").
-  Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when an enemy is defeated › deals 1 horror to each investigator in the hall when it is defeated $name`](../../packages/engine/src/triggers.test.ts#L1184)
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when an enemy is defeated › deals 1 horror to each investigator in the hall when it is defeated $name`](../../packages/engine/src/triggers.test.ts#L1189)
   - Our stand-in for "when" changes nothing while such an ability only acts on its location. Doomed uses it too, so a Bystander's doom advances the agenda after the Bystander has gone; this differs only for an agenda whose reverse side acts on enemies in play, and no Spreading Flames agenda does.
     Test: [`packages/engine/src/doomed.test.ts › Doomed › asks to advance Past Curfew, threshold 1, when that doom reaches it`](../../packages/engine/src/doomed.test.ts#L47)

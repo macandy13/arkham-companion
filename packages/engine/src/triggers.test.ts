@@ -81,6 +81,7 @@ import {
   moveEachInvestigatorTo,
   moveEnemyTowards,
   newGame,
+  PlayTable,
   setAside,
   shuffleEncounterDiscard,
   leadDrawsDiscardingUntil,
@@ -4548,5 +4549,36 @@ describe('abilities of a card attached to a set-aside enemy, when the enemy ente
 
     expect(after.cards[devourer]?.zone).toEqual(engagedWith(alice));
     expect(after.cards[vault]?.tokens.resource).toBeUndefined();
+  });
+});
+
+describe('each investigator holding a number of tokens', () => {
+  const bob = investigatorId('bob');
+  const carol = investigatorId('carol');
+  const scare = instanceId('scare');
+  /** "Each investigator with 2 or more clues takes 1 horror." */
+  const scareCard = blankTreachery('scare', {
+    abilities: [
+      whenRevealed(takeHorror(1, eachInvestigator({ holding: { token: 'clue', min: 2 } }))),
+    ],
+  });
+
+  it('gives horror to bob with 2 clues and carol with 3, not alice with 1', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withCard(scare, scareCard, encounterDeck)
+        .withInvestigator(alice, { locationId: hall, tokens: { clue: 1 } })
+        .withInvestigator(bob, { locationId: hall, tokens: { clue: 2 } })
+        .withInvestigator(carol, { locationId: hall, tokens: { clue: 3 } })
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(scare);
+    table.takeWounds(bob);
+    table.takeWounds(carol);
+
+    expect(table.board.perInvestigator('horror')).toEqual({ alice: 0, bob: 1, carol: 1 });
   });
 });

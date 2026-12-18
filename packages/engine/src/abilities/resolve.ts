@@ -890,7 +890,9 @@ function eachId(
             (bearer === undefined || inv.id === bearer) &&
             (each.name === undefined || comparableName(inv.name) === comparableName(each.name)) &&
             (each.atLocationWith === undefined ||
-              isAtLocationWith(ctx, state, inv, each.atLocationWith)),
+              isAtLocationWith(ctx, state, inv, each.atLocationWith)) &&
+            (each.holding === undefined ||
+              inRange(heldTokens(inv, each.holding.token), each.holding, state.meta.playerCount)),
         )
         .map((inv) => inv.id);
     }

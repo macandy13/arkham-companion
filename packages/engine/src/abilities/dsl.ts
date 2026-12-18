@@ -73,6 +73,7 @@ import type {
   DifficultyChange,
   EachEnemyFilter,
   EachInPlayRef,
+  EachInvestigatorRef,
   EndingPhase,
   LocationFilter,
   PickedRef,
@@ -1013,10 +1014,11 @@ export function loseResources(
 /**
  * "Each investigator [at a location]" (`eachInvestigator`), which repeats the effect for each, in
  * player order: `takeHorror(1, eachInvestigator({ at: itsLocation() }))`; with `notAt`, each one
- * elsewhere.
+ * elsewhere; with `holding`, each one with that many tokens: `takeHorror(2, eachInvestigator({
+ * holding: { token: 'clue', min: 2 } }))` (Masked Horrors).
  */
 export function eachInvestigator(
-  filter: { at?: RelativeCard; notAt?: RelativeCard } = {},
+  filter: Pick<EachInvestigatorRef, 'at' | 'notAt' | 'holding'> = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };
 }

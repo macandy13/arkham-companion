@@ -309,8 +309,8 @@ export type EachInPlayRef = {
 /**
  * Each investigator still in the scenario, in player order; only those at `at` when given, at a
  * location `atLocationWith` matches ("Investigator at a [[Woods]] location"), named `name`
- * ("Daisy Walker", compared ignoring case with `Investigator.name`, a plain string too), or the bearer of the weakness `bearerOf` names (its
- * `CardInstance.owner`; nobody for a card nobody owns).
+ * ("Daisy Walker", compared ignoring case with `Investigator.name`, a plain string too), the bearer of the weakness `bearerOf` names (its
+ * `CardInstance.owner`; nobody for a card nobody owns), or holding a number of tokens (`holding`).
  */
 export type EachInvestigatorRef = {
   ref: 'eachInvestigator';
@@ -320,6 +320,8 @@ export type EachInvestigatorRef = {
   atLocationWith?: CardFilter;
   name?: string;
   bearerOf?: RelativeCard;
+  /** Only those holding a number of `token`s in range ("each investigator with 2 or more clues"). */
+  holding?: { token: TokenKind } & StatRange;
 };
 
 /**
