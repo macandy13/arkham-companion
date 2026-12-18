@@ -7,7 +7,7 @@
   Test: [`packages/engine/src/enemy_damage_restrictions.test.ts › an enemy that cannot be damaged at a location with Fire! attached › damages the ghoul in the hall again once the agenda has left play`](../../packages/engine/src/enemy_damage_restrictions.test.ts#L83)
   - Set-aside, removed, in-deck, in-hand, discarded and victory-display cards are out of play, so their abilities do nothing.
   - A card placed beneath a location or the act is out of play too, face down unless the effect says otherwise: our reading of [In Play and Out of Play](https://arkhamdb.com/rules#In_Play_and_Out_of_Play) (only cards in a threat area, at a location or put into play next to the act or agenda deck are in play), as the Smoke and Mirrors guide separates "in play" from "beneath a location". Moving an in-play card there makes it leave play.
-    Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › moves the ghoul beneath the hall without its damage, as cards beneath another are out of play`](../../packages/engine/src/engine.test.ts#L448)
+    Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › moves the ghoul beneath the hall without its damage, as cards beneath another are out of play`](../../packages/engine/src/engine.test.ts#L483)
     Test: [`packages/engine/src/board_view.test.ts › locations › counts the facedown cards beneath a location, never naming them`](../../packages/engine/src/board_view.test.ts#L490)
   - An attachment is in play while its host is.
   - A card put into play next to the act or agenda deck (Tough Crowd: "Put … into play next to the agenda deck"; Ooze and Filth: "… next to the act deck") is in play at no location, so its abilities are active. It has no host, so it stays as the deck advances until its own effect discards it: our reading of the card text, as no RR line names this spot. An agenda advance still removes its doom, like all doom in play.
@@ -31,14 +31,14 @@
     Test: [`packages/engine/src/card_sides.test.ts › the board view of a card’s sides › offers as versions of $name`](../../packages/engine/src/card_sides.test.ts#L319)
     Test: [`apps/web/src/screens/CardSideActions.test.tsx › CardSideActions › swaps the Balcony for its only set-aside version with one tap`](../../apps/web/src/screens/CardSideActions.test.tsx#L68)
 - A card that leaves play loses its tokens, its attachments are discarded and lasting effects on it expire (a lasting modifier on it too) ([Leaves Play](https://arkhamdb.com/rules#Leaves_Play)): Escape the Dorms removes Your Friend's Room with its Fire! and sets the Servant of Flame aside without its damage.
-  Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › discards what is attached to the hall and its clues when it is removed from the game`](../../packages/engine/src/engine.test.ts#L415)
-  Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › sets the ghoul aside without its damage`](../../packages/engine/src/engine.test.ts#L438)
+  Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › discards what is attached to the hall and its clues when it is removed from the game`](../../packages/engine/src/engine.test.ts#L450)
+  Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › sets the ghoul aside without its damage`](../../packages/engine/src/engine.test.ts#L473)
   Test: [`packages/engine/src/reminders.test.ts › a reminder on the hall ending on its own › ends the reminder on the curse as the curse goes back into the encounter deck, but not the one on the hall`](../../packages/engine/src/reminders.test.ts#L170)
   Test: [`packages/engine/src/reminders.test.ts › a reminder on what leaves the scenario › ends the reminder on the ghoul as alice defeats it`](../../packages/engine/src/reminders.test.ts#L182)
   Test: [`packages/engine/src/lasting_modifiers.test.ts › Modify › ends with the ghoul leaving play`](../../packages/engine/src/lasting_modifiers.test.ts#L107)
   Test: [`packages/engine/src/lasting_modifiers.test.ts › Modify › ends with the ghoul defeated`](../../packages/engine/src/lasting_modifiers.test.ts#L120)
   - Cards enter play ready ([Ready](https://arkhamdb.com/rules#Ready)), so a Servant of Flame evaded before it was set aside engages again when act 3 puts it into play.
-    Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › readies an exhausted ghoul it sets aside, as cards enter play ready`](../../packages/engine/src/engine.test.ts#L489)
+    Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › readies an exhausted ghoul it sets aside, as cards enter play ready`](../../packages/engine/src/engine.test.ts#L524)
   - A blank on a card ends as it leaves play, so a blank treachery shuffled back into the encounter deck comes back with its text.
     Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › gives the curse its text back once it is shuffled into the encounter deck`](../../packages/engine/src/blank_text_box.test.ts#L133)
     Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard on an Elite enemy › gives the blank ghoul its Elite trait back once it is defeated`](../../packages/engine/src/blank_text_box.test.ts#L213)
@@ -146,7 +146,7 @@
 - [Limits](https://arkhamdb.com/rules#Limits_and_Maximums): "(Limit once per turn/round/phase/game.)" counts each investigator's uses apart, "(Group limit once per game.)" everyone's together; "twice per round" allows two.
   Test: [`packages/engine/src/card_actions.test.ts › action limits › rejects a second use in the same turn with a limit once per $per`](../../packages/engine/src/card_actions.test.ts#L418)
   Test: [`packages/engine/src/card_actions.test.ts › limits of a free action › allows two uses in a turn, not three, when limited twice per round`](../../packages/engine/src/card_actions.test.ts#L543)
-  Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › Return to the Midnight Masks locations › moves alice from the Return to Northside to an Arkham location, once per game`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L55)
+  Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › Return to the Midnight Masks locations › moves alice from the Return to Northside to an Arkham location, once per game`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L56)
   - A forced ability with a limit fires no more often than it allows, and again in the next period. "The first time an investigator … each round" counts everyone's triggers together: our reading of the card's "an investigator", no ruling found.
     Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires only the first time alice enters the attic in a round with a limit once per round`](../../packages/engine/src/ability_uses.test.ts#L43)
     Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › counts alice’s entry against bob only for a group limit: bob takes $bobsHorror horror`](../../packages/engine/src/ability_uses.test.ts#L57)

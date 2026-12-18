@@ -30,13 +30,14 @@ export const LOCATION_RESTRICTIONS = ['moveInto', 'investigate'] as const;
  * cannot discover or spend clues" is `clues: discover, spend`, Dissonant Voices' "You cannot play
  * assets or events" `cards: play`, Languor's "you cannot play or commit cards of that type"
  * `cards: play, commit`, the Guest Hall's "cannot take draw actions" `actions: draw` (the basic
- * action only; a card effect still draws). A new "cannot" (healing horror, gaining resources)
+ * action only; a card effect still draws), Narôgath's "cannot Parley" `actions: parley` (every
+ * card action with the Parley designator, `parleyAction`). A new "cannot" (healing horror, gaining resources)
  * adds its verb, or its noun and verbs, here and a check in the handler that does it.
  */
 const RESTRICTED_VERBS = {
   clues: ['discover', 'spend'],
   cards: ['play', 'commit'],
-  actions: ['draw'],
+  actions: ['draw', 'parley'],
 } as const;
 
 /** The verbs a restriction can forbid for each noun (`RESTRICTED_VERBS`). */
@@ -156,9 +157,13 @@ export type InvestigatorRestriction =
 
 /**
  * A "cannot" about an investigator on a card, binding those `of` names: The Masked Hunter's is
- * `of: 'threatArea'`, so it binds the investigator it is engaged with.
+ * `of: 'threatArea'`, so it binds the investigator it is engaged with. With `whileReady` it holds
+ * only while its card is ready ("While Narôgath is ready, …"), not while it is exhausted.
  */
-export type InvestigatorCardRestriction = InvestigatorRestriction & { of: InvestigatorScope };
+export type InvestigatorCardRestriction = InvestigatorRestriction & {
+  of: InvestigatorScope;
+  whileReady?: true;
+};
 
 /**
  * A "cannot" an effect gives one investigator until the round ends (`RestrictInvestigator`):
@@ -174,7 +179,7 @@ export interface LastingRestriction {
 
 /**
  * A constant "cannot" ability (`CardStats.restrictions`), as card data. Like a `Modifier` it
- * holds while its card is in play, and a location's restriction only once it is revealed,
+ * holds while its card is in play (and ready, for one with `whileReady`), and a location's restriction only once it is revealed,
  * unless it is printed on the unrevealed side (`unrevealed`, the Parlor's barrier), which holds
  * until then. `isRestricted`, `isRestrictedFor`, `isClosedToEnemy` and `isEnemyRestricted` are
  * the only places that enforce them, and `hostRestrictions` lists an attached card's with the same
@@ -331,7 +336,7 @@ export function isRestrictedFor<N extends RestrictedNoun>(
         (restriction) =>
           'what' in restriction &&
           forbids(restriction) &&
-          binds(state, source, restriction.of, investigator),
+          binds(ctx, state, source, restriction.of, investigator),
       ),
     ) || lastingRestrictionsOf(state, investigator).some((restriction) => forbids(restriction))
   );
@@ -371,7 +376,10 @@ function activeRestrictions(
 ): readonly CardRestriction[] {
   const stats = cardStats(ctx.cards, source.code);
   if (!stats.restrictions || isBlank(state, source)) return [];
-  if (stats.typeCode !== 'location') return stats.restrictions;
+  if (stats.typeCode !== 'location')
+    return source.exhausted
+      ? stats.restrictions.filter((restriction) => !('whileReady' in restriction))
+      : stats.restrictions;
   const onUnrevealedSide = !source.faceUp;
   return stats.restrictions.filter(
     (restriction) =>

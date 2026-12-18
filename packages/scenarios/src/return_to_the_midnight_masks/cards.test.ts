@@ -6,6 +6,7 @@ import {
   blankTreachery,
   byName,
   encounterDeck,
+  engagedWith,
   fixed,
   instanceId,
   investigatorId,
@@ -14,6 +15,7 @@ import {
   trait,
   victoryDisplay,
   type CardStats,
+  type Zone,
 } from '@arkham/engine';
 import { cardIn, rejectionOf } from '@arkham/engine/test/utils';
 import { returnToTheMidnightMasksCards } from './cards';
@@ -142,6 +144,66 @@ describe('Return Cult of Umôrdhoth', () => {
 
     expect(table.state.cards[alma]?.zone).toEqual(victoryDisplay);
     expect(table.board.namesIn(encounterDeck)).toEqual(['first_curse']);
+  });
+});
+
+describe('Narôgath', () => {
+  const rivertown = instanceId('rivertown');
+  const easttown = instanceId('easttown');
+  const southside = instanceId('southside');
+  const narogath = instanceId('narogath');
+  const jeremiah = instanceId('jeremiah_pierce');
+
+  /**
+   * Rivertown – Easttown – Southside in a row, Narôgath at Rivertown (or engaged with alice there),
+   * Jeremiah Pierce with alice.
+   */
+  const streetsWithNarogath = (
+    aliceAt: typeof rivertown,
+    narogathIn: Zone = atLocation(rivertown),
+  ) =>
+    newGame()
+      .withLocation(rivertown, blankLocation('rivertown'), { revealed: true })
+      .withLocation(easttown, blankLocation('easttown'), { revealed: true })
+      .withLocation(southside, blankLocation('southside'), { revealed: true })
+      .withConnection(rivertown, easttown)
+      .withConnection(easttown, southside)
+      .withCard(narogath, cardOf('50026b'), narogathIn)
+      .withCard(jeremiah, cardOf('50044'), atLocation(aliceAt))
+      .withInvestigator(alice, { locationId: aliceAt })
+      .withTurnOf(alice);
+
+  it.each([
+    { where: "at Narôgath's location", aliceAt: rivertown },
+    { where: 'at a location connecting to it', aliceAt: easttown },
+  ])('keeps alice from parleying with Jeremiah Pierce $where', ({ aliceAt }) => {
+    const table = PlayTable.start(streetsWithNarogath(aliceAt));
+
+    expect(table.board.investigator(alice).forbidden).toEqual({ actions: ['parley'] });
+    expect(table.board.cardActions(alice)).toEqual([]);
+    expect(rejectionOf(() => table.useCardAction(alice, jeremiah))).toMatchObject({
+      code: 'restrictedFor',
+      cannot: 'parley',
+      what: 'actions',
+    });
+  });
+
+  it('lets alice parley with Jeremiah Pierce two locations away from Narôgath', () => {
+    const table = PlayTable.start(streetsWithNarogath(southside));
+
+    table.useCardAction(alice, jeremiah);
+    table.resolveTest('pass', { for: alice });
+
+    expect(table.state.cards[jeremiah]?.zone).toEqual(victoryDisplay);
+  });
+
+  it('lets alice parley once she has evaded Narôgath and it is exhausted', () => {
+    const table = PlayTable.start(streetsWithNarogath(rivertown, engagedWith(alice)));
+    expect(table.board.cardActions(alice)).toEqual([]);
+
+    table.evade(alice, narogath);
+
+    expect(table.board.cardActions(alice).map(({ card }) => card)).toEqual(['Jeremiah Pierce']);
   });
 });
 

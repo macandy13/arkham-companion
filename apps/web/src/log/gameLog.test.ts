@@ -273,6 +273,16 @@ describe('gameLog', () => {
     },
     {
       step: (table: PlayTable) =>
+        table.play({
+          type: 'RestrictInvestigator',
+          investigatorId: roland,
+          restriction: { cannot: ['parley'], what: 'actions' },
+          until: 'round',
+        }),
+      line: 'Roland Banks cannot parley this round',
+    },
+    {
+      step: (table: PlayTable) =>
         table.play({ type: 'ChangeChaosBag', token: 'cultist', change: 'add', lasts: 'scenario' }),
       line: 'Cultist token added to the chaos bag until the end of the scenario',
     },
