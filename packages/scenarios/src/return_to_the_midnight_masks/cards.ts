@@ -7,6 +7,7 @@ import {
   cardImagePath,
   checkDoomThreshold,
   decisionId,
+  eachInPlay,
   eachInvestigator,
   encounterSetCode,
   fixed,
@@ -16,7 +17,10 @@ import {
   ifThereAre,
   locationWith,
   move,
+  moveEnemyTowards,
   moveTo,
+  moveTokens,
+  nearestToIt,
   not,
   parleyAction,
   placeDoomOnAgenda,
@@ -84,6 +88,14 @@ const sets = RETURN_TO_THE_MIDNIGHT_MASKS_SETS;
 const build = setBuilders(sets.returnToTheMidnightMasks);
 const arkham = ['Arkham'];
 const cultist = ['Humanoid', 'Cultist'];
+/** Where the Corpse-Taker heads at the end of each enemy phase. */
+const rivertownOrMainPath = ['Rivertown', 'Main Path'];
+/** "If Corpse-Taker is already at Rivertown or Main Path": that location is where it is. */
+const atRivertownOrMainPath = eachInPlay({
+  typeCode: 'location',
+  name: rivertownOrMainPath,
+  at: thisLocation(),
+});
 /** "Each investigator with 2 or more clues" (Masked Horrors). */
 const withTwoClues = { token: 'clue', min: 2 } as const;
 
@@ -93,8 +105,8 @@ const withTwoClues = { token: 'clue', min: 2 } as const;
  * pictures, the same as the Core Set's versions) and values, no card text.
  *
  * Left to the players for now (#583): Easttown's tokens on an asset, Rivertown's doom removal for a
- * discarded card's icons, the Corpse-Taker's walk toward Rivertown or Main Path, Alma
- * Hill's 3 encounter draws (drawn at once, RR "Drawing Cards"), and Mask of Umôrdhoth.
+ * discarded card's icons, Alma Hill's 3 encounter draws (drawn at once, RR "Drawing Cards"), and
+ * Mask of Umôrdhoth.
  */
 export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
   {
@@ -244,7 +256,24 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     damage: 1,
     horror: 2,
     keywords: [spawn('Farthest empty location')],
-    abilities: [atEndOfPhase('mythos', placeDoomOnSelf(1))],
+    abilities: [
+      atEndOfPhase('mythos', placeDoomOnSelf(1)),
+      // Only one of the two is in play in any scenario (Rivertown in the Midnight Masks, Main
+      // Path in the Devourer Below); with neither, it stays where it is.
+      ifThereAre(
+        atRivertownOrMainPath,
+        { max: 0 },
+        atEndOfPhase(
+          'enemy',
+          moveEnemyTowards(self(), nearestToIt({ name: rivertownOrMainPath }), { forced: true }),
+        ),
+      ),
+      ifThereAre(
+        atRivertownOrMainPath,
+        { min: 1 },
+        atEndOfPhase('enemy', moveTokens('doom', 'all', self())),
+      ),
+    ],
   }),
   build.treachery({
     code: '50043',

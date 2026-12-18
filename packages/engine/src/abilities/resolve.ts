@@ -720,9 +720,11 @@ function measureOf(
       return card?.tokens[measure.token] ?? 0;
     case 'distance': {
       const from =
-        refs.windowInvestigator === undefined
-          ? undefined
-          : requireInvestigator(state, refs.windowInvestigator).locationId;
+        measure.from === 'self'
+          ? refs.selfLocation
+          : refs.windowInvestigator === undefined
+            ? undefined
+            : requireInvestigator(state, refs.windowInvestigator).locationId;
       if (from === undefined) return 0;
       const to = card === undefined ? undefined : locationOfCard(state, card);
       return to === undefined ? Infinity : distance(ctx, state, from, to);

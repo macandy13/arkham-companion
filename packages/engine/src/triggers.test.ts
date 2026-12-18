@@ -81,6 +81,7 @@ import {
   MAX_TRIGGERED_COMMANDS,
   moveEachInvestigatorTo,
   moveEnemyTowards,
+  nearestToIt,
   newGame,
   PlayTable,
   setAside,
@@ -4704,5 +4705,84 @@ describe('abilities after you spawn an enemy', () => {
     table.answer(stalker, 'attic', { for: bob });
 
     expect(table.board.perInvestigator('horror')).toEqual({ alice: 0, bob: 1 });
+  });
+});
+
+describe('an enemy moving toward the nearer of two locations', () => {
+  const dock = instanceId('dock');
+  const river = instanceId('river');
+  const path = instanceId('path');
+  const attic = instanceId('attic');
+  const walker = instanceId('walker');
+  /** "Forced – At the end of the enemy phase: this enemy moves once toward River or Path." */
+  const walkerCard = blankEnemy('walker', {
+    abilities: [
+      atEndOfPhase(
+        'enemy',
+        moveEnemyTowards(self(), nearestToIt({ name: ['river', 'path'] }), { forced: true }),
+      ),
+    ],
+  });
+  /**
+   * River – dock – hall – path in a row, the walker at `start`, alice alone in the attic on her
+   * turn; `inPlay` names which of the river and the path are in the game.
+   */
+  const walkerAt = (
+    start: InstanceId,
+    { inPlay = ['river', 'path'] }: { inPlay?: readonly ('river' | 'path')[] } = {},
+  ) => {
+    let builder = newGame()
+      .withLocation(dock, blankLocation('dock'), { revealed: true })
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(attic, blankLocation('attic'), { revealed: true })
+      .withConnection(dock, hall)
+      .withInvestigator(alice, { locationId: attic })
+      .withCard(walker, walkerCard, atLocation(start))
+      .withTurnOf(alice);
+    if (inPlay.includes('river')) {
+      builder = builder
+        .withLocation(river, blankLocation('river'), { revealed: true })
+        .withConnection(river, dock);
+    }
+    if (inPlay.includes('path')) {
+      builder = builder
+        .withLocation(path, blankLocation('path'), { revealed: true })
+        .withConnection(hall, path);
+    }
+    return PlayTable.start(builder);
+  };
+  /** Alice ends her turn, and the phases run on to the end of the enemy phase. */
+  const endEnemyPhase = (table: PlayTable) => {
+    table.endTurn(alice);
+    while (table.state.meta.phase !== 'enemy') table.nextPhase();
+    table.nextPhase();
+  };
+
+  it.each([
+    { start: dock, from: 'the dock', to: 'the river, 1 away', end: river },
+    { start: hall, from: 'the hall', to: 'the path, 1 away', end: path },
+    { start: river, from: 'the river', to: 'nowhere, already there', end: river },
+  ])('moves the walker from $from to $to', ({ start, end }) => {
+    const table = walkerAt(start);
+
+    endEnemyPhase(table);
+
+    expect(table.state.cards[walker]?.zone).toEqual(atLocation(end));
+  });
+
+  it('heads for the river, 2 away, while the path is out of play', () => {
+    const table = walkerAt(hall, { inPlay: ['river'] });
+
+    endEnemyPhase(table);
+
+    expect(table.state.cards[walker]?.zone).toEqual(atLocation(dock));
+  });
+
+  it('stays at the hall while neither the river nor the path is in play', () => {
+    const table = walkerAt(hall, { inPlay: [] });
+
+    endEnemyPhase(table);
+
+    expect(table.state.cards[walker]?.zone).toEqual(atLocation(hall));
   });
 });
