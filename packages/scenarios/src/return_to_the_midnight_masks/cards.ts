@@ -65,7 +65,7 @@ const cultist = ['Humanoid', 'Cultist'];
  * pictures, the same as the Core Set's versions) and values, no card text.
  *
  * Left to the players for now (#583): Easttown's tokens on an asset, Rivertown's doom removal for a
- * discarded card's icons, Narôgath's ban on parleying near it, Billy Cooper joining the victory
+ * discarded card's icons, Billy Cooper joining the victory
  * display after a Monster is defeated at his location, Masked Horrors, the Disciple of the
  * Devourer's doom or clue once in play, the Corpse-Taker's walk toward Rivertown or Main Path, Alma
  * Hill's 3 encounter draws (drawn at once, RR "Drawing Cards"), and Mask of Umôrdhoth.
@@ -98,6 +98,15 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
       spawn('Engaged with prey'),
       prey('Nearest to another Cultist enemy'),
       { name: 'hunter' },
+    ],
+    restrictions: [
+      {
+        cannot: ['parley'],
+        what: 'actions',
+        with: { typeCode: 'enemy', trait: trait('Cultist') },
+        of: 'investigatorsHereOrConnecting',
+        whileReady: true,
+      },
     ],
   }),
   build.location({

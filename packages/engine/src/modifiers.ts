@@ -379,7 +379,7 @@ function names(
     case 'health':
       return isInvestigatorScope(modifier.of)
         ? subject.kind === 'investigator' &&
-            binds(state, source, modifier.of, subject.investigatorId)
+            binds(ctx, state, source, modifier.of, subject.investigatorId)
         : subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
     case 'willpower':
     case 'intellect':
@@ -388,13 +388,15 @@ function names(
     case 'sanity':
     case 'handSize':
       return (
-        subject.kind === 'investigator' && binds(state, source, modifier.of, subject.investigatorId)
+        subject.kind === 'investigator' &&
+        binds(ctx, state, source, modifier.of, subject.investigatorId)
       );
     case 'actionCost':
       if (isLocationCost(modifier))
         return subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
       return (
-        subject.kind === 'investigator' && binds(state, source, modifier.of, subject.investigatorId)
+        subject.kind === 'investigator' &&
+        binds(ctx, state, source, modifier.of, subject.investigatorId)
       );
     default:
       return assertNever(modifier);

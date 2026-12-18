@@ -145,6 +145,30 @@ describe('Return Cult of Umôrdhoth', () => {
   });
 });
 
+describe('Narôgath', () => {
+  const rivertown = instanceId('rivertown');
+  const easttown = instanceId('easttown');
+  const jeremiah = instanceId('jeremiah_pierce');
+
+  it('keeps alice from parleying with the Cultist Jeremiah Pierce next to a ready Narôgath', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(rivertown, blankLocation('rivertown'), { revealed: true })
+        .withLocation(easttown, blankLocation('easttown'), { revealed: true })
+        .withConnection(rivertown, easttown)
+        .withCard(instanceId('narogath'), cardOf('50026b'), atLocation(rivertown))
+        .withCard(jeremiah, cardOf('50044'), atLocation(easttown))
+        .withInvestigator(alice, { locationId: easttown })
+        .withTurnOf(alice),
+    );
+
+    expect(rejectionOf(() => table.useCardAction(alice, jeremiah))).toMatchObject({
+      code: 'restrictedFor',
+      cannot: 'parley',
+    });
+  });
+});
+
 describe("The Devourer's Cult", () => {
   it('places 1 doom on the Corpse-Taker as the mythos phase of round 2 ends', () => {
     const rivertown = instanceId('rivertown');
