@@ -317,6 +317,11 @@ export function conditionHolds(
       const current = currentCard(state, condition.deck);
       return current !== undefined && condition.codes.includes(current.code);
     }
+    case 'currentStage': {
+      const current = currentCard(state, condition.deck);
+      const stage = current && cardStats(ctx.cards, current.code).stage?.number;
+      return stage !== undefined && condition.stages.includes(stage);
+    }
     case 'countOf':
       return inRange(countOf(ctx, state, condition.of, opened), condition, playerCount);
     case 'valueOf': {
@@ -715,9 +720,11 @@ function measureOf(
       return card?.tokens[measure.token] ?? 0;
     case 'distance': {
       const from =
-        refs.windowInvestigator === undefined
-          ? undefined
-          : requireInvestigator(state, refs.windowInvestigator).locationId;
+        measure.from === 'self'
+          ? refs.selfLocation
+          : refs.windowInvestigator === undefined
+            ? undefined
+            : requireInvestigator(state, refs.windowInvestigator).locationId;
       if (from === undefined) return 0;
       const to = card === undefined ? undefined : locationOfCard(state, card);
       return to === undefined ? Infinity : distance(ctx, state, from, to);

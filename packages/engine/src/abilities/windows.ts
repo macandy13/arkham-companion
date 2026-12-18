@@ -88,14 +88,19 @@ function listeners(state: GameState, occurrence: Occurrence, scope: ListenerScop
 
 /**
  * The `enteredPlay` window of a card `moved` from out of play into play, for it and the cards
- * attached to it, which come into play with it; nothing for any other move.
+ * attached to it, which come into play with it, naming the investigator who put it there
+ * (`CardMoved.by`, the drawer of a spawning enemy); nothing for any other move.
  */
 function enteredPlay(state: GameState, moved: CardMoved): OpenedWindow[] {
   const card = state.cards[moved.cardId];
   if (card === undefined || !isInPlay(state, card)) return [];
   if (isInPlay(state, { ...card, zone: moved.from })) return [];
   const self = [card.id, ...cardsInZone(state, { kind: 'attachedTo', hostId: card.id })];
-  return openFor(state, { window: { on: 'enteredPlay' }, subjectId: card.id, self }, 'self');
+  return openFor(
+    state,
+    { window: { on: 'enteredPlay' }, subjectId: card.id, investigatorId: moved.by, self },
+    'self',
+  );
 }
 
 /**

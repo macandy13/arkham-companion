@@ -168,6 +168,12 @@ export interface CardMoved {
   to: Zone;
   /** Position in the destination zone (0 = top). Omitted = bottom/end. */
   index?: number;
+  /**
+   * The investigator who put it into play, when one did: the drawer of an enemy that spawns from
+   * their encounter draw ("after you spawn …", Disciple of the Devourer). The `enteredPlay` window
+   * names them.
+   */
+  by?: InvestigatorId;
 }
 
 /** A token was added to the chaos bag or one copy removed from it. Produced by `ChangeChaosBag`. */
