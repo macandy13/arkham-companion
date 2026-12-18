@@ -81,6 +81,9 @@ import {
   MAX_TRIGGERED_COMMANDS,
   moveEachInvestigatorTo,
   moveEnemyTowards,
+  attachTo,
+  farthestEnemy,
+  host,
   newGame,
   PlayTable,
   setAside,
@@ -4658,5 +4661,76 @@ describe('abilities after an enemy is defeated at their location', () => {
     table.play({ type: 'DefeatEnemy', enemyId: victim });
 
     expect(table.state.cards[watcher]?.zone).toEqual(victoryDisplay);
+  });
+});
+
+describe('attaching to the farthest enemy, then an effect on that enemy', () => {
+  const attic = instanceId('attic');
+  const mask = instanceId('mask');
+  const cellarGhoul = instanceId('cellar_ghoul');
+  const atticGhoul = instanceId('attic_ghoul');
+  /** "Attach to the farthest Ghoul enemy and place 1 doom on that enemy." */
+  const maskCard = blankTreachery('mask', {
+    abilities: [
+      whenRevealed(attachTo(farthestEnemy({ trait: trait('Ghoul') })), placeDoomOn(host(), 1)),
+    ],
+  });
+  const ghoulCard = blankEnemy('ghoul', { traits: [trait('Ghoul')] });
+  /** Hall – cellar – attic in a row, alice in the hall on her turn, the mask on the encounter deck. */
+  const hallCellarAttic = () =>
+    newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withLocation(attic, blankLocation('attic'), { revealed: true })
+      .withConnection(hall, cellar)
+      .withConnection(cellar, attic)
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(mask, maskCard, encounterDeck)
+      .withTurnOf(alice);
+
+  it('attaches to the ghoul in the attic, 2 away, and places the doom on it', () => {
+    const table = PlayTable.start(
+      hallCellarAttic()
+        .withCard(cellarGhoul, ghoulCard, atLocation(cellar))
+        .withCard(atticGhoul, ghoulCard, atLocation(attic)),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(mask);
+
+    expect(table.state.cards[mask]?.zone).toEqual(attachedTo(atticGhoul));
+    expect(table.state.cards[atticGhoul]?.tokens.doom).toBe(1);
+    expect(table.state.cards[cellarGhoul]?.tokens.doom).toBeUndefined();
+  });
+
+  it('asks the lead between two ghouls equally far, then dooms the one picked', () => {
+    const table = PlayTable.start(
+      hallCellarAttic()
+        .withCard(cellarGhoul, ghoulCard, atLocation(attic))
+        .withCard(
+          atticGhoul,
+          blankEnemy('other_ghoul', { traits: [trait('Ghoul')] }),
+          atLocation(attic),
+        ),
+    );
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(mask);
+
+    table.answer(mask, 'other_ghoul');
+
+    expect(table.state.cards[mask]?.zone).toEqual(attachedTo(atticGhoul));
+    expect(table.state.cards[atticGhoul]?.tokens.doom).toBe(1);
+    expect(table.state.cards[cellarGhoul]?.tokens.doom).toBeUndefined();
+  });
+
+  it('attaches to nothing and places no doom when no ghoul is in play', () => {
+    const table = PlayTable.start(hallCellarAttic());
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(mask);
+
+    // Discarded, then shuffled back into the empty encounter deck.
+    expect(table.state.cards[mask]?.zone).toEqual(encounterDeck);
+    expect(table.events.filter((event) => event.type === 'TokensChanged')).toEqual([]);
   });
 });

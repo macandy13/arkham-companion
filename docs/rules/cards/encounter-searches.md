@@ -15,6 +15,16 @@ The cards below search or dig through a deck, draw from a deck of their own, or 
     Test: [`packages/engine/src/attachment_targets.test.ts › a treachery that attaches to the location with the most clues (Locked Door) › asks alice, the lead, between the hall with $hallClues clues and the $study study with $studyClues`](../../../packages/engine/src/attachment_targets.test.ts#L97)
   - With a copy everywhere it is discarded and surges.
     Test: [`packages/engine/src/attachment_targets.test.ts › a treachery that attaches to the location with the most clues (Locked Door) › is discarded and surges when both locations have a copy`](../../../packages/engine/src/attachment_targets.test.ts#L117)
+- Mask of Umôrdhoth ("Attach to the farthest [[Cultist]] enemy and place 1 doom on that enemy. If there are no [[Cultist]] enemies in play, search the encounter deck and discard pile for a [[Cultist]] enemy, draw it, and attach Mask of Umôrdhoth to it. Shuffle the encounter deck.") attaches to the Cultist with the most connections from the drawer's location, and the doom goes on that same enemy.
+  Test: [`packages/engine/src/triggers.test.ts › attaching to the farthest enemy, then an effect on that enemy › attaches to the ghoul in the attic, 2 away, and places the doom on it`](../../../packages/engine/src/triggers.test.ts#L4691)
+  Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › Mask of Umôrdhoth › masks Jeremiah Pierce in the attic, the farthest Cultist: 1 doom, 5 health and retaliate`](../../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L279)
+  - Cultists equally far go to the lead investigator ([Choices](https://arkhamdb.com/rules#Choices_and_the_Grim_Rule)).
+    Test: [`packages/engine/src/triggers.test.ts › attaching to the farthest enemy, then an effect on that enemy › asks the lead between two ghouls equally far, then dooms the one picked`](../../../packages/engine/src/triggers.test.ts#L4706)
+  - With no Cultist in play the drawer searches for one and draws it; the mask attaches to it and places no doom, since the doom belongs to the first sentence. The search is the same as Mysterious Chanting's below.
+    Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › Mask of Umôrdhoth › draws a Cultist from the encounter deck with none in play, and masks it`](../../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L309)
+  - The masked enemy gets +2 health and gains aloof when it is not unique, retaliate when it is.
+    Test: [`packages/engine/src/enemy_attachments.test.ts › a mask granting a keyword by whether its enemy is unique › gives $enemy only $gains`](../../../packages/engine/src/enemy_attachments.test.ts#L179)
+    Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › Mask of Umôrdhoth › makes a masked Disciple of the Devourer, not unique, aloof with 3 health`](../../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L296)
 
 ## Searching
 
@@ -22,11 +32,11 @@ The cards below search or dig through a deck, draw from a deck of their own, or 
 
 - The investigator who drew the card picks one of the matching cards and draws it, resolving it like any draw (an enemy spawns engaged with them); with no match nothing is drawn (Grimoire, Search).
   Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Mysterious Chanting › draws Wizard of the Order with no Cultist in play`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L601)
-  Test: [`packages/engine/src/triggers.test.ts › doom on the nearest Cultist enemy, or a search for one › draws a cultist from $where when none is in play, then shuffles the deck`](../../../packages/engine/src/triggers.test.ts#L3125)
+  Test: [`packages/engine/src/triggers.test.ts › doom on the nearest Cultist enemy, or a search for one › draws a cultist from $where when none is in play, then shuffles the deck`](../../../packages/engine/src/triggers.test.ts#L3128)
 - The engine takes the first match, deck first, for now (#346).
 - The shuffle is its own sentence, so it happens even while a Cultist is in play (our reading of the card text; no ruling found).
   Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Mysterious Chanting › draws nothing with a Cultist in play, and shuffles the encounter deck`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L584)
-  Test: [`packages/engine/src/triggers.test.ts › doom on the nearest Cultist enemy, or a search for one › places no doom and finds nothing without a cultist in the game, but shuffles the deck`](../../../packages/engine/src/triggers.test.ts#L3103)
+  Test: [`packages/engine/src/triggers.test.ts › doom on the nearest Cultist enemy, or a search for one › places no doom and finds nothing without a cultist in the game, but shuffles the deck`](../../../packages/engine/src/triggers.test.ts#L3106)
 - Ghoul Pits searches once per point its agility test fails by, each search drawing one Swarm of Rats, and its "Shuffle the encounter deck" is its own sentence too, so a passed test shuffles as well (our reading; no ruling found).
   Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering location and enemy abilities › has tank draw a Swarm of Rats per point failed in the Ghoul Pits, then shuffles the deck`](../../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L373)
   Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering location and enemy abilities › shuffles the encounter deck after tank passes the Ghoul Pits test too`](../../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L388)
@@ -35,8 +45,8 @@ The cards below search or dig through a deck, draw from a deck of their own, or 
 "The lead investigator must search the encounter deck and discard pile for 1 [per_investigator] copies of Fire! and draw them. (Shuffle the encounter deck if it was searched.)" (Searching for Dr. Armitage, act 3b):
 
 - It is one search: the lead finds up to that many copies, then draws them one after another, each resolving like any draw ([Draw](https://arkhamdb.com/rules#Draw); [Search](https://arkhamdb.com/rules#Search)). Fewer copies left means fewer draws.
-  Test: [`packages/engine/src/triggers.test.ts › a search for 1 copy per investigator › has alice, the lead, draw the copy in the deck first, then the first one in the discard`](../../../packages/engine/src/triggers.test.ts#L3592)
-  Test: [`packages/engine/src/triggers.test.ts › a search for 1 copy per investigator › draws one copy for alice alone`](../../../packages/engine/src/triggers.test.ts#L3608)
+  Test: [`packages/engine/src/triggers.test.ts › a search for 1 copy per investigator › has alice, the lead, draw the copy in the deck first, then the first one in the discard`](../../../packages/engine/src/triggers.test.ts#L3595)
+  Test: [`packages/engine/src/triggers.test.ts › a search for 1 copy per investigator › draws one copy for alice alone`](../../../packages/engine/src/triggers.test.ts#L3611)
 - A copy whose revelation was cancelled goes to the discard but was found already, so it isn't drawn a second time.
   Test: [`packages/scenarios/src/spreading_flames/spreading_flames.test.ts › Spreading Flames act 3, Searching for Dr. Armitage › the search for 1 Fire! per investigator, 2 investigators › has the lead draw both copies one search found, not a cancelled one again`](../../../packages/scenarios/src/spreading_flames/spreading_flames.test.ts#L479)
 - The encounter deck is shuffled once all of them are drawn ([Search](https://arkhamdb.com/rules#Search): "If an effect searches an entire deck, the deck must be shuffled upon completion of the search").

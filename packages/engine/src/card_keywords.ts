@@ -25,6 +25,8 @@ export function cardKeywords(
       (cardStats(ctx.cards, source.code).keywordGrants ?? []).filter(
         (grant) =>
           !includesAny(traitsOf(ctx, state, card), grant.exceptTraits) &&
+          (grant.unique === undefined ||
+            grant.unique === (cardStats(ctx.cards, card.code).unique === true)) &&
           namesCard(ctx, state, source, grant.of, card),
       ),
     )

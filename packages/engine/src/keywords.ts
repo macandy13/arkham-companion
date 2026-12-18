@@ -43,4 +43,10 @@ export interface KeywordGrant {
   gains: KeywordName;
   of: Exclude<CardScope, 'currentAgenda'>;
   exceptTraits?: readonly Trait[];
+  /**
+   * Only a unique card gains it (`true`), or only one that is not unique (`false`): "If attached
+   * enemy is not unique, it gains aloof. If attached enemy is unique, it gains retaliate." (Mask
+   * of Umôrdhoth). Any card when absent.
+   */
+  unique?: boolean;
 }

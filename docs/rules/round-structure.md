@@ -18,7 +18,7 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
    Test: [`packages/engine/src/phases.test.ts › mythos phase › skips the draw of an investigator defeated before their turn to draw`](../../packages/engine/src/phases.test.ts#L308)
 5. Player window, then the phase ends (framework step 1.5): "at the end of the mythos phase" forced abilities resolve (Wizard of the Order).
    Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › places 1 doom on Wizard of the Order as the mythos phase ends`](../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L539)
-   Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › places 1 doom on the Corpse-Taker as the mythos phase of round 2 ends`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L259)
+   Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › places 1 doom on the Corpse-Taker as the mythos phase of round 2 ends`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L329)
 
 ## Investigation
 
@@ -60,7 +60,7 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
      Test: [`packages/engine/src/phases.test.ts › enemy phase › defeats an investigator once from damage and horror dealt together`](../../packages/engine/src/phases.test.ts#L426)
    - The enemy exhausts after its attack and any triggered abilities resolve.
      Test: [`packages/engine/src/phases.test.ts › enemy phase › deals the printed damage and horror of an attack, exhausts the enemy and ends the step`](../../packages/engine/src/phases.test.ts#L386)
-     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy attack › exhausts the ghast in the enemy phase only after its ability has resolved`](../../packages/engine/src/triggers.test.ts#L1037)
+     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy attack › exhausts the ghast in the enemy phase only after its ability has resolved`](../../packages/engine/src/triggers.test.ts#L1040)
    - A cancelled attack (Dodge) has no further consequences, but the enemy still exhausts ([Dodge FAQ](https://arkhamdb.com/card/01023)).
      Test: [`packages/engine/src/phases.test.ts › enemy phase › deals nothing for a cancelled attack, but the ghoul still exhausts`](../../packages/engine/src/phases.test.ts#L412)
    - The app asks about all of the step's attacks at once and leaves their order, across investigators too, to the players at the table.

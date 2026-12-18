@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  attachedTo,
   blankAgenda,
   blankEnemy,
   blankLocation,
@@ -256,6 +257,75 @@ describe('Masked Horrors', () => {
 });
 
 describe("The Devourer's Cult", () => {
+  describe('Mask of Umôrdhoth', () => {
+    const hall = instanceId('hall');
+    const cellar = instanceId('cellar');
+    const attic = instanceId('attic');
+    const mask = instanceId('mask');
+    const disciple = instanceId('disciple');
+    const jeremiah = instanceId('jeremiah');
+    /** Hall – cellar – attic in a row, alice in the hall on her turn, the mask on the encounter deck. */
+    const hallCellarAttic = () =>
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+        .withLocation(attic, blankLocation('attic'), { revealed: true })
+        .withConnection(hall, cellar)
+        .withConnection(cellar, attic)
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(mask, cardOf('50043'), encounterDeck)
+        .withTurnOf(alice);
+
+    it('masks Jeremiah Pierce in the attic, the farthest Cultist: 1 doom, 5 health and retaliate', () => {
+      const table = PlayTable.start(
+        hallCellarAttic()
+          .withCard(disciple, cardOf('50041'), atLocation(cellar))
+          .withCard(jeremiah, cardOf('50044'), atLocation(attic)),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(mask);
+
+      expect(table.state.cards[mask]?.zone).toEqual(attachedTo(jeremiah));
+      expect(table.state.cards[jeremiah]?.tokens.doom).toBe(1);
+      expect(table.board.enemy(jeremiah).health).toBe(5);
+      expect(table.board.enemyStats(jeremiah).keywords).toContainEqual({ name: 'retaliate' });
+      expect(table.board.enemyStats(jeremiah).keywords).not.toContainEqual({ name: 'aloof' });
+    });
+
+    it('makes a masked Disciple of the Devourer, not unique, aloof with 3 health', () => {
+      const table = PlayTable.start(
+        hallCellarAttic().withCard(disciple, cardOf('50041'), atLocation(attic)),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(mask);
+
+      expect(table.board.enemy(disciple).health).toBe(3);
+      expect(table.board.enemyStats(disciple).keywords).toContainEqual({ name: 'aloof' });
+      expect(table.board.enemyStats(disciple).keywords).not.toContainEqual({ name: 'retaliate' });
+    });
+
+    it('draws a Cultist from the encounter deck with none in play, and masks it', () => {
+      const cultist = instanceId('cultist');
+      const table = PlayTable.start(
+        hallCellarAttic().withCard(
+          cultist,
+          blankEnemy('cultist', { traits: [trait('Cultist')] }),
+          encounterDeck,
+        ),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(mask);
+
+      expect(table.state.cards[cultist]?.zone).toEqual(engagedWith(alice));
+      expect(table.state.cards[mask]?.zone).toEqual(attachedTo(cultist));
+      // Only the farthest Cultist already in play gets the doom.
+      expect(table.state.cards[cultist]?.tokens.doom).toBeUndefined();
+    });
+  });
+
   it('places 1 doom on the Corpse-Taker as the mythos phase of round 2 ends', () => {
     const rivertown = instanceId('rivertown');
     const graveyard = instanceId('graveyard');

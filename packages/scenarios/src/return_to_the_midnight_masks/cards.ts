@@ -1,6 +1,7 @@
 import {
   afterEnemyDefeatedHere,
   atEndOfPhase,
+  attachTo,
   cardCode,
   cardDbWith,
   cardImagePath,
@@ -8,18 +9,25 @@ import {
   encounterSetCode,
   whenRevealed,
   ifThereAre,
+  eachEnemy,
   eachInvestigator,
+  farthestEnemy,
   fixed,
   forEachPoint,
   gainClues,
+  host,
   locationWith,
   move,
   moveTo,
+  nearestEnemy,
   parleyAction,
+  placeDoomOn,
   placeDoomOnAgenda,
   placeDoomOnSelf,
   resignAction,
+  searchAndDraw,
   self,
+  shuffleEncounterDeck,
   skillTest,
   takeHorror,
   trait,
@@ -73,7 +81,7 @@ const withTwoClues = { token: 'clue', min: 2 } as const;
  * Left to the players for now (#583): Easttown's tokens on an asset, Rivertown's doom removal for a
  * discarded card's icons, the Disciple of the
  * Devourer's doom or clue once in play, the Corpse-Taker's walk toward Rivertown or Main Path, Alma
- * Hill's 3 encounter draws (drawn at once, RR "Drawing Cards"), and Mask of Umôrdhoth.
+ * Hill's 3 encounter draws (drawn at once, RR "Drawing Cards").
  */
 export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
   {
@@ -211,7 +219,25 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     set: sets.theDevourersCult,
     traits: ['Item', 'Mask'],
     quantity: 2,
-    byHand: true,
+    abilities: [
+      whenRevealed(attachTo(farthestEnemy({ trait: trait('Cultist') })), placeDoomOn(host(), 1)),
+      // Read as the card is revealed: with no Cultist in play the attach above found nobody, and
+      // the Cultist drawn here is then the only one in play.
+      ifThereAre(
+        eachEnemy({ trait: trait('Cultist') }),
+        { max: 0 },
+        whenRevealed(
+          searchAndDraw({ trait: trait('Cultist'), typeCode: 'enemy' }),
+          attachTo(nearestEnemy({ trait: trait('Cultist') })),
+        ),
+      ),
+      whenRevealed(shuffleEncounterDeck()),
+    ],
+    modifiers: [{ value: 'health', of: 'host', by: 2 }],
+    keywordGrants: [
+      { gains: 'aloof', of: 'host', unique: false },
+      { gains: 'retaliate', of: 'host', unique: true },
+    ],
   }),
   build.enemy({
     code: '50044',

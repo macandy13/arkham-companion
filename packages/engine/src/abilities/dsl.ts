@@ -1191,6 +1191,29 @@ export function nearestEnemy(filter: EnemyFilter = {}): PickedCard {
 }
 
 /**
+ * "The farthest [[Cultist]] enemy" (`Selector`): the enemies `filter` matches with the most
+ * connections from the location of the investigator the window names, one with no path there
+ * farthest of all; the lead investigator picks between equally far ones (Mask of Umôrdhoth).
+ */
+export function farthestEnemy(filter: EnemyFilter = {}): PickedCard {
+  return {
+    ref: 'pick',
+    among: eachEnemy(filter),
+    best: { measure: { kind: 'distance' }, extreme: 'most' },
+    chooser: 'lead',
+  };
+}
+
+/**
+ * "That enemy" a card was just attached to, or "attached enemy" (`host`): the card the card with
+ * the ability is attached to as the effect resolves. `attachTo(farthestEnemy(cultist)),
+ * placeDoomOn(host(), 1)` (Mask of Umôrdhoth).
+ */
+export function host(): RelativeCard {
+  return { ref: 'host' };
+}
+
+/**
  * Each card in `zone` (or in each of a list of zones) that `filter` matches (`eachInZone`), which
  * repeats the effect for each: `eachInZone(setAside, { trait, typeCode: 'enemy' })` for
  * "each set-aside [[trait]] enemy", `eachInZone(encounterDeck, { top: 3 })` for "the top 3 cards

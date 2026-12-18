@@ -821,6 +821,8 @@ interface ResolvedRefs {
   selfLocation: InstanceId | undefined;
   /** The card of this repetition of a `forEach` ability (`thatCard`). */
   thatCard: InstanceId | undefined;
+  /** The card the card with the ability is attached to (`host`). */
+  host: InstanceId | undefined;
   onlyCopy: (code: CardCode) => InstanceId | undefined;
   /**
    * The set-aside copy of `code` this repetition takes (`setAsideCopy`), the first one when the
@@ -1022,6 +1024,7 @@ function windowRefs(
       windowLocation: undefined,
       selfLocation: undefined,
       thatCard: undefined,
+      host: undefined,
       onlyCopy: (code) => theOnlyCopy(state, code),
       setAsideCopy: (code) => setAsideCopyOf(state, code, 0),
     };
@@ -1045,9 +1048,16 @@ function windowRefs(
         ? undefined
         : locationOfCard(state, requireCard(state.cards, opened.cardId)),
     thatCard: opened.thatCardId,
+    host: opened.cardId === undefined ? undefined : attachedHostOf(state, opened.cardId),
     onlyCopy: (code) => theOnlyCopy(state, code),
     setAsideCopy: (code) => setAsideCopyOf(state, code, 0),
   };
+}
+
+/** The card `cardId` is attached to, if any. */
+function attachedHostOf(state: GameState, cardId: InstanceId): InstanceId | undefined {
+  const zone = state.cards[cardId]?.zone;
+  return zone?.kind === 'attachedTo' ? zone.hostId : undefined;
 }
 
 /** The lead investigator, while they are still in the scenario. */
@@ -1104,6 +1114,8 @@ function resolveRefs(value: unknown, refs: ResolvedRefs): unknown {
         return refs.selfLocation;
       case 'thatCard':
         return refs.thatCard;
+      case 'host':
+        return refs.host;
       case 'onlyCopy':
         return refs.onlyCopy(value.code);
       case 'eachInvestigator':
