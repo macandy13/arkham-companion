@@ -818,8 +818,13 @@
   font-size: var(--font-size-subtitle);
 }
 
-#map :is(dialog[data-dialog='location'] > article, [data-mode='location']) > p,
-#map :is(dialog[data-dialog='location'] > article, [data-mode='location']) > section > p {
+#map
+  :is(dialog[data-dialog='location'] > article, [data-mode='location'] > [data-part='sheet'])
+  > p,
+#map
+  :is(dialog[data-dialog='location'] > article, [data-mode='location'] > [data-part='sheet'])
+  > section
+  > p {
   margin: 0;
   color: var(--color-text-muted);
 }

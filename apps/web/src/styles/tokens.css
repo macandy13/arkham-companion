@@ -366,6 +366,8 @@
   --card-dialog-grab-width: 2.5rem;
   --card-dialog-grab-height: 0.25rem;
   --card-dialog-peek: 7.375rem;
+  /* The phone's location mode keeps at least half the room for the card on the table. */
+  --location-sheet-max-height: 50dvh;
   --card-dialog-peek-portrait: 2.875rem;
   --card-dialog-peek-portrait-title-height: 3.5rem;
   /*

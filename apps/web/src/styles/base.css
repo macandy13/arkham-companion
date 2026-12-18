@@ -364,6 +364,7 @@ input[type='search'] {
 #app > main:not(:has(#board, #campaign-log, #home-title)),
 #shelf > li,
 dialog,
+section[data-mode='location'] > [data-part='sheet'],
 [data-bubble],
 aside[data-notice] {
   --color-background: var(--color-paper);
@@ -384,6 +385,7 @@ aside[data-notice] {
 #shelf > li,
 dialog:where(:not([data-shell])),
 dialog[data-shell] > article,
+section[data-mode='location'] > [data-part='sheet'],
 [data-bubble],
 aside[data-notice] {
   border: var(--border-width) solid var(--color-paper-rim);
@@ -810,6 +812,7 @@ dialog[data-shell] > article:has(> button[data-icon='close']) > hgroup {
 }
 
 dialog hgroup > p,
+section[data-mode='location'] > [data-part='sheet'] > hgroup > p,
 #app > main > hgroup > p {
   margin: 0;
   color: var(--color-text-muted);
