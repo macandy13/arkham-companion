@@ -283,7 +283,7 @@ describe('InvestigatorBar', () => {
       expect(within(panel('alder')).getByText(line)).toBeTruthy();
     });
 
-    it('shows alder’s changed hand size on the line after where they are, and none for brook', () => {
+    it('shows alder’s changed hand size as a counter on her card, and none for brook at the printed 8', () => {
       const shackles = instanceId('shackles');
       const table = PlayTable.start(
         atStudy.withCard(
@@ -301,8 +301,8 @@ describe('InvestigatorBar', () => {
         </PlayingOn>,
       );
 
-      expect(within(panel('alder')).getByText('Hand size 6')).toBeTruthy();
-      expect(within(panel('brook')).queryByText(/Hand size/)).toBeNull();
+      expect(within(panel('alder')).getByRole('img', { name: 'Hand size 6' })).toBeTruthy();
+      expect(within(panel('brook')).queryByRole('img', { name: /Hand size/ })).toBeNull();
     });
 
     it.each([

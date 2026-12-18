@@ -311,6 +311,13 @@ export function apply(state: GameState, event: Event): GameState {
       return applyInvestigator(state, event, (inv) =>
         withSkillBoost(inv, event.skill, event.delta),
       );
+    case 'HandSizeChanged':
+      return applyInvestigator(state, event, (inv) => {
+        const change = (inv.handSizeChange ?? 0) + event.delta;
+        return change === 0
+          ? withoutKey(inv, 'handSizeChange')
+          : { ...inv, handSizeChange: change };
+      });
     case 'ActionsReset':
       return applyInvestigator(state, event, (inv) => ({
         ...inv,

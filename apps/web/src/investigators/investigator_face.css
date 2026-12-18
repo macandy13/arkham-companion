@@ -327,6 +327,19 @@
   --counter-x: var(--investigator-resources-x);
 }
 
+#investigators [data-card='investigator'] [data-stat='handSize'] {
+  --counter-x: var(--investigator-hand-x);
+  top: calc(var(--investigator-hand-y) * var(--scan-unit));
+}
+
+/* On the phone's strip doom takes the hand size's place at the end, so the hand moves in beside it. */
+#investigators
+  [data-card='investigator'][data-shape='strip']
+  > dl:has([data-stat='doom'])
+  [data-stat='handSize'] {
+  --counter-x: var(--investigator-hand-beside-doom-x);
+}
+
 #investigators [data-card='investigator'] [data-stat='doom'] {
   --counter-x: var(--investigator-doom-x);
   top: calc(var(--investigator-doom-y) * var(--scan-unit));
@@ -335,6 +348,7 @@
 /* On the card, the tokens, the printed symbols and their counts take the face's sizes. */
 #investigators [data-card='investigator'] {
   --stat-token-size: calc(var(--investigator-token-size) * var(--scan-unit));
+  --stat-hand-width: calc(var(--investigator-hand-width) * var(--scan-unit));
   --stat-token-count-size: calc(var(--investigator-token-count-size) * var(--scan-unit));
 }
 

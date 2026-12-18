@@ -293,17 +293,13 @@
   --token-drop-scale: 1.4;
   --ease-land: cubic-bezier(0.3, 1.4, 0.6, 1);
   /*
-   * The app mark (MD.4b, `AppMark`): its unlit ticks and short star are faint; the loading screen's
-   * next tick breathes, and the inline spinner turns once in this time, a tick at a step.
+   * The app mark's ticks as the inline spinner (MD.4b, `Spinner`): the unlit ones are faint, and
+   * it turns once in this time, a tick at a step.
    */
   --mark-unlit-opacity: 0.25;
-  --mark-short-star-opacity: 0.55;
-  --duration-mark-pulse: 0.7s;
   --duration-spinner: 1.8s;
-  --mark-startup-size: 9.5rem;
   --spinner-size: 1.25em;
-  /* Home's welcome page (MD.4c): the mark over the name, the text's measure, the rows' symbols. */
-  --welcome-mark-size: 7rem;
+  /* Home's welcome page (MD.4c): the text's measure, the rows' symbols. */
   --welcome-text-width: 34rem;
   --welcome-text-line-height: 1.5;
   --welcome-symbol-size: 2rem;
@@ -643,6 +639,9 @@
   --investigator-resources-x: 394;
   --investigator-doom-x: 204;
   --investigator-doom-y: 106;
+  --investigator-hand-x: 204;
+  --investigator-hand-y: 72;
+  --investigator-hand-width: 18;
   /*
    * The banner's scan lift (INVESTIGATOR_FACE `art.lift`), undone in the card pictures theme, and
    * how far its page strip stretches there to the card's foot, over the scan's abilities.
@@ -709,6 +708,7 @@
   --picker-count-size: 1.125rem;
   /* The round counters along the foot of an investigator card, and their tokens' count discs. */
   --stat-token-size: 2.25rem;
+  --stat-hand-width: calc(var(--stat-token-size) * 0.64);
   --stat-token-count-size: 1rem;
   /*
    * Health's and sanity's printed symbol: its pips' width in the symbol drawing's units (so they
@@ -1004,6 +1004,8 @@
   --investigator-counters-y: 256;
   --investigator-doom-x: 256;
   --investigator-doom-y: 220;
+  --investigator-hand-x: 394;
+  --investigator-hand-y: 220;
   --investigator-page-left: 244;
   --investigator-page-top: 64;
   --investigator-page-width: 160;
@@ -1055,6 +1057,9 @@
   --investigator-resources-x: 328;
   --investigator-doom-x: 394;
   --investigator-doom-y: 65;
+  --investigator-hand-x: 394;
+  --investigator-hand-y: 65;
+  --investigator-hand-beside-doom-x: 361;
   --investigator-portrait-left: 6;
   --investigator-portrait-top: 8;
   --investigator-portrait-size: 72;

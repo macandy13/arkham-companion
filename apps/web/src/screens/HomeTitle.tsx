@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import '@fontsource/cinzel/latin-700.css';
 import '@fontsource/cinzel-decorative/latin-700.css';
+import './home_title.css';
 
 /**
  * Four tentacles rising from under the title's lower edge and curling inwards (our own drawing, in
@@ -29,8 +30,8 @@ const STAR = 'M0 -10 L2.4 -2.4 L10 0 L2.4 2.4 L0 10 L-2.4 2.4 L-10 0 L-2.4 -2.4 
  * a brass arch with a star, on a ribbon reading COMPANION, with tentacles rising behind it.
  * It is in the spirit of the game's boxes, not a copy of their logo, which the fan policy does not
  * license. The name stays the same in every language, so its words are not translated; the screen
- * reader reads the app's title. Colours, type and the wear come from home.css; ids are fixed
- * because the title appears once, on the home screen.
+ * reader reads the app's title. Colours, type and the wear come from home_title.css; ids are
+ * fixed because the title appears once on any screen (`AppTitle`, its only user).
  */
 export function HomeTitle() {
   const { t } = useTranslation();
