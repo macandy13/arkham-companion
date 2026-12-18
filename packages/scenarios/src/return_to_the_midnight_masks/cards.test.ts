@@ -16,6 +16,8 @@ import {
   trait,
   victoryDisplay,
   type CardStats,
+  type InstanceId,
+  type Zone,
 } from '@arkham/engine';
 import { cardIn, rejectionOf } from '@arkham/engine/test/utils';
 import { returnToTheMidnightMasksCards } from './cards';
@@ -280,5 +282,70 @@ describe("The Devourer's Cult", () => {
     expect(table.nextPhase()).toEqual({ round: 2, phase: 'investigation' });
 
     expect(table.state.cards[corpseTaker]?.tokens.doom).toBe(1);
+  });
+
+  describe('the Corpse-Taker at the end of the enemy phase', () => {
+    const rivertown = instanceId('rivertown');
+    const graveyard = instanceId('graveyard');
+    const attic = instanceId('attic');
+    const corpseTaker = instanceId('corpse_taker');
+    /**
+     * Rivertown connecting to the Graveyard, the Corpse-Taker with 2 doom in `zone`, an agenda
+     * with none; alice at `aliceAt`, by default alone in the attic.
+     */
+    const corpseTakerIn = (zone: Zone, aliceAt: InstanceId = attic) =>
+      PlayTable.start(
+        newGame()
+          .withAgenda(instanceId('agenda'), blankAgenda('agenda', fixed(10)))
+          .withLocation(rivertown, cardOf('50030'), { revealed: true })
+          .withLocation(graveyard, blankLocation('graveyard'), { revealed: true })
+          .withLocation(attic, blankLocation('attic'), { revealed: true })
+          .withConnection(rivertown, graveyard)
+          .withInvestigator(alice, { locationId: aliceAt })
+          .withCard(corpseTaker, cardOf('50042'), zone, { tokens: { doom: 2 } }),
+      );
+    /** Round 1 runs on to the end of its enemy phase. */
+    const endEnemyPhase = (table: PlayTable) => {
+      table.nextPhase();
+      table.startTurn(alice);
+      table.endTurn(alice);
+      table.nextPhase();
+      table.nextPhase();
+    };
+
+    it('walks from the Graveyard to Rivertown, keeping its doom', () => {
+      const table = corpseTakerIn(atLocation(graveyard));
+
+      endEnemyPhase(table);
+
+      expect(table.state.cards[corpseTaker]?.zone).toEqual(atLocation(rivertown));
+      expect(table.state.cards[corpseTaker]?.tokens.doom).toBe(2);
+      expect(table.board.agenda?.doom).toBe(0);
+    });
+
+    it('disengages from alice at the Graveyard and walks to Rivertown without her', () => {
+      const table = corpseTakerIn(engagedWith(alice), graveyard);
+
+      table.nextPhase();
+      table.startTurn(alice);
+      table.endTurn(alice);
+      table.nextPhase();
+      // Engaged with alice, the Corpse-Taker attacks her before the enemy phase ends.
+      table.resolveEnemyAttacks();
+      table.nextPhase();
+
+      expect(table.state.cards[corpseTaker]?.zone).toEqual(atLocation(rivertown));
+      expect(table.board.locationOf(alice)).toBe(graveyard);
+    });
+
+    it('moves its 2 doom to the agenda instead when already at Rivertown', () => {
+      const table = corpseTakerIn(atLocation(rivertown));
+
+      endEnemyPhase(table);
+
+      expect(table.state.cards[corpseTaker]?.zone).toEqual(atLocation(rivertown));
+      expect(table.state.cards[corpseTaker]?.tokens.doom ?? 0).toBe(0);
+      expect(table.board.agenda?.doom).toBe(2);
+    });
   });
 });
