@@ -177,6 +177,12 @@ export interface Investigator {
    */
   skillBoosts?: Partial<SkillValues>;
   /**
+   * How much player cards the app does not model change their hand size (Dr. Mya Badry's +2), as
+   * the players set it (`ManualAdjust` of kind `handSize`): signed, added to the printed 8 and the
+   * cards' modifiers (`handSize`). Left out at 0.
+   */
+  handSizeChange?: number;
+  /**
    * The picture of their investigator card (`InvestigatorCard.imageSrc`), copied at setup because
    * the investigator cards are not in the card data a resumed game runs with.
    */

@@ -101,6 +101,7 @@ export type Event =
   | ModifierAdded
   | ActionsSpent
   | SkillBoostChanged
+  | HandSizeChanged
   | ActionsReset
   | TurnEnded
   | StepsQueued
@@ -779,6 +780,16 @@ export interface ActionsSpent {
   investigatorId: InvestigatorId;
   amount: number;
   for: ActionPaidFor;
+}
+
+/**
+ * An investigator's hand size changed by `delta` (`Investigator.handSizeChange`). Produced by a
+ * `ManualAdjust` of kind `handSize`.
+ */
+export interface HandSizeChanged {
+  type: 'HandSizeChanged';
+  investigatorId: InvestigatorId;
+  delta: number;
 }
 
 /**

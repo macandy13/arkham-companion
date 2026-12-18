@@ -555,3 +555,21 @@ test('the refusal toast after Roland Banks is dragged from the Attic to the Cell
     'Those locations are not connected.',
   );
 });
+
+test('Roland Banks’ hand size raised by hand on his whole card, for a player card the app doesn’t know', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  await expect(roland.getByRole('img', { name: /^Hand size/ })).toHaveCount(0);
+
+  await roland.getByRole('button', { name: "Show Roland Banks's card" }).click();
+  const card = page.getByRole('dialog', { name: 'Roland Banks' });
+  await card.getByRole('img', { name: 'Hand size 8' }).dblclick();
+  await page
+    .getByRole('complementary', { name: 'Roland Banks · Hand size' })
+    .getByRole('button', { name: 'Raise the hand size' })
+    .click();
+
+  await expect(card.getByRole('img', { name: 'Hand size 9' })).toBeVisible();
+});
