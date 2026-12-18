@@ -4,6 +4,7 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  direct,
   drawTopEncounterCards,
   encounterDeck,
   encounterDiscard,
@@ -16,6 +17,7 @@ import {
   PlayTable,
   self,
   shuffleEncounterDeck,
+  takeDamage,
   victoryDisplay,
   whenRevealed,
   type CardStats,
@@ -126,6 +128,23 @@ describe('drawing the top cards of the encounter deck together', () => {
     expect(table.state.cards[cultist]?.zone).toEqual(engagedWith(alice));
     expect(table.state.cards[ghoul]?.zone).toEqual(engagedWith(alice));
     expect(table.state.cards[informant]?.zone).toEqual(victoryDisplay);
+  });
+
+  it('discards the cards still waiting once the first one defeats alice', () => {
+    const deadly = instanceId('deadly');
+    const table = informantWith([
+      [deadly, blankTreachery('deadly', { abilities: [whenRevealed(direct(takeDamage(20)))] })],
+      [rat, ratCard],
+      [ghoul, ghoulCard],
+    ]);
+    table.useCardAction(alice, informant);
+
+    table.answerOnly('deadly');
+    table.resolveRevelation(deadly);
+
+    expect(table.state.cards[rat]?.zone).toEqual(encounterDiscard);
+    expect(table.state.cards[ghoul]?.zone).toEqual(encounterDiscard);
+    expect(table.state.pending).toEqual([]);
   });
 
   it('draws the next deck card for a surge on the first, not one of the other two', () => {

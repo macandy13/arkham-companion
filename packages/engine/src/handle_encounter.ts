@@ -130,13 +130,20 @@ function rejectEmptyDeck(): never {
 
 /**
  * `DrawEncounterCards`: the top cards leave the deck together (`drawnTogether`), then the drawer
- * picks which to resolve next while more than one waits (see the command).
+ * picks which to resolve next while more than one waits (see the command). A drawer defeated by
+ * one of them resolves no more; the cards still waiting go to the encounter discard (our reading:
+ * an eliminated investigator no longer interacts with the game, Rules Reference "Elimination").
+ * With the deck and its discard both empty, fewer cards (or none) are drawn and nothing is
+ * refused, as for a mythos draw or a surge (`canDrawEncounter`).
  */
 export function handleDrawEncounterCards(
   ctx: EngineContext,
   state: GameState,
   cmd: DrawEncounterCards,
 ): Event[] {
+  if (cmd.cards !== undefined && !isActiveInvestigator(state, cmd.investigatorId)) {
+    return discardWaiting(state, cmd.cards);
+  }
   const investigator = activeInvestigator(state, cmd.investigatorId);
   if (cmd.cards === undefined) {
     const { events, cards } = drawnTogether(state, cmd.count);
@@ -177,6 +184,13 @@ export function handleDrawEncounterCards(
       ],
     })),
   });
+}
+
+/** Moves the drawn `cards` still waiting in the `drawn` zone to the top of the encounter discard. */
+function discardWaiting(state: GameState, cards: readonly InstanceId[]): Event[] {
+  return cards
+    .filter((id) => sameZone(requireCard(state.cards, id).zone, drawnZone))
+    .map((id) => cardMoved(state, requireCard(state.cards, id), encounterDiscard, 0));
 }
 
 /**
