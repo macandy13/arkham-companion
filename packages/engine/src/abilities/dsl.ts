@@ -238,6 +238,16 @@ export function atEndOfRound(...effects: AbilityEffect[]): Ability {
 }
 
 /**
+ * "After a [[Monster]] enemy is defeated at [this card]'s location" (Billy Cooper): the `defeated`
+ * window heard by the cards at the location the enemy was defeated at (`here`), for an enemy
+ * `filter` matches, written `afterEnemyDefeatedHere({ trait: trait('Monster') }, move(self(),
+ * victoryDisplay))`.
+ */
+export function afterEnemyDefeatedHere(filter: CardFilter, ...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'defeated', of: 'here', filter }, effects };
+}
+
+/**
  * An objective of an agenda or act that its current card fulfils when an
  * enemy of code `enemy` is defeated: "If the Ghoul Priest is defeated,
  * advance", written `whenEnemyDefeated(codes.ghoulPriest, advanceAct())`.

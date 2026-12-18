@@ -165,6 +165,7 @@ export {
   afterEvaded,
   afterEvadingSuccessfully,
   afterSucceedingHere,
+  afterEnemyDefeatedHere,
   becomeActAndAgenda,
   nextAgendaBecomesActAndAgenda,
   afterEngaging,

@@ -42,7 +42,7 @@ An `Ability` is:
     - `attacked` (attacks of opportunity included),
     - `evaded` for the enemy, naming the evader, once `EvadeEnemy` (a passed evasion or an effect) has exhausted and disengaged it, so later than `tested` (`afterEvaded`, Ruth Turner), and once more with `successful` after a passed evasion test only, not an automatic evade (`afterEvadingSuccessfully`, Cornelia Akely),
     - `cluesDiscovered`,
-    - `defeated` for the enemy itself, naming where it was,
+    - `defeated` for the enemy itself, naming where it was, and heard `here` by the cards at that location (`afterEnemyDefeatedHere`, Billy Cooper),
     - `eliminated` when an investigator is defeated or resigns (`InvestigatorDefeated`, `InvestigatorResigned`), naming them, for an objective the others may now meet (Escape the Dorms),
     - `tokensPlaced` for tokens placed on the card (`afterTokensPlaced`, Wild Flames' "after doom is placed on the agenda"; `whenTokensOnSelf` for an objective on a count);
 - an optional condition (`AbilityCondition`), mostly over the references effects use:
