@@ -2,6 +2,26 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.68](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.67...arkham-companion-v0.1.68) (2026-12-18)
+
+
+### Features
+
+* **engine:** Narôgath forbids Parley with Cultists near it while ready (MC1.14a) ([#1920](https://github.com/macandy13/arkham-companion/issues/1920)) ([1b4d3a5](https://github.com/macandy13/arkham-companion/commit/1b4d3a5b92934b52fb7df1424f457da36959aada))
+* **scenarios:** Acolyte places its doom as it spawns during the game (MC1.10b3c) ([#1926](https://github.com/macandy13/arkham-companion/issues/1926)) ([405566c](https://github.com/macandy13/arkham-companion/commit/405566cbff0d26c844344680e069576dc615989f))
+* **scenarios:** Billy Cooper leaves after a Monster is defeated at his location (MC1.10b3b) ([#1924](https://github.com/macandy13/arkham-companion/issues/1924)) ([a42b885](https://github.com/macandy13/arkham-companion/commit/a42b885f3fe3c5a3a6d741126585ec7f745ff159))
+* **scenarios:** Corpse-Taker walks toward Rivertown or Main Path (MC1.10b3e) ([#1930](https://github.com/macandy13/arkham-companion/issues/1930)) ([0f601e4](https://github.com/macandy13/arkham-companion/commit/0f601e4ca002d409921f132a6d1b235bb2a98858))
+* **scenarios:** Disciple of the Devourer places doom or your clue after you spawn it (MC1.10b3d) ([#1928](https://github.com/macandy13/arkham-companion/issues/1928)) ([1158a2e](https://github.com/macandy13/arkham-companion/commit/1158a2efd7452f995f6e1e8286872b24b7b50cfd))
+* **scenarios:** Mask of Umôrdhoth masks the farthest Cultist (MC1.10b3f) ([#1932](https://github.com/macandy13/arkham-companion/issues/1932)) ([d72310d](https://github.com/macandy13/arkham-companion/commit/d72310db17d028870a21953164b2dab7c91fca38))
+* **scenarios:** resolve Masked Horrors (MC1.10b3a) ([#1922](https://github.com/macandy13/arkham-companion/issues/1922)) ([71ae93f](https://github.com/macandy13/arkham-companion/commit/71ae93f4e920f46fcc10eff4d2a607f9ef84b415))
+* **scenarios:** Rivertown removes doom from a Cultist for a discarded card (MC1.10b3g) ([#1934](https://github.com/macandy13/arkham-companion/issues/1934)) ([567e384](https://github.com/macandy13/arkham-companion/commit/567e3846459b32ae0b64b2a193d9b999ec7b381b))
+* **web:** the phone's location mode keeps the table above a paper sheet (MI.7) ([#1917](https://github.com/macandy13/arkham-companion/issues/1917)) ([5f282c9](https://github.com/macandy13/arkham-companion/commit/5f282c9fdb0b49d07c56ff5e80e166fa6b23c653))
+
+
+### Bug fixes
+
+* **web:** show Night of the Zealot's key art on its Return to version (MC1.10c5) ([#1916](https://github.com/macandy13/arkham-companion/issues/1916)) ([9955f65](https://github.com/macandy13/arkham-companion/commit/9955f6551a7d7dd1c51c302b9068030f685e18b9))
+
 ## [0.1.67](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.66...arkham-companion-v0.1.67) (2026-12-18)
 
 
