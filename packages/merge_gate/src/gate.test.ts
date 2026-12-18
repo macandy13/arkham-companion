@@ -11,6 +11,7 @@ import {
   type PullRequestReview,
   type RepoPath,
 } from './gate.ts';
+import type { FileDiff } from './redraw.ts';
 
 const owner = 'macandy13' as GitHubLogin;
 const bot = 'arkham-claude[bot]' as GitHubLogin;
@@ -103,6 +104,83 @@ describe('decideGate', () => {
     const outcome = decideGate(pr({ changedFiles: [goldenFile], reviews }), policy);
 
     expect(outcome.kind).toBe(kind);
+  });
+
+  describe('an approval of an older commit after a base merge', () => {
+    const approval: PullRequestReview = { author: owner, state: 'APPROVED', commit: olderSha };
+    const headerChange: FileDiff = {
+      path: testFile,
+      status: 'modified',
+      blob: 'header_blob',
+      patch: '@@ -1,2 +1,3 @@\n import x;\n+it("shows the title");',
+    };
+    const approvedGolden: FileDiff = { path: goldenFile, status: 'modified', blob: 'golden_one' };
+    const redrawnGolden: FileDiff = { path: goldenFile, status: 'modified', blob: 'golden_two' };
+
+    it('still passes when only the goldens were redrawn', () => {
+      const outcome = decideGate(
+        pr({
+          changedFiles: [testFile, goldenFile],
+          reviews: [approval],
+          sinceApproval: {
+            approvedCommit: olderSha,
+            approvedFiles: [headerChange, approvedGolden],
+            headFiles: [headerChange, redrawnGolden],
+          },
+        }),
+        policy,
+      );
+
+      expect(outcome).toEqual({
+        kind: 'pass',
+        reason:
+          'Approved by the owner on bbbbbbb; since then only the base and the goldens changed.',
+      });
+    });
+
+    it.each<{
+      name: string;
+      reviews: PullRequestReview[];
+      approvedCommit: CommitSha;
+      head: FileDiff[];
+    }>([
+      {
+        name: 'the code changed since',
+        reviews: [approval],
+        approvedCommit: olderSha,
+        head: [
+          { ...headerChange, patch: '@@ -1,2 +1,3 @@\n import x;\n+it("hides it");' },
+          redrawnGolden,
+        ],
+      },
+      {
+        name: 'the diffs belong to another approval',
+        reviews: [approval],
+        approvedCommit: 'c'.repeat(40) as CommitSha,
+        head: [headerChange, redrawnGolden],
+      },
+      {
+        name: 'the owner asked for changes after approving',
+        reviews: [approval, { author: owner, state: 'CHANGES_REQUESTED', commit: olderSha }],
+        approvedCommit: olderSha,
+        head: [headerChange, redrawnGolden],
+      },
+    ])('waits for the owner when $name', ({ reviews, approvedCommit, head }) => {
+      const outcome = decideGate(
+        pr({
+          changedFiles: [testFile, goldenFile],
+          reviews,
+          sinceApproval: {
+            approvedCommit,
+            approvedFiles: [headerChange, approvedGolden],
+            headFiles: head,
+          },
+        }),
+        policy,
+      );
+
+      expect(outcome.kind).toBe('needs-owner');
+    });
   });
 
   it.each<{ file: RepoPath; reason: string }>([

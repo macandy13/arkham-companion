@@ -5,7 +5,8 @@ name: Merge gate
 # changing a screenshot golden, `.github/` or `.claude/` waits for the owner; any other PR passes
 # on the session's `<!-- merge-verdict {…} -->` comment for its head commit, with the rules
 # checker's pass when it changes rule code. Release Please's PR passes when it changes only the
-# release files. The owner's approval always passes it.
+# release files. The owner's approval always passes it, and still does after a push when the PR
+# makes the approved change outside its goldens (a base merged in and the goldens redrawn).
 #
 # Every trigger runs this file and the gate's code from the default branch, so a PR can't loosen
 # the gate that judges it: `pull_request_target` and `issue_comment` do that themselves; a review
@@ -67,23 +68,40 @@ jobs:
           node-version: 22
       # The head is read fresh: a comment event carries no PR, and a review may name an older one.
       # gh prints each object of a --jq stream as one compact JSON line: NDJSON as cli.ts reads it.
+      # A file's null fields are left out, as cli.ts reads a missing patch as "no patch".
       - id: decide
         run: |
           pr_json=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
           head=$(jq -r .head.sha <<<"$pr_json")
+          base=$(jq -r .base.sha <<<"$pr_json")
           branch=$(jq -r .head.ref <<<"$pr_json")
           author=$(jq -r .user.login <<<"$pr_json")
           owner=$(jq -r .base.repo.owner.login <<<"$pr_json")
-          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" > "$RUNNER_TEMP/files.json"
-          jq -r '.[].filename' "$RUNNER_TEMP/files.json" > "$RUNNER_TEMP/files.txt"
-          jq -r '.[] | select(.filename == "package.json") | .patch // ""' "$RUNNER_TEMP/files.json" > "$RUNNER_TEMP/package.patch"
+          file_diff='{path: .filename, previousPath: .previous_filename, status, blob: .sha, patch} | with_entries(select(.value != null))'
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq ".[] | $file_diff" > "$RUNNER_TEMP/files.ndjson"
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews" \
             --jq '.[] | {author: .user.login, state, commit: .commit_id}' > "$RUNNER_TEMP/reviews.ndjson"
           gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
             --jq '.[] | {author: .user.login, body}' > "$RUNNER_TEMP/comments.ndjson"
+          # When the owner's standing review (latestOwnerReview in packages/pr_facts) approves an
+          # older commit, the PR's diff at that commit against today's base, so the gate can tell
+          # whether only the base and the goldens changed since. The compare API lists at most 300
+          # files; a longer list may be cut, so such a PR waits for a fresh approval instead.
+          approved=$(jq -rs --arg owner "$owner" --arg head "$head" '
+            [.[] | select(.author == $owner and (.state | IN("APPROVED", "CHANGES_REQUESTED", "DISMISSED")))]
+            | last // empty | select(.state == "APPROVED" and .commit != $head) | .commit' "$RUNNER_TEMP/reviews.ndjson")
+          since_approval=()
+          if [ -n "$approved" ] &&
+            gh api "repos/$GITHUB_REPOSITORY/compare/$base...$approved" > "$RUNNER_TEMP/compare.json" &&
+            [ "$(jq '.files | length' "$RUNNER_TEMP/compare.json")" -lt 300 ]; then
+            jq -c ".files[] | $file_diff" "$RUNNER_TEMP/compare.json" > "$RUNNER_TEMP/approved_files.ndjson"
+            since_approval=(--approved-commit "$approved" --approved-files "$RUNNER_TEMP/approved_files.ndjson")
+          elif [ -n "$approved" ]; then
+            echo "::warning::Could not read the PR's diff at the owner's approved commit $approved."
+          fi
           outcome=$(node packages/merge_gate/src/cli.ts --head "$head" --branch "$branch" --author "$author" --owner "$owner" \
-            --files "$RUNNER_TEMP/files.txt" --package-patch "$RUNNER_TEMP/package.patch" --reviews "$RUNNER_TEMP/reviews.ndjson" \
-            --comments "$RUNNER_TEMP/comments.ndjson")
+            --files "$RUNNER_TEMP/files.ndjson" --reviews "$RUNNER_TEMP/reviews.ndjson" \
+            --comments "$RUNNER_TEMP/comments.ndjson" "${since_approval[@]}")
           echo "$outcome"
           {
             echo "head=$head"

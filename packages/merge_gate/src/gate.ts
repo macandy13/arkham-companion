@@ -10,6 +10,7 @@
  */
 // A path, not a package: gate.yml runs the CLI with plain node, without an install.
 import { latestOwnerReview, type ReviewState } from '../../pr_facts/src/owner_review.ts';
+import { GOLDENS_DIR, sameChangeOutsideGoldens, type FileDiff } from './redraw.ts';
 import { parseVerdict, type MergeVerdict } from './verdict.ts';
 
 type Brand<T, B extends string> = T & { readonly __brand: B };
@@ -39,6 +40,20 @@ export interface PullRequestFacts {
   readonly reviews: readonly PullRequestReview[];
   /** Conversation comments, oldest first, as `GET /issues/{n}/comments` lists them. */
   readonly comments: readonly PullRequestComment[];
+  /**
+   * The PR's diff at the commit the owner last approved and at the head, both against the current
+   * base. `gate.yml` reads them only while the owner's standing review approves an older commit,
+   * so the gate can tell whether that approval still covers the head (`sameChangeOutsideGoldens`).
+   */
+  readonly sinceApproval?: SinceApproval;
+}
+
+/** The PR's diff when the owner approved it and now; see `PullRequestFacts.sinceApproval`. */
+interface SinceApproval {
+  /** The commit the owner approved; the diffs count only while it is their standing approval. */
+  readonly approvedCommit: CommitSha;
+  readonly approvedFiles: readonly FileDiff[];
+  readonly headFiles: readonly FileDiff[];
 }
 
 /** One submitted review. Only the owner's count; comment-only reviews never change the outcome. */
@@ -83,7 +98,7 @@ export type GateOutcome =
  * verdict stands for), so the gate can't be loosened without them.
  */
 const OWNER_PATHS: readonly { readonly prefix: string; readonly what: string }[] = [
-  { prefix: 'apps/web/e2e/__screenshots__/', what: 'changes a screenshot golden' },
+  { prefix: GOLDENS_DIR, what: 'changes a screenshot golden' },
   { prefix: '.github/', what: 'changes the GitHub automation' },
   { prefix: 'packages/merge_gate/', what: 'changes the merge gate' },
   // The gate reads the owner's reviews through this file, so it is part of the gate too.
@@ -117,7 +132,8 @@ const RELEASE_FILES: readonly string[] = [
 /**
  * Decides the gate for a PR. The owner's approval of the head commit always passes it; their
  * latest review asking for changes always sends it back to them. An approval of an earlier commit
- * counts for nothing, so a push after it is judged like any other. Release Please's PR passes when
+ * passes it too while the PR still makes the approved change outside its goldens, as after a base
+ * merge and the redraw of the goldens it brings; otherwise a push after it is judged like any other. Release Please's PR passes when
  * it changes only the version and changelog. Otherwise, without the owner, a PR passes only when it changes
  * nothing the owner reviews, the newest trusted verdict is for the head commit, the reviewer
  * passed it, and, when rule code changed, the rules checker did too.
@@ -126,6 +142,12 @@ export function decideGate(pr: PullRequestFacts, policy: GatePolicy): GateOutcom
   const ownerReview = latestOwnerReview(pr.reviews, policy.owner);
   if (ownerReview?.state === 'APPROVED' && ownerReview.commit === pr.headSha) {
     return { kind: 'pass', reason: 'Approved by the owner.' };
+  }
+  if (ownerReview?.state === 'APPROVED' && approvalStillCovers(pr.sinceApproval, ownerReview)) {
+    return {
+      kind: 'pass',
+      reason: `Approved by the owner on ${ownerReview.commit.slice(0, 7)}; since then only the base and the goldens changed.`,
+    };
   }
   if (ownerReview?.state === 'CHANGES_REQUESTED') {
     return {
@@ -171,6 +193,16 @@ export function decideGate(pr: PullRequestFacts, policy: GatePolicy): GateOutcom
       ? `Reviewer and rules checker passed ${shortSha}.`
       : `Reviewer passed ${shortSha}.`,
   };
+}
+
+function approvalStillCovers(
+  since: SinceApproval | undefined,
+  approval: PullRequestReview,
+): boolean {
+  return (
+    since?.approvedCommit === approval.commit &&
+    sameChangeOutsideGoldens(since.approvedFiles, since.headFiles)
+  );
 }
 
 // Releases are for the owner alone, so a release PR merges by itself (docs/automation.md,
