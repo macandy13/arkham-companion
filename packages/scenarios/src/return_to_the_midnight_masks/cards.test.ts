@@ -293,6 +293,19 @@ describe('Rivertown', () => {
     expect(table.state.cards[ghoul]?.tokens.doom).toBe(2);
   });
 
+  it('asks alice how many willpower icons, 1 to 4, the discarded card has', () => {
+    const table = aliceAtRivertown();
+
+    table.useCardAction(alice, rivertown);
+
+    expect(table.state.pending.flatMap(({ options }) => options.map(({ id }) => id))).toEqual([
+      'icons1',
+      'icons2',
+      'icons3',
+      'icons4',
+    ]);
+  });
+
   it('is offered no more once used, its limit being once per game', () => {
     const table = aliceAtRivertown();
     table.useCardAction(alice, rivertown);

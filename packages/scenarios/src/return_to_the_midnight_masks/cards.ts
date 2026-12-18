@@ -83,7 +83,7 @@ const DISCIPLE_DECISION = decisionId('returnToTheMidnightMasks.discipleOfTheDevo
 const disciple = decisionTextKey(DISCIPLE_DECISION);
 /** Id of Rivertown's question: how many [willpower] icons the discarded card has. */
 const RIVERTOWN_DECISION = decisionId('returnToTheMidnightMasks.rivertown');
-const rivertown = decisionTextKey(RIVERTOWN_DECISION);
+const rivertownText = decisionTextKey(RIVERTOWN_DECISION);
 /**
  * The [willpower] icons a player card can have (4 on Say Your Prayers, the most); the players
  * say how many the card they discarded has, as the game doesn't know their hands.
@@ -211,10 +211,10 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
         effects: [
           youMustEither(
             RIVERTOWN_DECISION,
-            `${rivertown}.prompt`,
+            `${rivertownText}.prompt`,
             WILLPOWER_ICON_COUNTS.map((icons) => ({
               id: `icons${icons}`,
-              label: `${rivertown}.icons${icons}`,
+              label: `${rivertownText}.icons${icons}`,
               effects: [removeDoomFrom(anEnemy({ trait: trait('Cultist') }), icons)],
             })),
           ),
