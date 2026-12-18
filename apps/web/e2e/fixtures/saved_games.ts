@@ -22,6 +22,9 @@ import {
   DEVOURER_BELOW_CODES,
   GATHERING_CODES,
   MIDNIGHT_MASKS_CODES,
+  RETURN_TO_THE_DEVOURER_BELOW_CODES,
+  returnToTheDevourerBelow,
+  returnToTheDevourerBelowCards,
   SMOKE_AND_MIRRORS_CODES,
   smokeAndMirrors,
   smokeAndMirrorsCards,
@@ -665,6 +668,29 @@ export function tangledThicketRevealedExport(title: string): Buffer {
   table.startTurn(rolandId);
   table.moveTo(rolandId, cardIn(table, DEVOURER_BELOW_CODES.arkhamWoodsTangledThicket));
   return exportOf(title, table, 'tangled_thicket_revealed');
+}
+
+/**
+ * An export file of a solo game of Return to the Devourer Below titled `title`, started from the
+ * catalog's card data: on Roland Banks' first turn they move from the Main Path into the new Arkham
+ * Woods Corpse-Ridden Clearing, one of the four woods seed 8 sets out, which reveals it, so its
+ * comma shows while the other three still show the square of their unrevealed side.
+ */
+export function corpseRiddenClearingRevealedExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(returnToTheDevourerBelowCards, [investigatorCardStats(roland)]),
+      scenario: returnToTheDevourerBelow,
+    },
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 8 },
+  );
+  table.nextPhase();
+  table.startTurn(rolandId);
+  table.moveTo(
+    rolandId,
+    cardIn(table, RETURN_TO_THE_DEVOURER_BELOW_CODES.arkhamWoodsCorpseRiddenClearing),
+  );
+  return exportOf(title, table, 'corpse_ridden_clearing_revealed');
 }
 
 /**

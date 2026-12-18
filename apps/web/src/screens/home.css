@@ -119,11 +119,12 @@
   background: var(--guide-paper);
 }
 
-#shelf hgroup {
+/* A cover's own titles; a question a cover opens (Delete) keeps the dialogs' kicker and title. */
+#shelf hgroup:not(dialog hgroup) {
   margin-bottom: var(--space-1);
 }
 
-#shelf hgroup > p:first-child {
+#shelf hgroup:not(dialog hgroup) > p:first-child {
   margin: 0;
   color: var(--color-text-muted);
   font-family: var(--font-family-label);
@@ -132,7 +133,7 @@
   text-transform: uppercase;
 }
 
-#shelf h2 {
+#shelf h2:not(dialog h2) {
   font-size: var(--font-size-title);
   line-height: var(--app-bar-title-line-height);
 }

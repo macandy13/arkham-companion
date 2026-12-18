@@ -15,6 +15,11 @@ export interface AppBarContent {
   /** Route of the screen above this one; the chevron goes there rather than back in history, so a deep link still has a way up. */
   readonly up: string;
   /**
+   * The bar's name is the screen's heading (`h1`), for a page whose paper starts straight with its
+   * content (Settings, Collection, MI.16a) instead of naming itself a second time.
+   */
+  readonly heading?: boolean;
+  /**
    * A place opened from anywhere (Settings from the game's menu or the app bar's, Collection from
    * the wizard): the chevron returns to the page whose link opened it (`ReturnState`), and goes
    * `up` only when no link said where from (a deep link).
@@ -64,13 +69,13 @@ const AppBarContext = createContext<(content: AppBarContent | undefined) => void
  * Names the open screen in the app bar while it is mounted. The bar sits outside the screen's
  * paper page (`#app > main`), so the screen hands its title up instead of drawing it.
  */
-export function useAppBar({ title, subtitle, up, returns }: AppBarContent) {
+export function useAppBar({ title, subtitle, up, heading, returns }: AppBarContent) {
   const show = useContext(AppBarContext);
   // Before paint, so a screen never shows a frame of the app's title without its chevron.
   useLayoutEffect(() => {
-    show({ title, subtitle, up, returns });
+    show({ title, subtitle, up, heading, returns });
     return () => show(undefined);
-  }, [show, title, subtitle, up, returns]);
+  }, [show, title, subtitle, up, heading, returns]);
 }
 
 /**
@@ -102,7 +107,7 @@ export function AppBarFrame({ children }: { readonly children: ReactNode }) {
           ))}
         {/* Home names the app in its own title, so its bar holds only the menu. */}
         <div>
-          {content && <p>{content.title}</p>}
+          {content && (content.heading ? <h1>{content.title}</h1> : <p>{content.title}</p>)}
           {content?.subtitle && <p>{content.subtitle}</p>}
         </div>
         <OfflineMark />

@@ -77,6 +77,8 @@ export const nightOfTheZealotTexts = {
     theMidnightMasks: 'Die Mitternachtsmasken',
     theDevourerBelow: 'Der Verschlinger aus der Tiefe',
     returnToTheGathering: 'Rückkehr zu: Die Zusammenkunft',
+    returnToTheMidnightMasks: 'Rückkehr zu: Die Mitternachtsmasken',
+    returnToTheDevourerBelow: 'Rückkehr zu: Der Verschlinger aus der Tiefe',
   },
   campaigns: { nightOfTheZealot: 'Die Nacht des Zeloten' },
   story: {

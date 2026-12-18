@@ -338,6 +338,22 @@ button:not(:disabled):hover {
 }
 
 /*
+ * The one search field (MI.17b): the wizard's investigator picker, the replacement picker and
+ * Draw a weakness all search in a pill of the surface with a rule round it; the brass ring is the
+ * focus ring above, so it shows only while the players type. Screens set only its width and place.
+ */
+input[type='search'] {
+  box-sizing: border-box;
+  min-height: var(--button-compact);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+/*
  * Every screen outside play and every dialog is printed on campaign-guide paper (MD.1), the same in
  * both themes. The table's colour tokens are redefined on the paper, so what lies on it (text,
  * buttons, fields, lines, the game's clue and doom colours) turns to ink without rules of its own.
@@ -478,6 +494,78 @@ fieldset:is([data-segmented], [data-picks]) input {
   width: var(--hidden-size);
   height: var(--hidden-size);
   opacity: 0;
+}
+
+/*
+ * The guide's choice rows outside a decision (`ChoiceRows`, `TickRows`, MI.3): a framed row per
+ * choice like a decision's answers, its key in a narrow column, what it picks, "from the game" at
+ * its end; the picked one outlined in ink, a tick in its key column when it has no key of its own.
+ */
+fieldset[data-choices] {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset[data-choices] > legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+}
+
+fieldset[data-choices] > label {
+  display: grid;
+  grid-template-columns: var(--decision-key-width) minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  min-height: var(--decision-row-height);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--color-paper-rim);
+  border-radius: var(--radius);
+  background: var(--color-paper-surface);
+  color: var(--color-ink);
+  font-family: var(--font-family);
+  font-size: var(--font-size-body);
+  cursor: pointer;
+}
+
+fieldset[data-choices] > label:has(:checked) {
+  border-color: var(--color-ink);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-ink);
+}
+
+fieldset[data-choices] > label:has(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+}
+
+fieldset[data-choices] input {
+  position: absolute;
+  width: var(--hidden-size);
+  height: var(--hidden-size);
+  opacity: 0;
+}
+
+fieldset[data-choices] [data-part='key'] {
+  font-family: var(--font-family-print);
+  font-size: var(--font-size-subtitle);
+  text-align: center;
+}
+
+fieldset[data-choices] > label:has(:checked) > [data-part='key']:empty::before {
+  content: '✓';
+}
+
+fieldset[data-choices] [data-part='note'] {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-note);
+}
+
+fieldset[data-choices] > label > em {
+  color: var(--color-ink-clue);
+  font-family: var(--font-family-label);
+  font-size: var(--font-size-note);
 }
 
 /* The labels of the guide's forms (Settings, the wizard), in spaced capitals. */
@@ -734,6 +822,21 @@ hgroup[data-part='app-title'] > p {
 
 dialog::backdrop {
   background: var(--color-scrim);
+}
+
+/*
+ * A question about no card (MI.5) stays centred on a phone, never a bottom sheet like a card
+ * dialog: it keeps a margin of table around it, and its footer's buttons share the width.
+ */
+@media (max-width: 40rem) {
+  /* Beats the alert dialog's narrower width, which is wider than a phone. */
+  dialog:not([data-shell]) {
+    max-width: calc(100% - 2 * var(--space-3));
+  }
+
+  dialog:where(:not([data-shell])) footer:has(> button[type='submit']) > button {
+    flex: 1;
+  }
 }
 
 [aria-current='page'] {

@@ -29,12 +29,14 @@ export const LOCATION_RESTRICTIONS = ['moveInto', 'investigate'] as const;
  * (`InvestigatorRestriction`), in the order `Forbidden` lists them: The Masked Hunter's "you
  * cannot discover or spend clues" is `clues: discover, spend`, Dissonant Voices' "You cannot play
  * assets or events" `cards: play`, Languor's "you cannot play or commit cards of that type"
- * `cards: play, commit`. A new "cannot" (healing horror, gaining resources) adds its
- * verb, or its noun and verbs, here and a check in the handler that does it.
+ * `cards: play, commit`, the Guest Hall's "cannot take draw actions" `actions: draw` (the basic
+ * action only; a card effect still draws). A new "cannot" (healing horror, gaining resources)
+ * adds its verb, or its noun and verbs, here and a check in the handler that does it.
  */
 const RESTRICTED_VERBS = {
   clues: ['discover', 'spend'],
   cards: ['play', 'commit'],
+  actions: ['draw'],
 } as const;
 
 /** The verbs a restriction can forbid for each noun (`RESTRICTED_VERBS`). */
@@ -87,6 +89,8 @@ export interface EnemyLocationRestriction {
  *   (`isClosedToEnemy`).
  * - `attackOfOpportunity`: an action of an investigator engaged with it does not provoke its attack
  *   ("cannot make attacks of opportunity", Elokoss).
+ * - `moreThan1DamagePerAttack`: an attack against it deals at most 1 damage ("cannot take more than
+ *   1 damage from each attack performed against it", Corpse-Ridden Clearing's enemies).
  */
 export type EnemyRestriction = (typeof ENEMY_RESTRICTIONS)[number];
 
@@ -97,6 +101,7 @@ const ENEMY_RESTRICTIONS = [
   'damaged',
   'move',
   'attackOfOpportunity',
+  'moreThan1DamagePerAttack',
 ] as const;
 
 /**
@@ -104,12 +109,13 @@ const ENEMY_RESTRICTIONS = [
  * Handcuffs ("If the attached enemy is non-Elite, it cannot ready"). An enemy with one of
  * `exceptTraits` is not held, and with `atLocationWith` only an enemy whose location has a card
  * attached that matches it: `{ cannot: 'damaged', of: 'eachEnemy', atLocationWith: { code: fire }
- * }` is A Gathering ("Each enemy at a location with a copy of Fire! attached cannot be damaged").
+ * }` is A Gathering ("Each enemy at a location with a copy of Fire! attached cannot be damaged"),
+ * and `of: 'enemiesHere'` a location's "each enemy at this location" (Corpse-Ridden Clearing).
  * Read by `isEnemyRestricted`.
  */
 export interface EnemyCardRestriction {
   cannot: EnemyRestriction;
-  of: Extract<CardScope, 'self' | 'host' | 'eachEnemy'>;
+  of: Extract<CardScope, 'self' | 'host' | 'eachEnemy' | 'enemiesHere'>;
   exceptTraits?: readonly Trait[];
   atLocationWith?: CardFilter;
 }
@@ -145,7 +151,8 @@ export interface PlayerCardFilter {
  */
 export type InvestigatorRestriction =
   | { cannot: readonly RestrictedVerbs['clues'][]; what: 'clues' }
-  | { cannot: readonly RestrictedVerbs['cards'][]; what: 'cards'; cards?: PlayerCardFilter };
+  | { cannot: readonly RestrictedVerbs['cards'][]; what: 'cards'; cards?: PlayerCardFilter }
+  | { cannot: readonly RestrictedVerbs['actions'][]; what: 'actions' };
 
 /**
  * A "cannot" about an investigator on a card, binding those `of` names: The Masked Hunter's is
@@ -352,6 +359,7 @@ export function forbiddenFor(
   const byNoun: { [N in RestrictedNoun]: RestrictedVerbs[N][] } = {
     clues: verbs('clues'),
     cards: verbs('cards'),
+    actions: verbs('actions'),
   };
   return withoutEmptyLists(byNoun);
 }

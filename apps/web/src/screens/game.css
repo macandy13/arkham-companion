@@ -185,24 +185,36 @@
   display: none;
 }
 
-/*
- * One bullet a change the game made, not the framed lines `#app > main ul > li` gives the home
- * screen: two ids beat its one.
- */
-#notices > aside[data-part='changes'] > ul {
-  padding-inline-start: var(--space-4);
-  list-style: disc;
-}
-
-#notices > aside[data-part='changes'] li {
-  display: list-item;
+/* Plain lines, not the framed ones `#app > main ul > li` gives the home screen: the attribute beats its elements. */
+#notices > aside[data-notice] li {
+  display: block;
   padding: 0;
   border: none;
   background: none;
 }
 
-/* Whether the notice closes by itself: a quiet line beside its tick box. */
-#notices > aside[data-part='changes'] > label {
+/* Why the game did a change, and how to set it right, read quieter than the change itself. */
+#notices ul[data-part='changes'] > li > span,
+#notices p[data-part='correct'] {
+  color: var(--color-text-muted);
+}
+
+#notices p[data-part='correct'] {
+  font-size: var(--font-size-note);
+}
+
+/* One bullet a change the game made. */
+#notices ul[data-part='changes'] {
+  padding-inline-start: var(--space-4);
+  list-style: disc;
+}
+
+#notices ul[data-part='changes'] > li {
+  display: list-item;
+}
+
+/* Whether the slip closes by itself: a quiet line beside its tick box. */
+#notices > aside[data-part='step'] > label {
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -211,30 +223,30 @@
 }
 
 /*
- * The countdown while the notice closes by itself: a brass line along its foot that drains over
- * the time ChangesNotice waits (a still line for reduced motion). Unticking the box, or a dialog
+ * The countdown while the slip closes by itself: a brass line along its foot that drains over
+ * the time StepSlip waits (a still line for reduced motion). Unticking the box, or a dialog
  * over the board, takes the line away; it starts full again when it comes back.
  */
-#notices > aside[data-part='changes'] {
+#notices > aside[data-part='step'] {
   position: relative;
 }
 
-#notices > aside[data-part='changes'][data-closing]::after {
+#notices > aside[data-part='step'][data-closing]::after {
   content: '';
   position: absolute;
   inset: auto var(--radius) 0;
-  block-size: var(--changes-notice-countdown-height);
+  block-size: var(--step-slip-countdown-height);
   background: var(--color-brass-deep);
   transform-origin: left;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  #notices > aside[data-part='changes'][data-closing]::after {
-    animation: changes-notice-countdown var(--changes-notice-closes-after) linear forwards;
+  #notices > aside[data-part='step'][data-closing]::after {
+    animation: step-slip-countdown var(--step-slip-closes-after) linear forwards;
   }
 }
 
-@keyframes changes-notice-countdown {
+@keyframes step-slip-countdown {
   from {
     transform: scaleX(1);
   }
@@ -242,16 +254,6 @@
   to {
     transform: scaleX(0);
   }
-}
-
-/* Why the game did a change, and how to set it right, read quieter than the change itself. */
-#notices > aside[data-part='changes'] li > span,
-#notices > aside[data-part='changes'] > p:not([data-part]) {
-  color: var(--color-text-muted);
-}
-
-#notices > aside[data-part='changes'] > p:not([data-part]) {
-  font-size: var(--font-size-note);
 }
 
 #notices ul {
@@ -749,20 +751,35 @@
 }
 
 /*
- * The board's next steps follow the design language (base.css): "Next" in the status row and the turn's own step in an investigator's panel ("Start turn",
- * "End") are one brass pill of one size, so the two read as the same kind of button. It stands
+ * The board's next steps follow the design language (base.css): "Next" in the status row and the
+ * turn's own step in an investigator's panel ("Start turn", "End") are one brass pill of one size,
+ * so the two read as the same kind of button; only one of them is brass at a time (MI.13). It stands
  * under #board, or the panel's outlined pills (investigators.css) would win over the brass. It
  * lies on the table, so a table skin tints it.
  */
-#board > :is(#status, #investigators) button[data-primary] {
+#board > :is(#status, #investigators) button[data-primary],
+#board > #status > button:not([data-icon], [data-primary]) {
   padding-inline: var(--space-3);
+  font-family: var(--font-family-print);
+  font-size: var(--font-size-body);
+}
+
+#board > :is(#status, #investigators) button[data-primary] {
   border-color: var(--color-accent-deep);
   border-radius: var(--radius-pill);
   background: var(--table-button);
   color: var(--color-ink);
-  font-family: var(--font-family-print);
-  font-size: var(--font-size-body);
   box-shadow: var(--button-lift);
+}
+
+/*
+ * While an investigator's turn is the step at hand, Next gives the brass to their Start turn or
+ * End (MI.13): an outlined pill of the same size and print (the rule above), so it doesn't jump
+ * when it turns brass.
+ */
+#board > #status > button:not([data-icon], [data-primary]) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 #board > :is(#status, #investigators) button[data-primary]:disabled {

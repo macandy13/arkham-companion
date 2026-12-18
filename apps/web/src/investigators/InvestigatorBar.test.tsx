@@ -1066,6 +1066,22 @@ describe('InvestigatorBar', () => {
       expect(within(panel('alder')).queryByRole('button', { name: / · study$/ })).toBeNull();
     });
 
+    it.each([
+      { name: 'Investigate', caption: 'Investigate' },
+      { name: 'Take a resource', caption: 'Resource' },
+      { name: 'Draw a card', caption: 'Draw' },
+      { name: 'Play a card', caption: 'Play' },
+    ])('captions "$name" with one word under its icon: $caption', ({ name, caption }) => {
+      const table = PlayTable.start(twoAtStudy.withTurnOf(alder));
+      render(
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(within(panel('alder')).getByRole('button', { name }).textContent).toBe(caption);
+    });
+
     it('"Investigate" leaves the test of the investigation to the decision dialog', async () => {
       const table = PlayTable.start(twoAtStudy.withTurnOf(alder));
       render(
@@ -1140,6 +1156,12 @@ describe('InvestigatorBar', () => {
         state: 'alder may not play cards',
         board: (table: PlayTable) =>
           investigatorWhere(table.board, alder, { forbidden: { cards: ['play'] } }),
+      },
+      {
+        button: 'Draw a card',
+        state: 'alder may not take draw actions',
+        board: (table: PlayTable) =>
+          investigatorWhere(table.board, alder, { forbidden: { actions: ['draw'] } }),
       },
     ])('turns "$button" off while $state', ({ button, board }) => {
       const table = PlayTable.start(twoAtStudy.withTurnOf(alder));

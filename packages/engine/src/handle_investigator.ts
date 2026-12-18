@@ -2,6 +2,7 @@ import { requireLocationInPlay } from './board';
 import { resolveValue, type EngineContext } from './cards';
 import type {
   AdjustInvestigator,
+  DrawCards,
   GainResources,
   SpendResources,
   PlayCard,
@@ -135,6 +136,25 @@ export function deferToPlayers(
 }
 
 /**
+ * `DrawCards`: left to the players like `deferToPlayers`, but the draw action is rejected for an
+ * investigator a card forbids to take it (the Guest Hall's "cannot take draw actions"), a free one
+ * too; a card effect's draw is no draw action, so it still goes to the players.
+ */
+export function handleDrawCards(ctx: EngineContext, state: GameState, cmd: DrawCards): Event[] {
+  if (
+    cmd.asAction !== undefined &&
+    isRestrictedFor(ctx, state, cmd.investigatorId, 'draw', 'actions')
+  )
+    throw new CommandRejected({
+      code: 'restrictedFor',
+      cannot: 'draw',
+      what: 'actions',
+      investigatorId: cmd.investigatorId,
+    });
+  return deferToPlayers(ctx, state, cmd);
+}
+
+/**
  * `PlayCard`: left to the players like `deferToPlayers`, but rejected for an investigator a card
  * forbids to play every card (`isRestrictedFor`, Dissonant Voices' "assets or events", the only
  * cards played), which the engine can refuse without seeing the card. A named `cost` is spent
@@ -265,6 +285,7 @@ export function handleDefeatInvestigator(
     investigatorId: investigator.id,
     cause: 'cardEffect',
     ...(cmd.trauma === undefined ? {} : { trauma: cmd.trauma }),
+    ...(cmd.killed === undefined ? {} : { killed: cmd.killed }),
   });
 }
 

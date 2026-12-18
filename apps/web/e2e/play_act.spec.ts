@@ -34,8 +34,8 @@ test('advance the act at the end of the round', async ({ page }) => {
     await expect(act.getByText('What Have You Done?')).toBeVisible();
   });
 
-  await test.step('Read which effect to do by hand, then dismiss it', async () => {
-    const notice = page.getByRole('status', { name: 'Do this by hand' });
+  await test.step('Read which effect to do by hand on the slip under the upkeep’s changes, then dismiss it', async () => {
+    const notice = page.getByRole('status').filter({ hasText: 'Do this by hand' });
     await expect(notice).toContainText(
       'The Barrier: spawning the enemy was skipped, as the game does not hold exactly one copy of Ghoul Priest.',
     );

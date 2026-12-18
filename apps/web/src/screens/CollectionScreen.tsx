@@ -4,6 +4,7 @@ import { sortedPacks } from '../picker/pickerLogic';
 import { campaignCatalog } from '../scenarios/scenarioCatalog';
 import { useSettings } from '../settings/useSettings';
 import { useAppBar } from './AppBar';
+import { TickRows } from './ChoiceRows';
 import './settings.css';
 
 /**
@@ -23,6 +24,7 @@ export function CollectionScreen({
     title: t('settings.collection'),
     subtitle: t('settings.title'),
     up: '/settings',
+    heading: true,
     returns: true,
   });
 
@@ -33,27 +35,20 @@ export function CollectionScreen({
 
   return (
     <>
-      <h1>{t('settings.collectionTitle')}</h1>
       {packs.length === 0 ? (
         <p>{t('settings.noPacks')}</p>
       ) : (
         <form id="collection">
           {campaignCatalog.map((campaign) => (
-            <fieldset key={campaign.id}>
-              <legend>{t(campaign.nameKey)}</legend>
-              {sortedPacks(packs)
+            <TickRows
+              key={campaign.id}
+              legend={t(campaign.nameKey)}
+              rows={sortedPacks(packs)
                 .filter((pack) => campaign.packCodes.includes(pack.code))
-                .map((pack) => (
-                  <label key={pack.code}>
-                    <input
-                      type="checkbox"
-                      checked={settings.ownedPacks.includes(pack.code)}
-                      onChange={(e) => togglePack(pack.code, e.target.checked)}
-                    />
-                    {pack.name}
-                  </label>
-                ))}
-            </fieldset>
+                .map((pack) => ({ key: pack.code, label: pack.name }))}
+              picked={new Set(settings.ownedPacks)}
+              onToggle={togglePack}
+            />
           ))}
         </form>
       )}
