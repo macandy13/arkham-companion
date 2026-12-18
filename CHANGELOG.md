@@ -2,6 +2,17 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.67](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.66...arkham-companion-v0.1.67) (2026-12-18)
+
+
+### Features
+
+* **engine:** by-hand setup steps; The Devourer Below asks for the past-midnight discard (MC1.9) ([#1798](https://github.com/macandy13/arkham-companion/issues/1798)) ([37c2135](https://github.com/macandy13/arkham-companion/commit/37c2135a24c79293edb388028a985cf849d97456))
+* **merge_gate:** keep the owner's approval after base merges and golden redraws ([c93e2bf](https://github.com/macandy13/arkham-companion/commit/c93e2bfc4c694b125b01c271ff19a0abf622d916))
+* **scenarios:** offer the Return to the Night of the Zealot campaign (MC1.10c3) ([#1904](https://github.com/macandy13/arkham-companion/issues/1904)) ([b3dfad2](https://github.com/macandy13/arkham-companion/commit/b3dfad28711a75a89528dfa7b554bdcadd2be434))
+* **web:** open welcome, loading and home with one app title (MI.15b) ([#1845](https://github.com/macandy13/arkham-companion/issues/1845)) ([b19fcc2](https://github.com/macandy13/arkham-companion/commit/b19fcc236cb07bfc7081cc1268546e1fe60e3cf3))
+* **web:** the hand size as a counter on the investigator card, corrected by hand (MF.2) ([#1873](https://github.com/macandy13/arkham-companion/issues/1873)) ([b993517](https://github.com/macandy13/arkham-companion/commit/b993517ecc8ec28dcddf65291ca1256bf6ace0c3))
+
 ## [0.1.66](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.65...arkham-companion-v0.1.66) (2026-12-18)
 
 
