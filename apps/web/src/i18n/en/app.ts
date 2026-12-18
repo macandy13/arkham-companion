@@ -528,6 +528,7 @@ export const appTexts = {
       star: 'star',
       spade: 'spade',
       clover: 'clover',
+      comma: 'comma',
     },
     shroud: 'Shroud {{shroud}}',
     clues: 'Clues {{count}}',

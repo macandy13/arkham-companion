@@ -789,6 +789,10 @@
   --connection-colour: var(--color-connection-clover);
 }
 
+#map svg g[data-connection='comma'] {
+  --connection-colour: var(--color-connection-comma);
+}
+
 #map svg g[role='button']:focus-visible {
   outline: var(--border-width) solid var(--color-accent);
 }
