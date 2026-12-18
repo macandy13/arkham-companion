@@ -1,5 +1,6 @@
 import {
   afterEnemyDefeatedHere,
+  anEnemy,
   atEndOfPhase,
   attachTo,
   atStage,
@@ -31,6 +32,7 @@ import {
   placeDoomOn,
   placeDoomOnAgenda,
   placeDoomOnSelf,
+  removeDoomFrom,
   placeYourClues,
   resignAction,
   searchAndDraw,
@@ -87,6 +89,14 @@ export const RETURN_TO_THE_MIDNIGHT_MASKS_CODES = {
  */
 const DISCIPLE_DECISION = decisionId('returnToTheMidnightMasks.discipleOfTheDevourer');
 const disciple = decisionTextKey(DISCIPLE_DECISION);
+/** Id of Rivertown's question: how many [willpower] icons the discarded card has. */
+const RIVERTOWN_DECISION = decisionId('returnToTheMidnightMasks.rivertown');
+const rivertownText = decisionTextKey(RIVERTOWN_DECISION);
+/**
+ * The [willpower] icons a player card can have (4 on Say Your Prayers, the most); the players
+ * say how many the card they discarded has, as the game doesn't know their hands.
+ */
+const WILLPOWER_ICON_COUNTS = [1, 2, 3, 4] as const;
 /** "Place 1 of your clues on its location": from the spawner onto the Disciple's location. */
 const placeYourCluesHere = placeYourClues(1, you(), thisLocation());
 /** The spawner has a clue to place: "either" offers only what they can do (RR "Must"). */
@@ -112,8 +122,8 @@ const withTwoClues = { token: 'clue', min: 2 } as const;
  * by the real ArkhamDB codes: names, traits, keywords, connection symbols (read from the cards'
  * pictures, the same as the Core Set's versions) and values, no card text.
  *
- * Left to the players for now (#583): Easttown's tokens on an asset, Rivertown's doom removal for a
- * discarded card's icons, and Alma Hill's 3 encounter draws (drawn at once, RR "Drawing Cards").
+ * Left to the players for now (#583): Easttown's tokens on an asset, and Alma Hill's 3 encounter
+ * draws (drawn at once, RR "Drawing Cards").
  */
 export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
   {
@@ -203,6 +213,23 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     shroud: 4,
     cluesPerInvestigator: 1,
     traits: [...arkham, 'Central'],
+    actions: [
+      {
+        cost: { spend: 'handCards', amount: 1 },
+        effects: [
+          youMustEither(
+            RIVERTOWN_DECISION,
+            `${rivertownText}.prompt`,
+            WILLPOWER_ICON_COUNTS.map((icons) => ({
+              id: `icons${icons}`,
+              label: `${rivertownText}.icons${icons}`,
+              effects: [removeDoomFrom(anEnemy({ trait: trait('Cultist') }), icons)],
+            })),
+          ),
+        ],
+        limit: { per: 'game', group: true },
+      },
+    ],
   }),
   build.treachery({
     code: '50031',

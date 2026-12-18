@@ -555,6 +555,23 @@ describe('The Midnight Masks card abilities', () => {
     expect(table.state.cards[wizard]?.tokens.doom).toBe(1);
   });
 
+  it('places 1 doom on an Acolyte as it spawns from the encounter deck', () => {
+    const acolyte = instanceId('acolyte');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(rivertown, cardOf('01125'), { revealed: true })
+        .withLocation(graveyard, cardOf('01133'), { revealed: true })
+        .withConnection(rivertown, graveyard)
+        .withInvestigator(alice, { locationId: rivertown })
+        .withCard(acolyte, cardOf('01169'), encounterDeck),
+    );
+
+    table.drawEncounterCard(alice);
+
+    expect(table.state.cards[acolyte]?.zone).toEqual(atLocation(graveyard));
+    expect(table.state.cards[acolyte]?.tokens.doom).toBe(1);
+  });
+
   describe('Mysterious Chanting', () => {
     const chanting = instanceId('mysterious_chanting');
     const wizard = instanceId('wizard_of_the_order');
