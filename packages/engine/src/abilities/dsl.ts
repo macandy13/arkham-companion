@@ -506,6 +506,22 @@ type PickedCard = Extract<RelativeCard, { ref: 'pick' }>;
 const NEAREST = { measure: { kind: 'distance' }, extreme: 'fewest' } as const;
 
 /**
+ * "Toward Rivertown or Main Path" on an enemy: of the locations in play `filter` matches, the one
+ * nearest to the card with the ability (`PickMeasure` `distance` from `self`), the lead
+ * investigator picking between equally near ones; none when none is in play, so a move toward it
+ * is left out. Written `moveEnemyTowards(self(), nearestToIt({ name: ['Rivertown', 'Main Path']
+ * }), { forced: true })` (Corpse-Taker).
+ */
+export function nearestToIt(filter: CardFilter): PickedCard {
+  return {
+    ref: 'pick',
+    among: eachInPlay({ ...filter, typeCode: 'location' }),
+    best: { measure: { kind: 'distance', from: 'self' }, extreme: 'fewest' },
+    chooser: 'lead',
+  };
+}
+
+/**
  * "The location with the most clues and without a copy of [this card] attached": the lead
  * investigator picks among those with as many (`Selector`).
  */
@@ -590,15 +606,27 @@ export function takeDamage(
 
 /**
  * "Place N of your clues on your location" (False Lead): a `MoveTokens` from the investigator to
- * the location they are at, as many as they have; none without a location.
+ * the location they are at, as many as they have; none without a location. With `on`, onto that
+ * card instead: "place 1 of your clues on its location" is `placeYourClues(1, you(),
+ * thisLocation())` (Disciple of the Devourer).
  */
 export function placeYourClues(amount: number, who: InvestigatorId): MoveTokens;
-export function placeYourClues(amount: number, who?: RelativeInvestigator): AbilityEffect;
+export function placeYourClues(
+  amount: number,
+  who?: RelativeInvestigator,
+  on?: RelativeCard,
+): AbilityEffect;
 export function placeYourClues(
   amount: number,
   who: InvestigatorId | RelativeInvestigator = { ref: 'windowInvestigator' },
+  on?: RelativeCard,
 ): TokenMove {
-  return tokenMove('clue', amount, { investigator: who }, { locationOf: who });
+  return tokenMove(
+    'clue',
+    amount,
+    { investigator: who },
+    on === undefined ? { locationOf: who } : { card: on },
+  );
 }
 
 /**
@@ -1590,6 +1618,29 @@ export function duringAct(acts: readonly CardCode[], ability: Ability): Ability 
 /** "If it is agenda 2, …": `ability` fires only while the current agenda is one of `agendas`, like `duringAct`. */
 export function duringAgenda(agendas: readonly CardCode[], ability: Ability): Ability {
   return { ...ability, condition: { kind: 'currentCard', deck: 'agenda', codes: agendas } };
+}
+
+/**
+ * "If …, …": `ability` fires only while `condition` holds, for a condition the other wrappers
+ * don't name (`ifValue`, `duringAgenda`), written `ifCondition(not(atStage('agenda', [1])), …)`.
+ * Like them it replaces a condition `ability` already has.
+ */
+export function ifCondition(condition: AbilityCondition, ability: Ability): Ability {
+  return { ...ability, condition };
+}
+
+/** "Not …": holds while `condition` does not. */
+export function not(condition: AbilityCondition): AbilityCondition {
+  return { kind: 'not', condition };
+}
+
+/**
+ * "If the current agenda is agenda 1": the current act or agenda (`deck`) is at one of `stages`,
+ * whichever version of the stage it is; `not(atStage('agenda', [1]))` for "is not agenda 1"
+ * (Disciple of the Devourer), for `ifCondition` or a choice option's `when`.
+ */
+export function atStage(deck: 'act' | 'agenda', stages: readonly number[]): AbilityCondition {
+  return { kind: 'currentStage', deck, stages };
 }
 
 /**

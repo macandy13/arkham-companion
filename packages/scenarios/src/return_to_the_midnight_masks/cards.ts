@@ -2,12 +2,12 @@ import {
   afterEnemyDefeatedHere,
   atEndOfPhase,
   attachTo,
+  atStage,
   cardCode,
   cardDbWith,
   cardImagePath,
   checkDoomThreshold,
   encounterSetCode,
-  whenRevealed,
   ifThereAre,
   eachEnemy,
   eachInvestigator,
@@ -16,26 +16,41 @@ import {
   forEachPoint,
   gainClues,
   host,
+  decisionId,
+  eachInPlay,
+  ifCondition,
   locationWith,
   move,
+  moveEnemyTowards,
   moveTo,
   nearestEnemy,
+  moveTokens,
+  nearestToIt,
+  not,
   parleyAction,
   placeDoomOn,
   placeDoomOnAgenda,
   placeDoomOnSelf,
+  placeYourClues,
   resignAction,
   searchAndDraw,
   self,
   shuffleEncounterDeck,
   skillTest,
+  statOf,
   takeHorror,
+  thisLocation,
   trait,
   victoryDisplay,
+  whenEntersPlay,
+  whenRevealed,
+  you,
+  youMustEither,
+  type AbilityCondition,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
-import { prey, setBuilders, spawn } from '../card_builders';
+import { decisionTextKey, prey, setBuilders, spawn } from '../card_builders';
 import { MIDNIGHT_MASKS_SETS, theMidnightMasksCards } from '../the_midnight_masks/cards';
 
 /**
@@ -66,10 +81,29 @@ export const RETURN_TO_THE_MIDNIGHT_MASKS_CODES = {
   discipleOfTheDevourer: cardCode('50041'),
 } as const;
 
+/**
+ * Id of the Disciple of the Devourer's "you must either place 1 doom on it or place 1 of your clues
+ * on its location" while the current agenda is agenda 1.
+ */
+const DISCIPLE_DECISION = decisionId('returnToTheMidnightMasks.discipleOfTheDevourer');
+const disciple = decisionTextKey(DISCIPLE_DECISION);
+/** "Place 1 of your clues on its location": from the spawner onto the Disciple's location. */
+const placeYourCluesHere = placeYourClues(1, you(), thisLocation());
+/** The spawner has a clue to place: "either" offers only what they can do (RR "Must"). */
+const ifYouHaveAClue: AbilityCondition = { kind: 'valueOf', value: statOf(you(), 'clue'), min: 1 };
+
 const sets = RETURN_TO_THE_MIDNIGHT_MASKS_SETS;
 const build = setBuilders(sets.returnToTheMidnightMasks);
 const arkham = ['Arkham'];
 const cultist = ['Humanoid', 'Cultist'];
+/** Where the Corpse-Taker heads at the end of each enemy phase. */
+const rivertownOrMainPath = ['Rivertown', 'Main Path'];
+/** "If Corpse-Taker is already at Rivertown or Main Path": that location is where it is. */
+const atRivertownOrMainPath = eachInPlay({
+  typeCode: 'location',
+  name: rivertownOrMainPath,
+  at: thisLocation(),
+});
 /** "Each investigator with 2 or more clues" (Masked Horrors). */
 const withTwoClues = { token: 'clue', min: 2 } as const;
 
@@ -79,9 +113,7 @@ const withTwoClues = { token: 'clue', min: 2 } as const;
  * pictures, the same as the Core Set's versions) and values, no card text.
  *
  * Left to the players for now (#583): Easttown's tokens on an asset, Rivertown's doom removal for a
- * discarded card's icons, the Disciple of the
- * Devourer's doom or clue once in play, the Corpse-Taker's walk toward Rivertown or Main Path, Alma
- * Hill's 3 encounter draws (drawn at once, RR "Drawing Cards").
+ * discarded card's icons, and Alma Hill's 3 encounter draws (drawn at once, RR "Drawing Cards").
  */
 export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
   {
@@ -199,6 +231,26 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     horror: 0,
     quantity: 3,
     keywords: [spawn('Farthest empty location')],
+    abilities: [
+      ifCondition(
+        atStage('agenda', [1]),
+        whenEntersPlay(
+          youMustEither(DISCIPLE_DECISION, `${disciple}.prompt`, [
+            { id: 'doom', label: `${disciple}.doom`, effects: [placeDoomOnSelf(1)] },
+            {
+              id: 'clue',
+              label: `${disciple}.clue`,
+              when: ifYouHaveAClue,
+              effects: [placeYourCluesHere],
+            },
+          ]),
+        ),
+      ),
+      ifCondition(
+        not(atStage('agenda', [1])),
+        whenEntersPlay(placeDoomOnSelf(1), placeYourCluesHere),
+      ),
+    ],
   }),
   build.enemy({
     code: '50042',
@@ -211,7 +263,24 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     damage: 1,
     horror: 2,
     keywords: [spawn('Farthest empty location')],
-    abilities: [atEndOfPhase('mythos', placeDoomOnSelf(1))],
+    abilities: [
+      atEndOfPhase('mythos', placeDoomOnSelf(1)),
+      // Only one of the two is in play in any scenario (Rivertown in the Midnight Masks, Main
+      // Path in the Devourer Below); with neither, it stays where it is.
+      ifThereAre(
+        atRivertownOrMainPath,
+        { max: 0 },
+        atEndOfPhase(
+          'enemy',
+          moveEnemyTowards(self(), nearestToIt({ name: rivertownOrMainPath }), { forced: true }),
+        ),
+      ),
+      ifThereAre(
+        atRivertownOrMainPath,
+        { min: 1 },
+        atEndOfPhase('enemy', moveTokens('doom', 'all', self())),
+      ),
+    ],
   }),
   build.treachery({
     code: '50043',
