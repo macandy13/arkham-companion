@@ -222,13 +222,15 @@ export function windowsOpenedBy(
     }
     case 'EnemyDefeated': {
       const { enemyId, locationId } = event;
-      // The enemy's own ability before the objectives: a fixed stand-in, as the rules let the
-      // lead order simultaneous forced effects (M1V).
+      // The enemy's own ability, then those of the cards where it was defeated (Billy Cooper),
+      // before the objectives: a fixed stand-in, as the rules let the lead order simultaneous
+      // forced effects (M1V).
       return [
         ...openFor(
           state,
           { window: { on: 'defeated' }, subjectId: enemyId, locationId },
           'self',
+          'here',
           'currentActOrAgenda',
         ),
         ...(event.to.kind === 'victoryDisplay' ? addedToVictoryDisplay(state, enemyId) : []),
