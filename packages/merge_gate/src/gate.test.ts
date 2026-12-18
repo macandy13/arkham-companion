@@ -108,14 +108,20 @@ describe('decideGate', () => {
 
   describe('an approval of an older commit after a base merge', () => {
     const approval: PullRequestReview = { author: owner, state: 'APPROVED', commit: olderSha };
-    const headerChange: FileDiff = {
+    const testChange: FileDiff = {
       path: testFile,
       status: 'modified',
-      blob: 'header_blob',
+      blob: 'test_blob',
       patch: '@@ -1,2 +1,3 @@\n import x;\n+it("shows the title");',
     };
     const approvedGolden: FileDiff = { path: goldenFile, status: 'modified', blob: 'golden_one' };
     const redrawnGolden: FileDiff = { path: goldenFile, status: 'modified', blob: 'golden_two' };
+    const workflowChange: FileDiff = {
+      path: workflowFile,
+      status: 'modified',
+      blob: 'workflow_blob',
+      patch: '@@ -3,2 +3,3 @@\n on:\n+  push:',
+    };
 
     it('still passes when only the goldens were redrawn', () => {
       const outcome = decideGate(
@@ -124,8 +130,9 @@ describe('decideGate', () => {
           reviews: [approval],
           sinceApproval: {
             approvedCommit: olderSha,
-            approvedFiles: [headerChange, approvedGolden],
-            headFiles: [headerChange, redrawnGolden],
+            approvedFiles: [testChange, approvedGolden],
+            headFiles: [testChange, redrawnGolden],
+            baseFiles: [],
           },
         }),
         policy,
@@ -142,45 +149,63 @@ describe('decideGate', () => {
       name: string;
       reviews: PullRequestReview[];
       approvedCommit: CommitSha;
+      approved: FileDiff[];
       head: FileDiff[];
+      baseFiles: RepoPath[];
     }>([
       {
         name: 'the code changed since',
         reviews: [approval],
         approvedCommit: olderSha,
+        approved: [testChange],
         head: [
-          { ...headerChange, patch: '@@ -1,2 +1,3 @@\n import x;\n+it("hides it");' },
-          redrawnGolden,
+          {
+            ...testChange,
+            blob: 'other_test_blob',
+            patch: '@@ -1,2 +1,3 @@\n import x;\n+it("hides it");',
+          },
         ],
+        baseFiles: [testFile],
       },
       {
         name: 'the diffs belong to another approval',
         reviews: [approval],
         approvedCommit: 'c'.repeat(40) as CommitSha,
-        head: [headerChange, redrawnGolden],
+        approved: [testChange],
+        head: [testChange],
+        baseFiles: [],
       },
       {
         name: 'the owner asked for changes after approving',
         reviews: [approval, { author: owner, state: 'CHANGES_REQUESTED', commit: olderSha }],
         approvedCommit: olderSha,
-        head: [headerChange, redrawnGolden],
+        approved: [testChange],
+        head: [testChange],
+        baseFiles: [],
       },
-    ])('waits for the owner when $name', ({ reviews, approvedCommit, head }) => {
-      const outcome = decideGate(
-        pr({
-          changedFiles: [testFile, goldenFile],
-          reviews,
-          sinceApproval: {
-            approvedCommit,
-            approvedFiles: [headerChange, approvedGolden],
-            headFiles: head,
-          },
-        }),
-        policy,
-      );
+      {
+        name: 'the base changed a workflow the PR changes too',
+        reviews: [approval],
+        approvedCommit: olderSha,
+        approved: [workflowChange],
+        head: [{ ...workflowChange, blob: 'workflow_blob_after_base_merge' }],
+        baseFiles: [workflowFile],
+      },
+    ])(
+      'waits for the owner when $name',
+      ({ reviews, approvedCommit, approved, head, baseFiles }) => {
+        const outcome = decideGate(
+          pr({
+            changedFiles: [...head.map((file) => file.path), goldenFile],
+            reviews,
+            sinceApproval: { approvedCommit, approvedFiles: approved, headFiles: head, baseFiles },
+          }),
+          policy,
+        );
 
-      expect(outcome.kind).toBe('needs-owner');
-    });
+        expect(outcome.kind).toBe('needs-owner');
+      },
+    );
   });
 
   it.each<{ file: RepoPath; reason: string }>([

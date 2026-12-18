@@ -9,7 +9,7 @@
  * be the approved code drawn on top of the newer base, and the required E2E check fails any golden
  * that isn't what that code draws.
  */
-import type { RepoPath } from './gate.ts';
+import type { CommitSha, RepoPath } from './gate.ts';
 
 /** Where the E2E screenshot goldens live; only `.png` files there count as goldens. */
 export const GOLDENS_DIR = 'apps/web/e2e/__screenshots__/';
@@ -18,8 +18,8 @@ export const GOLDENS_DIR = 'apps/web/e2e/__screenshots__/';
 type FileStatus = 'added' | 'removed' | 'modified' | 'renamed' | 'copied' | 'changed' | 'unchanged';
 
 /**
- * One file of a PR's diff against its base, as `GET /pulls/{n}/files` (the head) and
- * `GET /compare/{base}...{commit}` (an earlier commit) list it.
+ * One file of a PR's diff against its merge base with the base branch, as `GET /pulls/{n}/files`
+ * (the head) and `GET /compare/{base}...{commit}` (an earlier commit) list it.
  */
 export interface FileDiff {
   readonly path: RepoPath;
@@ -33,19 +33,35 @@ export interface FileDiff {
 }
 
 /**
- * Whether `head` makes the same change as `approved` in every file but the goldens. Both diffs are
- * taken against the PR's current base, so a base merged in since doesn't count as a change.
+ * What `gate.yml` reads while the owner's standing review approves an older commit than the head:
+ * the PR's diff at that commit and at the head, each against its own merge base with the base
+ * branch, and what the base changed between those two merge bases.
+ */
+export interface SinceApproval {
+  /** The commit the owner approved; the diffs count only while it is their standing approval. */
+  readonly approvedCommit: CommitSha;
+  readonly approvedFiles: readonly FileDiff[];
+  readonly headFiles: readonly FileDiff[];
+  /** The files the base branch changed from the approved commit's merge base to the head's. */
+  readonly baseFiles: readonly RepoPath[];
+}
+
+/**
+ * Whether the head makes the same change as the approved commit in every file but the goldens.
  *
- * A file's change is its added and removed lines, hunk by hunk: the base may shift the lines
- * around them or edit their context lines, which says nothing about what the PR itself does. A
- * file without a patch must be the very same blob.
+ * A file the base didn't change in between must end up as the very same blob, since it starts from
+ * the same content. In a file the base did change, the base may shift the PR's hunks and rewrite
+ * their context lines, so there each hunk must keep its added and removed lines in the same places
+ * among its context lines, whatever those now say. `strict` names files that must be the same blob
+ * even then, as the owner must see any change to them again.
  */
 export function sameChangeOutsideGoldens(
-  approved: readonly FileDiff[],
-  head: readonly FileDiff[],
+  since: SinceApproval,
+  strict: (path: RepoPath) => boolean,
 ): boolean {
-  const before = changeKeys(approved);
-  const after = changeKeys(head);
+  const looseFiles = new Set(since.baseFiles.filter((path) => !strict(path)));
+  const before = changeKeys(since.approvedFiles, looseFiles);
+  const after = changeKeys(since.headFiles, looseFiles);
   return before.length === after.length && before.every((key, i) => key === after[i]);
 }
 
@@ -53,22 +69,29 @@ function isGolden(path: RepoPath): boolean {
   return path.startsWith(GOLDENS_DIR) && path.endsWith('.png');
 }
 
-function changeKeys(files: readonly FileDiff[]): string[] {
+function changeKeys(files: readonly FileDiff[], looseFiles: ReadonlySet<RepoPath>): string[] {
   return files
     .filter((file) => !isGolden(file.path))
     .map((file) => {
-      const change = file.patch === undefined ? `blob ${file.blob}` : changedLines(file.patch);
+      const change =
+        looseFiles.has(file.path) && file.patch !== undefined
+          ? changeShape(file.patch)
+          : `blob ${file.blob}`;
       return `${file.status} ${file.previousPath ?? ''} ${file.path}\n${change}`;
     })
     .sort();
 }
 
-// A hunk header carries line numbers that any base change above it shifts, so only its start
-// is kept, to keep hunks apart; context lines (starting with a space) are left out.
-function changedLines(patch: string): string {
+// A hunk header carries line numbers that a base change above it shifts, so only its start is
+// kept, to keep hunks apart. A context line keeps its place but not its text, which the base may
+// have rewritten; so a line the PR moves past its context still counts as a change.
+function changeShape(patch: string): string {
   return patch
     .split('\n')
-    .filter((line) => line.startsWith('@@') || line.startsWith('+') || line.startsWith('-'))
-    .map((line) => (line.startsWith('@@') ? '@@' : line))
+    .map((line) => {
+      if (line.startsWith('@@')) return '@@';
+      if (line.startsWith('+') || line.startsWith('-')) return line;
+      return ' ';
+    })
     .join('\n');
 }

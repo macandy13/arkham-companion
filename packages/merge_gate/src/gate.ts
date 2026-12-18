@@ -10,7 +10,7 @@
  */
 // A path, not a package: gate.yml runs the CLI with plain node, without an install.
 import { latestOwnerReview, type ReviewState } from '../../pr_facts/src/owner_review.ts';
-import { GOLDENS_DIR, sameChangeOutsideGoldens, type FileDiff } from './redraw.ts';
+import { GOLDENS_DIR, sameChangeOutsideGoldens, type SinceApproval } from './redraw.ts';
 import { parseVerdict, type MergeVerdict } from './verdict.ts';
 
 type Brand<T, B extends string> = T & { readonly __brand: B };
@@ -41,25 +41,20 @@ export interface PullRequestFacts {
   /** Conversation comments, oldest first, as `GET /issues/{n}/comments` lists them. */
   readonly comments: readonly PullRequestComment[];
   /**
-   * The PR's diff at the commit the owner last approved and at the head, both against the current
-   * base. `gate.yml` reads them only while the owner's standing review approves an older commit,
-   * so the gate can tell whether that approval still covers the head (`sameChangeOutsideGoldens`).
+   * The PR's diffs at the commit the owner last approved and at the head. `gate.yml` reads them
+   * only while the owner's standing review approves an older commit, so the gate can tell whether
+   * that approval still covers the head (`sameChangeOutsideGoldens`).
    */
   readonly sinceApproval?: SinceApproval;
-}
-
-/** The PR's diff when the owner approved it and now; see `PullRequestFacts.sinceApproval`. */
-interface SinceApproval {
-  /** The commit the owner approved; the diffs count only while it is their standing approval. */
-  readonly approvedCommit: CommitSha;
-  readonly approvedFiles: readonly FileDiff[];
-  readonly headFiles: readonly FileDiff[];
 }
 
 /** One submitted review. Only the owner's count; comment-only reviews never change the outcome. */
 export interface PullRequestReview {
   readonly author: GitHubLogin;
-  /** The commit the review was given on; an approval passes only that commit. */
+  /**
+   * The commit the review was given on. An approval passes that commit, and a later head only when
+   * it brings nothing but the base and redrawn goldens (`SinceApproval`).
+   */
   readonly commit: CommitSha;
   readonly state: ReviewState;
 }
@@ -201,7 +196,10 @@ function approvalStillCovers(
 ): boolean {
   return (
     since?.approvedCommit === approval.commit &&
-    sameChangeOutsideGoldens(since.approvedFiles, since.headFiles)
+    // The gate's own files must stay exactly as approved, even where the base changed them too.
+    sameChangeOutsideGoldens(since, (path) =>
+      OWNER_PATHS.some(({ prefix }) => path.startsWith(prefix)),
+    )
   );
 }
 

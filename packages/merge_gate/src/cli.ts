@@ -6,12 +6,13 @@
  *
  *   node cli.ts --head <sha> --branch <head ref> --author <login> --owner <login>
  *     --files <files.ndjson> --reviews <reviews.ndjson> --comments <comments.ndjson>
- *     [--approved-commit <sha> --approved-files <files.ndjson>]
+ *     [--approved-commit <sha> --approved-files <files.ndjson> --base-files <paths.txt>]
  *
  * The `.ndjson` files hold one record per line, oldest first: a `FileDiff` of the PR's diff
  * (`{"path","previousPath","status","blob","patch"}`), a `{"author","state","commit"}` review or
  * an `{"author","body"}` comment. `--approved-files` is the PR's diff at `--approved-commit`, the
- * older commit the owner's standing review approves, which the workflow passes only then.
+ * older commit the owner's standing review approves, and `--base-files` lists one path per line
+ * that the base changed since (`SinceApproval`); the workflow passes these three only then.
  */
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -22,6 +23,7 @@ import {
   type GitHubLogin,
   type PullRequestComment,
   type PullRequestReview,
+  type RepoPath,
 } from './gate.ts';
 import type { FileDiff } from './redraw.ts';
 
@@ -33,7 +35,7 @@ const PR_BOT = 'arkham-claude[bot]' as GitHubLogin;
 
 // An empty default lets the check below name all missing required options at once.
 const stringOption = { type: 'string', default: '' } as const;
-const optionalOptions = ['approved-commit', 'approved-files'];
+const sinceApprovalOptions = ['approved-commit', 'approved-files', 'base-files'];
 const { values } = parseArgs({
   options: {
     head: stringOption,
@@ -45,10 +47,11 @@ const { values } = parseArgs({
     comments: stringOption,
     'approved-commit': stringOption,
     'approved-files': stringOption,
+    'base-files': stringOption,
   },
 });
 const missing = Object.entries(values).filter(
-  ([name, value]) => value === '' && !optionalOptions.includes(name),
+  ([name, value]) => value === '' && !sinceApprovalOptions.includes(name),
 );
 if (missing.length > 0) {
   console.error(`missing options: ${missing.map(([name]) => `--${name}`).join(', ')}`);
@@ -80,14 +83,14 @@ const outcome = decideGate(
     packageJsonPatch: files.find((file) => file.path === 'package.json')?.patch ?? '',
     reviews,
     comments,
-    sinceApproval:
-      values['approved-commit'] === '' || values['approved-files'] === ''
-        ? undefined
-        : {
-            approvedCommit: values['approved-commit'] as CommitSha,
-            approvedFiles: fileDiffs(values['approved-files']),
-            headFiles: files,
-          },
+    sinceApproval: sinceApprovalOptions.some((name) => values[name as keyof typeof values] === '')
+      ? undefined
+      : {
+          approvedCommit: values['approved-commit'] as CommitSha,
+          approvedFiles: fileDiffs(values['approved-files']),
+          headFiles: files,
+          baseFiles: lines(values['base-files']) as RepoPath[],
+        },
   },
   { owner, verdictAuthors: [owner, PR_BOT], releaseAuthor: PR_BOT },
 );
