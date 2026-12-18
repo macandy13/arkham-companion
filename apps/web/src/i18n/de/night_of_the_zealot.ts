@@ -71,6 +71,13 @@ export const nightOfTheZealotTexts = {
         madnessWeakness: 'Jeder Ermittler nimmt eine zufällige Schwäche „Wahnsinn“ in sein Deck.',
       },
     },
+    returnToTheDevourerBelow: {
+      umordhothsHunger: {
+        prompt: '{{card}}: Ist deine Hand nach dem zufälligen Ablegen leer?',
+        cardsLeft: 'Nein, ich habe noch Karten auf der Hand',
+        handEmpty: 'Ja, meine Hand ist leer: Ich werde getötet',
+      },
+    },
   },
   scenarios: {
     theGathering: 'Die Zusammenkunft',
