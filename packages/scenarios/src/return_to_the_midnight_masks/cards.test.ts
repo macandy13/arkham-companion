@@ -256,6 +256,60 @@ describe('Masked Horrors', () => {
 });
 
 describe("The Devourer's Cult", () => {
+  describe('Disciple of the Devourer', () => {
+    const rivertown = instanceId('rivertown');
+    const graveyard = instanceId('graveyard');
+    const agenda = instanceId('agenda');
+    const disciple = instanceId('disciple_of_the_devourer');
+    const placeAClue = 'scenario.returnToTheMidnightMasks.discipleOfTheDevourer.clue';
+
+    /**
+     * Alice in Rivertown with `clues`, the empty Graveyard next to it, the current agenda at
+     * `agendaStage`, the Disciple on top of the encounter deck.
+     */
+    const discipleOnTop = ({ clues, agendaStage }: { clues: number; agendaStage: number }) =>
+      PlayTable.start(
+        newGame()
+          .withAgenda(agenda, blankAgenda('agenda', fixed(10), { stage: { number: agendaStage } }))
+          .withLocation(rivertown, blankLocation('rivertown'), { revealed: true })
+          .withLocation(graveyard, blankLocation('graveyard'), { revealed: true })
+          .withConnection(rivertown, graveyard)
+          .withCard(disciple, cardOf('50041'), encounterDeck)
+          .withInvestigator(alice, { locationId: rivertown, tokens: { clue: clues } })
+          .withTurnOf(alice),
+      );
+
+    it('lets alice place 1 of her clues on its location instead of doom during agenda 1', () => {
+      const table = discipleOnTop({ clues: 1, agendaStage: 1 });
+
+      table.drawEncounterCard(alice);
+      table.answerOnly(placeAClue, { for: alice });
+
+      expect(table.board.location(graveyard).clues).toBe(1);
+      expect(table.board.investigator(alice).clues).toBe(0);
+      expect(table.state.cards[disciple]?.tokens.doom).toBeUndefined();
+    });
+
+    it('places 1 doom on it without asking when alice has no clue during agenda 1', () => {
+      const table = discipleOnTop({ clues: 0, agendaStage: 1 });
+
+      table.drawEncounterCard(alice);
+
+      expect(table.state.pending).toEqual([]);
+      expect(table.state.cards[disciple]?.tokens.doom).toBe(1);
+    });
+
+    it('does both after agenda 1: 1 doom on it and 1 of alice’s clues on its location', () => {
+      const table = discipleOnTop({ clues: 2, agendaStage: 2 });
+
+      table.drawEncounterCard(alice);
+
+      expect(table.state.cards[disciple]?.tokens.doom).toBe(1);
+      expect(table.board.location(graveyard).clues).toBe(1);
+      expect(table.board.investigator(alice).clues).toBe(1);
+    });
+  });
+
   it('places 1 doom on the Corpse-Taker as the mythos phase of round 2 ends', () => {
     const rivertown = instanceId('rivertown');
     const graveyard = instanceId('graveyard');

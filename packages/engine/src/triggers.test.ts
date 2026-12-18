@@ -4660,3 +4660,49 @@ describe('abilities after an enemy is defeated at their location', () => {
     expect(table.state.cards[watcher]?.zone).toEqual(victoryDisplay);
   });
 });
+
+describe('abilities after you spawn an enemy', () => {
+  const bob = investigatorId('bob');
+  const study = instanceId('study');
+  const cellar = instanceId('cellar');
+  const attic = instanceId('attic');
+  const stalker = instanceId('stalker');
+  /** "Spawn – Any empty location. Forced – After you spawn this enemy: take 1 horror." */
+  const stalkerCard = blankEnemy('stalker', {
+    keywords: [{ name: 'spawn', detail: 'Any empty location' }],
+    abilities: [whenEntersPlay(direct(takeHorror(1)))],
+  });
+  /** Alice and bob in the study, the stalker on top of the encounter deck, `empty` locations next door. */
+  const stalkerOnTop = (empty: readonly InstanceId[]) =>
+    PlayTable.start(
+      empty.reduce(
+        (game, location) =>
+          game
+            .withLocation(location, blankLocation(location), { revealed: true })
+            .withConnection(study, location),
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withInvestigator(alice, { locationId: study })
+          .withInvestigator(bob, { locationId: study })
+          .withCard(stalker, stalkerCard, encounterDeck)
+          .withTurnOf(alice),
+      ),
+    );
+
+  it('names bob, who drew it, when it spawns at the only empty location', () => {
+    const table = stalkerOnTop([cellar]);
+
+    table.drawEncounterCard(bob);
+
+    expect(table.board.perInvestigator('horror')).toEqual({ alice: 0, bob: 1 });
+  });
+
+  it('still names bob once he picks one of two empty locations for it', () => {
+    const table = stalkerOnTop([cellar, attic]);
+
+    table.drawEncounterCard(bob);
+    table.answer(stalker, 'attic', { for: bob });
+
+    expect(table.board.perInvestigator('horror')).toEqual({ alice: 0, bob: 1 });
+  });
+});
