@@ -8,8 +8,8 @@
  * the Order's doom, "Wolf-Man" Drew's heal, two hunters chasing the
  * investigators, the act's action paid in clues as a group to draw from the
  * shuffled Cultist deck (seed 40 puts "Wolf-Man" Drew, then Herman Collins on
- * top), the First Bank of Arkham's once-per-game action, Your House's draw
- * left to the players, Daisy resigning through agenda 2's action, both
+ * top), the First Bank of Arkham's once-per-game action, Your House taking
+ * the Ghoul Priest, Daisy resigning through agenda 2's action, both
  * agendas advancing on doom) and ends in a resolution
  * applied to the campaign log: two cultists interrogated, three still in the
  * Cultist deck and The Masked Hunter in play got away.
@@ -22,7 +22,6 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  attachedTo,
   byName,
   campaign,
   campaignId,
@@ -32,7 +31,6 @@ import {
   PlayTable,
   replay,
   scenario,
-  zoneKey,
   type CampaignCommand,
   type CampaignLog,
   type ScenarioContext,
@@ -41,7 +39,6 @@ import { answer } from '@arkham/engine/test/utils';
 import {
   GRAVEYARD_DECISION,
   HUNTING_SHADOW_DECISION,
-  LOCKED_DOOR_DECISION,
   MIDNIGHT_MASKS_CODES,
   ZEALOT_STORY,
   nightOfTheZealot,
@@ -347,15 +344,12 @@ describe('The Midnight Masks end to end: Roland and Daisy, seed 40', () => {
     expect(table.board.investigator(roland).forbidden).toEqual({ clues: ['discover', 'spend'] });
 
     // Round 4 – mythos: Roland draws the Ghoul Priest, still alive from The
-    // Gathering; he spawns engaged with Roland, who has the highest combat. Daisy
+    // Gathering; Your House takes him instead of Roland's Downtown. Daisy
     // draws On Wings of Darkness: she passes the agility test, but the card still
     // pulls her loose from Herman Collins and carries her to Rivertown, the
     // Central location next to the Graveyard.
     expect(table.nextPhase()).toEqual({ round: 4, phase: 'mythos', step: 'drawEncounterCard' });
-    expect(table.board.enemy(byName(priest))).toMatchObject({
-      at: 'Downtown',
-      engagedWith: roland,
-    });
+    expect(table.board.enemy(byName(priest))).toMatchObject({ at: 'Your House' });
     table.resolveRevelation(byName('On Wings of Darkness'));
     table.answer(byName('On Wings of Darkness'), 'pass');
     expect(table.board.investigator(daisy)).toMatchObject({
@@ -367,13 +361,12 @@ describe('The Midnight Masks end to end: Roland and Daisy, seed 40', () => {
 
     // Round 4 – investigation (the Wizard's doom makes 1 of 8): Roland finishes
     // Drew, who goes to the victory display: his second Vicious Blow deals 2,
-    // a plain hit the last 1. Then he slips away from the Ghoul Priest.
+    // a plain hit the last 1.
     expect(table.nextPhase()).toEqual({ round: 4, phase: 'investigation' });
     expect(table.board.doomInPlay).toBe(1);
     table.startTurn(roland);
     table.fight(roland, byName(drew), { damage: 2 });
     table.fight(roland, byName(drew));
-    table.evade(roland, byName(priest));
     table.endTurn(roland);
 
     // Round 4 – Daisy goes back into the Graveyard, passes its willpower test
@@ -402,12 +395,17 @@ describe('The Midnight Masks end to end: Roland and Daisy, seed 40', () => {
     // 2 of the 6 unique Cultists act 1's objective waits for: it stays.
     expect(table.board.act).toMatchObject({ name: 'Uncovering the Conspiracy' });
 
-    // Round 4 – enemy phase: the evaded, exhausted Priest holds back; the Hunter
-    // attacks Roland for 2 damage and 1 horror.
+    // Round 4 – enemy phase: the Priest hunts Daisy next door in Rivertown and
+    // attacks her for 2 damage and 2 horror; the Hunter attacks Roland for 2
+    // damage and 1 horror.
     expect(table.nextPhase()).toEqual({ round: 4, phase: 'enemy', step: 'enemiesAttack' });
-    expect(table.board.attacksDue).toEqual([{ enemy: hunter, investigator: roland }]);
+    expect(table.board.attacksDue).toEqual([
+      { enemy: hunter, investigator: roland },
+      { enemy: priest, investigator: daisy },
+    ]);
     table.resolveEnemyAttacks();
     expect(table.board.investigator(roland)).toMatchObject({ damage: 4, horror: 1 });
+    expect(table.board.investigator(daisy)).toMatchObject({ damage: 3, horror: 5 });
     expect(table.nextPhase()).toEqual({ round: 4, phase: 'upkeep' });
 
     // Round 5 – mythos: another Acolyte, at St. Mary's Hospital with its 1 doom.
@@ -424,24 +422,22 @@ describe('The Midnight Masks end to end: Roland and Daisy, seed 40', () => {
       forbidden: ['investigate'],
     });
 
-    // Round 5 – investigation (4 of 8): the Priest has readied and engaged
-    // Roland again. Two enemies at 2 damage each are too much for him: he
-    // evades both, and with no enemy engaged he draws on the First Bank of
-    // Arkham, Downtown's action, for 3 resources. Daisy takes Easttown's clue
-    // and goes back to Rivertown.
+    // Round 5 – investigation (4 of 8): the Priest still holds Daisy. Roland
+    // evades the Hunter, and with no enemy engaged he draws on the First Bank of
+    // Arkham, Downtown's action, for 3 resources. Daisy evades the Priest and
+    // takes Easttown's clue.
     expect(table.nextPhase()).toEqual({ round: 5, phase: 'investigation' });
     expect(table.board.doomInPlay).toBe(4);
-    expect(table.board.enemy(byName(priest))).toMatchObject({ engagedWith: roland });
+    expect(table.board.enemy(byName(priest))).toMatchObject({ engagedWith: daisy });
     table.startTurn(roland);
-    table.evade(roland, byName(priest));
     table.evade(roland, byName(hunter));
     table.useCardAction(roland, byName('Downtown'));
     table.endTurn(roland);
     expect(table.board.investigator(roland)).toMatchObject({ resources: 12 });
     table.startTurn(daisy);
+    table.evade(daisy, byName(priest));
     table.moveTo(daisy, byName('Easttown'));
     table.investigate(daisy);
-    table.moveTo(daisy, byName('Rivertown'));
     table.endTurn(daisy);
 
     // Round 5 – the exhausted enemies neither hunt nor attack.
@@ -462,93 +458,59 @@ describe('The Midnight Masks end to end: Roland and Daisy, seed 40', () => {
     table.answer(byName('Crypt Chill'), 'pass');
     expect(table.board.investigator(roland)).toMatchObject({ damage: 6 });
 
-    // Round 6 – investigation (6 of 8): the Priest and the Hunter readied in
-    // Downtown and engaged Roland again. He evades both once more; the bank's
-    // action is spent for the game, so he falls back to Easttown. Daisy moves
-    // to Your House.
+    // Round 6 – investigation (6 of 8): the Hunter readied in Downtown and
+    // engaged Roland again; the Priest readied in Rivertown, next to Daisy. Roland
+    // evades the Hunter; the bank's action is spent for the game. Daisy, worn
+    // down by the Priest's attack, takes the agenda's action and resigns.
     expect(table.nextPhase()).toEqual({ round: 6, phase: 'investigation' });
     expect(table.board.doomInPlay).toBe(6);
     expect(table.board.enemy(byName(hunter))).toMatchObject({ engagedWith: roland });
+    expect(table.board.enemy(byName(priest))).toMatchObject({ at: 'Rivertown' });
     table.startTurn(roland);
-    table.evade(roland, byName(priest));
     table.evade(roland, byName(hunter));
     expect(() => table.useCardAction(roland, byName('Downtown'))).toThrow(
       expect.objectContaining({
         rejection: expect.objectContaining({ code: 'cardActionLimitReached' }),
       }),
     );
-    table.moveTo(roland, byName('Easttown'));
     table.endTurn(roland);
     table.startTurn(daisy);
-    table.moveTo(daisy, byName('Your House'));
-    table.endTurn(daisy);
-
-    // Round 6 – the exhausted enemies neither hunt nor attack.
-    expect(table.nextPhase()).toEqual({ round: 6, phase: 'enemy' });
-    expect(table.nextPhase()).toEqual({ round: 6, phase: 'upkeep' });
-
-    // Round 7 – mythos: the agenda's doom makes 7 of 8, one short. Roland draws
-    // the second Locked Door; no location without one has a clue, so Roland,
-    // the lead investigator, picks Rivertown among them all. Daisy draws On
-    // Wings of Darkness again, fails, takes 1 damage and 1 horror and is
-    // carried back to Rivertown.
-    expect(table.nextPhase()).toEqual({ round: 7, phase: 'mythos', step: 'drawEncounterCard' });
-    expect(table.board.doomInPlay).toBe(7);
-    table.resolveRevelation(byName('Locked Door'));
-    table.answer(byName('Locked Door'), 'Rivertown');
-    expect(table.board.location(byName('Rivertown')).attachments).toEqual(['Locked Door']);
-    expect(table.nextPhase()).toEqual({ round: 7, phase: 'mythos', step: 'drawEncounterCard' });
-    table.resolveRevelation(byName('On Wings of Darkness'));
-    table.answer(byName('On Wings of Darkness'), 'fail');
-    table.takeWounds(daisy);
-    expect(table.board.investigator(daisy)).toMatchObject({
-      at: 'Rivertown',
-      damage: 2,
-      horror: 4,
-    });
-
-    // Round 7 – investigation: the Wizard's doom makes 8. With the hunters
-    // next door, Roland runs to Your House and takes its action: he gains 1
-    // resource and draws 1 card by hand, as the game holds no player cards.
-    // Daisy tries Locked Door's action in Rivertown, passes agility (4) and
-    // discards the door, then takes the agenda's action and resigns.
-    expect(table.nextPhase()).toEqual({ round: 7, phase: 'investigation' });
-    expect(table.board.doomInPlay).toBe(8);
-    table.startTurn(roland);
-    table.moveTo(roland, byName('Rivertown'));
-    table.moveTo(roland, byName('Your House'));
-    const yourHouse = table.board.location(byName('Your House')).id;
-    table.useCardAction(roland, byName('Your House'));
-    table.endTurn(roland);
-    expect(table.board.investigator(roland)).toMatchObject({ resources: 15 });
-    expect(table.events).toContainEqual({
-      type: 'CommandDeferred',
-      command: {
-        type: 'DrawCards',
-        investigatorId: roland,
-        amount: 1,
-        source: { cardId: yourHouse, window: 'action' },
-      },
-    });
-    table.startTurn(daisy);
-    const rivertown = table.board.location(byName('Rivertown')).id;
-    const rivertownDoor = table.state.order[zoneKey(attachedTo(rivertown))]?.[0];
-    if (rivertownDoor === undefined) throw new Error('Locked Door is not attached to Rivertown');
-    table.useCardAction(daisy, rivertownDoor);
-    table.play(answer(LOCKED_DOOR_DECISION, 'agility'));
-    table.answer(rivertownDoor, 'pass');
-    expect(table.board.location(byName('Rivertown'))).not.toHaveProperty('attachments');
-    expect(table.board.namesIn({ kind: 'encounterDiscard' })[0]).toBe('Locked Door');
     table.useCardAction(daisy, byName('Time Is Running Short'));
     expect(table.board.investigator(daisy).status).toBe('resigned');
 
-    // Round 7 – enemy phase: both hunters move one step, into Easttown, still
-    // two steps short; the lead investigator picks the order.
-    expect(table.nextPhase()).toEqual({ round: 7, phase: 'enemy', step: 'huntersMove' });
-    table.answerOnly(hunter);
-    expect(table.board.enemy(byName(hunter))).toMatchObject({ at: 'Easttown' });
+    // Round 6 – enemy phase: the Priest hunts Roland, two steps away, and gets
+    // as far as Easttown.
+    expect(table.nextPhase()).toEqual({ round: 6, phase: 'enemy' });
     expect(table.board.enemy(byName(priest))).toMatchObject({ at: 'Easttown' });
-    expect(table.nextPhase()).toEqual({ round: 7, phase: 'enemy' });
+    expect(table.nextPhase()).toEqual({ round: 6, phase: 'upkeep' });
+
+    // Round 7 – mythos: the agenda's doom makes 7 of 8, one short. Roland draws
+    // the second Locked Door, which goes to Easttown, the location without one
+    // that has the most clues.
+    expect(table.nextPhase()).toEqual({ round: 7, phase: 'mythos', step: 'drawEncounterCard' });
+    expect(table.board.doomInPlay).toBe(7);
+    table.resolveRevelation(byName('Locked Door'));
+    expect(table.board.location(byName('Easttown')).attachments).toEqual(['Locked Door']);
+
+    // Round 7 – investigation: the Wizard's doom makes 8. Roland evades the
+    // Hunter once more and slips north into Northside, away from the Priest.
+    expect(table.nextPhase()).toEqual({ round: 7, phase: 'investigation' });
+    expect(table.board.doomInPlay).toBe(8);
+    table.startTurn(roland);
+    table.evade(roland, byName(hunter));
+    table.moveTo(roland, byName('Northside'));
+    table.endTurn(roland);
+
+    // Round 7 – enemy phase: the Wizard of the Order, waiting in Northside,
+    // engaged Roland as he came in and attacks him; the Priest follows into
+    // Downtown, a step behind.
+    expect(table.nextPhase()).toEqual({ round: 7, phase: 'enemy', step: 'enemiesAttack' });
+    expect(table.board.attacksDue).toEqual([
+      { enemy: 'Wizard of the Order', investigator: roland },
+    ]);
+    expect(table.board.enemy(byName(priest))).toMatchObject({ at: 'Downtown' });
+    table.resolveEnemyAttacks();
+    expect(table.board.investigator(roland)).toMatchObject({ damage: 7, horror: 1 });
     expect(table.nextPhase()).toEqual({ round: 7, phase: 'upkeep' });
 
     // Round 8 – mythos: the doom passes 8 and midnight strikes. Agenda 2's
