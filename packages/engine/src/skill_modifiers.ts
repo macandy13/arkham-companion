@@ -1,5 +1,6 @@
 import { withRunningTotals } from '@arkham/util';
-import type { EngineContext } from './cards';
+import { cardStats, type EngineContext } from './cards';
+import { hasActiveAbilities } from './doom';
 import type { InstanceId, InvestigatorId } from './ids';
 import { findInvestigator, requireInvestigator } from './investigators';
 import { skillChanges } from './modifiers';
@@ -186,6 +187,8 @@ function skillTestContext(state: GameState, decision: Decision): SkillTestContex
     difficulty: test.difficulty,
     ...(test.modifiedFrom ? { modifiedFrom: test.modifiedFrom } : {}),
     ...(locationId === undefined ? {} : { locationId }),
+    ...(test.action === undefined ? {} : { action: test.action }),
+    ...(decision.subject === undefined ? {} : { subject: decision.subject }),
   };
 }
 
@@ -235,10 +238,15 @@ export function skillTestSuggestion(
 ): SkillTestSuggestion {
   const investigator = requireInvestigator(state, test.investigatorId);
   const tokens = input.tokens ?? [];
-  const tokenChanges = tokens.map((token) => ({
-    token,
-    change: tokenChange(ctx, state, test, token),
-  }));
+  const doubled = doublesNegativeTokens(ctx, state, test);
+  const tokenChanges = tokens.map((token) => {
+    const change = tokenChange(ctx, state, test, token);
+    return {
+      token,
+      change:
+        doubled && change && change.change < 0 ? { ...change, change: change.change * 2 } : change,
+    };
+  });
   const changes = [
     ...boostChanges(investigator, test.skill),
     ...cardSkillChanges(ctx, state, investigator, test.skill),
@@ -374,6 +382,25 @@ function tokenChange(
     ...(effect ? { effectKey: effect.effectKey } : {}),
   };
   return { target: 'skill', source, change: amount };
+}
+
+/**
+ * Whether the test's subject counts each revealed token's negative modifier twice during the
+ * test's basic action (`CardStats.negativeTokensDoubledWhile`: evading Hunting Nightgaunt), while
+ * it is in play with its text.
+ */
+function doublesNegativeTokens(
+  ctx: EngineContext,
+  state: GameState,
+  test: SkillTestContext,
+): boolean {
+  if (test.action === undefined || test.subject === undefined) return false;
+  const subject = state.cards[test.subject];
+  return (
+    subject !== undefined &&
+    hasActiveAbilities(state, subject) &&
+    cardStats(ctx.cards, subject.code).negativeTokensDoubledWhile === test.action
+  );
 }
 
 function assertWhole(amount: number): void {
