@@ -10,6 +10,7 @@ import {
   type AttackDiscard,
   type CardAction,
   type CardFilter,
+  type TestedAction,
   type CardCode,
   type Modifier,
   type GroupClueCost,
@@ -182,6 +183,8 @@ export interface LocationOptions {
   enterCost?: GroupClueCost;
   /** The enemies that spawn here instead of at their normal location (Your House, the Ghoul Priest). */
   spawnsHere?: CardFilter;
+  /** The action during which a test here reveals an additional chaos token (Lakeside). */
+  extraTokenWhile?: TestedAction;
 }
 
 /** Card stats for a hand-entered location of `set`, with both printed sides. */
@@ -205,6 +208,7 @@ function location({
   modifiers,
   enterCost,
   spawnsHere,
+  extraTokenWhile,
   pictures,
 }: LocationOptions): CardStats {
   return {
@@ -226,6 +230,7 @@ function location({
     ...(modifiers === undefined ? {} : { modifiers }),
     ...(enterCost === undefined ? {} : { enterCost }),
     ...(spawnsHere === undefined ? {} : { spawnsHere }),
+    ...(extraTokenWhile === undefined ? {} : { extraTokenWhile }),
   };
 }
 

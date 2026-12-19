@@ -129,11 +129,12 @@ import {
 import {
   skillTestSuggestion,
   tokenModifier,
+  type RevealRules,
   type SkillTestContext,
   type SkillTestInput,
 } from './skill_modifiers';
 import { skillTestOdds, type SkillTestOdds } from './skill_test_odds';
-import { tokensRevealingAnother } from './token_effects';
+import { revealRules } from './token_effects';
 import { victoryPoints } from './victory';
 import { cardKeywords } from './card_keywords';
 import type {
@@ -588,6 +589,12 @@ export interface DecisionView extends ChoiceView {
    * skill do you test?") names the card that asks it.
    */
   about?: CardName;
+  /**
+   * Only for a basic action's skill test: the card it is about (`Decision.subject`), the location
+   * investigated or the enemy fought or evaded, which can be elsewhere than the tester (In the Know), so the draw
+   * reads that location's extra token (`BoardView.revealRules`).
+   */
+  testSubject?: InstanceId;
   /**
    * The card the dialog shows beside its question: the card the decision is about, else the
    * encounter card whose revelation asks it (`BoardView.resolving`), so a test an encounter card
@@ -1289,33 +1296,39 @@ export class BoardView {
     investigator: InvestigatorId,
     test: SkillTest,
     input: Omit<SkillTestInput, 'tokens'> = {},
+    subject?: InstanceId,
   ): SkillTestOdds {
     return skillTestOdds(
       this.ctx,
       this.state,
-      this.testContext(investigator, test),
+      this.testContext(investigator, test, subject),
       this.state.chaosBag,
       input,
     );
   }
 
   /**
-   * The symbol tokens that make `investigator` reveal another token in a test now
-   * (`tokensRevealingAnother`), for the draw of the skill test dialog and the play tester
+   * What makes `investigator`'s `test` about `subject` (`DecisionView.testSubject`) reveal more
+   * than one token now (`revealRules`: the symbol tokens that make them reveal another, a
+   * location's extra token), for the draw of the skill test dialog and the play tester
    * (`drawTokens`, `continueDraw`).
    */
-  revealingTokens(investigator: InvestigatorId): readonly SymbolToken[] {
-    const { locationId } = requireInvestigator(this.state, investigator);
-    return tokensRevealingAnother(this.ctx, this.state, investigator, locationId);
+  revealRules(investigator: InvestigatorId, test: SkillTest, subject?: InstanceId): RevealRules {
+    return revealRules(this.ctx, this.state, this.testContext(investigator, test, subject));
   }
 
-  /** `investigator`'s `test` at their location, as token values see it. */
-  private testContext(investigator: InvestigatorId, test: SkillTest): SkillTestContext {
+  /** `investigator`'s `test` about `subject` at their location, as token values see it. */
+  private testContext(
+    investigator: InvestigatorId,
+    test: SkillTest,
+    subject?: InstanceId,
+  ): SkillTestContext {
     const { locationId } = requireInvestigator(this.state, investigator);
     return {
       investigatorId: investigator,
       ...test,
       ...(locationId === undefined ? {} : { locationId }),
+      ...(subject === undefined ? {} : { subject }),
     };
   }
 
@@ -1980,6 +1993,7 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
     ...listIfAny('waiting', waiting),
     ...(decision.decider.kind === 'investigator' ? { for: decision.decider.investigatorId } : {}),
     ...(decision.skillTest ? { test: decision.skillTest } : {}),
+    ...(decision.skillTest?.action && decision.subject ? { testSubject: decision.subject } : {}),
     ...(decision.skillTest?.action === undefined ? {} : { action: decision.skillTest.action }),
     ...withAsksMargin(ctx, state, decision),
     ...choiceView(decision),

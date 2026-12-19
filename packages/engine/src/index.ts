@@ -143,6 +143,7 @@ export {
   skillTestSuggestion,
   suggestSkillTest,
   tokenModifier,
+  type RevealRules,
   type SkillTestContext,
   type SkillTestInput,
 } from './skill_modifiers';

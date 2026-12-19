@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { withoutEach } from '@arkham/util';
 import type { ChaosToken } from './state';
 import {
+  type DrawnTokenState,
   continueDraw,
   drawFinished,
   drawnTokens,
@@ -57,19 +58,64 @@ describe('a draw with a symbol token that says "Reveal another token"', () => {
   ])(
     'draws $drawn from two cultists and a −1 while $revealing reveal another',
     ({ revealing, drawn }) => {
-      expect(drawTokens(['cultist', 'cultist', '-1'], [], firstLeft, revealing)).toEqual(drawn);
+      expect(
+        drawTokens(['cultist', 'cultist', '-1'], [], firstLeft, { revealing, extra: 0 }),
+      ).toEqual(drawn);
     },
   );
 
   it('goes on from a drawn cultist that reveals another, and then is finished', () => {
     const cultist: TestDraw = [{ token: 'cultist', state: 'resolved' }];
 
-    const drawn = continueDraw(['cultist', '-1'], cultist, firstLeft, ['cultist']);
+    const cultistRevealsAnother = { revealing: ['cultist'], extra: 0 } as const;
+
+    const drawn = continueDraw(['cultist', '-1'], cultist, firstLeft, cultistRevealsAnother);
 
     expect(drawnTokens(drawn)).toEqual(['cultist', '-1']);
-    expect(drawFinished(cultist, ['cultist'])).toBe(false);
-    expect(drawFinished(drawn, ['cultist'])).toBe(true);
+    expect(drawFinished(cultist, cultistRevealsAnother)).toBe(false);
+    expect(drawFinished(drawn, cultistRevealsAnother)).toBe(true);
   });
+});
+
+describe('a draw at a location that adds a chaos token to the test', () => {
+  const oneExtra = { revealing: [], extra: 1 } as const;
+
+  it.each<{ bag: ChaosToken[]; drawn: ChaosToken[] }>([
+    { bag: ['-1', '-2', '0'], drawn: ['-1', '-2'] },
+    { bag: ['bless', '-1', '-2'], drawn: ['bless', '-1', '-2'] },
+    { bag: ['-1', 'curse', '-2'], drawn: ['-1', 'curse', '-2'] },
+    { bag: ['frost', 'frost', '-1'], drawn: ['frost', 'frost'] },
+    { bag: ['-1'], drawn: ['-1'] },
+  ])('draws $drawn from $bag, one reveal and an extra one', ({ bag, drawn }) => {
+    expect(drawTokens(bag, [], firstLeft, oneExtra)).toEqual(drawn);
+  });
+
+  it('starts the extra reveal anew, so redrawing the first token keeps it', () => {
+    const bag: ChaosToken[] = ['-1', '-2', '0', '-3'];
+    const drawn = continueDraw(bag, [], firstLeft, oneExtra);
+
+    const lastLeft = () => 0.99;
+    const redrawn = redrawToken(bag, drawn, 0, lastLeft, oneExtra);
+
+    expect(drawn).toEqual([
+      { token: '-1', state: 'resolved' },
+      { token: '-2', state: 'resolved' },
+    ]);
+    expect(drawnTokens(redrawn)).toEqual(['-3', '-2']);
+  });
+
+  it.each<{ what: string; index: number; state: DrawnTokenState }>([
+    { what: 'the first token', index: 0, state: 'ignored' },
+    { what: 'the extra token', index: 1, state: 'ignored' },
+    { what: 'the first token', index: 0, state: 'cancelled' },
+  ])(
+    'stays finished once $what is $state, as the extra reveal is once per test',
+    ({ index, state }) => {
+      const drawn = continueDraw(['-1', '-2', '0'], [], firstLeft, oneExtra);
+
+      expect(drawFinished(withTokenState(drawn, index, state), oneExtra)).toBe(true);
+    },
+  );
 });
 
 describe('a test draw', () => {
