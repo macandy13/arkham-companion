@@ -1,7 +1,7 @@
 /*
  * The campaign's dialogs: the resolution dialog (ResolutionDialog), the interlude (InterludeDialog,
  * laid out like it) and the next scenario's setup
- * preview (NextScenarioDialog) with its replacement picker (ReplacementPicker). They take the
+ * preview (NextScenarioDialog), whose page turns to its replacement picker (ReplacementPicker). They take the
  * app's one dialog design (base.css) with the log page's group labels; the resolution writes each
  * change in pen, as it will appear in the log.
  */
@@ -108,7 +108,10 @@
   margin: 0;
 }
 
-/* The replacement picker (ReplacementPicker) holds pages of portraits, so it takes the wide size. */
+/*
+ * The setup preview turned to its replacement picker (ReplacementPicker) holds pages of portraits,
+ * so it takes the wide size.
+ */
 #replacement-picker {
   width: min(var(--dialog-width-wide), 100%);
   max-width: min(var(--dialog-width-wide), 100%);
