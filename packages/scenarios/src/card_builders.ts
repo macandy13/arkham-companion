@@ -185,6 +185,8 @@ export interface LocationOptions {
   spawnsHere?: CardFilter;
   /** The action during which a test here reveals an additional chaos token (Lakeside). */
   extraTokenWhile?: TestedAction;
+  /** The test to move out of it, whose fail cancels the move (Arkham Woods, Twisting Paths). */
+  leaveTest?: CardStats['leaveTest'];
 }
 
 /** Card stats for a hand-entered location of `set`, with both printed sides. */
@@ -209,6 +211,7 @@ function location({
   enterCost,
   spawnsHere,
   extraTokenWhile,
+  leaveTest,
   pictures,
 }: LocationOptions): CardStats {
   return {
@@ -231,6 +234,7 @@ function location({
     ...(enterCost === undefined ? {} : { enterCost }),
     ...(spawnsHere === undefined ? {} : { spawnsHere }),
     ...(extraTokenWhile === undefined ? {} : { extraTokenWhile }),
+    ...(leaveTest === undefined ? {} : { leaveTest }),
   };
 }
 

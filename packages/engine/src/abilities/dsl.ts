@@ -182,6 +182,27 @@ export function afterTest(
   return { window: { on: 'tested', action, outcome }, effects };
 }
 
+/**
+ * A forced ability "after you reveal one of `tokens` while [taking `action`] [against this card]",
+ * whatever the test's outcome: "Forced – After you reveal a [skull] … symbol while investigating
+ * the Bathroom: Lose all remaining actions and end your turn" is
+ * `afterRevealing('investigate', ['skull', 'cultist', 'tablet', 'autoFail'], loseActions('all'),
+ * endYourTurn())`. One ability per outcome, as the `tested` window opens for one. It hears only
+ * tokens the app drew (`revealedToken`).
+ */
+export function afterRevealing(
+  action: TestedAction,
+  tokens: readonly ChaosToken[],
+  ...effects: AbilityEffect[]
+): Ability[] {
+  const condition: AbilityCondition = { kind: 'revealedToken', tokens };
+  return (['pass', 'fail'] as const).map((outcome) => ({
+    window: { on: 'tested', action, outcome },
+    condition,
+    effects,
+  }));
+}
+
 /** A forced ability "after [this enemy] engages you", written `afterEngaging(takeHorror(1))`. */
 export function afterEngaging(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'engaged' }, effects };

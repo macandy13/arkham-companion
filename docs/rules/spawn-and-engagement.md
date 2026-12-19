@@ -16,7 +16,7 @@
     Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › opens no blocked spawn for a named location in play that the instruction leaves out`](../../packages/engine/src/enemies.test.ts#L258)
     Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › names the set-aside cellar the spawn keyword was blocked by, right before the discard`](../../packages/engine/src/enemies.test.ts#L208)
     Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › lets a card in play put the set-aside cellar into play and spawn the enemy there`](../../packages/engine/src/enemies.test.ts#L227)
-    Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering location and enemy abilities › puts the set-aside Attic into play when Flesh-Eater spawns there`](../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L441)
+    Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering location and enemy abilities › puts the set-aside Attic into play when Flesh-Eater spawns there`](../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L455)
 - Several valid locations: the investigator spawning it chooses: the one who drew it, or the lead investigator when no investigator spawns it ([Choices](https://arkhamdb.com/rules#Choices_and_the_Grim_Rule)).
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › asks the players when the spawn keyword matches several locations`](../../packages/engine/src/enemies.test.ts#L148)
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with "Spawn - Any empty location" › leaves the pick to $decider.kind after $spawnedBy`](../../packages/engine/src/enemies.test.ts#L1342)
@@ -54,7 +54,7 @@
     Test: [`packages/scenarios/src/spreading_flames/spreading_flames.test.ts › Spreading Flames act 3, Searching for Dr. Armitage › spawns the Servant of Flame at Miskatonic Quad, engaging the tank there, with 3 clues per investigator on the Quad`](../../packages/scenarios/src/spreading_flames/spreading_flames.test.ts#L462)
   - There is no limit on enemies engaged with one investigator.
 - Engaging an enemy and being engaged by it are the same ([engage action](https://arkhamdb.com/rules#Engage_Action)), so "after [this enemy] engages you" (Rogue Gangster) fires however the engagement came about: spawning engaged, a move by either side, the engage action or a card's "engages you".
-  Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an engagement or a clue discovery › deals alice 1 horror when the lurker $name`](../../packages/engine/src/triggers.test.ts#L948)
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an engagement or a clue discovery › deals alice 1 horror when the lurker $name`](../../packages/engine/src/triggers.test.ts#L1002)
 - An exhausted enemy doesn't engage, but engages the moment it readies if it shares a location with an investigator.
   Test: [`packages/engine/src/phases.test.ts › upkeep phase › readies exhausted enemies (4.3), which engage investigators at their location`](../../packages/engine/src/phases.test.ts#L548)
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › never engages an exhausted enemy`](../../packages/engine/src/enemies.test.ts#L286)
@@ -78,7 +78,7 @@
   - When the investigator and the enemy already share a location, nothing happens.
     Test: [`packages/engine/src/enemies.test.ts › SwapPlaces › changes nothing when alice and the ghoul share the hall`](../../packages/engine/src/enemies.test.ts#L1027)
   - The app offers the swap only for a non-Elite enemy at another location; whether it is within 2 connections, or at a revealed location, is for the players to judge.
-    Test: [`packages/engine/src/board_view.test.ts › enemy actions › card effects: $name`](../../packages/engine/src/board_view.test.ts#L2109)
+    Test: [`packages/engine/src/board_view.test.ts › enemy actions › card effects: $name`](../../packages/engine/src/board_view.test.ts#L2131)
 - A card that says an enemy "engages you" puts it in your threat area even from another location: it ends up at your location without moving, so no connection is needed and nothing that triggers on a move fires (our reading of [Enemy Engagement](https://arkhamdb.com/rules#Enemy_Engagement); a card that means a move says "moves to … and engages you"). It works on exhausted and aloof enemies too.
   Test: [`packages/engine/src/enemy_effects.test.ts › a card effect that makes an enemy engage you › engages alice with the ghoul that starts $ghoulStarts`](../../packages/engine/src/enemy_effects.test.ts#L301)
   - An enemy already engaged with you stays as it is; one engaged with another investigator leaves their threat area for yours ([Engage Action](https://arkhamdb.com/rules#Engage_Action)).
@@ -106,8 +106,8 @@
   - A defeated or resigned investigator has left the scenario and stands nowhere ([Elimination](https://arkhamdb.com/rules#Elimination)).
     Test: [`packages/engine/src/invariants.test.ts › the invariants of an investigator › hold for a defeated investigator, who stands nowhere in the game any more`](../../packages/engine/src/invariants.test.ts#L41)
 - "After you spawn [this enemy]" names the investigator who drew it, also when they pick its spawn location.
-  Test: [`packages/engine/src/triggers.test.ts › abilities after you spawn an enemy › names bob, who drew it, when it spawns at the only empty location`](../../packages/engine/src/triggers.test.ts#L4837)
-  Test: [`packages/engine/src/triggers.test.ts › abilities after you spawn an enemy › still names bob once he picks one of two empty locations for it`](../../packages/engine/src/triggers.test.ts#L4845)
+  Test: [`packages/engine/src/triggers.test.ts › abilities after you spawn an enemy › names bob, who drew it, when it spawns at the only empty location`](../../packages/engine/src/triggers.test.ts#L4891)
+  Test: [`packages/engine/src/triggers.test.ts › abilities after you spawn an enemy › still names bob once he picks one of two empty locations for it`](../../packages/engine/src/triggers.test.ts#L4899)
   - Disciple of the Devourer ("You must either place 1 doom on it or place 1 of your clues on its location. If the current agenda is not agenda 1, do both instead"): its location is where it spawned, not the drawer's; a drawer without clues can only place the doom, so the app asks nothing ([Must](https://arkhamdb.com/rules#Must)); after agenda 1 it does both.
     Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › Disciple of the Devourer › lets alice place 1 of her clues on its location instead of doom during agenda 1`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L418)
     Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › Disciple of the Devourer › places 1 doom on it without asking when alice has no clue during agenda 1`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L429)
