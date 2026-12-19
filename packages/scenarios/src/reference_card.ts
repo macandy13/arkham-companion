@@ -1,3 +1,4 @@
+import { searchAndDraw, shuffleEncounterDeck } from '@arkham/engine';
 import type {
   AbilityCondition,
   CountedToken,
@@ -7,6 +8,7 @@ import type {
   SymbolToken,
   SymbolTokenEffect,
   TokenEffect,
+  Trait,
 } from '@arkham/engine';
 
 /**
@@ -71,6 +73,23 @@ function valueOf(value: PrintedValue): Pick<SymbolTokenEffect, 'modifier' | 'cou
 /** "If you fail, …": `effects` resolve when the test the token was revealed for fails. */
 export function ifYouFail(...effects: TokenEffect['effects']): TokenEffect {
   return { timing: 'failed', effects };
+}
+
+/**
+ * "If you fail, after this skill test, …": `effects` resolve once the failed test has ended, after
+ * its results and the abilities that wait for its end.
+ */
+export function ifYouFailAfterTheTest(...effects: TokenEffect['effects']): TokenEffect {
+  return { timing: 'afterFailedTest', effects };
+}
+
+/**
+ * "Search the encounter deck and discard pile for a [`enemyTrait`] enemy, and draw it. Shuffle the
+ * encounter deck." (the Hard/Expert skulls of Night of the Zealot): the tester draws the first
+ * match, deck first (`searchAndDraw`), then the deck is shuffled.
+ */
+export function searchForEnemyAndDraw(enemyTrait: Trait): TokenEffect['effects'] {
+  return [searchAndDraw({ trait: enemyTrait, typeCode: 'enemy' }), shuffleEncounterDeck()];
 }
 
 /** Effects that resolve as the token is revealed, while `condition` holds when one is given. */

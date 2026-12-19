@@ -36,11 +36,17 @@ const omen = instanceId('omen');
 const alice = investigatorId('alice');
 
 /**
- * A reference card whose cultist makes the tester take 1 horror if they fail, and whose tablet
- * deals them 1 damage if there is a Ghoul enemy at their location, both on Easy/Standard.
+ * A reference card whose cultist makes the tester take 1 horror if they fail, whose tablet deals
+ * them 1 damage if there is a Ghoul enemy at their location, and whose skull deals them 1 damage
+ * after a failed test, all on Easy/Standard.
  */
 const reference: ScenarioReference = {
   easyStandard: {
+    skull: {
+      modifier: -2,
+      effectKey: 'skull',
+      effects: [{ timing: 'afterFailedTest', effects: [takeDamage(1)] }],
+    },
     cultist: {
       modifier: -1,
       effectKey: 'cultist',
@@ -156,6 +162,40 @@ describe('symbol token effects in a skill test', () => {
     );
     expect(wounds).toEqual(['damage +1', 'damage +2', 'horror +1']);
   });
+
+  it.each([
+    { outcome: 'fail' as const, steps: ['test ended', 'damage +1'] },
+    { outcome: 'pass' as const, steps: ['test ended'] },
+  ])(
+    'deals alice the skull’s damage only after her failed test ended: $steps on a $outcome',
+    ({ outcome, steps }) => {
+      const { context, state } = aliceTested.start();
+      const asked = stateAfter(context, state, {
+        type: 'TestSkill',
+        investigatorId: alice,
+        cardId: dread,
+        test: { skill: 'willpower', difficulty: 3 },
+        onPass: [],
+        onFail: [],
+      });
+
+      let { state: after, events } = runFrom(context, asked, [
+        { ...answer(`test:${dread}`, outcome), revealed: ['skull'] },
+      ]);
+      while (after.pending.some(({ id }) => id === `wounds:${dread}:${alice}`)) {
+        const taken = runFrom(context, after, [takeWounds(dread, alice)]);
+        after = taken.state;
+        events = [...events, ...taken.events];
+      }
+
+      const seen = events.flatMap((event) => {
+        if (event.type === 'TokensChanged' && 'investigatorId' in event)
+          return [`${event.token} +${event.delta}`];
+        return event.type === 'SkillTestEnded' ? ['test ended'] : [];
+      });
+      expect(seen).toEqual(steps);
+    },
+  );
 
   it('does nothing for a test answered without the tokens drawn in the app', () => {
     expect(woundsAfter(aliceTested, 'fail', [])).toEqual({ damage: 0, horror: 0 });
