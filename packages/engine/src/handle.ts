@@ -6,6 +6,7 @@ import { commandSpec, type CommandSpec, type Continuation, type Step } from './c
 import type { Command, DrawCard } from './commands';
 import { attackOfOpportunityDecisions, isOwnTurnAction } from './attacks_of_opportunity';
 import { answerCommands, plainOptionCommands } from './decisions';
+import { tokenEffectCommands } from './token_effects';
 import { PLAYER_CAUSE, type ChangeCause } from './change_cause';
 import type { Event } from './events';
 import {
@@ -415,8 +416,16 @@ function resolveCommand(
     emit(resolution, own);
     return continuation;
   }
+  const revealedEffects = tokenEffectCommands(resolution.ctx, before, command, 'revealed');
+  const failedEffects = tokenEffectCommands(resolution.ctx, before, command, 'failed');
   const triggered = emitWithEffects(resolution, own);
-  return [...triggered, ...answerCommands(before, command).map(followUpStep), ...continuation];
+  return [
+    ...revealedEffects.map(followUpStep),
+    ...triggered,
+    ...failedEffects.map(followUpStep),
+    ...answerCommands(before, command).map(followUpStep),
+    ...continuation,
+  ];
 }
 
 /**

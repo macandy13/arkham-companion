@@ -606,19 +606,19 @@ export function takeDamage(
 }
 
 /**
- * "Place N of your clues on your location" (False Lead): a `MoveTokens` from the investigator to
- * the location they are at, as many as they have; none without a location. With `on`, onto that
- * card instead: "place 1 of your clues on its location" is `placeYourClues(1, you(),
- * thisLocation())` (Disciple of the Devourer).
+ * "Place N of your clues on your location" (False Lead), or `'all'` of them: a `MoveTokens` from
+ * the investigator to the location they are at, as many as they have; none without a location.
+ * With `on`, onto that card instead: "place 1 of your clues on its location" is
+ * `placeYourClues(1, you(), thisLocation())` (Disciple of the Devourer).
  */
-export function placeYourClues(amount: number, who: InvestigatorId): MoveTokens;
+export function placeYourClues(amount: number | 'all', who: InvestigatorId): MoveTokens;
 export function placeYourClues(
-  amount: number,
+  amount: number | 'all',
   who?: RelativeInvestigator,
   on?: RelativeCard,
 ): AbilityEffect;
 export function placeYourClues(
-  amount: number,
+  amount: number | 'all',
   who: InvestigatorId | RelativeInvestigator = { ref: 'windowInvestigator' },
   on?: RelativeCard,
 ): TokenMove {

@@ -5,7 +5,7 @@ import { findInvestigator, requireInvestigator } from './investigators';
 import { skillChanges } from './modifiers';
 import { countedTokenValue } from './abilities/resolve';
 import { CommandRejected } from './rejection';
-import { pickReferenceSide, type SymbolToken } from './scenario';
+import { isSymbolToken, pickReferenceSide } from './scenario';
 import type {
   CardChange,
   ChaosToken,
@@ -68,8 +68,6 @@ export interface SkillTestInput {
 
 /** One change before its running total is known. */
 type Change = Omit<ModifierStep, 'total'>;
-
-const SYMBOL_TOKENS: readonly ChaosToken[] = ['skull', 'cultist', 'tablet', 'elderThing'];
 
 /**
  * The modifiers of the tokens whose value is the same in every scenario.
@@ -338,10 +336,6 @@ function tokenChange(
     ...(effect ? { effectKey: effect.effectKey } : {}),
   };
   return { target: 'skill', source, change: amount };
-}
-
-function isSymbolToken(token: ChaosToken): token is SymbolToken {
-  return SYMBOL_TOKENS.includes(token);
 }
 
 function assertWhole(amount: number): void {
