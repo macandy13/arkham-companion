@@ -29,6 +29,23 @@
 }
 
 /*
+ * A turned page (TurnedPage, MI.6c): its content stands in a slot of the page that lays it out as
+ * the page's own; while it shows, the rest of the page and the cards tucked under it hide, the
+ * heading (the turned page's title) and the × stay.
+ */
+#app dialog[data-shell] > article > [data-part='page'] {
+  display: contents;
+}
+
+#app
+  dialog[data-shell][data-turned]
+  > article
+  > :not(hgroup, [data-part='page'], button[data-icon='close']),
+#app dialog[data-shell][data-turned] > [data-part='tucked'] {
+  display: none;
+}
+
+/*
  * The card the dialog is about, laid over the page's edge and turned a little, like a card put
  * down on the guide, with the cards waiting after it fanned out behind. Until a picture loads,
  * the card's name on its pattern says what it is.
