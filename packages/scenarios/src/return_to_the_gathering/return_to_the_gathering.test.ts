@@ -344,6 +344,7 @@ describe('Return to the Gathering location and enemy abilities', () => {
 
     table.useCardAction(tank, byName('Study'));
 
+    expect(table.board.perInvestigator('at')).toEqual({ tank: 'Study', seeker: 'Study' });
     expect(seekersActions).toEqual([]);
     expect(table.events).toContainEqual({
       type: 'CommandDeferred',
