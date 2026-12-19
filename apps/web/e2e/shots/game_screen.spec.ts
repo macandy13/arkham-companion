@@ -644,6 +644,29 @@ test('The Barrier opened as a full card', async ({ page, isMobile }) => {
   await expect(card.getByRole('img', { name: 'Clues 0 / 3' })).toBeInViewport();
 });
 
+test('The Barrier read from its dialog: its picture, on its long side', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    'On a phone the expanded header shows the act in full, with no dialog to read it from.',
+  );
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+  await page
+    .getByRole('region', { name: 'Act' })
+    .getByRole('button', { name: 'The Barrier' })
+    .click();
+
+  await page
+    .getByRole('dialog', { name: 'The Barrier' })
+    .getByRole('button', { name: 'Read The Barrier' })
+    .click();
+
+  // Opened from the header, the header's own card styles once hid this picture.
+  await expect(page.getByRole('img', { name: 'The front of The Barrier' })).toBeVisible();
+});
+
 test('two agenda decks and two act decks side by side in the header', async ({ page }) => {
   await resumeImportedGame(page, 'Two decks', twoDecksExport('Two decks'));
 
