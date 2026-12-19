@@ -31,21 +31,21 @@ For each draw:
 2. [Peril](https://arkhamdb.com/rules#Peril): while it resolves, other players can't confer, play cards, trigger abilities or commit cards to that investigator's tests.
    Test: [`packages/engine/src/encounter.test.ts › DrawCard › records peril on the draw`](../../packages/engine/src/encounter.test.ts#L223)
 3. Resolve its [revelation](https://arkhamdb.com/rules#Revelation) ability before it enters play (or, for a treachery, before it is discarded).
-   Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › resolves the revelation of $drawn.code before placing it`](../../packages/engine/src/encounter.test.ts#L1306)
+   Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › resolves the revelation of $drawn.code before placing it`](../../packages/engine/src/encounter.test.ts#L1332)
    Test: [`packages/engine/src/skill_tests.test.ts › revelation test › keeps the card out of the discard while its revelation is resolved`](../../packages/engine/src/skill_tests.test.ts#L853)
    - A treachery is discarded afterwards unless its revelation put it into play (2026 Core rulebook p. 18).
      Test: [`packages/engine/src/encounter.test.ts › DrawCard › puts a treachery that stays in play into the threat area`](../../packages/engine/src/encounter.test.ts#L124)
-     Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › does not place a card its revelation has already moved`](../../packages/engine/src/encounter.test.ts#L1344)
+     Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › does not place a card its revelation has already moved`](../../packages/engine/src/encounter.test.ts#L1370)
    - A [cancelled](https://arkhamdb.com/rules#Cancel) revelation (Ward of Protection: "When you draw a non-weakness treachery card … Cancel that card's revelation effect. Then, take 1 horror") resolves none of it; the card is still placed as usual, and its keywords (surge, peril) still apply, as they are not part of the revelation.
-     Test: [`packages/engine/src/encounter.test.ts › the question a drawn treachery asks before its revelation › discards a cancelled card without its revelation and records the cancel`](../../packages/engine/src/encounter.test.ts#L1409)
-     Test: [`packages/engine/src/encounter.test.ts › the question a drawn treachery asks before its revelation › still draws again for a cancelled card with surge`](../../packages/engine/src/encounter.test.ts#L1430)
+     Test: [`packages/engine/src/encounter.test.ts › the question a drawn treachery asks before its revelation › discards a cancelled card without its revelation and records the cancel`](../../packages/engine/src/encounter.test.ts#L1435)
+     Test: [`packages/engine/src/encounter.test.ts › the question a drawn treachery asks before its revelation › still draws again for a cancelled card with surge`](../../packages/engine/src/encounter.test.ts#L1456)
    - If the revelation eliminates the drawer, our reading (no explicit ruling exists): a treachery is discarded; an enemy with a spawn instruction still spawns there; an enemy without one would spawn engaged with the drawer, which can no longer be fulfilled, so it is discarded (2026 Core rulebook p. 19).
-     Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › discards a card whose revelation defeated alice before putting it into her threat area`](../../packages/engine/src/encounter.test.ts#L1235)
-     Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › places $drawn.code without the drawer it defeated: $placed`](../../packages/engine/src/encounter.test.ts#L1362)
+     Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › discards a card whose revelation defeated alice before putting it into her threat area`](../../packages/engine/src/encounter.test.ts#L1261)
+     Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › places $drawn.code without the drawer it defeated: $placed`](../../packages/engine/src/encounter.test.ts#L1388)
    - A treachery the app runs none of the rules of waits face up while it resolves, and the drawer does its text by hand: the players can move it or keep its effect in view as a reminder meanwhile, and no other draw happens until they say they are done.
-     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › waits on a by-hand page for alice, the card face up in the resolving zone`](../../packages/engine/src/encounter.test.ts#L1477)
-     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › takes a reminder on the hall while it waits`](../../packages/engine/src/encounter.test.ts#L1519)
-     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › refuses another draw while it waits`](../../packages/engine/src/encounter.test.ts#L1571)
+     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › waits on a by-hand page for alice, the card face up in the resolving zone`](../../packages/engine/src/encounter.test.ts#L1503)
+     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › takes a reminder on the hall while it waits`](../../packages/engine/src/encounter.test.ts#L1545)
+     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › refuses another draw while it waits`](../../packages/engine/src/encounter.test.ts#L1597)
 4. An enemy [spawns](spawn-and-engagement.md).
 5. A treachery goes to the encounter discard pile unless its text says otherwise.
    - One whose revelation attaches it somewhere stays there; if there is nothing to attach it to, or a [limit](https://arkhamdb.com/rules#Limits_and_Maximums) ("Limit 1 per location", counted by title) keeps it from attaching, it is discarded ([Attach To](https://arkhamdb.com/rules#Attach_To)).
@@ -57,14 +57,14 @@ For each draw:
    - An attached card's action ("[action]: Test [combat] (4) or [agility] (4). If you succeed, discard Locked Door") can be taken by an investigator at the location it is attached to ([Abilities](https://arkhamdb.com/rules#Abilities): a card's actions are available to investigators at its location).
      Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › lets bob take the action of $name`](../../packages/engine/src/card_actions.test.ts#L213)
    - One done by hand is discarded when the players are done if they left it where it was drawn, and stays where they put it otherwise.
-     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › discards the card once alice is done, as she left it where it was drawn`](../../packages/engine/src/encounter.test.ts#L1495)
-     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › keeps the card on the hall where alice attached it by hand before she was done`](../../packages/engine/src/encounter.test.ts#L1504)
+     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › discards the card once alice is done, as she left it where it was drawn`](../../packages/engine/src/encounter.test.ts#L1521)
+     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › keeps the card on the hall where alice attached it by hand before she was done`](../../packages/engine/src/encounter.test.ts#L1530)
    - A treachery or enemy with Victory X goes to the victory display instead when it is overcome (see [Victory display](https://arkhamdb.com/rules#Victory_Display_Victory_Points)).
 6. [Surge](https://arkhamdb.com/rules#Surge): after resolving, draw another encounter card and start over.
    Test: [`packages/engine/src/encounter.test.ts › DrawCard › draws again after a surge card`](../../packages/engine/src/encounter.test.ts#L238)
-   Test: [`packages/engine/src/encounter.test.ts › surge after the drawn card has resolved › draws the surge card once the test is answered and the card discarded`](../../packages/engine/src/encounter.test.ts#L1116)
+   Test: [`packages/engine/src/encounter.test.ts › surge after the drawn card has resolved › draws the surge card once the test is answered and the card discarded`](../../packages/engine/src/encounter.test.ts#L1142)
    - A surge card done by hand draws again only once the players are done with it.
-     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › draws again for a surge card only after alice is done`](../../packages/engine/src/encounter.test.ts#L1538)
+     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › draws again for a surge card only after alice is done`](../../packages/engine/src/encounter.test.ts#L1564)
    - A card that gains surge while it resolves (False Lead: "if you have no clues, False Lead gains surge") surges like one with printed surge; one with both surges once (our reading, no explicit ruling exists).
      Test: [`packages/engine/src/triggers.test.ts › a card that gains surge without clues › draws $drawn for alice with $clues clues`](../../packages/engine/src/triggers.test.ts#L3969)
      Test: [`packages/engine/src/triggers.test.ts › a card that gains surge without clues › draws only once more for a card with printed surge that also gains it`](../../packages/engine/src/triggers.test.ts#L4128)
@@ -74,9 +74,9 @@ For each draw:
      Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Arkham Woods (Great Willow) › gives no surge to the testing treachery alice draws in other woods`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L117)
      Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Arkham Woods (Great Willow) › keeps the round’s surge after alice passes a test on a treachery in her threat area`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L134)
    - "Resolving" covers the whole card: its revelation and revelation test, its spawn and engagement, and the forced effects it triggers (2026 Core rulebook p. 19: "after resolving its text"; FAQ §1.4).
-     Test: [`packages/engine/src/encounter.test.ts › surge after the drawn card has resolved › draws the surge card only after the players chose where the enemy spawns`](../../packages/engine/src/encounter.test.ts#L1169)
+     Test: [`packages/engine/src/encounter.test.ts › surge after the drawn card has resolved › draws the surge card only after the players chose where the enemy spawns`](../../packages/engine/src/encounter.test.ts#L1195)
    - If the card eliminates the drawer, our reading (no explicit ruling exists): the surge draw is lost, since Surge makes "the investigator who drew it" draw again and an eliminated investigator no longer takes part; the others play on (2026 Core rulebook, Surge and Elimination).
-     Test: [`packages/engine/src/encounter.test.ts › surge after the drawn card has resolved › places the card, but draws nothing more once its revelation defeated alice`](../../packages/engine/src/encounter.test.ts#L1154)
+     Test: [`packages/engine/src/encounter.test.ts › surge after the drawn card has resolved › places the card, but draws nothing more once its revelation defeated alice`](../../packages/engine/src/encounter.test.ts#L1180)
      Test: [`packages/engine/src/triggers.test.ts › a card that gains surge without clues › draws nothing more for a drawer the card defeated`](../../packages/engine/src/triggers.test.ts#L4067)
 
 Discarding cards from the top of the encounter deck ("Discard the top 3 cards of the encounter deck") stops when the deck runs out, having done as much as it can ([effects](https://arkhamdb.com/rules#Effects)); the discard is shuffled back in once the effect has resolved, not while it resolves (FAQ ruling on [Smite the Wicked](https://arkhamdb.com/card/02007): "Generally, you reshuffle the encounter discard pile into the encounter deck when it is empty … but not while you're resolving an effect").
@@ -85,7 +85,7 @@ Our reading (no explicit ruling): the cards are discarded one at a time off the 
 Test: [`packages/engine/src/triggers.test.ts › trigger bus › discarding from the top of the encounter deck › discards the top 3 one by one onto the discard, below Out of This World`](../../packages/engine/src/triggers.test.ts#L1264)
 
 An ability that shuffles an empty discard pile into a deck does not shuffle the deck ([discard piles](https://arkhamdb.com/rules#Discard_Piles)).
-Test: [`packages/engine/src/encounter.test.ts › ShuffleEncounterDiscard › leaves the deck in its order when the discard is empty`](../../packages/engine/src/encounter.test.ts#L804)
+Test: [`packages/engine/src/encounter.test.ts › ShuffleEncounterDiscard › leaves the deck in its order when the discard is empty`](../../packages/engine/src/encounter.test.ts#L830)
 Our reading (no explicit ruling): "shuffle the set-aside [cards] into the encounter deck" is done as far as it can be ([effects](https://arkhamdb.com/rules#Effects)): the copies still set aside go in, and the deck is shuffled even when none was left. The rule above covers only an empty discard pile. For a single named card with no copy left, nothing is shuffled in, so, like an empty discard pile, the deck is not shuffled.
 Test: [`packages/engine/src/scenario_effects.test.ts › card effects that shuffle cards into the encounter deck › shuffles a set-aside card into the encounter deck`](../../packages/engine/src/scenario_effects.test.ts#L164)
 Test: [`packages/engine/src/scenario_effects.test.ts › card effects that shuffle cards into the encounter deck › adds nothing but still shuffles the deck when the cards are not set aside`](../../packages/engine/src/scenario_effects.test.ts#L189)

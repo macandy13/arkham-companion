@@ -801,6 +801,32 @@ describe('ShuffleEncounterDiscard', () => {
     expect(idsIn(after, encounterDiscard)).toEqual([]);
   });
 
+  describe('only if the deck is empty', () => {
+    const refill: Command = { type: 'ShuffleEncounterDiscard', ifDeckEmpty: true };
+
+    it.each([
+      { deckCards: [], deck: ['discarded_foe', 'discarded_treachery'], discard: [] },
+      {
+        deckCards: ['deck_card'],
+        deck: ['deck_card'],
+        discard: ['discarded_foe', 'discarded_treachery'],
+      },
+    ])('with $deckCards in the deck leaves $deck in it', ({ deckCards, deck, discard }) => {
+      let game = aliceInHall;
+      for (const id of deckCards)
+        game = game.withCard(instanceId(id), plainTreachery, encounterDeck);
+      const { context, state } = game
+        .withCard(instanceId('discarded_foe'), foeCard, encounterDiscard)
+        .withCard(instanceId('discarded_treachery'), plainTreachery, encounterDiscard)
+        .start();
+
+      const { state: after } = execute(context, state, refill);
+
+      expect([...idsIn(after, encounterDeck)].sort()).toEqual(deck);
+      expect(idsIn(after, encounterDiscard)).toEqual(discard);
+    });
+  });
+
   it('leaves the deck in its order when the discard is empty', () => {
     const { context, state } = aliceInHall
       .withCard(instanceId('deck_card_a'), plainTreachery, encounterDeck)
