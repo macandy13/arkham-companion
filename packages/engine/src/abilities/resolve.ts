@@ -932,6 +932,13 @@ function eachId(
           : state.cards[resolveRefs(each.engagedWith, refs) as InstanceId];
       if (each.engagedWith !== undefined && engager?.zone.kind !== 'engaged') return [];
       const engagedId = engager?.zone.kind === 'engaged' ? engager.zone.investigatorId : undefined;
+      const controlled =
+        each.controlling === undefined
+          ? undefined
+          : state.cards[resolveRefs(each.controlling, refs) as InstanceId];
+      if (each.controlling !== undefined && controlled?.zone.kind !== 'playArea') return [];
+      const controllerId =
+        controlled?.zone.kind === 'playArea' ? controlled.zone.investigatorId : undefined;
       const { measuring } = each;
       return playerOrder(state)
         .filter(
@@ -945,6 +952,7 @@ function eachId(
             (each.holding === undefined ||
               inRange(heldTokens(inv, each.holding.token), each.holding, state.meta.playerCount)) &&
             (engagedId === undefined || inv.id === engagedId) &&
+            (controllerId === undefined || inv.id === controllerId) &&
             (measuring === undefined ||
               inRange(
                 investigatorMeasure(ctx, state, inv, measuring.stat),
