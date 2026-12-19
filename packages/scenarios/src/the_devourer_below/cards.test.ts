@@ -454,7 +454,7 @@ describe('The Devourer Below card abilities', () => {
   describe('The Arkham Woods, advancing', () => {
     const arkhamWoods = instanceId('the_arkham_woods');
     const elsewhere = instanceId('elsewhere');
-    /** Top down: a treachery, a Humanoid enemy and a Monster enemy; an empty discard. */
+    /** Top down: a treachery, a Humanoid enemy, a Monster enemy and a last treachery; an empty discard. */
     const table = () =>
       PlayTable.start(
         newGame()
@@ -473,7 +473,8 @@ describe('The Devourer Below card abilities', () => {
             instanceId('monster'),
             blankEnemy('monster', { traits: [monster] }),
             encounterDeck,
-          ),
+          )
+          .withCard(instanceId('last'), blankTreachery('last_treachery'), encounterDeck),
       );
 
     it('discards down to the first Monster and spawns it at the Main Path with 1 doom', () => {
@@ -483,6 +484,7 @@ describe('The Devourer Below card abilities', () => {
 
       expect(played.board.enemy(byName('monster'))).toMatchObject({ at: 'Main Path', doom: 1 });
       expect(played.board.namesIn(encounterDiscard)).toEqual(['cultist', 'treachery']);
+      expect(played.board.namesIn(encounterDeck)).toEqual(['last_treachery']);
       expect(played.board.agenda).toMatchObject({ name: 'The Ritual Begins' });
     });
   });
@@ -532,6 +534,28 @@ describe('The Devourer Below card abilities', () => {
         expect(played.board.namesIn(encounterDiscard)).toEqual(['treachery']);
       },
     );
+
+    it('spawns the only enemy left with 3 players, then shuffles the emptied deck back', () => {
+      let game = newGame()
+        .withLocation(mainPath, cardOf('01149'), { revealed: true })
+        .withLocation(ritualSite, cardOf('01156'), { revealed: true })
+        .withAct(intoTheDarkness, cardOf('01147'))
+        .withCard(instanceId('disrupting'), cardOf('01148'), { kind: 'actDeck' })
+        .withCard(instanceId('treachery'), blankTreachery('treachery'), encounterDeck)
+        .withCard(instanceId('only'), blankEnemy('only_enemy'), encounterDeck)
+        .withCard(instanceId('last'), blankTreachery('last_treachery'), encounterDeck);
+      for (const seat of seats) game = game.withInvestigator(seat, { locationId: mainPath });
+      const played = PlayTable.start(game);
+
+      played.play({ type: 'Advance', deck: 'act' });
+
+      expect(played.board.enemiesAt(ritualSite).map((enemy) => enemy.name)).toEqual(['only_enemy']);
+      expect(played.board.namesIn(encounterDiscard)).toEqual([]);
+      expect([...played.board.namesIn(encounterDeck)].sort()).toEqual([
+        'last_treachery',
+        'treachery',
+      ]);
+    });
   });
 
   describe('Disrupting the Ritual', () => {

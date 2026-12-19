@@ -2,6 +2,7 @@ import {
   whenEnemyDefeated,
   spawnEnemyAt,
   shuffleEncounterDiscard,
+  refillEncounterDeck,
   discardEncounterCardsUntil,
   forEachCard,
   eachInZone,
@@ -171,6 +172,7 @@ function enemiesToTheRitualSite(count: number): AbilityEffect[] {
       eachInZone(encounterDiscard, { typeCode: 'enemy', first: fixed(count) }),
       spawnEnemyAt(thatCard(), onlyCopy(codes.ritualSite)),
     ),
+    refillEncounterDeck(),
   ];
 }
 
@@ -205,6 +207,7 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
           spawnEnemyAt(thatCard(), onlyCopy(codes.mainPath)),
           placeDoomOn(thatCard(), 1),
         ),
+        refillEncounterDeck(),
       ),
     ],
   }),

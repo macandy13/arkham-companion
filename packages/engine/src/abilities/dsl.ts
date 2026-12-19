@@ -1581,6 +1581,14 @@ export function shuffleEncounterDiscard(): AbilityEffect {
 }
 
 /**
+ * The refill an effect that emptied the encounter deck owes once it is over (FAQ on Smite the
+ * Wicked): its last step, which shuffles the discard back only if the deck is empty.
+ */
+export function refillEncounterDeck(): AbilityEffect {
+  return { type: 'ShuffleEncounterDiscard', ifDeckEmpty: true };
+}
+
+/**
  * "Discard cards from the top of the encounter deck until 1 enemy is discarded": discards until
  * `count` cards that fit `match` are discarded (`DiscardEncounterCardsUntil`); the matches are then
  * the topmost ones of that kind in the discard, for `forEachCard(eachInZone(encounterDiscard, …))`.

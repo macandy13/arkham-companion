@@ -5,6 +5,7 @@ import type {
   DrawCard,
   DrawEncounterCards,
   DrawWeakness,
+  ShuffleEncounterDiscard,
   GainSurge,
   ResolveRevelation,
 } from './commands';
@@ -398,7 +399,11 @@ export function handleShuffleEncounterDeck(state: GameState): DeckShuffled[] {
  * which is then shuffled. Rules Reference, "Discard Piles": shuffling an empty
  * discard pile into a deck does not shuffle the deck, so that yields nothing.
  */
-export function handleShuffleEncounterDiscard(state: GameState): Event[] {
+export function handleShuffleEncounterDiscard(
+  state: GameState,
+  cmd: ShuffleEncounterDiscard,
+): Event[] {
+  if (cmd.ifDeckEmpty) return refillIfEmpty(state);
   return shuffleInto(state, cardsInZone(state, encounterDiscard), encounterDeck);
 }
 
