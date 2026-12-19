@@ -1,0 +1,33 @@
+{
+  "head": "4f42fcc5da6bcb5e973309b110654e07f5a26666",
+  "behaviours": [
+    {
+      "texts": [
+        "More",
+        "More ways to adjust {{card}}",
+        "Mark evaded by {{name}}",
+        "Mark evaded"
+      ],
+      "test": "game_screen.spec.ts › the Ghoul Priest's rarer corrections opened behind ⋮ More, Mark evaded by Roland Banks among them",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-897543764c4d7200c344-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-d8d78d2a90fc2651435f-0-end.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › the Ghoul Priest s ways to fight opened from i 8f16b s as an action without one or by card effect",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-Ghoul-Priest-s-ways-to-fight-opened-from-i-8f16b-s-as-an-action-without-one-or-by-card-effect.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-Ghoul-Priest-s-ways-to-fight-opened-from-i-8f16b-s-as-an-action-without-one-or-by-card-effect.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_the-Ghoul-Priest-s-ways-to-fight-opened-from-i-8f16b-s-as-an-action-without-one-or-by-card-effect.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_the-Ghoul-Priest-s-ways-to-fight-opened-from-i-8f16b-s-as-an-action-without-one-or-by-card-effect.png"
+      }
+    }
+  ]
+}
