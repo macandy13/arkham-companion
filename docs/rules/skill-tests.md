@@ -52,6 +52,9 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
    - and auto-fail fails the test.
 5. Modified skill = base skill plus icons, the token's modifier and active effects.
    Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: base values, the players' modifier and tokens › starts from the investigator skill and the printed difficulty`](../../packages/engine/src/skill_modifiers.test.ts#L100)
+   - "While attempting to evade Hunting Nightgaunt, double the negative modifier of each revealed chaos token": each negative token modifier of a test to evade it counts twice, a positive one once; fighting it changes nothing. The odds the dialog shows count it too.
+     Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: an enemy that doubles negative tokens while evaded › $name`](../../packages/engine/src/skill_modifiers.test.ts#L718)
+     Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Hunting Nightgaunt › counts $tokens twice when negative as alice (agility 3) evades it: $agility`](../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L97)
 6. Success if the skill is at or above the difficulty.
    Test: [`packages/engine/src/board_view.test.ts › a skill test outside any decision › takes alice's willpower 3 against 3 with $input to $skill, a $outcome by $margin`](../../packages/engine/src/board_view.test.ts#L338)
    - Auto-fail sets the skill to 0, and auto-success sets the difficulty to 0.

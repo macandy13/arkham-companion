@@ -670,3 +670,54 @@ describe('suggestions on skill test decisions', () => {
     ]);
   });
 });
+
+describe('skillTestSuggestion: an enemy that doubles negative tokens while evaded', () => {
+  const gaunt = instanceId('gaunt');
+  /** Like Hunting Nightgaunt: evade 1, each revealed token's negative modifier doubled while evading it. */
+  const gauntCard = blankEnemy('gaunt', { evade: 1, negativeTokensDoubledWhile: 'evade' });
+  /** Alice (agility 1) engaged with the gaunt in the study. */
+  const aliceWithGaunt = aliceInStudy.withCard(gaunt, gauntCard, engagedWith(alice));
+
+  it.each<{ name: string; test: SkillTestContext; tokens: ChaosToken[]; skill: number }>([
+    {
+      name: 'doubles the -1 evading the gaunt: agility 1 - 2 = 0',
+      test: {
+        investigatorId: alice,
+        skill: 'agility',
+        difficulty: 1,
+        action: 'evade',
+        subject: gaunt,
+      },
+      tokens: ['-1'],
+      skill: 0,
+    },
+    {
+      name: 'leaves the +1 as it is evading the gaunt: agility 1 + 1 = 2',
+      test: {
+        investigatorId: alice,
+        skill: 'agility',
+        difficulty: 1,
+        action: 'evade',
+        subject: gaunt,
+      },
+      tokens: ['+1'],
+      skill: 2,
+    },
+    {
+      name: 'counts the -1 once fighting the gaunt: combat 3 - 1 = 2',
+      test: {
+        investigatorId: alice,
+        skill: 'combat',
+        difficulty: 2,
+        action: 'fight',
+        subject: gaunt,
+      },
+      tokens: ['-1'],
+      skill: 2,
+    },
+  ])('$name', ({ test, tokens, skill }) => {
+    const { context, state } = aliceWithGaunt.start();
+
+    expect(skillTestSuggestion(context, state, test, { tokens }).skill).toBe(skill);
+  });
+});

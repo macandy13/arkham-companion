@@ -12,6 +12,7 @@ import {
   PlayTable,
   requireInvestigator,
   resolveValue,
+  suggestSkillTest,
   victoryDisplay,
   type CardStats,
 } from '@arkham/engine';
@@ -85,6 +86,34 @@ describe('The Midnight Masks card abilities', () => {
   const alice = investigatorId('alice');
   const rivertown = instanceId('rivertown');
   const graveyard = instanceId('graveyard');
+
+  describe('Hunting Nightgaunt', () => {
+    const nightgaunt = instanceId('hunting_nightgaunt');
+
+    it.each([
+      { tokens: ['-2' as const], agility: 0 },
+      { tokens: ['+1' as const], agility: 4 },
+    ])(
+      'counts $tokens twice when negative as alice (agility 3) evades it: $agility',
+      ({ tokens, agility }) => {
+        const table = PlayTable.start(
+          newGame()
+            .withLocation(rivertown, cardOf('01125'), { revealed: true })
+            .withInvestigator(alice, {
+              locationId: rivertown,
+              skills: { willpower: 3, intellect: 3, combat: 3, agility: 3 },
+            })
+            .withCard(nightgaunt, cardOf('01172'), engagedWith(alice))
+            .withTurnOf(alice),
+        );
+
+        table.evade(alice, nightgaunt, { result: 'open' });
+        const [evasion] = table.state.pending;
+
+        expect(suggestSkillTest(table.ctx, table.state, evasion!, { tokens })?.skill).toBe(agility);
+      },
+    );
+  });
 
   describe('Graveyard', () => {
     /** Alice in Rivertown, next to the revealed Graveyard. */

@@ -203,6 +203,12 @@ export interface CardStats {
    */
   extraTokenWhile?: TestedAction;
   /**
+   * Only on enemies: the basic action against it during which each revealed chaos token's negative
+   * modifier counts twice ("While attempting to evade Hunting Nightgaunt, double the negative
+   * modifier of each revealed chaos token"). `skillTestSuggestion` reads it.
+   */
+  negativeTokensDoubledWhile?: TestedAction;
+  /**
    * How the act advances, as its card states it (`ActAdvanceRule`). The act builders add the
    * ability or action that does it (`withAdvance`); the board shows it from here.
    */
