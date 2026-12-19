@@ -1197,6 +1197,8 @@ export const appTexts = {
     no: 'Nein',
     agendaHeld: 'Nicht vor dem Ende der Phase (eine Karte verhindert es)',
     attack: 'Angriff hinnehmen',
+    attackDiscarding: 'Zufällig ablegen, dann Angriff hinnehmen',
+    attackHandEmpty: 'Nichts zum Ablegen: stärkeren Angriff hinnehmen',
     takeWounds: 'Hinnehmen',
     doesNotProvoke: 'Provoziert keinen Angriff',
     attackCancelled: 'Der Angriff wird verhindert',

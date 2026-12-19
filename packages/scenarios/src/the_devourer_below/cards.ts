@@ -195,8 +195,7 @@ function enemiesToTheRitualSite(count: number): AbilityEffect[] {
  *
  * - Twisting Paths' moving-out test (setup connects the Main Path to each
  *   Woods location)
- * - Yithian Observer's attack ability (#1944), the madness weaknesses and
- *   Offer of Power's 2 cards
+ * - the madness weaknesses and Offer of Power's 2 cards
  */
 export const theDevourerBelowCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -525,6 +524,9 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     victory: 1,
     quantity: 2,
     keywords: [prey('Fewest cards in hand')],
+    // "Forced – When Yithian Observer attacks you: Discard 1 card at random from your hand. If
+    // you cannot, Yithian Observer deals +1 damage and +1 horror for this attack."
+    attackDiscard: { atRandom: 1, damage: 1, horror: 1 },
   }),
   build.treachery({
     code: '01178',
