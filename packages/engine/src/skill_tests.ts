@@ -1,5 +1,5 @@
 import { takeDamage } from './abilities';
-import { effectiveValue, modifiedValue, type CardValue } from './modifiers';
+import { attackDamageBonus, effectiveValue, modifiedValue, type CardValue } from './modifiers';
 import { cardStats, type EngineContext } from './cards';
 import { hasActiveAbilities } from './doom';
 import type { EndSkillTest, Evade, FailedAttack, Fight, Investigate, TestSkill } from './commands';
@@ -13,7 +13,7 @@ import { cardHasKeyword } from './card_keywords';
 import { requireCard } from './lookup';
 import { requireLocationInPlay } from './board';
 import { CommandRejected, requirePositiveAmount } from './rejection';
-import { isRestricted } from './restrictions';
+import { isEnemyRestricted, isRestricted } from './restrictions';
 import { withSuggestion } from './skill_modifiers';
 import type {
   AmountRange,
@@ -116,7 +116,8 @@ export function handleInvestigate(
 /**
  * `Fight`: a combat test against the fight value of an enemy at the
  * investigator's location (anywhere with `atAnyLocation`). A pass deals `damage` (1 for the basic
- * attack) unless the players confirm another amount; a fail deals it to the other investigator
+ * attack) and what cards add to it (`attackDamageBonus`) unless the players confirm another amount, and never more than 1 to an enemy that
+ * cannot take more than 1 damage from an attack; a fail deals it to the other investigator
  * the enemy is engaged with, if any (`FailedAttack`). Retaliate and elusive act after these
  * results, when the test ends (`keywordAbilities`).
  */
@@ -136,13 +137,15 @@ export function handleFight(ctx: EngineContext, state: GameState, cmd: Fight): D
     throw new CommandRejected({ code: 'aloofNotEngaged', cardId: enemy.id });
   const damage = cmd.damage ?? 1;
   requirePositiveAmount(damage);
+  const dealt = damage + attackDamageBonus(ctx, state, investigator, enemy);
+  const capped = isEnemyRestricted(ctx, state, enemy, 'moreThan1DamagePerAttack');
   return skillTest(ctx, state, {
     investigator,
     id: `fight:${investigator.id}:${enemy.id}`,
     prompt: 'decision.fight',
     subject: enemy.id,
     test: { ...testAgainst(ctx, state, 'combat', enemy, 'fight'), action: 'fight' },
-    passAmount: { default: damage, min: 1 },
+    passAmount: capped ? { default: 1, min: 1, max: 1 } : { default: dealt, min: 1 },
     outcomes: {
       // The damage is the players' answer, so it is written out: the DSL factories take numbers.
       onPass: [

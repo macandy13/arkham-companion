@@ -43,6 +43,22 @@ export function withoutEach<T>(items: readonly T[], out: readonly T[]): T[] {
 }
 
 /**
+ * The items of `items` that `pool` still holds, in their order, each copy in `pool` used once:
+ * the multiset intersection kept in the order of `items`, such as tokens pulled from the chaos bag
+ * that are still in it after a step took some out. The inverse view of `withoutEach`.
+ */
+export function keptWithin<T>(items: readonly T[], pool: readonly T[]): T[] {
+  const kept: T[] = [];
+  let left = [...pool];
+  for (const item of items) {
+    if (!left.includes(item)) continue;
+    kept.push(item);
+    left = withoutFirst(left, item);
+  }
+  return kept;
+}
+
+/**
  * Each item of `items` with the running total of `valueOf` up to and
  * including it, starting from `start`: the last item's `total` is the sum of
  * all of them. Copies the items; empty for an empty list.

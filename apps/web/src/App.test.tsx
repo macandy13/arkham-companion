@@ -63,19 +63,26 @@ describe('AppRoutes', () => {
   });
 
   it.each([
-    { path: '/', bar: [], up: false },
-    { path: '/settings', bar: ['Settings', 'For this device'], up: true },
-    { path: '/new', bar: ['New game', 'A campaign or one scenario'], up: true },
-    { path: '/new?mode=quick', bar: ['One scenario', 'One scenario, no campaign log'], up: true },
-  ])('names $path in the app bar', ({ path, bar, up }) => {
+    { path: '/', bar: [], heading: undefined, up: false },
+    { path: '/settings', bar: ['Settings', 'For this device'], heading: 'Settings', up: true },
+    { path: '/new', bar: ['New game', 'A campaign or one scenario'], heading: undefined, up: true },
+    {
+      path: '/new?mode=quick',
+      bar: ['One scenario', 'One scenario, no campaign log'],
+      heading: undefined,
+      up: true,
+    },
+  ])('names $path in the app bar', ({ path, bar, heading, up }) => {
     renderAt(path);
     const appBar = screen.getByRole('banner');
 
-    expect(
-      within(appBar)
-        .queryAllByRole('paragraph')
-        .map((line) => line.textContent),
-    ).toEqual(bar);
+    // The name comes first, as a heading or a line, then the line under it.
+    const lines = [
+      ...within(appBar).queryAllByRole('heading'),
+      ...within(appBar).queryAllByRole('paragraph'),
+    ];
+    expect(lines.map((line) => line.textContent)).toEqual(bar);
+    expect(within(appBar).queryByRole('heading', { level: 1 })?.textContent).toBe(heading);
     expect(within(appBar).queryByRole('link', { name: 'Back' }) !== null).toBe(up);
   });
 

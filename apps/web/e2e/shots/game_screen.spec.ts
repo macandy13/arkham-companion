@@ -13,6 +13,7 @@ import {
   rolandThreatenedExport,
   houseOpenedExport,
   investigationOpenExport,
+  labAssistantControlledExport,
   mythosDrawnExport,
   mythosDrawnStepsExport,
   pilesFilledExport,
@@ -31,6 +32,19 @@ test('the house map with Roland Banks in the Hallway', async ({ page }) => {
     .getByRole('figure', { name: 'House' })
     .getByRole('group', { name: 'Hallway' });
   await expect(hallway.getByRole('img', { name: 'Roland Banks' })).toBeVisible();
+});
+
+test('Roland Banks controlling a Laboratory Assistant, their hand size of 10 a counter on their card', async ({
+  page,
+}) => {
+  await resumeImportedGame(
+    page,
+    'Laboratory Assistant',
+    labAssistantControlledExport('Laboratory Assistant'),
+  );
+
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  await expect(roland.getByRole('img', { name: 'Hand size 10' })).toBeVisible();
 });
 
 test('the Attic’s connections ticked in the menu its line opens, the Parlor connected as a card connects them', async ({
@@ -386,6 +400,17 @@ test('the decision dialog asking for the result of an investigation, a token dra
   await expect(decision.getByRole('status')).toBeVisible();
 });
 
+test('the investigation decision lowered to reach the board, its title left in a strip along the bottom', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Investigating', investigationOpenExport('Investigating'));
+  const decision = page.getByRole('dialog', { name: 'Investigate Hallway' });
+
+  await decision.getByRole('button', { name: 'Lower to reach the board' }).click();
+
+  await expect(decision.getByRole('button', { name: 'Draw a token' })).toBeHidden();
+});
+
 test("the Ghoul Priest's details opened from its card on Roland Banks' turn, both Frozen in Fear raising the fight to 3 actions", async ({
   page,
 }) => {
@@ -637,6 +662,7 @@ test(
   async ({ page }) => {
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
     const bag = await openChaosBag(page);
+    await bag.getByRole('tab', { name: 'In the bag · 16' }).click();
 
     await bag.getByRole('button', { name: 'Add a token' }).click();
     await bag.getByRole('button', { name: 'Add a Bless token' }).click();
@@ -651,21 +677,29 @@ test(
   },
 );
 
+test('the chaos bag opened on Draw, a ? token to pull one', { tag: '@shot' }, async ({ page }) => {
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+  const bag = await openChaosBag(page);
+
+  await expect(bag.getByRole('tab', { name: 'Draw' })).toHaveAttribute('aria-selected', 'true');
+  await expect(bag.getByRole('button', { name: /^Pull a token/ })).toBeVisible();
+});
+
 test(
-  'three chaos tokens revealed from the bag outside a skill test, still in the bag',
+  'three chaos tokens pulled one by one outside a skill test, the newest largest',
   { tag: '@shot' },
   async ({ page }) => {
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
     const bag = await openChaosBag(page);
 
-    await bag.getByRole('tab', { name: 'Reveal tokens' }).click();
-    await bag.getByRole('button', { name: 'Reveal one token more' }).click();
-    await bag.getByRole('button', { name: 'Reveal one token more' }).click();
-    await bag.getByRole('button', { name: 'Reveal 3 tokens' }).click();
+    const next = bag.getByRole('button', { name: /^Pull a token/ });
+    await next.click();
+    await next.click();
+    await next.click();
 
-    const revealed = bag.getByRole('list', { name: 'Revealed tokens' });
-    await expect(revealed.getByRole('listitem')).toHaveCount(3);
-    await revealed.scrollIntoViewIfNeeded();
+    const pulled = bag.getByRole('list', { name: 'Pulled tokens' });
+    await expect(pulled.getByRole('listitem')).toHaveCount(3);
+    await pulled.scrollIntoViewIfNeeded();
   },
 );
 
@@ -675,6 +709,7 @@ test(
   async ({ page }) => {
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
     const bag = await openChaosBag(page);
+    await bag.getByRole('tab', { name: 'In the bag · 16' }).click();
 
     await bag.getByRole('button', { name: 'Add a token' }).click();
     await bag.getByRole('button', { name: 'Add a Cultist token' }).click();
@@ -693,6 +728,7 @@ test(
   async ({ page }) => {
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
     const bag = await openChaosBag(page);
+    await bag.getByRole('tab', { name: 'In the bag · 16' }).click();
 
     await bag.getByRole('button', { name: 'Add a token' }).click();
 
@@ -782,6 +818,7 @@ test('the chaos bag in the cardboard token set', async ({ page }) => {
   await page.getByRole('radio', { name: 'Cardboard' }).click();
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
   const bag = await openChaosBag(page);
+  await bag.getByRole('tab', { name: 'In the bag · 16' }).click();
   await bag.scrollIntoViewIfNeeded();
   await expect(page.locator('html')).toHaveAttribute('data-token-set', 'cardboard');
 });

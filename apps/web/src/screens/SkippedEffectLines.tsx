@@ -51,6 +51,8 @@ export function SkippedEffectLines({ skipped }: { skipped: readonly SkippedEffec
         );
       case 'ReadCodexEntry':
         return t('skipped.deferred.codex', { entry: command.entry });
+      case 'TakeRandomBasicWeakness':
+        return t('skipped.deferred.randomWeakness', { trait: command.trait });
       case 'SearchDeck':
         return t(
           command.play === true

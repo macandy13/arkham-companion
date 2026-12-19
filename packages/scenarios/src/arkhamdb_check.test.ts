@@ -12,6 +12,10 @@ import {
   RETURN_TO_THE_MIDNIGHT_MASKS_CODES,
   returnToTheMidnightMasksCardDefs,
 } from './return_to_the_midnight_masks/cards';
+import {
+  RETURN_TO_THE_DEVOURER_BELOW_CODES,
+  returnToTheDevourerBelowCardDefs,
+} from './return_to_the_devourer_below/cards';
 import { smokeAndMirrorsCardDefs } from './smoke_and_mirrors/cards';
 import { spreadingFlamesCardDefs } from './spreading_flames/cards';
 import { theDevourerBelowCardDefs } from './the_devourer_below/cards';
@@ -26,6 +30,8 @@ import { MIDNIGHT_MASKS_CODES, theMidnightMasksCardDefs } from './the_midnight_m
 /** The printed values both sources have, in one shape so a mismatch shows as a plain diff. */
 interface PrintedStats {
   name: string;
+  /** A location's unrevealed side's name, where it differs ("Hole in the Wall"). */
+  unrevealedName?: string;
   typeCode: string;
   traits: string[];
   encounterCode?: string;
@@ -83,6 +89,7 @@ function printedValue({ fixed, perInvestigator }: ScaledValue): string {
 function enteredStats(stats: CardStats): PrintedStats {
   return {
     name: stats.name,
+    unrevealedName: stats.unrevealedName,
     typeCode: stats.typeCode,
     traits: [...stats.traits].sort(),
     encounterCode: stats.encounterCode,
@@ -115,6 +122,8 @@ function arkhamDbStats(def: CardDef): PrintedStats {
   const enemy = def.typeCode === 'enemy';
   return {
     name: def.name,
+    // An agenda's or act's back has a name of its own, which no hand-entered card keeps.
+    unrevealedName: def.typeCode === 'location' ? def.backName : undefined,
     typeCode: def.typeCode,
     traits: [...def.traits].sort(),
     encounterCode: def.encounterCode,
@@ -160,11 +169,13 @@ function cachedPack(pack: CheckedPack): readonly CardDef[] {
 
 /**
  * Cards ArkhamDB doesn't list as cards of their own: The Masked Hunter and Narôgath are the reverse
- * sides of the two agenda 1 versions (01121a, 50026a), which the pack data only links to.
+ * sides of the two agenda 1 versions (01121a, 50026a), and the Vault of Earthly Demise that of
+ * Return to the Devourer Below's scenario card (50032a), which the pack data only links to.
  */
 const reverseSides: readonly string[] = [
   MIDNIGHT_MASKS_CODES.theMaskedHunter,
   RETURN_TO_THE_MIDNIGHT_MASKS_CODES.narogath,
+  RETURN_TO_THE_DEVOURER_BELOW_CODES.vaultOfEarthlyDemise,
 ];
 
 /** Each hand-entered card with a label for the test name. */
@@ -187,7 +198,11 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
   {
     campaign: 'Return to the Night of the Zealot',
     pack: 'rtnotz',
-    cards: [...returnToTheGatheringCardDefs, ...returnToTheMidnightMasksCardDefs],
+    cards: [
+      ...returnToTheGatheringCardDefs,
+      ...returnToTheMidnightMasksCardDefs,
+      ...returnToTheDevourerBelowCardDefs,
+    ],
   },
   {
     campaign: 'Brethren of Ash',

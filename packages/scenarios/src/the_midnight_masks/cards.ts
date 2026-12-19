@@ -36,6 +36,7 @@ import {
   onlyCopy,
   placeDoomOn,
   placeDoomOnSelf,
+  whenEntersPlay,
   resolutionId,
   searchAndDraw,
   searchDeck,
@@ -61,7 +62,7 @@ import {
   parleyAction,
 } from '@arkham/engine';
 import { decisionTextKey, prey, setBuilders, spawn } from '../card_builders';
-import { theGatheringCards } from '../the_gathering/cards';
+import { GATHERING_CODES, theGatheringCards } from '../the_gathering/cards';
 
 /**
  * ArkhamDB encounter set codes of The Midnight Masks (Core Set, 2016): the
@@ -139,8 +140,7 @@ const cultist = ['Humanoid', 'Cultist'];
  * rule for yet are left out, so the players resolve them from the card:
  *
  * - agenda 1 turning into The Masked Hunter
- * - Your House's hold on the Ghoul Priest and Easttown's cost reduction
- * - Acolyte's doom as it enters play during the game (setup places it)
+ * - Easttown's cost reduction
  * - Hunting Nightgaunt's constant ability
  * - the players' pick among several Cultist enemies for Mysterious Chanting's
  *   search: the engine draws the first match (#346)
@@ -196,6 +196,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     shroud: 2,
     cluesPerInvestigator: 1,
     traits: arkham,
+    spawnsHere: { code: GATHERING_CODES.ghoulPriest },
     actions: [{ effects: [drawCards(1), gainResources(1)], limit: { per: 'turn' } }],
   }),
   build.location({
@@ -473,6 +474,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     horror: 0,
     quantity: 3,
     keywords: [spawn('Any empty location')],
+    abilities: [whenEntersPlay(placeDoomOnSelf(1))],
   }),
   build.enemy({
     code: '01170',

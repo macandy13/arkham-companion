@@ -1,7 +1,7 @@
 import { assertNever, unique } from '@arkham/util';
 import { cardStats, type EngineContext } from '../cards';
-import { cardsWithActiveAbilities } from '../doom';
-import type { Event, SkillTestResolved } from '../events';
+import { cardsWithActiveAbilities, isInPlay } from '../doom';
+import type { CardMoved, Event, SkillTestResolved } from '../events';
 import type { InstanceId, InvestigatorId } from '../ids';
 import { findInvestigator } from '../investigators';
 import { cardsInZone, cardsWhoseLocationIs, currentCardIds, locationOfCard } from '../lookup';
@@ -36,6 +36,8 @@ interface Occurrence {
   investigatorId?: InvestigatorId;
   locationId?: InstanceId;
   margin?: number;
+  /** The card the effect calls "that enemy" (`thatCard`) when it isn't the subject. */
+  thatCardId?: InstanceId;
   /** The `self` listeners when more than the subject: a tested card and its attachments. */
   self?: readonly InstanceId[];
 }
@@ -46,9 +48,10 @@ function openFor(
   occurrence: Occurrence,
   ...scopes: ListenerScope[]
 ): OpenedWindow[] {
-  const { window, subjectId, investigatorId, locationId, margin } = occurrence;
+  const { window, subjectId, investigatorId, locationId, margin, thatCardId } = occurrence;
   const named = {
     ...(subjectId && { subjectId }),
+    ...(thatCardId && { thatCardId }),
     ...(investigatorId && { investigatorId }),
     ...(locationId && { locationId }),
     ...(margin === undefined ? {} : { margin }),
@@ -84,6 +87,23 @@ function listeners(state: GameState, occurrence: Occurrence, scope: ListenerScop
     default:
       return assertNever(scope);
   }
+}
+
+/**
+ * The `enteredPlay` window of a card `moved` from out of play into play, for it and the cards
+ * attached to it, which come into play with it, naming the investigator who put it there
+ * (`CardMoved.by`, the drawer of a spawning enemy); nothing for any other move.
+ */
+function enteredPlay(state: GameState, moved: CardMoved): OpenedWindow[] {
+  const card = state.cards[moved.cardId];
+  if (card === undefined || !isInPlay(state, card)) return [];
+  if (isInPlay(state, { ...card, zone: moved.from })) return [];
+  const self = [card.id, ...cardsInZone(state, { kind: 'attachedTo', hostId: card.id })];
+  return openFor(
+    state,
+    { window: { on: 'enteredPlay' }, subjectId: card.id, investigatorId: moved.by, self },
+    'self',
+  );
 }
 
 /**
@@ -199,24 +219,37 @@ export function windowsOpenedBy(
     case 'ActAdvanced':
       return openFor(state, { window: { on: 'advanced' }, subjectId: event.cardId }, 'self');
     case 'CardMoved':
-      return event.to.kind === 'victoryDisplay' || isBeneathAct(state, event.to)
-        ? addedToVictoryDisplay(state, event.cardId)
-        : [];
+      if (event.to.kind === 'victoryDisplay' || isBeneathAct(state, event.to))
+        return addedToVictoryDisplay(state, event.cardId);
+      return enteredPlay(state, event);
     case 'TokensChanged': {
       // Investigators have no abilities of their own; a card counts the tokens placed on it.
       if (event.delta <= 0 || !('cardId' in event)) return [];
       const window = { on: 'tokensPlaced', token: event.token } as const;
       return openFor(state, { window, subjectId: event.cardId }, 'self');
     }
+    case 'EnemySpawnBlocked': {
+      const { enemyId, locationId, investigatorId } = event;
+      const blocked = {
+        window: { on: 'spawnBlocked' },
+        subjectId: locationId,
+        locationId,
+        thatCardId: enemyId,
+        ...(investigatorId && { investigatorId }),
+      } as const;
+      return openFor(state, blocked, 'inPlay');
+    }
     case 'EnemyDefeated': {
       const { enemyId, locationId } = event;
-      // The enemy's own ability before the objectives: a fixed stand-in, as the rules let the
-      // lead order simultaneous forced effects (M1V).
+      // The enemy's own ability, then those of the cards where it was defeated (Billy Cooper),
+      // before the objectives: a fixed stand-in, as the rules let the lead order simultaneous
+      // forced effects (M1V).
       return [
         ...openFor(
           state,
           { window: { on: 'defeated' }, subjectId: enemyId, locationId },
           'self',
+          'here',
           'currentActOrAgenda',
         ),
         ...(event.to.kind === 'victoryDisplay' ? addedToVictoryDisplay(state, enemyId) : []),

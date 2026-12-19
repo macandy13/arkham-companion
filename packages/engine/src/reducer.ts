@@ -83,7 +83,11 @@ function applyInvestigatorLeft(
 
 function defeatOf(event: InvestigatorDefeated): Defeat {
   if (event.cause !== 'cardEffect') return { cause: event.cause };
-  return { cause: 'cardEffect', ...(event.trauma === undefined ? {} : { trauma: event.trauma }) };
+  return {
+    cause: 'cardEffect',
+    ...(event.trauma === undefined ? {} : { trauma: event.trauma }),
+    ...(event.killed === undefined ? {} : { killed: event.killed }),
+  };
 }
 
 function endTurn(state: GameState, investigatorId: Investigator['id']): GameState {
@@ -203,6 +207,7 @@ export function apply(state: GameState, event: Event): GameState {
     case 'ScenarioEnded':
       return applyScenarioEnded(state, event);
     case 'EncounterCardDrawn':
+    case 'EnemySpawnBlocked':
     case 'RevelationResolved':
     case 'AbilityEffectSkipped':
     case 'CommandDeferred':
@@ -307,6 +312,13 @@ export function apply(state: GameState, event: Event): GameState {
       return applyInvestigator(state, event, (inv) =>
         withSkillBoost(inv, event.skill, event.delta),
       );
+    case 'HandSizeChanged':
+      return applyInvestigator(state, event, (inv) => {
+        const change = (inv.handSizeChange ?? 0) + event.delta;
+        return change === 0
+          ? withoutKey(inv, 'handSizeChange')
+          : { ...inv, handSizeChange: change };
+      });
     case 'ActionsReset':
       return applyInvestigator(state, event, (inv) => ({
         ...inv,

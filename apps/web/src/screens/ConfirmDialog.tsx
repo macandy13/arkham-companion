@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { ModalDialog } from './ModalDialog';
 
 interface ConfirmDialogProps {
+  /** What the question belongs to, over its title: "Your games", "Game log", "Act". */
+  readonly kicker: string;
   readonly title: string;
   readonly children: ReactNode;
   /** Label of the confirming (destructive) button. */
@@ -15,8 +17,11 @@ interface ConfirmDialogProps {
  * Modal confirmation built on the native `<dialog>`, which brings focus trapping and Escape
  * handling for free (and is not `window.confirm`, which is unstyled and blocks the page). The
  * confirm button submits the dialog's form, which marks it as the dialog's primary (base.css).
+ * A question about no card on the table (MI.5): the guide's frame with a kicker over its title,
+ * centred on every screen, never a phone's bottom sheet like a card dialog.
  */
 export function ConfirmDialog({
+  kicker,
   title,
   children,
   confirmLabel,
@@ -27,7 +32,10 @@ export function ConfirmDialog({
 
   return (
     <ModalDialog role="alertdialog" aria-labelledby="confirm-title" onCancel={onCancel}>
-      <h2 id="confirm-title">{title}</h2>
+      <hgroup>
+        <p>{kicker}</p>
+        <h2 id="confirm-title">{title}</h2>
+      </hgroup>
       <form
         onSubmit={(event) => {
           event.preventDefault();

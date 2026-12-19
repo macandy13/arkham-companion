@@ -88,6 +88,7 @@ export function GameLogDialog({
       </ol>
       {onGoBack && goingBack && (
         <ConfirmDialog
+          kicker={t('terms.gameLog')}
           title={t('log.goBackTitle')}
           confirmLabel={t('log.goBack')}
           onConfirm={() => {
@@ -103,7 +104,10 @@ export function GameLogDialog({
   );
 }
 
-/** One round and phase of the log: its heading, then its steps in the order played. */
+/**
+ * One round and phase of the log: its heading, then its steps in the order played. The first
+ * step's time and way back sit on the heading's line, so a step that only has those takes no row.
+ */
 function Section({
   section,
   onGoBack,
@@ -114,34 +118,45 @@ function Section({
   const { t } = useTranslation();
   const headingId = useId();
   const phase = t(`games.phases.${section.phase}`);
+  const [first] = section.steps;
   return (
     <li aria-labelledby={headingId}>
-      <h3 id={headingId}>
-        {section.phase === 'setup' ? phase : t('log.section', { round: section.round, phase })}
-      </h3>
+      <header>
+        <h3 id={headingId}>
+          {section.phase === 'setup' ? phase : t('log.section', { round: section.round, phase })}
+        </h3>
+        {first && <StepWhen step={first} onGoBack={onGoBack} />}
+      </header>
       <ol>
         {section.steps.map((step) => (
-          <Step key={step.id} step={step} onGoBack={onGoBack} />
+          <Step key={step.id} step={step} onGoBack={onGoBack} whenShown={step !== first} />
         ))}
       </ol>
     </li>
   );
 }
 
-/** One step: whose turn it was and when, then its lines, and the way back to it unless it is the newest. */
-function Step({ step, onGoBack }: { step: LogStep; onGoBack?: (step: LogStep) => void }) {
-  const { t, i18n } = useTranslation();
-  const time = step.timestamp === undefined ? undefined : new Date(step.timestamp);
+/**
+ * One step: whose turn it was, when, and the way back to it unless it is the newest, all on one
+ * line above its lines, so going back takes no row of its own. The first step of a section leaves
+ * its time and way back to the section's heading (`whenShown` false).
+ */
+function Step({
+  step,
+  onGoBack,
+  whenShown,
+}: {
+  step: LogStep;
+  onGoBack?: (step: LogStep) => void;
+  whenShown: boolean;
+}) {
+  const hasWhen = whenShown && (step.timestamp !== undefined || canGoBack(step, onGoBack));
   return (
     <li>
-      {(step.actor !== undefined || time !== undefined) && (
+      {(step.actor !== undefined || hasWhen) && (
         <p>
           {step.actor}
-          {time && (
-            <time dateTime={time.toISOString()}>
-              {time.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })}
-            </time>
-          )}
+          {whenShown && <StepWhen step={step} onGoBack={onGoBack} />}
         </p>
       )}
       <ul>
@@ -151,11 +166,34 @@ function Step({ step, onGoBack }: { step: LogStep; onGoBack?: (step: LogStep) =>
           </li>
         ))}
       </ul>
-      {onGoBack && step.later > 0 && (
+    </li>
+  );
+}
+
+/** Whether a step offers the way back to it: not the newest, and the screen can go back now. */
+function canGoBack(
+  step: LogStep,
+  onGoBack?: (step: LogStep) => void,
+): onGoBack is (step: LogStep) => void {
+  return onGoBack !== undefined && step.later > 0;
+}
+
+/** When a step was stored and the way back to it, on its own line or on its section's heading. */
+function StepWhen({ step, onGoBack }: { step: LogStep; onGoBack?: (step: LogStep) => void }) {
+  const { t, i18n } = useTranslation();
+  const time = step.timestamp === undefined ? undefined : new Date(step.timestamp);
+  return (
+    <>
+      {time && (
+        <time dateTime={time.toISOString()}>
+          {time.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })}
+        </time>
+      )}
+      {canGoBack(step, onGoBack) && (
         <button type="button" onClick={() => onGoBack(step)}>
           {t('log.goBack')}
         </button>
       )}
-    </li>
+    </>
   );
 }

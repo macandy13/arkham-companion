@@ -23,6 +23,7 @@ import {
   discardEachEnemyAt,
   discardSelf,
   eachEnemy,
+  eachInvestigator,
   forEachEnemy,
   duringAct,
   encounterSetCode,
@@ -41,12 +42,14 @@ import {
   putMapIntoPlay,
   resolutionId,
   revealLocation,
+  self,
   skillTest,
   forEachPoint,
   spawnEnemyAt,
   takeControl,
   takeDamage,
   takeHorror,
+  thereAre,
   trait,
   whenAdvanced,
   whenEnemyDefeated,
@@ -126,6 +129,8 @@ const whatsGoingOn = decisionTextKey(WHATS_GOING_ON_DECISION);
 const burnTheHouse = decisionTextKey(BURN_THE_HOUSE_DECISION);
 const cryptChill = decisionTextKey(CRYPT_CHILL_DECISION);
 const ghoulTraits = ['Humanoid', 'Monster', 'Ghoul'];
+/** "While you control Lita Chantler": she is in an investigator's play area. */
+const whileControlled = thereAre(eachInvestigator({ controlling: self() }), { min: 1 });
 
 /** One card step on the layout grid, which is finer than a card. */
 const oneCard = GRID_CELLS_PER_CARD;
@@ -372,6 +377,20 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     // play only there (act 2), and a controlled card in a play area offers no actions, so the
     // action can sit on her own card.
     actions: [parleyAction({ effects: [skillTest('intellect', 4, { onPass: [takeControl()] })] })],
+    // "While you control Lita Chantler, she gains: Each investigator at your location gets +1
+    // [combat]. [reaction] When an investigator at your location successfully attacks a [[Monster]]
+    // enemy: That investigator deals +1 damage." The reaction is offered as the pass's damage,
+    // which the players lower if they don't use it.
+    modifiers: [
+      { value: 'combat', of: 'investigatorsHere', by: 1, while: whileControlled },
+      {
+        value: 'attackDamage',
+        of: 'investigatorsHere',
+        against: { trait: trait('Monster') },
+        by: 1,
+        while: whileControlled,
+      },
+    ],
     ...picturesOf(codes.litaChantler, 'front'),
   },
   build.enemy({

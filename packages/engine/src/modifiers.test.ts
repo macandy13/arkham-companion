@@ -7,6 +7,8 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  correctHandSize,
+  eachInvestigator,
   effectiveValue,
   encounterDiscard,
   engagedWith,
@@ -27,13 +29,15 @@ import {
   playAreaOf,
   self,
   statOf,
+  thereAre,
   tokensOn,
+  trait,
   you,
 } from './index';
 import { dealDamageTo } from './abilities/dsl';
 import { requireInvestigator } from './investigators';
 import { requireCard } from './lookup';
-import { investigatorOf, stateAfter } from '../test/utils';
+import { investigatorOf, rejectionFrom, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const study = instanceId('study');
@@ -559,6 +563,27 @@ describe('modifier amounts per investigator and for each point of a quantity', (
     },
   );
 
+  it('gives the ghoul +1 health per investigator for each of the 2 resources on the vault: 1 + 2 × 2', () => {
+    const { context, state } = ghoulInStudy
+      .withCard(
+        idol,
+        blankTreachery('vault', {
+          modifiers: [
+            {
+              value: 'health',
+              of: 'host',
+              by: { per: tokensOn(self(), 'resource'), by: perInvestigator(1) },
+            },
+          ],
+        }),
+        attachedTo(ghoul),
+        { tokens: { resource: 2 } },
+      )
+      .start();
+
+    expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'health')).toBe(5);
+  });
+
   it('gives alice -1 willpower for each clue she has, read by the treachery in her threat area', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'), { revealed: true })
@@ -696,6 +721,69 @@ describe('a hand size modifier', () => {
     expect(board.investigator(bob).handSize).toBeUndefined();
   });
 
+  it.each([
+    {
+      corrections: [2],
+      handSize: 12,
+      with: 'a lab assistant and +2 for a card the app doesn’t know',
+    },
+    { corrections: [2, -2], handSize: 10, with: 'a lab assistant and a +2 taken back' },
+    { corrections: [-12], handSize: 0, with: 'a lab assistant and -12' },
+  ])('shows alice’s hand size as $handSize with $with', ({ corrections, handSize }) => {
+    const assistant = instanceId('assistant');
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .withCard(
+        assistant,
+        blankAsset('lab_assistant', {
+          modifiers: [{ value: 'handSize', of: 'controller', by: 2 }],
+        }),
+        playAreaOf(alice),
+      )
+      .start();
+
+    const corrected = corrections.reduce(
+      (current, delta) =>
+        stateAfter(context, current, {
+          type: 'ManualAdjust',
+          adjustment: correctHandSize(alice, delta),
+        }),
+      state,
+    );
+
+    expect(boardView(context, corrected).investigator(alice).handSize).toBe(handSize);
+  });
+
+  it('forgets alice’s own hand size change once it is back at 0', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .start();
+    const correct = (delta: number): Command => ({
+      type: 'ManualAdjust',
+      adjustment: correctHandSize(alice, delta),
+    });
+
+    const after = stateAfter(context, stateAfter(context, state, correct(2)), correct(-2));
+
+    expect(investigatorOf(after, alice).handSizeChange).toBeUndefined();
+  });
+
+  it.each([0, 0.5])('rejects a hand size change of %s', (delta) => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'ManualAdjust',
+        adjustment: correctHandSize(alice, delta),
+      }),
+    ).toEqual({ code: 'invalidModifierAmount', amount: delta });
+  });
+
   it('leaves alice’s hand size out while nothing changes the printed 8', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'), { revealed: true })
@@ -704,4 +792,137 @@ describe('a hand size modifier', () => {
 
     expect(boardView(context, state).investigator(alice).handSize).toBeUndefined();
   });
+});
+
+describe('a modifier that holds only while its condition does', () => {
+  /**
+   * Like Screeching Byakhee: +1 fight while engaged with an investigator with remaining sanity 4 or
+   * fewer.
+   */
+  const byakhee = blankEnemy('byakhee', {
+    fight: 3,
+    modifiers: [
+      {
+        value: 'fight',
+        of: 'self',
+        by: 1,
+        while: thereAre(
+          eachInvestigator({ engagedWith: self(), measuring: { stat: 'remainingSanity', max: 4 } }),
+          { min: 1 },
+        ),
+      },
+    ],
+  });
+
+  const byakheeId = instanceId('byakhee');
+  /** Like Dreams of R'lyeh in a threat area: "You get -1 sanity." */
+  const nightmare = blankTreachery('nightmare', {
+    modifiers: [{ value: 'sanity', of: 'threatArea', by: -1 }],
+  });
+
+  it.each([
+    {
+      name: 'engaged with alice, 1 horror: 5 sanity left',
+      horror: 1,
+      nightmare: false,
+      zone: engagedWith(alice),
+      fight: 3,
+    },
+    {
+      name: 'engaged with alice, 2 horror: 4 sanity left',
+      horror: 2,
+      nightmare: false,
+      zone: engagedWith(alice),
+      fight: 4,
+    },
+    {
+      name: 'engaged with alice, 1 horror and -1 sanity from a nightmare: 4 sanity left',
+      horror: 1,
+      nightmare: true,
+      zone: engagedWith(alice),
+      fight: 4,
+    },
+    {
+      name: 'unengaged in the hall, alice with 2 horror: 4 sanity left',
+      horror: 2,
+      nightmare: false,
+      zone: atLocation(hall),
+      fight: 3,
+    },
+  ])('has fight $fight $name (sanity 6)', ({ horror, nightmare: dreaming, zone, fight }) => {
+    let game = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: study, sanity: 6, tokens: { horror } })
+      .withCard(byakheeId, byakhee, zone);
+    if (dreaming) game = game.withCard(instanceId('nightmare'), nightmare, threatAreaOf(alice));
+    const { context, state } = game.start();
+
+    expect(effectiveValue(context, state, requireCard(state.cards, byakheeId), 'fight')).toBe(
+      fight,
+    );
+  });
+});
+
+describe('an ally that adds damage to attacks on Monsters while someone controls it', () => {
+  const bob = investigatorId('bob');
+  const ally = instanceId('ally');
+  const enemy = instanceId('enemy');
+  /** Like Lita Chantler: investigators at her controller's location deal +1 damage to Monsters. */
+  const monsterHunter = blankAsset('monster_hunter', {
+    modifiers: [
+      {
+        value: 'attackDamage',
+        of: 'investigatorsHere',
+        against: { trait: trait('Monster') },
+        by: 1,
+        while: thereAre(eachInvestigator({ controlling: self() }), { min: 1 }),
+      },
+    ],
+  });
+  const monster = blankEnemy('monster', { traits: [trait('Monster')] });
+  const cultist = blankEnemy('cultist');
+
+  it.each([
+    {
+      name: 'a Monster, the ally in alice’s play area',
+      card: monster,
+      zone: playAreaOf(alice),
+      damage: 2,
+    },
+    {
+      name: 'a cultist, the ally in alice’s play area',
+      card: cultist,
+      zone: playAreaOf(alice),
+      damage: 1,
+    },
+    {
+      name: 'a Monster, the ally at the study, controlled by nobody',
+      card: monster,
+      zone: atLocation(study),
+      damage: 1,
+    },
+  ])(
+    'offers bob in the study $damage damage for a successful attack on $name',
+    ({ card, zone, damage }) => {
+      const { context, state } = newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withInvestigator(bob, { locationId: study })
+        .withCard(ally, monsterHunter, zone)
+        .withCard(enemy, card, engagedWith(bob))
+        .start();
+
+      const asked = stateAfter(context, state, {
+        type: 'Fight',
+        investigatorId: bob,
+        enemyId: enemy,
+      });
+
+      expect(asked.pending[0]?.options.find(({ id }) => id === 'pass')?.amount).toEqual({
+        default: damage,
+        min: 1,
+      });
+    },
+  );
 });

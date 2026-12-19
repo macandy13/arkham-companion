@@ -1919,7 +1919,7 @@ describe('MapBoard', () => {
       const moves = within(details('hallway')).getByRole('region', { name: 'Actions' });
       const move = within(moves).getByRole('button', { name: 'Move here · 1 action' });
       fireEvent.click(within(moves).getByRole('button', { name: 'Ways to move here' }));
-      const ways = within(moves).getByRole('list', { name: 'Ways to move here' });
+      const ways = within(details('hallway')).getByRole('list', { name: 'Ways to move here' });
 
       expect(move.dataset['cost']).toBe('action');
       expect(
@@ -1945,7 +1945,7 @@ describe('MapBoard', () => {
       const moves = within(details('hallway')).getByRole('region', { name: 'Actions' });
       const move = within(moves).getByRole('button', { name: 'Move here · 2 actions' });
       fireEvent.click(within(moves).getByRole('button', { name: 'Ways to move here' }));
-      const ways = within(moves).getByRole('list', { name: 'Ways to move here' });
+      const ways = within(details('hallway')).getByRole('list', { name: 'Ways to move here' });
 
       expect(move.dataset['actions']).toBe('2');
       expect(

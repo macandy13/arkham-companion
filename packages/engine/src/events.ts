@@ -77,6 +77,7 @@ export type Event =
   | CurrentCardChanged
   | ScenarioEnded
   | EncounterCardDrawn
+  | EnemySpawnBlocked
   | SurgeGained
   | RevelationResolved
   | CardActionUsed
@@ -101,6 +102,7 @@ export type Event =
   | ModifierAdded
   | ActionsSpent
   | SkillBoostChanged
+  | HandSizeChanged
   | ActionsReset
   | TurnEnded
   | StepsQueued
@@ -167,6 +169,12 @@ export interface CardMoved {
   to: Zone;
   /** Position in the destination zone (0 = top). Omitted = bottom/end. */
   index?: number;
+  /**
+   * The investigator who put it into play, when one did: the drawer of an enemy that spawns from
+   * their encounter draw ("after you spawn …", Disciple of the Devourer). The `enteredPlay` window
+   * names them.
+   */
+  by?: InvestigatorId;
 }
 
 /** A token was added to the chaos bag or one copy removed from it. Produced by `ChangeChaosBag`. */
@@ -328,6 +336,11 @@ export type Defeat =
       readonly cause: 'cardEffect';
       /** The 1 trauma the card names; absent when it names none. */
       readonly trauma?: TraumaKind;
+      /**
+       * "… is killed" (Umôrdhoth's Hunger): the investigator is out of the campaign, which the
+       * resolution writes to the log (`MarkKilled`) in place of defeat trauma.
+       */
+      readonly killed?: true;
     };
 
 /** Why an investigator was defeated. */
@@ -491,6 +504,20 @@ export interface EncounterCardDrawn {
    * (`revelationDecision`) rather than resolving as it is turned face up.
    */
   asksRevelation?: true;
+}
+
+/**
+ * The enemy `enemyId` was to spawn at `locationId`, a set-aside location its spawn instruction
+ * names, so it is discarded instead (Rules Reference, "Spawn"). Only a record for the
+ * `spawnBlocked` window ("When an enemy attempts to spawn at a location that is not in play", the
+ * Study of Return to the Gathering) and the log; the reducer ignores it. Produced by `SpawnEnemy`
+ * and encounter draws (`spawnEvents`) right before the enemy's discard, naming the drawer, if any.
+ */
+export interface EnemySpawnBlocked {
+  type: 'EnemySpawnBlocked';
+  enemyId: InstanceId;
+  locationId: InstanceId;
+  investigatorId?: InvestigatorId;
 }
 
 /**
@@ -774,6 +801,16 @@ export interface ActionsSpent {
   investigatorId: InvestigatorId;
   amount: number;
   for: ActionPaidFor;
+}
+
+/**
+ * An investigator's hand size changed by `delta` (`Investigator.handSizeChange`). Produced by a
+ * `ManualAdjust` of kind `handSize`.
+ */
+export interface HandSizeChanged {
+  type: 'HandSizeChanged';
+  investigatorId: InvestigatorId;
+  delta: number;
 }
 
 /**

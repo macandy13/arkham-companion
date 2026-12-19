@@ -3,6 +3,7 @@ import {
   direct,
   eachInZone,
   encounterDeck,
+  encounterDiscard,
   ifThereAre,
   move,
   outOfGame,
@@ -39,6 +40,7 @@ import {
   nextAgendaBecomesActAndAgenda,
   afterTest,
   afterSucceedingHere,
+  afterEnemyDefeatedHere,
   atLocation,
   attachedTo,
   blankAct,
@@ -53,6 +55,7 @@ import {
   decisionId,
   describeDecision,
   defeatEachInvestigator,
+  killInvestigator,
   discardEachEnemyAt,
   discardSelf,
   disengageFromEachEnemy,
@@ -79,7 +82,12 @@ import {
   MAX_TRIGGERED_COMMANDS,
   moveEachInvestigatorTo,
   moveEnemyTowards,
+  attachTo,
+  farthestEnemy,
+  host,
+  nearestToIt,
   newGame,
+  PlayTable,
   setAside,
   shuffleEncounterDiscard,
   leadDrawsDiscardingUntil,
@@ -119,6 +127,9 @@ import {
   whenVictoryDisplayHolds,
   whenTokensOnSelf,
   whenRevealed,
+  whenEntersPlay,
+  forEachCard,
+  placeResourcesOnSelf,
   whenTurnBegins,
   you,
   youMustEither,
@@ -2347,6 +2358,31 @@ describe('objectives on each investigator being at a location', () => {
   });
 });
 
+describe('a card effect that kills investigators', () => {
+  const bob = investigatorId('bob');
+  /** "When this agenda advances, each investigator is killed." */
+  const killingAgenda = blankAgenda('killing_agenda', fixed(3), {
+    abilities: [whenAdvanced(killInvestigator(eachInvestigator()))],
+  });
+
+  it('defeats alice and bob, each defeat marked as a kill', () => {
+    const { context, state: started } = newGame()
+      .withAgenda(agenda1, killingAgenda)
+      .withAgenda(agenda2, secondAgendaCard)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: hall })
+      .start();
+
+    const { state } = execute(context, started, { type: 'Advance', deck: 'agenda' });
+
+    expect(state.investigators.map(({ status, defeat }) => ({ status, defeat }))).toEqual([
+      { status: 'defeated', defeat: { cause: 'cardEffect', killed: true } },
+      { status: 'defeated', defeat: { cause: 'cardEffect', killed: true } },
+    ]);
+  });
+});
+
 describe("a pick the lead makes on an act's reverse side", () => {
   const bob = investigatorId('bob');
   const storyAsset = instanceId('story_asset');
@@ -4479,5 +4515,418 @@ describe('trigger bus loop guard', () => {
 
     expect(rejection).toEqual({ code: 'triggerLoop', limit: MAX_TRIGGERED_COMMANDS });
     expect(state).toEqual(snapshot);
+  });
+});
+
+describe('abilities of a card attached to a set-aside enemy, when the enemy enters play', () => {
+  const devourer = instanceId('devourer');
+  const vault = instanceId('vault');
+  /** Like the Vault of Earthly Demise: 1 resource on itself for each act in the act deck. */
+  const vaultCard = blankTreachery('vault', {
+    abilities: [
+      whenEntersPlay(forEachCard(eachInZone({ kind: 'actDeck' }), placeResourcesOnSelf(1))),
+    ],
+  });
+
+  function withVault(devourerZone: Zone) {
+    return newGame()
+      .withAct(act1, firstActCard)
+      .withAct(act2, secondActCard)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withInvestigator(alice, { locationId: cellar })
+      .withCard(devourer, blankEnemy('devourer'), devourerZone)
+      .withCard(vault, vaultCard, attachedTo(devourer))
+      .start();
+  }
+
+  it('places 1 resource on the vault for each of the 2 acts when the devourer spawns', () => {
+    const { context, state } = withVault(setAside);
+
+    const after = stateAfter(context, state, { type: 'SpawnEnemy', enemyId: devourer, at: hall });
+
+    expect(after.cards[vault]?.tokens.resource).toBe(2);
+  });
+
+  it('places nothing when the devourer, already in play, moves to the cellar', () => {
+    const { context, state } = withVault(atLocation(hall));
+
+    const after = stateAfter(context, state, { type: 'MoveEnemy', enemyId: devourer, to: cellar });
+
+    expect(after.cards[devourer]?.zone).toEqual(engagedWith(alice));
+    expect(after.cards[vault]?.tokens.resource).toBeUndefined();
+  });
+});
+
+describe('repeating effects for each card of a list', () => {
+  const topEnemy = instanceId('top_enemy');
+  const secondEnemy = instanceId('second_enemy');
+  const thirdEnemy = instanceId('third_enemy');
+  /** Like Into the Darkness: each of the top 2 discarded cards spawns at the hall as the act advances. */
+  const markingAct = blankAct('marking_act', {
+    abilities: [
+      whenAdvanced(
+        forEachCard(
+          eachInZone(encounterDiscard, { first: fixed(2) }),
+          spawnEnemyAt(thatCard(), onlyCopy(cardCode('hall'))),
+        ),
+      ),
+    ],
+  });
+
+  it('spawns each of the top 2 discarded enemies, each named as that card', () => {
+    const { context, state } = newGame()
+      .withAct(act1, markingAct)
+      .withAct(act2, secondActCard)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(topEnemy, blankEnemy('top_enemy'), encounterDiscard)
+      .withCard(secondEnemy, blankEnemy('second_enemy'), encounterDiscard)
+      .withCard(thirdEnemy, blankEnemy('third_enemy'), encounterDiscard)
+      .start();
+
+    const after = stateAfter(context, state, { type: 'Advance', deck: 'act' });
+
+    expect(after.cards[topEnemy]?.zone).toEqual(engagedWith(alice));
+    expect(after.cards[secondEnemy]?.zone).toEqual(engagedWith(alice));
+    expect(after.cards[thirdEnemy]?.zone).toEqual(encounterDiscard);
+  });
+});
+
+describe('each investigator holding a number of tokens', () => {
+  const bob = investigatorId('bob');
+  const carol = investigatorId('carol');
+  const scare = instanceId('scare');
+  /** "Each investigator with 2 or more clues takes 1 horror." */
+  const scareCard = blankTreachery('scare', {
+    abilities: [
+      whenRevealed(takeHorror(1, eachInvestigator({ holding: { token: 'clue', min: 2 } }))),
+    ],
+  });
+
+  it('gives horror to bob with 2 clues and carol with 3, not alice with 1', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withCard(scare, scareCard, encounterDeck)
+        .withInvestigator(alice, { locationId: hall, tokens: { clue: 1 } })
+        .withInvestigator(bob, { locationId: hall, tokens: { clue: 2 } })
+        .withInvestigator(carol, { locationId: hall, tokens: { clue: 3 } })
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(scare);
+    table.takeWounds(bob);
+    table.takeWounds(carol);
+
+    expect(table.board.perInvestigator('horror')).toEqual({ alice: 0, bob: 1, carol: 1 });
+  });
+});
+
+describe('abilities after an enemy is defeated at their location', () => {
+  const study = instanceId('study');
+  const cellar = instanceId('cellar');
+  const watcher = instanceId('watcher');
+  const victim = instanceId('victim');
+  /** "After a [[Monster]] enemy is defeated at this enemy's location: add it to the victory display." */
+  const watcherCard = blankEnemy('watcher', {
+    keywords: [{ name: 'aloof' }],
+    abilities: [afterEnemyDefeatedHere({ trait: trait('Monster') }, move(self(), victoryDisplay))],
+  });
+  /**
+   * Alice in the study on her turn, the victim with those traits engaged with her, the watcher
+   * where `watcherIn` puts it.
+   */
+  const watched = (victimTraits: readonly string[], watcherIn: Zone) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(watcher, watcherCard, watcherIn)
+        .withCard(
+          victim,
+          blankEnemy('victim', { traits: victimTraits.map(trait), health: fixed(1) }),
+          engagedWith(alice),
+        )
+        .withTurnOf(alice),
+    );
+
+  it.each([
+    {
+      victim: 'a Monster',
+      where: 'at its location',
+      traits: ['Monster'],
+      watcherIn: atLocation(study),
+      outcome: 'joins the victory display',
+    },
+    {
+      victim: 'a Monster',
+      where: 'while it is engaged with alice',
+      traits: ['Monster'],
+      watcherIn: engagedWith(alice),
+      outcome: 'joins the victory display',
+    },
+    {
+      victim: 'a Humanoid',
+      where: 'at its location',
+      traits: ['Humanoid'],
+      watcherIn: atLocation(study),
+      outcome: 'stays',
+    },
+    {
+      victim: 'a Monster',
+      where: 'at another location',
+      traits: ['Monster'],
+      watcherIn: atLocation(cellar),
+      outcome: 'stays',
+    },
+  ])('the watcher $outcome when alice defeats $victim $where', ({ traits, watcherIn, outcome }) => {
+    const table = watched(traits, watcherIn);
+
+    table.fight(alice, victim, { damage: 1 });
+
+    expect(table.state.cards[watcher]?.zone.kind === 'victoryDisplay').toBe(
+      outcome === 'joins the victory display',
+    );
+  });
+
+  it('the watcher joins the victory display when a card effect defeats a Monster at its location', () => {
+    const table = watched(['Monster'], atLocation(study));
+
+    table.play({ type: 'DefeatEnemy', enemyId: victim });
+
+    expect(table.state.cards[watcher]?.zone).toEqual(victoryDisplay);
+  });
+});
+
+describe('attaching to the farthest enemy, then an effect on that enemy', () => {
+  const attic = instanceId('attic');
+  const mask = instanceId('mask');
+  const cellarGhoul = instanceId('cellar_ghoul');
+  const atticGhoul = instanceId('attic_ghoul');
+  /** "Attach to the farthest Ghoul enemy and place 1 doom on that enemy." */
+  const maskCard = blankTreachery('mask', {
+    abilities: [
+      whenRevealed(attachTo(farthestEnemy({ trait: trait('Ghoul') })), placeDoomOn(host(), 1)),
+    ],
+  });
+  const ghoulCard = blankEnemy('ghoul', { traits: [trait('Ghoul')] });
+  /** Hall – cellar – attic in a row, alice in the hall on her turn, the mask on the encounter deck. */
+  const hallCellarAttic = () =>
+    newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withLocation(attic, blankLocation('attic'), { revealed: true })
+      .withConnection(hall, cellar)
+      .withConnection(cellar, attic)
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(mask, maskCard, encounterDeck)
+      .withTurnOf(alice);
+
+  it('attaches to the ghoul in the attic, 2 away, and places the doom on it', () => {
+    const table = PlayTable.start(
+      hallCellarAttic()
+        .withCard(cellarGhoul, ghoulCard, atLocation(cellar))
+        .withCard(atticGhoul, ghoulCard, atLocation(attic)),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(mask);
+
+    expect(table.state.cards[mask]?.zone).toEqual(attachedTo(atticGhoul));
+    expect(table.state.cards[atticGhoul]?.tokens.doom).toBe(1);
+    expect(table.state.cards[cellarGhoul]?.tokens.doom).toBeUndefined();
+  });
+
+  it('asks the lead, not bob who drew the mask, between two ghouls equally far', () => {
+    const bob = investigatorId('bob');
+    const firstAtticGhoul = instanceId('first_attic_ghoul');
+    const secondAtticGhoul = instanceId('second_attic_ghoul');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+        .withLocation(attic, blankLocation('attic'), { revealed: true })
+        .withConnection(hall, cellar)
+        .withConnection(cellar, attic)
+        .withInvestigator(alice, { locationId: cellar })
+        .withInvestigator(bob, { locationId: hall })
+        .withCard(mask, maskCard, encounterDeck)
+        .withCard(
+          firstAtticGhoul,
+          blankEnemy('first_attic_ghoul', { traits: [trait('Ghoul')] }),
+          atLocation(attic),
+        )
+        .withCard(
+          secondAtticGhoul,
+          blankEnemy('second_attic_ghoul', { traits: [trait('Ghoul')] }),
+          atLocation(attic),
+        )
+        .withTurnOf(bob),
+    );
+    table.drawEncounterCard(bob);
+    table.resolveRevelation(mask);
+
+    expect(table.state.pending.map(({ decider }) => decider)).toEqual([{ kind: 'lead' }]);
+
+    table.answer(mask, 'second_attic_ghoul');
+
+    expect(table.state.cards[mask]?.zone).toEqual(attachedTo(secondAtticGhoul));
+    expect(table.state.cards[secondAtticGhoul]?.tokens.doom).toBe(1);
+    expect(table.state.cards[firstAtticGhoul]?.tokens.doom).toBeUndefined();
+  });
+
+  it('counts a ghoul in a room with no way there as farther than the attic ghoul', () => {
+    const vault = instanceId('vault');
+    const vaultGhoul = instanceId('vault_ghoul');
+    const table = PlayTable.start(
+      hallCellarAttic()
+        .withLocation(vault, blankLocation('vault'), { revealed: true })
+        .withCard(atticGhoul, ghoulCard, atLocation(attic))
+        .withCard(vaultGhoul, ghoulCard, atLocation(vault)),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(mask);
+
+    expect(table.state.cards[mask]?.zone).toEqual(attachedTo(vaultGhoul));
+  });
+
+  it('attaches to nothing and places no doom when no ghoul is in play', () => {
+    const table = PlayTable.start(hallCellarAttic());
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(mask);
+
+    // Discarded, then shuffled back into the empty encounter deck.
+    expect(table.state.cards[mask]?.zone).toEqual(encounterDeck);
+    expect(table.events.filter((event) => event.type === 'TokensChanged')).toEqual([]);
+  });
+});
+
+describe('abilities after you spawn an enemy', () => {
+  const bob = investigatorId('bob');
+  const study = instanceId('study');
+  const cellar = instanceId('cellar');
+  const attic = instanceId('attic');
+  const stalker = instanceId('stalker');
+  /** "Spawn – Any empty location. Forced – After you spawn this enemy: take 1 horror." */
+  const stalkerCard = blankEnemy('stalker', {
+    keywords: [{ name: 'spawn', detail: 'Any empty location' }],
+    abilities: [whenEntersPlay(direct(takeHorror(1)))],
+  });
+  /** Alice and bob in the study, the stalker on top of the encounter deck, `empty` locations next door. */
+  const stalkerOnTop = (empty: readonly InstanceId[]) =>
+    PlayTable.start(
+      empty.reduce(
+        (game, location) =>
+          game
+            .withLocation(location, blankLocation(location), { revealed: true })
+            .withConnection(study, location),
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withInvestigator(alice, { locationId: study })
+          .withInvestigator(bob, { locationId: study })
+          .withCard(stalker, stalkerCard, encounterDeck)
+          .withTurnOf(alice),
+      ),
+    );
+
+  it('names bob, who drew it, when it spawns at the only empty location', () => {
+    const table = stalkerOnTop([cellar]);
+
+    table.drawEncounterCard(bob);
+
+    expect(table.board.perInvestigator('horror')).toEqual({ alice: 0, bob: 1 });
+  });
+
+  it('still names bob once he picks one of two empty locations for it', () => {
+    const table = stalkerOnTop([cellar, attic]);
+
+    table.drawEncounterCard(bob);
+    table.answer(stalker, 'attic', { for: bob });
+
+    expect(table.board.perInvestigator('horror')).toEqual({ alice: 0, bob: 1 });
+  });
+});
+
+describe('an enemy moving toward the nearer of two locations', () => {
+  const dock = instanceId('dock');
+  const river = instanceId('river');
+  const path = instanceId('path');
+  const attic = instanceId('attic');
+  const walker = instanceId('walker');
+  /** "Forced – At the end of the enemy phase: this enemy moves once toward River or Path." */
+  const walkerCard = blankEnemy('walker', {
+    abilities: [
+      atEndOfPhase(
+        'enemy',
+        moveEnemyTowards(self(), nearestToIt({ name: ['river', 'path'] }), { forced: true }),
+      ),
+    ],
+  });
+  /**
+   * River – dock – hall – path in a row, the walker at `start`, alice alone in the attic on her
+   * turn; `inPlay` names which of the river and the path are in the game.
+   */
+  const walkerAt = (
+    start: InstanceId,
+    { inPlay = ['river', 'path'] }: { inPlay?: readonly ('river' | 'path')[] } = {},
+  ) => {
+    let builder = newGame()
+      .withLocation(dock, blankLocation('dock'), { revealed: true })
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(attic, blankLocation('attic'), { revealed: true })
+      .withConnection(dock, hall)
+      .withInvestigator(alice, { locationId: attic })
+      .withCard(walker, walkerCard, atLocation(start))
+      .withTurnOf(alice);
+    if (inPlay.includes('river')) {
+      builder = builder
+        .withLocation(river, blankLocation('river'), { revealed: true })
+        .withConnection(river, dock);
+    }
+    if (inPlay.includes('path')) {
+      builder = builder
+        .withLocation(path, blankLocation('path'), { revealed: true })
+        .withConnection(hall, path);
+    }
+    return PlayTable.start(builder);
+  };
+  /** Alice ends her turn, and the phases run on to the end of the enemy phase. */
+  const endEnemyPhase = (table: PlayTable) => {
+    table.endTurn(alice);
+    while (table.state.meta.phase !== 'enemy') table.nextPhase();
+    table.nextPhase();
+  };
+
+  it.each([
+    { start: dock, from: 'the dock', to: 'the river, 1 away', end: river },
+    { start: hall, from: 'the hall', to: 'the path, 1 away', end: path },
+    { start: river, from: 'the river', to: 'nowhere, already there', end: river },
+  ])('moves the walker from $from to $to', ({ start, end }) => {
+    const table = walkerAt(start);
+
+    endEnemyPhase(table);
+
+    expect(table.state.cards[walker]?.zone).toEqual(atLocation(end));
+  });
+
+  it('heads for the river, 2 away, while the path is out of play', () => {
+    const table = walkerAt(hall, { inPlay: ['river'] });
+
+    endEnemyPhase(table);
+
+    expect(table.state.cards[walker]?.zone).toEqual(atLocation(dock));
+  });
+
+  it('stays at the hall while neither the river nor the path is in play', () => {
+    const table = walkerAt(hall, { inPlay: [] });
+
+    endEnemyPhase(table);
+
+    expect(table.state.cards[walker]?.zone).toEqual(atLocation(hall));
   });
 });
