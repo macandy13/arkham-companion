@@ -634,8 +634,9 @@ export interface SkillTestResolved {
    */
   margin?: number;
   /**
-   * The chaos tokens the test revealed, when the app drew them (`ResolveDecision.revealed`), so
-   * "after you reveal a [skull] … while investigating" (Bathroom) hears them.
+   * The chaos tokens the test revealed, when the app drew them, each as the token it resolves as
+   * (`ResolveDecision.resolved`, else `revealed`), so "after you reveal a [skull] … while
+   * investigating" (Bathroom) hears them, an elder sign treated as a skull included.
    */
   revealed?: readonly ChaosToken[];
 }

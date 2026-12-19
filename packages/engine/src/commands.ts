@@ -1446,10 +1446,18 @@ export interface ResolveDecision {
    * Only for a `skillTestResult` decision: the chaos tokens the players revealed, when the app
    * drew them. The bless and curse tokens among them go back to their pool after the test
    * (`ChaosBagChanged`) instead of into the bag, and the symbol tokens among them resolve their
-   * reference card effects (`tokenEffectCommands`); an answer without them resolves none.
-   * Ignored for any other decision.
+   * reference card effects (`tokenEffectCommands`) unless `resolved` lists them otherwise; an
+   * answer without them resolves none. Ignored for any other decision.
    */
   revealed?: readonly ChaosToken[];
+  /**
+   * The same tokens as they resolve (`resolvedTokens`), when one is treated as another (an elder
+   * sign treated as a skull): the reference card effects and the "after you reveal" abilities
+   * (`SkillTestResolved.revealed`) follow these, while the bless and curse tokens go back to their
+   * pool by what `revealed` says they are (no card treats one as another). Absent when each
+   * resolves as itself.
+   */
+  resolved?: readonly ChaosToken[];
   /**
    * The investigator giving the answer, when the app knows who it is (one
    * device per player). The answer is then rejected unless they may give it

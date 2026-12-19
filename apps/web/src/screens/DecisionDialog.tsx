@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import {
   NAMED_AMOUNTS,
-  revealedTokens,
+  answeredTokens,
   type BoardView,
   type ChoiceView,
   type DecisionCounts,
@@ -165,7 +165,7 @@ function AnswerPage({
         ...countsOf(counts[option]),
         ...(option === suggested?.outcome ? { margin: suggested.margin } : {}),
         ...(asksMarginOf(option) ? { margin: margins[option] } : {}),
-        ...(run?.finished ? { revealed: revealedTokens(run.drawn) } : {}),
+        ...(run?.finished ? answeredTokens(run.drawn) : {}),
       },
       ...(next === undefined ? [] : [{ option: next, counts: countsOf(nextCounts[next]) }]),
     );

@@ -10,26 +10,26 @@ The cards below add when an objective is checked, what counts towards it, and ac
   Test: [`packages/scenarios/src/the_gathering/the_gathering.test.ts › The Gathering acts 2 and 3 › advances act 3 when the Ghoul Priest is defeated and asks the lead whether to burn the house`](../../../packages/scenarios/src/the_gathering/the_gathering.test.ts#L393)
   Test: [`packages/scenarios/src/the_gathering/the_gathering.test.ts › The Gathering acts 2 and 3 › does not advance act 3 when another enemy is defeated`](../../../packages/scenarios/src/the_gathering/the_gathering.test.ts#L448)
 - "If an investigator enters the Ritual Site, advance" (Into the Darkness, The Devourer Below act 2) fires when an investigator moves into it, revealed or not ([Move](https://arkhamdb.com/rules#Move): moving enters the new location).
-  Test: [`packages/engine/src/triggers.test.ts › objectives on entering a location › $outcome when alice moves to the $to (cellar revealed: $cellarRevealed)`](../../../packages/engine/src/triggers.test.ts#L2270)
+  Test: [`packages/engine/src/triggers.test.ts › objectives on entering a location › $outcome when alice moves to the $to (cellar revealed: $cellarRevealed)`](../../../packages/engine/src/triggers.test.ts#L2286)
   - It can't fire at setup: the Ritual Site is set aside until act 1 advances, and act 2 isn't current yet.
 - "If each undefeated investigator is at Miskatonic Quad, advance" (Escape the Dorms, Spreading Flames act 2) counts only the investigators still in the scenario, so it is met when the last one enters the Quad, or when the last one elsewhere is defeated or resigns.
-  Test: [`packages/engine/src/triggers.test.ts › objectives on each investigator being at a location › $name`](../../../packages/engine/src/triggers.test.ts#L2351)
+  Test: [`packages/engine/src/triggers.test.ts › objectives on each investigator being at a location › $name`](../../../packages/engine/src/triggers.test.ts#L2367)
   Test: [`packages/scenarios/src/spreading_flames/spreading_flames.test.ts › Spreading Flames act 2, Escape the Dorms › $then once $name`](../../../packages/scenarios/src/spreading_flames/spreading_flames.test.ts#L354)
   - If the last one away is the last investigator left, or one effect eliminates everyone left (Wild Flames), the scenario ends with no resolution and the act does not advance ([Elimination](https://arkhamdb.com/rules#Elimination)).
-    Test: [`packages/engine/src/triggers.test.ts › objectives on each investigator being at a location › stays when alice, alone in the game and in the hall, is defeated: the scenario ends instead`](../../../packages/engine/src/triggers.test.ts#L2359)
-    Test: [`packages/engine/src/triggers.test.ts › objectives on each investigator being at a location › stays when alice and bob, both in the hall, are defeated by one effect: the scenario ends instead`](../../../packages/engine/src/triggers.test.ts#L2377)
+    Test: [`packages/engine/src/triggers.test.ts › objectives on each investigator being at a location › stays when alice, alone in the game and in the hall, is defeated: the scenario ends instead`](../../../packages/engine/src/triggers.test.ts#L2375)
+    Test: [`packages/engine/src/triggers.test.ts › objectives on each investigator being at a location › stays when alice and bob, both in the hall, are defeated by one effect: the scenario ends instead`](../../../packages/engine/src/triggers.test.ts#L2393)
 - "If there are 6 unique [[Cultist]] enemies in the victory display, advance" (Uncovering the Conspiracy, The Midnight Masks act 1) counts unique (✷) Cultists only, so an Acolyte there doesn't count.
-  Test: [`packages/engine/src/triggers.test.ts › objectives on the victory display › with $newcomer defeated, the act is $act`](../../../packages/engine/src/triggers.test.ts#L2500)
+  Test: [`packages/engine/src/triggers.test.ts › objectives on the victory display › with $newcomer defeated, the act is $act`](../../../packages/engine/src/triggers.test.ts#L2516)
   - The app checks it whenever a card enters the victory display, by a defeat or by an effect such as a Parley.
-    Test: [`packages/engine/src/triggers.test.ts › objectives on the victory display › advances when a unique Cultist is put into the victory display without a defeat (by an effect such as a Parley)`](../../../packages/engine/src/triggers.test.ts#L2509)
+    Test: [`packages/engine/src/triggers.test.ts › objectives on the victory display › advances when a unique Cultist is put into the victory display without a defeat (by an effect such as a Parley)`](../../../packages/engine/src/triggers.test.ts#L2525)
   - Ruth Turner, who goes there once evaded, triggers it as well.
     Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Uncovering the Conspiracy › ends in R1 once alice evades Ruth Turner as the sixth unique Cultist`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L374)
   - A card put there by hand, a correction, doesn't.
 - "If there are a total of 6 [[Elite]] enemies in the victory display and/or under the act, advance" (Augurs of Flame, Smoke and Mirrors act 1) counts the face-up cards beneath the current act together with the victory display.
-  Test: [`packages/engine/src/triggers.test.ts › objectives on the victory display and beneath the act › counting $objective, a suspect placed beneath the act leaves act $current current`](../../../packages/engine/src/triggers.test.ts#L2568)
+  Test: [`packages/engine/src/triggers.test.ts › objectives on the victory display and beneath the act › counting $objective, a suspect placed beneath the act leaves act $current current`](../../../packages/engine/src/triggers.test.ts#L2584)
   Test: [`packages/scenarios/src/smoke_and_mirrors/smoke_and_mirrors.test.ts › Smoke and Mirrors act, Augurs of Flame › advances to Resolution 1 with $elite Elite enemies in the victory display: $ended`](../../../packages/scenarios/src/smoke_and_mirrors/smoke_and_mirrors.test.ts#L299)
   - The app checks it whenever a card enters either place; cards beneath a location don't count.
-    Test: [`packages/engine/src/triggers.test.ts › objectives on the victory display and beneath the act › does not count a card beneath a location`](../../../packages/engine/src/triggers.test.ts#L2582)
+    Test: [`packages/engine/src/triggers.test.ts › objectives on the victory display and beneath the act › does not count a card beneath a location`](../../../packages/engine/src/triggers.test.ts#L2598)
 
 - "When the round ends, investigators in the Hallway may, as a group, spend the requisite number of clues to advance" (The Barrier, The Gathering act 2) replaces the usual spend: it can't be spent during a turn, and only clues of investigators in the Hallway count.
   Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › rejects bob in the cellar paying for the investigators in the hall`](../../../packages/engine/src/card_actions.test.ts#L1023)
@@ -56,13 +56,13 @@ The cards below add when an objective is checked, what counts towards it, and ac
     Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Disrupting the Ritual › spends alice’s clue on a $skill (3) test; a $result places $actClues clue on the act`](../../../packages/scenarios/src/the_devourer_below/cards.test.ts#L659)
   - Investigators can't spend clues to advance it.
   - The app checks the objective as clues arrive and advances the act itself; clues put on it by hand, a correction, don't trigger it.
-    Test: [`packages/engine/src/triggers.test.ts › objectives on a card's own tokens › $outcome when a clue is placed on the act holding $clues`](../../../packages/engine/src/triggers.test.ts#L2613)
-    Test: [`packages/engine/src/triggers.test.ts › objectives on a card's own tokens › does not fire for a clue put on by hand, a correction`](../../../packages/engine/src/triggers.test.ts#L2632)
+    Test: [`packages/engine/src/triggers.test.ts › objectives on a card's own tokens › $outcome when a clue is placed on the act holding $clues`](../../../packages/engine/src/triggers.test.ts#L2629)
+    Test: [`packages/engine/src/triggers.test.ts › objectives on a card's own tokens › does not fire for a clue put on by hand, a correction`](../../../packages/engine/src/triggers.test.ts#L2648)
 
 ## Doom and clues placed by cards
 
 - Doom "for each [[Ghoul]] enemy in the Hallway or Parlor" (They're Getting Out!, at the end of the round) counts the matching enemies there as the round-end window opens, engaged ones included (an engaged enemy is at its investigator's location).
-  Test: [`packages/engine/src/triggers.test.ts › an effect repeated for each Ghoul enemy in the Hall or Parlor › places 2 doom for the ghoul engaged with alice in the hall and the one in the parlor`](../../../packages/engine/src/triggers.test.ts#L3329)
+  Test: [`packages/engine/src/triggers.test.ts › an effect repeated for each Ghoul enemy in the Hall or Parlor › places 2 doom for the ghoul engaged with alice in the hall and the one in the parlor`](../../../packages/engine/src/triggers.test.ts#L3345)
   - In Return to the Gathering the Hole in the Wall is the Hallway.
     Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering agenda 3, They're Getting Out! › places 1 doom for the Flesh-Eater engaged with tank in the Hole in the Wall as the round ends`](../../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L319)
   - Placed outside the mythos phase, it can only advance the agenda at the next threshold check.
@@ -85,4 +85,4 @@ The cards below add when an objective is checked, what counts towards it, and ac
 - A reverse side can make the next agenda both instead (Queen of Ash: A Ritual's "special agenda 3a replaces the current act and agenda"). Its "If it is act 1" is checked before the replacement. Brethren of Ash, agenda 3a, prints no doom threshold; its objective (Elokoss defeated, R1) fires once, and its own forced advance when each investigator is defeated kills each of them.
   Test: [`packages/engine/src/triggers.test.ts › trigger bus › a reverse side that makes the next agenda act and agenda › puts the ritual and the acts out of the game and makes the brethren act and agenda`](../../../packages/engine/src/triggers.test.ts#L441)
 - Sluice Control's success ("each enemy is defeated and each investigator who has not resigned is killed (→R3)") ends the scenario in R3 and then defeats each enemy, so those with victory reach the victory display for R3's experience. Nothing triggers once the scenario has ended, so Elokoss's defeat does not reach her "(→R1)" objectives (our reading: the card names R3).
-  Test: [`packages/engine/src/triggers.test.ts › a chain after the scenario ended › still defeats the elder, but its objective does not end the scenario a second time`](../../../packages/engine/src/triggers.test.ts#L3710)
+  Test: [`packages/engine/src/triggers.test.ts › a chain after the scenario ended › still defeats the elder, but its objective does not end the scenario a second time`](../../../packages/engine/src/triggers.test.ts#L3726)
