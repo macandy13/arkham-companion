@@ -11,12 +11,15 @@ import { applySettings } from './settings/applySettings';
 import { loadSettings } from './settings/settings';
 import type { StartupTasks } from './screens/Startup';
 import { IndexedDbStore } from './storage/IndexedDbStore';
+import { isPreviewBuild } from './storage/previewBuild';
 import { createAppStore } from './state/appStore';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
 
-const database = new IndexedDbStore();
+const database = new IndexedDbStore(undefined, {
+  migrateOlderLogs: !isPreviewBuild(import.meta.env.BASE_URL),
+});
 
 const settings = loadSettings();
 

@@ -182,6 +182,8 @@ export interface LocationOptions {
   enterCost?: GroupClueCost;
   /** The enemies that spawn here instead of at their normal location (Your House, the Ghoul Priest). */
   spawnsHere?: CardFilter;
+  /** The test to move out of it, whose fail cancels the move (Arkham Woods, Twisting Paths). */
+  leaveTest?: CardStats['leaveTest'];
 }
 
 /** Card stats for a hand-entered location of `set`, with both printed sides. */
@@ -205,6 +207,7 @@ function location({
   modifiers,
   enterCost,
   spawnsHere,
+  leaveTest,
   pictures,
 }: LocationOptions): CardStats {
   return {
@@ -226,6 +229,7 @@ function location({
     ...(modifiers === undefined ? {} : { modifiers }),
     ...(enterCost === undefined ? {} : { enterCost }),
     ...(spawnsHere === undefined ? {} : { spawnsHere }),
+    ...(leaveTest === undefined ? {} : { leaveTest }),
   };
 }
 

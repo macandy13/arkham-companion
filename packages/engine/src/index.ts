@@ -123,6 +123,7 @@ export {
   redrawToken,
   replaceToken,
   resolvedTokens,
+  answeredTokens,
   revealAnother,
   revealedTokens,
   withTokenState,

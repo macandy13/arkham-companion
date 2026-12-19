@@ -7,7 +7,7 @@ import type { Brand, CardCode, CardImagePath, DecisionId, EncounterSetCode } fro
 import type { Keyword, KeywordGrant } from './keywords';
 import type { CardFilter } from './lookup';
 import type { ScenarioDefinition } from './scenario';
-import type { SkillName, SkillValues } from './state';
+import type { SkillName, SkillTest, SkillValues } from './state';
 import { CommandRejected } from './rejection';
 import { parsePrey, type PreyInstruction } from './prey_instruction';
 import { parseSpawn, type SpawnInstruction } from './spawn_instruction';
@@ -151,6 +151,13 @@ export interface CardStats {
    * revealed side yet, so it holds only until the location is revealed.
    */
   enterCost?: GroupClueCost;
+  /**
+   * A test an investigator takes as they would move out of this location, whose fail cancels the
+   * move: "Forced – When you move out of this location: Test [intellect] (3). If you fail, cancel
+   * the effects of the move" (Arkham Woods, Twisting Paths; `handleMoveInvestigator`). Asked of
+   * every move out, by the move action or a card effect (FAQ 01151).
+   */
+  leaveTest?: Pick<SkillTest, 'skill' | 'difficulty'>;
   /** Clues placed on a revealed location (an act's clue cost is its `advanceBySpendingClues`). */
   clues?: ScaledValue;
   fight?: number;

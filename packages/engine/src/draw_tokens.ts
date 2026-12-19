@@ -1,4 +1,4 @@
-import { drawWithoutReplacement, withoutEach, withoutKey } from '@arkham/util';
+import { drawWithoutReplacement, shallowEqual, withoutEach, withoutKey } from '@arkham/util';
 import type { ChaosToken } from './state';
 import { revealsMore } from './skill_modifiers';
 
@@ -99,6 +99,19 @@ export function resolvedTokens(draw: TestDraw): ChaosToken[] {
   return draw.flatMap(({ token, state, treatedAs }) =>
     state === 'resolved' ? [treatedAs ?? token] : [],
   );
+}
+
+/**
+ * The tokens an answer to the test sends (`ResolveDecision.revealed` and `resolved`): the
+ * revealed ones, and the ones they resolve as only when a token is treated as another.
+ */
+export function answeredTokens(draw: TestDraw): {
+  revealed: ChaosToken[];
+  resolved?: ChaosToken[];
+} {
+  const revealed = revealedTokens(draw);
+  const resolved = resolvedTokens(draw);
+  return shallowEqual(resolved, revealed) ? { revealed } : { revealed, resolved };
 }
 
 /**

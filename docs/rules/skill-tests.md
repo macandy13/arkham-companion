@@ -11,7 +11,7 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
      Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Arkham Woods investigated with another skill › tests alice’s $skill as she investigates the $woodsName`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L221)
 2. Commit cards: the tester commits any number, and each other investigator at the same location commits up to one. Each matching or wild icon gives +1.
 3. Reveal a chaos token.
-   Test: [`packages/engine/src/draw_tokens.test.ts › revealTokens › reveals $count of $bag: $revealed`](../../packages/engine/src/draw_tokens.test.ts#L288)
+   Test: [`packages/engine/src/draw_tokens.test.ts › revealTokens › reveals $count of $bag: $revealed`](../../packages/engine/src/draw_tokens.test.ts#L312)
 4. Resolve its symbol:
    Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: scenario reference card › takes a symbol token modifier from the side for the difficulty, with its effect text`](../../packages/engine/src/skill_modifiers.test.ts#L395)
    - skull, cultist, tablet and elder thing use the scenario reference card,
@@ -21,8 +21,8 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
      - a token whose number changes with a condition ("-2, -4 instead at a Ritual Site") takes the number for where the tester is,
        Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › reads "$effect" on the table: $value`](../../packages/engine/src/skill_modifiers.test.ts#L522)
      - a token that says "Reveal another token" makes the tester reveal one more, like a bless, always or while its condition holds as it comes out ("If there are no [[Cultist]] enemies in play"); one with no printed number counts as 0 (our reading: no number means no modifier), so the tokens it brings out decide the test;
-       Test: [`packages/engine/src/draw_tokens.test.ts › a draw with a symbol token that says "Reveal another token" › draws $drawn from two cultists and a −1 while $revealing reveal another`](../../packages/engine/src/draw_tokens.test.ts#L58)
-       Test: [`packages/engine/src/draw_tokens.test.ts › a draw with a symbol token that says "Reveal another token" › goes on from a drawn cultist that reveals another, and then is finished`](../../packages/engine/src/draw_tokens.test.ts#L64)
+       Test: [`packages/engine/src/draw_tokens.test.ts › a draw with a symbol token that says "Reveal another token" › draws $drawn from two cultists and a −1 while $revealing reveal another`](../../packages/engine/src/draw_tokens.test.ts#L82)
+       Test: [`packages/engine/src/draw_tokens.test.ts › a draw with a symbol token that says "Reveal another token" › goes on from a drawn cultist that reveals another, and then is finished`](../../packages/engine/src/draw_tokens.test.ts#L88)
        Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › counts a cultist that says "Reveal another token" and prints no number as 0, with the -1 after it`](../../packages/engine/src/skill_modifiers.test.ts#L539)
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Gathering reference card › makes alice reveal another token after $revealing on $difficulty`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L103)
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Midnight Masks reference card › makes alice reveal another token after $revealing on hard $cultists`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L164)
@@ -38,7 +38,7 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Midnight Masks reference card › leaves alice $clues.alice of her 2 clues for the tablet on $difficulty when she answers $outcome`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L143)
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Devourer Below reference card › places $doom doom on the nearest enemy for the cultist on $difficulty`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L178)
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Devourer Below reference card › wounds alice for the tablet on $difficulty with a Monster at her location`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L196)
-       Test: [`packages/engine/src/token_effects.test.ts › symbol token effects in a skill test › uses the side of the reference card for the difficulty: none on Hard here`](../../packages/engine/src/token_effects.test.ts#L164)
+       Test: [`packages/engine/src/token_effects.test.ts › symbol token effects in a skill test › uses the side of the reference card for the difficulty: none on Hard here`](../../packages/engine/src/token_effects.test.ts#L189)
    - elder sign uses the tester's investigator card,
    - and auto-fail fails the test.
 5. Modified skill = base skill plus icons, the token's modifier and active effects.
@@ -61,18 +61,21 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
 8. Discard committed cards and return the tokens to the bag.
 
 Bless (+2), curse (-2), frost (-1) and the blood token (-1) each make the tester reveal another token, whose modifier also applies. A second frost token in the same test ends the reveals at once (no further token, though frost says to reveal another) and the test fails automatically, whatever was revealed before it ([RR "Frost Tokens"](https://arkhamdb.com/rules#Frost_Tokens)); frost tokens go back into the bag after the test, unlike bless and curse, which go to the token pool (card rulings: [Bless and curse tokens](cards/bless-and-curse.md)). When the bag has no token left to reveal, the app reveals none and resolves the test with the tokens already revealed: no rule says so, it is our reading of resolving as much as possible ("Golden Rules").
-Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › revealAnother $name`](../../packages/engine/src/draw_tokens.test.ts#L145)
+Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › revealAnother $name`](../../packages/engine/src/draw_tokens.test.ts#L169)
 Test: [`packages/engine/src/chaos_bag.test.ts › bless and curse tokens › revealed in a skill test › $name`](../../packages/engine/src/chaos_bag.test.ts#L250)
 
 Player cards change revealed tokens (the app's `TestDraw`, ME.24):
 
 - A token cancelled or ignored in its entirety counts as never revealed: no modifier, no effect, no "reveal another", and it does not count as a second frost ([Counterspell FAQ](https://arkhamdb.com/card/04110)). The tokens it made the tester reveal go back too, since they would never have come out. A partial cancel (only the modifier) still counts as revealed.
-  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › puts back the −1 a cancelled bless made the tester reveal`](../../packages/engine/src/draw_tokens.test.ts#L149)
-  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › ignores the −1 alone, keeping the bless`](../../packages/engine/src/draw_tokens.test.ts#L165)
-- A token treated as another resolves with the other's modifier and effect, but is still the token it is for other effects ([Jim Culver](https://arkhamdb.com/card/02004): an elder sign as a skull).
-  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › treats a token as another and back as itself`](../../packages/engine/src/draw_tokens.test.ts#L171)
+  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › puts back the −1 a cancelled bless made the tester reveal`](../../packages/engine/src/draw_tokens.test.ts#L173)
+  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › ignores the −1 alone, keeping the bless`](../../packages/engine/src/draw_tokens.test.ts#L189)
+- A token treated as another resolves with the other's modifier and reference card effect, and counts as that token revealed for "after you reveal a [skull]" abilities (the Bathroom) too ([Jim Culver](https://arkhamdb.com/card/02004): an elder sign as a skull; his [Trumpet](https://arkhamdb.com/card/02012) reacts to a revealed skull, which is why one would treat it so; card text, no FAQ ruling on the Trumpet found). No card treats a bless or curse as another token; the engine returns those to their pool by what they are. The answer sends both lists (`ResolveDecision.revealed` and `resolved`).
+  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › treats a token as another and back as itself`](../../packages/engine/src/draw_tokens.test.ts#L195)
+  Test: [`packages/engine/src/token_effects.test.ts › symbol token effects in a skill test › $name when alice fails`](../../packages/engine/src/token_effects.test.ts#L173)
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after revealing a token while investigating › gives alice $horror horror for $case`](../../packages/engine/src/triggers.test.ts#L827)
+  Test: [`packages/engine/src/draw_tokens.test.ts › answeredTokens › $name`](../../packages/engine/src/draw_tokens.test.ts#L43)
 - Wendy Adams cancels a token, returns it to the bag and reveals a new one: the returned token can come out again ([card](https://arkhamdb.com/card/01005)). Lucky Dice ignores the token and reveals another, so the ignored one stays out ([card](https://arkhamdb.com/card/02230)).
-  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › redrawToken $name`](../../packages/engine/src/draw_tokens.test.ts#L220)
+  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › redrawToken $name`](../../packages/engine/src/draw_tokens.test.ts#L244)
 - Olive McBride reveals three tokens and resolves two; the third is ignored ([card](https://arkhamdb.com/card/04197)).
 
 ## Sealed tokens
@@ -95,14 +98,14 @@ Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: bas
 Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › offers Margaret Liu's reaction after alice succeeds by $margin at her location: $asked`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L511)
 
 - "For each point you fail by" scales with it (Grasping Hands: 1 damage per point), so a fail by 0 (an auto-fail against difficulty 0) deals nothing. An effect that can be worked out at once is one effect ([For each](https://arkhamdb.com/rules#For_Each)): Grasping Hands failed by 3 is one "take 3 damage", not three wounds of 1.
-  Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › deals a fail by 3 as one wound of 3, not three of 1 (Rules Reference, "For each")`](../../packages/engine/src/triggers.test.ts#L1572)
-  Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › $case deals $damage damage`](../../packages/engine/src/triggers.test.ts#L1366)
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › deals a fail by 3 as one wound of 3, not three of 1 (Rules Reference, "For each")`](../../packages/engine/src/triggers.test.ts#L1588)
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › $case deals $damage damage`](../../packages/engine/src/triggers.test.ts#L1382)
 - False Lead's "place 1 of your clues on your location" for each point places as many as the investigator has when they have fewer ([golden rules](https://arkhamdb.com/rules#Golden_Rules): resolve as much as possible).
-  Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › places $placed of alice's $clues clues on the hall for a fail by $margin`](../../packages/engine/src/triggers.test.ts#L1642)
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › places $placed of alice's $clues clues on the hall for a fail by $margin`](../../packages/engine/src/triggers.test.ts#L1658)
 - An effect that can't be resolved at once, such as a choice, resolves once for each point ([For each](https://arkhamdb.com/rules#For_Each)), and the choice may differ from point to point (Umôrdhoth's Wrath: discard a card or take 1 damage and 1 horror, for each point).
   Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Umôrdhoth's Wrath › asks alice once for each point she fails by: $name`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L346)
 - "If you fail by 2 or more, … instead" (Blood and Rust: 2 damage instead of 1) replaces the outcome's effect once the margin reaches it ([Instead](https://arkhamdb.com/rules#Instead): a replacement effect); Feast of Locusts gives 2 horror, or 3 instead when failing by 4 or more. With several thresholds the engine applies the highest one reached (our reading of "instead"). An additive bonus ("succeed by 3 or more, deal +1 damage", Mi-Go Weapon) is written as a tier that repeats the base effect with the bonus folded in. A threshold counts only with a margin the players confirm.
-  Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › outcomes that change with the margin › with effects next to the margin entry and one per point in its tier › a fail by $margin gives $damage damage and $horror horror`](../../packages/engine/src/triggers.test.ts#L1537)
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › tests that cost something for each point failed › outcomes that change with the margin › with effects next to the margin entry and one per point in its tier › a fail by $margin gives $damage damage and $horror horror`](../../packages/engine/src/triggers.test.ts#L1553)
 - The players confirm the margin with their answer.
   Test: [`packages/engine/src/decisions.test.ts › skill test outcome record › records the margin the answer gives`](../../packages/engine/src/decisions.test.ts#L417)
 
