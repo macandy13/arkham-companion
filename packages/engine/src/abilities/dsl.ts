@@ -1068,7 +1068,7 @@ export function loseResources(
  * holding: { token: 'clue', min: 2 } }))` (Masked Horrors).
  */
 export function eachInvestigator(
-  filter: Pick<EachInvestigatorRef, 'at' | 'notAt' | 'holding'> = {},
+  filter: Pick<EachInvestigatorRef, 'at' | 'notAt' | 'holding' | 'engagedWith' | 'measuring'> = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };
 }

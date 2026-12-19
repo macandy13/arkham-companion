@@ -464,17 +464,30 @@ export function quantityFrom(
   quantity: Quantity,
   source: CardInstance,
 ): number {
+  return sum(quantities(ctx, state, quantity, constantWindow(source)));
+}
+
+/**
+ * Whether `condition` holds for the constant ability of `source` (a modifier's `while`), read as
+ * `quantityFrom` reads its quantity.
+ */
+export function constantConditionHolds(
+  ctx: EngineContext,
+  state: GameState,
+  condition: AbilityCondition,
+  source: CardInstance,
+): boolean {
+  return conditionHolds(ctx, state, condition, constantWindow(source));
+}
+
+/** The window a constant ability of `source` reads its references in: its card and holder. */
+function constantWindow(source: CardInstance): WindowView {
   // An engaged enemy is in its investigator's threat area too (RR "Threat Area"), as `binds` reads it.
   const holder =
     source.zone.kind === 'threatArea' || source.zone.kind === 'engaged'
       ? source.zone.investigatorId
       : undefined;
-  return sum(
-    quantities(ctx, state, quantity, {
-      cardId: source.id,
-      ...(holder === undefined ? {} : { investigatorId: holder }),
-    }),
-  );
+  return { cardId: source.id, ...(holder === undefined ? {} : { investigatorId: holder }) };
 }
 
 /** The investigators or cards `ref` names: each one of an `each…` reference, else the one it stands for, if any. */
@@ -913,6 +926,13 @@ function eachId(
           ? undefined
           : state.cards[resolveRefs(each.bearerOf, refs) as InstanceId]?.owner;
       if (each.bearerOf !== undefined && bearer === undefined) return [];
+      const engager =
+        each.engagedWith === undefined
+          ? undefined
+          : state.cards[resolveRefs(each.engagedWith, refs) as InstanceId];
+      if (each.engagedWith !== undefined && engager?.zone.kind !== 'engaged') return [];
+      const engagedId = engager?.zone.kind === 'engaged' ? engager.zone.investigatorId : undefined;
+      const { measuring } = each;
       return playerOrder(state)
         .filter(
           (inv) =>
@@ -923,7 +943,14 @@ function eachId(
             (each.atLocationWith === undefined ||
               isAtLocationWith(ctx, state, inv, each.atLocationWith)) &&
             (each.holding === undefined ||
-              inRange(heldTokens(inv, each.holding.token), each.holding, state.meta.playerCount)),
+              inRange(heldTokens(inv, each.holding.token), each.holding, state.meta.playerCount)) &&
+            (engagedId === undefined || inv.id === engagedId) &&
+            (measuring === undefined ||
+              inRange(
+                investigatorMeasure(ctx, state, inv, measuring.stat),
+                measuring,
+                state.meta.playerCount,
+              )),
         )
         .map((inv) => inv.id);
     }

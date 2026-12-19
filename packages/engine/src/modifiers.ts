@@ -18,8 +18,8 @@ import {
   type CardScope,
   type InvestigatorScope,
 } from './scopes';
-import type { InvestigatorMeasure, Quantity } from './abilities/types';
-import { quantityFrom } from './abilities/resolve';
+import type { AbilityCondition, InvestigatorMeasure, Quantity } from './abilities/types';
+import { constantConditionHolds, quantityFrom } from './abilities/resolve';
 import { boostedSkills, remainingHealth, remainingSanity } from './investigators';
 import { heldTokens } from './tokens';
 import type {
@@ -116,9 +116,15 @@ export interface LocationActionCostModifier {
  * 'threatArea', by: -1 }` a treachery's "You get -1 [willpower]". Each variant ties the value
  * to what can have it, so a location scope never names an investigator. Like any constant ability
  * it holds while its card is in play, and a location's only once it is revealed
- * (`hasActiveAbilities`). `modifiersOn` is the one place that collects them.
+ * (`hasActiveAbilities`). `modifiersOn` is the one place that collects them. With `while` it holds
+ * only as long as that condition does, read like a constant ability's quantity
+ * (`constantConditionHolds`): Screeching Byakhee's "While engaged with an investigator with
+ * remaining sanity 4 or fewer, Screeching Byakhee gets +1 fight and +1 evade".
  */
-export type Modifier =
+export type Modifier = ModifierChange & { while?: AbilityCondition };
+
+/** What a `Modifier` changes, and on what, without its condition. */
+type ModifierChange =
   | {
       value: LocationValue;
       of: Exclude<CardScope, 'enemiesHere' | 'enemiesAtHost' | 'eachEnemy' | 'currentAgenda'>;
@@ -167,6 +173,13 @@ export function modifiersOn(
     .flatMap((source) =>
       (cardStats(ctx.cards, source.code).modifiers ?? [])
         .filter((modifier) => names(ctx, state, source, modifier, subject))
+        // After `names`, so a condition that reads an investigator's modified limits never asks
+        // for the modifier it decides.
+        .filter(
+          (modifier) =>
+            modifier.while === undefined ||
+            constantConditionHolds(ctx, state, modifier.while, source),
+        )
         .map((modifier) => ({ source, modifier, by: amountOf(ctx, state, source, modifier.by) })),
     );
 }
