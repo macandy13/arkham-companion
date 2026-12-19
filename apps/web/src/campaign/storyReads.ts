@@ -124,6 +124,8 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
           locations: cardNames(step.at),
         }),
       ];
+    case 'byHand':
+      return [t(step.textKey)];
     // Nested branches have reads of their own; the rest build the table the players set up
     // the same in every campaign, so the preview needs no word on them.
     case 'when':
@@ -134,6 +136,7 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
     case 'shuffle':
     case 'replaceDeckCard':
     case 'dealBeneath':
+    case 'attach':
       return [];
     default:
       return assertNever(step);

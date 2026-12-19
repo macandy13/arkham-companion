@@ -358,12 +358,14 @@ input[type='search'] {
  * both themes. The table's colour tokens are redefined on the paper, so what lies on it (text,
  * buttons, fields, lines, the game's clue and doom colours) turns to ink without rules of its own.
  * The campaign log brings its own papers on a starfield, so it keeps the table's tokens, and home
- * lays its title straight on the table, with each game a cover of its own paper (`#shelf`). Home's
- * welcome page has no title on the table, so it is a paper page like the others.
+ * lays its title straight on the table, with each game a cover of its own paper (`#shelf`); its
+ * welcome page lies under the same title as a page of paper of its own (`#welcome`).
  */
 #app > main:not(:has(#board, #campaign-log, #home-title)),
 #shelf > li,
+#welcome,
 dialog,
+section[data-mode='location'] > [data-part='sheet'],
 [data-bubble],
 aside[data-notice] {
   --color-background: var(--color-paper);
@@ -382,8 +384,10 @@ aside[data-notice] {
 /* A card dialog (CardDialog) is only the frame around its card and page, so the page is the paper. */
 #app > main:not(:has(#board, #campaign-log, #home-title)),
 #shelf > li,
+#welcome,
 dialog:where(:not([data-shell])),
 dialog[data-shell] > article,
+section[data-mode='location'] > [data-part='sheet'],
 [data-bubble],
 aside[data-notice] {
   border: var(--border-width) solid var(--color-paper-rim);
@@ -796,7 +800,9 @@ dialog[data-shell] > article:has(> button[data-icon='close']) > hgroup {
 }
 
 dialog hgroup > p,
-#app > main > hgroup > p {
+section[data-mode='location'] > [data-part='sheet'] > hgroup > p,
+#app > main > hgroup > p,
+hgroup[data-part='app-title'] > p {
   margin: 0;
   color: var(--color-text-muted);
   font-family: var(--font-family-label);
@@ -805,6 +811,21 @@ dialog hgroup > p,
 
 dialog::backdrop {
   background: var(--color-scrim);
+}
+
+/*
+ * A question about no card (MI.5) stays centred on a phone, never a bottom sheet like a card
+ * dialog: it keeps a margin of table around it, and its footer's buttons share the width.
+ */
+@media (max-width: 40rem) {
+  /* Beats the alert dialog's narrower width, which is wider than a phone. */
+  dialog:not([data-shell]) {
+    max-width: calc(100% - 2 * var(--space-3));
+  }
+
+  dialog:where(:not([data-shell])) footer:has(> button[type='submit']) > button {
+    flex: 1;
+  }
 }
 
 [aria-current='page'] {

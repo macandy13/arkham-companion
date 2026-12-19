@@ -7,23 +7,34 @@ import {
   skillTest,
   cardCode,
   cardDbWith,
+  decisionId,
   discardAtRandom,
+  forEachInvestigator,
+  takeDamage,
+  takeDamageAndHorror,
+  youMustEither,
+  drawCards,
   eachInvestigator,
   encounterSetCode,
   fixed,
   forEachPoint,
+  itsLocation,
+  lead,
   mapId,
   onlyCopy,
   setAsideCopy,
+  spawnEnemyAt,
+  thatCard,
   whenAdvanced,
   whenRevealed,
+  type Ability,
   type AbilityEffect,
   type CardCode,
   type CardDb,
   type CardStats,
   type GridCell,
 } from '@arkham/engine';
-import { prey, setBuilders, spawn } from '../card_builders';
+import { decisionTextKey, prey, setBuilders, spawn } from '../card_builders';
 import {
   GATHERING_CODES,
   GATHERING_SETS,
@@ -59,13 +70,29 @@ export const RETURN_TO_THE_GATHERING_CODES = {
   fieldOfGraves: cardCode('50019'),
   cellar: cardCode('50020'),
   ghoulPits: cardCode('50021'),
+  zealotsSeal: cardCode('50024'),
+  chillFromBelow: cardCode('50040'),
 } as const;
+
+/**
+ * Id of The Zealot's Seal's question to each investigator: 3 or fewer cards in hand, or 4 or more?
+ * The game doesn't track hands, so each investigator answers for their own.
+ */
+export const ZEALOTS_SEAL_DECISION = decisionId('returnToTheGathering.zealotsSeal');
+
+/**
+ * Id of Chill from Below's question for each point the test failed by: discard 1 card at random,
+ * or take 1 damage for the card an empty hand can't discard.
+ */
+export const CHILL_FROM_BELOW_DECISION = decisionId('returnToTheGathering.chillFromBelow');
 
 const codes = RETURN_TO_THE_GATHERING_CODES;
 const core = GATHERING_CODES;
 const sets = RETURN_TO_THE_GATHERING_SETS;
 const build = setBuilders(sets.returnToTheGathering);
 const ghoulTraits = ['Humanoid', 'Monster', 'Ghoul'];
+const zealotsSeal = decisionTextKey(ZEALOTS_SEAL_DECISION);
+const chillFromBelow = decisionTextKey(CHILL_FROM_BELOW_DECISION);
 const oneCard = GRID_CELLS_PER_CARD;
 
 /** The map of the house, which the setup puts into play and every later location joins. */
@@ -107,6 +134,30 @@ function putSetAsideIntoPlay(locations: readonly CardCode[], at: GridCell): Abil
   }));
 }
 
+/**
+ * The Study's "Forced – When an enemy attempts to spawn at a location that is not in play: Put
+ * that location into play and spawn that enemy there.": one ability per set-aside location of
+ * the house, as each joins the house at its own cell (`RETURN_HOUSE_CELLS`). Flesh-Eater (Spawn –
+ * Attic) and Icy Ghoul (Spawn – Cellar) bring theirs into play early this way.
+ */
+function spawnsInTheHouse(): Ability[] {
+  const outOfPlay = {
+    Hallway: cells.hallway,
+    Attic: cells.attic,
+    Cellar: cells.cellar,
+    Parlor: cells.parlor,
+    'Field of Graves': cells.fieldOfGraves,
+    'Ghoul Pits': cells.ghoulPits,
+  } as const satisfies Record<string, GridCell>;
+  return Object.entries(outOfPlay).map(([name, at]) => ({
+    window: { on: 'spawnBlocked', filter: { name } },
+    effects: [
+      { type: 'PutLocationIntoPlay', locationId: itsLocation(), mapId: RETURN_HOUSE, at },
+      spawnEnemyAt(thatCard(), itsLocation()),
+    ],
+  }));
+}
+
 /** Swarm of Rats, of the Core Set's Rats set, which the Ghoul Pits draw. */
 const swarmOfRats = cardCode('01159');
 
@@ -119,9 +170,8 @@ const inTheHallway = eachInvestigator({ at: onlyCopy(codes.hallway) });
  * what the game needs to run its acts and the house; no card text, JSON or images. Treacheries
  * whose text the game doesn't run are played by hand (`byHand`).
  *
- * Left to the players for now (#1878): the Study's action and its spawn at a location not in
- * play, the Bathroom's lost actions after a symbol token,
- * and the Acolyte of Umôrdhoth's "cannot be evaded" while its investigator has no cards in hand
+ * Left to the players for now (#1878): the Bathroom's lost actions after a symbol token, and the
+ * Acolyte of Umôrdhoth's "cannot be evaded" while its investigator has no cards in hand
  * (the app doesn't know the hands).
  */
 export const returnToTheGatheringCardDefs: readonly CardStats[] = [
@@ -164,6 +214,10 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
     connectsTo: ['t'],
     shroud: 3,
     cluesPerInvestigator: 1,
+    // "Only the lead investigator can activate": an action is taken in the taker's own turn, so
+    // the lead's turn being in progress means the lead takes it.
+    actions: [{ actions: 2, condition: { kind: 'turn', of: lead() }, effects: [drawCards(3)] }],
+    abilities: spawnsInTheHouse(),
   }),
   build.location({
     code: codes.guestHall,
@@ -194,6 +248,7 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
   build.location({
     code: codes.hallway,
     name: 'Hallway',
+    unrevealedName: 'Hole in the Wall',
     symbol: 'square',
     connectsTo: ['t', 'triangle', 'plus', 'diamond'],
     unrevealedConnectsTo: ['t'],
@@ -220,6 +275,7 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
   build.location({
     code: codes.fieldOfGraves,
     name: 'Field of Graves',
+    unrevealedName: 'Far Above Your House',
     symbol: 'moon',
     connectsTo: ['triangle'],
     shroud: 2,
@@ -246,6 +302,7 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
   build.location({
     code: codes.ghoulPits,
     name: 'Ghoul Pits',
+    unrevealedName: 'Deep Below Your House',
     symbol: 'tilde',
     connectsTo: ['plus'],
     shroud: 4,
@@ -286,11 +343,28 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
     keywords: [spawn('Bathroom'), { name: 'retaliate' }],
   }),
   build.treachery({
-    code: '50024',
+    code: codes.zealotsSeal,
     name: "The Zealot's Seal",
     traits: ['Hex'],
     quantity: 2,
-    byHand: true,
+    abilities: [
+      forEachInvestigator(
+        whenRevealed(
+          youMustEither(ZEALOTS_SEAL_DECISION, `${zealotsSeal}.prompt`, [
+            {
+              id: 'few',
+              label: `${zealotsSeal}.few`,
+              effects: [takeDamageAndHorror({ damage: 1, horror: 1 })],
+            },
+            {
+              id: 'many',
+              label: `${zealotsSeal}.many`,
+              effects: [skillTest('willpower', 2, { onFail: [discardAtRandom(2)] })],
+            },
+          ]),
+        ),
+      ),
+    ],
   }),
   build.enemy({
     code: '50038',
@@ -318,12 +392,29 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
     keywords: [prey('Fewest cards in hand')],
   }),
   build.treachery({
-    code: '50040',
+    code: codes.chillFromBelow,
     name: 'Chill from Below',
     set: sets.ghoulsOfUmordhoth,
     traits: ['Hazard'],
     quantity: 3,
-    byHand: true,
+    abilities: [
+      whenRevealed(
+        skillTest('willpower', 3, {
+          onFail: [
+            forEachPoint(
+              youMustEither(CHILL_FROM_BELOW_DECISION, `${chillFromBelow}.prompt`, [
+                {
+                  id: 'discard',
+                  label: `${chillFromBelow}.discard`,
+                  effects: [discardAtRandom(1)],
+                },
+                { id: 'handEmpty', label: `${chillFromBelow}.handEmpty`, effects: [takeDamage(1)] },
+              ]),
+            ),
+          ],
+        }),
+      ),
+    ],
   }),
 ];
 

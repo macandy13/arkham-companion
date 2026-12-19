@@ -18,8 +18,8 @@ import {
   type CardScope,
   type InvestigatorScope,
 } from './scopes';
-import type { InvestigatorMeasure, Quantity } from './abilities/types';
-import { quantityFrom } from './abilities/resolve';
+import type { AbilityCondition, InvestigatorMeasure, Quantity } from './abilities/types';
+import { constantConditionHolds, quantityFrom } from './abilities/resolve';
 import { boostedSkills, remainingHealth, remainingSanity } from './investigators';
 import { heldTokens } from './tokens';
 import type {
@@ -116,9 +116,15 @@ export interface LocationActionCostModifier {
  * 'threatArea', by: -1 }` a treachery's "You get -1 [willpower]". Each variant ties the value
  * to what can have it, so a location scope never names an investigator. Like any constant ability
  * it holds while its card is in play, and a location's only once it is revealed
- * (`hasActiveAbilities`). `modifiersOn` is the one place that collects them.
+ * (`hasActiveAbilities`). `modifiersOn` is the one place that collects them. With `while` it holds
+ * only as long as that condition does, read like a constant ability's quantity
+ * (`constantConditionHolds`): Screeching Byakhee's "While engaged with an investigator with
+ * remaining sanity 4 or fewer, Screeching Byakhee gets +1 fight and +1 evade".
  */
-export type Modifier =
+export type Modifier = ModifierChange & { while?: AbilityCondition };
+
+/** What a `Modifier` changes, and on what, without its condition. */
+type ModifierChange =
   | {
       value: LocationValue;
       of: Exclude<CardScope, 'enemiesHere' | 'enemiesAtHost' | 'eachEnemy' | 'currentAgenda'>;
@@ -135,10 +141,12 @@ export type Modifier =
 /**
  * How much a value modifier changes: a number, one per investigator ("+1 health per investigator",
  * `perInvestigator(1)`), or `by` for each point of a quantity read from the modifier's own card
- * ("+1 fight for each doom on it", `{ per: tokensOn(self(), 'doom'), by: 1 }`; `quantityFrom`).
+ * ("+1 fight for each doom on it", `{ per: tokensOn(self(), 'doom'), by: 1 }`; `quantityFrom`),
+ * that `by` one per investigator too ("+X health per investigator", Vault of Earthly Demise:
+ * `{ per: tokensOn(self(), 'resource'), by: perInvestigator(1) }`).
  * `modifiersOn` works it out, so readers see a number (`ActiveModifier.by`).
  */
-export type ModifierAmount = TokenAmount | { per: Quantity; by: number };
+export type ModifierAmount = TokenAmount | { per: Quantity; by: TokenAmount };
 
 /** What a modifier is applied to: a card in play or an investigator. */
 export type ModifiedSubject =
@@ -165,6 +173,13 @@ export function modifiersOn(
     .flatMap((source) =>
       (cardStats(ctx.cards, source.code).modifiers ?? [])
         .filter((modifier) => names(ctx, state, source, modifier, subject))
+        // After `names`, so a condition that reads an investigator's modified limits never asks
+        // for the modifier it decides.
+        .filter(
+          (modifier) =>
+            modifier.while === undefined ||
+            constantConditionHolds(ctx, state, modifier.while, source),
+        )
         .map((modifier) => ({ source, modifier, by: amountOf(ctx, state, source, modifier.by) })),
     );
 }
@@ -177,7 +192,8 @@ function amountOf(
   amount: ModifierAmount,
 ): number {
   return typeof amount === 'object' && 'per' in amount
-    ? amount.by * quantityFrom(ctx, state, amount.per, source)
+    ? resolveAmount(amount.by, state.meta.playerCount) *
+        quantityFrom(ctx, state, amount.per, source)
     : resolveAmount(amount, state.meta.playerCount);
 }
 
@@ -314,7 +330,8 @@ export function withModifiedLimits(
 
 /**
  * The hand size `investigator` discards down to in the upkeep phase: the printed 8
- * (`PRINTED_HAND_SIZE`) plus every active hand size modifier, never below 0. The players keep
+ * (`PRINTED_HAND_SIZE`) plus every active hand size modifier and the players' own change
+ * (`Investigator.handSizeChange`), never below 0. The players keep
  * their hands, so only the investigator's view shows it (`InvestigatorView.handSize`).
  */
 export function handSize(ctx: EngineContext, state: GameState, investigator: Investigator): number {
@@ -326,7 +343,7 @@ export function handSize(ctx: EngineContext, state: GameState, investigator: Inv
     0,
     changes.reduce(
       (total, { modifier, by }) => (modifier.value === 'handSize' ? total + by : total),
-      PRINTED_HAND_SIZE,
+      PRINTED_HAND_SIZE + (investigator.handSizeChange ?? 0),
     ),
   );
 }
@@ -375,7 +392,7 @@ function names(
     case 'health':
       return isInvestigatorScope(modifier.of)
         ? subject.kind === 'investigator' &&
-            binds(state, source, modifier.of, subject.investigatorId)
+            binds(ctx, state, source, modifier.of, subject.investigatorId)
         : subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
     case 'willpower':
     case 'intellect':
@@ -384,13 +401,15 @@ function names(
     case 'sanity':
     case 'handSize':
       return (
-        subject.kind === 'investigator' && binds(state, source, modifier.of, subject.investigatorId)
+        subject.kind === 'investigator' &&
+        binds(ctx, state, source, modifier.of, subject.investigatorId)
       );
     case 'actionCost':
       if (isLocationCost(modifier))
         return subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
       return (
-        subject.kind === 'investigator' && binds(state, source, modifier.of, subject.investigatorId)
+        subject.kind === 'investigator' &&
+        binds(ctx, state, source, modifier.of, subject.investigatorId)
       );
     default:
       return assertNever(modifier);

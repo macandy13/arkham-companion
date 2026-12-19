@@ -8,6 +8,7 @@ import {
   type Ability,
   type ActAdvanceRule,
   type CardAction,
+  type CardFilter,
   type CardCode,
   type Modifier,
   type GroupClueCost,
@@ -15,6 +16,7 @@ import {
   type CardStats,
   type EncounterSetCode,
   type Keyword,
+  type KeywordGrant,
   type CopyLimit,
   type DecisionId,
   type LocationSymbol,
@@ -148,6 +150,8 @@ function act({
 export interface LocationOptions {
   code: string;
   name: string;
+  /** The name its unrevealed side prints, where that differs from `name` ("Hole in the Wall"). */
+  unrevealedName?: string;
   set: EncounterSetCode;
   /** The file type of its pictures on ArkhamDB; PNG by default. */
   pictures?: PictureFormat;
@@ -175,12 +179,15 @@ export interface LocationOptions {
   modifiers?: readonly Modifier[];
   /** The clues the investigators spend as a group to enter it while unrevealed (Underground Cistern). */
   enterCost?: GroupClueCost;
+  /** The enemies that spawn here instead of at their normal location (Your House, the Ghoul Priest). */
+  spawnsHere?: CardFilter;
 }
 
 /** Card stats for a hand-entered location of `set`, with both printed sides. */
 function location({
   code,
   name,
+  unrevealedName,
   set,
   shroud,
   cluesPerInvestigator,
@@ -196,10 +203,12 @@ function location({
   restrictions,
   modifiers,
   enterCost,
+  spawnsHere,
   pictures,
 }: LocationOptions): CardStats {
   return {
     ...scenarioCard(code, name, set, pictures),
+    ...(unrevealedName === undefined ? {} : { unrevealedName }),
     typeCode: 'location',
     traits: traitsOf(traits),
     shroud,
@@ -215,6 +224,7 @@ function location({
     ...(restrictions === undefined ? {} : { restrictions }),
     ...(modifiers === undefined ? {} : { modifiers }),
     ...(enterCost === undefined ? {} : { enterCost }),
+    ...(spawnsHere === undefined ? {} : { spawnsHere }),
   };
 }
 
@@ -293,6 +303,8 @@ export interface TreacheryOptions {
   actions?: readonly CardAction[];
   /** Its "cannot" abilities (Locked Door: its location cannot be investigated). */
   restrictions?: readonly CardRestriction[];
+  /** Keywords it gives other cards (Mask of Umôrdhoth: its enemy gains aloof or retaliate). */
+  keywordGrants?: readonly KeywordGrant[];
   /**
    * Set for a treachery whose text the game doesn't run yet (`CardStats.byHand`): drawn, it waits
    * for the players to do it by hand. Dropped once its abilities are written.
@@ -313,6 +325,7 @@ function treachery({
   modifiers,
   actions,
   restrictions,
+  keywordGrants,
   byHand,
   pictures,
 }: TreacheryOptions): CardStats {
@@ -330,6 +343,7 @@ function treachery({
     ...(modifiers ? { modifiers } : {}),
     ...(actions ? { actions } : {}),
     ...(restrictions ? { restrictions } : {}),
+    ...(keywordGrants ? { keywordGrants } : {}),
     ...(byHand ? { byHand } : {}),
   };
 }

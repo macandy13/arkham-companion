@@ -90,11 +90,13 @@ function LocationValues({ location }: { location: LocationView }) {
 }
 
 /**
- * What the players see of one location in the phone's location mode (`LocationFocus`): its name
- * as a heading (`titleId`) with its shroud and clues beside it, its card, drawn like its tile with
- * the pieces on it, and the parts the details' page shows too (`LocationPage`), its connections
- * behind a pencil (`compact`), since the screen is small and they change rarely. The location mode
- * sets its neighbours around the card (`around`).
+ * What the players see of one location in the phone's location mode (`LocationFocus`): the
+ * location's card, drawn like its tile with the pieces on it, on the table, where the location mode
+ * sets its neighbours around it (`around`), and under it a paper sheet like a card dialog's page:
+ * the kicker, its name as a heading (`titleId`) with its shroud and clues under it, and the parts
+ * the details' page shows too (`LocationPage`), its connections behind a pencil (`compact`), since
+ * the screen is small and they change rarely. The card keeps the table's look, so its tokens still
+ * drag to and from the pool; the sheet holds what the players read and tap.
  */
 export function LocationContent({
   board,
@@ -110,22 +112,22 @@ export function LocationContent({
   onLeave?: () => void;
 }) {
   const { t } = useTranslation();
+  const card = <InteractiveLocationCard board={board} location={location} />;
   return (
     <>
-      <hgroup>
-        <h2 id={titleId}>{location.name}</h2>
-        <p>
-          {location.revealed
-            ? t('location.facts', { shroud: location.shroud, clues: location.clues })
-            : t('location.unrevealed')}
-        </p>
-      </hgroup>
-      {around ? (
-        around(<InteractiveLocationCard board={board} location={location} />)
-      ) : (
-        <InteractiveLocationCard board={board} location={location} />
-      )}
-      <LocationPage board={board} location={location} compact {...(onLeave ? { onLeave } : {})} />
+      <div data-part="table">{around ? around(card) : card}</div>
+      <article data-part="sheet">
+        <hgroup>
+          <p>{t('terms.location')}</p>
+          <h2 id={titleId}>{location.name}</h2>
+          <p>
+            {location.revealed
+              ? t('location.facts', { shroud: location.shroud, clues: location.clues })
+              : t('location.unrevealed')}
+          </p>
+        </hgroup>
+        <LocationPage board={board} location={location} compact {...(onLeave ? { onLeave } : {})} />
+      </article>
     </>
   );
 }

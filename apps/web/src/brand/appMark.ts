@@ -42,9 +42,6 @@ export const MARK_TICKS: readonly MarkTick[] = Array.from({ length: MARK_TICK_CO
   };
 });
 
-/** The rings' radii: the outer rim and the inner ring the ticks stand on. */
-export const MARK_RINGS = { outer: OUTER_RADIUS, inner: INNER_RADIUS } as const;
-
 /**
  * The icon's colours: the night table and the brass of the playmat (tokens.css
  * `--color-background`, `--color-brass-light`). The manifest takes the ground too, so the splash
@@ -53,12 +50,12 @@ export const MARK_RINGS = { outer: OUTER_RADIUS, inner: INNER_RADIUS } as const;
 export const MARK_COLOURS = { ground: '#0b1614', ink: '#d9b86e' } as const;
 
 /** The star's four long points. */
-export const MARK_STAR = 'M50 22 L55 45 L78 50 L55 55 L50 78 L45 55 L22 50 L45 45 Z';
+const MARK_STAR = 'M50 22 L55 45 L78 50 L55 55 L50 78 L45 55 L22 50 L45 45 Z';
 /** The four short points between the long ones, drawn rotated by 45° and fainter. */
-export const MARK_STAR_SHORT = 'M50 34 L53 47 L66 50 L53 53 L50 66 L47 53 L34 50 L47 47 Z';
+const MARK_STAR_SHORT = 'M50 34 L53 47 L66 50 L53 53 L50 66 L47 53 L34 50 L47 47 Z';
 
 /** The small hole at the star's centre, cut from both stars (`fill-rule="evenodd"`). */
-export const MARK_EYE = 'M54 50 A4 4 0 1 0 46 50 A4 4 0 1 0 54 50 Z';
+const MARK_EYE = 'M54 50 A4 4 0 1 0 46 50 A4 4 0 1 0 54 50 Z';
 
 /** Line widths: the outer rim, the inner ring, a long tick and a short one. */
 export const MARK_STROKES = { rim: 1.6, ring: 1, long: 1.2, short: 0.7 } as const;

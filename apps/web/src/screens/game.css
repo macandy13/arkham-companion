@@ -1302,47 +1302,94 @@
     touch-action: none;
   }
 
-  /* The location mode (LocationFocus) fills the room between the strips and scrolls on its own. */
+  /*
+   * The location mode (LocationFocus) fills the room between the strips: the card with its
+   * neighbours on the table, scrolling on its own, and the paper sheet along the bottom.
+   */
   #board[data-view='map'] > #map > section[data-mode='location'] {
     flex: 1;
     flex-wrap: nowrap;
     align-self: stretch;
     min-height: 0;
+    gap: 0;
+  }
+
+  #board[data-view='map'] > #map > section[data-mode='location'] > [data-part='table'] {
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
-    padding: var(--space-2) var(--space-3);
+    padding: calc(var(--touch-target) + var(--space-3)) var(--space-3) var(--space-3);
   }
 
-  /* Each part keeps its height, so the column scrolls instead of squeezing them. */
-  #board[data-view='map'] > #map > section[data-mode='location'] > * {
-    flex: none;
-  }
-
-  /* The × that brings the map back takes the dialog's (base.css), in the section's padding corner. */
+  /* The × that brings the map back takes the dialog's (base.css), in the table's corner. */
   #board[data-view='map'] > #map > section[data-mode='location'] > button[data-icon='close'] {
     top: var(--space-2);
     right: var(--space-3);
   }
 
-  /* The title with the shroud and clues beside it, clear of the pencil and the × at its end. */
-  #board[data-view='map'] > #map > section[data-mode='location'] > hgroup {
+  /*
+   * The sheet: the card dialog's page on a phone (card_dialog.css), rounded at its top with the
+   * handle a sheet shows, holding the kicker, the title and the values over the action row. It
+   * scrolls on its own when the reminders make it taller than half the screen.
+   */
+  #board[data-view='map'] > #map > section[data-mode='location'] > [data-part='sheet'] {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: var(--space-2);
-    min-height: var(--touch-target);
-    padding-inline-end: calc(2 * var(--touch-target) + var(--space-2));
+    flex: none;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-height: var(--location-sheet-max-height);
+    overflow-y: auto;
+    padding: var(--space-2) var(--space-3) calc(var(--space-3) + var(--safe-bottom));
+    border-block-end: none;
+    border-radius: var(--card-dialog-sheet-radius) var(--card-dialog-sheet-radius) 0 0;
   }
 
-  #board[data-view='map'] > #map > section[data-mode='location'] > hgroup > p {
+  #board[data-view='map'] > #map > section[data-mode='location'] > [data-part='sheet']::before {
+    content: '';
+    align-self: center;
+    flex: none;
+    width: var(--card-dialog-grab-width);
+    height: var(--card-dialog-grab-height);
+    border-radius: var(--radius-pill);
+    background: var(--color-paper-rim);
+  }
+
+  #board[data-view='map'] > #map > section[data-mode='location'] > [data-part='sheet'] > hgroup {
     margin: 0;
-    color: var(--color-text-muted);
+    text-align: center;
   }
 
-  /* The pencil that changes the connections stands left of the ×, its menu opening below it. */
+  #board[data-view='map']
+    > #map
+    > section[data-mode='location']
+    > [data-part='sheet']
+    > hgroup
+    > h2 {
+    font-size: var(--font-size-title);
+  }
+
+  #board[data-view='map']
+    > #map
+    > section[data-mode='location']
+    > [data-part='sheet']
+    > hgroup
+    > p:last-child {
+    font-family: inherit;
+    font-style: normal;
+  }
+
+  /*
+   * The pencil that changes the connections stands left of the ×, on the table, so it takes the
+   * table's colours though the sheet holds it; its menu opens below it.
+   */
   #board[data-view='map']
     > #map
     > section[data-mode='location']
     [data-part='connections'][data-compact] {
+    --color-text: var(--table-text);
+    --color-border: var(--table-border);
+    --color-surface: var(--table-surface);
+
     position: absolute;
     top: var(--space-2);
     right: calc(var(--space-3) + var(--touch-target) + var(--space-2));

@@ -7,6 +7,7 @@ import {
   graspingHandsDrawnExport,
   graveyardTestExport,
   tangledThicketRevealedExport,
+  corpseRiddenClearingRevealedExport,
   rolandSurroundedExport,
   rolandHurtExport,
   rolandThreatenedExport,
@@ -485,6 +486,20 @@ test('the Tangled Thicket revealed with its double slash, the other Arkham Woods
   await expect(map.getByRole('img', { name: 'Connection symbol: square' })).toHaveCount(3);
 });
 
+test('the Corpse-Ridden Clearing revealed with its comma, the other Arkham Woods still showing their square', async ({
+  page,
+}) => {
+  await resumeImportedGame(
+    page,
+    'The Corpse-Ridden Clearing revealed',
+    corpseRiddenClearingRevealedExport('The Corpse-Ridden Clearing revealed'),
+  );
+  const map = page.locator('#map');
+
+  await expect(map.getByRole('img', { name: 'Connection symbol: comma' })).toHaveCount(1);
+  await expect(map.getByRole('img', { name: 'Connection symbol: square' })).toHaveCount(3);
+});
+
 test('the status row marked offline once the network is gone', async ({ page }) => {
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
@@ -539,4 +554,22 @@ test('the refusal toast after Roland Banks is dragged from the Attic to the Cell
   await expect(page.getByRole('alert', { name: 'Not possible' })).toContainText(
     'Those locations are not connected.',
   );
+});
+
+test('Roland Banks’ hand size raised by hand on his whole card, for a player card the app doesn’t know', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  await expect(roland.getByRole('img', { name: /^Hand size/ })).toHaveCount(0);
+
+  await roland.getByRole('button', { name: "Show Roland Banks's card" }).click();
+  const card = page.getByRole('dialog', { name: 'Roland Banks' });
+  await card.getByRole('img', { name: 'Hand size 8' }).dblclick();
+  await page
+    .getByRole('complementary', { name: 'Roland Banks · Hand size' })
+    .getByRole('button', { name: 'Raise the hand size' })
+    .click();
+
+  await expect(card.getByRole('img', { name: 'Hand size 9' })).toBeVisible();
 });

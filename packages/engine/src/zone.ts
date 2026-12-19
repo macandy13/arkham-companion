@@ -17,6 +17,12 @@ export type Zone =
    * discarded only once the revelation has resolved, so it waits here.
    */
   | { kind: 'resolving' }
+  /**
+   * Encounter cards drawn together by one ability (`DrawEncounterCards`), facedown out of play
+   * while they wait their turn to resolve: drawn already, so a surge or an effect on the top of
+   * the encounter deck can't reach them (Rules Reference, "Drawing Cards").
+   */
+  | { kind: 'drawn' }
   /** An agenda deck; `number` names a further one beside the first (`DeckNumber`). */
   | { kind: 'agendaDeck'; number?: DeckNumber }
   | { kind: 'actDeck'; number?: DeckNumber }
@@ -114,6 +120,9 @@ export const outOfGame: ZoneOf<'outOfGame'> = { kind: 'outOfGame' };
 
 /** A drawn encounter card while its revelation resolves. */
 export const resolvingZone: ZoneOf<'resolving'> = { kind: 'resolving' };
+
+/** The encounter cards drawn together, waiting to resolve (`DrawEncounterCards`). */
+export const drawnZone: ZoneOf<'drawn'> = { kind: 'drawn' };
 
 /** Cards worth victory points the players have earned this scenario, counted at its end. */
 export const victoryDisplay: ZoneOf<'victoryDisplay'> = { kind: 'victoryDisplay' };

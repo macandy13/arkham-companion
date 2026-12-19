@@ -1,25 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankLocation,
   byName,
   cardDbWith,
+  encounterDeck,
+  newGame,
   checkInvariants,
   instanceId,
   investigatorId,
   mapId,
   PlayTable,
   type Command,
+  type CardCode,
   type InvestigatorId,
   type ScenarioContext,
 } from '@arkham/engine';
 import {
   answer,
+  cardIn,
   codesIn,
   investigatorSeats,
   randomHandDiscards,
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
 import { GATHERING_CODES, WHATS_GOING_ON_DECISION } from '../the_gathering/cards';
-import { RETURN_TO_THE_GATHERING_CODES, returnToTheGatheringCards } from './cards';
+import {
+  CHILL_FROM_BELOW_DECISION,
+  RETURN_TO_THE_GATHERING_CODES,
+  ZEALOTS_SEAL_DECISION,
+  returnToTheGatheringCards,
+} from './cards';
 import { returnToTheGathering } from './scenario';
 
 const ctx: ScenarioContext = {
@@ -31,6 +41,8 @@ const tank = investigatorId('tank');
 const seeker = investigatorId('seeker');
 /** The encounter deck's one Grave-Eater (Ghouls of Umôrdhoth). */
 const graveEater = instanceId('50038#1');
+/** The encounter deck's one Flesh-Eater (the Gathering's set), "Spawn – Attic". */
+const fleshEater = instanceId('01118#1');
 
 /** Two investigators, tank (the lead) and seeker, at a table shuffled with `seed`. */
 function twoPlayerTable(seed: number): PlayTable {
@@ -178,7 +190,7 @@ describe('Return to the Gathering act 1, Mysterious Gateway', () => {
 
     table.spendCluesToAdvanceAct();
 
-    expect(table.board.locationsOn(house)).toContain('Hallway');
+    expect(table.board.locationsOn(house)).toContain('Hole in the Wall');
     expect(table.board.decisions).toMatchObject([
       { kind: 'chooseInvestigator', options: ['tank', 'seeker'] },
     ]);
@@ -236,17 +248,20 @@ describe('Return to the Gathering act 1, Mysterious Gateway', () => {
 
 describe('Return to the Gathering house', () => {
   it.each([
-    { room: 'Attic', puts: 'Field of Graves' },
-    { room: 'Cellar', puts: 'Ghoul Pits' },
-  ])('puts the $puts into play as tank enters the Return to $room', ({ room, puts }) => {
-    // Seed 1 sets aside the Return to Attic and Cellar.
-    const table = throughTheGateway(1);
+    { room: 'Attic', puts: 'Field of Graves', unrevealed: 'Far Above Your House' },
+    { room: 'Cellar', puts: 'Ghoul Pits', unrevealed: 'Deep Below Your House' },
+  ])(
+    'puts the $puts, still "$unrevealed", into play as tank enters the Return to $room',
+    ({ room, unrevealed }) => {
+      // Seed 1 sets aside the Return to Attic and Cellar.
+      const table = throughTheGateway(1);
 
-    table.moveTo(tank, byName(room));
+      table.moveTo(tank, byName(room));
 
-    expect(table.board.locationsOn(house)).toContain(puts);
-    expect(checkInvariants(table.state)).toEqual([]);
-  });
+      expect(table.board.locationsOn(house)).toContain(unrevealed);
+      expect(checkInvariants(table.state)).toEqual([]);
+    },
+  );
 
   it('keeps the Field of Graves set aside when the Core Set Attic was chosen', () => {
     // Seed 3 sets aside the Core Set Attic and Cellar.
@@ -333,6 +348,31 @@ describe('Return to the Gathering location and enemy abilities', () => {
     return table;
   }
 
+  it('lets tank, the lead, spend 2 actions in the Study to draw 3 cards, but not seeker', () => {
+    const table = twoPlayerTable(1);
+    const study = table.board.location(byName('Study')).id;
+    table.nextPhase();
+    table.startTurn(seeker);
+    const seekersActions = table.board.cardActions(seeker);
+    table.endTurn(seeker);
+    table.startTurn(tank);
+
+    table.useCardAction(tank, byName('Study'));
+
+    expect(table.board.perInvestigator('at')).toEqual({ tank: 'Study', seeker: 'Study' });
+    expect(seekersActions).toEqual([]);
+    expect(table.events).toContainEqual({
+      type: 'CommandDeferred',
+      command: {
+        type: 'DrawCards',
+        investigatorId: tank,
+        amount: 3,
+        source: { cardId: study, window: 'action' },
+      },
+    });
+    expect(table.board.investigator(tank)).toMatchObject({ actions: 1 });
+  });
+
   it('forbids tank the draw action in the Guest Hall, not seeker elsewhere', () => {
     const table = twoPlayerTable(1);
     table.nextPhase();
@@ -398,6 +438,18 @@ describe('Return to the Gathering location and enemy abilities', () => {
     expect(events.map((event) => event.type)).toContain('DeckShuffled');
   });
 
+  it('puts the set-aside Attic into play when Flesh-Eater spawns there', () => {
+    const table = soloTable(1);
+    table.nextPhase();
+    // No draw brings Flesh-Eater out on a fixed seed, so tank spawns it by hand as if drawn.
+    table.play({ type: 'SpawnEnemy', enemyId: fleshEater, investigatorId: tank });
+
+    const attic = table.board.location(byName('Attic'));
+    expect(table.board.locationsOn(house)).toContain('Attic');
+    expect(attic.revealed).toBe(false);
+    expect(table.board.enemiesAt(attic.id).map((enemy) => enemy.name)).toEqual(['Flesh-Eater']);
+  });
+
   it('has tank discard 1 random card after the Grave-Eater attacks', () => {
     const table = soloTable(1);
     table.nextPhase();
@@ -411,5 +463,62 @@ describe('Return to the Gathering location and enemy abilities', () => {
     table.resolveEnemyAttacks();
 
     expect(randomHandDiscards(table.events.slice(logged), tank)).toBe(1);
+  });
+});
+
+describe('Return to the Gathering treacheries that ask about hands', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const hall = instanceId('hall');
+  /** Alice and Bob in the hall, the treachery `code` on top of the encounter deck. */
+  const tableWith = (code: CardCode) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: hall })
+        .withCard(instanceId('treachery'), cardIn(returnToTheGatheringCards, code), encounterDeck),
+    );
+
+  it("asks alice, then bob, about The Zealot's Seal: alice answers 3 or fewer cards and takes 1 damage and 1 horror, bob answers 4 or more, fails willpower (2) and discards 2 at random", () => {
+    const table = tableWith(RETURN_TO_THE_GATHERING_CODES.zealotsSeal);
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(byName("The Zealot's Seal"));
+    const logged = table.events.length;
+
+    table.play(answer(ZEALOTS_SEAL_DECISION, 'few'));
+    table.takeWounds(alice);
+    table.play(answer(ZEALOTS_SEAL_DECISION, 'many'));
+    table.resolveTest('fail', { for: bob });
+
+    expect(table.board.investigator(alice)).toMatchObject({ damage: 1, horror: 1 });
+    expect(table.board.investigator(bob)).toMatchObject({ damage: 0, horror: 0 });
+    expect(table.events.slice(logged)).toContainEqual(
+      expect.objectContaining({
+        type: 'CommandDeferred',
+        command: expect.objectContaining({
+          type: 'DiscardFromHand',
+          investigatorId: bob,
+          amount: 2,
+          atRandom: true,
+        }),
+      }),
+    );
+    expect(randomHandDiscards(table.events.slice(logged), alice)).toBe(0);
+  });
+
+  it('asks alice once for each point she fails Chill from Below by: 1 random discard, then 1 damage for the card her empty hand lacks', () => {
+    const table = tableWith(RETURN_TO_THE_GATHERING_CODES.chillFromBelow);
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(byName('Chill from Below'));
+    const logged = table.events.length;
+
+    table.resolveTest({ failedBy: 2 }, { for: alice });
+    table.play(answer(CHILL_FROM_BELOW_DECISION, 'discard'));
+    table.play(answer(CHILL_FROM_BELOW_DECISION, 'handEmpty'));
+    table.takeWounds(alice);
+
+    expect(randomHandDiscards(table.events.slice(logged), alice)).toBe(1);
+    expect(table.board.investigator(alice)).toMatchObject({ damage: 1, horror: 0 });
   });
 });

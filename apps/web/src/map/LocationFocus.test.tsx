@@ -65,6 +65,18 @@ describe('LocationFocus', () => {
       </PlayingOn>,
     );
 
+  it('puts the Hallway’s name, values and actions on the sheet under its card', () => {
+    renderHallway();
+
+    const sheet = screen.getByRole('article');
+    expect(within(sheet).getByRole('heading', { name: 'hallway' })).toBeDefined();
+    expect(within(sheet).getByText('Shroud 0 · Clues 0')).toBeDefined();
+    expect(
+      within(sheet).getByRole('button', { name: 'Remove hallway, moving what is there to…' }),
+    ).toBeDefined();
+    expect(within(sheet).queryByRole('group', { name: 'The card of hallway' })).toBeNull();
+  });
+
   it.each([
     { side: 'Above', neighbour: 'Go to study, alder' },
     { side: 'To the left', neighbour: 'Go to attic' },

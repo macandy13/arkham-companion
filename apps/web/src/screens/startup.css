@@ -1,4 +1,7 @@
-/* The loading screen on the table (MD.4b, `StartupScreen`): the mark over the name and the steps. */
+/*
+ * The loading screen on the table (MD.4b, `StartupScreen`): the app's title (home_title.css), the
+ * spinner with its word, and the steps.
+ */
 #startup {
   display: grid;
   place-content: center;
@@ -11,24 +14,9 @@
   color: var(--color-text-muted);
 }
 
+/* The progress bar only counts the steps for assistive technology; it takes no row. */
 #startup > [role='progressbar'] {
-  inline-size: var(--mark-startup-size);
-  block-size: var(--mark-startup-size);
-  color: var(--color-accent);
-}
-
-#startup > [role='progressbar'] > svg {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-}
-
-#startup > h1 {
-  margin: 0;
-  font-family: var(--font-family-display);
-  font-size: var(--font-size-title);
-  font-weight: normal;
-  color: var(--color-accent);
+  position: absolute;
 }
 
 #startup > p {

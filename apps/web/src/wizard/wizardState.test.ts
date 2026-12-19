@@ -64,6 +64,7 @@ describe('offeredTargets', () => {
         'the-devourer-below',
         'return-to-the-gathering',
         'return-to-the-midnight-masks',
+        'return-to-the-devourer-below',
         'spreading-flames',
         'smoke-and-mirrors',
         'queen-of-ash',
@@ -82,6 +83,7 @@ describe('offeredTargets', () => {
         'the-devourer-below',
         'return-to-the-gathering',
         'return-to-the-midnight-masks',
+        'return-to-the-devourer-below',
       ],
     },
     {
@@ -92,6 +94,7 @@ describe('offeredTargets', () => {
         'the-devourer-below',
         'return-to-the-gathering',
         'return-to-the-midnight-masks',
+        'return-to-the-devourer-below',
       ],
     },
     {
@@ -104,8 +107,15 @@ describe('offeredTargets', () => {
   });
 
   it.each([
-    { owned: undefined, campaigns: ['night-of-the-zealot', 'brethren-of-ash'] },
+    {
+      owned: undefined,
+      campaigns: ['night-of-the-zealot', 'return-to-the-night-of-the-zealot', 'brethren-of-ash'],
+    },
     { owned: ['core'], campaigns: ['night-of-the-zealot'] },
+    {
+      owned: ['rcore', 'rtnotz'],
+      campaigns: ['night-of-the-zealot', 'return-to-the-night-of-the-zealot'],
+    },
     { owned: ['core_2026'], campaigns: ['brethren-of-ash'] },
     { owned: ['dwl'], campaigns: [] },
   ])('offers the campaigns of the packs $owned', ({ owned, campaigns }) => {

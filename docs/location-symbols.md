@@ -10,7 +10,7 @@ Front and back are ArkhamDB's sides: for most packs the back is the unrevealed s
 
 ## The symbols
 
-Fifteen glyphs, each always in the same colour. The hex values are the ones the app uses, sampled from Night of the Zealot's pictures, heart and star from Return to the Night of the Zealot's (Bedroom, Bathroom), spade and clover from the Core Set (2026)'s (Your Friend's Room, Sewer Tunnels); comma gets its value with its task, checked against a card. The name is the suggested `LocationSymbol` value.
+Fifteen glyphs, each always in the same colour. The hex values are the ones the app uses, sampled from Night of the Zealot's pictures, heart and star from Return to the Night of the Zealot's (Bedroom, Bathroom), comma from its Corpse-Ridden Clearing, spade and clover from the Core Set (2026)'s (Your Friend's Room, Sewer Tunnels). The name is the suggested `LocationSymbol` value.
 
 | Symbol         | Glyph       | Colour                | Sides | First needed by                                 | Task            |
 | -------------- | ----------- | --------------------- | ----- | ----------------------------------------------- | --------------- |
@@ -26,7 +26,7 @@ Fifteen glyphs, each always in the same colour. The hex values are the ones the 
 | `double_slash` | two slashes | dark green `#2f3f2c`  | 96    | The Devourer Below (Arkham Woods)               | [#626]          |
 | `heart`        | heart       | orange `#ad6335`      | 80    | Core Set (2026) (Miskatonic Quad's connections) | [#638]          |
 | `star`         | star        | dark purple `#322331` | 88    | Core Set (2026) (Sewer Tunnels)                 | [#638]          |
-| `comma`        | curl        | rust                  | 36    | Return to the Devourer Below (Arkham Woods)     | [#637]          |
+| `comma`        | curl        | rust `#764729`        | 36    | Return to the Devourer Below (Arkham Woods)     | [#637]          |
 | `spade`        | spade       | pink `#ab629b`        | 15    | Core Set (2026) (Your Friend's Room)            | [#638]          |
 | `clover`       | clover      | sage `#82946d`        | 31    | Core Set (2026) (Sewer Tunnels)                 | [#638]          |
 

@@ -8,6 +8,9 @@ import {
   blankTreachery,
   cardCode,
   duringAgenda,
+  atStage,
+  ifCondition,
+  not,
   eachEnemy,
   eachInvestigator,
   eachInZone,
@@ -258,6 +261,30 @@ describe('a condition on the current agenda', () => {
 
     expect(advanced.agenda.current).toBe(secondAgenda);
     expect(tokensOf(after, alice).horror).toBe(1);
+  });
+});
+
+describe('a condition on the current agenda’s stage', () => {
+  /** "Revelation – If the current agenda is not agenda 1, take 1 horror." */
+  const omenCard = blankTreachery('omen', {
+    abilities: [ifCondition(not(atStage('agenda', [1])), whenRevealed(direct(takeHorror(1))))],
+  });
+
+  it.each([
+    { agenda: 'the usual agenda 1', code: 'agenda_1a', stage: 1, horror: 0 },
+    { agenda: 'another version of agenda 1', code: 'agenda_1c', stage: 1, horror: 0 },
+    { agenda: 'agenda 2', code: 'agenda_2a', stage: 2, horror: 1 },
+  ])('gives alice $horror horror during $agenda', ({ code, stage, horror }) => {
+    const { context, state } = newGame()
+      .withAgenda(instanceId(code), blankAgenda(code, fixed(5), { stage: { number: stage } }))
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(omen, omenCard, encounterDeck)
+      .start();
+
+    const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
+
+    expect(tokensOf(after, alice).horror).toBe(horror);
   });
 });
 
