@@ -1,3 +1,4 @@
+import { assertNever } from '@arkham/util';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -136,5 +137,7 @@ function importFailureText(error: unknown): string {
       return 'games.importOlderVersion';
     case 'invalid':
       return 'games.importInvalid';
+    default:
+      return assertNever(error.reason);
   }
 }
