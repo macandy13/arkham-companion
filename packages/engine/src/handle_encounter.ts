@@ -1,9 +1,11 @@
 import { asArray } from '@arkham/util';
 import { cardStats, type CardStats, type EngineContext } from './cards';
 import type {
+  DiscardEncounterCardsUntil,
   DrawCard,
   DrawEncounterCards,
   DrawWeakness,
+  ShuffleEncounterDiscard,
   GainSurge,
   ResolveRevelation,
 } from './commands';
@@ -369,6 +371,21 @@ function cardsAbove(state: GameState, cardId: InstanceId): readonly InstanceId[]
   return index < 0 ? [] : deck.slice(0, index);
 }
 
+/** `DiscardEncounterCardsUntil`: see the command. */
+export function handleDiscardEncounterCardsUntil(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: DiscardEncounterCardsUntil,
+): Event[] {
+  const deck = cardsInZone(state, encounterDeck).map((id) => requireCard(state.cards, id));
+  const matches = deck
+    .map((card, index) => ({ card, index }))
+    .filter(({ card }) => matchesStats(cardStats(ctx.cards, card.code), cmd.match));
+  if (matches.length === 0) return [];
+  const end = matches.length < cmd.count ? deck.length : (matches[cmd.count - 1]?.index ?? 0) + 1;
+  return deck.slice(0, end).map((card) => cardMoved(state, card, encounterDiscard, 0));
+}
+
 /** `ShuffleEncounterDeck`: the deck in a new order; an empty deck stays as it is. */
 export function handleShuffleEncounterDeck(state: GameState): DeckShuffled[] {
   const deck = cardsInZone(state, encounterDeck);
@@ -382,7 +399,11 @@ export function handleShuffleEncounterDeck(state: GameState): DeckShuffled[] {
  * which is then shuffled. Rules Reference, "Discard Piles": shuffling an empty
  * discard pile into a deck does not shuffle the deck, so that yields nothing.
  */
-export function handleShuffleEncounterDiscard(state: GameState): Event[] {
+export function handleShuffleEncounterDiscard(
+  state: GameState,
+  cmd: ShuffleEncounterDiscard,
+): Event[] {
+  if (cmd.ifDeckEmpty) return refillIfEmpty(state);
   return shuffleInto(state, cardsInZone(state, encounterDiscard), encounterDeck);
 }
 

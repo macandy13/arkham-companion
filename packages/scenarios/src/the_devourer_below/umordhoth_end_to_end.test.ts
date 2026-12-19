@@ -35,7 +35,6 @@ import {
   type InstanceId,
   type InvestigatorId,
   type ScenarioContext,
-  placeDoomOn,
 } from '@arkham/engine';
 import {
   DEVOURER_BELOW_CODES as codes,
@@ -61,7 +60,6 @@ const seats = [
   { id: roland, code: rolandBanks.code },
   { id: daisy, code: daisyWalker.code },
 ];
-const mainPath = instanceId(`${codes.mainPath}#1`);
 const ritualSite = instanceId(`${codes.ritualSite}#1`);
 const vengeanceAwaits = instanceId(`${codes.vengeanceAwaits}#1`);
 const umordhoth = 'Umôrdhoth';
@@ -183,18 +181,15 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 7', () => {
     table.nextPhase();
     table.nextPhase();
 
-    // Round 4 – the Wizard's doom fills agenda 1. Its reverse side is done by
-    // hand: the discard goes back into the encounter deck, and the first
-    // Monster from its top, a Goat Spawn, spawns at the Main Path with 1 doom.
+    // Round 4 – the Wizard's doom fills agenda 1. Its reverse side shuffles
+    // the discard back into the encounter deck, and the first Monster from its
+    // top, a Goat Spawn, spawns at the Main Path, where Roland takes it on, with
+    // 1 doom.
     expect(table.nextPhase()).toMatchObject({ round: 4, phase: 'mythos' });
     table.answer(byName('The Arkham Woods'), 'yes');
+    table.answer(byName('Goat Spawn'), 'Roland Banks');
     expect(table.board.agenda).toMatchObject({ name: 'The Ritual Begins', doom: 0 });
-    table.play({ type: 'ShuffleEncounterDiscard' });
-    table.step(() => {
-      table.play({ type: 'SpawnEnemy', enemyId: secondGoat, at: mainPath });
-      table.answer(byName('Goat Spawn'), 'Roland Banks');
-      table.play(placeDoomOn(secondGoat, 1));
-    });
+    expect(table.board.enemy(secondGoat)).toMatchObject({ engagedWith: roland, doom: 1 });
     table.nextPhase();
     table.nextPhase();
     table.startTurn(roland);

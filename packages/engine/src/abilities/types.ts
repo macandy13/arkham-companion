@@ -493,6 +493,7 @@ export type AbilityCommand =
           | 'BecomeActAndAgenda'
           | 'ShuffleEncounterDiscard'
           | 'ShuffleEncounterDeck'
+          | 'DiscardEncounterCardsUntil'
           | 'DrawCard'
           | 'DefeatInvestigator'
           | 'Resign'
