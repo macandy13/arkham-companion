@@ -116,18 +116,23 @@ describe('game export format', () => {
     expect(replay(parsed.events.map((e) => e.event))).toEqual(replay(events));
   });
 
-  it('rejects an export from a newer state version', () => {
+  it.each([
+    { name: 'a newer', stateVersion: STATE_VERSION + 1, failure: 'newerVersion' },
+    { name: 'an older', stateVersion: STATE_VERSION - 1, failure: 'olderVersion' },
+  ])('rejects an export from $name state version', ({ stateVersion, failure }) => {
     const text = JSON.stringify({
       ...JSON.parse(serialiseGameExport('t', 0, stored([started]))),
-      stateVersion: STATE_VERSION + 1,
+      stateVersion,
     });
-    expect(failureOf(text)).toBe('newerVersion');
+    expect(failureOf(text)).toBe(failure);
   });
 
   it('rejects text that is not JSON, other JSON and unknown events', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect(failureOf('not json')).toBe('invalid');
-    expect(failureOf('{"format":"other","stateVersion":1}')).toBe('invalid');
+    expect(failureOf(JSON.stringify({ format: 'other', stateVersion: STATE_VERSION }))).toBe(
+      'invalid',
+    );
     const unknownEvent = serialiseGameExport(
       't',
       0,

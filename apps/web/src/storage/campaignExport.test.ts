@@ -181,6 +181,11 @@ describe('campaign export', () => {
       text: JSON.stringify({ ...JSON.parse(zealotExport), stateVersion: STATE_VERSION + 1 }),
       reason: 'newerVersion',
     },
+    {
+      case: 'an export of an older version',
+      text: JSON.stringify({ ...JSON.parse(zealotExport), stateVersion: STATE_VERSION - 1 }),
+      reason: 'olderVersion',
+    },
   ])('refuses $case', ({ text, reason }) => {
     expect(failureOf(text)).toBe(reason);
   });

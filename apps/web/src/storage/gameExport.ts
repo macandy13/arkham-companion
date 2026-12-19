@@ -93,9 +93,11 @@ export function exportedEvent<E>({
 }
 
 /**
- * The JSON of an export file, refused as `invalid` if it is none and as `newerVersion` if a newer
- * app wrote it. The version is checked before any schema so a file from a newer app reports
- * `newerVersion` even if its layout has changed. Throws `GameImportError`.
+ * The JSON of an export file, refused as `invalid` if it is none, as `newerVersion` if a newer
+ * app wrote it and as `olderVersion` if an older one did: saves carry no migration, as the event
+ * shapes change between versions and an old log could replay into a wrong game rather than fail.
+ * The version is checked before any schema so a file from another app version reports its
+ * version even if its layout has changed. Throws `GameImportError`.
  */
 export function readExportJson(text: string): unknown {
   let json: unknown;
@@ -108,6 +110,9 @@ export function readExportJson(text: string): unknown {
   const version = z.looseObject({ stateVersion: z.number() }).safeParse(json);
   if (version.success && version.data.stateVersion > STATE_VERSION) {
     throw new GameImportError('newerVersion');
+  }
+  if (version.success && version.data.stateVersion < STATE_VERSION) {
+    throw new GameImportError('olderVersion');
   }
   return json;
 }

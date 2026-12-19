@@ -405,16 +405,22 @@ describe('HomeScreen', () => {
     expect(await screen.findByText('Imported')).toBeTruthy();
   });
 
-  it('explains why a file from a newer version cannot be imported', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await renderHome([]);
-    const file = new File([JSON.stringify({ stateVersion: STATE_VERSION + 1 })], 'game.json');
+  it.each([
+    { name: 'a newer', stateVersion: STATE_VERSION + 1, message: /newer version/ },
+    { name: 'an older', stateVersion: STATE_VERSION - 1, message: /older version/ },
+  ])(
+    'explains why a file from $name version cannot be imported',
+    async ({ stateVersion, message }) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      await renderHome([]);
+      const file = new File([JSON.stringify({ stateVersion })], 'game.json');
 
-    fireEvent.change(await screen.findByLabelText('Load a saved game'), {
-      target: { files: [file] },
-    });
+      fireEvent.change(await screen.findByLabelText('Load a saved game'), {
+        target: { files: [file] },
+      });
 
-    expect((await screen.findByRole('alert')).textContent).toMatch(/newer version/);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('import'), expect.any(Error));
-  });
+      expect((await screen.findByRole('alert')).textContent).toMatch(message);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('import'), expect.any(Error));
+    },
+  );
 });
