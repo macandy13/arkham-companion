@@ -89,11 +89,12 @@ export function useSkillTest(
   const [tested, added] = skills;
   const taken = { ...test, skill: tested };
   const addedSkill = added === undefined ? {} : { addedSkill: added };
-  const result = board.skillTest(investigator, taken, {
-    modifier,
-    tokens: revealed,
-    ...addedSkill,
-  });
+  const result = board.skillTest(
+    investigator,
+    taken,
+    { modifier, tokens: revealed, ...addedSkill },
+    subject,
+  );
   const rules = board.revealRules(investigator, test, subject);
   const odds =
     revealed.length === 0 && board.chaosBag.length > 0

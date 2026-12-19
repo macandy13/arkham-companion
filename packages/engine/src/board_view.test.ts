@@ -347,6 +347,28 @@ describe('a skill test outside any decision', () => {
     },
   );
 
+  it('doubles the -1 and the odds of alice evading the gaunt, the test being about it', () => {
+    const gaunt = instanceId('gaunt');
+    const { context: gauntContext, state: gauntState } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, {
+        locationId: study,
+        skills: { willpower: 3, intellect: 2, combat: 1, agility: 4 },
+      })
+      .withCard(
+        gaunt,
+        blankEnemy('gaunt', { evade: 3, negativeTokensDoubledWhile: 'evade' }),
+        engagedWith(alice),
+      )
+      .withChaosBag(['-1', '0'])
+      .start();
+    const board = boardView(gauntContext, gauntState);
+    const evasion = { skill: 'agility' as const, difficulty: 3, action: 'evade' as const };
+
+    expect(board.skillTest(alice, evasion, { tokens: ['-1'] }, gaunt).skill).toBe(2);
+    expect(board.skillTestOdds(alice, evasion, {}, gaunt).pass).toBeCloseTo(1 / 2);
+  });
+
   it("gives the odds of alice's willpower 3 against 3 from the bag, with the players' modifier", () => {
     const { context: bagContext, state: bagState } = newGame()
       .withLocation(study, blankLocation('study'))
