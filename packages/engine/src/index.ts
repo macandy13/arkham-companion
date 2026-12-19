@@ -183,6 +183,8 @@ export {
   duringPhase,
   discardEncounterTop,
   shuffleEncounterDiscard,
+  refillEncounterDeck,
+  discardEncounterCardsUntil,
   attachTo,
   attachToLocation,
   atEndOfTurn,

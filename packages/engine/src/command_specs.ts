@@ -41,6 +41,7 @@ import {
   handleResolveRevelation,
   handleShuffleEncounterDeck,
   handleShuffleEncounterDiscard,
+  handleDiscardEncounterCardsUntil,
   surgeDraw,
 } from './handle_encounter';
 import {
@@ -319,7 +320,10 @@ const COMMAND_SPECS: CommandSpecs = {
   ResolveRevelation: {
     handle: (ctx, state, command) => handleResolveRevelation(ctx, state, command),
   },
-  ShuffleEncounterDiscard: { handle: (_ctx, state) => handleShuffleEncounterDiscard(state) },
+  ShuffleEncounterDiscard: {
+    handle: (_ctx, state, cmd) => handleShuffleEncounterDiscard(state, cmd),
+  },
+  DiscardEncounterCardsUntil: { handle: handleDiscardEncounterCardsUntil },
   ShuffleEncounterDeck: { handle: (_ctx, state) => handleShuffleEncounterDeck(state) },
   EngageReadyEnemies: { handle: readyEnemyEngagements },
   // `handle` turns it into an `ability` step before any handler would see it.

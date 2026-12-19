@@ -1,6 +1,16 @@
 import {
   whenEnemyDefeated,
   spawnEnemyAt,
+  shuffleEncounterDiscard,
+  refillEncounterDeck,
+  discardEncounterCardsUntil,
+  forEachCard,
+  eachInZone,
+  encounterDiscard,
+  thatCard,
+  placeDoomOn,
+  ifCondition,
+  type AbilityEffect,
   duringAct,
   discardEachEnemyAt,
   becomeActAndAgenda,
@@ -146,6 +156,25 @@ const quietGlade = decisionTextKey(QUIET_GLADE_DECISION);
 const umordhothsWrath = decisionTextKey(UMORDHOTHS_WRATH_DECISION);
 const litaSacrifice = decisionTextKey(LITA_SACRIFICE_DECISION);
 const woods = ['Woods'];
+/** "A [[Monster]] enemy", which agenda 1's reverse side discards until. */
+const monsterEnemy = { trait: trait('Monster'), typeCode: 'enemy' } as const;
+
+/**
+ * Act 2's reverse side after its shuffle: "Discard cards from the top of the encounter deck until
+ * 1 enemy is discarded (2 enemies instead if there are 3 or more players in the game). Spawn each
+ * discarded enemy at the Ritual Site." The discard was just shuffled in, so the topmost enemies
+ * there are the ones discarded.
+ */
+function enemiesToTheRitualSite(count: number): AbilityEffect[] {
+  return [
+    discardEncounterCardsUntil({ typeCode: 'enemy' }, count),
+    forEachCard(
+      eachInZone(encounterDiscard, { typeCode: 'enemy', first: fixed(count) }),
+      spawnEnemyAt(thatCard(), onlyCopy(codes.ritualSite)),
+    ),
+    refillEncounterDeck(),
+  ];
+}
 
 /**
  * Hand-entered card data for The Devourer Below, keyed by the real ArkhamDB
@@ -157,16 +186,31 @@ const woods = ['Woods'];
  * Effects the engine has no rule for yet are left out, so the players resolve
  * them from the card:
  *
- * - agenda 1's and 2's reverse sides (agenda 1's Monster spawn, agenda 2's
- *   willpower (6) tests and madness)
- * - act 2's reverse side (the enemies at the Ritual Site)
+ * - agenda 2's reverse side (willpower (6) tests and madness, #1944)
  * - Twisting Paths' moving-out test (setup connects the Main Path to each
  *   Woods location)
  * - the Agents' constant and attack abilities (Screeching Byakhee, Yithian
- *   Observer), the madness weaknesses and Offer of Power's 2 cards
+ *   Observer, #1944), the madness weaknesses and Offer of Power's 2 cards
  */
 export const theDevourerBelowCardDefs: readonly CardStats[] = [
-  build.agenda({ code: '01143', name: 'The Arkham Woods', stage: 1, doom: 4 }),
+  build.agenda({
+    code: '01143',
+    name: 'The Arkham Woods',
+    stage: 1,
+    doom: 4,
+    abilities: [
+      whenAdvanced(
+        shuffleEncounterDiscard(),
+        discardEncounterCardsUntil(monsterEnemy),
+        forEachCard(
+          eachInZone(encounterDiscard, { ...monsterEnemy, first: fixed(1) }),
+          spawnEnemyAt(thatCard(), onlyCopy(codes.mainPath)),
+          placeDoomOn(thatCard(), 1),
+        ),
+        refillEncounterDeck(),
+      ),
+    ],
+  }),
   build.agenda({
     code: '01144',
     name: 'The Ritual Begins',
@@ -224,7 +268,17 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     code: '01147',
     name: 'Into the Darkness',
     stage: 2,
-    abilities: [whenAnInvestigatorEnters(codes.ritualSite, advanceAct())],
+    abilities: [
+      whenAnInvestigatorEnters(codes.ritualSite, advanceAct()),
+      ifCondition(
+        { kind: 'countOf', of: eachInvestigator(), max: 2 },
+        whenAdvanced(shuffleEncounterDiscard(), ...enemiesToTheRitualSite(1)),
+      ),
+      ifCondition(
+        { kind: 'countOf', of: eachInvestigator(), min: 3 },
+        whenAdvanced(shuffleEncounterDiscard(), ...enemiesToTheRitualSite(2)),
+      ),
+    ],
   }),
   build.act({
     code: '01148',

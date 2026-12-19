@@ -29,7 +29,6 @@ import {
   campaign,
   campaignId,
   cardDbWith,
-  encounterDeck,
   instanceId,
   investigatorId,
   PlayTable,
@@ -39,7 +38,6 @@ import {
   type CampaignLog,
   type InvestigatorId,
   type ScenarioContext,
-  placeDoomOn,
 } from '@arkham/engine';
 import { answer } from '@arkham/engine/test/utils';
 import {
@@ -77,8 +75,6 @@ const twistingPaths = instanceId(`${codes.arkhamWoodsTwistingPaths}#1`);
 const oldHouse = instanceId(`${codes.arkhamWoodsOldHouse}#1`);
 const tangledThicket = instanceId(`${codes.arkhamWoodsTangledThicket}#1`);
 const yithian = 'Yithian Observer';
-/** The Agents of Yog-Sothoth's Yithian Observer: agenda 1's reverse side spawns it by hand, by ID. */
-const yithianObserver = instanceId('01177#1');
 const priest = 'Ghoul Priest';
 /** The Ghoul Priest, still alive from The Gathering, by ID for its stats. */
 const ghoulPriest = instanceId(`${GATHERING_CODES.ghoulPriest}#1`);
@@ -258,22 +254,17 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 9', () => {
     expect(table.nextPhase()).toEqual({ round: 2, phase: 'upkeep' });
 
     // Round 3 – mythos: the doom for the round makes 4 of 4, and The Arkham
-    // Woods advance. Its reverse side, by hand: the discard is shuffled back,
-    // and the first Monster from the top, the Yithian Observer, spawns at the
-    // Main Path with 1 doom.
+    // Woods advance. Its reverse side shuffles the discard back, and the first
+    // Monster from the top, the Yithian Observer, spawns at the Main Path with
+    // 1 doom.
     expect(table.nextPhase()).toEqual({ round: 3, phase: 'mythos', step: 'checkDoomThreshold' });
     table.answer(byName('The Arkham Woods'), 'yes');
     expect(table.board.agenda).toMatchObject({ name: 'The Ritual Begins', doom: 0 });
-    table.play({ type: 'ShuffleEncounterDiscard' });
-    expect(table.board.namesIn({ kind: 'encounterDeck' }).slice(0, 3)).toEqual([
-      yithian,
+    expect(table.board.enemy(byName(yithian))).toMatchObject({ at: 'Main Path', doom: 1 });
+    expect(table.board.namesIn({ kind: 'encounterDeck' }).slice(0, 2)).toEqual([
       priest,
       'Grasping Hands',
     ]);
-    table.step(() => {
-      table.play({ type: 'SpawnEnemy', enemyId: yithianObserver, at: mainPath });
-      table.play(placeDoomOn(yithianObserver, 1));
-    });
 
     // Round 3 – mythos: Roland draws the Ghoul Priest, still alive from The
     // Gathering, who spawns engaged with him as the one who drew him; Daisy fails against
@@ -343,10 +334,10 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 9', () => {
     // Round 4 – Roland evades the Priest and steps onto the Main Path, where all
     // four enemies engage him, and wounds the Yithian Observer. Daisy slips
     // away from The Masked Hunter, crosses the Main Path behind him and enters
-    // the Ritual Site: act 2's objective advances it. Its reverse side,
-    // by hand: the discard is shuffled back and the first enemy from the top,
-    // a Ghoul Minion, spawns at the Ritual Site, engaged with Daisy, who has no
-    // action left.
+    // the Ritual Site: act 2's objective advances it. Its reverse side
+    // shuffles the discard back and the first enemy from the top, a Ghoul
+    // Minion, spawns at the Ritual Site, engaged with Daisy, who has no action
+    // left.
     expect(table.nextPhase()).toEqual({ round: 4, phase: 'investigation' });
     table.startTurn(roland);
     table.evade(roland, byName(priest));
@@ -366,15 +357,9 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 9', () => {
     table.moveTo(daisy, mainPath);
     table.moveTo(daisy, ritualSite);
     expect(table.board.act).toMatchObject({ name: 'Disrupting the Ritual' });
-    table.step(() => {
-      table.play({ type: 'ShuffleEncounterDiscard' });
-      table.play({
-        type: 'DrawCard',
-        investigatorId: daisy,
-        from: encounterDeck,
-        pick: { match: { typeCode: 'enemy' }, discardSkipped: true },
-      });
-    });
+    expect(table.board.namesIn({ kind: 'engaged', investigatorId: daisy })).toEqual([
+      'Ghoul Minion',
+    ]);
     table.endTurn(daisy);
 
     expect(table.board.act).toMatchObject({ name: 'Disrupting the Ritual' });

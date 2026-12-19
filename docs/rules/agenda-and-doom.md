@@ -44,7 +44,7 @@ Card rulings: [Objectives and special acts and agendas](cards/objectives.md).
   - A modified threshold never drops below 0.
     Test: [`packages/engine/src/doom.test.ts › a modified doom threshold › never goes below 0: the first agenda (3) with -5`](../../packages/engine/src/doom.test.ts#L393)
 - Only the current agenda and act are in play ([In Play and Out of Play](https://arkhamdb.com/rules#In_Play_and_Out_of_Play)), so a constant ability on an agenda's front holds only while it is current: The Ritual Begins' "Each enemy gets +1 fight and +1 evade" covers every enemy at a location or engaged, and none set aside or in a deck.
-  Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › The Ritual Begins › gives each enemy +1 fight and +1 evade, one $name: fight 3 and evade 2`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L128)
+  Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › The Ritual Begins › gives each enemy +1 fight and +1 evade, one $name: fight 3 and evade 2`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L135)
 - Advancing the agenda removes **all doom from all cards in play**, then flips the agenda and follows its back side. Unless the back names a different next card, the next agenda in sequence becomes current and the old one is removed from the game.
   Test: [`packages/engine/src/doom.test.ts › Advance the agenda › removes all doom in play`](../../packages/engine/src/doom.test.ts#L621)
   Test: [`packages/engine/src/doom.test.ts › Advance the agenda › flips the agenda, removes it from the game and makes the next one current`](../../packages/engine/src/doom.test.ts#L612)

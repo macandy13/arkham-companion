@@ -81,6 +81,7 @@ export type Command = AskedByCard &
     | EndScenario
     | ShuffleEncounterDiscard
     | ShuffleEncounterDeck
+    | DiscardEncounterCardsUntil
     | EngageReadyEnemies
     | SpawnEnemy
     | DrawCard
@@ -871,10 +872,31 @@ export interface EndScenario {
  * Shuffles the encounter discard pile into the encounter deck (a reverse
  * side such as Rise of the Ghouls, or a card effect). Produces `CardMoved` per
  * discarded card, then `DeckShuffled`; nothing at all when the discard is
- * empty, because the rules do not shuffle the deck then.
+ * empty, because the rules do not shuffle the deck then. With `ifDeckEmpty`, only when the deck
+ * is empty: the refill the rules hold back until an effect that emptied the deck is over (the FAQ
+ * on Smite the Wicked), as the last step of that effect (Into the Darkness).
  */
 export interface ShuffleEncounterDiscard {
   type: 'ShuffleEncounterDiscard';
+  ifDeckEmpty?: true;
+}
+
+/**
+ * Discards cards from the top of the encounter deck, one at a time, until `count` cards that fit
+ * `match` have been discarded ("Discard cards from the top of the encounter deck until 1 enemy is
+ * discarded", Into the Darkness). The last card discarded ends on top of the discard, so the
+ * matches are the topmost ones there for the effect that follows ("Spawn each discarded enemy").
+ * Every such card shuffles the discard into the deck first, so the deck holds every match there
+ * is. With fewer than `count`, the whole deck is discarded and stays empty: the FAQ on Smite the
+ * Wicked, another "discard until", has the discard reshuffled only once the effect is over, which
+ * its last step does (`refillEncounterDeck`). With none it discards nothing,
+ * as discarding on and shuffling back would end where it started (the ruling of `DrawPick`'s
+ * `discardSkipped`). Produces a `CardMoved` per card.
+ */
+export interface DiscardEncounterCardsUntil {
+  type: 'DiscardEncounterCardsUntil';
+  match: CardFilter;
+  count: number;
 }
 
 /**

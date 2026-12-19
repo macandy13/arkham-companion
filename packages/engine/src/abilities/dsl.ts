@@ -123,7 +123,8 @@ export function whenEntersPlay(...effects: AbilityEffect[]): Ability {
 /**
  * "… for each act remaining in the act deck": `effects` once for each card `of` names, counted as
  * the ability resolves (`AbilityRepeat`), written
- * `forEachCard(eachInZone({ kind: 'actDeck' }), placeResourcesOnSelf(1))`.
+ * `forEachCard(eachInZone({ kind: 'actDeck' }), placeResourcesOnSelf(1))`; each repetition names
+ * its card as `thatCard()` ("spawn each discarded enemy at the Ritual Site").
  */
 export function forEachCard(of: RepeatedRef, ...effects: AbilityEffect[]): AbilityEffect {
   return { type: 'Repeat', repeatCount: { kind: 'count', of }, commands: effects };
@@ -1577,6 +1578,23 @@ export function discardEncounterTop(count: number): AbilityEffect {
 /** "Shuffle the encounter discard pile into the encounter deck". */
 export function shuffleEncounterDiscard(): AbilityEffect {
   return { type: 'ShuffleEncounterDiscard' };
+}
+
+/**
+ * The refill an effect that emptied the encounter deck owes once it is over (FAQ on Smite the
+ * Wicked): its last step, which shuffles the discard back only if the deck is empty.
+ */
+export function refillEncounterDeck(): AbilityEffect {
+  return { type: 'ShuffleEncounterDiscard', ifDeckEmpty: true };
+}
+
+/**
+ * "Discard cards from the top of the encounter deck until 1 enemy is discarded": discards until
+ * `count` cards that fit `match` are discarded (`DiscardEncounterCardsUntil`); the matches are then
+ * the topmost ones of that kind in the discard, for `forEachCard(eachInZone(encounterDiscard, …))`.
+ */
+export function discardEncounterCardsUntil(match: CardFilter, count = 1): AbilityEffect {
+  return { type: 'DiscardEncounterCardsUntil', match, count };
 }
 
 /**
