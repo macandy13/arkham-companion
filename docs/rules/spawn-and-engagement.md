@@ -12,7 +12,7 @@
     Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › opens no blocked spawn for a named location in play that the instruction leaves out`](../../packages/engine/src/enemies.test.ts#L257)
     Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › names the set-aside cellar the spawn keyword was blocked by, right before the discard`](../../packages/engine/src/enemies.test.ts#L207)
     Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › lets a card in play put the set-aside cellar into play and spawn the enemy there`](../../packages/engine/src/enemies.test.ts#L226)
-    Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering location and enemy abilities › puts the set-aside Attic into play when Flesh-Eater spawns there`](../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L428)
+    Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering location and enemy abilities › puts the set-aside Attic into play when Flesh-Eater spawns there`](../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L431)
 - Several valid locations: the investigator spawning it chooses: the one who drew it, or the lead investigator when no investigator spawns it ([Choices](https://arkhamdb.com/rules#Choices_and_the_Grim_Rule)).
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › asks the players when the spawn keyword matches several locations`](../../packages/engine/src/enemies.test.ts#L147)
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with "Spawn - Any empty location" › leaves the pick to $decider.kind after $spawnedBy`](../../packages/engine/src/enemies.test.ts#L1341)
@@ -74,7 +74,7 @@
   - When the investigator and the enemy already share a location, nothing happens.
     Test: [`packages/engine/src/enemies.test.ts › SwapPlaces › changes nothing when alice and the ghoul share the hall`](../../packages/engine/src/enemies.test.ts#L1026)
   - The app offers the swap only for a non-Elite enemy at another location; whether it is within 2 connections, or at a revealed location, is for the players to judge.
-    Test: [`packages/engine/src/board_view.test.ts › enemy actions › card effects: $name`](../../packages/engine/src/board_view.test.ts#L2087)
+    Test: [`packages/engine/src/board_view.test.ts › enemy actions › card effects: $name`](../../packages/engine/src/board_view.test.ts#L2109)
 - A card that says an enemy "engages you" puts it in your threat area even from another location: it ends up at your location without moving, so no connection is needed and nothing that triggers on a move fires (our reading of [Enemy Engagement](https://arkhamdb.com/rules#Enemy_Engagement); a card that means a move says "moves to … and engages you"). It works on exhausted and aloof enemies too.
   Test: [`packages/engine/src/enemy_effects.test.ts › a card effect that makes an enemy engage you › engages alice with the ghoul that starts $ghoulStarts`](../../packages/engine/src/enemy_effects.test.ts#L301)
   - An enemy already engaged with you stays as it is; one engaged with another investigator leaves their threat area for yours ([Engage Action](https://arkhamdb.com/rules#Engage_Action)).

@@ -32,6 +32,7 @@ export {
   currentCard,
   locationOfCard,
   matchesStats,
+  shownName,
   zoneOf,
   type CardFilter,
 } from './lookup';

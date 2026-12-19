@@ -28,9 +28,30 @@ export function requireCard(
   return card;
 }
 
-/** The printed name of `card`, from its card data. */
+/**
+ * The name `card` has now: an unrevealed location in play has only its unrevealed side, so it has
+ * that side's name (`CardStats.unrevealedName`, Return to the Gathering's "Hole in the Wall");
+ * every other card its printed name.
+ */
+export function shownName(stats: CardStats, card: CardInstance): string {
+  const unrevealed = card.zone.kind === 'location' && !card.faceUp;
+  return (unrevealed && stats.unrevealedName) || stats.name;
+}
+
+/**
+ * The names an effect can find `card` by: the one it shows in play (`shownName`), but either side's
+ * off the map, as card text names a set-aside location by either ("Put the set-aside Far Above
+ * Your House location into play", "Choose one of the two Attic locations").
+ */
+function namesOf(stats: CardStats, card: CardInstance): readonly string[] {
+  if (card.zone.kind === 'location' || stats.unrevealedName === undefined)
+    return [shownName(stats, card)];
+  return [stats.name, stats.unrevealedName];
+}
+
+/** The name of `card` as the table sees it (`shownName`), from its card data. */
 export function cardNameOf(ctx: EngineContext, card: CardInstance): CardName {
-  return cardName(cardStats(ctx.cards, card.code).name);
+  return cardName(shownName(cardStats(ctx.cards, card.code), card));
 }
 
 /**
@@ -45,7 +66,8 @@ export function printableCardName(
 ): string {
   const card = state.cards[cardId];
   if (card === undefined) return cardId;
-  return ctx.cards.get(card.code)?.name ?? card.code;
+  const stats = ctx.cards.get(card.code);
+  return stats === undefined ? card.code : shownName(stats, card);
 }
 
 /** The zone the card `cardId` is in; undefined for a card not in the state. */
@@ -104,7 +126,7 @@ export function cardsAtLocation(state: GameState, locationId: InstanceId): CardI
 }
 
 /**
- * Every card printed with `name` (compared with `comparableName`), optionally
+ * Every card with `name` (`namesOf`, compared with `comparableName`), optionally
  * only of one `typeCode`. Several cards can share a name, so the result is a
  * list and the caller decides what none or many mean (spawn asks the players,
  * for instance). Queries for one kind of card live next to it, e.g.
@@ -121,7 +143,7 @@ export function cardsNamed(
     const stats = ctx.cards.get(card.code);
     return (
       stats !== undefined &&
-      comparableName(stats.name) === wanted &&
+      namesOf(stats, card).some((name) => comparableName(name) === wanted) &&
       (typeCode === undefined || stats.typeCode === typeCode)
     );
   });
@@ -257,8 +279,8 @@ export function traitsOf(
 }
 
 /**
- * Whether `card` has what `filter` asks to be printed on it, without the traits of a blank text
- * box (`isBlank`). A card the `CardDb` lacks shows no print, so it matches only a filter that asks
+ * Whether `card` has what `filter` asks to be printed on it, by the names effects find it by
+ * (`namesOf`) and without the traits of a blank text box (`isBlank`). A card the `CardDb` lacks shows no print, so it matches only a filter that asks
  * for nothing but its code.
  */
 export function matchesCard(
@@ -268,8 +290,14 @@ export function matchesCard(
   filter: CardFilter,
 ): boolean {
   const stats = ctx.cards.get(card.code);
-  if (stats !== undefined)
-    return matchesStats(isBlank(state, card) ? { ...stats, traits: [] } : stats, filter);
+  if (stats !== undefined) {
+    const { name, ...printed } = filter;
+    const names = namesOf(stats, card).map(comparableName);
+    return (
+      matchesStats(isBlank(state, card) ? { ...stats, traits: [] } : stats, printed) &&
+      (name === undefined || [name].flat().some((each) => names.includes(comparableName(each))))
+    );
+  }
   const { code, ...printed } = filter;
   return (code === undefined || code === card.code) && Object.keys(printed).length === 0;
 }

@@ -116,6 +116,12 @@ export interface CardStats {
   /** ArkhamDB card code; `CardInstance.code` refers to it. */
   code: CardCode;
   name: string;
+  /**
+   * Only on locations whose unrevealed side prints another name (Return to the Gathering's
+   * Hallway is "Hole in the Wall" until revealed): the name it has while unrevealed in play, as an
+   * unrevealed location has only its unrevealed side (`shownName`).
+   */
+  unrevealedName?: string;
   typeCode: CardType;
   traits: readonly Trait[];
   /** Only on agendas and acts. */

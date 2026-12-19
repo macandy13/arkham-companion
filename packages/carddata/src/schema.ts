@@ -23,6 +23,8 @@ export interface CardDef {
   text?: string;
   flavor?: string;
   backText?: string;
+  /** The name on the back, where it differs from the front's (a location's unrevealed side, "Hole in the Wall"). */
+  backName?: string;
   backFlavor?: string;
   doubleSided: boolean;
   linkedToCode?: CardCode;
@@ -72,6 +74,7 @@ const RawCardSchema = z.object({
   flavor: opt(z.string()),
   back_text: opt(z.string()),
   back_flavor: opt(z.string()),
+  back_name: opt(z.string()),
   double_sided: opt(z.boolean()),
   linked_to_code: opt(CardCodeSchema),
   is_unique: opt(z.boolean()),
@@ -114,6 +117,7 @@ export function normaliseCard(raw: unknown): CardDef {
     flavor: r.flavor,
     backText: r.back_text,
     backFlavor: r.back_flavor,
+    ...(r.back_name !== undefined && r.back_name !== r.name && { backName: r.back_name }),
     doubleSided: r.double_sided ?? false,
     linkedToCode: r.linked_to_code,
     isUnique: r.is_unique ?? false,

@@ -227,6 +227,7 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
   build.location({
     code: codes.hallway,
     name: 'Hallway',
+    unrevealedName: 'Hole in the Wall',
     symbol: 'square',
     connectsTo: ['t', 'triangle', 'plus', 'diamond'],
     unrevealedConnectsTo: ['t'],
@@ -253,6 +254,7 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
   build.location({
     code: codes.fieldOfGraves,
     name: 'Field of Graves',
+    unrevealedName: 'Far Above Your House',
     symbol: 'moon',
     connectsTo: ['triangle'],
     shroud: 2,
@@ -279,6 +281,7 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
   build.location({
     code: codes.ghoulPits,
     name: 'Ghoul Pits',
+    unrevealedName: 'Deep Below Your House',
     symbol: 'tilde',
     connectsTo: ['plus'],
     shroud: 4,
