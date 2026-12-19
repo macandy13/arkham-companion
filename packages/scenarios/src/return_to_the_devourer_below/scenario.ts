@@ -78,7 +78,13 @@ function returnToStep(step: SetupStep): SetupStep[] {
             },
           ];
     case 'setAside':
-      return step.codes.includes(core.umordhoth) ? [step, ...setAsideReturnToCultists] : [step];
+      return step.codes.includes(core.umordhoth)
+        ? [
+            step,
+            { kind: 'attach', code: codes.vaultOfEarthlyDemise, to: core.umordhoth },
+            ...setAsideReturnToCultists,
+          ]
+        : [step];
     case 'buildEncounterDeck':
       return step.sets.includes(DEVOURER_BELOW_SETS.theDevourerBelow)
         ? [
@@ -102,8 +108,9 @@ function returnToStep(step: SetupStep): SetupStep[] {
  * at random from 10, the Core Set's six and the four new ones; Ghouls of Umôrdhoth replaces
  * Ghouls and the Devourer's Cult the Dark Cult, besides the scenario's own new set; Return to the
  * Midnight Masks' Cultists and Narôgath are set aside when they got away, like the Core Set's.
- * Chaos bags, reference card, agendas, acts and resolutions are The Devourer Below's. The Vault of
- * Earthly Demise on the scenario card's back is not attached yet (#1898).
+ * The Vault of Earthly Demise, the scenario card's back, is attached to the set-aside Umôrdhoth:
+ * it makes him stronger for each act left when he enters play. Chaos bags, reference card,
+ * agendas, acts and resolutions are The Devourer Below's.
  */
 export const returnToTheDevourerBelow: ScenarioDefinition = {
   ...theDevourerBelow,

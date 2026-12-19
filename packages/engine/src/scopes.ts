@@ -1,7 +1,8 @@
 import { assertNever } from '@arkham/util';
 import type { EngineContext } from './cards';
 import { enemiesAt, isEnemyCardOnTable } from './enemies';
-import type { InvestigatorId } from './ids';
+import { neighbours } from './board';
+import type { InstanceId, InvestigatorId } from './ids';
 import { activeInvestigators } from './investigators';
 import { currentCardIds, locationOfCard } from './lookup';
 import type { CardInstance, GameState } from './state';
@@ -32,14 +33,19 @@ export type CardScope =
  * - `investigatorsHere`: each active investigator at the card's location ("Each investigator at
  *   Whippoorwill's location gets -1 to each skill"); an engaged enemy is at its investigator's
  *   location (`locationOfCard`).
+ * - `investigatorsHereOrConnecting`: each active investigator at the card's location or at a
+ *   location connecting to it ("each investigator at its location or a connecting location",
+ *   Narôgath); connecting goes by the connections open now out of its location (`neighbours`).
  * - `controller`: the one in whose play area it is, for an asset's "you" ("Your maximum hand size
  *   is increased by 2", Laboratory Assistant).
  */
-export type InvestigatorScope = 'threatArea' | 'investigatorsHere' | 'controller';
+export type InvestigatorScope =
+  'threatArea' | 'investigatorsHere' | 'investigatorsHereOrConnecting' | 'controller';
 
 const INVESTIGATOR_SCOPES = {
   threatArea: true,
   investigatorsHere: true,
+  investigatorsHereOrConnecting: true,
   controller: true,
 } as const satisfies Record<InvestigatorScope, true>;
 
@@ -81,6 +87,7 @@ export function namesCard(
 
 /** Whether `scope`, read from `source`, binds `investigator`. */
 export function binds(
+  ctx: EngineContext,
   state: GameState,
   source: CardInstance,
   scope: InvestigatorScope,
@@ -94,11 +101,13 @@ export function binds(
       );
     case 'investigatorsHere': {
       const here = locationOfCard(state, source);
+      return here !== undefined && isActiveInvestigatorAt(state, investigator, [here]);
+    }
+    case 'investigatorsHereOrConnecting': {
+      const here = locationOfCard(state, source);
       return (
         here !== undefined &&
-        activeInvestigators(state).some(
-          ({ id, locationId }) => id === investigator && locationId === here,
-        )
+        isActiveInvestigatorAt(state, investigator, [here, ...neighbours(ctx, state, here)])
       );
     }
     case 'controller':
@@ -106,4 +115,15 @@ export function binds(
     default:
       return assertNever(scope);
   }
+}
+
+function isActiveInvestigatorAt(
+  state: GameState,
+  investigator: InvestigatorId,
+  locations: readonly InstanceId[],
+): boolean {
+  return activeInvestigators(state).some(
+    ({ id, locationId }) =>
+      id === investigator && locationId !== undefined && locations.includes(locationId),
+  );
 }

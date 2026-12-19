@@ -1198,6 +1198,7 @@ export class BoardView {
         return { kind: zone.kind, deck: zone.deck };
       case 'scenarioDeck':
       case 'outOfGame':
+      case 'drawn':
       case 'agendaDeck':
       case 'actDeck':
       case 'location':
@@ -1519,7 +1520,7 @@ export class BoardView {
   versionsOf(id: InstanceId): readonly CardFaceView[] {
     const card = requireCard(this.state.cards, id);
     if (card.zone.kind !== 'location') return [];
-    return locationsNamed(this.ctx, this.state, cardNameOf(this.ctx, card))
+    return locationsNamed(this.ctx, this.state, cardStats(this.ctx.cards, card.code).name)
       .filter((other) => other.zone.kind === 'setAside')
       .map((other) => cardFaceOf(this.ctx, this.state, other));
   }

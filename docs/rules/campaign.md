@@ -11,8 +11,12 @@
   - A defeat by a card ability gives trauma only if the ability says so.
   - If both happen at once, the player picks which.
   - A card ability that says an investigator "is killed" (Umôrdhoth's Hunger) defeats them now; the resolution then marks them killed, with no defeat trauma.
-    Test: [`packages/engine/src/triggers.test.ts › a card effect that kills investigators › defeats alice and bob, each defeat marked as a kill`](../../packages/engine/src/triggers.test.ts#L2358)
+    Test: [`packages/engine/src/triggers.test.ts › a card effect that kills investigators › defeats alice and bob, each defeat marked as a kill`](../../packages/engine/src/triggers.test.ts#L2368)
     Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › marks alice killed, with no trauma, after a card effect killed her`](../../packages/engine/src/campaign/resolution.test.ts#L582)
+    - Umôrdhoth's Hunger kills each investigator whose hand is empty after its random discard; the game doesn't track hands, so it asks each investigator in turn whether theirs is empty.
+      Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Umôrdhoth's Hunger › kills alice, whose hand is empty after her random discard, and leaves bob, who has cards left`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L182)
+    - Umôrdhoth's Hunger then heals 1 damage from each enemy in play.
+      Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Umôrdhoth's Hunger › heals 1 damage from the ghoul, an enemy in play`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L195)
   - Each trauma means starting later scenarios with 1 damage or 1 horror.
     Test: [`packages/engine/src/setup.test.ts › compileSetup in a campaign › starts each investigator with damage for physical and horror for mental trauma`](../../packages/engine/src/setup.test.ts#L652)
   - When a defeat reaches health and sanity at once (`damageAndHorror`), the resolution proposes a choice between 1 physical and 1 mental trauma for the player to make.
@@ -38,7 +42,7 @@
     Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › JoinCampaign (Roland left with 3 XP, Agnes was killed and her player left) › seats a newcomer last, without trauma or XP`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L372)
   - The rules don't cover one player swapping a living investigator for another.
 - At the end of a scenario, revealed locations in play with Victory X and no clues go to the victory display.
-  Test: [`packages/engine/src/board_view.test.ts › victoryPoints › counts the victory display and the cleared locations that print victory`](../../packages/engine/src/board_view.test.ts#L1351)
+  Test: [`packages/engine/src/board_view.test.ts › victoryPoints › counts the victory display and the cleared locations that print victory`](../../packages/engine/src/board_view.test.ts#L1373)
   - Experience equals the victory points in the display plus or minus the resolution's adjustments, and unspent experience carries over.
     Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › awards each investigator the victory points plus the bonus`](../../packages/engine/src/campaign/resolution.test.ts#L255)
     Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › AwardXp and SpendXp › spending raises spent XP and keeps the earned total`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L28)
@@ -59,7 +63,9 @@
   Test: [`packages/scenarios/src/return_to_the_midnight_masks/return_to_the_midnight_masks.test.ts › Return to the Midnight Masks resolutions › records the five Cultists seed 1 keeps, and The Masked Hunter as printed, as got away when R1 ends at the new agenda 1`](../../packages/scenarios/src/return_to_the_midnight_masks/return_to_the_midnight_masks.test.ts#L117)
   Test: [`packages/scenarios/src/return_to_the_midnight_masks/return_to_the_midnight_masks.test.ts › Return to the Midnight Masks resolutions › records Alma Hill and Narôgath in the victory display as interrogated after R2`](../../packages/scenarios/src/return_to_the_midnight_masks/return_to_the_midnight_masks.test.ts#L143)
 - Return to The Devourer Below sets aside each enemy The Midnight Masks recorded as got away, the Return to Cultists and Narôgath too, so act 1's back spawns them like the Core Set's.
-  Test: [`packages/scenarios/src/return_to_the_devourer_below/return_to_the_devourer_below.test.ts › Return to the Devourer Below setup in the campaign › sets aside Jeremiah Pierce and Narôgath when The Midnight Masks recorded them as got away`](../../packages/scenarios/src/return_to_the_devourer_below/return_to_the_devourer_below.test.ts#L96)
+  Test: [`packages/scenarios/src/return_to_the_devourer_below/return_to_the_devourer_below.test.ts › Return to the Devourer Below setup in the campaign › sets aside Jeremiah Pierce and Narôgath when The Midnight Masks recorded them as got away`](../../packages/scenarios/src/return_to_the_devourer_below/return_to_the_devourer_below.test.ts#L134)
+- Return to the Night of the Zealot is the Night of the Zealot campaign, with its setup, log and chaos bag, played through the three Return to scenarios in order (the Return to box needs its Core Set).
+  Test: [`packages/play_tester/src/campaign_run.test.ts › playing the Return to the Night of the Zealot campaign › plays the three Return to scenarios in order to the end, each game checked with no finding`](../../packages/play_tester/src/campaign_run.test.ts#L136)
 - A bonus "for each enemy beneath the act when the scenario ended" counts the cards beneath the scenario's last act, also when its advance ended the game (Smoke and Mirrors). Its Resolution 2 only follows another resolution, when the Servant of Flame was beneath the act, and adds 1 bonus experience on top.
   Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution with steps that read the cards beneath the act › awards 1 experience more for each of the three cards beneath the act`](../../packages/engine/src/campaign/resolution.test.ts#L1094)
   Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution with steps that read the cards beneath the act › still finds them beneath the act once it advanced out of the game`](../../packages/engine/src/campaign/resolution.test.ts#L1040)

@@ -10,6 +10,10 @@ import {
 } from '@arkham/engine';
 import {
   nightOfTheZealot,
+  returnToTheDevourerBelow,
+  returnToTheGathering,
+  returnToTheMidnightMasks,
+  returnToTheNightOfTheZealot,
   rolandBanks,
   theDevourerBelow,
   theGathering,
@@ -119,6 +123,28 @@ describe('replacing the killed and insane before the next scenario', () => {
   );
 });
 
+describe('playing the Return to the Night of the Zealot campaign', () => {
+  /** The Return to scenarios on Easy for Roland Banks and Wendy Adams, every game shortcut play. */
+  const played = playCampaign({
+    campaign: returnToTheNightOfTheZealot.id,
+    difficulty: 'easy',
+    seats: [roland, wendy],
+    style: 'shortcut',
+    seed: 1,
+  });
+
+  it('plays the three Return to scenarios in order to the end, each game checked with no finding', () => {
+    expect(played.games.map(({ run: game }) => game.scenario)).toEqual([
+      returnToTheGathering.id,
+      returnToTheMidnightMasks.id,
+      returnToTheDevourerBelow.id,
+    ]);
+    expect(played.games.map(({ finding }) => finding)).toEqual([undefined, undefined, undefined]);
+    expect(played.result).toBeDefined();
+    expect(played.logFinding).toBeUndefined();
+  });
+});
+
 describe('the campaign runs of a seed', () => {
   const runs = campaignRunsFrom(3, 50);
 
@@ -133,6 +159,10 @@ describe('the campaign runs of a seed', () => {
       expect(seats.length).toBeLessThanOrEqual(3);
       expect(seats).toContain(roland);
     }
+  });
+
+  it('draws the Return to campaign too', () => {
+    expect(runs.map(({ campaign }) => campaign)).toContain(returnToTheNightOfTheZealot.id);
   });
 
   it('plays only the play styles asked for', () => {

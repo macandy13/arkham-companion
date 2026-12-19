@@ -531,6 +531,28 @@ describe('locations', () => {
     });
   });
 
+  describe("the hallway's unrevealed name", () => {
+    const hallway = instanceId('hallway');
+    const hallwayCard = blankLocation('Hallway', { unrevealedName: 'Hole in the Wall' });
+    /** "Hole in the Wall" on its unrevealed side. */
+    const hallwayRevealed = (revealed: boolean) =>
+      newGame()
+        .withLocation(hallway, hallwayCard, {
+          revealed,
+        })
+        .withInvestigator(alice, { locationId: hallway })
+        .start();
+
+    it.each([
+      { revealed: false, name: 'Hole in the Wall' },
+      { revealed: true, name: 'Hallway' },
+    ])('is $name while revealed is $revealed', ({ revealed, name }) => {
+      const { context, state } = hallwayRevealed(revealed);
+
+      expect(boardView(context, state).location(hallway).name).toBe(name);
+    });
+  });
+
   describe("the attic's victory points", () => {
     const attic = instanceId('attic');
     const atticRevealed = (revealed: boolean) =>

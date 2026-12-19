@@ -148,6 +148,7 @@ export const appTexts = {
     actAdvanced: 'The act {{card}} advances',
     drawn: '{{investigator}} draws {{card}}',
     surge: '{{card}} gains surge',
+    spawnBlocked: '{{enemy}} attempts to spawn at {{location}}, which is not in play',
     pickedAtRandom: '{{name}} picked at random',
     counterAdded: 'Counter {{name}} added at {{to}}',
     counterRemoved: 'Counter {{name}} removed',
@@ -176,6 +177,7 @@ export const appTexts = {
       search: '{{investigator}} searches their deck',
       healAsset: '{{investigator}} heals an asset',
       codex: '{{investigator}} reads codex entry {{entry}}',
+      randomWeakness: '{{investigator}} takes a random basic {{trait}} weakness into their hand',
     },
     discovered: '{{investigator}} discovers {{amount}} at {{location}}',
     test: {
@@ -213,7 +215,10 @@ export const appTexts = {
       agility: 'agility',
     },
     restricted: {
-      actions: { draw: '{{investigator}} cannot take draw actions this round' },
+      actions: {
+        draw: '{{investigator}} cannot take draw actions this round',
+        parley: '{{investigator}} cannot parley this round',
+      },
       cards: {
         play: '{{investigator}} cannot play {{cards}} this round',
         commit: '{{investigator}} cannot commit {{cards}} this round',
@@ -452,6 +457,8 @@ export const appTexts = {
       healAssetHorror:
         'heal {{amount}} horror from an asset with the trait {{trait}} at your location',
       codex: 'read codex entry {{entry}} in the campaign guide',
+      randomWeakness:
+        'search the collection for a random basic weakness with the trait {{trait}} and add it to your hand',
       play: 'play a card',
       or: ' or ',
     },
@@ -1025,7 +1032,11 @@ export const appTexts = {
     counterBubble: '{{investigator}} · {{counter}}',
     turnAt: 'Turn · {{location}}',
     turnTakenAt: 'Turn taken · {{location}}',
-    handSize: 'Hand size {{count}}',
+    handSize: 'Hand size',
+    handSizeShort: 'Hand',
+    handSizeOf: 'Hand size {{count}}',
+    lowerHandSize: 'Lower the hand size',
+    raiseHandSize: 'Raise the hand size',
     offMap: 'Not at a location',
     lead: '$t(terms.leadInvestigator)',
     showCard: "Show {{name}}'s card",
@@ -1131,6 +1142,7 @@ export const appTexts = {
     chooseEngagement: 'Whom does {{card}} engage?',
     choosePrey: 'Whom does the prey of {{card}} pick? Check its card.',
     chooseHunterOrder: 'Which hunter moves first?',
+    chooseDrawOrder: 'Which drawn card do you resolve first?',
     chooseHunterTarget: 'Whom does {{card}} hunt?',
     chooseEnemyDestination: 'Where does {{card}} move?',
     chooseLeadInvestigator: 'Who becomes the lead investigator?',
@@ -1177,6 +1189,7 @@ export const appTexts = {
     resolveRevelation: 'Resolve',
     cancelRevelation: 'Cancel revelation',
     byHand: 'Do {{card}} by hand',
+    setupByHandDone: 'Done at the table',
     doneByHand: 'Done',
     byHandHint: 'The app doesn’t run this card. Do its text on the board, then tap Done.',
     cardText: 'Card text',

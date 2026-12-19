@@ -150,6 +150,17 @@ export interface ReplaceDeckCardStep {
 }
 
 /**
+ * Attaches one copy of `code` to the card `to` already placed ("After setting the Umôrdhoth enemy
+ * aside, flip this card over and attach it to Umôrdhoth", Return to the Devourer Below). It is in
+ * play while its host is, so a card attached to a set-aside one comes into play with it.
+ */
+export interface AttachStep {
+  kind: 'attach';
+  code: CardCode;
+  to: CardCode;
+}
+
+/**
  * Deals one copy of each code face down beneath the locations with codes `beneath`, one card each
  * in a random order ("shuffle each remaining card along with the Servant of Flame and deal 1 card
  * facedown beneath Northside, Downtown, …"), with the setup's seed on the `ShuffleStep`s' stream.
@@ -226,6 +237,17 @@ export interface AddChaosTokensStep {
   tokens: readonly ChaosToken[] | Readonly<Record<Difficulty, readonly ChaosToken[]>>;
 }
 
+/**
+ * A setup instruction the players carry out at the table themselves, as the game tracks no
+ * player cards ("each player discards 2 random cards from their opening hand"): `textKey` is the
+ * translation key of its words. The game asks the players to do it once it has started
+ * (`StartScenario.byHand`), and the setup preview words it.
+ */
+export interface ByHandStep {
+  kind: 'byHand';
+  textKey: string;
+}
+
 /** Each investigator begins the game with `clues` clues from the token pool. */
 export interface InvestigatorsStartWithStep {
   kind: 'investigatorsStartWith';
@@ -269,12 +291,14 @@ type PlacingStep =
   | ScenarioDeckStep
   | ShuffleStep
   | ReplaceDeckCardStep
+  | AttachStep
   | DealBeneathStep
   | PlaceTokensStep
   | SpawnStep
   | MoveInvestigatorsStep
   | InvestigatorsStartWithStep
-  | AddChaosTokensStep;
+  | AddChaosTokensStep
+  | ByHandStep;
 
 /** Mixed into the setup seed for the location picks (`withPickedLocations`). */
 const VERSION_PICK_STREAM = 0x5e7c9;
@@ -338,6 +362,8 @@ interface SetupDraft {
   readonly chaosTokens: readonly ChaosToken[];
   /** Clues each investigator begins with (`investigatorsStartWith`). */
   readonly investigatorClues: number;
+  /** The translation keys of the `byHand` steps taken, in setup order. */
+  readonly byHand: readonly string[];
 }
 
 /** Read-only inputs every step needs. */
@@ -396,6 +422,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     ],
     chaosTokens: [],
     investigatorClues: 0,
+    byHand: [],
   };
   const draft = steps.reduce((state, step) => applyStep(state, step, env), initial);
   const location = draft.investigatorLocation;
@@ -416,6 +443,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     cards: draft.cards.map((card) => withRevealClues(card, env)),
     chaosBag: [...(log ? log.chaosBag : def.chaosBag[difficulty]), ...draft.chaosTokens],
     ...(log ? { campaign: log } : {}),
+    ...(draft.byHand.length > 0 && { byHand: draft.byHand }),
   };
 }
 
@@ -550,6 +578,7 @@ export function storyReadsOfSetup(
       case 'scenarioDeck':
       case 'shuffle':
       case 'replaceDeckCard':
+      case 'attach':
       case 'dealBeneath':
       case 'placeTokens':
       case 'spawn':
@@ -557,6 +586,7 @@ export function storyReadsOfSetup(
       case 'spawnAtRandom':
       case 'investigatorsStartWith':
       case 'addChaosTokens':
+      case 'byHand':
         return [];
       default:
         return assertNever(step);
@@ -699,7 +729,10 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'replaceDeckCard':
     case 'investigatorsStartWith':
     case 'addChaosTokens':
+    case 'byHand':
       return step;
+    case 'attach':
+      return { ...step, to: picked(step.to) };
   }
 }
 
@@ -724,6 +757,11 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
       return withKept(withShuffled(draft, step.zone, env.pick), step.zone, step.keep);
     case 'replaceDeckCard':
       return withReplacedDeckCard(draft, step);
+    case 'attach':
+      return withCard(draft, step.code, {
+        kind: 'attachedTo',
+        hostId: targetId(draft.cards, step.to),
+      });
     case 'dealBeneath':
       return dealtBeneath(draft, step, env.pick);
     case 'buildEncounterDeck':
@@ -753,6 +791,8 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         ...draft,
         chaosTokens: [...draft.chaosTokens, ...chaosTokensAdded(step, env.difficulty)],
       };
+    case 'byHand':
+      return { ...draft, byHand: [...draft.byHand, step.textKey] };
   }
 }
 
@@ -1005,6 +1045,8 @@ function stepCodes(step: PlacingStep): readonly CardCode[] {
       return step.codes;
     case 'replaceDeckCard':
       return [step.with];
+    case 'attach':
+      return [step.code];
     default:
       return [];
   }

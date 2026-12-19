@@ -1,29 +1,59 @@
 import {
+  afterEnemyDefeatedHere,
+  anEnemy,
   atEndOfPhase,
+  attachTo,
+  atStage,
   cardCode,
   cardDbWith,
   cardImagePath,
   checkDoomThreshold,
+  drawTopEncounterCards,
   encounterSetCode,
+  ifThereAre,
+  eachEnemy,
+  eachInvestigator,
+  farthestEnemy,
   fixed,
   forEachPoint,
   gainClues,
+  host,
+  decisionId,
+  eachInPlay,
+  ifCondition,
   locationWith,
   move,
+  moveEnemyTowards,
   moveTo,
+  nearestEnemy,
+  moveTokens,
+  nearestToIt,
+  not,
   parleyAction,
+  placeDoomOn,
   placeDoomOnAgenda,
   placeDoomOnSelf,
+  removeDoomFrom,
+  placeYourClues,
   resignAction,
+  searchAndDraw,
   self,
+  shuffleEncounterDeck,
   skillTest,
+  statOf,
   takeHorror,
+  thisLocation,
   trait,
   victoryDisplay,
+  whenEntersPlay,
+  whenRevealed,
+  you,
+  youMustEither,
+  type AbilityCondition,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
-import { prey, setBuilders, spawn } from '../card_builders';
+import { decisionTextKey, prey, setBuilders, spawn } from '../card_builders';
 import { MIDNIGHT_MASKS_SETS, theMidnightMasksCards } from '../the_midnight_masks/cards';
 
 /**
@@ -54,21 +84,46 @@ export const RETURN_TO_THE_MIDNIGHT_MASKS_CODES = {
   discipleOfTheDevourer: cardCode('50041'),
 } as const;
 
+/**
+ * Id of the Disciple of the Devourer's "you must either place 1 doom on it or place 1 of your clues
+ * on its location" while the current agenda is agenda 1.
+ */
+const DISCIPLE_DECISION = decisionId('returnToTheMidnightMasks.discipleOfTheDevourer');
+const disciple = decisionTextKey(DISCIPLE_DECISION);
+/** Id of Rivertown's question: how many [willpower] icons the discarded card has. */
+const RIVERTOWN_DECISION = decisionId('returnToTheMidnightMasks.rivertown');
+const rivertownText = decisionTextKey(RIVERTOWN_DECISION);
+/**
+ * The [willpower] icons a player card can have (4 on Say Your Prayers, the most); the players
+ * say how many the card they discarded has, as the game doesn't know their hands.
+ */
+const WILLPOWER_ICON_COUNTS = [1, 2, 3, 4] as const;
+/** "Place 1 of your clues on its location": from the spawner onto the Disciple's location. */
+const placeYourCluesHere = placeYourClues(1, you(), thisLocation());
+/** The spawner has a clue to place: "either" offers only what they can do (RR "Must"). */
+const ifYouHaveAClue: AbilityCondition = { kind: 'valueOf', value: statOf(you(), 'clue'), min: 1 };
+
 const sets = RETURN_TO_THE_MIDNIGHT_MASKS_SETS;
 const build = setBuilders(sets.returnToTheMidnightMasks);
 const arkham = ['Arkham'];
 const cultist = ['Humanoid', 'Cultist'];
+/** Where the Corpse-Taker heads at the end of each enemy phase. */
+const rivertownOrMainPath = ['Rivertown', 'Main Path'];
+/** "If Corpse-Taker is already at Rivertown or Main Path": that location is where it is. */
+const atRivertownOrMainPath = eachInPlay({
+  typeCode: 'location',
+  name: rivertownOrMainPath,
+  at: thisLocation(),
+});
+/** "Each investigator with 2 or more clues" (Masked Horrors). */
+const withTwoClues = { token: 'clue', min: 2 } as const;
 
 /**
  * Hand-entered card data for Return to the Midnight Masks' own cards and the Devourer's Cult, keyed
  * by the real ArkhamDB codes: names, traits, keywords, connection symbols (read from the cards'
  * pictures, the same as the Core Set's versions) and values, no card text.
  *
- * Left to the players for now (#583): Easttown's tokens on an asset, Rivertown's doom removal for a
- * discarded card's icons, Narôgath's ban on parleying near it, Billy Cooper joining the victory
- * display after a Monster is defeated at his location, Masked Horrors, the Disciple of the
- * Devourer's doom or clue once in play, the Corpse-Taker's walk toward Rivertown or Main Path, Alma
- * Hill's 3 encounter draws (drawn at once, RR "Drawing Cards"), and Mask of Umôrdhoth.
+ * Left to the players for now (#583): Easttown's tokens on an asset.
  */
 export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
   {
@@ -98,6 +153,15 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
       spawn('Engaged with prey'),
       prey('Nearest to another Cultist enemy'),
       { name: 'hunter' },
+    ],
+    restrictions: [
+      {
+        cannot: ['parley'],
+        what: 'actions',
+        with: { typeCode: 'enemy', trait: trait('Cultist') },
+        of: 'investigatorsHereOrConnecting',
+        whileReady: true,
+      },
     ],
   }),
   build.location({
@@ -149,13 +213,38 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     shroud: 4,
     cluesPerInvestigator: 1,
     traits: [...arkham, 'Central'],
+    actions: [
+      {
+        cost: { spend: 'handCards', amount: 1 },
+        effects: [
+          youMustEither(
+            RIVERTOWN_DECISION,
+            `${rivertownText}.prompt`,
+            WILLPOWER_ICON_COUNTS.map((icons) => ({
+              id: `icons${icons}`,
+              label: `${rivertownText}.icons${icons}`,
+              effects: [removeDoomFrom(anEnemy({ trait: trait('Cultist') }), icons)],
+            })),
+          ),
+        ],
+        limit: { per: 'game', group: true },
+      },
+    ],
   }),
   build.treachery({
     code: '50031',
     name: 'Masked Horrors',
     traits: ['Power', 'Scheme'],
     quantity: 2,
-    byHand: true,
+    abilities: [
+      whenRevealed(takeHorror(2, eachInvestigator({ holding: withTwoClues }))),
+      // Soaked horror is still dealt; horror player cards prevent entirely is the players' to undo.
+      ifThereAre(
+        eachInvestigator({ holding: withTwoClues }),
+        { max: 0 },
+        whenRevealed(placeDoomOnAgenda(1), checkDoomThreshold()),
+      ),
+    ],
   }),
   build.enemy({
     code: '50041',
@@ -169,6 +258,26 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     horror: 0,
     quantity: 3,
     keywords: [spawn('Farthest empty location')],
+    abilities: [
+      ifCondition(
+        atStage('agenda', [1]),
+        whenEntersPlay(
+          youMustEither(DISCIPLE_DECISION, `${disciple}.prompt`, [
+            { id: 'doom', label: `${disciple}.doom`, effects: [placeDoomOnSelf(1)] },
+            {
+              id: 'clue',
+              label: `${disciple}.clue`,
+              when: ifYouHaveAClue,
+              effects: [placeYourCluesHere],
+            },
+          ]),
+        ),
+      ),
+      ifCondition(
+        not(atStage('agenda', [1])),
+        whenEntersPlay(placeDoomOnSelf(1), placeYourCluesHere),
+      ),
+    ],
   }),
   build.enemy({
     code: '50042',
@@ -181,7 +290,24 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     damage: 1,
     horror: 2,
     keywords: [spawn('Farthest empty location')],
-    abilities: [atEndOfPhase('mythos', placeDoomOnSelf(1))],
+    abilities: [
+      atEndOfPhase('mythos', placeDoomOnSelf(1)),
+      // Only one of the two is in play in any scenario (Rivertown in the Midnight Masks, Main
+      // Path in the Devourer Below); with neither, it stays where it is.
+      ifThereAre(
+        atRivertownOrMainPath,
+        { max: 0 },
+        atEndOfPhase(
+          'enemy',
+          moveEnemyTowards(self(), nearestToIt({ name: rivertownOrMainPath }), { forced: true }),
+        ),
+      ),
+      ifThereAre(
+        atRivertownOrMainPath,
+        { min: 1 },
+        atEndOfPhase('enemy', moveTokens('doom', 'all', self())),
+      ),
+    ],
   }),
   build.treachery({
     code: '50043',
@@ -189,7 +315,25 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     set: sets.theDevourersCult,
     traits: ['Item', 'Mask'],
     quantity: 2,
-    byHand: true,
+    abilities: [
+      whenRevealed(attachTo(farthestEnemy({ trait: trait('Cultist') })), placeDoomOn(host(), 1)),
+      // Read as the card is revealed: with no Cultist in play the attach above found nobody, and
+      // the Cultist drawn here is then the only one in play.
+      ifThereAre(
+        eachEnemy({ trait: trait('Cultist') }),
+        { max: 0 },
+        whenRevealed(
+          searchAndDraw({ trait: trait('Cultist'), typeCode: 'enemy' }),
+          attachTo(nearestEnemy({ trait: trait('Cultist') })),
+        ),
+      ),
+      whenRevealed(shuffleEncounterDeck()),
+    ],
+    modifiers: [{ value: 'health', of: 'host', by: 2 }],
+    keywordGrants: [
+      { gains: 'aloof', of: 'host', unique: false },
+      { gains: 'retaliate', of: 'host', unique: true },
+    ],
   }),
   build.enemy({
     code: '50044',
@@ -229,6 +373,7 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     victory: 1,
     unique: true,
     keywords: [spawn('Easttown')],
+    abilities: [afterEnemyDefeatedHere({ trait: trait('Monster') }, move(self(), victoryDisplay))],
   }),
   build.enemy({
     code: '50046',
@@ -245,9 +390,7 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     keywords: [spawn('Southside')],
     actions: [
       parleyAction({
-        // Her 3 encounter cards are drawn at once (RR "Drawing Cards"), which the engine can't do
-        // yet: the players draw them at the table.
-        effects: [move(self(), victoryDisplay)],
+        effects: [drawTopEncounterCards(3, { then: [move(self(), victoryDisplay)] })],
       }),
     ],
   }),

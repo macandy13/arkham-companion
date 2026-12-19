@@ -5,12 +5,14 @@
  * `{"kind":"pass","reason":"…"}`, which the workflow turns into the `gate` commit status.
  *
  *   node cli.ts --head <sha> --branch <head ref> --author <login> --owner <login>
- *     --files <paths.txt> --package-patch <patch.txt> --reviews <reviews.ndjson>
- *     --comments <comments.ndjson>
+ *     --files <files.ndjson> --reviews <reviews.ndjson> --comments <comments.ndjson>
+ *     [--approved-commit <sha> --approved-files <files.ndjson> --base-files <paths.txt>]
  *
- * `paths.txt` holds one changed path per line; `patch.txt` the diff of `package.json` (empty when
- * it isn't changed); the `.ndjson` files hold one
- * `{"author","state"}` review or `{"author","body"}` comment per line, oldest first.
+ * The `.ndjson` files hold one record per line, oldest first: a `FileDiff` of the PR's diff
+ * (`{"path","previousPath","status","blob","patch"}`), a `{"author","state","commit"}` review or
+ * an `{"author","body"}` comment. `--approved-files` is the PR's diff at `--approved-commit`, the
+ * older commit the owner's standing review approves, and `--base-files` lists one path per line
+ * that the base changed since (`SinceApproval`); the workflow passes these three only then.
  */
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -23,6 +25,7 @@ import {
   type PullRequestReview,
   type RepoPath,
 } from './gate.ts';
+import type { FileDiff } from './redraw.ts';
 
 /**
  * The GitHub App that opens the sessions' PRs (`open-pr.yml`) and Release Please's (`release.yml`);
@@ -30,8 +33,9 @@ import {
  */
 const PR_BOT = 'arkham-claude[bot]' as GitHubLogin;
 
-// Every option is required; an empty default lets the check below name all missing ones at once.
+// An empty default lets the check below name all missing required options at once.
 const stringOption = { type: 'string', default: '' } as const;
+const sinceApprovalOptions = ['approved-commit', 'approved-files', 'base-files'];
 const { values } = parseArgs({
   options: {
     head: stringOption,
@@ -39,12 +43,16 @@ const { values } = parseArgs({
     author: stringOption,
     owner: stringOption,
     files: stringOption,
-    'package-patch': stringOption,
     reviews: stringOption,
     comments: stringOption,
+    'approved-commit': stringOption,
+    'approved-files': stringOption,
+    'base-files': stringOption,
   },
 });
-const missing = Object.entries(values).filter(([, value]) => value === '');
+const missing = Object.entries(values).filter(
+  ([name, value]) => value === '' && !sinceApprovalOptions.includes(name),
+);
 if (missing.length > 0) {
   console.error(`missing options: ${missing.map(([name]) => `--${name}`).join(', ')}`);
   process.exit(1);
@@ -57,6 +65,11 @@ function lines(path: string): string[] {
 }
 
 // The workflow's jq filters build these records, so their shape is known here.
+function fileDiffs(path: string): FileDiff[] {
+  return lines(path).map((line) => JSON.parse(line) as FileDiff);
+}
+
+const files = fileDiffs(values.files);
 const reviews = lines(values.reviews).map((line) => JSON.parse(line) as PullRequestReview);
 const comments = lines(values.comments).map((line) => JSON.parse(line) as PullRequestComment);
 const owner = values.owner as GitHubLogin;
@@ -66,10 +79,18 @@ const outcome = decideGate(
     author: values.author as GitHubLogin,
     headBranch: values.branch as BranchName,
     headSha: values.head as CommitSha,
-    changedFiles: lines(values.files) as RepoPath[],
-    packageJsonPatch: readFileSync(values['package-patch'], 'utf8'),
+    changedFiles: files.map((file) => file.path),
+    packageJsonPatch: files.find((file) => file.path === 'package.json')?.patch ?? '',
     reviews,
     comments,
+    sinceApproval: sinceApprovalOptions.some((name) => values[name as keyof typeof values] === '')
+      ? undefined
+      : {
+          approvedCommit: values['approved-commit'] as CommitSha,
+          approvedFiles: fileDiffs(values['approved-files']),
+          headFiles: files,
+          baseFiles: lines(values['base-files']) as RepoPath[],
+        },
   },
   { owner, verdictAuthors: [owner, PR_BOT], releaseAuthor: PR_BOT },
 );

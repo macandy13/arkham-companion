@@ -13,6 +13,7 @@ import {
   rolandThreatenedExport,
   houseOpenedExport,
   investigationOpenExport,
+  labAssistantControlledExport,
   mythosDrawnExport,
   mythosDrawnStepsExport,
   pilesFilledExport,
@@ -31,6 +32,19 @@ test('the house map with Roland Banks in the Hallway', async ({ page }) => {
     .getByRole('figure', { name: 'House' })
     .getByRole('group', { name: 'Hallway' });
   await expect(hallway.getByRole('img', { name: 'Roland Banks' })).toBeVisible();
+});
+
+test('Roland Banks controlling a Laboratory Assistant, their hand size of 10 a counter on their card', async ({
+  page,
+}) => {
+  await resumeImportedGame(
+    page,
+    'Laboratory Assistant',
+    labAssistantControlledExport('Laboratory Assistant'),
+  );
+
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  await expect(roland.getByRole('img', { name: 'Hand size 10' })).toBeVisible();
 });
 
 test('the Attic’s connections ticked in the menu its line opens, the Parlor connected as a card connects them', async ({
@@ -384,6 +398,17 @@ test('the decision dialog asking for the result of an investigation, a token dra
   await decision.getByRole('button', { name: 'Draw a token' }).click();
 
   await expect(decision.getByRole('status')).toBeVisible();
+});
+
+test('the investigation decision lowered to reach the board, its title left in a strip along the bottom', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Investigating', investigationOpenExport('Investigating'));
+  const decision = page.getByRole('dialog', { name: 'Investigate Hallway' });
+
+  await decision.getByRole('button', { name: 'Lower to reach the board' }).click();
+
+  await expect(decision.getByRole('button', { name: 'Draw a token' })).toBeHidden();
 });
 
 test("the Ghoul Priest's details opened from its card on Roland Banks' turn, both Frozen in Fear raising the fight to 3 actions", async ({

@@ -62,6 +62,16 @@ describe('normalise', () => {
     expect(cards[3]?.quantity).toBe(1);
   });
 
+  it.each([
+    { back: 'Fake Hole', backName: 'Fake Hole' },
+    { back: 'Fake Location', backName: undefined },
+    { back: null, backName: undefined },
+  ])('keeps the back name $back only where it differs from the front', ({ back, backName }) => {
+    const card = normaliseCard({ ...raw[0], back_name: back });
+
+    expect(card.backName).toBe(backName);
+  });
+
   it('rejects malformed cards', () => {
     expect(() => normaliseCard({ code: 1 })).toThrow();
     expect(() => normalisePack({})).toThrow();

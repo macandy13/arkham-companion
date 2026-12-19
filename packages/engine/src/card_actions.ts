@@ -5,6 +5,7 @@ import {
   advanceAct,
   advanceBySpendingCluesAtRoundEnd,
   conditionHolds,
+  effectOrigin,
   whenTokensOnSelf,
   type AbilityCondition,
   type AbilityEffect,
@@ -127,6 +128,23 @@ const SPENT_TOKEN = { resources: 'resource', clues: 'clue' } as const satisfies 
   'resources' | 'clues',
   TokenKind
 >;
+
+/**
+ * Whether a card forbids `investigator` the action with `designator` on `card` (Narôgath's
+ * "cannot Parley with Cultist enemies", `actions: parley`); a plain action or a Resign is never
+ * forbidden this way.
+ */
+function isDesignatorRestricted(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: InvestigatorId,
+  designator: CardAction['designator'],
+  card: CardInstance,
+): boolean {
+  return (
+    designator === 'parley' && isRestrictedFor(ctx, state, investigator, 'parley', 'actions', card)
+  );
+}
 
 /**
  * Whether `cost` can be paid for `investigator`'s action: they hold the resources or clues, or
@@ -407,7 +425,7 @@ export interface OfferedCardAction {
 
 /**
  * Every card action the cards in play offer `investigator` (`offersActionsTo`), their limits
- * still allow (`withinLimit`), the investigator can pay for (`canPay`) and meets the condition of
+ * still allow (`withinLimit`), no card forbids (`isDesignatorRestricted`), the investigator can pay for (`canPay`) and meets the condition of
  * (`actionConditionHolds`), in the order of the
  * cards in the state, then of the actions on each card. It does not check whose turn it is:
  * `UseCardAction` does.
@@ -423,6 +441,7 @@ export function cardActionsOfferedTo(
     const advance = advanceActionOf(ctx, card);
     return actions.flatMap(
       ({ designator, free, actions: actionCost, limit, cost, condition }, action) =>
+        !isDesignatorRestricted(ctx, state, investigator.id, designator, card) &&
         actionWithinLimit(state, card, action, limit, investigator.id) &&
         canPay(ctx, state, investigator, cost) &&
         actionConditionHolds(ctx, state, investigator, card.id, condition)
@@ -510,7 +529,8 @@ export function cardActionOf(ctx: EngineContext, state: GameState, cmd: UseCardA
 /**
  * `UseCardAction`: checks that the investigator may take the action now, in their own turn
  * unless it is free,
- * where the card offers it (`offersActionsTo`, else `cardActionUnavailable`) and as its limit
+ * where the card offers it (`offersActionsTo`, else `cardActionUnavailable`), that no card forbids
+ * it (a Parley while Narôgath forbids one, else `restrictedFor`) and as its limit
  * allows (`withinLimit`, else `cardActionLimitReached`), that they meet its condition
  * (`actionConditionHolds`, else `cardActionConditionUnmet`) and that they can pay its cost (`canPay`,
  * else `cardActionCostUnpaid`); records the use (`CardActionUsed`) and pays the cost
@@ -523,13 +543,20 @@ export function handleUseCardAction(
   cmd: UseCardAction,
 ): (CardActionUsed | TokensChanged | CommandDeferred)[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
-  const { free, limit, cost, condition } = cardActionOf(ctx, state, cmd);
+  const { designator, free, limit, cost, condition } = cardActionOf(ctx, state, cmd);
   if (!free) requireTurnOf(state, investigator.id);
   const card = requireCard(state.cards, cmd.cardId);
   if (!offersActionsTo(state, card, investigator))
     throw new CommandRejected({
       code: 'cardActionUnavailable',
       cardId: cmd.cardId,
+      investigatorId: investigator.id,
+    });
+  if (isDesignatorRestricted(ctx, state, investigator.id, designator, card))
+    throw new CommandRejected({
+      code: 'restrictedFor',
+      cannot: 'parley',
+      what: 'actions',
       investigatorId: investigator.id,
     });
   if (!actionWithinLimit(state, card, cmd.action, limit, investigator.id))
@@ -573,6 +600,6 @@ export function cardActionSteps(
     kind: 'ability',
     effect,
     opened,
-    origin: effect.type,
+    origin: effectOrigin(effect),
   }));
 }
