@@ -8,10 +8,12 @@ import {
   cardCode,
   cardDbWith,
   discardAtRandom,
+  drawCards,
   eachInvestigator,
   encounterSetCode,
   fixed,
   forEachPoint,
+  lead,
   mapId,
   onlyCopy,
   setAsideCopy,
@@ -119,8 +121,7 @@ const inTheHallway = eachInvestigator({ at: onlyCopy(codes.hallway) });
  * what the game needs to run its acts and the house; no card text, JSON or images. Treacheries
  * whose text the game doesn't run are played by hand (`byHand`).
  *
- * Left to the players for now (#1878): the Study's action and its spawn at a location not in
- * play, the Bathroom's lost actions after a symbol token,
+ * Left to the players for now (#1878): the Study's spawn at a location not in play, the Bathroom's lost actions after a symbol token,
  * and the Acolyte of Umôrdhoth's "cannot be evaded" while its investigator has no cards in hand
  * (the app doesn't know the hands).
  */
@@ -164,6 +165,9 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
     connectsTo: ['t'],
     shroud: 3,
     cluesPerInvestigator: 1,
+    // "Only the lead investigator can activate": an action is taken in the taker's own turn, so
+    // the lead's turn being in progress means the lead takes it.
+    actions: [{ actions: 2, condition: { kind: 'turn', of: lead() }, effects: [drawCards(3)] }],
   }),
   build.location({
     code: codes.guestHall,
