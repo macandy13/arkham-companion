@@ -143,6 +143,34 @@ describe('The Devourer Below card abilities', () => {
 
       expect(table.board.enemyStats(ghoul)).toMatchObject({ fight: 3, evade: 2 });
     });
+
+    it('tests alice, then bob, on willpower (6) as it advances; only bob, who fails, takes a random Madness weakness', () => {
+      const bob = investigatorId('bob');
+      const { context, state: started } = newGame()
+        .withLocation(mainPath, cardOf('01149'), { revealed: true })
+        .withInvestigator(alice, { locationId: mainPath })
+        .withInvestigator(bob, { locationId: mainPath })
+        .withAgenda(ritualBegins, cardOf('01144'))
+        .withAgenda(instanceId('vengeance_awaits'), cardOf('01145'))
+        .start();
+
+      const advanced = stateAfter(context, started, { type: 'Advance', deck: 'agenda' });
+      const aliceTested = execute(context, advanced, answer('test:the_ritual_begins', 'pass'));
+      const bobTested = execute(
+        context,
+        aliceTested.state,
+        answer('test:the_ritual_begins', 'fail'),
+      );
+
+      expect(advanced.pending).toMatchObject([
+        { decider: { investigatorId: alice }, skillTest: { skill: 'willpower', difficulty: 6 } },
+      ]);
+      expect(aliceTested.state.pending).toMatchObject([{ decider: { investigatorId: bob } }]);
+      expect(aliceTested.events.filter((event) => event.type === 'CommandDeferred')).toEqual([]);
+      expect(bobTested.events.filter((event) => event.type === 'CommandDeferred')).toMatchObject([
+        { command: { type: 'TakeRandomBasicWeakness', investigatorId: bob, trait: 'Madness' } },
+      ]);
+    });
   });
 
   describe('Arkham Woods (Unhallowed Ground)', () => {

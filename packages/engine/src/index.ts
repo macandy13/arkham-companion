@@ -296,6 +296,7 @@ export {
   discardAsset,
   healAsset,
   codex,
+  takeRandomBasicWeakness,
   discardAtRandom,
   discardFromHand,
   drawCards,

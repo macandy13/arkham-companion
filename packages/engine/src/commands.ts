@@ -64,6 +64,7 @@ export type Command = AskedByCard &
     | DiscardAsset
     | HealAsset
     | ReadCodexEntry
+    | TakeRandomBasicWeakness
     | PlayCard
     | SpendCluesAsGroup
     | TakeDamageAndHorror
@@ -556,6 +557,17 @@ export interface HealAsset {
 }
 
 /**
+ * "Search the collection for a random basic [[Madness]] weakness and add it to your hand" (The
+ * Ritual Begins): the investigator takes a random basic weakness with `trait` from the players'
+ * collection into hand. The collection is the players', so it is left to them like `DrawCards`.
+ */
+export interface TakeRandomBasicWeakness {
+  type: 'TakeRandomBasicWeakness';
+  investigatorId: InvestigatorId;
+  trait: Trait;
+}
+
+/**
  * "([codex] N)" (the Smoke and Mirrors suspects): the investigator reads entry `entry` of the
  * scenario's codex in the campaign guide. The guide's text is not in the app, so it is left to the
  * players like `DrawCards`.
@@ -567,11 +579,20 @@ export interface ReadCodexEntry {
 }
 
 /**
- * The commands the engine defers to the players (`CommandDeferred`): those on player cards, and
- * reading a codex entry in the campaign guide.
+ * The commands the engine defers to the players (`CommandDeferred`): those on player cards, reading
+ * a codex entry in the campaign guide and taking a random basic weakness from the collection.
  */
 export type PlayerCardCommand = AskedByCard &
-  (DrawCards | SearchDeck | PlayCard | DiscardFromHand | DiscardAsset | HealAsset | ReadCodexEntry);
+  (
+    | DrawCards
+    | SearchDeck
+    | PlayCard
+    | DiscardFromHand
+    | DiscardAsset
+    | HealAsset
+    | ReadCodexEntry
+    | TakeRandomBasicWeakness
+  );
 
 /**
  * Whether the players took `command` as an action at the table (the draw or play action), rather
@@ -587,6 +608,7 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
     case 'DiscardAsset':
     case 'HealAsset':
     case 'ReadCodexEntry':
+    case 'TakeRandomBasicWeakness':
       return false;
   }
 }

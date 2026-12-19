@@ -274,6 +274,7 @@ const COMMAND_SPECS: CommandSpecs = {
   DiscardAsset: { handle: deferToPlayers },
   HealAsset: { handle: deferToPlayers },
   ReadCodexEntry: { handle: deferToPlayers },
+  TakeRandomBasicWeakness: { handle: deferToPlayers },
   SpendCluesAsGroup: { handle: handleSpendCluesAsGroup },
   PlayCard: { handle: handlePlayCard, provokes: asAction },
   AdjustInvestigator: {

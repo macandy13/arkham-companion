@@ -178,6 +178,8 @@ export const appTexts = {
       search: '{{investigator}} durchsucht das eigene Deck',
       healAsset: '{{investigator}} heilt eine Vorteilskarte',
       codex: '{{investigator}} liest Codex-Eintrag {{entry}}',
+      randomWeakness:
+        '{{investigator}} nimmt eine zufällige Basis-Schwäche ({{trait}}) auf die Hand',
     },
     discovered: '{{investigator}} entdeckt {{amount}} in {{location}}',
     test: {
@@ -459,6 +461,8 @@ export const appTexts = {
       healAssetHorror:
         'Heile {{amount}} Horror von einer Vorteilskarte mit dem Merkmal {{trait}} an deinem Ort',
       codex: 'Lies Codex-Eintrag {{entry}} im Kampagnenbuch',
+      randomWeakness:
+        'Suche in der Sammlung eine zufällige Basis-Schwäche mit dem Merkmal {{trait}} und nimm sie auf die Hand',
       play: 'Spiele eine Karte',
       or: ' oder ',
     },

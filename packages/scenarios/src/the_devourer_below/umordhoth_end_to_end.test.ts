@@ -14,8 +14,7 @@
  *
  * What the engine leaves to the players is done by hand, as at the table:
  * agenda 1's reverse side (shuffle the discard into the deck, the first
- * Monster spawns at the Main Path with 1 doom), agenda 2's reverse side (each
- * investigator's willpower test; both pass), Ancient Evils' doom, the cards
+ * Monster spawns at the Main Path with 1 doom), Ancient Evils' doom, the cards
  * Umôrdhoth's Wrath discards (each drawer fails by 2 and discards 2) and Dissonant Voices. The
  * engine counts off each action, Frozen in Fear's extra one too.
  */
@@ -220,12 +219,15 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 7', () => {
     table.resolveEnemyAttacks();
     table.nextPhase();
 
-    // Round 6 – agenda 2 advances, and both pass its willpower tests by hand.
+    // Round 6 – agenda 2 advances, and Roland, then Daisy, pass its willpower (6)
+    // tests, so neither takes a Madness weakness.
     // From now on the investigators evade the Goat Spawn rather than defeat
     // them: each defeat costs everyone at the Main Path 1 horror, which they
     // need to stand Umôrdhoth's attacks.
     expect(table.nextPhase()).toMatchObject({ round: 6, phase: 'mythos' });
     table.answer(byName('The Ritual Begins'), 'yes');
+    table.answer(byName('The Ritual Begins'), 'pass', { for: roland });
+    table.answer(byName('The Ritual Begins'), 'pass', { for: daisy });
     expect(table.board.agenda).toMatchObject({ name: 'Vengeance Awaits', doom: 0 });
     table.nextPhase();
     table.resolveRevelation(byName('Dissonant Voices'));

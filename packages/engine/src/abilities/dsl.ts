@@ -784,6 +784,17 @@ export function searchDeck(
 }
 
 /**
+ * "Search the collection for a random basic [[Madness]] weakness and add it to your hand": the
+ * investigator the window names takes one (`TakeRandomBasicWeakness`), left to the players.
+ */
+export function takeRandomBasicWeakness(
+  trait: Trait,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'TakeRandomBasicWeakness', investigatorId: who, trait };
+}
+
+/**
  * "([codex] N)": the investigator the window names reads entry `entry` of the scenario's codex in
  * the campaign guide (`ReadCodexEntry`), left to the players.
  */

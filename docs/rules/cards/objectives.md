@@ -51,9 +51,9 @@ The cards below add when an objective is checked, what counts towards it, and ac
 ## Acts that advance on their own clues
 
 - Disrupting the Ritual (The Devourer Below, act 3) has no clue requirement: its objective advances it once 2 clues per investigator lie on it.
-  Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Disrupting the Ritual › advances by itself to R1 once a pass places the second clue a lone investigator needs`](../../../packages/scenarios/src/the_devourer_below/cards.test.ts#L599)
+  Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Disrupting the Ritual › advances by itself to R1 once a pass places the second clue a lone investigator needs`](../../../packages/scenarios/src/the_devourer_below/cards.test.ts#L627)
   - Only its own action puts clues there, 1 from the token pool on a passed test (the clue its cost spends is not one of them).
-    Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Disrupting the Ritual › spends alice’s clue on a $skill (3) test; a $result places $actClues clue on the act`](../../../packages/scenarios/src/the_devourer_below/cards.test.ts#L581)
+    Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Disrupting the Ritual › spends alice’s clue on a $skill (3) test; a $result places $actClues clue on the act`](../../../packages/scenarios/src/the_devourer_below/cards.test.ts#L609)
   - Investigators can't spend clues to advance it.
   - The app checks the objective as clues arrive and advances the act itself; clues put on it by hand, a correction, don't trigger it.
     Test: [`packages/engine/src/triggers.test.ts › objectives on a card's own tokens › $outcome when a clue is placed on the act holding $clues`](../../../packages/engine/src/triggers.test.ts#L2575)

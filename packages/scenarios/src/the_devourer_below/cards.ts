@@ -38,6 +38,8 @@ import {
   readySelf,
   resolutionId,
   skillTest,
+  takeRandomBasicWeakness,
+  forEachInvestigator,
   forEachPoint,
   skillTestOfEither,
   placeCluesOnSelf,
@@ -186,7 +188,6 @@ function enemiesToTheRitualSite(count: number): AbilityEffect[] {
  * Effects the engine has no rule for yet are left out, so the players resolve
  * them from the card:
  *
- * - agenda 2's reverse side (willpower (6) tests and madness, #1944)
  * - Twisting Paths' moving-out test (setup connects the Main Path to each
  *   Woods location)
  * - the Agents' constant and attack abilities (Screeching Byakhee, Yithian
@@ -220,6 +221,16 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     modifiers: [
       { value: 'fight', of: 'eachEnemy', by: 1 },
       { value: 'evade', of: 'eachEnemy', by: 1 },
+    ],
+    // Reverse side: "In player order, each investigator must test [willpower] (6). Each
+    // investigator who fails must search the collection for a random basic [[Madness]] weakness
+    // and add it to his or her hand."
+    abilities: [
+      forEachInvestigator(
+        whenAdvanced(
+          skillTest('willpower', 6, { onFail: [takeRandomBasicWeakness(trait('Madness'))] }),
+        ),
+      ),
     ],
   }),
   build.agenda({
