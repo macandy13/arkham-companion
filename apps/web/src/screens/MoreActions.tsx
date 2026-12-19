@@ -4,9 +4,9 @@ import { PaperBubble } from './PaperBubble';
 import './menu_bubble.css';
 
 /**
- * The rarer pills of an action row behind one ⋮ More pill (MI.10, the review's U11): a tap opens
+ * The rarer pills of an action row behind one ⋮ More pill (MI.10): a tap opens
  * them on a sheet of paper floating from it (`PaperBubble`, kind `tray`, like an action's ways
- * behind a `SplitAction`'s ⋮), the same pills with today's icons and captions, so the row keeps
+ * behind a `SplitAction`'s ⋮), the same pills with the icons and captions they have in the row, so the row keeps
  * only what the players use every turn. It closes once a pill there is used, a press elsewhere or
  * Escape; a pill's own ⋮ opens its menu over the tray, which stays open under it until a way is
  * picked. Nothing when there is nothing rare to offer.
@@ -19,7 +19,7 @@ export function MoreActions({
   /** Names the pill and the tray ("More ways to adjust Ghoul Priest"). */
   title: string;
   disabled: boolean;
-  /** The rare pills; an empty fragment or nothing leaves the More pill out. */
+  /** The rare pills; nothing (`false`, `null`, an empty list) leaves the More pill out. */
   children: ReactNode;
 }) {
   const { t } = useTranslation();

@@ -37,7 +37,7 @@ export function useDismiss<T extends HTMLElement>(
     if (!open) return;
     const away = (event: PointerEvent) => {
       const target = event.target as Node;
-      const others = besides === undefined ? [] : 'length' in besides ? besides : [besides];
+      const others = besides === undefined ? [] : Array.isArray(besides) ? besides : [besides];
       if (ref.current?.contains(target) || others.some((other) => other?.contains(target))) return;
       closeRef.current();
     };
