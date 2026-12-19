@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { withoutEach } from '@arkham/util';
 import type { ChaosToken } from './state';
 import {
+  type DrawnTokenState,
   continueDraw,
   drawFinished,
   drawnTokens,
@@ -103,14 +104,18 @@ describe('a draw at a location that adds a chaos token to the test', () => {
     expect(drawnTokens(redrawn)).toEqual(['-3', '-2']);
   });
 
-  it.each([
-    { what: 'the first token', index: 0 },
-    { what: 'the extra token', index: 1 },
-  ])('stays finished once $what is ignored, as the extra reveal is once per test', ({ index }) => {
-    const drawn = continueDraw(['-1', '-2', '0'], [], firstLeft, oneExtra);
+  it.each<{ what: string; index: number; state: DrawnTokenState }>([
+    { what: 'the first token', index: 0, state: 'ignored' },
+    { what: 'the extra token', index: 1, state: 'ignored' },
+    { what: 'the first token', index: 0, state: 'cancelled' },
+  ])(
+    'stays finished once $what is $state, as the extra reveal is once per test',
+    ({ index, state }) => {
+      const drawn = continueDraw(['-1', '-2', '0'], [], firstLeft, oneExtra);
 
-    expect(drawFinished(withTokenState(drawn, index, 'ignored'), oneExtra)).toBe(true);
-  });
+      expect(drawFinished(withTokenState(drawn, index, state), oneExtra)).toBe(true);
+    },
+  );
 });
 
 describe('a test draw', () => {

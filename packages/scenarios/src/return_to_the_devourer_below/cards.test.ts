@@ -6,7 +6,6 @@ import {
   type CardCode,
   CommandRejected,
   type CardStats,
-  type DecisionView,
   engagedWith,
   fixed,
   type GameBuilder,
@@ -58,11 +57,9 @@ describe('Arkham Woods (Lakeside and Wooden Bridge)', () => {
     );
   /** The additional tokens alice's open test reveals (`revealRules`). */
   const extraTokens = (table: PlayTable) => {
-    const [{ test, testSubject }] = table.board.decisions.filter(
-      ({ kind }) => kind === 'skillTestResult',
-    ) as [DecisionView];
-    if (test === undefined) throw new Error('alice has no open skill test');
-    return table.board.revealRules(alice, test, testSubject).extra;
+    const open = table.board.decisions.find(({ kind }) => kind === 'skillTestResult');
+    if (open?.test === undefined) throw new Error('alice has no open skill test');
+    return table.board.revealRules(alice, open.test, open.testSubject).extra;
   };
 
   it.each([
