@@ -2,7 +2,7 @@
 
 A checklist for playing _Return to The Midnight Masks_ at the table with the app, from setup to resolution.
 The app runs the scenario side; the players play their own cards and tell the app what they did.
-Everything in [The Midnight Masks' checklist](the-midnight-masks.md) holds too, except where the new cards below replace it. The play tester's run of the whole Return to campaign ([`campaign_run.test.ts`](../../packages/play_tester/src/campaign_run.test.ts)) plays this scenario in every unit test run.
+Everything in [The Midnight Masks' checklist](the-midnight-masks.md) holds too, except where the new cards below replace it; its Acolyte, Wizard of the Order and Mysterious Chanting lines don't apply. The play tester's run of the whole Return to campaign ([`campaign_run.test.ts`](../../packages/play_tester/src/campaign_run.test.ts)) plays this scenario in every unit test run.
 
 ## Before the game
 
@@ -26,9 +26,10 @@ Everything in [The Midnight Masks' checklist](the-midnight-masks.md) holds too, 
 - [ ] Jeremiah Pierce spawns at Your House or else Rivertown; his Parley adds him to the victory display, then a willpower (4) test places 1 doom on the agenda per point failed by, which can advance it.
 - [ ] Billy Cooper goes to the victory display after a Monster is defeated at his location.
 - [ ] Alma Hill's Parley draws the top 3 encounter cards one at a time, in the order the drawer picks, then adds her to the victory display; if the drawer is defeated in between, the cards left go back on top of the deck and Alma stays.
-- [ ] An Acolyte spawned at setup keeps its 1 doom; a Disciple of the Devourer spawns at the farthest empty location and asks for 1 doom on it or 1 of your clues on its location (both, past agenda 1).
+- [ ] The Devourer's Cult replaces the Dark Cult: setup spawns a Disciple of the Devourer with 1 doom where the core game spawns an Acolyte, and no Acolyte, Wizard of the Order or Mysterious Chanting is in the game.
+- [ ] A Disciple of the Devourer spawns at the farthest empty location and asks for 1 doom on it or 1 of your clues on its location (both, past agenda 1).
 - [ ] Corpse-Taker gets 1 doom as each mythos phase ends and moves once toward Rivertown (or the Main Path) as each enemy phase ends; already there, it moves its doom to the agenda instead.
-- [ ] Mask of Umôrdhoth attaches to the farthest Cultist with 1 doom (or draws a Cultist when none is in play); the masked enemy gets +2 health and gains aloof, or retaliate if it is unique.
+- [ ] Mask of Umôrdhoth attaches to the farthest Cultist and places 1 doom on it (or draws a Cultist when none is in play); the masked enemy gets +2 health and gains aloof, or retaliate if it is unique.
 
 **Encounter cards**
 

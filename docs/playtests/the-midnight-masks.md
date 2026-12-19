@@ -16,7 +16,7 @@ The scripted golden game is [`end_to_end.test.ts`](../../packages/scenarios/src/
 
 - [ ] The investigators start at Your House while it still stands, otherwise at Rivertown.
 - [ ] The encounter deck holds the gathered sets without the Ghoul Priest and without the Cultist deck's cards.
-- [ ] The skull token is minus the highest doom on a Cultist enemy (Easy and Standard) or the total doom on Cultists (Hard and Expert).
+- [ ] The skull token is minus the highest doom on a Cultist enemy (Easy and Standard) or all doom in play, the agenda's included (Hard and Expert).
 
 **Agenda 1, Predator or Prey?**
 

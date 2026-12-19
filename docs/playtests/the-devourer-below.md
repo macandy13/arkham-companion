@@ -7,14 +7,14 @@ The scripted golden games are [`end_to_end.test.ts`](../../packages/scenarios/sr
 ## Before the game
 
 - Continue the _Night of the Zealot_ campaign after _The Midnight Masks_ (or start a standalone game, which plays as if no Cultist got away and the Ghoul Priest is dead).
-- Set up the physical table as the app shows it: the Main Path below four of the six Arkham Woods, picked at random and unrevealed; the Ritual Site and Umôrdhoth set aside, with every Cultist who got away.
+- Set up the physical table as the app shows it: the Main Path in the middle of four of the six Arkham Woods, picked at random and unrevealed; the Ritual Site and Umôrdhoth set aside, with every Cultist who got away.
 - Check the chaos bag the app lists: the campaign's bag plus an elder thing token.
 
 ## What to check, in game order
 
 **Setup**
 
-- [ ] The investigators start on the Main Path; agenda 1 has 1 doom for each Cultist who got away (a standalone game starts with none).
+- [ ] The investigators start on the Main Path; agenda 1 has 1 doom for 1 or 2 Cultists who got away, 2 for 3 or 4, and 3 for 5 or 6 (a standalone game starts with none).
 - [ ] One of the four Agents sets, picked at random, is in the encounter deck.
 - [ ] If it is past midnight, the app reminds each player to discard 2 random cards from their opening hand.
 - [ ] With the Ghoul Priest still alive he is shuffled into the encounter deck.

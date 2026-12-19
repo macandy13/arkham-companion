@@ -24,7 +24,7 @@ Everything in [The Devourer Below's checklist](the-devourer-below.md) holds too,
 
 ## Left to the players
 
-- Arkham Woods (Lakeside) and (Wooden Bridge): the extra chaos token while investigating or evading there (#1859).
+- Arkham Woods (Lakeside) and (Wooden Bridge): the extra chaos token while investigating or evading there (#1900).
 - Everything The Devourer Below's checklist leaves to the players.
 
 ## Reporting a problem

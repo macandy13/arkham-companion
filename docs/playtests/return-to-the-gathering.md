@@ -13,7 +13,7 @@ Everything in [The Gathering's checklist](the-gathering.md) holds too, except wh
 
 **Setup and act 1, Mysterious Gateway**
 
-- [ ] Act 1 is Mysterious Gateway: only investigators in the Guest Hall may spend its clues. Its reverse side puts the Hole in the Wall into play and moves one investigator from the Guest Hall into it.
+- [ ] Act 1 is Mysterious Gateway: only investigators in the Guest Hall may spend its clues. Its reverse side puts the Hole in the Wall into play and moves one investigator from the Guest Hall into it, who tests willpower (4) and discards 1 random card per point failed by, by hand.
 - [ ] Unrevealed locations show their unrevealed names (Hole in the Wall, Far Above Your House, Deep Below Your House) on the board and in the log.
 
 **Locations**
@@ -21,7 +21,7 @@ Everything in [The Gathering's checklist](the-gathering.md) holds too, except wh
 - [ ] Study: only the lead investigator gets its two-action draw. When an enemy would spawn at a set-aside house room, the Study puts that room into play and spawns the enemy there.
 - [ ] Guest Hall: nobody there can take a draw action; the Draw button is off.
 - [ ] Bedroom: failing a test while investigating it discards 1 random card, listed under "Do this by hand".
-- [ ] Hallway: revealing it puts the Attic, Cellar and Parlor into play; revealing the Attic puts Far Above Your House into play, the Cellar Deep Below Your House.
+- [ ] Hallway: revealing it puts the Attic, Cellar and Parlor into play; revealing the Return to Attic puts Far Above Your House into play, the Return to Cellar Deep Below Your House.
 - [ ] Field of Graves: revealing it tests willpower (4); each point failed by discards 1 random card from each player's hand, by hand.
 - [ ] Ghoul Pits: revealing it tests agility (3); each point failed by draws a Swarm of Rats from the encounter deck or discard, and the deck is shuffled.
 
@@ -34,7 +34,7 @@ Everything in [The Gathering's checklist](the-gathering.md) holds too, except wh
 
 ## Left to the players
 
-- Bathroom: losing the remaining actions after a skull, cultist, tablet or auto-fail revealed while investigating it (#1857).
+- Bathroom: losing the remaining actions after a skull, cultist, tablet or auto-fail revealed while investigating it (#1878).
 - Acolyte of Umôrdhoth: it can't be evaded while engaged with an investigator with an empty hand; the app doesn't see hands (#643).
 - Everything The Gathering's checklist leaves to the players.
 
