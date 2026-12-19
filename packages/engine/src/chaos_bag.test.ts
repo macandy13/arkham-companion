@@ -231,7 +231,18 @@ describe('bless and curse tokens', () => {
       { onPass: [], onFail: [] },
     );
 
-    it.each<{ name: string; revealed: readonly ChaosToken[]; bag: readonly ChaosToken[] }>([
+    it.each<{
+      name: string;
+      revealed: readonly ChaosToken[];
+      resolved?: readonly ChaosToken[];
+      bag: readonly ChaosToken[];
+    }>([
+      {
+        name: 'returns a bless treated as an elder sign to the pool too, as the token it is',
+        revealed: ['bless', '-1'],
+        resolved: ['elderSign', '-1'],
+        bag: ['bless', 'curse', 'curse', '-1'],
+      },
       {
         name: 'returns the bless and curse to the pool, the -1 to the bag',
         revealed: ['bless', 'curse', '-1'],
@@ -247,7 +258,7 @@ describe('bless and curse tokens', () => {
         revealed: [],
         bag: ['bless', 'bless', 'curse', 'curse', '-1'],
       },
-    ])('$name', ({ revealed, bag }) => {
+    ])('$name', ({ revealed, resolved, bag }) => {
       const { context, state } = table
         .withChaosBag(['bless', 'bless', 'curse', 'curse', '-1'])
         .start();
@@ -261,6 +272,7 @@ describe('bless and curse tokens', () => {
           decisionId: decisionId('test_of_alice'),
           optionId: 'pass',
           revealed,
+          ...(resolved === undefined ? {} : { resolved }),
         },
       );
 

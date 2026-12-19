@@ -802,6 +802,7 @@ describe('trigger bus', () => {
       case: string;
       outcome: 'pass' | 'fail';
       revealed?: readonly ChaosToken[];
+      resolved?: readonly ChaosToken[];
       horror: number;
     }>([
       { case: 'a skull on a pass', outcome: 'pass', revealed: ['skull'], horror: 1 },
@@ -809,7 +810,21 @@ describe('trigger bus', () => {
       { case: 'a skull after a bless', outcome: 'fail', revealed: ['bless', 'skull'], horror: 1 },
       { case: 'only a cultist', outcome: 'fail', revealed: ['cultist'], horror: 0 },
       { case: 'no tokens the app drew', outcome: 'fail', horror: 0 },
-    ])('gives alice $horror horror for $case', ({ outcome, revealed, horror }) => {
+      {
+        case: 'an elder sign treated as a skull',
+        outcome: 'pass',
+        revealed: ['elderSign'],
+        resolved: ['skull'],
+        horror: 1,
+      },
+      {
+        case: 'a skull treated as an elder sign',
+        outcome: 'pass',
+        revealed: ['skull'],
+        resolved: ['elderSign'],
+        horror: 0,
+      },
+    ])('gives alice $horror horror for $case', ({ outcome, revealed, resolved, horror }) => {
       const { context, state } = newGame()
         .withLocation(study, creakyStudy, { revealed: true })
         .withInvestigator(alice, { locationId: study })
@@ -820,6 +835,7 @@ describe('trigger bus', () => {
       const after = stateAfter(context, asked, {
         ...answer('investigate:alice', outcome),
         ...(revealed === undefined ? {} : { revealed }),
+        ...(resolved === undefined ? {} : { resolved }),
       });
 
       expect(tokensOf(after, alice).horror).toBe(horror);

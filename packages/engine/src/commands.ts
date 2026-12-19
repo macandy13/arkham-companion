@@ -1452,9 +1452,9 @@ export interface ResolveDecision {
   revealed?: readonly ChaosToken[];
   /**
    * The same tokens as they resolve (`resolvedTokens`), when one is treated as another (an elder
-   * sign treated as a skull): the symbol tokens among these resolve the reference card effects,
-   * as a treated token resolves with the other's effect, while the bless and curse tokens go back
-   * to their pool by what `revealed` says they are. Absent when each resolves as itself.
+   * sign treated as a skull): the reference card effects and the "after you reveal" abilities
+   * (`SkillTestResolved.revealed`) follow these, while the bless and curse tokens go back to their
+   * pool by what `revealed` says they are. Absent when each resolves as itself.
    */
   resolved?: readonly ChaosToken[];
   /**

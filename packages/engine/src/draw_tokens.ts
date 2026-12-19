@@ -1,4 +1,4 @@
-import { drawWithoutReplacement, withoutEach, withoutKey } from '@arkham/util';
+import { drawWithoutReplacement, shallowEqual, withoutEach, withoutKey } from '@arkham/util';
 import type { ChaosToken } from './state';
 import { revealsMore } from './skill_modifiers';
 
@@ -106,9 +106,7 @@ export function answeredTokens(draw: TestDraw): {
 } {
   const revealed = revealedTokens(draw);
   const resolved = resolvedTokens(draw);
-  return resolved.every((token, i) => token === revealed[i])
-    ? { revealed }
-    : { revealed, resolved };
+  return shallowEqual(resolved, revealed) ? { revealed } : { revealed, resolved };
 }
 
 /**
