@@ -42,15 +42,17 @@ defaults:
 jobs:
   gate:
     # Not called `gate`: its check run would share the required status's name, and when a later
-    # event's run cancels this one (concurrency above), GitHub blocks the PR on the cancelled check
-    # although the App's `gate` status passed.
+    # event's run cancels this one (the job's concurrency below), GitHub blocks the PR on the
+    # cancelled check although the App's `gate` status passed.
     name: gate decision
     # A plain issue's comments don't concern any PR; a review on a fork's PR names no PR here. Of
-    # a PR's comments only a merge verdict can change the outcome (packages/merge_gate/src/verdict.ts),
-    # so other comments skip the run instead of starting one that the next comment cancels.
+    # a PR's comments only a merge verdict, added or edited away, can change the outcome
+    # (packages/merge_gate/src/verdict.ts), so other comments skip the run instead of starting one
+    # that the next comment cancels.
     if: >-
       (github.event_name != 'issue_comment' ||
-        (github.event.issue.pull_request && contains(github.event.comment.body, '<!-- merge-verdict '))) &&
+        (github.event.issue.pull_request && (contains(github.event.comment.body, '<!-- merge-verdict ') ||
+          contains(github.event.changes.body.from, '<!-- merge-verdict ')))) &&
       (github.event_name != 'workflow_run' || github.event.workflow_run.pull_requests[0])
     # On the job, not the workflow: a workflow-level group would let a skipped comment run cancel
     # the PR's running decision. A newer event still cancels an older one, as it reads newer facts.
