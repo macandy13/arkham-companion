@@ -1,4 +1,15 @@
 {
-  "head": "89bca66ed82d05de705c238365c4733fbde83321",
-  "behaviours": []
+  "head": "347344378307af7389f9d0a3a865bc2d9eed133c",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › Obscuring Fog read from the Hallway’s details its game text printed on its card",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_Obscuring-Fog-read-from-the-Hallway_s-details-its-game-text-printed-on-its-card.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_Obscuring-Fog-read-from-the-Hallway_s-details-its-game-text-printed-on-its-card.png"
+      },
+      "phone": {}
+    }
+  ]
 }
