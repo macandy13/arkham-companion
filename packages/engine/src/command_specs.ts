@@ -7,8 +7,12 @@ import type {
   Command,
   CommandType,
   DrawCard,
+  DrawEncounterCards,
   DrawWeakness,
 } from './commands';
+import { cardsInZone } from './lookup';
+import { replay } from './reducer';
+import { drawnZone } from './zone';
 import { handleDealEnemyAttack, handleEnemyAttacks } from './attacks_of_opportunity';
 import { handleMarginEntry, handleRequestDecision, handleResolveDecision } from './decisions';
 import { agendaThresholdDecision, handleHoldAgendaAdvance } from './doom';
@@ -32,6 +36,7 @@ import { handleFlipCard, handleSwapCard } from './handle_card_sides';
 import {
   handleDrawWeakness,
   handleDrawCard,
+  handleDrawEncounterCards,
   handleGainSurge,
   handleResolveRevelation,
   handleShuffleEncounterDeck,
@@ -189,16 +194,39 @@ function finishAdvance(command: Advance, own: readonly Event[]): Continuation[] 
 }
 
 /**
- * `DrawCard` and `DrawWeakness`, continued: the drawn card is placed once its revelation has
- * resolved, then a surge draws the next card.
+ * `DrawCard`, `DrawWeakness` and the last card of `DrawEncounterCards`, continued: the drawn card
+ * is placed once its revelation has resolved, then a surge draws the next card.
  */
-function placeDrawnCard(_command: DrawCard | DrawWeakness, own: readonly Event[]): Continuation[] {
+function placeDrawnCard(
+  _command: DrawCard | DrawWeakness | DrawEncounterCards,
+  own: readonly Event[],
+): Continuation[] {
   const drawn = own.find((event) => event.type === 'EncounterCardDrawn');
   const surge = surgeDraw(own);
   return [
     ...(drawn ? [{ kind: 'placeDrawnCard' as const, drawn }] : []),
     ...(surge ? [{ kind: 'surge' as const, draw: surge }] : []),
   ];
+}
+
+/**
+ * `DrawEncounterCards`, continued: its last card is placed like any draw (`placeDrawnCard`), and
+ * once no drawn card waits any more, its "Then" effects follow (`thenAfterDraw`).
+ */
+function continueDrawnTogether(
+  command: DrawEncounterCards,
+  own: readonly Event[],
+  _ctx: EngineContext,
+  state: GameState,
+): Continuation[] {
+  const placed = placeDrawnCard(command, own);
+  // Rules Reference, "Then": a draw short of its count did not resolve in full, so no "Then".
+  const drawnNow = own.filter((event) => event.type === 'CardMoved' && event.to.kind === 'drawn');
+  const short = command.count !== undefined && drawnNow.length < command.count;
+  const then = short ? [] : (command.then ?? []);
+  const stillWaiting = cardsInZone(replay(own, state), drawnZone).length > 0;
+  if (then.length === 0 || stillWaiting) return placed;
+  return [...placed, { kind: 'thenAfterDraw', investigatorId: command.investigatorId, then }];
 }
 
 /** `provokes` of the action commands: the command when the players took it as an action. */
@@ -299,6 +327,7 @@ const COMMAND_SPECS: CommandSpecs = {
   SpawnEnemy: { handle: handleSpawnEnemy },
   // The card's revelation resolves before the card is placed.
   DrawCard: { handle: handleDrawCard, continueWith: placeDrawnCard },
+  DrawEncounterCards: { handle: handleDrawEncounterCards, continueWith: continueDrawnTogether },
   EngageEnemy: {
     handle: handleEngageEnemy,
     // The other engaged enemies attack: the one being engaged is not engaged yet, and a massive

@@ -1,5 +1,5 @@
 import { resolveAmount, type ScaledValue, type TokenAmount } from '../cards';
-import type { Command, TestSkill, ForEachPoint, ByMargin, MarginTier } from '../commands';
+import type { ByMargin, Command, ForEachPoint, MarginTier, TestSkill } from '../commands';
 import type { CardCode, InstanceId, InvestigatorId } from '../ids';
 import type { UsageLimit } from '../usage_limits';
 import type { EnemyFilter } from '../enemies';
@@ -489,6 +489,7 @@ export type AbilityCommand =
       }
     >
   | AbilityTest
+  | AbilityDrawTogether
   | AbilityForEachPoint
   | AbilityByMargin
   | AbilityChoice
@@ -544,6 +545,17 @@ export interface AskedCount {
  * starts from.
  */
 export const cardsInYourHand: AskedCount = { ask: 'cardsInHand', range: { default: 5, min: 0 } };
+
+/**
+ * `DrawEncounterCards` as card data writes it (`drawTopEncounterCards`): a count from the top of
+ * the deck, and its "Then" effects ability commands too.
+ */
+type AbilityDrawTogether = {
+  type: 'DrawEncounterCards';
+  investigatorId: InvestigatorId;
+  count: number;
+  then?: readonly AbilityCommand[];
+};
 
 /** `ForEachPoint` as card data writes it (`forEachPoint`), its commands ability commands too. */
 export type AbilityForEachPoint = Omit<ForEachPoint, 'commands'> & {

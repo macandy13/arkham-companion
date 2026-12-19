@@ -84,6 +84,7 @@ export type Command = AskedByCard &
     | EngageReadyEnemies
     | SpawnEnemy
     | DrawCard
+    | DrawEncounterCards
     | EngageEnemy
     | DisengageEnemy
     | GainSurge
@@ -918,6 +919,42 @@ export interface DrawCard {
   /** A card other than the top card of the (first) zone; see `DrawPick`. */
   pick?: DrawPick;
 }
+
+/**
+ * "Draw the top 3 cards of the encounter deck" (Alma Hill). Rules Reference, "Drawing Cards": the
+ * cards one ability draws are drawn simultaneously, so the top `count` cards leave the deck
+ * together for the `drawn` zone, out of reach of a surge or an effect on the deck, and the drawer
+ * resolves them one at a time in the order they choose: a `chooseCard` decision (`drawOrder`)
+ * whose options draw the chosen card from there (`DrawCard` with a `card` pick) and then ask again
+ * about the rest (`cards`). A deck with fewer cards is reset and the draw completed from the new
+ * deck. A drawer defeated meanwhile draws no more: the cards still waiting go back on top of the
+ * encounter deck. Produces `CardMoved` and `DecisionRequested`, or the one draw's events.
+ */
+export type DrawEncounterCards = {
+  type: 'DrawEncounterCards';
+  investigatorId: InvestigatorId;
+  /**
+   * "…. Then, add Alma Hill to the victory display": what follows the draw, resolved once every
+   * drawn card has, and only while the drawer is still in the scenario (Rules Reference, "Then":
+   * the text before "then" must resolve in full). The engine defers them (`ResolveEffect`) as the
+   * ability resolves, and queues them as a `thenAfterDraw` step after the last card.
+   */
+  then?: readonly ResolveEffect[];
+} & (
+  | {
+      /** How many cards it draws from the top of the encounter deck. */
+      count: number;
+      cards?: never;
+    }
+  | {
+      /**
+       * The cards drawn together still waiting in the `drawn` zone, in deck order. Only the
+       * `drawOrder` options issue this form; ids outside the `drawn` zone are ignored.
+       */
+      cards: readonly InstanceId[];
+      count?: never;
+    }
+);
 
 /**
  * Which card a `DrawCard` draws instead of the top one:

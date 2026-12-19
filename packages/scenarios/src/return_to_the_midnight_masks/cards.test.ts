@@ -154,20 +154,30 @@ describe('Return Cult of Umôrdhoth', () => {
     expect(table.state.cards[billy]?.zone).toEqual(victoryDisplay);
   });
 
-  it('adds Alma Hill to the victory display, leaving her 3 encounter draws to the players', () => {
+  it('has alice draw the top 3 encounter cards, then adds Alma Hill to the victory display', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(rivertown, blankLocation('rivertown'), { revealed: true })
         .withCard(alma, cardOf('50046'), atLocation(rivertown))
-        .withCard(instanceId('first_curse'), blankTreachery('first_curse'), encounterDeck)
+        .withCard(instanceId('rat'), blankEnemy('rat'), encounterDeck)
+        .withCard(instanceId('ghoul'), blankEnemy('ghoul'), encounterDeck)
+        .withCard(instanceId('crow'), blankEnemy('crow'), encounterDeck)
+        .withCard(instanceId('fourth_curse'), blankTreachery('fourth_curse'), encounterDeck)
         .withInvestigator(alice, { locationId: rivertown })
         .withTurnOf(alice),
     );
 
     table.useCardAction(alice, alma);
+    table.answerOnly('crow');
+    table.answerOnly('rat');
 
+    expect(table.board.enemiesEngagedWith(alice).map(({ name }) => name)).toEqual([
+      'rat',
+      'ghoul',
+      'crow',
+    ]);
     expect(table.state.cards[alma]?.zone).toEqual(victoryDisplay);
-    expect(table.board.namesIn(encounterDeck)).toEqual(['first_curse']);
+    expect(table.board.namesIn(encounterDeck)).toEqual(['fourth_curse']);
   });
 });
 
