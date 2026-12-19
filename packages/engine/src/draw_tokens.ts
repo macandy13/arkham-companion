@@ -97,6 +97,21 @@ export function resolvedTokens(draw: TestDraw): ChaosToken[] {
 }
 
 /**
+ * The tokens an answer to the test sends (`ResolveDecision.revealed` and `resolved`): the
+ * revealed ones, and the ones they resolve as only when a token is treated as another.
+ */
+export function answeredTokens(draw: TestDraw): {
+  revealed: ChaosToken[];
+  resolved?: ChaosToken[];
+} {
+  const revealed = revealedTokens(draw);
+  const resolved = resolvedTokens(draw);
+  return resolved.every((token, i) => token === revealed[i])
+    ? { revealed }
+    : { revealed, resolved };
+}
+
+/**
  * Whether the draw is done: a token is out, and the resolved ones make the tester reveal no other
  * (a cancelled bless no longer says to reveal another).
  */

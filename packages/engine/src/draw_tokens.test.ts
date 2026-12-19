@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { withoutEach } from '@arkham/util';
 import type { ChaosToken } from './state';
 import {
+  answeredTokens,
   continueDraw,
   drawFinished,
   drawnTokens,
@@ -20,6 +21,29 @@ import {
 
 /** A `random` that picks the bag's tokens in turn: the first left, then the first left again. */
 const firstLeft = () => 0;
+
+describe('answeredTokens', () => {
+  it.each<{ name: string; draw: TestDraw; sent: ReturnType<typeof answeredTokens> }>([
+    {
+      name: 'sends the revealed tokens alone when each resolves as itself',
+      draw: [
+        { token: 'elderSign', state: 'resolved' },
+        { token: '-1', state: 'resolved' },
+      ],
+      sent: { revealed: ['elderSign', '-1'] },
+    },
+    {
+      name: 'sends the tokens as they resolve too when the elder sign is treated as a skull',
+      draw: [
+        { token: 'elderSign', state: 'resolved', treatedAs: 'skull' },
+        { token: '-1', state: 'resolved' },
+      ],
+      sent: { revealed: ['elderSign', '-1'], resolved: ['skull', '-1'] },
+    },
+  ])('$name', ({ draw, sent }) => {
+    expect(answeredTokens(draw)).toEqual(sent);
+  });
+});
 
 describe('testFinished', () => {
   it.each<{ revealed: ChaosToken[]; finished: boolean }>([

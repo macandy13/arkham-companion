@@ -11,7 +11,7 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
      Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Arkham Woods investigated with another skill › tests alice’s $skill as she investigates the $woodsName`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L221)
 2. Commit cards: the tester commits any number, and each other investigator at the same location commits up to one. Each matching or wild icon gives +1.
 3. Reveal a chaos token.
-   Test: [`packages/engine/src/draw_tokens.test.ts › revealTokens › reveals $count of $bag: $revealed`](../../packages/engine/src/draw_tokens.test.ts#L266)
+   Test: [`packages/engine/src/draw_tokens.test.ts › revealTokens › reveals $count of $bag: $revealed`](../../packages/engine/src/draw_tokens.test.ts#L290)
 4. Resolve its symbol:
    Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: scenario reference card › takes a symbol token modifier from the side for the difficulty, with its effect text`](../../packages/engine/src/skill_modifiers.test.ts#L395)
    - skull, cultist, tablet and elder thing use the scenario reference card,
@@ -31,7 +31,7 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Midnight Masks reference card › leaves alice $clues.alice of her 2 clues for the tablet on $difficulty when she answers $outcome`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L129)
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Devourer Below reference card › places $doom doom on the nearest enemy for the cultist on $difficulty`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L148)
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Devourer Below reference card › wounds alice for the tablet on $difficulty with a Monster at her location`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L166)
-       Test: [`packages/engine/src/token_effects.test.ts › symbol token effects in a skill test › uses the side of the reference card for the difficulty: none on Hard here`](../../packages/engine/src/token_effects.test.ts#L164)
+       Test: [`packages/engine/src/token_effects.test.ts › symbol token effects in a skill test › uses the side of the reference card for the difficulty: none on Hard here`](../../packages/engine/src/token_effects.test.ts#L189)
    - elder sign uses the tester's investigator card,
    - and auto-fail fails the test.
 5. Modified skill = base skill plus icons, the token's modifier and active effects.
@@ -54,18 +54,20 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
 8. Discard committed cards and return the tokens to the bag.
 
 Bless (+2), curse (-2), frost (-1) and the blood token (-1) each make the tester reveal another token, whose modifier also applies. A second frost token in the same test ends the reveals at once (no further token, though frost says to reveal another) and the test fails automatically, whatever was revealed before it ([RR "Frost Tokens"](https://arkhamdb.com/rules#Frost_Tokens)); frost tokens go back into the bag after the test, unlike bless and curse, which go to the token pool (card rulings: [Bless and curse tokens](cards/bless-and-curse.md)). When the bag has no token left to reveal, the app reveals none and resolves the test with the tokens already revealed: no rule says so, it is our reading of resolving as much as possible ("Golden Rules").
-Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › revealAnother $name`](../../packages/engine/src/draw_tokens.test.ts#L123)
+Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › revealAnother $name`](../../packages/engine/src/draw_tokens.test.ts#L147)
 Test: [`packages/engine/src/chaos_bag.test.ts › bless and curse tokens › revealed in a skill test › $name`](../../packages/engine/src/chaos_bag.test.ts#L250)
 
 Player cards change revealed tokens (the app's `TestDraw`, ME.24):
 
 - A token cancelled or ignored in its entirety counts as never revealed: no modifier, no effect, no "reveal another", and it does not count as a second frost ([Counterspell FAQ](https://arkhamdb.com/card/04110)). The tokens it made the tester reveal go back too, since they would never have come out. A partial cancel (only the modifier) still counts as revealed.
-  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › puts back the −1 a cancelled bless made the tester reveal`](../../packages/engine/src/draw_tokens.test.ts#L127)
-  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › ignores the −1 alone, keeping the bless`](../../packages/engine/src/draw_tokens.test.ts#L143)
-- A token treated as another resolves with the other's modifier and effect, but is still the token it is for other effects ([Jim Culver](https://arkhamdb.com/card/02004): an elder sign as a skull).
-  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › treats a token as another and back as itself`](../../packages/engine/src/draw_tokens.test.ts#L149)
+  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › puts back the −1 a cancelled bless made the tester reveal`](../../packages/engine/src/draw_tokens.test.ts#L151)
+  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › ignores the −1 alone, keeping the bless`](../../packages/engine/src/draw_tokens.test.ts#L167)
+- A token treated as another resolves with the other's modifier and effect, but is still the token it is for other effects ([Jim Culver](https://arkhamdb.com/card/02004): an elder sign as a skull). The answer sends both lists (`ResolveDecision.revealed` and `resolved`): the reference card effects follow the token it resolves as, while a bless or curse returns to its pool and the Bathroom's "after you reveal" follow the token it is.
+  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › treats a token as another and back as itself`](../../packages/engine/src/draw_tokens.test.ts#L173)
+  Test: [`packages/engine/src/token_effects.test.ts › symbol token effects in a skill test › $name when alice fails`](../../packages/engine/src/token_effects.test.ts#L173)
+  Test: [`packages/engine/src/draw_tokens.test.ts › answeredTokens › $name`](../../packages/engine/src/draw_tokens.test.ts#L43)
 - Wendy Adams cancels a token, returns it to the bag and reveals a new one: the returned token can come out again ([card](https://arkhamdb.com/card/01005)). Lucky Dice ignores the token and reveals another, so the ignored one stays out ([card](https://arkhamdb.com/card/02230)).
-  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › redrawToken $name`](../../packages/engine/src/draw_tokens.test.ts#L198)
+  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › redrawToken $name`](../../packages/engine/src/draw_tokens.test.ts#L222)
 - Olive McBride reveals three tokens and resolves two; the third is ignored ([card](https://arkhamdb.com/card/04197)).
 
 ## Sealed tokens
