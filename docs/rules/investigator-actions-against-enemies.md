@@ -21,6 +21,10 @@
   Test: [`packages/engine/src/skill_tests.test.ts › Fight › can attack an unengaged enemy at the location`](../../packages/engine/src/skill_tests.test.ts#L485)
   - Success deals 1 damage by default.
     Test: [`packages/engine/src/skill_tests.test.ts › Fight › deals 1 damage on a pass by default`](../../packages/engine/src/skill_tests.test.ts#L458)
+  - A card that adds damage to a successful attack raises that default, and the players lower it when they don't use the card's reaction: Lita Chantler, while an investigator controls her, gives each investigator at her controller's location +1 [combat] and +1 damage against a [[Monster]] enemy. Uncontrolled at the Parlor she gives neither.
+    Test: [`packages/scenarios/src/the_gathering/cards.test.ts › Lita Chantler while alice controls her › gives combat $alice to alice, $bob to bob and $carol to carol with Lita $where`](../../packages/scenarios/src/the_gathering/cards.test.ts#L185)
+    Test: [`packages/scenarios/src/the_gathering/cards.test.ts › Lita Chantler while alice controls her › offers bob's successful attack on $enemy $damage damage`](../../packages/scenarios/src/the_gathering/cards.test.ts#L202)
+    Test: [`packages/engine/src/modifiers.test.ts › an ally that adds damage to attacks on Monsters while someone controls it › offers bob in the study $damage damage for a successful attack on $name`](../../packages/engine/src/modifiers.test.ts#L906)
   - On failure against an enemy engaged with exactly one _other_ investigator, the damage goes to that investigator instead.
     Test: [`packages/engine/src/skill_tests.test.ts › failed Fight › deals no damage for an enemy that is $name`](../../packages/engine/src/skill_tests.test.ts#L640)
   - A card may let the investigator fight an enemy at another location (Marksmanship: a connecting location); the engine takes any location then (`Fight.atAnyLocation`), and the card's own limit is the players'. Aloof still blocks an attack on an unengaged aloof enemy there ([Aloof](https://arkhamdb.com/rules#Aloof)), unless the card ignores it as Marksmanship and Telescopic Sight do (`Fight.ignoreAloof`).
