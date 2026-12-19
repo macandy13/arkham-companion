@@ -2,6 +2,21 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.71](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.70...arkham-companion-v0.1.71) (2026-12-19)
+
+
+### Features
+
+* **engine:** a reference card's "reveal another token" continues the draw (MC1.11b) ([#1859](https://github.com/macandy13/arkham-companion/issues/1859)) ([99fd51f](https://github.com/macandy13/arkham-companion/commit/99fd51faca62b7fb31980f1941b0d03d89190c7f))
+* **engine:** Hunting Nightgaunt doubles negative tokens while evaded (MC1.11e) ([#1980](https://github.com/macandy13/arkham-companion/issues/1980)) ([7c98f85](https://github.com/macandy13/arkham-companion/commit/7c98f85ddfae0c629bcf35b6ba8c826e8248142e))
+* **engine:** Lakeside and Wooden Bridge add a chaos token to the test (MC1.10c4d) ([#1974](https://github.com/macandy13/arkham-companion/issues/1974)) ([74f7351](https://github.com/macandy13/arkham-companion/commit/74f73510a2fe0ba5407d546042d65ca11ee805e4))
+* **scenarios:** the Hard skulls search for an enemy after a failed test (MC1.11c) ([#1860](https://github.com/macandy13/arkham-companion/issues/1860)) ([128dd3a](https://github.com/macandy13/arkham-companion/commit/128dd3afb12417e6e0013681d8610258d1f116cd))
+
+
+### Documentation
+
+* mark MC1 Night of the Zealot done ([#1982](https://github.com/macandy13/arkham-companion/issues/1982)) ([9fb3685](https://github.com/macandy13/arkham-companion/commit/9fb3685fced8956e3038ef4a76b4badcbb5eeb4d))
+
 ## [0.1.70](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.69...arkham-companion-v0.1.70) (2026-12-19)
 
 
