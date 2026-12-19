@@ -24,8 +24,8 @@ import {
   cardDbWith,
   decisionId,
   eachInvestigator,
-  thereAre,
   self,
+  thereAre,
   encounterSetCode,
   endScenario,
   fixed,
@@ -160,10 +160,10 @@ const quietGlade = decisionTextKey(QUIET_GLADE_DECISION);
 const umordhothsWrath = decisionTextKey(UMORDHOTHS_WRATH_DECISION);
 const litaSacrifice = decisionTextKey(LITA_SACRIFICE_DECISION);
 const woods = ['Woods'];
-/** "A [[Monster]] enemy", which agenda 1's reverse side discards until. */
 /** "Screeching Byakhee gets +1 fight and +1 evade" while its engaged investigator is near madness. */
 const byakheeFrenzy = ['fight', 'evade'] as const;
 
+/** "A [[Monster]] enemy", which agenda 1's reverse side discards until. */
 const monsterEnemy = { trait: trait('Monster'), typeCode: 'enemy' } as const;
 
 /**
