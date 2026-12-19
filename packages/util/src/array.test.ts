@@ -4,6 +4,7 @@ import {
   drawWithoutReplacement,
   duplicates,
   includesAny,
+  keptWithin,
   firstDifference,
   matchingFirst,
   range,
@@ -51,6 +52,16 @@ describe('withoutEach', () => {
     { name: 'nothing for an item the bag lacks', out: ['cultist'], left: ['-1', 'skull', '-1'] },
   ])('takes $name', ({ out, left }) => {
     expect(withoutEach(['-1', 'skull', '-1'], out)).toEqual(left);
+  });
+});
+
+describe('keptWithin', () => {
+  it.each<{ name: string; pulled: string[]; kept: string[] }>([
+    { name: 'every item the pool holds, in order', pulled: ['skull', '-1'], kept: ['skull', '-1'] },
+    { name: 'no item the pool lacks', pulled: ['cultist', '-1'], kept: ['-1'] },
+    { name: 'no more copies than the pool holds', pulled: ['skull', 'skull'], kept: ['skull'] },
+  ])('keeps $name', ({ pulled, kept }) => {
+    expect(keptWithin(pulled, ['-1', 'skull', '-1'])).toEqual(kept);
   });
 });
 

@@ -127,6 +127,12 @@ describe('campaign export', () => {
     });
   });
 
+  it('imports a campaign exported by an older version whose logs still replay', () => {
+    const older = JSON.stringify({ ...JSON.parse(zealotExport), stateVersion: STATE_VERSION - 1 });
+
+    expect(parseExportFile(older)).toEqual(parseExportFile(zealotExport));
+  });
+
   it('reads a single game’s export as a game', () => {
     const text = serialiseGameExport('The Gathering', 2000, gathering.events);
 
@@ -180,6 +186,15 @@ describe('campaign export', () => {
       case: 'an export of a newer version',
       text: JSON.stringify({ ...JSON.parse(zealotExport), stateVersion: STATE_VERSION + 1 }),
       reason: 'newerVersion',
+    },
+    {
+      case: 'an export of an older version whose log no longer replays',
+      text: JSON.stringify({
+        ...JSON.parse(zealotExport),
+        stateVersion: STATE_VERSION - 1,
+        events: [{ timestamp: 1, commandId: 'c1', event: { type: 'RetiredCampaignEvent' } }],
+      }),
+      reason: 'olderVersion',
     },
   ])('refuses $case', ({ text, reason }) => {
     expect(failureOf(text)).toBe(reason);

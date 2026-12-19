@@ -39,6 +39,7 @@ The scripted golden game is [`end_to_end.test.ts`](../../packages/scenarios/src/
 - [ ] Spending them reveals the Parlor, puts Lita Chantler there and spawns the Ghoul Priest in the Hallway.
 - [ ] The Ghoul Priest hunts the investigator with the highest combat (asks on a tie) and retaliates.
 - [ ] Parleying with Lita (intellect 4) gives the investigator control of her.
+- [ ] While someone controls her, each investigator at their location gets +1 combat, and a successful attack on a Monster by one of them offers 1 more damage.
 
 **Agenda 3, They're Getting Out!**
 
@@ -70,9 +71,8 @@ The scripted golden game is [`end_to_end.test.ts`](../../packages/scenarios/src/
 These are done by hand at the table; the app does not do them.
 
 - Discarding player cards: agenda 1's random card from each hand and Crypt Chill's asset. The app doesn't know your cards, so it lists them under "Do this by hand".
-- Lita Chantler's abilities once you control her (+1 combat at her location, +1 damage against Monsters).
 - The resolutions' deck changes and upgrades (adding Lita to a deck, spending experience, replacing a killed investigator).
 
 ## Reporting a problem
 
-Note the round, the phase and what the app showed against what the rules say, and open an issue under [M4.7 (#297)](https://github.com/macandy13/arkham-companion/issues/297).
+Note the round, the phase and what the app showed against what the rules say, and open an issue under [MC1.13 (#587)](https://github.com/macandy13/arkham-companion/issues/587).

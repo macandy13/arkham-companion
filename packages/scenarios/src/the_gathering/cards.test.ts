@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   atLocation,
   cardCode,
+  type Zone,
   encounterDeck,
+  engagedWith,
   instanceId,
   investigatorId,
   newGame,
@@ -145,6 +147,64 @@ describe('Lita Chantler', () => {
       cardId: lita,
       investigatorId: bob,
     });
+  });
+});
+
+describe('Lita Chantler while alice controls her', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const carol = investigatorId('carol');
+  const parlor = instanceId('parlor');
+  const hallway = instanceId('hallway');
+  const lita = instanceId('lita_chantler');
+  const skills = { willpower: 3, intellect: 3, combat: 3, agility: 3 };
+  /** Alice and bob in the Parlor, carol in the Hallway, each with combat 3, and Lita in `zone`. */
+  const withLitaIn = (zone: Zone) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(parlor, cardOf('01115'), { revealed: true })
+        .withLocation(hallway, cardOf('01112'), { revealed: true })
+        .withInvestigator(alice, { locationId: parlor, skills })
+        .withInvestigator(bob, { locationId: parlor, skills })
+        .withInvestigator(carol, { locationId: hallway, skills })
+        .withCard(lita, cardOf('01117'), zone),
+    );
+
+  it.each([
+    { where: "in alice's play area", zone: playAreaOf(alice), alice: 4, bob: 4, carol: 3 },
+    {
+      where: 'at the Parlor, controlled by nobody',
+      zone: atLocation(parlor),
+      alice: 3,
+      bob: 3,
+      carol: 3,
+    },
+  ])(
+    'gives combat $alice to alice, $bob to bob and $carol to carol with Lita $where',
+    ({ zone, ...combat }) => {
+      const table = withLitaIn(zone);
+
+      expect(table.board.investigator(alice).skillValues.combat).toBe(combat.alice);
+      expect(table.board.investigator(bob).skillValues.combat).toBe(combat.bob);
+      expect(table.board.investigator(carol).skillValues.combat).toBe(combat.carol);
+    },
+  );
+
+  it("deals 2 damage to the Ravenous Ghoul, a Monster, when bob's attack succeeds", () => {
+    const ghoul = instanceId('ravenous_ghoul');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(parlor, cardOf('01115'), { revealed: true })
+        .withInvestigator(alice, { locationId: parlor })
+        .withInvestigator(bob, { locationId: parlor })
+        .withCard(lita, cardOf('01117'), playAreaOf(alice))
+        .withCard(ghoul, cardOf('01161'), engagedWith(bob))
+        .withTurnOf(bob),
+    );
+
+    table.fight(bob, ghoul);
+
+    expect(table.state.cards[ghoul]?.tokens.damage).toBe(2);
   });
 });
 

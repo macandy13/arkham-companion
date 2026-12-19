@@ -224,19 +224,18 @@
 
 /*
  * The scenario's named counters (ScenarioCounterRows) among the page's values: the count a button
- * in the values' big print that opens its bubble, and a round delete icon beside it.
+ * with nothing around it, reading like the other values, that opens its bubble.
  */
-#board > header > section dialog[data-dialog='scenario'] > article > dl dd {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 #board > header > section dialog[data-dialog='scenario'] > article > dl dd > button {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
   font: inherit;
 }
 
-#board > header > section dialog[data-dialog='scenario'] > article > dl dd > button[data-icon],
 #board
   > header
   > section
