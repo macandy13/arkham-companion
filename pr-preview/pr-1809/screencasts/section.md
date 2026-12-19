@@ -1,29 +1,23 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of 14514d7, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of 79de720, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
 
-### the settings with the unofficial fan project notice
+### the collection, the Core Set ticked
 
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
-<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1809/screencasts/the-settings-with-the-unofficial-fan-project-notice-desktop-before.png?v=14514d7" alt="Desktop before" width="560"></td><td>Unchanged</td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1809/screencasts/the-settings-with-the-unofficial-fan-project-notice-desktop-after.png?v=14514d7" alt="Desktop after" width="560"></td><td>Unchanged</td></tr>
+<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1809/screencasts/the-collection-the-core-set-ticked-desktop-before.png?v=79de720" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1809/screencasts/the-collection-the-core-set-ticked-phone-before.png?v=79de720" alt="Phone before" width="180"></td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1809/screencasts/the-collection-the-core-set-ticked-desktop-after.png?v=79de720" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1809/screencasts/the-collection-the-core-set-ticked-phone-after.png?v=79de720" alt="Phone after" width="180"></td></tr>
 </table>
 
 ## Screencasts
 
 ### remind of the Ghoul Priest’s whole text until the end of the round its text names
 
-![remind of the Ghoul Priest’s whole text until the end of the round its text names](https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1809/screencasts/remind-of-the-ghoul-priest-s-whole-text-until-the-end-of-the-round-its-text-names.gif?v=14514d7)
+![remind of the Ghoul Priest’s whole text until the end of the round its text names](https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1809/screencasts/remind-of-the-ghoul-priest-s-whole-text-until-the-end-of-the-round-its-text-names.gif?v=79de720)
 
-[Play with pause and speed controls](https://macandy13.github.io/arkham-companion/pr-preview/pr-1809/screencasts/player.html?flow=remind-of-the-ghoul-priest-s-whole-text-until-the-end-of-the-round-its-text-names&v=14514d7&speed=0.25)
-
-### change the settings
-
-![change the settings](https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-1809/screencasts/change-the-settings.gif?v=14514d7)
-
-[Play with pause and speed controls](https://macandy13.github.io/arkham-companion/pr-preview/pr-1809/screencasts/player.html?flow=change-the-settings&v=14514d7&speed=0.25)
+[Play with pause and speed controls](https://macandy13.github.io/arkham-companion/pr-preview/pr-1809/screencasts/player.html?flow=remind-of-the-ghoul-priest-s-whole-text-until-the-end-of-the-round-its-text-names&v=79de720&speed=0.25)
 
 <!-- screencasts:end -->
