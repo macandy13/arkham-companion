@@ -711,14 +711,11 @@ export type TokenX =
  * - `groupClues`: the clues the investigators at the only copy of `location` who may spend them
  *   (`clueSpendersAt`) hold between them, so they can pay a `spendCluesAsGroup` there (The
  *   Barrier); without a location, all of them anywhere ("Where There's Smoke…").
- * - `players`: the number of players the game started with (`GameMeta.playerCount`), for "2 enemies
- *   instead if there are 3 or more players in the game" (Into the Darkness).
  */
 export type Quantity =
   | { kind: 'stat'; stat: TokenKind; who: RelativeInvestigator }
   | { kind: 'tokens'; token: TokenKind; on: RelativeCard }
-  | { kind: 'groupClues'; location?: CardCode }
-  | { kind: 'players' };
+  | { kind: 'groupClues'; location?: CardCode };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):

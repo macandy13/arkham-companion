@@ -380,9 +380,9 @@ export function handleDiscardEncounterCardsUntil(
   const matches = deck
     .map((card, index) => ({ card, index }))
     .filter(({ card }) => matchesStats(cardStats(ctx.cards, card.code), cmd.match));
-  const last = matches.slice(0, cmd.count).at(-1);
-  if (last === undefined) return [];
-  return deck.slice(0, last.index + 1).map((card) => cardMoved(state, card, encounterDiscard, 0));
+  if (matches.length === 0) return [];
+  const end = matches.length < cmd.count ? deck.length : (matches[cmd.count - 1]?.index ?? 0) + 1;
+  return deck.slice(0, end).map((card) => cardMoved(state, card, encounterDiscard, 0));
 }
 
 /** `ShuffleEncounterDeck`: the deck in a new order; an empty deck stays as it is. */

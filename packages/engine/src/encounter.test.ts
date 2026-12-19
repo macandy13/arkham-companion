@@ -835,11 +835,11 @@ describe('DiscardEncounterCardsUntil', () => {
     },
     {
       count: 3,
-      discard: ['second_foe', 'middle_treachery', 'first_foe', 'top_treachery'],
-      deck: ['bottom_treachery'],
+      discard: ['bottom_treachery', 'second_foe', 'middle_treachery', 'first_foe', 'top_treachery'],
+      deck: [],
     },
   ])(
-    'discards from the top until $count enemies are discarded, or down to the last one there is',
+    'discards from the top until $count enemies are discarded, or the whole deck when fewer are left',
     ({ count, discard, deck }) => {
       const { context, state } = twoFoesInTheDeck.start();
 

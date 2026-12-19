@@ -884,9 +884,11 @@ export interface ShuffleEncounterDiscard {
  * discarded", Into the Darkness). The last card discarded ends on top of the discard, so the
  * matches are the topmost ones there for the effect that follows ("Spawn each discarded enemy").
  * Every such card shuffles the discard into the deck first, so the deck holds every match there
- * is: with fewer than `count`, the discarding stops at the last one, and with none it discards
- * nothing, as discarding on and shuffling back would end where it started (the ruling of
- * `DrawPick`'s `discardSkipped`). Produces a `CardMoved` per card.
+ * is. With fewer than `count`, the whole deck is discarded and stays empty until the next draw
+ * shuffles the discard back (`refillIfEmpty`): the FAQ on Smite the Wicked, another "discard
+ * until", has the discard reshuffled only once the effect is over. With none it discards nothing,
+ * as discarding on and shuffling back would end where it started (the ruling of `DrawPick`'s
+ * `discardSkipped`). Produces a `CardMoved` per card.
  */
 export interface DiscardEncounterCardsUntil {
   type: 'DiscardEncounterCardsUntil';

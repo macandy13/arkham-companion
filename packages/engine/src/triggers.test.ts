@@ -3,6 +3,7 @@ import {
   direct,
   eachInZone,
   encounterDeck,
+  encounterDiscard,
   ifThereAre,
   move,
   outOfGame,
@@ -4554,6 +4555,41 @@ describe('abilities of a card attached to a set-aside enemy, when the enemy ente
 
     expect(after.cards[devourer]?.zone).toEqual(engagedWith(alice));
     expect(after.cards[vault]?.tokens.resource).toBeUndefined();
+  });
+});
+
+describe('repeating effects for each card of a list', () => {
+  const topEnemy = instanceId('top_enemy');
+  const secondEnemy = instanceId('second_enemy');
+  const thirdEnemy = instanceId('third_enemy');
+  /** Like Into the Darkness: each of the top 2 discarded cards spawns at the hall as the act advances. */
+  const markingAct = blankAct('marking_act', {
+    abilities: [
+      whenAdvanced(
+        forEachCard(
+          eachInZone(encounterDiscard, { first: fixed(2) }),
+          spawnEnemyAt(thatCard(), onlyCopy(cardCode('hall'))),
+        ),
+      ),
+    ],
+  });
+
+  it('spawns each of the top 2 discarded enemies, each named as that card', () => {
+    const { context, state } = newGame()
+      .withAct(act1, markingAct)
+      .withAct(act2, secondActCard)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(topEnemy, blankEnemy('top_enemy'), encounterDiscard)
+      .withCard(secondEnemy, blankEnemy('second_enemy'), encounterDiscard)
+      .withCard(thirdEnemy, blankEnemy('third_enemy'), encounterDiscard)
+      .start();
+
+    const after = stateAfter(context, state, { type: 'Advance', deck: 'act' });
+
+    expect(after.cards[topEnemy]?.zone).toEqual(engagedWith(alice));
+    expect(after.cards[secondEnemy]?.zone).toEqual(engagedWith(alice));
+    expect(after.cards[thirdEnemy]?.zone).toEqual(encounterDiscard);
   });
 });
 

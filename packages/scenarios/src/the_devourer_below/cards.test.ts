@@ -491,8 +491,11 @@ describe('The Devourer Below card abilities', () => {
     const intoTheDarkness = instanceId('into_the_darkness');
     const ritualSite = instanceId('ritual_site');
     const seats = [investigatorId('alice'), investigatorId('bob'), investigatorId('carol')];
-    /** `players` investigators at the Main Path; the deck holds 3 enemies under a treachery. */
-    const table = (players: number) => {
+    /**
+     * `players` investigators at the Main Path, the last `defeated` of them out of the game; the
+     * deck holds 3 enemies under a treachery.
+     */
+    const table = (players: number, defeated: number) => {
       let game = newGame()
         .withLocation(mainPath, cardOf('01149'), { revealed: true })
         .withLocation(ritualSite, cardOf('01156'), { revealed: true })
@@ -502,27 +505,33 @@ describe('The Devourer Below card abilities', () => {
         .withCard(instanceId('first'), blankEnemy('first_enemy'), encounterDeck)
         .withCard(instanceId('second'), blankEnemy('second_enemy'), encounterDeck)
         .withCard(instanceId('third'), blankEnemy('third_enemy'), encounterDeck);
-      for (const seat of seats.slice(0, players))
-        game = game.withInvestigator(seat, { locationId: mainPath });
+      seats.slice(0, players).forEach((seat, index) => {
+        const status = index >= players - defeated ? 'defeated' : 'active';
+        game = game.withInvestigator(seat, { locationId: mainPath, status });
+      });
       return PlayTable.start(game);
     };
 
     it.each([
-      { players: 2, spawned: ['first_enemy'] },
-      { players: 3, spawned: ['first_enemy', 'second_enemy'] },
-    ])('spawns $spawned at the Ritual Site with $players players', ({ players, spawned }) => {
-      const played = table(players);
+      { players: 2, defeated: 0, spawned: ['first_enemy'] },
+      { players: 3, defeated: 0, spawned: ['first_enemy', 'second_enemy'] },
+      { players: 3, defeated: 1, spawned: ['first_enemy'] },
+    ])(
+      'spawns $spawned at the Ritual Site with $players players, $defeated of them defeated',
+      ({ players, defeated, spawned }) => {
+        const played = table(players, defeated);
 
-      played.play({ type: 'Advance', deck: 'act' });
+        played.play({ type: 'Advance', deck: 'act' });
 
-      expect(
-        played.board
-          .enemiesAt(ritualSite)
-          .map((enemy) => enemy.name)
-          .sort(),
-      ).toEqual(spawned);
-      expect(played.board.namesIn(encounterDiscard)).toEqual(['treachery']);
-    });
+        expect(
+          played.board
+            .enemiesAt(ritualSite)
+            .map((enemy) => enemy.name)
+            .sort(),
+        ).toEqual(spawned);
+        expect(played.board.namesIn(encounterDiscard)).toEqual(['treachery']);
+      },
+    );
   });
 
   describe('Disrupting the Ritual', () => {

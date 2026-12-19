@@ -447,8 +447,6 @@ function quantities(
       );
     case 'groupClues':
       return [cluesHeldForObjective(ctx, state, quantity.location)];
-    case 'players':
-      return [state.meta.playerCount];
     default:
       return assertNever(quantity);
   }

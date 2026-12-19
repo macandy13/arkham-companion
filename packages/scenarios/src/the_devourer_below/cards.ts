@@ -268,11 +268,11 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     abilities: [
       whenAnInvestigatorEnters(codes.ritualSite, advanceAct()),
       ifCondition(
-        { kind: 'valueOf', value: { kind: 'players' }, max: 2 },
+        { kind: 'countOf', of: eachInvestigator(), max: 2 },
         whenAdvanced(shuffleEncounterDiscard(), ...enemiesToTheRitualSite(1)),
       ),
       ifCondition(
-        { kind: 'valueOf', value: { kind: 'players' }, min: 3 },
+        { kind: 'countOf', of: eachInvestigator(), min: 3 },
         whenAdvanced(shuffleEncounterDiscard(), ...enemiesToTheRitualSite(2)),
       ),
     ],
