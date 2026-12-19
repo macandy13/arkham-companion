@@ -9,6 +9,7 @@ import {
   newGame,
   PlayTable,
 } from './index';
+import { rejectionOf } from '../test/utils';
 
 const alice = investigatorId('alice');
 const woods = instanceId('woods');
@@ -121,6 +122,35 @@ describe('a test to move out of a location', () => {
     table.play({ type: 'SwapPlaces', investigatorId: alice, enemyId: ghoul });
 
     expect(table.board.investigator(alice).at).toBe('path');
+    expect(table.board.decisions).toEqual([]);
+  });
+
+  it('asks nothing as alice moves out of the woods while their text box is blank', () => {
+    const table = inTheWoods();
+    table.play({ type: 'BlankCard', cardId: woods, until: 'turn' });
+
+    table.moveTo(alice, path);
+
+    expect(table.board.investigator(alice).at).toBe('path');
+    expect(table.board.decisions).toEqual([]);
+  });
+
+  it('refuses alice’s move into a barred parlor before asking the test', () => {
+    const parlor = instanceId('parlor');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(woods, twistingWoods, { revealed: true })
+        .withLocation(
+          parlor,
+          blankLocation('parlor', { restrictions: [{ cannot: 'moveInto', of: 'self' }] }),
+          { revealed: true },
+        )
+        .withConnection(woods, parlor)
+        .withInvestigator(alice, { locationId: woods })
+        .withTurnOf(alice),
+    );
+
+    expect(rejectionOf(() => table.moveTo(alice, parlor))).toMatchObject({ code: 'restricted' });
     expect(table.board.decisions).toEqual([]);
   });
 });
