@@ -65,6 +65,7 @@ describe('ChaosBag Draw view', () => {
 
   it('ends the row of pulled tokens on the ? token', () => {
     const table = PlayTable.start(game);
+    // The pull takes the first token in the bag: the −1.
     vi.spyOn(Math, 'random').mockReturnValue(0);
     render(
       <PlayingOn table={table}>
@@ -74,7 +75,9 @@ describe('ChaosBag Draw view', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Pull a token, 3 left in the bag' }));
 
-    const row = screen.getByRole('list', { name: 'Pulled tokens' }).parentElement;
+    const row = screen
+      .getByRole('list', { name: 'Pulled tokens' })
+      .closest<HTMLElement>('[data-part="draw-row"]');
     expect(
       within(row!)
         .getAllByRole('button')

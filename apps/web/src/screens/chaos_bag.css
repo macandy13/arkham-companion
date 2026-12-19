@@ -61,10 +61,7 @@
   text-align: center;
 }
 
-#board
-  dialog[data-shell]
-  section[data-part='chaos-bag']
-  :is([role='tabpanel'] > :is(ul, ol), [data-part='pulled']) {
+#board dialog[data-shell] section[data-part='chaos-bag'] [role='tabpanel'] > :is(ul, ol) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -200,6 +197,9 @@
   :is([data-part='draw-row'], [data-part='pulled']) {
   display: flex;
   flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   justify-content: center;
   align-items: end;
   gap: var(--space-4);
