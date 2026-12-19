@@ -133,8 +133,8 @@ function rejectEmptyDeck(): never {
  * picks which to resolve next while more than one waits (see the command). A drawer defeated by
  * one of them draws no more; the cards still waiting go back on top of the encounter deck, and the
  * "Then" part is dropped (`thenAfterDraw`).
- * With the deck and its discard both empty, fewer cards (or none) are drawn and nothing is
- * refused, as for a mythos draw or a surge (`canDrawEncounter`).
+ * With the deck and its discard both short, fewer cards (or none) are drawn and nothing is
+ * refused, as for a mythos draw or a surge (`canDrawEncounter`), but the "Then" part is dropped.
  */
 export function handleDrawEncounterCards(
   ctx: EngineContext,
@@ -148,11 +148,12 @@ export function handleDrawEncounterCards(
   const then = cmd.then === undefined ? {} : { then: cmd.then };
   if (cmd.cards === undefined) {
     const { events, cards } = drawnTogether(state, cmd.count);
+    // Rules Reference, "Then": a draw short of its count did not resolve in full, so no "Then".
     const drawn = handleDrawEncounterCards(ctx, replay(events, state), {
       type: 'DrawEncounterCards',
       investigatorId: investigator.id,
       cards,
-      ...then,
+      ...(cards.length === cmd.count ? then : {}),
     });
     return [...events, ...drawn];
   }

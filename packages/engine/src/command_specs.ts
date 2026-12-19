@@ -9,7 +9,6 @@ import type {
   DrawCard,
   DrawEncounterCards,
   DrawWeakness,
-  ResolveEffect,
 } from './commands';
 import { cardsInZone } from './lookup';
 import { replay } from './reducer';
@@ -221,9 +220,10 @@ function continueDrawnTogether(
   state: GameState,
 ): Continuation[] {
   const placed = placeDrawnCard(command, own);
-  const then = (command.then ?? []).filter(
-    (effect): effect is ResolveEffect => effect.type === 'ResolveEffect',
-  );
+  // Rules Reference, "Then": a draw short of its count did not resolve in full, so no "Then".
+  const drawnNow = own.filter((event) => event.type === 'CardMoved' && event.to.kind === 'drawn');
+  const short = command.count !== undefined && drawnNow.length < command.count;
+  const then = short ? [] : (command.then ?? []);
   const stillWaiting = cardsInZone(replay(own, state), drawnZone).length > 0;
   if (then.length === 0 || stillWaiting) return placed;
   return [...placed, { kind: 'thenAfterDraw', investigatorId: command.investigatorId, then }];

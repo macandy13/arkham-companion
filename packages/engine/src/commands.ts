@@ -939,7 +939,7 @@ export type DrawEncounterCards = {
    * the text before "then" must resolve in full). The engine defers them (`ResolveEffect`) as the
    * ability resolves, and queues them as a `thenAfterDraw` step after the last card.
    */
-  then?: readonly Command[];
+  then?: readonly ResolveEffect[];
 } & (
   | {
       /** How many cards it draws from the top of the encounter deck. */
