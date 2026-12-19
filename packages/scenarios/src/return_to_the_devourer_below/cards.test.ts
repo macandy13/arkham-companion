@@ -44,6 +44,45 @@ describe('Arkham Woods (Corpse-Ridden Clearing)', () => {
   });
 });
 
+describe('Arkham Woods (Lakeside and Wooden Bridge)', () => {
+  const ghoul = instanceId('ghoul');
+  /** Alice on her turn at the woods with `code`, a ghoul engaged with her. */
+  const aliceAtWoods = (code: CardCode) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(woods, cardOf(code), { revealed: true })
+        .withInvestigator(alice, { locationId: woods })
+        .withCard(ghoul, blankEnemy('ghoul'), engagedWith(alice))
+        .withTurnOf(alice),
+    );
+  /** The additional tokens alice's open test reveals (`revealRules`). */
+  const extraTokens = (table: PlayTable) => {
+    const test = table.state.pending.find(({ kind }) => kind === 'skillTestResult');
+    return table.board.revealRules(alice, test!.skillTest!).extra;
+  };
+
+  it.each([
+    { woodsName: 'Lakeside', code: codes.arkhamWoodsLakeside, extra: 1 },
+    { woodsName: 'Wooden Bridge', code: codes.arkhamWoodsWoodenBridge, extra: 0 },
+  ])('has alice reveal $extra additional token investigating the $woodsName', ({ code, extra }) => {
+    const table = aliceAtWoods(code);
+    table.investigate(alice, { result: 'open' });
+    table.takeAttackOfOpportunity(ghoul);
+
+    expect(extraTokens(table)).toBe(extra);
+  });
+
+  it.each([
+    { woodsName: 'Wooden Bridge', code: codes.arkhamWoodsWoodenBridge, extra: 1 },
+    { woodsName: 'Lakeside', code: codes.arkhamWoodsLakeside, extra: 0 },
+  ])('has alice reveal $extra additional token evading at the $woodsName', ({ code, extra }) => {
+    const table = aliceAtWoods(code);
+    table.evade(alice, ghoul, { result: 'open' });
+
+    expect(extraTokens(table)).toBe(extra);
+  });
+});
+
 describe('Arkham Woods (Great Willow)', () => {
   const testingTreachery = instanceId('testing_treachery');
   const secondTesting = instanceId('second_testing');

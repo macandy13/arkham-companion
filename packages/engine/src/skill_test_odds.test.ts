@@ -132,4 +132,29 @@ describe('skillTestOdds', () => {
 
     expect(pass + fail + unknown).toBeCloseTo(1);
   });
+
+  it('reveals one more token investigating a lake that adds one: -1 and -1 fail, -1 and 0 pass', () => {
+    const lake = instanceId('lake');
+    const atLake = newGame()
+      .withLocation(lake, blankLocation('lake', { shroud: 3, extraTokenWhile: 'investigate' }), {
+        revealed: true,
+      })
+      .withInvestigator(alice, {
+        locationId: lake,
+        skills: { willpower: 2, intellect: 4, combat: 3, agility: 1 },
+      })
+      .start();
+    const investigateLake: SkillTestContext = {
+      investigatorId: alice,
+      skill: 'intellect',
+      difficulty: 3,
+      locationId: lake,
+      action: 'investigate',
+    };
+
+    const odds = skillTestOdds(atLake.context, atLake.state, investigateLake, ['-1', '-1', '0']);
+
+    expect(odds.pass).toBeCloseTo(2 / 3);
+    expect(odds.fail).toBeCloseTo(1 / 3);
+  });
 });

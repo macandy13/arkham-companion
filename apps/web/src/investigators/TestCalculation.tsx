@@ -91,7 +91,7 @@ export function useSkillTest(
     tokens: revealed,
     ...addedSkill,
   });
-  const revealing = board.revealingTokens(investigator);
+  const rules = board.revealRules(investigator, test);
   const odds =
     revealed.length === 0 && board.chaosBag.length > 0
       ? Array.from({ length: EXTRA_ICONS + 1 }, (_, extra) =>
@@ -105,18 +105,17 @@ export function useSkillTest(
     setModifier,
     drawn,
     revealed,
-    draw: () => setDrawn(continueDraw(board.chaosBag, drawn, Math.random, revealing)),
+    draw: () => setDrawn(continueDraw(board.chaosBag, drawn, Math.random, rules)),
     act: (index, action) =>
-      setDrawn(applyTokenAction(drawn, index, action, board.chaosBag, Math.random, revealing)),
-    ...(drawFinished(drawn, revealing) && board.chaosBag.length > drawn.length
+      setDrawn(applyTokenAction(drawn, index, action, board.chaosBag, Math.random, rules)),
+    ...(drawFinished(drawn, rules) && board.chaosBag.length > drawn.length
       ? {
-          revealAnother: () =>
-            setDrawn(revealAnother(board.chaosBag, drawn, Math.random, revealing)),
+          revealAnother: () => setDrawn(revealAnother(board.chaosBag, drawn, Math.random, rules)),
         }
       : {}),
     replaceOptions: (index) => replaceOptions(board.chaosBag, drawn, index),
     result,
-    finished: drawFinished(drawn, revealing),
+    finished: drawFinished(drawn, rules),
     ...(odds ? { odds } : {}),
   };
 }

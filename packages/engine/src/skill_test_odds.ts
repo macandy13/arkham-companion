@@ -8,7 +8,7 @@ import {
   type SkillTestInput,
 } from './skill_modifiers';
 import type { ChaosToken, GameState } from './state';
-import { tokensRevealingAnother } from './token_effects';
+import { revealRules } from './token_effects';
 
 /**
  * How likely a skill test is to pass before its tokens are drawn (`skillTestOdds`), as chances
@@ -25,8 +25,8 @@ export interface SkillTestOdds {
 /**
  * The odds of `test` with what the players entered so far (`input`, without tokens) when they
  * draw from `bag`: every way the draw can go, one token and another while the last one says so
- * (bless, curse, frost, blood, a symbol token the reference card makes reveal another:
- * `tokensRevealingAnother`; not after a second frost), each weighed by its chance and valued as `skillTestSuggestion`
+ * (bless, curse, frost, blood, a symbol token the reference card makes reveal another, and an
+ * extra reveal a location adds: `revealRules`; not after a second frost), each weighed by its chance and valued as `skillTestSuggestion`
  * values the revealed tokens. An empty bag reveals nothing, so the test is decided by its values
  * alone. Pure, so the skill test dialog can ask again for every extra committed icon.
  */
@@ -37,7 +37,7 @@ export function skillTestOdds(
   bag: readonly ChaosToken[],
   input: Omit<SkillTestInput, 'tokens'> = {},
 ): SkillTestOdds {
-  const revealing = tokensRevealingAnother(ctx, state, test.investigatorId, test.locationId);
+  const rules = revealRules(ctx, state, test);
   const outcome = (tokens: readonly ChaosToken[]): SkillTestOdds => {
     const suggestion = skillTestSuggestion(ctx, state, test, { ...input, tokens });
     if (suggestion.unknownTokens.length > 0) return { pass: 0, fail: 0, unknown: 1 };
@@ -66,7 +66,7 @@ export function skillTestOdds(
     return tokenCounts(left).reduce<SkillTestOdds>(
       (sum, { token, count }) => {
         const drawn = [...revealed, token];
-        const odds = revealsMore(drawn, revealing)
+        const odds = revealsMore(drawn, rules)
           ? oddsAfter(drawn, withoutFirst(left, token))
           : outcome(drawn);
         const chance = count / left.length;

@@ -1,17 +1,17 @@
 import { drawWithoutReplacement, withoutEach, withoutKey } from '@arkham/util';
 import type { ChaosToken } from './state';
-import { revealsMore } from './skill_modifiers';
+import { NO_REVEAL_RULES, revealsMore, type RevealRules } from './skill_modifiers';
 
 /**
  * Whether `revealed` ends the test: the last token revealed makes the tester reveal no other, or
- * it was a second frost (`revealsMore`). `revealing` are the symbol tokens that make the tester
- * reveal another in this test (`tokensRevealingAnother`), here and in every draw below.
+ * it was a second frost (`revealsMore`). `rules` are what makes the test reveal more than one
+ * token (`RevealRules`, from `revealRules`), here and in every draw below.
  */
 export function testFinished(
   revealed: readonly ChaosToken[],
-  revealing: readonly ChaosToken[] = [],
+  rules: RevealRules = NO_REVEAL_RULES,
 ): boolean {
-  return revealed.length > 0 && !revealsMore(revealed, revealing);
+  return revealed.length > 0 && !revealsMore(revealed, rules);
 }
 
 /**
@@ -24,11 +24,11 @@ export function drawTokens(
   bag: readonly ChaosToken[],
   revealed: readonly ChaosToken[],
   random: () => number,
-  revealing: readonly ChaosToken[] = [],
+  rules: RevealRules = NO_REVEAL_RULES,
 ): ChaosToken[] {
-  let drawn = testFinished(revealed, revealing) ? [] : [...revealed];
+  let drawn = testFinished(revealed, rules) ? [] : [...revealed];
   let left = withoutEach(bag, drawn);
-  while (!testFinished(drawn, revealing)) {
+  while (!testFinished(drawn, rules)) {
     const [token, rest] = takeOne(left, random);
     if (token === undefined) break;
     drawn = [...drawn, token];
@@ -105,8 +105,8 @@ export function resolvedTokens(draw: TestDraw): ChaosToken[] {
  * Whether the draw is done: a token is out, and the resolved ones make the tester reveal no other
  * (a cancelled bless no longer says to reveal another).
  */
-export function drawFinished(draw: TestDraw, revealing: readonly ChaosToken[] = []): boolean {
-  return draw.length > 0 && !revealsMore(resolvedTokens(draw), revealing);
+export function drawFinished(draw: TestDraw, rules: RevealRules = NO_REVEAL_RULES): boolean {
+  return draw.length > 0 && !revealsMore(resolvedTokens(draw), rules);
 }
 
 /**
@@ -117,9 +117,9 @@ export function continueDraw(
   bag: readonly ChaosToken[],
   draw: TestDraw,
   random: () => number,
-  revealing: readonly ChaosToken[] = [],
+  rules: RevealRules = NO_REVEAL_RULES,
 ): TestDraw {
-  return drawOn(bag, drawFinished(draw, revealing) ? [] : draw, random, revealing);
+  return drawOn(bag, drawFinished(draw, rules) ? [] : draw, random, rules);
 }
 
 /**
@@ -130,10 +130,10 @@ export function revealAnother(
   bag: readonly ChaosToken[],
   draw: TestDraw,
   random: () => number,
-  revealing: readonly ChaosToken[] = [],
+  rules: RevealRules = NO_REVEAL_RULES,
 ): TestDraw {
   const [token] = takeOne(withoutEach(bag, drawnTokens(draw)), random);
-  return token === undefined ? draw : drawOn(bag, [...draw, resolved(token)], random, revealing);
+  return token === undefined ? draw : drawOn(bag, [...draw, resolved(token)], random, rules);
 }
 
 /**
@@ -166,19 +166,14 @@ export function redrawToken(
   draw: TestDraw,
   index: number,
   random: () => number,
-  revealing: readonly ChaosToken[] = [],
+  rules: RevealRules = NO_REVEAL_RULES,
 ): TestDraw {
   const old = draw[index];
   const kept = withoutFollowers(draw, index).filter((_, at) => at !== index);
   const [token] = takeOne(withoutEach(bag, drawnTokens(kept)), random);
   if (old === undefined || token === undefined) return kept;
   const replacement: DrawnToken = old.chained ? chained(token) : resolved(token);
-  return drawOn(
-    bag,
-    [...kept.slice(0, index), replacement, ...kept.slice(index)],
-    random,
-    revealing,
-  );
+  return drawOn(bag, [...kept.slice(0, index), replacement, ...kept.slice(index)], random, rules);
 }
 
 /**
@@ -193,33 +188,32 @@ export function replaceToken(
   index: number,
   token: ChaosToken,
   random: () => number,
-  revealing: readonly ChaosToken[] = [],
+  rules: RevealRules = NO_REVEAL_RULES,
 ): TestDraw {
   const old = draw[index];
   const kept = withoutFollowers(draw, index).filter((_, at) => at !== index);
   if (old === undefined || !withoutEach(bag, drawnTokens(kept)).includes(token)) return draw;
   const replacement: DrawnToken = old.chained ? chained(token) : resolved(token);
-  return drawOn(
-    bag,
-    [...kept.slice(0, index), replacement, ...kept.slice(index)],
-    random,
-    revealing,
-  );
+  return drawOn(bag, [...kept.slice(0, index), replacement, ...kept.slice(index)], random, rules);
 }
 
-/** Draws on from `draw` while it is not finished and the bag holds tokens. */
+/**
+ * Draws on from `draw` while it is not finished and the bag holds tokens. A token the last one
+ * called for is `chained` to it; one an extra reveal adds (`RevealRules.extra`) starts its own.
+ */
 function drawOn(
   bag: readonly ChaosToken[],
   draw: TestDraw,
   random: () => number,
-  revealing: readonly ChaosToken[],
+  rules: RevealRules,
 ): TestDraw {
   let drawn = draw;
   let left = withoutEach(bag, drawnTokens(drawn));
-  while (!drawFinished(drawn, revealing)) {
+  while (!drawFinished(drawn, rules)) {
     const [token, rest] = takeOne(left, random);
     if (token === undefined) break;
-    drawn = [...drawn, drawn.length === 0 ? resolved(token) : chained(token)];
+    const calledFor = revealsMore(resolvedTokens(drawn), { ...rules, extra: 0 });
+    drawn = [...drawn, calledFor ? chained(token) : resolved(token)];
     left = rest;
   }
   return drawn;

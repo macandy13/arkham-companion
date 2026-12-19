@@ -129,11 +129,12 @@ import {
 import {
   skillTestSuggestion,
   tokenModifier,
+  type RevealRules,
   type SkillTestContext,
   type SkillTestInput,
 } from './skill_modifiers';
 import { skillTestOdds, type SkillTestOdds } from './skill_test_odds';
-import { tokensRevealingAnother } from './token_effects';
+import { revealRules } from './token_effects';
 import { victoryPoints } from './victory';
 import { cardKeywords } from './card_keywords';
 import type {
@@ -1300,13 +1301,12 @@ export class BoardView {
   }
 
   /**
-   * The symbol tokens that make `investigator` reveal another token in a test now
-   * (`tokensRevealingAnother`), for the draw of the skill test dialog and the play tester
-   * (`drawTokens`, `continueDraw`).
+   * What makes `investigator`'s `test` reveal more than one token now (`revealRules`: the symbol
+   * tokens that make them reveal another, a location's extra token), for the draw of the skill
+   * test dialog and the play tester (`drawTokens`, `continueDraw`).
    */
-  revealingTokens(investigator: InvestigatorId): readonly SymbolToken[] {
-    const { locationId } = requireInvestigator(this.state, investigator);
-    return tokensRevealingAnother(this.ctx, this.state, investigator, locationId);
+  revealRules(investigator: InvestigatorId, test: SkillTest): RevealRules {
+    return revealRules(this.ctx, this.state, this.testContext(investigator, test));
   }
 
   /** `investigator`'s `test` at their location, as token values see it. */

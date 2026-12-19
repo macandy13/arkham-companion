@@ -19,6 +19,7 @@ import type {
   SkillTest,
   SkillValues,
   SkillTestSuggestion,
+  TestedAction,
 } from './state';
 
 /**
@@ -35,6 +36,8 @@ export interface SkillTestContext {
   modifiedFrom?: SkillTest['modifiedFrom'];
   /** The investigator's location when the test is taken; absent while they are on none. */
   locationId?: InstanceId;
+  /** The basic action the test belongs to (`SkillTest.action`); absent for a card's test. */
+  action?: TestedAction;
 }
 
 /**
@@ -104,21 +107,39 @@ export function revealsAnotherToken(token: ChaosToken): boolean {
 }
 
 /**
+ * What makes a test reveal more than one token beyond the bless, curse, frost and blood tokens
+ * that say so themselves (`revealsAnotherToken`), read once for the whole draw (`revealRules`):
+ * `revealing` are the symbol tokens the reference card makes the tester reveal another after
+ * (`tokensRevealingAnother`), and `extra` is how many more tokens the test reveals and resolves
+ * once a reveal is done, each starting a reveal of its own ("Reveal and resolve an additional
+ * chaos token", Lakeside and Wooden Bridge).
+ */
+export interface RevealRules {
+  readonly revealing: readonly ChaosToken[];
+  readonly extra: number;
+}
+
+/** A test with nothing but the tokens' own "reveal another". */
+export const NO_REVEAL_RULES: RevealRules = { revealing: [], extra: 0 };
+
+/**
  * Whether a test that has `revealed` these tokens reveals one more: the last one says so, as a
- * bless, curse, frost or blood token, or as one of the symbol tokens `revealing` that make the
- * tester reveal another in this test (`tokensRevealingAnother`), and it is not a second frost,
- * which ends the reveals at once (Rules Reference, "Frost Tokens").
+ * bless, curse, frost or blood token, or as one of the symbol tokens that make the tester reveal
+ * another in this test (`RevealRules.revealing`); or it ended a reveal and the test reveals
+ * `extra` more than one. Never after a second frost, which ends the reveals at once (Rules
+ * Reference, "Frost Tokens").
  */
 export function revealsMore(
   revealed: readonly ChaosToken[],
-  revealing: readonly ChaosToken[] = [],
+  rules: RevealRules = NO_REVEAL_RULES,
 ): boolean {
   const last = revealed.at(-1);
-  return (
-    last !== undefined &&
-    (revealsAnotherToken(last) || revealing.includes(last)) &&
-    !hasSecondFrost(revealed)
-  );
+  if (last === undefined || hasSecondFrost(revealed)) return false;
+  const goesOn = (token: ChaosToken) =>
+    revealsAnotherToken(token) || rules.revealing.includes(token);
+  if (goesOn(last)) return true;
+  const revealsDone = revealed.filter((token) => !goesOn(token)).length;
+  return revealsDone <= rules.extra;
 }
 
 function hasSecondFrost(revealed: readonly ChaosToken[]): boolean {
