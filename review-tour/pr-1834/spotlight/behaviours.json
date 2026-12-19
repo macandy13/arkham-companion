@@ -1,5 +1,5 @@
 {
-  "head": "2650d6ab60a5e75824546023f981e64232d800ea",
+  "head": "c6b1c69eef6f554abeb29a5c2d86668556e870ef",
   "behaviours": [
     {
       "texts": [],
@@ -13,21 +13,21 @@
     },
     {
       "texts": [],
-      "test": "play_investigators.spec.ts › investigate another location by a card effect",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-flow-picture_play_investigators.spec.ts_investigate-another-location-by-a-card-effect.png",
-        "after": "after-golden-flow-picture_play_investigators.spec.ts_investigate-another-location-by-a-card-effect.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
       "test": "play_map.spec.ts › fight an enemy from the map",
       "goldens": 1,
       "tablet": {
         "before": "before-golden-flow-picture_play_map.spec.ts_fight-an-enemy-from-the-map.png",
         "after": "after-golden-flow-picture_play_map.spec.ts_fight-an-enemy-from-the-map.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_map.spec.ts › swap Downtown for its set aside version and reveal it",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_map.spec.ts_swap-Downtown-for-its-set-aside-version-and-reveal-it.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_swap-Downtown-for-its-set-aside-version-and-reveal-it.png"
       },
       "phone": {}
     }
