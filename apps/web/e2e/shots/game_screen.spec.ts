@@ -451,6 +451,32 @@ test("the Ghoul Priest's rarer corrections opened behind ⋮ More on a phone, Ma
   await expect(tray.getByRole('button', { name: 'Put a reminder on Ghoul Priest' })).toBeVisible();
 });
 
+test('a reminder put on the Ghoul Priest from its ⋮ More tray on a phone, listed on its page', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a tablet or computer shows Remind in the row');
+  await resumeImportedGame(
+    page,
+    'Roland Banks threatened',
+    rolandThreatenedExport('Roland Banks threatened'),
+  );
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  await roland.getByRole('button', { name: 'Later cards in the threat area' }).click();
+  await roland.getByRole('button', { name: 'Details of Ghoul Priest' }).click();
+  const details = page.getByRole('dialog', { name: 'Ghoul Priest' });
+  await details.getByRole('button', { name: 'More ways to adjust Ghoul Priest' }).click();
+  await details.getByRole('button', { name: 'Put a reminder on Ghoul Priest' }).click();
+
+  const remind = page.getByRole('dialog', { name: 'Remind of Ghoul Priest' });
+  await remind.getByRole('radio', { name: 'Your own words' }).check();
+  await remind.getByRole('textbox', { name: 'Your words' }).fill('Cannot be evaded this round.');
+  await remind.getByRole('button', { name: 'Remind' }).click();
+  await expect(remind).toHaveCount(0);
+
+  await expect(details.getByText('Cannot be evaded this round.')).toBeVisible();
+});
+
 test("the Ghoul Priest's ways to fight opened from its details: as an action, without one, or by card effect", async ({
   page,
 }) => {
