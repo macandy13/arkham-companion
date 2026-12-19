@@ -333,6 +333,31 @@ describe('Return to the Gathering location and enemy abilities', () => {
     return table;
   }
 
+  it('lets tank, the lead, spend 2 actions in the Study to draw 3 cards, but not seeker', () => {
+    const table = twoPlayerTable(1);
+    const study = table.board.location(byName('Study')).id;
+    table.nextPhase();
+    table.startTurn(seeker);
+    const seekersActions = table.board.cardActions(seeker);
+    table.endTurn(seeker);
+    table.startTurn(tank);
+
+    table.useCardAction(tank, byName('Study'));
+
+    expect(table.board.perInvestigator('at')).toEqual({ tank: 'Study', seeker: 'Study' });
+    expect(seekersActions).toEqual([]);
+    expect(table.events).toContainEqual({
+      type: 'CommandDeferred',
+      command: {
+        type: 'DrawCards',
+        investigatorId: tank,
+        amount: 3,
+        source: { cardId: study, window: 'action' },
+      },
+    });
+    expect(table.board.investigator(tank)).toMatchObject({ actions: 1 });
+  });
+
   it('forbids tank the draw action in the Guest Hall, not seeker elsewhere', () => {
     const table = twoPlayerTable(1);
     table.nextPhase();
