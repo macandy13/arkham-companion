@@ -13,12 +13,16 @@ import {
   encounterSetCode,
   fixed,
   forEachPoint,
+  itsLocation,
   lead,
   mapId,
   onlyCopy,
   setAsideCopy,
+  spawnEnemyAt,
+  thatCard,
   whenAdvanced,
   whenRevealed,
+  type Ability,
   type AbilityEffect,
   type CardCode,
   type CardDb,
@@ -109,6 +113,30 @@ function putSetAsideIntoPlay(locations: readonly CardCode[], at: GridCell): Abil
   }));
 }
 
+/**
+ * The Study's "Forced – When an enemy attempts to spawn at a location that is not in play: Put
+ * that location into play and spawn that enemy there.": one ability per set-aside location of
+ * the house, as each joins the house at its own cell (`RETURN_HOUSE_CELLS`). Flesh-Eater (Spawn –
+ * Attic) and Icy Ghoul (Spawn – Cellar) bring theirs into play early this way.
+ */
+function spawnsInTheHouse(): Ability[] {
+  const outOfPlay = {
+    Hallway: cells.hallway,
+    Attic: cells.attic,
+    Cellar: cells.cellar,
+    Parlor: cells.parlor,
+    'Field of Graves': cells.fieldOfGraves,
+    'Ghoul Pits': cells.ghoulPits,
+  } as const satisfies Record<string, GridCell>;
+  return Object.entries(outOfPlay).map(([name, at]) => ({
+    window: { on: 'spawnBlocked', filter: { name } },
+    effects: [
+      { type: 'PutLocationIntoPlay', locationId: itsLocation(), mapId: RETURN_HOUSE, at },
+      spawnEnemyAt(thatCard(), itsLocation()),
+    ],
+  }));
+}
+
 /** Swarm of Rats, of the Core Set's Rats set, which the Ghoul Pits draw. */
 const swarmOfRats = cardCode('01159');
 
@@ -121,8 +149,8 @@ const inTheHallway = eachInvestigator({ at: onlyCopy(codes.hallway) });
  * what the game needs to run its acts and the house; no card text, JSON or images. Treacheries
  * whose text the game doesn't run are played by hand (`byHand`).
  *
- * Left to the players for now (#1878): the Study's spawn at a location not in play, the Bathroom's lost actions after a symbol token,
- * and the Acolyte of Umôrdhoth's "cannot be evaded" while its investigator has no cards in hand
+ * Left to the players for now (#1878): the Bathroom's lost actions after a symbol token, and the
+ * Acolyte of Umôrdhoth's "cannot be evaded" while its investigator has no cards in hand
  * (the app doesn't know the hands).
  */
 export const returnToTheGatheringCardDefs: readonly CardStats[] = [
@@ -168,6 +196,7 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
     // "Only the lead investigator can activate": an action is taken in the taker's own turn, so
     // the lead's turn being in progress means the lead takes it.
     actions: [{ actions: 2, condition: { kind: 'turn', of: lead() }, effects: [drawCards(3)] }],
+    abilities: spawnsInTheHouse(),
   }),
   build.location({
     code: codes.guestHall,

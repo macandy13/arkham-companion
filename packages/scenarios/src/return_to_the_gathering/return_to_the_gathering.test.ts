@@ -31,6 +31,8 @@ const tank = investigatorId('tank');
 const seeker = investigatorId('seeker');
 /** The encounter deck's one Grave-Eater (Ghouls of Umôrdhoth). */
 const graveEater = instanceId('50038#1');
+/** The encounter deck's one Flesh-Eater (the Gathering's set), "Spawn – Attic". */
+const fleshEater = instanceId('01118#1');
 
 /** Two investigators, tank (the lead) and seeker, at a table shuffled with `seed`. */
 function twoPlayerTable(seed: number): PlayTable {
@@ -421,6 +423,18 @@ describe('Return to the Gathering location and enemy abilities', () => {
     const events = table.events.slice(logged);
     expect(table.board.enemiesEngagedWith(tank)).toEqual([]);
     expect(events.map((event) => event.type)).toContain('DeckShuffled');
+  });
+
+  it('puts the set-aside Attic into play when Flesh-Eater spawns there', () => {
+    const table = soloTable(1);
+    table.nextPhase();
+    // No draw brings Flesh-Eater out on a fixed seed, so tank spawns it by hand as if drawn.
+    table.play({ type: 'SpawnEnemy', enemyId: fleshEater, investigatorId: tank });
+
+    const attic = table.board.location(byName('Attic'));
+    expect(table.board.locationsOn(house)).toContain('Attic');
+    expect(attic.revealed).toBe(false);
+    expect(table.board.enemiesAt(attic.id).map((enemy) => enemy.name)).toEqual(['Flesh-Eater']);
   });
 
   it('has tank discard 1 random card after the Grave-Eater attacks', () => {

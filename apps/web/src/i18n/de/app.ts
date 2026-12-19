@@ -149,6 +149,7 @@ export const appTexts = {
     actAdvanced: 'Der Akt {{card}} rückt vor',
     drawn: '{{investigator}} zieht {{card}}',
     surge: '{{card}} erhält Nachrücken',
+    spawnBlocked: '{{enemy}} kann nicht in {{location}} erscheinen, der Ort ist nicht im Spiel',
     pickedAtRandom: '{{name}} zufällig gewählt',
     counterAdded: 'Zähler {{name}} mit {{to}} hinzugefügt',
     counterRemoved: 'Zähler {{name}} entfernt',

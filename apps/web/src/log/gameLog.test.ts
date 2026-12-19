@@ -483,6 +483,26 @@ describe('gameLog', () => {
     ]);
   });
 
+  it('tells that an enemy cannot spawn at a set-aside location, before it is discarded', () => {
+    const table = PlayTable.start(
+      rolandsTurn
+        .withCard(instanceId('attic'), blankLocation('Attic'), setAside)
+        .withCard(
+          instanceId('flesh_eater'),
+          blankEnemy('Flesh-Eater', { keywords: [{ name: 'spawn', detail: 'Attic' }] }),
+          { kind: 'encounterDeck' },
+        )
+        .withCard(instanceId('next_card'), blankTreachery('Next card'), { kind: 'encounterDeck' }),
+    );
+
+    table.drawEncounterCard(byName('Roland Banks'));
+
+    expect(lastStepOf(t, table)).toEqual([
+      'Roland Banks draws Flesh-Eater',
+      'Flesh-Eater cannot spawn at Attic, which is not in play',
+    ]);
+  });
+
   it('gives each step the round and phase it ends in and whose turn it was', () => {
     const table = PlayTable.start(rolandsTurn);
     const stepsBefore = logOf(t, table).length;

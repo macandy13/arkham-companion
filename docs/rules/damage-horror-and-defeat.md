@@ -19,19 +19,19 @@ Card rulings: [Resolution order](cards/resolution-order.md).
     Test: [`packages/scenarios/src/queen_of_ash/cards.test.ts › Queen of Ash card abilities › Ashen Rebirth › tests willpower (4); on a fail alice with $damage damage and $horror horror takes 2 more of the one she has more of`](../../packages/scenarios/src/queen_of_ash/cards.test.ts#L480)
     Test: [`packages/scenarios/src/queen_of_ash/queen_of_ash.test.ts › Queen of Ash agendas and acts › tests the willpower (4) of each investigator as A Gathering advances, 1 horror on a fail`](../../packages/scenarios/src/queen_of_ash/queen_of_ash.test.ts#L369)
 - [Heal](https://arkhamdb.com/rules#Heal) X damage removes up to X damage tokens: no more than the card has, so healing an undamaged enemy does nothing.
-  Test: [`packages/engine/src/enemies.test.ts › healing › heals $heal of $damage damage from an enemy`](../../packages/engine/src/enemies.test.ts#L1045)
-  Test: [`packages/engine/src/enemies.test.ts › healing › heals nothing from an undamaged enemy`](../../packages/engine/src/enemies.test.ts#L1055)
+  Test: [`packages/engine/src/enemies.test.ts › healing › heals $heal of $damage damage from an enemy`](../../packages/engine/src/enemies.test.ts#L1127)
+  Test: [`packages/engine/src/enemies.test.ts › healing › heals nothing from an undamaged enemy`](../../packages/engine/src/enemies.test.ts#L1137)
   - The same holds for an investigator's damage and horror (St. Mary's Hospital's "heal 3 damage" with 1 damage heals 1).
     Test: [`packages/engine/src/investigators.test.ts › heal › heals $amount $stat of 2 damage and 1 horror, as much as there is`](../../packages/engine/src/investigators.test.ts#L184)
   - Damage dealt to or healed from an enemy no longer in play does nothing, and the rest of the effect still resolves ([Effects](https://arkhamdb.com/rules#Effects): as much as possible).
-    Test: [`packages/engine/src/enemies.test.ts › damage and defeat › deals no damage to an enemy set aside, as an effect does what it can`](../../packages/engine/src/enemies.test.ts#L1034)
-    Test: [`packages/engine/src/enemies.test.ts › healing › heals nothing on an enemy set aside, as an effect does what it can`](../../packages/engine/src/enemies.test.ts#L1076)
+    Test: [`packages/engine/src/enemies.test.ts › damage and defeat › deals no damage to an enemy set aside, as an effect does what it can`](../../packages/engine/src/enemies.test.ts#L1116)
+    Test: [`packages/engine/src/enemies.test.ts › healing › heals nothing on an enemy set aside, as an effect does what it can`](../../packages/engine/src/enemies.test.ts#L1158)
 - Readying a ready card (an enemy or an asset) does nothing, so Umôrdhoth's "at the end of each investigator's turn: ready him" is no error while he is ready.
-  Test: [`packages/engine/src/enemies.test.ts › exhaust and ready › readies nothing on a ready enemy`](../../packages/engine/src/enemies.test.ts#L1094)
+  Test: [`packages/engine/src/enemies.test.ts › exhaust and ready › readies nothing on a ready enemy`](../../packages/engine/src/enemies.test.ts#L1176)
   Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Umôrdhoth › readies at the end of alice’s turn`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L641)
   Test: [`packages/engine/src/handle_exhaust.test.ts › ExhaustCard and ReadyCard on a story asset › leaves an exhausted asset exhausted and a ready one ready`](../../packages/engine/src/handle_exhaust.test.ts#L46)
 - Exhausting an exhausted enemy does nothing either ([Exhaust](https://arkhamdb.com/rules#Exhaust_Exhausted)), and the effect's other parts still resolve ([Effects](https://arkhamdb.com/rules#Effects): as much as possible), so "exhaust each enemy at your location" works with some of them exhausted.
-  Test: [`packages/engine/src/enemies.test.ts › exhaust and ready › exhausts nothing on an exhausted enemy`](../../packages/engine/src/enemies.test.ts#L1102)
+  Test: [`packages/engine/src/enemies.test.ts › exhaust and ready › exhausts nothing on an exhausted enemy`](../../packages/engine/src/enemies.test.ts#L1184)
 - A turn ended by resignation or defeat opens no turn-end windows, not even for cards in play: our reading, as no rule says whether such a turn "ends".
 - An investigator with damage ≥ health or horror ≥ sanity is defeated and [eliminated](elimination-and-resign.md).
   Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › defeats the investigator once with damage and horror counted together`](../../packages/engine/src/attacks_of_opportunity.test.ts#L194)
@@ -39,8 +39,8 @@ Card rulings: [Resolution order](cards/resolution-order.md).
     Test: [`packages/engine/src/modifiers.test.ts › health and sanity modifiers on an investigator › defeats alice by horror at her 4th horror from $by while the treachery is in her threat area`](../../packages/engine/src/modifiers.test.ts#L452)
     Test: [`packages/engine/src/modifiers.test.ts › health and sanity modifiers on an investigator › leaves alice (health 5, sanity 5) with $damage damage and $horror horror $outcome as a -1 $value treachery enters her threat area`](../../packages/engine/src/modifiers.test.ts#L489)
 - An enemy with damage ≥ health goes to the encounter discard, or to its owner's discard if it is a weakness; with Victory X it goes to the victory display instead, a weakness too: Victory replaces "the discard pile", whichever pile that is ([Victory display](https://arkhamdb.com/rules#Victory_Display_Victory_Points); FAQ v2.5 §1.12: an encounter-type weakness in play counts as an encounter card; our reading, no ruling names a weakness with Victory).
-  Test: [`packages/engine/src/enemies.test.ts › damage and defeat › puts a defeated enemy on top of the encounter discard and readies it`](../../packages/engine/src/enemies.test.ts#L990)
-  Test: [`packages/engine/src/enemies.test.ts › damage and defeat › sends a defeated enemy with victory to the victory display`](../../packages/engine/src/enemies.test.ts#L979)
+  Test: [`packages/engine/src/enemies.test.ts › damage and defeat › puts a defeated enemy on top of the encounter discard and readies it`](../../packages/engine/src/enemies.test.ts#L1072)
+  Test: [`packages/engine/src/enemies.test.ts › damage and defeat › sends a defeated enemy with victory to the victory display`](../../packages/engine/src/enemies.test.ts#L1061)
   Test: [`packages/engine/src/weaknesses.test.ts › DrawWeakness › a defeated weakness enemy $name`](../../packages/engine/src/weaknesses.test.ts#L142)
   - "After a [[Monster]] enemy is defeated at Billy Cooper's location: Add Billy Cooper to the victory display" counts the location the enemy was defeated at, an engaged enemy at its investigator's (RR "Engaged"), and Billy engaged with an investigator is at theirs; any defeat counts, by an attack or a card effect.
     Test: [`packages/engine/src/triggers.test.ts › abilities after an enemy is defeated at their location › the watcher $outcome when alice defeats $victim $where`](../../packages/engine/src/triggers.test.ts#L4649)

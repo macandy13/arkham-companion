@@ -167,6 +167,15 @@ export type WindowEvent =
    */
   | { on: 'defeated' }
   /**
+   * "When an enemy attempts to spawn at a location that is not in play" (the Study of Return to
+   * the Gathering): opened by `EnemySpawnBlocked` for every card in play, about the set-aside
+   * location (`filter` matches it, `windowLocation` names it), with the enemy as `thatCard` and
+   * naming the drawer, if any. It resolves once the enemy is discarded, a stand-in for "when"
+   * that changes nothing while the effect spawns the enemy anyway: `SpawnEnemy` takes it from the
+   * discard pile.
+   */
+  | { on: 'spawnBlocked' }
+  /**
    * An investigator was eliminated (`InvestigatorDefeated` or `InvestigatorResigned`), naming
    * them: the current agenda and act hear it for an objective the investigators still in the
    * scenario may now meet ("If each undefeated investigator is at Miskatonic Quad, advance",
@@ -204,6 +213,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
       return 'yours';
     case 'phaseEnds':
     case 'roundEnds':
+    case 'spawnBlocked':
       return 'inPlay';
     case 'addedToVictoryDisplay':
     case 'eliminated':
