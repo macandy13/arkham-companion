@@ -7,6 +7,7 @@ import {
   withAdvance,
   type Ability,
   type ActAdvanceRule,
+  type AttackDiscard,
   type CardAction,
   type CardFilter,
   type CardCode,
@@ -254,6 +255,8 @@ export interface EnemyOptions {
   restrictions?: readonly CardRestriction[];
   /** Its constant modifiers (Whippoorwill's -1 to each skill of each investigator at its location). */
   modifiers?: readonly Modifier[];
+  /** What its attack makes you discard at random, and its bonus if you cannot (Yithian Observer). */
+  attackDiscard?: AttackDiscard;
 }
 
 /** Card stats for a hand-entered enemy, with its front picture (its back is the encounter back). */

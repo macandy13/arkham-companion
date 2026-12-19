@@ -10,8 +10,8 @@ import { usePlay } from './PlayContext';
  * rows of the scenario page's list (`ScenarioDetails`): each counter's name beside its count, a
  * button that opens its − / + bubble (`CounterBubble`), one step a `ChangeScenarioCounter`, so the
  * game log records it and Undo takes it back. The counts' own buttons open the bubble at a single
- * tap, as they do nothing else. A delete icon beside the count takes a counter off the card, as a
- * reminder's does (`CardReminders`).
+ * tap, as they do nothing else. The count reads like the page's other values (`CardStats`, MI.14b),
+ * and Remove sits in its bubble (`BubbleRemove`) instead of standing beside every count.
  */
 export function ScenarioCounterRows({ board }: { board: BoardView }) {
   const { actions, busy } = usePlay();
@@ -31,13 +31,6 @@ export function ScenarioCounterRows({ board }: { board: BoardView }) {
             >
               {value}
             </button>
-            <button
-              type="button"
-              data-icon="delete"
-              aria-label={t('header.removeCounter', { name })}
-              disabled={busy}
-              onClick={() => void actions.perform(removeScenarioCounter(name))}
-            />
           </dd>
         </div>
       ))}
@@ -57,6 +50,14 @@ export function ScenarioCounterRows({ board }: { board: BoardView }) {
               onStep: (by) => void actions.perform(changeScenarioCounter(shown.name, by)),
             },
           ]}
+          remove={{
+            label: t('header.removeCounter', { name: shown.name }),
+            disabled: busy,
+            onRemove: () => {
+              setOpen(undefined);
+              void actions.perform(removeScenarioCounter(shown.name));
+            },
+          }}
           onClose={() => setOpen(undefined)}
         />
       )}

@@ -218,32 +218,110 @@
 }
 
 /*
- * A card's values on the page (an enemy's fight, health and evade, a location's shroud and clues),
- * each its number in the guide's big print over its name, side by side.
+ * A card's values on the page (CardStats, MI.14): the same on every card. Each is its printed
+ * symbol in a disc, the number in the guide's big print beside it and its name small under the
+ * number, side by side. The disc is the symbol's colour and the glyph is cut out of it in paper;
+ * a value with no printed symbol (set aside, a scenario's counter) has number and name alone.
  */
 #app dialog[data-shell] > article > dl {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-5);
+  gap: var(--space-3) var(--space-5);
   margin: 0;
 }
 
 #app dialog[data-shell] > article > dl > div {
-  display: flex;
-  flex-direction: column-reverse;
+  display: grid;
+  grid-template-areas:
+    'symbol value'
+    'symbol label';
+  grid-template-columns: auto auto;
+  column-gap: var(--space-2);
   align-items: center;
 }
 
+#app dialog[data-shell] > article > dl > div[data-stat-symbol]::before,
+#app dialog[data-shell] > article > dl > div[data-stat-symbol]::after {
+  content: '';
+  grid-area: symbol;
+  place-self: center;
+  border-radius: var(--radius-round);
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol]::before {
+  width: var(--card-stat-disc-size);
+  height: var(--card-stat-disc-size);
+  background: var(--stat-symbol-colour);
+  box-shadow: var(--card-stat-disc-shadow);
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol]::after {
+  width: var(--card-stat-glyph-size);
+  height: var(--card-stat-glyph-size);
+  background: var(--color-skill-symbol);
+  mask: var(--stat-symbol) center / contain no-repeat;
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol='fight'] {
+  --stat-symbol: url('../symbols/combat.svg');
+  --stat-symbol-colour: var(--color-skill-combat);
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol='evade'] {
+  --stat-symbol: url('../symbols/agility.svg');
+  --stat-symbol-colour: var(--color-skill-agility);
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol='health'] {
+  --stat-symbol: url('../tokens/glyphs/damage.svg');
+  --stat-symbol-colour: var(--color-health);
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol='shroud'] {
+  --stat-symbol: url('../map/icons/shroud.svg');
+  --stat-symbol-colour: var(--color-ink);
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol='clues'] {
+  --stat-symbol: url('../tokens/glyphs/clue.svg');
+  --stat-symbol-colour: var(--color-clue);
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol='doom'] {
+  --stat-symbol: url('../tokens/glyphs/doom.svg');
+  --stat-symbol-colour: var(--color-doom);
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol='victory'] {
+  --stat-symbol: url('../map/icons/victory.svg');
+  --stat-symbol-colour: var(--color-ink-muted);
+}
+
+/*
+ * The name in plain small print on every card, also where the page opens inside the investigators'
+ * area (an engaged enemy), whose counters' spaced capitals and icons must not reach it.
+ */
 #app dialog[data-shell] > article > dl dt {
+  display: block;
+  grid-area: label;
   font-family: var(--font-family-label);
   font-size: var(--font-size-note);
   color: var(--color-text-muted);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+#app dialog[data-shell] > article > dl dt::before {
+  content: none;
 }
 
 #app dialog[data-shell] > article > dl dd {
+  grid-area: value;
   margin: 0;
   font-family: var(--font-family-print);
   font-size: var(--font-size-title);
+  line-height: 1;
 }
 
 /*

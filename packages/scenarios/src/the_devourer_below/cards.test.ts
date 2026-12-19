@@ -29,6 +29,7 @@ import {
   cardIn,
   rejectionFrom,
   resolveRevelation,
+  randomHandDiscards,
   runFrom,
   stateAfter,
   takeWounds,
@@ -407,6 +408,35 @@ describe('The Devourer Below card abilities', () => {
         );
 
         expect(table.board.enemyStats(byakhee)).toMatchObject({ fight, evade });
+      },
+    );
+  });
+
+  describe('Yithian Observer', () => {
+    const observer = instanceId('observer');
+    const { context, state } = newGame()
+      .withLocation(mainPath, cardOf('01149'), { revealed: true })
+      .withInvestigator(alice, { locationId: mainPath })
+      .withCard(observer, cardOf('01177'), engagedWith(alice))
+      .start();
+    const attacked = stateAfter(context, state, {
+      type: 'EnemyAttacks',
+      enemyId: observer,
+      investigatorId: alice,
+    });
+
+    it.each([
+      { answered: 'attack', damage: 1, horror: 1, discards: 1 },
+      { answered: 'attackHandEmpty', damage: 2, horror: 2, discards: 0 },
+    ])(
+      'deals alice $damage damage and $horror horror and $discards random discards when she answers $answered',
+      ({ answered, damage, horror, discards }) => {
+        const { state: after, events } = runFrom(context, attacked, [
+          answer(`cardAttack:${observer}:${alice}`, answered),
+        ]);
+
+        expect(tokensOf(after, alice)).toMatchObject({ damage, horror });
+        expect(randomHandDiscards(events, alice)).toBe(discards);
       },
     );
   });

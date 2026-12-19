@@ -22,6 +22,7 @@ import type { AbilityCondition, InvestigatorMeasure, Quantity } from './abilitie
 import { constantConditionHolds, quantityFrom } from './abilities/resolve';
 import { boostedSkills, remainingHealth, remainingSanity } from './investigators';
 import { heldTokens } from './tokens';
+import { matchesCard, type CardFilter } from './lookup';
 import type {
   CardChange,
   CardInstance,
@@ -66,6 +67,21 @@ export type InvestigatorValue = 'handSize';
  * (Rules Reference, "Upkeep Phase", 4.5: "discards down to 8 cards").
  */
 export const PRINTED_HAND_SIZE = 8;
+
+/**
+ * The damage an investigator's successful attack deals: Lita Chantler's "When an investigator at
+ * your location successfully attacks a [[Monster]] enemy: That investigator deals +1 damage" is
+ * `{ value: 'attackDamage', of: 'investigatorsHere', against: { trait: Monster }, by: 1 }`.
+ * `attackDamageBonus` adds it to the damage a fight offers on a pass, which the players can still
+ * lower, so a reaction they decline costs them one tap.
+ */
+export interface AttackDamageModifier {
+  value: 'attackDamage';
+  of: InvestigatorScope;
+  /** Only attacks against an enemy that matches; every attack when absent. */
+  against?: CardFilter;
+  by: ModifierAmount;
+}
 
 /**
  * Raises the cost of basic actions: Frozen in Fear's "The first move, fight, or evade action you
@@ -135,6 +151,7 @@ type ModifierChange =
   | { value: SkillName; of: InvestigatorScope; by: ModifierAmount }
   | { value: InvestigatorLimit; of: InvestigatorScope; by: ModifierAmount }
   | { value: InvestigatorValue; of: InvestigatorScope; by: ModifierAmount }
+  | AttackDamageModifier
   | ActionCostModifier
   | LocationActionCostModifier;
 
@@ -349,6 +366,26 @@ export function handSize(ctx: EngineContext, state: GameState, investigator: Inv
 }
 
 /**
+ * The damage `investigator`'s successful attack on `enemy` deals on top of the attack's own
+ * (`AttackDamageModifier`), which `handleFight` adds to the pass's damage.
+ */
+export function attackDamageBonus(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: Investigator,
+  enemy: CardInstance,
+): number {
+  return modifiersOn(ctx, state, { kind: 'investigator', investigatorId: investigator.id }).reduce(
+    (total, { modifier, by }) =>
+      modifier.value === 'attackDamage' &&
+      (modifier.against === undefined || matchesCard(ctx, state, enemy, modifier.against))
+        ? total + by
+        : total,
+    0,
+  );
+}
+
+/**
  * What `measure` reads from `investigator` (`InvestigatorMeasure`): a counter, remaining health or
  * sanity (of the limits the cards in play give, `withModifiedLimits`), or a skill with its boosts and the changes in play (`skillValues`).
  */
@@ -400,6 +437,7 @@ function names(
     case 'agility':
     case 'sanity':
     case 'handSize':
+    case 'attackDamage':
       return (
         subject.kind === 'investigator' &&
         binds(ctx, state, source, modifier.of, subject.investigatorId)
