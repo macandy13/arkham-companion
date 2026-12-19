@@ -171,6 +171,7 @@ export {
   nextAgendaBecomesActAndAgenda,
   afterEngaging,
   afterEntering,
+  afterRevealing,
   afterTest,
   afterTokensPlaced,
   atEndOfPhase,

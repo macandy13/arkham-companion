@@ -10,6 +10,7 @@ import {
   investigatorId,
   mapId,
   PlayTable,
+  type ChaosToken,
   type Command,
   type CardCode,
   type InvestigatorId,
@@ -397,6 +398,46 @@ describe('Return to the Gathering location and enemy abilities', () => {
 
     expect(randomHandDiscards(table.events.slice(logged), tank)).toBe(1);
   });
+
+  it.each<{
+    revealing: string;
+    revealed?: readonly ChaosToken[];
+    result: 'pass' | 'fail';
+    turn?: InvestigatorId;
+    actions: number;
+  }>([
+    { revealing: 'a skull', revealed: ['skull'], result: 'pass', actions: 0 },
+    { revealing: 'the auto-fail', revealed: ['autoFail'], result: 'fail', actions: 0 },
+    {
+      revealing: 'a bless, then a tablet',
+      revealed: ['bless', 'tablet'],
+      result: 'pass',
+      actions: 0,
+    },
+    {
+      revealing: 'an elder thing',
+      revealed: ['elderThing'],
+      result: 'fail',
+      turn: tank,
+      actions: 2,
+    },
+    { revealing: 'tokens from a real bag', result: 'fail', turn: tank, actions: 2 },
+  ])(
+    'after tank investigates the Bathroom revealing $revealing, leaves $actions actions to tank',
+    ({ revealed, result, turn, actions }) => {
+      const table = soloTable(1);
+      table.nextPhase();
+      table.startTurn(tank);
+      table.moveTo(tank, byName('Guest Hall'), { free: true });
+      table.moveTo(tank, byName('Bathroom'), { free: true });
+      table.investigate(tank, { result: 'open' });
+
+      table.resolveTest(result, revealed === undefined ? {} : { revealed });
+
+      expect(table.board.turn).toBe(turn);
+      expect(table.board.investigator(tank).actions).toBe(actions);
+    },
+  );
 
   it('has each investigator discard 1 random card per point tank fails the Field of Graves by', () => {
     const table = twoThroughTheGateway();
