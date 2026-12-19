@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankLocation,
   byName,
   cardDbWith,
+  encounterDeck,
+  newGame,
   checkInvariants,
   instanceId,
   investigatorId,
@@ -13,13 +16,19 @@ import {
 } from '@arkham/engine';
 import {
   answer,
+  cardIn,
   codesIn,
   investigatorSeats,
   randomHandDiscards,
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
 import { GATHERING_CODES, WHATS_GOING_ON_DECISION } from '../the_gathering/cards';
-import { RETURN_TO_THE_GATHERING_CODES, returnToTheGatheringCards } from './cards';
+import {
+  CHILL_FROM_BELOW_DECISION,
+  RETURN_TO_THE_GATHERING_CODES,
+  ZEALOTS_SEAL_DECISION,
+  returnToTheGatheringCards,
+} from './cards';
 import { returnToTheGathering } from './scenario';
 
 const ctx: ScenarioContext = {
@@ -453,5 +462,62 @@ describe('Return to the Gathering location and enemy abilities', () => {
     table.resolveEnemyAttacks();
 
     expect(randomHandDiscards(table.events.slice(logged), tank)).toBe(1);
+  });
+});
+
+describe('Return to the Gathering treacheries that ask about hands', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const hall = instanceId('hall');
+  /** Alice and Bob in the hall, the treachery `code` on top of the encounter deck. */
+  const tableWith = (code: string) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: hall })
+        .withCard(instanceId('treachery'), cardIn(returnToTheGatheringCards, code), encounterDeck),
+    );
+
+  it("asks alice, then bob, about The Zealot's Seal: alice with 3 cards takes 1 damage and 1 horror, bob with 5 fails willpower (2) and discards 2 at random", () => {
+    const table = tableWith('50024');
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(byName("The Zealot's Seal"));
+    const logged = table.events.length;
+
+    table.play(answer(ZEALOTS_SEAL_DECISION, 'few'));
+    table.takeWounds(alice);
+    table.play(answer(ZEALOTS_SEAL_DECISION, 'many'));
+    table.resolveTest('fail', { for: bob });
+
+    expect(table.board.investigator(alice)).toMatchObject({ damage: 1, horror: 1 });
+    expect(table.board.investigator(bob)).toMatchObject({ damage: 0, horror: 0 });
+    expect(table.events.slice(logged)).toContainEqual(
+      expect.objectContaining({
+        type: 'CommandDeferred',
+        command: expect.objectContaining({
+          type: 'DiscardFromHand',
+          investigatorId: bob,
+          amount: 2,
+          atRandom: true,
+        }),
+      }),
+    );
+    expect(randomHandDiscards(table.events.slice(logged), alice)).toBe(0);
+  });
+
+  it('asks alice once for each point she fails Chill from Below by: 1 random discard, then 1 damage for the card her empty hand lacks', () => {
+    const table = tableWith('50040');
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(byName('Chill from Below'));
+    const logged = table.events.length;
+
+    table.resolveTest({ failedBy: 2 }, { for: alice });
+    table.play(answer(CHILL_FROM_BELOW_DECISION, 'discard'));
+    table.play(answer(CHILL_FROM_BELOW_DECISION, 'handEmpty'));
+    table.takeWounds(alice);
+
+    expect(randomHandDiscards(table.events.slice(logged), alice)).toBe(1);
+    expect(table.board.investigator(alice)).toMatchObject({ damage: 1, horror: 0 });
   });
 });

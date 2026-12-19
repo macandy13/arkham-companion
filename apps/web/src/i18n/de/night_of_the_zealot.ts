@@ -74,6 +74,18 @@ export const nightOfTheZealotTexts = {
         pastMidnight: 'Jeder Spieler legt 2 zufällige Karten aus seiner Starthand ab.',
       },
     },
+    returnToTheGathering: {
+      zealotsSeal: {
+        prompt: '{{card}}: Wie viele Karten hast du auf der Hand?',
+        few: '3 oder weniger: Nimm 1 Schaden und 1 Horror',
+        many: '4 oder mehr: Probe auf Willenskraft (2)',
+      },
+      chillFromBelow: {
+        prompt: '{{card}}: Für diesen Punkt musst du 1 zufällige Karte aus deiner Hand ablegen',
+        discard: '1 zufällige Karte ablegen',
+        handEmpty: 'Meine Hand ist leer: Nimm 1 Schaden',
+      },
+    },
     returnToTheMidnightMasks: {
       discipleOfTheDevourer: {
         prompt: '{{card}}: Du musst entweder',
