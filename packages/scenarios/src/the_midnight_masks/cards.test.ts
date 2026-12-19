@@ -244,6 +244,25 @@ describe('The Midnight Masks card abilities', () => {
     expect(() => table.useCardAction(alice, university)).not.toThrow();
   });
 
+  describe('Your House', () => {
+    it('takes the Ghoul Priest alice draws in Rivertown, where it engages no one', () => {
+      const yourHouse = instanceId('your_house');
+      const priest = instanceId('ghoul_priest');
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(rivertown, cardOf('01125'), { revealed: true })
+          .withLocation(yourHouse, cardOf('01124'), { revealed: true })
+          .withInvestigator(alice, { locationId: rivertown })
+          .withCard(priest, cardOf('01116'), encounterDeck),
+      );
+
+      table.drawEncounterCard(alice);
+
+      expect(table.board.enemy(priest)).toMatchObject({ at: 'Your House' });
+      expect(table.board.enemy(priest)).not.toHaveProperty('engagedWith');
+    });
+  });
+
   describe('Northside', () => {
     const northside = instanceId('northside');
     const bob = investigatorId('bob');

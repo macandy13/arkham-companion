@@ -7,6 +7,7 @@ import type { Event } from './events';
 import { enemyOf, isEnemyOnTable } from './enemies';
 import { activeInvestigator, activeInvestigators, findInvestigator } from './investigators';
 import type { InstanceId, InvestigatorId } from './ids';
+import { matchesStats } from './lookup';
 import { cardMoved } from './placement';
 import { discardPileOf } from './player_cards';
 import { preferredByPrey, preyPrompt } from './prey';
@@ -130,6 +131,8 @@ function spawnPlan(
   stats: CardStats,
   target: SpawnTarget,
 ): SpawnPlan {
+  const redirect = spawnRedirect(ctx, state, stats);
+  if (redirect !== undefined) return { kind: 'at', locationId: redirect };
   if (target.at !== undefined)
     return { kind: 'at', locationId: requireLocationInPlay(state, target.at).id };
   if (target.engagedWith !== undefined) return engagedSpawn(state, target.engagedWith);
@@ -144,6 +147,23 @@ function spawnPlan(
       investigatorId: drawer.id,
     });
   return { kind: 'at', locationId: drawer.locationId, engageId: drawer.id };
+}
+
+/**
+ * The revealed location in play that takes the enemy printed as `stats` "instead of at its normal
+ * location" (`CardStats.spawnsHere`, Your House): it wins over any target or instruction, as a
+ * forced replacement of the spawn. There it engages by prey like any enemy spawning away from its
+ * drawer.
+ */
+function spawnRedirect(
+  ctx: EngineContext,
+  state: GameState,
+  stats: CardStats,
+): InstanceId | undefined {
+  return locationsInPlay(ctx, state).find((location) => {
+    const filter = ctx.cards.get(location.code)?.spawnsHere;
+    return location.faceUp && filter !== undefined && matchesStats(stats, filter);
+  })?.id;
 }
 
 /**

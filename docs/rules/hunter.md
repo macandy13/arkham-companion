@@ -28,7 +28,7 @@
 - A card effect on "the nearest [[Cultist]] enemy" (Mysterious Chanting; Raising Suspicions, Aerial Pursuit) counts connections from the location of the investigator resolving it; an engaged enemy is at its investigator's location.
   Test: [`packages/engine/src/triggers.test.ts › doom on the nearest Cultist enemy, or a search for one › places 2 doom on the cultist in the cellar, not on the one in the attic or the nearer monster`](../../packages/engine/src/triggers.test.ts#L3016)
   Test: [`packages/engine/src/triggers.test.ts › doom on the nearest Cultist enemy, or a search for one › counts a cultist engaged with alice as at her location`](../../packages/engine/src/triggers.test.ts#L3030)
-  Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Mysterious Chanting › places 2 doom on the nearest Cultist, not on a Nightgaunt`](../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L586)
+  Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Mysterious Chanting › places 2 doom on the nearest Cultist, not on a Nightgaunt`](../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L605)
   - Over one-way connections that is the way from the investigator to the enemy, the opposite of how a hunter counts its way to an investigator (our reading of "can be reached in the fewest number of connections", [Nearest](https://arkhamdb.com/rules#Nearest)).
     Test: [`packages/engine/src/triggers.test.ts › doom on the nearest Cultist enemy, or a search for one › counts a one-way connection from alice: the cultist she can reach in 1 gets the doom`](../../packages/engine/src/triggers.test.ts#L3042)
   - An enemy with no path there still counts, as farther than every enemy with one (FAQ: "Even if it has no valid path to an investigator, an enemy can still qualify as the 'nearest' enemy", asked about Mysterious Chanting).
@@ -49,13 +49,13 @@
   Test: [`packages/scenarios/src/spreading_flames/cards.test.ts › Spreading Flames card abilities › Fire! › attaches to alice's own location, the nearest, when it has no Fire!`](../../packages/scenarios/src/spreading_flames/cards.test.ts#L810)
   Test: [`packages/engine/src/attachment_targets.test.ts › a treachery that attaches to the nearest location without a copy (Fire!) › asks alice, the lead, between the study and the cellar, each 1 away`](../../packages/engine/src/attachment_targets.test.ts#L155)
 - A card effect that moves an enemy "1 location towards" a location (They're Getting Out!) moves it one connection along a shortest path there, exhausted or not.
-  Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › moves an enemy in the attic one location towards the hall, into the cellar`](../../packages/engine/src/enemies.test.ts#L790)
-  Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › moves an exhausted enemy too`](../../packages/engine/src/enemies.test.ts#L806)
+  Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › moves an enemy in the attic one location towards the hall, into the cellar`](../../packages/engine/src/enemies.test.ts#L791)
+  Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › moves an exhausted enemy too`](../../packages/engine/src/enemies.test.ts#L807)
   - Equally short ways go to the lead investigator ([Choices](https://arkhamdb.com/rules#Choices_and_the_Grim_Rule)); an enemy with no path, or already there, stays.
-    Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › lets the lead investigator pick between two equally short ways`](../../packages/engine/src/enemies.test.ts#L831)
-    Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › leaves the enemy in the cellar when $name`](../../packages/engine/src/enemies.test.ts#L819)
+    Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › lets the lead investigator pick between two equally short ways`](../../packages/engine/src/enemies.test.ts#L832)
+    Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › leaves the enemy in the cellar when $name`](../../packages/engine/src/enemies.test.ts#L820)
   - Arriving ready at an investigator's location, it engages as any moving enemy does.
-    Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › engages alice when the enemy arrives at her location`](../../packages/engine/src/enemies.test.ts#L798)
+    Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › engages alice when the enemy arrives at her location`](../../packages/engine/src/enemies.test.ts#L799)
 - [Patrol](https://arkhamdb.com/rules#Patrol) works the same way but toward the target its text names (a location, a direction or a scenario card, 2026 Core rulebook p. 17).
   - It doesn't move if it's already there, and the lead investigator picks between equal targets.
   - Chapter One names a location; Chapter Two also names an enemy (Julia Stern: "nearest [[Civilian]] enemy") or a filtered location (Factory Worker: "nearest location with no [[Elite]] enemies").
