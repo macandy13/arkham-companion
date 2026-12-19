@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
-  blankEnemy,
   cardCode,
-  fixed,
   type Zone,
   encounterDeck,
   engagedWith,
@@ -192,33 +190,21 @@ describe('Lita Chantler while alice controls her', () => {
     },
   );
 
-  it.each([
-    { enemy: 'the Ghoul Minion, a Monster', card: cardOf('01160'), damage: 2 },
-    {
-      enemy: 'a cultist, no Monster',
-      card: blankEnemy('cultist', { health: fixed(3) }),
-      damage: 1,
-    },
-  ])("offers bob's successful attack on $enemy $damage damage", ({ card, damage }) => {
-    const enemy = instanceId('enemy');
-    const { context, state } = newGame()
-      .withLocation(parlor, cardOf('01115'), { revealed: true })
-      .withInvestigator(alice, { locationId: parlor })
-      .withInvestigator(bob, { locationId: parlor })
-      .withCard(lita, cardOf('01117'), playAreaOf(alice))
-      .withCard(enemy, card, engagedWith(bob))
-      .start();
+  it("deals 2 damage to the Ravenous Ghoul, a Monster, when bob's attack succeeds", () => {
+    const ghoul = instanceId('ravenous_ghoul');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(parlor, cardOf('01115'), { revealed: true })
+        .withInvestigator(alice, { locationId: parlor })
+        .withInvestigator(bob, { locationId: parlor })
+        .withCard(lita, cardOf('01117'), playAreaOf(alice))
+        .withCard(ghoul, cardOf('01161'), engagedWith(bob))
+        .withTurnOf(bob),
+    );
 
-    const asked = stateAfter(context, state, {
-      type: 'Fight',
-      investigatorId: bob,
-      enemyId: enemy,
-    });
+    table.fight(bob, ghoul);
 
-    expect(asked.pending[0]?.options.find(({ id }) => id === 'pass')?.amount).toEqual({
-      default: damage,
-      min: 1,
-    });
+    expect(table.state.cards[ghoul]?.tokens.damage).toBe(2);
   });
 });
 

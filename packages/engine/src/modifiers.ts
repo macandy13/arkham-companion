@@ -71,7 +71,7 @@ export const PRINTED_HAND_SIZE = 8;
 /**
  * The damage an investigator's successful attack deals: Lita Chantler's "When an investigator at
  * your location successfully attacks a [[Monster]] enemy: That investigator deals +1 damage" is
- * `{ value: 'attackDamage', of: 'investigatorsHere', against: { traits: [Monster] }, by: 1 }`.
+ * `{ value: 'attackDamage', of: 'investigatorsHere', against: { trait: Monster }, by: 1 }`.
  * `attackDamageBonus` adds it to the damage a fight offers on a pass, which the players can still
  * lower, so a reaction they decline costs them one tap.
  */
