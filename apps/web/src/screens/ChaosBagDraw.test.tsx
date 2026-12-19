@@ -63,6 +63,25 @@ describe('ChaosBag Draw view', () => {
     expect(table.board.chaosBag).toEqual(['-1', 'skull', 'elderSign']);
   });
 
+  it('ends the row of pulled tokens on the ? token', () => {
+    const table = PlayTable.start(game);
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(
+      <PlayingOn table={table}>
+        <ChaosBag board={table.board} />
+      </PlayingOn>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pull a token, 3 left in the bag' }));
+
+    const row = screen.getByRole('list', { name: 'Pulled tokens' }).parentElement;
+    expect(
+      within(row!)
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['1st: −1', 'Pull a token, 2 left in the bag']);
+  });
+
   it('offers no further pull once every token is out', () => {
     const table = PlayTable.start(game.withChaosBag(['skull']));
     render(
