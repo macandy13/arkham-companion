@@ -11,7 +11,7 @@
   - A defeat by a card ability gives trauma only if the ability says so.
   - If both happen at once, the player picks which.
   - A card ability that says an investigator "is killed" (Umôrdhoth's Hunger) defeats them now; the resolution then marks them killed, with no defeat trauma.
-    Test: [`packages/engine/src/triggers.test.ts › a card effect that kills investigators › defeats alice and bob, each defeat marked as a kill`](../../packages/engine/src/triggers.test.ts#L2406)
+    Test: [`packages/engine/src/triggers.test.ts › a card effect that kills investigators › defeats alice and bob, each defeat marked as a kill`](../../packages/engine/src/triggers.test.ts#L2422)
     Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › marks alice killed, with no trauma, after a card effect killed her`](../../packages/engine/src/campaign/resolution.test.ts#L582)
     - Umôrdhoth's Hunger kills each investigator whose hand is empty after its random discard; the game doesn't track hands, so it asks each investigator in turn whether theirs is empty.
       Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Umôrdhoth's Hunger › kills alice, whose hand is empty after her random discard, and leaves bob, who has cards left`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L182)

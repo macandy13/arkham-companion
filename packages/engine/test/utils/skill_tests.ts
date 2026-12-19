@@ -17,6 +17,8 @@ export interface AnsweredTest {
   readonly outcome: SkillTestOutcome;
   /** The tokens the app drew for the test (`ResolveDecision.revealed`). */
   readonly revealed: readonly ChaosToken[];
+  /** The same tokens as they resolve, when one is treated as another (`ResolveDecision.resolved`). */
+  readonly resolved?: readonly ChaosToken[];
 }
 
 /**
@@ -27,7 +29,7 @@ export interface AnsweredTest {
  */
 export function answerTest(
   table: GameBuilder,
-  { investigator, card, outcome, revealed }: AnsweredTest,
+  { investigator, card, outcome, revealed, resolved }: AnsweredTest,
 ): { state: GameState; events: Event[] } {
   const { context, state } = table.start();
   const asked = stateAfter(context, state, {
@@ -38,7 +40,13 @@ export function answerTest(
     onPass: [],
     onFail: [],
   });
-  let answered = runFrom(context, asked, [{ ...answer(`test:${card}`, outcome), revealed }]);
+  let answered = runFrom(context, asked, [
+    {
+      ...answer(`test:${card}`, outcome),
+      revealed,
+      ...(resolved === undefined ? {} : { resolved }),
+    },
+  ]);
   while (answered.state.pending.some(({ id }) => id === `wounds:${card}:${investigator}`)) {
     const taken = runFrom(context, answered.state, [takeWounds(card, investigator)]);
     answered = { state: taken.state, events: [...answered.events, ...taken.events] };

@@ -197,6 +197,31 @@ describe('symbol token effects in a skill test', () => {
     },
   );
 
+  it.each<{ name: string; revealed: ChaosToken[]; resolved: ChaosToken[]; horror: number }>([
+    {
+      name: 'takes 1 horror for an elder sign treated as a cultist',
+      revealed: ['elderSign'],
+      resolved: ['cultist'],
+      horror: 1,
+    },
+    {
+      name: 'takes no horror for a cultist treated as an elder sign',
+      revealed: ['cultist'],
+      resolved: ['elderSign'],
+      horror: 0,
+    },
+  ])('$name when alice fails', ({ revealed, resolved, horror }) => {
+    const after = afterAnsweredTest(aliceTested, {
+      investigator: alice,
+      card: dread,
+      outcome: 'fail',
+      revealed,
+      resolved,
+    });
+
+    expect(tokensOf(after, alice).horror).toBe(horror);
+  });
+
   it('does nothing for a test answered without the tokens drawn in the app', () => {
     expect(woundsAfter(aliceTested, 'fail', [])).toEqual({ damage: 0, horror: 0 });
   });

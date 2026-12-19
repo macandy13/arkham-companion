@@ -1,5 +1,6 @@
+import { withoutKey } from '@arkham/util';
 import { requireLocationInPlay } from './board';
-import { resolveValue, type EngineContext } from './cards';
+import { cardStats, resolveValue, type EngineContext } from './cards';
 import type {
   AdjustInvestigator,
   DrawCards,
@@ -38,6 +39,8 @@ import { withModifiedLimits } from './modifiers';
 import { investigatorMoveEvents } from './investigator_moves';
 import { enemyOf, isEnemyOnTable, locationOf } from './enemies';
 import { moveCardEvent } from './placement';
+import { hasActiveAbilities } from './doom';
+import { handleTestSkill } from './skill_tests';
 import { requireCard } from './lookup';
 import { replay } from './reducer';
 import { CommandRejected, requirePositiveAmount, requireTokenDelta } from './rejection';
@@ -56,18 +59,38 @@ import { withTokenDelta } from './tokens';
  * engagement (`avoidEngagement`). Rejected into a location a card forbids moving into
  * (`isRestricted`, the Parlor's barrier), whatever the move. An unrevealed destination's cost to
  * enter (`enterCostPayment`, Underground Cistern's clues as a group) is paid first, by any move.
+ * A location with a test to move out of it (`CardStats.leaveTest`, Twisting Paths) asks it
+ * first, after the action's cost and any attack of opportunity: a pass resumes the move
+ * (`leaveTested`), a fail cancels it, though the action stays spent.
  */
 export function handleMoveInvestigator(
   ctx: EngineContext,
   state: GameState,
   cmd: MoveInvestigator,
 ): Event[] {
-  return investigatorMoveEvents(ctx, state, cmd);
+  const from = activeInvestigator(state, cmd.investigatorId).locationId;
+  const location =
+    from === undefined || cmd.leaveTested ? undefined : requireCard(state.cards, from);
+  const leaveTest =
+    location === undefined || !hasActiveAbilities(state, location)
+      ? undefined
+      : cardStats(ctx.cards, location.code).leaveTest;
+  if (from === undefined || leaveTest === undefined) return investigatorMoveEvents(ctx, state, cmd);
+  // Checked now, so a move the rules refuse is refused before the test rather than after it.
+  investigatorMoveEvents(ctx, state, cmd);
+  return handleTestSkill(ctx, state, {
+    type: 'TestSkill',
+    investigatorId: cmd.investigatorId,
+    cardId: from,
+    test: { ...leaveTest },
+    onPass: [{ ...withoutKey(cmd, 'asAction'), leaveTested: true }],
+    onFail: [],
+  });
 }
 
 /**
  * `SwapPlaces`: the enemy is placed at the investigator's location first, unengaged and without
- * engaging yet, so the investigator's move (`handleMoveInvestigator`, ignoring connections) neither
+ * engaging yet, so the investigator's move (`investigatorMoveEvents`, ignoring connections) neither
  * takes it along nor finds it at the destination; then it engages whoever is still at its new
  * location (`engageEvents`). The investigator's half is a card effect's move: it pays an enter cost,
  * reveals the location and opens "after you enter". Rejected where a card keeps the enemy out of
@@ -85,7 +108,8 @@ export function handleSwapPlaces(ctx: EngineContext, state: GameState, cmd: Swap
   if (isClosedToEnemy(ctx, state, enemy, requireLocationInPlay(state, from)))
     throw new CommandRejected({ code: 'enemyCannotMove', cardId: enemy.id, to: from });
   const placed = moveCardEvent(enemy, { kind: 'atLocation', locationId: from });
-  const moved = handleMoveInvestigator(ctx, replay([placed], state), {
+  // A swap isn't a move for card effects (RR "Switch" and "Swap"), so no `leaveTest` asks.
+  const moved = investigatorMoveEvents(ctx, replay([placed], state), {
     type: 'MoveInvestigator',
     investigatorId: investigator.id,
     to,

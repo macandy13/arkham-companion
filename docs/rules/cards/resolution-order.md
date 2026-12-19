@@ -5,7 +5,7 @@ Each part of a card resolves in the order its text gives, and "when" abilities r
 The cards below need a stand-in for that order in the engine, or a ruling on what follows a test.
 
 - "When [this enemy] attacks: heal 1 damage from him" ("Wolf-Man" Drew) resolves after the attack in the engine, a stand-in for "when".
-  Test: [`packages/engine/src/triggers.test.ts › enemies that heal or ready themselves › heals 1 damage from an enemy after it attacks, as "Wolf-Man" Drew does`](../../../packages/engine/src/triggers.test.ts#L4254)
+  Test: [`packages/engine/src/triggers.test.ts › enemies that heal or ready themselves › heals 1 damage from an enemy after it attacks, as "Wolf-Man" Drew does`](../../../packages/engine/src/triggers.test.ts#L4270)
   - It only matters when a player card damages him during his attack (Guard Dog), which the players resolve by hand, healing him first.
   - A cancelled attack (Dodge) heals him neither in the rules nor in the engine: cancelling an attack stops the enemy's abilities on it too (FAQ on Yithian Observer: "neither attack nor forced effect triggers").
 - On Wings of Darkness's "Then, disengage with each non-[[Nightgaunt]] enemy engaged with you and move to a [[Central]] location" follows the test whether it passed or failed, and does nothing for a drawer the fail defeated ([Skill tests, "Results that defeat the tester"](../skill-tests.md#results-that-defeat-the-tester)).

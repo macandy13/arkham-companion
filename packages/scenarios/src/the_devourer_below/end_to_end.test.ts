@@ -19,8 +19,7 @@
  * What the engine leaves to the players is done by hand, as at the table:
  * agenda 1's reverse side (the Monster spawning at the Main Path with 1 doom),
  * act 2's reverse side (the enemy spawning at the Ritual Site),
- * Ancient Evils' doom, the cards Umôrdhoth's Wrath discards, Twisting Paths' test to
- * leave it (Daisy passes) and the 2 random cards "it is past midnight" discards from each
+ * Ancient Evils' doom, the cards Umôrdhoth's Wrath discards and the 2 random cards "it is past midnight" discards from each
  * opening hand. The engine counts off each action, Frozen in Fear's extra one too.
  */
 import { describe, expect, it } from 'vitest';
@@ -231,8 +230,8 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 9', () => {
 
     // Round 2 – the unrevealed Woods connect only to the Main Path. Roland walks
     // round to Unhallowed Ground, fails its willpower test (1 horror, 1 damage)
-    // and takes a clue; Daisy passes Twisting Paths' test to leave it (by
-    // hand), is slowed by Frozen in Fear, reaches the Tangled Thicket and fails
+    // and takes a clue; Daisy passes Twisting Paths' intellect test to leave
+    // it, is slowed by Frozen in Fear, reaches the Tangled Thicket and fails
     // to shake off her fear.
     expect(table.nextPhase()).toEqual({ round: 2, phase: 'investigation' });
     table.startTurn(roland);
@@ -244,6 +243,7 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 9', () => {
     table.endTurn(roland);
     table.startTurn(daisy);
     table.moveTo(daisy, mainPath);
+    table.answer(twistingPaths, 'pass');
     table.moveTo(daisy, tangledThicket);
     table.endTurn(daisy);
     table.answer(byName('Frozen in Fear'), 'fail');

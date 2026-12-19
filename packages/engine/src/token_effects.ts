@@ -24,7 +24,8 @@ import type { Decision, GameState, SkillTestOutcome } from './state';
  * they depend on the outcome, and the `afterFailedTest` ones once the test has ended (ST.8). Each
  * is the test's: the window names the tested card, the tester ("you") and their location ("your
  * location"). Nothing for an answer that is not to one investigator's test, or that lists no
- * revealed tokens.
+ * revealed tokens. A token treated as another resolves the other's effects
+ * (`ResolveDecision.resolved`).
  */
 export function tokenEffectCommands(
   ctx: EngineContext,
@@ -32,13 +33,15 @@ export function tokenEffectCommands(
   command: Command,
   timing: TokenEffect['timing'],
 ): ResolveEffect[] {
-  if (command.type !== 'ResolveDecision' || command.revealed === undefined) return [];
+  if (command.type !== 'ResolveDecision') return [];
+  const tokens = command.resolved ?? command.revealed;
+  if (tokens === undefined) return [];
   const decision = pendingDecision(state, command.decisionId);
   const outcome = answerOutcome(command);
   const opened = decision && testWindow(state, decision, outcome);
   if (opened === undefined) return [];
   const side = ctx.scenario?.reference[pickReferenceSide(state.meta.difficulty)];
-  return command.revealed.filter(isSymbolToken).flatMap((token) =>
+  return tokens.filter(isSymbolToken).flatMap((token) =>
     (side?.[token]?.effects ?? [])
       .filter((effect) => effect.timing === timing && applies(ctx, state, effect, outcome, opened))
       .flatMap((effect) =>
