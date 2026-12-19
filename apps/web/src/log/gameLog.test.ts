@@ -499,7 +499,7 @@ describe('gameLog', () => {
 
     expect(lastStepOf(t, table)).toEqual([
       'Roland Banks draws Flesh-Eater',
-      'Flesh-Eater cannot spawn at Attic, which is not in play',
+      'Flesh-Eater attempts to spawn at Attic, which is not in play',
     ]);
   });
 

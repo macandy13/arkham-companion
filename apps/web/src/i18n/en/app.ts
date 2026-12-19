@@ -148,7 +148,7 @@ export const appTexts = {
     actAdvanced: 'The act {{card}} advances',
     drawn: '{{investigator}} draws {{card}}',
     surge: '{{card}} gains surge',
-    spawnBlocked: '{{enemy}} cannot spawn at {{location}}, which is not in play',
+    spawnBlocked: '{{enemy}} attempts to spawn at {{location}}, which is not in play',
     pickedAtRandom: '{{name}} picked at random',
     counterAdded: 'Counter {{name}} added at {{to}}',
     counterRemoved: 'Counter {{name}} removed',
