@@ -117,13 +117,15 @@ export function NextScenarioDialog({
     setPicking(undefined);
   }
 
+  // The pick turns the page only once the catalog has the candidates (its button waits for it).
+  const replacing = picking !== undefined && catalog.status === 'ready';
   return (
     <ModalDialog
-      id={picking ? 'replacement-picker' : 'next-scenario'}
-      aria-labelledby={picking ? 'replacement-picker-title' : 'next-scenario-title'}
-      onCancel={picking ? () => setPicking(undefined) : onCancel}
+      id={replacing ? 'replacement-picker' : 'next-scenario'}
+      aria-labelledby={replacing ? 'replacement-picker-title' : 'next-scenario-title'}
+      onCancel={replacing ? () => setPicking(undefined) : onCancel}
     >
-      {picking && catalog.status === 'ready' ? (
+      {replacing ? (
         <ReplacementPicker
           name={picking.name}
           catalog={{ ...catalog.catalog, investigators: candidatesFor(picking) }}
