@@ -399,6 +399,11 @@ export interface MoveInvestigator extends ActionCommand {
    * pawn dragged on the map catches the screen up with a move made there.
    */
   paidAtTable?: true;
+  /**
+   * The investigator passed the test of the location they move out of (`CardStats.leaveTest`):
+   * the move that test's pass resumes, which asks no second time.
+   */
+  leaveTested?: true;
 }
 
 /**
