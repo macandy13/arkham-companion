@@ -25,6 +25,7 @@ import {
   noticeKindOf,
   PHASE_OF_STEP,
   showsNotice,
+  shownName,
   type StoryValue,
 } from '@arkham/engine';
 import { assertNever, runsBy } from '@arkham/util';
@@ -250,13 +251,14 @@ function actorOf(names: Names, event: Event): string | undefined {
     : undefined;
 }
 
-/** The printed names of the cards and investigators of `state`. */
+/** The names of the cards (as the table sees them now, `shownName`) and investigators of `state`. */
 function namesIn(ctx: EngineContext, state: GameState): Names {
   return {
     card: (id) => {
-      const code = state.cards[id]?.code;
+      const card = state.cards[id];
+      const stats = card && ctx.cards.get(card.code);
       // A card the state doesn't know (a log from other data) has no name; its id is all there is.
-      return (code && ctx.cards.get(code)?.name) ?? id;
+      return card && stats ? shownName(stats, card) : id;
     },
     printed: (code) => ctx.cards.get(code)?.name ?? code,
     investigator: (id) => state.investigators.find((inv) => inv.id === id)?.name ?? id,
@@ -349,6 +351,11 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
       });
     case 'SurgeGained':
       return t('log.surge', { card: names.card(event.cardId) });
+    case 'EnemySpawnBlocked':
+      return t('log.spawnBlocked', {
+        enemy: names.card(event.enemyId),
+        location: names.card(event.locationId),
+      });
     case 'CardBlanked':
       return t('log.blanked', { card: names.card(event.cardId) });
     case 'ReminderAdded': {
@@ -537,6 +544,8 @@ function playerCardLine(t: TFunction, names: Names, command: PlayerCardCommand):
       return t('log.playerCards.healAsset', { investigator });
     case 'ReadCodexEntry':
       return t('log.playerCards.codex', { investigator, entry: command.entry });
+    case 'TakeRandomBasicWeakness':
+      return t('log.playerCards.randomWeakness', { investigator, trait: command.trait });
     default:
       return assertNever(command);
   }

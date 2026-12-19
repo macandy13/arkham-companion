@@ -1,5 +1,5 @@
 import { resolveAmount, type ScaledValue, type TokenAmount } from '../cards';
-import type { Command, TestSkill, ForEachPoint, ByMargin, MarginTier } from '../commands';
+import type { ByMargin, Command, ForEachPoint, MarginTier, TestSkill } from '../commands';
 import type { CardCode, InstanceId, InvestigatorId } from '../ids';
 import type { UsageLimit } from '../usage_limits';
 import type { EnemyFilter } from '../enemies';
@@ -167,6 +167,15 @@ export type WindowEvent =
    */
   | { on: 'defeated' }
   /**
+   * "When an enemy attempts to spawn at a location that is not in play" (the Study of Return to
+   * the Gathering): opened by `EnemySpawnBlocked` for every card in play, about the set-aside
+   * location (`filter` matches it, `windowLocation` names it), with the enemy as `thatCard` and
+   * naming the drawer, if any. It resolves once the enemy is discarded, a stand-in for "when"
+   * that changes nothing while the effect spawns the enemy anyway: `SpawnEnemy` takes it from the
+   * discard pile.
+   */
+  | { on: 'spawnBlocked' }
+  /**
    * An investigator was eliminated (`InvestigatorDefeated` or `InvestigatorResigned`), naming
    * them: the current agenda and act hear it for an objective the investigators still in the
    * scenario may now meet ("If each undefeated investigator is at Miskatonic Quad, advance",
@@ -204,6 +213,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
       return 'yours';
     case 'phaseEnds':
     case 'roundEnds':
+    case 'spawnBlocked':
       return 'inPlay';
     case 'addedToVictoryDisplay':
     case 'eliminated':
@@ -245,6 +255,12 @@ export type RelativeCard =
   | { ref: 'selfLocation' }
   /** The card this repetition of a `forEach` ability is for (`thatCard()`); none outside one. */
   | { ref: 'thatCard' }
+  /**
+   * The card the card with the ability is attached to (`host()`), read as each effect resolves, so
+   * an effect after an attach names the new host: "attach to the farthest [[Cultist]] enemy and
+   * place 1 doom on that enemy" (Mask of Umôrdhoth). None while it is attached to nothing.
+   */
+  | { ref: 'host' }
   /**
    * The one copy of `code` in the game, in whatever zone: for a scenario's
    * unique cards ("the Parlor", "the Ghoul Priest"); none while the game holds
@@ -324,6 +340,15 @@ export type EachInvestigatorRef = {
   bearerOf?: RelativeCard;
   /** Only those holding a number of `token`s in range ("each investigator with 2 or more clues"). */
   holding?: { token: TokenKind } & StatRange;
+  /** Only the one the enemy it names is engaged with ("while engaged with an investigator …"). */
+  engagedWith?: RelativeCard;
+  /**
+   * Only those whose `stat` (`investigatorMeasure`) is in range ("an investigator with remaining
+   * sanity 4 or fewer", Screeching Byakhee).
+   */
+  measuring?: { stat: InvestigatorMeasure } & StatRange;
+  /** Only the one in whose play area the card it names is ("while you control Lita Chantler"). */
+  controlling?: RelativeCard;
 };
 
 /**
@@ -448,6 +473,7 @@ export type AbilityCommand =
           | 'DiscardAsset'
           | 'HealAsset'
           | 'ReadCodexEntry'
+          | 'TakeRandomBasicWeakness'
           | 'TakeDamageAndHorror'
           | 'CheckDoomThreshold'
           | 'MoveTokens'
@@ -476,6 +502,7 @@ export type AbilityCommand =
           | 'BecomeActAndAgenda'
           | 'ShuffleEncounterDiscard'
           | 'ShuffleEncounterDeck'
+          | 'DiscardEncounterCardsUntil'
           | 'DrawCard'
           | 'DefeatInvestigator'
           | 'Resign'
@@ -483,6 +510,7 @@ export type AbilityCommand =
       }
     >
   | AbilityTest
+  | AbilityDrawTogether
   | AbilityForEachPoint
   | AbilityByMargin
   | AbilityChoice
@@ -538,6 +566,17 @@ export interface AskedCount {
  * starts from.
  */
 export const cardsInYourHand: AskedCount = { ask: 'cardsInHand', range: { default: 5, min: 0 } };
+
+/**
+ * `DrawEncounterCards` as card data writes it (`drawTopEncounterCards`): a count from the top of
+ * the deck, and its "Then" effects ability commands too.
+ */
+type AbilityDrawTogether = {
+  type: 'DrawEncounterCards';
+  investigatorId: InvestigatorId;
+  count: number;
+  then?: readonly AbilityCommand[];
+};
 
 /** `ForEachPoint` as card data writes it (`forEachPoint`), its commands ability commands too. */
 export type AbilityForEachPoint = Omit<ForEachPoint, 'commands'> & {

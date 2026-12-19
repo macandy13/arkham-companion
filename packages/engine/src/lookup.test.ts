@@ -99,6 +99,29 @@ describe('card queries', () => {
     expect(cardsNamed(ctx, state, text).map((card) => card.id)).toEqual(expected);
   });
 
+  describe('with a hallway whose unrevealed side is "Hole in the Wall"', () => {
+    const hallwayCard = blankLocation('hallway', {
+      name: 'Hallway',
+      unrevealedName: 'Hole in the Wall',
+    });
+    const unrevealedHallway = instanceId('unrevealed_hallway');
+    const setAsideHallway = instanceId('set_aside_hallway');
+    const { context, state: hallways } = newGame()
+      .withLocation(unrevealedHallway, hallwayCard)
+      .withCard(setAsideHallway, hallwayCard, { kind: 'setAside' })
+      .start();
+
+    it.each([
+      { text: 'Hole in the Wall', expected: [unrevealedHallway, setAsideHallway] },
+      { text: 'Hallway', expected: [setAsideHallway] },
+    ])(
+      'finds $expected by "$text": the one in play by its unrevealed side only, the set-aside one by either',
+      ({ text, expected }) => {
+        expect(cardsNamed(context, hallways, text).map((card) => card.id)).toEqual(expected);
+      },
+    );
+  });
+
   it('narrows a name search to one card type', () => {
     const ids = cardsNamed(ctx, state, 'Attic', { typeCode: 'enemy' }).map((card) => card.id);
 

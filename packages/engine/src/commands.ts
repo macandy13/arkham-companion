@@ -64,6 +64,7 @@ export type Command = AskedByCard &
     | DiscardAsset
     | HealAsset
     | ReadCodexEntry
+    | TakeRandomBasicWeakness
     | PlayCard
     | SpendCluesAsGroup
     | TakeDamageAndHorror
@@ -81,9 +82,11 @@ export type Command = AskedByCard &
     | EndScenario
     | ShuffleEncounterDiscard
     | ShuffleEncounterDeck
+    | DiscardEncounterCardsUntil
     | EngageReadyEnemies
     | SpawnEnemy
     | DrawCard
+    | DrawEncounterCards
     | EngageEnemy
     | DisengageEnemy
     | GainSurge
@@ -554,6 +557,17 @@ export interface HealAsset {
 }
 
 /**
+ * "Search the collection for a random basic [[Madness]] weakness and add it to your hand" (The
+ * Ritual Begins): the investigator takes a random basic weakness with `trait` from the players'
+ * collection into hand. The collection is the players', so it is left to them like `DrawCards`.
+ */
+export interface TakeRandomBasicWeakness {
+  type: 'TakeRandomBasicWeakness';
+  investigatorId: InvestigatorId;
+  trait: Trait;
+}
+
+/**
  * "([codex] N)" (the Smoke and Mirrors suspects): the investigator reads entry `entry` of the
  * scenario's codex in the campaign guide. The guide's text is not in the app, so it is left to the
  * players like `DrawCards`.
@@ -565,11 +579,20 @@ export interface ReadCodexEntry {
 }
 
 /**
- * The commands the engine defers to the players (`CommandDeferred`): those on player cards, and
- * reading a codex entry in the campaign guide.
+ * The commands the engine defers to the players (`CommandDeferred`): those on player cards, reading
+ * a codex entry in the campaign guide and taking a random basic weakness from the collection.
  */
 export type PlayerCardCommand = AskedByCard &
-  (DrawCards | SearchDeck | PlayCard | DiscardFromHand | DiscardAsset | HealAsset | ReadCodexEntry);
+  (
+    | DrawCards
+    | SearchDeck
+    | PlayCard
+    | DiscardFromHand
+    | DiscardAsset
+    | HealAsset
+    | ReadCodexEntry
+    | TakeRandomBasicWeakness
+  );
 
 /**
  * Whether the players took `command` as an action at the table (the draw or play action), rather
@@ -585,6 +608,7 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
     case 'DiscardAsset':
     case 'HealAsset':
     case 'ReadCodexEntry':
+    case 'TakeRandomBasicWeakness':
       return false;
   }
 }
@@ -870,10 +894,31 @@ export interface EndScenario {
  * Shuffles the encounter discard pile into the encounter deck (a reverse
  * side such as Rise of the Ghouls, or a card effect). Produces `CardMoved` per
  * discarded card, then `DeckShuffled`; nothing at all when the discard is
- * empty, because the rules do not shuffle the deck then.
+ * empty, because the rules do not shuffle the deck then. With `ifDeckEmpty`, only when the deck
+ * is empty: the refill the rules hold back until an effect that emptied the deck is over (the FAQ
+ * on Smite the Wicked), as the last step of that effect (Into the Darkness).
  */
 export interface ShuffleEncounterDiscard {
   type: 'ShuffleEncounterDiscard';
+  ifDeckEmpty?: true;
+}
+
+/**
+ * Discards cards from the top of the encounter deck, one at a time, until `count` cards that fit
+ * `match` have been discarded ("Discard cards from the top of the encounter deck until 1 enemy is
+ * discarded", Into the Darkness). The last card discarded ends on top of the discard, so the
+ * matches are the topmost ones there for the effect that follows ("Spawn each discarded enemy").
+ * Every such card shuffles the discard into the deck first, so the deck holds every match there
+ * is. With fewer than `count`, the whole deck is discarded and stays empty: the FAQ on Smite the
+ * Wicked, another "discard until", has the discard reshuffled only once the effect is over, which
+ * its last step does (`refillEncounterDeck`). With none it discards nothing,
+ * as discarding on and shuffling back would end where it started (the ruling of `DrawPick`'s
+ * `discardSkipped`). Produces a `CardMoved` per card.
+ */
+export interface DiscardEncounterCardsUntil {
+  type: 'DiscardEncounterCardsUntil';
+  match: CardFilter;
+  count: number;
 }
 
 /**
@@ -918,6 +963,42 @@ export interface DrawCard {
   /** A card other than the top card of the (first) zone; see `DrawPick`. */
   pick?: DrawPick;
 }
+
+/**
+ * "Draw the top 3 cards of the encounter deck" (Alma Hill). Rules Reference, "Drawing Cards": the
+ * cards one ability draws are drawn simultaneously, so the top `count` cards leave the deck
+ * together for the `drawn` zone, out of reach of a surge or an effect on the deck, and the drawer
+ * resolves them one at a time in the order they choose: a `chooseCard` decision (`drawOrder`)
+ * whose options draw the chosen card from there (`DrawCard` with a `card` pick) and then ask again
+ * about the rest (`cards`). A deck with fewer cards is reset and the draw completed from the new
+ * deck. A drawer defeated meanwhile draws no more: the cards still waiting go back on top of the
+ * encounter deck. Produces `CardMoved` and `DecisionRequested`, or the one draw's events.
+ */
+export type DrawEncounterCards = {
+  type: 'DrawEncounterCards';
+  investigatorId: InvestigatorId;
+  /**
+   * "…. Then, add Alma Hill to the victory display": what follows the draw, resolved once every
+   * drawn card has, and only while the drawer is still in the scenario (Rules Reference, "Then":
+   * the text before "then" must resolve in full). The engine defers them (`ResolveEffect`) as the
+   * ability resolves, and queues them as a `thenAfterDraw` step after the last card.
+   */
+  then?: readonly ResolveEffect[];
+} & (
+  | {
+      /** How many cards it draws from the top of the encounter deck. */
+      count: number;
+      cards?: never;
+    }
+  | {
+      /**
+       * The cards drawn together still waiting in the `drawn` zone, in deck order. Only the
+       * `drawOrder` options issue this form; ids outside the `drawn` zone are ignored.
+       */
+      cards: readonly InstanceId[];
+      count?: never;
+    }
+);
 
 /**
  * Which card a `DrawCard` draws instead of the top one:

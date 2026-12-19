@@ -22,6 +22,7 @@ import {
   type Phase,
   setAside,
   skillTest,
+  trait,
   whenRevealed,
 } from '@arkham/engine';
 import type { TFunction } from 'i18next';
@@ -240,6 +241,15 @@ describe('gameLog', () => {
       step: (table: PlayTable) =>
         table.play({ type: 'ReadCodexEntry', investigatorId: roland, entry: codexEntry(6) }),
       line: 'Roland Banks reads codex entry 6',
+    },
+    {
+      step: (table: PlayTable) =>
+        table.play({
+          type: 'TakeRandomBasicWeakness',
+          investigatorId: roland,
+          trait: trait('Madness'),
+        }),
+      line: 'Roland Banks takes a random basic Madness weakness into their hand',
     },
     {
       step: (table: PlayTable) =>
@@ -480,6 +490,26 @@ describe('gameLog', () => {
     expect(logOf(t, table).slice(-2).map(textOf)).toEqual([
       ['Roland Banks draws Ghoul', 'Ghoul spawns at Hallway'],
       ['Ghoul moves to Study', 'Ghoul engages Roland Banks'],
+    ]);
+  });
+
+  it('tells that an enemy cannot spawn at a set-aside location, before it is discarded', () => {
+    const table = PlayTable.start(
+      rolandsTurn
+        .withCard(instanceId('attic'), blankLocation('Attic'), setAside)
+        .withCard(
+          instanceId('flesh_eater'),
+          blankEnemy('Flesh-Eater', { keywords: [{ name: 'spawn', detail: 'Attic' }] }),
+          { kind: 'encounterDeck' },
+        )
+        .withCard(instanceId('next_card'), blankTreachery('Next card'), { kind: 'encounterDeck' }),
+    );
+
+    table.drawEncounterCard(byName('Roland Banks'));
+
+    expect(lastStepOf(t, table)).toEqual([
+      'Roland Banks draws Flesh-Eater',
+      'Flesh-Eater attempts to spawn at Attic, which is not in play',
     ]);
   });
 

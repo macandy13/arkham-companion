@@ -123,7 +123,8 @@ export function whenEntersPlay(...effects: AbilityEffect[]): Ability {
 /**
  * "… for each act remaining in the act deck": `effects` once for each card `of` names, counted as
  * the ability resolves (`AbilityRepeat`), written
- * `forEachCard(eachInZone({ kind: 'actDeck' }), placeResourcesOnSelf(1))`.
+ * `forEachCard(eachInZone({ kind: 'actDeck' }), placeResourcesOnSelf(1))`; each repetition names
+ * its card as `thatCard()` ("spawn each discarded enemy at the Ritual Site").
  */
 export function forEachCard(of: RepeatedRef, ...effects: AbilityEffect[]): AbilityEffect {
   return { type: 'Repeat', repeatCount: { kind: 'count', of }, commands: effects };
@@ -783,6 +784,17 @@ export function searchDeck(
 }
 
 /**
+ * "Search the collection for a random basic [[Madness]] weakness and add it to your hand": the
+ * investigator the window names takes one (`TakeRandomBasicWeakness`), left to the players.
+ */
+export function takeRandomBasicWeakness(
+  trait: Trait,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'TakeRandomBasicWeakness', investigatorId: who, trait };
+}
+
+/**
  * "([codex] N)": the investigator the window names reads entry `entry` of the scenario's codex in
  * the campaign guide (`ReadCodexEntry`), left to the players.
  */
@@ -1056,7 +1068,10 @@ export function loseResources(
  * holding: { token: 'clue', min: 2 } }))` (Masked Horrors).
  */
 export function eachInvestigator(
-  filter: Pick<EachInvestigatorRef, 'at' | 'notAt' | 'holding'> = {},
+  filter: Pick<
+    EachInvestigatorRef,
+    'at' | 'notAt' | 'holding' | 'engagedWith' | 'measuring' | 'controlling'
+  > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };
 }
@@ -1216,6 +1231,29 @@ export function placeDoomOn(card: InstanceId | RelativeCard, amount: number): To
  */
 export function nearestEnemy(filter: EnemyFilter = {}): PickedCard {
   return { ref: 'pick', among: eachEnemy(filter), best: NEAREST, chooser: 'lead' };
+}
+
+/**
+ * "The farthest [[Cultist]] enemy" (`Selector`): the enemies `filter` matches with the most
+ * connections from the location of the investigator the window names, one with no path there
+ * farthest of all; the lead investigator picks between equally far ones (Mask of Umôrdhoth).
+ */
+export function farthestEnemy(filter: EnemyFilter = {}): PickedCard {
+  return {
+    ref: 'pick',
+    among: eachEnemy(filter),
+    best: { measure: { kind: 'distance' }, extreme: 'most' },
+    chooser: 'lead',
+  };
+}
+
+/**
+ * "That enemy" a card was just attached to, or "attached enemy" (`host`): the card the card with
+ * the ability is attached to as the effect resolves. `attachTo(farthestEnemy(cultist)),
+ * placeDoomOn(host(), 1)` (Mask of Umôrdhoth).
+ */
+export function host(): RelativeCard {
+  return { ref: 'host' };
 }
 
 /**
@@ -1557,6 +1595,23 @@ export function shuffleEncounterDiscard(): AbilityEffect {
 }
 
 /**
+ * The refill an effect that emptied the encounter deck owes once it is over (FAQ on Smite the
+ * Wicked): its last step, which shuffles the discard back only if the deck is empty.
+ */
+export function refillEncounterDeck(): AbilityEffect {
+  return { type: 'ShuffleEncounterDiscard', ifDeckEmpty: true };
+}
+
+/**
+ * "Discard cards from the top of the encounter deck until 1 enemy is discarded": discards until
+ * `count` cards that fit `match` are discarded (`DiscardEncounterCardsUntil`); the matches are then
+ * the topmost ones of that kind in the discard, for `forEachCard(eachInZone(encounterDiscard, …))`.
+ */
+export function discardEncounterCardsUntil(match: CardFilter, count = 1): AbilityEffect {
+  return { type: 'DiscardEncounterCardsUntil', match, count };
+}
+
+/**
  * "Discard cards from the top of the encounter deck until a card that fits
  * `match` is discarded; the lead investigator draws it" (Rise of the Ghouls:
  * a Ghoul enemy). Nothing happens when no card in the deck fits, which is
@@ -1738,6 +1793,27 @@ export function searchAndDrawCopies(
     investigatorId: who,
     from: [encounterDeck, encounterDiscard],
     pick: { card: eachInZone([encounterDeck, encounterDiscard], { code, first: copies }) },
+  };
+}
+
+/**
+ * "Draw the top 3 cards of the encounter deck" (`DrawEncounterCards`): drawn together, then
+ * resolved one at a time in the order the drawer picks. `then` is what follows ("Then, add Alma
+ * Hill to the victory display"), resolved only after every drawn card and only while the drawer
+ * is still in the scenario; `who` draws, the investigator the window names by default.
+ */
+export function drawTopEncounterCards(
+  count: number,
+  {
+    then,
+    who = { ref: 'windowInvestigator' },
+  }: { then?: readonly AbilityEffect[]; who?: RelativeInvestigator } = {},
+): AbilityEffect {
+  return {
+    type: 'DrawEncounterCards',
+    investigatorId: who,
+    count,
+    ...(then !== undefined && { then }),
   };
 }
 

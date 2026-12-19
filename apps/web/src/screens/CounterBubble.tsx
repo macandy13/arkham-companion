@@ -34,12 +34,23 @@ export interface BubblePlace {
 }
 
 /**
+ * A way to take away what the bubble counts (a scenario's counter, MI.14b), under its counts:
+ * a delete icon pill named for what it removes (`label`).
+ */
+export interface BubbleRemove {
+  label: string;
+  disabled: boolean;
+  onRemove: () => void;
+}
+
+/**
  * The − / + bubble of the counts on a card (M6.9, M6.10): opened by a double tap on the counter
  * or the card (`anchor`), it stands on paper over it, pointing at it, titled with what it changes
  * (`title`, such as "Roland Banks · Health" or "Study"), over each count (`counts`) between a −
  * and a + the size of a touch target; a count is named over its buttons where there are several
  * (a location's clues and doom). Under them, a row of tokens to place (`place`) starts a count of
- * a kind the card holds none of. Each tap is one step. It is a `PaperBubble`, which places it and
+ * a kind the card holds none of, or a Remove for a count the players added themselves (`remove`).
+ * Each tap is one step. It is a `PaperBubble`, which places it and
  * closes it (`onClose`) on a press away, Escape, a scroll or a resize.
  */
 export function CounterBubble({
@@ -47,12 +58,14 @@ export function CounterBubble({
   title,
   counts,
   place = [],
+  remove,
   onClose,
 }: {
   anchor: Element;
   title: string;
   counts: readonly BubbleCount[];
   place?: readonly BubblePlace[];
+  remove?: BubbleRemove;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -93,6 +106,20 @@ export function CounterBubble({
               <GameToken kind={token.kind} />
             </button>
           ))}
+        </footer>
+      )}
+      {remove && (
+        <footer>
+          <button
+            type="button"
+            data-icon="delete"
+            data-part="remove"
+            aria-label={remove.label}
+            disabled={remove.disabled}
+            onClick={remove.onRemove}
+          >
+            {t('header.removeCaption')}
+          </button>
         </footer>
       )}
     </PaperBubble>

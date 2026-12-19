@@ -18,6 +18,7 @@ import { BookFace } from './BookFace';
 import { DetailsDialog, useDecisionHost } from './DetailsDialog';
 import type { HeaderCardKind } from './useDetailView';
 import { useDoubleTap } from './useDoubleTap';
+import { CardStats } from './CardStats';
 
 /**
  * One place of the header: the playmat's `label` over the card or cards (`children`) that lie
@@ -186,16 +187,18 @@ export function BookDetails({
       onClose={onClose}
     >
       {value && (
-        <dl>
-          <div>
-            <dt>{value.name}</dt>
-            <dd>
-              {value.threshold === undefined
-                ? value.count
-                : t('header.countOf', { count: value.count, threshold: value.threshold })}
-            </dd>
-          </div>
-        </dl>
+        <CardStats
+          stats={[
+            {
+              symbol: kind === 'agenda' ? 'doom' : 'clues',
+              label: value.name,
+              value:
+                value.threshold === undefined
+                  ? value.count
+                  : t('header.countOf', { count: value.count, threshold: value.threshold }),
+            },
+          ]}
+        />
       )}
       {(offered.length > 0 || advances) && (
         <footer>

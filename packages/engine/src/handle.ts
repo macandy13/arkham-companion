@@ -1,5 +1,5 @@
 import { actionPayment } from './action_costs';
-import { findInvestigator } from './investigators';
+import { findInvestigator, isActiveInvestigator } from './investigators';
 import { effectOrigin, missingCopies, resolveEffect } from './abilities';
 import type { EngineContext } from './cards';
 import { commandSpec, type CommandSpec, type Continuation, type Step } from './command_specs';
@@ -344,6 +344,14 @@ function resolveQueuedStep(
       };
       return [...placed, ...withOrigin(withinSurgeLimit([surge], budget), step.origin)];
     }
+    case 'thenAfterDraw':
+      if (!isActiveInvestigator(state, step.investigatorId)) return [];
+      return step.then.map(({ effect, opened }) => ({
+        kind: 'ability',
+        effect,
+        opened,
+        origin: effectOrigin(effect),
+      }));
     case 'surge':
       return resolveSurge(resolution, step.draw);
     case 'newLeadInvestigator':

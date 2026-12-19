@@ -464,17 +464,30 @@ export function quantityFrom(
   quantity: Quantity,
   source: CardInstance,
 ): number {
+  return sum(quantities(ctx, state, quantity, constantWindow(source)));
+}
+
+/**
+ * Whether `condition` holds for the constant ability of `source` (a modifier's `while`), read as
+ * `quantityFrom` reads its quantity.
+ */
+export function constantConditionHolds(
+  ctx: EngineContext,
+  state: GameState,
+  condition: AbilityCondition,
+  source: CardInstance,
+): boolean {
+  return conditionHolds(ctx, state, condition, constantWindow(source));
+}
+
+/** The window a constant ability of `source` reads its references in: its card and holder. */
+function constantWindow(source: CardInstance): WindowView {
   // An engaged enemy is in its investigator's threat area too (RR "Threat Area"), as `binds` reads it.
   const holder =
     source.zone.kind === 'threatArea' || source.zone.kind === 'engaged'
       ? source.zone.investigatorId
       : undefined;
-  return sum(
-    quantities(ctx, state, quantity, {
-      cardId: source.id,
-      ...(holder === undefined ? {} : { investigatorId: holder }),
-    }),
-  );
+  return { cardId: source.id, ...(holder === undefined ? {} : { investigatorId: holder }) };
 }
 
 /** The investigators or cards `ref` names: each one of an `each…` reference, else the one it stands for, if any. */
@@ -509,8 +522,8 @@ export function resolveEffect(
   opened: OpenedWindow,
 ): Command[] {
   if (effect.type === 'Repeat')
-    return range(tokenX(ctx, state, effect.repeatCount, opened)).flatMap(() =>
-      effect.commands.flatMap((inner) => resolveEffect(ctx, state, inner, opened)),
+    return repeatsOf(ctx, state, effect.repeatCount, opened).flatMap((each) =>
+      effect.commands.flatMap((inner) => resolveEffect(ctx, state, inner, each)),
     );
   const offered = withOfferedOptions(ctx, state, effect, opened);
   if (Array.isArray(offered))
@@ -545,6 +558,25 @@ export function resolveEffect(
   if (first === undefined) return [];
   if (others.length === 0) return commandsFor(first);
   return [pickDecision(ctx, state, opened.cardId, offered, picked, you, candidates, commandsFor)];
+}
+
+/**
+ * The windows a `Repeat` resolves its commands in, one per repetition: for a count of cards, each
+ * card as `thatCard` ("spawn each discarded enemy at the Ritual Site"), else `opened` as often as
+ * `repeatCount` says.
+ */
+function repeatsOf(
+  ctx: EngineContext,
+  state: GameState,
+  repeatCount: TokenX,
+  opened: OpenedWindow,
+): OpenedWindow[] {
+  if (repeatCount.kind !== 'count' || repeatCount.of.ref === 'eachInvestigator')
+    return range(tokenX(ctx, state, repeatCount, opened)).map(() => opened);
+  return eachId(ctx, state, repeatCount.of, windowRefs(ctx, state, opened)).map((id) => ({
+    ...opened,
+    thatCardId: id as InstanceId,
+  }));
 }
 
 /**
@@ -660,6 +692,9 @@ function withDeferredOutcomes(effect: AbilityEffect, opened: OpenedWindow): unkn
     }));
     return { ...effect, decision: { ...effect.decision, options } };
   }
+  // "Then, …" after drawing several cards resolves only after all of them, against the state then.
+  if (effect.type === 'DrawEncounterCards' && effect.then !== undefined)
+    return { ...effect, then: defer(effect.then) };
   if (effect.type !== 'TestSkill') return effect;
   return {
     ...effect,
@@ -828,6 +863,8 @@ interface ResolvedRefs {
   selfLocation: InstanceId | undefined;
   /** The card of this repetition of a `forEach` ability (`thatCard`). */
   thatCard: InstanceId | undefined;
+  /** The card the card with the ability is attached to (`host`). */
+  host: InstanceId | undefined;
   onlyCopy: (code: CardCode) => InstanceId | undefined;
   /**
    * The set-aside copy of `code` this repetition takes (`setAsideCopy`), the first one when the
@@ -889,6 +926,20 @@ function eachId(
           ? undefined
           : state.cards[resolveRefs(each.bearerOf, refs) as InstanceId]?.owner;
       if (each.bearerOf !== undefined && bearer === undefined) return [];
+      const engager =
+        each.engagedWith === undefined
+          ? undefined
+          : state.cards[resolveRefs(each.engagedWith, refs) as InstanceId];
+      if (each.engagedWith !== undefined && engager?.zone.kind !== 'engaged') return [];
+      const engagedId = engager?.zone.kind === 'engaged' ? engager.zone.investigatorId : undefined;
+      const controlled =
+        each.controlling === undefined
+          ? undefined
+          : state.cards[resolveRefs(each.controlling, refs) as InstanceId];
+      if (each.controlling !== undefined && controlled?.zone.kind !== 'playArea') return [];
+      const controllerId =
+        controlled?.zone.kind === 'playArea' ? controlled.zone.investigatorId : undefined;
+      const { measuring } = each;
       return playerOrder(state)
         .filter(
           (inv) =>
@@ -899,7 +950,15 @@ function eachId(
             (each.atLocationWith === undefined ||
               isAtLocationWith(ctx, state, inv, each.atLocationWith)) &&
             (each.holding === undefined ||
-              inRange(heldTokens(inv, each.holding.token), each.holding, state.meta.playerCount)),
+              inRange(heldTokens(inv, each.holding.token), each.holding, state.meta.playerCount)) &&
+            (engagedId === undefined || inv.id === engagedId) &&
+            (controllerId === undefined || inv.id === controllerId) &&
+            (measuring === undefined ||
+              inRange(
+                investigatorMeasure(ctx, state, inv, measuring.stat),
+                measuring,
+                state.meta.playerCount,
+              )),
         )
         .map((inv) => inv.id);
     }
@@ -1029,6 +1088,7 @@ function windowRefs(
       windowLocation: undefined,
       selfLocation: undefined,
       thatCard: undefined,
+      host: undefined,
       onlyCopy: (code) => theOnlyCopy(state, code),
       setAsideCopy: (code) => setAsideCopyOf(state, code, 0),
     };
@@ -1052,9 +1112,16 @@ function windowRefs(
         ? undefined
         : locationOfCard(state, requireCard(state.cards, opened.cardId)),
     thatCard: opened.thatCardId,
+    host: opened.cardId === undefined ? undefined : attachedHostOf(state, opened.cardId),
     onlyCopy: (code) => theOnlyCopy(state, code),
     setAsideCopy: (code) => setAsideCopyOf(state, code, 0),
   };
+}
+
+/** The card `cardId` is attached to, if any. */
+function attachedHostOf(state: GameState, cardId: InstanceId): InstanceId | undefined {
+  const zone = state.cards[cardId]?.zone;
+  return zone?.kind === 'attachedTo' ? zone.hostId : undefined;
 }
 
 /** The lead investigator, while they are still in the scenario. */
@@ -1111,6 +1178,8 @@ function resolveRefs(value: unknown, refs: ResolvedRefs): unknown {
         return refs.selfLocation;
       case 'thatCard':
         return refs.thatCard;
+      case 'host':
+        return refs.host;
       case 'onlyCopy':
         return refs.onlyCopy(value.code);
       case 'eachInvestigator':

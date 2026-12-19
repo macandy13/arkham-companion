@@ -7,6 +7,7 @@ import type { Event } from './events';
 import { enemyOf, isEnemyOnTable } from './enemies';
 import { activeInvestigator, activeInvestigators, findInvestigator } from './investigators';
 import type { InstanceId, InvestigatorId } from './ids';
+import { matchesStats } from './lookup';
 import { cardMoved } from './placement';
 import { discardPileOf } from './player_cards';
 import { preferredByPrey, preyPrompt } from './prey';
@@ -93,8 +94,14 @@ export function spawnEvents(
         ? { kind: 'lead' }
         : { kind: 'investigator', investigatorId: target.investigatorId },
     );
-  // Index 0 is the top, and the discard's top is what "topmost" effects look for.
-  if (plan.kind === 'discard') return [cardMoved(state, enemy, discardPileOf(ctx, enemy), 0)];
+  if (plan.kind === 'discard') {
+    const blocked: Event[] =
+      plan.notInPlay === undefined
+        ? []
+        : [{ type: 'EnemySpawnBlocked', enemyId, locationId: plan.notInPlay, ...spawner }];
+    // Index 0 is the top, and the discard's top is what "topmost" effects look for.
+    return [...blocked, cardMoved(state, enemy, discardPileOf(ctx, enemy), 0)];
+  }
   const placed = { ...cardMoved(state, enemy, spawnZone(plan.locationId)), ...byOf(target) };
   return [
     placed,
@@ -106,13 +113,16 @@ export function spawnEvents(
  * Where the enemy spawns: `target.at`; else engaged with `target.engagedWith`; else its `spawn`
  * instruction; else the drawer's location. `engageId` is the investigator it engages there
  * before other prey: the drawer (unless an "only" prey leaves them out), or, `whateverPrey`,
- * the one named by `engagedWith` or settled on by "Engaged with prey".
+ * the one named by `engagedWith` or settled on by "Engaged with prey". A discard names the
+ * set-aside location the instruction named, if that is why (`notInPlay`, `EnemySpawnBlocked`).
  */
 type SpawnPlan =
   | { kind: 'at'; locationId: InstanceId; engageId?: InvestigatorId; whateverPrey?: boolean }
   | { kind: 'choose'; candidates: InstanceId[] }
   | { kind: 'chooseInvestigator'; candidates: Investigator[] }
-  | { kind: 'discard' };
+  | Discard;
+
+type Discard = { kind: 'discard'; notInPlay?: InstanceId };
 
 function spawnPlan(
   ctx: EngineContext,
@@ -121,6 +131,8 @@ function spawnPlan(
   stats: CardStats,
   target: SpawnTarget,
 ): SpawnPlan {
+  const redirect = spawnRedirect(ctx, state, stats);
+  if (redirect !== undefined) return { kind: 'at', locationId: redirect };
   if (target.at !== undefined)
     return { kind: 'at', locationId: requireLocationInPlay(state, target.at).id };
   if (target.engagedWith !== undefined) return engagedSpawn(state, target.engagedWith);
@@ -135,6 +147,23 @@ function spawnPlan(
       investigatorId: drawer.id,
     });
   return { kind: 'at', locationId: drawer.locationId, engageId: drawer.id };
+}
+
+/**
+ * The revealed location in play that takes the enemy printed as `stats` "instead of at its normal
+ * location" (`CardStats.spawnsHere`, Your House): it wins over any target or instruction, as a
+ * forced replacement of the spawn. There it engages by prey like any enemy spawning away from its
+ * drawer.
+ */
+function spawnRedirect(
+  ctx: EngineContext,
+  state: GameState,
+  stats: CardStats,
+): InstanceId | undefined {
+  return locationsInPlay(ctx, state).find((location) => {
+    const filter = ctx.cards.get(location.code)?.spawnsHere;
+    return location.faceUp && filter !== undefined && matchesStats(stats, filter);
+  })?.id;
 }
 
 /**
@@ -158,7 +187,8 @@ function engagedSpawn(state: GameState, investigatorId: InvestigatorId): SpawnPl
  * gives a location or an investigator decides. A selector that names locations no card in the
  * game has, or locations connected to yours when nobody drew the enemy, is no instruction the
  * engine can read, so the players choose among all locations in play instead of the engine
- * guessing. No location at all discards the enemy.
+ * guessing. No location at all discards the enemy, naming the first set-aside location an
+ * alternative named (`EnemySpawnBlocked`).
  */
 function instructedSpawn(
   ctx: EngineContext,
@@ -167,11 +197,13 @@ function instructedSpawn(
   instruction: SpawnInstruction,
   drawer: InvestigatorId | undefined,
 ): SpawnPlan {
+  let discard: Discard = { kind: 'discard' };
   for (const alternative of instruction) {
     const plan = alternativeSpawn(ctx, state, enemy, alternative, drawer);
     if (plan.kind !== 'discard') return plan;
+    if (discard.notInPlay === undefined) discard = plan;
   }
-  return { kind: 'discard' };
+  return discard;
 }
 
 function alternativeSpawn(
@@ -190,7 +222,22 @@ function alternativeSpawn(
     (connectedTo !== undefined && drawerLocation(state, drawer) === undefined);
   if (candidates.length === 0 && unreadable)
     return { kind: 'choose', candidates: locationsInPlay(ctx, state).map((card) => card.id) };
-  return locationAmong(candidates);
+  const plan = locationAmong(candidates);
+  const notInPlay =
+    plan.kind === 'discard' && name !== undefined ? setAsideNamed(ctx, state, name) : undefined;
+  return notInPlay === undefined ? plan : { kind: 'discard', notInPlay };
+}
+
+/** The first set-aside location with one of `names`, for a spawn its absence blocks. */
+function setAsideNamed(
+  ctx: EngineContext,
+  state: GameState,
+  names: string | readonly string[],
+): InstanceId | undefined {
+  return [names]
+    .flat()
+    .flatMap((name) => locationsNamed(ctx, state, name))
+    .find((card) => card.zone.kind === 'setAside')?.id;
 }
 
 /** Where the investigator who drew the enemy is, if anyone did. */

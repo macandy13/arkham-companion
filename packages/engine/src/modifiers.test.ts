@@ -8,6 +8,7 @@ import {
   blankLocation,
   blankTreachery,
   correctHandSize,
+  eachInvestigator,
   effectiveValue,
   encounterDiscard,
   engagedWith,
@@ -28,7 +29,9 @@ import {
   playAreaOf,
   self,
   statOf,
+  thereAre,
   tokensOn,
+  trait,
   you,
 } from './index';
 import { dealDamageTo } from './abilities/dsl';
@@ -789,4 +792,137 @@ describe('a hand size modifier', () => {
 
     expect(boardView(context, state).investigator(alice).handSize).toBeUndefined();
   });
+});
+
+describe('a modifier that holds only while its condition does', () => {
+  /**
+   * Like Screeching Byakhee: +1 fight while engaged with an investigator with remaining sanity 4 or
+   * fewer.
+   */
+  const byakhee = blankEnemy('byakhee', {
+    fight: 3,
+    modifiers: [
+      {
+        value: 'fight',
+        of: 'self',
+        by: 1,
+        while: thereAre(
+          eachInvestigator({ engagedWith: self(), measuring: { stat: 'remainingSanity', max: 4 } }),
+          { min: 1 },
+        ),
+      },
+    ],
+  });
+
+  const byakheeId = instanceId('byakhee');
+  /** Like Dreams of R'lyeh in a threat area: "You get -1 sanity." */
+  const nightmare = blankTreachery('nightmare', {
+    modifiers: [{ value: 'sanity', of: 'threatArea', by: -1 }],
+  });
+
+  it.each([
+    {
+      name: 'engaged with alice, 1 horror: 5 sanity left',
+      horror: 1,
+      nightmare: false,
+      zone: engagedWith(alice),
+      fight: 3,
+    },
+    {
+      name: 'engaged with alice, 2 horror: 4 sanity left',
+      horror: 2,
+      nightmare: false,
+      zone: engagedWith(alice),
+      fight: 4,
+    },
+    {
+      name: 'engaged with alice, 1 horror and -1 sanity from a nightmare: 4 sanity left',
+      horror: 1,
+      nightmare: true,
+      zone: engagedWith(alice),
+      fight: 4,
+    },
+    {
+      name: 'unengaged in the hall, alice with 2 horror: 4 sanity left',
+      horror: 2,
+      nightmare: false,
+      zone: atLocation(hall),
+      fight: 3,
+    },
+  ])('has fight $fight $name (sanity 6)', ({ horror, nightmare: dreaming, zone, fight }) => {
+    let game = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: study, sanity: 6, tokens: { horror } })
+      .withCard(byakheeId, byakhee, zone);
+    if (dreaming) game = game.withCard(instanceId('nightmare'), nightmare, threatAreaOf(alice));
+    const { context, state } = game.start();
+
+    expect(effectiveValue(context, state, requireCard(state.cards, byakheeId), 'fight')).toBe(
+      fight,
+    );
+  });
+});
+
+describe('an ally that adds damage to attacks on Monsters while someone controls it', () => {
+  const bob = investigatorId('bob');
+  const ally = instanceId('ally');
+  const enemy = instanceId('enemy');
+  /** Like Lita Chantler: investigators at her controller's location deal +1 damage to Monsters. */
+  const monsterHunter = blankAsset('monster_hunter', {
+    modifiers: [
+      {
+        value: 'attackDamage',
+        of: 'investigatorsHere',
+        against: { trait: trait('Monster') },
+        by: 1,
+        while: thereAre(eachInvestigator({ controlling: self() }), { min: 1 }),
+      },
+    ],
+  });
+  const monster = blankEnemy('monster', { traits: [trait('Monster')] });
+  const cultist = blankEnemy('cultist');
+
+  it.each([
+    {
+      name: 'a Monster, the ally in alice’s play area',
+      card: monster,
+      zone: playAreaOf(alice),
+      damage: 2,
+    },
+    {
+      name: 'a cultist, the ally in alice’s play area',
+      card: cultist,
+      zone: playAreaOf(alice),
+      damage: 1,
+    },
+    {
+      name: 'a Monster, the ally at the study, controlled by nobody',
+      card: monster,
+      zone: atLocation(study),
+      damage: 1,
+    },
+  ])(
+    'offers bob in the study $damage damage for a successful attack on $name',
+    ({ card, zone, damage }) => {
+      const { context, state } = newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withInvestigator(bob, { locationId: study })
+        .withCard(ally, monsterHunter, zone)
+        .withCard(enemy, card, engagedWith(bob))
+        .start();
+
+      const asked = stateAfter(context, state, {
+        type: 'Fight',
+        investigatorId: bob,
+        enemyId: enemy,
+      });
+
+      expect(asked.pending[0]?.options.find(({ id }) => id === 'pass')?.amount).toEqual({
+        default: damage,
+        min: 1,
+      });
+    },
+  );
 });

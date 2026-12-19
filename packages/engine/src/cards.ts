@@ -5,6 +5,7 @@ import type { Modifier } from './modifiers';
 import type { CardRestriction } from './restrictions';
 import type { Brand, CardCode, CardImagePath, DecisionId, EncounterSetCode } from './ids';
 import type { Keyword, KeywordGrant } from './keywords';
+import type { CardFilter } from './lookup';
 import type { ScenarioDefinition } from './scenario';
 import type { SkillName, SkillValues } from './state';
 import { CommandRejected } from './rejection';
@@ -106,6 +107,16 @@ export interface CardStage {
 }
 
 /**
+ * What an enemy's attack makes the attacked investigator discard at random (`atRandom` cards),
+ * and the damage and horror it adds to the attack on one who cannot (`CardStats.attackDiscard`).
+ */
+export interface AttackDiscard {
+  atRandom: number;
+  damage: number;
+  horror: number;
+}
+
+/**
  * The static card data the rules read (doom threshold, clues, shroud, enemy
  * stats). The engine declares its own type instead of using carddata's
  * `CardDef`, so it never depends on `carddata` (and its zod schemas) at
@@ -116,6 +127,12 @@ export interface CardStats {
   /** ArkhamDB card code; `CardInstance.code` refers to it. */
   code: CardCode;
   name: string;
+  /**
+   * Only on locations whose unrevealed side prints another name (Return to the Gathering's
+   * Hallway is "Hole in the Wall" until revealed): the name it has while unrevealed in play, as an
+   * unrevealed location has only its unrevealed side (`shownName`).
+   */
+  unrevealedName?: string;
   typeCode: CardType;
   traits: readonly Trait[];
   /** Only on agendas and acts. */
@@ -148,6 +165,12 @@ export interface CardStats {
   damage?: number;
   /** Horror an enemy deals when it attacks. */
   horror?: number;
+  /**
+   * Only on enemies: "Forced – When it attacks you: discard N cards at random from your hand. If
+   * you cannot, it gets +X damage and +Y horror for this attack" (Yithian Observer). The attack
+   * question offers both ways (`attackDecision`), as the app doesn't track hands.
+   */
+  attackDiscard?: AttackDiscard;
   victory?: number;
   /** A unique card (✷ before its name): only one copy can be in play; counted by objectives such as "6 unique [[Cultist]] enemies". */
   unique?: true;
@@ -166,6 +189,12 @@ export interface CardStats {
   spawnAt?: SpawnInstruction;
   /** Whom the enemy's prey picks, read from its prey keyword's text the same way (`parsePrey`). */
   preyOn?: PreyInstruction;
+  /**
+   * Only on locations: the enemies that spawn here instead of wherever they would, while the
+   * location is revealed in play (Your House's "Forced – When the Ghoul Priest spawns: Spawn it
+   * here instead of at its normal location"); `spawnPlan` reads it before anything else.
+   */
+  spawnsHere?: CardFilter;
   /**
    * How the act advances, as its card states it (`ActAdvanceRule`). The act builders add the
    * ability or action that does it (`withAdvance`); the board shows it from here.

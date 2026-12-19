@@ -801,6 +801,32 @@ describe('ShuffleEncounterDiscard', () => {
     expect(idsIn(after, encounterDiscard)).toEqual([]);
   });
 
+  describe('only if the deck is empty', () => {
+    const refill: Command = { type: 'ShuffleEncounterDiscard', ifDeckEmpty: true };
+
+    it.each([
+      { deckCards: [], deck: ['discarded_foe', 'discarded_treachery'], discard: [] },
+      {
+        deckCards: ['deck_card'],
+        deck: ['deck_card'],
+        discard: ['discarded_foe', 'discarded_treachery'],
+      },
+    ])('with $deckCards in the deck leaves $deck in it', ({ deckCards, deck, discard }) => {
+      let game = aliceInHall;
+      for (const id of deckCards)
+        game = game.withCard(instanceId(id), plainTreachery, encounterDeck);
+      const { context, state } = game
+        .withCard(instanceId('discarded_foe'), foeCard, encounterDiscard)
+        .withCard(instanceId('discarded_treachery'), plainTreachery, encounterDiscard)
+        .start();
+
+      const { state: after } = execute(context, state, refill);
+
+      expect([...idsIn(after, encounterDeck)].sort()).toEqual(deck);
+      expect(idsIn(after, encounterDiscard)).toEqual(discard);
+    });
+  });
+
   it('leaves the deck in its order when the discard is empty', () => {
     const { context, state } = aliceInHall
       .withCard(instanceId('deck_card_a'), plainTreachery, encounterDeck)
@@ -808,6 +834,62 @@ describe('ShuffleEncounterDiscard', () => {
       .start();
 
     const { events } = execute(context, state, shuffleDiscard);
+
+    expect(events).toEqual([]);
+  });
+});
+
+describe('DiscardEncounterCardsUntil', () => {
+  /** Top down: a treachery, a foe, another treachery, a second foe and a last treachery. */
+  const twoFoesInTheDeck = aliceInHall
+    .withCard(instanceId('top_treachery'), plainTreachery, encounterDeck)
+    .withCard(instanceId('first_foe'), foeCard, encounterDeck)
+    .withCard(instanceId('middle_treachery'), plainTreachery, encounterDeck)
+    .withCard(instanceId('second_foe'), foeCard, encounterDeck)
+    .withCard(instanceId('bottom_treachery'), plainTreachery, encounterDeck);
+
+  it.each([
+    {
+      count: 1,
+      discard: ['first_foe', 'top_treachery'],
+      deck: ['middle_treachery', 'second_foe', 'bottom_treachery'],
+    },
+    {
+      count: 2,
+      discard: ['second_foe', 'middle_treachery', 'first_foe', 'top_treachery'],
+      deck: ['bottom_treachery'],
+    },
+    {
+      count: 3,
+      discard: ['bottom_treachery', 'second_foe', 'middle_treachery', 'first_foe', 'top_treachery'],
+      deck: [],
+    },
+  ])(
+    'discards from the top until $count enemies are discarded, or the whole deck when fewer are left',
+    ({ count, discard, deck }) => {
+      const { context, state } = twoFoesInTheDeck.start();
+
+      const { state: after } = execute(context, state, {
+        type: 'DiscardEncounterCardsUntil',
+        match: { typeCode: 'enemy' },
+        count,
+      });
+
+      expect(idsIn(after, encounterDiscard)).toEqual(discard);
+      expect(idsIn(after, encounterDeck)).toEqual(deck);
+    },
+  );
+
+  it('discards nothing when no enemy is left in the deck', () => {
+    const { context, state } = aliceInHall
+      .withCard(instanceId('only_treachery'), plainTreachery, encounterDeck)
+      .start();
+
+    const { events } = execute(context, state, {
+      type: 'DiscardEncounterCardsUntil',
+      match: { typeCode: 'enemy' },
+      count: 1,
+    });
 
     expect(events).toEqual([]);
   });

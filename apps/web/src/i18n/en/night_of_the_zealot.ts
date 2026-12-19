@@ -74,6 +74,18 @@ export const nightOfTheZealotTexts = {
         pastMidnight: 'Each player discards 2 random cards from their opening hand.',
       },
     },
+    returnToTheGathering: {
+      zealotsSeal: {
+        prompt: '{{card}}: how many cards do you have in hand?',
+        few: '3 or fewer: take 1 damage and 1 horror',
+        many: '4 or more: test willpower (2)',
+      },
+      chillFromBelow: {
+        prompt: '{{card}}: for this point you must discard 1 card at random from your hand',
+        discard: 'Discard 1 card at random',
+        handEmpty: 'My hand is empty: take 1 damage',
+      },
+    },
     returnToTheMidnightMasks: {
       discipleOfTheDevourer: {
         prompt: '{{card}}: you must either',

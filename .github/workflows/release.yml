@@ -10,23 +10,25 @@ name: Release
 # only the release files (packages/merge_gate, "release PR"), and auto_merge.yml turns on
 # auto-merge. The App's merge then starts this workflow again, which tags the release.
 #
-# A push waits an hour before Release Please runs, and every newer push cancels
-# the waiting run, so the release PR is opened or refreshed only once main has
-# been quiet for an hour instead of after each merge in a burst. Running the
-# workflow by hand skips the wait.
+# Release Please runs once main has been quiet for an hour, so the release PR is opened or
+# refreshed once after a burst of merges instead of after each one: an hourly schedule looks at
+# main's head and runs it when that commit is at least an hour old and isn't a release itself.
+# A push no longer waits an hour for the next push to cancel it, which filled the Actions list
+# with cancelled runs. Running the workflow by hand skips the check.
 #
-# Merging the release PR skips the wait too, so the release is created while
-# its commit is still main's head. GitHub refuses the bot's App token (as it
-# did GITHUB_TOKEN) a tag on an older commit once a later commit on main
-# changed a workflow file ("Resource not accessible by integration"), since
-# the App deliberately lacks the `workflows` permission. The tag runs have a concurrency group of their own,
-# so a push right after the merge doesn't cancel them. A release PR's merge is
-# recognised by its commit message, in both the concurrency group and the wait
-# step: keep the two checks the same.
+# Merging the release PR runs it at once (the push filter: only release PRs change the release
+# manifest), so the release is created while its commit is still main's head. GitHub refuses the
+# bot's App token (as it did GITHUB_TOKEN) a tag on an older commit once a later commit on main
+# changed a workflow file ("Resource not accessible by integration"), since the App deliberately
+# lacks the `workflows` permission. Each trigger has a concurrency group of its own, so an hourly
+# run can't hold up the tag run.
 
 on:
   push:
     branches: [main]
+    paths: [.release-please-manifest.json]
+  schedule:
+    - cron: '23 * * * *'
   workflow_dispatch:
 
 # Every write goes through the App token below.
@@ -34,25 +36,33 @@ permissions:
   contents: read
 
 concurrency:
-  group: >-
-    release-${{
-    (contains(github.event.head_commit.message, 'release-please--branches--')
-    || startsWith(github.event.head_commit.message, 'chore(main): release'))
-    && 'tag' || 'wait' }}
-  cancel-in-progress: true
+  group: release-${{ github.event_name }}
+  cancel-in-progress: false
 
 jobs:
   release-please:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 15
     steps:
-      - name: Wait for an hour without a new push
-        if: >-
-          github.event_name == 'push'
-          && !contains(github.event.head_commit.message, 'release-please--branches--')
-          && !startsWith(github.event.head_commit.message, 'chore(main): release')
-        run: sleep 3600
+      # A release commit is recognised by its message: the squash title or Release Please's branch.
+      - name: Check that main has been quiet for an hour
+        id: quiet
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '{date: .commit.committer.date, message: .commit.message}')
+          age=$(( $(date +%s) - $(date -d "$(jq -r .date <<<"$head")" +%s) ))
+          message=$(jq -r .message <<<"$head")
+          if [[ "$message" == "chore(main): release"* || "$message" == *release-please--branches--* ]]; then
+            echo "main's head is a release: nothing new to release"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          elif (( age < 3600 )); then
+            echo "main moved $((age / 60)) minutes ago: waiting for an hour without a merge"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/create-github-app-token@v3
+        if: steps.quiet.outputs.run != 'false'
         id: app
         with:
           app-id: ${{ vars.CLAUDE_BOT_APP_ID || secrets.CLAUDE_BOT_APP_ID }}
@@ -61,6 +71,7 @@ jobs:
           permission-pull-requests: write
           permission-issues: write
       - uses: googleapis/release-please-action@v5
+        if: steps.quiet.outputs.run != 'false'
         with:
           token: ${{ steps.app.outputs.token }}
           config-file: release-please-config.json
