@@ -33,7 +33,7 @@
   - Success (or any "evade" effect) exhausts the enemy if it is ready and moves it unengaged to your location.
     Test: [`packages/engine/src/skill_tests.test.ts › Evade › exhausts and disengages the enemy on a pass`](../../packages/engine/src/skill_tests.test.ts#L673)
     Test: [`packages/engine/src/skill_tests.test.ts › Evade › only disengages an enemy that is already exhausted`](../../packages/engine/src/skill_tests.test.ts#L682)
-    Test: [`packages/engine/src/enemies.test.ts › engagement commands › evading by a card effect $name`](../../packages/engine/src/enemies.test.ts#L571)
+    Test: [`packages/engine/src/enemies.test.ts › engagement commands › evading by a card effect $name`](../../packages/engine/src/enemies.test.ts#L653)
   - "Automatically evade" makes no test and isn't a successful evasion.
   - A card ability may evade an enemy the investigator isn't engaged with (Stray Cat, Cunning Distraction FAQ), at their location or elsewhere; the engine tests it the same way (`Evade.atAnyLocation`), and a pass exhausts it where it is (our reading: there is no threat area to move it out of).
     Test: [`packages/engine/src/skill_tests.test.ts › Evade › exhausts the unengaged ghoul in the hallway when a card lets alice evade at any location`](../../packages/engine/src/skill_tests.test.ts#L751)

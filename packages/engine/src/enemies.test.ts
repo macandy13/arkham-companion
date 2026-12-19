@@ -13,7 +13,11 @@ import {
   execute,
   instanceId,
   investigatorId,
+  itsLocation,
+  mapId,
   newGame,
+  spawnEnemyAt,
+  thatCard,
   trait,
   zoneOf,
   perInvestigator,
@@ -198,6 +202,84 @@ describe('SpawnEnemy', () => {
 
     expect(zoneOf(after, ghoul)).toEqual(encounterDiscard);
     expect(after.pending).toEqual([]);
+  });
+
+  it('names the set-aside cellar the spawn keyword was blocked by, right before the discard', () => {
+    const { context, state } = aliceInHall.withCard(ghoul, cellarSpawnGhoulCard, setAside).start();
+    const withoutCellar = stateAfter(context, state, {
+      type: 'ManualAdjust',
+      adjustment: { kind: 'moveCard', cardId: cellar, to: setAside },
+    });
+
+    const { events } = execute(context, withoutCellar, {
+      type: 'SpawnEnemy',
+      enemyId: ghoul,
+      investigatorId: alice,
+    });
+
+    expect(events).toMatchObject([
+      { type: 'EnemySpawnBlocked', enemyId: ghoul, locationId: cellar, investigatorId: alice },
+      { type: 'CardMoved', cardId: ghoul, to: encounterDiscard },
+    ]);
+  });
+
+  it('lets a card in play put the set-aside cellar into play and spawn the enemy there', () => {
+    const study = instanceId('study');
+    /** "When an enemy attempts to spawn at a location that is not in play: put that location into play and spawn that enemy there." */
+    const studyCard = blankLocation('study', {
+      abilities: [
+        {
+          window: { on: 'spawnBlocked', filter: { name: 'cellar' } },
+          effects: [
+            { type: 'PutLocationIntoPlay', locationId: itsLocation(), mapId: mapId('main') },
+            spawnEnemyAt(thatCard(), itsLocation()),
+          ],
+        },
+      ],
+    });
+    const { context, state } = newGame()
+      .withLocation(study, studyCard, { revealed: true })
+      .withCard(cellar, cellarCard, setAside)
+      .withInvestigator(alice, { locationId: study })
+      .withCard(ghoul, cellarSpawnGhoulCard, setAside)
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: ghoul,
+      investigatorId: alice,
+    });
+
+    expect(zoneOf(after, cellar)).toEqual({ kind: 'location', mapId: mapId('main') });
+    expect(zoneOf(after, ghoul)).toEqual(atLocation(cellar));
+  });
+
+  it('opens no blocked spawn for a named location in play that the instruction leaves out', () => {
+    /** "Spawn – the cellar, if it is empty". */
+    const emptyCellarGhoulCard = blankEnemy('empty_cellar_ghoul', {
+      spawnAt: [
+        {
+          kind: 'location',
+          select: {
+            ref: 'pick',
+            among: { ref: 'eachInPlay', typeCode: 'location', name: 'cellar', empty: true },
+            chooser: 'you',
+          },
+        },
+      ],
+    });
+    const { context, state } = hallCellarAttic
+      .withInvestigator(alice, { locationId: cellar })
+      .withCard(ghoul, emptyCellarGhoulCard, setAside)
+      .start();
+
+    const { events } = execute(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: ghoul,
+      investigatorId: alice,
+    });
+
+    expect(events.map((e) => e.type)).toEqual(['CardMoved']);
   });
 
   it('never engages an exhausted enemy', () => {

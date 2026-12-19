@@ -36,6 +36,8 @@ interface Occurrence {
   investigatorId?: InvestigatorId;
   locationId?: InstanceId;
   margin?: number;
+  /** The card the effect calls "that enemy" (`thatCard`) when it isn't the subject. */
+  thatCardId?: InstanceId;
   /** The `self` listeners when more than the subject: a tested card and its attachments. */
   self?: readonly InstanceId[];
 }
@@ -46,9 +48,10 @@ function openFor(
   occurrence: Occurrence,
   ...scopes: ListenerScope[]
 ): OpenedWindow[] {
-  const { window, subjectId, investigatorId, locationId, margin } = occurrence;
+  const { window, subjectId, investigatorId, locationId, margin, thatCardId } = occurrence;
   const named = {
     ...(subjectId && { subjectId }),
+    ...(thatCardId && { thatCardId }),
     ...(investigatorId && { investigatorId }),
     ...(locationId && { locationId }),
     ...(margin === undefined ? {} : { margin }),
@@ -224,6 +227,17 @@ export function windowsOpenedBy(
       if (event.delta <= 0 || !('cardId' in event)) return [];
       const window = { on: 'tokensPlaced', token: event.token } as const;
       return openFor(state, { window, subjectId: event.cardId }, 'self');
+    }
+    case 'EnemySpawnBlocked': {
+      const { enemyId, locationId, investigatorId } = event;
+      const blocked = {
+        window: { on: 'spawnBlocked' },
+        subjectId: locationId,
+        locationId,
+        thatCardId: enemyId,
+        ...(investigatorId && { investigatorId }),
+      } as const;
+      return openFor(state, blocked, 'inPlay');
     }
     case 'EnemyDefeated': {
       const { enemyId, locationId } = event;

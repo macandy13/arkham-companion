@@ -77,6 +77,7 @@ export type Event =
   | CurrentCardChanged
   | ScenarioEnded
   | EncounterCardDrawn
+  | EnemySpawnBlocked
   | SurgeGained
   | RevelationResolved
   | CardActionUsed
@@ -503,6 +504,20 @@ export interface EncounterCardDrawn {
    * (`revelationDecision`) rather than resolving as it is turned face up.
    */
   asksRevelation?: true;
+}
+
+/**
+ * The enemy `enemyId` was to spawn at `locationId`, a set-aside location its spawn instruction
+ * names, so it is discarded instead (Rules Reference, "Spawn"). Only a record for the
+ * `spawnBlocked` window ("When an enemy attempts to spawn at a location that is not in play", the
+ * Study of Return to the Gathering) and the log; the reducer ignores it. Produced by `SpawnEnemy`
+ * and encounter draws (`spawnEvents`) right before the enemy's discard, naming the drawer, if any.
+ */
+export interface EnemySpawnBlocked {
+  type: 'EnemySpawnBlocked';
+  enemyId: InstanceId;
+  locationId: InstanceId;
+  investigatorId?: InvestigatorId;
 }
 
 /**
