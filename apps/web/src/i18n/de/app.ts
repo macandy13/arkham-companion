@@ -732,7 +732,7 @@ export const appTexts = {
     damage: '1 Schaden zufügen',
     heal: '1 Schaden heilen',
     disengage: 'Aus dem Kampf lösen',
-    evadedBy: '{{name}} entkommt',
+    evadedBy: 'Als von {{name}} abgehängt markieren',
     swapWith: 'Plätze tauschen mit {{name}}',
     engages: 'Verwickelt {{name}} in einen Kampf',
     defeat: '$t(terms.defeat)',
@@ -742,7 +742,7 @@ export const appTexts = {
       engage: 'Verwickeln',
       damage: '$t(terms.damage)',
       disengage: 'Lösen',
-      evaded: 'Abgehängt',
+      evaded: 'Abgehängt markieren',
       swap: 'Tauschen',
       defeat: '$t(terms.defeat)',
     },
@@ -780,6 +780,8 @@ export const appTexts = {
   cardActions: {
     title: 'Kartenaktionen',
     adjust: 'Anpassen',
+    more: 'Mehr',
+    moreFor: 'Mehr Anpassungen für {{card}}',
   },
   cardDetails: {
     threatArea: 'Im Bedrohungsbereich von {{name}}',

@@ -162,60 +162,74 @@ export function EnemyDetails({
         )}
         {offered.length > 0 && <CardActions board={board} offered={offered} onUse={close} />}
         <ActionGroup title={t('cardActions.adjust')}>
-          <CardAdjustments board={board} card={board.cardFace(enemy.id)} onDone={close}>
+          <CardAdjustments
+            board={board}
+            card={board.cardFace(enemy.id)}
+            onDone={close}
+            rare={
+              <>
+                {enemy.engagedWith !== undefined && (
+                  <ActionButton
+                    icon="disengage"
+                    caption={t('enemy.caption.disengage')}
+                    name={t('enemy.disengage')}
+                    disabled={busy}
+                    onClick={step(() => actions.perform(disengageEnemy(enemy.id)), 'close')}
+                  />
+                )}
+                {effects.evade.map((investigator) => (
+                  <ActionButton
+                    key={investigator}
+                    icon="evaded"
+                    caption={t('enemy.caption.evaded')}
+                    name={t('enemy.evadedBy', { name: board.investigator(investigator).name })}
+                    disabled={busy}
+                    onClick={step(
+                      () => actions.perform(evadeEnemy(enemy.id, investigator)),
+                      'close',
+                    )}
+                  />
+                ))}
+                <SplitAction
+                  icon="swap"
+                  caption={t('enemy.caption.swap')}
+                  waysName={t('ways.swap')}
+                  ways={effects.swap.map((investigator) => ({
+                    key: investigator,
+                    name: t('enemy.swapWith', { name: board.investigator(investigator).name }),
+                    onPick: step(
+                      () => actions.perform(swapPlaces(investigator, enemy.id)),
+                      'close',
+                    ),
+                  }))}
+                  disabled={busy}
+                />
+                {effects.engage.map((investigator) => (
+                  <ActionButton
+                    key={investigator}
+                    icon="engage"
+                    caption={t('enemy.caption.engage')}
+                    name={t('enemy.engages', { name: board.investigator(investigator).name })}
+                    disabled={busy}
+                    onClick={step(() => actions.engage(enemy.id, { byCard: investigator }), 'stay')}
+                  />
+                ))}
+                <ActionButton
+                  icon="defeat"
+                  caption={t('enemy.caption.defeat')}
+                  name={t('enemy.defeat')}
+                  disabled={busy}
+                  onClick={step(() => actions.perform(defeatEnemy(enemy.id)), 'close')}
+                />
+              </>
+            }
+          >
             <ActionButton
               icon="damage"
               caption={t('enemy.caption.damage')}
               name={t('enemy.damage')}
               disabled={busy}
               onClick={step(() => actions.perform(dealDamageTo(enemy.id, 1)), 'stay')}
-            />
-            {enemy.engagedWith !== undefined && (
-              <ActionButton
-                icon="disengage"
-                caption={t('enemy.caption.disengage')}
-                name={t('enemy.disengage')}
-                disabled={busy}
-                onClick={step(() => actions.perform(disengageEnemy(enemy.id)), 'close')}
-              />
-            )}
-            {effects.evade.map((investigator) => (
-              <ActionButton
-                key={investigator}
-                icon="evaded"
-                caption={t('enemy.caption.evaded')}
-                name={t('enemy.evadedBy', { name: board.investigator(investigator).name })}
-                disabled={busy}
-                onClick={step(() => actions.perform(evadeEnemy(enemy.id, investigator)), 'close')}
-              />
-            ))}
-            <SplitAction
-              icon="swap"
-              caption={t('enemy.caption.swap')}
-              waysName={t('ways.swap')}
-              ways={effects.swap.map((investigator) => ({
-                key: investigator,
-                name: t('enemy.swapWith', { name: board.investigator(investigator).name }),
-                onPick: step(() => actions.perform(swapPlaces(investigator, enemy.id)), 'close'),
-              }))}
-              disabled={busy}
-            />
-            {effects.engage.map((investigator) => (
-              <ActionButton
-                key={investigator}
-                icon="engage"
-                caption={t('enemy.caption.engage')}
-                name={t('enemy.engages', { name: board.investigator(investigator).name })}
-                disabled={busy}
-                onClick={step(() => actions.engage(enemy.id, { byCard: investigator }), 'stay')}
-              />
-            ))}
-            <ActionButton
-              icon="defeat"
-              caption={t('enemy.caption.defeat')}
-              name={t('enemy.defeat')}
-              disabled={busy}
-              onClick={step(() => actions.perform(defeatEnemy(enemy.id)), 'close')}
             />
           </CardAdjustments>
         </ActionGroup>

@@ -1,14 +1,30 @@
-import { useEffect, useId, useLayoutEffect, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useState,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { useDismiss } from './useDismiss';
 import './paper_bubble.css';
 
 /**
  * What a bubble holds (`PaperBubble`): the − / + steps of a card's counts (`CounterBubble`), what
- * a card does to a drawn chaos token (`DrawnTokenBubble`) or the ways of an action behind a ⋮
- * (`SplitAction`), each laid out by its own styles.
+ * a card does to a drawn chaos token (`DrawnTokenBubble`), the ways of an action behind a ⋮
+ * (`SplitAction`) or the rarer pills of an action row (`MoreActions`), each laid out by its own
+ * styles.
  */
-export type BubbleKind = 'counter' | 'token' | 'menu';
+export type BubbleKind = 'counter' | 'token' | 'menu' | 'tray';
+
+/**
+ * Tells the bubble a control inside it lies in which bubble that control opened (or none once it
+ * closes): a ⋮ among the pills of `MoreActions` opens its menu over the tray, and working that
+ * menu must not close the tray as a press elsewhere would.
+ */
+const NestedBubble = createContext<((inner: HTMLElement | null) => void) | undefined>(undefined);
 
 /**
  * A small sheet of paper over the element it is about (`anchor`), pointing at it, titled with what
@@ -18,7 +34,7 @@ export type BubbleKind = 'counter' | 'token' | 'menu';
  * anchor lies in, since a modal dialog makes the rest of the page inert; custom properties place
  * it by the anchor's place on the screen, kept on the screen, on the anchor's `side` (above unless
  * said otherwise) where it fits, else on the other. A scroll inside the bubble (a long menu) keeps
- * it open.
+ * it open, and so does a press in a bubble opened from one of its controls (`NestedBubble`).
  */
 export function PaperBubble({
   anchor,
@@ -35,10 +51,17 @@ export function PaperBubble({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const [inner, setInner] = useState<HTMLElement | null>(null);
   const { ref: bubble } = useDismiss<HTMLElement>(true, onClose, {
-    besides: anchor,
+    besides: [anchor, inner],
     escapeAnywhere: true,
   });
+  const outer = useContext(NestedBubble);
+  useEffect(() => {
+    if (!outer) return;
+    outer(bubble.current);
+    return () => outer(null);
+  }, [outer, bubble]);
   const heading = useId();
   // On every render, not only a new anchor: its contents can change its size (a count, a next step).
   useLayoutEffect(() => {
@@ -65,7 +88,9 @@ export function PaperBubble({
   useEffect(() => {
     // It stays where it was placed, so it closes once the anchor moves away under it.
     const moved = (event: Event) => {
-      if (event.target instanceof Node && bubble.current?.contains(event.target)) return;
+      const target = event.target;
+      if (target instanceof Node && (bubble.current?.contains(target) || inner?.contains(target)))
+        return;
       onClose();
     };
     document.addEventListener('scroll', moved, true);
@@ -74,11 +99,11 @@ export function PaperBubble({
       document.removeEventListener('scroll', moved, true);
       window.removeEventListener('resize', moved);
     };
-  }, [onClose, bubble]);
+  }, [onClose, bubble, inner]);
   return createPortal(
     <aside ref={bubble} aria-labelledby={heading} data-bubble={kind}>
       <h2 id={heading}>{title}</h2>
-      {children}
+      <NestedBubble.Provider value={setInner}>{children}</NestedBubble.Provider>
     </aside>,
     anchor.closest('dialog') ?? document.body,
   );

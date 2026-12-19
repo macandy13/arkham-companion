@@ -44,6 +44,10 @@ const renderGhoulDetails = (table: PlayTable, onClose = vi.fn()) => {
 
 const group = (name: string) => screen.getByRole('region', { name });
 
+/** Opens the tray of the ghoul's rarer corrections behind ⋮ More (Disengage, Defeat, Move to …). */
+const openMoreOnGhoul = () =>
+  fireEvent.click(screen.getByRole('button', { name: 'More ways to adjust ghoul' }));
+
 describe('EnemyDetails', () => {
   beforeAll(async () => {
     await initI18n('en');
@@ -343,6 +347,7 @@ describe('EnemyDetails', () => {
     const table = PlayTable.start(ghoulOnAlder);
     const onClose = renderGhoulDetails(table);
 
+    openMoreOnGhoul();
     fireEvent.click(screen.getByRole('button', { name: button }));
 
     expect(onClose).toHaveBeenCalled();
@@ -350,28 +355,44 @@ describe('EnemyDetails', () => {
     expect(table.board.enemiesEngagedWith(alder)).toEqual([]);
   });
 
-  it('offers the card effects for alder, whom the ghoul is engaged with, and brook, who shares the study', () => {
+  it('keeps damage and Remind in the Adjust group, the rest behind ⋮ More', () => {
     renderGhoulDetails(PlayTable.start(ghoulOnAlder));
 
     const offered = within(group('Adjust')).getAllByRole('button');
     expect(offered.map((button) => button.getAttribute('aria-label'))).toEqual([
       'Deal 1 damage',
+      'Put a reminder on ghoul',
+      'More ways to adjust ghoul',
+    ]);
+  });
+
+  it('offers the card effects for alder, whom the ghoul is engaged with, and brook, who shares the study, behind ⋮ More', () => {
+    renderGhoulDetails(PlayTable.start(ghoulOnAlder));
+
+    openMoreOnGhoul();
+
+    const tray = screen.getByRole('complementary', { name: 'More ways to adjust ghoul' });
+    expect(
+      within(tray)
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual([
       'Disengage',
-      'Evaded by alder',
+      'Mark evaded by alder',
       'Engages brook',
       'Defeat',
       'Discard ghoul',
       'Move ghoul to…',
-      'Put a reminder on ghoul',
       'Exhaust',
     ]);
   });
 
-  it('"Evaded by alder" closes and leaves the ghoul exhausted and unengaged, without a test', () => {
+  it('"Mark evaded by alder" closes and leaves the ghoul exhausted and unengaged, without a test', () => {
     const table = PlayTable.start(ghoulOnAlder);
     const onClose = renderGhoulDetails(table);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Evaded by alder' }));
+    openMoreOnGhoul();
+    fireEvent.click(screen.getByRole('button', { name: 'Mark evaded by alder' }));
 
     expect(onClose).toHaveBeenCalled();
     expect(table.board.enemies).toMatchObject([{ name: 'ghoul', exhausted: true }]);
@@ -383,6 +404,7 @@ describe('EnemyDetails', () => {
     const table = PlayTable.start(ghoulOnAlder);
     const onClose = renderGhoulDetails(table);
 
+    openMoreOnGhoul();
     fireEvent.click(screen.getByRole('button', { name: 'Engages brook' }));
 
     expect(onClose).not.toHaveBeenCalled();
@@ -393,9 +415,11 @@ describe('EnemyDetails', () => {
     const table = PlayTable.start(ghoulOnAlder);
     renderGhoulDetails(table);
 
+    openMoreOnGhoul();
     fireEvent.click(screen.getByRole('button', { name: 'Exhaust' }));
     cleanup();
     renderGhoulDetails(table);
+    openMoreOnGhoul();
 
     expect(table.board.enemies).toMatchObject([
       { name: 'ghoul', engagedWith: alder, exhausted: true },
@@ -439,7 +463,9 @@ describe('EnemyDetails', () => {
         </PlayingOn>,
       );
 
-      expect(screen.queryByRole('button', { name: 'Evaded by alder' }) !== null).toBe(evades);
+      openMoreOnGhoul();
+
+      expect(screen.queryByRole('button', { name: 'Mark evaded by alder' }) !== null).toBe(evades);
       expect(screen.queryByRole('button', { name: 'Engages alder' }) !== null).toBe(engages);
     },
   );
@@ -456,7 +482,8 @@ describe('EnemyDetails', () => {
     );
     const onClose = renderGhoulDetails(table);
 
-    fireEvent.click(within(group('Adjust')).getByRole('button', { name: 'Ways to swap places' }));
+    openMoreOnGhoul();
+    fireEvent.click(screen.getByRole('button', { name: 'Ways to swap places' }));
     const ways = screen.getByRole('list', { name: 'Ways to swap places' });
     expect(
       within(ways)
@@ -482,6 +509,7 @@ describe('EnemyDetails', () => {
       const table = PlayTable.start(ghoulOnAlder.withAct(plainAct, blankAct('plain_act')));
       const onClose = renderGhoulDetails(table);
 
+      openMoreOnGhoul();
       for (const opener of menu) fireEvent.click(screen.getByRole('button', { name: opener }));
       fireEvent.click(screen.getByRole('button', { name: button }));
       await act(async () => {});

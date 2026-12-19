@@ -1452,13 +1452,8 @@ describe('MapBoard', () => {
         'Ways to evade',
         'Engage · 1 action',
         'Deal 1 damage',
-        'Evaded by alder',
-        'Engages alder',
-        'Defeat',
-        'Discard rats',
-        'Move rats to…',
         'Put a reminder on rats',
-        'Exhaust',
+        'More ways to adjust rats',
         'Attach a card',
       ]);
     });
@@ -1529,12 +1524,8 @@ describe('MapBoard', () => {
         'Ways to fight',
         'Ways to evade',
         'Deal 1 damage',
-        'Ways to swap places',
-        'Defeat',
-        'Discard rats',
-        'Move rats to…',
         'Put a reminder on rats',
-        'Exhaust',
+        'More ways to adjust rats',
         'Attach a card',
       ]);
     });

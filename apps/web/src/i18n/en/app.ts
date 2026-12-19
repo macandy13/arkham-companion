@@ -720,7 +720,7 @@ export const appTexts = {
     damage: 'Deal 1 damage',
     heal: 'Heal 1 damage',
     disengage: 'Disengage',
-    evadedBy: 'Evaded by {{name}}',
+    evadedBy: 'Mark evaded by {{name}}',
     swapWith: 'Swap places with {{name}}',
     engages: 'Engages {{name}}',
     defeat: '$t(terms.defeat)',
@@ -730,7 +730,7 @@ export const appTexts = {
       engage: 'Engage',
       damage: '$t(terms.damage)',
       disengage: 'Disengage',
-      evaded: 'Evaded',
+      evaded: 'Mark evaded',
       swap: 'Swap',
       defeat: '$t(terms.defeat)',
     },
@@ -767,6 +767,8 @@ export const appTexts = {
   cardActions: {
     title: 'Card actions',
     adjust: 'Adjust',
+    more: 'More',
+    moreFor: 'More ways to adjust {{card}}',
   },
   cardDetails: {
     threatArea: "In {{name}}'s threat area",
