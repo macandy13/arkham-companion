@@ -5,7 +5,7 @@ import type { CardMoved, Event, SkillTestResolved } from '../events';
 import type { InstanceId, InvestigatorId } from '../ids';
 import { findInvestigator } from '../investigators';
 import { cardsInZone, cardsWhoseLocationIs, currentCardIds, locationOfCard } from '../lookup';
-import type { Decision, GameState, SkillTestOutcome, TestedAction } from '../state';
+import type { ChaosToken, Decision, GameState, SkillTestOutcome, TestedAction } from '../state';
 import type { Zone } from '../zone';
 import { type ListenerScope, type WindowEvent, isEndingPhase } from './types';
 
@@ -25,6 +25,8 @@ export interface OpenedWindow {
   locationId?: InstanceId;
   /** How much the test that opened it succeeded by, when the answer said (`succeeded`). */
   margin?: number;
+  /** The chaos tokens the test that opened it revealed, when the app drew them (`tested`). */
+  revealed?: readonly ChaosToken[];
   /** The card a repetition of a `forEach` ability is for (`thatCard`). */
   thatCardId?: InstanceId;
 }
@@ -36,6 +38,7 @@ interface Occurrence {
   investigatorId?: InvestigatorId;
   locationId?: InstanceId;
   margin?: number;
+  revealed?: readonly ChaosToken[];
   /** The card the effect calls "that enemy" (`thatCard`) when it isn't the subject. */
   thatCardId?: InstanceId;
   /** The `self` listeners when more than the subject: a tested card and its attachments. */
@@ -48,13 +51,15 @@ function openFor(
   occurrence: Occurrence,
   ...scopes: ListenerScope[]
 ): OpenedWindow[] {
-  const { window, subjectId, investigatorId, locationId, margin, thatCardId } = occurrence;
+  const { window, subjectId, investigatorId, locationId, margin, revealed, thatCardId } =
+    occurrence;
   const named = {
     ...(subjectId && { subjectId }),
     ...(thatCardId && { thatCardId }),
     ...(investigatorId && { investigatorId }),
     ...(locationId && { locationId }),
     ...(margin === undefined ? {} : { margin }),
+    ...(revealed === undefined ? {} : { revealed }),
   };
   return scopes.flatMap((scope) =>
     listeners(state, occurrence, scope).map((cardId) => ({ window, scope, cardId, ...named })),
@@ -193,12 +198,16 @@ export function windowsOpenedBy(
       return openFor(state, discovered, 'self');
     }
     case 'SkillTestResolved': {
-      const { action, subject, outcome, investigatorId } = event;
+      const { action, subject, outcome, investigatorId, revealed } = event;
       const succeeded = outcome === 'pass' ? succeededWindows(state, event) : [];
       if (subject === undefined) return succeeded;
       const self = [subject, ...cardsInZone(state, { kind: 'attachedTo', hostId: subject })];
       const tested = testWindows('tested', outcome, action).flatMap((window) =>
-        openFor(state, { window, subjectId: subject, investigatorId, self }, 'self'),
+        openFor(
+          state,
+          { window, subjectId: subject, investigatorId, self, ...(revealed && { revealed }) },
+          'self',
+        ),
       );
       return [...tested, ...succeeded];
     }
