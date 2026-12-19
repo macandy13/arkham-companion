@@ -1182,6 +1182,8 @@ export const appTexts = {
     no: 'No',
     agendaHeld: 'Not until the end of the phase (a card stops it)',
     attack: 'Take the attack',
+    attackDiscarding: 'Discard at random, then take the attack',
+    attackHandEmpty: 'No cards to discard: take the stronger attack',
     takeWounds: 'Take them',
     doesNotProvoke: 'Does not provoke',
     attackCancelled: 'The attack is cancelled',

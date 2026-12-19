@@ -1,9 +1,9 @@
 import { assertNever } from '@arkham/util';
-import type { EngineContext } from './cards';
+import { cardStats, type EngineContext } from './cards';
 import { decisionId, type DecisionId, type InstanceId, type InvestigatorId } from './ids';
 import { requireCard } from './lookup';
 import { enemyAttackValues } from './enemies';
-import type { Decision, GameState } from './state';
+import type { AnswerableCommand, Decision, DecisionOption, GameState } from './state';
 
 /**
  * Every enemy attack the engine asks the attacked investigator about, each a `confirm` decision
@@ -65,21 +65,7 @@ export function attackDecision(
     prompt: asked.prompt,
     decider: { kind: 'investigator', investigatorId },
     options: [
-      {
-        id: 'attack',
-        label: 'decision.attack',
-        commands: [
-          {
-            type: 'DealEnemyAttack',
-            kind,
-            enemyId,
-            investigatorId,
-            damage: { answer: 'damage' },
-            horror: { answer: 'horror' },
-          },
-        ],
-        amounts: attackAmounts(ctx, state, enemyId),
-      },
+      ...attackOptions(ctx, state, kind, enemyId, investigatorId),
       {
         id: ATTACK_SKIP_OPTION,
         label: asked.skip,
@@ -90,6 +76,59 @@ export function attackDecision(
       },
     ],
   };
+}
+
+/**
+ * The ways the enemy's attack can be taken: `attack` at its damage and horror, which the players
+ * may lower. An enemy whose "when it attacks you" effect hangs on the attacked investigator's hand
+ * (`CardStats.attackDiscard`, Yithian Observer) splits it in two, as the app doesn't track hands:
+ * `attack` first discards at random (left to the players), `attackHandEmpty` is the attack with
+ * the bonus an investigator who cannot discard takes instead.
+ */
+function attackOptions(
+  ctx: EngineContext,
+  state: GameState,
+  kind: AttackKind,
+  enemyId: InstanceId,
+  investigatorId: InvestigatorId,
+): DecisionOption[] {
+  const enemy = requireCard(state.cards, enemyId);
+  const deal: AnswerableCommand = {
+    type: 'DealEnemyAttack',
+    kind,
+    enemyId,
+    investigatorId,
+    damage: { answer: 'damage' },
+    horror: { answer: 'horror' },
+  };
+  const { damage, horror } = enemyAttackValues(ctx, state, enemy);
+  const discard = cardStats(ctx.cards, enemy.code).attackDiscard;
+  if (discard === undefined)
+    return [
+      {
+        id: 'attack',
+        label: 'decision.attack',
+        commands: [deal],
+        amounts: amounts(damage, horror),
+      },
+    ];
+  return [
+    {
+      id: 'attack',
+      label: 'decision.attackDiscarding',
+      commands: [
+        { type: 'DiscardFromHand', investigatorId, amount: discard.atRandom, atRandom: true },
+        deal,
+      ],
+      amounts: amounts(damage, horror),
+    },
+    {
+      id: 'attackHandEmpty',
+      label: 'decision.attackHandEmpty',
+      commands: [deal],
+      amounts: amounts(damage + discard.damage, horror + discard.horror),
+    },
+  ];
 }
 
 /**
@@ -132,12 +171,8 @@ export function attackPrompt(kind: AttackKind): string {
   return ASKED[kind].prompt;
 }
 
-/**
- * The damage and horror the enemy's attack deals now, modifiers included (`enemyAttackValues`), as
- * the amounts an attack option starts from; the players can lower them.
- */
-function attackAmounts(ctx: EngineContext, state: GameState, enemyId: InstanceId) {
-  const { damage, horror } = enemyAttackValues(ctx, state, requireCard(state.cards, enemyId));
+/** The damage and horror an attack option starts from; the players can lower them. */
+function amounts(damage: number, horror: number) {
   return { damage: { default: damage, min: 0 }, horror: { default: horror, min: 0 } };
 }
 
