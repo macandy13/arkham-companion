@@ -36,11 +36,11 @@ The cards below search or dig through a deck, draw from a deck of their own, or 
 "Search the encounter deck and discard pile for a [[Cultist]] enemy and draw it. Shuffle the encounter deck" (Mysterious Chanting):
 
 - The investigator who drew the card picks one of the matching cards and draws it, resolving it like any draw (an enemy spawns engaged with them); with no match nothing is drawn (Grimoire, Search).
-  Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Mysterious Chanting › draws Wizard of the Order with no Cultist in play`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L618)
+  Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Mysterious Chanting › draws Wizard of the Order with no Cultist in play`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L637)
   Test: [`packages/engine/src/triggers.test.ts › doom on the nearest Cultist enemy, or a search for one › draws a cultist from $where when none is in play, then shuffles the deck`](../../../packages/engine/src/triggers.test.ts#L3130)
 - The engine takes the first match, deck first, for now (#346).
 - The shuffle is its own sentence, so it happens even while a Cultist is in play (our reading of the card text; no ruling found).
-  Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Mysterious Chanting › draws nothing with a Cultist in play, and shuffles the encounter deck`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L601)
+  Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Mysterious Chanting › draws nothing with a Cultist in play, and shuffles the encounter deck`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L620)
   Test: [`packages/engine/src/triggers.test.ts › doom on the nearest Cultist enemy, or a search for one › places no doom and finds nothing without a cultist in the game, but shuffles the deck`](../../../packages/engine/src/triggers.test.ts#L3108)
 - Ghoul Pits searches once per point its agility test fails by, each search drawing one Swarm of Rats, and its "Shuffle the encounter deck" is its own sentence too, so a passed test shuffles as well (our reading; no ruling found).
   Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering location and enemy abilities › has tank draw a Swarm of Rats per point failed in the Ghoul Pits, then shuffles the deck`](../../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L403)
@@ -82,7 +82,7 @@ The Midnight Masks' Cultist deck is a deck of its own, out of play:
   Test: [`packages/engine/src/encounter.test.ts › DrawCard › discards a treachery drawn from the Cultist deck, as an encounter draw does`](../../../packages/engine/src/encounter.test.ts#L653)
   Test: [`packages/engine/src/encounter.test.ts › DrawCard › draws the top encounter card for a surging card from the Cultist deck`](../../../packages/engine/src/encounter.test.ts#L664)
 - With the deck empty the act's action can't change the game state, so it can't be taken and its clues aren't spent (an ability can be initiated only if its effect could change the game state, [Abilities](https://arkhamdb.com/rules#Abilities)); the engine refuses the action as a whole, so nobody pays, though it still offers the action.
-  Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Uncovering the Conspiracy › is refused with the Cultist deck empty, and nobody pays`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L309)
+  Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Uncovering the Conspiracy › is refused with the Cultist deck empty, and nobody pays`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L328)
 
 ## The card beneath your location
 

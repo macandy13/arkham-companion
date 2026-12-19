@@ -8,6 +8,7 @@ import {
   type Ability,
   type ActAdvanceRule,
   type CardAction,
+  type CardFilter,
   type CardCode,
   type Modifier,
   type GroupClueCost,
@@ -178,6 +179,8 @@ export interface LocationOptions {
   modifiers?: readonly Modifier[];
   /** The clues the investigators spend as a group to enter it while unrevealed (Underground Cistern). */
   enterCost?: GroupClueCost;
+  /** The enemies that spawn here instead of at their normal location (Your House, the Ghoul Priest). */
+  spawnsHere?: CardFilter;
 }
 
 /** Card stats for a hand-entered location of `set`, with both printed sides. */
@@ -200,6 +203,7 @@ function location({
   restrictions,
   modifiers,
   enterCost,
+  spawnsHere,
   pictures,
 }: LocationOptions): CardStats {
   return {
@@ -220,6 +224,7 @@ function location({
     ...(restrictions === undefined ? {} : { restrictions }),
     ...(modifiers === undefined ? {} : { modifiers }),
     ...(enterCost === undefined ? {} : { enterCost }),
+    ...(spawnsHere === undefined ? {} : { spawnsHere }),
   };
 }
 

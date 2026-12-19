@@ -17,7 +17,7 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
    Test: [`packages/engine/src/phases.test.ts › mythos phase › starts the draws with the lead investigator, then follows the seats`](../../packages/engine/src/phases.test.ts#L217)
    Test: [`packages/engine/src/phases.test.ts › mythos phase › skips the draw of an investigator defeated before their turn to draw`](../../packages/engine/src/phases.test.ts#L308)
 5. Player window, then the phase ends (framework step 1.5): "at the end of the mythos phase" forced abilities resolve (Wizard of the Order).
-   Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › places 1 doom on Wizard of the Order as the mythos phase ends`](../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L539)
+   Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › places 1 doom on Wizard of the Order as the mythos phase ends`](../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L558)
    Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › places 1 doom on the Corpse-Taker as the mythos phase of round 2 ends`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L458)
 
 ## Investigation
@@ -55,7 +55,7 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
 1. [Hunter](hunter.md) enemies move (also [patrol](https://arkhamdb.com/rules#Patrol) enemies).
    Test: [`packages/engine/src/phases.test.ts › enemy phase › moves the hunters (3.2), then lists the attacks of the ready engaged enemies (3.3)`](../../packages/engine/src/phases.test.ts#L328)
 2. In player order, each investigator resolves the attacks of all ready enemies engaged with them, in an order the investigator chooses, before the next investigator's.
-   Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › lists ready engaged enemies per investigator in seat order, with their damage and horror`](../../packages/engine/src/enemies.test.ts#L1215)
+   Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › lists ready engaged enemies per investigator in seat order, with their damage and horror`](../../packages/engine/src/enemies.test.ts#L1216)
    - An attack deals its damage and horror at the same time.
      Test: [`packages/engine/src/phases.test.ts › enemy phase › defeats an investigator once from damage and horror dealt together`](../../packages/engine/src/phases.test.ts#L426)
    - The enemy exhausts after its attack and any triggered abilities resolve.

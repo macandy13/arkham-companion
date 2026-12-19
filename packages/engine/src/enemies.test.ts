@@ -4,6 +4,7 @@ import {
   afterEntering,
   apply,
   atLocation,
+  cardCode,
   blankAsset,
   blankEnemy,
   blankLocation,
@@ -1570,6 +1571,60 @@ describe('SpawnEnemy with a filtered spawn instruction', () => {
     expect(after.pending).toMatchObject([
       { kind: 'chooseLocation', options: [{ target: cellar }, { target: attic }] },
     ]);
+  });
+});
+
+describe('SpawnEnemy with a location that takes the enemy instead', () => {
+  /** Like Your House: "When the ghoul spawns: Spawn it here instead of at its normal location." */
+  const houseCard = blankLocation('house', { spawnsHere: { code: cardCode('ghoul') } });
+  const house = instanceId('house');
+  /** Alice draws in the hall; the house is revealed unless `revealed` says otherwise. */
+  const withHouse = (revealed: boolean) =>
+    aliceInHall.withLocation(house, houseCard, { revealed }).withConnection(hall, house);
+
+  it.each([
+    {
+      enemy: 'ghoul',
+      card: ghoulCard,
+      revealed: true,
+      where: 'in the house',
+      zone: atLocation(house),
+    },
+    {
+      enemy: 'ghoul',
+      card: ghoulCard,
+      revealed: false,
+      where: 'engaged with alice',
+      zone: engagedWith(alice),
+    },
+    {
+      enemy: 'victory_ghoul',
+      card: victoryGhoulCard,
+      revealed: true,
+      where: 'engaged with alice',
+      zone: engagedWith(alice),
+    },
+  ])(
+    'spawns the $enemy alice draws $where while the house is revealed: $revealed',
+    ({ card, revealed, zone }) => {
+      const { context, state } = withHouse(revealed).withCard(ghoul, card, setAside).start();
+
+      const after = stateAfter(context, state, {
+        type: 'SpawnEnemy',
+        enemyId: ghoul,
+        investigatorId: alice,
+      });
+
+      expect(zoneOf(after, ghoul)).toEqual(zone);
+    },
+  );
+
+  it('wins over a card effect that spawns the ghoul in the cellar', () => {
+    const { context, state } = withHouse(true).withCard(ghoul, ghoulCard, setAside).start();
+
+    const after = stateAfter(context, state, { type: 'SpawnEnemy', enemyId: ghoul, at: cellar });
+
+    expect(zoneOf(after, ghoul)).toEqual(atLocation(house));
   });
 });
 
