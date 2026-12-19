@@ -7,7 +7,7 @@ import type { Brand, CardCode, CardImagePath, DecisionId, EncounterSetCode } fro
 import type { Keyword, KeywordGrant } from './keywords';
 import type { CardFilter } from './lookup';
 import type { ScenarioDefinition } from './scenario';
-import type { SkillName, SkillTest, SkillValues } from './state';
+import type { SkillName, SkillTest, SkillValues, TestedAction } from './state';
 import { CommandRejected } from './rejection';
 import { parsePrey, type PreyInstruction } from './prey_instruction';
 import { parseSpawn, type SpawnInstruction } from './spawn_instruction';
@@ -202,6 +202,13 @@ export interface CardStats {
    * here instead of at its normal location"); `spawnPlan` reads it before anything else.
    */
   spawnsHere?: CardFilter;
+  /**
+   * Only on locations: the basic action during which a test of an investigator here reveals and
+   * resolves one additional chaos token once its reveal is done ("Forced – After you reveal a
+   * chaos token … while investigating this location: Reveal and resolve an additional chaos token.
+   * (Limit once per test.)", Lakeside; Wooden Bridge for evading). `revealRules` reads it.
+   */
+  extraTokenWhile?: TestedAction;
   /**
    * How the act advances, as its card states it (`ActAdvanceRule`). The act builders add the
    * ability or action that does it (`withAdvance`); the board shows it from here.

@@ -10,6 +10,7 @@ import {
   type AttackDiscard,
   type CardAction,
   type CardFilter,
+  type TestedAction,
   type CardCode,
   type Modifier,
   type GroupClueCost,
@@ -182,6 +183,8 @@ export interface LocationOptions {
   enterCost?: GroupClueCost;
   /** The enemies that spawn here instead of at their normal location (Your House, the Ghoul Priest). */
   spawnsHere?: CardFilter;
+  /** The action during which a test here reveals an additional chaos token (Lakeside). */
+  extraTokenWhile?: TestedAction;
   /** The test to move out of it, whose fail cancels the move (Arkham Woods, Twisting Paths). */
   leaveTest?: CardStats['leaveTest'];
 }
@@ -207,6 +210,7 @@ function location({
   modifiers,
   enterCost,
   spawnsHere,
+  extraTokenWhile,
   leaveTest,
   pictures,
 }: LocationOptions): CardStats {
@@ -229,6 +233,7 @@ function location({
     ...(modifiers === undefined ? {} : { modifiers }),
     ...(enterCost === undefined ? {} : { enterCost }),
     ...(spawnsHere === undefined ? {} : { spawnsHere }),
+    ...(extraTokenWhile === undefined ? {} : { extraTokenWhile }),
     ...(leaveTest === undefined ? {} : { leaveTest }),
   };
 }

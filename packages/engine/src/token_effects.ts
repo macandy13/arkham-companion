@@ -1,7 +1,8 @@
 import { assertNever } from '@arkham/util';
 import { conditionHolds } from './abilities/resolve';
 import type { OpenedWindow } from './abilities/windows';
-import type { EngineContext } from './cards';
+import { cardStats, type EngineContext } from './cards';
+import type { RevealRules, SkillTestContext } from './skill_modifiers';
 import type { Command, ResolveEffect } from './commands';
 import { answerOutcome, pendingDecision } from './decisions';
 import {
@@ -110,7 +111,7 @@ function timingFits(timing: TokenEffect['timing'], outcome: SkillTestOutcome): b
  * tokens they know themselves. The board does not change while the tokens come out, so it is read
  * once for the whole draw.
  */
-export function tokensRevealingAnother(
+function tokensRevealingAnother(
   ctx: EngineContext,
   state: GameState,
   tester: InvestigatorId,
@@ -125,4 +126,31 @@ export function tokensRevealingAnother(
       (reveals.condition === undefined || conditionHolds(ctx, state, reveals.condition, view))
     );
   });
+}
+
+/**
+ * What makes `test` reveal more than one token (`RevealRules`): the symbol tokens that make the
+ * tester reveal another (`tokensRevealingAnother`), and one extra reveal when the tester's location
+ * adds a token to tests of the test's basic action (`CardStats.extraTokenWhile`: Lakeside while
+ * investigating, Wooden Bridge while evading; once per test, so never more than one). The draw
+ * (`drawTokens`, `continueDraw`) and the odds (`skillTestOdds`) take them.
+ */
+export function revealRules(
+  ctx: EngineContext,
+  state: GameState,
+  test: Pick<SkillTestContext, 'investigatorId' | 'locationId' | 'action' | 'subject'>,
+): RevealRules {
+  const { investigatorId, locationId, action, subject } = test;
+  // "While investigating this location" is the location investigated, which In the Know puts
+  // elsewhere; "an evasion attempt at this location" stays where the tester is.
+  const at = action === 'investigate' ? (subject ?? locationId) : locationId;
+  const location = at === undefined ? undefined : state.cards[at];
+  const adds =
+    action !== undefined &&
+    location !== undefined &&
+    cardStats(ctx.cards, location.code).extraTokenWhile === action;
+  return {
+    revealing: tokensRevealingAnother(ctx, state, investigatorId, locationId),
+    extra: adds ? 1 : 0,
+  };
 }

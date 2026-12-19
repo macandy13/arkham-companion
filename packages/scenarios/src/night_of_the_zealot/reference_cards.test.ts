@@ -15,6 +15,7 @@ import {
   type Difficulty,
   type GameState,
   type ScenarioReference,
+  type SkillTest,
   type SkillTestOutcome,
 } from '@arkham/engine';
 import { afterAnsweredTest, answerTest, codesIn, tokensOf } from '@arkham/engine/test/utils';
@@ -26,6 +27,8 @@ const dread = instanceId('dread');
 const cultistHere = instanceId('cultist_here');
 const cultistNextDoor = instanceId('cultist_next_door');
 const alice = investigatorId('alice');
+/** A willpower (3) test of a card, which no location adds a token to. */
+const willpowerTest: SkillTest = { skill: 'willpower', difficulty: 3 };
 const cultistCard = blankEnemy('cultist', { traits: [trait('Cultist')] });
 const ghoulCard = blankEnemy('ghoul', { traits: [trait('Ghoul')] });
 const monsterCard = blankEnemy('monster', { traits: [trait('Monster')] });
@@ -105,7 +108,9 @@ describe('The Gathering reference card', () => {
     ({ difficulty, revealing }) => {
       const { context, state } = aliceTesting(theGathering.reference, difficulty).start();
 
-      expect(boardView(context, state).revealingTokens(alice)).toEqual(revealing);
+      expect(boardView(context, state).revealRules(alice, willpowerTest).revealing).toEqual(
+        revealing,
+      );
     },
   );
 
@@ -204,7 +209,9 @@ describe('The Midnight Masks reference card', () => {
     ({ table, revealing }) => {
       const { context, state } = table.start();
 
-      expect(boardView(context, state).revealingTokens(alice)).toEqual(revealing);
+      expect(boardView(context, state).revealRules(alice, willpowerTest).revealing).toEqual(
+        revealing,
+      );
     },
   );
 });
@@ -259,7 +266,9 @@ describe('The Devourer Below reference card', () => {
         )
         .start();
 
-      expect(boardView(context, state).revealingTokens(alice)).toEqual(revealing);
+      expect(boardView(context, state).revealRules(alice, willpowerTest).revealing).toEqual(
+        revealing,
+      );
     },
   );
 

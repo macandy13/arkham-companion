@@ -811,6 +811,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
         card: expect.objectContaining({ name: 'Attic' }),
         for: roland,
         test: { skill: 'intellect', difficulty: 1, action: 'investigate' },
+        testSubject: table.board.location(byName('Attic')).id,
         action: 'investigate',
         options: ['pass', 'fail'],
         labels: { pass: 'decision.pass', fail: 'decision.fail' },

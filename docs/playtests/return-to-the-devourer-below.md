@@ -20,11 +20,12 @@ Everything in [The Devourer Below's checklist](the-devourer-below.md) holds too,
 
 - [ ] Arkham Woods (Great Willow): after an investigator there succeeds at a test on a treachery, that treachery gains surge, once per round for the group.
 - [ ] Arkham Woods (Corpse-Ridden Clearing): enemies there take at most 1 damage from each attack.
+- [ ] Arkham Woods (Lakeside) and (Wooden Bridge): the app's chaos bag draws one more token, and resolves it, for an investigation at the Lakeside or an evasion at the Wooden Bridge.
 - [ ] Umôrdhoth's Hunger: each investigator discards 1 random card by hand and is asked whether their hand is now empty (then they are killed); each enemy in play heals 1 damage.
 
 ## Left to the players
 
-- Arkham Woods (Lakeside) and (Wooden Bridge): the extra chaos token while investigating or evading there (#1900).
+- Arkham Woods (Lakeside) and (Wooden Bridge): the extra chaos token while investigating or evading there, when the tokens come from a real bag.
 - Everything The Devourer Below's checklist leaves to the players.
 
 ## Reporting a problem
