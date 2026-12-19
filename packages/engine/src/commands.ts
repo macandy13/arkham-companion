@@ -927,11 +927,19 @@ export interface DrawCard {
  * resolves them one at a time in the order they choose: a `chooseCard` decision (`drawOrder`)
  * whose options draw the chosen card from there (`DrawCard` with a `card` pick) and then ask again
  * about the rest (`cards`). A deck with fewer cards is reset and the draw completed from the new
- * deck. Produces `CardMoved` and `DecisionRequested`, or the one draw's events.
+ * deck. A drawer defeated meanwhile draws no more: the cards still waiting go back on top of the
+ * encounter deck. Produces `CardMoved` and `DecisionRequested`, or the one draw's events.
  */
 export type DrawEncounterCards = {
   type: 'DrawEncounterCards';
   investigatorId: InvestigatorId;
+  /**
+   * "…. Then, add Alma Hill to the victory display": what follows the draw, resolved once every
+   * drawn card has, and only while the drawer is still in the scenario (Rules Reference, "Then":
+   * the text before "then" must resolve in full). The engine defers them (`ResolveEffect`) as the
+   * ability resolves, and queues them as a `thenAfterDraw` step after the last card.
+   */
+  then?: readonly Command[];
 } & (
   | {
       /** How many cards it draws from the top of the encounter deck. */

@@ -660,6 +660,9 @@ function withDeferredOutcomes(effect: AbilityEffect, opened: OpenedWindow): unkn
     }));
     return { ...effect, decision: { ...effect.decision, options } };
   }
+  // "Then, …" after drawing several cards resolves only after all of them, against the state then.
+  if (effect.type === 'DrawEncounterCards' && effect.then !== undefined)
+    return { ...effect, then: defer(effect.then) };
   if (effect.type !== 'TestSkill') return effect;
   return {
     ...effect,

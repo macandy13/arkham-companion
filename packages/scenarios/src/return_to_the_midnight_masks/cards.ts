@@ -390,7 +390,7 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     keywords: [spawn('Southside')],
     actions: [
       parleyAction({
-        effects: [drawTopEncounterCards(3), move(self(), victoryDisplay)],
+        effects: [drawTopEncounterCards(3, { then: [move(self(), victoryDisplay)] })],
       }),
     ],
   }),

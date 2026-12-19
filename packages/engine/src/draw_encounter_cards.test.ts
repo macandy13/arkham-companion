@@ -34,7 +34,9 @@ const bystander = instanceId('bystander');
 /** "[action] Parley. Draw the top 3 cards of the encounter deck. Then, add this enemy to the victory display." */
 const informantCard = blankEnemy('informant', {
   keywords: [{ name: 'aloof' }],
-  actions: [parleyAction({ effects: [drawTopEncounterCards(3), move(self(), victoryDisplay)] })],
+  actions: [
+    parleyAction({ effects: [drawTopEncounterCards(3, { then: [move(self(), victoryDisplay)] })] }),
+  ],
 });
 
 /**
@@ -130,23 +132,22 @@ describe('drawing the top cards of the encounter deck together', () => {
     expect(table.state.cards[informant]?.zone).toEqual(victoryDisplay);
   });
 
-  it('discards the cards still waiting once the first one defeats alice', () => {
+  it('puts the cards still waiting back on the deck and skips the Then once the first one defeats alice', () => {
     const deadly = instanceId('deadly');
     const table = informantWith([
       [deadly, blankTreachery('deadly', { abilities: [whenRevealed(direct(takeDamage(20)))] })],
       [rat, ratCard],
       [ghoul, ghoulCard],
+      [bystander, bystanderCard],
     ]);
     table.useCardAction(alice, informant);
 
     table.answerOnly('deadly');
     table.resolveRevelation(deadly);
 
-    expect(table.state.cards[rat]?.zone).toEqual(encounterDiscard);
-    expect(table.state.cards[ghoul]?.zone).toEqual(encounterDiscard);
+    expect(table.board.namesIn(encounterDeck)).toEqual(['rat', 'ghoul', 'bystander']);
+    expect(table.state.cards[informant]?.zone).toEqual(atLocation(hall));
     expect(table.state.pending).toEqual([]);
-    // Our reading: the ability resolves as completely as it can, so its "Then" part still happens.
-    expect(table.state.cards[informant]?.zone).toEqual(victoryDisplay);
   });
 
   it('draws only the 1 card the deck and discard hold, then adds the informant to the victory display', () => {

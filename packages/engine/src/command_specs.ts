@@ -9,7 +9,11 @@ import type {
   DrawCard,
   DrawEncounterCards,
   DrawWeakness,
+  ResolveEffect,
 } from './commands';
+import { cardsInZone } from './lookup';
+import { replay } from './reducer';
+import { drawnZone } from './zone';
 import { handleDealEnemyAttack, handleEnemyAttacks } from './attacks_of_opportunity';
 import { handleMarginEntry, handleRequestDecision, handleResolveDecision } from './decisions';
 import { agendaThresholdDecision, handleHoldAgendaAdvance } from './doom';
@@ -206,6 +210,25 @@ function placeDrawnCard(
   ];
 }
 
+/**
+ * `DrawEncounterCards`, continued: its last card is placed like any draw (`placeDrawnCard`), and
+ * once no drawn card waits any more, its "Then" effects follow (`thenAfterDraw`).
+ */
+function continueDrawnTogether(
+  command: DrawEncounterCards,
+  own: readonly Event[],
+  _ctx: EngineContext,
+  state: GameState,
+): Continuation[] {
+  const placed = placeDrawnCard(command, own);
+  const then = (command.then ?? []).filter(
+    (effect): effect is ResolveEffect => effect.type === 'ResolveEffect',
+  );
+  const stillWaiting = cardsInZone(replay(own, state), drawnZone).length > 0;
+  if (then.length === 0 || stillWaiting) return placed;
+  return [...placed, { kind: 'thenAfterDraw', investigatorId: command.investigatorId, then }];
+}
+
 /** `provokes` of the action commands: the command when the players took it as an action. */
 function asAction<C extends HeldAction & ActionCommand>(command: C): C | undefined {
   return command.asAction === true ? command : undefined;
@@ -304,7 +327,7 @@ const COMMAND_SPECS: CommandSpecs = {
   SpawnEnemy: { handle: handleSpawnEnemy },
   // The card's revelation resolves before the card is placed.
   DrawCard: { handle: handleDrawCard, continueWith: placeDrawnCard },
-  DrawEncounterCards: { handle: handleDrawEncounterCards, continueWith: placeDrawnCard },
+  DrawEncounterCards: { handle: handleDrawEncounterCards, continueWith: continueDrawnTogether },
   EngageEnemy: {
     handle: handleEngageEnemy,
     // The other engaged enemies attack: the one being engaged is not engaged yet, and a massive
