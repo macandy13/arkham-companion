@@ -55,6 +55,7 @@ export function RemindAction({
         caption={t('reminders.caption')}
         name={t('reminders.add', { card: card.name })}
         disabled={busy}
+        opensDialog
         onClick={() => {
           setHolderKey(holders?.[0]?.key);
           setOpen(true);
