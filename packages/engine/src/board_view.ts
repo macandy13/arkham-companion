@@ -1277,14 +1277,21 @@ export class BoardView {
    * A skill test the players take at the table outside any decision, such as one a player card
    * asks for: the investigator's skill against the `test`'s difficulty, with the players'
    * `input` (their modifier and the tokens they drew), as `skillTestSuggestion` computes it at
-   * their location. Nothing is played: the game does not change.
+   * their location, about `subject` for a basic action's test (`DecisionView.testSubject`: the
+   * Hunting Nightgaunt evaded). Nothing is played: the game does not change.
    */
   skillTest(
     investigator: InvestigatorId,
     test: SkillTest,
     input: SkillTestInput = {},
+    subject?: InstanceId,
   ): SkillTestSuggestion {
-    return skillTestSuggestion(this.ctx, this.state, this.testContext(investigator, test), input);
+    return skillTestSuggestion(
+      this.ctx,
+      this.state,
+      this.testContext(investigator, test, subject),
+      input,
+    );
   }
 
   /**
