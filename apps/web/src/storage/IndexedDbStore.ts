@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import {
+  LOG_MIGRATIONS,
   STATE_VERSION,
   campaign,
   campaignId as toCampaignId,
@@ -29,10 +30,11 @@ import {
   type NewGame,
   type Snapshot,
   type StoredEvent,
+  type LogMigration,
 } from '@arkham/engine';
 import type { CardCatalog, CardDef } from '@arkham/carddata';
 import { withoutValue } from '@arkham/util';
-import { EventLogTables } from './eventLog';
+import { EventLogTables, logVersionOf } from './eventLog';
 
 export { SeqConflictError } from './eventLog';
 
@@ -73,6 +75,8 @@ interface GameRow {
   createdAt: number;
   updatedAt: number;
   lastSeq: number;
+  /** Not indexed; the `STATE_VERSION` of its events (`logVersionOf`). */
+  logVersion?: number;
   /** Not indexed, so it needs no schema version; absent until the players dismiss a notice. */
   readNotices?: ReadNotices;
   /** Not indexed either; absent until chosen (`DEFAULT_RELIANCE`). */
@@ -92,6 +96,8 @@ interface CampaignRow {
   createdAt: number;
   updatedAt: number;
   lastSeq: number;
+  /** Not indexed; the `STATE_VERSION` of its events (`logVersionOf`). */
+  logVersion?: number;
   /** Not indexed, so it needs no schema version; absent until chosen (`DEFAULT_RELIANCE`). */
   reliance?: Reliance;
 }
@@ -143,6 +149,43 @@ class ArkhamDb extends Dexie {
   }
 }
 
+/**
+ * Rewrites every game and campaign log an older app saved (`logVersionOf` below `STATE_VERSION`)
+ * as this one writes it (`EventLogTables.migrate`), each in its own transaction, so the app never
+ * reads an old event: run as the database opens, through `vipDb`, which Dexie lets through before
+ * any other query. A game's snapshot and cached progress stay: the older app wrote them at its
+ * own `STATE_VERSION`, so `loadGame` replays the migrated log instead. Logs of a newer app (a PR
+ * preview on the same origin) stay as they are.
+ */
+async function migrateOlderLogs(vipDb: Dexie, migrations: readonly LogMigration[]): Promise<void> {
+  const games = new EventLogTables<'gameId', GameId, GameRow, StoredEvent, Event, ChangeCause>(
+    vipDb,
+    'gameId',
+    'game',
+    vipDb.table('games'),
+    vipDb.table('events'),
+  );
+  const campaigns = new EventLogTables<
+    'campaignId',
+    CampaignId,
+    CampaignRow,
+    StoredCampaignEvent,
+    CampaignEvent,
+    CampaignChangeCause
+  >(vipDb, 'campaignId', 'campaign', vipDb.table('campaigns'), vipDb.table('campaignEvents'));
+  const older = (row: { logVersion?: number }) => logVersionOf(row) < STATE_VERSION;
+  for (const row of (await games.rows.toArray()).filter(older)) {
+    await vipDb.transaction('rw', games.rows, games.events, () =>
+      games.migrate(row, 'game', migrations),
+    );
+  }
+  for (const row of (await campaigns.rows.toArray()).filter(older)) {
+    await vipDb.transaction('rw', campaigns.rows, campaigns.events, () =>
+      campaigns.migrate(row, 'campaign', migrations),
+    );
+  }
+}
+
 /** Write a snapshot automatically once this many events lie beyond the last one. */
 const SNAPSHOT_INTERVAL = 50;
 
@@ -171,8 +214,13 @@ export class IndexedDbStore implements GameStore {
     CampaignChangeCause
   >;
 
-  constructor(dbName = 'arkham-companion') {
+  /**
+   * `migrations` rewrite the logs an older app saved (`LOG_MIGRATIONS`; tests pass their own),
+   * once, when the database opens, before anything reads them.
+   */
+  constructor(dbName = 'arkham-companion', migrations: readonly LogMigration[] = LOG_MIGRATIONS) {
     this.db = new ArkhamDb(dbName);
+    this.db.on('ready', (vipDb) => migrateOlderLogs(vipDb, migrations), false);
     this.games = new EventLogTables(this.db, 'gameId', 'game', this.db.games, this.db.events);
     this.campaigns = new EventLogTables(
       this.db,
@@ -194,6 +242,7 @@ export class IndexedDbStore implements GameStore {
       createdAt: now,
       updatedAt: now,
       lastSeq: 0,
+      logVersion: STATE_VERSION,
     });
     return gameId;
   }
@@ -215,7 +264,8 @@ export class IndexedDbStore implements GameStore {
       const game = await this.db.games.get(gameId);
       if (!game) return undefined;
       let snapshot = await this.db.snapshots.get(gameId);
-      if (snapshot && snapshot.stateVersion !== STATE_VERSION) snapshot = undefined; // no migrations yet: replay instead
+      // A snapshot of another state version holds another GameState shape: replay the log instead.
+      if (snapshot && snapshot.stateVersion !== STATE_VERSION) snapshot = undefined;
       const fromSeq = snapshot?.seq ?? 0;
       const tail = await this.db.events
         .where('[gameId+seq]')
@@ -340,6 +390,7 @@ export class IndexedDbStore implements GameStore {
           createdAt: game.events[0]?.timestamp ?? now,
           updatedAt: game.events.at(-1)?.timestamp ?? now,
           lastSeq: game.events.length,
+          logVersion: STATE_VERSION,
         },
         game.events,
       );
@@ -361,6 +412,7 @@ export class IndexedDbStore implements GameStore {
       createdAt: now,
       updatedAt: now,
       lastSeq: 0,
+      logVersion: STATE_VERSION,
     });
     return campaignId;
   }
@@ -402,6 +454,7 @@ export class IndexedDbStore implements GameStore {
           createdAt: imported.events[0]?.timestamp ?? now,
           updatedAt: imported.events.at(-1)?.timestamp ?? now,
           lastSeq: imported.events.length,
+          logVersion: STATE_VERSION,
         },
         imported.events.map((e) => ({
           ...e,
