@@ -120,10 +120,13 @@ function tokensRevealingAnother(
 export function revealRules(
   ctx: EngineContext,
   state: GameState,
-  test: Pick<SkillTestContext, 'investigatorId' | 'locationId' | 'action'>,
+  test: Pick<SkillTestContext, 'investigatorId' | 'locationId' | 'action' | 'subject'>,
 ): RevealRules {
-  const { investigatorId, locationId, action } = test;
-  const location = locationId === undefined ? undefined : state.cards[locationId];
+  const { investigatorId, locationId, action, subject } = test;
+  // "While investigating this location" is the location investigated, which In the Know puts
+  // elsewhere; "an evasion attempt at this location" stays where the tester is.
+  const at = action === 'investigate' ? (subject ?? locationId) : locationId;
+  const location = at === undefined ? undefined : state.cards[at];
   const adds =
     action !== undefined &&
     location !== undefined &&

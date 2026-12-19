@@ -38,6 +38,8 @@ export interface SkillTestContext {
   locationId?: InstanceId;
   /** The basic action the test belongs to (`SkillTest.action`); absent for a card's test. */
   action?: TestedAction;
+  /** What the test is about (`Decision.subject`): the location investigated, which In the Know puts elsewhere. */
+  subject?: InstanceId;
 }
 
 /**
@@ -135,14 +137,18 @@ export function revealsMore(
 ): boolean {
   const last = revealed.at(-1);
   if (last === undefined || hasSecondFrost(revealed)) return false;
-  const goesOn = (token: ChaosToken) =>
-    revealsAnotherToken(token) || rules.revealing.includes(token);
-  if (goesOn(last)) return true;
-  const revealsDone = revealed.filter((token) => !goesOn(token)).length;
+  if (callsForAnother(last, rules)) return true;
+  const revealsDone = revealed.filter((token) => !callsForAnother(token, rules)).length;
   return revealsDone <= rules.extra;
 }
 
-function hasSecondFrost(revealed: readonly ChaosToken[]): boolean {
+/** Whether `token` makes the tester reveal another as it comes out (`RevealRules.revealing`). */
+export function callsForAnother(token: ChaosToken, rules: RevealRules): boolean {
+  return revealsAnotherToken(token) || rules.revealing.includes(token);
+}
+
+/** Whether `revealed` holds a second frost, which ends the reveals (`revealsMore`). */
+export function hasSecondFrost(revealed: readonly ChaosToken[]): boolean {
   return revealed.filter((token) => token === 'frost').length >= 2;
 }
 

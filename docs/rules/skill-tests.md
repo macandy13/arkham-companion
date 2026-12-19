@@ -11,11 +11,16 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
      Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Arkham Woods investigated with another skill › tests alice’s $skill as she investigates the $woodsName`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L221)
 2. Commit cards: the tester commits any number, and each other investigator at the same location commits up to one. Each matching or wild icon gives +1.
 3. Reveal a chaos token.
-   Test: [`packages/engine/src/draw_tokens.test.ts › revealTokens › reveals $count of $bag: $revealed`](../../packages/engine/src/draw_tokens.test.ts#L316)
-   - "After you reveal a chaos token from the chaos bag while investigating this location: Reveal and resolve an additional chaos token. (Limit once per test.)" (Lakeside; Wooden Bridge "during an evasion attempt") adds one more reveal once the first one is done, a bless or curse it brought out included; the extra token resolves like the first and can bring out more itself. A second frost ends all reveals, the extra one too. It counts at the tester's location, for that basic action only.
+   Test: [`packages/engine/src/draw_tokens.test.ts › revealTokens › reveals $count of $bag: $revealed`](../../packages/engine/src/draw_tokens.test.ts#L329)
+   - "After you reveal a chaos token from the chaos bag while investigating this location: Reveal and resolve an additional chaos token. (Limit once per test.)" (Lakeside; Wooden Bridge "during an evasion attempt at this location") adds one more reveal, which resolves like the first and can bring out more itself (a bless revealed as the extra token reveals another). The app makes it once the first reveal is done, a bless or curse it brought out included; no ruling orders the two, and the tokens that come out are the same either way (our reading). Once per test: a token ignored or cancelled afterwards still was revealed, so it adds no second extra reveal, and redrawing the first token keeps the extra one. A second frost ends all reveals, the extra one too. Lakeside counts for the location investigated, also from elsewhere (In the Know); Wooden Bridge for an evasion by an investigator there.
      Test: [`packages/engine/src/draw_tokens.test.ts › a draw at a location that adds a chaos token to the test › draws $drawn from $bag, one reveal and an extra one`](../../packages/engine/src/draw_tokens.test.ts#L88)
-     Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Arkham Woods (Lakeside and Wooden Bridge) › has alice reveal $extra additional token investigating the $woodsName`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L67)
-     Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Arkham Woods (Lakeside and Wooden Bridge) › has alice reveal $extra additional token evading at the $woodsName`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L78)
+     Test: [`packages/engine/src/draw_tokens.test.ts › a draw at a location that adds a chaos token to the test › starts the extra reveal anew, so redrawing the first token keeps it`](../../packages/engine/src/draw_tokens.test.ts#L92)
+     Test: [`packages/engine/src/draw_tokens.test.ts › a draw at a location that adds a chaos token to the test › stays finished once $what is ignored, as the extra reveal is once per test`](../../packages/engine/src/draw_tokens.test.ts#L109)
+     Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Arkham Woods (Lakeside and Wooden Bridge) › has alice reveal $extra additional token investigating the $woodsName`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L71)
+     Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Arkham Woods (Lakeside and Wooden Bridge) › has alice reveal 1 additional token investigating the Lakeside from elsewhere (In the Know)`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L79)
+     Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Arkham Woods (Lakeside and Wooden Bridge) › has alice reveal $extra additional token evading at the $woodsName`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L96)
+     - The odds the skill test dialog shows count the extra token.
+       Test: [`packages/engine/src/skill_test_odds.test.ts › skillTestOdds › reveals one more token investigating a lake that adds one: -1 and -1 fail, -1 and 0 pass`](../../packages/engine/src/skill_test_odds.test.ts#L136)
 4. Resolve its symbol:
    Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: scenario reference card › takes a symbol token modifier from the side for the difficulty, with its effect text`](../../packages/engine/src/skill_modifiers.test.ts#L395)
    - skull, cultist, tablet and elder thing use the scenario reference card,
@@ -65,18 +70,18 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
 8. Discard committed cards and return the tokens to the bag.
 
 Bless (+2), curse (-2), frost (-1) and the blood token (-1) each make the tester reveal another token, whose modifier also applies. A second frost token in the same test ends the reveals at once (no further token, though frost says to reveal another) and the test fails automatically, whatever was revealed before it ([RR "Frost Tokens"](https://arkhamdb.com/rules#Frost_Tokens)); frost tokens go back into the bag after the test, unlike bless and curse, which go to the token pool (card rulings: [Bless and curse tokens](cards/bless-and-curse.md)). When the bag has no token left to reveal, the app reveals none and resolves the test with the tokens already revealed: no rule says so, it is our reading of resolving as much as possible ("Golden Rules").
-Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › revealAnother $name`](../../packages/engine/src/draw_tokens.test.ts#L173)
+Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › revealAnother $name`](../../packages/engine/src/draw_tokens.test.ts#L186)
 Test: [`packages/engine/src/chaos_bag.test.ts › bless and curse tokens › revealed in a skill test › $name`](../../packages/engine/src/chaos_bag.test.ts#L250)
 
 Player cards change revealed tokens (the app's `TestDraw`, ME.24):
 
 - A token cancelled or ignored in its entirety counts as never revealed: no modifier, no effect, no "reveal another", and it does not count as a second frost ([Counterspell FAQ](https://arkhamdb.com/card/04110)). The tokens it made the tester reveal go back too, since they would never have come out. A partial cancel (only the modifier) still counts as revealed.
-  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › puts back the −1 a cancelled bless made the tester reveal`](../../packages/engine/src/draw_tokens.test.ts#L177)
-  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › ignores the −1 alone, keeping the bless`](../../packages/engine/src/draw_tokens.test.ts#L193)
+  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › puts back the −1 a cancelled bless made the tester reveal`](../../packages/engine/src/draw_tokens.test.ts#L190)
+  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › ignores the −1 alone, keeping the bless`](../../packages/engine/src/draw_tokens.test.ts#L206)
 - A token treated as another resolves with the other's modifier and effect, but is still the token it is for other effects ([Jim Culver](https://arkhamdb.com/card/02004): an elder sign as a skull).
-  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › treats a token as another and back as itself`](../../packages/engine/src/draw_tokens.test.ts#L199)
+  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › treats a token as another and back as itself`](../../packages/engine/src/draw_tokens.test.ts#L212)
 - Wendy Adams cancels a token, returns it to the bag and reveals a new one: the returned token can come out again ([card](https://arkhamdb.com/card/01005)). Lucky Dice ignores the token and reveals another, so the ignored one stays out ([card](https://arkhamdb.com/card/02230)).
-  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › redrawToken $name`](../../packages/engine/src/draw_tokens.test.ts#L248)
+  Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › redrawToken $name`](../../packages/engine/src/draw_tokens.test.ts#L261)
 - Olive McBride reveals three tokens and resolves two; the third is ignored ([card](https://arkhamdb.com/card/04197)).
 
 ## Sealed tokens

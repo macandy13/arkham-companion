@@ -6,6 +6,7 @@ import {
   type CardCode,
   CommandRejected,
   type CardStats,
+  type DecisionView,
   engagedWith,
   fixed,
   type GameBuilder,
@@ -57,8 +58,11 @@ describe('Arkham Woods (Lakeside and Wooden Bridge)', () => {
     );
   /** The additional tokens alice's open test reveals (`revealRules`). */
   const extraTokens = (table: PlayTable) => {
-    const test = table.state.pending.find(({ kind }) => kind === 'skillTestResult');
-    return table.board.revealRules(alice, test!.skillTest!).extra;
+    const [{ test, testSubject }] = table.board.decisions.filter(
+      ({ kind }) => kind === 'skillTestResult',
+    ) as [DecisionView];
+    if (test === undefined) throw new Error('alice has no open skill test');
+    return table.board.revealRules(alice, test, testSubject).extra;
   };
 
   it.each([
@@ -70,6 +74,20 @@ describe('Arkham Woods (Lakeside and Wooden Bridge)', () => {
     table.takeAttackOfOpportunity(ghoul);
 
     expect(extraTokens(table)).toBe(extra);
+  });
+
+  it('has alice reveal 1 additional token investigating the Lakeside from elsewhere (In the Know)', () => {
+    const path = instanceId('main_path');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(woods, cardOf(codes.arkhamWoodsLakeside), { revealed: true })
+        .withLocation(path, blankLocation('main_path'), { revealed: true })
+        .withInvestigator(alice, { locationId: path }),
+    );
+    const investigation = { skill: 'intellect', difficulty: 2, action: 'investigate' } as const;
+
+    expect(table.board.revealRules(alice, investigation, woods).extra).toBe(1);
+    expect(table.board.revealRules(alice, investigation, path).extra).toBe(0);
   });
 
   it.each([

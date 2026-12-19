@@ -9,6 +9,7 @@ import {
   tokenCounts,
   type BoardView,
   type ChaosToken,
+  type InstanceId,
   type InvestigatorId,
   type InvestigatorView,
   type ModifierSource,
@@ -70,12 +71,14 @@ const EXTRA_ICONS = 2;
  * decision that is no skill test): hooks cannot be called conditionally, so the decision dialog
  * calls it either way. The players keep the test's skill or switch to another (a card can test a
  * different one), add a second one a card adds to it (`pickSkill`), set their modifier and let
- * the app draw: the engine draws nothing itself, so the draw happens here, at the edge.
+ * the app draw: the engine draws nothing itself, so the draw happens here, at the edge. `subject`
+ * is what the test is about (`DecisionView.testSubject`), for a location's extra token.
  */
 export function useSkillTest(
   board: BoardView,
   investigator: InvestigatorId | undefined,
   test: SkillTest | undefined,
+  subject?: InstanceId,
 ): SkillTestRun | undefined {
   const [picked, setSkills] = useState<TestedSkills>();
   const [modifier, setModifier] = useState(0);
@@ -91,11 +94,16 @@ export function useSkillTest(
     tokens: revealed,
     ...addedSkill,
   });
-  const rules = board.revealRules(investigator, test);
+  const rules = board.revealRules(investigator, test, subject);
   const odds =
     revealed.length === 0 && board.chaosBag.length > 0
       ? Array.from({ length: EXTRA_ICONS + 1 }, (_, extra) =>
-          board.skillTestOdds(investigator, taken, { modifier: modifier + extra, ...addedSkill }),
+          board.skillTestOdds(
+            investigator,
+            taken,
+            { modifier: modifier + extra, ...addedSkill },
+            subject,
+          ),
         )
       : undefined;
   return {

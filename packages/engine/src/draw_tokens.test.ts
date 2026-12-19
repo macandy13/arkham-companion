@@ -90,13 +90,26 @@ describe('a draw at a location that adds a chaos token to the test', () => {
   });
 
   it('starts the extra reveal anew, so redrawing the first token keeps it', () => {
-    const drawn = continueDraw(['-1', '-2', '0'], [], firstLeft, oneExtra);
+    const bag: ChaosToken[] = ['-1', '-2', '0', '-3'];
+    const drawn = continueDraw(bag, [], firstLeft, oneExtra);
+
+    const lastLeft = () => 0.99;
+    const redrawn = redrawToken(bag, drawn, 0, lastLeft, oneExtra);
 
     expect(drawn).toEqual([
       { token: '-1', state: 'resolved' },
       { token: '-2', state: 'resolved' },
     ]);
-    expect(drawFinished(drawn.slice(0, 1), oneExtra)).toBe(false);
+    expect(drawnTokens(redrawn)).toEqual(['-3', '-2']);
+  });
+
+  it.each([
+    { what: 'the first token', index: 0 },
+    { what: 'the extra token', index: 1 },
+  ])('stays finished once $what is ignored, as the extra reveal is once per test', ({ index }) => {
+    const drawn = continueDraw(['-1', '-2', '0'], [], firstLeft, oneExtra);
+
+    expect(drawFinished(withTokenState(drawn, index, 'ignored'), oneExtra)).toBe(true);
   });
 });
 

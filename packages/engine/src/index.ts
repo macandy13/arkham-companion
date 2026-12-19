@@ -143,7 +143,6 @@ export {
   skillTestSuggestion,
   suggestSkillTest,
   tokenModifier,
-  NO_REVEAL_RULES,
   type RevealRules,
   type SkillTestContext,
   type SkillTestInput,

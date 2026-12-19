@@ -81,7 +81,7 @@ export function drawnResult(
     table.board.chaosBag,
     [],
     () => random.fraction(),
-    table.board.revealRules(decision.decider.investigatorId, decision.skillTest),
+    table.board.revealRules(decision.decider.investigatorId, decision.skillTest, decision.subject),
   );
   const valued = suggestSkillTest(table.ctx, table.state, decision, { tokens, modifier });
   const suggestion =

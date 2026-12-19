@@ -1,6 +1,12 @@
 import { drawWithoutReplacement, withoutEach, withoutKey } from '@arkham/util';
 import type { ChaosToken } from './state';
-import { NO_REVEAL_RULES, revealsMore, type RevealRules } from './skill_modifiers';
+import {
+  NO_REVEAL_RULES,
+  callsForAnother,
+  hasSecondFrost,
+  revealsMore,
+  type RevealRules,
+} from './skill_modifiers';
 
 /**
  * Whether `revealed` ends the test: the last token revealed makes the tester reveal no other, or
@@ -102,11 +108,18 @@ export function resolvedTokens(draw: TestDraw): ChaosToken[] {
 }
 
 /**
- * Whether the draw is done: a token is out, and the resolved ones make the tester reveal no other
- * (a cancelled bless no longer says to reveal another).
+ * Whether the draw is done: a token is out, the resolved ones make the tester reveal no other (a
+ * cancelled bless no longer says to reveal another), and the draw has made each extra reveal a
+ * location adds (`RevealRules.extra`), counted over every token it drew, ignored or cancelled ones
+ * too, as those were revealed all the same ("Limit once per test"). A second frost ends it at once.
  */
 export function drawFinished(draw: TestDraw, rules: RevealRules = NO_REVEAL_RULES): boolean {
-  return draw.length > 0 && !revealsMore(resolvedTokens(draw), rules);
+  if (draw.length === 0) return false;
+  const resolvedOnes = resolvedTokens(draw);
+  if (hasSecondFrost(resolvedOnes)) return true;
+  if (revealsMore(resolvedOnes, { ...rules, extra: 0 })) return false;
+  const reveals = draw.filter(({ chained }) => !chained).length;
+  return reveals > rules.extra;
 }
 
 /**
@@ -212,7 +225,8 @@ function drawOn(
   while (!drawFinished(drawn, rules)) {
     const [token, rest] = takeOne(left, random);
     if (token === undefined) break;
-    const calledFor = revealsMore(resolvedTokens(drawn), { ...rules, extra: 0 });
+    const last = resolvedTokens(drawn).at(-1);
+    const calledFor = last !== undefined && callsForAnother(last, rules);
     drawn = [...drawn, calledFor ? chained(token) : resolved(token)];
     left = rest;
   }
