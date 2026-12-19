@@ -409,6 +409,18 @@ describe('EnemyDetails', () => {
         'Exhaust',
       ]);
     });
+
+    it('opens the Remind dialog from the ⋮ More tray, which stays open under it', () => {
+      renderGhoulDetails(PlayTable.start(ghoulOnAlder));
+
+      fireEvent.click(screen.getByRole('button', { name: 'More ways to adjust ghoul' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on ghoul' }));
+
+      expect(screen.getByRole('radio', { name: 'Your own words' })).toBeDefined();
+      expect(
+        screen.getByRole('complementary', { name: 'More ways to adjust ghoul' }),
+      ).toBeDefined();
+    });
   });
 
   it('"Mark evaded by alder" closes and leaves the ghoul exhausted and unengaged, without a test', () => {

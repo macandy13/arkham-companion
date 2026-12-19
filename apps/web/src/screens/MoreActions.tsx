@@ -8,7 +8,7 @@ import './menu_bubble.css';
  * them on a sheet of paper floating from it (`PaperBubble`, kind `tray`, like an action's ways
  * behind a `SplitAction`'s ⋮), the same pills with the icons and captions they have in the row, so the row keeps
  * only what the players use every turn. It closes once a pill there is used, a press elsewhere or
- * Escape; a pill's own ⋮ opens its menu over the tray, which stays open under it until a way is
+ * Escape, but stays open under a dialog a pill opens (`aria-haspopup`, Remind's); a pill's own ⋮ opens its menu over the tray, which stays open under it until a way is
  * picked. Nothing when there is nothing rare to offer.
  */
 export function MoreActions({
@@ -40,12 +40,18 @@ export function MoreActions({
       </button>
       {anchor !== undefined && (
         <PaperBubble anchor={anchor} title={title} kind="tray" side="below" onClose={close}>
-          {/* A press on a pill that does something closes the tray; one that opens a menu doesn't. */}
+          {/* A press on a pill that does something closes the tray; one that opens a menu or a dialog
+              doesn't, as closing would unmount what it opened (Remind's dialog lives in its pill). */}
           <div>
             <section
               onClick={(event: MouseEvent<HTMLElement>) => {
                 const pressed = (event.target as Element).closest('button');
-                if (pressed && !pressed.hasAttribute('aria-expanded')) close();
+                if (
+                  pressed &&
+                  !pressed.hasAttribute('aria-expanded') &&
+                  !pressed.hasAttribute('aria-haspopup')
+                )
+                  close();
               }}
             >
               {children}
