@@ -1012,6 +1012,7 @@ export const appTexts = {
     curse: '$t(terms.curse)',
   },
   investigators: {
+    backToCard: 'Back to the card',
     title: '$t(terms.investigators)',
     health: '$t(terms.health)',
     sanity: '$t(terms.sanity)',
@@ -1438,11 +1439,9 @@ export const appTexts = {
     remove: 'Remove',
     seated: 'Seat {{n}}',
     select: 'Select',
-    close: 'Close',
-    front: 'Front',
-    back: 'Back',
     health: '$t(terms.health)',
     sanity: '$t(terms.sanity)',
+    sheetKicker: '{{faction}} · Chapter {{n}}',
     otherChapter: 'Show Chapter {{n}} version',
   },
   home: {

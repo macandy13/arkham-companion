@@ -1026,6 +1026,7 @@ export const appTexts = {
     curse: '$t(terms.curse)',
   },
   investigators: {
+    backToCard: 'Zurück zur Karte',
     title: '$t(terms.investigators)',
     health: '$t(terms.health)',
     sanity: '$t(terms.sanity)',
@@ -1455,11 +1456,9 @@ export const appTexts = {
     remove: 'Entfernen',
     seated: 'Platz {{n}}',
     select: 'Wählen',
-    close: 'Schließen',
-    front: 'Vorderseite',
-    back: 'Rückseite',
     health: '$t(terms.health)',
     sanity: '$t(terms.sanity)',
+    sheetKicker: '{{faction}} · Kapitel {{n}}',
     otherChapter: 'Version aus Kapitel {{n}} zeigen',
   },
   home: {
