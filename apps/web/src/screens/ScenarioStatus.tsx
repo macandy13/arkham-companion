@@ -17,6 +17,7 @@ import { ScenarioFace } from './ScenarioFace';
 import { ScenarioActions } from './ScenarioActions';
 import { ScenarioCounterRows } from './ScenarioCounters';
 import { HandWrittenLog } from './HandWrittenLog';
+import { CardStats } from './CardStats';
 
 /**
  * What the card catalog has for the side of the scenario reference card a game plays with
@@ -148,17 +149,14 @@ function ScenarioDetails({
       onCancel={onClose}
       onClose={onClose}
     >
-      <dl>
-        <div>
-          <dt>{t('header.setAsideName')}</dt>
-          <dd>{board.cardsIn({ kind: 'setAside' }).length}</dd>
-        </div>
-        <div>
-          <dt>{t('header.victory')}</dt>
-          <dd>{board.victoryPoints}</dd>
-        </div>
+      <CardStats
+        stats={[
+          { label: t('header.setAsideName'), value: board.cardsIn({ kind: 'setAside' }).length },
+          { symbol: 'victory', label: t('header.victory'), value: board.victoryPoints },
+        ]}
+      >
         <ScenarioCounterRows board={board} />
-      </dl>
+      </CardStats>
       {reference && <ReferenceRows reference={reference} printed={printed} />}
       <HandWrittenLog board={board} />
       <ScenarioActions board={board} />
