@@ -5,6 +5,7 @@ import {
   blankLocation,
   blankTreachery,
   boardView,
+  engagedWith,
   instanceId,
   investigatorId,
   newGame,
@@ -17,7 +18,7 @@ import {
   type SkillTest,
   type SkillTestOutcome,
 } from '@arkham/engine';
-import { afterAnsweredTest, tokensOf } from '@arkham/engine/test/utils';
+import { afterAnsweredTest, answerTest, codesIn, tokensOf } from '@arkham/engine/test/utils';
 import { theDevourerBelow, theGathering, theMidnightMasks } from '../index';
 
 const study = instanceId('study');
@@ -110,6 +111,44 @@ describe('The Gathering reference card', () => {
       expect(boardView(context, state).revealRules(alice, willpowerTest).revealing).toEqual(
         revealing,
       );
+    },
+  );
+
+  it.each([
+    { outcome: 'fail' as const, ghoul: engagedWith(alice), deck: ['plain'] },
+    { outcome: 'pass' as const, ghoul: { kind: 'encounterDeck' }, deck: ['plain', 'ghoul'] },
+  ])(
+    'engages alice with the Ghoul from under the encounter deck for the skull on hard when she answers $outcome',
+    ({ outcome, ghoul, deck }) => {
+      const table = aliceTesting(theGathering.reference, 'hard')
+        .withCard(instanceId('plain'), blankTreachery('plain'), { kind: 'encounterDeck' })
+        .withCard(instanceId('ghoul'), ghoulCard, { kind: 'encounterDeck' });
+
+      const state = afterTest(table, outcome, ['skull']);
+
+      expect(state.cards[instanceId('ghoul')]?.zone).toEqual(ghoul);
+      expect(codesIn(state, { kind: 'encounterDeck' })).toEqual(deck);
+    },
+  );
+
+  it.each([
+    { outcome: 'fail' as const, shuffled: true },
+    { outcome: 'pass' as const, shuffled: false },
+  ])(
+    'shuffles the encounter deck after the skull’s search on hard when alice answers $outcome: $shuffled',
+    ({ outcome, shuffled }) => {
+      const table = aliceTesting(theGathering.reference, 'hard')
+        .withCard(instanceId('plain'), blankTreachery('plain'), { kind: 'encounterDeck' })
+        .withCard(instanceId('ghoul'), ghoulCard, { kind: 'encounterDeck' });
+
+      const { events } = answerTest(table, {
+        investigator: alice,
+        card: dread,
+        outcome,
+        revealed: ['skull'],
+      });
+
+      expect(events.some(({ type }) => type === 'DeckShuffled')).toBe(shuffled);
     },
   );
 });
@@ -232,4 +271,16 @@ describe('The Devourer Below reference card', () => {
       );
     },
   );
+
+  it('engages alice with a Monster from the encounter discard pile for the skull on hard when she fails', () => {
+    const table = aliceTesting(theDevourerBelow.reference, 'hard').withCard(
+      instanceId('monster'),
+      monsterCard,
+      { kind: 'encounterDiscard' },
+    );
+
+    const state = afterTest(table, 'fail', ['skull']);
+
+    expect(state.cards[instanceId('monster')]?.zone).toEqual(engagedWith(alice));
+  });
 });
