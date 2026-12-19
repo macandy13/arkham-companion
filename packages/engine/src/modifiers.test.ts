@@ -31,6 +31,7 @@ import {
   statOf,
   thereAre,
   tokensOn,
+  trait,
   you,
 } from './index';
 import { dealDamageTo } from './abilities/dsl';
@@ -861,4 +862,67 @@ describe('a modifier that holds only while its condition does', () => {
       fight,
     );
   });
+});
+
+describe('an ally that adds damage to attacks on Monsters while someone controls it', () => {
+  const bob = investigatorId('bob');
+  const ally = instanceId('ally');
+  const enemy = instanceId('enemy');
+  /** Like Lita Chantler: investigators at her controller's location deal +1 damage to Monsters. */
+  const monsterHunter = blankAsset('monster_hunter', {
+    modifiers: [
+      {
+        value: 'attackDamage',
+        of: 'investigatorsHere',
+        against: { trait: trait('Monster') },
+        by: 1,
+        while: thereAre(eachInvestigator({ controlling: self() }), { min: 1 }),
+      },
+    ],
+  });
+  const monster = blankEnemy('monster', { traits: [trait('Monster')] });
+  const cultist = blankEnemy('cultist');
+
+  it.each([
+    {
+      name: 'a Monster, the ally in alice’s play area',
+      card: monster,
+      zone: playAreaOf(alice),
+      damage: 2,
+    },
+    {
+      name: 'a cultist, the ally in alice’s play area',
+      card: cultist,
+      zone: playAreaOf(alice),
+      damage: 1,
+    },
+    {
+      name: 'a Monster, the ally at the study, controlled by nobody',
+      card: monster,
+      zone: atLocation(study),
+      damage: 1,
+    },
+  ])(
+    'offers bob in the study $damage damage for a successful attack on $name',
+    ({ card, zone, damage }) => {
+      const { context, state } = newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withInvestigator(bob, { locationId: study })
+        .withCard(ally, monsterHunter, zone)
+        .withCard(enemy, card, engagedWith(bob))
+        .start();
+
+      const asked = stateAfter(context, state, {
+        type: 'Fight',
+        investigatorId: bob,
+        enemyId: enemy,
+      });
+
+      expect(asked.pending[0]?.options.find(({ id }) => id === 'pass')?.amount).toEqual({
+        default: damage,
+        min: 1,
+      });
+    },
+  );
 });

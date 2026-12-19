@@ -4,14 +4,22 @@ import type {
   ScenarioReference,
   SymbolToken,
   SymbolTokenEffect,
+  TokenEffect,
 } from '@arkham/engine';
 
 /**
- * What one side of a reference card prints for a symbol token, as `referenceCard` takes it: the
- * modifier (-2), a value the table decides ("-X", `CountedToken`), or `null` when the effect
- * replaces the modifier ("reveal another token") and the players follow its text.
+ * The value one side of a reference card prints for a symbol token: the modifier (-2), a value
+ * the table decides ("-X", `CountedToken`), or `null` when the effect replaces the modifier
+ * ("reveal another token") and the players follow its text.
  */
-export type PrintedToken = number | CountedToken | null;
+type PrintedValue = number | CountedToken | null;
+
+/**
+ * What one side of a reference card prints for a symbol token, as `referenceCard` takes it: its
+ * value alone, or with what the token does beyond it (`TokenEffect`, "If you fail, take 1 horror").
+ */
+export type PrintedToken =
+  PrintedValue | { readonly value: PrintedValue; readonly effects: readonly TokenEffect[] };
 
 /**
  * The reference card of the scenario whose translations sit under `scenario.<textKey>`: each
@@ -26,10 +34,36 @@ export function referenceCard(
     Object.fromEntries(
       Object.entries(sides[name]).map(([token, printed]) => {
         const effectKey = `scenario.${textKey}.reference.${name}.${token}`;
-        if (printed === null) return [token, { effectKey }];
-        if (typeof printed === 'number') return [token, { modifier: printed, effectKey }];
-        return [token, { counted: printed, effectKey }];
+        const { value, effects } = withEffects(printed);
+        return [token, { ...valueOf(value), effectKey, ...(effects && { effects }) }];
       }),
     );
   return { easyStandard: side('easyStandard'), hardExpert: side('hardExpert') };
+}
+
+function withEffects(printed: PrintedToken): {
+  value: PrintedValue;
+  effects?: readonly TokenEffect[];
+} {
+  return printed !== null && typeof printed === 'object' && 'effects' in printed
+    ? printed
+    : { value: printed };
+}
+
+function valueOf(value: PrintedValue): Pick<SymbolTokenEffect, 'modifier' | 'counted'> {
+  if (value === null) return {};
+  return typeof value === 'number' ? { modifier: value } : { counted: value };
+}
+
+/** "If you fail, …": `effects` resolve when the test the token was revealed for fails. */
+export function ifYouFail(...effects: TokenEffect['effects']): TokenEffect {
+  return { timing: 'failed', effects };
+}
+
+/** Effects that resolve as the token is revealed, while `condition` holds when one is given. */
+export function asRevealed(
+  effects: TokenEffect['effects'],
+  condition?: TokenEffect['condition'],
+): TokenEffect {
+  return { timing: 'revealed', effects, ...(condition && { condition }) };
 }

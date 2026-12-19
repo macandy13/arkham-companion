@@ -186,8 +186,9 @@ test('take damage, horror and resources from the token pool and heal it back', a
   });
 });
 
-// Journey: an investigator draws a weakness enemy from their deck: the players pick it from the
-// whole card's "Draw a weakness", and it spawns engaged with them, in their threat area.
+// Journey: an investigator draws a weakness enemy from their deck: the players pick it on the
+// page the whole card turns to with "Draw a weakness", the card closes, and it spawns engaged with
+// them, in their threat area.
 test('draw a weakness enemy from the deck', async ({ page }) => {
   const seeker = page.getByRole('region', { name: 'Fake Seeker' });
 
@@ -199,14 +200,10 @@ test('draw a weakness enemy from the deck', async ({ page }) => {
   await test.step('Open Fake Seeker’s whole card and pick Fake Stalker', async () => {
     await seeker.getByRole('button', { name: "Show Fake Seeker's card" }).click();
     await page.getByRole('button', { name: 'Draw a weakness' }).click();
-    const picker = page.getByRole('dialog', { name: 'Fake Seeker draws a weakness' });
+    const picker = page.getByRole('dialog', { name: 'Draw a weakness' });
     await picker.getByRole('searchbox', { name: 'Search weaknesses' }).fill('stalker');
     await picker.getByRole('button', { name: 'Fake Stalker' }).click();
     await expect(picker).toBeHidden();
-    await page
-      .getByRole('dialog', { name: 'Fake Seeker' })
-      .getByRole('button', { name: 'Close' })
-      .click();
   });
 
   await test.step('Fake Stalker is engaged with Fake Seeker', async () => {
@@ -229,7 +226,7 @@ test('do a drawn weakness treachery by hand', async ({ page }) => {
     await startQuickGame(page);
     await seeker.getByRole('button', { name: "Show Fake Seeker's card" }).click();
     await page.getByRole('button', { name: 'Draw a weakness' }).click();
-    const picker = page.getByRole('dialog', { name: 'Fake Seeker draws a weakness' });
+    const picker = page.getByRole('dialog', { name: 'Draw a weakness' });
     await picker.getByRole('searchbox', { name: 'Search weaknesses' }).fill('paranoia');
     await picker.getByRole('button', { name: 'Fake Paranoia' }).click();
   });

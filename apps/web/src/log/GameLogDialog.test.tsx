@@ -132,6 +132,27 @@ describe('GameLogDialog', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it("puts a section's first step's way back on its heading's line, counting the steps after that step", () => {
+    const table = PlayTable.start(rolandsTurn);
+    table.takeDamage(byName('Roland Banks'), 2);
+    render(
+      <GameLogDialog
+        log={{ ctx: table.ctx, state: table.state, entries: table.entries, stepTimes: new Map() }}
+        onGoBack={() => {}}
+        onClose={() => {}}
+      />,
+    );
+    const investigation = screen.getByRole('listitem', { name: 'Round 1 · Investigation' });
+    const phaseBegins = screen.getByText('Investigation phase begins').closest('ol > li');
+    expect(within(phaseBegins as HTMLElement).queryByRole('button')).toBeNull();
+
+    const heading = investigation.querySelector('header');
+    fireEvent.click(within(heading as HTMLElement).getByRole('button', { name: 'Go back here' }));
+
+    const confirm = screen.getByRole('alertdialog', { name: 'Go back to this step?' });
+    expect(confirm.textContent).toContain('The 2 steps after it are taken back.');
+  });
+
   it('offers no way back from the newest step, nor while the screen cannot go back', () => {
     const table = PlayTable.start(rolandsTurn);
     table.takeDamage(byName('Roland Banks'), 2);

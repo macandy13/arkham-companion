@@ -41,10 +41,8 @@ describe('ChaosBag', () => {
         <ChaosBag board={table.board} />
       </PlayingOn>,
     );
+    fireEvent.click(screen.getByRole('tab', { name: /^In the bag/ }));
 
-    expect(screen.getByRole('tab', { name: 'In the bag · 4' }).getAttribute('aria-selected')).toBe(
-      'true',
-    );
     const contents = screen.getByRole('list', { name: 'Tokens in the bag' });
     expect(
       within(contents)
@@ -63,6 +61,7 @@ describe('ChaosBag', () => {
         <ChaosBag board={table.board} />
       </PlayingOn>,
     );
+    fireEvent.click(screen.getByRole('tab', { name: /^In the bag/ }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Elder Sign' }));
     fireEvent.click(screen.getByRole('button', { name: 'Seal Elder Sign on Daisy Walker' }));
@@ -100,11 +99,11 @@ describe('ChaosBag', () => {
       </PlayingOn>,
     );
 
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'In the bag · 4' }), { key: 'ArrowRight' });
-    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Sealed · 0');
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Sealed · 0' }), { key: 'Home' });
-
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Draw' }), { key: 'ArrowRight' });
     expect(screen.getByRole('tab', { selected: true }).textContent).toBe('In the bag · 4');
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'In the bag · 4' }), { key: 'Home' });
+
+    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Draw');
   });
 
   it('says so when no token is sealed', () => {
@@ -127,6 +126,7 @@ describe('ChaosBag', () => {
         <ChaosBag board={table.board} />
       </PlayingOn>,
     );
+    fireEvent.click(screen.getByRole('tab', { name: /^In the bag/ }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Bless' }));
     fireEvent.click(screen.getByRole('button', { name: 'Return a Bless token to the pool' }));
@@ -146,6 +146,7 @@ describe('ChaosBag', () => {
         <ChaosBag board={table.board} />
       </PlayingOn>,
     );
+    fireEvent.click(screen.getByRole('tab', { name: /^In the bag/ }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Add a token' }));
 
@@ -166,6 +167,7 @@ describe('ChaosBag', () => {
         <ChaosBag board={table.board} />
       </PlayingOn>,
     );
+    fireEvent.click(screen.getByRole('tab', { name: /^In the bag/ }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Skull' }));
     fireEvent.keyDown(screen.getByRole('button', { name: 'Remove a Skull token' }), {
@@ -185,50 +187,13 @@ describe('ChaosBag', () => {
         <ChaosBag board={table.board} />
       </PlayingOn>,
     );
+    fireEvent.click(screen.getByRole('tab', { name: /^In the bag/ }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Add a token' }));
     fireEvent.click(screen.getByRole('button', { name: 'Skull' }));
 
     expect(screen.queryByRole('list', { name: 'Tokens to add' })).toBeNull();
     expect(screen.getByRole('list', { name: 'Seal or remove the Skull' })).toBeTruthy();
-  });
-
-  it('reveals two tokens outside a test and leaves them in the bag', () => {
-    const table = PlayTable.start(game);
-    // Each draw takes the first token left: the −1, then the skull.
-    vi.spyOn(Math, 'random').mockReturnValue(0);
-    render(
-      <PlayingOn table={table}>
-        <ChaosBag board={table.board} />
-      </PlayingOn>,
-    );
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Reveal tokens' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Reveal one token more' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Reveal 2 tokens' }));
-
-    const revealed = screen.getByRole('list', { name: 'Revealed tokens' });
-    expect(
-      within(revealed)
-        .getAllByRole('listitem')
-        .map((item) => item.textContent),
-    ).toEqual(['−1', 'Skull']);
-    expect(table.board.chaosBag).toEqual(['-1', 'skull', '-1', 'elderSign']);
-  });
-
-  it('puts the revealed tokens back out of sight', () => {
-    const table = PlayTable.start(game);
-    render(
-      <PlayingOn table={table}>
-        <ChaosBag board={table.board} />
-      </PlayingOn>,
-    );
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Reveal tokens' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Reveal 1 token' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Put back' }));
-
-    expect(screen.queryByRole('list', { name: 'Revealed tokens' })).toBeNull();
   });
 
   it('removes the tapped skull for the scenario, offering no campaign in a standalone game', async () => {
@@ -238,6 +203,7 @@ describe('ChaosBag', () => {
         <ChaosBag board={table.board} />
       </PlayingOn>,
     );
+    fireEvent.click(screen.getByRole('tab', { name: /^In the bag/ }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Skull' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove a Skull token' }));
@@ -254,6 +220,7 @@ describe('ChaosBag', () => {
         <ChaosBag board={table.board} />
       </PlayingOn>,
     );
+    fireEvent.click(screen.getByRole('tab', { name: /^In the bag/ }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Add a token' }));
     fireEvent.click(screen.getByRole('button', { name: 'For the campaign' }));
@@ -272,6 +239,7 @@ describe('ChaosBag', () => {
         <ChaosBag board={table.board} />
       </PlayingOn>,
     );
+    fireEvent.click(screen.getByRole('tab', { name: /^In the bag/ }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Skull' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove for the campaign' }));

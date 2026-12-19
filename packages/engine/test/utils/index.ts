@@ -12,3 +12,4 @@ export * from './decisions';
 export * from './investigators';
 export * from './scenario';
 export * from './campaign';
+export * from './skill_tests';

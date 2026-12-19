@@ -1615,6 +1615,7 @@ function hostChangesOf(
         case 'agility':
         case 'sanity':
         case 'handSize':
+        case 'attackDamage':
           return [];
         default:
           return assertNever(modifier);

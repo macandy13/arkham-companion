@@ -24,14 +24,15 @@ import './card_dialog.css';
 export const TuckedCardsContext = createContext<HTMLElement | null>(null);
 
 /** The cards printed sideways, which stand over the page rather than beside it. */
-const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act']);
+const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act', 'investigator']);
 
 /**
- * The shell of an in-game dialog (MD.2a, the design language's "card beside the page"): a modal
- * `<dialog>` holding the card it is about and a page of the guide with the title, its kicker and
- * the dialog's own content (`children`). On a tablet the card stands beside the page, a sideways
- * card (agenda, act) over it; without a card, the investigator who acts (`actor`) stands large
- * over the page instead, and with one they sit small in the kicker. On a phone held upright the
+ * The shell of every dialog about a card, in the game and the investigator picker (MD.2a, the
+ * design language's "card beside the page"): a modal `<dialog>` holding the card it is about and a
+ * page of the guide with the title, its kicker and the dialog's own content (`children`). On a
+ * tablet the card stands beside the page, a sideways card (agenda, act, investigator) over it;
+ * without a card, the investigator who acts (`actor`) stands large over the page instead, and with
+ * one they sit small in the kicker. On a phone held upright the
  * page is a sheet along the bottom with the card peeking out beside its title (card_dialog.css).
  * The card is a button that opens it whole (`CardZoom`), since on a phone only its top shows.
  * The cards of the decisions that wait after this one (`waiting`, the next enemies to attack) fan
@@ -52,6 +53,7 @@ export function CardDialog({
   actor,
   kicker,
   title,
+  subtitle,
   onCancel,
   onClose,
   lowered = false,
@@ -73,6 +75,8 @@ export function CardDialog({
   actor?: InvestigatorView;
   kicker?: ReactNode;
   title: ReactNode;
+  /** A line under the title that belongs to it, as a card's subtitle does (an investigator's). */
+  subtitle?: ReactNode;
   onCancel: (event: SyntheticEvent<HTMLDialogElement>) => void;
   /** For a dialog the players may leave: the × in the page's corner. */
   onClose?: () => void;
@@ -153,6 +157,7 @@ export function CardDialog({
             </p>
           )}
           <h2 id={titleId}>{title}</h2>
+          {subtitle !== undefined && <p>{subtitle}</p>}
         </hgroup>
         <TuckedCardsContext.Provider value={tucked}>{children}</TuckedCardsContext.Provider>
       </article>
