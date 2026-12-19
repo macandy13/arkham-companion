@@ -1,12 +1,24 @@
 {
-  "head": "844672d0d1c9e88496f5b3120f386494b12ff609",
+  "head": "d3678c26838956f8ffd3c2ad94fe494139d83a83",
   "behaviours": [
     {
       "texts": [
-        "Draw",
-        "The bag, {{count}} tokens: pull one",
-        "Tap the bag to pull a token. Each tap pulls one more.",
-        "Pull a token"
+        "Pulled tokens",
+        "Tap the ? for one more, or a pulled token to seal it or put it back alone.",
+        "Put them back"
+      ],
+      "test": "game_screen.spec.ts › three chaos tokens pulled one by one outside a skill test, the newest largest",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-dabde594e161c5f9e4f5-0-6.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-d62fb54a33f7cd56deb4-0-6.png"
+      }
+    },
+    {
+      "texts": [
+        "Pull a token, {{count}} left in the bag",
+        "Tap the ? to pull a token. Each tap pulls one more."
       ],
       "test": "game_screen.spec.ts › a Cultist token added to the chaos bag as a card says, the Skull tapped to seal or remove it",
       "tablet": {
@@ -20,17 +32,16 @@
     },
     {
       "texts": [
-        "Pulled tokens",
-        "Tap a pulled token to seal it or put it back alone.",
-        "Put them back",
-        "Pull another"
+        "Draw"
       ],
-      "test": "game_screen.spec.ts › three chaos tokens pulled one by one outside a skill test, the newest largest",
+      "test": "game_screen.spec.ts › a Cultist token added to the chaos bag as a card says, the Skull tapped to seal or remove it",
       "tablet": {
-        "after": "after-spotlight-5270e11b7df01d3e6458-dabde594e161c5f9e4f5-0-6.png"
+        "before": "before-spotlight-5270e11b7df01d3e6458-c583f9ab5df3a138cbb6-0-4.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-c583f9ab5df3a138cbb6-0-4.png"
       },
       "phone": {
-        "after": "after-spotlight-phone-5270e11b7df01d3e6458-d62fb54a33f7cd56deb4-0-6.png"
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-234717963f6b721c1c8d-0-4.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-234717963f6b721c1c8d-0-4.png"
       }
     }
   ]
