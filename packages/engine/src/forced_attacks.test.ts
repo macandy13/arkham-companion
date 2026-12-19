@@ -13,8 +13,8 @@ import {
   type Decision,
   type GameState,
 } from './index';
-import { attackDecision } from './forced_attacks';
-import { answer, investigatorOf, stateAfter } from '../test/utils';
+import { attackDecision, type AttackKind } from './forced_attacks';
+import { answer, investigatorOf, runFrom, stateAfter } from '../test/utils';
 import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
@@ -237,5 +237,86 @@ describe('an enemy attack decision', () => {
     };
 
     expect(isEnemyAttackDecision(investigate)).toBe(false);
+  });
+});
+
+describe('an enemy whose attack makes you discard at random, or hits harder if you cannot', () => {
+  /** Deals 1 damage and 1 horror; its attack discards 1 card at random, else +1 damage and +1 horror. */
+  const observer = blankEnemy('observer', {
+    damage: 1,
+    horror: 1,
+    attackDiscard: { atRandom: 1, damage: 1, horror: 1 },
+  });
+  const { context, state } = aliceAndBobInStudy
+    .withCard(enemy, observer, engagedWith(alice))
+    .start();
+  const cardAttack: Command = { type: 'EnemyAttacks', enemyId: enemy, investigatorId: alice };
+  const attackId = `cardAttack:${enemy}:${alice}`;
+
+  it('asks alice whether she discards a card at random or takes the stronger attack', () => {
+    const [asked] = stateAfter(context, state, cardAttack).pending;
+
+    expect(asked?.options.map(({ id, label, amounts }) => ({ id, label, amounts }))).toEqual([
+      {
+        id: 'attack',
+        label: 'decision.attackDiscarding',
+        amounts: { damage: { default: 1, min: 0 }, horror: { default: 1, min: 0 } },
+      },
+      {
+        id: 'attackHandEmpty',
+        label: 'decision.attackHandEmpty',
+        amounts: { damage: { default: 2, min: 0 }, horror: { default: 2, min: 0 } },
+      },
+      { id: 'skip', label: 'decision.attackCancelled', amounts: undefined },
+    ]);
+  });
+
+  it('leaves the random discard to the players, then deals 1 damage and 1 horror', () => {
+    const before = stateAfter(context, state, cardAttack);
+    const { state: after, events } = runFrom(context, before, [answer(attackId, 'attack')]);
+
+    expect(wounds(after, alice)).toEqual({ damage: 1, horror: 1 });
+    expect(events).toContainEqual(
+      expect.objectContaining({
+        type: 'CommandDeferred',
+        command: { type: 'DiscardFromHand', investigatorId: alice, amount: 1, atRandom: true },
+      }),
+    );
+  });
+
+  it('deals 2 damage and 2 horror to alice with an empty hand, with no discard', () => {
+    const before = stateAfter(context, state, cardAttack);
+    const { state: after, events } = runFrom(context, before, [
+      answer(attackId, 'attackHandEmpty'),
+    ]);
+
+    expect(wounds(after, alice)).toEqual({ damage: 2, horror: 2 });
+    expect(events).not.toContainEqual(expect.objectContaining({ type: 'CommandDeferred' }));
+  });
+
+  it.each<{ kind: AttackKind }>([
+    { kind: 'enemyPhase' },
+    { kind: 'attackOfOpportunity' },
+    { kind: 'retaliate' },
+    { kind: 'alert' },
+    { kind: 'cardAttack' },
+  ])(
+    'offers the attack with 2 damage and 2 horror for an empty hand on every kind of attack: $kind',
+    ({ kind }) => {
+      const { options } = attackDecision(context, state, kind, enemy, alice);
+
+      expect(options.find(({ id }) => id === 'attackHandEmpty')?.amounts).toEqual({
+        damage: { default: 2, min: 0 },
+        horror: { default: 2, min: 0 },
+      });
+    },
+  );
+
+  it('deals nothing and asks no discard when the attack is cancelled (Dodge)', () => {
+    const before = stateAfter(context, state, cardAttack);
+    const { state: after, events } = runFrom(context, before, [answer(attackId, 'skip')]);
+
+    expect(wounds(after, alice)).toEqual({ damage: 0, horror: 0 });
+    expect(events).not.toContainEqual(expect.objectContaining({ type: 'CommandDeferred' }));
   });
 });

@@ -2,6 +2,9 @@ import { campaignDefinitionId, type CampaignDefinition } from '@arkham/engine';
 import { theGathering } from '../the_gathering/scenario';
 import { theMidnightMasks } from '../the_midnight_masks/scenario';
 import { theDevourerBelow } from '../the_devourer_below/scenario';
+import { returnToTheGathering } from '../return_to_the_gathering/scenario';
+import { returnToTheMidnightMasks } from '../return_to_the_midnight_masks/scenario';
+import { returnToTheDevourerBelow } from '../return_to_the_devourer_below/scenario';
 import { ZEALOT_STORY } from './story';
 
 /**
@@ -31,4 +34,15 @@ export const nightOfTheZealot: CampaignDefinition = {
       { kind: 'nameList', record: ZEALOT_STORY.cultistsWhoGotAway },
     ],
   },
+};
+
+/**
+ * Night of the Zealot with the Return to box's scenarios (Return to the Night of the Zealot, 2017):
+ * the same campaign, log and chaos bag, played through Return to The Gathering, The Midnight Masks
+ * and The Devourer Below, whose setups read the same story records.
+ */
+export const returnToTheNightOfTheZealot: CampaignDefinition = {
+  ...nightOfTheZealot,
+  id: campaignDefinitionId('return-to-the-night-of-the-zealot'),
+  scenarios: [returnToTheGathering.id, returnToTheMidnightMasks.id, returnToTheDevourerBelow.id],
 };

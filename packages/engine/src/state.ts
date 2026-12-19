@@ -19,6 +19,7 @@ import type {
   PlayCard,
   UseCardAction,
   DeckNumber,
+  ResolveEffect,
 } from './commands';
 import {
   scenarioId,
@@ -176,6 +177,12 @@ export interface Investigator {
    * skill without a boost is left out.
    */
   skillBoosts?: Partial<SkillValues>;
+  /**
+   * How much player cards the app does not model change their hand size (Dr. Mya Badry's +2), as
+   * the players set it (`ManualAdjust` of kind `handSize`): signed, added to the printed 8 and the
+   * cards' modifiers (`handSize`). Left out at 0.
+   */
+  handSizeChange?: number;
   /**
    * The picture of their investigator card (`InvestigatorCard.imageSrc`), copied at setup because
    * the investigator cards are not in the card data a resumed game runs with.
@@ -599,7 +606,7 @@ type Answerable<C> = C extends Command ? { [K in keyof C]: AnswerableField<C[K]>
 
 /**
  * A command's field with its counts answerable, also those of the skill test it asks for. A field
- * that may be a number among other shapes counts too (`DamageEnemy.amount`, a `TokenAmount`).
+ * that may be a number among other shapes counts too (`MoveTokens.amount`, a `TokenAmount`).
  */
 type AnswerableField<V> =
   number extends Exclude<V, undefined>
@@ -737,6 +744,16 @@ type QueuedStepKind =
     }
   /** The drawn card is placed once its revelation has resolved (`placeDrawnCard`). */
   | { kind: 'placeDrawnCard'; drawn: EncounterCardDrawn; origin?: CommandType }
+  /**
+   * The "Then" effects of `DrawEncounterCards` once its last card has resolved: resolved as
+   * `ability` steps while `investigatorId`, the drawer, is still in the scenario, else dropped.
+   */
+  | {
+      kind: 'thenAfterDraw';
+      investigatorId: InvestigatorId;
+      then: readonly ResolveEffect[];
+      origin?: CommandType;
+    }
   /** The surge draw, once the surging card has been placed (`resolveSurge`). */
   | { kind: 'surge'; draw: DrawCard; origin?: CommandType }
   /**

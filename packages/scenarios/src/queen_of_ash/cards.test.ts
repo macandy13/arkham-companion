@@ -4,6 +4,7 @@ import {
   boardView,
   type CardStats,
   type Command,
+  dealDamageTo,
   encounterDeck,
   encounterDiscard,
   encounterSetCode,
@@ -173,11 +174,7 @@ describe('Queen of Ash card abilities', () => {
           .withCard(zealot, cardOf(QUEEN_OF_ASH_CODES.zealot), atLocation(culvert))
           .start();
 
-        const after = stateAfter(context, state, {
-          type: 'DamageEnemy',
-          enemyId: zealot,
-          amount: 1,
-        });
+        const after = stateAfter(context, state, dealDamageTo(zealot, 1));
 
         expect(after.cards[zealot]?.tokens.damage).toBeUndefined();
       },

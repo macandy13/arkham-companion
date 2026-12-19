@@ -23,6 +23,7 @@ import {
   discardEachEnemyAt,
   discardSelf,
   eachEnemy,
+  eachInvestigator,
   forEachEnemy,
   duringAct,
   encounterSetCode,
@@ -41,18 +42,21 @@ import {
   putMapIntoPlay,
   resolutionId,
   revealLocation,
+  self,
   skillTest,
   forEachPoint,
   spawnEnemyAt,
   takeControl,
   takeDamage,
   takeHorror,
+  thereAre,
   trait,
   whenAdvanced,
   whenEnemyDefeated,
   whenRevealed,
   youMustEither,
   type AddMapStep,
+  type CardCode,
   type CardDb,
   type CardStats,
   resignAction,
@@ -125,6 +129,8 @@ const whatsGoingOn = decisionTextKey(WHATS_GOING_ON_DECISION);
 const burnTheHouse = decisionTextKey(BURN_THE_HOUSE_DECISION);
 const cryptChill = decisionTextKey(CRYPT_CHILL_DECISION);
 const ghoulTraits = ['Humanoid', 'Monster', 'Ghoul'];
+/** "While you control Lita Chantler": she is in an investigator's play area. */
+const whileControlled = thereAre(eachInvestigator({ controlling: self() }), { min: 1 });
 
 /** One card step on the layout grid, which is finer than a card. */
 const oneCard = GRID_CELLS_PER_CARD;
@@ -149,6 +155,70 @@ export const theGatheringHouse: AddMapStep = {
     { code: codes.parlor, at: { column: oneCard, row: oneCard } },
   ],
 };
+
+/**
+ * Agenda 3, "They're Getting Out!", for the house whose Hallway is `hallway` and whose first act is
+ * `firstAct`: its text names the Hallway, and the Return to box swaps in a Hallway and an act 1 of
+ * its own (Return to the Gathering), so each scenario builds it with its own.
+ */
+export function theyreGettingOut(hallway: CardCode, firstAct: CardCode): CardStats {
+  return build.agenda({
+    code: codes.theyreGettingOut,
+    name: "They're Getting Out!",
+    stage: 3,
+    doom: 10,
+    // Before act 3 the investigators are trapped; at act 3 nobody is left, so the scenario ends
+    // without a resolution, and the resolution proposal carries the card's physical trauma.
+    abilities: [
+      atEndOfPhase(
+        'enemy',
+        moveEnemyTowards(
+          eachEnemy({ trait: trait('Ghoul'), unengaged: true }),
+          onlyCopy(codes.parlor),
+        ),
+      ),
+      forEachEnemy(
+        { trait: trait('Ghoul'), at: [onlyCopy(hallway), onlyCopy(codes.parlor)] },
+        atEndOfRound(placeDoomOnSelf(1)),
+      ),
+      duringAct(
+        [firstAct, codes.theBarrier],
+        whenAdvanced(endScenario(GATHERING_RESOLUTIONS.trapped)),
+      ),
+      duringAct(
+        [codes.whatHaveYouDone],
+        whenAdvanced(defeatEachInvestigator({ trauma: 'physical' })),
+      ),
+    ],
+  });
+}
+
+/**
+ * Act 2, "The Barrier", for the house whose Hallway is `hallway`, built per scenario like
+ * `theyreGettingOut`.
+ */
+export function theBarrier(hallway: CardCode): CardStats {
+  return build.act({
+    code: codes.theBarrier,
+    name: 'The Barrier',
+    stage: 2,
+    // Objective: no spend during a turn; the investigators in the Hallway are asked as the round
+    // ends. The Parlor has been in play, unrevealed, since act 1 put the house into play.
+    advance: {
+      kind: 'spendCluesAtRoundEnd',
+      decision: THE_BARRIER_DECISION,
+      clues: perInvestigator(3),
+      location: hallway,
+    },
+    abilities: [
+      whenAdvanced(
+        revealLocation(onlyCopy(codes.parlor)),
+        move(setAsideCopy(codes.litaChantler), atLocation(onlyCopy(codes.parlor))),
+        spawnEnemyAt(onlyCopy(codes.ghoulPriest), onlyCopy(hallway)),
+      ),
+    ],
+  });
+}
 
 /**
  * Hand-entered card data for The Gathering, keyed by the real ArkhamDB codes
@@ -194,35 +264,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  build.agenda({
-    code: codes.theyreGettingOut,
-    name: "They're Getting Out!",
-    stage: 3,
-    doom: 10,
-    // Before act 3 the investigators are trapped; at act 3 nobody is left, so the scenario ends
-    // without a resolution, and the resolution proposal carries the card's physical trauma.
-    abilities: [
-      atEndOfPhase(
-        'enemy',
-        moveEnemyTowards(
-          eachEnemy({ trait: trait('Ghoul'), unengaged: true }),
-          onlyCopy(codes.parlor),
-        ),
-      ),
-      forEachEnemy(
-        { trait: trait('Ghoul'), at: [onlyCopy(codes.hallway), onlyCopy(codes.parlor)] },
-        atEndOfRound(placeDoomOnSelf(1)),
-      ),
-      duringAct(
-        [codes.trapped, codes.theBarrier],
-        whenAdvanced(endScenario(GATHERING_RESOLUTIONS.trapped)),
-      ),
-      duringAct(
-        [codes.whatHaveYouDone],
-        whenAdvanced(defeatEachInvestigator({ trauma: 'physical' })),
-      ),
-    ],
-  }),
+  theyreGettingOut(codes.hallway, codes.trapped),
   build.act({
     code: codes.trapped,
     name: 'Trapped',
@@ -238,26 +280,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  build.act({
-    code: codes.theBarrier,
-    name: 'The Barrier',
-    stage: 2,
-    // Objective: no spend during a turn; the investigators in the Hallway are asked as the round
-    // ends. The Parlor has been in play, unrevealed, since act 1 put the house into play.
-    advance: {
-      kind: 'spendCluesAtRoundEnd',
-      decision: THE_BARRIER_DECISION,
-      clues: perInvestigator(3),
-      location: codes.hallway,
-    },
-    abilities: [
-      whenAdvanced(
-        revealLocation(onlyCopy(codes.parlor)),
-        move(setAsideCopy(codes.litaChantler), atLocation(onlyCopy(codes.parlor))),
-        spawnEnemyAt(onlyCopy(codes.ghoulPriest), onlyCopy(codes.hallway)),
-      ),
-    ],
-  }),
+  theBarrier(codes.hallway),
   build.act({
     code: codes.whatHaveYouDone,
     name: 'What Have You Done?',
@@ -354,6 +377,20 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     // play only there (act 2), and a controlled card in a play area offers no actions, so the
     // action can sit on her own card.
     actions: [parleyAction({ effects: [skillTest('intellect', 4, { onPass: [takeControl()] })] })],
+    // "While you control Lita Chantler, she gains: Each investigator at your location gets +1
+    // [combat]. [reaction] When an investigator at your location successfully attacks a [[Monster]]
+    // enemy: That investigator deals +1 damage." The reaction is offered as the pass's damage,
+    // which the players lower if they don't use it.
+    modifiers: [
+      { value: 'combat', of: 'investigatorsHere', by: 1, while: whileControlled },
+      {
+        value: 'attackDamage',
+        of: 'investigatorsHere',
+        against: { trait: trait('Monster') },
+        by: 1,
+        while: whileControlled,
+      },
+    ],
     ...picturesOf(codes.litaChantler, 'front'),
   },
   build.enemy({

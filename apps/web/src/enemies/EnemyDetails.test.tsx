@@ -158,7 +158,8 @@ describe('EnemyDetails', () => {
 
       for (const menu of ways)
         fireEvent.click(within(group('Actions')).getByRole('button', { name: menu }));
-      fireEvent.click(within(group('Actions')).getByRole('button', { name: button }));
+      // A ⋮'s ways float over the window, outside the pill's group.
+      fireEvent.click(screen.getByRole('button', { name: button }));
 
       expect(onClose).not.toHaveBeenCalled();
       expect(table.board.decisions).toMatchObject([{ prompt, about: 'ghoul', for: alder }]);
@@ -171,7 +172,7 @@ describe('EnemyDetails', () => {
     renderGhoulDetails(table);
 
     fireEvent.click(within(group('Actions')).getByRole('button', { name: 'Ways to fight' }));
-    const ways = within(group('Actions')).getByRole('list', { name: 'Ways to fight' });
+    const ways = screen.getByRole('list', { name: 'Ways to fight' });
     const offered = within(ways)
       .getAllByRole('button')
       .map((button) => button.textContent);
@@ -356,13 +357,13 @@ describe('EnemyDetails', () => {
     expect(offered.map((button) => button.getAttribute('aria-label'))).toEqual([
       'Deal 1 damage',
       'Disengage',
-      'Exhaust',
       'Evaded by alder',
       'Engages brook',
       'Defeat',
       'Discard ghoul',
       'Move ghoul to…',
       'Put a reminder on ghoul',
+      'Exhaust',
     ]);
   });
 
@@ -456,7 +457,7 @@ describe('EnemyDetails', () => {
     const onClose = renderGhoulDetails(table);
 
     fireEvent.click(within(group('Adjust')).getByRole('button', { name: 'Ways to swap places' }));
-    const ways = within(group('Adjust')).getByRole('list', { name: 'Ways to swap places' });
+    const ways = screen.getByRole('list', { name: 'Ways to swap places' });
     expect(
       within(ways)
         .getAllByRole('button')

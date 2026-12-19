@@ -21,6 +21,7 @@ const QUESTIONS: Readonly<Record<string, (subject: string) => string>> = {
   'decision.advanceAgenda': (subject) => `Advance agenda ${subject}`,
   'decision.chooseEngagement': (subject) => `Whom does ${subject} engage?`,
   'decision.chooseHunterOrder': () => 'Which hunter moves first?',
+  'decision.chooseDrawOrder': () => 'Which drawn card do you resolve first?',
   'decision.chooseHunterTarget': (subject) => `Whom does ${subject} hunt?`,
   'decision.choosePrey': (subject) => `Whom does the prey of ${subject} pick?`,
   'decision.chooseEnemyDestination': (subject) => `Where does ${subject} move?`,

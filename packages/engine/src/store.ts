@@ -7,7 +7,10 @@ import type { CampaignEvent } from './campaign/campaign_events';
 import type { CampaignChangeCause } from './campaign/campaign_notices';
 import type { CampaignLog, CampaignResult } from './campaign/campaign_log';
 
-/** Version of the persisted `GameState` shape; bump together with a migration when `GameState` changes. */
+/**
+ * Version of the persisted `GameState` and event shapes, written into every export. Bump it when
+ * either changes; a bump that changes an event's shape adds its `LogMigration`.
+ */
 export const STATE_VERSION = 8;
 
 /** Optional metadata given to `GameStore.createGame`. */
@@ -208,7 +211,7 @@ export interface GameStore {
   undoLast(gameId: GameId, expectedSeq?: number): Promise<LoadedGame | undefined>;
   /** Latest snapshot + replay of the events after it; `undefined` if the game doesn't exist. */
   loadGame(gameId: GameId): Promise<LoadedGame | undefined>;
-  /** All games, most recently updated first. */
+  /** All games, most recently updated first; one whose log this build cannot replay is left out with a warning. */
   listGames(): Promise<GameSummary[]>;
   /** Changes the title of a game; does not count as play, so `updatedAt` stays. Rejects for unknown games. */
   renameGame(gameId: GameId, title: string): Promise<void>;
@@ -289,6 +292,6 @@ export interface GameStore {
   ): Promise<LoadedCampaign | undefined>;
   /** Stored events of a campaign's log, oldest first (for export), like `loadEvents` for a game. */
   loadCampaignEvents(campaignId: CampaignId): Promise<StoredCampaignEvent[]>;
-  /** All campaigns, most recently updated first. */
+  /** All campaigns, most recently updated first; one whose log this build cannot replay is left out with a warning. */
   listCampaigns(): Promise<CampaignSummary[]>;
 }

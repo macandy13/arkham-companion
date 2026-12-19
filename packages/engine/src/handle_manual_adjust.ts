@@ -8,6 +8,7 @@ import type {
   DeckShuffled,
   Event,
   SkillBoostChanged,
+  HandSizeChanged,
   TokensChanged,
 } from './events';
 import type { InstanceId } from './ids';
@@ -18,7 +19,7 @@ import { apply, replay } from './reducer';
 import { shuffle } from './rng';
 import { readyEnemyEngagements } from './engagement';
 import { discardPileOf } from './player_cards';
-import { CommandRejected } from './rejection';
+import { CommandRejected, requireTokenDelta } from './rejection';
 import type { CardInstance, GameState } from './state';
 import { attachedTo, type Zone } from './zone';
 import { actionsAdjusted } from './turns';
@@ -140,12 +141,14 @@ export function handleManualAdjust(
 function handleAdjustment(
   state: GameState,
   adj: Adjustment,
-): CardMoved | TokensChanged | ActionsAdjusted | SkillBoostChanged {
+): CardMoved | TokensChanged | ActionsAdjusted | SkillBoostChanged | HandSizeChanged {
   switch (adj.kind) {
     case 'actions':
       return actionsAdjusted(state, adj.investigatorId, adj.delta);
     case 'skillBoost':
       return skillBoostChanged(state, adj);
+    case 'handSize':
+      return handSizeChanged(state, adj);
     case 'moveCard': {
       const card = requireCard(state.cards, adj.cardId);
       assertNotCurrentStage(state, card.id);
@@ -153,9 +156,7 @@ function handleAdjustment(
     }
     case 'tokens': {
       const card = requireCard(state.cards, adj.cardId);
-      if (!Number.isInteger(adj.delta) || adj.delta === 0) {
-        throw new CommandRejected({ code: 'invalidTokenDelta', delta: adj.delta });
-      }
+      requireTokenDelta(adj.delta);
       if ((card.tokens[adj.token] ?? 0) + adj.delta < 0) {
         throw new CommandRejected({
           code: 'negativeTokens',
@@ -170,6 +171,17 @@ function handleAdjustment(
     default:
       return assertNever(adj);
   }
+}
+
+/** The `HandSizeChanged` of a `handSize` correction: a whole, non-zero change for an active investigator. */
+function handSizeChanged(
+  state: GameState,
+  adj: Extract<Adjustment, { kind: 'handSize' }>,
+): HandSizeChanged {
+  activeInvestigator(state, adj.investigatorId);
+  if (!Number.isInteger(adj.delta) || adj.delta === 0)
+    throw new CommandRejected({ code: 'invalidModifierAmount', amount: adj.delta });
+  return { type: 'HandSizeChanged', investigatorId: adj.investigatorId, delta: adj.delta };
 }
 
 /** The `SkillBoostChanged` of a `skillBoost` correction: a whole, non-zero change for an active investigator. */

@@ -77,6 +77,7 @@ export type Event =
   | CurrentCardChanged
   | ScenarioEnded
   | EncounterCardDrawn
+  | EnemySpawnBlocked
   | SurgeGained
   | RevelationResolved
   | CardActionUsed
@@ -101,6 +102,7 @@ export type Event =
   | ModifierAdded
   | ActionsSpent
   | SkillBoostChanged
+  | HandSizeChanged
   | ActionsReset
   | TurnEnded
   | StepsQueued
@@ -167,6 +169,12 @@ export interface CardMoved {
   to: Zone;
   /** Position in the destination zone (0 = top). Omitted = bottom/end. */
   index?: number;
+  /**
+   * The investigator who put it into play, when one did: the drawer of an enemy that spawns from
+   * their encounter draw ("after you spawn …", Disciple of the Devourer). The `enteredPlay` window
+   * names them.
+   */
+  by?: InvestigatorId;
 }
 
 /** A token was added to the chaos bag or one copy removed from it. Produced by `ChangeChaosBag`. */
@@ -328,6 +336,11 @@ export type Defeat =
       readonly cause: 'cardEffect';
       /** The 1 trauma the card names; absent when it names none. */
       readonly trauma?: TraumaKind;
+      /**
+       * "… is killed" (Umôrdhoth's Hunger): the investigator is out of the campaign, which the
+       * resolution writes to the log (`MarkKilled`) in place of defeat trauma.
+       */
+      readonly killed?: true;
     };
 
 /** Why an investigator was defeated. */
@@ -494,6 +507,20 @@ export interface EncounterCardDrawn {
 }
 
 /**
+ * The enemy `enemyId` was to spawn at `locationId`, a set-aside location its spawn instruction
+ * names, so it is discarded instead (Rules Reference, "Spawn"). Only a record for the
+ * `spawnBlocked` window ("When an enemy attempts to spawn at a location that is not in play", the
+ * Study of Return to the Gathering) and the log; the reducer ignores it. Produced by `SpawnEnemy`
+ * and encounter draws (`spawnEvents`) right before the enemy's discard, naming the drawer, if any.
+ */
+export interface EnemySpawnBlocked {
+  type: 'EnemySpawnBlocked';
+  enemyId: InstanceId;
+  locationId: InstanceId;
+  investigatorId?: InvestigatorId;
+}
+
+/**
  * The players answered whether the drawn treachery `cardId` resolves its
  * revelation (`ResolveRevelation`): its `revealed` window opens for
  * `investigatorId` unless it was `cancelled`. Only a record; the reducer
@@ -606,6 +633,11 @@ export interface SkillTestResolved {
    * `ByMargin`), the least the outcome means (a fail by 1, a pass by 0).
    */
   margin?: number;
+  /**
+   * The chaos tokens the test revealed, when the app drew them (`ResolveDecision.revealed`), so
+   * "after you reveal a [skull] … while investigating" (Bathroom) hears them.
+   */
+  revealed?: readonly ChaosToken[];
 }
 
 /**
@@ -673,7 +705,7 @@ export interface EnemyDisengaged {
 /**
  * The enemy was defeated and moves to `to` (victory display or encounter
  * discard). The reducer also removes its tokens and exhaustion and drops
- * decisions about it. Produced by `DefeatEnemy` and `DamageEnemy`.
+ * decisions about it. Produced by `DefeatEnemy` and by `MoveTokens` that brings its damage to its health.
  */
 export interface EnemyDefeated {
   type: 'EnemyDefeated';
@@ -774,6 +806,16 @@ export interface ActionsSpent {
   investigatorId: InvestigatorId;
   amount: number;
   for: ActionPaidFor;
+}
+
+/**
+ * An investigator's hand size changed by `delta` (`Investigator.handSizeChange`). Produced by a
+ * `ManualAdjust` of kind `handSize`.
+ */
+export interface HandSizeChanged {
+  type: 'HandSizeChanged';
+  investigatorId: InvestigatorId;
+  delta: number;
 }
 
 /**

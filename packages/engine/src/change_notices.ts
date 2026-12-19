@@ -117,6 +117,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'ActionsSpent':
     case 'ActionsReset':
     case 'SkillBoostChanged':
+    case 'HandSizeChanged':
       return 'investigator';
     case 'EnemyEngaged':
     case 'EnemyAttacked':
@@ -128,6 +129,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'DeckShuffled':
     case 'WeaknessDrawn':
     case 'EncounterCardDrawn':
+    case 'EnemySpawnBlocked':
     case 'RevelationResolved':
     case 'SurgeGained':
       return 'encounter';

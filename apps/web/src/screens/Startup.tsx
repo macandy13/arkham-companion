@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppMark } from '../brand/AppMark';
-import { MARK_TICK_COUNT } from '../brand/appMark';
+import { Spinner } from '../brand/AppMark';
+import { AppTitle } from './AppTitle';
 import './startup.css';
 
 /** What the app loads before its first screen, in the order the loading screen lists it. */
@@ -52,25 +52,27 @@ interface StartupScreenProps {
 }
 
 /**
- * The loading screen on the table (design language "Screens"): the app mark, whose ring of ticks
- * fills as the steps finish, over the app's name and the steps, each ticked off when done.
+ * The loading screen on the table (design language "Screens"): the app's title as home has it
+ * (`AppTitle`, MI.15b), the turning spinner with its word, and the steps, each ticked off when
+ * done; an empty progress bar beside them counts the finished steps for assistive technology,
+ * so the steps stay a list of their own.
  */
 function StartupScreen({ finished }: StartupScreenProps) {
   const { t } = useTranslation();
-  const lit = Math.round((finished.size / STARTUP_STEPS.length) * MARK_TICK_COUNT);
   return (
     <main id="startup" aria-busy="true">
+      <AppTitle line={t('home.tagline')} />
+      <p>
+        <Spinner />
+        {t('startup.tagline')}
+      </p>
       <div
         role="progressbar"
         aria-label={t('startup.progress')}
         aria-valuemin={0}
         aria-valuemax={STARTUP_STEPS.length}
         aria-valuenow={finished.size}
-      >
-        <AppMark lit={lit} />
-      </div>
-      <h1>{t('app.title')}</h1>
-      <p>{t('startup.tagline')}</p>
+      />
       <ul aria-label={t('startup.steps')}>
         {STARTUP_STEPS.map((step) => (
           <li key={step} data-done={finished.has(step) || undefined}>

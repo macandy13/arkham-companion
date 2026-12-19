@@ -20,7 +20,6 @@ import {
 } from '@arkham/engine';
 import { theGathering, theGatheringCards } from '@arkham/scenarios';
 import { initI18n } from '../i18n';
-import { loadSettings } from '../settings/settings';
 import { findScenario } from '../scenarios/scenarioCatalog';
 import { createAppStore } from '../state/appStore';
 import { IndexedDbStore } from '../storage/IndexedDbStore';
@@ -327,7 +326,7 @@ describe('GameScreen header', () => {
     const card = await screen.findByRole('dialog', { name: "What's Going On?!" });
 
     expect(within(card).getByText('Agenda')).toBeTruthy();
-    expect(await within(card).findByText('1 of 3')).toBeTruthy();
+    expect(await within(card).findByText('1 / 3')).toBeTruthy();
   });
 
   it("offers the act's Advance as its full card's one primary, with the clues alder holds", async () => {
@@ -341,7 +340,7 @@ describe('GameScreen header', () => {
     fireEvent.click(button('Trapped'));
     const card = await screen.findByRole('dialog', { name: 'Trapped' });
 
-    expect(within(card).getByText('1 of 2')).toBeTruthy();
+    expect(within(card).getByText('1 / 2')).toBeTruthy();
     expect(within(card).queryByRole('region', { name: 'On the act' })).toBeNull();
     const advance = within(card).getByRole('button', { name: 'Advance' });
     expect(advance.hasAttribute('data-primary')).toBe(true);
@@ -680,8 +679,7 @@ describe('GameScreen header', () => {
     ]);
   });
 
-  it('heads the game’s own entries with the scenario and the table skins', async () => {
-    localStorage.clear();
+  it('heads the game’s own entries with the scenario, without the table skins of Settings', async () => {
     await renderTheGathering('game-screen-menu-sections-test');
 
     fireEvent.click(button('Menu'));
@@ -689,33 +687,8 @@ describe('GameScreen header', () => {
     const menu = within(screen.getByRole('navigation', { name: 'Main' }));
     expect(menu.getAllByRole('heading').map((heading) => heading.textContent)).toEqual([
       'The Gathering',
-      'Table',
     ]);
-    expect(menu.getByRole('button', { name: 'Night and brass' }).getAttribute('aria-pressed')).toBe(
-      'true',
-    );
-  });
-
-  it('lays the parchment table from the menu', async () => {
-    localStorage.clear();
-    await renderTheGathering('game-screen-menu-day-test');
-    fireEvent.click(button('Menu'));
-    const menu = within(screen.getByRole('navigation', { name: 'Main' }));
-
-    try {
-      fireEvent.click(menu.getByRole('button', { name: 'Parchment' }));
-
-      expect(loadSettings().tableSkin).toBe('parchment');
-      expect(document.documentElement.dataset.theme).toBe('light');
-      expect(menu.getByRole('button', { name: 'Parchment' }).getAttribute('aria-pressed')).toBe(
-        'true',
-      );
-    } finally {
-      // The tests after this one play on the dark default table.
-      localStorage.clear();
-      delete document.documentElement.dataset.theme;
-      delete document.documentElement.dataset.skin;
-    }
+    expect(menu.queryByRole('button', { name: 'Parchment' })).toBeNull();
   });
 
   it('takes "Game log" from the menu, as a phone has no room for it in the row, and closes the menu', async () => {
@@ -740,15 +713,15 @@ describe('GameScreen header', () => {
     const dialog = await screen.findByRole('alertdialog', {
       name: 'End the scenario with which resolution?',
     });
-    const picks = within(dialog).getAllByRole('radio');
+    expect(
+      ['Resolution 1', 'Resolution 2', 'Resolution 3'].map((name) =>
+        within(dialog).getByRole('radio', { name }),
+      ),
+    ).toEqual(within(dialog).getAllByRole('radio'));
+
     fireEvent.click(within(dialog).getByRole('radio', { name: 'Resolution 2' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'End the scenario' }));
 
-    expect(picks.map((radio) => radio.parentElement?.textContent)).toEqual([
-      'Resolution 1',
-      'Resolution 2',
-      'Resolution 3',
-    ]);
     await waitFor(() => expect(store.getState().current?.state.meta.resolution).toBe('R2'));
   });
 
@@ -788,7 +761,9 @@ describe('GameScreen header', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Chaos bag, 16 tokens' }));
 
     const dialog = screen.getByRole('dialog', { name: 'Chaos bag' });
-    expect(within(dialog).getByRole('list', { name: 'Tokens in the bag' })).toBeTruthy();
+    expect(
+      within(dialog).getByRole('button', { name: 'Pull a token, 16 left in the bag' }),
+    ).toBeTruthy();
   });
 
   it('warns instead of showing a board for a game it cannot play', async () => {

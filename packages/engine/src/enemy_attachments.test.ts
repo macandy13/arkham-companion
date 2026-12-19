@@ -4,6 +4,7 @@ import {
   attachedTo,
   blankEnemy,
   blankEvent,
+  blankTreachery,
   blankLocation,
   blankPlayerAsset,
   boardView,
@@ -159,5 +160,31 @@ describe('Hiding Spot at the hall, where Alice is', () => {
     });
 
     expect(zoneOf(after, ghoul)).toEqual(engagedWith(alice));
+  });
+});
+
+describe('a mask granting a keyword by whether its enemy is unique', () => {
+  /** "If attached enemy is not unique, it gains aloof. If attached enemy is unique, it gains retaliate." */
+  const mask = blankTreachery('mask', {
+    keywordGrants: [
+      { gains: 'aloof', of: 'host', unique: false },
+      { gains: 'retaliate', of: 'host', unique: true },
+    ],
+  });
+  const uniqueGhoul = blankEnemy('unique_ghoul', { unique: true });
+
+  it.each([
+    { enemy: 'a plain ghoul', card: plainGhoul, gains: 'aloof' },
+    { enemy: 'a unique ghoul', card: uniqueGhoul, gains: 'retaliate' },
+  ])('gives $enemy only $gains', ({ card, gains }) => {
+    const { context, state } = newGame()
+      .withLocation(hall, location)
+      .withLocation(instanceId('attic'), blankLocation('attic'))
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(ghoul, card, atLocation(instanceId('attic')))
+      .withCard(instanceId('mask'), mask, attachedTo(ghoul))
+      .start();
+
+    expect(boardView(context, state).enemyStats(ghoul).keywords).toEqual([{ name: gains }]);
   });
 });

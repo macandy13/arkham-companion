@@ -6,22 +6,19 @@ import { CardMoves } from './CardMoves';
 import type { DrawnCard } from './drawnCards';
 
 /**
- * Tells the players which encounter cards the last step drew and where each went
- * (a `drawnCards` notice in `OpenGame.notices`): "Crypt Chill for Roland Banks: discard pile". Most draws resolve within
- * one step, so this is the only place the players see them; it stays until dismissed or the next
- * step. A tap on a line opens the places the players can put that card (`CardMoves`), for when
- * the engine left part of its revelation to them.
+ * The step slip's lines (`StepSlip`) telling which encounter cards the last step drew and where
+ * each went (a `drawnCards` notice in `OpenGame.notices`): "Crypt Chill for Roland Banks: discard
+ * pile". A card drawn without a dialog is seen nowhere else. A tap on a line opens the places the
+ * players can put that card (`CardMoves`), for when the engine left part of its revelation to them.
  */
-export function DrawnCardsNotice({
+export function DrawnCardLines({
   board,
   drawn,
   onPutIntoPlay,
-  onDismiss,
 }: {
   board: BoardView;
   drawn: readonly DrawnCard[];
   onPutIntoPlay: (card: EncounterCardView) => void;
-  onDismiss: () => void;
 }) {
   const { t } = useTranslation();
   const nameOf = (investigator: InvestigatorId) => board.investigator(investigator).name;
@@ -52,24 +49,19 @@ export function DrawnCardsNotice({
   };
 
   return (
-    <aside role="status" aria-label={t('encounter.drawnLabel')}>
-      <ul>
-        {drawn.map(({ card, drawnFor, place }) => (
-          <DrawnLine key={card.id} board={board} card={card} onPutIntoPlay={onPutIntoPlay}>
-            {drawnFor === undefined
-              ? t('encounter.went', { card: card.name, place: describePlace(place) })
-              : t('encounter.wentFor', {
-                  card: card.name,
-                  name: nameOf(drawnFor),
-                  place: describePlace(place),
-                })}
-          </DrawnLine>
-        ))}
-      </ul>
-      <button type="button" onClick={onDismiss}>
-        {t('notice.dismiss')}
-      </button>
-    </aside>
+    <ul data-part="drawn">
+      {drawn.map(({ card, drawnFor, place }) => (
+        <DrawnLine key={card.id} board={board} card={card} onPutIntoPlay={onPutIntoPlay}>
+          {drawnFor === undefined
+            ? t('encounter.went', { card: card.name, place: describePlace(place) })
+            : t('encounter.wentFor', {
+                card: card.name,
+                name: nameOf(drawnFor),
+                place: describePlace(place),
+              })}
+        </DrawnLine>
+      ))}
+    </ul>
   );
 }
 

@@ -4,7 +4,7 @@
  * investigator who acts large over a page without a card (`portrait`), or the page alone
  * (`page`). base.css prints the page (`<article>`) on the paper.
  */
-#board dialog[data-shell] {
+#app dialog[data-shell] {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -17,11 +17,11 @@
   overflow: visible;
 }
 
-#board dialog[data-shell]:is([data-shell='above'], [data-shell='portrait']) {
+#app dialog[data-shell]:is([data-shell='above'], [data-shell='portrait']) {
   flex-direction: column;
 }
 
-#board dialog[data-shell] > article {
+#app dialog[data-shell] > article {
   position: relative;
   width: var(--dialog-width);
   max-height: calc(100dvh - var(--space-4));
@@ -33,7 +33,7 @@
  * down on the guide, with the cards waiting after it fanned out behind. Until a picture loads,
  * the card's name on its pattern says what it is.
  */
-#board dialog[data-shell] > figure[data-part='cards'] {
+#app dialog[data-shell] > figure[data-part='cards'] {
   position: relative;
   z-index: 1;
   flex: none;
@@ -41,18 +41,18 @@
   margin: 0;
 }
 
-#board dialog[data-shell] > figure[data-part='cards'] > * {
+#app dialog[data-shell] > figure[data-part='cards'] > * {
   grid-area: 1 / 1;
 }
 
-#board dialog[data-shell] > figure > ul {
+#app dialog[data-shell] > figure > ul {
   display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-#board dialog[data-shell] > figure > :is(button[data-part='subject'], ul > li) {
+#app dialog[data-shell] > figure > :is(button[data-part='subject'], ul > li) {
   display: grid;
   grid-area: 1 / 1;
   width: 100%;
@@ -66,115 +66,122 @@
   font-family: var(--font-family-label);
 }
 
-#board dialog[data-shell] > figure > :is(button[data-part='subject'], ul > li) > * {
+#app dialog[data-shell] > figure > :is(button[data-part='subject'], ul > li) > * {
   grid-area: 1 / 1;
 }
 
-#board dialog[data-shell] > figure > :is(button[data-part='subject'], ul > li) > img {
+#app dialog[data-shell] > figure > :is(button[data-part='subject'], ul > li) > img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-#board
+#app
   dialog[data-shell]
   > figure
   > :is(button[data-part='subject'], ul > li):not([data-picture])
   > img,
-#board
-  dialog[data-shell]
-  > figure
-  > :is(button[data-part='subject'], ul > li)[data-picture]
-  > span {
+#app dialog[data-shell] > figure > :is(button[data-part='subject'], ul > li)[data-picture] > span {
   visibility: hidden;
 }
 
-#board dialog[data-shell] > figure > button[data-part='subject'] {
+#app dialog[data-shell] > figure > button[data-part='subject'] {
   z-index: 2;
 }
 
 /* A card the dialog draws itself (an enemy's `EnemyCard`, a location's `LocationCard`) fills the card's place. */
-#board dialog[data-shell] > figure > button[data-part='subject'] > svg {
+#app dialog[data-shell] > figure > button[data-part='subject'] > svg {
   width: 100%;
   height: 100%;
   filter: none;
 }
 
 /* The next card nearest, over the one after it, each turned and shifted further out. */
-#board dialog[data-shell] > figure > ul > li:first-child {
+#app dialog[data-shell] > figure > ul > li:first-child {
   z-index: 1;
   translate: var(--card-dialog-fan-x) var(--card-dialog-fan-y);
   rotate: var(--card-dialog-fan-turn);
 }
 
-#board dialog[data-shell] > figure > ul > li:nth-child(2) {
+#app dialog[data-shell] > figure > ul > li:nth-child(2) {
   translate: calc(2 * var(--card-dialog-fan-x)) calc(2 * var(--card-dialog-fan-y));
   rotate: calc(2 * var(--card-dialog-fan-turn));
 }
 
-#board dialog[data-shell='beside'] > figure[data-part='cards'] {
+#app dialog[data-shell='beside'] > figure[data-part='cards'] {
   width: min(var(--card-dialog-card-width), (100dvh - var(--space-5)) * 5 / 7);
   margin-inline-end: calc(-1 * var(--card-dialog-overlap));
   rotate: var(--card-dialog-card-turn);
 }
 
-#board dialog[data-shell='beside'] > article {
+#app dialog[data-shell='beside'] > article {
   padding-inline-start: calc(var(--card-dialog-overlap) + var(--space-5));
 }
 
-#board dialog[data-shell='above'] > figure[data-part='cards'] {
+#app dialog[data-shell='above'] > figure[data-part='cards'] {
   width: var(--card-dialog-landscape-width);
   max-width: 100%;
   margin-block-end: calc(-1 * var(--card-dialog-overlap));
 }
 
-#board dialog[data-shell='above'] > figure > :is(button[data-part='subject'], ul > li) {
+#app dialog[data-shell='above'] > figure > :is(button[data-part='subject'], ul > li) {
   aspect-ratio: 7 / 5;
 }
 
-#board dialog[data-shell='above'] > article {
+#app dialog[data-shell='above'] > article {
   padding-block-start: calc(var(--card-dialog-overlap) + var(--space-4));
 }
 
 /*
- * The grab handle of a dialog that can be lowered: a short bar at the top of the page, a whole
- * touch target tall, which lowers the dialog to a strip along the bottom of the screen and raises
- * it again. Lowered, the dialog is no modal (CardDialog), so the board takes taps; only the page's
- * handle and title show, without its card.
+ * The control of a dialog that can be lowered: it lowers the dialog to a strip along the bottom of
+ * the screen and raises it again. Lowered, the dialog is no modal (CardDialog), so the board takes
+ * taps; only the page's control and title show, without its card. Where the page is no sheet it is
+ * a round button in the page's upper right corner, where the × of other windows stands (a decision
+ * has none), clear of the card at the page's left, its chevron pointing where the page goes
+ * (MI.16b); on the phone's sheet it is the grab handle (below).
  */
-#board dialog[data-shell] > article > button[data-part='grab'] {
-  align-self: center;
-  flex: none;
-  width: var(--touch-target);
-  min-height: var(--touch-target);
-  margin-block-start: calc(-1 * var(--space-3));
+#app dialog[data-shell] > article > button[data-part='grab'] {
+  position: absolute;
+  top: var(--dialog-close-inset);
+  right: var(--dialog-close-inset);
   padding: 0;
-  border: none;
-  background: none;
+  border-radius: var(--radius-round);
 }
 
-#board dialog[data-shell] > article > button[data-part='grab']::before {
+#app dialog[data-shell] > article > button[data-part='grab']::before {
   content: '';
   display: block;
-  width: var(--card-dialog-grab-width);
-  height: var(--card-dialog-grab-height);
+  width: var(--icon-size);
+  height: var(--icon-size);
   margin: auto;
-  border-radius: var(--radius-pill);
-  background: var(--color-paper-rim);
+  background: currentcolor;
+  mask: url('./icons/back.svg') center / contain no-repeat;
+  rotate: var(--card-dialog-lower-turn);
 }
 
-#board dialog[data-shell][data-lowered][open] {
+#app dialog[data-shell][data-lowered] > article > button[data-part='grab']::before {
+  rotate: var(--card-dialog-raise-turn);
+}
+
+/* The title keeps clear of the button as of the ×, on both sides so it stays centred; the sheet's handle sits above it. */
+@media not ((orientation: portrait) and (max-width: 40rem)) {
+  #app dialog[data-shell] > article:has(> button[data-part='grab']) > hgroup {
+    padding-inline: var(--touch-target);
+  }
+}
+
+#app dialog[data-shell][data-lowered][open] {
   position: fixed;
   inset: auto 0 0;
   z-index: var(--layer-lowered-dialog);
   margin: 0 auto;
 }
 
-#board dialog[data-shell][data-lowered] > :is(figure[data-part='cards'], picture) {
+#app dialog[data-shell][data-lowered] > :is(figure[data-part='cards'], picture) {
   display: none;
 }
 
-#board dialog[data-shell][data-lowered] > article {
+#app dialog[data-shell][data-lowered] > article {
   max-height: var(--card-dialog-lowered-height);
   padding-block-start: var(--space-3);
   padding-inline: var(--space-4);
@@ -184,42 +191,120 @@
 }
 
 /* Lowered, the page shows only what it asks; the rest waits until it is raised again. */
-#board dialog[data-shell][data-lowered] > article > :not(button[data-part='grab'], hgroup) {
+#app dialog[data-shell][data-lowered] > article > :not(button[data-part='grab'], hgroup) {
   display: none;
 }
 
-#board dialog[data-shell][data-lowered] > article > hgroup {
+#app dialog[data-shell][data-lowered] > article > hgroup {
   min-height: 0;
   margin: 0;
 }
 
 /*
- * A card's values on the page (an enemy's fight, health and evade, a location's shroud and clues),
- * each its number in the guide's big print over its name, side by side.
+ * A card's values on the page (CardStats, MI.14): the same on every card. Each is its printed
+ * symbol in a disc, the number in the guide's big print beside it and its name small under the
+ * number, side by side. The disc is the symbol's colour and the glyph is cut out of it in paper;
+ * a value with no printed symbol (set aside, a scenario's counter) has number and name alone.
  */
-#board dialog[data-shell] > article > dl {
+#app dialog[data-shell] > article > dl {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-5);
+  gap: var(--space-3) var(--space-5);
   margin: 0;
 }
 
-#board dialog[data-shell] > article > dl > div {
-  display: flex;
-  flex-direction: column-reverse;
+#app dialog[data-shell] > article > dl > div {
+  display: grid;
+  grid-template-areas:
+    'symbol value'
+    'symbol label';
+  grid-template-columns: auto auto;
+  column-gap: var(--space-2);
   align-items: center;
 }
 
-#board dialog[data-shell] > article > dl dt {
+#app dialog[data-shell] > article > dl > div[data-stat-symbol]::before,
+#app dialog[data-shell] > article > dl > div[data-stat-symbol]::after {
+  content: '';
+  grid-area: symbol;
+  place-self: center;
+  border-radius: var(--radius-round);
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol]::before {
+  width: var(--card-stat-disc-size);
+  height: var(--card-stat-disc-size);
+  background: var(--stat-symbol-colour);
+  box-shadow: var(--card-stat-disc-shadow);
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol]::after {
+  width: var(--card-stat-glyph-size);
+  height: var(--card-stat-glyph-size);
+  background: var(--color-skill-symbol);
+  mask: var(--stat-symbol) center / contain no-repeat;
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol='fight'] {
+  --stat-symbol: url('../symbols/combat.svg');
+  --stat-symbol-colour: var(--color-skill-combat);
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol='evade'] {
+  --stat-symbol: url('../symbols/agility.svg');
+  --stat-symbol-colour: var(--color-skill-agility);
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol='health'] {
+  --stat-symbol: url('../tokens/glyphs/damage.svg');
+  --stat-symbol-colour: var(--color-health);
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol='shroud'] {
+  --stat-symbol: url('../map/icons/shroud.svg');
+  --stat-symbol-colour: var(--color-ink);
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol='clues'] {
+  --stat-symbol: url('../tokens/glyphs/clue.svg');
+  --stat-symbol-colour: var(--color-clue);
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol='doom'] {
+  --stat-symbol: url('../tokens/glyphs/doom.svg');
+  --stat-symbol-colour: var(--color-doom);
+}
+
+#app dialog[data-shell] > article > dl > div[data-stat-symbol='victory'] {
+  --stat-symbol: url('../map/icons/victory.svg');
+  --stat-symbol-colour: var(--color-ink-muted);
+}
+
+/*
+ * The name in plain small print on every card, also where the page opens inside the investigators'
+ * area (an engaged enemy), whose counters' spaced capitals and icons must not reach it.
+ */
+#app dialog[data-shell] > article > dl dt {
+  display: block;
+  grid-area: label;
   font-family: var(--font-family-label);
   font-size: var(--font-size-note);
   color: var(--color-text-muted);
+  letter-spacing: normal;
+  text-transform: none;
 }
 
-#board dialog[data-shell] > article > dl dd {
+#app dialog[data-shell] > article > dl dt::before {
+  content: none;
+}
+
+#app dialog[data-shell] > article > dl dd {
+  grid-area: value;
   margin: 0;
   font-family: var(--font-family-print);
   font-size: var(--font-size-title);
+  line-height: 1;
 }
 
 /*
@@ -228,14 +313,14 @@
  * column under its small title.
  */
 #board :is(dialog[data-dialog='location'], dialog[data-dialog='enemy']) > article > section,
-#map [data-mode='location'] > section {
+#map [data-mode='location'] > [data-part='sheet'] > section {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
 }
 
 #board :is(dialog[data-dialog='location'], dialog[data-dialog='enemy']) > article > section > h3,
-#map [data-mode='location'] > section > h3 {
+#map [data-mode='location'] > [data-part='sheet'] > section > h3 {
   margin: 0;
   font-size: var(--font-size-caption);
   font-weight: normal;
@@ -244,7 +329,7 @@
 }
 
 #board :is(dialog[data-dialog='location'], dialog[data-dialog='enemy']) > article > section > ul,
-#map [data-mode='location'] > section > ul {
+#map [data-mode='location'] > [data-part='sheet'] > section > ul {
   margin: 0;
   padding-left: var(--space-3);
 }
@@ -255,7 +340,7 @@
  * at the end that attaches another. Each shows its picture once loaded, its name on the card's
  * pattern before.
  */
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+:is(#app dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
   > section[data-part='attached']
   > ul {
   display: flex;
@@ -265,7 +350,7 @@
   list-style: none;
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+:is(#app dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
   > section[data-part='attached']
   > ul
   > li {
@@ -275,14 +360,14 @@
   rotate: calc(-1 * var(--attached-card-turn));
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+:is(#app dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
   > section[data-part='attached']
   > ul
   > li:nth-child(even) {
   rotate: var(--attached-card-turn);
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+:is(#app dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
   > section[data-part='attached']
   > ul
   > li
@@ -290,7 +375,7 @@
   margin-inline-start: calc(-1 * var(--attached-card-overlap));
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+:is(#app dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
   > section[data-part='attached']
   > ul
   > li
@@ -310,7 +395,7 @@
   font-size: var(--font-size-caption);
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+:is(#app dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
   > section[data-part='attached']
   > ul
   > li
@@ -320,7 +405,7 @@
   align-self: center;
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+:is(#app dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
   > section[data-part='attached']
   > ul
   > li
@@ -331,13 +416,13 @@
   object-fit: cover;
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+:is(#app dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
   > section[data-part='attached']
   > ul
   > li
   > button:not([data-picture])
   > img,
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+:is(#app dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
   > section[data-part='attached']
   > ul
   > li
@@ -346,7 +431,7 @@
   visibility: hidden;
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+:is(#app dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
   > section[data-part='attached']
   > ul
   > li
@@ -356,7 +441,7 @@
   color: var(--color-ink-muted);
 }
 
-:is(#board dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
+:is(#app dialog[data-shell] > [data-part='tucked'], #map [data-mode='location'])
   > section[data-part='attached']
   button[data-icon='add']::before {
   mask-image: url('./icons/add.svg');
@@ -368,7 +453,7 @@
  * the edge for the half that lies on it. Its title is for assistive technology only: the cards
  * say what they are. Lowered, a dialog is a strip, and the fan stays away.
  */
-#board dialog[data-shell] > [data-part='tucked'] {
+#app dialog[data-shell] > [data-part='tucked'] {
   position: absolute;
   z-index: 2;
   bottom: 0;
@@ -377,11 +462,11 @@
 }
 
 @supports (anchor-name: --card-dialog-page) {
-  #board dialog[data-shell] > article {
+  #app dialog[data-shell] > article {
     anchor-name: --card-dialog-page;
   }
 
-  #board dialog[data-shell] > [data-part='tucked'] {
+  #app dialog[data-shell] > [data-part='tucked'] {
     position-anchor: --card-dialog-page;
     top: anchor(bottom);
     bottom: auto;
@@ -391,26 +476,27 @@
   }
 }
 
-#board dialog[data-shell] > [data-part='tucked']:empty,
-#board dialog[data-shell][data-lowered] > [data-part='tucked'] {
+#app dialog[data-shell] > [data-part='tucked']:empty,
+#app dialog[data-shell][data-lowered] > [data-part='tucked'] {
   display: none;
 }
 
 /*
  * The menu of a location's connections opens downwards over the tucked cards, which would cover its
- * last lines, so they step aside while it is open; the action row's menus open upwards and leave them.
+ * last lines, so they step aside while it is open; the action row's menus float over the window on
+ * a paper bubble and leave them.
  */
-#board
+#app
   dialog[data-shell]:has(> article [data-part='connections'] > button[aria-expanded='true'])
   > [data-part='tucked'] {
   visibility: hidden;
 }
 
-#board dialog[data-shell]:not([data-lowered]):has(> [data-part='tucked'] > *) > article {
+#app dialog[data-shell]:not([data-lowered]):has(> [data-part='tucked'] > *) > article {
   padding-block-end: calc(var(--attached-card-width) * 7 / 10 + var(--space-3));
 }
 
-#board dialog[data-shell] > [data-part='tucked'] > section[data-part='attached'] > h3 {
+#app dialog[data-shell] > [data-part='tucked'] > section[data-part='attached'] > h3 {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -430,7 +516,7 @@
 }
 
 /* The investigator who acts, round over the page or small before the kicker's words. */
-#board dialog[data-shell] picture {
+#app dialog[data-shell] picture {
   position: relative;
   z-index: 1;
   flex: none;
@@ -441,36 +527,37 @@
   background: var(--card-art-pattern), var(--color-card-face);
 }
 
-#board dialog[data-shell='portrait'] > picture {
+#app dialog[data-shell='portrait'] > picture {
   width: var(--card-dialog-portrait-size);
   height: var(--card-dialog-portrait-size);
   margin-block-end: calc(-1 * var(--card-dialog-portrait-size) / 2);
   box-shadow: var(--header-token-shadow);
 }
 
-#board dialog[data-shell='portrait'] > article {
+#app dialog[data-shell='portrait'] > article {
   padding-block-start: calc(var(--card-dialog-portrait-size) / 2 + var(--space-3));
 }
 
-#board dialog[data-shell] hgroup > p {
+#app dialog[data-shell] hgroup > p {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: var(--space-2);
 }
 
-#board dialog[data-shell] hgroup > p > picture {
+#app dialog[data-shell] hgroup > p > picture {
   width: var(--card-dialog-kicker-portrait-size);
   height: var(--card-dialog-kicker-portrait-size);
 }
 
 /*
  * A phone held upright: the page is a sheet along the bottom, rounded at its top with a grab
- * handle, its footer's buttons sharing its width. The card peeks out over the sheet's top edge on
- * the left, the title beside it; a tap on it shows it whole.
+ * handle, its footer's buttons sharing its width. The card lies as a small thumbnail on the
+ * sheet, left of the kicker and the title (MI.8); a tap on it shows it whole. An investigator's
+ * portrait still peeks out over the sheet's top edge.
  */
 @media (orientation: portrait) and (max-width: 40rem) {
-  #board dialog[data-shell][open] {
+  #app dialog[data-shell][open] {
     flex-direction: column;
     align-items: stretch;
     width: 100%;
@@ -478,7 +565,7 @@
     margin: auto 0 0;
   }
 
-  #board dialog[data-shell] > article {
+  #app dialog[data-shell] > article {
     width: 100%;
     max-width: none;
     max-height: calc(100dvh - var(--card-dialog-peek));
@@ -487,8 +574,31 @@
     border-radius: var(--card-dialog-sheet-radius) var(--card-dialog-sheet-radius) 0 0;
   }
 
+  /* The sheet's grab handle: a short bar at the top of the page, a whole touch target tall. */
+  #app dialog[data-shell] > article > button[data-part='grab'] {
+    position: static;
+    align-self: center;
+    flex: none;
+    width: var(--touch-target);
+    min-height: var(--touch-target);
+    margin-block-start: calc(-1 * var(--space-3));
+    border: none;
+    border-radius: 0;
+    background: none;
+  }
+
+  #app dialog[data-shell] > article > button[data-part='grab']::before,
+  #app dialog[data-shell][data-lowered] > article > button[data-part='grab']::before {
+    width: var(--card-dialog-grab-width);
+    height: var(--card-dialog-grab-height);
+    border-radius: var(--radius-pill);
+    background: var(--color-paper-rim);
+    mask: none;
+    rotate: none;
+  }
+
   /* A sheet that cannot be lowered still shows the handle, as a sheet does. */
-  #board dialog[data-shell] > article:not(:has(> button[data-part='grab']))::before {
+  #app dialog[data-shell] > article:not(:has(> button[data-part='grab']))::before {
     content: '';
     align-self: center;
     flex: none;
@@ -502,89 +612,101 @@
    * The card stands at the screen's left edge, so the cards waiting fan out to the right, closer
    * so they leave the kicker beside it clear.
    */
-  #board dialog[data-shell] > figure[data-part='cards'] {
+  #app dialog[data-shell] > figure[data-part='cards'] {
     --card-dialog-fan-x: var(--card-dialog-fan-shift-phone);
     --card-dialog-fan-y: calc(-0.5 * var(--card-dialog-fan-shift-phone));
     --card-dialog-fan-turn: var(--card-dialog-fan-angle);
   }
 
-  #board dialog[data-shell] > :is(figure[data-part='cards'], picture) {
+  #app dialog[data-shell] > :is(figure[data-part='cards'], picture) {
     position: absolute;
     left: var(--space-3);
     margin: 0;
   }
 
-  #board dialog[data-shell='beside'] > figure[data-part='cards'] {
-    top: calc(-1 * var(--card-dialog-peek));
-    width: var(--card-dialog-peek-width);
-    rotate: var(--card-dialog-peek-turn);
+  /*
+   * The thumbnail reaches over the sheet's top edge, as far in from the sheet's left as the page's
+   * text, left of the handle and clear of the attached cards' fan at the right. It is fixed there
+   * rather than anchored to the title, so a long page scrolls under it instead of carrying it off
+   * the sheet.
+   */
+  #app dialog[data-shell] > figure[data-part='cards'] {
+    top: calc(-1 * var(--card-dialog-thumb-overhang));
+    width: var(--card-dialog-thumb-width);
   }
 
-  #board dialog[data-shell='above'] > figure[data-part='cards'] {
-    top: calc(-1 * var(--card-dialog-peek-landscape));
-    width: var(--card-dialog-peek-landscape-width);
+  #app dialog[data-shell='above'] > figure[data-part='cards'] {
+    width: var(--card-dialog-thumb-landscape-width);
   }
 
-  #board dialog[data-shell='portrait'] > picture {
+  #app dialog[data-shell='portrait'] > picture {
     top: calc(-1 * var(--card-dialog-peek-portrait));
   }
 
-  #board dialog[data-shell] > article {
+  #app dialog[data-shell] > article {
     padding-block-start: var(--space-3);
     padding-inline: var(--space-3);
   }
 
-  #board dialog[data-shell] > article > hgroup {
+  #app dialog[data-shell] > article > hgroup {
     display: grid;
     align-content: end;
     justify-items: start;
   }
 
-  #board dialog[data-shell] > article > hgroup,
-  #board dialog[data-shell] > article > hgroup > h2 {
+  #app dialog[data-shell]:is([data-shell='beside'], [data-shell='above']) > article > hgroup {
+    align-content: center;
+  }
+
+  #app dialog[data-shell] > article > hgroup,
+  #app dialog[data-shell] > article > hgroup > h2 {
     text-align: start;
   }
 
-  #board dialog[data-shell] > article > hgroup > p {
+  #app dialog[data-shell] > article > hgroup > p {
     justify-content: flex-start;
   }
 
-  #board dialog[data-shell='beside'] > article > hgroup {
-    min-height: var(--card-dialog-peek-title-height);
-    margin-inline-start: calc(var(--card-dialog-peek-width) + var(--space-2));
-  }
-
   /*
-   * A sideways card leaves too little room beside it for a title, so the title starts under it,
-   * past the part of the card that lies on the sheet.
+   * The title beside the thumbnail, at least as tall as the part of it on the sheet, so the rows
+   * start under both.
    */
-  #board dialog[data-shell='above'] > article > hgroup {
-    margin-block-start: calc(
-      var(--card-dialog-peek-landscape-width) * 5 / 7 - var(--card-dialog-peek-landscape)
+  #app dialog[data-shell='beside'] > article > hgroup {
+    min-height: calc(
+      var(--card-dialog-thumb-width) * 7 / 5 - var(--card-dialog-thumb-overhang) - var(--space-3)
     );
+    margin-inline-start: calc(var(--card-dialog-thumb-width) + var(--space-2));
   }
 
-  #board dialog[data-shell='portrait'] > article > hgroup {
+  #app dialog[data-shell='above'] > article > hgroup {
+    min-height: calc(
+      var(--card-dialog-thumb-landscape-width) * 5 / 7 - var(--card-dialog-thumb-overhang) -
+        var(--space-3)
+    );
+    margin-inline-start: calc(var(--card-dialog-thumb-landscape-width) + var(--space-2));
+  }
+
+  #app dialog[data-shell='portrait'] > article > hgroup {
     min-height: var(--card-dialog-peek-portrait-title-height);
     margin-inline-start: calc(var(--card-dialog-portrait-size) + var(--space-2));
   }
 
-  #board dialog[data-shell] footer > button {
+  #app dialog[data-shell] footer > button {
     flex: 1;
   }
 
   /*
    * The sheet's bottom is the screen's, so on a phone the fan lies over the sheet's top edge
-   * instead, at the right, clear of the × and of the card peeking out at the left, and the sheet
+   * instead, at the right, clear of the ×, and the sheet
    * keeps room under its top edge for the half that lies on it.
    */
-  #board dialog[data-shell] > [data-part='tucked'] {
+  #app dialog[data-shell] > [data-part='tucked'] {
     position-anchor: none;
     inset: 0 calc(var(--touch-target) + var(--space-4)) auto auto;
     translate: 0 -50%;
   }
 
-  #board dialog[data-shell]:not([data-lowered]):has(> [data-part='tucked'] > *) > article {
+  #app dialog[data-shell]:not([data-lowered]):has(> [data-part='tucked'] > *) > article {
     padding-block: calc(var(--attached-card-width) * 7 / 10 + var(--space-3))
       calc(var(--space-3) + var(--safe-bottom));
   }
@@ -603,7 +725,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  #board dialog[data-shell] > figure[data-just-drawn] > button[data-part='subject'] {
+  #app dialog[data-shell] > figure[data-just-drawn] > button[data-part='subject'] {
     animation: card-deals var(--duration-deal) ease-out;
   }
 }

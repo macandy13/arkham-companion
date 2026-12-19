@@ -13,7 +13,7 @@ import { InvestigatorFace, type InvestigatorFaceShape } from './InvestigatorFace
 import { PlayArea } from './PlayArea';
 import { ThreatArea } from './ThreatArea';
 import { TurnControls } from './TurnControls';
-import { DrawWeakness } from './DrawWeakness';
+import { DrawWeakness, DrawWeaknessDialog, WeaknessPicks } from './DrawWeakness';
 import { InvestigatorCard, WholeCard } from './InvestigatorCard';
 import { usePlay } from '../screens/PlayContext';
 import { Counters, statusLine } from './Counters';
@@ -85,6 +85,9 @@ export function InvestigatorPanel({
   const nameId = useId();
   const picture = useCardPicture(investigator.image, 'landscape');
   const [zoomed, setZoomed] = useState(false);
+  // Picking a weakness: the zoomed card turns its page to the list; the phone's whole card, no
+  // dialog itself, opens one.
+  const [drawing, setDrawing] = useState(false);
   const section = useSwipedTo(focused, onShown);
   const stats = (
     <>
@@ -96,7 +99,7 @@ export function InvestigatorPanel({
   const canMoveByCard = onMoveByCard !== undefined && investigator.status === 'active';
   const cardEffects = ((weaknesses?.length ?? 0) > 0 || canMoveByCard) && (
     <footer data-part="card-effects">
-      <DrawWeakness investigator={investigator} weaknesses={weaknesses} />
+      <DrawWeakness weaknesses={weaknesses} onOpen={() => setDrawing(true)} />
       {canMoveByCard && (
         <button
           type="button"
@@ -145,6 +148,13 @@ export function InvestigatorPanel({
             {stats}
           </WholeCard>
           {cardEffects}
+          {drawing && weaknesses && (
+            <DrawWeaknessDialog
+              investigator={investigator}
+              weaknesses={weaknesses}
+              onClose={() => setDrawing(false)}
+            />
+          )}
         </>
       ) : (
         <article
@@ -183,11 +193,32 @@ export function InvestigatorPanel({
           investigator={investigator}
           printed={printed}
           picture={picture}
-          onClose={() => setZoomed(false)}
+          onClose={() => {
+            setDrawing(false);
+            setZoomed(false);
+          }}
           footer={cardEffects}
+          page={
+            drawing && weaknesses
+              ? {
+                  title: t('weakness.draw'),
+                  onBack: () => setDrawing(false),
+                  content: (
+                    <WeaknessPicks
+                      investigator={investigator}
+                      weaknesses={weaknesses}
+                      onDrawn={() => {
+                        setDrawing(false);
+                        setZoomed(false);
+                      }}
+                    />
+                  ),
+                }
+              : undefined
+          }
         >
           <Skills board={board} investigator={investigator} />
-          <Counters board={board} investigator={investigator} />
+          <Counters board={board} investigator={investigator} whole />
         </InvestigatorCard>
       )}
       <p data-whereabouts="">

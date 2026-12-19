@@ -5,8 +5,10 @@ import { toCardCode, type InvestigatorDef } from '@arkham/carddata';
 import { initI18n } from '../i18n';
 import { InvestigatorSheet } from './InvestigatorSheet';
 
-/** An invented investigator; only its traits and text matter here. */
-const investigator = (printed: Pick<InvestigatorDef, 'traits' | 'text'>): InvestigatorDef => ({
+/** An invented investigator, Fake Hero; its name, subname, traits and text are what the tests check. */
+const investigator = (
+  printed: Pick<InvestigatorDef, 'traits' | 'text' | 'subname'>,
+): InvestigatorDef => ({
   code: toCardCode('fake_hero'),
   name: 'Fake Hero',
   factionCode: 'seeker',
@@ -25,7 +27,6 @@ function renderSheet(shown: InvestigatorDef) {
     <InvestigatorSheet
       investigator={shown}
       seatsFull={false}
-      imageUrl={(src) => src}
       onSelect={() => {}}
       onMakeLead={() => {}}
       onRemove={() => {}}
@@ -61,6 +62,14 @@ describe('InvestigatorSheet', () => {
         .getAllByRole('img')
         .map((icon) => icon.getAttribute('aria-label')),
     ).toEqual(['Reaction', 'Elder Sign']);
+  });
+
+  it("prints the investigator's subtitle under their name", () => {
+    renderSheet(investigator({ subname: 'The Fake' }));
+
+    const name = screen.getByRole('heading', { name: 'Fake Hero' });
+
+    expect(name.nextElementSibling?.textContent).toBe('The Fake');
   });
 
   it('leaves the card text out for an investigator whose data has none', () => {

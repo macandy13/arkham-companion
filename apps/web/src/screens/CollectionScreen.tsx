@@ -1,7 +1,7 @@
 import type { PackDef } from '@arkham/carddata';
 import { useTranslation } from 'react-i18next';
 import { sortedPacks } from '../picker/pickerLogic';
-import { campaignCatalog } from '../scenarios/scenarioCatalog';
+import { collectionCampaigns } from '../scenarios/scenarioCatalog';
 import { useSettings } from '../settings/useSettings';
 import { useAppBar } from './AppBar';
 import './settings.css';
@@ -19,7 +19,13 @@ export function CollectionScreen({
 }) {
   const { t } = useTranslation();
   const [settings, update] = useSettings();
-  useAppBar({ title: t('settings.collection'), subtitle: t('settings.title'), up: '/settings' });
+  useAppBar({
+    title: t('settings.collection'),
+    subtitle: t('settings.title'),
+    up: '/settings',
+    heading: true,
+    returns: true,
+  });
 
   function togglePack(code: string, owned: boolean) {
     const others = settings.ownedPacks.filter((c) => c !== code);
@@ -28,12 +34,11 @@ export function CollectionScreen({
 
   return (
     <>
-      <h1>{t('settings.collectionTitle')}</h1>
       {packs.length === 0 ? (
         <p>{t('settings.noPacks')}</p>
       ) : (
         <form id="collection">
-          {campaignCatalog.map((campaign) => (
+          {collectionCampaigns.map((campaign) => (
             <fieldset key={campaign.id}>
               <legend>{t(campaign.nameKey)}</legend>
               {sortedPacks(packs)
@@ -43,7 +48,7 @@ export function CollectionScreen({
                     <input
                       type="checkbox"
                       checked={settings.ownedPacks.includes(pack.code)}
-                      onChange={(e) => togglePack(pack.code, e.target.checked)}
+                      onChange={(event) => togglePack(pack.code, event.target.checked)}
                     />
                     {pack.name}
                   </label>

@@ -6,18 +6,14 @@ import {
   disengageEnemy,
   type EnemyAction,
   evadeEnemy,
-  exhaustCard,
   type MapEnemyView,
-  readyCard,
   swapPlaces,
 } from '@arkham/engine';
 import { ActionButton, ActionGroup, CardActions, cardActionsOn } from '../screens/ActionRow';
 import { SplitAction } from '../screens/SplitAction';
-import { MoveToAction } from '../screens/MoveToAction';
-import { CardSideActions } from '../screens/CardSideActions';
+import { CardAdjustments } from '../screens/CardAdjustments';
 import { AttachedCards } from '../screens/AttachedCards';
 import { CardReminders } from '../screens/CardReminders';
-import { RemindAction } from '../screens/RemindAction';
 import { DetailsDialog, useDecisionHost } from '../screens/DetailsDialog';
 import { useBackCloses } from '../screens/useBackCloses';
 import { EnemyCard } from './EnemyCard';
@@ -25,6 +21,7 @@ import { healthLeft } from './enemyHealth';
 import './enemies.css';
 import { type How } from '../state/gameActions';
 import { usePlay } from '../screens/PlayContext';
+import { CardStats } from '../screens/CardStats';
 
 /**
  * One enemy in full, opened by a tap on its card or its map token, on the card shell
@@ -35,13 +32,13 @@ import { usePlay } from '../screens/PlayContext';
  * can do to it. On an investigator's turn, in one Actions group, the basic actions the rules
  * allow them against it (`BoardView.enemyActions`): fight, evade and engage as actions, which
  * count off what they cost (`BoardView.actionCost`), then fight and evade without an action, as some cards allow; at any time, in a
- * group of their own, what card effects do to an enemy: deal 1 damage, disengage it, exhaust or
- * ready it, evade or engage it for each investigator `BoardView.enemyCardEffects` names, swap places
- * with it (one pill whose menu names each investigator elsewhere, Ethereal Slip), defeat it,
- * and put it elsewhere with the Move to… pill every card has (`MoveToAction`): the discard pile,
- * the encounter deck, aside, the victory display, out of the game or beneath the act or agenda
- * (Smoke and Mirrors' interrogated suspects), turn it over or swap it (`CardSideActions`), and
- * put a reminder on it (`RemindAction`, MH.4c), which its page lists (`CardReminders`).
+ * the Adjust group every card's details share (`CardAdjustments`, MU.8), what card effects do to
+ * an enemy first: deal 1 damage, disengage it, evade or engage it for each investigator
+ * `BoardView.enemyCardEffects` names, swap places with it (one pill whose menu names each
+ * investigator elsewhere, Ethereal Slip), defeat it; then the shared pills: Move to… (the discard
+ * pile, the encounter deck, aside, the victory display, out of the game or beneath the act or
+ * agenda, Smoke and Mirrors' interrogated suspects), turn it over or swap it, Remind (MH.4c, its
+ * page lists them, `CardReminders`) and exhaust or ready it.
  * Each button shows a short word and is named in full ("Fight · 1 action"). Fight, evade and
  * engage keep it open and show the decisions they raise in place of its page
  * (`useDecisionHost`: the test's result, an attack of opportunity), with the enemy still beside
@@ -99,20 +96,17 @@ export function EnemyDetails({
       title={enemy.name}
       onClose={close}
     >
-      <dl>
-        <div>
-          <dt>{t('enemy.fight')}</dt>
-          <dd>{stats.fight}</dd>
-        </div>
-        <div>
-          <dt>{t('enemy.health')}</dt>
-          <dd>{left === undefined ? '–' : t('enemy.healthLeft', { left, max: enemy.health })}</dd>
-        </div>
-        <div>
-          <dt>{t('enemy.evade')}</dt>
-          <dd>{stats.evade}</dd>
-        </div>
-      </dl>
+      <CardStats
+        stats={[
+          { symbol: 'fight', label: t('enemy.fight'), value: stats.fight },
+          {
+            symbol: 'health',
+            label: t('enemy.health'),
+            value: left === undefined ? '–' : t('enemy.healthLeft', { left, max: enemy.health }),
+          },
+          { symbol: 'evade', label: t('enemy.evade'), value: stats.evade },
+        ]}
+      />
       <AttachedCards board={board} host={enemy.id} />
       <CardReminders board={board} cardId={enemy.id} />
       <footer>
@@ -168,80 +162,62 @@ export function EnemyDetails({
         )}
         {offered.length > 0 && <CardActions board={board} offered={offered} onUse={close} />}
         <ActionGroup title={t('cardActions.adjust')}>
-          <ActionButton
-            icon="damage"
-            caption={t('enemy.caption.damage')}
-            name={t('enemy.damage')}
-            disabled={busy}
-            onClick={step(() => actions.perform(dealDamageTo(enemy.id, 1)), 'stay')}
-          />
-          {enemy.engagedWith !== undefined && (
+          <CardAdjustments board={board} card={board.cardFace(enemy.id)} onDone={close}>
             <ActionButton
-              icon="disengage"
-              caption={t('enemy.caption.disengage')}
-              name={t('enemy.disengage')}
+              icon="damage"
+              caption={t('enemy.caption.damage')}
+              name={t('enemy.damage')}
               disabled={busy}
-              onClick={step(() => actions.perform(disengageEnemy(enemy.id)), 'close')}
+              onClick={step(() => actions.perform(dealDamageTo(enemy.id, 1)), 'stay')}
             />
-          )}
-          {enemy.exhausted ? (
+            {enemy.engagedWith !== undefined && (
+              <ActionButton
+                icon="disengage"
+                caption={t('enemy.caption.disengage')}
+                name={t('enemy.disengage')}
+                disabled={busy}
+                onClick={step(() => actions.perform(disengageEnemy(enemy.id)), 'close')}
+              />
+            )}
+            {effects.evade.map((investigator) => (
+              <ActionButton
+                key={investigator}
+                icon="evaded"
+                caption={t('enemy.caption.evaded')}
+                name={t('enemy.evadedBy', { name: board.investigator(investigator).name })}
+                disabled={busy}
+                onClick={step(() => actions.perform(evadeEnemy(enemy.id, investigator)), 'close')}
+              />
+            ))}
+            <SplitAction
+              icon="swap"
+              caption={t('enemy.caption.swap')}
+              waysName={t('ways.swap')}
+              ways={effects.swap.map((investigator) => ({
+                key: investigator,
+                name: t('enemy.swapWith', { name: board.investigator(investigator).name }),
+                onPick: step(() => actions.perform(swapPlaces(investigator, enemy.id)), 'close'),
+              }))}
+              disabled={busy}
+            />
+            {effects.engage.map((investigator) => (
+              <ActionButton
+                key={investigator}
+                icon="engage"
+                caption={t('enemy.caption.engage')}
+                name={t('enemy.engages', { name: board.investigator(investigator).name })}
+                disabled={busy}
+                onClick={step(() => actions.engage(enemy.id, { byCard: investigator }), 'stay')}
+              />
+            ))}
             <ActionButton
-              icon="ready"
-              caption={t('enemy.caption.ready')}
-              name={t('enemy.ready')}
+              icon="defeat"
+              caption={t('enemy.caption.defeat')}
+              name={t('enemy.defeat')}
               disabled={busy}
-              onClick={step(() => actions.perform(readyCard(enemy.id)), 'stay')}
+              onClick={step(() => actions.perform(defeatEnemy(enemy.id)), 'close')}
             />
-          ) : (
-            <ActionButton
-              icon="exhaust"
-              caption={t('enemy.caption.exhaust')}
-              name={t('enemy.exhaust')}
-              disabled={busy}
-              onClick={step(() => actions.perform(exhaustCard(enemy.id)), 'stay')}
-            />
-          )}
-          {effects.evade.map((investigator) => (
-            <ActionButton
-              key={investigator}
-              icon="evaded"
-              caption={t('enemy.caption.evaded')}
-              name={t('enemy.evadedBy', { name: board.investigator(investigator).name })}
-              disabled={busy}
-              onClick={step(() => actions.perform(evadeEnemy(enemy.id, investigator)), 'close')}
-            />
-          ))}
-          <SplitAction
-            icon="swap"
-            caption={t('enemy.caption.swap')}
-            waysName={t('ways.swap')}
-            ways={effects.swap.map((investigator) => ({
-              key: investigator,
-              name: t('enemy.swapWith', { name: board.investigator(investigator).name }),
-              onPick: step(() => actions.perform(swapPlaces(investigator, enemy.id)), 'close'),
-            }))}
-            disabled={busy}
-          />
-          {effects.engage.map((investigator) => (
-            <ActionButton
-              key={investigator}
-              icon="engage"
-              caption={t('enemy.caption.engage')}
-              name={t('enemy.engages', { name: board.investigator(investigator).name })}
-              disabled={busy}
-              onClick={step(() => actions.engage(enemy.id, { byCard: investigator }), 'stay')}
-            />
-          ))}
-          <ActionButton
-            icon="defeat"
-            caption={t('enemy.caption.defeat')}
-            name={t('enemy.defeat')}
-            disabled={busy}
-            onClick={step(() => actions.perform(defeatEnemy(enemy.id)), 'close')}
-          />
-          <MoveToAction board={board} card={board.cardFace(enemy.id)} onDone={close} />
-          <CardSideActions board={board} card={board.cardFace(enemy.id)} onDone={close} />
-          <RemindAction board={board} card={board.cardFace(enemy.id)} />
+          </CardAdjustments>
         </ActionGroup>
       </footer>
     </DetailsDialog>

@@ -1,3 +1,4 @@
+import { assertNever } from '@arkham/util';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -10,7 +11,7 @@ import { GameImportError } from '../storage/importError';
 import { CampaignCover } from './CampaignCover';
 import { downloadCampaignExport, downloadGameExport } from './downloadFile';
 import { GameCover, untitledLabel } from './GameCover';
-import { HomeTitle } from './HomeTitle';
+import { AppTitle } from './AppTitle';
 import { LoadGameLabel } from './LoadGameLabel';
 import { shelfEntries } from './shelf';
 import type { PortraitImages } from './TeamPortraits';
@@ -50,13 +51,7 @@ export function HomeScreen({
       setImportError(undefined);
     } catch (error) {
       console.warn('Could not import the game file.', error);
-      setImportError(
-        t(
-          error instanceof GameImportError && error.reason === 'newerVersion'
-            ? 'games.importNewerVersion'
-            : 'games.importInvalid',
-        ),
-      );
+      setImportError(t(importFailureText(error)));
     }
   }
 
@@ -76,12 +71,7 @@ export function HomeScreen({
 
   return (
     <>
-      <hgroup>
-        <h1>
-          <HomeTitle />
-        </h1>
-        <p>{t('home.tagline')}</p>
-      </hgroup>
+      <AppTitle line={t('home.tagline')} />
       <nav aria-label={t('home.start')}>
         <Link to="/new?mode=campaign" data-primary>
           {t('home.newCampaign')}
@@ -135,4 +125,19 @@ export function HomeScreen({
       </ul>
     </>
   );
+}
+
+/** The message for an import that failed with `error`. */
+function importFailureText(error: unknown): string {
+  if (!(error instanceof GameImportError)) return 'games.importInvalid';
+  switch (error.reason) {
+    case 'newerVersion':
+      return 'games.importNewerVersion';
+    case 'olderVersion':
+      return 'games.importOlderVersion';
+    case 'invalid':
+      return 'games.importInvalid';
+    default:
+      return assertNever(error.reason);
+  }
 }

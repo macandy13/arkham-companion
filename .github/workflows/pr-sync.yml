@@ -58,6 +58,12 @@ jobs:
             base=$(jq -r .baseRefName <<<"$pr")
             head=$(jq -r .headRefName <<<"$pr")
             labelled=$(jq -r 'any(.labels[]; .name == "needs-rebase")' <<<"$pr")
+            # The checkout fetched the branches before the PR list was read, so a PR opened since
+            # needs its branch fetched, and a PR merged since has lost its branch and needs no sync.
+            if ! git fetch -q origin "+refs/heads/$head:refs/remotes/origin/$head"; then
+              echo "#$n: branch $head is gone, skipping"
+              continue
+            fi
             git checkout -q -B sync "origin/$head"
             if git merge -q --no-edit -m "Merge branch '$base' into $head" "origin/$base"; then
               echo "#$n: merges cleanly with $base"

@@ -32,7 +32,10 @@ export function ReplacementPicker({
       aria-labelledby="replacement-picker-title"
       onCancel={onCancel}
     >
-      <h2 id="replacement-picker-title">{t('nextScenario.replace.title', { name })}</h2>
+      <hgroup>
+        <p>{t('terms.campaign')}</p>
+        <h2 id="replacement-picker-title">{t('nextScenario.replace.title', { name })}</h2>
+      </hgroup>
       {/* The form holds only the footer: the picker's own buttons would submit it. */}
       <InvestigatorPicker catalog={catalog} seats={seats} onSeatsChange={setSeats} maxSeats={1} />
       <form

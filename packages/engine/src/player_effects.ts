@@ -188,6 +188,11 @@ export function correctTokens(card: InstanceId, token: TokenKind, delta: number)
   return { kind: 'tokens', cardId: card, token, delta };
 }
 
+/** Corrects the investigator's hand size by `delta`, for a card the app doesn't know (`Investigator.handSizeChange`). */
+export function correctHandSize(investigator: InvestigatorId, delta: number): Adjustment {
+  return { kind: 'handSize', investigatorId: investigator, delta };
+}
+
 /** Corrects the investigator's lasting boost of `skill` by `delta` (`Investigator.skillBoosts`). */
 export function correctSkillBoost(
   investigator: InvestigatorId,

@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   atLocation,
   blankEnemy,
+  blankLocation,
+  blankTreachery,
+  byName,
+  encounterDiscard,
+  trait,
   type CardStats,
   type Command,
   decisionId,
@@ -24,6 +29,7 @@ import {
   cardIn,
   rejectionFrom,
   resolveRevelation,
+  randomHandDiscards,
   runFrom,
   stateAfter,
   takeWounds,
@@ -109,6 +115,8 @@ describe('The Devourer Below card data', () => {
 
 describe('The Devourer Below card abilities', () => {
   const alice = investigatorId('alice');
+  const monster = trait('Monster');
+  const humanoid = trait('Humanoid');
   const mainPath = instanceId('main_path');
   const nextPhase: Command = { type: 'NextPhase' };
   const aliceDraws = (card: string): Command => ({
@@ -135,6 +143,34 @@ describe('The Devourer Below card abilities', () => {
       );
 
       expect(table.board.enemyStats(ghoul)).toMatchObject({ fight: 3, evade: 2 });
+    });
+
+    it('tests alice, then bob, on willpower (6) as it advances; only bob, who fails, takes a random Madness weakness', () => {
+      const bob = investigatorId('bob');
+      const { context, state: started } = newGame()
+        .withLocation(mainPath, cardOf('01149'), { revealed: true })
+        .withInvestigator(alice, { locationId: mainPath })
+        .withInvestigator(bob, { locationId: mainPath })
+        .withAgenda(ritualBegins, cardOf('01144'))
+        .withAgenda(instanceId('vengeance_awaits'), cardOf('01145'))
+        .start();
+
+      const advanced = stateAfter(context, started, { type: 'Advance', deck: 'agenda' });
+      const aliceTested = execute(context, advanced, answer('test:the_ritual_begins', 'pass'));
+      const bobTested = execute(
+        context,
+        aliceTested.state,
+        answer('test:the_ritual_begins', 'fail'),
+      );
+
+      expect(advanced.pending).toMatchObject([
+        { decider: { investigatorId: alice }, skillTest: { skill: 'willpower', difficulty: 6 } },
+      ]);
+      expect(aliceTested.state.pending).toMatchObject([{ decider: { investigatorId: bob } }]);
+      expect(aliceTested.events.filter((event) => event.type === 'CommandDeferred')).toEqual([]);
+      expect(bobTested.events.filter((event) => event.type === 'CommandDeferred')).toMatchObject([
+        { command: { type: 'TakeRandomBasicWeakness', investigatorId: bob, trait: 'Madness' } },
+      ]);
     });
   });
 
@@ -172,6 +208,28 @@ describe('The Devourer Below card abilities', () => {
         expect(tokensOf(state, alice)).toMatchObject({ damage, horror });
       },
     );
+  });
+
+  describe('Arkham Woods investigated with another skill', () => {
+    const woods = instanceId('woods');
+
+    it.each([
+      { woodsName: 'Old House', code: '01152', skill: 'willpower' },
+      { woodsName: 'Cliffside', code: '01153', skill: 'agility' },
+      { woodsName: 'Tangled Thicket', code: '01154', skill: 'combat' },
+      { woodsName: 'Twisting Paths', code: '01151', skill: 'intellect' },
+    ])('tests alice’s $skill as she investigates the $woodsName', ({ code, skill }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(woods, cardOf(code), { revealed: true })
+          .withInvestigator(alice, { locationId: woods })
+          .withTurnOf(alice),
+      );
+
+      table.investigate(alice, { result: 'open' });
+
+      expect(table.board.decisions[0]?.test).toMatchObject({ skill, action: 'investigate' });
+    });
   });
 
   describe('Arkham Woods (Quiet Glade)', () => {
@@ -334,6 +392,55 @@ describe('The Devourer Below card abilities', () => {
     });
   });
 
+  describe('Screeching Byakhee', () => {
+    it.each([
+      { horror: 1, left: 5, fight: 3, evade: 3 },
+      { horror: 2, left: 4, fight: 4, evade: 4 },
+    ])(
+      'has fight $fight and evade $evade engaged with alice (sanity 6) at $left sanity left',
+      ({ horror, fight, evade }) => {
+        const byakhee = instanceId('byakhee');
+        const table = PlayTable.start(
+          newGame()
+            .withLocation(mainPath, cardOf('01149'), { revealed: true })
+            .withInvestigator(alice, { locationId: mainPath, sanity: 6, tokens: { horror } })
+            .withCard(byakhee, cardOf('01175'), engagedWith(alice)),
+        );
+
+        expect(table.board.enemyStats(byakhee)).toMatchObject({ fight, evade });
+      },
+    );
+  });
+
+  describe('Yithian Observer', () => {
+    const observer = instanceId('observer');
+    const { context, state } = newGame()
+      .withLocation(mainPath, cardOf('01149'), { revealed: true })
+      .withInvestigator(alice, { locationId: mainPath })
+      .withCard(observer, cardOf('01177'), engagedWith(alice))
+      .start();
+    const attacked = stateAfter(context, state, {
+      type: 'EnemyAttacks',
+      enemyId: observer,
+      investigatorId: alice,
+    });
+
+    it.each([
+      { answered: 'attack', damage: 1, horror: 1, discards: 1 },
+      { answered: 'attackHandEmpty', damage: 2, horror: 2, discards: 0 },
+    ])(
+      'deals alice $damage damage and $horror horror and $discards random discards when she answers $answered',
+      ({ answered, damage, horror, discards }) => {
+        const { state: after, events } = runFrom(context, attacked, [
+          answer(`cardAttack:${observer}:${alice}`, answered),
+        ]);
+
+        expect(tokensOf(after, alice)).toMatchObject({ damage, horror });
+        expect(randomHandDiscards(events, alice)).toBe(discards);
+      },
+    );
+  });
+
   describe('The Yellow Sign', () => {
     it.each([
       { result: 'pass', horror: 0, taken: [] },
@@ -420,6 +527,113 @@ describe('The Devourer Below card abilities', () => {
         expect(state.cards[dreams]?.zone).toEqual(zone);
       },
     );
+  });
+
+  describe('The Arkham Woods, advancing', () => {
+    const arkhamWoods = instanceId('the_arkham_woods');
+    const elsewhere = instanceId('elsewhere');
+    /** Top down: a treachery, a Humanoid enemy, a Monster enemy and a last treachery; an empty discard. */
+    const table = () =>
+      PlayTable.start(
+        newGame()
+          .withLocation(mainPath, cardOf('01149'), { revealed: true })
+          .withLocation(elsewhere, blankLocation('elsewhere'), { revealed: true })
+          .withInvestigator(alice, { locationId: elsewhere })
+          .withAgenda(arkhamWoods, cardOf('01143'))
+          .withCard(instanceId('ritual_begins'), cardOf('01144'), { kind: 'agendaDeck' })
+          .withCard(instanceId('treachery'), blankTreachery('treachery'), encounterDeck)
+          .withCard(
+            instanceId('cultist'),
+            blankEnemy('cultist', { traits: [humanoid] }),
+            encounterDeck,
+          )
+          .withCard(
+            instanceId('monster'),
+            blankEnemy('monster', { traits: [monster] }),
+            encounterDeck,
+          )
+          .withCard(instanceId('last'), blankTreachery('last_treachery'), encounterDeck),
+      );
+
+    it('discards down to the first Monster and spawns it at the Main Path with 1 doom', () => {
+      const played = table();
+
+      played.play({ type: 'Advance', deck: 'agenda' });
+
+      expect(played.board.enemy(byName('monster'))).toMatchObject({ at: 'Main Path', doom: 1 });
+      expect(played.board.namesIn(encounterDiscard)).toEqual(['cultist', 'treachery']);
+      expect(played.board.namesIn(encounterDeck)).toEqual(['last_treachery']);
+      expect(played.board.agenda).toMatchObject({ name: 'The Ritual Begins' });
+    });
+  });
+
+  describe('Into the Darkness, advancing', () => {
+    const intoTheDarkness = instanceId('into_the_darkness');
+    const ritualSite = instanceId('ritual_site');
+    const seats = [investigatorId('alice'), investigatorId('bob'), investigatorId('carol')];
+    /**
+     * `players` investigators at the Main Path, the last `defeated` of them out of the game; the
+     * deck holds 3 enemies under a treachery.
+     */
+    const table = (players: number, defeated: number) => {
+      let game = newGame()
+        .withLocation(mainPath, cardOf('01149'), { revealed: true })
+        .withLocation(ritualSite, cardOf('01156'), { revealed: true })
+        .withAct(intoTheDarkness, cardOf('01147'))
+        .withCard(instanceId('disrupting'), cardOf('01148'), { kind: 'actDeck' })
+        .withCard(instanceId('treachery'), blankTreachery('treachery'), encounterDeck)
+        .withCard(instanceId('first'), blankEnemy('first_enemy'), encounterDeck)
+        .withCard(instanceId('second'), blankEnemy('second_enemy'), encounterDeck)
+        .withCard(instanceId('third'), blankEnemy('third_enemy'), encounterDeck);
+      seats.slice(0, players).forEach((seat, index) => {
+        const status = index >= players - defeated ? 'defeated' : 'active';
+        game = game.withInvestigator(seat, { locationId: mainPath, status });
+      });
+      return PlayTable.start(game);
+    };
+
+    it.each([
+      { players: 2, defeated: 0, spawned: ['first_enemy'] },
+      { players: 3, defeated: 0, spawned: ['first_enemy', 'second_enemy'] },
+      { players: 3, defeated: 1, spawned: ['first_enemy'] },
+    ])(
+      'spawns $spawned at the Ritual Site with $players players, $defeated of them defeated',
+      ({ players, defeated, spawned }) => {
+        const played = table(players, defeated);
+
+        played.play({ type: 'Advance', deck: 'act' });
+
+        expect(
+          played.board
+            .enemiesAt(ritualSite)
+            .map((enemy) => enemy.name)
+            .sort(),
+        ).toEqual(spawned);
+        expect(played.board.namesIn(encounterDiscard)).toEqual(['treachery']);
+      },
+    );
+
+    it('spawns the only enemy left with 3 players, then shuffles the emptied deck back', () => {
+      let game = newGame()
+        .withLocation(mainPath, cardOf('01149'), { revealed: true })
+        .withLocation(ritualSite, cardOf('01156'), { revealed: true })
+        .withAct(intoTheDarkness, cardOf('01147'))
+        .withCard(instanceId('disrupting'), cardOf('01148'), { kind: 'actDeck' })
+        .withCard(instanceId('treachery'), blankTreachery('treachery'), encounterDeck)
+        .withCard(instanceId('only'), blankEnemy('only_enemy'), encounterDeck)
+        .withCard(instanceId('last'), blankTreachery('last_treachery'), encounterDeck);
+      for (const seat of seats) game = game.withInvestigator(seat, { locationId: mainPath });
+      const played = PlayTable.start(game);
+
+      played.play({ type: 'Advance', deck: 'act' });
+
+      expect(played.board.enemiesAt(ritualSite).map((enemy) => enemy.name)).toEqual(['only_enemy']);
+      expect(played.board.namesIn(encounterDiscard)).toEqual([]);
+      expect([...played.board.namesIn(encounterDeck)].sort()).toEqual([
+        'last_treachery',
+        'treachery',
+      ]);
+    });
   });
 
   describe('Disrupting the Ritual', () => {

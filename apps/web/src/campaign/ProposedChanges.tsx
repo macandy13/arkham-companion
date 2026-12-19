@@ -10,6 +10,7 @@ import {
   type StoryValue,
 } from '@arkham/engine';
 import { scenarioCardName } from '../scenarios/scenarioCatalog';
+import { ChoiceRows } from '../screens/ChoiceRows';
 import { flagNoteKey } from './CampaignSheets';
 
 /** Where a change goes on the log page, which is how the list is grouped. */
@@ -52,20 +53,16 @@ export function ProposedChanges({
               {change.kind === 'byHand' && t(change.textKey)}
               {change.kind === 'command' && describe(change.command)}
               {change.kind === 'choice' && (
-                <fieldset>
-                  <legend>{t('resolution.pickOne')}</legend>
-                  {change.options.map((option, optionIndex) => (
-                    <label key={optionIndex}>
-                      <input
-                        type="radio"
-                        name={`${idPrefix}-choice-${index}`}
-                        checked={(picks.get(index) ?? 0) === optionIndex}
-                        onChange={() => onPick(index, optionIndex)}
-                      />
-                      {describe(option)}
-                    </label>
-                  ))}
-                </fieldset>
+                <ChoiceRows
+                  legend={t('resolution.pickOne')}
+                  name={`${idPrefix}-choice-${index}`}
+                  rows={change.options.map((option, optionIndex) => ({
+                    key: optionIndex,
+                    label: describe(option),
+                  }))}
+                  picked={picks.get(index) ?? 0}
+                  onPick={(optionIndex) => onPick(index, optionIndex)}
+                />
               )}
             </li>
           ))}

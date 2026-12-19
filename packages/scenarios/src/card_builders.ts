@@ -7,17 +7,22 @@ import {
   withAdvance,
   type Ability,
   type ActAdvanceRule,
+  type AttackDiscard,
   type CardAction,
+  type CardFilter,
+  type CardCode,
   type Modifier,
   type GroupClueCost,
   type CardRestriction,
   type CardStats,
   type EncounterSetCode,
   type Keyword,
+  type KeywordGrant,
   type CopyLimit,
   type DecisionId,
   type LocationSymbol,
   type ScaledValue,
+  type SkillName,
   type Trait,
 } from '@arkham/engine';
 
@@ -79,9 +84,18 @@ function agenda({
  */
 export type ActOptions = ActPrintedValues &
   (
-    | { cluesPerInvestigator?: number; advance?: never }
+    | {
+        cluesPerInvestigator?: number;
+        /**
+         * The location whose investigators alone may spend the clues ("Only investigators in the
+         * Guest Hall may spend the requisite number of clues, as a group", Mysterious Gateway).
+         */
+        spentAt?: CardCode;
+        advance?: never;
+      }
     | {
         cluesPerInvestigator?: never;
+        spentAt?: never;
         /** An objective that advances it instead of a clue threshold (The Barrier, Disrupting the Ritual). */
         advance: Exclude<ActAdvanceRule, { kind: 'spendClues' }>;
       }
@@ -108,6 +122,7 @@ function act({
   set,
   stage,
   cluesPerInvestigator,
+  spentAt,
   advance,
   abilities,
   actions,
@@ -117,7 +132,11 @@ function act({
     advance ??
     (cluesPerInvestigator === undefined
       ? undefined
-      : { kind: 'spendClues', clues: perInvestigator(cluesPerInvestigator) });
+      : {
+          kind: 'spendClues',
+          clues: perInvestigator(cluesPerInvestigator),
+          ...(spentAt === undefined ? {} : { location: spentAt }),
+        });
   return withAdvance({
     ...scenarioCard(code, name, set, pictures),
     typeCode: 'act',
@@ -132,11 +151,15 @@ function act({
 export interface LocationOptions {
   code: string;
   name: string;
+  /** The name its unrevealed side prints, where that differs from `name` ("Hole in the Wall"). */
+  unrevealedName?: string;
   set: EncounterSetCode;
   /** The file type of its pictures on ArkhamDB; PNG by default. */
   pictures?: PictureFormat;
   shroud: number;
   cluesPerInvestigator: number;
+  /** The skill it is investigated with instead of intellect (the Arkham Woods' Old House). */
+  investigatedWith?: SkillName;
   /** Printed traits such as Arkham or Central; none by default. */
   traits?: readonly string[];
   victory?: number;
@@ -157,15 +180,19 @@ export interface LocationOptions {
   modifiers?: readonly Modifier[];
   /** The clues the investigators spend as a group to enter it while unrevealed (Underground Cistern). */
   enterCost?: GroupClueCost;
+  /** The enemies that spawn here instead of at their normal location (Your House, the Ghoul Priest). */
+  spawnsHere?: CardFilter;
 }
 
 /** Card stats for a hand-entered location of `set`, with both printed sides. */
 function location({
   code,
   name,
+  unrevealedName,
   set,
   shroud,
   cluesPerInvestigator,
+  investigatedWith,
   traits = [],
   victory,
   abilities,
@@ -177,14 +204,17 @@ function location({
   restrictions,
   modifiers,
   enterCost,
+  spawnsHere,
   pictures,
 }: LocationOptions): CardStats {
   return {
     ...scenarioCard(code, name, set, pictures),
+    ...(unrevealedName === undefined ? {} : { unrevealedName }),
     typeCode: 'location',
     traits: traitsOf(traits),
     shroud,
     clues: perInvestigator(cluesPerInvestigator),
+    ...(investigatedWith === undefined ? {} : { investigatedWith }),
     ...(victory === undefined ? {} : { victory }),
     ...(abilities === undefined ? {} : { abilities }),
     ...(actions === undefined ? {} : { actions }),
@@ -195,6 +225,7 @@ function location({
     ...(restrictions === undefined ? {} : { restrictions }),
     ...(modifiers === undefined ? {} : { modifiers }),
     ...(enterCost === undefined ? {} : { enterCost }),
+    ...(spawnsHere === undefined ? {} : { spawnsHere }),
   };
 }
 
@@ -224,6 +255,8 @@ export interface EnemyOptions {
   restrictions?: readonly CardRestriction[];
   /** Its constant modifiers (Whippoorwill's -1 to each skill of each investigator at its location). */
   modifiers?: readonly Modifier[];
+  /** What its attack makes you discard at random, and its bonus if you cannot (Yithian Observer). */
+  attackDiscard?: AttackDiscard;
 }
 
 /** Card stats for a hand-entered enemy, with its front picture (its back is the encounter back). */
@@ -273,6 +306,8 @@ export interface TreacheryOptions {
   actions?: readonly CardAction[];
   /** Its "cannot" abilities (Locked Door: its location cannot be investigated). */
   restrictions?: readonly CardRestriction[];
+  /** Keywords it gives other cards (Mask of Umôrdhoth: its enemy gains aloof or retaliate). */
+  keywordGrants?: readonly KeywordGrant[];
   /**
    * Set for a treachery whose text the game doesn't run yet (`CardStats.byHand`): drawn, it waits
    * for the players to do it by hand. Dropped once its abilities are written.
@@ -293,6 +328,7 @@ function treachery({
   modifiers,
   actions,
   restrictions,
+  keywordGrants,
   byHand,
   pictures,
 }: TreacheryOptions): CardStats {
@@ -310,6 +346,7 @@ function treachery({
     ...(modifiers ? { modifiers } : {}),
     ...(actions ? { actions } : {}),
     ...(restrictions ? { restrictions } : {}),
+    ...(keywordGrants ? { keywordGrants } : {}),
     ...(byHand ? { byHand } : {}),
   };
 }

@@ -1,14 +1,16 @@
 import { assertNever } from '@arkham/util';
 import {
   advanceAct,
+  type BasicAction,
   byId,
   byName,
-  encounterDraw,
   type CardName,
   type ChaosToken,
   type Command,
-  type BasicAction,
+  dealDamageTo,
   type Decision,
+  encounterDraw,
+  heal,
   type InstanceId,
   type PlayTable,
   type SkillName,
@@ -267,7 +269,7 @@ function cardEffectCommand(table: PlayTable, investigator: CardName, effect: Car
   };
   switch (effect.kind) {
     case 'damageEnemy':
-      return { type: 'DamageEnemy', enemyId: effect.enemy, amount: effect.amount };
+      return dealDamageTo(effect.enemy, effect.amount);
     case 'evadeEnemy':
       return { type: 'EvadeEnemy', enemyId: effect.enemy, investigatorId };
     case 'disengage':
@@ -275,7 +277,7 @@ function cardEffectCommand(table: PlayTable, investigator: CardName, effect: Car
     case 'discoverClues':
       return { type: 'DiscoverClues', investigatorId, locationId: here(), amount: effect.amount };
     case 'heal':
-      return { type: 'HealInvestigator', investigatorId, stat: effect.stat, amount: effect.amount };
+      return heal(effect.stat, effect.amount, investigatorId);
     case 'hurt':
       return {
         type: 'TakeDamageAndHorror',

@@ -1,5 +1,5 @@
 /** Why an import refused a file; the UI maps it to a translated message. */
-export type GameImportFailure = 'invalid' | 'newerVersion';
+export type GameImportFailure = 'invalid' | 'newerVersion' | 'olderVersion';
 
 /**
  * Thrown by `parseGameExport` and `parseExportFile`; `reason` is a stable code, the message is

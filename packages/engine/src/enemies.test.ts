@@ -4,6 +4,7 @@ import {
   afterEntering,
   apply,
   atLocation,
+  cardCode,
   blankAsset,
   blankEnemy,
   blankLocation,
@@ -13,7 +14,11 @@ import {
   execute,
   instanceId,
   investigatorId,
+  itsLocation,
+  mapId,
   newGame,
+  spawnEnemyAt,
+  thatCard,
   trait,
   zoneOf,
   perInvestigator,
@@ -28,6 +33,7 @@ import { engageEvents } from './engagement';
 import { enemiesMatching } from './enemies';
 import { replay } from './reducer';
 import { answer, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
+import { dealDamageTo, healEnemy } from './abilities/dsl';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -197,6 +203,84 @@ describe('SpawnEnemy', () => {
 
     expect(zoneOf(after, ghoul)).toEqual(encounterDiscard);
     expect(after.pending).toEqual([]);
+  });
+
+  it('names the set-aside cellar the spawn keyword was blocked by, right before the discard', () => {
+    const { context, state } = aliceInHall.withCard(ghoul, cellarSpawnGhoulCard, setAside).start();
+    const withoutCellar = stateAfter(context, state, {
+      type: 'ManualAdjust',
+      adjustment: { kind: 'moveCard', cardId: cellar, to: setAside },
+    });
+
+    const { events } = execute(context, withoutCellar, {
+      type: 'SpawnEnemy',
+      enemyId: ghoul,
+      investigatorId: alice,
+    });
+
+    expect(events).toMatchObject([
+      { type: 'EnemySpawnBlocked', enemyId: ghoul, locationId: cellar, investigatorId: alice },
+      { type: 'CardMoved', cardId: ghoul, to: encounterDiscard },
+    ]);
+  });
+
+  it('lets a card in play put the set-aside cellar into play and spawn the enemy there', () => {
+    const study = instanceId('study');
+    /** "When an enemy attempts to spawn at a location that is not in play: put that location into play and spawn that enemy there." */
+    const studyCard = blankLocation('study', {
+      abilities: [
+        {
+          window: { on: 'spawnBlocked', filter: { name: 'cellar' } },
+          effects: [
+            { type: 'PutLocationIntoPlay', locationId: itsLocation(), mapId: mapId('main') },
+            spawnEnemyAt(thatCard(), itsLocation()),
+          ],
+        },
+      ],
+    });
+    const { context, state } = newGame()
+      .withLocation(study, studyCard, { revealed: true })
+      .withCard(cellar, cellarCard, setAside)
+      .withInvestigator(alice, { locationId: study })
+      .withCard(ghoul, cellarSpawnGhoulCard, setAside)
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: ghoul,
+      investigatorId: alice,
+    });
+
+    expect(zoneOf(after, cellar)).toEqual({ kind: 'location', mapId: mapId('main') });
+    expect(zoneOf(after, ghoul)).toEqual(atLocation(cellar));
+  });
+
+  it('opens no blocked spawn for a named location in play that the instruction leaves out', () => {
+    /** "Spawn – the cellar, if it is empty". */
+    const emptyCellarGhoulCard = blankEnemy('empty_cellar_ghoul', {
+      spawnAt: [
+        {
+          kind: 'location',
+          select: {
+            ref: 'pick',
+            among: { ref: 'eachInPlay', typeCode: 'location', name: 'cellar', empty: true },
+            chooser: 'you',
+          },
+        },
+      ],
+    });
+    const { context, state } = hallCellarAttic
+      .withInvestigator(alice, { locationId: cellar })
+      .withCard(ghoul, emptyCellarGhoulCard, setAside)
+      .start();
+
+    const { events } = execute(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: ghoul,
+      investigatorId: alice,
+    });
+
+    expect(events.map((e) => e.type)).toEqual(['CardMoved']);
   });
 
   it('never engages an exhausted enemy', () => {
@@ -953,7 +1037,7 @@ describe('damage and defeat', () => {
   it('puts damage on an enemy without defeating it below its health', () => {
     const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, engagedWith(alice)).start();
 
-    const after = stateAfter(context, state, { type: 'DamageEnemy', enemyId: ghoul, amount: 1 });
+    const after = stateAfter(context, state, dealDamageTo(ghoul, 1));
 
     expect(after.cards[ghoul]?.tokens).toEqual({ damage: 1 });
     expect(zoneOf(after, ghoul)).toEqual(engagedWith(alice));
@@ -965,17 +1049,9 @@ describe('damage and defeat', () => {
       .withInvestigator(bob, { locationId: attic })
       .withCard(ghoul, ghoulCard, engagedWith(alice))
       .start();
-    const threeOfFourDamage = stateAfter(context, state, {
-      type: 'DamageEnemy',
-      enemyId: ghoul,
-      amount: 3,
-    });
+    const threeOfFourDamage = stateAfter(context, state, dealDamageTo(ghoul, 3));
 
-    const fourthDamage = execute(context, threeOfFourDamage, {
-      type: 'DamageEnemy',
-      enemyId: ghoul,
-      amount: 1,
-    });
+    const fourthDamage = execute(context, threeOfFourDamage, dealDamageTo(ghoul, 1));
 
     expect(zoneOf(threeOfFourDamage, ghoul)).toEqual(engagedWith(alice));
     expect(fourthDamage.events.map((e) => e.type)).toEqual(['TokensChanged', 'EnemyDefeated']);
@@ -1032,18 +1108,16 @@ describe('damage and defeat', () => {
       amount: 0,
       rejection: { code: 'invalidTokenDelta', delta: 0 },
     },
-    {
-      name: 'damage on an enemy that is not in play',
-      zone: setAside,
-      amount: 1,
-      rejection: { code: 'enemyNotInPlay', cardId: ghoul },
-    },
   ])('rejects $name', ({ zone, amount, rejection }) => {
     const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, zone).start();
 
-    expect(rejectionFrom(context, state, { type: 'DamageEnemy', enemyId: ghoul, amount })).toEqual(
-      rejection,
-    );
+    expect(rejectionFrom(context, state, dealDamageTo(ghoul, amount))).toEqual(rejection);
+  });
+
+  it('deals no damage to an enemy set aside, as an effect does what it can', () => {
+    const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, setAside).start();
+
+    expect(execute(context, state, dealDamageTo(ghoul, 1)).events).toEqual([]);
   });
 });
 
@@ -1056,7 +1130,7 @@ describe('healing', () => {
       .withCard(ghoul, ghoulCard, engagedWith(alice), { tokens: { damage } })
       .start();
 
-    const after = stateAfter(context, state, { type: 'HealEnemy', enemyId: ghoul, amount: heal });
+    const after = stateAfter(context, state, healEnemy(ghoul, heal));
 
     expect(after.cards[ghoul]?.tokens).toEqual(left);
   });
@@ -1064,7 +1138,7 @@ describe('healing', () => {
   it('heals nothing from an undamaged enemy', () => {
     const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, engagedWith(alice)).start();
 
-    const { events } = execute(context, state, { type: 'HealEnemy', enemyId: ghoul, amount: 1 });
+    const { events } = execute(context, state, healEnemy(ghoul, 1));
 
     expect(events).toEqual([]);
   });
@@ -1076,18 +1150,16 @@ describe('healing', () => {
       amount: 0,
       rejection: { code: 'invalidTokenDelta', delta: 0 },
     },
-    {
-      name: 'healing an enemy that is not in play',
-      zone: setAside,
-      amount: 1,
-      rejection: { code: 'enemyNotInPlay', cardId: ghoul },
-    },
   ])('rejects $name', ({ zone, amount, rejection }) => {
     const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, zone).start();
 
-    expect(rejectionFrom(context, state, { type: 'HealEnemy', enemyId: ghoul, amount })).toEqual(
-      rejection,
-    );
+    expect(rejectionFrom(context, state, healEnemy(ghoul, amount))).toEqual(rejection);
+  });
+
+  it('heals nothing on an enemy set aside, as an effect does what it can', () => {
+    const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, setAside).start();
+
+    expect(execute(context, state, healEnemy(ghoul, 1)).events).toEqual([]);
   });
 });
 
@@ -1499,6 +1571,60 @@ describe('SpawnEnemy with a filtered spawn instruction', () => {
     expect(after.pending).toMatchObject([
       { kind: 'chooseLocation', options: [{ target: cellar }, { target: attic }] },
     ]);
+  });
+});
+
+describe('SpawnEnemy with a location that takes the enemy instead', () => {
+  /** Like Your House: "When the ghoul spawns: Spawn it here instead of at its normal location." */
+  const houseCard = blankLocation('house', { spawnsHere: { code: cardCode('ghoul') } });
+  const house = instanceId('house');
+  /** Alice draws in the hall; the house is revealed unless `revealed` says otherwise. */
+  const withHouse = (revealed: boolean) =>
+    aliceInHall.withLocation(house, houseCard, { revealed }).withConnection(hall, house);
+
+  it.each([
+    {
+      enemy: 'ghoul',
+      card: ghoulCard,
+      revealed: true,
+      where: 'in the house',
+      zone: atLocation(house),
+    },
+    {
+      enemy: 'ghoul',
+      card: ghoulCard,
+      revealed: false,
+      where: 'engaged with alice',
+      zone: engagedWith(alice),
+    },
+    {
+      enemy: 'victory_ghoul',
+      card: victoryGhoulCard,
+      revealed: true,
+      where: 'engaged with alice',
+      zone: engagedWith(alice),
+    },
+  ])(
+    'spawns the $enemy alice draws $where while the house is revealed: $revealed',
+    ({ card, revealed, zone }) => {
+      const { context, state } = withHouse(revealed).withCard(ghoul, card, setAside).start();
+
+      const after = stateAfter(context, state, {
+        type: 'SpawnEnemy',
+        enemyId: ghoul,
+        investigatorId: alice,
+      });
+
+      expect(zoneOf(after, ghoul)).toEqual(zone);
+    },
+  );
+
+  it('wins over a card effect that spawns the ghoul in the cellar', () => {
+    const { context, state } = withHouse(true).withCard(ghoul, ghoulCard, setAside).start();
+
+    const after = stateAfter(context, state, { type: 'SpawnEnemy', enemyId: ghoul, at: cellar });
+
+    expect(zoneOf(after, ghoul)).toEqual(atLocation(house));
   });
 });
 

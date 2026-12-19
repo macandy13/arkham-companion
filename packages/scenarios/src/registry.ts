@@ -1,6 +1,12 @@
 import type { CampaignDefinition, CardDb, ScenarioDefinition } from '@arkham/engine';
 import { brethrenOfAsh } from './brethren_of_ash/campaign';
-import { nightOfTheZealot } from './night_of_the_zealot/campaign';
+import { nightOfTheZealot, returnToTheNightOfTheZealot } from './night_of_the_zealot/campaign';
+import { returnToTheGatheringCards } from './return_to_the_gathering/cards';
+import { returnToTheGathering } from './return_to_the_gathering/scenario';
+import { returnToTheMidnightMasksCards } from './return_to_the_midnight_masks/cards';
+import { returnToTheMidnightMasks } from './return_to_the_midnight_masks/scenario';
+import { returnToTheDevourerBelowCards } from './return_to_the_devourer_below/cards';
+import { returnToTheDevourerBelow } from './return_to_the_devourer_below/scenario';
 import { queenOfAshCards } from './queen_of_ash/cards';
 import { queenOfAsh } from './queen_of_ash/scenario';
 import { smokeAndMirrorsCards } from './smoke_and_mirrors/cards';
@@ -24,6 +30,12 @@ export interface PlayableScenario {
   readonly definition: ScenarioDefinition;
   readonly cards: CardDb;
   readonly textKey: string;
+  /**
+   * The ArkhamDB packs holding the scenario's own cards when its campaign's
+   * (`PlayableCampaign.packCodes`) don't, as a Return to box's (which only plays with its Core
+   * Set); the wizard offers it only to players who own one of these. Omitted, the campaign's do.
+   */
+  readonly packCodes?: readonly string[];
 }
 
 /**
@@ -35,6 +47,17 @@ export interface PlayableCampaign {
   readonly definition: CampaignDefinition;
   readonly textKey: string;
   readonly packCodes: readonly string[];
+  /**
+   * The same campaign with a Return to box's scenarios, offered beside it to players who own
+   * `packCodes` (the box only plays with its Core Set). It names itself `campaigns.<textKey>` but
+   * shares this campaign's log words (`story.<this textKey>`) and its place in the collection,
+   * which lists the box with this campaign's packs.
+   */
+  readonly returnTo?: {
+    readonly definition: CampaignDefinition;
+    readonly textKey: string;
+    readonly packCodes: readonly string[];
+  };
 }
 
 /** Every playable scenario, in campaign order. */
@@ -42,6 +65,24 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: theGathering, cards: theGatheringCards, textKey: 'theGathering' },
   { definition: theMidnightMasks, cards: theMidnightMasksCards, textKey: 'theMidnightMasks' },
   { definition: theDevourerBelow, cards: theDevourerBelowCards, textKey: 'theDevourerBelow' },
+  {
+    definition: returnToTheGathering,
+    cards: returnToTheGatheringCards,
+    textKey: 'returnToTheGathering',
+    packCodes: ['rtnotz'],
+  },
+  {
+    definition: returnToTheMidnightMasks,
+    cards: returnToTheMidnightMasksCards,
+    textKey: 'returnToTheMidnightMasks',
+    packCodes: ['rtnotz'],
+  },
+  {
+    definition: returnToTheDevourerBelow,
+    cards: returnToTheDevourerBelowCards,
+    textKey: 'returnToTheDevourerBelow',
+    packCodes: ['rtnotz'],
+  },
   { definition: spreadingFlames, cards: spreadingFlamesCards, textKey: 'spreadingFlames' },
   { definition: smokeAndMirrors, cards: smokeAndMirrorsCards, textKey: 'smokeAndMirrors' },
   { definition: queenOfAsh, cards: queenOfAshCards, textKey: 'queenOfAsh' },
@@ -49,7 +90,17 @@ export const SCENARIOS: readonly PlayableScenario[] = [
 
 /** Every playable campaign, in play order. */
 export const CAMPAIGNS: readonly PlayableCampaign[] = [
-  // The Revised Core Set reprints the Core Set with the same campaign.
-  { definition: nightOfTheZealot, textKey: 'nightOfTheZealot', packCodes: ['core', 'rcore'] },
+  // The Revised Core Set reprints the Core Set with the same campaign. The Return to box is listed
+  // too, so the collection settings offer it with the campaign it belongs to.
+  {
+    definition: nightOfTheZealot,
+    textKey: 'nightOfTheZealot',
+    packCodes: ['core', 'rcore', 'rtnotz'],
+    returnTo: {
+      definition: returnToTheNightOfTheZealot,
+      textKey: 'returnToTheNightOfTheZealot',
+      packCodes: ['rtnotz'],
+    },
+  },
   { definition: brethrenOfAsh, textKey: 'brethrenOfAsh', packCodes: ['core_2026'] },
 ];

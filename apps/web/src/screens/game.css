@@ -47,21 +47,6 @@
   overflow: auto;
 }
 
-/*
- * The play screen's notices wear the playmat's frame, drawn small so the board keeps its room. The
- * investigator panels have their card instead (investigators.css). A toast is a pill (base.css).
- */
-#notices > aside:not([data-toast]) {
-  border: var(--panel-frame-width-compact) solid;
-  border-image: var(--panel-frame) var(--panel-frame-slice) / var(--panel-frame-width-compact)
-    stretch;
-}
-
-/* On the parchment table the notices are parchment. */
-:root[data-theme='light'] #notices > aside:not([data-toast]) {
-  background: var(--panel-paper);
-}
-
 /* The table is open: only a brass rule parts the investigators from the map. */
 #investigators {
   border-top: var(--border-width) solid var(--color-border);
@@ -200,53 +185,8 @@
   display: none;
 }
 
-#notices > aside:not([data-toast]) {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  background: var(--color-background);
-}
-
-#notices > aside[data-toast] {
-  align-self: center;
-}
-
-/*
- * What the game did by itself (ChangesNotice) stays, then fades out; the screen drops it when the
- * fade ends. Only its opacity changes, so it stays under reduced motion too.
- */
-@keyframes notice-fades {
-  from,
-  80% {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
-}
-
-/* The changes, one a line, over how to set a wrong one right. */
-#notices > aside[data-part='changes'] {
-  flex-direction: column;
-  gap: var(--space-1);
-  align-items: flex-start;
-  animation: notice-fades var(--duration-notice) ease-in forwards;
-}
-
-/* Over an open dialog (ChangesNotice) it leaves the notices for the top layer, at the screen's foot. */
-#notices > aside[data-part='changes']:popover-open {
-  inset: auto 0 var(--space-4);
-  max-width: var(--layout-sheet-width);
-  margin-inline: auto;
-  padding: 0;
-  color: inherit;
-  /* It asks nothing, so a tap on the dialog's own buttons underneath goes through. */
-  pointer-events: none;
-}
-
-/* Plain lines, not the framed ones `#app > main ul > li` gives the home screen: two ids beat its one. */
-#notices > aside[data-part='changes'] li {
+/* Plain lines, not the framed ones `#app > main ul > li` gives the home screen: the attribute beats its elements. */
+#notices > aside[data-notice] li {
   display: block;
   padding: 0;
   border: none;
@@ -254,18 +194,66 @@
 }
 
 /* Why the game did a change, and how to set it right, read quieter than the change itself. */
-#notices > aside[data-part='changes'] li > span,
-#notices > aside[data-part='changes'] > p {
+#notices ul[data-part='changes'] > li > span,
+#notices p[data-part='correct'] {
   color: var(--color-text-muted);
 }
 
-#notices > aside[data-part='changes'] > p {
+#notices p[data-part='correct'] {
   font-size: var(--font-size-note);
 }
 
-#notices p,
-#notices ul {
-  margin: 0;
+/* One bullet a change the game made. */
+#notices ul[data-part='changes'] {
+  padding-inline-start: var(--space-4);
+  list-style: disc;
+}
+
+#notices ul[data-part='changes'] > li {
+  display: list-item;
+}
+
+/* Whether the slip closes by itself: a quiet line beside its tick box. */
+#notices > aside[data-part='step'] > label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
+/*
+ * The countdown while the slip closes by itself: a brass line along its foot that drains over
+ * the time StepSlip waits (a still line for reduced motion). Unticking the box, or a dialog
+ * over the board, takes the line away; it starts full again when it comes back.
+ */
+#notices > aside[data-part='step'] {
+  position: relative;
+}
+
+#notices > aside[data-part='step'][data-closing]::after {
+  content: '';
+  position: absolute;
+  inset: auto var(--radius) 0;
+  block-size: var(--step-slip-countdown-height);
+  background: var(--color-brass-deep);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #notices > aside[data-part='step'][data-closing]::after {
+    animation: step-slip-countdown var(--step-slip-closes-after) linear forwards;
+  }
+}
+
+@keyframes step-slip-countdown {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
 }
 
 #notices ul {
@@ -763,20 +751,35 @@
 }
 
 /*
- * The board's next steps follow the design language (base.css): "Next" in the status row and the turn's own step in an investigator's panel ("Start turn",
- * "End") are one brass pill of one size, so the two read as the same kind of button. It stands
+ * The board's next steps follow the design language (base.css): "Next" in the status row and the
+ * turn's own step in an investigator's panel ("Start turn", "End") are one brass pill of one size,
+ * so the two read as the same kind of button; only one of them is brass at a time (MI.13). It stands
  * under #board, or the panel's outlined pills (investigators.css) would win over the brass. It
  * lies on the table, so a table skin tints it.
  */
-#board > :is(#status, #investigators) button[data-primary] {
+#board > :is(#status, #investigators) button[data-primary],
+#board > #status > button:not([data-icon], [data-primary]) {
   padding-inline: var(--space-3);
+  font-family: var(--font-family-print);
+  font-size: var(--font-size-body);
+}
+
+#board > :is(#status, #investigators) button[data-primary] {
   border-color: var(--color-accent-deep);
   border-radius: var(--radius-pill);
   background: var(--table-button);
   color: var(--color-ink);
-  font-family: var(--font-family-print);
-  font-size: var(--font-size-body);
   box-shadow: var(--button-lift);
+}
+
+/*
+ * While an investigator's turn is the step at hand, Next gives the brass to their Start turn or
+ * End (MI.13): an outlined pill of the same size and print (the rule above), so it doesn't jump
+ * when it turns brass.
+ */
+#board > #status > button:not([data-icon], [data-primary]) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 #board > :is(#status, #investigators) button[data-primary]:disabled {
@@ -1136,6 +1139,11 @@
     border-radius: var(--radius-round);
   }
 
+  /* The notices leave the expand button's corner free, so it stays in reach under them. */
+  #board:not([data-view='map']) #notices {
+    margin-inline-end: calc(var(--touch-target) + var(--space-3));
+  }
+
   #board:not([data-view='map']) > #map > button[data-detail='expand']::before {
     mask-image: url('../map/icons/expand.svg');
   }
@@ -1294,47 +1302,94 @@
     touch-action: none;
   }
 
-  /* The location mode (LocationFocus) fills the room between the strips and scrolls on its own. */
+  /*
+   * The location mode (LocationFocus) fills the room between the strips: the card with its
+   * neighbours on the table, scrolling on its own, and the paper sheet along the bottom.
+   */
   #board[data-view='map'] > #map > section[data-mode='location'] {
     flex: 1;
     flex-wrap: nowrap;
     align-self: stretch;
     min-height: 0;
+    gap: 0;
+  }
+
+  #board[data-view='map'] > #map > section[data-mode='location'] > [data-part='table'] {
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
-    padding: var(--space-2) var(--space-3);
+    padding: calc(var(--touch-target) + var(--space-3)) var(--space-3) var(--space-3);
   }
 
-  /* Each part keeps its height, so the column scrolls instead of squeezing them. */
-  #board[data-view='map'] > #map > section[data-mode='location'] > * {
-    flex: none;
-  }
-
-  /* The × that brings the map back takes the dialog's (base.css), in the section's padding corner. */
+  /* The × that brings the map back takes the dialog's (base.css), in the table's corner. */
   #board[data-view='map'] > #map > section[data-mode='location'] > button[data-icon='close'] {
     top: var(--space-2);
     right: var(--space-3);
   }
 
-  /* The title with the shroud and clues beside it, clear of the pencil and the × at its end. */
-  #board[data-view='map'] > #map > section[data-mode='location'] > hgroup {
+  /*
+   * The sheet: the card dialog's page on a phone (card_dialog.css), rounded at its top with the
+   * handle a sheet shows, holding the kicker, the title and the values over the action row. It
+   * scrolls on its own when the reminders make it taller than half the screen.
+   */
+  #board[data-view='map'] > #map > section[data-mode='location'] > [data-part='sheet'] {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: var(--space-2);
-    min-height: var(--touch-target);
-    padding-inline-end: calc(2 * var(--touch-target) + var(--space-2));
+    flex: none;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-height: var(--location-sheet-max-height);
+    overflow-y: auto;
+    padding: var(--space-2) var(--space-3) calc(var(--space-3) + var(--safe-bottom));
+    border-block-end: none;
+    border-radius: var(--card-dialog-sheet-radius) var(--card-dialog-sheet-radius) 0 0;
   }
 
-  #board[data-view='map'] > #map > section[data-mode='location'] > hgroup > p {
+  #board[data-view='map'] > #map > section[data-mode='location'] > [data-part='sheet']::before {
+    content: '';
+    align-self: center;
+    flex: none;
+    width: var(--card-dialog-grab-width);
+    height: var(--card-dialog-grab-height);
+    border-radius: var(--radius-pill);
+    background: var(--color-paper-rim);
+  }
+
+  #board[data-view='map'] > #map > section[data-mode='location'] > [data-part='sheet'] > hgroup {
     margin: 0;
-    color: var(--color-text-muted);
+    text-align: center;
   }
 
-  /* The pencil that changes the connections stands left of the ×, its menu opening below it. */
+  #board[data-view='map']
+    > #map
+    > section[data-mode='location']
+    > [data-part='sheet']
+    > hgroup
+    > h2 {
+    font-size: var(--font-size-title);
+  }
+
+  #board[data-view='map']
+    > #map
+    > section[data-mode='location']
+    > [data-part='sheet']
+    > hgroup
+    > p:last-child {
+    font-family: inherit;
+    font-style: normal;
+  }
+
+  /*
+   * The pencil that changes the connections stands left of the ×, on the table, so it takes the
+   * table's colours though the sheet holds it; its menu opens below it.
+   */
   #board[data-view='map']
     > #map
     > section[data-mode='location']
     [data-part='connections'][data-compact] {
+    --color-text: var(--table-text);
+    --color-border: var(--table-border);
+    --color-surface: var(--table-surface);
+
     position: absolute;
     top: var(--space-2);
     right: calc(var(--space-3) + var(--touch-target) + var(--space-2));

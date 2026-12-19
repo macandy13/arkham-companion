@@ -1,0 +1,150 @@
+/*
+ * The app's title on the table (MD.3b, `HomeTitle` and `AppTitle`, MI.15b): the strip with the
+ * line under it, then the drawing's colours, type and wear. Home, the welcome page and the
+ * loading screen share it.
+ */
+/*
+ * The title strip on the table: the title, the line under its foot. A screen's own heading group
+ * on the table (the new-game wizard's step over its title) shares the strip's centring.
+ */
+:is(#app > main > hgroup, hgroup[data-part='app-title']) {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  text-align: center;
+}
+
+hgroup[data-part='app-title'] {
+  justify-self: center;
+  inline-size: var(--home-title-width);
+  max-inline-size: 100%;
+}
+
+:is(#app > main > hgroup, hgroup[data-part='app-title']) > h1 {
+  display: block;
+  width: min(var(--home-title-width), 100%);
+  margin-bottom: var(--home-title-overlap);
+}
+
+#home-title {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: var(--home-title-drop-shadow);
+}
+
+#home-title [data-part='shadow'] {
+  opacity: var(--home-title-shadow-opacity);
+  filter: url('#home-title-glow');
+}
+
+#home-title [data-part='tentacles'] {
+  mask: url('#home-title-sink');
+  fill: url('#home-title-flesh');
+  stroke: var(--color-home-title-brass);
+  stroke-width: var(--home-title-line);
+}
+
+#home-title [data-part='suckers'] {
+  fill: var(--color-home-title-brass);
+  stroke: none;
+  opacity: var(--home-title-sucker-opacity);
+}
+
+#home-title [data-part='arch'] {
+  fill: none;
+  stroke: url('#home-title-brass');
+  stroke-width: var(--home-title-arch-line);
+}
+
+#home-title [data-part='arch-inner'] {
+  fill: none;
+  stroke: var(--color-home-title-brass);
+  stroke-opacity: var(--home-title-arch-inner-opacity);
+}
+
+#home-title [data-part='mark'] > circle {
+  fill: var(--color-home-title-night);
+  stroke: url('#home-title-brass');
+  stroke-width: var(--home-title-arch-line);
+}
+
+#home-title [data-part='mark'] > path {
+  fill: url('#home-title-brass');
+}
+
+#home-title text {
+  text-anchor: middle;
+  font-weight: 700;
+}
+
+#home-title [data-part='name'] {
+  filter: url('#home-title-worn');
+  fill: url('#home-title-bone');
+  stroke: var(--color-home-title-outline);
+  stroke-width: var(--home-title-name-outline);
+  paint-order: stroke;
+  font-family: var(--font-family-home-title);
+  font-size: var(--home-title-name-size);
+  letter-spacing: var(--home-title-name-spacing);
+}
+
+#home-title [data-part='ribbon-backing'] {
+  fill: var(--color-home-title-night);
+}
+
+#home-title :is([data-part='ribbon'], [data-part='ribbon-folds']) {
+  stroke: var(--color-home-title-ribbon-edge);
+}
+
+#home-title [data-part='ribbon'] {
+  fill: url('#home-title-brass');
+}
+
+#home-title [data-part='ribbon-folds'] {
+  fill: var(--color-home-title-ribbon-fold);
+}
+
+#home-title [data-part='ribbon-text'] {
+  fill: var(--color-home-title-ribbon-ink);
+  font-family: var(--font-family-home-title-ribbon);
+  font-size: var(--home-title-ribbon-size);
+  letter-spacing: var(--home-title-ribbon-spacing);
+  text-transform: uppercase;
+}
+
+#home-title-bone > :nth-child(1) {
+  stop-color: var(--color-home-title-bone-light);
+}
+#home-title-bone > :nth-child(2) {
+  stop-color: var(--color-home-title-bone);
+}
+#home-title-bone > :nth-child(3) {
+  stop-color: var(--color-home-title-bone-deep);
+}
+#home-title-brass > :nth-child(1) {
+  stop-color: var(--color-home-title-brass-light);
+}
+#home-title-brass > :nth-child(2) {
+  stop-color: var(--color-home-title-brass);
+}
+#home-title-brass > :nth-child(3) {
+  stop-color: var(--color-home-title-brass-deep);
+}
+#home-title-flesh > :nth-child(1) {
+  stop-color: var(--color-home-title-flesh-light);
+}
+#home-title-flesh > :nth-child(2) {
+  stop-color: var(--color-home-title-flesh-deep);
+}
+
+/* The mask lets the tentacles through fully above 70 % of the height, then less and less. */
+#home-title-fade > stop {
+  stop-color: var(--color-home-title-mask);
+}
+#home-title-fade > :nth-child(2) {
+  stop-opacity: 0;
+}
+#home-title-sink > rect {
+  fill: url('#home-title-fade');
+}

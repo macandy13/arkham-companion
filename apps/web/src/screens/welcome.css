@@ -1,43 +1,18 @@
 /*
- * Home's welcome page (MD.4c, `WelcomePage`): a title page on the guide's paper. The mark and the
- * name stand centred over what the app does; the two ways in are ruled rows led by a symbol, the
- * way the guide lists its choices; loading a game and the fan notice close the page.
+ * Home's welcome page (MD.4c, `WelcomePage`): a page of the guide's paper under the app's title on
+ * the table (home_title.css), what the app does centred; the two ways in are ruled rows led by a
+ * symbol, the way the guide lists its choices; loading a game and the fan notice close the page.
  */
 #welcome {
   display: grid;
   justify-items: center;
+  justify-self: center;
   gap: var(--space-3);
+  box-sizing: border-box;
+  inline-size: min(100%, calc(var(--welcome-text-width) + 2 * var(--space-5)));
+  margin-block-start: var(--space-3);
+  padding: var(--space-4) var(--space-5);
   text-align: center;
-}
-
-#welcome > svg[data-mark] {
-  inline-size: var(--welcome-mark-size);
-  block-size: var(--welcome-mark-size);
-  color: var(--color-accent);
-}
-
-#welcome > hgroup > h1 {
-  margin: 0;
-  font-family: var(--font-family-print);
-  font-size: var(--font-size-print-title);
-  font-weight: normal;
-}
-
-#welcome > hgroup > h1::after {
-  content: '';
-  display: block;
-  width: var(--title-ornament-width);
-  height: var(--title-ornament-height);
-  margin: var(--space-2) auto 0;
-  background: var(--color-accent);
-  mask: var(--title-ornament) center / contain no-repeat;
-}
-
-#welcome > hgroup > p {
-  margin: var(--space-1) 0 0;
-  color: var(--color-text-muted);
-  font-family: var(--font-family-label);
-  font-style: italic;
 }
 
 #welcome > p {

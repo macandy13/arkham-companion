@@ -70,14 +70,56 @@ export const nightOfTheZealotTexts = {
         removeLita: 'Remove Lita Chantler from the deck that holds her.',
         madnessWeakness: 'Each investigator adds a random Madness weakness to their deck.',
       },
+      setup: {
+        pastMidnight: 'Each player discards 2 random cards from their opening hand.',
+      },
+    },
+    returnToTheGathering: {
+      zealotsSeal: {
+        prompt: '{{card}}: how many cards do you have in hand?',
+        few: '3 or fewer: take 1 damage and 1 horror',
+        many: '4 or more: test willpower (2)',
+      },
+      chillFromBelow: {
+        prompt: '{{card}}: for this point you must discard 1 card at random from your hand',
+        discard: 'Discard 1 card at random',
+        handEmpty: 'My hand is empty: take 1 damage',
+      },
+    },
+    returnToTheMidnightMasks: {
+      discipleOfTheDevourer: {
+        prompt: '{{card}}: you must either',
+        doom: 'Place 1 doom on it',
+        clue: 'Place 1 of your clues on its location',
+      },
+      rivertown: {
+        prompt: '{{card}}: how many willpower icons does the card you discarded have?',
+        icons1: '1 icon',
+        icons2: '2 icons',
+        icons3: '3 icons',
+        icons4: '4 icons',
+      },
+    },
+    returnToTheDevourerBelow: {
+      umordhothsHunger: {
+        prompt: '{{card}}: after your random discard, is your hand empty?',
+        cardsLeft: 'No, I still have cards in hand',
+        handEmpty: 'Yes, my hand is empty: I am killed',
+      },
     },
   },
   scenarios: {
     theGathering: 'The Gathering',
     theMidnightMasks: 'The Midnight Masks',
     theDevourerBelow: 'The Devourer Below',
+    returnToTheGathering: 'Return to The Gathering',
+    returnToTheMidnightMasks: 'Return to The Midnight Masks',
+    returnToTheDevourerBelow: 'Return to The Devourer Below',
   },
-  campaigns: { nightOfTheZealot: 'Night of the Zealot' },
+  campaigns: {
+    nightOfTheZealot: 'Night of the Zealot',
+    returnToTheNightOfTheZealot: 'Return to the Night of the Zealot',
+  },
   // The campaign notes in our own words, not the campaign guide's.
   story: {
     nightOfTheZealot: {

@@ -4,18 +4,12 @@ import { useTranslation } from 'react-i18next';
 import type { SkippedEffect } from '../state/gameSession';
 
 /**
- * Tells the players which card effects of the last action they resolve by hand
- * (`OpenGame.skippedEffects`): those skipped because a card they name is not in the game exactly
- * once, and steps on an investigator's own deck. A skipped effect without its own text falls back
+ * The step slip's lines (`StepSlip`) telling which card effects of the last action the players
+ * resolve by hand (`OpenGame.skippedEffects`): those skipped because a card they name is not in
+ * the game exactly once, and steps on an investigator's own deck. A skipped effect without its own text falls back
  * to a general one, so a new ability command never shows a raw key.
  */
-export function SkippedEffectsNotice({
-  skipped,
-  onDismiss,
-}: {
-  skipped: readonly SkippedEffect[];
-  onDismiss: () => void;
-}) {
+export function SkippedEffectLines({ skipped }: { skipped: readonly SkippedEffect[] }) {
   const { t } = useTranslation();
 
   const describe = (effect: SkippedEffect): string => {
@@ -57,6 +51,8 @@ export function SkippedEffectsNotice({
         );
       case 'ReadCodexEntry':
         return t('skipped.deferred.codex', { entry: command.entry });
+      case 'TakeRandomBasicWeakness':
+        return t('skipped.deferred.randomWeakness', { trait: command.trait });
       case 'SearchDeck':
         return t(
           command.play === true
@@ -74,16 +70,11 @@ export function SkippedEffectsNotice({
   };
 
   return (
-    <aside role="status" aria-label={t('skipped.label')}>
-      <ul>
-        {skipped.map((effect, index) => (
-          // The same effect can be skipped twice in one step, so the position keeps the keys apart.
-          <li key={index}>{describe(effect)}</li>
-        ))}
-      </ul>
-      <button type="button" onClick={onDismiss}>
-        {t('notice.dismiss')}
-      </button>
-    </aside>
+    <ul data-part="skipped">
+      {skipped.map((effect, index) => (
+        // The same effect can be skipped twice in one step, so the position keeps the keys apart.
+        <li key={index}>{describe(effect)}</li>
+      ))}
+    </ul>
   );
 }

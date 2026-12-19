@@ -2,6 +2,148 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.69](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.68...arkham-companion-v0.1.69) (2026-12-19)
+
+
+### Features
+
+* **engine:** conditional modifiers for Screeching Byakhee (MC1.13a4) ([#1952](https://github.com/macandy13/arkham-companion/issues/1952)) ([e2ec05c](https://github.com/macandy13/arkham-companion/commit/e2ec05c7df80e656cdb5de300dceef2bf856de09))
+* **engine:** draw several encounter cards together; Alma Hill's Parley (MC1.10b3h) ([#1936](https://github.com/macandy13/arkham-companion/issues/1936)) ([a22b269](https://github.com/macandy13/arkham-companion/commit/a22b26916b1cb6ddc01c73448136e0abc1710afb))
+* **engine:** name an unrevealed location by its unrevealed side (MC1.10a4) ([#1943](https://github.com/macandy13/arkham-companion/issues/1943)) ([d4d4d49](https://github.com/macandy13/arkham-companion/commit/d4d4d49c012bd9727f5b49b554292602600417bf))
+* **engine:** the Study puts a set-aside location into play for a blocked spawn (MC1.10a3d) ([#1942](https://github.com/macandy13/arkham-companion/issues/1942)) ([7770699](https://github.com/macandy13/arkham-companion/commit/7770699b69587a31039339423dca0c90b32d4d4c))
+* **engine:** Yithian Observer's attack asks discard or stronger attack (MC1.13a6) ([#1956](https://github.com/macandy13/arkham-companion/issues/1956)) ([53076d7](https://github.com/macandy13/arkham-companion/commit/53076d79689b22bade8764e6d960f5bf179d8e79))
+* **engine:** Your House takes the Ghoul Priest when he spawns (MC1.13a3) ([#1950](https://github.com/macandy13/arkham-companion/issues/1950)) ([8024a47](https://github.com/macandy13/arkham-companion/commit/8024a47c300e4c69b5fc4e00d2b29dc666123f90))
+* **scenarios:** automate The Devourer Below's agenda 1 and act 2 reverse sides (MC1.13a1) ([#1946](https://github.com/macandy13/arkham-companion/issues/1946)) ([4396cc9](https://github.com/macandy13/arkham-companion/commit/4396cc917531b346e01f8a60ac358c932a5874d7))
+* **scenarios:** Lita Chantler's combat and Monster damage bonus (MC1.13a7) ([#1958](https://github.com/macandy13/arkham-companion/issues/1958)) ([d1d2733](https://github.com/macandy13/arkham-companion/commit/d1d27330f350367eba3ca1bcfd7df5a3dd5b2d5a))
+* **scenarios:** The Ritual Begins' willpower tests as it advances (MC1.13a2) ([#1948](https://github.com/macandy13/arkham-companion/issues/1948)) ([18ab6b2](https://github.com/macandy13/arkham-companion/commit/18ab6b261e56fad173cb491b5d6e979e37e3af80))
+* **scenarios:** the Study's lead-only draw action (MC1.10a3c) ([#1940](https://github.com/macandy13/arkham-companion/issues/1940)) ([7544a4e](https://github.com/macandy13/arkham-companion/commit/7544a4e888b2f1665bd6bf8dfa5732c6933cdd5a))
+* **scenarios:** The Zealot's Seal and Chill from Below ask about hands (MC1.13a5) ([#1954](https://github.com/macandy13/arkham-companion/issues/1954)) ([1120d90](https://github.com/macandy13/arkham-companion/commit/1120d90bbec1c2c2c8087c40a94ee31ce16fc6df))
+* **web:** chaos bag opens on pulling tokens (MI.12) ([#1830](https://github.com/macandy13/arkham-companion/issues/1830)) ([94c23e7](https://github.com/macandy13/arkham-companion/commit/94c23e77d4e65bae1a38760aca53a286bf029e94))
+* **web:** lower a decision with a corner chevron where it is no sheet (MI.16b) ([#1854](https://github.com/macandy13/arkham-companion/issues/1854)) ([a0bcdc3](https://github.com/macandy13/arkham-companion/commit/a0bcdc31e011f0f9b7c7282392ceeccbeacfa82d))
+* **web:** one stat row on every card's page (MI.14a) ([#1834](https://github.com/macandy13/arkham-companion/issues/1834)) ([3b77207](https://github.com/macandy13/arkham-companion/commit/3b7720781028c2cf1e249c51b278ac4a71379ca4))
+* **web:** put the game log's Go back here on the step's heading line (MI.11a) ([#1839](https://github.com/macandy13/arkham-companion/issues/1839)) ([3710534](https://github.com/macandy13/arkham-companion/commit/3710534fb12bf762d00aae8d2ccf70ac12cd5f3e))
+
+
+### Documentation
+
+* playtest checklists for the rest of Night of the Zealot (MC1.13) ([#1962](https://github.com/macandy13/arkham-companion/issues/1962)) ([ce02077](https://github.com/macandy13/arkham-companion/commit/ce020775bd1c7e308967f66e94cf45e7ce91fe18))
+
+## [0.1.68](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.67...arkham-companion-v0.1.68) (2026-12-18)
+
+
+### Features
+
+* **engine:** Narôgath forbids Parley with Cultists near it while ready (MC1.14a) ([#1920](https://github.com/macandy13/arkham-companion/issues/1920)) ([1b4d3a5](https://github.com/macandy13/arkham-companion/commit/1b4d3a5b92934b52fb7df1424f457da36959aada))
+* **scenarios:** Acolyte places its doom as it spawns during the game (MC1.10b3c) ([#1926](https://github.com/macandy13/arkham-companion/issues/1926)) ([405566c](https://github.com/macandy13/arkham-companion/commit/405566cbff0d26c844344680e069576dc615989f))
+* **scenarios:** Billy Cooper leaves after a Monster is defeated at his location (MC1.10b3b) ([#1924](https://github.com/macandy13/arkham-companion/issues/1924)) ([a42b885](https://github.com/macandy13/arkham-companion/commit/a42b885f3fe3c5a3a6d741126585ec7f745ff159))
+* **scenarios:** Corpse-Taker walks toward Rivertown or Main Path (MC1.10b3e) ([#1930](https://github.com/macandy13/arkham-companion/issues/1930)) ([0f601e4](https://github.com/macandy13/arkham-companion/commit/0f601e4ca002d409921f132a6d1b235bb2a98858))
+* **scenarios:** Disciple of the Devourer places doom or your clue after you spawn it (MC1.10b3d) ([#1928](https://github.com/macandy13/arkham-companion/issues/1928)) ([1158a2e](https://github.com/macandy13/arkham-companion/commit/1158a2efd7452f995f6e1e8286872b24b7b50cfd))
+* **scenarios:** Mask of Umôrdhoth masks the farthest Cultist (MC1.10b3f) ([#1932](https://github.com/macandy13/arkham-companion/issues/1932)) ([d72310d](https://github.com/macandy13/arkham-companion/commit/d72310db17d028870a21953164b2dab7c91fca38))
+* **scenarios:** resolve Masked Horrors (MC1.10b3a) ([#1922](https://github.com/macandy13/arkham-companion/issues/1922)) ([71ae93f](https://github.com/macandy13/arkham-companion/commit/71ae93f4e920f46fcc10eff4d2a607f9ef84b415))
+* **scenarios:** Rivertown removes doom from a Cultist for a discarded card (MC1.10b3g) ([#1934](https://github.com/macandy13/arkham-companion/issues/1934)) ([567e384](https://github.com/macandy13/arkham-companion/commit/567e3846459b32ae0b64b2a193d9b999ec7b381b))
+* **web:** the phone's location mode keeps the table above a paper sheet (MI.7) ([#1917](https://github.com/macandy13/arkham-companion/issues/1917)) ([5f282c9](https://github.com/macandy13/arkham-companion/commit/5f282c9fdb0b49d07c56ff5e80e166fa6b23c653))
+
+
+### Bug fixes
+
+* **web:** show Night of the Zealot's key art on its Return to version (MC1.10c5) ([#1916](https://github.com/macandy13/arkham-companion/issues/1916)) ([9955f65](https://github.com/macandy13/arkham-companion/commit/9955f6551a7d7dd1c51c302b9068030f685e18b9))
+
+## [0.1.67](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.66...arkham-companion-v0.1.67) (2026-12-18)
+
+
+### Features
+
+* **engine:** by-hand setup steps; The Devourer Below asks for the past-midnight discard (MC1.9) ([#1798](https://github.com/macandy13/arkham-companion/issues/1798)) ([37c2135](https://github.com/macandy13/arkham-companion/commit/37c2135a24c79293edb388028a985cf849d97456))
+* **merge_gate:** keep the owner's approval after base merges and golden redraws ([c93e2bf](https://github.com/macandy13/arkham-companion/commit/c93e2bfc4c694b125b01c271ff19a0abf622d916))
+* **scenarios:** offer the Return to the Night of the Zealot campaign (MC1.10c3) ([#1904](https://github.com/macandy13/arkham-companion/issues/1904)) ([b3dfad2](https://github.com/macandy13/arkham-companion/commit/b3dfad28711a75a89528dfa7b554bdcadd2be434))
+* **web:** open welcome, loading and home with one app title (MI.15b) ([#1845](https://github.com/macandy13/arkham-companion/issues/1845)) ([b19fcc2](https://github.com/macandy13/arkham-companion/commit/b19fcc236cb07bfc7081cc1268546e1fe60e3cf3))
+* **web:** the hand size as a counter on the investigator card, corrected by hand (MF.2) ([#1873](https://github.com/macandy13/arkham-companion/issues/1873)) ([b993517](https://github.com/macandy13/arkham-companion/commit/b993517ecc8ec28dcddf65291ca1256bf6ace0c3))
+
+## [0.1.66](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.65...arkham-companion-v0.1.66) (2026-12-18)
+
+
+### Features
+
+* **scenarios:** attach the Vault of Earthly Demise to Umôrdhoth (MC1.10c2) ([#1903](https://github.com/macandy13/arkham-companion/issues/1903)) ([9ce8196](https://github.com/macandy13/arkham-companion/commit/9ce8196dbd388f987c82291f3df217a24646bf9f))
+* **scenarios:** Return to the Devourer Below (MC1.10c1) ([#1901](https://github.com/macandy13/arkham-companion/issues/1901)) ([6e607e6](https://github.com/macandy13/arkham-companion/commit/6e607e6d2e5f6dc9e079bddadf9e6e86296d79f2))
+* **scenarios:** Umôrdhoth's Hunger, Corpse-Ridden Clearing and Great Willow abilities (MC1.10c4c) ([#1910](https://github.com/macandy13/arkham-companion/issues/1910)) ([4ed98c1](https://github.com/macandy13/arkham-companion/commit/4ed98c174b6d12b438d6020cb379a89d1cfdb88f))
+* **web:** a ⋮'s ways unfold as a tray in the action row (MI.9) ([#1827](https://github.com/macandy13/arkham-companion/issues/1827)) ([be97168](https://github.com/macandy13/arkham-companion/commit/be97168ec8d8b976c31deeb9d5d0b82ed08a80f7))
+* **web:** caption the investigator panel's action buttons (MI.17a) ([#1875](https://github.com/macandy13/arkham-companion/issues/1875)) ([04633a0](https://github.com/macandy13/arkham-companion/commit/04633a0d9776bd7d40ffd8d5df9d96eda07f6ae0))
+* **web:** questions carry a kicker and stay centred on a phone (MI.5) ([9039714](https://github.com/macandy13/arkham-companion/commit/90397144772f36b9a444b4e43cf2f01987731920))
+* **web:** say each page's name once (MI.16a) ([a9b2f1c](https://github.com/macandy13/arkham-companion/commit/a9b2f1c688258fe030ace45a98f35a855c6b5492))
+
+## [0.1.65](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.64...arkham-companion-v0.1.65) (2026-12-17)
+
+
+### Features
+
+* **engine:** cap an attack's damage at 1 at Corpse-Ridden Clearing (MC1.10c4b) ([#1908](https://github.com/macandy13/arkham-companion/issues/1908)) ([239c514](https://github.com/macandy13/arkham-companion/commit/239c514ebe3f66f4ab08359804fa704ed772820b))
+* **engine:** kill an investigator by a card effect (MC1.10c4a) ([#1906](https://github.com/macandy13/arkham-companion/issues/1906)) ([a6d486b](https://github.com/macandy13/arkham-companion/commit/a6d486b30ae2344ad4dcae8202937ea4b9b90d14))
+* **scenarios:** Return to the Midnight Masks (MC1.10b2) ([#1895](https://github.com/macandy13/arkham-companion/issues/1895)) ([42f86ad](https://github.com/macandy13/arkham-companion/commit/42f86add0eb735bcaf94ee4018b512ba2a934e86))
+* **web:** show a card dialog's card as a thumbnail beside the title on a phone (MI.8) ([#1883](https://github.com/macandy13/arkham-companion/issues/1883)) ([d5f7dd5](https://github.com/macandy13/arkham-companion/commit/d5f7dd5267a388b8960f115bde70bbdda425b59e))
+
+## [0.1.64](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.63...arkham-companion-v0.1.64) (2026-12-17)
+
+
+### Features
+
+* **engine:** forbid draw actions in the Return to Guest Hall (MC1.10a3b) ([#1891](https://github.com/macandy13/arkham-companion/issues/1891)) ([c5625d9](https://github.com/macandy13/arkham-companion/commit/c5625d9e94e44b3dc89c9c30bbf5ede74aaf93c6))
+* **engine:** setup steps for a random agenda version and a trimmed scenario deck (MC1.10b1) ([#1893](https://github.com/macandy13/arkham-companion/issues/1893)) ([880544e](https://github.com/macandy13/arkham-companion/commit/880544e228d995c79ea460c450ed3ce70262455f))
+* **scenarios:** add Return to the Gathering (MC1.10a2) ([#1880](https://github.com/macandy13/arkham-companion/issues/1880)) ([89b9725](https://github.com/macandy13/arkham-companion/commit/89b97250612eb99a15f6c15f88b0e99879d5fde0))
+* **scenarios:** automate Return to the Gathering locations and Grave-Eater (MC1.10a3a) ([#1889](https://github.com/macandy13/arkham-companion/issues/1889)) ([4dd26ed](https://github.com/macandy13/arkham-companion/commit/4dd26ed44a9de04db96372c9d906d22163878333))
+* **web:** a decision of plain rows shows no Done (MI.4) ([#1812](https://github.com/macandy13/arkham-companion/issues/1812)) ([3ae8fde](https://github.com/macandy13/arkham-companion/commit/3ae8fdeeedf52d502319b94ae9210fb795b71f3a))
+* **web:** choice rows for the campaign dialogs, tick rows for the collection (MI.3a) ([#1806](https://github.com/macandy13/arkham-companion/issues/1806)) ([c2ddff4](https://github.com/macandy13/arkham-companion/commit/c2ddff4bd04e89fde19dbfe252f49317175d52d5))
+* **web:** leave the table skins to Settings, out of the game menu (MI.15a) ([#1844](https://github.com/macandy13/arkham-companion/issues/1844)) ([de14d91](https://github.com/macandy13/arkham-companion/commit/de14d91bf7f8240fdd0a423a66718bdb5e04dab4))
+* **web:** one brass step on the play screen (MI.13) ([#1829](https://github.com/macandy13/arkham-companion/issues/1829)) ([ff4f121](https://github.com/macandy13/arkham-companion/commit/ff4f121fccfa969a34bb00090715406769085bc1))
+* **web:** one search field (MI.17b) ([#1877](https://github.com/macandy13/arkham-companion/issues/1877)) ([eecd6e1](https://github.com/macandy13/arkham-companion/commit/eecd6e1c8ef8c1cc52f6d4a60216899885fbf5a9))
+* **web:** one slip per step tells changes, drawn cards and by-hand effects (MI.2b) ([#1795](https://github.com/macandy13/arkham-companion/issues/1795)) ([2098edb](https://github.com/macandy13/arkham-companion/commit/2098edb8bf75f247bb21dcaf97d4c87989d1b480))
+
+
+### Bug fixes
+
+* **web:** give dialogs opened from the investigator panel full-size footer pills (MI.11c) ([#1840](https://github.com/macandy13/arkham-companion/issues/1840)) ([3799920](https://github.com/macandy13/arkham-companion/commit/3799920aee03a43ebb70f2f618fa3f193a222ca8))
+* **web:** list the other saves when one game's log can't be replayed ([#1887](https://github.com/macandy13/arkham-companion/issues/1887)) ([10c8bcd](https://github.com/macandy13/arkham-companion/commit/10c8bcd01c3cb9e7069ebac1ef2aa0a8d47ead36))
+
+
+### Refactoring
+
+* **web:** one Adjust group for every card's details (MU.8) ([#1828](https://github.com/macandy13/arkham-companion/issues/1828)) ([342eabe](https://github.com/macandy13/arkham-companion/commit/342eabe316880d61dbcf147d8ed978261c92804c))
+
+## [0.1.63](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.62...arkham-companion-v0.1.63) (2026-12-17)
+
+
+### Features
+
+* **engine:** an act's clues only the investigators at one location may spend (MC1.10a1) ([#1864](https://github.com/macandy13/arkham-companion/issues/1864)) ([a85b4dd](https://github.com/macandy13/arkham-companion/commit/a85b4dd216fe715c7580d86b65b9c95beb03370b))
+* **engine:** an asset's controller as a modifier scope, for Laboratory Assistant (MF.2) ([#1872](https://github.com/macandy13/arkham-companion/issues/1872)) ([9405e06](https://github.com/macandy13/arkham-companion/commit/9405e065939275d84225a7b13e05ae06e126ef4f))
+* hand size modifiers, shown on the investigator panel (ME.7e6) ([#1855](https://github.com/macandy13/arkham-companion/issues/1855)) ([7adc0e9](https://github.com/macandy13/arkham-companion/commit/7adc0e9ae77f68babb0558945ec346035859bc48))
+* **scenarios:** the Arkham Woods are investigated with the skill they print (MC1.12) ([#1858](https://github.com/macandy13/arkham-companion/issues/1858)) ([a0475d3](https://github.com/macandy13/arkham-companion/commit/a0475d31298dfc876844e731895a9f9c00c8abb8))
+* **web:** an empty pile opens nothing (MI.16d) ([#1868](https://github.com/macandy13/arkham-companion/issues/1868)) ([b53c588](https://github.com/macandy13/arkham-companion/commit/b53c588b1b3e790dad0e6114593e1066391988a5))
+* **web:** one name per screen and game word (MU.11b) ([#1799](https://github.com/macandy13/arkham-companion/issues/1799)) ([4fcf2e5](https://github.com/macandy13/arkham-companion/commit/4fcf2e55f8df83a1ebb8e8daaaba33aede2b3293))
+* **web:** one notice look for everything the app tells the players (MI.2a) ([#1785](https://github.com/macandy13/arkham-companion/issues/1785)) ([0e42ce2](https://github.com/macandy13/arkham-companion/commit/0e42ce247102e8f5e291fb4aeec4866b6cce4a61))
+* **web:** the campaign log on the phone shows only seated investigators (MI.16c) ([#1866](https://github.com/macandy13/arkham-companion/issues/1866)) ([24206ba](https://github.com/macandy13/arkham-companion/commit/24206ba1040785ff3e79a6083bce7517ae837c23))
+* **web:** the home shelf is centred under the title while short (MI.16e) ([#1870](https://github.com/macandy13/arkham-companion/issues/1870)) ([cd13a35](https://github.com/macandy13/arkham-companion/commit/cd13a35df05a8ef28c42931527e56640e2781eef))
+
+
+### Bug fixes
+
+* **engine:** name the card whose revelation asks a question (MI.1) ([#1773](https://github.com/macandy13/arkham-companion/issues/1773)) ([059d2c5](https://github.com/macandy13/arkham-companion/commit/059d2c50dd018006bd0b900b238036afd59fce1c))
+* **web:** return from Settings to the page it was opened from (MI.18) ([#1861](https://github.com/macandy13/arkham-companion/issues/1861)) ([d258c3a](https://github.com/macandy13/arkham-companion/commit/d258c3a50cadffd8e528265924e1e5376686bdc4))
+
+
+### Refactoring
+
+* **engine:** heal and enemy damage move tokens (MU.1b) ([#1822](https://github.com/macandy13/arkham-companion/issues/1822)) ([c9e0f68](https://github.com/macandy13/arkham-companion/commit/c9e0f681322223d6ee8afd6bf2b847cc643bc0bc))
+* **engine:** investigators hold tokens like cards (MU.1a) ([#1816](https://github.com/macandy13/arkham-companion/issues/1816)) ([3e54159](https://github.com/macandy13/arkham-companion/commit/3e541592340359eee762cdd85a802dac79f88782))
+* **engine:** one positive-amount guard (MU.15) ([#1825](https://github.com/macandy13/arkham-companion/issues/1825)) ([2d411ac](https://github.com/macandy13/arkham-companion/commit/2d411ac2a7a6b13b1b03c40a408c793918d51e43))
+* one shared reading of a PR for the tooling (MU.13) ([#1826](https://github.com/macandy13/arkham-companion/issues/1826)) ([f0d6dd8](https://github.com/macandy13/arkham-companion/commit/f0d6dd878225dafc584051409d19b7b49bb4a2c8))
+
+
+### Documentation
+
+* add the MF engine follow-ups milestone ([#1849](https://github.com/macandy13/arkham-companion/issues/1849)) ([c36bd26](https://github.com/macandy13/arkham-companion/commit/c36bd260eda2e65835457ba82385375582deebd9))
+* link the live app in the README ([#1853](https://github.com/macandy13/arkham-companion/issues/1853)) ([c9efafc](https://github.com/macandy13/arkham-companion/commit/c9efafc3fa4fd1ef6e24bda00a9e206edb3fff85))
+
 ## [0.1.62](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.61...arkham-companion-v0.1.62) (2026-12-17)
 
 
