@@ -418,7 +418,6 @@
   --chaos-tray-token-size-phone: 2.25rem;
   --chaos-pulled-newest-size: 3.75rem;
   --chaos-pulled-newest-lift: 0 3px 6px rgb(0 0 0 / 40%);
-  --chaos-bag-drawing-height: 8rem;
   /* The add menu at the tray's end (ChaosBag) wraps its tokens to rows of five. */
   --chaos-add-menu-width: 16rem;
   --tray-picked-ring:

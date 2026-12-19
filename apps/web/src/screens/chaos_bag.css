@@ -1,8 +1,8 @@
 /*
  * The chaos bag's dialog (ChaosBag): three tabs on one rule, the selected one underlined in brass
- * like the status row's phase; under them its view. Draw (ChaosBagDraw) shows the bag to tap until
- * a token is pulled, then the pulled tokens on the paper in order, the newest larger, and ends on
- * Put them back and Pull another, the view's one brass primary. In the bag, every token lies on the
+ * like the status row's phase; under them its view. Draw (ChaosBagDraw) shows the pulled tokens
+ * on the paper in order, the newest larger, then a "?" token to tap for the next one, and ends on
+ * Put them back once a token is out; it has no brass button. In the bag, every token lies on the
  * paper as if tipped out on the table, and a tap on one rings it in brass and opens the app's menu
  * under it (seal it on an investigator, remove it). The row ends on a dashed token with a +, like
  * the dashed card that attaches one to a location, whose menu holds how long a change lasts (in a
@@ -53,6 +53,202 @@
 #board dialog[data-shell] section[data-part='chaos-bag'] > [role='tabpanel'] {
   display: grid;
   gap: var(--space-3);
+}
+
+#board dialog[data-shell] section[data-part='chaos-bag'] [role='tabpanel'] > p {
+  margin: 0;
+}
+
+#board dialog[data-shell] section[data-part='chaos-bag'] [role='tabpanel'] > :is(ul, ol) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The app's list rows are cards of their own; here a row is just what it holds. */
+#board dialog[data-shell] section[data-part='chaos-bag'] [role='tabpanel'] > :is(ul, ol) > li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+/* The bag's tokens and the pulled ones lie on the paper, larger to tap one by one. */
+#board
+  dialog[data-shell]
+  section[data-part='chaos-bag']
+  :is([data-part='tray'], [data-part='pulled']) {
+  --chaos-token-size: var(--chaos-tray-token-size);
+}
+
+/* A token on the tray is the button itself, no pill around it. */
+#board
+  dialog[data-shell]
+  section[data-part='chaos-bag']
+  :is([data-part='tray'], [data-part='addable'], [data-part='pulled'])
+  > li
+  > button {
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-round);
+  background: none;
+}
+
+#board
+  dialog[data-shell]
+  section[data-part='chaos-bag']
+  :is([data-part='tray'], [data-part='pulled'])
+  > li
+  > button[aria-expanded='true'] {
+  box-shadow: var(--tray-picked-ring);
+}
+
+/*
+ * A token's menu opens under the tray, from its start, the token ringed above it: lined up with
+ * the token itself, a menu from a token near either edge of the dialog would run off it.
+ */
+#board
+  dialog[data-shell]
+  section[data-part='chaos-bag']
+  :is([data-part='tray'], [data-part='pulled']) {
+  position: relative;
+}
+
+#app
+  #board
+  dialog[data-shell]
+  section[data-part='chaos-bag']
+  :is([data-part='tray'], [data-part='pulled'])
+  > li
+  > button[aria-expanded]
+  + * {
+  inset-inline: 0 auto;
+  max-width: 100%;
+}
+
+/* The dashed token at the tray's end that adds one, like the dashed card that attaches one. */
+#board
+  dialog[data-shell]
+  section[data-part='chaos-bag']
+  [data-part='tray']
+  button[data-icon='add'] {
+  width: var(--chaos-token-size);
+  height: var(--chaos-token-size);
+  border: var(--border-width) dashed var(--color-card-line);
+  color: var(--color-ink-muted);
+}
+
+#board
+  dialog[data-shell]
+  section[data-part='chaos-bag']
+  [data-part='tray']
+  button[data-icon='add']::before {
+  mask-image: url('./icons/add.svg');
+}
+
+/* The tokens to add, a wrapping row inside the add menu. */
+#app
+  #board
+  dialog[data-shell]
+  section[data-part='chaos-bag']
+  [data-part='tray']
+  ul[data-part='addable'] {
+  --chaos-token-size: var(--chaos-bag-token-size);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: var(--chaos-add-menu-width);
+}
+
+#board dialog[data-shell] section[data-part='chaos-bag'] [role='tabpanel'] > footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+#board dialog[data-shell] section[data-part='chaos-bag'] [role='tabpanel'] > footer {
+  justify-content: end;
+}
+
+#board dialog[data-shell] section[data-part='chaos-bag'] [data-part='sealed'] {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/*
+ * The pulled tokens stand in a row on the paper, each over its place in the draw (1st, 2nd …),
+ * the newest larger and lifted so the last pull reads at a glance.
+ */
+#board dialog[data-shell] section[data-part='chaos-bag'] [data-part='pulled'] {
+  justify-content: center;
+  align-items: end;
+  gap: var(--space-4);
+}
+
+#board dialog[data-shell] section[data-part='chaos-bag'] [data-part='pulled'] > li > button {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius);
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-note);
+}
+
+#board
+  dialog[data-shell]
+  section[data-part='chaos-bag']
+  [data-part='pulled']
+  > li:last-child
+  > button {
+  --chaos-token-size: var(--chaos-pulled-newest-size);
+  color: var(--color-ink);
+  font-weight: bold;
+}
+
+#board
+  dialog[data-shell]
+  section[data-part='chaos-bag']
+  [data-part='pulled']
+  > li:last-child
+  [data-chaos-face] {
+  filter: drop-shadow(var(--chaos-pulled-newest-lift));
+}
+
+/*
+ * The next token in the bag, a cloth-dark token with a "?", centred under the pulled ones (or alone
+ * before any pull): a tap pulls it. It is as big as the newest pull, so it reads as the next one.
+ */
+#board dialog[data-shell] section[data-part='chaos-bag'] button[data-part='next-token'] {
+  justify-self: center;
+  width: var(--chaos-pulled-newest-size);
+  min-width: 0;
+  height: var(--chaos-pulled-newest-size);
+  padding: 0;
+  border: var(--border-width-line) solid var(--color-accent-deep);
+  border-radius: var(--radius-round);
+  background: var(--color-bag-cloth);
+  color: var(--color-paper);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-family-display);
+  font-size: calc(var(--chaos-pulled-newest-size) / 2);
+  font-weight: bold;
+  line-height: 1;
+  box-shadow: var(--header-token-shadow);
+}
+
+/* An empty bag has no next token: the "?" fades like an empty token. */
+#board dialog[data-shell] section[data-part='chaos-bag'] button[data-part='next-token']:disabled {
+  opacity: var(--token-empty-opacity);
 }
 
 #board dialog[data-shell] section[data-part='chaos-bag'] [role='tabpanel'] > p {

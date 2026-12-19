@@ -641,17 +641,13 @@ test(
   },
 );
 
-test(
-  'the chaos bag opened on Draw, the bag to tap and Pull a token',
-  { tag: '@shot' },
-  async ({ page }) => {
-    await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
-    const bag = await openChaosBag(page);
+test('the chaos bag opened on Draw, a ? token to pull one', { tag: '@shot' }, async ({ page }) => {
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+  const bag = await openChaosBag(page);
 
-    await expect(bag.getByRole('tab', { name: 'Draw' })).toHaveAttribute('aria-selected', 'true');
-    await expect(bag.getByRole('button', { name: 'Pull a token' })).toBeVisible();
-  },
-);
+  await expect(bag.getByRole('tab', { name: 'Draw' })).toHaveAttribute('aria-selected', 'true');
+  await expect(bag.getByRole('button', { name: /^Pull a token/ })).toBeVisible();
+});
 
 test(
   'three chaos tokens pulled one by one outside a skill test, the newest largest',
@@ -660,9 +656,10 @@ test(
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
     const bag = await openChaosBag(page);
 
-    await bag.getByRole('button', { name: 'Pull a token' }).click();
-    await bag.getByRole('button', { name: 'Pull another' }).click();
-    await bag.getByRole('button', { name: 'Pull another' }).click();
+    const next = bag.getByRole('button', { name: /^Pull a token/ });
+    await next.click();
+    await next.click();
+    await next.click();
 
     const pulled = bag.getByRole('list', { name: 'Pulled tokens' });
     await expect(pulled.getByRole('listitem')).toHaveCount(3);

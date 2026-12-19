@@ -24,7 +24,7 @@ describe('ChaosBag Draw view', () => {
     .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
     .withChaosBag(['-1', 'skull', 'elderSign']);
 
-  it('opens on Draw, with the bag to tap and Pull a token', () => {
+  it('opens on Draw, with a ? token to pull one and no other button', () => {
     const table = PlayTable.start(game);
     render(
       <PlayingOn table={table}>
@@ -33,8 +33,12 @@ describe('ChaosBag Draw view', () => {
     );
 
     expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Draw');
-    expect(screen.getByRole('button', { name: 'The bag, 3 tokens: pull one' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Pull a token' })).toBeTruthy();
+    const panel = screen.getByRole('tabpanel');
+    expect(
+      within(panel)
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['Pull a token, 3 left in the bag']);
   });
 
   it('pulls one more token with each tap, in order, and leaves them in the bag', () => {
@@ -47,8 +51,8 @@ describe('ChaosBag Draw view', () => {
       </PlayingOn>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'The bag, 3 tokens: pull one' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Pull another' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pull a token, 3 left in the bag' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pull a token, 2 left in the bag' }));
 
     const pulled = screen.getByRole('list', { name: 'Pulled tokens' });
     expect(
@@ -67,9 +71,12 @@ describe('ChaosBag Draw view', () => {
       </PlayingOn>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Pull a token' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pull a token, 1 left in the bag' }));
 
-    expect(screen.getByRole('button', { name: 'Pull another' })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: 'Pull a token, 0 left in the bag' })).toHaveProperty(
+      'disabled',
+      true,
+    );
   });
 
   it('seals a tapped pulled token on Roland and takes it off the paper', async () => {
@@ -82,7 +89,7 @@ describe('ChaosBag Draw view', () => {
       </PlayingOn>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Pull a token' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pull a token, 3 left in the bag' }));
     fireEvent.click(screen.getByRole('button', { name: '1st: −1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Seal −1 on Roland Banks' }));
 
@@ -102,8 +109,8 @@ describe('ChaosBag Draw view', () => {
       </PlayingOn>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Pull a token' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Pull another' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pull a token, 3 left in the bag' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pull a token, 2 left in the bag' }));
     fireEvent.click(screen.getByRole('button', { name: '1st: −1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Put the −1 back' }));
 
@@ -115,7 +122,7 @@ describe('ChaosBag Draw view', () => {
     ).toEqual(['1st: Skull']);
   });
 
-  it('puts every pulled token back, showing the bag again', () => {
+  it('puts every pulled token back, leaving only the ? token', () => {
     const table = PlayTable.start(game);
     render(
       <PlayingOn table={table}>
@@ -123,10 +130,11 @@ describe('ChaosBag Draw view', () => {
       </PlayingOn>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Pull a token' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pull a token, 3 left in the bag' }));
     fireEvent.click(screen.getByRole('button', { name: 'Put them back' }));
 
     expect(screen.queryByRole('list', { name: 'Pulled tokens' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'The bag, 3 tokens: pull one' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Pull a token, 3 left in the bag' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Put them back' })).toBeNull();
   });
 });

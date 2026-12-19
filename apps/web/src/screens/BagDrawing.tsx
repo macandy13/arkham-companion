@@ -1,7 +1,7 @@
 /**
- * Our drawing of the cloth chaos bag, its cord in the stroke colour: the header's chaos bag button
- * (`ChaosBagButton`) and the bag to tap in its Draw view (`ChaosBagDraw`). Where it stands sets its
- * colours and size; it is decoration, the button around it carries the name.
+ * Our drawing of the cloth chaos bag, its cord in the stroke colour, on the header's chaos bag
+ * button (`ChaosBagButton`). Where it stands sets its colours and size; it is decoration, the
+ * button around it carries the name.
  */
 export function BagDrawing() {
   return (

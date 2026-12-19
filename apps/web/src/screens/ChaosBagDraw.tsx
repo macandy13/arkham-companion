@@ -3,15 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { type BoardView, type ChaosToken, revealTokens, sealChaosToken } from '@arkham/engine';
 import { withoutEach } from '@arkham/util';
 import { ChaosTokenFace } from '../tokens/ChaosTokenFace';
-import { BagDrawing } from './BagDrawing';
 import { usePlay } from './PlayContext';
 import { useDismiss } from './useDismiss';
 
 /**
  * The chaos bag's first view (MI.12): pulling tokens one by one, for a card that reveals tokens
- * outside a skill test. Before any pull it shows the bag to tap and a brass Pull a token; each tap
+ * outside a skill test. A token with a "?" stands for the next one in the bag: each tap on it
  * pulls one more of the tokens not pulled yet (`revealTokens` on the bag less `pulled`), laid out
- * on the paper in the order they came, the newest largest. A tap on a pulled token opens the app's
+ * on the paper in the order they came, the newest largest, the "?" after them. The "?" is the
+ * view's only way to pull, so the paper needs no brass button for it. A tap on a pulled token opens the app's
  * menu under it: seal it on an investigator (a performed step, `SealChaosToken`, so Undo takes it
  * back) or put it back alone; Put them back ends the draw. Pulled tokens never leave the bag in
  * the game, so pulling is no step and Undo has nothing to take back.
@@ -43,81 +43,75 @@ export function ChaosBagDraw({
   };
   const pull = () => change([...pulled, ...revealTokens(left, 1, Math.random)]);
   const without = (index: number) => pulled.filter((_, at) => at !== index);
+  const next = (
+    <button
+      type="button"
+      data-part="next-token"
+      aria-label={t('chaosBag.pull', { count: left.length })}
+      disabled={left.length === 0}
+      onClick={pull}
+    >
+      ?
+    </button>
+  );
   return (
     <>
-      {pulled.length === 0 ? (
-        <>
-          <button
-            type="button"
-            data-part="bag"
-            aria-label={t('chaosBag.pullFromBag', { count: left.length })}
-            disabled={left.length === 0}
-            onClick={pull}
-          >
-            <BagDrawing />
-          </button>
-          <p>{t('chaosBag.pullHint')}</p>
-        </>
-      ) : (
-        <>
-          <ol ref={ref} aria-label={t('chaosBag.pulled')} data-part="pulled" onKeyDown={onKeyDown}>
-            {pulled.map((token, index) => {
-              const open = index === picked;
-              const name = t(`chaosToken.${token}`);
-              const nth = t('chaosBag.pulledNth', { count: index + 1, ordinal: true });
-              return (
-                <li key={index}>
-                  <button
-                    type="button"
-                    data-menu
-                    aria-label={t('chaosBag.pulledToken', { token: name, nth })}
-                    aria-expanded={open}
-                    disabled={busy}
-                    onClick={() => setPicked(open ? undefined : index)}
-                  >
-                    <ChaosTokenFace token={token} />
-                    {nth}
-                  </button>
-                  {open && (
-                    <ul aria-label={t('chaosBag.pulledActions', { token: name })}>
-                      {sealers.map((investigator) => (
-                        <li key={investigator.id}>
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => {
-                              change(without(index));
-                              void actions.perform(sealChaosToken(token, investigator.id));
-                            }}
-                          >
-                            {t('chaosBag.sealOn', { token: name, investigator: investigator.name })}
-                          </button>
-                        </li>
-                      ))}
-                      <li>
-                        <button type="button" onClick={() => change(without(index))}>
-                          {t('chaosBag.putItBack', { token: name })}
+      {pulled.length > 0 && (
+        <ol ref={ref} aria-label={t('chaosBag.pulled')} data-part="pulled" onKeyDown={onKeyDown}>
+          {pulled.map((token, index) => {
+            const open = index === picked;
+            const name = t(`chaosToken.${token}`);
+            const nth = t('chaosBag.pulledNth', { count: index + 1, ordinal: true });
+            return (
+              <li key={index}>
+                <button
+                  type="button"
+                  data-menu
+                  aria-label={t('chaosBag.pulledToken', { token: name, nth })}
+                  aria-expanded={open}
+                  disabled={busy}
+                  onClick={() => setPicked(open ? undefined : index)}
+                >
+                  <ChaosTokenFace token={token} />
+                  {nth}
+                </button>
+                {open && (
+                  <ul aria-label={t('chaosBag.pulledActions', { token: name })}>
+                    {sealers.map((investigator) => (
+                      <li key={investigator.id}>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => {
+                            change(without(index));
+                            void actions.perform(sealChaosToken(token, investigator.id));
+                          }}
+                        >
+                          {t('chaosBag.sealOn', { token: name, investigator: investigator.name })}
                         </button>
                       </li>
-                    </ul>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-          <p>{t('chaosBag.pulledHint')}</p>
-        </>
+                    ))}
+                    <li>
+                      <button type="button" onClick={() => change(without(index))}>
+                        {t('chaosBag.putItBack', { token: name })}
+                      </button>
+                    </li>
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ol>
       )}
-      <footer>
-        {pulled.length > 0 && (
+      {next}
+      <p>{t(pulled.length === 0 ? 'chaosBag.pullHint' : 'chaosBag.pulledHint')}</p>
+      {pulled.length > 0 && (
+        <footer>
           <button type="button" onClick={() => change([])}>
             {t('chaosBag.putThemBack')}
           </button>
-        )}
-        <button type="button" data-primary disabled={left.length === 0} onClick={pull}>
-          {t(pulled.length === 0 ? 'chaosBag.pull' : 'chaosBag.pullAnother')}
-        </button>
-      </footer>
+        </footer>
+      )}
     </>
   );
 }

@@ -789,7 +789,7 @@ describe('GameScreen header', () => {
 
     const dialog = screen.getByRole('dialog', { name: 'Chaos bag' });
     expect(
-      within(dialog).getByRole('button', { name: 'The bag, 16 tokens: pull one' }),
+      within(dialog).getByRole('button', { name: 'Pull a token, 16 left in the bag' }),
     ).toBeTruthy();
   });
 
