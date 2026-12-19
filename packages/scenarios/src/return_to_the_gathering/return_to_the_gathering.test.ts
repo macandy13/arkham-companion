@@ -11,6 +11,7 @@ import {
   mapId,
   PlayTable,
   type Command,
+  type CardCode,
   type InvestigatorId,
   type ScenarioContext,
 } from '@arkham/engine';
@@ -470,7 +471,7 @@ describe('Return to the Gathering treacheries that ask about hands', () => {
   const bob = investigatorId('bob');
   const hall = instanceId('hall');
   /** Alice and Bob in the hall, the treachery `code` on top of the encounter deck. */
-  const tableWith = (code: string) =>
+  const tableWith = (code: CardCode) =>
     PlayTable.start(
       newGame()
         .withLocation(hall, blankLocation('hall'), { revealed: true })
@@ -479,8 +480,8 @@ describe('Return to the Gathering treacheries that ask about hands', () => {
         .withCard(instanceId('treachery'), cardIn(returnToTheGatheringCards, code), encounterDeck),
     );
 
-  it("asks alice, then bob, about The Zealot's Seal: alice with 3 cards takes 1 damage and 1 horror, bob with 5 fails willpower (2) and discards 2 at random", () => {
-    const table = tableWith('50024');
+  it("asks alice, then bob, about The Zealot's Seal: alice answers 3 or fewer cards and takes 1 damage and 1 horror, bob answers 4 or more, fails willpower (2) and discards 2 at random", () => {
+    const table = tableWith(RETURN_TO_THE_GATHERING_CODES.zealotsSeal);
     table.drawEncounterCard(alice);
     table.resolveRevelation(byName("The Zealot's Seal"));
     const logged = table.events.length;
@@ -507,7 +508,7 @@ describe('Return to the Gathering treacheries that ask about hands', () => {
   });
 
   it('asks alice once for each point she fails Chill from Below by: 1 random discard, then 1 damage for the card her empty hand lacks', () => {
-    const table = tableWith('50040');
+    const table = tableWith(RETURN_TO_THE_GATHERING_CODES.chillFromBelow);
     table.drawEncounterCard(alice);
     table.resolveRevelation(byName('Chill from Below'));
     const logged = table.events.length;

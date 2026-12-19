@@ -70,6 +70,8 @@ export const RETURN_TO_THE_GATHERING_CODES = {
   fieldOfGraves: cardCode('50019'),
   cellar: cardCode('50020'),
   ghoulPits: cardCode('50021'),
+  zealotsSeal: cardCode('50024'),
+  chillFromBelow: cardCode('50040'),
 } as const;
 
 /**
@@ -341,7 +343,7 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
     keywords: [spawn('Bathroom'), { name: 'retaliate' }],
   }),
   build.treachery({
-    code: '50024',
+    code: codes.zealotsSeal,
     name: "The Zealot's Seal",
     traits: ['Hex'],
     quantity: 2,
@@ -390,7 +392,7 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
     keywords: [prey('Fewest cards in hand')],
   }),
   build.treachery({
-    code: '50040',
+    code: codes.chillFromBelow,
     name: 'Chill from Below',
     set: sets.ghoulsOfUmordhoth,
     traits: ['Hazard'],
