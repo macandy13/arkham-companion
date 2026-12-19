@@ -713,7 +713,7 @@ describe('IndexedDbStore migrates the logs an older app saved', () => {
     await older.saveSnapshot(id, 1, replay([started]));
     older.close();
 
-    store = new IndexedDbStore(name, [renameDoomPlaced]);
+    store = new IndexedDbStore(name, { migrations: [renameDoomPlaced] });
     const loaded = await store.loadGame(id);
 
     const doomTokens: Event = {
@@ -746,7 +746,7 @@ describe('IndexedDbStore migrates the logs an older app saved', () => {
           : [e],
     };
 
-    store = new IndexedDbStore(name, [splitDoomPlaced]);
+    store = new IndexedDbStore(name, { migrations: [splitDoomPlaced] });
 
     expect((await store.loadEvents(id)).map((e) => e.seq)).toEqual([1, 2, 3, 4]);
     expect((await store.loadGame(id))?.summary.lastSeq).toBe(4);
@@ -794,7 +794,7 @@ describe('IndexedDbStore migrates the logs an older app saved', () => {
           : [e],
     };
 
-    store = new IndexedDbStore(name, [renameXpEarned]);
+    store = new IndexedDbStore(name, { migrations: [renameXpEarned] });
 
     const xpChanged: CampaignEvent = {
       type: 'XpChanged',
@@ -822,7 +822,7 @@ describe('IndexedDbStore migrates the logs an older app saved', () => {
       },
     };
 
-    store = new IndexedDbStore(name, [failsOnDoomPlaced]);
+    store = new IndexedDbStore(name, { migrations: [failsOnDoomPlaced] });
 
     expect((await store.listGames()).map((g) => g.title)).toEqual(['Plain']);
     expect(warn).toHaveBeenCalledWith(
@@ -831,7 +831,7 @@ describe('IndexedDbStore migrates the logs an older app saved', () => {
     );
   });
 
-  it('migrates a log once when two tabs open the database together', async () => {
+  it('leaves as it is a log this app already migrated', async () => {
     const name = `test-${n++}`;
     const older = new (await storeOfVersion(STATE_VERSION - 1))(name);
     const id = await older.createGame();
@@ -841,16 +841,31 @@ describe('IndexedDbStore migrates the logs an older app saved', () => {
       to: STATE_VERSION,
       gameEvent: (e) => (e.type === 'TokensChanged' ? [e, e] : [e]),
     };
-    const otherTab = new IndexedDbStore(name, [doubleEveryToken]);
-    store = new IndexedDbStore(name, [doubleEveryToken]);
+    const first = new IndexedDbStore(name, { migrations: [doubleEveryToken] });
+    await first.listGames();
+    first.close();
 
-    await Promise.all([otherTab.listGames(), store.listGames()]);
-    otherTab.close();
+    store = new IndexedDbStore(name, { migrations: [doubleEveryToken] });
 
     expect((await store.loadEvents(id)).map((e) => e.event.type)).toEqual([
       'ScenarioStarted',
       'TokensChanged',
       'TokensChanged',
+    ]);
+  });
+
+  it('leaves the older logs alone in a PR preview, which shares the live app’s database', async () => {
+    const name = `test-${n++}`;
+    const older = new (await storeOfVersion(STATE_VERSION - 1))(name);
+    const id = await older.createGame();
+    await older.appendEvents(id, [started, doomPlaced]);
+    older.close();
+
+    store = new IndexedDbStore(name, { migrations: [renameDoomPlaced], migrateOlderLogs: false });
+
+    expect((await store.loadEvents(id)).map((e) => e.event.type)).toEqual([
+      'ScenarioStarted',
+      'DoomPlaced',
     ]);
   });
 
@@ -861,7 +876,7 @@ describe('IndexedDbStore migrates the logs an older app saved', () => {
     await newer.appendEvents(id, [started, doomPlaced]);
     newer.close();
 
-    store = new IndexedDbStore(name, [renameDoomPlaced]);
+    store = new IndexedDbStore(name, { migrations: [renameDoomPlaced] });
 
     expect((await store.loadEvents(id)).map((e) => e.event.type)).toEqual([
       'ScenarioStarted',

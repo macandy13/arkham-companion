@@ -202,6 +202,14 @@ async function migrateOne(log: string, migration: () => Promise<void>): Promise<
   }
 }
 
+/** How an `IndexedDbStore` treats the logs an older app saved. */
+export interface StoreOptions {
+  /** The migrations to run over them; `LOG_MIGRATIONS` unless a test passes its own. */
+  migrations?: readonly LogMigration[];
+  /** Whether to migrate them as the database opens; true unless the app is a PR preview. */
+  migrateOlderLogs?: boolean;
+}
+
 /** Write a snapshot automatically once this many events lie beyond the last one. */
 const SNAPSHOT_INTERVAL = 50;
 
@@ -232,11 +240,14 @@ export class IndexedDbStore implements GameStore {
 
   /**
    * `migrations` rewrite the logs an older app saved (`LOG_MIGRATIONS`; tests pass their own),
-   * once, when the database opens, before anything reads them.
+   * once, when the database opens, before anything reads them. A PR preview passes
+   * `migrateOlderLogs: false` (`isPreviewBuild`): it shares the live app's database, and its
+   * migrations would rewrite the live saves into a shape the live app can't read.
    */
-  constructor(dbName = 'arkham-companion', migrations: readonly LogMigration[] = LOG_MIGRATIONS) {
+  constructor(dbName = 'arkham-companion', options: StoreOptions = {}) {
+    const { migrations = LOG_MIGRATIONS, migrateOlderLogs: migrate = true } = options;
     this.db = new ArkhamDb(dbName);
-    this.db.on('ready', (vipDb) => migrateOlderLogs(vipDb, migrations), false);
+    if (migrate) this.db.on('ready', (vipDb) => migrateOlderLogs(vipDb, migrations), false);
     this.games = new EventLogTables(this.db, 'gameId', 'game', this.db.games, this.db.events);
     this.campaigns = new EventLogTables(
       this.db,
