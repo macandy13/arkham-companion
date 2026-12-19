@@ -578,8 +578,8 @@ export interface ReadCodexEntry {
 }
 
 /**
- * The commands the engine defers to the players (`CommandDeferred`): those on player cards, and
- * reading a codex entry in the campaign guide.
+ * The commands the engine defers to the players (`CommandDeferred`): those on player cards, reading
+ * a codex entry in the campaign guide and taking a random basic weakness from the collection.
  */
 export type PlayerCardCommand = AskedByCard &
   (

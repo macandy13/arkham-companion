@@ -28,7 +28,7 @@ Card rulings: [Resolution order](cards/resolution-order.md).
     Test: [`packages/engine/src/enemies.test.ts › healing › heals nothing on an enemy set aside, as an effect does what it can`](../../packages/engine/src/enemies.test.ts#L1158)
 - Readying a ready card (an enemy or an asset) does nothing, so Umôrdhoth's "at the end of each investigator's turn: ready him" is no error while he is ready.
   Test: [`packages/engine/src/enemies.test.ts › exhaust and ready › readies nothing on a ready enemy`](../../packages/engine/src/enemies.test.ts#L1176)
-  Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Umôrdhoth › readies at the end of alice’s turn`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L668)
+  Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Umôrdhoth › readies at the end of alice’s turn`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L669)
   Test: [`packages/engine/src/handle_exhaust.test.ts › ExhaustCard and ReadyCard on a story asset › leaves an exhausted asset exhausted and a ready one ready`](../../packages/engine/src/handle_exhaust.test.ts#L46)
 - Exhausting an exhausted enemy does nothing either ([Exhaust](https://arkhamdb.com/rules#Exhaust_Exhausted)), and the effect's other parts still resolve ([Effects](https://arkhamdb.com/rules#Effects): as much as possible), so "exhaust each enemy at your location" works with some of them exhausted.
   Test: [`packages/engine/src/enemies.test.ts › exhaust and ready › exhausts nothing on an exhausted enemy`](../../packages/engine/src/enemies.test.ts#L1184)

@@ -123,7 +123,7 @@
   Test: [`packages/engine/src/modifiers.test.ts › modifier amounts per investigator and for each point of a quantity › counts alice’s clues for a ghoul engaged with her: -1 willpower for each clue you have`](../../packages/engine/src/modifiers.test.ts#L602)
   - Not modelled yet: "you" on a card outside a threat area (at a location, attached to one, or an asset in a play area), which the rules read as the investigator who controls or interacts with it, names nobody there, so such an "X" counts 0; no card in our scenarios has one.
 - A card in a threat area that says "You get -1 [willpower] and -1 sanity" (Dreams of R'lyeh) changes that investigator's skill and sanity while it is there; defeat counts against the changed sanity ([Damage, horror and defeat](damage-horror-and-defeat.md)).
-  Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Dreams of R'lyeh › gives alice -1 willpower and -1 sanity while in her threat area`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L428)
+  Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Dreams of R'lyeh › gives alice -1 willpower and -1 sanity while in her threat area`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L429)
   Test: [`packages/engine/src/modifiers.test.ts › health and sanity modifiers on an investigator › gives alice sanity $sanity with the treachery $name`](../../packages/engine/src/modifiers.test.ts#L418)
 - "Cannot" is absolute: no ability or effect overrides it ([Cannot](https://arkhamdb.com/rules#Cannot)). Card rulings: [Restrictions](cards/restrictions.md).
 - An engaged enemy is at its investigator's location, so "each enemy at X" includes enemies engaged with investigators at X.
@@ -187,7 +187,7 @@
   Test: [`packages/engine/src/triggers.test.ts › an effect on an investigator the window investigator picks › heals alice without asking when she is the only one there`](../../packages/engine/src/triggers.test.ts#L3562)
 - "You must either A or B" (and "the lead investigator must decide") offers only the options that can change the game state ([Must](https://arkhamdb.com/rules#Must)):
   Test: [`packages/engine/src/triggers.test.ts › a choice without the options that cannot be resolved › offers alice with $clues clues only the options that can be resolved`](../../packages/engine/src/triggers.test.ts#L2863)
-  Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Arkham Woods (Quiet Glade) › lets alice pick only the horror when she has no damage`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L269)
+  Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Arkham Woods (Quiet Glade) › lets alice pick only the horror when she has no damage`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L270)
   - with no clues, "spend 1 clue or take 2 damage" leaves only the damage,
   - and with no damage the Quiet Glade's "heal 1 damage or 1 horror" leaves only the horror.
   - With an empty hand, Umôrdhoth's Wrath's "discard a card" can't be chosen, so each point costs 1 damage and 1 horror; the engine doesn't track hands, so the players keep to this at the table.

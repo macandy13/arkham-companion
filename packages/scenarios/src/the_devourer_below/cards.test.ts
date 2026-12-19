@@ -158,6 +158,7 @@ describe('The Devourer Below card abilities', () => {
       expect(advanced.pending).toMatchObject([
         { decider: { investigatorId: alice }, skillTest: { skill: 'willpower', difficulty: 6 } },
       ]);
+      expect(aliceTested.state.pending).toMatchObject([{ decider: { investigatorId: bob } }]);
       expect(aliceTested.events.filter((event) => event.type === 'CommandDeferred')).toEqual([]);
       expect(bobTested.events.filter((event) => event.type === 'CommandDeferred')).toMatchObject([
         { command: { type: 'TakeRandomBasicWeakness', investigatorId: bob, trait: 'Madness' } },
