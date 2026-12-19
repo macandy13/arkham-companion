@@ -16,8 +16,8 @@
 
 /*
  * Upright like a printed card; the text fallback sits in the middle of the hatched art area. The
- * frame is the treachery colour, since treacheries are the only cards opened here so far (their
- * fronts drawn as cards, TreacheryCard, so this shows their backs).
+ * frame keeps one colour for every card type: once the picture has loaded it covers the frame's
+ * inside, so the colour shows only around a card whose picture is missing.
  */
 #board dialog[data-dialog='card-zoom'] > article {
   position: relative;
