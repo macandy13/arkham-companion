@@ -1,4 +1,15 @@
 {
-  "head": "6f9dc40f0547660d615cdff22c123bfd322ccf47",
-  "behaviours": []
+  "head": "232b616805be0d6d8fafeb83431b11acbc2ab4b0",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_map.spec.ts › remind of the Ghoul Priest’s whole text until the end of the round its text names",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_map.spec.ts_remind-of-the-Ghoul-Priest_s-whole-text-until-the-end-of-the-round-its-text-names.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_remind-of-the-Ghoul-Priest_s-whole-text-until-the-end-of-the-round-its-text-names.png"
+      },
+      "phone": {}
+    }
+  ]
 }
