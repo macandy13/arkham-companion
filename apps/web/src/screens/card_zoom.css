@@ -1,8 +1,8 @@
 /*
  * The card zoom (CardZoom): the × in the corner, the card as big as a zoomed card in the printed
  * cards' parchment, the button that turns it over, and the caller's actions under it (an attached
- * card's Discard). It lies in the top layer but inherits from
- * the small card it opens from, so it resets the text.
+ * card's Discard). It lies in the top layer as a child of the board (CardZoom), so the place it
+ * opens from lends it nothing; it sets the text the board would otherwise pass down.
  */
 #board dialog[data-dialog='card-zoom'] {
   position: relative;
@@ -16,8 +16,8 @@
 
 /*
  * Upright like a printed card; the text fallback sits in the middle of the hatched art area. The
- * frame is the treachery colour, since treacheries are the only cards opened here so far (their
- * fronts drawn as cards, TreacheryCard, so this shows their backs).
+ * frame keeps one colour for every card type: once the picture has loaded it covers the frame's
+ * inside, so the colour shows only around a card whose picture is missing.
  */
 #board dialog[data-dialog='card-zoom'] > article {
   position: relative;
@@ -36,6 +36,12 @@
   color: var(--color-card-text);
   overflow: hidden;
   filter: var(--piece-shadow);
+}
+
+/* The agenda and act are landscape cards, both sides: the same card turned, its long side across. */
+#board dialog[data-dialog='card-zoom'] > article:is([data-card='agenda'], [data-card='act']) {
+  width: calc(var(--layout-zoom-card-width) * 7 / 5);
+  aspect-ratio: 7 / 5;
 }
 
 #board dialog[data-dialog='card-zoom'] > article > :is(h2, p) {

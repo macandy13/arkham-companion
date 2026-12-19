@@ -347,6 +347,8 @@ export type EachInvestigatorRef = {
    * sanity 4 or fewer", Screeching Byakhee).
    */
   measuring?: { stat: InvestigatorMeasure } & StatRange;
+  /** Only the one in whose play area the card it names is ("while you control Lita Chantler"). */
+  controlling?: RelativeCard;
 };
 
 /**

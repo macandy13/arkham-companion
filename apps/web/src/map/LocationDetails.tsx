@@ -31,6 +31,7 @@ import { LocationBubble } from './LocationBubble';
 import { LocationTile, type SlipActions } from './LocationTile';
 import { drawingBox, viewBoxOf } from './mapLayout';
 import { usePlay } from '../screens/PlayContext';
+import { CardStats } from '../screens/CardStats';
 
 /**
  * One location in full, opened by a tap on its tile or its details button on a tablet or wider,
@@ -76,16 +77,16 @@ function LocationValues({ location }: { location: LocationView }) {
   const { t } = useTranslation();
   if (!location.revealed) return <p>{t('location.unrevealed')}</p>;
   return (
-    <dl>
-      <div>
-        <dt>{t('location.shroud')}</dt>
-        <dd>{location.shroud}</dd>
-      </div>
-      <div>
-        <dt>{t('location.cluesLeft')}</dt>
-        <dd>{t('location.cluesOf', { left: location.clues, value: location.clueValue })}</dd>
-      </div>
-    </dl>
+    <CardStats
+      stats={[
+        { symbol: 'shroud', label: t('location.shroud'), value: location.shroud },
+        {
+          symbol: 'clues',
+          label: t('location.cluesLeft'),
+          value: t('location.cluesOf', { left: location.clues, value: location.clueValue }),
+        },
+      ]}
+    />
   );
 }
 

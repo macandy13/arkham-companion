@@ -107,6 +107,16 @@ export interface CardStage {
 }
 
 /**
+ * What an enemy's attack makes the attacked investigator discard at random (`atRandom` cards),
+ * and the damage and horror it adds to the attack on one who cannot (`CardStats.attackDiscard`).
+ */
+export interface AttackDiscard {
+  atRandom: number;
+  damage: number;
+  horror: number;
+}
+
+/**
  * The static card data the rules read (doom threshold, clues, shroud, enemy
  * stats). The engine declares its own type instead of using carddata's
  * `CardDef`, so it never depends on `carddata` (and its zod schemas) at
@@ -155,6 +165,12 @@ export interface CardStats {
   damage?: number;
   /** Horror an enemy deals when it attacks. */
   horror?: number;
+  /**
+   * Only on enemies: "Forced – When it attacks you: discard N cards at random from your hand. If
+   * you cannot, it gets +X damage and +Y horror for this attack" (Yithian Observer). The attack
+   * question offers both ways (`attackDecision`), as the app doesn't track hands.
+   */
+  attackDiscard?: AttackDiscard;
   victory?: number;
   /** A unique card (✷ before its name): only one copy can be in play; counted by objectives such as "6 unique [[Cultist]] enemies". */
   unique?: true;

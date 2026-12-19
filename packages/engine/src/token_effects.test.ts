@@ -1,0 +1,170 @@
+import { describe, expect, it } from 'vitest';
+import {
+  atLocation,
+  blankEnemy,
+  blankLocation,
+  blankTreachery,
+  direct,
+  eachEnemy,
+  instanceId,
+  investigatorId,
+  newGame,
+  takeDamage,
+  takeHorror,
+  thereAre,
+  threatAreaOf,
+  trait,
+  yourLocation,
+  type ChaosToken,
+  type ScenarioReference,
+  type SkillTestOutcome,
+} from './index';
+import {
+  afterAnsweredTest,
+  answer,
+  runFrom,
+  stateAfter,
+  takeWounds,
+  tokensOf,
+} from '../test/utils';
+
+const study = instanceId('study');
+const hall = instanceId('hall');
+const ghoul = instanceId('ghoul');
+const dread = instanceId('dread');
+const omen = instanceId('omen');
+const alice = investigatorId('alice');
+
+/**
+ * A reference card whose cultist makes the tester take 1 horror if they fail, and whose tablet
+ * deals them 1 damage if there is a Ghoul enemy at their location, both on Easy/Standard.
+ */
+const reference: ScenarioReference = {
+  easyStandard: {
+    cultist: {
+      modifier: -1,
+      effectKey: 'cultist',
+      effects: [{ timing: 'failed', effects: [takeHorror(1)] }],
+    },
+    tablet: {
+      modifier: -2,
+      effectKey: 'tablet',
+      effects: [
+        {
+          timing: 'revealed',
+          condition: thereAre(eachEnemy({ trait: trait('Ghoul'), at: yourLocation() }), { min: 1 }),
+          effects: [takeDamage(1)],
+        },
+      ],
+    },
+  },
+  hardExpert: {},
+};
+
+/**
+ * Alice in the study on Standard, testing her willpower against the treachery in her threat
+ * area, with a Ghoul in the hall next door.
+ */
+const aliceTested = newGame()
+  .withDifficulty('standard')
+  .withReferenceCard(reference)
+  .withLocation(study, blankLocation('study'), { revealed: true })
+  .withLocation(hall, blankLocation('hall'), { revealed: true })
+  .withConnection(study, hall)
+  .withInvestigator(alice, {
+    locationId: study,
+    health: 5,
+    sanity: 5,
+  })
+  .withCard(dread, blankTreachery('dread'), threatAreaOf(alice));
+const ghoulCard = blankEnemy('ghoul', { traits: [trait('Ghoul')] });
+
+/** Alice's damage and horror once she answers her test of `dread` with `outcome`, the app having drawn `revealed`. */
+function woundsAfter(
+  table: typeof aliceTested,
+  outcome: SkillTestOutcome,
+  revealed: readonly ChaosToken[],
+) {
+  const after = afterAnsweredTest(table, { investigator: alice, card: dread, outcome, revealed });
+  const { damage, horror } = tokensOf(after, alice);
+  return { damage, horror };
+}
+
+describe('symbol token effects in a skill test', () => {
+  it.each([
+    { outcome: 'fail' as const, horror: 1 },
+    { outcome: 'pass' as const, horror: 0 },
+  ])(
+    'makes alice take $horror horror for the cultist token when she answers $outcome',
+    ({ outcome, horror }) => {
+      expect(woundsAfter(aliceTested, outcome, ['cultist'])).toEqual({ damage: 0, horror });
+    },
+  );
+
+  it.each([
+    { where: 'at her location', at: study, damage: 1 },
+    { where: 'in the next room', at: hall, damage: 0 },
+  ])(
+    'deals alice $damage damage for the tablet token with a Ghoul $where, though she passes',
+    ({ at, damage }) => {
+      const table = aliceTested.withCard(ghoul, ghoulCard, atLocation(at));
+
+      expect(woundsAfter(table, 'pass', ['tablet'])).toEqual({ damage, horror: 0 });
+    },
+  );
+
+  it('resolves the effect of each symbol token revealed: the tablet and the cultist on a fail', () => {
+    const table = aliceTested.withCard(ghoul, ghoulCard, atLocation(study));
+
+    expect(woundsAfter(table, 'fail', ['tablet', '-1', 'cultist'])).toEqual({
+      damage: 1,
+      horror: 1,
+    });
+  });
+
+  it('deals the tablet’s damage before the reaction to the fail, and the cultist’s horror after it', () => {
+    /** "After you fail this test: take 2 damage." */
+    const omenCard = blankTreachery('omen', {
+      abilities: [{ window: { on: 'tested', outcome: 'fail' }, effects: [direct(takeDamage(2))] }],
+    });
+    const { context, state } = aliceTested
+      .withCard(ghoul, ghoulCard, atLocation(study))
+      .withCard(omen, omenCard, threatAreaOf(alice))
+      .start();
+    const asked = stateAfter(context, state, {
+      type: 'TestSkill',
+      investigatorId: alice,
+      cardId: omen,
+      test: { skill: 'willpower', difficulty: 3 },
+      onPass: [],
+      onFail: [],
+    });
+
+    let { state: after, events } = runFrom(context, asked, [
+      { ...answer(`test:${omen}`, 'fail'), revealed: ['tablet', 'cultist'] },
+    ]);
+    while (after.pending.some(({ id }) => id === `wounds:${omen}:${alice}`)) {
+      const taken = runFrom(context, after, [takeWounds(omen, alice)]);
+      after = taken.state;
+      events = [...events, ...taken.events];
+    }
+
+    const wounds = events.flatMap((event) =>
+      event.type === 'TokensChanged' && 'investigatorId' in event
+        ? [`${event.token} +${event.delta}`]
+        : [],
+    );
+    expect(wounds).toEqual(['damage +1', 'damage +2', 'horror +1']);
+  });
+
+  it('does nothing for a test answered without the tokens drawn in the app', () => {
+    expect(woundsAfter(aliceTested, 'fail', [])).toEqual({ damage: 0, horror: 0 });
+  });
+
+  it('uses the side of the reference card for the difficulty: none on Hard here', () => {
+    expect(woundsAfter(aliceTested.withDifficulty('hard'), 'fail', ['cultist'])).toEqual({
+      damage: 0,
+      horror: 0,
+    });
+  });
+});
