@@ -149,6 +149,8 @@ function act({
 export interface LocationOptions {
   code: string;
   name: string;
+  /** The name its unrevealed side prints, where that differs from `name` ("Hole in the Wall"). */
+  unrevealedName?: string;
   set: EncounterSetCode;
   /** The file type of its pictures on ArkhamDB; PNG by default. */
   pictures?: PictureFormat;
@@ -182,6 +184,7 @@ export interface LocationOptions {
 function location({
   code,
   name,
+  unrevealedName,
   set,
   shroud,
   cluesPerInvestigator,
@@ -201,6 +204,7 @@ function location({
 }: LocationOptions): CardStats {
   return {
     ...scenarioCard(code, name, set, pictures),
+    ...(unrevealedName === undefined ? {} : { unrevealedName }),
     typeCode: 'location',
     traits: traitsOf(traits),
     shroud,

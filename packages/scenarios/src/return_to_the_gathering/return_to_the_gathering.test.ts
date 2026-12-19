@@ -180,7 +180,7 @@ describe('Return to the Gathering act 1, Mysterious Gateway', () => {
 
     table.spendCluesToAdvanceAct();
 
-    expect(table.board.locationsOn(house)).toContain('Hallway');
+    expect(table.board.locationsOn(house)).toContain('Hole in the Wall');
     expect(table.board.decisions).toMatchObject([
       { kind: 'chooseInvestigator', options: ['tank', 'seeker'] },
     ]);
@@ -238,17 +238,20 @@ describe('Return to the Gathering act 1, Mysterious Gateway', () => {
 
 describe('Return to the Gathering house', () => {
   it.each([
-    { room: 'Attic', puts: 'Field of Graves' },
-    { room: 'Cellar', puts: 'Ghoul Pits' },
-  ])('puts the $puts into play as tank enters the Return to $room', ({ room, puts }) => {
-    // Seed 1 sets aside the Return to Attic and Cellar.
-    const table = throughTheGateway(1);
+    { room: 'Attic', puts: 'Field of Graves', unrevealed: 'Far Above Your House' },
+    { room: 'Cellar', puts: 'Ghoul Pits', unrevealed: 'Deep Below Your House' },
+  ])(
+    'puts the $puts, still "$unrevealed", into play as tank enters the Return to $room',
+    ({ room, unrevealed }) => {
+      // Seed 1 sets aside the Return to Attic and Cellar.
+      const table = throughTheGateway(1);
 
-    table.moveTo(tank, byName(room));
+      table.moveTo(tank, byName(room));
 
-    expect(table.board.locationsOn(house)).toContain(puts);
-    expect(checkInvariants(table.state)).toEqual([]);
-  });
+      expect(table.board.locationsOn(house)).toContain(unrevealed);
+      expect(checkInvariants(table.state)).toEqual([]);
+    },
+  );
 
   it('keeps the Field of Graves set aside when the Core Set Attic was chosen', () => {
     // Seed 3 sets aside the Core Set Attic and Cellar.

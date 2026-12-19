@@ -30,6 +30,8 @@ import { MIDNIGHT_MASKS_CODES, theMidnightMasksCardDefs } from './the_midnight_m
 /** The printed values both sources have, in one shape so a mismatch shows as a plain diff. */
 interface PrintedStats {
   name: string;
+  /** A location's unrevealed side's name, where it differs ("Hole in the Wall"). */
+  unrevealedName?: string;
   typeCode: string;
   traits: string[];
   encounterCode?: string;
@@ -87,6 +89,7 @@ function printedValue({ fixed, perInvestigator }: ScaledValue): string {
 function enteredStats(stats: CardStats): PrintedStats {
   return {
     name: stats.name,
+    unrevealedName: stats.unrevealedName,
     typeCode: stats.typeCode,
     traits: [...stats.traits].sort(),
     encounterCode: stats.encounterCode,
@@ -119,6 +122,8 @@ function arkhamDbStats(def: CardDef): PrintedStats {
   const enemy = def.typeCode === 'enemy';
   return {
     name: def.name,
+    // An agenda's or act's back has a name of its own, which no hand-entered card keeps.
+    unrevealedName: def.typeCode === 'location' ? def.backName : undefined,
     typeCode: def.typeCode,
     traits: [...def.traits].sort(),
     encounterCode: def.encounterCode,

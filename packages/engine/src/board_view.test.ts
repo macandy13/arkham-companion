@@ -57,6 +57,7 @@ import {
 } from './index';
 import { answer, resolveRevelation, stateAfter } from '../test/utils';
 import { blankUntilTurnEnds } from './player_effects';
+import { cardsNamed } from './lookup';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -528,6 +529,40 @@ describe('locations', () => {
       const { context, state } = parlorRevealed(false);
 
       expect(boardView(context, state).location(parlor)).not.toHaveProperty('printedActions');
+    });
+  });
+
+  describe("the hallway's unrevealed name", () => {
+    const hallway = instanceId('hallway');
+    const hallwayCard = blankLocation('Hallway', { unrevealedName: 'Hole in the Wall' });
+    /** "Hole in the Wall" on its unrevealed side, a set-aside copy beside it. */
+    const hallwayRevealed = (revealed: boolean) =>
+      newGame()
+        .withLocation(hallway, hallwayCard, {
+          revealed,
+        })
+        .withCard(instanceId('set_aside_hallway'), hallwayCard, { kind: 'setAside' })
+        .withInvestigator(alice, { locationId: hallway })
+        .start();
+
+    it.each([
+      { revealed: false, name: 'Hole in the Wall' },
+      { revealed: true, name: 'Hallway' },
+    ])('is $name while revealed is $revealed', ({ revealed, name }) => {
+      const { context, state } = hallwayRevealed(revealed);
+
+      expect(boardView(context, state).location(hallway).name).toBe(name);
+    });
+
+    it('names the unrevealed one in play by its unrevealed side, the set-aside one by its printed name', () => {
+      const { context, state } = hallwayRevealed(false);
+
+      expect(cardsNamed(context, state, 'Hole in the Wall').map((card) => card.id)).toEqual([
+        hallway,
+      ]);
+      expect(cardsNamed(context, state, 'Hallway').map((card) => card.id)).toEqual([
+        instanceId('set_aside_hallway'),
+      ]);
     });
   });
 

@@ -42,7 +42,7 @@
     Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › JoinCampaign (Roland left with 3 XP, Agnes was killed and her player left) › seats a newcomer last, without trauma or XP`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L372)
   - The rules don't cover one player swapping a living investigator for another.
 - At the end of a scenario, revealed locations in play with Victory X and no clues go to the victory display.
-  Test: [`packages/engine/src/board_view.test.ts › victoryPoints › counts the victory display and the cleared locations that print victory`](../../packages/engine/src/board_view.test.ts#L1351)
+  Test: [`packages/engine/src/board_view.test.ts › victoryPoints › counts the victory display and the cleared locations that print victory`](../../packages/engine/src/board_view.test.ts#L1386)
   - Experience equals the victory points in the display plus or minus the resolution's adjustments, and unspent experience carries over.
     Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › awards each investigator the victory points plus the bonus`](../../packages/engine/src/campaign/resolution.test.ts#L255)
     Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › AwardXp and SpendXp › spending raises spent XP and keeps the earned total`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L28)
