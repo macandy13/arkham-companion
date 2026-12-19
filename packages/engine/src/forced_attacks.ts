@@ -123,19 +123,13 @@ function attackOptions(
       amounts: amounts(damage, horror),
     },
     {
-      id: ATTACK_HAND_EMPTY_OPTION,
+      id: 'attackHandEmpty',
       label: 'decision.attackHandEmpty',
       commands: [deal],
       amounts: amounts(damage + discard.damage, horror + discard.horror),
     },
   ];
 }
-
-/**
- * The id of the attack option an investigator takes who cannot discard the cards an enemy's
- * attack makes them discard (`CardStats.attackDiscard`), with the enemy's bonus.
- */
-export const ATTACK_HAND_EMPTY_OPTION = 'attackHandEmpty';
 
 /**
  * The id of the `attackDecision` of `kind` about the enemy and the investigator. An enemy phase

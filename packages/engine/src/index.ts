@@ -113,11 +113,7 @@ export * from './investigators';
 export * from './tokens';
 export { enemyAttackList, type EnemyAttack } from './enemies';
 export { describeDecision, optionName, optionNamed } from './describe_decision';
-export {
-  ATTACK_HAND_EMPTY_OPTION,
-  ATTACK_SKIP_OPTION,
-  isEnemyAttackDecision,
-} from './forced_attacks';
+export { ATTACK_SKIP_OPTION, isEnemyAttackDecision } from './forced_attacks';
 export { confirmOptions, skillTestDecision, type SkillTestOutcomes } from './decisions';
 export {
   continueDraw,

@@ -13,7 +13,7 @@ import {
   type Decision,
   type GameState,
 } from './index';
-import { attackDecision } from './forced_attacks';
+import { attackDecision, type AttackKind } from './forced_attacks';
 import { answer, investigatorOf, runFrom, stateAfter } from '../test/utils';
 import { heldTokens } from './tokens';
 
@@ -291,6 +291,32 @@ describe('an enemy whose attack makes you discard at random, or hits harder if y
     ]);
 
     expect(wounds(after, alice)).toEqual({ damage: 2, horror: 2 });
+    expect(events).not.toContainEqual(expect.objectContaining({ type: 'CommandDeferred' }));
+  });
+
+  it.each<{ kind: AttackKind }>([
+    { kind: 'enemyPhase' },
+    { kind: 'attackOfOpportunity' },
+    { kind: 'retaliate' },
+    { kind: 'alert' },
+    { kind: 'cardAttack' },
+  ])(
+    'offers the attack with 2 damage and 2 horror for an empty hand on every kind of attack: $kind',
+    ({ kind }) => {
+      const { options } = attackDecision(context, state, kind, enemy, alice);
+
+      expect(options.find(({ id }) => id === 'attackHandEmpty')?.amounts).toEqual({
+        damage: { default: 2, min: 0 },
+        horror: { default: 2, min: 0 },
+      });
+    },
+  );
+
+  it('deals nothing and asks no discard when the attack is cancelled (Dodge)', () => {
+    const before = stateAfter(context, state, cardAttack);
+    const { state: after, events } = runFrom(context, before, [answer(attackId, 'skip')]);
+
+    expect(wounds(after, alice)).toEqual({ damage: 0, horror: 0 });
     expect(events).not.toContainEqual(expect.objectContaining({ type: 'CommandDeferred' }));
   });
 });
