@@ -114,12 +114,13 @@ export interface RevealsAnother {
 
 /**
  * One sentence of a symbol token's effect: `effects` resolve, with the tester as "you" and their
- * location as "your location", when the token is revealed or only if the test fails (`timing`),
+ * location as "your location", when the token is revealed, only if the test fails, or only if it
+ * fails and then after the test ends ("If you fail, after this skill test, search …") (`timing`),
  * and only while `condition` holds as the test is answered ("if there is a [[Ghoul]] enemy at
  * your location").
  */
 export interface TokenEffect {
-  readonly timing: 'revealed' | 'failed';
+  readonly timing: 'revealed' | 'failed' | 'afterFailedTest';
   readonly condition?: AbilityCondition;
   readonly effects: readonly AbilityEffect[];
 }
