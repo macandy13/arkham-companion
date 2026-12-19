@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+import { migrateLog, type LogMigration, type LoggedEventJson } from './log_migrations';
+
+const entry = (event: LoggedEventJson) => ({ timestamp: 1, commandId: 'move_1', event });
+
+const renameMovedToEntered: LogMigration = {
+  to: 3,
+  gameEvent: (event) =>
+    event.type === 'InvestigatorMoved' ? [{ ...event, type: 'InvestigatorEntered' }] : [event],
+};
+const splitRestockIntoTwo: LogMigration = {
+  to: 4,
+  gameEvent: (event) =>
+    event.type === 'Restocked' ? [{ type: 'CardsDrawn' }, { type: 'DeckShuffled' }] : [event],
+};
+const dropRetiredCampaignEvent: LogMigration = {
+  to: 4,
+  campaignEvent: (event) => (event.type === 'RetiredNote' ? [] : [event]),
+};
+const migrations = [renameMovedToEntered, splitRestockIntoTwo, dropRetiredCampaignEvent];
+
+describe('migrateLog', () => {
+  it.each([
+    {
+      name: 'a version-2 game log goes through every newer migration in order',
+      kind: 'game' as const,
+      version: 2,
+      events: [{ type: 'InvestigatorMoved' }, { type: 'Restocked' }],
+      migrated: [{ type: 'InvestigatorEntered' }, { type: 'CardsDrawn' }, { type: 'DeckShuffled' }],
+    },
+    {
+      name: 'a version-3 game log skips the migration to 3',
+      kind: 'game' as const,
+      version: 3,
+      events: [{ type: 'InvestigatorMoved' }, { type: 'Restocked' }],
+      migrated: [{ type: 'InvestigatorMoved' }, { type: 'CardsDrawn' }, { type: 'DeckShuffled' }],
+    },
+    {
+      name: 'a current game log is left as it is',
+      kind: 'game' as const,
+      version: 4,
+      events: [{ type: 'InvestigatorMoved' }, { type: 'Restocked' }],
+      migrated: [{ type: 'InvestigatorMoved' }, { type: 'Restocked' }],
+    },
+    {
+      name: 'a campaign log only takes the campaign migrations',
+      kind: 'campaign' as const,
+      version: 2,
+      events: [{ type: 'InvestigatorMoved' }, { type: 'RetiredNote' }],
+      migrated: [{ type: 'InvestigatorMoved' }],
+    },
+  ])('$name', ({ kind, version, events, migrated }) => {
+    const log = migrateLog(kind, version, events.map(entry), migrations);
+
+    expect(log.map((e) => e.event)).toEqual(migrated);
+  });
+
+  it('keeps the time, command and cause of an event on every event it is split into', () => {
+    const restock = {
+      timestamp: 5,
+      commandId: 'upkeep',
+      cause: 'rule',
+      event: { type: 'Restocked' },
+    };
+
+    expect(migrateLog('game', 3, [restock], migrations)).toEqual([
+      { timestamp: 5, commandId: 'upkeep', cause: 'rule', event: { type: 'CardsDrawn' } },
+      { timestamp: 5, commandId: 'upkeep', cause: 'rule', event: { type: 'DeckShuffled' } },
+    ]);
+  });
+});
