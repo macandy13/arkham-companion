@@ -337,6 +337,8 @@ export function conditionHolds(
       return state.meta.phase === condition.phase;
     case 'margin':
       return opened?.margin !== undefined && opened.margin >= condition.min;
+    case 'revealedToken':
+      return opened?.revealed?.some((token) => condition.tokens.includes(token)) ?? false;
     case 'turn': {
       const turn = state.meta.turn;
       if (turn === undefined) return false;

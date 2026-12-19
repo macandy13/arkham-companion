@@ -7,6 +7,7 @@ import type { CardFilter } from '../lookup';
 import type {
   AmountRange,
   AnsweredAmount,
+  ChaosToken,
   Decision,
   DecisionOption,
   NamedAmount,
@@ -668,6 +669,13 @@ export type AbilityCondition =
    * (`passMarginMatters`).
    */
   | { kind: 'margin'; min: number }
+  /**
+   * The test that opened the window (`tested`) revealed at least one of `tokens` ("after you
+   * reveal a [skull], [cultist], [tablet] or [auto_fail] symbol", Bathroom). Holds only for
+   * tokens the app drew (`SkillTestResolved.revealed`): tokens drawn from a real bag are left to
+   * the players.
+   */
+  | { kind: 'revealedToken'; tokens: readonly ChaosToken[] }
   /**
    * An investigator's turn is in progress: anyone's ("during any investigator's turn", the act's
    * group clue spend), or with `of` that of the investigator it names ("during your turn").

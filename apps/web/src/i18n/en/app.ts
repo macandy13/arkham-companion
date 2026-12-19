@@ -1494,6 +1494,8 @@ export const appTexts = {
     importInvalid: 'This file is not a valid Arkham Companion game export.',
     importNewerVersion:
       'This game was exported by a newer version of the app. Update the app and try again.',
+    importOlderVersion:
+      'This game was exported by an older version of the app, which this version can no longer read.',
     deleteTitle: 'Delete "{{title}}"?',
     deleteWarning: 'The game and its history are removed from this device. This cannot be undone.',
   },

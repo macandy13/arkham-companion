@@ -163,6 +163,7 @@ function skillTestResolved(
     ...(skillTest.action === undefined ? {} : { action: skillTest.action }),
     outcome: answerOutcome(command),
     ...(margin === undefined ? {} : { margin }),
+    ...(command.revealed === undefined ? {} : { revealed: command.revealed }),
   };
 }
 
