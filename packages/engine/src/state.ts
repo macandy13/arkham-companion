@@ -19,6 +19,7 @@ import type {
   PlayCard,
   UseCardAction,
   DeckNumber,
+  ResolveEffect,
 } from './commands';
 import {
   scenarioId,
@@ -743,6 +744,16 @@ type QueuedStepKind =
     }
   /** The drawn card is placed once its revelation has resolved (`placeDrawnCard`). */
   | { kind: 'placeDrawnCard'; drawn: EncounterCardDrawn; origin?: CommandType }
+  /**
+   * The "Then" effects of `DrawEncounterCards` once its last card has resolved: resolved as
+   * `ability` steps while `investigatorId`, the drawer, is still in the scenario, else dropped.
+   */
+  | {
+      kind: 'thenAfterDraw';
+      investigatorId: InvestigatorId;
+      then: readonly ResolveEffect[];
+      origin?: CommandType;
+    }
   /** The surge draw, once the surging card has been placed (`resolveSurge`). */
   | { kind: 'surge'; draw: DrawCard; origin?: CommandType }
   /**

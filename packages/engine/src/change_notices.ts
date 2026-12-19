@@ -129,6 +129,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'DeckShuffled':
     case 'WeaknessDrawn':
     case 'EncounterCardDrawn':
+    case 'EnemySpawnBlocked':
     case 'RevelationResolved':
     case 'SurgeGained':
       return 'encounter';

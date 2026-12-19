@@ -214,7 +214,8 @@ export function locationsMatching(
 }
 
 /**
- * The location cards printed with `name` (see `cardsNamed`); with `inPlay` only
+ * The location cards with `name` (see `cardsNamed`: an unrevealed one in play by its unrevealed
+ * side's name); with `inPlay` only
  * those on a map. Without it a location that is set aside or out of the game
  * counts too, which lets a spawn tell "no such location" from "not in play".
  */

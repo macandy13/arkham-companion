@@ -11,7 +11,7 @@
   - A defeat by a card ability gives trauma only if the ability says so.
   - If both happen at once, the player picks which.
   - A card ability that says an investigator "is killed" (Umôrdhoth's Hunger) defeats them now; the resolution then marks them killed, with no defeat trauma.
-    Test: [`packages/engine/src/triggers.test.ts › a card effect that kills investigators › defeats alice and bob, each defeat marked as a kill`](../../packages/engine/src/triggers.test.ts#L2361)
+    Test: [`packages/engine/src/triggers.test.ts › a card effect that kills investigators › defeats alice and bob, each defeat marked as a kill`](../../packages/engine/src/triggers.test.ts#L2368)
     Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › marks alice killed, with no trauma, after a card effect killed her`](../../packages/engine/src/campaign/resolution.test.ts#L582)
     - Umôrdhoth's Hunger kills each investigator whose hand is empty after its random discard; the game doesn't track hands, so it asks each investigator in turn whether theirs is empty.
       Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Umôrdhoth's Hunger › kills alice, whose hand is empty after her random discard, and leaves bob, who has cards left`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L182)
@@ -42,7 +42,7 @@
     Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › JoinCampaign (Roland left with 3 XP, Agnes was killed and her player left) › seats a newcomer last, without trauma or XP`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L372)
   - The rules don't cover one player swapping a living investigator for another.
 - At the end of a scenario, revealed locations in play with Victory X and no clues go to the victory display.
-  Test: [`packages/engine/src/board_view.test.ts › victoryPoints › counts the victory display and the cleared locations that print victory`](../../packages/engine/src/board_view.test.ts#L1351)
+  Test: [`packages/engine/src/board_view.test.ts › victoryPoints › counts the victory display and the cleared locations that print victory`](../../packages/engine/src/board_view.test.ts#L1373)
   - Experience equals the victory points in the display plus or minus the resolution's adjustments, and unspent experience carries over.
     Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › awards each investigator the victory points plus the bonus`](../../packages/engine/src/campaign/resolution.test.ts#L255)
     Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › AwardXp and SpendXp › spending raises spent XP and keeps the earned total`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L28)

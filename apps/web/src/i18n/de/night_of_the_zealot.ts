@@ -74,6 +74,32 @@ export const nightOfTheZealotTexts = {
         pastMidnight: 'Jeder Spieler legt 2 zufällige Karten aus seiner Starthand ab.',
       },
     },
+    returnToTheGathering: {
+      zealotsSeal: {
+        prompt: '{{card}}: Wie viele Karten hast du auf der Hand?',
+        few: '3 oder weniger: Nimm 1 Schaden und 1 Horror',
+        many: '4 oder mehr: Probe auf Willenskraft (2)',
+      },
+      chillFromBelow: {
+        prompt: '{{card}}: Für diesen Punkt musst du 1 zufällige Karte aus deiner Hand ablegen',
+        discard: '1 zufällige Karte ablegen',
+        handEmpty: 'Meine Hand ist leer: Nimm 1 Schaden',
+      },
+    },
+    returnToTheMidnightMasks: {
+      discipleOfTheDevourer: {
+        prompt: '{{card}}: Du musst entweder',
+        doom: '1 Verderben auf ihn legen',
+        clue: '1 deiner Hinweise an seinen Ort legen',
+      },
+      rivertown: {
+        prompt: '{{card}}: Wie viele Willenskraft-Symbole hat die abgelegte Karte?',
+        icons1: '1 Symbol',
+        icons2: '2 Symbole',
+        icons3: '3 Symbole',
+        icons4: '4 Symbole',
+      },
+    },
     returnToTheDevourerBelow: {
       umordhothsHunger: {
         prompt: '{{card}}: Ist deine Hand nach dem zufälligen Ablegen leer?',
