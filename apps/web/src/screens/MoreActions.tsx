@@ -42,16 +42,17 @@ export function MoreActions({
         <PaperBubble anchor={anchor} title={title} kind="tray" side="below" onClose={close}>
           {/* A press on a pill that does something closes the tray; one that opens a menu or a dialog
               doesn't, as closing would unmount what it opened (Remind's dialog lives in its pill), and
-              neither do that dialog's own buttons, whose form would leave the page before it is sent. */}
+              neither do the buttons of a dialog opened on the tray, whose form would leave the page before it is sent. */}
           <div>
             <section
               onClick={(event: MouseEvent<HTMLElement>) => {
                 const pressed = (event.target as Element).closest('button');
+                const inDialog = pressed?.closest('dialog');
                 if (
                   pressed &&
                   !pressed.hasAttribute('aria-expanded') &&
                   !pressed.hasAttribute('aria-haspopup') &&
-                  !pressed.closest('dialog')
+                  !(inDialog && event.currentTarget.contains(inDialog))
                 )
                   close();
               }}

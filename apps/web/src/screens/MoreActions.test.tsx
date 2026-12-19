@@ -14,26 +14,31 @@ describe('MoreActions', () => {
   });
   afterEach(cleanup);
 
-  /** A More pill holding Defeat and a Move to… pill whose ⋮ offers the victory display. */
+  /**
+   * A More pill holding Defeat and a Move to… pill whose ⋮ offers the victory display, in an open
+   * dialog as on a card's details, which the tray is drawn into.
+   */
   const renderGhoulTray = () => {
     const done = vi.fn<(what: string) => void>();
     render(
-      <MoreActions title="More ways to adjust ghoul" disabled={false}>
-        <ActionButton
-          icon="defeat"
-          caption="Defeat"
-          name="Defeat"
-          disabled={false}
-          onClick={() => done('defeat')}
-        />
-        <SplitAction
-          icon="discard"
-          caption="Discard"
-          waysName="Move ghoul to…"
-          ways={[{ key: 'victory', name: 'Victory display', onPick: () => done('victory') }]}
-          disabled={false}
-        />
-      </MoreActions>,
+      <dialog open aria-label="ghoul">
+        <MoreActions title="More ways to adjust ghoul" disabled={false}>
+          <ActionButton
+            icon="defeat"
+            caption="Defeat"
+            name="Defeat"
+            disabled={false}
+            onClick={() => done('defeat')}
+          />
+          <SplitAction
+            icon="discard"
+            caption="Discard"
+            waysName="Move ghoul to…"
+            ways={[{ key: 'victory', name: 'Victory display', onPick: () => done('victory') }]}
+            disabled={false}
+          />
+        </MoreActions>
+      </dialog>,
     );
     return done;
   };
