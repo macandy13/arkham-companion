@@ -400,6 +400,17 @@ test('the decision dialog asking for the result of an investigation, a token dra
   await expect(decision.getByRole('status')).toBeVisible();
 });
 
+test('the investigation decision lowered to reach the board, its title left in a strip along the bottom', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Investigating', investigationOpenExport('Investigating'));
+  const decision = page.getByRole('dialog', { name: 'Investigate Hallway' });
+
+  await decision.getByRole('button', { name: 'Lower to reach the board' }).click();
+
+  await expect(decision.getByRole('button', { name: 'Draw a token' })).toBeHidden();
+});
+
 test("the Ghoul Priest's details opened from its card on Roland Banks' turn, both Frozen in Fear raising the fight to 3 actions", async ({
   page,
 }) => {
