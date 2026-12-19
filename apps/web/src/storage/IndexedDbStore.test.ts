@@ -716,7 +716,13 @@ describe('IndexedDbStore migrates the logs an older app saved', () => {
     store = new IndexedDbStore(name, [renameDoomPlaced]);
     const loaded = await store.loadGame(id);
 
-    expect(loaded?.state).toEqual(replay([started, tokens(2)]));
+    const doomTokens: Event = {
+      type: 'TokensChanged',
+      cardId: instanceId('c1'),
+      token: 'doom',
+      delta: 2,
+    };
+    expect(loaded?.state).toEqual(replay([started, doomTokens]));
     expect((await store.loadEvents(id)).map((e) => e.event.type)).toEqual([
       'ScenarioStarted',
       'TokensChanged',
@@ -797,6 +803,55 @@ describe('IndexedDbStore migrates the logs an older app saved', () => {
       delta: 3,
     };
     expect((await store.loadCampaign(id))?.log).toEqual(campaign.replayEvents([begun, xpChanged]));
+  });
+
+  it('opens the other saves, leaving out with a warning a log whose migration fails', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const name = `test-${n++}`;
+    const older = new (await storeOfVersion(STATE_VERSION - 1))(name);
+    const broken = await older.createGame({ title: 'Broken' });
+    await older.appendEvents(broken, [started, doomPlaced]);
+    const plain = await older.createGame({ title: 'Plain' });
+    await older.appendEvents(plain, [started, tokens(1)]);
+    older.close();
+    const failsOnDoomPlaced: LogMigration = {
+      to: STATE_VERSION,
+      gameEvent: (e) => {
+        if (e.type === 'DoomPlaced') throw new Error('no amount');
+        return [e];
+      },
+    };
+
+    store = new IndexedDbStore(name, [failsOnDoomPlaced]);
+
+    expect((await store.listGames()).map((g) => g.title)).toEqual(['Plain']);
+    expect(warn).toHaveBeenCalledWith(
+      `Could not migrate the saved game ${broken} to this app's version`,
+      expect.any(Error),
+    );
+  });
+
+  it('migrates a log once when two tabs open the database together', async () => {
+    const name = `test-${n++}`;
+    const older = new (await storeOfVersion(STATE_VERSION - 1))(name);
+    const id = await older.createGame();
+    await older.appendEvents(id, [started, tokens(1)]);
+    older.close();
+    const doubleEveryToken: LogMigration = {
+      to: STATE_VERSION,
+      gameEvent: (e) => (e.type === 'TokensChanged' ? [e, e] : [e]),
+    };
+    const otherTab = new IndexedDbStore(name, [doubleEveryToken]);
+    store = new IndexedDbStore(name, [doubleEveryToken]);
+
+    await Promise.all([otherTab.listGames(), store.listGames()]);
+    otherTab.close();
+
+    expect((await store.loadEvents(id)).map((e) => e.event.type)).toEqual([
+      'ScenarioStarted',
+      'TokensChanged',
+      'TokensChanged',
+    ]);
   });
 
   it('leaves alone the log of a newer app, which a PR preview on the same origin may save', async () => {

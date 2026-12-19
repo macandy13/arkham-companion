@@ -174,15 +174,31 @@ async function migrateOlderLogs(vipDb: Dexie, migrations: readonly LogMigration[
     CampaignChangeCause
   >(vipDb, 'campaignId', 'campaign', vipDb.table('campaigns'), vipDb.table('campaignEvents'));
   const older = (row: { logVersion?: number }) => logVersionOf(row) < STATE_VERSION;
-  for (const row of (await games.rows.toArray()).filter(older)) {
-    await vipDb.transaction('rw', games.rows, games.events, () =>
-      games.migrate(row, 'game', migrations),
+  for (const { gameId } of (await games.rows.toArray()).filter(older)) {
+    await migrateOne(`game ${gameId}`, () =>
+      vipDb.transaction('rw', games.rows, games.events, () =>
+        games.migrate(gameId, 'game', migrations),
+      ),
     );
   }
-  for (const row of (await campaigns.rows.toArray()).filter(older)) {
-    await vipDb.transaction('rw', campaigns.rows, campaigns.events, () =>
-      campaigns.migrate(row, 'campaign', migrations),
+  for (const { campaignId } of (await campaigns.rows.toArray()).filter(older)) {
+    await migrateOne(`campaign ${campaignId}`, () =>
+      vipDb.transaction('rw', campaigns.rows, campaigns.events, () =>
+        campaigns.migrate(campaignId, 'campaign', migrations),
+      ),
     );
+  }
+}
+
+/**
+ * Runs one log's migration. A failure only warns: the log keeps its older version, so the lists
+ * leave it out as unreadable, and the database still opens for every other save.
+ */
+async function migrateOne(log: string, migration: () => Promise<void>): Promise<void> {
+  try {
+    await migration();
+  } catch (error) {
+    console.warn(`Could not migrate the saved ${log} to this app's version`, error);
   }
 }
 

@@ -154,12 +154,14 @@ export class EventLogTables<
   }
 
   /**
-   * Rewrites `row`'s log, written at an older `STATE_VERSION`, as this version writes it
-   * (`migrateLog` with `migrations`): its events renumbered from 1 when a migration dropped or
-   * split one, and the row marked with this version. Runs inside the caller's transaction.
+   * Rewrites the log of `id`, when it was written at an older `STATE_VERSION`, as this version
+   * writes it (`migrateLog` with `migrations`): its events renumbered from 1 when a migration
+   * dropped or split one, and the row marked with this version. Reads the row itself, so a log
+   * another tab migrated meanwhile is left alone. Runs inside the caller's transaction.
    */
-  async migrate(row: Row, kind: LogKind, migrations: readonly LogMigration[]): Promise<void> {
-    const id = row[this.idField];
+  async migrate(id: Id, kind: LogKind, migrations: readonly LogMigration[]): Promise<void> {
+    const row = await this.existing(id);
+    if (logVersionOf(row) >= STATE_VERSION) return;
     const events = await this.eventsOf(id);
     // Stored events are of a newer type than the JSON a migration rewrites; replay checks them.
     const migrated = migrateLog(
