@@ -25,7 +25,7 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
 5. Modified skill = base skill plus icons, the token's modifier and active effects.
    Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: base values, the players' modifier and tokens › starts from the investigator skill and the printed difficulty`](../../packages/engine/src/skill_modifiers.test.ts#L100)
 6. Success if the skill is at or above the difficulty.
-   Test: [`packages/engine/src/board_view.test.ts › a skill test outside any decision › takes alice's willpower 3 against 3 with $input to $skill, a $outcome by $margin`](../../packages/engine/src/board_view.test.ts#L339)
+   Test: [`packages/engine/src/board_view.test.ts › a skill test outside any decision › takes alice's willpower 3 against 3 with $input to $skill, a $outcome by $margin`](../../packages/engine/src/board_view.test.ts#L338)
    - Auto-fail sets the skill to 0, and auto-success sets the difficulty to 0.
      Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: base values, the players' modifier and tokens › makes the skill 0 and the test a fail on auto-fail, as a step of the trace`](../../packages/engine/src/skill_modifiers.test.ts#L177)
    - Reactions and forced effects on "succeeded/failed" trigger here.
