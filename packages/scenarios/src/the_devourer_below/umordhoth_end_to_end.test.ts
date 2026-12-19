@@ -14,8 +14,7 @@
  *
  * What the engine leaves to the players is done by hand, as at the table:
  * agenda 1's reverse side (shuffle the discard into the deck, the first
- * Monster spawns at the Main Path with 1 doom), agenda 2's reverse side (each
- * investigator's willpower test; both pass), Ancient Evils' doom, the cards
+ * Monster spawns at the Main Path with 1 doom), Ancient Evils' doom, the cards
  * Umôrdhoth's Wrath discards (each drawer fails by 2 and discards 2) and Dissonant Voices. The
  * engine counts off each action, Frozen in Fear's extra one too.
  */
@@ -36,7 +35,6 @@ import {
   type InstanceId,
   type InvestigatorId,
   type ScenarioContext,
-  placeDoomOn,
 } from '@arkham/engine';
 import {
   DEVOURER_BELOW_CODES as codes,
@@ -62,7 +60,6 @@ const seats = [
   { id: roland, code: rolandBanks.code },
   { id: daisy, code: daisyWalker.code },
 ];
-const mainPath = instanceId(`${codes.mainPath}#1`);
 const ritualSite = instanceId(`${codes.ritualSite}#1`);
 const vengeanceAwaits = instanceId(`${codes.vengeanceAwaits}#1`);
 const umordhoth = 'Umôrdhoth';
@@ -184,18 +181,15 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 7', () => {
     table.nextPhase();
     table.nextPhase();
 
-    // Round 4 – the Wizard's doom fills agenda 1. Its reverse side is done by
-    // hand: the discard goes back into the encounter deck, and the first
-    // Monster from its top, a Goat Spawn, spawns at the Main Path with 1 doom.
+    // Round 4 – the Wizard's doom fills agenda 1. Its reverse side shuffles
+    // the discard back into the encounter deck, and the first Monster from its
+    // top, a Goat Spawn, spawns at the Main Path, where Roland takes it on, with
+    // 1 doom.
     expect(table.nextPhase()).toMatchObject({ round: 4, phase: 'mythos' });
     table.answer(byName('The Arkham Woods'), 'yes');
+    table.answer(byName('Goat Spawn'), 'Roland Banks');
     expect(table.board.agenda).toMatchObject({ name: 'The Ritual Begins', doom: 0 });
-    table.play({ type: 'ShuffleEncounterDiscard' });
-    table.step(() => {
-      table.play({ type: 'SpawnEnemy', enemyId: secondGoat, at: mainPath });
-      table.answer(byName('Goat Spawn'), 'Roland Banks');
-      table.play(placeDoomOn(secondGoat, 1));
-    });
+    expect(table.board.enemy(secondGoat)).toMatchObject({ engagedWith: roland, doom: 1 });
     table.nextPhase();
     table.nextPhase();
     table.startTurn(roland);
@@ -225,12 +219,15 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 7', () => {
     table.resolveEnemyAttacks();
     table.nextPhase();
 
-    // Round 6 – agenda 2 advances, and both pass its willpower tests by hand.
+    // Round 6 – agenda 2 advances, and Roland, then Daisy, pass its willpower (6)
+    // tests, so neither takes a Madness weakness.
     // From now on the investigators evade the Goat Spawn rather than defeat
     // them: each defeat costs everyone at the Main Path 1 horror, which they
     // need to stand Umôrdhoth's attacks.
     expect(table.nextPhase()).toMatchObject({ round: 6, phase: 'mythos' });
     table.answer(byName('The Ritual Begins'), 'yes');
+    table.answer(byName('The Ritual Begins'), 'pass', { for: roland });
+    table.answer(byName('The Ritual Begins'), 'pass', { for: daisy });
     expect(table.board.agenda).toMatchObject({ name: 'Vengeance Awaits', doom: 0 });
     table.nextPhase();
     table.resolveRevelation(byName('Dissonant Voices'));

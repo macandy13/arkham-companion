@@ -1,5 +1,5 @@
 import { resolveAmount, type ScaledValue, type TokenAmount } from '../cards';
-import type { Command, TestSkill, ForEachPoint, ByMargin, MarginTier } from '../commands';
+import type { ByMargin, Command, ForEachPoint, MarginTier, TestSkill } from '../commands';
 import type { CardCode, InstanceId, InvestigatorId } from '../ids';
 import type { UsageLimit } from '../usage_limits';
 import type { EnemyFilter } from '../enemies';
@@ -159,11 +159,22 @@ export type WindowEvent =
    * naming the location it was at and no investigator. It resolves once the
    * enemy has left play, a stand-in for "when" (before the defeat) that
    * changes nothing while the effect only needs "its location", which the
-   * event records, for every card that hears it. Then the current agenda and act hear it, for an objective on the enemy
+   * event records, for every card that hears it. The cards at that location hear it next
+   * (`here`, "after a [[Monster]] enemy is defeated at Billy Cooper's location",
+   * `afterEnemyDefeatedHere`). Then the current agenda and act hear it, for an objective on the enemy
    * (`currentActOrAgenda`, "if the Ghoul Priest is defeated, advance"); only the current ones,
    * so a used-up act or agenda never fires again.
    */
   | { on: 'defeated' }
+  /**
+   * "When an enemy attempts to spawn at a location that is not in play" (the Study of Return to
+   * the Gathering): opened by `EnemySpawnBlocked` for every card in play, about the set-aside
+   * location (`filter` matches it, `windowLocation` names it), with the enemy as `thatCard` and
+   * naming the drawer, if any. It resolves once the enemy is discarded, a stand-in for "when"
+   * that changes nothing while the effect spawns the enemy anyway: `SpawnEnemy` takes it from the
+   * discard pile.
+   */
+  | { on: 'spawnBlocked' }
   /**
    * An investigator was eliminated (`InvestigatorDefeated` or `InvestigatorResigned`), naming
    * them: the current agenda and act hear it for an objective the investigators still in the
@@ -202,6 +213,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
       return 'yours';
     case 'phaseEnds':
     case 'roundEnds':
+    case 'spawnBlocked':
       return 'inPlay';
     case 'addedToVictoryDisplay':
     case 'eliminated':
@@ -243,6 +255,12 @@ export type RelativeCard =
   | { ref: 'selfLocation' }
   /** The card this repetition of a `forEach` ability is for (`thatCard()`); none outside one. */
   | { ref: 'thatCard' }
+  /**
+   * The card the card with the ability is attached to (`host()`), read as each effect resolves, so
+   * an effect after an attach names the new host: "attach to the farthest [[Cultist]] enemy and
+   * place 1 doom on that enemy" (Mask of Umôrdhoth). None while it is attached to nothing.
+   */
+  | { ref: 'host' }
   /**
    * The one copy of `code` in the game, in whatever zone: for a scenario's
    * unique cards ("the Parlor", "the Ghoul Priest"); none while the game holds
@@ -309,8 +327,8 @@ export type EachInPlayRef = {
 /**
  * Each investigator still in the scenario, in player order; only those at `at` when given, at a
  * location `atLocationWith` matches ("Investigator at a [[Woods]] location"), named `name`
- * ("Daisy Walker", compared ignoring case with `Investigator.name`, a plain string too), or the bearer of the weakness `bearerOf` names (its
- * `CardInstance.owner`; nobody for a card nobody owns).
+ * ("Daisy Walker", compared ignoring case with `Investigator.name`, a plain string too), the bearer of the weakness `bearerOf` names (its
+ * `CardInstance.owner`; nobody for a card nobody owns), or holding a number of tokens (`holding`).
  */
 export type EachInvestigatorRef = {
   ref: 'eachInvestigator';
@@ -320,6 +338,15 @@ export type EachInvestigatorRef = {
   atLocationWith?: CardFilter;
   name?: string;
   bearerOf?: RelativeCard;
+  /** Only those holding a number of `token`s in range ("each investigator with 2 or more clues"). */
+  holding?: { token: TokenKind } & StatRange;
+  /** Only the one the enemy it names is engaged with ("while engaged with an investigator …"). */
+  engagedWith?: RelativeCard;
+  /**
+   * Only those whose `stat` (`investigatorMeasure`) is in range ("an investigator with remaining
+   * sanity 4 or fewer", Screeching Byakhee).
+   */
+  measuring?: { stat: InvestigatorMeasure } & StatRange;
 };
 
 /**
@@ -361,7 +388,9 @@ interface Selector<Among> {
  * - `distance`: the connections from the location of the investigator the window names to the
  *   candidate's location, the drawer's own location at 0, one with no path there an infinite
  *   number away. Without that location every candidate is as near as any other, so the players
- *   choose among them all.
+ *   choose among them all. With `from: 'self'` it counts from the location of the card with the
+ *   ability instead (`selfLocation`): "toward Rivertown or Main Path" on an enemy heads for the
+ *   one nearer to it.
  * - `stat`: an investigator's counter, remaining health or sanity, or skill with its lasting
  *   boosts (`InvestigatorMeasure`): "Highest [combat]", "Most clues".
  * - `distanceToOther`: the connections from an investigator's location to the nearest enemy `of`
@@ -370,7 +399,7 @@ interface Selector<Among> {
  */
 export type PickMeasure =
   | { kind: 'tokens'; token: TokenKind }
-  | { kind: 'distance' }
+  | { kind: 'distance'; from?: 'self' }
   | { kind: 'stat'; stat: InvestigatorMeasure }
   | { kind: 'distanceToOther'; of: EachEnemyRef };
 
@@ -442,6 +471,7 @@ export type AbilityCommand =
           | 'DiscardAsset'
           | 'HealAsset'
           | 'ReadCodexEntry'
+          | 'TakeRandomBasicWeakness'
           | 'TakeDamageAndHorror'
           | 'CheckDoomThreshold'
           | 'MoveTokens'
@@ -470,6 +500,7 @@ export type AbilityCommand =
           | 'BecomeActAndAgenda'
           | 'ShuffleEncounterDiscard'
           | 'ShuffleEncounterDeck'
+          | 'DiscardEncounterCardsUntil'
           | 'DrawCard'
           | 'DefeatInvestigator'
           | 'Resign'
@@ -477,6 +508,7 @@ export type AbilityCommand =
       }
     >
   | AbilityTest
+  | AbilityDrawTogether
   | AbilityForEachPoint
   | AbilityByMargin
   | AbilityChoice
@@ -532,6 +564,17 @@ export interface AskedCount {
  * starts from.
  */
 export const cardsInYourHand: AskedCount = { ask: 'cardsInHand', range: { default: 5, min: 0 } };
+
+/**
+ * `DrawEncounterCards` as card data writes it (`drawTopEncounterCards`): a count from the top of
+ * the deck, and its "Then" effects ability commands too.
+ */
+type AbilityDrawTogether = {
+  type: 'DrawEncounterCards';
+  investigatorId: InvestigatorId;
+  count: number;
+  then?: readonly AbilityCommand[];
+};
 
 /** `ForEachPoint` as card data writes it (`forEachPoint`), its commands ability commands too. */
 export type AbilityForEachPoint = Omit<ForEachPoint, 'commands'> & {
@@ -594,6 +637,11 @@ export type AbilityEffect = Templated<AbilityCommand>;
 export type AbilityCondition =
   /** The current act or agenda (`deck`) is one of `codes` ("If it is act 3", "if it is agenda 2"). */
   | { kind: 'currentCard'; deck: 'act' | 'agenda'; codes: readonly CardCode[] }
+  /**
+   * The current act or agenda (`deck`) is at one of `stages` (`CardStage.number`), whichever of a
+   * stage's versions it is ("if the current agenda is not agenda 1", with `not`).
+   */
+  | { kind: 'currentStage'; deck: 'act' | 'agenda'; stages: readonly number[] }
   /**
    * The number of things `of` names as the window opens is within the range: the cards or
    * investigators of an `each…` reference, counted as an effect on each of them would repeat

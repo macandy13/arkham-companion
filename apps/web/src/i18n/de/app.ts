@@ -149,6 +149,7 @@ export const appTexts = {
     actAdvanced: 'Der Akt {{card}} rückt vor',
     drawn: '{{investigator}} zieht {{card}}',
     surge: '{{card}} erhält Nachrücken',
+    spawnBlocked: '{{enemy}} versucht, in {{location}} zu erscheinen, der Ort ist nicht im Spiel',
     pickedAtRandom: '{{name}} zufällig gewählt',
     counterAdded: 'Zähler {{name}} mit {{to}} hinzugefügt',
     counterRemoved: 'Zähler {{name}} entfernt',
@@ -177,6 +178,8 @@ export const appTexts = {
       search: '{{investigator}} durchsucht das eigene Deck',
       healAsset: '{{investigator}} heilt eine Vorteilskarte',
       codex: '{{investigator}} liest Codex-Eintrag {{entry}}',
+      randomWeakness:
+        '{{investigator}} nimmt eine zufällige Basis-Schwäche ({{trait}}) auf die Hand',
     },
     discovered: '{{investigator}} entdeckt {{amount}} in {{location}}',
     test: {
@@ -214,7 +217,10 @@ export const appTexts = {
       agility: 'Geschick',
     },
     restricted: {
-      actions: { draw: '{{investigator}} kann in dieser Runde keine Ziehen-Aktionen durchführen' },
+      actions: {
+        draw: '{{investigator}} kann in dieser Runde keine Ziehen-Aktionen durchführen',
+        parley: '{{investigator}} kann in dieser Runde nicht verhandeln',
+      },
       cards: {
         play: '{{investigator}} kann in dieser Runde keine {{cards}} spielen',
         commit: '{{investigator}} kann in dieser Runde keine {{cards}} einsetzen',
@@ -455,6 +461,8 @@ export const appTexts = {
       healAssetHorror:
         'Heile {{amount}} Horror von einer Vorteilskarte mit dem Merkmal {{trait}} an deinem Ort',
       codex: 'Lies Codex-Eintrag {{entry}} im Kampagnenbuch',
+      randomWeakness:
+        'Suche in der Sammlung eine zufällige Basis-Schwäche mit dem Merkmal {{trait}} und nimm sie auf die Hand',
       play: 'Spiele eine Karte',
       or: ' oder ',
     },
@@ -1150,6 +1158,7 @@ export const appTexts = {
     chooseEngagement: 'Wen verwickelt {{card}} in einen Kampf?',
     choosePrey: 'Wen wählt die Beute von {{card}}? Sieh auf der Karte nach.',
     chooseHunterOrder: 'Welcher Jäger bewegt sich zuerst?',
+    chooseDrawOrder: 'Welche gezogene Karte handelst du zuerst ab?',
     chooseHunterTarget: 'Wen jagt {{card}}?',
     chooseEnemyDestination: 'Wohin bewegt sich {{card}}?',
     chooseLeadInvestigator: 'Wer wird Ermittlungsleiter?',

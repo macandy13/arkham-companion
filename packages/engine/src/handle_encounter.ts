@@ -1,6 +1,14 @@
 import { asArray } from '@arkham/util';
 import { cardStats, type CardStats, type EngineContext } from './cards';
-import type { DrawCard, DrawWeakness, GainSurge, ResolveRevelation } from './commands';
+import type {
+  DiscardEncounterCardsUntil,
+  DrawCard,
+  DrawEncounterCards,
+  DrawWeakness,
+  ShuffleEncounterDiscard,
+  GainSurge,
+  ResolveRevelation,
+} from './commands';
 import type {
   CardFlipped,
   DeckShuffled,
@@ -11,6 +19,7 @@ import type {
   SurgeGained,
   WeaknessDrawn,
 } from './events';
+import { cardOptionLabels, requestDecision } from './decisions';
 import { decisionId, type InstanceId, type InvestigatorId } from './ids';
 import { activeInvestigator, isActiveInvestigator, findInvestigator } from './investigators';
 import { hasKeyword } from './keywords';
@@ -22,7 +31,14 @@ import { replay } from './reducer';
 import { CommandRejected } from './rejection';
 import { shuffle } from './rng';
 import type { CardInstance, Decision, GameState, Investigator } from './state';
-import { encounterDeck, encounterDiscard, resolvingZone, sameZone, type Zone } from './zone';
+import {
+  drawnZone,
+  encounterDeck,
+  encounterDiscard,
+  resolvingZone,
+  sameZone,
+  type Zone,
+} from './zone';
 
 /**
  * `DrawCard`: draws one card into the `resolving` zone and turns it face up. The card is the top
@@ -112,6 +128,101 @@ function discardDeckForDiscardMatch(
 
 function rejectEmptyDeck(): never {
   throw new CommandRejected({ code: 'encounterDeckEmpty' });
+}
+
+/**
+ * `DrawEncounterCards`: the top cards leave the deck together (`drawnTogether`), then the drawer
+ * picks which to resolve next while more than one waits (see the command). A drawer defeated by
+ * one of them draws no more; the cards still waiting go back on top of the encounter deck, and the
+ * "Then" part is dropped (`thenAfterDraw`).
+ * With the deck and its discard both short, fewer cards (or none) are drawn and nothing is
+ * refused, as for a mythos draw or a surge (`canDrawEncounter`), but the "Then" part is dropped.
+ */
+export function handleDrawEncounterCards(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: DrawEncounterCards,
+): Event[] {
+  if (cmd.cards !== undefined && !isActiveInvestigator(state, cmd.investigatorId)) {
+    return returnWaiting(state, cmd.cards);
+  }
+  const investigator = activeInvestigator(state, cmd.investigatorId);
+  const then = cmd.then === undefined ? {} : { then: cmd.then };
+  if (cmd.cards === undefined) {
+    const { events, cards } = drawnTogether(state, cmd.count);
+    // Rules Reference, "Then": a draw short of its count did not resolve in full, so no "Then".
+    const drawn = handleDrawEncounterCards(ctx, replay(events, state), {
+      type: 'DrawEncounterCards',
+      investigatorId: investigator.id,
+      cards,
+      ...(cards.length === cmd.count ? then : {}),
+    });
+    return [...events, ...drawn];
+  }
+  const waiting = cmd.cards.filter((id) => sameZone(requireCard(state.cards, id).zone, drawnZone));
+  const [next, ...others] = waiting;
+  if (next === undefined) return [];
+  const drawOf = (card: InstanceId): DrawCard => ({
+    type: 'DrawCard',
+    investigatorId: investigator.id,
+    from: drawnZone,
+    pick: { card },
+  });
+  if (others.length === 0) return handleDrawCard(ctx, state, drawOf(next));
+  const labels = cardOptionLabels(ctx, state, waiting);
+  return requestDecision(state, {
+    id: decisionId('drawOrder'),
+    kind: 'chooseCard',
+    decider: { kind: 'investigator', investigatorId: investigator.id },
+    prompt: 'decision.chooseDrawOrder',
+    options: waiting.map((card, i) => ({
+      id: card,
+      label: labels[i] ?? card,
+      target: card,
+      commands: [
+        drawOf(card),
+        {
+          type: 'DrawEncounterCards',
+          investigatorId: investigator.id,
+          cards: waiting.filter((other) => other !== card),
+          ...then,
+        },
+      ],
+    })),
+  });
+}
+
+/**
+ * Puts the drawn `cards` still waiting in the `drawn` zone back on top of the encounter deck, in
+ * their deck order: a defeated drawer draws them no more.
+ */
+function returnWaiting(state: GameState, cards: readonly InstanceId[]): Event[] {
+  const waiting = cards.filter((id) => sameZone(requireCard(state.cards, id).zone, drawnZone));
+  return [...waiting]
+    .reverse()
+    .map((id) => cardMoved(state, requireCard(state.cards, id), encounterDeck, 0));
+}
+
+/**
+ * The top `count` cards of the encounter deck, moved together to the `drawn` zone, where no
+ * surge or effect on the deck reaches them. With fewer in the deck, the discard is shuffled back
+ * in (Rules Reference, "Drawing Cards": "If a deck empties middraw, reset the deck and complete
+ * the draw") and the rest come from the top of the new deck.
+ */
+function drawnTogether(state: GameState, count: number): { events: Event[]; cards: InstanceId[] } {
+  const take = (from: GameState, ids: readonly InstanceId[]): Event[] =>
+    ids.map((id) => cardMoved(from, requireCard(from.cards, id), drawnZone));
+  const first = cardsInZone(state, encounterDeck).slice(0, count);
+  const taken = take(state, first);
+  if (first.length === count) return { events: taken, cards: [...first] };
+  const emptied = replay(taken, state);
+  const reset = shuffleInto(emptied, cardsInZone(emptied, encounterDiscard), encounterDeck);
+  const refilled = replay(reset, emptied);
+  const rest = cardsInZone(refilled, encounterDeck).slice(0, count - first.length);
+  return {
+    events: [...taken, ...reset, ...take(refilled, rest)],
+    cards: [...first, ...rest],
+  };
 }
 
 /**
@@ -260,6 +371,21 @@ function cardsAbove(state: GameState, cardId: InstanceId): readonly InstanceId[]
   return index < 0 ? [] : deck.slice(0, index);
 }
 
+/** `DiscardEncounterCardsUntil`: see the command. */
+export function handleDiscardEncounterCardsUntil(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: DiscardEncounterCardsUntil,
+): Event[] {
+  const deck = cardsInZone(state, encounterDeck).map((id) => requireCard(state.cards, id));
+  const matches = deck
+    .map((card, index) => ({ card, index }))
+    .filter(({ card }) => matchesStats(cardStats(ctx.cards, card.code), cmd.match));
+  if (matches.length === 0) return [];
+  const end = matches.length < cmd.count ? deck.length : (matches[cmd.count - 1]?.index ?? 0) + 1;
+  return deck.slice(0, end).map((card) => cardMoved(state, card, encounterDiscard, 0));
+}
+
 /** `ShuffleEncounterDeck`: the deck in a new order; an empty deck stays as it is. */
 export function handleShuffleEncounterDeck(state: GameState): DeckShuffled[] {
   const deck = cardsInZone(state, encounterDeck);
@@ -273,7 +399,11 @@ export function handleShuffleEncounterDeck(state: GameState): DeckShuffled[] {
  * which is then shuffled. Rules Reference, "Discard Piles": shuffling an empty
  * discard pile into a deck does not shuffle the deck, so that yields nothing.
  */
-export function handleShuffleEncounterDiscard(state: GameState): Event[] {
+export function handleShuffleEncounterDiscard(
+  state: GameState,
+  cmd: ShuffleEncounterDiscard,
+): Event[] {
+  if (cmd.ifDeckEmpty) return refillIfEmpty(state);
   return shuffleInto(state, cardsInZone(state, encounterDiscard), encounterDeck);
 }
 

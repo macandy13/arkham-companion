@@ -6,6 +6,7 @@ import {
   cardsInZones,
   isBlank,
   locationOfCard,
+  matchesCard,
   requireCard,
   traitsOf,
   type CardFilter,
@@ -30,13 +31,15 @@ export const LOCATION_RESTRICTIONS = ['moveInto', 'investigate'] as const;
  * cannot discover or spend clues" is `clues: discover, spend`, Dissonant Voices' "You cannot play
  * assets or events" `cards: play`, Languor's "you cannot play or commit cards of that type"
  * `cards: play, commit`, the Guest Hall's "cannot take draw actions" `actions: draw` (the basic
- * action only; a card effect still draws). A new "cannot" (healing horror, gaining resources)
+ * action only; a card effect still draws), Narôgath's "cannot Parley with Cultist enemies"
+ * `actions: parley` (a card action with the Parley designator, `parleyAction`, on a card the
+ * restriction's `with` matches). A new "cannot" (healing horror, gaining resources)
  * adds its verb, or its noun and verbs, here and a check in the handler that does it.
  */
 const RESTRICTED_VERBS = {
   clues: ['discover', 'spend'],
   cards: ['play', 'commit'],
-  actions: ['draw'],
+  actions: ['draw', 'parley'],
 } as const;
 
 /** The verbs a restriction can forbid for each noun (`RESTRICTED_VERBS`). */
@@ -146,19 +149,24 @@ export interface PlayerCardFilter {
 /**
  * What an investigator cannot do: verbs and the noun they act on. `{ cannot: ['discover',
  * 'spend'], what: 'clues' }` is The Masked Hunter's, `{ cannot: ['play'], what: 'cards', cards: {
- * types: ['asset', 'event'] } }` Dissonant Voices'; `cards` narrows which cards. A card's text
+ * types: ['asset', 'event'] } }` Dissonant Voices'; `cards` narrows which cards, and an `actions`
+ * restriction's `with` the cards whose actions it forbids (Narôgath's Cultist enemies). A card's text
  * holds it as an `InvestigatorCardRestriction`, an effect for a while as a `LastingRestriction`.
  */
 export type InvestigatorRestriction =
   | { cannot: readonly RestrictedVerbs['clues'][]; what: 'clues' }
   | { cannot: readonly RestrictedVerbs['cards'][]; what: 'cards'; cards?: PlayerCardFilter }
-  | { cannot: readonly RestrictedVerbs['actions'][]; what: 'actions' };
+  | { cannot: readonly RestrictedVerbs['actions'][]; what: 'actions'; with?: CardFilter };
 
 /**
  * A "cannot" about an investigator on a card, binding those `of` names: The Masked Hunter's is
- * `of: 'threatArea'`, so it binds the investigator it is engaged with.
+ * `of: 'threatArea'`, so it binds the investigator it is engaged with. With `whileReady` it holds
+ * only while its card is ready ("While Narôgath is ready, …"), not while it is exhausted.
  */
-export type InvestigatorCardRestriction = InvestigatorRestriction & { of: InvestigatorScope };
+export type InvestigatorCardRestriction = InvestigatorRestriction & {
+  of: InvestigatorScope;
+  whileReady?: true;
+};
 
 /**
  * A "cannot" an effect gives one investigator until the round ends (`RestrictInvestigator`):
@@ -174,7 +182,7 @@ export interface LastingRestriction {
 
 /**
  * A constant "cannot" ability (`CardStats.restrictions`), as card data. Like a `Modifier` it
- * holds while its card is in play, and a location's restriction only once it is revealed,
+ * holds while its card is in play (and ready, for one with `whileReady`), and a location's restriction only once it is revealed,
  * unless it is printed on the unrevealed side (`unrevealed`, the Parlor's barrier), which holds
  * until then. `isRestricted`, `isRestrictedFor`, `isClosedToEnemy` and `isEnemyRestricted` are
  * the only places that enforce them, and `hostRestrictions` lists an attached card's with the same
@@ -312,7 +320,9 @@ function isAtLocationWith(
  * forbids `investigator` to do `cannot` to `what`, as `isRestricted` does for a location. The
  * engine never sees the player card a `PlayCard` plays or a test is committed, so a `cards`
  * restriction holds only where it names every card (Dissonant Voices); a narrower one ("cannot
- * play Firearm assets", Languor's one card type) stays text for the players.
+ * play Firearm assets", Languor's one card type) stays text for the players. An `actions`
+ * restriction narrowed by `with` holds only for the card action of a matching card `on`
+ * (Narôgath's Parley with a Cultist enemy), so `forbiddenFor`, which names no card, leaves it out.
  */
 export function isRestrictedFor<N extends RestrictedNoun>(
   ctx: EngineContext,
@@ -320,18 +330,22 @@ export function isRestrictedFor<N extends RestrictedNoun>(
   investigator: InvestigatorId,
   cannot: RestrictedVerbs[N],
   what: N,
+  on?: CardInstance,
 ): boolean {
   const forbids = (restriction: InvestigatorRestriction) =>
     restriction.what === what &&
     restriction.cannot.some((verb) => verb === cannot) &&
-    (restriction.what !== 'cards' || namesEveryCard(restriction.cards, cannot));
+    (restriction.what !== 'cards' || namesEveryCard(restriction.cards, cannot)) &&
+    (restriction.what !== 'actions' ||
+      restriction.with === undefined ||
+      (on !== undefined && matchesCard(ctx, state, on, restriction.with)));
   return (
     cardsInPlay(state).some((source) =>
       activeRestrictions(ctx, state, source).some(
         (restriction) =>
           'what' in restriction &&
           forbids(restriction) &&
-          binds(state, source, restriction.of, investigator),
+          binds(ctx, state, source, restriction.of, investigator),
       ),
     ) || lastingRestrictionsOf(state, investigator).some((restriction) => forbids(restriction))
   );
@@ -371,7 +385,10 @@ function activeRestrictions(
 ): readonly CardRestriction[] {
   const stats = cardStats(ctx.cards, source.code);
   if (!stats.restrictions || isBlank(state, source)) return [];
-  if (stats.typeCode !== 'location') return stats.restrictions;
+  if (stats.typeCode !== 'location')
+    return source.exhausted
+      ? stats.restrictions.filter((restriction) => !('whileReady' in restriction))
+      : stats.restrictions;
   const onUnrevealedSide = !source.faceUp;
   return stats.restrictions.filter(
     (restriction) =>

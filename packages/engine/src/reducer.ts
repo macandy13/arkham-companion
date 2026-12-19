@@ -207,6 +207,7 @@ export function apply(state: GameState, event: Event): GameState {
     case 'ScenarioEnded':
       return applyScenarioEnded(state, event);
     case 'EncounterCardDrawn':
+    case 'EnemySpawnBlocked':
     case 'RevelationResolved':
     case 'AbilityEffectSkipped':
     case 'CommandDeferred':

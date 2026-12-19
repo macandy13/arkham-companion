@@ -74,6 +74,32 @@ export const nightOfTheZealotTexts = {
         pastMidnight: 'Each player discards 2 random cards from their opening hand.',
       },
     },
+    returnToTheGathering: {
+      zealotsSeal: {
+        prompt: '{{card}}: how many cards do you have in hand?',
+        few: '3 or fewer: take 1 damage and 1 horror',
+        many: '4 or more: test willpower (2)',
+      },
+      chillFromBelow: {
+        prompt: '{{card}}: for this point you must discard 1 card at random from your hand',
+        discard: 'Discard 1 card at random',
+        handEmpty: 'My hand is empty: take 1 damage',
+      },
+    },
+    returnToTheMidnightMasks: {
+      discipleOfTheDevourer: {
+        prompt: '{{card}}: you must either',
+        doom: 'Place 1 doom on it',
+        clue: 'Place 1 of your clues on its location',
+      },
+      rivertown: {
+        prompt: '{{card}}: how many willpower icons does the card you discarded have?',
+        icons1: '1 icon',
+        icons2: '2 icons',
+        icons3: '3 icons',
+        icons4: '4 icons',
+      },
+    },
     returnToTheDevourerBelow: {
       umordhothsHunger: {
         prompt: '{{card}}: after your random discard, is your hand empty?',
