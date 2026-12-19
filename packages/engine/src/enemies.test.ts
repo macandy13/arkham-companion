@@ -1583,11 +1583,29 @@ describe('SpawnEnemy with a location that takes the enemy instead', () => {
     aliceInHall.withLocation(house, houseCard, { revealed }).withConnection(hall, house);
 
   it.each([
-    { enemy: 'ghoul', card: ghoulCard, revealed: true, zone: atLocation(house) },
-    { enemy: 'ghoul', card: ghoulCard, revealed: false, zone: engagedWith(alice) },
-    { enemy: 'victory_ghoul', card: victoryGhoulCard, revealed: true, zone: engagedWith(alice) },
+    {
+      enemy: 'ghoul',
+      card: ghoulCard,
+      revealed: true,
+      where: 'in the house',
+      zone: atLocation(house),
+    },
+    {
+      enemy: 'ghoul',
+      card: ghoulCard,
+      revealed: false,
+      where: 'engaged with alice',
+      zone: engagedWith(alice),
+    },
+    {
+      enemy: 'victory_ghoul',
+      card: victoryGhoulCard,
+      revealed: true,
+      where: 'engaged with alice',
+      zone: engagedWith(alice),
+    },
   ])(
-    'puts the $enemy alice draws there while the house is revealed: $revealed',
+    'spawns the $enemy alice draws $where while the house is revealed: $revealed',
     ({ card, revealed, zone }) => {
       const { context, state } = withHouse(revealed).withCard(ghoul, card, setAside).start();
 

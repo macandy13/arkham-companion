@@ -7,8 +7,8 @@
 - No spawn instruction: the enemy spawns engaged with the investigator who drew it.
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › with alice (1 clue) and bob (3 clues) at the hall › engages the drawer whatever the prey, without a spawn instruction`](../../packages/engine/src/enemies.test.ts#L312)
 - A revealed location that takes an enemy "instead of at its normal location" (Your House and the Ghoul Priest) wins over the drawer's location, the spawn instruction and a card effect's location alike: it replaces the spawn whatever would have placed it. The enemy then engages by prey only investigators there, not the drawer elsewhere. An unrevealed location's text is not active.
-  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a location that takes the enemy instead › puts the $enemy alice draws there while the house is revealed: $revealed`](../../packages/engine/src/enemies.test.ts#L1590)
-  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a location that takes the enemy instead › wins over a card effect that spawns the ghoul in the cellar`](../../packages/engine/src/enemies.test.ts#L1604)
+  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a location that takes the enemy instead › spawns the $enemy alice draws $where while the house is revealed: $revealed`](../../packages/engine/src/enemies.test.ts#L1608)
+  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a location that takes the enemy instead › wins over a card effect that spawns the ghoul in the cellar`](../../packages/engine/src/enemies.test.ts#L1622)
   Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Your House › takes the Ghoul Priest alice draws in Rivertown, where it engages no one`](../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L248)
 - No legal location: the enemy is discarded instead.
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › discards the enemy when the named location is not in play`](../../packages/engine/src/enemies.test.ts#L191)
