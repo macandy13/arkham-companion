@@ -7,7 +7,12 @@ import {
   skillTest,
   cardCode,
   cardDbWith,
+  decisionId,
   discardAtRandom,
+  forEachInvestigator,
+  takeDamage,
+  takeDamageAndHorror,
+  youMustEither,
   drawCards,
   eachInvestigator,
   encounterSetCode,
@@ -29,7 +34,7 @@ import {
   type CardStats,
   type GridCell,
 } from '@arkham/engine';
-import { prey, setBuilders, spawn } from '../card_builders';
+import { decisionTextKey, prey, setBuilders, spawn } from '../card_builders';
 import {
   GATHERING_CODES,
   GATHERING_SETS,
@@ -65,13 +70,29 @@ export const RETURN_TO_THE_GATHERING_CODES = {
   fieldOfGraves: cardCode('50019'),
   cellar: cardCode('50020'),
   ghoulPits: cardCode('50021'),
+  zealotsSeal: cardCode('50024'),
+  chillFromBelow: cardCode('50040'),
 } as const;
+
+/**
+ * Id of The Zealot's Seal's question to each investigator: 3 or fewer cards in hand, or 4 or more?
+ * The game doesn't track hands, so each investigator answers for their own.
+ */
+export const ZEALOTS_SEAL_DECISION = decisionId('returnToTheGathering.zealotsSeal');
+
+/**
+ * Id of Chill from Below's question for each point the test failed by: discard 1 card at random,
+ * or take 1 damage for the card an empty hand can't discard.
+ */
+export const CHILL_FROM_BELOW_DECISION = decisionId('returnToTheGathering.chillFromBelow');
 
 const codes = RETURN_TO_THE_GATHERING_CODES;
 const core = GATHERING_CODES;
 const sets = RETURN_TO_THE_GATHERING_SETS;
 const build = setBuilders(sets.returnToTheGathering);
 const ghoulTraits = ['Humanoid', 'Monster', 'Ghoul'];
+const zealotsSeal = decisionTextKey(ZEALOTS_SEAL_DECISION);
+const chillFromBelow = decisionTextKey(CHILL_FROM_BELOW_DECISION);
 const oneCard = GRID_CELLS_PER_CARD;
 
 /** The map of the house, which the setup puts into play and every later location joins. */
@@ -322,11 +343,28 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
     keywords: [spawn('Bathroom'), { name: 'retaliate' }],
   }),
   build.treachery({
-    code: '50024',
+    code: codes.zealotsSeal,
     name: "The Zealot's Seal",
     traits: ['Hex'],
     quantity: 2,
-    byHand: true,
+    abilities: [
+      forEachInvestigator(
+        whenRevealed(
+          youMustEither(ZEALOTS_SEAL_DECISION, `${zealotsSeal}.prompt`, [
+            {
+              id: 'few',
+              label: `${zealotsSeal}.few`,
+              effects: [takeDamageAndHorror({ damage: 1, horror: 1 })],
+            },
+            {
+              id: 'many',
+              label: `${zealotsSeal}.many`,
+              effects: [skillTest('willpower', 2, { onFail: [discardAtRandom(2)] })],
+            },
+          ]),
+        ),
+      ),
+    ],
   }),
   build.enemy({
     code: '50038',
@@ -354,12 +392,29 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
     keywords: [prey('Fewest cards in hand')],
   }),
   build.treachery({
-    code: '50040',
+    code: codes.chillFromBelow,
     name: 'Chill from Below',
     set: sets.ghoulsOfUmordhoth,
     traits: ['Hazard'],
     quantity: 3,
-    byHand: true,
+    abilities: [
+      whenRevealed(
+        skillTest('willpower', 3, {
+          onFail: [
+            forEachPoint(
+              youMustEither(CHILL_FROM_BELOW_DECISION, `${chillFromBelow}.prompt`, [
+                {
+                  id: 'discard',
+                  label: `${chillFromBelow}.discard`,
+                  effects: [discardAtRandom(1)],
+                },
+                { id: 'handEmpty', label: `${chillFromBelow}.handEmpty`, effects: [takeDamage(1)] },
+              ]),
+            ),
+          ],
+        }),
+      ),
+    ],
   }),
 ];
 
