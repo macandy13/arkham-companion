@@ -81,6 +81,7 @@ export type Command = AskedByCard &
     | EndScenario
     | ShuffleEncounterDiscard
     | ShuffleEncounterDeck
+    | DiscardEncounterCardsUntil
     | EngageReadyEnemies
     | SpawnEnemy
     | DrawCard
@@ -875,6 +876,22 @@ export interface EndScenario {
  */
 export interface ShuffleEncounterDiscard {
   type: 'ShuffleEncounterDiscard';
+}
+
+/**
+ * Discards cards from the top of the encounter deck, one at a time, until `count` cards that fit
+ * `match` have been discarded ("Discard cards from the top of the encounter deck until 1 enemy is
+ * discarded", Into the Darkness). The last card discarded ends on top of the discard, so the
+ * matches are the topmost ones there for the effect that follows ("Spawn each discarded enemy").
+ * Every such card shuffles the discard into the deck first, so the deck holds every match there
+ * is: with fewer than `count`, the discarding stops at the last one, and with none it discards
+ * nothing, as discarding on and shuffling back would end where it started (the ruling of
+ * `DrawPick`'s `discardSkipped`). Produces a `CardMoved` per card.
+ */
+export interface DiscardEncounterCardsUntil {
+  type: 'DiscardEncounterCardsUntil';
+  match: CardFilter;
+  count: number;
 }
 
 /**

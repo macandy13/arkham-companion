@@ -447,6 +447,8 @@ function quantities(
       );
     case 'groupClues':
       return [cluesHeldForObjective(ctx, state, quantity.location)];
+    case 'players':
+      return [state.meta.playerCount];
     default:
       return assertNever(quantity);
   }
@@ -509,8 +511,8 @@ export function resolveEffect(
   opened: OpenedWindow,
 ): Command[] {
   if (effect.type === 'Repeat')
-    return range(tokenX(ctx, state, effect.repeatCount, opened)).flatMap(() =>
-      effect.commands.flatMap((inner) => resolveEffect(ctx, state, inner, opened)),
+    return repeatsOf(ctx, state, effect.repeatCount, opened).flatMap((each) =>
+      effect.commands.flatMap((inner) => resolveEffect(ctx, state, inner, each)),
     );
   const offered = withOfferedOptions(ctx, state, effect, opened);
   if (Array.isArray(offered))
@@ -545,6 +547,25 @@ export function resolveEffect(
   if (first === undefined) return [];
   if (others.length === 0) return commandsFor(first);
   return [pickDecision(ctx, state, opened.cardId, offered, picked, you, candidates, commandsFor)];
+}
+
+/**
+ * The windows a `Repeat` resolves its commands in, one per repetition: for a count of cards, each
+ * card as `thatCard` ("spawn each discarded enemy at the Ritual Site"), else `opened` as often as
+ * `repeatCount` says.
+ */
+function repeatsOf(
+  ctx: EngineContext,
+  state: GameState,
+  repeatCount: TokenX,
+  opened: OpenedWindow,
+): OpenedWindow[] {
+  if (repeatCount.kind !== 'count' || repeatCount.of.ref === 'eachInvestigator')
+    return range(tokenX(ctx, state, repeatCount, opened)).map(() => opened);
+  return eachId(ctx, state, repeatCount.of, windowRefs(ctx, state, opened)).map((id) => ({
+    ...opened,
+    thatCardId: id as InstanceId,
+  }));
 }
 
 /**

@@ -387,8 +387,10 @@ describe('The Devourer Below setup in the campaign', () => {
 
         expect(namesIn(state, atRitualSite)).toEqual(['Umôrdhoth']);
         expect(namesIn(state, { kind: 'encounterDiscard' })).toContain('Peter Warren');
+        // Agenda 1's reverse side spawned the first Monster it discarded at the Main Path.
         expect(namesIn(state, { kind: 'engaged', investigatorId: rolandSeat.id })).toEqual([
           'The Masked Hunter',
+          'Ghoul Minion',
         ]);
         expect(state.act.current).toBe(devourer);
       },

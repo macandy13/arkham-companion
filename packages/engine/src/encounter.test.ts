@@ -813,6 +813,62 @@ describe('ShuffleEncounterDiscard', () => {
   });
 });
 
+describe('DiscardEncounterCardsUntil', () => {
+  /** Top down: a treachery, a foe, another treachery, a second foe and a last treachery. */
+  const twoFoesInTheDeck = aliceInHall
+    .withCard(instanceId('top_treachery'), plainTreachery, encounterDeck)
+    .withCard(instanceId('first_foe'), foeCard, encounterDeck)
+    .withCard(instanceId('middle_treachery'), plainTreachery, encounterDeck)
+    .withCard(instanceId('second_foe'), foeCard, encounterDeck)
+    .withCard(instanceId('bottom_treachery'), plainTreachery, encounterDeck);
+
+  it.each([
+    {
+      count: 1,
+      discard: ['first_foe', 'top_treachery'],
+      deck: ['middle_treachery', 'second_foe', 'bottom_treachery'],
+    },
+    {
+      count: 2,
+      discard: ['second_foe', 'middle_treachery', 'first_foe', 'top_treachery'],
+      deck: ['bottom_treachery'],
+    },
+    {
+      count: 3,
+      discard: ['second_foe', 'middle_treachery', 'first_foe', 'top_treachery'],
+      deck: ['bottom_treachery'],
+    },
+  ])(
+    'discards from the top until $count enemies are discarded, or down to the last one there is',
+    ({ count, discard, deck }) => {
+      const { context, state } = twoFoesInTheDeck.start();
+
+      const { state: after } = execute(context, state, {
+        type: 'DiscardEncounterCardsUntil',
+        match: { typeCode: 'enemy' },
+        count,
+      });
+
+      expect(idsIn(after, encounterDiscard)).toEqual(discard);
+      expect(idsIn(after, encounterDeck)).toEqual(deck);
+    },
+  );
+
+  it('discards nothing when no enemy is left in the deck', () => {
+    const { context, state } = aliceInHall
+      .withCard(instanceId('only_treachery'), plainTreachery, encounterDeck)
+      .start();
+
+    const { events } = execute(context, state, {
+      type: 'DiscardEncounterCardsUntil',
+      match: { typeCode: 'enemy' },
+      count: 1,
+    });
+
+    expect(events).toEqual([]);
+  });
+});
+
 describe('ShuffleEncounterDeck', () => {
   const shuffleDeck: Command = { type: 'ShuffleEncounterDeck' };
 

@@ -1,6 +1,7 @@
 import { asArray } from '@arkham/util';
 import { cardStats, type CardStats, type EngineContext } from './cards';
 import type {
+  DiscardEncounterCardsUntil,
   DrawCard,
   DrawEncounterCards,
   DrawWeakness,
@@ -367,6 +368,21 @@ function cardsAbove(state: GameState, cardId: InstanceId): readonly InstanceId[]
   const deck = cardsInZone(state, encounterDeck);
   const index = deck.indexOf(cardId);
   return index < 0 ? [] : deck.slice(0, index);
+}
+
+/** `DiscardEncounterCardsUntil`: see the command. */
+export function handleDiscardEncounterCardsUntil(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: DiscardEncounterCardsUntil,
+): Event[] {
+  const deck = cardsInZone(state, encounterDeck).map((id) => requireCard(state.cards, id));
+  const matches = deck
+    .map((card, index) => ({ card, index }))
+    .filter(({ card }) => matchesStats(cardStats(ctx.cards, card.code), cmd.match));
+  const last = matches.slice(0, cmd.count).at(-1);
+  if (last === undefined) return [];
+  return deck.slice(0, last.index + 1).map((card) => cardMoved(state, card, encounterDiscard, 0));
 }
 
 /** `ShuffleEncounterDeck`: the deck in a new order; an empty deck stays as it is. */
