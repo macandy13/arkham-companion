@@ -1,4 +1,18 @@
 {
-  "head": "46326319e052a1aa4ca8fd55dfbb6696d43ac5a2",
-  "behaviours": []
+  "head": "517d169ae502b5f5c7dfe13a74cc35e9ff2c4952",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "campaign_replacement.spec.ts › the replacement picker for the killed Fake Seeker",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_campaign_replacement.spec.ts_the-replacement-picker-for-the-killed-Fake-Seeker.png",
+        "after": "after-golden-screenshot_shots_campaign_replacement.spec.ts_the-replacement-picker-for-the-killed-Fake-Seeker.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_campaign_replacement.spec.ts_the-replacement-picker-for-the-killed-Fake-Seeker.png",
+        "after": "after-golden-screenshot-phone_shots_campaign_replacement.spec.ts_the-replacement-picker-for-the-killed-Fake-Seeker.png"
+      }
+    }
+  ]
 }
