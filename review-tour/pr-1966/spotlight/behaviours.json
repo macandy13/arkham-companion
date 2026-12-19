@@ -1,19 +1,18 @@
 {
-  "head": "4f42fcc5da6bcb5e973309b110654e07f5a26666",
+  "head": "d46640070ca80ea104950242d0ffa8d8ab854ca4",
   "behaviours": [
     {
       "texts": [
-        "More",
-        "More ways to adjust {{card}}",
         "Mark evaded by {{name}}",
         "Mark evaded"
       ],
-      "test": "game_screen.spec.ts › the Ghoul Priest's rarer corrections opened behind ⋮ More, Mark evaded by Roland Banks among them",
+      "test": "game_screen.spec.ts › Roland Banks' fight against the Ghoul Priest, the damage raised to 2",
       "tablet": {
-        "after": "after-spotlight-5270e11b7df01d3e6458-897543764c4d7200c344-0-end.png"
+        "before": "before-spotlight-a67bb132fb446797a059-cf4d1f07aaefd9e2c87e-0-7.png",
+        "after": "after-spotlight-a67bb132fb446797a059-cf4d1f07aaefd9e2c87e-0-7.png"
       },
       "phone": {
-        "after": "after-spotlight-phone-5270e11b7df01d3e6458-d8d78d2a90fc2651435f-0-end.png"
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-a1b63217c02d09def777-0-7.png"
       }
     },
     {
