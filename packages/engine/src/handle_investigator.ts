@@ -39,6 +39,7 @@ import { withModifiedLimits } from './modifiers';
 import { investigatorMoveEvents } from './investigator_moves';
 import { enemyOf, isEnemyOnTable, locationOf } from './enemies';
 import { moveCardEvent } from './placement';
+import { hasActiveAbilities } from './doom';
 import { handleTestSkill } from './skill_tests';
 import { requireCard } from './lookup';
 import { replay } from './reducer';
@@ -68,10 +69,12 @@ export function handleMoveInvestigator(
   cmd: MoveInvestigator,
 ): Event[] {
   const from = activeInvestigator(state, cmd.investigatorId).locationId;
+  const location =
+    from === undefined || cmd.leaveTested ? undefined : requireCard(state.cards, from);
   const leaveTest =
-    from === undefined || cmd.leaveTested
+    location === undefined || !hasActiveAbilities(state, location)
       ? undefined
-      : cardStats(ctx.cards, requireCard(state.cards, from).code).leaveTest;
+      : cardStats(ctx.cards, location.code).leaveTest;
   if (from === undefined || leaveTest === undefined) return investigatorMoveEvents(ctx, state, cmd);
   // Checked now, so a move the rules refuse is refused before the test rather than after it.
   investigatorMoveEvents(ctx, state, cmd);
@@ -105,7 +108,7 @@ export function handleSwapPlaces(ctx: EngineContext, state: GameState, cmd: Swap
   if (isClosedToEnemy(ctx, state, enemy, requireLocationInPlay(state, from)))
     throw new CommandRejected({ code: 'enemyCannotMove', cardId: enemy.id, to: from });
   const placed = moveCardEvent(enemy, { kind: 'atLocation', locationId: from });
-  // The swap is one effect, so a location's test to move out of it (`leaveTest`) can't split it.
+  // A swap isn't a move for card effects (RR "Switch" and "Swap"), so no `leaveTest` asks.
   const moved = investigatorMoveEvents(ctx, replay([placed], state), {
     type: 'MoveInvestigator',
     investigatorId: investigator.id,

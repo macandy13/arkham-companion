@@ -1,9 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { blankLocation, instanceId, investigatorId, newGame, PlayTable } from './index';
+import {
+  atLocation,
+  blankEnemy,
+  blankLocation,
+  engagedWith,
+  instanceId,
+  investigatorId,
+  newGame,
+  PlayTable,
+} from './index';
 
 const alice = investigatorId('alice');
 const woods = instanceId('woods');
 const path = instanceId('path');
+const ghoul = instanceId('ghoul');
 
 /** A location like Arkham Woods (Twisting Paths): moving out of it takes an intellect (3) test. */
 const twistingWoods = blankLocation('woods', {
@@ -75,6 +85,42 @@ describe('a test to move out of a location', () => {
     table.moveTo(alice, woods);
 
     expect(table.board.investigator(alice).at).toBe('woods');
+    expect(table.board.decisions).toEqual([]);
+  });
+
+  it('asks the test only after the ghoul engaged with alice makes its attack of opportunity', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(woods, twistingWoods, { revealed: true })
+        .withLocation(path, blankLocation('path'), { revealed: true })
+        .withConnection(woods, path)
+        .withInvestigator(alice, { locationId: woods, health: 5 })
+        .withCard(ghoul, blankEnemy('ghoul', { damage: 1 }), engagedWith(alice))
+        .withTurnOf(alice),
+    );
+
+    table.moveTo(alice, path);
+    const first = table.board.decisions.map(({ about }) => about);
+    table.takeAttackOfOpportunity(ghoul);
+
+    expect(first).toEqual(['ghoul']);
+    expect(table.board.decisions).toEqual([expect.objectContaining({ about: 'woods' })]);
+  });
+
+  it('asks nothing as alice swaps places with the ghoul on the path, a swap being no move', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(woods, twistingWoods, { revealed: true })
+        .withLocation(path, blankLocation('path'), { revealed: true })
+        .withConnection(woods, path)
+        .withInvestigator(alice, { locationId: woods })
+        .withCard(ghoul, blankEnemy('ghoul'), atLocation(path))
+        .withTurnOf(alice),
+    );
+
+    table.play({ type: 'SwapPlaces', investigatorId: alice, enemyId: ghoul });
+
+    expect(table.board.investigator(alice).at).toBe('path');
     expect(table.board.decisions).toEqual([]);
   });
 });
