@@ -257,6 +257,8 @@ A location can also cost clues to enter ("As an additional cost to enter Undergr
 - A group with too few clues is refused (`enterCostUnpaid`), payers named for a location without a cost too (`noGroupCost`).
 - `BoardView.enterCost` and `canEnter` tell the screen what to ask and when a move is off.
 
+Leaving can cost a test instead ("Forced – When you move out of this location: Test [intellect] (3). If you fail, cancel the effects of the move", Twisting Paths): `CardStats.leaveTest`. `handleMoveInvestigator` checks the move as usual, then asks the test about the location in its place (`TestSkill`, `test:<location>`); the pass resumes the same move without its action (`MoveInvestigator.leaveTested`), so the move is paid for once, and the fail does nothing more. Moves inside bigger commands (`RemoveLocation`, `SwapPlaces`) don't ask it.
+
 ## Extension points
 
 - **A card's ability, action or modifier:** list it in the card's data; no code. [Card patterns](card-patterns.md) shows how card text maps to it.

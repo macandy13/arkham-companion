@@ -193,8 +193,6 @@ function enemiesToTheRitualSite(count: number): AbilityEffect[] {
  * Effects the engine has no rule for yet are left out, so the players resolve
  * them from the card:
  *
- * - Twisting Paths' moving-out test (setup connects the Main Path to each
- *   Woods location)
  * - the madness weaknesses and Offer of Power's 2 cards
  */
 export const theDevourerBelowCardDefs: readonly CardStats[] = [
@@ -350,6 +348,7 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     shroud: 3,
     cluesPerInvestigator: 1,
     traits: woods,
+    leaveTest: { skill: 'intellect', difficulty: 3 },
   }),
   build.location({
     code: '01152',
