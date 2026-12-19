@@ -38,6 +38,7 @@ import {
   afterEvaded,
   becomeActAndAgenda,
   nextAgendaBecomesActAndAgenda,
+  afterRevealing,
   afterTest,
   afterSucceedingHere,
   afterEnemyDefeatedHere,
@@ -139,6 +140,7 @@ import {
   type AbilityEffect,
   type AddMapStep,
   type CardStats,
+  type ChaosToken,
   type Command,
   type InstanceId,
   type Zone,
@@ -785,6 +787,42 @@ describe('trigger bus', () => {
       const discarded = events.findIndex((e) => e.type === 'CardMoved' && e.cardId === fog);
       const discovered = events.findIndex((e) => e.type === 'CluesDiscovered');
       expect(discarded).toBeLessThan(discovered);
+    });
+  });
+
+  describe('abilities after revealing a token while investigating', () => {
+    const study = instanceId('creaky_study');
+    /** A study that deals 1 horror after a skull or the auto-fail is revealed investigating it. */
+    const creakyStudy = blankLocation('creaky_study', {
+      clues: fixed(1),
+      abilities: afterRevealing('investigate', ['skull', 'autoFail'], direct(takeHorror(1))),
+    });
+
+    it.each<{
+      case: string;
+      outcome: 'pass' | 'fail';
+      revealed?: readonly ChaosToken[];
+      horror: number;
+    }>([
+      { case: 'a skull on a pass', outcome: 'pass', revealed: ['skull'], horror: 1 },
+      { case: 'the auto-fail on a fail', outcome: 'fail', revealed: ['autoFail'], horror: 1 },
+      { case: 'a skull after a bless', outcome: 'fail', revealed: ['bless', 'skull'], horror: 1 },
+      { case: 'only a cultist', outcome: 'fail', revealed: ['cultist'], horror: 0 },
+      { case: 'no tokens the app drew', outcome: 'fail', horror: 0 },
+    ])('gives alice $horror horror for $case', ({ outcome, revealed, horror }) => {
+      const { context, state } = newGame()
+        .withLocation(study, creakyStudy, { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withTurnOf(alice)
+        .start();
+      const asked = stateAfter(context, state, { type: 'Investigate', investigatorId: alice });
+
+      const after = stateAfter(context, asked, {
+        ...answer('investigate:alice', outcome),
+        ...(revealed === undefined ? {} : { revealed }),
+      });
+
+      expect(tokensOf(after, alice).horror).toBe(horror);
     });
   });
 

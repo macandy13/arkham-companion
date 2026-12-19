@@ -633,6 +633,11 @@ export interface SkillTestResolved {
    * `ByMargin`), the least the outcome means (a fail by 1, a pass by 0).
    */
   margin?: number;
+  /**
+   * The chaos tokens the test revealed, when the app drew them (`ResolveDecision.revealed`), so
+   * "after you reveal a [skull] … while investigating" (Bathroom) hears them.
+   */
+  revealed?: readonly ChaosToken[];
 }
 
 /**

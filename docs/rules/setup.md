@@ -39,7 +39,7 @@
     Test: [`packages/engine/src/setup.test.ts › compileSetup attach › rejects attaching to a card the setup has not placed`](../../packages/engine/src/setup.test.ts#L1145)
     Test: [`packages/scenarios/src/return_to_the_devourer_below/return_to_the_devourer_below.test.ts › the Vault of Earthly Demise › is attached to the set-aside Umôrdhoth at setup, with no resources yet`](../../packages/scenarios/src/return_to_the_devourer_below/return_to_the_devourer_below.test.ts#L114)
   - A setup that picks one of two versions of a location at random sets the chosen one aside and leaves the other out of the game (Return to the Gathering's Attic and Cellar).
-    Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering setup › sets aside the $attic Attic and the $cellar Cellar with seed $seed, leaving the others out`](../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L107)
+    Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering setup › sets aside the $attic Attic and the $cellar Cellar with seed $seed, leaving the others out`](../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L117)
 - Agenda and act decks in order with 1a on top;
   Test: [`packages/engine/src/setup.test.ts › compileSetup › puts agendas and acts into their decks in order, side a up`](../../packages/engine/src/setup.test.ts#L77)
 - Scenario reference card.
@@ -48,5 +48,5 @@ There are no player windows during setup.
 [Surge](encounter-draws.md) still applies to cards drawn during setup.
 
 Setup's own placements and engagements are not game events, so no "after" ability fires for them (our reading; no rule says so), with one ruled exception: a forced "after it enters play" ability still triggers for an enemy spawned during setup ([FAQ, Acolyte](https://arkhamdb.com/card/01169): it gets its 1 doom), so the setup step places those tokens itself. The Disciple of the Devourer spawned in its place (Return to The Midnight Masks) gets the same 1 doom: its forced "after you spawn" choice is doom or 1 of your clues, and nobody has clues during setup.
-Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an engagement or a clue discovery › opens no window for an enemy engaged at setup`](../../packages/engine/src/triggers.test.ts#L963)
+Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an engagement or a clue discovery › opens no window for an enemy engaged at setup`](../../packages/engine/src/triggers.test.ts#L1001)
 Test: [`packages/engine/src/setup.test.ts › compileSetup › spawns an enemy with the doom its "after it enters play" ability places`](../../packages/engine/src/setup.test.ts#L210)
