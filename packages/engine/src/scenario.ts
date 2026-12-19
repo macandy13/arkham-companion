@@ -97,6 +97,19 @@ export interface SymbolTokenEffect {
    * leaves the rest to the players.
    */
   readonly effects?: readonly TokenEffect[];
+  /**
+   * "Reveal another token": the tester reveals one more token for the test, always or only while
+   * `condition` holds as the token comes out ("If there are no [[Cultist]] enemies in play").
+   * The draw reads it (`tokensRevealingAnother`). A token with it and no printed number counts as
+   * 0, so the test's result rests on the tokens it brings out.
+   */
+  readonly revealsAnother?: RevealsAnother;
+}
+
+/** When a symbol token makes the tester reveal another (`SymbolTokenEffect.revealsAnother`). */
+export interface RevealsAnother {
+  /** Checked with the tester as "you" and their location as "your location"; always when absent. */
+  readonly condition?: AbilityCondition;
 }
 
 /**

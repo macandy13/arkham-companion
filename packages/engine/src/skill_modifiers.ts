@@ -104,12 +104,21 @@ export function revealsAnotherToken(token: ChaosToken): boolean {
 }
 
 /**
- * Whether a test that has `revealed` these tokens reveals one more: the last one says so, and it
- * is not a second frost, which ends the reveals at once (Rules Reference, "Frost Tokens").
+ * Whether a test that has `revealed` these tokens reveals one more: the last one says so, as a
+ * bless, curse, frost or blood token, or as one of the symbol tokens `revealing` that make the
+ * tester reveal another in this test (`tokensRevealingAnother`), and it is not a second frost,
+ * which ends the reveals at once (Rules Reference, "Frost Tokens").
  */
-export function revealsMore(revealed: readonly ChaosToken[]): boolean {
+export function revealsMore(
+  revealed: readonly ChaosToken[],
+  revealing: readonly ChaosToken[] = [],
+): boolean {
   const last = revealed.at(-1);
-  return last !== undefined && revealsAnotherToken(last) && !hasSecondFrost(revealed);
+  return (
+    last !== undefined &&
+    (revealsAnotherToken(last) || revealing.includes(last)) &&
+    !hasSecondFrost(revealed)
+  );
 }
 
 function hasSecondFrost(revealed: readonly ChaosToken[]): boolean {
@@ -328,7 +337,9 @@ function tokenChange(
   if (!isSymbolToken(token)) return undefined;
   const effect = ctx.scenario?.reference[pickReferenceSide(state.meta.difficulty)][token];
   const amount =
-    effect?.modifier ?? (effect?.counted && countedTokenValue(ctx, state, test, effect.counted));
+    effect?.modifier ??
+    (effect?.counted && countedTokenValue(ctx, state, test, effect.counted)) ??
+    (effect?.revealsAnother && 0);
   if (amount === undefined) return undefined;
   const source: ModifierSource = {
     kind: 'chaosToken',

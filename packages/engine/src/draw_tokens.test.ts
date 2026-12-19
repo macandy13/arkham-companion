@@ -74,6 +74,28 @@ describe('drawTokens', () => {
   });
 });
 
+describe('a draw with a symbol token that says "Reveal another token"', () => {
+  it.each<{ revealing: ChaosToken[]; drawn: ChaosToken[] }>([
+    { revealing: ['cultist'], drawn: ['cultist', 'cultist', '-1'] },
+    { revealing: [], drawn: ['cultist'] },
+  ])(
+    'draws $drawn from two cultists and a −1 while $revealing reveal another',
+    ({ revealing, drawn }) => {
+      expect(drawTokens(['cultist', 'cultist', '-1'], [], firstLeft, revealing)).toEqual(drawn);
+    },
+  );
+
+  it('goes on from a drawn cultist that reveals another, and then is finished', () => {
+    const cultist: TestDraw = [{ token: 'cultist', state: 'resolved' }];
+
+    const drawn = continueDraw(['cultist', '-1'], cultist, firstLeft, ['cultist']);
+
+    expect(drawnTokens(drawn)).toEqual(['cultist', '-1']);
+    expect(drawFinished(cultist, ['cultist'])).toBe(false);
+    expect(drawFinished(drawn, ['cultist'])).toBe(true);
+  });
+});
+
 describe('a test draw', () => {
   const minusTwo: TestDraw = [{ token: '-2', state: 'resolved' }];
   /** A bless and the −1 it made the tester reveal. */

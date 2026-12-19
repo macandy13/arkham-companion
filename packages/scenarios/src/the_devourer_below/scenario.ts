@@ -17,7 +17,7 @@ import {
   eachEnemy,
   type CountedToken,
 } from '@arkham/engine';
-import { asRevealed, referenceCard } from '../reference_card';
+import { asRevealed, referenceCard, revealAnother } from '../reference_card';
 import { GATHERING_CODES, GATHERING_SETS } from '../the_gathering/cards';
 import { theGathering } from '../the_gathering/scenario';
 import {
@@ -122,6 +122,9 @@ const aMonsterAtYourLocation = thereAre(
   { min: 1 },
 );
 
+/** "If there is an [[Ancient One]] enemy in play" (the elder thing token). */
+const anAncientOneInPlay = thereAre(eachEnemy({ trait: trait('Ancient One') }), { min: 1 });
+
 /**
  * The Devourer Below (Core Set, 2016, scenario III of Night of the Zealot), set up as the
  * campaign guide describes: the Main Path and 4 random Arkham Woods, the investigators on the
@@ -146,7 +149,7 @@ export const theDevourerBelow: ScenarioDefinition = {
       skull: monstersInPlay,
       cultist: { value: -2, effects: [asRevealed([placeDoomOn(nearestEnemy(), 1)])] },
       tablet: { value: -3, effects: [asRevealed([takeDamage(1)], aMonsterAtYourLocation)] },
-      elderThing: -5,
+      elderThing: { value: -5, revealsAnother: revealAnother(anAncientOneInPlay) },
     },
     hardExpert: {
       skull: -3,
@@ -157,7 +160,7 @@ export const theDevourerBelow: ScenarioDefinition = {
           asRevealed([takeDamageAndHorror({ damage: 1, horror: 1 })], aMonsterAtYourLocation),
         ],
       },
-      elderThing: -7,
+      elderThing: { value: -7, revealsAnother: revealAnother(anAncientOneInPlay) },
     },
   }),
   agendaDeck: [codes.theArkhamWoods, codes.theRitualBegins, codes.vengeanceAwaits],

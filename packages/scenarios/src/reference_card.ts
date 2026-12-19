@@ -1,6 +1,8 @@
 import type {
+  AbilityCondition,
   CountedToken,
   ReferenceSide,
+  RevealsAnother,
   ScenarioReference,
   SymbolToken,
   SymbolTokenEffect,
@@ -16,10 +18,16 @@ type PrintedValue = number | CountedToken | null;
 
 /**
  * What one side of a reference card prints for a symbol token, as `referenceCard` takes it: its
- * value alone, or with what the token does beyond it (`TokenEffect`, "If you fail, take 1 horror").
+ * value alone, or with what the token does beyond it (`TokenEffect`, "If you fail, take 1 horror")
+ * and whether it makes the tester reveal another token (`revealAnother`).
  */
 export type PrintedToken =
-  PrintedValue | { readonly value: PrintedValue; readonly effects: readonly TokenEffect[] };
+  | PrintedValue
+  | {
+      readonly value: PrintedValue;
+      readonly effects?: readonly TokenEffect[];
+      readonly revealsAnother?: RevealsAnother;
+    };
 
 /**
  * The reference card of the scenario whose translations sit under `scenario.<textKey>`: each
@@ -34,18 +42,23 @@ export function referenceCard(
     Object.fromEntries(
       Object.entries(sides[name]).map(([token, printed]) => {
         const effectKey = `scenario.${textKey}.reference.${name}.${token}`;
-        const { value, effects } = withEffects(printed);
-        return [token, { ...valueOf(value), effectKey, ...(effects && { effects }) }];
+        const { value, effects, revealsAnother } = withEffects(printed);
+        return [
+          token,
+          {
+            ...valueOf(value),
+            effectKey,
+            ...(effects && { effects }),
+            ...(revealsAnother && { revealsAnother }),
+          },
+        ];
       }),
     );
   return { easyStandard: side('easyStandard'), hardExpert: side('hardExpert') };
 }
 
-function withEffects(printed: PrintedToken): {
-  value: PrintedValue;
-  effects?: readonly TokenEffect[];
-} {
-  return printed !== null && typeof printed === 'object' && 'effects' in printed
+function withEffects(printed: PrintedToken): Exclude<PrintedToken, PrintedValue> {
+  return printed !== null && typeof printed === 'object' && 'value' in printed
     ? printed
     : { value: printed };
 }
@@ -66,4 +79,9 @@ export function asRevealed(
   condition?: TokenEffect['condition'],
 ): TokenEffect {
   return { timing: 'revealed', effects, ...(condition && { condition }) };
+}
+
+/** "Reveal another token", always or only while `condition` holds as the token comes out. */
+export function revealAnother(condition?: AbilityCondition): RevealsAnother {
+  return condition ? { condition } : {};
 }

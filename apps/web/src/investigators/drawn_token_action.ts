@@ -20,7 +20,7 @@ export type DrawnTokenAction =
 /**
  * `draw` after `action` on its token at `index`, drawing from `bag` with `random`. A token resolved
  * again reveals the tokens its kind asks for anew (a bless, curse or frost "makes the tester reveal
- * another").
+ * another", as do the symbol tokens `revealing`: `BoardView.revealingTokens`).
  */
 export function applyTokenAction(
   draw: TestDraw,
@@ -28,18 +28,21 @@ export function applyTokenAction(
   action: DrawnTokenAction,
   bag: readonly ChaosToken[],
   random: () => number,
+  revealing: readonly ChaosToken[],
 ): TestDraw {
   switch (action.kind) {
     case 'ignore':
       return withTokenState(draw, index, 'ignored');
     case 'resolve': {
       const resolved = withTokenState(draw, index, 'resolved');
-      return drawFinished(resolved) ? resolved : continueDraw(bag, resolved, random);
+      return drawFinished(resolved, revealing)
+        ? resolved
+        : continueDraw(bag, resolved, random, revealing);
     }
     case 'redraw':
-      return redrawToken(bag, draw, index, random);
+      return redrawToken(bag, draw, index, random, revealing);
     case 'replace':
-      return replaceToken(bag, draw, index, action.token, random);
+      return replaceToken(bag, draw, index, action.token, random, revealing);
     default:
       return assertNever(action);
   }

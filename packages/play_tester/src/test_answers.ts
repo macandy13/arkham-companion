@@ -76,7 +76,12 @@ export function drawnResult(
     }
   | undefined {
   if (decision.decider.kind !== 'investigator') return undefined;
-  const tokens = drawTokens(table.board.chaosBag, [], () => random.fraction());
+  const tokens = drawTokens(
+    table.board.chaosBag,
+    [],
+    () => random.fraction(),
+    table.board.revealingTokens(decision.decider.investigatorId),
+  );
   const valued = suggestSkillTest(table.ctx, table.state, decision, { tokens, modifier });
   const suggestion =
     valued && valued.unknownTokens.length > 0
