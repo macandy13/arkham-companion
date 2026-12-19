@@ -464,6 +464,7 @@ export type AbilityCommand =
           | 'DiscardAsset'
           | 'HealAsset'
           | 'ReadCodexEntry'
+          | 'TakeRandomBasicWeakness'
           | 'TakeDamageAndHorror'
           | 'CheckDoomThreshold'
           | 'MoveTokens'

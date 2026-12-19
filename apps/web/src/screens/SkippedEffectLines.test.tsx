@@ -71,6 +71,10 @@ describe('SkippedEffectLines', () => {
       command: { type: 'ReadCodexEntry', investigatorId: roland, entry: codexEntry(6) },
       text: 'Roland Banks: read codex entry 6 in the campaign guide. Please do it by hand.',
     },
+    {
+      command: { type: 'TakeRandomBasicWeakness', investigatorId: roland, trait: trait('Madness') },
+      text: 'Roland Banks: search the collection for a random basic weakness with the trait Madness and add it to your hand. Please do it by hand.',
+    },
   ] as const)('asks the players to do what the game left to them: $text', ({ command, text }) => {
     render(
       <SkippedEffectLines

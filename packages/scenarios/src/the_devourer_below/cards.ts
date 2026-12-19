@@ -28,6 +28,8 @@ import {
   readySelf,
   resolutionId,
   skillTest,
+  takeRandomBasicWeakness,
+  forEachInvestigator,
   forEachPoint,
   skillTestOfEither,
   placeCluesOnSelf,
@@ -157,8 +159,7 @@ const woods = ['Woods'];
  * Effects the engine has no rule for yet are left out, so the players resolve
  * them from the card:
  *
- * - agenda 1's and 2's reverse sides (agenda 1's Monster spawn, agenda 2's
- *   willpower (6) tests and madness)
+ * - agenda 1's reverse side (the Monster spawn)
  * - act 2's reverse side (the enemies at the Ritual Site)
  * - Twisting Paths' moving-out test (setup connects the Main Path to each
  *   Woods location)
@@ -176,6 +177,16 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     modifiers: [
       { value: 'fight', of: 'eachEnemy', by: 1 },
       { value: 'evade', of: 'eachEnemy', by: 1 },
+    ],
+    // Reverse side: "In player order, each investigator must test [willpower] (6). Each
+    // investigator who fails must search the collection for a random basic [[Madness]] weakness
+    // and add it to his or her hand."
+    abilities: [
+      forEachInvestigator(
+        whenAdvanced(
+          skillTest('willpower', 6, { onFail: [takeRandomBasicWeakness(trait('Madness'))] }),
+        ),
+      ),
     ],
   }),
   build.agenda({

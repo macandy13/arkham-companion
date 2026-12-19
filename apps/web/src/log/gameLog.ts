@@ -544,6 +544,8 @@ function playerCardLine(t: TFunction, names: Names, command: PlayerCardCommand):
       return t('log.playerCards.healAsset', { investigator });
     case 'ReadCodexEntry':
       return t('log.playerCards.codex', { investigator, entry: command.entry });
+    case 'TakeRandomBasicWeakness':
+      return t('log.playerCards.randomWeakness', { investigator, trait: command.trait });
     default:
       return assertNever(command);
   }

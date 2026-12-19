@@ -177,6 +177,7 @@ export const appTexts = {
       search: '{{investigator}} searches their deck',
       healAsset: '{{investigator}} heals an asset',
       codex: '{{investigator}} reads codex entry {{entry}}',
+      randomWeakness: '{{investigator}} takes a random basic {{trait}} weakness into their hand',
     },
     discovered: '{{investigator}} discovers {{amount}} at {{location}}',
     test: {
@@ -456,6 +457,8 @@ export const appTexts = {
       healAssetHorror:
         'heal {{amount}} horror from an asset with the trait {{trait}} at your location',
       codex: 'read codex entry {{entry}} in the campaign guide',
+      randomWeakness:
+        'search the collection for a random basic weakness with the trait {{trait}} and add it to your hand',
       play: 'play a card',
       or: ' or ',
     },

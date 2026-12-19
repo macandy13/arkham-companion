@@ -22,6 +22,7 @@ import {
   type Phase,
   setAside,
   skillTest,
+  trait,
   whenRevealed,
 } from '@arkham/engine';
 import type { TFunction } from 'i18next';
@@ -240,6 +241,15 @@ describe('gameLog', () => {
       step: (table: PlayTable) =>
         table.play({ type: 'ReadCodexEntry', investigatorId: roland, entry: codexEntry(6) }),
       line: 'Roland Banks reads codex entry 6',
+    },
+    {
+      step: (table: PlayTable) =>
+        table.play({
+          type: 'TakeRandomBasicWeakness',
+          investigatorId: roland,
+          trait: trait('Madness'),
+        }),
+      line: 'Roland Banks takes a random basic Madness weakness into their hand',
     },
     {
       step: (table: PlayTable) =>

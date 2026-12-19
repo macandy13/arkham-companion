@@ -25,6 +25,7 @@ import {
   type Zone,
 } from '@arkham/engine';
 import {
+  answer,
   makeCampaignLog,
   rolandMember,
   standardInvestigatorCards,
@@ -334,6 +335,9 @@ describe('The Devourer Below setup in the campaign', () => {
     const devourer = instanceId(`${codes.vengeanceAwaits}#1`);
     const atRitualSite: Zone = { kind: 'atLocation', locationId: ritualSite };
     const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
+    /** Agenda 2's reverse side tests Roland's willpower (6); he passes, so takes no Madness. */
+    const rolandPassesTheRitualBegins = answer(`test:${codes.theRitualBegins}#1`, 'pass');
+    const toVengeanceAwaits = [advanceAgenda, advanceAgenda, rolandPassesTheRitualBegins];
     /** Roland's game, with Peter Warren and The Masked Hunter set aside as the Cultists who got away. */
     const started = () =>
       execute(
@@ -347,7 +351,7 @@ describe('The Devourer Below setup in the campaign', () => {
       ).state;
 
     it('at act 1 puts the Ritual Site above the Main Path, spawns Umôrdhoth there and becomes The Devourer Below, act and agenda at once', () => {
-      const state = stateAfter(ctx, started(), advanceAgenda, advanceAgenda, advanceAgenda);
+      const state = stateAfter(ctx, started(), ...toVengeanceAwaits, advanceAgenda);
 
       expect(state.cards[ritualSite]?.zone).toEqual({ kind: 'location', mapId: woods });
       expect(state.board.maps[woods]?.layout[ritualSite]).toEqual({ column: 3, row: 0 });
@@ -380,8 +384,7 @@ describe('The Devourer Below setup in the campaign', () => {
           ctx,
           atAct,
           peterAtTheRitualSite,
-          advanceAgenda,
-          advanceAgenda,
+          ...toVengeanceAwaits,
           advanceAgenda,
         );
 
@@ -395,7 +398,7 @@ describe('The Devourer Below setup in the campaign', () => {
     );
 
     it('ends in R2 once Umôrdhoth is defeated', () => {
-      const devoured = stateAfter(ctx, started(), advanceAgenda, advanceAgenda, advanceAgenda);
+      const devoured = stateAfter(ctx, started(), ...toVengeanceAwaits, advanceAgenda);
 
       const state = stateAfter(ctx, devoured, {
         type: 'DefeatEnemy',
