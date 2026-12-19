@@ -761,7 +761,9 @@ describe('GameScreen header', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Chaos bag, 16 tokens' }));
 
     const dialog = screen.getByRole('dialog', { name: 'Chaos bag' });
-    expect(within(dialog).getByRole('list', { name: 'Tokens in the bag' })).toBeTruthy();
+    expect(
+      within(dialog).getByRole('button', { name: 'Pull a token, 16 left in the bag' }),
+    ).toBeTruthy();
   });
 
   it('warns instead of showing a board for a game it cannot play', async () => {

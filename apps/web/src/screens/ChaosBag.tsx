@@ -10,13 +10,13 @@ import {
   type ChaosToken,
   releaseChaosToken,
   removeChaosToken,
-  revealTokens,
   sealChaosToken,
   type SealChaosToken,
   tokenCounts,
 } from '@arkham/engine';
-import { cycledIndex } from '@arkham/util';
+import { cycledIndex, keptWithin } from '@arkham/util';
 import { ChaosTokenFace } from '../tokens/ChaosTokenFace';
+import { ChaosBagDraw } from './ChaosBagDraw';
 import { useDismiss } from './useDismiss';
 import './chaos_bag.css';
 import { usePlay } from './PlayContext';
@@ -24,8 +24,8 @@ import { usePlay } from './PlayContext';
 /** How long a change to the bag can last, in the order the chaos bag offers them. */
 const LASTS: readonly ChaosBagChangeLasts[] = ['scenario', 'campaign'];
 
-/** The dialog's three views of the bag, its tabs in this order. */
-const VIEWS = ['bag', 'sealed', 'reveal'] as const;
+/** The dialog's three views of the bag, its tabs in this order: pulling tokens first (MI.12). */
+const VIEWS = ['draw', 'bag', 'sealed'] as const;
 type BagView = (typeof VIEWS)[number];
 
 /** One token in the tray: which kind it is, and which of the bag's tokens of that kind (from 0). */
@@ -35,22 +35,20 @@ interface TrayToken {
 }
 
 /**
- * The chaos bag in its own dialog (`ChaosBagButton`), laid out as a token tray (ME.32b) with three
- * tabs, so each view stays short:
- * - In the bag: every token in it laid out one by one on a felt tray (`BoardView.chaosBag`, in
+ * The chaos bag in its own dialog (`ChaosBagButton`), with three tabs, so each view stays short:
+ * - Draw, first as the most common use (MI.12): pulling tokens one by one (`ChaosBagDraw`),
+ *   for a card that reveals tokens outside a skill test.
+ * - In the bag: every token in it laid out one by one on the paper (`BoardView.chaosBag`, in
  *   `CHAOS_TOKENS` order by `tokenCounts`), as the players would tip it out on the table. A token
- *   is changed where it's shown (ME.30d): a tap opens the app's menu under the tray to seal it on
- *   an investigator (M6.1b) or remove it, a bless or curse token back to its pool. The tray ends
- *   on a dashed token whose menu adds any kind (ME.29b), a bless or curse token from its pool
- *   (off while `BoardView.poolTokensLeft` is 0). In a campaign game the players pick whether an
- *   added or removed token counts for the scenario or for the rest of the campaign (which the
+ *   is changed where it's shown (ME.30d): a tap opens the app's menu under it to seal it on an
+ *   investigator (M6.1b) or remove it, a bless or curse token back to its pool. The row ends on a
+ *   dashed token whose menu adds any kind (ME.29b), a bless or curse token from its pool (off
+ *   while `BoardView.poolTokensLeft` is 0). In a campaign game the players pick whether an added
+ *   or removed token counts for the scenario or for the rest of the campaign (which the
  *   resolution writes into the campaign log); a standalone game has only the scenario.
  * - Sealed: the tokens player cards sealed, each with the investigator holding it
  *   (`BoardView.sealedTokens`) and a Release button.
- * - Reveal: draws as many tokens as the players set, as a card reveals them outside a skill test
- *   (`revealTokens`), and shows them until Put back: they never leave the bag, so this is no step
- *   and Undo has nothing to take back.
- * Each other control is a performed step of its own (`SealChaosToken`, `ReleaseChaosToken`,
+ * Each change to the bag is a performed step of its own (`SealChaosToken`, `ReleaseChaosToken`,
  * `ChangeChaosBag`), so Undo takes it back, and they wait while a step is queued (`usePlay().busy`).
  */
 export function ChaosBag({ board }: { board: BoardView }) {
@@ -60,16 +58,13 @@ export function ChaosBag({ board }: { board: BoardView }) {
   const lastsId = useId();
   const [lasts, setLasts] = useState<ChaosBagChangeLasts>('scenario');
   const [adding, setAdding] = useState(false);
-  const [view, setView] = useState<BagView>('bag');
+  const [view, setView] = useState<BagView>('draw');
   const [picked, setPicked] = useState<TrayToken>();
-  const [toReveal, setToReveal] = useState(1);
-  const [revealed, setRevealed] = useState<readonly ChaosToken[]>([]);
+  const [pulled, setPulled] = useState<readonly ChaosToken[]>([]);
   const tray = tokenCounts(board.chaosBag).flatMap(({ token, count }) =>
     Array.from({ length: count }, (_, nth): TrayToken => ({ token, nth })),
   );
   const sealers = board.investigators.filter((investigator) => investigator.status === 'active');
-  // Sealing can leave fewer tokens than the count set before it.
-  const revealing = Math.max(1, Math.min(toReveal, board.chaosBag.length));
   const changeLasts = board.inCampaign ? lasts : 'scenario';
   const closeMenus = () => {
     setPicked(undefined);
@@ -95,7 +90,7 @@ export function ChaosBag({ board }: { board: BoardView }) {
   const tabLabel: Record<BagView, string> = {
     bag: t('chaosBag.inBag', { count: board.chaosBag.length }),
     sealed: t('chaosBag.sealedCount', { count: board.sealedTokens.length }),
-    reveal: t('chaosBag.reveal'),
+    draw: t('chaosBag.draw'),
   };
   const tabId = (each: BagView) => `${tabsId}-${each}`;
   const panelId = `${tabsId}-panel`;
@@ -135,6 +130,13 @@ export function ChaosBag({ board }: { board: BoardView }) {
         ))}
       </div>
       <div role="tabpanel" id={panelId} aria-labelledby={tabId(view)}>
+        {view === 'draw' && (
+          <ChaosBagDraw
+            board={board}
+            pulled={keptWithin(pulled, board.chaosBag)}
+            onPulled={setPulled}
+          />
+        )}
         {view === 'bag' && (
           <ul ref={ref} aria-label={t('chaosBag.contents')} data-part="tray" onKeyDown={onKeyDown}>
             {tray.map((each) => {
@@ -264,54 +266,6 @@ export function ChaosBag({ board }: { board: BoardView }) {
               ))}
             </ul>
           ))}
-        {view === 'reveal' && (
-          <>
-            <p>{t('chaosBag.revealHint')}</p>
-            <div role="group" aria-label={t('chaosBag.revealHowMany')}>
-              <button
-                type="button"
-                aria-label={t('chaosBag.revealFewer')}
-                disabled={revealing === 1}
-                onClick={() => setToReveal(revealing - 1)}
-              >
-                −
-              </button>
-              <data value={revealing}>{revealing}</data>
-              <button
-                type="button"
-                aria-label={t('chaosBag.revealMore')}
-                disabled={revealing >= board.chaosBag.length}
-                onClick={() => setToReveal(revealing + 1)}
-              >
-                +
-              </button>
-            </div>
-            {revealed.length > 0 && (
-              <ul aria-label={t('chaosBag.revealed')} data-part="revealed">
-                {revealed.map((token, index) => (
-                  <li key={index}>
-                    <ChaosTokenFace token={token} />
-                  </li>
-                ))}
-              </ul>
-            )}
-            <footer>
-              {revealed.length > 0 && (
-                <button type="button" onClick={() => setRevealed([])}>
-                  {t('chaosBag.putBack')}
-                </button>
-              )}
-              <button
-                type="button"
-                data-primary
-                disabled={board.chaosBag.length === 0}
-                onClick={() => setRevealed(revealTokens(board.chaosBag, revealing, Math.random))}
-              >
-                {t('chaosBag.revealCount', { count: revealing })}
-              </button>
-            </footer>
-          </>
-        )}
       </div>
     </section>
   );
