@@ -2,12 +2,13 @@ import { z } from 'zod';
 import {
   PHASE_STEP_TITLES,
   STATE_VERSION,
+  migrateLog,
   replay,
   type ImportedGame,
   type PhaseStepId,
   type StoredEvent,
 } from '@arkham/engine';
-import { GameImportError } from './importError';
+import { GameImportError, type GameImportFailure } from './importError';
 
 /** Marker so arbitrary JSON files are rejected early with a clear reason. */
 const FORMAT = 'arkham-companion-game';
@@ -93,11 +94,10 @@ export function exportedEvent<E>({
 }
 
 /**
- * The JSON of an export file, refused as `invalid` if it is none, as `newerVersion` if a newer
- * app wrote it and as `olderVersion` if an older one did: saves carry no migration, as the event
- * shapes change between versions and an old log could replay into a wrong game rather than fail.
- * The version is checked before any schema so a file from another app version reports its
- * version even if its layout has changed. Throws `GameImportError`.
+ * The JSON of an export file, refused as `invalid` if it is none and as `newerVersion` if a newer
+ * app wrote it. The version is checked before any schema so a file from a newer app reports
+ * `newerVersion` even if its layout has changed. A file from an older app passes: its logs are
+ * migrated once they are read (`toImportedGame`). Throws `GameImportError`.
  */
 export function readExportJson(text: string): unknown {
   let json: unknown;
@@ -110,9 +110,6 @@ export function readExportJson(text: string): unknown {
   const version = z.looseObject({ stateVersion: z.number() }).safeParse(json);
   if (version.success && version.data.stateVersion > STATE_VERSION) {
     throw new GameImportError('newerVersion');
-  }
-  if (version.success && version.data.stateVersion < STATE_VERSION) {
-    throw new GameImportError('olderVersion');
   }
   return json;
 }
@@ -129,19 +126,36 @@ export function parseGameExport(text: string): ImportedGame {
 export function gameFromExportJson(json: unknown): ImportedGame {
   const parsed = exportSchema.safeParse(json);
   if (!parsed.success) throw new GameImportError('invalid');
-  return toImportedGame(parsed.data);
+  return toImportedGame(parsed.data, parsed.data.stateVersion);
 }
 
-/** The game an export holds, once its log replays; throws `GameImportError` if it doesn't. */
-export function toImportedGame(exported: z.infer<typeof exportedGameSchema>): ImportedGame {
+/**
+ * The game an export written at `stateVersion` holds, its log migrated to this version
+ * (`migrateLog`), once that log replays. Throws `GameImportError`: `olderVersion` if an older
+ * app's log doesn't replay, so the players learn the app lost track of their save rather than that
+ * the file is broken.
+ */
+export function toImportedGame(
+  exported: z.infer<typeof exportedGameSchema>,
+  stateVersion: number,
+): ImportedGame {
   // The schema cannot vouch for event payloads, but the cast is checked by the replay below; it
   // checked the causes in full.
-  const events = exported.events as unknown as ImportedGame['events'];
+  const events = migrateLog(
+    'game',
+    stateVersion,
+    exported.events,
+  ) as unknown as ImportedGame['events'];
   try {
     if (!replay(events.map((e) => e.event))) throw new Error('unknown event');
   } catch (error) {
     console.warn('Import rejected: the event log does not replay.', error);
-    throw new GameImportError('invalid');
+    throw new GameImportError(importFailure(stateVersion));
   }
   return { title: exported.game.title, events };
+}
+
+/** Why a file written at `stateVersion` whose log doesn't replay is refused. */
+export function importFailure(stateVersion: number): GameImportFailure {
+  return stateVersion < STATE_VERSION ? 'olderVersion' : 'invalid';
 }

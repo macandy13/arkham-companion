@@ -1,0 +1,61 @@
+/**
+ * An event as an older app version wrote it: only its `type` is known before it is migrated and
+ * replayed. Game events (`Event`) and campaign log events (`CampaignEvent`) both have this shape.
+ */
+export interface LoggedEventJson {
+  readonly type: string;
+  readonly [field: string]: unknown;
+}
+
+/**
+ * How the logs of one `STATE_VERSION` bump change, so a save from before it still loads. `to` is
+ * the version the bump introduced; each function turns one event of the version before into the
+ * events that say the same now (none to drop it, several to split it). A function left out keeps
+ * that log's events as they are. A bump that changes only `GameState`, not an event's shape, needs
+ * no entry: the old log replays into the new state as it is.
+ */
+export interface LogMigration {
+  readonly to: number;
+  /** A game's event; it rewrites the campaign log `ScenarioStarted` copies itself. */
+  readonly gameEvent?: (event: LoggedEventJson) => readonly LoggedEventJson[];
+  /** An event of a campaign's log. */
+  readonly campaignEvent?: (event: LoggedEventJson) => readonly LoggedEventJson[];
+}
+
+/**
+ * The migrations of every `STATE_VERSION` bump that changed an event's shape, oldest first. Add
+ * one with the bump, so saves and exports from before it keep loading.
+ */
+export const LOG_MIGRATIONS: readonly LogMigration[] = [];
+
+/** Which log an event list is: a game's or a campaign's (`LogMigration`). */
+export type LogKind = 'game' | 'campaign';
+
+/** One logged event as an export or store keeps it: the event and whatever it is stored with. */
+interface LogEntry {
+  readonly event: LoggedEventJson;
+}
+
+/**
+ * The entries of a log written at `version`, with their events migrated to the current
+ * `STATE_VERSION` by each migration newer than it, in order. An entry whose event a migration splits keeps its other
+ * fields (time, command, cause) on every event it became. Replay still checks the result, so a
+ * migration that misses a case is refused like any broken log.
+ */
+export function migrateLog<E extends LogEntry>(
+  kind: LogKind,
+  version: number,
+  entries: readonly E[],
+  migrations: readonly LogMigration[] = LOG_MIGRATIONS,
+): E[] {
+  return migrations
+    .filter((migration) => migration.to > version)
+    .reduce<E[]>(
+      (log, migration) => {
+        const migrate = kind === 'game' ? migration.gameEvent : migration.campaignEvent;
+        if (!migrate) return log;
+        return log.flatMap((entry) => migrate(entry.event).map((event) => ({ ...entry, event })));
+      },
+      [...entries],
+    );
+}

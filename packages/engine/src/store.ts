@@ -7,7 +7,10 @@ import type { CampaignEvent } from './campaign/campaign_events';
 import type { CampaignChangeCause } from './campaign/campaign_notices';
 import type { CampaignLog, CampaignResult } from './campaign/campaign_log';
 
-/** Version of the persisted `GameState` shape; bump together with a migration when `GameState` changes. */
+/**
+ * Version of the persisted `GameState` and event shapes, written into every export. Bump it when
+ * either changes; a bump that changes an event's shape adds its `LogMigration`.
+ */
 export const STATE_VERSION = 8;
 
 /** Optional metadata given to `GameStore.createGame`. */

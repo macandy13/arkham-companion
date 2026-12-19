@@ -116,15 +116,33 @@ describe('game export format', () => {
     expect(replay(parsed.events.map((e) => e.event))).toEqual(replay(events));
   });
 
-  it.each([
-    { name: 'a newer', stateVersion: STATE_VERSION + 1, failure: 'newerVersion' },
-    { name: 'an older', stateVersion: STATE_VERSION - 1, failure: 'olderVersion' },
-  ])('rejects an export from $name state version', ({ stateVersion, failure }) => {
+  it('rejects an export from a newer state version', () => {
     const text = JSON.stringify({
       ...JSON.parse(serialiseGameExport('t', 0, stored([started]))),
-      stateVersion,
+      stateVersion: STATE_VERSION + 1,
     });
-    expect(failureOf(text)).toBe(failure);
+    expect(failureOf(text)).toBe('newerVersion');
+  });
+
+  it('imports an export from an older state version whose events still replay', () => {
+    const events = [started, doom(2)];
+    const text = JSON.stringify({
+      ...JSON.parse(serialiseGameExport('t', 0, stored(events))),
+      stateVersion: STATE_VERSION - 1,
+    });
+    const parsed = parseGameExport(text);
+    expect(replay(parsed.events.map((e) => e.event))).toEqual(replay(events));
+  });
+
+  it('refuses an export from an older state version whose log no longer replays as older', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const text = JSON.stringify({
+      ...JSON.parse(
+        serialiseGameExport('t', 0, stored([{ type: 'RetiredEvent' } as unknown as Event])),
+      ),
+      stateVersion: STATE_VERSION - 1,
+    });
+    expect(failureOf(text)).toBe('olderVersion');
   });
 
   it('rejects text that is not JSON, other JSON and unknown events', () => {

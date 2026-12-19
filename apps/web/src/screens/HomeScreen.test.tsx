@@ -406,21 +406,31 @@ describe('HomeScreen', () => {
   });
 
   it.each([
-    { name: 'a newer', stateVersion: STATE_VERSION + 1, message: /newer version/ },
-    { name: 'an older', stateVersion: STATE_VERSION - 1, message: /older version/ },
-  ])(
-    'explains why a file from $name version cannot be imported',
-    async ({ stateVersion, message }) => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      await renderHome([]);
-      const file = new File([JSON.stringify({ stateVersion })], 'game.json');
-
-      fireEvent.change(await screen.findByLabelText('Load a saved game'), {
-        target: { files: [file] },
-      });
-
-      expect((await screen.findByRole('alert')).textContent).toMatch(message);
-      expect(warn).toHaveBeenCalledWith(expect.stringContaining('import'), expect.any(Error));
+    {
+      name: 'a newer version',
+      exported: { stateVersion: STATE_VERSION + 1 },
+      message: /newer version/,
     },
-  );
+    {
+      name: 'an older version whose log no longer replays',
+      exported: {
+        format: 'arkham-companion-game',
+        stateVersion: STATE_VERSION - 1,
+        game: { title: 'Old save', createdAt: 1 },
+        events: [{ timestamp: 1, commandId: 'c1', event: { type: 'RetiredEvent' } }],
+      },
+      message: /older version/,
+    },
+  ])('explains why a file from $name cannot be imported', async ({ exported, message }) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await renderHome([]);
+    const file = new File([JSON.stringify(exported)], 'game.json');
+
+    fireEvent.change(await screen.findByLabelText('Load a saved game'), {
+      target: { files: [file] },
+    });
+
+    expect((await screen.findByRole('alert')).textContent).toMatch(message);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('import'), expect.any(Error));
+  });
 });
