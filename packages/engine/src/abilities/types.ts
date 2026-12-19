@@ -340,6 +340,13 @@ export type EachInvestigatorRef = {
   bearerOf?: RelativeCard;
   /** Only those holding a number of `token`s in range ("each investigator with 2 or more clues"). */
   holding?: { token: TokenKind } & StatRange;
+  /** Only the one the enemy it names is engaged with ("while engaged with an investigator …"). */
+  engagedWith?: RelativeCard;
+  /**
+   * Only those whose `stat` (`investigatorMeasure`) is in range ("an investigator with remaining
+   * sanity 4 or fewer", Screeching Byakhee).
+   */
+  measuring?: { stat: InvestigatorMeasure } & StatRange;
 };
 
 /**

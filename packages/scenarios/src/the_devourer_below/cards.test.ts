@@ -391,6 +391,26 @@ describe('The Devourer Below card abilities', () => {
     });
   });
 
+  describe('Screeching Byakhee', () => {
+    it.each([
+      { horror: 1, left: 5, fight: 3, evade: 3 },
+      { horror: 2, left: 4, fight: 4, evade: 4 },
+    ])(
+      'has fight $fight and evade $evade engaged with alice (sanity 6) at $left sanity left',
+      ({ horror, fight, evade }) => {
+        const byakhee = instanceId('byakhee');
+        const table = PlayTable.start(
+          newGame()
+            .withLocation(mainPath, cardOf('01149'), { revealed: true })
+            .withInvestigator(alice, { locationId: mainPath, sanity: 6, tokens: { horror } })
+            .withCard(byakhee, cardOf('01175'), engagedWith(alice)),
+        );
+
+        expect(table.board.enemyStats(byakhee)).toMatchObject({ fight, evade });
+      },
+    );
+  });
+
   describe('The Yellow Sign', () => {
     it.each([
       { result: 'pass', horror: 0, taken: [] },

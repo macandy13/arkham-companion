@@ -24,6 +24,8 @@ import {
   cardDbWith,
   decisionId,
   eachInvestigator,
+  thereAre,
+  self,
   encounterSetCode,
   endScenario,
   fixed,
@@ -159,6 +161,9 @@ const umordhothsWrath = decisionTextKey(UMORDHOTHS_WRATH_DECISION);
 const litaSacrifice = decisionTextKey(LITA_SACRIFICE_DECISION);
 const woods = ['Woods'];
 /** "A [[Monster]] enemy", which agenda 1's reverse side discards until. */
+/** "Screeching Byakhee gets +1 fight and +1 evade" while its engaged investigator is near madness. */
+const byakheeFrenzy = ['fight', 'evade'] as const;
+
 const monsterEnemy = { trait: trait('Monster'), typeCode: 'enemy' } as const;
 
 /**
@@ -190,8 +195,8 @@ function enemiesToTheRitualSite(count: number): AbilityEffect[] {
  *
  * - Twisting Paths' moving-out test (setup connects the Main Path to each
  *   Woods location)
- * - the Agents' constant and attack abilities (Screeching Byakhee, Yithian
- *   Observer, #1944), the madness weaknesses and Offer of Power's 2 cards
+ * - Yithian Observer's attack ability (#1944), the madness weaknesses and
+ *   Offer of Power's 2 cards
  */
 export const theDevourerBelowCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -489,6 +494,15 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     victory: 1,
     quantity: 2,
     keywords: [prey('Lowest remaining sanity'), { name: 'hunter' }],
+    modifiers: byakheeFrenzy.map((value) => ({
+      value,
+      of: 'self',
+      by: 1,
+      while: thereAre(
+        eachInvestigator({ engagedWith: self(), measuring: { stat: 'remainingSanity', max: 4 } }),
+        { min: 1 },
+      ),
+    })),
   }),
   build.treachery({
     code: '01176',

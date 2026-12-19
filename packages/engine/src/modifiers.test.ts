@@ -8,6 +8,7 @@ import {
   blankLocation,
   blankTreachery,
   correctHandSize,
+  eachInvestigator,
   effectiveValue,
   encounterDiscard,
   engagedWith,
@@ -28,6 +29,7 @@ import {
   playAreaOf,
   self,
   statOf,
+  thereAre,
   tokensOn,
   you,
 } from './index';
@@ -788,5 +790,46 @@ describe('a hand size modifier', () => {
       .start();
 
     expect(boardView(context, state).investigator(alice).handSize).toBeUndefined();
+  });
+});
+
+describe('a modifier that holds only while its condition does', () => {
+  /**
+   * Like Screeching Byakhee: +1 fight while engaged with an investigator with remaining sanity 4 or
+   * fewer.
+   */
+  const byakhee = blankEnemy('byakhee', {
+    fight: 3,
+    modifiers: [
+      {
+        value: 'fight',
+        of: 'self',
+        by: 1,
+        while: thereAre(
+          eachInvestigator({ engagedWith: self(), measuring: { stat: 'remainingSanity', max: 4 } }),
+          { min: 1 },
+        ),
+      },
+    ],
+  });
+
+  it.each([
+    { name: 'engaged with alice at 5 sanity left', horror: 1, zone: engagedWith(alice), fight: 3 },
+    { name: 'engaged with alice at 4 sanity left', horror: 2, zone: engagedWith(alice), fight: 4 },
+    {
+      name: 'unengaged in the hall, alice at 4 sanity left',
+      horror: 2,
+      zone: atLocation(hall),
+      fight: 3,
+    },
+  ])('has fight $fight $name (sanity 6)', ({ horror, zone, fight }) => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: study, sanity: 6, tokens: { horror } })
+      .withCard(ghoul, byakhee, zone)
+      .start();
+
+    expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'fight')).toBe(fight);
   });
 });
