@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   atLocation,
   beneath,
@@ -43,10 +43,6 @@ const renderGhoulDetails = (table: PlayTable, onClose = vi.fn()) => {
 };
 
 const group = (name: string) => screen.getByRole('region', { name });
-
-/** Opens the tray of the ghoul's rarer corrections behind ⋮ More (Disengage, Defeat, Move to …). */
-const openMoreOnGhoul = () =>
-  fireEvent.click(screen.getByRole('button', { name: 'More ways to adjust ghoul' }));
 
 describe('EnemyDetails', () => {
   beforeAll(async () => {
@@ -347,7 +343,6 @@ describe('EnemyDetails', () => {
     const table = PlayTable.start(ghoulOnAlder);
     const onClose = renderGhoulDetails(table);
 
-    openMoreOnGhoul();
     fireEvent.click(screen.getByRole('button', { name: button }));
 
     expect(onClose).toHaveBeenCalled();
@@ -355,43 +350,71 @@ describe('EnemyDetails', () => {
     expect(table.board.enemiesEngagedWith(alder)).toEqual([]);
   });
 
-  it('keeps damage and Remind in the Adjust group, the rest behind ⋮ More', () => {
+  it('offers damage, disengage and defeat first, then the card effects for alder, whom the ghoul is engaged with, and brook, who shares the study', () => {
     renderGhoulDetails(PlayTable.start(ghoulOnAlder));
 
     const offered = within(group('Adjust')).getAllByRole('button');
     expect(offered.map((button) => button.getAttribute('aria-label'))).toEqual([
       'Deal 1 damage',
+      'Disengage',
+      'Defeat',
+      'Mark evaded by alder',
+      'Engages brook',
+      'Discard ghoul',
+      'Move ghoul to…',
       'Put a reminder on ghoul',
-      'More ways to adjust ghoul',
+      'Exhaust',
     ]);
   });
 
-  it('offers the card effects for alder, whom the ghoul is engaged with, and brook, who shares the study, behind ⋮ More', () => {
-    renderGhoulDetails(PlayTable.start(ghoulOnAlder));
+  describe('on a phone', () => {
+    beforeEach(() => {
+      // jsdom has no media queries, so the details are told they are on a phone.
+      vi.stubGlobal('matchMedia', () => ({
+        matches: true,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+    });
+    afterEach(() => vi.unstubAllGlobals());
 
-    openMoreOnGhoul();
+    it('keeps damage, disengage and defeat in the Adjust group, the rest behind ⋮ More', () => {
+      renderGhoulDetails(PlayTable.start(ghoulOnAlder));
 
-    const tray = screen.getByRole('complementary', { name: 'More ways to adjust ghoul' });
-    expect(
-      within(tray)
-        .getAllByRole('button')
-        .map((button) => button.getAttribute('aria-label')),
-    ).toEqual([
-      'Disengage',
-      'Mark evaded by alder',
-      'Engages brook',
-      'Defeat',
-      'Discard ghoul',
-      'Move ghoul to…',
-      'Exhaust',
-    ]);
+      const offered = within(group('Adjust')).getAllByRole('button');
+      expect(offered.map((button) => button.getAttribute('aria-label'))).toEqual([
+        'Deal 1 damage',
+        'Disengage',
+        'Defeat',
+        'More ways to adjust ghoul',
+      ]);
+    });
+
+    it('opens the evade and engage effects, Move to, Remind and Exhaust on the ⋮ More tray', () => {
+      renderGhoulDetails(PlayTable.start(ghoulOnAlder));
+
+      fireEvent.click(screen.getByRole('button', { name: 'More ways to adjust ghoul' }));
+
+      const tray = screen.getByRole('complementary', { name: 'More ways to adjust ghoul' });
+      expect(
+        within(tray)
+          .getAllByRole('button')
+          .map((button) => button.getAttribute('aria-label')),
+      ).toEqual([
+        'Mark evaded by alder',
+        'Engages brook',
+        'Discard ghoul',
+        'Move ghoul to…',
+        'Put a reminder on ghoul',
+        'Exhaust',
+      ]);
+    });
   });
 
   it('"Mark evaded by alder" closes and leaves the ghoul exhausted and unengaged, without a test', () => {
     const table = PlayTable.start(ghoulOnAlder);
     const onClose = renderGhoulDetails(table);
 
-    openMoreOnGhoul();
     fireEvent.click(screen.getByRole('button', { name: 'Mark evaded by alder' }));
 
     expect(onClose).toHaveBeenCalled();
@@ -404,7 +427,6 @@ describe('EnemyDetails', () => {
     const table = PlayTable.start(ghoulOnAlder);
     const onClose = renderGhoulDetails(table);
 
-    openMoreOnGhoul();
     fireEvent.click(screen.getByRole('button', { name: 'Engages brook' }));
 
     expect(onClose).not.toHaveBeenCalled();
@@ -415,11 +437,9 @@ describe('EnemyDetails', () => {
     const table = PlayTable.start(ghoulOnAlder);
     renderGhoulDetails(table);
 
-    openMoreOnGhoul();
     fireEvent.click(screen.getByRole('button', { name: 'Exhaust' }));
     cleanup();
     renderGhoulDetails(table);
-    openMoreOnGhoul();
 
     expect(table.board.enemies).toMatchObject([
       { name: 'ghoul', engagedWith: alder, exhausted: true },
@@ -463,8 +483,6 @@ describe('EnemyDetails', () => {
         </PlayingOn>,
       );
 
-      openMoreOnGhoul();
-
       expect(screen.queryByRole('button', { name: 'Mark evaded by alder' }) !== null).toBe(evades);
       expect(screen.queryByRole('button', { name: 'Engages alder' }) !== null).toBe(engages);
     },
@@ -482,7 +500,6 @@ describe('EnemyDetails', () => {
     );
     const onClose = renderGhoulDetails(table);
 
-    openMoreOnGhoul();
     fireEvent.click(screen.getByRole('button', { name: 'Ways to swap places' }));
     const ways = screen.getByRole('list', { name: 'Ways to swap places' });
     expect(
@@ -509,7 +526,6 @@ describe('EnemyDetails', () => {
       const table = PlayTable.start(ghoulOnAlder.withAct(plainAct, blankAct('plain_act')));
       const onClose = renderGhoulDetails(table);
 
-      openMoreOnGhoul();
       for (const opener of menu) fireEvent.click(screen.getByRole('button', { name: opener }));
       fireEvent.click(screen.getByRole('button', { name: button }));
       await act(async () => {});

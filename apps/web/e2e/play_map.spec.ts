@@ -365,9 +365,8 @@ test('swap Roland Banks with a Ghoul Minion as a card says', async ({ page }) =>
     await expect(minion('Attic')).toBeVisible();
   });
 
-  await test.step('Tap it and open its ways to swap places behind ⋮ More: Roland Banks, in the Hallway, is one', async () => {
+  await test.step('Tap it and open its ways to swap places: Roland Banks, in the Hallway, is one', async () => {
     await minion('Attic').click();
-    await details.getByRole('button', { name: 'More ways to adjust Ghoul Minion' }).click();
     await details.getByRole('button', { name: 'Ways to swap places' }).click();
     await expect(
       details.getByRole('button', { name: 'Swap places with Roland Banks' }),

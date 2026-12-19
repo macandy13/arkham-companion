@@ -33,9 +33,10 @@ import { CardStats } from '../screens/CardStats';
  * allow them against it (`BoardView.enemyActions`): fight, evade and engage as actions, which
  * count off what they cost (`BoardView.actionCost`), then fight and evade without an action, as some cards allow; at any time, in a
  * the Adjust group every card's details share (`CardAdjustments`, MU.8), what card effects do to
- * an enemy first: deal 1 damage, disengage it, evade or engage it for each investigator
- * `BoardView.enemyCardEffects` names, swap places with it (one pill whose menu names each
- * investigator elsewhere, Ethereal Slip), defeat it; then the shared pills: Move to… (the discard
+ * an enemy first, the everyday ones ahead: deal 1 damage, disengage it, defeat it; then evade or
+ * engage it for each investigator `BoardView.enemyCardEffects` names and swap places with it (one
+ * pill whose menu names each investigator elsewhere, Ethereal Slip), which on a phone wait behind
+ * ⋮ More with the shared pills (MI.10); then the shared pills: Move to… (the discard
  * pile, the encounter deck, aside, the victory display, out of the game or beneath the act or
  * agenda, Smoke and Mirrors' interrogated suspects), turn it over or swap it, Remind (MH.4c, its
  * page lists them, `CardReminders`) and exhaust or ready it.
@@ -168,15 +169,6 @@ export function EnemyDetails({
             onDone={close}
             rare={
               <>
-                {enemy.engagedWith !== undefined && (
-                  <ActionButton
-                    icon="disengage"
-                    caption={t('enemy.caption.disengage')}
-                    name={t('enemy.disengage')}
-                    disabled={busy}
-                    onClick={step(() => actions.perform(disengageEnemy(enemy.id)), 'close')}
-                  />
-                )}
                 {effects.evade.map((investigator) => (
                   <ActionButton
                     key={investigator}
@@ -214,13 +206,6 @@ export function EnemyDetails({
                     onClick={step(() => actions.engage(enemy.id, { byCard: investigator }), 'stay')}
                   />
                 ))}
-                <ActionButton
-                  icon="defeat"
-                  caption={t('enemy.caption.defeat')}
-                  name={t('enemy.defeat')}
-                  disabled={busy}
-                  onClick={step(() => actions.perform(defeatEnemy(enemy.id)), 'close')}
-                />
               </>
             }
           >
@@ -230,6 +215,22 @@ export function EnemyDetails({
               name={t('enemy.damage')}
               disabled={busy}
               onClick={step(() => actions.perform(dealDamageTo(enemy.id, 1)), 'stay')}
+            />
+            {enemy.engagedWith !== undefined && (
+              <ActionButton
+                icon="disengage"
+                caption={t('enemy.caption.disengage')}
+                name={t('enemy.disengage')}
+                disabled={busy}
+                onClick={step(() => actions.perform(disengageEnemy(enemy.id)), 'close')}
+              />
+            )}
+            <ActionButton
+              icon="defeat"
+              caption={t('enemy.caption.defeat')}
+              name={t('enemy.defeat')}
+              disabled={busy}
+              onClick={step(() => actions.perform(defeatEnemy(enemy.id)), 'close')}
             />
           </CardAdjustments>
         </ActionGroup>

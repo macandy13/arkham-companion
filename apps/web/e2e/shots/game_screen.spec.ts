@@ -426,14 +426,14 @@ test("the Ghoul Priest's details opened from its card on Roland Banks' turn, bot
 
   const details = page.getByRole('dialog', { name: 'Ghoul Priest' });
   await expect(details.getByRole('button', { name: 'Fight · 3 actions' })).toBeVisible();
-  await expect(
-    details.getByRole('button', { name: 'More ways to adjust Ghoul Priest' }),
-  ).toBeVisible();
+  await expect(details.getByRole('button', { name: 'Defeat' })).toBeVisible();
 });
 
-test("the Ghoul Priest's rarer corrections opened behind ⋮ More, Mark evaded by Roland Banks among them", async ({
+test("the Ghoul Priest's rarer corrections opened behind ⋮ More on a phone, Mark evaded by Roland Banks among them", async ({
   page,
+  isMobile,
 }) => {
+  test.skip(!isMobile, 'a tablet or computer shows every pill in the row');
   await resumeImportedGame(
     page,
     'Roland Banks threatened',
@@ -448,7 +448,7 @@ test("the Ghoul Priest's rarer corrections opened behind ⋮ More, Mark evaded b
 
   const tray = details.getByRole('complementary', { name: 'More ways to adjust Ghoul Priest' });
   await expect(tray.getByRole('button', { name: 'Mark evaded by Roland Banks' })).toBeVisible();
-  await expect(tray.getByRole('button', { name: 'Defeat' })).toBeVisible();
+  await expect(tray.getByRole('button', { name: 'Put a reminder on Ghoul Priest' })).toBeVisible();
 });
 
 test("the Ghoul Priest's ways to fight opened from its details: as an action, without one, or by card effect", async ({

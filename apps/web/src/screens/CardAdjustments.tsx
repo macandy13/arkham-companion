@@ -14,6 +14,7 @@ import { MoveToAction } from './MoveToAction';
 import { CardSideActions } from './CardSideActions';
 import { RemindAction } from './RemindAction';
 import { MoreActions } from './MoreActions';
+import { usePhone } from './usePhone';
 
 /**
  * What the players do by hand to a card on the table, as a card or a correction says, the same
@@ -28,9 +29,10 @@ import { MoreActions } from './MoreActions';
  * The same Adjust group on every card's details (MU.8): a card type's own corrections come first
  * (`children`: an enemy's damage, disengage and defeat, a location's reveal and removal), then the
  * shared pills; a location has no Move to (`movable`), as its removal is its own pill.
- * With `rare` (an enemy's, MI.10) only the card type's own everyday corrections (`children`) and
- * Remind stay in the row; `rare` and the shared pills but Remind go behind one ⋮ More pill
- * (`MoreActions`), as the row would otherwise grow wider than the actions above it.
+ * A card type's `rare` corrections (an enemy's, MI.10) follow its own on a tablet or computer;
+ * on a phone (`usePhone`) only its own everyday corrections (`children`) stay in the row, and
+ * `rare`, the shared pills and Remind go behind one ⋮ More pill (`MoreActions`), as the row would
+ * otherwise grow wider than the narrow screen.
  * `onDone` runs as a pill is pressed, for a view that closes then; `onMoved` instead as a place is
  * picked, for a view that stays open on a blank card but must make way for the map, where the
  * players tap the location a treachery is attached to. Nothing is pressed while a step
@@ -53,11 +55,12 @@ export function CardAdjustments({
   movable?: boolean;
   /** The card type's own corrections, before the shared ones. */
   children?: ReactNode;
-  /** The card type's rare corrections, which move the shared ones behind ⋮ More with them. */
+  /** The card type's rarer corrections, which take the shared ones behind ⋮ More with them on a phone. */
   rare?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { actions, busy } = usePlay();
+  const phone = usePhone();
   const treachery = card.type === 'treachery';
   // Roald Ellsworth blanks a treachery only during a turn, the one whose end lifts it.
   const blankable = treachery && !card.blank && board.turn !== undefined;
@@ -93,14 +96,14 @@ export function CardAdjustments({
     </>
   );
   const remind = <RemindAction board={board} card={card} />;
-  if (rare !== undefined)
+  if (rare !== undefined && phone)
     return (
       <>
         {children}
-        {remind}
         <MoreActions title={t('cardActions.moreFor', { card: card.name })} disabled={busy}>
           {rare}
           {shared}
+          {remind}
           {exhaust}
         </MoreActions>
       </>
@@ -108,6 +111,7 @@ export function CardAdjustments({
   return (
     <>
       {children}
+      {rare}
       {shared}
       {remind}
       {exhaust}
