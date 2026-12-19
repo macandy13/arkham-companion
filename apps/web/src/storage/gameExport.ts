@@ -125,7 +125,7 @@ export function parseGameExport(text: string): ImportedGame {
 /** The game in the JSON of a game's export file (`readExportJson`); throws `GameImportError`. */
 export function gameFromExportJson(json: unknown): ImportedGame {
   const parsed = exportSchema.safeParse(json);
-  if (!parsed.success) throw new GameImportError('invalid');
+  if (!parsed.success) throw new GameImportError(layoutFailure(json));
   return toImportedGame(parsed.data, parsed.data.stateVersion);
 }
 
@@ -158,4 +158,13 @@ export function toImportedGame(
 /** Why a file written at `stateVersion` whose log doesn't replay is refused. */
 export function importFailure(stateVersion: number): GameImportFailure {
   return stateVersion < STATE_VERSION ? 'olderVersion' : 'invalid';
+}
+
+/**
+ * Why a file whose layout the schema refuses is refused: an older app's file may have had another
+ * layout, which no `LogMigration` reaches (they rewrite events only).
+ */
+export function layoutFailure(json: unknown): GameImportFailure {
+  const version = z.looseObject({ stateVersion: z.number() }).safeParse(json);
+  return version.success ? importFailure(version.data.stateVersion) : 'invalid';
 }

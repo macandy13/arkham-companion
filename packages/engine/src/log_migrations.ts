@@ -12,7 +12,8 @@ export interface LoggedEventJson {
  * the version the bump introduced; each function turns one event of the version before into the
  * events that say the same now (none to drop it, several to split it). A function left out keeps
  * that log's events as they are. A bump that changes only `GameState`, not an event's shape, needs
- * no entry: the old log replays into the new state as it is.
+ * no entry: the old log replays into the new state as it is. A migration rewrites events only: an
+ * older file whose outer layout or causes no longer fit is refused as from an older version.
  */
 export interface LogMigration {
   readonly to: number;

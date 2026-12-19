@@ -16,6 +16,7 @@ import {
   exportedGameSchema,
   gameFromExportJson,
   importFailure,
+  layoutFailure,
   readExportJson,
   toImportedGame,
 } from './gameExport';
@@ -109,7 +110,7 @@ export function parseExportFile(text: string): ParsedExport {
   const format = z.looseObject({ format: z.literal(FORMAT) }).safeParse(json);
   if (!format.success) return { kind: 'game', game: gameFromExportJson(json) };
   const parsed = exportSchema.safeParse(json);
-  if (!parsed.success) throw new GameImportError('invalid');
+  if (!parsed.success) throw new GameImportError(layoutFailure(json));
   // The schema cannot vouch for event payloads, but the cast is checked by the replay below; it
   // checked the causes in full.
   const { stateVersion } = parsed.data;

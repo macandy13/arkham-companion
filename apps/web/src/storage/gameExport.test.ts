@@ -134,6 +134,15 @@ describe('game export format', () => {
     expect(replay(parsed.events.map((e) => e.event))).toEqual(replay(events));
   });
 
+  it('refuses an export from an older state version whose layout changed as older', () => {
+    const text = JSON.stringify({
+      format: 'arkham-companion-game',
+      stateVersion: STATE_VERSION - 1,
+      name: 'a layout without game',
+    });
+    expect(failureOf(text)).toBe('olderVersion');
+  });
+
   it('refuses an export from an older state version whose log no longer replays as older', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const text = JSON.stringify({
