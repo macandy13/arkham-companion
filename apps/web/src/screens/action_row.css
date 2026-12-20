@@ -80,6 +80,8 @@
   gap: var(--space-1);
   align-items: center;
   padding: var(--space-1);
+  /* Also for a pill that opens a menu (⋮ More), which base.css would otherwise draw round. */
+  border-radius: var(--radius);
   font-size: var(--font-size-caption);
   white-space: nowrap;
 }
