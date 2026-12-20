@@ -129,10 +129,12 @@ import {
 import {
   skillTestSuggestion,
   tokenModifier,
+  type RevealRules,
   type SkillTestContext,
   type SkillTestInput,
 } from './skill_modifiers';
 import { skillTestOdds, type SkillTestOdds } from './skill_test_odds';
+import { revealRules } from './token_effects';
 import { victoryPoints } from './victory';
 import { cardKeywords } from './card_keywords';
 import type {
@@ -587,6 +589,12 @@ export interface DecisionView extends ChoiceView {
    * skill do you test?") names the card that asks it.
    */
   about?: CardName;
+  /**
+   * Only for a basic action's skill test: the card it is about (`Decision.subject`), the location
+   * investigated or the enemy fought or evaded, which can be elsewhere than the tester (In the Know), so the draw
+   * reads that location's extra token (`BoardView.revealRules`).
+   */
+  testSubject?: InstanceId;
   /**
    * The card the dialog shows beside its question: the card the decision is about, else the
    * encounter card whose revelation asks it (`BoardView.resolving`), so a test an encounter card
@@ -1269,14 +1277,21 @@ export class BoardView {
    * A skill test the players take at the table outside any decision, such as one a player card
    * asks for: the investigator's skill against the `test`'s difficulty, with the players'
    * `input` (their modifier and the tokens they drew), as `skillTestSuggestion` computes it at
-   * their location. Nothing is played: the game does not change.
+   * their location, about `subject` for a basic action's test (`DecisionView.testSubject`: the
+   * Hunting Nightgaunt evaded). Nothing is played: the game does not change.
    */
   skillTest(
     investigator: InvestigatorId,
     test: SkillTest,
     input: SkillTestInput = {},
+    subject?: InstanceId,
   ): SkillTestSuggestion {
-    return skillTestSuggestion(this.ctx, this.state, this.testContext(investigator, test), input);
+    return skillTestSuggestion(
+      this.ctx,
+      this.state,
+      this.testContext(investigator, test, subject),
+      input,
+    );
   }
 
   /**
@@ -1288,23 +1303,39 @@ export class BoardView {
     investigator: InvestigatorId,
     test: SkillTest,
     input: Omit<SkillTestInput, 'tokens'> = {},
+    subject?: InstanceId,
   ): SkillTestOdds {
     return skillTestOdds(
       this.ctx,
       this.state,
-      this.testContext(investigator, test),
+      this.testContext(investigator, test, subject),
       this.state.chaosBag,
       input,
     );
   }
 
-  /** `investigator`'s `test` at their location, as token values see it. */
-  private testContext(investigator: InvestigatorId, test: SkillTest): SkillTestContext {
+  /**
+   * What makes `investigator`'s `test` about `subject` (`DecisionView.testSubject`) reveal more
+   * than one token now (`revealRules`: the symbol tokens that make them reveal another, a
+   * location's extra token), for the draw of the skill test dialog and the play tester
+   * (`drawTokens`, `continueDraw`).
+   */
+  revealRules(investigator: InvestigatorId, test: SkillTest, subject?: InstanceId): RevealRules {
+    return revealRules(this.ctx, this.state, this.testContext(investigator, test, subject));
+  }
+
+  /** `investigator`'s `test` about `subject` at their location, as token values see it. */
+  private testContext(
+    investigator: InvestigatorId,
+    test: SkillTest,
+    subject?: InstanceId,
+  ): SkillTestContext {
     const { locationId } = requireInvestigator(this.state, investigator);
     return {
       investigatorId: investigator,
       ...test,
       ...(locationId === undefined ? {} : { locationId }),
+      ...(subject === undefined ? {} : { subject }),
     };
   }
 
@@ -1969,6 +2000,7 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
     ...listIfAny('waiting', waiting),
     ...(decision.decider.kind === 'investigator' ? { for: decision.decider.investigatorId } : {}),
     ...(decision.skillTest ? { test: decision.skillTest } : {}),
+    ...(decision.skillTest?.action && decision.subject ? { testSubject: decision.subject } : {}),
     ...(decision.skillTest?.action === undefined ? {} : { action: decision.skillTest.action }),
     ...withAsksMargin(ctx, state, decision),
     ...choiceView(decision),

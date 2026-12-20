@@ -4,6 +4,8 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  boardView,
+  engagedWith,
   instanceId,
   investigatorId,
   newGame,
@@ -13,9 +15,10 @@ import {
   type Difficulty,
   type GameState,
   type ScenarioReference,
+  type SkillTest,
   type SkillTestOutcome,
 } from '@arkham/engine';
-import { afterAnsweredTest, tokensOf } from '@arkham/engine/test/utils';
+import { afterAnsweredTest, answerTest, codesIn, tokensOf } from '@arkham/engine/test/utils';
 import { theDevourerBelow, theGathering, theMidnightMasks } from '../index';
 
 const study = instanceId('study');
@@ -24,9 +27,12 @@ const dread = instanceId('dread');
 const cultistHere = instanceId('cultist_here');
 const cultistNextDoor = instanceId('cultist_next_door');
 const alice = investigatorId('alice');
+/** A willpower (3) test of a card, which no location adds a token to. */
+const willpowerTest: SkillTest = { skill: 'willpower', difficulty: 3 };
 const cultistCard = blankEnemy('cultist', { traits: [trait('Cultist')] });
 const ghoulCard = blankEnemy('ghoul', { traits: [trait('Ghoul')] });
 const monsterCard = blankEnemy('monster', { traits: [trait('Monster')] });
+const ancientOneCard = blankEnemy('ancient_one', { traits: [trait('Ancient One')] });
 
 /**
  * Alice (2 clues) in the study, next to the hall, testing her willpower against the treachery in
@@ -93,6 +99,58 @@ describe('The Gathering reference card', () => {
       expect(woundsOf(afterTest(table, 'pass', ['tablet']))).toEqual(wounds);
     },
   );
+
+  it.each([
+    { difficulty: 'standard' as const, revealing: [] },
+    { difficulty: 'hard' as const, revealing: ['cultist'] },
+  ])(
+    'makes alice reveal another token after $revealing on $difficulty',
+    ({ difficulty, revealing }) => {
+      const { context, state } = aliceTesting(theGathering.reference, difficulty).start();
+
+      expect(boardView(context, state).revealRules(alice, willpowerTest).revealing).toEqual(
+        revealing,
+      );
+    },
+  );
+
+  it.each([
+    { outcome: 'fail' as const, ghoul: engagedWith(alice), deck: ['plain'] },
+    { outcome: 'pass' as const, ghoul: { kind: 'encounterDeck' }, deck: ['plain', 'ghoul'] },
+  ])(
+    'engages alice with the Ghoul from under the encounter deck for the skull on hard when she answers $outcome',
+    ({ outcome, ghoul, deck }) => {
+      const table = aliceTesting(theGathering.reference, 'hard')
+        .withCard(instanceId('plain'), blankTreachery('plain'), { kind: 'encounterDeck' })
+        .withCard(instanceId('ghoul'), ghoulCard, { kind: 'encounterDeck' });
+
+      const state = afterTest(table, outcome, ['skull']);
+
+      expect(state.cards[instanceId('ghoul')]?.zone).toEqual(ghoul);
+      expect(codesIn(state, { kind: 'encounterDeck' })).toEqual(deck);
+    },
+  );
+
+  it.each([
+    { outcome: 'fail' as const, shuffled: true },
+    { outcome: 'pass' as const, shuffled: false },
+  ])(
+    'shuffles the encounter deck after the skull’s search on hard when alice answers $outcome: $shuffled',
+    ({ outcome, shuffled }) => {
+      const table = aliceTesting(theGathering.reference, 'hard')
+        .withCard(instanceId('plain'), blankTreachery('plain'), { kind: 'encounterDeck' })
+        .withCard(instanceId('ghoul'), ghoulCard, { kind: 'encounterDeck' });
+
+      const { events } = answerTest(table, {
+        investigator: alice,
+        card: dread,
+        outcome,
+        revealed: ['skull'],
+      });
+
+      expect(events.some(({ type }) => type === 'DeckShuffled')).toBe(shuffled);
+    },
+  );
 });
 
 describe('The Midnight Masks reference card', () => {
@@ -138,6 +196,24 @@ describe('The Midnight Masks reference card', () => {
       }).toEqual(clues);
     },
   );
+
+  it.each([
+    { cultists: 'with two Cultists in play', table: withTwoCultists('hard'), revealing: [] },
+    {
+      cultists: 'with no Cultist in play',
+      table: aliceTesting(theMidnightMasks.reference, 'hard'),
+      revealing: ['cultist'],
+    },
+  ])(
+    'makes alice reveal another token after $revealing on hard $cultists',
+    ({ table, revealing }) => {
+      const { context, state } = table.start();
+
+      expect(boardView(context, state).revealRules(alice, willpowerTest).revealing).toEqual(
+        revealing,
+      );
+    },
+  );
 });
 
 describe('The Devourer Below reference card', () => {
@@ -174,4 +250,37 @@ describe('The Devourer Below reference card', () => {
       expect(woundsOf(afterTest(table, 'pass', ['tablet']))).toEqual(wounds);
     },
   );
+
+  it.each([
+    { difficulty: 'standard' as const, ancientOne: 'in play', revealing: ['elderThing'] },
+    { difficulty: 'hard' as const, ancientOne: 'in play', revealing: ['elderThing'] },
+    { difficulty: 'hard' as const, ancientOne: 'set aside', revealing: [] },
+  ])(
+    'makes alice reveal another token after $revealing on $difficulty with an Ancient One $ancientOne',
+    ({ difficulty, ancientOne, revealing }) => {
+      const { context, state } = aliceTesting(theDevourerBelow.reference, difficulty)
+        .withCard(
+          instanceId('umordhoth'),
+          ancientOneCard,
+          ancientOne === 'in play' ? atLocation(hall) : { kind: 'setAside' },
+        )
+        .start();
+
+      expect(boardView(context, state).revealRules(alice, willpowerTest).revealing).toEqual(
+        revealing,
+      );
+    },
+  );
+
+  it('engages alice with a Monster from the encounter discard pile for the skull on hard when she fails', () => {
+    const table = aliceTesting(theDevourerBelow.reference, 'hard').withCard(
+      instanceId('monster'),
+      monsterCard,
+      { kind: 'encounterDiscard' },
+    );
+
+    const state = afterTest(table, 'fail', ['skull']);
+
+    expect(state.cards[instanceId('monster')]?.zone).toEqual(engagedWith(alice));
+  });
 });

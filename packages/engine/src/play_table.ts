@@ -26,6 +26,7 @@ import { compileSetup, type CampaignSetupOptions, type StandaloneSetupOptions } 
 import { execute, type ExecuteResult } from './execute';
 import {
   emptyState,
+  type ChaosToken,
   type Decision,
   type Difficulty,
   type GameState,
@@ -640,11 +641,16 @@ export class PlayTable {
   /**
    * The players report the skill test left open by an action (`result: 'open'`)
    * or raised by a card. `for` picks the tested investigator when several
-   * tests are open; `amount` is the count a pass confirms.
+   * tests are open; `amount` is the count a pass confirms; `revealed` are the chaos tokens the app
+   * drew for it (`ResolveDecision.revealed`).
    */
   resolveTest(
     result: SkillTestResult,
-    { for: investigator, amount }: { for?: InvestigatorRef; amount?: number } = {},
+    {
+      for: investigator,
+      amount,
+      revealed,
+    }: { for?: InvestigatorRef; amount?: number; revealed?: readonly ChaosToken[] } = {},
   ): void {
     const tested = investigator === undefined ? undefined : this.board.investigator(investigator);
     const seat = tested?.id;
@@ -657,7 +663,7 @@ export class PlayTable {
       ),
       `open skill test${tested === undefined ? '' : ` for ${tested.name}`}`,
     );
-    this.resolveTestDecision(decision, result, amount);
+    this.resolveTestDecision(decision, result, amount, revealed);
   }
 
   /** The basic resource action: 1 resource, provoking attacks of opportunity like any action. */
@@ -812,17 +818,20 @@ export class PlayTable {
    * `result` as the answer to a test: `pass`, `fail`, or a fail with the
    * `margin` it failed by.
    */
-  private resolveTestDecision(decision: Decision, result: SkillTestResult, amount?: number): void {
-    if (typeof result === 'string') {
-      this.resolve(decision, result, amount);
-      return;
-    }
+  private resolveTestDecision(
+    decision: Decision,
+    result: SkillTestResult,
+    amount?: number,
+    revealed?: readonly ChaosToken[],
+  ): void {
     this.play({
       type: 'ResolveDecision',
       decisionId: decision.id,
-      optionId: 'fail',
-      margin: result.failedBy,
+      ...(typeof result === 'string'
+        ? { optionId: result }
+        : { optionId: 'fail', margin: result.failedBy }),
       ...(amount === undefined ? {} : { amount }),
+      ...(revealed === undefined ? {} : { revealed }),
     });
   }
 

@@ -398,6 +398,20 @@ describe('Return to the Gathering location and enemy abilities', () => {
     expect(randomHandDiscards(table.events.slice(logged), tank)).toBe(1);
   });
 
+  it('ends tank’s turn after a skull while investigating the Bathroom, after the clue', () => {
+    const table = soloTable(1);
+    table.nextPhase();
+    table.startTurn(tank);
+    table.moveTo(tank, byName('Guest Hall'), { free: true });
+    table.moveTo(tank, byName('Bathroom'), { free: true });
+    table.investigate(tank, { result: 'open' });
+
+    table.resolveTest('pass', { revealed: ['skull'] });
+
+    expect(table.board.turn).toBeUndefined();
+    expect(table.board.investigator(tank)).toMatchObject({ actions: 0, clues: 1 });
+  });
+
   it('has each investigator discard 1 random card per point tank fails the Field of Graves by', () => {
     const table = twoThroughTheGateway();
     table.moveTo(tank, byName('Attic'), { free: true });

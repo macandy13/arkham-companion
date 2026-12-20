@@ -3,6 +3,7 @@ import {
   RELIANCES,
   STATE_VERSION,
   campaign,
+  migrateLog,
   type CampaignSummary,
   type ImportedCampaign,
   type ImportedGame,
@@ -14,6 +15,8 @@ import {
   exportedGame,
   exportedGameSchema,
   gameFromExportJson,
+  importFailure,
+  layoutFailure,
   readExportJson,
   toImportedGame,
 } from './gameExport';
@@ -107,17 +110,22 @@ export function parseExportFile(text: string): ParsedExport {
   const format = z.looseObject({ format: z.literal(FORMAT) }).safeParse(json);
   if (!format.success) return { kind: 'game', game: gameFromExportJson(json) };
   const parsed = exportSchema.safeParse(json);
-  if (!parsed.success) throw new GameImportError('invalid');
+  if (!parsed.success) throw new GameImportError(layoutFailure(json));
   // The schema cannot vouch for event payloads, but the cast is checked by the replay below; it
   // checked the causes in full.
-  const events = parsed.data.events as unknown as ImportedCampaign['events'];
+  const { stateVersion } = parsed.data;
+  const events = migrateLog(
+    'campaign',
+    stateVersion,
+    parsed.data.events,
+  ) as unknown as ImportedCampaign['events'];
   try {
     if (!campaign.replayEvents(events.map((e) => e.event))) throw new Error('unknown event');
   } catch (error) {
     console.warn('Import rejected: the campaign log does not replay.', error);
-    throw new GameImportError('invalid');
+    throw new GameImportError(importFailure(stateVersion));
   }
-  const games = parsed.data.games.map(toImportedGame);
+  const games = parsed.data.games.map((game) => toImportedGame(game, stateVersion));
   // The new id is moved into the log's start and each game's copy of the log
   // (`GameStore.importCampaign`); a file without them would leave a campaign that names no id.
   const startsCampaign = events[0]?.event.type === 'CampaignStarted';

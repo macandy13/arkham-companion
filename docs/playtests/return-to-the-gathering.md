@@ -30,11 +30,12 @@ Everything in [The Gathering's checklist](the-gathering.md) holds too, except wh
 - [ ] Corpse-Hungry Ghoul spawns in the Bedroom and hunts; Ghoul from the Depths spawns in the Bathroom and retaliates.
 - [ ] Grave-Eater's attack makes its target discard 1 random card, by hand.
 - [ ] The Zealot's Seal asks each investigator whether they hold 3 or fewer cards (1 damage and 1 horror) or 4 or more (willpower (2), 2 random discards on a fail).
+- [ ] Investigating the Bathroom with the app's chaos bag: a skull, cultist, tablet or auto-fail ends the investigator's turn after the test, with no actions left.
 - [ ] Chill from Below asks, for each point its willpower (3) test fails by, for a random discard or 1 damage with an empty hand.
 
 ## Left to the players
 
-- Bathroom: losing the remaining actions after a skull, cultist, tablet or auto-fail revealed while investigating it (#1878).
+- Bathroom: losing the remaining actions after a skull, cultist, tablet or auto-fail revealed while investigating it, when the tokens come from a real bag; the app's own draw ends the turn itself.
 - Acolyte of Umôrdhoth: it can't be evaded while engaged with an investigator with an empty hand; the app doesn't see hands (#643).
 - Everything The Gathering's checklist leaves to the players.
 

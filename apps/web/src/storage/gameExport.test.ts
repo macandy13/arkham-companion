@@ -124,10 +124,42 @@ describe('game export format', () => {
     expect(failureOf(text)).toBe('newerVersion');
   });
 
+  it('imports an export from an older state version whose events still replay', () => {
+    const events = [started, doom(2)];
+    const text = JSON.stringify({
+      ...JSON.parse(serialiseGameExport('t', 0, stored(events))),
+      stateVersion: STATE_VERSION - 1,
+    });
+    const parsed = parseGameExport(text);
+    expect(replay(parsed.events.map((e) => e.event))).toEqual(replay(events));
+  });
+
+  it('refuses an export from an older state version whose layout changed as older', () => {
+    const text = JSON.stringify({
+      format: 'arkham-companion-game',
+      stateVersion: STATE_VERSION - 1,
+      name: 'a layout without game',
+    });
+    expect(failureOf(text)).toBe('olderVersion');
+  });
+
+  it('refuses an export from an older state version whose log no longer replays as older', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const text = JSON.stringify({
+      ...JSON.parse(
+        serialiseGameExport('t', 0, stored([{ type: 'RetiredEvent' } as unknown as Event])),
+      ),
+      stateVersion: STATE_VERSION - 1,
+    });
+    expect(failureOf(text)).toBe('olderVersion');
+  });
+
   it('rejects text that is not JSON, other JSON and unknown events', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect(failureOf('not json')).toBe('invalid');
-    expect(failureOf('{"format":"other","stateVersion":1}')).toBe('invalid');
+    expect(failureOf(JSON.stringify({ format: 'other', stateVersion: STATE_VERSION }))).toBe(
+      'invalid',
+    );
     const unknownEvent = serialiseGameExport(
       't',
       0,

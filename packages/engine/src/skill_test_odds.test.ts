@@ -17,12 +17,14 @@ const study = instanceId('study');
 
 /**
  * The reference card's Easy/Standard side, which a new game at standard difficulty plays: the
- * skull is -2, the cultist says what to do instead of a number.
+ * skull is -2, the cultist says what to do instead of a number, and the tablet has no number but
+ * says "Reveal another token".
  */
 const reference: ScenarioReference = {
   easyStandard: {
     skull: { modifier: -2, effectKey: 'test.skull' },
     cultist: { effectKey: 'test.cultist' },
+    tablet: { effectKey: 'test.tablet', revealsAnother: {} },
   },
   hardExpert: {},
 };
@@ -97,6 +99,11 @@ describe('skillTestOdds', () => {
       odds: { pass: 2 / 3, fail: 1 / 3, unknown: 0 },
     },
     {
+      what: 'draws again after the tablet, which counts 0: the 0 passes after it, the -3 fails',
+      bag: ['tablet', '0', '-3'],
+      odds: { pass: 1 / 2, fail: 1 / 2, unknown: 0 },
+    },
+    {
       what: 'keeps a bless that is the last token: +2 and nothing more',
       bag: ['bless'],
       odds: { pass: 1, fail: 0, unknown: 0 },
@@ -124,5 +131,30 @@ describe('skillTestOdds', () => {
     const { pass, fail, unknown } = skillTestOdds(context, state, investigateStudy, bag);
 
     expect(pass + fail + unknown).toBeCloseTo(1);
+  });
+
+  it('reveals one more token investigating a lake that adds one: -1 and -1 fail, -1 and 0 pass', () => {
+    const lake = instanceId('lake');
+    const atLake = newGame()
+      .withLocation(lake, blankLocation('lake', { shroud: 3, extraTokenWhile: 'investigate' }), {
+        revealed: true,
+      })
+      .withInvestigator(alice, {
+        locationId: lake,
+        skills: { willpower: 2, intellect: 4, combat: 3, agility: 1 },
+      })
+      .start();
+    const investigateLake: SkillTestContext = {
+      investigatorId: alice,
+      skill: 'intellect',
+      difficulty: 3,
+      locationId: lake,
+      action: 'investigate',
+    };
+
+    const odds = skillTestOdds(atLake.context, atLake.state, investigateLake, ['-1', '-1', '0']);
+
+    expect(odds.pass).toBeCloseTo(2 / 3);
+    expect(odds.fail).toBeCloseTo(1 / 3);
   });
 });
