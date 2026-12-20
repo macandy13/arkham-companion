@@ -468,10 +468,10 @@ test('a reminder put on the Ghoul Priest from its ⋮ More tray on a phone, list
   await details.getByRole('button', { name: 'More ways to adjust Ghoul Priest' }).click();
   await details.getByRole('button', { name: 'Put a reminder on Ghoul Priest' }).click();
 
-  const remind = page.getByRole('dialog', { name: 'Remind of Ghoul Priest' });
+  const remind = page.getByRole('dialog', { name: 'Remind of Ghoul Priest', exact: true });
   await remind.getByRole('textbox', { name: 'Your words' }).fill('Cannot be evaded this round.');
   await expect(remind.getByRole('radio', { name: 'Your own words' })).toBeChecked();
-  await remind.getByRole('button', { name: 'Remind' }).click();
+  await remind.getByRole('button', { name: 'Remind', exact: true }).click();
   await expect(remind).toHaveCount(0);
 
   await expect(details.getByText('Cannot be evaded this round.')).toBeVisible();
