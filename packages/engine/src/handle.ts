@@ -418,12 +418,14 @@ function resolveCommand(
   }
   const revealedEffects = tokenEffectCommands(resolution.ctx, before, command, 'revealed');
   const failedEffects = tokenEffectCommands(resolution.ctx, before, command, 'failed');
+  const afterTestEffects = tokenEffectCommands(resolution.ctx, before, command, 'afterFailedTest');
   const triggered = emitWithEffects(resolution, own);
   return [
     ...revealedEffects.map(followUpStep),
     ...triggered,
     ...failedEffects.map(followUpStep),
     ...answerCommands(before, command).map(followUpStep),
+    ...afterTestEffects.map(followUpStep),
     ...continuation,
   ];
 }

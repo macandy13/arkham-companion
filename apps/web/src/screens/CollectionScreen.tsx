@@ -4,7 +4,6 @@ import { sortedPacks } from '../picker/pickerLogic';
 import { collectionCampaigns } from '../scenarios/scenarioCatalog';
 import { useSettings } from '../settings/useSettings';
 import { useAppBar } from './AppBar';
-import { TickRows } from './ChoiceRows';
 import './settings.css';
 
 /**
@@ -40,15 +39,21 @@ export function CollectionScreen({
       ) : (
         <form id="collection">
           {collectionCampaigns.map((campaign) => (
-            <TickRows
-              key={campaign.id}
-              legend={t(campaign.nameKey)}
-              rows={sortedPacks(packs)
+            <fieldset key={campaign.id}>
+              <legend>{t(campaign.nameKey)}</legend>
+              {sortedPacks(packs)
                 .filter((pack) => campaign.packCodes.includes(pack.code))
-                .map((pack) => ({ key: pack.code, label: pack.name }))}
-              picked={new Set(settings.ownedPacks)}
-              onToggle={togglePack}
-            />
+                .map((pack) => (
+                  <label key={pack.code}>
+                    <input
+                      type="checkbox"
+                      checked={settings.ownedPacks.includes(pack.code)}
+                      onChange={(event) => togglePack(pack.code, event.target.checked)}
+                    />
+                    {pack.name}
+                  </label>
+                ))}
+            </fieldset>
           ))}
         </form>
       )}

@@ -10,6 +10,7 @@ import {
   type AttackDiscard,
   type CardAction,
   type CardFilter,
+  type TestedAction,
   type CardCode,
   type Modifier,
   type GroupClueCost,
@@ -182,6 +183,10 @@ export interface LocationOptions {
   enterCost?: GroupClueCost;
   /** The enemies that spawn here instead of at their normal location (Your House, the Ghoul Priest). */
   spawnsHere?: CardFilter;
+  /** The action during which a test here reveals an additional chaos token (Lakeside). */
+  extraTokenWhile?: TestedAction;
+  /** The test to move out of it, whose fail cancels the move (Arkham Woods, Twisting Paths). */
+  leaveTest?: CardStats['leaveTest'];
 }
 
 /** Card stats for a hand-entered location of `set`, with both printed sides. */
@@ -205,6 +210,8 @@ function location({
   modifiers,
   enterCost,
   spawnsHere,
+  extraTokenWhile,
+  leaveTest,
   pictures,
 }: LocationOptions): CardStats {
   return {
@@ -226,6 +233,8 @@ function location({
     ...(modifiers === undefined ? {} : { modifiers }),
     ...(enterCost === undefined ? {} : { enterCost }),
     ...(spawnsHere === undefined ? {} : { spawnsHere }),
+    ...(extraTokenWhile === undefined ? {} : { extraTokenWhile }),
+    ...(leaveTest === undefined ? {} : { leaveTest }),
   };
 }
 
@@ -255,6 +264,8 @@ export interface EnemyOptions {
   restrictions?: readonly CardRestriction[];
   /** Its constant modifiers (Whippoorwill's -1 to each skill of each investigator at its location). */
   modifiers?: readonly Modifier[];
+  /** The basic action against it during which each revealed token's negative modifier counts twice (Hunting Nightgaunt). */
+  negativeTokensDoubledWhile?: TestedAction;
   /** What its attack makes you discard at random, and its bonus if you cannot (Yithian Observer). */
   attackDiscard?: AttackDiscard;
 }

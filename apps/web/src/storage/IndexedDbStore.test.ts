@@ -18,6 +18,7 @@ import {
   type CampaignStarted,
   type CardInstance,
   type Event,
+  type LogMigration,
   type ScenarioStarted,
 } from '@arkham/engine';
 import type { CardDef } from '@arkham/carddata';
@@ -675,5 +676,211 @@ describe('IndexedDbStore campaigns', () => {
 
     expect((await store.loadCampaign(zealot))?.summary.lastSeq).toBe(2);
     expect((await store.loadCampaign(other))?.summary.lastSeq).toBe(1);
+  });
+});
+
+describe('IndexedDbStore migrates the logs an older app saved', () => {
+  /** The store class of an app whose `STATE_VERSION` is `version`. */
+  async function storeOfVersion(version: number): Promise<typeof IndexedDbStore> {
+    vi.resetModules();
+    vi.doMock('@arkham/engine', async (original) => ({
+      ...(await original<typeof import('@arkham/engine')>()),
+      STATE_VERSION: version,
+    }));
+    const { IndexedDbStore: StoreOfVersion } = await import('./IndexedDbStore');
+    vi.doUnmock('@arkham/engine');
+    return StoreOfVersion;
+  }
+  afterEach(() => {
+    vi.resetModules();
+  });
+
+  // An event the older app wrote, which this one renamed to TokensChanged.
+  const doomPlaced = { type: 'DoomPlaced', cardId: 'c1', amount: 2 } as unknown as Event;
+  const renameDoomPlaced: LogMigration = {
+    to: STATE_VERSION,
+    gameEvent: (e) =>
+      e.type === 'DoomPlaced'
+        ? [{ type: 'TokensChanged', cardId: e['cardId'], token: 'doom', delta: e['amount'] }]
+        : [e],
+  };
+
+  it('rewrites an older game log when the database opens, replaying it past the older snapshot', async () => {
+    const name = `test-${n++}`;
+    const older = new (await storeOfVersion(STATE_VERSION - 1))(name);
+    const id = await older.createGame();
+    await older.appendEvents(id, [started, doomPlaced]);
+    await older.saveSnapshot(id, 1, replay([started]));
+    older.close();
+
+    store = new IndexedDbStore(name, { migrations: [renameDoomPlaced] });
+    const loaded = await store.loadGame(id);
+
+    const doomTokens: Event = {
+      type: 'TokensChanged',
+      cardId: instanceId('c1'),
+      token: 'doom',
+      delta: 2,
+    };
+    expect(loaded?.state).toEqual(replay([started, doomTokens]));
+    expect((await store.loadEvents(id)).map((e) => e.event.type)).toEqual([
+      'ScenarioStarted',
+      'TokensChanged',
+    ]);
+  });
+
+  it('renumbers the events when a migration splits one', async () => {
+    const name = `test-${n++}`;
+    const older = new (await storeOfVersion(STATE_VERSION - 1))(name);
+    const id = await older.createGame();
+    await older.appendEvents(id, [started, doomPlaced, tokens(1)]);
+    older.close();
+    const splitDoomPlaced: LogMigration = {
+      to: STATE_VERSION,
+      gameEvent: (e) =>
+        e.type === 'DoomPlaced'
+          ? [
+              { type: 'TokensChanged', cardId: e['cardId'], token: 'doom', delta: 1 },
+              { type: 'TokensChanged', cardId: e['cardId'], token: 'doom', delta: 1 },
+            ]
+          : [e],
+    };
+
+    store = new IndexedDbStore(name, { migrations: [splitDoomPlaced] });
+
+    expect((await store.loadEvents(id)).map((e) => e.seq)).toEqual([1, 2, 3, 4]);
+    expect((await store.loadGame(id))?.summary.lastSeq).toBe(4);
+    expect((await store.loadGame(id))?.state).toEqual(
+      replay([started, tokens(1), tokens(1), tokens(1)]),
+    );
+  });
+
+  it('rewrites an older campaign log', async () => {
+    const name = `test-${n++}`;
+    const older = new (await storeOfVersion(STATE_VERSION - 1))(name);
+    const id = await older.createCampaign();
+    const roland = investigatorCode('01001');
+    const begun: CampaignStarted = {
+      type: 'CampaignStarted',
+      campaignId: id,
+      definitionId: campaignDefinitionId('night-of-the-zealot'),
+      difficulty: 'standard',
+      investigators: [
+        {
+          code: roland,
+          name: 'Roland Banks',
+          health: 9,
+          sanity: 5,
+          physicalTrauma: 0,
+          mentalTrauma: 0,
+          xpEarned: 0,
+          xpSpent: 0,
+          fate: 'alive',
+          earnedCards: [],
+        },
+      ],
+      chaosBag: ['0'],
+      scenarioIds: [scenarioId('the_gathering')],
+    };
+    // An event the older app wrote, which this one renamed to XpChanged.
+    const xpEarned = { type: 'XpEarned', code: roland, amount: 3 } as unknown as CampaignEvent;
+    await older.appendCampaignEvents(id, [begun, xpEarned]);
+    older.close();
+    const renameXpEarned: LogMigration = {
+      to: STATE_VERSION,
+      campaignEvent: (e) =>
+        e.type === 'XpEarned'
+          ? [{ type: 'XpChanged', code: e['code'], account: 'earned', delta: e['amount'] }]
+          : [e],
+    };
+
+    store = new IndexedDbStore(name, { migrations: [renameXpEarned] });
+
+    const xpChanged: CampaignEvent = {
+      type: 'XpChanged',
+      code: roland,
+      account: 'earned',
+      delta: 3,
+    };
+    expect((await store.loadCampaign(id))?.log).toEqual(campaign.replayEvents([begun, xpChanged]));
+  });
+
+  it('opens the other saves, leaving out with a warning a log whose migration fails', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const name = `test-${n++}`;
+    const older = new (await storeOfVersion(STATE_VERSION - 1))(name);
+    const broken = await older.createGame({ title: 'Broken' });
+    await older.appendEvents(broken, [started, doomPlaced]);
+    const plain = await older.createGame({ title: 'Plain' });
+    await older.appendEvents(plain, [started, tokens(1)]);
+    older.close();
+    const failsOnDoomPlaced: LogMigration = {
+      to: STATE_VERSION,
+      gameEvent: (e) => {
+        if (e.type === 'DoomPlaced') throw new Error('no amount');
+        return [e];
+      },
+    };
+
+    store = new IndexedDbStore(name, { migrations: [failsOnDoomPlaced] });
+
+    expect((await store.listGames()).map((g) => g.title)).toEqual(['Plain']);
+    expect(warn).toHaveBeenCalledWith(
+      `Could not migrate the saved game ${broken} to this app's version`,
+      expect.any(Error),
+    );
+  });
+
+  it('leaves as it is a log this app already migrated', async () => {
+    const name = `test-${n++}`;
+    const older = new (await storeOfVersion(STATE_VERSION - 1))(name);
+    const id = await older.createGame();
+    await older.appendEvents(id, [started, tokens(1)]);
+    older.close();
+    const doubleEveryToken: LogMigration = {
+      to: STATE_VERSION,
+      gameEvent: (e) => (e.type === 'TokensChanged' ? [e, e] : [e]),
+    };
+    const first = new IndexedDbStore(name, { migrations: [doubleEveryToken] });
+    await first.listGames();
+    first.close();
+
+    store = new IndexedDbStore(name, { migrations: [doubleEveryToken] });
+
+    expect((await store.loadEvents(id)).map((e) => e.event.type)).toEqual([
+      'ScenarioStarted',
+      'TokensChanged',
+      'TokensChanged',
+    ]);
+  });
+
+  it('leaves the older logs alone in a PR preview, which shares the live app’s database', async () => {
+    const name = `test-${n++}`;
+    const older = new (await storeOfVersion(STATE_VERSION - 1))(name);
+    const id = await older.createGame();
+    await older.appendEvents(id, [started, doomPlaced]);
+    older.close();
+
+    store = new IndexedDbStore(name, { migrations: [renameDoomPlaced], migrateOlderLogs: false });
+
+    expect((await store.loadEvents(id)).map((e) => e.event.type)).toEqual([
+      'ScenarioStarted',
+      'DoomPlaced',
+    ]);
+  });
+
+  it('leaves alone the log of a newer app, which a PR preview on the same origin may save', async () => {
+    const name = `test-${n++}`;
+    const newer = new (await storeOfVersion(STATE_VERSION + 1))(name);
+    const id = await newer.createGame();
+    await newer.appendEvents(id, [started, doomPlaced]);
+    newer.close();
+
+    store = new IndexedDbStore(name, { migrations: [renameDoomPlaced] });
+
+    expect((await store.loadEvents(id)).map((e) => e.event.type)).toEqual([
+      'ScenarioStarted',
+      'DoomPlaced',
+    ]);
   });
 });

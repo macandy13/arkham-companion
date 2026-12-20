@@ -12,9 +12,11 @@ import {
 } from '@arkham/engine';
 import { cardText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
+import { ChoiceRows } from './ChoiceRows';
 import { ActionButton } from './ActionRow';
 import { usePlay } from './PlayContext';
 import { ModalDialog } from './ModalDialog';
+import { TurnedPage, usePageTurner } from './TurnedPage';
 
 /** How long a reminder can last, shortest first, as the dialog offers them. */
 const ENDS: readonly ReminderEnd[] = ['turn', 'phase', 'round', 'scenario'];
@@ -27,11 +29,13 @@ export interface HolderChoice {
 }
 
 /**
- * The Remind pill of a card's Adjust group (MH.4c): it opens `RemindDialog`, whose reminder goes
- * on the card (a performed `AddReminder`) for the players to keep in view, such as "Smoke-filled" on a
- * location or a line of a treachery that lasts until the end of the round. The card's page lists
- * it then (`CardReminders`), so the view around stays open. With `holders` (a drawn card done by
- * hand, MH.8b2, which leaves play once done) the dialog asks where the reminder goes instead, the
+ * The Remind pill of a card's Adjust group (MH.4c): it asks what to remind of (`RemindForm`), and
+ * the reminder goes on the card (a performed `AddReminder`) for the players to keep in view, such
+ * as "Smoke-filled" on a location or a line of a treachery that lasts until the end of the round.
+ * The card's page lists it then (`CardReminders`), so the view around stays open. In a card's
+ * dialog the form turns the dialog's page (MI.6c) and Remind or Cancel turn it back; elsewhere (the
+ * phone's location mode) it is a dialog of its own (`RemindDialog`). With `holders` (a drawn card
+ * done by hand, MH.8b2, which leaves play once done) it asks where the reminder goes instead, the
  * first holder picked.
  */
 export function RemindAction({
@@ -61,7 +65,7 @@ export function RemindAction({
         }}
       />
       {open && (
-        <CardRemindDialog
+        <CardRemind
           card={card}
           duringTurn={board.turn !== undefined}
           onRemind={(text, ends) => {
@@ -71,7 +75,7 @@ export function RemindAction({
           onCancel={() => setOpen(false)}
         >
           {holders && <HolderRow holders={holders} picked={holderKey} onPick={setHolderKey} />}
-        </CardRemindDialog>
+        </CardRemind>
       )}
     </>
   );
@@ -105,9 +109,13 @@ function cardChoices(
   ];
 }
 
-/** `RemindDialog` for the card `card`, offering the text it prints (from the card catalog). */
-function CardRemindDialog({
+/**
+ * What to remind of the card `card`, offering the text it prints (from the card catalog): a page
+ * the dialog around turns to, or `RemindDialog` where no dialog turns its page.
+ */
+function CardRemind({
   card,
+  onCancel,
   ...rest
 }: {
   card: CardFaceView;
@@ -117,44 +125,55 @@ function CardRemindDialog({
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
+  const turner = usePageTurner();
+  const title = t('reminders.title', { card: card.name });
+  const choices = cardChoices(useCardTexts(card.code), t);
+  if (turner === null) {
+    return <RemindDialog title={title} choices={choices} onCancel={onCancel} {...rest} />;
+  }
   return (
-    <RemindDialog
-      title={t('reminders.title', { card: card.name })}
-      choices={cardChoices(useCardTexts(card.code), t)}
-      {...rest}
-    />
+    <TurnedPage turner={turner} title={title} onBack={onCancel}>
+      <RemindForm choices={choices} onCancel={onCancel} {...rest} />
+    </TurnedPage>
   );
 }
 
-/**
- * What to remind of, and until when (MH.4c), written like a form of the campaign guide as
- * Settings is (`form[data-rows]`, base.css): a row per subject under its label in spaced capitals.
- * What: one of `choices` (a card's text under its caption, drawn as the card draws it) as ruled lines, or a few words of the
- * players' own on the last line when no line says it, the first line picked if there is any. Until:
- * pills for the end of the turn (only `duringTurn`, as the engine takes no turn reminder between
- * turns), the phase, the round, or none before the players remove it. Until the players pick one,
- * the end follows the picked line's own words (`lastingEndOf`: "until the end of the round", or
- * none for a constant ability), and the round for words of their own, as most lasting effects say. `children` come first, rows for what else the reminder needs: where it goes
- * when it isn't a card's (`RemindersDialog`). A plain dialog, not a question before something is
- * removed (`ConfirmDialog`), so Remind is the brass primary.
- */
-export function RemindDialog({
-  title,
-  choices,
-  duringTurn,
-  onRemind,
-  onCancel,
-  children,
-}: {
-  title: string;
+/** `RemindForm` in a dialog of its own, under `title`. */
+export function RemindDialog({ title, onCancel, ...form }: { title: string } & RemindFormProps) {
+  const titleId = useId();
+  return (
+    <ModalDialog aria-labelledby={titleId} data-dialog="remind" onCancel={onCancel}>
+      <h2 id={titleId}>{title}</h2>
+      <RemindForm onCancel={onCancel} {...form} />
+    </ModalDialog>
+  );
+}
+
+/** What `RemindForm` offers and whom it tells. */
+interface RemindFormProps {
   choices: readonly ReminderChoice[];
   duringTurn: boolean;
   onRemind: (text: string, ends: ReminderEnd) => void;
   onCancel: () => void;
   children?: ReactNode;
-}) {
+}
+
+/**
+ * What to remind of, and until when (MH.4c), written like a form of the campaign guide as
+ * Settings is (`form[data-rows]`, base.css): a row per subject under its label in spaced capitals.
+ * What: one of `choices` as choice rows (MI.3: its caption, the card's text under it as the card
+ * draws it), or a few words of the players' own on the last row, after a pen, when no line says
+ * it; the first line picked if there is any. Until:
+ * pills for the end of the turn (only `duringTurn`, as the engine takes no turn reminder between
+ * turns), the phase, the round, or none before the players remove it. Until the players pick one,
+ * the end follows the picked line's own words (`lastingEndOf`: "until the end of the round", or
+ * none for a constant ability), and the round for words of their own, as most lasting effects say. `children` come first, rows for what else the reminder needs: where it goes
+ * when it isn't a card's (`RemindersDialog`). A plain form, not a question before something is
+ * removed (`ConfirmDialog`), so Remind is the brass primary. Its title is the dialog's or the
+ * turned page's (`RemindDialog`, `CardRemind`).
+ */
+function RemindForm({ choices, duringTurn, onRemind, onCancel, children }: RemindFormProps) {
   const { t } = useTranslation();
-  const titleId = useId();
   const whatId = useId();
   const untilId = useId();
   const [line, setLine] = useState<string | undefined>(choices[0]?.text);
@@ -163,82 +182,76 @@ export function RemindDialog({
   const ends = pickedEnd ?? (line === undefined ? 'round' : endOfLine(line, duringTurn));
   const own = line === undefined;
   return (
-    <ModalDialog aria-labelledby={titleId} data-dialog="remind" onCancel={onCancel}>
-      <h2 id={titleId}>{title}</h2>
-      <form
-        data-rows
-        onSubmit={(event) => {
-          event.preventDefault();
-          onRemind(line ?? words, ends);
-        }}
-      >
-        {children}
-        <section>
-          <h3 id={whatId}>{t('reminders.what')}</h3>
-          <fieldset aria-labelledby={whatId} data-ruled>
-            {choices.map(({ caption, text }) => (
-              <label key={caption}>
-                <input
-                  type="radio"
-                  name="reminder-text"
-                  checked={text === line}
-                  onChange={() => setLine(text)}
-                />
-                <span>
-                  <span data-part="caption">{caption}</span> <span>{cardText(text)}</span>
-                </span>
-              </label>
-            ))}
-            <div>
+    <form
+      data-rows
+      onSubmit={(event) => {
+        event.preventDefault();
+        onRemind(line ?? words, ends);
+      }}
+    >
+      {children}
+      <section>
+        <h3 id={whatId}>{t('reminders.what')}</h3>
+        <ChoiceRows
+          aria-labelledby={whatId}
+          name="reminder-text"
+          rows={choices.map(({ caption, text }) => ({
+            key: text,
+            label: caption,
+            note: cardText(text),
+          }))}
+          picked={line}
+          onPick={setLine}
+        >
+          <div>
+            <input
+              type="radio"
+              name="reminder-text"
+              aria-label={t('reminders.ownWords')}
+              checked={own}
+              onChange={() => setLine(undefined)}
+            />
+            <span data-part="key" />
+            <span>
+              <input
+                type="text"
+                aria-label={t('reminders.words')}
+                placeholder={t('reminders.ownWordsHint')}
+                value={words}
+                required={own}
+                pattern=".*\S.*"
+                onChange={(event) => {
+                  setWords(event.target.value);
+                  setLine(undefined);
+                }}
+              />
+            </span>
+          </div>
+        </ChoiceRows>
+      </section>
+      <section>
+        <h3 id={untilId}>{t('reminders.until')}</h3>
+        <fieldset aria-labelledby={untilId} data-segmented>
+          {ENDS.filter((end) => end !== 'turn' || duringTurn).map((end) => (
+            <label key={end}>
               <input
                 type="radio"
-                name="reminder-text"
-                aria-label={t('reminders.ownWords')}
-                checked={own}
-                onChange={() => setLine(undefined)}
+                name="reminder-ends"
+                checked={end === ends}
+                onChange={() => setPickedEnd(end)}
               />
-              <span>
-                <span data-part="caption">{t('reminders.ownWords')}</span>
-                <input
-                  type="text"
-                  aria-label={t('reminders.words')}
-                  placeholder={t('reminders.ownWordsHint')}
-                  value={words}
-                  required={own}
-                  pattern=".*\S.*"
-                  onChange={(event) => {
-                    setWords(event.target.value);
-                    setLine(undefined);
-                  }}
-                />
-              </span>
-            </div>
-          </fieldset>
-        </section>
-        <section>
-          <h3 id={untilId}>{t('reminders.until')}</h3>
-          <fieldset aria-labelledby={untilId} data-segmented>
-            {ENDS.filter((end) => end !== 'turn' || duringTurn).map((end) => (
-              <label key={end}>
-                <input
-                  type="radio"
-                  name="reminder-ends"
-                  checked={end === ends}
-                  onChange={() => setPickedEnd(end)}
-                />
-                {t(`reminders.endsShort.${end}`)}
-              </label>
-            ))}
-          </fieldset>
-        </section>
-        <footer>
-          <button type="button" onClick={onCancel}>
-            {t('games.cancel')}
-          </button>
-          <button type="submit">{t('reminders.confirm')}</button>
-        </footer>
-      </form>
-    </ModalDialog>
+              {t(`reminders.endsShort.${end}`)}
+            </label>
+          ))}
+        </fieldset>
+      </section>
+      <footer>
+        <button type="button" onClick={onCancel}>
+          {t('games.cancel')}
+        </button>
+        <button type="submit">{t('reminders.confirm')}</button>
+      </footer>
+    </form>
   );
 }
 

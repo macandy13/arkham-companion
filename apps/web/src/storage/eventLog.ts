@@ -1,5 +1,14 @@
 import Dexie, { type Table } from 'dexie';
-import { undoLastGroup, type CampaignId, type GameId } from '@arkham/engine';
+import {
+  STATE_VERSION,
+  migrateLog,
+  undoLastGroup,
+  type CampaignId,
+  type GameId,
+  type LogKind,
+  type LogMigration,
+  type LoggedEventJson,
+} from '@arkham/engine';
 
 /**
  * A saved event log's row: what `IndexedDbStore` keeps beside the events of a game or a campaign,
@@ -11,6 +20,23 @@ interface LogRow {
   updatedAt: number;
   /** The `seq` of the log's last event, 0 for an empty log. */
   lastSeq: number;
+  /**
+   * The `STATE_VERSION` its events were written at, so a later app migrates them
+   * (`EventLogTables.migrate`). Absent on logs saved before the store recorded it, which were
+   * written at `UNTRACKED_LOG_VERSION`.
+   */
+  logVersion?: number;
+}
+
+/**
+ * The `STATE_VERSION` of the logs saved before their rows recorded it: the version at which the
+ * store began to (MC1.15). Logs of older versions don't replay in this app anyway.
+ */
+const UNTRACKED_LOG_VERSION = 8;
+
+/** The `STATE_VERSION` `row`'s events were written at (`LogRow.logVersion`). */
+export function logVersionOf(row: { logVersion?: number }): number {
+  return row.logVersion ?? UNTRACKED_LOG_VERSION;
 }
 
 /** One stored event of a log, whatever its event and cause types: `StoredEvent`, `StoredCampaignEvent`. */
@@ -127,6 +153,36 @@ export class EventLogTables<
     return { row, undone, lastSeq };
   }
 
+  /**
+   * Rewrites the log of `id`, when it was written at an older `STATE_VERSION`, as this version
+   * writes it (`migrateLog` with `migrations`): its events renumbered from 1 when a migration
+   * dropped or split one, and the row marked with this version. Reads the row itself, so a log
+   * another tab migrated meanwhile is left alone. Runs inside the caller's transaction.
+   */
+  async migrate(id: Id, kind: LogKind, migrations: readonly LogMigration[]): Promise<void> {
+    const row = await this.existing(id);
+    if (logVersionOf(row) >= STATE_VERSION) return;
+    const events = await this.eventsOf(id);
+    // Stored events are of a newer type than the JSON a migration rewrites; replay checks them.
+    const migrated = migrateLog(
+      kind,
+      logVersionOf(row),
+      events as unknown as (LogEvent<LoggedEventJson, C> & Record<K, Id>)[],
+      migrations,
+    ) as unknown as Stored[];
+    const changed =
+      migrated.length !== events.length ||
+      migrated.some(({ event }, i) => event !== events[i]?.event);
+    if (changed) {
+      await this.deleteEvents(id);
+      await this.events.bulkAdd(migrated.map((e, i) => ({ ...e, seq: i + 1 })));
+    }
+    await this.update(id, {
+      logVersion: STATE_VERSION,
+      ...(changed ? { lastSeq: migrated.length } : {}),
+    } as Partial<Row>);
+  }
+
   /** Changes fields of the log's row; throws for an unknown id. */
   async update(id: Id, changes: Partial<Row>): Promise<void> {
     // Dexie types an update's changes by key path, which a generic row can't name.
@@ -137,10 +193,7 @@ export class EventLogTables<
 
   /** Deletes the log's row and events. Runs inside the caller's transaction. */
   async delete(id: Id): Promise<void> {
-    await this.events
-      .where(`[${this.idField}+seq]`)
-      .between([id, Dexie.minKey], [id, Dexie.maxKey])
-      .delete();
+    await this.deleteEvents(id);
     await this.rows.delete(id);
   }
 
@@ -152,6 +205,13 @@ export class EventLogTables<
     await this.events.bulkAdd(
       events.map((e, i) => ({ ...e, [this.idField]: id, seq: i + 1 }) as unknown as Stored),
     );
+  }
+
+  private async deleteEvents(id: Id): Promise<void> {
+    await this.events
+      .where(`[${this.idField}+seq]`)
+      .between([id, Dexie.minKey], [id, Dexie.maxKey])
+      .delete();
   }
 
   private async existing(id: Id): Promise<Row> {

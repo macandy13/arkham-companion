@@ -1,5 +1,6 @@
 import { withRunningTotals } from '@arkham/util';
-import type { EngineContext } from './cards';
+import { cardStats, type EngineContext } from './cards';
+import { hasActiveAbilities } from './doom';
 import type { InstanceId, InvestigatorId } from './ids';
 import { findInvestigator, requireInvestigator } from './investigators';
 import { skillChanges } from './modifiers';
@@ -19,6 +20,7 @@ import type {
   SkillTest,
   SkillValues,
   SkillTestSuggestion,
+  TestedAction,
 } from './state';
 
 /**
@@ -35,6 +37,10 @@ export interface SkillTestContext {
   modifiedFrom?: SkillTest['modifiedFrom'];
   /** The investigator's location when the test is taken; absent while they are on none. */
   locationId?: InstanceId;
+  /** The basic action the test belongs to (`SkillTest.action`); absent for a card's test. */
+  action?: TestedAction;
+  /** What the test is about (`Decision.subject`): the location investigated, which In the Know puts elsewhere. */
+  subject?: InstanceId;
 }
 
 /**
@@ -104,15 +110,46 @@ export function revealsAnotherToken(token: ChaosToken): boolean {
 }
 
 /**
- * Whether a test that has `revealed` these tokens reveals one more: the last one says so, and it
- * is not a second frost, which ends the reveals at once (Rules Reference, "Frost Tokens").
+ * What makes a test reveal more than one token beyond the bless, curse, frost and blood tokens
+ * that say so themselves (`revealsAnotherToken`), read once for the whole draw (`revealRules`):
+ * `revealing` are the symbol tokens the reference card makes the tester reveal another after
+ * (`tokensRevealingAnother`), and `extra` is how many more tokens the test reveals and resolves
+ * once a reveal is done, each starting a reveal of its own ("Reveal and resolve an additional
+ * chaos token", Lakeside and Wooden Bridge).
  */
-export function revealsMore(revealed: readonly ChaosToken[]): boolean {
-  const last = revealed.at(-1);
-  return last !== undefined && revealsAnotherToken(last) && !hasSecondFrost(revealed);
+export interface RevealRules {
+  readonly revealing: readonly ChaosToken[];
+  readonly extra: number;
 }
 
-function hasSecondFrost(revealed: readonly ChaosToken[]): boolean {
+/** A test with nothing but the tokens' own "reveal another". */
+export const NO_REVEAL_RULES: RevealRules = { revealing: [], extra: 0 };
+
+/**
+ * Whether a test that has `revealed` these tokens reveals one more: the last one says so, as a
+ * bless, curse, frost or blood token, or as one of the symbol tokens that make the tester reveal
+ * another in this test (`RevealRules.revealing`); or it ended a reveal and the test reveals
+ * `extra` more than one. Never after a second frost, which ends the reveals at once (Rules
+ * Reference, "Frost Tokens").
+ */
+export function revealsMore(
+  revealed: readonly ChaosToken[],
+  rules: RevealRules = NO_REVEAL_RULES,
+): boolean {
+  const last = revealed.at(-1);
+  if (last === undefined || hasSecondFrost(revealed)) return false;
+  if (callsForAnother(last, rules)) return true;
+  const revealsDone = revealed.filter((token) => !callsForAnother(token, rules)).length;
+  return revealsDone <= rules.extra;
+}
+
+/** Whether `token` makes the tester reveal another as it comes out (`RevealRules.revealing`). */
+export function callsForAnother(token: ChaosToken, rules: RevealRules): boolean {
+  return revealsAnotherToken(token) || rules.revealing.includes(token);
+}
+
+/** Whether `revealed` holds a second frost, which ends the reveals (`revealsMore`). */
+export function hasSecondFrost(revealed: readonly ChaosToken[]): boolean {
   return revealed.filter((token) => token === 'frost').length >= 2;
 }
 
@@ -150,6 +187,8 @@ function skillTestContext(state: GameState, decision: Decision): SkillTestContex
     difficulty: test.difficulty,
     ...(test.modifiedFrom ? { modifiedFrom: test.modifiedFrom } : {}),
     ...(locationId === undefined ? {} : { locationId }),
+    ...(test.action === undefined ? {} : { action: test.action }),
+    ...(decision.subject === undefined ? {} : { subject: decision.subject }),
   };
 }
 
@@ -199,10 +238,15 @@ export function skillTestSuggestion(
 ): SkillTestSuggestion {
   const investigator = requireInvestigator(state, test.investigatorId);
   const tokens = input.tokens ?? [];
-  const tokenChanges = tokens.map((token) => ({
-    token,
-    change: tokenChange(ctx, state, test, token),
-  }));
+  const doubled = doublesNegativeTokens(ctx, state, test);
+  const tokenChanges = tokens.map((token) => {
+    const change = tokenChange(ctx, state, test, token);
+    return {
+      token,
+      change:
+        doubled && change && change.change < 0 ? { ...change, change: change.change * 2 } : change,
+    };
+  });
   const changes = [
     ...boostChanges(investigator, test.skill),
     ...cardSkillChanges(ctx, state, investigator, test.skill),
@@ -328,7 +372,9 @@ function tokenChange(
   if (!isSymbolToken(token)) return undefined;
   const effect = ctx.scenario?.reference[pickReferenceSide(state.meta.difficulty)][token];
   const amount =
-    effect?.modifier ?? (effect?.counted && countedTokenValue(ctx, state, test, effect.counted));
+    effect?.modifier ??
+    (effect?.counted && countedTokenValue(ctx, state, test, effect.counted)) ??
+    (effect?.revealsAnother && 0);
   if (amount === undefined) return undefined;
   const source: ModifierSource = {
     kind: 'chaosToken',
@@ -336,6 +382,25 @@ function tokenChange(
     ...(effect ? { effectKey: effect.effectKey } : {}),
   };
   return { target: 'skill', source, change: amount };
+}
+
+/**
+ * Whether the test's subject counts each revealed token's negative modifier twice during the
+ * test's basic action (`CardStats.negativeTokensDoubledWhile`: evading Hunting Nightgaunt), while
+ * it is in play with its text.
+ */
+function doublesNegativeTokens(
+  ctx: EngineContext,
+  state: GameState,
+  test: SkillTestContext,
+): boolean {
+  if (test.action === undefined || test.subject === undefined) return false;
+  const subject = state.cards[test.subject];
+  return (
+    subject !== undefined &&
+    hasActiveAbilities(state, subject) &&
+    cardStats(ctx.cards, subject.code).negativeTokensDoubledWhile === test.action
+  );
 }
 
 function assertWhole(amount: number): void {

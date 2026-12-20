@@ -2,6 +2,7 @@ import {
   createContext,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -13,6 +14,7 @@ import type { ShownCard } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
 import { InvestigatorArt } from '../investigators/InvestigatorArt';
 import { CardZoom } from './CardZoom';
+import { PageTurnContext, type PageTurner, type TurnedPageHeading } from './TurnedPage';
 import './card_dialog.css';
 
 /**
@@ -43,6 +45,9 @@ const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act', 'in
  * (`lowered`, `onLower`), so the players can correct the board on the game screen or pick a
  * location on the map first. The caller keeps whether it is lowered, since picking on the map
  * lowers it too.
+ * A control on the page that needs a page of its own (Remind, MI.6c) turns the page to it
+ * (`TurnedPage`) instead of opening a dialog over this one: its title takes the heading's place,
+ * the rest of the page hides, the card stays beside it, and Escape turns back.
  */
 export function CardDialog({
   name,
@@ -103,15 +108,26 @@ export function CardDialog({
   const [zoomed, setZoomed] = useState(false);
   const [tucked, setTucked] = useState<HTMLElement | null>(null);
   const layout = card === undefined ? (actor ? 'portrait' : 'page') : orientationOf(card);
+  const [page, setPage] = useState<TurnedPageHeading>();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const turner = useMemo<PageTurner>(() => ({ slot, turn: setPage }), [slot]);
 
   return (
     <dialog
       ref={dialog}
       aria-labelledby={titleId}
-      onCancel={onCancel}
+      onCancel={
+        page
+          ? (event) => {
+              event.preventDefault();
+              page.onBack();
+            }
+          : onCancel
+      }
       data-dialog={name}
       data-shell={layout}
       data-lowered={lowered || undefined}
+      data-turned={page ? '' : undefined}
     >
       {card && (
         <figure data-part="cards" data-just-drawn={justDrawn || undefined}>
@@ -156,10 +172,13 @@ export function CardDialog({
               {kicker}
             </p>
           )}
-          <h2 id={titleId}>{title}</h2>
-          {subtitle !== undefined && <p>{subtitle}</p>}
+          <h2 id={titleId}>{page ? page.title : title}</h2>
+          {subtitle !== undefined && !page && <p>{subtitle}</p>}
         </hgroup>
-        <TuckedCardsContext.Provider value={tucked}>{children}</TuckedCardsContext.Provider>
+        <PageTurnContext.Provider value={turner}>
+          <TuckedCardsContext.Provider value={tucked}>{children}</TuckedCardsContext.Provider>
+        </PageTurnContext.Provider>
+        <div data-part="page" ref={setSlot} />
       </article>
       <div data-part="tucked" ref={setTucked} />
       {zoomed && card && <CardZoom card={card} onClose={() => setZoomed(false)} />}

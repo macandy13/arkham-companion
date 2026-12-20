@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures/test';
 import {
   ghoulMinionToSpawnExport,
+  hardInvestigationOpenExport,
   investigationOpenExport,
   resumeImportedGame,
 } from './fixtures/saved_games';
@@ -51,6 +52,31 @@ test('redraw a drawn token as a card says', async ({ page }) => {
     await decision.getByRole('button', { name: 'Redraw' }).click();
     await expect(decision.getByRole('region', { name: /^What a card does to / })).toBeHidden();
     await expect(drawn.getByRole('listitem').first()).toBeVisible();
+    await expect(decision.getByRole('status')).toBeVisible();
+  });
+});
+
+// Journey: on Hard, The Gathering's cultist token says "Reveal another token". Roland Banks draws
+// for his investigation and swaps the token for a cultist, as a card lets him: one more token
+// comes out next to it, and the test resolves with both.
+test('a cultist that says "Reveal another token" brings out one more', async ({ page }) => {
+  const decision = page.getByRole('dialog', { name: 'Investigate Hallway' });
+  const drawn = decision.getByRole('list', { name: 'Tokens drawn' });
+
+  await test.step('Resume a Hard game whose investigation waits for its result, and draw', async () => {
+    await resumeImportedGame(page, 'Investigating', hardInvestigationOpenExport('Investigating'));
+    await decision.getByRole('button', { name: 'Draw a token' }).click();
+    await expect(drawn.getByRole('listitem')).toHaveCount(1);
+  });
+
+  await test.step('Replace the token with a cultist: another token comes out after it', async () => {
+    await drawn
+      .getByRole('button', { name: /^Change / })
+      .first()
+      .click();
+    await decision.getByRole('button', { name: 'Replace', exact: true }).click();
+    await decision.getByRole('button', { name: 'Replace with Cultist' }).click();
+    await expect(drawn.getByRole('listitem')).toHaveCount(2);
     await expect(decision.getByRole('status')).toBeVisible();
   });
 });

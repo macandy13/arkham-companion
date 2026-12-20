@@ -1,6 +1,7 @@
 import {
   GRID_CELLS_PER_CARD,
   afterAttacking,
+  afterRevealing,
   afterTest,
   searchAndDraw,
   shuffleEncounterDeck,
@@ -9,6 +10,8 @@ import {
   cardDbWith,
   decisionId,
   discardAtRandom,
+  endYourTurn,
+  loseActions,
   forEachInvestigator,
   takeDamage,
   takeDamageAndHorror,
@@ -170,8 +173,8 @@ const inTheHallway = eachInvestigator({ at: onlyCopy(codes.hallway) });
  * what the game needs to run its acts and the house; no card text, JSON or images. Treacheries
  * whose text the game doesn't run are played by hand (`byHand`).
  *
- * Left to the players for now (#1878): the Bathroom's lost actions after a symbol token, and the
- * Acolyte of Umôrdhoth's "cannot be evaded" while its investigator has no cards in hand
+ * Left to the players for now (#1878): the Bathroom's lost actions after a symbol token drawn
+ * from a real bag (the app only hears the tokens it drew), and the Acolyte of Umôrdhoth's "cannot be evaded" while its investigator has no cards in hand
  * (the app doesn't know the hands).
  */
 export const returnToTheGatheringCardDefs: readonly CardStats[] = [
@@ -244,6 +247,12 @@ export const returnToTheGatheringCardDefs: readonly CardStats[] = [
     connectsTo: ['t'],
     shroud: 1,
     cluesPerInvestigator: 1,
+    abilities: afterRevealing(
+      'investigate',
+      ['skull', 'cultist', 'tablet', 'autoFail'],
+      loseActions('all'),
+      endYourTurn(),
+    ),
   }),
   build.location({
     code: codes.hallway,

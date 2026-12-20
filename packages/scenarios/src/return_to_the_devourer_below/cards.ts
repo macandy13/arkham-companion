@@ -22,6 +22,7 @@ import {
   type Ability,
   type CardDb,
   type CardRestriction,
+  type TestedAction,
   type CardStats,
   type LocationSymbol,
 } from '@arkham/engine';
@@ -76,6 +77,7 @@ function arkhamWoods(
     shroud: number;
     abilities?: Ability[];
     restrictions?: readonly CardRestriction[];
+    extraTokenWhile?: TestedAction;
   },
 ): CardStats {
   return build.location({
@@ -109,7 +111,8 @@ const greatWillowSurge: Ability = limited(
  * connect in two pairs, Great Willow with Lakeside and Corpse-Ridden Clearing with Wooden Bridge),
  * values and abilities, no card text.
  *
- * Left to the players for now: Lakeside's and Wooden Bridge's additional chaos token (#1900).
+ * Lakeside's and Wooden Bridge's additional chaos token is drawn by the app's chaos bag
+ * (`extraTokenWhile`); with a real bag the players draw it.
  * The Vault of Earthly Demise, the scenario card's back, is attached to Umôrdhoth at setup.
  */
 export const returnToTheDevourerBelowCardDefs: readonly CardStats[] = [
@@ -119,14 +122,24 @@ export const returnToTheDevourerBelowCardDefs: readonly CardStats[] = [
     shroud: 4,
     abilities: [greatWillowSurge],
   }),
-  arkhamWoods('50034', { symbol: 'star', connectsTo: ['tilde', 'heart'], shroud: 2 }),
+  arkhamWoods('50034', {
+    symbol: 'star',
+    connectsTo: ['tilde', 'heart'],
+    shroud: 2,
+    extraTokenWhile: 'investigate',
+  }),
   arkhamWoods('50035', {
     symbol: 'comma',
     connectsTo: ['tilde', 'circle'],
     shroud: 3,
     restrictions: [{ cannot: 'moreThan1DamagePerAttack', of: 'enemiesHere' }],
   }),
-  arkhamWoods('50036', { symbol: 'circle', connectsTo: ['tilde', 'comma'], shroud: 3 }),
+  arkhamWoods('50036', {
+    symbol: 'circle',
+    connectsTo: ['tilde', 'comma'],
+    shroud: 3,
+    extraTokenWhile: 'evade',
+  }),
   build.treachery({
     code: '50037',
     name: "Umôrdhoth's Hunger",
