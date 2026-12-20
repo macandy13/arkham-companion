@@ -33,7 +33,7 @@ const INVESTIGATOR_FACE = {
   ring: { offset: 46.5, y: 25, outer: 9, inner: 5 },
   plate: { left: 228, top: 9, width: 40, height: 32, corner: 12 },
   /** A skill's icon, its centre from its plate's left edge, in one colour beside the value. */
-  glyph: { x: 30, y: 25, size: 15 },
+  glyph: { x: 28, y: 25, size: 15 },
   page: { left: 230, top: 52, width: 184, height: 72, shadow: 3 },
   rules: { left: 236, right: 410, first: 86, step: 14.5, last: 120 },
   /** The binding: a loop every `step` along the page's top, `rise` high, its end `reach` along and `drop` down. */
