@@ -21,6 +21,7 @@ import {
   studyCluesTakenExport,
   resumeImportedGame,
 } from '../fixtures/saved_games';
+import { headerSlots } from '../fixtures/game_regions';
 
 // The game screen's main situations, each photographed as it ends; its corner cases are
 // checked by their DOM alone in `e2e/states/game_screen.spec.ts` (coding guidelines §3).
@@ -126,14 +127,24 @@ test('the Hallway’s details, its card with Roland Banks on it, on Roland Banks
 test.describe('each table with its own playmat', () => {
   test.use({ realPlaymats: true });
 
-  test('the house map on the Night and brass table', async ({ page }) => {
+  test('the house map on the Night and brass table', async ({ page, pictureOf, isMobile }) => {
+    test.skip(
+      isMobile,
+      'A table or card style looks the same on a phone; one picture of each is enough.',
+    );
+    pictureOf(page.getByRole('region', { name: 'Map' }));
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
     await expect(page.getByRole('region', { name: 'Roland Banks' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-skin', 'nightAndBrass');
   });
 
-  test('the house map on the parchment table', async ({ page }) => {
+  test('the house map on the parchment table', async ({ page, pictureOf, isMobile }) => {
+    test.skip(
+      isMobile,
+      'A table or card style looks the same on a phone; one picture of each is enough.',
+    );
+    pictureOf(page.getByRole('region', { name: 'Map' }));
     await page.goto('/#/settings');
     await page.getByRole('radio', { name: 'Parchment' }).check();
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
@@ -146,7 +157,12 @@ test.describe('each table with its own playmat', () => {
     { skin: 'The Stars Are Right', code: 'stars' },
     { skin: 'Sunken R’lyeh', code: 'rlyeh' },
   ]) {
-    test(`the house map on the ${skin} table`, async ({ page }) => {
+    test(`the house map on the ${skin} table`, async ({ page, pictureOf, isMobile }) => {
+      test.skip(
+        isMobile,
+        'A table or card style looks the same on a phone; one picture of each is enough.',
+      );
+      pictureOf(page.getByRole('region', { name: 'Map' }));
       await page.goto('/#/settings');
       await page.getByRole('radio', { name: skin }).check();
       await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
@@ -157,7 +173,16 @@ test.describe('each table with its own playmat', () => {
   }
 });
 
-test('the house map in the card pictures style, the clues left on each card', async ({ page }) => {
+test('the house map in the card pictures style, the clues left on each card', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    'A table or card style looks the same on a phone; one picture of each is enough.',
+  );
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   await page.goto('/#/settings');
   await page.getByLabel('Card style').selectOption('Card pictures');
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
@@ -170,7 +195,12 @@ test('the house map in the card pictures style, the clues left on each card', as
   await expect(page.locator('[data-card="scenario"]')).toHaveAttribute('data-picture', 'shown');
 });
 
-test('the house map in the Eldritch card style', async ({ page }) => {
+test('the house map in the Eldritch card style', async ({ page, pictureOf, isMobile }) => {
+  test.skip(
+    isMobile,
+    'A table or card style looks the same on a phone; one picture of each is enough.',
+  );
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   await page.goto('/#/settings');
   await page.getByLabel('Card style').selectOption('Eldritch');
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
@@ -179,7 +209,11 @@ test('the house map in the Eldritch card style', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-card-theme', 'eldritch');
 });
 
-test('the Ghoul Priest in the Cellar, its token cut from the card art', async ({ page }) => {
+test('the Ghoul Priest in the Cellar, its token cut from the card art', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   await resumeImportedGame(
     page,
     'The Ghoul Priest is out',
@@ -193,7 +227,9 @@ test('the Ghoul Priest in the Cellar, its token cut from the card art', async ({
 
 test('the Ghoul Priest exhausted in the Cellar, its token on its side in a grey ring', async ({
   page,
+  pictureOf,
 }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   await resumeImportedGame(
     page,
     'The Ghoul Priest is exhausted',
@@ -204,7 +240,8 @@ test('the Ghoul Priest exhausted in the Cellar, its token on its side in a grey 
   await expect(cellar.getByRole('img', { name: 'Ghoul Priest, exhausted' })).toBeVisible();
 });
 
-test('the Attic revealed, its Victory 1 a chip in its text box', async ({ page }) => {
+test('the Attic revealed, its Victory 1 a chip in its text box', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   await resumeImportedGame(
     page,
     'The Attic is revealed',
@@ -217,7 +254,9 @@ test('the Attic revealed, its Victory 1 a chip in its text box', async ({ page }
 
 test('Obscuring Fog attached to the Hallway, named on a slip at the tile’s foot', async ({
   page,
+  pictureOf,
 }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   await resumeImportedGame(page, 'Fog in the Hallway', fogOnHallwayExport('Fog in the Hallway'));
 
   const hallway = page
@@ -236,7 +275,9 @@ test('Obscuring Fog attached to the Hallway, named on a slip at the tile’s foo
 
 test('a doom and a horror in a row on the Hallway’s foot, Obscuring Fog’s slip above them', async ({
   page,
+  pictureOf,
 }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   await resumeImportedGame(page, 'Fog in the Hallway', fogOnHallwayExport('Fog in the Hallway'));
   const hallway = page
     .getByRole('figure', { name: 'House' })
@@ -287,7 +328,12 @@ test('Obscuring Fog read from the Hallway’s details, its game text printed on 
   ).toBeVisible();
 });
 
-test('the house map in the Night and brass card style', async ({ page }) => {
+test('the house map in the Night and brass card style', async ({ page, pictureOf, isMobile }) => {
+  test.skip(
+    isMobile,
+    'A table or card style looks the same on a phone; one picture of each is enough.',
+  );
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   await page.goto('/#/settings');
   await page.getByLabel('Card style').selectOption('Night and brass');
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
@@ -333,7 +379,9 @@ test('the game log after two rounds, scrolled to the newest step under its round
 
 test("the upkeep's notice of what the game did, its cause and how to set it right", async ({
   page,
+  pictureOf,
 }) => {
+  pictureOf(page.getByRole('status', { name: 'What the game did' }));
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
   await page.getByRole('button', { name: 'End turn' }).click();
@@ -472,6 +520,32 @@ test("the Ghoul Priest's details with Handcuffs attached, fanned over the page's
   await expect(attached.getByRole('button', { name: 'Read Handcuffs' })).toBeVisible();
 });
 
+test('the cards to attach to the Ghoul Priest, opened from its details', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('dialog', { name: 'Attach a card to Ghoul Priest' }));
+  await resumeImportedGame(
+    page,
+    'Roland Banks threatened',
+    rolandThreatenedExport('Roland Banks threatened'),
+  );
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  await roland.getByRole('button', { name: 'Later cards in the threat area' }).click();
+  await roland.getByRole('button', { name: 'Details of Ghoul Priest' }).click();
+
+  await page
+    .getByRole('dialog', { name: 'Ghoul Priest' })
+    .getByRole('button', { name: 'Attach a card' })
+    .click();
+
+  await expect(
+    page
+      .getByRole('dialog', { name: 'Attach a card to Ghoul Priest' })
+      .getByRole('button', { name: 'Handcuffs' }),
+  ).toBeVisible();
+});
+
 test("Frozen in Fear's details in Roland Banks' threat area, its text box blank until the end of the turn", async ({
   page,
 }) => {
@@ -511,7 +585,9 @@ test("Frozen in Fear's details with its Move to menu open: the encounter deck, s
 test('Frozen in Fear moved next to the agenda deck, fanned beside the agenda as Tough Crowd lies', async ({
   page,
   isMobile,
+  pictureOf,
 }) => {
+  pictureOf(headerSlots(page));
   await resumeImportedGame(
     page,
     'Roland Banks threatened',
@@ -537,7 +613,9 @@ test('Frozen in Fear moved next to the agenda deck, fanned beside the agenda as 
 test('the header with its piles fanned: seven cards discarded, the set-aside cards on the scenario card, the Ghoul Priest in the victory display, the token pool beside it', async ({
   page,
   isMobile,
+  pictureOf,
 }) => {
+  pictureOf(headerSlots(page));
   await resumeImportedGame(page, 'Piles filled', pilesFilledExport('Piles filled'));
   // A phone's compact header shows the deck alone, and a tap expands the header on its piles.
   if (isMobile) await page.getByRole('region', { name: 'Encounter deck' }).click();
@@ -667,7 +745,11 @@ test('The Barrier read from its dialog: its picture, on its long side', async ({
   await expect(page.getByRole('img', { name: 'The front of The Barrier' })).toBeVisible();
 });
 
-test('two agenda decks and two act decks side by side in the header', async ({ page }) => {
+test('two agenda decks and two act decks side by side in the header', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(headerSlots(page));
   await resumeImportedGame(page, 'Two decks', twoDecksExport('Two decks'));
 
   await expect(page.getByRole('region', { name: 'Agenda · deck 2' })).toContainText(
@@ -821,7 +903,9 @@ test('who pays the 4 clues to advance Trapped, Daisy Walker 3 and Roland Banks 1
 
 test('Arkham in The Midnight Masks, Easttown, the Graveyard and Northside with their new symbols', async ({
   page,
+  pictureOf,
 }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   await resumeImportedGame(
     page,
     'The Midnight Masks started',
@@ -836,7 +920,11 @@ test('Arkham in The Midnight Masks, Easttown, the Graveyard and Northside with t
   }
 });
 
-test('a Locked Door on Rivertown, its slip crossing out investigating there', async ({ page }) => {
+test('a Locked Door on Rivertown, its slip crossing out investigating there', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   await resumeImportedGame(
     page,
     'Locked Door on Rivertown',
@@ -879,7 +967,9 @@ test('Extraplanar Visions asking Roland Banks for a skill and the cards in his h
 test('the chaos bag at the header’s left end, the token pool at its right, on a phone tapped open', async ({
   page,
   isMobile,
+  pictureOf,
 }) => {
+  pictureOf(headerSlots(page));
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
   const pool = page.getByRole('region', { name: 'Token pool' });
 
@@ -888,6 +978,40 @@ test('the chaos bag at the header’s left end, the token pool at its right, on 
 
   await expect(page.getByRole('button', { name: 'Chaos bag, 16 tokens' })).toBeVisible();
   await expect(pool.getByRole('img', { name: 'Doom from the pool' })).toBeInViewport();
+});
+
+test('a new reminder for the table from the status row, its words typed, until removed', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('dialog', { name: 'New reminder' }));
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+  await page.getByRole('button', { name: 'Reminders', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Reminders' })
+    .getByRole('button', { name: 'Remind…' })
+    .click();
+  const remind = page.getByRole('dialog', { name: 'New reminder' });
+
+  await remind.getByRole('textbox', { name: 'Your words' }).fill('Time 3');
+  await remind.getByRole('radio', { name: 'Until removed' }).check();
+
+  await expect(remind.getByRole('radio', { name: 'Table' })).toBeChecked();
+});
+
+test('the menu’s End the scenario asking with which resolution, Resolution 2 picked', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('alertdialog', { name: 'End the scenario with which resolution?' }));
+  await resumeImportedGame(page, 'By hand', studyCluesTakenExport('By hand'));
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: 'End the scenario' }).click();
+  const end = page.getByRole('alertdialog', { name: 'End the scenario with which resolution?' });
+
+  await end.getByRole('radio', { name: 'Resolution 2' }).check();
+
+  await expect(end.getByRole('button', { name: 'End the scenario' })).toBeVisible();
 });
 
 /** Opens the chaos bag from the bag at the header's left end and returns its region. */
