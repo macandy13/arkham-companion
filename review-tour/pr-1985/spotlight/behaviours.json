@@ -1,4 +1,44 @@
 {
-  "head": "184ea349efe6e6aef2954f0e223741d0b42eb89a",
-  "behaviours": []
+  "head": "57e24144adad355cbb729e6139d66537c3346042",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "campaign_screen.spec.ts › the campaign log on the scenario card with a recorded line and a Supplies tally",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png",
+        "after": "after-golden-screenshot_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png",
+        "after": "after-golden-screenshot-phone_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › A Time counter added on the scenario card and raised to 1 in its bubble",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_A-Time-counter-added-on-the-scenario-card-and-raised-to-1-in-its-bubble.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_A-Time-counter-added-on-the-scenario-card-and-raised-to-1-in-its-bubble.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_A-Time-counter-added-on-the-scenario-card-and-raised-to-1-in-its-bubble.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_A-Time-counter-added-on-the-scenario-card-and-raised-to-1-in-its-bubble.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › The Gathering’s reference card opened to read",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_The-Gathering_s-reference-card-opened-to-read.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_The-Gathering_s-reference-card-opened-to-read.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_The-Gathering_s-reference-card-opened-to-read.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_The-Gathering_s-reference-card-opened-to-read.png"
+      }
+    }
+  ]
 }
