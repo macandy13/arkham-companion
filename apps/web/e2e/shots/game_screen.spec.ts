@@ -23,6 +23,10 @@ import {
 } from '../fixtures/saved_games';
 import { headerSlots } from '../fixtures/game_regions';
 
+/** Why a table skin or card style is pictured on the tablet only: it is a look, not a layout. */
+const ONE_PICTURE_PER_LOOK =
+  'A table or card style looks the same on a phone; one picture of each is enough.';
+
 // The game screen's main situations, each photographed as it ends; its corner cases are
 // checked by their DOM alone in `e2e/states/game_screen.spec.ts` (coding guidelines §3).
 
@@ -128,10 +132,7 @@ test.describe('each table with its own playmat', () => {
   test.use({ realPlaymats: true });
 
   test('the house map on the Night and brass table', async ({ page, pictureOf, isMobile }) => {
-    test.skip(
-      isMobile,
-      'A table or card style looks the same on a phone; one picture of each is enough.',
-    );
+    test.skip(isMobile, ONE_PICTURE_PER_LOOK);
     pictureOf(page.getByRole('region', { name: 'Map' }));
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
@@ -140,10 +141,7 @@ test.describe('each table with its own playmat', () => {
   });
 
   test('the house map on the parchment table', async ({ page, pictureOf, isMobile }) => {
-    test.skip(
-      isMobile,
-      'A table or card style looks the same on a phone; one picture of each is enough.',
-    );
+    test.skip(isMobile, ONE_PICTURE_PER_LOOK);
     pictureOf(page.getByRole('region', { name: 'Map' }));
     await page.goto('/#/settings');
     await page.getByRole('radio', { name: 'Parchment' }).check();
@@ -158,10 +156,7 @@ test.describe('each table with its own playmat', () => {
     { skin: 'Sunken R’lyeh', code: 'rlyeh' },
   ]) {
     test(`the house map on the ${skin} table`, async ({ page, pictureOf, isMobile }) => {
-      test.skip(
-        isMobile,
-        'A table or card style looks the same on a phone; one picture of each is enough.',
-      );
+      test.skip(isMobile, ONE_PICTURE_PER_LOOK);
       pictureOf(page.getByRole('region', { name: 'Map' }));
       await page.goto('/#/settings');
       await page.getByRole('radio', { name: skin }).check();
@@ -178,10 +173,7 @@ test('the house map in the card pictures style, the clues left on each card', as
   pictureOf,
   isMobile,
 }) => {
-  test.skip(
-    isMobile,
-    'A table or card style looks the same on a phone; one picture of each is enough.',
-  );
+  test.skip(isMobile, ONE_PICTURE_PER_LOOK);
   pictureOf(page.getByRole('region', { name: 'Map' }));
   await page.goto('/#/settings');
   await page.getByLabel('Card style').selectOption('Card pictures');
@@ -196,10 +188,7 @@ test('the house map in the card pictures style, the clues left on each card', as
 });
 
 test('the house map in the Eldritch card style', async ({ page, pictureOf, isMobile }) => {
-  test.skip(
-    isMobile,
-    'A table or card style looks the same on a phone; one picture of each is enough.',
-  );
+  test.skip(isMobile, ONE_PICTURE_PER_LOOK);
   pictureOf(page.getByRole('region', { name: 'Map' }));
   await page.goto('/#/settings');
   await page.getByLabel('Card style').selectOption('Eldritch');
@@ -329,10 +318,7 @@ test('Obscuring Fog read from the Hallway’s details, its game text printed on 
 });
 
 test('the house map in the Night and brass card style', async ({ page, pictureOf, isMobile }) => {
-  test.skip(
-    isMobile,
-    'A table or card style looks the same on a phone; one picture of each is enough.',
-  );
+  test.skip(isMobile, ONE_PICTURE_PER_LOOK);
   pictureOf(page.getByRole('region', { name: 'Map' }));
   await page.goto('/#/settings');
   await page.getByLabel('Card style').selectOption('Night and brass');
