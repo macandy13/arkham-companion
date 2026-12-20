@@ -7,6 +7,7 @@ import {
   type MapEnemyView,
 } from '@arkham/engine';
 import { range } from '@arkham/util';
+import { ActionButton, ActionGroup } from '../screens/ActionRow';
 import { useCardPicture } from '../catalog/cardImages';
 import { classOf, type PrintedInvestigator, type WeaknessDef } from '@arkham/carddata';
 import { InvestigatorFace, type InvestigatorFaceShape } from './InvestigatorFace';
@@ -99,19 +100,21 @@ export function InvestigatorPanel({
   const canMoveByCard = onMoveByCard !== undefined && investigator.status === 'active';
   const cardEffects = ((weaknesses?.length ?? 0) > 0 || canMoveByCard) && (
     <footer data-part="card-effects">
-      <DrawWeakness weaknesses={weaknesses} onOpen={() => setDrawing(true)} />
-      {canMoveByCard && (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => {
-            setZoomed(false);
-            onMoveByCard(investigator.id);
-          }}
-        >
-          {t('moveByCard.start')}
-        </button>
-      )}
+      <ActionGroup title={t('cardActions.cardEffects')}>
+        <DrawWeakness weaknesses={weaknesses} onOpen={() => setDrawing(true)} />
+        {canMoveByCard && (
+          <ActionButton
+            icon="move"
+            caption={t('moveByCard.caption')}
+            name={t('moveByCard.start')}
+            disabled={busy}
+            onClick={() => {
+              setZoomed(false);
+              onMoveByCard(investigator.id);
+            }}
+          />
+        )}
+      </ActionGroup>
     </footer>
   );
   const reminded = board.remindersOn({ investigator: investigator.id }).length;

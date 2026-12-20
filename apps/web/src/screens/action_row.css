@@ -1,7 +1,8 @@
 /*
  * The action row of the details windows (ActionRow: the enemy's, the location's, the agenda's and
  * act's, a zoomed card's), of the phone's location mode and of the agenda and act shown full in
- * the phone's detail view (`header > section`): their `footer` of titled groups, the
+ * the phone's detail view (`header > section`), and of an investigator's card effects under their
+ * whole card on the phone (`[data-investigator]`): their `footer` of titled groups, the
  * groups side by side, each its small title over its buttons; a group too wide for a narrow screen
  * moves to a second line. The buttons that count off an action carry the game's action arrow.
  * The rarer pills behind ⋮ More (MoreActions) float on a bubble of their own, ruled off under its
@@ -9,7 +10,13 @@
  */
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   ) {
@@ -25,7 +32,13 @@
 /* A group's title over its buttons, the buttons side by side so the whole row stays one line. */
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -39,7 +52,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -51,7 +70,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -67,7 +92,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -88,7 +119,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -98,7 +135,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -108,7 +151,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -118,7 +167,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -128,7 +183,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -138,7 +199,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -148,7 +215,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -158,7 +231,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -168,7 +247,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -178,7 +263,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -188,7 +279,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -198,7 +295,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -208,7 +311,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -218,7 +327,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -228,7 +343,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -238,7 +359,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -248,7 +375,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -258,7 +391,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -268,7 +407,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -278,7 +423,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -288,7 +439,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -298,7 +455,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -308,7 +471,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -318,7 +487,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -328,7 +503,29 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  button[data-icon='weakness']::before {
+  mask-image: url('../symbols/skull.svg');
+}
+
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -338,7 +535,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -356,7 +559,13 @@
 /* One that takes no action carries the game's free-ability symbol instead. */
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -370,7 +579,13 @@
  */
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -382,7 +597,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -392,7 +613,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -403,7 +630,13 @@
 /* A cost mark gets a column of its own beside the icon, so it never covers it. */
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -418,7 +651,13 @@
  */
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -432,7 +671,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -453,7 +698,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -464,7 +715,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -478,7 +735,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -490,7 +753,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
@@ -502,7 +771,13 @@
 
 #board
   :is(
-    :is(dialog, dialog > article, [data-mode='location'] > [data-part='sheet'], header > section)
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )

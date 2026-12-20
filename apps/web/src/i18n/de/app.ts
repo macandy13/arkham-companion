@@ -780,6 +780,7 @@ export const appTexts = {
   },
   cardActions: {
     title: 'Kartenaktionen',
+    cardEffects: 'Karteneffekte',
     adjust: 'Anpassen',
     more: 'Mehr',
     moreFor: 'Mehr Anpassungen für {{card}}',
@@ -915,11 +916,13 @@ export const appTexts = {
 
   moveByCard: {
     start: 'Durch Karteneffekt bewegen',
+    caption: 'Bewegen',
     label: 'Ziel der Bewegung wählen',
     prompt: 'Tippe auf den Ort, zu dem {{investigator}} sich bewegt',
   },
   weakness: {
     draw: 'Schwäche ziehen',
+    drawCaption: 'Schwäche',
     drawFor: '{{investigator}} zieht eine Schwäche',
     search: 'Schwächen suchen',
     none: 'Keine Schwäche mit diesem Namen.',
