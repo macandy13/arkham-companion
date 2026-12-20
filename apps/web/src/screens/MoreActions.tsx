@@ -9,9 +9,10 @@ import './menu_bubble.css';
  * them on a sheet of paper floating from it (`PaperBubble`, kind `tray`, like an action's ways
  * behind a `SplitAction`'s ⋮), the same pills with the icons and captions they have in the row, so the row keeps
  * only what the players use every turn. It closes once a pill there is used, a press elsewhere or
- * Escape, but stays open under a dialog a pill opens (`aria-haspopup`, Remind's); a pill's own ⋮ opens its menu over the tray, which stays open under it until a way is
- * picked. A pill that turns the dialog's page instead (Remind in a card's dialog) puts the tray
- * away while its page shows, and the tray closes once the page turns back, the pill's work done.
+ * Escape; a pill's own ⋮ opens its menu over the tray, which stays open under it until a way is
+ * picked. A pill that turns the card dialog's page (Remind, `aria-haspopup` so its own press doesn't
+ * close the tray) puts the tray away while its page shows, and the tray closes once the page turns
+ * back, the pill's work done.
  * Nothing when there is nothing rare to offer.
  */
 export function MoreActions({
@@ -64,22 +65,18 @@ export function MoreActions({
           hidden={turned}
           onClose={close}
         >
-          {/* A press on a pill that does something closes the tray; one that opens a menu or a dialog
-              doesn't, as closing would unmount what it opened (Remind's dialog lives in its pill), and
-              neither do the buttons of a dialog opened on the tray, whose form would leave the page before it is sent,
-              nor those of a page a pill turned its dialog to (Remind's form), whose clicks reach here through
-              its portal although the page lies outside the tray. */}
+          {/* A press on a pill that does something closes the tray; one that opens a menu or turns the
+              page doesn't, as closing would unmount what it opened (Remind's form lives in its pill), and
+              neither do the buttons of that turned page, whose clicks reach here through its portal. */}
           <div>
             <section
               onClick={(event: MouseEvent<HTMLElement>) => {
                 const pressed = (event.target as Element).closest('button');
-                const inDialog = pressed?.closest('dialog');
                 if (
                   pressed &&
                   !turned &&
                   !pressed.hasAttribute('aria-expanded') &&
-                  !pressed.hasAttribute('aria-haspopup') &&
-                  !(inDialog && event.currentTarget.contains(inDialog))
+                  !pressed.hasAttribute('aria-haspopup')
                 )
                   close();
               }}
