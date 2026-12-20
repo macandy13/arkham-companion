@@ -241,6 +241,11 @@
   align-items: center;
 }
 
+/* A value with no symbol (an investigator's skills on the picker's sheet) centres its number over its name. */
+#app dialog[data-shell] > article > dl > div:not([data-stat-symbol]) {
+  justify-items: center;
+}
+
 #app dialog[data-shell] > article > dl > div[data-stat-symbol]::before,
 #app dialog[data-shell] > article > dl > div[data-stat-symbol]::after {
   content: '';
