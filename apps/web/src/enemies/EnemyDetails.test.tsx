@@ -410,16 +410,14 @@ describe('EnemyDetails', () => {
       ]);
     });
 
-    it('opens the Remind dialog from the ⋮ More tray, which stays open under it', () => {
+    it('turns the page to the Remind form from the ⋮ More tray, which it puts away meanwhile', () => {
       renderGhoulDetails(PlayTable.start(ghoulOnAlder));
 
       fireEvent.click(screen.getByRole('button', { name: 'More ways to adjust ghoul' }));
       fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on ghoul' }));
 
       expect(screen.getByRole('radio', { name: 'Your own words' })).toBeDefined();
-      expect(
-        screen.getByRole('complementary', { name: 'More ways to adjust ghoul' }),
-      ).toBeDefined();
+      expect(screen.queryByRole('complementary', { name: 'More ways to adjust ghoul' })).toBeNull();
     });
   });
 

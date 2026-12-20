@@ -35,12 +35,15 @@ const NestedBubble = createContext<((inner: HTMLElement | null) => void) | undef
  * it by the anchor's place on the screen, kept on the screen, on the anchor's `side` (above unless
  * said otherwise) where it fits, else on the other. A scroll inside the bubble (a long menu) keeps
  * it open, and so does a press in a bubble opened from one of its controls (`NestedBubble`).
+ * `hidden` puts it away without closing it, its controls still mounted, while nothing closes it: a
+ * page one of them turned its dialog to stands in its place (`MoreActions`).
  */
 export function PaperBubble({
   anchor,
   title,
   kind,
   side = 'above',
+  hidden = false,
   onClose,
   children,
 }: {
@@ -48,11 +51,12 @@ export function PaperBubble({
   title: string;
   kind: BubbleKind;
   side?: 'above' | 'below';
+  hidden?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
   const [inner, setInner] = useState<HTMLElement | null>(null);
-  const { ref: bubble } = useDismiss<HTMLElement>(true, onClose, {
+  const { ref: bubble } = useDismiss<HTMLElement>(!hidden, onClose, {
     besides: [anchor, inner],
     escapeAnywhere: true,
   });
@@ -86,6 +90,7 @@ export function PaperBubble({
     element.toggleAttribute('data-below', below);
   });
   useEffect(() => {
+    if (hidden) return;
     // It stays where it was placed, so it closes once the anchor moves away under it.
     const moved = (event: Event) => {
       const target = event.target;
@@ -99,9 +104,9 @@ export function PaperBubble({
       document.removeEventListener('scroll', moved, true);
       window.removeEventListener('resize', moved);
     };
-  }, [onClose, bubble, inner]);
+  }, [hidden, onClose, bubble, inner]);
   return createPortal(
-    <aside ref={bubble} aria-labelledby={heading} data-bubble={kind}>
+    <aside ref={bubble} aria-labelledby={heading} data-bubble={kind} hidden={hidden}>
       <h2 id={heading}>{title}</h2>
       <NestedBubble.Provider value={setInner}>{children}</NestedBubble.Provider>
     </aside>,
