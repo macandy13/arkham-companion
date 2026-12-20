@@ -4,10 +4,11 @@ import type { WeaknessDef } from '@arkham/carddata';
 import { drawWeakness, type InvestigatorView } from '@arkham/engine';
 import { weaknessGroups } from './weakness_groups';
 import { usePlay } from '../screens/PlayContext';
+import { ActionButton } from '../screens/ActionRow';
 import { CardPickDialog, CardPickList, type CardPickListProps } from '../screens/CardPickDialog';
 
 /**
- * "Draw a weakness" under an investigator's whole card: the players drew a weakness enemy or
+ * "Draw a weakness", an action-row pill under an investigator's whole card: the players drew a weakness enemy or
  * treachery from their deck (Mob Enforcer, Haunted), so the app puts it into play (a performed
  * `DrawWeakness`) and it resolves like an encounter card. The button asks to pick it (`onOpen`):
  * the whole card's dialog turns its page to the weaknesses (`WeaknessPicks`), the phone's expanded
@@ -24,9 +25,13 @@ export function DrawWeakness({
   const { t } = useTranslation();
   if (weaknesses === undefined || weaknesses.length === 0) return null;
   return (
-    <button type="button" disabled={busy} onClick={onOpen}>
-      {t('weakness.draw')}
-    </button>
+    <ActionButton
+      icon="weakness"
+      caption={t('weakness.drawCaption')}
+      name={t('weakness.draw')}
+      disabled={busy}
+      onClick={onOpen}
+    />
   );
 }
 
