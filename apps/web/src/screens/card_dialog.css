@@ -220,8 +220,9 @@
 /*
  * A card's values on the page (CardStats, MI.14): the same on every card. Each is its printed
  * symbol in a disc, the number in the guide's big print beside it and its name small under the
- * number, which centres over it. The disc is the symbol's colour and the glyph is cut out of it in paper;
- * a value with no printed symbol (set aside, a scenario's counter) has number and name alone.
+ * number, the number centred over its name. The disc is the symbol's colour and the glyph is cut out of it in paper;
+ * a value with no printed symbol (set aside, a scenario's counter, an investigator's skills on the
+ * picker's sheet) has number and name alone.
  */
 #app dialog[data-shell] > article > dl {
   display: flex;
@@ -239,7 +240,6 @@
   grid-template-columns: auto auto;
   column-gap: var(--space-2);
   align-items: center;
-  /* The number centres over its name, beside a symbol or alone (an investigator's skills on the picker's sheet, a scenario's counters). */
   justify-items: center;
 }
 
