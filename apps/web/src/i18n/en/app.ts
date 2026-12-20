@@ -284,6 +284,7 @@ export const appTexts = {
     pickInvestigator: 'Pick an investigator at random',
     counterValue: '{{name}}: {{value}}, change',
     removeCounter: 'Remove {{name}}',
+    removeCaption: 'Remove',
     lowerCounter: 'Lower {{name}} by 1',
     raiseCounter: 'Raise {{name}} by 1',
     counterName: 'Counter name',
@@ -1014,6 +1015,7 @@ export const appTexts = {
     curse: '$t(terms.curse)',
   },
   investigators: {
+    backToCard: 'Back to the card',
     title: '$t(terms.investigators)',
     health: '$t(terms.health)',
     sanity: '$t(terms.sanity)',
@@ -1440,11 +1442,9 @@ export const appTexts = {
     remove: 'Remove',
     seated: 'Seat {{n}}',
     select: 'Select',
-    close: 'Close',
-    front: 'Front',
-    back: 'Back',
     health: '$t(terms.health)',
     sanity: '$t(terms.sanity)',
+    sheetKicker: '{{faction}} · Chapter {{n}}',
     otherChapter: 'Show Chapter {{n}} version',
   },
   home: {
@@ -1496,6 +1496,8 @@ export const appTexts = {
     importInvalid: 'This file is not a valid Arkham Companion game export.',
     importNewerVersion:
       'This game was exported by a newer version of the app. Update the app and try again.',
+    importOlderVersion:
+      'This game was exported by an older version of the app, which this version can no longer read.',
     deleteTitle: 'Delete "{{title}}"?',
     deleteWarning: 'The game and its history are removed from this device. This cannot be undone.',
   },

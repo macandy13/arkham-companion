@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import {
   NAMED_AMOUNTS,
-  revealedTokens,
+  answeredTokens,
   type BoardView,
   type ChoiceView,
   type DecisionCounts,
@@ -133,7 +133,7 @@ function AnswerPage({
   const { t } = useTranslation();
   const { test } = decision;
   const tested = decision.kind === 'skillTestResult' ? decision.for : undefined;
-  const run = useSkillTest(board, tested, test);
+  const run = useSkillTest(board, tested, test, decision.testSubject);
   const suggested = run?.finished ? run.result : undefined;
   const [counts, setCounts] = useState(() => defaultCounts(decision.counts));
   // An outcome that depends on its margin (a per-point fail, "if you succeed by 2 or more") needs
@@ -165,7 +165,7 @@ function AnswerPage({
         ...countsOf(counts[option]),
         ...(option === suggested?.outcome ? { margin: suggested.margin } : {}),
         ...(asksMarginOf(option) ? { margin: margins[option] } : {}),
-        ...(run?.finished ? { revealed: revealedTokens(run.drawn) } : {}),
+        ...(run?.finished ? answeredTokens(run.drawn) : {}),
       },
       ...(next === undefined ? [] : [{ option: next, counts: countsOf(nextCounts[next]) }]),
     );

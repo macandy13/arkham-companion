@@ -163,7 +163,18 @@ function skillTestResolved(
     ...(skillTest.action === undefined ? {} : { action: skillTest.action }),
     outcome: answerOutcome(command),
     ...(margin === undefined ? {} : { margin }),
+    ...revealedAs(command),
   };
+}
+
+/**
+ * The tokens `SkillTestResolved.revealed` names: each as the token it resolves as
+ * (`ResolveDecision.resolved`), since a token treated as another is revealed as that one for "after
+ * you reveal a [skull]" too (Jim's Trumpet reacts to a skull Jim Culver's elder sign stands for).
+ */
+function revealedAs(command: ResolveDecision): { revealed?: readonly ChaosToken[] } {
+  const revealed = command.resolved ?? command.revealed;
+  return revealed === undefined ? {} : { revealed };
 }
 
 /**
@@ -185,7 +196,7 @@ function checkMargin(state: GameState, command: ResolveDecision): void {
 }
 
 /** The outcome an answer to a `skillTestResult` decision reports: anything but `pass` is a fail. */
-function answerOutcome(command: ResolveDecision): SkillTestOutcome {
+export function answerOutcome(command: ResolveDecision): SkillTestOutcome {
   return command.optionId === 'pass' ? 'pass' : 'fail';
 }
 

@@ -163,16 +163,31 @@
   width: var(--token-pick-size);
 }
 
-/* The collection: a campaign's name in spaced capitals over its boxes, as tick rows (`TickRows`). */
-#collection {
-  gap: var(--space-4);
+/* The collection: a campaign's name over its boxes, each a tick on the line. */
+#collection fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: 0;
+  padding: var(--space-2) 0;
+  border: 0;
+  border-bottom: var(--border-width) solid var(--color-border);
 }
 
 #collection legend {
+  float: left;
+  width: 100%;
+  padding: 0;
   font-family: var(--font-family-label);
-  font-size: var(--font-size-log-label);
-  letter-spacing: var(--log-label-tracking);
-  text-transform: uppercase;
+  font-size: var(--font-size-field);
+}
+
+#collection label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  font-family: var(--font-family-label);
 }
 
 /* On a phone two fields share a row no longer (base.css puts the label over them). */

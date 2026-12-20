@@ -182,6 +182,27 @@ export function afterTest(
   return { window: { on: 'tested', action, outcome }, effects };
 }
 
+/**
+ * A forced ability "after you reveal one of `tokens` while [taking `action`] [against this card]",
+ * whatever the test's outcome: "Forced – After you reveal a [skull] … symbol while investigating
+ * the Bathroom: Lose all remaining actions and end your turn" is
+ * `afterRevealing('investigate', ['skull', 'cultist', 'tablet', 'autoFail'], loseActions('all'),
+ * endYourTurn())`. One ability per outcome, as the `tested` window opens for one. It hears only
+ * tokens the app drew (`revealedToken`).
+ */
+export function afterRevealing(
+  action: TestedAction,
+  tokens: readonly ChaosToken[],
+  ...effects: AbilityEffect[]
+): Ability[] {
+  const condition: AbilityCondition = { kind: 'revealedToken', tokens };
+  return (['pass', 'fail'] as const).map((outcome) => ({
+    window: { on: 'tested', action, outcome },
+    condition,
+    effects,
+  }));
+}
+
 /** A forced ability "after [this enemy] engages you", written `afterEngaging(takeHorror(1))`. */
 export function afterEngaging(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'engaged' }, effects };
@@ -606,19 +627,19 @@ export function takeDamage(
 }
 
 /**
- * "Place N of your clues on your location" (False Lead): a `MoveTokens` from the investigator to
- * the location they are at, as many as they have; none without a location. With `on`, onto that
- * card instead: "place 1 of your clues on its location" is `placeYourClues(1, you(),
- * thisLocation())` (Disciple of the Devourer).
+ * "Place N of your clues on your location" (False Lead), or `'all'` of them: a `MoveTokens` from
+ * the investigator to the location they are at, as many as they have; none without a location.
+ * With `on`, onto that card instead: "place 1 of your clues on its location" is
+ * `placeYourClues(1, you(), thisLocation())` (Disciple of the Devourer).
  */
-export function placeYourClues(amount: number, who: InvestigatorId): MoveTokens;
+export function placeYourClues(amount: number | 'all', who: InvestigatorId): MoveTokens;
 export function placeYourClues(
-  amount: number,
+  amount: number | 'all',
   who?: RelativeInvestigator,
   on?: RelativeCard,
 ): AbilityEffect;
 export function placeYourClues(
-  amount: number,
+  amount: number | 'all',
   who: InvestigatorId | RelativeInvestigator = { ref: 'windowInvestigator' },
   on?: RelativeCard,
 ): TokenMove {

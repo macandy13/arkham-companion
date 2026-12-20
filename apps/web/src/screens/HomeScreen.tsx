@@ -1,3 +1,4 @@
+import { assertNever } from '@arkham/util';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -50,13 +51,7 @@ export function HomeScreen({
       setImportError(undefined);
     } catch (error) {
       console.warn('Could not import the game file.', error);
-      setImportError(
-        t(
-          error instanceof GameImportError && error.reason === 'newerVersion'
-            ? 'games.importNewerVersion'
-            : 'games.importInvalid',
-        ),
-      );
+      setImportError(t(importFailureText(error)));
     }
   }
 
@@ -130,4 +125,19 @@ export function HomeScreen({
       </ul>
     </>
   );
+}
+
+/** The message for an import that failed with `error`. */
+function importFailureText(error: unknown): string {
+  if (!(error instanceof GameImportError)) return 'games.importInvalid';
+  switch (error.reason) {
+    case 'newerVersion':
+      return 'games.importNewerVersion';
+    case 'olderVersion':
+      return 'games.importOlderVersion';
+    case 'invalid':
+      return 'games.importInvalid';
+    default:
+      return assertNever(error.reason);
+  }
 }

@@ -1,4 +1,7 @@
 import {
+  placeYourClues,
+  placeDoomOn,
+  nearestEnemy,
   GRID_CELLS_PER_CARD,
   mapId,
   scenarioDeck,
@@ -10,9 +13,10 @@ import {
   type ScenarioDefinition,
   tokensOn,
   eachEnemy,
+  thereAre,
   type CountedToken,
 } from '@arkham/engine';
-import { referenceCard } from '../reference_card';
+import { asRevealed, ifYouFail, referenceCard, revealAnother } from '../reference_card';
 import { GATHERING_CODES, GATHERING_SETS } from '../the_gathering/cards';
 import { theGathering } from '../the_gathering/scenario';
 import { ZEALOT_STORY } from '../night_of_the_zealot/story';
@@ -94,8 +98,23 @@ export const theMidnightMasks: ScenarioDefinition = {
   chaosBag: theGathering.chaosBag,
   referenceCode: cardCode('01120'),
   reference: referenceCard('theMidnightMasks', {
-    easyStandard: { skull: mostDoomOnACultist, cultist: -2, tablet: -3 },
-    hardExpert: { skull: allDoomInPlay, cultist: -2, tablet: -4 },
+    easyStandard: {
+      skull: mostDoomOnACultist,
+      cultist: {
+        value: -2,
+        effects: [asRevealed([placeDoomOn(nearestEnemy({ trait: trait('Cultist') }), 1)])],
+      },
+      tablet: { value: -3, effects: [ifYouFail(placeYourClues(1))] },
+    },
+    hardExpert: {
+      skull: allDoomInPlay,
+      cultist: {
+        value: -2,
+        effects: [asRevealed([placeDoomOn(eachEnemy({ trait: trait('Cultist') }), 1)])],
+        revealsAnother: revealAnother(thereAre(eachEnemy({ trait: trait('Cultist') }), { max: 0 })),
+      },
+      tablet: { value: -4, effects: [ifYouFail(placeYourClues('all'))] },
+    },
   }),
   agendaDeck: [codes.predatorOrPrey, codes.timeIsRunningShort],
   actDeck: [codes.uncoveringTheConspiracy],

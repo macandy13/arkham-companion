@@ -1,4 +1,10 @@
 import {
+  yourLocation,
+  thereAre,
+  takeDamageAndHorror,
+  takeDamage,
+  placeDoomOn,
+  nearestEnemy,
   cardStats,
   cardCode,
   scenarioId,
@@ -11,7 +17,13 @@ import {
   eachEnemy,
   type CountedToken,
 } from '@arkham/engine';
-import { referenceCard } from '../reference_card';
+import {
+  asRevealed,
+  ifYouFailAfterTheTest,
+  referenceCard,
+  revealAnother,
+  searchForEnemyAndDraw,
+} from '../reference_card';
 import { GATHERING_CODES, GATHERING_SETS } from '../the_gathering/cards';
 import { theGathering } from '../the_gathering/scenario';
 import {
@@ -110,6 +122,15 @@ const setAsideCultistsWhoGotAway: readonly SetupStep[] = [
   then: [{ kind: 'setAside', codes: [code] }],
 }));
 
+/** The tablet token's "If there is a [[Monster]] enemy at your location". */
+const aMonsterAtYourLocation = thereAre(
+  eachEnemy({ trait: trait('Monster'), at: yourLocation() }),
+  { min: 1 },
+);
+
+/** "If there is an [[Ancient One]] enemy in play" (the elder thing token). */
+const anAncientOneInPlay = thereAre(eachEnemy({ trait: trait('Ancient One') }), { min: 1 });
+
 /**
  * The Devourer Below (Core Set, 2016, scenario III of Night of the Zealot), set up as the
  * campaign guide describes: the Main Path and 4 random Arkham Woods, the investigators on the
@@ -130,8 +151,26 @@ export const theDevourerBelow: ScenarioDefinition = {
   chaosBag: theGathering.chaosBag,
   referenceCode: cardCode('01142'),
   reference: referenceCard('theDevourerBelow', {
-    easyStandard: { skull: monstersInPlay, cultist: -2, tablet: -3, elderThing: -5 },
-    hardExpert: { skull: -3, cultist: -4, tablet: -5, elderThing: -7 },
+    easyStandard: {
+      skull: monstersInPlay,
+      cultist: { value: -2, effects: [asRevealed([placeDoomOn(nearestEnemy(), 1)])] },
+      tablet: { value: -3, effects: [asRevealed([takeDamage(1)], aMonsterAtYourLocation)] },
+      elderThing: { value: -5, revealsAnother: revealAnother(anAncientOneInPlay) },
+    },
+    hardExpert: {
+      skull: {
+        value: -3,
+        effects: [ifYouFailAfterTheTest(...searchForEnemyAndDraw(trait('Monster')))],
+      },
+      cultist: { value: -4, effects: [asRevealed([placeDoomOn(nearestEnemy(), 2)])] },
+      tablet: {
+        value: -5,
+        effects: [
+          asRevealed([takeDamageAndHorror({ damage: 1, horror: 1 })], aMonsterAtYourLocation),
+        ],
+      },
+      elderThing: { value: -7, revealsAnother: revealAnother(anAncientOneInPlay) },
+    },
   }),
   agendaDeck: [codes.theArkhamWoods, codes.theRitualBegins, codes.vengeanceAwaits],
   actDeck: [codes.investigatingTheTrail, codes.intoTheDarkness, codes.disruptingTheRitual],

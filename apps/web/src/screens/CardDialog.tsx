@@ -2,6 +2,7 @@ import {
   createContext,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -13,6 +14,7 @@ import type { ShownCard } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
 import { InvestigatorArt } from '../investigators/InvestigatorArt';
 import { CardZoom } from './CardZoom';
+import { PageTurnContext, type PageTurner, type TurnedPageHeading } from './TurnedPage';
 import './card_dialog.css';
 
 /**
@@ -24,14 +26,15 @@ import './card_dialog.css';
 export const TuckedCardsContext = createContext<HTMLElement | null>(null);
 
 /** The cards printed sideways, which stand over the page rather than beside it. */
-const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act']);
+const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act', 'investigator']);
 
 /**
- * The shell of an in-game dialog (MD.2a, the design language's "card beside the page"): a modal
- * `<dialog>` holding the card it is about and a page of the guide with the title, its kicker and
- * the dialog's own content (`children`). On a tablet the card stands beside the page, a sideways
- * card (agenda, act) over it; without a card, the investigator who acts (`actor`) stands large
- * over the page instead, and with one they sit small in the kicker. On a phone held upright the
+ * The shell of every dialog about a card, in the game and the investigator picker (MD.2a, the
+ * design language's "card beside the page"): a modal `<dialog>` holding the card it is about and a
+ * page of the guide with the title, its kicker and the dialog's own content (`children`). On a
+ * tablet the card stands beside the page, a sideways card (agenda, act, investigator) over it;
+ * without a card, the investigator who acts (`actor`) stands large over the page instead, and with
+ * one they sit small in the kicker. On a phone held upright the
  * page is a sheet along the bottom with the card peeking out beside its title (card_dialog.css).
  * The card is a button that opens it whole (`CardZoom`), since on a phone only its top shows.
  * The cards of the decisions that wait after this one (`waiting`, the next enemies to attack) fan
@@ -42,6 +45,9 @@ const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act']);
  * (`lowered`, `onLower`), so the players can correct the board on the game screen or pick a
  * location on the map first. The caller keeps whether it is lowered, since picking on the map
  * lowers it too.
+ * A control on the page that needs a page of its own (Remind, MI.6c) turns the page to it
+ * (`TurnedPage`) instead of opening a dialog over this one: its title takes the heading's place,
+ * the rest of the page hides, the card stays beside it, and Escape turns back.
  */
 export function CardDialog({
   name,
@@ -52,6 +58,7 @@ export function CardDialog({
   actor,
   kicker,
   title,
+  subtitle,
   onCancel,
   onClose,
   lowered = false,
@@ -73,6 +80,8 @@ export function CardDialog({
   actor?: InvestigatorView;
   kicker?: ReactNode;
   title: ReactNode;
+  /** A line under the title that belongs to it, as a card's subtitle does (an investigator's). */
+  subtitle?: ReactNode;
   onCancel: (event: SyntheticEvent<HTMLDialogElement>) => void;
   /** For a dialog the players may leave: the × in the page's corner. */
   onClose?: () => void;
@@ -99,15 +108,26 @@ export function CardDialog({
   const [zoomed, setZoomed] = useState(false);
   const [tucked, setTucked] = useState<HTMLElement | null>(null);
   const layout = card === undefined ? (actor ? 'portrait' : 'page') : orientationOf(card);
+  const [page, setPage] = useState<TurnedPageHeading>();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const turner = useMemo<PageTurner>(() => ({ slot, turn: setPage }), [slot]);
 
   return (
     <dialog
       ref={dialog}
       aria-labelledby={titleId}
-      onCancel={onCancel}
+      onCancel={
+        page
+          ? (event) => {
+              event.preventDefault();
+              page.onBack();
+            }
+          : onCancel
+      }
       data-dialog={name}
       data-shell={layout}
       data-lowered={lowered || undefined}
+      data-turned={page ? '' : undefined}
     >
       {card && (
         <figure data-part="cards" data-just-drawn={justDrawn || undefined}>
@@ -152,9 +172,13 @@ export function CardDialog({
               {kicker}
             </p>
           )}
-          <h2 id={titleId}>{title}</h2>
+          <h2 id={titleId}>{page ? page.title : title}</h2>
+          {subtitle !== undefined && !page && <p>{subtitle}</p>}
         </hgroup>
-        <TuckedCardsContext.Provider value={tucked}>{children}</TuckedCardsContext.Provider>
+        <PageTurnContext.Provider value={turner}>
+          <TuckedCardsContext.Provider value={tucked}>{children}</TuckedCardsContext.Provider>
+        </PageTurnContext.Provider>
+        <div data-part="page" ref={setSlot} />
       </article>
       <div data-part="tucked" ref={setTucked} />
       {zoomed && card && <CardZoom card={card} onClose={() => setZoomed(false)} />}

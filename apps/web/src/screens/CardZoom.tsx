@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { sentences } from '@arkham/util';
 import type { ShownCard } from '../catalog/cardFace';
@@ -20,7 +21,10 @@ import { ModalDialog } from './ModalDialog';
  * enemy; reading it changes nothing in the game, so the only actions it offers are the caller's
  * (`children`: an attached card's Discard). A native modal
  * `<dialog>` brings focus trapping and Escape. On a phone it fills the screen and the back
- * gesture closes it too (`useBackCloses`).
+ * gesture closes it too (`useBackCloses`). It is drawn straight on the board (`#board`), not
+ * inside what it opens from, so the styles of that place stay out of it: opened from the
+ * header's agenda, act or scenario card, the header's own card rules once shrank it to the
+ * header's height and hid its picture, which left an empty dialog.
  */
 export function CardZoom({
   card,
@@ -40,7 +44,7 @@ export function CardZoom({
   const texts = useCardTexts(card.code);
   const text = side === 'front' ? texts?.text : texts?.backText;
 
-  return (
+  const zoom = (
     <ModalDialog aria-labelledby={titleId} onCancel={close} data-dialog="card-zoom">
       <button type="button" data-icon="close" aria-label={t('cardZoom.close')} onClick={close} />
       {card.type === 'treachery' && side === 'front' ? (
@@ -69,4 +73,7 @@ export function CardZoom({
       {children}
     </ModalDialog>
   );
+  // Outside the play screen (a component test) there is no board, so it stays where it is.
+  const board = document.getElementById('board');
+  return board ? createPortal(zoom, board) : zoom;
 }

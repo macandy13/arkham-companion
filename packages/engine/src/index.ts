@@ -123,6 +123,7 @@ export {
   redrawToken,
   replaceToken,
   resolvedTokens,
+  answeredTokens,
   revealAnother,
   revealedTokens,
   withTokenState,
@@ -143,6 +144,7 @@ export {
   skillTestSuggestion,
   suggestSkillTest,
   tokenModifier,
+  type RevealRules,
   type SkillTestContext,
   type SkillTestInput,
 } from './skill_modifiers';
@@ -171,6 +173,7 @@ export {
   nextAgendaBecomesActAndAgenda,
   afterEngaging,
   afterEntering,
+  afterRevealing,
   afterTest,
   afterTokensPlaced,
   atEndOfPhase,
@@ -366,6 +369,7 @@ export {
   type CardAction,
 } from './card_actions';
 export * from './store';
+export * from './log_migrations';
 export { type AbilityUse, type UsageLimit, type UsagePeriod } from './usage_limits';
 export {
   type LastingModifier,

@@ -288,6 +288,7 @@ export const appTexts = {
     pickInvestigator: 'Ermittler zufällig wählen',
     counterValue: '{{name}}: {{value}}, ändern',
     removeCounter: '{{name}} entfernen',
+    removeCaption: 'Entfernen',
     lowerCounter: '{{name}} um 1 senken',
     raiseCounter: '{{name}} um 1 erhöhen',
     counterName: 'Name des Zählers',
@@ -1028,6 +1029,7 @@ export const appTexts = {
     curse: '$t(terms.curse)',
   },
   investigators: {
+    backToCard: 'Zurück zur Karte',
     title: '$t(terms.investigators)',
     health: '$t(terms.health)',
     sanity: '$t(terms.sanity)',
@@ -1457,11 +1459,9 @@ export const appTexts = {
     remove: 'Entfernen',
     seated: 'Platz {{n}}',
     select: 'Wählen',
-    close: 'Schließen',
-    front: 'Vorderseite',
-    back: 'Rückseite',
     health: '$t(terms.health)',
     sanity: '$t(terms.sanity)',
+    sheetKicker: '{{faction}} · Kapitel {{n}}',
     otherChapter: 'Version aus Kapitel {{n}} zeigen',
   },
   home: {
@@ -1513,6 +1513,8 @@ export const appTexts = {
     importInvalid: 'Diese Datei ist kein gültiger Arkham-Companion-Spielexport.',
     importNewerVersion:
       'Dieses Spiel wurde mit einer neueren Version der App exportiert. Aktualisiere die App und versuche es erneut.',
+    importOlderVersion:
+      'Dieses Spiel wurde mit einer älteren Version der App exportiert, die diese Version nicht mehr lesen kann.',
     deleteTitle: '„{{title}}“ löschen?',
     deleteWarning:
       'Das Spiel und sein Verlauf werden von diesem Gerät entfernt. Das kann nicht rückgängig gemacht werden.',

@@ -3,12 +3,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { investigatorCode, type InvestigatorCode } from '@arkham/engine';
 import { InvestigatorPicker } from '../picker/InvestigatorPicker';
-import { ModalDialog } from '../screens/ModalDialog';
 
 /**
- * The investigator picker for one killed or insane team member's seat (MC1.6d3), over the setup
- * preview: `catalog` holds only the investigators who may replace them (`replacementCandidates`),
- * and the picker takes one, which "Choose" hands to `onChoose`.
+ * The investigator picker for one killed or insane team member's seat (MC1.6d3), a page the setup
+ * preview turns to (MI.6c2) rather than a dialog over it: its heading, then the picker, whose
+ * `catalog` holds only the investigators who may replace them (`replacementCandidates`); "Choose"
+ * hands the one picked to `onChoose`, Cancel turns back (`onCancel`, also the dialog's Escape).
  */
 export function ReplacementPicker({
   name,
@@ -27,11 +27,7 @@ export function ReplacementPicker({
   const [chosen] = seats;
 
   return (
-    <ModalDialog
-      id="replacement-picker"
-      aria-labelledby="replacement-picker-title"
-      onCancel={onCancel}
-    >
+    <>
       <hgroup>
         <p>{t('terms.campaign')}</p>
         <h2 id="replacement-picker-title">{t('nextScenario.replace.title', { name })}</h2>
@@ -53,6 +49,6 @@ export function ReplacementPicker({
           </button>
         </footer>
       </form>
-    </ModalDialog>
+    </>
   );
 }

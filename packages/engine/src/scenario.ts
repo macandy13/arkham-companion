@@ -2,7 +2,7 @@ import type { ScenarioResolutions } from './campaign/resolution';
 import type { CardCode, ScenarioId } from './ids';
 import type { SetupStep } from './setup';
 import type { ChaosToken, Difficulty } from './state';
-import type { CountedToken } from './abilities/types';
+import type { AbilityCondition, AbilityEffect, CountedToken } from './abilities/types';
 
 /**
  * A scenario as data (architecture "Scenarios"): its agendas and acts, chaos bag,
@@ -53,6 +53,11 @@ export const SYMBOL_TOKENS = [
   'elderThing',
 ] as const satisfies readonly SymbolToken[];
 
+/** Whether `token` is one of the symbol tokens a reference card defines (`SYMBOL_TOKENS`). */
+export function isSymbolToken(token: ChaosToken): token is SymbolToken {
+  return (SYMBOL_TOKENS as readonly ChaosToken[]).includes(token);
+}
+
 /**
  * Side of the scenario reference card: one side covers Easy and Standard, the
  * other Hard and Expert. `pickReferenceSide` picks it for a difficulty.
@@ -85,6 +90,39 @@ export interface SymbolTokenEffect {
   readonly counted?: CountedToken;
   /** Translation key of the effect text, e.g. 'scenario.theGathering.skull.easyStandard'. */
   readonly effectKey: string;
+  /**
+   * What the token does beyond its value, in the order the card prints it ("If you fail, take 1
+   * horror", "Place 1 doom on the nearest [[Cultist]] enemy"), resolved once the players answer
+   * the test (`tokenEffectCommands`). Absent when the card prints nothing more, or when the app
+   * leaves the rest to the players.
+   */
+  readonly effects?: readonly TokenEffect[];
+  /**
+   * "Reveal another token": the tester reveals one more token for the test, always or only while
+   * `condition` holds as the token comes out ("If there are no [[Cultist]] enemies in play").
+   * The draw reads it (`tokensRevealingAnother`). A token with it and no printed number counts as
+   * 0, so the test's result rests on the tokens it brings out.
+   */
+  readonly revealsAnother?: RevealsAnother;
+}
+
+/** When a symbol token makes the tester reveal another (`SymbolTokenEffect.revealsAnother`). */
+export interface RevealsAnother {
+  /** Checked with the tester as "you" and their location as "your location"; always when absent. */
+  readonly condition?: AbilityCondition;
+}
+
+/**
+ * One sentence of a symbol token's effect: `effects` resolve, with the tester as "you" and their
+ * location as "your location", when the token is revealed, only if the test fails, or only if it
+ * fails and then after the test ends ("If you fail, after this skill test, search …") (`timing`),
+ * and only while `condition` holds as the test is answered ("if there is a [[Ghoul]] enemy at
+ * your location").
+ */
+export interface TokenEffect {
+  readonly timing: 'revealed' | 'failed' | 'afterFailedTest';
+  readonly condition?: AbilityCondition;
+  readonly effects: readonly AbilityEffect[];
 }
 
 /** The reference card side that applies at `difficulty`. */

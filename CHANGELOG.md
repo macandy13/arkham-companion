@@ -2,6 +2,67 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.71](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.70...arkham-companion-v0.1.71) (2026-12-19)
+
+
+### Features
+
+* **engine:** a reference card's "reveal another token" continues the draw (MC1.11b) ([#1859](https://github.com/macandy13/arkham-companion/issues/1859)) ([99fd51f](https://github.com/macandy13/arkham-companion/commit/99fd51faca62b7fb31980f1941b0d03d89190c7f))
+* **engine:** Hunting Nightgaunt doubles negative tokens while evaded (MC1.11e) ([#1980](https://github.com/macandy13/arkham-companion/issues/1980)) ([7c98f85](https://github.com/macandy13/arkham-companion/commit/7c98f85ddfae0c629bcf35b6ba8c826e8248142e))
+* **engine:** Lakeside and Wooden Bridge add a chaos token to the test (MC1.10c4d) ([#1974](https://github.com/macandy13/arkham-companion/issues/1974)) ([74f7351](https://github.com/macandy13/arkham-companion/commit/74f73510a2fe0ba5407d546042d65ca11ee805e4))
+* **scenarios:** the Hard skulls search for an enemy after a failed test (MC1.11c) ([#1860](https://github.com/macandy13/arkham-companion/issues/1860)) ([128dd3a](https://github.com/macandy13/arkham-companion/commit/128dd3afb12417e6e0013681d8610258d1f116cd))
+
+
+### Documentation
+
+* mark MC1 Night of the Zealot done ([#1982](https://github.com/macandy13/arkham-companion/issues/1982)) ([9fb3685](https://github.com/macandy13/arkham-companion/commit/9fb3685fced8956e3038ef4a76b4badcbb5eeb4d))
+
+## [0.1.70](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.69...arkham-companion-v0.1.70) (2026-12-19)
+
+
+### Features
+
+* **engine:** a token treated as another resolves as that token (MC1.11d) ([#1976](https://github.com/macandy13/arkham-companion/issues/1976)) ([2909ec2](https://github.com/macandy13/arkham-companion/commit/2909ec29a7c9db29a3d842bd4137ff4c5b76ac9f))
+* **engine:** chaos token effects from the reference cards resolve in the app (MC1.11a) ([#1857](https://github.com/macandy13/arkham-companion/issues/1857)) ([76cba35](https://github.com/macandy13/arkham-companion/commit/76cba353bffdd22b2d751b8118b1c18336334f28))
+* **engine:** Twisting Paths asks its test as you move out (MC1.16) ([#1978](https://github.com/macandy13/arkham-companion/issues/1978)) ([547f285](https://github.com/macandy13/arkham-companion/commit/547f28534782ce76aa94a7a12ae86ace3bcea7a9))
+* **scenarios:** the Bathroom ends the turn after a symbol token (MC1.10a3e) ([#1972](https://github.com/macandy13/arkham-companion/issues/1972)) ([0930e91](https://github.com/macandy13/arkham-companion/commit/0930e91d06b3a36ab43add2d59952a27fda647b0))
+* **web:** choice rows for Remind's text; the collection keeps its ticks (MI.3b) ([#1809](https://github.com/macandy13/arkham-companion/issues/1809)) ([b9a7237](https://github.com/macandy13/arkham-companion/commit/b9a723790ff1737ab02f77406ef427a4ab3961b4))
+* **web:** import exports from older app versions through log migrations ([#125](https://github.com/macandy13/arkham-companion/issues/125)) ([#1965](https://github.com/macandy13/arkham-companion/issues/1965)) ([f1fcf3f](https://github.com/macandy13/arkham-companion/commit/f1fcf3fc7eb13ed022d4ff1d3b652fb64556b597))
+* **web:** investigator sheet as a card dialog (MI.6a) ([#1821](https://github.com/macandy13/arkham-companion/issues/1821)) ([f64c11b](https://github.com/macandy13/arkham-companion/commit/f64c11bc033f992aa18e394dcdb602d33d9a7088))
+* **web:** migrate saved games and campaigns from older app versions (MC1.15) ([#1975](https://github.com/macandy13/arkham-companion/issues/1975)) ([9a4cc1d](https://github.com/macandy13/arkham-companion/commit/9a4cc1dc041e6155d6d7141a1e766707a6a319c5))
+* **web:** scenario counters read as stats, Remove in the bubble (MI.14b) ([#1835](https://github.com/macandy13/arkham-companion/issues/1835)) ([c2870b5](https://github.com/macandy13/arkham-companion/commit/c2870b5ac1f2244aa7ab9de5c8c8a741680cbe3c))
+
+
+### Bug fixes
+
+* **web:** show a card read from the agenda, act or scenario dialog ([#1964](https://github.com/macandy13/arkham-companion/issues/1964)) ([89e56d4](https://github.com/macandy13/arkham-companion/commit/89e56d444505333f759890e51ddf2e6311171ce1))
+
+## [0.1.69](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.68...arkham-companion-v0.1.69) (2026-12-19)
+
+
+### Features
+
+* **engine:** conditional modifiers for Screeching Byakhee (MC1.13a4) ([#1952](https://github.com/macandy13/arkham-companion/issues/1952)) ([e2ec05c](https://github.com/macandy13/arkham-companion/commit/e2ec05c7df80e656cdb5de300dceef2bf856de09))
+* **engine:** draw several encounter cards together; Alma Hill's Parley (MC1.10b3h) ([#1936](https://github.com/macandy13/arkham-companion/issues/1936)) ([a22b269](https://github.com/macandy13/arkham-companion/commit/a22b26916b1cb6ddc01c73448136e0abc1710afb))
+* **engine:** name an unrevealed location by its unrevealed side (MC1.10a4) ([#1943](https://github.com/macandy13/arkham-companion/issues/1943)) ([d4d4d49](https://github.com/macandy13/arkham-companion/commit/d4d4d49c012bd9727f5b49b554292602600417bf))
+* **engine:** the Study puts a set-aside location into play for a blocked spawn (MC1.10a3d) ([#1942](https://github.com/macandy13/arkham-companion/issues/1942)) ([7770699](https://github.com/macandy13/arkham-companion/commit/7770699b69587a31039339423dca0c90b32d4d4c))
+* **engine:** Yithian Observer's attack asks discard or stronger attack (MC1.13a6) ([#1956](https://github.com/macandy13/arkham-companion/issues/1956)) ([53076d7](https://github.com/macandy13/arkham-companion/commit/53076d79689b22bade8764e6d960f5bf179d8e79))
+* **engine:** Your House takes the Ghoul Priest when he spawns (MC1.13a3) ([#1950](https://github.com/macandy13/arkham-companion/issues/1950)) ([8024a47](https://github.com/macandy13/arkham-companion/commit/8024a47c300e4c69b5fc4e00d2b29dc666123f90))
+* **scenarios:** automate The Devourer Below's agenda 1 and act 2 reverse sides (MC1.13a1) ([#1946](https://github.com/macandy13/arkham-companion/issues/1946)) ([4396cc9](https://github.com/macandy13/arkham-companion/commit/4396cc917531b346e01f8a60ac358c932a5874d7))
+* **scenarios:** Lita Chantler's combat and Monster damage bonus (MC1.13a7) ([#1958](https://github.com/macandy13/arkham-companion/issues/1958)) ([d1d2733](https://github.com/macandy13/arkham-companion/commit/d1d27330f350367eba3ca1bcfd7df5a3dd5b2d5a))
+* **scenarios:** The Ritual Begins' willpower tests as it advances (MC1.13a2) ([#1948](https://github.com/macandy13/arkham-companion/issues/1948)) ([18ab6b2](https://github.com/macandy13/arkham-companion/commit/18ab6b261e56fad173cb491b5d6e979e37e3af80))
+* **scenarios:** the Study's lead-only draw action (MC1.10a3c) ([#1940](https://github.com/macandy13/arkham-companion/issues/1940)) ([7544a4e](https://github.com/macandy13/arkham-companion/commit/7544a4e888b2f1665bd6bf8dfa5732c6933cdd5a))
+* **scenarios:** The Zealot's Seal and Chill from Below ask about hands (MC1.13a5) ([#1954](https://github.com/macandy13/arkham-companion/issues/1954)) ([1120d90](https://github.com/macandy13/arkham-companion/commit/1120d90bbec1c2c2c8087c40a94ee31ce16fc6df))
+* **web:** chaos bag opens on pulling tokens (MI.12) ([#1830](https://github.com/macandy13/arkham-companion/issues/1830)) ([94c23e7](https://github.com/macandy13/arkham-companion/commit/94c23e77d4e65bae1a38760aca53a286bf029e94))
+* **web:** lower a decision with a corner chevron where it is no sheet (MI.16b) ([#1854](https://github.com/macandy13/arkham-companion/issues/1854)) ([a0bcdc3](https://github.com/macandy13/arkham-companion/commit/a0bcdc31e011f0f9b7c7282392ceeccbeacfa82d))
+* **web:** one stat row on every card's page (MI.14a) ([#1834](https://github.com/macandy13/arkham-companion/issues/1834)) ([3b77207](https://github.com/macandy13/arkham-companion/commit/3b7720781028c2cf1e249c51b278ac4a71379ca4))
+* **web:** put the game log's Go back here on the step's heading line (MI.11a) ([#1839](https://github.com/macandy13/arkham-companion/issues/1839)) ([3710534](https://github.com/macandy13/arkham-companion/commit/3710534fb12bf762d00aae8d2ccf70ac12cd5f3e))
+
+
+### Documentation
+
+* playtest checklists for the rest of Night of the Zealot (MC1.13) ([#1962](https://github.com/macandy13/arkham-companion/issues/1962)) ([ce02077](https://github.com/macandy13/arkham-companion/commit/ce020775bd1c7e308967f66e94cf45e7ce91fe18))
+
 ## [0.1.68](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.67...arkham-companion-v0.1.68) (2026-12-18)
 
 
