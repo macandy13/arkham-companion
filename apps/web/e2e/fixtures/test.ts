@@ -1,5 +1,5 @@
 import { expect, test as base } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import cards from './cards.json' with { type: 'json' };
 import packs from './packs.json' with { type: 'json' };
@@ -60,6 +60,18 @@ const FLAT_PLAYMATS: Readonly<Record<string, string>> = {
 const PLAYMAT = /\/assets\/(playmat(?:_[a-z]+)?)-[\w-]+\.svg$/;
 
 /**
+ * Names what a test's end picture is about, so the picture shows that and no more
+ * (`pictureOf(page.getByRole('figure', { name: 'House' }))`): a golden of the whole screen is
+ * rewritten by every change to anything on it, such as the investigator's card beside a map shot,
+ * while a golden of its subject changes only with the subject (coding guidelines §3). A locator
+ * that matches several elements pictures the box around all of them that is on the screen.
+ */
+export type PictureOf = (subject: Locator) => void;
+
+/** The subject each test's page names with `pictureOf`, read as the test ends. */
+const subjects = new WeakMap<Page, Locator>();
+
+/**
  * `test` with a network guard: the ArkhamDB catalog (on any language host) is answered from the
  * invented fixtures in this folder, card pictures with mock artworks, and every other non-local request
  * is aborted and recorded, so a test fails instead of silently reaching the network (the tests themselves must not)
@@ -68,8 +80,20 @@ const PLAYMAT = /\/assets\/(playmat(?:_[a-z]+)?)-[\w-]+\.svg$/;
  * PR's new UI texts as they appear (`watchSpotlight`).
  */
 export const test = base.extend<
-  PictureOptions & PlaymatOptions & { externalRequests: string[]; picture: void; playmats: void }
+  PictureOptions &
+    PlaymatOptions & {
+      externalRequests: string[];
+      picture: void;
+      playmats: void;
+      pictureOf: PictureOf;
+    }
 >({
+  pictureOf: [
+    async ({ page }, use) => {
+      await use((subject) => subjects.set(page, subject));
+    },
+    { scope: 'test' },
+  ],
   endPicture: [false, { option: true }],
   realPlaymats: [false, { option: true }],
   playmats: [
@@ -108,7 +132,9 @@ export const test = base.extend<
       if (!endPicture || testInfo.status !== 'passed') return;
       await waitUntilSettled(page);
       const path = testInfo.outputPath('end.png');
-      await page.screenshot({ path, animations: 'disabled' });
+      const subject = subjects.get(page);
+      const clip = subject && (await screenBox(page, subject));
+      await page.screenshot({ path, animations: 'disabled', ...(clip && { clip }) });
       await testInfo.attach('screenshot', { path, contentType: 'image/png' });
       // The settled picture itself, not `toHaveScreenshot`, which would photograph the screen
       // twice more to see it stand still. Off by default because goldens are made on CI's runner
@@ -147,6 +173,38 @@ export const test = base.extend<
 });
 
 export { expect };
+
+/** A box on the screen, in CSS pixels, as `page.screenshot`'s `clip` takes it. */
+interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/**
+ * The box around every element `subject` matches, cut to the viewport, since an element scrolled
+ * partly out of view (a phone's header row) is pictured as the player sees it. Throws when
+ * none of them is on the screen, so the test fails on its missing subject instead of a blank.
+ */
+async function screenBox(page: Page, subject: Locator): Promise<Box> {
+  const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+  const boxes = (await Promise.all((await subject.all()).map((element) => element.boundingBox())))
+    .flatMap((box) => (box ? [box] : []))
+    .map(({ x, y, width, height }) => ({
+      left: Math.max(0, x),
+      top: Math.max(0, y),
+      right: Math.min(viewport.width, x + width),
+      bottom: Math.min(viewport.height, y + height),
+    }))
+    .filter(({ left, top, right, bottom }) => right > left && bottom > top);
+  if (boxes.length === 0) throw new Error(`The picture's subject is not on the screen: ${subject}`);
+  const left = Math.floor(Math.min(...boxes.map((box) => box.left)));
+  const top = Math.floor(Math.min(...boxes.map((box) => box.top)));
+  const right = Math.ceil(Math.max(...boxes.map((box) => box.right)));
+  const bottom = Math.ceil(Math.max(...boxes.map((box) => box.bottom)));
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
 
 /**
  * ArkhamDB's card list, for a test that holds or turns down its answer to show the card data on

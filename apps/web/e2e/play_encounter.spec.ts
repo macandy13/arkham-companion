@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures/test';
+import { headerSlots } from './fixtures/game_regions';
 import {
   beforeFourthMythosExport,
   houseOpenedExport,
@@ -57,7 +58,8 @@ test('draw an encounter card for Roland Banks on his turn', { tag: '@flow' }, as
 test(
   'cancel the revelation of the Crypt Chill Roland Banks draws',
   { tag: '@flow' },
-  async ({ page }) => {
+  async ({ page, pictureOf }) => {
+    pictureOf(headerSlots(page));
     await test.step('Resume a game after two mythos phases and draw for Roland Banks', async () => {
       await resumeImportedGame(page, 'Two mythos draws', mythosDrawnExport('Two mythos draws'));
       await page.getByRole('button', { name: 'Start turn' }).click();
@@ -118,7 +120,11 @@ test('move Dissonant Voices from the discard pile into Roland Banks’ threat ar
 // Journey: a card tells the players to attach a treachery to a location the app leaves to them –
 // open the discard pile, pick Attach to a location in Dissonant Voices' Move menu, then tap the
 // Hallway.
-test('attach Dissonant Voices from the discard pile to the Hallway', async ({ page }) => {
+test('attach Dissonant Voices from the discard pile to the Hallway', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   const hallway = page
     .getByRole('figure', { name: 'House' })
     .getByRole('group', { name: 'Hallway' });
@@ -150,7 +156,8 @@ test('attach Dissonant Voices from the discard pile to the Hallway', async ({ pa
 
 // Journey: a card effect spawns the set-aside Ghoul Priest at a location the players choose – open
 // the set-aside cards on the scenario card, tap Spawn, then tap the Attic on the map.
-test('spawn the set-aside Ghoul Priest in the Attic', async ({ page }) => {
+test('spawn the set-aside Ghoul Priest in the Attic', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   const attic = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Attic' });
 
   await test.step('Resume a game with the house open and open the set-aside cards', async () => {
@@ -179,7 +186,11 @@ test('spawn the set-aside Ghoul Priest in the Attic', async ({ page }) => {
 
 // Journey: the mythos phase places the agenda's third doom and asks at once whether it advances;
 // the notice of the doom waits under that question and is still there once it is answered.
-test('see what the mythos phase did once the dialog it opens is answered', async ({ page }) => {
+test('see what the mythos phase did once the dialog it opens is answered', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('status', { name: 'What the game did' }));
   await test.step('Resume a game in the upkeep of round 3 and go on to the mythos phase', async () => {
     await resumeImportedGame(page, 'Fourth mythos', beforeFourthMythosExport('Fourth mythos'));
     await page.getByRole('button', { name: 'Next' }).click();
@@ -201,7 +212,8 @@ test('see what the mythos phase did once the dialog it opens is answered', async
 
 // Journey: the agenda would advance by doom in the mythos phase, and a card the players play
 // (Mystifying Song) stops it until the end of the phase: they answer so, and the agenda stays.
-test('hold the agenda with a card as it would advance', async ({ page }) => {
+test('hold the agenda with a card as it would advance', async ({ page, pictureOf }) => {
+  pictureOf(headerSlots(page));
   await test.step('Resume a game in the upkeep of round 3 and go on to the mythos phase', async () => {
     await resumeImportedGame(page, 'Agenda held', beforeFourthMythosExport('Agenda held'));
     await page.getByRole('button', { name: 'Next' }).click();
