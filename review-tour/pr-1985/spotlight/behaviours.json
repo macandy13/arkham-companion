@@ -1,44 +1,38 @@
 {
-  "head": "de104c6a8af0dcd7054c12e4e0b251eece0d4f5a",
+  "head": "c00ec6945313906f365af81b094861546bdf3664",
   "behaviours": [
     {
       "texts": [],
-      "test": "campaign_screen.spec.ts › the campaign log on the scenario card with a recorded line and a Supplies tally",
-      "goldens": 1,
+      "test": "play_map.spec.ts › remind of the smoke filled Hallway and remove the reminder",
+      "goldens": 2,
       "tablet": {
-        "before": "before-golden-screenshot_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png",
-        "after": "after-golden-screenshot_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png"
+        "before": "before-golden-flow-picture_play_map.spec.ts_remind-of-the-smoke-filled-Hallway-and-remove-the-reminder.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_remind-of-the-smoke-filled-Hallway-and-remove-the-reminder.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › the Ghoul Priest s details opened from its car 7feb7 h Frozen in Fear raising the fight to 3 actions",
+      "goldens": 2,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-Ghoul-Priest-s-details-opened-from-its-car-7feb7-h-Frozen-in-Fear-raising-the-fight-to-3-actions.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-Ghoul-Priest-s-details-opened-from-its-car-7feb7-h-Frozen-in-Fear-raising-the-fight-to-3-actions.png"
       },
       "phone": {
-        "before": "before-golden-screenshot-phone_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png",
-        "after": "after-golden-screenshot-phone_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png"
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_the-Ghoul-Priest-s-details-opened-from-its-car-7feb7-h-Frozen-in-Fear-raising-the-fight-to-3-actions.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_the-Ghoul-Priest-s-details-opened-from-its-car-7feb7-h-Frozen-in-Fear-raising-the-fight-to-3-actions.png"
       }
     },
     {
       "texts": [],
-      "test": "game_screen.spec.ts › A Time counter added on the scenario card and raised to 1 in its bubble",
+      "test": "play_map.spec.ts › fight an enemy from the map",
       "goldens": 1,
       "tablet": {
-        "before": "before-golden-screenshot_shots_game_screen.spec.ts_A-Time-counter-added-on-the-scenario-card-and-raised-to-1-in-its-bubble.png",
-        "after": "after-golden-screenshot_shots_game_screen.spec.ts_A-Time-counter-added-on-the-scenario-card-and-raised-to-1-in-its-bubble.png"
+        "before": "before-golden-flow-picture_play_map.spec.ts_fight-an-enemy-from-the-map.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_fight-an-enemy-from-the-map.png"
       },
-      "phone": {
-        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_A-Time-counter-added-on-the-scenario-card-and-raised-to-1-in-its-bubble.png",
-        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_A-Time-counter-added-on-the-scenario-card-and-raised-to-1-in-its-bubble.png"
-      }
-    },
-    {
-      "texts": [],
-      "test": "game_screen.spec.ts › The Gathering’s reference card opened to read",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-screenshot_shots_game_screen.spec.ts_The-Gathering_s-reference-card-opened-to-read.png",
-        "after": "after-golden-screenshot_shots_game_screen.spec.ts_The-Gathering_s-reference-card-opened-to-read.png"
-      },
-      "phone": {
-        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_The-Gathering_s-reference-card-opened-to-read.png",
-        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_The-Gathering_s-reference-card-opened-to-read.png"
-      }
+      "phone": {}
     }
   ]
 }
