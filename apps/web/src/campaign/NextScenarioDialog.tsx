@@ -27,8 +27,9 @@ import { ModalDialog } from '../screens/ModalDialog';
  * the difficulty and team the log sets it up with, and each investigator's unspent experience to
  * spend on deck upgrades at the table first, as the app leaves deck building to the players, and
  * what the log changes in the setup (`storyReadLines`). A killed or insane member needs a
- * replacement first (MC1.6d3), picked from the investigators the campaign hasn't had; with none
- * left, the players can only end the campaign as lost (`onLose`).
+ * replacement first (MC1.6d3), picked from the investigators the campaign hasn't had on a page
+ * the dialog turns to (`ReplacementPicker`, MI.6c2), which takes the dialog's id while it shows so
+ * the preview's own styles stay off the picker; with none left, the players can only end the campaign as lost (`onLose`).
  * "Start" hands the game to set up to `onStart`; the team's card stats come from the catalog, as
  * in the new game wizard, so it waits for the catalog to load.
  */
@@ -116,126 +117,138 @@ export function NextScenarioDialog({
     setPicking(undefined);
   }
 
+  // The pick turns the page only once the catalog has the candidates (its button waits for it).
+  const replacing = picking !== undefined && catalog.status === 'ready';
   return (
-    <ModalDialog id="next-scenario" aria-labelledby="next-scenario-title" onCancel={onCancel}>
-      <hgroup>
-        {entry && <p>{t(entry.nameKey)}</p>}
-        <h2 id="next-scenario-title">{t('nextScenario.title', { scenario: scenarioName })}</h2>
-      </hgroup>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          start();
-        }}
-      >
-        <dl>
-          <dt>{t('wizard.difficulty')}</dt>
-          <dd>{t(`wizard.difficulties.${log.difficulty}`)}</dd>
-          <dt>{t('investigators.title')}</dt>
-          <dd>
-            <ol>
-              {teamAfter(log, chosen).map((code) => (
-                <li key={code}>{nameOf(code)}</li>
-              ))}
-            </ol>
-          </dd>
-        </dl>
-        {eliminated.length > 0 && (
-          <section aria-labelledby="next-scenario-replace">
-            <h3 id="next-scenario-replace">{t('nextScenario.replace.heading')}</h3>
-            <p>{t('nextScenario.replace.rule')}</p>
-            <ul>
-              {eliminated.map((member) => {
-                const replacement = replacementOf(member);
-                const noneLeft = catalog.status === 'ready' && candidatesFor(member).length === 0;
-                return (
-                  <li key={member.code}>
-                    <p>{t(`nextScenario.replace.${member.fate}`, { name: member.name })}</p>
-                    {replacement && (
-                      <p>{t('nextScenario.replace.by', { name: nameOf(replacement.by) })}</p>
-                    )}
-                    {noneLeft && !replacement ? (
-                      <>
-                        <p>{t('nextScenario.replace.noneLeft')}</p>
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => run(onLose, 'Could not end the campaign.')}
-                        >
-                          {t('nextScenario.replace.lose')}
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={busy || catalog.status !== 'ready'}
-                        onClick={() => setPicking(member)}
-                      >
-                        {t(
-                          replacement ? 'nextScenario.replace.change' : 'nextScenario.replace.pick',
-                          { name: member.name },
-                        )}
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
-        <section aria-labelledby="next-scenario-upgrades">
-          <h3 id="next-scenario-upgrades">{t('nextScenario.upgrades')}</h3>
-          <p>{t('nextScenario.spendXp')}</p>
-          <ul>
-            {log.investigators
-              .filter(({ fate }) => fate === 'alive')
-              .map(({ code, name, xpEarned, xpSpent }) => (
-                <li key={code}>
-                  {t('nextScenario.unspentXp', { name, count: xpEarned - xpSpent })}
-                </li>
-              ))}
-          </ul>
-        </section>
-        {fromTheLog.length > 0 && (
-          <section aria-labelledby="next-scenario-log">
-            <h3 id="next-scenario-log">{t('nextScenario.fromTheLog')}</h3>
-            <dl>
-              {fromTheLog.map(({ entry: logEntry, effects }, index) => (
-                // The same entry can be read in two places of a setup, so its text isn't unique.
-                <div key={index}>
-                  <dt>{logEntry}</dt>
-                  {effects.map((effect, effectIndex) => (
-                    <dd key={effectIndex}>{effect}</dd>
-                  ))}
-                </div>
-              ))}
-            </dl>
-          </section>
-        )}
-        {catalog.status === 'loading' && (
-          <p>
-            <Spinner />
-            {t('wizard.loadingCatalog')}
-          </p>
-        )}
-        {catalog.status === 'failed' && <CatalogFailed retry={catalog.retry} />}
-        {failed && <p role="alert">{t('nextScenario.failed')}</p>}
-        <footer>
-          <button type="button" onClick={onCancel}>
-            {t('games.cancel')}
-          </button>
-          <button type="submit" disabled={busy || !ready}>
-            {t('wizard.start')}
-          </button>
-        </footer>
-      </form>
-      {picking && catalog.status === 'ready' && (
+    <ModalDialog
+      id={replacing ? 'replacement-picker' : 'next-scenario'}
+      aria-labelledby={replacing ? 'replacement-picker-title' : 'next-scenario-title'}
+      onCancel={replacing ? () => setPicking(undefined) : onCancel}
+    >
+      {replacing ? (
         <ReplacementPicker
           name={picking.name}
           catalog={{ ...catalog.catalog, investigators: candidatesFor(picking) }}
           onChoose={(by) => choose(picking, by)}
           onCancel={() => setPicking(undefined)}
         />
+      ) : (
+        <>
+          <hgroup>
+            {entry && <p>{t(entry.nameKey)}</p>}
+            <h2 id="next-scenario-title">{t('nextScenario.title', { scenario: scenarioName })}</h2>
+          </hgroup>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              start();
+            }}
+          >
+            <dl>
+              <dt>{t('wizard.difficulty')}</dt>
+              <dd>{t(`wizard.difficulties.${log.difficulty}`)}</dd>
+              <dt>{t('investigators.title')}</dt>
+              <dd>
+                <ol>
+                  {teamAfter(log, chosen).map((code) => (
+                    <li key={code}>{nameOf(code)}</li>
+                  ))}
+                </ol>
+              </dd>
+            </dl>
+            {eliminated.length > 0 && (
+              <section aria-labelledby="next-scenario-replace">
+                <h3 id="next-scenario-replace">{t('nextScenario.replace.heading')}</h3>
+                <p>{t('nextScenario.replace.rule')}</p>
+                <ul>
+                  {eliminated.map((member) => {
+                    const replacement = replacementOf(member);
+                    const noneLeft =
+                      catalog.status === 'ready' && candidatesFor(member).length === 0;
+                    return (
+                      <li key={member.code}>
+                        <p>{t(`nextScenario.replace.${member.fate}`, { name: member.name })}</p>
+                        {replacement && (
+                          <p>{t('nextScenario.replace.by', { name: nameOf(replacement.by) })}</p>
+                        )}
+                        {noneLeft && !replacement ? (
+                          <>
+                            <p>{t('nextScenario.replace.noneLeft')}</p>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => run(onLose, 'Could not end the campaign.')}
+                            >
+                              {t('nextScenario.replace.lose')}
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={busy || catalog.status !== 'ready'}
+                            onClick={() => setPicking(member)}
+                          >
+                            {t(
+                              replacement
+                                ? 'nextScenario.replace.change'
+                                : 'nextScenario.replace.pick',
+                              { name: member.name },
+                            )}
+                          </button>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+            <section aria-labelledby="next-scenario-upgrades">
+              <h3 id="next-scenario-upgrades">{t('nextScenario.upgrades')}</h3>
+              <p>{t('nextScenario.spendXp')}</p>
+              <ul>
+                {log.investigators
+                  .filter(({ fate }) => fate === 'alive')
+                  .map(({ code, name, xpEarned, xpSpent }) => (
+                    <li key={code}>
+                      {t('nextScenario.unspentXp', { name, count: xpEarned - xpSpent })}
+                    </li>
+                  ))}
+              </ul>
+            </section>
+            {fromTheLog.length > 0 && (
+              <section aria-labelledby="next-scenario-log">
+                <h3 id="next-scenario-log">{t('nextScenario.fromTheLog')}</h3>
+                <dl>
+                  {fromTheLog.map(({ entry: logEntry, effects }, index) => (
+                    // The same entry can be read in two places of a setup, so its text isn't unique.
+                    <div key={index}>
+                      <dt>{logEntry}</dt>
+                      {effects.map((effect, effectIndex) => (
+                        <dd key={effectIndex}>{effect}</dd>
+                      ))}
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+            {catalog.status === 'loading' && (
+              <p>
+                <Spinner />
+                {t('wizard.loadingCatalog')}
+              </p>
+            )}
+            {catalog.status === 'failed' && <CatalogFailed retry={catalog.retry} />}
+            {failed && <p role="alert">{t('nextScenario.failed')}</p>}
+            <footer>
+              <button type="button" onClick={onCancel}>
+                {t('games.cancel')}
+              </button>
+              <button type="submit" disabled={busy || !ready}>
+                {t('wizard.start')}
+              </button>
+            </footer>
+          </form>
+        </>
       )}
     </ModalDialog>
   );

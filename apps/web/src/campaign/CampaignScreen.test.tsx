@@ -626,7 +626,6 @@ describe('CampaignScreen', () => {
 
     it('sets The Midnight Masks up with Daisy Walker, picked to replace him', async () => {
       const { gameStore, campaignId, dialog } = await openSetupWith(rolandAndDaisyCatalog);
-      const startButton = within(dialog).getByRole('button', { name: 'Start game' });
 
       fireEvent.click(
         await within(dialog).findByRole('button', {
@@ -639,6 +638,7 @@ describe('CampaignScreen', () => {
       fireEvent.click(within(picker).getByRole('button', { name: 'Choose' }));
 
       expect(within(dialog).getByText('Daisy Walker takes their place.')).toBeTruthy();
+      const startButton = within(dialog).getByRole('button', { name: 'Start game' });
       expect(startButton).toHaveProperty('disabled', false);
       fireEvent.click(startButton);
       await screen.findByRole('status');
@@ -646,6 +646,23 @@ describe('CampaignScreen', () => {
       expect(game?.title).toBe('The Midnight Masks – Daisy Walker');
       const log = (await gameStore.loadCampaign(campaignId))?.log;
       expect(log?.investigators.map(({ name }) => name)).toEqual(['Daisy Walker']);
+    });
+
+    it('turns the setup’s page to the picker and back on Cancel, with no second dialog', async () => {
+      const { dialog } = await openSetupWith(rolandAndDaisyCatalog);
+
+      fireEvent.click(
+        await within(dialog).findByRole('button', {
+          name: 'Choose a replacement for Roland Banks',
+        }),
+      );
+      expect(screen.getAllByRole('dialog')).toHaveLength(1);
+      expect(screen.getByRole('dialog', { name: 'Replace Roland Banks' })).toBe(dialog);
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+      expect(screen.getByRole('dialog', { name: 'Set up The Midnight Masks' })).toBe(dialog);
+      expect(within(dialog).queryByText('Daisy Walker takes their place.')).toBeNull();
     });
 
     it('ends the campaign as lost when no investigator is left to replace him', async () => {
