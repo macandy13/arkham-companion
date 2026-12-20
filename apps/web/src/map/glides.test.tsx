@@ -166,6 +166,16 @@ describe('useGlides in the map', () => {
     expect(styles).not.toHaveBeenCalled();
   });
 
+  it('shows Alder in the Hallway without a glide where the browser has no animations', () => {
+    motion(false);
+    Reflect.deleteProperty(Element.prototype, 'animate');
+    const { rerender } = render(mapOf(alderAt(study)));
+
+    rerender(mapOf(alderAt(hallway)));
+
+    expect(document.querySelector(`[data-pawn="${alder}"]`)).not.toBeNull();
+  });
+
   it('moves nothing when the players prefer reduced motion', () => {
     motion(true);
     const animate = vi.fn();
