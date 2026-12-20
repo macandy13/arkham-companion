@@ -220,7 +220,7 @@
 /*
  * A card's values on the page (CardStats, MI.14): the same on every card. Each is its printed
  * symbol in a disc, the number in the guide's big print beside it and its name small under the
- * number, side by side. The disc is the symbol's colour and the glyph is cut out of it in paper;
+ * number, which centres over it. The disc is the symbol's colour and the glyph is cut out of it in paper;
  * a value with no printed symbol (set aside, a scenario's counter) has number and name alone.
  */
 #app dialog[data-shell] > article > dl {
@@ -239,10 +239,7 @@
   grid-template-columns: auto auto;
   column-gap: var(--space-2);
   align-items: center;
-}
-
-/* A value with no symbol (an investigator's skills on the picker's sheet) centres its number over its name. */
-#app dialog[data-shell] > article > dl > div:not([data-stat-symbol]) {
+  /* The number centres over its name, beside a symbol or alone (an investigator's skills on the picker's sheet, a scenario's counters). */
   justify-items: center;
 }
 
