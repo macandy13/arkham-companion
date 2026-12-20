@@ -12,6 +12,7 @@ import {
 import { CardTextsContext } from '../catalog/cardTexts';
 import { initI18n } from '../i18n';
 import { PlayingOn } from '../state/gameActions.test_support';
+import { CardDialog } from './CardDialog';
 import { RemindAction } from './RemindAction';
 
 const alice = investigatorId('alice');
@@ -120,5 +121,66 @@ describe('RemindAction', () => {
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(table.board.remindersOn({ card: cellar })).toEqual([]);
+  });
+});
+
+describe('RemindAction in a card dialog', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(cleanup);
+
+  /** The cellar's Remind pill on the page of a dialog titled "Cellar", whose Escape is ignored. */
+  const renderInCellarDialog = (table: PlayTable) =>
+    render(
+      <PlayingOn table={table}>
+        <CardDialog name="location" title="Cellar" onCancel={() => {}}>
+          <RemindAction board={table.board} card={table.board.cardFace(cellar)} />
+        </CardDialog>
+      </PlayingOn>,
+    );
+
+  it('turns the dialog’s page to the reminder instead of opening a second dialog', () => {
+    renderInCellarDialog(aliceInCellar({ onHerTurn: true }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
+
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    expect(screen.getByRole('dialog').getAttribute('data-turned')).toBe('');
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Remind of Cellar');
+  });
+
+  it.each([
+    {
+      how: 'Cancel',
+      turnBack: () => fireEvent.click(screen.getByRole('button', { name: 'Cancel' })),
+    },
+    { how: 'Escape', turnBack: () => fireEvent(screen.getByRole('dialog'), new Event('cancel')) },
+  ])('turns back to the card on $how, with no reminder', ({ turnBack }) => {
+    const table = aliceInCellar({ onHerTurn: true });
+    renderInCellarDialog(table);
+    fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
+
+    turnBack();
+
+    expect(screen.getByRole('dialog').getAttribute('data-turned')).toBeNull();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Cellar');
+    expect(table.board.remindersOn({ card: cellar })).toEqual([]);
+  });
+
+  it('puts the reminder on the cellar and turns back to the card', async () => {
+    const table = aliceInCellar({ onHerTurn: true });
+    renderInCellarDialog(table);
+    fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Your words' }), {
+      target: { value: 'Smoke-filled' },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
+    });
+
+    expect(table.board.remindersOn({ card: cellar })).toMatchObject([{ text: 'Smoke-filled' }]);
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Cellar');
   });
 });
