@@ -1,5 +1,5 @@
 {
-  "head": "8a858c8ebd4dfbb15fd2aa6c6babe308ccb804b5",
+  "head": "6d3de035b76ae9d2c201cf1b53b343c230cb630c",
   "behaviours": [
     {
       "texts": [
@@ -12,8 +12,8 @@
         "after": "after-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png"
       },
       "phone": {
-        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png",
-        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png"
+        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-4.png",
+        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-4.png"
       }
     },
     {
@@ -22,7 +22,7 @@
       ],
       "test": "new_game_screen.spec.ts › the summary of The Circle Undone: the team, and the missing person each member plays in the prologue",
       "tablet": {
-        "after": "after-spotlight-687c890424947a085eee-d2cf31a4d24349ea7b29-0-end.png"
+        "after": "after-spotlight-687c890424947a085eee-d2cf31a4d24349ea7b29-0-11.png"
       },
       "phone": {
         "after": "after-spotlight-phone-687c890424947a085eee-df4f21c08944b458d991-0-end.png"
@@ -39,6 +39,19 @@
       },
       "phone": {
         "after": "after-spotlight-phone-6c9a2c83a0c320942c96-4c6e34d05ea6b2d8521e-0-11.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "new_game_screen.spec.ts › a new campaign s first step Night of the Zeal 903c9 hen its Return to version and Brethren of Ash s",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_new_game_screen.spec.ts_a-new-campaign-s-first-step-Night-of-the-Zeal-903c9-hen-its-Return-to-version-and-Brethren-of-Ash-s.png",
+        "after": "after-golden-screenshot_shots_new_game_screen.spec.ts_a-new-campaign-s-first-step-Night-of-the-Zeal-903c9-hen-its-Return-to-version-and-Brethren-of-Ash-s.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_new_game_screen.spec.ts_a-new-campaign-s-first-step-Night-of-the-Zeal-903c9-hen-its-Return-to-version-and-Brethren-of-Ash-s.png",
+        "after": "after-golden-screenshot-phone_shots_new_game_screen.spec.ts_a-new-campaign-s-first-step-Night-of-the-Zeal-903c9-hen-its-Return-to-version-and-Brethren-of-Ash-s.png"
       }
     }
   ]
