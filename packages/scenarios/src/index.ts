@@ -107,3 +107,23 @@ export {
 } from './queen_of_ash/cards';
 export { queenOfAsh } from './queen_of_ash/scenario';
 export { queenOfAshResolutions } from './queen_of_ash/resolutions';
+export {
+  TWILIGHT_ESTATE_CODES,
+  TWILIGHT_ESTATE_SETS,
+  twilightEstateCardDefs,
+  twilightEstateCards,
+} from './disappearance_at_the_twilight_estate/cards';
+export {
+  disappearanceAtTheTwilightEstate,
+  TWILIGHT_ESTATE,
+} from './disappearance_at_the_twilight_estate/scenario';
+export {
+  gavriellaMizrah,
+  jeromeDavids,
+  MISSING_PERSONS,
+  missingPersonsCards,
+  pennyWhite,
+  valentinoRivas,
+} from './disappearance_at_the_twilight_estate/missing_persons';
+export { twilightEstateResolutions } from './disappearance_at_the_twilight_estate/resolutions';
+export { theCircleUndone } from './the_circle_undone/campaign';
