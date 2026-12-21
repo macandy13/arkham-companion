@@ -28,7 +28,7 @@ describe('scenarioCatalog', () => {
           cards: cardDbWith(entry.cards, [investigatorCardStats(alder)]),
           scenario: entry.definition,
         },
-        { seed: 1, investigators: [{ id: investigatorId('alder'), code }] },
+        { seed: 1, investigators: [{ id: investigatorId(code), code }] },
       );
 
       const encounterDeck = Object.values(table.state.cards).filter(

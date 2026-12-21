@@ -105,7 +105,9 @@ function isChoices(value: unknown): value is WizardChoices {
     typeof v.targetId === 'string' &&
     DIFFICULTIES.some((d) => d === v.difficulty) &&
     Array.isArray(v.seats) &&
-    v.seats.every((code) => typeof code === 'string')
+    v.seats.every((code) => typeof code === 'string') &&
+    (v.standIns === undefined ||
+      (Array.isArray(v.standIns) && v.standIns.every((code) => typeof code === 'string')))
   );
 }
 

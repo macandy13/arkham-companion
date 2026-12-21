@@ -7,6 +7,7 @@ import {
   type InvestigatorCard,
   type InvestigatorSeat,
 } from '@arkham/engine';
+import { duplicates } from '@arkham/util';
 import type { ScenarioEntry } from '../scenarios/scenarioCatalog';
 
 /**
@@ -46,9 +47,10 @@ export function seatsFor(cards: readonly Pick<InvestigatorCard, 'code'>[]): Inve
  * players own decks for. Empty for a scenario the players play with their own investigators.
  */
 export function standInCatalog(scenario: ScenarioEntry | undefined): InvestigatorDef[] {
-  if (scenario?.definition.standIns === undefined) return [];
-  const { cards, definition } = scenario;
-  return (definition.standIns ?? []).flatMap((code) => {
+  const standIns = scenario?.definition.standIns;
+  if (scenario === undefined || standIns === undefined) return [];
+  const { cards } = scenario;
+  return standIns.flatMap((code) => {
     const card = investigatorCard(cards, code);
     if (!card) return [];
     return [
@@ -82,6 +84,7 @@ export function standInsFor(
   const codes = standIns.map(({ code }) => code);
   const valid =
     picked.length === team.length &&
-    picked.every((code, at) => codes.includes(code) && picked.indexOf(code) === at);
+    picked.every((code) => codes.includes(code)) &&
+    duplicates(picked).length === 0;
   return valid ? [...picked] : codes.slice(0, team.length);
 }
