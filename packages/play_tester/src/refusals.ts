@@ -73,6 +73,8 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   investigatorNeedsReplacement: 'never',
   storyConditionMismatch: 'never',
   campaignMemberNotSeated: 'never',
+  notAStandIn: 'never',
+  standInsForTeam: 'never',
   unknownMap: 'never',
   duplicateMap: 'never',
   layoutNotOnMap: 'never',

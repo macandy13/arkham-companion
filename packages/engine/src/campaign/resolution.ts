@@ -73,12 +73,15 @@ export function proposeResolution(
   const proposal = proposeSteps(gameReader(ctx, game), steps);
   // A resolution's steps have no `decide`, so they never ask a question.
   const changes = proposal.kind === 'changes' ? proposal.changes : [];
-  return withoutChangesForEliminated(game.campaign, [
-    ...storyRecordedInGame(game),
-    ...changes,
-    ...(game.campaign ? chaosBagCommands(game.campaign.chaosBag, game.chaosBagChanges) : []),
-    ...game.investigators.flatMap(defeatConsequences),
-  ]);
+  return withoutChangesForEliminated(
+    game.campaign,
+    withoutChangesForStandIns(ctx.scenario?.standIns, [
+      ...storyRecordedInGame(game),
+      ...changes,
+      ...(game.campaign ? chaosBagCommands(game.campaign.chaosBag, game.chaosBagChanges) : []),
+      ...game.investigators.flatMap(defeatConsequences),
+    ]),
+  );
 }
 
 /**
@@ -91,6 +94,31 @@ function storyRecordedInGame(game: GameState): ProposedChange[] {
   return (game.storyRecordedInGame ?? []).flatMap((key) => {
     const value = story[key];
     return value === undefined ? [] : [command({ type: 'RecordStory', key, value })];
+  });
+}
+
+/**
+ * `changes` without those that name an investigator, when the scenario was played by stand-ins
+ * (`ScenarioDefinition.standIns`): they play one scenario for the players and leave the campaign
+ * with no XP, trauma, fate or story card, also a stand-in who is on the team as well. Only the
+ * log's records, the chaos bag and by-hand steps stay.
+ */
+function withoutChangesForStandIns(
+  standIns: readonly InvestigatorCode[] | undefined,
+  changes: readonly ProposedChange[],
+): ProposedChange[] {
+  if (!standIns) return [...changes];
+  return changes.filter((change) => {
+    switch (change.kind) {
+      case 'command':
+        return !('code' in change.command);
+      case 'choice':
+        return change.options.every((option) => !('code' in option));
+      case 'byHand':
+        return true;
+      default:
+        return assertNever(change);
+    }
   });
 }
 

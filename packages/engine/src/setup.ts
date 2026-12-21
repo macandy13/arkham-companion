@@ -1,4 +1,4 @@
-import { assertNever, drawWithoutReplacement } from '@arkham/util';
+import { assertNever, drawWithoutReplacement, duplicates } from '@arkham/util';
 import {
   findCurrentScenarioId,
   findInvestigator,
@@ -394,7 +394,9 @@ const ENCOUNTER_DECK_TYPES: ReadonlySet<CardType> = new Set<CardType>(['enemy', 
 export function compileSetup(ctx: ScenarioContext, options: SetupOptions): StartScenario {
   const def = ctx.scenario;
   const log = options.campaign;
-  if (log) checkCampaignSeats(log, def.id, options.investigators);
+  if (log) checkNextScenario(log, def.id);
+  if (def.standIns) checkStandIns(def.standIns, options.investigators, log);
+  else if (log) checkCampaignSeats(log, options.investigators);
   const playerCount = options.investigators.length;
   const steps = withPickedLocations(
     placingSteps(def.setup, {
@@ -433,7 +435,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     seed: options.seed,
     investigators: options.investigators.map((seat, index) => ({
       ...withTokenDelta(
-        withTrauma(startingInvestigator(ctx, seat, index), log),
+        withTrauma(startingInvestigator(ctx, seat, index), def.standIns ? undefined : log),
         'clue',
         draft.investigatorClues,
       ),
@@ -447,21 +449,20 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
   };
 }
 
+/** Rejects a campaign setup for another scenario than the log's next one. */
+function checkNextScenario(log: CampaignLog, scenarioId: ScenarioId): void {
+  const next = findCurrentScenarioId(log);
+  if (scenarioId !== next)
+    throw new CommandRejected({ code: 'notNextCampaignScenario', scenarioId, next });
+}
+
 /**
- * Rejects a campaign setup for another scenario than the log's next one, or
- * whose seats are not exactly the log's team, or that seats a killed or
+ * Rejects a campaign setup whose seats are not exactly the log's team, or that seats a killed or
  * insane investigator, who must be replaced first (`ReplaceInvestigator`).
  * Every team member plays: a player who sits out leaves the campaign
  * between scenarios (Rules Reference, "Joining or Leaving a Campaign").
  */
-function checkCampaignSeats(
-  log: CampaignLog,
-  scenarioId: ScenarioId,
-  seats: readonly InvestigatorSeat[],
-): void {
-  const next = findCurrentScenarioId(log);
-  if (scenarioId !== next)
-    throw new CommandRejected({ code: 'notNextCampaignScenario', scenarioId, next });
+function checkCampaignSeats(log: CampaignLog, seats: readonly InvestigatorSeat[]): void {
   for (const { code } of seats) {
     const member = findInvestigator(log, code);
     if (!member) throw new CommandRejected({ code: 'notOnCampaignTeam', investigatorCode: code });
@@ -475,6 +476,29 @@ function checkCampaignSeats(
   const unseated = log.investigators.find(({ code }) => !seats.some((seat) => seat.code === code));
   if (unseated)
     throw new CommandRejected({ code: 'campaignMemberNotSeated', investigatorCode: unseated.code });
+}
+
+/**
+ * Rejects a setup of a scenario played by stand-ins that seats another investigator or one of
+ * them twice, and in a campaign one with another number of stand-ins than the team has players
+ * (each player picks one). Stand-ins start without the team's trauma.
+ */
+function checkStandIns(
+  standIns: readonly InvestigatorCode[],
+  seats: readonly InvestigatorSeat[],
+  log: CampaignLog | undefined,
+): void {
+  const codes = seats.map(({ code }) => code);
+  const wrong = codes.find((code) => !standIns.includes(code)) ?? duplicates(codes)[0];
+  if (wrong !== undefined)
+    throw new CommandRejected({ code: 'notAStandIn', investigatorCode: wrong });
+  if (!log) return;
+  if (seats.length !== log.investigators.length)
+    throw new CommandRejected({
+      code: 'standInsForTeam',
+      seats: seats.length,
+      team: log.investigators.length,
+    });
 }
 
 /** The investigator starting with damage for their physical trauma and horror for their mental trauma. */

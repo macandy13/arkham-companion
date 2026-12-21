@@ -1,5 +1,5 @@
 import type { ScenarioResolutions } from './campaign/resolution';
-import type { CardCode, ScenarioId } from './ids';
+import type { CardCode, InvestigatorCode, ScenarioId } from './ids';
 import type { SetupStep } from './setup';
 import type { ChaosToken, Difficulty } from './state';
 import type { AbilityCondition, AbilityEffect, CountedToken } from './abilities/types';
@@ -40,6 +40,14 @@ export interface ScenarioDefinition {
    * scenario that is only played standalone so far.
    */
   resolutions?: ScenarioResolutions;
+  /**
+   * The investigators a scenario is played with instead of the players' own (The Circle Undone's
+   * prologue: "Each player must choose one of the following neutral investigators"). Each
+   * player picks a different one; in a campaign they play for the team, which `compileSetup`
+   * then doesn't seat, and the resolution changes nothing on them but the log's records
+   * (`campaign.proposeResolution`). Absent for a scenario the players play themselves.
+   */
+  standIns?: readonly InvestigatorCode[];
 }
 
 /** The chaos tokens whose effect each scenario defines on its reference card. */

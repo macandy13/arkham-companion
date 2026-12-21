@@ -21,9 +21,12 @@ import {
   spawnZone,
   type AddMapStep,
   type CampaignLog,
+  type Rejection,
   type SetupStep,
 } from './index';
 import {
+  agnes,
+  agnesMember,
   campaignContext,
   daisy,
   daisyMember,
@@ -34,9 +37,11 @@ import {
   rejectionOf,
   roland,
   rolandMember,
+  skids,
   standardInvestigatorCards,
   wendy,
 } from '../test/utils';
+import type { InvestigatorSeat } from './setup';
 import { heldTokens } from './tokens';
 
 const main = mapId('main');
@@ -711,6 +716,74 @@ describe('compileSetup in a campaign', () => {
     expect(
       rejectionOf(() =>
         scenario.compileSetup(midnightMasks, { seed: 1, investigators: seats, campaign: log }),
+      ),
+    ).toEqual(rejection);
+  });
+});
+
+describe('compileSetup of a scenario played by stand-ins', () => {
+  const prologue = scenarioId('prologue');
+  /** A prologue that Agnes, Wendy or Skids play instead of the team. */
+  const prologueCtx = {
+    cards: campaignContext.cards,
+    scenario: makeDefinition({ id: prologue, standIns: [agnes.code, wendy.code, skids.code] }),
+  };
+  const agnesSeat = { id: investigatorId('agnes'), code: agnes.code };
+  const wendySeat = { id: investigatorId('wendy'), code: wendy.code };
+  /** Agnes, with a physical trauma, and Daisy before the prologue; Agnes is a stand-in too. */
+  const beforePrologue = makeCampaignLog({
+    investigators: [{ ...agnesMember, physicalTrauma: 1 }, daisyMember],
+    scenarioIds: [prologue],
+    position: 0,
+  });
+
+  it("seats the stand-ins the players picked instead of the team, without Agnes's trauma", () => {
+    const command = scenario.compileSetup(prologueCtx, {
+      seed: 1,
+      investigators: [wendySeat, agnesSeat],
+      campaign: beforePrologue,
+    });
+
+    expect(command.investigators.map(({ code, tokens }) => [code, tokens])).toEqual([
+      [wendy.code, { resource: 5 }],
+      [agnes.code, { resource: 5 }],
+    ]);
+  });
+
+  it('seats them in a standalone game too', () => {
+    const command = scenario.compileSetup(prologueCtx, {
+      seed: 1,
+      investigators: [agnesSeat],
+      difficulty: 'standard',
+    });
+
+    expect(command.investigators.map(({ code }) => code)).toEqual([agnes.code]);
+  });
+
+  it.each<[string, InvestigatorSeat[], Rejection]>([
+    [
+      'a team member who is no stand-in',
+      [{ id: investigatorId('daisy'), code: daisy.code }, agnesSeat],
+      { code: 'notAStandIn', investigatorCode: daisy.code },
+    ],
+    [
+      'the same stand-in twice',
+      [agnesSeat, { id: investigatorId('second_agnes'), code: agnes.code }],
+      { code: 'notAStandIn', investigatorCode: agnes.code },
+    ],
+    [
+      'fewer stand-ins than the team has players',
+      [agnesSeat],
+      { code: 'standInsForTeam', seats: 1, team: 2 },
+    ],
+  ])('rejects %s', (_, seats, rejection) => {
+    expect(
+      rejectionOf(() =>
+        scenario.compileSetup(prologueCtx, {
+          seed: 1,
+          investigators: seats,
+          campaign: beforePrologue,
+        }),
       ),
     ).toEqual(rejection);
   });
