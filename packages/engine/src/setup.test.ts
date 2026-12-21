@@ -762,9 +762,9 @@ describe('compileSetup of a scenario played by stand-ins', () => {
 
   it.each<[string, InvestigatorSeat[], Rejection]>([
     [
-      'a team member instead of a stand-in',
-      [{ id: investigatorId('roland'), code: roland.code }, agnesSeat],
-      { code: 'notAStandIn', investigatorCode: roland.code },
+      'a team member who is no stand-in',
+      [{ id: investigatorId('daisy'), code: daisy.code }, agnesSeat],
+      { code: 'notAStandIn', investigatorCode: daisy.code },
     ],
     [
       'the same stand-in twice',
