@@ -76,7 +76,7 @@ export function proposeResolution(
   const changes = proposal.kind === 'changes' ? proposal.changes : [];
   return withoutChangesForEliminated(
     game.campaign,
-    withoutChangesForStandIns(game.campaign, [
+    withoutChangesOffTeam(game.campaign, [
       ...storyRecordedInGame(game),
       ...changes,
       ...(game.campaign ? chaosBagCommands(game.campaign.chaosBag, game.chaosBagChanges) : []),
@@ -91,7 +91,7 @@ export function proposeResolution(
  * no XP, trauma, fate or story card, so only the log's records and the chaos bag stay. A
  * standalone game has no team, so every change stays.
  */
-function withoutChangesForStandIns(
+function withoutChangesOffTeam(
   log: CampaignLog | undefined,
   changes: readonly ProposedChange[],
 ): ProposedChange[] {

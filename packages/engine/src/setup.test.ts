@@ -21,10 +21,12 @@ import {
   spawnZone,
   type AddMapStep,
   type CampaignLog,
+  type Rejection,
   type SetupStep,
 } from './index';
 import {
   agnes,
+  agnesMember,
   campaignContext,
   daisy,
   daisyMember,
@@ -39,6 +41,7 @@ import {
   standardInvestigatorCards,
   wendy,
 } from '../test/utils';
+import type { InvestigatorSeat } from './setup';
 import { heldTokens } from './tokens';
 
 const main = mapId('main');
@@ -727,14 +730,14 @@ describe('compileSetup of a scenario played by stand-ins', () => {
   };
   const agnesSeat = { id: investigatorId('agnes'), code: agnes.code };
   const wendySeat = { id: investigatorId('wendy'), code: wendy.code };
-  /** Roland, with a physical trauma, and Daisy before the prologue. */
+  /** Agnes, with a physical trauma, and Daisy before the prologue; Agnes is a stand-in too. */
   const beforePrologue = makeCampaignLog({
-    investigators: [{ ...rolandMember, physicalTrauma: 1 }, daisyMember],
+    investigators: [{ ...agnesMember, physicalTrauma: 1 }, daisyMember],
     scenarioIds: [prologue],
     position: 0,
   });
 
-  it('seats the stand-ins the players picked instead of the team, without its trauma', () => {
+  it("seats the stand-ins the players picked instead of the team, without Agnes's trauma", () => {
     const command = scenario.compileSetup(prologueCtx, {
       seed: 1,
       investigators: [wendySeat, agnesSeat],
@@ -757,7 +760,7 @@ describe('compileSetup of a scenario played by stand-ins', () => {
     expect(command.investigators.map(({ code }) => code)).toEqual([agnes.code]);
   });
 
-  it.each([
+  it.each<[string, InvestigatorSeat[], Rejection]>([
     [
       'a team member instead of a stand-in',
       [{ id: investigatorId('roland'), code: roland.code }, agnesSeat],
@@ -773,7 +776,7 @@ describe('compileSetup of a scenario played by stand-ins', () => {
       [agnesSeat],
       { code: 'standInsForTeam', seats: 1, team: 2 },
     ],
-  ] as const)('rejects %s', (_, seats, rejection) => {
+  ])('rejects %s', (_, seats, rejection) => {
     expect(
       rejectionOf(() =>
         scenario.compileSetup(prologueCtx, {

@@ -1,4 +1,4 @@
-import { assertNever, drawWithoutReplacement } from '@arkham/util';
+import { assertNever, drawWithoutReplacement, duplicates } from '@arkham/util';
 import {
   findCurrentScenarioId,
   findInvestigator,
@@ -488,10 +488,10 @@ function checkStandIns(
   seats: readonly InvestigatorSeat[],
   log: CampaignLog | undefined,
 ): void {
-  seats.forEach(({ code }, index) => {
-    if (!standIns.includes(code) || seats.findIndex((seat) => seat.code === code) !== index)
-      throw new CommandRejected({ code: 'notAStandIn', investigatorCode: code });
-  });
+  const codes = seats.map(({ code }) => code);
+  const wrong = codes.find((code) => !standIns.includes(code)) ?? duplicates(codes)[0];
+  if (wrong !== undefined)
+    throw new CommandRejected({ code: 'notAStandIn', investigatorCode: wrong });
   if (!log) return;
   if (seats.length !== log.investigators.length)
     throw new CommandRejected({

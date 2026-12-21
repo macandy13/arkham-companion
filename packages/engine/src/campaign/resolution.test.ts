@@ -475,37 +475,84 @@ describe('proposeResolution', () => {
     ]);
   });
 
-  it('changes nothing on stand-ins but writes the records, when alice and bob play for carol', () => {
-    const resolutions: ScenarioResolutions = {
-      byId: {
-        [r1]: [
-          { kind: 'record', key: 'evidenceLeftBehind', value: { kind: 'count', value: 3 } },
-          { kind: 'awardXp', to: 'each', amount: 2 },
-          { kind: 'addTrauma', to: 'lead', trauma: 'mental', amount: 1 },
-        ],
+  describe('when alice and bob play as stand-ins for carol, the team', () => {
+    const evidence: ResolutionStep = {
+      kind: 'record',
+      key: 'evidenceLeftBehind',
+      value: { kind: 'count', value: 3 },
+    };
+    const recordEvidence = {
+      kind: 'command',
+      command: {
+        type: 'RecordStory',
+        key: 'evidenceLeftBehind',
+        value: { kind: 'count', value: 3 },
       },
-      none: [],
     };
     // Carol is the team; alice and bob only play this scenario for her player.
     const log = makeCampaignLog({ investigators: [campaignMember('carol', 'Carol', 7, 7)] });
-    const { context, state } = table.withCampaign(log).start();
 
-    const proposal = campaign.proposeResolution(
-      context,
-      stateAfter(context, state, takeDamage(8, bob), endWith(r1)),
-      resolutions,
-    );
+    it.each<[string, ResolutionStep]>([
+      ['experience', { kind: 'awardXp', to: 'each', amount: 2 }],
+      ['trauma', { kind: 'addTrauma', to: 'lead', trauma: 'mental', amount: 1 }],
+      ['a fate', { kind: 'markInsane', to: 'lead' }],
+      ['a story card', { kind: 'earnCard', to: 'lead', card: cardCode('lita') }],
+    ])('writes the record but no %s for them', (_, step) => {
+      const resolutions: ScenarioResolutions = { byId: { [r1]: [evidence, step] }, none: [] };
+      const { context, state } = table.withCampaign(log).start();
 
-    expect(proposal).toEqual([
-      {
-        kind: 'command',
-        command: {
-          type: 'RecordStory',
-          key: 'evidenceLeftBehind',
-          value: { kind: 'count', value: 3 },
-        },
-      },
-    ]);
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, state, endWith(r1)),
+        resolutions,
+      );
+
+      expect(proposal).toEqual([recordEvidence]);
+    });
+
+    it.each<[string, Command]>([
+      ['by damage', takeDamage(8, bob)],
+      [
+        'by damage and horror at once',
+        { type: 'TakeDamageAndHorror', investigatorId: bob, damage: 8, horror: 6 },
+      ],
+      [
+        'by a card effect that kills',
+        { type: 'DefeatInvestigator', investigatorId: bob, killed: true },
+      ],
+    ])('gives bob no trauma or fate for a defeat %s', (_, defeat) => {
+      const resolutions: ScenarioResolutions = { byId: { [r1]: [evidence] }, none: [] };
+      const { context, state } = table.withCampaign(log).start();
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, state, defeat, endWith(r1)),
+        resolutions,
+      );
+
+      expect(proposal).toEqual([recordEvidence]);
+    });
+
+    it('keeps an elder thing a card put into the bag for the campaign', () => {
+      const resolutions: ScenarioResolutions = { byId: { [r1]: [evidence] }, none: [] };
+      const { context, state } = table.withCampaign(log).start();
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(
+          context,
+          state,
+          { type: 'ChangeChaosBag', token: 'elderThing', change: 'add', lasts: 'campaign' },
+          endWith(r1),
+        ),
+        resolutions,
+      );
+
+      expect(proposal).toEqual([
+        recordEvidence,
+        { kind: 'command', command: { type: 'AddChaosToken', token: 'elderThing' } },
+      ]);
+    });
   });
 
   it('proposes ending the campaign as the resolution says', () => {
