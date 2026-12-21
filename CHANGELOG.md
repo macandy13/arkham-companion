@@ -2,6 +2,13 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.73](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.72...arkham-companion-v0.1.73) (2026-12-21)
+
+
+### Refactoring
+
+* use @arkham/util unique and sum instead of inline copies ([#1991](https://github.com/macandy13/arkham-companion/issues/1991)) ([6f16047](https://github.com/macandy13/arkham-companion/commit/6f1604702f2284c7eaf5f3acf9ac35f197ab79f9))
+
 ## [0.1.72](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.71...arkham-companion-v0.1.72) (2026-12-20)
 
 
