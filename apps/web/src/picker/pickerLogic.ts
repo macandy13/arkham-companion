@@ -1,5 +1,5 @@
 import type { CardCode, Chapter, InvestigatorDef, PackDef } from '@arkham/carddata';
-import { containsIgnoringCase } from '@arkham/util';
+import { containsIgnoringCase, unique } from '@arkham/util';
 
 /** Filter state of the investigator picker; an empty/absent field means "no restriction". */
 export interface PickerFilters {
@@ -70,7 +70,7 @@ export function activeFilterCount(filters: PickerFilters): number {
 
 /** Distinct cycle positions of the packs, ascending. */
 export function cyclePositions(packs: readonly PackDef[]): number[] {
-  return [...new Set(packs.map((p) => p.cyclePosition))].sort((a, b) => a - b);
+  return unique(packs.map((p) => p.cyclePosition)).sort((a, b) => a - b);
 }
 
 /** Packs ordered by cycle, then by position within the cycle. */

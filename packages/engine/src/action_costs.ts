@@ -1,4 +1,4 @@
-import { assertNever } from '@arkham/util';
+import { assertNever, sum } from '@arkham/util';
 import { cardActionOf } from './card_actions';
 import type { EngineContext } from './cards';
 import type { ActionCommand, Command, SpendActions } from './commands';
@@ -137,12 +137,14 @@ function locationCost(
 ): number {
   const location = state.cards[locationId];
   if (location === undefined) return 0;
-  return modifiersOn(ctx, state, { kind: 'card', card: location })
-    .flatMap(({ modifier }) =>
-      modifier.value === 'actionCost' && isLocationCost(modifier) ? [modifier] : [],
-    )
-    .filter((modifier) => modifier.actions.includes(action))
-    .reduce((cost, modifier) => cost + modifier.by, 0);
+  return sum(
+    modifiersOn(ctx, state, { kind: 'card', card: location })
+      .flatMap(({ modifier }) =>
+        modifier.value === 'actionCost' && isLocationCost(modifier) ? [modifier] : [],
+      )
+      .filter((modifier) => modifier.actions.includes(action))
+      .map((modifier) => modifier.by),
+  );
 }
 
 /**

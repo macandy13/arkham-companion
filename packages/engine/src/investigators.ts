@@ -1,3 +1,5 @@
+import { sum } from '@arkham/util';
+
 import type { EngineContext } from './cards';
 import type { ClueSpend } from './commands';
 import type { CluesDiscovered, DefeatCause, TokensChanged } from './events';
@@ -105,15 +107,12 @@ export function activeInvestigators(state: GameState): Investigator[] {
  * forbids to spend clues (`isRestrictedFor`, The Masked Hunter) don't count.
  */
 export function cluesHeldByGroup(ctx: EngineContext, state: GameState): number {
-  return clueSpenders(ctx, state).reduce((sum, inv) => sum + heldTokens(inv, 'clue'), 0);
+  return sum(clueSpenders(ctx, state).map((inv) => heldTokens(inv, 'clue')));
 }
 
 /** The clues the investigators at `locationId` who may spend clues hold between them (`clueSpendersAt`). */
 export function cluesHeldAt(ctx: EngineContext, state: GameState, locationId: InstanceId): number {
-  return clueSpendersAt(ctx, state, locationId).reduce(
-    (sum, inv) => sum + heldTokens(inv, 'clue'),
-    0,
-  );
+  return sum(clueSpendersAt(ctx, state, locationId).map((inv) => heldTokens(inv, 'clue')));
 }
 
 /**
@@ -188,7 +187,7 @@ export function groupCluePayments(
       });
     return paidTokens(investigator, 'clue', payment.amount);
   });
-  const spent = spend.reduce((sum, payment) => sum + payment.amount, 0);
+  const spent = sum(spend.map((payment) => payment.amount));
   if (spent !== required) throw new CommandRejected({ code: 'wrongClueTotal', required, spent });
   return payments;
 }
