@@ -8,7 +8,6 @@ import type { CampaignCommand } from './campaign_commands';
 import {
   changeTrauma,
   findCurrentScenarioId,
-  findInvestigator,
   findTraumaFate,
   type CampaignLog,
   type ScenarioOutcome,
@@ -76,32 +75,13 @@ export function proposeResolution(
   const changes = proposal.kind === 'changes' ? proposal.changes : [];
   return withoutChangesForEliminated(
     game.campaign,
-    withoutChangesOffTeam(game.campaign, [
+    withoutChangesForStandIns(ctx.scenario?.standIns, [
       ...storyRecordedInGame(game),
       ...changes,
       ...(game.campaign ? chaosBagCommands(game.campaign.chaosBag, game.chaosBagChanges) : []),
       ...game.investigators.flatMap(defeatConsequences),
     ]),
   );
-}
-
-/**
- * `changes` without those for an investigator who is not on the campaign's team: a stand-in
- * (`ScenarioDefinition.standIns`) plays one scenario for a player and leaves the campaign with
- * no XP, trauma, fate or story card, so only the log's records and the chaos bag stay. A
- * standalone game has no team, so every change stays.
- */
-function withoutChangesOffTeam(
-  log: CampaignLog | undefined,
-  changes: readonly ProposedChange[],
-): ProposedChange[] {
-  if (!log) return [...changes];
-  const onTeam = (code: InvestigatorCode) => findInvestigator(log, code) !== undefined;
-  return changes.filter((change) => {
-    if (change.kind === 'choice')
-      return change.options.every((option) => !('code' in option) || onTeam(option.code));
-    return change.kind !== 'command' || !('code' in change.command) || onTeam(change.command.code);
-  });
 }
 
 /**
@@ -114,6 +94,31 @@ function storyRecordedInGame(game: GameState): ProposedChange[] {
   return (game.storyRecordedInGame ?? []).flatMap((key) => {
     const value = story[key];
     return value === undefined ? [] : [command({ type: 'RecordStory', key, value })];
+  });
+}
+
+/**
+ * `changes` without those that name an investigator, when the scenario was played by stand-ins
+ * (`ScenarioDefinition.standIns`): they play one scenario for the players and leave the campaign
+ * with no XP, trauma, fate or story card, also a stand-in who is on the team as well. Only the
+ * log's records, the chaos bag and by-hand steps stay.
+ */
+function withoutChangesForStandIns(
+  standIns: readonly InvestigatorCode[] | undefined,
+  changes: readonly ProposedChange[],
+): ProposedChange[] {
+  if (!standIns) return [...changes];
+  return changes.filter((change) => {
+    switch (change.kind) {
+      case 'command':
+        return !('code' in change.command);
+      case 'choice':
+        return change.options.every((option) => !('code' in option));
+      case 'byHand':
+        return true;
+      default:
+        return assertNever(change);
+    }
   });
 }
 

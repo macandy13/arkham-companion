@@ -7,12 +7,12 @@
   Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › JoinCampaign (Roland left with 3 XP, Agnes was killed and her player left) › rejects a fifth investigator`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L418)
 - Trauma:
   - Defeat by damage gives 1 physical trauma, and defeat by horror gives 1 mental trauma.
-    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › adds 1 physical trauma for a defeat by damage after the resolution steps`](../../packages/engine/src/campaign/resolution.test.ts#L592)
+    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › adds 1 physical trauma for a defeat by damage after the resolution steps`](../../packages/engine/src/campaign/resolution.test.ts#L598)
   - A defeat by a card ability gives trauma only if the ability says so.
   - If both happen at once, the player picks which.
   - A card ability that says an investigator "is killed" (Umôrdhoth's Hunger) defeats them now; the resolution then marks them killed, with no defeat trauma.
     Test: [`packages/engine/src/triggers.test.ts › a card effect that kills investigators › defeats alice and bob, each defeat marked as a kill`](../../packages/engine/src/triggers.test.ts#L2422)
-    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › marks alice killed, with no trauma, after a card effect killed her`](../../packages/engine/src/campaign/resolution.test.ts#L662)
+    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › marks alice killed, with no trauma, after a card effect killed her`](../../packages/engine/src/campaign/resolution.test.ts#L668)
     - Umôrdhoth's Hunger kills each investigator whose hand is empty after its random discard; the game doesn't track hands, so it asks each investigator in turn whether theirs is empty.
       Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Umôrdhoth's Hunger › kills alice, whose hand is empty after her random discard, and leaves bob, who has cards left`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L236)
     - Umôrdhoth's Hunger then heals 1 damage from each enemy in play.
@@ -47,9 +47,9 @@
   - Stand-ins start without the team's trauma, since trauma belongs to the campaign's investigator.
     Test: [`packages/engine/src/setup.test.ts › compileSetup of a scenario played by stand-ins › seats the stand-ins the players picked instead of the team, without Agnes's trauma`](../../packages/engine/src/setup.test.ts#L740)
   - Its resolution earns no experience and leaves the team untouched (no trauma, fate or story cards from the stand-ins; "No experience is earned for this prologue"); its log records and permanent chaos bag changes stay.
-    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › when alice and bob play as stand-ins for carol, the team › writes the record but no %s for them`](../../packages/engine/src/campaign/resolution.test.ts#L500)
-    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › when alice and bob play as stand-ins for carol, the team › gives bob no trauma or fate for a defeat %s`](../../packages/engine/src/campaign/resolution.test.ts#L523)
-    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › when alice and bob play as stand-ins for carol, the team › keeps an elder thing a card put into the bag for the campaign`](../../packages/engine/src/campaign/resolution.test.ts#L536)
+    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › when alice and bob play as stand-ins for carol and alice, the team › writes the record but no %s for them`](../../packages/engine/src/campaign/resolution.test.ts#L506)
+    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › when alice and bob play as stand-ins for carol and alice, the team › gives bob no trauma or fate for a defeat %s`](../../packages/engine/src/campaign/resolution.test.ts#L529)
+    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › when alice and bob play as stand-ins for carol and alice, the team › keeps an elder thing a card put into the bag for the campaign`](../../packages/engine/src/campaign/resolution.test.ts#L542)
 - At the end of a scenario, revealed locations in play with Victory X and no clues go to the victory display.
   Test: [`packages/engine/src/board_view.test.ts › victoryPoints › counts the victory display and the cleared locations that print victory`](../../packages/engine/src/board_view.test.ts#L1395)
   - Experience equals the victory points in the display plus or minus the resolution's adjustments, and unspent experience carries over.
@@ -76,8 +76,8 @@
 - Return to the Night of the Zealot is the Night of the Zealot campaign, with its setup, log and chaos bag, played through the three Return to scenarios in order (the Return to box needs its Core Set).
   Test: [`packages/play_tester/src/campaign_run.test.ts › playing the Return to the Night of the Zealot campaign › plays the three Return to scenarios in order to the end, each game checked with no finding`](../../packages/play_tester/src/campaign_run.test.ts#L136)
 - A bonus "for each enemy beneath the act when the scenario ended" counts the cards beneath the scenario's last act, also when its advance ended the game (Smoke and Mirrors). Its Resolution 2 only follows another resolution, when the Servant of Flame was beneath the act, and adds 1 bonus experience on top.
-  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution with steps that read the cards beneath the act › awards 1 experience more for each of the three cards beneath the act`](../../packages/engine/src/campaign/resolution.test.ts#L1174)
-  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution with steps that read the cards beneath the act › still finds them beneath the act once it advanced out of the game`](../../packages/engine/src/campaign/resolution.test.ts#L1120)
+  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution with steps that read the cards beneath the act › awards 1 experience more for each of the three cards beneath the act`](../../packages/engine/src/campaign/resolution.test.ts#L1180)
+  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution with steps that read the cards beneath the act › still finds them beneath the act once it advanced out of the game`](../../packages/engine/src/campaign/resolution.test.ts#L1126)
 - Removing a chaos token the bag doesn't hold does nothing, and the rest of the effect still resolves ([Effects](https://arkhamdb.com/rules#Effects)).
   Test: [`packages/engine/src/chaos_bag.test.ts › ChangeChaosBag › changes nothing when removing a token the bag does not hold`](../../packages/engine/src/chaos_bag.test.ts#L73)
 - The next scenario follows in sequence unless the resolution says otherwise. A lost scenario still continues the campaign.
