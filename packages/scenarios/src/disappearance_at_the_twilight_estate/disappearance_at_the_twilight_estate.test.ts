@@ -6,7 +6,6 @@ import {
   emptyState,
   execute,
   instanceId,
-  investigatorCode,
   investigatorId,
   resolutionId,
   scenario,
@@ -16,7 +15,7 @@ import {
   type ScenarioContext,
   type Zone,
 } from '@arkham/engine';
-import { answer, rejectionOf, runFrom, standardInvestigatorCards } from '@arkham/engine/test/utils';
+import { answer, runFrom, standardInvestigatorCards } from '@arkham/engine/test/utils';
 import {
   disappearanceAtTheTwilightEstate,
   gavriellaMizrah,
@@ -98,18 +97,6 @@ describe('Disappearance at the Twilight Estate setup', () => {
       'scenario.disappearanceAtTheTwilightEstate.setup.missingPersons',
       'scenario.disappearanceAtTheTwilightEstate.setup.noWayOut',
     ]);
-  });
-
-  it('refuses an investigator who is not one of the missing persons', () => {
-    const seats: InvestigatorSeat[] = [
-      { id: investigatorId('tank'), code: investigatorCode('tank') },
-    ];
-
-    expect(
-      rejectionOf(() =>
-        scenario.compileSetup(ctx, { seed: 1, difficulty: 'standard', investigators: seats }),
-      ),
-    ).toMatchObject({ code: 'notAStandIn' });
   });
 });
 

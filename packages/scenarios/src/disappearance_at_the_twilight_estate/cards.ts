@@ -54,7 +54,7 @@ const spectral = ['Spectral'];
  * the recipe's first pass (`docs/tasks/README.md`), automated later.
  */
 export const twilightEstateCardDefs: readonly CardStats[] = [
-  build.agenda({ code: codes.judgement, name: 'JUDGEMENT • XX', stage: 1 }),
+  build.agenda({ code: codes.judgement, name: 'JUDGMENT • XX', stage: 1 }),
   build.act({ code: codes.theDisappearance, name: 'The Disappearance', stage: 1 }),
   build.location({
     code: codes.entryHall,

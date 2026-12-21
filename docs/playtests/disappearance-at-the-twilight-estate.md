@@ -30,14 +30,18 @@ It is the first scenario imported by the recipe of `docs/tasks/README.md` ("Reci
 **Act, The Disappearance**
 
 - [ ] An eliminated investigator's clues go on the act instead of their location: by hand, with "Move to" on the clue tokens.
+- [ ] If the act is turned over (1b), write "you are being hunted" in the log by hand.
 
-**The Spectral Watcher**
+**Enemies**
 
-- [ ] When it is defeated it is not discarded: heal it, disengage it and exhaust it by hand; it stays exhausted through the next upkeep.
+- [ ] When The Spectral Watcher is defeated, the app discards it: "Move to" brings it back from the encounter discard pile to its location, then Exhaust; it stays exhausted through this round's upkeep (exhaust it again after upkeep).
+- [ ] When a Wraith is defeated by damage (not by a Spell or Relic), "Move to" attaches it from the encounter discard pile to its location, with a reminder for its haunted spawn.
+- [ ] After a Shadow Hound attacks, resolve each haunted ability on the attacked investigator's location by hand.
+- [ ] Nether Mist asks whom it preys on (the investigator at the location with the most clues), and its location's "Haunted: Nether Mist attacks you" is done by hand.
 
 **Treacheries**
 
-- [ ] Each drawn treachery waits on the "do this by hand" page; Shapes in the Mist surges, Fate of All Fools is perilous.
+- [ ] Each drawn Spectral treachery waits on the "do this by hand" page; Shapes in the Mist surges, Fate of All Fools is perilous. Chilling Cold's Crypt Chill and Obscuring Fog resolve on their own.
 
 **The end**
 

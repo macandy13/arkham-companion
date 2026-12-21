@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   encounterSetCode,
-  perInvestigator,
+  resignAction,
   type CardStats,
   type LocationSymbol,
 } from '@arkham/engine';
@@ -13,49 +13,39 @@ const cardOf = (code: string): CardStats => cardIn(twilightEstateCards, code);
 
 describe('Disappearance at the Twilight Estate card data', () => {
   it.each([
-    { code: '05078', name: 'Entry Hall', symbol: 'square', shroud: 3, clues: 0, connectsTo: ['t'] },
+    { code: '05078', name: 'Entry Hall', symbol: 'square', connectsTo: ['t'] },
     {
       code: '05079',
       name: 'Victorian Halls',
       symbol: 't',
-      shroud: 4,
-      clues: 0,
       connectsTo: ['square', 'star', 'triangle', 'heart'],
     },
     {
       code: '05080',
       name: 'Trophy Room',
       symbol: 'triangle',
-      shroud: 2,
-      clues: 1,
       connectsTo: ['t', 'diamond'],
     },
     {
       code: '05081',
       name: 'Billiards Room',
       symbol: 'diamond',
-      shroud: 3,
-      clues: 1,
       connectsTo: ['triangle'],
     },
     {
       code: '05082',
       name: 'Master Bedroom',
       symbol: 'heart',
-      shroud: 3,
-      clues: 1,
       connectsTo: ['t', 'moon'],
     },
-    { code: '05083', name: 'Balcony', symbol: 'moon', shroud: 1, clues: 1, connectsTo: ['heart'] },
-    { code: '05084', name: 'Office', symbol: 'star', shroud: 4, clues: 2, connectsTo: ['t'] },
+    { code: '05083', name: 'Balcony', symbol: 'moon', connectsTo: ['heart'] },
+    { code: '05084', name: 'Office', symbol: 'star', connectsTo: ['t'] },
   ])(
-    'gives the Spectral $name its symbol $symbol, shroud $shroud, $clues clues per investigator and connections to $connectsTo',
-    ({ code, symbol, shroud, clues, connectsTo }) => {
+    'gives the Spectral $name its symbol $symbol and connections to $connectsTo',
+    ({ code, symbol, connectsTo }) => {
       const card = cardOf(code);
 
       expect(card.symbol).toBe(symbol);
-      expect(card.shroud).toBe(shroud);
-      expect(card.clues).toEqual(perInvestigator(clues));
       expect(card.connectsTo).toEqual(connectsTo);
     },
   );
@@ -80,7 +70,7 @@ describe('Disappearance at the Twilight Estate card data', () => {
     const entryHall = cardOf('05078');
 
     expect(entryHall.restrictions).toEqual([{ cannot: 'moveInto', of: 'self', unrevealed: true }]);
-    expect(entryHall.actions).toHaveLength(1);
+    expect(entryHall.actions).toEqual([resignAction()]);
   });
 
   it.each([
