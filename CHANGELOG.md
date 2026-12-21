@@ -2,6 +2,13 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.74](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.73...arkham-companion-v0.1.74) (2026-12-21)
+
+
+### Bug fixes
+
+* **web:** centre every card value's number over its name on a card dialog (MI.20) ([#1985](https://github.com/macandy13/arkham-companion/issues/1985)) ([789d805](https://github.com/macandy13/arkham-companion/commit/789d8058b48594a6e065ac614c7670b763b144f4))
+
 ## [0.1.73](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.72...arkham-companion-v0.1.73) (2026-12-21)
 
 
