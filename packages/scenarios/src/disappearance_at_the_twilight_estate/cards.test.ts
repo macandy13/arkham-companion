@@ -6,7 +6,7 @@ import {
   type LocationSymbol,
 } from '@arkham/engine';
 import { cardIn } from '@arkham/engine/test/utils';
-import { twilightEstateCardDefs, twilightEstateCards } from './cards';
+import { TWILIGHT_ESTATE_CODES, twilightEstateCardDefs, twilightEstateCards } from './cards';
 
 /** The card with `code` in the prologue's card data. */
 const cardOf = (code: string): CardStats => cardIn(twilightEstateCards, code);
@@ -67,7 +67,7 @@ describe('Disappearance at the Twilight Estate card data', () => {
   });
 
   it('keeps the investigators out of the Entry Hall while it is unrevealed, and lets them resign there', () => {
-    const entryHall = cardOf('05078');
+    const entryHall = cardOf(TWILIGHT_ESTATE_CODES.entryHall);
 
     expect(entryHall.restrictions).toEqual([{ cannot: 'moveInto', of: 'self', unrevealed: true }]);
     expect(entryHall.actions).toEqual([resignAction()]);

@@ -22,7 +22,7 @@ It is the first scenario imported by the recipe of `docs/tasks/README.md` ("Reci
 
 - [ ] On a failed attack or evasion, the skull's "resolve each haunted ability on your location" is done by hand (reference card 05043).
 
-**Agenda, Judgement XX**
+**Agenda, JUDGMENT • XX**
 
 - [ ] "After doom is placed on any card" each investigator takes 1 damage or 1 horror (2 with 5 or more doom in play): by hand, with the damage and horror controls.
 - [ ] When an investigator is defeated, the fate on the agenda's back is written down by hand (taken by the Watcher, claimed by specters, disappeared into the mist, pulled into the spectral realm).
