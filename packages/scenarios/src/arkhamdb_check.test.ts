@@ -19,7 +19,8 @@ import {
 import { smokeAndMirrorsCardDefs } from './smoke_and_mirrors/cards';
 import { spreadingFlamesCardDefs } from './spreading_flames/cards';
 import { theDevourerBelowCardDefs } from './the_devourer_below/cards';
-import { theGatheringCardDefs } from './the_gathering/cards';
+import { twilightEstateCardDefs } from './disappearance_at_the_twilight_estate/cards';
+import { GATHERING_SETS, theGatheringCardDefs } from './the_gathering/cards';
 import { MIDNIGHT_MASKS_CODES, theMidnightMasksCardDefs } from './the_midnight_masks/cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
@@ -153,7 +154,7 @@ function arkhamDbStats(def: CardDef): PrintedStats {
 }
 
 /** The ArkhamDB packs whose hand-entered cards this check holds to the fetched ones. */
-type CheckedPack = 'core' | 'rtnotz' | 'core_2026';
+type CheckedPack = 'core' | 'rtnotz' | 'core_2026' | 'tcu';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -212,6 +213,16 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...smokeAndMirrorsCardDefs,
       ...queenOfAshCardDefs,
       ...coreSet2026PlayerCardDefs,
+    ],
+  },
+  {
+    campaign: 'The Circle Undone',
+    pack: 'tcu',
+    // Chilling Cold is the Core Set's set, held to the Core Set pack above.
+    cards: [
+      ...twilightEstateCardDefs.filter(
+        (card) => card.encounterCode !== GATHERING_SETS.chillingCold,
+      ),
     ],
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {

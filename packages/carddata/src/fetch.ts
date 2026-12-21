@@ -10,7 +10,7 @@ import { normalisePack } from './schema';
  * since Night of the Zealot is the first campaign, with its Return to box, then the Chapter Two
  * core set and Children of Blood.
  */
-export const DEFAULT_PACKS = ['core', 'rtnotz', 'core_2026', 'cob'];
+export const DEFAULT_PACKS = ['core', 'rtnotz', 'core_2026', 'cob', 'tcu'];
 
 export function packUrl(lang: CardLanguage, pack: string): string {
   return `${arkhamDbHost(lang)}/api/public/cards/${pack}.json?encounter=1`;
