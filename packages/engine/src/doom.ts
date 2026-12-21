@@ -84,11 +84,8 @@ export function cardsWithDoom(state: GameState): CardInstance[] {
  * a defeated or resigned investigator's cards are no longer in play.
  */
 export function doomInPlay(state: GameState): number {
-  const onCards = cardsWithDoom(state).reduce((sum, card) => sum + (card.tokens.doom ?? 0), 0);
-  const onPlayerCards = activeInvestigators(state).reduce(
-    (sum, inv) => sum + heldTokens(inv, 'doom'),
-    0,
-  );
+  const onCards = sum(cardsWithDoom(state).map((card) => card.tokens.doom ?? 0));
+  const onPlayerCards = sum(activeInvestigators(state).map((inv) => heldTokens(inv, 'doom')));
   return onCards + onPlayerCards;
 }
 

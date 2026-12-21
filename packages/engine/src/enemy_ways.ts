@@ -1,3 +1,5 @@
+import { unique } from '@arkham/util';
+
 import {
   firstSteps,
   isLocationInPlay,
@@ -161,5 +163,5 @@ function openSteps(
 }
 
 function distinctSteps(routes: readonly Route[]): InstanceId[] {
-  return [...new Set(routes.flatMap((route) => route.steps))];
+  return unique(routes.flatMap((route) => route.steps));
 }

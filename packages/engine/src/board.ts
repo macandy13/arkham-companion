@@ -1,4 +1,4 @@
-import { isNonNegativeInteger } from '@arkham/util';
+import { isNonNegativeInteger, unique } from '@arkham/util';
 import {
   cardStats,
   printedSymbols,
@@ -173,7 +173,7 @@ export function shortestPaths(
 
 /** The distinct locations `paths` (from `shortestPaths`) go to first: where a one-step move along them can go. */
 export function firstSteps(paths: readonly (readonly InstanceId[])[]): InstanceId[] {
-  return [...new Set(paths.flatMap((path) => path.slice(1, 2)))];
+  return unique(paths.flatMap((path) => path.slice(1, 2)));
 }
 
 /**

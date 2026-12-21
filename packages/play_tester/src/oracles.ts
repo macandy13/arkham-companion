@@ -1,4 +1,4 @@
-import { sum } from '@arkham/util';
+import { sum, unique } from '@arkham/util';
 import {
   ROUND_PHASES,
   type BoardView,
@@ -318,7 +318,7 @@ function distance(board: BoardView, from: InstanceId, to: InstanceId): number {
   for (let steps = 0; frontier.length > 0; steps++) {
     if (frontier.includes(to)) return steps;
     const reached = frontier.flatMap((location) => board.connectedTo(location));
-    frontier = [...new Set(reached)].filter((location) => !seen.has(location));
+    frontier = unique(reached).filter((location) => !seen.has(location));
     for (const location of frontier) seen.add(location);
   }
   return Infinity;
