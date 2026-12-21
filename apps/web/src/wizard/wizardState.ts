@@ -27,6 +27,11 @@ export interface WizardChoices {
   difficulty: Difficulty;
   /** Investigator codes in seat order. */
   seats: CardCode[];
+  /**
+   * In a campaign whose first scenario is played by stand-ins, the stand-in each seat plays there,
+   * in seat order (`standInsFor`); absent until the players pick one.
+   */
+  standIns?: CardCode[];
 }
 
 const STORAGE_KEY = 'arkham.newGameWizard';

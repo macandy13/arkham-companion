@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { cardDbWith, checkInvariants } from '@arkham/engine';
+import {
+  cardDbWith,
+  checkInvariants,
+  emptyState,
+  execute,
+  investigatorId,
+  scenario,
+} from '@arkham/engine';
 import { standardInvestigatorCards, startScenario } from '@arkham/engine/test/utils';
 import { CAMPAIGNS, SCENARIOS } from './registry';
 
@@ -19,7 +26,20 @@ describe('SCENARIOS', () => {
     ({ definition, cards, playerCount, seed }) => {
       const ctx = { cards: cardDbWith(cards, standardInvestigatorCards), scenario: definition };
 
-      const state = startScenario(ctx, { playerCount, seed });
+      // A scenario played by stand-ins seats the first of them instead of the standard investigators.
+      const state = definition.standIns
+        ? execute(
+            ctx,
+            emptyState(),
+            scenario.compileSetup(ctx, {
+              seed,
+              difficulty: 'standard',
+              investigators: definition.standIns
+                .slice(0, playerCount)
+                .map((code) => ({ id: investigatorId(code), code })),
+            }),
+          ).state
+        : startScenario(ctx, { playerCount, seed });
 
       expect(checkInvariants(state)).toEqual([]);
     },

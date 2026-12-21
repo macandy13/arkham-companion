@@ -68,6 +68,7 @@ describe('offeredTargets', () => {
         'spreading-flames',
         'smoke-and-mirrors',
         'queen-of-ash',
+        'disappearance-at-the-twilight-estate',
       ],
     },
     {
@@ -101,6 +102,7 @@ describe('offeredTargets', () => {
       owned: ['core_2026'],
       scenarios: ['spreading-flames', 'smoke-and-mirrors', 'queen-of-ash'],
     },
+    { owned: ['tcu'], scenarios: ['disappearance-at-the-twilight-estate'] },
     { owned: ['dwl'], scenarios: [] },
   ])('offers the scenarios of the packs $owned', ({ owned, scenarios }) => {
     expect(ids('quick', owned)).toEqual(scenarios);
@@ -109,7 +111,12 @@ describe('offeredTargets', () => {
   it.each([
     {
       owned: undefined,
-      campaigns: ['night-of-the-zealot', 'return-to-the-night-of-the-zealot', 'brethren-of-ash'],
+      campaigns: [
+        'night-of-the-zealot',
+        'return-to-the-night-of-the-zealot',
+        'brethren-of-ash',
+        'the-circle-undone',
+      ],
     },
     { owned: ['core'], campaigns: ['night-of-the-zealot'] },
     {
@@ -117,6 +124,7 @@ describe('offeredTargets', () => {
       campaigns: ['night-of-the-zealot', 'return-to-the-night-of-the-zealot'],
     },
     { owned: ['core_2026'], campaigns: ['brethren-of-ash'] },
+    { owned: ['tcu'], campaigns: ['the-circle-undone'] },
     { owned: ['dwl'], campaigns: [] },
   ])('offers the campaigns of the packs $owned', ({ owned, campaigns }) => {
     expect(ids('campaign', owned)).toEqual(campaigns);

@@ -3,10 +3,12 @@ import { initReactI18next } from 'react-i18next';
 import { appTexts as appDe } from './de/app';
 import { brethrenOfAshTexts as brethrenOfAshDe } from './de/brethren_of_ash';
 import { nightOfTheZealotTexts as nightOfTheZealotDe } from './de/night_of_the_zealot';
+import { theCircleUndoneTexts as theCircleUndoneDe } from './de/the_circle_undone';
 import { appTexts as appEn } from './en/app';
 import { brethrenOfAshTexts as brethrenOfAshEn } from './en/brethren_of_ash';
 import { interludeTestTexts } from './en/interlude_test';
 import { nightOfTheZealotTexts as nightOfTheZealotEn } from './en/night_of_the_zealot';
+import { theCircleUndoneTexts as theCircleUndoneEn } from './en/the_circle_undone';
 
 /**
  * The sections a campaign's strings add to. Each campaign keeps its words in a file of its own per
@@ -44,9 +46,10 @@ export const campaignTexts: Record<'en' | 'de', readonly CampaignTexts[]> = {
   en: [
     nightOfTheZealotEn,
     brethrenOfAshEn,
+    theCircleUndoneEn,
     ...(import.meta.env.MODE === 'e2e' ? [interludeTestTexts] : []),
   ],
-  de: [nightOfTheZealotDe, brethrenOfAshDe],
+  de: [nightOfTheZealotDe, brethrenOfAshDe, theCircleUndoneDe],
 };
 
 /** UI strings (not card text) per language; `en` is the fallback. */

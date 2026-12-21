@@ -12,7 +12,7 @@ import {
   type Difficulty,
   type InvestigatorCard,
 } from '@arkham/engine';
-import { CAMPAIGNS as PLAYABLE_CAMPAIGNS } from '@arkham/scenarios';
+import { CAMPAIGNS as PLAYABLE_CAMPAIGNS, SCENARIOS } from '@arkham/scenarios';
 import { checkRun, type RunResult } from './play_run';
 import {
   blankInvestigator,
@@ -31,11 +31,15 @@ import {
 /**
  * The campaigns the tester plays from start to end (`playCampaign`): every playable one
  * (`CAMPAIGNS` of the scenarios package) and its Return to version, as their scenarios are all
- * among the tester's.
+ * among the tester's. A campaign with a scenario played by stand-ins (The Circle Undone) waits for runs that seat them
+ * (#2017).
  */
-const CAMPAIGNS: readonly CampaignDefinition[] = PLAYABLE_CAMPAIGNS.flatMap(
-  ({ definition, returnTo }) =>
-    returnTo === undefined ? [definition] : [definition, returnTo.definition],
+const CAMPAIGNS: readonly CampaignDefinition[] = PLAYABLE_CAMPAIGNS.filter(({ definition }) =>
+  definition.scenarios.every((id) =>
+    SCENARIOS.some((playable) => playable.definition.id === id && !playable.definition.standIns),
+  ),
+).flatMap(({ definition, returnTo }) =>
+  returnTo === undefined ? [definition] : [definition, returnTo.definition],
 );
 
 /**
