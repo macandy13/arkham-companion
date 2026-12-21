@@ -63,6 +63,7 @@ export function ActionButton({
   caption,
   name,
   disabled,
+  opensDialog = false,
   onClick,
 }: {
   icon: ActionIcon;
@@ -71,12 +72,15 @@ export function ActionButton({
   caption: string;
   name: string;
   disabled: boolean;
+  /** Whether a tap opens a dialog of its own (Remind), which a ⋮ More tray keeps open for (`MoreActions`). */
+  opensDialog?: boolean;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
       data-icon={icon}
+      aria-haspopup={opensDialog ? 'dialog' : undefined}
       data-cost={actions === undefined ? undefined : actions === 0 ? 'free' : 'action'}
       data-actions={actions !== undefined && actions > 1 ? actions : undefined}
       aria-label={name}

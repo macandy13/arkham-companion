@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   atLocation,
   beneath,
@@ -350,16 +350,16 @@ describe('EnemyDetails', () => {
     expect(table.board.enemiesEngagedWith(alder)).toEqual([]);
   });
 
-  it('offers the card effects for alder, whom the ghoul is engaged with, and brook, who shares the study', () => {
+  it('offers damage, disengage and defeat first, then the card effects for alder, whom the ghoul is engaged with, and brook, who shares the study', () => {
     renderGhoulDetails(PlayTable.start(ghoulOnAlder));
 
     const offered = within(group('Adjust')).getAllByRole('button');
     expect(offered.map((button) => button.getAttribute('aria-label'))).toEqual([
       'Deal 1 damage',
       'Disengage',
-      'Evaded by alder',
-      'Engages brook',
       'Defeat',
+      'Mark evaded by alder',
+      'Engages brook',
       'Discard ghoul',
       'Move ghoul to…',
       'Put a reminder on ghoul',
@@ -367,11 +367,65 @@ describe('EnemyDetails', () => {
     ]);
   });
 
-  it('"Evaded by alder" closes and leaves the ghoul exhausted and unengaged, without a test', () => {
+  describe('on a phone', () => {
+    beforeEach(() => {
+      // jsdom has no media queries, so the details are told they are on a phone.
+      vi.stubGlobal('matchMedia', () => ({
+        matches: true,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('keeps damage, disengage and defeat in the Adjust group, the rest behind ⋮ More', () => {
+      renderGhoulDetails(PlayTable.start(ghoulOnAlder));
+
+      const offered = within(group('Adjust')).getAllByRole('button');
+      expect(offered.map((button) => button.getAttribute('aria-label'))).toEqual([
+        'Deal 1 damage',
+        'Disengage',
+        'Defeat',
+        'More ways to adjust ghoul',
+      ]);
+    });
+
+    it('opens the evade and engage effects, Move to, Remind and Exhaust on the ⋮ More tray', () => {
+      renderGhoulDetails(PlayTable.start(ghoulOnAlder));
+
+      fireEvent.click(screen.getByRole('button', { name: 'More ways to adjust ghoul' }));
+
+      const tray = screen.getByRole('complementary', { name: 'More ways to adjust ghoul' });
+      expect(
+        within(tray)
+          .getAllByRole('button')
+          .map((button) => button.getAttribute('aria-label')),
+      ).toEqual([
+        'Mark evaded by alder',
+        'Engages brook',
+        'Discard ghoul',
+        'Move ghoul to…',
+        'Put a reminder on ghoul',
+        'Exhaust',
+      ]);
+    });
+
+    it('turns the page to the Remind form from the ⋮ More tray, which it puts away meanwhile', () => {
+      renderGhoulDetails(PlayTable.start(ghoulOnAlder));
+
+      fireEvent.click(screen.getByRole('button', { name: 'More ways to adjust ghoul' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on ghoul' }));
+
+      expect(screen.getByRole('radio', { name: 'Your own words' })).toBeDefined();
+      expect(screen.queryByRole('complementary', { name: 'More ways to adjust ghoul' })).toBeNull();
+    });
+  });
+
+  it('"Mark evaded by alder" closes and leaves the ghoul exhausted and unengaged, without a test', () => {
     const table = PlayTable.start(ghoulOnAlder);
     const onClose = renderGhoulDetails(table);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Evaded by alder' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mark evaded by alder' }));
 
     expect(onClose).toHaveBeenCalled();
     expect(table.board.enemies).toMatchObject([{ name: 'ghoul', exhausted: true }]);
@@ -439,7 +493,7 @@ describe('EnemyDetails', () => {
         </PlayingOn>,
       );
 
-      expect(screen.queryByRole('button', { name: 'Evaded by alder' }) !== null).toBe(evades);
+      expect(screen.queryByRole('button', { name: 'Mark evaded by alder' }) !== null).toBe(evades);
       expect(screen.queryByRole('button', { name: 'Engages alder' }) !== null).toBe(engages);
     },
   );
@@ -456,7 +510,7 @@ describe('EnemyDetails', () => {
     );
     const onClose = renderGhoulDetails(table);
 
-    fireEvent.click(within(group('Adjust')).getByRole('button', { name: 'Ways to swap places' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ways to swap places' }));
     const ways = screen.getByRole('list', { name: 'Ways to swap places' });
     expect(
       within(ways)

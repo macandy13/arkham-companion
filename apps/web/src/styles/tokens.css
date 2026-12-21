@@ -40,6 +40,8 @@
   --color-menu-danger: #e0645a;
   --menu-shadow: 0 var(--space-2) var(--space-4) rgb(0 0 0 / 45%);
   --menu-min-width: 15rem;
+  /* The tray of an action row's rarer pills (MoreActions): about four pills to a line. */
+  --more-actions-tray-width: 20rem;
   /* An action's ways (SplitAction's bubble) scroll past this, so the bubble fits on a phone. */
   --split-menu-max-height: min(16rem, 45dvh);
   /* Behind an open dialog. */

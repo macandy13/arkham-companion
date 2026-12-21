@@ -2,8 +2,11 @@ import { useEffect, useRef, type KeyboardEvent } from 'react';
 
 /** Where else a popup's dismissal looks, beside the element that takes `ref`. */
 export interface DismissOptions {
-  /** An element a press on counts as inside too: the control a bubble points at. */
-  readonly besides?: Element;
+  /**
+   * Elements a press on counts as inside too: the control a bubble points at, and a bubble opened
+   * from inside this one (`PaperBubble`), so working the inner one leaves the outer open.
+   */
+  readonly besides?: Element | readonly (Element | null)[];
   /**
    * Escape closes the popup wherever the focus is, caught before the dialog around it sees it:
    * for a popup that never takes the focus (`PaperBubble`). Otherwise only an Escape inside the
@@ -34,7 +37,9 @@ export function useDismiss<T extends HTMLElement>(
     if (!open) return;
     const away = (event: PointerEvent) => {
       const target = event.target as Node;
-      if (!ref.current?.contains(target) && !besides?.contains(target)) closeRef.current();
+      const others = besides === undefined ? [] : Array.isArray(besides) ? besides : [besides];
+      if (ref.current?.contains(target) || others.some((other) => other?.contains(target))) return;
+      closeRef.current();
     };
     const escape = (event: globalThis.KeyboardEvent) => {
       if (event.key !== 'Escape') return;
