@@ -75,6 +75,8 @@ A killed, insane or devoured member (`InvestigatorFate`; devoured is the 2026 Co
 
 Between scenarios a player may leave and another join (Rules Reference, "Joining or Leaving a Campaign"). `LeaveCampaign` moves a team member to `formerInvestigators` with their trauma, XP and story cards (the last one may not leave). `JoinCampaign` seats an investigator last: one the campaign hasn't had starts fresh, and a former one who left alive returns with their entry; a full team, a current member and an eliminated former one are refused.
 
+Some scenarios are played by stand-ins instead of the team (`ScenarioDefinition.standIns`, The Circle Undone's prologue: "each player must choose one of the following neutral investigators"). Each player picks a different one, so `compileSetup` seats as many stand-ins as the team has members, without the team's trauma, and refuses team members, other investigators and a stand-in seated twice. The resolution leaves the team untouched: `proposeResolution` drops every change for an investigator who is not on the team (XP, trauma, fate, story cards), so only the log's records and chaos bag changes stay.
+
 ## Interludes
 
 An interlude is story read between two scenarios that writes to the log (MC1.6e). `CampaignDefinition.interludes` lists them ([`interlude.ts`](../../packages/engine/src/campaign/interlude.ts)), each after the scenario it follows (`afterScenario`); `campaign.findDueInterlude` names the one due before the next scenario: after the last played scenario, not yet in `CampaignLog.playedInterludes`, and the campaign not over.

@@ -46,6 +46,10 @@ export type Rejection =
   | { code: 'storyConditionMismatch'; key: string; condition: StoryCondition['kind'] }
   /** A campaign setup leaves a member of the log's team without a seat. */
   | { code: 'campaignMemberNotSeated'; investigatorCode: InvestigatorCode }
+  /** A setup of a scenario played by stand-ins (`ScenarioDefinition.standIns`) seats another investigator, or one of them twice. */
+  | { code: 'notAStandIn'; investigatorCode: InvestigatorCode }
+  /** A campaign setup of a scenario played by stand-ins seats `seats` of them for a team of `team` players. */
+  | { code: 'standInsForTeam'; seats: number; team: number }
   | { code: 'unknownMap'; mapId: MapId }
   /** `AddMap` names a map that is already on the board. */
   | { code: 'duplicateMap'; mapId: MapId }
@@ -393,6 +397,10 @@ function describe(r: Rejection): string {
       return `a condition asks story record ${r.key} as a ${r.condition}, but the log holds another kind`;
     case 'campaignMemberNotSeated':
       return `investigator ${r.investigatorCode} of the campaign's team has no seat`;
+    case 'notAStandIn':
+      return `investigator ${r.investigatorCode} is not one of the scenario's stand-ins, or is seated twice`;
+    case 'standInsForTeam':
+      return `${r.seats} stand-ins seated for a team of ${r.team}`;
     case 'unknownMap':
       return `unknown map ${r.mapId}`;
     case 'duplicateMap':

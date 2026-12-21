@@ -8,6 +8,7 @@ import type { CampaignCommand } from './campaign_commands';
 import {
   changeTrauma,
   findCurrentScenarioId,
+  findInvestigator,
   findTraumaFate,
   type CampaignLog,
   type ScenarioOutcome,
@@ -73,12 +74,34 @@ export function proposeResolution(
   const proposal = proposeSteps(gameReader(ctx, game), steps);
   // A resolution's steps have no `decide`, so they never ask a question.
   const changes = proposal.kind === 'changes' ? proposal.changes : [];
-  return withoutChangesForEliminated(game.campaign, [
-    ...storyRecordedInGame(game),
-    ...changes,
-    ...(game.campaign ? chaosBagCommands(game.campaign.chaosBag, game.chaosBagChanges) : []),
-    ...game.investigators.flatMap(defeatConsequences),
-  ]);
+  return withoutChangesForEliminated(
+    game.campaign,
+    withoutChangesForStandIns(game.campaign, [
+      ...storyRecordedInGame(game),
+      ...changes,
+      ...(game.campaign ? chaosBagCommands(game.campaign.chaosBag, game.chaosBagChanges) : []),
+      ...game.investigators.flatMap(defeatConsequences),
+    ]),
+  );
+}
+
+/**
+ * `changes` without those for an investigator who is not on the campaign's team: a stand-in
+ * (`ScenarioDefinition.standIns`) plays one scenario for a player and leaves the campaign with
+ * no XP, trauma, fate or story card, so only the log's records and the chaos bag stay. A
+ * standalone game has no team, so every change stays.
+ */
+function withoutChangesForStandIns(
+  log: CampaignLog | undefined,
+  changes: readonly ProposedChange[],
+): ProposedChange[] {
+  if (!log) return [...changes];
+  const onTeam = (code: InvestigatorCode) => findInvestigator(log, code) !== undefined;
+  return changes.filter((change) => {
+    if (change.kind === 'choice')
+      return change.options.every((option) => !('code' in option) || onTeam(option.code));
+    return change.kind !== 'command' || !('code' in change.command) || onTeam(change.command.code);
+  });
 }
 
 /**

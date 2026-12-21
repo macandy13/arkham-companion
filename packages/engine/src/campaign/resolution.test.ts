@@ -475,6 +475,39 @@ describe('proposeResolution', () => {
     ]);
   });
 
+  it('changes nothing on stand-ins but writes the records, when alice and bob play for carol', () => {
+    const resolutions: ScenarioResolutions = {
+      byId: {
+        [r1]: [
+          { kind: 'record', key: 'evidenceLeftBehind', value: { kind: 'count', value: 3 } },
+          { kind: 'awardXp', to: 'each', amount: 2 },
+          { kind: 'addTrauma', to: 'lead', trauma: 'mental', amount: 1 },
+        ],
+      },
+      none: [],
+    };
+    // Carol is the team; alice and bob only play this scenario for her player.
+    const log = makeCampaignLog({ investigators: [campaignMember('carol', 'Carol', 7, 7)] });
+    const { context, state } = table.withCampaign(log).start();
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(context, state, takeDamage(8, bob), endWith(r1)),
+      resolutions,
+    );
+
+    expect(proposal).toEqual([
+      {
+        kind: 'command',
+        command: {
+          type: 'RecordStory',
+          key: 'evidenceLeftBehind',
+          value: { kind: 'count', value: 3 },
+        },
+      },
+    ]);
+  });
+
   it('proposes ending the campaign as the resolution says', () => {
     const resolutions: ScenarioResolutions = {
       byId: {},
