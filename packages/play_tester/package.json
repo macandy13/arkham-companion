@@ -10,13 +10,13 @@
     "playtest": "tsx src/cli.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.17.0",
+    "@anthropic-ai/sdk": "^1.22.0",
     "@arkham/engine": "workspace:*",
     "@arkham/scenarios": "workspace:*",
     "@arkham/util": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "tsx": "^4.23.15"
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16"
   }
 }

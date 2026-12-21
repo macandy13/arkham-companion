@@ -7,7 +7,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "eslint": "^10.16.0"
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0"
   }
 }
