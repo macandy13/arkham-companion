@@ -2,6 +2,21 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.75](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.74...arkham-companion-v0.1.75) (2026-12-21)
+
+
+### Features
+
+* **engine:** play a scenario with stand-in investigators (MC8.4) ([#2015](https://github.com/macandy13/arkham-companion/issues/2015)) ([f6205c6](https://github.com/macandy13/arkham-companion/commit/f6205c644ec1578b1ae67ac22bcf034a1b1deb57))
+* **scenarios:** import The Circle Undone's prologue (MC8.5) ([#2016](https://github.com/macandy13/arkham-companion/issues/2016)) ([0c84b0b](https://github.com/macandy13/arkham-companion/commit/0c84b0baf5abf3b03bc604426d38439b70ccab45))
+* **web:** enemy Adjust leads with Damage, Disengage and Defeat, the rest behind ⋮ More on a phone (MI.10) ([419531c](https://github.com/macandy13/arkham-companion/commit/419531cd69d309d7be924b015f8d06a26c039194))
+
+
+### Documentation
+
+* mark MC2 Core Set (2026) done ([#1996](https://github.com/macandy13/arkham-companion/issues/1996)) ([56d9d02](https://github.com/macandy13/arkham-companion/commit/56d9d021451cd816005e861c6c97ca4d6d763f3a))
+* mark the UI consistency milestone MI done ([#1995](https://github.com/macandy13/arkham-companion/issues/1995)) ([4544a42](https://github.com/macandy13/arkham-companion/commit/4544a4259102c534d09993486b054596d7b81ba3))
+
 ## [0.1.74](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.73...arkham-companion-v0.1.74) (2026-12-21)
 
 
