@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { assertNever } from '@arkham/util';
+import { assertNever, unique } from '@arkham/util';
 import {
   resolveAmount,
   scenario,
@@ -120,7 +120,7 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
       return [
         t('nextScenario.steps.spawnAtRandom', {
           count: resolveAmount(step.count, log.investigators.length),
-          cards: cardNames([...new Set(step.codes)]),
+          cards: cardNames(unique(step.codes)),
           locations: cardNames(step.at),
         }),
       ];

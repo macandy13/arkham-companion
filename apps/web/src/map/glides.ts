@@ -125,7 +125,7 @@ export function useGlides(
     const drop = dropped.current;
     dropped.current = undefined;
     const svg = drawing.current;
-    if (!last || !svg || prefersReducedMotion()) return;
+    if (!last || !svg || prefersReducedMotion() || !canAnimate(svg)) return;
     const moved = glides(last.places, places, drop);
     // Reading the stylesheet forces the browser to work out the styles, so only for a glide (M6.5d).
     if (moved.length === 0) return;
@@ -150,6 +150,14 @@ function prefersReducedMotion(): boolean {
     typeof window.matchMedia !== 'function' ||
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
+}
+
+/**
+ * Whether the browser runs Web Animations; a glide is only motion, so one without them (jsdom in
+ * unit tests, which has `matchMedia` since 31.2 but no `animate`) shows the piece in its place.
+ */
+function canAnimate(element: Element): boolean {
+  return typeof element.animate === 'function';
 }
 
 /** A CSS time ("0.4s", "400ms") in seconds; none when it does not read as one. */

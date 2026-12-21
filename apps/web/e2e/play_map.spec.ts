@@ -13,7 +13,8 @@ import { takeTheWounds } from './fixtures/wounds';
 
 // Journey: read the map – the one location a new game starts with, then a game further on whose
 // map has several locations and the connections between them, zoomed in, panned and fitted again.
-test('read the map', async ({ page }) => {
+test('read the map', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   await test.step('Start a quick game', async () => {
     await page.goto('/#/new');
     await startQuickGame(page);
@@ -75,7 +76,8 @@ test('read the map', async ({ page }) => {
 
 // Journey: move by dragging the pawn of the investigator whose turn it is, to a connected
 // location and then to one that is not, which the game refuses.
-test('move on the map', async ({ page }) => {
+test('move on the map', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   const house = page.getByRole('figure', { name: 'House' });
   const room = (name: string) => house.getByRole('group', { name });
 
@@ -101,7 +103,8 @@ test('move on the map', async ({ page }) => {
 // Journey: move an enemy by dragging it as a card instruction says: to a location with no
 // connection, then to the investigator's, where it engages them, and away again, which
 // disengages it.
-test('move an enemy on the map', async ({ page }) => {
+test('move an enemy on the map', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   const house = page.getByRole('figure', { name: 'House' });
   const room = (name: string) => house.getByRole('group', { name });
   const priest = (name: string) => room(name).getByRole('img', { name: /^Ghoul Priest/ });
@@ -187,7 +190,8 @@ test('fight an enemy from the map', async ({ page }) => {
 // action, which reveals it, and takes a clue there as a card grants it; the next clue they take
 // is dragged off the Attic's clue count onto their card, and one goes back from the card onto
 // the Attic, as a card tells them to place one there.
-test('move and take a clue from the location details', async ({ page }) => {
+test('move and take a clue from the location details', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   const house = page.getByRole('figure', { name: 'House' });
   const room = (name: string) => house.getByRole('group', { name });
   const details = (name: string) => page.getByRole('dialog', { name });
@@ -241,7 +245,8 @@ test('move and take a clue from the location details', async ({ page }) => {
 
 // Journey: doom a card effect places on a location, moves on, and takes off again, dragged
 // between the token pool in the header and the map.
-test('move doom between the token pool and the map', async ({ page }) => {
+test('move doom between the token pool and the map', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   const house = page.getByRole('figure', { name: 'House' });
   const room = (name: string) => house.getByRole('group', { name });
   const pool = page.getByRole('region', { name: 'Token pool' });
@@ -276,7 +281,8 @@ test('move doom between the token pool and the map', async ({ page }) => {
 
 // Journey: doom a cultist gains, dragged from the token pool onto an enemy on the map, then moved
 // off it onto its location.
-test('move doom onto and off an enemy', async ({ page }) => {
+test('move doom onto and off an enemy', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   const house = page.getByRole('figure', { name: 'House' });
   const room = (name: string) => house.getByRole('group', { name });
   const priest = room('Cellar').getByRole('img', { name: /^Ghoul Priest/ });
@@ -311,7 +317,13 @@ test('move doom onto and off an enemy', async ({ page }) => {
 // Journey: keep the map in step with the table: reveal a location a card turned over from its
 // details, put doom on it in the token bubble a double tap on its tile opens, and place a clue a
 // card adds to the Hallway the same way, then a horror, which a location holds only by card text.
-test('correct a location from its details and its bubble', async ({ page }) => {
+test('correct a location from its details and its bubble', async ({ page, pictureOf }) => {
+  // The bubble opens above the Hallway, out over the header.
+  pictureOf(
+    page
+      .getByRole('region', { name: 'Map' })
+      .or(page.getByRole('complementary', { name: 'Hallway' })),
+  );
   const house = page.getByRole('figure', { name: 'House' });
   const room = (name: string) => house.getByRole('group', { name });
   const details = (name: string) => page.getByRole('dialog', { name });
@@ -353,7 +365,8 @@ test('correct a location from its details and its bubble', async ({ page }) => {
 });
 
 // Journey: a card swaps an investigator and an enemy (Ethereal Slip), from the enemy's details.
-test('swap Roland Banks with a Ghoul Minion as a card says', async ({ page }) => {
+test('swap Roland Banks with a Ghoul Minion as a card says', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   const house = page.getByRole('figure', { name: 'House' });
   const room = (name: string) => house.getByRole('group', { name, exact: true });
   const minion = (where: string) => room(where).getByRole('img', { name: /^Ghoul Minion/ });
@@ -383,7 +396,8 @@ test('swap Roland Banks with a Ghoul Minion as a card says', async ({ page }) =>
 
 // Journey: a card puts a set-aside location into play where the players choose – open the
 // set-aside cards on the scenario card, tap Put into play on the Attic, then tap a free place.
-test('put the set-aside Attic into play below the Study', async ({ page }) => {
+test('put the set-aside Attic into play below the Study', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   await test.step('Resume a game with the Study alone on the map and open the set-aside cards', async () => {
     await resumeImportedGame(page, 'Study clues taken', studyCluesTakenExport('Study clues taken'));
     await page
@@ -410,7 +424,8 @@ test('put the set-aside Attic into play below the Study', async ({ page }) => {
 
 // Journey: a card removes a location from play – open the Hallway's details, tap Remove and send
 // Roland Banks, who stands there, to the Attic as the Hallway leaves the map.
-test('remove the Hallway, moving Roland Banks to the Attic', async ({ page }) => {
+test('remove the Hallway, moving Roland Banks to the Attic', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   const house = page.getByRole('figure', { name: 'House' });
   const room = (name: string) => house.getByRole('group', { name });
   const details = page.getByRole('dialog', { name: 'Hallway' });
@@ -470,7 +485,8 @@ test('remind of the smoke-filled Hallway and remove the reminder', async ({ page
 
 // Journey: the reminder a card leaves on the Hallway stays in view on the map – remind of
 // "Smoke-filled" from its details, close them, and read it on a slip on the Hallway's tile.
-test('see the smoke-filled Hallway on the map', async ({ page }) => {
+test('see the smoke-filled Hallway on the map', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   const hallway = page
     .getByRole('figure', { name: 'House' })
     .getByRole('group', { name: 'Hallway' });
@@ -494,7 +510,8 @@ test('see the smoke-filled Hallway on the map', async ({ page }) => {
 
 // Journey: a card gives the Ghoul Priest Retaliate until the end of the round; the players remind
 // of it from the enemy's details, close them, and see the bookmark on its token on the map.
-test('see a reminder on the Ghoul Priest’s token on the map', async ({ page }) => {
+test('see a reminder on the Ghoul Priest’s token on the map', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   const priest = page
     .getByRole('figure', { name: 'House' })
     .getByRole('group', { name: 'Cellar' })

@@ -2,6 +2,28 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.73](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.72...arkham-companion-v0.1.73) (2026-12-21)
+
+
+### Refactoring
+
+* use @arkham/util unique and sum instead of inline copies ([#1991](https://github.com/macandy13/arkham-companion/issues/1991)) ([6f16047](https://github.com/macandy13/arkham-companion/commit/6f1604702f2284c7eaf5f3acf9ac35f197ab79f9))
+
+## [0.1.72](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.71...arkham-companion-v0.1.72) (2026-12-20)
+
+
+### Features
+
+* **web:** Remind turns the card dialog's page (MI.6c1) ([#1961](https://github.com/macandy13/arkham-companion/issues/1961)) ([33e2d0c](https://github.com/macandy13/arkham-companion/commit/33e2d0cb33edce0165baff2f0a3012fa76f45028))
+* **web:** show the investigator card's effects as an action row group (MI.11b) ([#1841](https://github.com/macandy13/arkham-companion/issues/1841)) ([e301345](https://github.com/macandy13/arkham-companion/commit/e30134543e9e2b7c899a22561ea746d69c545462))
+* **web:** the replacement pick turns the setup preview's page (MI.6c2) ([#1963](https://github.com/macandy13/arkham-companion/issues/1963)) ([c38c5bb](https://github.com/macandy13/arkham-companion/commit/c38c5bbcb86cc20c23830417fb01a200553431a3))
+
+
+### Bug fixes
+
+* **web:** centre each skill's value and icon on its plate (MI.19) ([#1969](https://github.com/macandy13/arkham-companion/issues/1969)) ([3129fb9](https://github.com/macandy13/arkham-companion/commit/3129fb99227a23edcb238941d28ffb79427542bb))
+* **web:** skip map glides where the browser has no Web Animations ([#1989](https://github.com/macandy13/arkham-companion/issues/1989)) ([0d65ab0](https://github.com/macandy13/arkham-companion/commit/0d65ab0d2a329810ca4b13285642ad41490cea58))
+
 ## [0.1.71](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.70...arkham-companion-v0.1.71) (2026-12-19)
 
 

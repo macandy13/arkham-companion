@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { sum } from '@arkham/util';
 import type {
   BoardView,
   CardFaceView,
@@ -19,7 +20,7 @@ import type { ClueSpend } from '../state/gameActions';
  */
 export function offersClueSplit(payers: readonly CluePayerView[], required: number): boolean {
   const holders = payers.filter(({ clues }) => clues > 0);
-  const held = holders.reduce((sum, { clues }) => sum + clues, 0);
+  const held = sum(holders.map(({ clues }) => clues));
   return holders.length > 1 && held > required;
 }
 
@@ -75,7 +76,7 @@ function CluePaymentDialog({
     () => new Map(payers.map(({ id, pays }) => [id, pays])),
   );
   const paysOf = (id: InvestigatorId) => pays.get(id) ?? 0;
-  const total = payers.reduce((sum, { id }) => sum + paysOf(id), 0);
+  const total = sum(payers.map(({ id }) => paysOf(id)));
 
   return (
     <CardDialog

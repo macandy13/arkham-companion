@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures/test';
+import { headerSlots } from './fixtures/game_regions';
 import { dragTo } from './fixtures/drag';
 import {
   naomiInPlayExport,
@@ -10,7 +11,8 @@ import {
 // Journey: The Barrier asks for its clues only as the round ends, from the investigators in the
 // Hallway – in a game whose setup put two Ghoul Priests aside, so the act's reverse side cannot
 // tell which one spawns and asks the players to do it by hand.
-test('advance the act at the end of the round', async ({ page }) => {
+test('advance the act at the end of the round', async ({ page, pictureOf }) => {
+  pictureOf(headerSlots(page));
   const act = page.getByRole('region', { name: 'Act' });
 
   await test.step('Import a game at act 2 with two Ghoul Priests set aside', async () => {
@@ -45,7 +47,8 @@ test('advance the act at the end of the round', async ({ page }) => {
 });
 
 // Journey: advance act 1 by dragging one of Roland Banks' clues onto it, as its button would.
-test('advance the act by dragging a clue onto it', async ({ page }) => {
+test('advance the act by dragging a clue onto it', async ({ page, pictureOf }) => {
+  pictureOf(headerSlots(page));
   const act = page.getByRole('region', { name: 'Act' });
 
   await test.step("Import a game on Roland Banks' first turn, holding the 2 clues Trapped needs", async () => {
@@ -102,7 +105,8 @@ test('advance the act by hand and end the scenario with a resolution', async ({ 
 
 // Journey: a card names the act that comes next, and another sends the act deck back. The players
 // advance Trapped straight to act 3 from its Advance pill's menu, then reset the deck to Trapped.
-test('advance the act to a chosen act, then reset the act deck', async ({ page }) => {
+test('advance the act to a chosen act, then reset the act deck', async ({ page, pictureOf }) => {
+  pictureOf(headerSlots(page));
   const act = page.getByRole('region', { name: 'Act' });
 
   await test.step('Import a game on act 1, Trapped', async () => {

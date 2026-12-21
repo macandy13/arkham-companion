@@ -12,7 +12,8 @@ import { startQuickGame } from './fixtures/wizard';
 
 // Journey: take an investigator's turn from their panel – start it, see their actions, investigate, and end it,
 // as the players do on the table.
-test('take a turn from the investigator panel', async ({ page }) => {
+test('take a turn from the investigator panel', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Investigators' }));
   const bar = page.getByRole('region', { name: 'Investigators' });
 
   await test.step('Start a quick game in the investigation phase', async () => {
@@ -44,7 +45,8 @@ test('take a turn from the investigator panel', async ({ page }) => {
 
 // Journey: the play action pays the card's cost: tap the resources it costs on the play sheet, and
 // the card is played with them spent, one action gone.
-test('play a card and pay its cost', async ({ page }) => {
+test('play a card and pay its cost', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Investigators' }));
   const roland = page.getByRole('region', { name: 'Roland Banks' });
   const resources = roland.locator('[data-stat="resources"] data');
 
@@ -70,7 +72,8 @@ test('play a card and pay its cost', async ({ page }) => {
 
 // Journey: change a counter on the investigator's card in place: a double tap on Roland Banks'
 // resources opens their − / + bubble, a step gains one, and a press beside it closes it.
-test('gain a resource from the counter bubble', async ({ page }) => {
+test('gain a resource from the counter bubble', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Investigators' }));
   const roland = page.getByRole('region', { name: 'Roland Banks' });
   const resources = roland.locator('[data-stat="resources"] data');
 
@@ -110,7 +113,8 @@ test('resign at the Parlor', async ({ page }) => {
 
 // Journey: the resource action under an engaged enemy: the Ghoul Priest attacks first, as every
 // action but fight and evade provokes it, and only then does Roland Banks gain the resource.
-test('take a resource while the Ghoul Priest is engaged', async ({ page }) => {
+test('take a resource while the Ghoul Priest is engaged', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Investigators' }));
   const roland = page.getByRole('region', { name: 'Roland Banks' });
   const resources = roland.locator('[data-stat="resources"] data');
 
@@ -189,7 +193,8 @@ test('take damage, horror and resources from the token pool and heal it back', a
 // Journey: an investigator draws a weakness enemy from their deck: the players pick it on the
 // page the whole card turns to with "Draw a weakness", the card closes, and it spawns engaged with
 // them, in their threat area.
-test('draw a weakness enemy from the deck', async ({ page }) => {
+test('draw a weakness enemy from the deck', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Investigators' }));
   const seeker = page.getByRole('region', { name: 'Fake Seeker' });
 
   await test.step('Start a quick game', async () => {
@@ -254,7 +259,8 @@ test('do a drawn weakness treachery by hand', async ({ page }) => {
 // Journey: a card effect moves Roland Banks (Astral Travel, Shortcut) – from his whole card the players
 // pick the destination on the map, to a connected room and then to one that isn't, with no action
 // spent.
-test('move an investigator by a card effect to any location', async ({ page }) => {
+test('move an investigator by a card effect to any location', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
   const roland = page.getByRole('region', { name: 'Roland Banks' });
   const house = page.getByRole('figure', { name: 'House' });
 

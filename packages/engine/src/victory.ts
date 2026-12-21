@@ -1,3 +1,5 @@
+import { sum } from '@arkham/util';
+
 import { locationsInPlay } from './board';
 import type { EngineContext } from './cards';
 import { cardsInZone, requireCard } from './lookup';
@@ -16,10 +18,7 @@ export function victoryPoints(ctx: EngineContext, state: GameState): number {
   const clearedLocations = locationsInPlay(ctx, state).filter(
     (card) => card.faceUp && (card.tokens.clue ?? 0) === 0,
   );
-  return [...inDisplay, ...clearedLocations].reduce(
-    (total, card) => total + printedVictory(ctx, card),
-    0,
-  );
+  return sum([...inDisplay, ...clearedLocations].map((card) => printedVictory(ctx, card)));
 }
 
 function printedVictory(ctx: EngineContext, card: CardInstance): number {
