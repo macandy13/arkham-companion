@@ -371,12 +371,15 @@ describe('proposeResolution', () => {
     ]);
   });
 
-  it('kills only the investigators who were defeated, not bob who plays on to the end', () => {
+  it.each<{ bob: string; commands: Command[] }>([
+    { bob: 'plays on to the end', commands: [endWith(r1)] },
+    { bob: 'resigns', commands: [resign(bob)] },
+  ])('kills only alice, who was defeated, when bob $bob', ({ commands }) => {
     const resolutions: ScenarioResolutions = {
       byId: { [r1]: [{ kind: 'markKilled', to: 'defeated' }] },
-      none: [],
+      none: [{ kind: 'markKilled', to: 'defeated' }],
     };
-    const { context, state } = table.start();
+    const { context, state } = table.withTurnOf(bob).start();
 
     const proposal = campaign.proposeResolution(
       context,
@@ -384,7 +387,7 @@ describe('proposeResolution', () => {
         context,
         state,
         { type: 'DefeatInvestigator', investigatorId: alice },
-        endWith(r1),
+        ...commands,
       ),
       resolutions,
     );
