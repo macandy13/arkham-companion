@@ -336,7 +336,7 @@ export interface ChaosBagChange {
 /**
  * What a chaos token is sealed on: an investigator, standing for the player cards they control
  * (player cards are not modelled) or for themselves (Children of Blood's blood tokens), or a
- * scenario card in play (Blood Money's Chosen of Zburamoarte), which releases it as it leaves
+ * card in play the engine tracks, such as a story asset or an enemy, which releases it as it leaves
  * play.
  */
 export type SealHolder =

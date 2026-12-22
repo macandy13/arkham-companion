@@ -166,7 +166,7 @@ describe('SealChaosToken and ReleaseChaosToken', () => {
 
 describe('chaos tokens sealed on a card in play', () => {
   const chosen = instanceId('chosen');
-  /** The `chosen` enemy at the study with Alice, ready to hold a sealed token. */
+  /** The `chosen` enemy at the study with Alice, ready to hold a sealed token; the bag holds a skull, a -1 and an auto-fail. */
   const withChosen = table.withCard(chosen, blankEnemy('chosen'), atLocation(study));
 
   it.each<[string, Command[], readonly ChaosToken[], readonly SealedToken[]]>([
@@ -203,6 +203,15 @@ describe('chaos tokens sealed on a card in play', () => {
       ],
       ['autoFail', '-1'],
       [{ token: 'skull', investigatorId: alice }],
+    ],
+    [
+      'releases the token once the chosen enemy is moved into the encounter deck',
+      [
+        { type: 'SealChaosToken', token: '-1', cardId: chosen },
+        { type: 'MoveCard', cardId: chosen, to: encounterDeck },
+      ],
+      ['skull', 'autoFail', '-1'],
+      [],
     ],
   ])('%s', (_, commands, bag, sealed) => {
     const { context, state } = withChosen.start();
