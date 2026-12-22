@@ -15,6 +15,7 @@ import type {
   Phase,
   PlayerCardCommand,
   Reliance,
+  SealHolder,
   SkillTestResolved,
   TokenKind,
   Zone,
@@ -316,7 +317,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     case 'ChaosTokenSealed':
       return t('log.chaosBag.sealed', {
         token: t(`chaosToken.${event.token}`),
-        investigator: names.investigator(event.investigatorId),
+        holder: holderName(names, event),
       });
     case 'PlayerCardAttached':
       return t('log.playerCardAttached', {
@@ -326,7 +327,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     case 'ChaosTokenReleased':
       return t('log.chaosBag.released', {
         token: t(`chaosToken.${event.token}`),
-        investigator: names.investigator(event.investigatorId),
+        holder: holderName(names, event),
       });
     case 'InvestigatorMoved':
       return t(event.from === undefined ? 'log.placedAt' : 'log.moved', {
@@ -602,4 +603,9 @@ function storyLine(t: TFunction, key: string, value: StoryValue): string {
     default:
       return assertNever(value);
   }
+}
+
+/** The name of what a sealed token sits on: its investigator, or the card in play holding it. */
+function holderName(names: Names, holder: SealHolder): string {
+  return 'cardId' in holder ? names.card(holder.cardId) : names.investigator(holder.investigatorId);
 }

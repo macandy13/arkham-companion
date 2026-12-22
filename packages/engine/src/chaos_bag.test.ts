@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
+  blankEnemy,
   blankLocation,
   decisionId,
+  encounterDeck,
   execute,
   poolTokensLeft,
   skillTestDecision,
@@ -18,7 +21,7 @@ import {
   type TokenCount,
   tokenCounts,
 } from './index';
-import { stateAfter } from '../test/utils';
+import { rejectionFrom, stateAfter } from '../test/utils';
 
 const study = instanceId('study');
 const alice = investigatorId('alice');
@@ -158,6 +161,64 @@ describe('SealChaosToken and ReleaseChaosToken', () => {
       ['autoFail', 'skull'],
       [{ token: '-1', investigatorId: bob }],
     ]);
+  });
+});
+
+describe('chaos tokens sealed on a card in play', () => {
+  const chosen = instanceId('chosen');
+  /** The `chosen` enemy at the study with Alice, ready to hold a sealed token. */
+  const withChosen = table.withCard(chosen, blankEnemy('chosen'), atLocation(study));
+
+  it.each<[string, Command[], readonly ChaosToken[], readonly SealedToken[]]>([
+    [
+      'seals one copy of a token out of the bag on the chosen enemy',
+      [{ type: 'SealChaosToken', token: 'skull', cardId: chosen }],
+      ['-1', 'autoFail'],
+      [{ token: 'skull', cardId: chosen }],
+    ],
+    [
+      'releases the token sealed on the chosen enemy back into the bag',
+      [
+        { type: 'SealChaosToken', token: 'skull', cardId: chosen },
+        { type: 'ReleaseChaosToken', token: 'skull', cardId: chosen },
+      ],
+      ['-1', 'autoFail', 'skull'],
+      [],
+    ],
+    [
+      'keeps a token sealed on Alice when the chosen enemy releases its own',
+      [
+        { type: 'SealChaosToken', token: 'skull', investigatorId: alice },
+        { type: 'ReleaseChaosToken', token: 'skull', cardId: chosen },
+      ],
+      ['-1', 'autoFail'],
+      [{ token: 'skull', investigatorId: alice }],
+    ],
+    [
+      'releases the token once the chosen enemy is defeated and leaves play',
+      [
+        { type: 'SealChaosToken', token: '-1', cardId: chosen },
+        { type: 'SealChaosToken', token: 'skull', investigatorId: alice },
+        { type: 'DefeatEnemy', enemyId: chosen },
+      ],
+      ['autoFail', '-1'],
+      [{ token: 'skull', investigatorId: alice }],
+    ],
+  ])('%s', (_, commands, bag, sealed) => {
+    const { context, state } = withChosen.start();
+
+    const after = stateAfter(context, state, ...commands);
+
+    expect([after.chaosBag, after.sealedTokens]).toEqual([bag, sealed]);
+  });
+
+  it('rejects sealing a token on the buried enemy, still in the encounter deck', () => {
+    const buried = instanceId('buried');
+    const { context, state } = table.withCard(buried, blankEnemy('buried'), encounterDeck).start();
+
+    expect(
+      rejectionFrom(context, state, { type: 'SealChaosToken', token: 'skull', cardId: buried }),
+    ).toEqual({ code: 'cardNotInPlay', cardId: buried });
   });
 });
 

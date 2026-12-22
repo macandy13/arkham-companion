@@ -38,7 +38,13 @@ import type {
 import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId, ReminderId } from './ids';
 import type { GridCell } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
-import type { ChaosToken, SkillName, TokenKind } from './state';
+import {
+  sealHolderOf,
+  type ChaosToken,
+  type SealedToken,
+  type SkillName,
+  type TokenKind,
+} from './state';
 import { encounterDeck, type ScenarioDeck, type Zone } from './zone';
 
 /*
@@ -157,9 +163,9 @@ export function sealChaosToken(token: ChaosToken, on: InvestigatorId): SealChaos
   return { type: 'SealChaosToken', token, investigatorId: on };
 }
 
-/** The token sealed on the investigator goes back into the chaos bag (`ReleaseChaosToken`). */
-export function releaseChaosToken(token: ChaosToken, from: InvestigatorId): ReleaseChaosToken {
-  return { type: 'ReleaseChaosToken', token, investigatorId: from };
+/** The `sealed` token goes back into the chaos bag from its holder (`ReleaseChaosToken`). */
+export function releaseChaosToken(sealed: SealedToken): ReleaseChaosToken {
+  return { type: 'ReleaseChaosToken', token: sealed.token, ...sealHolderOf(sealed) };
 }
 
 /** A player card attached to the card `host` in play, such as a Barricade (`AttachPlayerCard`). */
