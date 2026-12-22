@@ -12,11 +12,11 @@ import {
   newGame,
   placeLocation,
   scenarioDeck,
-  scenarioDeckName,
+  explore,
+  explorationDeck,
   setAside,
   trait,
   zoneKey,
-  type Command,
   type GameState,
   type Zone,
 } from './index';
@@ -24,7 +24,7 @@ import { rejectionFrom, stateAfter } from '../test/utils';
 
 const camp = instanceId('expedition_camp');
 const alice = investigatorId('alice');
-const exploration = scenarioDeck(scenarioDeckName('exploration'));
+const exploration = scenarioDeck(explorationDeck);
 /** A path the camp connects to: the camp prints its circle among its connections. 2 clues. */
 const riverCanyon = blankLocation('river_canyon', {
   symbol: 'circle',
@@ -45,13 +45,9 @@ const aliceAtCamp = newGame()
     },
   )
   .withInvestigator(alice, { locationId: camp })
-  .withScenarioDecks([scenarioDeckName('exploration')]);
+  .withScenarioDecks([explorationDeck]);
 
-const explore: Command = {
-  type: 'Explore',
-  investigatorId: alice,
-  deck: scenarioDeckName('exploration'),
-};
+const aliceExplores = explore(alice, explorationDeck);
 
 function idsIn(state: GameState, zone: Zone): string[] {
   return state.order[zoneKey(zone)] ?? [];
@@ -65,7 +61,7 @@ describe('Explore', () => {
       .withCard(instanceId('overgrowth'), overgrowth, exploration)
       .start();
 
-    const { state: after, events } = execute(context, state, explore);
+    const { state: after, events } = execute(context, state, aliceExplores);
 
     expect(after.cards[instanceId('river_canyon')]).toMatchObject({
       zone: setAside,
@@ -82,7 +78,7 @@ describe('Explore', () => {
       .withCard(instanceId('overgrowth'), overgrowth, exploration)
       .start();
 
-    const { state: after, events } = execute(context, state, explore);
+    const { state: after, events } = execute(context, state, aliceExplores);
 
     expect(after.cards[instanceId('river_canyon')]?.exploredBy).toBe(alice);
     expect(after.cards[instanceId('rope_bridge')]?.exploredBy).toBeUndefined();
@@ -99,7 +95,7 @@ describe('Explore', () => {
       .withCard(instanceId('river_canyon'), riverCanyon, exploration)
       .start();
 
-    const after = stateAfter(context, state, explore);
+    const after = stateAfter(context, state, aliceExplores);
 
     expect(idsIn(after, encounterDiscard)).toEqual(['overgrowth']);
     expect([...idsIn(after, exploration)].sort()).toEqual(['river_canyon', 'rope_bridge']);
@@ -111,7 +107,7 @@ describe('Explore', () => {
       .withCard(instanceId('rope_bridge'), ropeBridge, exploration)
       .start();
 
-    const { state: after, events } = execute(context, state, explore);
+    const { state: after, events } = execute(context, state, aliceExplores);
 
     expect(idsIn(after, exploration)).toEqual(['rope_bridge']);
     expect(events.map((event) => event.type)).toEqual(['DeckShuffled']);
@@ -124,7 +120,7 @@ describe('Explore', () => {
       .withCard(instanceId('river_canyon'), riverCanyon, exploration)
       .start();
 
-    const after = stateAfter(context, state, explore);
+    const after = stateAfter(context, state, aliceExplores);
 
     expect(after.cards[instanceId('steep_trail')]?.exploredBy).toBeUndefined();
     expect(after.cards[instanceId('river_canyon')]?.exploredBy).toBe(alice);
@@ -133,7 +129,7 @@ describe('Explore', () => {
   it('is refused with the exploration deck empty, as it would change nothing', () => {
     const { context, state } = aliceAtCamp.start();
 
-    expect(rejectionFrom(context, state, explore)).toMatchObject({ code: 'nothingToDraw' });
+    expect(rejectionFrom(context, state, aliceExplores)).toMatchObject({ code: 'nothingToDraw' });
   });
 
   it('looks for the location its filter names instead of a connecting one', () => {
@@ -143,7 +139,11 @@ describe('Explore', () => {
       .withCard(instanceId('ancient_ruins'), ancientRuins, exploration)
       .start();
 
-    const after = stateAfter(context, state, { ...explore, seeking: { trait: trait('Ancient') } });
+    const after = stateAfter(
+      context,
+      state,
+      explore(alice, explorationDeck, { trait: trait('Ancient') }),
+    );
 
     expect(after.cards[instanceId('ancient_ruins')]?.exploredBy).toBe(alice);
     expect(idsIn(after, exploration)).toEqual(['river_canyon']);
@@ -159,7 +159,7 @@ describe('PutLocationIntoPlay of an explored location', () => {
     const after = stateAfter(
       context,
       state,
-      explore,
+      aliceExplores,
       placeLocation(instanceId('river_canyon'), mapId('main'), { column: 4, row: 2 }),
     );
 
@@ -181,7 +181,7 @@ describe('PutLocationIntoPlay of an explored location', () => {
     const after = stateAfter(
       context,
       state,
-      explore,
+      aliceExplores,
       { type: 'Resign', investigatorId: alice, immediately: true },
       placeLocation(instanceId('river_canyon'), mapId('main'), { column: 4, row: 2 }),
     );

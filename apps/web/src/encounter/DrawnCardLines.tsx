@@ -50,19 +50,23 @@ export function DrawnCardLines({
     }
   };
 
+  const lineText = ({ card, drawnFor, exploredBy, place }: DrawnCard): string => {
+    if (exploredBy !== undefined)
+      return t('encounter.explored', { card: card.name, name: nameOf(exploredBy) });
+    if (drawnFor === undefined)
+      return t('encounter.went', { card: card.name, place: describePlace(place) });
+    return t('encounter.wentFor', {
+      card: card.name,
+      name: nameOf(drawnFor),
+      place: describePlace(place),
+    });
+  };
+
   return (
     <ul data-part="drawn">
-      {drawn.map(({ card, drawnFor, exploredBy, place }) => (
-        <DrawnLine key={card.id} board={board} card={card} onPutIntoPlay={onPutIntoPlay}>
-          {exploredBy !== undefined
-            ? t('encounter.explored', { card: card.name, name: nameOf(exploredBy) })
-            : drawnFor === undefined
-              ? t('encounter.went', { card: card.name, place: describePlace(place) })
-              : t('encounter.wentFor', {
-                  card: card.name,
-                  name: nameOf(drawnFor),
-                  place: describePlace(place),
-                })}
+      {drawn.map((line) => (
+        <DrawnLine key={line.card.id} board={board} card={line.card} onPutIntoPlay={onPutIntoPlay}>
+          {lineText(line)}
         </DrawnLine>
       ))}
     </ul>
