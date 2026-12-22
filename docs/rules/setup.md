@@ -3,27 +3,30 @@
 [Setting up the game](https://arkhamdb.com/rules#Appendix_III_Setting_Up_The_Game), in order:
 
 - Choose investigators; in a campaign each starts with damage equal to their physical trauma and horror equal to their mental trauma;
-  Test: [`packages/engine/src/setup.test.ts › compileSetup in a campaign › starts each investigator with damage for physical and horror for mental trauma`](../../packages/engine/src/setup.test.ts#L652)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup in a campaign › starts each investigator with damage for physical and horror for mental trauma`](../../packages/engine/src/setup.test.ts#L658)
 - Choose the lead investigator;
 - Shuffle decks;
 - Build the chaos bag from the campaign (or keep the previous scenario's bag);
-  Test: [`packages/engine/src/setup.test.ts › compileSetup › copies identity, difficulty, seed and the chaos bag for the difficulty`](../../packages/engine/src/setup.test.ts#L57)
-  Test: [`packages/engine/src/setup.test.ts › compileSetup in a campaign › takes the difficulty and the chaos bag from the log and passes the log on`](../../packages/engine/src/setup.test.ts#L638)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup › copies identity, difficulty, seed and the chaos bag for the difficulty`](../../packages/engine/src/setup.test.ts#L63)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup in a campaign › takes the difficulty and the chaos bag from the log and passes the log on`](../../packages/engine/src/setup.test.ts#L644)
 - Each investigator gains 5 resources and draws 5 cards with one optional mulligan (weaknesses drawn now are set aside, replaced, and shuffled back afterwards);
 - Then the scenario setup (locations, starting positions, set-aside cards, encounter deck);
+  - A step for "if you are playing on Hard or Expert difficulty" reads the difficulty picked at the start of the campaign (or of a standalone game); on the other difficulties its "otherwise" steps apply. Resolutions and interludes read it the same way.
+    Test: [`packages/engine/src/setup.test.ts › compileSetup when on the difficulty › puts $inPlay into play on $difficulty`](../../packages/engine/src/setup.test.ts#L1512)
+    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution with steps that read the game › takes the "then" steps of "on Hard or Expert" only when played on Hard: $difficulty`](../../packages/engine/src/campaign/resolution.test.ts#L913)
   - A step for "N or more investigators" counts the investigators chosen for this scenario.
-    Test: [`packages/engine/src/setup.test.ts › compileSetup when on the number of investigators › spawns Acolytes at $acolytes with $players investigators`](../../packages/engine/src/setup.test.ts#L1401)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup when on the number of investigators › spawns Acolytes at $acolytes with $players investigators`](../../packages/engine/src/setup.test.ts#L1475)
   - A step that asks the campaign log takes its "otherwise" steps when the log says no or never mentions the entry; a standalone game reads as an empty log.
-    Test: [`packages/engine/src/setup.test.ts › compileSetup when on the campaign log › takes the otherwise steps in a standalone game`](../../packages/engine/src/setup.test.ts#L778)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup when on the campaign log › takes the otherwise steps in a standalone game`](../../packages/engine/src/setup.test.ts#L852)
   - An instruction the players carry out themselves at the table (The Devourer Below, past midnight: each player discards 2 random cards from their opening hand, after the mulligan, since opening hands come before the scenario setup) is asked as a group decision as the game starts. Answering it changes nothing in the game.
     Test: [`packages/engine/src/engine.test.ts › StartScenario › with a setup instruction the players carry out by hand › asks the group to do it, as the game starts, with "Done at the table" as the only answer`](../../packages/engine/src/engine.test.ts#L199)
     Test: [`packages/engine/src/engine.test.ts › StartScenario › with a setup instruction the players carry out by hand › changes nothing but the question when the players answer it`](../../packages/engine/src/engine.test.ts#L213)
     Test: [`packages/scenarios/src/the_devourer_below/the_devourer_below.test.ts › The Devourer Below setup in the campaign › asks each player to discard 2 random cards from their opening hand by hand when $when`](../../packages/scenarios/src/the_devourer_below/the_devourer_below.test.ts#L248)
   - A setup that builds the agenda deck from one of two versions of an agenda at random puts the chosen one in that agenda's place and leaves the other out of the game (Return to The Midnight Masks' Agenda 1a).
-    Test: [`packages/engine/src/setup.test.ts › compileSetup replaceDeckCard › starts the agenda deck with $agenda and sets aside $setAside, seed $seed`](../../packages/engine/src/setup.test.ts#L1092)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup replaceDeckCard › starts the agenda deck with $agenda and sets aside $setAside, seed $seed`](../../packages/engine/src/setup.test.ts#L1166)
     Test: [`packages/scenarios/src/return_to_the_midnight_masks/return_to_the_midnight_masks.test.ts › Return to the Midnight Masks setup › starts with the $version agenda 1 with seed $seed and sets aside $setAside behind it`](../../packages/scenarios/src/return_to_the_midnight_masks/return_to_the_midnight_masks.test.ts#L45)
   - A setup that shuffles a deck and removes some random cards without looking keeps the top cards and puts the rest out of the game, unrevealed (Return to The Midnight Masks' Cultist deck, cut to 5).
-    Test: [`packages/engine/src/setup.test.ts › compileSetup shuffle keeping some cards › keeps the top 2 of the 4 shuffled cultists and takes the other 2 out of the game`](../../packages/engine/src/setup.test.ts#L1157)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup shuffle keeping some cards › keeps the top 2 of the 4 shuffled cultists and takes the other 2 out of the game`](../../packages/engine/src/setup.test.ts#L1231)
     Test: [`packages/scenarios/src/return_to_the_midnight_masks/return_to_the_midnight_masks.test.ts › Return to the Midnight Masks setup › keeps 5 of the 8 Cultists in the Cultist deck with seed 1, the other 3 out of the game`](../../packages/scenarios/src/return_to_the_midnight_masks/return_to_the_midnight_masks.test.ts#L55)
   - A setup that puts one of two versions of a location into play at random leaves the other out of the game (Return to The Midnight Masks' Easttown, Northside, Rivertown and Miskatonic University).
     Test: [`packages/scenarios/src/return_to_the_midnight_masks/return_to_the_midnight_masks.test.ts › Return to the Midnight Masks setup › puts the Return to $returnToVersions and the Core Set others into play with seed $seed`](../../packages/scenarios/src/return_to_the_midnight_masks/return_to_the_midnight_masks.test.ts#L76)
@@ -35,13 +38,13 @@
     Test: [`packages/scenarios/src/return_to_the_devourer_below/return_to_the_devourer_below.test.ts › Return to the Devourer Below setup › picks the 4 Woods of seed 8 from all 10: three new ones and Old House`](../../packages/scenarios/src/return_to_the_devourer_below/return_to_the_devourer_below.test.ts#L43)
     Test: [`packages/scenarios/src/return_to_the_devourer_below/return_to_the_devourer_below.test.ts › Return to the Devourer Below setup › connects Corpse-Ridden Clearing and Wooden Bridge once revealed, Lakeside without Great Willow only to the Main Path`](../../packages/scenarios/src/return_to_the_devourer_below/return_to_the_devourer_below.test.ts#L56)
   - A scenario card whose back is a card for play (Return to The Devourer Below's Vault of Earthly Demise) is attached at setup to the card it names, even one set aside, and enters play with it.
-    Test: [`packages/engine/src/setup.test.ts › compileSetup attach › attaches the vault to the set-aside devourer`](../../packages/engine/src/setup.test.ts#L1126)
-    Test: [`packages/engine/src/setup.test.ts › compileSetup attach › rejects attaching to a card the setup has not placed`](../../packages/engine/src/setup.test.ts#L1145)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup attach › attaches the vault to the set-aside devourer`](../../packages/engine/src/setup.test.ts#L1200)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup attach › rejects attaching to a card the setup has not placed`](../../packages/engine/src/setup.test.ts#L1219)
     Test: [`packages/scenarios/src/return_to_the_devourer_below/return_to_the_devourer_below.test.ts › the Vault of Earthly Demise › is attached to the set-aside Umôrdhoth at setup, with no resources yet`](../../packages/scenarios/src/return_to_the_devourer_below/return_to_the_devourer_below.test.ts#L114)
   - A setup that picks one of two versions of a location at random sets the chosen one aside and leaves the other out of the game (Return to the Gathering's Attic and Cellar).
     Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering setup › sets aside the $attic Attic and the $cellar Cellar with seed $seed, leaving the others out`](../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L117)
 - Agenda and act decks in order with 1a on top;
-  Test: [`packages/engine/src/setup.test.ts › compileSetup › puts agendas and acts into their decks in order, side a up`](../../packages/engine/src/setup.test.ts#L77)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup › puts agendas and acts into their decks in order, side a up`](../../packages/engine/src/setup.test.ts#L83)
 - Scenario reference card.
 
 There are no player windows during setup.
@@ -49,4 +52,4 @@ There are no player windows during setup.
 
 Setup's own placements and engagements are not game events, so no "after" ability fires for them (our reading; no rule says so), with one ruled exception: a forced "after it enters play" ability still triggers for an enemy spawned during setup ([FAQ, Acolyte](https://arkhamdb.com/card/01169): it gets its 1 doom), so the setup step places those tokens itself. The Disciple of the Devourer spawned in its place (Return to The Midnight Masks) gets the same 1 doom: its forced "after you spawn" choice is doom or 1 of your clues, and nobody has clues during setup.
 Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an engagement or a clue discovery › opens no window for an enemy engaged at setup`](../../packages/engine/src/triggers.test.ts#L1017)
-Test: [`packages/engine/src/setup.test.ts › compileSetup › spawns an enemy with the doom its "after it enters play" ability places`](../../packages/engine/src/setup.test.ts#L210)
+Test: [`packages/engine/src/setup.test.ts › compileSetup › spawns an enemy with the doom its "after it enters play" ability places`](../../packages/engine/src/setup.test.ts#L216)

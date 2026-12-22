@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  type Difficulty,
   CommandRejected,
   blankAgenda,
   blankEnemy,
@@ -1503,12 +1504,12 @@ describe('compileSetup when on the difficulty', () => {
     ],
   });
 
-  it.each([
+  it.each<{ difficulty: Difficulty; inPlay: string }>([
     { difficulty: 'easy', inPlay: 'water_street_dawn' },
     { difficulty: 'standard', inPlay: 'water_street_dawn' },
     { difficulty: 'hard', inPlay: 'water_street_dusk' },
     { difficulty: 'expert', inPlay: 'water_street_dusk' },
-  ] as const)('puts $inPlay into play on $difficulty', ({ difficulty, inPlay }) => {
+  ])('puts $inPlay into play on $difficulty', ({ difficulty, inPlay }) => {
     const command = scenario.compileSetup(
       { ...ctx, scenario: def },
       makeSetupOptions({ difficulty }),

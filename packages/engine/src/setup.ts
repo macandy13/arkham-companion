@@ -573,8 +573,8 @@ export interface StoryRead {
 
 /**
  * Each campaign log entry `setup` reads, in setup order, as `log` answers it: the reads nested in
- * a step taken are listed after it, and those of steps the setup skips for the team's size are
- * left out. A `OneAtRandomStep` is picked by the seed, so its reads are left out too.
+ * a step taken are listed after it, and those of steps the setup skips for the team's size or the
+ * difficulty are left out. A `OneAtRandomStep` is picked by the seed, so its reads are left out too.
  * Throws `CommandRejected` like `compileSetup` when an entry has another kind than the read.
  */
 export function storyReadsOfSetup(
@@ -590,7 +590,7 @@ export function storyReadsOfSetup(
           condition,
         );
         const steps = holds ? step.then : (step.otherwise ?? []);
-        // Only story conditions read the log; the team's size is no entry to show.
+        // Only story conditions read the log; the team's size and the difficulty are no entries to show.
         const read =
           condition.kind === 'story' ? [{ condition: condition.story, holds, steps }] : [];
         return [...read, ...storyReadsOfSetup(steps, log)];

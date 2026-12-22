@@ -43,6 +43,7 @@ import {
   type ScenarioResolutions,
   takeDamage,
   takeHorror,
+  type Difficulty,
 } from '../index';
 
 const alice = investigatorId('alice');
@@ -905,10 +906,10 @@ describe('proposeResolution with steps that read the game', () => {
     },
   );
 
-  it.each([
+  it.each<{ difficulty: Difficulty; holds: boolean }>([
     { difficulty: 'standard', holds: false },
     { difficulty: 'hard', holds: true },
-  ] as const)(
+  ])(
     'takes the "then" steps of "on Hard or Expert" only when played on Hard: $difficulty',
     ({ difficulty, holds }) => {
       const { context, state } = masksTable.start();
