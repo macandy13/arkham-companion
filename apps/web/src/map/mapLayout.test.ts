@@ -100,7 +100,7 @@ describe('freePlaces', () => {
       ],
     },
   ])('offers the free card steps beside $layout, each once', ({ house, places }) => {
-    expect(freePlaces(house, tileCells(house))).toEqual(places);
+    expect(freePlaces(house, tileCells(house, { direction: 'rows' }))).toEqual(places);
   });
 });
 
@@ -111,7 +111,7 @@ describe('tileCells', () => {
       [hallway]: { column: 0, row: 4 },
     });
 
-    expect(tileCells(house)).toEqual({
+    expect(tileCells(house, { direction: 'rows' })).toEqual({
       [study]: { column: 1, row: 0 },
       [hallway]: { column: 0, row: 4 },
     });
@@ -120,7 +120,7 @@ describe('tileCells', () => {
   it('puts locations without a cell one card step below the lowest tile, a card step apart', () => {
     const house = houseWith([study, hallway, attic], { [hallway]: { column: 4, row: 2 } });
 
-    expect(tileCells(house)).toEqual({
+    expect(tileCells(house, { direction: 'rows' })).toEqual({
       [study]: { column: 0, row: 5 },
       [hallway]: { column: 4, row: 2 },
       [attic]: { column: 3, row: 5 },
@@ -132,7 +132,7 @@ describe('tileCells', () => {
       [study, hallway],
     ]);
 
-    expect(tileCells(house)).toEqual({
+    expect(tileCells(house, { direction: 'rows' })).toEqual({
       [study]: { column: 0, row: 0 },
       [hallway]: { column: 3, row: 0 },
     });
@@ -145,7 +145,7 @@ describe('tileCells', () => {
       [[study, attic]],
     );
 
-    expect(tileCells(house)).toEqual({
+    expect(tileCells(house, { direction: 'rows' })).toEqual({
       [study]: { column: 0, row: 0 },
       [hallway]: { column: 3, row: 0 },
       [attic]: { column: 0, row: 3 },
@@ -164,7 +164,7 @@ describe('tileCells', () => {
       [[study, cellar]],
     );
 
-    expect(tileCells(house)[cellar]).toEqual({ column: 0, row: 6 });
+    expect(tileCells(house, { direction: 'rows' })[cellar]).toEqual({ column: 0, row: 6 });
   });
 
   it('skips a spare-row spot a tile beside its neighbour took already', () => {
@@ -177,7 +177,7 @@ describe('tileCells', () => {
 
     // The Attic is right of the Study, so the Hallway goes below it, on the spare row's first
     // spot; the Cellar, connected to nothing, takes the next one.
-    expect(tileCells(house)).toEqual({
+    expect(tileCells(house, { direction: 'rows' })).toEqual({
       [study]: { column: 0, row: 0 },
       [hallway]: { column: 0, row: 3 },
       [attic]: { column: 3, row: 0 },
@@ -191,7 +191,7 @@ describe('tileCells', () => {
       [hallway, attic],
     ]);
 
-    expect(tileCells(house)).toEqual({
+    expect(tileCells(house, { direction: 'rows' })).toEqual({
       [study]: { column: 0, row: 0 },
       [hallway]: { column: 3, row: 0 },
       [attic]: { column: 6, row: 0 },
@@ -201,7 +201,7 @@ describe('tileCells', () => {
   it('starts that row at the top when no location has a cell', () => {
     const house = houseWith([study, hallway], {});
 
-    expect(tileCells(house)).toEqual({
+    expect(tileCells(house, { direction: 'rows' })).toEqual({
       [study]: { column: 0, row: 0 },
       [hallway]: { column: 3, row: 0 },
     });

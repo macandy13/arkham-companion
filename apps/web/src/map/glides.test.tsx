@@ -99,7 +99,7 @@ describe('piecePlaces', () => {
     ).board;
     const [map] = board.maps;
 
-    const places = piecePlaces(map!, tileCells(map!), board);
+    const places = piecePlaces(map!, tileCells(map!, { direction: 'rows' }), board);
 
     const onStudy = piecesOnTile(board.investigatorsAt(study), map!.enemies[study] ?? []);
     const origin = tileOrigin({ column: 0, row: 0 });

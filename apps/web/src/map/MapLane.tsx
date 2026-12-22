@@ -1,9 +1,9 @@
-import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { InvestigatorView } from '@arkham/engine';
 import { INVESTIGATOR_AVATAR, LANDSCAPE_SCAN } from '../catalog/cardArt';
 import { TokenPicture } from './TokenPicture';
-import { TILE, tileOrigin, type Box, type Lane } from './mapLayout';
+import { FreePlaceTile } from './FreePlaceTile';
+import { TILE, tileOrigin, type Lane } from './mapLayout';
 
 /** The radius of the portrait in a lane's head, in SVG user units: a third of a tile across. */
 const PORTRAIT_RADIUS = TILE.width / 3;
@@ -15,8 +15,8 @@ const PORTRAIT_RADIUS = TILE.width / 3;
  * forbids the investigator whose turn it is to enter it (`blockedFor`, the act's "You cannot
  * enter locations in front of other investigators"), the frame is dashed and the head says so
  * ("Daisy Walker can't enter"); `LaneShade` greys its tiles. While the players put a location
- * into play (`onPick`), the frame reaches the free place at its end, which a tap or Enter picks,
- * so the location goes in front of this investigator.
+ * into play (`onPick`), the frame reaches the free place at its end (`FreePlaceTile`), which a tap
+ * or Enter picks, so the location goes in front of this investigator.
  */
 export function MapLane({
   lane,
@@ -66,7 +66,13 @@ export function MapLane({
           </tspan>
         )}
       </text>
-      {onPick && <LaneSlot box={slotBox(lane)} name={owner.name} onPick={onPick} />}
+      {onPick && (
+        <FreePlaceTile
+          cell={lane.slot}
+          label={t('map.lane.name', { investigator: owner.name })}
+          onPick={onPick}
+        />
+      )}
     </g>
   );
 }
@@ -81,35 +87,4 @@ const LINE_HEIGHT = 18;
  */
 export function LaneShade({ lane }: { lane: Lane }) {
   return lane.tiles ? <rect data-lane-shade {...lane.tiles} /> : null;
-}
-
-/** The tile-sized box of the free place at the end of `lane`. */
-function slotBox(lane: Lane): Box {
-  return { ...tileOrigin(lane.slot), width: TILE.width, height: TILE.height };
-}
-
-/**
- * The free place at a lane's end while the players put a location into play: the dashed outline
- * of a tile like a `FreePlaceTile`, named "In front of Roland Banks", which a tap or Enter picks.
- */
-function LaneSlot({ box, name, onPick }: { box: Box; name: string; onPick: () => void }) {
-  const { t } = useTranslation();
-  const onKeyDown = (event: KeyboardEvent<SVGGElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    onPick();
-  };
-  return (
-    <g
-      role="button"
-      tabIndex={0}
-      data-free-place
-      aria-label={t('map.lane.name', { investigator: name })}
-      transform={`translate(${box.x} ${box.y})`}
-      onClick={onPick}
-      onKeyDown={onKeyDown}
-    >
-      <rect width={box.width} height={box.height} />
-    </g>
-  );
 }

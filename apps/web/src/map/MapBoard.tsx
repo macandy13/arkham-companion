@@ -224,6 +224,7 @@ function MapDrawing({
   onPickPlace?: ((mapId: MapId, place: PlacePick) => void) | undefined;
   onOpenLocation?: (location: InstanceId) => void;
 }) {
+  const { t } = useTranslation();
   const { actions, busy } = usePlay();
   const investigators = board.investigators;
   const captionId = useId();
@@ -231,12 +232,14 @@ function MapDrawing({
   const svg = useRef<SVGSVGElement>(null);
   const phone = usePhone();
   const hasLanes = map.locations.some(({ inFrontOf }) => inFrontOf !== undefined);
-  // While a location is put into play, every investigator in the game may take it in front of
-  // them; otherwise only those something lies in front of have a lane.
+  // Each investigator something lies in front of has a lane, whether still in the game or not,
+  // and while a location is put into play so does every investigator still in the game, who may
+  // take it in front of them (only they get a slot).
   const owners = investigators.filter(
     ({ id, status }) =>
       hasLanes &&
-      (onPickPlace ? status === 'active' : map.locations.some(({ inFrontOf }) => inFrontOf === id)),
+      (map.locations.some(({ inFrontOf }) => inFrontOf === id) ||
+        (onPickPlace !== undefined && status === 'active')),
   );
   const { cells, lanes } = laneLayout(map, {
     direction: phone ? 'columns' : 'rows',
@@ -378,19 +381,24 @@ function MapDrawing({
               </marker>
               <CardPatterns />
             </defs>
-            {lanes.map((lane) => (
-              <MapLane
-                key={lane.investigator}
-                lane={lane}
-                owner={investigators.find(({ id }) => id === lane.investigator)!}
-                blockedFor={blockedFor(lane) ? mover : undefined}
-                onPick={
-                  onPickPlace
-                    ? () => onPickPlace(map.id, { kind: 'lane', inFrontOf: lane.investigator })
-                    : undefined
-                }
-              />
-            ))}
+            {lanes.flatMap((lane) => {
+              const owner = owners.find(({ id }) => id === lane.investigator);
+              return owner
+                ? [
+                    <MapLane
+                      key={lane.investigator}
+                      lane={lane}
+                      owner={owner}
+                      blockedFor={blockedFor(lane) ? mover : undefined}
+                      onPick={
+                        onPickPlace && owner.status === 'active'
+                          ? () => onPickPlace(map.id, { kind: 'lane', inFrontOf: owner.id })
+                          : undefined
+                      }
+                    />,
+                  ]
+                : [];
+            })}
             {map.connections.map((edge) => (
               <Connection
                 key={`${edge.from}-${edge.to}`}
@@ -435,7 +443,8 @@ function MapDrawing({
             {free.map((place) => (
               <FreePlaceTile
                 key={`${place.cell.column}:${place.cell.row}`}
-                place={place}
+                cell={place.cell}
+                label={t(`map.freePlace.${place.side}`, { location: place.beside })}
                 onPick={() => onPickPlace?.(map.id, { kind: 'cell', at: place.cell })}
               />
             ))}

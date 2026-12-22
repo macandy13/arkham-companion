@@ -240,11 +240,8 @@ const PIECE_OVERHANG = CONTENT.pawnRadius + BADGE_RADIUS;
  * shows every location, connected ones side by side. The places are worked out again on every
  * render, not kept: a book cell that later takes a spot moves the location that sat there.
  */
-export function tileCells(
-  map: MapView,
-  lanes: LaneSpec = { direction: 'rows' },
-): Record<InstanceId, GridCell> {
-  return laneLayout(map, lanes).cells;
+export function tileCells(map: MapView, spec: LaneSpec): Record<InstanceId, GridCell> {
+  return laneLayout(map, spec).cells;
 }
 
 /**

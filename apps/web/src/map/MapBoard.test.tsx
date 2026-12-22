@@ -1644,6 +1644,24 @@ describe('MapBoard', () => {
 
       expect(picked).toEqual([{ map: 'main', place: { kind: 'lane', inFrontOf: bob } }]);
     });
+
+    it('keeps the house in the lane of Bob, who resigned, with no free place at its end', () => {
+      const table = woods();
+      table.play({ type: 'Resign', investigatorId: bob, immediately: true });
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} onPickPlace={() => undefined} />
+        </PlayingOn>,
+      );
+
+      expect(tile('hermits_house')).toBeTruthy();
+      expect(
+        within(tile('In front of bob')).queryByRole('button', { name: 'In front of bob' }),
+      ).toBeNull();
+      expect(
+        within(tile('In front of alder')).getByRole('button', { name: 'In front of alder' }),
+      ).toBeTruthy();
+    });
   });
 
   describe('the location details', () => {
