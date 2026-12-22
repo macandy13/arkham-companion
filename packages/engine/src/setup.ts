@@ -3,6 +3,7 @@ import {
   findCurrentScenarioId,
   findInvestigator,
   logConditionAnswer,
+  type LogFacts,
   type CampaignLog,
   type LogCondition,
   type StoryCondition,
@@ -398,15 +399,14 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
   if (def.standIns) checkStandIns(def.standIns, options.investigators, log);
   else if (log) checkCampaignSeats(log, options.investigators);
   const playerCount = options.investigators.length;
+  const difficulty = log ? log.difficulty : options.difficulty;
   const steps = withPickedLocations(
     placingSteps(def.setup, {
-      story: log?.story ?? {},
-      playerCount,
+      facts: { story: log?.story ?? {}, playerCount, difficulty },
       pick: seededPicker(options.seed ^ STEP_PICK_STREAM),
     }),
     options.seed,
   );
-  const difficulty = log ? log.difficulty : options.difficulty;
   const env: SetupEnv = {
     ctx,
     playerCount,
@@ -573,8 +573,8 @@ export interface StoryRead {
 
 /**
  * Each campaign log entry `setup` reads, in setup order, as `log` answers it: the reads nested in
- * a step taken are listed after it, and those of steps the setup skips for the team's size are
- * left out. A `OneAtRandomStep` is picked by the seed, so its reads are left out too.
+ * a step taken are listed after it, and those of steps the setup skips for the team's size or the
+ * difficulty are left out. A `OneAtRandomStep` is picked by the seed, so its reads are left out too.
  * Throws `CommandRejected` like `compileSetup` when an entry has another kind than the read.
  */
 export function storyReadsOfSetup(
@@ -585,9 +585,12 @@ export function storyReadsOfSetup(
     switch (step.kind) {
       case 'when': {
         const { condition } = step;
-        const holds = logConditionAnswer(log.story, log.investigators.length, condition);
+        const holds = logConditionAnswer(
+          { story: log.story, playerCount: log.investigators.length, difficulty: log.difficulty },
+          condition,
+        );
         const steps = holds ? step.then : (step.otherwise ?? []);
-        // Only story conditions read the log; the team's size is no entry to show.
+        // Only story conditions read the log; the team's size and the difficulty are no entries to show.
         const read =
           condition.kind === 'story' ? [{ condition: condition.story, holds, steps }] : [];
         return [...read, ...storyReadsOfSetup(steps, log)];
@@ -620,8 +623,7 @@ export function storyReadsOfSetup(
 
 /** What decides which conditional and random steps apply. */
 interface StepPicks {
-  readonly story: CampaignLog['story'];
-  readonly playerCount: number;
+  readonly facts: LogFacts;
   /** A random whole number below `bound`, from the setup's seed. */
   readonly pick: (bound: number) => number;
 }
@@ -645,11 +647,10 @@ function seededPicker(seed: number): (bound: number) => number {
  * `OneAtRandomStep` replaced by the steps it picks.
  */
 function placingSteps(steps: readonly SetupStep[], picks: StepPicks): readonly PlacingStep[] {
-  const { story, playerCount } = picks;
   return steps.flatMap((step) => {
     switch (step.kind) {
       case 'when': {
-        const holds = logConditionAnswer(story, playerCount, step.condition);
+        const holds = logConditionAnswer(picks.facts, step.condition);
         return placingSteps(holds ? step.then : (step.otherwise ?? []), picks);
       }
       case 'oneAtRandom':
@@ -664,7 +665,7 @@ function placingSteps(steps: readonly SetupStep[], picks: StepPicks): readonly P
 
 /** One `SpawnStep` for each enemy a `SpawnAtRandomStep` picks, at the location picked for it. */
 function randomSpawns(step: SpawnAtRandomStep, picks: StepPicks): readonly SpawnStep[] {
-  const count = resolveAmount(step.count, picks.playerCount);
+  const count = resolveAmount(step.count, picks.facts.playerCount);
   if (count > step.codes.length || count > step.at.length)
     throw new CommandRejected({
       code: 'setupSpawnMismatch',

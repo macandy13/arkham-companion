@@ -20,7 +20,7 @@ import { asRevealed, ifYouFail, referenceCard, revealAnother } from '../referenc
 import { GATHERING_CODES, GATHERING_SETS } from '../the_gathering/cards';
 import { theGathering } from '../the_gathering/scenario';
 import { ZEALOT_STORY } from '../night_of_the_zealot/story';
-import { MIDNIGHT_MASKS_CODES, MIDNIGHT_MASKS_SETS } from './cards';
+import { CULTIST_DECK, MIDNIGHT_MASKS_CODES, MIDNIGHT_MASKS_SETS } from './cards';
 import { theMidnightMasksResolutions } from './resolutions';
 
 const codes = MIDNIGHT_MASKS_CODES;
@@ -118,6 +118,7 @@ export const theMidnightMasks: ScenarioDefinition = {
   }),
   agendaDeck: [codes.predatorOrPrey, codes.timeIsRunningShort],
   actDeck: [codes.uncoveringTheConspiracy],
+  scenarioDecks: [CULTIST_DECK],
   setup: [
     {
       kind: 'when',
@@ -130,7 +131,7 @@ export const theMidnightMasks: ScenarioDefinition = {
     },
     {
       kind: 'scenarioDeck',
-      deck: 'cultist',
+      deck: CULTIST_DECK,
       codes: [
         codes.wolfManDrew,
         codes.hermanCollins,
@@ -139,7 +140,7 @@ export const theMidnightMasks: ScenarioDefinition = {
         codes.ruthTurner,
       ],
     },
-    { kind: 'shuffle', zone: scenarioDeck('cultist') },
+    { kind: 'shuffle', zone: scenarioDeck(CULTIST_DECK) },
     { kind: 'setAside', codes: [codes.theMaskedHunter] },
     {
       kind: 'when',

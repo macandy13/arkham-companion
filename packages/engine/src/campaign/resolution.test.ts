@@ -16,6 +16,7 @@ import {
   onlyCopy,
   outOfGame,
   scenarioDeck,
+  scenarioDeckName,
   setAside,
   thereAre,
   victoryDisplay,
@@ -43,6 +44,7 @@ import {
   type ScenarioResolutions,
   takeDamage,
   takeHorror,
+  type Difficulty,
 } from '../index';
 
 const alice = investigatorId('alice');
@@ -849,7 +851,9 @@ describe('proposeResolution with steps that read the game', () => {
     ],
     [
       'the Masked Hunter, set aside, is in the Cultist deck',
-      thereAre(eachInZone(scenarioDeck('cultist'), { code: maskedHunter }), { min: 1 }),
+      thereAre(eachInZone(scenarioDeck(scenarioDeckName('cultist')), { code: maskedHunter }), {
+        min: 1,
+      }),
       false,
     ],
     [
@@ -902,6 +906,36 @@ describe('proposeResolution with steps that read the game', () => {
             }
           : { kind: 'command', command: { type: 'AddChaosToken', token: 'cultist' } },
       ]);
+    },
+  );
+
+  it.each<{ difficulty: Difficulty; holds: boolean }>([
+    { difficulty: 'standard', holds: false },
+    { difficulty: 'hard', holds: true },
+  ])(
+    'takes the "then" steps of "on Hard or Expert" only when played on Hard: $difficulty',
+    ({ difficulty, holds }) => {
+      const { context, state } = masksTable.start();
+      const onDifficulty = { ...state, meta: { ...state.meta, difficulty } };
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, onDifficulty, endWith(r1)),
+        {
+          byId: {
+            [r1]: [
+              {
+                kind: 'when',
+                condition: { kind: 'difficulty', in: ['hard', 'expert'] },
+                then: [flagGhoulPriestDead],
+              },
+            ],
+          },
+          none: [],
+        },
+      );
+
+      expect(proposal).toHaveLength(holds ? 1 : 0);
     },
   );
 
