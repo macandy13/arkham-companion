@@ -18,6 +18,7 @@ import {
   mapId,
   fixed,
   perInvestigator,
+  scenarioDeckName,
   spawnZone,
   type AddMapStep,
   type CampaignLog,
@@ -155,11 +156,11 @@ describe('compileSetup', () => {
         setup: [
           {
             kind: 'scenarioDeck',
-            deck: 'cultist',
+            deck: scenarioDeckName('cultist'),
             codes: [cardCode('cultist_a'), cardCode('cultist_b'), cardCode('cultist_c')],
           },
           { kind: 'setAside', codes: [cardCode('masked_hunter')] },
-          { kind: 'shuffle', zone: { kind: 'scenarioDeck', deck: 'cultist' } },
+          { kind: 'shuffle', zone: { kind: 'scenarioDeck', deck: scenarioDeckName('cultist') } },
         ],
       });
 
@@ -180,7 +181,7 @@ describe('compileSetup', () => {
       setup: [
         {
           kind: 'scenarioDeck',
-          deck: 'cultist',
+          deck: scenarioDeckName('cultist'),
           codes: [cardCode('cultist_a'), cardCode('cultist_b'), cardCode('cultist_c')],
         },
       ],
@@ -1232,10 +1233,14 @@ describe('compileSetup shuffle keeping some cards', () => {
       setup: [
         {
           kind: 'scenarioDeck',
-          deck: 'cultist',
+          deck: scenarioDeckName('cultist'),
           codes: ['cultist_a', 'cultist_b', 'cultist_c', 'cultist_d'].map(cardCode),
         },
-        { kind: 'shuffle', zone: { kind: 'scenarioDeck', deck: 'cultist' }, keep: 2 },
+        {
+          kind: 'shuffle',
+          zone: { kind: 'scenarioDeck', deck: scenarioDeckName('cultist') },
+          keep: 2,
+        },
       ],
     });
 

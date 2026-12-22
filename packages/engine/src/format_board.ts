@@ -4,7 +4,7 @@ import { resolveValue, type EngineContext } from './cards';
 import { describeDecision } from './describe_decision';
 import { agendaThreshold, doomInPlay } from './doom';
 import type { InstanceId, InvestigatorId, MapId } from './ids';
-import { printableCardName, cardsIn, cardsInZone, currentCard } from './lookup';
+import { printableCardName, cardsIn, cardsInZone, currentCard, scenarioDecksOf } from './lookup';
 import { mapLocations } from './map';
 import { PHASE_STEP_TITLES } from './phases';
 import type { CardInstance, Decision, GameState, Investigator, PhaseStep } from './state';
@@ -14,7 +14,6 @@ import {
   scenarioDeck,
   setAside,
   victoryDisplay,
-  type ScenarioDeck,
   type Zone,
 } from './zone';
 import { heldTokens } from './tokens';
@@ -45,7 +44,7 @@ export function formatBoard(ctx: EngineContext, state: GameState): string {
     ...state.investigators.map((investigator) => investigatorLine(ctx, state, investigator)),
     encounterLine(ctx, state),
     ...resolvingLines(ctx, state),
-    ...scenarioDeckLines(state),
+    ...scenarioDeckLines(ctx, state),
     `Set aside: ${countIn(state, setAside)} cards`,
     `Victory display: ${listOrNone(namesIn(ctx, state, victoryDisplay))}`,
     ...decisionLines(ctx, state),
@@ -268,19 +267,15 @@ function namesIn(ctx: EngineContext, state: GameState, zone: Zone): string[] {
   return cardsIn(state, zone).map((card) => printableCardName(ctx, state, card.id));
 }
 
-/** One line per scenario deck that has cards ("Cultist deck: 5 cards"); not their order, which is hidden. */
-function scenarioDeckLines(state: GameState): string[] {
-  const decks = new Set(
-    Object.values(state.cards).flatMap(({ zone }) =>
-      zone.kind === 'scenarioDeck' ? [zone.deck] : [],
-    ),
-  );
-  return [...decks].map(
-    (deck) => `${SCENARIO_DECK_NAMES[deck]}: ${countIn(state, scenarioDeck(deck))} cards`,
+/**
+ * One line per scenario deck (`scenarioDecksOf`) by its name ("cultist deck: 5 cards"); not their
+ * order, which is hidden.
+ */
+function scenarioDeckLines(ctx: EngineContext, state: GameState): string[] {
+  return scenarioDecksOf(ctx, state).map(
+    (deck) => `${deck} deck: ${countIn(state, scenarioDeck(deck))} cards`,
   );
 }
-
-const SCENARIO_DECK_NAMES: Record<ScenarioDeck, string> = { cultist: 'Cultist deck' };
 
 function countIn(state: GameState, zone: Zone): number {
   return cardsInZone(state, zone).length;

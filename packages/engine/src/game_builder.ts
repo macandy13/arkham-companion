@@ -29,7 +29,7 @@ import {
   type GameState,
   type TokenKind,
 } from './state';
-import type { Zone } from './zone';
+import type { ScenarioDeck, Zone } from './zone';
 
 /** How `GameBuilder.withLocation` places a location. */
 export interface LocationOptions {
@@ -122,12 +122,15 @@ interface GameSpec {
 }
 
 /**
- * What `withReferenceCard`, `withResolutions` and `withStandIns` set: the
+ * What `withReferenceCard`, `withResolutions`, `withStandIns` and `withScenarioDecks` set: the
  * parts of a `ScenarioDefinition` the engine reads while it plays. The setup
  * parts don't apply, since the builder places the table itself.
  */
 type ScenarioRules = Partial<
-  Pick<ScenarioDefinition, 'reference' | 'referenceCode' | 'resolutions' | 'standIns'>
+  Pick<
+    ScenarioDefinition,
+    'reference' | 'referenceCode' | 'resolutions' | 'standIns' | 'scenarioDecks'
+  >
 >;
 
 const EMPTY_SPEC: GameSpec = {
@@ -291,10 +294,15 @@ export class GameBuilder {
     return this.withRules({ standIns });
   }
 
+  /** The table playing a scenario that declares these decks of its own (`ScenarioDefinition.scenarioDecks`). */
+  withScenarioDecks(scenarioDecks: readonly ScenarioDeck[]): GameBuilder {
+    return this.withRules({ scenarioDecks });
+  }
+
   /**
    * A context whose card db holds the definition of every card on the table,
-   * and a scenario when `withReferenceCard`, `withResolutions` or `withStandIns` gave
-   * one.
+   * and a scenario when `withReferenceCard`, `withResolutions`, `withStandIns` or
+   * `withScenarioDecks` gave one.
    */
   context(): EngineContext {
     const { rules } = this.spec;
@@ -422,6 +430,7 @@ function scenarioOf({
   referenceCode,
   resolutions,
   standIns,
+  scenarioDecks,
 }: ScenarioRules): ScenarioDefinition {
   return {
     id: CUSTOM_SCENARIO,
@@ -433,6 +442,7 @@ function scenarioOf({
     setup: [],
     ...(resolutions ? { resolutions } : {}),
     ...(standIns ? { standIns } : {}),
+    ...(scenarioDecks ? { scenarioDecks } : {}),
   };
 }
 

@@ -2,6 +2,7 @@ import type { ScenarioResolutions } from './campaign/resolution';
 import type { CardCode, InvestigatorCode, ScenarioId } from './ids';
 import type { SetupStep } from './setup';
 import type { ChaosToken, Difficulty } from './state';
+import type { ScenarioDeck } from './zone';
 import type { AbilityCondition, AbilityEffect, CountedToken } from './abilities/types';
 
 /**
@@ -33,6 +34,12 @@ export interface ScenarioDefinition {
   furtherAgendaDecks?: readonly (readonly CardCode[])[];
   /** The act decks a scenario runs beside the first, like `furtherAgendaDecks`. */
   furtherActDecks?: readonly (readonly CardCode[])[];
+  /**
+   * The decks of the scenario's own beside the encounter deck, in the order the screen shows them
+   * (`BoardView.encounter.scenarioDecks`): each stays on the table while empty, since cards can
+   * still go into it, unlike a deck no definition declares. Absent for a scenario without one.
+   */
+  scenarioDecks?: readonly ScenarioDeck[];
   setup: readonly SetupStep[];
   /**
    * What each resolution writes to the campaign log, which

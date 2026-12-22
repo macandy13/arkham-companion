@@ -16,6 +16,7 @@ import {
   onlyCopy,
   outOfGame,
   scenarioDeck,
+  scenarioDeckName,
   setAside,
   thereAre,
   victoryDisplay,
@@ -849,7 +850,9 @@ describe('proposeResolution with steps that read the game', () => {
     ],
     [
       'the Masked Hunter, set aside, is in the Cultist deck',
-      thereAre(eachInZone(scenarioDeck('cultist'), { code: maskedHunter }), { min: 1 }),
+      thereAre(eachInZone(scenarioDeck(scenarioDeckName('cultist')), { code: maskedHunter }), {
+        min: 1,
+      }),
       false,
     ],
     [

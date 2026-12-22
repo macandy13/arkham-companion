@@ -1,6 +1,6 @@
 import { findInvestigator } from './investigators';
 import { DECK_NUMBERS, type DeckNumber, type StageDeck } from './commands';
-import { assertNever } from '@arkham/util';
+import { assertNever, unique } from '@arkham/util';
 import {
   cardStats,
   comparableName,
@@ -12,7 +12,7 @@ import {
 import { cardName, instanceId, type CardCode, type CardName, type InstanceId } from './ids';
 import { CommandRejected } from './rejection';
 import type { CardInstance, GameState } from './state';
-import { zoneKey, type Zone } from './zone';
+import { zoneKey, type ScenarioDeck, type Zone } from './zone';
 
 /**
  * The card with id `cardId`; throws `CommandRejected` (`unknownCard`) if there
@@ -78,6 +78,17 @@ export function zoneOf(state: GameState, cardId: InstanceId): Zone | undefined {
 /** Ids of the cards in `zone`, in zone order (top first for piles). */
 export function cardsInZone(state: GameState, zone: Zone): readonly InstanceId[] {
   return state.order[zoneKey(zone)] ?? [];
+}
+
+/**
+ * The scenario's own decks (`ScenarioDefinition.scenarioDecks`) in its order, empty ones too,
+ * followed by every other `scenarioDeck` zone that holds a card, in the order of `state.cards`.
+ */
+export function scenarioDecksOf(ctx: EngineContext, state: GameState): ScenarioDeck[] {
+  const holding = Object.values(state.cards).flatMap(({ zone }) =>
+    zone.kind === 'scenarioDeck' ? [zone.deck] : [],
+  );
+  return unique([...(ctx.scenario?.scenarioDecks ?? []), ...holding]);
 }
 
 /**
