@@ -1,8 +1,9 @@
 {
-  "head": "a24187a9584226b79372fc48695cb12821af3f31",
+  "head": "816ead3fd00d50237d840af4aeda8a1f448f57ac",
   "behaviours": [
     {
       "texts": [
+        "Disappearance at the Twilight Estate",
         "The Witching Hour"
       ],
       "test": "lifecycle.spec.ts › a game is started, resumed, managed and backed up",
@@ -16,16 +17,17 @@
       }
     },
     {
-      "texts": [],
-      "test": "new_game_screen.spec.ts › a new campaign s first step Night of the Zeal 903c9 hen its Return to version and Brethren of Ash s",
-      "goldens": 1,
+      "texts": [
+        "Each investigator spends experience on deck upgrades."
+      ],
+      "test": "campaign_resolution.spec.ts › write a scenario resolution into the campaign log",
       "tablet": {
-        "before": "before-golden-screenshot_shots_new_game_screen.spec.ts_a-new-campaign-s-first-step-Night-of-the-Zeal-903c9-hen-its-Return-to-version-and-Brethren-of-Ash-s.png",
-        "after": "after-golden-screenshot_shots_new_game_screen.spec.ts_a-new-campaign-s-first-step-Night-of-the-Zeal-903c9-hen-its-Return-to-version-and-Brethren-of-Ash-s.png"
+        "before": "before-spotlight-6db047788708b1b4eae3-371d39091fa6b990c5ba-0-24.png",
+        "after": "after-spotlight-6db047788708b1b4eae3-371d39091fa6b990c5ba-0-24.png"
       },
       "phone": {
-        "before": "before-golden-screenshot-phone_shots_new_game_screen.spec.ts_a-new-campaign-s-first-step-Night-of-the-Zeal-903c9-hen-its-Return-to-version-and-Brethren-of-Ash-s.png",
-        "after": "after-golden-screenshot-phone_shots_new_game_screen.spec.ts_a-new-campaign-s-first-step-Night-of-the-Zeal-903c9-hen-its-Return-to-version-and-Brethren-of-Ash-s.png"
+        "before": "before-spotlight-phone-7ae71d1ba3a85cfd0fd7-b2110e2a53b4437856fd-0-19.png",
+        "after": "after-spotlight-phone-7ae71d1ba3a85cfd0fd7-b2110e2a53b4437856fd-0-19.png"
       }
     }
   ]
