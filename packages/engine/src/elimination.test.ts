@@ -18,16 +18,14 @@ import {
   playAreaOf,
   playerOrder,
   threatAreaOf,
-  zoneKey,
   type BuiltGame,
   type Command,
   type GameState,
   type InvestigatorId,
-  type Zone,
   takeDamage,
   takeHorror,
 } from './index';
-import { answer, investigatorOf, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
+import { answer, idsIn, investigatorOf, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
 import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
@@ -62,11 +60,6 @@ const defeat = (investigator: InvestigatorId): Command => ({
   type: 'DefeatInvestigator',
   investigatorId: investigator,
 });
-
-/** Ids of the cards in `zone`, top first. */
-function idsIn(state: GameState, zone: Zone): string[] {
-  return state.order[zoneKey(zone)] ?? [];
-}
 
 /**
  * Hall - cellar. Alice (seat 0, the lead) and bob (seat 1) are in the hall,
