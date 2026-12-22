@@ -5,6 +5,7 @@ import type {
   InterludeId,
   InvestigatorCode,
   ScenarioId,
+  SupplyId,
 } from '../ids';
 import type { ChaosToken, Difficulty } from '../state';
 import type {
@@ -33,6 +34,7 @@ export type CampaignEvent =
   | TraumaChanged
   | InvestigatorFateChanged
   | CardEarned
+  | SuppliesChanged
   | InvestigatorReplaced
   | InvestigatorLeft
   | InvestigatorJoined
@@ -109,6 +111,17 @@ export interface CardEarned {
   readonly type: 'CardEarned';
   readonly code: InvestigatorCode;
   readonly card: CardCode;
+}
+
+/**
+ * A team member's count of `supply` changed by `delta` (`CampaignInvestigator.supplies`): more
+ * from `GainSupplies`, fewer from `UseSupplies`.
+ */
+export interface SuppliesChanged {
+  readonly type: 'SuppliesChanged';
+  readonly code: InvestigatorCode;
+  readonly supply: SupplyId;
+  readonly delta: number;
 }
 
 /**

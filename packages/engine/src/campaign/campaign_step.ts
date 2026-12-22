@@ -1,9 +1,10 @@
 import { assertNever } from '@arkham/util';
 import type { AbilityCondition, RepeatedRef } from '../abilities';
-import type { CardCode, InvestigatorCode } from '../ids';
+import type { CardCode, InvestigatorCode, SupplyId } from '../ids';
 import type { ChaosToken } from '../state';
 import type { CampaignCommand } from './campaign_commands';
 import type { CampaignResult, LogCondition, StoryValue, TraumaKind } from './campaign_log';
+import { shopPoints, type SupplyShop } from './supply_shop';
 
 /**
  * What a campaign step reads: the `game` that just ended (a resolution) or the campaign `log`
@@ -81,6 +82,27 @@ export type CampaignStep<S extends StepSource> =
       readonly card: CardCode;
       readonly choose?: true;
     }
+  /**
+   * Supplies crossed off (`UseSupplies`, a group's split `UseGroupSupplies`) by the investigators
+   * `to` names who carry `supply`:
+   * - `one`: 1 each, or with `choose` 1 by the one the players pick ("any one investigator must
+   *   cross off one gasoline"); with nobody to do it nothing is proposed, so "if no gasoline was
+   *   crossed off" is a `when` on the `supply` condition around it;
+   * - `all`: everything each carries ("cross off all provisions and medicine");
+   * - `perInvestigator`: the group crosses off one per investigator `to` names, from whoever
+   *   carries them ("the investigators, as a group, must cross off one provisions per
+   *   investigator"), and `short`'s steps follow once for each one they could not ("for each
+   *   provisions they cannot cross off, choose an investigator to read Low on Rations").
+   * Whoever carries none is passed over.
+   */
+  | {
+      readonly kind: 'useSupplies';
+      readonly to: StepTarget<S>;
+      readonly supply: SupplyId;
+      readonly count: 'one' | 'all' | 'perInvestigator';
+      readonly choose?: true;
+      readonly short?: readonly CampaignStep<S>[];
+    }
   | { readonly kind: 'markKilled'; readonly to: StepTarget<S> }
   | { readonly kind: 'markInsane'; readonly to: StepTarget<S> }
   /** "… is devoured" (2026 Core Set): out of the campaign like a killed investigator. */
@@ -119,6 +141,12 @@ export type CampaignStep<S extends StepSource> =
       }[];
     }
   /**
+   * "Each investigator must choose supplies to bring": every living investigator shops in `shop`
+   * with the points their team's size grants (a `supplyShop` change for each). Only an interlude
+   * shops; The Forgotten Age's prologue is one.
+   */
+  | { readonly kind: 'supplyShop'; readonly shop: LogOnly<S, SupplyShop> }
+  /**
    * "The investigators must decide (choose one)": the steps of the option the players pick.
    * `questionKey` and each `labelKey` are translation keys naming the choice, not its text. Only
    * an interlude asks: a resolution's proposal has no questions yet.
@@ -140,14 +168,24 @@ type LogOnly<S extends StepSource, T> = S extends 'log' ? T : never;
 
 /**
  * One change `proposeSteps` proposes: a campaign command, a choice of one command among
- * `options` (the trauma of a defeat by damage and horror at once), or a step the players do by
- * hand. The players confirm or edit the list, picking an option for each choice, before the
+ * `options` (the trauma of a defeat by damage and horror at once), a step the players do by
+ * hand, or an investigator's supply shop. The players confirm or edit the list, picking an option for each choice, before the
  * commands go to `handleCommand`.
  */
 export type ProposedChange =
   | { readonly kind: 'command'; readonly command: CampaignCommand }
   | { readonly kind: 'choice'; readonly options: readonly CampaignCommand[] }
-  | { readonly kind: 'byHand'; readonly textKey: string };
+  | { readonly kind: 'byHand'; readonly textKey: string }
+  /**
+   * The investigator `code` buys supplies in `shop` with `points`: the players pick them, and
+   * the picks become `GainSupplies` (`purchaseCommands`); points left over are lost.
+   */
+  | {
+      readonly kind: 'supplyShop';
+      readonly code: InvestigatorCode;
+      readonly shop: SupplyShop;
+      readonly points: number;
+    };
 
 /** A `decide` step the players have not answered yet, as `proposeSteps` asks it. */
 export interface StepQuestion {
@@ -167,11 +205,15 @@ export type StepProposal =
 /**
  * What the steps read, from the ended game (`proposeResolution`) or the log
  * (`proposeInterlude`): whether a condition holds, whom a target names, what a table adds to an
- * experience award and the printed name of a card.
+ * experience award, the printed name of a card, how many of a supply an investigator carries and
+ * the team's size.
  */
 export interface StepReader<S extends StepSource> {
   holds(condition: StepCondition<S>): boolean;
   targets(to: StepTarget<S>): readonly InvestigatorCode[];
+  carried(code: InvestigatorCode, supply: SupplyId): number;
+  /** The team's size, every seat counting (a killed investigator's player stays to pick anew). */
+  teamSize(): number;
   tableXp(step: Extract<CampaignStep<S>, { kind: 'awardXp' }>): number;
   cardName(code: CardCode): string;
 }
@@ -212,6 +254,15 @@ export function proposeSteps<S extends StepSource>(
         answered += 1;
         return walk(option.steps);
       }
+      case 'useSupplies': {
+        const { uses, short } = supplyUses(reader, step);
+        changes.push(...uses);
+        for (let missing = 0; missing < short; missing += 1) {
+          const question = walk(step.short ?? []);
+          if (question) return question;
+        }
+        return undefined;
+      }
       default:
         changes.push(...proposeStep(reader, step));
         return undefined;
@@ -222,9 +273,79 @@ export function proposeSteps<S extends StepSource>(
   return question ? { kind: 'question', question } : { kind: 'changes', changes };
 }
 
+/**
+ * What a `useSupplies` step crosses off, and how many of a group's share (`perInvestigator`)
+ * nobody could. Who crosses off a group's share is the players' choice ("the investigators, as a
+ * group, must cross off"), so when more than one split is possible each is an option
+ * (`UseGroupSupplies`, the most even first); a forced split is proposed as it is.
+ */
+function supplyUses<S extends StepSource>(
+  reader: StepReader<S>,
+  step: Extract<CampaignStep<S>, { kind: 'useSupplies' }>,
+): { uses: ProposedChange[]; short: number } {
+  const targets = reader.targets(step.to);
+  const carried = new Map(targets.map((code) => [code, reader.carried(code, step.supply)]));
+  const carriers = targets.filter((code) => (carried.get(code) ?? 0) > 0);
+  const use = (code: InvestigatorCode, count: number): CampaignCommand => ({
+    type: 'UseSupplies',
+    code,
+    supply: step.supply,
+    count,
+  });
+  switch (step.count) {
+    case 'one': {
+      const uses = carriers.map((code) => use(code, 1));
+      if (!step.choose) return { uses: uses.map(command), short: 0 };
+      return { uses: uses.length > 0 ? [{ kind: 'choice', options: uses }] : [], short: 0 };
+    }
+    case 'all':
+      return {
+        uses: carriers.map((code) => command(use(code, carried.get(code) ?? 0))),
+        short: 0,
+      };
+    case 'perInvestigator': {
+      const held = carriers.map((code) => ({ code, count: carried.get(code) ?? 0 }));
+      const total = held.reduce((sum, { count }) => sum + count, 0);
+      const crossed = Math.min(targets.length, total);
+      const short = targets.length - crossed;
+      const splits = supplySplits(held, crossed);
+      const [only, ...others] = splits;
+      if (only === undefined || others.length === 0)
+        return { uses: (only ?? []).map(({ code, count }) => command(use(code, count))), short };
+      const options = splits.map((uses): CampaignCommand => ({
+        type: 'UseGroupSupplies',
+        supply: step.supply,
+        uses,
+      }));
+      return { uses: [{ kind: 'choice', options }], short };
+    }
+    default:
+      return assertNever(step.count);
+  }
+}
+
+/** A share of a supply one investigator crosses off. */
+type SupplyShare = { readonly code: InvestigatorCode; readonly count: number };
+
+/**
+ * Every way to cross off `amount` of a supply among the investigators `held` lists, each at most
+ * what they carry, leaving out those who cross off none; the most even splits first (the smallest
+ * largest share), so the first option feeds everyone from their own supplies.
+ */
+function supplySplits(held: readonly SupplyShare[], amount: number): SupplyShare[][] {
+  const [first, ...rest] = held;
+  if (first === undefined) return amount === 0 ? [[]] : [];
+  const splits: SupplyShare[][] = [];
+  for (let count = Math.min(first.count, amount); count >= 0; count--)
+    for (const split of supplySplits(rest, amount - count))
+      splits.push(count > 0 ? [{ code: first.code, count }, ...split] : split);
+  const largest = (split: readonly SupplyShare[]) => Math.max(0, ...split.map((s) => s.count));
+  return splits.sort((a, b) => largest(a) - largest(b));
+}
+
 function proposeStep<S extends StepSource>(
   reader: StepReader<S>,
-  step: Exclude<CampaignStep<S>, { kind: 'when' | 'decide' }>,
+  step: Exclude<CampaignStep<S>, { kind: 'when' | 'decide' | 'useSupplies' }>,
 ): ProposedChange[] {
   switch (step.kind) {
     case 'record':
@@ -271,6 +392,12 @@ function proposeStep<S extends StepSource>(
       return [command({ type: 'EndCampaign', result: step.result })];
     case 'byHand':
       return [{ kind: 'byHand', textKey: step.textKey }];
+    case 'supplyShop': {
+      const points = shopPoints(step.shop, reader.teamSize());
+      return reader
+        .targets('each')
+        .map((code) => ({ kind: 'supplyShop', code, shop: step.shop, points }));
+    }
     case 'recordNames': {
       const entries = step.names
         .filter(({ when }) => reader.holds(when))

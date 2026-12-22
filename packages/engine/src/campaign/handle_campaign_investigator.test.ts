@@ -9,7 +9,7 @@ import {
   roland,
   startedCampaign,
 } from '../../test/utils';
-import { cardCode, investigatorCode } from '../ids';
+import { cardCode, investigatorCode, supplyId } from '../ids';
 import { findInvestigator } from './campaign_log';
 import { executeCommand, handleCommand } from './handle_campaign';
 
@@ -195,6 +195,97 @@ describe('EarnCard', () => {
   });
 });
 
+describe('GainSupplies and UseSupplies', () => {
+  const provisions = supplyId('provisions');
+  /** Roland took 2 provisions; Daisy took none. */
+  const rolandWithProvisions = () =>
+    startedCampaign(
+      { investigators: [roland.code, daisy.code] },
+      { type: 'GainSupplies', code: roland.code, supply: provisions, count: 2 },
+    );
+
+  it('gives roland 2 provisions and daisy none', () => {
+    const log = rolandWithProvisions();
+
+    expect(findInvestigator(log, roland.code)?.supplies).toEqual({ provisions: 2 });
+    expect(findInvestigator(log, daisy.code)?.supplies).toBeUndefined();
+  });
+
+  it('crosses off 1 of roland’s 2 provisions', () => {
+    const log = executeCommand(campaignContext, rolandWithProvisions(), {
+      type: 'UseSupplies',
+      code: roland.code,
+      supply: provisions,
+      count: 1,
+    }).log;
+
+    expect(findInvestigator(log, roland.code)?.supplies).toEqual({ provisions: 1 });
+  });
+
+  it('crosses off the group’s split: 1 of roland’s provisions and 1 of daisy’s', () => {
+    const bothCarry = executeCommand(campaignContext, rolandWithProvisions(), {
+      type: 'GainSupplies',
+      code: daisy.code,
+      supply: provisions,
+      count: 1,
+    }).log;
+
+    const log = executeCommand(campaignContext, bothCarry, {
+      type: 'UseGroupSupplies',
+      supply: provisions,
+      uses: [
+        { code: roland.code, count: 1 },
+        { code: daisy.code, count: 1 },
+      ],
+    }).log;
+
+    expect(findInvestigator(log, roland.code)?.supplies).toEqual({ provisions: 1 });
+    expect(findInvestigator(log, daisy.code)?.supplies).toEqual({ provisions: 0 });
+  });
+
+  it.each([
+    { split: 'no shares', uses: [] },
+    {
+      split: 'roland twice',
+      uses: [
+        { code: roland.code, count: 1 },
+        { code: roland.code, count: 1 },
+      ],
+    },
+  ])('refuses a group split of $split', ({ uses }) => {
+    const command = { type: 'UseGroupSupplies', supply: provisions, uses } as const;
+
+    expect(
+      campaignRejectionOf(() => handleCommand(campaignContext, rolandWithProvisions(), command)),
+    ).toEqual({ code: 'invalidSupplySplit', supply: provisions });
+  });
+
+  it.each([
+    { who: 'roland, carrying 2', code: roland.code, carried: 2, requested: 3 },
+    { who: 'daisy, carrying none', code: daisy.code, carried: 0, requested: 1 },
+  ])('refuses $who to use $requested provisions', ({ code, carried, requested }) => {
+    const command = { type: 'UseSupplies', code, supply: provisions, count: requested } as const;
+
+    expect(
+      campaignRejectionOf(() => handleCommand(campaignContext, rolandWithProvisions(), command)),
+    ).toEqual({
+      code: 'notEnoughSupplies',
+      investigatorCode: code,
+      supply: provisions,
+      carried,
+      requested,
+    });
+  });
+
+  it.each([0, -1, 1.5])('refuses to give roland %s provisions', (count) => {
+    const command = { type: 'GainSupplies', code: roland.code, supply: provisions, count } as const;
+
+    expect(
+      campaignRejectionOf(() => handleCommand(campaignContext, rolandWithProvisions(), command)),
+    ).toEqual({ code: 'invalidAmount', amount: count });
+  });
+});
+
 describe('eliminated investigators (Roland is killed, Daisy is insane)', () => {
   const log = startedCampaign(
     { investigators: [roland.code, daisy.code] },
@@ -206,7 +297,7 @@ describe('eliminated investigators (Roland is killed, Daisy is insane)', () => {
     { code: roland.code, fate: 'killed' },
     { code: daisy.code, fate: 'insane' },
   ] as const)(
-    '$code ($fate) cannot gain XP, spend XP, gain trauma, be marked again or earn a card',
+    '$code ($fate) cannot gain XP, spend XP, gain trauma, be marked again, earn a card or take supplies',
     ({ code, fate }) => {
       const commands = [
         { type: 'AwardXp', code, amount: 1 },
@@ -215,6 +306,7 @@ describe('eliminated investigators (Roland is killed, Daisy is insane)', () => {
         { type: 'MarkKilled', code },
         { type: 'MarkInsane', code },
         { type: 'EarnCard', code, card: cardCode('lita') },
+        { type: 'GainSupplies', code, supply: supplyId('rope'), count: 1 },
       ] as const;
       for (const command of commands) {
         expect(campaignRejectionOf(() => handleCommand(campaignContext, log, command))).toEqual({
@@ -251,6 +343,17 @@ describe('ReplaceInvestigator (Roland is killed, Daisy stays alive)', () => {
     expect(log.formerInvestigators.map((member) => [member.code, member.fate])).toEqual([
       [roland.code, 'killed'],
     ]);
+  });
+
+  it('starts agnes without the rope roland carried', () => {
+    const log = startedCampaign(
+      { investigators: [roland.code, daisy.code] },
+      { type: 'GainSupplies', code: roland.code, supply: supplyId('rope'), count: 1 },
+      { type: 'MarkKilled', code: roland.code },
+      { type: 'ReplaceInvestigator', code: roland.code, by: agnes.code },
+    );
+
+    expect(findInvestigator(log, agnes.code)?.supplies).toBeUndefined();
   });
 
   it('rejects replacing an investigator who is still alive', () => {

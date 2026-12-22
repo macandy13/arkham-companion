@@ -14,7 +14,7 @@ export const MAX_TEAM_SIZE = 4;
  * Returns a list of invariant violations of a campaign log (empty = the log
  * is consistent): a started campaign has a team of 1–`MAX_TEAM_SIZE`, no
  * investigator code appears twice (current or former), every investigator
- * is consistent (`investigatorErrors`), every story value is well-formed, the scenario position lies
+ * is consistent (`investigatorErrors`, no negative supplies), every story value is well-formed, the scenario position lies
  * within the scenario list and no interlude is played twice. `handleCommand` also uses it to vet
  * `AdjustCampaign` corrections.
  */
@@ -108,6 +108,9 @@ function investigatorErrors(inv: CampaignInvestigator): string[] {
     ...(isPositiveInteger(inv.health) && isPositiveInteger(inv.sanity)
       ? []
       : [`investigator ${inv.code} has health ${inv.health} and sanity ${inv.sanity}`]),
+    ...Object.entries(inv.supplies ?? {})
+      .filter(([, count]) => !isNonNegativeInteger(count ?? 0))
+      .map(([supply, count]) => `investigator ${inv.code} carries ${count} ${supply}`),
     ...(inv.fate === 'alive' && (findTraumaFate(inv, 'physical') ?? findTraumaFate(inv, 'mental'))
       ? [`investigator ${inv.code} is alive with trauma at the limit`]
       : []),

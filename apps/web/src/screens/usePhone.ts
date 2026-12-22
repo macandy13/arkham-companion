@@ -8,7 +8,8 @@ const PHONE_QUERY = '(orientation: portrait) and (max-width: 40rem)';
 
 /**
  * Whether the screen is a phone held upright (`PHONE_QUERY`), following it as the phone turns.
- * Only what a tap does differs on a phone (it opens the detail view); the layout itself is CSS.
+ * What a tap does differs on a phone (it opens the detail view), and so does what the map's SVG
+ * lays out itself (its lanes run in columns, `laneLayout`); the rest of the layout is CSS.
  * False where the browser has no `matchMedia`, as in unit tests.
  */
 export function usePhone(): boolean {
