@@ -11,6 +11,14 @@ describe('parseKeywords', () => {
     ]);
   });
 
+  it('reads Predator among the keywords of its line', () => {
+    expect(parseKeywords('Hunter. Predator. Prey (fake detail).\nFake body.', [])).toEqual([
+      { name: 'hunter' },
+      { name: 'predator' },
+      { name: 'prey', detail: 'fake detail' },
+    ]);
+  });
+
   it('reads keywords wrapped in bold markup', () => {
     expect(parseKeywords('<b>Surge.</b>\n<b>Peril.</b>', [])).toEqual([
       { name: 'surge' },
