@@ -11,6 +11,7 @@ import {
   type Decision,
   encounterDraw,
   heal,
+  type DecisionId,
   type InstanceId,
   type PlayTable,
   type SkillName,
@@ -66,11 +67,14 @@ export type Step =
     }
   /**
    * Answers the open decision about the card `about`, or the only one when it is about none; the
-   * one `for` decides when several open decisions are about the same card (`answerStep`).
+   * one `for` decides when several open decisions are about the same card (`answerStep`), and the
+   * decision `decision` when several are about no card and decided by no investigator (setup
+   * steps done by hand).
    */
   | {
       readonly verb: 'answer';
       readonly about?: InstanceId;
+      readonly decision?: DecisionId;
       readonly for?: CardName;
       readonly option: string;
     }
@@ -240,7 +244,8 @@ function playVerb(table: PlayTable, step: Step): void {
       return;
     case 'answer': {
       const decider = step.for === undefined ? {} : { for: byName(step.for) };
-      if (step.about === undefined) table.answerOnly(step.option, decider);
+      if (step.decision !== undefined) table.answerDecision(step.decision, step.option);
+      else if (step.about === undefined) table.answerOnly(step.option, decider);
       else table.answer(byId(step.about), step.option, decider);
       return;
     }
@@ -336,10 +341,13 @@ export function answerStep(table: PlayTable, decision: Decision, option: string)
     shared.length > 1 && decider.kind === 'investigator'
       ? table.board.investigator(decider.investigatorId).name
       : undefined;
+  // Only the decision's own id tells apart two about no card that no investigator decides.
+  const byId = decision.subject === undefined && name === undefined && shared.length > 1;
   return {
     verb: 'answer',
     ...(decision.subject !== undefined && { about: decision.subject }),
     ...(name !== undefined && { for: name }),
+    ...(byId && { decision: decision.id }),
     option,
   };
 }
