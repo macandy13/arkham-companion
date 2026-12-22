@@ -12,6 +12,8 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  scenarioDeck,
+  scenarioDeckName,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { DrawnCardLines } from './DrawnCardLines';
@@ -37,7 +39,12 @@ describe('DrawnCardLines', () => {
         .withCard(instanceId('ghoul'), blankEnemy('Ghoul Minion'), {
           kind: 'atLocation',
           locationId: study,
-        }),
+        })
+        .withCard(
+          instanceId('wolf_man_drew'),
+          blankEnemy('"Wolf-Man" Drew'),
+          scenarioDeck(scenarioDeckName('cultist')),
+        ),
     );
     const { board } = table;
 
@@ -55,6 +62,10 @@ describe('DrawnCardLines', () => {
               card: board.encounterCard(instanceId('ghoul')),
               place: { kind: 'atLocation', location: cardName('Study') },
             },
+            {
+              card: board.encounterCard(instanceId('wolf_man_drew')),
+              place: { kind: 'scenarioDeck', deck: scenarioDeckName('cultist') },
+            },
           ]}
           onPutIntoPlay={() => {}}
         />
@@ -65,7 +76,11 @@ describe('DrawnCardLines', () => {
       within(screen.getByRole('list'))
         .getAllByRole('listitem')
         .map((line) => line.textContent),
-    ).toEqual(['Crypt Chill for Alder: discard pile', 'Ghoul Minion: at Study']);
+    ).toEqual([
+      'Crypt Chill for Alder: discard pile',
+      'Ghoul Minion: at Study',
+      '"Wolf-Man" Drew: in the Cultist deck',
+    ]);
   });
 
   it.each<{ where: string; zone: Zone; spawn: boolean }>([
