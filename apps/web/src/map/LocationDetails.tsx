@@ -28,7 +28,7 @@ import { useDismiss } from '../screens/useDismiss';
 import type { ClueSpend, GameActions } from '../state/gameActions';
 import { CardPatterns } from './CardPatterns';
 import { LocationBubble } from './LocationBubble';
-import { attachedStripCount, LocationTile, type SlipActions } from './LocationTile';
+import { attachedStripCount, LocationTile, type StripActions } from './LocationTile';
 import { drawingBox, viewBoxOf } from './mapLayout';
 import { usePlay } from '../screens/PlayContext';
 import { CardStats } from '../screens/CardStats';
@@ -525,7 +525,7 @@ function useTokenBubble(board: BoardView, location: LocationView) {
 
 /**
  * The location's card in the phone's location mode, where the page has little room: its strips
- * name the attached cards and open them, and a + after the last attaches one (`SlipActions`), in
+ * name the attached cards and open them, and a + after the last attaches one (`StripActions`), in
  * place of the fan the details dialog shows, so the card keeps the room. A group, since its strips
  * are buttons.
  */
@@ -541,7 +541,7 @@ function InteractiveLocationCard({
   const [zoomed, setZoomed] = useState<CardFaceView>();
   const attach = useAttachCard(board, location.id);
   const bubble = useTokenBubble(board, location);
-  const slipActions: SlipActions = {
+  const slipActions: StripActions = {
     onOpen: setZoomed,
     ...(attach.open ? { onAttach: attach.open } : {}),
     disabled: busy,
@@ -583,7 +583,7 @@ function LocationDrawing({
 }: {
   board: BoardView;
   location: LocationView;
-  slipActions?: SlipActions;
+  slipActions?: StripActions;
   onDoubleTap: ((tile: Element) => void) | undefined;
 }) {
   return (

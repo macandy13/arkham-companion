@@ -119,7 +119,7 @@ export function LocationTile({
    */
   remindersOn: (holder: { card: InstanceId }) => readonly WordedReminder[];
   /** What a tap on a strip does where the tile is the location's card (`AttachedStrips`). */
-  slipActions?: SlipActions;
+  slipActions?: StripActions;
   enemies: readonly MapEnemyView[];
   investigators: readonly InvestigatorView[];
   turnOrder: TurnOrder;
@@ -462,7 +462,7 @@ function PrintedAction({ action }: { action: PrintedActionView }) {
  * attaches one the players attached at the table (absent when no player card attaches to a
  * location), both off while `disabled`.
  */
-export interface SlipActions {
+export interface StripActions {
   onOpen: (card: CardFaceView) => void;
   onAttach?: () => void;
   disabled: boolean;
@@ -474,7 +474,7 @@ export interface SlipActions {
  * so a finger finds it; on the map at most `MAP_STRIPS`, so they fit the gap above the next row,
  * the cards past the first folding into the second.
  */
-export function attachedStripCount(cards: number, actions?: SlipActions): number {
+export function attachedStripCount(cards: number, actions?: StripActions): number {
   if (actions) return cards + (actions.onAttach ? 2 : 0);
   return Math.min(cards, MAP_STRIPS);
 }
@@ -496,7 +496,7 @@ function AttachedStrips({
   actions,
 }: {
   cards: readonly CardFaceView[];
-  actions?: SlipActions;
+  actions?: StripActions;
 }) {
   const { t } = useTranslation();
   const attach = actions?.onAttach;

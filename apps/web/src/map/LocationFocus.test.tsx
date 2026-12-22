@@ -123,13 +123,13 @@ describe('LocationFocus', () => {
       );
 
     it.each([
-      { slip: 'Read Obscuring Fog', opens: 'Obscuring Fog' },
-      { slip: 'Attach a card', opens: 'Attach a card to hallway' },
-    ])('opens the "$opens" dialog from a tap on "$slip"', ({ slip, opens }) => {
+      { strip: 'Read Obscuring Fog', opens: 'Obscuring Fog' },
+      { strip: 'Attach a card', opens: 'Attach a card to hallway' },
+    ])('opens the "$opens" dialog from a tap on "$strip"', ({ strip, opens }) => {
       renderFoggyHallway(false);
       const card = screen.getByRole('group', { name: 'The card of hallway' });
 
-      fireEvent.click(within(card).getByRole('button', { name: slip }));
+      fireEvent.click(within(card).getByRole('button', { name: strip }));
 
       expect(screen.getByRole('dialog', { hidden: true, name: opens })).toBeTruthy();
     });
