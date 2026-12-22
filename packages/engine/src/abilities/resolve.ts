@@ -1,7 +1,7 @@
 // handle.ts imports this module too; the cycle is safe because `stepsChangeState` is only called
 // while a command resolves, long after both modules have loaded.
-import { vengeanceInDisplay } from '../victory';
 import { stepsChangeState } from '../handle';
+import { vengeanceInDisplay } from '../victory';
 import { assertNever, range, shallowEqual, sum, withoutKey } from '@arkham/util';
 import { cardStats, comparableName, resolveAmount, type EngineContext } from '../cards';
 import type { Command, ResolveEffect, TestSkill } from '../commands';

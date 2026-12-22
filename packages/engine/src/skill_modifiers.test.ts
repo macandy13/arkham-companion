@@ -562,6 +562,30 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
     });
   });
 
+  it('counts only the Pit Viper’s 2 vengeance, not the cleared ruins (vengeance 1) still in play', () => {
+    const reference: ScenarioReference = {
+      easyStandard: {
+        skull: { counted: { kind: 'minusX', x: { kind: 'vengeance' } }, effectKey: 'test.skull' },
+      },
+      hardExpert: {},
+    };
+    const { context, state } = table
+      .withLocation(instanceId('cleared_ruins'), blankLocation('cleared_ruins', { vengeance: 1 }), {
+        revealed: true,
+      })
+      .withReferenceCard(reference)
+      .start();
+
+    const suggestion = skillTestSuggestion(context, state, investigateStudy, { tokens: ['skull'] });
+
+    expect(suggestion.trace).toContainEqual({
+      target: 'skill',
+      source: { kind: 'chaosToken', token: 'skull', effectKey: 'test.skull' },
+      change: -2,
+      total: 2,
+    });
+  });
+
   it.each([
     { sealed: 'none', commands: [] as Command[], value: -1 },
     {
