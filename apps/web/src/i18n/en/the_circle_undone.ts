@@ -20,7 +20,7 @@ export const theCircleUndoneTexts = {
     theWitchingHour: {
       resolution: {
         nightHowls:
-          'If The Night Howls advanced: each investigator adds a random basic Omen or Curse weakness to their deck, or suffers 1 mental trauma if they cannot.',
+          'If The Night Howls advanced: each investigator it defeated adds a random basic Omen or Curse weakness to their deck, or suffers 1 mental trauma if they cannot.',
         upgradeDecks: 'Each investigator spends experience on deck upgrades.',
       },
     },

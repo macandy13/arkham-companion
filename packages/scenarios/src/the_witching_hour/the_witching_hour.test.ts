@@ -222,6 +222,17 @@ describe('The Witching Hour resolutions', () => {
     });
   });
 
+  it('reminds the players of The Night Howls’ weakness or mental trauma without a resolution', () => {
+    const changes = campaign.proposeResolution(ctx, ended(), witchingHourResolutions, {
+      kind: 'noResolution',
+    });
+
+    expect(changes).toContainEqual({
+      kind: 'byHand',
+      textKey: 'scenario.theWitchingHour.resolution.nightHowls',
+    });
+  });
+
   const flute = { kind: 'list', entries: ['Mesmerizing Flute'] };
   it.each([
     { act: 'act 1 (R3)', onAct: undefined, mementos: undefined },
