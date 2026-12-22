@@ -353,7 +353,11 @@ export function conditionHolds(
     case 'not':
       return !conditionHolds(ctx, state, condition.condition, opened);
     case 'story':
-      return logConditionAnswer(state.campaign?.story ?? {}, playerCount, condition);
+    case 'difficulty':
+      return logConditionAnswer(
+        { story: state.campaign?.story ?? {}, playerCount, difficulty: state.meta.difficulty },
+        condition,
+      );
     default:
       return assertNever(condition);
   }

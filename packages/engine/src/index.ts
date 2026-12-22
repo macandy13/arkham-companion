@@ -390,6 +390,7 @@ export type {
   HandWrittenRecord,
   InvestigatorFate,
   LogCondition,
+  LogFacts,
   PlayedScenario,
   ScenarioOutcome,
   StoryCondition,

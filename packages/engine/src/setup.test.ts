@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  type Difficulty,
   CommandRejected,
   blankAgenda,
   blankEnemy,
@@ -1485,6 +1486,43 @@ describe('compileSetup when on the number of investigators', () => {
     expect(
       command.cards.filter((card) => card.code === 'acolyte').map((card) => card.zone),
     ).toEqual(acolytes.map((locationId) => ({ kind: 'atLocation', locationId })));
+  });
+});
+
+describe('compileSetup when on the difficulty', () => {
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('water_street_dawn'),
+      blankLocation('water_street_dusk'),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /** River of Blood: the Dawn location on Easy or Standard, the Dusk one on Hard or Expert. */
+  const def = makeDefinition({
+    setup: [
+      {
+        kind: 'when',
+        condition: { kind: 'difficulty', in: ['hard', 'expert'] },
+        then: [mainMap('water_street_dusk')],
+        otherwise: [mainMap('water_street_dawn')],
+      },
+    ],
+  });
+
+  it.each<{ difficulty: Difficulty; inPlay: string }>([
+    { difficulty: 'easy', inPlay: 'water_street_dawn' },
+    { difficulty: 'standard', inPlay: 'water_street_dawn' },
+    { difficulty: 'hard', inPlay: 'water_street_dusk' },
+    { difficulty: 'expert', inPlay: 'water_street_dusk' },
+  ])('puts $inPlay into play on $difficulty', ({ difficulty, inPlay }) => {
+    const command = scenario.compileSetup(
+      { ...ctx, scenario: def },
+      makeSetupOptions({ difficulty }),
+    );
+
+    expect(
+      command.cards.filter((card) => card.zone.kind === 'location').map((card) => card.code),
+    ).toEqual([inPlay]);
   });
 });
 
