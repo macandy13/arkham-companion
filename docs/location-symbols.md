@@ -44,7 +44,7 @@ Once comma is in (Return to the Night of the Zealot) the app draws all fifteen g
 | Night of the Zealot       | 24             | tilde, moon, hourglass, t, double_slash                      | those five (built, [#626])                  | 6            | 0         |
 | Return to NotZ            | 17             | heart, star, comma, t, moon, tilde                           | comma ([#637]); heart, star built in [#638] | 4            | 0         |
 | Core Set (2026)           | 26             | spade, clover, star, heart, hourglass, t, moon, double_slash | spade, clover, star, heart ([#638])         | 5            | 0         |
-| Children of Blood         | 42             | t, moon, hourglass, heart, star (from the guide, [#639])     | none                                        | ?            | 2         |
+| Children of Blood         | 42             | t, moon, hourglass, heart, star (from the guide, [#639])     | none                                        | ?            | 2+        |
 | The Dunwich Legacy        | 109            | all but spade                                                | blank disc ([#640])                         | 3            | 15        |
 | The Path to Carcosa       | 119            | all but spade                                                | none                                        | 0            | 16        |
 | The Forgotten Age         | 114            | all but spade, clover                                        | none                                        | 0            | 5         |
