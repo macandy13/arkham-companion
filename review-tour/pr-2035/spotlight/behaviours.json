@@ -1,0 +1,19 @@
+{
+  "head": "12e644402d537cff85aeafa7b1a8e3dc1f2cbe27",
+  "behaviours": [
+    {
+      "texts": [
+        "Abilities and reminders"
+      ],
+      "test": "campaign_past_midnight.spec.ts › the by-hand discard of a game set up past midnight",
+      "tablet": {
+        "before": "before-spotlight-fef3319976302c7d19a2-7b4af26a5a4fb10ce179-0-end.png",
+        "after": "after-spotlight-fef3319976302c7d19a2-7b4af26a5a4fb10ce179-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-fef3319976302c7d19a2-54c9c8dd9ee672863f22-0-end.png",
+        "after": "after-spotlight-phone-fef3319976302c7d19a2-54c9c8dd9ee672863f22-0-end.png"
+      }
+    }
+  ]
+}
