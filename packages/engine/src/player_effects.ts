@@ -38,7 +38,13 @@ import type {
 import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId, ReminderId } from './ids';
 import type { GridCell } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
-import type { ChaosToken, SkillName, TokenKind } from './state';
+import {
+  sealHolderOf,
+  type ChaosToken,
+  type SealedToken,
+  type SkillName,
+  type TokenKind,
+} from './state';
 import { encounterDeck, type ScenarioDeck, type Zone } from './zone';
 
 /*
@@ -157,9 +163,9 @@ export function sealChaosToken(token: ChaosToken, on: InvestigatorId): SealChaos
   return { type: 'SealChaosToken', token, investigatorId: on };
 }
 
-/** The token sealed on the investigator goes back into the chaos bag (`ReleaseChaosToken`). */
-export function releaseChaosToken(token: ChaosToken, from: InvestigatorId): ReleaseChaosToken {
-  return { type: 'ReleaseChaosToken', token, investigatorId: from };
+/** The `sealed` token goes back into the chaos bag from its holder (`ReleaseChaosToken`). */
+export function releaseChaosToken(sealed: SealedToken): ReleaseChaosToken {
+  return { type: 'ReleaseChaosToken', token: sealed.token, ...sealHolderOf(sealed) };
 }
 
 /** A player card attached to the card `host` in play, such as a Barricade (`AttachPlayerCard`). */
@@ -309,6 +315,19 @@ export function recordStory(key: string, value: StoryValue): RecordCampaignStory
  */
 export function placeLocation(location: InstanceId, map: MapId, at: GridCell): PutLocationIntoPlay {
   return { type: 'PutLocationIntoPlay', locationId: location, mapId: map, at };
+}
+
+/**
+ * The players put the location `location` into play in front of `investigator` on the map `map`
+ * (`PutLocationIntoPlay` with `inFrontOf`), as The Witching Hour's cards have an investigator put
+ * a Woods into play in front of them; the map draws it in that investigator's lane.
+ */
+export function placeLocationInFrontOf(
+  location: InstanceId,
+  map: MapId,
+  investigator: InvestigatorId,
+): PutLocationIntoPlay {
+  return { type: 'PutLocationIntoPlay', locationId: location, mapId: map, inFrontOf: investigator };
 }
 
 /** The game picks one of `among` at random with its seeded RNG (`PickAtRandom`). */

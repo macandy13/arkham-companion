@@ -4,6 +4,7 @@ import type { CampaignEvent, CampaignStarted, InvestigatorReplaced } from './cam
 import {
   createEmptyLog,
   changeTrauma,
+  suppliesOf,
   type CampaignInvestigator,
   type CampaignLog,
 } from './campaign_log';
@@ -40,6 +41,14 @@ export function applyEvent(log: CampaignLog, event: CampaignEvent): CampaignLog 
       return updateInvestigator(log, event.code, (investigator) => ({
         ...investigator,
         earnedCards: [...investigator.earnedCards, event.card],
+      }));
+    case 'SuppliesChanged':
+      return updateInvestigator(log, event.code, (investigator) => ({
+        ...investigator,
+        supplies: {
+          ...investigator.supplies,
+          [event.supply]: suppliesOf(investigator, event.supply) + event.delta,
+        },
       }));
     case 'InvestigatorReplaced':
       return applyInvestigatorReplaced(log, event);

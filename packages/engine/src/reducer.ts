@@ -45,6 +45,8 @@ import { seedRng } from './rng';
 import { withTokenDelta } from './tokens';
 import {
   emptyState,
+  sameSealHolder,
+  sealHolderOf,
   type CardInstance,
   type GameState,
   type Investigator,
@@ -506,13 +508,13 @@ function applyChaosTokenSealed(state: GameState, e: ChaosTokenSealed): GameState
   return {
     ...state,
     chaosBag: withoutFirst(state.chaosBag, e.token),
-    sealedTokens: [...state.sealedTokens, { token: e.token, investigatorId: e.investigatorId }],
+    sealedTokens: [...state.sealedTokens, { token: e.token, ...sealHolderOf(e) }],
   };
 }
 
 function applyChaosTokenReleased(state: GameState, e: ChaosTokenReleased): GameState {
   const sealed = state.sealedTokens.find(
-    (each) => each.token === e.token && each.investigatorId === e.investigatorId,
+    (each) => each.token === e.token && sameSealHolder(each, e),
   );
   if (!sealed) return state;
   return {

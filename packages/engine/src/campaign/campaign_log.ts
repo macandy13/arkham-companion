@@ -9,6 +9,7 @@ import {
   type InvestigatorCode,
   type ResolutionId,
   type ScenarioId,
+  type SupplyId,
 } from '../ids';
 import { CommandRejected } from '../rejection';
 import type { ChaosToken, Difficulty } from '../state';
@@ -55,6 +56,17 @@ export interface CampaignInvestigator {
    * may include in their deck.
    */
   readonly earnedCards: readonly CardCode[];
+  /**
+   * The supplies they carry and how many of each (The Forgotten Age: "Provisions" written twice
+   * is 2), bought in a supply shop and crossed off when used (`GainSupplies`, `UseSupplies`).
+   * Absent for none, as in every log stored before supplies existed.
+   */
+  readonly supplies?: Readonly<Partial<Record<SupplyId, number>>>;
+}
+
+/** How many of `supply` `investigator` carries; 0 for one they never had or used up. */
+export function suppliesOf(investigator: CampaignInvestigator, supply: SupplyId): number {
+  return investigator.supplies?.[supply] ?? 0;
 }
 
 /** An entry of a `crossableList` story record, e.g. a cultist who got away. */
@@ -109,7 +121,9 @@ export type LogCondition =
   | { readonly kind: 'story'; readonly story: StoryCondition }
   | { readonly kind: 'players'; readonly atLeast: number }
   | { readonly kind: 'difficulty'; readonly in: readonly Difficulty[] }
-  | { readonly kind: 'chaosBag'; readonly token: ChaosToken; readonly count: number };
+  | { readonly kind: 'chaosBag'; readonly token: ChaosToken; readonly count: number }
+  /** A living team member carries `supply` ("if any investigator has a map"). */
+  | { readonly kind: 'supply'; readonly supply: SupplyId };
 
 /**
  * What a `LogCondition` is answered from: the log's story (empty for a standalone game), the
@@ -123,6 +137,8 @@ export interface LogFacts {
   readonly playerCount: number;
   readonly difficulty: Difficulty;
   readonly chaosBag: readonly ChaosToken[];
+  /** The campaign's team, whose supplies `supply` reads; none for a standalone game. */
+  readonly investigators: CampaignLog['investigators'];
 }
 
 /**
@@ -366,6 +382,11 @@ export function logConditionHolds(facts: LogFacts, condition: LogCondition): boo
       return condition.in.includes(facts.difficulty);
     case 'chaosBag':
       return facts.chaosBag.filter((token) => token === condition.token).length === condition.count;
+    case 'supply':
+      return facts.investigators.some(
+        (investigator) =>
+          investigator.fate === 'alive' && suppliesOf(investigator, condition.supply) > 0,
+      );
     default:
       return assertNever(condition);
   }

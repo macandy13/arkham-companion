@@ -8,6 +8,8 @@ import type { CampaignCommand } from './campaign_commands';
 import {
   changeTrauma,
   findCurrentScenarioId,
+  findInvestigator,
+  suppliesOf,
   findTraumaFate,
   type CampaignLog,
   type ScenarioOutcome,
@@ -144,10 +146,18 @@ function withoutChangesForStandIns(
         return change.options.every((option) => !('code' in option));
       case 'byHand':
         return true;
+      case 'supplyShop':
+        return false;
       default:
         return assertNever(change);
     }
   });
+}
+
+/** The investigators a campaign command names: its `code`, or each of a group's `uses`. */
+function codesOf(command: CampaignCommand): InvestigatorCode[] {
+  if (command.type === 'UseGroupSupplies') return command.uses.map(({ code }) => code);
+  return 'code' in command ? [command.code] : [];
 }
 
 /**
@@ -167,7 +177,8 @@ export function withoutChangesForEliminated(
   const eliminated = new Set<InvestigatorCode>();
   return changes.filter((change) => {
     if (change.kind === 'choice')
-      return !change.options.some((option) => 'code' in option && eliminated.has(option.code));
+      return !change.options.some((option) => codesOf(option).some((code) => eliminated.has(code)));
+    if (change.kind === 'supplyShop') return !eliminated.has(change.code);
     if (change.kind !== 'command' || !('code' in change.command)) return true;
     const { command } = change;
     if (eliminated.has(command.code)) return false;
@@ -232,7 +243,9 @@ export function proposedCommands(changes: readonly ProposedChange[]): CampaignCo
         return [change.command];
       case 'choice':
         return change.options.slice(0, 1);
+      // A shop left as it is buys nothing: the points are lost.
       case 'byHand':
+      case 'supplyShop':
         return [];
       default:
         return assertNever(change);
@@ -256,6 +269,12 @@ function gameReader(ctx: EngineContext, game: GameState): StepReader<'game'> {
       (step.victoryDisplay ? victoryPoints(ctx, game) : 0) +
       (step.perCardIn === undefined ? 0 : countOnTable(ctx, game, step.perCardIn)),
     cardName: (code) => cardStats(ctx.cards, code).name,
+    teamSize: () => game.investigators.length,
+    // The game's copy of the log, which the players' records during the game have changed.
+    carried: (code, supply) => {
+      const member = game.campaign && findInvestigator(game.campaign, code);
+      return member ? suppliesOf(member, supply) : 0;
+    },
   };
 }
 
