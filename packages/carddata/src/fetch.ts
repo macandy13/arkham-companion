@@ -8,9 +8,10 @@ import { normalisePack } from './schema';
 /**
  * The packs `pnpm carddata:fetch` loads without arguments: the Chapter One core set first,
  * since Night of the Zealot is the first campaign, with its Return to box, then the Chapter Two
- * core set and Children of Blood.
+ * core set and Children of Blood, then The Circle Undone and The Forgotten Age. CI's Carddata check
+ * fetches these, so every pack `arkhamdb_check.test.ts` compares a scenario with must be listed.
  */
-export const DEFAULT_PACKS = ['core', 'rtnotz', 'core_2026', 'cob', 'tcu'];
+export const DEFAULT_PACKS = ['core', 'rtnotz', 'core_2026', 'cob', 'tcu', 'tfa'];
 
 export function packUrl(lang: CardLanguage, pack: string): string {
   return `${arkhamDbHost(lang)}/api/public/cards/${pack}.json?encounter=1`;
