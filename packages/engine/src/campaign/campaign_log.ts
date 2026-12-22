@@ -113,8 +113,10 @@ export type LogCondition =
 
 /**
  * What a `LogCondition` is answered from: the log's story (empty for a standalone game), the
- * number of investigators, the difficulty the game is played on and the chaos bag (the
- * campaign's; a standalone setup's is the scenario's bag for its difficulty).
+ * number of investigators, the difficulty the game is played on and the chaos bag: the
+ * campaign's, or a standalone setup's scenario bag for its difficulty, either as it was before
+ * the setup's own `addChaosTokens` steps. During play (`AbilityCondition`, which never asks
+ * `chaosBag`) it is the game's bag, without sealed tokens.
  */
 export interface LogFacts {
   readonly story: CampaignLog['story'];

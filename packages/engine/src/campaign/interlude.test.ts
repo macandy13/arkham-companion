@@ -15,6 +15,7 @@ import {
   type CampaignDefinition,
   type InterludeDefinition,
   type InterludeStep,
+  type InvestigatorCode,
   type Difficulty,
 } from '../index';
 
@@ -54,12 +55,17 @@ describe('findDueInterlude', () => {
 });
 
 describe('proposeInterlude', () => {
-  it.each<{ blood: number; trauma: boolean }>([
-    { blood: 12, trauma: true },
-    { blood: 11, trauma: false },
+  const mentalTraumaFor = (code: InvestigatorCode) => ({
+    kind: 'command',
+    command: { type: 'AddTrauma', code, kind: 'mental', amount: 1 },
+  });
+
+  it.each<{ blood: number; traumatized: InvestigatorCode[] }>([
+    { blood: 12, traumatized: [rolandMember.code, daisyMember.code] },
+    { blood: 11, traumatized: [] },
   ])(
     'gives each investigator 1 mental trauma only with exactly 12 blood tokens in the bag: $blood',
-    ({ blood, trauma }) => {
+    ({ blood, traumatized }) => {
       const proposal = campaign.proposeInterlude(
         { ...afterFirstScenario, chaosBag: ['0', ...Array<'blood'>(blood).fill('blood')] },
         interludeOf({
@@ -70,7 +76,7 @@ describe('proposeInterlude', () => {
         [],
       );
 
-      expect(proposal.kind === 'changes' && proposal.changes.length).toBe(trauma ? 2 : 0);
+      expect(proposal).toEqual({ kind: 'changes', changes: traumatized.map(mentalTraumaFor) });
     },
   );
 
