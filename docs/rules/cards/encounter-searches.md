@@ -36,11 +36,11 @@ The cards below search or dig through a deck, draw from a deck of their own, or 
 "Search the encounter deck and discard pile for a [[Cultist]] enemy and draw it. Shuffle the encounter deck" (Mysterious Chanting):
 
 - The investigator who drew the card picks one of the matching cards and draws it, resolving it like any draw (an enemy spawns engaged with them); with no match nothing is drawn (Grimoire, Search).
-  Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Mysterious Chanting › draws Wizard of the Order with no Cultist in play`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L637)
+  Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Mysterious Chanting › draws Wizard of the Order with no Cultist in play`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L639)
   Test: [`packages/engine/src/triggers.test.ts › doom on the nearest Cultist enemy, or a search for one › draws a cultist from $where when none is in play, then shuffles the deck`](../../../packages/engine/src/triggers.test.ts#L3184)
 - The engine takes the first match, deck first, for now (#346).
 - The shuffle is its own sentence, so it happens even while a Cultist is in play (our reading of the card text; no ruling found).
-  Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Mysterious Chanting › draws nothing with a Cultist in play, and shuffles the encounter deck`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L620)
+  Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Mysterious Chanting › draws nothing with a Cultist in play, and shuffles the encounter deck`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L622)
   Test: [`packages/engine/src/triggers.test.ts › doom on the nearest Cultist enemy, or a search for one › places no doom and finds nothing without a cultist in the game, but shuffles the deck`](../../../packages/engine/src/triggers.test.ts#L3162)
 - Ghoul Pits searches once per point its agility test fails by, each search drawing one Swarm of Rats, and its "Shuffle the encounter deck" is its own sentence too, so a passed test shuffles as well (our reading; no ruling found).
   Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering location and enemy abilities › has tank draw a Swarm of Rats per point failed in the Ghoul Pits, then shuffles the deck`](../../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L427)
@@ -58,41 +58,46 @@ The cards below search or dig through a deck, draw from a deck of their own, or 
   Test: [`packages/scenarios/src/spreading_flames/spreading_flames.test.ts › Spreading Flames act 3, Searching for Dr. Armitage › the search for 1 Fire! per investigator, 2 investigators › shuffles the encounter deck once both copies are drawn`](../../../packages/scenarios/src/spreading_flames/spreading_flames.test.ts#L492)
 - The lead picks the copies, and with them how many Fire! stay in the deck. The engine takes the first copies, deck first, without asking: the same shortcut as Mysterious Chanting (#346).
 
-A search the players carry out by hand (Search the deck in the encounter dialog, for a card the app leaves to them):
+A search the players carry out by hand (Search the deck in the encounter dialog, of the encounter deck or a scenario deck such as the Cultist deck, for a card the app leaves to them):
 
 - It shows all the deck's cards in their order, top first ([Search](https://arkhamdb.com/rules#Search): the searcher may look at all cards in the searched area). On one shared screen every player sees them, a simplification for a cooperative table.
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › lays the deck out top first`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L521)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › lays the deck out top first`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L585)
 - A card the players pick from the deck or the discard pile is drawn and resolves like any draw.
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard of one named card › draws that card out of the discard pile, not the top of the deck`](../../../packages/engine/src/encounter.test.ts#L612)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › draws Rotting Remains for Alder from the discard pile, leaving Ancient Evils in the deck`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L591)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard of one named card › draws that card out of the discard pile, not the top of the deck`](../../../packages/engine/src/encounter.test.ts#L613)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › draws Rotting Remains for Alder from the discard pile, leaving Ancient Evils in the deck`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L655)
 - The deck is shuffled when the search ends ([Search](https://arkhamdb.com/rules#Search): "If an effect searches an entire deck, the deck must be shuffled upon completion of the search"), however the players end it: a draw, Spawn or Put into play from the search shuffles it first (the card is named, so the shuffle doesn't change which), "Shuffle the deck" ends a search without a draw, and closing the search shuffles it too.
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › draws Rotting Remains for Alder from under Ancient Evils`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L531)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck and hands Rotting Remains to onPutIntoPlay, to attach it from under Ancient Evils`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L555)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck to end the search, back on the deck view`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L544)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck when the search is closed`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L579)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › draws Rotting Remains for Alder from under Ancient Evils`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L595)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck and hands Rotting Remains to onPutIntoPlay, to attach it from under Ancient Evils`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L619)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck to end the search, back on the deck view`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L608)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck when the search is closed`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L643)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › ScenarioDeckPile › searches the Cultist deck top first and shuffles it when the search ends`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L392)
 
 ## A deck of its own
 
 The Midnight Masks' Cultist deck is a deck of its own, out of play:
 
 - At setup the five unique Cultists of the Cult of Umôrdhoth are shuffled into it, while The Masked Hunter is set aside (act 01123: "not all 6 are in the Cultist deck").
-  Test: [`packages/engine/src/setup.test.ts › compileSetup › shuffles the Cultist deck to the order of seed $seed, leaving a set-aside card in place`](../../../packages/engine/src/setup.test.ts#L147)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup › shuffles the Cultist deck to the order of seed $seed, leaving a set-aside card in place`](../../../packages/engine/src/setup.test.ts#L153)
 - "Draw the top card of the Cultist deck" draws an encounter card (RR "Encounter Deck": encounter cards are any non-player cards of the scenario), so it resolves like any encounter draw: revelation and forced "when drawn" effects, peril, and an enemy [spawns](../spawn-and-engagement.md) by its spawn instruction, else engaged with the drawer, while any other card is discarded. A surge draws from the encounter deck ([surge](https://arkhamdb.com/rules#Surge)), and emptying the Cultist deck shuffles nothing back.
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard › spawns the top card of the Cultist deck engaged with the drawer and leaves the rest`](../../../packages/engine/src/encounter.test.ts#L641)
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard › discards a treachery drawn from the Cultist deck, as an encounter draw does`](../../../packages/engine/src/encounter.test.ts#L653)
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard › draws the top encounter card for a surging card from the Cultist deck`](../../../packages/engine/src/encounter.test.ts#L664)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard › spawns the top card of the Cultist deck engaged with the drawer and leaves the rest`](../../../packages/engine/src/encounter.test.ts#L642)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard › discards a treachery drawn from the Cultist deck, as an encounter draw does`](../../../packages/engine/src/encounter.test.ts#L654)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard › draws the top encounter card for a surging card from the Cultist deck`](../../../packages/engine/src/encounter.test.ts#L665)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard › rejects a draw from an empty deck`](../../../packages/engine/src/encounter.test.ts#L707)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › ScenarioDeckPile › draws the top cultist, Herman Collins, for Alder`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L382)
+- Shuffling the Cultist deck leaves the encounter deck as it is.
+  Test: [`packages/engine/src/encounter.test.ts › ShuffleScenarioDeck › shuffles that deck and leaves the encounter deck alone`](../../../packages/engine/src/encounter.test.ts#L932)
 - With the deck empty the act's action can't change the game state, so it can't be taken and its clues aren't spent (an ability can be initiated only if its effect could change the game state, [Abilities](https://arkhamdb.com/rules#Abilities)); the engine refuses the action as a whole, so nobody pays, though it still offers the action.
-  Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Uncovering the Conspiracy › is refused with the Cultist deck empty, and nobody pays`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L328)
+  Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Uncovering the Conspiracy › is refused with the Cultist deck empty, and nobody pays`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L330)
 
 ## The card beneath your location
 
 "Draw the facedown card beneath your location" (Augurs of Flame, Smoke and Mirrors act 1):
 
 - The card is turned face up and resolves like any encounter draw, as a card from the Cultist deck does: an enemy [spawns](../spawn-and-engagement.md) by its spawn instruction, else engaged with the drawer, and an aloof one stays unengaged at the location. Smoke and Mirrors deals only facedown cards beneath its locations, so the engine draws the top card there.
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard › beneath a location › turns up the facedown card beneath the hall and spawns it engaged with her`](../../../packages/engine/src/encounter.test.ts#L728)
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard › beneath a location › leaves an aloof enemy unengaged at her location`](../../../packages/engine/src/encounter.test.ts#L741)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard › beneath a location › turns up the facedown card beneath the hall and spawns it engaged with her`](../../../packages/engine/src/encounter.test.ts#L729)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard › beneath a location › leaves an aloof enemy unengaged at her location`](../../../packages/engine/src/encounter.test.ts#L742)
 - With no facedown card there the action can't change the game state, so it isn't taken and its clues aren't spent, as with an empty Cultist deck above.
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard › beneath a location › rejects the draw with nothing beneath the hall`](../../../packages/engine/src/encounter.test.ts#L772)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard › beneath a location › rejects the draw with nothing beneath the hall`](../../../packages/engine/src/encounter.test.ts#L773)
 
 ## Discarding until a card turns up
 
@@ -106,8 +111,8 @@ The Midnight Masks' Cultist deck is a deck of its own, out of play:
   Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Into the Darkness, advancing › spawns $spawned at the Ritual Site with $players players, $defeated of them defeated`](../../../packages/scenarios/src/the_devourer_below/cards.test.ts#L600)
   Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Into the Darkness, advancing › spawns the only enemy left with 3 players, then shuffles the emptied deck back`](../../../packages/scenarios/src/the_devourer_below/cards.test.ts#L616)
   Test: [`packages/engine/src/triggers.test.ts › repeating effects for each card of a list › spawns each of the top 2 discarded enemies, each named as that card`](../../../packages/engine/src/triggers.test.ts#L4631)
-  Test: [`packages/engine/src/encounter.test.ts › ShuffleEncounterDiscard › only if the deck is empty › with $deckCards in the deck leaves $deck in it`](../../../packages/engine/src/encounter.test.ts#L814)
-  Test: [`packages/engine/src/encounter.test.ts › DiscardEncounterCardsUntil › discards from the top until $count enemies are discarded, or the whole deck when fewer are left`](../../../packages/engine/src/encounter.test.ts#L868)
-  Test: [`packages/engine/src/encounter.test.ts › DiscardEncounterCardsUntil › discards nothing when no enemy is left in the deck`](../../../packages/engine/src/encounter.test.ts#L883)
+  Test: [`packages/engine/src/encounter.test.ts › ShuffleEncounterDiscard › only if the deck is empty › with $deckCards in the deck leaves $deck in it`](../../../packages/engine/src/encounter.test.ts#L815)
+  Test: [`packages/engine/src/encounter.test.ts › DiscardEncounterCardsUntil › discards from the top until $count enemies are discarded, or the whole deck when fewer are left`](../../../packages/engine/src/encounter.test.ts#L869)
+  Test: [`packages/engine/src/encounter.test.ts › DiscardEncounterCardsUntil › discards nothing when no enemy is left in the deck`](../../../packages/engine/src/encounter.test.ts#L884)
 - When the match is only in the discard (Infested Pipes late in Queen of Ash), the engine discards the rest of the deck, shuffles the discard back in and goes on discarding until the match turns up.
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard with a match › discards the whole deck and shuffles the discard back in when the only match is in the discard`](../../../packages/engine/src/encounter.test.ts#L557)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard with a match › discards the whole deck and shuffles the discard back in when the only match is in the discard`](../../../packages/engine/src/encounter.test.ts#L558)

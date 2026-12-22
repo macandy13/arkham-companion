@@ -18,6 +18,9 @@ import {
   placeDoomOnAgenda,
   PlayTable,
   addReminder,
+  scenarioDeck,
+  scenarioDeckName,
+  shuffleScenarioDeck,
   removeReminder,
   type Phase,
   setAside,
@@ -434,6 +437,19 @@ describe('gameLog', () => {
     table.play({ type: 'RemoveScenarioCounter', name: counterName('Time') });
 
     expect(lastStepOf(t, table)).toEqual(['Counter Time removed']);
+  });
+
+  it('tells that the Cultist deck was shuffled', () => {
+    const cultist = scenarioDeckName('cultist');
+    const table = PlayTable.start(
+      rolandsTurn
+        .withCard(instanceId('herman_collins'), blankEnemy('Herman Collins'), scenarioDeck(cultist))
+        .withCard(instanceId('ruth_turner'), blankEnemy('Ruth Turner'), scenarioDeck(cultist)),
+    );
+
+    table.play(shuffleScenarioDeck(cultist));
+
+    expect(lastStepOf(t, table)).toEqual(['The Cultist deck is shuffled']);
   });
 
   it('names the only investigator a random pick could pick', () => {

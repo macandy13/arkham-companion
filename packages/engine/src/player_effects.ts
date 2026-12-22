@@ -29,6 +29,7 @@ import type {
   ResetDeck,
   SealChaosToken,
   ShuffleEncounterDeck,
+  ShuffleScenarioDeck,
   StageDeck,
   SwapPlaces,
 } from './commands';
@@ -36,7 +37,7 @@ import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId, Reminder
 import type { GridCell } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
 import type { ChaosToken, SkillName, TokenKind } from './state';
-import { encounterDeck, type Zone } from './zone';
+import { encounterDeck, type ScenarioDeck, type Zone } from './zone';
 
 /*
  * What the players carry out by hand on the play screen that card data never writes, as plain
@@ -228,6 +229,20 @@ export function drawPickedCard(
   from: Zone,
 ): DrawCard {
   return { type: 'DrawCard', investigatorId: investigator, from, pick: { card } };
+}
+
+/**
+ * The investigator draws the top card of the deck `from` (the encounter deck or a scenario deck,
+ * whose Draw the header offers) and resolves it as an encounter card (`DrawCard`): the generic
+ * form of `encounterDraw`, which the engine's own encounter steps use.
+ */
+export function drawTopCard(investigator: InvestigatorId, from: Zone): DrawCard {
+  return { type: 'DrawCard', investigatorId: investigator, from };
+}
+
+/** The players shuffle a deck of the scenario's own, as after a search (`ShuffleScenarioDeck`). */
+export function shuffleScenarioDeck(deck: ScenarioDeck): ShuffleScenarioDeck {
+  return { type: 'ShuffleScenarioDeck', deck };
 }
 
 /**

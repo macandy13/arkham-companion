@@ -18,6 +18,8 @@ import {
   outOfGame,
   playAreaOf,
   PlayTable,
+  scenarioDeck,
+  scenarioDeckName,
   setAside,
   shuffleIntoEncounterDeck,
   threatAreaOf,
@@ -126,6 +128,31 @@ describe('cardDestinations', () => {
     expect(cardDestinations(table().board, moved)).toEqual(destinations);
   });
 
+  it('offers the top, the bottom of and shuffling into the Cultist deck after the encounter deck', () => {
+    const cultist = scenarioDeckName('cultist');
+    const board = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withScenarioDecks([cultist])
+        .withCard(
+          voices,
+          blankTreachery('dissonant_voices', { encounterCode: masks }),
+          encounterDiscard,
+        ),
+    ).board;
+
+    expect(
+      cardDestinations(board, { id: voices, type: 'treachery', encounterSet: masks }).filter(
+        ({ to }) => to === 'encounterDeck' || to === 'scenarioDeck',
+      ),
+    ).toEqual([
+      ...deckEnds,
+      { to: 'scenarioDeck', deck: cultist, end: 'top' },
+      { to: 'scenarioDeck', deck: cultist, end: 'bottom' },
+      { to: 'scenarioDeck', deck: cultist, end: 'shuffled' },
+    ]);
+  });
+
   it('leaves out the agenda deck for a card already next to it', () => {
     const board = table();
     board.play(move(voices, nextToDeck('agenda')));
@@ -160,6 +187,10 @@ describe('destinationEffects', () => {
     {
       destination: { to: 'encounterDeck', end: 'shuffled' },
       effects: shuffleIntoEncounterDeck(voices),
+    },
+    {
+      destination: { to: 'scenarioDeck', deck: scenarioDeckName('cultist'), end: 'shuffled' },
+      effects: [move(voices, scenarioDeck(scenarioDeckName('cultist')), 'shuffled')],
     },
     { destination: { to: 'setAside' }, effects: [move(voices, setAside)] },
     { destination: { to: 'outOfGame' }, effects: [move(voices, outOfGame)] },

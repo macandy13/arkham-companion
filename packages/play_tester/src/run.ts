@@ -9,6 +9,7 @@ import {
   nextInt,
   nextU32,
   PlayTable,
+  scenario,
   seedRng,
   shuffle,
   type CardName,
@@ -164,18 +165,33 @@ export function setUpTable(run: Run): PlayTable {
 }
 
 /**
- * How `run`'s scenario is set up: its seats and game seed, and its difficulty or, in a campaign
- * game, the log it starts from. The web replay starts a saved game with them (`startGame`), so it
- * plays the same game as `setUpTable`.
+ * How `run`'s scenario is set up: its seats and game seed, its difficulty or, in a campaign
+ * game, the log it starts from, and an answer to each setup question (`setupChoicesFor`). The web
+ * replay starts a saved game with them (`startGame`), so it plays the same game as `setUpTable`.
  */
 export function setupOptions(run: Run): SetupOptions {
   const investigators = run.seats.map((name) => {
     const card = seatedInvestigator(name, run.blanks);
     return { id: investigatorId(card.code), code: card.code };
   });
+  const choices = setupChoicesFor(run);
   return run.campaign
-    ? { seed: run.gameSeed, campaign: run.campaign, investigators }
-    : { seed: run.gameSeed, difficulty: run.difficulty, investigators };
+    ? { seed: run.gameSeed, campaign: run.campaign, investigators, choices }
+    : { seed: run.gameSeed, difficulty: run.difficulty, investigators, choices };
+}
+
+/**
+ * The answer `run` gives each setup question its scenario asks (`scenario.setupChoicesOf`): picked
+ * by the game seed, so a recorded run replays with the same answers and many runs try every option.
+ */
+function setupChoicesFor(run: Run): Record<string, string> {
+  const questions = scenario.setupChoicesOf(scenarioContext(run).scenario.setup);
+  return Object.fromEntries(
+    questions.map((question, index) => {
+      const option = question.options[(run.gameSeed + index) % question.options.length];
+      return [question.key, option?.key ?? ''];
+    }),
+  );
 }
 
 /**
