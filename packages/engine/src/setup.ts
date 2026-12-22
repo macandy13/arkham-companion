@@ -454,6 +454,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
         playerCount,
         difficulty,
         chaosBag: log ? log.chaosBag : def.chaosBag[difficulty],
+        investigators: log?.investigators ?? [],
       },
       choices: options.choices ?? {},
       pick: seededPicker(options.seed ^ STEP_PICK_STREAM),
@@ -648,6 +649,7 @@ export function storyReadsOfSetup(
             playerCount: log.investigators.length,
             difficulty: log.difficulty,
             chaosBag: log.chaosBag,
+            investigators: log.investigators,
           },
           condition,
         );

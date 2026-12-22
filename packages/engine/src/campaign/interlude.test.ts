@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   campaignContext,
   campaignRejectionOf,
+  agnesMember,
   daisyMember,
   makeCampaignLog,
   rolandMember,
@@ -12,7 +13,10 @@ import {
   cardCode,
   interludeId,
   scenarioId,
+  supplyId,
+  type CampaignCommand,
   type CampaignDefinition,
+  type InvestigatorCode,
   type InterludeDefinition,
   type InterludeStep,
   type InvestigatorCode,
@@ -22,6 +26,7 @@ import {
 const firstScenario = scenarioId('first_scenario');
 const secondScenario = scenarioId('second_scenario');
 const theSurvivors = interludeId('the_survivors');
+const theProlog = interludeId('the_prologue');
 
 /** An interlude after the first scenario with `steps`. */
 function interludeOf(...steps: InterludeStep[]): InterludeDefinition {
@@ -51,6 +56,116 @@ describe('findDueInterlude', () => {
     ['once the campaign is over', { ...afterFirstScenario, result: 'lost' as const }, undefined],
   ])('%s', (_, log, due) => {
     expect(campaign.findDueInterlude(definition, log)?.id).toBe(due);
+  });
+
+  it.each([
+    ['before any scenario was played', makeCampaignLog(), theProlog],
+    ['after the first scenario', afterFirstScenario, undefined],
+  ])('names a prologue %s', (_, log, due) => {
+    const withProlog: CampaignDefinition = {
+      ...definition,
+      interludes: [{ id: theProlog, steps: [] }],
+    };
+
+    expect(campaign.findDueInterlude(withProlog, log)?.id).toBe(due);
+  });
+});
+
+describe('proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, Agnes none)', () => {
+  const provisions = supplyId('provisions');
+  const expedition = makeCampaignLog({
+    investigators: [
+      { ...rolandMember, supplies: { [provisions]: 2 } },
+      { ...daisyMember, supplies: { [provisions]: 1 } },
+      agnesMember,
+    ],
+    playedScenarios: [{ scenarioId: firstScenario, outcome: { kind: 'noResolution' } }],
+    position: 1,
+  });
+  const uses = (code: InvestigatorCode, count: number): CampaignCommand => ({
+    type: 'UseSupplies',
+    code,
+    supply: provisions,
+    count,
+  });
+
+  it('has roland and daisy each use 1 provisions, passing over agnes', () => {
+    const proposal = campaign.proposeInterlude(
+      expedition,
+      interludeOf({ kind: 'useSupplies', to: 'each', supply: provisions, count: 'one' }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'command', command: uses(rolandMember.code, 1) },
+        { kind: 'command', command: uses(daisyMember.code, 1) },
+      ],
+    });
+  });
+
+  it('crosses off all of them: roland’s 2 and daisy’s 1', () => {
+    const proposal = campaign.proposeInterlude(
+      expedition,
+      interludeOf({ kind: 'useSupplies', to: 'each', supply: provisions, count: 'all' }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'command', command: uses(rolandMember.code, 2) },
+        { kind: 'command', command: uses(daisyMember.code, 1) },
+      ],
+    });
+  });
+
+  it('offers roland or daisy to use one, the players’ pick', () => {
+    const proposal = campaign.proposeInterlude(
+      expedition,
+      interludeOf({
+        kind: 'useSupplies',
+        to: 'each',
+        supply: provisions,
+        count: 'one',
+        choose: true,
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'choice', options: [uses(rolandMember.code, 1), uses(daisyMember.code, 1)] },
+      ],
+    });
+  });
+
+  it.each([
+    { supply: provisions, then: 'eatsWell' },
+    { supply: supplyId('map'), then: 'getsLost' },
+  ])('takes the branch of "an investigator has $supply"', ({ supply, then }) => {
+    const proposal = campaign.proposeInterlude(
+      expedition,
+      interludeOf({
+        kind: 'when',
+        condition: { kind: 'supply', supply },
+        then: [{ kind: 'record', key: 'eatsWell', value: { kind: 'flag', value: true } }],
+        otherwise: [{ kind: 'record', key: 'getsLost', value: { kind: 'flag', value: true } }],
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: then, value: { kind: 'flag', value: true } },
+        },
+      ],
+    });
   });
 });
 
@@ -390,6 +505,21 @@ describe('applyInterlude', () => {
         campaign.applyInterlude(campaignContext, makeCampaignLog(), interludeOf(), []),
       ),
     ).toEqual({ code: 'interludeNotDue', interludeId: theSurvivors });
+  });
+
+  it('writes a prologue before the first scenario: roland takes a rope', () => {
+    const rope = supplyId('rope');
+    const written = campaign.applyInterlude(
+      campaignContext,
+      makeCampaignLog(),
+      { id: theProlog, steps: [] },
+      [{ type: 'GainSupplies', code: rolandMember.code, supply: rope, count: 1 }],
+    );
+
+    expect(campaign.findInvestigator(written.log, rolandMember.code)?.supplies).toEqual({
+      rope: 1,
+    });
+    expect(written.log.playedInterludes).toEqual([theProlog]);
   });
 
   it('refuses an interlude of a campaign that is over', () => {

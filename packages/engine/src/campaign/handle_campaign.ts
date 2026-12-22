@@ -17,6 +17,8 @@ import {
   handleAddTrauma,
   handleAwardXp,
   handleEarnCard,
+  handleGainSupplies,
+  handleUseSupplies,
   handleMarkFate,
   handleJoinCampaign,
   handleLeaveCampaign,
@@ -70,6 +72,10 @@ export function handleCommand(
       return handleMarkFate(log, command.code, 'devoured');
     case 'EarnCard':
       return handleEarnCard(log, command);
+    case 'GainSupplies':
+      return handleGainSupplies(log, command);
+    case 'UseSupplies':
+      return handleUseSupplies(log, command);
     case 'ReplaceInvestigator':
       return handleReplaceInvestigator(ctx, log, command);
     case 'LeaveCampaign':

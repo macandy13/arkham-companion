@@ -436,6 +436,23 @@ export const appTexts = {
   notice: { dismiss: 'OK' },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
   scenarioDecks: { cultist: 'Kultistendeck', exploration: 'Erkundungsdeck' },
+  /** Supplies an investigator carries on an expedition (`CampaignInvestigator.supplies`), by `SupplyId`. */
+  supplies: {
+    provisions: 'Proviant',
+    medicine: 'Medizin',
+    rope: 'Seil',
+    blanket: 'Decke',
+    canteen: 'Feldflasche',
+    torches: 'Fackeln',
+    compass: 'Kompass',
+    map: 'Karte',
+    binoculars: 'Fernglas',
+    chalk: 'Kreide',
+    pendant: 'Anhänger',
+    gasoline: 'Benzin',
+    pocketknife: 'Taschenmesser',
+    pickaxe: 'Spitzhacke',
+  },
   reliance: {
     title: 'Was die App meldet',
     levels: {
@@ -1342,6 +1359,10 @@ export const appTexts = {
     insane: '{{name}} ist wahnsinnig',
     devoured: '{{name}} ist verschlungen',
     earnCard: '{{name}} erhält {{card}}',
+    gainSupplies_one: '{{name}} nimmt {{supply}} mit',
+    gainSupplies_other: '{{name}} nimmt {{count}}× {{supply}} mit',
+    useSupplies_one: '{{name}} verbraucht {{supply}}',
+    useSupplies_other: '{{name}} verbraucht {{count}}× {{supply}}',
     addToken: '$t(chaosBag.addToken)',
     removeToken: '$t(chaosBag.remove)',
     campaignEnds: {

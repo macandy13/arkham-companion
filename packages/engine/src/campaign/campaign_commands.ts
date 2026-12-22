@@ -5,6 +5,7 @@ import type {
   InterludeId,
   InvestigatorCode,
   ScenarioId,
+  SupplyId,
 } from '../ids';
 import type { ChaosToken, Difficulty } from '../state';
 import type {
@@ -33,6 +34,8 @@ export type CampaignCommand =
   | MarkInsane
   | MarkDevoured
   | EarnCard
+  | GainSupplies
+  | UseSupplies
   | ReplaceInvestigator
   | LeaveCampaign
   | JoinCampaign
@@ -143,6 +146,28 @@ export interface EarnCard {
   readonly type: 'EarnCard';
   readonly code: InvestigatorCode;
   readonly card: CardCode;
+}
+
+/**
+ * A living team member takes `count` more of `supply` on the expedition, bought in a supply shop
+ * (`supplyShop`). Produces `SuppliesChanged`.
+ */
+export interface GainSupplies {
+  readonly type: 'GainSupplies';
+  readonly code: InvestigatorCode;
+  readonly supply: SupplyId;
+  readonly count: number;
+}
+
+/**
+ * A living team member uses up `count` of the `supply` they carry and crosses it off ("each
+ * investigator must use 1 provisions"); never more than they carry. Produces `SuppliesChanged`.
+ */
+export interface UseSupplies {
+  readonly type: 'UseSupplies';
+  readonly code: InvestigatorCode;
+  readonly supply: SupplyId;
+  readonly count: number;
 }
 
 /**

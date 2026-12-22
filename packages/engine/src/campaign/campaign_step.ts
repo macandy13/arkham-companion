@@ -1,6 +1,6 @@
 import { assertNever } from '@arkham/util';
 import type { AbilityCondition, RepeatedRef } from '../abilities';
-import type { CardCode, InvestigatorCode } from '../ids';
+import type { CardCode, InvestigatorCode, SupplyId } from '../ids';
 import type { ChaosToken } from '../state';
 import type { CampaignCommand } from './campaign_commands';
 import type { CampaignResult, LogCondition, StoryValue, TraumaKind } from './campaign_log';
@@ -77,6 +77,19 @@ export type CampaignStep<S extends StepSource> =
       readonly kind: 'earnCard';
       readonly to: StepTarget<S>;
       readonly card: CardCode;
+      readonly choose?: true;
+    }
+  /**
+   * "Each investigator must use 1 provisions" (`count` 'one'), "cross off all medicine" (`count`
+   * 'all'): `UseSupplies` for each investigator `to` names who carries the supply, or with
+   * `choose` for one of them the players pick. Whoever carries none is passed over; what that
+   * costs them is a step of its own.
+   */
+  | {
+      readonly kind: 'useSupplies';
+      readonly to: StepTarget<S>;
+      readonly supply: SupplyId;
+      readonly count: 'one' | 'all';
       readonly choose?: true;
     }
   | { readonly kind: 'markKilled'; readonly to: StepTarget<S> }
@@ -165,11 +178,12 @@ export type StepProposal =
 /**
  * What the steps read, from the ended game (`proposeResolution`) or the log
  * (`proposeInterlude`): whether a condition holds, whom a target names, what a table adds to an
- * experience award and the printed name of a card.
+ * experience award, the printed name of a card and how many of a supply an investigator carries.
  */
 export interface StepReader<S extends StepSource> {
   holds(condition: StepCondition<S>): boolean;
   targets(to: StepTarget<S>): readonly InvestigatorCode[];
+  carried(code: InvestigatorCode, supply: SupplyId): number;
   tableXp(step: Extract<CampaignStep<S>, { kind: 'awardXp' }>): number;
   cardName(code: CardCode): string;
 }
@@ -257,6 +271,19 @@ function proposeStep<S extends StepSource>(
         code,
         card: step.card,
       }));
+    case 'useSupplies': {
+      const carriers = reader
+        .targets(step.to)
+        .filter((code) => reader.carried(code, step.supply) > 0);
+      const uses = carriers.map((code): CampaignCommand => ({
+        type: 'UseSupplies',
+        code,
+        supply: step.supply,
+        count: step.count === 'one' ? 1 : reader.carried(code, step.supply),
+      }));
+      if (!step.choose) return uses.map(command);
+      return uses.length > 0 ? [{ kind: 'choice', options: uses }] : [];
+    }
     // A mark names its investigators outright: a choice of whom to eliminate would leave the
     // later steps unable to tell who is gone (`withoutChangesForEliminated`).
     case 'markKilled':

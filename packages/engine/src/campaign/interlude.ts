@@ -1,7 +1,7 @@
 import type { InterludeId, ScenarioId } from '../ids';
 import type { CampaignCommand } from './campaign_commands';
 import type { CampaignDefinition } from './campaign_definition';
-import { logConditionHolds, type CampaignLog } from './campaign_log';
+import { findInvestigator, logConditionHolds, suppliesOf, type CampaignLog } from './campaign_log';
 import { CampaignCommandRejected } from './campaign_rejection';
 import {
   executeCommands,
@@ -24,8 +24,11 @@ import { withoutChangesForEliminated } from './resolution';
 export interface InterludeDefinition {
   /** Stored in `CampaignLog.playedInterludes` once played. */
   readonly id: InterludeId;
-  /** `ScenarioDefinition.id` of the scenario the interlude follows. */
-  readonly afterScenario: ScenarioId;
+  /**
+   * `ScenarioDefinition.id` of the scenario the interlude follows; absent for a prologue, read
+   * before the first scenario (The Forgotten Age's supplies).
+   */
+  readonly afterScenario?: ScenarioId;
   /** What the interlude writes, in the order the campaign guide reads. */
   readonly steps: readonly InterludeStep[];
 }
@@ -110,6 +113,7 @@ function logReader(log: CampaignLog): StepReader<'log'> {
           playerCount: log.investigators.length,
           difficulty: log.difficulty,
           chaosBag: log.chaosBag,
+          investigators: log.investigators,
         },
         condition,
       );
@@ -128,5 +132,9 @@ function logReader(log: CampaignLog): StepReader<'log'> {
     tableXp: () => 0,
     // An interlude has no `recordNames` step, so it never names a card.
     cardName: (code) => code,
+    carried: (code, supply) => {
+      const member = findInvestigator(log, code);
+      return member ? suppliesOf(member, supply) : 0;
+    },
   };
 }

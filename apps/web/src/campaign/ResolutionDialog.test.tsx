@@ -8,6 +8,7 @@ import {
   emptyState,
   investigatorCode,
   resolutionId,
+  supplyId,
   scenarioId,
   type CampaignCommand,
   type CampaignInvestigator,
@@ -116,6 +117,10 @@ describe('ResolutionDialog', () => {
       { kind: 'command', command: houseBurned },
       { kind: 'command', command: rolandXp },
       { kind: 'command', command: { type: 'EarnCard', code: roland, card: litaChantler } },
+      {
+        kind: 'command',
+        command: { type: 'UseSupplies', code: roland, supply: supplyId('provisions'), count: 2 },
+      },
       upgradeDecks,
     ]);
 
@@ -132,6 +137,7 @@ describe('ResolutionDialog', () => {
     expect(group('Investigators')).toEqual([
       'Roland Banks earns 6 experience',
       'Roland Banks earns Lita Chantler',
+      'Roland Banks uses 2 Provisions',
     ]);
     expect(group('Chaos Bag')).toEqual(['No change.']);
     expect(group('At the table')).toEqual([

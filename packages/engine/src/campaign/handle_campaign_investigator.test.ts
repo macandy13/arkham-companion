@@ -9,7 +9,7 @@ import {
   roland,
   startedCampaign,
 } from '../../test/utils';
-import { cardCode, investigatorCode } from '../ids';
+import { cardCode, investigatorCode, supplyId } from '../ids';
 import { findInvestigator } from './campaign_log';
 import { executeCommand, handleCommand } from './handle_campaign';
 
@@ -195,6 +195,59 @@ describe('EarnCard', () => {
   });
 });
 
+describe('GainSupplies and UseSupplies', () => {
+  const provisions = supplyId('provisions');
+  /** Roland took 2 provisions; Daisy took none. */
+  const rolandWithProvisions = () =>
+    startedCampaign(
+      { investigators: [roland.code, daisy.code] },
+      { type: 'GainSupplies', code: roland.code, supply: provisions, count: 2 },
+    );
+
+  it('gives roland 2 provisions and daisy none', () => {
+    const log = rolandWithProvisions();
+
+    expect(findInvestigator(log, roland.code)?.supplies).toEqual({ provisions: 2 });
+    expect(findInvestigator(log, daisy.code)?.supplies).toBeUndefined();
+  });
+
+  it('crosses off 1 of roland’s 2 provisions', () => {
+    const log = executeCommand(campaignContext, rolandWithProvisions(), {
+      type: 'UseSupplies',
+      code: roland.code,
+      supply: provisions,
+      count: 1,
+    }).log;
+
+    expect(findInvestigator(log, roland.code)?.supplies).toEqual({ provisions: 1 });
+  });
+
+  it.each([
+    { who: 'roland, carrying 2', code: roland.code, carried: 2, requested: 3 },
+    { who: 'daisy, carrying none', code: daisy.code, carried: 0, requested: 1 },
+  ])('refuses $who to use $requested provisions', ({ code, carried, requested }) => {
+    const command = { type: 'UseSupplies', code, supply: provisions, count: requested } as const;
+
+    expect(
+      campaignRejectionOf(() => handleCommand(campaignContext, rolandWithProvisions(), command)),
+    ).toEqual({
+      code: 'notEnoughSupplies',
+      investigatorCode: code,
+      supply: provisions,
+      carried,
+      requested,
+    });
+  });
+
+  it.each([0, -1, 1.5])('refuses to give roland %s provisions', (count) => {
+    const command = { type: 'GainSupplies', code: roland.code, supply: provisions, count } as const;
+
+    expect(
+      campaignRejectionOf(() => handleCommand(campaignContext, rolandWithProvisions(), command)),
+    ).toEqual({ code: 'invalidAmount', amount: count });
+  });
+});
+
 describe('eliminated investigators (Roland is killed, Daisy is insane)', () => {
   const log = startedCampaign(
     { investigators: [roland.code, daisy.code] },
@@ -206,7 +259,7 @@ describe('eliminated investigators (Roland is killed, Daisy is insane)', () => {
     { code: roland.code, fate: 'killed' },
     { code: daisy.code, fate: 'insane' },
   ] as const)(
-    '$code ($fate) cannot gain XP, spend XP, gain trauma, be marked again or earn a card',
+    '$code ($fate) cannot gain XP, spend XP, gain trauma, be marked again, earn a card or take supplies',
     ({ code, fate }) => {
       const commands = [
         { type: 'AwardXp', code, amount: 1 },
@@ -215,6 +268,7 @@ describe('eliminated investigators (Roland is killed, Daisy is insane)', () => {
         { type: 'MarkKilled', code },
         { type: 'MarkInsane', code },
         { type: 'EarnCard', code, card: cardCode('lita') },
+        { type: 'GainSupplies', code, supply: supplyId('rope'), count: 1 },
       ] as const;
       for (const command of commands) {
         expect(campaignRejectionOf(() => handleCommand(campaignContext, log, command))).toEqual({

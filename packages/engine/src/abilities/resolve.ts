@@ -62,7 +62,7 @@ import {
   defaultScope,
   inRange,
 } from './types';
-import { logConditionAnswer } from '../campaign/campaign_log';
+import { logConditionAnswer, NO_LOG_FACTS } from '../campaign/campaign_log';
 import type { OpenedWindow } from './windows';
 import { cluesHeldForObjective } from './objectives';
 import {
@@ -360,6 +360,7 @@ export function conditionHolds(
           playerCount,
           difficulty: state.meta.difficulty,
           chaosBag: state.chaosBag,
+          investigators: state.campaign?.investigators ?? [],
         },
         condition,
       );
