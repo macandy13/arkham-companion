@@ -366,6 +366,7 @@ export const appTexts = {
   },
   encounter: {
     drawFor: 'Für {{name}} ziehen',
+    exploreFor: 'Für {{name}} erkunden',
     drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
     drawnLabel: 'Gezogene Begegnungskarten',
@@ -376,6 +377,7 @@ export const appTexts = {
     },
     went: '{{card}}: {{place}}',
     wentFor: '{{card}} für {{name}}: {{place}}',
+    explored: '{{name}} hat {{card}} gefunden, zum Ins-Spiel-Bringen',
     place: {
       encounterDeck: 'zurück im Begegnungsdeck',
       encounterDiscard: 'Ablagestapel',
@@ -975,6 +977,8 @@ export const appTexts = {
   attached: {
     title: 'Angehängt',
     attach: 'Karte anhängen',
+    more_one: '{{count}} weitere angehängte Karte',
+    more_other: '{{count}} weitere angehängte Karten',
     attachTo: 'Karte an {{host}} anhängen',
     changes: {
       value: '{{value}} {{by}}',

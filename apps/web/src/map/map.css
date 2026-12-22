@@ -409,24 +409,33 @@
 }
 
 /*
- * The slips of the cards attached to a location, stacked up from the tile's foot, the first at the
- * bottom: the card's name on the page, after a bar in its card type's colour.
+ * The strips of the cards attached to a location, tucked under the tile's foot, the first on top:
+ * the card's name on the page, after a bar in its card type's colour.
  */
 #map svg [data-part='attached'] {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
+  gap: 0;
   height: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Every box property set, so the slip outranks the home screen's framed `#app > main ul > li`. */
+/* The first strip's top lies under the tile's foot, so its name starts below the foot's edge. */
+#map svg [data-part='attached'] > li:first-child {
+  height: calc(var(--card-strip-height) + var(--card-strip-tuck));
+  padding-top: var(--card-strip-tuck);
+}
+
+/* Every box property set, so the strip outranks the home screen's framed `#app > main ul > li`. */
 #map svg [data-part='attached'] > li {
   --slip-colour: var(--color-card-encounter);
 
   display: flex;
-  flex: 1;
+  box-sizing: border-box;
+  flex: none;
+  height: var(--card-strip-height);
   align-items: center;
   gap: var(--card-slip-padding);
   min-height: 0;
@@ -610,14 +619,27 @@
   );
 }
 
-/* The + after the last slip: no card, so no bar, just a small round button at the stack's end. */
+/* The strip that counts the cards folded away: no one card, so no bar, centred in the card's ink. */
+#map svg [data-part='attached'] > li[data-part='more'] {
+  justify-content: center;
+  border-inline-start-width: var(--border-width);
+  border-inline-start-color: var(--color-face-page-shade);
+}
+
+/* The + after the last strip: no card, so no bar, just a small round button at the stack's end. */
 #map svg [data-part='attached'] > li[data-part='attach'] {
   display: flex;
-  flex: 2;
+  height: calc(2 * var(--card-strip-height));
   justify-content: flex-end;
   padding: 0;
   border: none;
   background: none;
+}
+
+/* With no card attached the + is the first strip, so it tucks under the foot as the first card would. */
+#map svg [data-part='attached'] > li[data-part='attach']:first-child {
+  height: calc(2 * var(--card-strip-height) + var(--card-strip-tuck));
+  padding-top: var(--card-strip-tuck);
 }
 
 #map svg [data-part='attached'] > li[data-part='attach'] > button {

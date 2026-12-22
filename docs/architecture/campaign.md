@@ -44,6 +44,7 @@ A scenario's resolutions are data on `ScenarioDefinition.resolutions` ([`resolut
 - a story card earned (`earnCard`),
 - the end of the campaign,
 - a record the players pick among `values` (`recordChoice`, a `choice`, when a draw at the table decides),
+- vengeance (`addVengeance`, The Forgotten Age): a count record (Yig's Fury) raised by the vengeance points of the victory display as the scenario ends (`vengeancePoints`, the same cards `victoryPoints` counts, `CardStats.vengeance`),
 - supplies crossed off (`useSupplies`, read from the log a resolution's game copied, `StepReader.carried`): one each or with `choose` by one the players pick ("any one investigator must cross off one gasoline"), all of it, or `perInvestigator` one per investigator from the group's pool, offered as a `choice` of `UseGroupSupplies` splits (the most even first) when more than one is possible and proposed directly when the split is forced, its `short` steps following once for each one missing ("choose an investigator to read Low on Rations"); whoever carries none is passed over,
 - or a step the players do by hand.
 
@@ -92,7 +93,7 @@ Its `InterludeStep`s are a resolution's steps that need no ended game (record, a
 
 Story keys of a campaign live next to its definition ([`story.ts`](../../packages/scenarios/src/night_of_the_zealot/story.ts)), so the scenario that writes a record and the one that reads it share the key.
 
-`CampaignDefinition.log` (`CampaignLogLayout`) says how the log page shows those records: which flags are campaign notes, in the guide's order, the campaign's own sheets (`LogSheet`, only `nameList` so far), and with `supplies` a Supplies field in each investigator's column. Every campaign's log is the same five shared sheets plus sheets of a few kinds, so a campaign adds data, not a page; a record that no note or sheet names stays hidden.
+`CampaignDefinition.log` (`CampaignLogLayout`) says how the log page shows those records: which flags are campaign notes, in the guide's order, the campaign's own sheets (`LogSheet`: `nameList`, and `tally` for a count drawn as tally marks such as Yig's Fury), and with `supplies` a Supplies field in each investigator's column. Every campaign's log is the same five shared sheets plus sheets of a few kinds, so a campaign adds data, not a page; a record that no note or sheet names stays hidden.
 
 ## Extension points
 

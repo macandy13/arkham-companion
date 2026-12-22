@@ -13,6 +13,7 @@ import {
   PlayTable,
   scenarioDeck,
   scenarioDeckName,
+  explorationDeck,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { EncounterPiles, HeaderPile, ScenarioDeckPile } from './EncounterPiles';
@@ -406,6 +407,35 @@ describe('ScenarioDeckPile', () => {
     expect(table.events).toContainEqual(
       expect.objectContaining({ type: 'DeckShuffled', zone: scenarioDeck(cultist) }),
     );
+  });
+
+  it('explores the exploration deck for Alder instead of drawing, setting the River Canyon aside', async () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study', { symbol: 'square', connectsTo: ['circle'] }), {
+          revealed: true,
+        })
+        .withInvestigator(alder, { locationId: study, name: 'Alder' })
+        .withScenarioDecks([explorationDeck])
+        .withCard(
+          instanceId('river_canyon'),
+          blankLocation('River Canyon', { symbol: 'circle' }),
+          scenarioDeck(explorationDeck),
+        ),
+    );
+    render(
+      <PlayingOn table={table}>
+        <ScenarioDeckPile deck={deckView(table)} board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: '1 card left in the Exploration deck' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Exploration deck' }));
+    expect(dialog.queryByRole('button', { name: 'Draw for Alder' })).toBeNull();
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Explore for Alder' }));
+    await act(async () => {});
+
+    expect(table.board.placeOf(instanceId('river_canyon'))).toEqual({ kind: 'setAside' });
   });
 });
 

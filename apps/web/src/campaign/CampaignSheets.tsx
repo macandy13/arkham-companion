@@ -10,6 +10,7 @@ import {
 import { assertNever } from '@arkham/util';
 import type { CampaignEntry } from '../scenarios/scenarioCatalog';
 import { ChaosTokenFace } from '../tokens/ChaosTokenFace';
+import { Tally } from './Tally';
 
 /**
  * The campaign notes, the campaign's own sheets in the order its `CampaignLogLayout` lists them,
@@ -165,8 +166,18 @@ function Sheet({
           </ul>
         </section>
       );
+    case 'tally': {
+      const heading = t(`${storyKey}.${sheet.record}`);
+      const count = campaign.countRecord(log.story[sheet.record]);
+      return (
+        <section data-sheet={sheet.kind} aria-labelledby={titleId}>
+          <h2 id={titleId}>{heading}</h2>
+          <Tally count={count} label={t('campaignLog.tally', { text: heading, count })} />
+        </section>
+      );
+    }
     default:
-      return assertNever(sheet.kind);
+      return assertNever(sheet);
   }
 }
 

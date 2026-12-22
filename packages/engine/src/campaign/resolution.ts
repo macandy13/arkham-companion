@@ -3,11 +3,12 @@ import { conditionHolds, countOnTable } from '../abilities';
 import { cardStats, type EngineContext } from '../cards';
 import type { InvestigatorCode, ResolutionId } from '../ids';
 import type { ChaosBagChange, ChaosToken, GameState, Investigator } from '../state';
-import { victoryPoints } from '../victory';
+import { vengeancePoints, victoryPoints } from '../victory';
 import type { CampaignCommand } from './campaign_commands';
 import {
   changeTrauma,
   findCurrentScenarioId,
+  countRecord,
   findInvestigator,
   suppliesOf,
   findTraumaFate,
@@ -270,6 +271,8 @@ function gameReader(ctx: EngineContext, game: GameState): StepReader<'game'> {
       (step.perCardIn === undefined ? 0 : countOnTable(ctx, game, step.perCardIn)),
     cardName: (code) => cardStats(ctx.cards, code).name,
     teamSize: () => game.investigators.length,
+    vengeance: () => vengeancePoints(ctx, game),
+    storyCount: (key) => countRecord(game.campaign?.story[key]),
     // The game's copy of the log, which the players' records during the game have changed.
     carried: (code, supply) => {
       const member = game.campaign && findInvestigator(game.campaign, code);
