@@ -62,7 +62,7 @@ import {
   defaultScope,
   inRange,
 } from './types';
-import { logConditionAnswer, NO_LOG_FACTS } from '../campaign/campaign_log';
+import { logConditionAnswer } from '../campaign/campaign_log';
 import type { OpenedWindow } from './windows';
 import { cluesHeldForObjective } from './objectives';
 import {

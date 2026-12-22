@@ -19,7 +19,6 @@ import {
   type InvestigatorCode,
   type InterludeDefinition,
   type InterludeStep,
-  type InvestigatorCode,
   type Difficulty,
 } from '../index';
 
