@@ -3,32 +3,42 @@ import { useTranslation } from 'react-i18next';
 import {
   encounterDeck,
   encounterDiscard,
+  scenarioDeck,
   type BoardView,
   type CardType,
   type EncounterCardView,
+  type ScenarioDeck,
   type Zone,
   drawPickedCard,
+  drawTopCard,
   shuffleEncounterDeck,
+  shuffleScenarioDeck,
 } from '@arkham/engine';
+import type { TFunction } from 'i18next';
 import { matchingFirst } from '@arkham/util';
 import { useCardPicture } from '../catalog/cardImages';
 import { CardDialog } from '../screens/CardDialog';
 import { CardStrip } from '../screens/CardStrip';
 import { PileCardActions, type RandomPick } from './PileCardActions';
 import { ActionButton, ActionGroup } from '../screens/ActionRow';
-import { encounterDraw } from '@arkham/engine';
 import { usePlay } from '../screens/PlayContext';
 import { useRandomPick } from '../screens/useRandomPick';
+import type { PlayerEffect } from '../state/gameActions';
 
-/** Where the encounter dialog opens (`EncounterDialog.start`): on the deck or on one of its piles. */
-export type EncounterPile = 'deck' | HeaderPileKind;
+/**
+ * Where the encounter dialog opens (`EncounterDialog.start`): on the encounter deck, on one of its
+ * piles, or on a deck of the scenario's own (`ScenarioDeckView`), which plays like the encounter
+ * deck.
+ */
+export type EncounterPile = 'deck' | HeaderPileKind | { scenarioDeck: ScenarioDeck };
 
 /** The piles the header fans beside its cards (`HeaderPile`), each opening the dialog on itself. */
 export type HeaderPileKind =
   'discard' | 'setAside' | 'victoryDisplay' | 'beneathAct' | 'nextToAct' | 'nextToAgenda';
 
 /**
- * The deck or pile tapped in the header (`start`) in full. Opened on the deck, it shows how many
+ * The deck or pile tapped in the header (`start`) in full. Opened on a deck (the encounter deck or
+ * a scenario deck such as the Cultist deck, `OpenDeck`), it shows how many
  * cards are left with a "Draw for …" button per active investigator (the one whose turn it is
  * first), as player cards and effects make an investigator draw outside the mythos phase. A draw
  * closes the dialog, so the card resolves in front of the players (its decisions in the decision
@@ -58,15 +68,16 @@ export function EncounterDialog({
 }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
-  const { deckCount, discard, setAside, victoryDisplay, beneathAct, nextToAct, nextToAgenda } =
+  const { discard, setAside, victoryDisplay, beneathAct, nextToAct, nextToAgenda } =
     board.encounter;
   const drawers = matchingFirst(
     board.investigators.filter((investigator) => investigator.status === 'active'),
     (investigator) => investigator.id === board.turn,
   );
   const [searching, setSearching] = useState(false);
-  const empty = deckCount === 0 && discard.length === 0;
-  const shuffle = shuffleEncounterDeck();
+  const deck = openDeck(board, start, t);
+  const deckCount = deck?.cards.length ?? 0;
+  const shuffle = deck?.shuffle ?? shuffleEncounterDeck();
   /**
    * Leaves Search the deck: a searched deck is shuffled when the search ends (RR "Search"), however
    * the players end it, so closing the dialog shuffles too.
@@ -86,7 +97,7 @@ export function EncounterDialog({
     random: RandomPick | undefined,
     { drawFrom, children }: { drawFrom?: Zone; children?: ReactNode } = {},
   ) => {
-    const searched = drawFrom === encounterDeck;
+    const searched = searching && drawFrom === deck?.zone;
     return (
       <PileCardActions
         board={board}
@@ -124,22 +135,22 @@ export function EncounterDialog({
     nextToAgenda: { title: t('encounter.nextToAgenda'), cards: nextToAgenda },
   };
 
-  if (start === 'deck' && searching)
+  if (deck && searching)
     return (
       <CardDialog
         name="encounter"
-        kicker={t('header.encounterDeck')}
-        title={t('encounter.searching', { count: deckCount })}
+        kicker={deck.title}
+        title={deck.searchingLabel}
         onCancel={endSearch}
         onClose={endSearch}
       >
         <PileStrip
           board={board}
-          title={t('header.encounterDeck')}
-          cards={board.encounter.deck}
+          title={deck.title}
+          cards={deck.cards}
           moves={(card, random) =>
             moves(card, random, {
-              drawFrom: encounterDeck,
+              drawFrom: deck.zone,
               children: (
                 <ActionGroup title={t('encounter.actions.search')}>
                   <ActionButton
@@ -159,24 +170,19 @@ export function EncounterDialog({
         />
       </CardDialog>
     );
-  if (start === 'deck')
+  if (deck)
     return (
-      <CardDialog
-        name="encounter"
-        title={t('header.encounterDeck')}
-        onCancel={onClose}
-        onClose={onClose}
-      >
-        <p>{t('header.encounterDeckCount', { count: deckCount })}</p>
+      <CardDialog name="encounter" title={deck.title} onCancel={onClose} onClose={onClose}>
+        <p>{deck.countLabel}</p>
         <footer>
           {drawers.map((investigator) => (
             <button
               key={investigator.id}
               type="button"
-              disabled={busy || empty}
+              disabled={busy || !deck.drawable}
               onClick={() => {
                 onClose();
-                void actions.perform(encounterDraw(investigator.id));
+                void actions.perform(drawTopCard(investigator.id, deck.zone));
               }}
             >
               {t('encounter.drawFor', { name: investigator.name })}
@@ -188,7 +194,7 @@ export function EncounterDialog({
         </footer>
       </CardDialog>
     );
-  const pile = piles[start];
+  const pile = piles[start as HeaderPileKind];
   return (
     <CardDialog
       name="encounter"
@@ -207,6 +213,51 @@ export function EncounterDialog({
       />
     </CardDialog>
   );
+}
+
+/**
+ * A deck the dialog opens on: its zone, its name, its cards top first, whether there is a card to
+ * draw (the encounter deck also refills from its discard pile) and how it is shuffled. Undefined
+ * for a pile.
+ */
+interface OpenDeck {
+  zone: Zone;
+  title: string;
+  /** "5 cards left in the Cultist deck". */
+  countLabel: string;
+  /** "Searching the Cultist deck (5)". */
+  searchingLabel: string;
+  cards: readonly EncounterCardView[];
+  drawable: boolean;
+  shuffle: PlayerEffect;
+}
+
+/** The deck `start` names (`OpenDeck`): the encounter deck or a scenario deck; none for a pile. */
+function openDeck(board: BoardView, start: EncounterPile, t: TFunction): OpenDeck | undefined {
+  const { deck, discard, scenarioDecks } = board.encounter;
+  if (start === 'deck')
+    return {
+      zone: encounterDeck,
+      title: t('header.encounterDeck'),
+      countLabel: t('header.encounterDeckCount', { count: deck.length }),
+      searchingLabel: t('encounter.searching', { count: deck.length }),
+      cards: deck,
+      drawable: deck.length > 0 || discard.length > 0,
+      shuffle: shuffleEncounterDeck(),
+    };
+  if (typeof start === 'string') return undefined;
+  const name = start.scenarioDeck;
+  const cards = scenarioDecks.find((view) => view.deck === name)?.cards ?? [];
+  const title = t(`scenarioDecks.${name}`);
+  return {
+    zone: scenarioDeck(name),
+    title,
+    countLabel: t('header.scenarioDeckCount', { count: cards.length, deck: title }),
+    searchingLabel: t('encounter.searchingScenarioDeck', { count: cards.length, deck: title }),
+    cards,
+    drawable: cards.length > 0,
+    shuffle: shuffleScenarioDeck(name),
+  };
 }
 
 /**
