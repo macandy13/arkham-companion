@@ -30,7 +30,7 @@ export const LOCATION_FACE = {
   tokens: { y: 274, first: 96, step: 46 },
 } as const;
 
-const { width, height } = LOCATION_FACE.size;
+const { width } = LOCATION_FACE.size;
 const middle = width / 2;
 
 /** The outline of a location's face, its corners rounded like a printed card's. */
