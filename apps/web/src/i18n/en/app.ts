@@ -432,6 +432,15 @@ export const appTexts = {
   notice: { dismiss: 'OK' },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
   scenarioDecks: { cultist: 'Cultist deck', exploration: 'Exploration deck' },
+  /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
+  supplyShop: {
+    legend: '{{name}}: {{left}} of {{points}} supply points left',
+    cost_one: '{{count}} point',
+    cost_other: '{{count}} points',
+    fewer: 'One {{supply}} fewer',
+    more: 'One {{supply}} more',
+    count: '{{supply}} taken',
+  },
   /** Supplies an investigator carries on an expedition (`CampaignInvestigator.supplies`), by `SupplyId`. */
   supplies: {
     provisions: 'Provisions',
@@ -1276,6 +1285,9 @@ export const appTexts = {
     mental: 'Mental',
     traumaCount: '{{count}} trauma',
     earnedCards: 'Earned story assets / weaknesses',
+    supplies: 'Supplies',
+    supply_one: '{{supply}}',
+    supply_other: '{{supply}} ×{{count}}',
     fate: { killed: 'killed', insane: 'insane', devoured: 'devoured' },
     scenarios: 'Scenarios',
     noResolution: 'no resolution',

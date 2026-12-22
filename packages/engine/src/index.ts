@@ -406,6 +406,7 @@ export type {
   LogSheet,
 } from './campaign/campaign_definition';
 export type { InterludeDefinition, InterludeStep } from './campaign/interlude';
+export type { SupplyOffer, SupplyPicks, SupplyShop } from './campaign/supply_shop';
 export type {
   CampaignStep,
   ProposedChange,
