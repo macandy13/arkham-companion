@@ -125,6 +125,8 @@ function endsCampaign(steps: readonly ResolutionStep[]): boolean {
         return endsCampaign(step.then) || endsCampaign(step.otherwise ?? []);
       case 'decide':
         return step.options.some((option) => endsCampaign(option.steps));
+      case 'useSupplies':
+        return endsCampaign(step.short ?? []);
       case 'record':
       case 'recordChoice':
       case 'recordNames':
@@ -137,6 +139,8 @@ function endsCampaign(steps: readonly ResolutionStep[]): boolean {
       case 'markInsane':
       case 'markDevoured':
       case 'byHand':
+      case 'supplyShop':
+      case 'addVengeance':
         return false;
       default:
         return assertNever(step);
