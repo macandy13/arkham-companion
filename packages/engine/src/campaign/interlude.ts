@@ -132,6 +132,7 @@ function logReader(log: CampaignLog): StepReader<'log'> {
     tableXp: () => 0,
     // An interlude has no `recordNames` step, so it never names a card.
     cardName: (code) => code,
+    teamSize: () => log.investigators.length,
     carried: (code, supply) => {
       const member = findInvestigator(log, code);
       return member ? suppliesOf(member, supply) : 0;

@@ -44,6 +44,11 @@ export interface CampaignLogLayout {
   readonly notes: readonly string[];
   /** The campaign's own sheets, in reading order. */
   readonly sheets: readonly LogSheet[];
+  /**
+   * Each investigator's column has a Supplies field (The Forgotten Age), listing what they carry
+   * (`CampaignInvestigator.supplies`); a campaign without supplies leaves it out.
+   */
+  readonly supplies?: true;
 }
 
 /**
