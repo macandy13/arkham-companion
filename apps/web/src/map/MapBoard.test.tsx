@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   addReminder,
+  afterEntering,
   afterTest,
   atLocation,
   attachedTo,
@@ -23,6 +24,7 @@ import {
   placeTokens,
   PlayTable,
   resignAction,
+  takeDamage,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { MapBoard } from './MapBoard';
@@ -155,7 +157,7 @@ describe('MapBoard', () => {
     ).toBeTruthy();
   });
 
-  it("prints the parlor's Resign and free action on its tile, though alder is not there", () => {
+  it("hangs the parlor's Resign and free action as pills on its tile, though alder is not there", () => {
     const parlor = instanceId('parlor');
     const table = PlayTable.start(
       newGame()
@@ -173,16 +175,21 @@ describe('MapBoard', () => {
       </PlayingOn>,
     );
 
-    const printed = within(tile('parlor'))
-      .getAllByRole('paragraph')
-      .map((line) => [within(line).getByRole('img').getAttribute('aria-label'), line.textContent]);
-    expect(printed).toEqual([
+    const pills = within(tile('parlor'))
+      .getByRole('list', { name: 'Abilities and reminders' })
+      .querySelectorAll('li');
+    expect(
+      [...pills].map((pill) => [
+        within(pill).getByRole('img').getAttribute('aria-label'),
+        pill.textContent,
+      ]),
+    ).toEqual([
       ['Action', ' Resign.'],
       ['Free', ' Action.'],
     ]);
   });
 
-  it("shows the attic's victory point as a chip under its Resign", () => {
+  it("shows the attic's victory point as a pill under its Resign", () => {
     const attic = instanceId('attic');
     const table = PlayTable.start(
       newGame()
@@ -198,9 +205,11 @@ describe('MapBoard', () => {
       </PlayingOn>,
     );
 
-    const [resign, keywords] = within(tile('attic')).getAllByRole('paragraph');
+    const [resign, victory] = within(tile('attic'))
+      .getByRole('list', { name: 'Abilities and reminders' })
+      .querySelectorAll('li');
     expect(resign?.textContent).toBe(' Resign.');
-    expect(within(keywords!).getByRole('img').getAttribute('aria-label')).toBe('Victory 1');
+    expect(within(victory!).getByRole('img').getAttribute('aria-label')).toBe('Victory 1');
   });
 
   it("prints one action symbol for each of the library's two actions its ability costs", () => {
@@ -223,12 +232,56 @@ describe('MapBoard', () => {
       </PlayingOn>,
     );
 
-    const line = within(tile('library')).getByRole('paragraph');
+    const pill = within(tile('library')).getByRole('listitem');
     expect(
-      within(line)
+      within(pill)
         .getAllByRole('img')
         .map((symbol) => symbol.getAttribute('aria-label')),
     ).toEqual(['Action', 'Action']);
+  });
+
+  it("hangs the cellar's forced damage on entering as a pill, read out in words", () => {
+    const cellar = instanceId('cellar');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          cellar,
+          blankLocation('cellar', { abilities: [afterEntering(takeDamage(1))] }),
+          { revealed: true },
+        )
+        .withInvestigator(alder),
+    );
+
+    render(
+      <PlayingOn table={table}>
+        <MapBoard board={table.board} />
+      </PlayingOn>,
+    );
+
+    const pill = within(tile('cellar')).getByRole('listitem');
+    expect(pill.dataset.type).toBe('trigger');
+    expect(within(pill).getByRole('img').getAttribute('aria-label')).toBe(
+      'Forced: after you enter it, take 1 damage',
+    );
+  });
+
+  it('hangs a brass label per reminder on the study under its pills, in plain words', () => {
+    const table = PlayTable.start(house);
+    table.play(addReminder({ on: { card: study }, text: 'Smoke-filled', ends: 'scenario' }));
+    table.play(addReminder({ on: { card: study }, text: 'No [[Ghoul]] enters', ends: 'round' }));
+    render(
+      <PlayingOn table={table}>
+        <MapBoard board={table.board} />
+      </PlayingOn>,
+    );
+
+    const pills = within(tile('study'))
+      .getByRole('list', { name: 'Abilities and reminders' })
+      .querySelectorAll('li');
+    expect([...pills].map((pill) => [pill.textContent, pill.dataset.type])).toEqual([
+      ['Smoke-filled', 'reminder'],
+      ['No Ghoul enters', 'reminder'],
+    ]);
   });
 
   describe('a location with a picture of its side', () => {
@@ -326,28 +379,6 @@ describe('MapBoard', () => {
       expect([...slips].map((slip) => [slip.textContent, slip.dataset.type])).toEqual([
         ['obscuring_fog', 'treachery'],
         ['barricade', 'asset'],
-      ]);
-    });
-
-    it('stacks a slip per reminder on the study above its cards, in plain words', () => {
-      const table = PlayTable.start(
-        house.withCard(instanceId('barricade'), blankAsset('barricade'), attachedTo(study)),
-      );
-      table.play(addReminder({ on: { card: study }, text: 'Smoke-filled', ends: 'scenario' }));
-      table.play(addReminder({ on: { card: study }, text: 'No [[Ghoul]] enters', ends: 'round' }));
-      render(
-        <PlayingOn table={table}>
-          <MapBoard board={table.board} />
-        </PlayingOn>,
-      );
-
-      const slips = within(tile('study'))
-        .getByRole('list', { name: 'Attached' })
-        .querySelectorAll('li');
-      expect([...slips].map((slip) => [slip.textContent, slip.dataset.type])).toEqual([
-        ['barricade', 'asset'],
-        ['Smoke-filled', 'reminder'],
-        ['No Ghoul enters', 'reminder'],
       ]);
     });
 

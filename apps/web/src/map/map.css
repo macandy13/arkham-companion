@@ -452,13 +452,6 @@
   --slip-colour: var(--color-card-asset);
 }
 
-/* A reminder's slip (MH.4d) is a note in the players' hand: brass, the colour of what they keep. */
-#map svg [data-part='attached'] > li[data-type='reminder'] {
-  --slip-colour: var(--color-accent);
-
-  font-family: inherit;
-}
-
 /* In the phone's location mode a slip is a button over its whole strip, still read as the slip. */
 #map svg [data-part='attached'] > li > button {
   display: flex;
@@ -520,82 +513,82 @@
   vertical-align: baseline;
 }
 
-#map svg [data-part='chips'] [data-symbol='shroud'] {
+#map svg [data-symbol='shroud'] {
   --symbol: url('./icons/shroud.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='enter'] {
+#map svg [data-symbol='enter'] {
   --symbol: url('./icons/enter.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='leave'] {
+#map svg [data-symbol='leave'] {
   --symbol: url('./icons/leave.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='enemy'] {
+#map svg [data-symbol='enemy'] {
   --symbol: url('./icons/enemy.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='ready'] {
+#map svg [data-symbol='ready'] {
   --symbol: url('./icons/ready.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='move'] {
+#map svg [data-symbol='move'] {
   --symbol: url('./icons/move.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='doom'] {
+#map svg [data-symbol='doom'] {
   --symbol: url('../tokens/glyphs/doom.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='damage'] {
+#map svg [data-symbol='damage'] {
   --symbol: url('../tokens/glyphs/damage.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='forced'] {
+#map svg [data-symbol='forced'] {
   --symbol: url('./icons/forced.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='success'] {
+#map svg [data-symbol='success'] {
   --symbol: url('./icons/success.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='failure'] {
+#map svg [data-symbol='failure'] {
   --symbol: url('./icons/failure.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='round_end'] {
+#map svg [data-symbol='round_end'] {
   --symbol: url('./icons/round_end.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='discard'] {
+#map svg [data-symbol='discard'] {
   --symbol: url('./icons/discard.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='clue'] {
+#map svg [data-symbol='clue'] {
   --symbol: url('../tokens/glyphs/clue.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='horror'] {
+#map svg [data-symbol='horror'] {
   --symbol: url('../tokens/glyphs/horror.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='victory'] {
+#map svg [data-symbol='victory'] {
   --symbol: url('./icons/victory.svg');
 }
 
-#map svg [data-part='chips'] [data-symbol='resource'] {
+#map svg [data-symbol='resource'] {
   --symbol: url('../tokens/glyphs/resource.svg');
 }
 
 /* A trigger's results follow an arrow from when it fires. */
-#map svg [data-part='attached'] [data-part='chips'] [data-part='then'] {
+#map svg [data-part='then'] {
   display: inline-flex;
   align-items: center;
   gap: var(--card-slip-chip-gap);
 }
 
-#map svg [data-part='attached'] [data-part='chips'] [data-part='then']::before {
+#map svg [data-part='then']::before {
   content: '▸';
 }
 
@@ -839,43 +832,64 @@
 }
 
 /*
- * The actions a location prints, on a slip of the page's paper hanging under the name plate at
- * the text box's right end, as tall as its lines, so the art shows around it; in the card's ink,
- * since the map's own text colour is the playmat's bone, which vanishes on the paper.
+ * A location's abilities and reminders (`LocationPills`), a column of pills hanging under the name
+ * plate at its right end, each as wide as its words, so the art shows around them: dark glass
+ * rimmed in brass with bone words, as they lie over the art, and a reminder a brass label in the
+ * card's ink, the colour of what the players keep.
  */
-#map svg [data-card='location'] [data-part='text'] {
-  width: fit-content;
-  max-width: 100%;
-  margin-inline-start: auto;
-  padding: var(--card-slip-padding);
-  border: var(--border-width) solid var(--color-face-page-shade);
-  border-radius: var(--card-slip-radius);
-  background: var(--color-face-page);
-  color: var(--color-face-ink);
-}
-
-#map svg [data-card='location'] [data-part='text'] > p {
+#map svg [data-card='location'] [data-part='pills'] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--location-pill-gap);
   margin: 0;
-  font-weight: bold;
+  padding: 0;
+  list-style: none;
 }
 
-/* Its keywords, centred under the actions, as chips larger than a slip's, in the text box's size. */
-#map svg [data-card='location'] [data-part='text'] > [data-part='chips'] {
-  justify-content: center;
+/* Every box property set, so the pill outranks the home screen's framed `#app > main ul > li`. */
+#map svg [data-card='location'] [data-part='pills'] > li {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--location-pill-gap);
+  max-width: 100%;
+  min-height: var(--location-pill-height);
+  margin: 0;
+  padding: 0 var(--location-pill-padding);
+  border: var(--border-width) solid var(--color-face-pill-rim);
+  border-radius: var(--radius-pill);
+  background: var(--color-face-pill);
+  color: var(--color-face-pill-text);
+  font-family: var(--font-family);
+  font-size: var(--location-pill-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: bold;
+  line-height: 1;
+}
+
+#map svg [data-card='location'] [data-part='pills'] > li[data-type='reminder'] {
+  border-color: var(--color-face-reminder-rim);
+  border-radius: var(--card-slip-radius);
+  background: var(--color-face-reminder);
+  color: var(--color-face-reminder-ink);
+  font-style: italic;
   font-weight: normal;
 }
 
-#map svg [data-card='location'] [data-part='text'] > [data-part='chips'] > span {
-  gap: var(--card-keyword-chip-gap);
-  height: var(--card-keyword-chip-height);
-  padding: 0 var(--card-keyword-chip-padding);
-  border-color: var(--color-face-type-plate-line);
-  font-size: var(--card-keyword-chip-size);
+#map svg [data-card='location'] [data-part='pills'] > li > span[role='img'] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--location-pill-gap);
 }
 
-#map svg [data-card='location'] [data-part='text'] > [data-part='chips'] [data-symbol] {
-  width: var(--card-keyword-chip-size);
-  height: var(--card-keyword-chip-size);
+#map svg [data-card='location'] [data-part='pills'] [data-symbol] {
+  width: var(--location-pill-size);
+  height: var(--location-pill-size);
+}
+
+#map svg [data-card='location'] [data-part='pills'] [data-symbol='forced'] {
+  background: var(--color-face-pill-forced);
 }
 
 /*
