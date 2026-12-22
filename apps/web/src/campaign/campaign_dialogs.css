@@ -123,7 +123,8 @@
 
 /*
  * An investigator's supply shop (SupplyShopPicker): the legend counts the points left, each offer a
- * row of name, price and its checkbox or − count + stepper, the price muted like a caption.
+ * row of name, price and its checkbox or the shared stepper (test_calculation.css), the price
+ * muted like a caption.
  */
 #app #interlude fieldset[data-supply-shop] {
   margin: 0;
@@ -146,9 +147,4 @@
   color: var(--color-text-muted);
   font-family: var(--font-family);
   font-size: var(--font-size-caption);
-}
-
-#app #interlude fieldset[data-supply-shop] output {
-  min-inline-size: var(--space-4);
-  text-align: center;
 }

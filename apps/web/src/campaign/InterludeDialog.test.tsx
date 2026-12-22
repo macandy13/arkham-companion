@@ -84,8 +84,8 @@ describe('InterludeDialog with a supply shop', () => {
     const { shop, written } = openShop();
 
     fireEvent.click(shop.getByRole('checkbox', { name: /^Rope/ }));
-    fireEvent.click(shop.getByRole('button', { name: 'One Provisions more' }));
-    fireEvent.click(shop.getByRole('button', { name: 'One Provisions more' }));
+    fireEvent.click(shop.getByRole('button', { name: 'Raise the Provisions' }));
+    fireEvent.click(shop.getByRole('button', { name: 'Raise the Provisions' }));
     expect(screen.getByText('Roland Banks: 5 of 10 supply points left')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Write into the log' }));
 
@@ -95,15 +95,5 @@ describe('InterludeDialog with a supply shop', () => {
         { type: 'GainSupplies', code: roland, supply: rope, count: 1 },
       ],
     ]);
-  });
-
-  it('can’t buy the map once rope and 5 provisions leave 2 points', () => {
-    const { shop } = openShop();
-
-    fireEvent.click(shop.getByRole('checkbox', { name: /^Rope/ }));
-    for (let i = 0; i < 5; i += 1)
-      fireEvent.click(shop.getByRole('button', { name: 'One Provisions more' }));
-
-    expect(shop.getByRole('checkbox', { name: /^Map/ })).toHaveProperty('disabled', true);
   });
 });

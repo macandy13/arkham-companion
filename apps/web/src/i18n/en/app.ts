@@ -437,9 +437,6 @@ export const appTexts = {
     legend: '{{name}}: {{left}} of {{points}} supply points left',
     cost_one: '{{count}} point',
     cost_other: '{{count}} points',
-    fewer: 'One {{supply}} fewer',
-    more: 'One {{supply}} more',
-    count: '{{supply}} taken',
   },
   /** Supplies an investigator carries on an expedition (`CampaignInvestigator.supplies`), by `SupplyId`. */
   supplies: {

@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { campaign, type SupplyOffer, type SupplyPicks, type SupplyShop } from '@arkham/engine';
+import { Stepper } from '../investigators/TestCalculation';
 
 /**
  * One investigator's supply shop in an interlude (The Forgotten Age's prologue): each offer a row
  * with its name and price, a supply bought once a checkbox, one bought more than once (Provisions,
- * Medicine) a − count + stepper. An offer whose price the points left can't pay is disabled, and
+ * Medicine) the app's − count + `Stepper`. An offer whose price the points left can't pay is disabled, and
  * the legend says how many points are left; leftover points are lost when the interlude is
  * written (`campaign.purchaseCommands`).
  */
@@ -39,27 +40,15 @@ export function SupplyShopPicker({
           return (
             <li key={offer.supply}>
               {offer.repeatable ? (
-                <>
-                  <span>{supply}</span>
-                  <span>{cost}</span>
-                  <button
-                    type="button"
-                    aria-label={t('supplyShop.fewer', { supply })}
-                    disabled={count === 0}
-                    onClick={() => setCount(offer, count - 1)}
-                  >
-                    −
-                  </button>
-                  <output aria-label={t('supplyShop.count', { supply })}>{count}</output>
-                  <button
-                    type="button"
-                    aria-label={t('supplyShop.more', { supply })}
-                    disabled={!affordable}
-                    onClick={() => setCount(offer, count + 1)}
-                  >
-                    +
-                  </button>
-                </>
+                <Stepper
+                  label={supply}
+                  hint={cost}
+                  value={count}
+                  shown={String(count)}
+                  min={0}
+                  max={affordable ? count + 1 : count}
+                  onChange={(next) => setCount(offer, next)}
+                />
               ) : (
                 <label>
                   <input
