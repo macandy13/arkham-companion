@@ -15,7 +15,6 @@ import type {
   LocationView,
   MapEnemyView,
   PrintedActionView,
-  ScaledValue,
   WordedReminder,
 } from '@arkham/engine';
 import { LOCATION_ART } from '../catalog/cardArt';
@@ -31,6 +30,7 @@ import { useCardPicture } from '../catalog/cardImages';
 import { plainCardText } from '../catalog/cardText';
 import { cardActionCaption } from '../screens/ActionRow';
 import { useCountChange } from '../screens/countChange';
+import { signed } from '../tokens/tokenValue';
 import { useDoubleTap } from '../screens/useDoubleTap';
 import { heldTokens, type GameTokenKind } from '../tokens/GameToken';
 import { LOCATION_FACE, LocationOrnament } from './cardOrnament';
@@ -76,8 +76,9 @@ export type TilePiece =
  * (`LocationView.image`), its art shows once it has loaded (`data-picture`), cut out of the card
  * into the art window (`ART_WINDOW`, the nested `svg`) in every card theme, since the tile has no
  * room for the whole portrait card. On the face lies what the game tracks: once revealed the
- * shroud (with what attachments add) in the lower left corner and the printed clue value in the
- * lower right one with the clues left on it (`CountCircle`), and its doom and any other token a
+ * shroud (with what attachments add, and a badge with the change from the printed one) in the
+ * lower left corner and a clue token with the clues left in the lower right one (`CountCircle`),
+ * and its doom and any other token a
  * card placed on it (horror from Curtain Call: `otherTokens`, MH.1a) on either side of the
  * medallion; over the face the actions it prints in the text box under the name plate
  * (`TextBox`) and a slip per attached card and per reminder stacked up from over its foot
@@ -172,10 +173,9 @@ export function LocationTile({
           <>
             <Shroud
               value={location.shroud}
-              label={t('map.shroud', { shroud: location.shroud })}
+              printed={location.printedShroud}
               centre={LOCATION_FACE.shroud}
             />
-            <ClueValue printed={location.printedClues} />
             <Clues
               location={location}
               drag={location.clues > 0 ? dragOf({ clue: location }) : undefined}
@@ -271,8 +271,9 @@ function NameBand({ location }: { location: LocationView }) {
 }
 
 /**
- * The clues left on `location`, the count circle on its printed clue value. With `drag` a clue can
- * be dragged off it (`Grip`).
+ * The clues left on `location`: a clue token in the lower right corner, where the card prints its
+ * clue value, with the count in its disc (`CountCircle`), so one token says what is left to find.
+ * With `drag` a clue can be dragged off it (`Grip`).
  */
 function Clues({ location, drag }: { location: LocationView; drag: DragHandlers | undefined }) {
   const { t } = useTranslation();
@@ -281,11 +282,12 @@ function Clues({ location, drag }: { location: LocationView; drag: DragHandlers 
       kind="clue"
       value={location.clues}
       label={t('map.clues', { count: location.clues })}
-      centre={LOCATION_FACE.count}
+      centre={LOCATION_FACE.clues}
+      radius={LOCATION_FACE.disc.radius}
     />
   );
   return (
-    <Grip drag={drag} kind="clue" centre={LOCATION_FACE.count}>
+    <Grip drag={drag} kind="clue" centre={LOCATION_FACE.clues}>
       {count}
     </Grip>
   );
@@ -317,80 +319,67 @@ function Grip({
 }
 
 /**
- * The shroud the location prints, a disc with its number on the face, in face units, centred on
- * `centre` and named `label` for assistive technology. A change of the value plays its effect
- * (`RisingDelta`).
+ * The location's shroud, a disc with its number on the face, in face units, centred on `centre`.
+ * When the cards in play change it from the `printed` one (Obscuring Fog: +2), the number shows
+ * the shroud now and a red badge on the disc's upper right the change, so the players see at a
+ * glance that a card raised it; assistive technology reads both. A change of the value plays its
+ * effect (`RisingDelta`).
  */
 function Shroud({
   value,
-  label,
+  printed,
   centre: { x, y },
 }: {
   value: number;
-  label: string;
+  printed: number;
   centre: Point;
 }) {
+  const { t } = useTranslation();
   const change = useCountChange(value);
   const { radius } = LOCATION_FACE.disc;
+  const modified = value - printed;
+  const badge = shroudBadgeCentre({ x, y });
   return (
     <g
       key={change?.key}
       role="img"
-      aria-label={label}
+      aria-label={
+        modified === 0
+          ? t('map.shroud', { shroud: value })
+          : t('map.shroudChanged', { shroud: value, printed })
+      }
       data-token="shroud"
       data-changed={change && ''}
+      data-modified={modified === 0 ? undefined : ''}
     >
       <circle cx={x} cy={y} r={radius} />
       <text x={x} y={y}>
         {value}
       </text>
+      {modified !== 0 && (
+        <g data-part="change">
+          <circle cx={badge.x} cy={badge.y} r={SHROUD_BADGE_RADIUS} />
+          <text x={badge.x} y={badge.y}>
+            {signed(modified)}
+          </text>
+        </g>
+      )}
       <RisingDelta change={change} x={x} y={y - radius} />
     </g>
   );
 }
 
-/**
- * The clue value the location prints (`LocationView.printedClues`) on its clue disc, in face
- * units: the number, followed by the per investigator symbol when it scales with the players
- * ("2 per investigator"), and a value that does both as "1+2". The clues left are the count
- * circle on it, so this is only what the card prints.
- */
-function ClueValue({ printed: { fixed, perInvestigator } }: { printed: ScaledValue }) {
-  const { t } = useTranslation();
-  const { x, y } = LOCATION_FACE.clues;
-  const value =
-    perInvestigator === 0
-      ? `${fixed}`
-      : fixed === 0
-        ? `${perInvestigator}`
-        : `${fixed}+${perInvestigator}`;
-  const label = t(perInvestigator === 0 ? 'map.clueValue' : 'map.clueValuePerInvestigator', {
-    value,
-  });
-  // The symbol takes the disc's right half, so the number moves left to make room for it.
-  const shift = perInvestigator === 0 ? 0 : PER_INVESTIGATOR_SIZE / 2;
-  return (
-    <g role="img" aria-label={label} data-token="clue-value">
-      <circle cx={x} cy={y} r={LOCATION_FACE.disc.radius} />
-      <text x={x - shift} y={y}>
-        {value}
-      </text>
-      {perInvestigator !== 0 && (
-        <foreignObject
-          x={x + shift}
-          y={y - PER_INVESTIGATOR_SIZE / 2}
-          width={PER_INVESTIGATOR_SIZE}
-          height={PER_INVESTIGATOR_SIZE}
-        >
-          <span data-symbol="per_investigator" />
-        </foreignObject>
-      )}
-    </g>
-  );
-}
+/** The red badge with a shroud's change: a little under half the disc, so "+2" stays readable. */
+const SHROUD_BADGE_RADIUS = 11;
 
-/** The per investigator symbol on a clue disc, in face units, as printed beside the number. */
-const PER_INVESTIGATOR_SIZE = 12;
+/**
+ * Where the badge of a changed shroud sits on the disc centred on `disc`: on its rim at the upper
+ * right, towards the art, so it never leaves the tile at its lower left corner.
+ */
+function shroudBadgeCentre(disc: Point): Point {
+  const reach = LOCATION_FACE.disc.radius * Math.SQRT1_2;
+  return { x: disc.x + reach, y: disc.y - reach };
+}
 
 /**
  * The location's text box: the action abilities it prints (`LocationView.printedActions`), a line

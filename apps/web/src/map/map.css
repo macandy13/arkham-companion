@@ -239,8 +239,9 @@
 }
 
 /*
- * The printed discs on a face: the shroud a dark disc with a white number, the clue value a pale
- * one with a dark number and the per investigator symbol, both ringed in the ornament line.
+ * The shroud disc on a face: a dark disc with a white number, ringed in the ornament line. When a
+ * card changes it (`data-modified`), the number turns to the danger colour's light tint and a red
+ * badge on the rim shows the change.
  */
 #map svg [data-face] [data-token] circle {
   fill: var(--color-face-shroud);
@@ -254,20 +255,26 @@
   font-weight: bold;
 }
 
-#map svg [data-face] [data-token='clue-value'] circle {
-  fill: var(--color-face-clue);
+#map svg [data-face] [data-token][data-modified] > text {
+  fill: var(--color-face-shroud-modified);
 }
 
-#map svg [data-face] [data-token='clue-value'] text {
-  fill: var(--color-face-setting);
+#map svg [data-face] [data-token] [data-part='change'] circle {
+  fill: var(--color-danger);
+  stroke: var(--color-token-text);
 }
 
-#map svg [data-face] [data-token] foreignObject span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--color-face-setting);
-  mask: url('../symbols/per_investigator.svg') center / contain no-repeat;
+#map svg [data-face] [data-token] [data-part='change'] text {
+  fill: var(--color-token-text);
+  font-size: var(--face-count-size);
+}
+
+/*
+ * The unrevealed side's art lies in the fog the players have not yet looked through: greyed and
+ * darkened, so a revealed location stands out on the map at a glance.
+ */
+#map svg [data-side='unrevealed'] > svg {
+  filter: var(--unrevealed-art-filter);
 }
 
 /*

@@ -154,7 +154,8 @@
   --color-face-type-plate: #e8e0cc;
   --color-face-type-plate-line: #8a7a60;
   --color-face-shroud: #16181a;
-  --color-face-clue: #e9e2cc;
+  /* A location's shroud number while a card changes it, lit like the badge's warning. */
+  --color-face-shroud-modified: #ffd9a0;
   --color-face-footer: #1a1410;
   --color-face-bead: #d9d2bb;
   /* An agenda's and act's open book: its dark cover, its page edges, the threshold discs. */
@@ -493,6 +494,8 @@
   --face-type-spacing: 1.4px;
   --face-number-size: 28px;
   --face-count-size: 14px;
+  /* The art of an unrevealed location on its tile: greyed and darkened, as if in fog. */
+  --unrevealed-art-filter: grayscale(0.85) brightness(0.7);
   /* A token's count disc in a drawing (`SvgGameToken`), in scan units; the map's badges set their own. */
   --svg-token-count-size: var(--face-count-size);
   --svg-token-count-rim: var(--face-count-rim-width);
@@ -1251,7 +1254,6 @@
   --color-face-type-plate: #1b2624;
   --color-face-type-plate-line: #c29a5b;
   --color-face-shroud: #0a0f0e;
-  --color-face-clue: #2e3d39;
   --color-face-footer: #070b0a;
   --color-face-bead: #c29a5b;
   --color-face-cover: #0b100f;
@@ -1294,7 +1296,6 @@
   --color-face-type-plate: #0d0a16;
   --color-face-type-plate-line: #9ef0c4;
   --color-face-shroud: #05040a;
-  --color-face-clue: #1d1630;
   --color-face-footer: #030207;
   --color-face-bead: #9ef0c4;
   --color-face-cover: #05040a;

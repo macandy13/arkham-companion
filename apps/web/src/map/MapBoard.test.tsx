@@ -20,7 +20,6 @@ import {
   investigatorId,
   mapId,
   newGame,
-  perInvestigator,
   placeTokens,
   PlayTable,
   resignAction,
@@ -103,8 +102,7 @@ describe('MapBoard', () => {
         .queryAllByRole('img')
         .map((token) => [token.getAttribute('aria-label'), token.textContent]);
     expect(tokensOf('study')).toEqual([
-      ['Shroud 4', '4'],
-      ['Clue value 0', '0'],
+      ['Shroud 4, printed 2', '4+2'],
       ['Clues 2', '2'],
       ['Doom 1', '1'],
     ]);
@@ -115,36 +113,25 @@ describe('MapBoard', () => {
     expect(within(tile('attic')).getByText('Unrevealed')).toBeTruthy();
   });
 
+  // The Study prints a shroud of 2.
   it.each([
-    { clues: fixed(3), label: 'Clue value 3', perInvestigatorSymbol: false },
-    {
-      clues: perInvestigator(2),
-      label: 'Clue value 2 per investigator',
-      perInvestigatorSymbol: true,
-    },
-    {
-      clues: { fixed: 1, perInvestigator: 2 },
-      label: 'Clue value 1+2 per investigator',
-      perInvestigatorSymbol: true,
-    },
+    { shroud: 2, label: 'Shroud 2', badge: null },
+    { shroud: 4, label: 'Shroud 4, printed 2', badge: '+2' },
+    { shroud: 1, label: 'Shroud 1, printed 2', badge: '−1' },
   ])(
-    'prints the clue value of the parlor as "$label" under the clues left on it',
-    ({ clues, label, perInvestigatorSymbol }) => {
-      const parlor = instanceId('parlor');
-      const table = PlayTable.start(
-        newGame().withLocation(parlor, blankLocation('parlor', { clues }), { revealed: true }),
-      );
+    "marks the Study's shroud of $shroud with the change from its printed one: $badge",
+    ({ shroud, label, badge }) => {
+      const table = PlayTable.start(house);
+      const board = locationWhere(table.board, study, { shroud });
 
       render(
         <PlayingOn table={table}>
-          <MapBoard board={table.board} />
+          <MapBoard board={board} />
         </PlayingOn>,
       );
 
-      const value = within(tile('parlor')).getByRole('img', { name: label });
-      expect(value.querySelector('[data-symbol="per_investigator"]') !== null).toBe(
-        perInvestigatorSymbol,
-      );
+      const disc = within(tile('study')).getByRole('img', { name: label });
+      expect(disc.querySelector('[data-part="change"]')?.textContent ?? null).toBe(badge);
     },
   );
 
