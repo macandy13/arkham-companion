@@ -439,7 +439,8 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
   const ritualSite = instanceId('ritual_site');
   /**
    * Alice in the study with 2 clues, engaged with a Ghoul; a Cultist with 3 doom in the ritual
-   * site; the current agenda is agenda 1 with 1 doom and the current act is act 2. Alice's intellect is 4.
+   * site; the current agenda is agenda 1 with 1 doom and the current act is act 2; a Pit Viper
+   * worth 2 vengeance in the victory display. Alice's intellect is 4.
    */
   const table = newGame()
     .withLocation(study, studyCard)
@@ -465,7 +466,10 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
         tokens: { doom: 1 },
       },
     )
-    .withAct(instanceId('act'), blankAct('act_2', { stage: { number: 2 } }));
+    .withAct(instanceId('act'), blankAct('act_2', { stage: { number: 2 } }))
+    .withCard(instanceId('pit_viper'), blankEnemy('pit_viper', { vengeance: 2 }), {
+      kind: 'victoryDisplay',
+    });
   const ghoulsHere = eachEnemy({ trait: trait('Ghoul'), at: yourLocation() });
 
   const ritualSiteTablet: CountedToken = {
@@ -516,6 +520,21 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
       value: -2,
     },
     {
+      effect: '-X, X the vengeance points in the victory display',
+      counted: { kind: 'minusX', x: { kind: 'vengeance' } },
+      value: -2,
+    },
+    {
+      effect: '-X, X the Ghoul enemies at your location (min 3)',
+      counted: { kind: 'minusX', x: { kind: 'count', of: ghoulsHere }, min: 3 },
+      value: -3,
+    },
+    {
+      effect: '-X, X twice the clues you control (max 3)',
+      counted: { kind: 'minusX', x: { kind: 'sum', of: statOf(you(), 'clue') }, times: 2, max: 3 },
+      value: -3,
+    },
+    {
       effect: '-2, -4 instead at a Ritual Site, in the study',
       counted: ritualSiteTablet,
       value: -2,
@@ -540,6 +559,30 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
       source: { kind: 'chaosToken', token: 'skull', effectKey: 'test.skull' },
       change: value,
       total: 4 + value,
+    });
+  });
+
+  it('counts only the Pit Viper’s 2 vengeance, not the cleared ruins (vengeance 1) still in play', () => {
+    const reference: ScenarioReference = {
+      easyStandard: {
+        skull: { counted: { kind: 'minusX', x: { kind: 'vengeance' } }, effectKey: 'test.skull' },
+      },
+      hardExpert: {},
+    };
+    const { context, state } = table
+      .withLocation(instanceId('cleared_ruins'), blankLocation('cleared_ruins', { vengeance: 1 }), {
+        revealed: true,
+      })
+      .withReferenceCard(reference)
+      .start();
+
+    const suggestion = skillTestSuggestion(context, state, investigateStudy, { tokens: ['skull'] });
+
+    expect(suggestion.trace).toContainEqual({
+      target: 'skill',
+      source: { kind: 'chaosToken', token: 'skull', effectKey: 'test.skull' },
+      change: -2,
+      total: 2,
     });
   });
 
