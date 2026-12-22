@@ -4,8 +4,8 @@ import type { CampaignEntry } from './scenarioCatalog';
 
 /**
  * A campaign for the end-to-end tests only (`vite build --mode e2e`, `findCampaign`): Night of the
- * Zealot's scenarios with an invented interlude after The Gathering, since no campaign the app
- * plays has an interlude yet. The app's own build leaves it out, and the wizard never offers it;
+ * Zealot's scenarios with an invented interlude after The Gathering, whose steps the tests can
+ * reach without playing a whole campaign first. The app's own build leaves it out, and the wizard never offers it;
  * the tests store its log directly. Its words are in `i18n/en/interlude_test.ts`.
  */
 export const interludeTestCampaign: CampaignEntry = {

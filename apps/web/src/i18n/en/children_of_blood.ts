@@ -43,6 +43,19 @@ export const childrenOfBloodTexts = {
   campaigns: { childrenOfBlood: 'Children of Blood' },
   story: {
     childrenOfBlood: {
+      interludes: { 'friends-in-low-places': 'Friends in Low Places' },
+      friendsInLowPlaces: {
+        charlie: {
+          question: 'The lead investigator decides what to tell Charlie Kane.',
+          thank: 'Thank Charlie for the help',
+          join: 'Ask Charlie to come with you',
+        },
+        bloodBlight: {
+          question: 'Does any investigator have The Blood Blight weakness in their deck?',
+          nobody: 'No investigator has it',
+          someone: 'At least one investigator has it',
+        },
+      },
       sparedJuliaStern: { yes: 'You spared Julia Stern.' },
       killedJuliaStern: { yes: 'You killed Julia Stern.' },
       failedToStopJuliaStern: { yes: 'You failed to stop Julia Stern.' },
