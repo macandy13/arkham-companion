@@ -363,6 +363,7 @@ export const appTexts = {
   },
   encounter: {
     drawFor: 'Draw for {{name}}',
+    exploreFor: 'Explore for {{name}}',
     drawnFor: 'Drawn for {{name}}',
     keywords: 'Keywords',
     drawnLabel: 'Encounter cards drawn',
@@ -373,6 +374,7 @@ export const appTexts = {
     },
     went: '{{card}}: {{place}}',
     wentFor: '{{card}} for {{name}}: {{place}}',
+    explored: '{{name}} found {{card}}, to put into play',
     place: {
       encounterDeck: 'back in the encounter deck',
       encounterDiscard: 'discard pile',
