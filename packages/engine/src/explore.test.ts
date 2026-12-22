@@ -16,11 +16,8 @@ import {
   explorationDeck,
   setAside,
   trait,
-  zoneKey,
-  type GameState,
-  type Zone,
 } from './index';
-import { rejectionFrom, stateAfter } from '../test/utils';
+import { idsIn, rejectionFrom, stateAfter } from '../test/utils';
 
 const camp = instanceId('expedition_camp');
 const alice = investigatorId('alice');
@@ -48,10 +45,6 @@ const aliceAtCamp = newGame()
   .withScenarioDecks([explorationDeck]);
 
 const aliceExplores = explore(alice, explorationDeck);
-
-function idsIn(state: GameState, zone: Zone): string[] {
-  return state.order[zoneKey(zone)] ?? [];
-}
 
 describe('Explore', () => {
   it('sets a connecting location on top aside for alice, the deck kept in order', () => {

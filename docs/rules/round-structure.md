@@ -17,7 +17,7 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
    Test: [`packages/engine/src/phases.test.ts › mythos phase › starts the draws with the lead investigator, then follows the seats`](../../packages/engine/src/phases.test.ts#L217)
    Test: [`packages/engine/src/phases.test.ts › mythos phase › skips the draw of an investigator defeated before their turn to draw`](../../packages/engine/src/phases.test.ts#L308)
 5. Player window, then the phase ends (framework step 1.5): "at the end of the mythos phase" forced abilities resolve (Wizard of the Order).
-   Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › places 1 doom on Wizard of the Order as the mythos phase ends`](../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L558)
+   Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › places 1 doom on Wizard of the Order as the mythos phase ends`](../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L560)
    Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › places 1 doom on the Corpse-Taker as the mythos phase of round 2 ends`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L458)
 
 ## Investigation
@@ -48,7 +48,7 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
   - "When your turn begins" forced abilities resolve as the turn starts (2.2).
 - The phase ends once every investigator has taken a turn (2.3): "at the end of the investigation phase" forced abilities resolve.
   Test: [`packages/engine/src/phases.test.ts › NextPhase › does not leave the investigation phase before every active investigator had a turn`](../../packages/engine/src/phases.test.ts#L157)
-  Test: [`packages/engine/src/elimination.test.ts › an investigator who leaves › is not waited for at the end of the investigation phase`](../../packages/engine/src/elimination.test.ts#L149)
+  Test: [`packages/engine/src/elimination.test.ts › an investigator who leaves › is not waited for at the end of the investigation phase`](../../packages/engine/src/elimination.test.ts#L142)
 
 ## Enemy
 

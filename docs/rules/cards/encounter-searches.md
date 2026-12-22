@@ -63,7 +63,7 @@ A search the players carry out by hand (Search the deck in the encounter dialog,
 - It shows all the deck's cards in their order, top first ([Search](https://arkhamdb.com/rules#Search): the searcher may look at all cards in the searched area). On one shared screen every player sees them, a simplification for a cooperative table.
   Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › lays the deck out top first`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L615)
 - A card the players pick from the deck or the discard pile is drawn and resolves like any draw.
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard of one named card › draws that card out of the discard pile, not the top of the deck`](../../../packages/engine/src/encounter.test.ts#L613)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard of one named card › draws that card out of the discard pile, not the top of the deck`](../../../packages/engine/src/encounter.test.ts#L608)
   Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › draws Rotting Remains for Alder from the discard pile, leaving Ancient Evils in the deck`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L685)
 - The deck is shuffled when the search ends ([Search](https://arkhamdb.com/rules#Search): "If an effect searches an entire deck, the deck must be shuffled upon completion of the search"), however the players end it: a draw, Spawn or Put into play from the search shuffles it first (the card is named, so the shuffle doesn't change which), "Shuffle the deck" ends a search without a draw, and closing the search shuffles it too.
   Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › draws Rotting Remains for Alder from under Ancient Evils`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L625)
@@ -77,15 +77,15 @@ A search the players carry out by hand (Search the deck in the encounter dialog,
 The Midnight Masks' Cultist deck is a deck of its own, out of play:
 
 - At setup the five unique Cultists of the Cult of Umôrdhoth are shuffled into it, while The Masked Hunter is set aside (act 01123: "not all 6 are in the Cultist deck").
-  Test: [`packages/engine/src/setup.test.ts › compileSetup › shuffles the Cultist deck to the order of seed $seed, leaving a set-aside card in place`](../../../packages/engine/src/setup.test.ts#L153)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup › shuffles the Cultist deck to the order of seed $seed, leaving a set-aside card in place`](../../../packages/engine/src/setup.test.ts#L154)
 - "Draw the top card of the Cultist deck" draws an encounter card (RR "Encounter Deck": encounter cards are any non-player cards of the scenario), so it resolves like any encounter draw: revelation and forced "when drawn" effects, peril, and an enemy [spawns](../spawn-and-engagement.md) by its spawn instruction, else engaged with the drawer, while any other card is discarded. A surge draws from the encounter deck ([surge](https://arkhamdb.com/rules#Surge)), and emptying the Cultist deck shuffles nothing back.
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard › spawns the top card of the Cultist deck engaged with the drawer and leaves the rest`](../../../packages/engine/src/encounter.test.ts#L642)
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard › discards a treachery drawn from the Cultist deck, as an encounter draw does`](../../../packages/engine/src/encounter.test.ts#L654)
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard › draws the top encounter card for a surging card from the Cultist deck`](../../../packages/engine/src/encounter.test.ts#L665)
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard › rejects a draw from an empty deck`](../../../packages/engine/src/encounter.test.ts#L707)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard › spawns the top card of the Cultist deck engaged with the drawer and leaves the rest`](../../../packages/engine/src/encounter.test.ts#L637)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard › discards a treachery drawn from the Cultist deck, as an encounter draw does`](../../../packages/engine/src/encounter.test.ts#L649)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard › draws the top encounter card for a surging card from the Cultist deck`](../../../packages/engine/src/encounter.test.ts#L660)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard › rejects a draw from an empty deck`](../../../packages/engine/src/encounter.test.ts#L702)
   Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › ScenarioDeckPile › draws the top cultist, Herman Collins, for Alder`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L383)
 - Shuffling the Cultist deck leaves the encounter deck as it is.
-  Test: [`packages/engine/src/encounter.test.ts › ShuffleScenarioDeck › shuffles that deck and leaves the encounter deck alone`](../../../packages/engine/src/encounter.test.ts#L932)
+  Test: [`packages/engine/src/encounter.test.ts › ShuffleScenarioDeck › shuffles that deck and leaves the encounter deck alone`](../../../packages/engine/src/encounter.test.ts#L927)
 - With the deck empty the act's action can't change the game state, so it can't be taken and its clues aren't spent (an ability can be initiated only if its effect could change the game state, [Abilities](https://arkhamdb.com/rules#Abilities)); the engine refuses the action as a whole, so nobody pays, though it still offers the action.
   Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Uncovering the Conspiracy › is refused with the Cultist deck empty, and nobody pays`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L330)
 
@@ -94,10 +94,10 @@ The Midnight Masks' Cultist deck is a deck of its own, out of play:
 "Draw the facedown card beneath your location" (Augurs of Flame, Smoke and Mirrors act 1):
 
 - The card is turned face up and resolves like any encounter draw, as a card from the Cultist deck does: an enemy [spawns](../spawn-and-engagement.md) by its spawn instruction, else engaged with the drawer, and an aloof one stays unengaged at the location. Smoke and Mirrors deals only facedown cards beneath its locations, so the engine draws the top card there.
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard › beneath a location › turns up the facedown card beneath the hall and spawns it engaged with her`](../../../packages/engine/src/encounter.test.ts#L729)
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard › beneath a location › leaves an aloof enemy unengaged at her location`](../../../packages/engine/src/encounter.test.ts#L742)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard › beneath a location › turns up the facedown card beneath the hall and spawns it engaged with her`](../../../packages/engine/src/encounter.test.ts#L724)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard › beneath a location › leaves an aloof enemy unengaged at her location`](../../../packages/engine/src/encounter.test.ts#L737)
 - With no facedown card there the action can't change the game state, so it isn't taken and its clues aren't spent, as with an empty Cultist deck above.
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard › beneath a location › rejects the draw with nothing beneath the hall`](../../../packages/engine/src/encounter.test.ts#L773)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard › beneath a location › rejects the draw with nothing beneath the hall`](../../../packages/engine/src/encounter.test.ts#L768)
 
 ## Discarding until a card turns up
 
@@ -111,27 +111,27 @@ The Midnight Masks' Cultist deck is a deck of its own, out of play:
   Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Into the Darkness, advancing › spawns $spawned at the Ritual Site with $players players, $defeated of them defeated`](../../../packages/scenarios/src/the_devourer_below/cards.test.ts#L600)
   Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Into the Darkness, advancing › spawns the only enemy left with 3 players, then shuffles the emptied deck back`](../../../packages/scenarios/src/the_devourer_below/cards.test.ts#L616)
   Test: [`packages/engine/src/triggers.test.ts › repeating effects for each card of a list › spawns each of the top 2 discarded enemies, each named as that card`](../../../packages/engine/src/triggers.test.ts#L4631)
-  Test: [`packages/engine/src/encounter.test.ts › ShuffleEncounterDiscard › only if the deck is empty › with $deckCards in the deck leaves $deck in it`](../../../packages/engine/src/encounter.test.ts#L815)
-  Test: [`packages/engine/src/encounter.test.ts › DiscardEncounterCardsUntil › discards from the top until $count enemies are discarded, or the whole deck when fewer are left`](../../../packages/engine/src/encounter.test.ts#L869)
-  Test: [`packages/engine/src/encounter.test.ts › DiscardEncounterCardsUntil › discards nothing when no enemy is left in the deck`](../../../packages/engine/src/encounter.test.ts#L884)
+  Test: [`packages/engine/src/encounter.test.ts › ShuffleEncounterDiscard › only if the deck is empty › with $deckCards in the deck leaves $deck in it`](../../../packages/engine/src/encounter.test.ts#L810)
+  Test: [`packages/engine/src/encounter.test.ts › DiscardEncounterCardsUntil › discards from the top until $count enemies are discarded, or the whole deck when fewer are left`](../../../packages/engine/src/encounter.test.ts#L864)
+  Test: [`packages/engine/src/encounter.test.ts › DiscardEncounterCardsUntil › discards nothing when no enemy is left in the deck`](../../../packages/engine/src/encounter.test.ts#L879)
 - When the match is only in the discard (Infested Pipes late in Queen of Ash), the engine discards the rest of the deck, shuffles the discard back in and goes on discarding until the match turns up.
-  Test: [`packages/engine/src/encounter.test.ts › DrawCard with a match › discards the whole deck and shuffles the discard back in when the only match is in the discard`](../../../packages/engine/src/encounter.test.ts#L558)
+  Test: [`packages/engine/src/encounter.test.ts › DrawCard with a match › discards the whole deck and shuffles the discard back in when the only match is in the discard`](../../../packages/engine/src/encounter.test.ts#L553)
 
 ## Exploring (The Forgotten Age)
 
 - "Explore" (The Forgotten Age campaign guide, and the Rules Reference's Explore entry): the investigator draws from the exploration deck one card at a time until they draw a location connecting to theirs or a treachery. A location connects when the explorer's location prints its symbol, read off the card the explorer would leave ([Move](https://arkhamdb.com/rules#Move)), so a found card that only prints the explorer's symbol is passed over. A location passed over is set next to the deck, and those are shuffled back in once the exploration ends.
-  Test: [`packages/engine/src/explore.test.ts › Explore › sets a connecting location on top aside for alice, the deck kept in order`](../../../packages/engine/src/explore.test.ts#L57)
-  Test: [`packages/engine/src/explore.test.ts › Explore › passes over a location that does not connect and shuffles it back once the connecting one is found`](../../../packages/engine/src/explore.test.ts#L74)
-  Test: [`packages/engine/src/explore.test.ts › Explore › passes over a location that prints the camp's square, as the camp prints no way to it`](../../../packages/engine/src/explore.test.ts#L116)
-  - A treachery drawn this way resolves as a drawn encounter card and goes to the encounter discard pile; the exploration was unsuccessful. The passed locations are shuffled back with the draw rather than after the treachery resolves, which is the same as long as no exploration treachery looks at the exploration deck (none does). An exploration deck holds only single-sided locations and treacheries; any other card would be drawn like an encounter card too (our reading).
-    Test: [`packages/engine/src/explore.test.ts › Explore › draws a treachery under a passed location as an encounter card, into the encounter discard pile`](../../../packages/engine/src/explore.test.ts#L89)
-  - With the deck exhausted before either turns up, the exploration ends unsuccessfully and the passed locations go back (our reading: no rule covers it).
-    Test: [`packages/engine/src/explore.test.ts › Explore › ends with nothing found when the deck runs out, every location shuffled back`](../../../packages/engine/src/explore.test.ts#L105)
+  Test: [`packages/engine/src/explore.test.ts › Explore › sets a connecting location on top aside for alice, the deck kept in order`](../../../packages/engine/src/explore.test.ts#L50)
+  Test: [`packages/engine/src/explore.test.ts › Explore › passes over a location that does not connect and shuffles it back once the connecting one is found`](../../../packages/engine/src/explore.test.ts#L67)
+  Test: [`packages/engine/src/explore.test.ts › Explore › passes over a location that prints the camp's square, as the camp prints no way to it`](../../../packages/engine/src/explore.test.ts#L109)
+  - A treachery drawn this way resolves as a drawn encounter card and goes to the encounter discard pile; the exploration was unsuccessful. The passed locations are shuffled back with the draw rather than after the treachery resolves, which is the same, as a shuffle randomises the deck either way; only an effect that reveals from the exploration deck while the action resolves (Shattered Aeons' Worlds Beyond) could tell the difference. An exploration deck holds only single-sided locations and treacheries; any other card would be drawn like an encounter card too (our reading).
+    Test: [`packages/engine/src/explore.test.ts › Explore › draws a treachery under a passed location as an encounter card, into the encounter discard pile`](../../../packages/engine/src/explore.test.ts#L82)
+  - With the deck exhausted before either turns up, the exploration ends unsuccessfully and the passed locations go back: the effect resolves as much as it can ([Triggered Abilities](https://arkhamdb.com/rules#Triggered_Abilities)), and the passed locations are shuffled back once the action ends.
+    Test: [`packages/engine/src/explore.test.ts › Explore › ends with nothing found when the deck runs out, every location shuffled back`](../../../packages/engine/src/explore.test.ts#L98)
   - Exploring an empty exploration deck can't be done, since it would change nothing ([Triggered Abilities](https://arkhamdb.com/rules#Triggered_Abilities)).
-    Test: [`packages/engine/src/explore.test.ts › Explore › is refused with the exploration deck empty, as it would change nothing`](../../../packages/engine/src/explore.test.ts#L129)
+    Test: [`packages/engine/src/explore.test.ts › Explore › is refused with the exploration deck empty, as it would change nothing`](../../../packages/engine/src/explore.test.ts#L122)
   - A card that names what to explore for ("explore … for a [[Ancient]] location") seeks that instead of a connecting location.
-    Test: [`packages/engine/src/explore.test.ts › Explore › looks for the location its filter names instead of a connecting one`](../../../packages/engine/src/explore.test.ts#L135)
+    Test: [`packages/engine/src/explore.test.ts › Explore › looks for the location its filter names instead of a connecting one`](../../../packages/engine/src/explore.test.ts#L128)
   - The found location is put into play with clues equal to its clue value, and the investigator moves to it. The players place it on the map themselves, so it waits set aside for them, and putting it into play reveals it with its clues and moves its explorer there (a move by the explore itself, so no connection or action is paid). An explorer who has left the game meanwhile moves nowhere, but the location still gets its clues.
-    Test: [`packages/engine/src/explore.test.ts › PutLocationIntoPlay of an explored location › moves alice, who explored it, to the River Canyon wherever the players put it`](../../../packages/engine/src/explore.test.ts#L154)
-    Test: [`packages/engine/src/explore.test.ts › PutLocationIntoPlay of an explored location › reveals the River Canyon with its 2 clues though alice resigned before it was placed`](../../../packages/engine/src/explore.test.ts#L174)
-    Test: [`packages/engine/src/explore.test.ts › PutLocationIntoPlay of an explored location › leaves alice at the camp for a location nobody explored`](../../../packages/engine/src/explore.test.ts#L195)
+    Test: [`packages/engine/src/explore.test.ts › PutLocationIntoPlay of an explored location › moves alice, who explored it, to the River Canyon wherever the players put it`](../../../packages/engine/src/explore.test.ts#L147)
+    Test: [`packages/engine/src/explore.test.ts › PutLocationIntoPlay of an explored location › reveals the River Canyon with its 2 clues though alice resigned before it was placed`](../../../packages/engine/src/explore.test.ts#L167)
+    Test: [`packages/engine/src/explore.test.ts › PutLocationIntoPlay of an explored location › leaves alice at the camp for a location nobody explored`](../../../packages/engine/src/explore.test.ts#L188)

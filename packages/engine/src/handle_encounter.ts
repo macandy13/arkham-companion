@@ -407,10 +407,11 @@ export function handleShuffleEncounterDeck(state: GameState): DeckShuffled[] {
  * `Explore`: the deck's cards from the top until a sought location or a non-location card. A
  * found location is set aside for its explorer (`LocationExplored`); a treachery is drawn as an
  * encounter card (`revealDrawn`, placed by `DrawCard`'s continuation). The locations passed over
- * lay next to the deck meanwhile, so they are shuffled back in at the end; the found card has left
+ * lie next to the deck meanwhile, so they are shuffled back in at the end; the found card has left
  * the deck by then, so the shuffle can't return it. The rules shuffle them back once the action
- * has ended, after a drawn treachery resolves; shuffling with the draw is the same as long as no
- * exploration treachery looks at the exploration deck, and none does.
+ * has ended, after a drawn treachery resolves; shuffling with the draw is the same, as a shuffle
+ * randomises the deck either way. Only an effect that reveals from the exploration deck while the
+ * action resolves (Shattered Aeons' Worlds Beyond) could tell the difference.
  */
 export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore): Event[] {
   const explorer = activeInvestigator(state, cmd.investigatorId);

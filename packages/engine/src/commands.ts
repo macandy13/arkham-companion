@@ -965,7 +965,7 @@ export interface ShuffleEncounterDeck {
  * resolves as an encounter card (`DrawCard`), discarded to the encounter discard pile, since the
  * exploration deck has none. A deck that runs out ends the exploration with nothing found.
  * Rejected for an empty deck, as exploring would change nothing (`nothingToDraw`). Produces the
- * found location's `EncounterCardDrawn`, `CardMoved` and `LocationExplored`, or the treachery's
+ * found location's `CardMoved` and `LocationExplored`, or the treachery's
  * draw events, then a `DeckShuffled` when locations were passed over.
  */
 export interface Explore {
