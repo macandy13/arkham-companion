@@ -80,7 +80,7 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
 
 Bless (+2), curse (-2), frost (-1) and the blood token (-1) each make the tester reveal another token, whose modifier also applies. A second frost token in the same test ends the reveals at once (no further token, though frost says to reveal another) and the test fails automatically, whatever was revealed before it ([RR "Frost Tokens"](https://arkhamdb.com/rules#Frost_Tokens)); frost tokens go back into the bag after the test, unlike bless and curse, which go to the token pool (card rulings: [Bless and curse tokens](cards/bless-and-curse.md)). When the bag has no token left to reveal, the app reveals none and resolves the test with the tokens already revealed: no rule says so, it is our reading of resolving as much as possible ("Golden Rules").
 Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › revealAnother $name`](../../packages/engine/src/draw_tokens.test.ts#L215)
-Test: [`packages/engine/src/chaos_bag.test.ts › bless and curse tokens › revealed in a skill test › $name`](../../packages/engine/src/chaos_bag.test.ts#L250)
+Test: [`packages/engine/src/chaos_bag.test.ts › bless and curse tokens › revealed in a skill test › $name`](../../packages/engine/src/chaos_bag.test.ts#L320)
 
 Player cards change revealed tokens (the app's `TestDraw`, ME.24):
 
@@ -101,11 +101,15 @@ Player cards change revealed tokens (the app's `TestDraw`, ME.24):
 [Seal](https://arkhamdb.com/rules#Seal):
 
 - A card that seals a token takes it out of the bag and keeps it on the card, so no test or ability can reveal it.
-  Test: [`packages/engine/src/chaos_bag.test.ts › SealChaosToken and ReleaseChaosToken › %s`](../../packages/engine/src/chaos_bag.test.ts#L137)
+  Test: [`packages/engine/src/chaos_bag.test.ts › SealChaosToken and ReleaseChaosToken › %s`](../../packages/engine/src/chaos_bag.test.ts#L140)
 - A token the bag doesn't hold can't be sealed.
 - A sealed token goes back into the bag when an effect releases it or when its card leaves play, such as when the investigator controlling it leaves the scenario.
-  Test: [`packages/engine/src/chaos_bag.test.ts › SealChaosToken and ReleaseChaosToken › releases the tokens sealed on Alice when she leaves the scenario`](../../packages/engine/src/chaos_bag.test.ts#L145)
-- The engine keeps each sealed token with the investigator who controls the sealing card (`GameState.sealedTokens`), since player cards are not modelled.
+  Test: [`packages/engine/src/chaos_bag.test.ts › SealChaosToken and ReleaseChaosToken › releases the tokens sealed on Alice when she leaves the scenario`](../../packages/engine/src/chaos_bag.test.ts#L148)
+- A token sealed on a card in play the engine tracks (a story asset or an enemy, for example) goes back into the bag as soon as that card leaves play, however it leaves: the engine checks after every step, as it checks defeat.
+  Test: [`packages/engine/src/chaos_bag.test.ts › chaos tokens sealed on a card in play › %s`](../../packages/engine/src/chaos_bag.test.ts#L216)
+- A token can only be sealed on a card in play.
+  Test: [`packages/engine/src/chaos_bag.test.ts › chaos tokens sealed on a card in play › rejects sealing a token on the buried enemy, still in the encounter deck`](../../packages/engine/src/chaos_bag.test.ts#L224)
+- The engine keeps each token sealed by a player card with the investigator who controls that card (`GameState.sealedTokens`), since player cards are not modelled; a token sealed by a scenario card stays with that card.
 
 ## Margin of success and failure
 

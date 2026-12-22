@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
+  atLocation,
+  blankEnemy,
   blankLocation,
   campaign,
   instanceId,
@@ -89,6 +91,34 @@ describe('ChaosBag', () => {
 
     await waitFor(() => expect(table.board.sealedTokens).toEqual([]));
     expect(table.board.chaosBag).toEqual(['-1', '-1', 'elderSign', 'skull']);
+  });
+
+  it('names the enemy a token is sealed on and releases it from there', async () => {
+    const chosen = instanceId('chosen');
+    const table = PlayTable.start(
+      game.withCard(
+        chosen,
+        blankEnemy('chosen', { name: 'Chosen of Zburamoarte', keywords: [{ name: 'aloof' }] }),
+        atLocation(study),
+      ),
+    );
+    table.play({ type: 'SealChaosToken', token: 'skull', cardId: chosen });
+    render(
+      <PlayingOn table={table}>
+        <ChaosBag board={table.board} />
+      </PlayingOn>,
+    );
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Sealed · 1' }));
+    const sealed = screen.getByRole('list', { name: 'Sealed' });
+    expect(within(sealed).getByRole('listitem').textContent).toBe(
+      'Skull on Chosen of Zburamoarte Release',
+    );
+    fireEvent.click(
+      within(sealed).getByRole('button', { name: 'Release Skull from Chosen of Zburamoarte' }),
+    );
+
+    await waitFor(() => expect(table.board.sealedTokens).toEqual([]));
   });
 
   it('moves to the next view with the right arrow key and back to the first with Home', () => {
