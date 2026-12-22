@@ -123,6 +123,12 @@ export interface CardInstance {
    * location leaves play (`moveCard`) and a location put back into play starts in front of no one.
    */
   inFrontOf?: InvestigatorId;
+  /**
+   * The investigator whose Explore found this location (`Explore`, The Forgotten Age): it waits set
+   * aside until the players put it into play, and then that investigator moves to it
+   * (`PutLocationIntoPlay`). Any move of the card clears it.
+   */
+  exploredBy?: InvestigatorId;
 }
 
 /** One use of triggered ability number `ability` of a card (`CardInstance.abilityUses`). */

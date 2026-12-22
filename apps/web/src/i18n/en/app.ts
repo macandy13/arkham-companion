@@ -148,6 +148,7 @@ export const appTexts = {
     agendaHeld: 'The agenda cannot advance by doom until the end of the phase',
     actAdvanced: 'The act {{card}} advances',
     drawn: '{{investigator}} draws {{card}}',
+    explored: '{{investigator}} explores and finds {{card}}',
     surge: '{{card}} gains surge',
     spawnBlocked: '{{enemy}} attempts to spawn at {{location}}, which is not in play',
     pickedAtRandom: '{{name}} picked at random',
@@ -430,7 +431,7 @@ export const appTexts = {
   toast: { label: 'Not possible', dismiss: 'OK', fallback: 'That is not possible right now.' },
   notice: { dismiss: 'OK' },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
-  scenarioDecks: { cultist: 'Cultist deck' },
+  scenarioDecks: { cultist: 'Cultist deck', exploration: 'Exploration deck' },
   reliance: {
     title: 'What the app tells you',
     levels: {
