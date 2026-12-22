@@ -233,45 +233,6 @@ describe('proposeResolution', () => {
       ]);
     });
 
-    it.each<{ name: string; game: Command[]; proposed: ProposedChange[] }>([
-      {
-        name: 'proposes no removal of a token the bag lacks',
-        game: [endWith(r1)],
-        proposed: [],
-      },
-      {
-        name: 'removes a token the game put into the bag for the campaign',
-        game: [
-          { type: 'ChangeChaosBag', token: 'blood', change: 'add', lasts: 'campaign' },
-          endWith(r1),
-        ],
-        proposed: [
-          { kind: 'command', command: { type: 'AddChaosToken', token: 'blood' } },
-          { kind: 'command', command: { type: 'RemoveChaosToken', token: 'blood' } },
-        ],
-      },
-    ])(
-      'with a resolution removing a blood token from a bag of a skull, $name',
-      ({ game, proposed }) => {
-        const removeBlood: ScenarioResolutions = {
-          byId: { [r1]: [{ kind: 'removeChaosToken', token: 'blood' }] },
-          none: [],
-        };
-        const log = makeCampaignLog({
-          investigators: [
-            campaignMember('alice', 'Alice', 8, 6),
-            campaignMember('bob', 'Bob', 8, 6),
-          ],
-          chaosBag: ['skull'],
-        });
-        const { context, state } = table.withChaosBag(['skull']).withCampaign(log).start();
-
-        expect(
-          campaign.proposeResolution(context, stateAfter(context, state, ...game), removeBlood),
-        ).toEqual(proposed);
-      },
-    );
-
     it('proposes no bag change for a standalone game, which has no log to keep it', () => {
       const { context, state } = table.start();
 
@@ -291,6 +252,41 @@ describe('proposeResolution', () => {
           },
         },
       ]);
+    });
+  });
+
+  describe('a resolution removing a blood token, with a campaign bag of a skull', () => {
+    it.each<{ name: string; game: Command[]; proposed: ProposedChange[] }>([
+      {
+        name: 'proposes no removal of a token the bag lacks',
+        game: [endWith(r1)],
+        proposed: [],
+      },
+      {
+        name: 'removes a token the game put into the bag for the campaign',
+        game: [
+          { type: 'ChangeChaosBag', token: 'blood', change: 'add', lasts: 'campaign' },
+          endWith(r1),
+        ],
+        proposed: [
+          { kind: 'command', command: { type: 'AddChaosToken', token: 'blood' } },
+          { kind: 'command', command: { type: 'RemoveChaosToken', token: 'blood' } },
+        ],
+      },
+    ])('$name', ({ game, proposed }) => {
+      const removeBlood: ScenarioResolutions = {
+        byId: { [r1]: [{ kind: 'removeChaosToken', token: 'blood' }] },
+        none: [],
+      };
+      const log = makeCampaignLog({
+        investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
+        chaosBag: ['skull'],
+      });
+      const { context, state } = table.withChaosBag(['skull']).withCampaign(log).start();
+
+      expect(
+        campaign.proposeResolution(context, stateAfter(context, state, ...game), removeBlood),
+      ).toEqual(proposed);
     });
   });
 
