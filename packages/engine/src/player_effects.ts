@@ -233,7 +233,8 @@ export function drawPickedCard(
 
 /**
  * The investigator draws the top card of the deck `from` (the encounter deck or a scenario deck,
- * whose Draw the header offers) and resolves it as an encounter card (`DrawCard`).
+ * whose Draw the header offers) and resolves it as an encounter card (`DrawCard`): the generic
+ * form of `encounterDraw`, which the engine's own encounter steps use.
  */
 export function drawTopCard(investigator: InvestigatorId, from: Zone): DrawCard {
   return { type: 'DrawCard', investigatorId: investigator, from };

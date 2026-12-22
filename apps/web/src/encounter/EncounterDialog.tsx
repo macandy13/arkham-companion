@@ -194,7 +194,8 @@ export function EncounterDialog({
         </footer>
       </CardDialog>
     );
-  const pile = piles[start as HeaderPileKind];
+  if (typeof start !== 'string' || start === 'deck') return null;
+  const pile = piles[start];
   return (
     <CardDialog
       name="encounter"

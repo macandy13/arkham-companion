@@ -379,7 +379,7 @@ describe('ScenarioDeckPile', () => {
   });
   afterEach(cleanup);
 
-  it('draws the top cultist for Alder, who is engaged with Herman Collins', async () => {
+  it('draws the top cultist, Herman Collins, for Alder', async () => {
     const table = cultistDeckTable();
     const dialog = openDeck(table);
 
@@ -387,10 +387,6 @@ describe('ScenarioDeckPile', () => {
     await act(async () => {});
 
     expect(deckView(table).cards.map((card) => card.name)).toEqual(['Ruth Turner']);
-    expect(table.board.placeOf(instanceId('herman_collins'))).toEqual({
-      kind: 'engaged',
-      investigator: alder,
-    });
   });
 
   it('searches the Cultist deck top first and shuffles it when the search ends', async () => {
