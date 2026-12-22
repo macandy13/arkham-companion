@@ -11,6 +11,7 @@ import { loadSettings } from '../settings/settings';
 import type { AppState } from '../state/appStore';
 import { chosenInvestigators, seatsFor, standInCatalog, standInsFor } from '../wizard/seating';
 import { SetupStep } from '../wizard/SetupStep';
+import { setupAnswers } from '../wizard/setupQuestions';
 import { TargetCovers } from '../wizard/TargetCovers';
 import { SummaryStep } from '../wizard/SummaryStep';
 import { useAppBar } from './AppBar';
@@ -140,6 +141,7 @@ function Wizard({ store, catalogSource, mode, step }: WizardProps) {
       // The engine never reads randomness itself, so the seed is drawn at the edge.
       seed: Math.floor(Math.random() * 2 ** 31),
       investigators: seatsFor(investigators),
+      choices: setupAnswers(scenario.definition.setup, choices.setupChoices),
     };
     try {
       const gameId = await (campaign

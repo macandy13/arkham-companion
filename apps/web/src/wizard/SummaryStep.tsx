@@ -3,6 +3,7 @@ import type { InvestigatorCard } from '@arkham/engine';
 import { useTranslation } from 'react-i18next';
 import { InvestigatorArt } from '../investigators/InvestigatorArt';
 import '../investigators/investigators.css';
+import { setupQuestions } from './setupQuestions';
 import { chosenCampaign, chosenScenario, type WizardChoices } from './wizardState';
 
 interface SummaryStepProps {
@@ -22,7 +23,8 @@ interface SummaryStepProps {
 }
 
 /**
- * Last wizard step: what will be started, so the players can check it before confirming. Each
+ * Last wizard step: what will be started, so the players can check it before confirming, with the
+ * answer to each setup question (`setupQuestions`). Each
  * investigator shows as a round portrait like home's covers (`TeamPortraits`), their initial until
  * the picture loads and for good when it fails, beside their name, health and sanity. When the
  * campaign's first scenario is played by stand-ins, each team member picks the one they play there
@@ -44,6 +46,13 @@ export function SummaryStep({
       <dd>{target && t(target.nameKey)}</dd>
       <dt>{t('wizard.difficulty')}</dt>
       <dd>{t(`wizard.difficulties.${choices.difficulty}`)}</dd>
+      {scenario &&
+        setupQuestions(scenario.definition.setup, choices.setupChoices).map(
+          ({ question, answer }) => [
+            <dt key={`${question.key}:question`}>{t(question.key)}</dt>,
+            <dd key={`${question.key}:answer`}>{t(answer)}</dd>,
+          ],
+        )}
       <dt>{t('investigators.title')}</dt>
       <dd>
         <ol>
