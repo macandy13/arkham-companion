@@ -1,4 +1,35 @@
 {
-  "head": "d6f93e2ea88a4ef823660da6db4ccfafbb588e21",
-  "behaviours": []
+  "head": "397a49b7527143986413ad48f00015b74dbcf838",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_decisions.spec.ts › answer a decision in its dialog",
+      "goldens": 18,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_decisions.spec.ts_answer-a-decision-in-its-dialog.png",
+        "after": "after-golden-flow-picture_play_decisions.spec.ts_answer-a-decision-in-its-dialog.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "new_game.spec.ts › start a campaign and resume it from its log",
+      "goldens": 3,
+      "tablet": {
+        "before": "before-golden-flow-picture_new_game.spec.ts_start-a-campaign-and-resume-it-from-its-log.png",
+        "after": "after-golden-flow-picture_new_game.spec.ts_start-a-campaign-and-resume-it-from-its-log.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_map.spec.ts › move and take a clue from the location details",
+      "goldens": 3,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_map.spec.ts_move-and-take-a-clue-from-the-location-details.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_move-and-take-a-clue-from-the-location-details.png"
+      },
+      "phone": {}
+    }
+  ]
 }
