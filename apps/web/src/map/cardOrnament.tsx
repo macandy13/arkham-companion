@@ -8,8 +8,8 @@ import { NightSky, outlineOf } from '../catalog/cardFace';
  * every card. Along the top lies the name plate (`plateBottom`) with the pendant hanging into the
  * art; at the foot the set medallion with its type plate stands on a plate whose edge arches as a
  * flat ellipse from the left edge to the right one (`foot`), as the printed card's page does, with
- * the shroud disc in the lower left corner and the clue disc in the lower right one at its ends; the clue disc holds the clue token with the clues
- * left.
+ * the shroud disc in the lower left corner and the clue disc in the lower right one at its ends;
+ * the clue disc holds the clue token with the clues left.
  */
 export const LOCATION_FACE = {
   size: { width: 480, height: 300 },
@@ -23,7 +23,7 @@ export const LOCATION_FACE = {
   disc: { radius: 22, setting: 26 },
   /**
    * The tokens on it (its doom, then horror, damage and resources: `LocationView.otherTokens`), at
-   * the medallion's height on either side of the foot, `first` from its middle and a `step` apart
+   * the medallion's height on either side of it on the foot plate, `first` from its middle and a `step` apart
    * (`footTokenCentre`).
    */
   tokens: { y: 274, first: 96, step: 46 },
