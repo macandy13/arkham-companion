@@ -1,5 +1,5 @@
 {
-  "head": "6692e0ddfbe0c00593cdef1835ea00e4c541d741",
+  "head": "7dd317cf04d181046e81a4b31de38818ad14d839",
   "behaviours": [
     {
       "texts": [
@@ -17,6 +17,7 @@
     },
     {
       "texts": [
+        "River of Blood",
         "New Horizons"
       ],
       "test": "lifecycle.spec.ts › a game is started, resumed, managed and backed up",
@@ -25,8 +26,8 @@
         "after": "after-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png"
       },
       "phone": {
-        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-4.png",
-        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-4.png"
+        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png",
+        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png"
       }
     },
     {
