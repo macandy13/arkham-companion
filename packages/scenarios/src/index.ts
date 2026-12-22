@@ -159,6 +159,10 @@ export {
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,
 } from './the_forgotten_age/encounter_sets';
-export { FORGOTTEN_AGE_PROLOGUE, theForgottenAge } from './the_forgotten_age/campaign';
+export {
+  FORGOTTEN_AGE_PROLOGUE,
+  RESTLESS_NIGHTS,
+  theForgottenAge,
+} from './the_forgotten_age/campaign';
 export { FORGOTTEN_AGE_STORY } from './the_forgotten_age/story';
 export { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP } from './the_forgotten_age/supplies';
