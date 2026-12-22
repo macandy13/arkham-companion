@@ -16,6 +16,12 @@ export const LOCATION_FACE = {
   size: { width: 480, height: 300 },
   plateBottom: 44,
   name: { x: 240, y: 23, width: 340 },
+  /**
+   * The name at the far level (ML.5, `TileLevel`): drawn `scale` times larger so it still reads on
+   * a small tile, and shrunk to fit `width` at that size, the plate's room between the details
+   * button and the connection symbol's place, which drops out there.
+   */
+  farName: { scale: 1.5, width: 380 },
   pendant: { half: 34, depth: 20, inlayHalf: 20, inlayDepth: 12 },
   foot: { y: 300, lift: 66, inset: 20 },
   medallion: { x: 240, y: 268, radius: 14, plateWidth: 82 },

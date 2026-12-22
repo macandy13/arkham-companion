@@ -5,6 +5,7 @@ import { takeTheWounds } from './fixtures/wounds';
 import {
   cluesToShareExport,
   houseOpenedExport,
+  midnightMasksStartedExport,
   rolandThreatenedExport,
   resumeImportedGame,
 } from './fixtures/saved_games';
@@ -249,5 +250,39 @@ test.describe('a phone held sideways', () => {
     ).toBeInViewport();
     await expect(page.getByRole('region', { name: 'Roland Banks' })).toBeInViewport();
     await expect(page.getByRole('button', { name: 'Next' })).toBeInViewport({ ratio: 1 });
+  });
+});
+
+// Journey: on a phone, Arkham's nine locations fit the map so small that each tile shows only its
+// name, discs and pieces as dots (the far level, ML.5). Tap Rivertown, where Roland Banks stands,
+// to show it, go back, and zoom in: the tiles grow past the far level and show their connection
+// symbols again.
+test('read Arkham at the far level on a phone and zoom in to its symbols', async ({ page }) => {
+  const map = page.getByRole('figure', { name: 'Arkham' });
+  const moon = map.getByRole('img', { name: 'Connection symbol: moon', exact: true });
+
+  await test.step('Open the Midnight Masks: the tiles show no symbols, Roland Banks stands in Rivertown', async () => {
+    await resumeImportedGame(
+      page,
+      'The Midnight Masks started',
+      midnightMasksStartedExport('The Midnight Masks started'),
+    );
+    await expect(
+      map.getByRole('group', { name: 'Rivertown' }).getByRole('img', { name: /^Roland Banks/ }),
+    ).toBeVisible();
+    await expect(moon).toBeHidden();
+  });
+
+  await test.step('Tap Rivertown: the location shows in place of the map, then go back', async () => {
+    await map.getByRole('group', { name: 'Rivertown' }).click();
+    await expect(page.getByRole('group', { name: 'The card of rivertown' })).toBeVisible();
+    await page.getByRole('button', { name: 'Back to the map' }).click();
+    await expect(map).toBeVisible();
+  });
+
+  await test.step('Zoom in twice: the tiles show their connection symbols again', async () => {
+    await map.getByRole('button', { name: 'Zoom in' }).click();
+    await map.getByRole('button', { name: 'Zoom in' }).click();
+    await expect(moon).toBeVisible();
   });
 });

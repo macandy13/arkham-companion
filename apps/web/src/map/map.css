@@ -941,3 +941,37 @@
   stroke: var(--color-ink);
   stroke-width: var(--border-width);
 }
+
+/*
+ * The far level (ML.5, `useTileLevel`): a tile drawn small on the screen keeps only what still
+ * reads there. The shroud, clue and doom discs grow around their centres (the name grows in
+ * `NameBand`, which fits it to its plate); the
+ * connection symbol, the pills and the attached cards' names drop out, the cards staying as bare
+ * strips in their type's colour; pawns and enemies turn into plain dots, the enemy's in the doom
+ * colour. The markup stays the same, so taps, drags and drops work as at the middle level.
+ */
+#map svg[data-level='far'] :is([data-part='shroud'], [data-count]) {
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: var(--far-disc-scale);
+}
+
+#map svg[data-level='far'] :is([data-connection], foreignObject:has([data-part='pills'])) {
+  display: none;
+}
+
+#map svg[data-level='far'] [data-part='attached'] > li {
+  background: var(--slip-colour);
+}
+
+#map svg[data-level='far'] [data-part='attached'] > li > * {
+  visibility: hidden;
+}
+
+#map svg[data-level='far'] :is([data-pawn], [data-enemy]) > :is(text, [data-part='avatar']) {
+  display: none;
+}
+
+#map svg[data-level='far'] [data-enemy] > circle {
+  fill: var(--color-doom);
+}

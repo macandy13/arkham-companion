@@ -966,7 +966,9 @@ test('who pays the 4 clues to advance Trapped, Daisy Walker 3 and Roland Banks 1
 test('Arkham in The Midnight Masks, Easttown, the Graveyard and Northside with their new symbols', async ({
   page,
   pictureOf,
+  isMobile,
 }) => {
+  test.skip(isMobile, 'a phone draws Arkham at the far level, without the symbols');
   pictureOf(page.getByRole('region', { name: 'Map' }));
   await resumeImportedGame(
     page,
@@ -980,6 +982,27 @@ test('Arkham in The Midnight Masks, Easttown, the Graveyard and Northside with t
       map.getByRole('img', { name: `Connection symbol: ${symbol}`, exact: true }),
     ).toBeVisible();
   }
+});
+
+// Arkham's nine locations fitted to a phone draw each tile so small that it shows only what still
+// reads there: the name and discs larger, Roland Banks as a dot, no connection symbols (ML.5).
+test('Arkham in The Midnight Masks on a phone, its tiles at the far level: larger names and discs, Roland Banks a dot', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a tablet or computer draws Arkham at the middle level');
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  await resumeImportedGame(
+    page,
+    'The Midnight Masks started',
+    midnightMasksStartedExport('The Midnight Masks started'),
+  );
+  const map = page.locator('#map');
+
+  await expect(map.getByRole('img', { name: 'Shroud 1' })).toBeVisible();
+  await expect(map.getByRole('img', { name: /^Roland Banks/ })).toBeVisible();
+  await expect(map.getByRole('img', { name: 'Connection symbol: moon', exact: true })).toBeHidden();
 });
 
 test('a Locked Door on Rivertown, its strip crossing out investigating there', async ({

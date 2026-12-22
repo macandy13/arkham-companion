@@ -1,4 +1,5 @@
 import {
+  useContext,
   useRef,
   type KeyboardEvent,
   type MouseEvent,
@@ -52,6 +53,7 @@ import type { DragHandlers } from './usePieceDrag';
 import { shrinkAround, useShrinkToFit } from './useShrinkToFit';
 import { EnemyToken } from './EnemyToken';
 import { type TurnOrder, Pawn } from './Pawn';
+import { TileLevelContext } from './tile_level';
 
 /**
  * What the players may drag off a tile: a piece standing on it (an investigator's pawn or an
@@ -247,7 +249,10 @@ function NameBand({ location }: { location: LocationView }) {
   const { t } = useTranslation();
   const name = useRef<SVGTextElement>(null);
   const { x, y, width } = LOCATION_FACE.name;
-  const scale = useShrinkToFit(name, width, location.name);
+  const far = useContext(TileLevelContext) === 'far';
+  const { farName } = LOCATION_FACE;
+  const grow = far ? farName.scale : 1;
+  const scale = grow * useShrinkToFit(name, far ? farName.width / grow : width, location.name);
   const { medallion } = LOCATION_FACE;
   return (
     <>
@@ -337,6 +342,7 @@ function Shroud({
   return (
     <g
       key={change?.key}
+      data-part="shroud"
       role="img"
       aria-label={
         modified === 0
