@@ -12,7 +12,7 @@ import {
 } from '@arkham/engine';
 import { ZEALOT_STORY } from '../night_of_the_zealot/story';
 import { GATHERING_CODES } from '../the_gathering/cards';
-import { MIDNIGHT_MASKS_CODES, MIDNIGHT_MASKS_RESOLUTIONS } from './cards';
+import { CULTIST_DECK, MIDNIGHT_MASKS_CODES, MIDNIGHT_MASKS_RESOLUTIONS } from './cards';
 
 const codes = MIDNIGHT_MASKS_CODES;
 const yes: StoryValue = { kind: 'flag', value: true };
@@ -71,7 +71,7 @@ function cultistsWhoGotAway(
           kind: 'anyOf',
           conditions: [
             thereAre(eachInPlay({ code }), { min: 1 }),
-            thereAre(eachInZone(scenarioDeck('cultist'), { code }), { min: 1 }),
+            thereAre(eachInZone(scenarioDeck(CULTIST_DECK), { code }), { min: 1 }),
           ],
         } satisfies AbilityCondition,
       })),

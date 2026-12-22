@@ -802,6 +802,26 @@ test('two agenda decks and two act decks side by side in the header', async ({
   );
 });
 
+test('The Midnight Masks’ Cultist deck beside the encounter deck in the header, its five cultists left', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone’s compact header leaves the scenario’s own decks out.');
+  pictureOf(headerSlots(page));
+  await resumeImportedGame(
+    page,
+    'The Midnight Masks started',
+    midnightMasksStartedExport('The Midnight Masks started'),
+  );
+
+  await expect(
+    page
+      .getByRole('region', { name: 'Cultist deck' })
+      .getByRole('button', { name: '5 cards left in the Cultist deck' }),
+  ).toBeVisible();
+});
+
 test('The Gathering’s reference card opened to read', async ({ page, isMobile }) => {
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
   const scenario = page.getByRole('region', { name: 'Scenario' });

@@ -689,11 +689,12 @@ export type AbilityCondition =
   | { kind: 'not'; condition: AbilityCondition }
   /**
    * What the game's copy of the campaign log answers, as setup and interludes ask it ("if the
-   * Ghoul Priest is still alive"); a standalone game answers as an empty log. The other
-   * `LogCondition`, `players`, stays out: during play eliminated investigators no longer count
-   * (Rules Reference, "Elimination"), which `countOf(eachInvestigator())` already answers.
+   * Ghoul Priest is still alive"); a standalone game answers as an empty log. Or the game's
+   * difficulty ("2 instead if playing on Hard or Expert difficulty"). The other `LogCondition`,
+   * `players`, stays out: during play eliminated investigators no longer count (Rules Reference,
+   * "Elimination"), which `countOf(eachInvestigator())` already answers.
    */
-  | Extract<LogCondition, { kind: 'story' }>;
+  | Extract<LogCondition, { kind: 'story' | 'difficulty' }>;
 
 /**
  * A symbol chaos token's value the scenario reference card has the table decide
@@ -713,13 +714,13 @@ export type CountedToken =
  * - `sum` / `highest`: the total or the largest of the values `of` reads ("the number of clues
  *   you control", "the highest number of doom on a [[Cultist]] enemy");
  * - `doomInPlay`: the total doom in play, as the agenda counts it;
- * - `actNumber`: the current act's number.
+ * - `actNumber` / `agendaNumber`: the current act's or agenda's number.
  */
 export type TokenX =
   | { kind: 'count'; of: RepeatedRef }
   | { kind: 'sum' | 'highest'; of: Quantity }
   | { kind: 'doomInPlay' }
-  | { kind: 'actNumber' };
+  | { kind: 'actNumber' | 'agendaNumber' };
 
 /**
  * A number on the table a `valueOf` condition reads:

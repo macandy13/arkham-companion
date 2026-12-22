@@ -7,8 +7,8 @@
 - No spawn instruction: the enemy spawns engaged with the investigator who drew it.
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › with alice (1 clue) and bob (3 clues) at the hall › engages the drawer whatever the prey, without a spawn instruction`](../../packages/engine/src/enemies.test.ts#L312)
 - A revealed location that takes an enemy "instead of at its normal location" (Your House and the Ghoul Priest) wins over the drawer's location, the spawn instruction and a card effect's location alike: it replaces the spawn whatever would have placed it. The enemy then engages by prey only investigators there, not the drawer elsewhere. An unrevealed location's text is not active.
-  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a location that takes the enemy instead › spawns the $enemy alice draws $where while the house is revealed: $revealed`](../../packages/engine/src/enemies.test.ts#L1608)
-  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a location that takes the enemy instead › wins over a card effect that spawns the ghoul in the cellar`](../../packages/engine/src/enemies.test.ts#L1622)
+  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a location that takes the enemy instead › spawns the $enemy alice draws $where while the house is revealed: $revealed`](../../packages/engine/src/enemies.test.ts#L1626)
+  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a location that takes the enemy instead › wins over a card effect that spawns the ghoul in the cellar`](../../packages/engine/src/enemies.test.ts#L1640)
   Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Your House › takes the Ghoul Priest alice draws in Rivertown, where it engages no one`](../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L248)
 - No legal location: the enemy is discarded instead.
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › discards the enemy when the named location is not in play`](../../packages/engine/src/enemies.test.ts#L191)
@@ -32,18 +32,20 @@
 - A spawning enemy enters play, so its forced "after it enters play" ability fires then: the Acolyte places 1 doom on itself as it spawns from an encounter draw ([Setup](setup.md) places that doom for an Acolyte spawned during setup).
   Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › places 1 doom on an Acolyte as it spawns from the encounter deck`](../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L577)
 - "Spawn – Any location (empty, if able)": an empty location if there is one, else any location.
-  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › spawns "Any location (empty, if able)" in the only empty location`](../../packages/engine/src/enemies.test.ts#L1509)
-  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › asks among every location for "Any location (empty, if able)" when none is empty`](../../packages/engine/src/enemies.test.ts#L1520)
+  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › spawns "Any location (empty, if able)" in the only empty location`](../../packages/engine/src/enemies.test.ts#L1527)
+  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › asks among every location for "Any location (empty, if able)" when none is empty`](../../packages/engine/src/enemies.test.ts#L1538)
 - "Nearest / Farthest (empty) location", "Location farthest from you", "A or B (whichever is nearest to you)": counted in connections from the location of the investigator spawning the enemy (for the forms that don't say "you", our reading; not the same as [Farthest from all investigators](https://arkhamdb.com/rules#Farthest_from_all_investigators)).
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › spawns "$spawn" in the $spawnsIn`](../../packages/engine/src/enemies.test.ts#L1465)
-  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › spawns "Location nearest to you" in your location, engaged with you`](../../packages/engine/src/enemies.test.ts#L1475)
+  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › spawns "Location nearest to you" in your location, engaged with you`](../../packages/engine/src/enemies.test.ts#L1493)
   - A location with no path there counts as farther than every location with one, so it can still be the nearest when nothing else qualifies ([FAQ on Mysterious Chanting](https://arkhamdb.com/card/03139), see [hunter.md](hunter.md); for "farthest", our reading).
-    Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › counts a location with no path there as the farthest`](../../packages/engine/src/enemies.test.ts#L1485)
+    Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › counts a location with no path there as the farthest`](../../packages/engine/src/enemies.test.ts#L1503)
   - With nobody spawning it, the players choose among the locations that meet the rest of the instruction (for example, the empty ones), our reading.
-    Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › lets the players choose among the empty locations when nobody spawns a "Farthest" enemy`](../../packages/engine/src/enemies.test.ts#L1564)
-    Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › lets the players choose among all locations when nobody spawns a "connected to yours" enemy`](../../packages/engine/src/enemies.test.ts#L1549)
+    Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › lets the players choose among the empty locations when nobody spawns a "Farthest" enemy`](../../packages/engine/src/enemies.test.ts#L1582)
+    Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › lets the players choose among all locations when nobody spawns a "connected to yours" enemy`](../../packages/engine/src/enemies.test.ts#L1567)
 - "Any [[Trait]] location", "Location with the most clues", "Any location connected to yours": the locations in play that match; ties go to the investigator spawning it.
-  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › asks between the locations tied for the most clues`](../../packages/engine/src/enemies.test.ts#L1496)
+  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › asks between the locations tied for the most clues`](../../packages/engine/src/enemies.test.ts#L1514)
+  - "Any empty [[Trait]] location" (Waterfront Civilian) takes only the empty ones among them.
+    Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › spawns "Any empty Woods location" in the Woods location without an enemy`](../../packages/engine/src/enemies.test.ts#L1475)
 - "X. Otherwise, Y." (Jeremiah Pierce): Y only when X gives no location in play.
 - An enemy is either engaged (in an investigator's threat area, which counts as that investigator's location and moves with them) or unengaged at a location.
 - A **ready, unengaged** enemy engages as soon as it shares a location with an investigator: when it spawns there, moves there, or an investigator moves in.
@@ -78,7 +80,7 @@
   - When the investigator and the enemy already share a location, nothing happens.
     Test: [`packages/engine/src/enemies.test.ts › SwapPlaces › changes nothing when alice and the ghoul share the hall`](../../packages/engine/src/enemies.test.ts#L1027)
   - The app offers the swap only for a non-Elite enemy at another location; whether it is within 2 connections, or at a revealed location, is for the players to judge.
-    Test: [`packages/engine/src/board_view.test.ts › enemy actions › card effects: $name`](../../packages/engine/src/board_view.test.ts#L2131)
+    Test: [`packages/engine/src/board_view.test.ts › enemy actions › card effects: $name`](../../packages/engine/src/board_view.test.ts#L2172)
 - A card that says an enemy "engages you" puts it in your threat area even from another location: it ends up at your location without moving, so no connection is needed and nothing that triggers on a move fires (our reading of [Enemy Engagement](https://arkhamdb.com/rules#Enemy_Engagement); a card that means a move says "moves to … and engages you"). It works on exhausted and aloof enemies too.
   Test: [`packages/engine/src/enemy_effects.test.ts › a card effect that makes an enemy engage you › engages alice with the ghoul that starts $ghoulStarts`](../../packages/engine/src/enemy_effects.test.ts#L301)
   - An enemy already engaged with you stays as it is; one engaged with another investigator leaves their threat area for yours ([Engage Action](https://arkhamdb.com/rules#Engage_Action)).

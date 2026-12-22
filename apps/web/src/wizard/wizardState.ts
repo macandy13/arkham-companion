@@ -32,6 +32,11 @@ export interface WizardChoices {
    * in seat order (`standInsFor`); absent until the players pick one.
    */
   standIns?: CardCode[];
+  /**
+   * The answer the players picked for each setup question of the scenario (`setupQuestions`), by
+   * the question's key; a question they leave alone takes its first option.
+   */
+  setupChoices?: Record<string, string>;
 }
 
 const STORAGE_KEY = 'arkham.newGameWizard';
@@ -107,7 +112,11 @@ function isChoices(value: unknown): value is WizardChoices {
     Array.isArray(v.seats) &&
     v.seats.every((code) => typeof code === 'string') &&
     (v.standIns === undefined ||
-      (Array.isArray(v.standIns) && v.standIns.every((code) => typeof code === 'string')))
+      (Array.isArray(v.standIns) && v.standIns.every((code) => typeof code === 'string'))) &&
+    (v.setupChoices === undefined ||
+      (typeof v.setupChoices === 'object' &&
+        v.setupChoices !== null &&
+        Object.values(v.setupChoices).every((answer) => typeof answer === 'string')))
   );
 }
 
