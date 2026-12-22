@@ -140,8 +140,8 @@
 - An engaged enemy is at its investigator's location, so "each enemy at X" includes enemies engaged with investigators at X.
   Test: [`packages/engine/src/conditions.test.ts › a condition on the enemies at your location › gives alice $horror horror while the ghoul is $ghoulIs`](../../packages/engine/src/conditions.test.ts#L69)
 - An [action ability](https://arkhamdb.com/rules#Abilities) ("[action]: …") on an encounter or scenario card is taken as an action in the investigator's own turn. Who may take it depends on where the card is:
-  Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › lets bob take the action of $name`](../../packages/engine/src/card_actions.test.ts#L213)
-  Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › rejects bob taking the action of $name`](../../packages/engine/src/card_actions.test.ts#L283)
+  Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › lets bob take the action of $name`](../../packages/engine/src/card_actions.test.ts#L217)
+  Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › rejects bob taking the action of $name`](../../packages/engine/src/card_actions.test.ts#L287)
   - a location's by investigators at that location,
   - an enemy's by investigators at its location (engaged with it or not),
   - a card's in a threat area by investigators at that investigator's location,
@@ -159,8 +159,8 @@
   - [Forced abilities](timing-of-forced-effects.md) on the same timing point resolve before reactions to it.
     Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › resolves a forced ability on the same discovery before it asks about the reaction`](../../packages/engine/src/triggers.test.ts#L3488)
 - [Limits](https://arkhamdb.com/rules#Limits_and_Maximums): "(Limit once per turn/round/phase/game.)" counts each investigator's uses apart, "(Group limit once per game.)" everyone's together; "twice per round" allows two.
-  Test: [`packages/engine/src/card_actions.test.ts › action limits › rejects a second use in the same turn with a limit once per $per`](../../packages/engine/src/card_actions.test.ts#L418)
-  Test: [`packages/engine/src/card_actions.test.ts › limits of a free action › allows two uses in a turn, not three, when limited twice per round`](../../packages/engine/src/card_actions.test.ts#L543)
+  Test: [`packages/engine/src/card_actions.test.ts › action limits › rejects a second use in the same turn with a limit once per $per`](../../packages/engine/src/card_actions.test.ts#L422)
+  Test: [`packages/engine/src/card_actions.test.ts › limits of a free action › allows two uses in a turn, not three, when limited twice per round`](../../packages/engine/src/card_actions.test.ts#L547)
   Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › Return to the Midnight Masks locations › moves alice from the Return to Northside to an Arkham location, once per game`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L60)
   - A forced ability with a limit fires no more often than it allows, and again in the next period. "The first time an investigator … each round" counts everyone's triggers together: our reading of the card's "an investigator", no ruling found.
     Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires only the first time alice enters the attic in a round with a limit once per round`](../../packages/engine/src/ability_uses.test.ts#L43)
@@ -176,21 +176,21 @@
     Test: [`packages/engine/src/ability_uses.test.ts › a limited forced ability that would change nothing › records its use before it looks ahead, so one that places doom on itself places it once`](../../packages/engine/src/ability_uses.test.ts#L179)
   - A turn is one investigator's turn: a free action taken in alice's turn and again in bob's is used once in each turn.
   - Engine convention (no official ruling found): outside every turn (a free action in the mythos or enemy phase) the uses of one phase count as one turn, since no turn is in progress to tell them apart.
-    Test: [`packages/engine/src/card_actions.test.ts › limits of a free action › counts the uses outside every turn in one phase as one turn: once per turn in the enemy phase`](../../packages/engine/src/card_actions.test.ts#L535)
+    Test: [`packages/engine/src/card_actions.test.ts › limits of a free action › counts the uses outside every turn in one phase as one turn: once per turn in the enemy phase`](../../packages/engine/src/card_actions.test.ts#L539)
   - A card that leaves play and comes back is a new instance with fresh uses, and so is a set-aside version swapped in for it. A card turned over to a back of its own starts afresh too: our reading, as no rule says, and the uses counted the other side's abilities.
     Test: [`packages/engine/src/card_sides.test.ts › a card that changes › offers the action of the card on its back afresh, though alice used the front’s`](../../packages/engine/src/card_sides.test.ts#L274)
     Test: [`packages/engine/src/card_sides.test.ts › a card that changes › offers the action of its new card afresh, though alice used the old card’s`](../../packages/engine/src/card_sides.test.ts#L263)
   - "Max X per period" counts the uses of all copies of a card (by title) for all players; no scenario card has one yet, so the engine has no maximum.
   - An action whose effect can't change the game state can't be taken ([Triggered Abilities](https://arkhamdb.com/rules#Triggered_Abilities)), so its limit isn't used up either: St. Mary's Hospital ("Heal 3 damage") with no damage isn't offered.
-    Test: [`packages/engine/src/card_actions.test.ts › actions that would change nothing › neither offers nor accepts healing alice with no damage`](../../packages/engine/src/card_actions.test.ts#L567)
-    Test: [`packages/engine/src/card_actions.test.ts › actions that would change nothing › offers and heals alice with 1 damage`](../../packages/engine/src/card_actions.test.ts#L577)
+    Test: [`packages/engine/src/card_actions.test.ts › actions that would change nothing › neither offers nor accepts healing alice with no damage`](../../packages/engine/src/card_actions.test.ts#L571)
+    Test: [`packages/engine/src/card_actions.test.ts › actions that would change nothing › offers and heals alice with 1 damage`](../../packages/engine/src/card_actions.test.ts#L581)
   - An action whose effect is done at the table (no effect the engine runs) is always offered.
   - Engine reading (unverified, no official ruling found): Spreading Flames' agendas' Parley ("Test [intellect] (2). If you succeed, discard a Bystander enemy at your location") is offered only with a Bystander at the taker's location, since the test alone would act on nothing.
     Test: [`packages/scenarios/src/spreading_flames/cards.test.ts › Spreading Flames card abilities › the agendas' Parley › refuses the Parley with the only Bystander at the Dormitories, away from alice`](../../packages/scenarios/src/spreading_flames/cards.test.ts#L967)
   - The rule holds for every triggered ability, reactions included; Arkham Sanatorium's reaction stays offered with no horror to heal, since its [[Ally]] half is done at the table.
 - [Costs](https://arkhamdb.com/rules#Costs): the text before the colon ("Spend 5 resources:") is paid in full before the effect; an action whose cost can't be paid can't be taken.
-  Test: [`packages/engine/src/card_actions.test.ts › action costs › makes alice with 5 resources pay 2 before the action scares her`](../../packages/engine/src/card_actions.test.ts#L600)
-  Test: [`packages/engine/src/card_actions.test.ts › action costs › neither offers nor accepts the action from alice with 1 resource`](../../packages/engine/src/card_actions.test.ts#L608)
+  Test: [`packages/engine/src/card_actions.test.ts › action costs › makes alice with 5 resources pay 2 before the action scares her`](../../packages/engine/src/card_actions.test.ts#L604)
+  Test: [`packages/engine/src/card_actions.test.ts › action costs › neither offers nor accepts the action from alice with 1 resource`](../../packages/engine/src/card_actions.test.ts#L612)
   - Attacks of opportunity come after the costs are paid; the engine pays the action itself before them, but the card's clue or resource cost after them for now.
   - Card rulings: [Costs of card actions and basic actions](cards/action-costs.md).
 - An effect's target must be one it would change ([Target](https://arkhamdb.com/rules#Target)): "heal 1 horror from an investigator at this location" offers only those with horror, and heals the only one without asking.

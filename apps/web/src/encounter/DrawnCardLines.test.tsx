@@ -14,6 +14,7 @@ import {
   PlayTable,
   scenarioDeck,
   scenarioDeckName,
+  setAside,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { DrawnCardLines } from './DrawnCardLines';
@@ -28,7 +29,7 @@ describe('DrawnCardLines', () => {
   });
   afterEach(cleanup);
 
-  it('says for whom each card was drawn and where it went', () => {
+  it('says for whom each card was drawn and where it went, or who found it exploring', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('Study'))
@@ -44,7 +45,8 @@ describe('DrawnCardLines', () => {
           instanceId('wolf_man_drew'),
           blankEnemy('"Wolf-Man" Drew'),
           scenarioDeck(scenarioDeckName('cultist')),
-        ),
+        )
+        .withCard(instanceId('river_canyon'), blankLocation('River Canyon'), setAside),
     );
     const { board } = table;
 
@@ -66,6 +68,11 @@ describe('DrawnCardLines', () => {
               card: board.encounterCard(instanceId('wolf_man_drew')),
               place: { kind: 'scenarioDeck', deck: scenarioDeckName('cultist') },
             },
+            {
+              card: board.encounterCard(instanceId('river_canyon')),
+              exploredBy: alder,
+              place: { kind: 'setAside' },
+            },
           ]}
           onPutIntoPlay={() => {}}
         />
@@ -80,6 +87,7 @@ describe('DrawnCardLines', () => {
       'Crypt Chill for Alder: discard pile',
       'Ghoul Minion: at Study',
       '"Wolf-Man" Drew: in the Cultist deck',
+      'Alder found River Canyon, to put into play',
     ]);
   });
 

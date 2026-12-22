@@ -19,13 +19,15 @@ export type StepSource = 'game' | 'log';
  * - `lead`: the lead investigator at the scenario's end;
  * - `notResigned`: everyone who did not resign (The Gathering's R3: "each investigator who has
  *   not resigned is killed");
- * - `resigned`: everyone who resigned, the ones R3 leaves alive.
+ * - `resigned`: everyone who resigned, the ones R3 leaves alive;
+ * - `defeated`: everyone who was defeated, as an "Investigator Defeat" section reads ("each
+ *   defeated investigator is killed", Blood Money), whatever ending the scenario reached.
  *
  * An interlude has no game to read a lead or a resignation from, so it names only `each`, the
  * living team.
  */
 export type StepTarget<S extends StepSource = 'game'> = S extends 'game'
-  ? 'each' | 'lead' | 'notResigned' | 'resigned'
+  ? 'each' | 'lead' | 'notResigned' | 'resigned' | 'defeated'
   : 'each';
 
 /**
@@ -126,6 +128,12 @@ export type CampaignStep<S extends StepSource> =
       readonly otherwise?: readonly CampaignStep<S>[];
     }
   /**
+   * "Add the vengeance points in the victory display to Yig's Fury" (The Forgotten Age, at the end
+   * of every scenario): raises the count record `key` by the scenario's vengeance
+   * (`vengeancePoints`); nothing without vengeance. Only a resolution has a victory display.
+   */
+  | { readonly kind: 'addVengeance'; readonly key: GameOnly<S, string> }
+  /**
    * Writes the printed names of the `names` cards whose condition holds as the list record `key`,
    * as in "record the name of each unique Cultist enemy in the victory display under 'Cultists We
    * Interrogated'". Records nothing when no condition holds. Only a resolution has cards to name.
@@ -212,6 +220,10 @@ export interface StepReader<S extends StepSource> {
   carried(code: InvestigatorCode, supply: SupplyId): number;
   /** The team's size, every seat counting (a killed investigator's player stays to pick anew). */
   teamSize(): number;
+  /** The vengeance points of the victory display; none without a table. */
+  vengeance(): number;
+  /** The count record `key` holds; 0 before it is written. */
+  storyCount(key: string): number;
   tableXp(step: Extract<CampaignStep<S>, { kind: 'awardXp' }>): number;
   cardName(code: CardCode): string;
 }
@@ -395,6 +407,12 @@ function proposeStep<S extends StepSource>(
       return reader
         .targets('each')
         .map((code) => ({ kind: 'supplyShop', code, shop: step.shop, points }));
+    }
+    case 'addVengeance': {
+      const vengeance = reader.vengeance();
+      if (vengeance === 0) return [];
+      const value = { kind: 'count', value: reader.storyCount(step.key) + vengeance } as const;
+      return [command({ type: 'RecordStory', key: step.key, value })];
     }
     case 'recordNames': {
       const entries = step.names
