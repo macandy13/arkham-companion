@@ -700,12 +700,13 @@ export type AbilityCondition =
  * A symbol chaos token's value the scenario reference card has the table decide
  * (`SymbolTokenEffect.counted`), read as the test resolves (`countedTokenValue`):
  * - `minusX`: "-X", X being `x` (`TokenX`) `times` over, plus `plus` ("X is twice the number of
- *   clues you control", "X is 1 more than the current act's number");
+ *   clues you control", "X is 1 more than the current act's number"), then held within `min` and
+ *   `max` ("X is the number of locations in play (max 5)", "(min 3)");
  * - `when`: `then` while `condition` holds, else `otherwise` ("-2. -4 instead if you are at a
  *   [[Ritual Site]]").
  */
 export type CountedToken =
-  | { kind: 'minusX'; x: TokenX; times?: number; plus?: number }
+  | { kind: 'minusX'; x: TokenX; times?: number; plus?: number; min?: number; max?: number }
   | { kind: 'when'; condition: AbilityCondition; then: number; otherwise: number };
 
 /**
@@ -716,14 +717,16 @@ export type CountedToken =
  * - `doomInPlay`: the total doom in play, as the agenda counts it;
  * - `actNumber` / `agendaNumber`: the current act's or agenda's number;
  * - `sealedOnYou`: how many `token`s are sealed on the investigator taking the test ("X is 1
- *   more than the number of [blood] tokens sealed on your investigator", Blood Money).
+ *   more than the number of [blood] tokens sealed on your investigator", Blood Money);
+ * - `vengeance`: the vengeance points in the victory display (The Forgotten Age).
  */
 export type TokenX =
   | { kind: 'count'; of: RepeatedRef }
   | { kind: 'sum' | 'highest'; of: Quantity }
   | { kind: 'doomInPlay' }
   | { kind: 'actNumber' | 'agendaNumber' }
-  | { kind: 'sealedOnYou'; token: ChaosToken };
+  | { kind: 'sealedOnYou'; token: ChaosToken }
+  | { kind: 'vengeance' };
 
 /**
  * A number on the table a `valueOf` condition reads:

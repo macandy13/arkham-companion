@@ -24,7 +24,7 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
 4. Resolve its symbol:
    Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: scenario reference card › takes a symbol token modifier from the side for the difficulty, with its effect text`](../../packages/engine/src/skill_modifiers.test.ts#L395)
    - skull, cultist, tablet and elder thing use the scenario reference card,
-     - a "-X" token counts what its reference card names (enemies, doom, clues, Fire!, the act's or agenda's number) as the test resolves, "you" being the tester and "your location" where they are;
+     - a "-X" token counts what its reference card names (enemies, doom, clues, Fire!, the act's or agenda's number, the vengeance points in the victory display) as the test resolves, "you" being the tester and "your location" where they are, held within a printed "(max 5)" or "(min 3)";
        Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › reads "$effect" on the table: $value`](../../packages/engine/src/skill_modifiers.test.ts#L527)
        Test: [`packages/scenarios/src/the_gathering/the_gathering.test.ts › The Gathering skull token › is -X on Standard, X being the Ghoul enemies at the location, engaged ones included`](../../packages/scenarios/src/the_gathering/the_gathering.test.ts#L183)
      - a token whose number changes with a condition ("-2, -4 instead at a Ritual Site") takes the number for where the tester is,
