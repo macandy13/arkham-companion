@@ -236,7 +236,7 @@ Text sits on the printed baselines at the printed size, wrapped by measuring the
 1. **Exact:** the printed frames redrawn: three-layer sage scrolls (dark outline, pale body, highlight), wood-grain stone around the treachery window, paper grain and the faint star watermark.
 2. **Night and brass:** the same frames for the night playmat: sea-green card stock, brass ornaments and plates, bone text, the card type's colour as the outer edge with a brass hairline inside.
 3. **Eldritch:** the layout as a skeleton: scrolls become tapered tentacles with a glowing outline, medallions become eyes, the paper is the void with stars and a vignette, titles in a blackletter.
-4. **Card pictures:** the card's ArkhamDB picture (M3.10c2), with the live counts on top; without a picture the face falls back to Exact.
+4. **Card pictures:** the card's ArkhamDB picture (M3.10c2), with the live counts on top; without a picture the face falls back to Exact. Map locations are the exception since their tiles became landscape (ML.1): a tile has no room for the portrait card, so it keeps the Exact frame over the art in this theme too.
 
 The theme setting replaces today's "Card pictures" setting: *frames with card art* becomes Exact with the art crop, *full card faces* becomes Card pictures.
 

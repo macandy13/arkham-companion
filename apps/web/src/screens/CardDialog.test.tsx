@@ -67,6 +67,25 @@ describe('CardDialog', () => {
     expect(screen.getByRole('dialog').dataset['shell']).toBe(shell);
   });
 
+  it.each([
+    { what: 'over the page when drawn as its landscape map tile', drawn: true, shell: 'above' },
+    { what: 'beside the page as its upright picture', drawn: false, shell: 'beside' },
+  ])('lays a location out $what', ({ drawn, shell }) => {
+    render(
+      <CardDialog
+        name="location"
+        card={board().cardFace(study)}
+        {...(drawn ? { drawn: <svg aria-label="the Study's tile" /> } : {})}
+        title="Study"
+        onCancel={() => {}}
+      >
+        <p>The page</p>
+      </CardDialog>,
+    );
+
+    expect(screen.getByRole('dialog').dataset['shell']).toBe(shell);
+  });
+
   it('puts who acts in the kicker over the title, and opens the card whole when tapped', () => {
     const ghoul = ghoulPriest();
     if (!ghoul) throw new Error('the Ghoul Priest is engaged');

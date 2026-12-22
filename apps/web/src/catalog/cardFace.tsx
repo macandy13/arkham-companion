@@ -19,7 +19,8 @@ export type ShownCard = Omit<CardFaceView, 'id' | 'code'> & Partial<Pick<CardFac
 
 /**
  * How many SVG user units of a drawing a unit of a card scan is: card faces are drawn in scan
- * units (`PORTRAIT_SCAN`, measured on the ArkhamDB scans), and a map tile is half a scan.
+ * units (`PORTRAIT_SCAN`, measured on the ArkhamDB scans), and a map tile's face is drawn at
+ * twice the tile's size (`LOCATION_FACE`), so type sizes in scan units read alike on every card.
  */
 export const TILE_PER_SCAN = 0.5;
 
@@ -27,31 +28,20 @@ export const TILE_PER_SCAN = 0.5;
 export const SCAN_TO_TILE = `scale(${TILE_PER_SCAN})`;
 
 /**
- * The outline of a portrait card face in scan units, its corners rounded like the printed card's.
- * A path rather than a rounded `rect`, since the map's stylesheet rounds every `rect` its own way.
+ * The outline of a card face `size` units large, its corners rounded like the printed card's. A
+ * path rather than a rounded `rect`, since the map's stylesheet rounds every `rect` its own way.
  */
-export const CARD_OUTLINE = (() => {
-  const { width, height } = PORTRAIT_SCAN;
+export function outlineOf({ width, height }: ScanSize): string {
   const c = 12;
   const corner = `A ${c} ${c} 0 0 1`;
   return [
     `M ${c} 0 H ${width - c} ${corner} ${width} ${c} V ${height - c}`,
     `${corner} ${width - c} ${height} H ${c} ${corner} 0 ${height - c} V ${c} ${corner} ${c} 0 Z`,
   ].join(' ');
-})();
-
-/**
- * The clip that rounds a portrait card face's corners like the printed card's, in the scan units
- * of the face that uses it (`clipPath="url(#card-face-corners)"`). Drawn once per drawing, in its
- * `defs`, beside the other card fills (`CardPatterns`).
- */
-export function CardFaceCorners() {
-  return (
-    <clipPath id="card-face-corners">
-      <path d={CARD_OUTLINE} />
-    </clipPath>
-  );
 }
+
+/** The outline of a portrait card face in scan units (`outlineOf`). */
+export const CARD_OUTLINE = outlineOf(PORTRAIT_SCAN);
 
 /**
  * The current count on a printed value, in scan units: its token (`SvgGameToken`, MD.8b) on the

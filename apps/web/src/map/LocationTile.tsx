@@ -15,7 +15,6 @@ import type {
   LocationView,
   MapEnemyView,
   PrintedActionView,
-  ScaledValue,
   WordedReminder,
 } from '@arkham/engine';
 import { LOCATION_ART } from '../catalog/cardArt';
@@ -31,6 +30,7 @@ import { useCardPicture } from '../catalog/cardImages';
 import { plainCardText } from '../catalog/cardText';
 import { cardActionCaption } from '../screens/ActionRow';
 import { useCountChange } from '../screens/countChange';
+import { signed } from '../tokens/tokenValue';
 import { useDoubleTap } from '../screens/useDoubleTap';
 import { heldTokens, type GameTokenKind } from '../tokens/GameToken';
 import { LOCATION_FACE, LocationOrnament } from './cardOrnament';
@@ -68,23 +68,23 @@ export type TilePiece =
   | { enemyDamage: MapEnemyView };
 
 /**
- * One location as a tile at (`x`, `y`), drawn as a card face in layers, laid out like the printed
- * location card: a face for the side the location shows (revealed or not), the art area across its
- * width with that side's pattern, and over it the card face in scan units (`data-face`,
- * `LOCATION_FACE`): the frame of the printed cards (`LocationOrnament`), the name on the name
- * plate and the type under the set medallion. When the side has a picture
- * (`LocationView.image`), it shows once it has loaded (`data-picture`), in the theme the players
- * chose (`Settings.cardTheme`): the card's art cut out into the art window (`ART_WINDOW`, the
- * nested `svg`), or the whole card over the face (the `image`), with the frame, the texts and the
- * shroud the picture prints hidden. Both load the same address, so the browser fetches it once;
- * the stylesheet shows the one for the look. On the face lies what the game tracks: once revealed
- * the shroud (with what attachments add) on the left end of the page's edge and the printed clue
- * value on the right with the clues left on it (`CountCircle`), doom under the clues when it has
- * any, and any other token a card placed on it (horror from Curtain Call: `otherTokens`, MH.1a)
- * in a row leftward from the doom; over the face the actions it prints in the text box (`PrintedActions`) and a slip per
- * attached card and per reminder stacked up from its foot (`AttachedSlips`); then a pawn per investigator there down
- * the left edge, each with the enemies engaged with them beside it, and a round token per other
- * enemy at it down the right edge, clear of the shroud and clue discs (`piecesOnTile`).
+ * One location as a landscape tile at (`x`, `y`) (ML.1), drawn in layers after the printed
+ * location card: a face for the side the location shows (revealed or not), the art area filling
+ * the tile with that side's pattern, and over it the face in face units (`data-face`,
+ * `LOCATION_FACE`): the frame (`LocationOrnament`), the name on the name plate along the top and
+ * the type under the set medallion at the foot. When the side has a picture
+ * (`LocationView.image`), its art shows once it has loaded (`data-picture`), cut out of the card
+ * into the art window (`ART_WINDOW`, the nested `svg`) in every card theme, since the tile has no
+ * room for the whole portrait card. On the face lies what the game tracks: once revealed the
+ * shroud (with what attachments add, and a badge with the change from the printed one) in the
+ * lower left corner and a clue token with the clues left in the lower right one (`CountCircle`),
+ * and its doom and any other token a
+ * card placed on it (horror from Curtain Call: `otherTokens`, MH.1a) on either side of the
+ * medallion; over the face the actions it prints in the text box under the name plate
+ * (`TextBox`) and a slip per attached card and per reminder stacked up from over its foot
+ * (`AttachedSlips`); then a pawn per investigator there down the left edge, each with the enemies
+ * engaged with them beside it, and a round token per other enemy at it down the right edge, clear
+ * of the shroud and clue discs (`piecesOnTile`).
  * `enemies` and `investigators` are the open game's pieces at this location, and `turnOrder`
  * says whose pawns carry the lead and turn markers; `dragOf` gives the drag handlers of each
  * piece that can be dragged now. A tap on the tile, or its details button in
@@ -165,30 +165,17 @@ export function LocationTile({
     >
       <rect width={TILE.width} height={TILE.height} />
       <rect {...ART_WINDOW} />
-      {picture && (
-        <>
-          <ArtWindow picture={picture} area={LOCATION_ART} box={ART_WINDOW} />
-          <image
-            href={picture.url}
-            width={TILE.width}
-            height={TILE.height}
-            preserveAspectRatio="xMidYMid slice"
-            onLoad={picture.onLoad}
-            onError={picture.onError}
-          />
-        </>
-      )}
-      <g data-face="" transform={SCAN_TO_TILE} clipPath="url(#card-face-corners)">
+      {picture && <ArtWindow picture={picture} area={LOCATION_ART} box={ART_WINDOW} />}
+      <g data-face="" transform={SCAN_TO_TILE} clipPath="url(#location-face-corners)">
         <LocationOrnament />
         <NameBand location={location} />
         {location.revealed && (
           <>
             <Shroud
               value={location.shroud}
-              label={t('map.shroud', { shroud: location.shroud })}
+              printed={location.printedShroud}
               centre={LOCATION_FACE.shroud}
             />
-            <ClueValue printed={location.printedClues} />
             <Clues
               location={location}
               drag={location.clues > 0 ? dragOf({ clue: location }) : undefined}
@@ -196,7 +183,7 @@ export function LocationTile({
           </>
         )}
         {footTokens.map(({ kind, count }, i) => {
-          const centre = footTokenCentre(i, footTokens.length);
+          const centre = footTokenCentre(i);
           return (
             <Grip
               key={kind}
@@ -222,7 +209,6 @@ export function LocationTile({
       <AttachedSlips
         cards={attached}
         reminders={remindersOn({ card: location.id })}
-        overTokens={footTokens.length > 0}
         {...(slipActions ? { actions: slipActions } : {})}
       />
       {location.revealed && (location.printedActions || location.victory !== undefined) && (
@@ -257,7 +243,7 @@ export function LocationTile({
 }
 
 /**
- * The face's name and type, in scan units: the location's name on the name plate, centred like
+ * The face's name and type, in face units: the location's name on the name plate, centred like
  * the printed name and shrunk to fit its width when it is long, so it never reaches the
  * connection symbol or the details button, and on the plate under the set medallion "Location",
  * or on an unrevealed tile "Unrevealed", since that side shows no shroud or clues.
@@ -285,8 +271,9 @@ function NameBand({ location }: { location: LocationView }) {
 }
 
 /**
- * The clues left on `location`, the count circle on its printed clue value. With `drag` a clue can
- * be dragged off it (`Grip`).
+ * The clues left on `location`: a clue token in the lower right corner, where the card prints its
+ * clue value, with the count in its disc (`CountCircle`), so one token says what is left to find.
+ * With `drag` a clue can be dragged off it (`Grip`).
  */
 function Clues({ location, drag }: { location: LocationView; drag: DragHandlers | undefined }) {
   const { t } = useTranslation();
@@ -295,11 +282,12 @@ function Clues({ location, drag }: { location: LocationView; drag: DragHandlers 
       kind="clue"
       value={location.clues}
       label={t('map.clues', { count: location.clues })}
-      centre={LOCATION_FACE.count}
+      centre={LOCATION_FACE.clues}
+      radius={LOCATION_FACE.disc.radius}
     />
   );
   return (
-    <Grip drag={drag} kind="clue" centre={LOCATION_FACE.count}>
+    <Grip drag={drag} kind="clue" centre={LOCATION_FACE.clues}>
       {count}
     </Grip>
   );
@@ -307,7 +295,7 @@ function Clues({ location, drag }: { location: LocationView; drag: DragHandlers 
 
 /**
  * A token (`children`) a player can drag off the tile with `drag` (`data-drag` with its `kind`): a
- * pawn-sized circle around it at `centre`, in scan units, takes the press, so a finger can pick a
+ * pawn-sized circle around it at `centre`, in face units, takes the press, so a finger can pick a
  * small token up. Without `drag` only the token shows.
  */
 function Grip({
@@ -331,80 +319,67 @@ function Grip({
 }
 
 /**
- * The shroud the location prints, a disc with its number on the face, in scan units, centred on
- * `centre` and named `label` for assistive technology. A change of the value plays its effect
- * (`RisingDelta`).
+ * The location's shroud, a disc with its number on the face, in face units, centred on `centre`.
+ * When the cards in play change it from the `printed` one (Obscuring Fog: +2), the number shows
+ * the shroud now and a red badge on the disc's upper right the change, so the players see at a
+ * glance that a card raised it; assistive technology reads both. A change of the value plays its
+ * effect (`RisingDelta`).
  */
 function Shroud({
   value,
-  label,
+  printed,
   centre: { x, y },
 }: {
   value: number;
-  label: string;
+  printed: number;
   centre: Point;
 }) {
+  const { t } = useTranslation();
   const change = useCountChange(value);
   const { radius } = LOCATION_FACE.disc;
+  const modified = value - printed;
+  const badge = shroudBadgeCentre({ x, y });
   return (
     <g
       key={change?.key}
       role="img"
-      aria-label={label}
+      aria-label={
+        modified === 0
+          ? t('map.shroud', { shroud: value })
+          : t('map.shroudChanged', { shroud: value, printed })
+      }
       data-token="shroud"
       data-changed={change && ''}
+      data-modified={modified === 0 ? undefined : ''}
     >
       <circle cx={x} cy={y} r={radius} />
       <text x={x} y={y}>
         {value}
       </text>
+      {modified !== 0 && (
+        <g data-part="change">
+          <circle cx={badge.x} cy={badge.y} r={SHROUD_BADGE_RADIUS} />
+          <text x={badge.x} y={badge.y}>
+            {signed(modified)}
+          </text>
+        </g>
+      )}
       <RisingDelta change={change} x={x} y={y - radius} />
     </g>
   );
 }
 
-/**
- * The clue value the location prints (`LocationView.printedClues`) on its clue disc, in scan
- * units: the number, followed by the per investigator symbol when it scales with the players
- * ("2 per investigator"), and a value that does both as "1+2". The clues left are the count
- * circle on it, so this is only what the card prints.
- */
-function ClueValue({ printed: { fixed, perInvestigator } }: { printed: ScaledValue }) {
-  const { t } = useTranslation();
-  const { x, y } = LOCATION_FACE.clues;
-  const value =
-    perInvestigator === 0
-      ? `${fixed}`
-      : fixed === 0
-        ? `${perInvestigator}`
-        : `${fixed}+${perInvestigator}`;
-  const label = t(perInvestigator === 0 ? 'map.clueValue' : 'map.clueValuePerInvestigator', {
-    value,
-  });
-  // The symbol takes the disc's right half, so the number moves left to make room for it.
-  const shift = perInvestigator === 0 ? 0 : PER_INVESTIGATOR_SIZE / 2;
-  return (
-    <g role="img" aria-label={label} data-token="clue-value">
-      <circle cx={x} cy={y} r={LOCATION_FACE.disc.radius} />
-      <text x={x - shift} y={y}>
-        {value}
-      </text>
-      {perInvestigator !== 0 && (
-        <foreignObject
-          x={x + shift}
-          y={y - PER_INVESTIGATOR_SIZE / 2}
-          width={PER_INVESTIGATOR_SIZE}
-          height={PER_INVESTIGATOR_SIZE}
-        >
-          <span data-symbol="per_investigator" />
-        </foreignObject>
-      )}
-    </g>
-  );
-}
+/** The red badge with a shroud's change: a little under half the disc, so "+2" stays readable. */
+const SHROUD_BADGE_RADIUS = 11;
 
-/** The per investigator symbol on a clue disc, in scan units, as printed beside the number. */
-const PER_INVESTIGATOR_SIZE = 12;
+/**
+ * Where the badge of a changed shroud sits on the disc centred on `disc`: on its rim at the upper
+ * right, towards the art, so it never leaves the tile at its lower left corner.
+ */
+function shroudBadgeCentre(disc: Point): Point {
+  const reach = LOCATION_FACE.disc.radius * Math.SQRT1_2;
+  return { x: disc.x + reach, y: disc.y - reach };
+}
 
 /**
  * The location's text box: the action abilities it prints (`LocationView.printedActions`), a line
@@ -468,8 +443,8 @@ export interface SlipActions {
 }
 
 /**
- * The cards attached to the location, one slip each stacked up from the tile's foot, the first at
- * the bottom: a bar in the card type's colour, the card's name and a chip for each thing it changes
+ * The cards attached to the location, one slip each stacked up from over the tile's foot, the
+ * first at the bottom: a bar in the card type's colour, the card's name and a chip for each thing it changes
  * on the location (`HostChanges`), so the players see what lies on the location and what it does
  * without opening it.
  *
@@ -483,13 +458,10 @@ export interface SlipActions {
 function AttachedSlips({
   cards,
   reminders,
-  overTokens,
   actions,
 }: {
   cards: readonly CardFaceView[];
   reminders: readonly WordedReminder[];
-  /** Whether tokens lie in a row on the foot, which the slips then stack above. */
-  overTokens: boolean;
   actions?: SlipActions;
 }) {
   const { t } = useTranslation();
@@ -499,7 +471,7 @@ function AttachedSlips({
   if (count === 0) return null;
   // A slip's tap is its own, never half of the tile's double tap that opens the token bubble.
   return (
-    <foreignObject {...slipsBox(count, overTokens)}>
+    <foreignObject {...slipsBox(count)}>
       <ul data-part="attached" aria-label={t('attached.title')}>
         {cards.map((card) => {
           const slip = (
@@ -587,9 +559,10 @@ export function ConnectionSymbol({
 
 /**
  * Where a tile's top left corner disc sits, the connection symbol, and its details button mirrored
- * in the top right one: at (25, 18) of a scan with a radius of 13.5, as the card prints the symbol.
+ * in the top right one: on the name plate's left end, half its height down, with a radius of 13.5
+ * face units, as the card prints the symbol beside its name.
  */
-const CORNER_DISC: Point = { x: 25 * TILE_PER_SCAN, y: 18 * TILE_PER_SCAN };
+const CORNER_DISC: Point = { x: 26 * TILE_PER_SCAN, y: CONTENT.band / 2 };
 
 /** The symbol's disc, as large as the printed one beside the name. */
 export const CONNECTION_RADIUS = 13.5 * TILE_PER_SCAN;
