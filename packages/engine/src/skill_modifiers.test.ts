@@ -437,7 +437,7 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
   const ritualSite = instanceId('ritual_site');
   /**
    * Alice in the study with 2 clues, engaged with a Ghoul; a Cultist with 3 doom in the ritual
-   * site; the agenda holds 1 doom and the current act is act 2. Alice's intellect is 4.
+   * site; the current agenda is agenda 1 with 1 doom and the current act is act 2. Alice's intellect is 4.
    */
   const table = newGame()
     .withLocation(study, studyCard)
@@ -456,7 +456,7 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
     )
     .withCard(
       instanceId('agenda'),
-      blankAgenda('agenda', fixed(5)),
+      blankAgenda('agenda_1', fixed(5), { stage: { number: 1 } }),
       { kind: 'agendaDeck' },
       {
         faceUp: true,
@@ -507,6 +507,11 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
       effect: '-X, X 1 more than the act number',
       counted: { kind: 'minusX', x: { kind: 'actNumber' }, plus: 1 },
       value: -3,
+    },
+    {
+      effect: '-X, X 1 more than the agenda number',
+      counted: { kind: 'minusX', x: { kind: 'agendaNumber' }, plus: 1 },
+      value: -2,
     },
     {
       effect: '-2, -4 instead at a Ritual Site, in the study',

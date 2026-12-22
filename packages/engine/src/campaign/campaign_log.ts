@@ -95,15 +95,28 @@ export type StoryCondition =
   | { readonly kind: 'listsName'; readonly key: string; readonly name: string };
 
 /**
- * A condition answered by the campaign log and the team's size alone, so setup and interludes,
- * which have no table to look at, can ask it; a resolution or an ability can ask `story` too
- * (`AbilityCondition`):
+ * A condition answered by the campaign log, the team's size and the difficulty alone
+ * (`LogFacts`), so setup and interludes, which have no table to look at, can ask it; a
+ * resolution or an ability can ask `story` and `difficulty` too (`AbilityCondition`):
  * - `story`: the log's story answers `story` with yes (`storyHolds`);
- * - `players`: at least `atLeast` investigators play ("if there are 3 or more investigators").
+ * - `players`: at least `atLeast` investigators play ("if there are 3 or more investigators");
+ * - `difficulty`: the game is played on one of `in` ("if you are playing on Hard or Expert
+ *   difficulty").
  */
 export type LogCondition =
   | { readonly kind: 'story'; readonly story: StoryCondition }
-  | { readonly kind: 'players'; readonly atLeast: number };
+  | { readonly kind: 'players'; readonly atLeast: number }
+  | { readonly kind: 'difficulty'; readonly in: readonly Difficulty[] };
+
+/**
+ * What a `LogCondition` is answered from: the log's story (empty for a standalone game), the
+ * number of investigators and the difficulty the game is played on.
+ */
+export interface LogFacts {
+  readonly story: CampaignLog['story'];
+  readonly playerCount: number;
+  readonly difficulty: Difficulty;
+}
 
 /**
  * How the whole campaign ended, as its last resolution says: "The investigators win!", "The
@@ -332,20 +345,18 @@ export function storyHolds(
 }
 
 /**
- * Whether `condition` holds for a team of `playerCount` investigators whose log has `story`.
- * `undefined` like `storyHolds` when a story record has another kind than the condition asks
- * about, which the caller rejects as `storyConditionMismatch`.
+ * Whether `condition` holds for `facts`. `undefined` like `storyHolds` when a story record has
+ * another kind than the condition asks about, which the caller rejects as
+ * `storyConditionMismatch`.
  */
-export function logConditionHolds(
-  story: CampaignLog['story'],
-  playerCount: number,
-  condition: LogCondition,
-): boolean | undefined {
+export function logConditionHolds(facts: LogFacts, condition: LogCondition): boolean | undefined {
   switch (condition.kind) {
     case 'story':
-      return storyHolds(story, condition.story);
+      return storyHolds(facts.story, condition.story);
     case 'players':
-      return playerCount >= condition.atLeast;
+      return facts.playerCount >= condition.atLeast;
+    case 'difficulty':
+      return condition.in.includes(facts.difficulty);
     default:
       return assertNever(condition);
   }
@@ -355,12 +366,8 @@ export function logConditionHolds(
  * `logConditionHolds` for a game's setup or table: throws the game's `CommandRejected`
  * (`storyConditionMismatch`) where that answers `undefined`, a mistake in the scenario's data.
  */
-export function logConditionAnswer(
-  story: CampaignLog['story'],
-  playerCount: number,
-  condition: LogCondition,
-): boolean {
-  const holds = logConditionHolds(story, playerCount, condition);
+export function logConditionAnswer(facts: LogFacts, condition: LogCondition): boolean {
+  const holds = logConditionHolds(facts, condition);
   if (holds === undefined && condition.kind === 'story')
     throw new CommandRejected({
       code: 'storyConditionMismatch',

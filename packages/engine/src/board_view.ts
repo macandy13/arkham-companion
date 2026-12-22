@@ -97,6 +97,7 @@ import {
   locationOfCard,
   isBlank,
   requireCard,
+  scenarioDecksOf,
   traitsOf,
 } from './lookup';
 import { locationsInMapOrder, mapLocations, type Edge, type GameMap, type GridCell } from './map';
@@ -169,8 +170,10 @@ import {
   encounterDiscard,
   nextToDeck,
   resolvingZone,
+  scenarioDeck,
   setAside,
   victoryDisplay,
+  type ScenarioDeck,
   type Zone,
 } from './zone';
 import { heldTokens } from './tokens';
@@ -718,6 +721,21 @@ export interface EncounterPilesView {
   nextToAct: readonly EncounterCardView[];
   /** The cards in play next to the agenda deck (Tough Crowd), in the order they were put there. */
   nextToAgenda: readonly EncounterCardView[];
+  /**
+   * The scenario's own decks (`ScenarioDefinition.scenarioDecks`), in its order, each also while
+   * empty, then any other deck that holds cards (one a test or a card effect filled).
+   */
+  scenarioDecks: readonly ScenarioDeckView[];
+}
+
+/**
+ * One deck of the scenario's own as the screen shows it beside the encounter deck: its name,
+ * which the screen translates, and its cards top first. The players see only the count and the
+ * cards while they search it, like the encounter deck's.
+ */
+export interface ScenarioDeckView {
+  deck: ScenarioDeck;
+  cards: readonly EncounterCardView[];
 }
 
 /**
@@ -777,7 +795,9 @@ export type CardPlaceView =
   /** Beneath a card, such as a location or the act. */
   | { kind: 'beneath'; card: CardName }
   /** In play next to the act or agenda deck (Tough Crowd). */
-  | { kind: 'nextToDeck'; deck: StageDeck };
+  | { kind: 'nextToDeck'; deck: StageDeck }
+  /** In a deck of the scenario's own (The Midnight Masks' Cultist deck). */
+  | { kind: 'scenarioDeck'; deck: ScenarioDeck };
 
 /** One enemy attack enemy step 3.3 lists: the enemy by printed name and the investigator it attacks. */
 export interface DueAttackView {
@@ -1141,6 +1161,10 @@ export class BoardView {
           : cardsIn({ kind: 'beneath', hostId: this.state.act.current }),
       nextToAct: cardsIn(nextToDeck('act')),
       nextToAgenda: cardsIn(nextToDeck('agenda')),
+      scenarioDecks: scenarioDecksOf(this.ctx, this.state).map((deck) => ({
+        deck,
+        cards: cardsIn(scenarioDeck(deck)),
+      })),
     };
   }
 
@@ -1225,6 +1249,7 @@ export class BoardView {
       case 'nextToDeck':
         return { kind: zone.kind, deck: zone.deck };
       case 'scenarioDeck':
+        return { kind: zone.kind, deck: zone.deck };
       case 'outOfGame':
       case 'drawn':
       case 'agendaDeck':

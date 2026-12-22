@@ -104,7 +104,7 @@ export function cardDestinations(board: BoardView, card: MovedCard): CardDestina
       : ENCOUNTER_DECK_ENDS.map((end) => ({ to: 'encounterDeck', end }) as const)),
     ...unless('setAside', { to: 'setAside' }),
     ...unless('victoryDisplay', { to: 'victoryDisplay' }),
-    // The board reads out of the game as elsewhere, like the act, agenda and scenario decks, which
+    // The board reads out of the game as elsewhere, like the act and agenda decks, which
     // a card offered this menu never lies in.
     ...unless('elsewhere', { to: 'outOfGame' }),
     ...beneathOf('act'),

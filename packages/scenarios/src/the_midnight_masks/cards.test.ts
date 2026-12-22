@@ -14,6 +14,8 @@ import {
   resolveValue,
   victoryDisplay,
   type CardStats,
+  scenarioDeck,
+  scenarioDeckName,
 } from '@arkham/engine';
 import { answer, cardIn, rejectionOf, tokensOf } from '@arkham/engine/test/utils';
 import {
@@ -294,7 +296,7 @@ describe('The Midnight Masks card abilities', () => {
   describe('Uncovering the Conspiracy', () => {
     const act = instanceId('uncovering_the_conspiracy');
     const bob = investigatorId('bob');
-    const cultistDeck = { kind: 'scenarioDeck', deck: 'cultist' } as const;
+    const cultistDeck = scenarioDeck(scenarioDeckName('cultist'));
     /** Alice and bob at Rivertown with 3 clues each on alice's turn, the act current. */
     const atRivertown = () =>
       newGame()
