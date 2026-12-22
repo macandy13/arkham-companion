@@ -19,6 +19,7 @@ import {
   handleEarnCard,
   handleGainSupplies,
   handleUseSupplies,
+  handleUseGroupSupplies,
   handleMarkFate,
   handleJoinCampaign,
   handleLeaveCampaign,
@@ -77,9 +78,7 @@ export function handleCommand(
     case 'UseSupplies':
       return handleUseSupplies(log, command);
     case 'UseGroupSupplies':
-      return command.uses.flatMap(({ code, count }) =>
-        handleUseSupplies(log, { type: 'UseSupplies', code, supply: command.supply, count }),
-      );
+      return handleUseGroupSupplies(log, command);
     case 'ReplaceInvestigator':
       return handleReplaceInvestigator(ctx, log, command);
     case 'LeaveCampaign':

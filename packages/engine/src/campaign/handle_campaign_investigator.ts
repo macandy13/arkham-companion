@@ -12,6 +12,7 @@ import type {
   ReplaceInvestigator,
   SpendXp,
   UseSupplies,
+  UseGroupSupplies,
 } from './campaign_commands';
 import type { CampaignEvent } from './campaign_events';
 import {
@@ -114,6 +115,22 @@ export function handleUseSupplies(log: CampaignLog, command: UseSupplies): Campa
   return [
     { type: 'SuppliesChanged', code: command.code, supply: command.supply, delta: -command.count },
   ];
+}
+
+/**
+ * `UseGroupSupplies`: each share crossed off as a `UseSupplies`; the shares name different
+ * investigators, so each is checked against what that investigator carries.
+ */
+export function handleUseGroupSupplies(
+  log: CampaignLog,
+  command: UseGroupSupplies,
+): CampaignEvent[] {
+  const codes = command.uses.map(({ code }) => code);
+  if (codes.length === 0 || new Set(codes).size < codes.length)
+    throw new CampaignCommandRejected({ code: 'invalidSupplySplit', supply: command.supply });
+  return command.uses.flatMap(({ code, count }) =>
+    handleUseSupplies(log, { type: 'UseSupplies', code, supply: command.supply, count }),
+  );
 }
 
 /** `ReplaceInvestigator`: a newcomer takes the seat of a killed, insane or devoured team member. */

@@ -76,6 +76,8 @@ export type CampaignRejection =
       carried: number;
       requested: number;
     }
+  /** `UseGroupSupplies` with no shares, or two shares for the same investigator. */
+  | { code: 'invalidSupplySplit'; supply: SupplyId }
   /** `AdjustCampaign` delta that is zero or not an integer. */
   | { code: 'invalidDelta'; delta: number }
   /** `AdjustCampaign` `fate` to the fate the investigator already has. */
@@ -134,6 +136,8 @@ function describeCampaignRejection(r: CampaignRejection): string {
       return `${r.investigatorCode} has ${r.available} XP, ${r.requested} requested`;
     case 'notEnoughSupplies':
       return `${r.investigatorCode} carries ${r.carried} ${r.supply}, ${r.requested} to use`;
+    case 'invalidSupplySplit':
+      return `a group's ${r.supply} split must name each investigator once, and at least one`;
     case 'invalidStoryKey':
       return `story key must not be blank, got "${r.key}"`;
     case 'invalidStoryValue':

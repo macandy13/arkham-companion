@@ -152,6 +152,12 @@ function withoutChangesForStandIns(
   });
 }
 
+/** The investigators a campaign command names: its `code`, or each of a group's `uses`. */
+function codesOf(command: CampaignCommand): InvestigatorCode[] {
+  if (command.type === 'UseGroupSupplies') return command.uses.map(({ code }) => code);
+  return 'code' in command ? [command.code] : [];
+}
+
 /**
  * `changes` without those for an investigator after the change that eliminates them: being
  * killed or driven insane by the resolution, or trauma that reaches their health or sanity on
@@ -169,7 +175,7 @@ export function withoutChangesForEliminated(
   const eliminated = new Set<InvestigatorCode>();
   return changes.filter((change) => {
     if (change.kind === 'choice')
-      return !change.options.some((option) => 'code' in option && eliminated.has(option.code));
+      return !change.options.some((option) => codesOf(option).some((code) => eliminated.has(code)));
     if (change.kind !== 'command' || !('code' in change.command)) return true;
     const { command } = change;
     if (eliminated.has(command.code)) return false;

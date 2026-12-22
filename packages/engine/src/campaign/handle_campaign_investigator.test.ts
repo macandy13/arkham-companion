@@ -244,6 +244,23 @@ describe('GainSupplies and UseSupplies', () => {
   });
 
   it.each([
+    { split: 'no shares', uses: [] },
+    {
+      split: 'roland twice',
+      uses: [
+        { code: roland.code, count: 1 },
+        { code: roland.code, count: 1 },
+      ],
+    },
+  ])('refuses a group split of $split', ({ uses }) => {
+    const command = { type: 'UseGroupSupplies', supply: provisions, uses } as const;
+
+    expect(
+      campaignRejectionOf(() => handleCommand(campaignContext, rolandWithProvisions(), command)),
+    ).toEqual({ code: 'invalidSupplySplit', supply: provisions });
+  });
+
+  it.each([
     { who: 'roland, carrying 2', code: roland.code, carried: 2, requested: 3 },
     { who: 'daisy, carrying none', code: daisy.code, carried: 0, requested: 1 },
   ])('refuses $who to use $requested provisions', ({ code, carried, requested }) => {
