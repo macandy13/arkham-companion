@@ -1,7 +1,13 @@
 import type { InterludeId, ScenarioId } from '../ids';
 import type { CampaignCommand } from './campaign_commands';
 import type { CampaignDefinition } from './campaign_definition';
-import { findInvestigator, logConditionHolds, suppliesOf, type CampaignLog } from './campaign_log';
+import {
+  countRecord,
+  findInvestigator,
+  logConditionHolds,
+  suppliesOf,
+  type CampaignLog,
+} from './campaign_log';
 import { CampaignCommandRejected } from './campaign_rejection';
 import {
   executeCommands,
@@ -133,6 +139,9 @@ function logReader(log: CampaignLog): StepReader<'log'> {
     // An interlude has no `recordNames` step, so it never names a card.
     cardName: (code) => code,
     teamSize: () => log.investigators.length,
+    // An interlude has no `addVengeance` step, as it has no victory display.
+    vengeance: () => 0,
+    storyCount: (key) => countRecord(log.story[key]),
     carried: (code, supply) => {
       const member = findInvestigator(log, code);
       return member ? suppliesOf(member, supply) : 0;

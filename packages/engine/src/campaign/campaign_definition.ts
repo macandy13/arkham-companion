@@ -58,7 +58,9 @@ export interface CampaignLogLayout {
  */
 export type LogSheet =
   /** Names written under a heading, e.g. "Cultists Who Got Away"; crossed-out ones stay struck. */
-  { readonly kind: 'nameList'; readonly record: string };
+  | { readonly kind: 'nameList'; readonly record: string }
+  /** A count kept as tally marks under a heading, e.g. The Forgotten Age's Yig's Fury. */
+  | { readonly kind: 'tally'; readonly record: string };
 
 /** What the players choose when starting a campaign from a `CampaignDefinition`. */
 export interface CampaignOptions {

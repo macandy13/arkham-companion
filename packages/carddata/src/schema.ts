@@ -42,6 +42,8 @@ export interface CardDef {
   damage?: number;
   horror?: number;
   victory?: number;
+  /** Vengeance X (The Forgotten Age): added to Yig's Fury from the victory display. */
+  vengeance?: number;
   doom?: number;
   /** Parsed from `text` and `traits` at load time (`parseKeywords`). */
   keywords: Keyword[];
@@ -89,6 +91,7 @@ const RawCardSchema = z.object({
   enemy_damage: opt(z.number().int()),
   enemy_horror: opt(z.number().int()),
   victory: opt(z.number().int()),
+  vengeance: opt(z.number().int()),
   doom: opt(z.number().int()),
   imagesrc: opt(z.string()),
   backimagesrc: opt(z.string()),
@@ -132,6 +135,7 @@ export function normaliseCard(raw: unknown): CardDef {
     damage: r.enemy_damage,
     horror: r.enemy_horror,
     victory: r.victory,
+    vengeance: r.vengeance,
     doom: r.doom,
     keywords: parseKeywords(r.text, traits),
     entersThreatArea: entersThreatArea(r.text),

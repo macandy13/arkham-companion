@@ -179,6 +179,11 @@ export interface CardStats {
    */
   attackDiscard?: AttackDiscard;
   victory?: number;
+  /**
+   * Vengeance X (The Forgotten Age): at the end of the scenario, this card in the victory display
+   * adds X to Yig's Fury (`addVengeance`, counted like victory points by `vengeancePoints`).
+   */
+  vengeance?: number;
   /** A unique card (✷ before its name): only one copy can be in play; counted by objectives such as "6 unique [[Cultist]] enemies". */
   unique?: true;
   /** Doom threshold of an agenda. */

@@ -342,6 +342,70 @@ describe('proposeResolution', () => {
     ]);
   });
 
+  describe('adding vengeance to Yig’s Fury, 3 on the log so far', () => {
+    const yigsFury = 'yigsFury';
+    const resolutions: ScenarioResolutions = {
+      byId: { [r1]: [{ kind: 'addVengeance', key: yigsFury }] },
+      none: [],
+    };
+    const log = makeCampaignLog({
+      investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
+      story: { [yigsFury]: { kind: 'count', value: 3 } },
+    });
+
+    it('raises Yig’s Fury to 6 for the serpent (2) in the victory display and the cleared temple (1)', () => {
+      const { context, state } = table
+        .withCard(instanceId('serpent'), blankEnemy('serpent', { vengeance: 2 }), {
+          kind: 'victoryDisplay',
+        })
+        .withLocation(instanceId('temple'), blankLocation('temple', { victory: 1, vengeance: 1 }), {
+          revealed: true,
+        })
+        .withCampaign(log)
+        .start();
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, state, endWith(r1)),
+        resolutions,
+      );
+
+      expect(proposal).toEqual([
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: yigsFury, value: { kind: 'count', value: 6 } },
+        },
+      ]);
+    });
+
+    it.each([
+      {
+        what: 'a ghoul without vengeance in the victory display',
+        table: table.withCard(instanceId('ghoul'), blankEnemy('ghoul', { victory: 1 }), {
+          kind: 'victoryDisplay',
+        }),
+      },
+      {
+        what: 'the vengeful temple still holding a clue',
+        table: table.withLocation(
+          instanceId('temple'),
+          blankLocation('temple', { victory: 1, vengeance: 1 }),
+          { revealed: true, clues: 1 },
+        ),
+      },
+    ])('proposes nothing with $what', ({ table: withCards }) => {
+      const { context, state } = withCards.withCampaign(log).start();
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, state, endWith(r1)),
+        resolutions,
+      );
+
+      expect(proposal).toEqual([]);
+    });
+  });
+
   it('proposes no experience when there is nothing to earn', () => {
     const resolutions: ScenarioResolutions = {
       byId: { [r1]: [{ kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true }] },

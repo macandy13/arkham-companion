@@ -116,3 +116,7 @@
   - The supplies are chosen in the prologue, before the first scenario.
     Test: [`packages/engine/src/campaign/interlude.test.ts › findDueInterlude › names a prologue %s`](../../packages/engine/src/campaign/interlude.test.ts#L64)
     Test: [`packages/engine/src/campaign/interlude.test.ts › applyInterlude › writes a prologue before the first scenario: roland takes a rope`](../../packages/engine/src/campaign/interlude.test.ts#L631)
+
+- Vengeance X (The Forgotten Age, Rules Reference "Vengeance"): at the end of a scenario, each card with vengeance in the victory display adds its vengeance points to Yig's Fury in the campaign log. A revealed location with victory points and no clues goes to the victory display as the scenario ends, so its vengeance counts too.
+  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › adding vengeance to Yig’s Fury, 3 on the log so far › raises Yig’s Fury to 6 for the serpent (2) in the victory display and the cleared temple (1)`](../../packages/engine/src/campaign/resolution.test.ts#L319)
+  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › adding vengeance to Yig’s Fury, 3 on the log so far › proposes nothing with $what`](../../packages/engine/src/campaign/resolution.test.ts#L359)
