@@ -1,6 +1,6 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of 904657c, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of c7773e1, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
 
@@ -9,27 +9,15 @@ _The goldens this PR changes, as of 904657c, from the PR preview workflow; updat
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
 <tr><th>Before</th><td>Unchanged</td><td>New</td></tr>
-<tr><th>After</th><td>Unchanged</td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2118/screencasts/arkham-in-the-midnight-masks-on-a-phone-its-tiles-at-the-far-level-larger-names-and-discs-roland-banks-a-dot-phone-after.png?v=904657c" alt="Phone after" width="180"></td></tr>
+<tr><th>After</th><td>Unchanged</td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2118/screencasts/arkham-in-the-midnight-masks-on-a-phone-its-tiles-at-the-far-level-larger-names-and-discs-roland-banks-a-dot-phone-after.png?v=c7773e1" alt="Phone after" width="180"></td></tr>
 </table>
 
 ## Screencasts
 
-### keeps the map and the investigator panel on the screen
-
-![keeps the map and the investigator panel on the screen](https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2118/screencasts/keeps-the-map-and-the-investigator-panel-on-the-screen.gif?v=904657c)
-
-[Play with pause and speed controls](https://macandy13.github.io/arkham-companion/pr-preview/pr-2118/screencasts/player.html?flow=keeps-the-map-and-the-investigator-panel-on-the-screen&v=904657c&speed=0.25)
-
-### open the map on a phone and go on from its strips
-
-![open the map on a phone and go on from its strips](https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2118/screencasts/open-the-map-on-a-phone-and-go-on-from-its-strips.gif?v=904657c)
-
-[Play with pause and speed controls](https://macandy13.github.io/arkham-companion/pr-preview/pr-2118/screencasts/player.html?flow=open-the-map-on-a-phone-and-go-on-from-its-strips&v=904657c&speed=0.25)
-
 ### read Arkham at the far level on a phone and zoom in to its symbols
 
-![read Arkham at the far level on a phone and zoom in to its symbols](https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2118/screencasts/read-arkham-at-the-far-level-on-a-phone-and-zoom-in-to-its-symbols.gif?v=904657c)
+![read Arkham at the far level on a phone and zoom in to its symbols](https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2118/screencasts/read-arkham-at-the-far-level-on-a-phone-and-zoom-in-to-its-symbols.gif?v=c7773e1)
 
-[Play with pause and speed controls](https://macandy13.github.io/arkham-companion/pr-preview/pr-2118/screencasts/player.html?flow=read-arkham-at-the-far-level-on-a-phone-and-zoom-in-to-its-symbols&v=904657c&speed=0.25)
+[Play with pause and speed controls](https://macandy13.github.io/arkham-companion/pr-preview/pr-2118/screencasts/player.html?flow=read-arkham-at-the-far-level-on-a-phone-and-zoom-in-to-its-symbols&v=c7773e1&speed=0.25)
 
 <!-- screencasts:end -->
