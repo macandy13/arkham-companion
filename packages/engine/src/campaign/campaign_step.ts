@@ -4,6 +4,7 @@ import type { CardCode, InvestigatorCode, SupplyId } from '../ids';
 import type { ChaosToken } from '../state';
 import type { CampaignCommand } from './campaign_commands';
 import type { CampaignResult, LogCondition, StoryValue, TraumaKind } from './campaign_log';
+import { shopPoints, type SupplyShop } from './supply_shop';
 
 /**
  * What a campaign step reads: the `game` that just ended (a resolution) or the campaign `log`
@@ -138,6 +139,12 @@ export type CampaignStep<S extends StepSource> =
       }[];
     }
   /**
+   * "Each investigator must choose supplies to bring": every living investigator shops in `shop`
+   * with the points their team's size grants (a `supplyShop` change for each). Only an interlude
+   * shops; The Forgotten Age's prologue is one.
+   */
+  | { readonly kind: 'supplyShop'; readonly shop: LogOnly<S, SupplyShop> }
+  /**
    * "The investigators must decide (choose one)": the steps of the option the players pick.
    * `questionKey` and each `labelKey` are translation keys naming the choice, not its text. Only
    * an interlude asks: a resolution's proposal has no questions yet.
@@ -159,14 +166,24 @@ type LogOnly<S extends StepSource, T> = S extends 'log' ? T : never;
 
 /**
  * One change `proposeSteps` proposes: a campaign command, a choice of one command among
- * `options` (the trauma of a defeat by damage and horror at once), or a step the players do by
- * hand. The players confirm or edit the list, picking an option for each choice, before the
+ * `options` (the trauma of a defeat by damage and horror at once), a step the players do by
+ * hand, or an investigator's supply shop. The players confirm or edit the list, picking an option for each choice, before the
  * commands go to `handleCommand`.
  */
 export type ProposedChange =
   | { readonly kind: 'command'; readonly command: CampaignCommand }
   | { readonly kind: 'choice'; readonly options: readonly CampaignCommand[] }
-  | { readonly kind: 'byHand'; readonly textKey: string };
+  | { readonly kind: 'byHand'; readonly textKey: string }
+  /**
+   * The investigator `code` buys supplies in `shop` with `points`: the players pick them, and
+   * the picks become `GainSupplies` (`purchaseCommands`); points left over are lost.
+   */
+  | {
+      readonly kind: 'supplyShop';
+      readonly code: InvestigatorCode;
+      readonly shop: SupplyShop;
+      readonly points: number;
+    };
 
 /** A `decide` step the players have not answered yet, as `proposeSteps` asks it. */
 export interface StepQuestion {
@@ -186,12 +203,15 @@ export type StepProposal =
 /**
  * What the steps read, from the ended game (`proposeResolution`) or the log
  * (`proposeInterlude`): whether a condition holds, whom a target names, what a table adds to an
- * experience award, the printed name of a card and how many of a supply an investigator carries.
+ * experience award, the printed name of a card, how many of a supply an investigator carries and
+ * the team's size.
  */
 export interface StepReader<S extends StepSource> {
   holds(condition: StepCondition<S>): boolean;
   targets(to: StepTarget<S>): readonly InvestigatorCode[];
   carried(code: InvestigatorCode, supply: SupplyId): number;
+  /** The team's size, every seat counting (a killed investigator's player stays to pick anew). */
+  teamSize(): number;
   tableXp(step: Extract<CampaignStep<S>, { kind: 'awardXp' }>): number;
   cardName(code: CardCode): string;
 }
@@ -370,6 +390,12 @@ function proposeStep<S extends StepSource>(
       return [command({ type: 'EndCampaign', result: step.result })];
     case 'byHand':
       return [{ kind: 'byHand', textKey: step.textKey }];
+    case 'supplyShop': {
+      const points = shopPoints(step.shop, reader.teamSize());
+      return reader
+        .targets('each')
+        .map((code) => ({ kind: 'supplyShop', code, shop: step.shop, points }));
+    }
     case 'recordNames': {
       const entries = step.names
         .filter(({ when }) => reader.holds(when))

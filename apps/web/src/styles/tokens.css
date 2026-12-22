@@ -833,6 +833,16 @@
   /* A free place for a location put into play: a tile's outline, dashed like an empty card slot. */
   --free-place-stroke: 3px;
   --free-place-dash: 12 8;
+  /*
+   * A lane of locations in front of one investigator (The Witching Hour): a faint table-coloured
+   * frame, dashed while the investigator whose turn it is can't enter it, its tiles then greyed.
+   */
+  --lane-fill: rgb(255 255 255 / 4%);
+  --lane-stroke: 2px;
+  --lane-radius: var(--space-3);
+  --lane-caption-size: 15px;
+  --lane-initial-size: 28px;
+  --lane-portrait-ring: 3px;
 
   /*
    * The campaign log (campaign_log.css) and, later, the dialogs that share its look: sheets of

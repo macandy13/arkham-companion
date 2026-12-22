@@ -20,6 +20,7 @@ import {
   twoDecksExport,
   studyCluesTakenExport,
   resumeImportedGame,
+  roomsInFrontExport,
 } from '../fixtures/saved_games';
 import { headerSlots } from '../fixtures/game_regions';
 
@@ -37,6 +38,15 @@ test('the house map with Roland Banks in the Hallway', async ({ page }) => {
     .getByRole('figure', { name: 'House' })
     .getByRole('group', { name: 'Hallway' });
   await expect(hallway.getByRole('img', { name: 'Roland Banks' })).toBeVisible();
+});
+
+test('the rooms in front of Roland Banks and Daisy Walker, each in their own lane', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Rooms in front', roomsInFrontExport('Rooms in front'));
+
+  await expect(page.getByRole('group', { name: 'In front of Daisy Walker' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Attic' })).toBeVisible();
 });
 
 test('Roland Banks controlling a Laboratory Assistant, their hand size of 10 a counter on their card', async ({

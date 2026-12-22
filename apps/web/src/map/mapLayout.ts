@@ -4,6 +4,7 @@ import {
   type Edge,
   type GridCell,
   type InstanceId,
+  type InvestigatorId,
   type InvestigatorView,
   type MapEnemyView,
   type MapView,
@@ -239,7 +240,118 @@ const PIECE_OVERHANG = CONTENT.pawnRadius + BADGE_RADIUS;
  * shows every location, connected ones side by side. The places are worked out again on every
  * render, not kept: a book cell that later takes a spot moves the location that sat there.
  */
-export function tileCells(map: MapView): Record<InstanceId, GridCell> {
+export function tileCells(map: MapView, spec: LaneSpec): Record<InstanceId, GridCell> {
+  return laneLayout(map, spec).cells;
+}
+
+/**
+ * How the lanes of the locations in front of each investigator run (The Witching Hour, "Lost and
+ * Separated"): one row each on a tablet or a desktop, one column each on a phone, where a row of
+ * cards would not fit across.
+ */
+type LaneDirection = 'rows' | 'columns';
+
+/**
+ * Which lanes a map draws and which way (`laneLayout`): `owners` in player order, each getting a
+ * lane even with no location in front of them yet (while the players put one into play); without
+ * it, a lane for each investigator a location lies in front of, in map order.
+ */
+export interface LaneSpec {
+  direction: LaneDirection;
+  owners?: readonly InvestigatorId[];
+}
+
+/**
+ * The lane of the locations in front of one investigator (`LocationView.inFrontOf`): a head, a
+ * tile-sized place before its first location for the investigator's portrait and name, the cells
+ * of its locations in map order, the free place after the last (`slot`), where the players put a
+ * location in front of them, and the frame round all of them.
+ */
+export interface Lane {
+  investigator: InvestigatorId;
+  head: GridCell;
+  locations: readonly InstanceId[];
+  slot: GridCell;
+  /** The frame round the head and the locations, in the drawing's coordinates; `withSlot` reaches the slot too. */
+  frame: Box;
+  withSlot: Box;
+  /** The frame round its locations alone, which a lane out of reach greys; absent with none. */
+  tiles?: Box;
+}
+
+/** The lanes' cells and frames, with the cells of every location on the map (`tileCells`). */
+export interface LaneLayout {
+  cells: Record<InstanceId, GridCell>;
+  lanes: Lane[];
+}
+
+/** Cells between two lanes, besides a card step: room for their frames and the lane's note. */
+const LANE_SPACING = 1;
+
+/** How far a lane's frame reaches round its tiles, in SVG user units: within the gap between tiles. */
+export const LANE_PADDING = TILE.gap / 3;
+
+/**
+ * Where each location of `map` is drawn (`tileCells`) and its lanes: the locations in front of no
+ * investigator as the book lays them out, and below them a lane per investigator (`LaneSpec`), a
+ * card step apart plus `LANE_SPACING`, each starting with its head. The lanes leave the book
+ * layout alone, so a scenario's own map keeps its places.
+ */
+export function laneLayout(map: MapView, spec: LaneSpec): LaneLayout {
+  const table = tableCells({
+    ...map,
+    locations: map.locations.filter(({ inFrontOf }) => inFrontOf === undefined),
+  });
+  const owners = spec.owners ?? [
+    ...new Set(map.locations.flatMap(({ inFrontOf }) => (inFrontOf ? [inFrontOf] : []))),
+  ];
+  const laidOut = Object.values(table);
+  const first =
+    laidOut.length === 0
+      ? 0
+      : Math.max(...laidOut.map(({ row }) => row)) + GRID_CELLS_PER_CARD + LANE_SPACING;
+  const across = GRID_CELLS_PER_CARD + LANE_SPACING;
+  // The k-th place of lane `lane`, the head being place 0.
+  const place = (lane: number, k: number): GridCell =>
+    spec.direction === 'rows'
+      ? { column: k * GRID_CELLS_PER_CARD, row: first + lane * across }
+      : { column: lane * across, row: first + k * GRID_CELLS_PER_CARD };
+  const cells: Record<InstanceId, GridCell> = { ...table };
+  const lanes = owners.map((investigator, lane): Lane => {
+    const locations = map.locations
+      .filter(({ inFrontOf }) => inFrontOf === investigator)
+      .map(({ id }) => id);
+    locations.forEach((id, k) => (cells[id] = place(lane, k + 1)));
+    const head = place(lane, 0);
+    const slot = place(lane, locations.length + 1);
+    const last = locations.length === 0 ? head : place(lane, locations.length);
+    return {
+      investigator,
+      head,
+      locations,
+      slot,
+      frame: frameRound(head, last),
+      withSlot: frameRound(head, slot),
+      ...(locations.length > 0 && { tiles: frameRound(place(lane, 1), last) }),
+    };
+  });
+  return { cells: Object.fromEntries(map.locations.map(({ id }) => [id, cells[id]!])), lanes };
+}
+
+/** The frame round the tiles from cell `first` to cell `last`, `LANE_PADDING` outside them. */
+function frameRound(first: GridCell, last: GridCell): Box {
+  const start = tileOrigin(first);
+  const end = tileOrigin(last);
+  return {
+    x: start.x - LANE_PADDING,
+    y: start.y - LANE_PADDING,
+    width: end.x + TILE.width - start.x + 2 * LANE_PADDING,
+    height: end.y + TILE.height - start.y + 2 * LANE_PADDING,
+  };
+}
+
+/** Where `tileCells` draws each location in front of no one: see there. */
+function tableCells(map: MapView): Record<InstanceId, GridCell> {
   const placed = new Map<InstanceId, GridCell>();
   for (const { id } of map.locations) {
     const cell = map.cells[id];
@@ -291,12 +403,19 @@ export interface FreePlace {
  * The free places a card step beside the tiles in `cells`, each once and named after the first
  * tile in map order it lies beside, where a location put into play by hand can go
  * (`PutLocationIntoPlay` with its cell). Cells left of or above the drawing's origin are left out,
- * as `tileCells` leaves them out.
+ * as `tileCells` leaves them out. A location in front of an investigator goes into their lane
+ * instead (`Lane.slot`), so the places lie beside the other tiles only and keep clear of the
+ * lanes' heads and slots (`taken`).
  */
-export function freePlaces(map: MapView, cells: Record<InstanceId, GridCell>): FreePlace[] {
-  const placed = new Map(Object.entries(cells) as [InstanceId, GridCell][]);
+export function freePlaces(
+  map: MapView,
+  cells: Record<InstanceId, GridCell>,
+  taken: readonly GridCell[] = [],
+): FreePlace[] {
+  const placed = [...Object.values(cells), ...taken];
   const places: FreePlace[] = [];
-  for (const { id, name } of map.locations) {
+  for (const { id, name, inFrontOf } of map.locations) {
+    if (inFrontOf !== undefined) continue;
     const anchor = cells[id];
     if (!anchor) continue;
     for (const { side, step } of SIDES) {
@@ -338,7 +457,10 @@ function otherEnd({ from, to }: Edge, id: InstanceId): InstanceId | undefined {
 }
 
 /** Whether a tile in `cell` would overlap none of the tiles already `placed`. */
-function isFree(placed: ReadonlyMap<InstanceId, GridCell>, cell: GridCell): boolean {
+function isFree(
+  placed: ReadonlyMap<InstanceId, GridCell> | readonly GridCell[],
+  cell: GridCell,
+): boolean {
   return [...placed.values()].every((other) => !overlaps(other, cell));
 }
 
@@ -555,7 +677,8 @@ export interface Neighbour {
  * down than across, left or right otherwise, so the players find each one where it is on the map.
  */
 export function neighboursOf(map: MapView, location: InstanceId): Neighbour[] {
-  const cells = tileCells(map);
+  // Only the phone's location mode lists neighbours, and the phone draws lanes as columns.
+  const cells = tileCells(map, { direction: 'columns' });
   const from = cells[location];
   if (!from) return [];
   return map.connections.flatMap((connection) => {

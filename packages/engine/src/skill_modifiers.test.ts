@@ -13,6 +13,7 @@ import {
   fixed,
   instanceId,
   investigatorId,
+  sealChaosToken,
   newGame,
   threatAreaOf,
   revealsAnotherToken,
@@ -39,6 +40,7 @@ import {
 import { rejectionFrom, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
+const bob = investigatorId('bob');
 const study = instanceId('study');
 const ghoul = instanceId('ghoul');
 
@@ -540,6 +542,52 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
       total: 4 + value,
     });
   });
+
+  it.each([
+    { sealed: 'none', commands: [] as Command[], value: -1 },
+    {
+      sealed: 'a blood token on alice and one on bob',
+      commands: [sealChaosToken('blood', alice), sealChaosToken('blood', bob)],
+      value: -2,
+    },
+    {
+      sealed: 'two blood tokens on alice',
+      commands: [sealChaosToken('blood', alice), sealChaosToken('blood', alice)],
+      value: -3,
+    },
+  ])(
+    'reads "-X, X 1 more than the blood tokens sealed on you" with $sealed: $value',
+    ({ commands, value }) => {
+      const reference: ScenarioReference = {
+        easyStandard: {
+          skull: {
+            counted: { kind: 'minusX', x: { kind: 'sealedOnYou', token: 'blood' }, plus: 1 },
+            effectKey: 'test.skull',
+          },
+        },
+        hardExpert: {},
+      };
+      const { context, state } = table
+        .withInvestigator(bob, { locationId: study })
+        .withChaosBag(['blood', 'blood', 'blood'])
+        .withReferenceCard(reference)
+        .start();
+
+      const suggestion = skillTestSuggestion(
+        context,
+        stateAfter(context, state, ...commands),
+        investigateStudy,
+        { tokens: ['skull'] },
+      );
+
+      expect(suggestion.trace).toContainEqual({
+        target: 'skill',
+        source: { kind: 'chaosToken', token: 'skull', effectKey: 'test.skull' },
+        change: value,
+        total: 4 + value,
+      });
+    },
+  );
 
   it('counts a cultist that says "Reveal another token" and prints no number as 0, with the -1 after it', () => {
     const reference: ScenarioReference = {

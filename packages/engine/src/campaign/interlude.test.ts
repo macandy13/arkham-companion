@@ -17,6 +17,7 @@ import {
   type CampaignCommand,
   type CampaignDefinition,
   type InvestigatorCode,
+  type SupplyShop,
   type InterludeDefinition,
   type InterludeStep,
   type Difficulty,
@@ -235,6 +236,29 @@ describe('proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, 
       kind: 'changes',
       changes: [
         { kind: 'choice', options: [uses(rolandMember.code, 1), uses(daisyMember.code, 1)] },
+      ],
+    });
+  });
+
+  it('opens a shop with 5 points for each living investigator of three', () => {
+    const shop: SupplyShop = {
+      points: [10, 7, 5, 4],
+      offers: [{ supply: provisions, cost: 1, repeatable: true }],
+    };
+    const proposal = campaign.proposeInterlude(
+      {
+        ...expedition,
+        investigators: [rolandMember, daisyMember, { ...agnesMember, fate: 'killed' }],
+      },
+      interludeOf({ kind: 'supplyShop', shop }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'supplyShop', code: rolandMember.code, shop, points: 5 },
+        { kind: 'supplyShop', code: daisyMember.code, shop, points: 5 },
       ],
     });
   });
