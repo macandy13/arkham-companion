@@ -1012,7 +1012,10 @@ test('Arkham in The Midnight Masks on a phone, its tiles at the far level: large
 
   await expect(map.getByRole('img', { name: 'Shroud 1' })).toBeVisible();
   await expect(map.getByRole('img', { name: /^Roland Banks/ })).toBeVisible();
-  await expect(map.getByRole('img', { name: 'Connection symbol: moon', exact: true })).toBeHidden();
+  await expect(map.getByRole('img', { name: 'Connection symbol: moon', exact: true })).toHaveCSS(
+    'opacity',
+    '0',
+  );
 });
 
 test('a Locked Door on Rivertown, its strip crossing out investigating there', async ({
