@@ -7,8 +7,10 @@ import {
   execute,
   investigatorCode,
   scenario,
+  skillTestSuggestion,
   zoneKey,
   type CardCode,
+  type ChaosToken,
   type Difficulty,
   type Command,
   type GameState,
@@ -213,6 +215,73 @@ describe('River of Blood setup', () => {
       });
 
       expect(setup.byHand).toEqual(byHand);
+    },
+  );
+});
+
+describe('River of Blood chaos bag', () => {
+  // prettier-ignore
+  it.each<{ difficulty: Difficulty; bag: readonly string[] }>([
+    { difficulty: 'easy', bag: [
+      '+1', '+1', '0', '0', '0', '-1', '-1', '-1', '-2', '-2',
+      'skull', 'skull', 'tablet', 'elderThing', 'autoFail', 'elderSign',
+    ] },
+    { difficulty: 'standard', bag: [
+      '+1', '0', '0', '-1', '-1', '-1', '-2', '-2', '-3', '-4',
+      'skull', 'skull', 'tablet', 'elderThing', 'autoFail', 'elderSign',
+    ] },
+    { difficulty: 'hard', bag: [
+      '0', '0', '0', '-1', '-1', '-2', '-2', '-3', '-3', '-4', '-5',
+      'skull', 'skull', 'tablet', 'elderThing', 'autoFail', 'elderSign', 'blood',
+    ] },
+    { difficulty: 'expert', bag: [
+      '0', '-1', '-1', '-2', '-2', '-3', '-3', '-4', '-4', '-5', '-6', '-8',
+      'skull', 'skull', 'tablet', 'elderThing', 'autoFail', 'elderSign', 'blood', 'blood',
+    ] },
+  ])('fills the $difficulty bag as the campaign guide lists it', ({ difficulty, bag }) => {
+    expect(started(difficulty, 1).chaosBag).toEqual(bag);
+  });
+});
+
+describe('River of Blood reference card', () => {
+  /** The change `token` makes to a willpower 3 test of the only investigator at Water Street. */
+  function changeBy(state: GameState, token: ChaosToken): number {
+    const [investigator] = state.investigators;
+    const test = {
+      investigatorId: investigator!.id,
+      skill: 'willpower',
+      difficulty: 3,
+      locationId: investigator!.locationId!,
+    } as const;
+    const suggestion = skillTestSuggestion(ctx, state, test, { tokens: [token] });
+    return suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change ?? 0;
+  }
+
+  it.each<{ difficulty: Difficulty; agenda: number; token: ChaosToken; change: number }>([
+    { difficulty: 'standard', agenda: 1, token: 'skull', change: -1 },
+    { difficulty: 'easy', agenda: 3, token: 'skull', change: -3 },
+    { difficulty: 'hard', agenda: 1, token: 'skull', change: -2 },
+    { difficulty: 'expert', agenda: 2, token: 'skull', change: -3 },
+    { difficulty: 'standard', agenda: 1, token: 'tablet', change: -2 },
+    { difficulty: 'hard', agenda: 1, token: 'tablet', change: -3 },
+    { difficulty: 'standard', agenda: 1, token: 'elderThing', change: -3 },
+    { difficulty: 'hard', agenda: 1, token: 'elderThing', change: -4 },
+  ])(
+    'makes the $token $change on $difficulty at agenda $agenda',
+    ({ difficulty, agenda, token, change }) => {
+      const setUp = started(difficulty, 1);
+      const setupDone: Command[] = setUp.pending.map(({ id }) => ({
+        type: 'ResolveDecision',
+        decisionId: id,
+        optionId: 'done',
+      }));
+      const advances: Command[] = Array.from({ length: agenda - 1 }, () => ({
+        type: 'Advance',
+        deck: 'agenda',
+      }));
+      const { state } = runFrom(ctx, setUp, [...setupDone, ...advances]);
+
+      expect(changeBy(state, token)).toBe(change);
     },
   );
 });

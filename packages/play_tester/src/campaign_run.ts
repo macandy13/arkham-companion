@@ -1,3 +1,4 @@
+import { assertNever } from '@arkham/util';
 import { isDeepStrictEqual } from 'node:util';
 import {
   campaign,
@@ -124,8 +125,21 @@ function endsCampaign(steps: readonly ResolutionStep[]): boolean {
         return endsCampaign(step.then) || endsCampaign(step.otherwise ?? []);
       case 'decide':
         return step.options.some((option) => endsCampaign(option.steps));
-      default:
+      case 'record':
+      case 'recordChoice':
+      case 'recordNames':
+      case 'addChaosToken':
+      case 'removeChaosToken':
+      case 'awardXp':
+      case 'addTrauma':
+      case 'earnCard':
+      case 'markKilled':
+      case 'markInsane':
+      case 'markDevoured':
+      case 'byHand':
         return false;
+      default:
+        return assertNever(step);
     }
   });
 }

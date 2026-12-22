@@ -332,7 +332,9 @@ function cardEffectCommand(table: PlayTable, investigator: CardName, effect: Car
 /**
  * The step answering `decision` with the option shown as `option`: by the card it is about, and
  * also by the investigator who decides when another open decision is about the same card (or
- * about none), as when a massive enemy attacks two investigators.
+ * about none), as when a massive enemy attacks two investigators; by the decision's own id when
+ * several open decisions are about no card and no investigator decides them, as the setup steps
+ * done by hand.
  */
 export function answerStep(table: PlayTable, decision: Decision, option: string): Step {
   const shared = table.state.pending.filter(({ subject }) => subject === decision.subject);
