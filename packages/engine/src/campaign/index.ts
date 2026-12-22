@@ -10,6 +10,7 @@ export * from './resolution';
 export { command } from './campaign_step';
 export * from './interlude';
 export * from './campaign_notices';
+export * from './supply_shop';
 export { moveCampaignEvent, moveGameEvent } from './campaign_import';
 export {
   CampaignCommandRejected,

@@ -107,9 +107,8 @@ export const appTexts = {
         scenario: '{{token}}-Marker bis zum Ende des Szenarios aus dem Chaosbeutel genommen',
         campaign: '{{token}}-Marker für den Rest der Kampagne aus dem Chaosbeutel genommen',
       },
-      sealed: '{{token}}-Marker von {{investigator}} versiegelt',
-      released:
-        'Von {{investigator}} versiegelter {{token}}-Marker zurück in den Chaosbeutel gelegt',
+      sealed: '{{token}}-Marker bei {{holder}} versiegelt',
+      released: 'Bei {{holder}} versiegelter {{token}}-Marker zurück in den Chaosbeutel gelegt',
     },
     amount: {
       doom: '$t(terms.doomCount)',
@@ -149,6 +148,7 @@ export const appTexts = {
     agendaHeld: 'Die Agenda kann bis zum Ende der Phase nicht durch Verderben vorrücken',
     actAdvanced: 'Der Akt {{card}} rückt vor',
     drawn: '{{investigator}} zieht {{card}}',
+    explored: '{{investigator}} erkundet und findet {{card}}',
     surge: '{{card}} erhält Nachrücken',
     spawnBlocked: '{{enemy}} versucht, in {{location}} zu erscheinen, der Ort ist nicht im Spiel',
     pickedAtRandom: '{{name}} zufällig gewählt',
@@ -245,9 +245,9 @@ export const appTexts = {
     contents: 'Marker im Beutel',
     sealOn: '{{token}} bei {{investigator}} versiegeln',
     sealed: 'Versiegelt',
-    sealedOn: 'bei {{investigator}}',
+    sealedOn: 'bei {{holder}}',
     pickedActions: '{{token}} versiegeln oder entfernen',
-    releaseFrom: '{{token}} von {{investigator}} freigeben',
+    releaseFrom: '{{token}} von {{holder}} freigeben',
     release: 'Freigeben',
     returnToPool: '{{token}}-Marker in den Vorrat zurücklegen',
     draw: 'Ziehen',
@@ -434,7 +434,30 @@ export const appTexts = {
   toast: { label: 'Nicht möglich', dismiss: 'OK', fallback: 'Das ist gerade nicht möglich.' },
   notice: { dismiss: 'OK' },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
-  scenarioDecks: { cultist: 'Kultistendeck' },
+  scenarioDecks: { cultist: 'Kultistendeck', exploration: 'Erkundungsdeck' },
+  /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
+  supplyShop: {
+    legend: '{{name}}: {{left}} von {{points}} Vorratspunkten übrig',
+    cost_one: '{{count}} Punkt',
+    cost_other: '{{count}} Punkte',
+  },
+  /** Supplies an investigator carries on an expedition (`CampaignInvestigator.supplies`), by `SupplyId`. */
+  supplies: {
+    provisions: 'Proviant',
+    medicine: 'Medizin',
+    rope: 'Seil',
+    blanket: 'Decke',
+    canteen: 'Feldflasche',
+    torches: 'Fackeln',
+    compass: 'Kompass',
+    map: 'Karte',
+    binoculars: 'Fernglas',
+    chalk: 'Kreide',
+    pendant: 'Anhänger',
+    gasoline: 'Benzin',
+    pocketknife: 'Taschenmesser',
+    pickaxe: 'Spitzhacke',
+  },
   reliance: {
     title: 'Was die App meldet',
     levels: {
@@ -539,6 +562,11 @@ export const appTexts = {
       below: 'Freier Platz unter {{location}}',
       left: 'Freier Platz links von {{location}}',
       above: 'Freier Platz über {{location}}',
+    },
+    lane: {
+      name: 'Vor {{investigator}}',
+      inFrontOf: 'Vor',
+      cannotEnter: '{{investigator}} darf nicht hinein',
     },
     symbols: {
       circle: 'Kreis',
@@ -1274,6 +1302,9 @@ export const appTexts = {
     mental: 'Seelisch',
     traumaCount: '{{count}} Trauma',
     earnedCards: 'Verd. Storyvorteile / Schwächen',
+    supplies: 'Vorräte',
+    supply_one: '{{supply}}',
+    supply_other: '{{supply}} ×{{count}}',
     fate: { killed: 'getötet', insane: 'wahnsinnig', devoured: 'verschlungen' },
     scenarios: 'Szenarien',
     noResolution: 'keine Auflösung',
@@ -1341,6 +1372,10 @@ export const appTexts = {
     insane: '{{name}} ist wahnsinnig',
     devoured: '{{name}} ist verschlungen',
     earnCard: '{{name}} erhält {{card}}',
+    gainSupplies_one: '{{name}} nimmt {{supply}} mit',
+    gainSupplies_other: '{{name}} nimmt {{count}}× {{supply}} mit',
+    useSupplies_one: '{{name}} verbraucht {{supply}}',
+    useSupplies_other: '{{name}} verbraucht {{count}}× {{supply}}',
     addToken: '$t(chaosBag.addToken)',
     removeToken: '$t(chaosBag.remove)',
     campaignEnds: {

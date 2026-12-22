@@ -44,7 +44,7 @@ export function allConnections(state: GameState): { mapId: MapId; edge: Edge }[]
  * What the location `card` prints on the side that is up: its symbol and the symbols it
  * connects to change when it is revealed.
  */
-function shownSymbols(ctx: EngineContext, card: CardInstance): PrintedSymbols {
+export function shownSymbols(ctx: EngineContext, card: CardInstance): PrintedSymbols {
   return printedSymbols(cardStats(ctx.cards, card.code), card.faceUp ? 'revealed' : 'unrevealed');
 }
 
