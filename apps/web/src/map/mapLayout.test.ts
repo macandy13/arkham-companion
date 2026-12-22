@@ -382,9 +382,6 @@ describe('piecesOnTile', () => {
   });
 });
 
-// A slip is 14 high, 20 in from the 240-wide tile's sides (clear of the pieces down them), its
-// foot at 119: 3 over the shroud and clue discs' settings (radius 26 at y 270 on the 480 × 300
-// face, so from y 122 on the tile).
 // A 240 × 150 tile; strips 14 high, tucked 4 under its foot, 34 in from either side, clear of the
 // shroud and clue discs.
 describe('stripsBox', () => {

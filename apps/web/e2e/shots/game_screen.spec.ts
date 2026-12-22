@@ -123,7 +123,7 @@ test('the Hallway’s details, its card with Roland Banks on it, on Roland Banks
   const details = page
     .getByRole('dialog', { name: 'Hallway' })
     .or(page.getByRole('region', { name: 'Hallway' }));
-  // A picture in the dialog; on the phone a group, since its slips are buttons.
+  // A picture in the dialog; on the phone a group, since its strips are buttons.
   await expect(details.getByLabel('The card of Hallway')).toBeVisible();
   await expect(details.getByRole('button', { name: 'Investigate · 1 action' })).toBeVisible();
 });
@@ -264,7 +264,7 @@ test('Obscuring Fog attached to the Hallway, named on a strip tucked under the t
   await expect(strips).toContainText('Obscuring Fog');
   await expect(strips.getByRole('img', { name: 'Shroud +2' })).toBeVisible();
   await expect(
-    slips.getByRole('img', {
+    strips.getByRole('img', {
       name: 'Forced: after a successful investigation, discard this card',
     }),
   ).toBeVisible();
@@ -976,9 +976,9 @@ test('a Locked Door on Rivertown, its strip crossing out investigating there', a
   const rivertown = page
     .getByRole('figure', { name: 'Arkham' })
     .getByRole('group', { name: 'Rivertown' });
-  const slips = rivertown.getByRole('list', { name: 'Attached' }).getByRole('listitem');
-  await expect(slips).toContainText('Locked Door');
-  await expect(slips.getByRole('img', { name: 'Can’t be investigated' })).toBeVisible();
+  const strips = rivertown.getByRole('list', { name: 'Attached' }).getByRole('listitem');
+  await expect(strips).toContainText('Locked Door');
+  await expect(strips.getByRole('img', { name: 'Can’t be investigated' })).toBeVisible();
 });
 
 test('the chaos bag in the cardboard token set', async ({ page }) => {

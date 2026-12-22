@@ -111,7 +111,7 @@ export function LocationTile({
   y,
 }: {
   location: LocationView;
-  /** The cards attached to the location (`BoardView.cardsIn`), each named on a slip. */
+  /** The cards attached to the location (`BoardView.cardsIn`), each named on a strip. */
   attached: readonly CardFaceView[];
   /**
    * The reminders on a card (`BoardView.remindersOn`): the location's each a slip above the cards'
