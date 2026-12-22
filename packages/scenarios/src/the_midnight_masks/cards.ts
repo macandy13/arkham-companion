@@ -39,6 +39,7 @@ import {
   whenEntersPlay,
   resolutionId,
   searchAndDraw,
+  scenarioDeckName,
   searchDeck,
   self,
   shuffleEncounterDeck,
@@ -103,6 +104,9 @@ export const MIDNIGHT_MASKS_CODES = {
   acolyte: cardCode('01169'),
   lockedDoor: cardCode('01174'),
 } as const;
+
+/** The Cultist deck the Cult of Umôrdhoth's unique cultists form, drawn by the act's action. */
+export const CULTIST_DECK = scenarioDeckName('cultist');
 
 /**
  * The Midnight Masks' resolutions as the campaign guide numbers them: R1 the
@@ -184,7 +188,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     actions: [
       {
         cost: { spend: 'groupClues', amount: perInvestigator(2) },
-        effects: [drawFromScenarioDeck('cultist')],
+        effects: [drawFromScenarioDeck(CULTIST_DECK)],
       },
     ],
   }),

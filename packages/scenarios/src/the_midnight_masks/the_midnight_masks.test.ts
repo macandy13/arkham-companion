@@ -22,6 +22,8 @@ import {
   type ResolutionId,
   type ScenarioContext,
   type Zone,
+  scenarioDeck,
+  scenarioDeckName,
 } from '@arkham/engine';
 import {
   makeCampaignLog,
@@ -98,7 +100,7 @@ describe('The Midnight Masks setup', () => {
   it('shuffles the five cultists into the Cultist deck and sets aside The Masked Hunter', () => {
     const state = startScenario(ctx);
 
-    expect(namesIn(state, { kind: 'scenarioDeck', deck: 'cultist' }).sort()).toEqual([
+    expect(namesIn(state, scenarioDeck(scenarioDeckName('cultist'))).sort()).toEqual([
       '"Wolf-Man" Drew',
       'Herman Collins',
       'Peter Warren',

@@ -6,6 +6,7 @@ import type {
   DrawEncounterCards,
   DrawWeakness,
   ShuffleEncounterDiscard,
+  ShuffleScenarioDeck,
   GainSurge,
   ResolveRevelation,
 } from './commands';
@@ -37,6 +38,7 @@ import {
   encounterDiscard,
   resolvingZone,
   sameZone,
+  scenarioDeck,
   type Zone,
 } from './zone';
 
@@ -388,10 +390,22 @@ export function handleDiscardEncounterCardsUntil(
 
 /** `ShuffleEncounterDeck`: the deck in a new order; an empty deck stays as it is. */
 export function handleShuffleEncounterDeck(state: GameState): DeckShuffled[] {
-  const deck = cardsInZone(state, encounterDeck);
-  if (deck.length === 0) return [];
-  const [order, rngState] = shuffle(deck, state.meta.rngState);
-  return [{ type: 'DeckShuffled', zone: encounterDeck, order, rngState }];
+  return shuffleZone(state, encounterDeck);
+}
+
+/** `ShuffleScenarioDeck`: that deck in a new order; an empty deck stays as it is. */
+export function handleShuffleScenarioDeck(
+  state: GameState,
+  cmd: ShuffleScenarioDeck,
+): DeckShuffled[] {
+  return shuffleZone(state, scenarioDeck(cmd.deck));
+}
+
+function shuffleZone(state: GameState, zone: Zone): DeckShuffled[] {
+  const cards = cardsInZone(state, zone);
+  if (cards.length === 0) return [];
+  const [order, rngState] = shuffle(cards, state.meta.rngState);
+  return [{ type: 'DeckShuffled', zone, order, rngState }];
 }
 
 /**

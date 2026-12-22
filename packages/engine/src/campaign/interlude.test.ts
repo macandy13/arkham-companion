@@ -15,6 +15,7 @@ import {
   type CampaignDefinition,
   type InterludeDefinition,
   type InterludeStep,
+  type Difficulty,
 } from '../index';
 
 const firstScenario = scenarioId('first_scenario');
@@ -196,6 +197,32 @@ describe('proposeInterlude', () => {
       ],
     });
   });
+
+  it.each<{ difficulty: Difficulty; xp: number }>([
+    { difficulty: 'standard', xp: 1 },
+    { difficulty: 'expert', xp: 3 },
+  ])(
+    'reads the campaign\'s difficulty for "on Hard or Expert": $difficulty',
+    ({ difficulty, xp }) => {
+      const proposal = campaign.proposeInterlude(
+        { ...afterFirstScenario, investigators: [rolandMember], difficulty },
+        interludeOf({
+          kind: 'when',
+          condition: { kind: 'difficulty', in: ['hard', 'expert'] },
+          then: [{ kind: 'awardXp', to: 'each', amount: 3 }],
+          otherwise: [{ kind: 'awardXp', to: 'each', amount: 1 }],
+        }),
+        [],
+      );
+
+      expect(proposal).toEqual({
+        kind: 'changes',
+        changes: [
+          { kind: 'command', command: { type: 'AwardXp', code: rolandMember.code, amount: xp } },
+        ],
+      });
+    },
+  );
 
   describe('a decision of the players, with a second one behind its first option', () => {
     const decision = interludeOf({

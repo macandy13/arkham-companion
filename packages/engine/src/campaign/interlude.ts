@@ -104,7 +104,10 @@ function logReader(log: CampaignLog): StepReader<'log'> {
       // A killed or insane investigator's player keeps the seat until they pick a newcomer or
       // leave the campaign (Rules Reference, "Campaign Play"), so every seat counts; a replaced
       // one has left `investigators`.
-      const holds = logConditionHolds(log.story, log.investigators.length, condition);
+      const holds = logConditionHolds(
+        { story: log.story, playerCount: log.investigators.length, difficulty: log.difficulty },
+        condition,
+      );
       if (holds === undefined && condition.kind === 'story')
         throw new CampaignCommandRejected({
           code: 'storyConditionMismatch',

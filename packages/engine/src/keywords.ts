@@ -17,6 +17,12 @@ export type KeywordName =
   | 'alert'
   | 'elusive'
   | 'doomed'
+  /**
+   * Children of Blood: in the enemy phase a ready, unengaged predator deals 1 damage to a
+   * non-Elite enemy at its location with a lower fight value. Shown on the card only; the players
+   * resolve it by hand until MC3.2 (#598).
+   */
+  | 'predator'
   | 'patrol'
   | 'prey'
   | 'spawn';

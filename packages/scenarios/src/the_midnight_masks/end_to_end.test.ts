@@ -134,7 +134,7 @@ describe('The Midnight Masks end to end: Roland and Daisy, seed 40', () => {
         Roland Banks – Your House; damage 0/9, horror 0/5, 0 clues, 5 resources, actions left 3; threat area: none
         Daisy Walker – Your House; damage 0/5, horror 0/9, 0 clues, 5 resources, actions left 3; threat area: none
       Encounter deck: 21 cards; discard: 0 cards
-      Cultist deck: 5 cards
+      cultist deck: 5 cards
       Set aside: 1 cards
       Victory display: none
       Pending decisions: none"
