@@ -346,7 +346,7 @@
   --card-dialog-card-width: 20.625rem;
   --card-dialog-landscape-width: 26.25rem;
   /* A location's card drawn as its landscape map tile with the overhang of the pieces on its edges (`drawingBox` of one tile). */
-  --card-dialog-location-aspect: 296 / 150;
+  --card-dialog-location-aspect: 282 / 150;
   --card-dialog-overlap: 2.5rem;
   /* The attached-card fan under a details page (AttachedCards): each card's width, the part of it
      the next one covers, and how far each is turned. */

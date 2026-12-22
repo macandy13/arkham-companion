@@ -27,9 +27,9 @@ describe('LOCATION_ART', () => {
   });
 
   it("has the tile's art window's proportions, so the window shows all of it", () => {
-    const art = PORTRAIT_SCAN.width / (LOCATION_ART.height * PORTRAIT_SCAN.height);
+    const artProportions = PORTRAIT_SCAN.width / (LOCATION_ART.height * PORTRAIT_SCAN.height);
 
-    expect(art).toBeCloseTo(ART_WINDOW.width / ART_WINDOW.height);
+    expect(artProportions).toBeCloseTo(ART_WINDOW.width / ART_WINDOW.height);
   });
 });
 
