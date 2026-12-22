@@ -120,6 +120,9 @@ function commandGroup(command: CampaignCommand): ChangeGroup {
     case 'MarkInsane':
     case 'MarkDevoured':
     case 'EarnCard':
+    case 'GainSupplies':
+    case 'UseSupplies':
+    case 'UseGroupSupplies':
     case 'ReplaceInvestigator':
     case 'LeaveCampaign':
     case 'JoinCampaign':
@@ -188,6 +191,23 @@ export function useDescribeCommand(
           name: nameOf(command.code),
           card: scenarioCardName(command.card),
         });
+      case 'GainSupplies':
+      case 'UseSupplies':
+        return t(`resolution.${command.type === 'GainSupplies' ? 'gainSupplies' : 'useSupplies'}`, {
+          name: nameOf(command.code),
+          supply: t(`supplies.${command.supply}`),
+          count: command.count,
+        });
+      case 'UseGroupSupplies':
+        return command.uses
+          .map(({ code, count }) =>
+            t('resolution.useSupplies', {
+              name: nameOf(code),
+              supply: t(`supplies.${command.supply}`),
+              count,
+            }),
+          )
+          .join(', ');
       case 'AddChaosToken':
         return t('resolution.addToken', { token: t(`chaosToken.${command.token}`) });
       case 'RemoveChaosToken':

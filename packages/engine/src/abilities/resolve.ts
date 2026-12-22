@@ -360,6 +360,7 @@ export function conditionHolds(
           playerCount,
           difficulty: state.meta.difficulty,
           chaosBag: state.chaosBag,
+          investigators: state.campaign?.investigators ?? [],
         },
         condition,
       );

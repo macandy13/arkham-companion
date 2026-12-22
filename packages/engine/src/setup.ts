@@ -454,6 +454,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
         playerCount,
         difficulty,
         chaosBag: log ? log.chaosBag : def.chaosBag[difficulty],
+        investigators: log?.investigators ?? [],
       },
       choices: options.choices ?? {},
       pick: seededPicker(options.seed ^ STEP_PICK_STREAM),
@@ -648,11 +649,13 @@ export function storyReadsOfSetup(
             playerCount: log.investigators.length,
             difficulty: log.difficulty,
             chaosBag: log.chaosBag,
+            investigators: log.investigators,
           },
           condition,
         );
         const steps = holds ? step.then : (step.otherwise ?? []);
-        // Only story conditions read the log; the team's size and the difficulty are no entries to show.
+        // Only story conditions read a log entry to show; the team's size, the difficulty, the bag
+        // and the supplies are shown elsewhere.
         const read =
           condition.kind === 'story' ? [{ condition: condition.story, holds, steps }] : [];
         return [...read, ...storyReadsOfSetup(steps, log)];
