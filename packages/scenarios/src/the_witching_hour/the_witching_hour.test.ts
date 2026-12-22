@@ -6,9 +6,11 @@ import {
   emptyState,
   execute,
   instanceId,
+  perInvestigator,
   resolutionId,
   scenario,
   zoneKey,
+  type CardCode,
   type GameState,
   type ScenarioContext,
   type Zone,
@@ -16,7 +18,9 @@ import {
 import { investigatorSeats, runFrom, standardInvestigatorCards } from '@arkham/engine/test/utils';
 import {
   CIRCLE_STORY,
+  LOST_IN_THE_WOODS_DECISION,
   theWitchingHour,
+  WITCHING_HOUR_CODES,
   WITCHING_HOUR_RESOLUTIONS,
   WITCHING_HOUR_WOODS,
   witchingHourCards,
@@ -102,6 +106,59 @@ describe('The Witching Hour setup', () => {
   });
 });
 
+describe('The Witching Hour acts', () => {
+  const act = (code: CardCode) => cardStats(ctx.cards, code);
+
+  it.each([
+    { stage: 1, code: WITCHING_HOUR_CODES.lostInTheWoods, cannotEnterOthers: true },
+    { stage: 2, code: WITCHING_HOUR_CODES.witchHauntings, cannotEnterOthers: true },
+    { stage: 3, code: WITCHING_HOUR_CODES.pathsIntoTwilight, cannotEnterOthers: false },
+    { stage: 4, code: WITCHING_HOUR_CODES.aCircleUnbroken, cannotEnterOthers: false },
+  ])(
+    'act $stage connects the locations in front of you; cannot enter others’ is $cannotEnterOthers',
+    ({ code, cannotEnterOthers }) => {
+      expect(act(code).connectsInFront).toBe(true);
+      expect(act(code).restrictions ?? []).toEqual(
+        cannotEnterOthers ? [{ cannot: 'moveInto', of: 'inFrontOfOthers' }] : [],
+      );
+    },
+  );
+
+  it('lets the group spend 2 clues each on Lost in the Woods only as the round ends', () => {
+    expect(act(WITCHING_HOUR_CODES.lostInTheWoods).advance).toEqual({
+      kind: 'spendCluesAtRoundEnd',
+      decision: LOST_IN_THE_WOODS_DECISION,
+      clues: perInvestigator(2),
+    });
+  });
+
+  it('lets the group spend 3 clues each on Paths into Twilight at any time', () => {
+    expect(act(WITCHING_HOUR_CODES.pathsIntoTwilight).advance).toEqual({
+      kind: 'spendClues',
+      clues: perInvestigator(3),
+    });
+  });
+
+  it('leaves Witch Hauntings, where a single investigator spends the clues, to the players', () => {
+    expect(act(WITCHING_HOUR_CODES.witchHauntings).advance).toBeUndefined();
+  });
+});
+
+describe('The Witching Hour reference card', () => {
+  it.each([
+    { side: 'easyStandard', skull: -1, tablet: -1, elderThing: -3 },
+    { side: 'hardExpert', skull: -2, tablet: -2, elderThing: -4 },
+  ] as const)('modifies skull $skull, tablet $tablet, elder thing $elderThing on $side', (side) => {
+    const tokens = theWitchingHour.reference?.[side.side];
+
+    expect([tokens?.skull, tokens?.tablet, tokens?.elderThing].map((t) => t?.modifier)).toEqual([
+      side.skull,
+      side.tablet,
+      side.elderThing,
+    ]);
+  });
+});
+
 describe('The Witching Hour resolutions', () => {
   /** The game ended (on act 1 unless `onAct` names a later act's card). */
   const ended = (onAct?: string) =>
@@ -134,12 +191,33 @@ describe('The Witching Hour resolutions', () => {
     });
   });
 
+  it('breaks the spell and finds the flute and a scrap of torn shadow when the circle is broken (R2)', () => {
+    const changes = campaign.proposeResolution(ctx, ended(), witchingHourResolutions, {
+      kind: 'resolution',
+      id: WITCHING_HOUR_RESOLUTIONS.circleBroken,
+    });
+
+    expect(recordsOf(changes)).toEqual({
+      [CIRCLE_STORY.witchesSpellWasBroken]: { kind: 'flag', value: true },
+      [CIRCLE_STORY.mementosDiscovered]: {
+        kind: 'list',
+        entries: ['Mesmerizing Flute', 'Scrap of Torn Shadow'],
+      },
+    });
+  });
+
+  const flute = { kind: 'list', entries: ['Mesmerizing Flute'] };
   it.each([
-    { act: 'act 1', onAct: undefined, mementos: undefined },
+    { act: 'act 1 (R3)', onAct: undefined, mementos: undefined },
     {
-      act: 'act 3, Paths into Twilight',
-      onAct: '05055#1',
-      mementos: { kind: 'list', entries: ['Mesmerizing Flute'] },
+      act: 'act 3, Paths into Twilight (R3)',
+      onAct: `${WITCHING_HOUR_CODES.pathsIntoTwilight}#1`,
+      mementos: flute,
+    },
+    {
+      act: 'act 4, A Circle Unbroken (R4)',
+      onAct: `${WITCHING_HOUR_CODES.aCircleUnbroken}#1`,
+      mementos: flute,
     },
   ])('casts the spell without a resolution on $act', ({ onAct, mementos }) => {
     const changes = campaign.proposeResolution(ctx, ended(onAct), witchingHourResolutions, {

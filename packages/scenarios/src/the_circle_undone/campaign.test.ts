@@ -37,4 +37,18 @@ describe('The Circle Undone: the tarot reading before The Witching Hour', () => 
     );
     expect(written(answer).filter((command) => command.type === 'AddChaosToken')).toHaveLength(2);
   });
+
+  it('lets the team pick who earns The Tower · XVI and Ace of Rods when accepting, the lead for both', () => {
+    const proposal = reading && campaign.proposeInterlude(afterPrologue, reading, [0]);
+    const earned =
+      proposal?.kind === 'changes'
+        ? proposal.changes.flatMap((change) =>
+            change.kind === 'choice' && change.options[0]?.type === 'EarnCard'
+              ? [change.options[0].card]
+              : [],
+          )
+        : [];
+
+    expect(earned).toEqual(['05042', '05040']);
+  });
 });

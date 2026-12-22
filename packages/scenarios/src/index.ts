@@ -130,6 +130,7 @@ export { theCircleUndone } from './the_circle_undone/campaign';
 export { CIRCLE_STORY } from './the_circle_undone/story';
 export {
   ARKHAM_WOODS,
+  LOST_IN_THE_WOODS_DECISION,
   WITCH_HAUNTED_WOODS,
   WITCHING_HOUR_CODES,
   WITCHING_HOUR_RESOLUTIONS,

@@ -37,7 +37,7 @@ export const theCircleUndoneTexts = {
         accept: '„Was kann ich tun, um diesem Schicksal zu entgehen?“ (Schicksal annehmen)',
         reject: '„Das ist Unsinn.“ (Schicksal ablehnen)',
         addTarot:
-          'Bevor er seine Starthand für The Witching Hour zieht, fügt der Ermittlungsleiter Der Turm · XVI und As der Stäbe seinem Deck hinzu, falls er sie hat. Sie zählen nicht zur Deckgröße.',
+          'Beide Karten bekommt der Ermittlungsleiter: Wähle ihn für beide. Bevor er seine Starthand für The Witching Hour zieht, fügt er Der Turm · XVI und As der Stäbe seinem Deck hinzu, falls er sie hat. Sie zählen nicht zur Deckgröße.',
       },
       acceptedYourFate: { yes: 'Ihr habt euer Schicksal angenommen.' },
       rejectedYourFate: { yes: 'Ihr habt euer Schicksal abgelehnt.' },

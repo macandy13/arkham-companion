@@ -46,6 +46,11 @@
     Test: [`packages/engine/src/setup.test.ts › compileSetup dealInFront › puts the dealt woods on the map with no cell of its layout, and leaves the other 2 out`](../../packages/engine/src/setup.test.ts#L1485)
     Test: [`packages/engine/src/setup.test.ts › compileSetup dealInFront › starts each investigator at one of the woods in front of them, revealed with its clue (seed %i)`](../../packages/engine/src/setup.test.ts#L1494)
     Test: [`packages/engine/src/engine.test.ts › StartScenario › a location dealt in front of an investigator by setup › starts in front of Alice`](../../packages/engine/src/engine.test.ts#L119)
+    Test: [`packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts › The Witching Hour setup › deals 3 Witch-Haunted Woods in front of tank, the lead, and 2 in front of seeker`](../../packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts#L54)
+    Test: [`packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts › The Witching Hour setup › starts each investigator at one of the Woods in front of them`](../../packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts#L66)
+  - Cards a scenario's acts bring in later (the other side of an act, whole encounter sets) are set aside at setup and stay out of the encounter deck (The Witching Hour's Arkham Woods, Agents sets and Witches' Circle).
+    Test: [`packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts › The Witching Hour setup › sets aside the six Arkham Woods, Anette Mason, the Witches’ Circle and both Agents sets`](../../packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts#L75)
+    Test: [`packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts › The Witching Hour setup › builds the encounter deck of the coven, witchcraft, city of sins, Ancient Evils and Striking Fear`](../../packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts#L96)
 - Agenda and act decks in order with 1a on top;
   Test: [`packages/engine/src/setup.test.ts › compileSetup › puts agendas and acts into their decks in order, side a up`](../../packages/engine/src/setup.test.ts#L82)
 - Scenario reference card.

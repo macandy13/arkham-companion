@@ -38,8 +38,8 @@ const upgradeDecks: ResolutionStep = { kind: 'byHand', textKey: `${byHandKeyPref
 /**
  * The Witching Hour's resolutions in the campaign guide's order of steps. R1 (Anette Mason
  * defeated) and R2 (the Witches' Circle cleared) break the witches' spell; without a resolution
- * the guide asks which act was in play: R4 on act 4, R3 before it, which finds the flute only on
- * act 3.
+ * the guide asks which act was in play: R4 on act 4, R3 before it. Both find the flute when the
+ * game ended on act 3 or 4, so the two read as one `none` with a single act check.
  */
 export const witchingHourResolutions: ScenarioResolutions = {
   byId: {

@@ -36,7 +36,7 @@ export const theCircleUndoneTexts = {
         accept: '“What can I do to avoid this fate?” (accept your fate)',
         reject: '“This is nonsense.” (reject your fate)',
         addTarot:
-          'Before drawing their opening hand for The Witching Hour, the lead investigator adds The Tower · XVI and Ace of Rods to their deck, if they have them. They do not count toward deck size.',
+          'Both cards go to the lead investigator: pick them for both. Before drawing their opening hand for The Witching Hour, they add The Tower · XVI and Ace of Rods to their deck, if they have them. They do not count toward deck size.',
       },
       acceptedYourFate: { yes: 'You have accepted your fate.' },
       rejectedYourFate: { yes: 'You have rejected your fate.' },

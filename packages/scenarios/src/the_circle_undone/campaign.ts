@@ -36,7 +36,8 @@ const chooseYourFate: InterludeDefinition = {
             },
             { kind: 'addChaosToken', token: 'tablet' },
             { kind: 'addChaosToken', token: 'tablet' },
-            // The lead investigator earns both; the team picks who leads.
+            // The lead investigator earns both. An interlude can only name the team ('each'), so
+            // the players pick the lead for each card, and the by-hand line says both go to them.
             { kind: 'earnCard', to: 'each', choose: true, card: cardCode('05042') },
             { kind: 'earnCard', to: 'each', choose: true, card: cardCode('05040') },
             { kind: 'byHand', textKey: `${fateKeyPrefix}.addTarot` },

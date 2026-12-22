@@ -1,6 +1,7 @@
 import {
   cardCode,
   cardDbFrom,
+  decisionId,
   encounterSetCode,
   fixed,
   perInvestigator,
@@ -88,6 +89,9 @@ export const WITCHING_HOUR_RESOLUTIONS = {
   circleBroken: resolutionId('R2'),
 } as const;
 
+/** Id of Lost in the Woods' question as the round ends: spend the clues as a group to advance? */
+export const LOST_IN_THE_WOODS_DECISION = decisionId('theWitchingHour.lostInTheWoods');
+
 const sets = WITCHING_HOUR_SETS;
 const codes = WITCHING_HOUR_CODES;
 const build = setBuilders(sets.theWitchingHour);
@@ -117,7 +121,8 @@ const witchHauntedWoods = (code: string, shroud: number, cluesPerInvestigator: n
 
 /**
  * The Witching Hour's cards as printed, entered by hand from ArkhamDB. Only what a round needs is
- * rules: printed values, keywords, the agendas' doom, act 1's and 3's clues, and the acts' "in
+ * rules: printed values, keywords, the agendas' doom, act 1's clues spent as the round ends and act
+ * 3's at any time, and the acts' "in
  * front of you" connections and act 1's and 2's "cannot enter" (`connectsInFront`,
  * `inFrontOfOthers`). Every treachery is marked `byHand`; the agendas' and acts' backs, the
  * Woods' abilities, Anette Mason's and the Witches' Circle's are played from the cards' details:
@@ -132,7 +137,12 @@ export const witchingHourCardDefs: readonly CardStats[] = [
       code: codes.lostInTheWoods,
       name: 'Lost in the Woods',
       stage: 1,
-      cluesPerInvestigator: 2,
+      // "At the end of the round, investigators may spend the requisite number of clues, as a group."
+      advance: {
+        kind: 'spendCluesAtRoundEnd',
+        decision: LOST_IN_THE_WOODS_DECISION,
+        clues: perInvestigator(2),
+      },
     }),
     ...connectsInFront,
     restrictions: cannotEnterOthers,
