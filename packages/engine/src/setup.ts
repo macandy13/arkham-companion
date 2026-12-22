@@ -675,7 +675,7 @@ export function storyReadsOfSetup(
   });
 }
 
-/** What decides which conditional and random steps apply. */
+/** What decides which conditional, chosen and random steps apply. */
 interface StepPicks {
   readonly facts: LogFacts;
   /** The players' pick per setup question (`SetupOptions.choices`). */
@@ -699,7 +699,7 @@ function seededPicker(seed: number): (bound: number) => number {
 }
 
 /**
- * The steps that apply, in order, with each `WhenStep` and
+ * The steps that apply, in order, with each `WhenStep`, `ChooseStep` and
  * `OneAtRandomStep` replaced by the steps it picks.
  */
 function placingSteps(steps: readonly SetupStep[], picks: StepPicks): readonly PlacingStep[] {
@@ -751,8 +751,26 @@ export function setupChoicesOf(setup: readonly SetupStep[]): readonly ChooseStep
         return [...setupChoicesOf(step.then), ...setupChoicesOf(step.otherwise ?? [])];
       case 'oneAtRandom':
         return step.options.flatMap(setupChoicesOf);
-      default:
+      case 'addMap':
+      case 'setAside':
+      case 'buildEncounterDeck':
+      case 'shuffleIntoEncounterDeck':
+      case 'scenarioDeck':
+      case 'shuffle':
+      case 'replaceDeckCard':
+      case 'attach':
+      case 'dealBeneath':
+      case 'dealInFront':
+      case 'placeTokens':
+      case 'spawn':
+      case 'moveInvestigators':
+      case 'spawnAtRandom':
+      case 'investigatorsStartWith':
+      case 'addChaosTokens':
+      case 'byHand':
         return [];
+      default:
+        return assertNever(step);
     }
   });
 }
