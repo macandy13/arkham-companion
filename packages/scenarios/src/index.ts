@@ -145,6 +145,7 @@ export {
 } from './children_of_blood/cards';
 export { childrenOfBlood } from './children_of_blood/campaign';
 export { BLOOD_STORY } from './children_of_blood/story';
+export {
   EXPLORING_THE_RAINFOREST_DECISION,
   UNTAMED_WILDS_CODES,
   UNTAMED_WILDS_RESOLUTIONS,
