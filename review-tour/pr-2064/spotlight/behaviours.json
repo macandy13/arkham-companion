@@ -1,0 +1,63 @@
+{
+  "head": "34a706d25e0e1cc06a050bd2ec153b79aad742cb",
+  "behaviours": [
+    {
+      "texts": [
+        "On top of the {{deck}}",
+        "At the bottom of the {{deck}}",
+        "Shuffle into the {{deck}}"
+      ],
+      "test": "game_screen.spec.ts › Frozen in Fear moved next to the agenda deck, fanned beside the agenda as Tough Crowd lies",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-64dc53df5cf9d51b17e4-0-6.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-64dc53df5cf9d51b17e4-0-6.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-f9490b04bbeb94ba32be-0-6.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-f9490b04bbeb94ba32be-0-6.png"
+      }
+    },
+    {
+      "texts": [
+        "{{count}} cards left in the {{deck}}"
+      ],
+      "test": "campaign_past_midnight.spec.ts › the by-hand discard of a game set up past midnight",
+      "tablet": {
+        "before": "before-spotlight-fef3319976302c7d19a2-7b4af26a5a4fb10ce179-0-end.png",
+        "after": "after-spotlight-fef3319976302c7d19a2-7b4af26a5a4fb10ce179-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-fef3319976302c7d19a2-54c9c8dd9ee672863f22-0-end.png",
+        "after": "after-spotlight-phone-fef3319976302c7d19a2-54c9c8dd9ee672863f22-0-end.png"
+      }
+    },
+    {
+      "texts": [
+        "Searching the {{deck}} ({{count}})"
+      ],
+      "test": "game_screen.spec.ts › The encounter deck searched, its cards laid out with a draw for Roland Banks",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-7450380c7dd20fe87a45-0-end.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-7450380c7dd20fe87a45-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-fe837c757bd7d1452457-0-end.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-fe837c757bd7d1452457-0-end.png"
+      }
+    },
+    {
+      "texts": [
+        "The {{deck}} is shuffled"
+      ],
+      "test": "game_screen.spec.ts › the game log after two rounds, scrolled to the newest step under its round and phase, what the app tells the players above",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-7a0bd80969091e5185cb-0-end.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-7a0bd80969091e5185cb-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-e617da06ff53f44351e2-0-end.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-e617da06ff53f44351e2-0-end.png"
+      }
+    }
+  ]
+}
