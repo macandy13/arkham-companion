@@ -26,15 +26,15 @@ export const PORTRAIT_SCAN = { width: 300, height: 419 } as const;
 export const LANDSCAPE_SCAN = { width: 419, height: 300 } as const;
 
 /**
- * Where a location card's art is, on either side: the whole width from just under the top edge
- * to a little below the shroud and clue circles (about 6 % to 56 % of the height), the same area
- * of the card the tile's art window covers (`ART_WINDOW`, a tile being half a scan), so the parts
- * of the printed template inside it (the pendant under the name, the location icon and the
- * circles) fall under the tile's own ornament. It sits there on every location of every cycle
- * (checked on real scans, M3.12c in the M3 task file). Rings some cards draw across their art
- * stay, as they are part of it.
+ * Where a location card's art is, on either side, as its landscape map tile shows it
+ * (`ART_WINDOW`, ML.1): the whole width of the band under the printed name plate, from below the
+ * plate (about 8 % of the height) to the set medallion over the shroud and clue circles (about
+ * 50 %), cut to the art window's proportions so the window shows all of it. The printed template's
+ * pendant under the name and the tops of its circles at the band's ends fall under the tile's own
+ * ornament. The art fills that band on every location of every cycle (checked on real scans,
+ * M3.12c in the M3 task file). Rings some cards draw across their art stay, as they are part of it.
  */
-export const LOCATION_ART: ScanArea = { x: 0, y: 0.057, width: 1, height: 0.506 };
+export const LOCATION_ART: ScanArea = { x: 0, y: 34 / 419, width: 1, height: 175 / 419 };
 
 /**
  * Where an enemy card's art is: the whole width from under its traits (about 31 % of the height)

@@ -8,7 +8,6 @@ import {
   type MapEnemyView,
   type MapView,
 } from '@arkham/engine';
-import { PORTRAIT_SCAN } from '../catalog/cardArt';
 import { TILE_PER_SCAN } from '../catalog/cardFace';
 import { LOCATION_FACE } from './cardOrnament';
 
@@ -25,30 +24,30 @@ export interface Box extends Point {
 }
 
 /**
- * The size of every card, in SVG user units: all Arkham cards are 63.5 × 88 mm, drawn at 5 : 7,
- * which is within 1 % of the real card and half the size of an ArkhamDB scan (about 300 × 419),
- * so card art can fill it. Portrait cards (locations) stand `short` wide; landscape cards (the
- * agenda and act) lie `long` wide.
+ * Size of a location tile and the gap between tiles, in SVG user units. A tile is landscape
+ * (ML.1): the location's art across its width under a slim frame, as the digital edition draws
+ * locations, rather than the portrait card, whose lower half is a page of text the map does not
+ * need. It is as tall as a card is wide (150, half an ArkhamDB scan's 300) and 8 : 5 wide, about
+ * the art band's proportions on the printed card (`LOCATION_ART`). The drawing shrinks to fit its
+ * box but never grows past one unit per CSS pixel, so these are also the largest tile size. A tile
+ * and a gap divide by `GRID_CELLS_PER_CARD`, so every cell starts on a whole unit.
  */
-const CARD = { short: 150, long: 210 } as const;
-
-/**
- * Size of a location tile, a portrait card, and the gap between tiles, in SVG user units. The
- * drawing shrinks to fit its box but never grows past one unit per CSS pixel, so these are also
- * the largest tile size. A tile and a gap divide by `GRID_CELLS_PER_CARD`, so every cell starts
- * on a whole unit.
- */
-export const TILE = { width: CARD.short, height: CARD.long, gap: 36 } as const;
+export const TILE = { width: 240, height: 150, gap: 36 } as const;
 
 /**
  * Where the pieces on a tile sit, in SVG user units from its top left corner (the printed card's
- * own parts are on its face, `LOCATION_FACE`, in scan units, a tile being half a scan):
- * attached cards lie in slips stacked up from the foot (`slipsBox`), and pawns and
- * enemies stand down the tile's left and right edges from under the frame's band along the top,
+ * own parts are on its face, `LOCATION_FACE`, in face units, a tile being half its face):
+ * attached cards lie in slips stacked up from over the foot (`slipsBox`), and pawns and
+ * enemies stand down the tile's left and right edges from under the name plate along the top,
  * `band` deep, to the frame's `inset` above the bottom edge (`piecesOnTile`). Pawns and enemies
  * share one radius.
  */
-export const CONTENT = { inset: 10, band: 19, pawnRadius: 14, pawnGap: 6 } as const;
+export const CONTENT = {
+  inset: 10,
+  band: LOCATION_FACE.plateBottom * TILE_PER_SCAN,
+  pawnRadius: 14,
+  pawnGap: 6,
+} as const;
 
 /**
  * The corners of the lead investigator's marker on a pawn centred on `pawn`: a pentagon, point up,
@@ -137,42 +136,35 @@ export function otherBadgeCentre(piece: Point, index: number): Point {
 }
 
 /**
- * The height of the line the shroud and clues sit on, where the art ends: 8/15 of the tile's
- * height, as on the printed card.
+ * The top of the art window: about half way under the name plate, which lies over the art's top
+ * edge, where the window takes the art band's proportions (`LOCATION_ART`, 12 : 7).
  */
-const TOKEN_LINE = (TILE.height * 8) / 15;
-
-/** The top of the art window: just under the top edge, about 6 % of the card, as on the printed card. */
-const ART_TOP = 12;
+const ART_TOP = 10;
 
 /**
- * Where the "frames" look shows a location's art on its tile: the printed card's art area, the
- * whole width from just under the top edge to a little below the shroud and clues. The name plate
- * and the type line (`LocationOrnament`) lie over its top and bottom edge, as they do on the card.
+ * Where a location's art shows on its tile: the whole width from half way under the name plate to
+ * the bottom edge, so the frame's plates and discs (`LocationOrnament`) lie over its edges, as the
+ * printed card lays its name plate over its art. Its proportions are those of the art band it
+ * shows (`LOCATION_ART`).
  */
 export const ART_WINDOW = {
   x: 0,
   y: ART_TOP,
   width: TILE.width,
-  height: TOKEN_LINE + CONTENT.pawnGap - ART_TOP,
+  height: TILE.height - ART_TOP,
 } as const;
 
 /**
- * Where a tile prints its card text (its actions): the printed text box on the page, a fifth of
- * the width in from either edge (30 of a scan's 300, as printed), from under the set medallion's
- * type plate (at about 55 % of the height) to a pawn's height above the bottom edge, which stays
- * free for the attached cards.
+ * Where a tile prints its card text (its actions): a box hanging under the name plate on the right,
+ * in from the pieces down the right edge, so the art stays clear on the left, where the pawns
+ * stand. The text lies on a slip of the page's paper at the box's top right (map.css), as tall as
+ * its lines.
  */
 export const TEXT_BOX = (() => {
-  const top = ART_WINDOW.y + ART_WINDOW.height + CONTENT.pawnGap;
-  const piecesTop = TILE.height - CONTENT.inset - 2 * CONTENT.pawnRadius;
-  const inset = TILE.width / 10;
-  return {
-    x: inset,
-    y: top,
-    width: TILE.width - 2 * inset,
-    height: piecesTop - CONTENT.pawnGap - top,
-  } as const;
+  const top = CONTENT.band + CONTENT.pawnGap;
+  const right = TILE.width - CONTENT.pawnRadius - CONTENT.pawnGap;
+  const width = TILE.width / 2;
+  return { x: right - width, y: top, width, height: TILE.height / 3 } as const;
 })();
 
 /**
@@ -184,41 +176,35 @@ export function shrinkToFit(width: number, room: number): number {
 }
 
 /**
- * Where the `index`th of `count` tokens on a location lies, in card-scan units: a row centred on
- * the foot (`LOCATION_FACE.tokens`), its doom first, so the row stays centred as tokens come and
- * go.
+ * Where the `index`th token on a location lies, in face units: at the foot, on either side of the
+ * medallion in turn (`LOCATION_FACE.tokens`), its doom first on the left, so no token moves when
+ * another comes or goes.
  */
-export function footTokenCentre(index: number, count: number): Point {
-  return {
-    x: PORTRAIT_SCAN.width / 2 + (index - (count - 1) / 2) * LOCATION_FACE.tokens.step,
-    y: LOCATION_FACE.tokens.y,
-  };
+export function footTokenCentre(index: number): Point {
+  const { first, step, y } = LOCATION_FACE.tokens;
+  const side = index % 2 === 0 ? -1 : 1;
+  const reach = first + Math.floor(index / 2) * step;
+  return { x: LOCATION_FACE.size.width / 2 + side * reach, y };
 }
 
 /**
- * The slips that name the cards attached to a location: each `height` high, a little in from the
- * tile's sides and bottom edge (`inset`), over the plain foot. Tokens on the foot keep their row,
- * and the slips then stack up from above it (`aboveTokens`, the row's top less half the inset, so
- * the slip sits close over the discs).
+ * The slips that name the cards attached to a location: each `height` high, in from the pieces
+ * down the tile's sides (`inset`), stacked up from just over the foot's discs and tokens
+ * (`bottom`), so the slips never cover them.
  */
-const SLIP_INSET = 4;
 const SLIP = {
   height: 14,
-  inset: SLIP_INSET,
-  aboveTokens:
-    (LOCATION_FACE.tokens.y - LOCATION_FACE.disc.radius) * TILE_PER_SCAN - SLIP_INSET / 2,
+  inset: CONTENT.pawnRadius + CONTENT.pawnGap,
+  bottom:
+    (LOCATION_FACE.shroud.y - LOCATION_FACE.disc.setting) * TILE_PER_SCAN - CONTENT.pawnGap / 2,
 } as const;
 
-/**
- * Where the slips of `count` attached cards lie on a tile: stacked up from its foot, or from above
- * the tokens lying there (`overTokens`).
- */
-export function slipsBox(count: number, overTokens = false): Box {
+/** Where the slips of `count` attached cards lie on a tile: stacked up from over its foot. */
+export function slipsBox(count: number): Box {
   const height = count * SLIP.height;
-  const bottom = overTokens ? SLIP.aboveTokens : TILE.height - SLIP.inset;
   return {
     x: SLIP.inset,
-    y: bottom - height,
+    y: SLIP.bottom - height,
     width: TILE.width - 2 * SLIP.inset,
     height,
   };
@@ -436,8 +422,8 @@ interface Circle extends Point {
 }
 
 /**
- * The printed discs a piece must never cover, in tile units: the shroud on the left end of the
- * page's edge and the clues on the right end. The tokens lie on the foot, between the columns.
+ * The printed discs a piece must never cover, in tile units: the shroud in the lower left corner
+ * and the clues in the lower right one. The tokens lie on the foot, between the columns.
  */
 const KEEP_CLEAR: readonly Circle[] = [
   { ...LOCATION_FACE.shroud, radius: LOCATION_FACE.disc.setting },
@@ -453,14 +439,15 @@ const PIECE_STEP = 2 * CONTENT.pawnRadius + CONTENT.pawnGap;
 
 /**
  * Where the pieces stand down one side of a tile, in the order they fill: centred on the edge at
- * `edgeX` first, from under the name band down to the frame's inset above the bottom edge, each a
- * `PIECE_STEP` below the one before, except that a piece that would come too close to a printed
- * disc (`KEEP_CLEAR`) moves down until it clears it. When the edge is full, the next column a step
- * further in (`inward`: +1 from the left edge, −1 from the right) fills the same way, so pieces
- * fill the art first and continue under the discs. Positions are rounded up to whole units.
+ * `edgeX` first, from just under the name plate down to the frame's inset above the bottom edge,
+ * each a `PIECE_STEP` below the one before, except that a piece that would come too close to a
+ * printed disc (`KEEP_CLEAR`) moves down until it clears it. The first touches the plate, so
+ * three fit down an edge above its corner disc. When the edge is full, the next column a step
+ * further in (`inward`: +1 from the left edge, −1 from the right) fills the same way, over the
+ * art. Positions are rounded up to whole units.
  */
 function* sideSlots(edgeX: number, inward: 1 | -1): Generator<Point, never> {
-  const top = CONTENT.band + CONTENT.pawnGap + CONTENT.pawnRadius;
+  const top = CONTENT.band + CONTENT.pawnRadius;
   const bottom = TILE.height - CONTENT.inset - CONTENT.pawnRadius;
   for (let x = edgeX; x >= 0 && x <= TILE.width; x += inward * PIECE_STEP) {
     for (let y = clearBelow(x, top); y <= bottom; y = clearBelow(x, y + PIECE_STEP)) {

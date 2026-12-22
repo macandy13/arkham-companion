@@ -297,10 +297,10 @@ describe('MapBoard', () => {
         </PlayingOn>,
       );
 
-      // The art window is the tile's nested svg: the scan's art area, its whole width from 5.7 % to
-      // 56.3 % of its height.
+      // The art window is the tile's nested svg: the band of the scan under its name plate, its
+      // whole width from 34 to 209 of its 419 height.
       const artWindow = tile('cellar').querySelector('svg');
-      expect(artWindow?.getAttribute('viewBox')).toBe('0 24 300 212');
+      expect(artWindow?.getAttribute('viewBox')).toBe('0 34 300 175');
       expect(artWindow?.querySelector('image')?.getAttribute('href')).toBe(
         'https://arkhamdb.com/bundles/cards/cellar_back.png',
       );
@@ -697,15 +697,15 @@ describe('MapBoard', () => {
     expect(within(tile('study')).getByRole('img', { name: 'alder, their turn' })).toBeTruthy();
   });
 
-  // The Study's tile spans 0–150 across and 0–210 down. Investigators stand down its left edge,
-  // the first centred on (0, 39), an enemy engaged with them beside it on (34, 39); the first enemy
-  // engaged with no one stands on its right edge, on (150, 39). The Study's clue count sits on its
-  // clue value, centred on (127, 122). The Hallway's tile starts at x 186.
+  // The Study's tile spans 0–240 across and 0–150 down. Investigators stand down its left edge,
+  // the first centred on (0, 36), an enemy engaged with them beside it on (34, 36); the first enemy
+  // engaged with no one stands on its right edge, on (240, 36). The Study's clue count sits on its
+  // clue value, centred on (215, 125). The Hallway's tile starts at x 276.
   describe('dragging pieces', () => {
-    const firstPawn = { x: 0, y: 39 };
-    const clueCount = { x: 127, y: 122 };
-    const enemyAlone = { x: 150, y: 39 };
-    const enemyEngagedWithAlder = { x: 34, y: 39 };
+    const firstPawn = { x: 0, y: 36 };
+    const clueCount = { x: 215, y: 125 };
+    const enemyAlone = { x: 240, y: 36 };
+    const enemyEngagedWithAlder = { x: 34, y: 36 };
     const bea = investigatorId('bea');
     const rats = instanceId('rats');
 
@@ -731,14 +731,14 @@ describe('MapBoard', () => {
         </PlayingOn>,
       );
 
-      await drag('study', 'alder, lead investigator, their turn', firstPawn, 255, 105);
+      await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
 
       expect(table.board.investigator(alder).at).toBe('hallway');
     });
 
     it.each([
-      { where: 'on their own location', x: 75, y: 105 },
-      { where: 'between two tiles', x: 165, y: 105 },
+      { where: 'on their own location', x: 120, y: 75 },
+      { where: 'between two tiles', x: 258, y: 75 },
     ])('leaves the investigator in place when dropped $where', async ({ x, y }) => {
       const table = PlayTable.start(
         house.withInvestigator(alder, { locationId: study }).withTurnOf(alder),
@@ -764,7 +764,7 @@ describe('MapBoard', () => {
         </PlayingOn>,
       );
 
-      await drag('study', 'alder, lead investigator, their turn', firstPawn, 255, 105);
+      await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
 
       expect(table.board.investigator(alder).at).toBe('study');
     });
@@ -782,7 +782,7 @@ describe('MapBoard', () => {
         </PlayingOn>,
       );
 
-      await drag('study', 'bea, lead investigator', firstPawn, 255, 105);
+      await drag('study', 'bea, lead investigator', firstPawn, 300, 75);
 
       expect(table.board.investigator(bea).at).toBe('study');
     });
@@ -840,8 +840,8 @@ describe('MapBoard', () => {
       });
 
       it.each([
-        { where: 'on another location', x: 255, y: 105 },
-        { where: 'on the study, off any pawn', x: 75, y: 105 },
+        { where: 'on another location', x: 300, y: 75 },
+        { where: 'on the study, off any pawn', x: 120, y: 75 },
       ])('leaves the clue on the study when dropped $where', async ({ x, y }) => {
         const table = PlayTable.start(
           house.withInvestigator(alder, { locationId: study }).withTurnOf(alder),
@@ -929,11 +929,11 @@ describe('MapBoard', () => {
       });
     });
 
-    // The Study's doom sits under its clue count, centred on (136, 141). jsdom lays nothing out,
+    // The Study's doom sits left of the medallion on its foot, centred on (72, 137). jsdom lays nothing out,
     // so the hit test for the agenda or the token pool under the pointer finds what a test puts
     // under it.
     describe('doom and the token pool', () => {
-      const doomToken = { x: 136, y: 141 };
+      const doomToken = { x: 72, y: 137 };
       let underPointer: Element | null = null;
       beforeEach(() => {
         underPointer = null;
@@ -951,7 +951,7 @@ describe('MapBoard', () => {
           </PlayingOn>,
         );
 
-        await drag('study', 'Doom 1', doomToken, 255, 105);
+        await drag('study', 'Doom 1', doomToken, 300, 75);
 
         expect(table.board.location(study).doom).toBeUndefined();
         expect(table.board.location(hallway).doom).toBe(1);
@@ -985,7 +985,7 @@ describe('MapBoard', () => {
 
       it.each([
         { token: 'doom', name: 'Doom 1', from: doomToken, clues: 2, doom: 0 },
-        { token: 'clue', name: 'Clues 2', from: { x: 127, y: 122 }, clues: 1, doom: 1 },
+        { token: 'clue', name: 'Clues 2', from: { x: 215, y: 125 }, clues: 1, doom: 1 },
       ])(
         'gives a $token dropped on the token pool in the header back to it: the study keeps $clues clues and $doom doom',
         async ({ name, from, clues, doom }) => {
@@ -1017,7 +1017,7 @@ describe('MapBoard', () => {
           </PlayingOn>,
         );
 
-        await drag('study', 'Doom 1', doomToken, 75, 105);
+        await drag('study', 'Doom 1', doomToken, 120, 75);
 
         expect(table.board.location(study).doom).toBe(1);
       });
@@ -1104,7 +1104,7 @@ describe('MapBoard', () => {
             </PlayingOn>,
           );
 
-          await dragGhoulDoom(255, 105);
+          await dragGhoulDoom(300, 75);
 
           expect(table.board.enemy(ghoul).doom).toBeUndefined();
           expect(table.board.location(hallway).doom).toBe(1);
@@ -1161,7 +1161,7 @@ describe('MapBoard', () => {
             </PlayingOn>,
           );
 
-          await drag('study', '1 resource', resourceToken, 255, 105);
+          await drag('study', '1 resource', resourceToken, 300, 75);
 
           expect(table.board.tokensOn(study).resource).toBeUndefined();
           expect(table.board.tokensOn(hallway).resource).toBe(1);
@@ -1254,7 +1254,7 @@ describe('MapBoard', () => {
         </PlayingOn>,
       );
 
-      await drag('study', 'rats', enemyAlone, 255, 105);
+      await drag('study', 'rats', enemyAlone, 300, 75);
 
       expect(table.board.enemy(rats)).toEqual({ name: 'rats', at: 'hallway', health: 1 });
     });
@@ -1271,7 +1271,7 @@ describe('MapBoard', () => {
         </PlayingOn>,
       );
 
-      await drag('study', 'rats, engaged with alder', enemyEngagedWithAlder, 255, 105);
+      await drag('study', 'rats, engaged with alder', enemyEngagedWithAlder, 300, 75);
 
       expect(table.board.enemy(rats)).toEqual({ name: 'rats', at: 'hallway', health: 1 });
     });
@@ -1304,8 +1304,8 @@ describe('MapBoard', () => {
     });
 
     it.each([
-      { where: 'on its own location', x: 75, y: 105 },
-      { where: 'between two tiles', x: 165, y: 105 },
+      { where: 'on its own location', x: 120, y: 75 },
+      { where: 'between two tiles', x: 258, y: 75 },
     ])('leaves an enemy in place when dropped $where', async ({ x, y }) => {
       const table = PlayTable.start(
         house.withCard(rats, blankEnemy('rats', { health: fixed(1) }), atLocation(study)),
@@ -1331,7 +1331,7 @@ describe('MapBoard', () => {
         </PlayingOn>,
       );
 
-      await drag('study', 'rats', enemyAlone, 255, 105);
+      await drag('study', 'rats', enemyAlone, 300, 75);
 
       expect(table.board.enemy(rats)).toEqual({ name: 'rats', at: 'study', health: 1 });
     });
