@@ -20,7 +20,6 @@ import {
   type SupplyShop,
   type InterludeDefinition,
   type InterludeStep,
-  type InvestigatorCode,
   type Difficulty,
 } from '../index';
 
