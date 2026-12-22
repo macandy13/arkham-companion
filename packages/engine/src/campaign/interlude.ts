@@ -42,7 +42,7 @@ export type InterludeStep = CampaignStep<'log'>;
 
 /**
  * The interlude due before the campaign's next scenario: the one `definition` places after the
- * last played scenario, unless the log already lists it as played or the campaign is over.
+ * last played scenario, or a prologue (no `afterScenario`) before the first one, unless the log already lists it as played or the campaign is over.
  */
 export function findDueInterlude(
   definition: CampaignDefinition,

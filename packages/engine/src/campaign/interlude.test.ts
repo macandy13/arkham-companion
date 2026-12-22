@@ -126,6 +126,51 @@ describe('proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, 
     });
   });
 
+  it('lets roland and daisy pick who of them feeds the two, from roland’s 2 and daisy’s 1', () => {
+    const proposal = campaign.proposeInterlude(
+      makeCampaignLog({
+        investigators: [
+          { ...rolandMember, supplies: { [provisions]: 2 } },
+          { ...daisyMember, supplies: { [provisions]: 1 } },
+        ],
+        playedScenarios: [{ scenarioId: firstScenario, outcome: { kind: 'noResolution' } }],
+        position: 1,
+      }),
+      interludeOf({
+        kind: 'useSupplies',
+        to: 'each',
+        supply: provisions,
+        count: 'perInvestigator',
+        short: [{ kind: 'byHand', textKey: 'lowOnRations' }],
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'choice',
+          options: [
+            {
+              type: 'UseGroupSupplies',
+              supply: provisions,
+              uses: [
+                { code: rolandMember.code, count: 1 },
+                { code: daisyMember.code, count: 1 },
+              ],
+            },
+            {
+              type: 'UseGroupSupplies',
+              supply: provisions,
+              uses: [{ code: rolandMember.code, count: 2 }],
+            },
+          ],
+        },
+      ],
+    });
+  });
+
   it('reads Low on Rations twice when roland’s 1 provisions is all three of them have', () => {
     const proposal = campaign.proposeInterlude(
       makeCampaignLog({

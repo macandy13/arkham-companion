@@ -36,6 +36,7 @@ export type CampaignCommand =
   | EarnCard
   | GainSupplies
   | UseSupplies
+  | UseGroupSupplies
   | ReplaceInvestigator
   | LeaveCampaign
   | JoinCampaign
@@ -149,8 +150,8 @@ export interface EarnCard {
 }
 
 /**
- * A living team member takes `count` more of `supply` on the expedition, bought in a supply shop
- * (`supplyShop`). Produces `SuppliesChanged`.
+ * A living team member takes `count` more of `supply` on the expedition, bought in the prologue's
+ * supply shop. Produces `SuppliesChanged`.
  */
 export interface GainSupplies {
   readonly type: 'GainSupplies';
@@ -168,6 +169,18 @@ export interface UseSupplies {
   readonly code: InvestigatorCode;
   readonly supply: SupplyId;
   readonly count: number;
+}
+
+/**
+ * The group crosses off its share of a supply, split as the players chose: each of `uses` names a
+ * living team member and how many of `supply` they cross off ("the investigators, as a group,
+ * must cross off one provisions per investigator"). One command, so a proposal can offer each
+ * split as one option. Never more than one carries. Produces one `SuppliesChanged` per use.
+ */
+export interface UseGroupSupplies {
+  readonly type: 'UseGroupSupplies';
+  readonly supply: SupplyId;
+  readonly uses: readonly { readonly code: InvestigatorCode; readonly count: number }[];
 }
 
 /**

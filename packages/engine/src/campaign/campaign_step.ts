@@ -80,9 +80,11 @@ export type CampaignStep<S extends StepSource> =
       readonly choose?: true;
     }
   /**
-   * Supplies crossed off (`UseSupplies`) by the investigators `to` names who carry `supply`:
+   * Supplies crossed off (`UseSupplies`, a group's split `UseGroupSupplies`) by the investigators
+   * `to` names who carry `supply`:
    * - `one`: 1 each, or with `choose` 1 by the one the players pick ("any one investigator must
-   *   cross off one gasoline");
+   *   cross off one gasoline"); with nobody to do it nothing is proposed, so "if no gasoline was
+   *   crossed off" is a `when` on the `supply` condition around it;
    * - `all`: everything each carries ("cross off all provisions and medicine");
    * - `perInvestigator`: the group crosses off one per investigator `to` names, from whoever
    *   carries them ("the investigators, as a group, must cross off one provisions per
@@ -251,9 +253,9 @@ export function proposeSteps<S extends StepSource>(
 
 /**
  * What a `useSupplies` step crosses off, and how many of a group's share (`perInvestigator`)
- * nobody could. A group share is taken one from each investigator who carries any first, so
- * everyone eats their own provisions, then from those carrying more, in seat order; the players
- * edit the proposal for another split.
+ * nobody could. Who crosses off a group's share is the players' choice ("the investigators, as a
+ * group, must cross off"), so when more than one split is possible each is an option
+ * (`UseGroupSupplies`, the most even first); a forced split is proposed as it is.
  */
 function supplyUses<S extends StepSource>(
   reader: StepReader<S>,
@@ -280,22 +282,43 @@ function supplyUses<S extends StepSource>(
         short: 0,
       };
     case 'perInvestigator': {
-      let needed = targets.length;
-      const taken = new Map(carriers.map((code) => [code, 1]));
-      needed -= Math.min(needed, carriers.length);
-      for (const code of carriers) {
-        const extra = Math.min(needed, (carried.get(code) ?? 0) - 1);
-        taken.set(code, 1 + extra);
-        needed -= extra;
-      }
-      return {
-        uses: carriers.map((code) => command(use(code, taken.get(code) ?? 1))),
-        short: needed,
-      };
+      const held = carriers.map((code) => ({ code, count: carried.get(code) ?? 0 }));
+      const total = held.reduce((sum, { count }) => sum + count, 0);
+      const crossed = Math.min(targets.length, total);
+      const short = targets.length - crossed;
+      const splits = supplySplits(held, crossed);
+      const [only, ...others] = splits;
+      if (only === undefined || others.length === 0)
+        return { uses: (only ?? []).map(({ code, count }) => command(use(code, count))), short };
+      const options = splits.map((uses): CampaignCommand => ({
+        type: 'UseGroupSupplies',
+        supply: step.supply,
+        uses,
+      }));
+      return { uses: [{ kind: 'choice', options }], short };
     }
     default:
       return assertNever(step.count);
   }
+}
+
+/** A share of a supply one investigator crosses off. */
+type SupplyShare = { readonly code: InvestigatorCode; readonly count: number };
+
+/**
+ * Every way to cross off `amount` of a supply among the investigators `held` lists, each at most
+ * what they carry, leaving out those who cross off none; the most even splits first (the smallest
+ * largest share), so the first option feeds everyone from their own supplies.
+ */
+function supplySplits(held: readonly SupplyShare[], amount: number): SupplyShare[][] {
+  const [first, ...rest] = held;
+  if (first === undefined) return amount === 0 ? [[]] : [];
+  const splits: SupplyShare[][] = [];
+  for (let count = Math.min(first.count, amount); count >= 0; count--)
+    for (const split of supplySplits(rest, amount - count))
+      splits.push(count > 0 ? [{ code: first.code, count }, ...split] : split);
+  const largest = (split: readonly SupplyShare[]) => Math.max(0, ...split.map((s) => s.count));
+  return splits.sort((a, b) => largest(a) - largest(b));
 }
 
 function proposeStep<S extends StepSource>(

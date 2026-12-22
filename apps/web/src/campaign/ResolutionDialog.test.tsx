@@ -194,6 +194,36 @@ describe('ResolutionDialog', () => {
     });
   });
 
+  it('offers the group’s provisions splits, written the way the players picked', () => {
+    const provisions = supplyId('provisions');
+    const eachOne: CampaignCommand = {
+      type: 'UseGroupSupplies',
+      supply: provisions,
+      uses: [
+        { code: roland, count: 1 },
+        { code: daisy, count: 1 },
+      ],
+    };
+    const rolandBoth: CampaignCommand = {
+      type: 'UseGroupSupplies',
+      supply: provisions,
+      uses: [{ code: roland, count: 2 }],
+    };
+    const { onWrite } = renderChanges(gatheringEndedWith('R1'), [
+      { kind: 'choice', options: [eachOne, rolandBoth] },
+    ]);
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Roland Banks uses 2 Provisions' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Write into the log' }));
+
+    expect(
+      screen.getByRole('radio', {
+        name: 'Roland Banks uses Provisions, Daisy Walker uses Provisions',
+      }),
+    ).toBeTruthy();
+    expect(onWrite).toHaveBeenCalledWith(r1, [rolandBoth]);
+  });
+
   it('lists the Doubt the players raised during the game under the campaign notes', () => {
     renderChanges(gatheringEndedWith('R1'), [
       {

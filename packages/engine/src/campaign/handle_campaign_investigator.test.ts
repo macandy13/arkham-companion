@@ -222,6 +222,27 @@ describe('GainSupplies and UseSupplies', () => {
     expect(findInvestigator(log, roland.code)?.supplies).toEqual({ provisions: 1 });
   });
 
+  it('crosses off the group’s split: 1 of roland’s provisions and 1 of daisy’s', () => {
+    const bothCarry = executeCommand(campaignContext, rolandWithProvisions(), {
+      type: 'GainSupplies',
+      code: daisy.code,
+      supply: provisions,
+      count: 1,
+    }).log;
+
+    const log = executeCommand(campaignContext, bothCarry, {
+      type: 'UseGroupSupplies',
+      supply: provisions,
+      uses: [
+        { code: roland.code, count: 1 },
+        { code: daisy.code, count: 1 },
+      ],
+    }).log;
+
+    expect(findInvestigator(log, roland.code)?.supplies).toEqual({ provisions: 1 });
+    expect(findInvestigator(log, daisy.code)?.supplies).toEqual({ provisions: 0 });
+  });
+
   it.each([
     { who: 'roland, carrying 2', code: roland.code, carried: 2, requested: 3 },
     { who: 'daisy, carrying none', code: daisy.code, carried: 0, requested: 1 },

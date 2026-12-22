@@ -76,6 +76,10 @@ export function handleCommand(
       return handleGainSupplies(log, command);
     case 'UseSupplies':
       return handleUseSupplies(log, command);
+    case 'UseGroupSupplies':
+      return command.uses.flatMap(({ code, count }) =>
+        handleUseSupplies(log, { type: 'UseSupplies', code, supply: command.supply, count }),
+      );
     case 'ReplaceInvestigator':
       return handleReplaceInvestigator(ctx, log, command);
     case 'LeaveCampaign':
