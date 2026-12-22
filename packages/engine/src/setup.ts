@@ -3,6 +3,7 @@ import {
   findCurrentScenarioId,
   findInvestigator,
   logConditionAnswer,
+  type LogFacts,
   type CampaignLog,
   type LogCondition,
   type StoryCondition,
@@ -205,6 +206,25 @@ export interface MoveInvestigatorsStep {
 }
 
 /**
+ * Deals `count` of the locations `codes`, picked at random, onto map `mapId` in front of the
+ * investigators (`CardInstance.inFrontOf`), one each in player order and round again until all
+ * are dealt; the others are removed from the game, as setup makes no card of them. Each investigator then begins at one of the locations in
+ * front of them, picked at random and revealed. The Witching Hour: "In player order, each
+ * investigator puts 1 random Witch-Haunted Woods location into play in front of them, until there
+ * are exactly 5 … Each investigator begins play at one of the locations in front of them, chosen
+ * at random." The locations get no cell of the map's book layout: their place is their
+ * investigator's lane (MC8.21b). An earlier `addMap` step adds the map. There are at least `count`
+ * codes, and `count` is at least the number of investigators (The Witching Hour deals 5 for at
+ * most 4), so each one has a location to begin at.
+ */
+export interface DealInFrontStep {
+  kind: 'dealInFront';
+  mapId: MapId;
+  codes: readonly CardCode[];
+  count: number;
+}
+
+/**
  * Steps that apply only when the campaign log or the team's size answers `condition` with yes,
  * `otherwise` steps when it answers no ("If the Ghoul Priest is still alive, shuffle him into the
  * encounter deck", "if there are 3 or more investigators"). A standalone game has no log and
@@ -216,6 +236,25 @@ export interface WhenStep {
   condition: LogCondition;
   then: readonly SetupStep[];
   otherwise?: readonly SetupStep[];
+}
+
+/**
+ * The steps of the option the players pick for the setup question `key` ("Search during the day:
+ * … Search after dark: …", New Horizons): asked before the game starts, since what they pick
+ * decides which cards come into play. `key` is the translation key of the question and each
+ * option's `key` the key of its words; the players' pick arrives as `SetupOptions.choices[key]`
+ * (`setupChoicesOf` lists the questions a setup asks).
+ */
+export interface ChooseStep {
+  kind: 'choose';
+  key: string;
+  options: readonly SetupChoiceOption[];
+}
+
+/** One answer to a `ChooseStep`: the translation key of its words and the steps it takes. */
+export interface SetupChoiceOption {
+  readonly key: string;
+  readonly steps: readonly SetupStep[];
 }
 
 /**
@@ -276,10 +315,10 @@ export interface SpawnAtRandomStep {
  * (`placeTokens`, `spawn.at`, `moveInvestigators`) needs exactly one instance
  * of that code created by an earlier step.
  */
-export type SetupStep = PlacingStep | WhenStep | OneAtRandomStep | SpawnAtRandomStep;
+export type SetupStep = PlacingStep | WhenStep | ChooseStep | OneAtRandomStep | SpawnAtRandomStep;
 
 /**
- * A setup step that changes the table; `WhenStep`s,
+ * A setup step that changes the table; `WhenStep`s, `ChooseStep`s,
  * `OneAtRandomStep`s and `SpawnAtRandomStep`s resolve to these, and locations to one of their versions, before any is
  * applied.
  */
@@ -296,6 +335,7 @@ type PlacingStep =
   | PlaceTokensStep
   | SpawnStep
   | MoveInvestigatorsStep
+  | DealInFrontStep
   | InvestigatorsStartWithStep
   | AddChaosTokensStep
   | ByHandStep;
@@ -329,6 +369,11 @@ interface SeatedSetupOptions {
    * takes their printed stats from the `EngineContext`'s `CardDb`.
    */
   investigators: readonly InvestigatorSeat[];
+  /**
+   * The option key the players picked for each setup question (`ChooseStep.key`), every one the
+   * setup asks (`setupChoicesOf`).
+   */
+  choices?: Readonly<Record<string, string>>;
 }
 
 /** A standalone scenario: the players pick the difficulty, and the bag is the scenario's for it. */
@@ -357,7 +402,8 @@ type DraftCard = StartingCard & { id: InstanceId };
 interface SetupDraft {
   readonly maps: Readonly<Record<MapId, MapSpec>>;
   readonly cards: readonly DraftCard[];
-  readonly investigatorLocation?: InstanceId;
+  /** Where each investigator begins, once a step has placed them. */
+  readonly investigatorLocations: Readonly<Partial<Record<InvestigatorId, InstanceId>>>;
   /** Tokens `addChaosTokens` steps add to the bag. */
   readonly chaosTokens: readonly ChaosToken[];
   /** Clues each investigator begins with (`investigatorsStartWith`). */
@@ -370,6 +416,8 @@ interface SetupDraft {
 interface SetupEnv {
   readonly ctx: EngineContext;
   readonly playerCount: number;
+  /** The investigators' IDs in player order, the lead investigator first. */
+  readonly investigators: readonly InvestigatorId[];
   readonly difficulty: Difficulty;
   /** Copies of each code that steps other than `buildEncounterDeck` put on the table. */
   readonly usedCopies: ReadonlyMap<CardCode, number>;
@@ -398,18 +446,25 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
   if (def.standIns) checkStandIns(def.standIns, options.investigators, log);
   else if (log) checkCampaignSeats(log, options.investigators);
   const playerCount = options.investigators.length;
+  const difficulty = log ? log.difficulty : options.difficulty;
   const steps = withPickedLocations(
     placingSteps(def.setup, {
-      story: log?.story ?? {},
-      playerCount,
+      facts: {
+        story: log?.story ?? {},
+        playerCount,
+        difficulty,
+        chaosBag: log ? log.chaosBag : def.chaosBag[difficulty],
+        investigators: log?.investigators ?? [],
+      },
+      choices: options.choices ?? {},
       pick: seededPicker(options.seed ^ STEP_PICK_STREAM),
     }),
     options.seed,
   );
-  const difficulty = log ? log.difficulty : options.difficulty;
   const env: SetupEnv = {
     ctx,
     playerCount,
+    investigators: options.investigators.map(({ id }) => id),
     difficulty,
     usedCopies: usedCopies(def, steps),
     pick: seededPicker(options.seed ^ SHUFFLE_STREAM),
@@ -422,25 +477,28 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
       ...furtherDeckCards(def.furtherAgendaDecks, 'agendaDeck'),
       ...furtherDeckCards(def.furtherActDecks, 'actDeck'),
     ],
+    investigatorLocations: {},
     chaosTokens: [],
     investigatorClues: 0,
     byHand: [],
   };
   const draft = steps.reduce((state, step) => applyStep(state, step, env), initial);
-  const location = draft.investigatorLocation;
   return {
     type: 'StartScenario',
     scenarioId: def.id,
     difficulty,
     seed: options.seed,
-    investigators: options.investigators.map((seat, index) => ({
-      ...withTokenDelta(
-        withTrauma(startingInvestigator(ctx, seat, index), def.standIns ? undefined : log),
-        'clue',
-        draft.investigatorClues,
-      ),
-      ...(location === undefined ? {} : { locationId: location }),
-    })),
+    investigators: options.investigators.map((seat, index) => {
+      const location = draft.investigatorLocations[seat.id];
+      return {
+        ...withTokenDelta(
+          withTrauma(startingInvestigator(ctx, seat, index), def.standIns ? undefined : log),
+          'clue',
+          draft.investigatorClues,
+        ),
+        ...(location === undefined ? {} : { locationId: location }),
+      };
+    }),
     maps: draft.maps,
     cards: draft.cards.map((card) => withRevealClues(card, env)),
     chaosBag: [...(log ? log.chaosBag : def.chaosBag[difficulty]), ...draft.chaosTokens],
@@ -573,8 +631,8 @@ export interface StoryRead {
 
 /**
  * Each campaign log entry `setup` reads, in setup order, as `log` answers it: the reads nested in
- * a step taken are listed after it, and those of steps the setup skips for the team's size are
- * left out. A `OneAtRandomStep` is picked by the seed, so its reads are left out too.
+ * a step taken are listed after it, and those of steps the setup skips for the team's size or the
+ * difficulty are left out. A `OneAtRandomStep` is picked by the seed, so its reads are left out too.
  * Throws `CommandRejected` like `compileSetup` when an entry has another kind than the read.
  */
 export function storyReadsOfSetup(
@@ -585,16 +643,27 @@ export function storyReadsOfSetup(
     switch (step.kind) {
       case 'when': {
         const { condition } = step;
-        const holds = logConditionAnswer(log.story, log.investigators.length, condition);
+        const holds = logConditionAnswer(
+          {
+            story: log.story,
+            playerCount: log.investigators.length,
+            difficulty: log.difficulty,
+            chaosBag: log.chaosBag,
+            investigators: log.investigators,
+          },
+          condition,
+        );
         const steps = holds ? step.then : (step.otherwise ?? []);
-        // Only story conditions read the log; the team's size is no entry to show.
+        // Only story conditions read a log entry to show; the team's size, the difficulty, the bag
+        // and the supplies are shown elsewhere.
         const read =
           condition.kind === 'story' ? [{ condition: condition.story, holds, steps }] : [];
         return [...read, ...storyReadsOfSetup(steps, log)];
       }
-      // Which option a oneAtRandom step takes depends on the seed, not the log, so the preview
-      // can't name it before setup.
+      // Which option a oneAtRandom step takes depends on the seed, not the log, and a choose
+      // step's on the players' pick, so the preview can't name it before setup.
       case 'oneAtRandom':
+      case 'choose':
       case 'addMap':
       case 'setAside':
       case 'buildEncounterDeck':
@@ -607,6 +676,7 @@ export function storyReadsOfSetup(
       case 'placeTokens':
       case 'spawn':
       case 'moveInvestigators':
+      case 'dealInFront':
       case 'spawnAtRandom':
       case 'investigatorsStartWith':
       case 'addChaosTokens':
@@ -618,10 +688,11 @@ export function storyReadsOfSetup(
   });
 }
 
-/** What decides which conditional and random steps apply. */
+/** What decides which conditional, chosen and random steps apply. */
 interface StepPicks {
-  readonly story: CampaignLog['story'];
-  readonly playerCount: number;
+  readonly facts: LogFacts;
+  /** The players' pick per setup question (`SetupOptions.choices`). */
+  readonly choices: Readonly<Record<string, string>>;
   /** A random whole number below `bound`, from the setup's seed. */
   readonly pick: (bound: number) => number;
 }
@@ -641,17 +712,18 @@ function seededPicker(seed: number): (bound: number) => number {
 }
 
 /**
- * The steps that apply, in order, with each `WhenStep` and
+ * The steps that apply, in order, with each `WhenStep`, `ChooseStep` and
  * `OneAtRandomStep` replaced by the steps it picks.
  */
 function placingSteps(steps: readonly SetupStep[], picks: StepPicks): readonly PlacingStep[] {
-  const { story, playerCount } = picks;
   return steps.flatMap((step) => {
     switch (step.kind) {
       case 'when': {
-        const holds = logConditionAnswer(story, playerCount, step.condition);
+        const holds = logConditionAnswer(picks.facts, step.condition);
         return placingSteps(holds ? step.then : (step.otherwise ?? []), picks);
       }
+      case 'choose':
+        return placingSteps(chosenOption(step, picks.choices).steps, picks);
       case 'oneAtRandom':
         return placingSteps(step.options[picks.pick(step.options.length)] ?? [], picks);
       case 'spawnAtRandom':
@@ -662,9 +734,63 @@ function placingSteps(steps: readonly SetupStep[], picks: StepPicks): readonly P
   });
 }
 
+/** The option of `step` the players picked; rejects a setup without a pick or with an unknown one. */
+function chosenOption(
+  step: ChooseStep,
+  choices: Readonly<Record<string, string>>,
+): SetupChoiceOption {
+  const picked = choices[step.key];
+  const option = step.options.find(({ key }) => key === picked);
+  if (!option)
+    throw new CommandRejected({
+      code: 'setupChoiceMissing',
+      question: step.key,
+      options: step.options.map(({ key }) => key),
+    });
+  return option;
+}
+
+/**
+ * The setup questions `setup` asks the players before the game starts (`ChooseStep`), in setup
+ * order, nested ones included: those under a `when` step, as the start screen asks before the
+ * log is read, and those in the options of another question.
+ */
+export function setupChoicesOf(setup: readonly SetupStep[]): readonly ChooseStep[] {
+  return setup.flatMap((step): readonly ChooseStep[] => {
+    switch (step.kind) {
+      case 'choose':
+        return [step, ...step.options.flatMap((option) => setupChoicesOf(option.steps))];
+      case 'when':
+        return [...setupChoicesOf(step.then), ...setupChoicesOf(step.otherwise ?? [])];
+      case 'oneAtRandom':
+        return step.options.flatMap(setupChoicesOf);
+      case 'addMap':
+      case 'setAside':
+      case 'buildEncounterDeck':
+      case 'shuffleIntoEncounterDeck':
+      case 'scenarioDeck':
+      case 'shuffle':
+      case 'replaceDeckCard':
+      case 'attach':
+      case 'dealBeneath':
+      case 'dealInFront':
+      case 'placeTokens':
+      case 'spawn':
+      case 'moveInvestigators':
+      case 'spawnAtRandom':
+      case 'investigatorsStartWith':
+      case 'addChaosTokens':
+      case 'byHand':
+        return [];
+      default:
+        return assertNever(step);
+    }
+  });
+}
+
 /** One `SpawnStep` for each enemy a `SpawnAtRandomStep` picks, at the location picked for it. */
 function randomSpawns(step: SpawnAtRandomStep, picks: StepPicks): readonly SpawnStep[] {
-  const count = resolveAmount(step.count, picks.playerCount);
+  const count = resolveAmount(step.count, picks.facts.playerCount);
   if (count > step.codes.length || count > step.at.length)
     throw new CommandRejected({
       code: 'setupSpawnMismatch',
@@ -751,6 +877,7 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'scenarioDeck':
     case 'shuffle':
     case 'replaceDeckCard':
+    case 'dealInFront':
     case 'investigatorsStartWith':
     case 'addChaosTokens':
     case 'byHand':
@@ -801,10 +928,12 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         step.code,
         spawnZone(targetId(draft.cards, step.at)),
         true,
-        step.tokens,
+        step.tokens && { tokens: step.tokens },
       );
     case 'moveInvestigators':
-      return moveInvestigators(draft, targetId(draft.cards, step.to));
+      return moveInvestigators(draft, targetId(draft.cards, step.to), env.investigators);
+    case 'dealInFront':
+      return dealtInFront(draft, step, env);
     case 'investigatorsStartWith':
       return {
         ...draft,
@@ -867,13 +996,13 @@ function edge(locations: readonly CodedCard[], connection: MapConnection): Edge 
   };
 }
 
-/** The draft with one new instance of `code` appended in `zone`, carrying `tokens` if given. */
+/** The draft with one new instance of `code` appended in `zone`, carrying `extra`'s tokens or investigator if given. */
 function withCard(
   draft: SetupDraft,
   code: CardCode,
   zone: Zone,
   faceUp = false,
-  tokens?: StartingCard['tokens'],
+  extra?: Pick<StartingCard, 'tokens' | 'inFrontOf'>,
 ): SetupDraft {
   const id = newId(
     code,
@@ -881,7 +1010,7 @@ function withCard(
   );
   return {
     ...draft,
-    cards: [...draft.cards, { id, code, zone, faceUp, ...(tokens && { tokens }) }],
+    cards: [...draft.cards, { id, code, zone, faceUp, ...extra }],
   };
 }
 
@@ -995,14 +1124,52 @@ function addTokens(
   return { ...tokens, [token]: (tokens?.[token] ?? 0) + amount };
 }
 
-/** The draft with every investigator at `locationId`. */
-function moveInvestigators(draft: SetupDraft, locationId: InstanceId): SetupDraft {
-  // An investigator entering an unrevealed location reveals it.
+/** The draft with every one of `investigators` at `locationId`. */
+function moveInvestigators(
+  draft: SetupDraft,
+  locationId: InstanceId,
+  investigators: readonly InvestigatorId[],
+): SetupDraft {
+  return {
+    ...revealed(draft, locationId),
+    investigatorLocations: Object.fromEntries(investigators.map((id) => [id, locationId])),
+  };
+}
+
+/** The draft with `locationId` revealed, as an investigator entering an unrevealed location reveals it. */
+function revealed(draft: SetupDraft, locationId: InstanceId): SetupDraft {
   return {
     ...draft,
-    investigatorLocation: locationId,
     cards: draft.cards.map((card) => (card.id === locationId ? { ...card, faceUp: true } : card)),
   };
+}
+
+/**
+ * The draft with the step's locations dealt in front of the investigators, one each in player
+ * order, and each investigator at one of their own, both picked with the setup's seed.
+ */
+function dealtInFront(draft: SetupDraft, step: DealInFrontStep, env: SetupEnv): SetupDraft {
+  if (step.count > step.codes.length)
+    throw new CommandRejected({
+      code: 'setupDealInFrontMismatch',
+      count: step.count,
+      cards: step.codes.length,
+    });
+  const { drawn } = drawWithoutReplacement(step.codes, step.count, env.pick);
+  const zone: Zone = { kind: 'location', mapId: step.mapId };
+  const dealt = drawn.reduce((state, code, index) => {
+    const inFrontOf = env.investigators[index % env.investigators.length];
+    return withCard(state, code, zone, false, inFrontOf && { inFrontOf });
+  }, draft);
+  return env.investigators.reduce((state, investigator) => {
+    const own = state.cards.slice(draft.cards.length).filter((c) => c.inFrontOf === investigator);
+    const start = own[env.pick(own.length)];
+    if (!start) return state;
+    return {
+      ...revealed(state, start.id),
+      investigatorLocations: { ...state.investigatorLocations, [investigator]: start.id },
+    };
+  }, dealt);
 }
 
 /** The card with the clues a revealed location gets added to its tokens. */
@@ -1066,6 +1233,7 @@ function stepCodes(step: PlacingStep): readonly CardCode[] {
     case 'shuffleIntoEncounterDeck':
     case 'scenarioDeck':
     case 'dealBeneath':
+    case 'dealInFront':
       return step.codes;
     case 'replaceDeckCard':
       return [step.with];

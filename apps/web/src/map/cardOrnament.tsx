@@ -7,8 +7,9 @@ import { NightSky, outlineOf } from '../catalog/cardFace';
  * every card face uses on the map (`TILE_PER_SCAN`), so the printed type sizes stay the same on
  * every card. Along the top lies the name plate (`plateBottom`) with the pendant hanging into the
  * art; at the foot the set medallion with its type plate stands on a plate whose edge arches as a
- * flat ellipse from the left edge to the right one (`foot`), as the printed card's page does, with
- * the shroud disc in the lower left corner and the clue disc in the lower right one at its ends;
+ * flat ellipse over the bottom edge, `inset` in from its corners (`foot`), as the printed card's
+ * page does, with the shroud disc in the lower left corner and the clue disc in the lower right one
+ * beside its ends;
  * the clue disc holds the clue token with the clues left.
  */
 export const LOCATION_FACE = {
@@ -16,20 +17,20 @@ export const LOCATION_FACE = {
   plateBottom: 44,
   name: { x: 240, y: 23, width: 340 },
   pendant: { half: 34, depth: 20, inlayHalf: 20, inlayDepth: 12 },
-  foot: { y: 296, lift: 60 },
+  foot: { y: 300, lift: 66, inset: 20 },
   medallion: { x: 240, y: 268, radius: 14, plateWidth: 82 },
   shroud: { x: 30, y: 270 },
   clues: { x: 450, y: 270 },
   disc: { radius: 22, setting: 26 },
   /**
    * The tokens on it (its doom, then horror, damage and resources: `LocationView.otherTokens`), at
-   * the medallion's height on either side of it on the foot plate, `first` from its middle and a `step` apart
-   * (`footTokenCentre`).
+   * the medallion's height on either side of it on the foot plate, `first` from its middle and a
+   * `step` apart (`footTokenCentre`).
    */
   tokens: { y: 274, first: 96, step: 46 },
 } as const;
 
-const { width, height } = LOCATION_FACE.size;
+const { width } = LOCATION_FACE.size;
 const middle = width / 2;
 
 /** The outline of a location's face, its corners rounded like a printed card's. */
@@ -42,16 +43,20 @@ function chevron(half: number, depth: number): string {
 }
 
 /**
- * The foot plate's edge: a flat elliptic arch from the left edge at `y` to the right edge, its
- * handles `lift` higher (its top 3/4 of `lift` higher), the curve of the printed card's page edge,
- * so the landscape tile keeps the portrait card's look at its foot.
+ * The foot plate's edge: a flat elliptic arch over the bottom edge, from `inset` in from the left
+ * corner to as far in from the right one, its handles `lift` higher (its top 3/4 of `lift`
+ * higher), the curve of the printed card's page edge, so the landscape tile keeps the portrait
+ * card's look at its foot while the art shows in the corners beside it.
  */
-function footArch(y: number, lift: number): string {
-  const handle = (width * 7) / 30;
-  return `M 0 ${y} C ${handle} ${y - lift} ${width - handle} ${y - lift} ${width} ${y}`;
+function footArch(y: number, lift: number, inset: number): string {
+  const left = inset;
+  const right = width - inset;
+  const handle = ((right - left) * 7) / 30;
+  return `M ${left} ${y} C ${left + handle} ${y - lift} ${right - handle} ${y - lift} ${right} ${y}`;
 }
 
-const FOOT = `${footArch(LOCATION_FACE.foot.y, LOCATION_FACE.foot.lift)} V ${height} H 0`;
+const { foot } = LOCATION_FACE;
+const FOOT = footArch(foot.y, foot.lift, foot.inset);
 
 /**
  * The frame of a location's tile, in face units: our own drawing after the printed location
@@ -63,7 +68,7 @@ const FOOT = `${footArch(LOCATION_FACE.foot.y, LOCATION_FACE.foot.lift)} V ${hei
  * side, which prints them.
  */
 export function LocationOrnament() {
-  const { plateBottom, pendant, disc, foot } = LOCATION_FACE;
+  const { plateBottom, pendant, disc } = LOCATION_FACE;
   const plate = `M 0 0 H ${width} V ${plateBottom} H 0 Z`;
   return (
     <g aria-hidden="true" data-ornament="">
@@ -74,8 +79,8 @@ export function LocationOrnament() {
       <path data-part="pendant" d={`${chevron(pendant.half, pendant.depth)} Z`} />
       <path data-part="rule" d={chevron(pendant.inlayHalf, pendant.inlayDepth)} />
       <path data-part="frame" d={`${FOOT} Z`} />
-      <path data-part="dark-rule" d={footArch(foot.y, foot.lift)} />
-      <path data-part="rule" d={footArch(foot.y - 6, foot.lift)} />
+      <path data-part="dark-rule" d={FOOT} />
+      <path data-part="rule" d={footArch(foot.y, foot.lift - 8, foot.inset + 12)} />
       {[LOCATION_FACE.shroud, LOCATION_FACE.clues].map(({ x, y }) => (
         <circle key={x} data-part="disc-setting" cx={x} cy={y} r={disc.setting} />
       ))}

@@ -353,7 +353,17 @@ export function conditionHolds(
     case 'not':
       return !conditionHolds(ctx, state, condition.condition, opened);
     case 'story':
-      return logConditionAnswer(state.campaign?.story ?? {}, playerCount, condition);
+    case 'difficulty':
+      return logConditionAnswer(
+        {
+          story: state.campaign?.story ?? {},
+          playerCount,
+          difficulty: state.meta.difficulty,
+          chaosBag: state.chaosBag,
+          investigators: state.campaign?.investigators ?? [],
+        },
+        condition,
+      );
     default:
       return assertNever(condition);
   }
@@ -403,9 +413,10 @@ function tokenX(ctx: EngineContext, state: GameState, x: TokenX, opened: WindowV
       return Math.max(0, ...quantities(ctx, state, x.of, opened));
     case 'doomInPlay':
       return doomInPlay(state);
-    case 'actNumber': {
-      const act = currentCard(state, 'act');
-      return act === undefined ? 0 : (cardStats(ctx.cards, act.code).stage?.number ?? 0);
+    case 'actNumber':
+    case 'agendaNumber': {
+      const current = currentCard(state, x.kind === 'actNumber' ? 'act' : 'agenda');
+      return current === undefined ? 0 : (cardStats(ctx.cards, current.code).stage?.number ?? 0);
     }
     default:
       return assertNever(x);

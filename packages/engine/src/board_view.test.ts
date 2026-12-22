@@ -57,6 +57,8 @@ import {
   type Decider,
   type Zone,
   placeDoomOnAgenda,
+  scenarioDeck,
+  scenarioDeckName,
 } from './index';
 import { answer, resolveRevelation, stateAfter } from '../test/utils';
 import { blankUntilTurnEnds } from './player_effects';
@@ -1413,6 +1415,7 @@ describe('encounter piles', () => {
       nextToAgenda: [
         { id: 'tough_crowd', code: 'tough_crowd', name: 'tough_crowd', type: 'treachery' },
       ],
+      scenarioDecks: [],
     });
   });
 
@@ -1428,7 +1431,36 @@ describe('encounter piles', () => {
       beneathAct: [],
       nextToAct: [],
       nextToAgenda: [],
+      scenarioDecks: [],
     });
+  });
+
+  it('lists the decks the scenario declares in its order, an empty one too, then any other deck holding cards', () => {
+    const exploration = scenarioDeckName('exploration');
+    const unknownPlaces = scenarioDeckName('unknown_places');
+    const cultist = scenarioDeckName('cultist');
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withScenarioDecks([exploration, unknownPlaces])
+      .withCard(instanceId('top_cultist'), blankEnemy('top_cultist'), scenarioDeck(cultist))
+      .withCard(instanceId('top_path'), blankLocation('top_path'), scenarioDeck(exploration))
+      .withCard(instanceId('lower_path'), blankTreachery('lower_path'), scenarioDeck(exploration))
+      .start();
+
+    expect(boardView(context, state).encounter.scenarioDecks).toEqual([
+      {
+        deck: 'exploration',
+        cards: [
+          { id: 'top_path', code: 'top_path', name: 'top_path', type: 'location' },
+          { id: 'lower_path', code: 'lower_path', name: 'lower_path', type: 'treachery' },
+        ],
+      },
+      { deck: 'unknown_places', cards: [] },
+      {
+        deck: 'cultist',
+        cards: [{ id: 'top_cultist', code: 'top_cultist', name: 'top_cultist', type: 'enemy' }],
+      },
+    ]);
   });
 });
 
@@ -1575,6 +1607,11 @@ describe('placeOf', () => {
       zone: nextToDeck('agenda'),
       card: blankTreachery('tough_crowd'),
       place: { kind: 'nextToDeck', deck: 'agenda' },
+    },
+    {
+      zone: scenarioDeck(scenarioDeckName('exploration')),
+      card: blankLocation('river_canyon'),
+      place: { kind: 'scenarioDeck', deck: scenarioDeckName('exploration') },
     },
     { zone: { kind: 'outOfGame' }, card: blankTreachery('gone'), place: { kind: 'elsewhere' } },
   ])('reads a card in $zone.kind as $place.kind', ({ zone, card, place }) => {

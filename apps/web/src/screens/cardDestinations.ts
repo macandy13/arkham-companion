@@ -6,6 +6,7 @@ import {
   nextToDeck,
   outOfGame,
   playAreaOf,
+  scenarioDeck,
   setAside,
   shuffleIntoEncounterDeck,
   threatAreaOf,
@@ -16,6 +17,7 @@ import {
   type EncounterSetCode,
   type InstanceId,
   type InvestigatorId,
+  type ScenarioDeck,
   type StageDeck,
 } from '@arkham/engine';
 import { assertNever, matchingFirst } from '@arkham/util';
@@ -23,7 +25,7 @@ import type { PlayerEffect } from '../state/gameActions';
 
 /**
  * A place the players put a card by hand as a card tells them to (MH.2, `cardDestinations`): the
- * encounter discard, the encounter deck (on top, at the bottom or shuffled in), set aside, out of
+ * encounter discard, the encounter deck or a scenario deck (on top, at the bottom or shuffled in), set aside, out of
  * the game, the victory display, beneath the current act or agenda, in play next to the act or
  * agenda deck (Tough Crowd), an investigator's threat area
  * or play area, attached to a location the players then tap on the map (MH.3b), or for a player
@@ -32,6 +34,7 @@ import type { PlayerEffect } from '../state/gameActions';
 export type CardDestination =
   | { to: 'discard' }
   | { to: 'encounterDeck'; end: 'top' | 'bottom' | 'shuffled' }
+  | { to: 'scenarioDeck'; deck: ScenarioDeck; end: 'top' | 'bottom' | 'shuffled' }
   | { to: 'setAside' }
   | { to: 'outOfGame' }
   | { to: 'victoryDisplay' }
@@ -66,7 +69,7 @@ const ONTO_LOCATION: CardDestination = { to: 'location' };
  * Where `card` can go from where it is now on `board`, in the order the menu lists them, the
  * discard first since it is the usual one. A player card goes only to the discard, a weakness
  * also back into its owner's deck or into a threat area, since the app keeps no player deck. An encounter card goes to
- * every pile and display, the encounter deck only if it belongs to an encounter set; a treachery also to each active investigator's threat area and
+ * every pile and display, the encounter deck and each scenario deck only if it belongs to an encounter set; a treachery also to each active investigator's threat area and
  * onto a location, and an asset to their play area (the turn investigator's first). The place the
  * card already is is left out, except a location: the players may attach it to another one.
  */
@@ -101,10 +104,15 @@ export function cardDestinations(board: BoardView, card: MovedCard): CardDestina
     ...(card.type === 'asset' ? areas('playArea') : []),
     ...(card.encounterSet === undefined
       ? []
-      : ENCOUNTER_DECK_ENDS.map((end) => ({ to: 'encounterDeck', end }) as const)),
+      : [
+          ...ENCOUNTER_DECK_ENDS.map((end) => ({ to: 'encounterDeck', end }) as const),
+          ...board.encounter.scenarioDecks.flatMap(({ deck }) =>
+            ENCOUNTER_DECK_ENDS.map((end) => ({ to: 'scenarioDeck', deck, end }) as const),
+          ),
+        ]),
     ...unless('setAside', { to: 'setAside' }),
     ...unless('victoryDisplay', { to: 'victoryDisplay' }),
-    // The board reads out of the game as elsewhere, like the act, agenda and scenario decks, which
+    // The board reads out of the game as elsewhere, like the act and agenda decks, which
     // a card offered this menu never lies in.
     ...unless('elsewhere', { to: 'outOfGame' }),
     ...beneathOf('act'),
@@ -132,6 +140,8 @@ export function destinationEffects(
     case 'encounterDeck':
       if (destination.end === 'shuffled') return shuffleIntoEncounterDeck(card);
       return [move(card, encounterDeck, destination.end)];
+    case 'scenarioDeck':
+      return [move(card, scenarioDeck(destination.deck), destination.end)];
     case 'setAside':
       return [move(card, setAside)];
     case 'outOfGame':

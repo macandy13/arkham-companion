@@ -4,7 +4,7 @@ A campaign is its own event-sourced aggregate in [`campaign/`](../../packages/en
 
 [`CampaignLog`](../../packages/engine/src/campaign/campaign_log.ts) holds:
 
-- the team (keyed by `InvestigatorCode`) with trauma, XP, fate and the story cards each earned (`earnedCards`, `EarnCard`: Lita Chantler),
+- the team (keyed by `InvestigatorCode`) with trauma, XP, fate, the story cards each earned (`earnedCards`, `EarnCard`: Lita Chantler) and the supplies each carries (`supplies`, a count per `SupplyId`: The Forgotten Age's Provisions, Rope; `GainSupplies`, and `UseSupplies` to cross them off, never below none),
 - story records,
 - chaos bag,
 - and scenario order.
@@ -44,16 +44,17 @@ A scenario's resolutions are data on `ScenarioDefinition.resolutions` ([`resolut
 - a story card earned (`earnCard`),
 - the end of the campaign,
 - a record the players pick among `values` (`recordChoice`, a `choice`, when a draw at the table decides),
+- supplies crossed off (`useSupplies`, read from the log a resolution's game copied, `StepReader.carried`): one each or with `choose` by one the players pick ("any one investigator must cross off one gasoline"), all of it, or `perInvestigator` one per investigator from the group's pool, offered as a `choice` of `UseGroupSupplies` splits (the most even first) when more than one is possible and proposed directly when the split is forced, its `short` steps following once for each one missing ("choose an investigator to read Low on Rations"); whoever carries none is passed over,
 - or a step the players do by hand.
 
 An investigator step changes each investigator its target names or, with `choose`, offers a `choice` of one of them.
 
 Steps that read the ended game:
 
-- `when` picks its steps by an [`AbilityCondition`](triggers-and-card-effects.md), the conditions abilities use, read on the ended game's table outside any timing window (`conditionHolds` without a window): `thereAre(eachInZone(victoryDisplay, { code }), { min: 1 })` for a card in the victory display, `eachInPlay` for one in play, `eachInZone` over `setAside`, `scenarioDeck(deck)`, `outOfGame` (an agenda or act that advanced) or `beneath(onlyCopy(act))` (beneath an act that left the game), `{ min: 6 }` with a trait for "6 Elite enemies", `currentCard` for the current agenda, `story` (the `LogCondition` setup and interludes ask) for the game's copy of the log, and `anyOf` and the rest to combine them. A reference to the window's card or investigator names nothing there, and a picked reference has no candidates
+- `when` picks its steps by an [`AbilityCondition`](triggers-and-card-effects.md), the conditions abilities use, read on the ended game's table outside any timing window (`conditionHolds` without a window): `thereAre(eachInZone(victoryDisplay, { code }), { min: 1 })` for a card in the victory display, `eachInPlay` for one in play, `eachInZone` over `setAside`, `scenarioDeck(deck)`, `outOfGame` (an agenda or act that advanced) or `beneath(onlyCopy(act))` (beneath an act that left the game), `{ min: 6 }` with a trait for "6 Elite enemies", `currentCard` for the current agenda, `story` (the `LogCondition` setup and interludes ask) for the game's copy of the log, `difficulty` for the game's difficulty, and `anyOf` and the rest to combine them. A reference to the window's card or investigator names nothing there, and a picked reference has no candidates
 - and `recordNames` writes the names of the cards whose condition holds as a list record.
 
-Steps name their target (`each`, `lead`, `notResigned`, `resigned`) instead of investigators, so `campaign.proposeResolution` reads the ended game and turns them into campaign commands. In a campaign game they are followed by an `AddChaosToken` or `RemoveChaosToken` for each chaos bag change a card made "permanently" during the scenario (the game's `ChangeChaosBag` with `lasts: 'campaign'`, kept in `GameState.chaosBagChanges`; a change for the scenario only stays out of the log, and so does every bless and curse change, which `ChangeChaosBag` keeps for the scenario since those tokens never carry over), then by the trauma of each defeat:
+Steps name their target (`each`, `lead`, `notResigned`, `resigned`) instead of investigators, so `campaign.proposeResolution` reads the ended game and turns them into campaign commands. In a campaign game they come after an `AddChaosToken` or `RemoveChaosToken` for each chaos bag change a card made "permanently" during the scenario (the game's `ChangeChaosBag` with `lasts: 'campaign'`, kept in `GameState.chaosBagChanges`; a change for the scenario only stays out of the log, and so does every bless and curse change, which `ChangeChaosBag` keeps for the scenario since those tokens never carry over). Those changes happened first, so a step can take out a token the game put in; any removal of a token the bag won't hold by then is dropped, as it takes nothing and the campaign would reject it. The steps are followed by the trauma of each defeat:
 
 - 1 physical for damage,
 - 1 mental for horror,
@@ -79,11 +80,11 @@ Some scenarios are played by stand-ins instead of the team (`ScenarioDefinition.
 
 ## Interludes
 
-An interlude is story read between two scenarios that writes to the log (MC1.6e). `CampaignDefinition.interludes` lists them ([`interlude.ts`](../../packages/engine/src/campaign/interlude.ts)), each after the scenario it follows (`afterScenario`); `campaign.findDueInterlude` names the one due before the next scenario: after the last played scenario, not yet in `CampaignLog.playedInterludes`, and the campaign not over.
+An interlude is story read between two scenarios that writes to the log (MC1.6e). `CampaignDefinition.interludes` lists them ([`interlude.ts`](../../packages/engine/src/campaign/interlude.ts)), each after the scenario it follows (`afterScenario`), or with none as a prologue before the first scenario (The Forgotten Age's supplies); `campaign.findDueInterlude` names the one due before the next scenario: after the last played scenario, not yet in `CampaignLog.playedInterludes`, and the campaign not over.
 
 Its `InterludeStep`s are a resolution's steps that need no ended game (record, a record choice, chaos tokens, XP, trauma, story cards, killed/insane/devoured, the end of the campaign, by hand), where `each` is the living team (with `choose`, one of them), plus:
 
-- `when`, which picks its steps by a `LogCondition`, like setup's: a `story` condition on the log or `players` for the team's size, every seat counting (a killed investigator's player stays and picks a newcomer);
+- `when`, which picks its steps by a `LogCondition`, like setup's: a `story` condition on the log, `players` for the team's size, `difficulty` for the campaign's difficulty or `chaosBag` for how many of a token the campaign's bag holds, every seat counting (a killed investigator's player stays and picks a newcomer), or `supply` for a living investigator carrying a supply ("if any investigator has a map"; `LogFacts` carries the team, which setup and a game's `story` condition read too);
 - `decide`, the guide's "the investigators must decide": the steps of the option the players pick.
 
 `campaign.proposeInterlude(log, interlude, answers)` reads the steps in order with the players' answers to the `decide` steps so far. It asks the first one without an answer (`StepProposal` `question`), since a later question can hang on an earlier answer, and else proposes the changes, filtered like a resolution's (`withoutChangesForEliminated`). `campaign.applyInterlude` writes the confirmed commands and `CompleteInterlude` in one step, all or none, each with the cause `{ kind: 'interlude', interludeId }`.

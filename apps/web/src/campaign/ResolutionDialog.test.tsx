@@ -8,6 +8,7 @@ import {
   emptyState,
   investigatorCode,
   resolutionId,
+  supplyId,
   scenarioId,
   type CampaignCommand,
   type CampaignInvestigator,
@@ -116,6 +117,10 @@ describe('ResolutionDialog', () => {
       { kind: 'command', command: houseBurned },
       { kind: 'command', command: rolandXp },
       { kind: 'command', command: { type: 'EarnCard', code: roland, card: litaChantler } },
+      {
+        kind: 'command',
+        command: { type: 'UseSupplies', code: roland, supply: supplyId('provisions'), count: 2 },
+      },
       upgradeDecks,
     ]);
 
@@ -132,6 +137,7 @@ describe('ResolutionDialog', () => {
     expect(group('Investigators')).toEqual([
       'Roland Banks earns 6 experience',
       'Roland Banks earns Lita Chantler',
+      'Roland Banks uses 2 Provisions',
     ]);
     expect(group('Chaos Bag')).toEqual(['No change.']);
     expect(group('At the table')).toEqual([
@@ -186,6 +192,36 @@ describe('ResolutionDialog', () => {
 
       expect(onWrite).toHaveBeenCalledWith(r1, [mental]);
     });
+  });
+
+  it('offers the group’s provisions splits, written the way the players picked', () => {
+    const provisions = supplyId('provisions');
+    const eachOne: CampaignCommand = {
+      type: 'UseGroupSupplies',
+      supply: provisions,
+      uses: [
+        { code: roland, count: 1 },
+        { code: daisy, count: 1 },
+      ],
+    };
+    const rolandBoth: CampaignCommand = {
+      type: 'UseGroupSupplies',
+      supply: provisions,
+      uses: [{ code: roland, count: 2 }],
+    };
+    const { onWrite } = renderChanges(gatheringEndedWith('R1'), [
+      { kind: 'choice', options: [eachOne, rolandBoth] },
+    ]);
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Roland Banks uses 2 Provisions' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Write into the log' }));
+
+    expect(
+      screen.getByRole('radio', {
+        name: 'Roland Banks uses Provisions, Daisy Walker uses Provisions',
+      }),
+    ).toBeTruthy();
+    expect(onWrite).toHaveBeenCalledWith(r1, [rolandBoth]);
   });
 
   it('lists the Doubt the players raised during the game under the campaign notes', () => {

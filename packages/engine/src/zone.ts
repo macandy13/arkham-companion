@@ -1,6 +1,6 @@
 import type { RelativeCard, RelativeInvestigator } from './abilities';
 import type { DeckNumber, StageDeck } from './commands';
-import type { InstanceId, InvestigatorId, MapId } from './ids';
+import type { Brand, InstanceId, InvestigatorId, MapId } from './ids';
 
 /** Where a card instance currently is (architecture "Game state"). */
 export type Zone =
@@ -62,10 +62,24 @@ export type Zone =
   | { kind: 'nextToDeck'; deck: StageDeck };
 
 /**
- * The scenario decks a setup can build (`ScenarioDeckStep`), one name per deck a scenario
- * prints. Cards are drawn from the top with `DrawCard`.
+ * The name of a deck of a scenario's own beside the encounter deck (The Midnight Masks' Cultist
+ * deck, The Forgotten Age's exploration deck), which its definition declares
+ * (`ScenarioDefinition.scenarioDecks`) and its setup builds (`ScenarioDeckStep`). Open-ended, as
+ * each scenario names its own; the screen translates it. Cards are drawn from the top with
+ * `DrawCard`.
  */
-export type ScenarioDeck = 'cultist';
+export type ScenarioDeck = Brand<string, 'ScenarioDeck'>;
+
+/** Brands `name` ('cultist', 'exploration') as a `ScenarioDeck`. */
+export function scenarioDeckName(name: string): ScenarioDeck {
+  return name as ScenarioDeck;
+}
+
+/**
+ * The Forgotten Age's exploration deck, the deck an `Explore` draws from: a scenario that builds
+ * one names it so, and the screen offers Explore on its page instead of Draw.
+ */
+export const explorationDeck: ScenarioDeck = scenarioDeckName('exploration');
 
 /** Discriminator of `Zone`. */
 export type ZoneKind = Zone['kind'];

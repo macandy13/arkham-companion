@@ -1472,6 +1472,24 @@ describe('SpawnEnemy with a filtered spawn instruction', () => {
     expect(zoneOf(after, spawner)).toEqual(atLocation(spawnsIn));
   });
 
+  it('spawns "Any empty Woods location" in the Woods location without an enemy', () => {
+    const woods = { traits: [trait('Woods')] };
+    const ghoulWoods = instanceId('ghoul_woods');
+    const emptyWoods = instanceId('empty_woods');
+    const { context, state } = newGame()
+      .withLocation(hall, hallCard)
+      .withLocation(ghoulWoods, blankLocation('ghoul_woods', woods))
+      .withLocation(emptyWoods, blankLocation('empty_woods', woods))
+      .withCard(instanceId('ghoul'), blankEnemy('ghoul'), atLocation(ghoulWoods))
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(spawner, spawnerCard('Any empty Woods location'), setAside)
+      .start();
+
+    const after = stateAfter(context, state, aliceSpawns);
+
+    expect(zoneOf(after, spawner)).toEqual(atLocation(emptyWoods));
+  });
+
   it('spawns "Location nearest to you" in your location, engaged with you', () => {
     const { context, state } = hallToWoodsAttic
       .withCard(spawner, spawnerCard('Location nearest to you'), setAside)

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  type Difficulty,
   CommandRejected,
   blankAgenda,
   blankEnemy,
@@ -18,11 +19,13 @@ import {
   mapId,
   fixed,
   perInvestigator,
+  scenarioDeckName,
   spawnZone,
   type AddMapStep,
   type CampaignLog,
   type Rejection,
   type SetupStep,
+  type StartScenario,
 } from './index';
 import {
   agnes,
@@ -155,11 +158,11 @@ describe('compileSetup', () => {
         setup: [
           {
             kind: 'scenarioDeck',
-            deck: 'cultist',
+            deck: scenarioDeckName('cultist'),
             codes: [cardCode('cultist_a'), cardCode('cultist_b'), cardCode('cultist_c')],
           },
           { kind: 'setAside', codes: [cardCode('masked_hunter')] },
-          { kind: 'shuffle', zone: { kind: 'scenarioDeck', deck: 'cultist' } },
+          { kind: 'shuffle', zone: { kind: 'scenarioDeck', deck: scenarioDeckName('cultist') } },
         ],
       });
 
@@ -180,7 +183,7 @@ describe('compileSetup', () => {
       setup: [
         {
           kind: 'scenarioDeck',
-          deck: 'cultist',
+          deck: scenarioDeckName('cultist'),
           codes: [cardCode('cultist_a'), cardCode('cultist_b'), cardCode('cultist_c')],
         },
       ],
@@ -1136,6 +1139,67 @@ describe('compileSetup oneAtRandom', () => {
   });
 });
 
+describe('compileSetup choose', () => {
+  const ghoul = blankEnemy('ghoul', { encounterCode: encounterSetCode('ghouls') });
+  const rat = blankEnemy('rat', { encounterCode: encounterSetCode('rats') });
+  const ctx = { cards: cardDbFrom([ghoul, rat, ...standardInvestigatorCards]) };
+  /** The players search by day (the ghouls set) or after dark (the rats set). */
+  const searchTime: SetupStep = {
+    kind: 'choose',
+    key: 'setup.whenToSearch',
+    options: [
+      {
+        key: 'setup.byDay',
+        steps: [{ kind: 'buildEncounterDeck', sets: [encounterSetCode('ghouls')] }],
+      },
+      {
+        key: 'setup.afterDark',
+        steps: [{ kind: 'buildEncounterDeck', sets: [encounterSetCode('rats')] }],
+      },
+    ],
+  };
+  const def = makeDefinition({ setup: [searchTime] });
+
+  it.each([
+    { picked: 'setup.byDay', deck: ['ghoul'] },
+    { picked: 'setup.afterDark', deck: ['rat'] },
+  ])('builds the encounter deck from $deck when the players pick $picked', ({ picked, deck }) => {
+    const command = scenario.compileSetup(
+      { ...ctx, scenario: def },
+      makeSetupOptions({ choices: { 'setup.whenToSearch': picked } }),
+    );
+
+    expect(command.cards.map((card) => card.code)).toEqual(deck);
+  });
+
+  it.each<{ case: string; choices: Readonly<Record<string, string>> }>([
+    { case: 'no pick', choices: {} },
+    { case: 'an option the question lacks', choices: { 'setup.whenToSearch': 'setup.atDusk' } },
+  ])('rejects a setup with $case', ({ choices }) => {
+    const rejection = rejectionOf(() =>
+      scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions({ choices })),
+    );
+
+    expect(rejection).toEqual({
+      code: 'setupChoiceMissing',
+      question: 'setup.whenToSearch',
+      options: ['setup.byDay', 'setup.afterDark'],
+    });
+  });
+
+  it('lists the questions a setup asks, also those only some branches take', () => {
+    const onHard: SetupStep = {
+      kind: 'when',
+      condition: { kind: 'difficulty', in: ['hard'] },
+      then: [{ kind: 'choose', key: 'setup.whichDoor', options: [] }],
+    };
+
+    const questions = scenario.setupChoicesOf([searchTime, onHard]);
+
+    expect(questions.map(({ key }) => key)).toEqual(['setup.whenToSearch', 'setup.whichDoor']);
+  });
+});
+
 describe('compileSetup replaceDeckCard', () => {
   /** Agenda 1 is the plain predator or, at random, the new predator; agenda 2 stays. */
   const def = makeDefinition({
@@ -1232,10 +1296,14 @@ describe('compileSetup shuffle keeping some cards', () => {
       setup: [
         {
           kind: 'scenarioDeck',
-          deck: 'cultist',
+          deck: scenarioDeckName('cultist'),
           codes: ['cultist_a', 'cultist_b', 'cultist_c', 'cultist_d'].map(cardCode),
         },
-        { kind: 'shuffle', zone: { kind: 'scenarioDeck', deck: 'cultist' }, keep: 2 },
+        {
+          kind: 'shuffle',
+          zone: { kind: 'scenarioDeck', deck: scenarioDeckName('cultist') },
+          keep: 2,
+        },
       ],
     });
 
@@ -1441,6 +1509,92 @@ describe('compileSetup spawnAtRandom', () => {
   });
 });
 
+describe('compileSetup dealInFront', () => {
+  const woods = ['woods_a', 'woods_b', 'woods_c', 'woods_d', 'woods_e', 'woods_f', 'woods_g'];
+  const ctx = {
+    cards: cardDbFrom([
+      ...woods.map((code) => blankLocation(code, { clues: fixed(1) })),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /** The Witching Hour's deal: 5 of the 7 woods in front of the investigators, on an empty map. */
+  const def = makeDefinition({
+    setup: [
+      { kind: 'addMap', mapId: main, name: 'Woods', locations: [] },
+      { kind: 'dealInFront', mapId: main, codes: woods.map(cardCode), count: 5 },
+    ],
+  });
+  /** The setup with `players` investigators (tank, seeker, rogue, mystic in player order) and `seed`. */
+  const dealt = (players: number, seed = 1) =>
+    scenario.compileSetup(
+      { ...ctx, scenario: def },
+      makeSetupOptions({ seed, investigators: investigatorSeats(players) }),
+    );
+  /** How many locations lie in front of each investigator. */
+  const countsInFront = (players: number) => {
+    const counts: Record<string, number> = {};
+    for (const { inFrontOf } of dealt(players).cards)
+      if (inFrontOf !== undefined) counts[inFrontOf] = (counts[inFrontOf] ?? 0) + 1;
+    return counts;
+  };
+
+  it.each([
+    { players: 1, inFront: { tank: 5 } },
+    { players: 2, inFront: { tank: 3, seeker: 2 } },
+    { players: 3, inFront: { tank: 2, seeker: 2, rogue: 1 } },
+    { players: 4, inFront: { tank: 2, seeker: 1, rogue: 1, mystic: 1 } },
+  ])(
+    'deals 5 woods one each in player order with $players investigators',
+    ({ players, inFront }) => {
+      expect(countsInFront(players)).toEqual(inFront);
+    },
+  );
+
+  it('puts the dealt woods on the map with no cell of its layout, and leaves the other 2 out', () => {
+    const command = dealt(2);
+
+    expect(command.cards.filter((card) => card.zone.kind === 'location')).toHaveLength(5);
+    expect(command.cards.filter((card) => woods.includes(card.code))).toHaveLength(5);
+    expect(command.maps?.[main]?.layout).toEqual({});
+  });
+
+  it.each([1, 2, 3, 4, 5])(
+    'starts each investigator at one of the woods in front of them, revealed with its clue (seed %i)',
+    (seed) => {
+      const command = dealt(2, seed);
+
+      for (const investigator of command.investigators) {
+        const start = command.cards.find((card) => card.id === investigator.locationId);
+        expect(start).toMatchObject({
+          inFrontOf: investigator.id,
+          faceUp: true,
+          tokens: { clue: 1 },
+        });
+      }
+      expect(command.cards.filter((card) => card.faceUp)).toHaveLength(2);
+    },
+  );
+
+  it('deals other woods with another seed', () => {
+    const codesDealt = (seed: number) => dealt(1, seed).cards.map((card) => card.code);
+
+    expect(codesDealt(1)).not.toEqual(codesDealt(2));
+  });
+
+  it('rejects dealing 5 woods with only 2 named', () => {
+    const tooFew = makeDefinition({
+      setup: [
+        { kind: 'addMap', mapId: main, name: 'Woods', locations: [] },
+        { kind: 'dealInFront', mapId: main, codes: ['woods_a', 'woods_b'].map(cardCode), count: 5 },
+      ],
+    });
+
+    expect(
+      rejectionOf(() => scenario.compileSetup({ ...ctx, scenario: tooFew }, makeSetupOptions())),
+    ).toEqual({ code: 'setupDealInFrontMismatch', count: 5, cards: 2 });
+  });
+});
+
 describe('compileSetup when on the number of investigators', () => {
   const ctx = {
     cards: cardDbFrom([
@@ -1480,6 +1634,107 @@ describe('compileSetup when on the number of investigators', () => {
     expect(
       command.cards.filter((card) => card.code === 'acolyte').map((card) => card.zone),
     ).toEqual(acolytes.map((locationId) => ({ kind: 'atLocation', locationId })));
+  });
+});
+
+describe('compileSetup when on the difficulty', () => {
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('water_street_dawn'),
+      blankLocation('water_street_dusk'),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /** River of Blood: the Dawn location on Easy or Standard, the Dusk one on Hard or Expert. */
+  const def = makeDefinition({
+    setup: [
+      {
+        kind: 'when',
+        condition: { kind: 'difficulty', in: ['hard', 'expert'] },
+        then: [mainMap('water_street_dusk')],
+        otherwise: [mainMap('water_street_dawn')],
+      },
+    ],
+  });
+
+  it.each<{ difficulty: Difficulty; inPlay: string }>([
+    { difficulty: 'easy', inPlay: 'water_street_dawn' },
+    { difficulty: 'standard', inPlay: 'water_street_dawn' },
+    { difficulty: 'hard', inPlay: 'water_street_dusk' },
+    { difficulty: 'expert', inPlay: 'water_street_dusk' },
+  ])('puts $inPlay into play on $difficulty', ({ difficulty, inPlay }) => {
+    const command = scenario.compileSetup(
+      { ...ctx, scenario: def },
+      makeSetupOptions({ difficulty }),
+    );
+
+    expect(
+      command.cards.filter((card) => card.zone.kind === 'location').map((card) => card.code),
+    ).toEqual([inPlay]);
+  });
+});
+
+describe('compileSetup when on the chaos bag', () => {
+  const bloodyScenario = scenarioId('bloody_scenario');
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('quiet_street'),
+      blankLocation('bloody_street'),
+      ...[roland].map(investigatorCardStats),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /** The bloody street when the bag holds exactly 2 blood tokens, else the quiet one. */
+  const def = makeDefinition({
+    id: bloodyScenario,
+    chaosBag: { easy: ['0'], standard: ['0'], hard: ['blood', 'blood'], expert: ['blood'] },
+    setup: [
+      {
+        kind: 'when',
+        condition: { kind: 'chaosBag', token: 'blood', count: 2 },
+        then: [mainMap('bloody_street')],
+        otherwise: [mainMap('quiet_street')],
+      },
+    ],
+  });
+  const locationsInPlay = (command: StartScenario) =>
+    command.cards.filter((card) => card.zone.kind === 'location').map((card) => card.code);
+
+  it.each<{ difficulty: Difficulty; inPlay: string }>([
+    { difficulty: 'standard', inPlay: 'quiet_street' },
+    { difficulty: 'hard', inPlay: 'bloody_street' },
+    { difficulty: 'expert', inPlay: 'quiet_street' },
+  ])(
+    'reads the standalone bag of $difficulty and puts $inPlay into play',
+    ({ difficulty, inPlay }) => {
+      const command = scenario.compileSetup(
+        { ...ctx, scenario: def },
+        makeSetupOptions({ difficulty }),
+      );
+
+      expect(locationsInPlay(command)).toEqual([inPlay]);
+    },
+  );
+
+  it('reads the campaign bag, which holds 2 blood tokens on Standard', () => {
+    const log = makeCampaignLog({
+      investigators: [rolandMember],
+      difficulty: 'standard',
+      chaosBag: ['0', 'blood', 'blood'],
+      scenarioIds: [bloodyScenario],
+      position: 0,
+    });
+
+    const command = scenario.compileSetup(
+      { ...ctx, scenario: def },
+      {
+        seed: 1,
+        investigators: [{ id: investigatorId('roland'), code: roland.code }],
+        campaign: log,
+      },
+    );
+
+    expect(locationsInPlay(command)).toEqual(['bloody_street']);
   });
 });
 

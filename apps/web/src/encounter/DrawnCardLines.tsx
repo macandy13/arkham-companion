@@ -43,6 +43,8 @@ export function DrawnCardLines({
         return t(`encounter.place.${place.kind}`, { card: place.card });
       case 'nextToDeck':
         return t(`encounter.place.nextToDeck.${place.deck}`);
+      case 'scenarioDeck':
+        return t('encounter.place.scenarioDeck', { deck: t(`scenarioDecks.${place.deck}`) });
       default:
         return assertNever(place);
     }

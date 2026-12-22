@@ -12,6 +12,7 @@ import {
   removeChaosToken,
   sealChaosToken,
   type SealChaosToken,
+  type SealedToken,
   tokenCounts,
 } from '@arkham/engine';
 import { cycledIndex, keptWithin } from '@arkham/util';
@@ -245,20 +246,18 @@ export function ChaosBag({ board }: { board: BoardView }) {
             <p>{t('chaosBag.noneSealed')}</p>
           ) : (
             <ul aria-label={t('chaosBag.sealed')} data-part="sealed">
-              {board.sealedTokens.map(({ token, investigatorId }, index) => (
+              {board.sealedTokens.map((sealed, index) => (
                 <li key={index}>
-                  <ChaosTokenFace token={token} />{' '}
-                  {t('chaosBag.sealedOn', {
-                    investigator: board.investigator(investigatorId).name,
-                  })}{' '}
+                  <ChaosTokenFace token={sealed.token} />{' '}
+                  {t('chaosBag.sealedOn', { holder: sealHolderName(board, sealed) })}{' '}
                   <button
                     type="button"
                     aria-label={t('chaosBag.releaseFrom', {
-                      token: t(`chaosToken.${token}`),
-                      investigator: board.investigator(investigatorId).name,
+                      token: t(`chaosToken.${sealed.token}`),
+                      holder: sealHolderName(board, sealed),
                     })}
                     disabled={busy}
-                    onClick={() => void actions.perform(releaseChaosToken(token, investigatorId))}
+                    onClick={() => void actions.perform(releaseChaosToken(sealed))}
                   >
                     {t('chaosBag.release')}
                   </button>
@@ -269,4 +268,11 @@ export function ChaosBag({ board }: { board: BoardView }) {
       </div>
     </section>
   );
+}
+
+/** The name of what `sealed` is sealed on: its investigator, or the card in play holding it. */
+function sealHolderName(board: BoardView, sealed: SealedToken): string {
+  return 'cardId' in sealed
+    ? board.cardFace(sealed.cardId).name
+    : board.investigator(sealed.investigatorId).name;
 }

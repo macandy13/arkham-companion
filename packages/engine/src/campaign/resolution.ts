@@ -8,6 +8,8 @@ import type { CampaignCommand } from './campaign_commands';
 import {
   changeTrauma,
   findCurrentScenarioId,
+  findInvestigator,
+  suppliesOf,
   findTraumaFate,
   type CampaignLog,
   type ScenarioOutcome,
@@ -73,15 +75,43 @@ export function proposeResolution(
   const proposal = proposeSteps(gameReader(ctx, game), steps);
   // A resolution's steps have no `decide`, so they never ask a question.
   const changes = proposal.kind === 'changes' ? proposal.changes : [];
+  const all: ProposedChange[] = [
+    ...storyRecordedInGame(game),
+    // The game's lasting bag changes come before the resolution's steps: they happened first,
+    // and a step may take out a token the game put in (Children of Blood's blood tokens).
+    ...(game.campaign ? chaosBagCommands(game.chaosBagChanges) : []),
+    ...changes,
+    ...game.investigators.flatMap(defeatConsequences),
+  ];
   return withoutChangesForEliminated(
     game.campaign,
-    withoutChangesForStandIns(ctx.scenario?.standIns, [
-      ...storyRecordedInGame(game),
-      ...changes,
-      ...(game.campaign ? chaosBagCommands(game.campaign.chaosBag, game.chaosBagChanges) : []),
-      ...game.investigators.flatMap(defeatConsequences),
-    ]),
+    withoutChangesForStandIns(
+      ctx.scenario?.standIns,
+      game.campaign ? withoutRemovalsOfMissingTokens(game.campaign.chaosBag, all) : all,
+    ),
   );
+}
+
+/**
+ * `changes` without each `RemoveChaosToken` of a token the campaign's bag won't hold by then,
+ * walking `logBag` through the changes in order. Removing a token that isn't there takes nothing
+ * (River of Blood's Resolution 2 removes a blood token that an Easy or Standard bag may lack), and
+ * the campaign would reject the command. A choice is left alone: the players pick it.
+ */
+function withoutRemovalsOfMissingTokens(
+  logBag: readonly ChaosToken[],
+  changes: readonly ProposedChange[],
+): ProposedChange[] {
+  let bag = logBag;
+  return changes.filter((change) => {
+    if (change.kind !== 'command') return true;
+    const { command: proposed } = change;
+    if (proposed.type === 'AddChaosToken') bag = [...bag, proposed.token];
+    if (proposed.type !== 'RemoveChaosToken') return true;
+    if (!bag.includes(proposed.token)) return false;
+    bag = withoutFirst(bag, proposed.token);
+    return true;
+  });
 }
 
 /**
@@ -122,6 +152,12 @@ function withoutChangesForStandIns(
   });
 }
 
+/** The investigators a campaign command names: its `code`, or each of a group's `uses`. */
+function codesOf(command: CampaignCommand): InvestigatorCode[] {
+  if (command.type === 'UseGroupSupplies') return command.uses.map(({ code }) => code);
+  return 'code' in command ? [command.code] : [];
+}
+
 /**
  * `changes` without those for an investigator after the change that eliminates them: being
  * killed or driven insane by the resolution, or trauma that reaches their health or sanity on
@@ -139,7 +175,7 @@ export function withoutChangesForEliminated(
   const eliminated = new Set<InvestigatorCode>();
   return changes.filter((change) => {
     if (change.kind === 'choice')
-      return !change.options.some((option) => 'code' in option && eliminated.has(option.code));
+      return !change.options.some((option) => codesOf(option).some((code) => eliminated.has(code)));
     if (change.kind !== 'command' || !('code' in change.command)) return true;
     const { command } = change;
     if (eliminated.has(command.code)) return false;
@@ -228,6 +264,11 @@ function gameReader(ctx: EngineContext, game: GameState): StepReader<'game'> {
       (step.victoryDisplay ? victoryPoints(ctx, game) : 0) +
       (step.perCardIn === undefined ? 0 : countOnTable(ctx, game, step.perCardIn)),
     cardName: (code) => cardStats(ctx.cards, code).name,
+    // The game's copy of the log, which the players' records during the game have changed.
+    carried: (code, supply) => {
+      const member = game.campaign && findInvestigator(game.campaign, code);
+      return member ? suppliesOf(member, supply) : 0;
+    },
   };
 }
 
@@ -248,24 +289,13 @@ function targetInvestigators(game: GameState, target: StepTarget): Investigator[
 
 /**
  * The chaos bag changes made in the game for the rest of the campaign, as campaign commands on
- * the log's bag. A permanent removal of a token the log's bag does not hold (one the scenario's
- * setup or a change for the scenario only put in) is left out: it takes nothing from the
- * campaign's bag, and the campaign would reject it.
+ * the log's bag. A removal of a token the bag doesn't hold (one the scenario's setup or a change
+ * for the scenario only put in) is dropped afterwards (`withoutRemovalsOfMissingTokens`).
  */
-function chaosBagCommands(
-  logBag: readonly ChaosToken[],
-  changes: readonly ChaosBagChange[],
-): ProposedChange[] {
-  let bag = logBag;
-  return changes.flatMap(({ token, change }) => {
-    if (change === 'add') {
-      bag = [...bag, token];
-      return [command({ type: 'AddChaosToken', token })];
-    }
-    if (!bag.includes(token)) return [];
-    bag = withoutFirst(bag, token);
-    return [command({ type: 'RemoveChaosToken', token })];
-  });
+function chaosBagCommands(changes: readonly ChaosBagChange[]): ProposedChange[] {
+  return changes.map(({ token, change }) =>
+    command({ type: change === 'add' ? 'AddChaosToken' : 'RemoveChaosToken', token }),
+  );
 }
 
 function defeatConsequences(investigator: Investigator): ProposedChange[] {

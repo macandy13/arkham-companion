@@ -15,6 +15,10 @@ describe('parseSpawn', () => {
       reads: [{ select: { among: { ...location, trait: trait('[[Arkham]]') } } }],
     },
     {
+      text: 'Any empty [[Arkham]] location',
+      reads: [{ select: { among: { ...location, trait: trait('[[Arkham]]'), empty: true } } }],
+    },
+    {
       text: 'Farthest empty location',
       reads: [{ select: { among: { ...location, empty: true }, best: farthest } }],
     },

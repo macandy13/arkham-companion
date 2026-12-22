@@ -26,6 +26,7 @@ import {
   putIntoThreatArea,
   replay,
   scenarioDeck,
+  scenarioDeckName,
   self,
   setAside,
   skillTest,
@@ -34,11 +35,8 @@ import {
   trait,
   whenRevealed,
   you,
-  zoneKey,
   type Command,
   type Event,
-  type GameState,
-  type Zone,
 } from './index';
 import {
   answer,
@@ -47,6 +45,7 @@ import {
   resolveRevelation,
   runFrom,
   stateAfter,
+  idsIn,
 } from '../test/utils';
 
 const hall = instanceId('hall');
@@ -81,11 +80,6 @@ const aliceInHall = newGame()
 const aliceNowhere = newGame().withLocation(hall, hallCard).withInvestigator(alice);
 
 const draw: Command = { type: 'DrawCard', investigatorId: alice, from: encounterDeck };
-
-/** Instance IDs in a zone, top first. */
-function idsIn(state: GameState, zone: Zone): string[] {
-  return state.order[zoneKey(zone)] ?? [];
-}
 
 describe('DrawCard', () => {
   it('reveals the top card and discards a plain treachery on top of the discard', () => {
@@ -635,7 +629,7 @@ describe('DrawCard of one named card', () => {
 });
 
 describe('DrawCard', () => {
-  const cultistDeck = scenarioDeck('cultist');
+  const cultistDeck = scenarioDeck(scenarioDeckName('cultist'));
   const drawCultist: Command = { type: 'DrawCard', investigatorId: alice, from: cultistDeck };
 
   it('spawns the top card of the Cultist deck engaged with the drawer and leaves the rest', () => {
@@ -918,6 +912,36 @@ describe('ShuffleEncounterDeck', () => {
       .start();
 
     expect(execute(context, state, shuffleDeck).events).toEqual([]);
+  });
+});
+
+describe('ShuffleScenarioDeck', () => {
+  const exploration = scenarioDeck(scenarioDeckName('exploration'));
+  const shuffleExploration: Command = {
+    type: 'ShuffleScenarioDeck',
+    deck: scenarioDeckName('exploration'),
+  };
+
+  it('shuffles that deck and leaves the encounter deck alone', () => {
+    const { context, state } = aliceInHall
+      .withCard(instanceId('path_a'), plainTreachery, exploration)
+      .withCard(instanceId('path_b'), plainTreachery, exploration)
+      .withCard(instanceId('encounter_card'), plainTreachery, encounterDeck)
+      .start();
+
+    const { state: after, events } = execute(context, state, shuffleExploration);
+
+    expect(events).toEqual([expect.objectContaining({ type: 'DeckShuffled', zone: exploration })]);
+    expect([...idsIn(after, exploration)].sort()).toEqual(['path_a', 'path_b']);
+    expect(idsIn(after, encounterDeck)).toEqual(['encounter_card']);
+  });
+
+  it('does nothing to an empty deck', () => {
+    const { context, state } = aliceInHall
+      .withCard(instanceId('encounter_card'), plainTreachery, encounterDeck)
+      .start();
+
+    expect(execute(context, state, shuffleExploration).events).toEqual([]);
   });
 });
 

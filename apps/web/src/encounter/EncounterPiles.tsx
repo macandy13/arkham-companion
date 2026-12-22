@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import type { BoardView, EncounterCardView } from '@arkham/engine';
+import type { BoardView, EncounterCardView, ScenarioDeckView } from '@arkham/engine';
 import { Token } from '../screens/Token';
 import { EncounterBack } from './EncounterBack';
 import { EncounterDialog, type HeaderPileKind } from './EncounterDialog';
@@ -40,6 +40,41 @@ export function EncounterPiles(props: PileProps) {
       </button>
       <HeaderPile pile="discard" {...props} />
       {open && <EncounterDialog {...props} start="deck" onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+/**
+ * A deck of the scenario's own (`ScenarioDeckView`, The Midnight Masks' Cultist deck) in its own
+ * header place beside the encounter deck, drawn the same way: an upright encounter card back with
+ * the cards left on its token. A tap opens the encounter dialog on it, to draw, search or shuffle.
+ */
+export function ScenarioDeckPile({ deck, ...props }: PileProps & { deck: ScenarioDeckView }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const count = deck.cards.length;
+  return (
+    <>
+      <button
+        type="button"
+        data-card="encounter"
+        data-scenario-deck={deck.deck}
+        onClick={() => setOpen(true)}
+      >
+        <EncounterBack />
+        <Token
+          kind="cards"
+          count={count}
+          label={t('header.scenarioDeckCount', { count, deck: t(`scenarioDecks.${deck.deck}`) })}
+        />
+      </button>
+      {open && (
+        <EncounterDialog
+          {...props}
+          start={{ scenarioDeck: deck.deck }}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </>
   );
 }

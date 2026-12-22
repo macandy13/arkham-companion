@@ -11,9 +11,11 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  scenarioDeck,
+  scenarioDeckName,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
-import { EncounterPiles, HeaderPile } from './EncounterPiles';
+import { EncounterPiles, HeaderPile, ScenarioDeckPile } from './EncounterPiles';
 import { PlayingOn } from '../state/gameActions.test_support';
 
 const study = instanceId('study');
@@ -343,6 +345,68 @@ describe('EncounterPiles', () => {
       await waitFor(() => expect(table.board.placeOf(frozenInFear)).toEqual(place));
     },
   );
+});
+
+describe('ScenarioDeckPile', () => {
+  const cultist = scenarioDeckName('cultist');
+  /** Alder in the Study, Herman Collins on top of Ruth Turner in the Cultist deck. */
+  const cultistDeckTable = () =>
+    PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alder, { locationId: study, name: 'Alder' })
+        .withScenarioDecks([cultist])
+        .withCard(instanceId('herman_collins'), blankEnemy('Herman Collins'), scenarioDeck(cultist))
+        .withCard(instanceId('ruth_turner'), blankEnemy('Ruth Turner'), scenarioDeck(cultist)),
+    );
+  const deckView = (table: PlayTable) => {
+    const [deck] = table.board.encounter.scenarioDecks;
+    if (deck === undefined) throw new Error('The table has no scenario deck');
+    return deck;
+  };
+  const openDeck = (table: PlayTable) => {
+    render(
+      <PlayingOn table={table}>
+        <ScenarioDeckPile deck={deckView(table)} board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: '2 cards left in the Cultist deck' }));
+    return within(screen.getByRole('dialog', { name: 'Cultist deck' }));
+  };
+
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(cleanup);
+
+  it('draws the top cultist, Herman Collins, for Alder', async () => {
+    const table = cultistDeckTable();
+    const dialog = openDeck(table);
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Draw for Alder' }));
+    await act(async () => {});
+
+    expect(deckView(table).cards.map((card) => card.name)).toEqual(['Ruth Turner']);
+  });
+
+  it('searches the Cultist deck top first and shuffles it when the search ends', async () => {
+    const table = cultistDeckTable();
+    const dialog = openDeck(table);
+    fireEvent.click(dialog.getByRole('button', { name: 'Search the deck' }));
+    const search = within(screen.getByRole('dialog', { name: 'Searching the Cultist deck (2)' }));
+    expect(
+      within(search.getByRole('list', { name: 'Cultist deck' }))
+        .getAllByRole('button')
+        .map((card) => card.ariaLabel),
+    ).toEqual(['Herman Collins', 'Ruth Turner']);
+
+    fireEvent.click(search.getByRole('button', { name: 'Shuffle the deck' }));
+    await act(async () => {});
+
+    expect(table.events).toContainEqual(
+      expect.objectContaining({ type: 'DeckShuffled', zone: scenarioDeck(cultist) }),
+    );
+  });
 });
 
 describe('HeaderPile', () => {

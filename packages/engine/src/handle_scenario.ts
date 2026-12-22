@@ -38,7 +38,8 @@ import {
 import { sameZone, setAside, type Zone } from './zone';
 import { clearTokensEvents, moveCardEvent } from './placement';
 import { CommandRejected } from './rejection';
-import type { GameState } from './state';
+import { sameSealHolder, sealHolderOf, type GameState } from './state';
+import { isInPlay } from './doom';
 import { cardStats, type EngineContext } from './cards';
 
 /**
@@ -59,25 +60,32 @@ export function handleChangeChaosBag(state: GameState, cmd: ChangeChaosBag): Cha
 
 /**
  * `SealChaosToken`: one copy of a token out of the bag, sealed on an investigator still in the
- * scenario, since only cards in play seal; a release needs no such check, as leaving releases
- * everything. A token the bag doesn't hold seals nothing, as with `ChangeChaosBag`.
+ * scenario or a card in play, since only cards in play seal; a release needs no such check, as
+ * leaving releases everything. A token the bag doesn't hold seals nothing, as with
+ * `ChangeChaosBag`.
  */
 export function handleSealChaosToken(state: GameState, cmd: SealChaosToken): ChaosTokenSealed[] {
-  const investigator = activeInvestigator(state, cmd.investigatorId);
+  const holder = sealHolderOf(cmd);
+  if ('cardId' in holder) {
+    const card = requireCard(state.cards, holder.cardId);
+    if (!isInPlay(state, card))
+      throw new CommandRejected({ code: 'cardNotInPlay', cardId: card.id });
+  } else activeInvestigator(state, holder.investigatorId);
   if (!state.chaosBag.includes(cmd.token)) return [];
-  return [{ type: 'ChaosTokenSealed', token: cmd.token, investigatorId: investigator.id }];
+  return [{ type: 'ChaosTokenSealed', token: cmd.token, ...holder }];
 }
 
-/** `ReleaseChaosToken`: one copy of a token sealed on the investigator back into the bag. */
+/** `ReleaseChaosToken`: one copy of a token sealed on the holder back into the bag. */
 export function handleReleaseChaosToken(
   state: GameState,
   cmd: ReleaseChaosToken,
 ): ChaosTokenReleased[] {
+  const holder = sealHolderOf(cmd);
   const sealed = state.sealedTokens.some(
-    (each) => each.token === cmd.token && each.investigatorId === cmd.investigatorId,
+    (each) => each.token === cmd.token && sameSealHolder(each, holder),
   );
   if (!sealed) return [];
-  return [{ type: 'ChaosTokenReleased', token: cmd.token, investigatorId: cmd.investigatorId }];
+  return [{ type: 'ChaosTokenReleased', token: cmd.token, ...holder }];
 }
 
 /**
@@ -361,4 +369,17 @@ function doomRemoval(state: GameState, advancing: InstanceId): TokensChanged[] {
     clearTokensEvents(inv, ['doom']),
   );
   return [...fromCards, ...fromPlayerCards];
+}
+
+/**
+ * A token sealed on a card goes back into the bag once the card has left play, however it left
+ * (Rules Reference, "Seal"): checked after every step, as defeat is, so no move has to know.
+ */
+export function releasedFromCardsOutOfPlay(state: GameState): ChaosTokenReleased[] {
+  return state.sealedTokens.flatMap((sealed): ChaosTokenReleased[] => {
+    if (!('cardId' in sealed)) return [];
+    const card = state.cards[sealed.cardId];
+    if (card !== undefined && isInPlay(state, card)) return [];
+    return [{ type: 'ChaosTokenReleased', token: sealed.token, cardId: sealed.cardId }];
+  });
 }

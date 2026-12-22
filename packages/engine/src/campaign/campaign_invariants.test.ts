@@ -1,4 +1,4 @@
-import { interludeId, scenarioId } from '../ids';
+import { interludeId, scenarioId, supplyId } from '../ids';
 import { describe, expect, it } from 'vitest';
 import {
   agnesMember,
@@ -62,6 +62,14 @@ describe('checkInvariants', () => {
         investigators: [rolandMember, daisyMember, agnesMember, wendyMember, skidsMember],
       },
       violation: 'team has 5 investigators',
+    },
+    {
+      name: 'Roland carrying -1 rope',
+      log: {
+        ...started,
+        investigators: [{ ...rolandMember, supplies: { [supplyId('rope')]: -1 } }],
+      },
+      violation: 'investigator 01001 carries -1 rope',
     },
     {
       name: 'an interlude played twice',

@@ -129,6 +129,7 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
     // Nested branches have reads of their own; the rest build the table the players set up
     // the same in every campaign, so the preview needs no word on them.
     case 'when':
+    case 'choose':
     case 'oneAtRandom':
     case 'addMap':
     case 'buildEncounterDeck':
@@ -136,6 +137,7 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
     case 'shuffle':
     case 'replaceDeckCard':
     case 'dealBeneath':
+    case 'dealInFront':
     case 'attach':
       return [];
     default:
