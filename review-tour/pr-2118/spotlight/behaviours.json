@@ -1,25 +1,4 @@
 {
-  "head": "904657c77af514e0d00f2e86d1dc3c54df228158",
-  "behaviours": [
-    {
-      "texts": [],
-      "test": "play_phone.spec.ts › a phone held sideways keeps the map and the investigator panel on the screen",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-flow-picture_play_phone.spec.ts_a-phone-held-sideways-keeps-the-map-and-the-investigator-panel-on-the-screen.png",
-        "after": "after-golden-flow-picture_play_phone.spec.ts_a-phone-held-sideways-keeps-the-map-and-the-investigator-panel-on-the-screen.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "play_phone.spec.ts › open the map on a phone and go on from its strips",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-flow-picture_play_phone.spec.ts_open-the-map-on-a-phone-and-go-on-from-its-strips.png",
-        "after": "after-golden-flow-picture_play_phone.spec.ts_open-the-map-on-a-phone-and-go-on-from-its-strips.png"
-      },
-      "phone": {}
-    }
-  ]
+  "head": "c7773e1e91713921b647d2bbb7d4541bf77712c6",
+  "behaviours": []
 }
