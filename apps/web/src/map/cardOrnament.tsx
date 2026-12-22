@@ -28,6 +28,8 @@ export const LOCATION_FACE = {
   shroud: { x: 30, y: 270 },
   clues: { x: 450, y: 270 },
   disc: { radius: 22, setting: 26 },
+  /** How much larger the shroud, clue and doom discs are drawn at the far level (ML.5). */
+  farDiscScale: 1.6,
   /**
    * The tokens on it (its doom, then horror, damage and resources: `LocationView.otherTokens`), at
    * the medallion's height on either side of it on the foot plate, `first` from its middle and a
