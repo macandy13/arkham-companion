@@ -5,7 +5,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 ## Before the game
 
-- Play the prologue first, or start the campaign at The Witching Hour with the team's own investigators.
+- Play the prologue first: a campaign always starts there. A quick game of The Witching Hour skips it, and then has no fate choice and no fate tokens in the bag.
 - Set aside, as the app lists them: the six Arkham Woods, Anette Mason, the Agents of Azathoth and Agents of Shub-Niggurath sets, and the Witches' Circle (the back of act 3).
 - Check the chaos bag the app lists: The Circle Undone's bag for the difficulty, plus the 2 tokens of the fate choice.
 
@@ -25,7 +25,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **Moving in the woods (acts 1 and 2)**
 
-- [ ] The woods in front of you connect to one another; the app greys out another investigator's lane with "can't enter: in front of …".
+- [ ] The woods in front of you connect to one another; the app greys out another investigator's lane and its head reads "… can't enter".
 - [ ] Each wood's own text is done by hand: no investigating with 3–10 resources or 3–5 cards in hand, the resource and card swaps between woods, losing resources or discarding at random after clues are found there, committing across woods, the spawn when the last clue is found, and the wood that pulls a spawn to itself.
 
 **Agenda 1, TEMPERANCE • XIV**
@@ -39,7 +39,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **Act 2, Witch Hauntings**
 
-- [ ] One investigator spends the clues: advance by hand with "Advance to…". After it, the lanes are no longer greyed out for one another.
+- [ ] One investigator spends 1 clue per investigator: remove them by hand with the clue control, then "Advance to…" the next act. After it, the lanes are no longer greyed out for one another.
 
 **Act 3, Paths into Twilight**
 
@@ -63,7 +63,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **The end**
 
-- [ ] Act 4 advanced by defeating Anette Mason gives R1: the spell is broken, Mesmerizing Flute and Ritual Components are recorded, +1 experience each.
-- [ ] Act 4 advanced by clearing the Witches' Circle gives R2: the spell is broken, Mesmerizing Flute and Scrap of Torn Shadow, +1 experience each.
+- [ ] Once Anette Mason is defeated, "End the scenario" from the menu with resolution 1: the spell is broken, Mesmerizing Flute and Ritual Components are recorded, +1 experience each.
+- [ ] Once the Witches' Circle has no clues, "End the scenario" from the menu with resolution 2: the spell is broken, Mesmerizing Flute and Scrap of Torn Shadow, +1 experience each.
 - [ ] Without a resolution the spell is cast; on act 3 or 4 the Mesmerizing Flute is still recorded with +1 experience, on act 1 or 2 nothing.
 - [ ] Each investigator earns the Victory X of the victory display; deck upgrades are by hand.
