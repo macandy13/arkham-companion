@@ -1,0 +1,44 @@
+{
+  "head": "35f90179bc1e3385c5aaf079a4d310583d2a89db",
+  "behaviours": [
+    {
+      "texts": [
+        "Cultist deck"
+      ],
+      "test": "game_screen.spec.ts › a Locked Door on Rivertown, its slip crossing out investigating there",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-f5302031775792b9ce76-0-end.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-f5302031775792b9ce76-0-end.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [
+        "Release {{token}} from {{holder}}"
+      ],
+      "test": "game_screen.spec.ts › the chaos bag in its own dialog, the elder sign sealed on Roland Banks",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-e7ec12bf905afa46e828-0-end.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-e7ec12bf905afa46e828-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-e776634d314264668e16-0-end.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-e776634d314264668e16-0-end.png"
+      }
+    },
+    {
+      "texts": [
+        "Blood Money"
+      ],
+      "test": "lifecycle.spec.ts › a game is started, resumed, managed and backed up",
+      "tablet": {
+        "before": "before-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png",
+        "after": "after-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-4.png",
+        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-4.png"
+      }
+    }
+  ]
+}
