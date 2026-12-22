@@ -102,13 +102,13 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: smokeAndMirrors, cards: smokeAndMirrorsCards, textKey: 'smokeAndMirrors' },
   { definition: queenOfAsh, cards: queenOfAshCards, textKey: 'queenOfAsh' },
   { definition: riverOfBlood, cards: riverOfBloodCards, textKey: 'riverOfBlood' },
+  { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
   {
     definition: disappearanceAtTheTwilightEstate,
     // The missing persons are no player's investigators, so the scenario brings their cards.
     cards: cardDbWith(twilightEstateCards, missingPersonsCards),
     textKey: 'disappearanceAtTheTwilightEstate',
   },
-  { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
 ];
 
 /** Every playable campaign, in play order. */
@@ -128,14 +128,14 @@ export const CAMPAIGNS: readonly PlayableCampaign[] = [
   { definition: brethrenOfAsh, textKey: 'brethrenOfAsh', packCodes: ['core_2026'] },
   { definition: childrenOfBlood, textKey: 'childrenOfBlood', packCodes: ['cob'] },
   {
-    definition: theCircleUndone,
-    textKey: 'theCircleUndone',
-    packCodes: ['tcu', 'tsn', 'wos', 'fgg', 'uad', 'icc', 'bbt'],
-  },
-  {
     definition: theForgottenAge,
     textKey: 'theForgottenAge',
     // The Forgotten Age's deluxe box and its six Mythos packs; its campaign expansion reprints them.
     packCodes: ['tfa', 'tof', 'tbb', 'hote', 'tcoa', 'tdoy', 'sha', 'tfac'],
+  },
+  {
+    definition: theCircleUndone,
+    textKey: 'theCircleUndone',
+    packCodes: ['tcu', 'tsn', 'wos', 'fgg', 'uad', 'icc', 'bbt'],
   },
 ];

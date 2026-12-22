@@ -30,8 +30,8 @@ describe('CollectionScreen', () => {
       'Night of the ZealotCore SetRevised Core Set',
       'Brethren of AshCore Set (2026)',
       'Children of BloodChildren of Blood',
-      'The Circle UndoneThe Circle Undone',
       'The Forgotten AgeThe Forgotten Age',
+      'The Circle UndoneThe Circle Undone',
     ]);
   });
 
