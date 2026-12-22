@@ -105,7 +105,12 @@ function logReader(log: CampaignLog): StepReader<'log'> {
       // leave the campaign (Rules Reference, "Campaign Play"), so every seat counts; a replaced
       // one has left `investigators`.
       const holds = logConditionHolds(
-        { story: log.story, playerCount: log.investigators.length, difficulty: log.difficulty },
+        {
+          story: log.story,
+          playerCount: log.investigators.length,
+          difficulty: log.difficulty,
+          chaosBag: log.chaosBag,
+        },
         condition,
       );
       if (holds === undefined && condition.kind === 'story')
