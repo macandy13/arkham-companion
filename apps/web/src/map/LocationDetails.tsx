@@ -541,14 +541,14 @@ function InteractiveLocationCard({
   const [zoomed, setZoomed] = useState<CardFaceView>();
   const attach = useAttachCard(board, location.id);
   const bubble = useTokenBubble(board, location);
-  const slipActions: StripActions = {
+  const stripActions: StripActions = {
     onOpen: setZoomed,
     ...(attach.open ? { onAttach: attach.open } : {}),
     disabled: busy,
   };
   const strips = attachedStripCount(
     board.cardsIn({ kind: 'attachedTo', hostId: location.id }).length,
-    slipActions,
+    stripActions,
   );
   // The dialogs follow the drawing: HTML inside an SVG needs a foreignObject.
   return (
@@ -561,7 +561,7 @@ function InteractiveLocationCard({
         <LocationDrawing
           board={board}
           location={location}
-          slipActions={slipActions}
+          stripActions={stripActions}
           onDoubleTap={bubble.onDoubleTap}
         />
       </svg>
@@ -578,12 +578,12 @@ function InteractiveLocationCard({
 function LocationDrawing({
   board,
   location,
-  slipActions,
+  stripActions,
   onDoubleTap,
 }: {
   board: BoardView;
   location: LocationView;
-  slipActions?: StripActions;
+  stripActions?: StripActions;
   onDoubleTap: ((tile: Element) => void) | undefined;
 }) {
   return (
@@ -595,7 +595,7 @@ function LocationDrawing({
         location={location}
         attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
         remindersOn={(holder) => board.remindersOn(holder)}
-        {...(slipActions ? { slipActions } : {})}
+        {...(stripActions ? { stripActions } : {})}
         enemies={board.enemiesAt(location.id)}
         investigators={board.investigatorsAt(location.id)}
         turnOrder={board}

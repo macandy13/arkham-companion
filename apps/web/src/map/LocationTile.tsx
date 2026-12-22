@@ -102,7 +102,7 @@ export function LocationTile({
   turnOrder,
   attached,
   remindersOn,
-  slipActions,
+  stripActions,
   dragOf,
   onOpen,
   onDoubleTap,
@@ -119,7 +119,7 @@ export function LocationTile({
    */
   remindersOn: (holder: { card: InstanceId }) => readonly WordedReminder[];
   /** What a tap on a strip does where the tile is the location's card (`AttachedStrips`). */
-  slipActions?: StripActions;
+  stripActions?: StripActions;
   enemies: readonly MapEnemyView[];
   investigators: readonly InvestigatorView[];
   turnOrder: TurnOrder;
@@ -164,7 +164,7 @@ export function LocationTile({
       onPointerDown={onOpen || onDoubleTap ? onPointerDown : undefined}
       onClick={onOpen || onDoubleTap ? onClick : undefined}
     >
-      <AttachedStrips cards={attached} {...(slipActions ? { actions: slipActions } : {})} />
+      <AttachedStrips cards={attached} {...(stripActions ? { actions: stripActions } : {})} />
       <rect width={TILE.width} height={TILE.height} />
       <rect {...ART_WINDOW} />
       {picture && <ArtWindow picture={picture} area={LOCATION_ART} box={ART_WINDOW} />}
@@ -502,14 +502,14 @@ function AttachedStrips({
   const attach = actions?.onAttach;
   const count = attachedStripCount(cards.length, actions);
   if (count === 0) return null;
-  const folded = !actions && cards.length > MAP_STRIPS ? cards.length - (MAP_STRIPS - 1) : 0;
-  const shown = folded > 0 ? cards.slice(0, MAP_STRIPS - 1) : cards;
+  const folded = count < cards.length ? cards.length - (count - 1) : 0;
+  const shown = folded > 0 ? cards.slice(0, count - 1) : cards;
   // A strip's tap is its own, never half of the tile's double tap that opens the token bubble.
   return (
     <foreignObject {...stripsBox(count)}>
       <ul data-part="attached" aria-label={t('attached.title')}>
         {shown.map((card) => {
-          const slip = (
+          const strip = (
             <>
               <span data-part="name">{card.name}</span>
               <HostChanges changes={card.hostChanges} />
@@ -528,10 +528,10 @@ function AttachedStrips({
                     actions.onOpen(card);
                   }}
                 >
-                  {slip}
+                  {strip}
                 </button>
               ) : (
-                slip
+                strip
               )}
             </li>
           );

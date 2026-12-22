@@ -428,7 +428,7 @@
   padding-top: var(--card-strip-tuck);
 }
 
-/* Every box property set, so the slip outranks the home screen's framed `#app > main ul > li`. */
+/* Every box property set, so the strip outranks the home screen's framed `#app > main ul > li`. */
 #map svg [data-part='attached'] > li {
   --slip-colour: var(--color-card-encounter);
 
@@ -626,7 +626,7 @@
   border-inline-start-color: var(--color-face-page-shade);
 }
 
-/* The + after the last slip: no card, so no bar, just a small round button at the stack's end. */
+/* The + after the last strip: no card, so no bar, just a small round button at the stack's end. */
 #map svg [data-part='attached'] > li[data-part='attach'] {
   display: flex;
   height: calc(2 * var(--card-strip-height));
@@ -634,6 +634,12 @@
   padding: 0;
   border: none;
   background: none;
+}
+
+/* With no card attached the + is the first strip, so it tucks under the foot as the first card would. */
+#map svg [data-part='attached'] > li[data-part='attach']:first-child {
+  height: calc(2 * var(--card-strip-height) + var(--card-strip-tuck));
+  padding-top: var(--card-strip-tuck);
 }
 
 #map svg [data-part='attached'] > li[data-part='attach'] > button {
