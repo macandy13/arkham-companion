@@ -105,6 +105,26 @@ describe('DrawCard', () => {
     expect(idsIn(after, encounterDeck)).toEqual(['second_card']);
   });
 
+  it.each([
+    { what: 'vengeance 1', printed: { vengeance: 1 } },
+    { what: 'victory 1', printed: { victory: 1 } },
+  ])(
+    'puts a drawn treachery with $what into the victory display once it is revealed',
+    ({ printed }) => {
+      const { context, state } = aliceInHall
+        .withCard(
+          instanceId('serpent_curse'),
+          blankTreachery('serpent_curse', printed),
+          encounterDeck,
+        )
+        .start();
+
+      const after = stateAfter(context, state, draw);
+
+      expect(after.cards[instanceId('serpent_curse')]?.zone).toEqual({ kind: 'victoryDisplay' });
+    },
+  );
+
   it('spawns an enemy at the drawing investigator`s location and engages them', () => {
     const { context, state } = aliceInHall
       .withCard(instanceId('drawn_foe'), foeCard, encounterDeck)

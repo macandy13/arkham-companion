@@ -102,7 +102,7 @@ describe('LocationFocus', () => {
     expect(onGo).toHaveBeenCalledWith(attic);
   });
 
-  describe('the cards attached to the Hallway, as slips on its card', () => {
+  describe('the cards attached to the Hallway, as strips under its card', () => {
     /** The Hallway with Obscuring Fog attached and Hiding Spot's card data, which attaches to a location. */
     const foggyHallway = PlayTable.start(
       newGame()
@@ -123,18 +123,18 @@ describe('LocationFocus', () => {
       );
 
     it.each([
-      { slip: 'Read Obscuring Fog', opens: 'Obscuring Fog' },
-      { slip: 'Attach a card', opens: 'Attach a card to hallway' },
-    ])('opens the "$opens" dialog from a tap on "$slip"', ({ slip, opens }) => {
+      { strip: 'Read Obscuring Fog', opens: 'Obscuring Fog' },
+      { strip: 'Attach a card', opens: 'Attach a card to hallway' },
+    ])('opens the "$opens" dialog from a tap on "$strip"', ({ strip, opens }) => {
       renderFoggyHallway(false);
       const card = screen.getByRole('group', { name: 'The card of hallway' });
 
-      fireEvent.click(within(card).getByRole('button', { name: slip }));
+      fireEvent.click(within(card).getByRole('button', { name: strip }));
 
       expect(screen.getByRole('dialog', { hidden: true, name: opens })).toBeTruthy();
     });
 
-    it('keeps the slips off while a step is queued', () => {
+    it('keeps the strips off while a step is queued', () => {
       renderFoggyHallway(true);
       const card = screen.getByRole('group', { name: 'The card of hallway' });
 

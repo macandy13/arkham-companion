@@ -518,7 +518,7 @@ test('remind of the smoke-filled Hallway and remove the reminder', async ({ page
 });
 
 // Journey: the reminder a card leaves on the Hallway stays in view on the map – remind of
-// "Smoke-filled" from its details, close them, and read it on a slip on the Hallway's tile.
+// "Smoke-filled" from its details, close them, and read it as a pill on the Hallway's tile.
 test('see the smoke-filled Hallway on the map', async ({ page, pictureOf }) => {
   pictureOf(page.getByRole('region', { name: 'Map' }));
   const hallway = page
@@ -536,7 +536,7 @@ test('see the smoke-filled Hallway on the map', async ({ page, pictureOf }) => {
     await remind.getByRole('button', { name: 'Remind' }).click();
   });
 
-  await test.step('Close the details: the Hallway’s tile carries the slip "Smoke-filled"', async () => {
+  await test.step('Close the details: the Hallway’s tile carries the pill "Smoke-filled"', async () => {
     await details.getByRole('button', { name: 'Close' }).click();
     await expect(hallway.getByRole('listitem', { name: 'Reminder: Smoke-filled' })).toBeVisible();
   });
