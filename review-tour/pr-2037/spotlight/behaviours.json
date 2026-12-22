@@ -1,10 +1,10 @@
 {
-  "head": "812aa00ef31c02ac87aa4b9dc15a3c97ce5fc303",
+  "head": "d010df4158c1d5c00ff0440b7df7040c278abf29",
   "behaviours": [
     {
       "texts": [],
       "test": "play_decisions.spec.ts › answer a decision in its dialog",
-      "goldens": 24,
+      "goldens": 23,
       "tablet": {
         "before": "before-golden-flow-picture_play_decisions.spec.ts_answer-a-decision-in-its-dialog.png",
         "after": "after-golden-flow-picture_play_decisions.spec.ts_answer-a-decision-in-its-dialog.png"
