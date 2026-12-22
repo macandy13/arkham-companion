@@ -108,9 +108,10 @@
     Test: [`packages/engine/src/campaign/interlude.test.ts › proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, Agnes none) › crosses off all of them: roland’s 2 and daisy’s 1`](../../packages/engine/src/campaign/interlude.test.ts#L206)
   - A newcomer who replaces a killed or insane investigator starts without supplies; the supplies stay in the old investigator's section (our reading).
     Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › ReplaceInvestigator (Roland is killed, Daisy stays alive) › starts agnes without the rope roland carried`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L348)
-  - Each investigator spends the supply points the team's size grants (the prologue's 10, 7, 5 or 4 for 1 to 4 investigators), a supply bought once unless it may be taken more than once; every seat counts for the team's size, but only living investigators shop (our reading).
+  - Each investigator spends the supply points the team's size grants (the prologue's 10, 7, 5 or 4 for 1 to 4 investigators), a supply bought once unless it may be taken more than once, and points left unspent are lost; every seat counts for the team's size, but only living investigators shop (our reading).
     Test: [`packages/engine/src/campaign/supply_shop.test.ts › supply shop › grants $points points each to a team of $teamSize`](../../packages/engine/src/campaign/supply_shop.test.ts#L24)
-    Test: [`packages/engine/src/campaign/supply_shop.test.ts › supply shop › $what: $can`](../../packages/engine/src/campaign/supply_shop.test.ts#L36)
+    Test: [`packages/engine/src/campaign/supply_shop.test.ts › supply shop › can buy $what: $can`](../../packages/engine/src/campaign/supply_shop.test.ts#L36)
+    Test: [`packages/engine/src/campaign/supply_shop.test.ts › supply shop › records what roland bought in the shop’s order, leaving out what he didn’t`](../../packages/engine/src/campaign/supply_shop.test.ts#L42)
     Test: [`packages/engine/src/campaign/interlude.test.ts › proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, Agnes none) › opens a shop with 5 points for each living investigator of three`](../../packages/engine/src/campaign/interlude.test.ts#L243)
   - The supplies are chosen in the prologue, before the first scenario.
     Test: [`packages/engine/src/campaign/interlude.test.ts › findDueInterlude › names a prologue %s`](../../packages/engine/src/campaign/interlude.test.ts#L64)

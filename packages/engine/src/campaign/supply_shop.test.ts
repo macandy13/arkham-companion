@@ -12,7 +12,7 @@ import {
 const provisions: SupplyOffer = { supply: supplyId('provisions'), cost: 1, repeatable: true };
 const rope: SupplyOffer = { supply: supplyId('rope'), cost: 3 };
 const map: SupplyOffer = { supply: supplyId('map'), cost: 3 };
-/** The prologue's prices for provisions, rope and a map: 10, 7, 5 or 4 points each. */
+/** The prologue's provisions (1, more than once), rope and map (3 each), with 10, 7, 5 or 4 points each. */
 const prologueShop: SupplyShop = { points: [10, 7, 5, 4], offers: [provisions, rope, map] };
 
 describe('supply shop', () => {
@@ -33,7 +33,7 @@ describe('supply shop', () => {
     { what: 'a third provisions with 3 of 5 points spent', offer: provisions, can: true },
     { what: 'a map, 3 points, with 2 left', offer: map, can: false },
     { what: 'a second rope', offer: rope, can: false },
-  ])('$what: $can', ({ offer, can }) => {
+  ])('can buy $what: $can', ({ offer, can }) => {
     const ropeAndTwoProvisions = { [rope.supply]: 1, [provisions.supply]: 2 };
 
     expect(canBuyAnother(prologueShop, 7, ropeAndTwoProvisions, offer)).toBe(can);
