@@ -31,8 +31,8 @@ export function vengeancePoints(ctx: EngineContext, state: GameState): number {
 
 /**
  * The vengeance points of the cards in the victory display now, during play ("X is the number of
- * vengeance points in the victory display", The Untamed Wilds' reference card): a cleared location counts only once it
- * is there, as the scenario ends (`vengeancePoints`).
+ * vengeance points in the victory display", The Untamed Wilds' reference card): a cleared
+ * location counts only once it is there, as the scenario ends (`vengeancePoints`).
  */
 export function vengeanceInDisplay(ctx: EngineContext, state: GameState): number {
   return sum(
