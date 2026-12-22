@@ -16,7 +16,7 @@ import { describeDecision, optionNamed } from './describe_decision';
 import type { ChangeCause } from './change_cause';
 import type { Event } from './events';
 import { formatBoard } from './format_board';
-import { decisionId, type InstanceId, type InvestigatorId } from './ids';
+import { decisionId, type DecisionId, type InstanceId, type InvestigatorId } from './ids';
 import { checkInvariants } from './invariants';
 import { requireCard } from './lookup';
 import { advanceActionOf } from './card_actions';
@@ -626,6 +626,17 @@ export class PlayTable {
    */
   answerOnly(option: string, { for: decider }: { for?: InvestigatorRef } = {}): void {
     const decision = this.onlyOne(this.decidedBy(decider), 'open decision');
+    this.answerWith(decision, option);
+  }
+
+  /**
+   * Answers the open decision `id` by picking the option shown as `option`, for a caller that
+   * holds the decision itself: several open decisions can be about no card, as the setup steps
+   * the players do by hand are (`setupByHand:<text key>`), and no other verb tells them apart.
+   */
+  answerDecision(id: DecisionId, option: string): void {
+    const decision = pendingDecision(this.current, id);
+    if (!decision) throw this.error(`no open decision ${id}`);
     this.answerWith(decision, option);
   }
 

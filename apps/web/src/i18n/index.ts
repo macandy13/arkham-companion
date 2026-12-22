@@ -2,10 +2,12 @@ import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { appTexts as appDe } from './de/app';
 import { brethrenOfAshTexts as brethrenOfAshDe } from './de/brethren_of_ash';
+import { childrenOfBloodTexts as childrenOfBloodDe } from './de/children_of_blood';
 import { nightOfTheZealotTexts as nightOfTheZealotDe } from './de/night_of_the_zealot';
 import { theCircleUndoneTexts as theCircleUndoneDe } from './de/the_circle_undone';
 import { appTexts as appEn } from './en/app';
 import { brethrenOfAshTexts as brethrenOfAshEn } from './en/brethren_of_ash';
+import { childrenOfBloodTexts as childrenOfBloodEn } from './en/children_of_blood';
 import { interludeTestTexts } from './en/interlude_test';
 import { nightOfTheZealotTexts as nightOfTheZealotEn } from './en/night_of_the_zealot';
 import { theCircleUndoneTexts as theCircleUndoneEn } from './en/the_circle_undone';
@@ -46,10 +48,11 @@ export const campaignTexts: Record<'en' | 'de', readonly CampaignTexts[]> = {
   en: [
     nightOfTheZealotEn,
     brethrenOfAshEn,
+    childrenOfBloodEn,
     theCircleUndoneEn,
     ...(import.meta.env.MODE === 'e2e' ? [interludeTestTexts] : []),
   ],
-  de: [nightOfTheZealotDe, brethrenOfAshDe, theCircleUndoneDe],
+  de: [nightOfTheZealotDe, brethrenOfAshDe, childrenOfBloodDe, theCircleUndoneDe],
 };
 
 /** UI strings (not card text) per language; `en` is the fallback. */
