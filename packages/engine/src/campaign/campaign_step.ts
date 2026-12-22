@@ -23,12 +23,32 @@ export type StepSource = 'game' | 'log';
  * - `defeated`: everyone who was defeated, as an "Investigator Defeat" section reads ("each
  *   defeated investigator is killed", Blood Money), whatever ending the scenario reached.
  *
- * An interlude has no game to read a lead or a resignation from, so it names only `each`, the
- * living team.
+ * An interlude has no game to read a lead or a resignation from, so it names the living team:
+ * `each`, or those of them who carry a supply or carry none of it (`SupplyTarget`).
  */
 export type StepTarget<S extends StepSource = 'game'> = S extends 'game'
   ? 'each' | 'lead' | 'notResigned' | 'resigned' | 'defeated'
-  : 'each';
+  : 'each' | SupplyTarget;
+
+/**
+ * The living team members who carry at least one of a supply (`carrying`), or none of it
+ * (`lacking`), as Restless Nights asks: "each investigator without a blanket".
+ */
+export type SupplyTarget = { readonly carrying: SupplyId } | { readonly lacking: SupplyId };
+
+/**
+ * The trauma an `addTrauma` step deals: one kind, or `physicalOrMental` for the investigator to
+ * pick ("suffers 1 physical or 1 mental trauma"), offered as a choice of the two for each.
+ */
+type StepTrauma = TraumaKind | 'physicalOrMental';
+
+/**
+ * What a `pickBySupply` step changes for the investigator the players pick: experience or
+ * trauma, as an `awardXp` or `addTrauma` step does for its targets.
+ */
+type PickedChange =
+  | { readonly kind: 'awardXp'; readonly amount: number }
+  | { readonly kind: 'addTrauma'; readonly trauma: TraumaKind; readonly amount: number };
 
 /**
  * What a `when` step asks: the table and the game's copy of the log in a resolution
@@ -71,7 +91,7 @@ export type CampaignStep<S extends StepSource> =
   | {
       readonly kind: 'addTrauma';
       readonly to: StepTarget<S>;
-      readonly trauma: TraumaKind;
+      readonly trauma: StepTrauma;
       readonly amount: number;
       readonly choose?: true;
     }
@@ -102,6 +122,18 @@ export type CampaignStep<S extends StepSource> =
       readonly count: 'one' | 'all' | 'perInvestigator';
       readonly choose?: true;
       readonly short?: readonly CampaignStep<S>[];
+    }
+  /**
+   * The players pick one living investigator, whom `carrying` changes when they carry `supply`
+   * and `lacking` when they carry none: Restless Nights' lookout "checks their supplies to see if
+   * they have binoculars", earning experience with them and trauma without. Offered as a choice
+   * of one change per investigator. Only an interlude picks so.
+   */
+  | {
+      readonly kind: 'pickBySupply';
+      readonly supply: LogOnly<S, SupplyId>;
+      readonly carrying: PickedChange;
+      readonly lacking: PickedChange;
     }
   | { readonly kind: 'markKilled'; readonly to: StepTarget<S> }
   | { readonly kind: 'markInsane'; readonly to: StepTarget<S> }
@@ -377,13 +409,24 @@ function proposeStep<S extends StepSource>(
       if (amount <= 0) return [];
       return changesPerTarget(reader, step, (code) => ({ type: 'AwardXp', code, amount }));
     }
-    case 'addTrauma':
-      return changesPerTarget(reader, step, (code) => ({
-        type: 'AddTrauma',
-        code,
-        kind: step.trauma,
-        amount: step.amount,
+    case 'addTrauma': {
+      const { trauma, amount } = step;
+      if (trauma !== 'physicalOrMental')
+        return changesPerTarget(reader, step, (code) => traumaCommand(code, trauma, amount));
+      // Each investigator picks their own kind, so the choice is theirs, never whom it hits.
+      return reader.targets(step.to).map((code) => ({
+        kind: 'choice',
+        options: [traumaCommand(code, 'physical', amount), traumaCommand(code, 'mental', amount)],
       }));
+    }
+    case 'pickBySupply': {
+      const options = reader
+        .targets('each')
+        .map((code) =>
+          pickedCommand(code, reader.carried(code, step.supply) > 0 ? step.carrying : step.lacking),
+        );
+      return options.length > 0 ? [{ kind: 'choice', options }] : [];
+    }
     case 'earnCard':
       return changesPerTarget(reader, step, (code) => ({
         type: 'EarnCard',
@@ -423,6 +466,21 @@ function proposeStep<S extends StepSource>(
     }
     default:
       return assertNever(step);
+  }
+}
+
+function traumaCommand(code: InvestigatorCode, kind: TraumaKind, amount: number): CampaignCommand {
+  return { type: 'AddTrauma', code, kind, amount };
+}
+
+function pickedCommand(code: InvestigatorCode, change: PickedChange): CampaignCommand {
+  switch (change.kind) {
+    case 'awardXp':
+      return { type: 'AwardXp', code, amount: change.amount };
+    case 'addTrauma':
+      return traumaCommand(code, change.trauma, change.amount);
+    default:
+      return assertNever(change);
   }
 }
 

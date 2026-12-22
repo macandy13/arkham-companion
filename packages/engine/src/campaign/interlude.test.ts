@@ -18,6 +18,7 @@ import {
   type CampaignDefinition,
   type InvestigatorCode,
   type SupplyShop,
+  type SupplyTarget,
   type InterludeDefinition,
   type InterludeStep,
   type Difficulty,
@@ -284,6 +285,84 @@ describe('proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, 
         {
           kind: 'command',
           command: { type: 'RecordStory', key: then, value: { kind: 'flag', value: true } },
+        },
+      ],
+    });
+  });
+
+  it.each<{ to: SupplyTarget; hit: InvestigatorCode[] }>([
+    { to: { carrying: provisions }, hit: [rolandMember.code, daisyMember.code] },
+    { to: { lacking: provisions }, hit: [agnesMember.code] },
+  ])('deals 1 mental trauma to those the target $to names, $hit', ({ to, hit }) => {
+    const proposal = campaign.proposeInterlude(
+      expedition,
+      interludeOf({ kind: 'addTrauma', to, trauma: 'mental', amount: 1 }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: hit.map((code) => ({
+        kind: 'command',
+        command: { type: 'AddTrauma', code, kind: 'mental', amount: 1 },
+      })),
+    });
+  });
+
+  it('lets agnes, without provisions, pick 1 physical or 1 mental trauma', () => {
+    const proposal = campaign.proposeInterlude(
+      expedition,
+      interludeOf({
+        kind: 'addTrauma',
+        to: { lacking: provisions },
+        trauma: 'physicalOrMental',
+        amount: 1,
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'choice',
+          options: [
+            { type: 'AddTrauma', code: agnesMember.code, kind: 'physical', amount: 1 },
+            { type: 'AddTrauma', code: agnesMember.code, kind: 'mental', amount: 1 },
+          ],
+        },
+      ],
+    });
+  });
+
+  it('offers each living investigator as the pick: 2 experience with provisions, trauma without', () => {
+    const proposal = campaign.proposeInterlude(
+      {
+        ...expedition,
+        investigators: [
+          { ...rolandMember, supplies: { [provisions]: 2 } },
+          { ...daisyMember, fate: 'killed' },
+          agnesMember,
+        ],
+      },
+      interludeOf({
+        kind: 'pickBySupply',
+        supply: provisions,
+        carrying: { kind: 'awardXp', amount: 2 },
+        lacking: { kind: 'addTrauma', trauma: 'mental', amount: 1 },
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'choice',
+          options: [
+            { type: 'AwardXp', code: rolandMember.code, amount: 2 },
+            { type: 'AddTrauma', code: agnesMember.code, kind: 'mental', amount: 1 },
+          ],
         },
       ],
     });
