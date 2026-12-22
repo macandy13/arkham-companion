@@ -152,6 +152,7 @@ describe('The Witching Hour agendas', () => {
     ]).state;
 
     expect(state.meta.ended).toBe(true);
+    expect(state.meta.resolution).toBeUndefined();
     expect(Object.values(state.investigators).map((inv) => inv.status)).toEqual([
       'defeated',
       'defeated',

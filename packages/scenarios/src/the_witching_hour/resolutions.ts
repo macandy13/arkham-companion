@@ -58,6 +58,7 @@ export const witchingHourResolutions: ScenarioResolutions = {
   },
   none: [
     spellCast,
+    { kind: 'byHand', textKey: `${byHandKeyPrefix}.nightHowls` },
     {
       kind: 'when',
       condition: atStage('act', [3, 4]),

@@ -703,6 +703,20 @@ describe('proposeResolution', () => {
     expect(proposal).toEqual(trauma);
   });
 
+  it('adds no trauma after a card ability defeated alice', () => {
+    const resolutions: ScenarioResolutions = { byId: { [r1]: [] }, none: [] };
+    const { context, state } = table.start();
+    const defeated: Command = { type: 'DefeatInvestigator', investigatorId: alice };
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(context, state, defeated, endWith(r1)),
+      resolutions,
+    );
+
+    expect(proposal).toEqual([]);
+  });
+
   it('marks alice killed, with no trauma, after a card effect killed her', () => {
     const resolutions: ScenarioResolutions = { byId: { [r1]: [] }, none: [] };
     const { context, state } = table.start();

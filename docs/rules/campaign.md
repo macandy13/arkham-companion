@@ -9,10 +9,11 @@
   - Defeat by damage gives 1 physical trauma, and defeat by horror gives 1 mental trauma.
     Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › adds 1 physical trauma for a defeat by damage after the resolution steps`](../../packages/engine/src/campaign/resolution.test.ts#L636)
   - A defeat by a card ability gives trauma only if the ability says so.
+    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › adds no trauma after a card ability defeated alice`](../../packages/engine/src/campaign/resolution.test.ts#L706)
   - If both happen at once, the player picks which.
   - A card ability that says an investigator "is killed" (Umôrdhoth's Hunger) defeats them now; the resolution then marks them killed, with no defeat trauma.
     Test: [`packages/engine/src/triggers.test.ts › a card effect that kills investigators › defeats alice and bob, each defeat marked as a kill`](../../packages/engine/src/triggers.test.ts#L2422)
-    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › marks alice killed, with no trauma, after a card effect killed her`](../../packages/engine/src/campaign/resolution.test.ts#L706)
+    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › marks alice killed, with no trauma, after a card effect killed her`](../../packages/engine/src/campaign/resolution.test.ts#L720)
     - Umôrdhoth's Hunger kills each investigator whose hand is empty after its random discard; the game doesn't track hands, so it asks each investigator in turn whether theirs is empty.
       Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Umôrdhoth's Hunger › kills alice, whose hand is empty after her random discard, and leaves bob, who has cards left`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L236)
     - Umôrdhoth's Hunger then heals 1 damage from each enemy in play.
@@ -55,8 +56,10 @@
   Test: [`packages/scenarios/src/the_circle_undone/campaign.test.ts › The Circle Undone: the tarot reading before The Witching Hour › is due once the prologue is played`](../../packages/scenarios/src/the_circle_undone/campaign.test.ts#L24)
   Test: [`packages/scenarios/src/the_circle_undone/campaign.test.ts › The Circle Undone: the tarot reading before The Witching Hour › records $fate the fate and adds 2 $token tokens to the bag`](../../packages/scenarios/src/the_circle_undone/campaign.test.ts#L31)
   Test: [`packages/scenarios/src/the_circle_undone/campaign.test.ts › The Circle Undone: the tarot reading before The Witching Hour › lets the team pick who earns The Tower · XVI and Ace of Rods when accepting, the lead for both`](../../packages/scenarios/src/the_circle_undone/campaign.test.ts#L41)
+- An agenda whose back defeats each investigator still in the game ends the scenario without a resolution (The Witching Hour's The Night Howls: the act in play then picks R3 or R4; its weakness or 1 mental trauma is a by-hand line of the no-resolution steps).
+  Test: [`packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts › The Witching Hour agendas › defeats each investigator and ends the game without a resolution when The Night Howls advances`](../../packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts#L148)
 - A resolution step that asks which act was in play when the scenario ended reads the act current at the end (The Witching Hour without a resolution: the flute on act 3 or 4, nothing on act 1 or 2).
-  Test: [`packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts › The Witching Hour resolutions › casts the spell without a resolution on $act`](../../packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts#L227)
+  Test: [`packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts › The Witching Hour resolutions › casts the spell without a resolution on $act`](../../packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts#L243)
 - At the end of a scenario, revealed locations in play with Victory X and no clues go to the victory display.
   Test: [`packages/engine/src/board_view.test.ts › victoryPoints › counts the victory display and the cleared locations that print victory`](../../packages/engine/src/board_view.test.ts#L1468)
   - Experience equals the victory points in the display plus or minus the resolution's adjustments, and unspent experience carries over.
@@ -83,8 +86,8 @@
 - Return to the Night of the Zealot is the Night of the Zealot campaign, with its setup, log and chaos bag, played through the three Return to scenarios in order (the Return to box needs its Core Set).
   Test: [`packages/play_tester/src/campaign_run.test.ts › playing the Return to the Night of the Zealot campaign › plays the three Return to scenarios in order to the end, each game checked with no finding`](../../packages/play_tester/src/campaign_run.test.ts#L136)
 - A bonus "for each enemy beneath the act when the scenario ended" counts the cards beneath the scenario's last act, also when its advance ended the game (Smoke and Mirrors). Its Resolution 2 only follows another resolution, when the Servant of Flame was beneath the act, and adds 1 bonus experience on top.
-  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution with steps that read the cards beneath the act › awards 1 experience more for each of the three cards beneath the act`](../../packages/engine/src/campaign/resolution.test.ts#L1250)
-  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution with steps that read the cards beneath the act › still finds them beneath the act once it advanced out of the game`](../../packages/engine/src/campaign/resolution.test.ts#L1196)
+  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution with steps that read the cards beneath the act › awards 1 experience more for each of the three cards beneath the act`](../../packages/engine/src/campaign/resolution.test.ts#L1264)
+  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution with steps that read the cards beneath the act › still finds them beneath the act once it advanced out of the game`](../../packages/engine/src/campaign/resolution.test.ts#L1210)
 - Removing a chaos token the bag doesn't hold does nothing, and the rest of the effect still resolves ([Effects](https://arkhamdb.com/rules#Effects)); a resolution's removal too (River of Blood's Resolution 2 on a bag without blood tokens).
   Test: [`packages/engine/src/chaos_bag.test.ts › ChangeChaosBag › changes nothing when removing a token the bag does not hold`](../../packages/engine/src/chaos_bag.test.ts#L73)
   Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › a resolution removing a blood token, with a campaign bag of a skull › $name`](../../packages/engine/src/campaign/resolution.test.ts#L276)

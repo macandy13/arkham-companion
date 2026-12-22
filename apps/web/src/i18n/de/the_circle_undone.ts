@@ -19,6 +19,8 @@ export const theCircleUndoneTexts = {
     },
     theWitchingHour: {
       resolution: {
+        nightHowls:
+          'Falls „The Night Howls“ vorgerückt ist: Jeder Ermittler fügt seinem Deck eine zufällige Basis-Schwäche mit Omen oder Fluch hinzu oder erleidet 1 mentales Trauma, falls er das nicht kann.',
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
       },
     },
