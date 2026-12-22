@@ -24,6 +24,7 @@ import { actionCost, type ActionCostQuery, type BasicAction } from './action_cos
 import { enterCost } from './enter_costs';
 import {
   effectiveValue,
+  modifiedValue,
   handSize,
   isLocationCost,
   modifiersOn,
@@ -292,6 +293,11 @@ export type LocationView = LocationViewBase &
         revealed: true;
         /** Its shroud now, constant abilities included (`effectiveValue`). */
         shroud: number;
+        /**
+         * The shroud its revealed side prints (`CardStats.shroud`), which the map tile sets against
+         * `shroud` to show what the cards in play change.
+         */
+        printedShroud: number;
         /**
          * The clue value its revealed side prints (`CardStats.clues`), "2 per investigator", which
          * the card draws with the clues left (`clues`) on it.
@@ -1834,6 +1840,7 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
       ? {
           revealed: true as const,
           shroud: effectiveValue(ctx, state, location, 'shroud'),
+          printedShroud: modifiedValue(ctx, state, location, 'shroud').printed,
           printedClues: clues ?? NO_CLUES,
           clueValue: resolveValue(clues ?? NO_CLUES, state.meta.playerCount),
           ...listIfAny('printedActions', printedActions(actions ?? [])),

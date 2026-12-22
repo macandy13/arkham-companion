@@ -491,6 +491,7 @@ describe('locations', () => {
         map: mapId('main'),
         revealed: true,
         shroud: 3,
+        printedShroud: 3,
         printedClues: { fixed: 2, perInvestigator: 0 },
         clueValue: 2,
         clues: 2,
@@ -628,7 +629,7 @@ describe('locations', () => {
     expect(boardView(context, state).location(study)).toMatchObject({ clueValue: 4 });
   });
 
-  it('reads the doom on a location and a shroud that its attachments raise', () => {
+  it('reads the doom on a location and a shroud that its attachments raise over the printed one', () => {
     const { context, state } = house
       .withLocation(instanceId('cellar'), blankLocation('cellar', { shroud: 2 }), {
         revealed: true,
@@ -643,6 +644,7 @@ describe('locations', () => {
 
     expect(boardView(context, state).location(byName('cellar'))).toMatchObject({
       shroud: 4,
+      printedShroud: 2,
       doom: 1,
     });
   });
