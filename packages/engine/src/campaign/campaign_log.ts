@@ -64,6 +64,11 @@ export interface CampaignInvestigator {
   readonly supplies?: Readonly<Partial<Record<SupplyId, number>>>;
 }
 
+/** The number a count record holds; 0 for no record or one of another kind. */
+export function countRecord(value: StoryValue | undefined): number {
+  return value?.kind === 'count' ? value.value : 0;
+}
+
 /** How many of `supply` `investigator` carries; 0 for one they never had or used up. */
 export function suppliesOf(investigator: CampaignInvestigator, supply: SupplyId): number {
   return investigator.supplies?.[supply] ?? 0;
