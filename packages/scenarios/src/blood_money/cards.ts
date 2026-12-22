@@ -71,7 +71,12 @@ export const BLOOD_MONEY_CODES = {
   bloodCrazedZealot: cardCode('13113'),
 } as const;
 
-/** Blood Money's resolutions, both reached through act 3, Bloodbath. */
+/**
+ * Blood Money's resolutions, both printed on act 3, Bloodbath: R1 once Howard Wilkes is defeated,
+ * R2 once each surviving investigator has resigned. The game reaches R1 on its own; when the last
+ * investigators resign, it ends without a resolution and the players pick R2 in the resolution
+ * dialog instead (#2096).
+ */
 export const BLOOD_MONEY_RESOLUTIONS = {
   wilkesDefeated: resolutionId('R1'),
   escapedTheParty: resolutionId('R2'),
@@ -112,7 +117,8 @@ const howards = [
  * Blood Money's cards as printed, entered by hand from ArkhamDB (whose shared sets come from
  * `childrenOfBloodCardDefs`, New Horizons' Bloodthirst and Sanguine Secrets and the Core Set
  * (2026)'s Arcane Lock). Only what a round needs is rules: printed values, keywords, the resign
- * actions, the last agenda's defeat and act 3's Resolution 1 once Howard Wilkes is defeated.
+ * actions, the last agenda's defeat and act 3's Resolution 1 once Howard Wilkes is defeated (any
+ * advance of act 3 ends in R1; its R2 objective is picked by hand, see `BLOOD_MONEY_RESOLUTIONS`).
  * Sanguine Rebirth is marked `byHand`; the "gains victory 0" of the first two agendas, the
  * agendas' and acts' other reverse sides, act 1's parley (Codex A) and Priscilla Thomas's (Codex
  * B), the locations' abilities, the bosses' forced abilities and Predator are played from the

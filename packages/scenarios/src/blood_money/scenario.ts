@@ -6,10 +6,9 @@ import {
   type CountedToken,
   type ScenarioDefinition,
   type SetupStep,
-  type StoryCondition,
 } from '@arkham/engine';
 import { AFFLICTED_COPIES, CHILDREN_OF_BLOOD_CODES } from '../children_of_blood/cards';
-import { BLOOD_STORY } from '../children_of_blood/story';
+import { BLOOD_STORY, logSays } from '../children_of_blood/story';
 import { referenceCard } from '../reference_card';
 import { BLOOD_MONEY_CODES, BLOOD_MONEY_SETS, PENTHOUSE_CELLS } from './cards';
 import { bloodMoneyResolutions } from './resolutions';
@@ -20,7 +19,6 @@ const sets = BLOOD_MONEY_SETS;
 /** Howard Wilkes's penthouse at the top of a rebuilt building in Northside. */
 export const PENTHOUSE = mapId('penthouse');
 
-const holds = (key: string): StoryCondition => ({ kind: 'flag', key, value: true });
 const easy = { kind: 'difficulty', in: ['easy'] } as const;
 const easyOrStandard = { kind: 'difficulty', in: ['easy', 'standard'] } as const;
 
@@ -76,7 +74,7 @@ const howardWilkes: SetupStep = {
  */
 const juliaStern: SetupStep = {
   kind: 'when',
-  condition: { kind: 'story', story: holds(BLOOD_STORY.killedJuliaStern) },
+  condition: { kind: 'story', story: logSays(BLOOD_STORY.killedJuliaStern) },
   then: [],
   otherwise: [
     {
@@ -136,7 +134,9 @@ const hardBag: readonly ChaosToken[] = [
  *
  * The chaos bag is the guide's for a standalone game; the setup's cultist token comes on top of
  * it, as in a campaign. The reference card (13068) is entered by hand from ArkhamDB; its tokens'
- * other effects are done by hand.
+ * other effects are done by hand. Done by hand: Bloodbath's "if each surviving investigator has
+ * resigned" ending, which the players pick as R2 in the resolution dialog instead of no
+ * resolution (#2096).
  */
 export const bloodMoney: ScenarioDefinition = {
   id: scenarioId('blood-money'),
@@ -187,7 +187,7 @@ export const bloodMoney: ScenarioDefinition = {
     ...suspiciousGuests,
     {
       kind: 'when',
-      condition: { kind: 'story', story: holds(BLOOD_STORY.defeatedZburamoarte) },
+      condition: { kind: 'story', story: logSays(BLOOD_STORY.defeatedZburamoarte) },
       then: [
         {
           kind: 'replaceDeckCard',

@@ -40,3 +40,33 @@ The interlude between New Horizons and Blood Money ([campaign guide](https://ima
   - If he joins, any one investigator may become the bearer of Charlie Kane; nobody has to.
     Test: [`packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts › Friends in Low Places › lets one investigator, picked by the players, take Charlie Kane when nobody has The Blood Blight`](../../../packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts#L107)
     Test: [`packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts › Friends in Low Places › writes nothing when the players leave Charlie Kane out`](../../../packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts#L129)
+
+## Blood Money
+
+Read from the campaign guide (setup and resolutions) and the cards on ArkhamDB.
+
+- Setup puts Office, Study, Dining Hall, Kitchen and the Foyer into play, with the investigators at the Foyer, and Priscilla Thomas at the Dining Hall.
+  Test: [`packages/scenarios/src/blood_money/blood_money.test.ts › Blood Money setup › puts the five starting locations into play and starts the investigators at the Foyer`](../../../packages/scenarios/src/blood_money/blood_money.test.ts#L108)
+  Test: [`packages/scenarios/src/blood_money/blood_money.test.ts › Blood Money setup › spawns Priscilla Thomas at the Dining Hall`](../../../packages/scenarios/src/blood_money/blood_money.test.ts#L145)
+- A Suspicious Guest spawns at the Study, at the Office too with 2 or more investigators and at the Dining Hall with 3 or 4; the rest are removed down to 3, which go into the encounter deck.
+  Test: [`packages/scenarios/src/blood_money/blood_money.test.ts › Blood Money setup › spawns Suspicious Guests at $guests with $players investigators, 3 more in the encounter deck`](../../../packages/scenarios/src/blood_money/blood_money.test.ts#L128)
+- Howard Wilkes and Julia Stern are set aside in the version of the difficulty; the Master Bedroom always, the Balcony on Easy or Standard (left out on Hard or Expert).
+  Test: [`packages/scenarios/src/blood_money/blood_money.test.ts › Blood Money setup › sets $howard and $julia aside on $difficulty, the Balcony too: $balcony`](../../../packages/scenarios/src/blood_money/blood_money.test.ts#L175)
+- Every Child of Blood, every Spawn of Zburamoarte, the Sanguine Rebirths, the Sanguine Secrets enemies (never Morbid Rituals) and Chosen of Zburamoarte are set aside; the Afflicted set joins the encounter deck only with 3 or 4 investigators, and a cultist token joins the bag.
+  Test: [`packages/scenarios/src/blood_money/blood_money.test.ts › Blood Money setup › sets aside the Children of Blood, Spawn of Zburamoarte, Sanguine Rebirth, the Sanguine Secrets enemies and Chosen of Zburamoarte`](../../../packages/scenarios/src/blood_money/blood_money.test.ts#L189)
+  Test: [`packages/scenarios/src/blood_money/blood_money.test.ts › Blood Money setup › shuffles $afflicted Afflicted cards into the deck with $players investigators`](../../../packages/scenarios/src/blood_money/blood_money.test.ts#L226)
+  Test: [`packages/scenarios/src/blood_money/blood_money.test.ts › Blood Money setup › adds a cultist token to the chaos bag`](../../../packages/scenarios/src/blood_money/blood_money.test.ts#L238)
+- Agenda 2 is Feeding Frenzy (v. II) once the log says the investigators defeated Zburamoarte, else (v. I); Julia Stern stays out once River of Blood recorded that she was killed.
+  Test: [`packages/scenarios/src/blood_money/blood_money.test.ts › Blood Money setup in the campaign › builds the agenda deck $agendas from the log`](../../../packages/scenarios/src/blood_money/blood_money.test.ts#L253)
+  Test: [`packages/scenarios/src/blood_money/blood_money.test.ts › Blood Money setup in the campaign › sets $julia Julia Stern aside when the log says $story`](../../../packages/scenarios/src/blood_money/blood_money.test.ts#L261)
+- Under a Blood Moon's back defeats every investigator still in the game, so the game ends without a resolution; defeating Howard Wilkes advances Bloodbath to Resolution 1. Its other objective, "each surviving investigator has resigned" (Resolution 2), is picked by hand in the resolution dialog (#2096).
+  Test: [`packages/scenarios/src/blood_money/blood_money.test.ts › Blood Money agendas and acts › defeats each investigator still in the game as Under a Blood Moon, the last agenda, advances`](../../../packages/scenarios/src/blood_money/blood_money.test.ts#L271)
+  Test: [`packages/scenarios/src/blood_money/blood_money.test.ts › Blood Money agendas and acts › ends the game in R1 as Bloodbath advances once Howard Wilkes is defeated`](../../../packages/scenarios/src/blood_money/blood_money.test.ts#L283)
+- Investigator Defeat: each defeated investigator is killed, whatever the ending.
+  Test: [`packages/scenarios/src/blood_money/blood_money.test.ts › Blood Money resolutions › kills the investigator defeated during the game, whatever the resolution`](../../../packages/scenarios/src/blood_money/blood_money.test.ts#L347)
+- R1 records that the investigators stopped the children of blood and wins the campaign; R2 records that they failed, with 1 physical and 1 mental trauma, and still wins it; no resolution records the failure and loses it.
+  Test: [`packages/scenarios/src/blood_money/blood_money.test.ts › Blood Money resolutions › R1 records that the investigators stopped the children of blood and wins the campaign`](../../../packages/scenarios/src/blood_money/blood_money.test.ts#L316)
+  Test: [`packages/scenarios/src/blood_money/blood_money.test.ts › Blood Money resolutions › R2 records that they failed, gives 1 physical and 1 mental trauma and wins the campaign`](../../../packages/scenarios/src/blood_money/blood_money.test.ts#L361)
+  Test: [`packages/scenarios/src/blood_money/blood_money.test.ts › Blood Money resolutions › without a resolution, as Under a Blood Moon defeats the tank, records that they failed and loses the campaign`](../../../packages/scenarios/src/blood_money/blood_money.test.ts#L372)
+- The epilogue follows the log: Epilogue 1 after a failure; after stopping the children of blood, Epilogue 2 if Zburamoarte was defeated (and 4 if Julia Stern was spared), else Epilogue 3.
+  Test: [`packages/scenarios/src/blood_money/blood_money.test.ts › Blood Money resolutions › R1 in a campaign whose log says $story names $epilogue`](../../../packages/scenarios/src/blood_money/blood_money.test.ts#L339)

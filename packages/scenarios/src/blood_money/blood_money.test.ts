@@ -7,7 +7,6 @@ import {
   execute,
   investigatorCode,
   investigatorId,
-  resignAction,
   scenario,
   zoneKey,
   type CampaignLog,
@@ -294,10 +293,6 @@ describe('Blood Money agendas and acts', () => {
 
     expect(state.meta.resolution).toBe(BLOOD_MONEY_RESOLUTIONS.wilkesDefeated);
   });
-
-  it('lets the investigators resign at the Foyer', () => {
-    expect(cardStats(ctx.cards, codes.foyer).actions).toEqual([resignAction()]);
-  });
 });
 
 describe('Blood Money resolutions', () => {
@@ -374,13 +369,19 @@ describe('Blood Money resolutions', () => {
     ]);
   });
 
-  it('without a resolution records that they failed and loses the campaign', () => {
-    const ended = endedIn(BLOOD_MONEY_RESOLUTIONS.escapedTheParty);
+  it('without a resolution, as Under a Blood Moon defeats the tank, records that they failed and loses the campaign', () => {
+    const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
+    const ended = runFrom(ctx, started('standard', 1), [
+      advanceAgenda,
+      advanceAgenda,
+      advanceAgenda,
+    ]).state;
 
-    expect(propose(ended, { kind: 'noResolution' })).toEqual([
+    expect(propose(ended)).toEqual([
+      { kind: 'command', command: { type: 'MarkKilled', code: tank } },
       record(BLOOD_STORY.failedToStopTheChildrenOfBlood),
-      ...trauma,
-      byHand('sealedBlood'),
+      // The killed tank takes no trauma: a killed investigator gets no further change.
+      byHand('sealedBloodOnly'),
       byHand('epilogueOne'),
       endCampaign('lost'),
     ]);

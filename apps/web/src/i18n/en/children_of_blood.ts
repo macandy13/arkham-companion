@@ -44,6 +44,8 @@ export const childrenOfBloodTexts = {
           'Each investigator earns 1 bonus experience for each Civilian enemy beneath the scenario reference card when the scenario ended.',
         sealedBlood:
           'Each investigator who ended the scenario with 2 blood tokens sealed on them becomes the bearer of The Blood Blight weakness, if they are not already. If at least 1 investigator has The Blood Blight in their deck, add the Chosen of Zburamoarte reward to the player card pool.',
+        sealedBloodOnly:
+          'Each investigator who ended the scenario with 2 blood tokens sealed on them becomes the bearer of The Blood Blight weakness, if they are not already.',
         epilogueOne: 'Read Epilogue 1 in the campaign guide.',
         epilogueTwo: 'Read Epilogue 2 in the campaign guide.',
         epilogueTwoAndFour: 'Read Epilogues 2 and 4 in the campaign guide.',

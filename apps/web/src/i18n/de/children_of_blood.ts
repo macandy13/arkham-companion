@@ -44,6 +44,8 @@ export const childrenOfBloodTexts = {
           'Jeder Ermittler erhält 1 Bonus-Erfahrung für jeden Zivilisten-Gegner, der bei Szenarioende unter der Szenario-Übersichtskarte lag.',
         sealedBlood:
           'Jeder Ermittler, der das Szenario mit 2 auf ihm versiegelten Blut-Markern beendet hat, wird Träger der Schwäche The Blood Blight, falls er es nicht schon ist. Hat mindestens 1 Ermittler The Blood Blight im Deck, kommt die Belohnung Chosen of Zburamoarte in den Spielerkartenvorrat.',
+        sealedBloodOnly:
+          'Jeder Ermittler, der das Szenario mit 2 auf ihm versiegelten Blut-Markern beendet hat, wird Träger der Schwäche The Blood Blight, falls er es nicht schon ist.',
         epilogueOne: 'Lest Epilog 1 im Kampagnenleitfaden.',
         epilogueTwo: 'Lest Epilog 2 im Kampagnenleitfaden.',
         epilogueTwoAndFour: 'Lest Epilog 2 und 4 im Kampagnenleitfaden.',

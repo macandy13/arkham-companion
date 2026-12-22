@@ -1,15 +1,8 @@
-import type {
-  ResolutionStep,
-  ScenarioResolutions,
-  StoryCondition,
-  StoryValue,
-} from '@arkham/engine';
-import { BLOOD_STORY } from '../children_of_blood/story';
+import type { ResolutionStep, ScenarioResolutions, StoryValue } from '@arkham/engine';
+import { BLOOD_STORY, logSays } from '../children_of_blood/story';
 import { BLOOD_MONEY_RESOLUTIONS } from './cards';
 
 const yes: StoryValue = { kind: 'flag', value: true };
-const holds = (key: string): StoryCondition => ({ kind: 'flag', key, value: true });
-
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.bloodMoney.resolution';
 
@@ -52,11 +45,11 @@ const sealedBlood = byHand('sealedBlood');
  */
 const epilogueAfterStopping: ResolutionStep = {
   kind: 'when',
-  condition: { kind: 'story', story: holds(BLOOD_STORY.defeatedZburamoarte) },
+  condition: { kind: 'story', story: logSays(BLOOD_STORY.defeatedZburamoarte) },
   then: [
     {
       kind: 'when',
-      condition: { kind: 'story', story: holds(BLOOD_STORY.sparedJuliaStern) },
+      condition: { kind: 'story', story: logSays(BLOOD_STORY.sparedJuliaStern) },
       then: [byHand('epilogueTwoAndFour')],
       otherwise: [byHand('epilogueTwo')],
     },
@@ -75,7 +68,8 @@ export const bloodMoneyResolutions: ScenarioResolutions = {
     { kind: 'record', key: BLOOD_STORY.failedToStopTheChildrenOfBlood, value: yes },
     ...physicalAndMentalTrauma,
     victoryDisplayXp,
-    sealedBlood,
+    // Without a resolution the guide hands out The Blood Blight but no Chosen of Zburamoarte.
+    byHand('sealedBloodOnly'),
     byHand('epilogueOne'),
     { kind: 'endCampaign', result: 'lost' },
   ],
