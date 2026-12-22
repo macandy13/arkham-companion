@@ -1,0 +1,33 @@
+{
+  "head": "c42f1598cff167857740ac07177fdbb8acb4ced7",
+  "behaviours": [
+    {
+      "texts": [
+        "{{count}} points"
+      ],
+      "test": "campaign_past_midnight.spec.ts › the by-hand discard of a game set up past midnight",
+      "tablet": {
+        "before": "before-spotlight-fef3319976302c7d19a2-7b4af26a5a4fb10ce179-0-end.png",
+        "after": "after-spotlight-fef3319976302c7d19a2-7b4af26a5a4fb10ce179-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-49bb6ba9b4750975e822-dc32fbd400bbfe8c9ef6-0-10.png",
+        "after": "after-spotlight-phone-49bb6ba9b4750975e822-dc32fbd400bbfe8c9ef6-0-10.png"
+      }
+    },
+    {
+      "texts": [
+        "{{count}} point"
+      ],
+      "test": "game_screen.spec.ts › a set-aside location picked at random and chosen in the pile",
+      "tablet": {
+        "before": "before-spotlight-a67bb132fb446797a059-c4b226a1970b3b720f3a-0-6.png",
+        "after": "after-spotlight-a67bb132fb446797a059-c4b226a1970b3b720f3a-0-6.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-a67bb132fb446797a059-f8d05f0dbcb45332295b-0-7.png",
+        "after": "after-spotlight-phone-a67bb132fb446797a059-f8d05f0dbcb45332295b-0-7.png"
+      }
+    }
+  ]
+}
