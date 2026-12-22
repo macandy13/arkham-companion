@@ -14,6 +14,7 @@ import {
   type InstanceId,
   spawnEnemyAt,
   placeLocation,
+  placeLocationInFrontOf,
 } from '@arkham/engine';
 import { noticeOf, type AppState } from '../state/appStore';
 import { useCatalog, type CatalogSource } from '../catalog/useCatalog';
@@ -262,11 +263,15 @@ export function GameScreen({
                   pickable={pickable}
                   onPickPlace={
                     placing
-                      ? (mapId, at) => {
+                      ? (mapId, place) => {
                           store.getState().cancelPick();
                           void store
                             .getState()
-                            .actions.perform(placeLocation(placing.id, mapId, at));
+                            .actions.perform(
+                              'at' in place
+                                ? placeLocation(placing.id, mapId, place.at)
+                                : placeLocationInFrontOf(placing.id, mapId, place.inFrontOf),
+                            );
                         }
                       : undefined
                   }

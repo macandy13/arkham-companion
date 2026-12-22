@@ -282,6 +282,19 @@ export function placeLocation(location: InstanceId, map: MapId, at: GridCell): P
   return { type: 'PutLocationIntoPlay', locationId: location, mapId: map, at };
 }
 
+/**
+ * The players put the location `location` into play in front of `investigator` on the map `map`
+ * (`PutLocationIntoPlay` with `inFrontOf`), as The Witching Hour's cards have an investigator put
+ * a Woods into play in front of them; the map draws it in that investigator's lane.
+ */
+export function placeLocationInFrontOf(
+  location: InstanceId,
+  map: MapId,
+  investigator: InvestigatorId,
+): PutLocationIntoPlay {
+  return { type: 'PutLocationIntoPlay', locationId: location, mapId: map, inFrontOf: investigator };
+}
+
 /** The game picks one of `among` at random with its seeded RNG (`PickAtRandom`). */
 export function pickAtRandom(among: RandomPickSet): PickAtRandom {
   return { type: 'PickAtRandom', among };

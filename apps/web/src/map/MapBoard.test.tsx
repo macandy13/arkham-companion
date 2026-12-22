@@ -6,6 +6,7 @@ import {
   afterTest,
   atLocation,
   attachedTo,
+  blankAct,
   blankAgenda,
   blankAsset,
   blankEnemy,
@@ -21,9 +22,11 @@ import {
   mapId,
   newGame,
   perInvestigator,
+  placeLocationInFrontOf,
   placeTokens,
   PlayTable,
   resignAction,
+  setAside,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { MapBoard } from './MapBoard';
@@ -1554,7 +1557,7 @@ describe('MapBoard', () => {
       const picked: unknown[] = [];
       render(
         <PlayingOn table={table}>
-          <MapBoard board={table.board} onPickPlace={(map, cell) => picked.push({ map, cell })} />
+          <MapBoard board={table.board} onPickPlace={(map, place) => picked.push({ map, place })} />
         </PlayingOn>,
       );
 
@@ -1562,7 +1565,7 @@ describe('MapBoard', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Free place below study' }));
 
       expect(screen.queryByRole('dialog')).toBeNull();
-      expect(picked).toEqual([{ map: 'main', cell: { column: 0, row: 3 } }]);
+      expect(picked).toEqual([{ map: 'main', place: { at: { column: 0, row: 3 } } }]);
     });
 
     it('shows no free places while the players pick nothing', () => {
@@ -1574,6 +1577,80 @@ describe('MapBoard', () => {
       );
 
       expect(screen.queryByRole('button', { name: /^Free place/ })).toBeNull();
+    });
+  });
+
+  describe('the lanes of locations in front of each investigator (The Witching Hour)', () => {
+    const circle = instanceId('witches_circle');
+    const mine = instanceId('abandoned_mine');
+    const house = instanceId('hermits_house');
+    const bob = investigatorId('bob');
+    /** "You cannot enter locations in front of other investigators", the act's restriction. */
+    const lostInTheWoods = blankAct('lost_in_the_woods', {
+      restrictions: [{ cannot: 'moveInto', of: 'inFrontOfOthers' }],
+    });
+
+    /**
+     * Alder and Bob at the Witches' Circle, in front of no one, on Alder's turn; the mine is put
+     * in front of Alder and the house in front of Bob, while Lost in the Woods is the act or not.
+     */
+    const woods = ({ withAct }: { withAct: boolean }) => {
+      const table = newGame()
+        .withMap(mapId('main'), { name: 'Woods' })
+        .withLocation(circle, blankLocation('witches_circle'), { revealed: true })
+        .withCard(mine, blankLocation('abandoned_mine'), setAside)
+        .withCard(house, blankLocation('hermits_house'), setAside)
+        .withInvestigator(alder, { locationId: circle })
+        .withInvestigator(bob, { locationId: circle })
+        .withTurnOf(alder);
+      const started = PlayTable.start(
+        withAct ? table.withAct(instanceId('act'), lostInTheWoods) : table,
+      );
+      started.play(placeLocationInFrontOf(mine, mapId('main'), alder));
+      started.play(placeLocationInFrontOf(house, mapId('main'), bob));
+      return started;
+    };
+
+    it('draws a lane in front of each investigator something lies in front of', () => {
+      const table = woods({ withAct: false });
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(tile('In front of alder').textContent).toContain('In front ofalder');
+      expect(tile('In front of bob').textContent).toContain('In front ofbob');
+      expect(tile('In front of bob').dataset.blocked).toBeUndefined();
+    });
+
+    it('greys the lane alder can’t enter on their turn, and says so', () => {
+      const table = woods({ withAct: true });
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(tile('In front of bob').dataset.blocked).toBe('true');
+      expect(tile('In front of bob').textContent).toContain('alder can’t enter');
+      expect(tile('In front of alder').dataset.blocked).toBeUndefined();
+    });
+
+    it('offers the end of each lane while a location is put into play, and hands it on', () => {
+      const table = woods({ withAct: false });
+      const picked: unknown[] = [];
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} onPickPlace={(map, place) => picked.push({ map, place })} />
+        </PlayingOn>,
+      );
+
+      fireEvent.click(
+        within(tile('In front of bob')).getByRole('button', { name: 'In front of bob' }),
+      );
+
+      expect(picked).toEqual([{ map: 'main', place: { inFrontOf: bob } }]);
     });
   });
 

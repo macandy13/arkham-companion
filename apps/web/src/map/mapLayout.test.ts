@@ -18,6 +18,7 @@ import {
   connectionEnds,
   drawingBox,
   freePlaces,
+  laneLayout,
   leadMarkerPoints,
   neighboursOf,
   onPawn,
@@ -203,6 +204,86 @@ describe('tileCells', () => {
     expect(tileCells(house)).toEqual({
       [study]: { column: 0, row: 0 },
       [hallway]: { column: 3, row: 0 },
+    });
+  });
+});
+
+describe('laneLayout', () => {
+  const circle = instanceId('witches_circle');
+  const mine = instanceId('abandoned_mine');
+  const barn = instanceId('overgrown_barn');
+  const house = instanceId('hermits_house');
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+
+  /**
+   * The Witches' Circle in front of no one at the origin, the mine and the barn in front of
+   * Alice, the house in front of Bob.
+   */
+  const woods: MapView = (() => {
+    const map = houseWith([circle, mine, barn, house], { [circle]: { column: 0, row: 0 } });
+    const inFront = { [mine]: alice, [barn]: alice, [house]: bob };
+    return {
+      ...map,
+      locations: map.locations.map((location) => {
+        const owner = inFront[location.id];
+        return owner ? { ...location, inFrontOf: owner } : location;
+      }),
+    };
+  })();
+
+  // A lane starts one card step and one cell (`LANE_SPACING`) below the circle's row, at row 4;
+  // its head takes the first place, so its locations start a card step on.
+  it.each([
+    {
+      direction: 'rows' as const,
+      cells: {
+        [circle]: { column: 0, row: 0 },
+        [mine]: { column: 3, row: 4 },
+        [barn]: { column: 6, row: 4 },
+        [house]: { column: 3, row: 8 },
+      },
+      heads: [
+        { column: 0, row: 4 },
+        { column: 0, row: 8 },
+      ],
+    },
+    {
+      direction: 'columns' as const,
+      cells: {
+        [circle]: { column: 0, row: 0 },
+        [mine]: { column: 0, row: 7 },
+        [barn]: { column: 0, row: 10 },
+        [house]: { column: 4, row: 7 },
+      },
+      heads: [
+        { column: 0, row: 4 },
+        { column: 4, row: 4 },
+      ],
+    },
+  ])(
+    'lays Alice’s and Bob’s lanes out in $direction below the circle',
+    ({ direction, cells, heads }) => {
+      const { cells: laid, lanes } = laneLayout(woods, { direction });
+
+      expect(laid).toEqual(cells);
+      expect(lanes.map(({ investigator, head }) => ({ investigator, head }))).toEqual([
+        { investigator: alice, head: heads[0] },
+        { investigator: bob, head: heads[1] },
+      ]);
+    },
+  );
+
+  it('gives Carol, in front of whom nothing lies yet, a lane of a head and a free place', () => {
+    const carol = investigatorId('carol');
+
+    const { lanes } = laneLayout(woods, { direction: 'rows', owners: [alice, bob, carol] });
+
+    expect(lanes[2]).toMatchObject({
+      investigator: carol,
+      head: { column: 0, row: 12 },
+      locations: [],
+      slot: { column: 3, row: 12 },
     });
   });
 });

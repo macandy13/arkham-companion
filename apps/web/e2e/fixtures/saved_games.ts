@@ -8,8 +8,10 @@ import {
   investigatorCardStats,
   investigatorCode,
   investigatorId,
+  mapId,
   PlayTable,
   placeDoomOn,
+  placeLocationInFrontOf,
   zoneOf,
   type CardCode,
   type CardStats,
@@ -129,6 +131,43 @@ export function cluesToShareExport(title: string): Buffer {
       delta: 3,
     });
   return exportOf(title, table, 'clues_to_share');
+}
+
+/**
+ * An export file of a two-player game of The Gathering titled `title`, on Roland Banks' first
+ * turn, with the house's rooms put into play in front of the investigators by hand, as The
+ * Witching Hour's woods are: the Hallway and the Cellar in front of Roland Banks, the Attic in
+ * front of Daisy Walker. The Gathering's act forbids no lane, so none is greyed.
+ */
+export function roomsInFrontExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(theGatheringCards, [
+        investigatorCardStats(roland),
+        investigatorCardStats(daisy),
+      ]),
+      scenario: theGathering,
+    },
+    {
+      investigators: [
+        { id: rolandId, code: roland.code },
+        { id: daisyId, code: daisy.code },
+      ],
+      seed: 3,
+    },
+  );
+  const room = (code: CardCode) =>
+    Object.values(table.state.cards).find((card) => card.code === code)!.id;
+  const codes = GATHERING_CODES;
+  for (const [code, investigator] of [
+    [codes.hallway, rolandId],
+    [codes.cellar, rolandId],
+    [codes.attic, daisyId],
+  ] as const)
+    table.play(placeLocationInFrontOf(room(code), mapId('study'), investigator));
+  table.nextPhase();
+  table.startTurn(rolandId);
+  return exportOf(title, table, 'rooms_in_front');
 }
 
 /** When the first step of an export with its own steps was stored, and the time between steps. */
