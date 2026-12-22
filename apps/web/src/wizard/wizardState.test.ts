@@ -69,6 +69,7 @@ describe('offeredTargets', () => {
         'smoke-and-mirrors',
         'queen-of-ash',
         'river-of-blood',
+        'new-horizons',
         'disappearance-at-the-twilight-estate',
       ],
     },
@@ -103,7 +104,7 @@ describe('offeredTargets', () => {
       owned: ['core_2026'],
       scenarios: ['spreading-flames', 'smoke-and-mirrors', 'queen-of-ash'],
     },
-    { owned: ['cob'], scenarios: ['river-of-blood'] },
+    { owned: ['cob'], scenarios: ['river-of-blood', 'new-horizons'] },
     { owned: ['tcu'], scenarios: ['disappearance-at-the-twilight-estate'] },
     { owned: ['dwl'], scenarios: [] },
   ])('offers the scenarios of the packs $owned', ({ owned, scenarios }) => {

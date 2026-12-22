@@ -17,13 +17,21 @@ describe('SCENARIOS', () => {
     { playerCount: 3, seed: 2 ** 31 - 1 },
     { playerCount: 4, seed: 0 },
   ];
+  // Each seat answers a setup question with another of its options, so every option is set up.
   const games = SCENARIOS.flatMap(({ definition, cards }) =>
-    seats.map((seat) => ({ id: definition.id, definition, cards, ...seat })),
+    seats.map((seat, index) => {
+      const choices = Object.fromEntries(
+        scenario
+          .setupChoicesOf(definition.setup)
+          .map(({ key, options }) => [key, options[index % options.length]?.key ?? '']),
+      );
+      return { id: definition.id, definition, cards, choices, ...seat };
+    }),
   );
 
   it.each(games)(
-    'sets up $id in a consistent state for $playerCount investigators (seed $seed)',
-    ({ definition, cards, playerCount, seed }) => {
+    'sets up $id in a consistent state for $playerCount investigators (seed $seed, $choices)',
+    ({ definition, cards, playerCount, seed, choices }) => {
       const ctx = { cards: cardDbWith(cards, standardInvestigatorCards), scenario: definition };
 
       // A scenario played by stand-ins seats the first of them instead of the standard investigators.
@@ -39,7 +47,7 @@ describe('SCENARIOS', () => {
                 .map((code) => ({ id: investigatorId(code), code })),
             }),
           ).state
-        : startScenario(ctx, { playerCount, seed });
+        : startScenario(ctx, { playerCount, seed, choices });
 
       expect(checkInvariants(state)).toEqual([]);
     },

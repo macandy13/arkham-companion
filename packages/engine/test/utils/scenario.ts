@@ -53,17 +53,20 @@ export interface StartOptions {
   playerCount?: number;
   seed?: number;
   difficulty?: Difficulty;
+  /** The answer to each setup question the scenario asks (`SetupOptions.choices`). */
+  choices?: Readonly<Record<string, string>>;
 }
 
 /** The state after compiling and starting `ctx.scenario` with the first `playerCount` standard investigators. */
 export function startScenario(
   ctx: ScenarioContext,
-  { playerCount = 1, seed = 1, difficulty = 'standard' }: StartOptions = {},
+  { playerCount = 1, seed = 1, difficulty = 'standard', choices }: StartOptions = {},
 ): GameState {
   const options = makeSetupOptions({
     difficulty,
     seed,
     investigators: investigatorSeats(playerCount),
+    ...(choices && { choices }),
   });
   return execute(ctx, emptyState(), scenario.compileSetup(ctx, options)).state;
 }

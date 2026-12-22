@@ -7,6 +7,7 @@ import {
   PlayTable,
   type InvestigatorCard,
 } from '@arkham/engine';
+import { setupAnswers } from '../wizard/setupQuestions';
 import { scenarioCatalog } from './scenarioCatalog';
 
 describe('scenarioCatalog', () => {
@@ -28,7 +29,12 @@ describe('scenarioCatalog', () => {
           cards: cardDbWith(entry.cards, [investigatorCardStats(alder)]),
           scenario: entry.definition,
         },
-        { seed: 1, investigators: [{ id: investigatorId(code), code }] },
+        {
+          seed: 1,
+          investigators: [{ id: investigatorId(code), code }],
+          // A scenario that asks a setup question is set up with its first answer, as the wizard does.
+          choices: setupAnswers(entry.definition.setup),
+        },
       );
 
       const encounterDeck = Object.values(table.state.cards).filter(
