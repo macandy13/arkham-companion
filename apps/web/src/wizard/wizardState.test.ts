@@ -70,6 +70,7 @@ describe('offeredTargets', () => {
         'queen-of-ash',
         'river-of-blood',
         'disappearance-at-the-twilight-estate',
+        'the-untamed-wilds',
       ],
     },
     {
@@ -105,6 +106,7 @@ describe('offeredTargets', () => {
     },
     { owned: ['cob'], scenarios: ['river-of-blood'] },
     { owned: ['tcu'], scenarios: ['disappearance-at-the-twilight-estate'] },
+    { owned: ['tfa'], scenarios: ['the-untamed-wilds'] },
     { owned: ['dwl'], scenarios: [] },
   ])('offers the scenarios of the packs $owned', ({ owned, scenarios }) => {
     expect(ids('quick', owned)).toEqual(scenarios);
@@ -119,6 +121,7 @@ describe('offeredTargets', () => {
         'brethren-of-ash',
         'children-of-blood',
         'the-circle-undone',
+        'the-forgotten-age',
       ],
     },
     { owned: ['core'], campaigns: ['night-of-the-zealot'] },
@@ -129,6 +132,7 @@ describe('offeredTargets', () => {
     { owned: ['core_2026'], campaigns: ['brethren-of-ash'] },
     { owned: ['cob'], campaigns: ['children-of-blood'] },
     { owned: ['tcu'], campaigns: ['the-circle-undone'] },
+    { owned: ['tfa'], campaigns: ['the-forgotten-age'] },
     { owned: ['dwl'], campaigns: [] },
   ])('offers the campaigns of the packs $owned', ({ owned, campaigns }) => {
     expect(ids('campaign', owned)).toEqual(campaigns);
