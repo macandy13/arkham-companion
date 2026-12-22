@@ -417,6 +417,13 @@ function tokenX(ctx: EngineContext, state: GameState, x: TokenX, opened: WindowV
       const current = currentCard(state, x.kind === 'actNumber' ? 'act' : 'agenda');
       return current === undefined ? 0 : (cardStats(ctx.cards, current.code).stage?.number ?? 0);
     }
+    case 'sealedOnYou':
+      return state.sealedTokens.filter(
+        (sealed) =>
+          sealed.token === x.token &&
+          'investigatorId' in sealed &&
+          sealed.investigatorId === opened.investigatorId,
+      ).length;
     default:
       return assertNever(x);
   }
