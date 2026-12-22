@@ -18,7 +18,7 @@
     - Umôrdhoth's Hunger then heals 1 damage from each enemy in play.
       Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Umôrdhoth's Hunger › heals 1 damage from the ghoul, an enemy in play`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L249)
   - Each trauma means starting later scenarios with 1 damage or 1 horror.
-    Test: [`packages/engine/src/setup.test.ts › compileSetup in a campaign › starts each investigator with damage for physical and horror for mental trauma`](../../packages/engine/src/setup.test.ts#L659)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup in a campaign › starts each investigator with damage for physical and horror for mental trauma`](../../packages/engine/src/setup.test.ts#L660)
   - When a defeat reaches health and sanity at once (`damageAndHorror`), the resolution proposes a choice between 1 physical and 1 mental trauma for the player to make.
 - Physical trauma ≥ printed health means killed, and mental trauma ≥ printed sanity means insane.
   Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › AddTrauma (Roland: health 9, sanity 5) › physical trauma reaching health kills the investigator`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L100)
@@ -30,7 +30,7 @@
   - The 2026 Core Set adds a third way out, devoured, treated like killed: out of the campaign, replaced by a new investigator with a 0-experience deck (unverified: no 2026 Core Set rules text on devoured could be found).
     Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › devours the lead and proposes no experience for them after it`](../../packages/engine/src/campaign/resolution.test.ts#L332)
   - Until the player picks one or leaves, they keep the seat, so an interlude's "N or more investigators" still counts it (our reading; the rules don't say how an interlude counts).
-    Test: [`packages/engine/src/campaign/interlude.test.ts › proposeInterlude › counts every seat for "2 or more investigators": $team`](../../packages/engine/src/campaign/interlude.test.ts#L181)
+    Test: [`packages/engine/src/campaign/interlude.test.ts › proposeInterlude › counts every seat for "2 or more investigators": $team`](../../packages/engine/src/campaign/interlude.test.ts#L207)
   - Instead of choosing a new investigator, that player may leave the campaign between scenarios ([joining or leaving](https://arkhamdb.com/rules#Joining_or_Leaving_a_Campaign)); the killed or insane investigator still can't come back.
   - If no investigator is left to choose, the campaign is lost.
 - Players may drop out and back in between scenarios.
@@ -42,10 +42,10 @@
     Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › JoinCampaign (Roland left with 3 XP, Agnes was killed and her player left) › seats a newcomer last, without trauma or XP`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L372)
   - The rules don't cover one player swapping a living investigator for another.
 - A scenario played by stand-ins (The Circle Undone's prologue: "Each player must choose one of the following neutral investigators") has each player pick a different one of its listed investigators instead of their own: one per player, nobody else, none twice.
-  Test: [`packages/engine/src/setup.test.ts › compileSetup of a scenario played by stand-ins › rejects %s`](../../packages/engine/src/setup.test.ts#L781)
-  Test: [`packages/engine/src/setup.test.ts › compileSetup of a scenario played by stand-ins › seats them in a standalone game too`](../../packages/engine/src/setup.test.ts#L755)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup of a scenario played by stand-ins › rejects %s`](../../packages/engine/src/setup.test.ts#L782)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup of a scenario played by stand-ins › seats them in a standalone game too`](../../packages/engine/src/setup.test.ts#L756)
   - Stand-ins start without the team's trauma, since trauma belongs to the campaign's investigator.
-    Test: [`packages/engine/src/setup.test.ts › compileSetup of a scenario played by stand-ins › seats the stand-ins the players picked instead of the team, without Agnes's trauma`](../../packages/engine/src/setup.test.ts#L742)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup of a scenario played by stand-ins › seats the stand-ins the players picked instead of the team, without Agnes's trauma`](../../packages/engine/src/setup.test.ts#L743)
   - Its resolution earns no experience and leaves the team untouched (no trauma, fate or story cards from the stand-ins; "No experience is earned for this prologue"); its log records and permanent chaos bag changes stay.
     Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › when alice and bob play as stand-ins for carol and alice, the team › writes the record but no %s for them`](../../packages/engine/src/campaign/resolution.test.ts#L544)
     Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › when alice and bob play as stand-ins for carol and alice, the team › gives bob no trauma or fate for a defeat %s`](../../packages/engine/src/campaign/resolution.test.ts#L567)
@@ -62,6 +62,9 @@
 - A change "for the remainder of the campaign" (or "permanently") is written to the campaign log's chaos bag when the scenario ends, since the next scenario uses the bag as it was at the end of the last one ([setup](https://arkhamdb.com/rules#Appendix_III_Setting_Up_The_Game), step 12). Bless and curse tokens never carry over (FAQ). It is written before the resolution's own steps, which come after it in the game (our reading: the guides name no order), so a resolution can remove a token the scenario added.
   Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › a game that put an elder thing token into the bag for the campaign and a cultist for the scenario › proposes writing the elder thing into the log before the resolution’s steps`](../../packages/engine/src/campaign/resolution.test.ts#L177)
   Test: [`packages/engine/src/chaos_bag.test.ts › bless and curse tokens › keeps a curse token added for the campaign out of the campaign log`](../../packages/engine/src/chaos_bag.test.ts#L207)
+- An interlude between scenarios that asks how many of a token the chaos bag holds ("If there are exactly 12 [blood] tokens in the chaos bag", Friends in Low Places) counts the campaign log's bag: the bag as the last scenario left it, with its campaign-long changes (our reading of [setup](https://arkhamdb.com/rules#Appendix_III_Setting_Up_The_Game), step 12; the Rules Reference has no interlude entry). "Exactly" means any other count, higher or lower, takes the other branch.
+  Test: [`packages/engine/src/campaign/interlude.test.ts › proposeInterlude › gives each investigator 1 mental trauma only with exactly 12 blood tokens in the bag: $blood`](../../packages/engine/src/campaign/interlude.test.ts#L67)
+  Test: [`packages/engine/src/campaign/campaign_log.test.ts › logConditionHolds › answers "%s" for 2 investigators on Hard whose house still stands, with 0, -1 and 2 blood tokens in the bag`](../../packages/engine/src/campaign/campaign_log.test.ts#L205)
 - A "record in your campaign log" entry or a tally (Doubt, Conviction, supplies) made during a scenario counts for the rest of that game, and the resolution writes it into the campaign log for later scenarios ([Record in your Campaign Log](https://arkhamdb.com/rules#Record_in_your_Campaign%20Log), [Campaign Play](https://arkhamdb.com/rules#Campaign_Play)). A "remember that …" lasts only for its scenario and its resolution and is never written into the log ([Remember that](https://arkhamdb.com/rules#Remember_that)); the app leaves it to a reminder.
   Test: [`packages/engine/src/handle_story.test.ts › RecordCampaignStory › writes a line into the game’s copy of the log and notes it for the resolution`](../../packages/engine/src/handle_story.test.ts#L16)
   Test: [`packages/engine/src/handle_story.test.ts › RecordCampaignStory › notes Doubt once, raised twice from 1 to 3`](../../packages/engine/src/handle_story.test.ts#L36)

@@ -25,6 +25,7 @@ import {
   type CampaignLog,
   type Rejection,
   type SetupStep,
+  type StartScenario,
 } from './index';
 import {
   agnes,
@@ -1670,6 +1671,70 @@ describe('compileSetup when on the difficulty', () => {
     expect(
       command.cards.filter((card) => card.zone.kind === 'location').map((card) => card.code),
     ).toEqual([inPlay]);
+  });
+});
+
+describe('compileSetup when on the chaos bag', () => {
+  const bloodyScenario = scenarioId('bloody_scenario');
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('quiet_street'),
+      blankLocation('bloody_street'),
+      ...[roland].map(investigatorCardStats),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /** The bloody street when the bag holds exactly 2 blood tokens, else the quiet one. */
+  const def = makeDefinition({
+    id: bloodyScenario,
+    chaosBag: { easy: ['0'], standard: ['0'], hard: ['blood', 'blood'], expert: ['blood'] },
+    setup: [
+      {
+        kind: 'when',
+        condition: { kind: 'chaosBag', token: 'blood', count: 2 },
+        then: [mainMap('bloody_street')],
+        otherwise: [mainMap('quiet_street')],
+      },
+    ],
+  });
+  const locationsInPlay = (command: StartScenario) =>
+    command.cards.filter((card) => card.zone.kind === 'location').map((card) => card.code);
+
+  it.each<{ difficulty: Difficulty; inPlay: string }>([
+    { difficulty: 'standard', inPlay: 'quiet_street' },
+    { difficulty: 'hard', inPlay: 'bloody_street' },
+    { difficulty: 'expert', inPlay: 'quiet_street' },
+  ])(
+    'reads the standalone bag of $difficulty and puts $inPlay into play',
+    ({ difficulty, inPlay }) => {
+      const command = scenario.compileSetup(
+        { ...ctx, scenario: def },
+        makeSetupOptions({ difficulty }),
+      );
+
+      expect(locationsInPlay(command)).toEqual([inPlay]);
+    },
+  );
+
+  it('reads the campaign bag, which holds 2 blood tokens on Standard', () => {
+    const log = makeCampaignLog({
+      investigators: [rolandMember],
+      difficulty: 'standard',
+      chaosBag: ['0', 'blood', 'blood'],
+      scenarioIds: [bloodyScenario],
+      position: 0,
+    });
+
+    const command = scenario.compileSetup(
+      { ...ctx, scenario: def },
+      {
+        seed: 1,
+        investigators: [{ id: investigatorId('roland'), code: roland.code }],
+        campaign: log,
+      },
+    );
+
+    expect(locationsInPlay(command)).toEqual(['bloody_street']);
   });
 });
 

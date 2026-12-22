@@ -83,7 +83,7 @@ An interlude is story read between two scenarios that writes to the log (MC1.6e)
 
 Its `InterludeStep`s are a resolution's steps that need no ended game (record, a record choice, chaos tokens, XP, trauma, story cards, killed/insane/devoured, the end of the campaign, by hand), where `each` is the living team (with `choose`, one of them), plus:
 
-- `when`, which picks its steps by a `LogCondition`, like setup's: a `story` condition on the log, `players` for the team's size or `difficulty` for the campaign's difficulty, every seat counting (a killed investigator's player stays and picks a newcomer);
+- `when`, which picks its steps by a `LogCondition`, like setup's: a `story` condition on the log, `players` for the team's size, `difficulty` for the campaign's difficulty or `chaosBag` for how many of a token the campaign's bag holds, every seat counting (a killed investigator's player stays and picks a newcomer);
 - `decide`, the guide's "the investigators must decide": the steps of the option the players pick.
 
 `campaign.proposeInterlude(log, interlude, answers)` reads the steps in order with the players' answers to the `decide` steps so far. It asks the first one without an answer (`StepProposal` `question`), since a later question can hang on an earlier answer, and else proposes the changes, filtered like a resolution's (`withoutChangesForEliminated`). `campaign.applyInterlude` writes the confirmed commands and `CompleteInterlude` in one step, all or none, each with the cause `{ kind: 'interlude', interludeId }`.

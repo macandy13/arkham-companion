@@ -175,6 +175,7 @@ describe('logConditionHolds', () => {
     story: { houseStillStanding: { kind: 'flag', value: true } },
     playerCount: 2,
     difficulty: 'hard',
+    chaosBag: ['0', '-1', 'blood', 'blood'],
   };
 
   it.each([
@@ -196,8 +197,12 @@ describe('logConditionHolds', () => {
       { kind: 'difficulty', in: ['easy', 'standard'] },
       false,
     ],
+    ['the bag holds exactly 2 blood tokens', { kind: 'chaosBag', token: 'blood', count: 2 }, true],
+    ['the bag holds exactly 3 blood tokens', { kind: 'chaosBag', token: 'blood', count: 3 }, false],
+    ['the bag holds exactly 1 blood token', { kind: 'chaosBag', token: 'blood', count: 1 }, false],
+    ['the bag holds no cultist token', { kind: 'chaosBag', token: 'cultist', count: 0 }, true],
   ] satisfies [string, LogCondition, boolean][])(
-    'answers "%s" for 2 investigators on Hard whose house still stands',
+    'answers "%s" for 2 investigators on Hard whose house still stands, with 0, -1 and 2 blood tokens in the bag',
     (_, condition, holds) => {
       expect(logConditionHolds(houseStanding, condition)).toBe(holds);
     },
