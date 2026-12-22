@@ -211,6 +211,59 @@ describe('NewGameScreen', () => {
     expect(state?.campaign?.campaignId).toBe(campaign?.campaignId);
   });
 
+  it("offers only the prologue's missing persons in a quick game of Disappearance at the Twilight Estate", async () => {
+    const { gameStore } = renderWizard('/new?mode=quick');
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Disappearance at the Twilight Estate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Setup' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Investigators' }));
+    const list = await screen.findByRole('list', { name: 'Investigators' });
+    expect(within(list).queryByRole('button', { name: /Alder/ })).toBeNull();
+    selectInvestigator('Penny White');
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Summary' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start game' }));
+
+    await screen.findByText('Game page');
+    const [game] = await gameStore.listGames();
+    expect(game).toMatchObject({
+      scenarioId: 'disappearance-at-the-twilight-estate',
+      investigators: [{ code: toCardCode('05049'), name: 'Penny White' }],
+    });
+  });
+
+  it('starts The Circle Undone with its team and seats the missing person each member picked in the prologue', async () => {
+    const { gameStore } = renderWizard('/new?mode=campaign');
+
+    fireEvent.click(screen.getByRole('radio', { name: 'The Circle Undone' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Setup' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Investigators' }));
+    await screen.findByRole('list', { name: 'Investigators' });
+    selectInvestigator('Alder');
+    selectInvestigator('Birch');
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Summary' }));
+    // The summary names the campaign, not its first scenario.
+    expect(screen.getAllByRole('definition')[0]?.textContent).toBe('The Circle Undone');
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Birch' })).getByRole('radio', {
+        name: 'Gavriella Mizrah',
+      }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Start game' }));
+
+    await screen.findByText('Game page');
+    const [campaign] = await gameStore.listCampaigns();
+    expect(campaign?.investigators).toEqual([
+      { code: toCardCode('a1'), name: 'Alder' },
+      { code: toCardCode('b1'), name: 'Birch' },
+    ]);
+    const [game] = await gameStore.listGames();
+    // Picking Gavriella for Birch swapped her with Jerome, whom Birch had by default.
+    expect(game?.investigators).toEqual([
+      { code: toCardCode('05047'), name: 'Jerome Davids' },
+      { code: toCardCode('05046'), name: 'Gavriella Mizrah' },
+    ]);
+  });
+
   it('needs at least one investigator to continue', async () => {
     renderWizard('/new?mode=quick&step=investigators');
 

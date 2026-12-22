@@ -1412,6 +1412,7 @@ export const appTexts = {
       summary: 'Zusammenfassung',
     },
     investigatorLine: '{{name}} ($t(terms.health) {{health}}, $t(terms.sanity) {{sanity}})',
+    standIns: 'Wer spielt wen in {{scenario}}',
     loadingCatalog: 'Ermittler werden geladen…',
     catalogFailed:
       'Die Ermittler konnten nicht geladen werden. Prüfe die Verbindung und versuche es erneut.',

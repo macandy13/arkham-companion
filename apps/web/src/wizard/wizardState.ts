@@ -27,6 +27,11 @@ export interface WizardChoices {
   difficulty: Difficulty;
   /** Investigator codes in seat order. */
   seats: CardCode[];
+  /**
+   * In a campaign whose first scenario is played by stand-ins, the stand-in each seat plays there,
+   * in seat order (`standInsFor`); absent until the players pick one.
+   */
+  standIns?: CardCode[];
 }
 
 const STORAGE_KEY = 'arkham.newGameWizard';
@@ -100,7 +105,9 @@ function isChoices(value: unknown): value is WizardChoices {
     typeof v.targetId === 'string' &&
     DIFFICULTIES.some((d) => d === v.difficulty) &&
     Array.isArray(v.seats) &&
-    v.seats.every((code) => typeof code === 'string')
+    v.seats.every((code) => typeof code === 'string') &&
+    (v.standIns === undefined ||
+      (Array.isArray(v.standIns) && v.standIns.every((code) => typeof code === 'string')))
   );
 }
 

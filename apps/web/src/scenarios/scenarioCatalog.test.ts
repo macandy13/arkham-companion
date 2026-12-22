@@ -21,12 +21,14 @@ describe('scenarioCatalog', () => {
   it.each(scenarioCatalog.map((entry) => ({ id: entry.id, entry })))(
     'sets up $id standalone with its catalog cards alone, the encounter deck shuffled',
     ({ entry }) => {
+      // A scenario played by stand-ins seats its first one; its card is among the catalog's cards.
+      const code = entry.definition.standIns?.[0] ?? alder.code;
       const table = PlayTable.setUp(
         {
           cards: cardDbWith(entry.cards, [investigatorCardStats(alder)]),
           scenario: entry.definition,
         },
-        { seed: 1, investigators: [{ id: investigatorId('alder'), code: alder.code }] },
+        { seed: 1, investigators: [{ id: investigatorId(code), code }] },
       );
 
       const encounterDeck = Object.values(table.state.cards).filter(

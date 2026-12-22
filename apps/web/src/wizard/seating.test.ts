@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type InvestigatorDef, toCardCode } from '@arkham/carddata';
 import { investigatorCode } from '@arkham/engine';
-import { chosenInvestigators, seatsFor } from './seating';
+import { chosenInvestigators, seatsFor, standInsFor } from './seating';
 
 function makeDef(code: string, name: string, health: number, sanity: number): InvestigatorDef {
   return {
@@ -60,5 +60,25 @@ describe('seatsFor', () => {
     };
 
     expect(seatsFor([alder])).toEqual([{ id: 'a', code: toCardCode('a') }]);
+  });
+});
+
+describe('standInsFor', () => {
+  const standIns = [
+    makeDef('g', 'Gavriella', 8, 4),
+    makeDef('j', 'Jerome', 4, 8),
+    makeDef('p', 'Penny', 7, 5),
+  ];
+  const team = [toCardCode('alder'), toCardCode('birch')];
+  const codes = (...names: string[]) => names.map(toCardCode);
+
+  it.each<[string, string[], string[]]>([
+    ['the first stand-ins in order before anyone picks', [], ['g', 'j']],
+    ['the picked ones while each seat has a different one', ['p', 'g'], ['p', 'g']],
+    ['the first ones when a seat would play no stand-in', ['p', 'alder'], ['g', 'j']],
+    ['the first ones when two seats picked the same', ['p', 'p'], ['g', 'j']],
+    ['the first ones when the team grew since the pick', ['p'], ['g', 'j']],
+  ])('seats %s', (_, picked, expected) => {
+    expect(standInsFor(team, codes(...picked), standIns)).toEqual(codes(...expected));
   });
 });

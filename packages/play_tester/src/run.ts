@@ -81,9 +81,12 @@ export interface Run {
 /**
  * The scenarios the tester plays, each with the context its table runs in: every playable one
  * (`SCENARIOS`), and only those (product.md "Continuous play tester"), so a finding always happens
- * in a game someone could play.
+ * in a game someone could play. A scenario played by stand-ins (The Circle Undone's prologue) is
+ * left out until the runs can seat its own investigators instead of `INVESTIGATORS` (#2017).
  */
-const SCENARIO_CONTEXTS: readonly ScenarioContext[] = SCENARIOS.map(({ definition, cards }) => ({
+const SCENARIO_CONTEXTS: readonly ScenarioContext[] = SCENARIOS.filter(
+  ({ definition }) => definition.standIns === undefined,
+).map(({ definition, cards }) => ({
   cards: cardDbWith(cards, zealotInvestigatorCards),
   scenario: definition,
 }));

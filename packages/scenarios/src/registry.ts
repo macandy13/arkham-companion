@@ -1,5 +1,13 @@
-import type { CampaignDefinition, CardDb, ScenarioDefinition } from '@arkham/engine';
+import {
+  cardDbWith,
+  type CampaignDefinition,
+  type CardDb,
+  type ScenarioDefinition,
+} from '@arkham/engine';
 import { brethrenOfAsh } from './brethren_of_ash/campaign';
+import { twilightEstateCards } from './disappearance_at_the_twilight_estate/cards';
+import { missingPersonsCards } from './disappearance_at_the_twilight_estate/missing_persons';
+import { disappearanceAtTheTwilightEstate } from './disappearance_at_the_twilight_estate/scenario';
 import { nightOfTheZealot, returnToTheNightOfTheZealot } from './night_of_the_zealot/campaign';
 import { returnToTheGatheringCards } from './return_to_the_gathering/cards';
 import { returnToTheGathering } from './return_to_the_gathering/scenario';
@@ -15,6 +23,7 @@ import { spreadingFlamesCards } from './spreading_flames/cards';
 import { spreadingFlames } from './spreading_flames/scenario';
 import { theDevourerBelowCards } from './the_devourer_below/cards';
 import { theDevourerBelow } from './the_devourer_below/scenario';
+import { theCircleUndone } from './the_circle_undone/campaign';
 import { theGatheringCards } from './the_gathering/cards';
 import { theGathering } from './the_gathering/scenario';
 import { theMidnightMasksCards } from './the_midnight_masks/cards';
@@ -86,6 +95,12 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: spreadingFlames, cards: spreadingFlamesCards, textKey: 'spreadingFlames' },
   { definition: smokeAndMirrors, cards: smokeAndMirrorsCards, textKey: 'smokeAndMirrors' },
   { definition: queenOfAsh, cards: queenOfAshCards, textKey: 'queenOfAsh' },
+  {
+    definition: disappearanceAtTheTwilightEstate,
+    // The missing persons are no player's investigators, so the scenario brings their cards.
+    cards: cardDbWith(twilightEstateCards, missingPersonsCards),
+    textKey: 'disappearanceAtTheTwilightEstate',
+  },
 ];
 
 /** Every playable campaign, in play order. */
@@ -103,4 +118,9 @@ export const CAMPAIGNS: readonly PlayableCampaign[] = [
     },
   },
   { definition: brethrenOfAsh, textKey: 'brethrenOfAsh', packCodes: ['core_2026'] },
+  {
+    definition: theCircleUndone,
+    textKey: 'theCircleUndone',
+    packCodes: ['tcu', 'tsn', 'wos', 'fgg', 'uad', 'icc', 'bbt'],
+  },
 ];

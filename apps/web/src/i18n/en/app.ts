@@ -1396,6 +1396,7 @@ export const appTexts = {
       summary: 'Summary',
     },
     investigatorLine: '{{name}} (health {{health}}, sanity {{sanity}})',
+    standIns: 'Who plays whom in {{scenario}}',
     loadingCatalog: 'Loading investigators…',
     catalogFailed: 'The investigators could not be loaded. Check your connection and retry.',
     retry: 'Retry',

@@ -83,6 +83,11 @@ interface CampaignStart extends ScenarioStart {
   definition: CampaignDefinition;
   /** Name shown in the campaign list. */
   campaignTitle: string;
+  /**
+   * The first game's seats when its scenario is played by stand-ins (`ScenarioDefinition.standIns`):
+   * one per team member, in seat order. `investigators` stay the campaign's team.
+   */
+  standIns?: readonly InvestigatorSeat[];
 }
 
 /**
@@ -439,14 +444,14 @@ async function loadCatalogCards(catalogCards: CatalogCards): Promise<readonly Ca
  * `CampaignCommandRejected` for an invalid team and `CommandRejected` for invalid scenario data.
  */
 function startCampaignLog(start: CampaignStart, campaignId: CampaignId): CampaignExecuteResult {
-  const { definition, ctx, difficulty, seed, investigators } = start;
+  const { definition, ctx, difficulty, seed, investigators, standIns } = start;
   const command = campaign.compileStart(definition, {
     campaignId,
     difficulty,
     investigators: investigators.map((seat) => seat.code),
   });
   const result = campaign.executeCommand({ cards: ctx.cards }, campaign.createEmptyLog(), command);
-  PlayTable.setUp(ctx, { campaign: result.log, seed, investigators });
+  PlayTable.setUp(ctx, { campaign: result.log, seed, investigators: standIns ?? investigators });
   return result;
 }
 
@@ -674,8 +679,8 @@ export function createAppStore(
         });
         const { log, events } = startCampaignLog(start, campaignId);
         await gameStore.appendCampaignEvents(campaignId, events);
-        const { title, ctx, seed, investigators } = start;
-        const options = { campaign: log, seed, investigators };
+        const { title, ctx, seed, investigators, standIns } = start;
+        const options = { campaign: log, seed, investigators: standIns ?? investigators };
         const gameId = await startGame(gameStore, title, ctx, options, { campaignId });
         await get().refresh();
         await get().openGame(gameId);

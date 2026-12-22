@@ -76,3 +76,28 @@ test('the summary of a quick game with two investigators', async ({ page }) => {
   // Roland's card has a picture, so his portrait shows; the Fake Seeker's has none: their initial.
   await expect(summary.locator('picture[data-picture="shown"]')).toHaveCount(1);
 });
+
+test('the summary of The Circle Undone: the team, and the missing person each member plays in the prologue', async ({
+  page,
+}) => {
+  await page.goto('/#/new');
+  await page.getByRole('link', { name: 'New campaign' }).click();
+  await page.getByRole('radio', { name: 'The Circle Undone' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  const portraits = page.getByRole('list', { name: 'Investigators' });
+  for (const name of ['Roland Banks', 'Fake Seeker']) {
+    await portraits.getByRole('button', { name: new RegExp(name) }).click();
+    await page.getByRole('button', { name: 'Select', exact: true }).click();
+  }
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await page
+    .getByRole('group', { name: 'Fake Seeker' })
+    .getByRole('radio', { name: 'Penny White' })
+    .check();
+
+  await expect(
+    page.getByRole('group', { name: 'Fake Seeker' }).getByRole('radio', { name: 'Penny White' }),
+  ).toBeChecked();
+});

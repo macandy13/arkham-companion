@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import type { StoreApi } from 'zustand/vanilla';
+import { toCardCode } from '@arkham/carddata';
 import { cardDbWith, investigatorCardStats } from '@arkham/engine';
 import { CatalogFailed } from '../catalog/CatalogFailed';
 import { useCatalog, type CatalogSource } from '../catalog/useCatalog';
 import { InvestigatorPicker } from '../picker/InvestigatorPicker';
 import { loadSettings } from '../settings/settings';
 import type { AppState } from '../state/appStore';
-import { chosenInvestigators, seatsFor } from '../wizard/seating';
+import { chosenInvestigators, seatsFor, standInCatalog, standInsFor } from '../wizard/seating';
 import { SetupStep } from '../wizard/SetupStep';
 import { TargetCovers } from '../wizard/TargetCovers';
 import { SummaryStep } from '../wizard/SummaryStep';
@@ -90,10 +91,27 @@ function Wizard({ store, catalogSource, mode, step }: WizardProps) {
   const [startFailed, setStartFailed] = useState(false);
   const catalog = useCatalog(catalogSource);
   const scenario = chosenScenario(choices);
-  const investigators =
-    catalog.status === 'ready'
-      ? chosenInvestigators(catalog.catalog.investigators, choices.seats)
-      : [];
+  const standIns = standInCatalog(scenario);
+  // A quick game of a scenario played by stand-ins seats them; a campaign still picks its team.
+  const picksStandIns = mode === 'quick' && standIns.length > 0;
+  const pickable =
+    catalog.status !== 'ready'
+      ? undefined
+      : picksStandIns
+        ? { ...catalog.catalog, investigators: standIns }
+        : catalog.catalog;
+  const investigators = pickable ? chosenInvestigators(pickable.investigators, choices.seats) : [];
+  const playedBy =
+    mode === 'campaign' && standIns.length > 0
+      ? chosenInvestigators(
+          standIns,
+          standInsFor(
+            investigators.map(({ code }) => toCardCode(code)),
+            choices.standIns ?? [],
+            standIns,
+          ),
+        )
+      : undefined;
 
   function update(changes: Partial<WizardChoices>) {
     const next = { ...choices, ...changes };
@@ -129,6 +147,7 @@ function Wizard({ store, catalogSource, mode, step }: WizardProps) {
             ...start,
             definition: campaign.definition,
             campaignTitle: titled(campaign.nameKey),
+            ...(playedBy && { standIns: seatsFor(playedBy) }),
           })
         : store.getState().startScenario(start));
       clearChoices();
@@ -197,16 +216,21 @@ function Wizard({ store, catalogSource, mode, step }: WizardProps) {
           </p>
         )}
         {needsCatalog && catalog.status === 'failed' && <CatalogFailed retry={catalog.retry} />}
-        {step === 'investigators' && catalog.status === 'ready' && (
+        {step === 'investigators' && pickable && (
           <InvestigatorPicker
-            catalog={catalog.catalog}
+            catalog={pickable}
             seats={choices.seats}
             onSeatsChange={(seats) => update({ seats })}
-            ownedPacks={ownedPacks()}
+            ownedPacks={picksStandIns ? undefined : ownedPacks()}
           />
         )}
         {step === 'summary' && catalog.status === 'ready' && (
-          <SummaryStep choices={choices} investigators={investigators} />
+          <SummaryStep
+            choices={choices}
+            investigators={investigators}
+            standIns={playedBy && { all: standIns, picked: playedBy }}
+            onStandInsChange={(picked) => update({ standIns: picked })}
+          />
         )}
         {startFailed && <p role="alert">{t('wizard.startFailed')}</p>}
       </section>

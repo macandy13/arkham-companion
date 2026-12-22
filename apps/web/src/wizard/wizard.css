@@ -190,6 +190,11 @@
   flex: none;
 }
 
+/* The stand-in each team member plays: one segmented row per member, apart like the seats above. */
+#wizard > dl > dd > fieldset[data-segmented] + fieldset[data-segmented] {
+  margin-top: var(--space-3);
+}
+
 /* On a phone each label stands over what was chosen. */
 @media (orientation: portrait) and (max-width: 40rem) {
   #wizard > dl {

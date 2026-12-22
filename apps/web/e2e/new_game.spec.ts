@@ -129,3 +129,37 @@ test('start a campaign and resume it from its log', async ({ page }) => {
     await expect(page).toHaveURL(gameUrl);
   });
 });
+
+test('start The Circle Undone: the team picks the missing persons who play the prologue', async ({
+  page,
+}) => {
+  await test.step('Choose The Circle Undone and its team', async () => {
+    await page.goto('/#/new');
+    await page.getByRole('link', { name: 'New campaign' }).click();
+    await page.getByRole('radio', { name: 'The Circle Undone' }).click();
+    await page.getByRole('button', { name: 'Next: Setup' }).click();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page
+      .getByRole('list', { name: 'Investigators' })
+      .getByRole('button', { name: /Fake Seeker/ })
+      .click();
+    await page.getByRole('button', { name: 'Select', exact: true }).click();
+    await page.getByRole('button', { name: 'Next' }).click();
+  });
+
+  await test.step('Pick Valentino Rivas for the prologue', async () => {
+    const seat = page.getByRole('group', { name: 'Fake Seeker' });
+    await expect(seat.getByRole('radio', { name: 'Gavriella Mizrah' })).toBeChecked();
+    await seat.getByRole('radio', { name: 'Valentino Rivas' }).check();
+  });
+
+  await test.step('Start: Valentino plays the prologue, the campaign keeps its team', async () => {
+    await page.getByRole('button', { name: 'Start game' }).click();
+    await expect(page).toHaveURL(/#\/game\/.+/);
+    await expect(page.getByRole('main')).toContainText('Valentino Rivas');
+    await page.goto('/#/');
+    await expect(page.getByRole('list', { name: 'Your games' })).toContainText(
+      'The Circle Undone – Fake Seeker',
+    );
+  });
+});
