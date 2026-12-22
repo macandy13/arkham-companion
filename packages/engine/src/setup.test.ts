@@ -1171,7 +1171,7 @@ describe('compileSetup choose', () => {
     expect(command.cards.map((card) => card.code)).toEqual(deck);
   });
 
-  it.each([
+  it.each<{ case: string; choices: Readonly<Record<string, string>> }>([
     { case: 'no pick', choices: {} },
     { case: 'an option the question lacks', choices: { 'setup.whenToSearch': 'setup.atDusk' } },
   ])('rejects a setup with $case', ({ choices }) => {
