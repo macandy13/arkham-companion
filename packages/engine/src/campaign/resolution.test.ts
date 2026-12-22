@@ -35,6 +35,7 @@ import {
   newGame,
   resolutionId,
   scenarioId,
+  supplyId,
   trait,
   whenAdvanced,
   type Command,
@@ -122,6 +123,34 @@ describe('proposeResolution', () => {
         command: { type: 'AddTrauma', code: aliceCode, kind: 'mental', amount: 1 },
       },
       { kind: 'command', command: { type: 'MarkInsane', code: aliceCode } },
+    ]);
+  });
+
+  it('has alice use the rope she carries, passing over bob who has none', () => {
+    const rope = supplyId('rope');
+    const resolutions: ScenarioResolutions = {
+      byId: { [r1]: [{ kind: 'useSupplies', to: 'each', supply: rope, count: 'one' }] },
+      none: [],
+    };
+    const log = makeCampaignLog({
+      investigators: [
+        { ...campaignMember('alice', 'Alice', 8, 6), supplies: { [rope]: 1 } },
+        campaignMember('bob', 'Bob', 8, 6),
+      ],
+    });
+    const { context, state } = table.withCampaign(log).start();
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(context, state, endWith(r1)),
+      resolutions,
+    );
+
+    expect(proposal).toEqual([
+      {
+        kind: 'command',
+        command: { type: 'UseSupplies', code: aliceCode, supply: rope, count: 1 },
+      },
     ]);
   });
 

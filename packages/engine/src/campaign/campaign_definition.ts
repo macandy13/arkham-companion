@@ -24,7 +24,10 @@ export interface CampaignDefinition {
    * each scenario's standalone bag, since resolutions modify it from here on.
    */
   readonly chaosBag: Record<Difficulty, readonly ChaosToken[]>;
-  /** Interludes between scenarios, each after the scenario it follows (`findDueInterlude`). */
+  /**
+   * Interludes between scenarios, each after the scenario it follows, or a prologue before the
+   * first one (`findDueInterlude`).
+   */
   readonly interludes?: readonly InterludeDefinition[];
   /** What its campaign log shows besides the sheets every campaign has. */
   readonly log: CampaignLogLayout;

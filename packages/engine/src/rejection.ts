@@ -70,6 +70,8 @@ export type Rejection =
   /** A `dealBeneath` setup step deals `cards` cards beneath `locations` locations, one each. */
   | { code: 'setupDealMismatch'; cards: number; locations: number }
   | { code: 'setupSpawnMismatch'; count: number; cards: number; locations: number }
+  /** The players picked none of `options` for the setup question `question` (`ChooseStep`). */
+  | { code: 'setupChoiceMissing'; question: string; options: readonly string[] }
   /** A `dealInFront` setup step deals `count` locations, but names only `cards` to pick from. */
   | { code: 'setupDealInFrontMismatch'; count: number; cards: number }
   /** No card in the `CardDb` belongs to `encounterCode` (usually a typo in scenario data). */
@@ -429,6 +431,8 @@ function describe(r: Rejection): string {
       return `setup spawns ${r.count} of ${r.cards} cards, each at a different one of ${r.locations} locations`;
     case 'setupDealInFrontMismatch':
       return `setup deals ${r.count} locations in front of the investigators, but names only ${r.cards}`;
+    case 'setupChoiceMissing':
+      return `setup asks ${r.question}: pick one of ${r.options.join(', ')}`;
     case 'unknownEncounterSet':
       return `no cards in encounter set ${r.encounterCode}`;
     case 'layoutNotOnMap':

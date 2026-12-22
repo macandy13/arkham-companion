@@ -355,7 +355,13 @@ export function conditionHolds(
     case 'story':
     case 'difficulty':
       return logConditionAnswer(
-        { story: state.campaign?.story ?? {}, playerCount, difficulty: state.meta.difficulty },
+        {
+          story: state.campaign?.story ?? {},
+          playerCount,
+          difficulty: state.meta.difficulty,
+          chaosBag: state.chaosBag,
+          investigators: state.campaign?.investigators ?? [],
+        },
         condition,
       );
     default:

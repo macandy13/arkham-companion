@@ -9,6 +9,8 @@ import {
   byName,
   codexEntry,
   engagedWith,
+  explore,
+  explorationDeck,
   fixed,
   campaign,
   counterName,
@@ -18,6 +20,9 @@ import {
   placeDoomOnAgenda,
   PlayTable,
   addReminder,
+  scenarioDeck,
+  scenarioDeckName,
+  shuffleScenarioDeck,
   removeReminder,
   type Phase,
   setAside,
@@ -306,7 +311,7 @@ describe('gameLog', () => {
         table.play({ type: 'ChangeChaosBag', token: 'cultist', change: 'add', lasts: 'scenario' });
         table.play({ type: 'SealChaosToken', token: 'cultist', investigatorId: roland });
       },
-      line: 'Cultist token sealed by Roland Banks',
+      line: 'Cultist token sealed on Roland Banks',
     },
     {
       step: (table: PlayTable) => {
@@ -315,6 +320,13 @@ describe('gameLog', () => {
         table.play({ type: 'ReleaseChaosToken', token: 'cultist', investigatorId: roland });
       },
       line: "Roland Banks's sealed Cultist token released into the chaos bag",
+    },
+    {
+      step: (table: PlayTable) => {
+        table.play({ type: 'ChangeChaosBag', token: 'cultist', change: 'add', lasts: 'scenario' });
+        table.play({ type: 'SealChaosToken', token: 'cultist', cardId: study });
+      },
+      line: 'Cultist token sealed on Study',
     },
   ])('says "$line"', ({ step, line }) => {
     const table = PlayTable.start(rolandsTurn);
@@ -344,6 +356,22 @@ describe('gameLog', () => {
       ['Roland Banks draws Grasping Hands'],
       ['Roland Banks: Agility test (3) failed'],
     ]);
+  });
+
+  it('names the location an exploration found', () => {
+    const table = PlayTable.start(
+      rolandsTurn
+        .withScenarioDecks([explorationDeck])
+        .withCard(
+          instanceId('ancient_ruins'),
+          blankLocation('Ancient Ruins', { traits: [trait('Ancient')] }),
+          scenarioDeck(explorationDeck),
+        ),
+    );
+
+    table.play(explore(roland, explorationDeck, { trait: trait('Ancient') }));
+
+    expect(lastStepOf(t, table)).toEqual(['Roland Banks explores and finds Ancient Ruins']);
   });
 
   it('tells that the revelation of a drawn treachery was cancelled', () => {
@@ -434,6 +462,19 @@ describe('gameLog', () => {
     table.play({ type: 'RemoveScenarioCounter', name: counterName('Time') });
 
     expect(lastStepOf(t, table)).toEqual(['Counter Time removed']);
+  });
+
+  it('tells that the Cultist deck was shuffled', () => {
+    const cultist = scenarioDeckName('cultist');
+    const table = PlayTable.start(
+      rolandsTurn
+        .withCard(instanceId('herman_collins'), blankEnemy('Herman Collins'), scenarioDeck(cultist))
+        .withCard(instanceId('ruth_turner'), blankEnemy('Ruth Turner'), scenarioDeck(cultist)),
+    );
+
+    table.play(shuffleScenarioDeck(cultist));
+
+    expect(lastStepOf(t, table)).toEqual(['The Cultist deck is shuffled']);
   });
 
   it('names the only investigator a random pick could pick', () => {

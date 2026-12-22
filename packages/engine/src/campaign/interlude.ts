@@ -1,7 +1,7 @@
 import type { InterludeId, ScenarioId } from '../ids';
 import type { CampaignCommand } from './campaign_commands';
 import type { CampaignDefinition } from './campaign_definition';
-import { logConditionHolds, type CampaignLog } from './campaign_log';
+import { findInvestigator, logConditionHolds, suppliesOf, type CampaignLog } from './campaign_log';
 import { CampaignCommandRejected } from './campaign_rejection';
 import {
   executeCommands,
@@ -24,8 +24,11 @@ import { withoutChangesForEliminated } from './resolution';
 export interface InterludeDefinition {
   /** Stored in `CampaignLog.playedInterludes` once played. */
   readonly id: InterludeId;
-  /** `ScenarioDefinition.id` of the scenario the interlude follows. */
-  readonly afterScenario: ScenarioId;
+  /**
+   * `ScenarioDefinition.id` of the scenario the interlude follows; absent for a prologue, read
+   * before the first scenario (The Forgotten Age's supplies).
+   */
+  readonly afterScenario?: ScenarioId;
   /** What the interlude writes, in the order the campaign guide reads. */
   readonly steps: readonly InterludeStep[];
 }
@@ -39,7 +42,7 @@ export type InterludeStep = CampaignStep<'log'>;
 
 /**
  * The interlude due before the campaign's next scenario: the one `definition` places after the
- * last played scenario, unless the log already lists it as played or the campaign is over.
+ * last played scenario, or a prologue (no `afterScenario`) before the first one, unless the log already lists it as played or the campaign is over.
  */
 export function findDueInterlude(
   definition: CampaignDefinition,
@@ -105,7 +108,13 @@ function logReader(log: CampaignLog): StepReader<'log'> {
       // leave the campaign (Rules Reference, "Campaign Play"), so every seat counts; a replaced
       // one has left `investigators`.
       const holds = logConditionHolds(
-        { story: log.story, playerCount: log.investigators.length, difficulty: log.difficulty },
+        {
+          story: log.story,
+          playerCount: log.investigators.length,
+          difficulty: log.difficulty,
+          chaosBag: log.chaosBag,
+          investigators: log.investigators,
+        },
         condition,
       );
       if (holds === undefined && condition.kind === 'story')
@@ -123,5 +132,9 @@ function logReader(log: CampaignLog): StepReader<'log'> {
     tableXp: () => 0,
     // An interlude has no `recordNames` step, so it never names a card.
     cardName: (code) => code,
+    carried: (code, supply) => {
+      const member = findInvestigator(log, code);
+      return member ? suppliesOf(member, supply) : 0;
+    },
   };
 }

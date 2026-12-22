@@ -138,6 +138,7 @@ describe('saved choices', () => {
       ...defaultChoices('quick'),
       difficulty: 'hard' as const,
       seats: [toCardCode('a'), toCardCode('b')],
+      setupChoices: { 'Search the facility': 'After dark' },
     };
     saveChoices(choices);
 
@@ -161,6 +162,7 @@ describe('saved choices', () => {
     'not json',
     '{"mode":"quick"}',
     '{"mode":"quick","targetId":"x","difficulty":"easy","seats":[1]}',
+    '{"mode":"quick","targetId":"x","difficulty":"easy","seats":[],"setupChoices":{"Search":1}}',
     '5',
   ])('ignores unusable stored value %s', (stored) => {
     sessionStorage.setItem('arkham.newGameWizard', stored);

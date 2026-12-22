@@ -15,8 +15,10 @@ import type {
   Phase,
   PlayerCardCommand,
   Reliance,
+  SealHolder,
   SkillTestResolved,
   TokenKind,
+  Zone,
 } from '@arkham/engine';
 import {
   campaign,
@@ -283,7 +285,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
         ? t('log.scenarioEndedUnresolved')
         : t('log.scenarioEnded', { resolution: event.resolution });
     case 'DeckShuffled':
-      return event.zone.kind === 'encounterDeck' ? t('log.encounterDeckShuffled') : undefined;
+      return shuffledLine(t, event.zone);
     case 'CardMoved':
       return cardMovedLine(t, names, event);
     case 'CardFlipped':
@@ -315,7 +317,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     case 'ChaosTokenSealed':
       return t('log.chaosBag.sealed', {
         token: t(`chaosToken.${event.token}`),
-        investigator: names.investigator(event.investigatorId),
+        holder: holderName(names, event),
       });
     case 'PlayerCardAttached':
       return t('log.playerCardAttached', {
@@ -325,7 +327,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     case 'ChaosTokenReleased':
       return t('log.chaosBag.released', {
         token: t(`chaosToken.${event.token}`),
-        investigator: names.investigator(event.investigatorId),
+        holder: holderName(names, event),
       });
     case 'InvestigatorMoved':
       return t(event.from === undefined ? 'log.placedAt' : 'log.moved', {
@@ -346,6 +348,11 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
       return t('log.actAdvanced', { card: names.card(event.cardId) });
     case 'EncounterCardDrawn':
       return t('log.drawn', {
+        investigator: names.investigator(event.investigatorId),
+        card: names.card(event.cardId),
+      });
+    case 'LocationExplored':
+      return t('log.explored', {
         investigator: names.investigator(event.investigatorId),
         card: names.card(event.cardId),
       });
@@ -489,6 +496,14 @@ function modifiedLine(t: TFunction, names: Names, { modifier }: ModifierAdded): 
   });
 }
 
+/** The encounter deck or a scenario deck shuffled; other zones shuffle only as part of a setup. */
+function shuffledLine(t: TFunction, zone: Zone): string | undefined {
+  if (zone.kind === 'encounterDeck') return t('log.encounterDeckShuffled');
+  if (zone.kind === 'scenarioDeck')
+    return t('log.scenarioDeckShuffled', { deck: t(`scenarioDecks.${zone.deck}`) });
+  return undefined;
+}
+
 /**
  * A location put into play, or an enemy spawning at or moving to a location; other moves (a card
  * discarded, set aside, attached) follow from a line of their own, such as the draw or the defeat.
@@ -588,4 +603,9 @@ function storyLine(t: TFunction, key: string, value: StoryValue): string {
     default:
       return assertNever(value);
   }
+}
+
+/** The name of what a sealed token sits on: its investigator, or the card in play holding it. */
+function holderName(names: Names, holder: SealHolder): string {
+  return 'cardId' in holder ? names.card(holder.cardId) : names.investigator(holder.investigatorId);
 }

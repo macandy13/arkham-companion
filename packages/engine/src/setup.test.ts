@@ -25,6 +25,7 @@ import {
   type CampaignLog,
   type Rejection,
   type SetupStep,
+  type StartScenario,
 } from './index';
 import {
   agnes,
@@ -1138,6 +1139,67 @@ describe('compileSetup oneAtRandom', () => {
   });
 });
 
+describe('compileSetup choose', () => {
+  const ghoul = blankEnemy('ghoul', { encounterCode: encounterSetCode('ghouls') });
+  const rat = blankEnemy('rat', { encounterCode: encounterSetCode('rats') });
+  const ctx = { cards: cardDbFrom([ghoul, rat, ...standardInvestigatorCards]) };
+  /** The players search by day (the ghouls set) or after dark (the rats set). */
+  const searchTime: SetupStep = {
+    kind: 'choose',
+    key: 'setup.whenToSearch',
+    options: [
+      {
+        key: 'setup.byDay',
+        steps: [{ kind: 'buildEncounterDeck', sets: [encounterSetCode('ghouls')] }],
+      },
+      {
+        key: 'setup.afterDark',
+        steps: [{ kind: 'buildEncounterDeck', sets: [encounterSetCode('rats')] }],
+      },
+    ],
+  };
+  const def = makeDefinition({ setup: [searchTime] });
+
+  it.each([
+    { picked: 'setup.byDay', deck: ['ghoul'] },
+    { picked: 'setup.afterDark', deck: ['rat'] },
+  ])('builds the encounter deck from $deck when the players pick $picked', ({ picked, deck }) => {
+    const command = scenario.compileSetup(
+      { ...ctx, scenario: def },
+      makeSetupOptions({ choices: { 'setup.whenToSearch': picked } }),
+    );
+
+    expect(command.cards.map((card) => card.code)).toEqual(deck);
+  });
+
+  it.each<{ case: string; choices: Readonly<Record<string, string>> }>([
+    { case: 'no pick', choices: {} },
+    { case: 'an option the question lacks', choices: { 'setup.whenToSearch': 'setup.atDusk' } },
+  ])('rejects a setup with $case', ({ choices }) => {
+    const rejection = rejectionOf(() =>
+      scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions({ choices })),
+    );
+
+    expect(rejection).toEqual({
+      code: 'setupChoiceMissing',
+      question: 'setup.whenToSearch',
+      options: ['setup.byDay', 'setup.afterDark'],
+    });
+  });
+
+  it('lists the questions a setup asks, also those only some branches take', () => {
+    const onHard: SetupStep = {
+      kind: 'when',
+      condition: { kind: 'difficulty', in: ['hard'] },
+      then: [{ kind: 'choose', key: 'setup.whichDoor', options: [] }],
+    };
+
+    const questions = scenario.setupChoicesOf([searchTime, onHard]);
+
+    expect(questions.map(({ key }) => key)).toEqual(['setup.whenToSearch', 'setup.whichDoor']);
+  });
+});
+
 describe('compileSetup replaceDeckCard', () => {
   /** Agenda 1 is the plain predator or, at random, the new predator; agenda 2 stays. */
   const def = makeDefinition({
@@ -1609,6 +1671,70 @@ describe('compileSetup when on the difficulty', () => {
     expect(
       command.cards.filter((card) => card.zone.kind === 'location').map((card) => card.code),
     ).toEqual([inPlay]);
+  });
+});
+
+describe('compileSetup when on the chaos bag', () => {
+  const bloodyScenario = scenarioId('bloody_scenario');
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('quiet_street'),
+      blankLocation('bloody_street'),
+      ...[roland].map(investigatorCardStats),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /** The bloody street when the bag holds exactly 2 blood tokens, else the quiet one. */
+  const def = makeDefinition({
+    id: bloodyScenario,
+    chaosBag: { easy: ['0'], standard: ['0'], hard: ['blood', 'blood'], expert: ['blood'] },
+    setup: [
+      {
+        kind: 'when',
+        condition: { kind: 'chaosBag', token: 'blood', count: 2 },
+        then: [mainMap('bloody_street')],
+        otherwise: [mainMap('quiet_street')],
+      },
+    ],
+  });
+  const locationsInPlay = (command: StartScenario) =>
+    command.cards.filter((card) => card.zone.kind === 'location').map((card) => card.code);
+
+  it.each<{ difficulty: Difficulty; inPlay: string }>([
+    { difficulty: 'standard', inPlay: 'quiet_street' },
+    { difficulty: 'hard', inPlay: 'bloody_street' },
+    { difficulty: 'expert', inPlay: 'quiet_street' },
+  ])(
+    'reads the standalone bag of $difficulty and puts $inPlay into play',
+    ({ difficulty, inPlay }) => {
+      const command = scenario.compileSetup(
+        { ...ctx, scenario: def },
+        makeSetupOptions({ difficulty }),
+      );
+
+      expect(locationsInPlay(command)).toEqual([inPlay]);
+    },
+  );
+
+  it('reads the campaign bag, which holds 2 blood tokens on Standard', () => {
+    const log = makeCampaignLog({
+      investigators: [rolandMember],
+      difficulty: 'standard',
+      chaosBag: ['0', 'blood', 'blood'],
+      scenarioIds: [bloodyScenario],
+      position: 0,
+    });
+
+    const command = scenario.compileSetup(
+      { ...ctx, scenario: def },
+      {
+        seed: 1,
+        investigators: [{ id: investigatorId('roland'), code: roland.code }],
+        campaign: log,
+      },
+    );
+
+    expect(locationsInPlay(command)).toEqual(['bloody_street']);
   });
 });
 
