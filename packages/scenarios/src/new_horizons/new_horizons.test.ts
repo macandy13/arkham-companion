@@ -395,7 +395,31 @@ describe('New Horizons acts and locations', () => {
     { type: 'NextPhase' },
   ];
 
+  /**
+   * `time`'s game without the Factory Workers that searching by day spawns, whose attacks would
+   * wait for the players at the end of the round.
+   */
+  const withoutFactoryWorkers = (time: SearchTime): GameState => {
+    const game = setUpSearching(time);
+    const spawnedWorkers = Object.values(game.cards).filter(
+      (card) =>
+        card.code === codes.factoryWorker &&
+        (card.zone.kind === 'atLocation' || card.zone.kind === 'engaged'),
+    );
+    return runFrom(
+      ctx,
+      game,
+      spawnedWorkers.map((worker) => ({ type: 'DefeatEnemy', enemyId: worker.id })),
+    ).state;
+  };
+
   it.each<{ time: SearchTime; place: string; location: CardCode; asked: DecisionId[] }>([
+    {
+      time: 'duringTheDay',
+      place: 'Storage',
+      location: codes.storageDay,
+      asked: [TO_NEW_HORIZONS_DECISION],
+    },
     {
       time: 'afterDark',
       place: 'Storage',
@@ -411,7 +435,7 @@ describe('New Horizons acts and locations', () => {
   ])(
     'asks the lead at round end to spend the 3 clues for To New Horizons only when they are held at Storage: $place, $time',
     ({ time, location, asked }) => {
-      const game = setUpSearching(time);
+      const game = withoutFactoryWorkers(time);
 
       const state = runFrom(ctx, game, roundOneEndingAt(game, location, 3)).state;
 
@@ -438,15 +462,12 @@ describe('New Horizons acts and locations', () => {
     });
   });
 
-  it.each<{ side: string; code: CardCode; actions: CardAction[] }>([
-    { side: 'Day', code: codes.loadingDockDay, actions: [resignAction()] },
-    { side: 'Night', code: codes.loadingDockNight, actions: [] },
-  ])(
-    'lets the investigators resign at the $side Loading Dock: $actions.length',
-    ({ code, actions }) => {
-      expect(cardStats(ctx.cards, code).actions ?? []).toEqual(actions);
-    },
-  );
+  it.each<{ side: string; resign: string; code: CardCode; actions: CardAction[] }>([
+    { side: 'Day', resign: 'resign', code: codes.loadingDockDay, actions: [resignAction()] },
+    { side: 'Night', resign: 'not resign', code: codes.loadingDockNight, actions: [] },
+  ])('lets the investigators $resign at the $side Loading Dock', ({ code, actions }) => {
+    expect(cardStats(ctx.cards, code).actions ?? []).toEqual(actions);
+  });
 
   it('advances Bring Down the Beast once Zburamoarte is defeated, which ends the game in R3', () => {
     const advanceAct: Command = { type: 'Advance', deck: 'act' };
