@@ -975,6 +975,8 @@ export const appTexts = {
   attached: {
     title: 'Angehängt',
     attach: 'Karte anhängen',
+    more_one: '{{count}} weitere angehängte Karte',
+    more_other: '{{count}} weitere angehängte Karten',
     attachTo: 'Karte an {{host}} anhängen',
     changes: {
       value: '{{value}} {{by}}',

@@ -38,7 +38,7 @@ export const TILE = { width: 240, height: 150, gap: 36 } as const;
 /**
  * Where the pieces on a tile sit, in SVG user units from its top left corner (the printed card's
  * own parts are on its face, `LOCATION_FACE`, in face units, a tile being half its face):
- * attached cards lie in slips stacked up from over the foot (`slipsBox`), and pawns and
+ * attached cards lie in strips tucked under the foot (`stripsBox`), and pawns and
  * enemies stand down the tile's left and right edges from under the name plate along the top,
  * `band` deep, to the frame's `inset` above the bottom edge (`piecesOnTile`). Pawns and enemies
  * share one radius.
@@ -189,26 +189,40 @@ export function footTokenCentre(index: number): Point {
 }
 
 /**
- * The slips that name the cards attached to a location: each `height` high, in from the pieces
- * down the tile's sides (`inset`), stacked up from just over the foot's discs and tokens
- * (`bottom`), so the slips never cover them.
+ * The strips that name the cards attached to a location (ML.4): each `height` high, tucked
+ * `tuck` deep under the tile's foot and standing out below it, as players tuck attached cards
+ * under a location on the table, in from the shroud and clue discs at the foot's ends (`inset`),
+ * so the art, the discs and the pieces stay clear.
  */
-const SLIP = {
+const STRIP = {
   height: 14,
-  inset: CONTENT.pawnRadius + CONTENT.pawnGap,
-  bottom:
-    (LOCATION_FACE.shroud.y - LOCATION_FACE.disc.setting) * TILE_PER_SCAN - CONTENT.pawnGap / 2,
+  tuck: 4,
+  inset: (LOCATION_FACE.shroud.x + LOCATION_FACE.disc.setting) * TILE_PER_SCAN + CONTENT.pawnGap,
 } as const;
 
-/** Where the slips of `count` attached cards lie on a tile: stacked up from over its foot. */
-export function slipsBox(count: number): Box {
-  const height = count * SLIP.height;
+/**
+ * How many strips a tile shows on the map: two, so they fit the row gap above the next row of
+ * tiles; more attached cards fold into the second (`+n`, `AttachedStrips`).
+ */
+export const MAP_STRIPS = 2;
+
+/**
+ * Where `count` strips lie on a tile: one under the other from under its foot, the first on top,
+ * `tuck` taller, as its top lies under the tile (`--card-strip-tuck` in map.css keeps its name
+ * below the foot).
+ */
+export function stripsBox(count: number): Box {
   return {
-    x: SLIP.inset,
-    y: SLIP.bottom - height,
-    width: TILE.width - 2 * SLIP.inset,
-    height,
+    x: STRIP.inset,
+    y: TILE.height - STRIP.tuck,
+    width: TILE.width - 2 * STRIP.inset,
+    height: STRIP.tuck + count * STRIP.height,
   };
+}
+
+/** How far `count` strips reach below a tile's bottom edge. */
+export function stripsReach(count: number): number {
+  return count * STRIP.height;
 }
 
 /**
@@ -471,16 +485,18 @@ export function tileOrigin({ column, row }: GridCell): Point {
 
 /**
  * The part of the drawing that holds every tile in `cells` with the pieces down the outer tiles'
- * sides. It starts left of the origin, where the first column's pieces stand half off their tiles.
+ * sides and `strips` attached cards' strips under the last row (`stripsReach`; the map's
+ * `MAP_STRIPS` by default). It starts left of the origin, where the first column's pieces stand
+ * half off their tiles.
  */
-export function drawingBox(cells: readonly GridCell[]): Box {
+export function drawingBox(cells: readonly GridCell[], strips: number = MAP_STRIPS): Box {
   const origins = cells.map(tileOrigin);
   if (origins.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
   return {
     x: -PIECE_OVERHANG,
     y: 0,
     width: Math.max(...origins.map(({ x }) => x)) + TILE.width + 2 * PIECE_OVERHANG,
-    height: Math.max(...origins.map(({ y }) => y)) + TILE.height,
+    height: Math.max(...origins.map(({ y }) => y)) + TILE.height + stripsReach(strips),
   };
 }
 
