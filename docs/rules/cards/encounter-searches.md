@@ -61,16 +61,16 @@ The cards below search or dig through a deck, draw from a deck of their own, or 
 A search the players carry out by hand (Search the deck in the encounter dialog, of the encounter deck or a scenario deck such as the Cultist deck, for a card the app leaves to them):
 
 - It shows all the deck's cards in their order, top first ([Search](https://arkhamdb.com/rules#Search): the searcher may look at all cards in the searched area). On one shared screen every player sees them, a simplification for a cooperative table.
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › lays the deck out top first`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L585)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › lays the deck out top first`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L615)
 - A card the players pick from the deck or the discard pile is drawn and resolves like any draw.
   Test: [`packages/engine/src/encounter.test.ts › DrawCard of one named card › draws that card out of the discard pile, not the top of the deck`](../../../packages/engine/src/encounter.test.ts#L606)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › draws Rotting Remains for Alder from the discard pile, leaving Ancient Evils in the deck`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L655)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › draws Rotting Remains for Alder from the discard pile, leaving Ancient Evils in the deck`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L685)
 - The deck is shuffled when the search ends ([Search](https://arkhamdb.com/rules#Search): "If an effect searches an entire deck, the deck must be shuffled upon completion of the search"), however the players end it: a draw, Spawn or Put into play from the search shuffles it first (the card is named, so the shuffle doesn't change which), "Shuffle the deck" ends a search without a draw, and closing the search shuffles it too.
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › draws Rotting Remains for Alder from under Ancient Evils`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L595)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck and hands Rotting Remains to onPutIntoPlay, to attach it from under Ancient Evils`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L619)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck to end the search, back on the deck view`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L608)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck when the search is closed`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L643)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › ScenarioDeckPile › searches the Cultist deck top first and shuffles it when the search ends`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L392)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › draws Rotting Remains for Alder from under Ancient Evils`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L625)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck and hands Rotting Remains to onPutIntoPlay, to attach it from under Ancient Evils`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L649)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck to end the search, back on the deck view`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L638)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck when the search is closed`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L673)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › ScenarioDeckPile › searches the Cultist deck top first and shuffles it when the search ends`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L393)
 
 ## A deck of its own
 
@@ -83,7 +83,7 @@ The Midnight Masks' Cultist deck is a deck of its own, out of play:
   Test: [`packages/engine/src/encounter.test.ts › DrawCard › discards a treachery drawn from the Cultist deck, as an encounter draw does`](../../../packages/engine/src/encounter.test.ts#L647)
   Test: [`packages/engine/src/encounter.test.ts › DrawCard › draws the top encounter card for a surging card from the Cultist deck`](../../../packages/engine/src/encounter.test.ts#L658)
   Test: [`packages/engine/src/encounter.test.ts › DrawCard › rejects a draw from an empty deck`](../../../packages/engine/src/encounter.test.ts#L700)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › ScenarioDeckPile › draws the top cultist, Herman Collins, for Alder`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L382)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › ScenarioDeckPile › draws the top cultist, Herman Collins, for Alder`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L383)
 - Shuffling the Cultist deck leaves the encounter deck as it is.
   Test: [`packages/engine/src/encounter.test.ts › ShuffleScenarioDeck › shuffles that deck and leaves the encounter deck alone`](../../../packages/engine/src/encounter.test.ts#L925)
 - With the deck empty the act's action can't change the game state, so it can't be taken and its clues aren't spent (an ability can be initiated only if its effect could change the game state, [Abilities](https://arkhamdb.com/rules#Abilities)); the engine refuses the action as a whole, so nobody pays, though it still offers the action.
