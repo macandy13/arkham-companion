@@ -87,7 +87,8 @@ export const newHorizonsResolutions: ScenarioResolutions = {
       { kind: 'addChaosToken', token: 'blood' },
       { kind: 'addChaosToken', token: 'blood' },
       // "Each investigator who does not have The Blood Blight weakness becomes its bearer": the
-      // players drop the change for one who already has it as they confirm the proposal.
+      // proposal gives it to everyone, as the log lacks the copies sealed tokens gave by hand; an
+      // investigator who has one already doesn't add a second to their deck.
       { kind: 'earnCard', to: 'each', card: CHILDREN_OF_BLOOD_CODES.theBloodBlight },
       victoryDisplayXp,
       ...regroupWithReynolds,
