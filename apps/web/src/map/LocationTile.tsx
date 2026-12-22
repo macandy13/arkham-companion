@@ -34,7 +34,7 @@ import { signed } from '../tokens/tokenValue';
 import { useDoubleTap } from '../screens/useDoubleTap';
 import { heldTokens, type GameTokenKind } from '../tokens/GameToken';
 import { LOCATION_FACE, LocationOrnament } from './cardOrnament';
-import { HostChanges } from './HostChanges';
+import { HostChanges, TriggerChip } from './HostChanges';
 import { connectionGlyph } from './connectionSymbol';
 import {
   ART_WINDOW,
@@ -43,7 +43,7 @@ import {
   piecesOnTile,
   footTokenCentre,
   slipsBox,
-  TEXT_BOX,
+  PILLS_BOX,
   TILE,
   type Point,
 } from './mapLayout';
@@ -80,8 +80,8 @@ export type TilePiece =
  * lower left corner and a clue token with the clues left in the lower right one (`CountCircle`),
  * and its doom and any other token a
  * card placed on it (horror from Curtain Call: `otherTokens`, MH.1a) on either side of the
- * medallion; over the face the actions it prints in the text box under the name plate
- * (`TextBox`) and a slip per attached card and per reminder stacked up from over its foot
+ * medallion; over the face its actions, forced effects and reminders as pills under the name
+ * plate (`LocationPills`, ML.3) and a slip per attached card stacked up from over its foot
  * (`AttachedSlips`); then a pawn per investigator there down the left edge, each with the enemies
  * engaged with them beside it, and a round token per other enemy at it down the right edge, clear
  * of the shroud and clue discs (`piecesOnTile`).
@@ -206,14 +206,8 @@ export function LocationTile({
       </g>
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
-      <AttachedSlips
-        cards={attached}
-        reminders={remindersOn({ card: location.id })}
-        {...(slipActions ? { actions: slipActions } : {})}
-      />
-      {location.revealed && (location.printedActions || location.victory !== undefined) && (
-        <TextBox actions={location.printedActions ?? []} victory={location.victory} />
-      )}
+      <AttachedSlips cards={attached} {...(slipActions ? { actions: slipActions } : {})} />
+      <LocationPills location={location} reminders={remindersOn({ card: location.id })} />
       {pieces.map((piece) =>
         'investigator' in piece ? (
           <Pawn
@@ -382,51 +376,82 @@ function shroudBadgeCentre(disc: Point): Point {
 }
 
 /**
- * The location's text box: the action abilities it prints (`LocationView.printedActions`), a line
- * each as on the printed card, the action symbol for each action it costs, or the free symbol,
- * then its name ("Resign."), and below them its keywords as chips (Victory n, the one location
- * keyword the app tracks). The actions show whoever may take them; taking one is the location
- * details' or the turn row's. HTML in a `foreignObject`, like the enemy card's text, so a long
- * line wraps.
+ * The location's abilities as pills hanging under the name plate on the right, over the art, one
+ * line each, so the players see on the map what a location offers or does to them before they move
+ * there: each action it prints (`LocationView.printedActions`) as the action symbol for each action
+ * it costs, or the free symbol, and its name ("Resign."); each forced or reaction ability a pill can
+ * say whole (`LocationView.triggers`) as its glyph chain (`TriggerChip`, the Cellar's forced
+ * exclamation mark, entering, then the damage it deals); its Victory n, the one location keyword
+ * the app tracks; then a brass label per reminder the players put on it (MH.4d: "Smoke-filled"),
+ * which its details list and remove (`CardReminders`). A pill is no button: a tap on it is the
+ * tile's, which opens the details, where the actions are taken. HTML in a `foreignObject`, like the
+ * enemy card's text, so a long name wraps.
  */
-function TextBox({
-  actions,
-  victory,
+function LocationPills({
+  location,
+  reminders,
 }: {
-  actions: readonly PrintedActionView[];
-  victory: number | undefined;
+  location: LocationView;
+  reminders: readonly WordedReminder[];
 }) {
   const { t } = useTranslation();
+  const { actions, triggers, victory } = location.revealed
+    ? {
+        actions: location.printedActions ?? [],
+        triggers: location.triggers ?? [],
+        victory: location.victory,
+      }
+    : { actions: [], triggers: [], victory: undefined };
+  if (actions.length + triggers.length + reminders.length === 0 && victory === undefined) {
+    return null;
+  }
   return (
-    <foreignObject {...TEXT_BOX}>
-      <div data-part="text">
-        {actions.map((action, index) => {
-          const symbol = action.free ? 'free' : 'action';
-          const count = action.free ? 1 : (action.actions ?? 1);
-          return (
-            <p key={index}>
-              {range(count).map((each) => (
-                <span
-                  key={each}
-                  role="img"
-                  aria-label={t(`symbol.${symbol}`)}
-                  data-symbol={symbol}
-                />
-              ))}{' '}
-              {t('map.printedAction', { action: cardActionCaption(t, action) })}
-            </p>
-          );
-        })}
+    <foreignObject {...PILLS_BOX}>
+      <ul data-part="pills" aria-label={t('map.abilities')}>
+        {actions.map((action, index) => (
+          <li key={`action-${index}`} data-type="action">
+            <PrintedAction action={action} />
+          </li>
+        ))}
+        {triggers.map((trigger, index) => (
+          <li key={`trigger-${index}`} data-type="trigger">
+            <TriggerChip trigger={trigger} />
+          </li>
+        ))}
         {victory !== undefined && (
-          <p data-part="chips">
+          <li data-type="keyword">
             <span role="img" aria-label={t('map.victory', { points: victory })}>
               <span data-symbol="victory" />
               {victory}
             </span>
-          </p>
+          </li>
         )}
-      </div>
+        {reminders.map(({ id, text }) => (
+          <li
+            key={id}
+            data-type="reminder"
+            aria-label={t('reminders.slip', { text: plainCardText(text) })}
+          >
+            {plainCardText(text)}
+          </li>
+        ))}
+      </ul>
     </foreignObject>
+  );
+}
+
+/** A printed action's pill: an action symbol per action it costs, or the free symbol, and its name. */
+function PrintedAction({ action }: { action: PrintedActionView }) {
+  const { t } = useTranslation();
+  const symbol = action.free ? 'free' : 'action';
+  const count = action.free ? 1 : (action.actions ?? 1);
+  return (
+    <>
+      {range(count).map((each) => (
+        <span key={each} role="img" aria-label={t(`symbol.${symbol}`)} data-symbol={symbol} />
+      ))}{' '}
+      {t('map.printedAction', { action: cardActionCaption(t, action) })}
+    </>
   );
 }
 
@@ -448,26 +473,21 @@ export interface SlipActions {
  * on the location (`HostChanges`), so the players see what lies on the location and what it does
  * without opening it.
  *
- * Above them lies a slip per reminder on the location, its words in plain text after a brass bar
- * (MH.4d: "Smoke-filled"), which the location's page lists and removes (`CardReminders`).
- *
  * On the map a tap on the tile opens its details; in the phone's location mode, with `actions`,
  * each card's slip is a button that opens its card, and a + after the last one attaches a card, so
  * that view needs no fan below the card.
  */
 function AttachedSlips({
   cards,
-  reminders,
   actions,
 }: {
   cards: readonly CardFaceView[];
-  reminders: readonly WordedReminder[];
   actions?: SlipActions;
 }) {
   const { t } = useTranslation();
   const attach = actions?.onAttach;
   // The + takes two slips' height, so a finger finds it on the small card.
-  const count = cards.length + reminders.length + (attach ? 2 : 0);
+  const count = cards.length + (attach ? 2 : 0);
   if (count === 0) return null;
   // A slip's tap is its own, never half of the tile's double tap that opens the token bubble.
   return (
@@ -501,15 +521,6 @@ function AttachedSlips({
             </li>
           );
         })}
-        {reminders.map(({ id, text }) => (
-          <li
-            key={id}
-            data-type="reminder"
-            aria-label={t('reminders.slip', { text: plainCardText(text) })}
-          >
-            <span data-part="name">{plainCardText(text)}</span>
-          </li>
-        ))}
         {attach && (
           <li data-part="attach">
             <button

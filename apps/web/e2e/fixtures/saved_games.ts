@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import {
+  addReminder,
   byName,
   cardCode,
   cardDbWith,
@@ -443,11 +444,14 @@ function fogOnHallway(): PlayTable {
 
 /**
  * Like `houseOpenedExport`, but the Attic is revealed, by hand to keep the script short, so its
- * text box shows the victory point it prints.
+ * pills show the horror it deals on entering and the victory point it prints, and the players put
+ * a reminder on it ("Smoke-filled"), which hangs under them.
  */
 export function atticRevealedExport(title: string): Buffer {
   const table = houseOpened(theGathering);
-  table.play({ type: 'RevealLocation', locationId: cardIn(table, GATHERING_CODES.attic) });
+  const attic = cardIn(table, GATHERING_CODES.attic);
+  table.play({ type: 'RevealLocation', locationId: attic });
+  table.play(addReminder({ on: { card: attic }, text: 'Smoke-filled', ends: 'scenario' }));
   return exportOf(title, table, 'attic_revealed');
 }
 

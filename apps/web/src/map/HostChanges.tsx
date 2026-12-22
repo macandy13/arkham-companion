@@ -133,10 +133,11 @@ const TESTED_SYMBOL = {
 
 /**
  * A triggered ability's chip: the forced exclamation mark or the reaction symbol, the glyphs of
- * when it fires (the tested action with a tick or a cross, or the round's end), then after an
- * arrow those of what it does (discard, a token and its count). Read out in words.
+ * when it fires (the tested action with a tick or a cross, the round's end, or entering), then
+ * after an arrow those of what it does (discard, a token and its count). Read out in words. An
+ * attached card's slip shows it among its chips, a location's tile as a pill (`LocationPills`).
  */
-function TriggerChip({ trigger }: { trigger: TriggerSummary }) {
+export function TriggerChip({ trigger }: { trigger: TriggerSummary }) {
   const { t, i18n } = useTranslation();
   const { when } = trigger;
   const whenKey = when.on === 'tested' ? `${when.action}_${when.outcome}` : when.on;
@@ -172,6 +173,7 @@ function TriggerChip({ trigger }: { trigger: TriggerSummary }) {
 /** The glyph of each moment a trigger fires that is no test. */
 const WHEN_SYMBOL = {
   roundEnds: 'round_end',
+  entered: 'enter',
 } as const satisfies Record<Exclude<TriggerWhen['on'], 'tested'>, string>;
 
 function ResultGlyphs({ result }: { result: TriggerResult }) {

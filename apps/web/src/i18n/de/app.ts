@@ -563,6 +563,7 @@ export const appTexts = {
     doom: 'Verderben {{count}}',
     printedAction: '{{action}}.',
     victory: 'Sieg {{points}}',
+    abilities: 'Fähigkeiten und Erinnerungen',
     engagedWith: 'in einen Kampf verwickelt mit {{investigator}}',
     lead: 'Ermittlungsleiter',
     onTurn: 'am Zug',
@@ -964,6 +965,7 @@ export const appTexts = {
         evade_pass: 'nach einem erfolgreichen Entkommen',
         evade_fail: 'nach einem misslungenen Entkommen',
         roundEnds: 'am Ende der Runde',
+        entered: 'nachdem du ihn betreten hast',
       },
       then: {
         discardSelf: 'diese Karte ablegen',

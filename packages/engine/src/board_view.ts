@@ -312,6 +312,13 @@ export type LocationView = LocationViewBase &
          */
         printedActions?: readonly PrintedActionView[];
         /**
+         * Its own forced and reaction abilities as far as a pill can say them (`triggerSummary`,
+         * Cellar's "after you enter: take 1 damage"), in printed order, while they are active
+         * (`hasActiveAbilities`); one a pill can't tell whole is left to its text. Absent when
+         * there is none.
+         */
+        triggers?: readonly TriggerSummary[];
+        /**
          * The victory points its revealed side prints (`CardStats.victory`), which the card draws
          * as a keyword chip in its text box. Absent when it prints none.
          */
@@ -1668,7 +1675,7 @@ function hostChangesOf(
   );
   const triggers = hasActiveAbilities(state, card)
     ? (cardStats(ctx.cards, card.code).abilities ?? []).flatMap((ability): HostChange[] => {
-        const summary = triggerSummary(ability);
+        const summary = triggerSummary(ability, 'attachment');
         return summary ? [{ kind: 'trigger', ...summary }] : [];
       })
     : [];
@@ -1817,6 +1824,17 @@ function otherTokens(
   return Object.keys(other).length > 0 ? { otherTokens: other } : {};
 }
 
+/** The pills for a location's own triggered abilities (`LocationView.triggers`). */
+function locationTriggers(
+  state: GameState,
+  location: CardInstance,
+  stats: CardStats,
+): TriggerSummary[] {
+  return hasActiveAbilities(state, location)
+    ? (stats.abilities ?? []).flatMap((ability) => triggerSummary(ability, 'location') ?? [])
+    : [];
+}
+
 /** The clue value of a location whose card data prints none, so every revealed side has one. */
 const NO_CLUES: ScaledValue = { fixed: 0, perInvestigator: 0 };
 
@@ -1844,6 +1862,7 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
           printedClues: clues ?? NO_CLUES,
           clueValue: resolveValue(clues ?? NO_CLUES, state.meta.playerCount),
           ...listIfAny('printedActions', printedActions(actions ?? [])),
+          ...listIfAny('triggers', locationTriggers(state, location, stats)),
           ...(victory === undefined ? {} : { victory }),
         }
       : { revealed: false as const }),

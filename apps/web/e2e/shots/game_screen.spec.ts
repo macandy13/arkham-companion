@@ -239,7 +239,10 @@ test('the Ghoul Priest exhausted in the Cellar, its token on its side in a grey 
   await expect(cellar.getByRole('img', { name: 'Ghoul Priest, exhausted' })).toBeVisible();
 });
 
-test('the Attic revealed, its Victory 1 a chip in its text box', async ({ page, pictureOf }) => {
+test('the Attic revealed, its forced horror, Victory 1 and a reminder as pills under its name', async ({
+  page,
+  pictureOf,
+}) => {
   pictureOf(page.getByRole('region', { name: 'Map' }));
   await resumeImportedGame(
     page,
@@ -248,7 +251,12 @@ test('the Attic revealed, its Victory 1 a chip in its text box', async ({ page, 
   );
 
   const attic = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Attic' });
-  await expect(attic.getByRole('img', { name: 'Victory 1' })).toBeVisible();
+  const pills = attic.getByRole('list', { name: 'Abilities and reminders' });
+  await expect(
+    pills.getByRole('img', { name: 'Forced: after you enter it, take 1 horror' }),
+  ).toBeVisible();
+  await expect(pills.getByRole('img', { name: 'Victory 1' })).toBeVisible();
+  await expect(pills.getByRole('listitem', { name: 'Reminder: Smoke-filled' })).toBeVisible();
 });
 
 test('Obscuring Fog attached to the Hallway, named on a slip at the tile’s foot', async ({
