@@ -23,7 +23,7 @@ const searchTime: SetupStep = {
 };
 
 describe('setupAnswers', () => {
-  it.each([
+  it.each<{ case: string; picked: Readonly<Record<string, string>>; answer: string }>([
     { case: 'no pick', picked: {}, answer: 'During the day' },
     { case: 'a pick', picked: { 'Search the facility': 'After dark' }, answer: 'After dark' },
     {
