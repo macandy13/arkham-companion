@@ -1,0 +1,49 @@
+{
+  "head": "8a0f4d30a696a4a900b1e2a920e4fc680d2af52b",
+  "behaviours": [
+    {
+      "texts": [
+        "Shroud {{shroud}}, printed {{printed}}"
+      ],
+      "test": "game_screen.spec.ts › a doom and a horror in a row on the Hallway’s foot, Obscuring Fog’s slip above them",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-ebcdf6c29c931492399b-0-4.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-ebcdf6c29c931492399b-0-4.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-80e830837fd1a28b0793-0-4.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-80e830837fd1a28b0793-0-4.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "play_decisions.spec.ts › answer a decision in its dialog",
+      "goldens": 20,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_decisions.spec.ts_answer-a-decision-in-its-dialog.png",
+        "after": "after-golden-flow-picture_play_decisions.spec.ts_answer-a-decision-in-its-dialog.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_map.spec.ts › fight an enemy from the map",
+      "goldens": 4,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_map.spec.ts_fight-an-enemy-from-the-map.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_fight-an-enemy-from-the-map.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_map.spec.ts › move and take a clue from the location details",
+      "goldens": 3,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_map.spec.ts_move-and-take-a-clue-from-the-location-details.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_move-and-take-a-clue-from-the-location-details.png"
+      },
+      "phone": {}
+    }
+  ]
+}
