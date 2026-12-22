@@ -4,10 +4,11 @@ import type { Ability, AbilityEffect, RelativeCard } from './types';
 /**
  * When a triggered ability fires, as far as a chip can say it without words
  * (`TriggerSummary.when`): after its card (or its host) is investigated, fought or evaded with that
- * outcome, at the end of the round, or after an investigator enters it. Entering is a window of
- * the location itself, never of a card attached to it (`windowsOpenedBy`), so only a location's own
- * ability is summed up with it (`TriggerHolder`); a chip on an attachment would promise what the
- * game never does.
+ * outcome, at the end of the round, or after an investigator enters it. The engine opens entering
+ * only for the location itself (`windowsOpenedBy`), not yet for the cards attached to it (no card
+ * in our scenarios says "after an investigator enters attached location", as Acrid Miasma does), so
+ * only a location's own ability is summed up with it (`TriggerHolder`); a chip on an attachment
+ * would promise what the app doesn't resolve.
  */
 export type TriggerWhen =
   | { on: 'tested'; action: TestedAction; outcome: SkillTestOutcome }
@@ -15,9 +16,9 @@ export type TriggerWhen =
   | { on: 'entered' };
 
 /**
- * Whose ability `triggerSummary` sums up, which decides the windows it can fire in: a card
- * attached to a location (its slip's chip, `HostChange`) or the location itself (its tile's pill,
- * `LocationView.triggers`).
+ * Whose ability `triggerSummary` sums up, which decides the windows the engine opens for it: a
+ * card attached to a location (its slip's chip, `HostChange`) or the location itself (its tile's
+ * pill, `LocationView.triggers`), which alone hears its being entered so far.
  */
 export type TriggerHolder = 'attachment' | 'location';
 
@@ -96,7 +97,7 @@ function triggerResult(effect: AbilityEffect, when: TriggerWhen): TriggerResult 
     // The chip has no room for who else takes them or that they are direct, and the round's end
     // names no investigator to take them.
     case 'TakeDamageAndHorror':
-      return when.on !== 'roundEnds' &&
+      return (when.on === 'tested' || when.on === 'entered') &&
         effect.investigatorId.ref === 'windowInvestigator' &&
         !effect.direct
         ? { kind: 'wounds', damage: effect.damage, horror: effect.horror }

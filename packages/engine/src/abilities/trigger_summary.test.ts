@@ -18,7 +18,7 @@ import {
 } from './dsl';
 import { cardCode } from '../ids';
 import type { Ability } from './types';
-import { triggerSummary } from './trigger_summary';
+import { triggerSummary, type TriggerSummary } from './trigger_summary';
 
 describe('triggerSummary', () => {
   it.each([
@@ -71,7 +71,7 @@ describe('triggerSummary', () => {
     expect(triggerSummary(ability, 'attachment')).toEqual(summary);
   });
 
-  it.each([
+  it.each<{ card: string; ability: Ability; summary: TriggerSummary }>([
     {
       card: 'the cellar, which hurts whoever enters it',
       ability: afterEntering(takeDamage(1)),
@@ -90,7 +90,7 @@ describe('triggerSummary', () => {
         then: [{ kind: 'wounds', damage: 0, horror: 1 }],
       },
     },
-  ] as const)("sums up a location's own $card", ({ ability, summary }) => {
+  ])('sums up $card, an ability of the location itself', ({ ability, summary }) => {
     expect(triggerSummary(ability, 'location')).toEqual(summary);
   });
 
@@ -156,7 +156,7 @@ describe('triggerSummary', () => {
     { card: 'an effect a pill cannot say', ability: afterEntering(gainResources(1)) },
     { card: 'direct damage', ability: afterEntering(direct(takeDamage(1))) },
     { card: 'damage for the lead investigator', ability: afterEntering(takeDamage(1, lead())) },
-  ])("says nothing for a location's own $card", ({ ability }) => {
+  ])('says nothing for $card, an ability of the location itself', ({ ability }) => {
     expect(triggerSummary(ability, 'location')).toBeUndefined();
   });
 });

@@ -265,7 +265,7 @@ describe('MapBoard', () => {
     );
   });
 
-  it('hangs a brass label per reminder on the study under its pills, in plain words', () => {
+  it('hangs a brass label per reminder on the study, in plain words', () => {
     const table = PlayTable.start(house);
     table.play(addReminder({ on: { card: study }, text: 'Smoke-filled', ends: 'scenario' }));
     table.play(addReminder({ on: { card: study }, text: 'No [[Ghoul]] enters', ends: 'round' }));

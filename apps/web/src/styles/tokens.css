@@ -165,7 +165,7 @@
   --color-face-pill-rim: #c9a45c;
   --color-face-pill-text: #ece3cf;
   --color-face-pill-forced: #ffcf8a;
-  --color-face-reminder: #c9a45c;
+  --color-face-reminder: var(--color-face-pill-rim);
   --color-face-reminder-rim: #a9843f;
   --color-face-reminder-ink: #1e1712;
   --color-face-footer: #1a1410;
