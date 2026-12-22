@@ -10,9 +10,8 @@ const no: StoryValue = { kind: 'flag', value: false };
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.theUntamedWilds.resolution';
 
-/** "Ichtaca is leading the way": add 1 cultist token for the rest of the campaign. */
+/** "Ichtaca is leading the way" (act 2's reverse side added its cultist token in play). */
 const ichtacaLeadsTheWay: readonly ResolutionStep[] = [
-  { kind: 'addChaosToken', token: 'cultist' },
   { kind: 'record', key: story.earnedIchtacasTrust, value: yes },
   { kind: 'record', key: story.alejandroFollowedIntoTheRuins, value: no },
 ];
@@ -26,9 +25,8 @@ const alejandroFollows: readonly ResolutionStep[] = [
   { kind: 'earnCard', to: 'each', card: codes.alejandroVela, choose: true },
 ];
 
-/** "You fought with Ichtaca": add 1 tablet token for the rest of the campaign. */
+/** "You fought with Ichtaca" (act 2's reverse side added its tablet token in play). */
 const ichtacaWasFought: readonly ResolutionStep[] = [
-  { kind: 'addChaosToken', token: 'tablet' },
   { kind: 'record', key: story.ichtacaIsWary, value: yes },
   ...alejandroFollows,
 ];
@@ -47,9 +45,10 @@ const endOfScenario: readonly ResolutionStep[] = [
 /**
  * The Untamed Wilds' resolutions, in the campaign guide's order of steps. Without a resolution
  * the act that was current tells what happened with Ichtaca: act 1 or 2 (she only watched), The
- * Guarded Ruins (the investigators fought her) or Search for the Ruins (she leads the way). Act
- * 2's reverse side says to add the chaos token "for the remainder of the campaign", so the
- * resolution adds it to the campaign's bag.
+ * Guarded Ruins (the investigators fought her) or Search for the Ruins (she leads the way). No
+ * resolution adds act 2's chaos token: its reverse side adds it "for the remainder of the
+ * campaign" while the game is played, a change the resolution then writes to the log with the
+ * others made in play (`GameState.chaosBagChanges`), so adding it here would put it in twice.
  */
 export const untamedWildsResolutions: ScenarioResolutions = {
   none: [

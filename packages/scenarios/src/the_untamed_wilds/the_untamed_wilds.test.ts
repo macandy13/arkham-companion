@@ -12,6 +12,7 @@ import {
   scenario,
   scenarioDeck,
   zoneKey,
+  type CardCode,
   type GameState,
   type InvestigatorSeat,
   type ScenarioContext,
@@ -118,6 +119,22 @@ describe('The Untamed Wilds setup', () => {
   });
 });
 
+describe('The Untamed Wilds acts 3a', () => {
+  it.each([
+    { act: UNTAMED_WILDS_CODES.searchForTheRuins, resolution: 'R1' },
+    { act: UNTAMED_WILDS_CODES.theGuardedRuins, resolution: 'R2' },
+  ])('end the scenario with $resolution as act $act advances', ({ act, resolution }) => {
+    const ended = stateAfter(
+      ctx,
+      started(),
+      { type: 'Advance', deck: 'act', to: instanceId(`${act}#1`) },
+      { type: 'Advance', deck: 'act' },
+    );
+
+    expect(ended.meta).toMatchObject({ ended: true, resolution });
+  });
+});
+
 describe('The Untamed Wilds resolutions', () => {
   /** The game ended by hand, with the act deck advanced to `act` first when given. */
   function endedAt(act?: string): GameState {
@@ -139,7 +156,7 @@ describe('The Untamed Wilds resolutions', () => {
     );
   }
 
-  it.each([
+  it.each<{ ending: string; outcome: ScenarioOutcome; act?: CardCode; records: string[] }>([
     {
       ending: 'Resolution 1, Ichtaca leading the way',
       outcome: { kind: 'resolution', id: UNTAMED_WILDS_RESOLUTIONS.ledByIchtaca },
@@ -190,22 +207,24 @@ describe('The Untamed Wilds resolutions', () => {
         `${story.alejandroFollowedIntoTheRuins}: false`,
       ],
     },
-  ] as const)('records $records after $ending', ({ outcome, act, records }) => {
+  ])('records $records after $ending', ({ outcome, act, records }) => {
     expect(recordsOf(endedAt(act), outcome)).toEqual(records);
   });
 
   it.each([
-    { ending: 'Resolution 1', id: UNTAMED_WILDS_RESOLUTIONS.ledByIchtaca, token: 'cultist' },
-    { ending: 'Resolution 2', id: UNTAMED_WILDS_RESOLUTIONS.foughtIchtaca, token: 'tablet' },
-  ] as const)('adds a $token token to the campaign bag after $ending', ({ id, token }) => {
-    const proposal = campaign.proposeResolution(ctx, endedAt(), untamedWildsResolutions, {
-      kind: 'resolution',
-      id,
-    });
+    { ending: 'Resolution 1', id: UNTAMED_WILDS_RESOLUTIONS.ledByIchtaca },
+    { ending: 'Resolution 2', id: UNTAMED_WILDS_RESOLUTIONS.foughtIchtaca },
+  ])(
+    'adds no chaos token of its own after $ending, as act 2 added it in play for the campaign',
+    ({ id }) => {
+      const proposal = campaign.proposeResolution(ctx, endedAt(), untamedWildsResolutions, {
+        kind: 'resolution',
+        id,
+      });
 
-    expect(proposal).toContainEqual({
-      kind: 'command',
-      command: { type: 'AddChaosToken', token },
-    });
-  });
+      expect(proposal).not.toContainEqual(
+        expect.objectContaining({ command: expect.objectContaining({ type: 'AddChaosToken' }) }),
+      );
+    },
+  );
 });

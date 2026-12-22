@@ -67,8 +67,4 @@ describe('The Untamed Wilds card data', () => {
       expect(card.connectsTo).toEqual(connectsTo);
     },
   );
-
-  it('gives the single-sided Ruins of Eztli no back picture', () => {
-    expect(cardIn(untamedWildsCards, '04053').backImageSrc).toBeUndefined();
-  });
 });

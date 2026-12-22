@@ -68,9 +68,10 @@ const build = setBuilders(sets.wilds);
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols
  * read from the card pictures. Rules are printed values, keywords, the agendas' Explore action,
  * the Expedition Camp's Resign and the acts' advancing: act 1's clues at the end of the round,
- * acts 3a's at the Ruins of Eztli, each act 3a ending the scenario with its resolution. By hand:
- * act 1's "at any non-Campsite locations" (the investigators at the camp hold back their clues),
- * act 2's objectives and its reverse side, which advances to one of the two acts 3a with "Advance
+ * acts 3a's at the Ruins of Eztli, each act 3a ending the scenario with its resolution. Act 1's
+ * "at any non-Campsite locations" is not held yet: the round-end spend counts and takes the clues
+ * of an investigator at the camp too, so the players answer "spend" only once the others hold
+ * enough (follow-up MC6.6c, #2085). By hand: act 2's objectives and its reverse side, which advances to one of the two acts 3a with "Advance
  * to…" (The Guarded Ruins waits set aside), the agendas' reverse sides, the camp's map check,
  * the Ruins of Eztli's forced draw, Ichtaca's Parley and Alejandro Vela's abilities.
  */

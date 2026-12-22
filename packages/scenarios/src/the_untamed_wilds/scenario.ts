@@ -41,7 +41,7 @@ const cardsInExplorationDeck = eachInZone(exploration);
  * [[Jungle]] locations and one copy each of five treacheries, which the investigators explore
  * with the agendas' action; the three [[Ruins]], the Agents of Yig, the four Poisoned weaknesses,
  * Alejandro Vela, Ichtaca and the second act 3a set aside. The reference card's elder thing ("If
- * you are poisoned, this test automatically fails instead") is played by hand, as is everything
+ * you are poisoned, this test automatically fails instead") is played by hand (follow-up #2086), as is everything
  * its cards' doc comments list. The bag is the campaign's (the ArkhamCards guide, `pnpm
  * carddata:campaign tfa`).
  */
