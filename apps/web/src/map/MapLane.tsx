@@ -5,8 +5,11 @@ import { TokenPicture } from './TokenPicture';
 import { FreePlaceTile } from './FreePlaceTile';
 import { TILE, tileOrigin, type Lane } from './mapLayout';
 
-/** The radius of the portrait in a lane's head, in SVG user units: a third of a tile across. */
-const PORTRAIT_RADIUS = TILE.width / 3;
+/**
+ * The radius of the portrait in a lane's head, in SVG user units: a quarter of a tile's height, so
+ * the portrait and the two or three lines under it fit the head.
+ */
+const PORTRAIT_RADIUS = TILE.height / 4;
 
 /**
  * The frame of a lane of locations in front of one investigator (`Lane`, The Witching Hour's
@@ -32,7 +35,7 @@ export function MapLane({
   const { t } = useTranslation();
   const frame = onPick ? lane.withSlot : lane.frame;
   const head = tileOrigin(lane.head);
-  const portrait = { x: head.x + TILE.width / 2, y: head.y + TILE.height / 3 };
+  const portrait = { x: head.x + TILE.width / 2, y: head.y + PORTRAIT_RADIUS + LINE_HEIGHT / 2 };
   const line = (n: number) => portrait.y + PORTRAIT_RADIUS + n * LINE_HEIGHT;
   return (
     <g
