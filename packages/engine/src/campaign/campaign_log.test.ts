@@ -20,6 +20,7 @@ import {
   logConditionAnswer,
   logConditionHolds,
   type LogCondition,
+  type LogFacts,
   sameStoryValue,
   type CampaignInvestigator,
 } from './campaign_log';
@@ -170,7 +171,11 @@ describe('storyHolds', () => {
 });
 
 describe('logConditionHolds', () => {
-  const houseStanding = { houseStillStanding: { kind: 'flag', value: true } } as const;
+  const houseStanding: LogFacts = {
+    story: { houseStillStanding: { kind: 'flag', value: true } },
+    playerCount: 2,
+    difficulty: 'hard',
+  };
 
   it.each([
     [
@@ -185,10 +190,16 @@ describe('logConditionHolds', () => {
     ],
     ['2 or more investigators play', { kind: 'players', atLeast: 2 }, true],
     ['3 or more investigators play', { kind: 'players', atLeast: 3 }, false],
+    ['the game is played on Hard or Expert', { kind: 'difficulty', in: ['hard', 'expert'] }, true],
+    [
+      'the game is played on Easy or Standard',
+      { kind: 'difficulty', in: ['easy', 'standard'] },
+      false,
+    ],
   ] satisfies [string, LogCondition, boolean][])(
-    'answers "%s" for 2 investigators whose house still stands',
+    'answers "%s" for 2 investigators on Hard whose house still stands',
     (_, condition, holds) => {
-      expect(logConditionHolds(houseStanding, 2, condition)).toBe(holds);
+      expect(logConditionHolds(houseStanding, condition)).toBe(holds);
     },
   );
 
@@ -198,8 +209,8 @@ describe('logConditionHolds', () => {
       story: { kind: 'atLeastNames', key: 'houseStillStanding', count: 1 },
     };
 
-    expect(logConditionHolds(houseStanding, 2, asksAList)).toBeUndefined();
-    expect(rejectionOf(() => logConditionAnswer(houseStanding, 2, asksAList))).toEqual({
+    expect(logConditionHolds(houseStanding, asksAList)).toBeUndefined();
+    expect(rejectionOf(() => logConditionAnswer(houseStanding, asksAList))).toEqual({
       code: 'storyConditionMismatch',
       key: 'houseStillStanding',
       condition: 'atLeastNames',

@@ -906,6 +906,36 @@ describe('proposeResolution with steps that read the game', () => {
   );
 
   it.each([
+    { difficulty: 'standard', holds: false },
+    { difficulty: 'hard', holds: true },
+  ] as const)(
+    'takes the "then" steps of "on Hard or Expert" only when played on Hard: $difficulty',
+    ({ difficulty, holds }) => {
+      const { context, state } = masksTable.start();
+      const onDifficulty = { ...state, meta: { ...state.meta, difficulty } };
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, onDifficulty, endWith(r1)),
+        {
+          byId: {
+            [r1]: [
+              {
+                kind: 'when',
+                condition: { kind: 'difficulty', in: ['hard', 'expert'] },
+                then: [flagGhoulPriestDead],
+              },
+            ],
+          },
+          none: [],
+        },
+      );
+
+      expect(proposal).toHaveLength(holds ? 1 : 0);
+    },
+  );
+
+  it.each([
     [
       'the log says the house still stands',
       { kind: 'story', story: { kind: 'flag', key: 'houseStillStanding', value: true } },
