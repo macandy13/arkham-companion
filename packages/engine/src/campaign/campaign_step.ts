@@ -19,13 +19,15 @@ export type StepSource = 'game' | 'log';
  * - `lead`: the lead investigator at the scenario's end;
  * - `notResigned`: everyone who did not resign (The Gathering's R3: "each investigator who has
  *   not resigned is killed");
- * - `resigned`: everyone who resigned, the ones R3 leaves alive.
+ * - `resigned`: everyone who resigned, the ones R3 leaves alive;
+ * - `defeated`: everyone who was defeated, as an "Investigator Defeat" section reads ("each
+ *   defeated investigator is killed", Blood Money), whatever ending the scenario reached.
  *
  * An interlude has no game to read a lead or a resignation from, so it names only `each`, the
  * living team.
  */
 export type StepTarget<S extends StepSource = 'game'> = S extends 'game'
-  ? 'each' | 'lead' | 'notResigned' | 'resigned'
+  ? 'each' | 'lead' | 'notResigned' | 'resigned' | 'defeated'
   : 'each';
 
 /**
