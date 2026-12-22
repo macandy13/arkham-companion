@@ -81,8 +81,6 @@ const aliceNowhere = newGame().withLocation(hall, hallCard).withInvestigator(ali
 
 const draw: Command = { type: 'DrawCard', investigatorId: alice, from: encounterDeck };
 
-/** Instance IDs in a zone, top first. */
-
 describe('DrawCard', () => {
   it('reveals the top card and discards a plain treachery on top of the discard', () => {
     const { context, state } = aliceInHall
