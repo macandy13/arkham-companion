@@ -33,7 +33,7 @@ There is no scripted golden game yet; it comes with the campaign's automation (M
 - [ ] The Foyer's resign action works.
 - [ ] When a card puts the set-aside story asset Chosen of Zburamoarte into play, the players put it into play by hand, and sealing blood tokens on it works in the chaos bag dialog.
 - [ ] The set-aside Master Bedroom and Balcony can be put into play on a free place of the map when a card says so.
-- [ ] Howard Wilkes hunts, retaliates on Standard and above and shows Predator; Julia Stern is elusive and hunts; Priscilla Thomas and the Suspicious Guests are aloof and doomed; Children of Blood hunt and prey on most sealed blood tokens, which the players pick.
+- [ ] Howard Wilkes hunts, retaliates on Standard and above and shows Predator; Julia Stern is elusive and hunts, alert on Standard and above, with Predator on Hard or Expert; Priscilla Thomas and the Suspicious Guests are aloof and doomed; Children of Blood hunt and prey on most sealed blood tokens, which the players pick.
 
 **Encounter cards**
 
