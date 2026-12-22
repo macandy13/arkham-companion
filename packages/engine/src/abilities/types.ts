@@ -316,13 +316,16 @@ type EachInZoneRef = {
  * is engaged with, controls or has in their threat area): "if Lita Chantler is at your location".
  * With `connectedTo`, only those at a location connecting to the one it names (`neighbours`):
  * "a connecting location"; none while it names none. With `empty`, only those at a location with
- * no investigators and no enemies (`isEmptyLocation`): "any empty location".
+ * no investigators and no enemies (`isEmptyLocation`): "any empty location". With `holding`, only
+ * those holding a number of tokens in range: "the number of locations with doom on them" (The
+ * Doom of Eztli).
  */
 export type EachInPlayRef = {
   ref: 'eachInPlay';
   at?: RelativeCard | readonly RelativeCard[];
   connectedTo?: RelativeCard;
   empty?: true;
+  holding?: { token: TokenKind } & StatRange;
 } & CardFilter;
 
 /**
