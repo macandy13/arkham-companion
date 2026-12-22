@@ -52,15 +52,17 @@ export function DrawnCardLines({
 
   return (
     <ul data-part="drawn">
-      {drawn.map(({ card, drawnFor, place }) => (
+      {drawn.map(({ card, drawnFor, exploredBy, place }) => (
         <DrawnLine key={card.id} board={board} card={card} onPutIntoPlay={onPutIntoPlay}>
-          {drawnFor === undefined
-            ? t('encounter.went', { card: card.name, place: describePlace(place) })
-            : t('encounter.wentFor', {
-                card: card.name,
-                name: nameOf(drawnFor),
-                place: describePlace(place),
-              })}
+          {exploredBy !== undefined
+            ? t('encounter.explored', { card: card.name, name: nameOf(exploredBy) })
+            : drawnFor === undefined
+              ? t('encounter.went', { card: card.name, place: describePlace(place) })
+              : t('encounter.wentFor', {
+                  card: card.name,
+                  name: nameOf(drawnFor),
+                  place: describePlace(place),
+                })}
         </DrawnLine>
       ))}
     </ul>

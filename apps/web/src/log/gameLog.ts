@@ -350,6 +350,11 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
         investigator: names.investigator(event.investigatorId),
         card: names.card(event.cardId),
       });
+    case 'LocationExplored':
+      return t('log.explored', {
+        investigator: names.investigator(event.investigatorId),
+        card: names.card(event.cardId),
+      });
     case 'SurgeGained':
       return t('log.surge', { card: names.card(event.cardId) });
     case 'EnemySpawnBlocked':
@@ -451,7 +456,6 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     case 'MapAdded':
     case 'LayoutCellSet':
     case 'LocationPutInFrontOf':
-    case 'LocationExplored':
     case 'ConnectionChanged':
     case 'DecisionRequested':
     case 'DecisionResolved':

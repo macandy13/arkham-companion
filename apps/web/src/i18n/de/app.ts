@@ -149,6 +149,7 @@ export const appTexts = {
     agendaHeld: 'Die Agenda kann bis zum Ende der Phase nicht durch Verderben vorrücken',
     actAdvanced: 'Der Akt {{card}} rückt vor',
     drawn: '{{investigator}} zieht {{card}}',
+    explored: '{{investigator}} erkundet und findet {{card}}',
     surge: '{{card}} erhält Nachrücken',
     spawnBlocked: '{{enemy}} versucht, in {{location}} zu erscheinen, der Ort ist nicht im Spiel',
     pickedAtRandom: '{{name}} zufällig gewählt',
@@ -366,6 +367,7 @@ export const appTexts = {
   },
   encounter: {
     drawFor: 'Für {{name}} ziehen',
+    exploreFor: 'Für {{name}} erkunden',
     drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
     drawnLabel: 'Gezogene Begegnungskarten',
@@ -376,6 +378,7 @@ export const appTexts = {
     },
     went: '{{card}}: {{place}}',
     wentFor: '{{card}} für {{name}}: {{place}}',
+    explored: '{{name}} hat {{card}} gefunden, zum Ins-Spiel-Bringen',
     place: {
       encounterDeck: 'zurück im Begegnungsdeck',
       encounterDiscard: 'Ablagestapel',
@@ -434,7 +437,7 @@ export const appTexts = {
   toast: { label: 'Nicht möglich', dismiss: 'OK', fallback: 'Das ist gerade nicht möglich.' },
   notice: { dismiss: 'OK' },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
-  scenarioDecks: { cultist: 'Kultistendeck' },
+  scenarioDecks: { cultist: 'Kultistendeck', exploration: 'Erkundungsdeck' },
   reliance: {
     title: 'Was die App meldet',
     levels: {
