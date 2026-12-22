@@ -1,7 +1,7 @@
 # Playtest: The Untamed Wilds
 
 A checklist for playing _The Untamed Wilds_ (the first scenario of _The Forgotten Age_) at the table with the app, from the prologue to the resolution.
-It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the map, the decks, the exploration deck, the enemies and the rounds; every treachery and most card texts are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the map, the decks, the exploration deck, the enemies and the rounds; every treachery and most card texts are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
