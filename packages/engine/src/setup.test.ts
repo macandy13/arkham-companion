@@ -1138,6 +1138,67 @@ describe('compileSetup oneAtRandom', () => {
   });
 });
 
+describe('compileSetup choose', () => {
+  const ghoul = blankEnemy('ghoul', { encounterCode: encounterSetCode('ghouls') });
+  const rat = blankEnemy('rat', { encounterCode: encounterSetCode('rats') });
+  const ctx = { cards: cardDbFrom([ghoul, rat, ...standardInvestigatorCards]) };
+  /** The players search by day (the ghouls set) or after dark (the rats set). */
+  const searchTime: SetupStep = {
+    kind: 'choose',
+    key: 'setup.whenToSearch',
+    options: [
+      {
+        key: 'setup.byDay',
+        steps: [{ kind: 'buildEncounterDeck', sets: [encounterSetCode('ghouls')] }],
+      },
+      {
+        key: 'setup.afterDark',
+        steps: [{ kind: 'buildEncounterDeck', sets: [encounterSetCode('rats')] }],
+      },
+    ],
+  };
+  const def = makeDefinition({ setup: [searchTime] });
+
+  it.each([
+    { picked: 'setup.byDay', deck: ['ghoul'] },
+    { picked: 'setup.afterDark', deck: ['rat'] },
+  ])('builds the encounter deck from $deck when the players pick $picked', ({ picked, deck }) => {
+    const command = scenario.compileSetup(
+      { ...ctx, scenario: def },
+      makeSetupOptions({ choices: { 'setup.whenToSearch': picked } }),
+    );
+
+    expect(command.cards.map((card) => card.code)).toEqual(deck);
+  });
+
+  it.each<{ case: string; choices: Readonly<Record<string, string>> }>([
+    { case: 'no pick', choices: {} },
+    { case: 'an option the question lacks', choices: { 'setup.whenToSearch': 'setup.atDusk' } },
+  ])('rejects a setup with $case', ({ choices }) => {
+    const rejection = rejectionOf(() =>
+      scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions({ choices })),
+    );
+
+    expect(rejection).toEqual({
+      code: 'setupChoiceMissing',
+      question: 'setup.whenToSearch',
+      options: ['setup.byDay', 'setup.afterDark'],
+    });
+  });
+
+  it('lists the questions a setup asks, also those only some branches take', () => {
+    const onHard: SetupStep = {
+      kind: 'when',
+      condition: { kind: 'difficulty', in: ['hard'] },
+      then: [{ kind: 'choose', key: 'setup.whichDoor', options: [] }],
+    };
+
+    const questions = scenario.setupChoicesOf([searchTime, onHard]);
+
+    expect(questions.map(({ key }) => key)).toEqual(['setup.whenToSearch', 'setup.whichDoor']);
+  });
+});
+
 describe('compileSetup replaceDeckCard', () => {
   /** Agenda 1 is the plain predator or, at random, the new predator; agenda 2 stays. */
   const def = makeDefinition({
