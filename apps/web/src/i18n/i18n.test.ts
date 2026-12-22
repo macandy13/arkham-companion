@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { KEYWORD_NAMES } from '@arkham/carddata';
 import { duplicates } from '@arkham/util';
 import { appTexts as appDe } from './de/app';
 import { appTexts as appEn } from './en/app';
@@ -49,5 +50,10 @@ describe('i18n resources', () => {
     const terms = Object.keys(app.terms).map((term) => term.replace(/_(one|other)$/, ''));
     expect(nested.filter((term) => !terms.includes(term))).toEqual([]);
     expect(nested.length).toBeGreaterThan(0);
+  });
+
+  // An enemy card shows each keyword by `keyword.<name>`; a missing one would show its key.
+  it('names every keyword the card data reads', () => {
+    expect(KEYWORD_NAMES.filter((name) => !(name in appEn.keyword))).toEqual([]);
   });
 });
