@@ -15,6 +15,8 @@ import { useCatalog, type CatalogSource } from '../catalog/useCatalog';
 import type { NextScenarioStart } from '../state/appStore';
 import type { CampaignEntry, ScenarioEntry } from '../scenarios/scenarioCatalog';
 import { chosenInvestigators } from '../wizard/seating';
+import { SetupQuestions } from '../wizard/SetupQuestions';
+import { setupAnswers, type SetupAnswers } from '../wizard/setupQuestions';
 import { eliminatedMembers, replacementCandidates, teamAfter } from './replacements';
 import { ReplacementPicker } from './ReplacementPicker';
 import { storyReadLines, type StoryReadLine } from './storyReads';
@@ -26,7 +28,8 @@ import { ModalDialog } from '../screens/ModalDialog';
  * The setup preview of a campaign's next scenario (MC1.6d1, docs/product.md "Campaign screen"):
  * the difficulty and team the log sets it up with, and each investigator's unspent experience to
  * spend on deck upgrades at the table first, as the app leaves deck building to the players, and
- * what the log changes in the setup (`storyReadLines`). A killed or insane member needs a
+ * what the log changes in the setup (`storyReadLines`), and the setup questions the scenario asks
+ * (`SetupQuestions`). A killed or insane member needs a
  * replacement first (MC1.6d3), picked from the investigators the campaign hasn't had on a page
  * the dialog turns to (`ReplacementPicker`, MI.6c2), which takes the dialog's id while it shows so
  * the preview's own styles stay off the picker; with none left, the players can only end the campaign as lost (`onLose`).
@@ -57,6 +60,7 @@ export function NextScenarioDialog({
   const [failed, setFailed] = useState(false);
   const [chosen, setChosen] = useState<readonly ReplaceInvestigator[]>([]);
   const [picking, setPicking] = useState<CampaignInvestigator>();
+  const [picked, setPicked] = useState<SetupAnswers>();
   const scenarioName = t(scenario.nameKey);
   const eliminated = eliminatedMembers(log);
   const investigators = catalog.status === 'ready' ? catalog.catalog.investigators : [];
@@ -93,6 +97,7 @@ export function NextScenarioDialog({
           },
           seed: drawSeed(),
           replacements: chosen,
+          choices: setupAnswers(scenario.definition.setup, picked),
         }),
       'Could not set the next scenario up.',
     );
@@ -231,6 +236,11 @@ export function NextScenarioDialog({
                 </dl>
               </section>
             )}
+            <SetupQuestions
+              setup={scenario.definition.setup}
+              picked={picked}
+              onChange={setPicked}
+            />
             {catalog.status === 'loading' && (
               <p>
                 <Spinner />

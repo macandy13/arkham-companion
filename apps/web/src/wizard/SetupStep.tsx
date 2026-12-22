@@ -1,6 +1,7 @@
 import type { Difficulty } from '@arkham/engine';
 import { useTranslation } from 'react-i18next';
-import { DIFFICULTIES, type WizardChoices } from './wizardState';
+import { SetupQuestions } from './SetupQuestions';
+import { chosenScenario, DIFFICULTIES, type WizardChoices } from './wizardState';
 
 interface SetupStepProps {
   readonly choices: WizardChoices;
@@ -8,26 +9,37 @@ interface SetupStepProps {
 }
 
 /**
- * Second wizard step, after the scenario or campaign (`TargetCovers`): the difficulty. How much
+ * Second wizard step, after the scenario or campaign (`TargetCovers`): the difficulty, and the
+ * setup questions the scenario to start asks (`SetupQuestions`). How much
  * the players rely on the helpers is a setting (`Settings.reliance`), not part of the setup.
  */
 export function SetupStep({ choices, onChange }: SetupStepProps) {
   const { t } = useTranslation();
+  const scenario = chosenScenario(choices);
 
   return (
-    <fieldset data-segmented>
-      <legend>{t('wizard.difficulty')}</legend>
-      {DIFFICULTIES.map((difficulty: Difficulty) => (
-        <label key={difficulty}>
-          <input
-            type="radio"
-            name="difficulty"
-            checked={choices.difficulty === difficulty}
-            onChange={() => onChange({ difficulty })}
-          />
-          {t(`wizard.difficulties.${difficulty}`)}
-        </label>
-      ))}
-    </fieldset>
+    <>
+      <fieldset data-segmented>
+        <legend>{t('wizard.difficulty')}</legend>
+        {DIFFICULTIES.map((difficulty: Difficulty) => (
+          <label key={difficulty}>
+            <input
+              type="radio"
+              name="difficulty"
+              checked={choices.difficulty === difficulty}
+              onChange={() => onChange({ difficulty })}
+            />
+            {t(`wizard.difficulties.${difficulty}`)}
+          </label>
+        ))}
+      </fieldset>
+      {scenario && (
+        <SetupQuestions
+          setup={scenario.definition.setup}
+          picked={choices.setupChoices}
+          onChange={(setupChoices) => onChange({ setupChoices })}
+        />
+      )}
+    </>
   );
 }
