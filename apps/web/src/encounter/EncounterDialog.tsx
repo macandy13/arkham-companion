@@ -185,13 +185,13 @@ export function EncounterDialog({
               onClick={() => {
                 onClose();
                 void actions.perform(
-                  deck.explored
-                    ? explore(investigator.id, deck.explored)
+                  deck.explores
+                    ? explore(investigator.id, deck.explores)
                     : drawTopCard(investigator.id, deck.zone),
                 );
               }}
             >
-              {t(deck.explored ? 'encounter.exploreFor' : 'encounter.drawFor', {
+              {t(deck.explores ? 'encounter.exploreFor' : 'encounter.drawFor', {
                 name: investigator.name,
               })}
             </button>
@@ -240,7 +240,7 @@ interface OpenDeck {
   drawable: boolean;
   shuffle: PlayerEffect;
   /** The exploration deck, which investigators explore (`Explore`) instead of drawing from. */
-  explored?: ScenarioDeck;
+  explores?: ScenarioDeck;
 }
 
 /** The deck `start` names (`OpenDeck`): the encounter deck or a scenario deck; none for a pile. */
@@ -268,7 +268,7 @@ function openDeck(board: BoardView, start: EncounterPile, t: TFunction): OpenDec
     cards,
     drawable: cards.length > 0,
     shuffle: shuffleScenarioDeck(name),
-    ...(name === explorationDeck && { explored: name }),
+    ...(name === explorationDeck && { explores: name }),
   };
 }
 

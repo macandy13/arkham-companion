@@ -114,14 +114,18 @@ export function handlePutLocationIntoPlay(
       ? []
       : [{ type: 'LocationPutInFrontOf', cardId: card.id, investigatorId: cmd.inFrontOf }];
   const placed = [moveCardEvent(card, { kind: 'location', mapId: cmd.mapId }), ...cell, ...inFront];
-  return [...placed, ...explorerMoves(ctx, replay(placed, state), card)];
+  if (card.exploredBy === undefined) return placed;
+  const inPlay = replay(placed, state);
+  const revealed = card.faceUp ? [] : revealEvents(ctx, inPlay, card.id);
+  return [...placed, ...revealed, ...explorerMoves(ctx, replay(revealed, inPlay), card)];
 }
 
 /**
  * An explored location put into play takes its explorer along ("put it into play and move to
  * it", `CardInstance.exploredBy`), as the explore's own instruction: past any connection, since the
- * players chose where it lies, and paying no cost to enter. A new location holds no enemy to
- * engage. Nothing for any other location, or an explorer who has left the game meanwhile.
+ * players chose where it lies, and paying no cost to enter. It is revealed with its clues first
+ * (the guide places them as it is put into play), so an explorer who has left the game meanwhile
+ * still leaves the location as it should be. A new location holds no enemy to engage.
  */
 function explorerMoves(ctx: EngineContext, state: GameState, card: CardInstance): Event[] {
   const explorer = card.exploredBy;

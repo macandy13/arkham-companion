@@ -409,7 +409,7 @@ describe('ScenarioDeckPile', () => {
     );
   });
 
-  it('explores the exploration deck for Alder instead of drawing, past the Rope Bridge to the River Canyon', async () => {
+  it('explores the exploration deck for Alder instead of drawing, setting the River Canyon aside', async () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study', { symbol: 'square', connectsTo: ['circle'] }), {
@@ -417,11 +417,6 @@ describe('ScenarioDeckPile', () => {
         })
         .withInvestigator(alder, { locationId: study, name: 'Alder' })
         .withScenarioDecks([explorationDeck])
-        .withCard(
-          instanceId('rope_bridge'),
-          blankLocation('Rope Bridge', { symbol: 'heart' }),
-          scenarioDeck(explorationDeck),
-        )
         .withCard(
           instanceId('river_canyon'),
           blankLocation('River Canyon', { symbol: 'circle' }),
@@ -433,14 +428,13 @@ describe('ScenarioDeckPile', () => {
         <ScenarioDeckPile deck={deckView(table)} board={table.board} onPutIntoPlay={() => {}} />
       </PlayingOn>,
     );
-    fireEvent.click(screen.getByRole('button', { name: '2 cards left in the Exploration deck' }));
+    fireEvent.click(screen.getByRole('button', { name: '1 card left in the Exploration deck' }));
     const dialog = within(screen.getByRole('dialog', { name: 'Exploration deck' }));
     expect(dialog.queryByRole('button', { name: 'Draw for Alder' })).toBeNull();
 
     fireEvent.click(dialog.getByRole('button', { name: 'Explore for Alder' }));
     await act(async () => {});
 
-    expect(deckView(table).cards.map((card) => card.name)).toEqual(['Rope Bridge']);
     expect(table.board.placeOf(instanceId('river_canyon'))).toEqual({ kind: 'setAside' });
   });
 });

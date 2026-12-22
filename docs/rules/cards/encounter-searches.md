@@ -61,16 +61,16 @@ The cards below search or dig through a deck, draw from a deck of their own, or 
 A search the players carry out by hand (Search the deck in the encounter dialog, of the encounter deck or a scenario deck such as the Cultist deck, for a card the app leaves to them):
 
 - It shows all the deck's cards in their order, top first ([Search](https://arkhamdb.com/rules#Search): the searcher may look at all cards in the searched area). On one shared screen every player sees them, a simplification for a cooperative table.
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › lays the deck out top first`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L585)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › lays the deck out top first`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L615)
 - A card the players pick from the deck or the discard pile is drawn and resolves like any draw.
   Test: [`packages/engine/src/encounter.test.ts › DrawCard of one named card › draws that card out of the discard pile, not the top of the deck`](../../../packages/engine/src/encounter.test.ts#L613)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › draws Rotting Remains for Alder from the discard pile, leaving Ancient Evils in the deck`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L655)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › draws Rotting Remains for Alder from the discard pile, leaving Ancient Evils in the deck`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L685)
 - The deck is shuffled when the search ends ([Search](https://arkhamdb.com/rules#Search): "If an effect searches an entire deck, the deck must be shuffled upon completion of the search"), however the players end it: a draw, Spawn or Put into play from the search shuffles it first (the card is named, so the shuffle doesn't change which), "Shuffle the deck" ends a search without a draw, and closing the search shuffles it too.
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › draws Rotting Remains for Alder from under Ancient Evils`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L595)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck and hands Rotting Remains to onPutIntoPlay, to attach it from under Ancient Evils`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L619)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck to end the search, back on the deck view`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L608)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck when the search is closed`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L643)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › ScenarioDeckPile › searches the Cultist deck top first and shuffles it when the search ends`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L392)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › draws Rotting Remains for Alder from under Ancient Evils`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L625)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck and hands Rotting Remains to onPutIntoPlay, to attach it from under Ancient Evils`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L649)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck to end the search, back on the deck view`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L638)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › shuffles the deck when the search is closed`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L673)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › ScenarioDeckPile › searches the Cultist deck top first and shuffles it when the search ends`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L393)
 
 ## A deck of its own
 
@@ -83,7 +83,7 @@ The Midnight Masks' Cultist deck is a deck of its own, out of play:
   Test: [`packages/engine/src/encounter.test.ts › DrawCard › discards a treachery drawn from the Cultist deck, as an encounter draw does`](../../../packages/engine/src/encounter.test.ts#L654)
   Test: [`packages/engine/src/encounter.test.ts › DrawCard › draws the top encounter card for a surging card from the Cultist deck`](../../../packages/engine/src/encounter.test.ts#L665)
   Test: [`packages/engine/src/encounter.test.ts › DrawCard › rejects a draw from an empty deck`](../../../packages/engine/src/encounter.test.ts#L707)
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › ScenarioDeckPile › draws the top cultist, Herman Collins, for Alder`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L382)
+  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › ScenarioDeckPile › draws the top cultist, Herman Collins, for Alder`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L383)
 - Shuffling the Cultist deck leaves the encounter deck as it is.
   Test: [`packages/engine/src/encounter.test.ts › ShuffleScenarioDeck › shuffles that deck and leaves the encounter deck alone`](../../../packages/engine/src/encounter.test.ts#L932)
 - With the deck empty the act's action can't change the game state, so it can't be taken and its clues aren't spent (an ability can be initiated only if its effect could change the game state, [Abilities](https://arkhamdb.com/rules#Abilities)); the engine refuses the action as a whole, so nobody pays, though it still offers the action.
@@ -119,15 +119,19 @@ The Midnight Masks' Cultist deck is a deck of its own, out of play:
 
 ## Exploring (The Forgotten Age)
 
-- "Explore" (The Forgotten Age campaign guide): the investigator draws from the exploration deck one card at a time until they draw a location connecting to theirs or a non-location card. A location that doesn't connect is set next to the deck, and those are shuffled back in once the exploration ends.
-  Test: [`packages/engine/src/explore.test.ts › Explore › sets a connecting location on top aside for alice, the deck kept in order`](../../../packages/engine/src/explore.test.ts#L55)
-  Test: [`packages/engine/src/explore.test.ts › Explore › passes over a location that does not connect and shuffles it back once the connecting one is found`](../../../packages/engine/src/explore.test.ts#L72)
-  - A treachery drawn this way resolves as a drawn encounter card and goes to the encounter discard pile; the exploration was unsuccessful.
-    Test: [`packages/engine/src/explore.test.ts › Explore › draws a treachery under a passed location as an encounter card, into the encounter discard pile`](../../../packages/engine/src/explore.test.ts#L87)
-  - With the deck exhausted before either turns up, the exploration ends unsuccessfully and the passed locations go back.
-    Test: [`packages/engine/src/explore.test.ts › Explore › ends with nothing found when the deck runs out, every location shuffled back`](../../../packages/engine/src/explore.test.ts#L103)
+- "Explore" (The Forgotten Age campaign guide, and the Rules Reference's [Explore](https://arkhamdb.com/rules)): the investigator draws from the exploration deck one card at a time until they draw a location connecting to theirs or a treachery. A location connects when the explorer's location prints its symbol, read off the card the explorer would leave ([Move](https://arkhamdb.com/rules#Move)), so a found card that only prints the explorer's symbol is passed over. A location passed over is set next to the deck, and those are shuffled back in once the exploration ends.
+  Test: [`packages/engine/src/explore.test.ts › Explore › sets a connecting location on top aside for alice, the deck kept in order`](../../../packages/engine/src/explore.test.ts#L61)
+  Test: [`packages/engine/src/explore.test.ts › Explore › passes over a location that does not connect and shuffles it back once the connecting one is found`](../../../packages/engine/src/explore.test.ts#L78)
+  Test: [`packages/engine/src/explore.test.ts › Explore › passes over a location that prints the camp's square, as the camp prints no way to it`](../../../packages/engine/src/explore.test.ts#L120)
+  - A treachery drawn this way resolves as a drawn encounter card and goes to the encounter discard pile; the exploration was unsuccessful. The passed locations are shuffled back with the draw rather than after the treachery resolves, which is the same as long as no exploration treachery looks at the exploration deck (none does). An exploration deck holds only single-sided locations and treacheries; any other card would be drawn like an encounter card too (our reading).
+    Test: [`packages/engine/src/explore.test.ts › Explore › draws a treachery under a passed location as an encounter card, into the encounter discard pile`](../../../packages/engine/src/explore.test.ts#L93)
+  - With the deck exhausted before either turns up, the exploration ends unsuccessfully and the passed locations go back (our reading: no rule covers it).
+    Test: [`packages/engine/src/explore.test.ts › Explore › ends with nothing found when the deck runs out, every location shuffled back`](../../../packages/engine/src/explore.test.ts#L109)
+  - Exploring an empty exploration deck can't be done, since it would change nothing ([Triggered Abilities](https://arkhamdb.com/rules)).
+    Test: [`packages/engine/src/explore.test.ts › Explore › is refused with the exploration deck empty, as it would change nothing`](../../../packages/engine/src/explore.test.ts#L133)
   - A card that names what to explore for ("explore … for a [[Ancient]] location") seeks that instead of a connecting location.
-    Test: [`packages/engine/src/explore.test.ts › Explore › looks for the location its filter names instead of a connecting one`](../../../packages/engine/src/explore.test.ts#L120)
-  - The found location is put into play and the investigator moves to it. The players place it on the map themselves, so it waits set aside for them, and putting it into play moves its explorer there (a move by the explore itself, so no connection or action is paid).
-    Test: [`packages/engine/src/explore.test.ts › PutLocationIntoPlay of an explored location › moves alice, who explored it, to the River Canyon wherever the players put it`](../../../packages/engine/src/explore.test.ts#L135)
-    Test: [`packages/engine/src/explore.test.ts › PutLocationIntoPlay of an explored location › leaves alice at the camp for a location nobody explored`](../../../packages/engine/src/explore.test.ts#L151)
+    Test: [`packages/engine/src/explore.test.ts › Explore › looks for the location its filter names instead of a connecting one`](../../../packages/engine/src/explore.test.ts#L139)
+  - The found location is put into play with clues equal to its clue value, and the investigator moves to it. The players place it on the map themselves, so it waits set aside for them, and putting it into play reveals it with its clues and moves its explorer there (a move by the explore itself, so no connection or action is paid). An explorer who has left the game meanwhile moves nowhere, but the location still gets its clues.
+    Test: [`packages/engine/src/explore.test.ts › PutLocationIntoPlay of an explored location › moves alice, who explored it, to the River Canyon wherever the players put it`](../../../packages/engine/src/explore.test.ts#L154)
+    Test: [`packages/engine/src/explore.test.ts › PutLocationIntoPlay of an explored location › reveals the River Canyon with its 2 clues though alice resigned before it was placed`](../../../packages/engine/src/explore.test.ts#L174)
+    Test: [`packages/engine/src/explore.test.ts › PutLocationIntoPlay of an explored location › leaves alice at the camp for a location nobody explored`](../../../packages/engine/src/explore.test.ts#L195)

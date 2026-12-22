@@ -5,10 +5,12 @@ import {
   encounterDeck,
   encounterDiscard,
   execute,
+  fixed,
   instanceId,
   investigatorId,
   mapId,
   newGame,
+  placeLocation,
   scenarioDeck,
   scenarioDeckName,
   setAside,
@@ -23,8 +25,12 @@ import { rejectionFrom, stateAfter } from '../test/utils';
 const camp = instanceId('expedition_camp');
 const alice = investigatorId('alice');
 const exploration = scenarioDeck(scenarioDeckName('exploration'));
-/** A path that connects to the camp: the camp prints its circle among its connections. */
-const riverCanyon = blankLocation('river_canyon', { symbol: 'circle', connectsTo: ['square'] });
+/** A path the camp connects to: the camp prints its circle among its connections. 2 clues. */
+const riverCanyon = blankLocation('river_canyon', {
+  symbol: 'circle',
+  connectsTo: ['square'],
+  clues: fixed(2),
+});
 /** A path that neither prints the camp's square nor is printed by the camp. */
 const ropeBridge = blankLocation('rope_bridge', { symbol: 'heart', connectsTo: ['star'] });
 const overgrowth = blankTreachery('overgrowth');
@@ -111,6 +117,19 @@ describe('Explore', () => {
     expect(events.map((event) => event.type)).toEqual(['DeckShuffled']);
   });
 
+  it("passes over a location that prints the camp's square, as the camp prints no way to it", () => {
+    const steepTrail = blankLocation('steep_trail', { symbol: 'triangle', connectsTo: ['square'] });
+    const { context, state } = aliceAtCamp
+      .withCard(instanceId('steep_trail'), steepTrail, exploration)
+      .withCard(instanceId('river_canyon'), riverCanyon, exploration)
+      .start();
+
+    const after = stateAfter(context, state, explore);
+
+    expect(after.cards[instanceId('steep_trail')]?.exploredBy).toBeUndefined();
+    expect(after.cards[instanceId('river_canyon')]?.exploredBy).toBe(alice);
+  });
+
   it('is refused with the exploration deck empty, as it would change nothing', () => {
     const { context, state } = aliceAtCamp.start();
 
@@ -137,15 +156,40 @@ describe('PutLocationIntoPlay of an explored location', () => {
       .withCard(instanceId('river_canyon'), riverCanyon, exploration)
       .start();
 
-    const after = stateAfter(context, state, explore, {
-      type: 'PutLocationIntoPlay',
-      locationId: instanceId('river_canyon'),
-      mapId: mapId('main'),
-      at: { column: 4, row: 2 },
-    });
+    const after = stateAfter(
+      context,
+      state,
+      explore,
+      placeLocation(instanceId('river_canyon'), mapId('main'), { column: 4, row: 2 }),
+    );
 
     expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe('river_canyon');
+    expect(after.cards[instanceId('river_canyon')]).toMatchObject({
+      faceUp: true,
+      tokens: { clue: 2 },
+    });
     expect(after.cards[instanceId('river_canyon')]?.exploredBy).toBeUndefined();
+  });
+
+  it('reveals the River Canyon with its 2 clues though alice resigned before it was placed', () => {
+    const bob = investigatorId('bob');
+    const { context, state } = aliceAtCamp
+      .withInvestigator(bob, { locationId: camp })
+      .withCard(instanceId('river_canyon'), riverCanyon, exploration)
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      explore,
+      { type: 'Resign', investigatorId: alice, immediately: true },
+      placeLocation(instanceId('river_canyon'), mapId('main'), { column: 4, row: 2 }),
+    );
+
+    expect(after.cards[instanceId('river_canyon')]).toMatchObject({
+      faceUp: true,
+      tokens: { clue: 2 },
+    });
   });
 
   it('leaves alice at the camp for a location nobody explored', () => {
@@ -153,11 +197,11 @@ describe('PutLocationIntoPlay of an explored location', () => {
       .withCard(instanceId('river_canyon'), riverCanyon, setAside)
       .start();
 
-    const after = stateAfter(context, state, {
-      type: 'PutLocationIntoPlay',
-      locationId: instanceId('river_canyon'),
-      mapId: mapId('main'),
-    });
+    const after = stateAfter(
+      context,
+      state,
+      placeLocation(instanceId('river_canyon'), mapId('main'), { column: 4, row: 2 }),
+    );
 
     expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(camp);
   });

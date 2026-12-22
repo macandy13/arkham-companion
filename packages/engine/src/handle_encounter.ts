@@ -33,6 +33,7 @@ import { decisionId, type InstanceId, type InvestigatorId } from './ids';
 import { activeInvestigator, isActiveInvestigator, findInvestigator } from './investigators';
 import { hasKeyword } from './keywords';
 import { cardsInZone, matchesStats, newCardId, requireCard, type CardFilter } from './lookup';
+import { shownSymbols } from './board';
 import { cardMoved } from './placement';
 import { discardPileOf } from './player_cards';
 import { spawnEvents } from './spawn';
@@ -407,7 +408,9 @@ export function handleShuffleEncounterDeck(state: GameState): DeckShuffled[] {
  * found location is set aside for its explorer (`LocationExplored`); a treachery is drawn as an
  * encounter card (`revealDrawn`, placed by `DrawCard`'s continuation). The locations passed over
  * lay next to the deck meanwhile, so they are shuffled back in at the end; the found card has left
- * the deck by then, so the shuffle can't return it.
+ * the deck by then, so the shuffle can't return it. The rules shuffle them back once the action
+ * has ended, after a drawn treachery resolves; shuffling with the draw is the same as long as no
+ * exploration treachery looks at the exploration deck, and none does.
  */
 export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore): Event[] {
   const explorer = activeInvestigator(state, cmd.investigatorId);
@@ -436,9 +439,11 @@ export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore
 }
 
 /**
- * Whether the location `stats` is the one an explore seeks: one a filter matches, or one
- * connecting to the explorer's location by the symbols either prints (its revealed side, the side
- * a single-sided exploration location has).
+ * Whether the location `stats` is the one an explore seeks: one a filter matches, or one the
+ * explorer's location connects to. Connections are read off the card the explorer would leave, on
+ * the side that is up ("Move"), so a found card printing the explorer's symbol alone doesn't count;
+ * the found card's symbol is that of its revealed side, the side a single-sided exploration
+ * location has.
  */
 function isSought(
   ctx: EngineContext,
@@ -450,9 +455,7 @@ function isSought(
   if (seeking !== 'connecting') return matchesStats(stats, seeking);
   const here = explorer.locationId && state.cards[explorer.locationId];
   if (!here) return false;
-  const herePrints = printedSymbols(cardStats(ctx.cards, here.code), 'revealed');
-  const foundPrints = printedSymbols(stats, 'revealed');
-  return printsConnectionTo(herePrints, foundPrints) || printsConnectionTo(foundPrints, herePrints);
+  return printsConnectionTo(shownSymbols(ctx, here), printedSymbols(stats, 'revealed'));
 }
 
 /** `ShuffleScenarioDeck`: that deck in a new order; an empty deck stays as it is. */
