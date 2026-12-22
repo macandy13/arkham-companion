@@ -304,6 +304,26 @@ describe('the step answering a decision', () => {
     expect(table.board.investigator(bob).damage).toBe(1);
     expect(table.board.investigator(alice).damage).toBe(0);
   });
+
+  it('names the decision itself when another setup step by hand is open too', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withSetupByHand(['setup.beneathTheLairs', 'setup.prologueExperience']),
+    );
+    const lairs = table.state.pending.find(({ prompt }) => prompt === 'setup.beneathTheLairs')!;
+
+    const step = answerStep(table, lairs, 'setup by hand done');
+    playStep(table, step);
+
+    expect(step).toEqual({
+      verb: 'answer',
+      decision: 'setupByHand:setup.beneathTheLairs',
+      option: 'setup by hand done',
+    });
+    expect(table.state.pending.map(({ prompt }) => prompt)).toEqual(['setup.prologueExperience']);
+  });
 });
 
 describe('a step as text', () => {

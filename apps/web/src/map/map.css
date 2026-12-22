@@ -941,3 +941,60 @@
   stroke: var(--color-ink);
   stroke-width: var(--border-width);
 }
+
+/*
+ * A lane of the locations in front of one investigator (`MapLane`, MC8.21): a faint frame behind
+ * its tiles with the investigator's portrait and name in its head, in the table's own colours
+ * rather than a card's. While the investigator whose turn it is can't enter it, the frame is
+ * dashed, the head names who can't, and a scrim greys the tiles (`LaneShade`), letting taps through.
+ */
+#map svg [data-lane] > rect[data-part='frame'] {
+  fill: var(--lane-fill);
+  stroke: var(--color-border);
+  stroke-width: var(--lane-stroke);
+  rx: var(--lane-radius);
+}
+
+#map svg [data-lane][data-blocked] > rect[data-part='frame'] {
+  stroke-dasharray: var(--free-place-dash);
+}
+
+#map svg [data-lane] > circle[data-part='portrait'] {
+  fill: var(--color-accent);
+  stroke: var(--color-parchment);
+  stroke-width: var(--lane-portrait-ring);
+}
+
+#map svg [data-lane] > [data-part='avatar']:not([data-picture]) {
+  display: none;
+}
+
+#map svg [data-lane]:has(> [data-part='avatar'][data-picture]) > text[data-part='initial'] {
+  display: none;
+}
+
+#map svg [data-lane] > [data-part='avatar'] > circle {
+  fill: inherit;
+  stroke: none;
+}
+
+#map svg [data-lane] > text[data-part='initial'] {
+  fill: var(--color-accent-text);
+  font-size: var(--lane-initial-size);
+}
+
+#map svg [data-lane] > text[data-part='caption'] {
+  fill: var(--color-text);
+  font-size: var(--lane-caption-size);
+}
+
+#map svg [data-lane] tspan[data-part='note'] {
+  fill: var(--color-danger);
+}
+
+#map svg rect[data-lane-shade] {
+  fill: var(--color-scrim);
+  stroke: none;
+  rx: var(--lane-radius);
+  pointer-events: none;
+}

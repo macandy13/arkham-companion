@@ -127,3 +127,21 @@ export {
 } from './disappearance_at_the_twilight_estate/missing_persons';
 export { twilightEstateResolutions } from './disappearance_at_the_twilight_estate/resolutions';
 export { theCircleUndone } from './the_circle_undone/campaign';
+export {
+  RIVER_OF_BLOOD_CODES,
+  RIVER_OF_BLOOD_RESOLUTIONS,
+  RIVER_OF_BLOOD_SETS,
+  riverOfBloodCardDefs,
+  riverOfBloodCards,
+  WATERFRONT_CELLS,
+} from './river_of_blood/cards';
+export { riverOfBlood, WATERFRONT } from './river_of_blood/scenario';
+export { riverOfBloodResolutions } from './river_of_blood/resolutions';
+export {
+  AFFLICTED_COPIES,
+  CHILDREN_OF_BLOOD_CODES,
+  CHILDREN_OF_BLOOD_SETS,
+  childrenOfBloodCardDefs,
+} from './children_of_blood/cards';
+export { childrenOfBlood } from './children_of_blood/campaign';
+export { BLOOD_STORY } from './children_of_blood/story';
