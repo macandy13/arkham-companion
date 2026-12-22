@@ -62,8 +62,9 @@ function houseWith(
   };
 }
 
-// A tile is 240 × 150 with a gap of 36, and the grid is three cells per card: one cell is 92
-// across and 62 down, one card step (3 cells) is 276 across and 186 down.
+// A tile is 240 × 150, with a gap of 36 between columns and 60 between rows, and the grid is three
+// cells per card: one cell is 92 across and 70 down, one card step (3 cells) is 276 across and 210
+// down.
 describe('freePlaces', () => {
   it.each([
     {
@@ -291,14 +292,14 @@ describe('laneLayout', () => {
 
 describe('tile geometry', () => {
   it('draws landscape tiles whose step divides into whole cells', () => {
-    expect(TILE).toEqual({ width: 240, height: 150, gap: 36 });
+    expect(TILE).toEqual({ width: 240, height: 150, gap: 36, rowGap: 60 });
   });
 
   it.each([
     { cell: { column: 0, row: 0 }, origin: { x: 0, y: 0 } },
     { cell: { column: 1, row: 0 }, origin: { x: 92, y: 0 } },
     { cell: { column: 3, row: 0 }, origin: { x: 276, y: 0 } },
-    { cell: { column: 0, row: 6 }, origin: { x: 0, y: 372 } },
+    { cell: { column: 0, row: 6 }, origin: { x: 0, y: 420 } },
   ])('places the tile in column $cell.column, row $cell.row', ({ cell, origin }) => {
     expect(tileOrigin(cell)).toEqual(origin);
   });
@@ -307,24 +308,24 @@ describe('tile geometry', () => {
     { cells: [], box: { x: 0, y: 0, width: 0, height: 0 } },
     {
       cells: [{ column: 0, row: 0 }],
-      box: { x: -21, y: 0, width: 21 + 240 + 21, height: 150 + 28 },
+      box: { x: -21, y: 0, width: 21 + 240 + 21, height: 150 + 40 },
     },
     {
       cells: [
         { column: 0, row: 0 },
         { column: 4, row: 6 },
       ],
-      box: { x: -21, y: 0, width: 21 + 368 + 240 + 21, height: 372 + 150 + 28 },
+      box: { x: -21, y: 0, width: 21 + 368 + 240 + 21, height: 420 + 150 + 40 },
     },
   ])(
-    'fits the drawing around $cells.length tiles, 21 for pieces on either side and 28 for two strips below',
+    'fits the drawing around $cells.length tiles, 21 for pieces on either side and 40 for two strips below',
     ({ cells, box }) => {
       expect(drawingBox(cells)).toEqual(box);
     },
   );
 
   it('leaves room below a tile for the location mode’s 5 strips: 3 cards and the +', () => {
-    expect(drawingBox([{ column: 0, row: 0 }], 5).height).toBe(150 + 70);
+    expect(drawingBox([{ column: 0, row: 0 }], 5).height).toBe(150 + 100);
   });
 });
 
@@ -345,7 +346,7 @@ describe('connectionEnds', () => {
       cell: { column: 0, row: 3 },
       ends: [
         { x: 120, y: 150 },
-        { x: 120, y: 186 },
+        { x: 120, y: 210 },
       ],
     },
     {
@@ -463,19 +464,19 @@ describe('piecesOnTile', () => {
   });
 });
 
-// A 240 × 150 tile; strips 14 high, tucked 4 under its foot, 34 in from either side, clear of the
+// A 240 × 150 tile; strips 20 high, tucked 4 under its foot, 34 in from either side, clear of the
 // shroud and clue discs.
 describe('stripsBox', () => {
   it.each([
-    { count: 1, box: { x: 34, y: 146, width: 172, height: 4 + 14 }, reach: 14 },
-    { count: 2, box: { x: 34, y: 146, width: 172, height: 4 + 28 }, reach: 28 },
+    { count: 1, box: { x: 34, y: 146, width: 172, height: 4 + 20 }, reach: 20 },
+    { count: 2, box: { x: 34, y: 146, width: 172, height: 4 + 40 }, reach: 40 },
   ])('hangs $count strips under the foot, reaching $reach below it', ({ count, box, reach }) => {
     expect(stripsBox(count)).toEqual(box);
     expect(stripsReach(count)).toBe(reach);
   });
 
-  it('keeps the two strips of the map clear of the next row, a gap of 36 below', () => {
-    expect(stripsReach(2)).toBeLessThan(36);
+  it('keeps the two strips of the map clear of the next row, a gap of 60 below', () => {
+    expect(stripsReach(2)).toBeLessThan(60);
   });
 });
 
