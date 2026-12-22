@@ -145,6 +145,8 @@ export interface StartingCard {
   tokens?: Partial<Record<TokenKind, number>>;
   /** The investigator whose deck the card came from (`CardInstance.owner`), a player weakness; none for an encounter card. */
   owner?: InvestigatorId;
+  /** The investigator a location starts in front of (`CardInstance.inFrontOf`), dealt by setup's `dealInFront`. */
+  inFrontOf?: InvestigatorId;
 }
 
 /**

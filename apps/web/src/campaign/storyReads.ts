@@ -136,6 +136,7 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
     case 'shuffle':
     case 'replaceDeckCard':
     case 'dealBeneath':
+    case 'dealInFront':
     case 'attach':
       return [];
     default:

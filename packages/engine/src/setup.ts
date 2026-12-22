@@ -205,6 +205,24 @@ export interface MoveInvestigatorsStep {
 }
 
 /**
+ * Deals `count` of the locations `codes`, picked at random, onto map `mapId` in front of the
+ * investigators (`CardInstance.inFrontOf`), one each in player order and round again until all
+ * are dealt; the others leave the game. Each investigator then begins at one of the locations in
+ * front of them, picked at random and revealed. The Witching Hour: "In player order, each
+ * investigator puts 1 random Witch-Haunted Woods location into play in front of them, until there
+ * are exactly 5 … Each investigator begins play at one of the locations in front of them, chosen
+ * at random." The locations get no cell of the map's book layout, as the screen draws them in
+ * their investigator's lane. An earlier `addMap` step adds the map. There are at least `count`
+ * codes.
+ */
+export interface DealInFrontStep {
+  kind: 'dealInFront';
+  mapId: MapId;
+  codes: readonly CardCode[];
+  count: number;
+}
+
+/**
  * Steps that apply only when the campaign log or the team's size answers `condition` with yes,
  * `otherwise` steps when it answers no ("If the Ghoul Priest is still alive, shuffle him into the
  * encounter deck", "if there are 3 or more investigators"). A standalone game has no log and
@@ -296,6 +314,7 @@ type PlacingStep =
   | PlaceTokensStep
   | SpawnStep
   | MoveInvestigatorsStep
+  | DealInFrontStep
   | InvestigatorsStartWithStep
   | AddChaosTokensStep
   | ByHandStep;
@@ -357,7 +376,8 @@ type DraftCard = StartingCard & { id: InstanceId };
 interface SetupDraft {
   readonly maps: Readonly<Record<MapId, MapSpec>>;
   readonly cards: readonly DraftCard[];
-  readonly investigatorLocation?: InstanceId;
+  /** Where each investigator begins, once a step has placed them. */
+  readonly investigatorLocations: Readonly<Partial<Record<InvestigatorId, InstanceId>>>;
   /** Tokens `addChaosTokens` steps add to the bag. */
   readonly chaosTokens: readonly ChaosToken[];
   /** Clues each investigator begins with (`investigatorsStartWith`). */
@@ -370,6 +390,8 @@ interface SetupDraft {
 interface SetupEnv {
   readonly ctx: EngineContext;
   readonly playerCount: number;
+  /** The investigators' IDs in player order, the lead investigator first. */
+  readonly investigators: readonly InvestigatorId[];
   readonly difficulty: Difficulty;
   /** Copies of each code that steps other than `buildEncounterDeck` put on the table. */
   readonly usedCopies: ReadonlyMap<CardCode, number>;
@@ -410,6 +432,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
   const env: SetupEnv = {
     ctx,
     playerCount,
+    investigators: options.investigators.map(({ id }) => id),
     difficulty,
     usedCopies: usedCopies(def, steps),
     pick: seededPicker(options.seed ^ SHUFFLE_STREAM),
@@ -422,25 +445,28 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
       ...furtherDeckCards(def.furtherAgendaDecks, 'agendaDeck'),
       ...furtherDeckCards(def.furtherActDecks, 'actDeck'),
     ],
+    investigatorLocations: {},
     chaosTokens: [],
     investigatorClues: 0,
     byHand: [],
   };
   const draft = steps.reduce((state, step) => applyStep(state, step, env), initial);
-  const location = draft.investigatorLocation;
   return {
     type: 'StartScenario',
     scenarioId: def.id,
     difficulty,
     seed: options.seed,
-    investigators: options.investigators.map((seat, index) => ({
-      ...withTokenDelta(
-        withTrauma(startingInvestigator(ctx, seat, index), def.standIns ? undefined : log),
-        'clue',
-        draft.investigatorClues,
-      ),
-      ...(location === undefined ? {} : { locationId: location }),
-    })),
+    investigators: options.investigators.map((seat, index) => {
+      const location = draft.investigatorLocations[seat.id];
+      return {
+        ...withTokenDelta(
+          withTrauma(startingInvestigator(ctx, seat, index), def.standIns ? undefined : log),
+          'clue',
+          draft.investigatorClues,
+        ),
+        ...(location === undefined ? {} : { locationId: location }),
+      };
+    }),
     maps: draft.maps,
     cards: draft.cards.map((card) => withRevealClues(card, env)),
     chaosBag: [...(log ? log.chaosBag : def.chaosBag[difficulty]), ...draft.chaosTokens],
@@ -607,6 +633,7 @@ export function storyReadsOfSetup(
       case 'placeTokens':
       case 'spawn':
       case 'moveInvestigators':
+      case 'dealInFront':
       case 'spawnAtRandom':
       case 'investigatorsStartWith':
       case 'addChaosTokens':
@@ -751,6 +778,7 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'scenarioDeck':
     case 'shuffle':
     case 'replaceDeckCard':
+    case 'dealInFront':
     case 'investigatorsStartWith':
     case 'addChaosTokens':
     case 'byHand':
@@ -804,7 +832,9 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         step.tokens,
       );
     case 'moveInvestigators':
-      return moveInvestigators(draft, targetId(draft.cards, step.to));
+      return moveInvestigators(draft, targetId(draft.cards, step.to), env.investigators);
+    case 'dealInFront':
+      return dealtInFront(draft, step, env);
     case 'investigatorsStartWith':
       return {
         ...draft,
@@ -995,14 +1025,59 @@ function addTokens(
   return { ...tokens, [token]: (tokens?.[token] ?? 0) + amount };
 }
 
-/** The draft with every investigator at `locationId`. */
-function moveInvestigators(draft: SetupDraft, locationId: InstanceId): SetupDraft {
-  // An investigator entering an unrevealed location reveals it.
+/** The draft with every one of `investigators` at `locationId`. */
+function moveInvestigators(
+  draft: SetupDraft,
+  locationId: InstanceId,
+  investigators: readonly InvestigatorId[],
+): SetupDraft {
+  return {
+    ...revealed(draft, locationId),
+    investigatorLocations: Object.fromEntries(investigators.map((id) => [id, locationId])),
+  };
+}
+
+/** The draft with `locationId` revealed, as an investigator entering an unrevealed location reveals it. */
+function revealed(draft: SetupDraft, locationId: InstanceId): SetupDraft {
   return {
     ...draft,
-    investigatorLocation: locationId,
     cards: draft.cards.map((card) => (card.id === locationId ? { ...card, faceUp: true } : card)),
   };
+}
+
+/**
+ * The draft with the step's locations dealt in front of the investigators, one each in player
+ * order, and each investigator at one of their own, both picked with the setup's seed.
+ */
+function dealtInFront(draft: SetupDraft, step: DealInFrontStep, env: SetupEnv): SetupDraft {
+  if (step.count > step.codes.length)
+    throw new CommandRejected({
+      code: 'setupDealInFrontMismatch',
+      count: step.count,
+      cards: step.codes.length,
+    });
+  const { drawn } = drawWithoutReplacement(step.codes, step.count, env.pick);
+  const zone: Zone = { kind: 'location', mapId: step.mapId };
+  const dealt = drawn.reduce((state, code, index) => {
+    const investigator = env.investigators[index % env.investigators.length];
+    const next = withCard(state, code, zone);
+    const card = next.cards.at(-1);
+    // `withCard` appended the card just dealt; with no investigator nothing lies in front of anyone.
+    if (!card || investigator === undefined) return next;
+    return {
+      ...next,
+      cards: [...next.cards.slice(0, -1), { ...card, inFrontOf: investigator }],
+    };
+  }, draft);
+  return env.investigators.reduce((state, investigator) => {
+    const own = state.cards.slice(draft.cards.length).filter((c) => c.inFrontOf === investigator);
+    const start = own[env.pick(own.length)];
+    if (!start) return state;
+    return {
+      ...revealed(state, start.id),
+      investigatorLocations: { ...state.investigatorLocations, [investigator]: start.id },
+    };
+  }, dealt);
 }
 
 /** The card with the clues a revealed location gets added to its tokens. */
@@ -1066,6 +1141,7 @@ function stepCodes(step: PlacingStep): readonly CardCode[] {
     case 'shuffleIntoEncounterDeck':
     case 'scenarioDeck':
     case 'dealBeneath':
+    case 'dealInFront':
       return step.codes;
     case 'replaceDeckCard':
       return [step.with];
