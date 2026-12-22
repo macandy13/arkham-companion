@@ -24,7 +24,8 @@ import {
   piecesOnTile,
   shrinkToFit,
   footTokenCentre,
-  slipsBox,
+  stripsBox,
+  stripsReach,
   tileAt,
   tileCells,
   tileOrigin,
@@ -225,21 +226,25 @@ describe('tile geometry', () => {
     { cells: [], box: { x: 0, y: 0, width: 0, height: 0 } },
     {
       cells: [{ column: 0, row: 0 }],
-      box: { x: -21, y: 0, width: 21 + 240 + 21, height: 150 },
+      box: { x: -21, y: 0, width: 21 + 240 + 21, height: 150 + 28 },
     },
     {
       cells: [
         { column: 0, row: 0 },
         { column: 4, row: 6 },
       ],
-      box: { x: -21, y: 0, width: 21 + 368 + 240 + 21, height: 372 + 150 },
+      box: { x: -21, y: 0, width: 21 + 368 + 240 + 21, height: 372 + 150 + 28 },
     },
   ])(
-    'fits the drawing around $cells.length tiles and 21 for pieces on either side',
+    'fits the drawing around $cells.length tiles, 21 for pieces on either side and 28 for two strips below',
     ({ cells, box }) => {
       expect(drawingBox(cells)).toEqual(box);
     },
   );
+
+  it('leaves room below a tile for the location mode’s 5 strips: 3 cards and the +', () => {
+    expect(drawingBox([{ column: 0, row: 0 }], 5).height).toBe(150 + 70);
+  });
 });
 
 describe('connectionEnds', () => {
@@ -380,12 +385,19 @@ describe('piecesOnTile', () => {
 // A slip is 14 high, 20 in from the 240-wide tile's sides (clear of the pieces down them), its
 // foot at 119: 3 over the shroud and clue discs' settings (radius 26 at y 270 on the 480 × 300
 // face, so from y 122 on the tile).
-describe('slipsBox', () => {
+// A 240 × 150 tile; strips 14 high, tucked 4 under its foot, 34 in from either side, clear of the
+// shroud and clue discs.
+describe('stripsBox', () => {
   it.each([
-    { count: 1, box: { x: 20, y: 105, width: 200, height: 14 } },
-    { count: 2, box: { x: 20, y: 91, width: 200, height: 28 } },
-  ])('stacks $count slips up from over the foot', ({ count, box }) => {
-    expect(slipsBox(count)).toEqual(box);
+    { count: 1, box: { x: 34, y: 146, width: 172, height: 4 + 14 }, reach: 14 },
+    { count: 2, box: { x: 34, y: 146, width: 172, height: 4 + 28 }, reach: 28 },
+  ])('hangs $count strips under the foot, reaching $reach below it', ({ count, box, reach }) => {
+    expect(stripsBox(count)).toEqual(box);
+    expect(stripsReach(count)).toBe(reach);
+  });
+
+  it('keeps the two strips of the map clear of the next row, a gap of 36 below', () => {
+    expect(stripsReach(2)).toBeLessThan(36);
   });
 });
 

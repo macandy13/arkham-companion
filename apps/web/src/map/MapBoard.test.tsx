@@ -361,7 +361,7 @@ describe('MapBoard', () => {
   });
 
   describe('cards attached to a location', () => {
-    it('names each on a slip in its card type, the first attached at the foot', () => {
+    it('names each on a strip in its card type, the first attached on top', () => {
       const table = PlayTable.start(
         house
           .withCard(instanceId('obscuring_fog'), blankTreachery('obscuring_fog'), attachedTo(study))
@@ -373,16 +373,16 @@ describe('MapBoard', () => {
         </PlayingOn>,
       );
 
-      const slips = within(tile('study'))
+      const strips = within(tile('study'))
         .getByRole('list', { name: 'Attached' })
         .querySelectorAll('li');
-      expect([...slips].map((slip) => [slip.textContent, slip.dataset.type])).toEqual([
+      expect([...strips].map((strip) => [strip.textContent, strip.dataset.type])).toEqual([
         ['obscuring_fog', 'treachery'],
         ['barricade', 'asset'],
       ]);
     });
 
-    it('shows what each changes on the location as chips on its slip', () => {
+    it('shows what each changes on the location as chips on its strip', () => {
       const table = PlayTable.start(
         house
           .withCard(
@@ -399,13 +399,6 @@ describe('MapBoard', () => {
               modifiers: [{ value: 'actionCost', of: 'host', actions: ['enter', 'leave'], by: 1 }],
             }),
             attachedTo(study),
-          )
-          .withCard(
-            instanceId('locked_door'),
-            blankTreachery('locked_door', {
-              restrictions: [{ cannot: 'investigate', of: 'host' }],
-            }),
-            attachedTo(study),
           ),
       );
       render(
@@ -414,17 +407,58 @@ describe('MapBoard', () => {
         </PlayingOn>,
       );
 
-      const slips = within(within(tile('study')).getByRole('list', { name: 'Attached' }))
+      const strips = within(within(tile('study')).getByRole('list', { name: 'Attached' }))
         .getAllByRole('listitem')
-        .map((slip) =>
-          within(slip)
+        .map((strip) =>
+          within(strip)
             .queryAllByRole('img')
             .map((chip) => chip.ariaLabel),
         );
-      expect(slips).toEqual([
+      expect(strips).toEqual([
         ['Shroud +2', 'Forced: after a successful investigation, discard this card'],
         ['Enter and Leave: 1 more action'],
-        ['Can’t be investigated'],
+      ]);
+    });
+
+    it("crosses out investigating on the locked door's strip", () => {
+      const table = PlayTable.start(
+        house.withCard(
+          instanceId('locked_door'),
+          blankTreachery('locked_door', {
+            restrictions: [{ cannot: 'investigate', of: 'host' }],
+          }),
+          attachedTo(study),
+        ),
+      );
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      const strip = within(tile('study')).getByRole('listitem');
+      expect(within(strip).getByRole('img').ariaLabel).toBe('Can’t be investigated');
+    });
+
+    it('folds the cards past the first of three into a strip that counts them', () => {
+      const table = PlayTable.start(
+        house
+          .withCard(instanceId('obscuring_fog'), blankTreachery('obscuring_fog'), attachedTo(study))
+          .withCard(instanceId('barricade'), blankAsset('barricade'), attachedTo(study))
+          .withCard(instanceId('locked_door'), blankTreachery('locked_door'), attachedTo(study)),
+      );
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      const strips = within(tile('study'))
+        .getByRole('list', { name: 'Attached' })
+        .querySelectorAll('li');
+      expect([...strips].map((strip) => [strip.textContent, strip.ariaLabel])).toEqual([
+        ['obscuring_fog', null],
+        ['+2', '2 more attached cards'],
       ]);
     });
   });

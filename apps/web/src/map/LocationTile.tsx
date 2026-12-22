@@ -42,7 +42,8 @@ import {
   isTap,
   piecesOnTile,
   footTokenCentre,
-  slipsBox,
+  MAP_STRIPS,
+  stripsBox,
   PILLS_BOX,
   TILE,
   type Point,
@@ -81,8 +82,8 @@ export type TilePiece =
  * and its doom and any other token a
  * card placed on it (horror from Curtain Call: `otherTokens`, MH.1a) on either side of the
  * medallion; over the face its actions, forced effects and reminders as pills under the name
- * plate (`LocationPills`, ML.3) and a slip per attached card stacked up from over its foot
- * (`AttachedSlips`); then a pawn per investigator there down the left edge, each with the enemies
+ * plate (`LocationPills`, ML.3); a strip per attached card tucked under its foot (`AttachedStrips`,
+ * ML.4); then a pawn per investigator there down the left edge, each with the enemies
  * engaged with them beside it, and a round token per other enemy at it down the right edge, clear
  * of the shroud and clue discs (`piecesOnTile`).
  * `enemies` and `investigators` are the open game's pieces at this location, and `turnOrder`
@@ -117,7 +118,7 @@ export function LocationTile({
    * (MH.4d), an enemy's a bookmark on its token (MH.4d3).
    */
   remindersOn: (holder: { card: InstanceId }) => readonly WordedReminder[];
-  /** What a tap on a slip does where the tile is the location's card (`AttachedSlips`). */
+  /** What a tap on a strip does where the tile is the location's card (`AttachedStrips`). */
   slipActions?: SlipActions;
   enemies: readonly MapEnemyView[];
   investigators: readonly InvestigatorView[];
@@ -163,6 +164,7 @@ export function LocationTile({
       onPointerDown={onOpen || onDoubleTap ? onPointerDown : undefined}
       onClick={onOpen || onDoubleTap ? onClick : undefined}
     >
+      <AttachedStrips cards={attached} {...(slipActions ? { actions: slipActions } : {})} />
       <rect width={TILE.width} height={TILE.height} />
       <rect {...ART_WINDOW} />
       {picture && <ArtWindow picture={picture} area={LOCATION_ART} box={ART_WINDOW} />}
@@ -206,7 +208,6 @@ export function LocationTile({
       </g>
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
-      <AttachedSlips cards={attached} {...(slipActions ? { actions: slipActions } : {})} />
       <LocationPills location={location} reminders={remindersOn({ card: location.id })} />
       {pieces.map((piece) =>
         'investigator' in piece ? (
@@ -456,7 +457,7 @@ function PrintedAction({ action }: { action: PrintedActionView }) {
 }
 
 /**
- * What the slips on a location's card do in the phone's location mode
+ * What the strips under a location's card do in the phone's location mode
  * (`InteractiveLocationCard`): `onOpen` opens an attached card to read and adjust, `onAttach`
  * attaches one the players attached at the table (absent when no player card attaches to a
  * location), both off while `disabled`.
@@ -468,16 +469,29 @@ export interface SlipActions {
 }
 
 /**
- * The cards attached to the location, one slip each stacked up from over the tile's foot, the
- * first at the bottom: a bar in the card type's colour, the card's name and a chip for each thing it changes
- * on the location (`HostChanges`), so the players see what lies on the location and what it does
- * without opening it.
- *
- * On the map a tap on the tile opens its details; in the phone's location mode, with `actions`,
- * each card's slip is a button that opens its card, and a + after the last one attaches a card, so
- * that view needs no fan below the card.
+ * How many strips the cards attached to a location take (`AttachedStrips`): one per card in the
+ * phone's location mode (with `actions`), where the card has room below it, and two more for the +,
+ * so a finger finds it; on the map at most `MAP_STRIPS`, so they fit the gap above the next row,
+ * the cards past the first folding into the second.
  */
-function AttachedSlips({
+export function attachedStripCount(cards: number, actions?: SlipActions): number {
+  if (actions) return cards + (actions.onAttach ? 2 : 0);
+  return Math.min(cards, MAP_STRIPS);
+}
+
+/**
+ * The cards attached to the location (ML.4), one strip each tucked under the tile's foot and
+ * standing out below it, the first on top, as players tuck attached cards under a location: a
+ * bar in the card type's colour, the card's name and a chip for each thing it changes on the
+ * location (`HostChanges`), so the players see what lies on the location and what it does without
+ * opening it. On the map more than `MAP_STRIPS` cards fold into a last strip that counts the rest
+ * ("+2"); a tap on it, like on any strip there, is the tile's and opens its details, which list
+ * them all.
+ *
+ * In the phone's location mode, with `actions`, every card has its strip, a button that opens its
+ * card, and a + after the last one attaches a card, so that view needs no fan below the card.
+ */
+function AttachedStrips({
   cards,
   actions,
 }: {
@@ -486,14 +500,15 @@ function AttachedSlips({
 }) {
   const { t } = useTranslation();
   const attach = actions?.onAttach;
-  // The + takes two slips' height, so a finger finds it on the small card.
-  const count = cards.length + (attach ? 2 : 0);
+  const count = attachedStripCount(cards.length, actions);
   if (count === 0) return null;
-  // A slip's tap is its own, never half of the tile's double tap that opens the token bubble.
+  const folded = !actions && cards.length > MAP_STRIPS ? cards.length - (MAP_STRIPS - 1) : 0;
+  const shown = folded > 0 ? cards.slice(0, MAP_STRIPS - 1) : cards;
+  // A strip's tap is its own, never half of the tile's double tap that opens the token bubble.
   return (
-    <foreignObject {...slipsBox(count)}>
+    <foreignObject {...stripsBox(count)}>
       <ul data-part="attached" aria-label={t('attached.title')}>
-        {cards.map((card) => {
+        {shown.map((card) => {
           const slip = (
             <>
               <span data-part="name">{card.name}</span>
@@ -521,6 +536,11 @@ function AttachedSlips({
             </li>
           );
         })}
+        {folded > 0 && (
+          <li data-part="more" aria-label={t('attached.more', { count: folded })}>
+            <span data-part="name">+{folded}</span>
+          </li>
+        )}
         {attach && (
           <li data-part="attach">
             <button

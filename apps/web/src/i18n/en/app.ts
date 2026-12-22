@@ -921,6 +921,8 @@ export const appTexts = {
   attached: {
     title: 'Attached',
     attach: 'Attach a card',
+    more_one: '{{count}} more attached card',
+    more_other: '{{count}} more attached cards',
     attachTo: 'Attach a card to {{host}}',
     changes: {
       value: '{{value}} {{by}}',

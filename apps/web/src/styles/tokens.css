@@ -561,6 +561,9 @@
   --card-text-icon-size: 7px;
   /* The slips naming the cards attached to a location on its tile. */
   --card-slip-size: 8px;
+  /* A strip's height and how deep the first lies under the tile's foot (`STRIP` in mapLayout.ts). */
+  --card-strip-height: 14px;
+  --card-strip-tuck: 4px;
   /* A slip's line fills it: 12 of its 14 units, its 1-unit borders around. */
   --card-slip-line-height: 1.5;
   --card-slip-bar: 3px;
