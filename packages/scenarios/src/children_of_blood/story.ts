@@ -30,7 +30,10 @@ export const BLOOD_STORY = {
   failedToStopTheChildrenOfBlood: 'failedToStopTheChildrenOfBlood',
 } as const;
 
-/** "If the investigators …": the log holds the flag `key` as true (a `BLOOD_STORY` key). */
-export function logSays(key: string): StoryCondition {
+/** One of Children of Blood's story flags, a value of `BLOOD_STORY`. */
+export type BloodStoryKey = (typeof BLOOD_STORY)[keyof typeof BLOOD_STORY];
+
+/** "If the investigators …": the log holds the flag `key` as true. */
+export function logSays(key: BloodStoryKey): StoryCondition {
   return { kind: 'flag', key, value: true };
 }
