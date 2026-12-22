@@ -7,6 +7,6 @@ import type { Locator, Page } from '@playwright/test';
  */
 export function headerSlots(page: Page): Locator {
   return page.getByRole('region', {
-    name: /^(Chaos bag|Encounter deck|Agenda|Act|Scenario|Victory|Token pool)( · deck \d+)?$/,
+    name: /^(Chaos bag|Encounter deck|Cultist deck|Agenda|Act|Scenario|Victory|Token pool)( · deck \d+)?$/,
   });
 }

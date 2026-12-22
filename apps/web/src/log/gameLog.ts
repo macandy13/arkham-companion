@@ -17,6 +17,7 @@ import type {
   Reliance,
   SkillTestResolved,
   TokenKind,
+  Zone,
 } from '@arkham/engine';
 import {
   campaign,
@@ -283,7 +284,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
         ? t('log.scenarioEndedUnresolved')
         : t('log.scenarioEnded', { resolution: event.resolution });
     case 'DeckShuffled':
-      return event.zone.kind === 'encounterDeck' ? t('log.encounterDeckShuffled') : undefined;
+      return shuffledLine(t, event.zone);
     case 'CardMoved':
       return cardMovedLine(t, names, event);
     case 'CardFlipped':
@@ -487,6 +488,14 @@ function modifiedLine(t: TFunction, names: Names, { modifier }: ModifierAdded): 
     value: t(`log.modifiedValue.${modifier.value}`),
     card: names.card(modifier.sourceId),
   });
+}
+
+/** The encounter deck or a scenario deck shuffled; other zones shuffle only as part of a setup. */
+function shuffledLine(t: TFunction, zone: Zone): string | undefined {
+  if (zone.kind === 'encounterDeck') return t('log.encounterDeckShuffled');
+  if (zone.kind === 'scenarioDeck')
+    return t('log.scenarioDeckShuffled', { deck: t(`scenarioDecks.${zone.deck}`) });
+  return undefined;
 }
 
 /**
