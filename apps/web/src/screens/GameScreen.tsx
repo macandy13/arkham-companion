@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
-import { keyOf } from '@arkham/util';
+import { assertNever, keyOf } from '@arkham/util';
 import {
   attachedTo,
   move,
@@ -12,6 +12,8 @@ import {
   type EncounterCardView,
   gameId as toGameId,
   type InstanceId,
+  type MapId,
+  type PutLocationIntoPlay,
   spawnEnemyAt,
   placeLocation,
   placeLocationInFrontOf,
@@ -21,7 +23,7 @@ import { useCatalog, type CatalogSource } from '../catalog/useCatalog';
 import { CardTextsContext, type CardTextLookup } from '../catalog/cardTexts';
 import { InvestigatorBar } from '../investigators/InvestigatorBar';
 import { LocationFocus } from '../map/LocationFocus';
-import { MapBoard } from '../map/MapBoard';
+import { MapBoard, type PlacePick } from '../map/MapBoard';
 import { DecisionDialog } from './DecisionDialog';
 import { DecisionHostContext } from './DetailsDialog';
 import { DetailControls } from './DetailControls';
@@ -267,11 +269,7 @@ export function GameScreen({
                           store.getState().cancelPick();
                           void store
                             .getState()
-                            .actions.perform(
-                              'at' in place
-                                ? placeLocation(placing.id, mapId, place.at)
-                                : placeLocationInFrontOf(placing.id, mapId, place.inFrontOf),
-                            );
+                            .actions.perform(placementOf(placing.id, mapId, place));
                         }
                       : undefined
                   }
@@ -382,4 +380,16 @@ export function GameScreen({
       </CardTextsContext.Provider>
     </PlayProvider>
   );
+}
+
+/** The command that puts the location `location` into play where the players picked (`PlacePick`). */
+function placementOf(location: InstanceId, map: MapId, place: PlacePick): PutLocationIntoPlay {
+  switch (place.kind) {
+    case 'cell':
+      return placeLocation(location, map, place.at);
+    case 'lane':
+      return placeLocationInFrontOf(location, map, place.inFrontOf);
+    default:
+      return assertNever(place);
+  }
 }

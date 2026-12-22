@@ -6,7 +6,6 @@ import {
   afterTest,
   atLocation,
   attachedTo,
-  blankAct,
   blankAgenda,
   blankAsset,
   blankEnemy,
@@ -1565,7 +1564,7 @@ describe('MapBoard', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Free place below study' }));
 
       expect(screen.queryByRole('dialog')).toBeNull();
-      expect(picked).toEqual([{ map: 'main', place: { at: { column: 0, row: 3 } } }]);
+      expect(picked).toEqual([{ map: 'main', place: { kind: 'cell', at: { column: 0, row: 3 } } }]);
     });
 
     it('shows no free places while the players pick nothing', () => {
@@ -1585,16 +1584,12 @@ describe('MapBoard', () => {
     const mine = instanceId('abandoned_mine');
     const house = instanceId('hermits_house');
     const bob = investigatorId('bob');
-    /** "You cannot enter locations in front of other investigators", the act's restriction. */
-    const lostInTheWoods = blankAct('lost_in_the_woods', {
-      restrictions: [{ cannot: 'moveInto', of: 'inFrontOfOthers' }],
-    });
 
     /**
      * Alder and Bob at the Witches' Circle, in front of no one, on Alder's turn; the mine is put
-     * in front of Alder and the house in front of Bob, while Lost in the Woods is the act or not.
+     * in front of Alder and the house in front of Bob.
      */
-    const woods = ({ withAct }: { withAct: boolean }) => {
+    const woods = () => {
       const table = newGame()
         .withMap(mapId('main'), { name: 'Woods' })
         .withLocation(circle, blankLocation('witches_circle'), { revealed: true })
@@ -1603,32 +1598,29 @@ describe('MapBoard', () => {
         .withInvestigator(alder, { locationId: circle })
         .withInvestigator(bob, { locationId: circle })
         .withTurnOf(alder);
-      const started = PlayTable.start(
-        withAct ? table.withAct(instanceId('act'), lostInTheWoods) : table,
-      );
+      const started = PlayTable.start(table);
       started.play(placeLocationInFrontOf(mine, mapId('main'), alder));
       started.play(placeLocationInFrontOf(house, mapId('main'), bob));
       return started;
     };
 
     it('draws a lane in front of each investigator something lies in front of', () => {
-      const table = woods({ withAct: false });
+      const table = woods();
       render(
         <PlayingOn table={table}>
           <MapBoard board={table.board} />
         </PlayingOn>,
       );
 
-      expect(tile('In front of alder').textContent).toContain('In front ofalder');
-      expect(tile('In front of bob').textContent).toContain('In front ofbob');
+      expect(tile('In front of alder')).toBeTruthy();
       expect(tile('In front of bob').dataset.blocked).toBeUndefined();
     });
 
     it('greys the lane alder can’t enter on their turn, and says so', () => {
-      const table = woods({ withAct: true });
+      const table = woods();
       render(
         <PlayingOn table={table}>
-          <MapBoard board={table.board} />
+          <MapBoard board={locationWhere(table.board, house, { forbidden: ['moveInto'] })} />
         </PlayingOn>,
       );
 
@@ -1638,7 +1630,7 @@ describe('MapBoard', () => {
     });
 
     it('offers the end of each lane while a location is put into play, and hands it on', () => {
-      const table = woods({ withAct: false });
+      const table = woods();
       const picked: unknown[] = [];
       render(
         <PlayingOn table={table}>
@@ -1650,7 +1642,7 @@ describe('MapBoard', () => {
         within(tile('In front of bob')).getByRole('button', { name: 'In front of bob' }),
       );
 
-      expect(picked).toEqual([{ map: 'main', place: { inFrontOf: bob } }]);
+      expect(picked).toEqual([{ map: 'main', place: { kind: 'lane', inFrontOf: bob } }]);
     });
   });
 

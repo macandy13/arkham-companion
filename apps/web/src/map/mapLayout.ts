@@ -415,10 +415,7 @@ export function freePlaces(
   cells: Record<InstanceId, GridCell>,
   taken: readonly GridCell[] = [],
 ): FreePlace[] {
-  const placed = new Map<string, GridCell>([
-    ...(Object.entries(cells) as [string, GridCell][]),
-    ...taken.map((cell, i): [string, GridCell] => [`taken:${i}`, cell]),
-  ]);
+  const placed = [...Object.values(cells), ...taken];
   const places: FreePlace[] = [];
   for (const { id, name, inFrontOf } of map.locations) {
     if (inFrontOf !== undefined) continue;
@@ -463,7 +460,10 @@ function otherEnd({ from, to }: Edge, id: InstanceId): InstanceId | undefined {
 }
 
 /** Whether a tile in `cell` would overlap none of the tiles already `placed`. */
-function isFree(placed: ReadonlyMap<string, GridCell>, cell: GridCell): boolean {
+function isFree(
+  placed: ReadonlyMap<InstanceId, GridCell> | readonly GridCell[],
+  cell: GridCell,
+): boolean {
   return [...placed.values()].every((other) => !overlaps(other, cell));
 }
 
@@ -677,7 +677,8 @@ export interface Neighbour {
  * down than across, left or right otherwise, so the players find each one where it is on the map.
  */
 export function neighboursOf(map: MapView, location: InstanceId): Neighbour[] {
-  const cells = tileCells(map);
+  // Only the phone's location mode lists neighbours, and the phone draws lanes as columns.
+  const cells = tileCells(map, { direction: 'columns' });
   const from = cells[location];
   if (!from) return [];
   return map.connections.flatMap((connection) => {

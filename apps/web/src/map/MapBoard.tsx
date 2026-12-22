@@ -162,9 +162,10 @@ export function MapBoard({
 
 /**
  * Where the players put a location into play (`MapBoard.onPickPlace`): a free place on the map
- * (`at`), or the end of the lane of the investigator it goes in front of (`inFrontOf`).
+ * (`cell`, at `at`), or the end of the lane of the investigator it goes in front of (`lane`).
  */
-export type PlacePick = { at: GridCell } | { inFrontOf: InvestigatorId };
+export type PlacePick =
+  { kind: 'cell'; at: GridCell } | { kind: 'lane'; inFrontOf: InvestigatorId };
 
 /** Furthest the players can zoom into a map, as a multiple of the drawing fitted to the area. */
 const MAX_ZOOM = 4;
@@ -262,10 +263,11 @@ function MapDrawing({
       )
     : [];
   // A lane is out of reach for the investigator whose turn it is while a card forbids moving
-  // into its locations, which the engine checks for them (`LocationView.forbidden`).
+  // into every location in it, which the engine checks for them (`LocationView.forbidden`); one
+  // barred location (a Parlor-like barrier) leaves the rest of the lane open.
   const blockedFor = (lane: Lane) =>
-    mover && lane.investigator !== mover.id
-      ? lane.locations.some((id) =>
+    mover && lane.investigator !== mover.id && lane.locations.length > 0
+      ? lane.locations.every((id) =>
           map.locations.find((location) => location.id === id)?.forbidden?.includes('moveInto'),
         )
       : false;
@@ -384,7 +386,7 @@ function MapDrawing({
                 blockedFor={blockedFor(lane) ? mover : undefined}
                 onPick={
                   onPickPlace
-                    ? () => onPickPlace(map.id, { inFrontOf: lane.investigator })
+                    ? () => onPickPlace(map.id, { kind: 'lane', inFrontOf: lane.investigator })
                     : undefined
                 }
               />
@@ -434,7 +436,7 @@ function MapDrawing({
               <FreePlaceTile
                 key={`${place.cell.column}:${place.cell.row}`}
                 place={place}
-                onPick={() => onPickPlace?.(map.id, { at: place.cell })}
+                onPick={() => onPickPlace?.(map.id, { kind: 'cell', at: place.cell })}
               />
             ))}
             {lanes.filter(blockedFor).map((lane) => (

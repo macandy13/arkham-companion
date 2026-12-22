@@ -33,11 +33,7 @@ export function MapLane({
   const frame = onPick ? lane.withSlot : lane.frame;
   const head = tileOrigin(lane.head);
   const portrait = { x: head.x + TILE.width / 2, y: head.y + TILE.height / 3 };
-  const lines = [
-    t('map.lane.inFrontOf'),
-    owner.name,
-    ...(blockedFor ? [t('map.lane.cannotEnter', { investigator: blockedFor.name })] : []),
-  ];
+  const line = (n: number) => portrait.y + PORTRAIT_RADIUS + n * LINE_HEIGHT;
   return (
     <g
       role="group"
@@ -58,16 +54,17 @@ export function MapLane({
         radius={PORTRAIT_RADIUS}
       />
       <text data-part="caption">
-        {lines.map((line, i) => (
-          <tspan
-            key={line}
-            x={portrait.x}
-            y={portrait.y + PORTRAIT_RADIUS + (i + 1) * LINE_HEIGHT}
-            data-part={i === 2 ? 'note' : undefined}
-          >
-            {line}
+        <tspan x={portrait.x} y={line(1)}>
+          {t('map.lane.inFrontOf')}
+        </tspan>
+        <tspan x={portrait.x} y={line(2)}>
+          {owner.name}
+        </tspan>
+        {blockedFor && (
+          <tspan data-part="note" x={portrait.x} y={line(3)}>
+            {t('map.lane.cannotEnter', { investigator: blockedFor.name })}
           </tspan>
-        ))}
+        )}
       </text>
       {onPick && <LaneSlot box={slotBox(lane)} name={owner.name} onPick={onPick} />}
     </g>
