@@ -44,7 +44,7 @@ Once comma is in (Return to the Night of the Zealot) the app draws all fifteen g
 | Night of the Zealot       | 24             | tilde, moon, hourglass, t, double_slash                      | those five (built, [#626])                  | 6            | 0         |
 | Return to NotZ            | 17             | heart, star, comma, t, moon, tilde                           | comma ([#637]); heart, star built in [#638] | 4            | 0         |
 | Core Set (2026)           | 26             | spade, clover, star, heart, hourglass, t, moon, double_slash | spade, clover, star, heart ([#638])         | 5            | 0         |
-| Children of Blood         | 42             | unknown: no pictures on ArkhamDB yet                         | rescan ([#639])                             | ?            | ?         |
+| Children of Blood         | 42             | t, moon, hourglass, heart, star (from the guide, [#639])     | none                                        | ?            | 2         |
 | The Dunwich Legacy        | 109            | all but spade                                                | blank disc ([#640])                         | 3            | 15        |
 | The Path to Carcosa       | 119            | all but spade                                                | none                                        | 0            | 16        |
 | The Forgotten Age         | 114            | all but spade, clover                                        | none                                        | 0            | 5         |
@@ -58,9 +58,36 @@ Once comma is in (Return to the Night of the Zealot) the app draws all fifteen g
 
 "Location cards" counts each campaign's packs including its Return to box; "sides differ" counts cards with a different glyph on each side (a blank disc, no symbol or a missing picture doesn't count) (Arkham Woods, Sewer Tunnels, Enchanted Woods …), which need `unrevealedSymbol` ([#626]); "no symbol" counts fronts without one. Standalone scenarios (Curse of the Rougarou, Carnevale of Horrors, The Labyrinths of Lunacy …) use the same fifteen glyphs.
 
+## Children of Blood, from the campaign guide
+
+ArkhamDB still has no Children of Blood pictures (2026-12-22), so these were read from the "Suggested Location Placement" pages of the official [campaign guide](https://images-cdn.fantasyflightgames.com/filer_public/a8/9c/a89c98b9-9de4-4b6c-8110-80fedbdcdb60/ahc106_campaign_guide-web.pdf) (pp. 9, 15, 24; [#639]). Each page shows the starting locations with their symbol, their connection row and arrows between connected locations; the arrows match the symbols on every page. The guide shows one version of each location, mostly its unrevealed side (traits and flavour text, no shroud), so two assumptions carry the rest until a picture confirms them: the revealed side prints the same symbols, and the other version of a location (River of Blood's Dusk cards, New Horizons' Night cards, placed in the same cell by the ArkhamCards layouts) prints the same symbols as the pictured one.
+
+| Scenario       | Location (codes)                         | Symbol      | Connects to                                     |
+| -------------- | ---------------------------------------- | ----------- | ----------------------------------------------- |
+| River of Blood | Waterfront Warehouse (13020, Dusk 13021) | `heart`     | triangle, square                                |
+| River of Blood | Garrison Street (13010, Dusk 13011)      | `square`    | circle, triangle, heart                         |
+| River of Blood | Water Street (13008, Dusk 13009)         | `triangle`  | circle, square, heart                           |
+| River of Blood | Erwin Bridge (13016, Dusk 13017)         | `circle`    | triangle, square, t, moon                       |
+| River of Blood | River Docks (13012, Dusk 13013)          | `t`         | circle, moon, hourglass                         |
+| River of Blood | Main Street (13014, Dusk 13015)          | `moon`      | circle, t, hourglass                            |
+| River of Blood | Back Alley (13022, Dusk 13023)           | `hourglass` | t, moon                                         |
+| River of Blood | Unvisited Isle (13018, Dusk 13019)       | none        | none (its own text and River Docks' connect it) |
+| New Horizons   | Factory Floor, West (13039, Night 13044) | `star`      | triangle, t, square                             |
+| New Horizons   | Factory Floor, East (13040, Night 13045) | `triangle`  | star, t, moon                                   |
+| New Horizons   | Manager's Office (13041, Night 13046)    | `square`    | t, star                                         |
+| New Horizons   | Loading Dock (13042, Night 13047)        | `t`         | square, star, triangle, moon                    |
+| New Horizons   | Storage (13043, Night 13048)             | `moon`      | t, triangle, hourglass                          |
+| Blood Money    | Foyer (13076, Boring Party side)         | `circle`    | square, t                                       |
+| Blood Money    | Office (13081)                           | `hourglass` | t                                               |
+| Blood Money    | Study (13078)                            | `t`         | circle, square, triangle, hourglass             |
+| Blood Money    | Dining Hall (13077)                      | `square`    | circle, t, triangle, diamond                    |
+| Blood Money    | Kitchen (13080)                          | `diamond`   | square                                          |
+
+Not pictured, because they start set aside: New Horizons' caves (Cavern Entrance 13049/13050, Descending Tunnel / Zburamoarte's Lair 13051, the Side Chambers 13052–13057) and Blood Money's Master Bedroom (13079) and Balcony (13082). What the cards say instead: Storage connects to an hourglass, which no starting location has, and the first act puts Cavern Entrance into play next; the Side Chambers are entered from Cavern Entrance; Study and Dining Hall connect to a triangle that no starting location has (Master Bedroom, entered from a connecting location). The scenarios enter these as the most likely reading and say so in their doc comments; until a picture shows the card, a wrong guess is fixed at the table with the board edits (`AddConnection`, `RemoveConnection`).
+
 ## Known gaps in the scan
 
-- 126 sides had no picture on ArkhamDB, most of them Children of Blood (84), The Feast of Hemlock Vale (18, so its no-symbol count may be off) and the second sides of the Core Set (2026) Arkham locations (12145–12156); rescan them when ArkhamDB has them.
+- 126 sides had no picture on ArkhamDB, most of them Children of Blood (84, still none on 2026-12-22; read from the campaign guide instead, see above), The Feast of Hemlock Vale (18, so its no-symbol count may be off) and the second sides of the Core Set (2026) Arkham locations (12145–12156); rescan them when ArkhamDB has them.
 - The Return to Dunwich Exhibit Halls (51021, 51022) read as having no unrevealed symbol, while the originals show a blank disc; check the pictures ([#640]).
 
 [#448]: https://github.com/macandy13/arkham-companion/issues/448
