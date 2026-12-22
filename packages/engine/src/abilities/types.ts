@@ -713,13 +713,13 @@ export type CountedToken =
  * - `sum` / `highest`: the total or the largest of the values `of` reads ("the number of clues
  *   you control", "the highest number of doom on a [[Cultist]] enemy");
  * - `doomInPlay`: the total doom in play, as the agenda counts it;
- * - `actNumber`: the current act's number.
+ * - `actNumber` / `agendaNumber`: the current act's or agenda's number.
  */
 export type TokenX =
   | { kind: 'count'; of: RepeatedRef }
   | { kind: 'sum' | 'highest'; of: Quantity }
   | { kind: 'doomInPlay' }
-  | { kind: 'actNumber' };
+  | { kind: 'actNumber' | 'agendaNumber' };
 
 /**
  * A number on the table a `valueOf` condition reads:
