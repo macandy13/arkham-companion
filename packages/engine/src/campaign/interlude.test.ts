@@ -26,7 +26,7 @@ import {
 const firstScenario = scenarioId('first_scenario');
 const secondScenario = scenarioId('second_scenario');
 const theSurvivors = interludeId('the_survivors');
-const theProlog = interludeId('the_prologue');
+const thePrologue = interludeId('the_prologue');
 
 /** An interlude after the first scenario with `steps`. */
 function interludeOf(...steps: InterludeStep[]): InterludeDefinition {
@@ -59,15 +59,15 @@ describe('findDueInterlude', () => {
   });
 
   it.each([
-    ['before any scenario was played', makeCampaignLog(), theProlog],
+    ['before any scenario was played', makeCampaignLog(), thePrologue],
     ['after the first scenario', afterFirstScenario, undefined],
   ])('names a prologue %s', (_, log, due) => {
-    const withProlog: CampaignDefinition = {
+    const withPrologue: CampaignDefinition = {
       ...definition,
-      interludes: [{ id: theProlog, steps: [] }],
+      interludes: [{ id: thePrologue, steps: [] }],
     };
 
-    expect(campaign.findDueInterlude(withProlog, log)?.id).toBe(due);
+    expect(campaign.findDueInterlude(withPrologue, log)?.id).toBe(due);
   });
 });
 
@@ -89,7 +89,7 @@ describe('proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, 
     count,
   });
 
-  it('has roland and daisy each use 1 provisions, passing over agnes', () => {
+  it('has roland and daisy cross off 1 provisions each, passing over agnes', () => {
     const proposal = campaign.proposeInterlude(
       expedition,
       interludeOf({ kind: 'useSupplies', to: 'each', supply: provisions, count: 'one' }),
@@ -101,6 +101,59 @@ describe('proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, 
       changes: [
         { kind: 'command', command: uses(rolandMember.code, 1) },
         { kind: 'command', command: uses(daisyMember.code, 1) },
+      ],
+    });
+  });
+
+  it('crosses off one per investigator as a group: roland’s 2 and daisy’s 1 feed all three', () => {
+    const proposal = campaign.proposeInterlude(
+      expedition,
+      interludeOf({
+        kind: 'useSupplies',
+        to: 'each',
+        supply: provisions,
+        count: 'perInvestigator',
+        short: [{ kind: 'byHand', textKey: 'lowOnRations' }],
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'command', command: uses(rolandMember.code, 2) },
+        { kind: 'command', command: uses(daisyMember.code, 1) },
+      ],
+    });
+  });
+
+  it('reads Low on Rations twice when roland’s 1 provisions is all three of them have', () => {
+    const proposal = campaign.proposeInterlude(
+      makeCampaignLog({
+        investigators: [
+          { ...rolandMember, supplies: { [provisions]: 1 } },
+          daisyMember,
+          agnesMember,
+        ],
+        playedScenarios: [{ scenarioId: firstScenario, outcome: { kind: 'noResolution' } }],
+        position: 1,
+      }),
+      interludeOf({
+        kind: 'useSupplies',
+        to: 'each',
+        supply: provisions,
+        count: 'perInvestigator',
+        short: [{ kind: 'byHand', textKey: 'lowOnRations' }],
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'command', command: uses(rolandMember.code, 1) },
+        { kind: 'byHand', textKey: 'lowOnRations' },
+        { kind: 'byHand', textKey: 'lowOnRations' },
       ],
     });
   });
@@ -512,14 +565,14 @@ describe('applyInterlude', () => {
     const written = campaign.applyInterlude(
       campaignContext,
       makeCampaignLog(),
-      { id: theProlog, steps: [] },
+      { id: thePrologue, steps: [] },
       [{ type: 'GainSupplies', code: rolandMember.code, supply: rope, count: 1 }],
     );
 
     expect(campaign.findInvestigator(written.log, rolandMember.code)?.supplies).toEqual({
       rope: 1,
     });
-    expect(written.log.playedInterludes).toEqual([theProlog]);
+    expect(written.log.playedInterludes).toEqual([thePrologue]);
   });
 
   it('refuses an interlude of a campaign that is over', () => {

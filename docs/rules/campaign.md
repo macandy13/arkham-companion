@@ -4,7 +4,7 @@
 
 - The game is for 1–4 players, each choosing one investigator ([setup](https://arkhamdb.com/rules#Appendix_III_Setting_Up_The_Game), step 1), so a campaign team has 1–4 investigators.
   Test: [`packages/engine/src/campaign/handle_campaign.test.ts › StartCampaign › accepts a team of four`](../../packages/engine/src/campaign/handle_campaign.test.ts#L83)
-  Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › JoinCampaign (Roland left with 3 XP, Agnes was killed and her player left) › rejects a fifth investigator`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L418)
+  Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › JoinCampaign (Roland left with 3 XP, Agnes was killed and her player left) › rejects a fifth investigator`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L483)
 - Trauma:
   - Defeat by damage gives 1 physical trauma, and defeat by horror gives 1 mental trauma.
     Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › adds 1 physical trauma for a defeat by damage after the resolution steps`](../../packages/engine/src/campaign/resolution.test.ts#L636)
@@ -24,8 +24,8 @@
   Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › AddTrauma (Roland: health 9, sanity 5) › physical trauma reaching health kills the investigator`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L100)
   Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › AddTrauma (Roland: health 9, sanity 5) › mental trauma reaching sanity drives the investigator insane`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L111)
   - That investigator can't be used again in the campaign, and the player picks a new one with a new deck (built with 0 experience) for the next scenario.
-    Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › ReplaceInvestigator (Roland is killed, Daisy stays alive) › puts the newcomer into the same seat and moves Roland to the former investigators`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L236)
-    Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › ReplaceInvestigator (Roland is killed, Daisy stays alive) › rejects a replacement who is a former investigator`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L292)
+    Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › ReplaceInvestigator (Roland is killed, Daisy stays alive) › puts the newcomer into the same seat and moves Roland to the former investigators`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L290)
+    Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › ReplaceInvestigator (Roland is killed, Daisy stays alive) › rejects a replacement who is a former investigator`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L357)
   - A parallel version counts as the same investigator, so it is out of the campaign with its original (unverified: the Rules Reference has no parallel entry, and the parallel investigators' inserts couldn't be read).
   - The 2026 Core Set adds a third way out, devoured, treated like killed: out of the campaign, replaced by a new investigator with a 0-experience deck (unverified: no 2026 Core Set rules text on devoured could be found).
     Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › devours the lead and proposes no experience for them after it`](../../packages/engine/src/campaign/resolution.test.ts#L332)
@@ -34,12 +34,12 @@
   - Instead of choosing a new investigator, that player may leave the campaign between scenarios ([joining or leaving](https://arkhamdb.com/rules#Joining_or_Leaving_a_Campaign)); the killed or insane investigator still can't come back.
   - If no investigator is left to choose, the campaign is lost.
 - Players may drop out and back in between scenarios.
-  Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › LeaveCampaign (Roland and Daisy on the team) › moves the leaving investigator to the former ones, trauma and XP kept`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L327)
+  Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › LeaveCampaign (Roland and Daisy on the team) › moves the leaving investigator to the former ones, trauma and XP kept`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L392)
   - A leaving player's log entry stays so they can rejoin.
   - A rejoining investigator returns with their log entry as it was: trauma, unspent experience and earned story cards (the Rules Reference keeps the entry for a rejoin, and unspent experience "may be spent at a later time during this campaign").
-    Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › JoinCampaign (Roland left with 3 XP, Agnes was killed and her player left) › brings Roland back with his XP, no longer among the former investigators`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L388)
+    Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › JoinCampaign (Roland left with 3 XP, Agnes was killed and her player left) › brings Roland back with his XP, no longer among the former investigators`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L453)
   - A joining player picks an investigator not used before in this campaign and starts with no experience and no trauma.
-    Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › JoinCampaign (Roland left with 3 XP, Agnes was killed and her player left) › seats a newcomer last, without trauma or XP`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L372)
+    Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › JoinCampaign (Roland left with 3 XP, Agnes was killed and her player left) › seats a newcomer last, without trauma or XP`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L437)
   - The rules don't cover one player swapping a living investigator for another.
 - A scenario played by stand-ins (The Circle Undone's prologue: "Each player must choose one of the following neutral investigators") has each player pick a different one of its listed investigators instead of their own: one per player, nobody else, none twice.
   Test: [`packages/engine/src/setup.test.ts › compileSetup of a scenario played by stand-ins › rejects %s`](../../packages/engine/src/setup.test.ts#L782)
@@ -86,3 +86,24 @@
   Test: [`packages/engine/src/chaos_bag.test.ts › ChangeChaosBag › changes nothing when removing a token the bag does not hold`](../../packages/engine/src/chaos_bag.test.ts#L73)
   Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › a resolution removing a blood token, with a campaign bag of a skull › $name`](../../packages/engine/src/campaign/resolution.test.ts#L276)
 - The next scenario follows in sequence unless the resolution says otherwise. A lost scenario still continues the campaign.
+
+- Supplies (The Forgotten Age campaign guide, "Supplies"): each investigator records the supplies they bought under their own Supplies section, Provisions and Medicine more than once; a used supply is crossed off, never below none. Leftover supply points are lost.
+  Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › GainSupplies and UseSupplies › gives roland 2 provisions and daisy none`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L207)
+  Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › GainSupplies and UseSupplies › crosses off 1 of roland’s 2 provisions`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L214)
+  Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › GainSupplies and UseSupplies › refuses $who to use $requested provisions`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L228)
+  - "If any investigator has a map" asks whether a living investigator carries one; a killed or insane investigator's supplies don't count, and they take no new ones (our reading: they can't be used again in the campaign).
+    Test: [`packages/engine/src/campaign/campaign_log.test.ts › logConditionHolds › answers "%s" for Roland with a map and Daisy, whose house still stands`](../../packages/engine/src/campaign/campaign_log.test.ts#L196)
+    Test: [`packages/engine/src/campaign/campaign_log.test.ts › logConditionHolds › counts no map a killed investigator carried`](../../packages/engine/src/campaign/campaign_log.test.ts#L202)
+    Test: [`packages/engine/src/campaign/interlude.test.ts › proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, Agnes none) › takes the branch of "an investigator has $supply"`](../../packages/engine/src/campaign/interlude.test.ts#L199)
+  - "The investigators, as a group, must cross off one provisions per investigator": the group's provisions feed everyone, each eating their own first; for each one nobody could cross off, an investigator reads Low on Rations.
+    Test: [`packages/engine/src/campaign/interlude.test.ts › proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, Agnes none) › crosses off one per investigator as a group: roland’s 2 and daisy’s 1 feed all three`](../../packages/engine/src/campaign/interlude.test.ts#L106)
+    Test: [`packages/engine/src/campaign/interlude.test.ts › proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, Agnes none) › reads Low on Rations twice when roland’s 1 provisions is all three of them have`](../../packages/engine/src/campaign/interlude.test.ts#L128)
+  - "Any one investigator must cross off one gasoline" is the players' pick among those who carry it.
+    Test: [`packages/engine/src/campaign/interlude.test.ts › proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, Agnes none) › offers roland or daisy to use one, the players’ pick`](../../packages/engine/src/campaign/interlude.test.ts#L175)
+  - "Cross off all provisions and medicine" empties each investigator's count.
+    Test: [`packages/engine/src/campaign/interlude.test.ts › proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, Agnes none) › crosses off all of them: roland’s 2 and daisy’s 1`](../../packages/engine/src/campaign/interlude.test.ts#L159)
+  - A newcomer who replaces a killed or insane investigator starts without supplies; the supplies stay in the old investigator's section (our reading).
+    Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › ReplaceInvestigator (Roland is killed, Daisy stays alive) › starts agnes without the rope roland carried`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L310)
+  - The supplies are chosen in the prologue, before the first scenario.
+    Test: [`packages/engine/src/campaign/interlude.test.ts › findDueInterlude › names a prologue %s`](../../packages/engine/src/campaign/interlude.test.ts#L62)
+    Test: [`packages/engine/src/campaign/interlude.test.ts › applyInterlude › writes a prologue before the first scenario: roland takes a rope`](../../packages/engine/src/campaign/interlude.test.ts#L510)

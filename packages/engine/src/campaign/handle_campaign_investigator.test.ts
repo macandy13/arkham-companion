@@ -307,6 +307,17 @@ describe('ReplaceInvestigator (Roland is killed, Daisy stays alive)', () => {
     ]);
   });
 
+  it('starts agnes without the rope roland carried', () => {
+    const log = startedCampaign(
+      { investigators: [roland.code, daisy.code] },
+      { type: 'GainSupplies', code: roland.code, supply: supplyId('rope'), count: 1 },
+      { type: 'MarkKilled', code: roland.code },
+      { type: 'ReplaceInvestigator', code: roland.code, by: agnes.code },
+    );
+
+    expect(findInvestigator(log, agnes.code)?.supplies).toBeUndefined();
+  });
+
   it('rejects replacing an investigator who is still alive', () => {
     expect(
       campaignRejectionOf(() =>

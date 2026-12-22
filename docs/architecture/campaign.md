@@ -44,7 +44,7 @@ A scenario's resolutions are data on `ScenarioDefinition.resolutions` ([`resolut
 - a story card earned (`earnCard`),
 - the end of the campaign,
 - a record the players pick among `values` (`recordChoice`, a `choice`, when a draw at the table decides),
-- supplies used (`useSupplies`: "each investigator must use 1 provisions" for each target who carries one, `count: 'all'` to cross all off, or with `choose` one of them; whoever carries none is passed over, read from the log a resolution's game copied, `StepReader.carried`),
+- supplies crossed off (`useSupplies`, read from the log a resolution's game copied, `StepReader.carried`): one each or with `choose` by one the players pick ("any one investigator must cross off one gasoline"), all of it, or `perInvestigator` one per investigator from the group's pool, each eating their own first, its `short` steps following once for each one missing ("choose an investigator to read Low on Rations"); whoever carries none is passed over,
 - or a step the players do by hand.
 
 An investigator step changes each investigator its target names or, with `choose`, offers a `choice` of one of them.

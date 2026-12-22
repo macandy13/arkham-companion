@@ -80,17 +80,23 @@ export type CampaignStep<S extends StepSource> =
       readonly choose?: true;
     }
   /**
-   * "Each investigator must use 1 provisions" (`count` 'one'), "cross off all medicine" (`count`
-   * 'all'): `UseSupplies` for each investigator `to` names who carries the supply, or with
-   * `choose` for one of them the players pick. Whoever carries none is passed over; what that
-   * costs them is a step of its own.
+   * Supplies crossed off (`UseSupplies`) by the investigators `to` names who carry `supply`:
+   * - `one`: 1 each, or with `choose` 1 by the one the players pick ("any one investigator must
+   *   cross off one gasoline");
+   * - `all`: everything each carries ("cross off all provisions and medicine");
+   * - `perInvestigator`: the group crosses off one per investigator `to` names, from whoever
+   *   carries them ("the investigators, as a group, must cross off one provisions per
+   *   investigator"), and `short`'s steps follow once for each one they could not ("for each
+   *   provisions they cannot cross off, choose an investigator to read Low on Rations").
+   * Whoever carries none is passed over.
    */
   | {
       readonly kind: 'useSupplies';
       readonly to: StepTarget<S>;
       readonly supply: SupplyId;
-      readonly count: 'one' | 'all';
+      readonly count: 'one' | 'all' | 'perInvestigator';
       readonly choose?: true;
+      readonly short?: readonly CampaignStep<S>[];
     }
   | { readonly kind: 'markKilled'; readonly to: StepTarget<S> }
   | { readonly kind: 'markInsane'; readonly to: StepTarget<S> }
@@ -224,6 +230,15 @@ export function proposeSteps<S extends StepSource>(
         answered += 1;
         return walk(option.steps);
       }
+      case 'useSupplies': {
+        const { uses, short } = supplyUses(reader, step);
+        changes.push(...uses);
+        for (let missing = 0; missing < short; missing += 1) {
+          const question = walk(step.short ?? []);
+          if (question) return question;
+        }
+        return undefined;
+      }
       default:
         changes.push(...proposeStep(reader, step));
         return undefined;
@@ -234,9 +249,58 @@ export function proposeSteps<S extends StepSource>(
   return question ? { kind: 'question', question } : { kind: 'changes', changes };
 }
 
+/**
+ * What a `useSupplies` step crosses off, and how many of a group's share (`perInvestigator`)
+ * nobody could. A group share is taken one from each investigator who carries any first, so
+ * everyone eats their own provisions, then from those carrying more, in seat order; the players
+ * edit the proposal for another split.
+ */
+function supplyUses<S extends StepSource>(
+  reader: StepReader<S>,
+  step: Extract<CampaignStep<S>, { kind: 'useSupplies' }>,
+): { uses: ProposedChange[]; short: number } {
+  const targets = reader.targets(step.to);
+  const carried = new Map(targets.map((code) => [code, reader.carried(code, step.supply)]));
+  const carriers = targets.filter((code) => (carried.get(code) ?? 0) > 0);
+  const use = (code: InvestigatorCode, count: number): CampaignCommand => ({
+    type: 'UseSupplies',
+    code,
+    supply: step.supply,
+    count,
+  });
+  switch (step.count) {
+    case 'one': {
+      const uses = carriers.map((code) => use(code, 1));
+      if (!step.choose) return { uses: uses.map(command), short: 0 };
+      return { uses: uses.length > 0 ? [{ kind: 'choice', options: uses }] : [], short: 0 };
+    }
+    case 'all':
+      return {
+        uses: carriers.map((code) => command(use(code, carried.get(code) ?? 0))),
+        short: 0,
+      };
+    case 'perInvestigator': {
+      let needed = targets.length;
+      const taken = new Map(carriers.map((code) => [code, 1]));
+      needed -= Math.min(needed, carriers.length);
+      for (const code of carriers) {
+        const extra = Math.min(needed, (carried.get(code) ?? 0) - 1);
+        taken.set(code, 1 + extra);
+        needed -= extra;
+      }
+      return {
+        uses: carriers.map((code) => command(use(code, taken.get(code) ?? 1))),
+        short: needed,
+      };
+    }
+    default:
+      return assertNever(step.count);
+  }
+}
+
 function proposeStep<S extends StepSource>(
   reader: StepReader<S>,
-  step: Exclude<CampaignStep<S>, { kind: 'when' | 'decide' }>,
+  step: Exclude<CampaignStep<S>, { kind: 'when' | 'decide' | 'useSupplies' }>,
 ): ProposedChange[] {
   switch (step.kind) {
     case 'record':
@@ -271,19 +335,6 @@ function proposeStep<S extends StepSource>(
         code,
         card: step.card,
       }));
-    case 'useSupplies': {
-      const carriers = reader
-        .targets(step.to)
-        .filter((code) => reader.carried(code, step.supply) > 0);
-      const uses = carriers.map((code): CampaignCommand => ({
-        type: 'UseSupplies',
-        code,
-        supply: step.supply,
-        count: step.count === 'one' ? 1 : reader.carried(code, step.supply),
-      }));
-      if (!step.choose) return uses.map(command);
-      return uses.length > 0 ? [{ kind: 'choice', options: uses }] : [];
-    }
     // A mark names its investigators outright: a choice of whom to eliminate would leave the
     // later steps unable to tell who is gone (`withoutChangesForEliminated`).
     case 'markKilled':

@@ -654,7 +654,8 @@ export function storyReadsOfSetup(
           condition,
         );
         const steps = holds ? step.then : (step.otherwise ?? []);
-        // Only story conditions read the log; the team's size and the difficulty are no entries to show.
+        // Only story conditions read a log entry to show; the team's size, the difficulty, the bag
+        // and the supplies are shown elsewhere.
         const read =
           condition.kind === 'story' ? [{ condition: condition.story, holds, steps }] : [];
         return [...read, ...storyReadsOfSetup(steps, log)];
