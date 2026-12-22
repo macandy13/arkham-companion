@@ -7,6 +7,7 @@ import type { CardStats, ScaledValue } from '@arkham/engine';
 import { describe, expect, it } from 'vitest';
 import { coreSet2026PlayerCardDefs, coreSetPlayerCardDefs } from './player_cards';
 import { queenOfAshCardDefs } from './queen_of_ash/cards';
+import { RIVER_OF_BLOOD_SETS, riverOfBloodCardDefs } from './river_of_blood/cards';
 import { returnToTheGatheringCardDefs } from './return_to_the_gathering/cards';
 import {
   RETURN_TO_THE_MIDNIGHT_MASKS_CODES,
@@ -155,7 +156,7 @@ function arkhamDbStats(def: CardDef): PrintedStats {
 }
 
 /** The ArkhamDB packs whose hand-entered cards this check holds to the fetched ones. */
-type CheckedPack = 'core' | 'rtnotz' | 'core_2026' | 'tcu';
+type CheckedPack = 'core' | 'rtnotz' | 'core_2026' | 'tcu' | 'cob';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -229,6 +230,16 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...witchingHourCardDefs,
     ],
   },
+  {
+    campaign: 'Children of Blood',
+    pack: 'cob',
+    // Dead Ends and Flying Terrors are the Core Set (2026)'s sets, held to that pack above.
+    cards: riverOfBloodCardDefs.filter(
+      (card) =>
+        card.encounterCode !== RIVER_OF_BLOOD_SETS.deadEnds &&
+        card.encounterCode !== RIVER_OF_BLOOD_SETS.flyingTerrors,
+    ),
+  },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);
 
@@ -244,6 +255,9 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
         // locations, an agenda whose back is a linked card); the hand-entered path follows
         // arkhamdb.com's naming there, so only a back ArkhamDB names is held to it.
         backImageSrc: def?.backImageSrc && entered.backImageSrc,
+        // ArkhamDB has no pictures of newer packs yet (Children of Blood), so only a front it
+        // names is held to it, like a back.
+        imageSrc: def?.imageSrc && entered.imageSrc,
       });
     },
   );

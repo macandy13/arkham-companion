@@ -1,3 +1,4 @@
+import { assertNever } from '@arkham/util';
 import { isDeepStrictEqual } from 'node:util';
 import {
   campaign,
@@ -11,6 +12,7 @@ import {
   type CardName,
   type Difficulty,
   type InvestigatorCard,
+  type ResolutionStep,
 } from '@arkham/engine';
 import { CAMPAIGNS as PLAYABLE_CAMPAIGNS, SCENARIOS } from '@arkham/scenarios';
 import { checkRun, type RunResult } from './play_run';
@@ -32,12 +34,14 @@ import {
  * The campaigns the tester plays from start to end (`playCampaign`): every playable one
  * (`CAMPAIGNS` of the scenarios package) and its Return to version, as their scenarios are all
  * among the tester's. A campaign with a scenario played by stand-ins (The Circle Undone) waits for runs that seat them
- * (#2017).
+ * (#2017), and one still being entered (Children of Blood, River of Blood only) waits until a
+ * resolution of its last scenario ends it (`canEnd`).
  */
-const CAMPAIGNS: readonly CampaignDefinition[] = PLAYABLE_CAMPAIGNS.filter(({ definition }) =>
-  definition.scenarios.every((id) =>
-    SCENARIOS.some((playable) => playable.definition.id === id && !playable.definition.standIns),
-  ),
+const CAMPAIGNS: readonly CampaignDefinition[] = PLAYABLE_CAMPAIGNS.filter(
+  ({ definition }) =>
+    definition.scenarios.every((id) =>
+      SCENARIOS.some((playable) => playable.definition.id === id && !playable.definition.standIns),
+    ) && canEnd(definition),
 ).flatMap(({ definition, returnTo }) =>
   returnTo === undefined ? [definition] : [definition, returnTo.definition],
 );
@@ -95,6 +99,51 @@ export interface CampaignRunResult {
   readonly events: readonly CampaignEvent[];
   readonly result?: CampaignLog['result'];
   readonly logFinding?: string;
+}
+
+/**
+ * Whether a resolution of the campaign's last scenario ends it (`endCampaign`, maybe inside a
+ * `when` or `decide`). A campaign whose later scenarios aren't entered yet can't end, so playing
+ * it to its end would only report that it ran out of scenarios.
+ */
+function canEnd(definition: CampaignDefinition): boolean {
+  const last = SCENARIOS.find(({ definition: { id } }) => id === definition.scenarios.at(-1));
+  const resolutions = last?.definition.resolutions;
+  if (resolutions === undefined) return false;
+  return [resolutions.none, ...Object.values(resolutions.byId)].some(
+    (steps) => steps !== undefined && endsCampaign(steps),
+  );
+}
+
+/** Whether one of `steps`, nested ones included, ends the campaign. */
+function endsCampaign(steps: readonly ResolutionStep[]): boolean {
+  return steps.some((step) => {
+    switch (step.kind) {
+      case 'endCampaign':
+        return true;
+      case 'when':
+        return endsCampaign(step.then) || endsCampaign(step.otherwise ?? []);
+      case 'decide':
+        return step.options.some((option) => endsCampaign(option.steps));
+      case 'useSupplies':
+        return endsCampaign(step.short ?? []);
+      case 'record':
+      case 'recordChoice':
+      case 'recordNames':
+      case 'addChaosToken':
+      case 'removeChaosToken':
+      case 'awardXp':
+      case 'addTrauma':
+      case 'earnCard':
+      case 'markKilled':
+      case 'markInsane':
+      case 'markDevoured':
+      case 'byHand':
+        return false;
+      default:
+        return assertNever(step);
+    }
+  });
 }
 
 /**

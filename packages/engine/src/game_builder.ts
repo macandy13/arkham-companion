@@ -113,6 +113,8 @@ interface GameSpec {
   readonly seed: number;
   readonly shuffleEncounterDeck: boolean;
   readonly chaosBag: readonly ChaosToken[];
+  /** The text keys of the setup instructions the players carry out by hand (`StartScenario.byHand`). */
+  readonly byHand: readonly string[];
   /** The investigator whose turn `start` begins; none means the table stays at the start of the scenario. */
   readonly turnOf?: InvestigatorId;
   /** The parts of a scenario the engine reads while it plays; set means the context has a scenario. */
@@ -144,6 +146,7 @@ const EMPTY_SPEC: GameSpec = {
   seed: 1,
   shuffleEncounterDeck: false,
   chaosBag: [],
+  byHand: [],
 };
 
 /**
@@ -211,6 +214,14 @@ export class GameBuilder {
   /** The table with `tokens` in its chaos bag, which is empty unless set. */
   withChaosBag(tokens: readonly ChaosToken[]): GameBuilder {
     return this.with({ chaosBag: tokens });
+  }
+
+  /**
+   * The table starting with these setup instructions (text keys) for the players to carry out by
+   * hand, each asked as its own open decision (`setupByHandDecision`).
+   */
+  withSetupByHand(textKeys: readonly string[]): GameBuilder {
+    return this.with({ byHand: textKeys });
   }
 
   /** The table played in the campaign `log` (`GameState.campaign`) instead of standalone. */
@@ -329,6 +340,7 @@ export class GameBuilder {
         ...this.spec.cards.map(startingCard),
       ],
       ...(this.spec.campaign ? { campaign: this.spec.campaign } : {}),
+      ...(this.spec.byHand.length > 0 ? { byHand: [...this.spec.byHand] } : {}),
     };
   }
 

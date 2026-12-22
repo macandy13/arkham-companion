@@ -714,13 +714,16 @@ export type CountedToken =
  * - `sum` / `highest`: the total or the largest of the values `of` reads ("the number of clues
  *   you control", "the highest number of doom on a [[Cultist]] enemy");
  * - `doomInPlay`: the total doom in play, as the agenda counts it;
- * - `actNumber` / `agendaNumber`: the current act's or agenda's number.
+ * - `actNumber` / `agendaNumber`: the current act's or agenda's number;
+ * - `sealedOnYou`: how many `token`s are sealed on the investigator taking the test ("X is 1
+ *   more than the number of [blood] tokens sealed on your investigator", Blood Money).
  */
 export type TokenX =
   | { kind: 'count'; of: RepeatedRef }
   | { kind: 'sum' | 'highest'; of: Quantity }
   | { kind: 'doomInPlay' }
-  | { kind: 'actNumber' | 'agendaNumber' };
+  | { kind: 'actNumber' | 'agendaNumber' }
+  | { kind: 'sealedOnYou'; token: ChaosToken };
 
 /**
  * A number on the table a `valueOf` condition reads:

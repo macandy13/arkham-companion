@@ -5,6 +5,7 @@ import {
   type ScenarioDefinition,
 } from '@arkham/engine';
 import { brethrenOfAsh } from './brethren_of_ash/campaign';
+import { childrenOfBlood } from './children_of_blood/campaign';
 import { twilightEstateCards } from './disappearance_at_the_twilight_estate/cards';
 import { missingPersonsCards } from './disappearance_at_the_twilight_estate/missing_persons';
 import { disappearanceAtTheTwilightEstate } from './disappearance_at_the_twilight_estate/scenario';
@@ -19,6 +20,8 @@ import { returnToTheDevourerBelowCards } from './return_to_the_devourer_below/ca
 import { returnToTheDevourerBelow } from './return_to_the_devourer_below/scenario';
 import { queenOfAshCards } from './queen_of_ash/cards';
 import { queenOfAsh } from './queen_of_ash/scenario';
+import { riverOfBloodCards } from './river_of_blood/cards';
+import { riverOfBlood } from './river_of_blood/scenario';
 import { smokeAndMirrorsCards } from './smoke_and_mirrors/cards';
 import { smokeAndMirrors } from './smoke_and_mirrors/scenario';
 import { spreadingFlamesCards } from './spreading_flames/cards';
@@ -97,6 +100,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: spreadingFlames, cards: spreadingFlamesCards, textKey: 'spreadingFlames' },
   { definition: smokeAndMirrors, cards: smokeAndMirrorsCards, textKey: 'smokeAndMirrors' },
   { definition: queenOfAsh, cards: queenOfAshCards, textKey: 'queenOfAsh' },
+  { definition: riverOfBlood, cards: riverOfBloodCards, textKey: 'riverOfBlood' },
   {
     definition: disappearanceAtTheTwilightEstate,
     // The missing persons are no player's investigators, so the scenario brings their cards.
@@ -121,6 +125,7 @@ export const CAMPAIGNS: readonly PlayableCampaign[] = [
     },
   },
   { definition: brethrenOfAsh, textKey: 'brethrenOfAsh', packCodes: ['core_2026'] },
+  { definition: childrenOfBlood, textKey: 'childrenOfBlood', packCodes: ['cob'] },
   {
     definition: theCircleUndone,
     textKey: 'theCircleUndone',

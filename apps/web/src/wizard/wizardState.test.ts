@@ -68,6 +68,7 @@ describe('offeredTargets', () => {
         'spreading-flames',
         'smoke-and-mirrors',
         'queen-of-ash',
+        'river-of-blood',
         'disappearance-at-the-twilight-estate',
         'the-witching-hour',
       ],
@@ -103,6 +104,7 @@ describe('offeredTargets', () => {
       owned: ['core_2026'],
       scenarios: ['spreading-flames', 'smoke-and-mirrors', 'queen-of-ash'],
     },
+    { owned: ['cob'], scenarios: ['river-of-blood'] },
     { owned: ['tcu'], scenarios: ['disappearance-at-the-twilight-estate', 'the-witching-hour'] },
     { owned: ['dwl'], scenarios: [] },
   ])('offers the scenarios of the packs $owned', ({ owned, scenarios }) => {
@@ -116,6 +118,7 @@ describe('offeredTargets', () => {
         'night-of-the-zealot',
         'return-to-the-night-of-the-zealot',
         'brethren-of-ash',
+        'children-of-blood',
         'the-circle-undone',
       ],
     },
@@ -125,6 +128,7 @@ describe('offeredTargets', () => {
       campaigns: ['night-of-the-zealot', 'return-to-the-night-of-the-zealot'],
     },
     { owned: ['core_2026'], campaigns: ['brethren-of-ash'] },
+    { owned: ['cob'], campaigns: ['children-of-blood'] },
     { owned: ['tcu'], campaigns: ['the-circle-undone'] },
     { owned: ['dwl'], campaigns: [] },
   ])('offers the campaigns of the packs $owned', ({ owned, campaigns }) => {
