@@ -2,12 +2,14 @@ import {
   cardCode,
   cardDbFrom,
   decisionId,
+  defeatEachInvestigator,
   encounterSetCode,
   fixed,
   perInvestigator,
   resolutionId,
   type CardDb,
   type CardRestriction,
+  whenAdvanced,
   type CardStats,
 } from '@arkham/engine';
 import { prey, setBuilders } from '../card_builders';
@@ -131,7 +133,16 @@ const witchHauntedWoods = (code: string, shroud: number, cluesPerInvestigator: n
  */
 export const witchingHourCardDefs: readonly CardStats[] = [
   build.agenda({ code: codes.temperance, name: 'TEMPERANCE • XIV', stage: 1, doom: 8 }),
-  build.agenda({ code: codes.theNightHowls, name: 'The Night Howls', stage: 2, doom: 12 }),
+  build.agenda({
+    code: codes.theNightHowls,
+    name: 'The Night Howls',
+    stage: 2,
+    doom: 12,
+    // "Each surviving investigator is defeated", so the game ends without a resolution and the
+    // act in play picks R3 or R4. The random Omen or Curse weakness (or 1 mental trauma for an
+    // investigator without one) is added at the table.
+    abilities: [whenAdvanced(defeatEachInvestigator())],
+  }),
   {
     ...build.act({
       code: codes.lostInTheWoods,

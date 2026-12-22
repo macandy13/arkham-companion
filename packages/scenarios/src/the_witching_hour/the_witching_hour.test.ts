@@ -144,6 +144,21 @@ describe('The Witching Hour acts', () => {
   });
 });
 
+describe('The Witching Hour agendas', () => {
+  it('defeats each investigator and ends the game without a resolution when The Night Howls advances', () => {
+    const state = runFrom(ctx, started(), [
+      { type: 'Advance', deck: 'agenda', to: instanceId(`${WITCHING_HOUR_CODES.theNightHowls}#1`) },
+      { type: 'Advance', deck: 'agenda' },
+    ]).state;
+
+    expect(state.meta.ended).toBe(true);
+    expect(Object.values(state.investigators).map((inv) => inv.status)).toEqual([
+      'defeated',
+      'defeated',
+    ]);
+  });
+});
+
 describe('The Witching Hour reference card', () => {
   it.each([
     { side: 'easyStandard', skull: -1, tablet: -1, elderThing: -3 },
