@@ -1,6 +1,7 @@
 import {
   cardCode,
   advanceAct,
+  advanceBySpendingCluesAtRoundEnd,
   cardDbFrom,
   decisionId,
   encounterSetCode,
@@ -229,13 +230,11 @@ export const newHorizonsCardDefs: readonly CardStats[] = [
     code: codes.toNewHorizons,
     name: 'To New Horizons',
     stage: 1,
-    // Only the investigators at Storage may spend, which the lead answers for: the objective
-    // can't name a location that has a Day and a Night card yet (follow-up #2096).
-    advance: {
-      kind: 'spendCluesAtRoundEnd',
-      decision: TO_NEW_HORIZONS_DECISION,
-      clues: perInvestigator(3),
-    },
+    // "Investigators at Storage may spend": one question per Storage card, as the Day and the
+    // Night card are different cards; the one out of play holds no clues and never asks.
+    abilities: [codes.storageDay, codes.storageNight].map((storage) =>
+      advanceBySpendingCluesAtRoundEnd(TO_NEW_HORIZONS_DECISION, perInvestigator(3), storage),
+    ),
   }),
   build.act({ code: codes.theSearchForAnswers, name: 'The Search for Answers', stage: 2 }),
   build.act({

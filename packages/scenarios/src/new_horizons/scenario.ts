@@ -219,7 +219,10 @@ function actNumber(plus: number): CountedToken {
  * The chaos bag is the guide's for a standalone game (p. 15); the setup's cultist token comes on
  * top of it, as in a campaign. The reference card (13031) is entered by hand from ArkhamDB; its tokens' effects
  * on sealed blood tokens are done by hand. Done by hand: an investigator starting at Factory
- * Floor (East) instead, engaged with the Factory Worker there (#2097).
+ * Floor (East) instead, engaged with the Factory Worker there (#2097);
+ * advancing The Search for Answers (exactly 2 clues on it at round end); and the acts' "if each
+ * surviving investigator has resigned" endings, which the players pick as R1 (acts 1–2) or R2
+ * (act 3) in the resolution dialog instead of no resolution (#2096).
  */
 export const newHorizons: ScenarioDefinition = {
   id: scenarioId('new-horizons'),

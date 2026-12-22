@@ -323,6 +323,7 @@ export {
   whenAdvanced,
   whenDefeated,
   whenEnemyDefeated,
+  advanceBySpendingCluesAtRoundEnd,
   whenAnInvestigatorEnters,
   whenEachInvestigatorIsAt,
   whenVictoryDisplayHolds,

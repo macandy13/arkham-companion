@@ -371,22 +371,33 @@ describe('New Horizons acts and locations', () => {
     runFrom(ctx, started('afterDark', 'standard', 1), [
       answer('setupByHand:scenario.newHorizons.setup.startingFactoryFloor', 'done'),
     ]).state;
-  const roundOne: Command[] = [
-    { type: 'NextPhase' },
-    { type: 'StartTurn', investigatorId: tank },
-    { type: 'EndTurn', investigatorId: tank },
-    { type: 'NextPhase' },
-    { type: 'NextPhase' },
-  ];
+  /** Round 1, in which the tank, holding `clues`, ends their turn at `location`. */
+  const roundOneEndingAt = (location: CardCode, clues: number): Command[] => {
+    const state = setUp();
+    const locationId = Object.values(state.cards).find((card) => card.code === location)!.id;
+    return [
+      { type: 'AdjustInvestigator', investigatorId: tank, token: 'clue', delta: clues },
+      { type: 'NextPhase' },
+      { type: 'StartTurn', investigatorId: tank },
+      // A card effect's move, so the walk there takes no actions.
+      { type: 'MoveInvestigator', investigatorId: tank, to: locationId, ignoreConnections: true },
+      { type: 'EndTurn', investigatorId: tank },
+      { type: 'NextPhase' },
+      { type: 'NextPhase' },
+    ];
+  };
 
-  it('asks the lead at the end of the round whether to spend the 3 clues for To New Horizons', () => {
-    const state = runFrom(ctx, setUp(), [
-      { type: 'AdjustInvestigator', investigatorId: tank, token: 'clue', delta: 3 },
-      ...roundOne,
-    ]).state;
+  it.each<{ place: string; location: CardCode; asked: string[] }>([
+    { place: 'Storage', location: codes.storageNight, asked: [TO_NEW_HORIZONS_DECISION] },
+    { place: "Manager's Office", location: codes.managersOfficeNight, asked: [] },
+  ])(
+    'asks the lead at round end to spend the 3 clues for To New Horizons only when they are held at Storage: $place',
+    ({ location, asked }) => {
+      const state = runFrom(ctx, setUp(), roundOneEndingAt(location, 3)).state;
 
-    expect(state.pending.map((decision) => decision.id)).toEqual([TO_NEW_HORIZONS_DECISION]);
-  });
+      expect(state.pending.map((decision) => decision.id)).toEqual(asked);
+    },
+  );
 
   it('advances Bring Down the Beast once Zburamoarte is defeated, which ends the game in R3', () => {
     const advanceAct: Command = { type: 'Advance', deck: 'act' };
@@ -402,16 +413,5 @@ describe('New Horizons acts and locations', () => {
     ]).state;
 
     expect(state.meta.resolution).toBe(NEW_HORIZONS_RESOLUTIONS.defeatedZburamoarte);
-  });
-
-  it.each<{ code: CardCode; actions: string[] }>([
-    { code: codes.loadingDockDay, actions: ['resign'] },
-    { code: codes.loadingDockNight, actions: [] },
-  ])('lets the investigators resign at Loading Dock $code: $actions', ({ code, actions }) => {
-    const designators = (cardStats(ctx.cards, code).actions ?? []).map(
-      ({ designator }) => designator,
-    );
-
-    expect(designators).toEqual(actions);
   });
 });

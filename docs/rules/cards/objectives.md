@@ -9,6 +9,8 @@ The cards below add when an objective is checked, what counts towards it, and ac
 - "If the Ghoul Priest is defeated, advance" (The Gathering, act 3) fires when the defeat happens while act 3 is current.
   Test: [`packages/scenarios/src/the_gathering/the_gathering.test.ts › The Gathering acts 2 and 3 › advances act 3 when the Ghoul Priest is defeated and asks the lead whether to burn the house`](../../../packages/scenarios/src/the_gathering/the_gathering.test.ts#L393)
   Test: [`packages/scenarios/src/the_gathering/the_gathering.test.ts › The Gathering acts 2 and 3 › does not advance act 3 when another enemy is defeated`](../../../packages/scenarios/src/the_gathering/the_gathering.test.ts#L448)
+  - Bring Down the Beast (New Horizons, act 3) advances when whichever Zburamoarte the difficulty put into the game is defeated; its reverse ends the game in R3.
+    Test: [`packages/scenarios/src/new_horizons/new_horizons.test.ts › New Horizons acts and locations › advances Bring Down the Beast once Zburamoarte is defeated, which ends the game in R3`](../../../packages/scenarios/src/new_horizons/new_horizons.test.ts#L402)
 - "If an investigator enters the Ritual Site, advance" (Into the Darkness, The Devourer Below act 2) fires when an investigator moves into it, revealed or not ([Move](https://arkhamdb.com/rules#Move): moving enters the new location).
   Test: [`packages/engine/src/triggers.test.ts › objectives on entering a location › $outcome when alice moves to the $to (cellar revealed: $cellarRevealed)`](../../../packages/engine/src/triggers.test.ts#L2286)
   - It can't fire at setup: the Ritual Site is set aside until act 1 advances, and act 2 isn't current yet.
@@ -23,7 +25,7 @@ The cards below add when an objective is checked, what counts towards it, and ac
   - The app checks it whenever a card enters the victory display, by a defeat or by an effect such as a Parley.
     Test: [`packages/engine/src/triggers.test.ts › objectives on the victory display › advances when a unique Cultist is put into the victory display without a defeat (by an effect such as a Parley)`](../../../packages/engine/src/triggers.test.ts#L2525)
   - Ruth Turner, who goes there once evaded, triggers it as well.
-    Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Uncovering the Conspiracy › ends in R1 once alice evades Ruth Turner as the sixth unique Cultist`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L374)
+    Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › Uncovering the Conspiracy › ends in R1 once alice evades Ruth Turner as the sixth unique Cultist`](../../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L376)
   - A card put there by hand, a correction, doesn't.
 - "If there are a total of 6 [[Elite]] enemies in the victory display and/or under the act, advance" (Augurs of Flame, Smoke and Mirrors act 1) counts the face-up cards beneath the current act together with the victory display.
   Test: [`packages/engine/src/triggers.test.ts › objectives on the victory display and beneath the act › counting $objective, a suspect placed beneath the act leaves act $current current`](../../../packages/engine/src/triggers.test.ts#L2584)
@@ -39,6 +41,8 @@ The cards below add when an objective is checked, what counts towards it, and ac
   - It resolves after They're Getting Out!'s forced round-end doom (forced before non-forced, RR "Forced Abilities"), so a Ghoul Priest it spawns adds no doom that round.
   - Return to the Gathering's Hole in the Wall is its Hallway: the clues of the investigators there count.
     Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering house › counts tank's clues in the Hole in the Wall towards The Barrier's spend as the round ends`](../../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L275)
+  - New Horizons' To New Horizons (act 1) works the same at Storage, which has a Day and a Night card: only the clues of investigators at the Storage in play count.
+    Test: [`packages/scenarios/src/new_horizons/new_horizons.test.ts › New Horizons acts and locations › asks the lead at round end to spend the 3 clues for To New Horizons only when they are held at Storage: $place`](../../../packages/scenarios/src/new_horizons/new_horizons.test.ts#L394)
 - Mysterious Gateway (Return to the Gathering act 1): its reverse side puts the Hole in the Wall into play, the lead picks who in the Guest Hall moves in and reveals it, and that investigator tests willpower (4), discarding a random card from hand for each point failed by.
   Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering act 1, Mysterious Gateway › puts the Hole in the Wall into play and the lead picks who in the Guest Hall moves there`](../../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L188)
   Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering act 1, Mysterious Gateway › has seeker test willpower (4) and discard 1 random card for each point failed by`](../../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L220)
