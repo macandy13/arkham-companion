@@ -116,3 +116,18 @@ The Midnight Masks' Cultist deck is a deck of its own, out of play:
   Test: [`packages/engine/src/encounter.test.ts › DiscardEncounterCardsUntil › discards nothing when no enemy is left in the deck`](../../../packages/engine/src/encounter.test.ts#L884)
 - When the match is only in the discard (Infested Pipes late in Queen of Ash), the engine discards the rest of the deck, shuffles the discard back in and goes on discarding until the match turns up.
   Test: [`packages/engine/src/encounter.test.ts › DrawCard with a match › discards the whole deck and shuffles the discard back in when the only match is in the discard`](../../../packages/engine/src/encounter.test.ts#L558)
+
+## Exploring (The Forgotten Age)
+
+- "Explore" (The Forgotten Age campaign guide): the investigator draws from the exploration deck one card at a time until they draw a location connecting to theirs or a non-location card. A location that doesn't connect is set next to the deck, and those are shuffled back in once the exploration ends.
+  Test: [`packages/engine/src/explore.test.ts › Explore › sets a connecting location on top aside for alice, the deck kept in order`](../../../packages/engine/src/explore.test.ts#L55)
+  Test: [`packages/engine/src/explore.test.ts › Explore › passes over a location that does not connect and shuffles it back once the connecting one is found`](../../../packages/engine/src/explore.test.ts#L72)
+  - A treachery drawn this way resolves as a drawn encounter card and goes to the encounter discard pile; the exploration was unsuccessful.
+    Test: [`packages/engine/src/explore.test.ts › Explore › draws a treachery under a passed location as an encounter card, into the encounter discard pile`](../../../packages/engine/src/explore.test.ts#L87)
+  - With the deck exhausted before either turns up, the exploration ends unsuccessfully and the passed locations go back.
+    Test: [`packages/engine/src/explore.test.ts › Explore › ends with nothing found when the deck runs out, every location shuffled back`](../../../packages/engine/src/explore.test.ts#L103)
+  - A card that names what to explore for ("explore … for a [[Ancient]] location") seeks that instead of a connecting location.
+    Test: [`packages/engine/src/explore.test.ts › Explore › looks for the location its filter names instead of a connecting one`](../../../packages/engine/src/explore.test.ts#L120)
+  - The found location is put into play and the investigator moves to it. The players place it on the map themselves, so it waits set aside for them, and putting it into play moves its explorer there (a move by the explore itself, so no connection or action is paid).
+    Test: [`packages/engine/src/explore.test.ts › PutLocationIntoPlay of an explored location › moves alice, who explored it, to the River Canyon wherever the players put it`](../../../packages/engine/src/explore.test.ts#L135)
+    Test: [`packages/engine/src/explore.test.ts › PutLocationIntoPlay of an explored location › leaves alice at the camp for a location nobody explored`](../../../packages/engine/src/explore.test.ts#L151)

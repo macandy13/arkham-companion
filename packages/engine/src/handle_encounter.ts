@@ -1,5 +1,11 @@
 import { asArray } from '@arkham/util';
-import { cardStats, type CardStats, type EngineContext } from './cards';
+import {
+  cardStats,
+  printedSymbols,
+  printsConnectionTo,
+  type CardStats,
+  type EngineContext,
+} from './cards';
 import type {
   DiscardEncounterCardsUntil,
   DrawCard,
@@ -7,6 +13,8 @@ import type {
   DrawWeakness,
   ShuffleEncounterDiscard,
   ShuffleScenarioDeck,
+  Explore,
+  ExploreTarget,
   GainSurge,
   ResolveRevelation,
 } from './commands';
@@ -39,6 +47,7 @@ import {
   resolvingZone,
   sameZone,
   scenarioDeck,
+  setAside,
   type Zone,
 } from './zone';
 
@@ -391,6 +400,59 @@ export function handleDiscardEncounterCardsUntil(
 /** `ShuffleEncounterDeck`: the deck in a new order; an empty deck stays as it is. */
 export function handleShuffleEncounterDeck(state: GameState): DeckShuffled[] {
   return shuffleZone(state, encounterDeck);
+}
+
+/**
+ * `Explore`: the deck's cards from the top until a sought location or a non-location card. A
+ * found location is set aside for its explorer (`LocationExplored`); a treachery is drawn as an
+ * encounter card (`revealDrawn`, placed by `DrawCard`'s continuation). The locations passed over
+ * lay next to the deck meanwhile, so they are shuffled back in at the end; the found card has left
+ * the deck by then, so the shuffle can't return it.
+ */
+export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore): Event[] {
+  const explorer = activeInvestigator(state, cmd.investigatorId);
+  const zone = scenarioDeck(cmd.deck);
+  const deck = cardsInZone(state, zone);
+  if (deck.length === 0) throw new CommandRejected({ code: 'nothingToDraw', zone });
+  const seeking = cmd.seeking ?? 'connecting';
+  let passed = false;
+  for (const id of deck) {
+    const card = requireCard(state.cards, id);
+    const stats = cardStats(ctx.cards, card.code);
+    if (stats.typeCode !== 'location') {
+      const drawn = revealDrawn(ctx, state, explorer, id);
+      return [...drawn, ...(passed ? shuffleZone(replay(drawn, state), zone) : [])];
+    }
+    if (isSought(ctx, state, explorer, stats, seeking)) {
+      const found: Event[] = [
+        cardMoved(state, card, setAside),
+        { type: 'LocationExplored', cardId: id, investigatorId: explorer.id },
+      ];
+      return [...found, ...(passed ? shuffleZone(replay(found, state), zone) : [])];
+    }
+    passed = true;
+  }
+  return shuffleZone(state, zone);
+}
+
+/**
+ * Whether the location `stats` is the one an explore seeks: one a filter matches, or one
+ * connecting to the explorer's location by the symbols either prints (its revealed side, the side
+ * a single-sided exploration location has).
+ */
+function isSought(
+  ctx: EngineContext,
+  state: GameState,
+  explorer: Investigator,
+  stats: CardStats,
+  seeking: ExploreTarget,
+): boolean {
+  if (seeking !== 'connecting') return matchesStats(stats, seeking);
+  const here = explorer.locationId && state.cards[explorer.locationId];
+  if (!here) return false;
+  const herePrints = printedSymbols(cardStats(ctx.cards, here.code), 'revealed');
+  const foundPrints = printedSymbols(stats, 'revealed');
+  return printsConnectionTo(herePrints, foundPrints) || printsConnectionTo(foundPrints, herePrints);
 }
 
 /** `ShuffleScenarioDeck`: that deck in a new order; an empty deck stays as it is. */

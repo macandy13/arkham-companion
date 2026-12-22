@@ -8,6 +8,7 @@ import type {
   CommandType,
   DrawCard,
   DrawEncounterCards,
+  Explore,
   DrawWeakness,
 } from './commands';
 import { cardsInZone } from './lookup';
@@ -41,6 +42,7 @@ import {
   handleResolveRevelation,
   handleShuffleEncounterDeck,
   handleShuffleScenarioDeck,
+  handleExplore,
   handleShuffleEncounterDiscard,
   handleDiscardEncounterCardsUntil,
   surgeDraw,
@@ -200,7 +202,7 @@ function finishAdvance(command: Advance, own: readonly Event[]): Continuation[] 
  * is placed once its revelation has resolved, then a surge draws the next card.
  */
 function placeDrawnCard(
-  _command: DrawCard | DrawWeakness | DrawEncounterCards,
+  _command: DrawCard | DrawWeakness | DrawEncounterCards | Explore,
   own: readonly Event[],
 ): Continuation[] {
   const drawn = own.find((event) => event.type === 'EncounterCardDrawn');
@@ -334,6 +336,8 @@ const COMMAND_SPECS: CommandSpecs = {
   SpawnEnemy: { handle: handleSpawnEnemy },
   // The card's revelation resolves before the card is placed.
   DrawCard: { handle: handleDrawCard, continueWith: placeDrawnCard },
+  // A treachery an exploration draws is placed like any drawn card once its revelation resolved.
+  Explore: { handle: handleExplore, continueWith: placeDrawnCard },
   DrawEncounterCards: { handle: handleDrawEncounterCards, continueWith: continueDrawnTogether },
   EngageEnemy: {
     handle: handleEngageEnemy,

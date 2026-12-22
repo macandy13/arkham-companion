@@ -12,6 +12,8 @@ import type {
   DiscoverClues,
   DrawCard,
   DrawWeakness,
+  Explore,
+  ExploreTarget,
   EvadeEnemy,
   MoveCard,
   MoveEnemy,
@@ -238,6 +240,18 @@ export function drawPickedCard(
  */
 export function drawTopCard(investigator: InvestigatorId, from: Zone): DrawCard {
   return { type: 'DrawCard', investigatorId: investigator, from };
+}
+
+/**
+ * The investigator explores (`Explore`): draws from the scenario deck `deck` until a location
+ * connecting to theirs, or the one `seeking` names, or a non-location card turns up.
+ */
+export function explore(
+  investigator: InvestigatorId,
+  deck: ScenarioDeck,
+  seeking?: ExploreTarget,
+): Explore {
+  return { type: 'Explore', investigatorId: investigator, deck, ...(seeking && { seeking }) };
 }
 
 /** The players shuffle a deck of the scenario's own, as after a search (`ShuffleScenarioDeck`). */

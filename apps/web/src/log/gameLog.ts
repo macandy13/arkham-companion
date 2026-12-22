@@ -451,6 +451,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     case 'MapAdded':
     case 'LayoutCellSet':
     case 'LocationPutInFrontOf':
+    case 'LocationExplored':
     case 'ConnectionChanged':
     case 'DecisionRequested':
     case 'DecisionResolved':
