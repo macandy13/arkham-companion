@@ -1,5 +1,11 @@
 import { asArray } from '@arkham/util';
-import { cardStats, type CardStats, type EngineContext } from './cards';
+import {
+  cardStats,
+  printedSymbols,
+  printsConnectionTo,
+  type CardStats,
+  type EngineContext,
+} from './cards';
 import type {
   DiscardEncounterCardsUntil,
   DrawCard,
@@ -7,6 +13,8 @@ import type {
   DrawWeakness,
   ShuffleEncounterDiscard,
   ShuffleScenarioDeck,
+  Explore,
+  ExploreTarget,
   GainSurge,
   ResolveRevelation,
 } from './commands';
@@ -25,6 +33,7 @@ import { decisionId, type InstanceId, type InvestigatorId } from './ids';
 import { activeInvestigator, isActiveInvestigator, findInvestigator } from './investigators';
 import { hasKeyword } from './keywords';
 import { cardsInZone, matchesStats, newCardId, requireCard, type CardFilter } from './lookup';
+import { shownSymbols } from './board';
 import { cardMoved } from './placement';
 import { discardPileOf } from './player_cards';
 import { spawnEvents } from './spawn';
@@ -39,6 +48,7 @@ import {
   resolvingZone,
   sameZone,
   scenarioDeck,
+  setAside,
   type Zone,
 } from './zone';
 
@@ -391,6 +401,62 @@ export function handleDiscardEncounterCardsUntil(
 /** `ShuffleEncounterDeck`: the deck in a new order; an empty deck stays as it is. */
 export function handleShuffleEncounterDeck(state: GameState): DeckShuffled[] {
   return shuffleZone(state, encounterDeck);
+}
+
+/**
+ * `Explore`: the deck's cards from the top until a sought location or a non-location card. A
+ * found location is set aside for its explorer (`LocationExplored`); a treachery is drawn as an
+ * encounter card (`revealDrawn`, placed by `DrawCard`'s continuation). The locations passed over
+ * lie next to the deck meanwhile, so they are shuffled back in at the end; the found card has left
+ * the deck by then, so the shuffle can't return it. The rules shuffle them back once the action
+ * has ended, after a drawn treachery resolves; shuffling with the draw is the same, as a shuffle
+ * randomises the deck either way. Only an effect that reveals from the exploration deck while the
+ * action resolves (Shattered Aeons' Worlds Beyond) could tell the difference.
+ */
+export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore): Event[] {
+  const explorer = activeInvestigator(state, cmd.investigatorId);
+  const zone = scenarioDeck(cmd.deck);
+  const deck = cardsInZone(state, zone);
+  if (deck.length === 0) throw new CommandRejected({ code: 'nothingToDraw', zone });
+  const seeking = cmd.seeking ?? 'connecting';
+  let passed = false;
+  for (const id of deck) {
+    const card = requireCard(state.cards, id);
+    const stats = cardStats(ctx.cards, card.code);
+    if (stats.typeCode !== 'location') {
+      const drawn = revealDrawn(ctx, state, explorer, id);
+      return [...drawn, ...(passed ? shuffleZone(replay(drawn, state), zone) : [])];
+    }
+    if (isSought(ctx, state, explorer, stats, seeking)) {
+      const found: Event[] = [
+        cardMoved(state, card, setAside),
+        { type: 'LocationExplored', cardId: id, investigatorId: explorer.id },
+      ];
+      return [...found, ...(passed ? shuffleZone(replay(found, state), zone) : [])];
+    }
+    passed = true;
+  }
+  return shuffleZone(state, zone);
+}
+
+/**
+ * Whether the location `stats` is the one an explore seeks: one a filter matches, or one the
+ * explorer's location connects to. Connections are read off the card the explorer would leave, on
+ * the side that is up ("Move"), so a found card printing the explorer's symbol alone doesn't count;
+ * the found card's symbol is that of its revealed side, the side a single-sided exploration
+ * location has.
+ */
+function isSought(
+  ctx: EngineContext,
+  state: GameState,
+  explorer: Investigator,
+  stats: CardStats,
+  seeking: ExploreTarget,
+): boolean {
+  if (seeking !== 'connecting') return matchesStats(stats, seeking);
+  const here = explorer.locationId && state.cards[explorer.locationId];
+  if (!here) return false;
+  return printsConnectionTo(shownSymbols(ctx, here), printedSymbols(stats, 'revealed'));
 }
 
 /** `ShuffleScenarioDeck`: that deck in a new order; an empty deck stays as it is. */

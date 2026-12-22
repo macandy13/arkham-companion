@@ -24,7 +24,7 @@ import type {
 import { isInPlay } from './doom';
 import { readyEnemyEngagements } from './engagement';
 import { investigatorMoveEvents } from './investigator_moves';
-import { activeInvestigator } from './investigators';
+import { activeInvestigator, isActiveInvestigator } from './investigators';
 import { isClosedToEnemy } from './restrictions';
 import type {
   Event,
@@ -41,7 +41,7 @@ import { cardsInZone, requireCard } from './lookup';
 import { replay } from './reducer';
 import { createMap, layoutOf, type Edge } from './map';
 import { CommandRejected } from './rejection';
-import type { GameState } from './state';
+import type { CardInstance, GameState } from './state';
 import { atLocation, attachedTo, outOfGame } from './zone';
 
 /** `AddConnection`: validates the map and both ends, and rejects an edge that already exists. */
@@ -113,7 +113,30 @@ export function handlePutLocationIntoPlay(
     cmd.inFrontOf === undefined
       ? []
       : [{ type: 'LocationPutInFrontOf', cardId: card.id, investigatorId: cmd.inFrontOf }];
-  return [moveCardEvent(card, { kind: 'location', mapId: cmd.mapId }), ...cell, ...inFront];
+  const placed = [moveCardEvent(card, { kind: 'location', mapId: cmd.mapId }), ...cell, ...inFront];
+  if (card.exploredBy === undefined) return placed;
+  const inPlay = replay(placed, state);
+  const revealed = card.faceUp ? [] : revealEvents(ctx, inPlay, card.id);
+  return [...placed, ...revealed, ...explorerMoves(ctx, replay(revealed, inPlay), card)];
+}
+
+/**
+ * An explored location put into play takes its explorer along ("put it into play and move to
+ * it", `CardInstance.exploredBy`), as the explore's own instruction: past any connection, since the
+ * players chose where it lies, and paying no cost to enter. It is revealed with its clues first
+ * (the guide places them as it is put into play), so an explorer who has left the game meanwhile
+ * still leaves the location as it should be. A new location holds no enemy to engage.
+ */
+function explorerMoves(ctx: EngineContext, state: GameState, card: CardInstance): Event[] {
+  const explorer = card.exploredBy;
+  if (explorer === undefined || !isActiveInvestigator(state, explorer)) return [];
+  return investigatorMoveEvents(ctx, state, {
+    type: 'MoveInvestigator',
+    investigatorId: explorer,
+    to: card.id,
+    ignoreConnections: true,
+    paidAtTable: true,
+  });
 }
 
 /**

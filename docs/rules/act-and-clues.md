@@ -58,4 +58,4 @@ Card rulings: [Objectives and special acts and agendas](cards/objectives.md).
   Test: [`packages/engine/src/doom.test.ts › Advance the agenda › ends the scenario with the resolution when the last agenda advances`](../../packages/engine/src/doom.test.ts#L644)
   - [Winning and losing](https://arkhamdb.com/rules#Winning_and_Losing): act resolutions are wins in standalone mode, anything else is a loss.
   - If every investigator is eliminated, the scenario ends with "no resolution".
-    Test: [`packages/engine/src/elimination.test.ts › the last investigator leaving › ends the scenario without a resolution`](../../packages/engine/src/elimination.test.ts#L390)
+    Test: [`packages/engine/src/elimination.test.ts › the last investigator leaving › ends the scenario without a resolution`](../../packages/engine/src/elimination.test.ts#L383)

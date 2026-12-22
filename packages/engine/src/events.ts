@@ -62,6 +62,7 @@ export type Event =
   | MapAdded
   | LayoutCellSet
   | LocationPutInFrontOf
+  | LocationExplored
   | InvestigatorMoved
   | InvestigatorDefeated
   | InvestigatorResigned
@@ -290,6 +291,16 @@ export interface LayoutCellSet {
  */
 export interface LocationPutInFrontOf {
   type: 'LocationPutInFrontOf';
+  cardId: InstanceId;
+  investigatorId: InvestigatorId;
+}
+
+/**
+ * `investigatorId`'s Explore found the location `cardId` (`CardInstance.exploredBy`). Produced by
+ * `Explore` after the location's `CardMoved` to set aside.
+ */
+export interface LocationExplored {
+  type: 'LocationExplored';
   cardId: InstanceId;
   investigatorId: InvestigatorId;
 }

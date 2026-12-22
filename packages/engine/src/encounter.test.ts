@@ -35,11 +35,8 @@ import {
   trait,
   whenRevealed,
   you,
-  zoneKey,
   type Command,
   type Event,
-  type GameState,
-  type Zone,
 } from './index';
 import {
   answer,
@@ -48,6 +45,7 @@ import {
   resolveRevelation,
   runFrom,
   stateAfter,
+  idsIn,
 } from '../test/utils';
 
 const hall = instanceId('hall');
@@ -84,9 +82,6 @@ const aliceNowhere = newGame().withLocation(hall, hallCard).withInvestigator(ali
 const draw: Command = { type: 'DrawCard', investigatorId: alice, from: encounterDeck };
 
 /** Instance IDs in a zone, top first. */
-function idsIn(state: GameState, zone: Zone): string[] {
-  return state.order[zoneKey(zone)] ?? [];
-}
 
 describe('DrawCard', () => {
   it('reveals the top card and discards a plain treachery on top of the discard', () => {

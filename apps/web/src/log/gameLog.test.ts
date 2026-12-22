@@ -9,6 +9,8 @@ import {
   byName,
   codexEntry,
   engagedWith,
+  explore,
+  explorationDeck,
   fixed,
   campaign,
   counterName,
@@ -347,6 +349,22 @@ describe('gameLog', () => {
       ['Roland Banks draws Grasping Hands'],
       ['Roland Banks: Agility test (3) failed'],
     ]);
+  });
+
+  it('names the location an exploration found', () => {
+    const table = PlayTable.start(
+      rolandsTurn
+        .withScenarioDecks([explorationDeck])
+        .withCard(
+          instanceId('ancient_ruins'),
+          blankLocation('Ancient Ruins', { traits: [trait('Ancient')] }),
+          scenarioDeck(explorationDeck),
+        ),
+    );
+
+    table.play(explore(roland, explorationDeck, { trait: trait('Ancient') }));
+
+    expect(lastStepOf(t, table)).toEqual(['Roland Banks explores and finds Ancient Ruins']);
   });
 
   it('tells that the revelation of a drawn treachery was cancelled', () => {
