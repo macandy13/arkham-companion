@@ -291,6 +291,8 @@ function targetInvestigators(game: GameState, target: StepTarget): Investigator[
       return game.investigators.filter((inv) => inv.status !== 'resigned');
     case 'resigned':
       return game.investigators.filter((inv) => inv.status === 'resigned');
+    case 'defeated':
+      return game.investigators.filter((inv) => inv.status === 'defeated');
     default:
       return assertNever(target);
   }

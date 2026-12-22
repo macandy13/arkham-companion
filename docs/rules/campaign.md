@@ -7,13 +7,13 @@
   Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › JoinCampaign (Roland left with 3 XP, Agnes was killed and her player left) › rejects a fifth investigator`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L521)
 - Trauma:
   - Defeat by damage gives 1 physical trauma, and defeat by horror gives 1 mental trauma.
-    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › adds 1 physical trauma for a defeat by damage after the resolution steps`](../../packages/engine/src/campaign/resolution.test.ts#L768)
+    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › adds 1 physical trauma for a defeat by damage after the resolution steps`](../../packages/engine/src/campaign/resolution.test.ts#L794)
   - A defeat by a card ability gives trauma only if the ability says so.
-    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › adds no trauma after a card ability defeated alice`](../../packages/engine/src/campaign/resolution.test.ts#L838)
+    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › adds no trauma after a card ability defeated alice`](../../packages/engine/src/campaign/resolution.test.ts#L864)
   - If both happen at once, the player picks which.
   - A card ability that says an investigator "is killed" (Umôrdhoth's Hunger) defeats them now; the resolution then marks them killed, with no defeat trauma.
     Test: [`packages/engine/src/triggers.test.ts › a card effect that kills investigators › defeats alice and bob, each defeat marked as a kill`](../../packages/engine/src/triggers.test.ts#L2422)
-    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › marks alice killed, with no trauma, after a card effect killed her`](../../packages/engine/src/campaign/resolution.test.ts#L852)
+    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › marks alice killed, with no trauma, after a card effect killed her`](../../packages/engine/src/campaign/resolution.test.ts#L878)
     - Umôrdhoth's Hunger kills each investigator whose hand is empty after its random discard; the game doesn't track hands, so it asks each investigator in turn whether theirs is empty.
       Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Umôrdhoth's Hunger › kills alice, whose hand is empty after her random discard, and leaves bob, who has cards left`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L236)
     - Umôrdhoth's Hunger then heals 1 damage from each enemy in play.
@@ -48,9 +48,9 @@
   - Stand-ins start without the team's trauma, since trauma belongs to the campaign's investigator.
     Test: [`packages/engine/src/setup.test.ts › compileSetup of a scenario played by stand-ins › seats the stand-ins the players picked instead of the team, without Agnes's trauma`](../../packages/engine/src/setup.test.ts#L743)
   - Its resolution earns no experience and leaves the team untouched (no trauma, fate or story cards from the stand-ins; "No experience is earned for this prologue"); its log records and permanent chaos bag changes stay.
-    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › when alice and bob play as stand-ins for carol and alice, the team › writes the record but no %s for them`](../../packages/engine/src/campaign/resolution.test.ts#L676)
-    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › when alice and bob play as stand-ins for carol and alice, the team › gives bob no trauma or fate for a defeat %s`](../../packages/engine/src/campaign/resolution.test.ts#L699)
-    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › when alice and bob play as stand-ins for carol and alice, the team › keeps an elder thing a card put into the bag for the campaign`](../../packages/engine/src/campaign/resolution.test.ts#L712)
+    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › when alice and bob play as stand-ins for carol and alice, the team › writes the record but no %s for them`](../../packages/engine/src/campaign/resolution.test.ts#L702)
+    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › when alice and bob play as stand-ins for carol and alice, the team › gives bob no trauma or fate for a defeat %s`](../../packages/engine/src/campaign/resolution.test.ts#L725)
+    Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › when alice and bob play as stand-ins for carol and alice, the team › keeps an elder thing a card put into the bag for the campaign`](../../packages/engine/src/campaign/resolution.test.ts#L738)
     Test: [`packages/scenarios/src/disappearance_at_the_twilight_estate/disappearance_at_the_twilight_estate.test.ts › Disappearance at the Twilight Estate resolution › leaves the evidence and the fates of the missing persons to the players`](../../packages/scenarios/src/disappearance_at_the_twilight_estate/disappearance_at_the_twilight_estate.test.ts#L104)
 - A scenario's intro choice that only writes to the campaign log and the chaos bag before setup is played as the interlude after the previous scenario (The Witching Hour's fate: accept → 2 tablet tokens, reject → 2 elder thing tokens, for the rest of the campaign; accepting has the lead investigator earn The Tower · XVI and Ace of Rods).
   Test: [`packages/scenarios/src/the_circle_undone/campaign.test.ts › The Circle Undone: the tarot reading before The Witching Hour › is due once the prologue is played`](../../packages/scenarios/src/the_circle_undone/campaign.test.ts#L24)
@@ -90,11 +90,13 @@
 - Return to the Night of the Zealot is the Night of the Zealot campaign, with its setup, log and chaos bag, played through the three Return to scenarios in order (the Return to box needs its Core Set).
   Test: [`packages/play_tester/src/campaign_run.test.ts › playing the Return to the Night of the Zealot campaign › plays the three Return to scenarios in order to the end, each game checked with no finding`](../../packages/play_tester/src/campaign_run.test.ts#L137)
 - A bonus "for each enemy beneath the act when the scenario ended" counts the cards beneath the scenario's last act, also when its advance ended the game (Smoke and Mirrors). Its Resolution 2 only follows another resolution, when the Servant of Flame was beneath the act, and adds 1 bonus experience on top.
-  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution with steps that read the cards beneath the act › awards 1 experience more for each of the three cards beneath the act`](../../packages/engine/src/campaign/resolution.test.ts#L1396)
-  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution with steps that read the cards beneath the act › still finds them beneath the act once it advanced out of the game`](../../packages/engine/src/campaign/resolution.test.ts#L1342)
+  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution with steps that read the cards beneath the act › awards 1 experience more for each of the three cards beneath the act`](../../packages/engine/src/campaign/resolution.test.ts#L1422)
+  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution with steps that read the cards beneath the act › still finds them beneath the act once it advanced out of the game`](../../packages/engine/src/campaign/resolution.test.ts#L1368)
 - Removing a chaos token the bag doesn't hold does nothing, and the rest of the effect still resolves ([Effects](https://arkhamdb.com/rules#Effects)); a resolution's removal too (River of Blood's Resolution 2 on a bag without blood tokens).
   Test: [`packages/engine/src/chaos_bag.test.ts › ChangeChaosBag › changes nothing when removing a token the bag does not hold`](../../packages/engine/src/chaos_bag.test.ts#L76)
   Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › a resolution removing a blood token, with a campaign bag of a skull › $name`](../../packages/engine/src/campaign/resolution.test.ts#L305)
+- A guide's "Investigator Defeat" section ("Each defeated investigator is killed", Blood Money) applies whatever ending the scenario reached, to the investigators who were defeated only: one who resigned is not defeated ([Resign](https://arkhamdb.com/rules#Resign)), nor is one still playing at the end.
+  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › kills only alice, who was defeated, when bob $bob`](../../packages/engine/src/campaign/resolution.test.ts#L509)
 - The next scenario follows in sequence unless the resolution says otherwise. A lost scenario still continues the campaign.
 
 - Supplies (The Forgotten Age campaign guide, "Supplies"): each investigator records the supplies they bought under their own Supplies section, Provisions and Medicine more than once; a used supply is crossed off, never below none.

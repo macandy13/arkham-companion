@@ -503,6 +503,32 @@ describe('proposeResolution', () => {
     ]);
   });
 
+  it.each<{ bob: string; commands: Command[] }>([
+    { bob: 'plays on to the end', commands: [endWith(r1)] },
+    { bob: 'resigns', commands: [resign(bob)] },
+  ])('kills only alice, who was defeated, when bob $bob', ({ commands }) => {
+    const resolutions: ScenarioResolutions = {
+      byId: { [r1]: [{ kind: 'markKilled', to: 'defeated' }] },
+      none: [{ kind: 'markKilled', to: 'defeated' }],
+    };
+    const { context, state } = table.withTurnOf(bob).start();
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(
+        context,
+        state,
+        { type: 'DefeatInvestigator', investigatorId: alice },
+        ...commands,
+      ),
+      resolutions,
+    );
+
+    expect(proposal).toEqual([
+      { kind: 'command', command: { type: 'MarkKilled', code: aliceCode } },
+    ]);
+  });
+
   it.each([
     {
       step: 'the lead earns it',
