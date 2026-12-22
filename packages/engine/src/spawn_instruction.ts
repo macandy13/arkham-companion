@@ -27,7 +27,7 @@ type SpawnSelector = Extract<RelativeCard, { ref: 'pick' }> & { among: EachInPla
  * - "Any empty location": no investigators and no enemies there; "Any location (empty, if able)"
  *   tries the empty ones first, then any.
  * - "Nearest / Farthest [empty] location", "Location nearest to / farthest from you".
- * - "Any [[Trait]] location", "Location with the most clues", "Any location connected to yours".
+ * - "Any [[Trait]] location", "Any empty [[Trait]] location", "Location with the most clues", "Any location connected to yours".
  * - "A or B (whichever is nearest to you)".
  * - Anything else names a location ("Cellar"); `spawnPlan` lets the players choose when no location
  *   in the game has that name, as the text is then no instruction the engine can read.
@@ -66,9 +66,16 @@ function parseAlternative(text: string): readonly SpawnAlternative[] {
     const names = plain.slice(0, -WHICHEVER_NEAREST.length).split(' or ');
     return [locations({ name: names }, NEAREST)];
   }
-  const traitName = lower.startsWith('any ') ? plain.slice('any '.length) : '';
+  const anyOf = lower.startsWith('any ') ? plain.slice('any '.length) : '';
+  const empty = anyOf.toLowerCase().startsWith('empty ');
+  const traitName = empty ? anyOf.slice('empty '.length) : anyOf;
   if (traitName.length > ' location'.length && lower.endsWith(' location'))
-    return [locations({ trait: trait(traitName.slice(0, -' location'.length)) })];
+    return [
+      locations({
+        trait: trait(traitName.slice(0, -' location'.length)),
+        ...(empty ? { empty } : {}),
+      }),
+    ];
   return [locations({ name: plain })];
 }
 

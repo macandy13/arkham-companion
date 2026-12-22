@@ -13,6 +13,7 @@ export const KEYWORD_NAMES = [
   'alert',
   'elusive',
   'doomed',
+  'predator',
   'patrol',
   'prey',
   'spawn',
@@ -39,6 +40,7 @@ const PLAIN_KEYWORDS: ReadonlySet<string> = new Set([
   'alert',
   'elusive',
   'doomed',
+  'predator',
 ]);
 const VICTORY_SENTENCE = /^victory\s+\d+$/i;
 const OTHERWISE = /^otherwise,/i;

@@ -38,12 +38,14 @@ import {
   trait,
   whenAdvanced,
   type Command,
+  type ProposedChange,
   type InvestigatorId,
   type ResolutionId,
   type ResolutionStep,
   type ScenarioResolutions,
   takeDamage,
   takeHorror,
+  type Difficulty,
 } from '../index';
 
 const alice = investigatorId('alice');
@@ -172,7 +174,7 @@ describe('proposeResolution', () => {
       endWith(r1),
     ];
 
-    it('proposes writing the elder thing into the log after the resolution', () => {
+    it('proposes writing the elder thing into the log before the resolution’s steps', () => {
       const log = makeCampaignLog({
         investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
       });
@@ -185,6 +187,7 @@ describe('proposeResolution', () => {
       );
 
       expect(proposal).toEqual([
+        { kind: 'command', command: { type: 'AddChaosToken', token: 'elderThing' } },
         {
           kind: 'command',
           command: {
@@ -193,7 +196,6 @@ describe('proposeResolution', () => {
             value: { kind: 'flag', value: true },
           },
         },
-        { kind: 'command', command: { type: 'AddChaosToken', token: 'elderThing' } },
       ]);
     });
 
@@ -219,6 +221,7 @@ describe('proposeResolution', () => {
       );
 
       expect(proposal).toEqual([
+        { kind: 'command', command: { type: 'RemoveChaosToken', token: 'skull' } },
         {
           kind: 'command',
           command: {
@@ -227,7 +230,6 @@ describe('proposeResolution', () => {
             value: { kind: 'flag', value: true },
           },
         },
-        { kind: 'command', command: { type: 'RemoveChaosToken', token: 'skull' } },
       ]);
     });
 
@@ -250,6 +252,41 @@ describe('proposeResolution', () => {
           },
         },
       ]);
+    });
+  });
+
+  describe('a resolution removing a blood token, with a campaign bag of a skull', () => {
+    it.each<{ name: string; game: Command[]; proposed: ProposedChange[] }>([
+      {
+        name: 'proposes no removal of a token the bag lacks',
+        game: [endWith(r1)],
+        proposed: [],
+      },
+      {
+        name: 'removes a token the game put into the bag for the campaign',
+        game: [
+          { type: 'ChangeChaosBag', token: 'blood', change: 'add', lasts: 'campaign' },
+          endWith(r1),
+        ],
+        proposed: [
+          { kind: 'command', command: { type: 'AddChaosToken', token: 'blood' } },
+          { kind: 'command', command: { type: 'RemoveChaosToken', token: 'blood' } },
+        ],
+      },
+    ])('$name', ({ game, proposed }) => {
+      const removeBlood: ScenarioResolutions = {
+        byId: { [r1]: [{ kind: 'removeChaosToken', token: 'blood' }] },
+        none: [],
+      };
+      const log = makeCampaignLog({
+        investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
+        chaosBag: ['skull'],
+      });
+      const { context, state } = table.withChaosBag(['skull']).withCampaign(log).start();
+
+      expect(
+        campaign.proposeResolution(context, stateAfter(context, state, ...game), removeBlood),
+      ).toEqual(proposed);
     });
   });
 
@@ -556,8 +593,8 @@ describe('proposeResolution', () => {
       );
 
       expect(proposal).toEqual([
-        recordEvidence,
         { kind: 'command', command: { type: 'AddChaosToken', token: 'elderThing' } },
+        recordEvidence,
       ]);
     });
   });
@@ -905,6 +942,36 @@ describe('proposeResolution with steps that read the game', () => {
             }
           : { kind: 'command', command: { type: 'AddChaosToken', token: 'cultist' } },
       ]);
+    },
+  );
+
+  it.each<{ difficulty: Difficulty; holds: boolean }>([
+    { difficulty: 'standard', holds: false },
+    { difficulty: 'hard', holds: true },
+  ])(
+    'takes the "then" steps of "on Hard or Expert" only when played on Hard: $difficulty',
+    ({ difficulty, holds }) => {
+      const { context, state } = masksTable.start();
+      const onDifficulty = { ...state, meta: { ...state.meta, difficulty } };
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, onDifficulty, endWith(r1)),
+        {
+          byId: {
+            [r1]: [
+              {
+                kind: 'when',
+                condition: { kind: 'difficulty', in: ['hard', 'expert'] },
+                then: [flagGhoulPriestDead],
+              },
+            ],
+          },
+          none: [],
+        },
+      );
+
+      expect(proposal).toHaveLength(holds ? 1 : 0);
     },
   );
 
