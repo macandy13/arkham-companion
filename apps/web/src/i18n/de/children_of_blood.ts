@@ -50,6 +50,11 @@ export const childrenOfBloodTexts = {
           thank: 'Charlie für die Hilfe danken',
           join: 'Charlie bitten mitzukommen',
         },
+        bearer: {
+          question: 'Wird ein Ermittler Träger der Story-Vorteilskarte Charlie Kane?',
+          take: 'Ein Ermittler nimmt Charlie Kane',
+          nobody: 'Niemand nimmt ihn',
+        },
         bloodBlight: {
           question: 'Hat ein Ermittler die Schwäche The Blood Blight in seinem Deck?',
           nobody: 'Kein Ermittler hat sie',

@@ -14,8 +14,27 @@ const textKey = 'story.childrenOfBlood.friendsInLowPlaces';
 const holds = (key: string): StoryCondition => ({ kind: 'flag', key, value: true });
 
 /**
- * "No investigator has The Blood Blight weakness in their deck": the app doesn't track player
- * decks, so the players answer it; with none, any one investigator may take Charlie Kane.
+ * "Any one investigator may become the bearer of the Charlie Kane story asset": a choice, so
+ * the players may also leave him out.
+ */
+const offerCharlieKane: InterludeStep = {
+  kind: 'decide',
+  questionKey: `${textKey}.bearer.question`,
+  options: [
+    {
+      labelKey: `${textKey}.bearer.take`,
+      steps: [
+        { kind: 'earnCard', to: 'each', choose: true, card: CHILDREN_OF_BLOOD_CODES.charlieKane },
+      ],
+    },
+    { labelKey: `${textKey}.bearer.nobody`, steps: [] },
+  ],
+};
+
+/**
+ * "No investigator has The Blood Blight weakness in their deck", asked of the players: the log
+ * lists the copies resolutions gave, but not those the sealed blood tokens give, which the
+ * players add by hand.
  */
 const askForTheBloodBlight: InterludeStep = {
   kind: 'decide',
@@ -23,9 +42,7 @@ const askForTheBloodBlight: InterludeStep = {
   options: [
     {
       labelKey: `${textKey}.bloodBlight.nobody`,
-      steps: [
-        { kind: 'earnCard', to: 'each', choose: true, card: CHILDREN_OF_BLOOD_CODES.charlieKane },
-      ],
+      steps: [offerCharlieKane],
     },
     { labelKey: `${textKey}.bloodBlight.someone`, steps: [] },
   ],

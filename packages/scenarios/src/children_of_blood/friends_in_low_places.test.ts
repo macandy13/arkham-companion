@@ -9,6 +9,8 @@ const thank = 0;
 const join = 1;
 const nobodyHasTheBloodBlight = 0;
 const someoneHasTheBloodBlight = 1;
+const takeCharlie = 0;
+const leaveCharlieOut = 1;
 
 /** Roland and Daisy after New Horizons, with `bloodTokens` blood tokens and `story` in the log. */
 function logAfterNewHorizons(bloodTokens: number, story: CampaignLog['story']): CampaignLog {
@@ -70,39 +72,43 @@ describe('Friends in Low Places', () => {
     });
   });
 
-  it.each<{ julia: string; search: string; asked: boolean }>([
-    { julia: BLOOD_STORY.sparedJuliaStern, search: BLOOD_STORY.completedTheirSearch, asked: true },
-    { julia: BLOOD_STORY.killedJuliaStern, search: BLOOD_STORY.completedTheirSearch, asked: true },
-    {
-      julia: BLOOD_STORY.failedToStopJuliaStern,
-      search: BLOOD_STORY.completedTheirSearch,
-      asked: false,
-    },
-    {
-      julia: BLOOD_STORY.sparedJuliaStern,
-      search: BLOOD_STORY.didNotCompleteTheirSearch,
-      asked: false,
-    },
+  it.each<{ julia: string; search: string }>([
+    { julia: BLOOD_STORY.sparedJuliaStern, search: BLOOD_STORY.completedTheirSearch },
+    { julia: BLOOD_STORY.killedJuliaStern, search: BLOOD_STORY.completedTheirSearch },
   ])(
-    'asks about The Blood Blight after "$julia" and "$search" only when Charlie may join: $asked',
-    ({ julia, search, asked }) => {
+    'asks the players about The Blood Blight after "$julia" and "$search", as Charlie may join',
+    ({ julia, search }) => {
       const proposal = campaign.proposeInterlude(
         logAfterNewHorizons(5, { [julia]: yes, [search]: yes }),
         friendsInLowPlaces,
         [join],
       );
 
-      expect(proposal.kind === 'question' && proposal.question.questionKey).toBe(
-        asked && 'story.childrenOfBlood.friendsInLowPlaces.bloodBlight.question',
-      );
+      expect(proposal).toMatchObject({
+        kind: 'question',
+        question: { questionKey: 'story.childrenOfBlood.friendsInLowPlaces.bloodBlight.question' },
+      });
     },
   );
+
+  it.each<{ julia: string; search: string }>([
+    { julia: BLOOD_STORY.failedToStopJuliaStern, search: BLOOD_STORY.completedTheirSearch },
+    { julia: BLOOD_STORY.sparedJuliaStern, search: BLOOD_STORY.didNotCompleteTheirSearch },
+  ])('writes nothing after "$julia" and "$search", as Charlie stays away', ({ julia, search }) => {
+    const proposal = campaign.proposeInterlude(
+      logAfterNewHorizons(5, { [julia]: yes, [search]: yes }),
+      friendsInLowPlaces,
+      [join],
+    );
+
+    expect(proposal).toEqual({ kind: 'changes', changes: [] });
+  });
 
   it('lets one investigator, picked by the players, take Charlie Kane when nobody has The Blood Blight', () => {
     const proposal = campaign.proposeInterlude(
       logAfterNewHorizons(5, sparedAndSearched),
       friendsInLowPlaces,
-      [join, nobodyHasTheBloodBlight],
+      [join, nobodyHasTheBloodBlight, takeCharlie],
     );
 
     expect(proposal).toEqual({
@@ -118,6 +124,16 @@ describe('Friends in Low Places', () => {
         },
       ],
     });
+  });
+
+  it('writes nothing when the players leave Charlie Kane out', () => {
+    const proposal = campaign.proposeInterlude(
+      logAfterNewHorizons(5, sparedAndSearched),
+      friendsInLowPlaces,
+      [join, nobodyHasTheBloodBlight, leaveCharlieOut],
+    );
+
+    expect(proposal).toEqual({ kind: 'changes', changes: [] });
   });
 
   it('writes nothing when someone has The Blood Blight', () => {

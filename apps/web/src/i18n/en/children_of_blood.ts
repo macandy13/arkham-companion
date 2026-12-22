@@ -50,6 +50,11 @@ export const childrenOfBloodTexts = {
           thank: 'Thank Charlie for the help',
           join: 'Ask Charlie to come with you',
         },
+        bearer: {
+          question: 'Does one investigator become the bearer of the Charlie Kane story asset?',
+          take: 'One investigator takes Charlie Kane',
+          nobody: 'Nobody takes him',
+        },
         bloodBlight: {
           question: 'Does any investigator have The Blood Blight weakness in their deck?',
           nobody: 'No investigator has it',
