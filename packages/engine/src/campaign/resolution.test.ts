@@ -379,6 +379,40 @@ describe('proposeResolution', () => {
       ]);
     });
 
+    it('adds 10 more marks after the serpent’s 2: 5, then 15', () => {
+      const { context, state } = table
+        .withCard(instanceId('serpent'), blankEnemy('serpent', { vengeance: 2 }), {
+          kind: 'victoryDisplay',
+        })
+        .withCampaign(log)
+        .start();
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, state, endWith(r1)),
+        {
+          byId: {
+            [r1]: [
+              { kind: 'addVengeance', key: yigsFury },
+              { kind: 'addToCount', key: yigsFury, amount: 10 },
+            ],
+          },
+          none: [],
+        },
+      );
+
+      expect(proposal).toEqual([
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: yigsFury, value: { kind: 'count', value: 5 } },
+        },
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: yigsFury, value: { kind: 'count', value: 15 } },
+        },
+      ]);
+    });
+
     it('raises Yig’s Fury to 5 for the cleared ruins, vengeance 2 and no victory', () => {
       const { context, state } = table
         .withLocation(instanceId('ruins'), blankLocation('ruins', { vengeance: 2 }), {
@@ -517,7 +551,7 @@ describe('proposeResolution', () => {
       );
 
       expect(
-        proposal.some(
+        proposal?.some(
           (change) => change.kind === 'command' && change.command.type === 'AddChaosToken',
         ),
       ).toBe(holds);

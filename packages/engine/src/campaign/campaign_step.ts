@@ -180,6 +180,11 @@ export type CampaignStep<S extends StepSource> =
    */
   | { readonly kind: 'addVengeance'; readonly key: GameOnly<S, string> }
   /**
+   * "Record three tally marks under Yig's Fury": raises the count record `key` by `amount`. Two
+   * raises of one record in a proposal add up: each writes the total so far.
+   */
+  | { readonly kind: 'addToCount'; readonly key: string; readonly amount: number }
+  /**
    * Writes the printed names of the `names` cards whose condition holds as the list record `key`,
    * as in "record the name of each unique Cultist enemy in the victory display under 'Cultists We
    * Interrogated'". Records nothing when no condition holds. Only a resolution has cards to name.
@@ -286,6 +291,20 @@ export function proposeSteps<S extends StepSource>(
 ): StepProposal {
   const changes: ProposedChange[] = [];
   let answered = 0;
+  // What the steps so far added to each count record, so a second raise builds on the first.
+  const added = new Map<string, number>();
+  const raise = (key: string, amount: number): void => {
+    if (amount === 0) return;
+    const total = (added.get(key) ?? 0) + amount;
+    added.set(key, total);
+    changes.push(
+      command({
+        type: 'RecordStory',
+        key,
+        value: { kind: 'count', value: reader.storyCount(key) + total },
+      }),
+    );
+  };
 
   // Returns the question that stops the walk, if any.
   function walk(list: readonly CampaignStep<S>[]): StepQuestion | undefined {
@@ -319,6 +338,12 @@ export function proposeSteps<S extends StepSource>(
         }
         return undefined;
       }
+      case 'addVengeance':
+        raise(step.key, reader.vengeance());
+        return undefined;
+      case 'addToCount':
+        raise(step.key, step.amount);
+        return undefined;
       default:
         changes.push(...proposeStep(reader, step));
         return undefined;
@@ -401,7 +426,10 @@ function supplySplits(held: readonly SupplyShare[], amount: number): SupplyShare
 
 function proposeStep<S extends StepSource>(
   reader: StepReader<S>,
-  step: Exclude<CampaignStep<S>, { kind: 'when' | 'decide' | 'useSupplies' }>,
+  step: Exclude<
+    CampaignStep<S>,
+    { kind: 'when' | 'decide' | 'useSupplies' | 'addVengeance' | 'addToCount' }
+  >,
 ): ProposedChange[] {
   switch (step.kind) {
     case 'record':
@@ -469,12 +497,6 @@ function proposeStep<S extends StepSource>(
       return reader
         .targets('each')
         .map((code) => ({ kind: 'supplyShop', code, shop: step.shop, points }));
-    }
-    case 'addVengeance': {
-      const vengeance = reader.vengeance();
-      if (vengeance === 0) return [];
-      const value = { kind: 'count', value: reader.storyCount(step.key) + vengeance } as const;
-      return [command({ type: 'RecordStory', key: step.key, value })];
     }
     case 'recordNames': {
       const entries = step.names
