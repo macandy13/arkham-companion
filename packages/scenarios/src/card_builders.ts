@@ -157,6 +157,11 @@ export interface LocationOptions {
   set: EncounterSetCode;
   /** The file type of its pictures on ArkhamDB; PNG by default. */
   pictures?: PictureFormat;
+  /**
+   * A location with no unrevealed side of its own (The Forgotten Age's exploration deck): it has
+   * only its front picture and is put into play revealed.
+   */
+  singleSided?: true;
   shroud: number;
   cluesPerInvestigator: number;
   /** The skill it is investigated with instead of intellect (the Arkham Woods' Old House). */
@@ -213,9 +218,10 @@ function location({
   extraTokenWhile,
   leaveTest,
   pictures,
+  singleSided,
 }: LocationOptions): CardStats {
   return {
-    ...scenarioCard(code, name, set, pictures),
+    ...scenarioCard(code, name, set, pictures, singleSided ? 'front' : 'both'),
     ...(unrevealedName === undefined ? {} : { unrevealedName }),
     typeCode: 'location',
     traits: traitsOf(traits),
@@ -252,6 +258,8 @@ export interface EnemyOptions {
   damage: number;
   horror: number;
   victory?: number;
+  /** Its vengeance points (The Forgotten Age), counted for Yig's Fury in the victory display. */
+  vengeance?: number;
   /** A unique enemy (✷), such as the cultists of The Midnight Masks. */
   unique?: true;
   quantity?: number;
@@ -362,12 +370,16 @@ function treachery({
   };
 }
 
-/** A single-copy, trait-less card of a scenario's own encounter set, with both printed sides. */
+/**
+ * A single-copy, trait-less card of a scenario's own encounter set, with both printed sides
+ * unless it has only its `front`.
+ */
 function scenarioCard(
   code: string,
   name: string,
   set: EncounterSetCode,
   pictures?: PictureFormat,
+  sides: 'front' | 'both' = 'both',
 ): Omit<CardStats, 'typeCode'> {
   return {
     code: cardCode(code),
@@ -375,7 +387,7 @@ function scenarioCard(
     traits: [],
     encounterCode: set,
     quantity: 1,
-    ...picturesOf(code, 'both', pictures),
+    ...picturesOf(code, sides, pictures),
   };
 }
 
