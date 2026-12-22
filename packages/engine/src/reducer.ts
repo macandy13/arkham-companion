@@ -29,6 +29,7 @@ import type {
   InvestigatorDefeated,
   Event,
   LayoutCellSet,
+  LocationPutInFrontOf,
   MapAdded,
   PlayerCardAttached,
   WeaknessDrawn,
@@ -181,6 +182,8 @@ export function apply(state: GameState, event: Event): GameState {
       return applyMapAdded(state, event);
     case 'LayoutCellSet':
       return applyLayoutCellSet(state, event);
+    case 'LocationPutInFrontOf':
+      return applyLocationPutInFrontOf(state, event);
     case 'InvestigatorMoved':
       return applyInvestigator(state, event, (inv) => ({ ...inv, locationId: event.to }));
     case 'InvestigatorDefeated':
@@ -421,7 +424,9 @@ function moveCard(state: GameState, cardId: InstanceId, to: Zone, index?: number
   let order = withZoneOrder(state.order, fromKey, without(state.order[fromKey] ?? [], cardId));
   order = withZoneOrder(order, toKey, insertedAt(order[toKey] ?? [], cardId, index));
   // A gained surge belongs to one draw of the card, wherever its revelation puts it; drawing it again starts afresh.
-  const kept = to.kind === 'resolving' ? withoutKey(card, 'gainedSurge') : card;
+  const drawn = to.kind === 'resolving' ? withoutKey(card, 'gainedSurge') : card;
+  // A location leaving play is in front of no one any more, wherever it comes back.
+  const kept = to.kind === 'location' ? drawn : withoutKey(drawn, 'inFrontOf');
   return { ...state, cards: { ...state.cards, [cardId]: { ...kept, zone: to } }, order };
 }
 
@@ -566,6 +571,10 @@ function applyLayoutCellSet(state: GameState, e: LayoutCellSet): GameState {
     ...state,
     board: { ...state.board, maps: { ...state.board.maps, [e.mapId]: { ...map, layout } } },
   };
+}
+
+function applyLocationPutInFrontOf(state: GameState, e: LocationPutInFrontOf): GameState {
+  return updateCard(state, e.cardId, (card) => ({ ...card, inFrontOf: e.investigatorId }));
 }
 
 function applyScenarioEnded(state: GameState, e: ScenarioEnded): GameState {

@@ -123,10 +123,16 @@ export interface EnemyCardRestriction {
   atLocationWith?: CardFilter;
 }
 
-/** A "cannot" about a location: `{ cannot: 'investigate', of: 'host' }` is Locked Door. */
+/**
+ * A "cannot" about a location: `{ cannot: 'investigate', of: 'host' }` is Locked Door. `of:
+ * 'inFrontOfOthers'` names the locations in front of an investigator other than the one it binds
+ * (`CardInstance.inFrontOf`): `{ cannot: 'moveInto', of: 'inFrontOfOthers' }` is The Witching
+ * Hour's "You cannot enter locations in front of other investigators", which only a check that
+ * knows the investigator can apply (`isRestricted` with `by`).
+ */
 export interface LocationCardRestriction {
   cannot: LocationRestriction;
-  of: RestrictedLocation;
+  of: RestrictedLocation | 'inFrontOfOthers';
   /** Printed on a location's unrevealed side: it holds only while the location is unrevealed. */
   unrevealed?: true;
 }
@@ -197,13 +203,15 @@ export type CardRestriction =
 /**
  * Whether a card in play forbids `cannot` at `location` (Rules Reference, "Cannot": a "cannot"
  * outranks any effect that would allow it, so card effects that move an investigator are refused
- * as well as the move action).
+ * as well as the move action). `by` is the investigator who would do it: without one, a
+ * restriction that depends on who it is (`inFrontOfOthers`) holds for no one.
  */
 export function isRestricted(
   ctx: EngineContext,
   state: GameState,
   location: CardInstance,
   cannot: LocationRestriction,
+  by?: InvestigatorId,
 ): boolean {
   return cardsInPlay(state).some((source) =>
     activeRestrictions(ctx, state, source).some(
@@ -211,8 +219,19 @@ export function isRestricted(
         'of' in restriction &&
         !('what' in restriction) &&
         restriction.cannot === cannot &&
-        namesCard(ctx, state, source, restriction.of, location),
+        (restriction.of === 'inFrontOfOthers'
+          ? isInFrontOfAnother(location, by)
+          : namesCard(ctx, state, source, restriction.of, location)),
     ),
+  );
+}
+
+/** Whether `location` lies in front of an investigator other than `investigator`. */
+function isInFrontOfAnother(location: CardInstance, investigator: InvestigatorId | undefined) {
+  return (
+    investigator !== undefined &&
+    location.inFrontOf !== undefined &&
+    location.inFrontOf !== investigator
   );
 }
 

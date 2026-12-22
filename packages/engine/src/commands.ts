@@ -244,13 +244,18 @@ export type Adjustment =
  * `mapId` that is already on the board, unrevealed, in layout cell `at` when
  * given ("put the set-aside Ritual Site into play"). `AddMap` adds a whole
  * new map instead; connections follow as `AddConnection`. Produces
- * `CardMoved`, then `LayoutCellSet` with a cell.
+ * `CardMoved`, then `LayoutCellSet` with a cell and `LocationPutInFrontOf` with `inFrontOf`.
  */
 export interface PutLocationIntoPlay {
   type: 'PutLocationIntoPlay';
   locationId: InstanceId;
   mapId: MapId;
   at?: GridCell;
+  /**
+   * The investigator in whose lane it enters ("put it into play in front of you", The Witching
+   * Hour), who must be in the game; `CardInstance.inFrontOf`.
+   */
+  inFrontOf?: InvestigatorId;
 }
 
 /**

@@ -24,6 +24,7 @@ import type {
 import { isInPlay } from './doom';
 import { readyEnemyEngagements } from './engagement';
 import { investigatorMoveEvents } from './investigator_moves';
+import { activeInvestigator } from './investigators';
 import { isClosedToEnemy } from './restrictions';
 import type {
   Event,
@@ -31,6 +32,7 @@ import type {
   CardMoved,
   ConnectionChanged,
   LayoutCellSet,
+  LocationPutInFrontOf,
   MapAdded,
   TokensChanged,
 } from './events';
@@ -86,23 +88,32 @@ export function handleAddMap(
 /**
  * `PutLocationIntoPlay`: the map must be on the board and the card a location
  * card outside play. It stays unrevealed, as a location put into play is
- * unless the card says otherwise.
+ * unless the card says otherwise. In front of an investigator it enters only
+ * in front of one still in the game: an eliminated investigator has no play
+ * area to put it before.
  */
 export function handlePutLocationIntoPlay(
   ctx: EngineContext,
   state: GameState,
   cmd: PutLocationIntoPlay,
-): [CardMoved] | [CardMoved, LayoutCellSet] {
+): Event[] {
   if (!state.board.maps[cmd.mapId])
     throw new CommandRejected({ code: 'unknownMap', mapId: cmd.mapId });
   validateLocationCard(ctx, state.cards, cmd.locationId);
   const card = requireCard(state.cards, cmd.locationId);
   if (isInPlay(state, card))
     throw new CommandRejected({ code: 'cardAlreadyInPlay', cardId: card.id });
-  const moved = moveCardEvent(card, { kind: 'location', mapId: cmd.mapId });
-  if (cmd.at === undefined) return [moved];
-  validateGridCell(card.id, cmd.at);
-  return [moved, { type: 'LayoutCellSet', mapId: cmd.mapId, cardId: card.id, at: cmd.at }];
+  if (cmd.inFrontOf !== undefined) activeInvestigator(state, cmd.inFrontOf);
+  if (cmd.at !== undefined) validateGridCell(card.id, cmd.at);
+  const cell: LayoutCellSet[] =
+    cmd.at === undefined
+      ? []
+      : [{ type: 'LayoutCellSet', mapId: cmd.mapId, cardId: card.id, at: cmd.at }];
+  const inFront: LocationPutInFrontOf[] =
+    cmd.inFrontOf === undefined
+      ? []
+      : [{ type: 'LocationPutInFrontOf', cardId: card.id, investigatorId: cmd.inFrontOf }];
+  return [moveCardEvent(card, { kind: 'location', mapId: cmd.mapId }), ...cell, ...inFront];
 }
 
 /**
