@@ -16,7 +16,7 @@ export const LOCATION_FACE = {
   plateBottom: 44,
   name: { x: 240, y: 23, width: 340 },
   pendant: { half: 34, depth: 20, inlayHalf: 20, inlayDepth: 12 },
-  foot: { y: 284, lift: 64 },
+  foot: { y: 296, lift: 60 },
   medallion: { x: 240, y: 268, radius: 14, plateWidth: 82 },
   shroud: { x: 30, y: 270 },
   clues: { x: 450, y: 270 },
