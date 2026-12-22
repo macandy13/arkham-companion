@@ -239,6 +239,16 @@ describe('The Untamed Wilds resolutions', () => {
       ],
     },
     {
+      ending: 'no resolution at Huntress of the Eztli',
+      outcome: { kind: 'noResolution' },
+      act: UNTAMED_WILDS_CODES.huntressOfTheEztli,
+      records: [
+        `${story.waitedForAdditionalSupplies}: true`,
+        `${story.ichtacaObservedYourProgress}: true`,
+        `${story.alejandroFollowedIntoTheRuins}: true`,
+      ],
+    },
+    {
       ending: 'no resolution at The Guarded Ruins',
       outcome: { kind: 'noResolution' },
       act: UNTAMED_WILDS_CODES.theGuardedRuins,
