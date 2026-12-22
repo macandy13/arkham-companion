@@ -124,7 +124,7 @@ export type CampaignStep<S extends StepSource> =
       readonly short?: readonly CampaignStep<S>[];
     }
   /**
-   * The players pick one living investigator, whom `carrying` changes when they carry `supply`
+   * The lead investigator picks one living investigator, whom `carrying` changes when they carry `supply`
    * and `lacking` when they carry none: Restless Nights' lookout "checks their supplies to see if
    * they have binoculars", earning experience with them and trauma without. Offered as a choice
    * of one change per investigator. Only an interlude picks so.
@@ -413,11 +413,16 @@ function proposeStep<S extends StepSource>(
       const { trauma, amount } = step;
       if (trauma !== 'physicalOrMental')
         return changesPerTarget(reader, step, (code) => traumaCommand(code, trauma, amount));
-      // Each investigator picks their own kind, so the choice is theirs, never whom it hits.
-      return reader.targets(step.to).map((code) => ({
-        kind: 'choice',
-        options: [traumaCommand(code, 'physical', amount), traumaCommand(code, 'mental', amount)],
-      }));
+      const bothKinds = (code: InvestigatorCode): CampaignCommand[] => [
+        traumaCommand(code, 'physical', amount),
+        traumaCommand(code, 'mental', amount),
+      ];
+      const targets = reader.targets(step.to);
+      // With `choose` one pick names both whom it hits and the kind; without, each investigator
+      // picks their own kind.
+      if (step.choose)
+        return targets.length > 0 ? [{ kind: 'choice', options: targets.flatMap(bothKinds) }] : [];
+      return targets.map((code) => ({ kind: 'choice', options: bothKinds(code) }));
     }
     case 'pickBySupply': {
       const options = reader

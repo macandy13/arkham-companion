@@ -335,6 +335,35 @@ describe('proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, 
     });
   });
 
+  it('lets the players pick roland or daisy, and physical or mental, for any one with provisions', () => {
+    const proposal = campaign.proposeInterlude(
+      expedition,
+      interludeOf({
+        kind: 'addTrauma',
+        to: { carrying: provisions },
+        trauma: 'physicalOrMental',
+        amount: 1,
+        choose: true,
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'choice',
+          options: [
+            { type: 'AddTrauma', code: rolandMember.code, kind: 'physical', amount: 1 },
+            { type: 'AddTrauma', code: rolandMember.code, kind: 'mental', amount: 1 },
+            { type: 'AddTrauma', code: daisyMember.code, kind: 'physical', amount: 1 },
+            { type: 'AddTrauma', code: daisyMember.code, kind: 'mental', amount: 1 },
+          ],
+        },
+      ],
+    });
+  });
+
   it('offers each living investigator as the pick: 2 experience with provisions, trauma without', () => {
     const proposal = campaign.proposeInterlude(
       {
