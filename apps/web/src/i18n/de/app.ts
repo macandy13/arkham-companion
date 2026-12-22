@@ -557,6 +557,11 @@ export const appTexts = {
       left: 'Freier Platz links von {{location}}',
       above: 'Freier Platz über {{location}}',
     },
+    lane: {
+      name: 'Vor {{investigator}}',
+      inFrontOf: 'Vor',
+      cannotEnter: '{{investigator}} darf nicht hinein',
+    },
     symbols: {
       circle: 'Kreis',
       square: 'Quadrat',
