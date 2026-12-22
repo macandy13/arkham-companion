@@ -2,7 +2,8 @@
  * The story record keys of Children of Blood's campaign log, shared by the scenario that writes a
  * record (its resolutions) and the ones whose setup reads it. A flag is named after the sentence
  * the campaign guide records, so `true` means the sentence is in the log. River of Blood writes
- * exactly one of the three Julia Stern flags, New Horizons what its search found; Blood Money reads them.
+ * exactly one of the three Julia Stern flags, New Horizons what its search found; Blood Money reads
+ * them and writes how the campaign ended.
  */
 export const BLOOD_STORY = {
   /** "The investigators spared Julia Stern." (River of Blood's R1). */
@@ -21,4 +22,8 @@ export const BLOOD_STORY = {
   defeatedZburamoarte: 'defeatedZburamoarte',
   /** "The investigators were left to the cult's mercy." (New Horizons' R4). */
   leftToTheCultsMercy: 'leftToTheCultsMercy',
+  /** "The investigators stopped the children of blood." (Blood Money's R1). */
+  stoppedTheChildrenOfBlood: 'stoppedTheChildrenOfBlood',
+  /** "The investigators failed to stop the children of blood." (Blood Money's R2, no resolution). */
+  failedToStopTheChildrenOfBlood: 'failedToStopTheChildrenOfBlood',
 } as const;
