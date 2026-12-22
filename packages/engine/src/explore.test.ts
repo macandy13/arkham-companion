@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankAgenda,
   blankLocation,
   blankTreachery,
   encounterDeck,
@@ -14,8 +15,10 @@ import {
   scenarioDeck,
   explore,
   explorationDeck,
+  exploreAction,
   setAside,
   trait,
+  type Command,
 } from './index';
 import { idsIn, rejectionFrom, stateAfter } from '../test/utils';
 
@@ -197,5 +200,47 @@ describe('PutLocationIntoPlay of an explored location', () => {
     );
 
     expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(camp);
+  });
+});
+
+describe('the agenda’s explore action', () => {
+  /** Alice's turn at the camp, with the first agenda's explore action. */
+  const aliceAtCampWithTheAgenda = aliceAtCamp
+    .withAgenda(
+      instanceId('expedition_into_the_wild'),
+      blankAgenda('expedition_into_the_wild', null, { actions: [exploreAction()] }),
+    )
+    .withTurnOf(alice);
+  const aliceTakesTheExploreAction: Command = {
+    type: 'UseCardAction',
+    investigatorId: alice,
+    cardId: instanceId('expedition_into_the_wild'),
+    action: 0,
+  };
+
+  it('sets the River Canyon aside for alice to move to', () => {
+    const { context, state } = aliceAtCampWithTheAgenda
+      .withCard(instanceId('river_canyon'), riverCanyon, exploration)
+      .start();
+
+    const after = stateAfter(context, state, aliceTakesTheExploreAction);
+
+    expect(after.cards[instanceId('river_canyon')]).toMatchObject({
+      zone: setAside,
+      exploredBy: alice,
+    });
+  });
+
+  it('resolves the Overgrowth it finds instead, then discards it', () => {
+    const { context, state } = aliceAtCampWithTheAgenda
+      // A card left in the encounter deck, so the discard is not shuffled back into an empty one.
+      .withCard(instanceId('encounter_card'), blankTreachery('encounter_card'), encounterDeck)
+      .withCard(instanceId('overgrowth'), overgrowth, exploration)
+      .withCard(instanceId('river_canyon'), riverCanyon, exploration)
+      .start();
+
+    const after = stateAfter(context, state, aliceTakesTheExploreAction);
+
+    expect(idsIn(after, encounterDiscard)).toEqual(['overgrowth']);
   });
 });

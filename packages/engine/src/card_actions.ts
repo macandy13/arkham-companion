@@ -35,6 +35,7 @@ import type { CardInstance, GameState, Investigator, TokenKind } from './state';
 import { withinLimit, type UsageLimit } from './usage_limits';
 import { requireTurnOf } from './turns';
 import { heldTokens } from './tokens';
+import { explorationDeck, type ScenarioDeck } from './zone';
 
 /**
  * An action ability printed on a card ("[action]: …", `CardStats.actions`), taken with
@@ -336,6 +337,16 @@ export function resignAction(): CardAction {
     designator: 'resign',
     effects: [{ type: 'Resign', investigatorId: { ref: 'windowInvestigator' } }],
   };
+}
+
+/**
+ * "[action]: Explore. Draw the top card of the exploration deck. If it is a connecting location,
+ * put it into play and move to it." (The Forgotten Age's agendas): the taker explores `deck`
+ * (`Explore`). Explore is no designator the rules exempt, so it provokes attacks of opportunity
+ * like any other action.
+ */
+export function exploreAction(deck: ScenarioDeck = explorationDeck): CardAction {
+  return { effects: [{ type: 'Explore', investigatorId: { ref: 'windowInvestigator' }, deck }] };
 }
 
 /**
