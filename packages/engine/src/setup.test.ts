@@ -1486,6 +1486,7 @@ describe('compileSetup dealInFront', () => {
     const command = dealt(2);
 
     expect(command.cards.filter((card) => card.zone.kind === 'location')).toHaveLength(5);
+    expect(command.cards.filter((card) => woods.includes(card.code))).toHaveLength(5);
     expect(command.maps?.[main]?.layout).toEqual({});
   });
 

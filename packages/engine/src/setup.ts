@@ -207,13 +207,14 @@ export interface MoveInvestigatorsStep {
 /**
  * Deals `count` of the locations `codes`, picked at random, onto map `mapId` in front of the
  * investigators (`CardInstance.inFrontOf`), one each in player order and round again until all
- * are dealt; the others leave the game. Each investigator then begins at one of the locations in
+ * are dealt; the others are removed from the game, as setup makes no card of them. Each investigator then begins at one of the locations in
  * front of them, picked at random and revealed. The Witching Hour: "In player order, each
  * investigator puts 1 random Witch-Haunted Woods location into play in front of them, until there
  * are exactly 5 … Each investigator begins play at one of the locations in front of them, chosen
- * at random." The locations get no cell of the map's book layout, as the screen draws them in
- * their investigator's lane. An earlier `addMap` step adds the map. There are at least `count`
- * codes.
+ * at random." The locations get no cell of the map's book layout: their place is their
+ * investigator's lane (MC8.21b). An earlier `addMap` step adds the map. There are at least `count`
+ * codes, and `count` is at least the number of investigators (The Witching Hour deals 5 for at
+ * most 4), so each one has a location to begin at.
  */
 export interface DealInFrontStep {
   kind: 'dealInFront';
@@ -829,7 +830,7 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         step.code,
         spawnZone(targetId(draft.cards, step.at)),
         true,
-        step.tokens,
+        step.tokens && { tokens: step.tokens },
       );
     case 'moveInvestigators':
       return moveInvestigators(draft, targetId(draft.cards, step.to), env.investigators);
@@ -897,13 +898,13 @@ function edge(locations: readonly CodedCard[], connection: MapConnection): Edge 
   };
 }
 
-/** The draft with one new instance of `code` appended in `zone`, carrying `tokens` if given. */
+/** The draft with one new instance of `code` appended in `zone`, carrying `extra`'s tokens or investigator if given. */
 function withCard(
   draft: SetupDraft,
   code: CardCode,
   zone: Zone,
   faceUp = false,
-  tokens?: StartingCard['tokens'],
+  extra?: Pick<StartingCard, 'tokens' | 'inFrontOf'>,
 ): SetupDraft {
   const id = newId(
     code,
@@ -911,7 +912,7 @@ function withCard(
   );
   return {
     ...draft,
-    cards: [...draft.cards, { id, code, zone, faceUp, ...(tokens && { tokens }) }],
+    cards: [...draft.cards, { id, code, zone, faceUp, ...extra }],
   };
 }
 
@@ -1059,15 +1060,8 @@ function dealtInFront(draft: SetupDraft, step: DealInFrontStep, env: SetupEnv): 
   const { drawn } = drawWithoutReplacement(step.codes, step.count, env.pick);
   const zone: Zone = { kind: 'location', mapId: step.mapId };
   const dealt = drawn.reduce((state, code, index) => {
-    const investigator = env.investigators[index % env.investigators.length];
-    const next = withCard(state, code, zone);
-    const card = next.cards.at(-1);
-    // `withCard` appended the card just dealt; with no investigator nothing lies in front of anyone.
-    if (!card || investigator === undefined) return next;
-    return {
-      ...next,
-      cards: [...next.cards.slice(0, -1), { ...card, inFrontOf: investigator }],
-    };
+    const inFrontOf = env.investigators[index % env.investigators.length];
+    return withCard(state, code, zone, false, inFrontOf && { inFrontOf });
   }, draft);
   return env.investigators.reduce((state, investigator) => {
     const own = state.cards.slice(draft.cards.length).filter((c) => c.inFrontOf === investigator);
