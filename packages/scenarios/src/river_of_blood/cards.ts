@@ -6,6 +6,7 @@ import {
   fixed,
   GRID_CELLS_PER_CARD,
   resolutionId,
+  trait,
   whenAdvanced,
   type CardStats,
   type GridCell,
@@ -271,6 +272,27 @@ export const riverOfBloodCardDefs: readonly CardStats[] = [
     quantity: 4,
     keywords: [{ name: 'aloof' }, { name: 'doomed' }, spawn('Any empty Arkham location')],
   }),
+  // The story assets Resolution 4 hands out, so the proposal and the log name them; nothing
+  // puts them into play yet. Detective Reynolds' printed sanity isn't entered: no rule reads it.
+  {
+    code: codes.detectiveReynolds,
+    name: 'Detective Reynolds',
+    typeCode: 'asset',
+    unique: true,
+    traits: [trait('Ally'), trait('Police')],
+    health: fixed(3),
+    encounterCode: sets.riverOfBlood,
+    quantity: 1,
+  },
+  {
+    code: codes.fangOfZburamoarte,
+    name: 'Fang of Zburamoarte',
+    typeCode: 'asset',
+    unique: true,
+    traits: [trait('Item'), trait('Weapon'), trait('Relic')],
+    encounterCode: sets.riverOfBlood,
+    quantity: 1,
+  },
   build.treachery({
     code: '13028',
     name: 'Burning Daylight',

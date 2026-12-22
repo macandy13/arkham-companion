@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   campaign,
-  cardCode,
   cardDbWith,
   cardStats,
   emptyState,
@@ -11,7 +10,9 @@ import {
   zoneKey,
   type CardCode,
   type Difficulty,
+  type Command,
   type GameState,
+  type ScenarioOutcome,
   type ResolutionId,
   type ScenarioContext,
   type Zone,
@@ -25,6 +26,8 @@ import {
 } from '@arkham/engine/test/utils';
 import {
   BLOOD_STORY,
+  CHILDREN_OF_BLOOD_CODES,
+  RIVER_OF_BLOOD_CODES,
   riverOfBlood,
   riverOfBloodCards,
   riverOfBloodResolutions,
@@ -90,47 +93,92 @@ describe('River of Blood setup', () => {
     expect(timesOfDay(state)).toEqual([time]);
   });
 
-  it.each<{ difficulty: Difficulty; julia: CardCode; feeders: string }>([
-    { difficulty: 'easy', julia: cardCode('13024'), feeders: 'Night Feeder' },
-    { difficulty: 'standard', julia: cardCode('13025'), feeders: 'Night Feeder' },
-    { difficulty: 'hard', julia: cardCode('13026'), feeders: 'Spawn of Zburamoarte' },
-    { difficulty: 'expert', julia: cardCode('13026'), feeders: 'Spawn of Zburamoarte' },
+  it.each<{ difficulty: Difficulty; julia: CardCode; version: string; feeders: string }>([
+    {
+      difficulty: 'easy',
+      julia: RIVER_OF_BLOOD_CODES.juliaSternOnTheRun,
+      version: 'On the Run',
+      feeders: 'Night Feeder',
+    },
+    {
+      difficulty: 'standard',
+      julia: RIVER_OF_BLOOD_CODES.juliaSternStalkingTheStreets,
+      version: 'Stalking the Streets',
+      feeders: 'Night Feeder',
+    },
+    {
+      difficulty: 'hard',
+      julia: RIVER_OF_BLOOD_CODES.juliaSternPreyingUponArkham,
+      version: 'Preying Upon Arkham',
+      feeders: 'Spawn of Zburamoarte',
+    },
+    {
+      difficulty: 'expert',
+      julia: RIVER_OF_BLOOD_CODES.juliaSternPreyingUponArkham,
+      version: 'Preying Upon Arkham',
+      feeders: 'Spawn of Zburamoarte',
+    },
   ])(
-    'sets aside Julia Stern $julia alone and 3 $feeders on $difficulty',
+    'sets aside Julia Stern ($version) alone and 3 $feeders on $difficulty',
     ({ difficulty, julia, feeders }) => {
       const state = started(difficulty, 1);
-      const juliasSetAside = Object.values(state.cards).filter(
-        (card) =>
-          card.zone.kind === 'setAside' && cardStats(ctx.cards, card.code).name === 'Julia Stern',
+      const julias = Object.values(state.cards).filter(
+        (card) => cardStats(ctx.cards, card.code).name === 'Julia Stern',
       );
 
-      expect(juliasSetAside.map((card) => card.code)).toEqual([julia]);
+      expect(julias.map((card) => [card.code, card.zone.kind])).toEqual([[julia, 'setAside']]);
       expect(namesIn(state, { kind: 'setAside' }).filter((name) => name === feeders)).toHaveLength(
         3,
       );
     },
   );
 
-  it.each<{ players: number; spawned: number; setAside: number; afflicted: number }>([
-    { players: 1, spawned: 1, setAside: 3, afflicted: 0 },
-    { players: 2, spawned: 1, setAside: 3, afflicted: 0 },
-    { players: 3, spawned: 2, setAside: 2, afflicted: 7 },
-    { players: 4, spawned: 2, setAside: 2, afflicted: 7 },
+  it.each<{ difficulty: Difficulty; gathered: string; leftOut: string }>([
+    { difficulty: 'standard', gathered: 'Feeding Grounds', leftOut: 'Unnatural Strength' },
+    { difficulty: 'hard', gathered: 'Unnatural Strength', leftOut: 'Feeding Grounds' },
   ])(
-    'with $players investigators spawns $spawned Waterfront Civilians, sets $setAside aside and shuffles in $afflicted Afflicted cards',
-    ({ players, spawned, setAside, afflicted }) => {
+    'shuffles $gathered into the encounter deck on $difficulty, not $leftOut',
+    ({ difficulty, gathered, leftOut }) => {
+      const deck = namesIn(started(difficulty, 1), { kind: 'encounterDeck' });
+
+      expect(deck).toContain(gathered);
+      expect(deck).toContain('Burning Daylight');
+      expect(deck).not.toContain(leftOut);
+      expect(deck).not.toContain('Julia Stern');
+    },
+  );
+
+  it('starts each investigator at Water Street', () => {
+    const state = started('standard', 2);
+
+    expect(
+      state.investigators.map(
+        (inv) => cardStats(ctx.cards, state.cards[inv.locationId!]!.code).name,
+      ),
+    ).toEqual(['Water Street', 'Water Street']);
+  });
+
+  it.each<{ players: number; spawnedAt: string[]; setAside: number; afflicted: number }>([
+    { players: 1, spawnedAt: ['Main Street'], setAside: 3, afflicted: 0 },
+    { players: 2, spawnedAt: ['Main Street'], setAside: 3, afflicted: 0 },
+    { players: 3, spawnedAt: ['Garrison Street', 'Main Street'], setAside: 2, afflicted: 7 },
+    { players: 4, spawnedAt: ['Garrison Street', 'Main Street'], setAside: 2, afflicted: 7 },
+  ])(
+    'with $players investigators spawns Waterfront Civilians at $spawnedAt, sets $setAside aside and shuffles in $afflicted Afflicted cards',
+    ({ players, spawnedAt, setAside, afflicted }) => {
       const state = started('standard', players);
-      const civilians = (zone: Zone) =>
-        namesIn(state, zone).filter((name) => name === 'Waterfront Civilian');
-      const inPlay = Object.values(state.cards).filter(
-        (card) =>
-          cardStats(ctx.cards, card.code).name === 'Waterfront Civilian' &&
-          card.zone.kind === 'atLocation',
+      const civilianLocations = Object.values(state.cards).flatMap((card) =>
+        cardStats(ctx.cards, card.code).name === 'Waterfront Civilian' &&
+        card.zone.kind === 'atLocation'
+          ? [cardStats(ctx.cards, state.cards[card.zone.locationId]!.code).name]
+          : [],
       );
       const afflictedNames = ['Frenzied Hunger', 'Torturous Transformation', 'Rotting Remains'];
 
-      expect(inPlay).toHaveLength(spawned);
-      expect(civilians({ kind: 'setAside' })).toHaveLength(setAside);
+      expect(civilianLocations.sort()).toEqual(spawnedAt);
+      expect(
+        namesIn(state, { kind: 'setAside' }).filter((name) => name === 'Waterfront Civilian'),
+      ).toHaveLength(setAside);
       expect(
         namesIn(state, { kind: 'encounterDeck' }).filter((name) => afflictedNames.includes(name)),
       ).toHaveLength(afflicted);
@@ -172,29 +220,39 @@ describe('River of Blood setup', () => {
 describe('River of Blood resolutions', () => {
   const tank = investigatorCode('tank');
   const yes = { kind: 'flag', value: true } as const;
-  const detectiveReynolds = cardCode('13029');
-  const theBloodBlight = cardCode('13118');
-  /** Resolution 4, which every resolution ends with: Reynolds, then two steps by hand. */
+  /** Resolution 4, which every resolution ends with: Detective Reynolds, then two steps by hand. */
   const reynoldsJoins = [
-    { kind: 'choice', options: [{ type: 'EarnCard', code: tank, card: detectiveReynolds }] },
+    {
+      kind: 'choice',
+      options: [{ type: 'EarnCard', code: tank, card: RIVER_OF_BLOOD_CODES.detectiveReynolds }],
+    },
     { kind: 'byHand', textKey: 'scenario.riverOfBlood.resolution.fangOfZburamoarte' },
     { kind: 'byHand', textKey: 'scenario.riverOfBlood.resolution.sealedBlood' },
   ];
-  /** A standalone game with the tank alone and nothing in the victory display, ended. */
-  const ended = (resolution: ResolutionId) =>
+  /** A standalone game with the tank alone and nothing in the victory display, set up. */
+  const setUp = () =>
     runFrom(ctx, startScenario(ctx), [
       answer('setupByHand:scenario.riverOfBlood.setup.beneathTheLairs', 'done'),
-      { type: 'EndScenario', resolution },
     ]).state;
+  /** That game ended in `resolution`. */
+  const endedIn = (resolution: ResolutionId) =>
+    runFrom(ctx, setUp(), [{ type: 'EndScenario', resolution }]).state;
+  const propose = (game: GameState, outcome?: ScenarioOutcome) =>
+    campaign.proposeResolution(ctx, game, riverOfBloodResolutions, outcome);
+
+  it('R1 records that Julia Stern was spared and leaves spending experience on blood to the players', () => {
+    expect(propose(endedIn(RIVER_OF_BLOOD_RESOLUTIONS.sparedJulia))).toEqual([
+      {
+        kind: 'command',
+        command: { type: 'RecordStory', key: BLOOD_STORY.sparedJuliaStern, value: yes },
+      },
+      { kind: 'byHand', textKey: 'scenario.riverOfBlood.resolution.spendToRemoveBlood' },
+      ...reynoldsJoins,
+    ]);
+  });
 
   it('R2 records that Julia Stern was killed and takes a blood token out of the bag', () => {
-    expect(
-      campaign.proposeResolution(
-        ctx,
-        ended(RIVER_OF_BLOOD_RESOLUTIONS.killedJulia),
-        riverOfBloodResolutions,
-      ),
-    ).toEqual([
+    expect(propose(endedIn(RIVER_OF_BLOOD_RESOLUTIONS.killedJulia))).toEqual([
       {
         kind: 'command',
         command: { type: 'RecordStory', key: BLOOD_STORY.killedJuliaStern, value: yes },
@@ -204,23 +262,48 @@ describe('River of Blood resolutions', () => {
     ]);
   });
 
+  it('R3 records that Julia Stern got away and gives 2 bonus experience', () => {
+    expect(propose(endedIn(RIVER_OF_BLOOD_RESOLUTIONS.juliaGotAway))).toEqual([
+      {
+        kind: 'command',
+        command: { type: 'RecordStory', key: BLOOD_STORY.failedToStopJuliaStern, value: yes },
+      },
+      { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 2 } },
+      ...reynoldsJoins,
+    ]);
+  });
+
   it('without a resolution adds a blood token, The Blood Blight and 3 bonus experience', () => {
-    expect(
-      campaign.proposeResolution(
-        ctx,
-        ended(RIVER_OF_BLOOD_RESOLUTIONS.killedJulia),
-        riverOfBloodResolutions,
-        { kind: 'noResolution' },
-      ),
-    ).toEqual([
+    // The players end the scenario by hand and pick "no resolution" (each of them defeated), so
+    // the resolution the game itself reached doesn't count.
+    const endedWithoutResolution = endedIn(RIVER_OF_BLOOD_RESOLUTIONS.juliaGotAway);
+
+    expect(propose(endedWithoutResolution, { kind: 'noResolution' })).toEqual([
       {
         kind: 'command',
         command: { type: 'RecordStory', key: BLOOD_STORY.failedToStopJuliaStern, value: yes },
       },
       { kind: 'command', command: { type: 'AddChaosToken', token: 'blood' } },
-      { kind: 'command', command: { type: 'EarnCard', code: tank, card: theBloodBlight } },
+      {
+        kind: 'command',
+        command: { type: 'EarnCard', code: tank, card: CHILDREN_OF_BLOOD_CODES.theBloodBlight },
+      },
       { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 3 } },
       ...reynoldsJoins,
     ]);
+  });
+
+  it('ends the game in R3 as The Final Night, the last agenda, advances', () => {
+    const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
+
+    const state = runFrom(ctx, setUp(), [
+      advanceAgenda,
+      advanceAgenda,
+      advanceAgenda,
+      advanceAgenda,
+    ]).state;
+
+    expect(state.meta.ended).toBe(true);
+    expect(state.meta.resolution).toBe(RIVER_OF_BLOOD_RESOLUTIONS.juliaGotAway);
   });
 });
