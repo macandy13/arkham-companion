@@ -85,13 +85,14 @@ An interlude is story read between two scenarios that writes to the log (MC1.6e)
 Its `InterludeStep`s are a resolution's steps that need no ended game (record, a record choice, chaos tokens, XP, trauma, story cards, killed/insane/devoured, the end of the campaign, by hand), where `each` is the living team (with `choose`, one of them), plus:
 
 - `when`, which picks its steps by a `LogCondition`, like setup's: a `story` condition on the log, `players` for the team's size, `difficulty` for the campaign's difficulty or `chaosBag` for how many of a token the campaign's bag holds, every seat counting (a killed investigator's player stays and picks a newcomer), or `supply` for a living investigator carrying a supply ("if any investigator has a map"; `LogFacts` carries the team, which setup and a game's `story` condition read too);
-- `decide`, the guide's "the investigators must decide": the steps of the option the players pick.
+- `decide`, the guide's "the investigators must decide": the steps of the option the players pick;
+- `supplyShop`, "each investigator must choose supplies": a `supplyShop` change for each living investigator with the points the team's size grants (`SupplyShop`, [`supply_shop.ts`](../../packages/engine/src/campaign/supply_shop.ts): points for 1–4 investigators, offers with a cost, some `repeatable`). The interlude dialog shows each as a shop (`SupplyShopPicker`) that refuses what the points left can't pay (`canBuyAnother`), and the picks become `GainSupplies` (`purchaseCommands`); points left over are lost, as the guide says.
 
 `campaign.proposeInterlude(log, interlude, answers)` reads the steps in order with the players' answers to the `decide` steps so far. It asks the first one without an answer (`StepProposal` `question`), since a later question can hang on an earlier answer, and else proposes the changes, filtered like a resolution's (`withoutChangesForEliminated`). `campaign.applyInterlude` writes the confirmed commands and `CompleteInterlude` in one step, all or none, each with the cause `{ kind: 'interlude', interludeId }`.
 
 Story keys of a campaign live next to its definition ([`story.ts`](../../packages/scenarios/src/night_of_the_zealot/story.ts)), so the scenario that writes a record and the one that reads it share the key.
 
-`CampaignDefinition.log` (`CampaignLogLayout`) says how the log page shows those records: which flags are campaign notes, in the guide's order, and the campaign's own sheets (`LogSheet`, only `nameList` so far). Every campaign's log is the same five shared sheets plus sheets of a few kinds, so a campaign adds data, not a page; a record that no note or sheet names stays hidden.
+`CampaignDefinition.log` (`CampaignLogLayout`) says how the log page shows those records: which flags are campaign notes, in the guide's order, the campaign's own sheets (`LogSheet`, only `nameList` so far), and with `supplies` a Supplies field in each investigator's column. Every campaign's log is the same five shared sheets plus sheets of a few kinds, so a campaign adds data, not a page; a record that no note or sheet names stays hidden.
 
 ## Extension points
 
