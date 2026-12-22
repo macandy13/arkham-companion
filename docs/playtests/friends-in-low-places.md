@@ -6,9 +6,10 @@ The interlude has no game; the app reads the campaign log and asks the players w
 ## What to check
 
 - [ ] The interlude comes after _New Horizons_ and before _Blood Money_ in the campaign.
-- [ ] Its texts follow the log: whether the search was completed, and how Julia Stern's story ended.
-- [ ] It asks whether an investigator has The Blood Blight in their deck, since the copies that sealed blood tokens gave are added by hand.
-- [ ] With nobody holding it, it offers Charlie Kane to one investigator or to nobody; the chosen investigator's deck lists him.
+- [ ] With exactly 12 blood tokens in the campaign's chaos bag, Charlie Kane flees: each investigator takes 1 mental trauma and nothing is asked.
+- [ ] Otherwise the lead decides: thank Charlie (2 bonus experience each) or ask him to come along.
+- [ ] Asking him along goes on only when the log says Julia Stern was spared or killed and the search was completed; else the interlude writes nothing more.
+- [ ] Then it asks whether an investigator has The Blood Blight in their deck, since the copies that sealed blood tokens gave are added by hand; with nobody holding it, it offers Charlie Kane to one investigator or to nobody, and the chosen investigator's deck lists him.
 
 ## Left to the players
 

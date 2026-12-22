@@ -31,13 +31,13 @@ There is no scripted golden game yet; it comes with the campaign's automation (M
 **Locations and enemies**
 
 - [ ] The Foyer's resign action works.
+- [ ] When a card puts the set-aside story asset Chosen of Zburamoarte into play, the players put it into play by hand, and sealing blood tokens on it works in the chaos bag dialog.
 - [ ] The set-aside Master Bedroom and Balcony can be put into play on a free place of the map when a card says so.
-- [ ] Howard Wilkes hunts and retaliates and shows Predator; Julia Stern is elusive and hunts; Priscilla Thomas and the Suspicious Guests are aloof and doomed; Children of Blood hunt and prey on most sealed blood tokens, which the players pick.
+- [ ] Howard Wilkes hunts, retaliates on Standard and above and shows Predator; Julia Stern is elusive and hunts; Priscilla Thomas and the Suspicious Guests are aloof and doomed; Children of Blood hunt and prey on most sealed blood tokens, which the players pick.
 
 **Encounter cards**
 
 - [ ] Sanguine Rebirth and the shared treacheries wait on the by-hand page.
-- [ ] Chosen of Zburamoarte seals blood tokens on itself in the chaos bag dialog.
 
 **Resolutions and campaign end**
 
@@ -49,4 +49,5 @@ There is no scripted golden game yet; it comes with the campaign's automation (M
 ## Left to the players
 
 - Bloodbath's all-resigned ending (#2096).
+- The bonus experience for Civilians beneath the reference card, which the resolution shows as a by-hand line.
 - Codex parleys, location abilities, the bosses' forced abilities, Predator and every treachery (MC3.1–MC3.4, MC3.10).

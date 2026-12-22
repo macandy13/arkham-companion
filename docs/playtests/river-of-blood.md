@@ -22,13 +22,13 @@ There is no scripted golden game yet; it comes with the campaign's automation (M
 
 **Agendas and acts**
 
-- [ ] The agendas take 4, 5, 4 and 5 doom; the reference card's skull, cultist and tablet values follow the agenda number as printed.
+- [ ] The agendas take 4, 5, 4 and 5 doom; the skull is −X, X the agenda number (1 more on Hard or Expert); the tablet and elder thing are as printed.
 - [ ] The Final Night advancing ends the scenario with resolution 3.
 - [ ] The agendas' and acts' forced abilities and reverse sides can be done by hand: Advance to, Move to, put into play and Remind cover each.
 
 **Locations and enemies**
 
-- [ ] Julia Stern is elusive, retaliates, and shows Patrol (nearest Civilian enemy) and Predator; the players move her and deal Predator's damage by hand.
+- [ ] Julia Stern is elusive, retaliates on Standard and above, and shows Patrol (nearest Civilian enemy) and Predator; the players move her and deal Predator's damage by hand.
 - [ ] Waterfront Civilians are aloof and doomed, spawn at any empty Arkham location, and go to the victory display worth 0.
 - [ ] The Lairs' and streets' abilities can be done by hand from their details.
 
@@ -41,7 +41,7 @@ There is no scripted golden game yet; it comes with the campaign's automation (M
 
 - [ ] R1 records that Julia Stern was spared and leaves spending 2 experience to remove a blood token to the players.
 - [ ] R2 records that she was killed and takes a blood token out of the bag.
-- [ ] R3 records that she got away, with 2 bonus experience.
+- [ ] R3 records that the investigators failed to stop Julia Stern, with 2 bonus experience.
 - [ ] Without a resolution: a blood token, The Blood Blight for each investigator and 3 bonus experience.
 - [ ] Detective Reynolds joins as the resolutions say; Fang of Zburamoarte and the sealed blood rewards show under "At the table".
 
