@@ -18,3 +18,14 @@ export function cluesHeldForObjective(
   const locationId = theOnlyCopy(state, location);
   return locationId === undefined ? 0 : cluesHeldAt(ctx, state, locationId);
 }
+
+/**
+ * The locations a round-end objective names, one per card a location is printed as
+ * (`ActAdvanceRule`): `[undefined]` when it names none, so every investigator counts.
+ */
+export function objectiveLocations(
+  location: CardCode | readonly CardCode[] | undefined,
+): readonly (CardCode | undefined)[] {
+  if (location === undefined) return [undefined];
+  return typeof location === 'string' ? [location] : location;
+}

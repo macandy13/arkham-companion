@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  boardView,
   campaign,
   cardDbWith,
   cardStats,
@@ -7,11 +8,14 @@ import {
   execute,
   investigatorCode,
   investigatorId,
+  resignAction,
   scenario,
   trait,
   zoneKey,
+  type CardAction,
   type CardCode,
   type Command,
+  type DecisionId,
   type Difficulty,
   type GameState,
   type ResolutionId,
@@ -22,6 +26,7 @@ import {
 import {
   answer,
   investigatorSeats,
+  onlyCopyOf,
   runFrom,
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
@@ -366,50 +371,92 @@ describe('New Horizons chaos bag', () => {
 
 describe('New Horizons acts and locations', () => {
   const tank = investigatorId('tank');
-  /** The tank alone, searching after dark, where no Factory Worker spawns to attack. */
-  const setUp = () =>
-    runFrom(ctx, started('afterDark', 'standard', 1), [
+  /** The tank alone, searching at `time`, the setup's by-hand step done. */
+  const setUpSearching = (time: SearchTime) =>
+    runFrom(ctx, started(time, 'standard', 1), [
       answer('setupByHand:scenario.newHorizons.setup.startingFactoryFloor', 'done'),
     ]).state;
-  /** Round 1, in which the tank, holding `clues`, ends their turn at `location`. */
-  const roundOneEndingAt = (location: CardCode, clues: number): Command[] => {
-    const state = setUp();
-    const locationId = Object.values(state.cards).find((card) => card.code === location)!.id;
-    return [
-      { type: 'AdjustInvestigator', investigatorId: tank, token: 'clue', delta: clues },
-      { type: 'NextPhase' },
-      { type: 'StartTurn', investigatorId: tank },
-      // A card effect's move, so the walk there takes no actions.
-      { type: 'MoveInvestigator', investigatorId: tank, to: locationId, ignoreConnections: true },
-      { type: 'EndTurn', investigatorId: tank },
-      { type: 'NextPhase' },
-      { type: 'NextPhase' },
-    ];
-  };
+  /** Searching after dark, where no Factory Worker spawns to attack. */
+  const setUp = () => setUpSearching('afterDark');
+  /** Round 1 of `game`, in which the tank, holding `clues`, ends their turn at `location`. */
+  const roundOneEndingAt = (game: GameState, location: CardCode, clues: number): Command[] => [
+    { type: 'AdjustInvestigator', investigatorId: tank, token: 'clue', delta: clues },
+    { type: 'NextPhase' },
+    { type: 'StartTurn', investigatorId: tank },
+    // A card effect's move, so the walk there takes no actions.
+    {
+      type: 'MoveInvestigator',
+      investigatorId: tank,
+      to: onlyCopyOf(game, location),
+      ignoreConnections: true,
+    },
+    { type: 'EndTurn', investigatorId: tank },
+    { type: 'NextPhase' },
+    { type: 'NextPhase' },
+  ];
 
-  it.each<{ place: string; location: CardCode; asked: string[] }>([
-    { place: 'Storage', location: codes.storageNight, asked: [TO_NEW_HORIZONS_DECISION] },
-    { place: "Manager's Office", location: codes.managersOfficeNight, asked: [] },
+  it.each<{ time: SearchTime; place: string; location: CardCode; asked: DecisionId[] }>([
+    {
+      time: 'afterDark',
+      place: 'Storage',
+      location: codes.storageNight,
+      asked: [TO_NEW_HORIZONS_DECISION],
+    },
+    {
+      time: 'afterDark',
+      place: "Manager's Office",
+      location: codes.managersOfficeNight,
+      asked: [],
+    },
   ])(
-    'asks the lead at round end to spend the 3 clues for To New Horizons only when they are held at Storage: $place',
-    ({ location, asked }) => {
-      const state = runFrom(ctx, setUp(), roundOneEndingAt(location, 3)).state;
+    'asks the lead at round end to spend the 3 clues for To New Horizons only when they are held at Storage: $place, $time',
+    ({ time, location, asked }) => {
+      const game = setUpSearching(time);
+
+      const state = runFrom(ctx, game, roundOneEndingAt(game, location, 3)).state;
 
       expect(state.pending.map((decision) => decision.id)).toEqual(asked);
+    },
+  );
+
+  it('shows the clues held at the Storage in play against To New Horizons', () => {
+    const game = setUp();
+    const atStorage = runFrom(ctx, game, [
+      { type: 'AdjustInvestigator', investigatorId: tank, token: 'clue', delta: 2 },
+      {
+        type: 'MoveInvestigator',
+        investigatorId: tank,
+        to: onlyCopyOf(game, codes.storageNight),
+        ignoreConnections: true,
+      },
+    ]).state;
+
+    expect(boardView(ctx, atStorage).act?.advance).toEqual({
+      kind: 'spendCluesAtRoundEnd',
+      held: 2,
+      threshold: 3,
+    });
+  });
+
+  it.each<{ side: string; code: CardCode; actions: CardAction[] }>([
+    { side: 'Day', code: codes.loadingDockDay, actions: [resignAction()] },
+    { side: 'Night', code: codes.loadingDockNight, actions: [] },
+  ])(
+    'lets the investigators resign at the $side Loading Dock: $actions.length',
+    ({ code, actions }) => {
+      expect(cardStats(ctx.cards, code).actions ?? []).toEqual(actions);
     },
   );
 
   it('advances Bring Down the Beast once Zburamoarte is defeated, which ends the game in R3', () => {
     const advanceAct: Command = { type: 'Advance', deck: 'act' };
     const atAct3 = runFrom(ctx, setUp(), [advanceAct, advanceAct]).state;
-    const zburamoarte = Object.values(atAct3.cards).find(
-      (card) => card.code === codes.zburamoarteSourceOfTheBlight,
-    )!;
+    const zburamoarte = onlyCopyOf(atAct3, codes.zburamoarteSourceOfTheBlight);
 
     // Zburamoarte comes from the Lair by hand (act 2's back); here it spawns engaged with the tank.
     const state = runFrom(ctx, atAct3, [
-      { type: 'SpawnEnemy', enemyId: zburamoarte.id, investigatorId: tank },
-      { type: 'DefeatEnemy', enemyId: zburamoarte.id },
+      { type: 'SpawnEnemy', enemyId: zburamoarte, investigatorId: tank },
+      { type: 'DefeatEnemy', enemyId: zburamoarte },
     ]).state;
 
     expect(state.meta.resolution).toBe(NEW_HORIZONS_RESOLUTIONS.defeatedZburamoarte);

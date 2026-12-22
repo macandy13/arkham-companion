@@ -1,7 +1,6 @@
 import {
   cardCode,
   advanceAct,
-  advanceBySpendingCluesAtRoundEnd,
   cardDbFrom,
   decisionId,
   encounterSetCode,
@@ -230,11 +229,13 @@ export const newHorizonsCardDefs: readonly CardStats[] = [
     code: codes.toNewHorizons,
     name: 'To New Horizons',
     stage: 1,
-    // "Investigators at Storage may spend": one question per Storage card, as the Day and the
-    // Night card are different cards; the one out of play holds no clues and never asks.
-    abilities: [codes.storageDay, codes.storageNight].map((storage) =>
-      advanceBySpendingCluesAtRoundEnd(TO_NEW_HORIZONS_DECISION, perInvestigator(3), storage),
-    ),
+    advance: {
+      kind: 'spendCluesAtRoundEnd',
+      decision: TO_NEW_HORIZONS_DECISION,
+      clues: perInvestigator(3),
+      // "Investigators at Storage": the Day or the Night card, whichever the setup put in play.
+      location: [codes.storageDay, codes.storageNight],
+    },
   }),
   build.act({ code: codes.theSearchForAnswers, name: 'The Search for Answers', stage: 2 }),
   build.act({
