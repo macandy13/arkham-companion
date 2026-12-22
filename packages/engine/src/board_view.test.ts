@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  afterEntering,
   afterTest,
+  gainResources,
+  takeDamage,
   attachToLocation,
   discardSelf,
   encounterDeck,
@@ -551,6 +554,42 @@ describe('locations', () => {
       const { context, state } = parlorRevealed(false);
 
       expect(boardView(context, state).location(parlor)).not.toHaveProperty('printedActions');
+    });
+  });
+
+  describe("the cellar's forced ability", () => {
+    const cellar = instanceId('cellar');
+    const cellarRevealed = (revealed: boolean) =>
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withLocation(
+          cellar,
+          blankLocation('cellar', {
+            abilities: [afterEntering(takeDamage(1)), afterEntering(gainResources(1))],
+          }),
+          { revealed },
+        )
+        .withInvestigator(alice, { locationId: study })
+        .start();
+
+    it('shows on its revealed side as far as a pill can say it, the resources left to its text', () => {
+      const { context, state } = cellarRevealed(true);
+
+      expect(boardView(context, state).location(cellar)).toMatchObject({
+        triggers: [
+          {
+            reaction: false,
+            when: { on: 'entered' },
+            then: [{ kind: 'wounds', damage: 1, horror: 0 }],
+          },
+        ],
+      });
+    });
+
+    it('does not show on its unrevealed side', () => {
+      const { context, state } = cellarRevealed(false);
+
+      expect(boardView(context, state).location(cellar)).not.toHaveProperty('triggers');
     });
   });
 

@@ -551,6 +551,7 @@ export const appTexts = {
     doom: 'Doom {{count}}',
     printedAction: '{{action}}.',
     victory: 'Victory {{points}}',
+    abilities: 'Abilities and reminders',
     engagedWith: 'engaged with {{investigator}}',
     lead: 'lead investigator',
     onTurn: 'their turn',
@@ -945,6 +946,7 @@ export const appTexts = {
         evade_pass: 'after a successful evasion',
         evade_fail: 'after a failed evasion',
         roundEnds: 'at the end of the round',
+        entered: 'after you enter it',
       },
       then: {
         discardSelf: 'discard this card',

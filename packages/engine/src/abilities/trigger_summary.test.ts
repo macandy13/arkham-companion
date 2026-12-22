@@ -7,6 +7,7 @@ import {
   gainResources,
   placeDoomOnSelf,
   reaction,
+  takeDamage,
   takeDamageAndHorror,
   takeHorror,
   whenRevealed,
@@ -17,7 +18,7 @@ import {
 } from './dsl';
 import { cardCode } from '../ids';
 import type { Ability } from './types';
-import { triggerSummary } from './trigger_summary';
+import { triggerSummary, type TriggerSummary } from './trigger_summary';
 
 describe('triggerSummary', () => {
   it.each([
@@ -67,7 +68,30 @@ describe('triggerSummary', () => {
       },
     },
   ] as const)('sums up $card', ({ ability, summary }) => {
-    expect(triggerSummary(ability)).toEqual(summary);
+    expect(triggerSummary(ability, 'attachment')).toEqual(summary);
+  });
+
+  it.each<{ card: string; ability: Ability; summary: TriggerSummary }>([
+    {
+      card: 'the cellar, which hurts whoever enters it',
+      ability: afterEntering(takeDamage(1)),
+      summary: {
+        reaction: false,
+        when: { on: 'entered' },
+        then: [{ kind: 'wounds', damage: 1, horror: 0 }],
+      },
+    },
+    {
+      card: 'a location that frightens whoever fails to investigate it',
+      ability: afterTest('investigate', 'fail', takeHorror(1)),
+      summary: {
+        reaction: false,
+        when: { on: 'tested', action: 'investigate', outcome: 'fail' },
+        then: [{ kind: 'wounds', damage: 0, horror: 1 }],
+      },
+    },
+  ])('sums up $card, an ability of the location itself', ({ ability, summary }) => {
+    expect(triggerSummary(ability, 'location')).toEqual(summary);
   });
 
   it.each<{ card: string; ability: Ability }>([
@@ -125,6 +149,14 @@ describe('triggerSummary', () => {
       },
     },
   ])('says nothing for $card', ({ ability }) => {
-    expect(triggerSummary(ability)).toBeUndefined();
+    expect(triggerSummary(ability, 'attachment')).toBeUndefined();
+  });
+
+  it.each<{ card: string; ability: Ability }>([
+    { card: 'an effect a pill cannot say', ability: afterEntering(gainResources(1)) },
+    { card: 'direct damage', ability: afterEntering(direct(takeDamage(1))) },
+    { card: 'damage for the lead investigator', ability: afterEntering(takeDamage(1, lead())) },
+  ])('says nothing for $card, an ability of the location itself', ({ ability }) => {
+    expect(triggerSummary(ability, 'location')).toBeUndefined();
   });
 });

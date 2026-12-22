@@ -155,12 +155,12 @@ export const ART_WINDOW = {
 } as const;
 
 /**
- * Where a tile prints its card text (its actions): a box hanging under the name plate on the right,
- * in from the pieces down the right edge, so the art stays clear on the left, where the pawns
- * stand. The text lies on a slip of the page's paper at the box's top right (map.css), as tall as
- * its lines.
+ * Where a tile hangs its ability pills and reminder labels (`LocationPills`, ML.3): a box under
+ * the name plate on the right, in from the pieces down the right edge, so the art stays clear on
+ * the left, where the pawns stand, and above the clue token in the lower right corner. Each pill is
+ * as wide as its words, right-aligned in the box (map.css); three fit one under the other.
  */
-export const TEXT_BOX = (() => {
+export const PILLS_BOX = (() => {
   const top = CONTENT.band + CONTENT.pawnGap;
   const right = TILE.width - CONTENT.pawnRadius - CONTENT.pawnGap;
   const width = TILE.width / 2;
