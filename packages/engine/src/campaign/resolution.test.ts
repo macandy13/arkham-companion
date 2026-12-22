@@ -426,6 +426,23 @@ describe('proposeResolution', () => {
 
       expect(proposal).toEqual([]);
     });
+
+    it('adds nothing for the serpent (2) when the resolution doesn’t say to (Heart of the Elders part 1)', () => {
+      const { context, state } = table
+        .withCard(instanceId('serpent'), blankEnemy('serpent', { vengeance: 2 }), {
+          kind: 'victoryDisplay',
+        })
+        .withCampaign(log)
+        .start();
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, state, endWith(r1)),
+        { byId: { [r1]: [] }, none: [] },
+      );
+
+      expect(proposal).toEqual([]);
+    });
   });
 
   it('proposes no experience when there is nothing to earn', () => {

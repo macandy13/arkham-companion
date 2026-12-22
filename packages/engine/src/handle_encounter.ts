@@ -1,6 +1,7 @@
 import { asArray } from '@arkham/util';
 import {
   cardStats,
+  goesToVictoryDisplay,
   printedSymbols,
   printsConnectionTo,
   type CardStats,
@@ -641,8 +642,9 @@ function placement(
   if (stats.typeCode === 'enemy')
     return spawnEvents(ctx, state, cardId, { investigatorId: investigator.id });
   const card = requireCard(state.cards, cardId);
-  // A treachery with vengeance goes to the victory display as its revelation completes.
-  if ((stats.vengeance ?? 0) > 0) return [cardMoved(state, card, victoryDisplay)];
+  // A treachery with victory points or vengeance goes to the victory display as its revelation
+  // completes (Rules Reference, "Victory Display", "Vengeance X").
+  if (goesToVictoryDisplay(stats)) return [cardMoved(state, card, victoryDisplay)];
   // Index 0 is the top, and the discard's top is what "topmost" effects look for.
   return [cardMoved(state, card, discardPileOf(ctx, card), 0)];
 }
@@ -665,6 +667,8 @@ function withoutDrawer(
 ): Event[] {
   if (stats.typeCode === 'enemy' && stats.spawnAt !== undefined)
     return spawnEvents(ctx, state, card.id, {});
+  if (stats.typeCode === 'treachery' && goesToVictoryDisplay(stats))
+    return [cardMoved(state, card, victoryDisplay)];
   return [cardMoved(state, card, discardPileOf(ctx, card), 0)];
 }
 
