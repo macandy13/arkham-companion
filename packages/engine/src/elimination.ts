@@ -21,7 +21,7 @@ import {
 import { withModifiedLimits } from './modifiers';
 import { cardsInZone, requireCard } from './lookup';
 import { discardEncounterCard, moveCardEvent } from './placement';
-import type { GameState, Investigator } from './state';
+import { sameSealHolder, type GameState, type Investigator } from './state';
 import { heldTokens, withTokenDelta } from './tokens';
 
 /** Id of the decision that asks the group for a new lead investigator. */
@@ -217,7 +217,7 @@ function ownedWeaknessesInPlay(state: GameState, investigator: Investigator): In
  */
 function sealedTokenEvents(state: GameState, investigator: Investigator): ChaosTokenReleased[] {
   return state.sealedTokens
-    .filter((sealed) => sealed.investigatorId === investigator.id)
+    .filter((sealed) => sameSealHolder(sealed, { investigatorId: investigator.id }))
     .map(({ token }) => ({ type: 'ChaosTokenReleased', token, investigatorId: investigator.id }));
 }
 

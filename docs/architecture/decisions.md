@@ -35,7 +35,7 @@ A symbol token's value comes from the reference card side for the difficulty: it
 
 What a symbol token does beyond its value is data too (`SymbolTokenEffect.effects`, `TokenEffect`): ability effects with a timing, as the token is revealed or only if the test fails, and an optional `AbilityCondition` ("if there is a [[Ghoul]] enemy at your location"). [`tokenEffectCommands`](../../packages/engine/src/token_effects.ts) turns the symbol tokens an answer resolves (`ResolveDecision.resolved`, else `revealed`, so a token treated as another resolves the other's effects) into `ResolveEffect`s in the test's window (the tested card, the tester as "you", their location as "your location"), which `handle` runs around the triggered abilities: the effects as the token is revealed before them, as ST.4 comes first, and the "if you fail" ones after them, with the option's results (ST.7), as they depend on the outcome, and the "if you fail, after this skill test" ones once the test has ended (`afterFailedTest`). An answer without the drawn tokens (the players' own bag) resolves none, and the players do them by hand. A scenario writes them with `ifYouFail` and `asRevealed` on its reference card (`referenceCard`).
 
-Sealed tokens are out of `GameState.chaosBag` (`SealChaosToken`, `ReleaseChaosToken`, rules "Skill tests"), so no draw reveals them.
+Sealed tokens are out of `GameState.chaosBag` (`SealChaosToken`, `ReleaseChaosToken`, rules "Skill tests"), so no draw reveals them. Each sits on a `SealHolder`: an investigator (for their player cards) or a scenario card in play, whose tokens go back into the bag once it has left play (`releasedFromCardsOutOfPlay`, run after every step with the defeat checks).
 
 The answer stays the players' pass or fail.
 

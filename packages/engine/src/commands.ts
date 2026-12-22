@@ -28,6 +28,7 @@ import type {
   Difficulty,
   Investigator,
   NamedAmount,
+  SealHolder,
   SkillName,
   SkillTest,
   SkillTestOutcome,
@@ -729,26 +730,19 @@ export interface DrawWeakness {
 }
 
 /**
- * Seals one copy of `token` from the chaos bag on a card `investigatorId` controls, or on them
- * (`GameState.sealedTokens`). Produces `ChaosTokenSealed`; a token the bag does not hold seals
- * nothing, like `ChangeChaosBag`'s remove. `ReleaseChaosToken` puts it back.
+ * Seals one copy of `token` from the chaos bag on its holder: a card `investigatorId` controls,
+ * or them, or the scenario card `cardId` in play (`GameState.sealedTokens`). Produces
+ * `ChaosTokenSealed`; a token the bag does not hold seals nothing, like `ChangeChaosBag`'s
+ * remove. `ReleaseChaosToken` puts it back.
  */
-export interface SealChaosToken {
-  type: 'SealChaosToken';
-  token: ChaosToken;
-  investigatorId: InvestigatorId;
-}
+export type SealChaosToken = { type: 'SealChaosToken'; token: ChaosToken } & SealHolder;
 
 /**
- * Releases one copy of `token` sealed on `investigatorId` back into the chaos bag. Produces
- * `ChaosTokenReleased`; nothing when no such token is sealed on them. An investigator leaving
- * the scenario releases theirs on their own (`investigatorLeavesEvents`).
+ * Releases one copy of `token` sealed on the holder back into the chaos bag. Produces
+ * `ChaosTokenReleased`; nothing when no such token is sealed there. A holder leaving play
+ * releases its own (`investigatorLeavesEvents`, `releasedFromCardsOutOfPlay`).
  */
-export interface ReleaseChaosToken {
-  type: 'ReleaseChaosToken';
-  token: ChaosToken;
-  investigatorId: InvestigatorId;
-}
+export type ReleaseChaosToken = { type: 'ReleaseChaosToken'; token: ChaosToken } & SealHolder;
 
 /**
  * Where `MoveTokens` takes tokens from or puts them: the token pool, the current agenda, a card,
