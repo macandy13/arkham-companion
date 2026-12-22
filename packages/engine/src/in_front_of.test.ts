@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   blankAct,
+  blankEnemy,
   blankLocation,
   checkInvariants,
   instanceId,
@@ -13,7 +14,7 @@ import {
   setAside,
   type Command,
 } from './index';
-import { rejectionFrom, runFrom, stateAfter } from '../test/utils';
+import { rejectionFrom, rejectionOf, runFrom, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -23,6 +24,7 @@ const mine = instanceId('abandoned_mine');
 const barn = instanceId('overgrown_barn');
 const house = instanceId('hermits_house');
 const act = instanceId('lost_in_the_woods');
+const ghoul = instanceId('ghoul');
 
 /**
  * The Witching Hour's act 1: "Locations in front of you are connected to one another. You cannot
@@ -49,7 +51,7 @@ const woods = ({ withAct }: { withAct: boolean }) => {
 };
 
 /** The mine and the barn in front of Alice, the house in front of Bob. */
-const dealt: Command[] = [
+const aliceGetsMineAndBarnBobGetsHouse: Command[] = [
   { type: 'PutLocationIntoPlay', locationId: mine, mapId: main, inFrontOf: alice },
   { type: 'PutLocationIntoPlay', locationId: barn, mapId: main, inFrontOf: alice },
   { type: 'PutLocationIntoPlay', locationId: house, mapId: main, inFrontOf: bob },
@@ -76,7 +78,7 @@ describe('a location put into play in front of an investigator', () => {
   it('is in front of no one any more once it leaves play', () => {
     const { context, state } = woods({ withAct: false }).start();
 
-    const removed = stateAfter(context, state, ...dealt, {
+    const removed = stateAfter(context, state, ...aliceGetsMineAndBarnBobGetsHouse, {
       type: 'RemoveLocation',
       locationId: barn,
       moveTo: circle,
@@ -100,9 +102,27 @@ describe('a location put into play in front of an investigator', () => {
     ).toEqual({ code: 'unknownInvestigator', investigatorId: carol });
   });
 
+  it('is refused in front of an investigator who resigned', () => {
+    const { context, state } = woods({ withAct: false }).start();
+    const resigned = stateAfter(context, state, {
+      type: 'Resign',
+      investigatorId: bob,
+      immediately: true,
+    });
+
+    expect(
+      rejectionFrom(context, resigned, {
+        type: 'PutLocationIntoPlay',
+        locationId: house,
+        mapId: main,
+        inFrontOf: bob,
+      }),
+    ).toEqual({ code: 'investigatorNotActive', investigatorId: bob });
+  });
+
   it('shows whom it lies in front of on the board', () => {
     const table = PlayTable.start(woods({ withAct: false }));
-    dealt.forEach((command) => table.play(command));
+    aliceGetsMineAndBarnBobGetsHouse.forEach((command) => table.play(command));
 
     expect(table.board.location(house).inFrontOf).toBe(bob);
     expect(table.board.location(circle).inFrontOf).toBeUndefined();
@@ -118,7 +138,7 @@ describe('locations in front of you are connected to one another (Lost in the Wo
     ({ withAct, fromMine }) => {
       const { context, state } = woods({ withAct }).start();
 
-      const lanes = stateAfter(context, state, ...dealt);
+      const lanes = stateAfter(context, state, ...aliceGetsMineAndBarnBobGetsHouse);
 
       expect(neighbours(context, lanes, mine)).toEqual(fromMine);
     },
@@ -126,24 +146,29 @@ describe('locations in front of you are connected to one another (Lost in the Wo
 });
 
 describe('you cannot enter locations in front of other investigators (Lost in the Woods)', () => {
-  it.each([
-    { move: 'the move action', command: { asAction: true } as const },
-    { move: 'a card effect that ignores connections', command: { ignoreConnections: true } },
-  ])('refuses Alice $move into Bob’s house', ({ command }) => {
-    const { context, state } = woods({ withAct: true }).start();
-    const lanes = stateAfter(context, state, ...dealt, {
-      type: 'AddConnection',
-      mapId: main,
-      from: circle,
-      to: house,
+  it('refuses Alice the move action into Bob’s house, connected to her place', () => {
+    const table = PlayTable.start(
+      woods({ withAct: true }).withConnection(circle, house).withTurnOf(alice),
+    );
+    aliceGetsMineAndBarnBobGetsHouse.forEach((command) => table.play(command));
+
+    expect(rejectionOf(() => table.moveTo(alice, house))).toEqual({
+      code: 'restricted',
+      cannot: 'moveInto',
+      locationId: house,
     });
+  });
+
+  it('refuses Alice a card effect that moves her into Bob’s house', () => {
+    const { context, state } = woods({ withAct: true }).start();
+    const lanes = stateAfter(context, state, ...aliceGetsMineAndBarnBobGetsHouse);
 
     expect(
       rejectionFrom(context, lanes, {
         type: 'MoveInvestigator',
         investigatorId: alice,
         to: house,
-        ...command,
+        ignoreConnections: true,
       }),
     ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: house });
   });
@@ -154,7 +179,7 @@ describe('you cannot enter locations in front of other investigators (Lost in th
   ])('lets $who into $lane', ({ mover, to }) => {
     const { context, state } = woods({ withAct: true }).start();
 
-    const moved = stateAfter(context, state, ...dealt, {
+    const moved = stateAfter(context, state, ...aliceGetsMineAndBarnBobGetsHouse, {
       type: 'MoveInvestigator',
       investigatorId: mover,
       to,
@@ -164,10 +189,41 @@ describe('you cannot enter locations in front of other investigators (Lost in th
     expect(moved.investigators.find((inv) => inv.id === mover)?.locationId).toBe(to);
   });
 
+  it('lets Alice back from her barn into the Witches’ Circle, in front of no one', () => {
+    const { context, state } = woods({ withAct: true }).start();
+    const inBarn = stateAfter(context, state, ...aliceGetsMineAndBarnBobGetsHouse, {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: barn,
+      ignoreConnections: true,
+    });
+
+    const back = stateAfter(context, inBarn, {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: circle,
+      ignoreConnections: true,
+    });
+
+    expect(back.investigators.find((inv) => inv.id === alice)?.locationId).toBe(circle);
+  });
+
+  it('lets an enemy a card moves into Bob’s house go there', () => {
+    const table = PlayTable.start(
+      woods({ withAct: true }).withCard(ghoul, blankEnemy('ghoul'), setAside),
+    );
+    aliceGetsMineAndBarnBobGetsHouse.forEach((command) => table.play(command));
+    table.play({ type: 'SpawnEnemy', enemyId: ghoul, at: mine });
+
+    table.moveEnemy(ghoul, house);
+
+    expect(table.state.cards[ghoul]?.zone).toEqual({ kind: 'atLocation', locationId: house });
+  });
+
   it('lets Alice into Bob’s house once no card forbids it', () => {
     const { context, state } = woods({ withAct: false }).start();
 
-    const moved = stateAfter(context, state, ...dealt, {
+    const moved = stateAfter(context, state, ...aliceGetsMineAndBarnBobGetsHouse, {
       type: 'MoveInvestigator',
       investigatorId: alice,
       to: house,
@@ -179,7 +235,7 @@ describe('you cannot enter locations in front of other investigators (Lost in th
 
   it('shows the move into Bob’s house forbidden on Alice’s turn, not into her own woods', () => {
     const table = PlayTable.start(woods({ withAct: true }).withTurnOf(alice));
-    dealt.forEach((command) => table.play(command));
+    aliceGetsMineAndBarnBobGetsHouse.forEach((command) => table.play(command));
 
     expect(table.board.location(house).forbidden).toEqual(['moveInto']);
     expect(table.board.location(barn).forbidden).toBeUndefined();
