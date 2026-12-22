@@ -19,3 +19,4 @@ The blood token comes with Children of Blood, not the Core Set (2026) ([campaign
 [Campaign guide](https://images-cdn.fantasyflightgames.com/filer_public/a8/9c/a89c98b9-9de4-4b6c-8110-80fedbdcdb60/ahc106_campaign_guide-web.pdf), p. 4: in the enemy phase, after hunters move and before enemies attack, each ready, unengaged predator deals 1 damage to a non-Elite enemy at its location with a lower fight value than its own.
 Between several, it picks the one with the lowest remaining health; the guide names no tie-break, so the players choose.
 The app reads the keyword from the card text and shows it on the enemy; the players resolve it by hand until MC3.2 (#598) automates it.
+  Test: [`packages/carddata/src/keywords.test.ts › parseKeywords › reads Predator among the keywords of its line`](../../../packages/carddata/src/keywords.test.ts#L14)
