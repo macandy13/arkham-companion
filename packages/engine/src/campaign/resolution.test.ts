@@ -43,6 +43,7 @@ import {
   type InvestigatorId,
   type ResolutionId,
   type ResolutionStep,
+  type LeftCondition,
   type ScenarioResolutions,
   takeDamage,
   takeHorror,
@@ -484,6 +485,44 @@ describe('proposeResolution', () => {
       { kind: 'command', command: { type: 'AwardXp', code: bobCode, amount: 2 } },
     ]);
   });
+
+  it.each<{ condition: LeftCondition; holds: boolean }>([
+    { condition: { kind: 'left', status: 'resigned' }, holds: true },
+    { condition: { kind: 'left', status: 'defeated' }, holds: true },
+    { condition: { kind: 'left', status: 'defeated', each: true }, holds: false },
+  ])(
+    'reads $condition as $holds once alice is defeated and bob resigned',
+    ({ condition, holds }) => {
+      const { context, state } = table.withTurnOf(bob).start();
+      const aliceDefeated: Command = {
+        type: 'TakeDamageAndHorror',
+        investigatorId: alice,
+        damage: 8,
+        horror: 0,
+      };
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, state, aliceDefeated, resign(bob)),
+        {
+          byId: {},
+          none: [
+            {
+              kind: 'when',
+              condition,
+              then: [{ kind: 'addChaosToken', token: 'skull' }],
+            },
+          ],
+        },
+      );
+
+      expect(
+        proposal.some(
+          (change) => change.kind === 'command' && change.command.type === 'AddChaosToken',
+        ),
+      ).toBe(holds);
+    },
+  );
 
   it('kills only the investigators who did not resign', () => {
     const resolutions: ScenarioResolutions = {

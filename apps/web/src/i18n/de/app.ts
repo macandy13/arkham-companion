@@ -1412,6 +1412,10 @@ export const appTexts = {
       yes: 'Mindestens {{count}} Namen unter „{{heading}}“.',
       no: 'Weniger als {{count}} Namen unter „{{heading}}“.',
     },
+    atLeastCount: {
+      yes: '{{count}} oder mehr Striche unter „{{heading}}“.',
+      no: 'Weniger als {{count}} Striche unter „{{heading}}“.',
+    },
     listsName: {
       yes: '{{name}} steht unter „{{heading}}“.',
       no: '{{name}} steht nicht unter „{{heading}}“.',

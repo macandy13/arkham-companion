@@ -58,6 +58,11 @@ function entryWords(
         count: condition.count,
         heading: t(`${storyKey}.${condition.key}`),
       });
+    case 'atLeastCount':
+      return t(`nextScenario.atLeastCount.${holds ? 'yes' : 'no'}`, {
+        count: condition.count,
+        heading: t(`${storyKey}.${condition.key}`),
+      });
     case 'listsName':
       return t(`nextScenario.listsName.${holds ? 'yes' : 'no'}`, {
         name: condition.name,

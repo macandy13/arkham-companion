@@ -23,6 +23,7 @@ import {
   type LogFacts,
   sameStoryValue,
   type CampaignInvestigator,
+  type StoryValue,
 } from './campaign_log';
 
 describe('campaign log queries', () => {
@@ -158,6 +159,14 @@ describe('storyHolds', () => {
     expect(
       storyHolds({ cultistsWhoGotAway }, { kind: 'listsName', key: 'cultistsWhoGotAway', name }),
     ).toBe(holds);
+  });
+
+  it.each<{ marks: string; story: Record<string, StoryValue>; holds: boolean }>([
+    { marks: '4 marks', story: { yigsFury: { kind: 'count', value: 4 } }, holds: true },
+    { marks: '3 marks', story: { yigsFury: { kind: 'count', value: 3 } }, holds: false },
+    { marks: 'no marks yet', story: {}, holds: false },
+  ])('reads Yig’s Fury with $marks as 4 or more: $holds', ({ story, holds }) => {
+    expect(storyHolds(story, { kind: 'atLeastCount', key: 'yigsFury', count: 4 })).toBe(holds);
   });
 
   it('has no answer for a record of another kind than the condition asks about', () => {

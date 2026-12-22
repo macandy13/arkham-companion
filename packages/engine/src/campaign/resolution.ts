@@ -22,6 +22,7 @@ import {
   type CampaignStep,
   type ProposedChange,
   type StepReader,
+  type LeftCondition,
   type StepTarget,
 } from './campaign_step';
 import { CampaignCommandRejected } from './campaign_rejection';
@@ -264,7 +265,10 @@ export function gameOutcome(game: GameState): ScenarioOutcome {
 /** The ended `game` as resolution steps read it; conditions outside any timing window. */
 function gameReader(ctx: EngineContext, game: GameState): StepReader<'game'> {
   return {
-    holds: (condition) => conditionHolds(ctx, game, condition, undefined),
+    holds: (condition) =>
+      condition.kind === 'left'
+        ? leftAs(game, condition)
+        : conditionHolds(ctx, game, condition, undefined),
     targets: (to) => targetInvestigators(game, to).map((investigator) => investigator.code),
     tableXp: (step) =>
       (step.victoryDisplay ? victoryPoints(ctx, game) : 0) +
@@ -279,6 +283,12 @@ function gameReader(ctx: EngineContext, game: GameState): StepReader<'game'> {
       return member ? suppliesOf(member, supply) : 0;
     },
   };
+}
+
+/** Whether one, or with `each` every one, of the game's investigators left as `condition` says. */
+function leftAs(game: GameState, condition: LeftCondition): boolean {
+  const left = (investigator: Investigator) => investigator.status === condition.status;
+  return condition.each ? game.investigators.every(left) : game.investigators.some(left);
 }
 
 function targetInvestigators(game: GameState, target: StepTarget): Investigator[] {
