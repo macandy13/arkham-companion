@@ -25,7 +25,7 @@ export const childrenOfBloodTexts = {
         duringTheDay: 'During the day',
         afterDark: 'After dark',
         startingFactoryFloor:
-          'Each investigator begins play at a Factory Floor location of their choice: move those who choose Factory Floor (East).',
+          'Each investigator begins play at a Factory Floor location of their choice: move those who choose Factory Floor (East) there, engaged with its Factory Worker instead of the one at Factory Floor (West).',
       },
       resolution: {
         spendToRemoveBlood:

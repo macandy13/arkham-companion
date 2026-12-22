@@ -3,14 +3,13 @@ import {
   scenarioId,
   type AddMapStep,
   type CardCode,
+  type ChaosToken,
   type CountedToken,
   type ScenarioDefinition,
   type SetupStep,
 } from '@arkham/engine';
 import { copiesInSet } from '../card_builders';
-import { CHILDREN_OF_BLOOD_CODES } from '../children_of_blood/cards';
 import { referenceCard } from '../reference_card';
-import { riverOfBlood } from '../river_of_blood/scenario';
 import {
   NEW_HORIZONS_CODES,
   NEW_HORIZONS_SETS,
@@ -84,6 +83,14 @@ function placeWarehouse(warehouse: Warehouse): readonly SetupStep[] {
   ];
 }
 
+/** The standalone bag the guide prints once for Hard and Expert (p. 15). */
+// prettier-ignore
+const hardOrExpertBag: readonly ChaosToken[] = [
+  '0', '-1', '-1', '-2', '-2', '-3', '-4', '-5', '-6',
+  'skull', 'skull', 'tablet', 'elderThing', 'autoFail', 'elderSign',
+  'blood', 'blood', 'blood', 'blood', 'blood',
+];
+
 const hardOrExpert = { kind: 'difficulty', in: ['hard', 'expert'] } as const;
 
 /** The caves of one depth, set aside for the acts to put into play. */
@@ -139,7 +146,7 @@ const setAsideInBoth: SetupStep = {
   codes: [
     ...Array<CardCode>(4).fill(codes.blightedWorker),
     ...Array<CardCode>(4).fill(codes.echoingInDarkness),
-    ...Array<CardCode>(4).fill(CHILDREN_OF_BLOOD_CODES.theBloodBlight),
+    ...copiesInSet(newHorizonsCardDefs, sets.infected),
     ...copiesInSet(newHorizonsCardDefs, sets.flyingTerrors),
     codes.sanguineSong,
     codes.forgedPermit,
@@ -209,14 +216,26 @@ function actNumber(plus: number): CountedToken {
  * Zburamoarte of the difficulty aside, and add a cultist token to the bag for the rest of the
  * campaign (kept in the campaign's bag by every resolution).
  *
- * The chaos bag is the campaign's for a standalone game (River of Blood's), as the guide has no
- * standalone bag. The reference card (13031) is entered by hand from ArkhamDB; its tokens' effects
+ * The chaos bag is the guide's for a standalone game (p. 15); the setup's cultist token comes on
+ * top of it, as in a campaign. The reference card (13031) is entered by hand from ArkhamDB; its tokens' effects
  * on sealed blood tokens are done by hand. Done by hand: an investigator starting at Factory
- * Floor (East) instead.
+ * Floor (East) instead, engaged with the Factory Worker there (#2097).
  */
 export const newHorizons: ScenarioDefinition = {
   id: scenarioId('new-horizons'),
-  chaosBag: riverOfBlood.chaosBag,
+  // prettier-ignore
+  chaosBag: {
+    easy: [
+      '+1', '0', '0', '0', '-1', '-1', '-1', '-2', '-2', '-3',
+      'skull', 'skull', 'tablet', 'elderThing', 'autoFail', 'elderSign', 'blood', 'blood',
+    ],
+    standard: [
+      '+1', '0', '0', '-1', '-1', '-1', '-2', '-2', '-3', '-4',
+      'skull', 'skull', 'tablet', 'elderThing', 'autoFail', 'elderSign', 'blood', 'blood', 'blood',
+    ],
+    hard: hardOrExpertBag,
+    expert: hardOrExpertBag,
+  },
   referenceCode: codes.reference,
   reference: referenceCard('newHorizons', {
     easyStandard: { skull: actNumber(0), cultist: -1, tablet: -3, elderThing: -4 },

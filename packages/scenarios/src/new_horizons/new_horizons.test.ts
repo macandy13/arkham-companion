@@ -6,9 +6,11 @@ import {
   emptyState,
   execute,
   investigatorCode,
+  investigatorId,
   scenario,
   trait,
   zoneKey,
+  type CardCode,
   type Command,
   type Difficulty,
   type GameState,
@@ -26,6 +28,7 @@ import {
 import {
   BLOOD_STORY,
   CHILDREN_OF_BLOOD_CODES,
+  NEW_HORIZONS_CODES,
   NEW_HORIZONS_RESOLUTIONS,
   newHorizons,
   newHorizonsCards,
@@ -34,6 +37,9 @@ import {
   SEARCH_TIMES,
   WAREHOUSE,
 } from '../index';
+import { TO_NEW_HORIZONS_DECISION } from './cards';
+
+const codes = NEW_HORIZONS_CODES;
 
 const ctx: ScenarioContext = {
   cards: cardDbWith(newHorizonsCards, standardInvestigatorCards),
@@ -137,31 +143,40 @@ describe('New Horizons setup', () => {
   );
 
   // Each depth prints its own Cavern Entrance and Side Chambers; Zburamoarte's Lair is one card.
-  const shallowTunnels = ['13049', '13051', '13052', '13053', '13054'];
-  const darkestDepths = ['13050', '13051', '13055', '13056', '13057'];
+  const shallowTunnels = [
+    codes.cavernEntranceShallow,
+    codes.zburamoartesLair,
+    codes.hiddenLaboratoryShallow,
+    codes.lockedChamberShallow,
+    codes.secretChamberShallow,
+  ];
+  const darkestDepths = [
+    codes.cavernEntranceDeepest,
+    codes.zburamoartesLair,
+    codes.hiddenLaboratoryDeepest,
+    codes.lockedChamberDeepest,
+    codes.secretChamberDeepest,
+  ];
 
-  it.each<{ difficulty: Difficulty; zburamoarte: string; version: string; caves: string[] }>([
-    { difficulty: 'easy', zburamoarte: '13058', version: 'Lethargic Beast', caves: shallowTunnels },
+  it.each<{ difficulty: Difficulty; zburamoarte: CardCode; caves: CardCode[] }>([
+    { difficulty: 'easy', zburamoarte: codes.zburamoarteLethargicBeast, caves: shallowTunnels },
     {
       difficulty: 'standard',
-      zburamoarte: '13059',
-      version: 'The Source of the Blight',
+      zburamoarte: codes.zburamoarteSourceOfTheBlight,
       caves: shallowTunnels,
     },
     {
       difficulty: 'hard',
-      zburamoarte: '13060',
-      version: 'Progenitor of Monsters',
+      zburamoarte: codes.zburamoarteProgenitorOfMonsters,
       caves: darkestDepths,
     },
     {
       difficulty: 'expert',
-      zburamoarte: '13060',
-      version: 'Progenitor of Monsters',
+      zburamoarte: codes.zburamoarteProgenitorOfMonsters,
       caves: darkestDepths,
     },
   ])(
-    'sets Zburamoarte ($version) and the caves $caves aside on $difficulty',
+    'sets $zburamoarte, its Zburamoarte, and the caves $caves aside on $difficulty',
     ({ difficulty, zburamoarte, caves }) => {
       const state = started('duringTheDay', difficulty, 1);
       const setAside = (state.order[zoneKey({ kind: 'setAside' })] ?? []).map((id) =>
@@ -176,7 +191,7 @@ describe('New Horizons setup', () => {
           .filter(({ typeCode }) => typeCode === 'location')
           .map(({ code }) => code)
           .sort(),
-      ).toEqual(caves);
+      ).toEqual([...caves].sort());
       expect(namesIn(state, { kind: 'encounterDeck' })).not.toContain('Zburamoarte');
     },
   );
@@ -189,16 +204,26 @@ describe('New Horizons setup', () => {
     expect(setAside.filter((name) => name === 'Blighted Worker')).toHaveLength(4);
     expect(setAside.filter((name) => name === 'Echoing in Darkness')).toHaveLength(4);
     expect(setAside.filter((name) => name === 'The Blood Blight')).toHaveLength(4);
+    expect(setAside.filter((name) => name === 'Bat Horror')).toHaveLength(2);
+    expect(setAside.filter((name) => name === 'Aerial Pursuit')).toHaveLength(2);
     expect(setAside).toEqual(expect.arrayContaining(['Sanguine Song', 'Forged Permit']));
-    for (const name of ['Blighted Worker', 'Echoing in Darkness', 'The Blood Blight'])
+    for (const name of [
+      'Blighted Worker',
+      'Echoing in Darkness',
+      'The Blood Blight',
+      'Bat Horror',
+      'Aerial Pursuit',
+    ])
       expect(deck).not.toContain(name);
   });
 
   it('starts the investigators at Factory Floor (West) and adds a cultist token to the bag', () => {
     const state = started('duringTheDay', 'standard', 2);
-    const startingLocations = state.investigators.map(({ locationId }) => locationId);
+    const startingLocations = state.investigators.map(
+      ({ locationId }) => state.cards[locationId!]!.code,
+    );
 
-    expect(startingLocations).toEqual(['13039#1', '13039#1']);
+    expect(startingLocations).toEqual([codes.factoryFloorWestDay, codes.factoryFloorWestDay]);
     expect(state.chaosBag.filter((token) => token === 'cultist')).toHaveLength(1);
   });
 });
@@ -308,5 +333,85 @@ describe('New Horizons resolutions', () => {
 
     expect(state.meta.ended).toBe(true);
     expect(state.meta.resolution).toBe(NEW_HORIZONS_RESOLUTIONS.defeatedZburamoarte);
+  });
+});
+
+describe('New Horizons chaos bag', () => {
+  // The guide's standalone bag (p. 15), plus the cultist token every setup adds.
+  // prettier-ignore
+  it.each<{ difficulty: Difficulty; bag: readonly string[] }>([
+    { difficulty: 'easy', bag: [
+      '+1', '0', '0', '0', '-1', '-1', '-1', '-2', '-2', '-3',
+      'skull', 'skull', 'tablet', 'elderThing', 'autoFail', 'elderSign', 'blood', 'blood', 'cultist',
+    ] },
+    { difficulty: 'standard', bag: [
+      '+1', '0', '0', '-1', '-1', '-1', '-2', '-2', '-3', '-4',
+      'skull', 'skull', 'tablet', 'elderThing', 'autoFail', 'elderSign', 'blood', 'blood', 'blood',
+      'cultist',
+    ] },
+    { difficulty: 'hard', bag: [
+      '0', '-1', '-1', '-2', '-2', '-3', '-4', '-5', '-6',
+      'skull', 'skull', 'tablet', 'elderThing', 'autoFail', 'elderSign',
+      'blood', 'blood', 'blood', 'blood', 'blood', 'cultist',
+    ] },
+    { difficulty: 'expert', bag: [
+      '0', '-1', '-1', '-2', '-2', '-3', '-4', '-5', '-6',
+      'skull', 'skull', 'tablet', 'elderThing', 'autoFail', 'elderSign',
+      'blood', 'blood', 'blood', 'blood', 'blood', 'cultist',
+    ] },
+  ])('fills the standalone $difficulty bag as the campaign guide lists it', ({ difficulty, bag }) => {
+    expect([...started('afterDark', difficulty, 1).chaosBag].sort()).toEqual([...bag].sort());
+  });
+});
+
+describe('New Horizons acts and locations', () => {
+  const tank = investigatorId('tank');
+  /** The tank alone, searching after dark, where no Factory Worker spawns to attack. */
+  const setUp = () =>
+    runFrom(ctx, started('afterDark', 'standard', 1), [
+      answer('setupByHand:scenario.newHorizons.setup.startingFactoryFloor', 'done'),
+    ]).state;
+  const roundOne: Command[] = [
+    { type: 'NextPhase' },
+    { type: 'StartTurn', investigatorId: tank },
+    { type: 'EndTurn', investigatorId: tank },
+    { type: 'NextPhase' },
+    { type: 'NextPhase' },
+  ];
+
+  it('asks the lead at the end of the round whether to spend the 3 clues for To New Horizons', () => {
+    const state = runFrom(ctx, setUp(), [
+      { type: 'AdjustInvestigator', investigatorId: tank, token: 'clue', delta: 3 },
+      ...roundOne,
+    ]).state;
+
+    expect(state.pending.map((decision) => decision.id)).toEqual([TO_NEW_HORIZONS_DECISION]);
+  });
+
+  it('advances Bring Down the Beast once Zburamoarte is defeated, which ends the game in R3', () => {
+    const advanceAct: Command = { type: 'Advance', deck: 'act' };
+    const atAct3 = runFrom(ctx, setUp(), [advanceAct, advanceAct]).state;
+    const zburamoarte = Object.values(atAct3.cards).find(
+      (card) => card.code === codes.zburamoarteSourceOfTheBlight,
+    )!;
+
+    // Zburamoarte comes from the Lair by hand (act 2's back); here it spawns engaged with the tank.
+    const state = runFrom(ctx, atAct3, [
+      { type: 'SpawnEnemy', enemyId: zburamoarte.id, investigatorId: tank },
+      { type: 'DefeatEnemy', enemyId: zburamoarte.id },
+    ]).state;
+
+    expect(state.meta.resolution).toBe(NEW_HORIZONS_RESOLUTIONS.defeatedZburamoarte);
+  });
+
+  it.each<{ code: CardCode; actions: string[] }>([
+    { code: codes.loadingDockDay, actions: ['resign'] },
+    { code: codes.loadingDockNight, actions: [] },
+  ])('lets the investigators resign at Loading Dock $code: $actions', ({ code, actions }) => {
+    const designators = (cardStats(ctx.cards, code).actions ?? []).map(
+      ({ designator }) => designator,
+    );
+
+    expect(designators).toEqual(actions);
   });
 });

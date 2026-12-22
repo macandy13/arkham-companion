@@ -1,13 +1,19 @@
 import {
   cardCode,
+  advanceAct,
   cardDbFrom,
+  decisionId,
   encounterSetCode,
   endScenario,
   fixed,
   GRID_CELLS_PER_CARD,
+  perInvestigator,
+  resignAction,
   resolutionId,
   trait,
   whenAdvanced,
+  whenEnemyDefeated,
+  type CardAction,
   type CardStats,
   type GridCell,
   type LocationSymbol,
@@ -106,6 +112,9 @@ export const WAREHOUSE_CELLS = {
   storage: cardStep(4, 1),
 } as const;
 
+/** The lead's question at the end of a round whether the group at Storage spends for act 1. */
+export const TO_NEW_HORIZONS_DECISION = decisionId('newHorizons.toNewHorizons');
+
 const sets = NEW_HORIZONS_SETS;
 const codes = NEW_HORIZONS_CODES;
 const build = setBuilders(sets.newHorizons);
@@ -123,11 +132,18 @@ interface WarehouseOptions {
   connectsTo: readonly LocationSymbol[];
 }
 
+/** What one side of a warehouse location prints for itself: its code, shroud and actions. */
+interface WarehouseSide {
+  code: string;
+  shroud: number;
+  actions?: readonly CardAction[];
+}
+
 /** The Day and the Night card of one warehouse location, with their own codes and shroud values. */
 function dayAndNight(
   options: WarehouseOptions,
-  day: { code: string; shroud: number },
-  night: { code: string; shroud: number },
+  day: WarehouseSide,
+  night: WarehouseSide,
 ): readonly CardStats[] {
   return [
     build.location({
@@ -213,14 +229,28 @@ export const newHorizonsCardDefs: readonly CardStats[] = [
     code: codes.toNewHorizons,
     name: 'To New Horizons',
     stage: 1,
-    cluesPerInvestigator: 3,
+    // Only the investigators at Storage may spend, which the lead answers for: the objective
+    // can't name a location that has a Day and a Night card yet (follow-up #2096).
+    advance: {
+      kind: 'spendCluesAtRoundEnd',
+      decision: TO_NEW_HORIZONS_DECISION,
+      clues: perInvestigator(3),
+    },
   }),
   build.act({ code: codes.theSearchForAnswers, name: 'The Search for Answers', stage: 2 }),
   build.act({
     code: codes.bringDownTheBeast,
     name: 'Bring Down the Beast',
     stage: 3,
-    abilities: [whenAdvanced(endScenario(NEW_HORIZONS_RESOLUTIONS.defeatedZburamoarte))],
+    abilities: [
+      // Objective: only one Zburamoarte is in the game, the one the difficulty picked.
+      ...[
+        codes.zburamoarteLethargicBeast,
+        codes.zburamoarteSourceOfTheBlight,
+        codes.zburamoarteProgenitorOfMonsters,
+      ].map((zburamoarte) => whenEnemyDefeated(zburamoarte, advanceAct())),
+      whenAdvanced(endScenario(NEW_HORIZONS_RESOLUTIONS.defeatedZburamoarte)),
+    ],
   }),
   ...dayAndNight(
     { name: 'Factory Floor', symbol: 'star', connectsTo: ['triangle', 't', 'square'] },
@@ -239,7 +269,7 @@ export const newHorizonsCardDefs: readonly CardStats[] = [
   ),
   ...dayAndNight(
     { name: 'Loading Dock', symbol: 't', connectsTo: ['square', 'star', 'triangle', 'moon'] },
-    { code: codes.loadingDockDay, shroud: 3 },
+    { code: codes.loadingDockDay, shroud: 3, actions: [resignAction()] },
     { code: codes.loadingDockNight, shroud: 3 },
   ),
   ...dayAndNight(

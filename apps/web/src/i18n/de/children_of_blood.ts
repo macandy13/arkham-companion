@@ -25,7 +25,7 @@ export const childrenOfBloodTexts = {
         duringTheDay: 'Am Tag',
         afterDark: 'Nach Einbruch der Dunkelheit',
         startingFactoryFloor:
-          'Jeder Ermittler beginnt an einem Fabrikhallen-Ort seiner Wahl: Versetzt alle, die Factory Floor (East) wählen.',
+          'Jeder Ermittler beginnt an einem Fabrikhallen-Ort seiner Wahl: Versetzt alle, die Factory Floor (East) wählen, dorthin; sie sind dann mit dem Factory Worker dort in einen Kampf verwickelt statt mit dem in Factory Floor (West).',
       },
       resolution: {
         spendToRemoveBlood:
