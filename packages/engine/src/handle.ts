@@ -17,7 +17,7 @@ import {
   placeDrawnCard,
   surgeDraw,
 } from './handle_encounter';
-import { completeAdvance } from './handle_scenario';
+import { completeAdvance, releasedFromCardsOutOfPlay } from './handle_scenario';
 import { limitDefeatEvents, newLeadInvestigatorEvents } from './elimination';
 import { healthDefeatEvents } from './enemies';
 import { exhaustAfterAttack, nextStepPlan } from './phases';
@@ -486,7 +486,8 @@ function emitWithEffects(resolution: Resolution, events: readonly Event[]): Step
 /**
  * `events`, then the defeats they cause by changing an investigator's health or sanity
  * (`limitDefeatEvents`) or an enemy's health (`healthDefeatEvents`), as defeat is checked
- * constantly; returns all of them, for their triggers.
+ * constantly, then the tokens sealed on cards that have left play back into the bag
+ * (`releasedFromCardsOutOfPlay`); returns all of them, for their triggers.
  */
 function emitWithDefeatChecks(resolution: Resolution, events: readonly Event[]): Event[] {
   emit(resolution, events);
@@ -494,7 +495,9 @@ function emitWithDefeatChecks(resolution: Resolution, events: readonly Event[]):
   emit(resolution, defeats);
   const enemyDefeats = healthDefeatEvents(resolution.ctx, resolution.state);
   emit(resolution, enemyDefeats);
-  return [...events, ...defeats, ...enemyDefeats];
+  const released = releasedFromCardsOutOfPlay(resolution.state);
+  emit(resolution, released);
+  return [...events, ...defeats, ...enemyDefeats, ...released];
 }
 
 /** Continuation steps of a follow-up belong to it, so a rejection names it. */

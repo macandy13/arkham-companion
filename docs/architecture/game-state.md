@@ -39,7 +39,7 @@ interface GameState {
   chaosBagChanges: ChaosBagChange[];   // in-game bag changes that last for the campaign
   storyRecordedInGame?: string[];      // story keys the players wrote in the log during the game
   counters?: ScenarioCounter[];        // the players' named counters on the scenario card
-  sealedTokens: SealedToken[];         // out of the bag on a card, until released
+  sealedTokens: SealedToken[];         // out of the bag on an investigator or a card in play, until released
   agenda: StageDeckState; act: StageDeckState; // current card of each deck
   scenario: unknown;                     // per-scenario state
   pending: Decision[];                   // open questions for the players

@@ -9,6 +9,7 @@ import {
   type CardName,
 } from '@arkham/engine';
 import {
+  childrenOfBlood,
   nightOfTheZealot,
   returnToTheDevourerBelow,
   returnToTheGathering,
@@ -163,6 +164,11 @@ describe('the campaign runs of a seed', () => {
 
   it('draws the Return to campaign too', () => {
     expect(runs.map(({ campaign }) => campaign)).toContain(returnToTheNightOfTheZealot.id);
+  });
+
+  // Children of Blood has River of Blood only so far, whose resolutions don't end the campaign.
+  it('draws no campaign that its entered scenarios cannot end yet', () => {
+    expect(runs.map(({ campaign }) => campaign)).not.toContain(childrenOfBlood.id);
   });
 
   it('plays only the play styles asked for', () => {

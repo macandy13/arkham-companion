@@ -107,8 +107,8 @@ export const appTexts = {
         scenario: '{{token}} token removed from the chaos bag until the end of the scenario',
         campaign: '{{token}} token removed from the chaos bag for the rest of the campaign',
       },
-      sealed: '{{token}} token sealed by {{investigator}}',
-      released: "{{investigator}}'s sealed {{token}} token released into the chaos bag",
+      sealed: '{{token}} token sealed on {{holder}}',
+      released: "{{holder}}'s sealed {{token}} token released into the chaos bag",
     },
     amount: {
       doom: '$t(terms.doomCount)',
@@ -243,9 +243,9 @@ export const appTexts = {
     contents: 'Tokens in the bag',
     sealOn: 'Seal {{token}} on {{investigator}}',
     sealed: 'Sealed',
-    sealedOn: 'on {{investigator}}',
+    sealedOn: 'on {{holder}}',
     pickedActions: 'Seal or remove the {{token}}',
-    releaseFrom: 'Release {{token}} from {{investigator}}',
+    releaseFrom: 'Release {{token}} from {{holder}}',
     release: 'Release',
     returnToPool: 'Return a {{token}} token to the pool',
     draw: 'Draw',
@@ -434,6 +434,29 @@ export const appTexts = {
   notice: { dismiss: 'OK' },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
   scenarioDecks: { cultist: 'Cultist deck', exploration: 'Exploration deck' },
+  /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
+  supplyShop: {
+    legend: '{{name}}: {{left}} of {{points}} supply points left',
+    cost_one: '{{count}} point',
+    cost_other: '{{count}} points',
+  },
+  /** Supplies an investigator carries on an expedition (`CampaignInvestigator.supplies`), by `SupplyId`. */
+  supplies: {
+    provisions: 'Provisions',
+    medicine: 'Medicine',
+    rope: 'Rope',
+    blanket: 'Blanket',
+    canteen: 'Canteen',
+    torches: 'Torches',
+    compass: 'Compass',
+    map: 'Map',
+    binoculars: 'Binoculars',
+    chalk: 'Chalk',
+    pendant: 'Pendant',
+    gasoline: 'Gasoline',
+    pocketknife: 'Pocketknife',
+    pickaxe: 'Pickaxe',
+  },
   reliance: {
     title: 'What the app tells you',
     levels: {
@@ -535,6 +558,11 @@ export const appTexts = {
       below: 'Free place below {{location}}',
       left: 'Free place left of {{location}}',
       above: 'Free place above {{location}}',
+    },
+    lane: {
+      name: 'In front of {{investigator}}',
+      inFrontOf: 'In front of',
+      cannotEnter: '{{investigator}} can’t enter',
     },
     symbols: {
       circle: 'circle',
@@ -1261,6 +1289,9 @@ export const appTexts = {
     mental: 'Mental',
     traumaCount: '{{count}} trauma',
     earnedCards: 'Earned story assets / weaknesses',
+    supplies: 'Supplies',
+    supply_one: '{{supply}}',
+    supply_other: '{{supply}} ×{{count}}',
     fate: { killed: 'killed', insane: 'insane', devoured: 'devoured' },
     scenarios: 'Scenarios',
     noResolution: 'no resolution',
@@ -1328,6 +1359,10 @@ export const appTexts = {
     insane: '{{name}} is driven insane',
     devoured: '{{name}} is devoured',
     earnCard: '{{name}} earns {{card}}',
+    gainSupplies_one: '{{name}} takes {{supply}}',
+    gainSupplies_other: '{{name}} takes {{count}} {{supply}}',
+    useSupplies_one: '{{name}} uses {{supply}}',
+    useSupplies_other: '{{name}} uses {{count}} {{supply}}',
     addToken: '$t(chaosBag.addToken)',
     removeToken: '$t(chaosBag.remove)',
     campaignEnds: {
