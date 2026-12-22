@@ -107,9 +107,8 @@ export const appTexts = {
         scenario: '{{token}}-Marker bis zum Ende des Szenarios aus dem Chaosbeutel genommen',
         campaign: '{{token}}-Marker für den Rest der Kampagne aus dem Chaosbeutel genommen',
       },
-      sealed: '{{token}}-Marker von {{investigator}} versiegelt',
-      released:
-        'Von {{investigator}} versiegelter {{token}}-Marker zurück in den Chaosbeutel gelegt',
+      sealed: '{{token}}-Marker bei {{holder}} versiegelt',
+      released: 'Bei {{holder}} versiegelter {{token}}-Marker zurück in den Chaosbeutel gelegt',
     },
     amount: {
       doom: '$t(terms.doomCount)',
@@ -246,9 +245,9 @@ export const appTexts = {
     contents: 'Marker im Beutel',
     sealOn: '{{token}} bei {{investigator}} versiegeln',
     sealed: 'Versiegelt',
-    sealedOn: 'bei {{investigator}}',
+    sealedOn: 'bei {{holder}}',
     pickedActions: '{{token}} versiegeln oder entfernen',
-    releaseFrom: '{{token}} von {{investigator}} freigeben',
+    releaseFrom: '{{token}} von {{holder}} freigeben',
     release: 'Freigeben',
     returnToPool: '{{token}}-Marker in den Vorrat zurücklegen',
     draw: 'Ziehen',

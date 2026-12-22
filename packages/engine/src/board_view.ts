@@ -1306,7 +1306,7 @@ export class BoardView {
     return this.state.campaign !== undefined;
   }
 
-  /** The tokens out of the bag because a card sealed them, each with the investigator holding it. */
+  /** The tokens out of the bag because a card sealed them, each with the investigator or card holding it. */
   get sealedTokens(): readonly SealedToken[] {
     return this.state.sealedTokens;
   }

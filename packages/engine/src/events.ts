@@ -31,6 +31,7 @@ import type {
   Phase,
   PhaseStep,
   RandomPick,
+  SealHolder,
   SkillName,
   SkillTest,
   SkillTestOutcome,
@@ -210,22 +211,15 @@ export interface WeaknessDrawn {
   investigatorId: InvestigatorId;
 }
 
-/** One copy of `token` left the chaos bag, sealed on `investigatorId`. Produced by `SealChaosToken`. */
-export interface ChaosTokenSealed {
-  type: 'ChaosTokenSealed';
-  token: ChaosToken;
-  investigatorId: InvestigatorId;
-}
+/** One copy of `token` left the chaos bag, sealed on its holder. Produced by `SealChaosToken`. */
+export type ChaosTokenSealed = { type: 'ChaosTokenSealed'; token: ChaosToken } & SealHolder;
 
 /**
- * One copy of `token` sealed on `investigatorId` went back into the chaos bag. Produced by
- * `ReleaseChaosToken` and by the investigator leaving the scenario.
+ * One copy of `token` sealed on its holder went back into the chaos bag. Produced by
+ * `ReleaseChaosToken`, by the investigator leaving the scenario and by a card leaving play
+ * (`releasedFromCardsOutOfPlay`).
  */
-export interface ChaosTokenReleased {
-  type: 'ChaosTokenReleased';
-  token: ChaosToken;
-  investigatorId: InvestigatorId;
-}
+export type ChaosTokenReleased = { type: 'ChaosTokenReleased'; token: ChaosToken } & SealHolder;
 
 /**
  * Tokens of one kind were added to (`delta` > 0) or removed from a card or an investigator
