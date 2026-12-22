@@ -210,6 +210,11 @@ describe('The Witching Hour resolutions', () => {
   it.each([
     { act: 'act 1 (R3)', onAct: undefined, mementos: undefined },
     {
+      act: 'act 2, Witch Hauntings (R3)',
+      onAct: `${WITCHING_HOUR_CODES.witchHauntings}#1`,
+      mementos: undefined,
+    },
+    {
       act: 'act 3, Paths into Twilight (R3)',
       onAct: `${WITCHING_HOUR_CODES.pathsIntoTwilight}#1`,
       mementos: flute,

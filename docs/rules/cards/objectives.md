@@ -46,7 +46,7 @@ The cards below add when an objective is checked, what counts towards it, and ac
   Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues anywhere at the end of the round › counts the clues of alice in the hall and bob in the cellar together`](../../../packages/engine/src/card_actions.test.ts#L1078)
   Test: [`packages/scenarios/src/spreading_flames/spreading_flames.test.ts › Spreading Flames act 1, Where There's Smoke... › asks as round 1 ends once the investigators hold 2 clues each between them, wherever they are`](../../../packages/scenarios/src/spreading_flames/spreading_flames.test.ts#L261)
   - Lost in the Woods (The Witching Hour act 1) prints it too, so it is asked as the round ends and not spent during a turn.
-    Test: [`packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts › The Witching Hour acts › lets the group spend 2 clues each on Lost in the Woods only as the round ends`](../../../packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts#L126)
+    Test: [`packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts › The Witching Hour acts › lets the group spend 2 clues each on Lost in the Woods only as the round ends`](../../../packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts#L127)
   - Searching for Dr. Armitage (act 3) names a place again: only investigators at Orne Library.
     Test: [`packages/scenarios/src/spreading_flames/spreading_flames.test.ts › Spreading Flames act 3, Searching for Dr. Armitage › asks as round 1 ends with both investigators and their 6 clues at $at: $asked`](../../../packages/scenarios/src/spreading_flames/spreading_flames.test.ts#L447)
 

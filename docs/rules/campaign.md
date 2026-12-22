@@ -56,7 +56,7 @@
   Test: [`packages/scenarios/src/the_circle_undone/campaign.test.ts › The Circle Undone: the tarot reading before The Witching Hour › records $fate the fate and adds 2 $token tokens to the bag`](../../packages/scenarios/src/the_circle_undone/campaign.test.ts#L31)
   Test: [`packages/scenarios/src/the_circle_undone/campaign.test.ts › The Circle Undone: the tarot reading before The Witching Hour › lets the team pick who earns The Tower · XVI and Ace of Rods when accepting, the lead for both`](../../packages/scenarios/src/the_circle_undone/campaign.test.ts#L41)
 - A resolution step that asks which act was in play when the scenario ended reads the act current at the end (The Witching Hour without a resolution: the flute on act 3 or 4, nothing on act 1 or 2).
-  Test: [`packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts › The Witching Hour resolutions › casts the spell without a resolution on $act`](../../packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts#L221)
+  Test: [`packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts › The Witching Hour resolutions › casts the spell without a resolution on $act`](../../packages/scenarios/src/the_witching_hour/the_witching_hour.test.ts#L227)
 - At the end of a scenario, revealed locations in play with Victory X and no clues go to the victory display.
   Test: [`packages/engine/src/board_view.test.ts › victoryPoints › counts the victory display and the cleared locations that print victory`](../../packages/engine/src/board_view.test.ts#L1436)
   - Experience equals the victory points in the display plus or minus the resolution's adjustments, and unspent experience carries over.
