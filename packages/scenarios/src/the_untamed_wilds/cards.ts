@@ -1,12 +1,10 @@
 import {
   cardCode,
   cardDbFrom,
-  decisionId,
   encounterSetCode,
   endScenario,
   exploreAction,
   fixed,
-  perInvestigator,
   resignAction,
   resolutionId,
   trait,
@@ -55,11 +53,6 @@ export const UNTAMED_WILDS_RESOLUTIONS = {
   foughtIchtaca: resolutionId('R2'),
 } as const;
 
-/** Id of act 1's question as the round ends: spend the clues to advance? */
-export const EXPLORING_THE_RAINFOREST_DECISION = decisionId(
-  'theUntamedWilds.exploringTheRainforest',
-);
-
 const sets = UNTAMED_WILDS_SETS;
 const codes = UNTAMED_WILDS_CODES;
 const build = setBuilders(sets.wilds);
@@ -67,13 +60,17 @@ const build = setBuilders(sets.wilds);
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols
  * read from the card pictures. Rules are printed values, keywords, the agendas' Explore action,
- * the Expedition Camp's Resign and the acts' advancing: act 1's clues at the end of the round,
- * acts 3a's at the Ruins of Eztli, each act 3a ending the scenario with its resolution. Act 1's
- * "at any non-Campsite locations" is not held yet: the round-end spend counts and takes the clues
- * of an investigator at the camp too, so the players answer "spend" only once the others hold
- * enough (follow-up MC6.6c, #2085). By hand: act 2's objectives and its reverse side, which advances to one of the two acts 3a with "Advance
- * to…" (The Guarded Ruins waits set aside), the agendas' reverse sides, the camp's map check,
- * the Ruins of Eztli's forced draw, Ichtaca's Parley and Alejandro Vela's abilities.
+ * the Expedition Camp's Resign and acts 3a's advancing: their clues spent at the Ruins of Eztli,
+ * each ending the scenario with its resolution. By hand:
+ * - act 1's objective, as only investigators at non-Campsite locations may spend its clues when
+ *   the round ends, and the engine can't yet leave out the camp's (follow-up MC6.6c, #2085), and
+ *   its reverse side (Ichtaca into play at the lead's location, the encounter discard shuffled
+ *   back);
+ * - act 2's objectives and its reverse side, which adds its chaos token for the campaign and
+ *   advances to one of the two acts 3a with "Advance to…" (The Guarded Ruins waits set aside);
+ * - acts 3a's constant texts (Eztli Guardians and Arrows from the Trees);
+ * - the agendas' reverse sides, the camp's map check, the Ruins of Eztli's forced draw, Ichtaca's
+ *   Parley and Alejandro Vela's abilities.
  */
 const untamedWildsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -90,16 +87,7 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     doom: 9,
     actions: [exploreAction()],
   }),
-  build.act({
-    code: codes.exploringTheRainforest,
-    name: 'Exploring the Rainforest',
-    stage: 1,
-    advance: {
-      kind: 'spendCluesAtRoundEnd',
-      decision: EXPLORING_THE_RAINFOREST_DECISION,
-      clues: perInvestigator(3),
-    },
-  }),
+  build.act({ code: codes.exploringTheRainforest, name: 'Exploring the Rainforest', stage: 1 }),
   build.act({ code: codes.huntressOfTheEztli, name: 'Huntress of the Eztli', stage: 2 }),
   build.act({
     code: codes.searchForTheRuins,

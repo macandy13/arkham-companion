@@ -11,8 +11,12 @@ import {
   investigatorId,
   scenario,
   scenarioDeck,
+  skillTestSuggestion,
+  victoryDisplay,
   zoneKey,
   type CardCode,
+  type ChaosToken,
+  type Difficulty,
   type GameState,
   type InvestigatorSeat,
   type ScenarioContext,
@@ -44,11 +48,11 @@ const tankAndSeeker: InvestigatorSeat[] = [
   { id: seeker, code: investigatorCode(seeker) },
 ];
 
-/** A standalone game of The Untamed Wilds with the tank and the seeker, on standard. */
-function started(): GameState {
+/** A standalone game of The Untamed Wilds with the tank and the seeker, on `difficulty`. */
+function started(difficulty: Difficulty = 'standard'): GameState {
   const setup = scenario.compileSetup(ctx, {
     seed: 1,
-    difficulty: 'standard',
+    difficulty,
     investigators: tankAndSeeker,
   });
   return execute(ctx, emptyState(), setup).state;
@@ -108,22 +112,69 @@ describe('The Untamed Wilds setup', () => {
   });
 
   it('builds the encounter deck from the rest of the gathered sets', () => {
-    const deck = namesIn(started(), { kind: 'encounterDeck' });
+    expect(namesIn(started(), { kind: 'encounterDeck' }).sort()).toEqual([
+      'Ancient Evils',
+      'Ancient Evils',
+      'Ancient Evils',
+      'Arrows from the Trees',
+      'Boa Constrictor',
+      'Creeping Poison',
+      'Creeping Poison',
+      'Eztli Guardian',
+      'Eztli Guardian',
+      'Lost in the Wilds',
+      'Lost in the Wilds',
+      'Low on Supplies',
+      'Overgrowth',
+      'Pit Viper',
+      'Pit Viper',
+      'Pit Viper',
+      'Snake Bite',
+      'Snake Bite',
+      'Voice of the Jungle',
+      'Voice of the Jungle',
+    ]);
+  });
+});
 
-    expect(deck).toHaveLength(20);
-    expect(deck.filter((name) => name === 'Overgrowth')).toHaveLength(1);
-    expect(deck).toContain('Pit Viper');
-    expect(deck).toContain('Ancient Evils');
-    expect(deck).not.toContain('Brood of Yig');
-    expect(deck).not.toContain('Poisoned');
+describe('The Untamed Wilds chaos tokens at the start, the camp the one location and 10 cards to explore', () => {
+  /** The change `token` makes to the tank's intellect test at the camp on `difficulty`. */
+  function tokenChange(difficulty: Difficulty, token: ChaosToken): number {
+    const state = started(difficulty);
+    const test = {
+      investigatorId: tank,
+      skill: 'intellect',
+      difficulty: 2,
+      locationId: instanceId('04050#1'),
+    } as const;
+    const suggestion = skillTestSuggestion(ctx, state, test, { tokens: [token] });
+    return suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change ?? 0;
+  }
+
+  it.each<{ difficulty: Difficulty; token: ChaosToken; change: number; reads: string }>([
+    {
+      difficulty: 'standard',
+      token: 'skull',
+      change: 0,
+      reads: 'no vengeance in the victory display',
+    },
+    { difficulty: 'standard', token: 'cultist', change: -1, reads: 'one location in play' },
+    { difficulty: 'standard', token: 'tablet', change: -5, reads: '10 cards to explore, max 5' },
+    { difficulty: 'standard', token: 'elderThing', change: -2, reads: 'printed' },
+    { difficulty: 'hard', token: 'skull', change: -1, reads: '1 more than no vengeance' },
+    { difficulty: 'hard', token: 'cultist', change: -1, reads: 'one location in play' },
+    { difficulty: 'hard', token: 'tablet', change: -10, reads: '10 cards to explore, min 3' },
+    { difficulty: 'hard', token: 'elderThing', change: -3, reads: 'printed' },
+  ])('reads the $token as $change on $difficulty: $reads', ({ difficulty, token, change }) => {
+    expect(tokenChange(difficulty, token)).toBe(change);
   });
 });
 
 describe('The Untamed Wilds acts 3a', () => {
   it.each([
-    { act: UNTAMED_WILDS_CODES.searchForTheRuins, resolution: 'R1' },
-    { act: UNTAMED_WILDS_CODES.theGuardedRuins, resolution: 'R2' },
-  ])('end the scenario with $resolution as act $act advances', ({ act, resolution }) => {
+    { name: 'Search for the Ruins', act: UNTAMED_WILDS_CODES.searchForTheRuins, resolution: 'R1' },
+    { name: 'The Guarded Ruins', act: UNTAMED_WILDS_CODES.theGuardedRuins, resolution: 'R2' },
+  ])('end the scenario with $resolution as $name advances', ({ act, resolution }) => {
     const ended = stateAfter(
       ctx,
       started(),
@@ -209,6 +260,32 @@ describe('The Untamed Wilds resolutions', () => {
     },
   ])('records $records after $ending', ({ outcome, act, records }) => {
     expect(recordsOf(endedAt(act), outcome)).toEqual(records);
+  });
+
+  it('raises Yig’s Fury by the Pit Viper’s 1 vengeance and gives each the 1 experience of Ichtaca in the victory display', () => {
+    const won = stateAfter(
+      ctx,
+      started(),
+      { type: 'MoveCard', cardId: instanceId('04078#1'), to: victoryDisplay },
+      { type: 'MoveCard', cardId: instanceId('04052#1'), to: victoryDisplay },
+    );
+    const proposal = campaign.proposeResolution(
+      ctx,
+      { ...won, meta: { ...won.meta, ended: true } },
+      untamedWildsResolutions,
+      { kind: 'resolution', id: UNTAMED_WILDS_RESOLUTIONS.ledByIchtaca },
+    );
+
+    expect(proposal).toEqual(
+      expect.arrayContaining([
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: story.yigsFury, value: { kind: 'count', value: 1 } },
+        },
+        { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 1 } },
+        { kind: 'command', command: { type: 'AwardXp', code: seeker, amount: 1 } },
+      ]),
+    );
   });
 
   it.each([
