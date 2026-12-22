@@ -371,6 +371,29 @@ describe('proposeResolution', () => {
     ]);
   });
 
+  it('kills only the investigators who were defeated, not bob who plays on to the end', () => {
+    const resolutions: ScenarioResolutions = {
+      byId: { [r1]: [{ kind: 'markKilled', to: 'defeated' }] },
+      none: [],
+    };
+    const { context, state } = table.start();
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(
+        context,
+        state,
+        { type: 'DefeatInvestigator', investigatorId: alice },
+        endWith(r1),
+      ),
+      resolutions,
+    );
+
+    expect(proposal).toEqual([
+      { kind: 'command', command: { type: 'MarkKilled', code: aliceCode } },
+    ]);
+  });
+
   it.each([
     {
       step: 'the lead earns it',
