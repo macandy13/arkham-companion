@@ -54,6 +54,26 @@ describe('findDueInterlude', () => {
 });
 
 describe('proposeInterlude', () => {
+  it.each<{ blood: number; trauma: boolean }>([
+    { blood: 12, trauma: true },
+    { blood: 11, trauma: false },
+  ])(
+    'gives each investigator 1 mental trauma only with exactly 12 blood tokens in the bag: $blood',
+    ({ blood, trauma }) => {
+      const proposal = campaign.proposeInterlude(
+        { ...afterFirstScenario, chaosBag: ['0', ...Array<'blood'>(blood).fill('blood')] },
+        interludeOf({
+          kind: 'when',
+          condition: { kind: 'chaosBag', token: 'blood', count: 12 },
+          then: [{ kind: 'addTrauma', to: 'each', trauma: 'mental', amount: 1 }],
+        }),
+        [],
+      );
+
+      expect(proposal.kind === 'changes' && proposal.changes.length).toBe(trauma ? 2 : 0);
+    },
+  );
+
   it('turns the steps into campaign commands for each living investigator', () => {
     const proposal = campaign.proposeInterlude(
       { ...afterFirstScenario, investigators: [rolandMember, { ...daisyMember, fate: 'killed' }] },

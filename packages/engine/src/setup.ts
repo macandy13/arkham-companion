@@ -449,7 +449,12 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
   const difficulty = log ? log.difficulty : options.difficulty;
   const steps = withPickedLocations(
     placingSteps(def.setup, {
-      facts: { story: log?.story ?? {}, playerCount, difficulty },
+      facts: {
+        story: log?.story ?? {},
+        playerCount,
+        difficulty,
+        chaosBag: log ? log.chaosBag : def.chaosBag[difficulty],
+      },
       choices: options.choices ?? {},
       pick: seededPicker(options.seed ^ STEP_PICK_STREAM),
     }),
@@ -638,7 +643,12 @@ export function storyReadsOfSetup(
       case 'when': {
         const { condition } = step;
         const holds = logConditionAnswer(
-          { story: log.story, playerCount: log.investigators.length, difficulty: log.difficulty },
+          {
+            story: log.story,
+            playerCount: log.investigators.length,
+            difficulty: log.difficulty,
+            chaosBag: log.chaosBag,
+          },
           condition,
         );
         const steps = holds ? step.then : (step.otherwise ?? []);

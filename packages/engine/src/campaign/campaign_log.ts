@@ -101,21 +101,26 @@ export type StoryCondition =
  * - `story`: the log's story answers `story` with yes (`storyHolds`);
  * - `players`: at least `atLeast` investigators play ("if there are 3 or more investigators");
  * - `difficulty`: the game is played on one of `in` ("if you are playing on Hard or Expert
- *   difficulty").
+ *   difficulty");
+ * - `chaosBag`: the campaign's chaos bag holds exactly `count` `token`s ("if there are exactly
+ *   12 [blood] tokens in the chaos bag", Friends in Low Places).
  */
 export type LogCondition =
   | { readonly kind: 'story'; readonly story: StoryCondition }
   | { readonly kind: 'players'; readonly atLeast: number }
-  | { readonly kind: 'difficulty'; readonly in: readonly Difficulty[] };
+  | { readonly kind: 'difficulty'; readonly in: readonly Difficulty[] }
+  | { readonly kind: 'chaosBag'; readonly token: ChaosToken; readonly count: number };
 
 /**
  * What a `LogCondition` is answered from: the log's story (empty for a standalone game), the
- * number of investigators and the difficulty the game is played on.
+ * number of investigators, the difficulty the game is played on and the chaos bag (the
+ * campaign's; a standalone setup's is the scenario's bag for its difficulty).
  */
 export interface LogFacts {
   readonly story: CampaignLog['story'];
   readonly playerCount: number;
   readonly difficulty: Difficulty;
+  readonly chaosBag: readonly ChaosToken[];
 }
 
 /**
@@ -357,6 +362,8 @@ export function logConditionHolds(facts: LogFacts, condition: LogCondition): boo
       return facts.playerCount >= condition.atLeast;
     case 'difficulty':
       return condition.in.includes(facts.difficulty);
+    case 'chaosBag':
+      return facts.chaosBag.filter((token) => token === condition.token).length === condition.count;
     default:
       return assertNever(condition);
   }
