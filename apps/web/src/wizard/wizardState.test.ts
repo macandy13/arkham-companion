@@ -69,6 +69,7 @@ describe('offeredTargets', () => {
         'smoke-and-mirrors',
         'queen-of-ash',
         'disappearance-at-the-twilight-estate',
+        'the-witching-hour',
       ],
     },
     {
@@ -102,7 +103,7 @@ describe('offeredTargets', () => {
       owned: ['core_2026'],
       scenarios: ['spreading-flames', 'smoke-and-mirrors', 'queen-of-ash'],
     },
-    { owned: ['tcu'], scenarios: ['disappearance-at-the-twilight-estate'] },
+    { owned: ['tcu'], scenarios: ['disappearance-at-the-twilight-estate', 'the-witching-hour'] },
     { owned: ['dwl'], scenarios: [] },
   ])('offers the scenarios of the packs $owned', ({ owned, scenarios }) => {
     expect(ids('quick', owned)).toEqual(scenarios);
