@@ -12,6 +12,7 @@ const packs: PackDef[] = [
   { code: 'dwl', name: 'The Dunwich Legacy', position: 1, cyclePosition: 2, chapter: 1 },
   { code: 'core_2026', name: 'Core Set (2026)', position: 1, cyclePosition: 1, chapter: 2 },
   { code: 'tcu', name: 'The Circle Undone', position: 1, cyclePosition: 5, chapter: 1 },
+  { code: 'cob', name: 'Children of Blood', position: 2, cyclePosition: 1, chapter: 2 },
 ];
 
 describe('CollectionScreen', () => {
@@ -27,6 +28,7 @@ describe('CollectionScreen', () => {
     expect(screen.getAllByRole('group').map((g) => g.textContent)).toEqual([
       'Night of the ZealotCore SetRevised Core Set',
       'Brethren of AshCore Set (2026)',
+      'Children of BloodChildren of Blood',
       'The Circle UndoneThe Circle Undone',
     ]);
   });
