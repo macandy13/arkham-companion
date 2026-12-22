@@ -9,6 +9,7 @@ import {
   type InvestigatorCode,
   type ResolutionId,
   type ScenarioId,
+  type SupplyId,
 } from '../ids';
 import { CommandRejected } from '../rejection';
 import type { ChaosToken, Difficulty } from '../state';
@@ -55,6 +56,17 @@ export interface CampaignInvestigator {
    * may include in their deck.
    */
   readonly earnedCards: readonly CardCode[];
+  /**
+   * The supplies they carry and how many of each (The Forgotten Age: "Provisions" written twice
+   * is 2), bought in a supply shop and crossed off when used (`GainSupplies`, `UseSupplies`).
+   * Absent for none, as in every log stored before supplies existed.
+   */
+  readonly supplies?: Readonly<Partial<Record<SupplyId, number>>>;
+}
+
+/** How many of `supply` `investigator` carries; 0 for one they never had or used up. */
+export function suppliesOf(investigator: CampaignInvestigator, supply: SupplyId): number {
+  return investigator.supplies?.[supply] ?? 0;
 }
 
 /** An entry of a `crossableList` story record, e.g. a cultist who got away. */
@@ -101,21 +113,32 @@ export type StoryCondition =
  * - `story`: the log's story answers `story` with yes (`storyHolds`);
  * - `players`: at least `atLeast` investigators play ("if there are 3 or more investigators");
  * - `difficulty`: the game is played on one of `in` ("if you are playing on Hard or Expert
- *   difficulty").
+ *   difficulty");
+ * - `chaosBag`: the campaign's chaos bag holds exactly `count` `token`s ("if there are exactly
+ *   12 [blood] tokens in the chaos bag", Friends in Low Places).
  */
 export type LogCondition =
   | { readonly kind: 'story'; readonly story: StoryCondition }
   | { readonly kind: 'players'; readonly atLeast: number }
-  | { readonly kind: 'difficulty'; readonly in: readonly Difficulty[] };
+  | { readonly kind: 'difficulty'; readonly in: readonly Difficulty[] }
+  | { readonly kind: 'chaosBag'; readonly token: ChaosToken; readonly count: number }
+  /** A living team member carries `supply` ("if any investigator has a map"). */
+  | { readonly kind: 'supply'; readonly supply: SupplyId };
 
 /**
  * What a `LogCondition` is answered from: the log's story (empty for a standalone game), the
- * number of investigators and the difficulty the game is played on.
+ * number of investigators, the difficulty the game is played on and the chaos bag: the
+ * campaign's, or a standalone setup's scenario bag for its difficulty, either as it was before
+ * the setup's own `addChaosTokens` steps. During play (`AbilityCondition`, which never asks
+ * `chaosBag`) it is the game's bag, without sealed tokens.
  */
 export interface LogFacts {
   readonly story: CampaignLog['story'];
   readonly playerCount: number;
   readonly difficulty: Difficulty;
+  readonly chaosBag: readonly ChaosToken[];
+  /** The campaign's team, whose supplies `supply` reads; none for a standalone game. */
+  readonly investigators: CampaignLog['investigators'];
 }
 
 /**
@@ -357,6 +380,13 @@ export function logConditionHolds(facts: LogFacts, condition: LogCondition): boo
       return facts.playerCount >= condition.atLeast;
     case 'difficulty':
       return condition.in.includes(facts.difficulty);
+    case 'chaosBag':
+      return facts.chaosBag.filter((token) => token === condition.token).length === condition.count;
+    case 'supply':
+      return facts.investigators.some(
+        (investigator) =>
+          investigator.fate === 'alive' && suppliesOf(investigator, condition.supply) > 0,
+      );
     default:
       return assertNever(condition);
   }

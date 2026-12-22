@@ -4,7 +4,7 @@
 Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood](cards/children-of-blood.md).
 
 1. Determine the skill (willpower, intellect, combat or agility). Difficulty is the fight value, shroud, evade value, or the number in parentheses on the card, each with its active modifiers (Obscuring Fog's +2 shroud).
-   Test: [`packages/engine/src/skill_modifiers.test.ts › suggestions on skill test decisions › raises Fight with the enemy's fight value as the difficulty`](../../packages/engine/src/skill_modifiers.test.ts#L595)
+   Test: [`packages/engine/src/skill_modifiers.test.ts › suggestions on skill test decisions › raises Fight with the enemy's fight value as the difficulty`](../../packages/engine/src/skill_modifiers.test.ts#L648)
    Test: [`packages/engine/src/skill_tests.test.ts › Investigate at a location with attachments › names each attachment in the trace of the difficulty`](../../packages/engine/src/skill_tests.test.ts#L385)
    - An investigation tests intellect, unless the location says it "is investigated using" another skill "instead of the skill indicated by the investigation attempt" (the Arkham Woods' Old House, Cliffside and Tangled Thicket), a constant of its revealed side.
      Test: [`packages/engine/src/skill_tests.test.ts › Investigate a location investigated with another skill › tests alice’s $skill at the $side old house`](../../packages/engine/src/skill_tests.test.ts#L346)
@@ -22,17 +22,17 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
      - The odds the skill test dialog shows count the extra token.
        Test: [`packages/engine/src/skill_test_odds.test.ts › skillTestOdds › reveals one more token investigating a lake that adds one: -1 and -1 fail, -1 and 0 pass`](../../packages/engine/src/skill_test_odds.test.ts#L136)
 4. Resolve its symbol:
-   Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: scenario reference card › takes a symbol token modifier from the side for the difficulty, with its effect text`](../../packages/engine/src/skill_modifiers.test.ts#L395)
+   Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: scenario reference card › takes a symbol token modifier from the side for the difficulty, with its effect text`](../../packages/engine/src/skill_modifiers.test.ts#L397)
    - skull, cultist, tablet and elder thing use the scenario reference card,
      - a "-X" token counts what its reference card names (enemies, doom, clues, Fire!, the act's or agenda's number) as the test resolves, "you" being the tester and "your location" where they are;
-       Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › reads "$effect" on the table: $value`](../../packages/engine/src/skill_modifiers.test.ts#L522)
+       Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › reads "$effect" on the table: $value`](../../packages/engine/src/skill_modifiers.test.ts#L529)
        Test: [`packages/scenarios/src/the_gathering/the_gathering.test.ts › The Gathering skull token › is -X on Standard, X being the Ghoul enemies at the location, engaged ones included`](../../packages/scenarios/src/the_gathering/the_gathering.test.ts#L183)
      - a token whose number changes with a condition ("-2, -4 instead at a Ritual Site") takes the number for where the tester is,
-       Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › reads "$effect" on the table: $value`](../../packages/engine/src/skill_modifiers.test.ts#L522)
+       Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › reads "$effect" on the table: $value`](../../packages/engine/src/skill_modifiers.test.ts#L529)
      - a token that says "Reveal another token" makes the tester reveal one more, like a bless, always or while its condition holds as it comes out ("If there are no [[Cultist]] enemies in play"); one with no printed number counts as 0 (our reading: no number means no modifier), so the tokens it brings out decide the test;
        Test: [`packages/engine/src/draw_tokens.test.ts › a draw with a symbol token that says "Reveal another token" › draws $drawn from two cultists and a −1 while $revealing reveal another`](../../packages/engine/src/draw_tokens.test.ts#L83)
        Test: [`packages/engine/src/draw_tokens.test.ts › a draw with a symbol token that says "Reveal another token" › goes on from a drawn cultist that reveals another, and then is finished`](../../packages/engine/src/draw_tokens.test.ts#L91)
-       Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › counts a cultist that says "Reveal another token" and prints no number as 0, with the -1 after it`](../../packages/engine/src/skill_modifiers.test.ts#L539)
+       Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › counts a cultist that says "Reveal another token" and prints no number as 0, with the -1 after it`](../../packages/engine/src/skill_modifiers.test.ts#L592)
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Gathering reference card › makes alice reveal another token after $revealing on $difficulty`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L107)
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Midnight Masks reference card › makes alice reveal another token after $revealing on hard $cultists`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L208)
        Test: [`packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts › The Devourer Below reference card › makes alice reveal another token after $revealing on $difficulty with an Ancient One $ancientOne`](../../packages/scenarios/src/night_of_the_zealot/reference_cards.test.ts#L259)
@@ -55,16 +55,16 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
    - elder sign uses the tester's investigator card,
    - and auto-fail fails the test.
 5. Modified skill = base skill plus icons, the token's modifier and active effects.
-   Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: base values, the players' modifier and tokens › starts from the investigator skill and the printed difficulty`](../../packages/engine/src/skill_modifiers.test.ts#L100)
+   Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: base values, the players' modifier and tokens › starts from the investigator skill and the printed difficulty`](../../packages/engine/src/skill_modifiers.test.ts#L102)
    - "While attempting to evade Hunting Nightgaunt, double the negative modifier of each revealed chaos token": each negative token modifier of a test to evade it counts twice, a symbol token's from the scenario reference card too ([FAQ 01172](https://arkhamdb.com/card/01172)), a positive one once; fighting it changes nothing, and the auto-fail still makes the skill 0. The dialog's result and its odds count it.
-     Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: an enemy that doubles negative tokens while evaded › $name`](../../packages/engine/src/skill_modifiers.test.ts#L733)
-     Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: an enemy that doubles negative tokens while evaded › doubles the -1 of alice’s evade action against the gaunt in its decision’s suggestion`](../../packages/engine/src/skill_modifiers.test.ts#L739)
-     Test: [`packages/engine/src/board_view.test.ts › a skill test outside any decision › doubles the -1 and the odds of alice evading the gaunt, the test being about it`](../../packages/engine/src/board_view.test.ts#L350)
+     Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: an enemy that doubles negative tokens while evaded › $name`](../../packages/engine/src/skill_modifiers.test.ts#L786)
+     Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: an enemy that doubles negative tokens while evaded › doubles the -1 of alice’s evade action against the gaunt in its decision’s suggestion`](../../packages/engine/src/skill_modifiers.test.ts#L792)
+     Test: [`packages/engine/src/board_view.test.ts › a skill test outside any decision › doubles the -1 and the odds of alice evading the gaunt, the test being about it`](../../packages/engine/src/board_view.test.ts#L355)
      - Sure Gamble ends the effect (FAQ 01172); the app doesn't know it, so the players correct the result with their modifier.
 6. Success if the skill is at or above the difficulty.
-   Test: [`packages/engine/src/board_view.test.ts › a skill test outside any decision › takes alice's willpower 3 against 3 with $input to $skill, a $outcome by $margin`](../../packages/engine/src/board_view.test.ts#L338)
+   Test: [`packages/engine/src/board_view.test.ts › a skill test outside any decision › takes alice's willpower 3 against 3 with $input to $skill, a $outcome by $margin`](../../packages/engine/src/board_view.test.ts#L343)
    - Auto-fail sets the skill to 0, and auto-success sets the difficulty to 0.
-     Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: base values, the players' modifier and tokens › makes the skill 0 and the test a fail on auto-fail, as a step of the trace`](../../packages/engine/src/skill_modifiers.test.ts#L177)
+     Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: base values, the players' modifier and tokens › makes the skill 0 and the test a fail on auto-fail, as a step of the trace`](../../packages/engine/src/skill_modifiers.test.ts#L179)
    - Reactions and forced effects on "succeeded/failed" trigger here.
 7. Apply results in an order the tester chooses (clue discovered, damage dealt, card effects), including "if this test succeeds/fails" effects.
    - Known gap: the engine applies them in a fixed order (the option's results as listed) instead of asking the tester (#1850).
@@ -80,7 +80,7 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
 
 Bless (+2), curse (-2), frost (-1) and the blood token (-1) each make the tester reveal another token, whose modifier also applies. A second frost token in the same test ends the reveals at once (no further token, though frost says to reveal another) and the test fails automatically, whatever was revealed before it ([RR "Frost Tokens"](https://arkhamdb.com/rules#Frost_Tokens)); frost tokens go back into the bag after the test, unlike bless and curse, which go to the token pool (card rulings: [Bless and curse tokens](cards/bless-and-curse.md)). When the bag has no token left to reveal, the app reveals none and resolves the test with the tokens already revealed: no rule says so, it is our reading of resolving as much as possible ("Golden Rules").
 Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › revealAnother $name`](../../packages/engine/src/draw_tokens.test.ts#L215)
-Test: [`packages/engine/src/chaos_bag.test.ts › bless and curse tokens › revealed in a skill test › $name`](../../packages/engine/src/chaos_bag.test.ts#L250)
+Test: [`packages/engine/src/chaos_bag.test.ts › bless and curse tokens › revealed in a skill test › $name`](../../packages/engine/src/chaos_bag.test.ts#L320)
 
 Player cards change revealed tokens (the app's `TestDraw`, ME.24):
 
@@ -101,16 +101,20 @@ Player cards change revealed tokens (the app's `TestDraw`, ME.24):
 [Seal](https://arkhamdb.com/rules#Seal):
 
 - A card that seals a token takes it out of the bag and keeps it on the card, so no test or ability can reveal it.
-  Test: [`packages/engine/src/chaos_bag.test.ts › SealChaosToken and ReleaseChaosToken › %s`](../../packages/engine/src/chaos_bag.test.ts#L137)
+  Test: [`packages/engine/src/chaos_bag.test.ts › SealChaosToken and ReleaseChaosToken › %s`](../../packages/engine/src/chaos_bag.test.ts#L140)
 - A token the bag doesn't hold can't be sealed.
 - A sealed token goes back into the bag when an effect releases it or when its card leaves play, such as when the investigator controlling it leaves the scenario.
-  Test: [`packages/engine/src/chaos_bag.test.ts › SealChaosToken and ReleaseChaosToken › releases the tokens sealed on Alice when she leaves the scenario`](../../packages/engine/src/chaos_bag.test.ts#L145)
-- The engine keeps each sealed token with the investigator who controls the sealing card (`GameState.sealedTokens`), since player cards are not modelled.
+  Test: [`packages/engine/src/chaos_bag.test.ts › SealChaosToken and ReleaseChaosToken › releases the tokens sealed on Alice when she leaves the scenario`](../../packages/engine/src/chaos_bag.test.ts#L148)
+- A token sealed on a card in play the engine tracks (a story asset or an enemy, for example) goes back into the bag as soon as that card leaves play, however it leaves: the engine checks after every step, as it checks defeat.
+  Test: [`packages/engine/src/chaos_bag.test.ts › chaos tokens sealed on a card in play › %s`](../../packages/engine/src/chaos_bag.test.ts#L216)
+- A token can only be sealed on a card in play.
+  Test: [`packages/engine/src/chaos_bag.test.ts › chaos tokens sealed on a card in play › rejects sealing a token on the buried enemy, still in the encounter deck`](../../packages/engine/src/chaos_bag.test.ts#L224)
+- The engine keeps each token sealed by a player card with the investigator who controls that card (`GameState.sealedTokens`), since player cards are not modelled; a token sealed by a scenario card stays with that card.
 
 ## Margin of success and failure
 
 A test [succeeds by](https://arkhamdb.com/rules#Skill_Test_Timing) the modified skill minus the difficulty ("succeed by 2 or more") and fails by the difficulty minus the modified skill; after an [auto-fail](https://arkhamdb.com/rules#Automatic_Failure_Success), whose skill is 0, that is the whole difficulty. The Rules Reference doesn't define the margin; this is our reading of ST.6, so a skill equal to the difficulty succeeds by 0.
-Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: base values, the players' modifier and tokens › suggests the margin of $name`](../../packages/engine/src/skill_modifiers.test.ts#L231)
+Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: base values, the players' modifier and tokens › suggests the margin of $name`](../../packages/engine/src/skill_modifiers.test.ts#L233)
 
 "After you succeed … by 2 or more" (Margaret Liu) is a threshold too: it counts only with a margin the players confirm, so a pass at her location asks for its margin.
 Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › offers Margaret Liu's reaction after alice succeeds by $margin at her location: $asked`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L511)

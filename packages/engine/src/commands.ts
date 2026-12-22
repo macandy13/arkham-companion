@@ -28,6 +28,7 @@ import type {
   Difficulty,
   Investigator,
   NamedAmount,
+  SealHolder,
   SkillName,
   SkillTest,
   SkillTestOutcome,
@@ -83,6 +84,7 @@ export type Command = AskedByCard &
     | ShuffleEncounterDiscard
     | ShuffleEncounterDeck
     | ShuffleScenarioDeck
+    | Explore
     | DiscardEncounterCardsUntil
     | EngageReadyEnemies
     | SpawnEnemy
@@ -728,26 +730,19 @@ export interface DrawWeakness {
 }
 
 /**
- * Seals one copy of `token` from the chaos bag on a card `investigatorId` controls, or on them
- * (`GameState.sealedTokens`). Produces `ChaosTokenSealed`; a token the bag does not hold seals
- * nothing, like `ChangeChaosBag`'s remove. `ReleaseChaosToken` puts it back.
+ * Seals one copy of `token` from the chaos bag on its holder: a card `investigatorId` controls,
+ * or them, or the scenario card `cardId` in play (`GameState.sealedTokens`). Produces
+ * `ChaosTokenSealed`; a token the bag does not hold seals nothing, like `ChangeChaosBag`'s
+ * remove. `ReleaseChaosToken` puts it back.
  */
-export interface SealChaosToken {
-  type: 'SealChaosToken';
-  token: ChaosToken;
-  investigatorId: InvestigatorId;
-}
+export type SealChaosToken = { type: 'SealChaosToken'; token: ChaosToken } & SealHolder;
 
 /**
- * Releases one copy of `token` sealed on `investigatorId` back into the chaos bag. Produces
- * `ChaosTokenReleased`; nothing when no such token is sealed on them. An investigator leaving
- * the scenario releases theirs on their own (`investigatorLeavesEvents`).
+ * Releases one copy of `token` sealed on the holder back into the chaos bag. Produces
+ * `ChaosTokenReleased`; nothing when no such token is sealed there. A holder leaving play
+ * releases its own (`investigatorLeavesEvents`, `releasedFromCardsOutOfPlay`).
  */
-export interface ReleaseChaosToken {
-  type: 'ReleaseChaosToken';
-  token: ChaosToken;
-  investigatorId: InvestigatorId;
-}
+export type ReleaseChaosToken = { type: 'ReleaseChaosToken'; token: ChaosToken } & SealHolder;
 
 /**
  * Where `MoveTokens` takes tokens from or puts them: the token pool, the current agenda, a card,
@@ -952,6 +947,30 @@ export interface EngageReadyEnemies {
 export interface ShuffleEncounterDeck {
   type: 'ShuffleEncounterDeck';
 }
+
+/**
+ * `investigatorId` explores (The Forgotten Age, campaign guide "Explore"): draws from the top of the
+ * scenario deck `deck` until a location the explore seeks or a treachery turns up. `seeking` is a
+ * location connecting to the explorer's, by its printed symbols ('connecting', the default, "if it
+ * is a connecting location"), or one `CardFilter` matches. Any other location drawn is placed
+ * next to the deck and shuffled back in once the exploration ends. A found location is set aside
+ * for the players to put into play where they choose (`exploredBy`), and its explorer then moves
+ * to it ("put it into play and move to it", `PutLocationIntoPlay`); a treachery is drawn and
+ * resolves as an encounter card (`DrawCard`), discarded to the encounter discard pile, since the
+ * exploration deck has none. A deck that runs out ends the exploration with nothing found.
+ * Rejected for an empty deck, as exploring would change nothing (`nothingToDraw`). Produces the
+ * found location's `CardMoved` and `LocationExplored`, or the treachery's
+ * draw events, then a `DeckShuffled` when locations were passed over.
+ */
+export interface Explore {
+  type: 'Explore';
+  investigatorId: InvestigatorId;
+  deck: ScenarioDeck;
+  seeking?: ExploreTarget;
+}
+
+/** The location an `Explore` looks for: one connecting to the explorer's, or one a filter matches. */
+export type ExploreTarget = 'connecting' | CardFilter;
 
 /**
  * Shuffles a deck of the scenario's own ("shuffle the exploration deck" after a search). Produces

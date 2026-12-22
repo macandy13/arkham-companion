@@ -48,7 +48,7 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
   - "When your turn begins" forced abilities resolve as the turn starts (2.2).
 - The phase ends once every investigator has taken a turn (2.3): "at the end of the investigation phase" forced abilities resolve.
   Test: [`packages/engine/src/phases.test.ts › NextPhase › does not leave the investigation phase before every active investigator had a turn`](../../packages/engine/src/phases.test.ts#L157)
-  Test: [`packages/engine/src/elimination.test.ts › an investigator who leaves › is not waited for at the end of the investigation phase`](../../packages/engine/src/elimination.test.ts#L149)
+  Test: [`packages/engine/src/elimination.test.ts › an investigator who leaves › is not waited for at the end of the investigation phase`](../../packages/engine/src/elimination.test.ts#L142)
 
 ## Enemy
 

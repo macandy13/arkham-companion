@@ -33,14 +33,15 @@ import {
 } from '../lookup';
 import { cardHasKeyword } from '../card_keywords';
 import type { KeywordName } from '../keywords';
-import type {
-  CardInstance,
-  Decision,
-  GameState,
-  Investigator,
-  SkillTestOutcome,
-  QueuedStep,
-  TestedAction,
+import {
+  sameSealHolder,
+  type CardInstance,
+  type Decision,
+  type GameState,
+  type Investigator,
+  type SkillTestOutcome,
+  type QueuedStep,
+  type TestedAction,
 } from '../state';
 import type { Zone } from '../zone';
 import {
@@ -355,7 +356,13 @@ export function conditionHolds(
     case 'story':
     case 'difficulty':
       return logConditionAnswer(
-        { story: state.campaign?.story ?? {}, playerCount, difficulty: state.meta.difficulty },
+        {
+          story: state.campaign?.story ?? {},
+          playerCount,
+          difficulty: state.meta.difficulty,
+          chaosBag: state.chaosBag,
+          investigators: state.campaign?.investigators ?? [],
+        },
         condition,
       );
     default:
@@ -411,6 +418,13 @@ function tokenX(ctx: EngineContext, state: GameState, x: TokenX, opened: WindowV
     case 'agendaNumber': {
       const current = currentCard(state, x.kind === 'actNumber' ? 'act' : 'agenda');
       return current === undefined ? 0 : (cardStats(ctx.cards, current.code).stage?.number ?? 0);
+    }
+    case 'sealedOnYou': {
+      const you = opened.investigatorId;
+      if (you === undefined) return 0;
+      return state.sealedTokens.filter(
+        (sealed) => sealed.token === x.token && sameSealHolder(sealed, { investigatorId: you }),
+      ).length;
     }
     default:
       return assertNever(x);

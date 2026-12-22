@@ -1,4 +1,4 @@
-import { scenarioId } from '../ids';
+import { scenarioId, supplyId } from '../ids';
 import { describe, expect, it } from 'vitest';
 import {
   daisyMember,
@@ -171,10 +171,13 @@ describe('storyHolds', () => {
 });
 
 describe('logConditionHolds', () => {
+  /** Roland, carrying a map, and Daisy, whose house still stands, on Hard with 0, -1 and 2 blood tokens. */
   const houseStanding: LogFacts = {
     story: { houseStillStanding: { kind: 'flag', value: true } },
     playerCount: 2,
     difficulty: 'hard',
+    chaosBag: ['0', '-1', 'blood', 'blood'],
+    investigators: [{ ...rolandMember, supplies: { [supplyId('map')]: 1 } }, daisyMember],
   };
 
   it.each([
@@ -196,12 +199,32 @@ describe('logConditionHolds', () => {
       { kind: 'difficulty', in: ['easy', 'standard'] },
       false,
     ],
+    ['the bag holds exactly 2 blood tokens', { kind: 'chaosBag', token: 'blood', count: 2 }, true],
+    ['the bag holds exactly 3 blood tokens', { kind: 'chaosBag', token: 'blood', count: 3 }, false],
+    ['the bag holds exactly 1 blood token', { kind: 'chaosBag', token: 'blood', count: 1 }, false],
+    ['the bag holds no cultist token', { kind: 'chaosBag', token: 'cultist', count: 0 }, true],
+    ['an investigator has a map', { kind: 'supply', supply: supplyId('map') }, true],
+    ['an investigator has rope', { kind: 'supply', supply: supplyId('rope') }, false],
   ] satisfies [string, LogCondition, boolean][])(
-    'answers "%s" for 2 investigators on Hard whose house still stands',
+    'answers "%s" for Roland with a map and Daisy on Hard, whose house still stands, with 0, -1 and 2 blood tokens in the bag',
     (_, condition, holds) => {
       expect(logConditionHolds(houseStanding, condition)).toBe(holds);
     },
   );
+
+  it('counts no map a killed investigator carried', () => {
+    const killedWithMap: LogFacts = {
+      story: {},
+      playerCount: 1,
+      difficulty: 'standard',
+      chaosBag: [],
+      investigators: [{ ...rolandMember, fate: 'killed', supplies: { [supplyId('map')]: 1 } }],
+    };
+
+    expect(logConditionHolds(killedWithMap, { kind: 'supply', supply: supplyId('map') })).toBe(
+      false,
+    );
+  });
 
   it('has no answer for a story record of another kind than the condition asks about', () => {
     const asksAList: LogCondition = {

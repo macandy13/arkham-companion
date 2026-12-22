@@ -123,6 +123,12 @@ export interface CardInstance {
    * location leaves play (`moveCard`) and a location put back into play starts in front of no one.
    */
   inFrontOf?: InvestigatorId;
+  /**
+   * The investigator whose Explore found this location (`Explore`, The Forgotten Age): it waits set
+   * aside until the players put it into play, and then that investigator moves to it
+   * (`PutLocationIntoPlay`). Any move of the card clears it.
+   */
+  exploredBy?: InvestigatorId;
 }
 
 /** One use of triggered ability number `ability` of a card (`CardInstance.abilityUses`). */
@@ -328,14 +334,29 @@ export interface ChaosBagChange {
 }
 
 /**
- * A chaos token sealed on a card (Rules Reference, "Seal"): out of the chaos bag, so no test can
- * reveal it, until an effect releases it or the card leaves play. Player cards are not modelled,
- * so the token is kept with the investigator who controls the sealing card; a card that seals on
- * the investigator themselves (Children of Blood's blood tokens) is the same.
+ * What a chaos token is sealed on: an investigator, standing for the player cards they control
+ * (player cards are not modelled) or for themselves (Children of Blood's blood tokens), or a
+ * card in play the engine tracks, such as a story asset or an enemy, which releases it as it leaves
+ * play.
  */
-export interface SealedToken {
-  readonly token: ChaosToken;
-  readonly investigatorId: InvestigatorId;
+export type SealHolder =
+  { readonly investigatorId: InvestigatorId } | { readonly cardId: InstanceId };
+
+/**
+ * A chaos token sealed on a holder (Rules Reference, "Seal"): out of the chaos bag, so no test
+ * can reveal it, until an effect releases it or its holder leaves play.
+ */
+export type SealedToken = { readonly token: ChaosToken } & SealHolder;
+
+/** Whether `a` and `b` name the same investigator or the same card. */
+export function sameSealHolder(a: SealHolder, b: SealHolder): boolean {
+  if ('cardId' in a) return 'cardId' in b && a.cardId === b.cardId;
+  return 'investigatorId' in b && a.investigatorId === b.investigatorId;
+}
+
+/** `sealed`'s holder alone, without its token, as events and commands name it. */
+export function sealHolderOf(sealed: SealHolder): SealHolder {
+  return 'cardId' in sealed ? { cardId: sealed.cardId } : { investigatorId: sealed.investigatorId };
 }
 
 /** Tokens in the chaos bag. */

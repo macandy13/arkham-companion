@@ -75,6 +75,12 @@ export function scenarioDeckName(name: string): ScenarioDeck {
   return name as ScenarioDeck;
 }
 
+/**
+ * The Forgotten Age's exploration deck, the deck an `Explore` draws from: a scenario that builds
+ * one names it so, and the screen offers Explore on its page instead of Draw.
+ */
+export const explorationDeck: ScenarioDeck = scenarioDeckName('exploration');
+
 /** Discriminator of `Zone`. */
 export type ZoneKind = Zone['kind'];
 
