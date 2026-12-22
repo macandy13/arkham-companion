@@ -33,12 +33,12 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **The reference card**
 
 - [ ] The skull counts the vengeance points in the victory display (+1 on Hard and Expert), the cultist the locations in play (max 5 on Easy and Standard), the tablet the cards left in the exploration deck (max 5, or min 3 on Hard and Expert).
-- [ ] The elder thing's automatic failure while poisoned is done by hand (follow-up #2086).
+- [ ] The elder thing's automatic failure while poisoned is done by hand (follow-up #2086); on Hard and Expert an investigator who isn't poisoned and fails also puts a set-aside Poisoned into play in their threat area.
 
 **Agenda 1, Expedition into the Wild; agenda 2, Intruders**
 
 - [ ] Agenda 1's back (shuffle the discard and the Agents of Yig into the encounter deck, the willpower tests and Poisoned) is done by hand: "Move to" from the set-aside cards, then shuffle.
-- [ ] Agenda 2's back defeats every investigator by hand; the game ends without a resolution.
+- [ ] Agenda 2's back is done by hand: each investigator is defeated, and each one not poisoned adds a set-aside Poisoned to their deck; the game ends without a resolution.
 
 **Act 1, Exploring the Rainforest**
 

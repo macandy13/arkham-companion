@@ -303,6 +303,28 @@ describe('The Untamed Wilds resolutions', () => {
     );
   });
 
+  it.each<{ ending: string; outcome: ScenarioOutcome }>([
+    { ending: 'no resolution', outcome: { kind: 'noResolution' } },
+    {
+      ending: 'Resolution 1',
+      outcome: { kind: 'resolution', id: UNTAMED_WILDS_RESOLUTIONS.ledByIchtaca },
+    },
+    {
+      ending: 'Resolution 2',
+      outcome: { kind: 'resolution', id: UNTAMED_WILDS_RESOLUTIONS.foughtIchtaca },
+    },
+  ])(
+    'asks the poisoned to add their Poisoned weakness to their deck after $ending',
+    ({ outcome }) => {
+      const proposal = campaign.proposeResolution(ctx, endedAt(), untamedWildsResolutions, outcome);
+
+      expect(proposal).toContainEqual({
+        kind: 'byHand',
+        textKey: 'scenario.theUntamedWilds.resolution.poisoned',
+      });
+    },
+  );
+
   it.each([
     { ending: 'Resolution 1', id: UNTAMED_WILDS_RESOLUTIONS.ledByIchtaca },
     { ending: 'Resolution 2', id: UNTAMED_WILDS_RESOLUTIONS.foughtIchtaca },

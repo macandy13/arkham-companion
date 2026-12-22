@@ -17,7 +17,7 @@ export const theForgottenAgeTexts = {
     theForgottenAge: {
       interludes: { 'the-forgotten-age-prologue': 'Prologue' },
       expeditionLeader:
-        'If Ursula Downs, Leo Anderson or Monterey Jack plays in this campaign, choose one of them as the expedition leader: they are the lead investigator in the first two scenarios.',
+        'If Ursula Downs, Leo Anderson or Monterey Jack plays in this campaign, choose one of them as the expedition leader: they begin the first two scenarios as the lead investigator.',
       yigsFury: "Yig's Fury",
       waitedForAdditionalSupplies: { yes: 'You had to wait for more supplies.' },
       ichtacaObservedYourProgress: { yes: 'Ichtaca watched your progress closely.' },
