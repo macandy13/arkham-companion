@@ -96,6 +96,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'ConnectionChanged':
     case 'MapAdded':
     case 'LayoutCellSet':
+    case 'LocationPutInFrontOf':
     case 'AgendaAdvanced':
     case 'AgendaAdvanceHeld':
     case 'ActAdvanced':

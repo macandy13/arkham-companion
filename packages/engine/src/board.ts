@@ -9,7 +9,16 @@ import {
 } from './cards';
 import type { CardFlipped, TokensChanged } from './events';
 import type { InstanceId, MapId } from './ids';
-import { cardsNamed, cardsOfType, matchesCard, requireCard, type CardFilter } from './lookup';
+import { cardsInPlay } from './doom';
+import type { InvestigatorId } from './ids';
+import {
+  cardsNamed,
+  cardsOfType,
+  isBlank,
+  matchesCard,
+  requireCard,
+  type CardFilter,
+} from './lookup';
 import type { Edge, GameMap, GridCell } from './map';
 import { CommandRejected } from './rejection';
 import type { CardInstance, GameState } from './state';
@@ -71,9 +80,31 @@ export function openConnections(ctx: EngineContext, state: GameState): Edge[] {
   const printed = uncutPrintedConnections(ctx, state);
   const declared = allConnections(state)
     .map(({ edge }) => edge)
-    .filter((edge) => isConnectionOpen(state, edge))
-    .filter((edge) => !allowsEveryMove(printed, edge));
-  return joinOpposites([...printed, ...declared]);
+    .filter((edge) => isConnectionOpen(state, edge));
+  const made = [...declared, ...inFrontConnections(ctx, state)].filter(
+    (edge) => !allowsEveryMove(printed, edge),
+  );
+  return joinOpposites([...printed, ...made]);
+}
+
+/**
+ * The connections a card such as The Witching Hour's acts makes between the locations in front of
+ * each investigator (`CardStats.connectsInFront`): one two-way edge for each pair in front of the
+ * same investigator, none while no such card is in play. Derived like the printed ones, so a
+ * location entering a lane or the act advancing needs nothing kept in sync.
+ */
+function inFrontConnections(ctx: EngineContext, state: GameState): Edge[] {
+  const connecting = cardsInPlay(state).some(
+    (card) => cardStats(ctx.cards, card.code).connectsInFront === true && !isBlank(state, card),
+  );
+  if (!connecting) return [];
+  const lanes = new Map<InvestigatorId, InstanceId[]>();
+  for (const location of locationsInPlay(ctx, state))
+    if (location.inFrontOf !== undefined)
+      lanes.set(location.inFrontOf, [...(lanes.get(location.inFrontOf) ?? []), location.id]);
+  return [...lanes.values()].flatMap((lane) =>
+    lane.flatMap((from, i) => lane.slice(i + 1).map((to) => ({ from, to, oneWay: false }))),
+  );
 }
 
 /**

@@ -341,8 +341,15 @@ interface LocationViewBase {
   /** How many facedown cards lie beneath it (Smoke and Mirrors' suspects); absent when none. */
   facedownBeneath?: number;
   /**
+   * The investigator it lies in front of (`CardInstance.inFrontOf`), whose lane the screen draws
+   * it in; absent for a location on the map of the table.
+   */
+  inFrontOf?: InvestigatorId;
+  /**
    * What the cards in play forbid at it (`isRestricted`): moving into it (the Parlor's barrier),
-   * investigating it (Locked Door). The screen offers neither; absent when nothing is forbidden.
+   * investigating it (Locked Door), for the investigator whose turn it is where that matters (a
+   * location in front of another investigator). The screen offers neither; absent when nothing
+   * is forbidden.
    */
   forbidden?: LocationRestriction[];
 }
@@ -1846,9 +1853,12 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
       cardNamesIn(ctx, state, { kind: 'attachedTo', hostId: location.id }),
     ),
     ...(facedown > 0 ? { facedownBeneath: facedown } : {}),
+    ...(location.inFrontOf === undefined ? {} : { inFrontOf: location.inFrontOf }),
     ...listIfAny(
       'forbidden',
-      LOCATION_RESTRICTIONS.filter((cannot) => isRestricted(ctx, state, location, cannot)),
+      LOCATION_RESTRICTIONS.filter((cannot) =>
+        isRestricted(ctx, state, location, cannot, state.meta.turn?.investigatorId),
+      ),
     ),
   };
 }

@@ -241,6 +241,13 @@ export interface CardStats {
    * `isRestricted` reads them. None when absent.
    */
   restrictions?: readonly CardRestriction[];
+  /**
+   * "Locations in front of you are connected to one another" (The Witching Hour's acts): while
+   * the card is in play and not blank, the locations in front of each investigator
+   * (`CardInstance.inFrontOf`) are connected to one another both ways, whatever their symbols say
+   * (`openConnections`). Their printed connections still hold besides.
+   */
+  connectsInFront?: true;
   /** The card's forced abilities as data (architecture "Triggers and card effects"); none when absent. */
   abilities?: readonly Ability[];
   /** The card's action abilities ("[action]: …"), taken with `UseCardAction`; none when absent. */

@@ -61,6 +61,7 @@ export type Event =
   | ConnectionChanged
   | MapAdded
   | LayoutCellSet
+  | LocationPutInFrontOf
   | InvestigatorMoved
   | InvestigatorDefeated
   | InvestigatorResigned
@@ -281,6 +282,16 @@ export interface LayoutCellSet {
   mapId: MapId;
   cardId: InstanceId;
   at: GridCell;
+}
+
+/**
+ * The location `cardId` lies in front of `investigatorId` (`CardInstance.inFrontOf`). Produced by
+ * `PutLocationIntoPlay` with `inFrontOf`, after the location's `CardMoved`.
+ */
+export interface LocationPutInFrontOf {
+  type: 'LocationPutInFrontOf';
+  cardId: InstanceId;
+  investigatorId: InvestigatorId;
 }
 
 /**
