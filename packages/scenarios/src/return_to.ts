@@ -22,6 +22,16 @@ export function returnToSetup(
         ];
       case 'oneAtRandom':
         return [{ ...step, options: step.options.map((option) => returnToSetup(option, change)) }];
+      case 'choose':
+        return [
+          {
+            ...step,
+            options: step.options.map((option) => ({
+              ...option,
+              steps: returnToSetup(option.steps, change),
+            })),
+          },
+        ];
       default:
         return change(step);
     }
