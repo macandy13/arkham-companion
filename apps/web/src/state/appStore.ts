@@ -66,6 +66,8 @@ interface ScenarioStart {
   seed: number;
   /** In seat order; the first one is the lead investigator. */
   investigators: readonly InvestigatorSeat[];
+  /** The players' answer to each setup question the scenario asks (`SetupOptions.choices`). */
+  choices?: Readonly<Record<string, string>>;
   /**
    * How much the players rely on the helpers: the game's own, or the campaign's for all its games.
    * `DEFAULT_RELIANCE` if left out.
@@ -110,6 +112,8 @@ export interface NextScenarioStart {
    * holds their cards too.
    */
   replacements: readonly ReplaceInvestigator[];
+  /** The players' answer to each setup question the scenario asks (`SetupOptions.choices`). */
+  choices?: Readonly<Record<string, string>>;
 }
 
 /** The campaign on the campaign screen, as `AppState.openCampaign` loaded it. */
@@ -444,14 +448,19 @@ async function loadCatalogCards(catalogCards: CatalogCards): Promise<readonly Ca
  * `CampaignCommandRejected` for an invalid team and `CommandRejected` for invalid scenario data.
  */
 function startCampaignLog(start: CampaignStart, campaignId: CampaignId): CampaignExecuteResult {
-  const { definition, ctx, difficulty, seed, investigators, standIns } = start;
+  const { definition, ctx, difficulty, seed, investigators, standIns, choices } = start;
   const command = campaign.compileStart(definition, {
     campaignId,
     difficulty,
     investigators: investigators.map((seat) => seat.code),
   });
   const result = campaign.executeCommand({ cards: ctx.cards }, campaign.createEmptyLog(), command);
-  PlayTable.setUp(ctx, { campaign: result.log, seed, investigators: standIns ?? investigators });
+  PlayTable.setUp(ctx, {
+    campaign: result.log,
+    seed,
+    investigators: standIns ?? investigators,
+    ...(choices && { choices }),
+  });
   return result;
 }
 
@@ -662,8 +671,8 @@ export function createAppStore(
         await get().openGame(gameId);
         return gameId;
       },
-      async startScenario({ title, ctx, difficulty, seed, investigators, reliance }) {
-        const options = { difficulty, seed, investigators };
+      async startScenario({ title, ctx, difficulty, seed, investigators, choices, reliance }) {
+        const options = { difficulty, seed, investigators, ...(choices && { choices }) };
         const gameId = await startGame(gameStore, title, ctx, options, { reliance });
         await get().refresh();
         await get().openGame(gameId);
@@ -679,14 +688,19 @@ export function createAppStore(
         });
         const { log, events } = startCampaignLog(start, campaignId);
         await gameStore.appendCampaignEvents(campaignId, events);
-        const { title, ctx, seed, investigators, standIns } = start;
-        const options = { campaign: log, seed, investigators: standIns ?? investigators };
+        const { title, ctx, seed, investigators, standIns, choices } = start;
+        const options = {
+          campaign: log,
+          seed,
+          investigators: standIns ?? investigators,
+          ...(choices && { choices }),
+        };
         const gameId = await startGame(gameStore, title, ctx, options, { campaignId });
         await get().refresh();
         await get().openGame(gameId);
         return gameId;
       },
-      async startNextScenario({ campaignId, title, ctx, seed, replacements }) {
+      async startNextScenario({ campaignId, title, ctx, seed, replacements, choices }) {
         const loaded = await gameStore.loadCampaign(campaignId);
         if (!loaded) throw new Error(`Unknown campaign ${campaignId}`);
         // A replacement stored by an earlier try whose setup then failed is in the log already.
@@ -696,7 +710,12 @@ export function createAppStore(
         const { log, events } = campaign.executeCommands({ cards: ctx.cards }, loaded.log, pending);
         if (events.length > 0)
           await gameStore.appendCampaignEvents(campaignId, events, loaded.summary.lastSeq);
-        const options = { campaign: log, seed, investigators: seatsFor(log.investigators) };
+        const options = {
+          campaign: log,
+          seed,
+          investigators: seatsFor(log.investigators),
+          ...(choices && { choices }),
+        };
         const gameId = await startGame(gameStore, title, ctx, options, { campaignId });
         await get().refresh();
         await get().openGame(gameId);
