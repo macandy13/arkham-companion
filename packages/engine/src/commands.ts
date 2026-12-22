@@ -35,7 +35,7 @@ import type {
   WoundKind,
   TestedAction,
 } from './state';
-import type { Zone, ZoneOf } from './zone';
+import type { ScenarioDeck, Zone, ZoneOf } from './zone';
 
 /**
  * Commands are intents from the UI; `handle` validates them and produces events. Any of them may
@@ -82,6 +82,7 @@ export type Command = AskedByCard &
     | EndScenario
     | ShuffleEncounterDiscard
     | ShuffleEncounterDeck
+    | ShuffleScenarioDeck
     | DiscardEncounterCardsUntil
     | EngageReadyEnemies
     | SpawnEnemy
@@ -948,6 +949,15 @@ export interface EngageReadyEnemies {
  */
 export interface ShuffleEncounterDeck {
   type: 'ShuffleEncounterDeck';
+}
+
+/**
+ * Shuffles a deck of the scenario's own ("shuffle the exploration deck" after a search). Produces
+ * `DeckShuffled`; nothing for an empty deck.
+ */
+export interface ShuffleScenarioDeck {
+  type: 'ShuffleScenarioDeck';
+  deck: ScenarioDeck;
 }
 
 /**

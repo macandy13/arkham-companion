@@ -387,6 +387,7 @@ export const appTexts = {
       attachedTo: 'an {{card}} angehängt',
       beneath: 'unter {{card}}',
       nextToDeck: { act: 'neben dem Aktdeck', agenda: 'neben dem Agendadeck' },
+      scenarioDeck: 'im {{deck}}',
     },
     discard: 'Ablagestapel',
     setAside: 'Beiseitegelegt',
@@ -428,6 +429,8 @@ export const appTexts = {
   },
   toast: { label: 'Nicht möglich', dismiss: 'OK', fallback: 'Das ist gerade nicht möglich.' },
   notice: { dismiss: 'OK' },
+  /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
+  scenarioDecks: { cultist: 'Kultistendeck' },
   reliance: {
     title: 'Was die App meldet',
     levels: {

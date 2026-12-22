@@ -383,6 +383,7 @@ export const appTexts = {
       attachedTo: 'attached to {{card}}',
       beneath: 'beneath {{card}}',
       nextToDeck: { act: 'next to the act deck', agenda: 'next to the agenda deck' },
+      scenarioDeck: 'in the {{deck}}',
     },
     discard: 'Discard pile',
     setAside: 'Set aside',
@@ -424,6 +425,8 @@ export const appTexts = {
   },
   toast: { label: 'Not possible', dismiss: 'OK', fallback: 'That is not possible right now.' },
   notice: { dismiss: 'OK' },
+  /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
+  scenarioDecks: { cultist: 'Cultist deck' },
   reliance: {
     title: 'What the app tells you',
     levels: {

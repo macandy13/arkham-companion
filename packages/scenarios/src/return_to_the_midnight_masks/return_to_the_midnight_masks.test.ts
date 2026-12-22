@@ -8,6 +8,8 @@ import {
   PlayTable,
   victoryDisplay,
   type ScenarioContext,
+  scenarioDeck,
+  scenarioDeckName,
 } from '@arkham/engine';
 import { codesIn, investigatorSeats, standardInvestigatorCards } from '@arkham/engine/test/utils';
 import { ZEALOT_STORY } from '../night_of_the_zealot/story';
@@ -23,7 +25,7 @@ const ctx: ScenarioContext = {
   cards: cardDbWith(returnToTheMidnightMasksCards, standardInvestigatorCards),
   scenario: returnToTheMidnightMasks,
 };
-const cultistDeck = { kind: 'scenarioDeck', deck: 'cultist' } as const;
+const cultistDeck = scenarioDeck(scenarioDeckName('cultist'));
 const returnTo = RETURN_TO_THE_MIDNIGHT_MASKS_CODES;
 const coreSet = MIDNIGHT_MASKS_CODES;
 

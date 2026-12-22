@@ -82,6 +82,7 @@ export {
   type DueAttackView,
   type EncounterCardView,
   type EncounterPilesView,
+  type ScenarioDeckView,
   type EnemyAction,
   type EnemyCardEffectsView,
   type EnemyStatsView,
