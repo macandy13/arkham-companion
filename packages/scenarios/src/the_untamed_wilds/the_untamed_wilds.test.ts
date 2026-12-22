@@ -41,6 +41,7 @@ const ctx: ScenarioContext = {
 const story = FORGOTTEN_AGE_STORY;
 const tank = investigatorId('tank');
 const seeker = investigatorId('seeker');
+const expeditionCamp = instanceId(`${UNTAMED_WILDS_CODES.expeditionCamp}#1`);
 
 /** Two of the standard test investigators, the tank leading. */
 const tankAndSeeker: InvestigatorSeat[] = [
@@ -68,11 +69,13 @@ function namesIn(state: GameState, zone: Zone): string[] {
 describe('The Untamed Wilds setup', () => {
   it('puts the Expedition Camp into play, revealed, with both investigators there', () => {
     const state = started();
-    const camp = instanceId('04050#1');
 
     expect(namesIn(state, { kind: 'location', mapId: RAINFOREST })).toEqual(['Expedition Camp']);
-    expect(state.cards[camp]?.faceUp).toBe(true);
-    expect(state.investigators.map(({ locationId }) => locationId)).toEqual([camp, camp]);
+    expect(state.cards[expeditionCamp]?.faceUp).toBe(true);
+    expect(state.investigators.map(({ locationId }) => locationId)).toEqual([
+      expeditionCamp,
+      expeditionCamp,
+    ]);
   });
 
   it('shuffles the five Jungle paths and one copy of five treacheries into the exploration deck', () => {
@@ -145,7 +148,7 @@ describe('The Untamed Wilds chaos tokens at the start, the camp the one location
       investigatorId: tank,
       skill: 'intellect',
       difficulty: 2,
-      locationId: instanceId('04050#1'),
+      locationId: expeditionCamp,
     } as const;
     const suggestion = skillTestSuggestion(ctx, state, test, { tokens: [token] });
     return suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change ?? 0;
@@ -273,11 +276,13 @@ describe('The Untamed Wilds resolutions', () => {
   });
 
   it('raises Yig’s Fury by the Pit Viper’s 1 vengeance and gives each the 1 experience of Ichtaca in the victory display', () => {
+    const pitViper = instanceId('04078#1');
+    const ichtaca = instanceId(`${UNTAMED_WILDS_CODES.ichtaca}#1`);
     const won = stateAfter(
       ctx,
       started(),
-      { type: 'MoveCard', cardId: instanceId('04078#1'), to: victoryDisplay },
-      { type: 'MoveCard', cardId: instanceId('04052#1'), to: victoryDisplay },
+      { type: 'MoveCard', cardId: pitViper, to: victoryDisplay },
+      { type: 'MoveCard', cardId: ichtaca, to: victoryDisplay },
     );
     const proposal = campaign.proposeResolution(
       ctx,
