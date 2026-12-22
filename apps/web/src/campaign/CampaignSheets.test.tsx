@@ -13,6 +13,7 @@ describe('CampaignSheets', () => {
   afterEach(cleanup);
 
   it('draws a tally sheet as marks named by its count: Yig’s Fury 3', () => {
+    // Only the log layout and the text prefix matter here; the rest is any real campaign's.
     const [anyCampaign] = campaignCatalog;
     if (!anyCampaign) throw new Error('No campaign to lay the sheet out in');
     const log: CampaignLog = {
@@ -34,6 +35,7 @@ describe('CampaignSheets', () => {
       />,
     );
 
+    // `tallyTest` has no texts, so the label falls back to the i18n key itself.
     expect(screen.getByRole('img', { name: 'tallyTest.yigsFury: 3' })).toBeTruthy();
   });
 });

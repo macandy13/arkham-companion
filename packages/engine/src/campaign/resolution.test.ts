@@ -378,6 +378,28 @@ describe('proposeResolution', () => {
       ]);
     });
 
+    it('raises Yig’s Fury to 5 for the cleared ruins, vengeance 2 and no victory', () => {
+      const { context, state } = table
+        .withLocation(instanceId('ruins'), blankLocation('ruins', { vengeance: 2 }), {
+          revealed: true,
+        })
+        .withCampaign(log)
+        .start();
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, state, endWith(r1)),
+        resolutions,
+      );
+
+      expect(proposal).toEqual([
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: yigsFury, value: { kind: 'count', value: 5 } },
+        },
+      ]);
+    });
+
     it.each([
       {
         what: 'a ghoul without vengeance in the victory display',

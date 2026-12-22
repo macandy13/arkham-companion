@@ -486,3 +486,12 @@ export function printedSymbols(stats: CardStats, side: LocationSide): PrintedSym
 export function printsConnectionTo(from: PrintedSymbols, to: PrintedSymbols): boolean {
   return to.symbol !== undefined && from.connectsTo.includes(to.symbol);
 }
+
+/**
+ * Whether the card goes to the victory display instead of a discard pile as it is defeated, as its
+ * revelation completes or, for a location, as the scenario ends cleared: it has victory points
+ * or vengeance points (Rules Reference, "Victory Display" and "Vengeance X").
+ */
+export function goesToVictoryDisplay(stats: CardStats): boolean {
+  return (stats.victory ?? 0) > 0 || (stats.vengeance ?? 0) > 0;
+}

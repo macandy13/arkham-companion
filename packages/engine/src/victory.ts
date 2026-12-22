@@ -1,7 +1,7 @@
 import { sum } from '@arkham/util';
 
 import { locationsInPlay } from './board';
-import type { EngineContext } from './cards';
+import { cardStats, goesToVictoryDisplay, type EngineContext } from './cards';
 import { cardsInZone, requireCard } from './lookup';
 import type { CardInstance, GameState } from './state';
 import { victoryDisplay } from './zone';
@@ -31,13 +31,16 @@ export function vengeancePoints(ctx: EngineContext, state: GameState): number {
 
 /**
  * The cards in the victory display as the scenario ends: those already there, and each revealed
- * location in play with victory points and no clues on it, which goes there as it ends.
+ * location in play with victory or vengeance points and no clues on it, which goes there as it
+ * ends.
  */
 function endingVictoryDisplay(ctx: EngineContext, state: GameState): CardInstance[] {
   const inDisplay = cardsInZone(state, victoryDisplay).map((id) => requireCard(state.cards, id));
   const clearedLocations = locationsInPlay(ctx, state).filter(
     (card) =>
-      card.faceUp && (card.tokens.clue ?? 0) === 0 && (ctx.cards.get(card.code)?.victory ?? 0) > 0,
+      card.faceUp &&
+      (card.tokens.clue ?? 0) === 0 &&
+      goesToVictoryDisplay(cardStats(ctx.cards, card.code)),
   );
   return [...inDisplay, ...clearedLocations];
 }
