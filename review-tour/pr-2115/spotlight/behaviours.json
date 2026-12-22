@@ -1,0 +1,28 @@
+{
+  "head": "6e2ee4ee77db6f3f4c524f3c371e854e692ee789",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_map.spec.ts › put the set aside Parlor into play in front of Daisy Walker",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_map.spec.ts_put-the-set-aside-Parlor-into-play-in-front-of-Daisy-Walker.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_put-the-set-aside-Parlor-into-play-in-front-of-Daisy-Walker.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › the rooms in front of Roland Banks and Daisy Walker each in their own lane",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-rooms-in-front-of-Roland-Banks-and-Daisy-Walker-each-in-their-own-lane.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-rooms-in-front-of-Roland-Banks-and-Daisy-Walker-each-in-their-own-lane.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_the-rooms-in-front-of-Roland-Banks-and-Daisy-Walker-each-in-their-own-lane.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_the-rooms-in-front-of-Roland-Banks-and-Daisy-Walker-each-in-their-own-lane.png"
+      }
+    }
+  ]
+}
