@@ -123,4 +123,41 @@ describe('DrawnCardLines', () => {
 
     expect(screen.queryByRole('button', { name: 'Spawn' }) !== null).toBe(spawn);
   });
+
+  it('closes the River Canyon’s line as Put into play hands it to the map, which the line would cover', () => {
+    const riverCanyon = instanceId('river_canyon');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('Study'))
+        .withInvestigator(alder, { locationId: study, name: 'Alder' })
+        .withCard(riverCanyon, blankLocation('River Canyon'), setAside),
+    );
+    const { board } = table;
+    const handed: string[] = [];
+    render(
+      <PlayingOn table={table}>
+        <DrawnCardLines
+          board={board}
+          drawn={[
+            {
+              card: board.encounterCard(riverCanyon),
+              exploredBy: alder,
+              place: { kind: 'setAside' },
+            },
+          ]}
+          onPutIntoPlay={(card) => handed.push(card.name)}
+        />
+      </PlayingOn>,
+    );
+    // jsdom does not open a details element on a click on its summary.
+    const line = screen.getByRole('group');
+    if (!(line instanceof HTMLDetailsElement)) throw new Error('The line is no details element');
+    line.open = true;
+    fireEvent(line, new Event('toggle'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Put into play' }));
+
+    expect(handed).toEqual(['River Canyon']);
+    expect(line.open).toBe(false);
+  });
 });

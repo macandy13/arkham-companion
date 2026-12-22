@@ -31,6 +31,9 @@ import { theGatheringCards } from './the_gathering/cards';
 import { theGathering } from './the_gathering/scenario';
 import { theMidnightMasksCards } from './the_midnight_masks/cards';
 import { theMidnightMasks } from './the_midnight_masks/scenario';
+import { theForgottenAge } from './the_forgotten_age/campaign';
+import { untamedWildsCards } from './the_untamed_wilds/cards';
+import { theUntamedWilds } from './the_untamed_wilds/scenario';
 
 /**
  * A scenario the app plays: its definition, the encounter cards the engine needs to run it, and
@@ -105,6 +108,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     cards: cardDbWith(twilightEstateCards, missingPersonsCards),
     textKey: 'disappearanceAtTheTwilightEstate',
   },
+  { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
 ];
 
 /** Every playable campaign, in play order. */
@@ -127,5 +131,11 @@ export const CAMPAIGNS: readonly PlayableCampaign[] = [
     definition: theCircleUndone,
     textKey: 'theCircleUndone',
     packCodes: ['tcu', 'tsn', 'wos', 'fgg', 'uad', 'icc', 'bbt'],
+  },
+  {
+    definition: theForgottenAge,
+    textKey: 'theForgottenAge',
+    // The Forgotten Age's deluxe box and its six Mythos packs; its campaign expansion reprints them.
+    packCodes: ['tfa', 'tof', 'tbb', 'hote', 'tcoa', 'tdoy', 'sha', 'tfac'],
   },
 ];
