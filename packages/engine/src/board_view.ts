@@ -299,8 +299,8 @@ export type LocationView = LocationViewBase &
          */
         printedShroud: number;
         /**
-         * The clue value its revealed side prints (`CardStats.clues`), "2 per investigator", which
-         * the card draws with the clues left (`clues`) on it.
+         * The clue value its revealed side prints (`CardStats.clues`), "2 per investigator", from
+         * which `clueValue` comes; kept as printed for views that tell the scaling.
          */
         printedClues: ScaledValue;
         /** What `printedClues` comes to for this game's player count, which the clues left read against. */

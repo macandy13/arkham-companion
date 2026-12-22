@@ -76,8 +76,9 @@ export type TilePiece =
  * (`LocationView.image`), its art shows once it has loaded (`data-picture`), cut out of the card
  * into the art window (`ART_WINDOW`, the nested `svg`) in every card theme, since the tile has no
  * room for the whole portrait card. On the face lies what the game tracks: once revealed the
- * shroud (with what attachments add) in the lower left corner and the printed clue value in the
- * lower right one with the clues left on it (`CountCircle`), and its doom and any other token a
+ * shroud (with what attachments add, and a badge with the change from the printed one) in the
+ * lower left corner and a clue token with the clues left in the lower right one (`CountCircle`),
+ * and its doom and any other token a
  * card placed on it (horror from Curtain Call: `otherTokens`, MH.1a) on either side of the
  * medallion; over the face the actions it prints in the text box under the name plate
  * (`TextBox`) and a slip per attached card and per reminder stacked up from over its foot
