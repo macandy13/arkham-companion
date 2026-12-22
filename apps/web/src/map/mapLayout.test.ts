@@ -60,8 +60,8 @@ function houseWith(
   };
 }
 
-// A tile is 150 × 210 with a gap of 36, and the grid is three cells per card: one cell is 62
-// across and 82 down, one card step (3 cells) is 186 across and 246 down.
+// A tile is 240 × 150 with a gap of 36, and the grid is three cells per card: one cell is 92
+// across and 62 down, one card step (3 cells) is 276 across and 186 down.
 describe('freePlaces', () => {
   it.each([
     {
@@ -208,15 +208,15 @@ describe('tileCells', () => {
 });
 
 describe('tile geometry', () => {
-  it('draws card-sized tiles whose step divides into whole cells', () => {
-    expect(TILE).toEqual({ width: 150, height: 210, gap: 36 });
+  it('draws landscape tiles whose step divides into whole cells', () => {
+    expect(TILE).toEqual({ width: 240, height: 150, gap: 36 });
   });
 
   it.each([
     { cell: { column: 0, row: 0 }, origin: { x: 0, y: 0 } },
-    { cell: { column: 1, row: 0 }, origin: { x: 62, y: 0 } },
-    { cell: { column: 3, row: 0 }, origin: { x: 186, y: 0 } },
-    { cell: { column: 0, row: 6 }, origin: { x: 0, y: 492 } },
+    { cell: { column: 1, row: 0 }, origin: { x: 92, y: 0 } },
+    { cell: { column: 3, row: 0 }, origin: { x: 276, y: 0 } },
+    { cell: { column: 0, row: 6 }, origin: { x: 0, y: 372 } },
   ])('places the tile in column $cell.column, row $cell.row', ({ cell, origin }) => {
     expect(tileOrigin(cell)).toEqual(origin);
   });
@@ -225,14 +225,14 @@ describe('tile geometry', () => {
     { cells: [], box: { x: 0, y: 0, width: 0, height: 0 } },
     {
       cells: [{ column: 0, row: 0 }],
-      box: { x: -21, y: 0, width: 21 + 150 + 21, height: 210 },
+      box: { x: -21, y: 0, width: 21 + 240 + 21, height: 150 },
     },
     {
       cells: [
         { column: 0, row: 0 },
         { column: 4, row: 6 },
       ],
-      box: { x: -21, y: 0, width: 21 + 248 + 150 + 21, height: 492 + 210 },
+      box: { x: -21, y: 0, width: 21 + 368 + 240 + 21, height: 372 + 150 },
     },
   ])(
     'fits the drawing around $cells.length tiles and 21 for pieces on either side',
@@ -250,24 +250,24 @@ describe('connectionEnds', () => {
       to: 'the tile a card step to the right',
       cell: { column: 3, row: 0 },
       ends: [
-        { x: 150, y: 105 },
-        { x: 186, y: 105 },
+        { x: 240, y: 75 },
+        { x: 276, y: 75 },
       ],
     },
     {
       to: 'the tile a card step below',
       cell: { column: 0, row: 3 },
       ends: [
-        { x: 75, y: 210 },
-        { x: 75, y: 246 },
+        { x: 120, y: 150 },
+        { x: 120, y: 186 },
       ],
     },
     {
       to: 'a tile in the same cell',
       cell: left,
       ends: [
-        { x: 75, y: 105 },
-        { x: 75, y: 105 },
+        { x: 120, y: 75 },
+        { x: 120, y: 75 },
       ],
     },
   ])('runs from edge to edge to $to', ({ cell, ends }) => {
@@ -275,17 +275,17 @@ describe('connectionEnds', () => {
   });
 });
 
-// The Study's tile spans 0–150 across and 0–210 down; the Hallway's, a card step to the right,
-// spans 186–336 across.
+// The Study's tile spans 0–240 across and 0–150 down; the Hallway's, a card step to the right,
+// spans 276–516 across.
 describe('tileAt', () => {
   const cells = { [study]: { column: 0, row: 0 }, [hallway]: { column: 3, row: 0 } };
 
   it.each([
-    { point: { x: 75, y: 105 }, location: study },
-    { point: { x: 150, y: 210 }, location: study },
-    { point: { x: 200, y: 10 }, location: hallway },
-    { point: { x: 165, y: 105 }, location: undefined },
-    { point: { x: 75, y: 230 }, location: undefined },
+    { point: { x: 120, y: 75 }, location: study },
+    { point: { x: 240, y: 150 }, location: study },
+    { point: { x: 290, y: 10 }, location: hallway },
+    { point: { x: 255, y: 75 }, location: undefined },
+    { point: { x: 120, y: 170 }, location: undefined },
   ])('finds $location at ($point.x, $point.y)', ({ point, location }) => {
     expect(tileAt(cells, point)).toBe(location);
   });
@@ -293,14 +293,15 @@ describe('tileAt', () => {
   it('picks the tile drawn last where two share a cell', () => {
     const shared = { [study]: { column: 0, row: 0 }, [attic]: { column: 0, row: 0 } };
 
-    expect(tileAt(shared, { x: 75, y: 105 })).toBe(attic);
+    expect(tileAt(shared, { x: 120, y: 75 })).toBe(attic);
   });
 });
 
-// Pieces have a radius of 14 and stand 34 apart, centred on the 150-wide tile's left edge (x 0)
-// and right edge (x 150), the first at y 39 under the name band. The shroud disc (centre 14, 113),
-// the clue disc (136, 113) and the doom under it (136, 141) push a piece that would come within 6
-// of them further down; a side ends at y 186, 24 above the bottom edge, and goes on 34 further in.
+// Pieces have a radius of 14 and stand 34 apart, centred on the 240-wide tile's left edge (x 0)
+// and right edge (x 240), the first at y 36 just under the name plate (22 deep). The shroud disc
+// (centre 15, 135, radius 13) and the clue disc (225, 135) push a piece that would come within 6
+// of them further down, past the side's end at y 126, so a side holds three and goes on 34 further
+// in.
 describe('piecesOnTile', () => {
   const alder = investigatorId('alder');
   const bea = investigatorId('bea');
@@ -335,13 +336,13 @@ describe('piecesOnTile', () => {
     );
 
     expect(studyPieces(table)).toEqual([
-      'alder (0, 39)',
-      'ghoul engaged (34, 39)',
-      'aloof_rats (150, 39)',
+      'alder (0, 36)',
+      'ghoul engaged (34, 36)',
+      'aloof_rats (240, 36)',
     ]);
   });
 
-  it('continues the investigators under the shroud disc', () => {
+  it('continues the investigators a step in once the edge above the shroud disc is full', () => {
     const table = PlayTable.start(
       inStudy
         .withInvestigator(alder, { locationId: study })
@@ -351,14 +352,14 @@ describe('piecesOnTile', () => {
     );
 
     expect(studyPieces(table)).toEqual([
-      'alder (0, 39)',
-      'bea (0, 73)',
-      'cleo (0, 143)',
-      'dov (0, 177)',
+      'alder (0, 36)',
+      'bea (0, 70)',
+      'cleo (0, 104)',
+      'dov (34, 36)',
     ]);
   });
 
-  it('continues the loose enemies under the clue disc, down to the foot', () => {
+  it('continues the loose enemies a step in once the edge above the clue disc is full', () => {
     const table = PlayTable.start(
       inStudy
         .withCard(ghoul, blankEnemy('ghoul'), atLocation(study))
@@ -368,38 +369,36 @@ describe('piecesOnTile', () => {
     );
 
     expect(studyPieces(table)).toEqual([
-      'ghoul (150, 39)',
-      'rats (150, 73)',
-      'bats (150, 143)',
-      'cultist (150, 177)',
+      'ghoul (240, 36)',
+      'rats (240, 70)',
+      'bats (240, 104)',
+      'cultist (206, 36)',
     ]);
   });
 });
 
-// A slip is 14 high, 4 in from the 150 × 210 tile's sides and bottom edge.
+// A slip is 14 high, 20 in from the 240-wide tile's sides (clear of the pieces down them), its
+// foot at 119: 3 over the shroud and clue discs' settings (radius 26 at y 270 on the 480 × 300
+// face, so from y 122 on the tile).
 describe('slipsBox', () => {
   it.each([
-    { count: 1, box: { x: 4, y: 192, width: 142, height: 14 } },
-    { count: 2, box: { x: 4, y: 178, width: 142, height: 28 } },
-  ])('stacks $count slips up from the foot', ({ count, box }) => {
+    { count: 1, box: { x: 20, y: 105, width: 200, height: 14 } },
+    { count: 2, box: { x: 20, y: 91, width: 200, height: 28 } },
+  ])('stacks $count slips up from over the foot', ({ count, box }) => {
     expect(slipsBox(count)).toEqual(box);
-  });
-
-  // The token row's discs (radius 21 at y 391 on the 300 × 419 scan) top out at 185 on the tile.
-  it('stacks a slip from just above the tokens on the foot', () => {
-    expect(slipsBox(1, true)).toEqual({ x: 4, y: 169, width: 142, height: 14 });
   });
 });
 
-// The foot's token row on the 300-wide scan: centred on 150, 46 apart, at y 391.
+// The foot's tokens on the 480-wide face: either side of its middle (240) in turn, 96 out and
+// then 46 further each, at y 274.
 describe('footTokenCentre', () => {
   it.each([
-    { index: 0, count: 1, centre: { x: 150, y: 391 } },
-    { index: 0, count: 2, centre: { x: 127, y: 391 } },
-    { index: 1, count: 2, centre: { x: 173, y: 391 } },
-    { index: 2, count: 3, centre: { x: 196, y: 391 } },
-  ])('puts token $index of $count at $centre.x', ({ index, count, centre }) => {
-    expect(footTokenCentre(index, count)).toEqual(centre);
+    { index: 0, centre: { x: 144, y: 274 } },
+    { index: 1, centre: { x: 336, y: 274 } },
+    { index: 2, centre: { x: 98, y: 274 } },
+    { index: 3, centre: { x: 382, y: 274 } },
+  ])('puts token $index at $centre.x', ({ index, centre }) => {
+    expect(footTokenCentre(index)).toEqual(centre);
   });
 });
 

@@ -8,6 +8,7 @@ import {
   PORTRAIT_SCAN,
   artViewBox,
 } from './cardArt';
+import { LOCATION_FACE } from '../map/cardOrnament';
 import { TILE_PER_SCAN } from './cardFace';
 
 describe('artViewBox', () => {
@@ -21,18 +22,21 @@ describe('artViewBox', () => {
 });
 
 describe('LOCATION_ART', () => {
-  it("is the area of the scan that the tile's art window covers of the tile, a tile being half a scan", () => {
-    const { x, y, width, height } = ART_WINDOW;
-    const scaledToScan = [x, y, width, height].map((value) => 2 * value).join(' ');
+  it('is the band under the printed name plate, the whole width from 34 to 209 of the scan', () => {
+    expect(artViewBox(LOCATION_ART)).toBe('0 34 300 175');
+  });
 
-    expect(artViewBox(LOCATION_ART)).toBe(scaledToScan);
+  it("has the tile's art window's proportions, so the window shows all of it", () => {
+    const art = PORTRAIT_SCAN.width / (LOCATION_ART.height * PORTRAIT_SCAN.height);
+
+    expect(art).toBeCloseTo(ART_WINDOW.width / ART_WINDOW.height);
   });
 });
 
 describe('TILE_PER_SCAN', () => {
-  it('draws a card face measured on a scan at the size of a map tile', () => {
-    expect(PORTRAIT_SCAN.width * TILE_PER_SCAN).toBe(TILE.width);
-    expect(Math.round(PORTRAIT_SCAN.height * TILE_PER_SCAN)).toBe(TILE.height);
+  it("draws a location's face at the size of its map tile", () => {
+    expect(LOCATION_FACE.size.width * TILE_PER_SCAN).toBe(TILE.width);
+    expect(LOCATION_FACE.size.height * TILE_PER_SCAN).toBe(TILE.height);
   });
 });
 

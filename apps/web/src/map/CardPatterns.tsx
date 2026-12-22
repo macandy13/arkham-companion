@@ -1,14 +1,14 @@
 import { PORTRAIT_SCAN } from '../catalog/cardArt';
-import { CardFaceCorners } from '../catalog/cardFace';
+import { LocationFaceCorners } from './cardOrnament';
 import { CONTENT } from './mapLayout';
 
 /**
  * The fills of a tile drawn in the printed cards' style: a hatch for the art area while it has no
  * card image, one per side of a location card, so a revealed tile reads apart from an unrevealed
- * one at a glance; the shading of the name plate (`card-plate`, darker towards its foot) and of
- * the page (`card-page`, lightest in the middle, like the printed paper); and the paper's grain
- * (`card-paper`, a pattern the size of a scan filled by the `card-paper-grain` noise filter:
- * large faint foxing and a fine grain), which the frame lays over its plate and page. They are
+ * one at a glance; the shading of the name plate (`card-plate`, darker towards its foot); the
+ * paper's grain (`card-paper`, a pattern the size of a scan filled by the `card-paper-grain` noise
+ * filter: large faint foxing and a fine grain); and the clip that rounds a tile face's corners
+ * (`LocationFaceCorners`). They are
  * drawn once per map drawing, in its `defs`; the stylesheet fills each tile's parts by these ids
  * and colours the gradients' stops. The ids are fixed rather than `useId`, since the
  * stylesheet must name them; two drawings mounted at once would repeat them, which is harmless
@@ -56,11 +56,7 @@ export function CardPatterns() {
         <stop offset="0" />
         <stop offset="1" />
       </linearGradient>
-      <radialGradient id="card-page" cx="0.5" cy="0.45" r="0.7">
-        <stop offset="0" />
-        <stop offset="1" />
-      </radialGradient>
-      <CardFaceCorners />
+      <LocationFaceCorners />
     </>
   );
 }
