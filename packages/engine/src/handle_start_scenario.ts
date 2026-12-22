@@ -40,6 +40,7 @@ export function handleStartScenario(
     maps: new Set(Object.keys(maps)),
   };
   for (const card of cards) validateZone(refs, card.id, card.zone);
+  for (const card of cards) validateInFrontOf(investigatorIds, card);
   validateConnections(ctx, byId, maps);
   for (const [mapId, map] of Object.entries(maps) as [MapId, GameMap][])
     validateLayout(mapId, map, locationsOn(cards, mapId));
@@ -88,6 +89,18 @@ function setupByHandDecision(textKey: string): Decision {
   };
 }
 
+/**
+ * Rejects a card that starts in front of someone who doesn't play, or in front of an investigator
+ * without being a location on a map, where nothing could reach it.
+ */
+function validateInFrontOf(investigators: ReadonlySet<string>, card: CardInstance): void {
+  if (card.inFrontOf === undefined) return;
+  if (!investigators.has(card.inFrontOf))
+    throw new CommandRejected({ code: 'unknownInvestigator', investigatorId: card.inFrontOf });
+  if (card.zone.kind !== 'location')
+    throw new CommandRejected({ code: 'notALocation', cardId: card.id });
+}
+
 /** The investigators' IDs; rejects a duplicate. */
 function uniqueInvestigatorIds(investigators: readonly StartingInvestigator[]): Set<string> {
   const ids = new Set<string>();
@@ -117,6 +130,7 @@ function startingInstances(starting: readonly StartingCard[]): CardInstance[] {
       tokens,
       flags: {},
       ...(c.owner === undefined ? {} : { owner: c.owner }),
+      ...(c.inFrontOf === undefined ? {} : { inFrontOf: c.inFrontOf }),
     };
   });
 }

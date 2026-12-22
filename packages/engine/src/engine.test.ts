@@ -100,6 +100,43 @@ describe('StartScenario', () => {
     ).toMatchObject({ code: 'duplicateCard', cardId: 'twice' });
   });
 
+  describe('a location dealt in front of an investigator by setup', () => {
+    const woods = instanceId('woods');
+    /** The start command with the woods on the main map, in front of `inFrontOf`, or set aside with `aside`. */
+    const dealingWoods = (inFrontOf: string, { aside = false } = {}): StartScenario => ({
+      ...start,
+      cards: [
+        ...start.cards,
+        {
+          id: woods,
+          code: studyCard.code,
+          zone: aside ? setAside : { kind: 'location', mapId: main },
+          inFrontOf: investigatorId(inFrontOf),
+        },
+      ],
+    });
+
+    it('starts in front of Alice', () => {
+      const { state } = run(context, [dealingWoods('alice')]);
+
+      expect(state.cards[woods]?.inFrontOf).toBe(alice);
+    });
+
+    it('is refused in front of Bob, who doesn’t play', () => {
+      const rejection = rejectionOf(() => handle(context, emptyState(), dealingWoods('bob')));
+
+      expect(rejection).toEqual({ code: 'unknownInvestigator', investigatorId: 'bob' });
+    });
+
+    it('is refused in front of Alice while set aside, not on a map', () => {
+      const rejection = rejectionOf(() =>
+        handle(context, emptyState(), dealingWoods('alice', { aside: true })),
+      );
+
+      expect(rejection).toEqual({ code: 'notALocation', cardId: 'woods' });
+    });
+  });
+
   it('rejects card codes the card db does not know', () => {
     const command: StartScenario = {
       ...start,
