@@ -33,7 +33,7 @@ There is no scripted golden game yet; it comes with the campaign's automation (M
 - [ ] The Foyer's resign action works.
 - [ ] When a card puts the set-aside story asset Chosen of Zburamoarte into play, the players put it into play by hand, and sealing blood tokens on it works in the chaos bag dialog.
 - [ ] The set-aside Master Bedroom and Balcony can be put into play on a free place of the map when a card says so.
-- [ ] Howard Wilkes hunts, retaliates on Standard and above and shows Predator; Julia Stern is elusive and hunts, alert on Standard and above, with Predator on Hard or Expert; Priscilla Thomas and the Suspicious Guests are aloof and doomed; Children of Blood hunt and prey on most sealed blood tokens, which the players pick.
+- [ ] Howard Wilkes hunts, retaliates on Standard and above and shows Predator; Julia Stern is elusive and hunts, alert on Standard and above, with Predator on Hard or Expert; Priscilla Thomas is aloof, doomed and elusive, the Suspicious Guests aloof and doomed; Children of Blood hunt and prey on most sealed blood tokens, which the players pick.
 
 **Encounter cards**
 
@@ -44,7 +44,7 @@ There is no scripted golden game yet; it comes with the campaign's automation (M
 - [ ] Each investigator defeated during the game is killed, whatever the ending.
 - [ ] R1 records that the investigators stopped the children of blood and wins the campaign; the epilogue follows the log (2, 2 and 4, or 3).
 - [ ] R2 records that they failed, gives 1 physical and 1 mental trauma and wins the campaign, with Epilogue 1.
-- [ ] Without a resolution the failure is recorded, The Blood Blight is checked without the Chosen reward, and the campaign is lost.
+- [ ] Without a resolution the failure is recorded, each investigator takes 1 physical and 1 mental trauma, Epilogue 1 is read, The Blood Blight is checked without the Chosen reward, and the campaign is lost.
 
 ## Left to the players
 

@@ -31,7 +31,7 @@ There is no scripted golden game yet; it comes with the campaign's automation (M
 **Locations and enemies**
 
 - [ ] The Loading Dock's resign action is there by day and not at night.
-- [ ] Zburamoarte is massive and retaliates, alert on Standard and above, and shows Predator; Javier Rivera is doomed and hunts; the Night Watchman hunts, preys on most clues and retaliates; Factory Workers show Patrol, which the players do by hand.
+- [ ] Zburamoarte is massive and retaliates, alert on Standard and above, and shows Predator; Javier Rivera is doomed and hunts; the Night Watchman hunts, preys on most clues, retaliates and shows Predator; Factory Workers show Patrol, which the players do by hand.
 
 **Encounter cards**
 
