@@ -890,7 +890,7 @@ export interface BecomeActAndAgenda {
 /**
  * "Remove the current act deck from the game. Put the set-aside act 3a … into play as the current
  * act" (The Boundary Beyond, act and agenda 2's reverse sides): every card of `deck`, the current
- * one included, leaves the game with its tokens and without turning to its reverse side, as
+ * one included, leaves the game, its tokens back to the pool, without turning to its reverse side, as
  * nothing advances, and `with` becomes the deck's current card. `with` is a card of the deck's type
  * set aside or further down that deck (`advanceTargets`), so a scenario may keep the act 3a its
  * act 2 leads to in the deck. Meant for the other deck than the one advancing. Produces

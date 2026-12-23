@@ -201,7 +201,7 @@ export function handleResetDeck(
 }
 
 /**
- * `ReplaceStageDeck`: the deck leaves the game, its current card's tokens with it, and `with`
+ * `ReplaceStageDeck`: the deck leaves the game, its current card's tokens back to the pool, and `with`
  * becomes its only and current card.
  */
 export function handleReplaceStageDeck(
