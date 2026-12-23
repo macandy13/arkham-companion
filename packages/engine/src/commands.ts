@@ -1,3 +1,4 @@
+import type { SetupRecord } from './setup';
 import type { ModifiedTarget, ModifierDuration } from './lasting_modifiers';
 import type { BasicAction } from './action_costs';
 import type { AbilityEffect, DifficultyChange, OpenedWindow, TimingWindow } from './abilities';
@@ -79,12 +80,15 @@ export type Command = AskedByCard &
     | ReleaseChaosToken
     | Advance
     | BecomeActAndAgenda
+    | ReplaceStageDeck
     | ResetDeck
     | EndScenario
     | ShuffleEncounterDiscard
     | ShuffleEncounterDeck
     | ShuffleScenarioDeck
     | Explore
+    | CoverLocation
+    | UncoverLocation
     | DiscardEncounterCardsUntil
     | EngageReadyEnemies
     | SpawnEnemy
@@ -184,6 +188,23 @@ export interface StartScenario {
    * each asked as a decision once the game has started (`setupByHandDecision`).
    */
   byHand?: readonly string[];
+  /**
+   * Tokens the setup adds for the rest of the campaign (`AddChaosTokensStep.lasts`), each added
+   * as a change that lasts for the campaign in a campaign game; a standalone game adds none.
+   */
+  campaignChaosTokens?: readonly ChaosToken[];
+  /**
+   * Kinds of tokens the setup takes out of the bag for the rest of the campaign
+   * (`RemoveChaosTokensStep`): in a campaign game each such token in the bag leaves as a change
+   * that lasts for the campaign, before `campaignChaosTokens` join; a standalone game removes none.
+   */
+  campaignChaosTokensRemoved?: readonly ChaosToken[];
+  /**
+   * Story records the setup writes (`RecordStep`): in a campaign game recorded like
+   * `RecordCampaignStory`, for the resolution to write into the campaign log; ignored in a
+   * standalone game.
+   */
+  records?: readonly SetupRecord[];
 }
 
 /** Manual correction by the players ("assistant, not referee"). */
@@ -868,6 +889,24 @@ export interface BecomeActAndAgenda {
   next?: true;
 }
 
+/**
+ * "Remove the current act deck from the game. Put the set-aside act 3a … into play as the current
+ * act" (The Boundary Beyond, act and agenda 2's reverse sides): every card of `deck`, the current
+ * one included, leaves the game, its tokens back to the pool, without turning to its reverse side, as
+ * nothing advances, and `with` becomes the deck's current card. `with` is a card of the deck's type
+ * set aside or further down that deck (`advanceTargets`), so a scenario may keep the act 3a its
+ * act 2 leads to in the deck. Meant for the other deck than the one advancing. Produces
+ * `TokensChanged` for the current card's tokens, `CardMoved` for each card leaving, the new card's
+ * `CardMoved` onto the deck, then `CurrentCardChanged`.
+ */
+export interface ReplaceStageDeck {
+  type: 'ReplaceStageDeck';
+  deck: StageDeck;
+  with: InstanceId;
+  /** Which deck of that kind, when there are several; absent for the first. */
+  number?: DeckNumber;
+}
+
 /** Clues one investigator pays towards advancing the act. */
 export interface ClueSpend {
   investigatorId: InvestigatorId;
@@ -969,8 +1008,56 @@ export interface Explore {
   seeking?: ExploreTarget;
 }
 
-/** The location an `Explore` looks for: one connecting to the explorer's, or one a filter matches. */
-export type ExploreTarget = 'connecting' | CardFilter;
+/**
+ * The location an `Explore` looks for: one connecting to the explorer's, one a filter matches, or
+ * one printing the explorer's location's own symbol in its upper-left corner, which is placed on
+ * top of that location at once, taking its place (`matchingSymbol`, The Boundary Beyond: "If it is
+ * a location with a matching location symbol in the upper-left corner, place it on top of this
+ * location, taking its place"; `CoverLocation`).
+ */
+export type ExploreTarget = 'connecting' | 'matchingSymbol' | CardFilter;
+
+/**
+ * Searches the scenario deck `deck` for a location printing the same symbol as the location
+ * `locationId` in play and places one on top of it, taking its place (The
+ * Boundary Beyond's act and agenda 2: "for each [[Present-Day]] location in play, search the
+ * exploration deck for a location with a matching location symbol in the upper-left corner and
+ * place it on top of that location, taking its place"), the lead investigator choosing when
+ * several different ones match. The location on top is where the covered one was, with everything at it, attached to it and on it, as the scenario says ("they have not
+ * moved, the location simply changed"); the covered one lies beneath it, out of play, until
+ * `UncoverLocation` brings it back. The location on top enters play revealed, as the exploration
+ * locations have no other side, with its clues. The deck is shuffled after the search, also when
+ * nothing matched (RR "Search"). Produces the two locations' `CardCodeChanged`, the covered card's
+ * `CardMoved` beneath, the reveal and its clues, `LocationCovered`, then `DeckShuffled`; or the
+ * `DecisionRequested` asking which location goes on top.
+ */
+export interface CoverLocation {
+  type: 'CoverLocation';
+  locationId: InstanceId;
+  deck: ScenarioDeck;
+  /**
+   * The matching location the players chose from the deck. A searching player picks among what
+   * matches (RR "Search"), so without it the lead investigator is asked when the deck holds
+   * different locations that match; one that doesn't match is refused (`symbolMismatch`).
+   */
+  topId?: InstanceId;
+}
+
+/**
+ * The location `locationId` in play leaves play to `to`, and the location beneath it takes its
+ * place again (The Boundary Beyond: "If a location leaves play and there is another location
+ * underneath it, that location takes its place"): everything at the leaving location, attached to
+ * it and on it is now at the one beneath, without moving. Into a scenario deck it is shuffled in
+ * ("shuffle an [[Ancient]] location back into the exploration deck"). Rejected when no location
+ * lies beneath it (`nothingBeneath`). The location coming back enters play unrevealed. Produces
+ * the two locations' `CardCodeChanged`, its `CardFlipped` face down, the leaving card's
+ * `CardMoved`, then `DeckShuffled` into a scenario deck.
+ */
+export interface UncoverLocation {
+  type: 'UncoverLocation';
+  locationId: InstanceId;
+  to: ZoneOf<'victoryDisplay'> | ZoneOf<'scenarioDeck'> | ZoneOf<'outOfGame'>;
+}
 
 /**
  * Shuffles a deck of the scenario's own ("shuffle the exploration deck" after a search). Produces

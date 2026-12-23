@@ -1,6 +1,6 @@
 /**
  * The story record keys of The Circle Undone's campaign log, shared by the steps that write a
- * record (the interlude before The Witching Hour, its resolutions) and the setups that will read
+ * record (the interludes, the resolutions) and the setups that will read
  * it. A flag is named after the sentence the campaign guide records, so `true` means the sentence
  * is in the log.
  */
@@ -17,6 +17,22 @@ export const CIRCLE_STORY = {
   learnedNothingOfTheLodgesSchemes: 'learnedNothingOfTheLodgesSchemes',
   /** "The investigators are never seen or heard from again." (At Death's Doorstep's R3). */
   neverSeenOrHeardFromAgain: 'neverSeenOrHeardFromAgain',
+  /** "Josef disappeared into the mist." (Interlude II, Josef got away). */
+  josefDisappearedIntoTheMist: 'josefDisappearedIntoTheMist',
+  /** "The investigators rescued Josef." (Interlude II, Josef beneath the Entry Hall). */
+  rescuedJosef: 'rescuedJosef',
+  /** "Josef is alive and well." (Interlude II, the Lodge held the Entry Hall). */
+  josefIsAlive: 'josefIsAlive',
+  /** "The investigators are enemies of the Lodge." (Interlude II). */
+  enemiesOfTheLodge: 'enemiesOfTheLodge',
+  /** "The investigators are members of the Lodge." (Interlude II, agreeing to join). */
+  membersOfTheLodge: 'membersOfTheLodge',
+  /** "The investigators are deceiving the Lodge." (Interlude II, agreeing while lying). */
+  deceivingTheLodge: 'deceivingTheLodge',
+  /** "The investigators told the Lodge about the coven." (The Secret Name's intro). */
+  toldTheLodgeAboutTheCoven: 'toldTheLodgeAboutTheCoven',
+  /** "The investigators hid their knowledge of the coven." (The Secret Name's intro, lying). */
+  hidTheirKnowledgeOfTheCoven: 'hidTheirKnowledgeOfTheCoven',
   /** The "Mementos Discovered" list, the names of the mementos found so far. */
   mementosDiscovered: 'mementosDiscovered',
 } as const;

@@ -433,7 +433,11 @@ export const appTexts = {
   toast: { label: 'Not possible', dismiss: 'OK', fallback: 'That is not possible right now.' },
   notice: { dismiss: 'OK' },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
-  scenarioDecks: { cultist: 'Cultist deck', exploration: 'Exploration deck' },
+  scenarioDecks: {
+    cultist: 'Cultist deck',
+    exploration: 'Exploration deck',
+    unknownPlaces: 'Unknown Places',
+  },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {
     legend: '{{name}}: {{left}} of {{points}} supply points left',
@@ -590,6 +594,8 @@ export const appTexts = {
     printedAction: '{{action}}.',
     victory: 'Victory {{points}}',
     abilities: 'Abilities and reminders',
+    cardText: 'Card text',
+    victoryText: 'Victory {{points}}.',
     engagedWith: 'engaged with {{investigator}}',
     lead: 'lead investigator',
     onTurn: 'their turn',
@@ -1203,6 +1209,7 @@ export const appTexts = {
     chooseEngagement: 'Whom does {{card}} engage?',
     choosePrey: 'Whom does the prey of {{card}} pick? Check its card.',
     chooseHunterOrder: 'Which hunter moves first?',
+    chooseCoveringLocation: 'Which location goes on top of {{card}}?',
     chooseDrawOrder: 'Which drawn card do you resolve first?',
     chooseHunterTarget: 'Whom does {{card}} hunt?',
     chooseEnemyDestination: 'Where does {{card}} move?',
@@ -1372,6 +1379,8 @@ export const appTexts = {
       lost: 'The campaign ends: the investigators lost.',
       survived: 'The campaign ends.',
     },
+    replay:
+      'Play this scenario again from its setup: nothing else from this game goes into the log, and no one earns experience.',
     failed:
       'The campaign log refused these changes, so nothing was written. Check the choices and try again.',
     later: 'Not yet',
@@ -1413,6 +1422,7 @@ export const appTexts = {
       setAside_other: '{{cards}} are set aside',
       spawn: '{{card}} spawns at {{location}}',
       chaosTokens: '{{tokens}} goes into the chaos bag',
+      chaosTokensRemoved: 'All {{tokens}} tokens leave the chaos bag for the campaign',
       startClues_one: 'Each investigator begins with {{count}} clue',
       startClues_other: 'Each investigator begins with {{count}} clues',
       spawnAtRandom_one: '1 of {{cards}}, picked at random, spawns at one of {{locations}}',

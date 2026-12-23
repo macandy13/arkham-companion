@@ -13,6 +13,7 @@ import {
   type CampaignLog,
   type CampaignRejection,
   type InvestigatorCard,
+  type ProposedChange,
   type StartCampaign,
 } from '../../src/index';
 
@@ -149,4 +150,36 @@ export function campaignRejectionOf(fn: () => unknown): CampaignRejection {
     throw e;
   }
   throw new Error('expected CampaignCommandRejected');
+}
+
+/**
+ * A proposal's changes in short, for a resolution test to compare as one list: `key: value` for a
+ * story record, `choice of <command>` for a choice, the text key of a by-hand step, the experience
+ * (`AwardXp 3`), card (`EarnCard 04148`) or trauma (`AddTrauma mental 1`) a command gives, and the
+ * type of any other command. Command types in `skip` are left out (a defeat's trauma, when the test
+ * is about something else).
+ */
+export function resolutionSummary(
+  changes: readonly ProposedChange[] | undefined,
+  { skip = [] }: { skip?: readonly CampaignCommand['type'][] } = {},
+): string[] {
+  return (changes ?? []).flatMap((change): string[] => {
+    if (change.kind === 'byHand') return [change.textKey];
+    if (change.kind === 'choice') return [`choice of ${change.options[0]?.type}`];
+    if (change.kind !== 'command') return [];
+    const { command } = change;
+    if (skip.includes(command.type)) return [];
+    switch (command.type) {
+      case 'RecordStory':
+        return [`${command.key}: ${'value' in command.value ? String(command.value.value) : ''}`];
+      case 'AwardXp':
+        return [`AwardXp ${command.amount}`];
+      case 'EarnCard':
+        return [`EarnCard ${command.card}`];
+      case 'AddTrauma':
+        return [`AddTrauma ${command.kind} ${command.amount}`];
+      default:
+        return [command.type];
+    }
+  });
 }

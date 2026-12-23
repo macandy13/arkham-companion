@@ -30,10 +30,12 @@ export interface Box extends Point {
  * locations, rather than the portrait card, whose lower half is a page of text the map does not
  * need. It is as tall as a card is wide (150, half an ArkhamDB scan's 300) and 8 : 5 wide, about
  * the art band's proportions on the printed card (`LOCATION_ART`). The drawing shrinks to fit its
- * box but never grows past one unit per CSS pixel, so these are also the largest tile size. A tile
- * and a gap divide by `GRID_CELLS_PER_CARD`, so every cell starts on a whole unit.
+ * box but never grows past one unit per CSS pixel, so these are also the largest tile size. Rows
+ * lie `rowGap` apart, wider than the `gap` between columns, since the cards attached to a location
+ * hang below it in that gap (`stripsBox`), as players lay them under the location on the table. A
+ * tile and either gap divide by `GRID_CELLS_PER_CARD`, so every cell starts on a whole unit.
  */
-export const TILE = { width: 240, height: 150, gap: 36 } as const;
+export const TILE = { width: 240, height: 150, gap: 36, rowGap: 60 } as const;
 
 /**
  * Where the pieces on a tile sit, in SVG user units from its top left corner (the printed card's
@@ -195,26 +197,58 @@ export function footTokenCentre(index: number): Point {
  * so the art, the discs and the pieces stay clear.
  */
 const STRIP = {
-  height: 14,
+  height: 20,
   tuck: 4,
   inset: (LOCATION_FACE.shroud.x + LOCATION_FACE.disc.setting) * TILE_PER_SCAN + CONTENT.pawnGap,
 } as const;
 
 /**
- * How many strips a tile shows on the map: two, so they fit the row gap above the next row of
- * tiles; more attached cards fold into the second (`+n`, `AttachedStrips`).
+ * The location card's lower half, which slides out under the tile's art where the tile shows a
+ * location whole (ML.6a, the phone's location mode): a paper sheet `height` high with its traits,
+ * the game text it prints and its Victory (`TextSheet`), the attached cards' strips tucked under
+ * it in turn.
+ */
+export const SHEET = { height: 72 } as const;
+
+/**
+ * A map tile at the near level (ML.6b, `TileLevel`), laid out top to bottom like the printed card
+ * while keeping its size, so the map neither grows nor moves as it zooms in: the page covers the
+ * art's lower part from `page.y`, the foot plate with the set medallion, the shroud and clue discs and the
+ * tokens rises by `footLift` face units to stand on the page's top edge, and the page below holds
+ * the card's text (`TextSheet`), in from the pawns' and enemies' columns at the edges (`text`).
+ */
+export const NEAR_TILE = (() => {
+  // The page takes the lower 54 of the tile: room for about four lines of a location's text at
+  // the sheet's type size (a longer text is set smaller), while the art keeps over half the tile.
+  // The page lies over the art rather than ending the art's window, so moving between the levels
+  // only moves and fades parts, which the stylesheet can animate (a nested svg's size it can't).
+  const pageTop = 96;
+  const side = CONTENT.pawnRadius + CONTENT.pawnGap;
+  const below = TILE.height - pageTop;
+  return {
+    footLift: below / TILE_PER_SCAN,
+    page: { x: 0, y: pageTop, width: TILE.width, height: below },
+    text: { x: side, y: pageTop, width: TILE.width - 2 * side, height: below },
+  } as const;
+})();
+
+/**
+ * How many strips a tile shows on the map: two, so they fit the row gap (`TILE.rowGap`) above the
+ * next row of tiles with room to spare; more attached cards fold into the second (`+n`,
+ * `AttachedStrips`).
  */
 export const MAP_STRIPS = 2;
 
 /**
- * Where `count` strips lie on a tile: one under the other from under its foot, the first on top,
+ * Where `count` strips lie on a tile: one under the other from under its foot (or what lies under
+ * the tile from `top` down, the card's text sheet: `SHEET`), the first on top,
  * `tuck` taller, as its top lies under the tile (`--card-strip-tuck` in map.css keeps its name
  * below the foot).
  */
-export function stripsBox(count: number): Box {
+export function stripsBox(count: number, top: number = TILE.height): Box {
   return {
     x: STRIP.inset,
-    y: TILE.height - STRIP.tuck,
+    y: top - STRIP.tuck,
     width: TILE.width - 2 * STRIP.inset,
     height: STRIP.tuck + count * STRIP.height,
   };
@@ -479,24 +513,29 @@ function overlaps(a: GridCell, b: GridCell): boolean {
 export function tileOrigin({ column, row }: GridCell): Point {
   return {
     x: (column * (TILE.width + TILE.gap)) / GRID_CELLS_PER_CARD,
-    y: (row * (TILE.height + TILE.gap)) / GRID_CELLS_PER_CARD,
+    y: (row * (TILE.height + TILE.rowGap)) / GRID_CELLS_PER_CARD,
   };
 }
 
 /**
  * The part of the drawing that holds every tile in `cells` with the pieces down the outer tiles'
  * sides and `strips` attached cards' strips under the last row (`stripsReach`; the map's
- * `MAP_STRIPS` by default). It starts left of the origin, where the first column's pieces stand
+ * `MAP_STRIPS` by default), below a text sheet `sheet` high where the tile shows one (`SHEET`, a
+ * location shown whole). It starts left of the origin, where the first column's pieces stand
  * half off their tiles.
  */
-export function drawingBox(cells: readonly GridCell[], strips: number = MAP_STRIPS): Box {
+export function drawingBox(
+  cells: readonly GridCell[],
+  strips: number = MAP_STRIPS,
+  sheet: number = 0,
+): Box {
   const origins = cells.map(tileOrigin);
   if (origins.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
   return {
     x: -PIECE_OVERHANG,
     y: 0,
     width: Math.max(...origins.map(({ x }) => x)) + TILE.width + 2 * PIECE_OVERHANG,
-    height: Math.max(...origins.map(({ y }) => y)) + TILE.height + stripsReach(strips),
+    height: Math.max(...origins.map(({ y }) => y)) + TILE.height + sheet + stripsReach(strips),
   };
 }
 

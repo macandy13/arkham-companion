@@ -1,9 +1,25 @@
 import type { ScenarioResolutions } from './campaign/resolution';
+import type { Trait } from './cards';
 import type { CardCode, InvestigatorCode, ScenarioId } from './ids';
 import type { SetupStep } from './setup';
 import type { ChaosToken, Difficulty } from './state';
-import type { ScenarioDeck } from './zone';
+import type { EncounterDeckName, ScenarioDeck } from './zone';
 import type { AbilityCondition, AbilityEffect, CountedToken } from './abilities/types';
+
+/**
+ * A second encounter deck with its own discard pile, both told apart from the standard ones by a
+ * trait (The Wages of Sin: "While an investigator is at a location with the Spectral trait, that
+ * investigator should use the spectral encounter deck instead of the standard encounter deck";
+ * "Whenever a card with the Spectral trait would be discarded, it is placed in the discard pile for
+ * the spectral encounter deck"). The setup builds each encounter card with the trait into it, and
+ * an investigator at a location with the trait draws from it (`encounterPilesOf`).
+ */
+export interface SecondEncounterDeck {
+  /** Names the deck's zones (`namedEncounterDeck`). */
+  name: EncounterDeckName;
+  /** The trait of the cards in the deck and of the locations whose investigators use it. */
+  trait: Trait;
+}
 
 /**
  * A scenario as data (architecture "Scenarios"): its agendas and acts, chaos bag,
@@ -40,6 +56,8 @@ export interface ScenarioDefinition {
    * still go into it, unlike a deck no definition declares. Absent for a scenario without one.
    */
   scenarioDecks?: readonly ScenarioDeck[];
+  /** A second encounter deck beside the standard one (The Wages of Sin's spectral deck). */
+  secondEncounterDeck?: SecondEncounterDeck;
   setup: readonly SetupStep[];
   /**
    * What each resolution writes to the campaign log, which

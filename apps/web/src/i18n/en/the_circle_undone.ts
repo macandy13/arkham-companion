@@ -35,22 +35,58 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Each investigator spends experience on deck upgrades.',
       },
     },
+    theSecretName: {
+      resolution: {
+        upgradeDecks: 'Each investigator spends experience on deck upgrades.',
+        theBlackBook:
+          'Any one investigator may add The Black Book to their deck; it does not count toward deck size. Pick them, or take The Black Book and the skull token out of the list if nobody wants it.',
+        familiarAndWitch:
+          'If Brown Jenkin was defeated at least once, each investigator earns 1 bonus experience. The same for Nahab.',
+      },
+    },
   },
   scenarios: {
     disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
     theWitchingHour: 'The Witching Hour',
     atDeathsDoorstep: "At Death's Doorstep",
+    theSecretName: 'The Secret Name',
   },
   campaigns: { theCircleUndone: 'The Circle Undone' },
   story: {
     theCircleUndone: {
-      interludes: { 'your-fate': 'The Tarot Reading' },
+      interludes: {
+        'your-fate': 'The Tarot Reading',
+        'the-price-of-progress': 'The Price of Progress',
+        'tell-the-lodge': 'The Lodge Asks About the Witches',
+      },
       yourFate: {
         question: 'Anna Kaslow has read your fate in the cards. The lead investigator must decide:',
         accept: '“What can I do to avoid this fate?” (accept your fate)',
         reject: '“This is nonsense.” (reject your fate)',
         addTarot:
           'Both cards go to the lead investigator: pick them for both. Before drawing their opening hand for The Witching Hour, they add The Tower · XVI and Ace of Rods to their deck, if they have them. They do not count toward deck size.',
+      },
+      priceOfProgress: {
+        whereIsJosef: 'Where is Josef Meiger?',
+        victoryDisplay: 'In the victory display.',
+        beneathEntryHall: 'Beneath the Entry Hall.',
+        neither: 'Neither.',
+        compareSilverTwilight:
+          'Compare the number of Silver Twilight enemies in the victory display and beneath the Entry Hall:',
+        moreInVictoryDisplay: 'More in the victory display.',
+        equal: 'An equal number in each.',
+        moreBeneathEntryHall: 'More beneath the Entry Hall.',
+        lodge:
+          'Carl Sanford offers you a place in the Silver Twilight Lodge. The investigators must decide:',
+        refuse: '“I refuse to be a part of this.”',
+        agree: '“I agree.”',
+        lie: '“I agree.” (You are lying.)',
+      },
+      tellTheLodge: {
+        question:
+          'Carl Sanford asks whether the creature could be connected to anything you have seen. The investigators must decide:',
+        tell: 'Tell the Lodge of the witches in the woods.',
+        lie: 'Tell him you know of no possible connection. (You are lying.)',
       },
       acceptedYourFate: { yes: 'You have accepted your fate.' },
       rejectedYourFate: { yes: 'You have rejected your fate.' },
@@ -63,6 +99,14 @@ export const theCircleUndoneTexts = {
         yes: "The investigators learned nothing of the Lodge's schemes.",
       },
       neverSeenOrHeardFromAgain: { yes: 'The investigators are never seen or heard from again.' },
+      josefDisappearedIntoTheMist: { yes: 'Josef disappeared into the mist.' },
+      rescuedJosef: { yes: 'The investigators rescued Josef.' },
+      josefIsAlive: { yes: 'Josef is alive and well.' },
+      enemiesOfTheLodge: { yes: 'The investigators are enemies of the Lodge.' },
+      membersOfTheLodge: { yes: 'The investigators are members of the Lodge.' },
+      deceivingTheLodge: { yes: 'The investigators are deceiving the Lodge.' },
+      toldTheLodgeAboutTheCoven: { yes: 'The investigators told the Lodge about the coven.' },
+      hidTheirKnowledgeOfTheCoven: { yes: 'The investigators hid their knowledge of the coven.' },
       mementosDiscovered: 'Mementos Discovered',
     },
   },

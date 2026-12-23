@@ -3,40 +3,53 @@ import { TILE } from './mapLayout';
 
 /**
  * How much a location tile on the map shows, by the size it is drawn at on the screen (ML.5): at
- * `middle` the whole landscape face (name plate, art, pills, discs, pieces with their faces,
- * attached cards' strips with their names); at `far`, when the map is zoomed out or the screen is
+ * `near`, zoomed in far enough to read it (ML.6b), the middle level's face laid out like the
+ * printed card within the tile, the foot plate risen and the card's text on a page over the
+ * art's lower part (`NEAR_TILE`, `TextSheet`); at `middle` the whole landscape face (name plate,
+ * art, pills, discs, pieces with their faces, attached cards' strips with their names); at `far`, when the map is zoomed out or the screen is
  * small, only what still reads at that size: a larger name, shroud, clues and doom, the pieces as
  * coloured dots and the attached cards as bare strips in their type's colour. The level is set on
  * the map's drawing (`data-level`), and the stylesheet draws each level from the same markup, so
- * taps, drags and drops work alike on both.
+ * taps, drags and drops work alike on every level, and the stylesheet animates the change.
  */
-export type TileLevel = 'far' | 'middle';
+export type TileLevel = 'far' | 'middle' | 'near';
 
 /**
  * The level of the tiles drawn inside it, for the parts the stylesheet can't redraw alone: the
- * name, which shrinks to fit its plate by its measured length (`NameBand`). The middle level
- * outside a map drawing, as in the location's details.
+ * name, which shrinks to fit its plate by its measured length (`NameBand`), and the near level's
+ * card layout with its text (`LocationTile`). The middle level outside a map drawing, as in the
+ * phone's location mode, which shows the sheet under the art instead.
  */
 export const TileLevelContext = createContext<TileLevel>('middle');
 
 /**
  * The drawn tile widths, in CSS pixels, where the level changes: a tile drawn narrower than
  * `farBelow` drops to the far level, and only one drawn at least `middleFrom` wide returns to the
- * middle one. The band between them keeps the level the tile had, so a zoom that stops near the
- * edge doesn't flicker between the two.
+ * middle one; a tile drawn at least `nearFrom` wide rises to the near level (on a phone's small
+ * map area rarely: its location mode prints the text), and only one narrower than `middleBelow`
+ * returns to the middle one. Each band between two widths keeps the level the tile had, so a zoom
+ * that stops near an edge doesn't flicker between two levels.
  */
-const TILE_LEVEL_WIDTH = { farBelow: 130, middleFrom: 150 } as const;
+const TILE_LEVEL_WIDTH = {
+  farBelow: 130,
+  middleFrom: 150,
+  middleBelow: 320,
+  nearFrom: 360,
+} as const;
 
 /**
  * The level of a tile drawn `drawnWidth` CSS pixels wide that had the level `previous`, with the
- * band of `TILE_LEVEL_WIDTH` between the levels. A tile that isn't drawn yet (width 0: hidden, or
+ * bands of `TILE_LEVEL_WIDTH` between the levels. A tile that isn't drawn yet (width 0: hidden, or
  * in a test without layout) keeps its level.
  */
 export function tileLevel(drawnWidth: number, previous: TileLevel): TileLevel {
+  const { farBelow, middleFrom, middleBelow, nearFrom } = TILE_LEVEL_WIDTH;
   if (drawnWidth <= 0) return previous;
-  if (drawnWidth < TILE_LEVEL_WIDTH.farBelow) return 'far';
-  if (drawnWidth >= TILE_LEVEL_WIDTH.middleFrom) return 'middle';
-  return previous;
+  if (drawnWidth < farBelow) return 'far';
+  if (drawnWidth < middleFrom) return previous === 'far' ? 'far' : 'middle';
+  if (drawnWidth < middleBelow) return 'middle';
+  if (drawnWidth < nearFrom) return previous === 'near' ? 'near' : 'middle';
+  return 'near';
 }
 
 /**

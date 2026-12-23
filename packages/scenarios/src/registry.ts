@@ -13,6 +13,8 @@ import { witchingHourCards } from './the_witching_hour/cards';
 import { theWitchingHour } from './the_witching_hour/scenario';
 import { deathsDoorstepCards } from './at_deaths_doorstep/cards';
 import { atDeathsDoorstep } from './at_deaths_doorstep/scenario';
+import { secretNameCards } from './the_secret_name/cards';
+import { theSecretName } from './the_secret_name/scenario';
 import { nightOfTheZealot, returnToTheNightOfTheZealot } from './night_of_the_zealot/campaign';
 import { returnToTheGatheringCards } from './return_to_the_gathering/cards';
 import { returnToTheGathering } from './return_to_the_gathering/scenario';
@@ -39,6 +41,13 @@ import { theGatheringCards } from './the_gathering/cards';
 import { theGathering } from './the_gathering/scenario';
 import { theMidnightMasksCards } from './the_midnight_masks/cards';
 import { theMidnightMasks } from './the_midnight_masks/scenario';
+import { theForgottenAge } from './the_forgotten_age/campaign';
+import { doomOfEztliCards } from './the_doom_of_eztli/cards';
+import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
+import { untamedWildsCards } from './the_untamed_wilds/cards';
+import { theUntamedWilds } from './the_untamed_wilds/scenario';
+import { threadsOfFateCards } from './threads_of_fate/cards';
+import { threadsOfFate } from './threads_of_fate/scenario';
 
 /**
  * A scenario the app plays: its definition, the encounter cards the engine needs to run it, and
@@ -109,6 +118,9 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: riverOfBlood, cards: riverOfBloodCards, textKey: 'riverOfBlood' },
   { definition: newHorizons, cards: newHorizonsCards, textKey: 'newHorizons' },
   { definition: bloodMoney, cards: bloodMoneyCards, textKey: 'bloodMoney' },
+  { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
+  { definition: theDoomOfEztli, cards: doomOfEztliCards, textKey: 'theDoomOfEztli' },
+  { definition: threadsOfFate, cards: threadsOfFateCards, textKey: 'threadsOfFate' },
   {
     definition: disappearanceAtTheTwilightEstate,
     // The missing persons are no player's investigators, so the scenario brings their cards.
@@ -117,6 +129,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   },
   { definition: theWitchingHour, cards: witchingHourCards, textKey: 'theWitchingHour' },
   { definition: atDeathsDoorstep, cards: deathsDoorstepCards, textKey: 'atDeathsDoorstep' },
+  { definition: theSecretName, cards: secretNameCards, textKey: 'theSecretName' },
 ];
 
 /** Every playable campaign, in play order. */
@@ -135,6 +148,12 @@ export const CAMPAIGNS: readonly PlayableCampaign[] = [
   },
   { definition: brethrenOfAsh, textKey: 'brethrenOfAsh', packCodes: ['core_2026'] },
   { definition: childrenOfBlood, textKey: 'childrenOfBlood', packCodes: ['cob'] },
+  {
+    definition: theForgottenAge,
+    textKey: 'theForgottenAge',
+    // The Forgotten Age's deluxe box and its six Mythos packs; its campaign expansion reprints them.
+    packCodes: ['tfa', 'tof', 'tbb', 'hote', 'tcoa', 'tdoy', 'sha', 'tfac'],
+  },
   {
     definition: theCircleUndone,
     textKey: 'theCircleUndone',

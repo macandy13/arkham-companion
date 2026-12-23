@@ -12,14 +12,17 @@ import {
   campaignDefinitionId,
   cardCode,
   interludeId,
+  resolutionId,
   scenarioId,
   supplyId,
   type CampaignCommand,
   type CampaignDefinition,
+  type CampaignLog,
   type InvestigatorCode,
   type SupplyShop,
   type SupplyTarget,
   type InterludeDefinition,
+  type InterludeId,
   type InterludeStep,
   type Difficulty,
 } from '../index';
@@ -41,6 +44,15 @@ const afterFirstScenario = makeCampaignLog({
   position: 1,
 });
 
+/** Roland and Daisy's log, the first scenario's game ending in "replay this scenario". */
+const afterReplayedFirstScenario = makeCampaignLog({
+  investigators: [rolandMember, daisyMember],
+  playedScenarios: [
+    { scenarioId: firstScenario, outcome: { kind: 'noResolution' }, replayed: true },
+  ],
+  position: 0,
+});
+
 describe('findDueInterlude', () => {
   const definition: CampaignDefinition = {
     id: campaignDefinitionId('test_campaign'),
@@ -55,6 +67,7 @@ describe('findDueInterlude', () => {
     ['after the scenario it follows', afterFirstScenario, theSurvivors],
     ['once it was played', { ...afterFirstScenario, playedInterludes: [theSurvivors] }, undefined],
     ['once the campaign is over', { ...afterFirstScenario, result: 'lost' as const }, undefined],
+    ['after a game of the scenario that must be replayed', afterReplayedFirstScenario, undefined],
   ])('%s', (_, log, due) => {
     expect(campaign.findDueInterlude(definition, log)?.id).toBe(due);
   });
@@ -70,6 +83,30 @@ describe('findDueInterlude', () => {
 
     expect(campaign.findDueInterlude(withPrologue, log)?.id).toBe(due);
   });
+
+  it.each<{ escaped: boolean; due: InterludeId | undefined }>([
+    { escaped: true, due: theSurvivors },
+    { escaped: false, due: undefined },
+  ])(
+    'offers an interlude played only if they escaped when escaped is $escaped',
+    ({ escaped, due }) => {
+      const onlyIfEscaped: CampaignDefinition = {
+        ...definition,
+        interludes: [
+          {
+            ...interludeOf(),
+            when: { kind: 'story', story: { kind: 'flag', key: 'escaped', value: true } },
+          },
+        ],
+      };
+      const log = {
+        ...afterFirstScenario,
+        story: { escaped: { kind: 'flag' as const, value: escaped } },
+      };
+
+      expect(campaign.findDueInterlude(onlyIfEscaped, log)?.id).toBe(due);
+    },
+  );
 });
 
 describe('proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, Agnes none)', () => {
@@ -424,6 +461,44 @@ describe('proposeInterlude', () => {
     },
   );
 
+  it.each<{ before: string[]; added: string[][]; written: string[][] }>([
+    { before: [], added: [['Journal']], written: [['Journal']] },
+    { before: ['Flute'], added: [['Journal']], written: [['Flute', 'Journal']] },
+    { before: ['Flute'], added: [['Flute']], written: [] },
+    {
+      before: ['Flute'],
+      added: [['Journal'], ['Formulae']],
+      written: [
+        ['Flute', 'Journal'],
+        ['Flute', 'Journal', 'Formulae'],
+      ],
+    },
+  ])(
+    'adds $added to the mementos list holding $before, writing $written',
+    ({ before, added, written }) => {
+      const log: CampaignLog = {
+        ...afterFirstScenario,
+        story: before.length > 0 ? { mementos: { kind: 'list', entries: before } } : {},
+      };
+
+      const proposal = campaign.proposeInterlude(
+        log,
+        interludeOf(
+          ...added.map((names) => ({ kind: 'addToList' as const, key: 'mementos', names })),
+        ),
+        [],
+      );
+
+      expect(proposal).toEqual({
+        kind: 'changes',
+        changes: written.map((entries) => ({
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'mementos', value: { kind: 'list', entries } },
+        })),
+      });
+    },
+  );
+
   it('turns the steps into campaign commands for each living investigator', () => {
     const proposal = campaign.proposeInterlude(
       { ...afterFirstScenario, investigators: [rolandMember, { ...daisyMember, fate: 'killed' }] },
@@ -757,6 +832,56 @@ describe('applyInterlude', () => {
     expect(
       campaignRejectionOf(() => campaign.applyInterlude(campaignContext, lost, interludeOf(), [])),
     ).toEqual({ code: 'interludeNotDue', interludeId: theSurvivors });
+  });
+
+  it('refuses an interlude after a game of its scenario that must be replayed', () => {
+    expect(
+      campaignRejectionOf(() =>
+        campaign.applyInterlude(campaignContext, afterReplayedFirstScenario, interludeOf(), []),
+      ),
+    ).toEqual({ code: 'interludeNotDue', interludeId: theSurvivors });
+  });
+
+  it('refuses an interlude whose condition the log does not meet', () => {
+    const onlyIfEscaped: InterludeDefinition = {
+      ...interludeOf(),
+      when: { kind: 'story', story: { kind: 'flag', key: 'escaped', value: true } },
+    };
+
+    expect(
+      campaignRejectionOf(() =>
+        campaign.applyInterlude(campaignContext, afterFirstScenario, onlyIfEscaped, []),
+      ),
+    ).toEqual({ code: 'interludeNotDue', interludeId: theSurvivors });
+  });
+
+  it('skips the second scenario straight to its Resolution 1, so none is left to play', () => {
+    const pathsAreKnown: InterludeDefinition = {
+      id: interludeId('paths_are_known'),
+      afterScenario: firstScenario,
+      skipsTo: resolutionId('R1'),
+      steps: [],
+    };
+
+    const twoScenariosFirstPlayed = makeCampaignLog({
+      scenarioIds: [firstScenario, secondScenario],
+      playedScenarios: [{ scenarioId: firstScenario, outcome: { kind: 'noResolution' } }],
+      position: 1,
+    });
+
+    const written = campaign.applyInterlude(
+      campaignContext,
+      twoScenariosFirstPlayed,
+      pathsAreKnown,
+      [],
+    );
+
+    expect(written.log.playedScenarios).toEqual([
+      { scenarioId: firstScenario, outcome: { kind: 'noResolution' } },
+      { scenarioId: secondScenario, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+    ]);
+    expect(campaign.findCurrentScenarioId(written.log)).toBeUndefined();
+    expect(written.log.playedInterludes).toEqual([interludeId('paths_are_known')]);
   });
 
   it('refuses an interlude played already', () => {

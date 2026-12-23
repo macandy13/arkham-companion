@@ -8,6 +8,7 @@ import {
   ghoulPriestExhaustedExport,
   ghoulPriestInCellarExport,
   lockedDoorOnRivertownExport,
+  midnightMasksForTwoExport,
   midnightMasksStartedExport,
   rolandHurtExport,
   rolandThreatenedExport,
@@ -38,6 +39,53 @@ test('the house map with Roland Banks in the Hallway', async ({ page }) => {
     .getByRole('figure', { name: 'House' })
     .getByRole('group', { name: 'Hallway' });
   await expect(hallway.getByRole('img', { name: 'Roland Banks' })).toBeVisible();
+});
+
+// Zoomed in as far as the map goes, its tiles are drawn wide enough to reach the near level
+// (ML.6b): each tile lays itself out like its card, the art on top, the shroud and clues under
+// it, and the Hallway's card text on the page below; the mock catalog prints none for the others.
+test('the house map zoomed in to the near level, each tile laid out like its card', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    'a phone rarely zooms a tile to the near level; its location mode prints the text',
+  );
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+  const house = page.getByRole('figure', { name: 'House' });
+  const hallway = house.getByRole('group', { name: 'Hallway' });
+
+  // Three presses zoom as far as the map goes (`MAX_ZOOM`).
+  // Each press waits for the zoom before it to come to rest: a press during the animation zooms
+  // from wherever it got to, which would leave the picture somewhere different each run. The
+  // tile's first rect, as the group's box takes in the whole scan its art crops.
+  const tileWidth = async () =>
+    Math.round((await hallway.locator('rect').first().boundingBox())?.width ?? 0);
+  const zoomInAndSettle = async () => {
+    await house.getByRole('button', { name: 'Zoom in' }).click();
+    let last = -1;
+    await expect
+      .poll(
+        async () => {
+          const width = await tileWidth();
+          const still = width === last;
+          last = width;
+          return still;
+        },
+        { intervals: [250] },
+      )
+      .toBe(true);
+  };
+  await zoomInAndSettle();
+  await zoomInAndSettle();
+  await zoomInAndSettle();
+
+  await expect(hallway.getByRole('region', { name: 'Card text' })).toContainText(
+    'Mock text for the screenshots',
+  );
 });
 
 test('the rooms in front of Roland Banks and Daisy Walker, each in their own lane', async ({
@@ -122,7 +170,7 @@ test('Roland Banks with four treacheries and the Ghoul Priest, scrolled on to th
   await expect(ghoulPriest).toBeInViewport({ ratio: 1 });
 });
 
-test('the Hallway’s details, its card with Roland Banks on it, on Roland Banks’ turn', async ({
+test('the Hallway’s details on Roland Banks’ turn, its upright card beside the page', async ({
   page,
 }) => {
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
@@ -133,7 +181,7 @@ test('the Hallway’s details, its card with Roland Banks on it, on Roland Banks
   const details = page
     .getByRole('dialog', { name: 'Hallway' })
     .or(page.getByRole('region', { name: 'Hallway' }));
-  // A picture in the dialog; on the phone a group, since its strips are buttons.
+  // An upright card in the dialog; on the phone the map's tile, a group, since its strips are buttons.
   await expect(details.getByLabel('The card of Hallway')).toBeVisible();
   await expect(details.getByRole('button', { name: 'Investigate · 1 action' })).toBeVisible();
 });
@@ -1015,6 +1063,34 @@ test('Arkham in The Midnight Masks on a phone, its tiles at the far level: large
   await expect(map.getByRole('img', { name: 'Connection symbol: moon', exact: true })).toHaveCSS(
     'opacity',
     '0',
+  );
+});
+
+// Arkham fitted to a phone draws its tiles at the far level, where each pawn is a dot in its
+// investigator's class colour: Roland Banks a guardian's blue ringed for his turn, the Fake Seeker
+// a seeker's orange beside him (ML.5b). A tablet fits Arkham at the middle level and can't zoom out
+// past the fit.
+test('Arkham for two on a phone: Roland Banks and the Fake Seeker as dots in their class colours', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a tablet or computer draws Arkham at the middle level');
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  await resumeImportedGame(
+    page,
+    'The Midnight Masks for two',
+    midnightMasksForTwoExport('The Midnight Masks for two'),
+  );
+  const map = page.getByRole('figure', { name: 'Arkham' });
+
+  await expect(map.getByRole('img', { name: /^Roland Banks/ })).toHaveAttribute(
+    'data-class',
+    'guardian',
+  );
+  await expect(map.getByRole('img', { name: /^Fake Seeker/ })).toHaveAttribute(
+    'data-class',
+    'seeker',
   );
 });
 

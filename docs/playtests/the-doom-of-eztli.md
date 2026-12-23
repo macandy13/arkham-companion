@@ -1,0 +1,55 @@
+# Playtest: The Doom of Eztli
+
+A checklist for playing _The Doom of Eztli_ (the second scenario of _The Forgotten Age_) at the table with the app, from Restless Nights to the resolution.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the map, the decks, the exploration deck, the enemies and the rounds; every treachery and most card texts are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+
+## Before the game
+
+- Play on from _The Untamed Wilds_ in a campaign of _The Forgotten Age_ (or start a standalone game of _The Doom of Eztli_, which skips Restless Nights).
+- Set up the physical table as the app shows it: only the Entryway is in play; the exploration deck holds the five single-sided Ancient locations and one each of Ill Omen, Deep Dark, Final Mistake, Entombed and Crypt Chill; the Harbinger of Valusia, the Chamber of Time, the Relic of Ages and the Poisoned weaknesses are set aside.
+
+## What to check, in game order
+
+**Restless Nights (after The Untamed Wilds)**
+
+- [ ] Each investigator without a blanket picks 1 physical or 1 mental trauma.
+- [ ] The group crosses off one provisions per investigator; the players choose whose. For each one missing, the app asks by hand for an investigator Low on Rations.
+- [ ] The lead picks the lookout: 2 experience with binoculars, 1 mental trauma without.
+- [ ] Medicine and The Poison Spreads are done by hand.
+
+**Setup**
+
+- [ ] Every investigator starts at the revealed Entryway; the encounter deck has 29 cards, the exploration deck 10.
+- [ ] The by-hand setup line names the introduction to read, Low on Rations (3 fewer resources), a Poisoned weakness already in a deck, and the extra doom on the Entryway after a replay.
+
+**The reference card**
+
+- [ ] The skull is -1, or -3 with doom on your location (-2 or -4 on Hard and Expert).
+- [ ] The cultist and the tablet count the locations with doom (the total doom on locations on Hard and Expert).
+- [ ] The elder thing reveals another token and places 1 doom on your location if you fail (always on Hard and Expert).
+
+**Agenda 1, Something Stirs…; agenda 2, The Temple Warden**
+
+- [ ] Agenda 1 advancing leaves the doom on locations and removes the rest.
+- [ ] Agenda 1's back (the Harbinger spawns at the location with the most doom) and agenda 2's back (everyone who hasn't resigned is defeated) are done by hand.
+
+**Act 1, Into the Ruins; act 2, Magic and Science; act 3, Escape the Ruins**
+
+- [ ] The acts' Explore action explores for the investigator taking it.
+- [ ] Act 1 advancing shuffles the Chamber of Time into the exploration deck. Without chalk, "Move to" puts the act in the victory display: its Vengeance 1 then counts for Yig's Fury.
+- [ ] Act 2's clues may be spent only in the Chamber of Time; its back (the Relic of Ages to an investigator there, the locations laid out in a line) is done by hand.
+- [ ] Act 3's objective: once every undefeated investigator has resigned at the Entryway, the game ends.
+
+**Enemies and treacheries**
+
+- [ ] The Harbinger of Valusia's resources and vanishing are done by hand.
+- [ ] Ancestral Fear: discarded by hand for its doom option, it stays in the discard pile; otherwise it goes to the victory display.
+- [ ] Underground Ruins counts for vengeance while an enemy is there: add it to Yig's Fury by hand.
+
+**The end**
+
+- [ ] With anyone defeated: four or more marks under Yig's Fury kill each defeated investigator, otherwise three marks are added.
+- [ ] Everyone defeated: Resolution 2 (Alejandro recovered the relic) with four or more marks, otherwise Resolution 3.
+- [ ] Everyone resigned at act 3 holding the Relic of Ages: Resolution 1 (one investigator may earn it). If anyone was defeated, the app asks you to pick Resolution 1 or 3. The log says "no resolution" for now (#2143).
+- [ ] Resolution 3's choice (go back in, Resolution 4, or destroy the temple, Resolution 5) is done by hand (#2103).
+- [ ] Yig's Fury gains the vengeance points in the victory display; each investigator earns its victory points; the Harbinger's damage is noted by hand.

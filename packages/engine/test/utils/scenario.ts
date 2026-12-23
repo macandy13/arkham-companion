@@ -53,20 +53,29 @@ export interface StartOptions {
   playerCount?: number;
   seed?: number;
   difficulty?: Difficulty;
-  /** The answer to each setup question the scenario asks (`SetupOptions.choices`). */
+  /** Answers to setup questions the scenario asks (`SetupOptions.choices`), over the first options. */
   choices?: Readonly<Record<string, string>>;
 }
 
-/** The state after compiling and starting `ctx.scenario` with the first `playerCount` standard investigators. */
+/**
+ * The state after compiling and starting `ctx.scenario` with the first `playerCount` standard
+ * investigators, each setup question answered as `choices` says or else with its first option, as
+ * the app's setup screen starts.
+ */
 export function startScenario(
   ctx: ScenarioContext,
   { playerCount = 1, seed = 1, difficulty = 'standard', choices }: StartOptions = {},
 ): GameState {
+  const firstAnswers = Object.fromEntries(
+    scenario
+      .setupChoicesOf(ctx.scenario.setup)
+      .map((question) => [question.key, question.options[0]?.key ?? '']),
+  );
   const options = makeSetupOptions({
     difficulty,
     seed,
     investigators: investigatorSeats(playerCount),
-    ...(choices && { choices }),
+    choices: { ...firstAnswers, ...choices },
   });
   return execute(ctx, emptyState(), scenario.compileSetup(ctx, options)).state;
 }

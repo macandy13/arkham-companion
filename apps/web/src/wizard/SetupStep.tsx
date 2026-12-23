@@ -1,6 +1,7 @@
 import type { Difficulty } from '@arkham/engine';
 import { useTranslation } from 'react-i18next';
 import { SetupQuestions } from './SetupQuestions';
+import { newGameFacts } from './setupQuestions';
 import { chosenScenario, DIFFICULTIES, type WizardChoices } from './wizardState';
 
 interface SetupStepProps {
@@ -36,6 +37,7 @@ export function SetupStep({ choices, onChange }: SetupStepProps) {
       {scenario && (
         <SetupQuestions
           setup={scenario.definition.setup}
+          facts={newGameFacts(scenario.definition, choices.difficulty, choices.seats.length)}
           picked={choices.setupChoices}
           onChange={(setupChoices) => onChange({ setupChoices })}
         />

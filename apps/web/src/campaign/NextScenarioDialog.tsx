@@ -65,6 +65,11 @@ export function NextScenarioDialog({
   const eliminated = eliminatedMembers(log);
   const investigators = catalog.status === 'ready' ? catalog.catalog.investigators : [];
   const team = chosenInvestigators(investigators, teamAfter(log, chosen));
+  const facts = scenarioApi.setupFacts(scenario.definition, {
+    campaign: log,
+    difficulty: log.difficulty,
+    playerCount: log.investigators.length,
+  });
   const nameOf = (code: InvestigatorCode) =>
     investigators.find((investigator) => investigator.code === code)?.name ?? code;
   const candidatesFor = (member: CampaignInvestigator) =>
@@ -97,7 +102,7 @@ export function NextScenarioDialog({
           },
           seed: drawSeed(),
           replacements: chosen,
-          choices: setupAnswers(scenario.definition.setup, picked),
+          choices: setupAnswers(scenario.definition.setup, facts, picked),
         }),
       'Could not set the next scenario up.',
     );
@@ -238,6 +243,7 @@ export function NextScenarioDialog({
             )}
             <SetupQuestions
               setup={scenario.definition.setup}
+              facts={facts}
               picked={picked}
               onChange={setPicked}
             />

@@ -1006,6 +1006,70 @@ describe('proposeResolution', () => {
   });
 });
 
+describe('proposeResolution for a resolution that replays the scenario', () => {
+  /** R2 replays the scenario and notes that act 2 was reached; R1 records the paths. */
+  const resolutions: ScenarioResolutions = {
+    byId: {
+      [r1]: [{ kind: 'record', key: 'pathsKnown', value: { kind: 'count', value: 4 } }],
+      [resolutionId('R2')]: [
+        { kind: 'record', key: 'reachedActTwo', value: { kind: 'flag', value: true } },
+        { kind: 'replay', keep: 'trauma' },
+      ],
+    },
+    none: [],
+  };
+  const doubt = campaign.handWrittenRecord('Doubt');
+  const log = makeCampaignLog({
+    investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
+  });
+
+  it('proposes the replay after the resolution’s own record, leaving out the Doubt the players raised and the elder thing the game added', () => {
+    const { context, state } = table.withCampaign(log).start();
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(
+        context,
+        state,
+        { type: 'RecordCampaignStory', key: doubt, value: { kind: 'count', value: 2 } },
+        { type: 'ChangeChaosBag', token: 'elderThing', change: 'add', lasts: 'campaign' },
+        endWith(resolutionId('R2')),
+      ),
+      resolutions,
+    );
+
+    expect(proposal).toEqual([
+      {
+        kind: 'command',
+        command: {
+          type: 'RecordStory',
+          key: 'reachedActTwo',
+          value: { kind: 'flag', value: true },
+        },
+      },
+      {
+        kind: 'command',
+        command: { type: 'ReplayScenario', outcome: { kind: 'resolution', id: 'R2' } },
+      },
+    ]);
+  });
+
+  it('keeps the physical trauma of bob’s defeat by damage', () => {
+    const { context, state } = table.withCampaign(log).start();
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(context, state, takeDamage(8, bob), endWith(resolutionId('R2'))),
+      resolutions,
+    );
+
+    expect(proposal).toContainEqual({
+      kind: 'command',
+      command: { type: 'AddTrauma', code: bobCode, kind: 'physical', amount: 1 },
+    });
+  });
+});
+
 describe('proposeResolution for a resolution the players picked', () => {
   const resolutions: ScenarioResolutions = {
     byId: {
@@ -1110,6 +1174,8 @@ describe('proposeResolution with steps that read the game', () => {
   const herman = cardCode('herman_collins');
   const maskedHunter = cardCode('the_masked_hunter');
   const firstAgenda = cardCode('predator_or_prey');
+  const litaChantler = cardCode('lita_chantler');
+  const alejandroVela = cardCode('alejandro_vela');
   /** At the first agenda: Drew was defeated, Herman is engaged with alice, the Masked Hunter is set aside. */
   const masksTable = table
     .withAgenda(instanceId('agenda_1'), blankAgenda('predator_or_prey', null))
@@ -1256,11 +1322,16 @@ describe('proposeResolution with steps that read the game', () => {
       { kind: 'story', story: { kind: 'atLeastNames', key: 'cultistsWhoGotAway', count: 1 } },
       false,
     ],
+    ['Alice earned Lita Chantler', { kind: 'earnedCard', card: litaChantler }, true],
+    ['anyone earned Alejandro Vela', { kind: 'earnedCard', card: alejandroVela }, false],
   ] satisfies [string, AbilityCondition, boolean][])(
     'reads the campaign log: takes the "then" steps only when %s',
     (_, condition, holds) => {
       const houseStanding = makeCampaignLog({
-        investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
+        investigators: [
+          { ...campaignMember('alice', 'Alice', 8, 6), earnedCards: [litaChantler] },
+          campaignMember('bob', 'Bob', 8, 6),
+        ],
         story: { houseStillStanding: { kind: 'flag', value: true } },
       });
       const { context, state } = table.withCampaign(houseStanding).start();
@@ -1578,6 +1649,20 @@ describe('applyResolution', () => {
     expect(log.playedScenarios).toEqual([
       { scenarioId: CUSTOM_SCENARIO, outcome: { kind: 'noResolution' } },
     ]);
+  });
+
+  it('keeps the scenario current when the players confirm a replay, recording the game as replayed', () => {
+    const { context, state } = table.start();
+    const ended = stateAfter(context, state, endWith(r1));
+
+    const { log } = campaign.applyResolution(campaignContext, atTheTablesScenario, ended, [
+      { type: 'ReplayScenario', outcome: { kind: 'resolution', id: r1 } },
+    ]);
+
+    expect(log.playedScenarios).toEqual([
+      { scenarioId: CUSTOM_SCENARIO, outcome: { kind: 'resolution', id: 'R1' }, replayed: true },
+    ]);
+    expect(log.position).toBe(0);
   });
 
   it('rejects a game that is still running', () => {
