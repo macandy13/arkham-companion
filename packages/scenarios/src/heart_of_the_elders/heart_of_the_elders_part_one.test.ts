@@ -25,6 +25,7 @@ import {
 import {
   answer,
   codesIn,
+  idsIn,
   daisyMember,
   makeCampaignLog,
   resolutionSummary,
@@ -219,10 +220,23 @@ describe('Heart of the Elders, Part 1 acts', () => {
   it('adds a pillar token for 1 clue from Roland and 1 from Daisy at the Mouth', () => {
     const table = atActTwo(2);
 
-    table.useCardAction(roland, instanceId(`${codes.openingTheMaw}#1`));
+    table.useCardAction(roland, instanceId(`${codes.openingTheMaw}#1`), 0, [
+      [roland, 1],
+      [daisy, 1],
+    ]);
 
     expect(table.state.cards[mouth]?.tokens.resource).toBe(3);
-    // The Winged Serpent, engaged with Roland at the Mouth, cannot make attacks of opportunity.
+    expect(table.state.investigators.map(({ tokens }) => tokens.clue)).toEqual([1, 1]);
+  });
+
+  it('lets The Winged Serpent, ready and engaged with Roland at the Mouth, make no attack of opportunity as he acts', () => {
+    const table = atActTwo(2);
+
+    table.useCardAction(roland, instanceId(`${codes.openingTheMaw}#1`), 0, [
+      [roland, 1],
+      [daisy, 1],
+    ]);
+
     expect(table.state.pending).toEqual([]);
   });
 
@@ -300,6 +314,33 @@ describe('Heart of the Elders, Part 1 symbol tokens in Roland’s intellect test
       started(undefined, difficulty),
       { investigatorId: roland, skill: 'intellect', difficulty: 2, locationId: mouth },
       { tokens: [token] },
+    );
+
+    expect(suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change).toBe(change);
+  });
+});
+
+describe('Heart of the Elders, Part 1 skull token in Roland’s intellect test at the Ruins the mapped way forward put into play, not a Cave', () => {
+  it.each<{ difficulty: Difficulty; change: number }>([
+    { difficulty: 'standard', change: -1 },
+    { difficulty: 'hard', change: -2 },
+  ])('reads $change on $difficulty', ({ difficulty, change }) => {
+    const mapped = makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      story: { [story.mappedOutTheWayForward]: yes },
+      scenarioIds: [heartOfTheEldersPartOne.id],
+      difficulty,
+    });
+    const state = started(mapped);
+    const ruinsInPlay = instanceId(
+      idsIn(state, { kind: 'location', mapId: PILLARS_OF_JUDGMENT }).find((id) => id !== mouth) ??
+        '',
+    );
+    const suggestion = skillTestSuggestion(
+      ctx,
+      stateAfter(ctx, state, { type: 'MoveInvestigator', investigatorId: roland, to: ruinsInPlay }),
+      { investigatorId: roland, skill: 'intellect', difficulty: 2, locationId: ruinsInPlay },
+      { tokens: ['skull'] },
     );
 
     expect(suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change).toBe(change);
