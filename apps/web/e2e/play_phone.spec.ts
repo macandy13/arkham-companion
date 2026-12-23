@@ -288,9 +288,9 @@ test('read Arkham at the far level on a phone and zoom in to its symbols', async
 
 // Journey: on a phone, the woods of The Witching Hour lie in a lane for each investigator below the
 // map. Swipe the investigators along to Daisy Walker: the map zooms to her lane, so the Attic in
-// front of her is on the screen with her panel and Roland Banks' lane is not. Swipe back to Roland Banks: the map follows to his.
-// A lane taller than the screen is wide fits by its height, so at most a sliver of the lane beside
-// it shows at the edge.
+// front of her is on the screen with her panel and at most a sliver of Roland Banks' lane shows at
+// the edge (a lane is narrower than the phone's screen, so the map fits it by its height). Swipe
+// back to Roland Banks: the map follows to his.
 test('swipe to an investigator on a phone and the map shows their lane', async ({ page }) => {
   const map = page.getByRole('figure', { name: 'Study' });
   const lane = (name: string) => map.getByRole('group', { name: `In front of ${name}` });
