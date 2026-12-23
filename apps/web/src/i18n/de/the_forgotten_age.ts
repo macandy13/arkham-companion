@@ -33,7 +33,27 @@ export const theForgottenAgeTexts = {
   campaigns: { theForgottenAge: 'The Forgotten Age' },
   story: {
     theForgottenAge: {
-      interludes: { 'the-forgotten-age-prologue': 'Prolog', 'restless-nights': 'Unruhige Nächte' },
+      interludes: {
+        'the-forgotten-age-prologue': 'Prolog',
+        'restless-nights': 'Unruhige Nächte',
+        'expeditions-end': 'Das Ende der Expedition',
+      },
+      expeditionsEnd: {
+        relic:
+          'Zurück in Arkham: Entscheidet gemeinsam, was mit dem Relikt der Zeitalter geschieht:',
+        museum: 'Es gehört in ein Museum: Gebt es Alejandro, damit er es erforscht.',
+        hide: 'Es ist zu gefährlich, um es auszustellen: Versteckt es bei Harlan Earnstone.',
+        removeAlejandro: 'Ist Alejandro Vela im Deck eines Ermittlers, entfernt ihn daraus.',
+        ichtaca:
+          'Threads of Fate beginnt: Ichtaca will gerade euer Haus verlassen. Der Ermittlungsleiter entscheidet:',
+        stopHer: 'Haltet sie auf, bis sie erzählt, was vor sich geht.',
+        letHerLeave: 'Lasst sie gehen.',
+        ownPath: 'Alejandro und Ichtaca scheinen beide etwas zu verbergen. Entscheidet gemeinsam:',
+        beWary: 'Seid vorsichtig und geht euren eigenen Weg.',
+        listen: 'Hört vielleicht doch auf sie.',
+        removeCultistAndTablet:
+          'Entfernt alle Kultisten- und Tafel-Marker aus dem Chaosbeutel. Ab jetzt darf niemand Alejandro Vela oder Ichtaca in sein Deck aufnehmen: Wann immer ihr einen von beiden aufnehmen könntet, erhält stattdessen jeder Ermittler 2 Erfahrung.',
+      },
       lowOnRations:
         'Knappe Rationen: Wählt einen Ermittler, der das nächste Szenario mit 3 Ressourcen weniger beginnt.',
       medicineAndPoison:
@@ -52,6 +72,13 @@ export const theForgottenAgeTexts = {
       clearedAPathToTheRuins: { yes: 'Ihr habt einen Weg zu den Ruinen von Eztli freigelegt.' },
       investigatorsRecoveredTheRelic: { yes: 'Ihr habt das Relikt der Zeitalter geborgen.' },
       alejandroRecoveredTheRelic: { yes: 'Alejandro hat das Relikt der Zeitalter geborgen.' },
+      gaveRelicToAlejandro: { yes: 'Ihr habt das Relikt Alejandro gegeben.' },
+      gaveRelicToHarlan: { yes: 'Ihr habt das Relikt Harlan Earnstone gegeben.' },
+      earnedAlejandrosTrust: { yes: 'Ihr habt Alejandros Vertrauen gewonnen.' },
+      alejandroOnHisOwn: { yes: 'Alejandro forscht allein weiter.' },
+      listenedToIchtaca: { yes: 'Ihr habt Ichtacas Geschichte angehört.' },
+      ichtacaLeftWithoutYou: { yes: 'Ichtaca ist ohne euch gegangen.' },
+      forgingOwnPath: { yes: 'Ihr geht euren eigenen Weg.' },
     },
   },
 } satisfies CampaignTexts;

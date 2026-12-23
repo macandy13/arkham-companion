@@ -17,8 +17,15 @@ import {
   wendy,
 } from '@arkham/engine/test/utils';
 import { describe, expect, it } from 'vitest';
+import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
+import { UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
-import { theForgottenAge, FORGOTTEN_AGE_PROLOGUE, RESTLESS_NIGHTS } from './campaign';
+import {
+  EXPEDITIONS_END,
+  FORGOTTEN_AGE_PROLOGUE,
+  RESTLESS_NIGHTS,
+  theForgottenAge,
+} from './campaign';
 import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP } from './supplies';
 
 const supplies = FORGOTTEN_AGE_SUPPLIES;
@@ -166,6 +173,145 @@ describe('Restless Nights (Roland carries a blanket, binoculars and 1 provisions
           ],
         },
         { kind: 'byHand', textKey: 'story.theForgottenAge.medicineAndPoison' },
+      ],
+    });
+  });
+});
+
+describe("Expedition's End", () => {
+  const yes = { kind: 'flag', value: true } as const;
+  const afterTheDoomOfEztli = (story: CampaignLog['story']): CampaignLog =>
+    makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      story,
+      playedScenarios: [
+        { scenarioId: theUntamedWilds.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+        { scenarioId: theDoomOfEztli.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+      ],
+      playedInterludes: [FORGOTTEN_AGE_PROLOGUE.id, RESTLESS_NIGHTS.id],
+      position: 2,
+    });
+  const investigatorsHaveTheRelic = afterTheDoomOfEztli({ investigatorsRecoveredTheRelic: yes });
+  const alejandroHasTheRelic = afterTheDoomOfEztli({ alejandroRecoveredTheRelic: yes });
+  const relic = 'story.theForgottenAge.expeditionsEnd.relic';
+  const ichtaca = 'story.theForgottenAge.expeditionsEnd.ichtaca';
+  const ownPath = 'story.theForgottenAge.expeditionsEnd.ownPath';
+  const [museum, hide] = [0, 1];
+  const [stopHer, letHerLeave] = [0, 1];
+  const [beWary, listen] = [0, 1];
+
+  it('is read after The Doom of Eztli', () => {
+    expect(campaign.findDueInterlude(theForgottenAge, investigatorsHaveTheRelic)).toBe(
+      EXPEDITIONS_END,
+    );
+  });
+
+  it.each([
+    { holder: 'the investigators', log: investigatorsHaveTheRelic, question: relic },
+    { holder: 'Alejandro', log: alejandroHasTheRelic, question: ichtaca },
+  ])('first asks $question when $holder recovered the relic', ({ log, question }) => {
+    const proposal = campaign.proposeInterlude(log, EXPEDITIONS_END, []);
+
+    expect(proposal).toMatchObject({ kind: 'question', question: { questionKey: question } });
+  });
+
+  it('gives the relic to the museum, with Alejandro and a tablet token, then listens to Ichtaca', () => {
+    const proposal = campaign.proposeInterlude(investigatorsHaveTheRelic, EXPEDITIONS_END, [
+      museum,
+      stopHer,
+    ]);
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'gaveRelicToAlejandro', value: yes },
+        },
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'earnedAlejandrosTrust', value: yes },
+        },
+        {
+          kind: 'choice',
+          options: [
+            { type: 'EarnCard', code: roland.code, card: UNTAMED_WILDS_CODES.alejandroVela },
+            { type: 'EarnCard', code: daisy.code, card: UNTAMED_WILDS_CODES.alejandroVela },
+          ],
+        },
+        { kind: 'command', command: { type: 'AddChaosToken', token: 'tablet' } },
+        { kind: 'command', command: { type: 'RecordStory', key: 'listenedToIchtaca', value: yes } },
+        { kind: 'command', command: { type: 'AddChaosToken', token: 'cultist' } },
+      ],
+    });
+  });
+
+  it('asks whether to forge their own path once they hid the relic and let Ichtaca leave', () => {
+    const proposal = campaign.proposeInterlude(investigatorsHaveTheRelic, EXPEDITIONS_END, [
+      hide,
+      letHerLeave,
+    ]);
+
+    expect(proposal).toMatchObject({ kind: 'question', question: { questionKey: ownPath } });
+  });
+
+  it('hides the relic with Harlan and forges their own path, trading the tokens for an elder thing', () => {
+    const proposal = campaign.proposeInterlude(investigatorsHaveTheRelic, EXPEDITIONS_END, [
+      hide,
+      letHerLeave,
+      beWary,
+    ]);
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'command', command: { type: 'RecordStory', key: 'gaveRelicToHarlan', value: yes } },
+        { kind: 'command', command: { type: 'RecordStory', key: 'alejandroOnHisOwn', value: yes } },
+        { kind: 'byHand', textKey: 'story.theForgottenAge.expeditionsEnd.removeAlejandro' },
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'ichtacaLeftWithoutYou', value: yes },
+        },
+        { kind: 'command', command: { type: 'RecordStory', key: 'forgingOwnPath', value: yes } },
+        { kind: 'byHand', textKey: 'story.theForgottenAge.expeditionsEnd.removeCultistAndTablet' },
+        { kind: 'command', command: { type: 'AddChaosToken', token: 'elderThing' } },
+      ],
+    });
+  });
+
+  it('only remembers that Ichtaca left when they hid the relic but listen to her after all', () => {
+    const proposal = campaign.proposeInterlude(investigatorsHaveTheRelic, EXPEDITIONS_END, [
+      hide,
+      letHerLeave,
+      listen,
+    ]);
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'command', command: { type: 'RecordStory', key: 'gaveRelicToHarlan', value: yes } },
+        { kind: 'command', command: { type: 'RecordStory', key: 'alejandroOnHisOwn', value: yes } },
+        { kind: 'byHand', textKey: 'story.theForgottenAge.expeditionsEnd.removeAlejandro' },
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'ichtacaLeftWithoutYou', value: yes },
+        },
+      ],
+    });
+  });
+
+  it('lets Ichtaca leave without asking about their own path when Alejandro recovered the relic', () => {
+    const proposal = campaign.proposeInterlude(alejandroHasTheRelic, EXPEDITIONS_END, [
+      letHerLeave,
+    ]);
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'ichtacaLeftWithoutYou', value: yes },
+        },
       ],
     });
   });

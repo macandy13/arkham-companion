@@ -3,8 +3,10 @@ import {
   interludeId,
   type CampaignDefinition,
   type InterludeDefinition,
+  type InterludeStep,
 } from '@arkham/engine';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
+import { UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
 import { FORGOTTEN_AGE_STORY } from './story';
 import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP } from './supplies';
@@ -62,9 +64,114 @@ export const RESTLESS_NIGHTS: InterludeDefinition = {
   ],
 };
 
+const yes = { kind: 'flag', value: true } as const;
+const expeditionsEnd = 'story.theForgottenAge.expeditionsEnd';
+
 /**
- * The Forgotten Age, so far its prologue, The Untamed Wilds, Restless Nights and The Doom of
- * Eztli; the next scenarios join as they are entered (MC6). The campaign bag is the one its
+ * Threads of Fate's introduction, where the lead investigator decides whether to make Ichtaca tell
+ * her story. Letting her leave offers the investigators who hid the relic with Harlan Earnstone
+ * (`offerOwnPath`) to forge their own path: the bag then loses every cultist and tablet token,
+ * by hand as their number depends on the campaign so far, and gains an elder thing.
+ */
+function talkToIchtaca(offerOwnPath: boolean): InterludeStep {
+  const ownPath: InterludeStep = {
+    kind: 'decide',
+    questionKey: `${expeditionsEnd}.ownPath`,
+    options: [
+      {
+        labelKey: `${expeditionsEnd}.beWary`,
+        steps: [
+          { kind: 'record', key: story.forgingOwnPath, value: yes },
+          { kind: 'byHand', textKey: `${expeditionsEnd}.removeCultistAndTablet` },
+          { kind: 'addChaosToken', token: 'elderThing' },
+        ],
+      },
+      { labelKey: `${expeditionsEnd}.listen`, steps: [] },
+    ],
+  };
+  return {
+    kind: 'decide',
+    questionKey: `${expeditionsEnd}.ichtaca`,
+    options: [
+      {
+        labelKey: `${expeditionsEnd}.stopHer`,
+        steps: [
+          { kind: 'record', key: story.listenedToIchtaca, value: yes },
+          { kind: 'addChaosToken', token: 'cultist' },
+        ],
+      },
+      {
+        labelKey: `${expeditionsEnd}.letHerLeave`,
+        steps: [
+          { kind: 'record', key: story.ichtacaLeftWithoutYou, value: yes },
+          ...(offerOwnPath ? [ownPath] : []),
+        ],
+      },
+    ],
+  };
+}
+
+/**
+ * Interlude II, Expedition's End, after The Doom of Eztli. The investigators who recovered the
+ * relic decide where it goes: to Alejandro and the museum (any one investigator may add Alejandro
+ * Vela to their deck, and the bag gains a tablet token) or hidden with Harlan Earnstone (Alejandro
+ * leaves any deck he is in, by hand). When Alejandro recovered it, there is nothing to decide.
+ *
+ * Threads of Fate's introduction follows here, as it writes only to the log and the bag, before
+ * the scenario's setup, which reads what it wrote. Each path asks the Ichtaca question itself,
+ * since a `when` reads the log as it was before this interlude and would miss the relic's
+ * custody decided just now.
+ */
+export const EXPEDITIONS_END: InterludeDefinition = {
+  id: interludeId('expeditions-end'),
+  afterScenario: theDoomOfEztli.id,
+  steps: [
+    {
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: story.investigatorsRecoveredTheRelic, value: true },
+      },
+      then: [
+        {
+          kind: 'decide',
+          questionKey: `${expeditionsEnd}.relic`,
+          options: [
+            {
+              labelKey: `${expeditionsEnd}.museum`,
+              steps: [
+                { kind: 'record', key: story.gaveRelicToAlejandro, value: yes },
+                { kind: 'record', key: story.earnedAlejandrosTrust, value: yes },
+                {
+                  kind: 'earnCard',
+                  to: 'each',
+                  card: UNTAMED_WILDS_CODES.alejandroVela,
+                  choose: true,
+                },
+                { kind: 'addChaosToken', token: 'tablet' },
+                talkToIchtaca(false),
+              ],
+            },
+            {
+              labelKey: `${expeditionsEnd}.hide`,
+              steps: [
+                { kind: 'record', key: story.gaveRelicToHarlan, value: yes },
+                { kind: 'record', key: story.alejandroOnHisOwn, value: yes },
+                { kind: 'byHand', textKey: `${expeditionsEnd}.removeAlejandro` },
+                talkToIchtaca(true),
+              ],
+            },
+          ],
+        },
+      ],
+      otherwise: [talkToIchtaca(false)],
+    },
+  ],
+};
+
+/**
+ * The Forgotten Age, so far its prologue, The Untamed Wilds, Restless Nights, The Doom of
+ * Eztli and Expedition's End; the next scenarios join as they are entered (MC6). The campaign bag is the one its
  * guide lists, which the scenario plays with too. The log shows each investigator's supplies and
  * Yig's Fury as tally marks.
  */
@@ -72,7 +179,7 @@ export const theForgottenAge: CampaignDefinition = {
   id: campaignDefinitionId('the-forgotten-age'),
   scenarios: [theUntamedWilds.id, theDoomOfEztli.id],
   chaosBag: theUntamedWilds.chaosBag,
-  interludes: [FORGOTTEN_AGE_PROLOGUE, RESTLESS_NIGHTS],
+  interludes: [FORGOTTEN_AGE_PROLOGUE, RESTLESS_NIGHTS, EXPEDITIONS_END],
   log: {
     notes: [
       story.waitedForAdditionalSupplies,
@@ -83,6 +190,11 @@ export const theForgottenAge: CampaignDefinition = {
       story.clearedAPathToTheRuins,
       story.investigatorsRecoveredTheRelic,
       story.alejandroRecoveredTheRelic,
+      story.gaveRelicToAlejandro,
+      story.gaveRelicToHarlan,
+      story.earnedAlejandrosTrust,
+      story.alejandroOnHisOwn,
+      story.forgingOwnPath,
     ],
     sheets: [{ kind: 'tally', record: story.yigsFury }],
     supplies: true,
