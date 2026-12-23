@@ -43,7 +43,7 @@ export type SupplyTarget = { readonly carrying: SupplyId } | { readonly lacking:
 type StepTrauma = TraumaKind | 'physicalOrMental';
 
 /**
- * What a `pickBySupply` step changes for the investigator the players pick: experience or
+ * What a `pickBySupply` step changes for the investigator the lead investigator picks: experience or
  * trauma, as an `awardXp` or `addTrauma` step does for its targets.
  */
 type PickedChange =

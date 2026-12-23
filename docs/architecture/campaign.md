@@ -46,7 +46,7 @@ A scenario's resolutions are data on `ScenarioDefinition.resolutions` ([`resolut
 - a record the players pick among `values` (`recordChoice`, a `choice`, when a draw at the table decides),
 - vengeance (`addVengeance`, The Forgotten Age): a count record (Yig's Fury) raised by the vengeance points of the victory display as the scenario ends (`vengeancePoints`, the same cards `victoryPoints` counts, `CardStats.vengeance`),
 - supplies crossed off (`useSupplies`, read from the log a resolution's game copied, `StepReader.carried`): one each or with `choose` by one the players pick ("any one investigator must cross off one gasoline"), all of it, or `perInvestigator` one per investigator from the group's pool, offered as a `choice` of `UseGroupSupplies` splits (the most even first) when more than one is possible and proposed directly when the split is forced, its `short` steps following once for each one missing ("choose an investigator to read Low on Rations"); whoever carries none is passed over,
-- one investigator the players pick, changed one way if they carry a supply and another if not (`pickBySupply`, an interlude's; Restless Nights' lookout earns 2 experience with binoculars, 1 mental trauma without),
+- one investigator the lead investigator picks, changed one way if they carry a supply and another if not (`pickBySupply`, an interlude's; Restless Nights' lookout earns 2 experience with binoculars, 1 mental trauma without),
 - or a step the players do by hand.
 
 An investigator step changes each investigator its target names or, with `choose`, offers a `choice` of one of them. An interlude's target is the living team (`each`) or those of them who carry a supply or carry none (`{ carrying }`, `{ lacking }`: "each investigator without a blanket").
