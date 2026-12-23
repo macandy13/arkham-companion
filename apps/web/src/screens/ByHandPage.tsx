@@ -1,9 +1,8 @@
-import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { matchingFirst } from '@arkham/util';
 import type { BoardView, DecisionView, InvestigatorView } from '@arkham/engine';
-import { cardText } from '../catalog/cardText';
+import { cardLines } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
 import { ActionGroup } from './ActionRow';
 import { MoveToAction } from './MoveToAction';
@@ -64,23 +63,6 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
       </footer>
     </>
   );
-}
-
-/**
- * A card's text as the text of its job row, one line of the card per line of the row: a row is a
- * label, which holds no paragraphs.
- */
-function cardLines(text: string) {
-  return text
-    .split('\n')
-    .filter((line) => line.trim() !== '')
-    .map((line, index) => (
-      // A space between the lines, so the row's name doesn't run them together.
-      <Fragment key={index}>
-        {index > 0 && ' '}
-        <span data-part="line">{cardText(line)}</span>
-      </Fragment>
-    ));
 }
 
 /**

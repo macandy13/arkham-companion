@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import './card_text.css';
 
@@ -84,10 +84,26 @@ export function plainCardText(text: string): string {
  * the markup `cardText` reads.
  */
 export function cardParagraphs(text: string): ReactNode[] {
-  return text
-    .split('\n')
-    .filter((line) => line.trim() !== '')
-    .map((line, index) => <p key={index}>{cardText(line)}</p>);
+  return printedLines(text).map((line, index) => <p key={index}>{cardText(line)}</p>);
+}
+
+/**
+ * Card text of several lines as one line span each (`data-part="line"`), for a place that holds
+ * no paragraphs, such as a label: the text of a by-hand card's job row (`ByHandPage`).
+ */
+export function cardLines(text: string): ReactNode[] {
+  return printedLines(text).map((line, index) => (
+    // A space between the lines, so a label's name doesn't run them together.
+    <Fragment key={index}>
+      {index > 0 && ' '}
+      <span data-part="line">{cardText(line)}</span>
+    </Fragment>
+  ));
+}
+
+/** The lines of a card's text that print something. */
+function printedLines(text: string): string[] {
+  return text.split('\n').filter((line) => line.trim() !== '');
 }
 
 /** A game symbol in running text, named by its skill. */
