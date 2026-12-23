@@ -1,6 +1,6 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of 24d9506, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of 0b366dc, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
 
@@ -9,7 +9,7 @@ _The goldens this PR changes, as of 24d9506, from the PR preview workflow; updat
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
 <tr><th>Before</th><td>New</td><td>Unchanged</td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2171/screencasts/the-house-map-zoomed-in-to-the-near-level-each-tile-laid-out-like-its-card-desktop-after.png?v=24d9506" alt="Desktop after" width="560"></td><td>Unchanged</td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2171/screencasts/the-house-map-zoomed-in-to-the-near-level-each-tile-laid-out-like-its-card-desktop-after.png?v=0b366dc" alt="Desktop after" width="560"></td><td>Unchanged</td></tr>
 </table>
 
 <!-- screencasts:end -->
