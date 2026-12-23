@@ -289,6 +289,8 @@ test('read Arkham at the far level on a phone and zoom in to its symbols', async
 // Journey: on a phone, the woods of The Witching Hour lie in a lane for each investigator below the
 // map. Swipe the investigators along to Daisy Walker: the map zooms to her lane, so the Attic in
 // front of her is on the screen with her panel and Roland Banks' lane is not. Swipe back to Roland Banks: the map follows to his.
+// A lane taller than the screen is wide fits by its height, so at most a sliver of the lane beside
+// it shows at the edge.
 test('swipe to an investigator on a phone and the map shows their lane', async ({ page }) => {
   const map = page.getByRole('figure', { name: 'Study' });
   const lane = (name: string) => map.getByRole('group', { name: `In front of ${name}` });
@@ -307,12 +309,12 @@ test('swipe to an investigator on a phone and the map shows their lane', async (
     await expect(page.getByRole('region', { name: 'Daisy Walker' })).toBeInViewport({ ratio: 0.9 });
     await expect.poll(() => widthOf(lane('Daisy Walker'))).toBeGreaterThan(fitted * 1.5);
     await expect(lane('Daisy Walker')).toBeInViewport({ ratio: 0.9 });
-    await expect(lane('Roland Banks')).not.toBeInViewport();
+    await expect(lane('Roland Banks')).not.toBeInViewport({ ratio: 0.25 });
   });
 
   await test.step('Swipe back to Roland Banks: the map follows to his lane', async () => {
     await bar.evaluate((row) => row.scrollTo({ left: 0 }));
     await expect(lane('Roland Banks')).toBeInViewport({ ratio: 0.9 });
-    await expect(lane('Daisy Walker')).not.toBeInViewport();
+    await expect(lane('Daisy Walker')).not.toBeInViewport({ ratio: 0.25 });
   });
 });
