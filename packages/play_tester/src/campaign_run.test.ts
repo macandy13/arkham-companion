@@ -166,9 +166,9 @@ describe('the campaign runs of a seed', () => {
     expect(runs.map(({ campaign }) => campaign)).toContain(returnToTheNightOfTheZealot.id);
   });
 
-  // Children of Blood has River of Blood only so far, whose resolutions don't end the campaign.
-  it('draws no campaign that its entered scenarios cannot end yet', () => {
-    expect(runs.map(({ campaign }) => campaign)).not.toContain(childrenOfBlood.id);
+  // Blood Money's resolutions end Children of Blood, so the tester plays it to its end.
+  it('draws Children of Blood, which Blood Money ends', () => {
+    expect(runs.map(({ campaign }) => campaign)).toContain(childrenOfBlood.id);
   });
 
   it('plays only the play styles asked for', () => {

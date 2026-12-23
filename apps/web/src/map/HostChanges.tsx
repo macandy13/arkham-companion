@@ -39,7 +39,10 @@ const ACTION_SYMBOL = {
 const CANNOT_SYMBOL = {
   moveInto: 'enter',
   investigate: 'intellect',
+  discoverClues: 'clue',
   enemiesMoveInto: 'enemy',
+  // Crossed-out enemy, as for enemies kept out: no engagement icon exists yet.
+  engaged: 'enemy',
   ready: 'ready',
   placeDoom: 'doom',
   damaged: 'damage',

@@ -537,6 +537,7 @@ export const appTexts = {
     alreadyEngaged: 'Dieser Gegner ist bereits mit dem Ermittler in einen Kampf verwickelt.',
     massiveNotEngageable:
       'Mit einem massiven Gegner kann man sich nicht in einen Kampf verwickeln.',
+    enemyCannotBeEngaged: 'Dieser Gegner kann gerade nicht in einen Kampf verwickelt werden.',
     alreadyRevealed: 'Dieser Ort ist bereits aufgedeckt.',
     notEnoughClues: 'Dort liegen nicht genug Hinweise.',
   },
@@ -1027,8 +1028,10 @@ export const appTexts = {
       cannot: {
         moveInto: 'Kann nicht betreten werden',
         investigate: 'Hier kann nicht ermittelt werden',
+        discoverClues: 'Hier können keine Hinweise entdeckt werden',
         enemiesMoveInto: 'Gegner können sich nicht hineinbewegen',
         enemiesMoveIntoExcept: 'Gegner können sich nicht hineinbewegen, außer {{traits}}',
+        engaged: 'Kann nicht in einen Kampf verwickelt werden',
         ready: 'Kann nicht spielbereit gemacht werden',
         placeDoom: 'Kein Verderben kann darauf platziert werden',
         damaged: 'Kann keinen Schaden nehmen',
@@ -1441,6 +1444,8 @@ export const appTexts = {
       shuffleIn_other: '{{cards}} werden in das Begegnungsdeck gemischt',
       setAside_one: '{{cards}} wird beiseitegelegt',
       setAside_other: '{{cards}} werden beiseitegelegt',
+      victoryDisplay_one: '{{cards}} kommt in die Siegpunktanzeige',
+      victoryDisplay_other: '{{cards}} kommen in die Siegpunktanzeige',
       spawn: '{{card}} erscheint in {{location}}',
       chaosTokens: '{{tokens}} kommt in den Chaosbeutel',
       chaosTokensRemoved: 'Alle Marker {{tokens}} verlassen den Chaosbeutel für die Kampagne',

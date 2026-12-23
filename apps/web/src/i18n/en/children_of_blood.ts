@@ -38,8 +38,26 @@ export const childrenOfBloodTexts = {
           'Each investigator who ended the scenario with 2 blood tokens sealed on them becomes the bearer of The Blood Blight weakness, if they are not already. Then return all sealed blood tokens to the chaos bag.',
       },
     },
+    bloodMoney: {
+      resolution: {
+        civilianXp:
+          'Each investigator earns 1 bonus experience for each Civilian enemy beneath the scenario reference card when the scenario ended.',
+        sealedBlood:
+          'Each investigator who ended the scenario with 2 blood tokens sealed on them becomes the bearer of The Blood Blight weakness, if they are not already. If at least 1 investigator has The Blood Blight in their deck, add the Chosen of Zburamoarte reward to the player card pool.',
+        sealedBloodOnly:
+          'Each investigator who ended the scenario with 2 blood tokens sealed on them becomes the bearer of The Blood Blight weakness, if they are not already.',
+        epilogueOne: 'Read Epilogue 1 in the campaign guide.',
+        epilogueTwo: 'Read Epilogue 2 in the campaign guide.',
+        epilogueTwoAndFour: 'Read Epilogues 2 and 4 in the campaign guide.',
+        epilogueThree: 'Read Epilogue 3 in the campaign guide.',
+      },
+    },
   },
-  scenarios: { riverOfBlood: 'River of Blood', newHorizons: 'New Horizons' },
+  scenarios: {
+    riverOfBlood: 'River of Blood',
+    newHorizons: 'New Horizons',
+    bloodMoney: 'Blood Money',
+  },
   campaigns: { childrenOfBlood: 'Children of Blood' },
   story: {
     childrenOfBlood: {
@@ -69,6 +87,8 @@ export const childrenOfBloodTexts = {
       leftZburamoarteAlive: { yes: 'You left Zburamoarte alive.' },
       defeatedZburamoarte: { yes: 'You defeated Zburamoarte.' },
       leftToTheCultsMercy: { yes: "You were left to the cult's mercy." },
+      stoppedTheChildrenOfBlood: { yes: 'You stopped the children of blood.' },
+      failedToStopTheChildrenOfBlood: { yes: 'You failed to stop the children of blood.' },
     },
   },
 } satisfies CampaignTexts;

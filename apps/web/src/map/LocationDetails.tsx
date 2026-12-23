@@ -422,7 +422,8 @@ interface LocationAction {
  * theirs (`BoardView.connectedTo`) move there as an action, which provokes attacks of
  * opportunity, or free, as a card allows. What a card forbids there (`LocationView.forbidden`) is
  * off (investigate) or left out (move), and so is taking a clue while a card forbids the
- * investigator to discover clues (`InvestigatorView.forbidden`, The Masked Hunter). A list rather than fixed buttons, since the cards
+ * investigator to discover clues (`InvestigatorView.forbidden`, The Masked Hunter) or no clue may
+ * be discovered there (`discoverClues`, In Pursuit of the Living). A list rather than fixed buttons, since the cards
  * attached to a location will add their own abilities to it; the ones that count off an action come first, as the enemy details list them. Nothing between turns.
  */
 function locationActions(
@@ -447,7 +448,7 @@ function locationActions(
         icon: 'clue',
         cost: 0,
         play:
-          location.clues > 0 && !cannotDiscover
+          location.clues > 0 && !cannotDiscover && !location.forbidden?.includes('discoverClues')
             ? () => actions.perform(takeOneClue(location.id, turn))
             : undefined,
         then: 'stay',

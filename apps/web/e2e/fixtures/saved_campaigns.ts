@@ -148,6 +148,37 @@ export function interludeDueEvents(
 }
 
 /**
+ * The events of a Children of Blood campaign on Easy with `team` that played River of Blood and
+ * New Horizons to their resolution 1, so its interlude, Friends in Low Places, is due. The bag
+ * holds no blood tokens, so the interlude asks the lead what to tell Charlie Kane.
+ */
+export function childrenOfBloodInterludeDueEvents(
+  campaignId: string,
+  team: readonly LoggedInvestigator[],
+): unknown[] {
+  const started = zealotStarted(campaignId, team) as Record<string, unknown>;
+  return [
+    {
+      ...started,
+      definitionId: 'children-of-blood',
+      scenarioIds: ['river-of-blood', 'new-horizons', 'blood-money'],
+    },
+    {
+      type: 'ScenarioPlayed',
+      scenarioId: 'river-of-blood',
+      outcome: { kind: 'resolution', id: 'R1' },
+    },
+    { type: 'ScenarioPositionChanged', position: 1 },
+    {
+      type: 'ScenarioPlayed',
+      scenarioId: 'new-horizons',
+      outcome: { kind: 'resolution', id: 'R1' },
+    },
+    { type: 'ScenarioPositionChanged', position: 2 },
+  ];
+}
+
+/**
  * When every stored campaign event happened. Fixed, because the log's "Campaign over" heading
  * prints the date the campaign ended, and a screenshot of it must not change with the day.
  */
