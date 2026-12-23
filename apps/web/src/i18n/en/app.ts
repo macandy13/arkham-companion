@@ -515,8 +515,7 @@ export const appTexts = {
     byHand: 'Do this by hand',
     upkeep: 'Upkeep phase',
     ready: 'Ready your exhausted cards',
-    handSize: 'Discard down to {{count}} cards',
-    handSizeNote: 'your hand size',
+    handSize: 'Discard down to your hand size of {{count}} cards',
     done: 'Done',
   },
   rejections: {

@@ -39,8 +39,8 @@ describe('TableTasksDialog', () => {
       .map((row) => row.closest('label')?.textContent);
 
   it.each([
-    { rolandHandSize: 8, discard: 'Discard down to 8 cards your hand size' },
-    { rolandHandSize: 10, discard: 'Discard down to 10 cards your hand size' },
+    { rolandHandSize: 8, discard: 'Discard down to your hand size of 8 cards' },
+    { rolandHandSize: 10, discard: 'Discard down to your hand size of 10 cards' },
   ])(
     'lists the upkeep for Roland Banks with a hand size of $rolandHandSize: ready, draw, then $discard',
     ({ rolandHandSize, discard }) => {

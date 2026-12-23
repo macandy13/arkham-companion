@@ -467,7 +467,7 @@ test("the upkeep's jobs at the table for Roland Banks: ready his cards, draw 1, 
   await expect(roland.locator('label')).toHaveText([
     'Ready your exhausted cards',
     'Draw 1 card',
-    'Discard down to 8 cards your hand size',
+    'Discard down to your hand size of 8 cards',
   ]);
 });
 

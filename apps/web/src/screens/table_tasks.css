@@ -57,10 +57,10 @@
   width: var(--icon-size);
   height: var(--icon-size);
   border: var(--border-width-line) solid var(--color-ink-muted);
-  border-radius: var(--space-1);
+  border-radius: var(--tick-box-radius);
   font-family: var(--font-family-hand);
   font-size: var(--font-size-subtitle);
-  line-height: 1;
+  line-height: var(--tick-box-line-height);
 }
 
 #board dialog[data-dialog='table-tasks'] label:has(:checked)::after {

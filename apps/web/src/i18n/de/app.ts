@@ -518,8 +518,7 @@ export const appTexts = {
     byHand: 'Von Hand erledigen',
     upkeep: 'Unterhaltsphase',
     ready: 'Mache deine erschöpften Karten spielbereit',
-    handSize: 'Wirf bis auf {{count}} Karten ab',
-    handSizeNote: 'dein Handkartenlimit',
+    handSize: 'Wirf bis auf dein Handkartenlimit von {{count}} Karten ab',
     done: 'Fertig',
   },
   rejections: {

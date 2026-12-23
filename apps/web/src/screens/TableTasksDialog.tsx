@@ -115,7 +115,6 @@ export function TableTasksDialog({
     {
       kind: 'discard',
       text: t('tableTasks.handSize', { count: investigator?.handSize ?? PRINTED_HAND_SIZE }),
-      from: t('tableTasks.handSizeNote'),
     },
   ];
 
