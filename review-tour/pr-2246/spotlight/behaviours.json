@@ -1,0 +1,21 @@
+{
+  "head": "08a0fcc12ba986ad91a9f125f292a78179c55e87",
+  "behaviours": [
+    {
+      "texts": [
+        "Setup",
+        "set aside each weakness you draw, draw another, and shuffle the weaknesses back once your hand is set",
+        "set aside any of them, draw as many again, then shuffle them back"
+      ],
+      "test": "campaign_past_midnight.spec.ts › the by-hand discard of a game set up past midnight",
+      "tablet": {
+        "before": "before-spotlight-fef3319976302c7d19a2-7b4af26a5a4fb10ce179-0-end.png",
+        "after": "after-spotlight-fef3319976302c7d19a2-7b4af26a5a4fb10ce179-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-fef3319976302c7d19a2-54c9c8dd9ee672863f22-0-end.png",
+        "after": "after-spotlight-phone-fef3319976302c7d19a2-54c9c8dd9ee672863f22-0-end.png"
+      }
+    }
+  ]
+}
