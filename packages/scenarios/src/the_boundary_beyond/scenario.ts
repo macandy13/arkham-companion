@@ -59,13 +59,7 @@ function twoOrMore(
   then: readonly SetupStep[],
   otherwise: readonly SetupStep[],
 ): SetupStep {
-  const exactly = (count: number) => ({ kind: 'chaosBag', token, count }) as const;
-  return {
-    kind: 'when',
-    condition: exactly(0),
-    then: otherwise,
-    otherwise: [{ kind: 'when', condition: exactly(1), then: otherwise, otherwise: then }],
-  };
+  return { kind: 'when', condition: { kind: 'chaosBag', token, atLeast: 2 }, then, otherwise };
 }
 
 const gather = (...extra: EncounterSetCode[]): SetupStep[] => [

@@ -129,7 +129,7 @@ export const EXPEDITIONS_END: InterludeDefinition = {
 };
 
 /**
- * Interlude III, Resupply Point, after Threads of Fate: first the visit to St. Mary's Hospital,
+ * Resupply Point, the campaign guide's stop after Threads of Fate: first the visit to St. Mary's Hospital,
  * where experience buys off a Poisoned weakness or a trauma (by hand: the app doesn't track
  * Poisoned weaknesses, and each investigator picks what to spend on), then each investigator buys
  * more supplies.
@@ -166,19 +166,11 @@ export const THE_DRIVE_SOUTH: InterludeDefinition = {
   ],
 };
 
-/** "There are 2 or more [cultist] tokens in the chaos bag", as rungs of exact counts. */
-function twoOrMoreCultists(then: readonly CampaignStep<'log'>[]): CampaignStep<'log'> {
-  const exactly = (count: number) => ({ kind: 'chaosBag', token: 'cultist', count }) as const;
-  return {
-    kind: 'when',
-    condition: exactly(0),
-    then: [],
-    otherwise: [{ kind: 'when', condition: exactly(1), then: [], otherwise: then }],
-  };
-}
-
 /** Steps `then` when the log holds the flag `key`. */
-function whenRecorded(key: string, then: readonly CampaignStep<'log'>[]): CampaignStep<'log'> {
+function whenRecorded(
+  key: (typeof FORGOTTEN_AGE_STORY)[keyof typeof FORGOTTEN_AGE_STORY],
+  then: readonly CampaignStep<'log'>[],
+): CampaignStep<'log'> {
   return {
     kind: 'when',
     condition: { kind: 'story', story: { kind: 'flag', key, value: true } },
@@ -188,13 +180,12 @@ function whenRecorded(key: string, then: readonly CampaignStep<'log'>[]): Campai
 
 /**
  * Interlude III, The Jungle Beckons, after The Boundary Beyond: the drive back to the rainforest
- * burns one gasoline or leaves the investigators out of gas (no mulligan in Heart of the Elders,
- * which its setup reads); a map means they mapped out the way forward; the group eats one
+ * burns one gasoline or leaves the investigators out of gas; a map means they mapped out the way forward; the group eats one
  * provisions per investigator, each one short reading Low on Rations by hand; medicine and the
  * poison are by hand as in Restless Nights; and with 2 or more cultist tokens in the bag, a bond
  * with Ichtaca and her confidence in the investigators, her faith is restored, which adds 1
- * cultist token for the rest of the campaign. A canteen's clue in Heart of the Elders is that
- * scenario's setup's to read from the supplies.
+ * cultist token for the rest of the campaign. Heart of the Elders' setup (not built yet, #2200)
+ * reads the rest: a canteen's clue from the supplies and no mulligan when out of gas.
  */
 export const JUNGLE_BECKONS: InterludeDefinition = {
   id: interludeId('the-jungle-beckons'),
@@ -221,14 +212,18 @@ export const JUNGLE_BECKONS: InterludeDefinition = {
       short: [{ kind: 'byHand', textKey: 'story.theForgottenAge.lowOnRations' }],
     },
     { kind: 'byHand', textKey: 'story.theForgottenAge.medicineAndPoison' },
-    twoOrMoreCultists([
-      whenRecorded(story.forgedABondWithIchtaca, [
-        whenRecorded(story.ichtacaHasConfidence, [
-          { kind: 'record', key: story.ichtacasFaithRestored, value: yes },
-          { kind: 'addChaosToken', token: 'cultist' },
+    {
+      kind: 'when',
+      condition: { kind: 'chaosBag', token: 'cultist', atLeast: 2 },
+      then: [
+        whenRecorded(story.forgedABondWithIchtaca, [
+          whenRecorded(story.ichtacaHasConfidence, [
+            { kind: 'record', key: story.ichtacasFaithRestored, value: yes },
+            { kind: 'addChaosToken', token: 'cultist' },
+          ]),
         ]),
-      ]),
-    ]),
+      ],
+    },
   ],
 };
 

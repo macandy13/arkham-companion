@@ -2,6 +2,7 @@ import {
   campaign,
   campaignId,
   resolutionId,
+  type CampaignInvestigator,
   type CampaignLog,
   type ChaosToken,
   type Difficulty,
@@ -456,8 +457,8 @@ describe('The Jungle Beckons (Roland and Daisy after The Boundary Beyond)', () =
     records = {},
     cultists = 0,
   }: {
-    roland?: Record<string, number>;
-    daisy?: Record<string, number>;
+    roland?: CampaignInvestigator['supplies'];
+    daisy?: CampaignInvestigator['supplies'];
     records?: CampaignLog['story'];
     cultists?: number;
   }): CampaignLog {
@@ -482,6 +483,7 @@ describe('The Jungle Beckons (Roland and Daisy after The Boundary Beyond)', () =
     kind: 'command',
     command: { type: 'RecordStory', key: 'ichtacasFaithRestored', value: yes },
   };
+  const addCultist = { kind: 'command', command: { type: 'AddChaosToken', token: 'cultist' } };
 
   it('crosses off Roland’s gasoline, notes Daisy’s map and feeds both from Roland’s 2 provisions', () => {
     const log = afterTheBoundaryBeyond({
@@ -531,41 +533,42 @@ describe('The Jungle Beckons (Roland and Daisy after The Boundary Beyond)', () =
     });
   });
 
-  it.each<{ when: string; cultists: number; records: CampaignLog['story']; restored: boolean }>([
-    {
-      when: '2 cultists, a bond and her confidence',
+  it('restores Ichtaca’s faith with 2 cultists, a bond and her confidence', () => {
+    const log = afterTheBoundaryBeyond({
       cultists: 2,
       records: { forgedABondWithIchtaca: yes, ichtacaHasConfidence: yes },
-      restored: true,
-    },
+    });
+
+    expect(campaign.proposeInterlude(log, JUNGLE_BECKONS, [])).toMatchObject({
+      kind: 'changes',
+      changes: expect.arrayContaining([faithRestored, addCultist]),
+    });
+  });
+
+  it.each<{ when: string; cultists: number; records: CampaignLog['story'] }>([
     {
       when: '1 cultist, a bond and her confidence',
       cultists: 1,
       records: { forgedABondWithIchtaca: yes, ichtacaHasConfidence: yes },
-      restored: false,
     },
     {
       when: '3 cultists and a bond but no confidence',
       cultists: 3,
       records: { forgedABondWithIchtaca: yes },
-      restored: false,
     },
     {
       when: '2 cultists and her confidence but no bond',
       cultists: 2,
       records: { ichtacaHasConfidence: yes },
-      restored: false,
     },
-  ])('restores Ichtaca’s faith ($restored) with $when', ({ cultists, records, restored }) => {
+  ])('leaves Ichtaca’s faith and the bag alone with $when', ({ cultists, records }) => {
     const proposal = campaign.proposeInterlude(
       afterTheBoundaryBeyond({ cultists, records }),
       JUNGLE_BECKONS,
       [],
     );
-    const changes = proposal.kind === 'changes' ? proposal.changes : [];
-    const addCultist = { kind: 'command', command: { type: 'AddChaosToken', token: 'cultist' } };
 
-    if (restored) expect(changes).toEqual(expect.arrayContaining([faithRestored, addCultist]));
-    else expect(changes).not.toContainEqual(faithRestored);
+    expect(proposal).toMatchObject({ changes: expect.not.arrayContaining([faithRestored]) });
+    expect(proposal).toMatchObject({ changes: expect.not.arrayContaining([addCultist]) });
   });
 });
