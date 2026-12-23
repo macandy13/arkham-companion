@@ -366,6 +366,7 @@ export {
   parleyAction,
   resignAction,
   exploreAction,
+  explores,
   type ActionCost,
   type GroupClueCost,
   type CardAction,

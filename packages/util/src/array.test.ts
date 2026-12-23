@@ -12,6 +12,7 @@ import {
   groupBy,
   runsBy,
   unique,
+  uniqueBy,
   withoutEach,
   withoutFirst,
   withRunningTotals,
@@ -42,6 +43,17 @@ describe('unique', () => {
 
   it('is empty for an empty list', () => {
     expect(unique([])).toEqual([]);
+  });
+});
+
+describe('uniqueBy', () => {
+  it('keeps the first item of each key, in the order the keys first occur', () => {
+    const copies = ['templo_mayor#1', 'sacred_woods#1', 'templo_mayor#2'];
+
+    expect(uniqueBy(copies, (copy) => copy.split('#')[0])).toEqual([
+      'templo_mayor#1',
+      'sacred_woods#1',
+    ]);
   });
 });
 
