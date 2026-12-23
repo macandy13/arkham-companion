@@ -23,9 +23,8 @@ describe('LocationTile at the near level', () => {
       .withLocation(hallway, blankLocation('hallway'), { revealed: true }),
   );
 
-  // The tile keeps its 150 height on the map and lays itself out like the card: the art window
-  // (from 10, under the name plate) ends at 96, where the page with the text begins, so a card
-  // without text shows a blank page.
+  // The tile lays itself out like the card, its text on the page under the art, so a card the
+  // catalog prints nothing for shows a blank page.
   it.each([
     { printed: 'A mock effect.', page: 'A mock effect.' },
     { printed: undefined, page: '' },

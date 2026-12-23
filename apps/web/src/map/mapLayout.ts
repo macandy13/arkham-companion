@@ -218,6 +218,8 @@ export const SHEET = { height: 72 } as const;
  * the card's text (`TextSheet`), in from the pawns' and enemies' columns at the edges (`text`).
  */
 export const NEAR_TILE = (() => {
+  // The page takes the lower 54 of the tile: room for about four lines of a location's text at
+  // the sheet's type size (a longer text is set smaller), while the art keeps over half the tile.
   const pageTop = 96;
   const side = CONTENT.pawnRadius + CONTENT.pawnGap;
   const below = TILE.height - pageTop;
