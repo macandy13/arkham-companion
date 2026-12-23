@@ -5,10 +5,14 @@ import {
   cardStats,
   emptyState,
   execute,
+  fixed,
   instanceId,
+  perInvestigator,
+  resignAction,
   resolutionId,
   scenario,
   zoneKey,
+  type CardCode,
   type GameState,
   type ScenarioContext,
   type Zone,
@@ -111,7 +115,94 @@ describe("At Death's Doorstep setup", () => {
       investigators: investigatorSeats(2),
     });
 
-    expect(JSON.stringify(setup)).toContain('scenario.atDeathsDoorstep.setup.missingPersons');
+    expect(setup.byHand).toEqual(['scenario.atDeathsDoorstep.setup.missingPersons']);
+  });
+});
+
+describe("At Death's Doorstep printed cards", () => {
+  const codes = DEATHS_DOORSTEP_CODES;
+  const printed = (code: CardCode) => cardStats(ctx.cards, code);
+
+  it.each([
+    { card: 'JUSTICE • XI', code: codes.justice, doom: 8 },
+    { card: 'Over the Threshold', code: codes.overTheThreshold, doom: 11 },
+  ])('needs $doom doom to advance $card', ({ code, doom }) => {
+    expect(printed(code).doom).toEqual(fixed(doom));
+  });
+
+  it.each([
+    { card: 'Hidden Agendas', code: codes.hiddenAgendas, advance: undefined },
+    {
+      card: 'The Spectral Realm',
+      code: codes.theSpectralRealm,
+      advance: { kind: 'spendClues', clues: perInvestigator(4) },
+    },
+    { card: 'Escape the Cage', code: codes.escapeTheCage, advance: undefined },
+  ])('advances $card by $advance', ({ code, advance }) => {
+    expect(printed(code).advance).toEqual(advance);
+  });
+
+  it.each([
+    { room: 'Entry Hall', code: codes.entryHall, shroud: 3, clues: 0 },
+    { room: 'Victorian Halls', code: codes.victorianHalls, shroud: 4, clues: 0 },
+    { room: 'Trophy Room', code: codes.trophyRoom, shroud: 2, clues: 0 },
+    { room: 'Billiards Room', code: codes.billiardsRoom, shroud: 3, clues: 0 },
+    { room: 'Master Bedroom', code: codes.masterBedroom, shroud: 3, clues: 1 },
+    { room: 'Balcony', code: codes.balcony, shroud: 1, clues: 0 },
+    { room: 'Office', code: codes.office, shroud: 4, clues: 1 },
+  ])(
+    'prints shroud $shroud and $clues clues per investigator on the $room',
+    ({ code, shroud, clues }) => {
+      expect([printed(code).shroud, printed(code).clues]).toEqual([shroud, perInvestigator(clues)]);
+    },
+  );
+
+  it('lets the investigators resign in the Entry Hall', () => {
+    expect(printed(codes.entryHall).actions).toEqual([resignAction()]);
+  });
+
+  it.each([
+    {
+      enemy: 'Josef Meiger',
+      code: codes.josefMeiger,
+      stats: [3, 3, fixed(3), 1, 1, 2],
+      keywords: ['retaliate'],
+    },
+    {
+      enemy: 'Lodge Neophyte',
+      code: codes.lodgeNeophyte,
+      stats: [3, 2, fixed(1), 0, 1, undefined],
+      keywords: ['spawn', 'aloof'],
+    },
+    {
+      enemy: 'Keeper of Secrets',
+      code: codes.keeperOfSecrets,
+      stats: [4, 3, fixed(2), 1, 1, undefined],
+      keywords: ['spawn', 'aloof', 'retaliate'],
+    },
+  ])(
+    'prints fight, evade, health, damage, horror and victory $stats on $enemy, keywords $keywords',
+    ({ code, stats, keywords }) => {
+      const card = printed(code);
+
+      expect([card.fight, card.evade, card.health, card.damage, card.horror, card.victory]).toEqual(
+        stats,
+      );
+      expect(card.keywords?.map(({ name }) => name)).toEqual(keywords);
+    },
+  );
+
+  it.each([
+    { side: 'easyStandard', skull: -1, tablet: -2, elderThing: -2 },
+    { side: 'hardExpert', skull: -2, tablet: -3, elderThing: -4 },
+  ] as const)('modifies skull $skull, tablet $tablet, elder thing $elderThing on $side', (side) => {
+    const tokens = atDeathsDoorstep.reference?.[side.side];
+
+    expect([tokens?.skull, tokens?.tablet, tokens?.elderThing].map((t) => t?.modifier)).toEqual([
+      side.skull,
+      side.tablet,
+      side.elderThing,
+    ]);
   });
 });
 

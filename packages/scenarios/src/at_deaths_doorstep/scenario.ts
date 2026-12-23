@@ -1,10 +1,4 @@
-import {
-  cardCode,
-  GRID_CELLS_PER_CARD,
-  mapId,
-  scenarioId,
-  type ScenarioDefinition,
-} from '@arkham/engine';
+import { GRID_CELLS_PER_CARD, mapId, scenarioId, type ScenarioDefinition } from '@arkham/engine';
 import { referenceCard } from '../reference_card';
 import { disappearanceAtTheTwilightEstate } from '../disappearance_at_the_twilight_estate/scenario';
 import { DEATHS_DOORSTEP_CODES, DEATHS_DOORSTEP_SETS, MANOR_ROOMS } from './cards';
@@ -22,13 +16,13 @@ export const MEIGER_MANOR = mapId('meiger_manor');
  * Spectral Watcher, Watcher's Grasp, Realm of Torment and Shapes in the Mist.
  */
 const setAsideSets = [
-  cardCode('05086'),
-  cardCode('05087'),
-  cardCode('05087'),
-  cardCode('05105'),
-  cardCode('05105'),
-  cardCode('05106'),
-  cardCode('05106'),
+  codes.theSpectralWatcher,
+  codes.watchersGrasp,
+  codes.watchersGrasp,
+  codes.realmOfTorment,
+  codes.realmOfTorment,
+  codes.shapesInTheMist,
+  codes.shapesInTheMist,
 ];
 
 /**

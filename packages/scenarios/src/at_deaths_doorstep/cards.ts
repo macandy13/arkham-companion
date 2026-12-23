@@ -9,7 +9,7 @@ import {
   type CardStats,
   type LocationSymbol,
 } from '@arkham/engine';
-import { setBuilders } from '../card_builders';
+import { setBuilders, spawn } from '../card_builders';
 import {
   TWILIGHT_ESTATE_CODES,
   TWILIGHT_ESTATE_SETS,
@@ -48,6 +48,12 @@ export const DEATHS_DOORSTEP_CODES = {
   balcony: cardCode('05076'),
   office: cardCode('05077'),
   josefMeiger: cardCode('05085'),
+  lodgeNeophyte: cardCode('05095'),
+  keeperOfSecrets: cardCode('05096'),
+  theSpectralWatcher: TWILIGHT_ESTATE_CODES.theSpectralWatcher,
+  watchersGrasp: cardCode('05087'),
+  realmOfTorment: cardCode('05105'),
+  shapesInTheMist: cardCode('05106'),
 } as const;
 
 /**
@@ -144,7 +150,7 @@ const deathsDoorstepOwnCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'retaliate' }],
   }),
   lodge.enemy({
-    code: '05095',
+    code: codes.lodgeNeophyte,
     name: 'Lodge Neophyte',
     traits: silverTwilight,
     fight: 3,
@@ -153,10 +159,10 @@ const deathsDoorstepOwnCardDefs: readonly CardStats[] = [
     damage: 0,
     horror: 1,
     quantity: 3,
-    keywords: [{ name: 'aloof' }],
+    keywords: [spawn('Any empty location'), { name: 'aloof' }],
   }),
   lodge.enemy({
-    code: '05096',
+    code: codes.keeperOfSecrets,
     name: 'Keeper of Secrets',
     traits: silverTwilight,
     fight: 4,
@@ -164,7 +170,7 @@ const deathsDoorstepOwnCardDefs: readonly CardStats[] = [
     health: fixed(2),
     damage: 1,
     horror: 1,
-    keywords: [{ name: 'aloof' }, { name: 'retaliate' }],
+    keywords: [spawn('Any empty location'), { name: 'aloof' }, { name: 'retaliate' }],
   }),
   lodge.treachery({
     code: '05097',
