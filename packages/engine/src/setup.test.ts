@@ -197,6 +197,69 @@ describe('compileSetup', () => {
     expect(command.cards.map((c) => c.id)).toEqual(['cultist_a#1', 'cultist_b#1', 'cultist_c#1']);
   });
 
+  it.each([1, 2, 3, 4, 5])(
+    'shuffles only the bottom two of the Cultist deck with seed %i, the top two staying on top',
+    (seed) => {
+      const def = makeDefinition({
+        setup: [
+          {
+            kind: 'scenarioDeck',
+            deck: scenarioDeckName('cultist'),
+            codes: [
+              cardCode('top_a'),
+              cardCode('top_b'),
+              cardCode('bottom_a'),
+              cardCode('bottom_b'),
+            ],
+          },
+          {
+            kind: 'shuffle',
+            zone: { kind: 'scenarioDeck', deck: scenarioDeckName('cultist') },
+            bottom: 2,
+          },
+        ],
+      });
+
+      const ids = scenario
+        .compileSetup({ cards: investigatorCards, scenario: def }, makeSetupOptions({ seed }))
+        .cards.map((c) => c.id);
+
+      expect(ids.slice(0, 2)).toEqual(['top_a#1', 'top_b#1']);
+      expect([...ids.slice(2)].sort()).toEqual(['bottom_a#1', 'bottom_b#1']);
+    },
+  );
+
+  it('shuffles the bottom two into both orders across seeds', () => {
+    const bottoms = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) =>
+      scenario
+        .compileSetup(
+          {
+            cards: investigatorCards,
+            scenario: makeDefinition({
+              setup: [
+                {
+                  kind: 'scenarioDeck',
+                  deck: scenarioDeckName('cultist'),
+                  codes: [cardCode('top_a'), cardCode('bottom_a'), cardCode('bottom_b')],
+                },
+                {
+                  kind: 'shuffle',
+                  zone: { kind: 'scenarioDeck', deck: scenarioDeckName('cultist') },
+                  bottom: 2,
+                },
+              ],
+            }),
+          },
+          makeSetupOptions({ seed }),
+        )
+        .cards.map((c) => c.id)
+        .slice(1)
+        .join(),
+    );
+
+    expect(new Set(bottoms)).toEqual(new Set(['bottom_a#1,bottom_b#1', 'bottom_b#1,bottom_a#1']));
+  });
+
   it('spawns an enemy at a location', () => {
     const def = makeDefinition({
       setup: [mainMap('loc'), { kind: 'spawn', code: cardCode('enemy'), at: cardCode('loc') }],
