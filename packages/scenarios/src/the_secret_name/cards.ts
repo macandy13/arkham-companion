@@ -202,7 +202,7 @@ export const secretNameOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'square',
     connectsTo: ['triangle'],
-    enterCost: { spend: 'groupClues', amount: perInvestigator(1) },
+    enterCost: { spend: 'groupClues', amount: perInvestigator(1), at: codes.moldyHalls },
   }),
   build.location({
     code: codes.keziahsRoom,

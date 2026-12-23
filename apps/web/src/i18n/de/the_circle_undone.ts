@@ -37,7 +37,7 @@ export const theCircleUndoneTexts = {
     },
     theSecretName: {
       resolution: {
-        upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Deck-Verbesserungen aus.',
+        upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
         theBlackBook:
           'Ein beliebiger Ermittler darf Das Schwarze Buch in sein Deck aufnehmen; es zählt nicht zur Deckgröße. Wählt ihn aus, oder nehmt Das Schwarze Buch und den Totenkopf-Marker aus der Liste, wenn es niemand will.',
         familiarAndWitch:

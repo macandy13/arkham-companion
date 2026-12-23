@@ -131,10 +131,11 @@ describe('The Secret Name acts and rooms', () => {
     expect(printed(code).advance).toEqual(advance);
   });
 
-  it("asks 1 clue per investigator to enter Walter Gilman's Room while it is locked", () => {
+  it("asks 1 clue per investigator of those in the Moldy Halls to enter Walter Gilman's Room while it is locked", () => {
     expect(printed(codes.walterGilmansRoom).enterCost).toEqual({
       spend: 'groupClues',
       amount: perInvestigator(1),
+      at: codes.moldyHalls,
     });
   });
 
@@ -179,7 +180,7 @@ describe('The Secret Name ends', () => {
 });
 
 describe('The Secret Name resolutions', () => {
-  /** The game ended with `resolution` on act 1 unless `onAct` names a later act's card. */
+  /** The game ended with R1 on act 1 unless `onAct` names a later act's card; the outcome proposed is each test's own. */
   const ended = (onAct?: string) =>
     runFrom(ctx, started(), [
       ...(onAct ? [{ type: 'Advance', deck: 'act', to: instanceId(onAct) } as const] : []),
@@ -230,6 +231,22 @@ describe('The Secret Name resolutions', () => {
       expect([mementosOf(changes), offersTheBlackBook(changes)]).toEqual([mementos, book]);
     },
   );
+
+  it.each<{ act: string; onAct: string | undefined; mementos: string[] }>([
+    { act: 'act 1', onAct: undefined, mementos: [] },
+    { act: 'act 2', onAct: `${codes.beyondTheWitchHouse}#1`, mementos: ["Gilman's Journal"] },
+    {
+      act: 'act 3',
+      onAct: `${codes.stoppingTheRitual}#1`,
+      mementos: ["Gilman's Journal", "Keziah's Formulae"],
+    },
+  ])('finds $mementos on $act without a resolution, as in R1', ({ onAct, mementos }) => {
+    const changes = campaign.proposeResolution(ctx, ended(onAct), secretNameResolutions, {
+      kind: 'noResolution',
+    });
+
+    expect(mementosOf(changes)).toEqual(mementos);
+  });
 
   it('finds all three mementos in R2, with 2 bonus experience and The Black Book offered', () => {
     const changes = campaign.proposeResolution(ctx, ended(), secretNameResolutions, {
