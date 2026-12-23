@@ -1,0 +1,31 @@
+{
+  "head": "f960426555baf8eb8fbf03fb4d989da46a9b3cbe",
+  "behaviours": [
+    {
+      "texts": [
+        "Next turn",
+        "Start turn · {{name}}"
+      ],
+      "test": "game_screen.spec.ts › a Locked Door on Rivertown, its strip crossing out investigating there",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-933e24383a7b93a27cd1-0-end.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-933e24383a7b93a27cd1-0-end.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [
+        "Turn · {{name}}"
+      ],
+      "test": "game_screen.spec.ts › a Cultist token added to the chaos bag as a card says, the Skull tapped to seal or remove it",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-c583f9ab5df3a138cbb6-0-4.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-c583f9ab5df3a138cbb6-0-4.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-234717963f6b721c1c8d-0-4.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-234717963f6b721c1c8d-0-4.png"
+      }
+    }
+  ]
+}
