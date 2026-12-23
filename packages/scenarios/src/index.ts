@@ -151,6 +151,17 @@ export {
 export { atDeathsDoorstep, MEIGER_MANOR } from './at_deaths_doorstep/scenario';
 export { deathsDoorstepResolutions } from './at_deaths_doorstep/resolutions';
 export {
+  DECREPIT_DOORS,
+  SECRET_NAME_CODES,
+  SECRET_NAME_RESOLUTIONS,
+  SECRET_NAME_SETS,
+  secretNameCardDefs,
+  secretNameCards,
+  UNKNOWN_PLACES,
+} from './the_secret_name/cards';
+export { theSecretName, UNKNOWN_PLACES_DECK, WITCH_HOUSE } from './the_secret_name/scenario';
+export { secretNameResolutions } from './the_secret_name/resolutions';
+export {
   RIVER_OF_BLOOD_CODES,
   RIVER_OF_BLOOD_RESOLUTIONS,
   RIVER_OF_BLOOD_SETS,

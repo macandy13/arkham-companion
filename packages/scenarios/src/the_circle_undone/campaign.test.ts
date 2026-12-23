@@ -176,3 +176,60 @@ describe("The Circle Undone: Interlude II after At Death's Doorstep", () => {
     },
   );
 });
+
+describe("The Circle Undone: the Lodge's question before The Secret Name", () => {
+  /** The team's log after At Death's Doorstep and Interlude II, which wrote the flag `note`. */
+  const afterInterlude = (note: string) =>
+    makeCampaignLog({
+      scenarioIds: theCircleUndone.scenarios,
+      playedScenarios: [
+        { scenarioId: disappearanceAtTheTwilightEstate.id, outcome: { kind: 'noResolution' } },
+        { scenarioId: theWitchingHour.id, outcome: { kind: 'noResolution' } },
+        { scenarioId: atDeathsDoorstep.id, outcome: { kind: 'noResolution' } },
+      ],
+      playedInterludes: [interludeId('your-fate'), interludeId('the-price-of-progress')],
+      position: 3,
+      story: {
+        [CIRCLE_STORY.escapedTheSpectralRealm]: { kind: 'flag', value: true },
+        [note]: { kind: 'flag', value: true },
+      },
+    });
+  const members = afterInterlude(CIRCLE_STORY.membersOfTheLodge);
+  const question = campaign.findDueInterlude(theCircleUndone, members);
+  /** The answers to Carl Sanford's question. */
+  const answers = { tell: 0, lie: 1 };
+  const written = (answer: number) => {
+    const proposal = question && campaign.proposeInterlude(members, question, [answer]);
+    return proposal?.kind === 'changes'
+      ? proposal.changes.flatMap((change) => (change.kind === 'command' ? [change.command] : []))
+      : [];
+  };
+  const flag = (key: string) => ({
+    type: 'RecordStory',
+    key,
+    value: { kind: 'flag', value: true },
+  });
+
+  it('is due once Interlude II made the investigators members of the Lodge', () => {
+    expect(question?.id).toBe(interludeId('tell-the-lodge'));
+  });
+
+  it('is skipped for enemies of the Lodge', () => {
+    expect(
+      campaign.findDueInterlude(theCircleUndone, afterInterlude(CIRCLE_STORY.enemiesOfTheLodge)),
+    ).toBeUndefined();
+  });
+
+  it.each<{ answer: keyof typeof answers; writes: unknown[] }>([
+    {
+      answer: 'tell',
+      writes: [
+        flag(CIRCLE_STORY.toldTheLodgeAboutTheCoven),
+        { type: 'AddChaosToken', token: 'cultist' },
+      ],
+    },
+    { answer: 'lie', writes: [flag(CIRCLE_STORY.hidTheirKnowledgeOfTheCoven)] },
+  ])('writes $writes when the investigators $answer', ({ answer, writes }) => {
+    expect(written(answers[answer])).toEqual(writes);
+  });
+});

@@ -13,12 +13,11 @@ const MEMENTOS = {
 } as const;
 
 /**
- * Writes the mementos found under "Mementos Discovered", each investigator earning 1 bonus
- * experience for them. The Witching Hour is the first scenario that records one, so the list
- * holds only its own.
+ * Adds the mementos found under "Mementos Discovered", each investigator earning 1 bonus
+ * experience for them.
  */
 const mementos = (...names: readonly string[]): readonly ResolutionStep[] => [
-  { kind: 'record', key: CIRCLE_STORY.mementosDiscovered, value: { kind: 'list', entries: names } },
+  { kind: 'addToList', key: CIRCLE_STORY.mementosDiscovered, names },
   { kind: 'awardXp', to: 'each', amount: 1 },
 ];
 

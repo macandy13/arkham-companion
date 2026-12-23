@@ -62,6 +62,7 @@
 - A setup that forms the bottom of a deck from a shuffled group and puts other cards on top shuffles only those bottom cards, so a key card is hidden among the last few (The Secret Name's Unknown Places deck: the Witch House Ruins among the bottom four).
   Test: [`packages/engine/src/setup.test.ts › compileSetup › shuffles only the bottom two of the Cultist deck with seed %i, the top two staying on top`](../../packages/engine/src/setup.test.ts#L201)
   Test: [`packages/engine/src/setup.test.ts › compileSetup › shuffles the bottom two into both orders across seeds`](../../packages/engine/src/setup.test.ts#L232)
+  Test: [`packages/scenarios/src/the_secret_name/the_secret_name.test.ts › The Secret Name setup › hides the Witch House Ruins among the bottom four of the seven Unknown Places, seed %i`](../../packages/scenarios/src/the_secret_name/the_secret_name.test.ts#L87)
 - Agenda and act decks in order with 1a on top;
   Test: [`packages/engine/src/setup.test.ts › compileSetup › puts agendas and acts into their decks in order, side a up`](../../packages/engine/src/setup.test.ts#L85)
 - Scenario reference card.

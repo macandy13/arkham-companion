@@ -436,7 +436,11 @@ export const appTexts = {
   toast: { label: 'Nicht möglich', dismiss: 'OK', fallback: 'Das ist gerade nicht möglich.' },
   notice: { dismiss: 'OK' },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
-  scenarioDecks: { cultist: 'Kultistendeck', exploration: 'Erkundungsdeck' },
+  scenarioDecks: {
+    cultist: 'Kultistendeck',
+    exploration: 'Erkundungsdeck',
+    unknownPlaces: 'Unbekannte Orte',
+  },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {
     legend: '{{name}}: {{left}} von {{points}} Vorratspunkten übrig',
