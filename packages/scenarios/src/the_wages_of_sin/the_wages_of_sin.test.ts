@@ -11,6 +11,8 @@ import {
   namedEncounterDeck,
   namedEncounterDiscard,
   scenario,
+  dealDamageTo,
+  PlayTable,
   skillTestSuggestion,
   takeOneClue,
   trait,
@@ -27,13 +29,14 @@ import {
 import {
   answer,
   investigatorSeats,
-  rejectionFrom,
+  pendingIds,
   runFrom,
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
 import {
   CIRCLE_STORY,
   HANGMANS_HILL,
+  HERETICS,
   HERETICS_DECK,
   SPECTRAL_DECK,
   theWagesOfSin,
@@ -175,59 +178,113 @@ describe('The Wages of Sin setup', () => {
   });
 });
 
-describe("The Wages of Sin's Heretics", () => {
-  /** Set up, the first kept Heretic then put at Hangman's Brook, where tank and seeker stand. */
-  function hereticAtTheBrook(initial: GameState): { state: GameState; heretic: InstanceId } {
-    const heretic = idsIn(initial, { kind: 'scenarioDeck', deck: HERETICS_DECK })[0]!;
-    const brook = locationNamed(initial, "Hangman's Brook");
-    const state = runFrom(ctx, initial, [
-      { type: 'MoveCard', cardId: heretic, to: atLocation(brook) },
-    ]).state;
-    return { state, heretic };
+describe("The Wages of Sin's Heretics and act 2", () => {
+  /**
+   * The Wages of Sin set up for tank and seeker, both at Hangman's Brook, the brook turned Spectral
+   * first by agenda 1's back when `spectral`, and the Heretic `code` put at the Haunted Fields,
+   * the tank's turn begun.
+   */
+  function tanksTurnWithHeretic(code: CardCode, spectral: boolean) {
+    const table = PlayTable.setUp(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators: investigatorSeats(2),
+    });
+    if (spectral) {
+      table.play({ type: 'Advance', deck: 'agenda' });
+      table.play(watcherEngagesTheTank);
+    }
+    const heretic = instanceId(`${code}#1`);
+    const fields = locationNamed(table.state, 'Haunted Fields');
+    table.play({ type: 'MoveCard', cardId: heretic, to: atLocation(fields) });
+    table.nextPhase();
+    table.startTurn(tank);
+    return { table, heretic, brook: locationNamed(table.state, "Hangman's Brook") };
   }
 
-  it("leaves a Heretic at Hangman's Brook, not yet Spectral, unengaged", () => {
-    const { state, heretic } = hereticAtTheBrook(started());
+  // Spread into a literal table so the rules ledger finds each title after its `])(`.
+  const eachHeretic = HERETICS.map((code) => ({ code }));
 
-    expect(state.cards[heretic]?.zone.kind).toBe('atLocation');
-  });
+  it.each([...eachHeretic])(
+    "leaves Heretic $code unengaged as it moves into Hangman's Brook, not yet Spectral",
+    ({ code }) => {
+      const { table, heretic, brook } = tanksTurnWithHeretic(code, false);
 
-  it("refuses the tank engaging a Heretic at Hangman's Brook, not yet Spectral", () => {
-    const { state, heretic } = hereticAtTheBrook(started());
+      table.moveEnemy(heretic, brook);
 
-    expect(
-      rejectionFrom(ctx, state, { type: 'EngageEnemy', investigatorId: tank, enemyId: heretic }),
-    ).toEqual({ code: 'enemyCannotBeEngaged', cardId: heretic });
-  });
+      expect(table.state.cards[heretic]?.zone).toEqual(atLocation(brook));
+      expect(pendingIds(table.state)).toEqual([]);
+    },
+  );
+
+  it.each([...eachHeretic])(
+    "refuses the tank engaging Heretic $code at Hangman's Brook, not yet Spectral",
+    ({ code }) => {
+      const { table, heretic, brook } = tankLooksAtHeretic(code);
+
+      expect(() => table.engage(tank, heretic)).toThrow(`${heretic} cannot be engaged`);
+      expect(table.state.cards[heretic]?.zone).toEqual(atLocation(brook));
+    },
+  );
+
+  it.each([...eachHeretic])(
+    "refuses the tank attacking Heretic $code at Hangman's Brook, not yet Spectral, as it is aloof",
+    ({ code }) => {
+      const { table, heretic } = tankLooksAtHeretic(code);
+
+      expect(() => table.fight(tank, heretic)).toThrow(`${heretic} is aloof`);
+    },
+  );
+
+  it.each([
+    ...HERETICS.flatMap((code) => [
+      { code, where: 'not yet Spectral', spectral: false, damage: 0 },
+      { code, where: 'Spectral', spectral: true, damage: 2 },
+    ]),
+  ])(
+    "deals Heretic $code at Hangman's Brook, $where, $damage of 2 damage",
+    ({ code, spectral, damage }) => {
+      const { table, heretic } = tankLooksAtHeretic(code, spectral);
+
+      table.play(dealDamageTo(heretic, 2));
+
+      expect(table.state.cards[heretic]?.tokens.damage ?? 0).toBe(damage);
+    },
+  );
 
   it("lets the tank engage a Heretic at Hangman's Brook once it is Spectral", () => {
-    const spectral = runFrom(ctx, started(), [
-      { type: 'Advance', deck: 'agenda' },
-      watcherEngagesTheTank,
-    ]).state;
-    const { state, heretic } = hereticAtTheBrook(spectral);
+    const { table, heretic } = tankLooksAtHeretic(HERETICS[0]!, true);
 
-    const engaged = runFrom(ctx, state, [
-      { type: 'EngageEnemy', investigatorId: tank, enemyId: heretic },
-    ]).state;
+    // The engage action would first draw an attack of opportunity from The Spectral Watcher
+    // engaged with the tank, so this engages without an action: can the Heretic be engaged now.
+    table.play({ type: 'EngageEnemy', investigatorId: tank, enemyId: heretic });
 
-    expect(engaged.cards[heretic]?.zone).toEqual({ kind: 'engaged', investigatorId: tank });
+    expect(table.state.cards[heretic]?.zone).toEqual({ kind: 'engaged', investigatorId: tank });
   });
-});
 
-describe("The Wages of Sin's act 2", () => {
-  it("refuses the tank taking a clue at Hangman's Brook, not yet Spectral", () => {
-    const state = runFrom(ctx, started(), [
-      { type: 'Advance', deck: 'act', to: instanceId(`${codes.inPursuitOfTheLiving}#1`) },
-    ]).state;
-    const brook = locationNamed(state, "Hangman's Brook");
-
-    expect(rejectionFrom(ctx, state, takeOneClue(brook, tank))).toEqual({
-      code: 'restricted',
-      cannot: 'discoverClues',
-      locationId: brook,
+  it("refuses the tank taking a clue at Hangman's Brook, not yet Spectral, during act 2", () => {
+    const table = PlayTable.setUp(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators: investigatorSeats(2),
     });
+    table.play({ type: 'Advance', deck: 'act', to: instanceId(`${codes.inPursuitOfTheLiving}#1`) });
+    const brook = locationNamed(table.state, "Hangman's Brook");
+
+    expect(() => table.play(takeOneClue(brook, tank))).toThrow(
+      `a card forbids discovering clues at ${brook}`,
+    );
   });
+
+  /**
+   * As `tanksTurnWithHeretic`, the Heretic `code` then put into Hangman's Brook beside tank and
+   * seeker by the players' adjustment, which engages nobody, so each test does that itself.
+   */
+  function tankLooksAtHeretic(code: CardCode, spectral = false) {
+    const turn = tanksTurnWithHeretic(code, spectral);
+    turn.table.play({ type: 'MoveCard', cardId: turn.heretic, to: atLocation(turn.brook) });
+    return turn;
+  }
 });
 
 describe("The Wages of Sin's agenda 1 advancing", () => {

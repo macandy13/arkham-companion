@@ -244,11 +244,12 @@ const theBarrierBetween = whenAdvanced(
 /**
  * The Wages of Sin's own cards as printed, entered by hand from ArkhamDB, with the connection
  * symbols read from the card pictures. Rules are printed values, keywords, the agendas' doom, act
- * 1's clue threshold, agenda 1's back, act 1's clues, and the ends: agenda 2 gives R2, act 2 R1.
- * By hand, from the cards' texts: which side the locations may turn to (the acts and agenda 2),
- * act 2's turning of a location and its objective, the haunted abilities, the locations' other
- * abilities and The Gallows' X shroud, the Heretics' flips, Malevolent Spirit's hunter and boosts at Spectral locations, both enemies' forced
- * abilities, and every treachery.
+ * 1's clue threshold, agenda 1's back, act 1's clues, the ends (agenda 2 gives R2, act 2 R1), the
+ * Heretics' aloofness and protection at non-Spectral locations and act 2's ban on discovering
+ * clues there. By hand, from the cards' texts: which side the locations may turn to (the acts and
+ * agenda 2), act 2's turning of a location and its objective, the haunted abilities, the
+ * locations' other abilities and The Gallows' X shroud, the Heretics' flips, Malevolent Spirit's
+ * hunter and boosts at Spectral locations, both enemies' forced abilities, and every treachery.
  */
 export const wagesOfSinOwnCardDefs: readonly CardStats[] = [
   build.agenda({
