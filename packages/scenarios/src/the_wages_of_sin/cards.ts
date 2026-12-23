@@ -211,9 +211,9 @@ const deathsDescent = whenAdvanced(
 );
 
 /**
- * Act 1's back, up to the Heretics: 2 clues per investigator on each of the four haunts, 1 on
- * each other location. Spawning a set-aside Heretic at each haunt and the Spectral Webs for three
- * mementos are done by hand.
+ * Act 1's back, up to the Heretics: 2 clues per investigator on each of the four haunts, 1 per
+ * investigator on each other location. Spawning a set-aside Heretic at each haunt and the
+ * Spectral Webs for three mementos are done by hand.
  */
 const theBarrierBetween = whenAdvanced(
   forEachCard(eachInPlay({ typeCode: 'location', name: HAUNTS }), {

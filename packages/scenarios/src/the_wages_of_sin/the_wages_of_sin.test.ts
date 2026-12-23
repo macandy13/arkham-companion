@@ -258,7 +258,9 @@ describe('The Wages of Sin skull token', () => {
       locationId: state.investigators[0]?.locationId,
     } as const;
     const suggestion = skillTestSuggestion(ctx, state, test, { tokens: ['skull'] });
-    return suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change ?? 0;
+    const step = suggestion.trace.find(({ source }) => source.kind === 'chaosToken');
+    if (step === undefined) throw new Error('the skull changed nothing in the test');
+    return step.change;
   }
 
   it.each<{ difficulty: Difficulty; banished: number; value: number }>([
@@ -282,6 +284,31 @@ describe('The Wages of Sin skull token', () => {
       ).state;
 
       expect(skullValue(state)).toBe(value);
+    },
+  );
+});
+
+describe('The Wages of Sin reference card', () => {
+  it.each<{
+    side: 'easyStandard' | 'hardExpert';
+    cultist: number;
+    tablet: number;
+    elderThing: number;
+    skullRevealsAnother: boolean;
+  }>([
+    { side: 'easyStandard', cultist: -3, tablet: -3, elderThing: -2, skullRevealsAnother: false },
+    { side: 'hardExpert', cultist: -4, tablet: -4, elderThing: -2, skullRevealsAnother: true },
+  ])(
+    'reads the cultist $cultist, the tablet $tablet and the elder thing $elderThing on $side, the skull revealing another: $skullRevealsAnother',
+    ({ side, cultist, tablet, elderThing, skullRevealsAnother }) => {
+      const tokens = theWagesOfSin.reference?.[side];
+
+      expect([
+        tokens?.cultist?.modifier,
+        tokens?.tablet?.modifier,
+        tokens?.elderThing?.modifier,
+        tokens?.skull?.revealsAnother !== undefined,
+      ]).toEqual([cultist, tablet, elderThing, skullRevealsAnother]);
     },
   );
 });
