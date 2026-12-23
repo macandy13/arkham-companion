@@ -31,7 +31,7 @@ export const theForgottenAgeTexts = {
         goToThePolice: 'Go to the police to report his disappearance.',
         searchAlone: 'Search for him on your own.',
         fromTheDecks:
-          "Before drawing opening hands, take Alejandro Vela and the Relic of Ages out of each player's deck and set them aside. The players choose which act deck to advance; agendas 1 and 2 place their extra doom on the act decks by hand when fewer than three are in play.",
+          "Before drawing opening hands, take Alejandro Vela and the Relic of Ages out of each player's deck and set them aside. The players choose which act deck to advance. When fewer than three act decks are in play, place the extra doom agendas 1 and 2 call for on the next agenda by hand as it is revealed.",
       },
       resolution: {
         removeRelic:

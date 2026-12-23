@@ -34,7 +34,7 @@ export const theForgottenAgeTexts = {
         goToThePolice: 'Geht zur Polizei und meldet sein Verschwinden.',
         searchAlone: 'Sucht allein nach ihm.',
         fromTheDecks:
-          'Nehmt vor dem Ziehen der Starthände Alejandro Vela und das Relikt der Zeitalter aus den Decks der Spieler und legt sie beiseite. Die Spieler wählen, welches Szenendeck sie vorrücken; das zusätzliche Verderben der Agenden 1 und 2, wenn weniger als drei Szenendecks im Spiel sind, legt ihr von Hand.',
+          'Nehmt vor dem Ziehen der Starthände Alejandro Vela und das Relikt der Zeitalter aus den Decks der Spieler und legt sie beiseite. Die Spieler wählen, welches Szenendeck sie vorrücken; sind weniger als drei Szenendecks im Spiel, legt ihr das zusätzliche Verderben, das die Agenden 1 und 2 verlangen, von Hand auf die nächste Agenda, wenn sie aufgedeckt wird.',
       },
       resolution: {
         removeRelic:

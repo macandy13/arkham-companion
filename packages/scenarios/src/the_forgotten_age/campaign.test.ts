@@ -390,11 +390,51 @@ describe('Resupply Point (Roland and Daisy after Threads of Fate)', () => {
   });
 
   it.each([
-    { team: 1, points: 8 },
-    { team: 2, points: 5 },
-    { team: 3, points: 4 },
-    { team: 4, points: 3 },
-  ])('grants $points supply points each to a team of $team', ({ team, points }) => {
-    expect(RESUPPLY_SHOP.points[team - 1]).toBe(points);
+    { team: 'roland', investigators: [roland], points: 8 },
+    { team: 'roland and daisy', investigators: [roland, daisy], points: 5 },
+    { team: 'roland, daisy and agnes', investigators: [roland, daisy, agnes], points: 4 },
+    {
+      team: 'roland, daisy, agnes and wendy',
+      investigators: [roland, daisy, agnes, wendy],
+      points: 3,
+    },
+  ])('grants $points supply points each to $team', ({ investigators, points }) => {
+    const log = campaign.executeCommand(
+      campaignContext,
+      campaign.createEmptyLog(),
+      campaign.compileStart(theForgottenAge, {
+        campaignId: campaignId('forgotten_age'),
+        difficulty: 'standard',
+        investigators: investigators.map(({ code }) => code),
+      }),
+    ).log;
+
+    const proposal = campaign.proposeInterlude(log, RESUPPLY_POINT, []);
+
+    expect(proposal).toMatchObject({
+      changes: expect.arrayContaining(
+        investigators.map(({ code }) => ({
+          kind: 'supplyShop',
+          code,
+          shop: RESUPPLY_SHOP,
+          points,
+        })),
+      ),
+    });
+  });
+
+  it("offers the guide's list: provisions, medicine and gasoline more than once, the rest once", () => {
+    expect(RESUPPLY_SHOP.offers).toEqual([
+      { supply: supplies.provisions, cost: 1, repeatable: true },
+      { supply: supplies.medicine, cost: 2, repeatable: true },
+      { supply: supplies.gasoline, cost: 1, repeatable: true },
+      { supply: supplies.blanket, cost: 2 },
+      { supply: supplies.canteen, cost: 2 },
+      { supply: supplies.compass, cost: 2 },
+      { supply: supplies.binoculars, cost: 2 },
+      { supply: supplies.chalk, cost: 2 },
+      { supply: supplies.pocketknife, cost: 2 },
+      { supply: supplies.pickaxe, cost: 2 },
+    ]);
   });
 });
