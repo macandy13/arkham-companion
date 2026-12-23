@@ -158,6 +158,11 @@ describe('storyReadLines', () => {
       effect:
         '2 of Ghoul Priest, picked at random, spawn each at a different one of The Arkham Woods',
     },
+    {
+      step: 'removeChaosTokens',
+      steps: [{ kind: 'removeChaosTokens', tokens: ['cultist', 'tablet'], lasts: 'campaign' }],
+      effect: 'All Cultist, Tablet tokens leave the chaos bag for the campaign',
+    },
   ] as { step: string; steps: StoryRead['steps']; effect: string }[])(
     'words a $step step',
     ({ steps, effect }) => {

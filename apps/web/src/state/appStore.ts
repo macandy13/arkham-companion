@@ -467,7 +467,8 @@ function startCampaignLog(start: CampaignStart, campaignId: CampaignId): Campaig
 /**
  * The resolution `state` proposes (`PendingResolution`), if it has ended and is not yet in the
  * campaign log: `log` is its campaign's log, absent for a standalone game. A log whose current
- * scenario is another one has written this game already.
+ * scenario is another one has written this game already, and so has one that played more
+ * scenarios than the game's copy of it from setup: a replay keeps the scenario current.
  */
 function pendingResolution(
   ctx: ScenarioContext,
@@ -477,6 +478,8 @@ function pendingResolution(
   const resolutions = ctx.scenario.resolutions;
   if (resolutions === undefined) return undefined;
   if (log && campaign.findCurrentScenarioId(log) !== state.meta.scenarioId) return undefined;
+  if (log && log.playedScenarios.length > (state.campaign?.playedScenarios.length ?? 0))
+    return undefined;
   const reached = campaign.gameOutcome(state);
   const outcomes: ScenarioOutcome[] = [
     ...campaign.resolutionIds(resolutions).map((id) => ({

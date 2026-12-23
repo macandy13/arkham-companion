@@ -4,8 +4,10 @@ import type { Brand, InstanceId, InvestigatorId, MapId } from './ids';
 
 /** Where a card instance currently is (architecture "Game state"). */
 export type Zone =
-  | { kind: 'encounterDeck' }
-  | { kind: 'encounterDiscard' }
+  /** An encounter deck; `deck` names a second one beside the standard deck (`SecondEncounterDeck`). */
+  | { kind: 'encounterDeck'; deck?: EncounterDeckName }
+  /** An encounter deck's discard pile; `deck` as for `encounterDeck`. */
+  | { kind: 'encounterDiscard'; deck?: EncounterDeckName }
   | { kind: 'setAside' }
   /** A deck of the scenario's own, apart from the encounter deck (The Midnight Masks' Cultist deck). */
   | { kind: 'scenarioDeck'; deck: ScenarioDeck }
@@ -81,6 +83,18 @@ export function scenarioDeckName(name: string): ScenarioDeck {
  */
 export const explorationDeck: ScenarioDeck = scenarioDeckName('exploration');
 
+/**
+ * The name of a second encounter deck beside the standard one (The Wages of Sin's spectral deck),
+ * which a scenario declares (`ScenarioDefinition.secondEncounterDeck`). Open-ended like
+ * `ScenarioDeck`; the screen translates it.
+ */
+export type EncounterDeckName = Brand<string, 'EncounterDeckName'>;
+
+/** Brands `name` ('spectral') as an `EncounterDeckName`. */
+export function encounterDeckName(name: string): EncounterDeckName {
+  return name as EncounterDeckName;
+}
+
 /** Discriminator of `Zone`. */
 export type ZoneKind = Zone['kind'];
 
@@ -107,6 +121,9 @@ export function zoneKey(zone: Zone): ZoneKey {
     case 'scenarioDeck':
     case 'nextToDeck':
       return `${zone.kind}:${zone.deck}` as ZoneKey;
+    case 'encounterDeck':
+    case 'encounterDiscard':
+      return (zone.deck === undefined ? zone.kind : `${zone.kind}:${zone.deck}`) as ZoneKey;
     case 'agendaDeck':
     case 'actDeck':
       return (zone.number === undefined ? zone.kind : `${zone.kind}:${zone.number}`) as ZoneKey;
@@ -120,11 +137,25 @@ export function sameZone(a: Zone, b: Zone): boolean {
   return zoneKey(a) === zoneKey(b);
 }
 
-/** The encounter deck, shared by all investigators; its order is top first. */
+/**
+ * The standard encounter deck, shared by all investigators; its order is top first. An
+ * investigator a scenario's second deck applies to draws from that one instead
+ * (`encounterPilesOf`).
+ */
 export const encounterDeck: ZoneOf<'encounterDeck'> = { kind: 'encounterDeck' };
 
-/** The encounter discard pile; its order is top first. */
+/** The standard encounter discard pile; its order is top first. */
 export const encounterDiscard: ZoneOf<'encounterDiscard'> = { kind: 'encounterDiscard' };
+
+/** The second encounter deck named `deck` (`SecondEncounterDeck`). */
+export function namedEncounterDeck(deck: EncounterDeckName): ZoneOf<'encounterDeck'> {
+  return { kind: 'encounterDeck', deck };
+}
+
+/** The discard pile of the second encounter deck named `deck`. */
+export function namedEncounterDiscard(deck: EncounterDeckName): ZoneOf<'encounterDiscard'> {
+  return { kind: 'encounterDiscard', deck };
+}
 
 /** Cards the scenario set aside, out of play until a card or setup brings them in. */
 export const setAside: ZoneOf<'setAside'> = { kind: 'setAside' };

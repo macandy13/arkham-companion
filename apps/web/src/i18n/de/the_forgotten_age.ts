@@ -1,0 +1,117 @@
+import type { CampaignTexts } from '../index';
+
+/**
+ * The Forgotten Age's German strings: its name, its scenarios, the steps done by hand and its
+ * log. The scenario and campaign titles stay English until the German printing's are checked.
+ */
+export const theForgottenAgeTexts = {
+  scenario: {
+    theUntamedWilds: {
+      resolution: {
+        poisoned:
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
+      },
+    },
+    theDoomOfEztli: {
+      setup: {
+        fromTheLog:
+          'Lest die erste Einleitung, wenn ihr auf weitere Vorräte warten musstet, sonst die zweite. Ein Ermittler mit knappen Rationen beginnt mit 3 Ressourcen weniger. Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten. Nach einer Wiederholung (Auflösung 4) legt für jedes Mal, das sie erreicht wurde, 1 Verderben auf den Eingang.',
+      },
+      resolution: {
+        harbinger:
+          'Ist der Vorbote von Valusia noch im Spiel oder beiseitegelegt, notiert im Kampagnenlogbuch, dass der Vorbote noch lebt, mit dem Schaden auf ihm in Klammern.',
+        poisoned:
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
+        goBackOrDestroy:
+          'Entscheidet gemeinsam. Zurück hinein (Auflösung 4): Spielt The Doom of Eztli ab seinem Aufbau neu; übernehmt nichts von dem oben fürs Kampagnenlogbuch Vorgeschlagenen, auch nicht die Striche unter Yigs Zorn, nur das Trauma dieses Spiels, und erhaltet keine Erfahrung; wer getötet oder wahnsinnig wurde, wählt einen neuen Ermittler; jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Oder zerstört den Tempel (Auflösung 5): Notiert, dass ihr das Relikt der Zeitalter geborgen habt (ein Ermittler nimmt es in sein Deck, wo es nicht zur Deckgröße zählt); ist der Vorbote von Valusia noch im Spiel oder beiseitegelegt, notiert, dass er noch lebt, mit seinem Schaden; macht für jeden Rachepunkt in der Siegpunktezone einen Strich unter Yigs Zorn und zehn weitere; jeder Ermittler erhält die Siegpunkte in der Siegpunktezone als Erfahrung; jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck.',
+        relicHolder:
+          'Hat der Ermittler mit dem Relikt der Zeitalter aufgegeben, wählt Auflösung 1. Wurde er besiegt, wählt Auflösung 3.',
+      },
+    },
+    threadsOfFate: {
+      setup: {
+        relic: 'Wem haben die Ermittler das Relikt anvertraut?',
+        relicWithAlejandro: 'Alejandro.',
+        relicWithHarlan: 'Harlan Earnstone.',
+        ichtaca: 'Ichtaca steht auf, um zu gehen. Was sagt der Ermittlungsleiter?',
+        stopHer:
+          '„Du gehst nirgendwohin, bevor du mir nicht sagst, was hier los ist.“ (In einer Kampagne kommt für den Rest der Kampagne 1 Kultisten-Marker in den Chaosbeutel.)',
+        letHerGo: '„Wie du willst.“',
+        ownPath:
+          'Ihr habt Alejandro das Relikt nicht anvertraut und Ichtaca ohne Fragen gehen lassen. Seid ihr nur paranoid?',
+        beWary:
+          '„Wir sollten ihnen gegenüber vorsichtig sein.“ (Ihr geht euren eigenen Weg: für den Rest der Kampagne nimmt niemand Alejandro Vela oder Ichtaca ins Deck; wann immer ihr einen von beiden aufnehmen dürftet, erhält stattdessen jeder Ermittler 2 Erfahrung. In einer Kampagne verlassen alle Kultisten- und Steintafel-Marker den Chaosbeutel für 1 Älteres-Wesen-Marker.)',
+        listenAfterAll: '„Vielleicht sollte ich doch auf sie hören …“',
+        alejandro: 'Wie suchen die Ermittler nach Alejandro?',
+        goToThePolice: 'Geht zur Polizei und meldet sein Verschwinden.',
+        searchAlone: 'Sucht allein nach ihm.',
+        fromTheDecks:
+          'Nehmt vor dem Ziehen der Starthände Alejandro Vela und das Relikt der Zeitalter aus den Decks der Spieler und legt sie beiseite. Die Spieler wählen, welches Szenendeck sie vorrücken; sind weniger als drei Szenendecks im Spiel, legt ihr das zusätzliche Verderben, das die Agenden 1 und 2 verlangen, von Hand auf die nächste Agenda, wenn sie aufgedeckt wird.',
+      },
+      resolution: {
+        removeRelic:
+          'Das Relikt ist verschwunden: Entfernt das Relikt der Zeitalter für den Rest der Kampagne aus dem Deck, in dem es ist.',
+        removeAlejandro:
+          'Alejandro ist verschwunden: Entfernt Alejandro Vela für den Rest der Kampagne aus dem Deck, in dem er ist.',
+      },
+    },
+  },
+  scenarios: {
+    theUntamedWilds: 'The Untamed Wilds',
+    theDoomOfEztli: 'The Doom of Eztli',
+    threadsOfFate: 'Threads of Fate',
+  },
+  campaigns: { theForgottenAge: 'The Forgotten Age' },
+  story: {
+    theForgottenAge: {
+      interludes: {
+        'the-forgotten-age-prologue': 'Prolog',
+        'restless-nights': 'Unruhige Nächte',
+        'expeditions-end': 'Das Ende der Expedition',
+        'resupply-point': 'Nachschub',
+      },
+      resupplyPoint: {
+        hospital:
+          'Vor der Abreise ein Besuch im St. Mary’s Hospital: Jeder Ermittler mit einer Vergiftet-Schwäche im Deck darf 3 Erfahrung ausgeben, um sie zu entfernen, und jeder Ermittler darf 5 Erfahrung ausgeben, um 1 körperliches oder geistiges Trauma zu entfernen.',
+      },
+      expeditionsEnd: {
+        relic:
+          'Zurück in Arkham entscheidet der Ermittlungsleiter, was mit dem Relikt der Zeitalter geschieht:',
+        museum: 'Es gehört in ein Museum: Gebt es Alejandro, damit er es erforscht.',
+        hide: 'Es ist zu gefährlich, um es auszustellen: Versteckt es bei Harlan Earnstone.',
+        removeAlejandro: 'Ist Alejandro Vela im Deck eines Ermittlers, entfernt ihn daraus.',
+      },
+      lowOnRations:
+        'Knappe Rationen: Wählt einen Ermittler, der das nächste Szenario mit 3 Ressourcen weniger beginnt.',
+      medicineAndPoison:
+        'Jeder Ermittler mit Medizin darf sie (in den Vorräten des Kampagnenlogbuchs) streichen, um eine Vergiftet-Schwäche aus dem Deck eines beliebigen Ermittlers zu entfernen. Jeder Ermittler, der danach noch eine Vergiftet-Schwäche im Deck hat, erleidet 1 körperliches Trauma.',
+      expeditionLeader:
+        'Spielt Ursula Downs, Leo Anderson oder Monterey Jack in dieser Kampagne mit, wählt einen von ihnen als Expeditionsleiter: Er beginnt die ersten beiden Szenarien als Ermittlungsleiter.',
+      yigsFury: 'Yigs Zorn',
+      waitedForAdditionalSupplies: { yes: 'Ihr musstet auf weitere Vorräte warten.' },
+      ichtacaObservedYourProgress: { yes: 'Ichtaca hat euer Vorankommen genau beobachtet.' },
+      earnedIchtacasTrust: { yes: 'Ihr habt Ichtacas Vertrauen gewonnen.' },
+      ichtacaIsWary: { yes: 'Ichtaca ist euch gegenüber misstrauisch.' },
+      alejandroFollowedIntoTheRuins: {
+        yes: 'Alejandro ist euch in die Ruinen gefolgt.',
+        no: 'Alejandro ist im Lager geblieben.',
+      },
+      clearedAPathToTheRuins: { yes: 'Ihr habt einen Weg zu den Ruinen von Eztli freigelegt.' },
+      investigatorsRecoveredTheRelic: { yes: 'Ihr habt das Relikt der Zeitalter geborgen.' },
+      alejandroRecoveredTheRelic: { yes: 'Alejandro hat das Relikt der Zeitalter geborgen.' },
+      gaveRelicToAlejandro: { yes: 'Ihr habt das Relikt Alejandro gegeben.' },
+      gaveRelicToHarlan: { yes: 'Ihr habt das Relikt Harlan Earnstone gegeben.' },
+      earnedAlejandrosTrust: { yes: 'Ihr habt Alejandros Vertrauen gewonnen.' },
+      alejandroOnHisOwn: { yes: 'Alejandro forscht allein weiter.' },
+      listenedToIchtaca: { yes: 'Ihr habt Ichtacas Geschichte angehört.' },
+      ichtacaLeftWithoutYou: { yes: 'Ichtaca ist ohne euch gegangen.' },
+      forgingOwnPath: { yes: 'Ihr geht euren eigenen Weg.' },
+      foundTheMissingRelic: { yes: 'Ihr habt das verschwundene Relikt gefunden.' },
+      relicIsMissing: { yes: 'Das Relikt ist verschwunden.' },
+      rescuedAlejandro: { yes: 'Ihr habt Alejandro gerettet.' },
+      alejandroIsMissing: { yes: 'Alejandro ist verschwunden.' },
+      forgedABondWithIchtaca: { yes: 'Ihr habt mit Ichtaca ein Band geschmiedet.' },
+      ichtacaIsInTheDark: { yes: 'Ichtaca tappt im Dunkeln.' },
+    },
+  },
+} satisfies CampaignTexts;

@@ -1,13 +1,15 @@
-import type { InterludeId, ScenarioId } from '../ids';
+import type { InterludeId, ResolutionId, ScenarioId } from '../ids';
 import type { CampaignCommand } from './campaign_commands';
 import type { CampaignDefinition } from './campaign_definition';
 import {
   countRecord,
+  listRecord,
   findInvestigator,
   logConditionHolds,
   suppliesOf,
   type CampaignInvestigator,
   type CampaignLog,
+  type LogCondition,
 } from './campaign_log';
 import { CampaignCommandRejected } from './campaign_rejection';
 import {
@@ -37,6 +39,21 @@ export interface InterludeDefinition {
    * before the first scenario (The Forgotten Age's supplies).
    */
   readonly afterScenario?: ScenarioId;
+  /**
+   * Plays the interlude only when the log answers it with yes ("If the investigators escaped the
+   * spectral realm…"); otherwise the campaign goes on to the next scenario without it, as when a
+   * resolution says "Skip Interlude II". Always played when absent.
+   */
+  readonly when?: LogCondition;
+  /**
+   * The interlude takes the place of the scenario that would come next, as the guide's "If 6 paths
+   * are known to you, skip this scenario and proceed immediately to Resolution 1" (Heart of the
+   * Elders, Part 1): `applyInterlude` writes that scenario as played with this resolution, so the
+   * campaign moves on past it. `when` says when to skip, `steps` hold what the resolution writes
+   * without a game to read. A skip is an interlude because it reads the log alone, between two
+   * scenarios, as one does.
+   */
+  readonly skipsTo?: ResolutionId;
   /** What the interlude writes, in the order the campaign guide reads. */
   readonly steps: readonly InterludeStep[];
 }
@@ -50,16 +67,22 @@ export type InterludeStep = CampaignStep<'log'>;
 
 /**
  * The interlude due before the campaign's next scenario: the one `definition` places after the
- * last played scenario, or a prologue (no `afterScenario`) before the first one, unless the log already lists it as played or the campaign is over.
+ * last played scenario, or a prologue (no `afterScenario`) before the first one, unless the log already lists it as played, its `when` does not hold, the campaign is over or the last game must be replayed (`PlayedScenario.replayed`).
  */
 export function findDueInterlude(
   definition: CampaignDefinition,
   log: CampaignLog,
 ): InterludeDefinition | undefined {
   if (log.result !== undefined) return undefined;
-  const last = log.playedScenarios.at(-1)?.scenarioId;
+  const lastPlayed = log.playedScenarios.at(-1);
+  // A replayed scenario is played again before anything that follows it.
+  if (lastPlayed?.replayed) return undefined;
+  const last = lastPlayed?.scenarioId;
   return definition.interludes?.find(
-    (interlude) => interlude.afterScenario === last && !log.playedInterludes.includes(interlude.id),
+    (interlude) =>
+      interlude.afterScenario === last &&
+      !log.playedInterludes.includes(interlude.id) &&
+      conditionHolds(interlude, log),
   );
 }
 
@@ -85,9 +108,10 @@ export function proposeInterlude(
 
 /**
  * Writes a confirmed interlude to the campaign log in one step: the commands the players
- * confirmed (`proposeInterlude`, edited as they like), then `CompleteInterlude`. Either every
+ * confirmed (`proposeInterlude`, edited as they like), then `CompleteInterlude`, then for a skip
+ * (`skipsTo`) `AdvanceScenario` past the scenario it skips. Either every
  * command applies or the first rejection is thrown. Rejects an interlude that does not follow the
- * last played scenario, or one of a campaign that is over (`interludeNotDue`, as `findDueInterlude`); every entry's cause is the interlude.
+ * last played scenario, one whose `when` does not hold, or one of a campaign that is over (`interludeNotDue`, as `findDueInterlude`); every entry's cause is the interlude.
  */
 export function applyInterlude(
   ctx: CampaignContext,
@@ -97,12 +121,23 @@ export function applyInterlude(
 ): CampaignExecuteResult {
   if (
     log.result !== undefined ||
-    log.playedScenarios.at(-1)?.scenarioId !== interlude.afterScenario
+    log.playedScenarios.at(-1)?.replayed === true ||
+    log.playedScenarios.at(-1)?.scenarioId !== interlude.afterScenario ||
+    !conditionHolds(interlude, log)
   )
     throw new CampaignCommandRejected({ code: 'interludeNotDue', interludeId: interlude.id });
   const complete: CampaignCommand = { type: 'CompleteInterlude', interludeId: interlude.id };
+  const skip: CampaignCommand[] =
+    interlude.skipsTo === undefined
+      ? []
+      : [{ type: 'AdvanceScenario', outcome: { kind: 'resolution', id: interlude.skipsTo } }];
   const cause = { kind: 'interlude', interludeId: interlude.id } as const;
-  return executeCommands(ctx, log, [...confirmed, complete], cause);
+  return executeCommands(ctx, log, [...confirmed, complete, ...skip], cause);
+}
+
+/** Whether the log meets `interlude`'s `when`, as both the due check and the write ask. */
+function conditionHolds(interlude: InterludeDefinition, log: CampaignLog): boolean {
+  return interlude.when === undefined || logReader(log).holds(interlude.when);
 }
 
 /** Whether `investigator` is one `target` names: they carry the supply, or carry none of it. */
@@ -146,12 +181,15 @@ function logReader(log: CampaignLog): StepReader<'log'> {
         .filter((investigator) => to === 'each' || carriesAsTargeted(investigator, to))
         .map((investigator) => investigator.code),
     tableXp: () => 0,
+    // An interlude has no `replay` step: it has no scenario to play again.
+    outcome: () => undefined,
     // An interlude has no `recordNames` step, so it never names a card.
     cardName: (code) => code,
     teamSize: () => log.investigators.length,
     // An interlude has no `addVengeance` step, as it has no victory display.
     vengeance: () => 0,
     storyCount: (key) => countRecord(log.story[key]),
+    storyNames: (key) => listRecord(log.story[key]),
     carried: (code, supply) => {
       const member = findInvestigator(log, code);
       return member ? suppliesOf(member, supply) : 0;

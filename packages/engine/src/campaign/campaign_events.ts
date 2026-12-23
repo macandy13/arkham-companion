@@ -151,11 +151,15 @@ export interface InvestigatorJoined {
   readonly investigator: CampaignInvestigator;
 }
 
-/** A scenario was resolved and joins `CampaignLog.playedScenarios`. Produced by `AdvanceScenario`. */
+/**
+ * A scenario was resolved and joins `CampaignLog.playedScenarios`. Produced by `AdvanceScenario`,
+ * and by `ReplayScenario` with `replayed`, when the investigators must play it again.
+ */
 export interface ScenarioPlayed {
   readonly type: 'ScenarioPlayed';
   readonly scenarioId: ScenarioId;
   readonly outcome: ScenarioOutcome;
+  readonly replayed?: true;
 }
 
 /** An interlude was read and joins `CampaignLog.playedInterludes`. Produced by `CompleteInterlude`. */

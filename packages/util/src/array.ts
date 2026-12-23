@@ -24,6 +24,20 @@ export function unique<T>(items: readonly T[]): T[] {
 }
 
 /**
+ * The first item of `items` for each distinct `key`, in the order of first occurrence: one card of
+ * each name among several copies. Keys compare like a `Set` (`SameValueZero`).
+ */
+export function uniqueBy<T, K>(items: readonly T[], key: (item: T) => K): T[] {
+  const seen = new Set<K>();
+  return items.filter((item) => {
+    const k = key(item);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+/**
  * A copy of `items` without the first occurrence of `item` (compared with
  * `===`). Removes one copy, unlike `filter`, so it suits multisets such as a
  * bag of tokens. Total: an absent item leaves an equal copy.

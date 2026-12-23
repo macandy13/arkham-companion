@@ -69,6 +69,14 @@ export function countRecord(value: StoryValue | undefined): number {
   return value?.kind === 'count' ? value.value : 0;
 }
 
+/**
+ * The names a `list` record holds; none for no record. A record of another kind holds none
+ * either, and writing a list over it is refused (`storyRecordProblem`).
+ */
+export function listRecord(value: StoryValue | undefined): readonly string[] {
+  return value?.kind === 'list' ? value.entries : [];
+}
+
 /** How many of `supply` `investigator` carries; 0 for one they never had or used up. */
 export function suppliesOf(investigator: CampaignInvestigator, supply: SupplyId): number {
   return investigator.supplies?.[supply] ?? 0;
@@ -122,15 +130,23 @@ export type StoryCondition =
  * - `difficulty`: the game is played on one of `in` ("if you are playing on Hard or Expert
  *   difficulty");
  * - `chaosBag`: the campaign's chaos bag holds exactly `count` `token`s ("if there are exactly
- *   12 [blood] tokens in the chaos bag", Friends in Low Places).
+ *   12 [blood] tokens in the chaos bag", Friends in Low Places), or at least `atLeast` of them
+ *   ("if there are 2 or more [cultist] tokens in the chaos bag", The Jungle Beckons).
  */
 export type LogCondition =
   | { readonly kind: 'story'; readonly story: StoryCondition }
   | { readonly kind: 'players'; readonly atLeast: number }
   | { readonly kind: 'difficulty'; readonly in: readonly Difficulty[] }
   | { readonly kind: 'chaosBag'; readonly token: ChaosToken; readonly count: number }
+  | { readonly kind: 'chaosBag'; readonly token: ChaosToken; readonly atLeast: number }
   /** A living team member carries `supply` ("if any investigator has a map"). */
-  | { readonly kind: 'supply'; readonly supply: SupplyId };
+  | { readonly kind: 'supply'; readonly supply: SupplyId }
+  /**
+   * A living team member has earned the story card `card` (`EarnCard`), so it is in their deck
+   * ("if it is not already in an investigator's deck, any one investigator may choose to add
+   * Alejandro Vela", Expedition's End): a unique story asset is earned once for the team.
+   */
+  | { readonly kind: 'earnedCard'; readonly card: CardCode };
 
 /**
  * What a `LogCondition` is answered from: the log's story (empty for a standalone game), the
@@ -144,7 +160,7 @@ export interface LogFacts {
   readonly playerCount: number;
   readonly difficulty: Difficulty;
   readonly chaosBag: readonly ChaosToken[];
-  /** The campaign's team, whose supplies `supply` reads; none for a standalone game. */
+  /** The campaign's team, whose supplies and earned cards `supply` and `earnedCard` read; none for a standalone game. */
   readonly investigators: CampaignLog['investigators'];
 }
 
@@ -174,6 +190,11 @@ export function sameOutcome(a: ScenarioOutcome, b: ScenarioOutcome): boolean {
 export interface PlayedScenario {
   readonly scenarioId: ScenarioId;
   readonly outcome: ScenarioOutcome;
+  /**
+   * The game ended in "replay this scenario" (`ReplayScenario`): the scenario is still the one to
+   * play next, and no interlude follows it yet.
+   */
+  readonly replayed?: true;
 }
 
 /**
@@ -390,12 +411,19 @@ export function logConditionHolds(facts: LogFacts, condition: LogCondition): boo
       return facts.playerCount >= condition.atLeast;
     case 'difficulty':
       return condition.in.includes(facts.difficulty);
-    case 'chaosBag':
-      return facts.chaosBag.filter((token) => token === condition.token).length === condition.count;
+    case 'chaosBag': {
+      const held = facts.chaosBag.filter((token) => token === condition.token).length;
+      return 'atLeast' in condition ? held >= condition.atLeast : held === condition.count;
+    }
     case 'supply':
       return facts.investigators.some(
         (investigator) =>
           investigator.fate === 'alive' && suppliesOf(investigator, condition.supply) > 0,
+      );
+    case 'earnedCard':
+      return facts.investigators.some(
+        (investigator) =>
+          investigator.fate === 'alive' && investigator.earnedCards.includes(condition.card),
       );
     default:
       return assertNever(condition);

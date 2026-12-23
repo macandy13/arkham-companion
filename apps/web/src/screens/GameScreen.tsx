@@ -1,4 +1,4 @@
-import { cardTextsOf, printedInvestigatorOf } from '@arkham/carddata';
+import { cardTextsOf, classOf, printedInvestigatorOf } from '@arkham/carddata';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
@@ -12,6 +12,7 @@ import {
   type EncounterCardView,
   gameId as toGameId,
   type InstanceId,
+  type InvestigatorId,
   type MapId,
   type PutLocationIntoPlay,
   spawnEnemyAt,
@@ -21,6 +22,10 @@ import {
 import { noticeOf, type AppState } from '../state/appStore';
 import { useCatalog, type CatalogSource } from '../catalog/useCatalog';
 import { CardTextsContext, type CardTextLookup } from '../catalog/cardTexts';
+import {
+  InvestigatorClassContext,
+  type InvestigatorClassLookup,
+} from '../investigators/investigator_class';
 import { InvestigatorBar } from '../investigators/InvestigatorBar';
 import { LocationFocus } from '../map/LocationFocus';
 import { MapBoard, type PlacePick } from '../map/MapBoard';
@@ -79,6 +84,13 @@ export function GameScreen({
     () => (cards.status === 'ready' ? (code) => cardTextsOf(cards.catalog, code) : () => undefined),
     [cards],
   );
+  const investigatorClass = useMemo<InvestigatorClassLookup>(
+    () =>
+      cards.status === 'ready'
+        ? (code) => classOf(printedInvestigatorOf(cards.catalog, code)?.factionCode)
+        : () => undefined,
+    [cards],
+  );
   // The route only matches with an `:id` segment; the fallback only satisfies the type.
   const gameId = toGameId(useParams().id ?? '');
   const current = useStore(store, (s) => s.current);
@@ -87,6 +99,7 @@ export function GameScreen({
   const detail = useDetailView();
   const [pickingFor, setPickingFor] = useState<DecisionId>();
   const [hosted, setHosted] = useState(false);
+  const [shownInvestigator, setShownInvestigator] = useState<InvestigatorId>();
   const boardElement = useRef<HTMLDivElement>(null);
   const resolving = open?.board?.resolving?.id;
   const pending = open?.state.pending[0]?.id;
@@ -189,194 +202,198 @@ export function GameScreen({
       pickOnMap={store.getState().startPick}
     >
       <CardTextsContext.Provider value={cardTexts}>
-        <DecisionHostContext.Provider value={host}>
-          <div
-            id="board"
-            ref={boardElement}
-            data-view={detailTarget?.row}
-            data-spawning={spawning ? true : undefined}
-          >
-            <GameHeader
-              open={open}
-              board={board}
-              printedReference={
-                board.reference && cards.status === 'ready'
-                  ? printedReferenceOf(cards.catalog, board.reference)
-                  : undefined
-              }
-              onOpenCard={
-                showDetail && detailTarget?.row !== 'cards'
-                  ? (card) => showDetail({ row: 'cards', card })
-                  : undefined
-              }
-              full={detailTarget?.row === 'cards'}
-              poolUnderMap={detailTarget?.row === 'map'}
-              onPutIntoPlay={putIntoPlay}
-            />
-            <GameStatus store={store} open={open} board={board} />
-            <section id="map" aria-labelledby="map-title">
-              <h2 id="map-title">{t('map.title')}</h2>
-              {showDetail && detailTarget?.row !== 'map' && (
-                <button
-                  type="button"
-                  data-icon="expand"
-                  data-detail="expand"
-                  aria-label={t('detail.openMap')}
-                  onClick={() => showDetail({ row: 'map' })}
-                />
-              )}
-              {detailTarget?.row === 'map' && (
-                <MapStrip board={board} to="cards" onGo={detail.go} />
-              )}
-              {focused ? (
-                <LocationFocus
-                  board={board}
-                  location={focused}
-                  onGo={(location) => detail.go({ row: 'map', location })}
-                  onMap={() => detail.go({ row: 'map' })}
-                />
-              ) : (
-                <MapBoard
-                  board={board}
-                  onPick={
-                    spawning
-                      ? (location) => {
-                          store.getState().cancelPick();
-                          void store
-                            .getState()
-                            .actions.perform(spawnEnemyAt(spawning.id, location));
-                        }
-                      : attaching
+        <InvestigatorClassContext value={investigatorClass}>
+          <DecisionHostContext.Provider value={host}>
+            <div
+              id="board"
+              ref={boardElement}
+              data-view={detailTarget?.row}
+              data-spawning={spawning ? true : undefined}
+            >
+              <GameHeader
+                open={open}
+                board={board}
+                printedReference={
+                  board.reference && cards.status === 'ready'
+                    ? printedReferenceOf(cards.catalog, board.reference)
+                    : undefined
+                }
+                onOpenCard={
+                  showDetail && detailTarget?.row !== 'cards'
+                    ? (card) => showDetail({ row: 'cards', card })
+                    : undefined
+                }
+                full={detailTarget?.row === 'cards'}
+                poolUnderMap={detailTarget?.row === 'map'}
+                onPutIntoPlay={putIntoPlay}
+              />
+              <GameStatus store={store} open={open} board={board} />
+              <section id="map" aria-labelledby="map-title">
+                <h2 id="map-title">{t('map.title')}</h2>
+                {showDetail && detailTarget?.row !== 'map' && (
+                  <button
+                    type="button"
+                    data-icon="expand"
+                    data-detail="expand"
+                    aria-label={t('detail.openMap')}
+                    onClick={() => showDetail({ row: 'map' })}
+                  />
+                )}
+                {detailTarget?.row === 'map' && (
+                  <MapStrip board={board} to="cards" onGo={detail.go} />
+                )}
+                {focused ? (
+                  <LocationFocus
+                    board={board}
+                    location={focused}
+                    onGo={(location) => detail.go({ row: 'map', location })}
+                    onMap={() => detail.go({ row: 'map' })}
+                  />
+                ) : (
+                  <MapBoard
+                    board={board}
+                    onPick={
+                      spawning
                         ? (location) => {
                             store.getState().cancelPick();
                             void store
                               .getState()
-                              .actions.perform(move(attaching.id, attachedTo(location)));
+                              .actions.perform(spawnEnemyAt(spawning.id, location));
                           }
-                        : mover
+                        : attaching
                           ? (location) => {
                               store.getState().cancelPick();
-                              void store.getState().actions.move(location, { byCard: mover.id });
+                              void store
+                                .getState()
+                                .actions.perform(move(attaching.id, attachedTo(location)));
                             }
-                          : picking
-                            ? pickAnswer
-                            : undefined
-                  }
-                  pickable={pickable}
-                  onPickPlace={
-                    placing
-                      ? (mapId, place) => {
-                          store.getState().cancelPick();
-                          void store
-                            .getState()
-                            .actions.perform(placementOf(placing.id, mapId, place));
-                        }
+                          : mover
+                            ? (location) => {
+                                store.getState().cancelPick();
+                                void store.getState().actions.move(location, { byCard: mover.id });
+                              }
+                            : picking
+                              ? pickAnswer
+                              : undefined
+                    }
+                    pickable={pickable}
+                    onPickPlace={
+                      placing
+                        ? (mapId, place) => {
+                            store.getState().cancelPick();
+                            void store
+                              .getState()
+                              .actions.perform(placementOf(placing.id, mapId, place));
+                          }
+                        : undefined
+                    }
+                    onOpenLocation={showLocation}
+                    follow={shownInvestigator}
+                  />
+                )}
+                {/* A location shown alone needs the room for its card; the map's strip leads on. */}
+                {detailTarget?.row === 'map' && !focused && (
+                  <MapStrip board={board} to="investigators" onGo={detail.go} />
+                )}
+              </section>
+              <section id="investigators" aria-labelledby="investigators-title">
+                <h2 id="investigators-title">{t('investigators.title')}</h2>
+                <InvestigatorBar
+                  board={board}
+                  onOpen={
+                    showDetail && detailTarget?.row !== 'investigators'
+                      ? (investigator) => showDetail({ row: 'investigators', investigator })
                       : undefined
                   }
-                  onOpenLocation={showLocation}
+                  whole={detailTarget?.row === 'investigators'}
+                  printed={
+                    cards.status === 'ready'
+                      ? (code) => printedInvestigatorOf(cards.catalog, code)
+                      : undefined
+                  }
+                  weaknesses={cards.status === 'ready' ? cards.catalog.weaknesses : undefined}
+                  onFocus={setShownInvestigator}
+                  onMoveByCard={(investigator) => {
+                    store.getState().startPick({ kind: 'moveByCard', investigator });
+                    // The expanded bar covers most of the map, which the players pick the location on.
+                    if (detailTarget?.row === 'investigators') detail.close();
+                  }}
+                />
+              </section>
+              {detailTarget && (
+                <DetailControls
+                  board={boardElement}
+                  target={detailTarget}
+                  // A location shown alone has its own × back to the map; one × at a time.
+                  onClose={focused ? undefined : detail.close}
                 />
               )}
-              {/* A location shown alone needs the room for its card; the map's strip leads on. */}
-              {detailTarget?.row === 'map' && !focused && (
-                <MapStrip board={board} to="investigators" onGo={detail.go} />
-              )}
-            </section>
-            <section id="investigators" aria-labelledby="investigators-title">
-              <h2 id="investigators-title">{t('investigators.title')}</h2>
-              <InvestigatorBar
-                board={board}
-                onOpen={
-                  showDetail && detailTarget?.row !== 'investigators'
-                    ? (investigator) => showDetail({ row: 'investigators', investigator })
-                    : undefined
-                }
-                whole={detailTarget?.row === 'investigators'}
-                printed={
-                  cards.status === 'ready'
-                    ? (code) => printedInvestigatorOf(cards.catalog, code)
-                    : undefined
-                }
-                weaknesses={cards.status === 'ready' ? cards.catalog.weaknesses : undefined}
-                onMoveByCard={(investigator) => {
-                  store.getState().startPick({ kind: 'moveByCard', investigator });
-                  // The expanded bar covers most of the map, which the players pick the location on.
-                  if (detailTarget?.row === 'investigators') detail.close();
-                }}
-              />
-            </section>
-            {detailTarget && (
-              <DetailControls
-                board={boardElement}
-                target={detailTarget}
-                // A location shown alone has its own × back to the map; one × at a time.
-                onClose={focused ? undefined : detail.close}
-              />
-            )}
-            {decision && !hosted && (
-              <DecisionDialog
-                key={pending}
-                board={board}
-                decision={decision}
-                justDrawn={justDrawn && decision.card?.id === board.resolving?.id}
-                picking={picking}
-                onPicking={(to) => setPickingFor(to ? pending : undefined)}
-              />
-            )}
-            <ResolutionPrompt key={open.gameId} store={store} open={open} />
-            <div id="notices">
-              <StepSlip
-                key={open.gameId}
-                board={board}
-                log={open.log}
-                reliance={open.reliance}
-                drawn={drawn?.cards ?? []}
-                skipped={skipped?.effects ?? []}
-                onPutIntoPlay={putIntoPlay}
-                onUndo={() => void store.getState().actions.undo()}
-                busy={open.busy}
-                held={decision !== undefined}
-                onDismiss={() => {
-                  store.getState().dismissNotice('drawnCards');
-                  store.getState().dismissNotice('skippedEffects');
-                }}
-              />
-              {spawning && (
-                <MapPickPrompt
-                  label={t('encounter.spawnLabel')}
-                  prompt={t('encounter.spawnPrompt', { card: spawning.name })}
-                  onCancel={() => store.getState().cancelPick()}
+              {decision && !hosted && (
+                <DecisionDialog
+                  key={pending}
+                  board={board}
+                  decision={decision}
+                  justDrawn={justDrawn && decision.card?.id === board.resolving?.id}
+                  picking={picking}
+                  onPicking={(to) => setPickingFor(to ? pending : undefined)}
                 />
               )}
-              {placing && (
-                <MapPickPrompt
-                  label={t('encounter.placeLabel')}
-                  prompt={t('encounter.placePrompt', { card: placing.name })}
-                  onCancel={() => store.getState().cancelPick()}
+              <ResolutionPrompt key={open.gameId} store={store} open={open} />
+              <div id="notices">
+                <StepSlip
+                  key={open.gameId}
+                  board={board}
+                  log={open.log}
+                  reliance={open.reliance}
+                  drawn={drawn?.cards ?? []}
+                  skipped={skipped?.effects ?? []}
+                  onPutIntoPlay={putIntoPlay}
+                  onUndo={() => void store.getState().actions.undo()}
+                  busy={open.busy}
+                  held={decision !== undefined}
+                  onDismiss={() => {
+                    store.getState().dismissNotice('drawnCards');
+                    store.getState().dismissNotice('skippedEffects');
+                  }}
                 />
-              )}
-              {attaching && (
-                <MapPickPrompt
-                  label={t('encounter.attachLabel')}
-                  prompt={t('encounter.attachPrompt', { card: attaching.name })}
-                  onCancel={() => store.getState().cancelPick()}
-                />
-              )}
-              {mover && (
-                <MapPickPrompt
-                  label={t('moveByCard.label')}
-                  prompt={t('moveByCard.prompt', { investigator: mover.name })}
-                  onCancel={() => store.getState().cancelPick()}
-                />
-              )}
-              {open.rejection && (
-                <RejectionToast
-                  rejection={open.rejection}
-                  onDismiss={() => store.getState().dismissRejection()}
-                />
-              )}
+                {spawning && (
+                  <MapPickPrompt
+                    label={t('encounter.spawnLabel')}
+                    prompt={t('encounter.spawnPrompt', { card: spawning.name })}
+                    onCancel={() => store.getState().cancelPick()}
+                  />
+                )}
+                {placing && (
+                  <MapPickPrompt
+                    label={t('encounter.placeLabel')}
+                    prompt={t('encounter.placePrompt', { card: placing.name })}
+                    onCancel={() => store.getState().cancelPick()}
+                  />
+                )}
+                {attaching && (
+                  <MapPickPrompt
+                    label={t('encounter.attachLabel')}
+                    prompt={t('encounter.attachPrompt', { card: attaching.name })}
+                    onCancel={() => store.getState().cancelPick()}
+                  />
+                )}
+                {mover && (
+                  <MapPickPrompt
+                    label={t('moveByCard.label')}
+                    prompt={t('moveByCard.prompt', { investigator: mover.name })}
+                    onCancel={() => store.getState().cancelPick()}
+                  />
+                )}
+                {open.rejection && (
+                  <RejectionToast
+                    rejection={open.rejection}
+                    onDismiss={() => store.getState().dismissRejection()}
+                  />
+                )}
+              </div>
             </div>
-          </div>
-        </DecisionHostContext.Provider>
+          </DecisionHostContext.Provider>
+        </InvestigatorClassContext>
       </CardTextsContext.Provider>
     </PlayProvider>
   );

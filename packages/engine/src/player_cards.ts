@@ -1,11 +1,12 @@
 import { cardStats, type CardStats, type EngineContext } from './cards';
 import type { AttachPlayerCard } from './commands';
 import { isInPlay } from './doom';
+import { encounterPilesOfCard } from './encounter_decks';
 import type { PlayerCardAttached } from './events';
 import { newCardId, requireCard } from './lookup';
 import { CommandRejected } from './rejection';
 import type { CardInstance, GameState } from './state';
-import { encounterDiscard, outOfGame, type Zone } from './zone';
+import { outOfGame, type Zone } from './zone';
 
 /**
  * Whether `card` is a player card, which goes back to its owner rather than to the encounter
@@ -18,11 +19,12 @@ function isPlayerCard(ctx: EngineContext, card: CardInstance): boolean {
 }
 
 /**
- * Where `card` goes when it is discarded: the encounter discard, or out of the scenario for a
- * player card (`isPlayerCard`), since the app doesn't track the players' discard piles.
+ * Where `card` goes when it is discarded: its encounter deck's discard (`encounterPilesOfCard`), or
+ * out of the scenario for a player card (`isPlayerCard`), since the app doesn't track the players'
+ * discard piles.
  */
 export function discardPileOf(ctx: EngineContext, card: CardInstance): Zone {
-  return isPlayerCard(ctx, card) ? outOfGame : encounterDiscard;
+  return isPlayerCard(ctx, card) ? outOfGame : encounterPilesOfCard(ctx, card).discard;
 }
 
 /**

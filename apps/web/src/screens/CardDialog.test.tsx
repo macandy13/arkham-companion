@@ -68,14 +68,14 @@ describe('CardDialog', () => {
   });
 
   it.each([
-    { what: 'over the page when drawn as its landscape map tile', drawn: true, shell: 'above' },
-    { what: 'beside the page as its upright picture', drawn: false, shell: 'beside' },
-  ])('lays a location out $what', ({ drawn, shell }) => {
+    { what: 'drawn as its portrait card', drawn: true },
+    { what: 'as its upright picture', drawn: false },
+  ])('stands a location beside the page $what', ({ drawn }) => {
     render(
       <CardDialog
         name="location"
         card={board().cardFace(study)}
-        {...(drawn ? { drawn: <svg aria-label="the Study's tile" /> } : {})}
+        {...(drawn ? { drawn: <svg aria-label="the Study's card" /> } : {})}
         title="Study"
         onCancel={() => {}}
       >
@@ -83,7 +83,7 @@ describe('CardDialog', () => {
       </CardDialog>,
     );
 
-    expect(screen.getByRole('dialog').dataset['shell']).toBe(shell);
+    expect(screen.getByRole('dialog').dataset['shell']).toBe('beside');
   });
 
   it('puts who acts in the kicker over the title, and opens the card whole when tapped', () => {

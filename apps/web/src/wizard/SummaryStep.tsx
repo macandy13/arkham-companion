@@ -3,7 +3,7 @@ import type { InvestigatorCard } from '@arkham/engine';
 import { useTranslation } from 'react-i18next';
 import { InvestigatorArt } from '../investigators/InvestigatorArt';
 import '../investigators/investigators.css';
-import { setupQuestions } from './setupQuestions';
+import { newGameFacts, setupQuestions } from './setupQuestions';
 import { chosenCampaign, chosenScenario, type WizardChoices } from './wizardState';
 
 interface SummaryStepProps {
@@ -47,12 +47,14 @@ export function SummaryStep({
       <dt>{t('wizard.difficulty')}</dt>
       <dd>{t(`wizard.difficulties.${choices.difficulty}`)}</dd>
       {scenario &&
-        setupQuestions(scenario.definition.setup, choices.setupChoices).map(
-          ({ question, answer }) => [
-            <dt key={`${question.key}:question`}>{t(question.key)}</dt>,
-            <dd key={`${question.key}:answer`}>{t(answer)}</dd>,
-          ],
-        )}
+        setupQuestions(
+          scenario.definition.setup,
+          newGameFacts(scenario.definition, choices.difficulty, choices.seats.length),
+          choices.setupChoices,
+        ).map(({ question, answer }) => [
+          <dt key={`${question.key}:question`}>{t(question.key)}</dt>,
+          <dd key={`${question.key}:answer`}>{t(answer)}</dd>,
+        ])}
       <dt>{t('investigators.title')}</dt>
       <dd>
         <ol>

@@ -12,6 +12,7 @@ import type {
   DiscoverClues,
   DrawCard,
   DrawWeakness,
+  CoverLocation,
   Explore,
   ExploreTarget,
   EvadeEnemy,
@@ -32,6 +33,7 @@ import type {
   SealChaosToken,
   ShuffleEncounterDeck,
   ShuffleScenarioDeck,
+  UncoverLocation,
   StageDeck,
   SwapPlaces,
 } from './commands';
@@ -258,6 +260,22 @@ export function explore(
   seeking?: ExploreTarget,
 ): Explore {
   return { type: 'Explore', investigatorId: investigator, deck, ...(seeking && { seeking }) };
+}
+
+/**
+ * A location from the scenario deck `deck` with the symbol of `location` goes on top of it, taking
+ * its place (`CoverLocation`).
+ */
+export function coverLocation(location: InstanceId, deck: ScenarioDeck): CoverLocation {
+  return { type: 'CoverLocation', locationId: location, deck };
+}
+
+/**
+ * `location` leaves play to `to` and the location beneath it takes its place again
+ * (`UncoverLocation`), as Window to Another Time shuffles an [[Ancient]] location back.
+ */
+export function uncoverLocation(location: InstanceId, to: UncoverLocation['to']): UncoverLocation {
+  return { type: 'UncoverLocation', locationId: location, to };
 }
 
 /** The players shuffle a deck of the scenario's own, as after a search (`ShuffleScenarioDeck`). */

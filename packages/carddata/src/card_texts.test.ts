@@ -31,6 +31,14 @@ describe('buildCardTexts', () => {
   it('rejects non-array input', () => {
     expect(() => buildCardTexts({})).toThrow();
   });
+
+  it('reads the texts of a card printed on another card’s back', () => {
+    const spectralSide = { code: 'haunted_back', text: 'Haunted - Take 1 damage.' };
+
+    expect(buildCardTexts([{ code: 'haunted_front', linked_card: spectralSide }])).toEqual({
+      haunted_back: { text: 'Haunted - Take 1 damage.' },
+    });
+  });
 });
 
 describe('cardTextsOf', () => {

@@ -11,7 +11,17 @@ import { normalisePack } from './schema';
  * core set and Children of Blood, then The Circle Undone and The Forgotten Age. CI's Carddata check
  * fetches these, so every pack `arkhamdb_check.test.ts` compares a scenario with must be listed.
  */
-export const DEFAULT_PACKS = ['core', 'rtnotz', 'core_2026', 'cob', 'tcu', 'tfa'];
+export const DEFAULT_PACKS = [
+  'core',
+  'rtnotz',
+  'core_2026',
+  'cob',
+  'tcu',
+  'tsn',
+  'tfa',
+  'tof',
+  'tbb',
+];
 
 /** The ArkhamDB address of one pack's cards, encounter cards included, in `lang`. */
 export function packUrl(lang: CardLanguage, pack: string): string {

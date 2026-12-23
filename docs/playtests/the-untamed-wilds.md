@@ -1,0 +1,70 @@
+# Playtest: The Untamed Wilds
+
+A checklist for playing _The Untamed Wilds_ (the first scenario of _The Forgotten Age_) at the table with the app, from the prologue to the resolution.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the map, the decks, the exploration deck, the enemies and the rounds; every treachery and most card texts are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+
+## Before the game
+
+- Start a new campaign of _The Forgotten Age_ with your investigators and difficulty (or a standalone game of _The Untamed Wilds_, which skips the prologue).
+- Set up the physical table as the app shows it: only the Expedition Camp is in play; the exploration deck holds the five Jungle paths and five treacheries; the three Ruins, the Agents of Yig, the four Poisoned weaknesses, Alejandro Vela, Ichtaca and The Guarded Ruins are set aside.
+- Check the chaos bag the app lists: The Forgotten Age's bag for the difficulty, with an elder thing.
+
+## What to check, in game order
+
+**Prologue**
+
+- [ ] Before the first scenario, the app reads the prologue: the expedition leader is chosen by hand.
+- [ ] Each investigator shops for supplies with 10, 7, 5 or 4 points for a team of 1 to 4; Provisions and Medicine can be bought more than once, everything else once.
+- [ ] The campaign log shows each investigator's supplies and an empty Yig's Fury.
+
+**Setup**
+
+- [ ] Every investigator starts at the revealed Expedition Camp.
+- [ ] The encounter deck has 20 cards, the exploration deck 10; the header shows both.
+
+**Exploring**
+
+- [ ] The agenda's Explore action (from the agenda's details) explores for the investigator taking it, as an action; an engaged enemy attacks first.
+- [ ] A treachery found waits on the "do this by hand" page and then goes to the encounter discard pile; the exploration ends.
+- [ ] A connecting path found waits on the drawn-cards slip: Put into play, then tap a free place on the map. It comes in revealed with its clues, and the explorer moves there.
+- [ ] A path that doesn't connect to the explorer's location is passed over and shuffled back.
+- [ ] Explore from the deck page (the header) works the same, for a card that says "explore".
+
+**The reference card**
+
+- [ ] The skull counts the vengeance points in the victory display (+1 on Hard and Expert), the cultist the locations in play (max 5 on Easy and Standard), the tablet the cards left in the exploration deck (max 5, or min 3 on Hard and Expert).
+- [ ] The elder thing's automatic failure while poisoned is done by hand (follow-up #2086); on Hard and Expert an investigator who isn't poisoned and fails also puts a set-aside Poisoned into play in their threat area.
+
+**Agenda 1, Expedition into the Wild; agenda 2, Intruders**
+
+- [ ] Agenda 1's back (shuffle the discard and the Agents of Yig into the encounter deck, the willpower tests and Poisoned) is done by hand: "Move to" from the set-aside cards, then shuffle.
+- [ ] Agenda 2's back is done by hand: each investigator is defeated, and each one not poisoned adds a set-aside Poisoned to their deck; the game ends without a resolution.
+
+**Act 1, Exploring the Rainforest**
+
+- [ ] When the round ends with 3 clues per investigator held, the lead is asked whether to spend them. Only investigators away from the camp may spend: the app counts the camp's too, so answer "spend" only if the others hold enough (follow-up #2085).
+- [ ] Its back puts Ichtaca into play at the lead investigator's location and shuffles the discard back, by hand.
+
+**Act 2, Huntress of the Eztli**
+
+- [ ] Ichtaca's Parley (test intellect 4, a clue on her from the bank) is done by hand with the token controls.
+- [ ] With 1 clue per investigator on her, "Move to" puts her in the victory display; or she is defeated. Then advance the act by hand with "Advance to…": Search for the Ruins if she leads the way, The Guarded Ruins (set aside) if you fought her.
+- [ ] Its back's chaos token ("for the remainder of the campaign") is added with the chaos bag's "for the campaign" change, and Alejandro goes to an investigator by hand when you fought her.
+- [ ] The three Ruins are shuffled into the exploration deck by hand.
+
+**Act 3a, Search for the Ruins or The Guarded Ruins**
+
+- [ ] Only investigators at the Ruins of Eztli may spend the clues (3 or 2 per investigator); advancing ends the scenario with Resolution 1 or 2.
+
+**Enemies and treacheries**
+
+- [ ] A Pit Viper or Boa Constrictor defeated goes to the victory display (vengeance, no victory).
+- [ ] The Eztli Guardian's spawn ("any empty location, Ancient if able") and its attacks on connecting locations are done by hand.
+- [ ] Each treachery of the scenario waits on the "do this by hand" page; Creeping Poison surges, Low on Supplies is perilous.
+
+**The end**
+
+- [ ] Without a resolution, the log records that you waited for supplies and what happened with Ichtaca, from the act that was current.
+- [ ] Resolutions 1 and 2 record the cleared path, Ichtaca's trust or wariness, and whether Alejandro followed (one investigator may earn his card).
+- [ ] Yig's Fury gains the vengeance points in the victory display; each investigator earns its victory points.
+- [ ] Each poisoned investigator adds Poisoned to their deck by hand.

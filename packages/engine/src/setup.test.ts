@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Difficulty,
+  type Zone,
   CommandRejected,
+  encounterDeck,
+  encounterDeckName,
+  namedEncounterDeck,
+  sameZone,
+  trait,
+  emptyState,
+  execute,
   blankAgenda,
   blankEnemy,
   blankLocation,
@@ -195,6 +203,69 @@ describe('compileSetup', () => {
     );
 
     expect(command.cards.map((c) => c.id)).toEqual(['cultist_a#1', 'cultist_b#1', 'cultist_c#1']);
+  });
+
+  it.each([1, 2, 3, 4, 5])(
+    'shuffles only the bottom two of the Cultist deck with seed %i, the top two staying on top',
+    (seed) => {
+      const def = makeDefinition({
+        setup: [
+          {
+            kind: 'scenarioDeck',
+            deck: scenarioDeckName('cultist'),
+            codes: [
+              cardCode('top_a'),
+              cardCode('top_b'),
+              cardCode('bottom_a'),
+              cardCode('bottom_b'),
+            ],
+          },
+          {
+            kind: 'shuffle',
+            zone: { kind: 'scenarioDeck', deck: scenarioDeckName('cultist') },
+            bottom: 2,
+          },
+        ],
+      });
+
+      const ids = scenario
+        .compileSetup({ cards: investigatorCards, scenario: def }, makeSetupOptions({ seed }))
+        .cards.map((c) => c.id);
+
+      expect(ids.slice(0, 2)).toEqual(['top_a#1', 'top_b#1']);
+      expect([...ids.slice(2)].sort()).toEqual(['bottom_a#1', 'bottom_b#1']);
+    },
+  );
+
+  it('shuffles the bottom two into both orders across seeds', () => {
+    const bottoms = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) =>
+      scenario
+        .compileSetup(
+          {
+            cards: investigatorCards,
+            scenario: makeDefinition({
+              setup: [
+                {
+                  kind: 'scenarioDeck',
+                  deck: scenarioDeckName('cultist'),
+                  codes: [cardCode('top_a'), cardCode('bottom_a'), cardCode('bottom_b')],
+                },
+                {
+                  kind: 'shuffle',
+                  zone: { kind: 'scenarioDeck', deck: scenarioDeckName('cultist') },
+                  bottom: 2,
+                },
+              ],
+            }),
+          },
+          makeSetupOptions({ seed }),
+        )
+        .cards.map((c) => c.id)
+        .slice(1)
+        .join(),
+    );
+
+    expect(new Set(bottoms)).toEqual(new Set(['bottom_a#1,bottom_b#1', 'bottom_b#1,bottom_a#1']));
   });
 
   it('spawns an enemy at a location', () => {
@@ -618,6 +689,56 @@ describe('compileSetup buildEncounterDeck', () => {
     );
 
     expect(rejection).toEqual({ code: 'unknownEncounterSet', encounterCode: 'typo' });
+  });
+});
+
+describe('compileSetup with a spectral encounter deck beside the standard one', () => {
+  const spectral = trait('Spectral');
+  const wraith = blankEnemy('wraith', {
+    encounterCode: encounterSetCode('haunting'),
+    traits: [spectral],
+    quantity: 2,
+  });
+  const spectralCurse = blankTreachery('spectral_curse', {
+    encounterCode: encounterSetCode('haunting'),
+    traits: [spectral],
+  });
+  const rat = blankEnemy('rat', { encounterCode: encounterSetCode('haunting'), quantity: 2 });
+  const spectralTrap = blankTreachery('spectral_trap', { traits: [spectral] });
+  const ctx = {
+    cards: cardDbFrom([wraith, spectralCurse, rat, spectralTrap, ...standardInvestigatorCards]),
+    scenario: makeDefinition({
+      secondEncounterDeck: { name: encounterDeckName('spectral'), trait: spectral },
+      setup: [
+        { kind: 'buildEncounterDeck', sets: [encounterSetCode('haunting')] },
+        { kind: 'shuffleIntoEncounterDeck', codes: [cardCode('spectral_trap')] },
+      ],
+    }),
+  };
+  const command = scenario.compileSetup(ctx, makeSetupOptions());
+  const codesIn = (zone: Zone) =>
+    command.cards.filter((card) => sameZone(card.zone, zone)).map((card) => card.code);
+
+  it('builds the Spectral cards into the spectral deck, shuffled-in ones too', () => {
+    expect(codesIn(namedEncounterDeck(encounterDeckName('spectral')))).toEqual([
+      'wraith',
+      'wraith',
+      'spectral_curse',
+      'spectral_trap',
+    ]);
+  });
+
+  it('builds the other cards into the standard deck', () => {
+    expect(codesIn(encounterDeck)).toEqual(['rat', 'rat']);
+  });
+
+  it('shuffles both decks as the scenario starts', () => {
+    const { events } = execute(ctx, emptyState(), command);
+
+    expect(events.flatMap((event) => (event.type === 'DeckShuffled' ? [event.zone] : []))).toEqual([
+      encounterDeck,
+      namedEncounterDeck(encounterDeckName('spectral')),
+    ]);
   });
 });
 
@@ -1827,5 +1948,215 @@ describe('storyReadsOfSetup', () => {
     const log = rolandWith({ houseStillStanding: { kind: 'list', entries: ['Your House'] } });
 
     expect(() => scenario.storyReadsOfSetup(masksSetup, log)).toThrow(CommandRejected);
+  });
+});
+
+describe('compileSetup record', () => {
+  const ichtaca = blankEnemy('ichtaca', { encounterCode: encounterSetCode('ichtaca') });
+  const ctx = {
+    cards: cardDbFrom([ichtaca, investigatorCardStats(roland), ...standardInvestigatorCards]),
+  };
+  const yes = { kind: 'flag', value: true } as const;
+  const listenedToIchtaca = 'listenedToIchtaca';
+  const forgingOwnPath = 'forgingOwnPath';
+  /**
+   * The players stop Ichtaca, remembering that they listened, and forge their own path for the
+   * campaign; she is set aside once they listened.
+   */
+  const def = makeDefinition({
+    id: scenarioId('threads'),
+    setup: [
+      {
+        kind: 'choose',
+        key: 'setup.ichtaca',
+        options: [
+          {
+            key: 'setup.stopHer',
+            steps: [
+              { kind: 'record', key: listenedToIchtaca, value: yes, lasts: 'scenario' },
+              { kind: 'record', key: forgingOwnPath, value: yes },
+              { kind: 'addChaosTokens', tokens: ['cultist'], lasts: 'campaign' },
+            ],
+          },
+          { key: 'setup.letHerGo', steps: [] },
+        ],
+      },
+      {
+        kind: 'when',
+        condition: { kind: 'story', story: { kind: 'flag', key: listenedToIchtaca, value: true } },
+        then: [{ kind: 'setAside', codes: [cardCode('ichtaca')] }],
+      },
+    ],
+  });
+  const stopHer = { 'setup.ichtaca': 'setup.stopHer' };
+  const beforeThreads = makeCampaignLog({
+    investigators: [rolandMember],
+    chaosBag: ['0', 'skull'],
+    scenarioIds: [scenarioId('threads')],
+  });
+  const startedIn = (options: Parameters<typeof scenario.compileSetup>[1]) =>
+    execute(
+      { ...ctx, scenario: def },
+      emptyState(),
+      scenario.compileSetup({ ...ctx, scenario: def }, options),
+    ).state;
+
+  it.each([
+    { picked: 'setup.stopHer', setAside: ['ichtaca'] },
+    { picked: 'setup.letHerGo', setAside: [] },
+  ])(
+    'lets a later when step read the record when the players pick $picked',
+    ({ picked, setAside }) => {
+      const command = scenario.compileSetup(
+        { ...ctx, scenario: def },
+        makeSetupOptions({ choices: { 'setup.ichtaca': picked } }),
+      );
+
+      expect(command.cards.map((card) => card.code)).toEqual(setAside);
+    },
+  );
+
+  it('writes the campaign record and the cultist token into the game’s copy of the log for the resolution, not the remembered one', () => {
+    const state = startedIn({
+      seed: 1,
+      investigators: [{ id: investigatorId('roland'), code: roland.code }],
+      campaign: beforeThreads,
+      choices: stopHer,
+    });
+
+    expect(state.campaign?.story[forgingOwnPath]).toEqual(yes);
+    expect(state.campaign?.story[listenedToIchtaca]).toBeUndefined();
+    expect(state.storyRecordedInGame).toEqual([forgingOwnPath]);
+    expect(state.chaosBag).toEqual(['0', 'skull', 'cultist']);
+    expect(state.chaosBagChanges).toEqual([{ token: 'cultist', change: 'add' }]);
+  });
+
+  it('leaves the standalone bag as it is and records nothing in a standalone game', () => {
+    const state = startedIn(makeSetupOptions({ choices: stopHer }));
+
+    expect(state.campaign).toBeUndefined();
+    expect(state.chaosBag).not.toContain('cultist');
+    expect(state.chaosBagChanges).toEqual([]);
+  });
+});
+
+describe('compileSetup removeChaosTokens', () => {
+  const ctx = { cards: cardDbFrom([investigatorCardStats(roland), ...standardInvestigatorCards]) };
+  /**
+   * "We should be wary of them": every cultist and tablet leaves, 1 elder thing joins; the scenario
+   * also adds a cultist of its own. Standalone, the bag holds a 0, a cultist and a tablet.
+   */
+  const def = makeDefinition({
+    id: scenarioId('threads'),
+    chaosBag: { easy: [], standard: ['0', 'cultist', 'tablet'], hard: [], expert: [] },
+    setup: [
+      { kind: 'addChaosTokens', tokens: ['cultist'] },
+      { kind: 'removeChaosTokens', tokens: ['cultist', 'tablet'], lasts: 'campaign' },
+      { kind: 'addChaosTokens', tokens: ['elderThing'], lasts: 'campaign' },
+    ],
+  });
+  const startedIn = (options: Parameters<typeof scenario.compileSetup>[1]) =>
+    execute(
+      { ...ctx, scenario: def },
+      emptyState(),
+      scenario.compileSetup({ ...ctx, scenario: def }, options),
+    ).state;
+
+  it('takes every cultist and tablet of the campaign’s bag out for the campaign before the elder thing joins, keeping the scenario’s own cultist', () => {
+    const state = startedIn({
+      seed: 1,
+      investigators: [{ id: investigatorId('roland'), code: roland.code }],
+      campaign: makeCampaignLog({
+        investigators: [rolandMember],
+        chaosBag: ['0', 'cultist', 'tablet', 'tablet', 'skull'],
+        scenarioIds: [scenarioId('threads')],
+      }),
+    });
+
+    expect(state.chaosBag).toEqual(['0', 'skull', 'cultist', 'elderThing']);
+    expect(state.chaosBagChanges).toEqual([
+      { token: 'cultist', change: 'remove' },
+      { token: 'tablet', change: 'remove' },
+      { token: 'tablet', change: 'remove' },
+      { token: 'elderThing', change: 'add' },
+    ]);
+  });
+
+  it('leaves the standalone bag as it is', () => {
+    const state = startedIn(makeSetupOptions({}));
+
+    expect(state.chaosBag).toEqual(['0', 'cultist', 'tablet', 'cultist']);
+    expect(state.chaosBagChanges).toEqual([]);
+  });
+});
+
+describe('setupChoicesOf with the players’ answers', () => {
+  const yes = { kind: 'flag', value: true } as const;
+  /** Standalone, the players pick who got the relic; hiding it with Harlan asks about their path. */
+  const relic: SetupStep = {
+    kind: 'choose',
+    key: 'setup.relic',
+    options: [
+      { key: 'setup.museum', steps: [] },
+      {
+        key: 'setup.harlan',
+        steps: [{ kind: 'record', key: 'gaveRelicToHarlan', value: yes }],
+      },
+    ],
+  };
+  const ownPath: SetupStep = {
+    kind: 'when',
+    condition: { kind: 'story', story: { kind: 'flag', key: 'gaveRelicToHarlan', value: true } },
+    then: [
+      {
+        kind: 'choose',
+        key: 'setup.ichtaca',
+        options: [
+          { key: 'setup.stopHer', steps: [] },
+          {
+            key: 'setup.letHerGo',
+            steps: [
+              {
+                kind: 'choose',
+                key: 'setup.ownPath',
+                options: [{ key: 'setup.beWary', steps: [] }],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+  const standalone = {
+    story: {},
+    playerCount: 1,
+    difficulty: 'standard',
+    chaosBag: [],
+    investigators: [],
+  } as const;
+
+  it.each<{ choices: Readonly<Record<string, string>>; asked: readonly string[] }>([
+    { choices: {}, asked: ['setup.relic'] },
+    { choices: { 'setup.relic': 'setup.harlan' }, asked: ['setup.relic', 'setup.ichtaca'] },
+    {
+      choices: { 'setup.relic': 'setup.harlan', 'setup.ichtaca': 'setup.letHerGo' },
+      asked: ['setup.relic', 'setup.ichtaca', 'setup.ownPath'],
+    },
+  ])('asks $asked when the players answered $choices', ({ choices, asked }) => {
+    const questions = scenario.setupChoicesOf([relic, ownPath], { facts: standalone, choices });
+
+    expect(questions.map(({ key }) => key)).toEqual(asked);
+  });
+
+  it.each<{ log: string; story: CampaignLog['story']; asked: readonly string[] }>([
+    { log: 'names Harlan', story: { gaveRelicToHarlan: yes }, asked: ['setup.ichtaca'] },
+    { log: 'names no custody', story: {}, asked: [] },
+  ])('asks $asked when the campaign log $log', ({ story, asked }) => {
+    const questions = scenario.setupChoicesOf([ownPath], {
+      facts: { ...standalone, story },
+      choices: {},
+    });
+
+    expect(questions.map(({ key }) => key)).toEqual(asked);
   });
 });

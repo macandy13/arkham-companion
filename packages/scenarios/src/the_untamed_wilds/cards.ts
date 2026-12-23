@@ -1,6 +1,7 @@
 import {
   cardCode,
   cardDbFrom,
+  defeatEachInvestigator,
   encounterSetCode,
   endScenario,
   exploreAction,
@@ -69,8 +70,9 @@ const build = setBuilders(sets.wilds);
  * - act 2's objectives and its reverse side, which adds its chaos token for the campaign and
  *   advances to one of the two acts 3a with "Advance to…" (The Guarded Ruins waits set aside);
  * - acts 3a's constant texts (Eztli Guardians and Arrows from the Trees);
- * - the agendas' reverse sides, the camp's map check, the Ruins of Eztli's forced draw, Ichtaca's
- *   Parley and Alejandro Vela's abilities.
+ * - agenda 1's reverse side and agenda 2's Poisoned weaknesses (it defeats each investigator), the
+ *   camp's map check, the Ruins of Eztli's forced draw, Ichtaca's Parley and Alejandro Vela's
+ *   abilities.
  */
 const untamedWildsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -86,6 +88,9 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     doom: 9,
     actions: [exploreAction()],
+    // "Each investigator is defeated", so the game ends without a resolution. Each investigator
+    // who isn't poisoned adds a set-aside Poisoned weakness to their deck at the table.
+    abilities: [whenAdvanced(defeatEachInvestigator())],
   }),
   build.act({ code: codes.exploringTheRainforest, name: 'Exploring the Rainforest', stage: 1 }),
   build.act({ code: codes.huntressOfTheEztli, name: 'Huntress of the Eztli', stage: 2 }),

@@ -25,4 +25,48 @@ export const FORGOTTEN_AGE_STORY = {
   investigatorsRecoveredTheRelic: 'investigatorsRecoveredTheRelic',
   /** "Alejandro recovered the Relic of Ages." (The Doom of Eztli, R2). */
   alejandroRecoveredTheRelic: 'alejandroRecoveredTheRelic',
+  /** "The investigators gave custody of the relic to Alejandro." (Expedition's End). */
+  gaveRelicToAlejandro: 'gaveRelicToAlejandro',
+  /** "The investigators gave custody of the relic to Harlan Earnstone." (Expedition's End). */
+  gaveRelicToHarlan: 'gaveRelicToHarlan',
+  /** "The investigators have earned Alejandro's trust." (Expedition's End, the relic to the museum). */
+  earnedAlejandrosTrust: 'earnedAlejandrosTrust',
+  /** "Alejandro is continuing his research on his own." (Expedition's End, the relic hidden). */
+  alejandroOnHisOwn: 'alejandroOnHisOwn',
+  /** "You listened to Ichtaca's tale." (Threads of Fate's introduction; remembered, not logged). */
+  listenedToIchtaca: 'listenedToIchtaca',
+  /** "Ichtaca left without you." (Threads of Fate's introduction; remembered, not logged). */
+  ichtacaLeftWithoutYou: 'ichtacaLeftWithoutYou',
+  /** "You are forging your own path." (Threads of Fate's introduction). */
+  forgingOwnPath: 'forgingOwnPath',
+  /** "The investigators found the missing relic." (Threads of Fate, act 3b completed). */
+  foundTheMissingRelic: 'foundTheMissingRelic',
+  /** "The relic is missing." (Threads of Fate, the "a/b" act deck still in play). */
+  relicIsMissing: 'relicIsMissing',
+  /** "The investigators rescued Alejandro." (Threads of Fate, act 3d completed). */
+  rescuedAlejandro: 'rescuedAlejandro',
+  /** "Alejandro is missing." (Threads of Fate, the "c/d" act deck still in play). */
+  alejandroIsMissing: 'alejandroIsMissing',
+  /** "The investigators forged a bond with Ichtaca." (Threads of Fate, act 3f completed). */
+  forgedABondWithIchtaca: 'forgedABondWithIchtaca',
+  /** "Ichtaca is in the dark." (Threads of Fate, the "e/f" act deck still in play). */
+  ichtacaIsInTheDark: 'ichtacaIsInTheDark',
+  /**
+   * The Boundary Beyond's "Out of Gas" (no gasoline crossed off in the drive south before it):
+   * no mulligan when drawing opening hands in that scenario.
+   */
+  outOfGas: 'outOfGas',
+  /** "X paths are known to you." (The Boundary Beyond, R1 and R2): a count. */
+  pathsKnown: 'pathsKnown',
+  /** "Ichtaca has confidence in you." (The Boundary Beyond, at least 3 paths known). */
+  ichtacaHasConfidence: 'ichtacaHasConfidence',
+  /**
+   * The Jungle Beckons' "Out of Gas" (no gasoline crossed off on the way back to the rainforest):
+   * no mulligan when drawing opening hands in Heart of the Elders.
+   */
+  outOfGasInTheJungle: 'outOfGasInTheJungle',
+  /** "The investigators mapped out the way forward." (The Jungle Beckons, a map in the supplies). */
+  mappedOutTheWayForward: 'mappedOutTheWayForward',
+  /** "Ichtaca's faith is restored." (The Jungle Beckons, Faith Restored). */
+  ichtacasFaithRestored: 'ichtacasFaithRestored',
 } as const;
