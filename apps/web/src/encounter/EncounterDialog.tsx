@@ -299,7 +299,7 @@ function openDeck(board: BoardView, start: EncounterPile, t: TFunction): OpenDec
       searchingLabel: t('encounter.searchingScenarioDeck', { count: cards.length, deck: title }),
       cards,
       drawable: cards.length > 0 || (second?.discard.length ?? 0) > 0,
-      shuffle: { type: 'ShuffleEncounterDeck', deck: start.secondDeck },
+      shuffle: shuffleEncounterDeck(start.secondDeck),
     };
   }
   if ('secondDiscard' in start) return undefined;
