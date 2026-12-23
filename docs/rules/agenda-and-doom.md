@@ -81,7 +81,7 @@ A scenario like _Black Stars Rise_ puts two agenda decks (or two act decks) into
   Test: [`packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › makes the top card of each deck current, all four in play`](../../packages/engine/src/doom.test.ts#L1362)
   Test: [`packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › advances only the second agenda deck, leaving agenda1 current`](../../packages/engine/src/doom.test.ts#L1376)
 - Setup builds each further deck on its own, in stage order, its first card on top and current (Black Stars Rise: agendas 1a–3a and 1c–3c; Threads of Fate: "Each of these act decks is constructed separately, in numerical order").
-  Test: [`packages/engine/src/setup.test.ts › compileSetup › puts the agendas of a second agenda deck and a second act deck into decks numbered 2`](../../packages/engine/src/setup.test.ts#L105)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup › puts the agendas of a second agenda deck and a second act deck into decks numbered 2`](../../packages/engine/src/setup.test.ts#L111)
 - "Advance" in the text of a further deck's card advances that card's own deck (Threads of Fate: "The text of all three acts is considered active at all times", and each act's objective ends "… advance").
   Test: [`packages/engine/src/doom.test.ts › two agenda decks and two act decks side by side › advances the second act deck when its act asks for an advance, as "advance" on it means`](../../packages/engine/src/doom.test.ts#L1402)
   Test: [`packages/engine/src/play_table.test.ts › turns, actions and tokens › advances the second act deck by spending clues on its act, leaving first_act current`](../../packages/engine/src/play_table.test.ts#L485)

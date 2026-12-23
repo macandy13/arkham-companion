@@ -41,6 +41,53 @@ test('the house map with Roland Banks in the Hallway', async ({ page }) => {
   await expect(hallway.getByRole('img', { name: 'Roland Banks' })).toBeVisible();
 });
 
+// Zoomed in as far as the map goes, its tiles are drawn wide enough to reach the near level
+// (ML.6b): each tile lays itself out like its card, the art on top, the shroud and clues under
+// it, and the Hallway's card text on the page below; the mock catalog prints none for the others.
+test('the house map zoomed in to the near level, each tile laid out like its card', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    'a phone rarely zooms a tile to the near level; its location mode prints the text',
+  );
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+  const house = page.getByRole('figure', { name: 'House' });
+  const hallway = house.getByRole('group', { name: 'Hallway' });
+
+  // Three presses zoom as far as the map goes (`MAX_ZOOM`).
+  // Each press waits for the zoom before it to come to rest: a press during the animation zooms
+  // from wherever it got to, which would leave the picture somewhere different each run. The
+  // tile's first rect, as the group's box takes in the whole scan its art crops.
+  const tileWidth = async () =>
+    Math.round((await hallway.locator('rect').first().boundingBox())?.width ?? 0);
+  const zoomInAndSettle = async () => {
+    await house.getByRole('button', { name: 'Zoom in' }).click();
+    let last = -1;
+    await expect
+      .poll(
+        async () => {
+          const width = await tileWidth();
+          const still = width === last;
+          last = width;
+          return still;
+        },
+        { intervals: [250] },
+      )
+      .toBe(true);
+  };
+  await zoomInAndSettle();
+  await zoomInAndSettle();
+  await zoomInAndSettle();
+
+  await expect(hallway.getByRole('region', { name: 'Card text' })).toContainText(
+    'Mock text for the screenshots',
+  );
+});
+
 test('the rooms in front of Roland Banks and Daisy Walker, each in their own lane', async ({
   page,
 }) => {
