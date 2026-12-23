@@ -211,6 +211,27 @@ const STRIP = {
 export const SHEET = { height: 72 } as const;
 
 /**
+ * A map tile at the near level (ML.6b, `TileLevel`), laid out top to bottom like the printed card
+ * while keeping its size, so the map neither grows nor moves as it zooms in: the art window ends at
+ * `page.y` (`artWindow`), the foot plate with the set medallion, the shroud and clue discs and the
+ * tokens rises by `footLift` face units to stand on the page's top edge, and the page below holds
+ * the card's text (`TextSheet`), in from the pawns' and enemies' columns at the edges (`text`).
+ */
+export const NEAR_TILE = (() => {
+  // The page takes the lower 54 of the tile: room for about four lines of a location's text at
+  // the sheet's type size (a longer text is set smaller), while the art keeps over half the tile.
+  const pageTop = 96;
+  const side = CONTENT.pawnRadius + CONTENT.pawnGap;
+  const below = TILE.height - pageTop;
+  return {
+    footLift: below / TILE_PER_SCAN,
+    artWindow: { ...ART_WINDOW, height: pageTop - ART_TOP },
+    page: { x: 0, y: pageTop, width: TILE.width, height: below },
+    text: { x: side, y: pageTop, width: TILE.width - 2 * side, height: below },
+  } as const;
+})();
+
+/**
  * How many strips a tile shows on the map: two, so they fit the row gap (`TILE.rowGap`) above the
  * next row of tiles with room to spare; more attached cards fold into the second (`+n`,
  * `AttachedStrips`).
