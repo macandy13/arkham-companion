@@ -1,4 +1,35 @@
 {
-  "head": "62a0bc119d77e2bc5531e0fa5163e2136566f0f5",
-  "behaviours": []
+  "head": "ac61155022a5f1ed9ef9bdd5ded81579dac0dd9b",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_decisions.spec.ts › answer a decision in its dialog",
+      "goldens": 21,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_decisions.spec.ts_answer-a-decision-in-its-dialog.png",
+        "after": "after-golden-flow-picture_play_decisions.spec.ts_answer-a-decision-in-its-dialog.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_map.spec.ts › move and take a clue from the location details",
+      "goldens": 3,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_map.spec.ts_move-and-take-a-clue-from-the-location-details.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_move-and-take-a-clue-from-the-location-details.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_phone.spec.ts › expand the header in place and swipe through its cards on a phone",
+      "goldens": 3,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_phone.spec.ts_expand-the-header-in-place-and-swipe-through-its-cards-on-a-phone.png",
+        "after": "after-golden-flow-picture_play_phone.spec.ts_expand-the-header-in-place-and-swipe-through-its-cards-on-a-phone.png"
+      },
+      "phone": {}
+    }
+  ]
 }
