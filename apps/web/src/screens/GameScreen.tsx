@@ -27,6 +27,7 @@ import {
   type InvestigatorClassLookup,
 } from '../investigators/investigator_class';
 import { InvestigatorBar } from '../investigators/InvestigatorBar';
+import { TurnDock } from '../investigators/TurnDock';
 import { LocationFocus } from '../map/LocationFocus';
 import { MapBoard, type PlacePick } from '../map/MapBoard';
 import { DecisionDialog } from './DecisionDialog';
@@ -298,6 +299,7 @@ export function GameScreen({
                   <MapStrip board={board} to="investigators" onGo={detail.go} />
                 )}
               </section>
+              {!phone && <TurnDock board={board} />}
               <section id="investigators" aria-labelledby="investigators-title">
                 <h2 id="investigators-title">{t('investigators.title')}</h2>
                 <InvestigatorBar
@@ -315,6 +317,7 @@ export function GameScreen({
                   }
                   weaknesses={cards.status === 'ready' ? cards.catalog.weaknesses : undefined}
                   onFocus={setShownInvestigator}
+                  docked={!phone}
                   onMoveByCard={(investigator) => {
                     store.getState().startPick({ kind: 'moveByCard', investigator });
                     // The expanded bar covers most of the map, which the players pick the location on.

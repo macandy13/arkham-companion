@@ -55,11 +55,78 @@ export const theForgottenAgeTexts = {
           'Alejandro ist verschwunden: Entfernt Alejandro Vela für den Rest der Kampagne aus dem Deck, in dem er ist.',
       },
     },
+    theBoundaryBeyond: {
+      setup: {
+        twoFewerCards:
+          'Ichtaca tappt im Dunkeln: Jeder Ermittler beginnt dieses Szenario mit 2 Karten weniger auf der Starthand.',
+        swapRelic:
+          'Ihr habt das verschwundene Relikt gefunden: Der Ermittler mit dem Relikt der Zeitalter (…A Device, of Some Sort) im Deck tauscht es gegen das Relikt der Zeitalter (Forestalling the Future).',
+        removeRelic:
+          'Das Relikt ist verschwunden: Entfernt das Relikt der Zeitalter (Forestalling the Future) aus dem Spiel.',
+        twoExtraResources:
+          'Ihr habt Alejandro gerettet: Jeder Ermittler beginnt dieses Szenario mit 2 zusätzlichen Ressourcen.',
+        noMulligan:
+          'Euch ist das Benzin ausgegangen: Beim Ziehen der Starthände dürfen die Ermittler keinen Mulligan nehmen.',
+        zocaloOrCoyoacan:
+          'Jeder Ermittler beginnt nach eigener Wahl im Zócalo oder in Coyoacán: Zieht euren nach Coyoacán, wenn ihr dort beginnen wollt.',
+      },
+      coyoacan: {
+        prompt: '{{card}}: Du musst entweder',
+        damage: '1 Schaden nehmen',
+        horror: '1 Horror nehmen',
+      },
+      windowToAnotherTime: {
+        prompt: '{{card}}: Du musst entweder',
+        shuffleBack: 'einen Uralten Ort im Spiel zurück in das Erkundungsdeck mischen',
+        doom: '1 Verderben auf die aktuelle Agenda legen',
+      },
+      resolution: {
+        harbinger:
+          'Steht im Kampagnenlogbuch, dass der Vorbote noch lebt: Streicht das durch, wenn der Vorbote von Valusia in der Siegpunktezone ist; ist er noch im Spiel oder beiseitegelegt, ersetzt den Schaden in Klammern durch den Schaden, der jetzt auf ihm liegt.',
+        poisoned:
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
+      },
+    },
+    heartOfTheEldersPartOne: {
+      setup: {
+        consult:
+          'Lest die Einleitung. Spielt ihr dieses Szenario erneut, befragt dieselbe Person wie zuvor. Wen befragt ihr? Ichtaca (wenn ein Ermittler sie im Deck hat), Alejandro Vela (wenn ein Ermittler ihn im Deck hat) oder das Expeditionstagebuch (wenn ein Ermittler es im Deck hat) oder niemanden: Der Ermittler mit dieser Karte beginnt das Szenario mit dieser Karte im Spiel.',
+        fromTheLog:
+          'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten. Ein Ermittler mit knappen Rationen beginnt mit 3 Ressourcen weniger.',
+        noMulligan:
+          'Euch ist auf dem Rückweg in den Dschungel das Benzin ausgegangen: Beim Ziehen der Starthände dürfen die Ermittler keinen Mulligan nehmen.',
+        canteenClue:
+          'Jeder Ermittler mit einer Feldflasche beginnt dieses Szenario mit 1 Hinweis aus dem Vorrat.',
+        reachedActTwo:
+          'Ihr habt Akt 2 schon erreicht: Rückt Akt 1 sofort vor, sodass seine andere Seite, The Winged Serpent, an der Mündung von K’n-yan im Spiel ist.',
+      },
+      resolution: {
+        poisoned:
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
+        noDeckChanges:
+          'Zwischen Teil 1 und Teil 2 dürfen die Ermittler keine Erfahrung ausgeben und ihre Decks nicht ändern, außer Karten der Stufe 0 zu nehmen, um eine gültige Deckgröße zu behalten.',
+      },
+    },
+    heartOfTheEldersPartTwo: {
+      setup: {
+        fromTheLog:
+          'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten.',
+      },
+      resolution: {
+        harbinger:
+          'Steht im Kampagnenlogbuch, dass der Vorbote noch lebt: Streicht das durch, wenn der Vorbote von Valusia in der Siegpunktezone ist; ist er noch im Spiel oder beiseitegelegt, ersetzt den Schaden in Klammern durch den Schaden, der jetzt auf ihm liegt.',
+        poisoned:
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
+      },
+    },
   },
   scenarios: {
     theUntamedWilds: 'The Untamed Wilds',
     theDoomOfEztli: 'The Doom of Eztli',
     threadsOfFate: 'Threads of Fate',
+    theBoundaryBeyond: 'The Boundary Beyond',
+    heartOfTheEldersPartOne: 'Heart of the Elders, Teil 1',
+    heartOfTheEldersPartTwo: 'Heart of the Elders, Teil 2',
   },
   campaigns: { theForgottenAge: 'The Forgotten Age' },
   story: {
@@ -69,6 +136,13 @@ export const theForgottenAgeTexts = {
         'restless-nights': 'Unruhige Nächte',
         'expeditions-end': 'Das Ende der Expedition',
         'resupply-point': 'Nachschub',
+        'the-drive-south': 'Die Fahrt nach Süden',
+        'the-jungle-beckons': 'Der Ruf des Dschungels',
+        'six-paths-known': 'Sechs bekannte Pfade',
+      },
+      sixPathsKnown: {
+        jungleBeckons:
+          'Die Folgen von Der Ruf des Dschungels für das nächste Szenario (3 Ressourcen weniger bei knappen Rationen, der Hinweis der Feldflasche, kein Mulligan ohne Benzin) galten Teil 1. Der Kampagnenleitfaden sagt nicht, ob sie für Teil 2 gelten: Entscheidet gemeinsam.',
       },
       resupplyPoint: {
         hospital:
@@ -87,6 +161,15 @@ export const theForgottenAgeTexts = {
         'Jeder Ermittler mit Medizin darf sie (in den Vorräten des Kampagnenlogbuchs) streichen, um eine Vergiftet-Schwäche aus dem Deck eines beliebigen Ermittlers zu entfernen. Jeder Ermittler, der danach noch eine Vergiftet-Schwäche im Deck hat, erleidet 1 körperliches Trauma.',
       expeditionLeader:
         'Spielt Ursula Downs, Leo Anderson oder Monterey Jack in dieser Kampagne mit, wählt einen von ihnen als Expeditionsleiter: Er beginnt die ersten beiden Szenarien als Ermittlungsleiter.',
+      pathsKnown: 'Euch bekannte Pfade',
+      theJungleWatches: 'Der Dschungel wacht',
+      outOfGas: { yes: 'Auf der Fahrt nach Süden ist euch das Benzin ausgegangen.' },
+      ichtacaHasConfidence: { yes: 'Ichtaca vertraut euch.' },
+      outOfGasInTheJungle: {
+        yes: 'Auf dem Rückweg in den Dschungel ist euch das Benzin ausgegangen.',
+      },
+      mappedOutTheWayForward: { yes: 'Ihr habt den Weg nach vorn kartiert.' },
+      ichtacasFaithRestored: { yes: 'Ichtacas Glaube ist wiederhergestellt.' },
       yigsFury: 'Yigs Zorn',
       waitedForAdditionalSupplies: { yes: 'Ihr musstet auf weitere Vorräte warten.' },
       ichtacaObservedYourProgress: { yes: 'Ichtaca hat euer Vorankommen genau beobachtet.' },

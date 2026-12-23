@@ -46,6 +46,12 @@ import { doomOfEztliCards } from './the_doom_of_eztli/cards';
 import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
 import { untamedWildsCards } from './the_untamed_wilds/cards';
 import { theUntamedWilds } from './the_untamed_wilds/scenario';
+import { boundaryBeyondCards } from './the_boundary_beyond/cards';
+import { heartOfTheEldersCards } from './heart_of_the_elders/cards';
+import { heartOfTheEldersPartOne } from './heart_of_the_elders/part_one';
+import { heartOfTheEldersPartTwo } from './heart_of_the_elders/part_two';
+import { heartOfTheEldersPartTwoCards } from './heart_of_the_elders/part_two_cards';
+import { theBoundaryBeyond } from './the_boundary_beyond/scenario';
 import { threadsOfFateCards } from './threads_of_fate/cards';
 import { threadsOfFate } from './threads_of_fate/scenario';
 
@@ -121,6 +127,17 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
   { definition: theDoomOfEztli, cards: doomOfEztliCards, textKey: 'theDoomOfEztli' },
   { definition: threadsOfFate, cards: threadsOfFateCards, textKey: 'threadsOfFate' },
+  { definition: theBoundaryBeyond, cards: boundaryBeyondCards, textKey: 'theBoundaryBeyond' },
+  {
+    definition: heartOfTheEldersPartOne,
+    cards: heartOfTheEldersCards,
+    textKey: 'heartOfTheEldersPartOne',
+  },
+  {
+    definition: heartOfTheEldersPartTwo,
+    cards: heartOfTheEldersPartTwoCards,
+    textKey: 'heartOfTheEldersPartTwo',
+  },
   {
     definition: disappearanceAtTheTwilightEstate,
     // The missing persons are no player's investigators, so the scenario brings their cards.

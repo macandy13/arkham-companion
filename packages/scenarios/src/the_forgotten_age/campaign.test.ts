@@ -18,6 +18,8 @@ import {
   wendy,
 } from '@arkham/engine/test/utils';
 import { describe, expect, it } from 'vitest';
+import { heartOfTheEldersPartOne } from '../heart_of_the_elders/part_one';
+import { heartOfTheEldersPartTwo } from '../heart_of_the_elders/part_two';
 import { theBoundaryBeyond } from '../the_boundary_beyond/scenario';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
 import { threadsOfFate } from '../threads_of_fate/scenario';
@@ -29,6 +31,7 @@ import {
   JUNGLE_BECKONS,
   RESTLESS_NIGHTS,
   RESUPPLY_POINT,
+  SIX_PATHS_KNOWN,
   THE_DRIVE_SOUTH,
   theForgottenAge,
 } from './campaign';
@@ -50,7 +53,7 @@ function newCampaign() {
 }
 
 describe('The Forgotten Age campaign definition', () => {
-  it('plays The Untamed Wilds, The Doom of Eztli, then Threads of Fate', () => {
+  it('plays The Untamed Wilds, The Doom of Eztli, Threads of Fate, The Boundary Beyond, then both parts of Heart of the Elders', () => {
     const start = campaign.compileStart(theForgottenAge, {
       campaignId: campaignId('forgotten_age'),
       difficulty: 'standard',
@@ -61,6 +64,9 @@ describe('The Forgotten Age campaign definition', () => {
       'the-untamed-wilds',
       'the-doom-of-eztli',
       'threads-of-fate',
+      'the-boundary-beyond',
+      'heart-of-the-elders-part-1',
+      'heart-of-the-elders-part-2',
     ]);
   });
 
@@ -418,6 +424,12 @@ describe('The drive south (after Resupply Point)', () => {
     });
   }
 
+  it('is read after Resupply Point', () => {
+    expect(campaign.findDueInterlude(theForgottenAge, afterResupplyPoint(1, 0))).toBe(
+      THE_DRIVE_SOUTH,
+    );
+  });
+
   it('lets the players pick whose gasoline to cross off when Roland and Daisy carry some', () => {
     expect(campaign.proposeInterlude(afterResupplyPoint(2, 1), THE_DRIVE_SOUTH, [])).toEqual({
       kind: 'changes',
@@ -484,6 +496,12 @@ describe('The Jungle Beckons (Roland and Daisy after The Boundary Beyond)', () =
     command: { type: 'RecordStory', key: 'ichtacasFaithRestored', value: yes },
   };
   const addCultist = { kind: 'command', command: { type: 'AddChaosToken', token: 'cultist' } };
+
+  it('is read after The Boundary Beyond', () => {
+    expect(campaign.findDueInterlude(theForgottenAge, afterTheBoundaryBeyond({}))).toBe(
+      JUNGLE_BECKONS,
+    );
+  });
 
   it('crosses off Roland’s gasoline, notes Daisy’s map and feeds both from Roland’s 2 provisions', () => {
     const log = afterTheBoundaryBeyond({
@@ -570,5 +588,55 @@ describe('The Jungle Beckons (Roland and Daisy after The Boundary Beyond)', () =
 
     expect(proposal).toMatchObject({ changes: expect.not.arrayContaining([faithRestored]) });
     expect(proposal).toMatchObject({ changes: expect.not.arrayContaining([addCultist]) });
+  });
+});
+
+describe('Six paths known (after The Jungle Beckons)', () => {
+  /** The campaign after The Boundary Beyond and The Jungle Beckons, with `paths` known. */
+  function afterTheJungleBeckons(paths: number): CampaignLog {
+    return makeCampaignLog({
+      scenarioIds: [theBoundaryBeyond.id, heartOfTheEldersPartOne.id, heartOfTheEldersPartTwo.id],
+      playedScenarios: [
+        {
+          scenarioId: theBoundaryBeyond.id,
+          outcome: { kind: 'resolution', id: resolutionId('R1') },
+        },
+      ],
+      playedInterludes: [JUNGLE_BECKONS.id],
+      story: { pathsKnown: { kind: 'count', value: paths } },
+      position: 1,
+    });
+  }
+
+  it('is read after The Jungle Beckons with 6 paths known', () => {
+    expect(campaign.findDueInterlude(theForgottenAge, afterTheJungleBeckons(6))).toBe(
+      SIX_PATHS_KNOWN,
+    );
+  });
+
+  it('is skipped with 5 paths known, so Part 1 is played', () => {
+    expect(campaign.findDueInterlude(theForgottenAge, afterTheJungleBeckons(5))).toBeUndefined();
+  });
+
+  it('only asks the players to decide on The Jungle Beckons’ effects, as nothing was played', () => {
+    expect(campaign.proposeInterlude(afterTheJungleBeckons(6), SIX_PATHS_KNOWN, [])).toEqual({
+      kind: 'changes',
+      changes: [{ kind: 'byHand', textKey: 'story.theForgottenAge.sixPathsKnown.jungleBeckons' }],
+    });
+  });
+
+  it('counts Part 1 as won with Resolution 1, so Part 2 is next', () => {
+    const written = campaign.applyInterlude(
+      campaignContext,
+      afterTheJungleBeckons(6),
+      SIX_PATHS_KNOWN,
+      [],
+    );
+
+    expect(written.log.playedScenarios.at(-1)).toEqual({
+      scenarioId: 'heart-of-the-elders-part-1',
+      outcome: { kind: 'resolution', id: 'R1' },
+    });
+    expect(campaign.findCurrentScenarioId(written.log)).toBe('heart-of-the-elders-part-2');
   });
 });

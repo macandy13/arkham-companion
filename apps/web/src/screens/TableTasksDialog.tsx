@@ -31,10 +31,11 @@ interface TaskGroup {
 /**
  * The "At the table" dialog (MF.4): what the players do with their own cards after a step, which
  * the game can't do as it holds no player cards. A page of the guide titled "At the table" under a
- * kicker naming why (the setup, the upkeep phase, or "Do this by hand" for a card's effect), one block of
- * jobs per investigator (`TaskRows`), and one brass Done, which closes it whatever is ticked. The
- * upkeep's draw brings the upkeep's other steps done with player cards (Rules Reference 4.3 to
- * 4.5): readying their exhausted cards before it and discarding down to their hand size after it.
+ * kicker naming why (the setup, the upkeep phase, or "Do this by hand" for a card's effect), one
+ * block of jobs per investigator (`TaskRows`), and one brass Done, which closes it whatever is
+ * ticked. The upkeep's draw brings the upkeep's other steps done with player cards (Rules
+ * Reference 4.3 to 4.5): readying their exhausted cards before it and discarding down to their
+ * hand size after it.
  * The scenario start asks each investigator for their opening hand of 5 and its one mulligan.
  */
 export function TableTasksDialog({

@@ -21,6 +21,9 @@ import { canStartTurn } from './turnSteps';
  * detail view on their panel, and the card is the slim strip (`InvestigatorFace`) to leave the map
  * room.
  * Expanded in place there (`whole`), each panel shows the whole card (`WholeCard`) instead.
+ *
+ * Off the phone the turn's steps lie in the turn dock under the map (`TurnDock`, `docked`), so a
+ * panel holds the card alone and the column can give it its whole width.
  */
 export function InvestigatorBar({
   board,
@@ -30,6 +33,7 @@ export function InvestigatorBar({
   weaknesses,
   onMoveByCard,
   onFocus,
+  docked = false,
 }: {
   board: BoardView;
   onOpen?: ((investigator: InvestigatorId) => void) | undefined;
@@ -49,6 +53,11 @@ export function InvestigatorBar({
    * phone's map can show their lane (`MapBoard.follow`).
    */
   onFocus?: ((investigator: InvestigatorId | undefined) => void) | undefined;
+  /**
+   * The turn dock (`TurnDock`) holds the turn controls, so the panels leave them out; the phone,
+   * which has no dock, keeps them in its panels.
+   */
+  docked?: boolean;
 }) {
   const [focus, setFocus] = useFocus(board);
   useEffect(() => onFocus?.(focus), [focus, onFocus]);
@@ -76,6 +85,7 @@ export function InvestigatorBar({
           lead={board.lead === investigator.id}
           engaged={board.enemiesEngagedWith(investigator.id)}
           canStart={canStartTurn(board, investigator)}
+          docked={docked}
         />
       ))}
     </>
