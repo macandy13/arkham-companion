@@ -185,6 +185,13 @@ export type CampaignStep<S extends StepSource> =
    */
   | { readonly kind: 'addToCount'; readonly key: string; readonly amount: number }
   /**
+   * "Under 'Mementos Discovered', record Gilman's Journal": adds `names` to the list record `key`,
+   * keeping the names an earlier scenario wrote there and writing each name at most once. Two
+   * adds to one record in a proposal build on each other, as `addToCount` does. `key` must name a list
+   * record: a record of another kind reads as empty, and the list written over it is refused.
+   */
+  | { readonly kind: 'addToList'; readonly key: string; readonly names: readonly string[] }
+  /**
    * Writes the printed names of the `names` cards whose condition holds as the list record `key`,
    * as in "record the name of each unique Cultist enemy in the victory display under 'Cultists We
    * Interrogated'". Records nothing when no condition holds. Only a resolution has cards to name.
@@ -275,6 +282,8 @@ export interface StepReader<S extends StepSource> {
   vengeance(): number;
   /** The count record `key` holds; 0 before it is written. */
   storyCount(key: string): number;
+  /** The names the list record `key` holds, none when it holds no list. */
+  storyNames(key: string): readonly string[];
   tableXp(step: Extract<CampaignStep<S>, { kind: 'awardXp' }>): number;
   cardName(code: CardCode): string;
 }
@@ -304,6 +313,15 @@ export function proposeSteps<S extends StepSource>(
         value: { kind: 'count', value: reader.storyCount(key) + total },
       }),
     );
+  };
+  // What the steps so far added to each list record, so a second add keeps the first one's names.
+  const listed = new Map<string, readonly string[]>();
+  const addNames = (key: string, names: readonly string[]): void => {
+    const before = listed.get(key) ?? reader.storyNames(key);
+    const entries = [...new Set([...before, ...names])];
+    if (entries.length === before.length) return;
+    listed.set(key, entries);
+    changes.push(command({ type: 'RecordStory', key, value: { kind: 'list', entries } }));
   };
 
   // Returns the question that stops the walk, if any.
@@ -343,6 +361,9 @@ export function proposeSteps<S extends StepSource>(
         return undefined;
       case 'addToCount':
         raise(step.key, step.amount);
+        return undefined;
+      case 'addToList':
+        addNames(step.key, step.names);
         return undefined;
       default:
         changes.push(...proposeStep(reader, step));
@@ -428,7 +449,7 @@ function proposeStep<S extends StepSource>(
   reader: StepReader<S>,
   step: Exclude<
     CampaignStep<S>,
-    { kind: 'when' | 'decide' | 'useSupplies' | 'addVengeance' | 'addToCount' }
+    { kind: 'when' | 'decide' | 'useSupplies' | 'addVengeance' | 'addToCount' | 'addToList' }
   >,
 ): ProposedChange[] {
   switch (step.kind) {
