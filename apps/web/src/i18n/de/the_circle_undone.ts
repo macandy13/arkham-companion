@@ -24,10 +24,22 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
       },
     },
+    atDeathsDoorstep: {
+      setup: {
+        missingPersons:
+          'Sieh im Kampagnenlogbuch unter „Vermisste Personen“ nach. Lege 6 Hinweise auf die Entry Hall, falls Gavriella Mizrahs Profil nicht durchgestrichen ist, auf das Office für Jerome Davids, auf den Billiards Room für Valentino Rivas und auf den Balcony für Penny White. Entferne dann so gleichmäßig wie möglich so viele dieser Hinweise, wie Beweisstücke zurückgelassen wurden.',
+      },
+      resolution: {
+        overTheThreshold:
+          'Falls „Over the Threshold“ vorgerückt ist: Jeder Ermittler, der nicht aufgegeben hatte, erleidet 1 körperliches Trauma.',
+        upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
+      },
+    },
   },
   scenarios: {
     disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
     theWitchingHour: 'The Witching Hour',
+    atDeathsDoorstep: "At Death's Doorstep",
   },
   campaigns: { theCircleUndone: 'The Circle Undone' },
   story: {
@@ -46,6 +58,13 @@ export const theCircleUndoneTexts = {
       witchesSpellWasBroken: {
         yes: 'Der Zauber der Hexen wurde gebrochen.',
         no: 'Der Zauber der Hexen wurde gewirkt.',
+      },
+      escapedTheSpectralRealm: { yes: 'Die Ermittler sind dem Geisterreich entkommen.' },
+      learnedNothingOfTheLodgesSchemes: {
+        yes: 'Die Ermittler haben nichts über die Pläne der Loge erfahren.',
+      },
+      neverSeenOrHeardFromAgain: {
+        yes: 'Von den Ermittlern hat man nie wieder etwas gesehen oder gehört.',
       },
       mementosDiscovered: 'Entdeckte Andenken',
     },
