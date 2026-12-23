@@ -608,7 +608,7 @@ function TextSheet({ card, location }: { card: CardFaceView; location: LocationV
   const { t } = useTranslation();
   const texts = useCardTexts(card.code);
   const text = location.revealed ? texts?.text : texts?.backText;
-  const { victory } = location;
+  const victory = location.revealed ? location.victory : undefined;
   return (
     <g data-part="sheet">
       <rect y={TILE.height} width={TILE.width} height={SHEET.height} />
