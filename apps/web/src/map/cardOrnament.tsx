@@ -73,9 +73,10 @@ const FOOT = footArch(foot.y, foot.lift, foot.inset);
  * (`aria-hidden`); `data-ornament` lets the stylesheet colour it for the card theme and the tile's
  * side. Each part is named by `data-part`, so the stylesheet fills the plates and the frame and
  * only strokes the rules, and shows the settings of the shroud and clue discs only on the revealed
- * side, which prints them.
+ * side, which prints them. At the near level the foot plate rises by `footLift` face units onto
+ * the page that then fills the tile's lower part (`NEAR_TILE`).
  */
-export function LocationOrnament() {
+export function LocationOrnament({ footLift = 0 }: { footLift?: number }) {
   const { plateBottom, pendant, disc } = LOCATION_FACE;
   const plate = `M 0 0 H ${width} V ${plateBottom} H 0 Z`;
   return (
@@ -86,12 +87,14 @@ export function LocationOrnament() {
       <path data-part="rule" d={`M 0 ${plateBottom - 4} H ${width}`} />
       <path data-part="pendant" d={`${chevron(pendant.half, pendant.depth)} Z`} />
       <path data-part="rule" d={chevron(pendant.inlayHalf, pendant.inlayDepth)} />
-      <path data-part="frame" d={`${FOOT} Z`} />
-      <path data-part="dark-rule" d={FOOT} />
-      <path data-part="rule" d={footArch(foot.y, foot.lift - 8, foot.inset + 12)} />
-      {[LOCATION_FACE.shroud, LOCATION_FACE.clues].map(({ x, y }) => (
-        <circle key={x} data-part="disc-setting" cx={x} cy={y} r={disc.setting} />
-      ))}
+      <g transform={footLift ? `translate(0 ${-footLift})` : undefined}>
+        <path data-part="frame" d={`${FOOT} Z`} />
+        <path data-part="dark-rule" d={FOOT} />
+        <path data-part="rule" d={footArch(foot.y, foot.lift - 8, foot.inset + 12)} />
+        {[LOCATION_FACE.shroud, LOCATION_FACE.clues].map(({ x, y }) => (
+          <circle key={x} data-part="disc-setting" cx={x} cy={y} r={disc.setting} />
+        ))}
+      </g>
       <path data-part="edge" d={LOCATION_OUTLINE} />
     </g>
   );

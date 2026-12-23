@@ -17,6 +17,8 @@ import {
   RETURN_TO_THE_DEVOURER_BELOW_CODES,
   returnToTheDevourerBelowCardDefs,
 } from './return_to_the_devourer_below/cards';
+import { NEW_HORIZONS_SETS, newHorizonsCardDefs } from './new_horizons/cards';
+import { BLOOD_MONEY_SETS, bloodMoneyCardDefs } from './blood_money/cards';
 import { smokeAndMirrorsCardDefs } from './smoke_and_mirrors/cards';
 import { spreadingFlamesCardDefs } from './spreading_flames/cards';
 import { theDevourerBelowCardDefs } from './the_devourer_below/cards';
@@ -270,6 +272,24 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
         card.encounterCode !== RIVER_OF_BLOOD_SETS.deadEnds &&
         card.encounterCode !== RIVER_OF_BLOOD_SETS.flyingTerrors,
     ),
+  },
+  {
+    campaign: 'Children of Blood, New Horizons',
+    pack: 'cob',
+    // The shared sets are held to their packs above (River of Blood's, the Core Set (2026)'s).
+    cards: newHorizonsCardDefs.filter(
+      (card) =>
+        card.encounterCode === NEW_HORIZONS_SETS.newHorizons ||
+        card.encounterCode === NEW_HORIZONS_SETS.bloodthirst ||
+        card.encounterCode === NEW_HORIZONS_SETS.sanguineSecrets ||
+        card.encounterCode === NEW_HORIZONS_SETS.stalked,
+    ),
+  },
+  {
+    campaign: 'Children of Blood, Blood Money',
+    pack: 'cob',
+    // The shared sets are held to their packs above.
+    cards: bloodMoneyCardDefs.filter((card) => card.encounterCode === BLOOD_MONEY_SETS.bloodMoney),
   },
   {
     campaign: 'The Forgotten Age',

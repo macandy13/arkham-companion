@@ -7,7 +7,14 @@ import {
   investigatorCode,
   type CardName,
 } from '@arkham/engine';
-import { daisyWalker, nightOfTheZealot, rolandBanks, theGathering } from '@arkham/scenarios';
+import {
+  daisyWalker,
+  newHorizons,
+  nightOfTheZealot,
+  rolandBanks,
+  SEARCH_TIME_QUESTION,
+  theGathering,
+} from '@arkham/scenarios';
 import { range, sum } from '@arkham/util';
 import {
   blankInvestigator,
@@ -16,6 +23,7 @@ import {
   seatedInvestigator,
   SeededRandom,
   setUpTable,
+  setupOptions,
   type PlayStyle,
   type Run,
 } from './run';
@@ -183,6 +191,18 @@ describe('setting up a run', () => {
       skills: { willpower: 4, intellect: 5, combat: 6, agility: 4 },
     });
   });
+
+  it.each([
+    { gameSeed: 24, answer: 'scenario.newHorizons.setup.duringTheDay' },
+    { gameSeed: 25, answer: 'scenario.newHorizons.setup.afterDark' },
+  ])(
+    "answers New Horizons' setup question by the game seed $gameSeed: $answer",
+    ({ gameSeed, answer }) => {
+      const options = setupOptions({ ...run, scenario: newHorizons.id, gameSeed });
+
+      expect(options.choices).toEqual({ [SEARCH_TIME_QUESTION]: answer });
+    },
+  );
 
   it('sets up a campaign game from its log, with the difficulty and trauma it records', () => {
     const { cards } = scenarioContext(run);

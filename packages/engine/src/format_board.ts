@@ -1,3 +1,6 @@
+import { unique } from '@arkham/util';
+import { objectiveLocations } from './abilities';
+import { allEncounterPiles, type EncounterPiles } from './encounter_decks';
 import { findInvestigator } from './investigators';
 import { neighbours } from './board';
 import { resolveValue, type EngineContext } from './cards';
@@ -8,14 +11,7 @@ import { printableCardName, cardsIn, cardsInZone, currentCard, scenarioDecksOf }
 import { mapLocations } from './map';
 import { PHASE_STEP_TITLES } from './phases';
 import type { CardInstance, Decision, GameState, Investigator, PhaseStep } from './state';
-import {
-  encounterDiscard,
-  resolvingZone,
-  scenarioDeck,
-  setAside,
-  victoryDisplay,
-  type Zone,
-} from './zone';
+import { resolvingZone, scenarioDeck, setAside, victoryDisplay, type Zone } from './zone';
 import { heldTokens } from './tokens';
 
 /**
@@ -42,7 +38,7 @@ export function formatBoard(ctx: EngineContext, state: GameState): string {
     ...Object.keys(state.board.maps).flatMap((id) => mapLines(ctx, state, id as MapId)),
     'Investigators:',
     ...state.investigators.map((investigator) => investigatorLine(ctx, state, investigator)),
-    encounterLine(ctx, state),
+    ...allEncounterPiles(ctx).map((piles) => encounterLine(ctx, state, piles)),
     ...resolvingLines(ctx, state),
     ...scenarioDeckLines(ctx, state),
     `Set aside: ${countIn(state, setAside)} cards`,
@@ -92,10 +88,15 @@ function actLine(ctx: EngineContext, state: GameState): string {
   const advance = stats?.advance;
   const atRoundEnd = advance?.kind === 'spendCluesAtRoundEnd' ? advance : undefined;
   const clues = advance?.kind === 'cluesOnSelf' ? undefined : advance?.clues;
-  const at = atRoundEnd?.location;
+  // Storage's Day and Night cards share a name, so the line names it once.
+  const places = unique(
+    objectiveLocations(atRoundEnd?.location).flatMap((code) =>
+      code === undefined ? [] : [ctx.cards.get(code)?.name ?? code],
+    ),
+  );
   // "clues at Hall" reads as clues on the Hall; the act counts the clues investigators there hold.
   const where = atRoundEnd
-    ? ` held by investigators${at === undefined ? '' : ` at ${ctx.cards.get(at)?.name ?? at}`} when the round ends`
+    ? ` held by investigators${places.length === 0 ? '' : ` at ${places.join(' or ')}`} when the round ends`
     : '';
   const requirement =
     clues === undefined
@@ -205,12 +206,15 @@ function investigatorLine(
   );
 }
 
-function encounterLine(ctx: EngineContext, state: GameState): string {
-  const [top] = namesIn(ctx, state, encounterDiscard);
+/** One encounter deck's count and its discard ("spectral encounter deck: 12 cards; …"). */
+function encounterLine(ctx: EngineContext, state: GameState, piles: EncounterPiles): string {
+  const [top] = namesIn(ctx, state, piles.discard);
   const discardTop = top === undefined ? '' : `, top: ${top}`;
+  const name =
+    piles.deck.deck === undefined ? 'Encounter deck' : `${piles.deck.deck} encounter deck`;
   return (
-    `Encounter deck: ${countIn(state, { kind: 'encounterDeck' })} cards; ` +
-    `discard: ${countIn(state, encounterDiscard)} cards${discardTop}`
+    `${name}: ${countIn(state, piles.deck)} cards; ` +
+    `discard: ${countIn(state, piles.discard)} cards${discardTop}`
   );
 }
 

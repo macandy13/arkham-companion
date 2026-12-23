@@ -33,9 +33,9 @@ import {
 /**
  * The campaigns the tester plays from start to end (`playCampaign`): every playable one
  * (`CAMPAIGNS` of the scenarios package) and its Return to version, as their scenarios are all
- * among the tester's. A campaign with a scenario played by stand-ins (The Circle Undone) waits for runs that seat them
- * (#2017), and one still being entered (Children of Blood, River of Blood only) waits until a
- * resolution of its last scenario ends it (`canEnd`).
+ * among the tester's. A campaign with a scenario played by stand-ins (The Circle Undone) waits for
+ * runs that seat them (#2017), and one still being entered waits until a resolution of its last
+ * scenario ends it (`canEnd`), as Children of Blood did until Blood Money.
  */
 const CAMPAIGNS: readonly CampaignDefinition[] = PLAYABLE_CAMPAIGNS.filter(
   ({ definition }) =>
@@ -138,6 +138,7 @@ function endsCampaign(steps: readonly ResolutionStep[]): boolean {
       case 'markKilled':
       case 'markInsane':
       case 'markDevoured':
+      case 'replay':
       case 'byHand':
       case 'supplyShop':
       case 'addVengeance':

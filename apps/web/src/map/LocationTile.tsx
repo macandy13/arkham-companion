@@ -48,7 +48,9 @@ import {
   stripsBox,
   PILLS_BOX,
   SHEET,
+  NEAR_TILE,
   TILE,
+  type Box,
   type Point,
 } from './mapLayout';
 import type { DragHandlers } from './usePieceDrag';
@@ -109,6 +111,7 @@ export function LocationTile({
   remindersOn,
   stripActions,
   sheet,
+  page,
   dragOf,
   onOpen,
   onDoubleTap,
@@ -128,10 +131,17 @@ export function LocationTile({
   stripActions?: StripActions;
   /**
    * The location's card (`BoardView.cardFace`), whose lower half slides out under the art as a
-   * text sheet where the location is shown whole on its tile (the phone's location mode); none
-   * on the map, and the details draw the portrait card instead (`LocationCard`).
+   * text sheet where the tile shows the location whole (the phone's location mode); none on the
+   * map, and the details draw the upright card instead (`LocationCard`).
    */
   sheet?: CardFaceView;
+  /**
+   * The location's card on the map, whose text the page in the tile's lower part prints at the
+   * near level, where the tile lays itself out like the card (`NEAR_TILE`). The tile draws the
+   * page at every level and the stylesheet shows it only at the near one, so it can fade in and
+   * out as the map zooms rather than appear at once.
+   */
+  page?: CardFaceView;
   enemies: readonly MapEnemyView[];
   investigators: readonly InvestigatorView[];
   turnOrder: TurnOrder;
@@ -152,7 +162,12 @@ export function LocationTile({
   ];
   // At the far level the discs grow around their centres, in the drawing rather than the
   // stylesheet, so a count's pulse (`data-changed`) still scales them from their grown size.
-  const far = useContext(TileLevelContext) === 'far';
+  const level = useContext(TileLevelContext);
+  const far = level === 'far';
+  // On the map the near level's page can't hang below the tile, where the next row lies, so the
+  // tile lays itself out like the card within its own size: the foot rises onto the page.
+  const near = level === 'near';
+  const raised = near ? `translate(0 ${-NEAR_TILE.footLift})` : undefined;
   const grown = (centre: Point) =>
     far ? shrinkAround(centre, LOCATION_FACE.farDiscScale) : undefined;
   const pressedAt = useRef<Point>(undefined);
@@ -190,11 +205,12 @@ export function LocationTile({
       <rect width={TILE.width} height={TILE.height} />
       <rect {...ART_WINDOW} />
       {picture && <ArtWindow picture={picture} area={LOCATION_ART} box={ART_WINDOW} />}
+      {page && <TextSheet card={page} location={location} near />}
       <g data-face="" transform={SCAN_TO_TILE} clipPath="url(#location-face-corners)">
-        <LocationOrnament />
-        <NameBand location={location} />
+        <LocationOrnament footLift={near ? NEAR_TILE.footLift : 0} />
+        <NameBand location={location} raised={raised} />
         {location.revealed && (
-          <>
+          <g transform={raised}>
             <g transform={grown(LOCATION_FACE.shroud)}>
               <Shroud
                 value={location.shroud}
@@ -208,32 +224,34 @@ export function LocationTile({
                 drag={location.clues > 0 ? dragOf({ clue: location }) : undefined}
               />
             </g>
-          </>
+          </g>
         )}
-        {footTokens.map(({ kind, count }, i) => {
-          const centre = footTokenCentre(i);
-          return (
-            <g key={kind} transform={grown(centre)}>
-              <Grip
-                drag={dragOf({ token: kind, onLocation: location })}
-                kind={kind}
-                centre={centre}
-              >
-                <CountCircle
+        <g transform={raised}>
+          {footTokens.map(({ kind, count }, i) => {
+            const centre = footTokenCentre(i);
+            return (
+              <g key={kind} transform={grown(centre)}>
+                <Grip
+                  drag={dragOf({ token: kind, onLocation: location })}
                   kind={kind}
-                  value={count}
-                  label={
-                    kind === 'doom'
-                      ? t('map.doom', { count })
-                      : t(`tokens.${kind}.count`, { count })
-                  }
                   centre={centre}
-                  radius={LOCATION_FACE.disc.radius}
-                />
-              </Grip>
-            </g>
-          );
-        })}
+                >
+                  <CountCircle
+                    kind={kind}
+                    value={count}
+                    label={
+                      kind === 'doom'
+                        ? t('map.doom', { count })
+                        : t(`tokens.${kind}.count`, { count })
+                    }
+                    centre={centre}
+                    radius={LOCATION_FACE.disc.radius}
+                  />
+                </Grip>
+              </g>
+            );
+          })}
+        </g>
       </g>
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
@@ -272,7 +290,14 @@ export function LocationTile({
  * connection symbol or the details button, and on the plate under the set medallion "Location",
  * or on an unrevealed tile "Unrevealed", since that side shows no shroud or clues.
  */
-function NameBand({ location }: { location: LocationView }) {
+function NameBand({
+  location,
+  raised,
+}: {
+  location: LocationView;
+  /** The near level's lift of the foot plate, which carries the medallion (`NEAR_TILE`). */
+  raised: string | undefined;
+}) {
   const { t } = useTranslation();
   const name = useRef<SVGTextElement>(null);
   const { x, y, width } = LOCATION_FACE.name;
@@ -286,13 +311,15 @@ function NameBand({ location }: { location: LocationView }) {
       <text ref={name} x={x} y={y} transform={shrinkAround({ x, y }, scale)}>
         {location.name}
       </text>
-      <SetMedallion
-        centre={medallion}
-        radius={medallion.radius}
-        plateWidth={medallion.plateWidth}
-        type={t(location.revealed ? 'map.location' : 'map.unrevealed')}
-        set={location.encounterSet}
-      />
+      <g transform={raised}>
+        <SetMedallion
+          centre={medallion}
+          radius={medallion.radius}
+          plateWidth={medallion.plateWidth}
+          type={t(location.revealed ? 'map.location' : 'map.unrevealed')}
+          set={location.encounterSet}
+        />
+      </g>
     </>
   );
 }
@@ -598,22 +625,37 @@ function AttachedStrips({
 }
 
 /**
- * The location card's lower half under the tile's art (ML.6a, `SHEET`), where the location is
- * shown whole: a paper sheet as wide as the tile, on its side the card's traits, then the game
- * text that side prints from the card catalog (`useCardTexts`: the front's once revealed, the
- * back's before) with its abilities as paragraphs, and a revealed location's Victory, as the
- * printed card ends its text. The tile's frame continues round it, so tile and sheet read as one
- * card. Named for assistive technology, since its text is the card's.
+ * The location card's lower half (ML.6a): under the tile's art where the location is shown whole
+ * (`SHEET`, a paper sheet as wide as the tile), or on the page in the tile's lower part on the map
+ * at the near level (`near`, `NEAR_TILE`, ML.6b), under the risen foot plate. On it the card's
+ * traits, then the game text that side prints from the card catalog (`useCardTexts`: the front's
+ * once revealed, the back's before) with its abilities as paragraphs, and a revealed location's
+ * Victory, as the printed card ends its text. Named for assistive technology, since its text is
+ * the card's.
  */
-function TextSheet({ card, location }: { card: CardFaceView; location: LocationView }) {
+function TextSheet({
+  card,
+  location,
+  near = false,
+}: {
+  card: CardFaceView;
+  location: LocationView;
+  /**
+   * On the page in the tile's lower part on the map (`NEAR_TILE`, `data-part` page) rather than
+   * under the tile (`data-part` sheet).
+   */
+  near?: boolean;
+}) {
+  const page = near ? NEAR_TILE.page : SHEET_BELOW;
+  const box = near ? NEAR_TILE.text : SHEET_BELOW;
   const { t } = useTranslation();
   const texts = useCardTexts(card.code);
   const text = location.revealed ? texts?.text : texts?.backText;
   const victory = location.revealed ? location.victory : undefined;
   return (
-    <g data-part="sheet">
-      <rect y={TILE.height} width={TILE.width} height={SHEET.height} />
-      <foreignObject x={0} y={TILE.height} width={TILE.width} height={SHEET.height}>
+    <g data-part={near ? 'page' : 'sheet'}>
+      <rect {...page} />
+      <foreignObject {...box}>
         <section aria-label={t('map.cardText')}>
           {card.traits.length > 0 && <p data-part="traits">{sentences(card.traits)}</p>}
           {text && (
@@ -629,6 +671,9 @@ function TextSheet({ card, location }: { card: CardFaceView; location: LocationV
     </g>
   );
 }
+
+/** The text sheet under the tile's art, as wide as the tile (`SHEET`). */
+const SHEET_BELOW: Box = { x: 0, y: TILE.height, width: TILE.width, height: SHEET.height };
 
 /** How long a text may get before the sheet sets it smaller, so it stays on the sheet. */
 const LONG_SHEET_TEXT = 220;

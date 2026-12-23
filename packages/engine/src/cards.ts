@@ -424,11 +424,18 @@ function withInstructions(def: CardStats): CardStats {
  *   (Mysterious Gateway's "Only investigators in the Guest Hall may spend").
  * - `spendCluesAtRoundEnd`: an objective that asks, as the round ends, whether those at `location`
  *   (everyone without one) spend `clues` as a group, the lead deciding (`decision`; The Barrier).
+ *   A location printed as several cards, of which one is in the game, lists them all (New
+ *   Horizons' Storage, a Day and a Night card): those at the one in play are asked.
  * - `cluesOnSelf`: an objective that advances it once `clues` are on it (Disrupting the Ritual).
  */
 export type ActAdvanceRule =
   | { kind: 'spendClues'; clues: ScaledValue; location?: CardCode }
-  | { kind: 'spendCluesAtRoundEnd'; clues: ScaledValue; location?: CardCode; decision: DecisionId }
+  | {
+      kind: 'spendCluesAtRoundEnd';
+      clues: ScaledValue;
+      location?: CardCode | readonly CardCode[];
+      decision: DecisionId;
+    }
   | { kind: 'cluesOnSelf'; clues: ScaledValue };
 
 /**

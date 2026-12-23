@@ -35,6 +35,7 @@ import {
   type MapId,
   type ScenarioId,
 } from './ids';
+import { encounterPilesOfCode } from './encounter_decks';
 import { investigatorCard } from './investigator_cards';
 import { layoutOf, type Edge, type GridCell, type MapSpec } from './map';
 import { CommandRejected } from './rejection';
@@ -1039,7 +1040,7 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
       return step.codes.reduce((state, code) => withCard(state, code, { kind: 'setAside' }), draft);
     case 'shuffleIntoEncounterDeck':
       return step.codes.reduce(
-        (state, code) => withCard(state, code, { kind: 'encounterDeck' }),
+        (state, code) => withCard(state, code, encounterPilesOfCode(env.ctx, code).deck),
         draft,
       );
     case 'scenarioDeck':
@@ -1060,7 +1061,7 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
       return dealtBeneath(draft, step, env.pick);
     case 'buildEncounterDeck':
       return encounterDeckCards(step.sets, step.exclude ?? [], env).reduce(
-        (state, code) => withCard(state, code, { kind: 'encounterDeck' }),
+        (state, code) => withCard(state, code, encounterPilesOfCode(env.ctx, code).deck),
         draft,
       );
     case 'placeTokens':

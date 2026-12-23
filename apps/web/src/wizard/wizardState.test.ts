@@ -69,6 +69,8 @@ describe('offeredTargets', () => {
         'smoke-and-mirrors',
         'queen-of-ash',
         'river-of-blood',
+        'new-horizons',
+        'blood-money',
         'the-untamed-wilds',
         'the-doom-of-eztli',
         'threads-of-fate',
@@ -110,7 +112,7 @@ describe('offeredTargets', () => {
       owned: ['core_2026'],
       scenarios: ['spreading-flames', 'smoke-and-mirrors', 'queen-of-ash'],
     },
-    { owned: ['cob'], scenarios: ['river-of-blood'] },
+    { owned: ['cob'], scenarios: ['river-of-blood', 'new-horizons', 'blood-money'] },
     {
       owned: ['tfa'],
       scenarios: [
