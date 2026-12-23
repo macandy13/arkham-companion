@@ -105,9 +105,13 @@ function caveHere(otherwise: number, inCave: number): CountedToken {
  * investigators mapped out the way forward; The Winged Serpent (act 1's other side) and the four
  * Poisoned weaknesses set aside. A replay after a game that reached act 2 asks the players to
  * advance act 1 at once, which turns it over into The Winged Serpent. With 6 paths known the
- * campaign skips the scenario (an interlude, `skipsTo`), so the setup never reads it. By hand: the
- * story asset the players consult, which only they hold, a canteen's starting clue, no mulligan
- * when out of gas. The bag is the campaign's.
+ * campaign is to skip the scenario (an interlude with `skipsTo`, wired up with the campaign's
+ * scenario list), so the setup never reads it. By hand: the story asset the players consult, which
+ * only they hold; returning a Poisoned weakness already in a deck to the box and The Jungle
+ * Beckons' Low on Rations (3 fewer resources); a canteen's starting clue; no mulligan when out of
+ * gas; and the tablet's poisoned clauses (automatic failure, and on Hard and Expert a set-aside
+ * Poisoned weakness for a failing investigator who isn't poisoned yet), as in The Untamed Wilds
+ * (#2086). The bag is the campaign's.
  */
 export const heartOfTheEldersPartOne: ScenarioDefinition = {
   id: scenarioId('heart-of-the-elders-part-1'),
@@ -132,6 +136,7 @@ export const heartOfTheEldersPartOne: ScenarioDefinition = {
   scenarioDecks: [explorationDeck],
   setup: [
     byHand('consult'),
+    byHand('fromTheLog'),
     whenLogged(story.outOfGasInTheJungle, [byHand('noMulligan')]),
     {
       kind: 'when',

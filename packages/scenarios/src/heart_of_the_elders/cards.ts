@@ -122,10 +122,7 @@ const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
         effects: [placeResourcesOn(mouth, 1)],
       },
     ],
-    abilities: [
-      sixPillars,
-      whenAdvanced(endScenario(HEART_OF_THE_ELDERS_RESOLUTIONS.enteredKnYan)),
-    ],
+    abilities: [whenAdvanced(endScenario(HEART_OF_THE_ELDERS_RESOLUTIONS.enteredKnYan))],
   }),
   build.enemy({
     code: codes.theWingedSerpent,

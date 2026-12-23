@@ -1231,7 +1231,9 @@ export function placeResourcesOnSelf(amount: number): AbilityEffect {
  * "Add 1 resource to the Mouth of K'n-yan, as a pillar token": resources from the token pool on
  * `card` (`MoveTokens`).
  */
-export function placeResourcesOn(card: RelativeCard, amount: number): AbilityEffect {
+export function placeResourcesOn(card: InstanceId, amount: number): MoveTokens;
+export function placeResourcesOn(card: RelativeCard, amount: number): AbilityEffect;
+export function placeResourcesOn(card: InstanceId | RelativeCard, amount: number): TokenMove {
   return tokenMove('resource', amount, 'pool', { card });
 }
 
