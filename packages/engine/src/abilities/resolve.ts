@@ -45,6 +45,7 @@ import {
   type TestedAction,
 } from '../state';
 import type { Zone } from '../zone';
+import { encounterPilesOf, type EncounterPiles } from '../encounter_decks';
 import {
   type Ability,
   type AbilityChoice,
@@ -556,7 +557,10 @@ export function resolveEffect(
   if (Array.isArray(offered))
     return offered.flatMap((inner) => resolveEffect(ctx, state, inner, opened));
   const refs = windowRefs(ctx, state, opened);
-  const deferred = withDeferredOutcomes(withDifficultyChanges(ctx, state, offered, opened), opened);
+  const deferred = withDeferredOutcomes(
+    withDifficultyChanges(ctx, state, onDrawersDeck(ctx, state, offered, refs), opened),
+    opened,
+  );
   const each = repeatedRef(deferred);
   const ids = each === undefined ? [undefined] : eachId(ctx, state, each, refs);
   const commandsFor = (picked?: InstanceId | InvestigatorId): Command[] =>
@@ -586,6 +590,65 @@ export function resolveEffect(
   if (others.length === 0) return commandsFor(first);
   return [pickDecision(ctx, state, opened.cardId, offered, picked, you, candidates, commandsFor)];
 }
+
+/**
+ * `effect` with "the encounter deck" and its discard read as the deck of the window's investigator
+ * (`encounterPilesOf`): The Wages of Sin has an investigator at a Spectral location use the
+ * spectral deck "for all purposes … searching, looking at, revealing, or otherwise interacting
+ * with the encounter deck (or encounter discard pile)". So the plain encounter zones in its card
+ * references and moves, and the shuffles and discards that name no deck, become that deck's.
+ * A `DrawCard` by anyone else (the lead, each investigator) is left alone: its handler reads its
+ * own drawer's deck. Unchanged
+ * when the window names nobody or their deck is the standard one, as in every other scenario.
+ */
+function onDrawersDeck(
+  ctx: EngineContext,
+  state: GameState,
+  effect: AbilityEffect,
+  refs: ResolvedRefs,
+): AbilityEffect {
+  const investigator =
+    refs.windowInvestigator === undefined
+      ? undefined
+      : findInvestigator(state, refs.windowInvestigator);
+  if (investigator === undefined) return effect;
+  const piles: EncounterPiles = encounterPilesOf(ctx, state, investigator);
+  const name = piles.deck.deck;
+  if (name === undefined) return effect;
+  const onDeck = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(onDeck);
+    if (typeof value !== 'object' || value === null) return value;
+    if ('kind' in value && value.kind === 'encounterDeck' && !('deck' in value)) return piles.deck;
+    if ('kind' in value && value.kind === 'encounterDiscard' && !('deck' in value))
+      return piles.discard;
+    if ('type' in value) {
+      if (value.type === 'DrawCard' && !drawnByWindowInvestigator(value)) return value;
+      if (NAMING_A_DECK.has(value.type as string) && !('deck' in value))
+        return { ...value, deck: name };
+    }
+    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, onDeck(inner)]));
+  };
+  // The walk keeps every field and swaps only zones and deck names, so it is still an effect.
+  return onDeck(effect) as AbilityEffect;
+}
+
+/** Whether a `DrawCard` is drawn by the window's investigator, whose deck `onDrawersDeck` reads. */
+function drawnByWindowInvestigator(command: object): boolean {
+  const drawer = (command as { investigatorId?: unknown }).investigatorId;
+  return (
+    typeof drawer === 'object' &&
+    drawer !== null &&
+    'ref' in drawer &&
+    drawer.ref === 'windowInvestigator'
+  );
+}
+
+/** The commands that run on the standard encounter deck unless they name a second deck (`deck`). */
+const NAMING_A_DECK: ReadonlySet<string> = new Set([
+  'ShuffleEncounterDeck',
+  'ShuffleEncounterDiscard',
+  'DiscardEncounterCardsUntil',
+]);
 
 /**
  * The windows a `Repeat` resolves its commands in, one per repetition: for a count of cards, each
