@@ -35,6 +35,7 @@ export function Pawn({
 }) {
   const { t } = useTranslation();
   const { x, y } = centre;
+  const investigatorClass = useInvestigatorClass(investigator.code);
   const name = [
     investigator.name,
     ...(lead ? [t('map.lead')] : []),
@@ -44,7 +45,7 @@ export function Pawn({
     <g
       data-pawn={investigator.id}
       data-turn={onTurn || undefined}
-      data-class={useInvestigatorClass(investigator.code)}
+      data-class={investigatorClass}
       {...dragAttributes({ name, kind: 'pawn', drag, ghost })}
     >
       <circle cx={x} cy={y} r={CONTENT.pawnRadius} />
