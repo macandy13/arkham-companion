@@ -37,6 +37,9 @@ import { theGatheringCards } from './the_gathering/cards';
 import { theGathering } from './the_gathering/scenario';
 import { theMidnightMasksCards } from './the_midnight_masks/cards';
 import { theMidnightMasks } from './the_midnight_masks/scenario';
+import { theForgottenAge } from './the_forgotten_age/campaign';
+import { untamedWildsCards } from './the_untamed_wilds/cards';
+import { theUntamedWilds } from './the_untamed_wilds/scenario';
 
 /**
  * A scenario the app plays: its definition, the encounter cards the engine needs to run it, and
@@ -106,6 +109,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: queenOfAsh, cards: queenOfAshCards, textKey: 'queenOfAsh' },
   { definition: riverOfBlood, cards: riverOfBloodCards, textKey: 'riverOfBlood' },
   { definition: newHorizons, cards: newHorizonsCards, textKey: 'newHorizons' },
+  { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
   {
     definition: disappearanceAtTheTwilightEstate,
     // The missing persons are no player's investigators, so the scenario brings their cards.
@@ -132,6 +136,12 @@ export const CAMPAIGNS: readonly PlayableCampaign[] = [
   },
   { definition: brethrenOfAsh, textKey: 'brethrenOfAsh', packCodes: ['core_2026'] },
   { definition: childrenOfBlood, textKey: 'childrenOfBlood', packCodes: ['cob'] },
+  {
+    definition: theForgottenAge,
+    textKey: 'theForgottenAge',
+    // The Forgotten Age's deluxe box and its six Mythos packs; its campaign expansion reprints them.
+    packCodes: ['tfa', 'tof', 'tbb', 'hote', 'tcoa', 'tdoy', 'sha', 'tfac'],
+  },
   {
     definition: theCircleUndone,
     textKey: 'theCircleUndone',

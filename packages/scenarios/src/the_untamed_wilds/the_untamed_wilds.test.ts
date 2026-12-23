@@ -173,6 +173,21 @@ describe('The Untamed Wilds chaos tokens at the start, the camp the one location
   });
 });
 
+describe('The Untamed Wilds agenda 2, Intruders', () => {
+  it('defeats each investigator as it advances, ending the game without a resolution', () => {
+    const ended = stateAfter(
+      ctx,
+      started(),
+      { type: 'Advance', deck: 'agenda' },
+      { type: 'Advance', deck: 'agenda' },
+    );
+
+    expect(ended.investigators.map(({ status }) => status)).toEqual(['defeated', 'defeated']);
+    expect(ended.meta).toMatchObject({ ended: true });
+    expect(ended.meta.resolution).toBeUndefined();
+  });
+});
+
 describe('The Untamed Wilds acts 3a', () => {
   it.each([
     { name: 'Search for the Ruins', act: UNTAMED_WILDS_CODES.searchForTheRuins, resolution: 'R1' },
@@ -302,6 +317,28 @@ describe('The Untamed Wilds resolutions', () => {
       ]),
     );
   });
+
+  it.each<{ ending: string; outcome: ScenarioOutcome }>([
+    { ending: 'no resolution', outcome: { kind: 'noResolution' } },
+    {
+      ending: 'Resolution 1',
+      outcome: { kind: 'resolution', id: UNTAMED_WILDS_RESOLUTIONS.ledByIchtaca },
+    },
+    {
+      ending: 'Resolution 2',
+      outcome: { kind: 'resolution', id: UNTAMED_WILDS_RESOLUTIONS.foughtIchtaca },
+    },
+  ])(
+    'asks the poisoned to add their Poisoned weakness to their deck after $ending',
+    ({ outcome }) => {
+      const proposal = campaign.proposeResolution(ctx, endedAt(), untamedWildsResolutions, outcome);
+
+      expect(proposal).toContainEqual({
+        kind: 'byHand',
+        textKey: 'scenario.theUntamedWilds.resolution.poisoned',
+      });
+    },
+  );
 
   it.each([
     { ending: 'Resolution 1', id: UNTAMED_WILDS_RESOLUTIONS.ledByIchtaca },
