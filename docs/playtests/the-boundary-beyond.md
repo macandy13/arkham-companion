@@ -1,0 +1,53 @@
+# Playtest: The Boundary Beyond
+
+A checklist for playing _The Boundary Beyond_ (the fourth scenario of _The Forgotten Age_) at the table with the app, from the drive south to The Jungle Beckons.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs Mexico City's map, the exploration deck with its Ancient locations placed on top of the Present-Day ones, the act and agenda decks, Padma Amrita and the rounds; most treacheries and card texts are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+
+## Before the game
+
+- Play on from _Threads of Fate_ and Resupply Point in a campaign of _The Forgotten Age_ (or start a standalone game of _The Boundary Beyond_, which plays with Threads of Fate's chaos bag).
+- Set up the physical table as the app shows it: Mexico City's six Present-Day locations with everyone in the Zócalo; the exploration deck; Padma Amrita and the Poisoned weaknesses set aside.
+
+## What to check, in game order
+
+**The drive south (after Resupply Point)**
+
+- [ ] With gasoline in the supplies, the players pick whose to cross off; with none, the log records that you ran out of gas.
+
+**Setup**
+
+- [ ] The by-hand setup lines follow the log: 2 fewer cards when Ichtaca is in the dark, the relic swapped or removed, 2 more resources after rescuing Alejandro, no mulligan when out of gas.
+- [ ] The encounter deck holds The Boundary Beyond, Temporal Flux and Poisons, plus the Pnakotic Brotherhood and the Dark Cult with 2 or more cultist tokens in the bag, else Yig's Venom and the Guardians of Time with 2 or more tablet tokens, else the Pnakotic Brotherhood and the Guardians of Time.
+- [ ] Moving an investigator to Coyoacán right after setup is the by-hand choice of where to begin.
+- [ ] The exploration deck holds the twelve Ancient locations, Window to Another Time, Timeline Destabilization, A Tear in Time and Lost in Time.
+
+**Exploring**
+
+- [ ] Exploring looks for an Ancient location whose symbol matches a Present-Day location in play; found, it goes on top of that location, which moves underneath with everything on it.
+- [ ] Coyoacán's action asks whether to take 1 damage or 1 horror, then explores.
+- [ ] Window to Another Time asks whether to shuffle an Ancient location in play back into the exploration deck (the Present-Day one under it comes back) or to place 1 doom on the agenda.
+
+**The reference card**
+
+- [ ] The skull is -1, or -3 at an Ancient location (-2 and -4 on Hard and Expert).
+- [ ] The cultist and the tablet reveal another token; their fail effects are played by hand.
+- [ ] The elder thing is -4 and places 1 clue on the nearest Ancient location if you fail (always on Hard and Expert).
+
+**Acts and agendas**
+
+- [ ] Acts 1 and 2 advance by hand when their objective is met.
+- [ ] Act 2 or agenda 2 advancing puts the Tenochtitlán locations in the victory display (agenda: only those without clues), covers each Present-Day location again, spawns Padma Amrita at the Templo Mayor and removes the other deck, leaving act 3 and agenda 3 in play.
+- [ ] Defeating Padma Amrita advances act 3, which ends the game with Resolution 1; agenda 3 advancing ends it with Resolution 2.
+
+**The end**
+
+- [ ] The log counts the paths known (Tenochtitlán locations in the victory display, at act 2 also those in play without clues); each earns 1 experience.
+- [ ] Resolution 1 with 3 or more paths known records that Ichtaca has confidence in you.
+- [ ] The Harbinger and Poisoned weaknesses are by hand; vengeance adds marks under Yig's Fury.
+
+**The Jungle Beckons**
+
+- [ ] One gasoline is crossed off (players pick whose), or the log records that you ran out of gas on the way back.
+- [ ] A map records that you mapped out the way forward.
+- [ ] The group crosses off one provisions per investigator; each one short reads Low on Rations.
+- [ ] With 2 or more cultist tokens in the bag, a bond with Ichtaca and her confidence, her faith is restored and a cultist token joins the bag.
