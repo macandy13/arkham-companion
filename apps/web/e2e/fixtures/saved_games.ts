@@ -673,6 +673,42 @@ export function midnightMasksStartedExport(title: string): Buffer {
   return exportOf(title, table, 'midnight_masks_started');
 }
 
+/** The invented catalog's Fake Seeker (`cards.json`), a seeker, with the stats it lists. */
+const fakeSeeker: InvestigatorCard = {
+  code: investigatorCode('90001'),
+  name: 'Fake Seeker',
+  health: 6,
+  sanity: 8,
+  skills: { willpower: 3, intellect: 4, combat: 2, agility: 3 },
+};
+const fakeSeekerId = investigatorId('fake_seeker');
+
+/**
+ * Like `midnightMasksStartedExport`, but for two: Roland Banks, a guardian, and the Fake Seeker,
+ * on Roland Banks' turn, so their pawns show two class colours and one turn ring.
+ */
+export function midnightMasksForTwoExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(theMidnightMasksCards, [
+        investigatorCardStats(roland),
+        investigatorCardStats(fakeSeeker),
+      ]),
+      scenario: theMidnightMasks,
+    },
+    {
+      investigators: [
+        { id: rolandId, code: roland.code },
+        { id: fakeSeekerId, code: fakeSeeker.code },
+      ],
+      seed: 3,
+    },
+  );
+  table.nextPhase();
+  table.startTurn(rolandId);
+  return exportOf(title, table, 'midnight_masks_for_two');
+}
+
 /**
  * Like `midnightMasksStartedExport`, but the setup picked Downtown's First Bank of Arkham (shroud 3)
  * and set its other version, Arkham Asylum (shroud 4), aside instead of leaving it out of the game,

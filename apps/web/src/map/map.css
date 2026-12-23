@@ -1004,8 +1004,9 @@
  * reads there. The name and the discs grow in the drawing (`NameBand`, `LocationTile`); here the
  * connection symbol, the pills and the attached cards' names turn see-through (rather than gone,
  * so assistive technology still reads them), the cards staying as bare strips in their type's
- * colour, and pawns and enemies turn into plain dots, the enemy's in the doom colour. The markup
- * stays the same, so taps, drags and drops work as at the middle level.
+ * colour, and pawns and enemies turn into plain dots, the pawn's in its class colour and the
+ * enemy's in the doom colour. The markup stays the same, so taps, drags and drops work as at the
+ * middle level.
  */
 #map svg[data-level='far'] :is([data-connection], foreignObject:has([data-part='pills'])) {
   opacity: 0;
@@ -1025,4 +1026,29 @@
 
 #map svg[data-level='far'] [data-enemy] > circle {
   fill: var(--color-doom);
+}
+
+/* A pawn's dot takes its investigator's class colour, so the players tell whose is whose. */
+#map svg[data-level='far'] [data-pawn] > circle {
+  fill: var(--pawn-class-colour, var(--color-class-neutral));
+}
+
+#map svg [data-pawn][data-class='guardian'] {
+  --pawn-class-colour: var(--color-class-guardian);
+}
+
+#map svg [data-pawn][data-class='seeker'] {
+  --pawn-class-colour: var(--color-class-seeker);
+}
+
+#map svg [data-pawn][data-class='rogue'] {
+  --pawn-class-colour: var(--color-class-rogue);
+}
+
+#map svg [data-pawn][data-class='mystic'] {
+  --pawn-class-colour: var(--color-class-mystic);
+}
+
+#map svg [data-pawn][data-class='survivor'] {
+  --pawn-class-colour: var(--color-class-survivor);
 }

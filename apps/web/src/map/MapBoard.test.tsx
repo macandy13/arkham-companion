@@ -18,6 +18,7 @@ import {
   engagedWith,
   fixed,
   instanceId,
+  investigatorCode,
   investigatorId,
   mapId,
   newGame,
@@ -29,7 +30,9 @@ import {
   takeDamage,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
+import type { InvestigatorClass } from '@arkham/carddata';
 import { MapBoard } from './MapBoard';
+import { InvestigatorClassContext } from '../investigators/investigator_class';
 import { DOUBLE_TAP_MS } from '../screens/useDoubleTap';
 import { tapOnce } from '../screens/useDoubleTap.test_support';
 import type { Point } from './mapLayout';
@@ -750,6 +753,37 @@ describe('MapBoard', () => {
     expect(within(tile('study')).getByRole('img', { name: 'bea, lead investigator' })).toBeTruthy();
     expect(within(tile('study')).getByRole('img', { name: 'alder, their turn' })).toBeTruthy();
   });
+
+  it.each([
+    { code: 'guardian_card', investigatorClass: 'guardian' },
+    { code: 'seeker_card', investigatorClass: 'seeker' },
+    { code: 'card_not_in_the_catalog', investigatorClass: null },
+  ] as const)(
+    "names the class the catalog gives alder's card $code on alder's pawn: $investigatorClass",
+    ({ code, investigatorClass }) => {
+      const table = PlayTable.start(
+        house.withInvestigator(alder, { locationId: study, code: investigatorCode(code) }),
+      );
+      const catalogClasses: Record<string, InvestigatorClass> = {
+        guardian_card: 'guardian',
+        seeker_card: 'seeker',
+      };
+
+      render(
+        <PlayingOn table={table}>
+          <InvestigatorClassContext value={(card) => catalogClasses[card]}>
+            <MapBoard board={table.board} />
+          </InvestigatorClassContext>
+        </PlayingOn>,
+      );
+
+      expect(
+        within(tile('study'))
+          .getByRole('img', { name: /^alder/ })
+          .getAttribute('data-class'),
+      ).toBe(investigatorClass);
+    },
+  );
 
   // The Study's tile spans 0–240 across and 0–150 down. Investigators stand down its left edge,
   // the first centred on (0, 36), an enemy engaged with them beside it on (34, 36); the first enemy
