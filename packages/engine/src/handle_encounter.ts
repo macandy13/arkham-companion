@@ -1,4 +1,4 @@
-import { asArray } from '@arkham/util';
+import { asArray, uniqueBy } from '@arkham/util';
 import {
   cardStats,
   goesToVictoryDisplay,
@@ -471,8 +471,9 @@ function isSought(
 }
 
 /**
- * `CoverLocation`: the deck's first location printing the covered location's symbol goes on top
- * of it (`coverEvents`), and the searched deck is shuffled, also when none matched.
+ * `CoverLocation`: the matching location the players chose goes on top (`coverEvents`), and the
+ * searched deck is shuffled, also when none matched. Without a choice, the lead investigator picks
+ * one of each different matching location; copies alike need no question.
  */
 export function handleCoverLocation(
   ctx: EngineContext,
@@ -483,9 +484,29 @@ export function handleCoverLocation(
   if (location.zone.kind !== 'location')
     throw new CommandRejected({ code: 'notALocation', cardId: location.id });
   const zone = scenarioDeck(cmd.deck);
-  const topId = cardsInZone(state, zone).find((id) =>
+  const matching = cardsInZone(state, zone).filter((id) =>
     matchesSymbolOf(ctx, location, cardStats(ctx.cards, requireCard(state.cards, id).code)),
   );
+  if (cmd.topId !== undefined && !matching.includes(cmd.topId))
+    throw new CommandRejected({ code: 'notALocation', cardId: cmd.topId });
+  const choices = uniqueBy(matching, (id) => requireCard(state.cards, id).code);
+  const topId = cmd.topId ?? (choices.length === 1 ? choices[0] : undefined);
+  if (topId === undefined && choices.length > 1) {
+    const labels = cardOptionLabels(ctx, state, choices);
+    return requestDecision(state, {
+      id: decisionId(`cover:${location.id}`),
+      kind: 'chooseCard',
+      subject: location.id,
+      decider: { kind: 'lead' },
+      prompt: 'decision.chooseCoveringLocation',
+      options: choices.map((id, i) => ({
+        id,
+        label: labels[i] ?? id,
+        target: id,
+        commands: [{ ...cmd, topId: id }],
+      })),
+    });
+  }
   const covered = topId === undefined ? [] : coverEvents(ctx, state, location.id, topId);
   return [...covered, ...shuffleZone(replay(covered, state), zone)];
 }

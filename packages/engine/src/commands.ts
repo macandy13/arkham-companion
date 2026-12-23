@@ -1003,18 +1003,25 @@ export type ExploreTarget = 'connecting' | 'matchingSymbol' | CardFilter;
  * `locationId` in play and places the first one found on top of it, taking its place (The
  * Boundary Beyond's act and agenda 2: "for each [[Present-Day]] location in play, search the
  * exploration deck for a location with a matching location symbol in the upper-left corner and
- * place it on top of that location, taking its place"). The location on top is where the covered
- * one was, with everything at it, attached to it and on it, as the scenario says ("they have not
+ * place it on top of that location, taking its place"), the lead investigator choosing when
+ * several different ones match. The location on top is where the covered one was, with everything at it, attached to it and on it, as the scenario says ("they have not
  * moved, the location simply changed"); the covered one lies beneath it, out of play, until
  * `UncoverLocation` brings it back. The location on top enters play revealed, as the exploration
  * locations have no other side, with its clues. The deck is shuffled after the search, also when
  * nothing matched (RR "Search"). Produces the two locations' `CardCodeChanged`, the covered card's
- * `CardMoved` beneath, the reveal and its clues, `LocationCovered`, then `DeckShuffled`.
+ * `CardMoved` beneath, the reveal and its clues, `LocationCovered`, then `DeckShuffled`; or the
+ * `DecisionRequested` asking which location goes on top.
  */
 export interface CoverLocation {
   type: 'CoverLocation';
   locationId: InstanceId;
   deck: ScenarioDeck;
+  /**
+   * The matching location the players chose from the deck. A searching player picks among what
+   * matches (RR "Search"), so without it the lead investigator is asked when the deck holds
+   * different locations that match; one that doesn't match is refused (`notALocation`).
+   */
+  topId?: InstanceId;
 }
 
 /**
