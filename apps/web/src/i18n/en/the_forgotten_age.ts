@@ -52,11 +52,44 @@ export const theForgottenAgeTexts = {
           'Alejandro is missing: remove Alejandro Vela from the deck he is in for the rest of the campaign.',
       },
     },
+    theBoundaryBeyond: {
+      setup: {
+        twoFewerCards:
+          'Ichtaca is in the dark: each investigator begins this scenario with 2 fewer cards in their opening hand.',
+        swapRelic:
+          'You found the missing relic: the investigator with Relic of Ages (…A Device, of Some Sort) in their deck swaps it for Relic of Ages (Forestalling the Future).',
+        removeRelic:
+          'The relic is missing: remove Relic of Ages (Forestalling the Future) from the game.',
+        twoExtraResources:
+          'You rescued Alejandro: each investigator begins this scenario with 2 additional resources.',
+        noMulligan:
+          'You ran out of gas: when drawing opening hands, investigators cannot take a mulligan.',
+        zocaloOrCoyoacan:
+          'Each investigator begins in either the Zócalo or Coyoacán, their choice: move yours to Coyoacán if you want to start there.',
+      },
+      coyoacan: {
+        prompt: '{{card}}: you must either',
+        damage: 'Take 1 damage',
+        horror: 'Take 1 horror',
+      },
+      windowToAnotherTime: {
+        prompt: '{{card}}: you must either',
+        shuffleBack: 'Shuffle an Ancient location in play back into the exploration deck',
+        doom: 'Place 1 doom on the current agenda',
+      },
+      resolution: {
+        harbinger:
+          'If the log says the Harbinger is still alive: cross that out if the Harbinger of Valusia is in the victory display; if it is still in play or set aside, replace the damage in parentheses with the damage on it now.',
+        poisoned:
+          'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
+      },
+    },
   },
   scenarios: {
     theUntamedWilds: 'The Untamed Wilds',
     theDoomOfEztli: 'The Doom of Eztli',
     threadsOfFate: 'Threads of Fate',
+    theBoundaryBeyond: 'The Boundary Beyond',
   },
   campaigns: { theForgottenAge: 'The Forgotten Age' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -67,6 +100,8 @@ export const theForgottenAgeTexts = {
         'restless-nights': 'Restless Nights',
         'expeditions-end': "Expedition's End",
         'resupply-point': 'Resupply Point',
+        'the-drive-south': 'The Drive South',
+        'the-jungle-beckons': 'The Jungle Beckons',
       },
       resupplyPoint: {
         hospital:
@@ -84,6 +119,12 @@ export const theForgottenAgeTexts = {
         "Each investigator with medicine may cross it off (in the log's supplies) to remove a Poisoned weakness from any investigator's deck. Each investigator who still has a Poisoned weakness in their deck suffers 1 physical trauma.",
       expeditionLeader:
         'If Ursula Downs, Leo Anderson or Monterey Jack plays in this campaign, choose one of them as the expedition leader: they begin the first two scenarios as the lead investigator.',
+      pathsKnown: 'Paths known to you',
+      outOfGas: { yes: 'You ran out of gas on the drive south.' },
+      ichtacaHasConfidence: { yes: 'Ichtaca has confidence in you.' },
+      outOfGasInTheJungle: { yes: 'You ran out of gas on the way back to the jungle.' },
+      mappedOutTheWayForward: { yes: 'You mapped out the way forward.' },
+      ichtacasFaithRestored: { yes: 'Ichtaca’s faith is restored.' },
       yigsFury: "Yig's Fury",
       waitedForAdditionalSupplies: { yes: 'You had to wait for more supplies.' },
       ichtacaObservedYourProgress: { yes: 'Ichtaca watched your progress closely.' },

@@ -148,8 +148,7 @@ export const RESUPPLY_POINT: InterludeDefinition = {
  * one investigator must cross off one gasoline from their supplies. If no gasoline was crossed
  * off, read Out of Gas", which the scenario's setup reads to forbid mulligans. Setup can't cross
  * off supplies, and Resupply Point's shop sells the gasoline only as its changes are applied, so
- * this is an interlude of its own after Resupply Point. The campaign lists it together with The
- * Boundary Beyond, once the app plays the scenario.
+ * this is an interlude of its own after Resupply Point.
  */
 export const THE_DRIVE_SOUTH: InterludeDefinition = {
   id: interludeId('the-drive-south'),
@@ -228,16 +227,24 @@ export const JUNGLE_BECKONS: InterludeDefinition = {
 };
 
 /**
- * The Forgotten Age, so far its prologue, The Untamed Wilds, Restless Nights, The Doom of
- * Eztli, Expedition's End, Threads of Fate and Resupply Point; the next scenarios join as they are entered (MC6). The campaign bag is the one its
- * guide lists, which the scenario plays with too. The log shows each investigator's supplies and
- * Yig's Fury as tally marks.
+ * The Forgotten Age, so far its prologue, The Untamed Wilds, Restless Nights, The Doom of Eztli,
+ * Expedition's End, Threads of Fate, Resupply Point, the drive south, The Boundary Beyond and The
+ * Jungle Beckons; the next scenarios join as they are entered (MC6). The campaign bag is the one
+ * its guide lists, which the scenario plays with too. The log shows each investigator's supplies,
+ * and Yig's Fury and the paths known as tally marks.
  */
 export const theForgottenAge: CampaignDefinition = {
   id: campaignDefinitionId('the-forgotten-age'),
-  scenarios: [theUntamedWilds.id, theDoomOfEztli.id, threadsOfFate.id],
+  scenarios: [theUntamedWilds.id, theDoomOfEztli.id, threadsOfFate.id, theBoundaryBeyond.id],
   chaosBag: theUntamedWilds.chaosBag,
-  interludes: [FORGOTTEN_AGE_PROLOGUE, RESTLESS_NIGHTS, EXPEDITIONS_END, RESUPPLY_POINT],
+  interludes: [
+    FORGOTTEN_AGE_PROLOGUE,
+    RESTLESS_NIGHTS,
+    EXPEDITIONS_END,
+    RESUPPLY_POINT,
+    THE_DRIVE_SOUTH,
+    JUNGLE_BECKONS,
+  ],
   log: {
     notes: [
       story.waitedForAdditionalSupplies,
@@ -259,8 +266,16 @@ export const theForgottenAge: CampaignDefinition = {
       story.alejandroIsMissing,
       story.forgedABondWithIchtaca,
       story.ichtacaIsInTheDark,
+      story.outOfGas,
+      story.ichtacaHasConfidence,
+      story.outOfGasInTheJungle,
+      story.mappedOutTheWayForward,
+      story.ichtacasFaithRestored,
     ],
-    sheets: [{ kind: 'tally', record: story.yigsFury }],
+    sheets: [
+      { kind: 'tally', record: story.yigsFury },
+      { kind: 'tally', record: story.pathsKnown },
+    ],
     supplies: true,
   },
 };

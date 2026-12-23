@@ -479,13 +479,10 @@ export const appTexts = {
     closesItself: 'Von selbst schließen',
   },
   skipped: {
-    label: 'Von Hand erledigen',
     effect:
       '{{card}}: {{effect}} wurde übersprungen, da es nicht genau ein Exemplar von {{missing}} im Spiel gibt. Bitte von Hand erledigen.',
     anEffect: 'Ein Effekt',
     deferred: {
-      step: '{{investigator}}: {{what}}. Bitte von Hand erledigen.',
-      cardStep: '{{card}} – {{investigator}}: {{what}}. Bitte von Hand erledigen.',
       draw_one: 'Ziehe 1 Karte',
       draw_other: 'Ziehe {{count}} Karten',
       discard_one: 'Wähle 1 Karte aus deiner Hand und wirf sie ab',
@@ -516,6 +513,14 @@ export const appTexts = {
       MoveInvestigator: 'Das Bewegen der Ermittler',
       MoveCard: 'Das Bewegen der Karte',
     },
+  },
+  tableTasks: {
+    title: 'Am Tisch',
+    byHand: 'Von Hand erledigen',
+    upkeep: 'Unterhaltsphase',
+    ready: 'Mache deine erschöpften Karten spielbereit',
+    handSize: 'Wirf bis auf dein Handkartenlimit von {{count}} Karten ab',
+    done: 'Fertig',
   },
   rejections: {
     decisionPending: 'Triff zuerst die offene Entscheidung.',

@@ -42,6 +42,7 @@ import { RejectionToast } from './RejectionToast';
 import { ResolutionPrompt } from '../campaign/ResolutionPrompt';
 import { useJustDrawn } from '../encounter/justDrawn';
 import { StepSlip } from './StepSlip';
+import { TableTasksDialog } from './TableTasksDialog';
 import { useDetailView } from './useDetailView';
 import { usePhone } from './usePhone';
 import { useVerticalSwipe } from './useVerticalSwipe';
@@ -52,7 +53,8 @@ import { PlayProvider } from './PlayContext';
 /**
  * Route `/game/:id`: loads the game named in the URL (so deep links and reloads work)
  * and shows the board layout of product.md "UI concept": the header, the status row, the map, the investigator bar,
- * the first open decision as a dialog, the reason when an action is refused, and the card effects it skipped. Until the game is open it says so, and
+ * the first open decision as a dialog, the reason when an action is refused, and what the players
+ * do with their own cards (`TableTasksDialog`). Until the game is open it says so, and
  * a game it cannot play (its scenario is not in the catalog) gets a warning instead of a board.
  *
  * On a phone held upright the board starts as the compact view (the stylesheet's phone blocks); a
@@ -338,6 +340,15 @@ export function GameScreen({
                   onPicking={(to) => setPickingFor(to ? pending : undefined)}
                 />
               )}
+              {skipped && (
+                // After the decision, so it opens over one the same step raised: the players do
+                // their part at the table first, then answer.
+                <TableTasksDialog
+                  board={board}
+                  effects={skipped.effects}
+                  onDone={() => store.getState().dismissNotice('skippedEffects')}
+                />
+              )}
               <ResolutionPrompt key={open.gameId} store={store} open={open} />
               <div id="notices">
                 <StepSlip
@@ -346,15 +357,11 @@ export function GameScreen({
                   log={open.log}
                   reliance={open.reliance}
                   drawn={drawn?.cards ?? []}
-                  skipped={skipped?.effects ?? []}
                   onPutIntoPlay={putIntoPlay}
                   onUndo={() => void store.getState().actions.undo()}
                   busy={open.busy}
-                  held={decision !== undefined}
-                  onDismiss={() => {
-                    store.getState().dismissNotice('drawnCards');
-                    store.getState().dismissNotice('skippedEffects');
-                  }}
+                  held={decision !== undefined || skipped !== undefined}
+                  onDismiss={() => store.getState().dismissNotice('drawnCards')}
                 />
                 {spawning && (
                   <MapPickPrompt
