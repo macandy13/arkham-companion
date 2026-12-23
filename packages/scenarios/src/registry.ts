@@ -11,6 +11,8 @@ import { missingPersonsCards } from './disappearance_at_the_twilight_estate/miss
 import { disappearanceAtTheTwilightEstate } from './disappearance_at_the_twilight_estate/scenario';
 import { witchingHourCards } from './the_witching_hour/cards';
 import { theWitchingHour } from './the_witching_hour/scenario';
+import { deathsDoorstepCards } from './at_deaths_doorstep/cards';
+import { atDeathsDoorstep } from './at_deaths_doorstep/scenario';
 import { nightOfTheZealot, returnToTheNightOfTheZealot } from './night_of_the_zealot/campaign';
 import { returnToTheGatheringCards } from './return_to_the_gathering/cards';
 import { returnToTheGathering } from './return_to_the_gathering/scenario';
@@ -115,6 +117,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     textKey: 'disappearanceAtTheTwilightEstate',
   },
   { definition: theWitchingHour, cards: witchingHourCards, textKey: 'theWitchingHour' },
+  { definition: atDeathsDoorstep, cards: deathsDoorstepCards, textKey: 'atDeathsDoorstep' },
 ];
 
 /** Every playable campaign, in play order. */
