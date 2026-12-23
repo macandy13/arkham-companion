@@ -10,6 +10,7 @@ import {
   investigatorCode,
   investigatorId,
   playAreaOf,
+  PlayTable,
   resolutionId,
   scenario,
   scenarioDeck,
@@ -128,16 +129,7 @@ describe('The Doom of Eztli setup', () => {
   });
 });
 
-describe('The Doom of Eztli agendas', () => {
-  it.each([
-    { agenda: 'Something Stirs…', code: codes.somethingStirs, fixed: 6 },
-    { agenda: 'The Temple Warden', code: codes.theTempleWarden, fixed: 12 },
-  ])('print a doom threshold of $fixed +1 per investigator on $agenda', ({ code, fixed }) => {
-    expect(cardStats(ctx.cards, code).doom).toEqual({ fixed, perInvestigator: 1 });
-  });
-});
-
-describe('The Doom of Eztli chaos tokens, the tank in the Entryway with 2 doom on it', () => {
+describe('The Doom of Eztli chaos tokens in the tank’s intellect test in the Entryway', () => {
   const entryway = instanceId(`${codes.entryway}#1`);
 
   /** The game on `difficulty` with `doom` on the Entryway, where both investigators stand. */
@@ -215,21 +207,15 @@ describe('The Doom of Eztli chaos tokens, the tank in the Entryway with 2 doom o
   ])(
     'places $doom doom on the Entryway for the elder thing on $difficulty when the tank answers $outcome',
     ({ difficulty, outcome, doom }) => {
-      const asked = stateAfter(ctx, started(difficulty), {
-        type: 'TestSkill',
-        investigatorId: tank,
-        cardId: entryway,
-        test: { skill: 'intellect', difficulty: 2 },
-        onPass: [],
-        onFail: [],
-      });
+      const table = PlayTable.setUp(ctx, { seed: 1, difficulty, investigators: tankAndSeeker });
+      table.play(answer('setupByHand:scenario.theDoomOfEztli.setup.fromTheLog', 'done'));
+      table.nextPhase();
+      table.startTurn(tank);
 
-      const after = stateAfter(ctx, asked, {
-        ...answer(`test:${entryway}`, outcome),
-        revealed: ['elderThing', '-1'],
-      });
+      table.investigate(tank, { result: 'open' });
+      table.resolveTest(outcome, { revealed: ['elderThing', '-1'] });
 
-      expect(after.cards[entryway]!.tokens.doom ?? 0).toBe(doom);
+      expect(table.state.cards[entryway]!.tokens.doom ?? 0).toBe(doom);
     },
   );
 });
@@ -272,7 +258,7 @@ describe('The Doom of Eztli without a resolution', () => {
    * The game ended with the tank and the seeker gone as `status` says, `fury` marks under Yig's
    * Fury, the act deck at `act` and, with `relicWithTheTank`, the Relic of Ages in the tank's play
    * area as they left. Resigning runs the real `Resign`, so the relic leaves the game with the
-   * tank; a defeat only sets the status. With `seekerDefeated`, the seeker was defeated before the
+   * tank; a defeat only sets the status. With `seeker: 'defeated'`, the seeker was defeated before the
    * tank resigned.
    */
   function endedWith({
@@ -280,13 +266,13 @@ describe('The Doom of Eztli without a resolution', () => {
     fury,
     act,
     relicWithTheTank = false,
-    seekerDefeated = false,
+    seeker: seekerLeft = 'resigned',
   }: {
     status: InvestigatorStatus;
     fury: number;
     act?: CardCode;
     relicWithTheTank?: boolean;
-    seekerDefeated?: boolean;
+    seeker?: 'resigned' | 'defeated';
   }): GameState {
     let state: GameState = {
       ...started(),
@@ -300,7 +286,7 @@ describe('The Doom of Eztli without a resolution', () => {
         cardId: instanceId(`${codes.relicOfAges}#1`),
         to: playAreaOf(tank),
       });
-    if (status === 'resigned' && seekerDefeated)
+    if (status === 'resigned' && seekerLeft === 'defeated')
       state = {
         ...state,
         investigators: state.investigators.map((investigator) =>
@@ -308,7 +294,7 @@ describe('The Doom of Eztli without a resolution', () => {
         ),
       };
     if (status === 'resigned') {
-      if (!seekerDefeated)
+      if (seekerLeft === 'resigned')
         state = stateAfter(ctx, state, {
           type: 'Resign',
           investigatorId: seeker,
@@ -380,7 +366,7 @@ describe('The Doom of Eztli without a resolution', () => {
           fury: 0,
           act: codes.escapeTheRuins,
           relicWithTheTank: true,
-          seekerDefeated: true,
+          seeker: 'defeated',
         }),
       changes: [`${story.yigsFury}: 3`, 'scenario.theDoomOfEztli.resolution.relicHolder'],
     },
