@@ -108,6 +108,8 @@ export type StoryCondition =
   | { readonly kind: 'flag'; readonly key: string; readonly value: boolean }
   /** The list record `key` holds at least `count` names that are not crossed out. */
   | { readonly kind: 'atLeastNames'; readonly key: string; readonly count: number }
+  /** The count record `key` is at least `count` ("four or more tally marks under Yig's Fury"). */
+  | { readonly kind: 'atLeastCount'; readonly key: string; readonly count: number }
   /** The list record `key` holds `name`, not crossed out ("if Ruth Turner got away"). */
   | { readonly kind: 'listsName'; readonly key: string; readonly name: string };
 
@@ -363,6 +365,9 @@ export function storyHolds(
       const names = record ? namesListed(record) : [];
       return names === undefined ? undefined : names.length >= condition.count;
     }
+    case 'atLeastCount':
+      if (!record) return condition.count <= 0;
+      return record.kind === 'count' ? record.value >= condition.count : undefined;
     case 'listsName': {
       const names = record ? namesListed(record) : [];
       return names === undefined ? undefined : names.includes(condition.name);
