@@ -24,6 +24,7 @@ import { twilightEstateCardDefs } from './disappearance_at_the_twilight_estate/c
 import { WITCHING_HOUR_CODES, witchingHourCardDefs } from './the_witching_hour/cards';
 import { DEATHS_DOORSTEP_CODES, deathsDoorstepOwnCardDefs } from './at_deaths_doorstep/cards';
 import { secretNameOwnCardDefs } from './the_secret_name/cards';
+import { wagesOfSinOwnCardDefs } from './the_wages_of_sin/cards';
 import { GATHERING_SETS, theGatheringCardDefs } from './the_gathering/cards';
 import { MIDNIGHT_MASKS_CODES, theMidnightMasksCardDefs } from './the_midnight_masks/cards';
 import { DOOM_OF_EZTLI_SETS, doomOfEztliCardDefs } from './the_doom_of_eztli/cards';
@@ -146,7 +147,9 @@ function arkhamDbStats(def: CardDef): PrintedStats {
     quantity: def.quantity,
     unique: def.isUnique,
     stage: def.stage,
-    shroud: def.shroud,
+    // ArkhamDB writes an X shroud (The Gallows: "X is the number of Geist enemies in play") as -2;
+    // the hand-entered card prints 0, and the players count X.
+    shroud: def.shroud === -2 ? 0 : def.shroud,
     // An act's clue threshold is its spend-clues ability, not a stat (`act` in card_builders).
     clues: def.typeCode === 'act' ? undefined : scaled(def.clues, !def.cluesFixed),
     fight: def.fight,
@@ -170,7 +173,8 @@ function arkhamDbStats(def: CardDef): PrintedStats {
 }
 
 /** The ArkhamDB packs whose hand-entered cards this check holds to the fetched ones. */
-type CheckedPack = 'core' | 'rtnotz' | 'core_2026' | 'tcu' | 'tsn' | 'cob' | 'tfa' | 'tof' | 'tbb';
+type CheckedPack =
+  'core' | 'rtnotz' | 'core_2026' | 'tcu' | 'tsn' | 'wos' | 'cob' | 'tfa' | 'tof' | 'tbb';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -261,6 +265,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     ],
   },
   { campaign: 'The Circle Undone', pack: 'tsn', cards: secretNameOwnCardDefs },
+  { campaign: 'The Circle Undone', pack: 'wos', cards: wagesOfSinOwnCardDefs },
   {
     campaign: 'Children of Blood',
     pack: 'cob',

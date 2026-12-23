@@ -162,6 +162,18 @@ export {
 export { theSecretName, UNKNOWN_PLACES_DECK, WITCH_HOUSE } from './the_secret_name/scenario';
 export { secretNameResolutions } from './the_secret_name/resolutions';
 export {
+  HERETICS,
+  SPECTRAL_DECK,
+  WAGES_OF_SIN_CODES,
+  WAGES_OF_SIN_RESOLUTIONS,
+  WAGES_OF_SIN_SETS,
+  wagesOfSinCardDefs,
+  wagesOfSinCards,
+  wagesOfSinOwnCardDefs,
+} from './the_wages_of_sin/cards';
+export { HANGMANS_HILL, HERETICS_DECK, theWagesOfSin } from './the_wages_of_sin/scenario';
+export { wagesOfSinResolutions } from './the_wages_of_sin/resolutions';
+export {
   RIVER_OF_BLOOD_CODES,
   RIVER_OF_BLOOD_RESOLUTIONS,
   RIVER_OF_BLOOD_SETS,

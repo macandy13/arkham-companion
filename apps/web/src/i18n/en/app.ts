@@ -437,6 +437,7 @@ export const appTexts = {
     cultist: 'Cultist deck',
     exploration: 'Exploration deck',
     unknownPlaces: 'Unknown Places',
+    heretics: 'Heretics',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {

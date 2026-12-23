@@ -44,12 +44,18 @@ export const theCircleUndoneTexts = {
           'Wurde Brown Jenkin mindestens einmal besiegt, erhält jeder Ermittler 1 Bonus-Erfahrung. Dasselbe gilt für Nahab.',
       },
     },
+    theWagesOfSin: {
+      resolution: {
+        upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
+      },
+    },
   },
   scenarios: {
     disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
     theWitchingHour: 'The Witching Hour',
     atDeathsDoorstep: "At Death's Doorstep",
     theSecretName: 'The Secret Name',
+    theWagesOfSin: 'The Wages of Sin',
   },
   campaigns: { theCircleUndone: 'The Circle Undone' },
   story: {
@@ -112,7 +118,11 @@ export const theCircleUndoneTexts = {
       hidTheirKnowledgeOfTheCoven: {
         yes: 'Die Ermittler haben ihr Wissen über den Hexenzirkel verborgen.',
       },
+      survivedTheWatchersEmbrace: {
+        yes: 'Die Ermittler haben die Umarmung des Wächters überlebt.',
+      },
       mementosDiscovered: 'Entdeckte Andenken',
+      hereticsUnleashed: 'Auf Arkham losgelassene Häretiker',
     },
   },
 } satisfies CampaignTexts;

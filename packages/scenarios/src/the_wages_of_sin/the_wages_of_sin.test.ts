@@ -1,0 +1,404 @@
+import { describe, expect, it } from 'vitest';
+import {
+  atLocation,
+  campaign,
+  cardDbWith,
+  cardStats,
+  emptyState,
+  execute,
+  instanceId,
+  investigatorId,
+  namedEncounterDeck,
+  namedEncounterDiscard,
+  scenario,
+  zoneKey,
+  type CardCode,
+  type GameState,
+  type InstanceId,
+  type ScenarioContext,
+  type Zone,
+} from '@arkham/engine';
+import {
+  answer,
+  investigatorSeats,
+  runFrom,
+  standardInvestigatorCards,
+} from '@arkham/engine/test/utils';
+import {
+  CIRCLE_STORY,
+  HANGMANS_HILL,
+  HERETICS_DECK,
+  SPECTRAL_DECK,
+  theWagesOfSin,
+  WAGES_OF_SIN_CODES,
+  WAGES_OF_SIN_RESOLUTIONS,
+  wagesOfSinCards,
+  wagesOfSinResolutions,
+} from '../index';
+
+const ctx: ScenarioContext = {
+  cards: cardDbWith(wagesOfSinCards, standardInvestigatorCards),
+  scenario: theWagesOfSin,
+};
+const codes = WAGES_OF_SIN_CODES;
+const tank = investigatorId('tank');
+const spectralDeck: Zone = namedEncounterDeck(SPECTRAL_DECK);
+const standardDeck: Zone = { kind: 'encounterDeck' };
+/** The Spectral Watcher comes into play at Hangman's Brook, where both investigators start: the tank is the one it engages. */
+const watcherEngagesTheTank = answer(`engage:${codes.theSpectralWatcher}#1`, tank);
+
+/** A standalone game of The Wages of Sin on standard with two players, tank and seeker, set up with `seed`. */
+function started(seed = 1): GameState {
+  const setup = scenario.compileSetup(ctx, {
+    seed,
+    difficulty: 'standard',
+    investigators: investigatorSeats(2),
+  });
+  return execute(ctx, emptyState(), setup).state;
+}
+
+/** The IDs of the cards in `zone`, top first. */
+function idsIn(state: GameState, zone: Zone): readonly InstanceId[] {
+  return state.order[zoneKey(zone)] ?? [];
+}
+
+/** Card names in `zone`, top first. */
+function namesIn(state: GameState, zone: Zone): string[] {
+  return idsIn(state, zone).map((id) => cardStats(ctx.cards, state.cards[id]!.code).name);
+}
+
+/** The location in play printed as `code`'s name, whichever version or side shows. */
+function locationNamed(state: GameState, name: string): InstanceId {
+  const id = idsIn(state, { kind: 'location', mapId: HANGMANS_HILL }).find(
+    (location) => cardStats(ctx.cards, state.cards[location]!.code).name === name,
+  );
+  if (id === undefined) throw new Error(`no ${name} on Hangman's Hill`);
+  return id;
+}
+
+const hasTrait = (state: GameState, id: InstanceId, trait: string) =>
+  cardStats(ctx.cards, state.cards[id]!.code).traits.includes(trait as never);
+
+describe('The Wages of Sin setup', () => {
+  it.each([1, 2, 3, 4, 5, 6])(
+    "lays out the seven locations of Hangman's Hill revealed, none of them Spectral yet, seed %i",
+    (seed) => {
+      const state = started(seed);
+      const locations = idsIn(state, { kind: 'location', mapId: HANGMANS_HILL });
+
+      expect(namesIn(state, { kind: 'location', mapId: HANGMANS_HILL }).sort()).toEqual([
+        'Abandoned Chapel',
+        'Chapel Attic',
+        'Chapel Crypt',
+        "Hangman's Brook",
+        'Haunted Fields',
+        "Heretics' Graves",
+        'The Gallows',
+      ]);
+      expect(locations.filter((id) => !state.cards[id]!.faceUp)).toEqual([]);
+      expect(locations.filter((id) => hasTrait(state, id, 'Spectral'))).toEqual([]);
+    },
+  );
+
+  it.each<{ location: string; versions: readonly CardCode[] }>([
+    { location: 'The Gallows', versions: [codes.theGallows, codes.theGallowsOfGeists] },
+    {
+      location: "Heretics' Graves",
+      versions: [codes.hereticsGraves, codes.hereticsGravesOfWitches],
+    },
+    { location: 'Chapel Crypt', versions: [codes.chapelCrypt, codes.chapelCryptOfHexes] },
+    { location: 'Chapel Attic', versions: [codes.chapelAttic, codes.chapelAtticOfHands] },
+  ])(
+    'puts either version of $location into play, both over a few seeds',
+    ({ location, versions }) => {
+      const picked = new Set(
+        [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => {
+          const state = started(seed);
+          return state.cards[locationNamed(state, location)]!.code;
+        }),
+      );
+
+      expect([...picked].sort()).toEqual([...versions].sort());
+    },
+  );
+
+  it("starts each investigator at Hangman's Brook", () => {
+    const state = started();
+
+    for (const investigator of state.investigators) {
+      expect(state.cards[investigator.locationId!]?.code).toBe(codes.hangmansBrook);
+    }
+  });
+
+  it("sets aside The Spectral Watcher, two Watcher's Grasp and four Spectral Webs", () => {
+    expect(namesIn(started(), { kind: 'setAside' }).sort()).toEqual([
+      'Spectral Web',
+      'Spectral Web',
+      'Spectral Web',
+      'Spectral Web',
+      'The Spectral Watcher',
+      "Watcher's Grasp",
+      "Watcher's Grasp",
+    ]);
+  });
+
+  it('keeps four of the six Heretics for act 1 to spawn', () => {
+    expect(namesIn(started(), { kind: 'scenarioDeck', deck: HERETICS_DECK })).toEqual([
+      'Heretic',
+      'Heretic',
+      'Heretic',
+      'Heretic',
+    ]);
+  });
+
+  it('puts every Spectral encounter card into the spectral deck and the rest into the standard one', () => {
+    const state = started();
+    const spectral = idsIn(state, spectralDeck);
+    const standard = idsIn(state, standardDeck);
+
+    expect(namesIn(state, spectralDeck)).toEqual(
+      expect.arrayContaining(['Malevolent Spirit', 'Burdens of the Past', 'Bane of the Living']),
+    );
+    expect(namesIn(state, standardDeck)).toEqual(
+      expect.arrayContaining(['Vengeful Witch', 'Punishment', 'Grave-Light']),
+    );
+    expect(spectral.filter((id) => !hasTrait(state, id, 'Spectral'))).toEqual([]);
+    expect(standard.filter((id) => hasTrait(state, id, 'Spectral'))).toEqual([]);
+  });
+});
+
+describe("The Wages of Sin's agenda 1 advancing", () => {
+  /** Set up, one Spectral card already drawn and discarded, then The Hanged Man · XII advanced. */
+  function advanced(): { before: GameState; after: GameState } {
+    const initial = started();
+    const discarded = idsIn(initial, spectralDeck)[0]!;
+    const before = runFrom(ctx, initial, [
+      { type: 'MoveCard', cardId: discarded, to: namedEncounterDiscard(SPECTRAL_DECK) },
+    ]).state;
+    const after = runFrom(ctx, before, [
+      { type: 'Advance', deck: 'agenda' },
+      watcherEngagesTheTank,
+    ]).state;
+    return { before, after };
+  }
+
+  it('turns each location to its Spectral side', () => {
+    const { after } = advanced();
+    const locations = idsIn(after, { kind: 'location', mapId: HANGMANS_HILL });
+
+    expect(locations.filter((id) => !hasTrait(after, id, 'Spectral'))).toEqual([]);
+  });
+
+  it("puts The Spectral Watcher into play at Hangman's Brook, engaged with the tank there", () => {
+    const { after } = advanced();
+    const watcher = after.cards[instanceId(`${codes.theSpectralWatcher}#1`)]!;
+
+    expect(watcher.zone).toEqual({ kind: 'engaged', investigatorId: tank });
+  });
+
+  it("shuffles both Watcher's Grasp and the spectral discard pile into the spectral deck", () => {
+    const { before, after } = advanced();
+
+    expect(idsIn(after, spectralDeck)).toHaveLength(idsIn(before, spectralDeck).length + 3);
+    expect(namesIn(after, spectralDeck).filter((name) => name === "Watcher's Grasp")).toHaveLength(
+      2,
+    );
+    expect(idsIn(after, namedEncounterDiscard(SPECTRAL_DECK))).toEqual([]);
+  });
+});
+
+describe("The Wages of Sin's act 1 advancing", () => {
+  it.each<{ location: string; added: number }>([
+    { location: 'The Gallows', added: 4 },
+    { location: "Heretics' Graves", added: 4 },
+    { location: 'Chapel Attic', added: 4 },
+    { location: 'Chapel Crypt', added: 4 },
+    { location: "Hangman's Brook", added: 2 },
+    { location: 'Haunted Fields', added: 2 },
+    { location: 'Abandoned Chapel', added: 2 },
+  ])('adds $added clues to $location for the two investigators', ({ location, added }) => {
+    const before = started();
+    const after = runFrom(ctx, before, [{ type: 'Advance', deck: 'act' }]).state;
+    const clues = (state: GameState) =>
+      state.cards[locationNamed(state, location)]!.tokens.clue ?? 0;
+
+    expect(clues(after) - clues(before)).toBe(added);
+  });
+});
+
+describe('The Wages of Sin ends', () => {
+  it("ends with R2 when Death's Approach advances", () => {
+    const state = runFrom(ctx, started(), [
+      { type: 'Advance', deck: 'agenda', to: instanceId(`${codes.deathsApproach}#1`) },
+      watcherEngagesTheTank,
+      { type: 'Advance', deck: 'agenda' },
+    ]).state;
+
+    expect([state.meta.ended, state.meta.resolution]).toEqual([
+      true,
+      WAGES_OF_SIN_RESOLUTIONS.watchersEmbrace,
+    ]);
+  });
+
+  it('ends with R1 when In Pursuit of the Living advances', () => {
+    const state = runFrom(ctx, started(), [
+      { type: 'Advance', deck: 'act', to: instanceId(`${codes.inPursuitOfTheLiving}#1`) },
+      { type: 'Advance', deck: 'act' },
+    ]).state;
+
+    expect([state.meta.ended, state.meta.resolution]).toEqual([
+      true,
+      WAGES_OF_SIN_RESOLUTIONS.laidToRest,
+    ]);
+  });
+});
+
+describe('The Wages of Sin resolutions', () => {
+  /**
+   * The game on act 2 with `heretics` of the kept Heretics spawned at Hangman's Brook, or on act 1
+   * with none when `onActOne`, then ended unless `resolved` is false; the outcome proposed is each
+   * test's own.
+   */
+  function ended({
+    heretics,
+    onActOne = false,
+    resolved = true,
+  }: {
+    heretics: number;
+    onActOne?: boolean;
+    resolved?: boolean;
+  }) {
+    const state = started();
+    const brook = locationNamed(state, "Hangman's Brook");
+    return runFrom(ctx, state, [
+      ...(onActOne
+        ? []
+        : [
+            {
+              type: 'Advance',
+              deck: 'act',
+              to: instanceId(`${codes.inPursuitOfTheLiving}#1`),
+            } as const,
+          ]),
+      ...idsIn(state, { kind: 'scenarioDeck', deck: HERETICS_DECK })
+        .slice(0, heretics)
+        .map((heretic) => ({ type: 'MoveCard', cardId: heretic, to: atLocation(brook) }) as const),
+      ...(resolved
+        ? [{ type: 'EndScenario', resolution: WAGES_OF_SIN_RESOLUTIONS.laidToRest } as const]
+        : []),
+    ]).state;
+  }
+  type Changes = ReturnType<typeof campaign.proposeResolution>;
+  /** "Mementos Discovered" as the changes leave it: each memento rewrites the whole list. */
+  const mementosOf = (changes: Changes) =>
+    (changes ?? [])
+      .flatMap((change) =>
+        change.kind === 'command' &&
+        change.command.type === 'RecordStory' &&
+        change.command.key === CIRCLE_STORY.mementosDiscovered &&
+        change.command.value.kind === 'list'
+          ? [change.command.value.entries]
+          : [],
+      )
+      .at(-1) ?? [];
+  /** The count the changes record under "heretics were unleashed unto Arkham". */
+  const unleashedIn = (changes: Changes) =>
+    (changes ?? []).flatMap((change) =>
+      change.kind === 'command' &&
+      change.command.type === 'RecordStory' &&
+      change.command.key === CIRCLE_STORY.hereticsUnleashed &&
+      change.command.value.kind === 'count'
+        ? [change.command.value.value]
+        : [],
+    );
+
+  it.each<{ heretics: number; mementos: string[] }>([
+    { heretics: 0, mementos: ['Corn Husk Doll', 'Wisp of Spectral Mist'] },
+    { heretics: 3, mementos: ['Corn Husk Doll', 'Wisp of Spectral Mist'] },
+    { heretics: 4, mementos: ['Corn Husk Doll'] },
+  ])('records $heretics heretics unleashed and finds $mementos in R1', ({ heretics, mementos }) => {
+    const changes = campaign.proposeResolution(ctx, ended({ heretics }), wagesOfSinResolutions, {
+      kind: 'resolution',
+      id: WAGES_OF_SIN_RESOLUTIONS.laidToRest,
+    });
+
+    expect([unleashedIn(changes), mementosOf(changes)]).toEqual([[heretics], mementos]);
+  });
+
+  it('records 4 heretics unleashed and no Wisp when the game ends on act 1', () => {
+    const changes = campaign.proposeResolution(
+      ctx,
+      ended({ heretics: 0, onActOne: true }),
+      wagesOfSinResolutions,
+      { kind: 'resolution', id: WAGES_OF_SIN_RESOLUTIONS.watchersEmbrace },
+    );
+
+    expect([unleashedIn(changes), mementosOf(changes)]).toEqual([[4], []]);
+  });
+
+  it("records that the investigators survived the watcher's embrace in R2", () => {
+    const changes = campaign.proposeResolution(ctx, ended({ heretics: 2 }), wagesOfSinResolutions, {
+      kind: 'resolution',
+      id: WAGES_OF_SIN_RESOLUTIONS.watchersEmbrace,
+    });
+
+    expect(changes).toContainEqual({
+      kind: 'command',
+      command: {
+        type: 'RecordStory',
+        key: CIRCLE_STORY.survivedTheWatchersEmbrace,
+        value: { kind: 'flag', value: true },
+      },
+    });
+    expect(mementosOf(changes)).toEqual(['Wisp of Spectral Mist']);
+  });
+
+  it('reads R1 without the Corn Husk Doll when the tank resigned and there was no resolution', () => {
+    const resigned = runFrom(ctx, ended({ heretics: 1, resolved: false }), [
+      { type: 'Resign', investigatorId: tank, immediately: true },
+    ]).state;
+    const state: GameState = {
+      ...resigned,
+      investigators: resigned.investigators.map((investigator) =>
+        investigator.id === tank ? investigator : { ...investigator, status: 'defeated' },
+      ),
+      meta: { ...resigned.meta, ended: true },
+    };
+
+    const changes = campaign.proposeResolution(ctx, state, wagesOfSinResolutions, {
+      kind: 'noResolution',
+    });
+
+    expect(mementosOf(changes)).toEqual(['Wisp of Spectral Mist']);
+    expect(changes).not.toContainEqual(
+      expect.objectContaining({
+        command: expect.objectContaining({ key: CIRCLE_STORY.survivedTheWatchersEmbrace }),
+      }),
+    );
+  });
+
+  it('reads R2 when each investigator was defeated and there was no resolution', () => {
+    const state = ended({ heretics: 1, resolved: false });
+    const defeated: GameState = {
+      ...state,
+      investigators: state.investigators.map((investigator) => ({
+        ...investigator,
+        status: 'defeated',
+      })),
+      meta: { ...state.meta, ended: true },
+    };
+
+    const changes = campaign.proposeResolution(ctx, defeated, wagesOfSinResolutions, {
+      kind: 'noResolution',
+    });
+
+    expect(changes).toContainEqual({
+      kind: 'command',
+      command: {
+        type: 'RecordStory',
+        key: CIRCLE_STORY.survivedTheWatchersEmbrace,
+        value: { kind: 'flag', value: true },
+      },
+    });
+  });
+});
