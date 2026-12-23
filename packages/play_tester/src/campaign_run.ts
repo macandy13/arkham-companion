@@ -143,7 +143,6 @@ function endsCampaign(steps: readonly ResolutionStep[]): boolean {
       case 'addVengeance':
       case 'pickBySupply':
       case 'addToCount':
-      case 'addToList':
         return false;
       default:
         return assertNever(step);
