@@ -145,22 +145,6 @@
   aspect-ratio: 7 / 5;
 }
 
-/*
- * A location drawn as its map tile (`LocationCard`) is landscape and wider than a sideways card,
- * with its pieces standing half off its edges, so it takes its drawing's proportions and casts the
- * pieces' shadow instead of a card's.
- */
-#app dialog[data-dialog='location'] > figure > button[data-part='subject'] {
-  aspect-ratio: var(--card-dialog-location-aspect);
-  overflow: visible;
-  background: none;
-  box-shadow: none;
-}
-
-#app dialog[data-dialog='location'] > figure > button[data-part='subject'] > svg {
-  filter: var(--piece-shadow);
-}
-
 #app dialog[data-shell='above'] > article {
   padding-block-start: calc(var(--card-dialog-overlap) + var(--space-4));
 }

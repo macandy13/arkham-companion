@@ -122,7 +122,7 @@ test('Roland Banks with four treacheries and the Ghoul Priest, scrolled on to th
   await expect(ghoulPriest).toBeInViewport({ ratio: 1 });
 });
 
-test('the Hallway’s details, its card with Roland Banks on it, on Roland Banks’ turn', async ({
+test('the Hallway’s details on Roland Banks’ turn, its upright card beside the page', async ({
   page,
 }) => {
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
@@ -133,7 +133,7 @@ test('the Hallway’s details, its card with Roland Banks on it, on Roland Banks
   const details = page
     .getByRole('dialog', { name: 'Hallway' })
     .or(page.getByRole('region', { name: 'Hallway' }));
-  // A picture in the dialog; on the phone a group, since its strips are buttons.
+  // An upright card in the dialog; on the phone the map's tile, a group, since its strips are buttons.
   await expect(details.getByLabel('The card of Hallway')).toBeVisible();
   await expect(details.getByRole('button', { name: 'Investigate · 1 action' })).toBeVisible();
 });
