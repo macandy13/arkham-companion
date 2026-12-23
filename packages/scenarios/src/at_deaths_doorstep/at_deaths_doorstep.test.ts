@@ -155,6 +155,32 @@ describe("At Death's Doorstep acts, Entry Hall and reference", () => {
   });
 });
 
+describe("At Death's Doorstep agendas", () => {
+  it('defeats each investigator and ends the game without a resolution when Over the Threshold advances', () => {
+    const state = runFrom(ctx, started(), [
+      answer('setupByHand:scenario.atDeathsDoorstep.setup.missingPersons', 'done'),
+      {
+        type: 'Advance',
+        deck: 'act',
+        to: instanceId(`${DEATHS_DOORSTEP_CODES.theSpectralRealm}#1`),
+      },
+      {
+        type: 'Advance',
+        deck: 'agenda',
+        to: instanceId(`${DEATHS_DOORSTEP_CODES.overTheThreshold}#1`),
+      },
+      { type: 'Advance', deck: 'agenda' },
+    ]).state;
+
+    expect(state.meta.ended).toBe(true);
+    expect(state.meta.resolution).toBeUndefined();
+    expect(Object.values(state.investigators).map((inv) => inv.status)).toEqual([
+      'defeated',
+      'defeated',
+    ]);
+  });
+});
+
 describe("At Death's Doorstep rooms", () => {
   it.each(MANOR_ROOMS.map(({ room, spectral }) => ({ room, spectral })))(
     'gives room $room the symbol and connections of its Spectral version $spectral',

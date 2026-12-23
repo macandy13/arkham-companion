@@ -1,6 +1,7 @@
 import {
   cardCode,
   cardDbFrom,
+  defeatEachInvestigator,
   encounterSetCode,
   fixed,
   resignAction,
@@ -8,6 +9,7 @@ import {
   type CardDb,
   type CardStats,
   type LocationSymbol,
+  whenAdvanced,
 } from '@arkham/engine';
 import { setBuilders, spawn } from '../card_builders';
 import {
@@ -117,7 +119,16 @@ const room = (
  */
 export const deathsDoorstepOwnCardDefs: readonly CardStats[] = [
   build.agenda({ code: codes.justice, name: 'JUSTICE • XI', stage: 1, doom: 8 }),
-  build.agenda({ code: codes.overTheThreshold, name: 'Over the Threshold', stage: 2, doom: 11 }),
+  build.agenda({
+    code: codes.overTheThreshold,
+    name: 'Over the Threshold',
+    stage: 2,
+    doom: 11,
+    // Its back ends the game on act 2 (R3) or defeats each investigator who has not resigned on
+    // act 3, so either way the game ends without a resolution and the act in play picks R3 or
+    // R1. The physical trauma on act 3 is a by-hand line of the no-resolution steps.
+    abilities: [whenAdvanced(defeatEachInvestigator())],
+  }),
   build.act({ code: codes.hiddenAgendas, name: 'Hidden Agendas', stage: 1 }),
   build.act({
     code: codes.theSpectralRealm,
