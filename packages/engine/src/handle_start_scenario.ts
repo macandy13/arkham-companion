@@ -76,10 +76,11 @@ export function handleStartScenario(
       ? [started, ...encounterDeckShuffle(apply(state, started))]
       : [started];
   // A standalone game's bag already stands for the campaign so far, so it takes none of them.
+  // Removals read the campaign's bag: a token the setup adds for this scenario alone was never in it.
   const campaign = cmd.campaign;
   const removedKinds = new Set(cmd.campaignChaosTokensRemoved ?? []);
   const removed = campaign
-    ? started.chaosBag
+    ? campaign.chaosBag
         .filter((token) => removedKinds.has(token))
         .map((token): ChaosBagChanged => ({
           type: 'ChaosBagChanged',
