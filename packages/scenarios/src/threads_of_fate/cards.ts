@@ -1,0 +1,453 @@
+import {
+  cardCode,
+  cardDbFrom,
+  cardImagePath,
+  defeatEachInvestigator,
+  encounterSetCode,
+  fixed,
+  resignAction,
+  resolutionId,
+  trait,
+  whenAdvanced,
+  type CardDb,
+  type CardStats,
+} from '@arkham/engine';
+import { picturesOf, setBuilders } from '../card_builders';
+import {
+  MIDNIGHT_MASKS_CODES,
+  MIDNIGHT_MASKS_SETS,
+  theMidnightMasksCardDefs,
+} from '../the_midnight_masks/cards';
+import {
+  FORGOTTEN_AGE_SETS,
+  forgottenAgeEncounterCardDefs,
+} from '../the_forgotten_age/encounter_sets';
+import { doomOfEztliCardDefs, DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
+import { untamedWildsCardDefs, UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
+
+/**
+ * ArkhamDB encounter set codes of Threads of Fate, The Forgotten Age's third scenario: its own set,
+ * the Pnakotic Brotherhood, and the Core Set's sets it gathers in Arkham.
+ */
+export const THREADS_OF_FATE_SETS = {
+  threadsOfFate: encounterSetCode('threads_of_fate'),
+  pnakoticBrotherhood: FORGOTTEN_AGE_SETS.pnakoticBrotherhood,
+  theMidnightMasks: MIDNIGHT_MASKS_SETS.theMidnightMasks,
+  darkCult: MIDNIGHT_MASKS_SETS.darkCult,
+  nightgaunts: MIDNIGHT_MASKS_SETS.nightgaunts,
+  lockedDoors: MIDNIGHT_MASKS_SETS.lockedDoors,
+} as const;
+
+/**
+ * ArkhamDB card codes of the scenario's cards that its definition refers to by name. The act
+ * cards whose reverse side is another card type (a location, a Bystander or an Elite enemy) end
+ * in `a`; their reverse sides end in `b` and are cards of their own, set aside until the act
+ * advances (like The Witching Hour's Witches' Circle).
+ */
+export const THREADS_OF_FATE_CODES = {
+  reference: cardCode('04113'),
+  threeFates: cardCode('04114'),
+  behindTheCurtain: cardCode('04115'),
+  hiddenEntanglements: cardCode('04116'),
+  theRelicIsMissing: cardCode('04117a'),
+  eztliExhibit: cardCode('04117b'),
+  harlanIsInDanger: cardCode('04118a'),
+  harlanEarnstone: cardCode('04118b'),
+  atTheExhibitTownHall: cardCode('04119'),
+  atTheExhibitCultist: cardCode('04120'),
+  harlansCurseSafekeeping: cardCode('04121'),
+  harlansCurseCursed: cardCode('04122'),
+  cursedHarlanEarnstone: cardCode('04122b'),
+  findTheRelic: cardCode('04123'),
+  recoverTheRelic: cardCode('04124'),
+  searchForAlejandro: cardCode('04125a'),
+  henryDeveau: cardCode('04125b'),
+  missingPersons: cardCode('04126a'),
+  arkhamPoliceStation: cardCode('04126b'),
+  atTheStationNightgaunt: cardCode('04127'),
+  atTheStationTrainTracks: cardCode('04128a'),
+  trainTracks: cardCode('04128b'),
+  friendsInHighPlacesTownHall: cardCode('04129'),
+  friendsInHighPlacesConspirator: cardCode('04130a'),
+  conspiratorHenryDeveau: cardCode('04130b'),
+  alejandrosPrison: cardCode('04131'),
+  alejandrosPlight: cardCode('04132'),
+  trialOfTheHuntress: cardCode('04133a'),
+  blackCave: cardCode('04133b'),
+  theGuardiansInquiry: cardCode('04134a'),
+  mariaDeSilva: cardCode('04134b'),
+  theCaveOfDarknessPrey: cardCode('04135'),
+  theCaveOfDarknessTunnels: cardCode('04136'),
+  strangeRelicsConspirator: cardCode('04137a'),
+  conspiratorMariaDeSilva: cardCode('04137b'),
+  strangeRelicsDestinations: cardCode('04138'),
+  strangeOccurrences: cardCode('04139'),
+  theBrotherhoodIsRevealed: cardCode('04140'),
+  velmasDiner: cardCode('04141'),
+  curiositieShoppe: cardCode('04142'),
+  townHall: cardCode('04143'),
+  ichtaca: cardCode('04147'),
+  expeditionJournal: cardCode('04148'),
+  alejandroVela: UNTAMED_WILDS_CODES.alejandroVela,
+  relicOfAges: DOOM_OF_EZTLI_CODES.relicOfAges,
+} as const;
+
+/** Threads of Fate's one resolution, also read when no resolution was reached. */
+export const THREADS_OF_FATE_RESOLUTIONS = {
+  backAtYourHouse: resolutionId('R1'),
+} as const;
+
+const sets = THREADS_OF_FATE_SETS;
+const codes = THREADS_OF_FATE_CODES;
+const build = setBuilders(sets.threadsOfFate);
+const arkham = ['Arkham'];
+
+/**
+ * An act whose reverse side is the card `back` of its own: its back picture is that card's, not
+ * `<code>b` (`picturesOf`), since its own code already ends in `a`.
+ */
+function backedBy(act: CardStats, back: string): CardStats {
+  return { ...act, backImageSrc: cardImagePath(`/bundles/cards/${back}.png`) };
+}
+
+/**
+ * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
+ * from the card pictures. Rules are printed values, keywords, the agendas' Resign, agenda 3
+ * defeating everyone as it advances, the stage 1 and 2 acts' clue spends at their location. The
+ * three act decks run side by side (`ScenarioDefinition.furtherActDecks`). By hand, from the
+ * cards' details: the agendas' extra doom when fewer act decks are in play, agenda 3's mental
+ * trauma, the reverse sides of the acts (an act whose reverse side is a card of its own puts that
+ * set-aside card into play; the others attach Alejandro Vela or the Relic of Ages, spawn enemies
+ * and remember Ichtaca's prey or destinations), the objectives of the acts that advance with clues
+ * on a Bystander or a card leaving play, the Black Cave's no-clues condition, Velma's Diner's,
+ * the Police Station's and Train Tracks' actions, the Town Hall's hand limit, the Bystanders'
+ * Parleys, the Elite versions' switch, and the shroud and health the stage 3 acts add.
+ * "Easttown is connected to …" (and Northside's, Downtown's) is a connection the investigators
+ * add by hand for a location that comes into play later.
+ */
+const threadsOfFateOwnCardDefs: readonly CardStats[] = [
+  build.agenda({
+    code: codes.threeFates,
+    name: 'Three Fates',
+    stage: 1,
+    doom: 6,
+    actions: [resignAction()],
+  }),
+  build.agenda({
+    code: codes.behindTheCurtain,
+    name: 'Behind the Curtain',
+    stage: 2,
+    doom: 6,
+    actions: [resignAction()],
+  }),
+  build.agenda({
+    code: codes.hiddenEntanglements,
+    name: 'Hidden Entanglements',
+    stage: 3,
+    doom: 6,
+    actions: [resignAction()],
+    // "Each surviving investigator is defeated", so the game ends without a resolution.
+    abilities: [whenAdvanced(defeatEachInvestigator())],
+  }),
+  backedBy(
+    build.act({
+      code: codes.theRelicIsMissing,
+      name: 'The Relic Is Missing!',
+      stage: 1,
+      cluesPerInvestigator: 1,
+      spentAt: MIDNIGHT_MASKS_CODES.miskatonicUniversity,
+    }),
+    codes.eztliExhibit,
+  ),
+  backedBy(
+    build.act({
+      code: codes.harlanIsInDanger,
+      name: 'Harlan Is in Danger!',
+      stage: 1,
+      cluesPerInvestigator: 2,
+      spentAt: MIDNIGHT_MASKS_CODES.miskatonicUniversity,
+    }),
+    codes.harlanEarnstone,
+  ),
+  build.act({
+    code: codes.atTheExhibitTownHall,
+    name: 'At the Exhibit',
+    stage: 2,
+    cluesPerInvestigator: 2,
+    spentAt: codes.eztliExhibit,
+  }),
+  build.act({
+    code: codes.atTheExhibitCultist,
+    name: 'At the Exhibit',
+    stage: 2,
+    cluesPerInvestigator: 2,
+    spentAt: codes.eztliExhibit,
+  }),
+  build.act({ code: codes.harlansCurseSafekeeping, name: "Harlan's Curse", stage: 2 }),
+  build.act({ code: codes.harlansCurseCursed, name: "Harlan's Curse", stage: 2 }),
+  build.act({ code: codes.findTheRelic, name: 'Find the Relic', stage: 3 }),
+  build.act({ code: codes.recoverTheRelic, name: 'Recover the Relic', stage: 3 }),
+  backedBy(
+    build.act({
+      code: codes.searchForAlejandro,
+      name: 'Search for Alejandro',
+      stage: 1,
+      cluesPerInvestigator: 1,
+      spentAt: MIDNIGHT_MASKS_CODES.easttown,
+    }),
+    codes.henryDeveau,
+  ),
+  backedBy(
+    build.act({
+      code: codes.missingPersons,
+      name: 'Missing Persons',
+      stage: 1,
+      cluesPerInvestigator: 1,
+      spentAt: MIDNIGHT_MASKS_CODES.easttown,
+    }),
+    codes.arkhamPoliceStation,
+  ),
+  build.act({
+    code: codes.atTheStationNightgaunt,
+    name: 'At the Station',
+    stage: 2,
+    cluesPerInvestigator: 2,
+    spentAt: codes.arkhamPoliceStation,
+  }),
+  backedBy(
+    build.act({
+      code: codes.atTheStationTrainTracks,
+      name: 'At the Station',
+      stage: 2,
+      cluesPerInvestigator: 2,
+      spentAt: codes.arkhamPoliceStation,
+    }),
+    codes.trainTracks,
+  ),
+  build.act({
+    code: codes.friendsInHighPlacesTownHall,
+    name: 'Friends in High Places',
+    stage: 2,
+  }),
+  backedBy(
+    build.act({
+      code: codes.friendsInHighPlacesConspirator,
+      name: 'Friends in High Places',
+      stage: 2,
+    }),
+    codes.conspiratorHenryDeveau,
+  ),
+  build.act({ code: codes.alejandrosPrison, name: "Alejandro's Prison", stage: 3 }),
+  build.act({ code: codes.alejandrosPlight, name: "Alejandro's Plight", stage: 3 }),
+  backedBy(
+    build.act({
+      code: codes.trialOfTheHuntress,
+      name: 'Trial of the Huntress',
+      stage: 1,
+      cluesPerInvestigator: 2,
+      spentAt: MIDNIGHT_MASKS_CODES.rivertown,
+    }),
+    codes.blackCave,
+  ),
+  backedBy(
+    build.act({
+      code: codes.theGuardiansInquiry,
+      name: "The Guardian's Inquiry",
+      stage: 1,
+      cluesPerInvestigator: 1,
+      spentAt: MIDNIGHT_MASKS_CODES.northside,
+    }),
+    codes.mariaDeSilva,
+  ),
+  build.act({
+    code: codes.theCaveOfDarknessPrey,
+    name: 'The Cave of Darkness',
+    stage: 2,
+    cluesPerInvestigator: 2,
+    spentAt: codes.blackCave,
+  }),
+  build.act({
+    code: codes.theCaveOfDarknessTunnels,
+    name: 'The Cave of Darkness',
+    stage: 2,
+    cluesPerInvestigator: 2,
+    spentAt: codes.blackCave,
+  }),
+  backedBy(
+    build.act({ code: codes.strangeRelicsConspirator, name: 'Strange Relics', stage: 2 }),
+    codes.conspiratorMariaDeSilva,
+  ),
+  build.act({ code: codes.strangeRelicsDestinations, name: 'Strange Relics', stage: 2 }),
+  build.act({ code: codes.strangeOccurrences, name: 'Strange Occurrences', stage: 3 }),
+  build.act({
+    code: codes.theBrotherhoodIsRevealed,
+    name: 'The Brotherhood Is Revealed',
+    stage: 3,
+  }),
+  build.location({
+    code: codes.eztliExhibit,
+    name: 'Eztli Exhibit',
+    singleSided: true,
+    traits: ['Miskatonic', 'Exhibit'],
+    shroud: 3,
+    cluesPerInvestigator: 2,
+    victory: 1,
+    symbol: 'plus',
+    connectsTo: ['diamond'],
+  }),
+  build.location({
+    code: codes.arkhamPoliceStation,
+    name: 'Arkham Police Station',
+    singleSided: true,
+    traits: arkham,
+    shroud: 3,
+    cluesPerInvestigator: 2,
+    victory: 1,
+    connectsTo: ['moon'],
+  }),
+  build.location({
+    code: codes.trainTracks,
+    name: 'Train Tracks',
+    singleSided: true,
+    traits: arkham,
+    shroud: 3,
+    cluesPerInvestigator: 1,
+    connectsTo: ['t'],
+  }),
+  build.location({
+    code: codes.blackCave,
+    name: 'Black Cave',
+    singleSided: true,
+    traits: ['Cave'],
+    shroud: 3,
+    cluesPerInvestigator: 2,
+    victory: 1,
+    symbol: 'hourglass',
+    connectsTo: ['circle'],
+  }),
+  build.location({
+    code: codes.velmasDiner,
+    name: "Velma's Diner",
+    traits: arkham,
+    shroud: 2,
+    cluesPerInvestigator: 0,
+    connectsTo: ['moon'],
+  }),
+  build.location({
+    code: codes.curiositieShoppe,
+    name: 'Curiositie Shoppe',
+    traits: arkham,
+    shroud: 2,
+    cluesPerInvestigator: 2,
+    victory: 1,
+    connectsTo: ['t'],
+  }),
+  build.location({
+    code: codes.townHall,
+    name: 'Town Hall',
+    traits: arkham,
+    shroud: 4,
+    cluesPerInvestigator: 1,
+    victory: 1,
+    connectsTo: ['triangle'],
+  }),
+  storyAsset(codes.harlanEarnstone, 'Harlan Earnstone', ['Bystander', 'Miskatonic']),
+  storyAsset(codes.henryDeveau, 'Henry Deveau', ['Bystander']),
+  storyAsset(codes.mariaDeSilva, 'Maria DeSilva', ['Bystander']),
+  build.enemy({
+    code: codes.cursedHarlanEarnstone,
+    name: 'Harlan Earnstone',
+    traits: ['Humanoid', 'Cursed', 'Elite'],
+    unique: true,
+    fight: 4,
+    evade: 3,
+    health: fixed(2),
+    damage: 1,
+    horror: 1,
+    victory: 1,
+  }),
+  build.enemy({
+    code: codes.conspiratorHenryDeveau,
+    name: 'Henry Deveau',
+    traits: ['Humanoid', 'Conspirator', 'Elite'],
+    unique: true,
+    fight: 4,
+    evade: 2,
+    health: fixed(3),
+    damage: 1,
+    horror: 1,
+    victory: 1,
+    keywords: [{ name: 'retaliate' }],
+  }),
+  build.enemy({
+    code: codes.conspiratorMariaDeSilva,
+    name: 'Maria DeSilva',
+    traits: ['Humanoid', 'Conspirator', 'Elite'],
+    unique: true,
+    fight: 3,
+    evade: 2,
+    health: fixed(4),
+    damage: 1,
+    horror: 1,
+    victory: 1,
+    keywords: [{ name: 'retaliate' }],
+  }),
+  build.treachery({
+    code: '04144',
+    name: 'The Secret Must Be Kept',
+    traits: ['Scheme'],
+    quantity: 3,
+    keywords: [{ name: 'peril' }],
+    byHand: true,
+  }),
+  build.treachery({
+    code: '04145',
+    name: "Nobody's Home",
+    traits: ['Mystery'],
+    quantity: 2,
+    byHand: true,
+  }),
+  build.treachery({
+    code: '04146',
+    name: 'Conspiracy of Blood',
+    traits: ['Hex'],
+    quantity: 2,
+    byHand: true,
+  }),
+  {
+    ...storyAsset(codes.ichtaca, 'Ichtaca', ['Ally', 'Eztli', 'Wayfarer']),
+    // Her printed sanity (2) isn't entered: no rule reads an ally's sanity yet.
+    health: fixed(3),
+  },
+  storyAsset(codes.expeditionJournal, 'Expedition Journal', ['Item', 'Tome']),
+];
+
+/** A unique story asset of the scenario's set, which setup sets aside. */
+function storyAsset(code: string, name: string, traits: readonly string[]): CardStats {
+  return {
+    code: cardCode(code),
+    name,
+    typeCode: 'asset',
+    unique: true,
+    traits: traits.map(trait),
+    encounterCode: sets.threadsOfFate,
+    quantity: 1,
+    ...picturesOf(code, 'front'),
+  };
+}
+
+/**
+ * Every card the scenario plays with: its own, the shared Forgotten Age sets (the Pnakotic
+ * Brotherhood), The Midnight Masks' Arkham locations and sets, Alejandro Vela and the Relic of
+ * Ages, which setup sets aside.
+ */
+export const threadsOfFateCardDefs: readonly CardStats[] = [
+  ...threadsOfFateOwnCardDefs,
+  ...forgottenAgeEncounterCardDefs,
+  ...theMidnightMasksCardDefs,
+  ...untamedWildsCardDefs.filter((card) => card.code === codes.alejandroVela),
+  ...doomOfEztliCardDefs.filter((card) => card.code === codes.relicOfAges),
+];
+
+/** Card data for Threads of Fate; put it in the `EngineContext` to play it. */
+export const threadsOfFateCards: CardDb = cardDbFrom(threadsOfFateCardDefs);

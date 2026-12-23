@@ -1,0 +1,367 @@
+import { describe, expect, it } from 'vitest';
+import {
+  campaign,
+  cardDbWith,
+  cardStats,
+  emptyState,
+  execute,
+  instanceId,
+  investigatorId,
+  neighbours,
+  scenario,
+  zoneKey,
+  type CampaignInvestigator,
+  type CardCode,
+  type GameState,
+  type ProposedChange,
+  type ScenarioContext,
+  type CampaignLog,
+  type Zone,
+} from '@arkham/engine';
+import { answer, makeCampaignLog, rolandMember, stateAfter } from '@arkham/engine/test/utils';
+import {
+  THREADS_OF_FATE_MAP,
+  FORGOTTEN_AGE_STORY,
+  MIDNIGHT_MASKS_CODES,
+  THREADS_OF_FATE_CODES,
+  THREADS_OF_FATE_RESOLUTIONS,
+  threadsOfFate,
+  threadsOfFateCards,
+  threadsOfFateResolutions,
+} from '../index';
+import { rolandBanks, zealotInvestigatorCards } from '../investigators';
+
+const ctx: ScenarioContext = {
+  cards: cardDbWith(threadsOfFateCards, zealotInvestigatorCards),
+  scenario: threadsOfFate,
+};
+const codes = THREADS_OF_FATE_CODES;
+const arkham = MIDNIGHT_MASKS_CODES;
+const story = FORGOTTEN_AGE_STORY;
+const roland = investigatorId('roland');
+const yes = { kind: 'flag', value: true } as const;
+/** The log's story records a test starts from. */
+type StoryRecords = CampaignLog['story'];
+
+/**
+ * Roland's game of Threads of Fate in a campaign whose log holds `records`, Roland having earned
+ * `earnedCards`, the players answering the setup's question with `alejandro`, the setup's by-hand
+ * step done.
+ */
+function started({
+  records = {},
+  earnedCards = [],
+  alejandro = 'scenario.threadsOfFate.setup.searchAlone',
+  seed = 1,
+}: {
+  records?: StoryRecords;
+  earnedCards?: readonly CardCode[];
+  alejandro?: string;
+  seed?: number;
+} = {}): GameState {
+  const member: CampaignInvestigator = { ...rolandMember, earnedCards };
+  const setup = scenario.compileSetup(ctx, {
+    seed,
+    investigators: [{ id: roland, code: rolandBanks.code }],
+    campaign: makeCampaignLog({
+      investigators: [member],
+      story: records,
+      scenarioIds: [threadsOfFate.id],
+    }),
+    choices: { 'scenario.threadsOfFate.setup.alejandro': alejandro },
+  });
+  return stateAfter(
+    ctx,
+    execute(ctx, emptyState(), setup).state,
+    answer('setupByHand:scenario.threadsOfFate.setup.fromTheDecks', 'done'),
+  );
+}
+
+/** Card codes in `zone`, top first. */
+function codesIn(state: GameState, zone: Zone): CardCode[] {
+  return (state.order[zoneKey(zone)] ?? []).map((id) => state.cards[id]!.code);
+}
+
+/** Card names in `zone`, sorted. */
+function namesIn(state: GameState, zone: Zone): string[] {
+  return codesIn(state, zone)
+    .map((code) => cardStats(ctx.cards, code).name)
+    .sort();
+}
+
+describe('Threads of Fate setup', () => {
+  it('puts Arkham’s seven locations into play with Roland in Rivertown', () => {
+    const state = started();
+
+    expect(namesIn(state, { kind: 'location', mapId: THREADS_OF_FATE_MAP })).toEqual([
+      'Curiositie Shoppe',
+      'Downtown',
+      'Easttown',
+      'Miskatonic University',
+      'Northside',
+      'Rivertown',
+      "Velma's Diner",
+    ]);
+    expect(state.investigators[0]?.locationId).toBe(instanceId(`${arkham.rivertown}#1`));
+  });
+
+  it.each([
+    { from: arkham.easttown, to: codes.velmasDiner },
+    { from: codes.velmasDiner, to: arkham.easttown },
+    { from: arkham.northside, to: codes.curiositieShoppe },
+    { from: codes.curiositieShoppe, to: arkham.northside },
+  ])('connects $from to $to', ({ from, to }) => {
+    const state = started();
+
+    expect(neighbours(ctx, state, instanceId(`${from}#1`))).toContain(instanceId(`${to}#1`));
+  });
+
+  it('sets aside the Town Hall, Ichtaca, the Expedition Journal, Alejandro Vela and the Relic of Ages', () => {
+    expect(namesIn(started(), { kind: 'setAside' })).toEqual(
+      expect.arrayContaining([
+        'Alejandro Vela',
+        'Expedition Journal',
+        'Ichtaca',
+        'Relic of Ages',
+        'Town Hall',
+      ]),
+    );
+  });
+
+  it('builds the encounter deck of 30 with only False Lead and Hunting Shadow of The Midnight Masks', () => {
+    const deck = namesIn(started(), { kind: 'encounterDeck' });
+
+    expect(deck).toHaveLength(30);
+    expect(deck.filter((name) => name === 'Hunting Shadow')).toHaveLength(3);
+    expect(deck.filter((name) => name === 'False Lead')).toHaveLength(2);
+    expect(deck).toContain('Brotherhood Cultist');
+    expect(deck).not.toContain('The Masked Hunter');
+    expect(deck).not.toContain('Harlan Earnstone');
+  });
+});
+
+describe('Threads of Fate act decks', () => {
+  /** The three act decks, top first: "a/b", "c/d" and "e/f". */
+  function actDecks(state: GameState): CardCode[][] {
+    return [
+      codesIn(state, { kind: 'actDeck' }),
+      codesIn(state, { kind: 'actDeck', number: 2 }),
+      codesIn(state, { kind: 'actDeck', number: 3 }),
+    ];
+  }
+
+  it.each<{ gaveTheRelicTo: string; records: StoryRecords; versions: CardCode[][] }>([
+    {
+      gaveTheRelicTo: 'Harlan',
+      records: { [story.gaveRelicToHarlan]: yes },
+      versions: [
+        [codes.harlanIsInDanger, codes.harlansCurseSafekeeping, codes.findTheRelic],
+        [codes.harlanIsInDanger, codes.harlansCurseCursed, codes.recoverTheRelic],
+      ],
+    },
+    {
+      gaveTheRelicTo: 'Alejandro',
+      records: { [story.gaveRelicToAlejandro]: yes },
+      versions: [
+        [codes.theRelicIsMissing, codes.atTheExhibitTownHall, codes.findTheRelic],
+        [codes.theRelicIsMissing, codes.atTheExhibitCultist, codes.recoverTheRelic],
+      ],
+    },
+  ])(
+    'builds the "a/b" deck of one of two versions when they gave the relic to $gaveTheRelicTo',
+    ({ records, versions }) => {
+      const decks = [1, 2, 3, 4].map((seed) => actDecks(started({ records, seed }))[0]);
+
+      for (const deck of decks) expect(versions).toContainEqual(deck);
+    },
+  );
+
+  it.each<{ choice: string; versions: CardCode[][] }>([
+    {
+      choice: 'scenario.threadsOfFate.setup.goToThePolice',
+      versions: [
+        [codes.missingPersons, codes.atTheStationNightgaunt, codes.alejandrosPlight],
+        [codes.missingPersons, codes.atTheStationTrainTracks, codes.alejandrosPrison],
+      ],
+    },
+    {
+      choice: 'scenario.threadsOfFate.setup.searchAlone',
+      versions: [
+        [codes.searchForAlejandro, codes.friendsInHighPlacesTownHall, codes.alejandrosPrison],
+        [codes.searchForAlejandro, codes.friendsInHighPlacesConspirator, codes.alejandrosPlight],
+      ],
+    },
+  ])(
+    'builds the "c/d" deck of one of two versions when the players $choice',
+    ({ choice, versions }) => {
+      const decks = [1, 2, 3, 4].map((seed) => actDecks(started({ alejandro: choice, seed }))[1]);
+
+      for (const deck of decks) expect(versions).toContainEqual(deck);
+    },
+  );
+
+  it.each<{ ichtaca: string; records: StoryRecords; versions: CardCode[][] }>([
+    {
+      ichtaca: 'they listened to her tale',
+      records: { [story.listenedToIchtaca]: yes },
+      versions: [
+        [codes.theGuardiansInquiry, codes.strangeRelicsConspirator, codes.theBrotherhoodIsRevealed],
+        [codes.theGuardiansInquiry, codes.strangeRelicsDestinations, codes.strangeOccurrences],
+      ],
+    },
+    {
+      ichtaca: 'she left without them',
+      records: { [story.ichtacaLeftWithoutYou]: yes },
+      versions: [
+        [codes.trialOfTheHuntress, codes.theCaveOfDarknessPrey, codes.theBrotherhoodIsRevealed],
+        [codes.trialOfTheHuntress, codes.theCaveOfDarknessTunnels, codes.strangeOccurrences],
+      ],
+    },
+  ])('builds the "e/f" deck of one of two versions when $ichtaca', ({ records, versions }) => {
+    const decks = [1, 2, 3, 4].map((seed) => actDecks(started({ records, seed }))[2]);
+
+    for (const deck of decks) expect(versions).toContainEqual(deck);
+  });
+
+  it.each<{ records: StoryRecords; reverseSide: string }>([
+    { records: { [story.gaveRelicToHarlan]: yes }, reverseSide: 'Harlan Earnstone' },
+    { records: {}, reverseSide: 'Eztli Exhibit' },
+    { records: { [story.listenedToIchtaca]: yes }, reverseSide: 'Maria DeSilva' },
+    { records: {}, reverseSide: 'Black Cave' },
+  ])('sets aside the $reverseSide an act 1 turns into', ({ records, reverseSide }) => {
+    expect(namesIn(started({ records }), { kind: 'setAside' })).toContain(reverseSide);
+  });
+});
+
+describe('Threads of Fate resolution', () => {
+  type Thread = 'relic' | 'alejandro' | 'ichtaca';
+  /** Each deck's act 1 and act 3, both versions: setup put one of each pair into the deck. */
+  const actsOf: Record<Thread, { first: CardCode[]; last: CardCode[] }> = {
+    relic: {
+      first: [codes.theRelicIsMissing, codes.harlanIsInDanger],
+      last: [codes.findTheRelic, codes.recoverTheRelic],
+    },
+    alejandro: {
+      first: [codes.searchForAlejandro, codes.missingPersons],
+      last: [codes.alejandrosPrison, codes.alejandrosPlight],
+    },
+    ichtaca: {
+      first: [codes.trialOfTheHuntress, codes.theGuardiansInquiry],
+      last: [codes.strangeOccurrences, codes.theBrotherhoodIsRevealed],
+    },
+  };
+
+  /**
+   * The game ended with no resolution after the decks of `completed` threads were completed: their
+   * act 1 and act 3 left the game as they advanced (an act 1 earns a point of experience).
+   */
+  function endedHaving(
+    completed: readonly Thread[],
+    { records = {}, earnedCards = [] }: { records?: StoryRecords; earnedCards?: CardCode[] } = {},
+  ): GameState {
+    const acts = completed.flatMap((thread) => [...actsOf[thread].first, ...actsOf[thread].last]);
+    const begun = started({ records, earnedCards });
+    const state = Object.values(begun.cards)
+      .filter((card) => acts.includes(card.code))
+      .reduce(
+        (game, card) =>
+          stateAfter(ctx, game, { type: 'MoveCard', cardId: card.id, to: { kind: 'outOfGame' } }),
+        begun,
+      );
+    return { ...state, meta: { ...state.meta, ended: true } };
+  }
+
+  /** The changes in short: `key: value` for a record, the command type, or the by-hand key. */
+  function summary(changes: readonly ProposedChange[] | undefined): string[] {
+    return (changes ?? []).flatMap((change): string[] => {
+      if (change.kind === 'byHand') return [change.textKey];
+      if (change.kind === 'choice') return [`choice of ${change.options[0]?.type}`];
+      if (change.kind !== 'command') return [];
+      const { command } = change;
+      if (command.type === 'RecordStory') return [`${command.key}: true`];
+      if (command.type === 'EarnCard')
+        return [`EarnCard ${cardStats(ctx.cards, command.card).name}`];
+      return [command.type];
+    });
+  }
+
+  it('reads no resolution as Resolution 1', () => {
+    expect(threadsOfFateResolutions.none).toBe(
+      threadsOfFateResolutions.byId[THREADS_OF_FATE_RESOLUTIONS.backAtYourHouse],
+    );
+  });
+
+  it('finds the relic, rescues Alejandro and forges a bond with Ichtaca when all three decks were completed', () => {
+    const game = endedHaving(['relic', 'alejandro', 'ichtaca']);
+
+    expect(
+      summary(
+        campaign.proposeResolution(ctx, game, threadsOfFateResolutions, { kind: 'noResolution' }),
+      ),
+    ).toEqual([
+      `${story.foundTheMissingRelic}: true`,
+      'choice of EarnCard',
+      `${story.rescuedAlejandro}: true`,
+      'choice of EarnCard',
+      `${story.forgedABondWithIchtaca}: true`,
+      'choice of EarnCard',
+      'EarnCard Expedition Journal',
+      'AwardXp',
+    ]);
+  });
+
+  it('records each thread as unfinished, with no experience, when no deck was completed, and has Roland remove his Alejandro and relic', () => {
+    const game = endedHaving([], { earnedCards: [codes.alejandroVela, codes.relicOfAges] });
+
+    expect(
+      summary(
+        campaign.proposeResolution(ctx, game, threadsOfFateResolutions, { kind: 'noResolution' }),
+      ),
+    ).toEqual([
+      `${story.relicIsMissing}: true`,
+      'scenario.threadsOfFate.resolution.removeRelic',
+      `${story.alejandroIsMissing}: true`,
+      'scenario.threadsOfFate.resolution.removeAlejandro',
+      `${story.ichtacaIsInTheDark}: true`,
+      'EarnCard Expedition Journal',
+    ]);
+  });
+
+  it('offers nobody the relic and Alejandro Roland already has', () => {
+    const game = endedHaving(['relic', 'alejandro'], {
+      earnedCards: [codes.alejandroVela, codes.relicOfAges],
+    });
+
+    expect(
+      summary(
+        campaign.proposeResolution(ctx, game, threadsOfFateResolutions, { kind: 'noResolution' }),
+      ),
+    ).toEqual([
+      `${story.foundTheMissingRelic}: true`,
+      `${story.rescuedAlejandro}: true`,
+      `${story.ichtacaIsInTheDark}: true`,
+      'EarnCard Expedition Journal',
+      'AwardXp',
+    ]);
+  });
+
+  it('gives 2 experience instead of Alejandro and Ichtaca to investigators forging their own path', () => {
+    const game = endedHaving(['alejandro', 'ichtaca'], {
+      records: { [story.forgingOwnPath]: yes },
+    });
+
+    expect(
+      summary(
+        campaign.proposeResolution(ctx, game, threadsOfFateResolutions, { kind: 'noResolution' }),
+      ),
+    ).toEqual([
+      `${story.relicIsMissing}: true`,
+      `${story.rescuedAlejandro}: true`,
+      'AwardXp',
+      `${story.forgedABondWithIchtaca}: true`,
+      'AwardXp',
+      'EarnCard Expedition Journal',
+      'AwardXp',
+    ]);
+  });
+});
