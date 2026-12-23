@@ -27,6 +27,7 @@ const QUESTIONS: Readonly<Record<string, (subject: string) => string>> = {
   'decision.choosePrey': (subject) => `Whom does the prey of ${subject} pick?`,
   'decision.chooseEnemyDestination': (subject) => `Where does ${subject} move?`,
   'decision.chooseLeadInvestigator': () => 'Who becomes the lead investigator?',
+  'decision.chooseKeyTaker': (subject) => `Who defeated ${subject} and takes its keys?`,
   'decision.chooseEnemyFor': (subject) => `Which enemy does ${subject} affect?`,
   'decision.chooseInvestigatorFor': (subject) => `Which investigator does ${subject} affect?`,
   'decision.chooseLocationFor': (subject) => `Which location does ${subject} affect?`,

@@ -25,6 +25,8 @@ Card rulings: [Story assets and earned cards](cards/story-assets.md).
   - Cards they own but don't control stay until they leave play, and are then removed.
   - Their clues go to their location, and their resources return to the pool.
     Test: [`packages/engine/src/elimination.test.ts › an investigator who %s › puts their clues on their location`](../../packages/engine/src/elimination.test.ts#L105)
+  - Their keys go to their location too ([Keys](keys.md)).
+    Test: [`packages/engine/src/keys.test.ts › the keys of an eliminated investigator › puts the skull key Alice held on the Lobby as she is defeated`](../../packages/engine/src/keys.test.ts#L280)
   - Engaged enemies are placed unengaged at that location and otherwise keep their state.
     Test: [`packages/engine/src/elimination.test.ts › an investigator who %s › leaves their enemy at the location, unengaged, with its damage and exhaustion`](../../packages/engine/src/elimination.test.ts#L110)
     Test: [`packages/engine/src/elimination.test.ts › an investigator who %s › leaves the enemies of the others engaged`](../../packages/engine/src/elimination.test.ts#L118)

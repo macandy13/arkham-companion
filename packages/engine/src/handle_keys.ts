@@ -1,11 +1,13 @@
 import type { GiveKeys, MoveKey, PlaceRandomKey, TakeKeys } from './commands';
-import type { KeyMoved } from './events';
-import { activeInvestigator } from './investigators';
-import { keyPlace, keysControlledBy, keysOnCard, setAsideKeys } from './keys';
+import type { EnemyDefeated, Event, KeyMoved } from './events';
+import { activeInvestigator, activeInvestigators } from './investigators';
+import { keyPlace, keysControlledBy, keysOnCard, setAsideKeys, type KeyPlace } from './keys';
 import { requireCard } from './lookup';
+import { requestDecision } from './decisions';
+import { decisionId } from './ids';
 import { CommandRejected } from './rejection';
 import { nextInt } from './rng';
-import type { GameState } from './state';
+import type { AnswerableCommand, GameState } from './state';
 
 /** `MoveKey`: see the command. */
 export function handleMoveKey(state: GameState, cmd: MoveKey): KeyMoved[] {
@@ -57,4 +59,39 @@ export function handleGiveKeys(state: GameState, cmd: GiveKeys): KeyMoved[] {
     key,
     to: { kind: 'investigator', investigatorId: taker.id },
   }));
+}
+
+/**
+ * Rules Reference, "Keys": "If an investigator causes an enemy with a key on it to leave play, that
+ * investigator must take control of each of the keys that were on that enemy. (If it leaves play
+ * through some other means, place its keys on its location.)" The app doesn't know who dealt the
+ * last damage, as the players deal it at the table, so the group says who defeated `defeated`, or
+ * that nobody did. Nothing for an enemy without keys.
+ */
+export function defeatedEnemyKeyEvents(state: GameState, defeated: EnemyDefeated): Event[] {
+  const keys = keysOnCard(state, defeated.enemyId);
+  if (keys.length === 0) return [];
+  const moveKeysTo = (to: KeyPlace): AnswerableCommand[] =>
+    keys.map((key) => ({ type: 'MoveKey', key, to }));
+  return requestDecision(state, {
+    id: decisionId(`defeatedEnemyKeys:${defeated.enemyId}`),
+    kind: 'chooseInvestigator',
+    subject: defeated.enemyId,
+    prompt: 'decision.chooseKeyTaker',
+    decider: { kind: 'group' },
+    options: [
+      ...activeInvestigators(state).map((investigator) => ({
+        id: investigator.id,
+        label: investigator.name,
+        target: investigator.id,
+        commands: moveKeysTo({ kind: 'investigator', investigatorId: investigator.id }),
+      })),
+      {
+        id: 'nobody',
+        label: 'decision.keysToLocation',
+        target: defeated.locationId,
+        commands: moveKeysTo({ kind: 'card', cardId: defeated.locationId }),
+      },
+    ],
+  });
 }

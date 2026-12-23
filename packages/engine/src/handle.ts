@@ -1,3 +1,4 @@
+import { defeatedEnemyKeyEvents } from './handle_keys';
 import { actionPayment } from './action_costs';
 import { findInvestigator, isActiveInvestigator } from './investigators';
 import { effectOrigin, missingCopies, resolveEffect } from './abilities';
@@ -24,7 +25,7 @@ import { exhaustAfterAttack, nextStepPlan } from './phases';
 import { apply } from './reducer';
 import { handleSpendActions } from './turns';
 import { CommandRejected, type Rejection } from './rejection';
-import type { GameState, HeldAction, QueuedStep } from './state';
+import { actorOf, type GameState, type HeldAction, type QueuedStep } from './state';
 import { followUpStep, MAX_TRIGGERED_COMMANDS, triggeredSteps } from './triggers';
 
 /**
@@ -497,7 +498,11 @@ function emitWithDefeatChecks(resolution: Resolution, events: readonly Event[]):
   emit(resolution, enemyDefeats);
   const released = releasedFromCardsOutOfPlay(resolution.state);
   emit(resolution, released);
-  return [...events, ...defeats, ...enemyDefeats, ...released];
+  const keyTakers = [...events, ...enemyDefeats]
+    .filter((event) => event.type === 'EnemyDefeated')
+    .flatMap((defeated) => defeatedEnemyKeyEvents(resolution.state, defeated));
+  emit(resolution, keyTakers);
+  return [...events, ...defeats, ...enemyDefeats, ...released, ...keyTakers];
 }
 
 /** Continuation steps of a follow-up belong to it, so a rejection names it. */
@@ -566,13 +571,13 @@ function resolveSurge(resolution: Resolution, surge: DrawCard): Step[] {
  * own, so a rejection anywhere in it drops all of it.
  */
 function resumeHeldAction(resolution: Resolution, held: HeldAction, budget: TriggerBudget): void {
-  const investigator = findInvestigator(resolution.state, held.investigatorId);
+  const investigator = findInvestigator(resolution.state, actorOf(held));
   if (investigator?.status !== 'active') {
     emit(resolution, [
       {
         type: 'ActionDropped',
         command: held,
-        reason: { code: 'investigatorNotActive', investigatorId: held.investigatorId },
+        reason: { code: 'investigatorNotActive', investigatorId: actorOf(held) },
       },
     ]);
     return;

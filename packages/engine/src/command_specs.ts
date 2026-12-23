@@ -338,7 +338,7 @@ const COMMAND_SPECS: CommandSpecs = {
   MoveKey: { handle: (_ctx, state, cmd) => handleMoveKey(state, cmd) },
   PlaceRandomKey: { handle: (_ctx, state, cmd) => handlePlaceRandomKey(state, cmd) },
   TakeKeys: { handle: (_ctx, state, cmd) => handleTakeKeys(state, cmd) },
-  GiveKeys: { handle: (_ctx, state, cmd) => handleGiveKeys(state, cmd) },
+  GiveKeys: { handle: (_ctx, state, cmd) => handleGiveKeys(state, cmd), provokes: asAction },
   EngageReadyEnemies: { handle: readyEnemyEngagements },
   // `handle` turns it into an `ability` step before any handler would see it.
   ResolveEffect: { handle: () => [] },

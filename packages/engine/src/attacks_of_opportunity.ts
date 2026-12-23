@@ -10,7 +10,7 @@ import { enemyOf, isEnemyOnTable } from './enemies';
 import { handleEnemyPhaseAttack } from './phases';
 import { requireCard } from './lookup';
 import { isEnemyRestricted } from './restrictions';
-import type { GameState, HeldAction } from './state';
+import { actorOf, type GameState, type HeldAction } from './state';
 
 /**
  * Rules Reference, "Attack of Opportunity": an investigator engaged with
@@ -36,7 +36,7 @@ export function attackOfOpportunityDecisions(
   state: GameState,
   action: HeldAction,
 ): DecisionRequested[] {
-  const investigator = findInvestigator(state, action.investigatorId);
+  const investigator = findInvestigator(state, actorOf(action));
   if (investigator?.status !== 'active') return [];
   return readyEngagedEnemies(ctx, state, investigator)
     .filter(
@@ -58,7 +58,7 @@ export function attackOfOpportunityDecisions(
  * `CommandSpec.provokes`.
  */
 export function isOwnTurnAction(state: GameState, action: HeldAction): boolean {
-  return state.meta.turn?.investigatorId === action.investigatorId;
+  return state.meta.turn?.investigatorId === actorOf(action);
 }
 
 /**
