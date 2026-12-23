@@ -55,7 +55,7 @@ For each draw:
      Test: [`packages/engine/src/encounter.test.ts › DrawCard › a treachery in the threat area, limit 1 per investigator › is discarded while the drawer already has a copy in their threat area`](../../packages/engine/src/encounter.test.ts#L200)
      Test: [`packages/engine/src/encounter.test.ts › DrawCard › a treachery in the threat area, limit 1 per investigator › comes into play beside a card of another title`](../../packages/engine/src/encounter.test.ts#L214)
    - An attached card's action ("[action]: Test [combat] (4) or [agility] (4). If you succeed, discard Locked Door") can be taken by an investigator at the location it is attached to ([Abilities](https://arkhamdb.com/rules#Abilities): a card's actions are available to investigators at its location).
-     Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › lets bob take the action of $name`](../../packages/engine/src/card_actions.test.ts#L213)
+     Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › lets bob take the action of $name`](../../packages/engine/src/card_actions.test.ts#L217)
    - One done by hand is discarded when the players are done if they left it where it was drawn, and stays where they put it otherwise.
      Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › discards the card once alice is done, as she left it where it was drawn`](../../packages/engine/src/encounter.test.ts#L1565)
      Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › keeps the card on the hall where alice attached it by hand before she was done`](../../packages/engine/src/encounter.test.ts#L1574)
