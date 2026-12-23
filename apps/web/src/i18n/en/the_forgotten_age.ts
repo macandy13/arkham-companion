@@ -9,13 +9,36 @@ export const theForgottenAgeTexts = {
           'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
       },
     },
+    theDoomOfEztli: {
+      setup: {
+        fromTheLog:
+          "Read the first introduction if you had to wait for more supplies, otherwise the second. An investigator Low on Rations begins with 3 fewer resources. A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones. After a replay (Resolution 4), place 1 doom on the Entryway for each time it was reached.",
+      },
+      resolution: {
+        harbinger:
+          'If the Harbinger of Valusia is still in play or set aside, write in the log that the Harbinger is still alive, with the damage on it in parentheses.',
+        poisoned:
+          'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
+        goBackOrDestroy:
+          "Decide as a group. Go back in (Resolution 4): replay The Doom of Eztli from its setup; skip everything proposed above for the log, Yig's Fury marks included, keeping only this game's trauma, and earn no experience; anyone killed or insane picks a new investigator; each investigator with a Poisoned weakness in their threat area adds it to their deck. Or destroy the temple (Resolution 5): record that you recovered the Relic of Ages (one investigator adds it to their deck, where it does not count toward deck size); if the Harbinger of Valusia is still in play or set aside, record that it is still alive with its damage; add one mark under Yig's Fury for each vengeance point in the victory display and ten more; each investigator earns experience equal to the victory points in the victory display; each investigator with a Poisoned weakness in their threat area adds it to their deck.",
+        relicHolder:
+          'If the investigator who held the Relic of Ages resigned, pick Resolution 1. If they were defeated, pick Resolution 3.',
+      },
+    },
   },
-  scenarios: { theUntamedWilds: 'The Untamed Wilds' },
+  scenarios: { theUntamedWilds: 'The Untamed Wilds', theDoomOfEztli: 'The Doom of Eztli' },
   campaigns: { theForgottenAge: 'The Forgotten Age' },
   // The campaign notes in our own words, not the campaign guide's.
   story: {
     theForgottenAge: {
-      interludes: { 'the-forgotten-age-prologue': 'Prologue' },
+      interludes: {
+        'the-forgotten-age-prologue': 'Prologue',
+        'restless-nights': 'Restless Nights',
+      },
+      lowOnRations:
+        'Low on Rations: choose an investigator who begins the next scenario with 3 fewer resources.',
+      medicineAndPoison:
+        "Each investigator with medicine may cross it off (in the log's supplies) to remove a Poisoned weakness from any investigator's deck. Each investigator who still has a Poisoned weakness in their deck suffers 1 physical trauma.",
       expeditionLeader:
         'If Ursula Downs, Leo Anderson or Monterey Jack plays in this campaign, choose one of them as the expedition leader: they begin the first two scenarios as the lead investigator.',
       yigsFury: "Yig's Fury",
@@ -28,6 +51,8 @@ export const theForgottenAgeTexts = {
         no: 'Alejandro stayed at the camp.',
       },
       clearedAPathToTheRuins: { yes: 'You cleared a path to the Eztli ruins.' },
+      investigatorsRecoveredTheRelic: { yes: 'You recovered the Relic of Ages.' },
+      alejandroRecoveredTheRelic: { yes: 'Alejandro recovered the Relic of Ages.' },
     },
   },
 } satisfies CampaignTexts;
