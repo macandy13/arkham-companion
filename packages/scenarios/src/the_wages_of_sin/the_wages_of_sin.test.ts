@@ -202,6 +202,17 @@ describe("The Wages of Sin's Heretics and act 2", () => {
     return { table, heretic, brook: locationNamed(table.state, "Hangman's Brook") };
   }
 
+  /**
+   * As `tanksTurnWithHeretic`, the Heretic `code` then put into Hangman's Brook beside tank and
+   * seeker by the players' adjustment: it places the Heretic without the engagement (and the
+   * question whom it engages) that a move would bring at a Spectral brook.
+   */
+  function tankLooksAtHeretic(code: CardCode, spectral = false) {
+    const turn = tanksTurnWithHeretic(code, spectral);
+    turn.table.play({ type: 'MoveCard', cardId: turn.heretic, to: atLocation(turn.brook) });
+    return turn;
+  }
+
   // Spread into a literal table so the rules ledger finds each title after its `])(`.
   const eachHeretic = HERETICS.map((code) => ({ code }));
 
@@ -275,16 +286,6 @@ describe("The Wages of Sin's Heretics and act 2", () => {
       `a card forbids discovering clues at ${brook}`,
     );
   });
-
-  /**
-   * As `tanksTurnWithHeretic`, the Heretic `code` then put into Hangman's Brook beside tank and
-   * seeker by the players' adjustment, which engages nobody, so each test does that itself.
-   */
-  function tankLooksAtHeretic(code: CardCode, spectral = false) {
-    const turn = tanksTurnWithHeretic(code, spectral);
-    turn.table.play({ type: 'MoveCard', cardId: turn.heretic, to: atLocation(turn.brook) });
-    return turn;
-  }
 });
 
 describe("The Wages of Sin's agenda 1 advancing", () => {
