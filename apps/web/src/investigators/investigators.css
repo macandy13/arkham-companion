@@ -47,13 +47,13 @@
 
 /*
  * The clue payment dialog cuts a payer's art out of their card's picture (`--investigator-art-*`),
- * a card dialog (CardDialog) the portrait of the investigator who acts, the "At the table" dialog
- * (TableTasksDialog) each investigator's, home's covers the
+ * a card dialog (CardDialog) the portrait of the investigator who acts, the jobs at the table
+ * (TaskRows) each investigator's, home's covers the
  * team's portraits (`TeamPortraits`) and the wizard's summary the seated investigators'.
  */
 :is(
     #board dialog[data-dialog='clue-payment'] li,
-    #board dialog[data-dialog='table-tasks'] legend,
+    #board fieldset[data-tasks] > legend,
     #board dialog[data-shell],
     #board dialog[data-shell] hgroup > p,
     #shelf li[data-initial],
@@ -70,7 +70,7 @@
 
 :is(
     #board dialog[data-dialog='clue-payment'] li,
-    #board dialog[data-dialog='table-tasks'] legend,
+    #board fieldset[data-tasks] > legend,
     #board dialog[data-shell],
     #board dialog[data-shell] hgroup > p,
     #shelf li[data-initial],

@@ -236,10 +236,8 @@ test('do a drawn weakness treachery by hand', async ({ page }) => {
     await picker.getByRole('button', { name: 'Fake Paranoia' }).click();
   });
 
-  await test.step('Its by-hand page shows its text', async () => {
-    await expect(
-      byHand.getByRole('region', { name: 'Card text' }).getByText(/Discard 3 resources/),
-    ).toBeVisible();
+  await test.step('Its by-hand page lists its text as the job to do', async () => {
+    await expect(byHand.getByRole('checkbox', { name: /Discard 3 resources/ })).toBeVisible();
   });
 
   await test.step('Remind of its last line on Fake Seeker until the end of the round', async () => {

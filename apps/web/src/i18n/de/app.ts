@@ -519,6 +519,9 @@ export const appTexts = {
     upkeep: 'Unterhaltsphase',
     ready: 'Mache deine erschöpften Karten spielbereit',
     handSize: 'Wirf bis auf dein Handkartenlimit von {{count}} Karten ab',
+    cardText: 'Handelt ihren Text am Tisch ab',
+    cardTextNote: 'mit euren Karten und auf dem Spielplan',
+    doIt: 'Handelt sie am Tisch ab',
     done: 'Fertig',
   },
   rejections: {
@@ -1283,8 +1286,7 @@ export const appTexts = {
     byHand: '{{card}} von Hand abhandeln',
     setupByHandDone: 'Am Tisch erledigt',
     doneByHand: 'Fertig',
-    byHandHint:
-      'Die App führt diese Karte nicht aus. Handelt ihren Text auf dem Tisch ab und tippt dann auf Fertig.',
+    byHandHint: 'Die App führt diese Karte nicht aus.',
     cardText: 'Kartentext',
     reaction: 'Reaktion von {{card}} nutzen?',
     useReaction: 'Nutzen',
