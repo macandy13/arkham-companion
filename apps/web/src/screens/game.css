@@ -304,7 +304,7 @@
 
 /*
  * The piles beside a card lie fanned on its lower right corner, as players leave them on the table:
- * the encounter discard pile on the deck, the set-aside cards on the scenario card, the cards
+ * the encounter discard pile on the deck (a second encounter deck's on its own), the set-aside cards on the scenario card, the cards
  * beneath the act (Smoke and Mirrors' interrogated suspects) on the act. The victory
  * display lies on its own. Up to three of a pile's top cards fan out, the top one in
  * front, with the pile's count (the victory points for the victory display) on a disc at its foot.
@@ -328,6 +328,7 @@
   > header
   :is(
     [data-pile='discard'],
+    [data-pile='secondDiscard'],
     [data-pile='setAside'],
     [data-pile='beneathAct'],
     [data-pile='nextToAct'],

@@ -341,6 +341,8 @@ export const appTexts = {
     scenarioDeckCount_other: 'Noch {{count}} Karten im {{deck}}',
     encounterDiscardTop_one: 'Begegnungsablagestapel, {{count}} Karte, oben {{card}}',
     encounterDiscardTop_other: 'Begegnungsablagestapel, {{count}} Karten, oben {{card}}',
+    pileTop_one: '{{pile}}, {{count}} Karte, oben {{card}}',
+    pileTop_other: '{{pile}}, {{count}} Karten, oben {{card}}',
     doom: 'Verderben {{doom}}',
     doomOf: 'Verderben {{doom}} / {{threshold}}',
     cluesOf: 'Hinweise {{clues}} / {{threshold}}',
@@ -436,6 +438,9 @@ export const appTexts = {
   toast: { label: 'Nicht möglich', dismiss: 'OK', fallback: 'Das ist gerade nicht möglich.' },
   notice: { dismiss: 'OK' },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
+  encounterDecks: {
+    spectral: { deck: 'Spektrales Begegnungsdeck', discard: 'Spektraler Ablagestapel' },
+  },
   scenarioDecks: {
     cultist: 'Kultistendeck',
     exploration: 'Erkundungsdeck',
@@ -929,6 +934,7 @@ export const appTexts = {
     discardCaption: 'Ablegen',
     ways: '{{card}} legen nach …',
     discard: '{{card}} ablegen',
+    secondDiscard: 'Auf den {{pile}}',
     deck: {
       top: 'Oben auf das Begegnungsdeck',
       bottom: 'Unter das Begegnungsdeck',

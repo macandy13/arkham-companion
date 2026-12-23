@@ -338,6 +338,8 @@ export const appTexts = {
     scenarioDeckCount_other: '{{count}} cards left in the {{deck}}',
     encounterDiscardTop_one: 'Encounter discard pile, {{count}} card, {{card}} on top',
     encounterDiscardTop_other: 'Encounter discard pile, {{count}} cards, {{card}} on top',
+    pileTop_one: '{{pile}}, {{count}} card, {{card}} on top',
+    pileTop_other: '{{pile}}, {{count}} cards, {{card}} on top',
     doom: 'Doom {{doom}}',
     doomOf: 'Doom {{doom}} / {{threshold}}',
     cluesOf: 'Clues {{clues}} / {{threshold}}',
@@ -432,6 +434,13 @@ export const appTexts = {
   },
   toast: { label: 'Not possible', dismiss: 'OK', fallback: 'That is not possible right now.' },
   notice: { dismiss: 'OK' },
+  /**
+   * A scenario's second encounter deck (`EncounterDeckName`) by its name: the deck and its discard
+   * pile, as the header and the Move to… menu say them.
+   */
+  encounterDecks: {
+    spectral: { deck: 'Spectral encounter deck', discard: 'Spectral discard pile' },
+  },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
   scenarioDecks: {
     cultist: 'Cultist deck',
@@ -916,6 +925,7 @@ export const appTexts = {
     discardCaption: 'Discard',
     ways: 'Move {{card}} to…',
     discard: 'Discard {{card}}',
+    secondDiscard: 'Into the {{pile}}',
     deck: {
       top: 'On top of the encounter deck',
       bottom: 'At the bottom of the encounter deck',

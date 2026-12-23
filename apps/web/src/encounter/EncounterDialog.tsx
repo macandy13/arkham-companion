@@ -4,10 +4,13 @@ import {
   encounterDeck,
   encounterDiscard,
   explorationDeck,
+  namedEncounterDeck,
+  namedEncounterDiscard,
   scenarioDeck,
   type BoardView,
   type CardType,
   type EncounterCardView,
+  type EncounterDeckName,
   type ScenarioDeck,
   type Zone,
   drawPickedCard,
@@ -29,10 +32,16 @@ import type { PlayerEffect } from '../state/gameActions';
 
 /**
  * Where the encounter dialog opens (`EncounterDialog.start`): on the encounter deck, on one of its
- * piles, or on a deck of the scenario's own (`ScenarioDeckView`), which plays like the encounter
- * deck.
+ * piles, on a deck of the scenario's own (`ScenarioDeckView`), which plays like the encounter
+ * deck, or on the scenario's second encounter deck or its discard pile
+ * (`EncounterPilesView.secondDeck`), which play like the standard ones.
  */
-export type EncounterPile = 'deck' | HeaderPileKind | { scenarioDeck: ScenarioDeck };
+export type EncounterPile =
+  | 'deck'
+  | HeaderPileKind
+  | { scenarioDeck: ScenarioDeck }
+  | { secondDeck: EncounterDeckName }
+  | { secondDiscard: EncounterDeckName };
 
 /** The piles the header fans beside its cards (`HeaderPile`), each opening the dialog on itself. */
 export type HeaderPileKind =
@@ -202,6 +211,28 @@ export function EncounterDialog({
         </footer>
       </CardDialog>
     );
+  if (typeof start === 'object' && 'secondDiscard' in start) {
+    const title = t(`encounterDecks.${start.secondDiscard}.discard`);
+    const cards = board.encounter.secondDeck?.discard ?? [];
+    return (
+      <CardDialog
+        name="encounter"
+        kicker={t(`encounterDecks.${start.secondDiscard}.deck`)}
+        title={t('encounter.pile', { pile: title, count: cards.length })}
+        onCancel={onClose}
+        onClose={onClose}
+      >
+        <PileStrip
+          board={board}
+          title={title}
+          cards={cards}
+          moves={(card, random) =>
+            moves(card, random, { drawFrom: namedEncounterDiscard(start.secondDiscard) })
+          }
+        />
+      </CardDialog>
+    );
+  }
   if (typeof start !== 'string' || start === 'deck') return null;
   const pile = piles[start];
   return (
@@ -257,6 +288,21 @@ function openDeck(board: BoardView, start: EncounterPile, t: TFunction): OpenDec
       shuffle: shuffleEncounterDeck(),
     };
   if (typeof start === 'string') return undefined;
+  if ('secondDeck' in start) {
+    const second = board.encounter.secondDeck;
+    const cards = second?.deck ?? [];
+    const title = t(`encounterDecks.${start.secondDeck}.deck`);
+    return {
+      zone: namedEncounterDeck(start.secondDeck),
+      title,
+      countLabel: t('header.scenarioDeckCount', { count: cards.length, deck: title }),
+      searchingLabel: t('encounter.searchingScenarioDeck', { count: cards.length, deck: title }),
+      cards,
+      drawable: cards.length > 0 || (second?.discard.length ?? 0) > 0,
+      shuffle: { type: 'ShuffleEncounterDeck', deck: start.secondDeck },
+    };
+  }
+  if ('secondDiscard' in start) return undefined;
   const name = start.scenarioDeck;
   const cards = scenarioDecks.find((view) => view.deck === name)?.cards ?? [];
   const title = t(`scenarioDecks.${name}`);

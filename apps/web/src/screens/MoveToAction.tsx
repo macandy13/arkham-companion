@@ -93,6 +93,12 @@ export function useDestinationName(
         return t(`moveTo.scenarioDeck.${destination.end}`, {
           deck: t(`scenarioDecks.${destination.deck}`),
         });
+      case 'secondDiscard':
+        return t('moveTo.secondDiscard', { pile: t(`encounterDecks.${destination.deck}.discard`) });
+      case 'secondDeck':
+        return t(`moveTo.scenarioDeck.${destination.end}`, {
+          deck: t(`encounterDecks.${destination.deck}.deck`),
+        });
       case 'setAside':
       case 'outOfGame':
       case 'victoryDisplay':
