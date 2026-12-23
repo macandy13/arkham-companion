@@ -25,4 +25,18 @@ export const FORGOTTEN_AGE_STORY = {
   investigatorsRecoveredTheRelic: 'investigatorsRecoveredTheRelic',
   /** "Alejandro recovered the Relic of Ages." (The Doom of Eztli, R2). */
   alejandroRecoveredTheRelic: 'alejandroRecoveredTheRelic',
+  /** "The investigators gave custody of the relic to Alejandro." (Expedition's End). */
+  gaveRelicToAlejandro: 'gaveRelicToAlejandro',
+  /** "The investigators gave custody of the relic to Harlan Earnstone." (Expedition's End). */
+  gaveRelicToHarlan: 'gaveRelicToHarlan',
+  /** "The investigators have earned Alejandro's trust." (Expedition's End, the relic to the museum). */
+  earnedAlejandrosTrust: 'earnedAlejandrosTrust',
+  /** "Alejandro is continuing his research on his own." (Expedition's End, the relic hidden). */
+  alejandroOnHisOwn: 'alejandroOnHisOwn',
+  /** "You listened to Ichtaca's tale." (Threads of Fate's introduction; remembered, not logged). */
+  listenedToIchtaca: 'listenedToIchtaca',
+  /** "Ichtaca left without you." (Threads of Fate's introduction; remembered, not logged). */
+  ichtacaLeftWithoutYou: 'ichtacaLeftWithoutYou',
+  /** "You are forging your own path." (Threads of Fate's introduction). */
+  forgingOwnPath: 'forgingOwnPath',
 } as const;

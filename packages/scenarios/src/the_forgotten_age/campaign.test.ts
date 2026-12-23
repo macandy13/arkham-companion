@@ -17,8 +17,15 @@ import {
   wendy,
 } from '@arkham/engine/test/utils';
 import { describe, expect, it } from 'vitest';
+import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
+import { UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
-import { theForgottenAge, FORGOTTEN_AGE_PROLOGUE, RESTLESS_NIGHTS } from './campaign';
+import {
+  EXPEDITIONS_END,
+  FORGOTTEN_AGE_PROLOGUE,
+  RESTLESS_NIGHTS,
+  theForgottenAge,
+} from './campaign';
 import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP } from './supplies';
 
 const supplies = FORGOTTEN_AGE_SUPPLIES;
@@ -169,4 +176,132 @@ describe('Restless Nights (Roland carries a blanket, binoculars and 1 provisions
       ],
     });
   });
+});
+
+describe("Expedition's End", () => {
+  const yes = { kind: 'flag', value: true } as const;
+  const afterTheDoomOfEztli = (story: CampaignLog['story']): CampaignLog =>
+    makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      story,
+      playedScenarios: [
+        { scenarioId: theUntamedWilds.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+        { scenarioId: theDoomOfEztli.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+      ],
+      playedInterludes: [FORGOTTEN_AGE_PROLOGUE.id, RESTLESS_NIGHTS.id],
+      position: 2,
+    });
+  const investigatorsHaveTheRelic = afterTheDoomOfEztli({ investigatorsRecoveredTheRelic: yes });
+  const alejandroHasTheRelic = afterTheDoomOfEztli({ alejandroRecoveredTheRelic: yes });
+  const [museum, hide] = [0, 1];
+
+  it('is read after The Doom of Eztli when the investigators recovered the relic', () => {
+    expect(campaign.findDueInterlude(theForgottenAge, investigatorsHaveTheRelic)).toBe(
+      EXPEDITIONS_END,
+    );
+  });
+
+  it('is skipped when Alejandro recovered the relic', () => {
+    expect(campaign.findDueInterlude(theForgottenAge, alejandroHasTheRelic)).toBeUndefined();
+  });
+
+  it('asks the lead investigator where the relic goes', () => {
+    const proposal = campaign.proposeInterlude(investigatorsHaveTheRelic, EXPEDITIONS_END, []);
+
+    expect(proposal).toMatchObject({
+      kind: 'question',
+      question: { questionKey: 'story.theForgottenAge.expeditionsEnd.relic' },
+    });
+  });
+
+  it('gives the relic to the museum, with Alejandro and a tablet token', () => {
+    const proposal = campaign.proposeInterlude(investigatorsHaveTheRelic, EXPEDITIONS_END, [
+      museum,
+    ]);
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'gaveRelicToAlejandro', value: yes },
+        },
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'earnedAlejandrosTrust', value: yes },
+        },
+        {
+          kind: 'choice',
+          options: [
+            { type: 'EarnCard', code: roland.code, card: UNTAMED_WILDS_CODES.alejandroVela },
+            { type: 'EarnCard', code: daisy.code, card: UNTAMED_WILDS_CODES.alejandroVela },
+          ],
+        },
+        { kind: 'command', command: { type: 'AddChaosToken', token: 'tablet' } },
+      ],
+    });
+  });
+
+  it('offers alejandro to nobody when roland already has him from The Untamed Wilds', () => {
+    const rolandHasAlejandro: CampaignLog = {
+      ...investigatorsHaveTheRelic,
+      investigators: [
+        { ...rolandMember, earnedCards: [UNTAMED_WILDS_CODES.alejandroVela] },
+        daisyMember,
+      ],
+    };
+
+    const proposal = campaign.proposeInterlude(rolandHasAlejandro, EXPEDITIONS_END, [museum]);
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'gaveRelicToAlejandro', value: yes },
+        },
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'earnedAlejandrosTrust', value: yes },
+        },
+        { kind: 'command', command: { type: 'AddChaosToken', token: 'tablet' } },
+      ],
+    });
+  });
+
+  it.each([
+    {
+      roland: 'has earned him',
+      rolandsCards: [UNTAMED_WILDS_CODES.alejandroVela],
+      reminder: [
+        { kind: 'byHand', textKey: 'story.theForgottenAge.expeditionsEnd.removeAlejandro' },
+      ],
+    },
+    { roland: 'has not earned him', rolandsCards: [], reminder: [] },
+  ])(
+    'hides the relic with Harlan, Alejandro carrying on alone, reminding to remove him when roland $roland',
+    ({ rolandsCards, reminder }) => {
+      const log: CampaignLog = {
+        ...investigatorsHaveTheRelic,
+        investigators: [{ ...rolandMember, earnedCards: rolandsCards }, daisyMember],
+      };
+
+      const proposal = campaign.proposeInterlude(log, EXPEDITIONS_END, [hide]);
+
+      expect(proposal).toEqual({
+        kind: 'changes',
+        changes: [
+          {
+            kind: 'command',
+            command: { type: 'RecordStory', key: 'gaveRelicToHarlan', value: yes },
+          },
+          {
+            kind: 'command',
+            command: { type: 'RecordStory', key: 'alejandroOnHisOwn', value: yes },
+          },
+          ...reminder,
+        ],
+      });
+    },
+  );
 });
