@@ -327,6 +327,22 @@ export function matchesStats(stats: CardStats, filter: CardFilter): boolean {
 }
 
 /**
+ * Whether the location `card` is at (`locationOfCard`) matches `filter`: a constant ability that
+ * holds only "while [it] is at a non-[[Spectral]] location" (Heretic: `{ withoutTrait:
+ * trait('Spectral') }`). A card at no location matches nothing.
+ */
+export function isAtLocationMatching(
+  ctx: EngineContext,
+  state: GameState,
+  card: CardInstance,
+  filter: CardFilter,
+): boolean {
+  const location = locationOfCard(state, card);
+  const locationCard = location === undefined ? undefined : state.cards[location];
+  return locationCard !== undefined && matchesCard(ctx, state, locationCard, filter);
+}
+
+/**
  * The location `card` is at: a location is at itself, a card placed at a location is there, and a
  * card engaged with an investigator or in their threat or play area is where that investigator
  * is; an attachment is where its host is. None for a card off the table or an investigator

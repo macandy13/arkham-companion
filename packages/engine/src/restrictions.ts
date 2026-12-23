@@ -4,6 +4,7 @@ import { cardsInPlay } from './doom';
 import type { InvestigatorId } from './ids';
 import {
   cardsInZones,
+  isAtLocationMatching,
   isBlank,
   locationOfCard,
   matchesCard,
@@ -84,6 +85,8 @@ export interface EnemyLocationRestriction {
 
 /**
  * What a constant "cannot" ability forbids an enemy (`EnemyCardRestriction.cannot`):
+ * - `engaged`: nobody engages it, by rule, by an engage action or by a card ("cannot be engaged",
+ *   Heretic).
  * - `ready`: it stays exhausted ("it cannot ready", Handcuffs).
  * - `placeDoom`: no doom is placed on it ("doom cannot be placed on it", Handcuffs).
  * - `damaged`: no damage is dealt or moved onto it ("cannot be damaged", A Gathering).
@@ -99,6 +102,7 @@ export type EnemyRestriction = (typeof ENEMY_RESTRICTIONS)[number];
 
 /** Every `EnemyRestriction`. */
 const ENEMY_RESTRICTIONS = [
+  'engaged',
   'ready',
   'placeDoom',
   'damaged',
@@ -114,6 +118,8 @@ const ENEMY_RESTRICTIONS = [
  * attached that matches it: `{ cannot: 'damaged', of: 'eachEnemy', atLocationWith: { code: fire }
  * }` is A Gathering ("Each enemy at a location with a copy of Fire! attached cannot be damaged"),
  * and `of: 'enemiesHere'` a location's "each enemy at this location" (Corpse-Ridden Clearing).
+ * With `whileAt` it holds only while the enemy is at a location that matches (Heretic: "While
+ * Heretic is at a non-[[Spectral]] location, it … cannot be engaged or damaged").
  * Read by `isEnemyRestricted`.
  */
 export interface EnemyCardRestriction {
@@ -121,6 +127,7 @@ export interface EnemyCardRestriction {
   of: Extract<CardScope, 'self' | 'host' | 'eachEnemy' | 'enemiesHere'>;
   exceptTraits?: readonly Trait[];
   atLocationWith?: CardFilter;
+  whileAt?: CardFilter;
 }
 
 /**
@@ -280,7 +287,9 @@ export function isEnemyRestricted(
           !includesAny(traits, restriction.exceptTraits) &&
           namesCard(ctx, state, source, restriction.of, enemy) &&
           (restriction.atLocationWith === undefined ||
-            isAtLocationWith(ctx, state, enemy, restriction.atLocationWith)),
+            isAtLocationWith(ctx, state, enemy, restriction.atLocationWith)) &&
+          (restriction.whileAt === undefined ||
+            isAtLocationMatching(ctx, state, enemy, restriction.whileAt)),
       ),
   );
 }

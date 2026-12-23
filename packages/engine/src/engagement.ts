@@ -9,6 +9,7 @@ import { cardHasKeyword } from './card_keywords';
 import { cardsAtLocation, cardsOfType } from './lookup';
 import { preferredByPrey, preyAllows, preyPrompt } from './prey';
 import { replay } from './reducer';
+import { isEnemyRestricted } from './restrictions';
 import type { CardInstance, Decider, GameState, Investigator } from './state';
 
 /** Active investigators standing at `locationId`, in seat order of `state.investigators`. */
@@ -39,7 +40,7 @@ export function isEmptyLocation(
  * `EngageEnemy`). `drawerId` is the investigator who drew an enemy without a
  * spawn instruction: that one is engaged whatever the prey (Rules Reference,
  * "Spawn"), unless an "only" prey leaves them out; `whateverPrey` engages
- * `drawerId` even then, for an effect that names whom the enemy spawns engaged with. Nothing for aloof or exhausted enemies and when nobody is there.
+ * `drawerId` even then, for an effect that names whom the enemy spawns engaged with. Nothing for aloof or exhausted enemies, one that cannot be engaged, and when nobody is there.
  * Massive enemies never use the engaged zone (see `enemyAttackList`).
  */
 export function engageEvents(
@@ -51,7 +52,11 @@ export function engageEvents(
 ): Event[] {
   const enemy = state.cards[enemyId];
   if (enemy?.zone.kind !== 'atLocation' || enemy.exhausted) return [];
-  if (cardHasKeyword(ctx, state, enemy, 'aloof') || cardHasKeyword(ctx, state, enemy, 'massive'))
+  if (
+    cardHasKeyword(ctx, state, enemy, 'aloof') ||
+    cardHasKeyword(ctx, state, enemy, 'massive') ||
+    isEnemyRestricted(ctx, state, enemy, 'engaged')
+  )
     return [];
   // Rules Reference, "Prey": with "only" the enemy engages nobody else, not even the drawer.
   const present = investigatorsAt(state, enemy.zone.locationId);

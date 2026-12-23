@@ -218,6 +218,8 @@ export type Rejection =
    * Reference, "Massive"), so there is nothing to engage.
    */
   | { code: 'massiveNotEngageable'; cardId: InstanceId }
+  /** `EngageEnemy` for an enemy a card says cannot be engaged (Heretic at a non-Spectral location). */
+  | { code: 'enemyCannotBeEngaged'; cardId: InstanceId }
   /** `MoveEnemy` to a `to` that is no first step of its way `toward`. */
   | { code: 'enemyCannotMove'; cardId: InstanceId; to: InstanceId }
   /** A command other than `ManualAdjust`/`ResolveDecision` while `decisionId` is pending. */
@@ -554,6 +556,8 @@ function describe(r: Rejection): string {
       return `${r.cardId} is not revealed`;
     case 'massiveNotEngageable':
       return `${r.cardId} is massive and already engaged with everyone at its location`;
+    case 'enemyCannotBeEngaged':
+      return `${r.cardId} cannot be engaged`;
     case 'enemyCannotMove':
       return `${r.cardId} cannot move to ${r.to}`;
     case 'decisionPending':
