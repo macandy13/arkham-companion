@@ -2,6 +2,7 @@ import type {
   Advance,
   AskedByCard,
   BecomeActAndAgenda,
+  ReplaceStageDeck,
   DeckRef,
   ChangeChaosBag,
   EndScenario,
@@ -196,6 +197,31 @@ export function handleResetDeck(
       ];
     }),
     currentCardChanged(cmd, to),
+  ];
+}
+
+/**
+ * `ReplaceStageDeck`: the deck leaves the game, its current card's tokens with it, and `with`
+ * becomes its only and current card.
+ */
+export function handleReplaceStageDeck(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: ReplaceStageDeck,
+): (CardMoved | CardFlipped | TokensChanged | CurrentCardChanged)[] {
+  if (!advanceTargets(ctx, state, cmd).includes(cmd.with))
+    throw new CommandRejected({ code: 'notAnAdvanceTarget', deck: cmd.deck, cardId: cmd.with });
+  const current = requireCurrentCard(state, cmd.deck, cmd.number);
+  const replacement = requireCard(state.cards, cmd.with);
+  const leaving = cardsInZone(state, deckZone(cmd)).filter((id) => id !== cmd.with);
+  return [
+    ...clearTokensEvents(current),
+    ...leaving.map((id) => moveCardEvent(requireCard(state.cards, id), { kind: 'outOfGame' })),
+    moveCardEvent(replacement, deckZone(cmd), 0),
+    ...(replacement.faceUp
+      ? []
+      : [{ type: 'CardFlipped' as const, cardId: replacement.id, faceUp: true }]),
+    currentCardChanged(cmd, replacement.id),
   ];
 }
 
