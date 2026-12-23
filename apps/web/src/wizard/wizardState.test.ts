@@ -72,6 +72,7 @@ describe('offeredTargets', () => {
         'the-untamed-wilds',
         'the-doom-of-eztli',
         'disappearance-at-the-twilight-estate',
+        'the-witching-hour',
       ],
     },
     {
@@ -107,7 +108,7 @@ describe('offeredTargets', () => {
     },
     { owned: ['cob'], scenarios: ['river-of-blood'] },
     { owned: ['tfa'], scenarios: ['the-untamed-wilds', 'the-doom-of-eztli'] },
-    { owned: ['tcu'], scenarios: ['disappearance-at-the-twilight-estate'] },
+    { owned: ['tcu'], scenarios: ['disappearance-at-the-twilight-estate', 'the-witching-hour'] },
     { owned: ['dwl'], scenarios: [] },
   ])('offers the scenarios of the packs $owned', ({ owned, scenarios }) => {
     expect(ids('quick', owned)).toEqual(scenarios);

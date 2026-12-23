@@ -1,6 +1,7 @@
 import {
   cardCode,
   cardDbFrom,
+  defeatEachInvestigator,
   encounterSetCode,
   exploreAction,
   explorationDeck,
@@ -71,16 +72,16 @@ const ancientRuins = ['Ancient', 'Ruins'];
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. Rules are printed values, keywords, the acts' Explore action, the
- * Entryway's Resign, agenda 1 keeping the doom on locations as it advances, the acts' clue spends
- * (act 2's only at the Chamber of Time), act 1's Vengeance 1 once it is in the victory display and
- * its reverse side, which shuffles the set-aside Chamber of Time into the exploration deck. By
- * hand, from the cards' details: the agendas' reverse sides (the Harbinger spawns at the location
- * with the most doom; everyone who hasn't resigned is defeated), act 1's chalk check (without
- * chalk the players move the act to the victory display), act 2's reverse side (the Relic of Ages
- * to an investigator in the Chamber of Time, the locations laid out in a line), act 3's +1 evade
- * and objective, the Entryway's torches, the locations' forced abilities, Underground Ruins
- * counting as in the victory display for vengeance while an enemy is there (the players add its
- * vengeance to Yig's Fury) and the Harbinger's resources and vanishing.
+ * Entryway's Resign, agenda 1 keeping the doom on locations as it advances, agenda 2 defeating
+ * everyone who hasn't resigned as it advances, the acts' clue spends (act 2's only at the Chamber
+ * of Time), act 1's Vengeance 1 once it is in the victory display and its reverse side, which
+ * shuffles the set-aside Chamber of Time into the exploration deck. By hand, from the cards'
+ * details: agenda 1's reverse side (the Harbinger spawns at the location with the most doom), act
+ * 1's chalk check (without chalk the players move the act to the victory display), act 2's
+ * reverse side (the Relic of Ages to an investigator in the Chamber of Time, the locations laid
+ * out in a line), act 3's +1 evade and objective, the Entryway's torches, the locations' forced
+ * abilities, Underground Ruins counting as in the victory display for vengeance while an enemy is
+ * there (the players add its vengeance to Yig's Fury) and the Harbinger's resources and vanishing.
  */
 const doomOfEztliOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -95,6 +96,8 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     name: 'The Temple Warden',
     stage: 2,
     doom: { fixed: 12, perInvestigator: 1 },
+    // "Each investigator who has not resigned is defeated", so the game ends without a resolution.
+    abilities: [whenAdvanced(defeatEachInvestigator())],
   }),
   build.act({
     code: codes.intoTheRuins,
