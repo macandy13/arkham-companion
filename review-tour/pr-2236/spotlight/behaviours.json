@@ -1,0 +1,20 @@
+{
+  "head": "5f7f4de3888d123f8c8c75dcedf6d355d9b6db59",
+  "behaviours": [
+    {
+      "texts": [
+        "The app doesn’t run this card.",
+        "with your cards and on the board"
+      ],
+      "test": "play_explore.spec.ts › explore the jungle from the Expedition Camp",
+      "tablet": {
+        "before": "before-spotlight-b3b126661566acec5415-d010b665d3ebf6ab85c7-0-12.png",
+        "after": "after-spotlight-b3b126661566acec5415-d010b665d3ebf6ab85c7-0-12.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-cfb164258a84d005e9f8-77d326dac4aa10a2f6c3-0-13.png",
+        "after": "after-spotlight-phone-cfb164258a84d005e9f8-77d326dac4aa10a2f6c3-0-13.png"
+      }
+    }
+  ]
+}
