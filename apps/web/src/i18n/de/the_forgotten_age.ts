@@ -12,12 +12,32 @@ export const theForgottenAgeTexts = {
           'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
       },
     },
+    theDoomOfEztli: {
+      setup: {
+        fromTheLog:
+          'Lest die erste Einleitung, wenn ihr auf weitere Vorräte warten musstet, sonst die zweite. Ein Ermittler mit knappen Rationen beginnt mit 3 Ressourcen weniger. Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten. Nach einer Wiederholung (Auflösung 4) legt für jedes Mal, das sie erreicht wurde, 1 Verderben auf den Eingang.',
+      },
+      resolution: {
+        harbinger:
+          'Ist der Vorbote von Valusia noch im Spiel oder beiseitegelegt, notiert im Kampagnenlogbuch, dass der Vorbote noch lebt, mit dem Schaden auf ihm in Klammern.',
+        poisoned:
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
+        goBackOrDestroy:
+          'Entscheidet gemeinsam. Zurück hinein (Auflösung 4): Spielt The Doom of Eztli ab seinem Aufbau neu; übernehmt nichts von dem oben fürs Kampagnenlogbuch Vorgeschlagenen, auch nicht die Striche unter Yigs Zorn, nur das Trauma dieses Spiels, und erhaltet keine Erfahrung; wer getötet oder wahnsinnig wurde, wählt einen neuen Ermittler; jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Oder zerstört den Tempel (Auflösung 5): Notiert, dass ihr das Relikt der Zeitalter geborgen habt (ein Ermittler nimmt es in sein Deck, wo es nicht zur Deckgröße zählt); ist der Vorbote von Valusia noch im Spiel oder beiseitegelegt, notiert, dass er noch lebt, mit seinem Schaden; macht für jeden Rachepunkt in der Siegpunktezone einen Strich unter Yigs Zorn und zehn weitere; jeder Ermittler erhält die Siegpunkte in der Siegpunktezone als Erfahrung; jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck.',
+        relicHolder:
+          'Hat der Ermittler mit dem Relikt der Zeitalter aufgegeben, wählt Auflösung 1. Wurde er besiegt, wählt Auflösung 3.',
+      },
+    },
   },
-  scenarios: { theUntamedWilds: 'The Untamed Wilds' },
+  scenarios: { theUntamedWilds: 'The Untamed Wilds', theDoomOfEztli: 'The Doom of Eztli' },
   campaigns: { theForgottenAge: 'The Forgotten Age' },
   story: {
     theForgottenAge: {
-      interludes: { 'the-forgotten-age-prologue': 'Prolog' },
+      interludes: { 'the-forgotten-age-prologue': 'Prolog', 'restless-nights': 'Unruhige Nächte' },
+      lowOnRations:
+        'Knappe Rationen: Wählt einen Ermittler, der das nächste Szenario mit 3 Ressourcen weniger beginnt.',
+      medicineAndPoison:
+        'Jeder Ermittler mit Medizin darf sie (in den Vorräten des Kampagnenlogbuchs) streichen, um eine Vergiftet-Schwäche aus dem Deck eines beliebigen Ermittlers zu entfernen. Jeder Ermittler, der danach noch eine Vergiftet-Schwäche im Deck hat, erleidet 1 körperliches Trauma.',
       expeditionLeader:
         'Spielt Ursula Downs, Leo Anderson oder Monterey Jack in dieser Kampagne mit, wählt einen von ihnen als Expeditionsleiter: Er beginnt die ersten beiden Szenarien als Ermittlungsleiter.',
       yigsFury: 'Yigs Zorn',
@@ -30,6 +50,8 @@ export const theForgottenAgeTexts = {
         no: 'Alejandro ist im Lager geblieben.',
       },
       clearedAPathToTheRuins: { yes: 'Ihr habt einen Weg zu den Ruinen von Eztli freigelegt.' },
+      investigatorsRecoveredTheRelic: { yes: 'Ihr habt das Relikt der Zeitalter geborgen.' },
+      alejandroRecoveredTheRelic: { yes: 'Alejandro hat das Relikt der Zeitalter geborgen.' },
     },
   },
 } satisfies CampaignTexts;

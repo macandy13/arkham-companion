@@ -220,6 +220,27 @@ describe('The Doom of Eztli chaos tokens in the tank’s intellect test in the E
   );
 });
 
+describe('The Doom of Eztli agenda 2, The Temple Warden', () => {
+  it('defeats the tank, who stayed, as it advances, after the seeker resigned', () => {
+    const resigned = stateAfter(ctx, started(), {
+      type: 'Resign',
+      investigatorId: seeker,
+      immediately: true,
+    });
+
+    const ended = stateAfter(
+      ctx,
+      resigned,
+      { type: 'Advance', deck: 'agenda' },
+      { type: 'Advance', deck: 'agenda' },
+    );
+
+    expect(ended.investigators.map(({ status }) => status)).toEqual(['defeated', 'resigned']);
+    expect(ended.meta).toMatchObject({ ended: true });
+    expect(ended.meta.resolution).toBeUndefined();
+  });
+});
+
 describe('The Doom of Eztli act 1', () => {
   it('shuffles the set-aside Chamber of Time into the exploration deck as it advances', () => {
     const advanced = stateAfter(ctx, started(), { type: 'Advance', deck: 'act' });

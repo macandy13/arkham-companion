@@ -4,6 +4,7 @@ import {
   type CampaignDefinition,
   type InterludeDefinition,
 } from '@arkham/engine';
+import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
 import { FORGOTTEN_AGE_STORY } from './story';
 import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP } from './supplies';
@@ -62,13 +63,14 @@ export const RESTLESS_NIGHTS: InterludeDefinition = {
 };
 
 /**
- * The Forgotten Age, so far its prologue, The Untamed Wilds and Restless Nights; the next scenarios join as they
- * are entered (MC6). The campaign bag is the one its guide lists, which the scenario plays with
- * too. The log shows each investigator's supplies and Yig's Fury as tally marks.
+ * The Forgotten Age, so far its prologue, The Untamed Wilds, Restless Nights and The Doom of
+ * Eztli; the next scenarios join as they are entered (MC6). The campaign bag is the one its
+ * guide lists, which the scenario plays with too. The log shows each investigator's supplies and
+ * Yig's Fury as tally marks.
  */
 export const theForgottenAge: CampaignDefinition = {
   id: campaignDefinitionId('the-forgotten-age'),
-  scenarios: [theUntamedWilds.id],
+  scenarios: [theUntamedWilds.id, theDoomOfEztli.id],
   chaosBag: theUntamedWilds.chaosBag,
   interludes: [FORGOTTEN_AGE_PROLOGUE, RESTLESS_NIGHTS],
   log: {
@@ -79,6 +81,8 @@ export const theForgottenAge: CampaignDefinition = {
       story.ichtacaIsWary,
       story.alejandroFollowedIntoTheRuins,
       story.clearedAPathToTheRuins,
+      story.investigatorsRecoveredTheRelic,
+      story.alejandroRecoveredTheRelic,
     ],
     sheets: [{ kind: 'tally', record: story.yigsFury }],
     supplies: true,

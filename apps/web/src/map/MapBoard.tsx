@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TransformComponent, TransformWrapper, useControls } from 'react-zoom-pan-pinch';
 import {
@@ -71,6 +71,7 @@ export function MapBoard({
   pickable,
   onPickPlace,
   onOpenLocation,
+  follow,
 }: {
   board: BoardView;
   /**
@@ -88,6 +89,11 @@ export function MapBoard({
   onPickPlace?: (mapId: MapId, place: PlacePick) => void;
   /** Where a tap on a tile shows its location instead of its details dialog (the phone). */
   onOpenLocation?: (location: InstanceId) => void;
+  /**
+   * The investigator whose panel is in view (`InvestigatorBar.onFocus`): on a phone, the map
+   * brings their lane into view whenever this changes (`FollowLane`).
+   */
+  follow?: InvestigatorId | undefined;
 }) {
   const { t } = useTranslation();
   const idPrefix = useId();
@@ -105,6 +111,7 @@ export function MapBoard({
         pickable={pickable}
         onPickPlace={onPickPlace}
         onOpenLocation={onOpenLocation}
+        follow={follow}
       />
     );
 
@@ -155,6 +162,7 @@ export function MapBoard({
           pickable={pickable}
           onPickPlace={onPickPlace}
           onOpenLocation={onOpenLocation}
+          follow={follow}
         />
       </div>
     </>
@@ -217,6 +225,7 @@ function MapDrawing({
   pickable,
   onPickPlace,
   onOpenLocation,
+  follow,
 }: {
   map: MapView;
   board: BoardView;
@@ -224,12 +233,15 @@ function MapDrawing({
   pickable?: readonly InstanceId[] | undefined;
   onPickPlace?: ((mapId: MapId, place: PlacePick) => void) | undefined;
   onOpenLocation?: (location: InstanceId) => void;
+  follow?: InvestigatorId | undefined;
 }) {
   const { t } = useTranslation();
   const { actions, busy } = usePlay();
   const investigators = board.investigators;
   const captionId = useId();
   const arrowId = useId();
+  const lanePrefix = useId();
+  const laneId = (investigator: InvestigatorId) => `${lanePrefix}-${investigator}`;
   const svg = useRef<SVGSVGElement>(null);
   const phone = usePhone();
   const hasLanes = map.locations.some(({ inFrontOf }) => inFrontOf !== undefined);
@@ -369,6 +381,7 @@ function MapDrawing({
         onTransform={measure}
       >
         <ZoomControls />
+        {phone && hasLanes && <FollowLane lane={follow && laneId(follow)} />}
         <TransformComponent>
           {/* One user unit is one CSS pixel at most, so a small map keeps its tiles card-sized. */}
           <svg
@@ -397,6 +410,7 @@ function MapDrawing({
                   ? [
                       <MapLane
                         key={lane.investigator}
+                        id={laneId(lane.investigator)}
                         lane={lane}
                         owner={owner}
                         blockedFor={blockedFor(lane) ? mover : undefined}
@@ -570,6 +584,25 @@ function pawnCentre(
 ): Point | undefined {
   return places.find(({ piece }) => 'investigator' in piece && piece.investigator === investigator)
     ?.centre;
+}
+
+/**
+ * Brings the lane of `investigator` into view (MC8.21c), zoomed to fit, whenever the players swipe
+ * to another investigator's panel or the turn passes to them, so the locations in front of the
+ * investigator shown below the map are on screen with their sheet. The first investigator shown
+ * leaves the map fitted whole, as it starts, and an investigator without a lane moves nothing.
+ * `lane` is the element id of the lane's group (`MapLane.id`), which the library looks up.
+ */
+function FollowLane({ lane }: { lane: string | undefined }) {
+  const { zoomToElement } = useControls();
+  const followed = useRef(lane);
+  useEffect(() => {
+    const before = followed.current;
+    followed.current = lane;
+    // The bar reports its first investigator only after the map's first render.
+    if (lane && before && lane !== before) void zoomToElement(lane);
+  }, [lane, zoomToElement]);
+  return null;
 }
 
 /**
