@@ -3,11 +3,12 @@ import { conditionHolds, countOnTable } from '../abilities';
 import { cardStats, type EngineContext } from '../cards';
 import type { InvestigatorCode, ResolutionId } from '../ids';
 import type { ChaosBagChange, ChaosToken, GameState, Investigator } from '../state';
-import { victoryPoints } from '../victory';
+import { vengeancePoints, victoryPoints } from '../victory';
 import type { CampaignCommand } from './campaign_commands';
 import {
   changeTrauma,
   findCurrentScenarioId,
+  countRecord,
   findInvestigator,
   suppliesOf,
   findTraumaFate,
@@ -21,6 +22,7 @@ import {
   type CampaignStep,
   type ProposedChange,
   type StepReader,
+  type LeftCondition,
   type StepTarget,
 } from './campaign_step';
 import { CampaignCommandRejected } from './campaign_rejection';
@@ -263,19 +265,30 @@ export function gameOutcome(game: GameState): ScenarioOutcome {
 /** The ended `game` as resolution steps read it; conditions outside any timing window. */
 function gameReader(ctx: EngineContext, game: GameState): StepReader<'game'> {
   return {
-    holds: (condition) => conditionHolds(ctx, game, condition, undefined),
+    holds: (condition) =>
+      condition.kind === 'left'
+        ? leftAs(game, condition)
+        : conditionHolds(ctx, game, condition, undefined),
     targets: (to) => targetInvestigators(game, to).map((investigator) => investigator.code),
     tableXp: (step) =>
       (step.victoryDisplay ? victoryPoints(ctx, game) : 0) +
       (step.perCardIn === undefined ? 0 : countOnTable(ctx, game, step.perCardIn)),
     cardName: (code) => cardStats(ctx.cards, code).name,
     teamSize: () => game.investigators.length,
+    vengeance: () => vengeancePoints(ctx, game),
+    storyCount: (key) => countRecord(game.campaign?.story[key]),
     // The game's copy of the log, which the players' records during the game have changed.
     carried: (code, supply) => {
       const member = game.campaign && findInvestigator(game.campaign, code);
       return member ? suppliesOf(member, supply) : 0;
     },
   };
+}
+
+/** Whether one, or with `each` every one, of the game's investigators left as `condition` says. */
+function leftAs(game: GameState, condition: LeftCondition): boolean {
+  const left = (investigator: Investigator) => investigator.status === condition.status;
+  return condition.each ? game.investigators.every(left) : game.investigators.some(left);
 }
 
 function targetInvestigators(game: GameState, target: StepTarget): Investigator[] {
@@ -288,6 +301,8 @@ function targetInvestigators(game: GameState, target: StepTarget): Investigator[
       return game.investigators.filter((inv) => inv.status !== 'resigned');
     case 'resigned':
       return game.investigators.filter((inv) => inv.status === 'resigned');
+    case 'defeated':
+      return game.investigators.filter((inv) => inv.status === 'defeated');
     default:
       return assertNever(target);
   }

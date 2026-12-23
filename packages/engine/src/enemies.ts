@@ -1,4 +1,10 @@
-import { cardStats, type CardStats, type EngineContext, type Trait } from './cards';
+import {
+  cardStats,
+  goesToVictoryDisplay,
+  type CardStats,
+  type EngineContext,
+  type Trait,
+} from './cards';
 import { woundEvents } from './elimination';
 import { effectiveValue } from './modifiers';
 import type { EnemyAttacked, EnemyDefeated, Event } from './events';
@@ -277,9 +283,8 @@ export function enemyDefeatedEvent(
   enemy: CardInstance,
   stats: CardStats,
 ): EnemyDefeated {
-  const hasVictory = (stats.victory ?? 0) > 0;
   const discard = enemy.owner !== undefined ? outOfGame : encounterDiscard;
-  const to = hasVictory ? victoryDisplay : discard;
+  const to = goesToVictoryDisplay(stats) ? victoryDisplay : discard;
   return {
     type: 'EnemyDefeated',
     enemyId: enemy.id,

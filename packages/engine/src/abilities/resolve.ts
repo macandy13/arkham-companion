@@ -1,6 +1,7 @@
 // handle.ts imports this module too; the cycle is safe because `stepsChangeState` is only called
 // while a command resolves, long after both modules have loaded.
 import { stepsChangeState } from '../handle';
+import { vengeanceInDisplay } from '../victory';
 import { assertNever, range, shallowEqual, sum, withoutKey } from '@arkham/util';
 import { cardStats, comparableName, resolveAmount, type EngineContext } from '../cards';
 import type { Command, ResolveEffect, TestSkill } from '../commands';
@@ -394,7 +395,9 @@ export function countedTokenValue(
         ? counted.then
         : counted.otherwise;
     case 'minusX': {
-      const x = tokenX(ctx, state, counted.x, opened) * (counted.times ?? 1) + (counted.plus ?? 0);
+      const unbounded =
+        tokenX(ctx, state, counted.x, opened) * (counted.times ?? 1) + (counted.plus ?? 0);
+      const x = Math.min(Math.max(unbounded, counted.min ?? 0), counted.max ?? Infinity);
       // Subtracting from 0 rather than negating keeps "none" a plain 0, not -0, in the trace.
       return 0 - x;
     }
@@ -426,6 +429,8 @@ function tokenX(ctx: EngineContext, state: GameState, x: TokenX, opened: WindowV
         (sealed) => sealed.token === x.token && sameSealHolder(sealed, { investigatorId: you }),
       ).length;
     }
+    case 'vengeance':
+      return vengeanceInDisplay(ctx, state);
     default:
       return assertNever(x);
   }
@@ -1038,7 +1043,9 @@ function eachId(
             (connecting === undefined ||
               (location !== undefined && connecting.includes(location))) &&
             (each.empty === undefined ||
-              (location !== undefined && isEmptyLocation(ctx, state, location)))
+              (location !== undefined && isEmptyLocation(ctx, state, location))) &&
+            (each.holding === undefined ||
+              inRange(heldTokens(card, each.holding.token), each.holding, state.meta.playerCount))
           );
         })
         .map((card) => card.id);

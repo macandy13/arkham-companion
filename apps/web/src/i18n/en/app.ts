@@ -363,6 +363,7 @@ export const appTexts = {
   },
   encounter: {
     drawFor: 'Draw for {{name}}',
+    exploreFor: 'Explore for {{name}}',
     drawnFor: 'Drawn for {{name}}',
     keywords: 'Keywords',
     drawnLabel: 'Encounter cards drawn',
@@ -373,6 +374,7 @@ export const appTexts = {
     },
     went: '{{card}}: {{place}}',
     wentFor: '{{card}} for {{name}}: {{place}}',
+    explored: '{{name}} found {{card}}, to put into play',
     place: {
       encounterDeck: 'back in the encounter deck',
       encounterDiscard: 'discard pile',
@@ -962,6 +964,8 @@ export const appTexts = {
   attached: {
     title: 'Attached',
     attach: 'Attach a card',
+    more_one: '{{count}} more attached card',
+    more_other: '{{count}} more attached cards',
     attachTo: 'Attach a card to {{host}}',
     changes: {
       value: '{{value}} {{by}}',
@@ -1392,6 +1396,10 @@ export const appTexts = {
     atLeastNames: {
       yes: 'At least {{count}} names under “{{heading}}”.',
       no: 'Fewer than {{count}} names under “{{heading}}”.',
+    },
+    atLeastCount: {
+      yes: '{{count}} or more marks under “{{heading}}”.',
+      no: 'Fewer than {{count}} marks under “{{heading}}”.',
     },
     listsName: {
       yes: '{{name}} is under “{{heading}}”.',

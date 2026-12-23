@@ -365,6 +365,7 @@ export {
   withAdvance,
   parleyAction,
   resignAction,
+  exploreAction,
   type ActionCost,
   type GroupClueCost,
   type CardAction,
@@ -409,11 +410,13 @@ export type { InterludeDefinition, InterludeStep } from './campaign/interlude';
 export type { SupplyOffer, SupplyPicks, SupplyShop } from './campaign/supply_shop';
 export type {
   CampaignStep,
+  LeftCondition,
   ProposedChange,
   StepProposal,
   StepQuestion,
   StepSource,
   StepTarget,
+  SupplyTarget,
 } from './campaign/campaign_step';
 export type { CampaignContext, CampaignExecuteResult } from './campaign/handle_campaign';
 export type {

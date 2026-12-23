@@ -1,7 +1,14 @@
 import type { InterludeId, ScenarioId } from '../ids';
 import type { CampaignCommand } from './campaign_commands';
 import type { CampaignDefinition } from './campaign_definition';
-import { findInvestigator, logConditionHolds, suppliesOf, type CampaignLog } from './campaign_log';
+import {
+  countRecord,
+  findInvestigator,
+  logConditionHolds,
+  suppliesOf,
+  type CampaignInvestigator,
+  type CampaignLog,
+} from './campaign_log';
 import { CampaignCommandRejected } from './campaign_rejection';
 import {
   executeCommands,
@@ -13,6 +20,7 @@ import {
   type CampaignStep,
   type StepProposal,
   type StepReader,
+  type SupplyTarget,
 } from './campaign_step';
 import { withoutChangesForEliminated } from './resolution';
 
@@ -35,7 +43,7 @@ export interface InterludeDefinition {
 
 /**
  * One step of an interlude: a `CampaignStep` read from the campaign log alone, so it names only
- * the living team (`each`, or one of them with `choose`), asks the log and the team's size
+ * the living team (`each`, those who carry a supply or carry none, or one of them with `choose`), asks the log and the team's size
  * (`LogCondition`) and may ask the players to decide.
  */
 export type InterludeStep = CampaignStep<'log'>;
@@ -97,6 +105,13 @@ export function applyInterlude(
   return executeCommands(ctx, log, [...confirmed, complete], cause);
 }
 
+/** Whether `investigator` is one `target` names: they carry the supply, or carry none of it. */
+function carriesAsTargeted(investigator: CampaignInvestigator, target: SupplyTarget): boolean {
+  return 'carrying' in target
+    ? suppliesOf(investigator, target.carrying) > 0
+    : suppliesOf(investigator, target.lacking) === 0;
+}
+
 /**
  * The campaign `log` as interlude steps read it. A story condition on a record of another kind
  * than the log holds is a mistake in the campaign's data (`storyConditionMismatch`).
@@ -125,14 +140,18 @@ function logReader(log: CampaignLog): StepReader<'log'> {
         });
       return holds === true;
     },
-    targets: () =>
+    targets: (to) =>
       log.investigators
         .filter((investigator) => investigator.fate === 'alive')
+        .filter((investigator) => to === 'each' || carriesAsTargeted(investigator, to))
         .map((investigator) => investigator.code),
     tableXp: () => 0,
     // An interlude has no `recordNames` step, so it never names a card.
     cardName: (code) => code,
     teamSize: () => log.investigators.length,
+    // An interlude has no `addVengeance` step, as it has no victory display.
+    vengeance: () => 0,
+    storyCount: (key) => countRecord(log.story[key]),
     carried: (code, supply) => {
       const member = findInvestigator(log, code);
       return member ? suppliesOf(member, supply) : 0;

@@ -39,22 +39,25 @@ A scenario's resolutions are data on `ScenarioDefinition.resolutions` ([`resolut
 - record,
 - chaos tokens,
 - XP: an `amount`, the [victory points](../../packages/engine/src/victory.ts), plus 1 per card the `perCardIn` reference names (`eachInZone(beneath(onlyCopy(act)))` for "1 bonus experience for each enemy beneath the act", counted by `countOnTable`),
-- trauma,
+- trauma, of one kind or `physicalOrMental`, a `choice` of the two for each investigator ("suffers 1 physical or 1 mental trauma"),
 - killed/insane/devoured,
 - a story card earned (`earnCard`),
 - the end of the campaign,
 - a record the players pick among `values` (`recordChoice`, a `choice`, when a draw at the table decides),
+- vengeance (`addVengeance`, The Forgotten Age): a count record (Yig's Fury) raised by the vengeance points of the victory display as the scenario ends (`vengeancePoints`, the same cards `victoryPoints` counts, `CardStats.vengeance`),
+- a count record raised by a printed amount (`addToCount`, "record three tally marks under Yig's Fury"); raises of one record add up within a proposal, each writing the total so far,
 - supplies crossed off (`useSupplies`, read from the log a resolution's game copied, `StepReader.carried`): one each or with `choose` by one the players pick ("any one investigator must cross off one gasoline"), all of it, or `perInvestigator` one per investigator from the group's pool, offered as a `choice` of `UseGroupSupplies` splits (the most even first) when more than one is possible and proposed directly when the split is forced, its `short` steps following once for each one missing ("choose an investigator to read Low on Rations"); whoever carries none is passed over,
+- one investigator the lead investigator picks, changed one way if they carry a supply and another if not (`pickBySupply`, an interlude's; Restless Nights' lookout earns 2 experience with binoculars, 1 mental trauma without),
 - or a step the players do by hand.
 
-An investigator step changes each investigator its target names or, with `choose`, offers a `choice` of one of them.
+An investigator step changes each investigator its target names or, with `choose`, offers a `choice` of one of them. An interlude's target is the living team (`each`) or those of them who carry a supply or carry none (`{ carrying }`, `{ lacking }`: "each investigator without a blanket").
 
 Steps that read the ended game:
 
-- `when` picks its steps by an [`AbilityCondition`](triggers-and-card-effects.md), the conditions abilities use, read on the ended game's table outside any timing window (`conditionHolds` without a window): `thereAre(eachInZone(victoryDisplay, { code }), { min: 1 })` for a card in the victory display, `eachInPlay` for one in play, `eachInZone` over `setAside`, `scenarioDeck(deck)`, `outOfGame` (an agenda or act that advanced) or `beneath(onlyCopy(act))` (beneath an act that left the game), `{ min: 6 }` with a trait for "6 Elite enemies", `currentCard` for the current agenda, `story` (the `LogCondition` setup and interludes ask) for the game's copy of the log, `difficulty` for the game's difficulty, and `anyOf` and the rest to combine them. A reference to the window's card or investigator names nothing there, and a picked reference has no candidates
+- `when` picks its steps by an [`AbilityCondition`](triggers-and-card-effects.md), the conditions abilities use, read on the ended game's table outside any timing window (`conditionHolds` without a window): `thereAre(eachInZone(victoryDisplay, { code }), { min: 1 })` for a card in the victory display, `eachInPlay` for one in play, `eachInZone` over `setAside`, `scenarioDeck(deck)`, `outOfGame` (an agenda or act that advanced) or `beneath(onlyCopy(act))` (beneath an act that left the game), `{ min: 6 }` with a trait for "6 Elite enemies", `currentCard` for the current agenda, `story` (the `LogCondition` setup and interludes ask) for the game's copy of the log (`atLeastCount` for "four or more tally marks under Yig's Fury"), `difficulty` for the game's difficulty, and `anyOf` and the rest to combine them. Besides those, a `LeftCondition` asks how the investigators left the game: anyone, or with `each` everyone, `resigned` or `defeated` (The Doom of Eztli's Investigator Defeat section). A reference to the window's card or investigator names nothing there, and a picked reference has no candidates
 - and `recordNames` writes the names of the cards whose condition holds as a list record.
 
-Steps name their target (`each`, `lead`, `notResigned`, `resigned`) instead of investigators, so `campaign.proposeResolution` reads the ended game and turns them into campaign commands. In a campaign game they come after an `AddChaosToken` or `RemoveChaosToken` for each chaos bag change a card made "permanently" during the scenario (the game's `ChangeChaosBag` with `lasts: 'campaign'`, kept in `GameState.chaosBagChanges`; a change for the scenario only stays out of the log, and so does every bless and curse change, which `ChangeChaosBag` keeps for the scenario since those tokens never carry over). Those changes happened first, so a step can take out a token the game put in; any removal of a token the bag won't hold by then is dropped, as it takes nothing and the campaign would reject it. The steps are followed by the trauma of each defeat:
+Steps name their target (`each`, `lead`, `notResigned`, `resigned`, `defeated` for an "Investigator Defeat" section) instead of investigators, so `campaign.proposeResolution` reads the ended game and turns them into campaign commands. In a campaign game they come after an `AddChaosToken` or `RemoveChaosToken` for each chaos bag change a card made "permanently" during the scenario (the game's `ChangeChaosBag` with `lasts: 'campaign'`, kept in `GameState.chaosBagChanges`; a change for the scenario only stays out of the log, and so does every bless and curse change, which `ChangeChaosBag` keeps for the scenario since those tokens never carry over). Those changes happened first, so a step can take out a token the game put in; any removal of a token the bag won't hold by then is dropped, as it takes nothing and the campaign would reject it. The steps are followed by the trauma of each defeat:
 
 - 1 physical for damage,
 - 1 mental for horror,
@@ -92,7 +95,7 @@ Its `InterludeStep`s are a resolution's steps that need no ended game (record, a
 
 Story keys of a campaign live next to its definition ([`story.ts`](../../packages/scenarios/src/night_of_the_zealot/story.ts)), so the scenario that writes a record and the one that reads it share the key.
 
-`CampaignDefinition.log` (`CampaignLogLayout`) says how the log page shows those records: which flags are campaign notes, in the guide's order, the campaign's own sheets (`LogSheet`, only `nameList` so far), and with `supplies` a Supplies field in each investigator's column. Every campaign's log is the same five shared sheets plus sheets of a few kinds, so a campaign adds data, not a page; a record that no note or sheet names stays hidden.
+`CampaignDefinition.log` (`CampaignLogLayout`) says how the log page shows those records: which flags are campaign notes, in the guide's order, the campaign's own sheets (`LogSheet`: `nameList`, and `tally` for a count drawn as tally marks such as Yig's Fury), and with `supplies` a Supplies field in each investigator's column. Every campaign's log is the same five shared sheets plus sheets of a few kinds, so a campaign adds data, not a page; a record that no note or sheet names stays hidden.
 
 ## Extension points
 

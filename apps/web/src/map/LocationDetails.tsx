@@ -28,7 +28,7 @@ import { useDismiss } from '../screens/useDismiss';
 import type { ClueSpend, GameActions } from '../state/gameActions';
 import { CardPatterns } from './CardPatterns';
 import { LocationBubble } from './LocationBubble';
-import { LocationTile, type SlipActions } from './LocationTile';
+import { attachedStripCount, LocationTile, type StripActions } from './LocationTile';
 import { drawingBox, viewBoxOf } from './mapLayout';
 import { usePlay } from '../screens/PlayContext';
 import { CardStats } from '../screens/CardStats';
@@ -524,9 +524,9 @@ function useTokenBubble(board: BoardView, location: LocationView) {
 }
 
 /**
- * The location's card in the phone's location mode, where the page has little room: its slips
- * name the attached cards and open them, and a + after the last attaches one (`SlipActions`), in
- * place of the fan the details dialog shows, so the card keeps the room. A group, since its slips
+ * The location's card in the phone's location mode, where the page has little room: its strips
+ * name the attached cards and open them, and a + after the last attaches one (`StripActions`), in
+ * place of the fan the details dialog shows, so the card keeps the room. A group, since its strips
  * are buttons.
  */
 function InteractiveLocationCard({
@@ -541,23 +541,27 @@ function InteractiveLocationCard({
   const [zoomed, setZoomed] = useState<CardFaceView>();
   const attach = useAttachCard(board, location.id);
   const bubble = useTokenBubble(board, location);
-  const slipActions: SlipActions = {
+  const stripActions: StripActions = {
     onOpen: setZoomed,
     ...(attach.open ? { onAttach: attach.open } : {}),
     disabled: busy,
   };
+  const strips = attachedStripCount(
+    board.cardsIn({ kind: 'attachedTo', hostId: location.id }).length,
+    stripActions,
+  );
   // The dialogs follow the drawing: HTML inside an SVG needs a foreignObject.
   return (
     <>
       <svg
         role="group"
         aria-label={t('location.card', { name: location.name })}
-        viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }]))}
+        viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }], strips))}
       >
         <LocationDrawing
           board={board}
           location={location}
-          slipActions={slipActions}
+          stripActions={stripActions}
           onDoubleTap={bubble.onDoubleTap}
         />
       </svg>
@@ -574,12 +578,12 @@ function InteractiveLocationCard({
 function LocationDrawing({
   board,
   location,
-  slipActions,
+  stripActions,
   onDoubleTap,
 }: {
   board: BoardView;
   location: LocationView;
-  slipActions?: SlipActions;
+  stripActions?: StripActions;
   onDoubleTap: ((tile: Element) => void) | undefined;
 }) {
   return (
@@ -591,7 +595,7 @@ function LocationDrawing({
         location={location}
         attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
         remindersOn={(holder) => board.remindersOn(holder)}
-        {...(slipActions ? { slipActions } : {})}
+        {...(stripActions ? { stripActions } : {})}
         enemies={board.enemiesAt(location.id)}
         investigators={board.investigatorsAt(location.id)}
         turnOrder={board}
