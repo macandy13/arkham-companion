@@ -15,6 +15,7 @@ import {
   type GameState,
   type ScenarioContext,
   type CampaignLog,
+  type ChaosToken,
   type Zone,
 } from '@arkham/engine';
 import {
@@ -52,22 +53,37 @@ const yes = { kind: 'flag', value: true } as const;
 /** The players' answers to the setup's question about Alejandro. */
 type AlejandroChoice =
   'scenario.threadsOfFate.setup.goToThePolice' | 'scenario.threadsOfFate.setup.searchAlone';
+/** The players' answers to the setup's question to Ichtaca. */
+type IchtacaChoice =
+  'scenario.threadsOfFate.setup.stopHer' | 'scenario.threadsOfFate.setup.letHerGo';
+/** The players' answers to whether they forge their own path. */
+type OwnPathChoice =
+  'scenario.threadsOfFate.setup.beWary' | 'scenario.threadsOfFate.setup.listenAfterAll';
 /** The log's story records a test starts from. */
 type StoryRecords = CampaignLog['story'];
+/** A log where the investigators gave the relic to Alejandro at Expedition's End. */
+const relicWithAlejandro: StoryRecords = { [story.gaveRelicToAlejandro]: yes };
 
 /**
  * Roland's and Daisy's game of Threads of Fate, Roland leading, in a campaign whose log holds
- * `records`, Roland having earned `earnedCards`, the players answering the setup's question with `alejandro`, the setup's by-hand
- * step done.
+ * `records` (by default the relic given to Alejandro), Roland having earned `earnedCards`, the
+ * players answering the setup's questions with `ichtaca`, `alejandro` and, when asked, `ownPath`,
+ * the setup's by-hand step done.
  */
 function started({
-  records = {},
+  records = relicWithAlejandro,
   earnedCards = [],
+  ichtaca = 'scenario.threadsOfFate.setup.stopHer',
+  ownPath,
   alejandro = 'scenario.threadsOfFate.setup.searchAlone',
+  chaosBag,
   seed = 1,
 }: {
   records?: StoryRecords;
+  chaosBag?: readonly ChaosToken[];
   earnedCards?: readonly CardCode[];
+  ichtaca?: IchtacaChoice;
+  ownPath?: OwnPathChoice;
   alejandro?: AlejandroChoice;
   seed?: number;
 } = {}): GameState {
@@ -81,9 +97,14 @@ function started({
     campaign: makeCampaignLog({
       investigators: [member, daisyMember],
       story: records,
+      ...(chaosBag && { chaosBag }),
       scenarioIds: [threadsOfFate.id],
     }),
-    choices: { 'scenario.threadsOfFate.setup.alejandro': alejandro },
+    choices: {
+      'scenario.threadsOfFate.setup.ichtaca': ichtaca,
+      'scenario.threadsOfFate.setup.alejandro': alejandro,
+      ...(ownPath && { 'scenario.threadsOfFate.setup.ownPath': ownPath }),
+    },
   });
   return stateAfter(
     ctx,
@@ -147,6 +168,143 @@ describe('Threads of Fate setup', () => {
     expect(deck).toContain('Brotherhood Cultist');
     expect(deck).not.toContain('The Masked Hunter');
     expect(deck).not.toContain('Harlan Earnstone');
+  });
+});
+
+describe('Threads of Fate introduction', () => {
+  const key = (name: string) => `scenario.threadsOfFate.setup.${name}`;
+  /** The questions the setup asks Roland and Daisy given `campaign` (none: standalone) and `choices`. */
+  function asked(campaign: CampaignLog | undefined, choices: Record<string, string>): string[] {
+    const facts = scenario.setupFacts(threadsOfFate, {
+      ...(campaign && { campaign }),
+      difficulty: 'standard',
+      playerCount: 2,
+    });
+    return scenario
+      .setupChoicesOf(threadsOfFate.setup, { facts, choices })
+      .map((question) => question.key);
+  }
+  const logWith = (records: StoryRecords) =>
+    makeCampaignLog({ investigators: [rolandMember, daisyMember], story: records });
+
+  it.each<{
+    game: string;
+    campaign: CampaignLog | undefined;
+    choices: Record<string, string>;
+    questions: string[];
+  }>([
+    {
+      game: 'a standalone game, before any answer',
+      campaign: undefined,
+      choices: {},
+      questions: [key('relic'), key('ichtaca'), key('alejandro')],
+    },
+    {
+      game: 'a standalone game with the relic hidden with Harlan and Ichtaca let go',
+      campaign: undefined,
+      choices: { [key('relic')]: key('relicWithHarlan'), [key('ichtaca')]: key('letHerGo') },
+      questions: [key('relic'), key('ichtaca'), key('ownPath'), key('alejandro')],
+    },
+    {
+      game: 'a campaign whose log gave the relic to Alejandro, Ichtaca let go',
+      campaign: logWith({ [story.gaveRelicToAlejandro]: yes }),
+      choices: { [key('ichtaca')]: key('letHerGo') },
+      questions: [key('ichtaca'), key('alejandro')],
+    },
+    {
+      game: 'a campaign whose log says Alejandro recovered the relic',
+      campaign: logWith({ [story.alejandroRecoveredTheRelic]: yes }),
+      choices: {},
+      questions: [key('ichtaca'), key('alejandro')],
+    },
+    {
+      game: 'a campaign whose log gave the relic to Harlan, Ichtaca stopped',
+      campaign: logWith({ [story.gaveRelicToHarlan]: yes }),
+      choices: { [key('ichtaca')]: key('stopHer') },
+      questions: [key('ichtaca'), key('alejandro')],
+    },
+    {
+      game: 'a campaign whose log gave the relic to Harlan, Ichtaca let go',
+      campaign: logWith({ [story.gaveRelicToHarlan]: yes }),
+      choices: { [key('ichtaca')]: key('letHerGo') },
+      questions: [key('ichtaca'), key('ownPath'), key('alejandro')],
+    },
+  ])('asks $questions in $game', ({ campaign, choices, questions }) => {
+    expect(asked(campaign, choices)).toEqual(questions);
+  });
+
+  it.each<{
+    answers: string;
+    records: StoryRecords;
+    ichtaca: IchtacaChoice;
+    ownPath?: OwnPathChoice;
+    bag: ChaosToken[];
+    logged: StoryRecords;
+  }>([
+    {
+      answers: 'stop Ichtaca',
+      records: relicWithAlejandro,
+      ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+      bag: ['0', 'cultist', 'tablet', 'tablet', 'cultist'],
+      logged: {},
+    },
+    {
+      answers: 'let her go with the relic at the museum',
+      records: relicWithAlejandro,
+      ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
+      bag: ['0', 'cultist', 'tablet', 'tablet'],
+      logged: {},
+    },
+    {
+      answers: 'let her go with the relic hidden with Harlan and are wary',
+      records: { [story.gaveRelicToHarlan]: yes },
+      ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
+      ownPath: 'scenario.threadsOfFate.setup.beWary',
+      bag: ['0', 'elderThing'],
+      logged: { [story.forgingOwnPath]: yes },
+    },
+    {
+      answers: 'let her go with the relic hidden with Harlan and listen after all',
+      records: { [story.gaveRelicToHarlan]: yes },
+      ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
+      ownPath: 'scenario.threadsOfFate.setup.listenAfterAll',
+      bag: ['0', 'cultist', 'tablet', 'tablet'],
+      logged: {},
+    },
+  ])(
+    'leaves the bag of 0, cultist and 2 tablets as $bag for the campaign, logging $logged, when the players $answers',
+    ({ records, ichtaca, ownPath, bag, logged }) => {
+      const state = started({
+        records,
+        ichtaca,
+        ...(ownPath && { ownPath }),
+        chaosBag: ['0', 'cultist', 'tablet', 'tablet'],
+      });
+
+      expect(state.chaosBag).toEqual(bag);
+      expect(state.storyRecordedInGame ?? []).toEqual(Object.keys(logged));
+      expect(state.campaign?.story[story.listenedToIchtaca]).toBeUndefined();
+      expect(state.campaign?.story[story.ichtacaLeftWithoutYou]).toBeUndefined();
+    },
+  );
+
+  it('builds the "a/b" deck of the relic hidden with Harlan in a standalone game that says so, the bag left as it is', () => {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators: [{ id: roland, code: rolandBanks.code }],
+      choices: {
+        [key('relic')]: key('relicWithHarlan'),
+        [key('ichtaca')]: key('letHerGo'),
+        [key('ownPath')]: key('beWary'),
+        [key('alejandro')]: key('searchAlone'),
+      },
+    });
+    const state = execute(ctx, emptyState(), setup).state;
+
+    expect(codesIn(state, { kind: 'actDeck' })[0]).toBe(codes.harlanIsInDanger);
+    expect(state.chaosBag).toEqual(threadsOfFate.chaosBag.standard);
+    expect(state.campaign).toBeUndefined();
   });
 });
 
@@ -216,36 +374,53 @@ describe('Threads of Fate act decks', () => {
     },
   );
 
-  it.each<{ ichtaca: string; records: StoryRecords; versions: CardCode[][] }>([
+  it.each<{ ichtaca: IchtacaChoice; versions: CardCode[][] }>([
     {
-      ichtaca: 'they listened to her tale',
-      records: { [story.listenedToIchtaca]: yes },
+      ichtaca: 'scenario.threadsOfFate.setup.stopHer',
       versions: [
         [codes.theGuardiansInquiry, codes.strangeRelicsConspirator, codes.theBrotherhoodIsRevealed],
         [codes.theGuardiansInquiry, codes.strangeRelicsDestinations, codes.strangeOccurrences],
       ],
     },
     {
-      ichtaca: 'she left without them',
-      records: { [story.ichtacaLeftWithoutYou]: yes },
+      ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
       versions: [
         [codes.trialOfTheHuntress, codes.theCaveOfDarknessPrey, codes.theBrotherhoodIsRevealed],
         [codes.trialOfTheHuntress, codes.theCaveOfDarknessTunnels, codes.strangeOccurrences],
       ],
     },
-  ])('builds the "e/f" deck of either of two versions when $ichtaca', ({ records, versions }) => {
-    expect(versionsBuilt((seed) => actDecks(started({ records, seed }))[2]!)).toEqual(
-      [...versions].sort(),
-    );
-  });
+  ])(
+    'builds the "e/f" deck of either of two versions when the players $ichtaca',
+    ({ ichtaca, versions }) => {
+      expect(versionsBuilt((seed) => actDecks(started({ ichtaca, seed }))[2]!)).toEqual(
+        [...versions].sort(),
+      );
+    },
+  );
 
-  it.each<{ records: StoryRecords; reverseSide: string }>([
-    { records: { [story.gaveRelicToHarlan]: yes }, reverseSide: 'Harlan Earnstone' },
-    { records: {}, reverseSide: 'Eztli Exhibit' },
-    { records: { [story.listenedToIchtaca]: yes }, reverseSide: 'Maria DeSilva' },
-    { records: {}, reverseSide: 'Black Cave' },
-  ])('sets aside the $reverseSide an act 1 turns into', ({ records, reverseSide }) => {
-    expect(namesIn(started({ records }), { kind: 'setAside' })).toContain(reverseSide);
+  it.each<{ records: StoryRecords; ichtaca: IchtacaChoice; reverseSide: string }>([
+    {
+      records: { [story.gaveRelicToHarlan]: yes },
+      ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+      reverseSide: 'Harlan Earnstone',
+    },
+    {
+      records: relicWithAlejandro,
+      ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+      reverseSide: 'Eztli Exhibit',
+    },
+    {
+      records: relicWithAlejandro,
+      ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+      reverseSide: 'Maria DeSilva',
+    },
+    {
+      records: relicWithAlejandro,
+      ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
+      reverseSide: 'Black Cave',
+    },
+  ])('sets aside the $reverseSide an act 1 turns into', ({ records, ichtaca, reverseSide }) => {
+    expect(namesIn(started({ records, ichtaca }), { kind: 'setAside' })).toContain(reverseSide);
   });
 });
 
@@ -268,15 +443,17 @@ describe('Threads of Fate resolution', () => {
   };
 
   /**
-   * The game ended with no resolution after the decks of `completed` threads were completed: their
-   * act 1 and act 3 left the game as they advanced (an act 1 earns a point of experience).
+   * The game, `started` with `options` (by default letting Ichtaca go, so the bag stays as it
+   * is), ended with no resolution after the decks of `completed`
+   * threads were completed: their act 1 and act 3 left the game as they advanced (an act 1 earns a
+   * point of experience).
    */
   function endedHaving(
     completed: readonly Thread[],
-    { records = {}, earnedCards = [] }: { records?: StoryRecords; earnedCards?: CardCode[] } = {},
+    options: Parameters<typeof started>[0] = {},
   ): GameState {
     const acts = completed.flatMap((thread) => [...actsOf[thread].first, ...actsOf[thread].last]);
-    const begun = started({ records, earnedCards });
+    const begun = started({ ichtaca: 'scenario.threadsOfFate.setup.letHerGo', ...options });
     const state = Object.values(begun.cards)
       .filter((card) => acts.includes(card.code))
       .reduce(
@@ -342,12 +519,16 @@ describe('Threads of Fate resolution', () => {
     ]);
   });
 
-  it('gives 2 experience instead of Alejandro and Ichtaca to investigators forging their own path', () => {
+  it('gives 2 experience instead of Alejandro and Ichtaca to investigators who hid the relic with Harlan, let Ichtaca go and forge their own path, writing that path and the elder thing into the log', () => {
     const game = endedHaving(['alejandro', 'ichtaca'], {
-      records: { [story.forgingOwnPath]: yes },
+      records: { [story.gaveRelicToHarlan]: yes },
+      ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
+      ownPath: 'scenario.threadsOfFate.setup.beWary',
     });
 
     expect(proposed(game)).toEqual([
+      `${story.forgingOwnPath}: true`,
+      'AddChaosToken',
       `${story.relicIsMissing}: true`,
       `${story.rescuedAlejandro}: true`,
       'AwardXp 2',

@@ -10,6 +10,7 @@ import {
   type ChaosToken,
   type CountedToken,
   type Difficulty,
+  type LogCondition,
   type ScenarioDefinition,
   type SetupStep,
 } from '@arkham/engine';
@@ -58,6 +59,115 @@ const arkham: AddMapStep = {
   connections: [
     { from: arkhamCodes.easttown, to: codes.velmasDiner },
     { from: arkhamCodes.northside, to: codes.curiositieShoppe },
+  ],
+};
+
+const yes = { kind: 'flag', value: true } as const;
+const setupKey = 'scenario.threadsOfFate.setup';
+
+/** Whether the log holds no record `key` yet. */
+function lacks(key: string): LogCondition {
+  return { kind: 'story', story: { kind: 'flag', key, value: false } };
+}
+
+/**
+ * Who has the relic, asked only when the log can't tell (a standalone game: "Either (choose one):
+ * The investigators gave custody of the relic to Alejandro / to Harlan Earnstone"). The answer is
+ * only for this setup's later steps, as a campaign's log already holds it.
+ */
+const relicCustody: SetupStep = {
+  kind: 'when',
+  condition: lacks(story.gaveRelicToHarlan),
+  then: [
+    {
+      kind: 'when',
+      condition: lacks(story.gaveRelicToAlejandro),
+      then: [
+        {
+          kind: 'when',
+          condition: lacks(story.alejandroRecoveredTheRelic),
+          then: [
+            {
+              kind: 'choose',
+              key: `${setupKey}.relic`,
+              options: [
+                {
+                  key: `${setupKey}.relicWithAlejandro`,
+                  steps: [
+                    {
+                      kind: 'record',
+                      key: story.gaveRelicToAlejandro,
+                      value: yes,
+                      lasts: 'scenario',
+                    },
+                  ],
+                },
+                {
+                  key: `${setupKey}.relicWithHarlan`,
+                  steps: [
+                    { kind: 'record', key: story.gaveRelicToHarlan, value: yes, lasts: 'scenario' },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+/**
+ * "We should be wary of them" (Intro 6, read when the relic is with Harlan and Ichtaca left):
+ * every cultist and tablet token leaves the bag for 1 elder thing, and the log records that the
+ * investigators forge their own path. Standalone, the bag stays as it is.
+ */
+const ownPath: SetupStep = {
+  kind: 'when',
+  condition: { kind: 'story', story: { kind: 'flag', key: story.gaveRelicToHarlan, value: true } },
+  then: [
+    {
+      kind: 'choose',
+      key: `${setupKey}.ownPath`,
+      options: [
+        {
+          key: `${setupKey}.beWary`,
+          steps: [
+            { kind: 'removeChaosTokens', tokens: ['cultist', 'tablet'], lasts: 'campaign' },
+            { kind: 'addChaosTokens', tokens: ['elderThing'], lasts: 'campaign' },
+            { kind: 'record', key: story.forgingOwnPath, value: yes },
+          ],
+        },
+        { key: `${setupKey}.listenAfterAll`, steps: [] },
+      ],
+    },
+  ],
+};
+
+/**
+ * The lead investigator's question to Ichtaca (Intro 1–3): stopping her, they listen to her tale
+ * and a cultist token joins the bag for the campaign (Intro 4); letting her go, she leaves
+ * without them (Intro 5), which may lead to forging their own path. Both are "remember that"
+ * records, read by this setup's "e/f" act deck alone.
+ */
+const ichtacaQuestion: SetupStep = {
+  kind: 'choose',
+  key: `${setupKey}.ichtaca`,
+  options: [
+    {
+      key: `${setupKey}.stopHer`,
+      steps: [
+        { kind: 'record', key: story.listenedToIchtaca, value: yes, lasts: 'scenario' },
+        { kind: 'addChaosTokens', tokens: ['cultist'], lasts: 'campaign' },
+      ],
+    },
+    {
+      key: `${setupKey}.letHerGo`,
+      steps: [
+        { kind: 'record', key: story.ichtacaLeftWithoutYou, value: yes, lasts: 'scenario' },
+        ownPath,
+      ],
+    },
   ],
 };
 
@@ -219,7 +329,8 @@ const standaloneBag: Record<Difficulty, readonly ChaosToken[]> = {
 
 /**
  * Threads of Fate, The Forgotten Age's third scenario, set up as the campaign guide describes:
- * Arkham's seven locations, everyone in Rivertown, three act decks played side by side ("Three
+ * its introduction's questions first (who has the relic when the log can't tell, Ichtaca, their
+ * own path), then Arkham's seven locations, everyone in Rivertown, three act decks played side by side ("Three
  * Acts, Three Threads"), each built from the log or the players' choice (`relicActDeck`,
  * `alejandroActDeck`, `ichtacaActDeck`), the Town Hall, Ichtaca, the Expedition Journal, Alejandro
  * Vela and the Relic of Ages set aside, and an encounter deck of the scenario's sets with The
@@ -247,6 +358,8 @@ export const threadsOfFate: ScenarioDefinition = {
     [codes.trialOfTheHuntress, codes.theCaveOfDarknessPrey, codes.theBrotherhoodIsRevealed],
   ],
   setup: [
+    relicCustody,
+    ichtacaQuestion,
     arkham,
     { kind: 'moveInvestigators', to: arkhamCodes.rivertown },
     relicActDeck,
