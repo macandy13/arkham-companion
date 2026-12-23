@@ -60,6 +60,9 @@ const setupKey = (name: string) => `scenario.theBoundaryBeyond.setup.${name}`;
 const zocalo = instanceId(`${codes.zocalo}#1`);
 const templeRuins = instanceId(`${codes.templeRuins}#1`);
 const coyoacan = instanceId(`${codes.coyoacan}#1`);
+const xochimilco = instanceId(`${codes.xochimilco}#1`);
+const chapultepecPark = instanceId(`${codes.chapultepecPark}#1`);
+const cathedral = instanceId(`${codes.metropolitanCathedral}#1`);
 
 /**
  * The setup of Roland's and Daisy's game, Roland leading: standalone on `difficulty` without
@@ -234,7 +237,7 @@ describe('The Boundary Beyond Explore actions', () => {
   it('places the diamond Canals of Tenochtitlán with 4 resources on the diamond Zócalo, which goes beneath', () => {
     const table = rolandsTurn(canals);
 
-    table.play({ type: 'UseCardAction', investigatorId: roland, cardId: zocalo, action: 0 });
+    table.useCardAction(roland, zocalo);
 
     expect(table.state.cards[zocalo]).toMatchObject({
       code: codes.canalsOfTenochtitlanResources,
@@ -247,15 +250,83 @@ describe('The Boundary Beyond Explore actions', () => {
   it('leaves the Zócalo in place when the explored star Sacred Woods doesn’t match its diamond', () => {
     const table = rolandsTurn(sacredWoods);
 
-    table.play({ type: 'UseCardAction', investigatorId: roland, cardId: zocalo, action: 0 });
+    table.useCardAction(roland, zocalo);
 
     expect(table.state.cards[zocalo]?.code).toBe(codes.zocalo);
   });
+  it('spends 2 of Roland’s actions on exploring from the Temple Ruins', () => {
+    const table = rolandsTurn(instanceId(`${codes.temploMayorSerpents}#1`));
+    table.play({ type: 'MoveInvestigator', investigatorId: roland, to: templeRuins });
+
+    table.useCardAction(roland, templeRuins);
+
+    expect(table.state.investigators[0]?.actionsRemaining).toBe(1);
+    expect(table.state.cards[templeRuins]?.code).toBe(codes.temploMayorSerpents);
+  });
+
+  it('spends 3 of Roland’s 5 resources on exploring from Xochimilco, Lake Xochimilco dealing him 1 direct horror', () => {
+    const table = rolandsTurn(instanceId(`${codes.lakeXochimilcoHorror}#1`));
+    table.play({ type: 'MoveInvestigator', investigatorId: roland, to: xochimilco });
+
+    table.useCardAction(roland, xochimilco);
+
+    expect(table.state.investigators[0]?.tokens).toMatchObject({ resource: 2, horror: 1 });
+    expect(table.state.cards[xochimilco]?.code).toBe(codes.lakeXochimilcoHorror);
+  });
+
+  it('lets Roland explore from Chapultepec Park once he passes a willpower test', () => {
+    const table = rolandsTurn(instanceId(`${codes.chapultepecHillDiscard}#1`));
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: chapultepecPark,
+      ignoreConnections: true,
+    });
+
+    table.useCardAction(roland, chapultepecPark);
+    table.resolveTest('pass');
+
+    expect(table.state.cards[chapultepecPark]?.code).toBe(codes.chapultepecHillDiscard);
+  });
+
+  it('leaves Chapultepec Park in place when Roland fails its willpower test', () => {
+    const table = rolandsTurn(instanceId(`${codes.chapultepecHillDiscard}#1`));
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: chapultepecPark,
+      ignoreConnections: true,
+    });
+
+    table.useCardAction(roland, chapultepecPark);
+    table.resolveTest('fail');
+
+    expect(table.state.cards[chapultepecPark]?.code).toBe(codes.chapultepecPark);
+  });
+
+  it('deals Roland 1 direct damage as Temples of Tenochtitlán covers the Cathedral he explored from', () => {
+    const table = rolandsTurn(instanceId(`${codes.templesOfTenochtitlanDamage}#1`));
+    table.play({ type: 'MoveInvestigator', investigatorId: roland, to: cathedral });
+
+    table.useCardAction(roland, cathedral, 1);
+
+    expect(table.state.investigators[0]?.tokens.damage).toBe(1);
+  });
+
+  it('takes Roland’s remaining actions as Lake Xochimilco covers Xochimilco', () => {
+    const table = rolandsTurn(instanceId(`${codes.lakeXochimilcoActions}#1`));
+    table.play({ type: 'MoveInvestigator', investigatorId: roland, to: xochimilco });
+
+    table.useCardAction(roland, xochimilco);
+
+    expect(table.state.investigators[0]?.actionsRemaining).toBe(0);
+  });
+
   it('lets Roland take 1 horror to explore from Coyoacán, the star Sacred Woods covering it', () => {
     const table = rolandsTurn(sacredWoods);
     table.play({ type: 'MoveInvestigator', investigatorId: roland, to: coyoacan });
 
-    table.play({ type: 'UseCardAction', investigatorId: roland, cardId: coyoacan, action: 0 });
+    table.useCardAction(roland, coyoacan);
     table.answerOnly('scenario.theBoundaryBeyond.coyoacan.horror');
     table.takeWounds(roland);
 
@@ -266,7 +337,6 @@ describe('The Boundary Beyond Explore actions', () => {
 
 describe('The Boundary Beyond agenda 2, The Barrier Is Thin', () => {
   const lakeXochimilco = instanceId(`${codes.lakeXochimilcoHorror}#1`);
-  const xochimilco = instanceId(`${codes.xochimilco}#1`);
 
   /**
    * The standalone game at agenda 2 with Lake Xochimilco (no clues left on it) on top of
@@ -456,6 +526,7 @@ describe('The Boundary Beyond resolutions', () => {
       ),
     ).toEqual([
       `${story.pathsKnown}: 3`,
+      // 1 experience for each of the three paths, for Roland and for Daisy.
       'AwardXp 3',
       'AwardXp 3',
       `${story.ichtacaHasConfidence}: true`,
@@ -476,6 +547,47 @@ describe('The Boundary Beyond resolutions', () => {
 
     expect(changes).toContain(`${story.pathsKnown}: 1`);
     expect(changes).not.toContain(`${story.ichtacaHasConfidence}: true`);
+  });
+
+  it('counts the clue-less Templo Mayor in play as a second path, with its experience, without a resolution at act 2', () => {
+    const covered = stateAfter(
+      ctx,
+      started(),
+      { type: 'Advance', deck: 'act' },
+      {
+        type: 'MoveCard',
+        cardId: instanceId(`${codes.sacredWoodsDeck}#1`),
+        to: { kind: 'victoryDisplay' },
+      },
+      {
+        type: 'CoverLocation',
+        locationId: templeRuins,
+        deck: explorationDeck,
+        topId: instanceId(`${codes.temploMayorSerpents}#1`),
+      },
+    );
+    const clueless: GameState = {
+      ...covered,
+      cards: { ...covered.cards, [templeRuins]: { ...covered.cards[templeRuins]!, tokens: {} } },
+      meta: { ...covered.meta, ended: true as const },
+    };
+
+    expect(
+      resolutionSummary(
+        campaign.proposeResolution(ctx, clueless, boundaryBeyondResolutions, {
+          kind: 'noResolution',
+        }),
+      ),
+    ).toEqual([
+      `${story.pathsKnown}: 2`,
+      // 1 experience each for Sacred Woods in the victory display, then for Templo Mayor in play.
+      'AwardXp 1',
+      'AwardXp 1',
+      'AwardXp 1',
+      'AwardXp 1',
+      'scenario.theBoundaryBeyond.resolution.harbinger',
+      'scenario.theBoundaryBeyond.resolution.poisoned',
+    ]);
   });
 });
 
@@ -527,5 +639,150 @@ describe('The Boundary Beyond Window to Another Time', () => {
     const table = rolandDrawsTheWindow(false);
 
     expect(table.board.agenda?.doom).toBe(1);
+  });
+});
+
+describe('The Boundary Beyond encounter cards and Ancient locations', () => {
+  const temploMayor = instanceId(`${codes.temploMayorWeakness}#1`);
+  const serpent = instanceId(`${codes.serpentOfTenochtitlan}#1`);
+  const hand = instanceId(`${codes.handOfTheBrotherhood}#1`);
+
+  /** Roland's turn in the standalone game on `difficulty`, Templo Mayor covering the Temple Ruins. */
+  function rolandsTurnWithTemploMayor(difficulty: Difficulty = 'standard'): PlayTable {
+    const table = PlayTable.setUp(ctx, {
+      seed: 1,
+      difficulty,
+      investigators: [
+        { id: roland, code: rolandBanks.code },
+        { id: daisy, code: daisyWalker.code },
+      ],
+    });
+    table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
+    table.play({
+      type: 'CoverLocation',
+      locationId: templeRuins,
+      deck: explorationDeck,
+      topId: temploMayor,
+    });
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+
+  it('tests Roland’s willpower against 2 for Timeline Destabilization with one Ancient location in play, and shuffles it into the exploration deck when he fails', () => {
+    const table = rolandsTurnWithTemploMayor();
+    const timeline = instanceId(
+      idsIn(table.state, { kind: 'encounterDeck' }).find((id) =>
+        id.startsWith(codes.timelineDestabilization),
+      )!,
+    );
+    table.play({ type: 'MoveCard', cardId: timeline, to: { kind: 'encounterDeck' }, index: 0 });
+    table.drawEncounterCard(roland);
+    table.resolveRevelation(timeline);
+
+    expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'willpower', difficulty: 2 });
+
+    table.resolveTest('fail');
+    table.takeWounds(roland);
+
+    expect(table.state.investigators[0]?.tokens).toMatchObject({ damage: 1, horror: 1 });
+    expect(idsIn(table.state, exploration)).toContain(timeline);
+  });
+
+  it.each<{ difficulty: Difficulty; outcome: 'pass' | 'fail'; clues: number }>([
+    { difficulty: 'standard', outcome: 'fail', clues: 1 },
+    { difficulty: 'standard', outcome: 'pass', clues: 0 },
+    { difficulty: 'hard', outcome: 'pass', clues: 1 },
+  ])(
+    'places $clues clue on Templo Mayor, the nearest Ancient location, for the elder thing on $difficulty when Roland answers $outcome',
+    ({ difficulty, outcome, clues }) => {
+      const table = rolandsTurnWithTemploMayor(difficulty);
+      const cluesBefore = table.state.cards[templeRuins]!.tokens.clue ?? 0;
+
+      table.investigate(roland, { result: 'open' });
+      table.resolveTest(outcome, { revealed: ['elderThing'] });
+
+      expect(table.state.cards[templeRuins]!.tokens.clue).toBe(cluesBefore + clues);
+    },
+  );
+
+  it('places the doom of Temples of Tenochtitlán, covering the Cathedral without an explorer, on the Serpent in the next-door Zócalo, not the Hand in Chapultepec Park', () => {
+    const state = stateAfter(
+      ctx,
+      started(),
+      { type: 'MoveCard', cardId: serpent, to: atLocation(zocalo) },
+      { type: 'MoveCard', cardId: hand, to: atLocation(chapultepecPark) },
+      {
+        type: 'CoverLocation',
+        locationId: cathedral,
+        deck: explorationDeck,
+        topId: instanceId(`${codes.templesOfTenochtitlanDoom}#1`),
+      },
+    );
+
+    expect(state.cards[serpent]?.tokens.doom).toBe(1);
+    expect(state.cards[hand]?.tokens.doom ?? 0).toBe(0);
+  });
+
+  it.each<{ side: 'easyStandard' | 'hardExpert'; elderThing: number }>([
+    { side: 'easyStandard', elderThing: -4 },
+    { side: 'hardExpert', elderThing: -4 },
+  ])(
+    'has the cultist and the tablet reveal another token and reads the elder thing as $elderThing on $side',
+    ({ side, elderThing }) => {
+      const tokens = theBoundaryBeyond.reference?.[side];
+
+      expect(tokens?.cultist?.revealsAnother).toBeDefined();
+      expect(tokens?.tablet?.revealsAnother).toBeDefined();
+      expect(tokens?.elderThing?.modifier).toBe(elderThing);
+    },
+  );
+});
+
+describe('The Boundary Beyond act 2, Past and Present', () => {
+  const temploMayor = instanceId(`${codes.temploMayorSerpents}#1`);
+
+  /**
+   * Act 2 advanced with Templo Mayor, its clues still on it, covering the Temple Ruins; the lead
+   * picks the first matching Ancient location for each Present-Day location.
+   */
+  function advanced(): GameState {
+    let state = stateAfter(
+      ctx,
+      started(),
+      { type: 'CoverLocation', locationId: templeRuins, deck: explorationDeck, topId: temploMayor },
+      { type: 'Advance', deck: 'act' },
+      { type: 'Advance', deck: 'act' },
+    );
+    for (let cover = state.pending[0]; cover?.id.startsWith('cover:'); cover = state.pending[0])
+      state = stateAfter(ctx, state, answer(cover.id, cover.options[0]!.id));
+    return state;
+  }
+
+  it('adds Templo Mayor to the victory display though clues are still on it', () => {
+    expect(namesIn(advanced(), { kind: 'victoryDisplay' })).toEqual(['Templo Mayor']);
+  });
+
+  it('removes the agenda deck, agenda 3, Time Collapsing, becoming current beside act 3', () => {
+    const state = advanced();
+
+    expect(codesIn(state, { kind: 'agendaDeck' })).toEqual([codes.timeCollapsing]);
+    expect(codesIn(state, { kind: 'actDeck' })).toEqual([codes.theReturnTrip]);
+  });
+});
+
+describe('The Boundary Beyond agenda 3, Time Collapsing', () => {
+  it('ends the game with Resolution 2 as it advances', () => {
+    const ended = stateAfter(
+      ctx,
+      started(),
+      { type: 'Advance', deck: 'agenda', to: instanceId(`${codes.timeCollapsing}#1`) },
+      { type: 'Advance', deck: 'agenda' },
+    );
+
+    expect(ended.meta).toMatchObject({
+      ended: true,
+      resolution: BOUNDARY_BEYOND_RESOLUTIONS.leftBehind,
+    });
   });
 });

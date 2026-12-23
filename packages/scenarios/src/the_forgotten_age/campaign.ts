@@ -146,7 +146,8 @@ export const RESUPPLY_POINT: InterludeDefinition = {
  * one investigator must cross off one gasoline from their supplies. If no gasoline was crossed
  * off, read Out of Gas", which the scenario's setup reads to forbid mulligans. Setup can't cross
  * off supplies, and Resupply Point's shop sells the gasoline only as its changes are applied, so
- * this is an interlude of its own after Resupply Point.
+ * this is an interlude of its own after Resupply Point. The campaign lists it together with The
+ * Boundary Beyond, once the app plays the scenario.
  */
 export const THE_DRIVE_SOUTH: InterludeDefinition = {
   id: interludeId('the-drive-south'),
@@ -173,13 +174,7 @@ export const theForgottenAge: CampaignDefinition = {
   id: campaignDefinitionId('the-forgotten-age'),
   scenarios: [theUntamedWilds.id, theDoomOfEztli.id, threadsOfFate.id],
   chaosBag: theUntamedWilds.chaosBag,
-  interludes: [
-    FORGOTTEN_AGE_PROLOGUE,
-    RESTLESS_NIGHTS,
-    EXPEDITIONS_END,
-    RESUPPLY_POINT,
-    THE_DRIVE_SOUTH,
-  ],
+  interludes: [FORGOTTEN_AGE_PROLOGUE, RESTLESS_NIGHTS, EXPEDITIONS_END, RESUPPLY_POINT],
   log: {
     notes: [
       story.waitedForAdditionalSupplies,
@@ -201,9 +196,6 @@ export const theForgottenAge: CampaignDefinition = {
       story.alejandroIsMissing,
       story.forgedABondWithIchtaca,
       story.ichtacaIsInTheDark,
-      story.outOfGas,
-      story.pathsKnown,
-      story.ichtacaHasConfidence,
     ],
     sheets: [{ kind: 'tally', record: story.yigsFury }],
     supplies: true,

@@ -5,6 +5,7 @@ import {
   checkDoomThreshold,
   decisionId,
   drawCards,
+  eachEnemy,
   direct,
   eachInPlay,
   eachInvestigator,
@@ -16,7 +17,6 @@ import {
   fixed,
   loseActions,
   forEachCard,
-  nearestEnemy,
   onlyCopy,
   perInvestigator,
   placeDoomOn,
@@ -351,7 +351,20 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 2,
     symbol: 'square',
     connectsTo: ['diamond', 'circle'],
-    abilities: [whenEntersPlay(placeDoomOn(nearestEnemy(), 1))],
+    // "The nearest enemy" from this location: act and agenda 2 place it with no explorer there.
+    abilities: [
+      whenEntersPlay(
+        placeDoomOn(
+          {
+            ref: 'pick',
+            among: eachEnemy(),
+            best: { measure: { kind: 'distance', from: 'self' }, extreme: 'fewest' },
+            chooser: 'lead',
+          },
+          1,
+        ),
+      ),
+    ],
   }),
   ancientLocation({
     code: codes.chapultepecHillDiscard,

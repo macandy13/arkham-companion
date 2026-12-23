@@ -52,7 +52,7 @@ export const FORGOTTEN_AGE_STORY = {
   /** "Ichtaca is in the dark." (Threads of Fate, the "e/f" act deck still in play). */
   ichtacaIsInTheDark: 'ichtacaIsInTheDark',
   /**
-   * The Boundary Beyond's "Out of Gas" (no gasoline crossed off on the way south, Resupply Point):
+   * The Boundary Beyond's "Out of Gas" (no gasoline crossed off in the drive south before it):
    * no mulligan when drawing opening hands in that scenario.
    */
   outOfGas: 'outOfGas',

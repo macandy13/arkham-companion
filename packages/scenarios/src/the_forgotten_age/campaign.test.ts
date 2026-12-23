@@ -415,12 +415,6 @@ describe('The drive south (after Resupply Point)', () => {
     });
   }
 
-  it('is read after Resupply Point', () => {
-    expect(campaign.findDueInterlude(theForgottenAge, afterResupplyPoint(0, 0))).toBe(
-      THE_DRIVE_SOUTH,
-    );
-  });
-
   it('lets the players pick whose gasoline to cross off when Roland and Daisy carry some', () => {
     expect(campaign.proposeInterlude(afterResupplyPoint(2, 1), THE_DRIVE_SOUTH, [])).toEqual({
       kind: 'changes',

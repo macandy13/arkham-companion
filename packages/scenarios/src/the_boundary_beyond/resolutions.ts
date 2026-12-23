@@ -32,41 +32,61 @@ const actTwoCurrent = {
 /** Six [[Tenochtitlán]] locations at most can be found. */
 const mostPaths = [0, 1, 2, 3, 4, 5, 6];
 
-/**
- * "X paths are known to you", X the [[Tenochtitlán]] locations in the victory display: one
- * record of the count, read off a ladder of conditions (a resolution has no count quantity).
- */
-const recordPaths: ResolutionStep[] = mostPaths.map((count) => ({
-  kind: 'when',
-  condition: { kind: 'countOf', of: pathsInVictoryDisplay, min: count, max: count },
-  then: [{ kind: 'record', key: story.pathsKnown, value: { kind: 'count', value: count } }],
-}));
+/** Steps `then` when exactly `count` of `cards` are there: a ladder rung. */
+function exactly(
+  cards: typeof pathsInVictoryDisplay | typeof exploredPathsInPlay,
+  count: number,
+  then: ResolutionStep[],
+): ResolutionStep {
+  return { kind: 'when', condition: { kind: 'countOf', of: cards, min: count, max: count }, then };
+}
+
+const recordPathsKnown = (count: number): ResolutionStep => ({
+  kind: 'record',
+  key: story.pathsKnown,
+  value: { kind: 'count', value: count },
+});
 
 /**
- * "If it was act 2 when the game ended, add each [[Tenochtitlán]] location in play that has no
- * clues on it to the victory display" (no resolution and R2): a resolution can't move cards, so
- * one more path is known, and each investigator earns 1 more experience, for each of them where
- * it is.
+ * "X paths are known to you", X the [[Tenochtitlán]] locations in the victory display, recorded
+ * once, read off a ladder of conditions (a resolution has no count quantity). With `actTwo`, "If
+ * it was act 2 when the game ended, add each [[Tenochtitlán]] location in play that has no clues
+ * on it to the victory display" (no resolution and R2): a resolution can't move cards, so those
+ * count where they are, a second ladder inside each rung.
  */
-const actTwoPaths: ResolutionStep = {
-  kind: 'when',
-  condition: actTwoCurrent,
-  then: [
-    ...mostPaths.slice(1).map((count): ResolutionStep => ({
+function recordPaths(actTwo: boolean): ResolutionStep[] {
+  return mostPaths.map((scored) => {
+    const inPlay: ResolutionStep = {
       kind: 'when',
-      condition: { kind: 'countOf', of: exploredPathsInPlay, min: count },
-      then: [{ kind: 'addToCount', key: story.pathsKnown, amount: 1 }],
-    })),
-    { kind: 'awardXp', to: 'each', amount: 0, perCardIn: exploredPathsInPlay },
-  ],
-};
+      condition: actTwoCurrent,
+      then: mostPaths
+        .filter((explored) => scored + explored <= 6)
+        .map((explored) =>
+          exactly(exploredPathsInPlay, explored, [recordPathsKnown(scored + explored)]),
+        ),
+      otherwise: [recordPathsKnown(scored)],
+    };
+    return exactly(pathsInVictoryDisplay, scored, [actTwo ? inPlay : recordPathsKnown(scored)]);
+  });
+}
 
-/** The paths known, and 1 experience for each [[Tenochtitlán]] location on top of its victory points. */
-function pathsKnown(checkActTwo: boolean): ResolutionStep[] {
+/**
+ * The paths known, and 1 experience for each [[Tenochtitlán]] location on top of its victory
+ * points, those in play at act 2 included when `actTwo` says the guide checks them.
+ */
+function pathsKnown(actTwo: boolean): ResolutionStep[] {
   return [
-    ...recordPaths,
+    ...recordPaths(actTwo),
     { kind: 'awardXp', to: 'each', amount: 0, perCardIn: pathsInVictoryDisplay },
-    ...(checkActTwo ? [actTwoPaths] : []),
+    ...(actTwo
+      ? [
+          {
+            kind: 'when',
+            condition: actTwoCurrent,
+            then: [{ kind: 'awardXp', to: 'each', amount: 0, perCardIn: exploredPathsInPlay }],
+          } satisfies ResolutionStep,
+        ]
+      : []),
   ];
 }
 

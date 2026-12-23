@@ -129,14 +129,15 @@ const clueOnNearestAncient = placeCluesOn(
 /**
  * The Boundary Beyond, The Forgotten Age's fourth scenario, set up as the campaign guide
  * describes: the introduction's log-driven changes to the opening hands, resources and Relic of
- * Ages as by-hand lines; Out of Gas (recorded at the end of Resupply Point, which crosses off the
+ * Ages as by-hand lines; Out of Gas (recorded by the drive south, the interlude that crosses off the
  * gasoline) forbids mulligans; the encounter sets by the bag's cultist and tablet tokens; Mexico
  * City's six Present-Day locations, everyone in the Zócalo (or Coyoacán, their choice, by hand);
  * the exploration deck of the twelve Ancient locations and one each of Window to Another Time,
  * Timeline Destabilization, A Tear in Time and Lost in Time; Padma Amrita and the Poisoned
  * weaknesses set aside. Act 3 and agenda 3 stay in their decks: act and agenda 2's reverse sides
- * remove the other deck, which brings both into play. Standalone, the bag is Threads of Fate's, so
- * the Pnakotic Brotherhood and the Guardians of Time join the deck. The tokens' effects beyond
+ * remove the other deck, which brings both into play. Standalone, the bag is Threads of Fate's (our
+ * reading: the pack prints no standalone setup), so the Pnakotic Brotherhood and the Guardians of
+ * Time join the deck. The tokens' effects beyond
  * their values are played from the reference card: another token for the cultist and the tablet,
  * and by hand the doom on a [[Cultist]] enemy and the [[Serpent]]'s attack.
  */
