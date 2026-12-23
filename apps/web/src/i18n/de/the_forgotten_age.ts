@@ -35,12 +35,12 @@ export const theForgottenAgeTexts = {
         relicWithHarlan: 'Harlan Earnstone.',
         ichtaca: 'Ichtaca steht auf, um zu gehen. Was sagt der Ermittlungsleiter?',
         stopHer:
-          '„Du gehst nirgendwohin, bevor du mir nicht sagst, was hier los ist.“ (Fügt für den Rest der Kampagne 1 Kultisten-Marker hinzu.)',
+          '„Du gehst nirgendwohin, bevor du mir nicht sagst, was hier los ist.“ (In einer Kampagne kommt für den Rest der Kampagne 1 Kultisten-Marker in den Chaosbeutel.)',
         letHerGo: '„Wie du willst.“',
         ownPath:
           'Ihr habt Alejandro das Relikt nicht anvertraut und Ichtaca ohne Fragen gehen lassen. Seid ihr nur paranoid?',
         beWary:
-          '„Wir sollten ihnen gegenüber vorsichtig sein.“ (Alle Kultisten- und Tafel-Marker verlassen den Chaosbeutel für 1 Älteres-Wesen-Marker; ihr geht euren eigenen Weg: für den Rest der Kampagne nimmt niemand Alejandro Vela oder Ichtaca, stattdessen erhält jeder Ermittler 2 Erfahrung.)',
+          '„Wir sollten ihnen gegenüber vorsichtig sein.“ (Ihr geht euren eigenen Weg: für den Rest der Kampagne nimmt niemand Alejandro Vela oder Ichtaca ins Deck; wann immer ihr einen von beiden aufnehmen dürftet, erhält stattdessen jeder Ermittler 2 Erfahrung. In einer Kampagne verlassen alle Kultisten- und Steintafel-Marker den Chaosbeutel für 1 Älteres-Wesen-Marker.)',
         listenAfterAll: '„Vielleicht sollte ich doch auf sie hören …“',
         alejandro: 'Wie suchen die Ermittler nach Alejandro?',
         goToThePolice: 'Geht zur Polizei und meldet sein Verschwinden.',
