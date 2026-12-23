@@ -1,3 +1,4 @@
+import { keysLeavingPlay, keysLeftPlayEvents, type KeysLeavingPlay } from './handle_keys';
 import { actionPayment } from './action_costs';
 import { findInvestigator, isActiveInvestigator } from './investigators';
 import { effectOrigin, missingCopies, resolveEffect } from './abilities';
@@ -24,7 +25,7 @@ import { exhaustAfterAttack, nextStepPlan } from './phases';
 import { apply } from './reducer';
 import { handleSpendActions } from './turns';
 import { CommandRejected, type Rejection } from './rejection';
-import type { GameState, HeldAction, QueuedStep } from './state';
+import { actorOf, type GameState, type HeldAction, type QueuedStep } from './state';
 import { followUpStep, MAX_TRIGGERED_COMMANDS, triggeredSteps } from './triggers';
 
 /**
@@ -128,16 +129,25 @@ interface Resolution {
   readonly causes: ChangeCause[];
   /** The cause of the step being resolved, which `emit` gives its events. */
   cause: ChangeCause;
+  /**
+   * The cards that left play with keys on them since the last defeat check, noted by `emit` as
+   * each event moves one, while the card's location can still be read; `emitWithDefeatChecks`
+   * moves their keys.
+   */
+  keysLeavingPlay: KeysLeavingPlay[];
 }
 
 function newResolution(ctx: EngineContext, state: GameState): Resolution {
-  return { ctx, state, events: [], causes: [], cause: PLAYER_CAUSE };
+  return { ctx, state, events: [], causes: [], cause: PLAYER_CAUSE, keysLeavingPlay: [] };
 }
 
 /** Appends `events` to the chain and applies them to its state. */
 function emit(resolution: Resolution, events: readonly Event[]): void {
   for (const event of events) {
-    resolution.state = apply(resolution.state, event);
+    const before = resolution.state;
+    resolution.state = apply(before, event);
+    if (before.keys !== undefined)
+      resolution.keysLeavingPlay.push(...keysLeavingPlay(resolution.ctx, before, resolution.state));
     resolution.events.push(event);
     resolution.causes.push(resolution.cause);
   }
@@ -147,10 +157,12 @@ function emit(resolution: Resolution, events: readonly Event[]): void {
 function checkpoint(resolution: Resolution): () => void {
   const { state } = resolution;
   const length = resolution.events.length;
+  const leaving = [...resolution.keysLeavingPlay];
   return () => {
     resolution.state = state;
     resolution.events.length = length;
     resolution.causes.length = length;
+    resolution.keysLeavingPlay = leaving;
   };
 }
 
@@ -497,7 +509,10 @@ function emitWithDefeatChecks(resolution: Resolution, events: readonly Event[]):
   emit(resolution, enemyDefeats);
   const released = releasedFromCardsOutOfPlay(resolution.state);
   emit(resolution, released);
-  return [...events, ...defeats, ...enemyDefeats, ...released];
+  const left = resolution.keysLeavingPlay.splice(0);
+  const keyTakers = left.flatMap((card) => keysLeftPlayEvents(resolution.state, card));
+  emit(resolution, keyTakers);
+  return [...events, ...defeats, ...enemyDefeats, ...released, ...keyTakers];
 }
 
 /** Continuation steps of a follow-up belong to it, so a rejection names it. */
@@ -566,13 +581,13 @@ function resolveSurge(resolution: Resolution, surge: DrawCard): Step[] {
  * own, so a rejection anywhere in it drops all of it.
  */
 function resumeHeldAction(resolution: Resolution, held: HeldAction, budget: TriggerBudget): void {
-  const investigator = findInvestigator(resolution.state, held.investigatorId);
+  const investigator = findInvestigator(resolution.state, actorOf(held));
   if (investigator?.status !== 'active') {
     emit(resolution, [
       {
         type: 'ActionDropped',
         command: held,
-        reason: { code: 'investigatorNotActive', investigatorId: held.investigatorId },
+        reason: { code: 'investigatorNotActive', investigatorId: actorOf(held) },
       },
     ]);
     return;

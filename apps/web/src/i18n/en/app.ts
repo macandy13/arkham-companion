@@ -1232,6 +1232,8 @@ export const appTexts = {
     chooseHunterTarget: 'Whom does {{card}} hunt?',
     chooseEnemyDestination: 'Where does {{card}} move?',
     chooseLeadInvestigator: 'Who becomes the lead investigator?',
+    chooseKeyTaker: 'Who defeated {{card}} and takes its keys?',
+    keysToLocation: 'Nobody: the keys stay at its location',
     chooseLocationToMove: 'Where do you move for {{card}}?',
     chooseLocationToAttach: 'Where does {{card}} attach?',
     chooseInvestigatorFor: 'Which investigator does {{card}} affect?',

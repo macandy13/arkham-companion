@@ -1,11 +1,24 @@
 import type { GiveKeys, MoveKey, PlaceRandomKey, TakeKeys } from './commands';
-import type { KeyMoved } from './events';
-import { activeInvestigator } from './investigators';
-import { keyPlace, keysControlledBy, keysOnCard, setAsideKeys } from './keys';
-import { requireCard } from './lookup';
+import type { EngineContext } from './cards';
+import { isInPlay } from './doom';
+import { isEnemyCardOnTable } from './enemies';
+import type { Event, KeyMoved } from './events';
+import { activeInvestigator, activeInvestigators } from './investigators';
+import {
+  keyPlace,
+  keysControlledBy,
+  keysOf,
+  keysOnCard,
+  setAsideKey,
+  setAsideKeys,
+  type KeyPlace,
+} from './keys';
+import { locationOfCard, requireCard } from './lookup';
+import { requestDecision } from './decisions';
+import { decisionId, type InstanceId } from './ids';
 import { CommandRejected } from './rejection';
 import { nextInt } from './rng';
-import type { GameState } from './state';
+import type { AnswerableCommand, GameState } from './state';
 
 /** `MoveKey`: see the command. */
 export function handleMoveKey(state: GameState, cmd: MoveKey): KeyMoved[] {
@@ -57,4 +70,86 @@ export function handleGiveKeys(state: GameState, cmd: GiveKeys): KeyMoved[] {
     key,
     to: { kind: 'investigator', investigatorId: taker.id },
   }));
+}
+
+/**
+ * A card that left play with keys on it (`keysLeavingPlay`): where it was, so its keys can follow
+ * the rules once it is gone, and whether it was an enemy.
+ */
+export interface KeysLeavingPlay {
+  cardId: InstanceId;
+  /** Its location as it left; none for a location itself, which has no other to leave them on. */
+  locationId?: InstanceId;
+  enemy: boolean;
+}
+
+/**
+ * The card of each key on `before`'s table that is out of play in `after`, as one event moved it
+ * (defeated, discarded, shuffled away, removed); none in a scenario without keys.
+ */
+export function keysLeavingPlay(
+  ctx: EngineContext,
+  before: GameState,
+  after: GameState,
+): KeysLeavingPlay[] {
+  const holders = new Set(
+    keysOf(before).flatMap((key) => {
+      const place = keyPlace(before, key);
+      return place?.kind === 'card' ? [place.cardId] : [];
+    }),
+  );
+  return [...holders].flatMap((cardId): KeysLeavingPlay[] => {
+    const card = before.cards[cardId];
+    const now = after.cards[cardId];
+    if (card === undefined || !isInPlay(before, card)) return [];
+    if (now !== undefined && isInPlay(after, now)) return [];
+    const locationId = card.zone.kind === 'location' ? undefined : locationOfCard(before, card);
+    return [
+      {
+        cardId,
+        ...(locationId === undefined ? {} : { locationId }),
+        enemy: isEnemyCardOnTable(ctx, card),
+      },
+    ];
+  });
+}
+
+/**
+ * Where the keys on a card that left play go. Rules Reference, "Keys": "If an investigator causes
+ * an enemy with a key on it to leave play, that investigator must take control of each of the keys
+ * that were on that enemy. (If it leaves play through some other means, place its keys on its
+ * location.)" The app doesn't know who dealt the last damage or played the card that discarded it,
+ * as the players do that at the table, so the group says who caused it, or that nobody did. The
+ * rules say nothing of other cards (a story asset, a location), so their keys go to their location,
+ * or back to being set aside without one.
+ */
+export function keysLeftPlayEvents(state: GameState, left: KeysLeavingPlay): Event[] {
+  const keys = keysOnCard(state, left.cardId);
+  if (keys.length === 0) return [];
+  const atLocation: KeyPlace =
+    left.locationId === undefined ? setAsideKey : { kind: 'card', cardId: left.locationId };
+  const moveKeysTo = (to: KeyPlace): AnswerableCommand[] =>
+    keys.map((key) => ({ type: 'MoveKey', key, to }));
+  if (!left.enemy) return keys.map((key) => ({ type: 'KeyMoved', key, to: atLocation }));
+  return requestDecision(state, {
+    id: decisionId(`enemyKeys:${left.cardId}`),
+    kind: 'chooseInvestigator',
+    subject: left.cardId,
+    prompt: 'decision.chooseKeyTaker',
+    decider: { kind: 'group' },
+    options: [
+      ...activeInvestigators(state).map((investigator) => ({
+        id: investigator.id,
+        label: investigator.name,
+        target: investigator.id,
+        commands: moveKeysTo({ kind: 'investigator', investigatorId: investigator.id }),
+      })),
+      {
+        id: 'nobody',
+        label: 'decision.keysToLocation',
+        ...(left.locationId === undefined ? {} : { target: left.locationId }),
+        commands: moveKeysTo(atLocation),
+      },
+    ],
+  });
 }

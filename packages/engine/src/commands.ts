@@ -1108,12 +1108,13 @@ export interface TakeKeys {
 
 /**
  * Rules Reference, "Keys": "As an [action] ability, an investigator may give any number of their
- * keys to another investigator at the same location." `from` gives `keys` to `to`; the action is
- * spent by the caller like any other. Produces a `KeyMoved` per key; rejected for a key `from`
+ * keys to another investigator at the same location." `from` gives `keys` to `to`; taken as an
+ * action (`asAction`) it costs one and provokes attacks of opportunity, like any action but fight,
+ * evade, parley and resign (Rules Reference, "Attacks of Opportunity"). Produces a `KeyMoved` per key; rejected for a key `from`
  * doesn't control (`keyNotThere`), for no keys or `to` being `from` (`noKeysToGive`), or a `to`
  * elsewhere (`notAtSameLocation`).
  */
-export interface GiveKeys {
+export interface GiveKeys extends ActionCommand {
   type: 'GiveKeys';
   from: InvestigatorId;
   to: InvestigatorId;
@@ -1821,7 +1822,10 @@ export interface AdjustActions {
  * the action ability number `action` printed on the card `cardId` (`UseCardAction`).
  */
 export type ActionPaidFor =
-  { kind: 'basic'; action: BasicAction } | { kind: 'card'; cardId: InstanceId; action: number };
+  | { kind: 'basic'; action: BasicAction }
+  | { kind: 'card'; cardId: InstanceId; action: number }
+  /** The [action] ability to give keys (Rules Reference, "Keys"), which no card prints. */
+  | { kind: 'giveKeys' };
 
 /**
  * The investigator spends `amount` actions to take the action `for` names (Rules Reference,

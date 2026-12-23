@@ -12,6 +12,7 @@ import type {
   Command,
   CommandType,
   DrawCards,
+  GiveKeys,
   DrawCard,
   EngageEnemy,
   GainResources,
@@ -813,7 +814,13 @@ export type HeldAction =
   | UseCardAction
   | GainResources
   | DrawCards
-  | PlayCard;
+  | PlayCard
+  | GiveKeys;
+
+/** The investigator who takes `action`: the giver of keys, else the one the command names. */
+export function actorOf(action: HeldAction): InvestigatorId {
+  return action.type === 'GiveKeys' ? action.from : action.investigatorId;
+}
 
 /**
  * The current card of each deck of one kind (`StageDeck`): `current` for the first deck, `more`

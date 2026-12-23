@@ -2196,6 +2196,7 @@ function targetOf(state: GameState, action: HeldAction): InstanceId | undefined 
     case 'GainResources':
     case 'DrawCards':
     case 'PlayCard':
+    case 'GiveKeys':
       return undefined;
     default:
       return assertNever(action);
