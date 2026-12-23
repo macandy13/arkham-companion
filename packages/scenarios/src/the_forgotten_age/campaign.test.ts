@@ -37,14 +37,14 @@ function newCampaign() {
 }
 
 describe('The Forgotten Age campaign definition', () => {
-  it('starts with The Untamed Wilds', () => {
+  it('plays The Untamed Wilds, then The Doom of Eztli', () => {
     const start = campaign.compileStart(theForgottenAge, {
       campaignId: campaignId('forgotten_age'),
       difficulty: 'standard',
       investigators: [roland.code],
     });
 
-    expect(start.scenarioIds).toEqual(['the-untamed-wilds']);
+    expect(start.scenarioIds).toEqual(['the-untamed-wilds', 'the-doom-of-eztli']);
   });
 
   // prettier-ignore

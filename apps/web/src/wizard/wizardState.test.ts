@@ -70,6 +70,7 @@ describe('offeredTargets', () => {
         'queen-of-ash',
         'river-of-blood',
         'the-untamed-wilds',
+        'the-doom-of-eztli',
         'disappearance-at-the-twilight-estate',
       ],
     },
@@ -105,7 +106,7 @@ describe('offeredTargets', () => {
       scenarios: ['spreading-flames', 'smoke-and-mirrors', 'queen-of-ash'],
     },
     { owned: ['cob'], scenarios: ['river-of-blood'] },
-    { owned: ['tfa'], scenarios: ['the-untamed-wilds'] },
+    { owned: ['tfa'], scenarios: ['the-untamed-wilds', 'the-doom-of-eztli'] },
     { owned: ['tcu'], scenarios: ['disappearance-at-the-twilight-estate'] },
     { owned: ['dwl'], scenarios: [] },
   ])('offers the scenarios of the packs $owned', ({ owned, scenarios }) => {
