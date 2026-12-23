@@ -11,6 +11,12 @@ export const CIRCLE_STORY = {
   rejectedYourFate: 'rejectedYourFate',
   /** "The witches' spell was broken." (`true`, The Witching Hour's R1 and R2) or "… was cast." (`false`, R3 and R4). */
   witchesSpellWasBroken: 'witchesSpellWasBroken',
+  /** "The investigators escaped the spectral realm." (At Death's Doorstep's R1). */
+  escapedTheSpectralRealm: 'escapedTheSpectralRealm',
+  /** "The investigators learned nothing of the Lodge's schemes." (At Death's Doorstep's R2). */
+  learnedNothingOfTheLodgesSchemes: 'learnedNothingOfTheLodgesSchemes',
+  /** "The investigators are never seen or heard from again." (At Death's Doorstep's R3). */
+  neverSeenOrHeardFromAgain: 'neverSeenOrHeardFromAgain',
   /** The "Mementos Discovered" list, the names of the mementos found so far. */
   mementosDiscovered: 'mementosDiscovered',
 } as const;
