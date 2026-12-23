@@ -41,6 +41,7 @@ import {
   HEART_OF_THE_ELDERS_SETS,
   heartOfTheEldersCardDefs,
 } from './heart_of_the_elders/cards';
+import { heartOfTheEldersPartTwoOwnCardDefs } from './heart_of_the_elders/part_two_cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
 // typo can't hide. It needs the cards `pnpm carddata:fetch` caches (never committed), so it runs
@@ -332,6 +333,11 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
         card.encounterCode === HEART_OF_THE_ELDERS_SETS.heartOfTheElders ||
         card.encounterCode === HEART_OF_THE_ELDERS_SETS.pillarsOfJudgment,
     ),
+  },
+  {
+    campaign: 'Heart of the Elders, Part 2',
+    pack: 'hote',
+    cards: heartOfTheEldersPartTwoOwnCardDefs,
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);

@@ -1,0 +1,249 @@
+import { describe, expect, it } from 'vitest';
+import {
+  campaign,
+  cardCode,
+  cardDbWith,
+  cardStats,
+  emptyState,
+  execute,
+  explorationDeck,
+  instanceId,
+  investigatorId,
+  placeDoomOn,
+  scenario,
+  scenarioDeck,
+  type CampaignLog,
+  type GameState,
+  type ScenarioContext,
+  type Zone,
+} from '@arkham/engine';
+import {
+  answer,
+  codesIn,
+  daisyMember,
+  makeCampaignLog,
+  resolutionSummary,
+  rolandMember,
+  stateAfter,
+} from '@arkham/engine/test/utils';
+import {
+  FORGOTTEN_AGE_CODES,
+  FORGOTTEN_AGE_STORY,
+  HEART_OF_THE_ELDERS_CODES,
+  HEART_OF_THE_ELDERS_PART_TWO_CODES,
+  HEART_OF_THE_ELDERS_PART_TWO_RESOLUTIONS,
+  heartOfTheEldersPartTwo,
+  heartOfTheEldersPartTwoCards,
+  heartOfTheEldersPartTwoResolutions,
+} from '../index';
+import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
+
+const ctx: ScenarioContext = {
+  cards: cardDbWith(heartOfTheEldersPartTwoCards, zealotInvestigatorCards),
+  scenario: heartOfTheEldersPartTwo,
+};
+const codes = HEART_OF_THE_ELDERS_PART_TWO_CODES;
+const story = FORGOTTEN_AGE_STORY;
+const roland = investigatorId('roland');
+const daisy = investigatorId('daisy');
+const yes = { kind: 'flag', value: true } as const;
+const exploration = scenarioDeck(explorationDeck);
+const investigators = [
+  { id: roland, code: rolandBanks.code },
+  { id: daisy, code: daisyWalker.code },
+];
+
+const theDepthsBeneath = instanceId(`${codes.theDepthsBeneath}#1`);
+const descentToYoth = instanceId(`${codes.descentToYoth}#1`);
+
+/** A campaign log before Part 2 with `records`, Roland and Daisy in the team. */
+function logWith(records: CampaignLog['story']): CampaignLog {
+  return makeCampaignLog({
+    investigators: [rolandMember, daisyMember],
+    story: records,
+    scenarioIds: [heartOfTheEldersPartTwo.id],
+  });
+}
+
+/** Roland's and Daisy's game once its setup has run, standalone without `log`. */
+function started(log?: CampaignLog): GameState {
+  const setup = log
+    ? scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log })
+    : scenario.compileSetup(ctx, { seed: 1, difficulty: 'standard', investigators });
+  return stateAfter(
+    ctx,
+    execute(ctx, emptyState(), setup).state,
+    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
+  );
+}
+
+/** Card names in `zone`, sorted. */
+function namesIn(state: GameState, zone: Zone): string[] {
+  return codesIn(state, zone)
+    .map((code) => cardStats(ctx.cards, cardCode(code)).name)
+    .sort();
+}
+
+describe('Heart of the Elders, Part 2 setup', () => {
+  it('puts the Mouth of K’n-yan into play on The Depths Beneath side, Roland and Daisy there with its 2 clues', () => {
+    const state = started();
+
+    expect(state.cards[theDepthsBeneath]).toMatchObject({
+      zone: { kind: 'location' },
+      tokens: { clue: 2 },
+    });
+    expect(state.investigators.map(({ locationId }) => locationId)).toEqual([
+      theDepthsBeneath,
+      theDepthsBeneath,
+    ]);
+  });
+
+  it('adds the cards the jungle watches lists to the victory display: both Basilisks and a Pit Viper', () => {
+    const state = started(
+      logWith({
+        [story.theJungleWatches]: {
+          kind: 'list',
+          entries: ['Basilisk', 'Pit Viper', 'Basilisk'],
+        },
+      }),
+    );
+
+    expect(namesIn(state, { kind: 'victoryDisplay' })).toEqual([
+      'Basilisk',
+      'Basilisk',
+      'Pit Viper',
+    ]);
+  });
+
+  it('leaves the victory display empty in a standalone game', () => {
+    expect(namesIn(started(), { kind: 'victoryDisplay' })).toEqual([]);
+  });
+
+  it('shuffles the five other K’n-yan locations and four treacheries into the exploration deck', () => {
+    expect(namesIn(started(), exploration)).toEqual([
+      'Crystal Pillars',
+      'Dark Hollow',
+      'Deep Dark',
+      'Final Mistake',
+      'Hall of Idolatry',
+      'No Turning Back',
+      'Perilous Gulch',
+      'Pitfall',
+      'Vast Passages',
+    ]);
+  });
+
+  it('sets aside Descent to Yoth and the four Poisoned weaknesses', () => {
+    expect(namesIn(started(), { kind: 'setAside' })).toEqual([
+      'Descent to Yoth',
+      'Poisoned',
+      'Poisoned',
+      'Poisoned',
+      'Poisoned',
+    ]);
+  });
+
+  it('builds the encounter deck with the copies of Pitfall, No Turning Back and Deep Dark the exploration deck left', () => {
+    const deck = codesIn(started(), { kind: 'encounterDeck' });
+
+    expect(deck.filter((code) => code === HEART_OF_THE_ELDERS_CODES.pitfall)).toHaveLength(2);
+    expect(deck.filter((code) => code === codes.noTurningBack)).toHaveLength(2);
+    expect(deck.filter((code) => code === FORGOTTEN_AGE_CODES.deepDark)).toHaveLength(2);
+  });
+});
+
+describe('Heart of the Elders, Part 2 acts', () => {
+  it('shuffles Descent to Yoth into the exploration deck as act 1 advances', () => {
+    const state = stateAfter(ctx, started(), { type: 'Advance', deck: 'act' });
+
+    expect(state.cards[descentToYoth]?.zone).toEqual(exploration);
+  });
+
+  it.each<{ log: string; records: CampaignLog['story']; resolution: string }>([
+    {
+      log: 'the investigators rescued Alejandro',
+      records: { [story.rescuedAlejandro]: yes },
+      resolution: HEART_OF_THE_ELDERS_PART_TWO_RESOLUTIONS.rescuedAlejandro,
+    },
+    {
+      log: 'Alejandro is missing',
+      records: { [story.alejandroIsMissing]: yes },
+      resolution: HEART_OF_THE_ELDERS_PART_TWO_RESOLUTIONS.alejandroMissing,
+    },
+  ])('ends the game with $resolution as act 2 advances when $log', ({ records, resolution }) => {
+    const state = stateAfter(
+      ctx,
+      started(logWith(records)),
+      { type: 'Advance', deck: 'act' },
+      { type: 'Advance', deck: 'act' },
+    );
+
+    expect(state.meta).toMatchObject({ ended: true, resolution });
+  });
+});
+
+describe('Heart of the Elders, Part 2 agendas', () => {
+  it('leaves the doom on The Depths Beneath as agenda 1 advances', () => {
+    const state = stateAfter(ctx, started(), placeDoomOn(theDepthsBeneath, 1), {
+      type: 'Advance',
+      deck: 'agenda',
+    });
+
+    expect(state.cards[theDepthsBeneath]?.tokens.doom).toBe(1);
+  });
+
+  it('defeats Roland and Daisy as agenda 2 advances, ending the game without a resolution', () => {
+    const state = stateAfter(
+      ctx,
+      started(),
+      { type: 'Advance', deck: 'agenda' },
+      { type: 'Advance', deck: 'agenda' },
+    );
+
+    expect(state.investigators.map(({ status }) => status)).toEqual(['defeated', 'defeated']);
+    expect(state.meta.ended).toBe(true);
+  });
+});
+
+describe('Heart of the Elders, Part 2 resolutions', () => {
+  /** `state` as ended. */
+  const ended = (state: GameState): GameState => ({
+    ...state,
+    meta: { ...state.meta, ended: true },
+  });
+
+  it.each([
+    { outcome: 'Resolution 1', id: HEART_OF_THE_ELDERS_PART_TWO_RESOLUTIONS.rescuedAlejandro },
+    { outcome: 'Resolution 2', id: HEART_OF_THE_ELDERS_PART_TWO_RESOLUTIONS.alejandroMissing },
+  ])(
+    'adds the vengeance of the jungle watches’ two Basilisks and Descent to Yoth to Yig’s Fury, and Descent to Yoth’s victory as experience, for $outcome',
+    ({ id }) => {
+      const state = ended(
+        stateAfter(
+          ctx,
+          started(
+            logWith({
+              [story.theJungleWatches]: { kind: 'list', entries: ['Basilisk', 'Basilisk'] },
+            }),
+          ),
+          { type: 'MoveCard', cardId: descentToYoth, to: { kind: 'victoryDisplay' } },
+        ),
+      );
+
+      expect(
+        resolutionSummary(
+          campaign.proposeResolution(ctx, state, heartOfTheEldersPartTwoResolutions, {
+            kind: 'resolution',
+            id,
+          }),
+        ),
+      ).toEqual([
+        'scenario.heartOfTheEldersPartTwo.resolution.harbinger',
+        `${story.yigsFury}: 6`,
+        'AwardXp 2',
+        'AwardXp 2',
+        'scenario.heartOfTheEldersPartTwo.resolution.poisoned',
+      ]);
+    },
+  );
+});
