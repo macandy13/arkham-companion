@@ -426,7 +426,7 @@ describe('Threads of Fate act 3s', () => {
     expect(codesIn(game, { kind: 'actDeck' })).toEqual([]);
   });
 
-  it('ends the game with Resolution 1 once the last act deck in play is completed, which counts as completed', () => {
+  it('ends the game with Resolution 1 when the last act deck in play is completed, recording all three threads as completed', () => {
     const ended = completeDeck(completeDeck(completeDeck(started()), 2), 3);
 
     expect(ended.meta).toMatchObject({ ended: true, resolution: 'R1' });
