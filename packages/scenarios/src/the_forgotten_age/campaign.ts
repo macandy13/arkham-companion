@@ -7,6 +7,9 @@ import {
 } from '@arkham/engine';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
 import { theBoundaryBeyond } from '../the_boundary_beyond/scenario';
+import { HEART_OF_THE_ELDERS_RESOLUTIONS } from '../heart_of_the_elders/cards';
+import { heartOfTheEldersPartOne } from '../heart_of_the_elders/part_one';
+import { heartOfTheEldersPartTwo } from '../heart_of_the_elders/part_two';
 import { threadsOfFate } from '../threads_of_fate/scenario';
 import { UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
@@ -183,8 +186,8 @@ function whenRecorded(
  * provisions per investigator, each one short reading Low on Rations by hand; medicine and the
  * poison are by hand as in Restless Nights; and with 2 or more cultist tokens in the bag, a bond
  * with Ichtaca and her confidence in the investigators, her faith is restored, which adds 1
- * cultist token for the rest of the campaign. Heart of the Elders' setup (not built yet, #2200)
- * reads the rest: a canteen's clue from the supplies and no mulligan when out of gas.
+ * cultist token for the rest of the campaign. Heart of the Elders' setup reads the rest: a
+ * canteen's clue from the supplies and no mulligan when out of gas.
  */
 export const JUNGLE_BECKONS: InterludeDefinition = {
   id: interludeId('the-jungle-beckons'),
@@ -227,15 +230,41 @@ export const JUNGLE_BECKONS: InterludeDefinition = {
 };
 
 /**
+ * Heart of the Elders, Part 1's "If 6 paths are known to you, skip this scenario and proceed
+ * immediately to Resolution 1", read after The Jungle Beckons (both follow The Boundary Beyond,
+ * and the campaign lists this one later). Part 1 then counts as won with Resolution 1, whose steps
+ * come down to its last line, as nothing was played: the jungle watches nothing ("If 6 paths are
+ * known to you, skip this"), the victory display is empty, so no experience, and nobody was
+ * poisoned in it; the investigators may not change their decks before Part 2 (by hand). The
+ * introduction's choice of whom to consult only decides which story asset starts Part 1 in play,
+ * so a skipped game doesn't ask it.
+ */
+export const SIX_PATHS_KNOWN: InterludeDefinition = {
+  id: interludeId('six-paths-known'),
+  afterScenario: theBoundaryBeyond.id,
+  when: { kind: 'story', story: { kind: 'atLeastCount', key: story.pathsKnown, count: 6 } },
+  skipsTo: HEART_OF_THE_ELDERS_RESOLUTIONS.enteredKnYan,
+  steps: [{ kind: 'byHand', textKey: 'scenario.heartOfTheEldersPartOne.resolution.noDeckChanges' }],
+};
+
+/**
  * The Forgotten Age, so far its prologue, The Untamed Wilds, Restless Nights, The Doom of Eztli,
- * Expedition's End, Threads of Fate, Resupply Point, the drive south, The Boundary Beyond and The
- * Jungle Beckons; the next scenarios join as they are entered (MC6). The campaign bag is the one
+ * Expedition's End, Threads of Fate, Resupply Point, the drive south, The Boundary Beyond, The
+ * Jungle Beckons and both parts of Heart of the Elders (Part 1 skipped with six paths known); the next scenarios join as they are entered (MC6). The campaign bag is the one
  * its guide lists, which the scenario plays with too. The log shows each investigator's supplies,
- * and Yig's Fury and the paths known as tally marks.
+ * Yig's Fury and the paths known as tally marks, and the cards the jungle watches as a list of
+ * names.
  */
 export const theForgottenAge: CampaignDefinition = {
   id: campaignDefinitionId('the-forgotten-age'),
-  scenarios: [theUntamedWilds.id, theDoomOfEztli.id, threadsOfFate.id, theBoundaryBeyond.id],
+  scenarios: [
+    theUntamedWilds.id,
+    theDoomOfEztli.id,
+    threadsOfFate.id,
+    theBoundaryBeyond.id,
+    heartOfTheEldersPartOne.id,
+    heartOfTheEldersPartTwo.id,
+  ],
   chaosBag: theUntamedWilds.chaosBag,
   interludes: [
     FORGOTTEN_AGE_PROLOGUE,
@@ -244,6 +273,7 @@ export const theForgottenAge: CampaignDefinition = {
     RESUPPLY_POINT,
     THE_DRIVE_SOUTH,
     JUNGLE_BECKONS,
+    SIX_PATHS_KNOWN,
   ],
   log: {
     notes: [
@@ -275,6 +305,7 @@ export const theForgottenAge: CampaignDefinition = {
     sheets: [
       { kind: 'tally', record: story.yigsFury },
       { kind: 'tally', record: story.pathsKnown },
+      { kind: 'nameList', record: story.theJungleWatches },
     ],
     supplies: true,
   },

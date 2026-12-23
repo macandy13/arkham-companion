@@ -75,6 +75,8 @@ describe('offeredTargets', () => {
         'the-doom-of-eztli',
         'threads-of-fate',
         'the-boundary-beyond',
+        'heart-of-the-elders-part-1',
+        'heart-of-the-elders-part-2',
         'disappearance-at-the-twilight-estate',
         'the-witching-hour',
         'at-deaths-doorstep',
@@ -120,6 +122,8 @@ describe('offeredTargets', () => {
         'the-doom-of-eztli',
         'threads-of-fate',
         'the-boundary-beyond',
+        'heart-of-the-elders-part-1',
+        'heart-of-the-elders-part-2',
       ],
     },
     {
