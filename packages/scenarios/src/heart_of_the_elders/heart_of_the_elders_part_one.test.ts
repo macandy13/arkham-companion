@@ -1,0 +1,471 @@
+import { describe, expect, it } from 'vitest';
+import {
+  campaign,
+  atLocation,
+  cardCode,
+  cardDbWith,
+  dealDamageTo,
+  cardStats,
+  emptyState,
+  execute,
+  explorationDeck,
+  gainClues,
+  instanceId,
+  investigatorId,
+  PlayTable,
+  placeResourcesOn,
+  scenario,
+  scenarioDeck,
+  skillTestSuggestion,
+  type CampaignLog,
+  type Difficulty,
+  type GameState,
+  type ScenarioContext,
+  type Zone,
+} from '@arkham/engine';
+import {
+  answer,
+  codesIn,
+  idsIn,
+  daisyMember,
+  makeCampaignLog,
+  resolutionSummary,
+  rolandMember,
+  stateAfter,
+  takeWounds,
+} from '@arkham/engine/test/utils';
+import {
+  FORGOTTEN_AGE_STORY,
+  FORGOTTEN_AGE_SUPPLIES,
+  HEART_OF_THE_ELDERS_CODES,
+  HEART_OF_THE_ELDERS_RESOLUTIONS,
+  heartOfTheEldersCards,
+  heartOfTheEldersPartOne,
+  heartOfTheEldersPartOneResolutions,
+  PILLARS_OF_JUDGMENT,
+} from '../index';
+import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
+
+const ctx: ScenarioContext = {
+  cards: cardDbWith(heartOfTheEldersCards, zealotInvestigatorCards),
+  scenario: heartOfTheEldersPartOne,
+};
+const codes = HEART_OF_THE_ELDERS_CODES;
+const story = FORGOTTEN_AGE_STORY;
+const roland = investigatorId('roland');
+const daisy = investigatorId('daisy');
+const yes = { kind: 'flag', value: true } as const;
+const exploration = scenarioDeck(explorationDeck);
+const setupKey = (name: string) => `scenario.heartOfTheEldersPartOne.setup.${name}`;
+const investigators = [
+  { id: roland, code: rolandBanks.code },
+  { id: daisy, code: daisyWalker.code },
+];
+
+const mouth = instanceId(`${codes.mouthOfKnYan}#1`);
+const searchForThePattern = instanceId(`${codes.searchForThePattern}#1`);
+const theWingedSerpent = instanceId(`${codes.theWingedSerpent}#1`);
+const firstBasilisk = instanceId(`${codes.basilisk}#1`);
+const secondBasilisk = instanceId(`${codes.basilisk}#2`);
+const timeWrackedWoods = instanceId(`${codes.timeWrackedWoods}#1`);
+
+/** The setup of Roland's and Daisy's game, Roland leading: standalone without `log`. */
+function setupOf(log?: CampaignLog, difficulty: Difficulty = 'standard') {
+  return log
+    ? scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log })
+    : scenario.compileSetup(ctx, { seed: 1, difficulty, investigators });
+}
+
+/** The game once its setup has run, each by-hand setup line marked done. */
+function started(log?: CampaignLog, difficulty: Difficulty = 'standard'): GameState {
+  const setup = setupOf(log, difficulty);
+  return stateAfter(
+    ctx,
+    execute(ctx, emptyState(), setup).state,
+    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
+  );
+}
+
+/** A campaign log for this scenario with `records`, Roland and Daisy in the team. */
+function logWith(records: CampaignLog['story']): CampaignLog {
+  return makeCampaignLog({
+    investigators: [rolandMember, daisyMember],
+    story: records,
+    scenarioIds: [heartOfTheEldersPartOne.id],
+  });
+}
+
+/** Card names in `zone`, sorted. */
+function namesIn(state: GameState, zone: Zone): string[] {
+  return codesIn(state, zone)
+    .map((code) => cardStats(ctx.cards, cardCode(code)).name)
+    .sort();
+}
+
+const jungleAndTreacheries = [
+  'Ants!',
+  'Circuitous Trail',
+  'Lost in the Wilds',
+  'Low on Supplies',
+  'Path of Thorns',
+  'Pitfall',
+  'River Canyon',
+  'Rope Bridge',
+  "Serpent's Haven",
+  'Time-Wracked Woods',
+];
+const ruins = ['Overgrown Ruins', 'Stone Altar', 'Temple of the Fang'];
+
+describe('Heart of the Elders, Part 1 setup', () => {
+  it('puts the Mouth of K’n-yan into play alone, Roland and Daisy there', () => {
+    const state = started();
+
+    expect(namesIn(state, { kind: 'location', mapId: PILLARS_OF_JUDGMENT })).toEqual([
+      "Mouth of K'n-yan",
+    ]);
+    expect(state.investigators.map(({ locationId }) => locationId)).toEqual([mouth, mouth]);
+  });
+
+  it('shuffles the six Jungle locations, four treacheries and one of the three Ruins into the exploration deck', () => {
+    const deck = namesIn(started(), exploration);
+    const ruinsInDeck = deck.filter((name) => ruins.includes(name));
+
+    expect(deck.filter((name) => !ruins.includes(name))).toEqual(jungleAndTreacheries);
+    expect(ruinsInDeck).toHaveLength(1);
+  });
+
+  it('puts one of the three Ruins into play instead when the investigators mapped out the way forward', () => {
+    const state = started(logWith({ [story.mappedOutTheWayForward]: yes }));
+    const inPlay = namesIn(state, { kind: 'location', mapId: PILLARS_OF_JUDGMENT });
+
+    expect(namesIn(state, exploration)).toEqual(jungleAndTreacheries);
+    expect(inPlay).toHaveLength(2);
+    expect(inPlay.filter((name) => ruins.includes(name))).toHaveLength(1);
+  });
+
+  it('places 3 pillar tokens on the Mouth of K’n-yan when 3 paths are known', () => {
+    const state = started(logWith({ [story.pathsKnown]: { kind: 'count', value: 3 } }));
+
+    expect(state.cards[mouth]?.tokens.resource).toBe(3);
+  });
+
+  it('sets aside The Winged Serpent and the four Poisoned weaknesses', () => {
+    expect(namesIn(started(), { kind: 'setAside' })).toEqual([
+      'Poisoned',
+      'Poisoned',
+      'Poisoned',
+      'Poisoned',
+      'The Winged Serpent',
+    ]);
+  });
+
+  it('builds the encounter deck without the cards the exploration deck took', () => {
+    const deck = namesIn(started(), { kind: 'encounterDeck' });
+
+    expect(deck.filter((name) => name === 'Pitfall')).toHaveLength(2);
+    expect(deck.filter((name) => name === 'Ants!')).toHaveLength(2);
+    expect(deck.filter((name) => name === 'Basilisk')).toHaveLength(2);
+    expect(deck).toContain('Poisonous Spores');
+    expect(deck).not.toContain('Poisoned');
+  });
+
+  it.each([
+    { record: story.outOfGasInTheJungle, line: 'noMulligan' },
+    { record: story.reachedOpeningTheMaw, line: 'reachedActTwo' },
+  ])('asks the players to do $line by hand when the log says $record', ({ record, line }) => {
+    expect(setupOf(logWith({ [record]: yes })).byHand).toEqual([
+      setupKey('consult'),
+      setupKey('fromTheLog'),
+      setupKey(line),
+    ]);
+  });
+
+  it('asks each investigator with a canteen to take 1 clue by hand', () => {
+    const withCanteen = makeCampaignLog({
+      investigators: [
+        { ...rolandMember, supplies: { [FORGOTTEN_AGE_SUPPLIES.canteen]: 1 } },
+        daisyMember,
+      ],
+      scenarioIds: [heartOfTheEldersPartOne.id],
+    });
+
+    expect(setupOf(withCanteen).byHand).toEqual([
+      setupKey('consult'),
+      setupKey('fromTheLog'),
+      setupKey('canteenClue'),
+    ]);
+  });
+});
+
+describe('Heart of the Elders, Part 1 acts', () => {
+  /** Roland's turn in the investigation phase of the standalone game, at act 2 with `pillars` pillar tokens and 2 clues each. */
+  function atActTwo(pillars: number): PlayTable {
+    const table = PlayTable.setUp(ctx, { seed: 1, difficulty: 'standard', investigators });
+    for (const line of ['consult', 'fromTheLog'])
+      table.play(answer(`setupByHand:${setupKey(line)}`, 'done'));
+    table.play({ type: 'Advance', deck: 'act' });
+    table.play(placeResourcesOn(mouth, pillars));
+    table.play(gainClues(2, roland));
+    table.play(gainClues(2, daisy));
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+
+  it('turns act 1 over into The Winged Serpent at the Mouth of K’n-yan', () => {
+    const state = stateAfter(ctx, started(), { type: 'Advance', deck: 'act' });
+
+    expect(state.cards[theWingedSerpent]?.zone).toEqual(atLocation(mouth));
+    expect(state.cards[searchForThePattern]?.zone).toEqual({ kind: 'outOfGame' });
+  });
+
+  it('adds a pillar token for 1 clue from Roland and 1 from Daisy at the Mouth', () => {
+    const table = atActTwo(2);
+
+    table.useCardAction(roland, instanceId(`${codes.openingTheMaw}#1`), 0, [
+      [roland, 1],
+      [daisy, 1],
+    ]);
+
+    expect(table.state.cards[mouth]?.tokens.resource).toBe(3);
+    expect(table.state.investigators.map(({ tokens }) => tokens.clue)).toEqual([1, 1]);
+  });
+
+  it('lets The Winged Serpent, ready and engaged with Roland at the Mouth, make no attack of opportunity as he acts', () => {
+    const table = atActTwo(2);
+    expect(table.state.cards[theWingedSerpent]).toMatchObject({
+      zone: atLocation(mouth),
+      exhausted: false,
+    });
+
+    table.useCardAction(roland, instanceId(`${codes.openingTheMaw}#1`), 0, [
+      [roland, 1],
+      [daisy, 1],
+    ]);
+
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('leaves The Winged Serpent at the Mouth after 8 damage, as it cannot be defeated', () => {
+    const state = stateAfter(
+      ctx,
+      started(),
+      { type: 'Advance', deck: 'act' },
+      dealDamageTo(theWingedSerpent, 8),
+    );
+
+    expect(state.cards[theWingedSerpent]?.zone).toEqual(atLocation(mouth));
+  });
+
+  it('ends the game with Resolution 1 once the sixth pillar token is placed', () => {
+    const table = atActTwo(5);
+
+    table.useCardAction(roland, instanceId(`${codes.openingTheMaw}#1`));
+
+    expect(table.state.meta).toMatchObject({
+      ended: true,
+      resolution: HEART_OF_THE_ELDERS_RESOLUTIONS.enteredKnYan,
+    });
+  });
+});
+
+describe('Heart of the Elders, Part 1 Mouth of K’n-yan', () => {
+  it('lets Roland resign there', () => {
+    const table = PlayTable.setUp(ctx, { seed: 1, difficulty: 'standard', investigators });
+    for (const line of ['consult', 'fromTheLog'])
+      table.play(answer(`setupByHand:${setupKey(line)}`, 'done'));
+    table.nextPhase();
+    table.startTurn(roland);
+
+    table.useCardAction(roland, mouth);
+
+    expect(table.state.investigators.find(({ id }) => id === roland)?.status).toBe('resigned');
+  });
+});
+
+describe('Heart of the Elders, Part 1 agenda 1, The Jungle’s Heart', () => {
+  it('shuffles the discarded Basilisk back into the encounter deck as it advances', () => {
+    const state = stateAfter(
+      ctx,
+      started(),
+      { type: 'MoveCard', cardId: firstBasilisk, to: { kind: 'encounterDiscard' } },
+      { type: 'Advance', deck: 'agenda' },
+    );
+
+    expect(codesIn(state, { kind: 'encounterDiscard' })).toEqual([]);
+    expect(state.cards[firstBasilisk]?.zone).toEqual({ kind: 'encounterDeck' });
+  });
+});
+
+describe('Heart of the Elders, Part 1 agenda 2, Setting Sun', () => {
+  it('makes Roland and Daisy resign, ending the game without a resolution', () => {
+    const state = stateAfter(
+      ctx,
+      started(),
+      { type: 'Advance', deck: 'agenda' },
+      { type: 'Advance', deck: 'agenda' },
+    );
+
+    expect(state.investigators.map(({ status }) => status)).toEqual(['resigned', 'resigned']);
+    expect(state.meta.ended).toBe(true);
+  });
+});
+
+describe('Heart of the Elders, Part 1 symbol tokens in Roland’s intellect test at the Mouth of K’n-yan, a Cave', () => {
+  it.each<{
+    token: 'skull' | 'cultist' | 'tablet' | 'elderThing';
+    difficulty: Difficulty;
+    change: number;
+  }>([
+    { token: 'skull', difficulty: 'standard', change: -3 },
+    { token: 'skull', difficulty: 'hard', change: -4 },
+    { token: 'cultist', difficulty: 'standard', change: -2 },
+    { token: 'cultist', difficulty: 'hard', change: -3 },
+    { token: 'tablet', difficulty: 'standard', change: -2 },
+    { token: 'tablet', difficulty: 'hard', change: -3 },
+    { token: 'elderThing', difficulty: 'standard', change: -3 },
+    { token: 'elderThing', difficulty: 'hard', change: -4 },
+  ])('reads the $token as $change on $difficulty', ({ token, difficulty, change }) => {
+    const suggestion = skillTestSuggestion(
+      ctx,
+      started(undefined, difficulty),
+      { investigatorId: roland, skill: 'intellect', difficulty: 2, locationId: mouth },
+      { tokens: [token] },
+    );
+
+    expect(suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change).toBe(change);
+  });
+});
+
+describe('Heart of the Elders, Part 1 cultist and elder thing as Roland investigates the Mouth of K’n-yan', () => {
+  /** Roland's investigation at the Mouth, its test resolved as `outcome` with `token` revealed. */
+  function investigated(token: 'cultist' | 'elderThing', outcome: 'pass' | 'fail'): GameState {
+    const table = PlayTable.setUp(ctx, { seed: 1, difficulty: 'standard', investigators });
+    for (const line of ['consult', 'fromTheLog'])
+      table.play(answer(`setupByHand:${setupKey(line)}`, 'done'));
+    table.nextPhase();
+    table.startTurn(roland);
+    table.investigate(roland, { result: 'open' });
+    table.resolveTest(outcome, { revealed: [token] });
+    return table.state;
+  }
+
+  it.each<{ outcome: 'pass' | 'fail'; doom: number }>([
+    { outcome: 'fail', doom: 1 },
+    { outcome: 'pass', doom: 0 },
+  ])(
+    'places $doom doom on the Mouth for the cultist when Roland’s test is a $outcome',
+    ({ outcome, doom }) => {
+      expect(investigated('cultist', outcome).cards[mouth]?.tokens.doom ?? 0).toBe(doom);
+    },
+  );
+
+  it('deals Roland 1 horror for the elder thing when his test fails', () => {
+    const state = stateAfter(ctx, investigated('elderThing', 'fail'), takeWounds(mouth, roland));
+
+    expect(state.investigators.find(({ id }) => id === roland)?.tokens.horror).toBe(1);
+  });
+
+  it('asks Roland to take no horror for the elder thing when his test passes', () => {
+    expect(investigated('elderThing', 'pass').pending).toEqual([]);
+  });
+});
+
+describe('Heart of the Elders, Part 1 skull token in Roland’s intellect test at the Ruins the mapped way forward put into play, not a Cave', () => {
+  it.each<{ difficulty: Difficulty; change: number }>([
+    { difficulty: 'standard', change: -1 },
+    { difficulty: 'hard', change: -2 },
+  ])('reads $change on $difficulty', ({ difficulty, change }) => {
+    const mapped = makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      story: { [story.mappedOutTheWayForward]: yes },
+      scenarioIds: [heartOfTheEldersPartOne.id],
+      difficulty,
+    });
+    const state = started(mapped);
+    const ruinsInPlay = instanceId(
+      idsIn(state, { kind: 'location', mapId: PILLARS_OF_JUDGMENT }).find((id) => id !== mouth) ??
+        '',
+    );
+    const suggestion = skillTestSuggestion(
+      ctx,
+      stateAfter(ctx, state, { type: 'MoveInvestigator', investigatorId: roland, to: ruinsInPlay }),
+      { investigatorId: roland, skill: 'intellect', difficulty: 2, locationId: ruinsInPlay },
+      { tokens: ['skull'] },
+    );
+
+    expect(suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change).toBe(change);
+  });
+});
+
+describe('Heart of the Elders, Part 1 resolutions', () => {
+  /** `state` as ended. */
+  const ended = (state: GameState): GameState => ({
+    ...state,
+    meta: { ...state.meta, ended: true },
+  });
+
+  it('records the jungle watches with both Basilisks in the victory display, and Time-Wracked Woods’ victory point as experience, for Resolution 1', () => {
+    const state = ended(
+      stateAfter(
+        ctx,
+        started(),
+        { type: 'MoveCard', cardId: firstBasilisk, to: { kind: 'victoryDisplay' } },
+        { type: 'MoveCard', cardId: secondBasilisk, to: { kind: 'victoryDisplay' } },
+        { type: 'MoveCard', cardId: timeWrackedWoods, to: { kind: 'victoryDisplay' } },
+      ),
+    );
+    const changes = campaign.proposeResolution(ctx, state, heartOfTheEldersPartOneResolutions, {
+      kind: 'resolution',
+      id: HEART_OF_THE_ELDERS_RESOLUTIONS.enteredKnYan,
+    });
+
+    expect(changes?.[0]).toEqual({
+      kind: 'command',
+      command: {
+        type: 'RecordStory',
+        key: story.theJungleWatches,
+        value: { kind: 'list', entries: ['Basilisk', 'Basilisk'] },
+      },
+    });
+    expect(resolutionSummary(changes, { skip: ['RecordStory'] })).toEqual([
+      'AwardXp 1',
+      'AwardXp 1',
+      'scenario.heartOfTheEldersPartOne.resolution.poisoned',
+      'scenario.heartOfTheEldersPartOne.resolution.noDeckChanges',
+    ]);
+  });
+
+  it('records 4 paths known and the act 2 reached, then replays, without a resolution at act 2 with 4 pillar tokens', () => {
+    const state = ended(
+      stateAfter(ctx, started(), { type: 'Advance', deck: 'act' }, placeResourcesOn(mouth, 4)),
+    );
+
+    expect(
+      resolutionSummary(
+        campaign.proposeResolution(ctx, state, heartOfTheEldersPartOneResolutions, {
+          kind: 'noResolution',
+        }),
+      ),
+    ).toEqual([
+      `${story.pathsKnown}: 4`,
+      `${story.reachedOpeningTheMaw}: true`,
+      'scenario.heartOfTheEldersPartOne.resolution.poisoned',
+      'ReplayScenario',
+    ]);
+  });
+
+  it('records no act 2 reached when the game ended at act 1, with no pillar tokens', () => {
+    expect(
+      resolutionSummary(
+        campaign.proposeResolution(ctx, ended(started()), heartOfTheEldersPartOneResolutions, {
+          kind: 'noResolution',
+        }),
+      ),
+    ).toEqual([
+      `${story.pathsKnown}: 0`,
+      'scenario.heartOfTheEldersPartOne.resolution.poisoned',
+      'ReplayScenario',
+    ]);
+  });
+});

@@ -331,6 +331,7 @@ export {
   whenRevealed,
   whenEntersPlay,
   forEachCard,
+  placeResourcesOn,
   placeResourcesOnSelf,
 } from './abilities';
 export type {
