@@ -1000,7 +1000,7 @@ export type ExploreTarget = 'connecting' | 'matchingSymbol' | CardFilter;
 
 /**
  * Searches the scenario deck `deck` for a location printing the same symbol as the location
- * `locationId` in play and places the first one found on top of it, taking its place (The
+ * `locationId` in play and places one on top of it, taking its place (The
  * Boundary Beyond's act and agenda 2: "for each [[Present-Day]] location in play, search the
  * exploration deck for a location with a matching location symbol in the upper-left corner and
  * place it on top of that location, taking its place"), the lead investigator choosing when
@@ -1019,7 +1019,7 @@ export interface CoverLocation {
   /**
    * The matching location the players chose from the deck. A searching player picks among what
    * matches (RR "Search"), so without it the lead investigator is asked when the deck holds
-   * different locations that match; one that doesn't match is refused (`notALocation`).
+   * different locations that match; one that doesn't match is refused (`symbolMismatch`).
    */
   topId?: InstanceId;
 }
@@ -1030,8 +1030,9 @@ export interface CoverLocation {
  * underneath it, that location takes its place"): everything at the leaving location, attached to
  * it and on it is now at the one beneath, without moving. Into a scenario deck it is shuffled in
  * ("shuffle an [[Ancient]] location back into the exploration deck"). Rejected when no location
- * lies beneath it (`nothingToDraw`). Produces the two locations' `CardCodeChanged`, the leaving
- * card's `CardMoved`, then `DeckShuffled` into a scenario deck.
+ * lies beneath it (`nothingBeneath`). The location coming back enters play unrevealed. Produces
+ * the two locations' `CardCodeChanged`, its `CardFlipped` face down, the leaving card's
+ * `CardMoved`, then `DeckShuffled` into a scenario deck.
  */
 export interface UncoverLocation {
   type: 'UncoverLocation';

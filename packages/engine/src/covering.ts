@@ -82,7 +82,9 @@ export function coverEvents(
 /**
  * `UncoverLocation` up to the shuffle: the location beneath `locationId` takes its place again,
  * trading codes back, and the card that was on top goes to `to` with neither tokens nor
- * attachments, which stay at the place.
+ * attachments, which stay at the place. The location beneath was out of play, so it comes back
+ * unrevealed, as every location enters play (RR "Location Cards"); investigators already there
+ * don't enter it, so it stays so until someone does.
  */
 export function uncoverEvents(ctx: EngineContext, state: GameState, cmd: UncoverLocation): Event[] {
   const location = requireCard(state.cards, cmd.locationId);
@@ -92,12 +94,19 @@ export function uncoverEvents(ctx: EngineContext, state: GameState, cmd: Uncover
   const coveredId = cardsInZone(state, under).find(
     (id) => cardStats(ctx.cards, requireCard(state.cards, id).code).typeCode === 'location',
   );
-  if (coveredId === undefined) throw new CommandRejected({ code: 'nothingToDraw', zone: under });
+  if (coveredId === undefined)
+    throw new CommandRejected({ code: 'nothingBeneath', cardId: location.id });
   const covered = requireCard(state.cards, coveredId);
   const swapped: Event[] = [
     { type: 'CardCodeChanged', cardId: location.id, code: covered.code },
     { type: 'CardCodeChanged', cardId: covered.id, code: location.code },
   ];
   const afterSwap = replay(swapped, state);
-  return [...swapped, cardMoved(afterSwap, requireCard(afterSwap.cards, covered.id), cmd.to)];
+  return [
+    ...swapped,
+    ...(location.faceUp
+      ? [{ type: 'CardFlipped' as const, cardId: location.id, faceUp: false }]
+      : []),
+    cardMoved(afterSwap, requireCard(afterSwap.cards, covered.id), cmd.to),
+  ];
 }

@@ -488,7 +488,11 @@ export function handleCoverLocation(
     matchesSymbolOf(ctx, location, cardStats(ctx.cards, requireCard(state.cards, id).code)),
   );
   if (cmd.topId !== undefined && !matching.includes(cmd.topId))
-    throw new CommandRejected({ code: 'notALocation', cardId: cmd.topId });
+    throw new CommandRejected({
+      code: 'symbolMismatch',
+      cardId: cmd.topId,
+      locationId: location.id,
+    });
   const choices = uniqueBy(matching, (id) => requireCard(state.cards, id).code);
   const topId = cmd.topId ?? (choices.length === 1 ? choices[0] : undefined);
   if (topId === undefined && choices.length > 1) {

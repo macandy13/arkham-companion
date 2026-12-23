@@ -200,6 +200,23 @@ describe('CoverLocation with different matching locations in the deck', () => {
     expect(idsIn(after, exploration)).toEqual(['templo_mayor']);
   });
 
+  it('refuses the Sacred Woods, a square, as the one to go on top of the Temple Ruins', () => {
+    const { context, state } = newGame()
+      .withLocation(templeRuins, templeRuinsCard, { revealed: true })
+      .withScenarioDecks([explorationDeck])
+      .withCard(instanceId('sacred_woods'), sacredWoods, exploration)
+      .start();
+
+    const placingTheWoods = {
+      ...coverLocation(templeRuins, explorationDeck),
+      topId: instanceId('sacred_woods'),
+    };
+
+    expect(rejectionFrom(context, state, placingTheWoods)).toMatchObject({
+      code: 'symbolMismatch',
+    });
+  });
+
   it('asks nothing between two copies of Templo Mayor', () => {
     const { context, state } = newGame()
       .withLocation(templeRuins, templeRuinsCard, { revealed: true })
@@ -241,22 +258,26 @@ describe("A location's action exploring for its own symbol", () => {
 });
 
 describe('UncoverLocation', () => {
-  /** Templo Mayor, with its 2 clues, on top of the Temple Ruins; alice and her serpent there. */
-  const temploMayorOnTheRuins = aliceAtTheRuins
+  /**
+   * Templo Mayor (2 clues) on top of the Temple Ruins, which holds 1 doom; alice there, engaged
+   * with a serpent.
+   */
+  const temploMayorOnTheRuins = newGame()
+    .withLocation(templeRuins, templeRuinsCard, { revealed: true, doom: 1 })
+    .withInvestigator(alice, { locationId: templeRuins })
+    .withCard(instanceId('serpent'), blankEnemy('serpent'), engagedWith(alice))
+    .withScenarioDecks([explorationDeck])
     .withCard(instanceId('templo_mayor'), temploMayor, exploration)
     .start();
+  const { context } = temploMayorOnTheRuins;
   const covered = stateAfter(
-    temploMayorOnTheRuins.context,
+    context,
     temploMayorOnTheRuins.state,
     coverLocation(templeRuins, explorationDeck),
   );
 
-  it('puts Templo Mayor into the victory display, the Temple Ruins back in its place with its tokens', () => {
-    const after = stateAfter(
-      temploMayorOnTheRuins.context,
-      covered,
-      uncoverLocation(templeRuins, victoryDisplay),
-    );
+  it('puts Templo Mayor into the victory display, the Temple Ruins back in its place with the doom and clues', () => {
+    const after = stateAfter(context, covered, uncoverLocation(templeRuins, victoryDisplay));
 
     expect(after.cards[templeRuins]).toMatchObject({
       code: cardCode('temple_ruins'),
@@ -268,9 +289,15 @@ describe('UncoverLocation', () => {
     expect(after.cards[instanceId('serpent')]?.zone).toEqual(engagedWith(alice));
   });
 
+  it('brings the Temple Ruins back unrevealed, as a location enters play', () => {
+    const after = stateAfter(context, covered, uncoverLocation(templeRuins, victoryDisplay));
+
+    expect(after.cards[templeRuins]?.faceUp).toBe(false);
+  });
+
   it('shuffles Templo Mayor back into the exploration deck', () => {
     const { state: after, events } = execute(
-      temploMayorOnTheRuins.context,
+      context,
       covered,
       uncoverLocation(templeRuins, exploration),
     );
@@ -280,10 +307,8 @@ describe('UncoverLocation', () => {
   });
 
   it('is refused for the Temple Ruins with nothing beneath it', () => {
-    const { context, state } = aliceAtTheRuins.start();
-
-    expect(rejectionFrom(context, state, uncoverLocation(templeRuins, outOfGame))).toMatchObject({
-      code: 'nothingToDraw',
-    });
+    expect(
+      rejectionFrom(context, temploMayorOnTheRuins.state, uncoverLocation(templeRuins, outOfGame)),
+    ).toMatchObject({ code: 'nothingBeneath' });
   });
 });
