@@ -65,15 +65,6 @@ export const theForgottenAgeTexts = {
         museum: 'It belongs in a museum: give it to Alejandro to study.',
         hide: 'It is too dangerous to show: hide it with Harlan Earnstone.',
         removeAlejandro: 'If Alejandro Vela is in an investigator’s deck, remove him from it.',
-        ichtaca:
-          'Threads of Fate begins: Ichtaca is about to leave your house. The lead investigator decides:',
-        stopHer: 'Stop her until she tells you what is going on.',
-        letHerLeave: 'Let her go.',
-        ownPath: 'Alejandro and Ichtaca both seem to hide something. Decide as a group:',
-        beWary: 'Be wary of them and forge your own path.',
-        listen: 'Maybe listen to them after all.',
-        removeCultistAndTablet:
-          'Remove every cultist and tablet token from the chaos bag. From now on, nobody can include Alejandro Vela or Ichtaca in their deck: whenever you could add either, each investigator earns 2 experience instead.',
       },
       lowOnRations:
         'Low on Rations: choose an investigator who begins the next scenario with 3 fewer resources.',

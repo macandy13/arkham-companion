@@ -68,15 +68,6 @@ export const theForgottenAgeTexts = {
         museum: 'Es gehört in ein Museum: Gebt es Alejandro, damit er es erforscht.',
         hide: 'Es ist zu gefährlich, um es auszustellen: Versteckt es bei Harlan Earnstone.',
         removeAlejandro: 'Ist Alejandro Vela im Deck eines Ermittlers, entfernt ihn daraus.',
-        ichtaca:
-          'Threads of Fate beginnt: Ichtaca will gerade euer Haus verlassen. Der Ermittlungsleiter entscheidet:',
-        stopHer: 'Haltet sie auf, bis sie erzählt, was vor sich geht.',
-        letHerLeave: 'Lasst sie gehen.',
-        ownPath: 'Alejandro und Ichtaca scheinen beide etwas zu verbergen. Entscheidet gemeinsam:',
-        beWary: 'Seid vorsichtig und geht euren eigenen Weg.',
-        listen: 'Hört vielleicht doch auf sie.',
-        removeCultistAndTablet:
-          'Entfernt alle Kultisten- und Tafel-Marker aus dem Chaosbeutel. Ab jetzt darf niemand Alejandro Vela oder Ichtaca in sein Deck aufnehmen: Wann immer ihr einen von beiden aufnehmen könntet, erhält stattdessen jeder Ermittler 2 Erfahrung.',
       },
       lowOnRations:
         'Knappe Rationen: Wählt einen Ermittler, der das nächste Szenario mit 3 Ressourcen weniger beginnt.',

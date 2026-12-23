@@ -22,11 +22,14 @@ const PORTRAIT_RADIUS = TILE.height / 4;
  * or Enter picks, so the location goes in front of this investigator.
  */
 export function MapLane({
+  id,
   lane,
   owner,
   blockedFor,
   onPick,
 }: {
+  /** The group's element id, by which the phone's map brings the lane into view (`FollowLane`). */
+  id?: string | undefined;
   lane: Lane;
   owner: InvestigatorView;
   blockedFor?: InvestigatorView | undefined;
@@ -39,6 +42,7 @@ export function MapLane({
   const line = (n: number) => portrait.y + PORTRAIT_RADIUS + n * LINE_HEIGHT;
   return (
     <g
+      id={id}
       role="group"
       aria-label={t('map.lane.name', { investigator: owner.name })}
       data-lane={owner.id}

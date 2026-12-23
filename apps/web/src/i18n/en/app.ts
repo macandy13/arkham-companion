@@ -590,6 +590,8 @@ export const appTexts = {
     printedAction: '{{action}}.',
     victory: 'Victory {{points}}',
     abilities: 'Abilities and reminders',
+    cardText: 'Card text',
+    victoryText: 'Victory {{points}}.',
     engagedWith: 'engaged with {{investigator}}',
     lead: 'lead investigator',
     onTurn: 'their turn',
