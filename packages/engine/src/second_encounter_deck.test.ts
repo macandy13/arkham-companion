@@ -22,6 +22,11 @@ import {
   shuffleEncounterDeck,
   shuffleEncounterDiscard,
   discardEncounterCardsUntil,
+  leadDrawsDiscardingUntil,
+  shuffleSelfIntoEncounterDeck,
+  whenAdvanced,
+  blankAgenda,
+  fixed,
   PlayTable,
   type Command,
   type InvestigatorId,
@@ -325,6 +330,7 @@ describe("card effects on the drawer's encounter deck", () => {
     const table = PlayTable.start(
       twoDecks
         .withCard(instanceId('reshuffles'), reshuffles, spectralDeck)
+        .withCard(instanceId('spectral_next'), spectralTreachery, spectralDeck)
         .withCard(instanceId('old_spectral'), spectralTreachery, spectralDiscard)
         .withCard(instanceId('old_plain'), plainTreachery, encounterDiscard)
         .withCard(instanceId('standard_top'), plainTreachery, encounterDeck),
@@ -333,7 +339,7 @@ describe("card effects on the drawer's encounter deck", () => {
 
     table.resolveRevelation(instanceId('reshuffles'));
 
-    expect(idsIn(table.state, spectralDeck)).toEqual(['old_spectral']);
+    expect([...idsIn(table.state, spectralDeck)].sort()).toEqual(['old_spectral', 'spectral_next']);
     expect(idsIn(table.state, encounterDiscard)).toEqual(['reshuffles', 'old_plain']);
   });
 
@@ -355,5 +361,76 @@ describe("card effects on the drawer's encounter deck", () => {
 
     expect(idsIn(table.state, spectralDiscard)).toEqual(['spectral_wraith', 'spectral_mist']);
     expect(idsIn(table.state, encounterDeck)).toEqual(['standard_ghoul']);
+  });
+
+  it.each([
+    { revealer: bob, at: 'the plain parlor', lead: 'alice at the Spectral hall' },
+    { revealer: alice, at: 'the Spectral hall', lead: 'alice herself' },
+  ])(
+    'has the lead, $lead, discard off the spectral deck until an enemy that $revealer at $at revealed',
+    ({ revealer }) => {
+      const callsTheLead = blankTreachery('calls_the_lead', {
+        abilities: [whenRevealed(leadDrawsDiscardingUntil({ typeCode: 'enemy' }))],
+      });
+      const own = revealer === alice ? spectralDeck : encounterDeck;
+      const table = PlayTable.start(
+        twoDecks
+          .withCard(instanceId('calls_the_lead'), callsTheLead, own)
+          .withCard(instanceId('spectral_mist'), spectralTreachery, spectralDeck)
+          .withCard(instanceId('spectral_wraith'), wraith, spectralDeck)
+          .withCard(instanceId('spectral_below'), spectralTreachery, spectralDeck)
+          .withCard(instanceId('standard_ghoul'), ghoul, encounterDeck)
+          .withCard(instanceId('standard_below'), plainTreachery, encounterDeck),
+      );
+      table.drawEncounterCard(revealer);
+
+      table.resolveRevelation(instanceId('calls_the_lead'));
+
+      expect(idsIn(table.state, spectralDeck)).toEqual(['spectral_below']);
+      expect(idsIn(table.state, spectralDiscard)).toEqual(['spectral_mist']);
+      expect(idsIn(table.state, encounterDeck)).toContain('standard_ghoul');
+    },
+  );
+
+  it('shuffles a plain card alice at the Spectral hall reveals back into the spectral deck', () => {
+    const goesBack = blankTreachery('goes_back', {
+      abilities: [whenRevealed(...shuffleSelfIntoEncounterDeck())],
+    });
+    const table = PlayTable.start(
+      twoDecks
+        .withCard(instanceId('goes_back'), goesBack, spectralDeck)
+        .withCard(instanceId('spectral_next'), spectralTreachery, spectralDeck)
+        .withCard(instanceId('standard_top'), plainTreachery, encounterDeck),
+    );
+    table.drawEncounterCard(alice);
+
+    table.resolveRevelation(instanceId('goes_back'));
+
+    expect([...idsIn(table.state, spectralDeck)].sort()).toEqual(['goes_back', 'spectral_next']);
+    expect(idsIn(table.state, encounterDeck)).toEqual(['standard_top']);
+  });
+
+  it("keeps an agenda's discard on the standard deck while alice stands at the Spectral hall", () => {
+    const table = PlayTable.start(
+      twoDecks
+        .withAgenda(
+          instanceId('discarding_agenda'),
+          blankAgenda('discarding_agenda', fixed(9), {
+            abilities: [whenAdvanced(discardEncounterTop(1))],
+          }),
+        )
+        .withAgenda(
+          instanceId('last_agenda'),
+          blankAgenda('last_agenda', fixed(9), { stage: { number: 2 } }),
+        )
+        .withCard(instanceId('standard_top'), plainTreachery, encounterDeck)
+        .withCard(instanceId('standard_below'), plainTreachery, encounterDeck)
+        .withCard(instanceId('spectral_top'), spectralTreachery, spectralDeck),
+    );
+
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    expect(idsIn(table.state, encounterDeck)).toEqual(['standard_below']);
+    expect(idsIn(table.state, spectralDeck)).toEqual(['spectral_top']);
   });
 });
