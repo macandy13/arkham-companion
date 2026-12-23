@@ -14,6 +14,8 @@ A "cannot" is a `CardStats.restrictions` entry, never an ability.
   `restrictions: [{ cannot: 'moveInto', of: 'self', unrevealed: true }]`.
 - Locked Door, "The attached location cannot be investigated":
   `restrictions: [{ cannot: 'investigate', of: 'host' }]`.
+- In Pursuit of the Living, "Clues cannot be discovered at non-[[Spectral]] locations":
+  `restrictions: [{ cannot: 'discoverClues', of: 'eachLocation', matching: { withoutTrait: trait('Spectral') } }]`.
 - The Masked Hunter, "While you are engaged with The Masked Hunter, you cannot discover or spend clues":
   `restrictions: [{ cannot: ['discover', 'spend'], what: 'clues', of: 'threatArea' }]`.
 - Dissonant Voices, "You cannot play assets or events":
