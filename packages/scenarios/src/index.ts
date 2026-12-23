@@ -141,6 +141,16 @@ export {
 export { theWitchingHour, WITCHING_HOUR_WOODS } from './the_witching_hour/scenario';
 export { witchingHourResolutions } from './the_witching_hour/resolutions';
 export {
+  DEATHS_DOORSTEP_CODES,
+  DEATHS_DOORSTEP_RESOLUTIONS,
+  DEATHS_DOORSTEP_SETS,
+  deathsDoorstepCardDefs,
+  deathsDoorstepCards,
+  MANOR_ROOMS,
+} from './at_deaths_doorstep/cards';
+export { atDeathsDoorstep, MEIGER_MANOR } from './at_deaths_doorstep/scenario';
+export { deathsDoorstepResolutions } from './at_deaths_doorstep/resolutions';
+export {
   RIVER_OF_BLOOD_CODES,
   RIVER_OF_BLOOD_RESOLUTIONS,
   RIVER_OF_BLOOD_SETS,

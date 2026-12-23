@@ -73,7 +73,7 @@ describe('The Forgotten Age campaign definition', () => {
     expect(proposal).toEqual({
       kind: 'changes',
       changes: [
-        { kind: 'byHand', textKey: 'campaign.theForgottenAge.prologue.expeditionLeader' },
+        { kind: 'byHand', textKey: 'story.theForgottenAge.expeditionLeader' },
         { kind: 'supplyShop', code: roland.code, shop: PROLOGUE_SHOP, points: 7 },
         { kind: 'supplyShop', code: daisy.code, shop: PROLOGUE_SHOP, points: 7 },
       ],

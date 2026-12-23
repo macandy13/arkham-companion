@@ -24,15 +24,30 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Each investigator spends experience on deck upgrades.',
       },
     },
+    atDeathsDoorstep: {
+      setup: {
+        missingPersons:
+          'Check "Missing Persons" in the campaign log. Place 6 clues on the Entry Hall if Gavriella Mizrah\'s profile is not crossed off, on the Office for Jerome Davids, on the Billiards Room for Valentino Rivas and on the Balcony for Penny White. Then, as evenly as possible, remove as many of those clues as pieces of evidence were left behind.',
+      },
+      resolution: {
+        overTheThreshold:
+          'If Over the Threshold advanced: each investigator who had not resigned suffers 1 physical trauma.',
+        upgradeDecks: 'Each investigator spends experience on deck upgrades.',
+      },
+    },
   },
   scenarios: {
     disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
     theWitchingHour: 'The Witching Hour',
+    atDeathsDoorstep: "At Death's Doorstep",
   },
   campaigns: { theCircleUndone: 'The Circle Undone' },
   story: {
     theCircleUndone: {
-      interludes: { 'your-fate': 'The Tarot Reading' },
+      interludes: {
+        'your-fate': 'The Tarot Reading',
+        'the-price-of-progress': 'The Price of Progress',
+      },
       yourFate: {
         question: 'Anna Kaslow has read your fate in the cards. The lead investigator must decide:',
         accept: '“What can I do to avoid this fate?” (accept your fate)',
@@ -40,12 +55,39 @@ export const theCircleUndoneTexts = {
         addTarot:
           'Both cards go to the lead investigator: pick them for both. Before drawing their opening hand for The Witching Hour, they add The Tower · XVI and Ace of Rods to their deck, if they have them. They do not count toward deck size.',
       },
+      priceOfProgress: {
+        whereIsJosef: 'Where is Josef Meiger?',
+        victoryDisplay: 'In the victory display.',
+        beneathEntryHall: 'Beneath the Entry Hall.',
+        neither: 'Neither.',
+        compareSilverTwilight:
+          'Compare the number of Silver Twilight enemies in the victory display and beneath the Entry Hall:',
+        moreInVictoryDisplay: 'More in the victory display.',
+        equal: 'An equal number in each.',
+        moreBeneathEntryHall: 'More beneath the Entry Hall.',
+        lodge:
+          'Carl Sanford offers you a place in the Silver Twilight Lodge. The investigators must decide:',
+        refuse: '“I refuse to be a part of this.”',
+        agree: '“I agree.”',
+        lie: '“I agree.” (You are lying.)',
+      },
       acceptedYourFate: { yes: 'You have accepted your fate.' },
       rejectedYourFate: { yes: 'You have rejected your fate.' },
       witchesSpellWasBroken: {
         yes: "The witches' spell was broken.",
         no: "The witches' spell was cast.",
       },
+      escapedTheSpectralRealm: { yes: 'The investigators escaped the spectral realm.' },
+      learnedNothingOfTheLodgesSchemes: {
+        yes: "The investigators learned nothing of the Lodge's schemes.",
+      },
+      neverSeenOrHeardFromAgain: { yes: 'The investigators are never seen or heard from again.' },
+      josefDisappearedIntoTheMist: { yes: 'Josef disappeared into the mist.' },
+      rescuedJosef: { yes: 'The investigators rescued Josef.' },
+      josefIsAlive: { yes: 'Josef is alive and well.' },
+      enemiesOfTheLodge: { yes: 'The investigators are enemies of the Lodge.' },
+      membersOfTheLodge: { yes: 'The investigators are members of the Lodge.' },
+      deceivingTheLodge: { yes: 'The investigators are deceiving the Lodge.' },
       mementosDiscovered: 'Mementos Discovered',
     },
   },

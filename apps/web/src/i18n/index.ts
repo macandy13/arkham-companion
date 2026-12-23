@@ -5,12 +5,14 @@ import { brethrenOfAshTexts as brethrenOfAshDe } from './de/brethren_of_ash';
 import { childrenOfBloodTexts as childrenOfBloodDe } from './de/children_of_blood';
 import { nightOfTheZealotTexts as nightOfTheZealotDe } from './de/night_of_the_zealot';
 import { theCircleUndoneTexts as theCircleUndoneDe } from './de/the_circle_undone';
+import { theForgottenAgeTexts as theForgottenAgeDe } from './de/the_forgotten_age';
 import { appTexts as appEn } from './en/app';
 import { brethrenOfAshTexts as brethrenOfAshEn } from './en/brethren_of_ash';
 import { childrenOfBloodTexts as childrenOfBloodEn } from './en/children_of_blood';
 import { interludeTestTexts } from './en/interlude_test';
 import { nightOfTheZealotTexts as nightOfTheZealotEn } from './en/night_of_the_zealot';
 import { theCircleUndoneTexts as theCircleUndoneEn } from './en/the_circle_undone';
+import { theForgottenAgeTexts as theForgottenAgeEn } from './en/the_forgotten_age';
 
 /**
  * The sections a campaign's strings add to. Each campaign keeps its words in a file of its own per
@@ -50,9 +52,16 @@ export const campaignTexts: Record<'en' | 'de', readonly CampaignTexts[]> = {
     brethrenOfAshEn,
     childrenOfBloodEn,
     theCircleUndoneEn,
+    theForgottenAgeEn,
     ...(import.meta.env.MODE === 'e2e' ? [interludeTestTexts] : []),
   ],
-  de: [nightOfTheZealotDe, brethrenOfAshDe, childrenOfBloodDe, theCircleUndoneDe],
+  de: [
+    nightOfTheZealotDe,
+    brethrenOfAshDe,
+    childrenOfBloodDe,
+    theCircleUndoneDe,
+    theForgottenAgeDe,
+  ],
 };
 
 /** UI strings (not card text) per language; `en` is the fallback. */

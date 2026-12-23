@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { campaign } from '@arkham/engine';
+import { campaign, interludeId } from '@arkham/engine';
 import { makeCampaignLog } from '@arkham/engine/test/utils';
-import { CIRCLE_STORY, disappearanceAtTheTwilightEstate, theCircleUndone } from '../index';
+import {
+  atDeathsDoorstep,
+  CIRCLE_STORY,
+  disappearanceAtTheTwilightEstate,
+  theCircleUndone,
+  theWitchingHour,
+} from '../index';
 
 describe('The Circle Undone: the tarot reading before The Witching Hour', () => {
   /** The team's log once the prologue is played. */
@@ -51,4 +57,122 @@ describe('The Circle Undone: the tarot reading before The Witching Hour', () => 
 
     expect(earned).toEqual(['05042', '05040']);
   });
+});
+
+describe("The Circle Undone: Interlude II after At Death's Doorstep", () => {
+  /** The team's log once At Death's Doorstep is played and wrote the flag `ending`. */
+  const afterDoorstep = (ending: string) =>
+    makeCampaignLog({
+      scenarioIds: theCircleUndone.scenarios,
+      playedScenarios: [
+        { scenarioId: disappearanceAtTheTwilightEstate.id, outcome: { kind: 'noResolution' } },
+        { scenarioId: theWitchingHour.id, outcome: { kind: 'noResolution' } },
+        { scenarioId: atDeathsDoorstep.id, outcome: { kind: 'noResolution' } },
+      ],
+      playedInterludes: [interludeId('your-fate')],
+      position: 3,
+      story: { [ending]: { kind: 'flag', value: true } },
+    });
+  const escaped = afterDoorstep(CIRCLE_STORY.escapedTheSpectralRealm);
+  const interlude = campaign.findDueInterlude(theCircleUndone, escaped);
+  /** The commands the interlude writes for the players' `answers`, in the order it asks them. */
+  const written = (answers: number[]) => {
+    const proposal = interlude && campaign.proposeInterlude(escaped, interlude, answers);
+    return proposal?.kind === 'changes'
+      ? proposal.changes.flatMap((change) => (change.kind === 'command' ? [change.command] : []))
+      : [];
+  };
+  /** The answers to "Where is Josef Meiger?", in the order the guide lists them. */
+  const josef = { inVictoryDisplay: 0, beneathEntryHall: 1, neither: 2 };
+  /** The answers to the comparison of Silver Twilight enemies, asked when Josef is neither. */
+  const moreEnemies = { inVictoryDisplay: 0, equal: 1, beneathEntryHall: 2 };
+  /** The answers to Carl Sanford's offer. */
+  const lodge = { refuse: 0, agree: 1, lie: 2 };
+  const flag = (key: string) => ({
+    type: 'RecordStory',
+    key,
+    value: { kind: 'flag', value: true },
+  });
+
+  it('is due once the investigators escaped the spectral realm (R1)', () => {
+    expect(interlude?.id).toBe(interludeId('the-price-of-progress'));
+  });
+
+  it.each([
+    ['learned nothing of the Lodge’s schemes (R2)', CIRCLE_STORY.learnedNothingOfTheLodgesSchemes],
+    ['are never seen or heard from again (R3)', CIRCLE_STORY.neverSeenOrHeardFromAgain],
+  ])('is skipped when the investigators %s', (_, ending) => {
+    expect(campaign.findDueInterlude(theCircleUndone, afterDoorstep(ending))).toBeUndefined();
+  });
+
+  it.each<{ where: string; answers: number[] }>([
+    { where: 'in the victory display', answers: [josef.inVictoryDisplay] },
+    {
+      where: 'nowhere, with more Silver Twilight enemies in the victory display',
+      answers: [josef.neither, moreEnemies.inVictoryDisplay],
+    },
+    {
+      where: 'nowhere, with as many Silver Twilight enemies in each',
+      answers: [josef.neither, moreEnemies.equal],
+    },
+  ])(
+    'records Josef gone into the mist and the team enemies of the Lodge with Josef $where',
+    ({ answers }) => {
+      expect(written(answers)).toEqual([
+        flag(CIRCLE_STORY.josefDisappearedIntoTheMist),
+        flag(CIRCLE_STORY.enemiesOfTheLodge),
+      ]);
+    },
+  );
+
+  it('records Josef rescued and gives 2 bonus experience with Josef beneath the Entry Hall', () => {
+    expect(written([josef.beneathEntryHall, lodge.refuse])).toEqual(
+      expect.arrayContaining([
+        flag(CIRCLE_STORY.rescuedJosef),
+        expect.objectContaining({ type: 'AwardXp', amount: 2 }),
+      ]),
+    );
+  });
+
+  it('records Josef alive with more Silver Twilight enemies beneath the Entry Hall', () => {
+    expect(written([josef.neither, moreEnemies.beneathEntryHall, lodge.refuse])).toEqual([
+      flag(CIRCLE_STORY.josefIsAlive),
+      flag(CIRCLE_STORY.enemiesOfTheLodge),
+    ]);
+  });
+
+  it.each<{ where: string; answers: number[] }>([
+    { where: 'in the victory display', answers: [josef.inVictoryDisplay] },
+    { where: 'beneath the Entry Hall', answers: [josef.beneathEntryHall, lodge.agree] },
+  ])('ends with the deck upgrade R1 left to it, Josef $where', ({ answers }) => {
+    const proposal = interlude && campaign.proposeInterlude(escaped, interlude, answers);
+
+    expect(proposal?.kind === 'changes' && proposal.changes.at(-1)).toEqual({
+      kind: 'byHand',
+      textKey: 'scenario.atDeathsDoorstep.resolution.upgradeDecks',
+    });
+  });
+
+  it.each<{ answer: keyof typeof lodge; flags: string[]; cultists: number }>([
+    { answer: 'refuse', flags: [CIRCLE_STORY.enemiesOfTheLodge], cultists: 0 },
+    { answer: 'agree', flags: [CIRCLE_STORY.membersOfTheLodge], cultists: 1 },
+    {
+      answer: 'lie',
+      flags: [CIRCLE_STORY.membersOfTheLodge, CIRCLE_STORY.deceivingTheLodge],
+      cultists: 1,
+    },
+  ])(
+    'answers the Lodge with $answer after finding Josef alive: $flags and $cultists cultist token',
+    ({ answer, flags, cultists }) => {
+      const commands = written([josef.neither, moreEnemies.beneathEntryHall, lodge[answer]]);
+
+      expect(commands.filter((command) => command.type === 'RecordStory')).toEqual([
+        flag(CIRCLE_STORY.josefIsAlive),
+        ...flags.map(flag),
+      ]);
+      expect(commands.filter((command) => command.type === 'AddChaosToken')).toEqual(
+        Array(cultists).fill({ type: 'AddChaosToken', token: 'cultist' }),
+      );
+    },
+  );
 });

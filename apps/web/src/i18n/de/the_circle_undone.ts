@@ -24,15 +24,30 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
       },
     },
+    atDeathsDoorstep: {
+      setup: {
+        missingPersons:
+          'Sieh im Kampagnenlogbuch unter „Vermisste Personen“ nach. Lege 6 Hinweise auf die Entry Hall, falls Gavriella Mizrahs Profil nicht durchgestrichen ist, auf das Office für Jerome Davids, auf den Billiards Room für Valentino Rivas und auf den Balcony für Penny White. Entferne dann so gleichmäßig wie möglich so viele dieser Hinweise, wie Beweisstücke zurückgelassen wurden.',
+      },
+      resolution: {
+        overTheThreshold:
+          'Falls „Over the Threshold“ vorgerückt ist: Jeder Ermittler, der nicht aufgegeben hatte, erleidet 1 körperliches Trauma.',
+        upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
+      },
+    },
   },
   scenarios: {
     disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
     theWitchingHour: 'The Witching Hour',
+    atDeathsDoorstep: "At Death's Doorstep",
   },
   campaigns: { theCircleUndone: 'The Circle Undone' },
   story: {
     theCircleUndone: {
-      interludes: { 'your-fate': 'Die Tarot-Lesung' },
+      interludes: {
+        'your-fate': 'Die Tarot-Lesung',
+        'the-price-of-progress': 'Der Preis des Fortschritts',
+      },
       yourFate: {
         question:
           'Anna Kaslow hat dein Schicksal in den Karten gelesen. Der Ermittlungsleiter muss entscheiden:',
@@ -41,12 +56,41 @@ export const theCircleUndoneTexts = {
         addTarot:
           'Beide Karten bekommt der Ermittlungsleiter: Wähle ihn für beide. Bevor er seine Starthand für The Witching Hour zieht, fügt er Der Turm · XVI und As der Stäbe seinem Deck hinzu, falls er sie hat. Sie zählen nicht zur Deckgröße.',
       },
+      priceOfProgress: {
+        whereIsJosef: 'Wo ist Josef Meiger?',
+        victoryDisplay: 'In der Siegpunktzone.',
+        beneathEntryHall: 'Unter der Eingangshalle.',
+        neither: 'Weder noch.',
+        compareSilverTwilight:
+          'Vergleicht die Anzahl der Gegner mit dem Merkmal Silbernes Zwielicht in der Siegpunktzone und unter der Eingangshalle:',
+        moreInVictoryDisplay: 'Mehr in der Siegpunktzone.',
+        equal: 'Gleich viele an beiden Orten.',
+        moreBeneathEntryHall: 'Mehr unter der Eingangshalle.',
+        lodge:
+          'Carl Sanford bietet euch einen Platz in der Loge des Silbernen Zwielichts an. Die Ermittler müssen entscheiden:',
+        refuse: '„Ich weigere mich, Teil davon zu sein.“',
+        agree: '„Einverstanden.“',
+        lie: '„Einverstanden.“ (Ihr lügt.)',
+      },
       acceptedYourFate: { yes: 'Ihr habt euer Schicksal angenommen.' },
       rejectedYourFate: { yes: 'Ihr habt euer Schicksal abgelehnt.' },
       witchesSpellWasBroken: {
         yes: 'Der Zauber der Hexen wurde gebrochen.',
         no: 'Der Zauber der Hexen wurde gewirkt.',
       },
+      escapedTheSpectralRealm: { yes: 'Die Ermittler sind dem Geisterreich entkommen.' },
+      learnedNothingOfTheLodgesSchemes: {
+        yes: 'Die Ermittler haben nichts über die Pläne der Loge erfahren.',
+      },
+      neverSeenOrHeardFromAgain: {
+        yes: 'Von den Ermittlern hat man nie wieder etwas gesehen oder gehört.',
+      },
+      josefDisappearedIntoTheMist: { yes: 'Josef ist im Nebel verschwunden.' },
+      rescuedJosef: { yes: 'Die Ermittler haben Josef gerettet.' },
+      josefIsAlive: { yes: 'Josef ist wohlauf.' },
+      enemiesOfTheLodge: { yes: 'Die Ermittler sind Feinde der Loge.' },
+      membersOfTheLodge: { yes: 'Die Ermittler sind Mitglieder der Loge.' },
+      deceivingTheLodge: { yes: 'Die Ermittler täuschen die Loge.' },
       mementosDiscovered: 'Entdeckte Andenken',
     },
   },
