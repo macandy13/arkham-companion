@@ -519,6 +519,11 @@ export const appTexts = {
     cardText: 'Do its text at the table',
     cardTextNote: 'with your cards and on the board',
     doIt: 'Do it at the table',
+    setup: 'Setup',
+    openingHand: 'Draw your opening hand of {{count}} cards',
+    openingHandNote: 'set aside each weakness you draw and draw another',
+    mulligan: 'Take a mulligan if you like',
+    mulliganNote: 'set aside any of them, draw as many again, then shuffle them back',
     done: 'Done',
   },
   rejections: {
