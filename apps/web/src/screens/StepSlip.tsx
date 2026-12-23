@@ -2,12 +2,10 @@ import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } f
 import { useTranslation } from 'react-i18next';
 import type { BoardView, EncounterCardView, Reliance } from '@arkham/engine';
 import type { GameLogSource } from '../state/appStore';
-import type { SkippedEffect } from '../state/gameSession';
 import { automaticChanges, type AutomaticChanges } from '../log/gameLog';
 import { LineText } from '../log/LineText';
 import { DrawnCardLines } from '../encounter/DrawnCardLines';
 import type { DrawnCard } from '../encounter/drawnCards';
-import { SkippedEffectLines } from './SkippedEffectLines';
 import { Notice } from './Notice';
 
 /**
@@ -18,7 +16,7 @@ const CLOSES_AFTER_SECONDS = 10;
 
 /** One kind of news on the step slip: its kicker and its lines. */
 interface Section {
-  readonly kind: 'changes' | 'drawn' | 'skipped';
+  readonly kind: 'changes' | 'drawn';
   readonly kicker: string;
   readonly lines: ReactNode;
 }
@@ -26,29 +24,29 @@ interface Section {
 /**
  * The one slip that tells the players what a step did without asking them anything (MI.2b): what
  * the game did by itself (`automaticChanges`, M3.13a: the doom of the mythos phase, the resources
- * of the upkeep), the encounter cards drawn and where they went, and the effects to do by hand.
- * One step used to stack a box for each; now each kind is a section of one slip under its own
- * kicker, the first naming the slip, and one OK clears them all.
+ * of the upkeep), and the encounter cards drawn and where they went. One step used to stack a box
+ * for each; now each kind is a section of one slip under its own kicker, the first naming the slip,
+ * and one OK clears them all. What the players do with their own cards is no line here but the
+ * "At the table" dialog (`TableTasksDialog`), which stops the game until they are done.
  *
  * The changes are worked out here from the log, one bullet each, so only a step played while the
  * screen is open shows them: the step the game opened at, or went back to with Undo, has been seen
  * before. With them the slip offers Undo, which takes the step back. They stay until OK, Undo or the
  * next step, unless that step answers a dialog the told step opened, so changes made while the
- * dialog was open still show once it closes. The drawn cards and skipped effects are the last step's notices (`OpenGame.notices`),
- * which the store keeps across a reload until dismissed.
+ * dialog was open still show once it closes. The drawn cards are the last step's notice
+ * (`OpenGame.notices`), which the store keeps across a reload until dismissed.
  *
  * A slip that tells only what the game did closes by itself after `CLOSES_AFTER_SECONDS`, shown
  * as a line along its foot that drains, unless the players untick "Close by itself" (for the rest
  * of the game on this screen). The countdown waits while a dialog the step opened covers the board
- * (`held`) and starts afresh once it is answered. Drawn cards and effects to do by hand ask the
- * players to act at the table, so a slip with them stays until OK.
+ * (`held`) and starts afresh once it is answered. Drawn cards may ask the players to put them
+ * into play, so a slip with them stays until OK.
  */
 export function StepSlip({
   board,
   log,
   reliance,
   drawn,
-  skipped,
   onPutIntoPlay,
   onDismiss,
   onUndo,
@@ -61,7 +59,6 @@ export function StepSlip({
   /** How much the players rely on the helpers, which decides the changes told (`showsNotice`). */
   reliance: Reliance;
   drawn: readonly DrawnCard[];
-  skipped: readonly SkippedEffect[];
   onPutIntoPlay: (card: EncounterCardView) => void;
   /** Clears the last step's notices in the store; the changes this slip clears itself. */
   onDismiss: () => void;
@@ -78,7 +75,7 @@ export function StepSlip({
   const { t } = useTranslation();
   const [changes, clearChanges, told] = useShownChanges(log, reliance, held);
   const [closesItself, setClosesItself] = useState(true);
-  const onlyChanges = changes !== undefined && drawn.length === 0 && skipped.length === 0;
+  const onlyChanges = changes !== undefined && drawn.length === 0;
   const counting = onlyChanges && closesItself && !held;
   useEffect(() => {
     if (!counting) return;
@@ -109,12 +106,6 @@ export function StepSlip({
       kind: 'drawn',
       kicker: t('encounter.drawnLabel'),
       lines: <DrawnCardLines board={board} drawn={drawn} onPutIntoPlay={onPutIntoPlay} />,
-    });
-  if (skipped.length > 0)
-    sections.push({
-      kind: 'skipped',
-      kicker: t('skipped.label'),
-      lines: <SkippedEffectLines skipped={skipped} />,
     });
   const [first] = sections;
   if (first === undefined) return null;

@@ -318,7 +318,7 @@ describe('GameSession on The Gathering', () => {
 });
 
 describe('skippedEffects', () => {
-  it('leaves out the upkeep draw no card asked for, which the changes notice tells', () => {
+  it('turns the upkeep draw no card asked for into alder’s upkeep at the table', () => {
     const southside = instanceId('southside');
     const alder = investigatorId('alder');
     const { context, state } = newGame()
@@ -330,7 +330,9 @@ describe('skippedEffects', () => {
       { type: 'CommandDeferred', command: { type: 'DrawCards', investigatorId: alder, amount: 1 } },
     ]);
 
-    expect(notices).toEqual([]);
+    expect(notices).toEqual([
+      { kind: 'upkeep', investigatorId: alder, investigator: 'Alder Ashcroft', draw: 1 },
+    ]);
   });
 
   it('names the card whose ability asked alder to draw', () => {
