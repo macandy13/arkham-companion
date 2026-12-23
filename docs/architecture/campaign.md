@@ -83,7 +83,7 @@ Some scenarios are played by stand-ins instead of the team (`ScenarioDefinition.
 
 ## Interludes
 
-An interlude is story read between two scenarios that writes to the log (MC1.6e). `CampaignDefinition.interludes` lists them ([`interlude.ts`](../../packages/engine/src/campaign/interlude.ts)), each after the scenario it follows (`afterScenario`), or with none as a prologue before the first scenario (The Forgotten Age's supplies); `campaign.findDueInterlude` names the one due before the next scenario: after the last played scenario, not yet in `CampaignLog.playedInterludes`, and the campaign not over.
+An interlude is story read between two scenarios that writes to the log (MC1.6e). `CampaignDefinition.interludes` lists them ([`interlude.ts`](../../packages/engine/src/campaign/interlude.ts)), each after the scenario it follows (`afterScenario`), or with none as a prologue before the first scenario (The Forgotten Age's supplies); `campaign.findDueInterlude` names the one due before the next scenario: after the last played scenario, not yet in `CampaignLog.playedInterludes`, its `when` (a `LogCondition`) holding if it has one, and the campaign not over. `when` is how a resolution's "Skip Interlude II" is modelled: the interlude asks for the note only the other resolutions leave out (The Circle Undone's The Price of Progress needs "escaped the spectral realm"), so the skipping resolution writes nothing extra.
 
 Its `InterludeStep`s are a resolution's steps that need no ended game (record, a record choice, chaos tokens, XP, trauma, story cards, killed/insane/devoured, the end of the campaign, by hand), where `each` is the living team (with `choose`, one of them), plus:
 

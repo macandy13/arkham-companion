@@ -20,6 +20,7 @@ import {
   type SupplyShop,
   type SupplyTarget,
   type InterludeDefinition,
+  type InterludeId,
   type InterludeStep,
   type Difficulty,
 } from '../index';
@@ -70,6 +71,30 @@ describe('findDueInterlude', () => {
 
     expect(campaign.findDueInterlude(withPrologue, log)?.id).toBe(due);
   });
+
+  it.each<{ escaped: boolean; due: InterludeId | undefined }>([
+    { escaped: true, due: theSurvivors },
+    { escaped: false, due: undefined },
+  ])(
+    'offers an interlude played only if they escaped when escaped is $escaped',
+    ({ escaped, due }) => {
+      const onlyIfEscaped: CampaignDefinition = {
+        ...definition,
+        interludes: [
+          {
+            ...interludeOf(),
+            when: { kind: 'story', story: { kind: 'flag', key: 'escaped', value: true } },
+          },
+        ],
+      };
+      const log = {
+        ...afterFirstScenario,
+        story: { escaped: { kind: 'flag' as const, value: escaped } },
+      };
+
+      expect(campaign.findDueInterlude(onlyIfEscaped, log)?.id).toBe(due);
+    },
+  );
 });
 
 describe('proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, Agnes none)', () => {
@@ -756,6 +781,19 @@ describe('applyInterlude', () => {
 
     expect(
       campaignRejectionOf(() => campaign.applyInterlude(campaignContext, lost, interludeOf(), [])),
+    ).toEqual({ code: 'interludeNotDue', interludeId: theSurvivors });
+  });
+
+  it('refuses an interlude whose condition the log does not meet', () => {
+    const onlyIfEscaped: InterludeDefinition = {
+      ...interludeOf(),
+      when: { kind: 'story', story: { kind: 'flag', key: 'escaped', value: true } },
+    };
+
+    expect(
+      campaignRejectionOf(() =>
+        campaign.applyInterlude(campaignContext, afterFirstScenario, onlyIfEscaped, []),
+      ),
     ).toEqual({ code: 'interludeNotDue', interludeId: theSurvivors });
   });
 
