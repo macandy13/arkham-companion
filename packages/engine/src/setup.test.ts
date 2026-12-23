@@ -1984,6 +1984,55 @@ describe('compileSetup record', () => {
   });
 });
 
+describe('compileSetup removeChaosTokens', () => {
+  const ctx = { cards: cardDbFrom([investigatorCardStats(roland), ...standardInvestigatorCards]) };
+  /**
+   * "We should be wary of them": every cultist and tablet leaves, 1 elder thing joins. Standalone,
+   * the bag holds a 0, a cultist and a tablet.
+   */
+  const def = makeDefinition({
+    id: scenarioId('threads'),
+    chaosBag: { easy: [], standard: ['0', 'cultist', 'tablet'], hard: [], expert: [] },
+    setup: [
+      { kind: 'removeChaosTokens', tokens: ['cultist', 'tablet'], lasts: 'campaign' },
+      { kind: 'addChaosTokens', tokens: ['elderThing'], lasts: 'campaign' },
+    ],
+  });
+  const startedIn = (options: Parameters<typeof scenario.compileSetup>[1]) =>
+    execute(
+      { ...ctx, scenario: def },
+      emptyState(),
+      scenario.compileSetup({ ...ctx, scenario: def }, options),
+    ).state;
+
+  it('takes every cultist and tablet out of the bag for the campaign before the elder thing joins', () => {
+    const state = startedIn({
+      seed: 1,
+      investigators: [{ id: investigatorId('roland'), code: roland.code }],
+      campaign: makeCampaignLog({
+        investigators: [rolandMember],
+        chaosBag: ['0', 'cultist', 'tablet', 'tablet', 'skull'],
+        scenarioIds: [scenarioId('threads')],
+      }),
+    });
+
+    expect(state.chaosBag).toEqual(['0', 'skull', 'elderThing']);
+    expect(state.chaosBagChanges).toEqual([
+      { token: 'cultist', change: 'remove' },
+      { token: 'tablet', change: 'remove' },
+      { token: 'tablet', change: 'remove' },
+      { token: 'elderThing', change: 'add' },
+    ]);
+  });
+
+  it('leaves the standalone bag as it is', () => {
+    const state = startedIn(makeSetupOptions({}));
+
+    expect(state.chaosBag).toEqual(['0', 'cultist', 'tablet']);
+    expect(state.chaosBagChanges).toEqual([]);
+  });
+});
+
 describe('setupChoicesOf with the players’ answers', () => {
   const yes = { kind: 'flag', value: true } as const;
   /** Standalone, the players pick who got the relic; hiding it with Harlan asks about their path. */

@@ -77,6 +77,17 @@ export function handleStartScenario(
       : [started];
   // A standalone game's bag already stands for the campaign so far, so it takes none of them.
   const campaign = cmd.campaign;
+  const removedKinds = new Set(cmd.campaignChaosTokensRemoved ?? []);
+  const removed = campaign
+    ? started.chaosBag
+        .filter((token) => removedKinds.has(token))
+        .map((token): ChaosBagChanged => ({
+          type: 'ChaosBagChanged',
+          token,
+          change: 'remove',
+          lasts: 'campaign',
+        }))
+    : [];
   const tokens = campaign
     ? (cmd.campaignChaosTokens ?? []).map((token): ChaosBagChanged => ({
         type: 'ChaosBagChanged',
@@ -100,6 +111,7 @@ export function handleStartScenario(
   }));
   return [
     ...shuffled,
+    ...removed,
     ...tokens,
     ...records,
     ...readyEnemyEngagements(ctx, replay(shuffled, state)),
