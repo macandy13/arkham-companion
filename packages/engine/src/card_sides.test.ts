@@ -16,6 +16,11 @@ import {
   replay,
   setAside,
   direct,
+  eachInPlay,
+  forEachCard,
+  thatCard,
+  turnOver,
+  whenAdvanced,
   PlayTable,
   takeHorror,
   type CardAction,
@@ -125,6 +130,36 @@ describe('FlipCard', () => {
     const rejection = rejectionFrom(context, state, { type: 'FlipCard', cardId: cardToTurn });
 
     expect(rejection).toEqual({ code: 'noOtherSide', cardId: cardToTurn });
+  });
+});
+
+describe('a card effect that turns cards over', () => {
+  /** "Flip each location to its Spectral side", on the agenda's back. */
+  const deathsDescent = blankAgenda('deaths_descent', fixed(8), {
+    abilities: [
+      whenAdvanced(forEachCard(eachInPlay({ typeCode: 'location' }), turnOver(thatCard()))),
+    ],
+  });
+  const brook = instanceId('brook');
+
+  it('turns the hall and the brook to their Spectral sides as the agenda advances', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall', { back: cardCode('spectral_hall') }), {
+        revealed: true,
+      })
+      .withLocation(brook, blankLocation('brook', { back: cardCode('spectral_brook') }), {
+        revealed: true,
+      })
+      .withCardData(blankLocation('spectral_hall'))
+      .withCardData(blankLocation('spectral_brook'))
+      .withAgenda(instanceId('deaths_descent'), deathsDescent)
+      .withAgenda(instanceId('deaths_approach'), blankAgenda('deaths_approach', fixed(7)))
+      .start();
+
+    const next = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+
+    expect(next.cards[hall]?.code).toBe(cardCode('spectral_hall'));
+    expect(next.cards[brook]?.code).toBe(cardCode('spectral_brook'));
   });
 });
 
