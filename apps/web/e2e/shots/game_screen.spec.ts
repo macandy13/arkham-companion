@@ -8,6 +8,7 @@ import {
   ghoulPriestExhaustedExport,
   ghoulPriestInCellarExport,
   lockedDoorOnRivertownExport,
+  midnightMasksForTwoExport,
   midnightMasksStartedExport,
   rolandHurtExport,
   rolandThreatenedExport,
@@ -1015,6 +1016,34 @@ test('Arkham in The Midnight Masks on a phone, its tiles at the far level: large
   await expect(map.getByRole('img', { name: 'Connection symbol: moon', exact: true })).toHaveCSS(
     'opacity',
     '0',
+  );
+});
+
+// Arkham fitted to a phone draws its tiles at the far level, where each pawn is a dot in its
+// investigator's class colour: Roland Banks a guardian's blue ringed for his turn, the Fake Seeker
+// a seeker's orange beside him (ML.5b). A tablet fits Arkham at the middle level and can't zoom out
+// past the fit.
+test('Arkham for two on a phone: Roland Banks and the Fake Seeker as dots in their class colours', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a tablet or computer draws Arkham at the middle level');
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  await resumeImportedGame(
+    page,
+    'The Midnight Masks for two',
+    midnightMasksForTwoExport('The Midnight Masks for two'),
+  );
+  const map = page.getByRole('figure', { name: 'Arkham' });
+
+  await expect(map.getByRole('img', { name: /^Roland Banks/ })).toHaveAttribute(
+    'data-class',
+    'guardian',
+  );
+  await expect(map.getByRole('img', { name: /^Fake Seeker/ })).toHaveAttribute(
+    'data-class',
+    'seeker',
   );
 });
 
