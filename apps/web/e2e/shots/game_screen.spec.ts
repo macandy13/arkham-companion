@@ -481,7 +481,7 @@ test('the opening hands at the table as The Gathering starts for Roland Banks an
 
   const atTheTable = page.getByRole('dialog', { name: 'At the table' });
   const openingHand = [
-    'Draw your opening hand of 5 cards set aside each weakness you draw and draw another',
+    'Draw your opening hand of 5 cards set aside each weakness you draw, draw another, and shuffle the weaknesses back once your hand is set',
     'Take a mulligan if you like set aside any of them, draw as many again, then shuffle them back',
   ];
   await expect(atTheTable.getByRole('group', { name: 'Roland Banks' }).locator('label')).toHaveText(

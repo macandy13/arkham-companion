@@ -158,11 +158,7 @@ export function TableTasksDialog({
     }
   }
 
-  const kicker = effects.some(({ kind }) => kind === 'openingHand')
-    ? 'tableTasks.setup'
-    : effects.some(({ kind }) => kind === 'upkeep')
-      ? 'tableTasks.upkeep'
-      : 'tableTasks.byHand';
+  const kicker = kickerOf(effects);
   return (
     <ModalDialog aria-labelledby="table-tasks-title" data-dialog="table-tasks" onCancel={onDone}>
       <hgroup>
@@ -192,4 +188,14 @@ export function TableTasksDialog({
       </form>
     </ModalDialog>
   );
+}
+
+/**
+ * Why the dialog opens, as its kicker: the setup when a game starts, the upkeep phase, or else a
+ * card's effect to do by hand.
+ */
+function kickerOf(effects: readonly SkippedEffect[]): string {
+  if (effects.some(({ kind }) => kind === 'openingHand')) return 'tableTasks.setup';
+  if (effects.some(({ kind }) => kind === 'upkeep')) return 'tableTasks.upkeep';
+  return 'tableTasks.byHand';
 }

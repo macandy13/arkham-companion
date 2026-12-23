@@ -332,12 +332,6 @@ export function pilesFilledExport(title: string): Buffer {
 }
 
 /**
- * An export file of a solo game of The Gathering titled `title` in which the house map is in
- * play while Roland Banks is still in the Study, so two maps are visible at once. No scenario reaches
- * this yet (act 1 removes the Study as it opens the house), so the house is added directly; it
- * shows the map tabs.
- */
-/**
  * An export file of a two-player game of The Gathering titled `title`, just set up for Roland Banks
  * and Daisy Walker: nobody has played a step, so it opens asking for their opening hands.
  */
@@ -361,6 +355,12 @@ export function gatheringStartedForTwoExport(title: string): Buffer {
   return exportOf(title, table, 'gathering_started_for_two');
 }
 
+/**
+ * An export file of a solo game of The Gathering titled `title` in which the house map is in
+ * play while Roland Banks is still in the Study, so two maps are visible at once. No scenario reaches
+ * this yet (act 1 removes the Study as it opens the house), so the house is added directly; it
+ * shows the map tabs.
+ */
 export function twoMapsExport(title: string): Buffer {
   const table = PlayTable.setUp(
     {

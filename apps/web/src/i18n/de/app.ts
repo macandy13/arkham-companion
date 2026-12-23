@@ -524,7 +524,8 @@ export const appTexts = {
     doIt: 'Handelt sie am Tisch ab',
     setup: 'Spielaufbau',
     openingHand: 'Ziehe deine Starthand von {{count}} Karten',
-    openingHandNote: 'lege jede gezogene Schwäche beiseite und ziehe eine andere',
+    openingHandNote:
+      'lege jede gezogene Schwäche beiseite, ziehe eine andere und mische die Schwächen zurück, sobald deine Hand steht',
     mulligan: 'Nimm einen Mulligan, wenn du willst',
     mulliganNote:
       'lege beliebig viele davon beiseite, ziehe ebenso viele neu und mische sie zurück',

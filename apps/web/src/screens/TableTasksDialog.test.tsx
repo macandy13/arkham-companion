@@ -78,7 +78,7 @@ describe('TableTasksDialog', () => {
 
     expect(screen.getByRole('dialog', { name: 'At the table' }).textContent).toContain('Setup');
     const openingHand = [
-      'Draw your opening hand of 5 cards set aside each weakness you draw and draw another',
+      'Draw your opening hand of 5 cards set aside each weakness you draw, draw another, and shuffle the weaknesses back once your hand is set',
       'Take a mulligan if you like set aside any of them, draw as many again, then shuffle them back',
     ];
     expect([rowsOf('Roland Banks'), rowsOf('Daisy Walker')]).toEqual([openingHand, openingHand]);
