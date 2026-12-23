@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Difficulty,
+  type Zone,
   CommandRejected,
+  encounterDeck,
+  encounterDeckName,
+  namedEncounterDeck,
+  sameZone,
+  trait,
   emptyState,
   execute,
   blankAgenda,
@@ -683,6 +689,56 @@ describe('compileSetup buildEncounterDeck', () => {
     );
 
     expect(rejection).toEqual({ code: 'unknownEncounterSet', encounterCode: 'typo' });
+  });
+});
+
+describe('compileSetup with a spectral encounter deck beside the standard one', () => {
+  const spectral = trait('Spectral');
+  const wraith = blankEnemy('wraith', {
+    encounterCode: encounterSetCode('haunting'),
+    traits: [spectral],
+    quantity: 2,
+  });
+  const spectralCurse = blankTreachery('spectral_curse', {
+    encounterCode: encounterSetCode('haunting'),
+    traits: [spectral],
+  });
+  const rat = blankEnemy('rat', { encounterCode: encounterSetCode('haunting'), quantity: 2 });
+  const spectralTrap = blankTreachery('spectral_trap', { traits: [spectral] });
+  const ctx = {
+    cards: cardDbFrom([wraith, spectralCurse, rat, spectralTrap, ...standardInvestigatorCards]),
+    scenario: makeDefinition({
+      secondEncounterDeck: { name: encounterDeckName('spectral'), trait: spectral },
+      setup: [
+        { kind: 'buildEncounterDeck', sets: [encounterSetCode('haunting')] },
+        { kind: 'shuffleIntoEncounterDeck', codes: [cardCode('spectral_trap')] },
+      ],
+    }),
+  };
+  const command = scenario.compileSetup(ctx, makeSetupOptions());
+  const codesIn = (zone: Zone) =>
+    command.cards.filter((card) => sameZone(card.zone, zone)).map((card) => card.code);
+
+  it('builds the Spectral cards into the spectral deck, shuffled-in ones too', () => {
+    expect(codesIn(namedEncounterDeck(encounterDeckName('spectral')))).toEqual([
+      'wraith',
+      'wraith',
+      'spectral_curse',
+      'spectral_trap',
+    ]);
+  });
+
+  it('builds the other cards into the standard deck', () => {
+    expect(codesIn(encounterDeck)).toEqual(['rat', 'rat']);
+  });
+
+  it('shuffles both decks as the scenario starts', () => {
+    const { events } = execute(ctx, emptyState(), command);
+
+    expect(events.flatMap((event) => (event.type === 'DeckShuffled' ? [event.zone] : []))).toEqual([
+      encounterDeck,
+      namedEncounterDeck(encounterDeckName('spectral')),
+    ]);
   });
 });
 

@@ -329,7 +329,7 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: (ctx, state, command) => handleResolveRevelation(ctx, state, command),
   },
   ShuffleEncounterDiscard: {
-    handle: (_ctx, state, cmd) => handleShuffleEncounterDiscard(state, cmd),
+    handle: (ctx, state, cmd) => handleShuffleEncounterDiscard(ctx, state, cmd),
   },
   DiscardEncounterCardsUntil: { handle: handleDiscardEncounterCardsUntil },
   ShuffleEncounterDeck: { handle: (_ctx, state) => handleShuffleEncounterDeck(state) },
