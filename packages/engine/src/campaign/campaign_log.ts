@@ -69,6 +69,14 @@ export function countRecord(value: StoryValue | undefined): number {
   return value?.kind === 'count' ? value.value : 0;
 }
 
+/**
+ * The names a `list` record holds; none for no record. A record of another kind holds none
+ * either, and writing a list over it is refused (`storyRecordProblem`).
+ */
+export function listRecord(value: StoryValue | undefined): readonly string[] {
+  return value?.kind === 'list' ? value.entries : [];
+}
+
 /** How many of `supply` `investigator` carries; 0 for one they never had or used up. */
 export function suppliesOf(investigator: CampaignInvestigator, supply: SupplyId): number {
   return investigator.supplies?.[supply] ?? 0;
