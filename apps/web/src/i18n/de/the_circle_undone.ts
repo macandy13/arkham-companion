@@ -35,11 +35,21 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
       },
     },
+    theSecretName: {
+      resolution: {
+        upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
+        theBlackBook:
+          'Ein beliebiger Ermittler darf Das Schwarze Buch in sein Deck aufnehmen; es zählt nicht zur Deckgröße. Wählt ihn aus, oder nehmt Das Schwarze Buch und den Totenkopf-Marker aus der Liste, wenn es niemand will.',
+        familiarAndWitch:
+          'Wurde Brown Jenkin mindestens einmal besiegt, erhält jeder Ermittler 1 Bonus-Erfahrung. Dasselbe gilt für Nahab.',
+      },
+    },
   },
   scenarios: {
     disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
     theWitchingHour: 'The Witching Hour',
     atDeathsDoorstep: "At Death's Doorstep",
+    theSecretName: 'The Secret Name',
   },
   campaigns: { theCircleUndone: 'The Circle Undone' },
   story: {
@@ -47,6 +57,7 @@ export const theCircleUndoneTexts = {
       interludes: {
         'your-fate': 'Die Tarot-Lesung',
         'the-price-of-progress': 'Der Preis des Fortschritts',
+        'tell-the-lodge': 'Die Loge fragt nach den Hexen',
       },
       yourFate: {
         question:
@@ -72,6 +83,12 @@ export const theCircleUndoneTexts = {
         agree: '„Einverstanden.“',
         lie: '„Einverstanden.“ (Ihr lügt.)',
       },
+      tellTheLodge: {
+        question:
+          'Carl Sanford fragt, ob die Kreatur mit etwas zusammenhängen könnte, das ihr gesehen habt. Die Ermittler müssen entscheiden:',
+        tell: 'Erzählt der Loge von den Hexen im Wald.',
+        lie: 'Sagt ihm, dass ihr keinen Zusammenhang kennt. (Ihr lügt.)',
+      },
       acceptedYourFate: { yes: 'Ihr habt euer Schicksal angenommen.' },
       rejectedYourFate: { yes: 'Ihr habt euer Schicksal abgelehnt.' },
       witchesSpellWasBroken: {
@@ -91,6 +108,10 @@ export const theCircleUndoneTexts = {
       enemiesOfTheLodge: { yes: 'Die Ermittler sind Feinde der Loge.' },
       membersOfTheLodge: { yes: 'Die Ermittler sind Mitglieder der Loge.' },
       deceivingTheLodge: { yes: 'Die Ermittler täuschen die Loge.' },
+      toldTheLodgeAboutTheCoven: { yes: 'Die Ermittler haben der Loge vom Hexenzirkel erzählt.' },
+      hidTheirKnowledgeOfTheCoven: {
+        yes: 'Die Ermittler haben ihr Wissen über den Hexenzirkel verborgen.',
+      },
       mementosDiscovered: 'Entdeckte Andenken',
     },
   },
