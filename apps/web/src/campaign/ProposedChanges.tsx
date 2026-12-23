@@ -135,6 +135,7 @@ function commandGroup(command: CampaignCommand): ChangeGroup {
     case 'EndCampaign':
     case 'StartCampaign':
     case 'AdvanceScenario':
+    case 'ReplayScenario':
     case 'CompleteInterlude':
     case 'AdjustCampaign':
       return 'notes';
@@ -242,6 +243,8 @@ export function useDescribeCommand(
         return t('resolution.removeToken', { token: t(`chaosToken.${command.token}`) });
       case 'EndCampaign':
         return t(`resolution.campaignEnds.${command.result}`);
+      case 'ReplayScenario':
+        return t('resolution.replay');
       case 'StartCampaign':
       case 'SpendXp':
       case 'ReplaceInvestigator':

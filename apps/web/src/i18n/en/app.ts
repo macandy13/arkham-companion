@@ -1379,6 +1379,8 @@ export const appTexts = {
       lost: 'The campaign ends: the investigators lost.',
       survived: 'The campaign ends.',
     },
+    replay:
+      'Play this scenario again from its setup: nothing else from this game goes into the log, and no one earns experience.',
     failed:
       'The campaign log refused these changes, so nothing was written. Check the choices and try again.',
     later: 'Not yet',

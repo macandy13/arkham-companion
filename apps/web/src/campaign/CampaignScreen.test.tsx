@@ -198,6 +198,25 @@ describe('CampaignScreen', () => {
     });
   });
 
+  describe('after a game of The Gathering that must be replayed', () => {
+    it('leaves The Gathering unticked and next', async () => {
+      const { gameStore, campaignId } = await storeCampaign(() => [
+        {
+          type: 'ScenarioPlayed',
+          scenarioId: gathering,
+          outcome: { kind: 'resolution', id: resolutionId('R2') },
+          replayed: true,
+        },
+      ]);
+      renderLog(gameStore, `/campaign/${campaignId}`);
+      const scenarios = await screen.findByRole('region', { name: 'Scenarios' });
+
+      const gatheringItem = within(scenarios).getByText('The Gathering').closest('li')!;
+      expect(within(gatheringItem).getByRole('checkbox')).toHaveProperty('checked', false);
+      expect(gatheringItem.getAttribute('aria-current')).toBe('step');
+    });
+  });
+
   describe('after The Gathering, with an interlude "The Survivors" before The Midnight Masks', () => {
     const theSurvivors = interludeId('the_survivors');
     const nightOfTheZealot = findCampaign(campaignDefinitionId('night-of-the-zealot'))!;

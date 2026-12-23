@@ -256,7 +256,8 @@ function ScenarioList({ log }: { readonly log: CampaignLog }) {
       <h2 id="campaign-scenarios-title">{t('campaignLog.scenarios')}</h2>
       <ol>
         {log.scenarioIds.map((id, i) => {
-          const played = log.playedScenarios.find((p) => p.scenarioId === id);
+          // A replayed game doesn't tick the scenario off: it is played again.
+          const played = log.playedScenarios.find((p) => p.scenarioId === id && !p.replayed);
           const scenario = findScenario(id);
           const isNext = i === log.position && log.result === undefined;
           return (
