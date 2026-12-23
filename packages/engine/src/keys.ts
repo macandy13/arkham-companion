@@ -48,20 +48,6 @@ export function keysControlledBy(state: GameState, investigatorId: InvestigatorI
   });
 }
 
-/**
- * Whether `investigatorId` may take the keys on their location now (`TakeKeys`): it holds at least
- * one key and no clues.
- */
-export function canTakeKeys(state: GameState, investigatorId: InvestigatorId): boolean {
-  const locationId = state.investigators.find(({ id }) => id === investigatorId)?.locationId;
-  const location = locationId === undefined ? undefined : state.cards[locationId];
-  return (
-    location !== undefined &&
-    keysOnCard(state, location.id).length > 0 &&
-    (location.tokens.clue ?? 0) === 0
-  );
-}
-
 /** The set-aside keys, in `keysOf` order. */
 export function setAsideKeys(state: GameState): Key[] {
   return keysOf(state).filter((key) => keyPlace(state, key)?.kind === 'setAside');

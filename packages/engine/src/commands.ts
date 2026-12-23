@@ -1069,7 +1069,8 @@ export interface UncoverLocation {
 /**
  * Puts `key` at `to`: set aside at setup, on a card ("place the [skull] key on …"), or under an
  * investigator's control, as a card effect or the players by hand say. Produces `KeyMoved`;
- * rejected for a key the scenario has none of when `to` is not set aside (`keyNotThere`).
+ * rejected for a key the scenario has none of when `to` is not set aside (`keyNotThere`), and for
+ * a card not in play or an investigator out of the game.
  */
 export interface MoveKey {
   type: 'MoveKey';
@@ -1090,7 +1091,8 @@ export interface PlaceRandomKey {
 /**
  * Rules Reference, "Keys": "If a location with a key on it has no clues, an investigator may take
  * control of each of the location's keys as a [free] ability." `investigatorId` takes every key on
- * their location. Produces a `KeyMoved` per key; rejected while the location has clues or no key
+ * their location: the rule doesn't say where the investigator must be, and the app reads it as
+ * at the location, like a location's own abilities and its clues. Produces a `KeyMoved` per key; rejected while the location has clues or no key
  * (`noKeysToTake`).
  */
 export interface TakeKeys {
@@ -1102,7 +1104,8 @@ export interface TakeKeys {
  * Rules Reference, "Keys": "As an [action] ability, an investigator may give any number of their
  * keys to another investigator at the same location." `from` gives `keys` to `to`; the action is
  * spent by the caller like any other. Produces a `KeyMoved` per key; rejected for a key `from`
- * doesn't control (`keyNotThere`) or a `to` elsewhere (`notAtSameLocation`).
+ * doesn't control (`keyNotThere`), for no keys or `to` being `from` (`noKeysToGive`), or a `to`
+ * elsewhere (`notAtSameLocation`).
  */
 export interface GiveKeys {
   type: 'GiveKeys';

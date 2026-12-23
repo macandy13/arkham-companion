@@ -98,7 +98,6 @@ export {
   type ResolvingCardView,
 } from './board_view';
 export {
-  canTakeKeys,
   keyPlace,
   keysControlledBy,
   keysOnCard,

@@ -163,6 +163,8 @@ export type Rejection =
   | { code: 'keyNotThere'; key: Key }
   /** `TakeKeys` at a location that still has clues, or with no key on it. */
   | { code: 'noKeysToTake'; investigatorId: InvestigatorId }
+  /** `GiveKeys` of no keys, or to the giver themself rather than another investigator. */
+  | { code: 'noKeysToGive'; investigatorId: InvestigatorId }
   /** `GiveKeys` to an investigator not at the giver's location. */
   | { code: 'notAtSameLocation'; investigatorId: InvestigatorId }
   /** `RecordCampaignStory` in a standalone game, which keeps no campaign log. */
@@ -524,6 +526,8 @@ function describe(r: Rejection): string {
       return `the ${r.key} key is not there`;
     case 'noKeysToTake':
       return `${r.investigatorId} has no keys to take here`;
+    case 'noKeysToGive':
+      return `${r.investigatorId} gives no keys to another investigator`;
     case 'notAtSameLocation':
       return `${r.investigatorId} is not at the same location`;
     case 'noCampaign':

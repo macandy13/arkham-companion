@@ -124,6 +124,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   nothingToPick: 'never',
   keyNotThere: 'expected',
   noKeysToTake: 'expected',
+  noKeysToGive: 'expected',
   notAtSameLocation: 'expected',
   blankCounterName: 'never',
   noCampaign: 'never',
