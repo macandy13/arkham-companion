@@ -42,9 +42,9 @@ test('the house map with Roland Banks in the Hallway', async ({ page }) => {
 });
 
 // Zoomed in as far as the map goes, its tiles are drawn wide enough to reach the near level
-// (ML.6b): the Hallway's card text lies on a sheet over its art's lower half; the other rooms,
-// whose cards the mock catalog prints no text for, keep their art clear.
-test('the house map zoomed in to the near level, the Hallway’s card text on its art', async ({
+// (ML.6b): each tile lays itself out like its card, the art on top, the shroud and clues under
+// it, and the Hallway's card text on the page below; the mock catalog prints none for the others.
+test('the house map zoomed in to the near level, each tile laid out like its card', async ({
   page,
   pictureOf,
   isMobile,

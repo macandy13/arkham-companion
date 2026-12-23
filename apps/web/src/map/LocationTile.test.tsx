@@ -23,35 +23,41 @@ describe('LocationTile at the near level', () => {
       .withLocation(hallway, blankLocation('hallway'), { revealed: true }),
   );
 
-  // Over the art an empty sheet would only hide it, so a card the catalog prints nothing for
-  // keeps its art clear.
+  // The tile keeps its 150 height on the map and lays itself out like the card: the art window
+  // (from 10, under the name plate) ends at 96, where the page with the text begins, so a card
+  // without text shows a blank page.
   it.each([
-    { printed: 'A mock effect.', sheet: 'A mock effect.' },
-    { printed: undefined, sheet: null },
-  ])('lays the sheet over the art with the printed text $printed: $sheet', ({ printed, sheet }) => {
-    render(
-      <PlayingOn table={table}>
-        <CardTextsContext value={() => (printed ? { text: printed } : undefined)}>
-          <svg>
-            <TileLevelContext value="near">
-              <LocationTile
-                location={table.board.location(hallway)}
-                attached={[]}
-                remindersOn={() => []}
-                sheet={table.board.cardFace(hallway)}
-                enemies={[]}
-                investigators={[]}
-                turnOrder={table.board}
-                dragOf={() => undefined}
-                x={0}
-                y={0}
-              />
-            </TileLevelContext>
-          </svg>
-        </CardTextsContext>
-      </PlayingOn>,
-    );
+    { printed: 'A mock effect.', page: 'A mock effect.' },
+    { printed: undefined, page: '' },
+  ])(
+    'ends the art at 96 and prints $printed on the page below it: "$page"',
+    ({ printed, page }) => {
+      render(
+        <PlayingOn table={table}>
+          <CardTextsContext value={() => (printed ? { text: printed } : undefined)}>
+            <svg>
+              <TileLevelContext value="near">
+                <LocationTile
+                  location={table.board.location(hallway)}
+                  attached={[]}
+                  remindersOn={() => []}
+                  sheet={table.board.cardFace(hallway)}
+                  enemies={[]}
+                  investigators={[]}
+                  turnOrder={table.board}
+                  dragOf={() => undefined}
+                  x={0}
+                  y={0}
+                />
+              </TileLevelContext>
+            </svg>
+          </CardTextsContext>
+        </PlayingOn>,
+      );
 
-    expect(screen.queryByRole('region', { name: 'Card text' })?.textContent ?? null).toBe(sheet);
-  });
+      const tile = screen.getByRole('group', { name: 'hallway' });
+      expect(tile.querySelectorAll(':scope > rect')[1]?.getAttribute('height')).toBe(`${96 - 10}`);
+      expect(screen.getByRole('region', { name: 'Card text' }).textContent).toBe(page);
+    },
+  );
 });

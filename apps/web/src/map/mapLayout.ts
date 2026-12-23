@@ -211,16 +211,22 @@ const STRIP = {
 export const SHEET = { height: 72 } as const;
 
 /**
- * Where the text sheet lies on a map tile at the near level (ML.6b, `TileLevel`): over the art's
- * lower half, between the pills under the name plate and the foot's arch, in from the pawns' and
- * enemies' columns at the edges, since a tile on the map can't grow into the row below it.
+ * A map tile at the near level (ML.6b, `TileLevel`), laid out top to bottom like the printed card
+ * while keeping its size, so the map neither grows nor moves as it zooms in: the art window ends at
+ * `page.y` (`artWindow`), the foot plate with the set medallion, the shroud and clue discs and the
+ * tokens rises by `footLift` face units to stand on the page's top edge, and the page below holds
+ * the card's text (`TextSheet`), in from the pawns' and enemies' columns at the edges (`text`).
  */
-export const SHEET_OVER_ART: Box = (() => {
+export const NEAR_TILE = (() => {
+  const pageTop = 96;
   const side = CONTENT.pawnRadius + CONTENT.pawnGap;
-  const top = PILLS_BOX.y + PILLS_BOX.height;
-  // The foot's arch rises three quarters of its lift above the bottom edge, in face units.
-  const archTop = (LOCATION_FACE.foot.y - (LOCATION_FACE.foot.lift * 3) / 4) * TILE_PER_SCAN;
-  return { x: side, y: top, width: TILE.width - 2 * side, height: archTop - CONTENT.pawnGap - top };
+  const below = TILE.height - pageTop;
+  return {
+    footLift: below / TILE_PER_SCAN,
+    artWindow: { ...ART_WINDOW, height: pageTop - ART_TOP },
+    page: { x: 0, y: pageTop, width: TILE.width, height: below },
+    text: { x: side, y: pageTop, width: TILE.width - 2 * side, height: below },
+  } as const;
 })();
 
 /**
