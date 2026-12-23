@@ -1,3 +1,4 @@
+import type { Key } from './keys';
 import { assertNever, drawWithoutReplacement, duplicates, unique } from '@arkham/util';
 import {
   findCurrentScenarioId,
@@ -357,6 +358,16 @@ export interface ByHandStep {
   textKey: string;
 }
 
+/**
+ * Sets `keys` aside, out of play (Rules Reference, "Keys"; For the Greater Good: "Set 1 [skull]
+ * token, 1 [cultist] token, 1 [tablet] token, and 1 [elder_thing] token aside … These tokens are
+ * keys"). Card effects place them later (`PlaceRandomKey`).
+ */
+export interface SetAsideKeysStep {
+  kind: 'setAsideKeys';
+  keys: readonly Key[];
+}
+
 /** Each investigator begins the game with `clues` clues from the token pool. */
 export interface InvestigatorsStartWithStep {
   kind: 'investigatorsStartWith';
@@ -411,6 +422,7 @@ type PlacingStep =
   | AddChaosTokensStep
   | RemoveChaosTokensStep
   | RecordStep
+  | SetAsideKeysStep
   | ByHandStep;
 
 /** Mixed into the setup seed for the location picks (`withPickedLocations`). */
@@ -487,6 +499,8 @@ interface SetupDraft {
   readonly records: readonly SetupRecord[];
   /** Clues each investigator begins with (`investigatorsStartWith`). */
   readonly investigatorClues: number;
+  /** The keys `setAsideKeys` steps set aside, in setup order. */
+  readonly keys: readonly Key[];
   /** The translation keys of the `byHand` steps taken, in setup order. */
   readonly byHand: readonly string[];
 }
@@ -560,6 +574,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     campaignChaosTokensRemoved: [],
     records: [],
     investigatorClues: 0,
+    keys: [],
     byHand: [],
   };
   const draft = steps.reduce((state, step) => applyStep(state, step, env), initial);
@@ -588,6 +603,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
       campaignChaosTokensRemoved: draft.campaignChaosTokensRemoved,
     }),
     ...(draft.records.length > 0 && { records: draft.records }),
+    ...(draft.keys.length > 0 && { keys: draft.keys }),
     ...(draft.byHand.length > 0 && { byHand: draft.byHand }),
   };
 }
@@ -768,6 +784,7 @@ export function storyReadsOfSetup(
       case 'addChaosTokens':
       case 'removeChaosTokens':
       case 'record':
+      case 'setAsideKeys':
       case 'byHand':
         return [];
       default:
@@ -945,6 +962,7 @@ export function setupChoicesOf(
         case 'investigatorsStartWith':
         case 'addChaosTokens':
         case 'removeChaosTokens':
+        case 'setAsideKeys':
         case 'byHand':
           break;
         default:
@@ -1075,6 +1093,7 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'addChaosTokens':
     case 'removeChaosTokens':
     case 'record':
+    case 'setAsideKeys':
     case 'byHand':
       return step;
     case 'attach':
@@ -1158,6 +1177,8 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
       return step.lasts === 'scenario'
         ? draft
         : { ...draft, records: [...draft.records, { key: step.key, value: step.value }] };
+    case 'setAsideKeys':
+      return { ...draft, keys: [...draft.keys, ...step.keys] };
     case 'byHand':
       return { ...draft, byHand: [...draft.byHand, step.textKey] };
   }

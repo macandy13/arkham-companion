@@ -1897,6 +1897,14 @@ export function shuffleSelfIntoEncounterDeck(): AbilityEffect[] {
   return [move(self(), encounterDeck, 'shuffled')];
 }
 
+/**
+ * "Place 1 random set-aside key on it" (For the Greater Good's Lobby, Vault, Lodge Jailor): on
+ * `card`, the ability's own card by default (`PlaceRandomKey`); nothing once no key is set aside.
+ */
+export function placeRandomKey(card: RelativeCard = self()): AbilityEffect {
+  return { type: 'PlaceRandomKey', cardId: card };
+}
+
 /** "Shuffle the encounter deck." */
 export function shuffleEncounterDeck(): ShuffleEncounterDeck & AbilityEffect {
   return { type: 'ShuffleEncounterDeck' };

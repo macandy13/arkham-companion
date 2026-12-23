@@ -1,3 +1,5 @@
+import type { KeyMoved } from './events';
+import { setAsideKey } from './keys';
 import { cardStats, type EngineContext } from './cards';
 import type { StartScenario, StartingCard, StartingInvestigator } from './commands';
 import { allEncounterPiles } from './encounter_decks';
@@ -107,6 +109,11 @@ export function handleStartScenario(
           value,
         }))
     : [];
+  const keys = (cmd.keys ?? []).map((key): KeyMoved => ({
+    type: 'KeyMoved',
+    key,
+    to: setAsideKey,
+  }));
   const byHand = (cmd.byHand ?? []).map((textKey): DecisionRequested => ({
     type: 'DecisionRequested',
     decision: setupByHandDecision(textKey),
@@ -116,6 +123,7 @@ export function handleStartScenario(
     ...removed,
     ...tokens,
     ...records,
+    ...keys,
     ...readyEnemyEngagements(ctx, replay(shuffled, state)),
     ...byHand,
   ];

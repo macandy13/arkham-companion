@@ -1,3 +1,4 @@
+import { handleGiveKeys, handleMoveKey, handlePlaceRandomKey, handleTakeKeys } from './handle_keys';
 import { handleModify } from './lasting_modifiers';
 import type { EngineContext } from './cards';
 import { handleUseAbility } from './ability_uses';
@@ -334,6 +335,10 @@ const COMMAND_SPECS: CommandSpecs = {
   DiscardEncounterCardsUntil: { handle: handleDiscardEncounterCardsUntil },
   ShuffleEncounterDeck: { handle: (_ctx, state) => handleShuffleEncounterDeck(state) },
   ShuffleScenarioDeck: { handle: (_ctx, state, cmd) => handleShuffleScenarioDeck(state, cmd) },
+  MoveKey: { handle: (_ctx, state, cmd) => handleMoveKey(state, cmd) },
+  PlaceRandomKey: { handle: (_ctx, state, cmd) => handlePlaceRandomKey(state, cmd) },
+  TakeKeys: { handle: (_ctx, state, cmd) => handleTakeKeys(state, cmd) },
+  GiveKeys: { handle: (_ctx, state, cmd) => handleGiveKeys(state, cmd) },
   EngageReadyEnemies: { handle: readyEnemyEngagements },
   // `handle` turns it into an `ability` step before any handler would see it.
   ResolveEffect: { handle: () => [] },

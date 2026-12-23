@@ -14,6 +14,7 @@ The whole table is one serialisable value, [`GameState`](../../packages/engine/s
 
 - A random pick by hand ("a set-aside location at random", "a random investigator") is one [`PickAtRandom`](../../packages/engine/src/handle_random.ts) among card or investigator ids, drawn with the seeded RNG like a shuffle, so it replays and undoes like any step. The pick stays in `GameMeta.lastRandomPick` with a running number, for the screen to show the pick it asked for.
 - Scenario counters the players name (time, shelter, the strength of the abyss) live in `GameState.counters`, by name in the order added. [`ChangeScenarioCounter`](../../packages/engine/src/handle_counters.ts) steps one by `by` (adding it at 0 first, so `by: 0` adds it) and `RemoveScenarioCounter` takes it off; both produce `ScenarioCounterChanged` with `from` and `to`, which the game log words. A counter is game state, not campaign log: like tokens on a scenario card it ends with the scenario, and only what a resolution tells the players to record goes into the log.
+- Keys (For the Greater Good, Rules Reference "Keys") live in `GameState.keys`, each key by its symbol at one [`KeyPlace`](../../packages/engine/src/keys.ts): set aside, on a card in play, or held by an investigator. A key is not a card, so it has no instance; the setup step `setAsideKeys` lists the scenario's keys and every later move is one `KeyMoved`. [`PlaceRandomKey`](../../packages/engine/src/handle_keys.ts) draws one set-aside key with the seeded RNG (a card effect, `placeRandomKey()`), `TakeKeys` is the [free] ability on a cleared location, `GiveKeys` hands keys over at the same location and `MoveKey` is the by-hand move. `BoardView.keys` reads them back.
 
 Location connections come from the symbols the cards print, plus a graph on each [`GameMap`](../../packages/engine/src/map.ts) for those no card prints.
 
@@ -40,6 +41,7 @@ interface GameState {
   chaosBagChanges: ChaosBagChange[];   // in-game bag changes that last for the campaign
   storyRecordedInGame?: string[];      // story keys the players wrote in the log during the game
   counters?: ScenarioCounter[];        // the players' named counters on the scenario card
+  keys?: Partial<Record<Key, KeyPlace>>; // where each of the scenario's keys is
   sealedTokens: SealedToken[];         // out of the bag on an investigator or a card in play, until released
   agenda: StageDeckState; act: StageDeckState; // current card of each deck
   scenario: unknown;                     // per-scenario state
