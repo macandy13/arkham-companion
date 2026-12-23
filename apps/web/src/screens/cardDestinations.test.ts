@@ -28,6 +28,7 @@ import {
   threatAreaOf,
   trait,
   victoryDisplay,
+  type Zone,
 } from '@arkham/engine';
 import {
   cardDestinations,
@@ -159,41 +160,32 @@ describe('cardDestinations', () => {
 
   describe('with a Spectral second encounter deck', () => {
     const spectral = encounterDeckName('spectral');
-    /** dissonant_voices of the masks set lies in the discard pile `pile`. */
-    const boardWithVoicesIn = (pile: typeof encounterDiscard) =>
+    const spectralDeckEnds: CardDestination[] = [
+      { to: 'secondDeck', deck: spectral, end: 'top' },
+      { to: 'secondDeck', deck: spectral, end: 'bottom' },
+      { to: 'secondDeck', deck: spectral, end: 'shuffled' },
+    ];
+    /** dissonant_voices of the masks set lies in `pile`. */
+    const boardWithVoicesIn = (pile: Zone) =>
       PlayTable.start(
         newGame()
           .withSecondEncounterDeck({ name: spectral, trait: trait('Spectral') })
           .withLocation(study, blankLocation('study'), { revealed: true })
           .withCard(voices, blankTreachery('dissonant_voices', { encounterCode: masks }), pile),
       ).board;
-    const piles = (board: ReturnType<typeof boardWithVoicesIn>) =>
-      cardDestinations(board, { id: voices, type: 'treachery', encounterSet: masks }).filter(
-        ({ to }) =>
-          to === 'discard' ||
-          to === 'secondDiscard' ||
-          to === 'encounterDeck' ||
-          to === 'secondDeck',
-      );
+    const pilesFor = (pile: Zone) =>
+      cardDestinations(boardWithVoicesIn(pile), {
+        id: voices,
+        type: 'treachery',
+        encounterSet: masks,
+      }).filter(({ to }) => to === 'discard' || to === 'encounterDeck' || to === 'secondDeck');
 
-    it('offers the Spectral discard pile and the Spectral deck after the standard ones', () => {
-      expect(piles(boardWithVoicesIn(encounterDiscard))).toEqual([
-        { to: 'secondDiscard', deck: spectral },
-        ...deckEnds,
-        { to: 'secondDeck', deck: spectral, end: 'top' },
-        { to: 'secondDeck', deck: spectral, end: 'bottom' },
-        { to: 'secondDeck', deck: spectral, end: 'shuffled' },
-      ]);
+    it('offers one discard, which follows the card’s trait, and the Spectral deck after the encounter deck', () => {
+      expect(pilesFor(setAside)).toEqual([{ to: 'discard' }, ...deckEnds, ...spectralDeckEnds]);
     });
 
-    it('offers the standard discard pile but not the Spectral one for a card in the Spectral discard pile', () => {
-      expect(piles(boardWithVoicesIn(namedEncounterDiscard(spectral)))).toEqual([
-        { to: 'discard' },
-        ...deckEnds,
-        { to: 'secondDeck', deck: spectral, end: 'top' },
-        { to: 'secondDeck', deck: spectral, end: 'bottom' },
-        { to: 'secondDeck', deck: spectral, end: 'shuffled' },
-      ]);
+    it('leaves out the discard for a card already in the Spectral discard pile', () => {
+      expect(pilesFor(namedEncounterDiscard(spectral))).toEqual([...deckEnds, ...spectralDeckEnds]);
     });
   });
 
@@ -235,10 +227,6 @@ describe('destinationEffects', () => {
     {
       destination: { to: 'scenarioDeck', deck: scenarioDeckName('cultist'), end: 'shuffled' },
       effects: [move(voices, scenarioDeck(scenarioDeckName('cultist')), 'shuffled')],
-    },
-    {
-      destination: { to: 'secondDiscard', deck: encounterDeckName('spectral') },
-      effects: [move(voices, namedEncounterDiscard(encounterDeckName('spectral')), 'top')],
     },
     {
       destination: { to: 'secondDeck', deck: encounterDeckName('spectral'), end: 'shuffled' },

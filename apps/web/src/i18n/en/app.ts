@@ -930,7 +930,6 @@ export const appTexts = {
     discardCaption: 'Discard',
     ways: 'Move {{card}} to…',
     discard: 'Discard {{card}}',
-    secondDiscard: 'Into the {{pile}}',
     deck: {
       top: 'On top of the encounter deck',
       bottom: 'At the bottom of the encounter deck',

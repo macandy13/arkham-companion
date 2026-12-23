@@ -10,9 +10,11 @@ import {
   execute,
   instanceId,
   investigatorId,
+  move,
   namedEncounterDeck,
   namedEncounterDiscard,
   newGame,
+  threatAreaOf,
   trait,
   direct,
   takeDamage,
@@ -236,6 +238,17 @@ describe('a second encounter deck told apart by the Spectral trait', () => {
     table.play({ type: 'DefeatEnemy', enemyId: instanceId('wraith') });
 
     expect(idsIn(table.state, spectralDiscard)).toEqual(['wraith']);
+  });
+
+  it.each([
+    { card: 'spectral_mist', code: spectralTreachery, pile: spectralDiscard },
+    { card: 'rotting_remains', code: plainTreachery, pile: encounterDiscard },
+  ])('discards $card by hand onto the discard pile of its trait', ({ card, code, pile }) => {
+    const table = PlayTable.start(twoDecks.withCard(instanceId(card), code, threatAreaOf(alice)));
+
+    table.play(move(instanceId(card), encounterDiscard));
+
+    expect(idsIn(table.state, pile)).toEqual([card]);
   });
 
   it.each([

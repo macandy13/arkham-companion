@@ -487,32 +487,7 @@ describe('SecondEncounterPiles', () => {
     expect(secondView(table).discard).toEqual([]);
   });
 
-  it.each([
-    {
-      button: 'On top of the Spectral encounter deck',
-      place: { kind: 'encounterDeck', deck: spectral },
-    },
-  ])(
-    'moves Ghostly Presence from the Spectral discard pile when the players tap "$button"',
-    async ({ button, place }) => {
-      const table = spectralTable();
-      showPiles(table);
-      fireEvent.click(
-        screen.getByRole('button', {
-          name: 'Spectral discard pile, 1 card, Ghostly Presence on top',
-        }),
-      );
-      fireEvent.click(screen.getByRole('button', { name: 'Move Ghostly Presence to…' }));
-
-      fireEvent.click(screen.getByRole('button', { name: button }));
-
-      await waitFor(() =>
-        expect(table.board.placeOf(instanceId('ghostly_presence'))).toEqual(place),
-      );
-    },
-  );
-
-  it('discards Ghostly Presence from the Spectral discard pile onto the standard one with its primary button', async () => {
+  it('puts Ghostly Presence from the Spectral discard pile on top of the Spectral encounter deck', async () => {
     const table = spectralTable();
     showPiles(table);
     fireEvent.click(
@@ -520,12 +495,14 @@ describe('SecondEncounterPiles', () => {
         name: 'Spectral discard pile, 1 card, Ghostly Presence on top',
       }),
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Move Ghostly Presence to…' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Discard Ghostly Presence' }));
+    fireEvent.click(screen.getByRole('button', { name: 'On top of the Spectral encounter deck' }));
 
     await waitFor(() =>
       expect(table.board.placeOf(instanceId('ghostly_presence'))).toEqual({
-        kind: 'encounterDiscard',
+        kind: 'encounterDeck',
+        deck: spectral,
       }),
     );
   });

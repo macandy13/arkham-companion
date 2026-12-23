@@ -437,7 +437,7 @@ export const appTexts = {
   },
   toast: { label: 'Nicht möglich', dismiss: 'OK', fallback: 'Das ist gerade nicht möglich.' },
   notice: { dismiss: 'OK' },
-  /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
+  /** A scenario's second encounter deck (`EncounterDeckName`): deck, discard pile, header label. */
   encounterDecks: {
     spectral: {
       deck: 'Spektrales Begegnungsdeck',
@@ -445,6 +445,7 @@ export const appTexts = {
       label: 'Spektral',
     },
   },
+  /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
   scenarioDecks: {
     cultist: 'Kultistendeck',
     exploration: 'Erkundungsdeck',
@@ -939,7 +940,6 @@ export const appTexts = {
     discardCaption: 'Ablegen',
     ways: '{{card}} legen nach …',
     discard: '{{card}} ablegen',
-    secondDiscard: 'Auf den {{pile}}',
     deck: {
       top: 'Oben auf das Begegnungsdeck',
       bottom: 'Unter das Begegnungsdeck',
