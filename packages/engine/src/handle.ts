@@ -1,4 +1,4 @@
-import { defeatedEnemyKeyEvents } from './handle_keys';
+import { keysLeavingPlay, keysLeftPlayEvents, type KeysLeavingPlay } from './handle_keys';
 import { actionPayment } from './action_costs';
 import { findInvestigator, isActiveInvestigator } from './investigators';
 import { effectOrigin, missingCopies, resolveEffect } from './abilities';
@@ -129,16 +129,25 @@ interface Resolution {
   readonly causes: ChangeCause[];
   /** The cause of the step being resolved, which `emit` gives its events. */
   cause: ChangeCause;
+  /**
+   * The cards that left play with keys on them since the last defeat check, noted by `emit` as
+   * each event moves one, while the card's location can still be read; `emitWithDefeatChecks`
+   * moves their keys.
+   */
+  keysLeavingPlay: KeysLeavingPlay[];
 }
 
 function newResolution(ctx: EngineContext, state: GameState): Resolution {
-  return { ctx, state, events: [], causes: [], cause: PLAYER_CAUSE };
+  return { ctx, state, events: [], causes: [], cause: PLAYER_CAUSE, keysLeavingPlay: [] };
 }
 
 /** Appends `events` to the chain and applies them to its state. */
 function emit(resolution: Resolution, events: readonly Event[]): void {
   for (const event of events) {
-    resolution.state = apply(resolution.state, event);
+    const before = resolution.state;
+    resolution.state = apply(before, event);
+    if (before.keys !== undefined)
+      resolution.keysLeavingPlay.push(...keysLeavingPlay(resolution.ctx, before, resolution.state));
     resolution.events.push(event);
     resolution.causes.push(resolution.cause);
   }
@@ -148,10 +157,12 @@ function emit(resolution: Resolution, events: readonly Event[]): void {
 function checkpoint(resolution: Resolution): () => void {
   const { state } = resolution;
   const length = resolution.events.length;
+  const leaving = [...resolution.keysLeavingPlay];
   return () => {
     resolution.state = state;
     resolution.events.length = length;
     resolution.causes.length = length;
+    resolution.keysLeavingPlay = leaving;
   };
 }
 
@@ -498,9 +509,8 @@ function emitWithDefeatChecks(resolution: Resolution, events: readonly Event[]):
   emit(resolution, enemyDefeats);
   const released = releasedFromCardsOutOfPlay(resolution.state);
   emit(resolution, released);
-  const keyTakers = [...events, ...enemyDefeats]
-    .filter((event) => event.type === 'EnemyDefeated')
-    .flatMap((defeated) => defeatedEnemyKeyEvents(resolution.state, defeated));
+  const left = resolution.keysLeavingPlay.splice(0);
+  const keyTakers = left.flatMap((card) => keysLeftPlayEvents(resolution.state, card));
   emit(resolution, keyTakers);
   return [...events, ...defeats, ...enemyDefeats, ...released, ...keyTakers];
 }

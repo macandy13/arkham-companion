@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { rejectionOf } from '../test/utils';
 import {
+  atLocation,
+  blankAgenda,
+  blankAsset,
   blankEnemy,
+  defeatEnemy,
+  eachEnemy,
+  encounterDiscard,
+  fixed,
   blankLocation,
   engagedWith,
   instanceId,
@@ -9,6 +16,7 @@ import {
   newGame,
   placeRandomKey,
   PlayTable,
+  whenAdvanced,
   whenRevealed,
   type InstanceId,
   type InvestigatorId,
@@ -218,6 +226,22 @@ describe('giving keys as an action', () => {
     expect(table.board.investigator(alice).actions).toBe(2);
   });
 
+  it('costs Alice nothing as a free action', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('lobby'), { revealed: true })
+        .withInvestigator(alice, { locationId: lobby })
+        .withInvestigator(bob, { locationId: lobby })
+        .withSetAsideKeys(['skull'])
+        .withTurnOf(alice),
+    );
+    table.play({ type: 'MoveKey', key: 'skull', to: heldBy(alice) });
+
+    table.play({ type: 'GiveKeys', from: alice, to: bob, keys: ['skull'], asAction: 'free' });
+
+    expect(table.board.investigator(alice).actions).toBe(3);
+  });
+
   it('provokes an attack of opportunity from the ghoul engaged with Alice before Bob gets the key', () => {
     const table = PlayTable.start(
       newGame()
@@ -266,6 +290,37 @@ describe('the keys of a defeated enemy', () => {
     expect(table.board.keys).toEqual([{ key: 'cultist', place }]);
   });
 
+  it('asks too when the players discard the Lodge Jailor by hand', () => {
+    const table = jailorWithKey();
+
+    table.play({ type: 'MoveCard', cardId: lodgeJailor, to: encounterDiscard });
+    table.answerOnly('keys to location');
+
+    expect(table.board.keys).toEqual([{ key: 'cultist', place: onCard(lobby) }]);
+  });
+
+  it('asks for the Lodge Jailor when one effect defeats every enemy at once', () => {
+    /** "When this agenda advances, defeat each enemy." */
+    const purge = blankAgenda('purge', fixed(1), {
+      abilities: [whenAdvanced(defeatEnemy(eachEnemy({})))],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('lobby'), { revealed: true })
+        .withInvestigator(alice, { locationId: lobby })
+        .withCard(lodgeJailor, blankEnemy('Lodge Jailor'), engagedWith(alice))
+        .withCard(instanceId('acolyte'), blankEnemy('Acolyte'), engagedWith(alice))
+        .withAgenda(instanceId('purge'), purge)
+        .withAgenda(instanceId('aftermath'), blankAgenda('aftermath', fixed(5)))
+        .withSetAsideKeys(['cultist']),
+    );
+    table.play({ type: 'MoveKey', key: 'cultist', to: onCard(lodgeJailor) });
+
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    expect(table.state.pending.map(({ id }) => id)).toEqual([`enemyKeys:${lodgeJailor}`]);
+  });
+
   it('asks nothing for an enemy without keys', () => {
     const table = jailorWithKey();
     table.play({ type: 'MoveKey', key: 'cultist', to: onCard(lobby) });
@@ -273,6 +328,25 @@ describe('the keys of a defeated enemy', () => {
     table.play({ type: 'DefeatEnemy', enemyId: lodgeJailor });
 
     expect(table.state.pending).toEqual([]);
+  });
+});
+
+describe('the keys of a story asset that leaves play', () => {
+  it('puts the key on the Puzzle Box back on the Lobby as the box is discarded', () => {
+    const puzzleBox = instanceId('puzzle_box');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('lobby'), { revealed: true })
+        .withInvestigator(alice, { locationId: lobby })
+        .withCard(puzzleBox, blankAsset('Puzzle Box'), atLocation(lobby))
+        .withSetAsideKeys(['skull']),
+    );
+    table.play({ type: 'MoveKey', key: 'skull', to: onCard(puzzleBox) });
+
+    table.play({ type: 'MoveCard', cardId: puzzleBox, to: encounterDiscard });
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.board.keys).toEqual([{ key: 'skull', place: onCard(lobby) }]);
   });
 });
 
