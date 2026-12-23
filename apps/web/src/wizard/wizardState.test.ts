@@ -75,6 +75,7 @@ describe('offeredTargets', () => {
         'disappearance-at-the-twilight-estate',
         'the-witching-hour',
         'at-deaths-doorstep',
+        'the-secret-name',
       ],
     },
     {
@@ -116,6 +117,7 @@ describe('offeredTargets', () => {
         'disappearance-at-the-twilight-estate',
         'the-witching-hour',
         'at-deaths-doorstep',
+        'the-secret-name',
       ],
     },
     { owned: ['dwl'], scenarios: [] },
