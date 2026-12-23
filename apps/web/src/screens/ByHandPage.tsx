@@ -7,14 +7,17 @@ import { useCardTexts } from '../catalog/cardTexts';
 import { ActionGroup } from './ActionRow';
 import { MoveToAction } from './MoveToAction';
 import { RemindAction, type HolderChoice } from './RemindAction';
+import { TaskRows } from './TaskRows';
 import { usePlay } from './PlayContext';
 
 /**
  * The page of a drawn card the game runs no rules of (MH.8b2, the engine's `byHand` decision): a
- * line saying the players do it by hand, the card's text from the catalog, and the by-hand steps
- * the engine accepts while it waits, in the Adjust group: Move to… (attach it, put it in a threat
- * area, shuffle it back; a tap discards it) and Remind, which asks where the reminder goes, since
- * the card itself leaves play once done (`byHandHolders`). Done, the brass primary, answers the
+ * line saying the app doesn't run it, the card's text from the catalog, the job it leaves to the
+ * players as a row to tick off in the look of every job at the table (`TaskRows`, MF.4), the
+ * investigator who drew it named in the kicker above, and the by-hand steps the engine accepts
+ * while it waits, in the Adjust group: Move to… (attach it, put it in a threat area, shuffle it
+ * back; a tap discards it) and Remind, which asks where the reminder goes, since the card itself
+ * leaves play once done (`byHandHolders`). Done, the brass primary, answers the
  * decision: the game places a card still where it was drawn (discarded) and goes on. Undo takes
  * back the last step, as on every decision page.
  */
@@ -31,6 +34,12 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
       {text !== undefined && (
         <section aria-label={t('decision.cardText')}>{cardParagraphs(text)}</section>
       )}
+      <TaskRows
+        label={t('tableTasks.byHand')}
+        tasks={[
+          { kind: 'effect', text: t('tableTasks.cardText'), from: t('tableTasks.cardTextNote') },
+        ]}
+      />
       <footer>
         {card && (
           <ActionGroup title={t('cardActions.adjust')}>

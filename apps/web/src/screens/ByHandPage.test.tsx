@@ -60,6 +60,19 @@ describe('ByHandPage', () => {
     expect(screen.getByRole('region', { name: 'Card text' }).textContent).toBe(fogText);
   });
 
+  it('lists doing its text at the table as a job to tick off, which answers nothing', () => {
+    const table = fogDrawn();
+    renderFirstDecision(table);
+
+    const job = screen.getByRole<HTMLInputElement>('checkbox', {
+      name: 'Do its text at the table with your cards and on the board',
+    });
+    fireEvent.click(job);
+
+    expect(job.checked).toBe(true);
+    expect(table.board.decisions).toHaveLength(1);
+  });
+
   it('reminds of Whispering Fog on the study, picked first, as it waits', async () => {
     const table = fogDrawn();
     renderFirstDecision(table);

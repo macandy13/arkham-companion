@@ -516,6 +516,8 @@ export const appTexts = {
     upkeep: 'Upkeep phase',
     ready: 'Ready your exhausted cards',
     handSize: 'Discard down to your hand size of {{count}} cards',
+    cardText: 'Do its text at the table',
+    cardTextNote: 'with your cards and on the board',
     done: 'Done',
   },
   rejections: {
@@ -1266,7 +1268,7 @@ export const appTexts = {
     byHand: 'Do {{card}} by hand',
     setupByHandDone: 'Done at the table',
     doneByHand: 'Done',
-    byHandHint: 'The app doesn’t run this card. Do its text on the board, then tap Done.',
+    byHandHint: 'The app doesn’t run this card.',
     cardText: 'Card text',
     reaction: 'Use the reaction of {{card}}?',
     useReaction: 'Use it',
