@@ -284,7 +284,7 @@ function stepCommands(
     case 'checkDoomThreshold':
       return [{ type: 'CheckDoomThreshold' }];
     case 'drawEncounterCard':
-      return canDrawEncounter(state, step.investigatorId)
+      return canDrawEncounter(ctx, state, step.investigatorId)
         ? [encounterDraw(step.investigatorId)]
         : [];
     case 'huntersMove':

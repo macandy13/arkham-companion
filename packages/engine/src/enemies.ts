@@ -13,7 +13,8 @@ import { cardsInZone, matchesCard, requireCard, traitsOf, type CardFilter } from
 import { playerOrder, findInvestigator } from './investigators';
 import { cardHasKeyword } from './card_keywords';
 import { CommandRejected } from './rejection';
-import { encounterDiscard, outOfGame, victoryDisplay } from './zone';
+import { victoryDisplay } from './zone';
+import { discardPileOf } from './player_cards';
 import type { CardInstance, GameState, Investigator, TokenKind } from './state';
 
 /** One enemy attack of the enemy phase: who attacks whom, and for how much. */
@@ -256,7 +257,7 @@ export function defeatedByDamage(
   const stats = cardStats(ctx.cards, enemy.code);
   const health = enemyHealth(ctx, state, enemy);
   if (health === undefined || (enemy.tokens.damage ?? 0) + added < health) return [];
-  return [enemyDefeatedEvent(state, enemy, stats)];
+  return [enemyDefeatedEvent(ctx, state, enemy, stats)];
 }
 
 /**
@@ -272,19 +273,19 @@ export function healthDefeatEvents(ctx: EngineContext, state: GameState): EnemyD
 }
 
 /**
- * The `EnemyDefeated` of `enemy`: to the victory display if it has victory, else to the encounter
+ * The `EnemyDefeated` of `enemy`: to the victory display if it has victory, else to its encounter
  * discard, or back to its owner for a weakness (`CardInstance.owner`), out of the scenario. Victory
  * wins for a weakness too: it replaces "the discard pile", whichever pile that is (Rules
  * Reference, "Victory Display"; FAQ v2.5 §1.12: an encounter-type weakness in play counts as an
  * encounter card).
  */
 export function enemyDefeatedEvent(
+  ctx: EngineContext,
   state: GameState,
   enemy: CardInstance,
   stats: CardStats,
 ): EnemyDefeated {
-  const discard = enemy.owner !== undefined ? outOfGame : encounterDiscard;
-  const to = goesToVictoryDisplay(stats) ? victoryDisplay : discard;
+  const to = goesToVictoryDisplay(stats) ? victoryDisplay : discardPileOf(ctx, enemy);
   return {
     type: 'EnemyDefeated',
     enemyId: enemy.id,

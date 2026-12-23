@@ -97,3 +97,23 @@ Test: [`packages/engine/src/scenario_effects.test.ts › a single card shuffled 
 Test: [`packages/engine/src/scenario_effects.test.ts › a single card shuffled into an empty encounter deck › shuffles two set-aside cards in, as they are not a single card`](../../packages/engine/src/scenario_effects.test.ts#L288)
 Test: [`packages/engine/src/scenario_effects.test.ts › a single card shuffled into an empty encounter deck › shuffles the card in when the players move it by hand`](../../packages/engine/src/scenario_effects.test.ts#L304)
 Not modelled yet: an effect naming several set-aside cards of which only one copy is left still shuffles that one card into an empty deck (the engine counts the cards named, not the copies found); no scenario card is known to hit this (#1784).
+
+## A second encounter deck
+
+The Wages of Sin builds a spectral encounter deck beside the standard one (campaign guide, "The Spectral Encounter Deck"): each encounter card with the Spectral trait goes into it, the others into the standard deck.
+Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › builds the Spectral cards into the spectral deck, shuffled-in ones too`](../../packages/engine/src/setup.test.ts#L722)
+Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › shuffles both decks as the scenario starts`](../../packages/engine/src/setup.test.ts#L735)
+
+- An investigator at a location with the Spectral trait uses the spectral deck instead of the standard one "for all purposes, unless otherwise noted": the mythos draw, a surge and several cards drawn together come from it, and with it and its discard both empty they draw nothing.
+  Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › lets $who draw $drawn from the encounter deck`](../../packages/engine/src/second_encounter_deck.test.ts#L60)
+  Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › draws the surge of a Spectral card from the spectral deck again`](../../packages/engine/src/second_encounter_deck.test.ts#L113)
+  Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › draws two cards together from the spectral deck for alice`](../../packages/engine/src/second_encounter_deck.test.ts#L127)
+  Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › lets $who draw in the mythos phase: $canDraw`](../../packages/engine/src/second_encounter_deck.test.ts#L160)
+- Each deck has its own discard pile, and a card goes to the one of its trait wherever it was drawn: "Whenever a card with the Spectral trait would be discarded, it is placed in the discard pile for the spectral encounter deck. All other encounter cards are discarded to the discard pile for the standard encounter deck." A defeated Spectral enemy too.
+  Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › discards a Spectral treachery bob drew to the spectral discard, not the standard one`](../../packages/engine/src/second_encounter_deck.test.ts#L72)
+  Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › discards a plain treachery alice drew at the Spectral hall to the standard discard`](../../packages/engine/src/second_encounter_deck.test.ts#L85)
+  Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › defeats a Spectral enemy into the spectral discard`](../../packages/engine/src/second_encounter_deck.test.ts#L144)
+- An empty deck takes back only its own discard.
+  Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › shuffles only the spectral discard back once the spectral deck runs out`](../../packages/engine/src/second_encounter_deck.test.ts#L98)
+
+Not modelled yet: card effects that search, discard from or shuffle into "the encounter deck" (Rise of the Ghouls, "discard the top 3") still use the standard deck for a drawer at a Spectral location; the players do those by hand there.

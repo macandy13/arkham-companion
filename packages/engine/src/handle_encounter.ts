@@ -1,4 +1,4 @@
-import { asArray, uniqueBy } from '@arkham/util';
+import { asArray, sum, uniqueBy } from '@arkham/util';
 import {
   cardStats,
   goesToVictoryDisplay,
@@ -39,6 +39,13 @@ import { cardsInZone, matchesStats, newCardId, requireCard, type CardFilter } fr
 import { shownSymbols } from './board';
 import { coverEvents, matchesSymbolOf, uncoverEvents } from './covering';
 import { cardMoved } from './placement';
+import {
+  allEncounterPiles,
+  encounterPilesOf,
+  encounterPilesOfCard,
+  encounterPilesOfZone,
+  type EncounterPiles,
+} from './encounter_decks';
 import { discardPileOf } from './player_cards';
 import { spawnEvents } from './spawn';
 import { replay } from './reducer';
@@ -55,6 +62,7 @@ import {
   setAside,
   victoryDisplay,
   type Zone,
+  type ZoneOf,
 } from './zone';
 
 /**
@@ -92,7 +100,7 @@ export function handleDrawCard(ctx: EngineContext, state: GameState, cmd: DrawCa
 }
 
 /**
- * The top card of `from`: from the encounter deck with its discard shuffled back in first when
+ * The top card of `from`: from an encounter deck with its discard shuffled back in first when
  * the deck is empty (`drawOne`); rejected when there is none.
  */
 function drawTop(
@@ -101,7 +109,11 @@ function drawTop(
   investigator: Investigator,
   from: Zone,
 ): Event[] {
-  if (sameZone(from, encounterDeck)) return drawOne(ctx, state, investigator) ?? rejectEmptyDeck();
+  if (from.kind === 'encounterDeck')
+    return (
+      drawOne(ctx, state, investigator, pilesToDraw(ctx, state, investigator, from)) ??
+      rejectEmptyDeck()
+    );
   const [top] = cardsInZone(state, from);
   if (top === undefined) throw new CommandRejected({ code: 'nothingToDraw', zone: from });
   return revealDrawn(ctx, state, investigator, top);
@@ -114,10 +126,10 @@ function drawFound(
   investigator: Investigator,
   cardId: InstanceId,
 ): Event[] {
-  const { kind } = requireCard(state.cards, cardId).zone;
-  if (kind !== 'encounterDeck' && kind !== 'encounterDiscard')
+  const { zone } = requireCard(state.cards, cardId);
+  if (zone.kind !== 'encounterDeck' && zone.kind !== 'encounterDiscard')
     return revealDrawn(ctx, state, investigator, cardId);
-  return drawOne(ctx, state, investigator, cardId) ?? rejectEmptyDeck();
+  return drawOne(ctx, state, investigator, encounterPilesOfZone(zone), cardId) ?? rejectEmptyDeck();
 }
 
 /**
@@ -161,12 +173,13 @@ export function handleDrawEncounterCards(
   cmd: DrawEncounterCards,
 ): Event[] {
   if (cmd.cards !== undefined && !isActiveInvestigator(state, cmd.investigatorId)) {
-    return returnWaiting(state, cmd.cards);
+    return returnWaiting(ctx, state, cmd.cards);
   }
   const investigator = activeInvestigator(state, cmd.investigatorId);
   const then = cmd.then === undefined ? {} : { then: cmd.then };
   if (cmd.cards === undefined) {
-    const { events, cards } = drawnTogether(state, cmd.count);
+    const piles = encounterPilesOf(ctx, state, investigator);
+    const { events, cards } = drawnTogether(state, piles, cmd.count);
     // Rules Reference, "Then": a draw short of its count did not resolve in full, so no "Then".
     const drawn = handleDrawEncounterCards(ctx, replay(events, state), {
       type: 'DrawEncounterCards',
@@ -210,32 +223,41 @@ export function handleDrawEncounterCards(
 }
 
 /**
- * Puts the drawn `cards` still waiting in the `drawn` zone back on top of the encounter deck, in
- * their deck order: a defeated drawer draws them no more.
+ * Puts the drawn `cards` still waiting in the `drawn` zone back on top of their encounter deck
+ * (`encounterPilesOfCard`), in their deck order: a defeated drawer draws them no more.
  */
-function returnWaiting(state: GameState, cards: readonly InstanceId[]): Event[] {
+function returnWaiting(
+  ctx: EngineContext,
+  state: GameState,
+  cards: readonly InstanceId[],
+): Event[] {
   const waiting = cards.filter((id) => sameZone(requireCard(state.cards, id).zone, drawnZone));
-  return [...waiting]
-    .reverse()
-    .map((id) => cardMoved(state, requireCard(state.cards, id), encounterDeck, 0));
+  return [...waiting].reverse().map((id) => {
+    const card = requireCard(state.cards, id);
+    return cardMoved(state, card, encounterPilesOfCard(ctx, card).deck, 0);
+  });
 }
 
 /**
- * The top `count` cards of the encounter deck, moved together to the `drawn` zone, where no
+ * The top `count` cards of the `piles`' deck, moved together to the `drawn` zone, where no
  * surge or effect on the deck reaches them. With fewer in the deck, the discard is shuffled back
  * in (Rules Reference, "Drawing Cards": "If a deck empties middraw, reset the deck and complete
  * the draw") and the rest come from the top of the new deck.
  */
-function drawnTogether(state: GameState, count: number): { events: Event[]; cards: InstanceId[] } {
+function drawnTogether(
+  state: GameState,
+  piles: EncounterPiles,
+  count: number,
+): { events: Event[]; cards: InstanceId[] } {
   const take = (from: GameState, ids: readonly InstanceId[]): Event[] =>
     ids.map((id) => cardMoved(from, requireCard(from.cards, id), drawnZone));
-  const first = cardsInZone(state, encounterDeck).slice(0, count);
+  const first = cardsInZone(state, piles.deck).slice(0, count);
   const taken = take(state, first);
   if (first.length === count) return { events: taken, cards: [...first] };
   const emptied = replay(taken, state);
-  const reset = shuffleInto(emptied, cardsInZone(emptied, encounterDiscard), encounterDeck);
+  const reset = refillIfEmpty(emptied, piles);
   const refilled = replay(reset, emptied);
-  const rest = cardsInZone(refilled, encounterDeck).slice(0, count - first.length);
+  const rest = cardsInZone(refilled, piles.deck).slice(0, count - first.length);
   return {
     events: [...taken, ...reset, ...take(refilled, rest)],
     cards: [...first, ...rest],
@@ -359,11 +381,17 @@ function byHandDecision(cardId: InstanceId, investigatorId: InvestigatorId): Dec
 
 /**
  * Whether the investigator can draw an encounter card: they are still in the
- * scenario and the deck or its discard has a card. A mythos draw or a surge
- * without either is skipped rather than refused.
+ * scenario and the deck they draw from (`encounterPilesOf`) or its discard has a card. A mythos
+ * draw or a surge without either is skipped rather than refused.
  */
-export function canDrawEncounter(state: GameState, investigatorId: InvestigatorId): boolean {
-  return isActiveInvestigator(state, investigatorId) && encounterCardCount(state) > 0;
+export function canDrawEncounter(
+  ctx: EngineContext,
+  state: GameState,
+  investigatorId: InvestigatorId,
+): boolean {
+  const investigator = findInvestigator(state, investigatorId);
+  if (investigator === undefined || !isActiveInvestigator(state, investigatorId)) return false;
+  return cardsInPiles(state, encounterPilesOf(ctx, state, investigator)) > 0;
 }
 
 /**
@@ -550,34 +578,47 @@ function shuffleZone(state: GameState, zone: Zone): DeckShuffled[] {
  * discard pile into a deck does not shuffle the deck, so that yields nothing.
  */
 export function handleShuffleEncounterDiscard(
+  ctx: EngineContext,
   state: GameState,
   cmd: ShuffleEncounterDiscard,
 ): Event[] {
-  if (cmd.ifDeckEmpty) return refillIfEmpty(state);
+  if (cmd.ifDeckEmpty) return refillEmptyDecks(ctx, state);
   return shuffleInto(state, cardsInZone(state, encounterDiscard), encounterDeck);
 }
 
 /**
  * The cards a surge chain that starts with the draw in `events` can draw (`TriggerBudget`): those
- * in the encounter deck and its discard (`encounterCardCount`), plus a first card drawn from
+ * in the encounter decks and their discards (`encounterCardCount`), plus a first card drawn from
  * elsewhere, which is none of them: a weakness from a player deck (not in `state` yet), a card
  * from the Cultist deck or beneath a location (`DrawCard`).
  */
-export function surgeChainCards(state: GameState, events: readonly Event[]): number {
+export function surgeChainCards(
+  ctx: EngineContext,
+  state: GameState,
+  events: readonly Event[],
+): number {
   const drawn = events.find((event) => event.type === 'EncounterCardDrawn');
   const from = drawn && state.cards[drawn.cardId]?.zone.kind;
   const fromElsewhere =
     drawn !== undefined && from !== 'encounterDeck' && from !== 'encounterDiscard' ? 1 : 0;
-  return encounterCardCount(state) + fromElsewhere;
-}
-
-/** Cards in the encounter deck and its discard, i.e. how many cards could still be drawn. */
-export function encounterCardCount(state: GameState): number {
-  return cardsInZone(state, encounterDeck).length + cardsInZone(state, encounterDiscard).length;
+  return encounterCardCount(ctx, state) + fromElsewhere;
 }
 
 /**
- * Draws `target` (default: the top card of the encounter deck) into the
+ * Cards in the encounter decks and their discards, i.e. how many cards could still be drawn: all
+ * decks, as a surge chain can move between them with its drawer.
+ */
+export function encounterCardCount(ctx: EngineContext, state: GameState): number {
+  return sum(allEncounterPiles(ctx).map((piles) => cardsInPiles(state, piles)));
+}
+
+/** Cards in one encounter deck and its discard. */
+function cardsInPiles(state: GameState, piles: EncounterPiles): number {
+  return cardsInZone(state, piles.deck).length + cardsInZone(state, piles.discard).length;
+}
+
+/**
+ * Draws `target` (default: the top card of the `piles`' deck) into the
  * `resolving` zone and reveals it. `undefined` when there is no card left to
  * draw.
  */
@@ -585,12 +626,13 @@ function drawOne(
   ctx: EngineContext,
   state: GameState,
   investigator: Investigator,
+  piles: EncounterPiles,
   target?: InstanceId,
 ): Event[] | undefined {
   // Draws keep the deck refilled themselves; an empty deck with a discard can
   // still come from a manual correction or a setup, and the rule applies then too.
-  const refill = refillIfEmpty(state);
-  const cardId = target ?? cardsInZone(replay(refill, state), encounterDeck)[0];
+  const refill = refillIfEmpty(state, piles);
+  const cardId = target ?? cardsInZone(replay(refill, state), piles.deck)[0];
   if (cardId === undefined) return undefined;
   return [...refill, ...revealDrawn(ctx, replay(refill, state), investigator, cardId)];
 }
@@ -671,24 +713,49 @@ export function placeDrawnCard(
   drawn: EncounterCardDrawn,
 ): Event[] {
   const card = requireCard(state.cards, drawn.cardId);
-  if (card.zone.kind !== 'resolving') return refillIfEmpty(state);
+  if (card.zone.kind !== 'resolving') return refillEmptyDecks(ctx, state);
   const drawer = findInvestigator(state, drawn.investigatorId);
   const stats = cardStats(ctx.cards, card.code);
   const placed =
     drawer?.status === 'active'
       ? placement(ctx, state, stats, card.id, drawer)
       : withoutDrawer(ctx, state, stats, card);
-  return [...placed, ...refillIfEmpty(replay(placed, state))];
+  return [...placed, ...refillEmptyDecks(ctx, replay(placed, state))];
 }
 
 /**
  * Rules Reference: "If the encounter deck is empty, shuffle the encounter
  * discard pile back into the encounter deck." Nothing while the deck has cards
- * or the discard is empty.
+ * or the discard is empty. Each deck takes back only its own discard (The Wages of Sin: "Each of
+ * the two encounter decks have their own discard pile").
  */
-function refillIfEmpty(state: GameState): Event[] {
-  if (cardsInZone(state, encounterDeck).length > 0) return [];
-  return shuffleInto(state, cardsInZone(state, encounterDiscard), encounterDeck);
+function refillIfEmpty(state: GameState, piles: EncounterPiles): Event[] {
+  if (cardsInZone(state, piles.deck).length > 0) return [];
+  return shuffleInto(state, cardsInZone(state, piles.discard), piles.deck);
+}
+
+/** `refillIfEmpty` for every encounter deck of the scenario, since a placed card may have emptied any. */
+function refillEmptyDecks(ctx: EngineContext, state: GameState): Event[] {
+  return allEncounterPiles(ctx).reduce<Event[]>(
+    (events, piles) => [...events, ...refillIfEmpty(replay(events, state), piles)],
+    [],
+  );
+}
+
+/**
+ * The piles a draw from `from` takes from: a named deck its own, and the plain encounter deck the
+ * one the drawer uses where they are (`encounterPilesOf`), since an effect that names no deck
+ * means the drawer's (The Wages of Sin: "unless otherwise noted").
+ */
+function pilesToDraw(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: Investigator,
+  from: ZoneOf<'encounterDeck'>,
+): EncounterPiles {
+  return from.deck === undefined
+    ? encounterPilesOf(ctx, state, investigator)
+    : encounterPilesOfZone(from);
 }
 
 /**

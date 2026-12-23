@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest';
+import {
+  blankEnemy,
+  blankLocation,
+  blankTreachery,
+  atLocation,
+  encounterDeck,
+  encounterDeckName,
+  encounterDiscard,
+  execute,
+  instanceId,
+  investigatorId,
+  namedEncounterDeck,
+  namedEncounterDiscard,
+  newGame,
+  trait,
+  type Command,
+} from './index';
+import { canDrawEncounter } from './handle_encounter';
+import { idsIn, stateAfter } from '../test/utils';
+
+const spectral = trait('Spectral');
+const spectralDeck = namedEncounterDeck(encounterDeckName('spectral'));
+const spectralDiscard = namedEncounterDiscard(encounterDeckName('spectral'));
+
+const hauntedHall = instanceId('haunted_hall');
+const parlor = instanceId('parlor');
+const alice = investigatorId('alice');
+const bob = investigatorId('bob');
+
+const plainTreachery = blankTreachery('plain_treachery');
+const spectralTreachery = blankTreachery('spectral_treachery', { traits: [spectral] });
+const spectralSurge = blankTreachery('spectral_surge', {
+  traits: [spectral],
+  keywords: [{ name: 'surge' }],
+});
+const wraith = blankEnemy('wraith', { traits: [spectral] });
+
+/**
+ * The Wages of Sin's two decks: alice in the Haunted Hall, a Spectral location, bob in the
+ * Parlor, a plain one.
+ */
+const twoDecks = newGame()
+  .withSecondEncounterDeck({ name: encounterDeckName('spectral'), trait: spectral })
+  .withLocation(hauntedHall, blankLocation('haunted_hall', { traits: [spectral] }))
+  .withLocation(parlor, blankLocation('parlor'))
+  .withInvestigator(alice, { locationId: hauntedHall })
+  .withInvestigator(bob, { locationId: parlor });
+
+const drawBy = (investigatorId: typeof alice): Command => ({
+  type: 'DrawCard',
+  investigatorId,
+  from: encounterDeck,
+});
+
+describe('a second encounter deck told apart by the Spectral trait', () => {
+  it.each([
+    { who: 'alice at the Spectral hall', drawer: alice, drawn: 'spectral_top' },
+    { who: 'bob at the plain parlor', drawer: bob, drawn: 'standard_top' },
+  ])('lets $who draw $drawn from the encounter deck', ({ drawer, drawn }) => {
+    const { context, state } = twoDecks
+      .withCard(instanceId('standard_top'), plainTreachery, encounterDeck)
+      .withCard(instanceId('spectral_top'), spectralTreachery, spectralDeck)
+      .start();
+
+    const { events } = execute(context, state, drawBy(drawer));
+
+    const drawnIds = events.flatMap((e) => (e.type === 'EncounterCardDrawn' ? [e.cardId] : []));
+    expect(drawnIds).toEqual([drawn]);
+  });
+
+  it('discards a Spectral treachery bob drew to the spectral discard, not the standard one', () => {
+    const { context, state } = twoDecks
+      .withCard(instanceId('strayed_spectral'), spectralTreachery, encounterDeck)
+      .withCard(instanceId('standard_below'), plainTreachery, encounterDeck)
+      .withCard(instanceId('spectral_below'), spectralTreachery, spectralDeck)
+      .start();
+
+    const after = stateAfter(context, state, drawBy(bob));
+
+    expect(idsIn(after, spectralDiscard)).toEqual(['strayed_spectral']);
+    expect(idsIn(after, encounterDiscard)).toEqual([]);
+  });
+
+  it('discards a plain treachery alice drew at the Spectral hall to the standard discard', () => {
+    const { context, state } = twoDecks
+      .withCard(instanceId('strayed_plain'), plainTreachery, spectralDeck)
+      .withCard(instanceId('spectral_below'), spectralTreachery, spectralDeck)
+      .withCard(instanceId('standard_below'), plainTreachery, encounterDeck)
+      .start();
+
+    const after = stateAfter(context, state, drawBy(alice));
+
+    expect(idsIn(after, encounterDiscard)).toEqual(['strayed_plain']);
+    expect(idsIn(after, spectralDiscard)).toEqual([]);
+  });
+
+  it('shuffles only the spectral discard back once the spectral deck runs out', () => {
+    const { context, state } = twoDecks
+      .withCard(instanceId('last_spectral'), spectralTreachery, spectralDeck)
+      .withCard(instanceId('old_spectral'), spectralTreachery, spectralDiscard)
+      .withCard(instanceId('standard_top'), plainTreachery, encounterDeck)
+      .withCard(instanceId('old_plain'), plainTreachery, encounterDiscard)
+      .start();
+
+    const after = stateAfter(context, state, drawBy(alice));
+
+    expect([...idsIn(after, spectralDeck)].sort()).toEqual(['last_spectral', 'old_spectral']);
+    expect(idsIn(after, encounterDiscard)).toEqual(['old_plain']);
+    expect(idsIn(after, encounterDeck)).toEqual(['standard_top']);
+  });
+
+  it('draws the surge of a Spectral card from the spectral deck again', () => {
+    const { context, state } = twoDecks
+      .withCard(instanceId('surging_spectral'), spectralSurge, spectralDeck)
+      .withCard(instanceId('after_surge'), spectralTreachery, spectralDeck)
+      .withCard(instanceId('standard_top'), plainTreachery, encounterDeck)
+      .start();
+
+    const { state: after, events } = execute(context, state, drawBy(alice));
+
+    const drawnIds = events.flatMap((e) => (e.type === 'EncounterCardDrawn' ? [e.cardId] : []));
+    expect(drawnIds).toEqual(['surging_spectral', 'after_surge']);
+    expect(idsIn(after, encounterDeck)).toEqual(['standard_top']);
+  });
+
+  it('draws two cards together from the spectral deck for alice', () => {
+    const { context, state } = twoDecks
+      .withCard(instanceId('first_spectral'), spectralTreachery, spectralDeck)
+      .withCard(instanceId('second_spectral'), spectralTreachery, spectralDeck)
+      .withCard(instanceId('standard_top'), plainTreachery, encounterDeck)
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'DrawEncounterCards',
+      investigatorId: alice,
+      count: 2,
+    });
+
+    expect(idsIn(after, spectralDeck)).toEqual([]);
+    expect(idsIn(after, encounterDeck)).toEqual(['standard_top']);
+  });
+
+  it('defeats a Spectral enemy into the spectral discard', () => {
+    const { context, state } = twoDecks
+      .withCard(instanceId('wraith'), wraith, atLocation(parlor))
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'DefeatEnemy',
+      enemyId: instanceId('wraith'),
+    });
+
+    expect(idsIn(after, spectralDiscard)).toEqual(['wraith']);
+  });
+
+  it.each([
+    { who: 'alice, the spectral deck and discard empty', drawer: alice, canDraw: false },
+    { who: 'bob, the standard deck holding a card', drawer: bob, canDraw: true },
+  ])('lets $who draw in the mythos phase: $canDraw', ({ drawer, canDraw }) => {
+    const { context, state } = twoDecks
+      .withCard(instanceId('standard_top'), plainTreachery, encounterDeck)
+      .start();
+
+    expect(canDrawEncounter(context, state, drawer)).toBe(canDraw);
+  });
+});
