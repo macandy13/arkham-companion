@@ -644,6 +644,20 @@ describe('InvestigatorBar', () => {
       expect(focused()).toEqual(['alder']);
     });
 
+    it('tells onFocus the investigator in view, at first and after a swipe', () => {
+      const table = alderAndBrook();
+      const onFocus = vi.fn();
+      render(
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} onOpen={() => {}} onFocus={onFocus} />
+        </PlayingOn>,
+      );
+
+      swipeTo('brook');
+
+      expect(onFocus.mock.calls).toEqual([[alder], [brook]]);
+    });
+
     it("dots each panel with its seat in the row, brook's second of two filled on brook's panel", () => {
       render(phoneBar(alderAndBrook()));
 

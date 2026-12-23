@@ -12,6 +12,7 @@ import {
   type EncounterCardView,
   gameId as toGameId,
   type InstanceId,
+  type InvestigatorId,
   type MapId,
   type PutLocationIntoPlay,
   spawnEnemyAt,
@@ -87,6 +88,7 @@ export function GameScreen({
   const detail = useDetailView();
   const [pickingFor, setPickingFor] = useState<DecisionId>();
   const [hosted, setHosted] = useState(false);
+  const [shownInvestigator, setShownInvestigator] = useState<InvestigatorId>();
   const boardElement = useRef<HTMLDivElement>(null);
   const resolving = open?.board?.resolving?.id;
   const pending = open?.state.pending[0]?.id;
@@ -274,6 +276,7 @@ export function GameScreen({
                       : undefined
                   }
                   onOpenLocation={showLocation}
+                  follow={shownInvestigator}
                 />
               )}
               {/* A location shown alone needs the room for its card; the map's strip leads on. */}
@@ -297,6 +300,7 @@ export function GameScreen({
                     : undefined
                 }
                 weaknesses={cards.status === 'ready' ? cards.catalog.weaknesses : undefined}
+                onFocus={setShownInvestigator}
                 onMoveByCard={(investigator) => {
                   store.getState().startPick({ kind: 'moveByCard', investigator });
                   // The expanded bar covers most of the map, which the players pick the location on.
