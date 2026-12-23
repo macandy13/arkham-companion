@@ -115,7 +115,7 @@ const room = (
  * Parley and the Lodge's doom are played from the cards' details, and Mysteries of the Lodge is
  * done by hand: the recipe's first pass (`docs/tasks/README.md`).
  */
-const deathsDoorstepOwnCardDefs: readonly CardStats[] = [
+export const deathsDoorstepOwnCardDefs: readonly CardStats[] = [
   build.agenda({ code: codes.justice, name: 'JUSTICE • XI', stage: 1, doom: 8 }),
   build.agenda({ code: codes.overTheThreshold, name: 'Over the Threshold', stage: 2, doom: 11 }),
   build.act({ code: codes.hiddenAgendas, name: 'Hidden Agendas', stage: 1 }),

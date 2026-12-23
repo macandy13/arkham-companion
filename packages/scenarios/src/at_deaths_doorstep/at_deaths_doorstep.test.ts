@@ -5,7 +5,6 @@ import {
   cardStats,
   emptyState,
   execute,
-  fixed,
   instanceId,
   perInvestigator,
   resignAction,
@@ -119,16 +118,11 @@ describe("At Death's Doorstep setup", () => {
   });
 });
 
-describe("At Death's Doorstep printed cards", () => {
+// Printed values are held to ArkhamDB by `arkhamdb_check.test.ts`; these are the rules the
+// cards carry beyond them.
+describe("At Death's Doorstep acts, Entry Hall and reference", () => {
   const codes = DEATHS_DOORSTEP_CODES;
   const printed = (code: CardCode) => cardStats(ctx.cards, code);
-
-  it.each([
-    { card: 'JUSTICE • XI', code: codes.justice, doom: 8 },
-    { card: 'Over the Threshold', code: codes.overTheThreshold, doom: 11 },
-  ])('needs $doom doom to advance $card', ({ code, doom }) => {
-    expect(printed(code).doom).toEqual(fixed(doom));
-  });
 
   it.each([
     { card: 'Hidden Agendas', code: codes.hiddenAgendas, advance: undefined },
@@ -142,55 +136,9 @@ describe("At Death's Doorstep printed cards", () => {
     expect(printed(code).advance).toEqual(advance);
   });
 
-  it.each([
-    { room: 'Entry Hall', code: codes.entryHall, shroud: 3, clues: 0 },
-    { room: 'Victorian Halls', code: codes.victorianHalls, shroud: 4, clues: 0 },
-    { room: 'Trophy Room', code: codes.trophyRoom, shroud: 2, clues: 0 },
-    { room: 'Billiards Room', code: codes.billiardsRoom, shroud: 3, clues: 0 },
-    { room: 'Master Bedroom', code: codes.masterBedroom, shroud: 3, clues: 1 },
-    { room: 'Balcony', code: codes.balcony, shroud: 1, clues: 0 },
-    { room: 'Office', code: codes.office, shroud: 4, clues: 1 },
-  ])(
-    'prints shroud $shroud and $clues clues per investigator on the $room',
-    ({ code, shroud, clues }) => {
-      expect([printed(code).shroud, printed(code).clues]).toEqual([shroud, perInvestigator(clues)]);
-    },
-  );
-
   it('lets the investigators resign in the Entry Hall', () => {
     expect(printed(codes.entryHall).actions).toEqual([resignAction()]);
   });
-
-  it.each([
-    {
-      enemy: 'Josef Meiger',
-      code: codes.josefMeiger,
-      stats: [3, 3, fixed(3), 1, 1, 2],
-      keywords: ['retaliate'],
-    },
-    {
-      enemy: 'Lodge Neophyte',
-      code: codes.lodgeNeophyte,
-      stats: [3, 2, fixed(1), 0, 1, undefined],
-      keywords: ['spawn', 'aloof'],
-    },
-    {
-      enemy: 'Keeper of Secrets',
-      code: codes.keeperOfSecrets,
-      stats: [4, 3, fixed(2), 1, 1, undefined],
-      keywords: ['spawn', 'aloof', 'retaliate'],
-    },
-  ])(
-    'prints fight, evade, health, damage, horror and victory $stats on $enemy, keywords $keywords',
-    ({ code, stats, keywords }) => {
-      const card = printed(code);
-
-      expect([card.fight, card.evade, card.health, card.damage, card.horror, card.victory]).toEqual(
-        stats,
-      );
-      expect(card.keywords?.map(({ name }) => name)).toEqual(keywords);
-    },
-  );
 
   it.each([
     { side: 'easyStandard', skull: -1, tablet: -2, elderThing: -2 },
@@ -241,7 +189,7 @@ describe("At Death's Doorstep resolutions", () => {
       ),
     );
 
-  it.each([
+  it.each<{ act: string; onAct: string | undefined; note: keyof typeof CIRCLE_STORY }>([
     {
       act: 'act 1, Hidden Agendas (R2)',
       onAct: undefined,
@@ -257,7 +205,7 @@ describe("At Death's Doorstep resolutions", () => {
       onAct: `${DEATHS_DOORSTEP_CODES.escapeTheCage}#1`,
       note: 'escapedTheSpectralRealm',
     },
-  ] as const)('writes "$note" without a resolution on $act', ({ onAct, note }) => {
+  ])('writes "$note" without a resolution on $act', ({ onAct, note }) => {
     const changes = campaign.proposeResolution(ctx, ended(onAct), deathsDoorstepResolutions, {
       kind: 'noResolution',
     });
@@ -271,11 +219,13 @@ describe("At Death's Doorstep resolutions", () => {
       id: DEATHS_DOORSTEP_RESOLUTIONS.trapped,
     });
 
-    expect(
-      (changes ?? []).filter(
-        (change) => change.kind === 'command' && change.command.type === 'MarkKilled',
-      ),
-    ).toHaveLength(2);
+    const killed = (changes ?? []).flatMap((change) =>
+      change.kind === 'command' && change.command.type === 'MarkKilled'
+        ? [change.command.code]
+        : [],
+    );
+
+    expect(killed).toEqual(['tank', 'seeker']);
   });
 
   it('reminds the players of Over the Threshold’s physical trauma on act 3', () => {
