@@ -27,6 +27,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 - [ ] Entering Walter Gilman's Room while it is unrevealed asks for 1 clue per investigator, and only those in the Moldy Halls can pay. Its move is off while they hold too few.
 - [ ] The Decrepit Doors are revealed as they are entered. Landlord's Quarters' Swarm of Rats is spawned by hand.
+- [ ] Each location's Haunted ability, after a failed investigation there, is done by hand (Walter Gilman's Room: discard the top 2 encounter cards).
 - [ ] The locations' actions are done by hand from their details: Joe Mazurewicz's Room's search, Walter Gilman's Room's draw 3 and take 1 horror.
 - [ ] Each agenda's "+N health" for non-weakness enemies, and the clue for defeating Brown Jenkin or Nahab, are done by hand.
 - [ ] With 3 clues per investigator, the app offers act 1's advance only to those in Walter Gilman's Room. Check by hand that each undefeated investigator is there first.
@@ -50,14 +51,14 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 - [ ] The Site of the Sacrifice's action (1 clue per investigator there: remove 1 doom from Nahab) and its end-of-round clues are done by hand.
 - [ ] Nahab can't leave the Site, and her defeat heals and exhausts her instead, by hand.
-- [ ] Once Nahab has no doom, advance act 3 with "Advance to…": the game ends by itself and the app reads it as R2.
+- [ ] Once Nahab has no doom, advance act 3 by hand from its menu ("Advance Stopping the Ritual by hand"): the game ends by itself and the app reads it as R2.
 - [ ] If agenda 4, Marked for Sacrifice, advances, the game ends and the app reads it as R1.
 
 **Enemies**
 
 - [ ] Brown Jenkin is aloof and a hunter. His +2 fight to ready Creatures and the hand swap at the end of the enemy phase are done by hand.
 - [ ] Nahab is a hunter and retaliates; her health scales with the investigators. Her doom at the start of the enemy phase, her +X fight, and keeping her doom when the agenda advances are done by hand.
-- [ ] Each drawn treachery the game doesn't run (Meddlesome Familiar, Ghostly Presence, Extradimensional Visions, Pulled by the Stars, Disquieting Dreams, Strange Geometry) waits on the "do this by hand" page.
+- [ ] Each drawn treachery the game doesn't run, from this scenario's set and the borrowed ones, waits on the "do this by hand" page. A drawn Strange Geometry is a location: put it into play by hand and move there.
 
 **Chaos tokens**
 
