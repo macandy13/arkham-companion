@@ -1,5 +1,5 @@
 {
-  "head": "8b3b3a15e4ac0d300866dcd0ac2b8125e1d9a419",
+  "head": "4f8a3715eeba362d786198689c251bfe78d2c48d",
   "behaviours": [
     {
       "texts": [
@@ -35,19 +35,6 @@
         "after": "after-spotlight-3020df8183d7c3eed251-7a4cc8036c6b44226109-0-5.png"
       },
       "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "new_game_screen.spec.ts › a new campaign s first step Night of the Zeal 903c9 hen its Return to version and Brethren of Ash s",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-screenshot_shots_new_game_screen.spec.ts_a-new-campaign-s-first-step-Night-of-the-Zeal-903c9-hen-its-Return-to-version-and-Brethren-of-Ash-s.png",
-        "after": "after-golden-screenshot_shots_new_game_screen.spec.ts_a-new-campaign-s-first-step-Night-of-the-Zeal-903c9-hen-its-Return-to-version-and-Brethren-of-Ash-s.png"
-      },
-      "phone": {
-        "before": "before-golden-screenshot-phone_shots_new_game_screen.spec.ts_a-new-campaign-s-first-step-Night-of-the-Zeal-903c9-hen-its-Return-to-version-and-Brethren-of-Ash-s.png",
-        "after": "after-golden-screenshot-phone_shots_new_game_screen.spec.ts_a-new-campaign-s-first-step-Night-of-the-Zeal-903c9-hen-its-Return-to-version-and-Brethren-of-Ash-s.png"
-      }
     }
   ]
 }
