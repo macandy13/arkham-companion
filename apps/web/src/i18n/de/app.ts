@@ -600,6 +600,8 @@ export const appTexts = {
     printedAction: '{{action}}.',
     victory: 'Sieg {{points}}',
     abilities: 'Fähigkeiten und Erinnerungen',
+    cardText: 'Kartentext',
+    victoryText: 'Sieg {{points}}.',
     engagedWith: 'in einen Kampf verwickelt mit {{investigator}}',
     lead: 'Ermittlungsleiter',
     onTurn: 'am Zug',
