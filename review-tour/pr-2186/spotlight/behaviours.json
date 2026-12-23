@@ -1,4 +1,15 @@
 {
-  "head": "3f3a842b266abaf292b3d2050acae0712b29bfb9",
-  "behaviours": []
+  "head": "7bc13e122ca7fe0127e8be9229df9eb3ce38f2c8",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_phone.spec.ts › swipe to an investigator on a phone and the map shows their lane",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_phone.spec.ts_swipe-to-an-investigator-on-a-phone-and-the-map-shows-their-lane.png",
+        "after": "after-golden-flow-picture_play_phone.spec.ts_swipe-to-an-investigator-on-a-phone-and-the-map-shows-their-lane.png"
+      },
+      "phone": {}
+    }
+  ]
 }
