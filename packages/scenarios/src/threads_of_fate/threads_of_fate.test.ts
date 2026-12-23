@@ -49,6 +49,9 @@ const story = FORGOTTEN_AGE_STORY;
 const roland = investigatorId('roland');
 const daisy = investigatorId('daisy');
 const yes = { kind: 'flag', value: true } as const;
+/** The players' answers to the setup's question about Alejandro. */
+type AlejandroChoice =
+  'scenario.threadsOfFate.setup.goToThePolice' | 'scenario.threadsOfFate.setup.searchAlone';
 /** The log's story records a test starts from. */
 type StoryRecords = CampaignLog['story'];
 
@@ -65,7 +68,7 @@ function started({
 }: {
   records?: StoryRecords;
   earnedCards?: readonly CardCode[];
-  alejandro?: string;
+  alejandro?: AlejandroChoice;
   seed?: number;
 } = {}): GameState {
   const member: CampaignInvestigator = { ...rolandMember, earnedCards };
@@ -189,7 +192,7 @@ describe('Threads of Fate act decks', () => {
     },
   );
 
-  it.each<{ choice: string; versions: CardCode[][] }>([
+  it.each<{ choice: AlejandroChoice; versions: CardCode[][] }>([
     {
       choice: 'scenario.threadsOfFate.setup.goToThePolice',
       versions: [
@@ -406,5 +409,35 @@ describe('Threads of Fate agendas', () => {
       },
     ]);
     expect(state.meta.ended).toBe(true);
+  });
+});
+
+describe('Threads of Fate act 3s', () => {
+  /** Advances act deck `number` (1, the first, when left out) from its act 1 past its act 3. */
+  function completeDeck(game: GameState, number?: 2 | 3): GameState {
+    const advance = { type: 'Advance', deck: 'act', ...(number && { number }) } as const;
+    return stateAfter(ctx, game, advance, advance, advance);
+  }
+
+  it('lets the game go on when an act deck is completed beside the others', () => {
+    const game = completeDeck(started());
+
+    expect(game.meta.ended).toBeUndefined();
+    expect(codesIn(game, { kind: 'actDeck' })).toEqual([]);
+  });
+
+  it('ends the game with Resolution 1 once the last act deck in play is completed, which counts as completed', () => {
+    const ended = completeDeck(completeDeck(completeDeck(started()), 2), 3);
+
+    expect(ended.meta).toMatchObject({ ended: true, resolution: 'R1' });
+    expect(
+      resolutionSummary(campaign.proposeResolution(ctx, ended, threadsOfFateResolutions)),
+    ).toEqual(
+      expect.arrayContaining([
+        `${story.foundTheMissingRelic}: true`,
+        `${story.rescuedAlejandro}: true`,
+        `${story.forgedABondWithIchtaca}: true`,
+      ]),
+    );
   });
 });

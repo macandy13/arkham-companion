@@ -4,7 +4,10 @@ import {
   cardImagePath,
   defeatEachInvestigator,
   encounterSetCode,
+  eachInZone,
+  endScenario,
   fixed,
+  ifThereAre,
   resignAction,
   resolutionId,
   shuffleEncounterDiscard,
@@ -104,6 +107,17 @@ const build = setBuilders(sets.threadsOfFate);
 const arkham = ['Arkham'];
 
 /**
+ * An act 3's reverse side: "If another act card is in play, continue playing. Otherwise, proceed
+ * to (→R1)." As it advances it is the last card of its deck, so it is the only act card left in
+ * the three act decks when no other deck is in play.
+ */
+const lastActOfAll = ifThereAre(
+  eachInZone([{ kind: 'actDeck' }, { kind: 'actDeck', number: 2 }, { kind: 'actDeck', number: 3 }]),
+  { max: 1 },
+  whenAdvanced(endScenario(THREADS_OF_FATE_RESOLUTIONS.backAtYourHouse)),
+);
+
+/**
  * An act whose reverse side is the card `back` of its own: its back picture is that card's, not
  * `<code>b` (`picturesOf`), since its own code already ends in `a`.
  */
@@ -115,7 +129,8 @@ function backedBy(act: CardStats, back: string): CardStats {
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. Rules are printed values, keywords, the agendas' Resign, agendas 1 and 2
  * shuffling the encounter discard pile into the deck as they advance, agenda 3 defeating everyone
- * with 1 mental trauma as it advances, the stage 1 and 2 acts' clue spends at their location. The
+ * with 1 mental trauma as it advances, the stage 1 and 2 acts' clue spends at their location, the
+ * last act 3 of all leading to Resolution 1. The
  * three act decks run side by side (`ScenarioDefinition.furtherActDecks`). By hand, from the
  * cards' details: the agendas' extra doom when fewer act decks are in play, the reverse sides of the acts (an act whose reverse side is a card of its own puts that
  * set-aside card into play; the others attach Alejandro Vela or the Relic of Ages, spawn enemies
@@ -189,8 +204,18 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
   }),
   build.act({ code: codes.harlansCurseSafekeeping, name: "Harlan's Curse", stage: 2 }),
   build.act({ code: codes.harlansCurseCursed, name: "Harlan's Curse", stage: 2 }),
-  build.act({ code: codes.findTheRelic, name: 'Find the Relic', stage: 3 }),
-  build.act({ code: codes.recoverTheRelic, name: 'Recover the Relic', stage: 3 }),
+  build.act({
+    code: codes.findTheRelic,
+    name: 'Find the Relic',
+    stage: 3,
+    abilities: [lastActOfAll],
+  }),
+  build.act({
+    code: codes.recoverTheRelic,
+    name: 'Recover the Relic',
+    stage: 3,
+    abilities: [lastActOfAll],
+  }),
   backedBy(
     build.act({
       code: codes.searchForAlejandro,
@@ -241,8 +266,18 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     }),
     codes.conspiratorHenryDeveau,
   ),
-  build.act({ code: codes.alejandrosPrison, name: "Alejandro's Prison", stage: 3 }),
-  build.act({ code: codes.alejandrosPlight, name: "Alejandro's Plight", stage: 3 }),
+  build.act({
+    code: codes.alejandrosPrison,
+    name: "Alejandro's Prison",
+    stage: 3,
+    abilities: [lastActOfAll],
+  }),
+  build.act({
+    code: codes.alejandrosPlight,
+    name: "Alejandro's Plight",
+    stage: 3,
+    abilities: [lastActOfAll],
+  }),
   backedBy(
     build.act({
       code: codes.trialOfTheHuntress,
@@ -282,11 +317,17 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     codes.conspiratorMariaDeSilva,
   ),
   build.act({ code: codes.strangeRelicsDestinations, name: 'Strange Relics', stage: 2 }),
-  build.act({ code: codes.strangeOccurrences, name: 'Strange Occurrences', stage: 3 }),
+  build.act({
+    code: codes.strangeOccurrences,
+    name: 'Strange Occurrences',
+    stage: 3,
+    abilities: [lastActOfAll],
+  }),
   build.act({
     code: codes.theBrotherhoodIsRevealed,
     name: 'The Brotherhood Is Revealed',
     stage: 3,
+    abilities: [lastActOfAll],
   }),
   build.location({
     code: codes.eztliExhibit,
