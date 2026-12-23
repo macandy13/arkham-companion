@@ -58,11 +58,29 @@ test('the house map zoomed in to the near level, the Hallway’s card text on it
   const hallway = house.getByRole('group', { name: 'Hallway' });
 
   // Three presses zoom as far as the map goes (`MAX_ZOOM`).
-  const zoomIn = house.getByRole('button', { name: 'Zoom in' });
-  await zoomIn.click();
-  await zoomIn.click();
-  await zoomIn.click();
-  await hallway.scrollIntoViewIfNeeded();
+  // Each press waits for the zoom before it to come to rest: a press during the animation zooms
+  // from wherever it got to, which would leave the picture somewhere different each run. The
+  // tile's first rect, as the group's box takes in the whole scan its art crops.
+  const tileWidth = async () =>
+    Math.round((await hallway.locator('rect').first().boundingBox())?.width ?? 0);
+  const zoomInAndSettle = async () => {
+    await house.getByRole('button', { name: 'Zoom in' }).click();
+    let last = -1;
+    await expect
+      .poll(
+        async () => {
+          const width = await tileWidth();
+          const still = width === last;
+          last = width;
+          return still;
+        },
+        { intervals: [250] },
+      )
+      .toBe(true);
+  };
+  await zoomInAndSettle();
+  await zoomInAndSettle();
+  await zoomInAndSettle();
 
   await expect(hallway.getByRole('region', { name: 'Card text' })).toContainText(
     'Mock text for the screenshots',
