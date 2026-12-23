@@ -190,6 +190,11 @@ export function sameOutcome(a: ScenarioOutcome, b: ScenarioOutcome): boolean {
 export interface PlayedScenario {
   readonly scenarioId: ScenarioId;
   readonly outcome: ScenarioOutcome;
+  /**
+   * The game ended in "replay this scenario" (`ReplayScenario`): the scenario is still the one to
+   * play next, and no interlude follows it yet.
+   */
+  readonly replayed?: true;
 }
 
 /**

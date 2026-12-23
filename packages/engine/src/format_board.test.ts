@@ -151,6 +151,28 @@ describe('formatBoard', () => {
     expect(formatBoard(actContext, state).split('\n')).toContain(line);
   });
 
+  it('names a round-end objective at a place printed as a day and a night card once', () => {
+    const storage = (code: string) => blankLocation(code, { name: 'Storage' });
+    const act = blankAct('search', {
+      name: 'Search',
+      advance: {
+        kind: 'spendCluesAtRoundEnd',
+        decision: decisionId('search'),
+        clues: fixed(3),
+        location: [cardCode('day_storage'), cardCode('night_storage')],
+      },
+    });
+    const { context: actContext, state } = newGame()
+      .withLocation(instanceId('night_storage#1'), storage('night_storage'))
+      .withCard(instanceId('day_storage#1'), storage('day_storage'), { kind: 'setAside' })
+      .withCard(instanceId('search'), act, { kind: 'actDeck' })
+      .start();
+
+    expect(formatBoard(actContext, state).split('\n')).toContain(
+      'Act: Search – needs 3 clues held by investigators at Storage when the round ends',
+    );
+  });
+
   it('shows no doom threshold for a face-down agenda', () => {
     const { context: faceDownContext, state } = newGame()
       .withCard(

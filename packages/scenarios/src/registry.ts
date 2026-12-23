@@ -28,6 +28,8 @@ import { queenOfAshCards } from './queen_of_ash/cards';
 import { queenOfAsh } from './queen_of_ash/scenario';
 import { riverOfBloodCards } from './river_of_blood/cards';
 import { riverOfBlood } from './river_of_blood/scenario';
+import { newHorizonsCards } from './new_horizons/cards';
+import { newHorizons } from './new_horizons/scenario';
 import { smokeAndMirrorsCards } from './smoke_and_mirrors/cards';
 import { smokeAndMirrors } from './smoke_and_mirrors/scenario';
 import { spreadingFlamesCards } from './spreading_flames/cards';
@@ -114,6 +116,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: smokeAndMirrors, cards: smokeAndMirrorsCards, textKey: 'smokeAndMirrors' },
   { definition: queenOfAsh, cards: queenOfAshCards, textKey: 'queenOfAsh' },
   { definition: riverOfBlood, cards: riverOfBloodCards, textKey: 'riverOfBlood' },
+  { definition: newHorizons, cards: newHorizonsCards, textKey: 'newHorizons' },
   { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
   { definition: theDoomOfEztli, cards: doomOfEztliCards, textKey: 'theDoomOfEztli' },
   { definition: threadsOfFate, cards: threadsOfFateCards, textKey: 'threadsOfFate' },

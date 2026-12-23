@@ -28,6 +28,22 @@ test("a quick game's first step with Return to The Gathering after The Devourer 
   await expect(returnTo).toBeInViewport();
 });
 
+test('the setup step of New Horizons: the difficulty, then when the investigators search', async ({
+  page,
+}) => {
+  await page.goto('/#/new?mode=quick');
+  await page.getByRole('radio', { name: 'New Horizons' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  const searchTime = page.getByRole('group', {
+    name: 'When do the investigators search the facility?',
+  });
+  await expect(searchTime.getByRole('radio', { name: 'During the day' })).toBeChecked();
+  await searchTime.getByRole('radio', { name: 'After dark' }).check();
+
+  await expect(searchTime.getByRole('radio', { name: 'After dark' })).toBeChecked();
+});
+
 test('the investigator picker with its filter menu open, a cycle picked by its name', async ({
   page,
 }) => {

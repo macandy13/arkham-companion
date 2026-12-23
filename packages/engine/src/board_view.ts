@@ -1,10 +1,11 @@
 import { handWrittenRecords, type HandWrittenRecord } from './campaign/campaign_log';
 import { resolutionIds } from './campaign/resolution';
 import { poolTokensLeft, type PoolToken } from './chaos_bag';
-import { assertNever, listIfAny, recordIfAny, unique } from '@arkham/util';
+import { assertNever, listIfAny, recordIfAny, sum, unique } from '@arkham/util';
 import { isLocationInPlay, locationsNamed, neighbours, openConnections } from './board';
 import {
   cluesHeldForObjective,
+  objectiveLocations,
   resolveEffect,
   passMarginMatters,
   triggerSummary,
@@ -2015,7 +2016,9 @@ function actAdvance(
     case 'spendCluesAtRoundEnd':
       return {
         kind: 'spendCluesAtRoundEnd',
-        held: cluesHeldForObjective(ctx, state, advance.location),
+        held: sum(
+          objectiveLocations(advance.location).map((at) => cluesHeldForObjective(ctx, state, at)),
+        ),
         threshold,
       };
     case 'spendClues':

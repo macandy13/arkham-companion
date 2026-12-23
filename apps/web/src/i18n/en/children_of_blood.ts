@@ -19,14 +19,38 @@ export const childrenOfBloodTexts = {
           'Each investigator who ended the scenario with 3 blood tokens sealed on them becomes the bearer of The Blood Blight weakness, if they are not already. Then return all sealed blood tokens to the chaos bag.',
       },
     },
+    newHorizons: {
+      setup: {
+        searchTime: 'When do the investigators search the facility?',
+        duringTheDay: 'During the day',
+        afterDark: 'After dark',
+        startingFactoryFloor:
+          'Each investigator begins play at a Factory Floor location of their choice: move those who choose Factory Floor (East) there, engaged with its Factory Worker instead of the one at Factory Floor (West).',
+      },
+      resolution: {
+        spendToRemoveBlood:
+          'The investigators may spend 2 experience per investigator in total, as a group, to remove 1 blood token from the chaos bag.',
+        sanguineSong:
+          'If the investigators found a sheet of arcane symbols, choose an investigator to become the bearer of the Sanguine Song story asset.',
+        forgedPermit:
+          'If the investigators found forged permits, choose an investigator to become the bearer of the Forged Permit story asset.',
+        sealedBlood:
+          'Each investigator who ended the scenario with 2 blood tokens sealed on them becomes the bearer of The Blood Blight weakness, if they are not already. Then return all sealed blood tokens to the chaos bag.',
+      },
+    },
   },
-  scenarios: { riverOfBlood: 'River of Blood' },
+  scenarios: { riverOfBlood: 'River of Blood', newHorizons: 'New Horizons' },
   campaigns: { childrenOfBlood: 'Children of Blood' },
   story: {
     childrenOfBlood: {
       sparedJuliaStern: { yes: 'You spared Julia Stern.' },
       killedJuliaStern: { yes: 'You killed Julia Stern.' },
       failedToStopJuliaStern: { yes: 'You failed to stop Julia Stern.' },
+      didNotCompleteTheirSearch: { yes: 'You did not complete your search.' },
+      completedTheirSearch: { yes: 'You completed your search.' },
+      leftZburamoarteAlive: { yes: 'You left Zburamoarte alive.' },
+      defeatedZburamoarte: { yes: 'You defeated Zburamoarte.' },
+      leftToTheCultsMercy: { yes: "You were left to the cult's mercy." },
     },
   },
 } satisfies CampaignTexts;

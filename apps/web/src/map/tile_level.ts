@@ -4,13 +4,13 @@ import { TILE } from './mapLayout';
 /**
  * How much a location tile on the map shows, by the size it is drawn at on the screen (ML.5): at
  * `near`, zoomed in far enough to read it (ML.6b), the middle level's face laid out like the
- * printed card within the tile, the art shorter, the foot plate risen and the card's text on the
- * page below it (`NEAR_TILE`, `TextSheet`); at `middle` the whole landscape face (name plate, art, pills, discs, pieces with their faces,
- * attached cards' strips with their names); at `far`, when the map is zoomed out or the screen is
+ * printed card within the tile, the foot plate risen and the card's text on a page over the
+ * art's lower part (`NEAR_TILE`, `TextSheet`); at `middle` the whole landscape face (name plate,
+ * art, pills, discs, pieces with their faces, attached cards' strips with their names); at `far`, when the map is zoomed out or the screen is
  * small, only what still reads at that size: a larger name, shroud, clues and doom, the pieces as
  * coloured dots and the attached cards as bare strips in their type's colour. The level is set on
  * the map's drawing (`data-level`), and the stylesheet draws each level from the same markup, so
- * taps, drags and drops work alike on every level.
+ * taps, drags and drops work alike on every level, and the stylesheet animates the change.
  */
 export type TileLevel = 'far' | 'middle' | 'near';
 

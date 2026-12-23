@@ -19,14 +19,38 @@ export const childrenOfBloodTexts = {
           'Jeder Ermittler, der das Szenario mit 3 auf ihm versiegelten Blut-Markern beendet hat, wird Träger der Schwäche The Blood Blight, falls er es nicht schon ist. Legt dann alle versiegelten Blut-Marker zurück in den Chaosbeutel.',
       },
     },
+    newHorizons: {
+      setup: {
+        searchTime: 'Wann durchsuchen die Ermittler die Fabrik?',
+        duringTheDay: 'Am Tag',
+        afterDark: 'Nach Einbruch der Dunkelheit',
+        startingFactoryFloor:
+          'Jeder Ermittler beginnt an einem Fabrikhallen-Ort seiner Wahl: Versetzt alle, die Factory Floor (East) wählen, dorthin; sie sind dann mit dem Factory Worker dort in einen Kampf verwickelt statt mit dem in Factory Floor (West).',
+      },
+      resolution: {
+        spendToRemoveBlood:
+          'Die Ermittler dürfen gemeinsam insgesamt 2 Erfahrung pro Ermittler ausgeben, um 1 Blut-Marker aus dem Chaosbeutel zu entfernen.',
+        sanguineSong:
+          'Wenn die Ermittler ein Blatt mit arkanen Symbolen gefunden haben, wählt einen Ermittler, der Träger der Story-Unterstützung Sanguine Song wird.',
+        forgedPermit:
+          'Wenn die Ermittler gefälschte Genehmigungen gefunden haben, wählt einen Ermittler, der Träger der Story-Unterstützung Forged Permit wird.',
+        sealedBlood:
+          'Jeder Ermittler, der das Szenario mit 2 auf ihm versiegelten Blut-Markern beendet hat, wird Träger der Schwäche The Blood Blight, falls er es nicht schon ist. Legt dann alle versiegelten Blut-Marker zurück in den Chaosbeutel.',
+      },
+    },
   },
-  scenarios: { riverOfBlood: 'River of Blood' },
+  scenarios: { riverOfBlood: 'River of Blood', newHorizons: 'New Horizons' },
   campaigns: { childrenOfBlood: 'Children of Blood' },
   story: {
     childrenOfBlood: {
       sparedJuliaStern: { yes: 'Ihr habt Julia Stern verschont.' },
       killedJuliaStern: { yes: 'Ihr habt Julia Stern getötet.' },
       failedToStopJuliaStern: { yes: 'Ihr konntet Julia Stern nicht aufhalten.' },
+      didNotCompleteTheirSearch: { yes: 'Ihr habt eure Suche nicht abgeschlossen.' },
+      completedTheirSearch: { yes: 'Ihr habt eure Suche abgeschlossen.' },
+      leftZburamoarteAlive: { yes: 'Ihr habt Zburamoarte am Leben gelassen.' },
+      defeatedZburamoarte: { yes: 'Ihr habt Zburamoarte besiegt.' },
+      leftToTheCultsMercy: { yes: 'Ihr wart dem Kult ausgeliefert.' },
     },
   },
 } satisfies CampaignTexts;
