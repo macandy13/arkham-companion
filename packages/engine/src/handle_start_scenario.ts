@@ -1,3 +1,4 @@
+import type { ChoiceView } from './board_view';
 import { cardStats, type EngineContext } from './cards';
 import type { StartScenario, StartingCard, StartingInvestigator } from './commands';
 import { allEncounterPiles } from './encounter_decks';
@@ -121,6 +122,23 @@ export function handleStartScenario(
   ];
 }
 
+/** The label of the one option of a setup step the players carry out by hand: they did it. */
+const SETUP_BY_HAND_DONE = 'decision.setupByHandDone';
+
+/**
+ * Whether the decision `choice` shows is a setup step the players carry out at the table
+ * (`setupByHandDecision`): a question about no card whose one option says they did it, which the
+ * play screen shows as a job at the table.
+ */
+export function isSetupByHandStep(choice: Pick<ChoiceView, 'options' | 'labels'>): boolean {
+  const [done] = choice.options;
+  return (
+    choice.options.length === 1 &&
+    done !== undefined &&
+    choice.labels?.[done] === SETUP_BY_HAND_DONE
+  );
+}
+
 /**
  * The players' setup instruction `textKey` (`ByHandStep`) as a question they answer once they
  * have carried it out ("Done at the table"), as the game can't do it for them: shown as the game
@@ -133,7 +151,7 @@ function setupByHandDecision(textKey: string): Decision {
     kind: 'confirm',
     prompt: textKey,
     decider: { kind: 'group' },
-    options: [{ id: 'done', label: 'decision.setupByHandDone', commands: [] }],
+    options: [{ id: 'done', label: SETUP_BY_HAND_DONE, commands: [] }],
   };
 }
 

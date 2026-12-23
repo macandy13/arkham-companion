@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next';
 import {
   NAMED_AMOUNTS,
   answeredTokens,
+  isSetupByHandStep,
   type BoardView,
   type ChoiceView,
   type DecisionCounts,
@@ -21,7 +22,7 @@ import {
 import type { DecisionAmounts } from '../state/gameActions';
 import { CardDialog } from './CardDialog';
 import { ByHandPage } from './ByHandPage';
-import { isSetupByHand, SetupByHandPage } from './SetupByHandPage';
+import { SetupByHandPage } from './SetupByHandPage';
 import { usePlay } from './PlayContext';
 
 /**
@@ -96,7 +97,7 @@ export function decisionHeading(
 ): Pick<ComponentProps<typeof CardDialog>, 'waiting' | 'actor' | 'kicker' | 'title'> {
   // A setup step done at the table is one more job there, so it reads like the others: the setup
   // as the kicker, the dialog's own title, and the step itself as its row (`SetupByHandPage`).
-  if (isSetupByHand(decision))
+  if (isSetupByHandStep(decision))
     return { kicker: t('tableTasks.setup'), title: t('tableTasks.title') };
   const actor = actorOf(board, decision);
   return {
@@ -122,7 +123,7 @@ export function DecisionPage({
   onPicking?: (picking: boolean) => void;
 }) {
   if (decision.kind === 'byHand') return <ByHandPage board={board} decision={decision} />;
-  if (isSetupByHand(decision)) return <SetupByHandPage decision={decision} />;
+  if (isSetupByHandStep(decision)) return <SetupByHandPage decision={decision} />;
   return <AnswerPage board={board} decision={decision} onPicking={onPicking} />;
 }
 

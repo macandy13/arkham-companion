@@ -38,7 +38,7 @@ describe('SetupByHandPage', () => {
     renderFirstDecision(startedPastMidnight());
 
     const dialog = screen.getByRole('dialog', { name: 'At the table' });
-    expect(dialog.textContent).toContain('Setup');
+    expect(within(dialog).getByText('Setup', { exact: true })).toBeDefined();
     expect(
       within(dialog).getByRole('checkbox', {
         name: 'Each player discards 2 random cards from their opening hand.',
@@ -46,7 +46,7 @@ describe('SetupByHandPage', () => {
     ).toBeDefined();
   });
 
-  it('answers the step on Done, whatever is ticked', async () => {
+  it('answers the step on Done, its row left unticked', async () => {
     const table = startedPastMidnight();
     renderFirstDecision(table);
 
