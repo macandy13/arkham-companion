@@ -142,6 +142,28 @@ export const RESUPPLY_POINT: InterludeDefinition = {
 };
 
 /**
+ * The drive south, The Boundary Beyond's setup read before the scenario: "Check your supplies. Any
+ * one investigator must cross off one gasoline from their supplies. If no gasoline was crossed
+ * off, read Out of Gas", which the scenario's setup reads to forbid mulligans. Setup can't cross
+ * off supplies, and Resupply Point's shop sells the gasoline only as its changes are applied, so
+ * this is an interlude of its own after Resupply Point.
+ */
+export const THE_DRIVE_SOUTH: InterludeDefinition = {
+  id: interludeId('the-drive-south'),
+  afterScenario: threadsOfFate.id,
+  steps: [
+    {
+      kind: 'when',
+      condition: { kind: 'supply', supply: supplies.gasoline },
+      then: [
+        { kind: 'useSupplies', to: 'each', supply: supplies.gasoline, count: 'one', choose: true },
+      ],
+      otherwise: [{ kind: 'record', key: story.outOfGas, value: yes }],
+    },
+  ],
+};
+
+/**
  * The Forgotten Age, so far its prologue, The Untamed Wilds, Restless Nights, The Doom of
  * Eztli, Expedition's End, Threads of Fate and Resupply Point; the next scenarios join as they are entered (MC6). The campaign bag is the one its
  * guide lists, which the scenario plays with too. The log shows each investigator's supplies and
@@ -151,7 +173,13 @@ export const theForgottenAge: CampaignDefinition = {
   id: campaignDefinitionId('the-forgotten-age'),
   scenarios: [theUntamedWilds.id, theDoomOfEztli.id, threadsOfFate.id],
   chaosBag: theUntamedWilds.chaosBag,
-  interludes: [FORGOTTEN_AGE_PROLOGUE, RESTLESS_NIGHTS, EXPEDITIONS_END, RESUPPLY_POINT],
+  interludes: [
+    FORGOTTEN_AGE_PROLOGUE,
+    RESTLESS_NIGHTS,
+    EXPEDITIONS_END,
+    RESUPPLY_POINT,
+    THE_DRIVE_SOUTH,
+  ],
   log: {
     notes: [
       story.waitedForAdditionalSupplies,
@@ -173,6 +201,9 @@ export const theForgottenAge: CampaignDefinition = {
       story.alejandroIsMissing,
       story.forgedABondWithIchtaca,
       story.ichtacaIsInTheDark,
+      story.outOfGas,
+      story.pathsKnown,
+      story.ichtacaHasConfidence,
     ],
     sheets: [{ kind: 'tally', record: story.yigsFury }],
     supplies: true,
