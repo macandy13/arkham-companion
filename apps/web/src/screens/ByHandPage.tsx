@@ -35,7 +35,7 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
         <section aria-label={t('decision.cardText')}>{cardParagraphs(text)}</section>
       )}
       <TaskRows
-        label={t('tableTasks.byHand')}
+        label={t('tableTasks.title')}
         tasks={[
           { kind: 'effect', text: t('tableTasks.cardText'), from: t('tableTasks.cardTextNote') },
         ]}

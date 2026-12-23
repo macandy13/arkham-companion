@@ -18,25 +18,27 @@ export interface TableTask {
 }
 
 /**
+ * What `TaskRows` lists and what names the rows: whose jobs they are, shown as their legend (the
+ * investigator's name and their card's picture), or a plain name when they belong to nobody the
+ * dialog doesn't already name.
+ */
+type TaskRowsProps = { readonly tasks: readonly TableTask[] } & (
+  | { readonly investigator: { readonly name: string; readonly image?: CardImagePath } }
+  | { readonly label: string }
+);
+
+/**
  * The jobs one investigator, or nobody in particular, does at the table (MF.4), as every dialog
  * that leaves something to the players lists them (`TableTasksDialog`, `ByHandPage`): the guide's
  * choice rows, each with its icon in the key column and a box to tick off at its end, under the
  * investigator's round portrait and name when the dialog names them nowhere else. The boxes are
  * only the players' own list: the game can't check the table, so ticking them answers nothing.
  */
-export function TaskRows({
-  investigator,
-  label,
-  tasks,
-}: {
-  /** Whose jobs they are, shown as the rows' legend: their name and their card's picture. */
-  investigator?: { readonly name: string; readonly image?: CardImagePath };
-  /** The rows' name when no `investigator` heads them. */
-  label?: string;
-  tasks: readonly TableTask[];
-}) {
+export function TaskRows(props: TaskRowsProps) {
+  const { tasks } = props;
+  const investigator = 'investigator' in props ? props.investigator : undefined;
   return (
-    <fieldset data-choices data-tasks {...(investigator === undefined && { 'aria-label': label })}>
+    <fieldset data-choices data-tasks {...('label' in props && { 'aria-label': props.label })}>
       {investigator !== undefined && (
         <legend>
           <InvestigatorArt image={investigator.image} />
