@@ -240,6 +240,19 @@ describe('ResolutionDialog', () => {
     expect(notes.getByText('Doubt: 2')).toBeTruthy();
   });
 
+  it('lists a replay of the scenario under the campaign notes', () => {
+    renderChanges(gatheringEndedWith('R2'), [
+      { kind: 'command', command: { type: 'ReplayScenario', outcome: r2 } },
+    ]);
+
+    const notes = within(screen.getByRole('region', { name: 'Campaign Notes' }));
+    expect(
+      notes.getByText(
+        'Play this scenario again from its setup: nothing else from this game goes into the log, and no one earns experience.',
+      ),
+    ).toBeTruthy();
+  });
+
   it('lists a choice between two records under the campaign notes', () => {
     const houseStanding: CampaignCommand = {
       ...houseBurned,

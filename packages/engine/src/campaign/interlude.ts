@@ -67,14 +67,17 @@ export type InterludeStep = CampaignStep<'log'>;
 
 /**
  * The interlude due before the campaign's next scenario: the one `definition` places after the
- * last played scenario, or a prologue (no `afterScenario`) before the first one, unless the log already lists it as played, its `when` does not hold or the campaign is over.
+ * last played scenario, or a prologue (no `afterScenario`) before the first one, unless the log already lists it as played, its `when` does not hold, the campaign is over or the last game must be replayed (`PlayedScenario.replayed`).
  */
 export function findDueInterlude(
   definition: CampaignDefinition,
   log: CampaignLog,
 ): InterludeDefinition | undefined {
   if (log.result !== undefined) return undefined;
-  const last = log.playedScenarios.at(-1)?.scenarioId;
+  const lastPlayed = log.playedScenarios.at(-1);
+  // A replayed scenario is played again before anything that follows it.
+  if (lastPlayed?.replayed) return undefined;
+  const last = lastPlayed?.scenarioId;
   return definition.interludes?.find(
     (interlude) =>
       interlude.afterScenario === last &&
@@ -118,6 +121,7 @@ export function applyInterlude(
 ): CampaignExecuteResult {
   if (
     log.result !== undefined ||
+    log.playedScenarios.at(-1)?.replayed === true ||
     log.playedScenarios.at(-1)?.scenarioId !== interlude.afterScenario ||
     !conditionHolds(interlude, log)
   )
@@ -177,6 +181,8 @@ function logReader(log: CampaignLog): StepReader<'log'> {
         .filter((investigator) => to === 'each' || carriesAsTargeted(investigator, to))
         .map((investigator) => investigator.code),
     tableXp: () => 0,
+    // An interlude has no `replay` step: it has no scenario to play again.
+    outcome: () => undefined,
     // An interlude has no `recordNames` step, so it never names a card.
     cardName: (code) => code,
     teamSize: () => log.investigators.length,

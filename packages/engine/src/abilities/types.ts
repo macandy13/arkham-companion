@@ -485,6 +485,7 @@ export type AbilityCommand =
           | 'ChangeChaosBag'
           | 'MoveCard'
           | 'RevealLocation'
+          | 'FlipCard'
           | 'SpawnEnemy'
           | 'DefeatEnemy'
           | 'MoveEnemy'

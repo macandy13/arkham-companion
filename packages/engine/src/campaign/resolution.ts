@@ -75,14 +75,19 @@ export function proposeResolution(
   if (game.meta.ended !== true) return undefined;
   const steps = outcome.kind === 'noResolution' ? resolutions.none : resolutions.byId[outcome.id];
   if (steps === undefined) return undefined;
-  const proposal = proposeSteps(gameReader(ctx, game), steps);
+  const proposal = proposeSteps(gameReader(ctx, game, outcome), steps);
   // A resolution's steps have no `decide`, so they never ask a question.
   const changes = proposal.kind === 'changes' ? proposal.changes : [];
+  // "Do not record anything else in your Campaign Log except for any trauma suffered": a replay
+  // keeps nothing the game wrote, only the resolution's own steps and the defeats' trauma.
+  const replays = changes.some(
+    (change) => change.kind === 'command' && change.command.type === 'ReplayScenario',
+  );
   const all: ProposedChange[] = [
-    ...storyRecordedInGame(game),
+    ...(replays ? [] : storyRecordedInGame(game)),
     // The game's lasting bag changes come before the resolution's steps: they happened first,
     // and a step may take out a token the game put in (Children of Blood's blood tokens).
-    ...(game.campaign ? chaosBagCommands(game.chaosBagChanges) : []),
+    ...(game.campaign && !replays ? chaosBagCommands(game.chaosBagChanges) : []),
     ...changes,
     ...game.investigators.flatMap(defeatConsequences),
   ];
@@ -206,7 +211,8 @@ export function withoutChangesForEliminated(
  * commands the players confirmed (`proposeResolution`, edited as they
  * like), then `AdvanceScenario` with `outcome`, the resolution they read (the
  * game's own unless they picked another; it must be one the scenario defines,
- * since the log records it as given). Either every command
+ * since the log records it as given), or nothing more when they confirmed a `ReplayScenario`,
+ * which keeps the scenario the one to play next. Either every command
  * applies or the first rejection is thrown and the log stays as it was. Also
  * rejects a game that is still running (`scenarioNotEnded`) or that belongs
  * to another scenario than the campaign's current one (`notCurrentScenario`).
@@ -228,9 +234,11 @@ export function applyResolution(
       scenarioId: game.meta.scenarioId,
       current,
     });
-  const advance: CampaignCommand = { type: 'AdvanceScenario', outcome };
+  // A confirmed replay takes the place of moving on: the scenario stays the one to play next.
+  const replays = confirmed.some((each) => each.type === 'ReplayScenario');
+  const advance: CampaignCommand[] = replays ? [] : [{ type: 'AdvanceScenario', outcome }];
   const cause = { kind: 'resolution', scenarioId: current, outcome } as const;
-  return executeCommands(ctx, log, [...confirmed, advance], cause);
+  return executeCommands(ctx, log, [...confirmed, ...advance], cause);
 }
 
 /**
@@ -264,8 +272,13 @@ export function gameOutcome(game: GameState): ScenarioOutcome {
 }
 
 /** The ended `game` as resolution steps read it; conditions outside any timing window. */
-function gameReader(ctx: EngineContext, game: GameState): StepReader<'game'> {
+function gameReader(
+  ctx: EngineContext,
+  game: GameState,
+  outcome: ScenarioOutcome,
+): StepReader<'game'> {
   return {
+    outcome: () => outcome,
     holds: (condition) =>
       condition.kind === 'left'
         ? leftAs(game, condition)

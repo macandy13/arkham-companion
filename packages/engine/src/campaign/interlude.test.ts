@@ -44,6 +44,15 @@ const afterFirstScenario = makeCampaignLog({
   position: 1,
 });
 
+/** Roland and Daisy's log, the first scenario's game ending in "replay this scenario". */
+const afterReplayedFirstScenario = makeCampaignLog({
+  investigators: [rolandMember, daisyMember],
+  playedScenarios: [
+    { scenarioId: firstScenario, outcome: { kind: 'noResolution' }, replayed: true },
+  ],
+  position: 0,
+});
+
 describe('findDueInterlude', () => {
   const definition: CampaignDefinition = {
     id: campaignDefinitionId('test_campaign'),
@@ -58,6 +67,7 @@ describe('findDueInterlude', () => {
     ['after the scenario it follows', afterFirstScenario, theSurvivors],
     ['once it was played', { ...afterFirstScenario, playedInterludes: [theSurvivors] }, undefined],
     ['once the campaign is over', { ...afterFirstScenario, result: 'lost' as const }, undefined],
+    ['after a game of the scenario that must be replayed', afterReplayedFirstScenario, undefined],
   ])('%s', (_, log, due) => {
     expect(campaign.findDueInterlude(definition, log)?.id).toBe(due);
   });
@@ -821,6 +831,14 @@ describe('applyInterlude', () => {
 
     expect(
       campaignRejectionOf(() => campaign.applyInterlude(campaignContext, lost, interludeOf(), [])),
+    ).toEqual({ code: 'interludeNotDue', interludeId: theSurvivors });
+  });
+
+  it('refuses an interlude after a game of its scenario that must be replayed', () => {
+    expect(
+      campaignRejectionOf(() =>
+        campaign.applyInterlude(campaignContext, afterReplayedFirstScenario, interludeOf(), []),
+      ),
     ).toEqual({ code: 'interludeNotDue', interludeId: theSurvivors });
   });
 

@@ -74,7 +74,11 @@ export function applyEvent(log: CampaignLog, event: CampaignEvent): CampaignLog 
         ...log,
         playedScenarios: [
           ...log.playedScenarios,
-          { scenarioId: event.scenarioId, outcome: event.outcome },
+          {
+            scenarioId: event.scenarioId,
+            outcome: event.outcome,
+            ...(event.replayed && { replayed: true }),
+          },
         ],
       };
     case 'ScenarioPositionChanged':
