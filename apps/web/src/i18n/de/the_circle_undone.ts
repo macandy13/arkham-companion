@@ -47,7 +47,7 @@ export const theCircleUndoneTexts = {
     theWagesOfSin: {
       setup: {
         notSpectralYet:
-          'An einem Nicht-Spektral-Ort ist ein Häretiker distanziert und kann weder angegriffen noch in einen Kampf verwickelt werden, und während Akt 2 können dort keine Hinweise entdeckt werden. Die App setzt das noch nicht durch: löst einen solchen Häretiker aus dem Kampf und nehmt solche Hinweise mit Rückgängig zurück.',
+          'An einem Nicht-Spektral-Ort ist ein Häretiker distanziert, kann nicht in einen Kampf verwickelt werden und erleidet keinen Schaden, und während Akt 2 können dort keine Hinweise entdeckt werden. Die App setzt das noch nicht durch: löst einen solchen Häretiker aus dem Kampf und nehmt ihm zugefügten Schaden und solche Hinweise mit Rückgängig zurück.',
       },
       resolution: {
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',

@@ -47,7 +47,7 @@ export const theCircleUndoneTexts = {
     theWagesOfSin: {
       setup: {
         notSpectralYet:
-          'At a non-Spectral location a Heretic is aloof and cannot be engaged or damaged, and during act 2 no clues can be discovered there. The app does not enforce this yet: disengage such a Heretic and put back such clues with Undo.',
+          'At a non-Spectral location a Heretic is aloof and cannot be engaged or damaged, and during act 2 no clues can be discovered there. The app does not enforce this yet: disengage such a Heretic, and undo damage dealt to it and such clues with Undo.',
       },
       resolution: {
         upgradeDecks: 'Each investigator spends experience on deck upgrades.',
