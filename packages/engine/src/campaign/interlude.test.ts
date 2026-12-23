@@ -16,10 +16,12 @@ import {
   supplyId,
   type CampaignCommand,
   type CampaignDefinition,
+  type CampaignLog,
   type InvestigatorCode,
   type SupplyShop,
   type SupplyTarget,
   type InterludeDefinition,
+  type InterludeId,
   type InterludeStep,
   type Difficulty,
 } from '../index';
@@ -70,6 +72,30 @@ describe('findDueInterlude', () => {
 
     expect(campaign.findDueInterlude(withPrologue, log)?.id).toBe(due);
   });
+
+  it.each<{ escaped: boolean; due: InterludeId | undefined }>([
+    { escaped: true, due: theSurvivors },
+    { escaped: false, due: undefined },
+  ])(
+    'offers an interlude played only if they escaped when escaped is $escaped',
+    ({ escaped, due }) => {
+      const onlyIfEscaped: CampaignDefinition = {
+        ...definition,
+        interludes: [
+          {
+            ...interludeOf(),
+            when: { kind: 'story', story: { kind: 'flag', key: 'escaped', value: true } },
+          },
+        ],
+      };
+      const log = {
+        ...afterFirstScenario,
+        story: { escaped: { kind: 'flag' as const, value: escaped } },
+      };
+
+      expect(campaign.findDueInterlude(onlyIfEscaped, log)?.id).toBe(due);
+    },
+  );
 });
 
 describe('proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, Agnes none)', () => {
@@ -424,6 +450,44 @@ describe('proposeInterlude', () => {
     },
   );
 
+  it.each<{ before: string[]; added: string[][]; written: string[][] }>([
+    { before: [], added: [['Journal']], written: [['Journal']] },
+    { before: ['Flute'], added: [['Journal']], written: [['Flute', 'Journal']] },
+    { before: ['Flute'], added: [['Flute']], written: [] },
+    {
+      before: ['Flute'],
+      added: [['Journal'], ['Formulae']],
+      written: [
+        ['Flute', 'Journal'],
+        ['Flute', 'Journal', 'Formulae'],
+      ],
+    },
+  ])(
+    'adds $added to the mementos list holding $before, writing $written',
+    ({ before, added, written }) => {
+      const log: CampaignLog = {
+        ...afterFirstScenario,
+        story: before.length > 0 ? { mementos: { kind: 'list', entries: before } } : {},
+      };
+
+      const proposal = campaign.proposeInterlude(
+        log,
+        interludeOf(
+          ...added.map((names) => ({ kind: 'addToList' as const, key: 'mementos', names })),
+        ),
+        [],
+      );
+
+      expect(proposal).toEqual({
+        kind: 'changes',
+        changes: written.map((entries) => ({
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'mementos', value: { kind: 'list', entries } },
+        })),
+      });
+    },
+  );
+
   it('turns the steps into campaign commands for each living investigator', () => {
     const proposal = campaign.proposeInterlude(
       { ...afterFirstScenario, investigators: [rolandMember, { ...daisyMember, fate: 'killed' }] },
@@ -756,6 +820,19 @@ describe('applyInterlude', () => {
 
     expect(
       campaignRejectionOf(() => campaign.applyInterlude(campaignContext, lost, interludeOf(), [])),
+    ).toEqual({ code: 'interludeNotDue', interludeId: theSurvivors });
+  });
+
+  it('refuses an interlude whose condition the log does not meet', () => {
+    const onlyIfEscaped: InterludeDefinition = {
+      ...interludeOf(),
+      when: { kind: 'story', story: { kind: 'flag', key: 'escaped', value: true } },
+    };
+
+    expect(
+      campaignRejectionOf(() =>
+        campaign.applyInterlude(campaignContext, afterFirstScenario, onlyIfEscaped, []),
+      ),
     ).toEqual({ code: 'interludeNotDue', interludeId: theSurvivors });
   });
 
