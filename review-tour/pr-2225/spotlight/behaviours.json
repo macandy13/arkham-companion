@@ -1,5 +1,5 @@
 {
-  "head": "f960426555baf8eb8fbf03fb4d989da46a9b3cbe",
+  "head": "ca315316216140d5d5eaa5746447516420227c6c",
   "behaviours": [
     {
       "texts": [
@@ -26,6 +26,36 @@
         "before": "before-spotlight-phone-5270e11b7df01d3e6458-234717963f6b721c1c8d-0-4.png",
         "after": "after-spotlight-phone-5270e11b7df01d3e6458-234717963f6b721c1c8d-0-4.png"
       }
+    },
+    {
+      "texts": [],
+      "test": "campaign_resolution.spec.ts › write a scenario resolution into the campaign log",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_campaign_resolution.spec.ts_write-a-scenario-resolution-into-the-campaign-log.png",
+        "after": "after-golden-flow-picture_campaign_resolution.spec.ts_write-a-scenario-resolution-into-the-campaign-log.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "new_game.spec.ts › start a campaign and resume it from its log",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_new_game.spec.ts_start-a-campaign-and-resume-it-from-its-log.png",
+        "after": "after-golden-flow-picture_new_game.spec.ts_start-a-campaign-and-resume-it-from-its-log.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "new_game.spec.ts › start a new game",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_new_game.spec.ts_start-a-new-game.png",
+        "after": "after-golden-flow-picture_new_game.spec.ts_start-a-new-game.png"
+      },
+      "phone": {}
     }
   ]
 }
