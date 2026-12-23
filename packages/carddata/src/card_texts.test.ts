@@ -31,29 +31,28 @@ describe('buildCardTexts', () => {
   it('rejects non-array input', () => {
     expect(() => buildCardTexts({})).toThrow();
   });
-});
-
-describe('cardTextsOf', () => {
-  const catalog = {
-    investigators: [],
-    packs: [],
-    cardTexts: { [toCardCode('9201')]: { text: 'Front words.' } },
-  };
-
-  it('finds the texts of a card by its code, and nothing for a card without them', () => {
-    expect(cardTextsOf(catalog, toCardCode('9201'))).toEqual({ text: 'Front words.' });
-    expect(cardTextsOf(catalog, toCardCode('uncatalogued_card'))).toBeUndefined();
-  });
-
-  it('finds nothing in a catalog cached before the app kept card texts', () => {
-    expect(cardTextsOf({ investigators: [], packs: [] }, toCardCode('9201'))).toBeUndefined();
-  });
-
   it('reads the texts of a card printed on another card’s back', () => {
-    const spectralSide = { code: '05166b', text: 'Haunted - Take 1 damage.' };
+    const spectralSide = { code: 'haunted_back', text: 'Haunted - Take 1 damage.' };
 
-    expect(buildCardTexts([{ code: '05166', linked_card: spectralSide }])).toEqual({
-      '05166b': { text: 'Haunted - Take 1 damage.' },
+    expect(buildCardTexts([{ code: 'haunted_front', linked_card: spectralSide }])).toEqual({
+      haunted_back: { text: 'Haunted - Take 1 damage.' },
+    });
+  });
+
+  describe('cardTextsOf', () => {
+    const catalog = {
+      investigators: [],
+      packs: [],
+      cardTexts: { [toCardCode('9201')]: { text: 'Front words.' } },
+    };
+
+    it('finds the texts of a card by its code, and nothing for a card without them', () => {
+      expect(cardTextsOf(catalog, toCardCode('9201'))).toEqual({ text: 'Front words.' });
+      expect(cardTextsOf(catalog, toCardCode('uncatalogued_card'))).toBeUndefined();
+    });
+
+    it('finds nothing in a catalog cached before the app kept card texts', () => {
+      expect(cardTextsOf({ investigators: [], packs: [] }, toCardCode('9201'))).toBeUndefined();
     });
   });
 });
