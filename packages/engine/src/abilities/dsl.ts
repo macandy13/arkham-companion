@@ -2013,9 +2013,10 @@ export function revealLocation(
 }
 
 /**
- * "Flip it to its story side": turns the card over (`FlipCard`); in card data a card it names,
- * written `forEachCard(eachInPlay({ typeCode: 'location' }), turnOver(thatCard()))` for "flip each
- * location to its Spectral side".
+ * "Flip it to its story side": turns the card over (`FlipCard`). Card data passes a relative card:
+ * "flip each location to its Spectral side" is `forEachCard(eachInPlay({ typeCode: 'location',
+ * withoutTrait: trait('Spectral') }), turnOver(thatCard()))`, since a flip goes either way and a
+ * location already Spectral must stay so.
  */
 export function turnOver(card: InstanceId): FlipCard;
 export function turnOver(card: RelativeCard): AbilityEffect;
