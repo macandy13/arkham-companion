@@ -150,6 +150,18 @@ export function windowsOpenedBy(
       if (drawn.asksRevelation) return [];
       return revealed(state, event.cardId, drawn.investigatorId);
     }
+    case 'LocationCovered':
+      // The location on top enters play; what was at the covered one was already in play.
+      return openFor(
+        state,
+        {
+          window: { on: 'enteredPlay' },
+          subjectId: event.locationId,
+          investigatorId: event.explorer,
+          self: [event.locationId],
+        },
+        'self',
+      );
     case 'RevelationResolved':
       // A cancelled revelation (Ward of Protection) resolves none of the card's revealed abilities.
       if (event.cancelled) return [];

@@ -8,6 +8,7 @@ import {
   type EngineContext,
 } from './cards';
 import type {
+  CoverLocation,
   DiscardEncounterCardsUntil,
   DrawCard,
   DrawEncounterCards,
@@ -18,6 +19,7 @@ import type {
   ExploreTarget,
   GainSurge,
   ResolveRevelation,
+  UncoverLocation,
 } from './commands';
 import type {
   CardFlipped,
@@ -35,6 +37,7 @@ import { activeInvestigator, isActiveInvestigator, findInvestigator } from './in
 import { hasKeyword } from './keywords';
 import { cardsInZone, matchesStats, newCardId, requireCard, type CardFilter } from './lookup';
 import { shownSymbols } from './board';
+import { coverEvents, matchesSymbolOf, uncoverEvents } from './covering';
 import { cardMoved } from './placement';
 import { discardPileOf } from './player_cards';
 import { spawnEvents } from './spawn';
@@ -429,7 +432,13 @@ export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore
       const drawn = revealDrawn(ctx, state, explorer, id);
       return [...drawn, ...(passed ? shuffleZone(replay(drawn, state), zone) : [])];
     }
-    if (isSought(ctx, state, explorer, stats, seeking)) {
+    if (seeking === 'matchingSymbol') {
+      const here = explorer.locationId && state.cards[explorer.locationId];
+      if (here && matchesSymbolOf(ctx, here, stats)) {
+        const covered = coverEvents(ctx, state, here.id, id, explorer.id);
+        return [...covered, ...(passed ? shuffleZone(replay(covered, state), zone) : [])];
+      }
+    } else if (isSought(ctx, state, explorer, stats, seeking)) {
       const found: Event[] = [
         cardMoved(state, card, setAside),
         { type: 'LocationExplored', cardId: id, investigatorId: explorer.id },
@@ -453,12 +462,46 @@ function isSought(
   state: GameState,
   explorer: Investigator,
   stats: CardStats,
-  seeking: ExploreTarget,
+  seeking: Exclude<ExploreTarget, 'matchingSymbol'>,
 ): boolean {
   if (seeking !== 'connecting') return matchesStats(stats, seeking);
   const here = explorer.locationId && state.cards[explorer.locationId];
   if (!here) return false;
   return printsConnectionTo(shownSymbols(ctx, here), printedSymbols(stats, 'revealed'));
+}
+
+/**
+ * `CoverLocation`: the deck's first location printing the covered location's symbol goes on top
+ * of it (`coverEvents`), and the searched deck is shuffled, also when none matched.
+ */
+export function handleCoverLocation(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: CoverLocation,
+): Event[] {
+  const location = requireCard(state.cards, cmd.locationId);
+  if (location.zone.kind !== 'location')
+    throw new CommandRejected({ code: 'notALocation', cardId: location.id });
+  const zone = scenarioDeck(cmd.deck);
+  const topId = cardsInZone(state, zone).find((id) =>
+    matchesSymbolOf(ctx, location, cardStats(ctx.cards, requireCard(state.cards, id).code)),
+  );
+  const covered = topId === undefined ? [] : coverEvents(ctx, state, location.id, topId);
+  return [...covered, ...shuffleZone(replay(covered, state), zone)];
+}
+
+/**
+ * `UncoverLocation`: the location beneath takes its place again (`uncoverEvents`); one sent into a
+ * scenario deck is shuffled in.
+ */
+export function handleUncoverLocation(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: UncoverLocation,
+): Event[] {
+  const uncovered = uncoverEvents(ctx, state, cmd);
+  if (cmd.to.kind !== 'scenarioDeck') return uncovered;
+  return [...uncovered, ...shuffleZone(replay(uncovered, state), cmd.to)];
 }
 
 /** `ShuffleScenarioDeck`: that deck in a new order; an empty deck stays as it is. */

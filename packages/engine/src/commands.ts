@@ -86,6 +86,8 @@ export type Command = AskedByCard &
     | ShuffleEncounterDeck
     | ShuffleScenarioDeck
     | Explore
+    | CoverLocation
+    | UncoverLocation
     | DiscardEncounterCardsUntil
     | EngageReadyEnemies
     | SpawnEnemy
@@ -987,8 +989,48 @@ export interface Explore {
   seeking?: ExploreTarget;
 }
 
-/** The location an `Explore` looks for: one connecting to the explorer's, or one a filter matches. */
-export type ExploreTarget = 'connecting' | CardFilter;
+/**
+ * The location an `Explore` looks for: one connecting to the explorer's, one a filter matches, or
+ * one printing the explorer's location's own symbol in its upper-left corner, which is placed on
+ * top of that location at once, taking its place (`matchingSymbol`, The Boundary Beyond: "If it is
+ * a location with a matching location symbol in the upper-left corner, place it on top of this
+ * location, taking its place"; `CoverLocation`).
+ */
+export type ExploreTarget = 'connecting' | 'matchingSymbol' | CardFilter;
+
+/**
+ * Searches the scenario deck `deck` for a location printing the same symbol as the location
+ * `locationId` in play and places the first one found on top of it, taking its place (The
+ * Boundary Beyond's act and agenda 2: "for each [[Present-Day]] location in play, search the
+ * exploration deck for a location with a matching location symbol in the upper-left corner and
+ * place it on top of that location, taking its place"). The location on top is where the covered
+ * one was, with everything at it, attached to it and on it, as the scenario says ("they have not
+ * moved, the location simply changed"); the covered one lies beneath it, out of play, until
+ * `UncoverLocation` brings it back. The location on top enters play revealed, as the exploration
+ * locations have no other side, with its clues. The deck is shuffled after the search, also when
+ * nothing matched (RR "Search"). Produces the two locations' `CardCodeChanged`, the covered card's
+ * `CardMoved` beneath, the reveal and its clues, `LocationCovered`, then `DeckShuffled`.
+ */
+export interface CoverLocation {
+  type: 'CoverLocation';
+  locationId: InstanceId;
+  deck: ScenarioDeck;
+}
+
+/**
+ * The location `locationId` in play leaves play to `to`, and the location beneath it takes its
+ * place again (The Boundary Beyond: "If a location leaves play and there is another location
+ * underneath it, that location takes its place"): everything at the leaving location, attached to
+ * it and on it is now at the one beneath, without moving. Into a scenario deck it is shuffled in
+ * ("shuffle an [[Ancient]] location back into the exploration deck"). Rejected when no location
+ * lies beneath it (`nothingToDraw`). Produces the two locations' `CardCodeChanged`, the leaving
+ * card's `CardMoved`, then `DeckShuffled` into a scenario deck.
+ */
+export interface UncoverLocation {
+  type: 'UncoverLocation';
+  locationId: InstanceId;
+  to: ZoneOf<'victoryDisplay'> | ZoneOf<'scenarioDeck'> | ZoneOf<'outOfGame'>;
+}
 
 /**
  * Shuffles a deck of the scenario's own ("shuffle the exploration deck" after a search). Produces
