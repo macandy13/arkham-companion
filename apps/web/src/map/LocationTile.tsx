@@ -89,7 +89,7 @@ export type TilePiece =
  * card placed on it (horror from Curtain Call: `otherTokens`, MH.1a) on either side of the
  * medallion; over the face its actions, forced effects and reminders as pills under the name
  * plate (`LocationPills`, ML.3); a strip per attached card tucked under its foot (`AttachedStrips`,
- * ML.4), or, where the location is shown whole (`sheet`, ML.6a), under its card's text sheet
+ * ML.4), or, where the tile shows the location whole (`sheet`, ML.6a), under its card's text sheet
  * (`TextSheet`); then a pawn per investigator there down the left edge, each with the enemies
  * engaged with them beside it, and a round token per other enemy at it down the right edge, clear
  * of the shroud and clue discs (`piecesOnTile`).
@@ -130,9 +130,9 @@ export function LocationTile({
   stripActions?: StripActions;
   /**
    * The location's card (`BoardView.cardFace`), whose lower half slides out under the art as a
-   * text sheet where the location is shown whole (the details and the location mode), or lies
+   * text sheet where the tile shows the location whole (the phone's location mode), or lies
    * over the art's lower half on the map at the near level (`SHEET_OVER_ART`); none on the map at
-   * the other levels.
+   * the other levels, and the details draw the upright card instead (`LocationCard`).
    */
   sheet?: CardFaceView;
   enemies: readonly MapEnemyView[];
@@ -353,13 +353,14 @@ function Grip({
 }
 
 /**
- * The location's shroud, a disc with its number on the face, in face units, centred on `centre`.
+ * The location's shroud, a disc with its number on the face, centred on `centre`, in face units
+ * on the tile and in scan units on the portrait card (`LocationCard`), whose discs are as large.
  * When the cards in play change it from the `printed` one (Obscuring Fog: +2), the number shows
  * the shroud now and a red badge on the disc's upper right the change, so the players see at a
  * glance that a card raised it; assistive technology reads both. A change of the value plays its
  * effect (`RisingDelta`).
  */
-function Shroud({
+export function Shroud({
   value,
   printed,
   centre: { x, y },

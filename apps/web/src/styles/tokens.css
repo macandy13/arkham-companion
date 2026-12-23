@@ -358,8 +358,6 @@
    */
   --card-dialog-card-width: 20.625rem;
   --card-dialog-landscape-width: 26.25rem;
-  /* A location's card drawn as its landscape map tile with the overhang of the pieces on its edges (`drawingBox` of one tile). */
-  --card-dialog-location-aspect: 282 / 150;
   --card-dialog-overlap: 2.5rem;
   /* The attached-card fan under a details page (AttachedCards): each card's width, the part of it
      the next one covers, and how far each is turned. */
@@ -490,6 +488,9 @@
    */
   --face-rule-width: 1px;
   --face-setting-width: 2.4px;
+  /* A location card's arched page edge (LocationCard): its dark setting and the band's colour along it. */
+  --face-page-setting-width: 10px;
+  --face-page-band-width: 6px;
   --face-disc-line-width: 1.6px;
   /* A scenario reference card's dark frame (half of it shows inside the card) and its wheel's lines. */
   --face-reference-frame-width: 16px;
@@ -559,12 +560,12 @@
   --card-delta-rise: 16px;
   /* The action icons in a location's text. */
   --card-text-icon-size: 7px;
-  /* The slips naming the cards attached to a location on its tile. */
-  --card-slip-size: 8px;
+  /* The strips naming the cards attached to a location under its tile. */
+  --card-slip-size: 10px;
   /* A strip's height and how deep the first lies under the tile's foot (`STRIP` in mapLayout.ts). */
-  --card-strip-height: 14px;
+  --card-strip-height: 20px;
   --card-strip-tuck: 4px;
-  /* A slip's line fills it: 12 of its 14 units, its 1-unit borders around. */
+  /* A strip's line: 15 of its 20 units, its 1-unit borders and a little air around. */
   --card-slip-line-height: 1.5;
   --card-slip-bar: 3px;
   --card-slip-padding: 3px;
