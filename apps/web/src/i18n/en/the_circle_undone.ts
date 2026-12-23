@@ -24,10 +24,22 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Each investigator spends experience on deck upgrades.',
       },
     },
+    atDeathsDoorstep: {
+      setup: {
+        missingPersons:
+          'Check "Missing Persons" in the campaign log. Place 6 clues on the Entry Hall if Gavriella Mizrah\'s profile is not crossed off, on the Office for Jerome Davids, on the Billiards Room for Valentino Rivas and on the Balcony for Penny White. Then, as evenly as possible, remove as many of those clues as pieces of evidence were left behind.',
+      },
+      resolution: {
+        overTheThreshold:
+          'If Over the Threshold advanced: each investigator who had not resigned suffers 1 physical trauma.',
+        upgradeDecks: 'Each investigator spends experience on deck upgrades.',
+      },
+    },
   },
   scenarios: {
     disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
     theWitchingHour: 'The Witching Hour',
+    atDeathsDoorstep: "At Death's Doorstep",
   },
   campaigns: { theCircleUndone: 'The Circle Undone' },
   story: {
@@ -46,6 +58,11 @@ export const theCircleUndoneTexts = {
         yes: "The witches' spell was broken.",
         no: "The witches' spell was cast.",
       },
+      escapedTheSpectralRealm: { yes: 'The investigators escaped the spectral realm.' },
+      learnedNothingOfTheLodgesSchemes: {
+        yes: "The investigators learned nothing of the Lodge's schemes.",
+      },
+      neverSeenOrHeardFromAgain: { yes: 'The investigators are never seen or heard from again.' },
       mementosDiscovered: 'Mementos Discovered',
     },
   },
