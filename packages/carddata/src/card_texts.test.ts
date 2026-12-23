@@ -48,4 +48,12 @@ describe('cardTextsOf', () => {
   it('finds nothing in a catalog cached before the app kept card texts', () => {
     expect(cardTextsOf({ investigators: [], packs: [] }, toCardCode('9201'))).toBeUndefined();
   });
+
+  it('reads the texts of a card printed on another card’s back', () => {
+    const spectralSide = { code: '05166b', text: 'Haunted - Take 1 damage.' };
+
+    expect(buildCardTexts([{ code: '05166', linked_card: spectralSide }])).toEqual({
+      '05166b': { text: 'Haunted - Take 1 damage.' },
+    });
+  });
 });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { withLinkedCards } from './linked_cards';
 import type { CardCode } from './card_code';
 import { CardCodeSchema, opt } from './raw_schema';
 import { entersThreatArea, parseKeywords, type Keyword } from './keywords';
@@ -144,7 +145,7 @@ export function normaliseCard(raw: unknown): CardDef {
   };
 }
 
+/** A pack's cards as `CardDef`s, the cards printed on another's back included (`withLinkedCards`). */
 export function normalisePack(raw: unknown): CardDef[] {
-  if (!Array.isArray(raw)) throw new Error('Expected an array of cards');
-  return raw.map(normaliseCard);
+  return withLinkedCards(raw).map(normaliseCard);
 }
