@@ -509,6 +509,8 @@ export type AbilityCommand =
           | 'DiscardEncounterCardsUntil'
           | 'DrawCard'
           | 'Explore'
+          | 'CoverLocation'
+          | 'UncoverLocation'
           | 'DefeatInvestigator'
           | 'Resign'
           | 'EndScenario';

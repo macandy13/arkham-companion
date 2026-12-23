@@ -42,7 +42,9 @@ import {
   handleResolveRevelation,
   handleShuffleEncounterDeck,
   handleShuffleScenarioDeck,
+  handleCoverLocation,
   handleExplore,
+  handleUncoverLocation,
   handleShuffleEncounterDiscard,
   handleDiscardEncounterCardsUntil,
   surgeDraw,
@@ -338,6 +340,8 @@ const COMMAND_SPECS: CommandSpecs = {
   DrawCard: { handle: handleDrawCard, continueWith: placeDrawnCard },
   // A treachery an exploration draws is placed like any drawn card once its revelation resolved.
   Explore: { handle: handleExplore, continueWith: placeDrawnCard },
+  CoverLocation: { handle: handleCoverLocation },
+  UncoverLocation: { handle: handleUncoverLocation },
   DrawEncounterCards: { handle: handleDrawEncounterCards, continueWith: continueDrawnTogether },
   EngageEnemy: {
     handle: handleEngageEnemy,

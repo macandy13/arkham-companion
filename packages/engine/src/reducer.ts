@@ -189,6 +189,9 @@ export function apply(state: GameState, event: Event): GameState {
       return applyLocationPutInFrontOf(state, event);
     case 'LocationExplored':
       return applyLocationExplored(state, event);
+    case 'LocationCovered':
+      // The codes, the move beneath and the clues before it already changed the state.
+      return state;
     case 'InvestigatorMoved':
       return applyInvestigator(state, event, (inv) => ({ ...inv, locationId: event.to }));
     case 'InvestigatorDefeated':

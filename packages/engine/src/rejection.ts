@@ -63,6 +63,10 @@ export type Rejection =
   | { code: 'invalidStartingTokens'; cardId: InstanceId; token: TokenKind; amount: number }
   /** `cardId` is used as a location but is not one: not on a map (investigator position, reveal) or not a location card (connection). */
   | { code: 'notALocation'; cardId: InstanceId }
+  /** `UncoverLocation` of a location with no location beneath it to take its place. */
+  | { code: 'nothingBeneath'; cardId: InstanceId }
+  /** `CoverLocation` with a chosen card that is not a location in the deck printing the covered one's symbol. */
+  | { code: 'symbolMismatch'; cardId: InstanceId; locationId: InstanceId }
   /** A setup step refers to `cardCode`, but no earlier step created an instance of it. */
   | { code: 'setupTargetNotFound'; cardCode: CardCode }
   /** A setup step refers to `cardCode`, but several instances of it exist. */
@@ -421,6 +425,10 @@ function describe(r: Rejection): string {
       return `${r.token} on ${r.cardId} must be a non-negative integer, got ${r.amount}`;
     case 'notALocation':
       return `${r.cardId} is not a location on a map`;
+    case 'nothingBeneath':
+      return `no location lies beneath ${r.cardId}`;
+    case 'symbolMismatch':
+      return `${r.cardId} is no location in the deck with the symbol of ${r.locationId}`;
     case 'setupTargetNotFound':
       return `setup refers to ${r.cardCode}, but no such card is available`;
     case 'setupTargetAmbiguous':
