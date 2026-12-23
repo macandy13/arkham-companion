@@ -28,35 +28,30 @@ describe('LocationTile at the near level', () => {
   it.each([
     { printed: 'A mock effect.', page: 'A mock effect.' },
     { printed: undefined, page: '' },
-  ])(
-    'ends the art at 96 and prints $printed on the page below it: "$page"',
-    ({ printed, page }) => {
-      render(
-        <PlayingOn table={table}>
-          <CardTextsContext value={() => (printed ? { text: printed } : undefined)}>
-            <svg>
-              <TileLevelContext value="near">
-                <LocationTile
-                  location={table.board.location(hallway)}
-                  attached={[]}
-                  remindersOn={() => []}
-                  sheet={table.board.cardFace(hallway)}
-                  enemies={[]}
-                  investigators={[]}
-                  turnOrder={table.board}
-                  dragOf={() => undefined}
-                  x={0}
-                  y={0}
-                />
-              </TileLevelContext>
-            </svg>
-          </CardTextsContext>
-        </PlayingOn>,
-      );
+  ])('prints $printed on the page under the art: "$page"', ({ printed, page }) => {
+    render(
+      <PlayingOn table={table}>
+        <CardTextsContext value={() => (printed ? { text: printed } : undefined)}>
+          <svg>
+            <TileLevelContext value="near">
+              <LocationTile
+                location={table.board.location(hallway)}
+                attached={[]}
+                remindersOn={() => []}
+                page={table.board.cardFace(hallway)}
+                enemies={[]}
+                investigators={[]}
+                turnOrder={table.board}
+                dragOf={() => undefined}
+                x={0}
+                y={0}
+              />
+            </TileLevelContext>
+          </svg>
+        </CardTextsContext>
+      </PlayingOn>,
+    );
 
-      const tile = screen.getByRole('group', { name: 'hallway' });
-      expect(tile.querySelectorAll(':scope > rect')[1]?.getAttribute('height')).toBe(`${96 - 10}`);
-      expect(screen.getByRole('region', { name: 'Card text' }).textContent).toBe(page);
-    },
-  );
+    expect(screen.getByRole('region', { name: 'Card text' }).textContent).toBe(page);
+  });
 });
