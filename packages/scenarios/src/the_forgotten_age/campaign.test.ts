@@ -26,6 +26,7 @@ import {
   FORGOTTEN_AGE_PROLOGUE,
   RESTLESS_NIGHTS,
   RESUPPLY_POINT,
+  THE_DRIVE_SOUTH,
   theForgottenAge,
 } from './campaign';
 import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP, RESUPPLY_SHOP } from './supplies';
@@ -388,5 +389,56 @@ describe('Resupply Point (Roland and Daisy after Threads of Fate)', () => {
       { supply: supplies.pocketknife, cost: 2 },
       { supply: supplies.pickaxe, cost: 2 },
     ]);
+  });
+});
+
+describe('The drive south (after Resupply Point)', () => {
+  /** The log after Resupply Point, Roland carrying `rolandsGasoline` and Daisy `daisysGasoline`. */
+  function afterResupplyPoint(rolandsGasoline: number, daisysGasoline: number): CampaignLog {
+    return makeCampaignLog({
+      investigators: [
+        { ...rolandMember, supplies: { [supplies.gasoline]: rolandsGasoline } },
+        { ...daisyMember, supplies: { [supplies.gasoline]: daisysGasoline } },
+      ],
+      playedScenarios: [
+        { scenarioId: theUntamedWilds.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+        { scenarioId: theDoomOfEztli.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+        { scenarioId: threadsOfFate.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+      ],
+      playedInterludes: [
+        FORGOTTEN_AGE_PROLOGUE.id,
+        RESTLESS_NIGHTS.id,
+        EXPEDITIONS_END.id,
+        RESUPPLY_POINT.id,
+      ],
+      position: 3,
+    });
+  }
+
+  it('lets the players pick whose gasoline to cross off when Roland and Daisy carry some', () => {
+    expect(campaign.proposeInterlude(afterResupplyPoint(2, 1), THE_DRIVE_SOUTH, [])).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'choice',
+          options: [
+            { type: 'UseSupplies', code: roland.code, supply: supplies.gasoline, count: 1 },
+            { type: 'UseSupplies', code: daisy.code, supply: supplies.gasoline, count: 1 },
+          ],
+        },
+      ],
+    });
+  });
+
+  it('records that the investigators ran out of gas when nobody carries any', () => {
+    expect(campaign.proposeInterlude(afterResupplyPoint(0, 0), THE_DRIVE_SOUTH, [])).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'outOfGas', value: { kind: 'flag', value: true } },
+        },
+      ],
+    });
   });
 });

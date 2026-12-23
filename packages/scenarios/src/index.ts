@@ -205,3 +205,11 @@ export {
 } from './threads_of_fate/cards';
 export { threadsOfFateResolutions } from './threads_of_fate/resolutions';
 export { THREADS_OF_FATE_MAP, threadsOfFate } from './threads_of_fate/scenario';
+export {
+  BOUNDARY_BEYOND_CODES,
+  BOUNDARY_BEYOND_RESOLUTIONS,
+  boundaryBeyondCardDefs,
+  boundaryBeyondCards,
+} from './the_boundary_beyond/cards';
+export { boundaryBeyondResolutions } from './the_boundary_beyond/resolutions';
+export { MEXICO_CITY, theBoundaryBeyond } from './the_boundary_beyond/scenario';
