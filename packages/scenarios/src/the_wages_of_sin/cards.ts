@@ -159,8 +159,12 @@ function hillLocation({
   ];
 }
 
+/** The non-Spectral locations, where a Heretic is out of reach and no clue may be discovered. */
+const NOT_SPECTRAL = { withoutTrait: trait('Spectral') };
+
 /**
- * A Heretic: a Spectral Geist witch with its Unfinished Business story card on the back. The
+ * A Heretic: a Spectral Geist witch with its Unfinished Business story card on the back. "While
+ * Heretic is at a non-[[Spectral]] location, it gains aloof and cannot be engaged or damaged." The
  * game turns it over (`FlipCard`) when the players do; what each Unfinished Business asks is done
  * by hand from its text.
  */
@@ -177,6 +181,11 @@ function heretic([code, back]: readonly [CardCode, CardCode]): CardStats[] {
         damage: 1,
         horror: 1,
       }),
+      keywordGrants: [{ gains: 'aloof', of: 'self', whileAt: NOT_SPECTRAL }],
+      restrictions: [
+        { cannot: 'engaged', of: 'self', whileAt: NOT_SPECTRAL },
+        { cannot: 'damaged', of: 'self', whileAt: NOT_SPECTRAL },
+      ],
       back,
     },
     {
@@ -237,10 +246,8 @@ const theBarrierBetween = whenAdvanced(
  * symbols read from the card pictures. Rules are printed values, keywords, the agendas' doom, act
  * 1's clue threshold, agenda 1's back, act 1's clues, and the ends: agenda 2 gives R2, act 2 R1.
  * By hand, from the cards' texts: which side the locations may turn to (the acts and agenda 2),
- * act 2's turning of a location, its ban on discovering clues at non-Spectral locations and its
- * objective, the haunted abilities, the locations' other abilities and The Gallows' X shroud, the
- * Heretics' aloofness and protection from damage at non-Spectral locations (MC8.11e #2221) and
- * their flips, Malevolent Spirit's hunter and boosts at Spectral locations, both enemies' forced
+ * act 2's turning of a location and its objective, the haunted abilities, the locations' other
+ * abilities and The Gallows' X shroud, the Heretics' flips, Malevolent Spirit's hunter and boosts at Spectral locations, both enemies' forced
  * abilities, and every treachery.
  */
 export const wagesOfSinOwnCardDefs: readonly CardStats[] = [
@@ -270,6 +277,7 @@ export const wagesOfSinOwnCardDefs: readonly CardStats[] = [
   // "If there are 4 copies of Unfinished Business in the victory display, advance": by hand.
   {
     ...build.act({ code: codes.inPursuitOfTheLiving, name: 'In Pursuit of the Living', stage: 2 }),
+    restrictions: [{ cannot: 'discoverClues', of: 'eachLocation', matching: NOT_SPECTRAL }],
     abilities: [whenAdvanced(endScenario(WAGES_OF_SIN_RESOLUTIONS.laidToRest))],
   },
   ...hillLocation({

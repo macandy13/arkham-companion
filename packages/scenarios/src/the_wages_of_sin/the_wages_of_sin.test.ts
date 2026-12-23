@@ -12,6 +12,7 @@ import {
   namedEncounterDiscard,
   scenario,
   skillTestSuggestion,
+  takeOneClue,
   trait,
   zoneKey,
   type CardCode,
@@ -26,6 +27,7 @@ import {
 import {
   answer,
   investigatorSeats,
+  rejectionFrom,
   runFrom,
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
@@ -52,20 +54,14 @@ const standardDeck: Zone = { kind: 'encounterDeck' };
 /** The Spectral Watcher comes into play at Hangman's Brook, where both investigators start: the tank is the one it engages. */
 const watcherEngagesTheTank = answer(`engage:${codes.theSpectralWatcher}#1`, tank);
 
-/**
- * A standalone game of The Wages of Sin on `difficulty` with two players, tank and seeker, set up
- * with `seed`, the players having read the setup's by-hand reminder.
- */
+/** A standalone game of The Wages of Sin on `difficulty` with two players, tank and seeker, set up with `seed`. */
 function started(seed = 1, difficulty: Difficulty = 'standard'): GameState {
   const setup = scenario.compileSetup(ctx, {
     seed,
     difficulty,
     investigators: investigatorSeats(2),
   });
-  const laidOut = execute(ctx, emptyState(), setup).state;
-  return runFrom(ctx, laidOut, [
-    answer('setupByHand:scenario.theWagesOfSin.setup.notSpectralYet', 'done'),
-  ]).state;
+  return execute(ctx, emptyState(), setup).state;
 }
 
 /** The IDs of the cards in `zone`, top first. */
@@ -179,15 +175,58 @@ describe('The Wages of Sin setup', () => {
   });
 });
 
-describe('The Wages of Sin by hand', () => {
-  it('reminds the players that Heretics are aloof and clues are out of reach at non-Spectral locations', () => {
-    const setup = scenario.compileSetup(ctx, {
-      seed: 1,
-      difficulty: 'standard',
-      investigators: investigatorSeats(2),
-    });
+describe("The Wages of Sin's Heretics", () => {
+  /** Set up, the first kept Heretic then put at Hangman's Brook, where tank and seeker stand. */
+  function hereticAtTheBrook(initial: GameState): { state: GameState; heretic: InstanceId } {
+    const heretic = idsIn(initial, { kind: 'scenarioDeck', deck: HERETICS_DECK })[0]!;
+    const brook = locationNamed(initial, "Hangman's Brook");
+    const state = runFrom(ctx, initial, [
+      { type: 'MoveCard', cardId: heretic, to: atLocation(brook) },
+    ]).state;
+    return { state, heretic };
+  }
 
-    expect(setup.byHand).toEqual(['scenario.theWagesOfSin.setup.notSpectralYet']);
+  it("leaves a Heretic at Hangman's Brook, not yet Spectral, unengaged", () => {
+    const { state, heretic } = hereticAtTheBrook(started());
+
+    expect(state.cards[heretic]?.zone.kind).toBe('atLocation');
+  });
+
+  it("refuses the tank engaging a Heretic at Hangman's Brook, not yet Spectral", () => {
+    const { state, heretic } = hereticAtTheBrook(started());
+
+    expect(
+      rejectionFrom(ctx, state, { type: 'EngageEnemy', investigatorId: tank, enemyId: heretic }),
+    ).toEqual({ code: 'enemyCannotBeEngaged', cardId: heretic });
+  });
+
+  it("lets the tank engage a Heretic at Hangman's Brook once it is Spectral", () => {
+    const spectral = runFrom(ctx, started(), [
+      { type: 'Advance', deck: 'agenda' },
+      watcherEngagesTheTank,
+    ]).state;
+    const { state, heretic } = hereticAtTheBrook(spectral);
+
+    const engaged = runFrom(ctx, state, [
+      { type: 'EngageEnemy', investigatorId: tank, enemyId: heretic },
+    ]).state;
+
+    expect(engaged.cards[heretic]?.zone).toEqual({ kind: 'engaged', investigatorId: tank });
+  });
+});
+
+describe("The Wages of Sin's act 2", () => {
+  it("refuses the tank taking a clue at Hangman's Brook, not yet Spectral", () => {
+    const state = runFrom(ctx, started(), [
+      { type: 'Advance', deck: 'act', to: instanceId(`${codes.inPursuitOfTheLiving}#1`) },
+    ]).state;
+    const brook = locationNamed(state, "Hangman's Brook");
+
+    expect(rejectionFrom(ctx, state, takeOneClue(brook, tank))).toEqual({
+      code: 'restricted',
+      cannot: 'discoverClues',
+      locationId: brook,
+    });
   });
 });
 
