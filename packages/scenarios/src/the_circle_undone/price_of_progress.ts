@@ -34,6 +34,8 @@ const answerTheLodge: InterludeStep = {
         record(CIRCLE_STORY.deceivingTheLodge),
       ],
     },
+    // R1 leaves the deck upgrade to the interlude, after Josef's bonus experience.
+    { kind: 'byHand', textKey: 'scenario.atDeathsDoorstep.resolution.upgradeDecks' },
   ],
 };
 
@@ -87,5 +89,7 @@ export const thePriceOfProgress: InterludeDefinition = {
         },
       ],
     },
+    // R1 leaves the deck upgrade to the interlude, after Josef's bonus experience.
+    { kind: 'byHand', textKey: 'scenario.atDeathsDoorstep.resolution.upgradeDecks' },
   ],
 };

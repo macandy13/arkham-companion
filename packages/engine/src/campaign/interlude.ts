@@ -69,7 +69,7 @@ export function findDueInterlude(
     (interlude) =>
       interlude.afterScenario === last &&
       !log.playedInterludes.includes(interlude.id) &&
-      (interlude.when === undefined || logReader(log).holds(interlude.when)),
+      conditionHolds(interlude, log),
   );
 }
 
@@ -108,12 +108,17 @@ export function applyInterlude(
   if (
     log.result !== undefined ||
     log.playedScenarios.at(-1)?.scenarioId !== interlude.afterScenario ||
-    (interlude.when !== undefined && !logReader(log).holds(interlude.when))
+    !conditionHolds(interlude, log)
   )
     throw new CampaignCommandRejected({ code: 'interludeNotDue', interludeId: interlude.id });
   const complete: CampaignCommand = { type: 'CompleteInterlude', interludeId: interlude.id };
   const cause = { kind: 'interlude', interludeId: interlude.id } as const;
   return executeCommands(ctx, log, [...confirmed, complete], cause);
+}
+
+/** Whether the log meets `interlude`'s `when`, as both the due check and the write ask. */
+function conditionHolds(interlude: InterludeDefinition, log: CampaignLog): boolean {
+  return interlude.when === undefined || logReader(log).holds(interlude.when);
 }
 
 /** Whether `investigator` is one `target` names: they carry the supply, or carry none of it. */
