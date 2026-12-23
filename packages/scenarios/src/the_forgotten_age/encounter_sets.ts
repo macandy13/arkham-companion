@@ -4,8 +4,8 @@ import { picturesOf, prey, setBuilders, spawn } from '../card_builders';
 /**
  * ArkhamDB encounter set codes of The Forgotten Age's sets that several of its scenarios shuffle
  * in: the Rainforest's locations and treacheries, the serpents, the expedition's blunders, the
- * Agents of Yig, the Guardians of Time, the poison, and the Venom, Deadly Traps, Temporal Flux and
- * Forgotten Ruins sets of the temples.
+ * Agents of Yig, the Guardians of Time, the poison, the Venom, Deadly Traps, Temporal Flux and
+ * Forgotten Ruins sets of the temples, and the Pnakotic Brotherhood.
  */
 export const FORGOTTEN_AGE_SETS = {
   rainforest: encounterSetCode('rainforest'),
@@ -18,6 +18,7 @@ export const FORGOTTEN_AGE_SETS = {
   traps: encounterSetCode('traps'),
   flux: encounterSetCode('flux'),
   ruins: encounterSetCode('ruins'),
+  pnakoticBrotherhood: encounterSetCode('pnakotic_brotherhood'),
 } as const;
 
 /** ArkhamDB card codes of the shared sets' cards that setups and decks name. */
@@ -42,6 +43,7 @@ export const FORGOTTEN_AGE_CODES = {
   illOmen: cardCode('04092'),
   deepDark: cardCode('04094'),
   poisoned: cardCode('04102'),
+  brotherhoodCultist: cardCode('04095'),
 } as const;
 
 const sets = FORGOTTEN_AGE_SETS;
@@ -55,7 +57,8 @@ const ancientRuins = ['Ancient', 'Ruins'];
  * from the card pictures. The Rainforest's locations are single-sided: they wait in the
  * exploration deck and come into play revealed. Only printed values and keywords are rules:
  * every treachery is marked `byHand`; the locations' forced abilities and costs ("check your
- * supplies"), the serpents' poison and the Agents of Yig's vengeance-scaled values are played
+ * supplies"), the serpents' poison, the Agents of Yig's vengeance-scaled values and the
+ * Brotherhood Cultist's doom (+1 fight and evade per doom, 1 doom as it is attacked) are played
  * from the cards' details (`docs/tasks/README.md`, the recipe's first pass).
  */
 export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
@@ -352,6 +355,35 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     set: sets.venom,
     traits: ['Power'],
     quantity: 1,
+    byHand: true,
+  }),
+  build.enemy({
+    code: codes.brotherhoodCultist,
+    name: 'Brotherhood Cultist',
+    set: sets.pnakoticBrotherhood,
+    traits: ['Humanoid', 'Cultist'],
+    fight: 2,
+    evade: 2,
+    health: fixed(3),
+    damage: 0,
+    horror: 1,
+    quantity: 2,
+    keywords: [{ name: 'hunter' }],
+  }),
+  build.treachery({
+    code: '04096',
+    name: 'Shadowed',
+    set: sets.pnakoticBrotherhood,
+    traits: ['Scheme'],
+    quantity: 2,
+    byHand: true,
+  }),
+  build.treachery({
+    code: '04097',
+    name: 'Words of Power',
+    set: sets.pnakoticBrotherhood,
+    traits: ['Hex'],
+    quantity: 2,
     byHand: true,
   }),
   // A weakness the scenarios put into a threat area from set aside, never drawn as an encounter
