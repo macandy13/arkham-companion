@@ -1,0 +1,33 @@
+{
+  "head": "c2a740e68021e173cd81ca4d8dedfd3ce88fc511",
+  "behaviours": [
+    {
+      "texts": [
+        "{{card}}: you must either"
+      ],
+      "test": "game_screen.spec.ts › the Graveyard’s failed willpower test, its choice under the Failed row",
+      "tablet": {
+        "before": "before-spotlight-a67bb132fb446797a059-7f041fa60f84b4ac049b-0-end.png",
+        "after": "after-spotlight-a67bb132fb446797a059-7f041fa60f84b4ac049b-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-a67bb132fb446797a059-3ba90667517d71f7b705-0-end.png",
+        "after": "after-spotlight-phone-a67bb132fb446797a059-3ba90667517d71f7b705-0-end.png"
+      }
+    },
+    {
+      "texts": [
+        "The Boundary Beyond"
+      ],
+      "test": "lifecycle.spec.ts › a game is started, resumed, managed and backed up",
+      "tablet": {
+        "before": "before-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png",
+        "after": "after-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png",
+        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png"
+      }
+    }
+  ]
+}
