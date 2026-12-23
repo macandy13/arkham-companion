@@ -1,10 +1,12 @@
-import type { SetupStep } from '@arkham/engine';
+import type { LogFacts, SetupStep } from '@arkham/engine';
 import { useTranslation } from 'react-i18next';
 import { setupQuestions, type SetupAnswers } from './setupQuestions';
 
 interface SetupQuestionsProps {
   /** The setup of the scenario to start (`ScenarioDefinition.setup`). */
   readonly setup: readonly SetupStep[];
+  /** The log's facts the setup reads (`scenario.setupFacts`), which decide what it asks. */
+  readonly facts: LogFacts;
   /** What the players picked so far; a question without a pick shows its first option. */
   readonly picked: SetupAnswers | undefined;
   /** All answers after the players picked another option. */
@@ -16,9 +18,9 @@ interface SetupQuestionsProps {
  * or after dark), each a segmented row of its options like the difficulty: in the new game
  * wizard's setup step and in the campaign's next scenario dialog. Nothing when it asks none.
  */
-export function SetupQuestions({ setup, picked, onChange }: SetupQuestionsProps) {
+export function SetupQuestions({ setup, facts, picked, onChange }: SetupQuestionsProps) {
   const { t } = useTranslation();
-  const questions = setupQuestions(setup, picked);
+  const questions = setupQuestions(setup, facts, picked);
 
   return questions.map(({ question, answer }) => (
     <fieldset key={question.key} data-segmented>

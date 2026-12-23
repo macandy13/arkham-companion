@@ -5,6 +5,7 @@ import {
   type InterludeDefinition,
 } from '@arkham/engine';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
+import { UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
 import { FORGOTTEN_AGE_STORY } from './story';
 import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP } from './supplies';
@@ -62,9 +63,71 @@ export const RESTLESS_NIGHTS: InterludeDefinition = {
   ],
 };
 
+const yes = { kind: 'flag', value: true } as const;
+const expeditionsEnd = 'story.theForgottenAge.expeditionsEnd';
+
 /**
- * The Forgotten Age, so far its prologue, The Untamed Wilds, Restless Nights and The Doom of
- * Eztli; the next scenarios join as they are entered (MC6). The campaign bag is the one its
+ * Interlude II, Expedition's End, after The Doom of Eztli, played only when the investigators
+ * recovered the relic (when Alejandro did, there is nothing to decide). The lead investigator
+ * decides where it goes: to Alejandro and the museum (unless he is already in a deck, any one
+ * investigator may add Alejandro Vela to theirs, and the bag gains a tablet token) or hidden with
+ * Harlan Earnstone (Alejandro leaves the deck he is in, by hand, when someone earned him). Threads of Fate's introduction,
+ * Ichtaca's questions, is its setup's.
+ */
+export const EXPEDITIONS_END: InterludeDefinition = {
+  id: interludeId('expeditions-end'),
+  afterScenario: theDoomOfEztli.id,
+  when: {
+    kind: 'story',
+    story: { kind: 'flag', key: story.investigatorsRecoveredTheRelic, value: true },
+  },
+  steps: [
+    {
+      kind: 'decide',
+      questionKey: `${expeditionsEnd}.relic`,
+      options: [
+        {
+          labelKey: `${expeditionsEnd}.museum`,
+          steps: [
+            { kind: 'record', key: story.gaveRelicToAlejandro, value: yes },
+            { kind: 'record', key: story.earnedAlejandrosTrust, value: yes },
+            {
+              kind: 'when',
+              condition: { kind: 'earnedCard', card: UNTAMED_WILDS_CODES.alejandroVela },
+              then: [],
+              otherwise: [
+                {
+                  kind: 'earnCard',
+                  to: 'each',
+                  card: UNTAMED_WILDS_CODES.alejandroVela,
+                  choose: true,
+                },
+              ],
+            },
+            { kind: 'addChaosToken', token: 'tablet' },
+          ],
+        },
+        {
+          labelKey: `${expeditionsEnd}.hide`,
+          steps: [
+            { kind: 'record', key: story.gaveRelicToHarlan, value: yes },
+            { kind: 'record', key: story.alejandroOnHisOwn, value: yes },
+            {
+              kind: 'when',
+              condition: { kind: 'earnedCard', card: UNTAMED_WILDS_CODES.alejandroVela },
+              then: [{ kind: 'byHand', textKey: `${expeditionsEnd}.removeAlejandro` }],
+              otherwise: [],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+/**
+ * The Forgotten Age, so far its prologue, The Untamed Wilds, Restless Nights, The Doom of
+ * Eztli and Expedition's End; the next scenarios join as they are entered (MC6). The campaign bag is the one its
  * guide lists, which the scenario plays with too. The log shows each investigator's supplies and
  * Yig's Fury as tally marks.
  */
@@ -72,7 +135,7 @@ export const theForgottenAge: CampaignDefinition = {
   id: campaignDefinitionId('the-forgotten-age'),
   scenarios: [theUntamedWilds.id, theDoomOfEztli.id],
   chaosBag: theUntamedWilds.chaosBag,
-  interludes: [FORGOTTEN_AGE_PROLOGUE, RESTLESS_NIGHTS],
+  interludes: [FORGOTTEN_AGE_PROLOGUE, RESTLESS_NIGHTS, EXPEDITIONS_END],
   log: {
     notes: [
       story.waitedForAdditionalSupplies,
@@ -83,6 +146,11 @@ export const theForgottenAge: CampaignDefinition = {
       story.clearedAPathToTheRuins,
       story.investigatorsRecoveredTheRelic,
       story.alejandroRecoveredTheRelic,
+      story.gaveRelicToAlejandro,
+      story.gaveRelicToHarlan,
+      story.earnedAlejandrosTrust,
+      story.alejandroOnHisOwn,
+      story.forgingOwnPath,
     ],
     sheets: [{ kind: 'tally', record: story.yigsFury }],
     supplies: true,
