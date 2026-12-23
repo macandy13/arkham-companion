@@ -313,6 +313,8 @@ test('swipe to an investigator on a phone and the map shows their lane', async (
   await test.step('Swipe back to Roland Banks: the map follows to his lane', async () => {
     await bar.evaluate((row) => row.scrollTo({ left: 0 }));
     await expect(lane('Roland Banks')).toBeInViewport({ ratio: 0.9 });
-    await expect(lane('Daisy Walker')).not.toBeInViewport();
+    // The zoom fits his lane's height, which leaves it narrower than the screen, so the edge of
+    // Daisy Walker's lane shows beside it; most of hers stays off the screen.
+    await expect(lane('Daisy Walker')).not.toBeInViewport({ ratio: 0.5 });
   });
 });
