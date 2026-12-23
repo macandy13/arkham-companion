@@ -109,6 +109,8 @@ export interface RandomMapLocations {
  * collection for each card listed in parentheses next to 'the jungle watches' in your Campaign
  * Log. Add those cards to the victory display." (Heart of the Elders, Part 2). The log keeps card
  * names, so the step names the codes it may take, and a standalone game (no log) takes none.
+ * The next-scenario preview names its cards only when a story `when` step holds it, as it shows
+ * only what the log's reads change.
  */
 export interface VictoryDisplayStep {
   kind: 'victoryDisplay';
@@ -525,12 +527,15 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
   const playerCount = options.investigators.length;
   const difficulty = log ? log.difficulty : options.difficulty;
   const steps = withPickedLocations(
-    placingSteps(def.setup, {
-      facts: setupFacts(def, { campaign: log, difficulty, playerCount }),
-      choices: options.choices ?? {},
-      pick: seededPicker(options.seed ^ STEP_PICK_STREAM),
-      cardName: (code) => cardStats(ctx.cards, code).name,
-    }),
+    placingSteps(
+      def.setup,
+      {
+        facts: setupFacts(def, { campaign: log, difficulty, playerCount }),
+        choices: options.choices ?? {},
+        pick: seededPicker(options.seed ^ STEP_PICK_STREAM),
+      },
+      (code) => cardStats(ctx.cards, code).name,
+    ),
     options.seed,
   );
   const env: SetupEnv = {
@@ -778,8 +783,23 @@ interface StepPicks {
   readonly choices: Readonly<Record<string, string>>;
   /** A random whole number below `bound`, from the setup's seed. */
   readonly pick: (bound: number) => number;
-  /** The printed name of `code`'s card, as a `VictoryDisplayStep` finds it in a log list. */
-  readonly cardName: (code: CardCode) => string;
+}
+
+/**
+ * The codes a `VictoryDisplayStep` puts into the victory display when `story` is the log: its
+ * codes as they are, or with `listedIn` each code once per entry of that list naming its card
+ * (`cardName`), none if no entry does. Setup and the next-scenario preview both read it here.
+ */
+export function victoryDisplayCodes(
+  step: VictoryDisplayStep,
+  story: CampaignLog['story'],
+  cardName: (code: CardCode) => string,
+): readonly CardCode[] {
+  if (step.listedIn === undefined) return step.codes;
+  const entries = listRecord(story[step.listedIn]);
+  return unique(step.codes).flatMap((code) =>
+    entries.filter((entry) => entry === cardName(code)).map(() => code),
+  );
 }
 
 /**
@@ -801,19 +821,13 @@ function seededPicker(seed: number): (bound: number) => number {
  * `OneAtRandomStep` replaced by the steps it picks. A `record` step's record is read by the
  * `when` steps after it, as the guide's introduction records before the setup reads the log.
  */
-function placingSteps(steps: readonly SetupStep[], picks: StepPicks): readonly PlacingStep[] {
+function placingSteps(
+  steps: readonly SetupStep[],
+  picks: StepPicks,
+  cardName: (code: CardCode) => string,
+): readonly PlacingStep[] {
   const placed: PlacingStep[] = [];
   let facts = picks.facts;
-  const listedCards = (step: VictoryDisplayStep, key: string): VictoryDisplayStep => {
-    const entries = listRecord(facts.story[key]);
-    return {
-      kind: 'victoryDisplay',
-      codes: unique(step.codes).flatMap((code) => {
-        const name = picks.cardName(code);
-        return entries.filter((entry) => entry === name).map(() => code);
-      }),
-    };
-  };
   const walk = (list: readonly SetupStep[]): void => {
     for (const step of list) {
       switch (step.kind) {
@@ -834,7 +848,10 @@ function placingSteps(steps: readonly SetupStep[], picks: StepPicks): readonly P
           placed.push(step);
           break;
         case 'victoryDisplay':
-          placed.push(step.listedIn === undefined ? step : listedCards(step, step.listedIn));
+          placed.push({
+            kind: 'victoryDisplay',
+            codes: victoryDisplayCodes(step, facts.story, cardName),
+          });
           break;
         default:
           placed.push(step);

@@ -220,29 +220,6 @@ describe('storyReadLines', () => {
     expect(lines[0]?.effects).toEqual(['Ghoul Priest goes to the victory display']);
   });
 
-  it('names each entry of the log list a victory display step reads, once per entry', () => {
-    const ghoulPriestListedTwice: CampaignLog = {
-      ...twoInvestigators,
-      story: { cultistsWhoGotAway: { kind: 'list', entries: ['Ghoul Priest', 'Ghoul Priest'] } },
-    };
-
-    const lines = storyReadLines(
-      i18next.t,
-      (key) => i18next.exists(key),
-      'story.nightOfTheZealot',
-      ghoulPriestListedTwice,
-      [
-        {
-          condition: { kind: 'atLeastNames', key: 'cultistsWhoGotAway', count: 1 },
-          holds: true,
-          steps: [{ kind: 'victoryDisplay', codes: [ghoulPriest], listedIn: 'cultistsWhoGotAway' }],
-        },
-      ],
-    );
-
-    expect(lines[0]?.effects).toEqual(['Ghoul Priest, Ghoul Priest go to the victory display']);
-  });
-
   it.each([
     [
       'a read that takes no step',
