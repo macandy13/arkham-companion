@@ -179,6 +179,26 @@ describe("At Death's Doorstep agendas", () => {
       'defeated',
     ]);
   });
+
+  it('defeats tank but leaves seeker resigned when Over the Threshold advances on act 3', () => {
+    const state = runFrom(ctx, started(), [
+      answer('setupByHand:scenario.atDeathsDoorstep.setup.missingPersons', 'done'),
+      { type: 'Advance', deck: 'act', to: instanceId(`${DEATHS_DOORSTEP_CODES.escapeTheCage}#1`) },
+      { type: 'Resign', investigatorId: investigatorId('seeker'), immediately: true },
+      {
+        type: 'Advance',
+        deck: 'agenda',
+        to: instanceId(`${DEATHS_DOORSTEP_CODES.overTheThreshold}#1`),
+      },
+      { type: 'Advance', deck: 'agenda' },
+    ]).state;
+
+    expect(state.meta.ended).toBe(true);
+    expect(Object.values(state.investigators).map((inv) => [inv.id, inv.status])).toEqual([
+      ['tank', 'defeated'],
+      ['seeker', 'resigned'],
+    ]);
+  });
 });
 
 describe("At Death's Doorstep rooms", () => {

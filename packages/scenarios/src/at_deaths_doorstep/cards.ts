@@ -112,8 +112,9 @@ const room = (
  * At Death's Doorstep's own cards as printed, entered by hand from ArkhamDB; its Spectral rooms,
  * The Spectral Watcher and the spectral sets are the prologue's (`twilightEstateCardDefs`). The
  * rooms keep the Spectral rooms' symbols, so a swap leaves the map's connections as they were.
- * Only what a round needs is rules: printed values, keywords and the Entry Hall's resign action.
- * The rooms' other actions, the agendas' and acts' forced abilities and backs, Josef Meiger's
+ * Only what a round needs is rules: printed values, keywords, the Entry Hall's resign action and
+ * Over the Threshold's back, which ends the game. The rooms' other actions, the agendas' and
+ * acts' other forced abilities and backs, Josef Meiger's
  * Parley and the Lodge's doom are played from the cards' details, and Mysteries of the Lodge is
  * done by hand: the recipe's first pass (`docs/tasks/README.md`).
  */
@@ -126,7 +127,9 @@ export const deathsDoorstepOwnCardDefs: readonly CardStats[] = [
     doom: 11,
     // Its back ends the game on act 2 (R3) or defeats each investigator who has not resigned on
     // act 3, so either way the game ends without a resolution and the act in play picks R3 or
-    // R1. The physical trauma on act 3 is a by-hand line of the no-resolution steps.
+    // R1. Defeating them on act 2 too changes nothing: the defeat carries no trauma, and R3 kills
+    // whoever did not resign. The physical trauma on act 3 is a by-hand line of the
+    // no-resolution steps.
     abilities: [whenAdvanced(defeatEachInvestigator())],
   }),
   build.act({ code: codes.hiddenAgendas, name: 'Hidden Agendas', stage: 1 }),
