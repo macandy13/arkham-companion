@@ -6,6 +6,7 @@ import {
   emptyState,
   execute,
   instanceId,
+  investigatorId,
   perInvestigator,
   resignAction,
   resolutionId,
@@ -213,8 +214,13 @@ describe("At Death's Doorstep resolutions", () => {
     expect(recordsOf(changes)).toEqual([CIRCLE_STORY[note]]);
   });
 
-  it('kills each investigator who did not resign when they are trapped (R3)', () => {
-    const changes = campaign.proposeResolution(ctx, ended(), deathsDoorstepResolutions, {
+  it('kills tank, who did not resign, and spares seeker, who resigned, when they are trapped (R3)', () => {
+    const seekerResigned = runFrom(ctx, started(), [
+      answer('setupByHand:scenario.atDeathsDoorstep.setup.missingPersons', 'done'),
+      { type: 'Resign', investigatorId: investigatorId('seeker'), immediately: true },
+      { type: 'EndScenario', resolution: DEATHS_DOORSTEP_RESOLUTIONS.trapped },
+    ]).state;
+    const changes = campaign.proposeResolution(ctx, seekerResigned, deathsDoorstepResolutions, {
       kind: 'resolution',
       id: DEATHS_DOORSTEP_RESOLUTIONS.trapped,
     });
@@ -225,7 +231,7 @@ describe("At Death's Doorstep resolutions", () => {
         : [],
     );
 
-    expect(killed).toEqual(['tank', 'seeker']);
+    expect(killed).toEqual(['tank']);
   });
 
   it('reminds the players of Over the Threshold’s physical trauma on act 3', () => {
