@@ -293,6 +293,20 @@ export interface AddChaosTokensStep {
 }
 
 /**
+ * Removes every token of the given kinds from the chaos bag for the rest of the campaign, as a
+ * scenario introduction's choice does ("remove all cultist and tablet tokens from the chaos bag
+ * and replace them with 1 elder thing token", Threads of Fate): in a campaign game the bag's tokens
+ * of those kinds leave as changes that last for the campaign (`GameState.chaosBagChanges`), before
+ * the setup's own `lasts: 'campaign'` tokens join it, so the replacement isn't taken out again. A
+ * standalone game leaves its bag as it is, as with those added tokens.
+ */
+export interface RemoveChaosTokensStep {
+  kind: 'removeChaosTokens';
+  tokens: readonly ChaosToken[];
+  lasts: 'campaign';
+}
+
+/**
  * A story record a scenario introduction's choice makes before setup, which the setup's later
  * `when` steps read:
  * - "record in your Campaign Log that you are forging your own path": in a campaign game the
@@ -377,6 +391,7 @@ type PlacingStep =
   | DealInFrontStep
   | InvestigatorsStartWithStep
   | AddChaosTokensStep
+  | RemoveChaosTokensStep
   | RecordStep
   | ByHandStep;
 
@@ -448,6 +463,8 @@ interface SetupDraft {
   readonly chaosTokens: readonly ChaosToken[];
   /** Tokens `addChaosTokens` steps add for the rest of the campaign (`lasts: 'campaign'`). */
   readonly campaignChaosTokens: readonly ChaosToken[];
+  /** Kinds `removeChaosTokens` steps take out of the bag for the rest of the campaign. */
+  readonly campaignChaosTokensRemoved: readonly ChaosToken[];
   /** The story records `record` steps write, in setup order. */
   readonly records: readonly SetupRecord[];
   /** Clues each investigator begins with (`investigatorsStartWith`). */
@@ -518,6 +535,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     investigatorLocations: {},
     chaosTokens: [],
     campaignChaosTokens: [],
+    campaignChaosTokensRemoved: [],
     records: [],
     investigatorClues: 0,
     byHand: [],
@@ -544,6 +562,9 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     chaosBag: [...(log ? log.chaosBag : def.chaosBag[difficulty]), ...draft.chaosTokens],
     ...(log ? { campaign: log } : {}),
     ...(draft.campaignChaosTokens.length > 0 && { campaignChaosTokens: draft.campaignChaosTokens }),
+    ...(draft.campaignChaosTokensRemoved.length > 0 && {
+      campaignChaosTokensRemoved: draft.campaignChaosTokensRemoved,
+    }),
     ...(draft.records.length > 0 && { records: draft.records }),
     ...(draft.byHand.length > 0 && { byHand: draft.byHand }),
   };
@@ -722,6 +743,7 @@ export function storyReadsOfSetup(
       case 'spawnAtRandom':
       case 'investigatorsStartWith':
       case 'addChaosTokens':
+      case 'removeChaosTokens':
       case 'record':
       case 'byHand':
         return [];
@@ -871,6 +893,7 @@ export function setupChoicesOf(
         case 'spawnAtRandom':
         case 'investigatorsStartWith':
         case 'addChaosTokens':
+        case 'removeChaosTokens':
         case 'byHand':
           break;
         default:
@@ -998,6 +1021,7 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'dealInFront':
     case 'investigatorsStartWith':
     case 'addChaosTokens':
+    case 'removeChaosTokens':
     case 'record':
     case 'byHand':
       return step;
@@ -1071,6 +1095,11 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
             ...draft,
             chaosTokens: [...draft.chaosTokens, ...chaosTokensAdded(step, env.difficulty)],
           };
+    case 'removeChaosTokens':
+      return {
+        ...draft,
+        campaignChaosTokensRemoved: [...draft.campaignChaosTokensRemoved, ...step.tokens],
+      };
     case 'record':
       return step.lasts === 'scenario'
         ? draft
