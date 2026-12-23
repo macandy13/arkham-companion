@@ -66,7 +66,7 @@ export function GameHeader({
         <EncounterPiles {...piles} />
       </HeaderSlot>
       {board.encounter.secondDeck && (
-        <HeaderSlot label={t(`encounterDecks.${board.encounter.secondDeck.name}.deck`)}>
+        <HeaderSlot label={t(`encounterDecks.${board.encounter.secondDeck.name}.label`)}>
           <SecondEncounterPiles second={board.encounter.secondDeck} {...piles} />
         </HeaderSlot>
       )}

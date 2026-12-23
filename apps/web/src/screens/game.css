@@ -1049,7 +1049,7 @@
 
 /*
  * A phone held upright, in the compact view: the four header cards without their piles or plates
- * and without the scenario's own decks, the chaos bag and the token pool small at either end.
+ * and without the scenario's own decks or a second encounter deck, the chaos bag and the token pool small at either end.
  * A tap on a card opens the detail view on it, where they come back. The status row keeps to one
  * line.
  */
@@ -1062,6 +1062,7 @@
   #board:not([data-view='cards']) > header [data-pile],
   #board:not([data-view='cards']) > header > section:has([data-pile='victoryDisplay']),
   #board:not([data-view='cards']) > header > section:has([data-scenario-deck]),
+  #board:not([data-view='cards']) > header > section:has([data-encounter-deck]),
   #board:not([data-view='cards']) > header > section > [data-card] > footer {
     display: none;
   }

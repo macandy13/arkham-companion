@@ -436,10 +436,14 @@ export const appTexts = {
   notice: { dismiss: 'OK' },
   /**
    * A scenario's second encounter deck (`EncounterDeckName`) by its name: the deck and its discard
-   * pile, as the header and the Move to… menu say them.
+   * pile, as the dialogs and the Move to… menu say them, and the header's short label over them.
    */
   encounterDecks: {
-    spectral: { deck: 'Spectral encounter deck', discard: 'Spectral discard pile' },
+    spectral: {
+      deck: 'Spectral encounter deck',
+      discard: 'Spectral discard pile',
+      label: 'Spectral',
+    },
   },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
   scenarioDecks: {

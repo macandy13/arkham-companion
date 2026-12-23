@@ -10,6 +10,7 @@ import {
   lockedDoorOnRivertownExport,
   midnightMasksForTwoExport,
   midnightMasksStartedExport,
+  wagesOfSinStartedExport,
   rolandHurtExport,
   rolandThreatenedExport,
   houseOpenedExport,
@@ -902,6 +903,26 @@ test('The Midnight Masks’ Cultist deck beside the encounter deck in the header
       .getByRole('region', { name: 'Cultist deck' })
       .getByRole('button', { name: '5 cards left in the Cultist deck' }),
   ).toBeVisible();
+});
+
+test('The Wages of Sin’s Spectral encounter deck beside the encounter deck in the header, its discard pile empty', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone’s compact header leaves a second encounter deck out.');
+  pictureOf(headerSlots(page));
+  await resumeImportedGame(
+    page,
+    'The Wages of Sin started',
+    wagesOfSinStartedExport('The Wages of Sin started'),
+  );
+
+  const spectral = page.getByRole('region', { name: 'Spectral' });
+  await expect(
+    spectral.getByRole('button', { name: '20 cards left in the Spectral encounter deck' }),
+  ).toBeVisible();
+  await expect(spectral.getByRole('button', { name: 'Spectral discard pile' })).toBeDisabled();
 });
 
 test('The Gathering’s reference card opened to read', async ({ page, isMobile }) => {

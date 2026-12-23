@@ -439,7 +439,11 @@ export const appTexts = {
   notice: { dismiss: 'OK' },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
   encounterDecks: {
-    spectral: { deck: 'Spektrales Begegnungsdeck', discard: 'Spektraler Ablagestapel' },
+    spectral: {
+      deck: 'Spektrales Begegnungsdeck',
+      discard: 'Spektraler Ablagestapel',
+      label: 'Spektral',
+    },
   },
   scenarioDecks: {
     cultist: 'Kultistendeck',

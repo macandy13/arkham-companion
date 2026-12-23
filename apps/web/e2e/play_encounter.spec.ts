@@ -5,6 +5,7 @@ import {
   houseOpenedExport,
   mythosDrawnExport,
   resumeImportedGame,
+  wagesOfSinStartedExport,
 } from './fixtures/saved_games';
 
 // Journey: a player card tells Roland Banks to draw from the encounter deck on his turn – open the
@@ -267,3 +268,50 @@ test('take the attack of an engaged enemy in the enemy phase', async ({ page }) 
     ).toHaveText('Upkeep');
   });
 });
+
+// Journey: in The Wages of Sin a card tells the players to discard the top card of the Spectral
+// encounter deck – search that deck beside the encounter deck and move Trapped Spirits, its top
+// card, onto the Spectral discard pile, not the standard one.
+test(
+  'discard Trapped Spirits off the Spectral encounter deck onto its own discard pile',
+  { tag: '@flow' },
+  async ({ page, isMobile }) => {
+    test.skip(isMobile, 'A phone’s compact header leaves a second encounter deck out.');
+    await test.step('Resume The Wages of Sin and search the Spectral encounter deck', async () => {
+      await resumeImportedGame(
+        page,
+        'The Wages of Sin started',
+        wagesOfSinStartedExport('The Wages of Sin started'),
+      );
+      await page
+        .getByRole('button', { name: '20 cards left in the Spectral encounter deck' })
+        .click();
+      await page
+        .getByRole('dialog', { name: 'Spectral encounter deck' })
+        .getByRole('button', { name: 'Search the deck' })
+        .click();
+    });
+
+    await test.step('Move Trapped Spirits, the top card, onto the Spectral discard pile', async () => {
+      const search = page.getByRole('dialog', {
+        name: 'Searching the Spectral encounter deck (20)',
+      });
+      await search.getByRole('button', { name: 'Move Trapped Spirits to…' }).click();
+      await search.getByRole('button', { name: 'Into the Spectral discard pile' }).click();
+    });
+
+    await test.step('The Spectral discard pile holds it, the standard one stays empty', async () => {
+      await expect(
+        page.getByRole('button', { name: '19 cards left in the Spectral encounter deck' }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('button', {
+          name: 'Spectral discard pile, 1 card, Trapped Spirits on top',
+        }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: 'Encounter discard pile', exact: true }),
+      ).toBeVisible();
+    });
+  },
+);
