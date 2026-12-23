@@ -64,7 +64,8 @@ export function handleEngageEnemy(
  * "[It] engages you" from a card (`EngageEnemy` with a `source`): the enemy goes to the
  * investigator's threat area from wherever it is, so it ends up at their location without moving
  * (our reading of Rules Reference, "Enemy Engagement"; a card that means a move says "moves to …
- * and engages you"). A massive enemy never enters a threat area, and an enemy engaged with the
+ * and engages you"). A massive enemy never enters a threat area, nor does one that cannot be
+ * engaged where it is ("cannot" is absolute: Rules Reference, "Cannot"), and an enemy engaged with the
  * investigator already, one that has left play or an investigator no longer active leave
  * nothing to do, so all of them change nothing.
  */

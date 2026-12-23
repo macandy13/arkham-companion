@@ -1,18 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import {
+  afterEntering,
   atLocation,
   blankEnemy,
   blankLocation,
-  CommandRejected,
+  cardCode,
+  engagesYou,
   fixed,
   instanceId,
   investigatorId,
   newGame,
+  onlyCopy,
   trait,
 } from './index';
 import { cardHasKeyword } from './card_keywords';
 import { dealDamageTo } from './abilities/dsl';
-import { runFrom, stateAfter } from '../test/utils';
+import { rejectionFrom, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const misty = instanceId('misty_glade');
@@ -57,9 +60,37 @@ describe('an enemy whose rules hold only at a location without the Spectral trai
   it('refuses alice engaging the heretic at the plain glade', () => {
     const { context, state } = bothAt(plain);
 
-    expect(() =>
-      runFrom(context, state, [{ type: 'EngageEnemy', investigatorId: alice, enemyId: heretic }]),
-    ).toThrow(CommandRejected);
+    expect(
+      rejectionFrom(context, state, {
+        type: 'EngageEnemy',
+        investigatorId: alice,
+        enemyId: heretic,
+      }),
+    ).toEqual({ code: 'enemyCannotBeEngaged', cardId: heretic });
+  });
+
+  it('leaves the heretic at the plain glade when entering it says the heretic engages alice', () => {
+    /** "After you enter the plain glade: the heretic engages you." */
+    const luringGlade = blankLocation('plain_glade', {
+      abilities: [afterEntering(engagesYou(onlyCopy(cardCode('heretic'))))],
+    });
+    const { context, state } = newGame()
+      .withLocation(misty, blankLocation('misty_glade', { traits: [spectral] }), {
+        revealed: true,
+      })
+      .withLocation(plain, luringGlade, { revealed: true })
+      .withConnection(misty, plain)
+      .withInvestigator(alice, { locationId: misty })
+      .withCard(heretic, hereticCard, atLocation(plain))
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: plain,
+    });
+
+    expect(after.cards[heretic]?.zone).toEqual(atLocation(plain));
   });
 
   it.each([
