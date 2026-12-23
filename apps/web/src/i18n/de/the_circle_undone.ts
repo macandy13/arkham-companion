@@ -17,8 +17,37 @@ export const theCircleUndoneTexts = {
           'Schreibe das Schicksal jeder vermissten Person, wie es die Rückseite der Agenda festgehalten hat, neben ihr Profil unter Vermisste Personen. Streiche jene, die niemand gespielt hat.',
       },
     },
+    theWitchingHour: {
+      resolution: {
+        nightHowls:
+          'Falls „The Night Howls“ vorgerückt ist: Jeder dadurch besiegte Ermittler fügt seinem Deck eine zufällige Basis-Schwäche mit Omen oder Fluch hinzu oder erleidet 1 mentales Trauma, falls er das nicht kann.',
+        upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
+      },
+    },
   },
-  scenarios: { disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate' },
+  scenarios: {
+    disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
+    theWitchingHour: 'The Witching Hour',
+  },
   campaigns: { theCircleUndone: 'The Circle Undone' },
-  story: { theCircleUndone: {} },
+  story: {
+    theCircleUndone: {
+      interludes: { 'your-fate': 'Die Tarot-Lesung' },
+      yourFate: {
+        question:
+          'Anna Kaslow hat dein Schicksal in den Karten gelesen. Der Ermittlungsleiter muss entscheiden:',
+        accept: '„Was kann ich tun, um diesem Schicksal zu entgehen?“ (Schicksal annehmen)',
+        reject: '„Das ist Unsinn.“ (Schicksal ablehnen)',
+        addTarot:
+          'Beide Karten bekommt der Ermittlungsleiter: Wähle ihn für beide. Bevor er seine Starthand für The Witching Hour zieht, fügt er Der Turm · XVI und As der Stäbe seinem Deck hinzu, falls er sie hat. Sie zählen nicht zur Deckgröße.',
+      },
+      acceptedYourFate: { yes: 'Ihr habt euer Schicksal angenommen.' },
+      rejectedYourFate: { yes: 'Ihr habt euer Schicksal abgelehnt.' },
+      witchesSpellWasBroken: {
+        yes: 'Der Zauber der Hexen wurde gebrochen.',
+        no: 'Der Zauber der Hexen wurde gewirkt.',
+      },
+      mementosDiscovered: 'Entdeckte Andenken',
+    },
+  },
 } satisfies CampaignTexts;

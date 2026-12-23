@@ -127,6 +127,19 @@ export {
 } from './disappearance_at_the_twilight_estate/missing_persons';
 export { twilightEstateResolutions } from './disappearance_at_the_twilight_estate/resolutions';
 export { theCircleUndone } from './the_circle_undone/campaign';
+export { CIRCLE_STORY } from './the_circle_undone/story';
+export {
+  ARKHAM_WOODS,
+  LOST_IN_THE_WOODS_DECISION,
+  WITCH_HAUNTED_WOODS,
+  WITCHING_HOUR_CODES,
+  WITCHING_HOUR_RESOLUTIONS,
+  WITCHING_HOUR_SETS,
+  witchingHourCardDefs,
+  witchingHourCards,
+} from './the_witching_hour/cards';
+export { theWitchingHour, WITCHING_HOUR_WOODS } from './the_witching_hour/scenario';
+export { witchingHourResolutions } from './the_witching_hour/resolutions';
 export {
   RIVER_OF_BLOOD_CODES,
   RIVER_OF_BLOOD_RESOLUTIONS,
