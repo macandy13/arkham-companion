@@ -28,7 +28,7 @@ import type { CardActionUsed, CommandDeferred, TokensChanged } from './events';
 import type { CardCode, InstanceId, InvestigatorId } from './ids';
 import { activeInvestigator, cluePaymentsAt, findInvestigator } from './investigators';
 import { currentCardIds, requireCard, theOnlyCopy } from './lookup';
-import { cluesHeldForObjective } from './abilities/objectives';
+import { cluesHeldForObjective, objectiveLocations } from './abilities/objectives';
 import { CommandRejected } from './rejection';
 import { isRestrictedFor } from './restrictions';
 import type { CardInstance, GameState, Investigator, TokenKind } from './state';
@@ -307,8 +307,11 @@ export function withAdvance(stats: CardStats): CardStats {
       };
     case 'spendCluesAtRoundEnd': {
       const { decision, clues, location } = advance;
-      const asked = advanceBySpendingCluesAtRoundEnd(decision, clues, location);
-      return { ...stats, abilities: [...(stats.abilities ?? []), asked] };
+      // One question per card the location is printed as; the ones out of play hold no clues.
+      const asked = objectiveLocations(location).map((at) =>
+        advanceBySpendingCluesAtRoundEnd(decision, clues, at),
+      );
+      return { ...stats, abilities: [...(stats.abilities ?? []), ...asked] };
     }
     case 'cluesOnSelf': {
       const objective = whenTokensOnSelf('clue', advance.clues, advanceAct());

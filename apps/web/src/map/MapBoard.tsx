@@ -441,7 +441,7 @@ function MapDrawing({
                         location={location}
                         attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
                         remindersOn={(holder) => board.remindersOn(holder)}
-                        {...(level === 'near' ? { sheet: board.cardFace(location.id) } : {})}
+                        page={board.cardFace(location.id)}
                         enemies={map.enemies[location.id] ?? []}
                         investigators={board.investigatorsAt(location.id)}
                         turnOrder={board}

@@ -172,6 +172,31 @@ export {
 export { riverOfBlood, WATERFRONT } from './river_of_blood/scenario';
 export { riverOfBloodResolutions } from './river_of_blood/resolutions';
 export {
+  NEW_HORIZONS_CODES,
+  NEW_HORIZONS_RESOLUTIONS,
+  NEW_HORIZONS_SETS,
+  newHorizonsCardDefs,
+  newHorizonsCards,
+  WAREHOUSE_CELLS,
+} from './new_horizons/cards';
+export {
+  newHorizons,
+  SEARCH_TIME_QUESTION,
+  SEARCH_TIMES,
+  WAREHOUSE,
+} from './new_horizons/scenario';
+export { newHorizonsResolutions } from './new_horizons/resolutions';
+export {
+  BLOOD_MONEY_CODES,
+  BLOOD_MONEY_RESOLUTIONS,
+  BLOOD_MONEY_SETS,
+  bloodMoneyCardDefs,
+  bloodMoneyCards,
+  PENTHOUSE_CELLS,
+} from './blood_money/cards';
+export { bloodMoney, PENTHOUSE } from './blood_money/scenario';
+export { bloodMoneyResolutions } from './blood_money/resolutions';
+export {
   AFFLICTED_COPIES,
   CHILDREN_OF_BLOOD_CODES,
   CHILDREN_OF_BLOOD_SETS,

@@ -12,6 +12,7 @@ import {
   campaignDefinitionId,
   cardCode,
   interludeId,
+  resolutionId,
   scenarioId,
   supplyId,
   type CampaignCommand,
@@ -852,6 +853,35 @@ describe('applyInterlude', () => {
         campaign.applyInterlude(campaignContext, afterFirstScenario, onlyIfEscaped, []),
       ),
     ).toEqual({ code: 'interludeNotDue', interludeId: theSurvivors });
+  });
+
+  it('skips the second scenario straight to its Resolution 1, so none is left to play', () => {
+    const pathsAreKnown: InterludeDefinition = {
+      id: interludeId('paths_are_known'),
+      afterScenario: firstScenario,
+      skipsTo: resolutionId('R1'),
+      steps: [],
+    };
+
+    const twoScenariosFirstPlayed = makeCampaignLog({
+      scenarioIds: [firstScenario, secondScenario],
+      playedScenarios: [{ scenarioId: firstScenario, outcome: { kind: 'noResolution' } }],
+      position: 1,
+    });
+
+    const written = campaign.applyInterlude(
+      campaignContext,
+      twoScenariosFirstPlayed,
+      pathsAreKnown,
+      [],
+    );
+
+    expect(written.log.playedScenarios).toEqual([
+      { scenarioId: firstScenario, outcome: { kind: 'noResolution' } },
+      { scenarioId: secondScenario, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+    ]);
+    expect(campaign.findCurrentScenarioId(written.log)).toBeUndefined();
+    expect(written.log.playedInterludes).toEqual([interludeId('paths_are_known')]);
   });
 
   it('refuses an interlude played already', () => {

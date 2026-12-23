@@ -111,6 +111,7 @@ export function LocationTile({
   remindersOn,
   stripActions,
   sheet,
+  page,
   dragOf,
   onOpen,
   onDoubleTap,
@@ -130,12 +131,17 @@ export function LocationTile({
   stripActions?: StripActions;
   /**
    * The location's card (`BoardView.cardFace`), whose lower half slides out under the art as a
-   * text sheet where the tile shows the location whole (the phone's location mode), or fills the
-   * page in the tile's lower part on the map at the near level, where the tile lays itself out
-   * like the card (`NEAR_TILE`); none on the map at the other levels, and the details draw the
-   * upright card instead (`LocationCard`).
+   * text sheet where the tile shows the location whole (the phone's location mode); none on the
+   * map, and the details draw the upright card instead (`LocationCard`).
    */
   sheet?: CardFaceView;
+  /**
+   * The location's card on the map, whose text the page in the tile's lower part prints at the
+   * near level, where the tile lays itself out like the card (`NEAR_TILE`). The tile draws the
+   * page at every level and the stylesheet shows it only at the near one, so it can fade in and
+   * out as the map zooms rather than appear at once.
+   */
+  page?: CardFaceView;
   enemies: readonly MapEnemyView[];
   investigators: readonly InvestigatorView[];
   turnOrder: TurnOrder;
@@ -164,7 +170,6 @@ export function LocationTile({
   const raised = near ? `translate(0 ${-NEAR_TILE.footLift})` : undefined;
   const grown = (centre: Point) =>
     far ? shrinkAround(centre, LOCATION_FACE.farDiscScale) : undefined;
-  const artWindow = near ? NEAR_TILE.artWindow : ART_WINDOW;
   const pressedAt = useRef<Point>(undefined);
   const tap = useDoubleTap<SVGGElement>((tile) => onDoubleTap?.(tile), onOpen);
   const onPointerDown = (event: PointerEvent<SVGGElement>) => {
@@ -193,14 +198,14 @@ export function LocationTile({
     >
       <AttachedStrips
         cards={attached}
-        top={TILE.height + (sheet && !near ? SHEET.height : 0)}
+        top={TILE.height + (sheet ? SHEET.height : 0)}
         {...(stripActions ? { actions: stripActions } : {})}
       />
-      {sheet && !near && <TextSheet card={sheet} location={location} />}
+      {sheet && <TextSheet card={sheet} location={location} />}
       <rect width={TILE.width} height={TILE.height} />
-      <rect {...artWindow} />
-      {picture && <ArtWindow picture={picture} area={LOCATION_ART} box={artWindow} />}
-      {sheet && near && <TextSheet card={sheet} location={location} near />}
+      <rect {...ART_WINDOW} />
+      {picture && <ArtWindow picture={picture} area={LOCATION_ART} box={ART_WINDOW} />}
+      {page && <TextSheet card={page} location={location} near />}
       <g data-face="" transform={SCAN_TO_TILE} clipPath="url(#location-face-corners)">
         <LocationOrnament footLift={near ? NEAR_TILE.footLift : 0} />
         <NameBand location={location} raised={raised} />
@@ -635,7 +640,10 @@ function TextSheet({
 }: {
   card: CardFaceView;
   location: LocationView;
-  /** On the page in the tile's lower part on the map (`NEAR_TILE`) rather than under the tile. */
+  /**
+   * On the page in the tile's lower part on the map (`NEAR_TILE`, `data-part` page) rather than
+   * under the tile (`data-part` sheet).
+   */
   near?: boolean;
 }) {
   const page = near ? NEAR_TILE.page : SHEET_BELOW;
@@ -645,7 +653,7 @@ function TextSheet({
   const text = location.revealed ? texts?.text : texts?.backText;
   const victory = location.revealed ? location.victory : undefined;
   return (
-    <g data-part="sheet">
+    <g data-part={near ? 'page' : 'sheet'}>
       <rect {...page} />
       <foreignObject {...box}>
         <section aria-label={t('map.cardText')}>
