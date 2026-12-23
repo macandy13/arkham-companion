@@ -1,5 +1,5 @@
 {
-  "head": "68805b010cfb32468116838de7e8a74b1d110da4",
+  "head": "52ad7087d46714d3927c3efcf1f9dc49773e11b2",
   "behaviours": [
     {
       "texts": [
@@ -10,6 +10,21 @@
       "tablet": {
         "before": "before-spotlight-b3b126661566acec5415-d010b665d3ebf6ab85c7-0-12.png",
         "after": "after-spotlight-b3b126661566acec5415-d010b665d3ebf6ab85c7-0-12.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-cfb164258a84d005e9f8-77d326dac4aa10a2f6c3-0-13.png",
+        "after": "after-spotlight-phone-cfb164258a84d005e9f8-77d326dac4aa10a2f6c3-0-13.png"
+      }
+    },
+    {
+      "texts": [
+        "The app doesn’t run this card.",
+        "Do it at the table"
+      ],
+      "test": "play_investigators.spec.ts › do a drawn weakness treachery by hand",
+      "tablet": {
+        "before": "before-spotlight-cfb164258a84d005e9f8-9128a8809059271c6d8a-0-13.png",
+        "after": "after-spotlight-cfb164258a84d005e9f8-9128a8809059271c6d8a-0-13.png"
       },
       "phone": {
         "before": "before-spotlight-phone-cfb164258a84d005e9f8-77d326dac4aa10a2f6c3-0-13.png",
