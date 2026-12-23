@@ -1,6 +1,6 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of ee1ad3d, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of c51cada, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
 
@@ -8,30 +8,30 @@ _The goldens this PR changes, as of ee1ad3d, from the PR preview workflow; updat
 
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
-<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2132/screencasts/the-collection-the-core-set-ticked-desktop-before.png?v=ee1ad3d" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2132/screencasts/the-collection-the-core-set-ticked-phone-before.png?v=ee1ad3d" alt="Phone before" width="180"></td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2132/screencasts/the-collection-the-core-set-ticked-desktop-after.png?v=ee1ad3d" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2132/screencasts/the-collection-the-core-set-ticked-phone-after.png?v=ee1ad3d" alt="Phone after" width="180"></td></tr>
+<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2132/screencasts/the-collection-the-core-set-ticked-desktop-before.png?v=c51cada" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2132/screencasts/the-collection-the-core-set-ticked-phone-before.png?v=c51cada" alt="Phone before" width="180"></td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2132/screencasts/the-collection-the-core-set-ticked-desktop-after.png?v=c51cada" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2132/screencasts/the-collection-the-core-set-ticked-phone-after.png?v=c51cada" alt="Phone after" width="180"></td></tr>
 </table>
 
 ### the settings with the unofficial fan project notice
 
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
-<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2132/screencasts/the-settings-with-the-unofficial-fan-project-notice-desktop-before.png?v=ee1ad3d" alt="Desktop before" width="560"></td><td>Unchanged</td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2132/screencasts/the-settings-with-the-unofficial-fan-project-notice-desktop-after.png?v=ee1ad3d" alt="Desktop after" width="560"></td><td>Unchanged</td></tr>
+<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2132/screencasts/the-settings-with-the-unofficial-fan-project-notice-desktop-before.png?v=c51cada" alt="Desktop before" width="560"></td><td>Unchanged</td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2132/screencasts/the-settings-with-the-unofficial-fan-project-notice-desktop-after.png?v=c51cada" alt="Desktop after" width="560"></td><td>Unchanged</td></tr>
 </table>
 
 ## Screencasts
 
 ### explore the jungle from the Expedition Camp
 
-![explore the jungle from the Expedition Camp](https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2132/screencasts/explore-the-jungle-from-the-expedition-camp.gif?v=ee1ad3d)
+![explore the jungle from the Expedition Camp](https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2132/screencasts/explore-the-jungle-from-the-expedition-camp.gif?v=c51cada)
 
-[Play with pause and speed controls](https://macandy13.github.io/arkham-companion/pr-preview/pr-2132/screencasts/player.html?flow=explore-the-jungle-from-the-expedition-camp&v=ee1ad3d&speed=0.25)
+[Play with pause and speed controls](https://macandy13.github.io/arkham-companion/pr-preview/pr-2132/screencasts/player.html?flow=explore-the-jungle-from-the-expedition-camp&v=c51cada&speed=0.25)
 
 ### change the settings
 
-![change the settings](https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2132/screencasts/change-the-settings.gif?v=ee1ad3d)
+![change the settings](https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2132/screencasts/change-the-settings.gif?v=c51cada)
 
-[Play with pause and speed controls](https://macandy13.github.io/arkham-companion/pr-preview/pr-2132/screencasts/player.html?flow=change-the-settings&v=ee1ad3d&speed=0.25)
+[Play with pause and speed controls](https://macandy13.github.io/arkham-companion/pr-preview/pr-2132/screencasts/player.html?flow=change-the-settings&v=c51cada&speed=0.25)
 
 <!-- screencasts:end -->
