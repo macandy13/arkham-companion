@@ -64,6 +64,7 @@
   Test: [`packages/engine/src/setup.test.ts › compileSetup record › lets a later when step read the record when the players pick $picked`](../../packages/engine/src/setup.test.ts#L1952)
   Test: [`packages/engine/src/setup.test.ts › setupChoicesOf with the players’ answers › asks $asked when the campaign log $log`](../../packages/engine/src/setup.test.ts#L2098)
   Test: [`packages/engine/src/setup.test.ts › setupChoicesOf with the players’ answers › asks $asked when the players answered $choices`](../../packages/engine/src/setup.test.ts#L2089)
+  Test: [`packages/scenarios/src/threads_of_fate/threads_of_fate.test.ts › Threads of Fate introduction › leaves the bag of 0, cultist and 2 tablets as $bag for the campaign, logging $logged, when the players $answers`](../../packages/scenarios/src/threads_of_fate/threads_of_fate.test.ts#L275)
 - A campaign log section that several scenarios record under ("Mementos Discovered") keeps what earlier scenarios wrote and gains the new names, each listed once (once only is our reading; the guide never records the same memento twice).
   Test: [`packages/engine/src/campaign/interlude.test.ts › proposeInterlude › adds $added to the mementos list holding $before, writing $written`](../../packages/engine/src/campaign/interlude.test.ts#L466)
 - A resolution that says to skip the next interlude leaves the campaign going straight to the next scenario: the interlude is never offered (At Death's Doorstep's R2 and R3 skip The Price of Progress, which only R1's "escaped the spectral realm" leads to).
