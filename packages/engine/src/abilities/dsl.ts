@@ -62,6 +62,7 @@ import {
   scenarioDeck,
   setAside,
   threatAreaOf,
+  type EncounterDeckName,
   type ScenarioDeck,
   type Zone,
 } from '../zone';
@@ -1897,9 +1898,16 @@ export function shuffleSelfIntoEncounterDeck(): AbilityEffect[] {
   return [move(self(), encounterDeck, 'shuffled')];
 }
 
-/** "Shuffle the encounter deck." */
-export function shuffleEncounterDeck(): ShuffleEncounterDeck & AbilityEffect {
-  return { type: 'ShuffleEncounterDeck' };
+/**
+ * "Shuffle the encounter deck.": the standard one, or with `deck` a scenario's second encounter
+ * deck by its name (The Wages of Sin's spectral deck, after a search of it).
+ */
+export function shuffleEncounterDeck(
+  deck?: EncounterDeckName,
+): ShuffleEncounterDeck & AbilityEffect {
+  return deck === undefined
+    ? { type: 'ShuffleEncounterDeck' }
+    : { type: 'ShuffleEncounterDeck', deck };
 }
 
 /** "[This card] gains surge": the drawn card with the ability draws again once placed. */
