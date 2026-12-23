@@ -138,7 +138,13 @@ export type LogCondition =
   | { readonly kind: 'difficulty'; readonly in: readonly Difficulty[] }
   | { readonly kind: 'chaosBag'; readonly token: ChaosToken; readonly count: number }
   /** A living team member carries `supply` ("if any investigator has a map"). */
-  | { readonly kind: 'supply'; readonly supply: SupplyId };
+  | { readonly kind: 'supply'; readonly supply: SupplyId }
+  /**
+   * A living team member has earned the story card `card` (`EarnCard`), so it is in their deck
+   * ("if it is not already in an investigator's deck, any one investigator may choose to add
+   * Alejandro Vela", Expedition's End): a unique story asset is earned once for the team.
+   */
+  | { readonly kind: 'earnedCard'; readonly card: CardCode };
 
 /**
  * What a `LogCondition` is answered from: the log's story (empty for a standalone game), the
@@ -152,7 +158,7 @@ export interface LogFacts {
   readonly playerCount: number;
   readonly difficulty: Difficulty;
   readonly chaosBag: readonly ChaosToken[];
-  /** The campaign's team, whose supplies `supply` reads; none for a standalone game. */
+  /** The campaign's team, whose supplies and earned cards `supply` and `earnedCard` read; none for a standalone game. */
   readonly investigators: CampaignLog['investigators'];
 }
 
@@ -404,6 +410,11 @@ export function logConditionHolds(facts: LogFacts, condition: LogCondition): boo
       return facts.investigators.some(
         (investigator) =>
           investigator.fate === 'alive' && suppliesOf(investigator, condition.supply) > 0,
+      );
+    case 'earnedCard':
+      return facts.investigators.some(
+        (investigator) =>
+          investigator.fate === 'alive' && investigator.earnedCards.includes(condition.card),
       );
     default:
       return assertNever(condition);
