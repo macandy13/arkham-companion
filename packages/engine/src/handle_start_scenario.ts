@@ -1,7 +1,15 @@
 import { cardStats, type EngineContext } from './cards';
 import type { StartScenario, StartingCard, StartingInvestigator } from './commands';
 import { readyEnemyEngagements } from './engagement';
-import type { DecisionRequested, DeckShuffled, Event, ScenarioStarted } from './events';
+import type {
+  CampaignStoryRecorded,
+  ChaosBagChanged,
+  DecisionRequested,
+  DeckShuffled,
+  Event,
+  ScenarioStarted,
+} from './events';
+import { sameStoryValue } from './campaign/campaign_log';
 import { validateConnections, validateLayout } from './board';
 import { decisionId, instanceId, type InstanceId, type MapId } from './ids';
 import { requireCard } from './lookup';
@@ -17,7 +25,8 @@ import { zoneKey, type Zone } from './zone';
 /**
  * `StartScenario`: validates the compiled setup (card codes, zones,
  * connections, starting locations) and returns `ScenarioStarted`, the
- * encounter deck's shuffle, the engagements of enemies that start at an
+ * encounter deck's shuffle, the setup's chaos tokens and story records for the campaign
+ * (`campaignChaosTokens`, `records`), the engagements of enemies that start at an
  * investigator's location and a decision per setup instruction the players carry out themselves
  * (`setupByHandDecision`).
  */
@@ -66,11 +75,36 @@ export function handleStartScenario(
     (cmd.shuffleEncounterDeck ?? true)
       ? [started, ...encounterDeckShuffle(apply(state, started))]
       : [started];
+  // A standalone game's bag already stands for the campaign so far, so it takes none of them.
+  const campaign = cmd.campaign;
+  const tokens = campaign
+    ? (cmd.campaignChaosTokens ?? []).map((token): ChaosBagChanged => ({
+        type: 'ChaosBagChanged',
+        token,
+        change: 'add',
+        lasts: 'campaign',
+      }))
+    : [];
+  const records = campaign
+    ? (cmd.records ?? [])
+        .filter(({ key, value }) => !sameStoryValue(campaign.story[key], value))
+        .map(({ key, value }): CampaignStoryRecorded => ({
+          type: 'CampaignStoryRecorded',
+          key,
+          value,
+        }))
+    : [];
   const byHand = (cmd.byHand ?? []).map((textKey): DecisionRequested => ({
     type: 'DecisionRequested',
     decision: setupByHandDecision(textKey),
   }));
-  return [...shuffled, ...readyEnemyEngagements(ctx, replay(shuffled, state)), ...byHand];
+  return [
+    ...shuffled,
+    ...tokens,
+    ...records,
+    ...readyEnemyEngagements(ctx, replay(shuffled, state)),
+    ...byHand,
+  ];
 }
 
 /**
