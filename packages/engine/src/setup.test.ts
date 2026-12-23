@@ -1987,13 +1987,14 @@ describe('compileSetup record', () => {
 describe('compileSetup removeChaosTokens', () => {
   const ctx = { cards: cardDbFrom([investigatorCardStats(roland), ...standardInvestigatorCards]) };
   /**
-   * "We should be wary of them": every cultist and tablet leaves, 1 elder thing joins. Standalone,
-   * the bag holds a 0, a cultist and a tablet.
+   * "We should be wary of them": every cultist and tablet leaves, 1 elder thing joins; the scenario
+   * also adds a cultist of its own. Standalone, the bag holds a 0, a cultist and a tablet.
    */
   const def = makeDefinition({
     id: scenarioId('threads'),
     chaosBag: { easy: [], standard: ['0', 'cultist', 'tablet'], hard: [], expert: [] },
     setup: [
+      { kind: 'addChaosTokens', tokens: ['cultist'] },
       { kind: 'removeChaosTokens', tokens: ['cultist', 'tablet'], lasts: 'campaign' },
       { kind: 'addChaosTokens', tokens: ['elderThing'], lasts: 'campaign' },
     ],
@@ -2005,7 +2006,7 @@ describe('compileSetup removeChaosTokens', () => {
       scenario.compileSetup({ ...ctx, scenario: def }, options),
     ).state;
 
-  it('takes every cultist and tablet out of the bag for the campaign before the elder thing joins', () => {
+  it('takes every cultist and tablet of the campaign’s bag out for the campaign before the elder thing joins, keeping the scenario’s own cultist', () => {
     const state = startedIn({
       seed: 1,
       investigators: [{ id: investigatorId('roland'), code: roland.code }],
@@ -2016,7 +2017,7 @@ describe('compileSetup removeChaosTokens', () => {
       }),
     });
 
-    expect(state.chaosBag).toEqual(['0', 'skull', 'elderThing']);
+    expect(state.chaosBag).toEqual(['0', 'skull', 'cultist', 'elderThing']);
     expect(state.chaosBagChanges).toEqual([
       { token: 'cultist', change: 'remove' },
       { token: 'tablet', change: 'remove' },
@@ -2028,7 +2029,7 @@ describe('compileSetup removeChaosTokens', () => {
   it('leaves the standalone bag as it is', () => {
     const state = startedIn(makeSetupOptions({}));
 
-    expect(state.chaosBag).toEqual(['0', 'cultist', 'tablet']);
+    expect(state.chaosBag).toEqual(['0', 'cultist', 'tablet', 'cultist']);
     expect(state.chaosBagChanges).toEqual([]);
   });
 });
