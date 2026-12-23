@@ -208,6 +208,18 @@ describe('storyReadLines', () => {
     ]);
   });
 
+  it('names the cards a step puts into the victory display', () => {
+    const lines = linesOf([
+      {
+        condition: { kind: 'flag', key: 'ghoulPriestStillAlive', value: true },
+        holds: true,
+        steps: [{ kind: 'victoryDisplay', codes: [ghoulPriest] }],
+      },
+    ]);
+
+    expect(lines[0]?.effects).toEqual(['Ghoul Priest goes to the victory display']);
+  });
+
   it.each([
     [
       'a read that takes no step',

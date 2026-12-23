@@ -69,4 +69,15 @@ export const FORGOTTEN_AGE_STORY = {
   mappedOutTheWayForward: 'mappedOutTheWayForward',
   /** "Ichtaca's faith is restored." (The Jungle Beckons, Faith Restored). */
   ichtacasFaithRestored: 'ichtacasFaithRestored',
+  /**
+   * A game of Heart of the Elders, Part 1 that must be replayed reached act 2, so the replay
+   * starts there ("If you have reached act 2 before"). Written by that game's resolution, the one
+   * record a replay keeps besides the paths known.
+   */
+  reachedOpeningTheMaw: 'reachedOpeningTheMaw',
+  /**
+   * "The jungle watches", with the name of each card worth vengeance in the victory display
+   * (Heart of the Elders, Part 1, Resolution 1): a list, one entry per copy.
+   */
+  theJungleWatches: 'theJungleWatches',
 } as const;

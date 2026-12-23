@@ -1227,6 +1227,16 @@ export function placeResourcesOnSelf(amount: number): AbilityEffect {
   return tokenMove('resource', amount, 'pool', { card: { ref: 'self' } });
 }
 
+/**
+ * "Add 1 resource to the Mouth of K'n-yan, as a pillar token": resources from the token pool on
+ * `card` (`MoveTokens`).
+ */
+export function placeResourcesOn(card: InstanceId, amount: number): MoveTokens;
+export function placeResourcesOn(card: RelativeCard, amount: number): AbilityEffect;
+export function placeResourcesOn(card: InstanceId | RelativeCard, amount: number): TokenMove {
+  return tokenMove('resource', amount, 'pool', { card });
+}
+
 /** "Place N doom on the current agenda": doom from the token pool (`MoveTokens`). */
 export function placeDoomOnAgenda(amount: number): TokenMove {
   return tokenMove('doom', amount, 'pool', 'currentAgenda');

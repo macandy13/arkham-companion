@@ -1423,6 +1423,8 @@ export const appTexts = {
       shuffleIn_other: '{{cards}} are shuffled into the encounter deck',
       setAside_one: '{{cards}} is set aside',
       setAside_other: '{{cards}} are set aside',
+      victoryDisplay_one: '{{cards}} goes to the victory display',
+      victoryDisplay_other: '{{cards}} go to the victory display',
       spawn: '{{card}} spawns at {{location}}',
       chaosTokens: '{{tokens}} goes into the chaos bag',
       chaosTokensRemoved: 'All {{tokens}} tokens leave the chaos bag for the campaign',
