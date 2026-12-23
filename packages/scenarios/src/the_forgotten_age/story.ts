@@ -60,4 +60,13 @@ export const FORGOTTEN_AGE_STORY = {
   pathsKnown: 'pathsKnown',
   /** "Ichtaca has confidence in you." (The Boundary Beyond, at least 3 paths known). */
   ichtacaHasConfidence: 'ichtacaHasConfidence',
+  /**
+   * The Jungle Beckons' "Out of Gas" (no gasoline crossed off on the way back to the rainforest):
+   * no mulligan when drawing opening hands in Heart of the Elders.
+   */
+  outOfGasInTheJungle: 'outOfGasInTheJungle',
+  /** "The investigators mapped out the way forward." (The Jungle Beckons, a map in the supplies). */
+  mappedOutTheWayForward: 'mappedOutTheWayForward',
+  /** "Ichtaca's faith is restored." (The Jungle Beckons, Faith Restored). */
+  ichtacasFaithRestored: 'ichtacasFaithRestored',
 } as const;

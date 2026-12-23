@@ -2,9 +2,11 @@ import {
   campaignDefinitionId,
   interludeId,
   type CampaignDefinition,
+  type CampaignStep,
   type InterludeDefinition,
 } from '@arkham/engine';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
+import { theBoundaryBeyond } from '../the_boundary_beyond/scenario';
 import { threadsOfFate } from '../threads_of_fate/scenario';
 import { UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
@@ -127,7 +129,7 @@ export const EXPEDITIONS_END: InterludeDefinition = {
 };
 
 /**
- * Interlude III, Resupply Point, after Threads of Fate: first the visit to St. Mary's Hospital,
+ * Resupply Point, the campaign guide's stop after Threads of Fate: first the visit to St. Mary's Hospital,
  * where experience buys off a Poisoned weakness or a trauma (by hand: the app doesn't track
  * Poisoned weaknesses, and each investigator picks what to spend on), then each investigator buys
  * more supplies.
@@ -160,6 +162,67 @@ export const THE_DRIVE_SOUTH: InterludeDefinition = {
         { kind: 'useSupplies', to: 'each', supply: supplies.gasoline, count: 'one', choose: true },
       ],
       otherwise: [{ kind: 'record', key: story.outOfGas, value: yes }],
+    },
+  ],
+};
+
+/** Steps `then` when the log holds the flag `key`. */
+function whenRecorded(
+  key: (typeof FORGOTTEN_AGE_STORY)[keyof typeof FORGOTTEN_AGE_STORY],
+  then: readonly CampaignStep<'log'>[],
+): CampaignStep<'log'> {
+  return {
+    kind: 'when',
+    condition: { kind: 'story', story: { kind: 'flag', key, value: true } },
+    then,
+  };
+}
+
+/**
+ * Interlude III, The Jungle Beckons, after The Boundary Beyond: the drive back to the rainforest
+ * burns one gasoline or leaves the investigators out of gas; a map means they mapped out the way forward; the group eats one
+ * provisions per investigator, each one short reading Low on Rations by hand; medicine and the
+ * poison are by hand as in Restless Nights; and with 2 or more cultist tokens in the bag, a bond
+ * with Ichtaca and her confidence in the investigators, her faith is restored, which adds 1
+ * cultist token for the rest of the campaign. Heart of the Elders' setup (not built yet, #2200)
+ * reads the rest: a canteen's clue from the supplies and no mulligan when out of gas.
+ */
+export const JUNGLE_BECKONS: InterludeDefinition = {
+  id: interludeId('the-jungle-beckons'),
+  afterScenario: theBoundaryBeyond.id,
+  steps: [
+    {
+      kind: 'when',
+      condition: { kind: 'supply', supply: supplies.gasoline },
+      then: [
+        { kind: 'useSupplies', to: 'each', supply: supplies.gasoline, count: 'one', choose: true },
+      ],
+      otherwise: [{ kind: 'record', key: story.outOfGasInTheJungle, value: yes }],
+    },
+    {
+      kind: 'when',
+      condition: { kind: 'supply', supply: supplies.map },
+      then: [{ kind: 'record', key: story.mappedOutTheWayForward, value: yes }],
+    },
+    {
+      kind: 'useSupplies',
+      to: 'each',
+      supply: supplies.provisions,
+      count: 'perInvestigator',
+      short: [{ kind: 'byHand', textKey: 'story.theForgottenAge.lowOnRations' }],
+    },
+    { kind: 'byHand', textKey: 'story.theForgottenAge.medicineAndPoison' },
+    {
+      kind: 'when',
+      condition: { kind: 'chaosBag', token: 'cultist', atLeast: 2 },
+      then: [
+        whenRecorded(story.forgedABondWithIchtaca, [
+          whenRecorded(story.ichtacaHasConfidence, [
+            { kind: 'record', key: story.ichtacasFaithRestored, value: yes },
+            { kind: 'addChaosToken', token: 'cultist' },
+          ]),
+        ]),
+      ],
     },
   ],
 };

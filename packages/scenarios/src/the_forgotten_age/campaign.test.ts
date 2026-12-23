@@ -2,6 +2,7 @@ import {
   campaign,
   campaignId,
   resolutionId,
+  type CampaignInvestigator,
   type CampaignLog,
   type ChaosToken,
   type Difficulty,
@@ -17,6 +18,7 @@ import {
   wendy,
 } from '@arkham/engine/test/utils';
 import { describe, expect, it } from 'vitest';
+import { theBoundaryBeyond } from '../the_boundary_beyond/scenario';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
 import { threadsOfFate } from '../threads_of_fate/scenario';
 import { UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
@@ -24,6 +26,7 @@ import { theUntamedWilds } from '../the_untamed_wilds/scenario';
 import {
   EXPEDITIONS_END,
   FORGOTTEN_AGE_PROLOGUE,
+  JUNGLE_BECKONS,
   RESTLESS_NIGHTS,
   RESUPPLY_POINT,
   THE_DRIVE_SOUTH,
@@ -440,5 +443,132 @@ describe('The drive south (after Resupply Point)', () => {
         },
       ],
     });
+  });
+});
+
+describe('The Jungle Beckons (Roland and Daisy after The Boundary Beyond)', () => {
+  /**
+   * The log after The Boundary Beyond with Roland's and Daisy's supplies, `records` and a bag of
+   * `cultists` cultist tokens.
+   */
+  function afterTheBoundaryBeyond({
+    roland: rolandsSupplies = {},
+    daisy: daisysSupplies = {},
+    records = {},
+    cultists = 0,
+  }: {
+    roland?: CampaignInvestigator['supplies'];
+    daisy?: CampaignInvestigator['supplies'];
+    records?: CampaignLog['story'];
+    cultists?: number;
+  }): CampaignLog {
+    return makeCampaignLog({
+      investigators: [
+        { ...rolandMember, supplies: rolandsSupplies },
+        { ...daisyMember, supplies: daisysSupplies },
+      ],
+      story: records,
+      chaosBag: ['0', ...Array<ChaosToken>(cultists).fill('cultist')],
+      playedScenarios: [
+        {
+          scenarioId: theBoundaryBeyond.id,
+          outcome: { kind: 'resolution', id: resolutionId('R1') },
+        },
+      ],
+    });
+  }
+
+  const yes = { kind: 'flag', value: true } as const;
+  const faithRestored = {
+    kind: 'command',
+    command: { type: 'RecordStory', key: 'ichtacasFaithRestored', value: yes },
+  };
+  const addCultist = { kind: 'command', command: { type: 'AddChaosToken', token: 'cultist' } };
+
+  it('crosses off Roland’s gasoline, notes Daisy’s map and feeds both from Roland’s 2 provisions', () => {
+    const log = afterTheBoundaryBeyond({
+      roland: { [supplies.gasoline]: 1, [supplies.provisions]: 2 },
+      daisy: { [supplies.map]: 1 },
+    });
+
+    expect(campaign.proposeInterlude(log, JUNGLE_BECKONS, [])).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'choice',
+          options: [
+            { type: 'UseSupplies', code: roland.code, supply: supplies.gasoline, count: 1 },
+          ],
+        },
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'mappedOutTheWayForward', value: yes },
+        },
+        {
+          kind: 'command',
+          command: {
+            type: 'UseSupplies',
+            code: roland.code,
+            supply: supplies.provisions,
+            count: 2,
+          },
+        },
+        { kind: 'byHand', textKey: 'story.theForgottenAge.medicineAndPoison' },
+      ],
+    });
+  });
+
+  it('records that the investigators ran out of gas and reads Low on Rations twice with no supplies at all', () => {
+    expect(campaign.proposeInterlude(afterTheBoundaryBeyond({}), JUNGLE_BECKONS, [])).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'outOfGasInTheJungle', value: yes },
+        },
+        { kind: 'byHand', textKey: 'story.theForgottenAge.lowOnRations' },
+        { kind: 'byHand', textKey: 'story.theForgottenAge.lowOnRations' },
+        { kind: 'byHand', textKey: 'story.theForgottenAge.medicineAndPoison' },
+      ],
+    });
+  });
+
+  it('restores Ichtaca’s faith with 2 cultists, a bond and her confidence', () => {
+    const log = afterTheBoundaryBeyond({
+      cultists: 2,
+      records: { forgedABondWithIchtaca: yes, ichtacaHasConfidence: yes },
+    });
+
+    expect(campaign.proposeInterlude(log, JUNGLE_BECKONS, [])).toMatchObject({
+      kind: 'changes',
+      changes: expect.arrayContaining([faithRestored, addCultist]),
+    });
+  });
+
+  it.each<{ when: string; cultists: number; records: CampaignLog['story'] }>([
+    {
+      when: '1 cultist, a bond and her confidence',
+      cultists: 1,
+      records: { forgedABondWithIchtaca: yes, ichtacaHasConfidence: yes },
+    },
+    {
+      when: '3 cultists and a bond but no confidence',
+      cultists: 3,
+      records: { forgedABondWithIchtaca: yes },
+    },
+    {
+      when: '2 cultists and her confidence but no bond',
+      cultists: 2,
+      records: { ichtacaHasConfidence: yes },
+    },
+  ])('leaves Ichtaca’s faith and the bag alone with $when', ({ cultists, records }) => {
+    const proposal = campaign.proposeInterlude(
+      afterTheBoundaryBeyond({ cultists, records }),
+      JUNGLE_BECKONS,
+      [],
+    );
+
+    expect(proposal).toMatchObject({ changes: expect.not.arrayContaining([faithRestored]) });
+    expect(proposal).toMatchObject({ changes: expect.not.arrayContaining([addCultist]) });
   });
 });

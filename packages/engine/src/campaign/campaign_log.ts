@@ -130,13 +130,15 @@ export type StoryCondition =
  * - `difficulty`: the game is played on one of `in` ("if you are playing on Hard or Expert
  *   difficulty");
  * - `chaosBag`: the campaign's chaos bag holds exactly `count` `token`s ("if there are exactly
- *   12 [blood] tokens in the chaos bag", Friends in Low Places).
+ *   12 [blood] tokens in the chaos bag", Friends in Low Places), or at least `atLeast` of them
+ *   ("if there are 2 or more [cultist] tokens in the chaos bag", The Jungle Beckons).
  */
 export type LogCondition =
   | { readonly kind: 'story'; readonly story: StoryCondition }
   | { readonly kind: 'players'; readonly atLeast: number }
   | { readonly kind: 'difficulty'; readonly in: readonly Difficulty[] }
   | { readonly kind: 'chaosBag'; readonly token: ChaosToken; readonly count: number }
+  | { readonly kind: 'chaosBag'; readonly token: ChaosToken; readonly atLeast: number }
   /** A living team member carries `supply` ("if any investigator has a map"). */
   | { readonly kind: 'supply'; readonly supply: SupplyId }
   /**
@@ -404,8 +406,10 @@ export function logConditionHolds(facts: LogFacts, condition: LogCondition): boo
       return facts.playerCount >= condition.atLeast;
     case 'difficulty':
       return condition.in.includes(facts.difficulty);
-    case 'chaosBag':
-      return facts.chaosBag.filter((token) => token === condition.token).length === condition.count;
+    case 'chaosBag': {
+      const held = facts.chaosBag.filter((token) => token === condition.token).length;
+      return 'atLeast' in condition ? held >= condition.atLeast : held === condition.count;
+    }
     case 'supply':
       return facts.investigators.some(
         (investigator) =>
