@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import { assertNever, unique } from '@arkham/util';
 import {
+  campaign,
   resolveAmount,
   scenario,
   type CardCode,
@@ -92,6 +93,17 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
           count: step.codes.length,
         }),
       ];
+    case 'victoryDisplay': {
+      const names = step.codes.map(scenarioCardName);
+      const cards =
+        step.listedIn === undefined
+          ? names
+          : campaign.listRecord(log.story[step.listedIn]).filter((name) => names.includes(name));
+      if (cards.length === 0) return [];
+      return [
+        t('nextScenario.steps.victoryDisplay', { cards: cards.join(', '), count: cards.length }),
+      ];
+    }
     case 'placeTokens':
       return [
         t(`nextScenario.steps.tokens.${step.token}`, {
