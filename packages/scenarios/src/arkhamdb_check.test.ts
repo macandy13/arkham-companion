@@ -24,6 +24,7 @@ import { twilightEstateCardDefs } from './disappearance_at_the_twilight_estate/c
 import { WITCHING_HOUR_CODES, witchingHourCardDefs } from './the_witching_hour/cards';
 import { GATHERING_SETS, theGatheringCardDefs } from './the_gathering/cards';
 import { MIDNIGHT_MASKS_CODES, theMidnightMasksCardDefs } from './the_midnight_masks/cards';
+import { untamedWildsCardDefs } from './the_untamed_wilds/cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
 // typo can't hide. It needs the cards `pnpm carddata:fetch` caches (never committed), so it runs
@@ -49,6 +50,7 @@ interface PrintedStats {
   damage?: number;
   horror?: number;
   victory?: number;
+  vengeance?: number;
   doom?: string;
   /** Keywords by name, each with its detail, one line each (`keywordLine`: "spawn: Attic"). */
   keywords: string[];
@@ -107,6 +109,7 @@ function enteredStats(stats: CardStats): PrintedStats {
     damage: stats.damage,
     horror: stats.horror,
     victory: stats.victory,
+    vengeance: stats.vengeance,
     doom: stats.doom && printedValue(stats.doom),
     keywords: (stats.keywords ?? []).map(keywordLine).sort(),
     imageSrc: stats.imageSrc,
@@ -143,6 +146,7 @@ function arkhamDbStats(def: CardDef): PrintedStats {
     damage: def.damage ?? (enemy ? 0 : undefined),
     horror: def.horror ?? (enemy ? 0 : undefined),
     victory: def.victory,
+    vengeance: def.vengeance,
     doom: scaled(def.doom, false),
     // Elite is a trait on ArkhamDB, which `parseKeywords` also lists as a keyword; the traits
     // compare it already, and the hand-entered cards keep it a trait only.
@@ -156,7 +160,7 @@ function arkhamDbStats(def: CardDef): PrintedStats {
 }
 
 /** The ArkhamDB packs whose hand-entered cards this check holds to the fetched ones. */
-type CheckedPack = 'core' | 'rtnotz' | 'core_2026' | 'tcu' | 'cob';
+type CheckedPack = 'core' | 'rtnotz' | 'core_2026' | 'tcu' | 'cob' | 'tfa';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -238,6 +242,14 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       (card) =>
         card.encounterCode !== RIVER_OF_BLOOD_SETS.deadEnds &&
         card.encounterCode !== RIVER_OF_BLOOD_SETS.flyingTerrors,
+    ),
+  },
+  {
+    campaign: 'The Forgotten Age',
+    pack: 'tfa',
+    // Ancient Evils is the Core Set's set, held to the Core Set pack above.
+    cards: untamedWildsCardDefs.filter(
+      (card) => card.encounterCode !== GATHERING_SETS.ancientEvils,
     ),
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {

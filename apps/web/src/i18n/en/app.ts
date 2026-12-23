@@ -1397,6 +1397,10 @@ export const appTexts = {
       yes: 'At least {{count}} names under “{{heading}}”.',
       no: 'Fewer than {{count}} names under “{{heading}}”.',
     },
+    atLeastCount: {
+      yes: '{{count}} or more marks under “{{heading}}”.',
+      no: 'Fewer than {{count}} marks under “{{heading}}”.',
+    },
     listsName: {
       yes: '{{name}} is under “{{heading}}”.',
       no: '{{name}} is not under “{{heading}}”.',

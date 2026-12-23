@@ -158,3 +158,20 @@ export {
 } from './children_of_blood/cards';
 export { childrenOfBlood } from './children_of_blood/campaign';
 export { BLOOD_STORY } from './children_of_blood/story';
+export {
+  UNTAMED_WILDS_CODES,
+  UNTAMED_WILDS_RESOLUTIONS,
+  UNTAMED_WILDS_SETS,
+  untamedWildsCardDefs,
+  untamedWildsCards,
+} from './the_untamed_wilds/cards';
+export { RAINFOREST, theUntamedWilds } from './the_untamed_wilds/scenario';
+export { untamedWildsResolutions } from './the_untamed_wilds/resolutions';
+export {
+  FORGOTTEN_AGE_CODES,
+  FORGOTTEN_AGE_SETS,
+  forgottenAgeEncounterCardDefs,
+} from './the_forgotten_age/encounter_sets';
+export { FORGOTTEN_AGE_PROLOGUE, theForgottenAge } from './the_forgotten_age/campaign';
+export { FORGOTTEN_AGE_STORY } from './the_forgotten_age/story';
+export { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP } from './the_forgotten_age/supplies';

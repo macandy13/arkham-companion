@@ -1,7 +1,7 @@
 import { assertNever } from '@arkham/util';
 import type { AbilityCondition, RepeatedRef } from '../abilities';
 import type { CardCode, InvestigatorCode, SupplyId } from '../ids';
-import type { ChaosToken } from '../state';
+import type { ChaosToken, InvestigatorStatus } from '../state';
 import type { CampaignCommand } from './campaign_commands';
 import type { CampaignResult, LogCondition, StoryValue, TraumaKind } from './campaign_log';
 import { shopPoints, type SupplyShop } from './supply_shop';
@@ -23,18 +23,52 @@ export type StepSource = 'game' | 'log';
  * - `defeated`: everyone who was defeated, as an "Investigator Defeat" section reads ("each
  *   defeated investigator is killed", Blood Money), whatever ending the scenario reached.
  *
- * An interlude has no game to read a lead or a resignation from, so it names only `each`, the
- * living team.
+ * An interlude has no game to read a lead or a resignation from, so it names the living team:
+ * `each`, or those of them who carry a supply or carry none of it (`SupplyTarget`).
  */
 export type StepTarget<S extends StepSource = 'game'> = S extends 'game'
   ? 'each' | 'lead' | 'notResigned' | 'resigned' | 'defeated'
-  : 'each';
+  : 'each' | SupplyTarget;
 
 /**
- * What a `when` step asks: the table and the game's copy of the log in a resolution
- * (`AbilityCondition`), the log and the team's size in an interlude (`LogCondition`).
+ * The living team members who carry at least one of a supply (`carrying`), or none of it
+ * (`lacking`), as Restless Nights asks: "each investigator without a blanket".
  */
-type StepCondition<S extends StepSource> = S extends 'game' ? AbilityCondition : LogCondition;
+export type SupplyTarget = { readonly carrying: SupplyId } | { readonly lacking: SupplyId };
+
+/**
+ * The trauma an `addTrauma` step deals: one kind, or `physicalOrMental` for the investigator to
+ * pick ("suffers 1 physical or 1 mental trauma"), offered as a choice of the two for each.
+ */
+type StepTrauma = TraumaKind | 'physicalOrMental';
+
+/**
+ * What a `pickBySupply` step changes for the investigator the lead investigator picks: experience or
+ * trauma, as an `awardXp` or `addTrauma` step does for its targets.
+ */
+type PickedChange =
+  | { readonly kind: 'awardXp'; readonly amount: number }
+  | { readonly kind: 'addTrauma'; readonly trauma: TraumaKind; readonly amount: number };
+
+/**
+ * What a `when` step asks: the table and the game's copy of the log (`AbilityCondition`) or how
+ * the investigators left the game (`LeftCondition`) in a resolution, the log and the team's size
+ * in an interlude (`LogCondition`).
+ */
+type StepCondition<S extends StepSource> = S extends 'game'
+  ? AbilityCondition | LeftCondition
+  : LogCondition;
+
+/**
+ * How the investigators who played left the game, as a resolution asks it: at least one of them
+ * `resigned` or was `defeated`, or with `each` all of them ("if each investigator was defeated").
+ * The Doom of Eztli reads its Investigator Defeat section when anyone was defeated.
+ */
+export interface LeftCondition {
+  readonly kind: 'left';
+  readonly status: Exclude<InvestigatorStatus, 'active'>;
+  readonly each?: true;
+}
 
 /**
  * One step of a resolution (`S` = `game`) or an interlude (`S` = `log`) as the campaign guide
@@ -71,7 +105,7 @@ export type CampaignStep<S extends StepSource> =
   | {
       readonly kind: 'addTrauma';
       readonly to: StepTarget<S>;
-      readonly trauma: TraumaKind;
+      readonly trauma: StepTrauma;
       readonly amount: number;
       readonly choose?: true;
     }
@@ -103,6 +137,18 @@ export type CampaignStep<S extends StepSource> =
       readonly choose?: true;
       readonly short?: readonly CampaignStep<S>[];
     }
+  /**
+   * The lead investigator picks one living investigator, whom `carrying` changes when they carry `supply`
+   * and `lacking` when they carry none: Restless Nights' lookout "checks their supplies to see if
+   * they have binoculars", earning experience with them and trauma without. Offered as a choice
+   * of one change per investigator. Only an interlude picks so.
+   */
+  | {
+      readonly kind: 'pickBySupply';
+      readonly supply: LogOnly<S, SupplyId>;
+      readonly carrying: PickedChange;
+      readonly lacking: PickedChange;
+    }
   | { readonly kind: 'markKilled'; readonly to: StepTarget<S> }
   | { readonly kind: 'markInsane'; readonly to: StepTarget<S> }
   /** "… is devoured" (2026 Core Set): out of the campaign like a killed investigator. */
@@ -133,6 +179,11 @@ export type CampaignStep<S extends StepSource> =
    * (`vengeancePoints`); nothing without vengeance. Only a resolution has a victory display.
    */
   | { readonly kind: 'addVengeance'; readonly key: GameOnly<S, string> }
+  /**
+   * "Record three tally marks under Yig's Fury": raises the count record `key` by `amount`. Two
+   * raises of one record in a proposal add up: each writes the total so far.
+   */
+  | { readonly kind: 'addToCount'; readonly key: string; readonly amount: number }
   /**
    * Writes the printed names of the `names` cards whose condition holds as the list record `key`,
    * as in "record the name of each unique Cultist enemy in the victory display under 'Cultists We
@@ -240,6 +291,20 @@ export function proposeSteps<S extends StepSource>(
 ): StepProposal {
   const changes: ProposedChange[] = [];
   let answered = 0;
+  // What the steps so far added to each count record, so a second raise builds on the first.
+  const added = new Map<string, number>();
+  const raise = (key: string, amount: number): void => {
+    if (amount === 0) return;
+    const total = (added.get(key) ?? 0) + amount;
+    added.set(key, total);
+    changes.push(
+      command({
+        type: 'RecordStory',
+        key,
+        value: { kind: 'count', value: reader.storyCount(key) + total },
+      }),
+    );
+  };
 
   // Returns the question that stops the walk, if any.
   function walk(list: readonly CampaignStep<S>[]): StepQuestion | undefined {
@@ -273,6 +338,12 @@ export function proposeSteps<S extends StepSource>(
         }
         return undefined;
       }
+      case 'addVengeance':
+        raise(step.key, reader.vengeance());
+        return undefined;
+      case 'addToCount':
+        raise(step.key, step.amount);
+        return undefined;
       default:
         changes.push(...proposeStep(reader, step));
         return undefined;
@@ -355,7 +426,10 @@ function supplySplits(held: readonly SupplyShare[], amount: number): SupplyShare
 
 function proposeStep<S extends StepSource>(
   reader: StepReader<S>,
-  step: Exclude<CampaignStep<S>, { kind: 'when' | 'decide' | 'useSupplies' }>,
+  step: Exclude<
+    CampaignStep<S>,
+    { kind: 'when' | 'decide' | 'useSupplies' | 'addVengeance' | 'addToCount' }
+  >,
 ): ProposedChange[] {
   switch (step.kind) {
     case 'record':
@@ -377,13 +451,29 @@ function proposeStep<S extends StepSource>(
       if (amount <= 0) return [];
       return changesPerTarget(reader, step, (code) => ({ type: 'AwardXp', code, amount }));
     }
-    case 'addTrauma':
-      return changesPerTarget(reader, step, (code) => ({
-        type: 'AddTrauma',
-        code,
-        kind: step.trauma,
-        amount: step.amount,
-      }));
+    case 'addTrauma': {
+      const { trauma, amount } = step;
+      if (trauma !== 'physicalOrMental')
+        return changesPerTarget(reader, step, (code) => traumaCommand(code, trauma, amount));
+      const bothKinds = (code: InvestigatorCode): CampaignCommand[] => [
+        traumaCommand(code, 'physical', amount),
+        traumaCommand(code, 'mental', amount),
+      ];
+      const targets = reader.targets(step.to);
+      // With `choose` one pick names both whom it hits and the kind; without, each investigator
+      // picks their own kind.
+      if (step.choose)
+        return targets.length > 0 ? [{ kind: 'choice', options: targets.flatMap(bothKinds) }] : [];
+      return targets.map((code) => ({ kind: 'choice', options: bothKinds(code) }));
+    }
+    case 'pickBySupply': {
+      const options = reader
+        .targets('each')
+        .map((code) =>
+          pickedCommand(code, reader.carried(code, step.supply) > 0 ? step.carrying : step.lacking),
+        );
+      return options.length > 0 ? [{ kind: 'choice', options }] : [];
+    }
     case 'earnCard':
       return changesPerTarget(reader, step, (code) => ({
         type: 'EarnCard',
@@ -408,12 +498,6 @@ function proposeStep<S extends StepSource>(
         .targets('each')
         .map((code) => ({ kind: 'supplyShop', code, shop: step.shop, points }));
     }
-    case 'addVengeance': {
-      const vengeance = reader.vengeance();
-      if (vengeance === 0) return [];
-      const value = { kind: 'count', value: reader.storyCount(step.key) + vengeance } as const;
-      return [command({ type: 'RecordStory', key: step.key, value })];
-    }
     case 'recordNames': {
       const entries = step.names
         .filter(({ when }) => reader.holds(when))
@@ -423,6 +507,21 @@ function proposeStep<S extends StepSource>(
     }
     default:
       return assertNever(step);
+  }
+}
+
+function traumaCommand(code: InvestigatorCode, kind: TraumaKind, amount: number): CampaignCommand {
+  return { type: 'AddTrauma', code, kind, amount };
+}
+
+function pickedCommand(code: InvestigatorCode, change: PickedChange): CampaignCommand {
+  switch (change.kind) {
+    case 'awardXp':
+      return { type: 'AwardXp', code, amount: change.amount };
+    case 'addTrauma':
+      return traumaCommand(code, change.trauma, change.amount);
+    default:
+      return assertNever(change);
   }
 }
 
