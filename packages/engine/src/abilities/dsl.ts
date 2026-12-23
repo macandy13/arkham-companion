@@ -1489,7 +1489,7 @@ export function defeatEnemy(enemy: InstanceId | RelativeCard): DefeatEnemy & Abi
 
 /**
  * "It engages you" (`EngageEnemy`): from any location, into the investigator's threat area; a
- * massive enemy or one engaged with them already stays as it is.
+ * massive enemy, one that cannot be engaged or one engaged with them already stays as it is.
  */
 export function engagesYou(
   enemy: RelativeCard = { ref: 'self' },

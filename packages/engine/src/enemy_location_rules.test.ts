@@ -129,3 +129,31 @@ describe('an enemy whose rules hold only at a location without the Spectral trai
     expect(after.cards[heretic]?.tokens.damage ?? 0).toBe(damage);
   });
 });
+
+describe('an enemy that cannot be engaged but is not aloof', () => {
+  const hall = instanceId('hall');
+  const cellar = instanceId('cellar');
+  const wardedGhoul = instanceId('warded_ghoul');
+
+  it('leaves the warded ghoul at the hall as alice moves in', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withConnection(cellar, hall)
+      .withInvestigator(alice, { locationId: cellar })
+      .withCard(
+        wardedGhoul,
+        blankEnemy('warded_ghoul', { restrictions: [{ cannot: 'engaged', of: 'self' }] }),
+        atLocation(hall),
+      )
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: hall,
+    });
+
+    expect(after.cards[wardedGhoul]?.zone).toEqual(atLocation(hall));
+  });
+});
