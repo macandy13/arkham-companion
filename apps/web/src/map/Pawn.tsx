@@ -4,6 +4,7 @@ import { INVESTIGATOR_AVATAR, LANDSCAPE_SCAN } from '../catalog/cardArt';
 import { CONTENT, leadMarkerPoints, type Point } from './mapLayout';
 import { dragAttributes, type DragHandlers } from './usePieceDrag';
 import { TokenPicture } from './TokenPicture';
+import { useInvestigatorClass } from '../investigators/investigator_class';
 
 /** Who leads and whose turn it is, which the pawns show (`BoardView.lead`, `BoardView.turn`). */
 export type TurnOrder = Pick<BoardView, 'lead' | 'turn'>;
@@ -13,7 +14,8 @@ export type TurnOrder = Pick<BoardView, 'lead' | 'turn'>;
  * over it their face from their card's picture once loaded (`TokenPicture`). The
  * `lead` investigator's pawn carries a pentagon like the game's lead investigator token, and the
  * pawn of the investigator whose turn it is (`onTurn`, `data-turn`) a bolder ring; both are also
- * in its name. With `drag` it can be dragged (`usePieceDrag`); a `ghost` is the copy that follows
+ * in its name. It names the investigator's class (`data-class`), whose colour fills the plain dot
+ * the far level draws (ML.5b). With `drag` it can be dragged (`usePieceDrag`); a `ghost` is the copy that follows
  * the pointer.
  */
 export function Pawn({
@@ -42,6 +44,7 @@ export function Pawn({
     <g
       data-pawn={investigator.id}
       data-turn={onTurn || undefined}
+      data-class={useInvestigatorClass(investigator.code)}
       {...dragAttributes({ name, kind: 'pawn', drag, ghost })}
     >
       <circle cx={x} cy={y} r={CONTENT.pawnRadius} />
