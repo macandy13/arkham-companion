@@ -24,6 +24,7 @@ import { theDevourerBelowCardDefs } from './the_devourer_below/cards';
 import { twilightEstateCardDefs } from './disappearance_at_the_twilight_estate/cards';
 import { WITCHING_HOUR_CODES, witchingHourCardDefs } from './the_witching_hour/cards';
 import { DEATHS_DOORSTEP_CODES, deathsDoorstepOwnCardDefs } from './at_deaths_doorstep/cards';
+import { secretNameOwnCardDefs } from './the_secret_name/cards';
 import { GATHERING_SETS, theGatheringCardDefs } from './the_gathering/cards';
 import { MIDNIGHT_MASKS_CODES, theMidnightMasksCardDefs } from './the_midnight_masks/cards';
 import { DOOM_OF_EZTLI_SETS, doomOfEztliCardDefs } from './the_doom_of_eztli/cards';
@@ -33,6 +34,7 @@ import {
   THREADS_OF_FATE_SETS,
   threadsOfFateCardDefs,
 } from './threads_of_fate/cards';
+import { BOUNDARY_BEYOND_SETS, boundaryBeyondCardDefs } from './the_boundary_beyond/cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
 // typo can't hide. It needs the cards `pnpm carddata:fetch` caches (never committed), so it runs
@@ -169,7 +171,7 @@ function arkhamDbStats(def: CardDef): PrintedStats {
 }
 
 /** The ArkhamDB packs whose hand-entered cards this check holds to the fetched ones. */
-type CheckedPack = 'core' | 'rtnotz' | 'core_2026' | 'tcu' | 'cob' | 'tfa' | 'tof';
+type CheckedPack = 'core' | 'rtnotz' | 'core_2026' | 'tcu' | 'tsn' | 'cob' | 'tfa' | 'tof' | 'tbb';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -259,6 +261,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...deathsDoorstepOwnCardDefs,
     ],
   },
+  { campaign: 'The Circle Undone', pack: 'tsn', cards: secretNameOwnCardDefs },
   {
     campaign: 'Children of Blood',
     pack: 'cob',
@@ -296,6 +299,13 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     pack: 'tof',
     cards: threadsOfFateCardDefs.filter(
       (card) => card.encounterCode === THREADS_OF_FATE_SETS.threadsOfFate,
+    ),
+  },
+  {
+    campaign: 'The Boundary Beyond',
+    pack: 'tbb',
+    cards: boundaryBeyondCardDefs.filter(
+      (card) => card.encounterCode === BOUNDARY_BEYOND_SETS.theBoundaryBeyond,
     ),
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {

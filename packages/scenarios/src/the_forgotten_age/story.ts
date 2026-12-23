@@ -51,4 +51,22 @@ export const FORGOTTEN_AGE_STORY = {
   forgedABondWithIchtaca: 'forgedABondWithIchtaca',
   /** "Ichtaca is in the dark." (Threads of Fate, the "e/f" act deck still in play). */
   ichtacaIsInTheDark: 'ichtacaIsInTheDark',
+  /**
+   * The Boundary Beyond's "Out of Gas" (no gasoline crossed off in the drive south before it):
+   * no mulligan when drawing opening hands in that scenario.
+   */
+  outOfGas: 'outOfGas',
+  /** "X paths are known to you." (The Boundary Beyond, R1 and R2): a count. */
+  pathsKnown: 'pathsKnown',
+  /** "Ichtaca has confidence in you." (The Boundary Beyond, at least 3 paths known). */
+  ichtacaHasConfidence: 'ichtacaHasConfidence',
+  /**
+   * The Jungle Beckons' "Out of Gas" (no gasoline crossed off on the way back to the rainforest):
+   * no mulligan when drawing opening hands in Heart of the Elders.
+   */
+  outOfGasInTheJungle: 'outOfGasInTheJungle',
+  /** "The investigators mapped out the way forward." (The Jungle Beckons, a map in the supplies). */
+  mappedOutTheWayForward: 'mappedOutTheWayForward',
+  /** "Ichtaca's faith is restored." (The Jungle Beckons, Faith Restored). */
+  ichtacasFaithRestored: 'ichtacasFaithRestored',
 } as const;

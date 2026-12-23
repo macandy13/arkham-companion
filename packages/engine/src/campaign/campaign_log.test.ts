@@ -219,6 +219,21 @@ describe('logConditionHolds', () => {
     ['the bag holds exactly 2 blood tokens', { kind: 'chaosBag', token: 'blood', count: 2 }, true],
     ['the bag holds exactly 3 blood tokens', { kind: 'chaosBag', token: 'blood', count: 3 }, false],
     ['the bag holds exactly 1 blood token', { kind: 'chaosBag', token: 'blood', count: 1 }, false],
+    [
+      'the bag holds 2 or more blood tokens',
+      { kind: 'chaosBag', token: 'blood', atLeast: 2 },
+      true,
+    ],
+    [
+      'the bag holds 1 or more blood tokens',
+      { kind: 'chaosBag', token: 'blood', atLeast: 1 },
+      true,
+    ],
+    [
+      'the bag holds 3 or more blood tokens',
+      { kind: 'chaosBag', token: 'blood', atLeast: 3 },
+      false,
+    ],
     ['the bag holds no cultist token', { kind: 'chaosBag', token: 'cultist', count: 0 }, true],
     ['an investigator has a map', { kind: 'supply', supply: supplyId('map') }, true],
     ['an investigator has rope', { kind: 'supply', supply: supplyId('rope') }, false],

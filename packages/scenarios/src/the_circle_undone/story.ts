@@ -29,6 +29,10 @@ export const CIRCLE_STORY = {
   membersOfTheLodge: 'membersOfTheLodge',
   /** "The investigators are deceiving the Lodge." (Interlude II, agreeing while lying). */
   deceivingTheLodge: 'deceivingTheLodge',
+  /** "The investigators told the Lodge about the coven." (The Secret Name's intro). */
+  toldTheLodgeAboutTheCoven: 'toldTheLodgeAboutTheCoven',
+  /** "The investigators hid their knowledge of the coven." (The Secret Name's intro, lying). */
+  hidTheirKnowledgeOfTheCoven: 'hidTheirKnowledgeOfTheCoven',
   /** The "Mementos Discovered" list, the names of the mementos found so far. */
   mementosDiscovered: 'mementosDiscovered',
 } as const;

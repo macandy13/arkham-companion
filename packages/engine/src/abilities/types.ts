@@ -504,6 +504,7 @@ export type AbilityCommand =
           | 'RemoveConnection'
           | 'Advance'
           | 'BecomeActAndAgenda'
+          | 'ReplaceStageDeck'
           | 'ShuffleEncounterDiscard'
           | 'ShuffleEncounterDeck'
           | 'DiscardEncounterCardsUntil'
