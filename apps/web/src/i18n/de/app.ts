@@ -1437,6 +1437,8 @@ export const appTexts = {
       shuffleIn_other: '{{cards}} werden in das Begegnungsdeck gemischt',
       setAside_one: '{{cards}} wird beiseitegelegt',
       setAside_other: '{{cards}} werden beiseitegelegt',
+      victoryDisplay_one: '{{cards}} kommt in die Siegpunktanzeige',
+      victoryDisplay_other: '{{cards}} kommen in die Siegpunktanzeige',
       spawn: '{{card}} erscheint in {{location}}',
       chaosTokens: '{{tokens}} kommt in den Chaosbeutel',
       chaosTokensRemoved: 'Alle Marker {{tokens}} verlassen den Chaosbeutel für die Kampagne',
