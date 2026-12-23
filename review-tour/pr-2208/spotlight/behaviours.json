@@ -1,4 +1,15 @@
 {
-  "head": "abe7473c27484e8b91246f732c9a4859fa2b6bb5",
-  "behaviours": []
+  "head": "665f88ba655aef7338da3257966853e8dc7af010",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › the house map zoomed in to the near level each tile laid out like its card",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-house-map-zoomed-in-to-the-near-level-each-tile-laid-out-like-its-card.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-house-map-zoomed-in-to-the-near-level-each-tile-laid-out-like-its-card.png"
+      },
+      "phone": {}
+    }
+  ]
 }
