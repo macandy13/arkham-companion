@@ -137,7 +137,7 @@ function CampaignOver({
 }) {
   const { t, i18n } = useTranslation();
   const last = log.playedScenarios.at(-1);
-  const finished = log.playedScenarios.length === log.scenarioIds.length;
+  const finished = log.position === log.scenarioIds.length;
   const scenario = last && findScenario(last.scenarioId);
   const ended = endedAt === undefined ? undefined : new Date(endedAt);
   return (

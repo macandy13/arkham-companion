@@ -745,6 +745,42 @@ describe('CampaignScreen', () => {
     },
   );
 
+  it('reads the ending of The Devourer Below after a replayed game of The Gathering', async () => {
+    const r1 = { kind: 'resolution', id: resolutionId('R1') } as const;
+    const { gameStore, campaignId } = await storeCampaign(() => [
+      { type: 'ScenarioPlayed', scenarioId: gathering, outcome: r1, replayed: true },
+      ...[gathering, midnightMasks, scenarioId('the-devourer-below')].flatMap(
+        (scenario, position): CampaignEvent[] => [
+          { type: 'ScenarioPlayed', scenarioId: scenario, outcome: r1 },
+          { type: 'ScenarioPositionChanged', position: position + 1 },
+        ],
+      ),
+      { type: 'CampaignEnded', result: 'won' },
+    ]);
+
+    renderLog(gameStore, `/campaign/${campaignId}`);
+
+    expect(
+      await screen.findByText('Read Resolution 1 of The Devourer Below in the campaign guide.'),
+    ).toBeTruthy();
+  });
+
+  it('reads no ending of a campaign lost in The Midnight Masks after a replayed game of The Gathering', async () => {
+    const r1 = { kind: 'resolution', id: resolutionId('R1') } as const;
+    const { gameStore, campaignId } = await storeCampaign(() => [
+      { type: 'ScenarioPlayed', scenarioId: gathering, outcome: r1, replayed: true },
+      { type: 'ScenarioPlayed', scenarioId: gathering, outcome: r1, replayed: true },
+      { type: 'ScenarioPlayed', scenarioId: gathering, outcome: r1 },
+      { type: 'ScenarioPositionChanged', position: 1 },
+      { type: 'CampaignEnded', result: 'lost' },
+    ]);
+
+    renderLog(gameStore, `/campaign/${campaignId}`);
+
+    await screen.findByRole('region', { name: 'Campaign over' });
+    expect(screen.queryByText(/in the campaign guide\./)).toBeNull();
+  });
+
   it('says so when the campaign is not on this device', async () => {
     const { gameStore } = await storeCampaign(() => []);
 
