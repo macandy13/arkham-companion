@@ -55,7 +55,7 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
 1. [Hunter](hunter.md) enemies move (also [patrol](https://arkhamdb.com/rules#Patrol) enemies).
    Test: [`packages/engine/src/phases.test.ts › enemy phase › moves the hunters (3.2), then lists the attacks of the ready engaged enemies (3.3)`](../../packages/engine/src/phases.test.ts#L328)
 2. In player order, each investigator resolves the attacks of all ready enemies engaged with them, in an order the investigator chooses, before the next investigator's.
-   Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › lists ready engaged enemies per investigator in seat order, with their damage and horror`](../../packages/engine/src/enemies.test.ts#L1216)
+   Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › lists ready engaged enemies per investigator in seat order, with their damage and horror`](../../packages/engine/src/enemies.test.ts#L1217)
    - An attack deals its damage and horror at the same time.
      Test: [`packages/engine/src/phases.test.ts › enemy phase › defeats an investigator once from damage and horror dealt together`](../../packages/engine/src/phases.test.ts#L426)
    - The enemy exhausts after its attack and any triggered abilities resolve.
@@ -83,4 +83,4 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
 4. In player order, anyone holding more than 8 cards discards down to 8. A card can change that hand size ([modified values](card-abilities-and-modifiers.md)); the players discard themselves, and an investigator's panel shows the changed size.
 5. The upkeep phase and the round end together (framework step 4.6): "until the end of the round" effects expire and "at the end of the round" forced abilities resolve (Dissonant Voices is discarded), then a round-end objective that is not forced, such as The Barrier's clue spend ([objectives](cards/objectives.md)).
    Test: [`packages/engine/src/phases.test.ts › upkeep phase › ends the round (4.6) by discarding the cards that last until the end of the round`](../../packages/engine/src/phases.test.ts#L637)
-   Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › asks as the round ends with alice and bob in the hall, and both pay a clue to advance`](../../packages/engine/src/card_actions.test.ts#L983)
+   Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › asks as the round ends with alice and bob in the hall, and both pay a clue to advance`](../../packages/engine/src/card_actions.test.ts#L987)

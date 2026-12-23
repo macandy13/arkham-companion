@@ -133,7 +133,7 @@ test('the Hallway’s details, its card with Roland Banks on it, on Roland Banks
   const details = page
     .getByRole('dialog', { name: 'Hallway' })
     .or(page.getByRole('region', { name: 'Hallway' }));
-  // A picture in the dialog; on the phone a group, since its slips are buttons.
+  // A picture in the dialog; on the phone a group, since its strips are buttons.
   await expect(details.getByLabel('The card of Hallway')).toBeVisible();
   await expect(details.getByRole('button', { name: 'Investigate · 1 action' })).toBeVisible();
 });
@@ -259,7 +259,7 @@ test('the Attic revealed, its forced horror, Victory 1 and a reminder as pills u
   await expect(pills.getByRole('listitem', { name: 'Reminder: Smoke-filled' })).toBeVisible();
 });
 
-test('Obscuring Fog attached to the Hallway, named on a slip at the tile’s foot', async ({
+test('Obscuring Fog attached to the Hallway, named on a strip tucked under the tile’s foot', async ({
   page,
   pictureOf,
 }) => {
@@ -269,18 +269,18 @@ test('Obscuring Fog attached to the Hallway, named on a slip at the tile’s foo
   const hallway = page
     .getByRole('figure', { name: 'House' })
     .getByRole('group', { name: 'Hallway' });
-  const slips = hallway.getByRole('list', { name: 'Attached' }).getByRole('listitem');
-  await expect(slips).toHaveCount(1);
-  await expect(slips).toContainText('Obscuring Fog');
-  await expect(slips.getByRole('img', { name: 'Shroud +2' })).toBeVisible();
+  const strips = hallway.getByRole('list', { name: 'Attached' }).getByRole('listitem');
+  await expect(strips).toHaveCount(1);
+  await expect(strips).toContainText('Obscuring Fog');
+  await expect(strips.getByRole('img', { name: 'Shroud +2' })).toBeVisible();
   await expect(
-    slips.getByRole('img', {
+    strips.getByRole('img', {
       name: 'Forced: after a successful investigation, discard this card',
     }),
   ).toBeVisible();
 });
 
-test('a doom and a horror in a row on the Hallway’s foot, Obscuring Fog’s slip above them', async ({
+test('a doom and a horror in a row on the Hallway’s foot, Obscuring Fog’s strip below them', async ({
   page,
   pictureOf,
 }) => {
@@ -303,7 +303,7 @@ test('a doom and a horror in a row on the Hallway’s foot, Obscuring Fog’s sl
   await expect(hallway.getByRole('img', { name: '1 horror' })).toBeVisible();
 });
 
-test('the Hallway’s details with Obscuring Fog attached, on a slip at its card’s foot on a phone', async ({
+test('the Hallway’s details with Obscuring Fog attached, on a strip under its card’s foot on a phone', async ({
   page,
 }) => {
   await resumeImportedGame(page, 'Fog in the Hallway', fogOnHallwayExport('Fog in the Hallway'));
@@ -976,7 +976,9 @@ test('who pays the 4 clues to advance Trapped, Daisy Walker 3 and Roland Banks 1
 test('Arkham in The Midnight Masks, Easttown, the Graveyard and Northside with their new symbols', async ({
   page,
   pictureOf,
+  isMobile,
 }) => {
+  test.skip(isMobile, 'a phone draws Arkham at the far level, without the symbols');
   pictureOf(page.getByRole('region', { name: 'Map' }));
   await resumeImportedGame(
     page,
@@ -992,7 +994,31 @@ test('Arkham in The Midnight Masks, Easttown, the Graveyard and Northside with t
   }
 });
 
-test('a Locked Door on Rivertown, its slip crossing out investigating there', async ({
+// Arkham's nine locations fitted to a phone draw each tile so small that it shows only what still
+// reads there: the name and discs larger, Roland Banks as a dot, no connection symbols (ML.5).
+test('Arkham in The Midnight Masks on a phone, its tiles at the far level: larger names and discs, Roland Banks a dot', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a tablet or computer draws Arkham at the middle level');
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  await resumeImportedGame(
+    page,
+    'The Midnight Masks started',
+    midnightMasksStartedExport('The Midnight Masks started'),
+  );
+  const map = page.locator('#map');
+
+  await expect(map.getByRole('img', { name: 'Shroud 1' })).toBeVisible();
+  await expect(map.getByRole('img', { name: /^Roland Banks/ })).toBeVisible();
+  await expect(map.getByRole('img', { name: 'Connection symbol: moon', exact: true })).toHaveCSS(
+    'opacity',
+    '0',
+  );
+});
+
+test('a Locked Door on Rivertown, its strip crossing out investigating there', async ({
   page,
   pictureOf,
 }) => {
@@ -1006,9 +1032,9 @@ test('a Locked Door on Rivertown, its slip crossing out investigating there', as
   const rivertown = page
     .getByRole('figure', { name: 'Arkham' })
     .getByRole('group', { name: 'Rivertown' });
-  const slips = rivertown.getByRole('list', { name: 'Attached' }).getByRole('listitem');
-  await expect(slips).toContainText('Locked Door');
-  await expect(slips.getByRole('img', { name: 'Can’t be investigated' })).toBeVisible();
+  const strips = rivertown.getByRole('list', { name: 'Attached' }).getByRole('listitem');
+  await expect(strips).toContainText('Locked Door');
+  await expect(strips.getByRole('img', { name: 'Can’t be investigated' })).toBeVisible();
 });
 
 test('the chaos bag in the cardboard token set', async ({ page }) => {

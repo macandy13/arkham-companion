@@ -179,10 +179,21 @@ export interface CardStats {
    */
   attackDiscard?: AttackDiscard;
   victory?: number;
+  /**
+   * Vengeance X (The Forgotten Age): at the end of the scenario, this card in the victory display
+   * adds X to Yig's Fury (`addVengeance`, counted like victory points by `vengeancePoints`).
+   */
+  vengeance?: number;
   /** A unique card (✷ before its name): only one copy can be in play; counted by objectives such as "6 unique [[Cultist]] enemies". */
   unique?: true;
   /** Doom threshold of an agenda. */
   doom?: ScaledValue;
+  /**
+   * An agenda that leaves the doom on locations as it advances: "Forced – When this agenda
+   * advances: Do not remove doom from each location in play" (The Doom of Eztli's agenda 1). The
+   * doom on every other card still goes (`doomRemoval`).
+   */
+  keepsLocationDoom?: true;
   /** ArkhamDB encounter set the card belongs to; absent for player cards. */
   encounterCode?: EncounterSetCode;
   /** Number of physical copies in the product; treated as 1 when absent. */
@@ -487,4 +498,13 @@ export function printedSymbols(stats: CardStats, side: LocationSide): PrintedSym
  */
 export function printsConnectionTo(from: PrintedSymbols, to: PrintedSymbols): boolean {
   return to.symbol !== undefined && from.connectsTo.includes(to.symbol);
+}
+
+/**
+ * Whether the card goes to the victory display instead of a discard pile as it is defeated, as its
+ * revelation completes or, for a location, as the scenario ends cleared: it has victory points
+ * or vengeance points (Rules Reference, "Victory Display" and "Vengeance X").
+ */
+export function goesToVictoryDisplay(stats: CardStats): boolean {
+  return (stats.victory ?? 0) > 0 || (stats.vengeance ?? 0) > 0;
 }

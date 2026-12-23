@@ -43,6 +43,7 @@ import {
   type InvestigatorId,
   type ResolutionId,
   type ResolutionStep,
+  type LeftCondition,
   type ScenarioResolutions,
   takeDamage,
   takeHorror,
@@ -342,6 +343,143 @@ describe('proposeResolution', () => {
     ]);
   });
 
+  describe('adding vengeance to Yig’s Fury, 3 on the log so far', () => {
+    const yigsFury = 'yigsFury';
+    const resolutions: ScenarioResolutions = {
+      byId: { [r1]: [{ kind: 'addVengeance', key: yigsFury }] },
+      none: [],
+    };
+    const log = makeCampaignLog({
+      investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
+      story: { [yigsFury]: { kind: 'count', value: 3 } },
+    });
+
+    it('raises Yig’s Fury to 6 for the serpent (2) in the victory display and the cleared temple (1)', () => {
+      const { context, state } = table
+        .withCard(instanceId('serpent'), blankEnemy('serpent', { vengeance: 2 }), {
+          kind: 'victoryDisplay',
+        })
+        .withLocation(instanceId('temple'), blankLocation('temple', { victory: 1, vengeance: 1 }), {
+          revealed: true,
+        })
+        .withCampaign(log)
+        .start();
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, state, endWith(r1)),
+        resolutions,
+      );
+
+      expect(proposal).toEqual([
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: yigsFury, value: { kind: 'count', value: 6 } },
+        },
+      ]);
+    });
+
+    it('adds 10 more marks after the serpent’s 2: 5, then 15', () => {
+      const { context, state } = table
+        .withCard(instanceId('serpent'), blankEnemy('serpent', { vengeance: 2 }), {
+          kind: 'victoryDisplay',
+        })
+        .withCampaign(log)
+        .start();
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, state, endWith(r1)),
+        {
+          byId: {
+            [r1]: [
+              { kind: 'addVengeance', key: yigsFury },
+              { kind: 'addToCount', key: yigsFury, amount: 10 },
+            ],
+          },
+          none: [],
+        },
+      );
+
+      expect(proposal).toEqual([
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: yigsFury, value: { kind: 'count', value: 5 } },
+        },
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: yigsFury, value: { kind: 'count', value: 15 } },
+        },
+      ]);
+    });
+
+    it('raises Yig’s Fury to 5 for the cleared ruins, vengeance 2 and no victory', () => {
+      const { context, state } = table
+        .withLocation(instanceId('ruins'), blankLocation('ruins', { vengeance: 2 }), {
+          revealed: true,
+        })
+        .withCampaign(log)
+        .start();
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, state, endWith(r1)),
+        resolutions,
+      );
+
+      expect(proposal).toEqual([
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: yigsFury, value: { kind: 'count', value: 5 } },
+        },
+      ]);
+    });
+
+    it.each([
+      {
+        what: 'a ghoul without vengeance in the victory display',
+        table: table.withCard(instanceId('ghoul'), blankEnemy('ghoul', { victory: 1 }), {
+          kind: 'victoryDisplay',
+        }),
+      },
+      {
+        what: 'the vengeful temple still holding a clue',
+        table: table.withLocation(
+          instanceId('temple'),
+          blankLocation('temple', { victory: 1, vengeance: 1 }),
+          { revealed: true, clues: 1 },
+        ),
+      },
+    ])('proposes nothing with $what', ({ table: withCards }) => {
+      const { context, state } = withCards.withCampaign(log).start();
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, state, endWith(r1)),
+        resolutions,
+      );
+
+      expect(proposal).toEqual([]);
+    });
+
+    it('adds nothing for the serpent (2) when the resolution doesn’t say to (Heart of the Elders part 1)', () => {
+      const { context, state } = table
+        .withCard(instanceId('serpent'), blankEnemy('serpent', { vengeance: 2 }), {
+          kind: 'victoryDisplay',
+        })
+        .withCampaign(log)
+        .start();
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, state, endWith(r1)),
+        { byId: { [r1]: [] }, none: [] },
+      );
+
+      expect(proposal).toEqual([]);
+    });
+  });
+
   it('proposes no experience when there is nothing to earn', () => {
     const resolutions: ScenarioResolutions = {
       byId: { [r1]: [{ kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true }] },
@@ -380,6 +518,69 @@ describe('proposeResolution', () => {
       { kind: 'command', command: { type: 'MarkDevoured', code: aliceCode } },
       { kind: 'command', command: { type: 'AwardXp', code: bobCode, amount: 2 } },
     ]);
+  });
+
+  it.each<{ left: string; condition: LeftCondition; holds: boolean }>([
+    { left: 'anyone resigned', condition: { kind: 'left', status: 'resigned' }, holds: true },
+    { left: 'anyone defeated', condition: { kind: 'left', status: 'defeated' }, holds: true },
+    {
+      left: 'everyone defeated',
+      condition: { kind: 'left', status: 'defeated', each: true },
+      holds: false,
+    },
+  ])('reads $left as $holds once alice is defeated and bob resigned', ({ condition, holds }) => {
+    const { context, state } = table.withTurnOf(bob).start();
+    const aliceDefeated: Command = {
+      type: 'TakeDamageAndHorror',
+      investigatorId: alice,
+      damage: 8,
+      horror: 0,
+    };
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(context, state, aliceDefeated, resign(bob)),
+      {
+        byId: {},
+        none: [
+          {
+            kind: 'when',
+            condition,
+            then: [{ kind: 'addChaosToken', token: 'skull' }],
+          },
+        ],
+      },
+    );
+
+    expect(
+      proposal?.some(
+        (change) => change.kind === 'command' && change.command.type === 'AddChaosToken',
+      ),
+    ).toBe(holds);
+  });
+
+  it('reads everyone resigned as true once alice and bob both resign', () => {
+    const { context, state } = table.withTurnOf(alice).start();
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(context, state, resign(alice), startTurn(bob), resign(bob)),
+      {
+        byId: {},
+        none: [
+          {
+            kind: 'when',
+            condition: { kind: 'left', status: 'resigned', each: true },
+            then: [{ kind: 'addChaosToken', token: 'skull' }],
+          },
+        ],
+      },
+    );
+
+    expect(proposal).toContainEqual({
+      kind: 'command',
+      command: { type: 'AddChaosToken', token: 'skull' },
+    });
   });
 
   it('kills only the investigators who did not resign', () => {
@@ -756,6 +957,20 @@ describe('proposeResolution', () => {
     );
 
     expect(proposal).toEqual(trauma);
+  });
+
+  it('adds no trauma after a card ability defeated alice', () => {
+    const resolutions: ScenarioResolutions = { byId: { [r1]: [] }, none: [] };
+    const { context, state } = table.start();
+    const defeated: Command = { type: 'DefeatInvestigator', investigatorId: alice };
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(context, state, defeated, endWith(r1)),
+      resolutions,
+    );
+
+    expect(proposal).toEqual([]);
   });
 
   it('marks alice killed, with no trauma, after a card effect killed her', () => {

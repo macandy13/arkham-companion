@@ -127,6 +127,29 @@ export {
 } from './disappearance_at_the_twilight_estate/missing_persons';
 export { twilightEstateResolutions } from './disappearance_at_the_twilight_estate/resolutions';
 export { theCircleUndone } from './the_circle_undone/campaign';
+export { CIRCLE_STORY } from './the_circle_undone/story';
+export {
+  ARKHAM_WOODS,
+  LOST_IN_THE_WOODS_DECISION,
+  WITCH_HAUNTED_WOODS,
+  WITCHING_HOUR_CODES,
+  WITCHING_HOUR_RESOLUTIONS,
+  WITCHING_HOUR_SETS,
+  witchingHourCardDefs,
+  witchingHourCards,
+} from './the_witching_hour/cards';
+export { theWitchingHour, WITCHING_HOUR_WOODS } from './the_witching_hour/scenario';
+export { witchingHourResolutions } from './the_witching_hour/resolutions';
+export {
+  DEATHS_DOORSTEP_CODES,
+  DEATHS_DOORSTEP_RESOLUTIONS,
+  DEATHS_DOORSTEP_SETS,
+  deathsDoorstepCardDefs,
+  deathsDoorstepCards,
+  MANOR_ROOMS,
+} from './at_deaths_doorstep/cards';
+export { atDeathsDoorstep, MEIGER_MANOR } from './at_deaths_doorstep/scenario';
+export { deathsDoorstepResolutions } from './at_deaths_doorstep/resolutions';
 export {
   RIVER_OF_BLOOD_CODES,
   RIVER_OF_BLOOD_RESOLUTIONS,
@@ -170,3 +193,32 @@ export {
 } from './children_of_blood/cards';
 export { childrenOfBlood } from './children_of_blood/campaign';
 export { BLOOD_STORY } from './children_of_blood/story';
+export {
+  UNTAMED_WILDS_CODES,
+  UNTAMED_WILDS_RESOLUTIONS,
+  UNTAMED_WILDS_SETS,
+  untamedWildsCardDefs,
+  untamedWildsCards,
+} from './the_untamed_wilds/cards';
+export { RAINFOREST, theUntamedWilds } from './the_untamed_wilds/scenario';
+export { untamedWildsResolutions } from './the_untamed_wilds/resolutions';
+export {
+  FORGOTTEN_AGE_CODES,
+  FORGOTTEN_AGE_SETS,
+  forgottenAgeEncounterCardDefs,
+} from './the_forgotten_age/encounter_sets';
+export {
+  FORGOTTEN_AGE_PROLOGUE,
+  RESTLESS_NIGHTS,
+  theForgottenAge,
+} from './the_forgotten_age/campaign';
+export { FORGOTTEN_AGE_STORY } from './the_forgotten_age/story';
+export { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP } from './the_forgotten_age/supplies';
+export {
+  DOOM_OF_EZTLI_CODES,
+  DOOM_OF_EZTLI_RESOLUTIONS,
+  doomOfEztliCardDefs,
+  doomOfEztliCards,
+} from './the_doom_of_eztli/cards';
+export { doomOfEztliResolutions } from './the_doom_of_eztli/resolutions';
+export { TEMPLE_RUINS, theDoomOfEztli } from './the_doom_of_eztli/scenario';

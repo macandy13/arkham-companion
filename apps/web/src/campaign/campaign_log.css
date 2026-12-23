@@ -252,7 +252,8 @@
   border-left: var(--sheet-rule-width) solid var(--color-print);
 }
 
-#campaign-investigators svg {
+/* Tally marks, the trauma's and a tally sheet's (Yig's Fury), drawn in the log's ink. */
+:is(#campaign-investigators, #campaign-log > [data-sheet='tally']) svg {
   display: block;
   height: var(--tally-height);
   fill: none;

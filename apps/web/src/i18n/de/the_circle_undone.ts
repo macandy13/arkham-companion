@@ -17,8 +17,56 @@ export const theCircleUndoneTexts = {
           'Schreibe das Schicksal jeder vermissten Person, wie es die Rückseite der Agenda festgehalten hat, neben ihr Profil unter Vermisste Personen. Streiche jene, die niemand gespielt hat.',
       },
     },
+    theWitchingHour: {
+      resolution: {
+        nightHowls:
+          'Falls „The Night Howls“ vorgerückt ist: Jeder dadurch besiegte Ermittler fügt seinem Deck eine zufällige Basis-Schwäche mit Omen oder Fluch hinzu oder erleidet 1 mentales Trauma, falls er das nicht kann.',
+        upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
+      },
+    },
+    atDeathsDoorstep: {
+      setup: {
+        missingPersons:
+          'Sieh im Kampagnenlogbuch unter „Vermisste Personen“ nach. Lege 6 Hinweise auf die Entry Hall, falls Gavriella Mizrahs Profil nicht durchgestrichen ist, auf das Office für Jerome Davids, auf den Billiards Room für Valentino Rivas und auf den Balcony für Penny White. Entferne dann so gleichmäßig wie möglich so viele dieser Hinweise, wie Beweisstücke zurückgelassen wurden.',
+      },
+      resolution: {
+        overTheThreshold:
+          'Falls „Over the Threshold“ vorgerückt ist: Jeder Ermittler, der nicht aufgegeben hatte, erleidet 1 körperliches Trauma.',
+        upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
+      },
+    },
   },
-  scenarios: { disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate' },
+  scenarios: {
+    disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
+    theWitchingHour: 'The Witching Hour',
+    atDeathsDoorstep: "At Death's Doorstep",
+  },
   campaigns: { theCircleUndone: 'The Circle Undone' },
-  story: { theCircleUndone: {} },
+  story: {
+    theCircleUndone: {
+      interludes: { 'your-fate': 'Die Tarot-Lesung' },
+      yourFate: {
+        question:
+          'Anna Kaslow hat dein Schicksal in den Karten gelesen. Der Ermittlungsleiter muss entscheiden:',
+        accept: '„Was kann ich tun, um diesem Schicksal zu entgehen?“ (Schicksal annehmen)',
+        reject: '„Das ist Unsinn.“ (Schicksal ablehnen)',
+        addTarot:
+          'Beide Karten bekommt der Ermittlungsleiter: Wähle ihn für beide. Bevor er seine Starthand für The Witching Hour zieht, fügt er Der Turm · XVI und As der Stäbe seinem Deck hinzu, falls er sie hat. Sie zählen nicht zur Deckgröße.',
+      },
+      acceptedYourFate: { yes: 'Ihr habt euer Schicksal angenommen.' },
+      rejectedYourFate: { yes: 'Ihr habt euer Schicksal abgelehnt.' },
+      witchesSpellWasBroken: {
+        yes: 'Der Zauber der Hexen wurde gebrochen.',
+        no: 'Der Zauber der Hexen wurde gewirkt.',
+      },
+      escapedTheSpectralRealm: { yes: 'Die Ermittler sind dem Geisterreich entkommen.' },
+      learnedNothingOfTheLodgesSchemes: {
+        yes: 'Die Ermittler haben nichts über die Pläne der Loge erfahren.',
+      },
+      neverSeenOrHeardFromAgain: {
+        yes: 'Von den Ermittlern hat man nie wieder etwas gesehen oder gehört.',
+      },
+      mementosDiscovered: 'Entdeckte Andenken',
+    },
+  },
 } satisfies CampaignTexts;

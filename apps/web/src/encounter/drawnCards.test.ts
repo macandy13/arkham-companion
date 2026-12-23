@@ -4,6 +4,9 @@ import {
   blankLocation,
   blankTreachery,
   encounterDeck,
+  explore,
+  explorationDeck,
+  scenarioDeck,
   instanceId,
   investigatorId,
   newGame,
@@ -69,5 +72,33 @@ describe('drawnCards', () => {
     const answering = stepOn(table, () => table.answer(byName('top_card'), 'pass'));
 
     expect(drawnCards(answering.before, answering.after, answering.events)).toEqual([]);
+  });
+
+  it('lists the location alder found exploring, set aside for the players to place', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study', { symbol: 'square', connectsTo: ['circle'] }), {
+          revealed: true,
+        })
+        .withInvestigator(alder, { locationId: study })
+        .withScenarioDecks([explorationDeck])
+        .withCard(
+          instanceId('river_canyon'),
+          blankLocation('river_canyon', { symbol: 'circle' }),
+          scenarioDeck(explorationDeck),
+        ),
+    );
+
+    const { before, events, after } = stepOn(table, () =>
+      table.play(explore(alder, explorationDeck)),
+    );
+
+    expect(drawnCards(before, after, events)).toEqual([
+      {
+        card: expect.objectContaining({ name: 'river_canyon' }),
+        exploredBy: alder,
+        place: { kind: 'setAside' },
+      },
+    ]);
   });
 });

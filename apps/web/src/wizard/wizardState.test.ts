@@ -72,6 +72,8 @@ describe('offeredTargets', () => {
         'new-horizons',
         'blood-money',
         'disappearance-at-the-twilight-estate',
+        'the-witching-hour',
+        'at-deaths-doorstep',
       ],
     },
     {
@@ -106,7 +108,14 @@ describe('offeredTargets', () => {
       scenarios: ['spreading-flames', 'smoke-and-mirrors', 'queen-of-ash'],
     },
     { owned: ['cob'], scenarios: ['river-of-blood', 'new-horizons', 'blood-money'] },
-    { owned: ['tcu'], scenarios: ['disappearance-at-the-twilight-estate'] },
+    {
+      owned: ['tcu'],
+      scenarios: [
+        'disappearance-at-the-twilight-estate',
+        'the-witching-hour',
+        'at-deaths-doorstep',
+      ],
+    },
     { owned: ['dwl'], scenarios: [] },
   ])('offers the scenarios of the packs $owned', ({ owned, scenarios }) => {
     expect(ids('quick', owned)).toEqual(scenarios);

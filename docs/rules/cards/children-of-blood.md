@@ -14,7 +14,7 @@ The blood token comes with Children of Blood, not the Core Set (2026) ([campaign
 - A blood token revealed outside a skill test has no effect unless a card says so.
 - Encounter cards check for, and can release, blood tokens sealed on an investigator.
 - Blood Money's skull counts only the blood tokens sealed on the investigator taking the test: 1 more than that number, so -1 with none on them; tokens sealed on another investigator don't count.
-  Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › reads "-X, X 1 more than the blood tokens sealed on you" with $sealed: $value`](../../../packages/engine/src/skill_modifiers.test.ts#L559)
+  Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: a symbol token the table decides › reads "-X, X 1 more than the blood tokens sealed on you" with $sealed: $value`](../../../packages/engine/src/skill_modifiers.test.ts#L643)
 
 ## Predator
 
