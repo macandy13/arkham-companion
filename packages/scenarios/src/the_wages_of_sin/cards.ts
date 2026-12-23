@@ -8,7 +8,6 @@ import {
   eachInPlay,
   eachInZone,
   forEachCard,
-  fromSetAside,
   move,
   namedEncounterDeck,
   namedEncounterDiscard,
@@ -117,7 +116,7 @@ const GROUNDS = ["Hangman's Brook", 'Haunted Fields', 'Abandoned Chapel'];
 
 /** One printed side of a Hangman's Hill location: both sides are revealed, each its own card. */
 interface HillSide {
-  code: string;
+  code: CardCode;
   shroud: number;
   cluesPerInvestigator: number;
 }
@@ -127,14 +126,21 @@ interface HillSide {
  * setup puts into play, and a revealed Spectral side (`spectralSide`) on its back, a card of its
  * own that turning it over (`FlipCard`) swaps in. Both print the same symbol and connections.
  */
-function hillLocation(
-  name: string,
-  symbol: LocationSymbol,
-  connectsTo: readonly LocationSymbol[],
-  front: HillSide,
-  spectralSide: Omit<HillSide, 'cluesPerInvestigator'>,
-  victory?: number,
-): CardStats[] {
+function hillLocation({
+  name,
+  symbol,
+  connectsTo,
+  front,
+  spectralSide,
+  victory,
+}: {
+  name: string;
+  symbol: LocationSymbol;
+  connectsTo: readonly LocationSymbol[];
+  front: HillSide;
+  spectralSide: Omit<HillSide, 'cluesPerInvestigator'>;
+  victory?: number;
+}): CardStats[] {
   const side = (printed: HillSide, traits: readonly string[]): CardStats =>
     build.location({
       ...printed,
@@ -195,7 +201,9 @@ const deathsDescent = whenAdvanced(
   forEachCard(eachInPlay({ typeCode: 'location', withoutTrait: spectral }), turnOver(thatCard())),
   // The brook shows its Spectral side by now, a card of its own.
   spawnEnemyAt(setAsideCopy(codes.theSpectralWatcher), onlyCopy(codes.hangmansBrookSpectral)),
-  ...fromSetAside([codes.watchersGrasp, codes.watchersGrasp], namedEncounterDeck(SPECTRAL_DECK)),
+  // Each Grasp is shuffled in, so the deck is shuffled even with an empty spectral discard.
+  move(setAsideCopy(codes.watchersGrasp), namedEncounterDeck(SPECTRAL_DECK), 'shuffled'),
+  move(setAsideCopy(codes.watchersGrasp), namedEncounterDeck(SPECTRAL_DECK), 'shuffled'),
   forEachCard(
     eachInZone(namedEncounterDiscard(SPECTRAL_DECK)),
     move(thatCard(), namedEncounterDeck(SPECTRAL_DECK), 'shuffled'),
@@ -229,8 +237,11 @@ const theBarrierBetween = whenAdvanced(
  * symbols read from the card pictures. Rules are printed values, keywords, the agendas' doom, act
  * 1's clue threshold, agenda 1's back, act 1's clues, and the ends: agenda 2 gives R2, act 2 R1.
  * By hand, from the cards' texts: which side the locations may turn to (the acts and agenda 2),
- * act 2's turning of a location and its objective, the haunted abilities, the locations' other
- * abilities and The Gallows' X shroud, the Heretics' aloofness and flips, and every treachery.
+ * act 2's turning of a location, its ban on discovering clues at non-Spectral locations and its
+ * objective, the haunted abilities, the locations' other abilities and The Gallows' X shroud, the
+ * Heretics' aloofness and protection from damage at non-Spectral locations (MC8.11e #2221) and
+ * their flips, Malevolent Spirit's hunter and boosts at Spectral locations, both enemies' forced
+ * abilities, and every treachery.
  */
 export const wagesOfSinOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -261,86 +272,86 @@ export const wagesOfSinOwnCardDefs: readonly CardStats[] = [
     ...build.act({ code: codes.inPursuitOfTheLiving, name: 'In Pursuit of the Living', stage: 2 }),
     abilities: [whenAdvanced(endScenario(WAGES_OF_SIN_RESOLUTIONS.laidToRest))],
   },
-  ...hillLocation(
-    "Hangman's Brook",
-    'tilde',
-    ['circle', 'plus'],
-    { code: codes.hangmansBrook, shroud: 4, cluesPerInvestigator: 1 },
-    { code: codes.hangmansBrookSpectral, shroud: 1 },
-  ),
-  ...hillLocation(
-    'Haunted Fields',
-    'circle',
-    ['tilde', 'plus', 'triangle', 'square'],
-    { code: codes.hauntedFields, shroud: 3, cluesPerInvestigator: 2 },
-    { code: '05167b', shroud: 3 },
-    1,
-  ),
-  ...hillLocation(
-    'Abandoned Chapel',
-    'plus',
-    ['tilde', 'circle', 'diamond', 'moon'],
-    { code: codes.abandonedChapel, shroud: 2, cluesPerInvestigator: 2 },
-    { code: '05168b', shroud: 2 },
-    1,
-  ),
-  ...hillLocation(
-    'The Gallows',
-    'triangle',
-    ['circle', 'square'],
-    { code: codes.theGallows, shroud: 3, cluesPerInvestigator: 0 },
-    { code: '05169b', shroud: 3 },
-  ),
+  ...hillLocation({
+    name: "Hangman's Brook",
+    symbol: 'tilde',
+    connectsTo: ['circle', 'plus'],
+    front: { code: codes.hangmansBrook, shroud: 4, cluesPerInvestigator: 1 },
+    spectralSide: { code: codes.hangmansBrookSpectral, shroud: 1 },
+  }),
+  ...hillLocation({
+    name: 'Haunted Fields',
+    symbol: 'circle',
+    connectsTo: ['tilde', 'plus', 'triangle', 'square'],
+    front: { code: codes.hauntedFields, shroud: 3, cluesPerInvestigator: 2 },
+    spectralSide: { code: cardCode('05167b'), shroud: 3 },
+    victory: 1,
+  }),
+  ...hillLocation({
+    name: 'Abandoned Chapel',
+    symbol: 'plus',
+    connectsTo: ['tilde', 'circle', 'diamond', 'moon'],
+    front: { code: codes.abandonedChapel, shroud: 2, cluesPerInvestigator: 2 },
+    spectralSide: { code: cardCode('05168b'), shroud: 2 },
+    victory: 1,
+  }),
+  ...hillLocation({
+    name: 'The Gallows',
+    symbol: 'triangle',
+    connectsTo: ['circle', 'square'],
+    front: { code: codes.theGallows, shroud: 3, cluesPerInvestigator: 0 },
+    spectralSide: { code: cardCode('05169b'), shroud: 3 },
+  }),
   // Its shroud is X, the Geist enemies in play: counted by hand.
-  ...hillLocation(
-    'The Gallows',
-    'triangle',
-    ['circle', 'square'],
-    { code: codes.theGallowsOfGeists, shroud: 0, cluesPerInvestigator: 0 },
-    { code: '05170b', shroud: 0 },
-  ),
-  ...hillLocation(
-    "Heretics' Graves",
-    'square',
-    ['triangle', 'circle'],
-    { code: codes.hereticsGraves, shroud: 7, cluesPerInvestigator: 0 },
-    { code: '05171b', shroud: 7 },
-  ),
-  ...hillLocation(
-    "Heretics' Graves",
-    'square',
-    ['triangle', 'circle'],
-    { code: codes.hereticsGravesOfWitches, shroud: 4, cluesPerInvestigator: 0 },
-    { code: '05172b', shroud: 4 },
-  ),
-  ...hillLocation(
-    'Chapel Crypt',
-    'diamond',
-    ['plus', 'moon'],
-    { code: codes.chapelCrypt, shroud: 6, cluesPerInvestigator: 0 },
-    { code: '05173b', shroud: 6 },
-  ),
-  ...hillLocation(
-    'Chapel Crypt',
-    'diamond',
-    ['plus', 'moon'],
-    { code: codes.chapelCryptOfHexes, shroud: 6, cluesPerInvestigator: 0 },
-    { code: '05174b', shroud: 6 },
-  ),
-  ...hillLocation(
-    'Chapel Attic',
-    'moon',
-    ['plus', 'diamond'],
-    { code: codes.chapelAttic, shroud: 4, cluesPerInvestigator: 0 },
-    { code: '05175b', shroud: 4 },
-  ),
-  ...hillLocation(
-    'Chapel Attic',
-    'moon',
-    ['plus', 'diamond'],
-    { code: codes.chapelAtticOfHands, shroud: 8, cluesPerInvestigator: 0 },
-    { code: '05176b', shroud: 8 },
-  ),
+  ...hillLocation({
+    name: 'The Gallows',
+    symbol: 'triangle',
+    connectsTo: ['circle', 'square'],
+    front: { code: codes.theGallowsOfGeists, shroud: 0, cluesPerInvestigator: 0 },
+    spectralSide: { code: cardCode('05170b'), shroud: 0 },
+  }),
+  ...hillLocation({
+    name: "Heretics' Graves",
+    symbol: 'square',
+    connectsTo: ['triangle', 'circle'],
+    front: { code: codes.hereticsGraves, shroud: 7, cluesPerInvestigator: 0 },
+    spectralSide: { code: cardCode('05171b'), shroud: 7 },
+  }),
+  ...hillLocation({
+    name: "Heretics' Graves",
+    symbol: 'square',
+    connectsTo: ['triangle', 'circle'],
+    front: { code: codes.hereticsGravesOfWitches, shroud: 4, cluesPerInvestigator: 0 },
+    spectralSide: { code: cardCode('05172b'), shroud: 4 },
+  }),
+  ...hillLocation({
+    name: 'Chapel Crypt',
+    symbol: 'diamond',
+    connectsTo: ['plus', 'moon'],
+    front: { code: codes.chapelCrypt, shroud: 6, cluesPerInvestigator: 0 },
+    spectralSide: { code: cardCode('05173b'), shroud: 6 },
+  }),
+  ...hillLocation({
+    name: 'Chapel Crypt',
+    symbol: 'diamond',
+    connectsTo: ['plus', 'moon'],
+    front: { code: codes.chapelCryptOfHexes, shroud: 6, cluesPerInvestigator: 0 },
+    spectralSide: { code: cardCode('05174b'), shroud: 6 },
+  }),
+  ...hillLocation({
+    name: 'Chapel Attic',
+    symbol: 'moon',
+    connectsTo: ['plus', 'diamond'],
+    front: { code: codes.chapelAttic, shroud: 4, cluesPerInvestigator: 0 },
+    spectralSide: { code: cardCode('05175b'), shroud: 4 },
+  }),
+  ...hillLocation({
+    name: 'Chapel Attic',
+    symbol: 'moon',
+    connectsTo: ['plus', 'diamond'],
+    front: { code: codes.chapelAtticOfHands, shroud: 8, cluesPerInvestigator: 0 },
+    spectralSide: { code: cardCode('05176b'), shroud: 8 },
+  }),
   {
     code: codes.spectralWeb,
     name: 'Spectral Web',

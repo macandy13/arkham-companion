@@ -11,11 +11,16 @@ import {
   namedEncounterDeck,
   namedEncounterDiscard,
   scenario,
+  skillTestSuggestion,
+  trait,
   zoneKey,
   type CardCode,
+  type Difficulty,
   type GameState,
   type InstanceId,
+  type ResolutionId,
   type ScenarioContext,
+  type Trait,
   type Zone,
 } from '@arkham/engine';
 import {
@@ -47,11 +52,11 @@ const standardDeck: Zone = { kind: 'encounterDeck' };
 /** The Spectral Watcher comes into play at Hangman's Brook, where both investigators start: the tank is the one it engages. */
 const watcherEngagesTheTank = answer(`engage:${codes.theSpectralWatcher}#1`, tank);
 
-/** A standalone game of The Wages of Sin on standard with two players, tank and seeker, set up with `seed`. */
-function started(seed = 1): GameState {
+/** A standalone game of The Wages of Sin on `difficulty` with two players, tank and seeker, set up with `seed`. */
+function started(seed = 1, difficulty: Difficulty = 'standard'): GameState {
   const setup = scenario.compileSetup(ctx, {
     seed,
-    difficulty: 'standard',
+    difficulty,
     investigators: investigatorSeats(2),
   });
   return execute(ctx, emptyState(), setup).state;
@@ -76,8 +81,9 @@ function locationNamed(state: GameState, name: string): InstanceId {
   return id;
 }
 
-const hasTrait = (state: GameState, id: InstanceId, trait: string) =>
-  cardStats(ctx.cards, state.cards[id]!.code).traits.includes(trait as never);
+const spectral = trait('Spectral');
+const hasTrait = (state: GameState, id: InstanceId, printed: Trait) =>
+  cardStats(ctx.cards, state.cards[id]!.code).traits.includes(printed);
 
 describe('The Wages of Sin setup', () => {
   it.each([1, 2, 3, 4, 5, 6])(
@@ -96,7 +102,7 @@ describe('The Wages of Sin setup', () => {
         'The Gallows',
       ]);
       expect(locations.filter((id) => !state.cards[id]!.faceUp)).toEqual([]);
-      expect(locations.filter((id) => hasTrait(state, id, 'Spectral'))).toEqual([]);
+      expect(locations.filter((id) => hasTrait(state, id, spectral))).toEqual([]);
     },
   );
 
@@ -153,8 +159,8 @@ describe('The Wages of Sin setup', () => {
 
   it('puts every Spectral encounter card into the spectral deck and the rest into the standard one', () => {
     const state = started();
-    const spectral = idsIn(state, spectralDeck);
-    const standard = idsIn(state, standardDeck);
+    const spectralCards = idsIn(state, spectralDeck);
+    const standardCards = idsIn(state, standardDeck);
 
     expect(namesIn(state, spectralDeck)).toEqual(
       expect.arrayContaining(['Malevolent Spirit', 'Burdens of the Past', 'Bane of the Living']),
@@ -162,8 +168,8 @@ describe('The Wages of Sin setup', () => {
     expect(namesIn(state, standardDeck)).toEqual(
       expect.arrayContaining(['Vengeful Witch', 'Punishment', 'Grave-Light']),
     );
-    expect(spectral.filter((id) => !hasTrait(state, id, 'Spectral'))).toEqual([]);
-    expect(standard.filter((id) => hasTrait(state, id, 'Spectral'))).toEqual([]);
+    expect(spectralCards.filter((id) => !hasTrait(state, id, spectral))).toEqual([]);
+    expect(standardCards.filter((id) => hasTrait(state, id, spectral))).toEqual([]);
   });
 });
 
@@ -186,7 +192,7 @@ describe("The Wages of Sin's agenda 1 advancing", () => {
     const { after } = advanced();
     const locations = idsIn(after, { kind: 'location', mapId: HANGMANS_HILL });
 
-    expect(locations.filter((id) => !hasTrait(after, id, 'Spectral'))).toEqual([]);
+    expect(locations.filter((id) => !hasTrait(after, id, spectral))).toEqual([]);
   });
 
   it("puts The Spectral Watcher into play at Hangman's Brook, engaged with the tank there", () => {
@@ -226,6 +232,60 @@ describe("The Wages of Sin's act 1 advancing", () => {
   });
 });
 
+describe("The Wages of Sin's agenda 1 advancing with an empty spectral discard", () => {
+  it.each([1, 2, 3, 4])(
+    "shuffles both Watcher's Grasp into the spectral deck rather than leaving them at its bottom, seed %i",
+    (seed) => {
+      const after = runFrom(ctx, started(seed), [
+        { type: 'Advance', deck: 'agenda' },
+        watcherEngagesTheTank,
+      ]).state;
+      const deck = namesIn(after, spectralDeck);
+
+      expect(deck.filter((name) => name === "Watcher's Grasp")).toHaveLength(2);
+      expect(deck.slice(-2)).not.toEqual(["Watcher's Grasp", "Watcher's Grasp"]);
+    },
+  );
+});
+
+describe('The Wages of Sin skull token', () => {
+  /** The tank's intellect test against difficulty 2, revealing the skull. */
+  function skullValue(state: GameState): number {
+    const test = {
+      investigatorId: tank,
+      skill: 'intellect',
+      difficulty: 2,
+      locationId: state.investigators[0]?.locationId,
+    } as const;
+    const suggestion = skillTestSuggestion(ctx, state, test, { tokens: ['skull'] });
+    return suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change ?? 0;
+  }
+
+  it.each<{ difficulty: Difficulty; banished: number; value: number }>([
+    { difficulty: 'standard', banished: 0, value: -1 },
+    { difficulty: 'standard', banished: 2, value: -3 },
+    { difficulty: 'hard', banished: 0, value: 0 },
+    { difficulty: 'hard', banished: 2, value: -2 },
+  ])(
+    'makes the skull $value on $difficulty with $banished Unfinished Business in the victory display',
+    ({ difficulty, banished, value }) => {
+      const initial = started(1, difficulty);
+      const state = runFrom(
+        ctx,
+        initial,
+        idsIn(initial, { kind: 'scenarioDeck', deck: HERETICS_DECK })
+          .slice(0, banished)
+          .flatMap((heretic) => [
+            { type: 'MoveCard', cardId: heretic, to: { kind: 'victoryDisplay' } } as const,
+            { type: 'FlipCard', cardId: heretic } as const,
+          ]),
+      ).state;
+
+      expect(skullValue(state)).toBe(value);
+    },
+  );
+});
+
 describe('The Wages of Sin ends', () => {
   it("ends with R2 when Death's Approach advances", () => {
     const state = runFrom(ctx, started(), [
@@ -256,17 +316,19 @@ describe('The Wages of Sin ends', () => {
 describe('The Wages of Sin resolutions', () => {
   /**
    * The game on act 2 with `heretics` of the kept Heretics spawned at Hangman's Brook, or on act 1
-   * with none when `onActOne`, then ended unless `resolved` is false; the outcome proposed is each
-   * test's own.
+   * with none when `onActOne`, then ended with `resolution` (R1 unless named) or, when `resolved`
+   * is false, left running for the test to end; the outcome proposed is each test's own.
    */
   function ended({
     heretics,
     onActOne = false,
     resolved = true,
+    resolution = WAGES_OF_SIN_RESOLUTIONS.laidToRest,
   }: {
     heretics: number;
     onActOne?: boolean;
     resolved?: boolean;
+    resolution?: ResolutionId;
   }) {
     const state = started();
     const brook = locationNamed(state, "Hangman's Brook");
@@ -283,9 +345,7 @@ describe('The Wages of Sin resolutions', () => {
       ...idsIn(state, { kind: 'scenarioDeck', deck: HERETICS_DECK })
         .slice(0, heretics)
         .map((heretic) => ({ type: 'MoveCard', cardId: heretic, to: atLocation(brook) }) as const),
-      ...(resolved
-        ? [{ type: 'EndScenario', resolution: WAGES_OF_SIN_RESOLUTIONS.laidToRest } as const]
-        : []),
+      ...(resolved ? [{ type: 'EndScenario', resolution } as const] : []),
     ]).state;
   }
   type Changes = ReturnType<typeof campaign.proposeResolution>;
@@ -328,7 +388,11 @@ describe('The Wages of Sin resolutions', () => {
   it('records 4 heretics unleashed and no Wisp when the game ends on act 1', () => {
     const changes = campaign.proposeResolution(
       ctx,
-      ended({ heretics: 0, onActOne: true }),
+      ended({
+        heretics: 0,
+        onActOne: true,
+        resolution: WAGES_OF_SIN_RESOLUTIONS.watchersEmbrace,
+      }),
       wagesOfSinResolutions,
       { kind: 'resolution', id: WAGES_OF_SIN_RESOLUTIONS.watchersEmbrace },
     );
@@ -337,10 +401,15 @@ describe('The Wages of Sin resolutions', () => {
   });
 
   it("records that the investigators survived the watcher's embrace in R2", () => {
-    const changes = campaign.proposeResolution(ctx, ended({ heretics: 2 }), wagesOfSinResolutions, {
-      kind: 'resolution',
-      id: WAGES_OF_SIN_RESOLUTIONS.watchersEmbrace,
-    });
+    const changes = campaign.proposeResolution(
+      ctx,
+      ended({ heretics: 2, resolution: WAGES_OF_SIN_RESOLUTIONS.watchersEmbrace }),
+      wagesOfSinResolutions,
+      {
+        kind: 'resolution',
+        id: WAGES_OF_SIN_RESOLUTIONS.watchersEmbrace,
+      },
+    );
 
     expect(changes).toContainEqual({
       kind: 'command',
