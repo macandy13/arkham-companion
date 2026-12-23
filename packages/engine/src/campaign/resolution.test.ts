@@ -559,6 +559,30 @@ describe('proposeResolution', () => {
     ).toBe(holds);
   });
 
+  it('reads everyone resigned as true once alice and bob both resign', () => {
+    const { context, state } = table.withTurnOf(alice).start();
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(context, state, resign(alice), startTurn(bob), resign(bob)),
+      {
+        byId: {},
+        none: [
+          {
+            kind: 'when',
+            condition: { kind: 'left', status: 'resigned', each: true },
+            then: [{ kind: 'addChaosToken', token: 'skull' }],
+          },
+        ],
+      },
+    );
+
+    expect(proposal).toContainEqual({
+      kind: 'command',
+      command: { type: 'AddChaosToken', token: 'skull' },
+    });
+  });
+
   it('kills only the investigators who did not resign', () => {
     const resolutions: ScenarioResolutions = {
       byId: { [r3]: [{ kind: 'markKilled', to: 'notResigned' }] },

@@ -1,7 +1,7 @@
 import { assertNever } from '@arkham/util';
 import type { AbilityCondition, RepeatedRef } from '../abilities';
 import type { CardCode, InvestigatorCode, SupplyId } from '../ids';
-import type { ChaosToken } from '../state';
+import type { ChaosToken, InvestigatorStatus } from '../state';
 import type { CampaignCommand } from './campaign_commands';
 import type { CampaignResult, LogCondition, StoryValue, TraumaKind } from './campaign_log';
 import { shopPoints, type SupplyShop } from './supply_shop';
@@ -66,7 +66,7 @@ type StepCondition<S extends StepSource> = S extends 'game'
  */
 export interface LeftCondition {
   readonly kind: 'left';
-  readonly status: 'resigned' | 'defeated';
+  readonly status: Exclude<InvestigatorStatus, 'active'>;
   readonly each?: true;
 }
 

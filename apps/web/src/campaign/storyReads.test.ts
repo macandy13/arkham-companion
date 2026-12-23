@@ -107,8 +107,9 @@ describe('storyReadLines', () => {
     ]);
   });
 
-  it('counts the tally marks under Yig’s Fury for an Investigator Defeat', () => {
-    // The Forgotten Age's texts arrive with its scenarios in the app; the heading is all this reads.
+  it('words fewer than 4 marks under Yig’s Fury, its heading registered here', () => {
+    // The Forgotten Age's texts arrive with its scenarios in the app; the heading is all this reads,
+    // and the step is any by-hand line: only the entry's wording is checked.
     i18next.addResourceBundle(
       'en',
       'translation',
