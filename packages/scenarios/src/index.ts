@@ -187,6 +187,16 @@ export {
 } from './new_horizons/scenario';
 export { newHorizonsResolutions } from './new_horizons/resolutions';
 export {
+  BLOOD_MONEY_CODES,
+  BLOOD_MONEY_RESOLUTIONS,
+  BLOOD_MONEY_SETS,
+  bloodMoneyCardDefs,
+  bloodMoneyCards,
+  PENTHOUSE_CELLS,
+} from './blood_money/cards';
+export { bloodMoney, PENTHOUSE } from './blood_money/scenario';
+export { bloodMoneyResolutions } from './blood_money/resolutions';
+export {
   AFFLICTED_COPIES,
   CHILDREN_OF_BLOOD_CODES,
   CHILDREN_OF_BLOOD_SETS,
