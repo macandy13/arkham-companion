@@ -87,7 +87,7 @@ const sixPillars: Ability = whenTokensOnSelf('resource', fixed(6), advanceAct())
  * Apex Strangleweed's pocket knife, Time-Wracked Woods' action, Stone Altar's chaos token, and
  * the treacheries, which are marked `byHand`.
  */
-const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
+export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
   build.agenda({
     code: codes.theJunglesHeart,
     name: "The Jungle's Heart",

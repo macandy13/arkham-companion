@@ -9,6 +9,7 @@ import {
   type GameId,
   type GameState,
   type GameStore,
+  type InvestigatorId,
   type LoggedEvent,
   type NewGame,
   type Rejection,
@@ -43,9 +44,12 @@ export async function startGame(
 }
 
 /**
- * A card effect the players resolve by hand, in their words: one the engine skipped because a card
- * it names is not in the game exactly once (`AbilityEffectSkipped`), or a card effect on an
- * investigator's own cards, which the game doesn't hold (`CommandDeferred` a card asked for).
+ * A job the players do at the table with their own cards, in their words, which the "At the
+ * table" dialog (`TableTasksDialog`) lists: a card effect the engine skipped because a card it
+ * names is not in the game exactly once (`AbilityEffectSkipped`), a card effect on an
+ * investigator's own cards, which the game doesn't hold (`CommandDeferred` a card asked for), or
+ * an investigator's part of the upkeep (the rules' deferred draw of step 4.4, around which the
+ * dialog adds readying their cards and discarding down to their hand size).
  */
 export type SkippedEffect =
   | {
@@ -64,6 +68,15 @@ export type SkippedEffect =
       /** The name of the investigator whose cards it is about. */
       readonly investigator: string;
       readonly command: PlayerCardCommand;
+    }
+  | {
+      readonly kind: 'upkeep';
+      /** The investigator whose upkeep it is, the one who draws (`DrawCards.investigatorId`). */
+      readonly investigatorId: InvestigatorId;
+      /** The name of that investigator. */
+      readonly investigator: string;
+      /** How many cards they draw: 1, as step 4.4 says. */
+      readonly draw: number;
     };
 
 /** The effects `events` leave to the players, named with the cards of `ctx`; `state` holds the cards they name. */
@@ -91,16 +104,26 @@ export function skippedEffects(
         const { command } = event;
         // The players took it as an action at the table themselves, so there is nothing to remind them of.
         if (takenAsAction(command)) return [];
-        // No card asked for it, so a phase step of the rules did (the upkeep draw), which the
-        // changes notice already tells.
-        if (command.source === undefined) return [];
         const investigator = state.investigators.find((inv) => inv.id === command.investigatorId);
+        const name = investigator?.name ?? command.investigatorId;
+        // No card asked for it, so a phase step of the rules did: the upkeep's draw is the only one.
+        if (command.source === undefined)
+          return command.type === 'DrawCards'
+            ? [
+                {
+                  kind: 'upkeep',
+                  investigatorId: command.investigatorId,
+                  investigator: name,
+                  draw: command.amount,
+                },
+              ]
+            : [];
         const source = state.cards[command.source.cardId];
         return [
           {
             kind: 'deferred',
             ...(source ? { card: nameOf(source.code) } : {}),
-            investigator: investigator?.name ?? command.investigatorId,
+            investigator: name,
             command,
           },
         ];

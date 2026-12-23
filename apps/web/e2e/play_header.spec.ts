@@ -121,10 +121,15 @@ test(
       }
     });
 
-    await test.step('The upkeep has Roland Banks draw 1 card and gives him 1 resource, and its notice goes on OK', async () => {
+    await test.step('The upkeep asks Roland Banks to draw 1 card at the table, done', async () => {
+      const atTheTable = page.getByRole('dialog', { name: 'At the table' });
+      await expect(atTheTable).toContainText('Draw 1 card');
+      await atTheTable.getByRole('button', { name: 'Done' }).click();
+    });
+
+    await test.step('It gave him 1 resource, and its notice goes on OK', async () => {
       const changes = page.getByRole('status', { name: 'What the game did' });
       await expect(changes.getByRole('listitem')).toHaveText([
-        'Roland Banks draws 1 card (upkeep phase)',
         'Roland Banks gains 1 resource (upkeep phase)',
       ]);
       await expect(changes).toContainText('Not right? Undo, or adjust it by hand.');
@@ -169,7 +174,11 @@ test(
       }
     });
 
-    await test.step('Round 3 begins', async () => {
+    await test.step('Round 3 begins once the upkeep is done at the table', async () => {
+      await page
+        .getByRole('dialog', { name: 'At the table' })
+        .getByRole('button', { name: 'Done' })
+        .click();
       await page.getByRole('button', { name: 'Next' }).click();
       await expect(page.getByRole('heading', { name: 'Round 3' })).toBeVisible();
     });

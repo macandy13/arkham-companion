@@ -48,6 +48,8 @@ import { doomOfEztliCards } from './the_doom_of_eztli/cards';
 import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
 import { untamedWildsCards } from './the_untamed_wilds/cards';
 import { theUntamedWilds } from './the_untamed_wilds/scenario';
+import { boundaryBeyondCards } from './the_boundary_beyond/cards';
+import { theBoundaryBeyond } from './the_boundary_beyond/scenario';
 import { threadsOfFateCards } from './threads_of_fate/cards';
 import { threadsOfFate } from './threads_of_fate/scenario';
 
@@ -123,6 +125,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
   { definition: theDoomOfEztli, cards: doomOfEztliCards, textKey: 'theDoomOfEztli' },
   { definition: threadsOfFate, cards: threadsOfFateCards, textKey: 'threadsOfFate' },
+  { definition: theBoundaryBeyond, cards: boundaryBeyondCards, textKey: 'theBoundaryBeyond' },
   {
     definition: disappearanceAtTheTwilightEstate,
     // The missing persons are no player's investigators, so the scenario brings their cards.
