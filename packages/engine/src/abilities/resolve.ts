@@ -356,6 +356,7 @@ export function conditionHolds(
       return !conditionHolds(ctx, state, condition.condition, opened);
     case 'story':
     case 'difficulty':
+    case 'earnedCard':
       return logConditionAnswer(
         {
           story: state.campaign?.story ?? {},

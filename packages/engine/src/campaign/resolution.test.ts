@@ -1256,11 +1256,16 @@ describe('proposeResolution with steps that read the game', () => {
       { kind: 'story', story: { kind: 'atLeastNames', key: 'cultistsWhoGotAway', count: 1 } },
       false,
     ],
+    ['Alice earned Lita Chantler', { kind: 'earnedCard', card: cardCode('01117') }, true],
+    ['anyone earned Alejandro Vela', { kind: 'earnedCard', card: cardCode('04051') }, false],
   ] satisfies [string, AbilityCondition, boolean][])(
     'reads the campaign log: takes the "then" steps only when %s',
     (_, condition, holds) => {
       const houseStanding = makeCampaignLog({
-        investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
+        investigators: [
+          { ...campaignMember('alice', 'Alice', 8, 6), earnedCards: [cardCode('01117')] },
+          campaignMember('bob', 'Bob', 8, 6),
+        ],
         story: { houseStillStanding: { kind: 'flag', value: true } },
       });
       const { context, state } = table.withCampaign(houseStanding).start();

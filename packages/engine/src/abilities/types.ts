@@ -694,11 +694,13 @@ export type AbilityCondition =
   /**
    * What the game's copy of the campaign log answers, as setup and interludes ask it ("if the
    * Ghoul Priest is still alive"); a standalone game answers as an empty log. Or the game's
-   * difficulty ("2 instead if playing on Hard or Expert difficulty"). The other `LogCondition`,
-   * `players`, stays out: during play eliminated investigators no longer count (Rules Reference,
+   * difficulty ("2 instead if playing on Hard or Expert difficulty"), or whether a team member
+   * has earned a story card (`earnedCard`: "if Alejandro Vela is not already part of an
+   * investigator's deck", Threads of Fate's resolution). The other `LogCondition`, `players`,
+   * stays out: during play eliminated investigators no longer count (Rules Reference,
    * "Elimination"), which `countOf(eachInvestigator())` already answers.
    */
-  | Extract<LogCondition, { kind: 'story' | 'difficulty' }>;
+  | Extract<LogCondition, { kind: 'story' | 'difficulty' | 'earnedCard' }>;
 
 /**
  * A symbol chaos token's value the scenario reference card has the table decide
