@@ -1033,6 +1033,86 @@ describe('compileSetup when on the campaign log', () => {
   });
 });
 
+describe('compileSetup victoryDisplay', () => {
+  const heartOfTheEldersPartTwo = scenarioId('heart_of_the_elders_part_two');
+  const rolandSeat = { id: investigatorId('roland'), code: roland.code };
+  const basilisk = blankEnemy('basilisk', {
+    name: 'Basilisk',
+    quantity: 2,
+    encounterCode: encounterSetCode('heart'),
+  });
+  const pitViper = blankEnemy('pit_viper', { name: 'Pit Viper', quantity: 3 });
+  const cards = cardDbFrom([basilisk, pitViper, investigatorCardStats(roland)]);
+  /** Both Basilisks and a Pit Viper may come back from the jungle watches list, then the deck. */
+  const jungleWatchesThenDeck: SetupStep[] = [
+    {
+      kind: 'victoryDisplay',
+      codes: [cardCode('basilisk'), cardCode('pit_viper')],
+      listedIn: 'theJungleWatches',
+    },
+    { kind: 'buildEncounterDeck', sets: [encounterSetCode('heart')] },
+  ];
+  /** The zones of the cards that `setup` puts on the table, for a log with `story`. */
+  function zonesAfter(setup: SetupStep[], story: CampaignLog['story']): [string, string][] {
+    const command = scenario.compileSetup(
+      { cards, scenario: makeDefinition({ id: heartOfTheEldersPartTwo, setup }) },
+      {
+        seed: 1,
+        investigators: [rolandSeat],
+        campaign: makeCampaignLog({
+          investigators: [rolandMember],
+          story,
+          scenarioIds: [heartOfTheEldersPartTwo],
+          position: 0,
+        }),
+      },
+    );
+    return command.cards.map((card) => [card.id ?? card.code, card.zone.kind]);
+  }
+
+  it('puts one copy of each code into the victory display', () => {
+    const zones = zonesAfter(
+      [{ kind: 'victoryDisplay', codes: [cardCode('basilisk'), cardCode('pit_viper')] }],
+      {},
+    );
+
+    expect(zones).toEqual([
+      ['basilisk#1', 'victoryDisplay'],
+      ['pit_viper#1', 'victoryDisplay'],
+    ]);
+  });
+
+  it('puts a card in once for each time the log list names it, leaving the rest to the encounter deck', () => {
+    const zones = zonesAfter(jungleWatchesThenDeck, {
+      theJungleWatches: { kind: 'list', entries: ['Basilisk', 'Pit Viper'] },
+    });
+
+    expect(zones).toEqual([
+      ['basilisk#1', 'victoryDisplay'],
+      ['pit_viper#1', 'victoryDisplay'],
+      ['basilisk#2', 'encounterDeck'],
+    ]);
+  });
+
+  it('puts both Basilisks in when the list names Basilisk twice', () => {
+    const zones = zonesAfter(jungleWatchesThenDeck, {
+      theJungleWatches: { kind: 'list', entries: ['Basilisk', 'Basilisk'] },
+    });
+
+    expect(zones).toEqual([
+      ['basilisk#1', 'victoryDisplay'],
+      ['basilisk#2', 'victoryDisplay'],
+    ]);
+  });
+
+  it('puts nothing in when the log has no such list, so both Basilisks go to the encounter deck', () => {
+    expect(zonesAfter(jungleWatchesThenDeck, {})).toEqual([
+      ['basilisk#1', 'encounterDeck'],
+      ['basilisk#2', 'encounterDeck'],
+    ]);
+  });
+});
+
 describe('compileSetup location versions', () => {
   const rivertown = cardCode('rivertown');
   const downtownBank = cardCode('downtown_bank');
