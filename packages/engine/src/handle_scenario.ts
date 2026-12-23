@@ -38,7 +38,7 @@ import {
 import { sameZone, setAside, type Zone } from './zone';
 import { clearTokensEvents, moveCardEvent } from './placement';
 import { CommandRejected } from './rejection';
-import { sameSealHolder, sealHolderOf, type GameState } from './state';
+import { sameSealHolder, sealHolderOf, type CardInstance, type GameState } from './state';
 import { isInPlay } from './doom';
 import { cardStats, type EngineContext } from './cards';
 
@@ -103,7 +103,7 @@ export function handleAdvance(
     throw new CommandRejected({ code: 'notAnAdvanceTarget', deck: cmd.deck, cardId: cmd.to });
   const cleared =
     cmd.deck === 'agenda'
-      ? doomRemoval(state, requireCurrentCard(state, 'agenda', cmd.number).id)
+      ? doomRemoval(ctx, state, requireCurrentCard(state, 'agenda', cmd.number))
       : clearTokensEvents(requireCurrentCard(state, 'act', cmd.number));
   return [...cleared, ...reverseSide(state, cmd)];
 }
@@ -358,12 +358,19 @@ function deckZone({ deck, number }: DeckRef): Zone {
 /**
  * Removes all doom in play, from cards and from the investigators' counters, but that on the
  * other current agendas: Black Stars Rise's "When one agenda advances, doom on the other agenda
- * is not removed".
+ * is not removed"; and that on locations when the advancing agenda says so
+ * (`CardStats.keepsLocationDoom`).
  */
-function doomRemoval(state: GameState, advancing: InstanceId): TokensChanged[] {
-  const otherAgendas = currentCardIds(state, 'agenda').filter((id) => id !== advancing);
+function doomRemoval(
+  ctx: EngineContext,
+  state: GameState,
+  advancing: CardInstance,
+): TokensChanged[] {
+  const otherAgendas = currentCardIds(state, 'agenda').filter((id) => id !== advancing.id);
+  const keepsLocations = cardStats(ctx.cards, advancing.code).keepsLocationDoom === true;
   const fromCards = cardsWithDoom(state)
     .filter((card) => !otherAgendas.includes(card.id))
+    .filter((card) => !keepsLocations || cardStats(ctx.cards, card.code).typeCode !== 'location')
     .flatMap((card) => clearTokensEvents(card, ['doom']));
   const fromPlayerCards = activeInvestigators(state).flatMap((inv) =>
     clearTokensEvents(inv, ['doom']),

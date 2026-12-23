@@ -45,7 +45,7 @@ Each ruling below says what the card refuses, whom it binds and what still happe
     Test: [`packages/engine/src/lasting_restrictions.test.ts › RestrictInvestigator › lifts the restriction as the round ends`](../../../packages/engine/src/lasting_restrictions.test.ts#L69)
   - The app keeps the card type in the game log; it cannot refuse the play or the commit, since it sees no player cards.
   - Limit 1 per investigator: a second copy drawn by its holder stays where it is and is discarded (RR "Limits and Maximums", FAQ v2.5 §2.3).
-    Test: [`packages/engine/src/encounter.test.ts › DrawCard › a treachery in the threat area, limit 1 per investigator › is discarded while the drawer already has a copy in their threat area`](../../../packages/engine/src/encounter.test.ts#L200)
+    Test: [`packages/engine/src/encounter.test.ts › DrawCard › a treachery in the threat area, limit 1 per investigator › is discarded while the drawer already has a copy in their threat area`](../../../packages/engine/src/encounter.test.ts#L201)
 - Barricade ("Non-Elite enemies cannot move into attached location") keeps every non-Elite enemy out of its location ([Barricade FAQ](https://arkhamdb.com/card/01038)):
   Test: [`packages/engine/src/player_cards.test.ts › a location closed to enemies (Barricade) › $name`](../../../packages/engine/src/player_cards.test.ts#L198)
   - A hunter whose step on its shortest route would go there stays; distance still counts through the location, and with another equally short step open it takes that one (RR "Hunter"; the other step is our reading).

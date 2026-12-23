@@ -188,6 +188,12 @@ export interface CardStats {
   unique?: true;
   /** Doom threshold of an agenda. */
   doom?: ScaledValue;
+  /**
+   * An agenda that leaves the doom on locations as it advances: "Forced – When this agenda
+   * advances: Do not remove doom from each location in play" (The Doom of Eztli's agenda 1). The
+   * doom on every other card still goes (`doomRemoval`).
+   */
+  keepsLocationDoom?: true;
   /** ArkhamDB encounter set the card belongs to; absent for player cards. */
   encounterCode?: EncounterSetCode;
   /** Number of physical copies in the product; treated as 1 when absent. */

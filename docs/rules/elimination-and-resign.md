@@ -5,7 +5,7 @@ Card rulings: [Story assets and earned cards](cards/story-assets.md).
 
 - Defeat or resigning eliminates the investigator. Resigning is not a defeat.
   Test: [`packages/engine/src/elimination.test.ts › an investigator who %s › ends their turn`](../../packages/engine/src/elimination.test.ts#L131)
-  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › kills only the investigators who did not resign`](../../packages/engine/src/campaign/resolution.test.ts#L488)
+  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › kills only the investigators who did not resign`](../../packages/engine/src/campaign/resolution.test.ts#L586)
   - The lasting effects on an eliminated investigator end with them, as their cards leave play ([Leaves Play](https://arkhamdb.com/rules#Leaves_Play)); the app drops the reminders on them.
     Test: [`packages/engine/src/reminders.test.ts › a reminder on what leaves the scenario › ends the reminders on bob as he resigns, keeping the one on alice`](../../packages/engine/src/reminders.test.ts#L194)
     Test: [`packages/engine/src/lasting_modifiers.test.ts › Modify › ends alice’s +2 willpower as she $how`](../../packages/engine/src/lasting_modifiers.test.ts#L158)
@@ -43,4 +43,5 @@ Card rulings: [Story assets and earned cards](cards/story-assets.md).
   Test: [`packages/engine/src/elimination.test.ts › DefeatInvestigator › defeats an investigator outside their turn and the investigation phase`](../../packages/engine/src/elimination.test.ts#L434)
 - Eliminated investigators still count for per-investigator values, and only there ([Elimination](https://arkhamdb.com/rules#Elimination)): otherwise they are no longer in the game, so "if there are exactly 1 or 2 investigators in the game" (Miskatonic Quad, Merchant District) counts only those still playing.
   Test: [`packages/engine/src/card_actions.test.ts › a fast action during your turn with 1 or 2 investigators in the game › offers alice the action with $game: $offered`](../../packages/engine/src/card_actions.test.ts#L789)
-  Test: [`packages/engine/src/doom.test.ts › Advance the act › keeps the starting player count after bob is defeated, so alice alone cannot pay`](../../packages/engine/src/doom.test.ts#L773)
+  Test: [`packages/engine/src/doom.test.ts › Advance the act › keeps the starting player count after bob is defeated, so alice alone cannot pay`](../../packages/engine/src/doom.test.ts#L792)
+  Test: [`packages/engine/src/doom.test.ts › Advance the act › keeps the starting player count after bob is defeated, so alice alone cannot pay`](../../packages/engine/src/doom.test.ts#L792)

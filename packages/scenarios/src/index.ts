@@ -177,3 +177,11 @@ export {
 export { FORGOTTEN_AGE_PROLOGUE, theForgottenAge } from './the_forgotten_age/campaign';
 export { FORGOTTEN_AGE_STORY } from './the_forgotten_age/story';
 export { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP } from './the_forgotten_age/supplies';
+export {
+  DOOM_OF_EZTLI_CODES,
+  DOOM_OF_EZTLI_RESOLUTIONS,
+  doomOfEztliCardDefs,
+  doomOfEztliCards,
+} from './the_doom_of_eztli/cards';
+export { doomOfEztliResolutions } from './the_doom_of_eztli/resolutions';
+export { TEMPLE_RUINS, theDoomOfEztli } from './the_doom_of_eztli/scenario';

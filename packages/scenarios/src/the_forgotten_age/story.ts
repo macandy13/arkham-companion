@@ -21,4 +21,8 @@ export const FORGOTTEN_AGE_STORY = {
   alejandroFollowedIntoTheRuins: 'alejandroFollowedIntoTheRuins',
   /** "The investigators cleared a path to the Eztli ruins." (The Untamed Wilds, R1 and R2). */
   clearedAPathToTheRuins: 'clearedAPathToTheRuins',
+  /** "The investigators recovered the Relic of Ages." (The Doom of Eztli, R1 and R5). */
+  investigatorsRecoveredTheRelic: 'investigatorsRecoveredTheRelic',
+  /** "Alejandro recovered the Relic of Ages." (The Doom of Eztli, R2). */
+  alejandroRecoveredTheRelic: 'alejandroRecoveredTheRelic',
 } as const;

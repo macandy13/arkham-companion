@@ -439,8 +439,8 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
   const ritualSite = instanceId('ritual_site');
   /**
    * Alice in the study with 2 clues, engaged with a Ghoul; a Cultist with 3 doom in the ritual
-   * site; the current agenda is agenda 1 with 1 doom and the current act is act 2; a Pit Viper
-   * worth 2 vengeance in the victory display. Alice's intellect is 4.
+   * site, which holds 2 doom itself; the current agenda is agenda 1 with 1 doom and the current
+   * act is act 2; a Pit Viper worth 2 vengeance in the victory display. Alice's intellect is 4.
    */
   const table = newGame()
     .withLocation(study, studyCard)
@@ -449,7 +449,9 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
       skills: { willpower: 2, intellect: 4, combat: 3, agility: 1 },
       tokens: { clue: 2 },
     })
-    .withLocation(ritualSite, blankLocation('ritual_site', { traits: [trait('Ritual Site')] }))
+    .withLocation(ritualSite, blankLocation('ritual_site', { traits: [trait('Ritual Site')] }), {
+      doom: 2,
+    })
     .withCard(ghoul, ghoulCard, engagedWith(alice))
     .withCard(
       cultist,
@@ -480,6 +482,15 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
     then: -4,
     otherwise: -2,
   };
+  const doomHere: CountedToken = {
+    kind: 'when',
+    condition: thereAre(
+      eachInPlay({ at: yourLocation(), typeCode: 'location', holding: { token: 'doom', min: 1 } }),
+      { min: 1 },
+    ),
+    then: -3,
+    otherwise: -1,
+  };
   const testAt = (locationId: InstanceId): SkillTestContext => ({
     ...investigateStudy,
     locationId,
@@ -507,7 +518,7 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
     {
       effect: '-X, X the total doom in play, agenda included',
       counted: { kind: 'minusX', x: { kind: 'doomInPlay' } },
-      value: -4,
+      value: -6,
     },
     {
       effect: '-X, X 1 more than the act number',
@@ -543,6 +554,36 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
       effect: '-2, -4 instead at a Ritual Site, at the ritual site',
       counted: ritualSiteTablet,
       value: -4,
+      test: testAt(ritualSite),
+    },
+    {
+      effect: '-X, X the locations with doom on them',
+      counted: {
+        kind: 'minusX',
+        x: {
+          kind: 'count',
+          of: eachInPlay({ typeCode: 'location', holding: { token: 'doom', min: 1 } }),
+        },
+      },
+      value: -1,
+    },
+    {
+      effect: '-X, X the total doom on locations in play',
+      counted: {
+        kind: 'minusX',
+        x: { kind: 'sum', of: tokensOn(eachInPlay({ typeCode: 'location' }), 'doom') },
+      },
+      value: -2,
+    },
+    {
+      effect: '-1, -3 instead with doom on your location, in the study',
+      counted: doomHere,
+      value: -1,
+    },
+    {
+      effect: '-1, -3 instead with doom on your location, at the ritual site',
+      counted: doomHere,
+      value: -3,
       test: testAt(ritualSite),
     },
   ])('reads "$effect" on the table: $value', ({ counted, value, test = investigateStudy }) => {
