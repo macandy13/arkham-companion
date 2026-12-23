@@ -20,7 +20,7 @@ describe('scenarioCatalog', () => {
   };
 
   it.each(scenarioCatalog.map((entry) => ({ id: entry.id, entry })))(
-    'sets up $id standalone with its catalog cards alone, the encounter deck shuffled',
+    'sets up $id standalone with its catalog cards alone and the first answer to each setup question, the encounter deck shuffled',
     ({ entry }) => {
       // A scenario played by stand-ins seats its first one; its card is among the catalog's cards.
       const code = entry.definition.standIns?.[0] ?? alder.code;
@@ -32,7 +32,6 @@ describe('scenarioCatalog', () => {
         {
           seed: 1,
           investigators: [{ id: investigatorId(code), code }],
-          // A scenario that asks a setup question is set up with its first answer, as the wizard does.
           choices: setupAnswers(
             entry.definition.setup,
             newGameFacts(entry.definition, 'standard', 1),

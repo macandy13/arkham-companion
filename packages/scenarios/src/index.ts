@@ -212,3 +212,11 @@ export {
 } from './the_doom_of_eztli/cards';
 export { doomOfEztliResolutions } from './the_doom_of_eztli/resolutions';
 export { TEMPLE_RUINS, theDoomOfEztli } from './the_doom_of_eztli/scenario';
+export {
+  THREADS_OF_FATE_CODES,
+  THREADS_OF_FATE_RESOLUTIONS,
+  threadsOfFateCardDefs,
+  threadsOfFateCards,
+} from './threads_of_fate/cards';
+export { threadsOfFateResolutions } from './threads_of_fate/resolutions';
+export { THREADS_OF_FATE_MAP, threadsOfFate } from './threads_of_fate/scenario';

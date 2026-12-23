@@ -1110,6 +1110,8 @@ describe('proposeResolution with steps that read the game', () => {
   const herman = cardCode('herman_collins');
   const maskedHunter = cardCode('the_masked_hunter');
   const firstAgenda = cardCode('predator_or_prey');
+  const litaChantler = cardCode('lita_chantler');
+  const alejandroVela = cardCode('alejandro_vela');
   /** At the first agenda: Drew was defeated, Herman is engaged with alice, the Masked Hunter is set aside. */
   const masksTable = table
     .withAgenda(instanceId('agenda_1'), blankAgenda('predator_or_prey', null))
@@ -1256,11 +1258,16 @@ describe('proposeResolution with steps that read the game', () => {
       { kind: 'story', story: { kind: 'atLeastNames', key: 'cultistsWhoGotAway', count: 1 } },
       false,
     ],
+    ['Alice earned Lita Chantler', { kind: 'earnedCard', card: litaChantler }, true],
+    ['anyone earned Alejandro Vela', { kind: 'earnedCard', card: alejandroVela }, false],
   ] satisfies [string, AbilityCondition, boolean][])(
     'reads the campaign log: takes the "then" steps only when %s',
     (_, condition, holds) => {
       const houseStanding = makeCampaignLog({
-        investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
+        investigators: [
+          { ...campaignMember('alice', 'Alice', 8, 6), earnedCards: [litaChantler] },
+          campaignMember('bob', 'Bob', 8, 6),
+        ],
         story: { houseStillStanding: { kind: 'flag', value: true } },
       });
       const { context, state } = table.withCampaign(houseStanding).start();

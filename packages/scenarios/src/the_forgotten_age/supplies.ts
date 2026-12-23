@@ -13,6 +13,9 @@ export const FORGOTTEN_AGE_SUPPLIES = {
   binoculars: supplyId('binoculars'),
   chalk: supplyId('chalk'),
   pendant: supplyId('pendant'),
+  gasoline: supplyId('gasoline'),
+  pocketknife: supplyId('pocketknife'),
+  pickaxe: supplyId('pickaxe'),
 } as const;
 
 const supplies = FORGOTTEN_AGE_SUPPLIES;
@@ -35,5 +38,27 @@ export const PROLOGUE_SHOP: SupplyShop = {
     { supply: supplies.binoculars, cost: 2 },
     { supply: supplies.chalk, cost: 2 },
     { supply: supplies.pendant, cost: 1 },
+  ],
+};
+
+/**
+ * Resupply Point's supplies (Interlude III, after Threads of Fate), added to what each investigator
+ * already carries: 8, 5, 4 or 3 points per investigator for a team of 1 to 4, Provisions, Medicine
+ * and Gasoline bought more than once. Its list differs from the prologue's: no rope, torches, map
+ * or pendant, but gasoline, a pocketknife and a pickaxe.
+ */
+export const RESUPPLY_SHOP: SupplyShop = {
+  points: [8, 5, 4, 3],
+  offers: [
+    { supply: supplies.provisions, cost: 1, repeatable: true },
+    { supply: supplies.medicine, cost: 2, repeatable: true },
+    { supply: supplies.gasoline, cost: 1, repeatable: true },
+    { supply: supplies.blanket, cost: 2 },
+    { supply: supplies.canteen, cost: 2 },
+    { supply: supplies.compass, cost: 2 },
+    { supply: supplies.binoculars, cost: 2 },
+    { supply: supplies.chalk, cost: 2 },
+    { supply: supplies.pocketknife, cost: 2 },
+    { supply: supplies.pickaxe, cost: 2 },
   ],
 };

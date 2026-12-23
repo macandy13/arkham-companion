@@ -191,6 +191,12 @@ export interface StartScenario {
    */
   campaignChaosTokens?: readonly ChaosToken[];
   /**
+   * Kinds of tokens the setup takes out of the bag for the rest of the campaign
+   * (`RemoveChaosTokensStep`): in a campaign game each such token in the bag leaves as a change
+   * that lasts for the campaign, before `campaignChaosTokens` join; a standalone game removes none.
+   */
+  campaignChaosTokensRemoved?: readonly ChaosToken[];
+  /**
    * Story records the setup writes (`RecordStep`): in a campaign game recorded like
    * `RecordCampaignStory`, for the resolution to write into the campaign log; ignored in a
    * standalone game.
