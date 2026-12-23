@@ -13,6 +13,7 @@ import {
 } from '@arkham/engine';
 import { hidingSpot } from '@arkham/scenarios';
 import { initI18n } from '../i18n';
+import { CardTextsContext } from '../catalog/cardTexts';
 import { LocationFocus } from './LocationFocus';
 import { PlayingOn } from '../state/gameActions.test_support';
 import { locationWhere } from '../state/boardWhere.test_support';
@@ -180,4 +181,29 @@ describe('LocationFocus', () => {
 
     await expect.poll(() => lonelyHall.board.location(hallway).clues).toBe(1);
   });
+  // The catalog prints a front and a back text for every card here: a revealed location shows the
+  // front's, an unrevealed one the back's, as the side the players see prints it.
+  it.each([
+    { name: 'hallway', location: hallway, side: 'revealed', text: 'Front text.' },
+    { name: 'study', location: study, side: 'unrevealed', text: 'Back text.' },
+  ])(
+    'prints the $side $name’s card text on the sheet under its art: $text',
+    ({ name, location, text }) => {
+      render(
+        <PlayingOn table={table}>
+          <CardTextsContext value={() => ({ text: 'Front text.', backText: 'Back text.' })}>
+            <LocationFocus
+              board={table.board}
+              location={table.board.location(location)}
+              onGo={() => {}}
+              onMap={() => {}}
+            />
+          </CardTextsContext>
+        </PlayingOn>,
+      );
+
+      const card = screen.getByRole('group', { name: `The card of ${name}` });
+      expect(within(card).getByRole('region', { name: 'Card text' }).textContent).toBe(text);
+    },
+  );
 });

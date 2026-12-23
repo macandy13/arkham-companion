@@ -156,6 +156,51 @@
   stroke-width: var(--card-border-width);
 }
 
+/*
+ * The text sheet under the art where the location is shown whole (ML.6a, `TextSheet`): the
+ * card's paper page in the frame's colour, as the printed card's lower half, its traits centred
+ * in bold italics, the game text in the face's ink, and its Victory last.
+ */
+#map svg [data-card='location'] > [data-part='sheet'] > rect {
+  fill: var(--color-face-page);
+  stroke: var(--card-band);
+  stroke-width: var(--card-border-width);
+}
+
+#map svg [data-card='location'] > [data-part='sheet'] section {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: var(--location-sheet-gap);
+  height: 100%;
+  overflow: hidden;
+  padding: var(--location-sheet-padding);
+  color: var(--color-face-ink);
+  font-family: var(--font-family);
+  font-size: var(--location-sheet-text-size);
+  line-height: var(--face-text-line-height);
+  text-align: start;
+}
+
+#map svg [data-card='location'] > [data-part='sheet'] :is(p, div) {
+  margin: 0;
+}
+
+#map svg [data-card='location'] > [data-part='sheet'] [data-part='traits'] {
+  font-style: italic;
+  font-weight: bold;
+  text-align: center;
+}
+
+#map svg [data-card='location'] > [data-part='sheet'] [data-part='text'][data-length='long'] {
+  font-size: var(--location-sheet-long-text-size);
+}
+
+#map svg [data-card='location'] > [data-part='sheet'] [data-part='victory'] {
+  margin-top: auto;
+  font-weight: bold;
+}
+
 #map svg [data-card] > rect + rect {
   stroke: none;
   rx: 0;

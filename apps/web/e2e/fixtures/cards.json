@@ -105,5 +105,13 @@
     "pack_code": "core",
     "traits": "Power.",
     "text": "Mock text for the screenshots, not the printed card.\n<b>Revelation</b> – Test [willpower] or [intellect]. For each point you fail by, discard a card from your hand."
+  },
+  {
+    "code": "01112",
+    "name": "Hallway",
+    "type_code": "location",
+    "pack_code": "core",
+    "text": "Mock text for the screenshots, not the printed card.\n<b>Forced</b> – A mock effect after you enter the Hallway: nothing happens.",
+    "back_text": "Mock text for the screenshots, not the printed card's back."
   }
 ]

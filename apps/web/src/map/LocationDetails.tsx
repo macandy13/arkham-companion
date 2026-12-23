@@ -29,7 +29,7 @@ import type { ClueSpend, GameActions } from '../state/gameActions';
 import { CardPatterns } from './CardPatterns';
 import { LocationBubble } from './LocationBubble';
 import { attachedStripCount, LocationTile, type StripActions } from './LocationTile';
-import { drawingBox, viewBoxOf } from './mapLayout';
+import { drawingBox, MAP_STRIPS, SHEET, viewBoxOf } from './mapLayout';
 import { usePlay } from '../screens/PlayContext';
 import { CardStats } from '../screens/CardStats';
 
@@ -493,7 +493,7 @@ function LocationCard({ board, location }: { board: BoardView; location: Locatio
       <svg
         role="img"
         aria-label={t('location.card', { name: location.name })}
-        viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }]))}
+        viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }], MAP_STRIPS, SHEET.height))}
       >
         <LocationDrawing board={board} location={location} onDoubleTap={bubble.onDoubleTap} />
       </svg>
@@ -556,7 +556,7 @@ function InteractiveLocationCard({
       <svg
         role="group"
         aria-label={t('location.card', { name: location.name })}
-        viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }], strips))}
+        viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }], strips, SHEET.height))}
       >
         <LocationDrawing
           board={board}
@@ -574,7 +574,10 @@ function InteractiveLocationCard({
   );
 }
 
-/** The inside of a location's card: its tile at the origin with the pieces and attached cards on it. */
+/**
+ * The inside of a location's card: its tile at the origin with the pieces and attached cards on it,
+ * and its card's text sheet under the art (`SHEET`), since here the location is shown whole.
+ */
 function LocationDrawing({
   board,
   location,
@@ -596,6 +599,7 @@ function LocationDrawing({
         attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
         remindersOn={(holder) => board.remindersOn(holder)}
         {...(stripActions ? { stripActions } : {})}
+        sheet={board.cardFace(location.id)}
         enemies={board.enemiesAt(location.id)}
         investigators={board.investigatorsAt(location.id)}
         turnOrder={board}
