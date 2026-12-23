@@ -2,6 +2,18 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.77](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.76...arkham-companion-v0.1.77) (2026-12-23)
+
+
+### Features
+
+* **engine:** -X tokens count the cards in play holding a token (MC6.7c) ([#2138](https://github.com/macandy13/arkham-companion/issues/2138)) ([179ec10](https://github.com/macandy13/arkham-companion/commit/179ec10ed90eab50cc31c89a01e115d021570a57))
+* **engine:** an agenda can keep the doom on locations as it advances (MC6.7c) ([#2139](https://github.com/macandy13/arkham-companion/issues/2139)) ([290d09f](https://github.com/macandy13/arkham-companion/commit/290d09f22786cb17caf37f68d6dba2f809f347d6))
+* **engine:** interlude steps read each investigator's supplies (MC6.7a) ([#2134](https://github.com/macandy13/arkham-companion/issues/2134)) ([d310c85](https://github.com/macandy13/arkham-companion/commit/d310c85d7f26f3b1f070b4dedd6c49b5850e7e51))
+* **engine:** resolutions read Yig's Fury and how the investigators left (MC6.7c) ([#2141](https://github.com/macandy13/arkham-companion/issues/2141)) ([aec9fcb](https://github.com/macandy13/arkham-companion/commit/aec9fcb86436cfabbdd59b5fad442be9837b80f4))
+* **scenarios:** import The Doom of Eztli (MC6.7c) ([#2144](https://github.com/macandy13/arkham-companion/issues/2144)) ([7be360d](https://github.com/macandy13/arkham-companion/commit/7be360d28d6f659ec9f5a397dabd20fcd0149605))
+* **scenarios:** interlude Restless Nights (MC6.7b) ([#2135](https://github.com/macandy13/arkham-companion/issues/2135)) ([e634108](https://github.com/macandy13/arkham-companion/commit/e63410827990f2c6733ab4b03782c5ec85879d01))
+
 ## [0.1.76](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.75...arkham-companion-v0.1.76) (2026-12-23)
 
 

@@ -127,6 +127,19 @@ export {
 } from './disappearance_at_the_twilight_estate/missing_persons';
 export { twilightEstateResolutions } from './disappearance_at_the_twilight_estate/resolutions';
 export { theCircleUndone } from './the_circle_undone/campaign';
+export { CIRCLE_STORY } from './the_circle_undone/story';
+export {
+  ARKHAM_WOODS,
+  LOST_IN_THE_WOODS_DECISION,
+  WITCH_HAUNTED_WOODS,
+  WITCHING_HOUR_CODES,
+  WITCHING_HOUR_RESOLUTIONS,
+  WITCHING_HOUR_SETS,
+  witchingHourCardDefs,
+  witchingHourCards,
+} from './the_witching_hour/cards';
+export { theWitchingHour, WITCHING_HOUR_WOODS } from './the_witching_hour/scenario';
+export { witchingHourResolutions } from './the_witching_hour/resolutions';
 export {
   RIVER_OF_BLOOD_CODES,
   RIVER_OF_BLOOD_RESOLUTIONS,
@@ -174,7 +187,11 @@ export {
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,
 } from './the_forgotten_age/encounter_sets';
-export { FORGOTTEN_AGE_PROLOGUE, theForgottenAge } from './the_forgotten_age/campaign';
+export {
+  FORGOTTEN_AGE_PROLOGUE,
+  RESTLESS_NIGHTS,
+  theForgottenAge,
+} from './the_forgotten_age/campaign';
 export { FORGOTTEN_AGE_STORY } from './the_forgotten_age/story';
 export { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP } from './the_forgotten_age/supplies';
 export {
