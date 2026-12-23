@@ -230,14 +230,7 @@ describe('Heart of the Elders, Part 2 agendas', () => {
       table.play(answer(`setupByHand:${fromTheLog}`, 'done'));
       table.nextPhase();
       table.startTurn(roland);
-      if (taken > 0)
-        table.play({
-          type: 'MoveTokens',
-          token: 'clue',
-          amount: taken,
-          from: { card: theDepthsBeneath },
-          to: { investigator: roland },
-        });
+      if (taken > 0) table.investigate(roland, { clues: taken });
 
       expect(
         table.board.cardActions(roland).some(({ cardId }) => cardId === theLonelyCaverns),

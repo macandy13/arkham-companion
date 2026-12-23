@@ -12,6 +12,7 @@ import {
   resolutionId,
   scenarioDeck,
   setAsideCopy,
+  tokensOn,
   whenAdvanced,
   yourLocation,
   type AbilityCondition,
@@ -59,11 +60,7 @@ const ancientCave = ['Ancient', 'Cave'];
 /** "[action] If there are no clues on your location: Explore." */
 const exploreWithoutCluesHere: CardAction = {
   ...exploreAction(),
-  condition: {
-    kind: 'valueOf',
-    value: { kind: 'tokens', token: 'clue', on: yourLocation() },
-    max: 0,
-  },
+  condition: { kind: 'valueOf', value: tokensOn(yourLocation(), 'clue'), max: 0 },
 };
 
 const rescuedAlejandro: AbilityCondition = {
