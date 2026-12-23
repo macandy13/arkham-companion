@@ -12,6 +12,7 @@ import type {
   RevealLocation,
   FlipCard,
   SwapCard,
+  StageDeck,
   SpawnEnemy,
   ShuffleEncounterDeck,
   RequestDecision,
@@ -1590,6 +1591,14 @@ export function removeConnection(from: RelativeCard, to: RelativeCard): AbilityE
 /** "Replace the current act and agenda with this card", on an agenda's reverse side (Vengeance Awaits). */
 export function becomeActAndAgenda(): AbilityEffect {
   return { type: 'BecomeActAndAgenda' };
+}
+
+/**
+ * "Remove the current act deck from the game. Put the set-aside act 3a into play as the current
+ * act" (`ReplaceStageDeck`), written `replaceStageDeck('act', onlyCopy(codes.theReturnTrip))`.
+ */
+export function replaceStageDeck(deck: StageDeck, card: RelativeCard): AbilityEffect {
+  return { type: 'ReplaceStageDeck', deck, with: card };
 }
 
 /**

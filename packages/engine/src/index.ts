@@ -171,6 +171,7 @@ export {
   afterSucceedingHere,
   afterEnemyDefeatedHere,
   becomeActAndAgenda,
+  replaceStageDeck,
   nextAgendaBecomesActAndAgenda,
   afterEngaging,
   afterEntering,

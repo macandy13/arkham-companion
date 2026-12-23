@@ -80,6 +80,7 @@ export type Command = AskedByCard &
     | ReleaseChaosToken
     | Advance
     | BecomeActAndAgenda
+    | ReplaceStageDeck
     | ResetDeck
     | EndScenario
     | ShuffleEncounterDiscard
@@ -886,6 +887,24 @@ export interface ResetDeck {
 export interface BecomeActAndAgenda {
   type: 'BecomeActAndAgenda';
   next?: true;
+}
+
+/**
+ * "Remove the current act deck from the game. Put the set-aside act 3a … into play as the current
+ * act" (The Boundary Beyond, act and agenda 2's reverse sides): every card of `deck`, the current
+ * one included, leaves the game, its tokens back to the pool, without turning to its reverse side, as
+ * nothing advances, and `with` becomes the deck's current card. `with` is a card of the deck's type
+ * set aside or further down that deck (`advanceTargets`), so a scenario may keep the act 3a its
+ * act 2 leads to in the deck. Meant for the other deck than the one advancing. Produces
+ * `TokensChanged` for the current card's tokens, `CardMoved` for each card leaving, the new card's
+ * `CardMoved` onto the deck, then `CurrentCardChanged`.
+ */
+export interface ReplaceStageDeck {
+  type: 'ReplaceStageDeck';
+  deck: StageDeck;
+  with: InstanceId;
+  /** Which deck of that kind, when there are several; absent for the first. */
+  number?: DeckNumber;
 }
 
 /** Clues one investigator pays towards advancing the act. */
