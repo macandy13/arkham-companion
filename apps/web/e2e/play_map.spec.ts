@@ -6,6 +6,7 @@ import {
   resumeImportedGame,
   downtownVersionAsideExport,
   studyCluesTakenExport,
+  roomsInFrontExport,
 } from './fixtures/saved_games';
 import { startQuickGame } from './fixtures/wizard';
 import { dragTo } from './fixtures/drag';
@@ -422,6 +423,39 @@ test('put the set-aside Attic into play below the Study', async ({ page, picture
   });
 });
 
+// Journey: a card puts a set-aside location into play in front of an investigator (The Witching
+// Hour's woods) – with rooms already in front of Roland Banks and Daisy Walker, put the Parlor
+// into play and tap the end of Daisy Walker's lane.
+test('put the set-aside Parlor into play in front of Daisy Walker', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  const lane = (name: string) => page.getByRole('group', { name: `In front of ${name}` });
+  await test.step('Resume a game with rooms in front of each investigator and choose the Parlor', async () => {
+    await resumeImportedGame(page, 'Rooms in front', roomsInFrontExport('Rooms in front'));
+    await page
+      .getByRole('region', { name: 'Scenario' })
+      .getByRole('button', { name: /^Set aside, / })
+      .click();
+    const dialog = page.getByRole('dialog', { name: /^Set aside/ });
+    await dialog.getByRole('button', { name: 'Parlor', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Put into play' }).click();
+  });
+
+  await test.step('Each lane ends in a free place named after its investigator', async () => {
+    await expect(
+      lane('Roland Banks').getByRole('button', { name: 'In front of Roland Banks' }),
+    ).toBeVisible();
+    await expect(
+      lane('Daisy Walker').getByRole('button', { name: 'In front of Daisy Walker' }),
+    ).toBeVisible();
+  });
+
+  await test.step('Tap the end of Daisy Walker’s lane: the Parlor goes in front of her', async () => {
+    await lane('Daisy Walker').getByRole('button', { name: 'In front of Daisy Walker' }).click();
+    await expect(page.getByRole('group', { name: 'Parlor' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'In front of Daisy Walker' })).toHaveCount(0);
+  });
+});
+
 // Journey: a card removes a location from play – open the Hallway's details, tap Remove and send
 // Roland Banks, who stands there, to the Attic as the Hallway leaves the map.
 test('remove the Hallway, moving Roland Banks to the Attic', async ({ page, pictureOf }) => {
@@ -484,7 +518,7 @@ test('remind of the smoke-filled Hallway and remove the reminder', async ({ page
 });
 
 // Journey: the reminder a card leaves on the Hallway stays in view on the map – remind of
-// "Smoke-filled" from its details, close them, and read it on a slip on the Hallway's tile.
+// "Smoke-filled" from its details, close them, and read it as a pill on the Hallway's tile.
 test('see the smoke-filled Hallway on the map', async ({ page, pictureOf }) => {
   pictureOf(page.getByRole('region', { name: 'Map' }));
   const hallway = page
@@ -502,7 +536,7 @@ test('see the smoke-filled Hallway on the map', async ({ page, pictureOf }) => {
     await remind.getByRole('button', { name: 'Remind' }).click();
   });
 
-  await test.step('Close the details: the Hallway’s tile carries the slip "Smoke-filled"', async () => {
+  await test.step('Close the details: the Hallway’s tile carries the pill "Smoke-filled"', async () => {
     await details.getByRole('button', { name: 'Close' }).click();
     await expect(hallway.getByRole('listitem', { name: 'Reminder: Smoke-filled' })).toBeVisible();
   });

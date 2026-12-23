@@ -107,6 +107,38 @@ describe('storyReadLines', () => {
     ]);
   });
 
+  it('words fewer than 4 marks under Yig’s Fury, its heading registered here', () => {
+    // The Forgotten Age's texts arrive with its scenarios in the app; the heading is all this reads,
+    // and the step is any by-hand line: only the entry's wording is checked.
+    i18next.addResourceBundle(
+      'en',
+      'translation',
+      { story: { theForgottenAge: { yigsFury: "Yig's Fury" } } },
+      true,
+      false,
+    );
+    expect(
+      storyReadLines(
+        i18next.t,
+        (key) => i18next.exists(key),
+        'story.theForgottenAge',
+        twoInvestigators,
+        [
+          {
+            condition: { kind: 'atLeastCount', key: 'yigsFury', count: 4 },
+            holds: false,
+            steps: [{ kind: 'byHand', textKey: 'scenario.theDevourerBelow.setup.pastMidnight' }],
+          },
+        ],
+      ),
+    ).toEqual([
+      {
+        entry: "Fewer than 4 marks under “Yig's Fury”.",
+        effects: ['Each player discards 2 random cards from their opening hand.'],
+      },
+    ]);
+  });
+
   it.each([
     {
       step: 'investigatorsStartWith',
@@ -125,6 +157,11 @@ describe('storyReadLines', () => {
       ],
       effect:
         '2 of Ghoul Priest, picked at random, spawn each at a different one of The Arkham Woods',
+    },
+    {
+      step: 'removeChaosTokens',
+      steps: [{ kind: 'removeChaosTokens', tokens: ['cultist', 'tablet'], lasts: 'campaign' }],
+      effect: 'All Cultist, Tablet tokens leave the chaos bag for the campaign',
     },
   ] as { step: string; steps: StoryRead['steps']; effect: string }[])(
     'words a $step step',

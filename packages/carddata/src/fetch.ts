@@ -8,22 +8,77 @@ import { normalisePack } from './schema';
 /**
  * The packs `pnpm carddata:fetch` loads without arguments: the Chapter One core set first,
  * since Night of the Zealot is the first campaign, with its Return to box, then the Chapter Two
- * core set and Children of Blood.
+ * core set and Children of Blood, then The Circle Undone and The Forgotten Age. CI's Carddata check
+ * fetches these, so every pack `arkhamdb_check.test.ts` compares a scenario with must be listed.
  */
-export const DEFAULT_PACKS = ['core', 'rtnotz', 'core_2026', 'cob', 'tcu'];
+export const DEFAULT_PACKS = [
+  'core',
+  'rtnotz',
+  'core_2026',
+  'cob',
+  'tcu',
+  'tsn',
+  'tfa',
+  'tof',
+  'tbb',
+];
 
+/** The ArkhamDB address of one pack's cards, encounter cards included, in `lang`. */
 export function packUrl(lang: CardLanguage, pack: string): string {
   return `${arkhamDbHost(lang)}/api/public/cards/${pack}.json?encounter=1`;
 }
 
 export const CACHE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '.cache');
 
+/** How `fetchWithRetry` reaches the network and waits; tests pass their own. */
+interface RetryOptions {
+  readonly fetchImpl?: (url: string) => Promise<Response>;
+  readonly sleep?: (ms: number) => Promise<void>;
+  /** Waits before the second, third, … attempt; one more attempt than there are waits. */
+  readonly delaysMs?: readonly number[];
+}
+
+/**
+ * The waits between attempts. The German host (`de.arkhamdb.com`) now and then doesn't answer
+ * GitHub's runners for a minute or so (connect timeouts in the Carddata check and Deploy), so the
+ * waits add up to about a minute before a fetch gives up.
+ */
+const RETRY_DELAYS_MS = [5_000, 15_000, 40_000];
+
+function isRetryableStatus(status: number): boolean {
+  return status === 429 || status >= 500;
+}
+
+/**
+ * Fetches `url`, trying again after a network error, a 5xx or a 429, so one dropped connection
+ * to ArkhamDB doesn't fail a whole `pnpm carddata:fetch`. Any other HTTP error fails at once.
+ */
+export async function fetchWithRetry(url: string, options: RetryOptions = {}): Promise<Response> {
+  const {
+    fetchImpl = (u: string) => fetch(u),
+    sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
+    delaysMs = RETRY_DELAYS_MS,
+  } = options;
+  for (let attempt = 0; ; attempt++) {
+    const isLast = attempt >= delaysMs.length;
+    try {
+      const res = await fetchImpl(url);
+      if (res.ok || isLast || !isRetryableStatus(res.status)) return res;
+      console.warn(`${url} -> HTTP ${res.status}, trying again`);
+    } catch (e) {
+      if (isLast) throw e;
+      console.warn(`${url} failed, trying again:`, e);
+    }
+    await sleep(delaysMs[attempt] ?? 0);
+  }
+}
+
 export async function fetchPack(
   lang: CardLanguage,
   pack: string,
   outDir = CACHE_DIR,
 ): Promise<string> {
-  const res = await fetch(packUrl(lang, pack));
+  const res = await fetchWithRetry(packUrl(lang, pack));
   if (!res.ok) throw new Error(`${packUrl(lang, pack)} -> HTTP ${res.status}`);
   const cards = normalisePack(await res.json());
   const file = join(outDir, lang, `${pack}.json`);

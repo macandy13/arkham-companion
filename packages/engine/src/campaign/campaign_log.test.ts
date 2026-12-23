@@ -1,4 +1,4 @@
-import { scenarioId } from '../ids';
+import { cardCode, scenarioId, supplyId } from '../ids';
 import { describe, expect, it } from 'vitest';
 import {
   daisyMember,
@@ -23,6 +23,7 @@ import {
   type LogFacts,
   sameStoryValue,
   type CampaignInvestigator,
+  type StoryValue,
 } from './campaign_log';
 
 describe('campaign log queries', () => {
@@ -160,6 +161,14 @@ describe('storyHolds', () => {
     ).toBe(holds);
   });
 
+  it.each<{ marks: string; story: Record<string, StoryValue>; holds: boolean }>([
+    { marks: '4 marks', story: { yigsFury: { kind: 'count', value: 4 } }, holds: true },
+    { marks: '3 marks', story: { yigsFury: { kind: 'count', value: 3 } }, holds: false },
+    { marks: 'no marks yet', story: {}, holds: false },
+  ])('reads Yig’s Fury with $marks as 4 or more: $holds', ({ story, holds }) => {
+    expect(storyHolds(story, { kind: 'atLeastCount', key: 'yigsFury', count: 4 })).toBe(holds);
+  });
+
   it('has no answer for a record of another kind than the condition asks about', () => {
     expect(
       storyHolds(
@@ -171,11 +180,21 @@ describe('storyHolds', () => {
 });
 
 describe('logConditionHolds', () => {
+  const litaChantler = cardCode('01117');
+  const alejandroVela = cardCode('04051');
+  /**
+   * Roland, carrying a map, and Daisy, who earned Lita Chantler and whose house still stands, on
+   * Hard with 0, -1 and 2 blood tokens.
+   */
   const houseStanding: LogFacts = {
     story: { houseStillStanding: { kind: 'flag', value: true } },
     playerCount: 2,
     difficulty: 'hard',
     chaosBag: ['0', '-1', 'blood', 'blood'],
+    investigators: [
+      { ...rolandMember, supplies: { [supplyId('map')]: 1 } },
+      { ...daisyMember, earnedCards: [litaChantler] },
+    ],
   };
 
   it.each([
@@ -200,11 +219,61 @@ describe('logConditionHolds', () => {
     ['the bag holds exactly 2 blood tokens', { kind: 'chaosBag', token: 'blood', count: 2 }, true],
     ['the bag holds exactly 3 blood tokens', { kind: 'chaosBag', token: 'blood', count: 3 }, false],
     ['the bag holds exactly 1 blood token', { kind: 'chaosBag', token: 'blood', count: 1 }, false],
+    [
+      'the bag holds 2 or more blood tokens',
+      { kind: 'chaosBag', token: 'blood', atLeast: 2 },
+      true,
+    ],
+    [
+      'the bag holds 1 or more blood tokens',
+      { kind: 'chaosBag', token: 'blood', atLeast: 1 },
+      true,
+    ],
+    [
+      'the bag holds 3 or more blood tokens',
+      { kind: 'chaosBag', token: 'blood', atLeast: 3 },
+      false,
+    ],
     ['the bag holds no cultist token', { kind: 'chaosBag', token: 'cultist', count: 0 }, true],
+    ['an investigator has a map', { kind: 'supply', supply: supplyId('map') }, true],
+    ['an investigator has rope', { kind: 'supply', supply: supplyId('rope') }, false],
+    ['an investigator earned Lita Chantler', { kind: 'earnedCard', card: litaChantler }, true],
+    ['an investigator earned Alejandro Vela', { kind: 'earnedCard', card: alejandroVela }, false],
   ] satisfies [string, LogCondition, boolean][])(
-    'answers "%s" for 2 investigators on Hard whose house still stands, with 0, -1 and 2 blood tokens in the bag',
+    'answers "%s" for Roland with a map and Daisy with Lita on Hard, whose house still stands, with 0, -1 and 2 blood tokens in the bag',
     (_, condition, holds) => {
       expect(logConditionHolds(houseStanding, condition)).toBe(holds);
+    },
+  );
+
+  it('counts no map a killed investigator carried', () => {
+    const killedWithMap: LogFacts = {
+      story: {},
+      playerCount: 1,
+      difficulty: 'standard',
+      chaosBag: [],
+      investigators: [{ ...rolandMember, fate: 'killed', supplies: { [supplyId('map')]: 1 } }],
+    };
+
+    expect(logConditionHolds(killedWithMap, { kind: 'supply', supply: supplyId('map') })).toBe(
+      false,
+    );
+  });
+
+  it.each<{ fate: 'killed' | 'insane' }>([{ fate: 'killed' }, { fate: 'insane' }])(
+    'counts no card an investigator $fate earned',
+    ({ fate }) => {
+      const goneWithLita: LogFacts = {
+        story: {},
+        playerCount: 1,
+        difficulty: 'standard',
+        chaosBag: [],
+        investigators: [{ ...rolandMember, fate, earnedCards: [litaChantler] }],
+      };
+
+      expect(logConditionHolds(goneWithLita, { kind: 'earnedCard', card: litaChantler })).toBe(
+        false,
+      );
     },
   );
 

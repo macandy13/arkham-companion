@@ -5,6 +5,7 @@ import {
   type CampaignCommand,
   type CampaignLog,
   type InterludeDefinition,
+  type SupplyPicks,
 } from '@arkham/engine';
 import { ProposedChanges, confirmedCommands, useDescribeCommand } from './ProposedChanges';
 import './campaign_dialogs.css';
@@ -45,6 +46,8 @@ export function InterludeDialog({
   const [selected, setSelected] = useState(0);
   // The option each choice has picked, by the choice's place in the changes.
   const [picks, setPicks] = useState<ReadonlyMap<number, number>>(new Map());
+  // What each investigator bought in a supply shop, by the shop's place in the changes.
+  const [shopPicks, setShopPicks] = useState<ReadonlyMap<number, SupplyPicks>>(new Map());
   const describe = useDescribeCommand(log, storyKey);
 
   const proposal = campaign.proposeInterlude(log, interlude, answers);
@@ -53,6 +56,7 @@ export function InterludeDialog({
     setAnswers(next);
     setSelected(picked);
     setPicks(new Map());
+    setShopPicks(new Map());
   };
 
   return (
@@ -66,7 +70,7 @@ export function InterludeDialog({
         onSubmit={(event) => {
           event.preventDefault();
           if (proposal.kind === 'question') answer([...answers, selected]);
-          else onWrite(confirmedCommands(proposal.changes, picks));
+          else onWrite(confirmedCommands(proposal.changes, picks, shopPicks));
         }}
       >
         {proposal.kind === 'question' ? (
@@ -87,6 +91,9 @@ export function InterludeDialog({
             onPick={(index, option) => setPicks(new Map(picks).set(index, option))}
             describe={describe}
             idPrefix="interlude"
+            shopPicks={shopPicks}
+            onShopPicks={(index, next) => setShopPicks(new Map(shopPicks).set(index, next))}
+            nameOf={(code) => campaign.findInvestigator(log, code)?.name ?? code}
           />
         )}
         {failed && <p role="alert">{t('resolution.failed')}</p>}

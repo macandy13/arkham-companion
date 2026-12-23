@@ -221,7 +221,7 @@ export function handleDefeatEnemy(
   cmd: DefeatEnemy,
 ): EnemyDefeated[] {
   const { enemy, stats } = onTableEnemyOf(ctx, state, cmd.enemyId);
-  return [enemyDefeatedEvent(state, enemy, stats)];
+  return [enemyDefeatedEvent(ctx, state, enemy, stats)];
 }
 
 /**

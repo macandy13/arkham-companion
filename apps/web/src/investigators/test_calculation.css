@@ -52,29 +52,32 @@
   color: var(--color-accent-text);
 }
 
-/* A stepper: its label (with what it stands for under it), then − its number +. */
-#board dialog[data-shell] section[data-part='stepper'] {
+/*
+ * A stepper: its label (with what it stands for under it), then − its number +; also the supply
+ * shop's in an interlude (SupplyShopPicker).
+ */
+:is(#board dialog[data-shell], #interlude) section[data-part='stepper'] {
   display: flex;
   gap: var(--space-2);
   align-items: center;
 }
 
-#board dialog[data-shell] section[data-part='stepper'] > p {
+:is(#board dialog[data-shell], #interlude) section[data-part='stepper'] > p {
   display: grid;
   flex: 1;
   margin: 0;
 }
 
-#board dialog[data-shell] section[data-part='stepper'] > p > span {
+:is(#board dialog[data-shell], #interlude) section[data-part='stepper'] > p > span {
   color: var(--color-text-muted);
   font-size: var(--font-size-note);
 }
 
-#board dialog[data-shell] section[data-part='stepper'] > button {
+:is(#board dialog[data-shell], #interlude) section[data-part='stepper'] > button {
   border-radius: var(--radius-round);
 }
 
-#board dialog[data-shell] section[data-part='stepper'] > data {
+:is(#board dialog[data-shell], #interlude) section[data-part='stepper'] > data {
   min-width: var(--button-compact);
   font-family: var(--font-family-print);
   font-size: var(--font-size-title);

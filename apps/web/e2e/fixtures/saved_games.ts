@@ -9,8 +9,10 @@ import {
   investigatorCardStats,
   investigatorCode,
   investigatorId,
+  mapId,
   PlayTable,
   placeDoomOn,
+  placeLocationInFrontOf,
   zoneOf,
   type CardCode,
   type CardStats,
@@ -130,6 +132,43 @@ export function cluesToShareExport(title: string): Buffer {
       delta: 3,
     });
   return exportOf(title, table, 'clues_to_share');
+}
+
+/**
+ * An export file of a two-player game of The Gathering titled `title`, on Roland Banks' first
+ * turn, with the house's rooms put into play in front of the investigators by hand, as The
+ * Witching Hour's woods are: the Hallway and the Cellar in front of Roland Banks, the Attic in
+ * front of Daisy Walker. The Gathering's act forbids no lane, so none is greyed.
+ */
+export function roomsInFrontExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(theGatheringCards, [
+        investigatorCardStats(roland),
+        investigatorCardStats(daisy),
+      ]),
+      scenario: theGathering,
+    },
+    {
+      investigators: [
+        { id: rolandId, code: roland.code },
+        { id: daisyId, code: daisy.code },
+      ],
+      seed: 3,
+    },
+  );
+  const room = (code: CardCode) =>
+    Object.values(table.state.cards).find((card) => card.code === code)!.id;
+  const codes = GATHERING_CODES;
+  for (const [code, investigator] of [
+    [codes.hallway, rolandId],
+    [codes.cellar, rolandId],
+    [codes.attic, daisyId],
+  ] as const)
+    table.play(placeLocationInFrontOf(room(code), mapId('study'), investigator));
+  table.nextPhase();
+  table.startTurn(rolandId);
+  return exportOf(title, table, 'rooms_in_front');
 }
 
 /** When the first step of an export with its own steps was stored, and the time between steps. */
@@ -632,6 +671,42 @@ export function midnightMasksStartedExport(title: string): Buffer {
   );
   table.nextPhase();
   return exportOf(title, table, 'midnight_masks_started');
+}
+
+/** The invented catalog's Fake Seeker (`cards.json`), a seeker, with the stats it lists. */
+const fakeSeeker: InvestigatorCard = {
+  code: investigatorCode('90001'),
+  name: 'Fake Seeker',
+  health: 6,
+  sanity: 8,
+  skills: { willpower: 3, intellect: 4, combat: 2, agility: 3 },
+};
+const fakeSeekerId = investigatorId('fake_seeker');
+
+/**
+ * Like `midnightMasksStartedExport`, but for two: Roland Banks, a guardian, and the Fake Seeker,
+ * on Roland Banks' turn, so their pawns show two class colours and one turn ring.
+ */
+export function midnightMasksForTwoExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(theMidnightMasksCards, [
+        investigatorCardStats(roland),
+        investigatorCardStats(fakeSeeker),
+      ]),
+      scenario: theMidnightMasks,
+    },
+    {
+      investigators: [
+        { id: rolandId, code: roland.code },
+        { id: fakeSeekerId, code: fakeSeeker.code },
+      ],
+      seed: 3,
+    },
+  );
+  table.nextPhase();
+  table.startTurn(rolandId);
+  return exportOf(title, table, 'midnight_masks_for_two');
 }
 
 /**

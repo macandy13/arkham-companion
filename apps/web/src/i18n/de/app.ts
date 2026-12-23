@@ -366,6 +366,7 @@ export const appTexts = {
   },
   encounter: {
     drawFor: 'Für {{name}} ziehen',
+    exploreFor: 'Für {{name}} erkunden',
     drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
     drawnLabel: 'Gezogene Begegnungskarten',
@@ -376,6 +377,7 @@ export const appTexts = {
     },
     went: '{{card}}: {{place}}',
     wentFor: '{{card}} für {{name}}: {{place}}',
+    explored: '{{name}} hat {{card}} gefunden, zum Ins-Spiel-Bringen',
     place: {
       encounterDeck: 'zurück im Begegnungsdeck',
       encounterDiscard: 'Ablagestapel',
@@ -434,7 +436,34 @@ export const appTexts = {
   toast: { label: 'Nicht möglich', dismiss: 'OK', fallback: 'Das ist gerade nicht möglich.' },
   notice: { dismiss: 'OK' },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
-  scenarioDecks: { cultist: 'Kultistendeck', exploration: 'Erkundungsdeck' },
+  scenarioDecks: {
+    cultist: 'Kultistendeck',
+    exploration: 'Erkundungsdeck',
+    unknownPlaces: 'Unbekannte Orte',
+  },
+  /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
+  supplyShop: {
+    legend: '{{name}}: {{left}} von {{points}} Vorratspunkten übrig',
+    cost_one: '{{count}} Punkt',
+    cost_other: '{{count}} Punkte',
+  },
+  /** Supplies an investigator carries on an expedition (`CampaignInvestigator.supplies`), by `SupplyId`. */
+  supplies: {
+    provisions: 'Proviant',
+    medicine: 'Medizin',
+    rope: 'Seil',
+    blanket: 'Decke',
+    canteen: 'Feldflasche',
+    torches: 'Fackeln',
+    compass: 'Kompass',
+    map: 'Karte',
+    binoculars: 'Fernglas',
+    chalk: 'Kreide',
+    pendant: 'Anhänger',
+    gasoline: 'Benzin',
+    pocketknife: 'Taschenmesser',
+    pickaxe: 'Spitzhacke',
+  },
   reliance: {
     title: 'Was die App meldet',
     levels: {
@@ -540,6 +569,11 @@ export const appTexts = {
       left: 'Freier Platz links von {{location}}',
       above: 'Freier Platz über {{location}}',
     },
+    lane: {
+      name: 'Vor {{investigator}}',
+      inFrontOf: 'Vor',
+      cannotEnter: '{{investigator}} darf nicht hinein',
+    },
     symbols: {
       circle: 'Kreis',
       square: 'Quadrat',
@@ -566,6 +600,8 @@ export const appTexts = {
     printedAction: '{{action}}.',
     victory: 'Sieg {{points}}',
     abilities: 'Fähigkeiten und Erinnerungen',
+    cardText: 'Kartentext',
+    victoryText: 'Sieg {{points}}.',
     engagedWith: 'in einen Kampf verwickelt mit {{investigator}}',
     lead: 'Ermittlungsleiter',
     onTurn: 'am Zug',
@@ -947,6 +983,8 @@ export const appTexts = {
   attached: {
     title: 'Angehängt',
     attach: 'Karte anhängen',
+    more_one: '{{count}} weitere angehängte Karte',
+    more_other: '{{count}} weitere angehängte Karten',
     attachTo: 'Karte an {{host}} anhängen',
     changes: {
       value: '{{value}} {{by}}',
@@ -1185,6 +1223,7 @@ export const appTexts = {
     chooseEngagement: 'Wen verwickelt {{card}} in einen Kampf?',
     choosePrey: 'Wen wählt die Beute von {{card}}? Sieh auf der Karte nach.',
     chooseHunterOrder: 'Welcher Jäger bewegt sich zuerst?',
+    chooseCoveringLocation: 'Welcher Ort kommt auf {{card}}?',
     chooseDrawOrder: 'Welche gezogene Karte handelst du zuerst ab?',
     chooseHunterTarget: 'Wen jagt {{card}}?',
     chooseEnemyDestination: 'Wohin bewegt sich {{card}}?',
@@ -1274,6 +1313,9 @@ export const appTexts = {
     mental: 'Seelisch',
     traumaCount: '{{count}} Trauma',
     earnedCards: 'Verd. Storyvorteile / Schwächen',
+    supplies: 'Vorräte',
+    supply_one: '{{supply}}',
+    supply_other: '{{supply}} ×{{count}}',
     fate: { killed: 'getötet', insane: 'wahnsinnig', devoured: 'verschlungen' },
     scenarios: 'Szenarien',
     noResolution: 'keine Auflösung',
@@ -1341,6 +1383,10 @@ export const appTexts = {
     insane: '{{name}} ist wahnsinnig',
     devoured: '{{name}} ist verschlungen',
     earnCard: '{{name}} erhält {{card}}',
+    gainSupplies_one: '{{name}} nimmt {{supply}} mit',
+    gainSupplies_other: '{{name}} nimmt {{count}}× {{supply}} mit',
+    useSupplies_one: '{{name}} verbraucht {{supply}}',
+    useSupplies_other: '{{name}} verbraucht {{count}}× {{supply}}',
     addToken: '$t(chaosBag.addToken)',
     removeToken: '$t(chaosBag.remove)',
     campaignEnds: {
@@ -1348,6 +1394,8 @@ export const appTexts = {
       lost: 'Die Kampagne endet: Die Ermittler haben verloren.',
       survived: 'Die Kampagne endet.',
     },
+    replay:
+      'Spielt dieses Szenario noch einmal ab seinem Aufbau: Sonst kommt nichts aus diesem Spiel ins Kampagnenlogbuch, und niemand erhält Erfahrung.',
     failed:
       'Das Kampagnenlogbuch hat diese Änderungen abgelehnt, es wurde nichts eingetragen. Prüft die Auswahl und versucht es erneut.',
     later: 'Noch nicht',
@@ -1373,6 +1421,10 @@ export const appTexts = {
       yes: 'Mindestens {{count}} Namen unter „{{heading}}“.',
       no: 'Weniger als {{count}} Namen unter „{{heading}}“.',
     },
+    atLeastCount: {
+      yes: '{{count}} oder mehr Striche unter „{{heading}}“.',
+      no: 'Weniger als {{count}} Striche unter „{{heading}}“.',
+    },
     listsName: {
       yes: '{{name}} steht unter „{{heading}}“.',
       no: '{{name}} steht nicht unter „{{heading}}“.',
@@ -1385,6 +1437,7 @@ export const appTexts = {
       setAside_other: '{{cards}} werden beiseitegelegt',
       spawn: '{{card}} erscheint in {{location}}',
       chaosTokens: '{{tokens}} kommt in den Chaosbeutel',
+      chaosTokensRemoved: 'Alle Marker {{tokens}} verlassen den Chaosbeutel für die Kampagne',
       startClues_one: 'Jeder Ermittler beginnt mit {{count}} Hinweis',
       startClues_other: 'Jeder Ermittler beginnt mit {{count}} Hinweisen',
       spawnAtRandom_one: '1 zufällige Karte aus {{cards}} erscheint an einem Ort aus {{locations}}',

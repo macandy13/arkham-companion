@@ -11,24 +11,26 @@
     Test: [`packages/engine/src/board_view.test.ts › locations › counts the facedown cards beneath a location, never naming them`](../../packages/engine/src/board_view.test.ts#L518)
   - An attachment is in play while its host is.
   - A card put into play next to the act or agenda deck (Tough Crowd: "Put … into play next to the agenda deck"; Ooze and Filth: "… next to the act deck") is in play at no location, so its abilities are active. It has no host, so it stays as the deck advances until its own effect discards it: our reading of the card text, as no RR line names this spot. An agenda advance still removes its doom, like all doom in play.
-    Test: [`packages/engine/src/doom.test.ts › a card next to the act or agenda deck › keeps tough_crowd next to the $deck deck and in play as the deck advances`](../../packages/engine/src/doom.test.ts#L1035)
-    Test: [`packages/engine/src/doom.test.ts › a card next to the act or agenda deck › loses the doom on tough_crowd as the agenda advances, like all doom in play`](../../packages/engine/src/doom.test.ts#L1048)
+    Test: [`packages/engine/src/doom.test.ts › a card next to the act or agenda deck › keeps tough_crowd next to the $deck deck and in play as the deck advances`](../../packages/engine/src/doom.test.ts#L1054)
+    Test: [`packages/engine/src/doom.test.ts › a card next to the act or agenda deck › loses the doom on tough_crowd as the agenda advances, like all doom in play`](../../packages/engine/src/doom.test.ts#L1067)
 - A card whose back is a card of its own (a Bystander's story side, the Organist's other side) turns into that card where it stands, either way, keeping its tokens and attachments: flipping doesn't leave play ([Leaves Play](https://arkhamdb.com/rules#Leaves_Play)). An encounter card's back and an act's or agenda's b side don't turn over by hand (an act or agenda turns over by advancing).
-  Test: [`packages/engine/src/card_sides.test.ts › FlipCard › turns an enemy into the story card on its back, where it was and with its damage`](../../packages/engine/src/card_sides.test.ts#L43)
-  Test: [`packages/engine/src/card_sides.test.ts › FlipCard › turns the story card back into the enemy on its front`](../../packages/engine/src/card_sides.test.ts#L57)
-  Test: [`packages/engine/src/card_sides.test.ts › FlipCard › refuses to turn over $name`](../../packages/engine/src/card_sides.test.ts#L118)
+  Test: [`packages/engine/src/card_sides.test.ts › FlipCard › turns an enemy into the story card on its back, where it was and with its damage`](../../packages/engine/src/card_sides.test.ts#L49)
+  Test: [`packages/engine/src/card_sides.test.ts › FlipCard › turns the story card back into the enemy on its front`](../../packages/engine/src/card_sides.test.ts#L63)
+  Test: [`packages/engine/src/card_sides.test.ts › FlipCard › refuses to turn over $name`](../../packages/engine/src/card_sides.test.ts#L124)
   - The app offers Turn over only for a card whose back is a card of its own; an unrevealed location turns over by its reveal instead.
-    Test: [`packages/engine/src/card_sides.test.ts › the board view of a card’s sides › says whether $name turns over`](../../packages/engine/src/card_sides.test.ts#L311)
+    Test: [`packages/engine/src/card_sides.test.ts › the board view of a card’s sides › says whether $name turns over`](../../packages/engine/src/card_sides.test.ts#L358)
     Test: [`apps/web/src/screens/CardSideActions.test.tsx › CardSideActions › turns the villager into the card on its back, and lets the view close`](../../apps/web/src/screens/CardSideActions.test.tsx#L50)
+  - A card effect turns cards over the same way (The Wages of Sin's The Hanged Man · XII, on its back: "Flip each location to its Spectral side"), each location keeping what is on it; a location already on its Spectral side stays there, as the card turns each one only to that side.
+    Test: [`packages/engine/src/card_sides.test.ts › a card effect that turns cards over › turns the hall to its Spectral side with its clue as the agenda advances, and leaves the Spectral brook as it is`](../../packages/engine/src/card_sides.test.ts#L151)
 - A location replaced by a set-aside version of it (`SwapCard`; The Circle Undone's Spectral locations, Carcosa's copies of Dim Carcosa) keeps its place. Only locations swap, as on every card that swaps in a set-aside version; an enemy swapped in would leave open whom it engages. The investigators, enemies and attachments at it go to the version, and the replaced card waits set aside. A location's version enters unrevealed (Core Rulebook, "Putting locations into play"), so its reveal places its own clues. Each card keeps its own tokens unless the card says otherwise ([Switch and Swap](https://arkhamdb.com/rules#Switch_and_Swap)), so the replaced card's leave play with it; The Circle Undone's texts move them ("all tokens and cards at the former location are now at the new location"), which the players choose as they swap.
-  Test: [`packages/engine/src/card_sides.test.ts › SwapCard › puts the Spectral version where the hall was, unrevealed, with everything on it and in it`](../../packages/engine/src/card_sides.test.ts#L148)
-  Test: [`packages/engine/src/card_sides.test.ts › SwapCard › on a swap, $name`](../../packages/engine/src/card_sides.test.ts#L174)
-  Test: [`packages/engine/src/card_sides.test.ts › SwapCard › places the Spectral version’s own clues when it is revealed, beside those it was given`](../../packages/engine/src/card_sides.test.ts#L187)
-  Test: [`packages/engine/src/card_sides.test.ts › SwapCard › sets the hall aside in place of its Spectral version, ready to swap back`](../../packages/engine/src/card_sides.test.ts#L200)
-  Test: [`packages/engine/src/card_sides.test.ts › SwapCard › refuses to swap $name`](../../packages/engine/src/card_sides.test.ts#L233)
+  Test: [`packages/engine/src/card_sides.test.ts › SwapCard › puts the Spectral version where the hall was, unrevealed, with everything on it and in it`](../../packages/engine/src/card_sides.test.ts#L195)
+  Test: [`packages/engine/src/card_sides.test.ts › SwapCard › on a swap, $name`](../../packages/engine/src/card_sides.test.ts#L221)
+  Test: [`packages/engine/src/card_sides.test.ts › SwapCard › places the Spectral version’s own clues when it is revealed, beside those it was given`](../../packages/engine/src/card_sides.test.ts#L234)
+  Test: [`packages/engine/src/card_sides.test.ts › SwapCard › sets the hall aside in place of its Spectral version, ready to swap back`](../../packages/engine/src/card_sides.test.ts#L247)
+  Test: [`packages/engine/src/card_sides.test.ts › SwapCard › refuses to swap $name`](../../packages/engine/src/card_sides.test.ts#L280)
   Test: [`apps/web/src/screens/CardSideActions.test.tsx › CardSideActions › gives the Balcony’s clue to its version from the menu`](../../apps/web/src/screens/CardSideActions.test.tsx#L88)
   - The versions offered for a location are the set-aside locations with its name; a card out of play has none.
-    Test: [`packages/engine/src/card_sides.test.ts › the board view of a card’s sides › offers as versions of $name`](../../packages/engine/src/card_sides.test.ts#L319)
+    Test: [`packages/engine/src/card_sides.test.ts › the board view of a card’s sides › offers as versions of $name`](../../packages/engine/src/card_sides.test.ts#L366)
     Test: [`apps/web/src/screens/CardSideActions.test.tsx › CardSideActions › swaps the Balcony for its only set-aside version with one tap`](../../apps/web/src/screens/CardSideActions.test.tsx#L68)
 - A card that leaves play loses its tokens, its attachments are discarded and lasting effects on it expire (a lasting modifier on it too) ([Leaves Play](https://arkhamdb.com/rules#Leaves_Play)): Escape the Dorms removes Your Friend's Room with its Fire! and sets the Servant of Flame aside without its damage.
   Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › discards what is attached to the hall and its clues when it is removed from the game`](../../packages/engine/src/engine.test.ts#L487)
@@ -140,8 +142,8 @@
 - An engaged enemy is at its investigator's location, so "each enemy at X" includes enemies engaged with investigators at X.
   Test: [`packages/engine/src/conditions.test.ts › a condition on the enemies at your location › gives alice $horror horror while the ghoul is $ghoulIs`](../../packages/engine/src/conditions.test.ts#L69)
 - An [action ability](https://arkhamdb.com/rules#Abilities) ("[action]: …") on an encounter or scenario card is taken as an action in the investigator's own turn. Who may take it depends on where the card is:
-  Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › lets bob take the action of $name`](../../packages/engine/src/card_actions.test.ts#L213)
-  Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › rejects bob taking the action of $name`](../../packages/engine/src/card_actions.test.ts#L283)
+  Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › lets bob take the action of $name`](../../packages/engine/src/card_actions.test.ts#L217)
+  Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › rejects bob taking the action of $name`](../../packages/engine/src/card_actions.test.ts#L287)
   - a location's by investigators at that location,
   - an enemy's by investigators at its location (engaged with it or not),
   - a card's in a threat area by investigators at that investigator's location,
@@ -159,8 +161,8 @@
   - [Forced abilities](timing-of-forced-effects.md) on the same timing point resolve before reactions to it.
     Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › resolves a forced ability on the same discovery before it asks about the reaction`](../../packages/engine/src/triggers.test.ts#L3488)
 - [Limits](https://arkhamdb.com/rules#Limits_and_Maximums): "(Limit once per turn/round/phase/game.)" counts each investigator's uses apart, "(Group limit once per game.)" everyone's together; "twice per round" allows two.
-  Test: [`packages/engine/src/card_actions.test.ts › action limits › rejects a second use in the same turn with a limit once per $per`](../../packages/engine/src/card_actions.test.ts#L418)
-  Test: [`packages/engine/src/card_actions.test.ts › limits of a free action › allows two uses in a turn, not three, when limited twice per round`](../../packages/engine/src/card_actions.test.ts#L543)
+  Test: [`packages/engine/src/card_actions.test.ts › action limits › rejects a second use in the same turn with a limit once per $per`](../../packages/engine/src/card_actions.test.ts#L422)
+  Test: [`packages/engine/src/card_actions.test.ts › limits of a free action › allows two uses in a turn, not three, when limited twice per round`](../../packages/engine/src/card_actions.test.ts#L547)
   Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › Return to the Midnight Masks locations › moves alice from the Return to Northside to an Arkham location, once per game`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L60)
   - A forced ability with a limit fires no more often than it allows, and again in the next period. "The first time an investigator … each round" counts everyone's triggers together: our reading of the card's "an investigator", no ruling found.
     Test: [`packages/engine/src/ability_uses.test.ts › a forced ability with a limit › fires only the first time alice enters the attic in a round with a limit once per round`](../../packages/engine/src/ability_uses.test.ts#L43)
@@ -176,21 +178,21 @@
     Test: [`packages/engine/src/ability_uses.test.ts › a limited forced ability that would change nothing › records its use before it looks ahead, so one that places doom on itself places it once`](../../packages/engine/src/ability_uses.test.ts#L179)
   - A turn is one investigator's turn: a free action taken in alice's turn and again in bob's is used once in each turn.
   - Engine convention (no official ruling found): outside every turn (a free action in the mythos or enemy phase) the uses of one phase count as one turn, since no turn is in progress to tell them apart.
-    Test: [`packages/engine/src/card_actions.test.ts › limits of a free action › counts the uses outside every turn in one phase as one turn: once per turn in the enemy phase`](../../packages/engine/src/card_actions.test.ts#L535)
+    Test: [`packages/engine/src/card_actions.test.ts › limits of a free action › counts the uses outside every turn in one phase as one turn: once per turn in the enemy phase`](../../packages/engine/src/card_actions.test.ts#L539)
   - A card that leaves play and comes back is a new instance with fresh uses, and so is a set-aside version swapped in for it. A card turned over to a back of its own starts afresh too: our reading, as no rule says, and the uses counted the other side's abilities.
-    Test: [`packages/engine/src/card_sides.test.ts › a card that changes › offers the action of the card on its back afresh, though alice used the front’s`](../../packages/engine/src/card_sides.test.ts#L274)
-    Test: [`packages/engine/src/card_sides.test.ts › a card that changes › offers the action of its new card afresh, though alice used the old card’s`](../../packages/engine/src/card_sides.test.ts#L263)
+    Test: [`packages/engine/src/card_sides.test.ts › a card that changes › offers the action of the card on its back afresh, though alice used the front’s`](../../packages/engine/src/card_sides.test.ts#L321)
+    Test: [`packages/engine/src/card_sides.test.ts › a card that changes › offers the action of its new card afresh, though alice used the old card’s`](../../packages/engine/src/card_sides.test.ts#L310)
   - "Max X per period" counts the uses of all copies of a card (by title) for all players; no scenario card has one yet, so the engine has no maximum.
   - An action whose effect can't change the game state can't be taken ([Triggered Abilities](https://arkhamdb.com/rules#Triggered_Abilities)), so its limit isn't used up either: St. Mary's Hospital ("Heal 3 damage") with no damage isn't offered.
-    Test: [`packages/engine/src/card_actions.test.ts › actions that would change nothing › neither offers nor accepts healing alice with no damage`](../../packages/engine/src/card_actions.test.ts#L567)
-    Test: [`packages/engine/src/card_actions.test.ts › actions that would change nothing › offers and heals alice with 1 damage`](../../packages/engine/src/card_actions.test.ts#L577)
+    Test: [`packages/engine/src/card_actions.test.ts › actions that would change nothing › neither offers nor accepts healing alice with no damage`](../../packages/engine/src/card_actions.test.ts#L571)
+    Test: [`packages/engine/src/card_actions.test.ts › actions that would change nothing › offers and heals alice with 1 damage`](../../packages/engine/src/card_actions.test.ts#L581)
   - An action whose effect is done at the table (no effect the engine runs) is always offered.
   - Engine reading (unverified, no official ruling found): Spreading Flames' agendas' Parley ("Test [intellect] (2). If you succeed, discard a Bystander enemy at your location") is offered only with a Bystander at the taker's location, since the test alone would act on nothing.
     Test: [`packages/scenarios/src/spreading_flames/cards.test.ts › Spreading Flames card abilities › the agendas' Parley › refuses the Parley with the only Bystander at the Dormitories, away from alice`](../../packages/scenarios/src/spreading_flames/cards.test.ts#L967)
   - The rule holds for every triggered ability, reactions included; Arkham Sanatorium's reaction stays offered with no horror to heal, since its [[Ally]] half is done at the table.
 - [Costs](https://arkhamdb.com/rules#Costs): the text before the colon ("Spend 5 resources:") is paid in full before the effect; an action whose cost can't be paid can't be taken.
-  Test: [`packages/engine/src/card_actions.test.ts › action costs › makes alice with 5 resources pay 2 before the action scares her`](../../packages/engine/src/card_actions.test.ts#L600)
-  Test: [`packages/engine/src/card_actions.test.ts › action costs › neither offers nor accepts the action from alice with 1 resource`](../../packages/engine/src/card_actions.test.ts#L608)
+  Test: [`packages/engine/src/card_actions.test.ts › action costs › makes alice with 5 resources pay 2 before the action scares her`](../../packages/engine/src/card_actions.test.ts#L604)
+  Test: [`packages/engine/src/card_actions.test.ts › action costs › neither offers nor accepts the action from alice with 1 resource`](../../packages/engine/src/card_actions.test.ts#L612)
   - Attacks of opportunity come after the costs are paid; the engine pays the action itself before them, but the card's clue or resource cost after them for now.
   - Card rulings: [Costs of card actions and basic actions](cards/action-costs.md).
 - An effect's target must be one it would change ([Target](https://arkhamdb.com/rules#Target)): "heal 1 horror from an investigator at this location" offers only those with horror, and heals the only one without asking.

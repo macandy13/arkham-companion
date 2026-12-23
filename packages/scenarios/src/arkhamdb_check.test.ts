@@ -23,8 +23,19 @@ import { smokeAndMirrorsCardDefs } from './smoke_and_mirrors/cards';
 import { spreadingFlamesCardDefs } from './spreading_flames/cards';
 import { theDevourerBelowCardDefs } from './the_devourer_below/cards';
 import { twilightEstateCardDefs } from './disappearance_at_the_twilight_estate/cards';
+import { WITCHING_HOUR_CODES, witchingHourCardDefs } from './the_witching_hour/cards';
+import { DEATHS_DOORSTEP_CODES, deathsDoorstepOwnCardDefs } from './at_deaths_doorstep/cards';
+import { secretNameOwnCardDefs } from './the_secret_name/cards';
 import { GATHERING_SETS, theGatheringCardDefs } from './the_gathering/cards';
 import { MIDNIGHT_MASKS_CODES, theMidnightMasksCardDefs } from './the_midnight_masks/cards';
+import { DOOM_OF_EZTLI_SETS, doomOfEztliCardDefs } from './the_doom_of_eztli/cards';
+import { untamedWildsCardDefs } from './the_untamed_wilds/cards';
+import {
+  THREADS_OF_FATE_CODES,
+  THREADS_OF_FATE_SETS,
+  threadsOfFateCardDefs,
+} from './threads_of_fate/cards';
+import { BOUNDARY_BEYOND_SETS, boundaryBeyondCardDefs } from './the_boundary_beyond/cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
 // typo can't hide. It needs the cards `pnpm carddata:fetch` caches (never committed), so it runs
@@ -50,6 +61,7 @@ interface PrintedStats {
   damage?: number;
   horror?: number;
   victory?: number;
+  vengeance?: number;
   doom?: string;
   /** Keywords by name, each with its detail, one line each (`keywordLine`: "spawn: Attic"). */
   keywords: string[];
@@ -108,6 +120,8 @@ function enteredStats(stats: CardStats): PrintedStats {
     damage: stats.damage,
     horror: stats.horror,
     victory: stats.victory,
+    // An act gains its vengeance on its back ("It gains Vengeance 1"), which ArkhamDB doesn't list.
+    vengeance: stats.typeCode === 'act' ? undefined : stats.vengeance,
     doom: stats.doom && printedValue(stats.doom),
     keywords: (stats.keywords ?? []).map(keywordLine).sort(),
     imageSrc: stats.imageSrc,
@@ -144,6 +158,7 @@ function arkhamDbStats(def: CardDef): PrintedStats {
     damage: def.damage ?? (enemy ? 0 : undefined),
     horror: def.horror ?? (enemy ? 0 : undefined),
     victory: def.victory,
+    vengeance: def.vengeance,
     doom: scaled(def.doom, false),
     // Elite is a trait on ArkhamDB, which `parseKeywords` also lists as a keyword; the traits
     // compare it already, and the hand-entered cards keep it a trait only.
@@ -157,7 +172,7 @@ function arkhamDbStats(def: CardDef): PrintedStats {
 }
 
 /** The ArkhamDB packs whose hand-entered cards this check holds to the fetched ones. */
-type CheckedPack = 'core' | 'rtnotz' | 'core_2026' | 'tcu' | 'cob';
+type CheckedPack = 'core' | 'rtnotz' | 'core_2026' | 'tcu' | 'tsn' | 'cob' | 'tfa' | 'tof' | 'tbb';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -174,12 +189,29 @@ function cachedPack(pack: CheckedPack): readonly CardDef[] {
 /**
  * Cards ArkhamDB doesn't list as cards of their own: The Masked Hunter and Narôgath are the reverse
  * sides of the two agenda 1 versions (01121a, 50026a), and the Vault of Earthly Demise that of
- * Return to the Devourer Below's scenario card (50032a), which the pack data only links to.
+ * Return to the Devourer Below's scenario card (50032a) and the Witches' Circle that of The Witching
+ * Hour's act 3 (05055), which the pack data only links to. Josef Meiger (05085) is the other way
+ * round: the pack lists only his story side, Josef's Plan (05085b). Threads of Fate's acts whose
+ * reverse side is a location, a Bystander or an Elite enemy (04117a and the like) only link to it.
  */
 const reverseSides: readonly string[] = [
   MIDNIGHT_MASKS_CODES.theMaskedHunter,
   RETURN_TO_THE_MIDNIGHT_MASKS_CODES.narogath,
   RETURN_TO_THE_DEVOURER_BELOW_CODES.vaultOfEarthlyDemise,
+  WITCHING_HOUR_CODES.witchesCircle,
+  DEATHS_DOORSTEP_CODES.josefMeiger,
+  ...[
+    THREADS_OF_FATE_CODES.eztliExhibit,
+    THREADS_OF_FATE_CODES.harlanEarnstone,
+    THREADS_OF_FATE_CODES.cursedHarlanEarnstone,
+    THREADS_OF_FATE_CODES.henryDeveau,
+    THREADS_OF_FATE_CODES.arkhamPoliceStation,
+    THREADS_OF_FATE_CODES.trainTracks,
+    THREADS_OF_FATE_CODES.conspiratorHenryDeveau,
+    THREADS_OF_FATE_CODES.blackCave,
+    THREADS_OF_FATE_CODES.mariaDeSilva,
+    THREADS_OF_FATE_CODES.conspiratorMariaDeSilva,
+  ],
 ];
 
 /** Each hand-entered card with a label for the test name. */
@@ -226,8 +258,11 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...twilightEstateCardDefs.filter(
         (card) => card.encounterCode !== GATHERING_SETS.chillingCold,
       ),
+      ...witchingHourCardDefs,
+      ...deathsDoorstepOwnCardDefs,
     ],
   },
+  { campaign: 'The Circle Undone', pack: 'tsn', cards: secretNameOwnCardDefs },
   {
     campaign: 'Children of Blood',
     pack: 'cob',
@@ -255,6 +290,30 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     pack: 'cob',
     // The shared sets are held to their packs above.
     cards: bloodMoneyCardDefs.filter((card) => card.encounterCode === BLOOD_MONEY_SETS.bloodMoney),
+  },
+  {
+    campaign: 'The Forgotten Age',
+    pack: 'tfa',
+    // Ancient Evils and Chilling Cold are the Core Set's sets, held to the Core Set pack above;
+    // The Doom of Eztli shares the Forgotten Age sets with The Untamed Wilds, so only its own.
+    cards: [
+      ...untamedWildsCardDefs.filter((card) => card.encounterCode !== GATHERING_SETS.ancientEvils),
+      ...doomOfEztliCardDefs.filter((card) => card.encounterCode === DOOM_OF_EZTLI_SETS.eztli),
+    ],
+  },
+  {
+    campaign: 'Threads of Fate',
+    pack: 'tof',
+    cards: threadsOfFateCardDefs.filter(
+      (card) => card.encounterCode === THREADS_OF_FATE_SETS.threadsOfFate,
+    ),
+  },
+  {
+    campaign: 'The Boundary Beyond',
+    pack: 'tbb',
+    cards: boundaryBeyondCardDefs.filter(
+      (card) => card.encounterCode === BOUNDARY_BEYOND_SETS.theBoundaryBeyond,
+    ),
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);

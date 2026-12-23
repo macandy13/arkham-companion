@@ -8,10 +8,12 @@ import {
   type InvestigatorCode,
   type ProposedChange,
   type StoryValue,
+  type SupplyPicks,
 } from '@arkham/engine';
 import { scenarioCardName } from '../scenarios/scenarioCatalog';
 import { ChoiceRows } from '../screens/ChoiceRows';
 import { flagNoteKey } from './CampaignSheets';
+import { SupplyShopPicker } from './SupplyShopPicker';
 
 /** Where a change goes on the log page, which is how the list is grouped. */
 type ChangeGroup = 'notes' | 'investigators' | 'chaosBag' | 'atTheTable';
@@ -23,7 +25,9 @@ const GROUPS: readonly ChangeGroup[] = ['notes', 'investigators', 'chaosBag', 'a
  * with the steps the players do at the table. A `choice` (a defeat by damage and horror at once,
  * a story card one of several investigators earns) asks the players to pick: `picks` holds the
  * option picked for each, by the change's index, the first until they pick (`confirmedCommands`).
- * `idPrefix` keeps the ids and radio names of two lists apart.
+ * An investigator's supply shop (an interlude's `supplyShop`) asks what they buy: `shopPicks`
+ * holds each shop's picks by the change's index, nothing until they buy. `idPrefix` keeps the ids
+ * and radio names of two lists apart.
  */
 export function ProposedChanges({
   changes,
@@ -31,12 +35,19 @@ export function ProposedChanges({
   onPick,
   describe,
   idPrefix,
+  shopPicks = new Map(),
+  onShopPicks = () => {},
+  nameOf = (code) => code,
 }: {
   readonly changes: readonly ProposedChange[];
   readonly picks: ReadonlyMap<number, number>;
   readonly onPick: (index: number, option: number) => void;
   readonly describe: (command: CampaignCommand) => string;
   readonly idPrefix: string;
+  readonly shopPicks?: ReadonlyMap<number, SupplyPicks>;
+  readonly onShopPicks?: (index: number, picks: SupplyPicks) => void;
+  /** The printed name of the investigator a shop is for. */
+  readonly nameOf?: (code: InvestigatorCode) => string;
 }) {
   const { t } = useTranslation();
   const indexed = changes.map((change, index) => ({ change, index }));
@@ -52,6 +63,15 @@ export function ProposedChanges({
             <li key={index}>
               {change.kind === 'byHand' && t(change.textKey)}
               {change.kind === 'command' && describe(change.command)}
+              {change.kind === 'supplyShop' && (
+                <SupplyShopPicker
+                  name={nameOf(change.code)}
+                  shop={change.shop}
+                  points={change.points}
+                  picks={shopPicks.get(index) ?? {}}
+                  onPicks={(next) => onShopPicks(index, next)}
+                />
+              )}
               {change.kind === 'choice' && (
                 <ChoiceRows
                   legend={t('resolution.pickOne')}
@@ -72,13 +92,19 @@ export function ProposedChanges({
   });
 }
 
-/** The commands `changes` confirm with `picks`: each command, and the picked option of each choice. */
+/**
+ * The commands `changes` confirm with `picks` and `shopPicks`: each command, the picked option of
+ * each choice and what each investigator bought in a shop.
+ */
 export function confirmedCommands(
   changes: readonly ProposedChange[],
   picks: ReadonlyMap<number, number>,
+  shopPicks: ReadonlyMap<number, SupplyPicks> = new Map(),
 ): CampaignCommand[] {
   return changes.flatMap((change, index): CampaignCommand[] => {
     if (change.kind === 'command') return [change.command];
+    if (change.kind === 'supplyShop')
+      return campaign.purchaseCommands(change.shop, change.code, shopPicks.get(index) ?? {});
     if (change.kind !== 'choice') return [];
     const picked = picks.get(index) ?? 0;
     return change.options.slice(picked, picked + 1);
@@ -96,6 +122,8 @@ function groupOf(change: ProposedChange): ChangeGroup {
     }
     case 'command':
       return commandGroup(change.command);
+    case 'supplyShop':
+      return 'investigators';
     default:
       return assertNever(change);
   }
@@ -107,6 +135,7 @@ function commandGroup(command: CampaignCommand): ChangeGroup {
     case 'EndCampaign':
     case 'StartCampaign':
     case 'AdvanceScenario':
+    case 'ReplayScenario':
     case 'CompleteInterlude':
     case 'AdjustCampaign':
       return 'notes';
@@ -120,6 +149,9 @@ function commandGroup(command: CampaignCommand): ChangeGroup {
     case 'MarkInsane':
     case 'MarkDevoured':
     case 'EarnCard':
+    case 'GainSupplies':
+    case 'UseSupplies':
+    case 'UseGroupSupplies':
     case 'ReplaceInvestigator':
     case 'LeaveCampaign':
     case 'JoinCampaign':
@@ -188,12 +220,31 @@ export function useDescribeCommand(
           name: nameOf(command.code),
           card: scenarioCardName(command.card),
         });
+      case 'GainSupplies':
+      case 'UseSupplies':
+        return t(`resolution.${command.type === 'GainSupplies' ? 'gainSupplies' : 'useSupplies'}`, {
+          name: nameOf(command.code),
+          supply: t(`supplies.${command.supply}`),
+          count: command.count,
+        });
+      case 'UseGroupSupplies':
+        return command.uses
+          .map(({ code, count }) =>
+            t('resolution.useSupplies', {
+              name: nameOf(code),
+              supply: t(`supplies.${command.supply}`),
+              count,
+            }),
+          )
+          .join(', ');
       case 'AddChaosToken':
         return t('resolution.addToken', { token: t(`chaosToken.${command.token}`) });
       case 'RemoveChaosToken':
         return t('resolution.removeToken', { token: t(`chaosToken.${command.token}`) });
       case 'EndCampaign':
         return t(`resolution.campaignEnds.${command.result}`);
+      case 'ReplayScenario':
+        return t('resolution.replay');
       case 'StartCampaign':
       case 'SpendXp':
       case 'ReplaceInvestigator':

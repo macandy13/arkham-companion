@@ -7,6 +7,7 @@ import {
   type CampaignLog,
   type LogCondition,
   type StoryCondition,
+  type StoryValue,
 } from './campaign/campaign_log';
 import {
   cardStats,
@@ -34,6 +35,7 @@ import {
   type MapId,
   type ScenarioId,
 } from './ids';
+import { encounterPilesOfCode } from './encounter_decks';
 import { investigatorCard } from './investigator_cards';
 import { layoutOf, type Edge, type GridCell, type MapSpec } from './map';
 import { CommandRejected } from './rejection';
@@ -137,6 +139,12 @@ export interface ShuffleStep {
    * ("Shuffle the Cultist deck and remove 3 random cards from it, without looking at them").
    */
   keep?: number;
+  /**
+   * Shuffles only the bottom `bottom` cards of `zone`, leaving those above them in place ("shuffle
+   * the Witch House Ruins and three other random Unknown Places together to form the bottom four
+   * cards"). The whole zone when absent.
+   */
+  bottom?: number;
 }
 
 /**
@@ -274,6 +282,52 @@ export interface OneAtRandomStep {
 export interface AddChaosTokensStep {
   kind: 'addChaosTokens';
   tokens: readonly ChaosToken[] | Readonly<Record<Difficulty, readonly ChaosToken[]>>;
+  /**
+   * `campaign` for "add 1 cultist token to the chaos bag for the remainder of the campaign" (a
+   * scenario introduction's choice): in a campaign game the tokens also join the campaign's bag at
+   * the resolution, as a change made during play would (`GameState.chaosBagChanges`); a standalone
+   * game leaves them out, as its standalone bag already stands for the campaign so far ("Do not
+   * alter the contents of the chaos bag during the intro", Threads of Fate). Absent, they are the
+   * scenario's alone.
+   */
+  lasts?: 'campaign';
+}
+
+/**
+ * Removes every token of the given kinds from the chaos bag for the rest of the campaign, as a
+ * scenario introduction's choice does ("remove all cultist and tablet tokens from the chaos bag
+ * and replace them with 1 elder thing token", Threads of Fate): in a campaign game the bag's tokens
+ * of those kinds leave as changes that last for the campaign (`GameState.chaosBagChanges`), before
+ * the setup's own `lasts: 'campaign'` tokens join it, so the replacement isn't taken out again. A
+ * standalone game leaves its bag as it is, as with those added tokens.
+ */
+export interface RemoveChaosTokensStep {
+  kind: 'removeChaosTokens';
+  tokens: readonly ChaosToken[];
+  lasts: 'campaign';
+}
+
+/**
+ * A story record a scenario introduction's choice makes before setup, which the setup's later
+ * `when` steps read:
+ * - "record in your Campaign Log that you are forging your own path": in a campaign game the
+ *   game's copy of the log holds it and the resolution writes it into the campaign log
+ *   (`RecordCampaignStory`);
+ * - with `lasts: 'scenario'`, "remember that you listened to Ichtaca's tale", which the Rules
+ *   Reference keeps out of the campaign log ("Remember that…"): only the setup reads it.
+ * A standalone game only reads either during setup.
+ */
+export interface RecordStep {
+  kind: 'record';
+  key: string;
+  value: StoryValue;
+  lasts?: 'scenario';
+}
+
+/** A story record a setup writes (`RecordStep`), as `StartScenario.records` carries it. */
+export interface SetupRecord {
+  readonly key: string;
+  readonly value: StoryValue;
 }
 
 /**
@@ -338,6 +392,8 @@ type PlacingStep =
   | DealInFrontStep
   | InvestigatorsStartWithStep
   | AddChaosTokensStep
+  | RemoveChaosTokensStep
+  | RecordStep
   | ByHandStep;
 
 /** Mixed into the setup seed for the location picks (`withPickedLocations`). */
@@ -404,8 +460,14 @@ interface SetupDraft {
   readonly cards: readonly DraftCard[];
   /** Where each investigator begins, once a step has placed them. */
   readonly investigatorLocations: Readonly<Partial<Record<InvestigatorId, InstanceId>>>;
-  /** Tokens `addChaosTokens` steps add to the bag. */
+  /** Tokens `addChaosTokens` steps add to the bag for the scenario. */
   readonly chaosTokens: readonly ChaosToken[];
+  /** Tokens `addChaosTokens` steps add for the rest of the campaign (`lasts: 'campaign'`). */
+  readonly campaignChaosTokens: readonly ChaosToken[];
+  /** Kinds `removeChaosTokens` steps take out of the bag for the rest of the campaign. */
+  readonly campaignChaosTokensRemoved: readonly ChaosToken[];
+  /** The story records `record` steps write, in setup order. */
+  readonly records: readonly SetupRecord[];
   /** Clues each investigator begins with (`investigatorsStartWith`). */
   readonly investigatorClues: number;
   /** The translation keys of the `byHand` steps taken, in setup order. */
@@ -449,12 +511,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
   const difficulty = log ? log.difficulty : options.difficulty;
   const steps = withPickedLocations(
     placingSteps(def.setup, {
-      facts: {
-        story: log?.story ?? {},
-        playerCount,
-        difficulty,
-        chaosBag: log ? log.chaosBag : def.chaosBag[difficulty],
-      },
+      facts: setupFacts(def, { campaign: log, difficulty, playerCount }),
       choices: options.choices ?? {},
       pick: seededPicker(options.seed ^ STEP_PICK_STREAM),
     }),
@@ -478,6 +535,9 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     ],
     investigatorLocations: {},
     chaosTokens: [],
+    campaignChaosTokens: [],
+    campaignChaosTokensRemoved: [],
+    records: [],
     investigatorClues: 0,
     byHand: [],
   };
@@ -502,6 +562,11 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     cards: draft.cards.map((card) => withRevealClues(card, env)),
     chaosBag: [...(log ? log.chaosBag : def.chaosBag[difficulty]), ...draft.chaosTokens],
     ...(log ? { campaign: log } : {}),
+    ...(draft.campaignChaosTokens.length > 0 && { campaignChaosTokens: draft.campaignChaosTokens }),
+    ...(draft.campaignChaosTokensRemoved.length > 0 && {
+      campaignChaosTokensRemoved: draft.campaignChaosTokensRemoved,
+    }),
+    ...(draft.records.length > 0 && { records: draft.records }),
     ...(draft.byHand.length > 0 && { byHand: draft.byHand }),
   };
 }
@@ -648,11 +713,13 @@ export function storyReadsOfSetup(
             playerCount: log.investigators.length,
             difficulty: log.difficulty,
             chaosBag: log.chaosBag,
+            investigators: log.investigators,
           },
           condition,
         );
         const steps = holds ? step.then : (step.otherwise ?? []);
-        // Only story conditions read the log; the team's size and the difficulty are no entries to show.
+        // Only story conditions read a log entry to show; the team's size, the difficulty, the bag
+        // and the supplies are shown elsewhere.
         const read =
           condition.kind === 'story' ? [{ condition: condition.story, holds, steps }] : [];
         return [...read, ...storyReadsOfSetup(steps, log)];
@@ -677,6 +744,8 @@ export function storyReadsOfSetup(
       case 'spawnAtRandom':
       case 'investigatorsStartWith':
       case 'addChaosTokens':
+      case 'removeChaosTokens':
+      case 'record':
       case 'byHand':
         return [];
       default:
@@ -710,25 +779,38 @@ function seededPicker(seed: number): (bound: number) => number {
 
 /**
  * The steps that apply, in order, with each `WhenStep`, `ChooseStep` and
- * `OneAtRandomStep` replaced by the steps it picks.
+ * `OneAtRandomStep` replaced by the steps it picks. A `record` step's record is read by the
+ * `when` steps after it, as the guide's introduction records before the setup reads the log.
  */
 function placingSteps(steps: readonly SetupStep[], picks: StepPicks): readonly PlacingStep[] {
-  return steps.flatMap((step) => {
-    switch (step.kind) {
-      case 'when': {
-        const holds = logConditionAnswer(picks.facts, step.condition);
-        return placingSteps(holds ? step.then : (step.otherwise ?? []), picks);
+  const placed: PlacingStep[] = [];
+  let facts = picks.facts;
+  const walk = (list: readonly SetupStep[]): void => {
+    for (const step of list) {
+      switch (step.kind) {
+        case 'when':
+          walk(logConditionAnswer(facts, step.condition) ? step.then : (step.otherwise ?? []));
+          break;
+        case 'choose':
+          walk(chosenOption(step, picks.choices).steps);
+          break;
+        case 'oneAtRandom':
+          walk(step.options[picks.pick(step.options.length)] ?? []);
+          break;
+        case 'spawnAtRandom':
+          placed.push(...randomSpawns(step, picks));
+          break;
+        case 'record':
+          facts = { ...facts, story: { ...facts.story, [step.key]: step.value } };
+          placed.push(step);
+          break;
+        default:
+          placed.push(step);
       }
-      case 'choose':
-        return placingSteps(chosenOption(step, picks.choices).steps, picks);
-      case 'oneAtRandom':
-        return placingSteps(step.options[picks.pick(step.options.length)] ?? [], picks);
-      case 'spawnAtRandom':
-        return randomSpawns(step, picks);
-      default:
-        return [step];
     }
-  });
+  };
+  walk(steps);
+  return placed;
 }
 
 /** The option of `step` the players picked; rejects a setup without a pick or with an unknown one. */
@@ -748,41 +830,104 @@ function chosenOption(
 }
 
 /**
- * The setup questions `setup` asks the players before the game starts (`ChooseStep`), in setup
- * order, nested ones included: those under a `when` step, as the start screen asks before the
- * log is read, and those in the options of another question.
+ * What the players have told the setup so far, for `setupChoicesOf` to leave out the questions it
+ * won't ask: the log's facts (the campaign's, or a standalone game's empty story) and the answers
+ * picked, a question without one counting as answered with its first option, as the start screen
+ * shows it.
  */
-export function setupChoicesOf(setup: readonly SetupStep[]): readonly ChooseStep[] {
-  return setup.flatMap((step): readonly ChooseStep[] => {
-    switch (step.kind) {
-      case 'choose':
-        return [step, ...step.options.flatMap((option) => setupChoicesOf(option.steps))];
-      case 'when':
-        return [...setupChoicesOf(step.then), ...setupChoicesOf(step.otherwise ?? [])];
-      case 'oneAtRandom':
-        return step.options.flatMap(setupChoicesOf);
-      case 'addMap':
-      case 'setAside':
-      case 'buildEncounterDeck':
-      case 'shuffleIntoEncounterDeck':
-      case 'scenarioDeck':
-      case 'shuffle':
-      case 'replaceDeckCard':
-      case 'attach':
-      case 'dealBeneath':
-      case 'dealInFront':
-      case 'placeTokens':
-      case 'spawn':
-      case 'moveInvestigators':
-      case 'spawnAtRandom':
-      case 'investigatorsStartWith':
-      case 'addChaosTokens':
-      case 'byHand':
-        return [];
-      default:
-        return assertNever(step);
+export interface SetupAsked {
+  readonly facts: LogFacts;
+  readonly choices: Readonly<Record<string, string>>;
+}
+
+/**
+ * The setup questions `setup` asks the players before the game starts (`ChooseStep`), in setup
+ * order. Without `asked`, every one, nested ones included: those under a `when` step and those in
+ * the options of another question. With it, only those the setup reaches: a `when` takes the
+ * branch the facts answer (with the records of the `record` steps before it) and a question's
+ * nested ones are those of the option picked ("If the investigators gave custody of the relic to
+ * Harlan Earnstone … decide"). Every option of a `oneAtRandom` step counts, as the seed picks.
+ */
+export function setupChoicesOf(
+  setup: readonly SetupStep[],
+  asked?: SetupAsked,
+): readonly ChooseStep[] {
+  const questions: ChooseStep[] = [];
+  let facts = asked?.facts;
+  const walk = (list: readonly SetupStep[]): void => {
+    for (const step of list) {
+      switch (step.kind) {
+        case 'choose': {
+          questions.push(step);
+          const picked =
+            step.options.find(({ key }) => key === asked?.choices[step.key]) ?? step.options[0];
+          if (!asked) step.options.forEach((option) => walk(option.steps));
+          else if (picked) walk(picked.steps);
+          break;
+        }
+        case 'when':
+          if (!facts) {
+            walk(step.then);
+            walk(step.otherwise ?? []);
+          } else
+            walk(logConditionAnswer(facts, step.condition) ? step.then : (step.otherwise ?? []));
+          break;
+        case 'oneAtRandom':
+          step.options.forEach(walk);
+          break;
+        case 'record':
+          if (facts) facts = { ...facts, story: { ...facts.story, [step.key]: step.value } };
+          break;
+        case 'addMap':
+        case 'setAside':
+        case 'buildEncounterDeck':
+        case 'shuffleIntoEncounterDeck':
+        case 'scenarioDeck':
+        case 'shuffle':
+        case 'replaceDeckCard':
+        case 'attach':
+        case 'dealBeneath':
+        case 'dealInFront':
+        case 'placeTokens':
+        case 'spawn':
+        case 'moveInvestigators':
+        case 'spawnAtRandom':
+        case 'investigatorsStartWith':
+        case 'addChaosTokens':
+        case 'removeChaosTokens':
+        case 'byHand':
+          break;
+        default:
+          assertNever(step);
+      }
     }
-  });
+  };
+  walk(setup);
+  return questions;
+}
+
+/**
+ * The facts a setup's `when` steps read: the campaign log's, or for a standalone game an empty
+ * story, no team and the scenario's bag on `difficulty`. `compileSetup` reads the same, so the
+ * start screen asks the questions the setup will.
+ */
+export function setupFacts(
+  def: ScenarioDefinition,
+  start: {
+    readonly campaign?: CampaignLog;
+    readonly difficulty: Difficulty;
+    readonly playerCount: number;
+  },
+): LogFacts {
+  const log = start.campaign;
+  const difficulty = log ? log.difficulty : start.difficulty;
+  return {
+    story: log?.story ?? {},
+    playerCount: start.playerCount,
+    difficulty,
+    chaosBag: log ? log.chaosBag : def.chaosBag[difficulty],
+    investigators: log?.investigators ?? [],
+  };
 }
 
 /** One `SpawnStep` for each enemy a `SpawnAtRandomStep` picks, at the location picked for it. */
@@ -877,6 +1022,8 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'dealInFront':
     case 'investigatorsStartWith':
     case 'addChaosTokens':
+    case 'removeChaosTokens':
+    case 'record':
     case 'byHand':
       return step;
     case 'attach':
@@ -893,7 +1040,7 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
       return step.codes.reduce((state, code) => withCard(state, code, { kind: 'setAside' }), draft);
     case 'shuffleIntoEncounterDeck':
       return step.codes.reduce(
-        (state, code) => withCard(state, code, { kind: 'encounterDeck' }),
+        (state, code) => withCard(state, code, encounterPilesOfCode(env.ctx, code).deck),
         draft,
       );
     case 'scenarioDeck':
@@ -902,7 +1049,7 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         draft,
       );
     case 'shuffle':
-      return withKept(withShuffled(draft, step.zone, env.pick), step.zone, step.keep);
+      return withKept(withShuffled(draft, step.zone, env.pick, step.bottom), step.zone, step.keep);
     case 'replaceDeckCard':
       return withReplacedDeckCard(draft, step);
     case 'attach':
@@ -914,7 +1061,7 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
       return dealtBeneath(draft, step, env.pick);
     case 'buildEncounterDeck':
       return encounterDeckCards(step.sets, step.exclude ?? [], env).reduce(
-        (state, code) => withCard(state, code, { kind: 'encounterDeck' }),
+        (state, code) => withCard(state, code, encounterPilesOfCode(env.ctx, code).deck),
         draft,
       );
     case 'placeTokens':
@@ -937,10 +1084,27 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         investigatorClues: draft.investigatorClues + resolveAmount(step.clues, env.playerCount),
       };
     case 'addChaosTokens':
+      return step.lasts === 'campaign'
+        ? {
+            ...draft,
+            campaignChaosTokens: [
+              ...draft.campaignChaosTokens,
+              ...chaosTokensAdded(step, env.difficulty),
+            ],
+          }
+        : {
+            ...draft,
+            chaosTokens: [...draft.chaosTokens, ...chaosTokensAdded(step, env.difficulty)],
+          };
+    case 'removeChaosTokens':
       return {
         ...draft,
-        chaosTokens: [...draft.chaosTokens, ...chaosTokensAdded(step, env.difficulty)],
+        campaignChaosTokensRemoved: [...draft.campaignChaosTokensRemoved, ...step.tokens],
       };
+    case 'record':
+      return step.lasts === 'scenario'
+        ? draft
+        : { ...draft, records: [...draft.records, { key: step.key, value: step.value }] };
     case 'byHand':
       return { ...draft, byHand: [...draft.byHand, step.textKey] };
   }
@@ -1012,12 +1176,22 @@ function withCard(
 }
 
 /** The draft with the cards in `zone` in a random order; every other card keeps its place. */
-function withShuffled(draft: SetupDraft, zone: Zone, pick: (bound: number) => number): SetupDraft {
-  const remaining = draft.cards.filter((card) => sameZone(card.zone, zone));
+function withShuffled(
+  draft: SetupDraft,
+  zone: Zone,
+  pick: (bound: number) => number,
+  bottom?: number,
+): SetupDraft {
+  const inZone = draft.cards.filter((card) => sameZone(card.zone, zone));
+  // The draft lists a deck from the top, so the bottom cards are the zone's last ones.
+  const shuffled = new Set(
+    bottom === undefined ? inZone : inZone.slice(Math.max(0, inZone.length - bottom)),
+  );
+  const remaining = [...shuffled];
   return {
     ...draft,
     cards: draft.cards.map((card) =>
-      sameZone(card.zone, zone) ? (remaining.splice(pick(remaining.length), 1)[0] ?? card) : card,
+      shuffled.has(card) ? (remaining.splice(pick(remaining.length), 1)[0] ?? card) : card,
     ),
   };
 }

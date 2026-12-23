@@ -1,4 +1,4 @@
-import type { InterludeId, InvestigatorCode, ScenarioId } from '../ids';
+import type { InterludeId, InvestigatorCode, ScenarioId, SupplyId } from '../ids';
 import type { ChaosToken } from '../state';
 import type { InvestigatorFate, StoryCondition, StoryKind } from './campaign_log';
 import { MAX_TEAM_SIZE } from './campaign_invariants';
@@ -68,6 +68,16 @@ export type CampaignRejection =
   | { code: 'interludeNotDue'; interludeId: InterludeId }
   /** An interlude's `when` step asks a record as `condition`, but the log holds another kind. */
   | { code: 'storyConditionMismatch'; key: string; condition: StoryCondition['kind'] }
+  /** `UseSupplies` for more of a supply than the investigator carries. */
+  | {
+      code: 'notEnoughSupplies';
+      investigatorCode: InvestigatorCode;
+      supply: SupplyId;
+      carried: number;
+      requested: number;
+    }
+  /** `UseGroupSupplies` with no shares, or two shares for the same investigator. */
+  | { code: 'invalidSupplySplit'; supply: SupplyId }
   /** `AdjustCampaign` delta that is zero or not an integer. */
   | { code: 'invalidDelta'; delta: number }
   /** `AdjustCampaign` `fate` to the fate the investigator already has. */
@@ -124,6 +134,10 @@ function describeCampaignRejection(r: CampaignRejection): string {
       return `amount must be a positive integer, got ${r.amount}`;
     case 'notEnoughXp':
       return `${r.investigatorCode} has ${r.available} XP, ${r.requested} requested`;
+    case 'notEnoughSupplies':
+      return `${r.investigatorCode} carries ${r.carried} ${r.supply}, ${r.requested} to use`;
+    case 'invalidSupplySplit':
+      return `a group's ${r.supply} split must name each investigator once, and at least one`;
     case 'invalidStoryKey':
       return `story key must not be blank, got "${r.key}"`;
     case 'invalidStoryValue':

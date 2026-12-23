@@ -1,0 +1,95 @@
+/*
+ * The location's portrait card (LocationCard) in the card theme's colours, in scan units. The
+ * frame's band, plate, pendant, rules, disc settings and edge, the shroud disc, the name's ink and
+ * the art's hatch come from the map tile's look (map.css, `data-ornament`, `data-face`); here are
+ * the parts only the portrait card has: the page's paper shaded towards its edges, its dark setting
+ * with the band's colour along its arched edge, the footer strip, the name at the printed cards'
+ * size, and on the page the traits in bold italics, the game text and the Victory.
+ */
+#board svg[data-location-card] {
+  width: var(--layout-zoom-card-width);
+  max-width: 100%;
+  filter: var(--piece-shadow);
+}
+
+#board svg[data-location-card] radialGradient stop:first-child {
+  stop-color: var(--color-face-page);
+}
+
+#board svg[data-location-card] radialGradient stop:last-child {
+  stop-color: var(--color-face-page-shade);
+}
+
+#board svg[data-location-card] [data-side='revealed'] > [data-part='art'] {
+  fill: url(#card-art-revealed);
+}
+
+#board svg[data-location-card] [data-side='unrevealed'] > [data-part='art'] {
+  fill: url(#card-art-unrevealed);
+}
+
+#board svg[data-location-card] [data-ornament] [data-part='page'] {
+  fill: url(#location-card-page);
+}
+
+#board svg[data-location-card] [data-ornament] [data-part='page-setting'] {
+  stroke: var(--color-face-setting);
+  stroke-width: var(--face-page-setting-width);
+}
+
+#board svg[data-location-card] [data-ornament] [data-part='page-band'] {
+  stroke: var(--card-band);
+  stroke-width: var(--face-page-band-width);
+}
+
+#board svg[data-location-card] [data-ornament] [data-part='footer'] {
+  fill: var(--color-face-footer);
+}
+
+#board svg[data-location-card] [data-face] > text {
+  font-size: var(--face-name-size);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+#board svg[data-location-card] foreignObject > * {
+  margin: 0;
+  color: var(--color-face-ink);
+  font-size: var(--face-text-size);
+  line-height: var(--face-text-line-height);
+}
+
+#board svg[data-location-card] [data-part='traits'] {
+  font-size: var(--face-traits-size);
+  font-style: italic;
+  font-weight: bold;
+  text-align: center;
+}
+
+#board svg[data-location-card] [data-part='text'] {
+  text-align: start;
+}
+
+#board svg[data-location-card] [data-part='text'][data-length='long'] {
+  font-size: var(--face-traits-size);
+}
+
+#board svg[data-location-card] [data-part='text'] > p {
+  margin: 0 0 var(--space-1);
+}
+
+#board svg[data-location-card] [data-part='victory'] {
+  font-weight: bold;
+}
+
+/*
+ * The picture shows once it has loaded: its art in the window under the face in the Exact theme,
+ * the whole card over the face in the card pictures theme (`data-card-theme` on the document).
+ */
+#board svg[data-location-card] > image {
+  visibility: hidden;
+}
+
+:root[data-card-theme='pictures'] #board svg[data-location-card][data-picture] > image {
+  visibility: visible;
+}

@@ -1059,10 +1059,11 @@ describe('damage and defeat', () => {
     expect(fourthDamage.state.cards[ghoul]?.tokens).toEqual({});
   });
 
-  it('sends a defeated enemy with victory to the victory display', () => {
-    const { context, state } = aliceInHall
-      .withCard(ghoul, victoryGhoulCard, engagedWith(alice))
-      .start();
+  it.each([
+    { what: 'victory 1', card: victoryGhoulCard },
+    { what: 'vengeance 1 and no victory', card: blankEnemy('pit_viper', { vengeance: 1 }) },
+  ])('sends a defeated enemy with $what to the victory display', ({ card }) => {
+    const { context, state } = aliceInHall.withCard(ghoul, card, engagedWith(alice)).start();
 
     const after = stateAfter(context, state, { type: 'DefeatEnemy', enemyId: ghoul });
 

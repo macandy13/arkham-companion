@@ -2,6 +2,7 @@ import type {
   Advance,
   AskedByCard,
   BecomeActAndAgenda,
+  ReplaceStageDeck,
   DeckRef,
   ChangeChaosBag,
   EndScenario,
@@ -38,7 +39,7 @@ import {
 import { sameZone, setAside, type Zone } from './zone';
 import { clearTokensEvents, moveCardEvent } from './placement';
 import { CommandRejected } from './rejection';
-import { sameSealHolder, sealHolderOf, type GameState } from './state';
+import { sameSealHolder, sealHolderOf, type CardInstance, type GameState } from './state';
 import { isInPlay } from './doom';
 import { cardStats, type EngineContext } from './cards';
 
@@ -103,7 +104,7 @@ export function handleAdvance(
     throw new CommandRejected({ code: 'notAnAdvanceTarget', deck: cmd.deck, cardId: cmd.to });
   const cleared =
     cmd.deck === 'agenda'
-      ? doomRemoval(state, requireCurrentCard(state, 'agenda', cmd.number).id)
+      ? doomRemoval(ctx, state, requireCurrentCard(state, 'agenda', cmd.number))
       : clearTokensEvents(requireCurrentCard(state, 'act', cmd.number));
   return [...cleared, ...reverseSide(state, cmd)];
 }
@@ -196,6 +197,31 @@ export function handleResetDeck(
       ];
     }),
     currentCardChanged(cmd, to),
+  ];
+}
+
+/**
+ * `ReplaceStageDeck`: the deck leaves the game, its current card's tokens back to the pool, and `with`
+ * becomes its only and current card.
+ */
+export function handleReplaceStageDeck(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: ReplaceStageDeck,
+): (CardMoved | CardFlipped | TokensChanged | CurrentCardChanged)[] {
+  if (!advanceTargets(ctx, state, cmd).includes(cmd.with))
+    throw new CommandRejected({ code: 'notAnAdvanceTarget', deck: cmd.deck, cardId: cmd.with });
+  const current = requireCurrentCard(state, cmd.deck, cmd.number);
+  const replacement = requireCard(state.cards, cmd.with);
+  const leaving = cardsInZone(state, deckZone(cmd)).filter((id) => id !== cmd.with);
+  return [
+    ...clearTokensEvents(current),
+    ...leaving.map((id) => moveCardEvent(requireCard(state.cards, id), { kind: 'outOfGame' })),
+    moveCardEvent(replacement, deckZone(cmd), 0),
+    ...(replacement.faceUp
+      ? []
+      : [{ type: 'CardFlipped' as const, cardId: replacement.id, faceUp: true }]),
+    currentCardChanged(cmd, replacement.id),
   ];
 }
 
@@ -358,12 +384,19 @@ function deckZone({ deck, number }: DeckRef): Zone {
 /**
  * Removes all doom in play, from cards and from the investigators' counters, but that on the
  * other current agendas: Black Stars Rise's "When one agenda advances, doom on the other agenda
- * is not removed".
+ * is not removed"; and that on locations when the advancing agenda says so
+ * (`CardStats.keepsLocationDoom`).
  */
-function doomRemoval(state: GameState, advancing: InstanceId): TokensChanged[] {
-  const otherAgendas = currentCardIds(state, 'agenda').filter((id) => id !== advancing);
+function doomRemoval(
+  ctx: EngineContext,
+  state: GameState,
+  advancing: CardInstance,
+): TokensChanged[] {
+  const otherAgendas = currentCardIds(state, 'agenda').filter((id) => id !== advancing.id);
+  const keepsLocations = cardStats(ctx.cards, advancing.code).keepsLocationDoom === true;
   const fromCards = cardsWithDoom(state)
     .filter((card) => !otherAgendas.includes(card.id))
+    .filter((card) => !keepsLocations || cardStats(ctx.cards, card.code).typeCode !== 'location')
     .flatMap((card) => clearTokensEvents(card, ['doom']));
   const fromPlayerCards = activeInvestigators(state).flatMap((inv) =>
     clearTokensEvents(inv, ['doom']),

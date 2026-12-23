@@ -22,7 +22,7 @@ import {
   type ScaledValue,
   type TokenAmount,
 } from './cards';
-import type { ClueSpend, UseCardAction } from './commands';
+import type { ClueSpend, ExploreTarget, UseCardAction } from './commands';
 import { locationOf } from './enemies';
 import type { CardActionUsed, CommandDeferred, TokensChanged } from './events';
 import type { CardCode, InstanceId, InvestigatorId } from './ids';
@@ -35,6 +35,7 @@ import type { CardInstance, GameState, Investigator, TokenKind } from './state';
 import { withinLimit, type UsageLimit } from './usage_limits';
 import { requireTurnOf } from './turns';
 import { heldTokens } from './tokens';
+import { explorationDeck, type ScenarioDeck } from './zone';
 
 /**
  * An action ability printed on a card ("[action]: …", `CardStats.actions`), taken with
@@ -338,6 +339,38 @@ export function resignAction(): CardAction {
   return {
     designator: 'resign',
     effects: [{ type: 'Resign', investigatorId: { ref: 'windowInvestigator' } }],
+  };
+}
+
+/**
+ * "[action]: Explore. Draw the top card of the exploration deck. If it is a connecting location,
+ * put it into play and move to it." (The Forgotten Age's agendas): the taker explores `deck`
+ * (`Explore`), seeking a connecting location unless `seeking` says otherwise (The Boundary
+ * Beyond's locations: `'matchingSymbol'`, placed on top of the taker's location). Explore is no
+ * designator the rules exempt, so it provokes attacks of opportunity like any other action. A
+ * location's own cost or count of actions joins the returned action (`{ ...exploreAction(),
+ * actions: 2 }`).
+ */
+export function exploreAction(
+  deck: ScenarioDeck = explorationDeck,
+  seeking?: ExploreTarget,
+): CardAction {
+  return { effects: [explores(deck, seeking)] };
+}
+
+/**
+ * The effect "Explore." inside another ability, by whoever's window it resolves in ("Test
+ * [willpower] (3). If you succeed, draw the top card of the exploration deck", Chapultepec Park).
+ */
+export function explores(
+  deck: ScenarioDeck = explorationDeck,
+  seeking?: ExploreTarget,
+): AbilityEffect {
+  return {
+    type: 'Explore',
+    investigatorId: { ref: 'windowInvestigator' },
+    deck,
+    ...(seeking === undefined ? {} : { seeking }),
   };
 }
 

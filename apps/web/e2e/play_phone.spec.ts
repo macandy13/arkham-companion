@@ -5,7 +5,9 @@ import { takeTheWounds } from './fixtures/wounds';
 import {
   cluesToShareExport,
   houseOpenedExport,
+  midnightMasksStartedExport,
   rolandThreatenedExport,
+  roomsInFrontExport,
   resumeImportedGame,
 } from './fixtures/saved_games';
 
@@ -249,5 +251,70 @@ test.describe('a phone held sideways', () => {
     ).toBeInViewport();
     await expect(page.getByRole('region', { name: 'Roland Banks' })).toBeInViewport();
     await expect(page.getByRole('button', { name: 'Next' })).toBeInViewport({ ratio: 1 });
+  });
+});
+
+// Journey: on a phone, Arkham's nine locations fit the map so small that each tile shows only its
+// name, discs and pieces as dots (the far level, ML.5); the connection symbols are drawn see-through
+// there but still read out. Zoom in: the tiles grow past the far level and show their symbols
+// again. Then tap Rivertown, where Roland Banks stands, to show it in place of the map.
+test('read Arkham at the far level on a phone and zoom in to its symbols', async ({ page }) => {
+  const map = page.getByRole('figure', { name: 'Arkham' });
+  const moon = map.getByRole('img', { name: 'Connection symbol: moon', exact: true });
+
+  await test.step('Open the Midnight Masks: the symbols drawn see-through, Roland Banks in Rivertown', async () => {
+    await resumeImportedGame(
+      page,
+      'The Midnight Masks started',
+      midnightMasksStartedExport('The Midnight Masks started'),
+    );
+    await expect(
+      map.getByRole('group', { name: 'Rivertown' }).getByRole('img', { name: /^Roland Banks/ }),
+    ).toBeVisible();
+    await expect(moon).toHaveCSS('opacity', '0');
+  });
+
+  await test.step('Zoom in twice: the tiles show their connection symbols again', async () => {
+    await map.getByRole('button', { name: 'Zoom in' }).click();
+    await map.getByRole('button', { name: 'Zoom in' }).click();
+    await expect(moon).toHaveCSS('opacity', '1');
+  });
+
+  await test.step('Tap Rivertown: the location shows in place of the map', async () => {
+    await map.getByRole('group', { name: 'Rivertown' }).click();
+    await expect(page.getByRole('group', { name: 'The card of rivertown' })).toBeVisible();
+  });
+});
+
+// Journey: on a phone, the woods of The Witching Hour lie in a lane for each investigator below the
+// map. Swipe the investigators along to Daisy Walker: the map zooms to her lane, so the Attic in
+// front of her is on the screen with her panel and Roland Banks' lane is not. Swipe back to Roland Banks: the map follows to his.
+test('swipe to an investigator on a phone and the map shows their lane', async ({ page }) => {
+  const map = page.getByRole('figure', { name: 'Study' });
+  const lane = (name: string) => map.getByRole('group', { name: `In front of ${name}` });
+  const bar = page.locator('#board > #investigators');
+  const widthOf = async (target: Locator) => (await target.boundingBox())?.width ?? 0;
+
+  await test.step('Resume a game with rooms in front of Roland Banks and Daisy Walker', async () => {
+    await resumeImportedGame(page, 'Rooms in front', roomsInFrontExport('Rooms in front'));
+    await expect(lane('Roland Banks')).toBeInViewport();
+    await expect(lane('Daisy Walker')).toBeInViewport();
+  });
+  const fitted = await widthOf(lane('Daisy Walker'));
+
+  await test.step('Swipe to Daisy Walker: the map zooms to her lane', async () => {
+    await bar.evaluate((row) => row.scrollTo({ left: row.clientWidth }));
+    await expect(page.getByRole('region', { name: 'Daisy Walker' })).toBeInViewport({ ratio: 0.9 });
+    await expect.poll(() => widthOf(lane('Daisy Walker'))).toBeGreaterThan(fitted * 1.5);
+    await expect(lane('Daisy Walker')).toBeInViewport({ ratio: 0.9 });
+    await expect(lane('Roland Banks')).not.toBeInViewport();
+  });
+
+  await test.step('Swipe back to Roland Banks: the map follows to his lane', async () => {
+    await bar.evaluate((row) => row.scrollTo({ left: 0 }));
+    await expect(lane('Roland Banks')).toBeInViewport({ ratio: 0.9 });
+    // The zoom fits his lane's height, which leaves it narrower than the screen, so the edge of
+    // Daisy Walker's lane shows beside it; most of hers stays off the screen.
+    await expect(lane('Daisy Walker')).not.toBeInViewport({ ratio: 0.5 });
   });
 });

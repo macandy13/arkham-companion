@@ -26,10 +26,10 @@ export const CAMPAIGN_PLAYER_CAUSE: CampaignChangeCause = { kind: 'player' };
 /**
  * What part of the campaign log a notice is about, so the screens can filter or group them:
  * the chaos bag, experience, trauma, an investigator's fate (killed, insane), the story the log
- * records, cards earned, the team, and the scenario order.
+ * records, cards earned, supplies carried, the team, and the scenario order.
  */
 export type CampaignNoticeKind =
-  'chaosBag' | 'xp' | 'trauma' | 'fate' | 'story' | 'cards' | 'team' | 'scenario';
+  'chaosBag' | 'xp' | 'trauma' | 'fate' | 'story' | 'cards' | 'supplies' | 'team' | 'scenario';
 
 /**
  * Entries the app wrote into the campaign log by itself (M1C.2): consecutive events of one kind
@@ -91,6 +91,8 @@ export function campaignNoticeKindOf(event: CampaignEvent): CampaignNoticeKind |
       return 'story';
     case 'CardEarned':
       return 'cards';
+    case 'SuppliesChanged':
+      return 'supplies';
     case 'InvestigatorReplaced':
     case 'InvestigatorLeft':
     case 'InvestigatorJoined':

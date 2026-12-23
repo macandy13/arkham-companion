@@ -79,6 +79,7 @@ export function CampaignScreen({
       </p>
     );
   const { log, games } = shown;
+  const supplies = entry?.definition.log.supplies === true;
 
   return (
     <article id="campaign-log" aria-labelledby="campaign-name">
@@ -91,10 +92,10 @@ export function CampaignScreen({
         <h2 id="campaign-investigators-title">{t('campaignLog.investigators')}</h2>
         <ol>
           {log.investigators.map((member) => (
-            <InvestigatorColumn key={member.code} member={member} />
+            <InvestigatorColumn key={member.code} member={member} supplies={supplies} />
           ))}
           {range(campaign.MAX_TEAM_SIZE - log.investigators.length).map((blank) => (
-            <InvestigatorColumn key={blank} />
+            <InvestigatorColumn key={blank} supplies={supplies} />
           ))}
         </ol>
       </section>
@@ -136,7 +137,7 @@ function CampaignOver({
 }) {
   const { t, i18n } = useTranslation();
   const last = log.playedScenarios.at(-1);
-  const finished = log.playedScenarios.length === log.scenarioIds.length;
+  const finished = log.position === log.scenarioIds.length;
   const scenario = last && findScenario(last.scenarioId);
   const ended = endedAt === undefined ? undefined : new Date(endedAt);
   return (
@@ -177,9 +178,20 @@ function CampaignOver({
  * One investigator's column of the index card, with the fields of the printed log. Without a
  * `member` only the printed labels show, like a seat on the sheet no one has taken yet; such a
  * seat is marked `data-seat="empty"`, so the phone, which stacks the columns, can leave it out.
+ * A campaign with `supplies` adds the Supplies field: what the investigator still carries, a
+ * supply taken more than once with its count.
  */
-function InvestigatorColumn({ member }: { readonly member?: CampaignInvestigator }) {
+export function InvestigatorColumn({
+  member,
+  supplies,
+}: {
+  readonly member?: CampaignInvestigator;
+  readonly supplies: boolean;
+}) {
   const { t } = useTranslation();
+  const carried = Object.entries(member?.supplies ?? {}).flatMap(([supply, count = 0]) =>
+    count > 0 ? [t('campaignLog.supply', { supply: t(`supplies.${supply}`), count })] : [],
+  );
   const unspentXp = member && member.xpEarned - member.xpSpent;
   return (
     <li data-seat={member ? undefined : 'empty'}>
@@ -225,6 +237,12 @@ function InvestigatorColumn({ member }: { readonly member?: CampaignInvestigator
         </dd>
         <dt>{t('campaignLog.earnedCards')}</dt>
         <dd>{member?.earnedCards.map(scenarioCardName).join(', ')}</dd>
+        {supplies && (
+          <>
+            <dt>{t('campaignLog.supplies')}</dt>
+            <dd>{carried.join(', ')}</dd>
+          </>
+        )}
       </dl>
     </li>
   );
@@ -238,7 +256,8 @@ function ScenarioList({ log }: { readonly log: CampaignLog }) {
       <h2 id="campaign-scenarios-title">{t('campaignLog.scenarios')}</h2>
       <ol>
         {log.scenarioIds.map((id, i) => {
-          const played = log.playedScenarios.find((p) => p.scenarioId === id);
+          // A replayed game doesn't tick the scenario off: it is played again.
+          const played = log.playedScenarios.find((p) => p.scenarioId === id && !p.replayed);
           const scenario = findScenario(id);
           const isNext = i === log.position && log.result === undefined;
           return (

@@ -45,7 +45,7 @@ Each ruling below says what the card refuses, whom it binds and what still happe
     Test: [`packages/engine/src/lasting_restrictions.test.ts › RestrictInvestigator › lifts the restriction as the round ends`](../../../packages/engine/src/lasting_restrictions.test.ts#L69)
   - The app keeps the card type in the game log; it cannot refuse the play or the commit, since it sees no player cards.
   - Limit 1 per investigator: a second copy drawn by its holder stays where it is and is discarded (RR "Limits and Maximums", FAQ v2.5 §2.3).
-    Test: [`packages/engine/src/encounter.test.ts › DrawCard › a treachery in the threat area, limit 1 per investigator › is discarded while the drawer already has a copy in their threat area`](../../../packages/engine/src/encounter.test.ts#L180)
+    Test: [`packages/engine/src/encounter.test.ts › DrawCard › a treachery in the threat area, limit 1 per investigator › is discarded while the drawer already has a copy in their threat area`](../../../packages/engine/src/encounter.test.ts#L201)
 - Barricade ("Non-Elite enemies cannot move into attached location") keeps every non-Elite enemy out of its location ([Barricade FAQ](https://arkhamdb.com/card/01038)):
   Test: [`packages/engine/src/player_cards.test.ts › a location closed to enemies (Barricade) › $name`](../../../packages/engine/src/player_cards.test.ts#L198)
   - A hunter whose step on its shortest route would go there stays; distance still counts through the location, and with another equally short step open it takes that one (RR "Hunter"; the other step is our reading).
@@ -110,3 +110,5 @@ Each ruling below says what the card refuses, whom it binds and what still happe
     Test: [`packages/engine/src/in_front_of.test.ts › you cannot enter locations in front of other investigators (Lost in the Woods) › lets an enemy a card moves into Bob’s house go there`](../../../packages/engine/src/in_front_of.test.ts#L211)
   - The acts' "Locations in front of you are connected to one another" connects the locations in front of the same investigator, besides what their symbols connect; once no act says so they are connected only by their symbols.
     Test: [`packages/engine/src/in_front_of.test.ts › locations in front of you are connected to one another (Lost in the Woods) › connects the mine to the barn in front of Alice, never to Bob’s house, with $act`](../../../packages/engine/src/in_front_of.test.ts#L137)
+  - The players put each location into play in front of the investigator they pick, only one still in the game (setup's "each investigator puts 1 random Witch-Haunted Woods location into play in front of them").
+    Test: [`packages/engine/src/in_front_of.test.ts › a location put into play in front of an investigator › is refused in front of an investigator who resigned`](../../../packages/engine/src/in_front_of.test.ts#L105)

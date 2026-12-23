@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   campaignContext,
   campaignRejectionOf,
+  agnesMember,
   daisyMember,
   makeCampaignLog,
   rolandMember,
@@ -11,17 +12,25 @@ import {
   campaignDefinitionId,
   cardCode,
   interludeId,
+  resolutionId,
   scenarioId,
+  supplyId,
+  type CampaignCommand,
   type CampaignDefinition,
-  type InterludeDefinition,
-  type InterludeStep,
+  type CampaignLog,
   type InvestigatorCode,
+  type SupplyShop,
+  type SupplyTarget,
+  type InterludeDefinition,
+  type InterludeId,
+  type InterludeStep,
   type Difficulty,
 } from '../index';
 
 const firstScenario = scenarioId('first_scenario');
 const secondScenario = scenarioId('second_scenario');
 const theSurvivors = interludeId('the_survivors');
+const thePrologue = interludeId('the_prologue');
 
 /** An interlude after the first scenario with `steps`. */
 function interludeOf(...steps: InterludeStep[]): InterludeDefinition {
@@ -33,6 +42,15 @@ const afterFirstScenario = makeCampaignLog({
   investigators: [rolandMember, daisyMember],
   playedScenarios: [{ scenarioId: firstScenario, outcome: { kind: 'noResolution' } }],
   position: 1,
+});
+
+/** Roland and Daisy's log, the first scenario's game ending in "replay this scenario". */
+const afterReplayedFirstScenario = makeCampaignLog({
+  investigators: [rolandMember, daisyMember],
+  playedScenarios: [
+    { scenarioId: firstScenario, outcome: { kind: 'noResolution' }, replayed: true },
+  ],
+  position: 0,
 });
 
 describe('findDueInterlude', () => {
@@ -49,8 +67,371 @@ describe('findDueInterlude', () => {
     ['after the scenario it follows', afterFirstScenario, theSurvivors],
     ['once it was played', { ...afterFirstScenario, playedInterludes: [theSurvivors] }, undefined],
     ['once the campaign is over', { ...afterFirstScenario, result: 'lost' as const }, undefined],
+    ['after a game of the scenario that must be replayed', afterReplayedFirstScenario, undefined],
   ])('%s', (_, log, due) => {
     expect(campaign.findDueInterlude(definition, log)?.id).toBe(due);
+  });
+
+  it.each([
+    ['before any scenario was played', makeCampaignLog(), thePrologue],
+    ['after the first scenario', afterFirstScenario, undefined],
+  ])('names a prologue %s', (_, log, due) => {
+    const withPrologue: CampaignDefinition = {
+      ...definition,
+      interludes: [{ id: thePrologue, steps: [] }],
+    };
+
+    expect(campaign.findDueInterlude(withPrologue, log)?.id).toBe(due);
+  });
+
+  it.each<{ escaped: boolean; due: InterludeId | undefined }>([
+    { escaped: true, due: theSurvivors },
+    { escaped: false, due: undefined },
+  ])(
+    'offers an interlude played only if they escaped when escaped is $escaped',
+    ({ escaped, due }) => {
+      const onlyIfEscaped: CampaignDefinition = {
+        ...definition,
+        interludes: [
+          {
+            ...interludeOf(),
+            when: { kind: 'story', story: { kind: 'flag', key: 'escaped', value: true } },
+          },
+        ],
+      };
+      const log = {
+        ...afterFirstScenario,
+        story: { escaped: { kind: 'flag' as const, value: escaped } },
+      };
+
+      expect(campaign.findDueInterlude(onlyIfEscaped, log)?.id).toBe(due);
+    },
+  );
+});
+
+describe('proposeInterlude with supplies (Roland carries 2 provisions, Daisy 1, Agnes none)', () => {
+  const provisions = supplyId('provisions');
+  const expedition = makeCampaignLog({
+    investigators: [
+      { ...rolandMember, supplies: { [provisions]: 2 } },
+      { ...daisyMember, supplies: { [provisions]: 1 } },
+      agnesMember,
+    ],
+    playedScenarios: [{ scenarioId: firstScenario, outcome: { kind: 'noResolution' } }],
+    position: 1,
+  });
+  const uses = (code: InvestigatorCode, count: number): CampaignCommand => ({
+    type: 'UseSupplies',
+    code,
+    supply: provisions,
+    count,
+  });
+
+  it('has roland and daisy cross off 1 provisions each, passing over agnes', () => {
+    const proposal = campaign.proposeInterlude(
+      expedition,
+      interludeOf({ kind: 'useSupplies', to: 'each', supply: provisions, count: 'one' }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'command', command: uses(rolandMember.code, 1) },
+        { kind: 'command', command: uses(daisyMember.code, 1) },
+      ],
+    });
+  });
+
+  it('crosses off one per investigator as a group: roland’s 2 and daisy’s 1 feed all three', () => {
+    const proposal = campaign.proposeInterlude(
+      expedition,
+      interludeOf({
+        kind: 'useSupplies',
+        to: 'each',
+        supply: provisions,
+        count: 'perInvestigator',
+        short: [{ kind: 'byHand', textKey: 'lowOnRations' }],
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'command', command: uses(rolandMember.code, 2) },
+        { kind: 'command', command: uses(daisyMember.code, 1) },
+      ],
+    });
+  });
+
+  it('lets roland and daisy pick who of them feeds the two, from roland’s 2 and daisy’s 1', () => {
+    const proposal = campaign.proposeInterlude(
+      makeCampaignLog({
+        investigators: [
+          { ...rolandMember, supplies: { [provisions]: 2 } },
+          { ...daisyMember, supplies: { [provisions]: 1 } },
+        ],
+        playedScenarios: [{ scenarioId: firstScenario, outcome: { kind: 'noResolution' } }],
+        position: 1,
+      }),
+      interludeOf({
+        kind: 'useSupplies',
+        to: 'each',
+        supply: provisions,
+        count: 'perInvestigator',
+        short: [{ kind: 'byHand', textKey: 'lowOnRations' }],
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'choice',
+          options: [
+            {
+              type: 'UseGroupSupplies',
+              supply: provisions,
+              uses: [
+                { code: rolandMember.code, count: 1 },
+                { code: daisyMember.code, count: 1 },
+              ],
+            },
+            {
+              type: 'UseGroupSupplies',
+              supply: provisions,
+              uses: [{ code: rolandMember.code, count: 2 }],
+            },
+          ],
+        },
+      ],
+    });
+  });
+
+  it('reads Low on Rations twice when roland’s 1 provisions is all three of them have', () => {
+    const proposal = campaign.proposeInterlude(
+      makeCampaignLog({
+        investigators: [
+          { ...rolandMember, supplies: { [provisions]: 1 } },
+          daisyMember,
+          agnesMember,
+        ],
+        playedScenarios: [{ scenarioId: firstScenario, outcome: { kind: 'noResolution' } }],
+        position: 1,
+      }),
+      interludeOf({
+        kind: 'useSupplies',
+        to: 'each',
+        supply: provisions,
+        count: 'perInvestigator',
+        short: [{ kind: 'byHand', textKey: 'lowOnRations' }],
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'command', command: uses(rolandMember.code, 1) },
+        { kind: 'byHand', textKey: 'lowOnRations' },
+        { kind: 'byHand', textKey: 'lowOnRations' },
+      ],
+    });
+  });
+
+  it('crosses off all of them: roland’s 2 and daisy’s 1', () => {
+    const proposal = campaign.proposeInterlude(
+      expedition,
+      interludeOf({ kind: 'useSupplies', to: 'each', supply: provisions, count: 'all' }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'command', command: uses(rolandMember.code, 2) },
+        { kind: 'command', command: uses(daisyMember.code, 1) },
+      ],
+    });
+  });
+
+  it('offers roland or daisy to use one, the players’ pick', () => {
+    const proposal = campaign.proposeInterlude(
+      expedition,
+      interludeOf({
+        kind: 'useSupplies',
+        to: 'each',
+        supply: provisions,
+        count: 'one',
+        choose: true,
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'choice', options: [uses(rolandMember.code, 1), uses(daisyMember.code, 1)] },
+      ],
+    });
+  });
+
+  it('opens a shop with 5 points for each living investigator of three', () => {
+    const shop: SupplyShop = {
+      points: [10, 7, 5, 4],
+      offers: [{ supply: provisions, cost: 1, repeatable: true }],
+    };
+    const proposal = campaign.proposeInterlude(
+      {
+        ...expedition,
+        investigators: [rolandMember, daisyMember, { ...agnesMember, fate: 'killed' }],
+      },
+      interludeOf({ kind: 'supplyShop', shop }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'supplyShop', code: rolandMember.code, shop, points: 5 },
+        { kind: 'supplyShop', code: daisyMember.code, shop, points: 5 },
+      ],
+    });
+  });
+
+  it.each([
+    { supply: provisions, then: 'eatsWell' },
+    { supply: supplyId('map'), then: 'getsLost' },
+  ])('takes the branch of "an investigator has $supply"', ({ supply, then }) => {
+    const proposal = campaign.proposeInterlude(
+      expedition,
+      interludeOf({
+        kind: 'when',
+        condition: { kind: 'supply', supply },
+        then: [{ kind: 'record', key: 'eatsWell', value: { kind: 'flag', value: true } }],
+        otherwise: [{ kind: 'record', key: 'getsLost', value: { kind: 'flag', value: true } }],
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: then, value: { kind: 'flag', value: true } },
+        },
+      ],
+    });
+  });
+
+  it.each<{ to: SupplyTarget; hit: InvestigatorCode[] }>([
+    { to: { carrying: provisions }, hit: [rolandMember.code, daisyMember.code] },
+    { to: { lacking: provisions }, hit: [agnesMember.code] },
+  ])('deals 1 mental trauma to those the target $to names, $hit', ({ to, hit }) => {
+    const proposal = campaign.proposeInterlude(
+      expedition,
+      interludeOf({ kind: 'addTrauma', to, trauma: 'mental', amount: 1 }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: hit.map((code) => ({
+        kind: 'command',
+        command: { type: 'AddTrauma', code, kind: 'mental', amount: 1 },
+      })),
+    });
+  });
+
+  it('lets agnes, without provisions, pick 1 physical or 1 mental trauma', () => {
+    const proposal = campaign.proposeInterlude(
+      expedition,
+      interludeOf({
+        kind: 'addTrauma',
+        to: { lacking: provisions },
+        trauma: 'physicalOrMental',
+        amount: 1,
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'choice',
+          options: [
+            { type: 'AddTrauma', code: agnesMember.code, kind: 'physical', amount: 1 },
+            { type: 'AddTrauma', code: agnesMember.code, kind: 'mental', amount: 1 },
+          ],
+        },
+      ],
+    });
+  });
+
+  it('lets the players pick roland or daisy, and physical or mental, for any one with provisions', () => {
+    const proposal = campaign.proposeInterlude(
+      expedition,
+      interludeOf({
+        kind: 'addTrauma',
+        to: { carrying: provisions },
+        trauma: 'physicalOrMental',
+        amount: 1,
+        choose: true,
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'choice',
+          options: [
+            { type: 'AddTrauma', code: rolandMember.code, kind: 'physical', amount: 1 },
+            { type: 'AddTrauma', code: rolandMember.code, kind: 'mental', amount: 1 },
+            { type: 'AddTrauma', code: daisyMember.code, kind: 'physical', amount: 1 },
+            { type: 'AddTrauma', code: daisyMember.code, kind: 'mental', amount: 1 },
+          ],
+        },
+      ],
+    });
+  });
+
+  it('offers each living investigator as the pick: 2 experience with provisions, trauma without', () => {
+    const proposal = campaign.proposeInterlude(
+      {
+        ...expedition,
+        investigators: [
+          { ...rolandMember, supplies: { [provisions]: 2 } },
+          { ...daisyMember, fate: 'killed' },
+          agnesMember,
+        ],
+      },
+      interludeOf({
+        kind: 'pickBySupply',
+        supply: provisions,
+        carrying: { kind: 'awardXp', amount: 2 },
+        lacking: { kind: 'addTrauma', trauma: 'mental', amount: 1 },
+      }),
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'choice',
+          options: [
+            { type: 'AwardXp', code: rolandMember.code, amount: 2 },
+            { type: 'AddTrauma', code: agnesMember.code, kind: 'mental', amount: 1 },
+          ],
+        },
+      ],
+    });
   });
 });
 
@@ -77,6 +458,44 @@ describe('proposeInterlude', () => {
       );
 
       expect(proposal).toEqual({ kind: 'changes', changes: traumatized.map(mentalTraumaFor) });
+    },
+  );
+
+  it.each<{ before: string[]; added: string[][]; written: string[][] }>([
+    { before: [], added: [['Journal']], written: [['Journal']] },
+    { before: ['Flute'], added: [['Journal']], written: [['Flute', 'Journal']] },
+    { before: ['Flute'], added: [['Flute']], written: [] },
+    {
+      before: ['Flute'],
+      added: [['Journal'], ['Formulae']],
+      written: [
+        ['Flute', 'Journal'],
+        ['Flute', 'Journal', 'Formulae'],
+      ],
+    },
+  ])(
+    'adds $added to the mementos list holding $before, writing $written',
+    ({ before, added, written }) => {
+      const log: CampaignLog = {
+        ...afterFirstScenario,
+        story: before.length > 0 ? { mementos: { kind: 'list', entries: before } } : {},
+      };
+
+      const proposal = campaign.proposeInterlude(
+        log,
+        interludeOf(
+          ...added.map((names) => ({ kind: 'addToList' as const, key: 'mementos', names })),
+        ),
+        [],
+      );
+
+      expect(proposal).toEqual({
+        kind: 'changes',
+        changes: written.map((entries) => ({
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'mementos', value: { kind: 'list', entries } },
+        })),
+      });
     },
   );
 
@@ -392,12 +811,77 @@ describe('applyInterlude', () => {
     ).toEqual({ code: 'interludeNotDue', interludeId: theSurvivors });
   });
 
+  it('writes a prologue before the first scenario: roland takes a rope', () => {
+    const rope = supplyId('rope');
+    const written = campaign.applyInterlude(
+      campaignContext,
+      makeCampaignLog(),
+      { id: thePrologue, steps: [] },
+      [{ type: 'GainSupplies', code: rolandMember.code, supply: rope, count: 1 }],
+    );
+
+    expect(campaign.findInvestigator(written.log, rolandMember.code)?.supplies).toEqual({
+      rope: 1,
+    });
+    expect(written.log.playedInterludes).toEqual([thePrologue]);
+  });
+
   it('refuses an interlude of a campaign that is over', () => {
     const lost = { ...afterFirstScenario, result: 'lost' as const };
 
     expect(
       campaignRejectionOf(() => campaign.applyInterlude(campaignContext, lost, interludeOf(), [])),
     ).toEqual({ code: 'interludeNotDue', interludeId: theSurvivors });
+  });
+
+  it('refuses an interlude after a game of its scenario that must be replayed', () => {
+    expect(
+      campaignRejectionOf(() =>
+        campaign.applyInterlude(campaignContext, afterReplayedFirstScenario, interludeOf(), []),
+      ),
+    ).toEqual({ code: 'interludeNotDue', interludeId: theSurvivors });
+  });
+
+  it('refuses an interlude whose condition the log does not meet', () => {
+    const onlyIfEscaped: InterludeDefinition = {
+      ...interludeOf(),
+      when: { kind: 'story', story: { kind: 'flag', key: 'escaped', value: true } },
+    };
+
+    expect(
+      campaignRejectionOf(() =>
+        campaign.applyInterlude(campaignContext, afterFirstScenario, onlyIfEscaped, []),
+      ),
+    ).toEqual({ code: 'interludeNotDue', interludeId: theSurvivors });
+  });
+
+  it('skips the second scenario straight to its Resolution 1, so none is left to play', () => {
+    const pathsAreKnown: InterludeDefinition = {
+      id: interludeId('paths_are_known'),
+      afterScenario: firstScenario,
+      skipsTo: resolutionId('R1'),
+      steps: [],
+    };
+
+    const twoScenariosFirstPlayed = makeCampaignLog({
+      scenarioIds: [firstScenario, secondScenario],
+      playedScenarios: [{ scenarioId: firstScenario, outcome: { kind: 'noResolution' } }],
+      position: 1,
+    });
+
+    const written = campaign.applyInterlude(
+      campaignContext,
+      twoScenariosFirstPlayed,
+      pathsAreKnown,
+      [],
+    );
+
+    expect(written.log.playedScenarios).toEqual([
+      { scenarioId: firstScenario, outcome: { kind: 'noResolution' } },
+      { scenarioId: secondScenario, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+    ]);
+    expect(campaign.findCurrentScenarioId(written.log)).toBeUndefined();
+    expect(written.log.playedInterludes).toEqual([interludeId('paths_are_known')]);
   });
 
   it('refuses an interlude played already', () => {

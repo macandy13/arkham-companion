@@ -99,7 +99,7 @@ describe('piecePlaces', () => {
     ).board;
     const [map] = board.maps;
 
-    const places = piecePlaces(map!, tileCells(map!), board);
+    const places = piecePlaces(map!, tileCells(map!, { direction: 'rows' }), board);
 
     const onStudy = piecesOnTile(board.investigatorsAt(study), map!.enemies[study] ?? []);
     const origin = tileOrigin({ column: 0, row: 0 });
@@ -139,8 +139,17 @@ describe('useGlides in the map', () => {
       <MapBoard board={table.board} />
     </PlayingOn>
   );
+  // Every query answers `reduce`, the phone's too (`usePhone`), which only listens for changes.
   const motion = (reduce: boolean) =>
-    vi.stubGlobal('matchMedia', () => ({ matches: reduce }) as MediaQueryList);
+    vi.stubGlobal(
+      'matchMedia',
+      () =>
+        ({
+          matches: reduce,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+        }) as unknown as MediaQueryList,
+    );
 
   it('lets Alder glide from the Study when the board shows them in the Hallway', () => {
     motion(false);

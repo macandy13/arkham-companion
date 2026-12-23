@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BoardView, CardPlaceView, EncounterCardView, InvestigatorId } from '@arkham/engine';
 import { assertNever } from '@arkham/util';
@@ -50,17 +50,23 @@ export function DrawnCardLines({
     }
   };
 
+  const lineText = ({ card, drawnFor, exploredBy, place }: DrawnCard): string => {
+    if (exploredBy !== undefined)
+      return t('encounter.explored', { card: card.name, name: nameOf(exploredBy) });
+    if (drawnFor === undefined)
+      return t('encounter.went', { card: card.name, place: describePlace(place) });
+    return t('encounter.wentFor', {
+      card: card.name,
+      name: nameOf(drawnFor),
+      place: describePlace(place),
+    });
+  };
+
   return (
     <ul data-part="drawn">
-      {drawn.map(({ card, drawnFor, place }) => (
-        <DrawnLine key={card.id} board={board} card={card} onPutIntoPlay={onPutIntoPlay}>
-          {drawnFor === undefined
-            ? t('encounter.went', { card: card.name, place: describePlace(place) })
-            : t('encounter.wentFor', {
-                card: card.name,
-                name: nameOf(drawnFor),
-                place: describePlace(place),
-              })}
+      {drawn.map((line) => (
+        <DrawnLine key={line.card.id} board={board} card={line.card} onPutIntoPlay={onPutIntoPlay}>
+          {lineText(line)}
         </DrawnLine>
       ))}
     </ul>
@@ -80,11 +86,17 @@ function DrawnLine({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const details = useRef<HTMLDetailsElement>(null);
+  // Put into play goes on with a pick on the map, which the open list of places would cover.
+  const putIntoPlay = (picked: EncounterCardView) => {
+    if (details.current) details.current.open = false;
+    onPutIntoPlay(picked);
+  };
   return (
     <li>
-      <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <details ref={details} onToggle={(event) => setOpen(event.currentTarget.open)}>
         <summary>{children}</summary>
-        {open && <CardMoves board={board} card={card} onPutIntoPlay={onPutIntoPlay} />}
+        {open && <CardMoves board={board} card={card} onPutIntoPlay={putIntoPlay} />}
       </details>
     </li>
   );

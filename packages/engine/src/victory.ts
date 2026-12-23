@@ -1,7 +1,7 @@
 import { sum } from '@arkham/util';
 
 import { locationsInPlay } from './board';
-import type { EngineContext } from './cards';
+import { cardStats, goesToVictoryDisplay, type EngineContext } from './cards';
 import { cardsInZone, requireCard } from './lookup';
 import type { CardInstance, GameState } from './state';
 import { victoryDisplay } from './zone';
@@ -14,13 +14,46 @@ import { victoryDisplay } from './zone';
  * the ended game stays as it was played. Resolutions turn it into experience.
  */
 export function victoryPoints(ctx: EngineContext, state: GameState): number {
-  const inDisplay = cardsInZone(state, victoryDisplay).map((id) => requireCard(state.cards, id));
-  const clearedLocations = locationsInPlay(ctx, state).filter(
-    (card) => card.faceUp && (card.tokens.clue ?? 0) === 0,
+  return sum(
+    endingVictoryDisplay(ctx, state).map((card) => ctx.cards.get(card.code)?.victory ?? 0),
   );
-  return sum([...inDisplay, ...clearedLocations].map((card) => printedVictory(ctx, card)));
 }
 
-function printedVictory(ctx: EngineContext, card: CardInstance): number {
-  return ctx.cards.get(card.code)?.victory ?? 0;
+/**
+ * The vengeance points of the victory display at the scenario's end (The Forgotten Age's
+ * "Vengeance X"), read from the same cards as `victoryPoints`: resolutions add them to Yig's Fury.
+ */
+export function vengeancePoints(ctx: EngineContext, state: GameState): number {
+  return sum(
+    endingVictoryDisplay(ctx, state).map((card) => ctx.cards.get(card.code)?.vengeance ?? 0),
+  );
+}
+
+/**
+ * The vengeance points of the cards in the victory display now, during play ("X is the number of
+ * vengeance points in the victory display", The Untamed Wilds' reference card): a cleared
+ * location counts only once it is there, as the scenario ends (`vengeancePoints`).
+ */
+export function vengeanceInDisplay(ctx: EngineContext, state: GameState): number {
+  return sum(
+    cardsInZone(state, victoryDisplay).map(
+      (id) => ctx.cards.get(requireCard(state.cards, id).code)?.vengeance ?? 0,
+    ),
+  );
+}
+
+/**
+ * The cards in the victory display as the scenario ends: those already there, and each revealed
+ * location in play with victory or vengeance points and no clues on it, which goes there as it
+ * ends.
+ */
+function endingVictoryDisplay(ctx: EngineContext, state: GameState): CardInstance[] {
+  const inDisplay = cardsInZone(state, victoryDisplay).map((id) => requireCard(state.cards, id));
+  const clearedLocations = locationsInPlay(ctx, state).filter(
+    (card) =>
+      card.faceUp &&
+      (card.tokens.clue ?? 0) === 0 &&
+      goesToVictoryDisplay(cardStats(ctx.cards, card.code)),
+  );
+  return [...inDisplay, ...clearedLocations];
 }

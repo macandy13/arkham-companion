@@ -2,6 +2,67 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.77](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.76...arkham-companion-v0.1.77) (2026-12-23)
+
+
+### Features
+
+* **engine:** -X tokens count the cards in play holding a token (MC6.7c) ([#2138](https://github.com/macandy13/arkham-companion/issues/2138)) ([179ec10](https://github.com/macandy13/arkham-companion/commit/179ec10ed90eab50cc31c89a01e115d021570a57))
+* **engine:** an agenda can keep the doom on locations as it advances (MC6.7c) ([#2139](https://github.com/macandy13/arkham-companion/issues/2139)) ([290d09f](https://github.com/macandy13/arkham-companion/commit/290d09f22786cb17caf37f68d6dba2f809f347d6))
+* **engine:** interlude steps read each investigator's supplies (MC6.7a) ([#2134](https://github.com/macandy13/arkham-companion/issues/2134)) ([d310c85](https://github.com/macandy13/arkham-companion/commit/d310c85d7f26f3b1f070b4dedd6c49b5850e7e51))
+* **engine:** resolutions read Yig's Fury and how the investigators left (MC6.7c) ([#2141](https://github.com/macandy13/arkham-companion/issues/2141)) ([aec9fcb](https://github.com/macandy13/arkham-companion/commit/aec9fcb86436cfabbdd59b5fad442be9837b80f4))
+* **scenarios:** import The Doom of Eztli (MC6.7c) ([#2144](https://github.com/macandy13/arkham-companion/issues/2144)) ([7be360d](https://github.com/macandy13/arkham-companion/commit/7be360d28d6f659ec9f5a397dabd20fcd0149605))
+* **scenarios:** interlude Restless Nights (MC6.7b) ([#2135](https://github.com/macandy13/arkham-companion/issues/2135)) ([e634108](https://github.com/macandy13/arkham-companion/commit/e63410827990f2c6733ab4b03782c5ec85879d01))
+
+## [0.1.76](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.75...arkham-companion-v0.1.76) (2026-12-23)
+
+
+### Features
+
+* **carddata:** read and show the Predator keyword (MC3.2a) ([#2067](https://github.com/macandy13/arkham-companion/issues/2067)) ([76e52d7](https://github.com/macandy13/arkham-companion/commit/76e52d7d9873456670f913663f2ab135ef7528ff))
+* **engine:** -X tokens count vengeance and keep a printed min or max (MC6.6a) ([#2127](https://github.com/macandy13/arkham-companion/issues/2127)) ([efc62cb](https://github.com/macandy13/arkham-companion/commit/efc62cb512e8087cd7263f8fc8e3a5f1f0a0e92f))
+* **engine:** agenda-number token value and empty trait-location spawns (MC3.5b) ([#2065](https://github.com/macandy13/arkham-companion/issues/2065)) ([cd6ef43](https://github.com/macandy13/arkham-companion/commit/cd6ef430fa7f2acac1ef6b52499597b233f5fa13))
+* **engine:** deal locations in front of the investigators at setup (MC8.6a) ([#2062](https://github.com/macandy13/arkham-companion/issues/2062)) ([d164a6f](https://github.com/macandy13/arkham-companion/commit/d164a6f5cb34f31764ba616c7852227bf7fa6688))
+* **engine:** explore as an agenda action (MC6.6a) ([#2124](https://github.com/macandy13/arkham-companion/issues/2124)) ([73cb205](https://github.com/macandy13/arkham-companion/commit/73cb2059ebd5195916632695d9d2178c5a7e01d1))
+* **engine:** explore the exploration deck for a connecting location (MC6.3a) ([#2101](https://github.com/macandy13/arkham-companion/issues/2101)) ([9c084ce](https://github.com/macandy13/arkham-companion/commit/9c084ce4da331c4b4fee2ab0465c36c4d950693e))
+* **engine:** interludes and setups ask how many tokens of a kind the chaos bag holds (MC3.11a) ([#2104](https://github.com/macandy13/arkham-companion/issues/2104)) ([2a7f9b6](https://github.com/macandy13/arkham-companion/commit/2a7f9b6a59f79c3182f497b8846c108664314614))
+* **engine:** locations in front of an investigator (MC8.21a) ([#2031](https://github.com/macandy13/arkham-companion/issues/2031)) ([82d31e1](https://github.com/macandy13/arkham-companion/commit/82d31e1a4c389f2bd5a93723e855f930a6ca34db))
+* **engine:** resolution steps for the defeated investigators (MC3.7a) ([#2109](https://github.com/macandy13/arkham-companion/issues/2109)) ([d15d7d4](https://github.com/macandy13/arkham-companion/commit/d15d7d4f0a6d9fa5d4ded8c73d1bccfbc62f39c0))
+* **engine:** scenario decks named by the scenario (MC8.8a) ([#2057](https://github.com/macandy13/arkham-companion/issues/2057)) ([4d2e178](https://github.com/macandy13/arkham-companion/commit/4d2e1785af61147e0987c6d623cfcca031e41f34))
+* **engine:** seal chaos tokens on cards in play (MC3.1a) ([#2106](https://github.com/macandy13/arkham-companion/issues/2106)) ([7e59391](https://github.com/macandy13/arkham-companion/commit/7e59391f3abfe9486244b9c07247a99ab710efbf))
+* **engine:** setup and resolution steps by difficulty (MC3.5a) ([#2059](https://github.com/macandy13/arkham-companion/issues/2059)) ([90e1e98](https://github.com/macandy13/arkham-companion/commit/90e1e98236cd0d5b2fe9568ac580838875315eee))
+* **engine:** setup question the players answer before the game starts (MC3.6a) ([#2089](https://github.com/macandy13/arkham-companion/issues/2089)) ([4487b9f](https://github.com/macandy13/arkham-companion/commit/4487b9f59b40fb9e6cf72d6545d2e4a8d87714b0))
+* **engine:** supplies on the campaign log (MC6.4a) ([#2108](https://github.com/macandy13/arkham-companion/issues/2108)) ([d96dada](https://github.com/macandy13/arkham-companion/commit/d96dada9a87925154d9185a756c20bc8c479d3d4))
+* **engine:** token values counting the tokens sealed on the tester (MC3.7b) ([#2111](https://github.com/macandy13/arkham-companion/issues/2111)) ([ba95e71](https://github.com/macandy13/arkham-companion/commit/ba95e711e04ae9df2e927042bd892027bb95761d))
+* **engine:** vengeance raises Yig's Fury, a tally on the log (MC6.5) ([#2120](https://github.com/macandy13/arkham-companion/issues/2120)) ([e60590c](https://github.com/macandy13/arkham-companion/commit/e60590ceea815ef51ff62640da007b3f8d3e7047))
+* **scenarios:** import The Untamed Wilds and The Forgotten Age prologue (MC6.6a) ([#2129](https://github.com/macandy13/arkham-companion/issues/2129)) ([d773312](https://github.com/macandy13/arkham-companion/commit/d77331247fdf57c83c548107abfd87ff9c943d7c))
+* **scenarios:** River of Blood and the Children of Blood campaign (MC3.5c) ([#2078](https://github.com/macandy13/arkham-companion/issues/2078)) ([b5f7bc4](https://github.com/macandy13/arkham-companion/commit/b5f7bc4de15bee6a192dbcc06e5d2007365a6e9d))
+* **web:** ask a scenario's setup questions on the start screen (MC3.6b) ([#2090](https://github.com/macandy13/arkham-companion/issues/2090)) ([ccb606d](https://github.com/macandy13/arkham-companion/commit/ccb606df4c04456dd26a846c5e6100833bdbb811))
+* **web:** draw map locations as landscape art tiles (ML.1) ([#2032](https://github.com/macandy13/arkham-companion/issues/2032)) ([d514fea](https://github.com/macandy13/arkham-companion/commit/d514fea2460dfd18ac3e39bb785c24924b04d1ab))
+* **web:** explore the exploration deck from its page (MC6.3b) ([#2102](https://github.com/macandy13/arkham-companion/issues/2102)) ([8a2c214](https://github.com/macandy13/arkham-companion/commit/8a2c2146f1afc95c33413b8915e5d0639fa229d4))
+* **web:** hang a location's actions, forced effects and reminders as pills (ML.3) ([#2035](https://github.com/macandy13/arkham-companion/issues/2035)) ([8cbeeb7](https://github.com/macandy13/arkham-companion/commit/8cbeeb7c0ff759aacd70088626a4305e49397dff))
+* **web:** lanes for locations in front of each investigator (MC8.21b) ([#2033](https://github.com/macandy13/arkham-companion/issues/2033)) ([6cb1e22](https://github.com/macandy13/arkham-companion/commit/6cb1e22dc50dd9ac910c8a659386eec3281c987f))
+* **web:** mark a changed shroud and draw the clues as one token (ML.2) ([#2034](https://github.com/macandy13/arkham-companion/issues/2034)) ([c7f08d6](https://github.com/macandy13/arkham-companion/commit/c7f08d656e5c785ad3fe498763eaee57824da5f8))
+* **web:** pick stand-ins when starting The Circle Undone (MC8.4b) ([#2019](https://github.com/macandy13/arkham-companion/issues/2019)) ([55cd40d](https://github.com/macandy13/arkham-companion/commit/55cd40d649d7f4589d307526242659167d8db190))
+* **web:** scenario decks beside the encounter deck (MC8.8b) ([#2064](https://github.com/macandy13/arkham-companion/issues/2064)) ([b121a88](https://github.com/macandy13/arkham-companion/commit/b121a883c3adc529f0126651894b8f719529c9df))
+* **web:** supply shop in the prologue, supplies on the log (MC6.4b) ([#2112](https://github.com/macandy13/arkham-companion/issues/2112)) ([07a3c8e](https://github.com/macandy13/arkham-companion/commit/07a3c8e2a2eff66c310aea3ccde4163d2194a1f6))
+* **web:** tuck attached cards under the location tile as strips (ML.4) ([#2114](https://github.com/macandy13/arkham-companion/issues/2114)) ([9b0d43e](https://github.com/macandy13/arkham-companion/commit/9b0d43e9c6a827c05136077a032338d9f2180a2f))
+
+
+### Bug fixes
+
+* **carddata:** fetch The Forgotten Age pack for the card check ([#2131](https://github.com/macandy13/arkham-companion/issues/2131)) ([b78575b](https://github.com/macandy13/arkham-companion/commit/b78575ba45a4e8f8e5e4ef5fc6f631af22c01e28))
+* **engine:** a resolution removes only chaos tokens the bag holds (MC3.5d) ([#2074](https://github.com/macandy13/arkham-companion/issues/2074)) ([63e07cd](https://github.com/macandy13/arkham-companion/commit/63e07cdcd858d880c36964004c593b996e4f7fd9))
+* **play_tester:** read supply steps when looking for a campaign end ([#2115](https://github.com/macandy13/arkham-companion/issues/2115)) ([69e7d09](https://github.com/macandy13/arkham-companion/commit/69e7d0908f2bf3eb8756d350a1db171c62c22eb7))
+* **web:** draw the location tile's foot plate as a flat ellipse (ML.2b) ([#2037](https://github.com/macandy13/arkham-companion/issues/2037)) ([1ff6f4b](https://github.com/macandy13/arkham-companion/commit/1ff6f4b3e54417b89b7efc5102a002f79e486303))
+
+
+### Documentation
+
+* plan Children of Blood after the by-hand toolset (MC3) ([#2055](https://github.com/macandy13/arkham-companion/issues/2055)) ([dbc46ee](https://github.com/macandy13/arkham-companion/commit/dbc46eea672befe478b51ac19ba2f3bbe28e9b03))
+* plan landscape location tiles (ML) ([#2028](https://github.com/macandy13/arkham-companion/issues/2028)) ([2721328](https://github.com/macandy13/arkham-companion/commit/2721328300ba30aa267dc10aa5f4ecffa17f2ec9))
+* read the Children of Blood location symbols from the campaign guide (MC3.9) ([#2056](https://github.com/macandy13/arkham-companion/issues/2056)) ([ffd208b](https://github.com/macandy13/arkham-companion/commit/ffd208b0e566375cfdf15eeed346da66616d72f4))
+
 ## [0.1.75](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.74...arkham-companion-v0.1.75) (2026-12-21)
 
 

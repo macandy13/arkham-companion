@@ -171,6 +171,7 @@ export {
   afterSucceedingHere,
   afterEnemyDefeatedHere,
   becomeActAndAgenda,
+  replaceStageDeck,
   nextAgendaBecomesActAndAgenda,
   afterEngaging,
   afterEntering,
@@ -365,6 +366,8 @@ export {
   withAdvance,
   parleyAction,
   resignAction,
+  exploreAction,
+  explores,
   type ActionCost,
   type GroupClueCost,
   type CardAction,
@@ -406,13 +409,16 @@ export type {
   LogSheet,
 } from './campaign/campaign_definition';
 export type { InterludeDefinition, InterludeStep } from './campaign/interlude';
+export type { SupplyOffer, SupplyPicks, SupplyShop } from './campaign/supply_shop';
 export type {
   CampaignStep,
+  LeftCondition,
   ProposedChange,
   StepProposal,
   StepQuestion,
   StepSource,
   StepTarget,
+  SupplyTarget,
 } from './campaign/campaign_step';
 export type { CampaignContext, CampaignExecuteResult } from './campaign/handle_campaign';
 export type {

@@ -6,10 +6,13 @@ import type {
   AddTrauma,
   AwardXp,
   EarnCard,
+  GainSupplies,
   JoinCampaign,
   LeaveCampaign,
   ReplaceInvestigator,
   SpendXp,
+  UseSupplies,
+  UseGroupSupplies,
 } from './campaign_commands';
 import type { CampaignEvent } from './campaign_events';
 import {
@@ -17,6 +20,7 @@ import {
   findInvestigator,
   findTraumaFate,
   changeTrauma,
+  suppliesOf,
   type CampaignInvestigator,
   type CampaignLog,
   type InvestigatorFate,
@@ -84,6 +88,49 @@ export function handleEarnCard(log: CampaignLog, command: EarnCard): CampaignEve
   const investigator = requireAlive(log, command.code);
   if (investigator.earnedCards.includes(command.card)) return [];
   return [{ type: 'CardEarned', code: command.code, card: command.card }];
+}
+
+/** `GainSupplies`: more of a supply for a living team member. */
+export function handleGainSupplies(log: CampaignLog, command: GainSupplies): CampaignEvent[] {
+  requireAmount(command.count);
+  requireAlive(log, command.code);
+  return [
+    { type: 'SuppliesChanged', code: command.code, supply: command.supply, delta: command.count },
+  ];
+}
+
+/** `UseSupplies`: a living team member crosses off some of a supply, at most what they carry. */
+export function handleUseSupplies(log: CampaignLog, command: UseSupplies): CampaignEvent[] {
+  requireAmount(command.count);
+  const investigator = requireAlive(log, command.code);
+  const carried = suppliesOf(investigator, command.supply);
+  if (command.count > carried)
+    throw new CampaignCommandRejected({
+      code: 'notEnoughSupplies',
+      investigatorCode: command.code,
+      supply: command.supply,
+      carried,
+      requested: command.count,
+    });
+  return [
+    { type: 'SuppliesChanged', code: command.code, supply: command.supply, delta: -command.count },
+  ];
+}
+
+/**
+ * `UseGroupSupplies`: each share crossed off as a `UseSupplies`; the shares name different
+ * investigators, so each is checked against what that investigator carries.
+ */
+export function handleUseGroupSupplies(
+  log: CampaignLog,
+  command: UseGroupSupplies,
+): CampaignEvent[] {
+  const codes = command.uses.map(({ code }) => code);
+  if (codes.length === 0 || new Set(codes).size < codes.length)
+    throw new CampaignCommandRejected({ code: 'invalidSupplySplit', supply: command.supply });
+  return command.uses.flatMap(({ code, count }) =>
+    handleUseSupplies(log, { type: 'UseSupplies', code, supply: command.supply, count }),
+  );
 }
 
 /** `ReplaceInvestigator`: a newcomer takes the seat of a killed, insane or devoured team member. */

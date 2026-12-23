@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TransformComponent, TransformWrapper, useControls } from 'react-zoom-pan-pinch';
 import {
@@ -27,17 +27,23 @@ import { EnemyToken } from './EnemyToken';
 import { LocationTile, type TilePiece } from './LocationTile';
 import { Pawn } from './Pawn';
 import { FreePlaceTile } from './FreePlaceTile';
+import { LaneShade, MapLane } from './MapLane';
 import {
   connectionEnds,
   drawingBox,
   freePlaces,
+  LANE_PADDING,
+  laneLayout,
   onPawn,
   tileAt,
-  tileCells,
   tileOrigin,
   viewBoxOf,
+  type Box,
+  type Lane,
   type Point,
 } from './mapLayout';
+import { usePhone } from '../screens/usePhone';
+import { TileLevelContext, useTileLevel } from './tile_level';
 import { usePieceDrag } from './usePieceDrag';
 import { piecePlaces, useGlides, type PiecePlace } from './glides';
 import { investigatorAt } from '../investigators/dropTarget';
@@ -65,6 +71,7 @@ export function MapBoard({
   pickable,
   onPickPlace,
   onOpenLocation,
+  follow,
 }: {
   board: BoardView;
   /**
@@ -76,11 +83,17 @@ export function MapBoard({
   pickable?: readonly InstanceId[];
   /**
    * While the players put a location into play, the free places beside the tiles show as dashed
-   * outlines (`freePlaces`) and a tap on one picks it, with the map it is on.
+   * outlines (`freePlaces`), and so does the end of each investigator's lane on a map with lanes
+   * (`MapLane`); a tap on one picks it, with the map it is on.
    */
-  onPickPlace?: (mapId: MapId, cell: GridCell) => void;
+  onPickPlace?: (mapId: MapId, place: PlacePick) => void;
   /** Where a tap on a tile shows its location instead of its details dialog (the phone). */
   onOpenLocation?: (location: InstanceId) => void;
+  /**
+   * The investigator whose panel is in view (`InvestigatorBar.onFocus`): on a phone, the map
+   * brings their lane into view whenever this changes (`FollowLane`).
+   */
+  follow?: InvestigatorId | undefined;
 }) {
   const { t } = useTranslation();
   const idPrefix = useId();
@@ -98,6 +111,7 @@ export function MapBoard({
         pickable={pickable}
         onPickPlace={onPickPlace}
         onOpenLocation={onOpenLocation}
+        follow={follow}
       />
     );
 
@@ -148,11 +162,19 @@ export function MapBoard({
           pickable={pickable}
           onPickPlace={onPickPlace}
           onOpenLocation={onOpenLocation}
+          follow={follow}
         />
       </div>
     </>
   );
 }
+
+/**
+ * Where the players put a location into play (`MapBoard.onPickPlace`): a free place on the map
+ * (`cell`, at `at`), or the end of the lane of the investigator it goes in front of (`lane`).
+ */
+export type PlacePick =
+  { kind: 'cell'; at: GridCell } | { kind: 'lane'; inFrontOf: InvestigatorId };
 
 /** Furthest the players can zoom into a map, as a multiple of the drawing fitted to the area. */
 const MAX_ZOOM = 4;
@@ -203,20 +225,39 @@ function MapDrawing({
   pickable,
   onPickPlace,
   onOpenLocation,
+  follow,
 }: {
   map: MapView;
   board: BoardView;
   onPick?: (location: InstanceId) => void;
   pickable?: readonly InstanceId[] | undefined;
-  onPickPlace?: ((mapId: MapId, cell: GridCell) => void) | undefined;
+  onPickPlace?: ((mapId: MapId, place: PlacePick) => void) | undefined;
   onOpenLocation?: (location: InstanceId) => void;
+  follow?: InvestigatorId | undefined;
 }) {
+  const { t } = useTranslation();
   const { actions, busy } = usePlay();
   const investigators = board.investigators;
   const captionId = useId();
   const arrowId = useId();
+  const lanePrefix = useId();
+  const laneId = (investigator: InvestigatorId) => `${lanePrefix}-${investigator}`;
   const svg = useRef<SVGSVGElement>(null);
-  const cells = tileCells(map);
+  const phone = usePhone();
+  const hasLanes = map.locations.some(({ inFrontOf }) => inFrontOf !== undefined);
+  // Each investigator something lies in front of has a lane, whether still in the game or not,
+  // and while a location is put into play so does every investigator still in the game, who may
+  // take it in front of them (only they get a slot).
+  const owners = investigators.filter(
+    ({ id, status }) =>
+      hasLanes &&
+      (map.locations.some(({ inFrontOf }) => inFrontOf === id) ||
+        (onPickPlace !== undefined && status === 'active')),
+  );
+  const { cells, lanes } = laneLayout(map, {
+    direction: phone ? 'columns' : 'rows',
+    owners: owners.map(({ id }) => id),
+  });
   const mover = investigators.find(({ id }) => id === board.turn);
   const places = piecePlaces(map, cells, board);
   const moverCentre = mover && pawnCentre(places, mover.id);
@@ -230,7 +271,22 @@ function MapDrawing({
   );
   // A step of play, so not while one is queued or while picking a location or a place.
   const stepping = !busy && !onPick && !onPickPlace;
-  const free = onPickPlace ? freePlaces(map, cells) : [];
+  const free = onPickPlace
+    ? freePlaces(
+        map,
+        cells,
+        lanes.flatMap(({ head, slot }) => [head, slot]),
+      )
+    : [];
+  // A lane is out of reach for the investigator whose turn it is while a card forbids moving
+  // into every location in it, which the engine checks for them (`LocationView.forbidden`); one
+  // barred location (a Parlor-like barrier) leaves the rest of the lane open.
+  const blockedFor = (lane: Lane) =>
+    mover && lane.investigator !== mover.id && lane.locations.length > 0
+      ? lane.locations.every((id) =>
+          map.locations.find((location) => location.id === id)?.forbidden?.includes('moveInto'),
+        )
+      : false;
   const glideFromDrop = useGlides(svg, board, places);
   const onPawnOf = (investigator: InvestigatorId, point: Point) => {
     const centre = pawnCentre(places, investigator);
@@ -301,7 +357,15 @@ function MapDrawing({
     : map.locations.find(({ id }) => id === bubble?.location);
   const draggable = (piece: TilePiece) =>
     !busy && ('investigator' in piece ? piece.investigator.id === mover?.id : true);
-  const drawing = drawingBox([...Object.values(cells), ...free.map(({ cell }) => cell)]);
+  const drawing = withLanes(
+    drawingBox([
+      ...Object.values(cells),
+      ...free.map(({ cell }) => cell),
+      ...lanes.flatMap(({ head, slot }) => (onPickPlace ? [head, slot] : [head])),
+    ]),
+    lanes,
+  );
+  const { level, measure } = useTileLevel(svg, drawing.width);
   return (
     <figure aria-labelledby={captionId}>
       <figcaption id={captionId}>{map.name}</figcaption>
@@ -314,75 +378,110 @@ function MapDrawing({
         maxScale={MAX_ZOOM}
         panning={{ excluded: ['g[data-drag]', 'g[role="button"]'] }}
         doubleClick={{ excluded: ['g[data-location]'] }}
+        onTransform={measure}
       >
         <ZoomControls />
+        {phone && hasLanes && <FollowLane lane={follow && laneId(follow)} />}
         <TransformComponent>
           {/* One user unit is one CSS pixel at most, so a small map keeps its tiles card-sized. */}
-          <svg ref={svg} viewBox={viewBoxOf(drawing)} width={drawing.width} height={drawing.height}>
-            <defs>
-              <marker
-                id={arrowId}
-                viewBox="0 0 10 10"
-                refX="10"
-                refY="5"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 0 L 10 5 L 0 10 z" />
-              </marker>
-              <CardPatterns />
-            </defs>
-            {map.connections.map((edge) => (
-              <Connection
-                key={`${edge.from}-${edge.to}`}
-                edge={edge}
-                map={map}
-                cells={cells}
-                arrowId={arrowId}
-              />
-            ))}
-            {map.locations.flatMap((location) => {
-              const cell = cells[location.id];
-              return cell
-                ? [
-                    <LocationTile
-                      key={location.id}
-                      location={location}
-                      attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
-                      remindersOn={(holder) => board.remindersOn(holder)}
-                      enemies={map.enemies[location.id] ?? []}
-                      investigators={board.investigatorsAt(location.id)}
-                      turnOrder={board}
-                      pickable={onPick !== undefined && (pickable?.includes(location.id) ?? true)}
-                      onOpen={() => {
-                        // A tile is no place to put a location, so a tap on it waits for one.
-                        if (!onPickPlace) (onPick ?? onOpenLocation ?? setDetailsFor)(location.id);
-                      }}
-                      onDoubleTap={
-                        stepping
-                          ? (anchor) => setBubble({ location: location.id, anchor })
-                          : undefined
-                      }
-                      dragOf={(piece) =>
-                        draggable(piece)
-                          ? drag.handlers({ ...piece, from: location.id })
-                          : undefined
-                      }
-                      {...tileOrigin(cell)}
-                    />,
-                  ]
-                : [];
-            })}
-            {free.map((place) => (
-              <FreePlaceTile
-                key={`${place.cell.column}:${place.cell.row}`}
-                place={place}
-                onPick={() => onPickPlace?.(map.id, place.cell)}
-              />
-            ))}
-            {/* Drawn last, so the dragged piece passes over the tiles rather than under them. */}
-            {drag.dragged && !isToken(drag.dragged.piece) && (
-              <Ghost piece={drag.dragged.piece} at={drag.dragged.at} board={board} />
-            )}
+          <svg
+            ref={svg}
+            viewBox={viewBoxOf(drawing)}
+            width={drawing.width}
+            height={drawing.height}
+            data-level={level}
+          >
+            <TileLevelContext value={level}>
+              <defs>
+                <marker
+                  id={arrowId}
+                  viewBox="0 0 10 10"
+                  refX="10"
+                  refY="5"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 0 L 10 5 L 0 10 z" />
+                </marker>
+                <CardPatterns />
+              </defs>
+              {lanes.flatMap((lane) => {
+                const owner = owners.find(({ id }) => id === lane.investigator);
+                return owner
+                  ? [
+                      <MapLane
+                        key={lane.investigator}
+                        id={laneId(lane.investigator)}
+                        lane={lane}
+                        owner={owner}
+                        blockedFor={blockedFor(lane) ? mover : undefined}
+                        onPick={
+                          onPickPlace && owner.status === 'active'
+                            ? () => onPickPlace(map.id, { kind: 'lane', inFrontOf: owner.id })
+                            : undefined
+                        }
+                      />,
+                    ]
+                  : [];
+              })}
+              {map.connections.map((edge) => (
+                <Connection
+                  key={`${edge.from}-${edge.to}`}
+                  edge={edge}
+                  map={map}
+                  cells={cells}
+                  arrowId={arrowId}
+                />
+              ))}
+              {map.locations.flatMap((location) => {
+                const cell = cells[location.id];
+                return cell
+                  ? [
+                      <LocationTile
+                        key={location.id}
+                        location={location}
+                        attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
+                        remindersOn={(holder) => board.remindersOn(holder)}
+                        page={board.cardFace(location.id)}
+                        enemies={map.enemies[location.id] ?? []}
+                        investigators={board.investigatorsAt(location.id)}
+                        turnOrder={board}
+                        pickable={onPick !== undefined && (pickable?.includes(location.id) ?? true)}
+                        onOpen={() => {
+                          // A tile is no place to put a location, so a tap on it waits for one.
+                          if (!onPickPlace)
+                            (onPick ?? onOpenLocation ?? setDetailsFor)(location.id);
+                        }}
+                        onDoubleTap={
+                          stepping
+                            ? (anchor) => setBubble({ location: location.id, anchor })
+                            : undefined
+                        }
+                        dragOf={(piece) =>
+                          draggable(piece)
+                            ? drag.handlers({ ...piece, from: location.id })
+                            : undefined
+                        }
+                        {...tileOrigin(cell)}
+                      />,
+                    ]
+                  : [];
+              })}
+              {free.map((place) => (
+                <FreePlaceTile
+                  key={`${place.cell.column}:${place.cell.row}`}
+                  cell={place.cell}
+                  label={t(`map.freePlace.${place.side}`, { location: place.beside })}
+                  onPick={() => onPickPlace?.(map.id, { kind: 'cell', at: place.cell })}
+                />
+              ))}
+              {lanes.filter(blockedFor).map((lane) => (
+                <LaneShade key={lane.investigator} lane={lane} />
+              ))}
+              {/* Drawn last, so the dragged piece passes over the tiles rather than under them. */}
+              {drag.dragged && !isToken(drag.dragged.piece) && (
+                <Ghost piece={drag.dragged.piece} at={drag.dragged.at} board={board} />
+              )}
+            </TileLevelContext>
           </svg>
         </TransformComponent>
       </TransformWrapper>
@@ -417,6 +516,12 @@ function MapDrawing({
       )}
     </figure>
   );
+}
+
+/** `box` grown to hold the lanes' frames, which reach `LANE_PADDING` past their tiles. */
+function withLanes(box: Box, lanes: readonly Lane[]): Box {
+  if (lanes.length === 0) return box;
+  return { ...box, height: box.height + LANE_PADDING };
 }
 
 /** The enemy a piece is or sits on (one of its token badges), whose details a tap on it opens. */
@@ -479,6 +584,25 @@ function pawnCentre(
 ): Point | undefined {
   return places.find(({ piece }) => 'investigator' in piece && piece.investigator === investigator)
     ?.centre;
+}
+
+/**
+ * Brings the lane of `investigator` into view (MC8.21c), zoomed to fit, whenever the players swipe
+ * to another investigator's panel or the turn passes to them, so the locations in front of the
+ * investigator shown below the map are on screen with their sheet. The first investigator shown
+ * leaves the map fitted whole, as it starts, and an investigator without a lane moves nothing.
+ * `lane` is the element id of the lane's group (`MapLane.id`), which the library looks up.
+ */
+function FollowLane({ lane }: { lane: string | undefined }) {
+  const { zoomToElement } = useControls();
+  const followed = useRef(lane);
+  useEffect(() => {
+    const before = followed.current;
+    followed.current = lane;
+    // The bar reports its first investigator only after the map's first render.
+    if (lane && before && lane !== before) void zoomToElement(lane);
+  }, [lane, zoomToElement]);
+  return null;
 }
 
 /**

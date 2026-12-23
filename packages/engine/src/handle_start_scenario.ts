@@ -1,7 +1,16 @@
 import { cardStats, type EngineContext } from './cards';
 import type { StartScenario, StartingCard, StartingInvestigator } from './commands';
+import { allEncounterPiles } from './encounter_decks';
 import { readyEnemyEngagements } from './engagement';
-import type { DecisionRequested, DeckShuffled, Event, ScenarioStarted } from './events';
+import type {
+  CampaignStoryRecorded,
+  ChaosBagChanged,
+  DecisionRequested,
+  DeckShuffled,
+  Event,
+  ScenarioStarted,
+} from './events';
+import { sameStoryValue } from './campaign/campaign_log';
 import { validateConnections, validateLayout } from './board';
 import { decisionId, instanceId, type InstanceId, type MapId } from './ids';
 import { requireCard } from './lookup';
@@ -12,12 +21,13 @@ import { CommandRejected } from './rejection';
 import { shuffle } from './rng';
 import type { CardInstance, Decision, GameState, TokenKind } from './state';
 import { BASE_ACTIONS_PER_TURN } from './turns';
-import { zoneKey, type Zone } from './zone';
+import { zoneKey } from './zone';
 
 /**
  * `StartScenario`: validates the compiled setup (card codes, zones,
  * connections, starting locations) and returns `ScenarioStarted`, the
- * encounter deck's shuffle, the engagements of enemies that start at an
+ * encounter deck's shuffle, the setup's chaos tokens and story records for the campaign
+ * (`campaignChaosTokens`, `records`), the engagements of enemies that start at an
  * investigator's location and a decision per setup instruction the players carry out themselves
  * (`setupByHandDecision`).
  */
@@ -64,13 +74,51 @@ export function handleStartScenario(
   };
   const shuffled =
     (cmd.shuffleEncounterDeck ?? true)
-      ? [started, ...encounterDeckShuffle(apply(state, started))]
+      ? [started, ...encounterDeckShuffles(ctx, apply(state, started))]
       : [started];
+  // A standalone game's bag already stands for the campaign so far, so it takes none of them.
+  // Removals read the campaign's bag: a token the setup adds for this scenario alone was never in it.
+  const campaign = cmd.campaign;
+  const removedKinds = new Set(cmd.campaignChaosTokensRemoved ?? []);
+  const removed = campaign
+    ? campaign.chaosBag
+        .filter((token) => removedKinds.has(token))
+        .map((token): ChaosBagChanged => ({
+          type: 'ChaosBagChanged',
+          token,
+          change: 'remove',
+          lasts: 'campaign',
+        }))
+    : [];
+  const tokens = campaign
+    ? (cmd.campaignChaosTokens ?? []).map((token): ChaosBagChanged => ({
+        type: 'ChaosBagChanged',
+        token,
+        change: 'add',
+        lasts: 'campaign',
+      }))
+    : [];
+  const records = campaign
+    ? (cmd.records ?? [])
+        .filter(({ key, value }) => !sameStoryValue(campaign.story[key], value))
+        .map(({ key, value }): CampaignStoryRecorded => ({
+          type: 'CampaignStoryRecorded',
+          key,
+          value,
+        }))
+    : [];
   const byHand = (cmd.byHand ?? []).map((textKey): DecisionRequested => ({
     type: 'DecisionRequested',
     decision: setupByHandDecision(textKey),
   }));
-  return [...shuffled, ...readyEnemyEngagements(ctx, replay(shuffled, state)), ...byHand];
+  return [
+    ...shuffled,
+    ...removed,
+    ...tokens,
+    ...records,
+    ...readyEnemyEngagements(ctx, replay(shuffled, state)),
+    ...byHand,
+  ];
 }
 
 /**
@@ -158,13 +206,18 @@ function validateLocation(cards: Record<InstanceId, CardInstance>, cardId: Insta
   if (card.zone.kind !== 'location') throw new CommandRejected({ code: 'notALocation', cardId });
 }
 
-/** A `DeckShuffled` for the encounter deck, or nothing if there is nothing to shuffle. */
-function encounterDeckShuffle(state: GameState): DeckShuffled[] {
-  const zone: Zone = { kind: 'encounterDeck' };
-  const deck = state.order[zoneKey(zone)] ?? [];
-  if (deck.length < 2) return [];
-  const [order, rngState] = shuffle(deck, state.meta.rngState);
-  return [{ type: 'DeckShuffled', zone, order, rngState }];
+/**
+ * A `DeckShuffled` for each encounter deck of the scenario (`allEncounterPiles`), leaving out one
+ * with nothing to shuffle; each draws from the random state the one before left.
+ */
+function encounterDeckShuffles(ctx: EngineContext, state: GameState): DeckShuffled[] {
+  return allEncounterPiles(ctx).reduce<DeckShuffled[]>((shuffles, { deck: zone }) => {
+    const deck = state.order[zoneKey(zone)] ?? [];
+    if (deck.length < 2) return shuffles;
+    const rng = shuffles.at(-1)?.rngState ?? state.meta.rngState;
+    const [order, rngState] = shuffle(deck, rng);
+    return [...shuffles, { type: 'DeckShuffled', zone, order, rngState }];
+  }, []);
 }
 
 /** The starting cards placed on map `mapId`, the locations its layout may give cells to. */

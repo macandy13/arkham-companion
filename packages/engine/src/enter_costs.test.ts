@@ -134,3 +134,65 @@ describe('the cost to enter a location', () => {
     });
   });
 });
+
+describe('a cost to enter that only the investigators in one location pay', () => {
+  const halls = instanceId('halls');
+  const doorway = instanceId('doorway');
+  const room = instanceId('room');
+  /**
+   * A room like Walter Gilman's: entering it costs 1 clue per investigator, paid only by those in
+   * the halls.
+   */
+  const lockedRoom = blankLocation('room', {
+    enterCost: { spend: 'groupClues', amount: perInvestigator(1), at: blankLocation('halls').code },
+  });
+  /** Alice in the halls next to the unrevealed room (2 clues for two), Bob in the doorway. */
+  const beforeTheRoom = ({ aliceClues, bobClues }: { aliceClues: number; bobClues: number }) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(halls, blankLocation('halls'), { revealed: true })
+        .withLocation(doorway, blankLocation('doorway'), { revealed: true })
+        .withLocation(room, lockedRoom, { revealed: false })
+        .withConnection(halls, room)
+        .withConnection(halls, doorway)
+        .withInvestigator(alice, { locationId: halls, tokens: { clue: aliceClues } })
+        .withInvestigator(bob, { locationId: doorway, tokens: { clue: bobClues } })
+        .withTurnOf(alice),
+    );
+
+  it('refuses the move when bob in the doorway holds the clues alice lacks', () => {
+    const table = beforeTheRoom({ aliceClues: 1, bobClues: 3 });
+
+    expect(table.board.canEnter(room)).toBe(false);
+    expect(rejectionOf(() => table.moveTo(alice, room))).toEqual({
+      code: 'enterCostUnpaid',
+      locationId: room,
+      required: 2,
+    });
+  });
+
+  it('refuses bob in the doorway as a payer', () => {
+    const table = beforeTheRoom({ aliceClues: 2, bobClues: 3 });
+
+    expect(
+      rejectionOf(() =>
+        table.moveTo(alice, room, {
+          spend: [
+            [alice, 1],
+            [bob, 1],
+          ],
+        }),
+      ),
+    ).toEqual({ code: 'investigatorNotAtLocation', investigatorId: bob, locationId: halls });
+  });
+
+  it('is paid by alice in the halls alone, bob keeping his clues', () => {
+    const table = beforeTheRoom({ aliceClues: 2, bobClues: 3 });
+
+    expect(table.board.cluePayers(alice, 2, room).map((payer) => payer.id)).toEqual([alice]);
+    table.moveTo(alice, room);
+
+    expect(table.board.investigator(alice)).toMatchObject({ at: 'room', clues: 0 });
+    expect(table.board.investigator(bob).clues).toBe(3);
+  });
+});

@@ -18,13 +18,15 @@ import {
   connectionEnds,
   drawingBox,
   freePlaces,
+  laneLayout,
   leadMarkerPoints,
   neighboursOf,
   onPawn,
   piecesOnTile,
   shrinkToFit,
   footTokenCentre,
-  slipsBox,
+  stripsBox,
+  stripsReach,
   tileAt,
   tileCells,
   tileOrigin,
@@ -60,8 +62,9 @@ function houseWith(
   };
 }
 
-// A tile is 240 × 150 with a gap of 36, and the grid is three cells per card: one cell is 92
-// across and 62 down, one card step (3 cells) is 276 across and 186 down.
+// A tile is 240 × 150, with a gap of 36 between columns and 60 between rows, and the grid is three
+// cells per card: one cell is 92 across and 70 down, one card step (3 cells) is 276 across and 210
+// down.
 describe('freePlaces', () => {
   it.each([
     {
@@ -99,7 +102,7 @@ describe('freePlaces', () => {
       ],
     },
   ])('offers the free card steps beside $layout, each once', ({ house, places }) => {
-    expect(freePlaces(house, tileCells(house))).toEqual(places);
+    expect(freePlaces(house, tileCells(house, { direction: 'rows' }))).toEqual(places);
   });
 });
 
@@ -110,7 +113,7 @@ describe('tileCells', () => {
       [hallway]: { column: 0, row: 4 },
     });
 
-    expect(tileCells(house)).toEqual({
+    expect(tileCells(house, { direction: 'rows' })).toEqual({
       [study]: { column: 1, row: 0 },
       [hallway]: { column: 0, row: 4 },
     });
@@ -119,7 +122,7 @@ describe('tileCells', () => {
   it('puts locations without a cell one card step below the lowest tile, a card step apart', () => {
     const house = houseWith([study, hallway, attic], { [hallway]: { column: 4, row: 2 } });
 
-    expect(tileCells(house)).toEqual({
+    expect(tileCells(house, { direction: 'rows' })).toEqual({
       [study]: { column: 0, row: 5 },
       [hallway]: { column: 4, row: 2 },
       [attic]: { column: 3, row: 5 },
@@ -131,7 +134,7 @@ describe('tileCells', () => {
       [study, hallway],
     ]);
 
-    expect(tileCells(house)).toEqual({
+    expect(tileCells(house, { direction: 'rows' })).toEqual({
       [study]: { column: 0, row: 0 },
       [hallway]: { column: 3, row: 0 },
     });
@@ -144,7 +147,7 @@ describe('tileCells', () => {
       [[study, attic]],
     );
 
-    expect(tileCells(house)).toEqual({
+    expect(tileCells(house, { direction: 'rows' })).toEqual({
       [study]: { column: 0, row: 0 },
       [hallway]: { column: 3, row: 0 },
       [attic]: { column: 0, row: 3 },
@@ -163,7 +166,7 @@ describe('tileCells', () => {
       [[study, cellar]],
     );
 
-    expect(tileCells(house)[cellar]).toEqual({ column: 0, row: 6 });
+    expect(tileCells(house, { direction: 'rows' })[cellar]).toEqual({ column: 0, row: 6 });
   });
 
   it('skips a spare-row spot a tile beside its neighbour took already', () => {
@@ -176,7 +179,7 @@ describe('tileCells', () => {
 
     // The Attic is right of the Study, so the Hallway goes below it, on the spare row's first
     // spot; the Cellar, connected to nothing, takes the next one.
-    expect(tileCells(house)).toEqual({
+    expect(tileCells(house, { direction: 'rows' })).toEqual({
       [study]: { column: 0, row: 0 },
       [hallway]: { column: 0, row: 3 },
       [attic]: { column: 3, row: 0 },
@@ -190,7 +193,7 @@ describe('tileCells', () => {
       [hallway, attic],
     ]);
 
-    expect(tileCells(house)).toEqual({
+    expect(tileCells(house, { direction: 'rows' })).toEqual({
       [study]: { column: 0, row: 0 },
       [hallway]: { column: 3, row: 0 },
       [attic]: { column: 6, row: 0 },
@@ -200,23 +203,103 @@ describe('tileCells', () => {
   it('starts that row at the top when no location has a cell', () => {
     const house = houseWith([study, hallway], {});
 
-    expect(tileCells(house)).toEqual({
+    expect(tileCells(house, { direction: 'rows' })).toEqual({
       [study]: { column: 0, row: 0 },
       [hallway]: { column: 3, row: 0 },
     });
   });
 });
 
+describe('laneLayout', () => {
+  const circle = instanceId('witches_circle');
+  const mine = instanceId('abandoned_mine');
+  const barn = instanceId('overgrown_barn');
+  const house = instanceId('hermits_house');
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+
+  /**
+   * The Witches' Circle in front of no one at the origin, the mine and the barn in front of
+   * Alice, the house in front of Bob.
+   */
+  const woods: MapView = (() => {
+    const map = houseWith([circle, mine, barn, house], { [circle]: { column: 0, row: 0 } });
+    const inFront = { [mine]: alice, [barn]: alice, [house]: bob };
+    return {
+      ...map,
+      locations: map.locations.map((location) => {
+        const owner = inFront[location.id];
+        return owner ? { ...location, inFrontOf: owner } : location;
+      }),
+    };
+  })();
+
+  // A lane starts one card step and one cell (`LANE_SPACING`) below the circle's row, at row 4;
+  // its head takes the first place, so its locations start a card step on.
+  it.each([
+    {
+      direction: 'rows' as const,
+      cells: {
+        [circle]: { column: 0, row: 0 },
+        [mine]: { column: 3, row: 4 },
+        [barn]: { column: 6, row: 4 },
+        [house]: { column: 3, row: 8 },
+      },
+      heads: [
+        { column: 0, row: 4 },
+        { column: 0, row: 8 },
+      ],
+    },
+    {
+      direction: 'columns' as const,
+      cells: {
+        [circle]: { column: 0, row: 0 },
+        [mine]: { column: 0, row: 7 },
+        [barn]: { column: 0, row: 10 },
+        [house]: { column: 4, row: 7 },
+      },
+      heads: [
+        { column: 0, row: 4 },
+        { column: 4, row: 4 },
+      ],
+    },
+  ])(
+    'lays Alice’s and Bob’s lanes out in $direction below the circle',
+    ({ direction, cells, heads }) => {
+      const { cells: laid, lanes } = laneLayout(woods, { direction });
+
+      expect(laid).toEqual(cells);
+      expect(lanes.map(({ investigator, head }) => ({ investigator, head }))).toEqual([
+        { investigator: alice, head: heads[0] },
+        { investigator: bob, head: heads[1] },
+      ]);
+    },
+  );
+
+  it('gives Carol, in front of whom nothing lies yet, a lane of a head and a free place', () => {
+    const carol = investigatorId('carol');
+
+    const { lanes } = laneLayout(woods, { direction: 'rows', owners: [alice, bob, carol] });
+
+    expect(lanes[2]).toMatchObject({
+      investigator: carol,
+      head: { column: 0, row: 12 },
+      locations: [],
+      slot: { column: 3, row: 12 },
+    });
+  });
+});
+
 describe('tile geometry', () => {
   it('draws landscape tiles whose step divides into whole cells', () => {
-    expect(TILE).toEqual({ width: 240, height: 150, gap: 36 });
+    expect(TILE).toEqual({ width: 240, height: 150, gap: 36, rowGap: 60 });
   });
 
   it.each([
     { cell: { column: 0, row: 0 }, origin: { x: 0, y: 0 } },
     { cell: { column: 1, row: 0 }, origin: { x: 92, y: 0 } },
     { cell: { column: 3, row: 0 }, origin: { x: 276, y: 0 } },
-    { cell: { column: 0, row: 6 }, origin: { x: 0, y: 372 } },
+    { cell: { column: 0, row: 6 }, origin: { x: 0, y: 420 } },
   ])('places the tile in column $cell.column, row $cell.row', ({ cell, origin }) => {
     expect(tileOrigin(cell)).toEqual(origin);
   });
@@ -225,21 +308,29 @@ describe('tile geometry', () => {
     { cells: [], box: { x: 0, y: 0, width: 0, height: 0 } },
     {
       cells: [{ column: 0, row: 0 }],
-      box: { x: -21, y: 0, width: 21 + 240 + 21, height: 150 },
+      box: { x: -21, y: 0, width: 21 + 240 + 21, height: 150 + 40 },
     },
     {
       cells: [
         { column: 0, row: 0 },
         { column: 4, row: 6 },
       ],
-      box: { x: -21, y: 0, width: 21 + 368 + 240 + 21, height: 372 + 150 },
+      box: { x: -21, y: 0, width: 21 + 368 + 240 + 21, height: 420 + 150 + 40 },
     },
   ])(
-    'fits the drawing around $cells.length tiles and 21 for pieces on either side',
+    'fits the drawing around $cells.length tiles, 21 for pieces on either side and 40 for two strips below',
     ({ cells, box }) => {
       expect(drawingBox(cells)).toEqual(box);
     },
   );
+
+  it('leaves room below a tile for the location mode’s 5 strips: 3 cards and the +', () => {
+    expect(drawingBox([{ column: 0, row: 0 }], 5).height).toBe(150 + 100);
+  });
+
+  it('leaves room below a tile for its text sheet, 72 high, above its 2 strips', () => {
+    expect(drawingBox([{ column: 0, row: 0 }], 2, 72).height).toBe(150 + 72 + 2 * 20);
+  });
 });
 
 describe('connectionEnds', () => {
@@ -259,7 +350,7 @@ describe('connectionEnds', () => {
       cell: { column: 0, row: 3 },
       ends: [
         { x: 120, y: 150 },
-        { x: 120, y: 186 },
+        { x: 120, y: 210 },
       ],
     },
     {
@@ -377,15 +468,23 @@ describe('piecesOnTile', () => {
   });
 });
 
-// A slip is 14 high, 20 in from the 240-wide tile's sides (clear of the pieces down them), its
-// foot at 119: 3 over the shroud and clue discs' settings (radius 26 at y 270 on the 480 × 300
-// face, so from y 122 on the tile).
-describe('slipsBox', () => {
+// A 240 × 150 tile; strips 20 high, tucked 4 under its foot, 34 in from either side, clear of the
+// shroud and clue discs.
+describe('stripsBox', () => {
   it.each([
-    { count: 1, box: { x: 20, y: 105, width: 200, height: 14 } },
-    { count: 2, box: { x: 20, y: 91, width: 200, height: 28 } },
-  ])('stacks $count slips up from over the foot', ({ count, box }) => {
-    expect(slipsBox(count)).toEqual(box);
+    { count: 1, box: { x: 34, y: 146, width: 172, height: 4 + 20 }, reach: 20 },
+    { count: 2, box: { x: 34, y: 146, width: 172, height: 4 + 40 }, reach: 40 },
+  ])('hangs $count strips under the foot, reaching $reach below it', ({ count, box, reach }) => {
+    expect(stripsBox(count)).toEqual(box);
+    expect(stripsReach(count)).toBe(reach);
+  });
+
+  it('tucks a strip under the text sheet, 72 below the tile, where the tile shows one', () => {
+    expect(stripsBox(1, 150 + 72)).toEqual({ x: 34, y: 150 + 72 - 4, width: 172, height: 4 + 20 });
+  });
+
+  it('keeps the two strips of the map clear of the next row, a gap of 60 below', () => {
+    expect(stripsReach(2)).toBeLessThan(60);
   });
 });
 

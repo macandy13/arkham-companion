@@ -232,6 +232,9 @@ const HUNTER_PROMPTS: ReadonlySet<string> = new Set([
   'decision.chooseHunterOrder',
   'decision.chooseHunterTarget',
   'decision.chooseEnemyDestination',
+  // The hunter target's question when the hunter's prey is text the engine can't read (Nether
+  // Mist's "Investigator at the location with the most clues"): the players read it.
+  'decision.choosePrey',
 ]);
 
 function asksAboutHunters({ prompt }: BoardView['decisions'][number]): boolean {

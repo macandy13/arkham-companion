@@ -3,11 +3,15 @@ import { conditionHolds, countOnTable } from '../abilities';
 import { cardStats, type EngineContext } from '../cards';
 import type { InvestigatorCode, ResolutionId } from '../ids';
 import type { ChaosBagChange, ChaosToken, GameState, Investigator } from '../state';
-import { victoryPoints } from '../victory';
+import { vengeancePoints, victoryPoints } from '../victory';
 import type { CampaignCommand } from './campaign_commands';
 import {
   changeTrauma,
   findCurrentScenarioId,
+  countRecord,
+  listRecord,
+  findInvestigator,
+  suppliesOf,
   findTraumaFate,
   type CampaignLog,
   type ScenarioOutcome,
@@ -19,6 +23,7 @@ import {
   type CampaignStep,
   type ProposedChange,
   type StepReader,
+  type LeftCondition,
   type StepTarget,
 } from './campaign_step';
 import { CampaignCommandRejected } from './campaign_rejection';
@@ -70,14 +75,19 @@ export function proposeResolution(
   if (game.meta.ended !== true) return undefined;
   const steps = outcome.kind === 'noResolution' ? resolutions.none : resolutions.byId[outcome.id];
   if (steps === undefined) return undefined;
-  const proposal = proposeSteps(gameReader(ctx, game), steps);
+  const proposal = proposeSteps(gameReader(ctx, game, outcome), steps);
   // A resolution's steps have no `decide`, so they never ask a question.
   const changes = proposal.kind === 'changes' ? proposal.changes : [];
+  // "Do not record anything else in your Campaign Log except for any trauma suffered": a replay
+  // keeps nothing the game wrote, only the resolution's own steps and the defeats' trauma.
+  const replays = changes.some(
+    (change) => change.kind === 'command' && change.command.type === 'ReplayScenario',
+  );
   const all: ProposedChange[] = [
-    ...storyRecordedInGame(game),
+    ...(replays ? [] : storyRecordedInGame(game)),
     // The game's lasting bag changes come before the resolution's steps: they happened first,
     // and a step may take out a token the game put in (Children of Blood's blood tokens).
-    ...(game.campaign ? chaosBagCommands(game.chaosBagChanges) : []),
+    ...(game.campaign && !replays ? chaosBagCommands(game.chaosBagChanges) : []),
     ...changes,
     ...game.investigators.flatMap(defeatConsequences),
   ];
@@ -144,10 +154,18 @@ function withoutChangesForStandIns(
         return change.options.every((option) => !('code' in option));
       case 'byHand':
         return true;
+      case 'supplyShop':
+        return false;
       default:
         return assertNever(change);
     }
   });
+}
+
+/** The investigators a campaign command names: its `code`, or each of a group's `uses`. */
+function codesOf(command: CampaignCommand): InvestigatorCode[] {
+  if (command.type === 'UseGroupSupplies') return command.uses.map(({ code }) => code);
+  return 'code' in command ? [command.code] : [];
 }
 
 /**
@@ -167,7 +185,8 @@ export function withoutChangesForEliminated(
   const eliminated = new Set<InvestigatorCode>();
   return changes.filter((change) => {
     if (change.kind === 'choice')
-      return !change.options.some((option) => 'code' in option && eliminated.has(option.code));
+      return !change.options.some((option) => codesOf(option).some((code) => eliminated.has(code)));
+    if (change.kind === 'supplyShop') return !eliminated.has(change.code);
     if (change.kind !== 'command' || !('code' in change.command)) return true;
     const { command } = change;
     if (eliminated.has(command.code)) return false;
@@ -192,7 +211,8 @@ export function withoutChangesForEliminated(
  * commands the players confirmed (`proposeResolution`, edited as they
  * like), then `AdvanceScenario` with `outcome`, the resolution they read (the
  * game's own unless they picked another; it must be one the scenario defines,
- * since the log records it as given). Either every command
+ * since the log records it as given), or nothing more when they confirmed a `ReplayScenario`,
+ * which keeps the scenario the one to play next. Either every command
  * applies or the first rejection is thrown and the log stays as it was. Also
  * rejects a game that is still running (`scenarioNotEnded`) or that belongs
  * to another scenario than the campaign's current one (`notCurrentScenario`).
@@ -214,9 +234,11 @@ export function applyResolution(
       scenarioId: game.meta.scenarioId,
       current,
     });
-  const advance: CampaignCommand = { type: 'AdvanceScenario', outcome };
+  // A confirmed replay takes the place of moving on: the scenario stays the one to play next.
+  const replays = confirmed.some((each) => each.type === 'ReplayScenario');
+  const advance: CampaignCommand[] = replays ? [] : [{ type: 'AdvanceScenario', outcome }];
   const cause = { kind: 'resolution', scenarioId: current, outcome } as const;
-  return executeCommands(ctx, log, [...confirmed, advance], cause);
+  return executeCommands(ctx, log, [...confirmed, ...advance], cause);
 }
 
 /**
@@ -232,7 +254,9 @@ export function proposedCommands(changes: readonly ProposedChange[]): CampaignCo
         return [change.command];
       case 'choice':
         return change.options.slice(0, 1);
+      // A shop left as it is buys nothing: the points are lost.
       case 'byHand':
+      case 'supplyShop':
         return [];
       default:
         return assertNever(change);
@@ -248,15 +272,38 @@ export function gameOutcome(game: GameState): ScenarioOutcome {
 }
 
 /** The ended `game` as resolution steps read it; conditions outside any timing window. */
-function gameReader(ctx: EngineContext, game: GameState): StepReader<'game'> {
+function gameReader(
+  ctx: EngineContext,
+  game: GameState,
+  outcome: ScenarioOutcome,
+): StepReader<'game'> {
   return {
-    holds: (condition) => conditionHolds(ctx, game, condition, undefined),
+    outcome: () => outcome,
+    holds: (condition) =>
+      condition.kind === 'left'
+        ? leftAs(game, condition)
+        : conditionHolds(ctx, game, condition, undefined),
     targets: (to) => targetInvestigators(game, to).map((investigator) => investigator.code),
     tableXp: (step) =>
       (step.victoryDisplay ? victoryPoints(ctx, game) : 0) +
       (step.perCardIn === undefined ? 0 : countOnTable(ctx, game, step.perCardIn)),
     cardName: (code) => cardStats(ctx.cards, code).name,
+    teamSize: () => game.investigators.length,
+    vengeance: () => vengeancePoints(ctx, game),
+    storyCount: (key) => countRecord(game.campaign?.story[key]),
+    storyNames: (key) => listRecord(game.campaign?.story[key]),
+    // The game's copy of the log, which the players' records during the game have changed.
+    carried: (code, supply) => {
+      const member = game.campaign && findInvestigator(game.campaign, code);
+      return member ? suppliesOf(member, supply) : 0;
+    },
   };
+}
+
+/** Whether one, or with `each` every one, of the game's investigators left as `condition` says. */
+function leftAs(game: GameState, condition: LeftCondition): boolean {
+  const left = (investigator: Investigator) => investigator.status === condition.status;
+  return condition.each ? game.investigators.every(left) : game.investigators.some(left);
 }
 
 function targetInvestigators(game: GameState, target: StepTarget): Investigator[] {

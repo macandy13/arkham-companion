@@ -2,6 +2,7 @@ import { duplicates } from '@arkham/util';
 import type { CardDb } from '../cards';
 import type {
   AdvanceScenario,
+  ReplayScenario,
   CampaignCommand,
   RecordStory,
   RemoveChaosToken,
@@ -17,6 +18,9 @@ import {
   handleAddTrauma,
   handleAwardXp,
   handleEarnCard,
+  handleGainSupplies,
+  handleUseSupplies,
+  handleUseGroupSupplies,
   handleMarkFate,
   handleJoinCampaign,
   handleLeaveCampaign,
@@ -70,6 +74,12 @@ export function handleCommand(
       return handleMarkFate(log, command.code, 'devoured');
     case 'EarnCard':
       return handleEarnCard(log, command);
+    case 'GainSupplies':
+      return handleGainSupplies(log, command);
+    case 'UseSupplies':
+      return handleUseSupplies(log, command);
+    case 'UseGroupSupplies':
+      return handleUseGroupSupplies(log, command);
     case 'ReplaceInvestigator':
       return handleReplaceInvestigator(ctx, log, command);
     case 'LeaveCampaign':
@@ -78,6 +88,8 @@ export function handleCommand(
       return handleJoinCampaign(ctx, log, command);
     case 'AdvanceScenario':
       return handleAdvanceScenario(log, command);
+    case 'ReplayScenario':
+      return handleReplayScenario(log, command);
     case 'CompleteInterlude':
       if (log.playedInterludes.includes(command.interludeId))
         throw new CampaignCommandRejected({
@@ -191,6 +203,12 @@ function handleRemoveChaosToken(log: CampaignLog, command: RemoveChaosToken): Ca
   if (!log.chaosBag.includes(command.token))
     throw new CampaignCommandRejected({ code: 'chaosTokenNotInBag', token: command.token });
   return [{ type: 'ChaosTokenRemoved', token: command.token }];
+}
+
+function handleReplayScenario(log: CampaignLog, command: ReplayScenario): CampaignEvent[] {
+  const scenarioId = findCurrentScenarioId(log);
+  if (scenarioId === undefined) throw new CampaignCommandRejected({ code: 'campaignComplete' });
+  return [{ type: 'ScenarioPlayed', scenarioId, outcome: command.outcome, replayed: true }];
 }
 
 function handleAdvanceScenario(log: CampaignLog, command: AdvanceScenario): CampaignEvent[] {

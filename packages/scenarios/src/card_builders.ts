@@ -42,8 +42,11 @@ export interface AgendaOptions {
   /** The file type of its pictures on ArkhamDB; PNG by default. */
   pictures?: PictureFormat;
   stage: number;
-  /** Its doom threshold; a special agenda that is also the act (Brethren of Ash) prints none. */
-  doom?: number;
+  /**
+   * Its doom threshold, a number or a scaled value ("6, +1 [per_investigator]", The Doom of
+   * Eztli); a special agenda that is also the act (Brethren of Ash) prints none.
+   */
+  doom?: number | ScaledValue;
   /** Its reverse side (`whenAdvanced`). */
   abilities?: readonly Ability[];
   /** Its action abilities, such as `resignAction()`. */
@@ -52,6 +55,8 @@ export interface AgendaOptions {
   modifiers?: readonly Modifier[];
   /** Its constant "cannot" abilities while it is the current agenda. */
   restrictions?: readonly CardRestriction[];
+  /** "Do not remove doom from each location in play" as it advances (`CardStats.keepsLocationDoom`). */
+  keepsLocationDoom?: true;
 }
 
 /** Card stats for a hand-entered agenda of `set`, with both printed sides. */
@@ -66,16 +71,18 @@ function agenda({
   modifiers,
   restrictions,
   pictures,
+  keepsLocationDoom,
 }: AgendaOptions): CardStats {
   return {
     ...scenarioCard(code, name, set, pictures),
     typeCode: 'agenda',
     stage: { number: stage },
-    ...(doom === undefined ? {} : { doom: fixed(doom) }),
+    ...(doom === undefined ? {} : { doom: typeof doom === 'number' ? fixed(doom) : doom }),
     ...(abilities ? { abilities } : {}),
     ...(actions ? { actions } : {}),
     ...(modifiers ? { modifiers } : {}),
     ...(restrictions ? { restrictions } : {}),
+    ...(keepsLocationDoom ? { keepsLocationDoom } : {}),
   };
 }
 
@@ -114,6 +121,12 @@ interface ActPrintedValues {
   abilities?: readonly Ability[];
   /** Its action abilities, such as Uncovering the Conspiracy's draw from the Cultist deck. */
   actions?: readonly CardAction[];
+  /**
+   * The vengeance points it gains in the victory display ("place this act in the victory display.
+   * It gains Vengeance 1", The Doom of Eztli's act 1). Vengeance only counts there, so the act can
+   * carry it all along.
+   */
+  vengeance?: number;
 }
 
 /** Card stats for a hand-entered act of `set`, with both printed sides. */
@@ -128,6 +141,7 @@ function act({
   abilities,
   actions,
   pictures,
+  vengeance,
 }: ActOptions): CardStats {
   const rule: ActAdvanceRule | undefined =
     advance ??
@@ -145,6 +159,7 @@ function act({
     ...(abilities ? { abilities } : {}),
     ...(actions ? { actions } : {}),
     ...(rule ? { advance: rule } : {}),
+    ...(vengeance === undefined ? {} : { vengeance }),
   });
 }
 
@@ -157,6 +172,11 @@ export interface LocationOptions {
   set: EncounterSetCode;
   /** The file type of its pictures on ArkhamDB; PNG by default. */
   pictures?: PictureFormat;
+  /**
+   * A location with no unrevealed side of its own (The Forgotten Age's exploration deck): it has
+   * only its front picture and is put into play revealed.
+   */
+  singleSided?: true;
   shroud: number;
   cluesPerInvestigator: number;
   /** The skill it is investigated with instead of intellect (the Arkham Woods' Old House). */
@@ -164,6 +184,8 @@ export interface LocationOptions {
   /** Printed traits such as Arkham or Central; none by default. */
   traits?: readonly string[];
   victory?: number;
+  /** Its vengeance points (The Forgotten Age), counted for Yig's Fury in the victory display. */
+  vengeance?: number;
   abilities?: Ability[];
   /** Its action abilities, such as `resignAction()`. */
   actions?: readonly CardAction[];
@@ -200,6 +222,7 @@ function location({
   investigatedWith,
   traits = [],
   victory,
+  vengeance,
   abilities,
   actions,
   symbol,
@@ -213,9 +236,10 @@ function location({
   extraTokenWhile,
   leaveTest,
   pictures,
+  singleSided,
 }: LocationOptions): CardStats {
   return {
-    ...scenarioCard(code, name, set, pictures),
+    ...scenarioCard(code, name, set, pictures, singleSided ? 'front' : 'both'),
     ...(unrevealedName === undefined ? {} : { unrevealedName }),
     typeCode: 'location',
     traits: traitsOf(traits),
@@ -223,6 +247,7 @@ function location({
     clues: perInvestigator(cluesPerInvestigator),
     ...(investigatedWith === undefined ? {} : { investigatedWith }),
     ...(victory === undefined ? {} : { victory }),
+    ...(vengeance === undefined ? {} : { vengeance }),
     ...(abilities === undefined ? {} : { abilities }),
     ...(actions === undefined ? {} : { actions }),
     ...(symbol === undefined ? {} : { symbol }),
@@ -252,6 +277,8 @@ export interface EnemyOptions {
   damage: number;
   horror: number;
   victory?: number;
+  /** Its vengeance points (The Forgotten Age), counted for Yig's Fury in the victory display. */
+  vengeance?: number;
   /** A unique enemy (✷), such as the cultists of The Midnight Masks. */
   unique?: true;
   quantity?: number;
@@ -305,6 +332,8 @@ export interface TreacheryOptions {
   pictures?: PictureFormat;
   traits: readonly string[];
   quantity: number;
+  /** Its vengeance points (Ancestral Fear), counted once it is in the victory display. */
+  vengeance?: number;
   /** Keywords such as peril (Hunting Shadow). */
   keywords?: readonly Keyword[];
   /** Its revelation and forced abilities (Frozen in Fear's end-of-turn test). */
@@ -333,6 +362,7 @@ function treachery({
   set,
   traits,
   quantity,
+  vengeance,
   keywords,
   abilities,
   limit,
@@ -351,6 +381,7 @@ function treachery({
     traits: traitsOf(traits),
     encounterCode: set,
     quantity,
+    ...(vengeance === undefined ? {} : { vengeance }),
     ...(keywords ? { keywords } : {}),
     ...(abilities ? { abilities } : {}),
     ...(limit ? { limit } : {}),
@@ -362,12 +393,16 @@ function treachery({
   };
 }
 
-/** A single-copy, trait-less card of a scenario's own encounter set, with both printed sides. */
+/**
+ * A single-copy, trait-less card of a scenario's own encounter set, with both printed sides
+ * unless it has only its `front`.
+ */
 function scenarioCard(
   code: string,
   name: string,
   set: EncounterSetCode,
   pictures?: PictureFormat,
+  sides: 'front' | 'both' = 'both',
 ): Omit<CardStats, 'typeCode'> {
   return {
     code: cardCode(code),
@@ -375,7 +410,7 @@ function scenarioCard(
     traits: [],
     encounterCode: set,
     quantity: 1,
-    ...picturesOf(code, 'both', pictures),
+    ...picturesOf(code, sides, pictures),
   };
 }
 

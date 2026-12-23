@@ -98,6 +98,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'LayoutCellSet':
     case 'LocationPutInFrontOf':
     case 'LocationExplored':
+    case 'LocationCovered':
     case 'AgendaAdvanced':
     case 'AgendaAdvanceHeld':
     case 'ActAdvanced':

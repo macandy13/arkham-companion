@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   encounterDeck,
   encounterDiscard,
+  explorationDeck,
   scenarioDeck,
   type BoardView,
   type CardType,
@@ -11,6 +12,7 @@ import {
   type Zone,
   drawPickedCard,
   drawTopCard,
+  explore,
   shuffleEncounterDeck,
   shuffleScenarioDeck,
 } from '@arkham/engine';
@@ -182,10 +184,16 @@ export function EncounterDialog({
               disabled={busy || !deck.drawable}
               onClick={() => {
                 onClose();
-                void actions.perform(drawTopCard(investigator.id, deck.zone));
+                void actions.perform(
+                  deck.explores
+                    ? explore(investigator.id, deck.explores)
+                    : drawTopCard(investigator.id, deck.zone),
+                );
               }}
             >
-              {t('encounter.drawFor', { name: investigator.name })}
+              {t(deck.explores ? 'encounter.exploreFor' : 'encounter.drawFor', {
+                name: investigator.name,
+              })}
             </button>
           ))}
           <button type="button" disabled={deckCount === 0} onClick={() => setSearching(true)}>
@@ -231,6 +239,8 @@ interface OpenDeck {
   cards: readonly EncounterCardView[];
   drawable: boolean;
   shuffle: PlayerEffect;
+  /** The exploration deck, which investigators explore (`Explore`) instead of drawing from. */
+  explores?: ScenarioDeck;
 }
 
 /** The deck `start` names (`OpenDeck`): the encounter deck or a scenario deck; none for a pile. */
@@ -258,6 +268,7 @@ function openDeck(board: BoardView, start: EncounterPile, t: TFunction): OpenDec
     cards,
     drawable: cards.length > 0,
     shuffle: shuffleScenarioDeck(name),
+    ...(name === explorationDeck && { explores: name }),
   };
 }
 

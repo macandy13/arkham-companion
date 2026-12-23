@@ -21,7 +21,7 @@ import {
 } from './ids';
 import type { Edge, GridCell, MapSpec } from './map';
 import { blankInvestigator } from './blank_cards';
-import type { ScenarioDefinition, ScenarioReference } from './scenario';
+import type { ScenarioDefinition, ScenarioReference, SecondEncounterDeck } from './scenario';
 import {
   emptyState,
   type ChaosToken,
@@ -124,14 +124,20 @@ interface GameSpec {
 }
 
 /**
- * What `withReferenceCard`, `withResolutions`, `withStandIns` and `withScenarioDecks` set: the
+ * What `withReferenceCard`, `withResolutions`, `withStandIns`, `withScenarioDecks` and
+ * `withSecondEncounterDeck` set: the
  * parts of a `ScenarioDefinition` the engine reads while it plays. The setup
  * parts don't apply, since the builder places the table itself.
  */
 type ScenarioRules = Partial<
   Pick<
     ScenarioDefinition,
-    'reference' | 'referenceCode' | 'resolutions' | 'standIns' | 'scenarioDecks'
+    | 'reference'
+    | 'referenceCode'
+    | 'resolutions'
+    | 'standIns'
+    | 'scenarioDecks'
+    | 'secondEncounterDeck'
   >
 >;
 
@@ -311,9 +317,17 @@ export class GameBuilder {
   }
 
   /**
+   * The table playing a scenario with a second encounter deck (`ScenarioDefinition.secondEncounterDeck`).
+   * Its cards go in with `withCard` and `namedEncounterDeck`, as the builder builds no decks.
+   */
+  withSecondEncounterDeck(secondEncounterDeck: SecondEncounterDeck): GameBuilder {
+    return this.withRules({ secondEncounterDeck });
+  }
+
+  /**
    * A context whose card db holds the definition of every card on the table,
-   * and a scenario when `withReferenceCard`, `withResolutions`, `withStandIns` or
-   * `withScenarioDecks` gave one.
+   * and a scenario when `withReferenceCard`, `withResolutions`, `withStandIns`,
+   * `withScenarioDecks` or `withSecondEncounterDeck` gave one.
    */
   context(): EngineContext {
     const { rules } = this.spec;
@@ -443,6 +457,7 @@ function scenarioOf({
   resolutions,
   standIns,
   scenarioDecks,
+  secondEncounterDeck,
 }: ScenarioRules): ScenarioDefinition {
   return {
     id: CUSTOM_SCENARIO,
@@ -455,6 +470,7 @@ function scenarioOf({
     ...(resolutions ? { resolutions } : {}),
     ...(standIns ? { standIns } : {}),
     ...(scenarioDecks ? { scenarioDecks } : {}),
+    ...(secondEncounterDeck ? { secondEncounterDeck } : {}),
   };
 }
 

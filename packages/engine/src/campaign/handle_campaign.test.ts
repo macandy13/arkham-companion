@@ -326,6 +326,35 @@ describe('AdvanceScenario', () => {
   });
 });
 
+describe('ReplayScenario', () => {
+  const replay = { type: 'ReplayScenario', outcome: { kind: 'noResolution' } } as const;
+
+  it('records The Gathering as replayed and keeps it the scenario to play next', () => {
+    const log = startedCampaign(
+      { scenarioIds: ['the-gathering', 'the-midnight-masks'].map(scenarioId) },
+      replay,
+    );
+
+    expect(log).toMatchObject({
+      playedScenarios: [
+        { scenarioId: 'the-gathering', outcome: { kind: 'noResolution' }, replayed: true },
+      ],
+      position: 0,
+    });
+  });
+
+  it('is rejected once the campaign is complete', () => {
+    const complete = startedCampaign(
+      { scenarioIds: [scenarioId('the-gathering')] },
+      { type: 'AdvanceScenario', outcome: { kind: 'noResolution' } },
+    );
+
+    expect(campaignRejectionOf(() => handleCommand(campaignContext, complete, replay))).toEqual({
+      code: 'campaignComplete',
+    });
+  });
+});
+
 describe('EndCampaign', () => {
   it.each(['won', 'lost', 'survived'] as const)(
     'records that the investigators %s after the last scenario',

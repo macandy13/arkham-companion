@@ -1,0 +1,170 @@
+import {
+  cardCode,
+  cardDbFrom,
+  defeatEachInvestigator,
+  encounterSetCode,
+  endScenario,
+  exploreAction,
+  fixed,
+  resignAction,
+  resolutionId,
+  trait,
+  whenAdvanced,
+  type CardDb,
+  type CardStats,
+} from '@arkham/engine';
+import { picturesOf, setBuilders } from '../card_builders';
+import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
+import {
+  FORGOTTEN_AGE_SETS,
+  forgottenAgeEncounterCardDefs,
+} from '../the_forgotten_age/encounter_sets';
+
+/**
+ * ArkhamDB encounter set codes of The Untamed Wilds, The Forgotten Age's first scenario: its own
+ * set and the sets its setup gathers.
+ */
+export const UNTAMED_WILDS_SETS = {
+  wilds: encounterSetCode('wilds'),
+  ...FORGOTTEN_AGE_SETS,
+  ancientEvils: GATHERING_SETS.ancientEvils,
+} as const;
+
+/** ArkhamDB card codes of the scenario's own cards that its definition refers to by name. */
+export const UNTAMED_WILDS_CODES = {
+  reference: cardCode('04043'),
+  expeditionIntoTheWild: cardCode('04044'),
+  intruders: cardCode('04045'),
+  exploringTheRainforest: cardCode('04046'),
+  huntressOfTheEztli: cardCode('04047'),
+  searchForTheRuins: cardCode('04048'),
+  theGuardedRuins: cardCode('04049'),
+  expeditionCamp: cardCode('04050'),
+  alejandroVela: cardCode('04051'),
+  ichtaca: cardCode('04052'),
+  ruinsOfEztli: cardCode('04053'),
+} as const;
+
+/**
+ * The Untamed Wilds' resolutions: R1 the investigators found the ruins with Ichtaca leading the
+ * way (act 3a, Search for the Ruins), R2 after fighting her (act 3a, The Guarded Ruins).
+ */
+export const UNTAMED_WILDS_RESOLUTIONS = {
+  ledByIchtaca: resolutionId('R1'),
+  foughtIchtaca: resolutionId('R2'),
+} as const;
+
+const sets = UNTAMED_WILDS_SETS;
+const codes = UNTAMED_WILDS_CODES;
+const build = setBuilders(sets.wilds);
+
+/**
+ * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols
+ * read from the card pictures. Rules are printed values, keywords, the agendas' Explore action,
+ * the Expedition Camp's Resign and acts 3a's advancing: their clues spent at the Ruins of Eztli,
+ * each ending the scenario with its resolution. By hand:
+ * - act 1's objective, as only investigators at non-Campsite locations may spend its clues when
+ *   the round ends, and the engine can't yet leave out the camp's (follow-up MC6.6c, #2085), and
+ *   its reverse side (Ichtaca into play at the lead's location, the encounter discard shuffled
+ *   back);
+ * - act 2's objectives and its reverse side, which adds its chaos token for the campaign and
+ *   advances to one of the two acts 3a with "Advance to…" (The Guarded Ruins waits set aside);
+ * - acts 3a's constant texts (Eztli Guardians and Arrows from the Trees);
+ * - agenda 1's reverse side and agenda 2's Poisoned weaknesses (it defeats each investigator), the
+ *   camp's map check, the Ruins of Eztli's forced draw, Ichtaca's Parley and Alejandro Vela's
+ *   abilities.
+ */
+const untamedWildsOwnCardDefs: readonly CardStats[] = [
+  build.agenda({
+    code: codes.expeditionIntoTheWild,
+    name: 'Expedition into the Wild',
+    stage: 1,
+    doom: 6,
+    actions: [exploreAction()],
+  }),
+  build.agenda({
+    code: codes.intruders,
+    name: 'Intruders',
+    stage: 2,
+    doom: 9,
+    actions: [exploreAction()],
+    // "Each investigator is defeated", so the game ends without a resolution. Each investigator
+    // who isn't poisoned adds a set-aside Poisoned weakness to their deck at the table.
+    abilities: [whenAdvanced(defeatEachInvestigator())],
+  }),
+  build.act({ code: codes.exploringTheRainforest, name: 'Exploring the Rainforest', stage: 1 }),
+  build.act({ code: codes.huntressOfTheEztli, name: 'Huntress of the Eztli', stage: 2 }),
+  build.act({
+    code: codes.searchForTheRuins,
+    name: 'Search for the Ruins',
+    stage: 3,
+    cluesPerInvestigator: 3,
+    spentAt: codes.ruinsOfEztli,
+    abilities: [whenAdvanced(endScenario(UNTAMED_WILDS_RESOLUTIONS.ledByIchtaca))],
+  }),
+  build.act({
+    code: codes.theGuardedRuins,
+    name: 'The Guarded Ruins',
+    stage: 3,
+    cluesPerInvestigator: 2,
+    spentAt: codes.ruinsOfEztli,
+    abilities: [whenAdvanced(endScenario(UNTAMED_WILDS_RESOLUTIONS.foughtIchtaca))],
+  }),
+  build.location({
+    code: codes.expeditionCamp,
+    name: 'Expedition Camp',
+    traits: ['Campsite', 'Jungle'],
+    shroud: 1,
+    cluesPerInvestigator: 0,
+    symbol: 'circle',
+    connectsTo: ['square', 'diamond', 'moon'],
+    actions: [resignAction()],
+  }),
+  {
+    code: codes.alejandroVela,
+    name: 'Alejandro Vela',
+    typeCode: 'asset',
+    unique: true,
+    traits: [trait('Ally'), trait('Wayfarer')],
+    // His printed sanity (2) isn't entered: no rule reads an ally's sanity yet.
+    health: fixed(2),
+    encounterCode: sets.wilds,
+    quantity: 1,
+    ...picturesOf(codes.alejandroVela, 'front'),
+  },
+  build.enemy({
+    code: codes.ichtaca,
+    name: 'Ichtaca',
+    traits: ['Humanoid', 'Eztli', 'Elite'],
+    unique: true,
+    fight: 5,
+    evade: 4,
+    health: fixed(4),
+    damage: 2,
+    horror: 0,
+    victory: 1,
+    keywords: [{ name: 'alert' }, { name: 'retaliate' }],
+  }),
+  build.location({
+    code: codes.ruinsOfEztli,
+    name: 'Ruins of Eztli',
+    singleSided: true,
+    traits: ['Ancient', 'Ruins'],
+    shroud: 3,
+    cluesPerInvestigator: 2,
+    victory: 2,
+    symbol: 'hourglass',
+    connectsTo: ['triangle', 'heart'],
+  }),
+];
+
+/** Every card the scenario plays with: its own, the shared Forgotten Age sets and Ancient Evils. */
+export const untamedWildsCardDefs: readonly CardStats[] = [
+  ...untamedWildsOwnCardDefs,
+  ...forgottenAgeEncounterCardDefs,
+  // Ancient Evils is the Core Set's set, as The Gathering plays it.
+  ...theGatheringCardDefs.filter((card) => card.encounterCode === sets.ancientEvils),
+];
+
+/** Card data for The Untamed Wilds; put it in the `EngineContext` to play it. */
+export const untamedWildsCards: CardDb = cardDbFrom(untamedWildsCardDefs);

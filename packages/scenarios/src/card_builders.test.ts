@@ -53,6 +53,21 @@ describe('setBuilders', () => {
 
     expect(stats.imageSrc).toBe(cardImagePath('/bundles/cards/90003.png'));
   });
+
+  it.each([
+    { what: 'a location with an unrevealed side', singleSided: undefined, back: '90004b.jpg' },
+    { what: 'a single-sided location', singleSided: true, back: undefined },
+  ] as const)('gives $what the back picture $back', ({ singleSided, back }) => {
+    const stats = build.location({
+      code: '90004',
+      name: 'Jungle Path',
+      shroud: 2,
+      cluesPerInvestigator: 1,
+      ...(singleSided ? { singleSided } : {}),
+    });
+
+    expect(stats.backImageSrc).toBe(back && cardImagePath(`/bundles/cards/${back}`));
+  });
 });
 
 describe('decisionTextKey', () => {

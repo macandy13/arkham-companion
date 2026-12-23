@@ -337,7 +337,7 @@ function resolveQueuedStep(
       const placed = emitWithEffects(resolution, placeDrawnCard(ctx, state, drawn));
       if (!gained) return placed;
       // Counted as before the draw, like a printed surge: the drawn card is still resolving.
-      budget.encounterCards ??= encounterCardCount(state) + 1;
+      budget.encounterCards ??= encounterCardCount(ctx, state) + 1;
       const surge: Continuation = {
         kind: 'surge',
         draw: encounterDraw(drawn.investigatorId),
@@ -407,7 +407,7 @@ function resolveCommand(
   const mustChange = spec.mustChangeState?.(command, resolution.ctx, before) ?? [];
   if (mustChange.length > 0 && dryRun(resolution, mustChange).length === 0)
     throw new CommandRejected({ code: 'changesNothing', command: command.type });
-  if (surgeDraw(own)) budget.encounterCards ??= surgeChainCards(before, own);
+  if (surgeDraw(own)) budget.encounterCards ??= surgeChainCards(resolution.ctx, before, own);
   const continuation = withOrigin(
     withinSurgeLimit(spec.continueWith?.(command, own, resolution.ctx, before) ?? [], budget),
     origin,
@@ -454,7 +454,7 @@ function resolveAtOnce(
     const spec = commandSpec(command);
     const handledIn = resolution.state;
     const own = spec.handle(resolution.ctx, handledIn, command, command.source === undefined);
-    if (surgeDraw(own)) budget.encounterCards ??= surgeChainCards(handledIn, own);
+    if (surgeDraw(own)) budget.encounterCards ??= surgeChainCards(resolution.ctx, handledIn, own);
     emit(resolution, own);
     events.push(...own);
     continuations.push(
@@ -552,7 +552,9 @@ function withinSurgeLimit(steps: readonly Continuation[], budget: TriggerBudget)
  * or no card is left.
  */
 function resolveSurge(resolution: Resolution, surge: DrawCard): Step[] {
-  return canDrawEncounter(resolution.state, surge.investigatorId) ? [followUpStep(surge)] : [];
+  return canDrawEncounter(resolution.ctx, resolution.state, surge.investigatorId)
+    ? [followUpStep(surge)]
+    : [];
 }
 
 /**

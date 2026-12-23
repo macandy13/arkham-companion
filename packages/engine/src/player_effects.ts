@@ -12,6 +12,7 @@ import type {
   DiscoverClues,
   DrawCard,
   DrawWeakness,
+  CoverLocation,
   Explore,
   ExploreTarget,
   EvadeEnemy,
@@ -32,6 +33,7 @@ import type {
   SealChaosToken,
   ShuffleEncounterDeck,
   ShuffleScenarioDeck,
+  UncoverLocation,
   StageDeck,
   SwapPlaces,
 } from './commands';
@@ -260,6 +262,22 @@ export function explore(
   return { type: 'Explore', investigatorId: investigator, deck, ...(seeking && { seeking }) };
 }
 
+/**
+ * A location from the scenario deck `deck` with the symbol of `location` goes on top of it, taking
+ * its place (`CoverLocation`).
+ */
+export function coverLocation(location: InstanceId, deck: ScenarioDeck): CoverLocation {
+  return { type: 'CoverLocation', locationId: location, deck };
+}
+
+/**
+ * `location` leaves play to `to` and the location beneath it takes its place again
+ * (`UncoverLocation`), as Window to Another Time shuffles an [[Ancient]] location back.
+ */
+export function uncoverLocation(location: InstanceId, to: UncoverLocation['to']): UncoverLocation {
+  return { type: 'UncoverLocation', locationId: location, to };
+}
+
 /** The players shuffle a deck of the scenario's own, as after a search (`ShuffleScenarioDeck`). */
 export function shuffleScenarioDeck(deck: ScenarioDeck): ShuffleScenarioDeck {
   return { type: 'ShuffleScenarioDeck', deck };
@@ -315,6 +333,19 @@ export function recordStory(key: string, value: StoryValue): RecordCampaignStory
  */
 export function placeLocation(location: InstanceId, map: MapId, at: GridCell): PutLocationIntoPlay {
   return { type: 'PutLocationIntoPlay', locationId: location, mapId: map, at };
+}
+
+/**
+ * The players put the location `location` into play in front of `investigator` on the map `map`
+ * (`PutLocationIntoPlay` with `inFrontOf`), as The Witching Hour's cards have an investigator put
+ * a Woods into play in front of them; the map draws it in that investigator's lane.
+ */
+export function placeLocationInFrontOf(
+  location: InstanceId,
+  map: MapId,
+  investigator: InvestigatorId,
+): PutLocationIntoPlay {
+  return { type: 'PutLocationIntoPlay', locationId: location, mapId: map, inFrontOf: investigator };
 }
 
 /** The game picks one of `among` at random with its seeded RNG (`PickAtRandom`). */

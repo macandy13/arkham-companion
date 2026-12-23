@@ -22,7 +22,7 @@ import {
 
 export type { PrintedActionView };
 import { actionCost, type ActionCostQuery, type BasicAction } from './action_costs';
-import { enterCost } from './enter_costs';
+import { canPayEnterCost, enterCost, enterCostPayersAt } from './enter_costs';
 import {
   effectiveValue,
   modifiedValue,
@@ -111,12 +111,7 @@ import {
   type SymbolTokenEffect,
 } from './scenario';
 import { NAMED_AMOUNTS, TOKEN_KINDS } from './state';
-import {
-  cluesHeldByGroup,
-  clueSpendersAt,
-  defaultCluePayments,
-  requireInvestigator,
-} from './investigators';
+import { clueSpendersAt, defaultCluePayments, requireInvestigator } from './investigators';
 import { CommandRejected } from './rejection';
 import {
   forbiddenFor,
@@ -985,12 +980,12 @@ export class BoardView {
   }
 
   /**
-   * Whether the group can pay `location`'s cost to enter (`enterCost`): they hold that many clues
+   * Whether the group can pay `location`'s cost to enter (`enterCost`): those who may pay it (at
+   * the location it names, Walter Gilman's Room's Moldy Halls, or anywhere) hold that many clues
    * no card forbids them to spend. A move button into it is off otherwise.
    */
   canEnter(location: InstanceId): boolean {
-    const cost = this.enterCost(location);
-    return cost === undefined || cluesHeldByGroup(this.ctx, this.state) >= cost;
+    return canPayEnterCost(this.ctx, this.state, requireCard(this.state.cards, location));
   }
 
   /**
@@ -999,7 +994,7 @@ export class BoardView {
    * clues, in seat order, each with the clues they hold and what the engine's split has them pay
    * when the players name no payers (`first` all they can, then the others). With `payingFor`, the
    * card whose cost it is, only those at the location its group cost names (`ActionCost`'s `at`,
-   * Mysterious Gateway's Guest Hall). The players change the split and send it as
+   * Mysterious Gateway's Guest Hall; a location's cost to enter, Walter Gilman's Room's Moldy Halls). The players change the split and send it as
    * `UseCardAction.spend`.
    */
   cluePayers(
@@ -1007,8 +1002,13 @@ export class BoardView {
     required: number,
     payingFor?: InstanceId,
   ): readonly CluePayerView[] {
+    const card = payingFor === undefined ? undefined : requireCard(this.state.cards, payingFor);
     const at =
-      payingFor === undefined ? undefined : groupCostLocation(this.ctx, this.state, payingFor);
+      card === undefined
+        ? undefined
+        : enterCost(this.ctx, this.state, card) !== undefined
+          ? enterCostPayersAt(this.ctx, this.state, card)
+          : groupCostLocation(this.ctx, this.state, card.id);
     const among = clueSpendersAt(this.ctx, this.state, at);
     const split = defaultCluePayments(this.ctx, this.state, first, required, among);
     return among.map((inv) => {

@@ -23,6 +23,10 @@ import {
   perInvestigator,
   PlayTable,
   resignAction,
+  exploreAction,
+  explorationDeck,
+  scenarioDeck,
+  setAside,
   self,
   takeHorror,
   threatAreaOf,
@@ -1312,5 +1316,52 @@ describe('group clue costs', () => {
         spend: [{ investigatorId: alice, amount: 1 }],
       }),
     ).toEqual({ code: 'noGroupCost' });
+  });
+});
+
+describe('the agenda’s explore action', () => {
+  const camp = instanceId('expedition_camp');
+  const agenda = instanceId('expedition_into_the_wild');
+  const riverCanyon = instanceId('river_canyon');
+  /**
+   * Alice's turn at the Expedition Camp (square, connecting to circle), the current agenda
+   * printing "[action]: Explore.", and the River Canyon (circle) on top of the exploration deck.
+   */
+  const aliceAtCampWithTheAgenda = newGame()
+    .withLocation(
+      camp,
+      blankLocation('expedition_camp', { symbol: 'square', connectsTo: ['circle'] }),
+      { revealed: true },
+    )
+    .withInvestigator(alice, { locationId: camp })
+    .withScenarioDecks([explorationDeck])
+    .withAgenda(
+      agenda,
+      blankAgenda('expedition_into_the_wild', null, { actions: [exploreAction()] }),
+    )
+    .withCard(
+      riverCanyon,
+      blankLocation('river_canyon', { symbol: 'circle', connectsTo: ['square'] }),
+      scenarioDeck(explorationDeck),
+    )
+    .withTurnOf(alice);
+
+  it('sets the River Canyon aside for alice, who took it, to move to', () => {
+    const { context, state } = aliceAtCampWithTheAgenda.start();
+
+    const after = stateAfter(context, state, useCardAction(alice, agenda));
+
+    expect(after.cards[riverCanyon]).toMatchObject({ zone: setAside, exploredBy: alice });
+  });
+
+  it('provokes an attack of opportunity from the ghoul engaged with alice before she explores', () => {
+    const { context, state } = aliceAtCampWithTheAgenda
+      .withCard(ghoul, blankEnemy('ghoul', { damage: 1 }), engagedWith(alice))
+      .start();
+
+    const after = stateAfter(context, state, useCardAction(alice, agenda));
+
+    expect(after.pending).toMatchObject([{ id: `attackOfOpportunity:${ghoul}` }]);
+    expect(after.cards[riverCanyon]?.zone).toEqual(scenarioDeck(explorationDeck));
   });
 });

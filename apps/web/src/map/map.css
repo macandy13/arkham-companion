@@ -156,6 +156,76 @@
   stroke-width: var(--card-border-width);
 }
 
+/*
+ * The text sheet under the art where the location is shown whole (ML.6a, `TextSheet`), or on the
+ * page in the tile's lower part on the map at the near level (ML.6b): the
+ * card's paper page in the frame's colour, as the printed card's lower half, its traits centred
+ * in bold italics, the game text in the face's ink, and its Victory last. On the map the page
+ * takes the name plate's parchment, so the tile reads as one sheet of the same paper with the art
+ * set into it.
+ */
+#map svg [data-card='location'] > :is([data-part='sheet'], [data-part='page']) > rect {
+  fill: var(--color-face-page);
+  stroke: var(--card-band);
+  stroke-width: var(--card-border-width);
+}
+
+#map svg [data-card='location'] > [data-part='page'] > rect {
+  fill: url(#card-plate);
+}
+
+/* The map draws the page at every level (`LocationTile`'s `page`), so it can fade in and out. */
+#map svg:not([data-level='near']) [data-card='location'] > [data-part='page'] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+#map svg [data-card='location'] > :is([data-part='sheet'], [data-part='page']) section {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: var(--location-sheet-gap);
+  height: 100%;
+  overflow: hidden;
+  padding: var(--location-sheet-padding);
+  color: var(--color-face-ink);
+  font-family: var(--font-family);
+  font-size: var(--location-sheet-text-size);
+  line-height: var(--face-text-line-height);
+  text-align: start;
+}
+
+#map svg [data-card='location'] > :is([data-part='sheet'], [data-part='page']) :is(p, div) {
+  margin: 0;
+}
+
+#map
+  svg
+  [data-card='location']
+  > :is([data-part='sheet'], [data-part='page'])
+  [data-part='traits'] {
+  font-style: italic;
+  font-weight: bold;
+  text-align: center;
+}
+
+#map
+  svg
+  [data-card='location']
+  > :is([data-part='sheet'], [data-part='page'])
+  [data-part='text'][data-length='long'] {
+  font-size: var(--location-sheet-long-text-size);
+}
+
+#map
+  svg
+  [data-card='location']
+  > :is([data-part='sheet'], [data-part='page'])
+  [data-part='victory'] {
+  margin-top: auto;
+  font-weight: bold;
+}
+
 #map svg [data-card] > rect + rect {
   stroke: none;
   rx: 0;
@@ -409,24 +479,33 @@
 }
 
 /*
- * The slips of the cards attached to a location, stacked up from the tile's foot, the first at the
- * bottom: the card's name on the page, after a bar in its card type's colour.
+ * The strips of the cards attached to a location, tucked under the tile's foot, the first on top:
+ * the card's name on the page, after a bar in its card type's colour.
  */
 #map svg [data-part='attached'] {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
+  gap: 0;
   height: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Every box property set, so the slip outranks the home screen's framed `#app > main ul > li`. */
+/* The first strip's top lies under the tile's foot, so its name starts below the foot's edge. */
+#map svg [data-part='attached'] > li:first-child {
+  height: calc(var(--card-strip-height) + var(--card-strip-tuck));
+  padding-top: var(--card-strip-tuck);
+}
+
+/* Every box property set, so the strip outranks the home screen's framed `#app > main ul > li`. */
 #map svg [data-part='attached'] > li {
   --slip-colour: var(--color-card-encounter);
 
   display: flex;
-  flex: 1;
+  box-sizing: border-box;
+  flex: none;
+  height: var(--card-strip-height);
   align-items: center;
   gap: var(--card-slip-padding);
   min-height: 0;
@@ -610,14 +689,27 @@
   );
 }
 
-/* The + after the last slip: no card, so no bar, just a small round button at the stack's end. */
+/* The strip that counts the cards folded away: no one card, so no bar, centred in the card's ink. */
+#map svg [data-part='attached'] > li[data-part='more'] {
+  justify-content: center;
+  border-inline-start-width: var(--border-width);
+  border-inline-start-color: var(--color-face-page-shade);
+}
+
+/* The + after the last strip: no card, so no bar, just a small round button at the stack's end. */
 #map svg [data-part='attached'] > li[data-part='attach'] {
   display: flex;
-  flex: 2;
+  height: calc(2 * var(--card-strip-height));
   justify-content: flex-end;
   padding: 0;
   border: none;
   background: none;
+}
+
+/* With no card attached the + is the first strip, so it tucks under the foot as the first card would. */
+#map svg [data-part='attached'] > li[data-part='attach']:first-child {
+  height: calc(2 * var(--card-strip-height) + var(--card-strip-tuck));
+  padding-top: var(--card-strip-tuck);
 }
 
 #map svg [data-part='attached'] > li[data-part='attach'] > button {
@@ -918,4 +1010,136 @@
   fill: var(--color-accent);
   stroke: var(--color-ink);
   stroke-width: var(--border-width);
+}
+
+/*
+ * A lane of the locations in front of one investigator (`MapLane`, MC8.21): a faint frame behind
+ * its tiles with the investigator's portrait and name in its head, in the table's own colours
+ * rather than a card's. While the investigator whose turn it is can't enter it, the frame is
+ * dashed, the head names who can't, and a scrim greys the tiles (`LaneShade`), letting taps through.
+ */
+#map svg [data-lane] > rect[data-part='frame'] {
+  fill: var(--lane-fill);
+  stroke: var(--color-border);
+  stroke-width: var(--lane-stroke);
+  rx: var(--lane-radius);
+}
+
+#map svg [data-lane][data-blocked] > rect[data-part='frame'] {
+  stroke-dasharray: var(--free-place-dash);
+}
+
+#map svg [data-lane] > circle[data-part='portrait'] {
+  fill: var(--color-accent);
+  stroke: var(--color-parchment);
+  stroke-width: var(--lane-portrait-ring);
+}
+
+#map svg [data-lane] > [data-part='avatar']:not([data-picture]) {
+  display: none;
+}
+
+#map svg [data-lane]:has(> [data-part='avatar'][data-picture]) > text[data-part='initial'] {
+  display: none;
+}
+
+#map svg [data-lane] > [data-part='avatar'] > circle {
+  fill: inherit;
+  stroke: none;
+}
+
+#map svg [data-lane] > text[data-part='initial'] {
+  fill: var(--color-accent-text);
+  font-size: var(--lane-initial-size);
+}
+
+#map svg [data-lane] > text[data-part='caption'] {
+  fill: var(--color-text);
+  font-size: var(--lane-caption-size);
+}
+
+#map svg [data-lane] tspan[data-part='note'] {
+  fill: var(--color-danger);
+}
+
+#map svg rect[data-lane-shade] {
+  fill: var(--color-scrim);
+  stroke: none;
+  rx: var(--lane-radius);
+  pointer-events: none;
+}
+
+/*
+ * The far level (ML.5, `useTileLevel`): a tile drawn small on the screen keeps only what still
+ * reads there. The name and the discs grow in the drawing (`NameBand`, `LocationTile`); here the
+ * connection symbol, the pills and the attached cards' names turn see-through (rather than gone,
+ * so assistive technology still reads them), the cards staying as bare strips in their type's
+ * colour, and pawns and enemies turn into plain dots, the pawn's in its class colour and the
+ * enemy's in the doom colour. The markup stays the same, so taps, drags and drops work as at the
+ * middle level.
+ */
+#map svg[data-level='far'] :is([data-connection], foreignObject:has([data-part='pills'])) {
+  opacity: 0;
+}
+
+#map svg[data-level='far'] [data-part='attached'] > li {
+  background: var(--slip-colour);
+}
+
+#map svg[data-level='far'] [data-part='attached'] > li > * {
+  opacity: 0;
+}
+
+#map svg[data-level='far'] :is([data-pawn], [data-enemy]) > :is(text, [data-part='avatar']) {
+  display: none;
+}
+
+#map svg[data-level='far'] [data-enemy] > circle {
+  fill: var(--color-doom);
+}
+
+/* A pawn's dot takes its investigator's class colour, so the players tell whose is whose. */
+#map svg[data-level='far'] [data-pawn] > circle {
+  fill: var(--pawn-class-colour, var(--color-class-neutral));
+}
+
+#map svg [data-pawn][data-class='guardian'] {
+  --pawn-class-colour: var(--color-class-guardian);
+}
+
+#map svg [data-pawn][data-class='seeker'] {
+  --pawn-class-colour: var(--color-class-seeker);
+}
+
+#map svg [data-pawn][data-class='rogue'] {
+  --pawn-class-colour: var(--color-class-rogue);
+}
+
+#map svg [data-pawn][data-class='mystic'] {
+  --pawn-class-colour: var(--color-class-mystic);
+}
+
+#map svg [data-pawn][data-class='survivor'] {
+  --pawn-class-colour: var(--color-class-survivor);
+}
+
+/*
+ * Moving between the zoom levels (ML.6c), the tile changes as a card does that is lifted closer:
+ * the foot plate, the discs and the name glide to their places and grow or shrink, the near
+ * level's page fades in over the art's lower part and the far level's labels fade out, and the
+ * same way back. So a zoom reads as one card coming closer rather than one drawing swapped for
+ * another. Each part's place is in the drawing (`transform`), which the stylesheet animates.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  #map svg [data-card='location'] > [data-face] :is(g, text) {
+    transition: transform var(--duration-level) ease-in-out;
+  }
+
+  #map svg [data-card='location'] > [data-part='page'],
+  #map svg :is([data-connection], foreignObject:has([data-part='pills'])),
+  #map svg [data-part='attached'] > li > * {
+    transition:
+      opacity var(--duration-level) ease-in-out,
+      visibility var(--duration-level);
+  }
 }

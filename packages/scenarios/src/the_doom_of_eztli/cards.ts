@@ -1,0 +1,234 @@
+import {
+  cardCode,
+  cardDbFrom,
+  defeatEachInvestigator,
+  encounterSetCode,
+  exploreAction,
+  explorationDeck,
+  move,
+  perInvestigator,
+  resignAction,
+  resolutionId,
+  scenarioDeck,
+  setAsideCopy,
+  trait,
+  whenAdvanced,
+  type CardDb,
+  type CardStats,
+} from '@arkham/engine';
+import { picturesOf, setBuilders } from '../card_builders';
+import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
+import {
+  FORGOTTEN_AGE_SETS,
+  forgottenAgeEncounterCardDefs,
+} from '../the_forgotten_age/encounter_sets';
+
+/**
+ * ArkhamDB encounter set codes of The Doom of Eztli, The Forgotten Age's second scenario: its own
+ * set and the sets its setup gathers, Chilling Cold from the Core Set among them.
+ */
+export const DOOM_OF_EZTLI_SETS = {
+  eztli: encounterSetCode('eztli'),
+  ...FORGOTTEN_AGE_SETS,
+  chillingCold: GATHERING_SETS.chillingCold,
+} as const;
+
+/** ArkhamDB card codes of the scenario's own cards that its definition refers to by name. */
+export const DOOM_OF_EZTLI_CODES = {
+  reference: cardCode('04054'),
+  somethingStirs: cardCode('04055'),
+  theTempleWarden: cardCode('04056'),
+  intoTheRuins: cardCode('04057'),
+  magicAndScience: cardCode('04058'),
+  escapeTheRuins: cardCode('04059'),
+  entryway: cardCode('04060'),
+  relicOfAges: cardCode('04061'),
+  harbingerOfValusia: cardCode('04062'),
+  ancientHall: cardCode('04063'),
+  grandChamber: cardCode('04064'),
+  burialPit: cardCode('04065'),
+  undergroundRuins: cardCode('04066'),
+  secretPassage: cardCode('04067'),
+  chamberOfTime: cardCode('04068'),
+  cryptChill: cardCode('01167'),
+} as const;
+
+/**
+ * The Doom of Eztli's resolutions the game reads: R1 the investigators escaped with the Relic of
+ * Ages, R2 Alejandro recovered it after everyone was defeated, R3 they escaped without it. R4 and
+ * R5 follow R3's decision, by hand for now.
+ */
+export const DOOM_OF_EZTLI_RESOLUTIONS = {
+  relicRecovered: resolutionId('R1'),
+  alejandroRecovered: resolutionId('R2'),
+  escapedWithoutTheRelic: resolutionId('R3'),
+} as const;
+
+const sets = DOOM_OF_EZTLI_SETS;
+const codes = DOOM_OF_EZTLI_CODES;
+const build = setBuilders(sets.eztli);
+const ancientRuins = ['Ancient', 'Ruins'];
+
+/**
+ * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
+ * from the card pictures. Rules are printed values, keywords, the acts' Explore action, the
+ * Entryway's Resign, agenda 1 keeping the doom on locations as it advances, agenda 2 defeating
+ * everyone who hasn't resigned as it advances, the acts' clue spends (act 2's only at the Chamber
+ * of Time), act 1's Vengeance 1 once it is in the victory display and its reverse side, which
+ * shuffles the set-aside Chamber of Time into the exploration deck. By hand, from the cards'
+ * details: agenda 1's reverse side (the Harbinger spawns at the location with the most doom), act
+ * 1's chalk check (without chalk the players move the act to the victory display), act 2's
+ * reverse side (the Relic of Ages to an investigator in the Chamber of Time, the locations laid
+ * out in a line), act 3's +1 evade and objective, the Entryway's torches, the locations' forced
+ * abilities, Underground Ruins counting as in the victory display for vengeance while an enemy is
+ * there (the players add its vengeance to Yig's Fury) and the Harbinger's resources and vanishing.
+ */
+const doomOfEztliOwnCardDefs: readonly CardStats[] = [
+  build.agenda({
+    code: codes.somethingStirs,
+    name: 'Something Stirs…',
+    stage: 1,
+    doom: { fixed: 6, perInvestigator: 1 },
+    keepsLocationDoom: true,
+  }),
+  build.agenda({
+    code: codes.theTempleWarden,
+    name: 'The Temple Warden',
+    stage: 2,
+    doom: { fixed: 12, perInvestigator: 1 },
+    // "Each investigator who has not resigned is defeated", so the game ends without a resolution.
+    abilities: [whenAdvanced(defeatEachInvestigator())],
+  }),
+  build.act({
+    code: codes.intoTheRuins,
+    name: 'Into the Ruins',
+    stage: 1,
+    cluesPerInvestigator: 3,
+    vengeance: 1,
+    actions: [exploreAction()],
+    abilities: [
+      whenAdvanced(
+        move(setAsideCopy(codes.chamberOfTime), scenarioDeck(explorationDeck), 'shuffled'),
+      ),
+    ],
+  }),
+  build.act({
+    code: codes.magicAndScience,
+    name: 'Magic and Science',
+    stage: 2,
+    cluesPerInvestigator: 2,
+    spentAt: codes.chamberOfTime,
+    actions: [exploreAction()],
+  }),
+  build.act({ code: codes.escapeTheRuins, name: 'Escape the Ruins', stage: 3 }),
+  build.location({
+    code: codes.entryway,
+    name: 'Entryway',
+    traits: ancientRuins,
+    shroud: 2,
+    cluesPerInvestigator: 1,
+    symbol: 'circle',
+    connectsTo: ['square', 'star'],
+    actions: [resignAction()],
+  }),
+  {
+    code: codes.relicOfAges,
+    name: 'Relic of Ages',
+    typeCode: 'asset',
+    unique: true,
+    traits: [trait('Item'), trait('Relic')],
+    encounterCode: sets.eztli,
+    quantity: 1,
+    ...picturesOf(codes.relicOfAges, 'front'),
+  },
+  build.enemy({
+    code: codes.harbingerOfValusia,
+    name: 'Harbinger of Valusia',
+    traits: ['Humanoid', 'Monster', 'Serpent', 'Elite'],
+    unique: true,
+    fight: 3,
+    evade: 3,
+    health: perInvestigator(10),
+    damage: 2,
+    horror: 2,
+    vengeance: 5,
+    keywords: [{ name: 'alert' }, { name: 'hunter' }, { name: 'retaliate' }],
+  }),
+  build.location({
+    code: codes.ancientHall,
+    name: 'Ancient Hall',
+    singleSided: true,
+    traits: ancientRuins,
+    shroud: 3,
+    cluesPerInvestigator: 2,
+    symbol: 'square',
+    connectsTo: ['circle', 'star', 'diamond'],
+  }),
+  build.location({
+    code: codes.grandChamber,
+    name: 'Grand Chamber',
+    singleSided: true,
+    traits: ancientRuins,
+    shroud: 2,
+    cluesPerInvestigator: 1,
+    victory: 1,
+    symbol: 'star',
+    connectsTo: ['circle', 'square', 'triangle'],
+  }),
+  build.location({
+    code: codes.burialPit,
+    name: 'Burial Pit',
+    singleSided: true,
+    traits: ancientRuins,
+    shroud: 3,
+    cluesPerInvestigator: 1,
+    victory: 1,
+    symbol: 'triangle',
+    connectsTo: ['star', 'diamond', 'double_slash'],
+  }),
+  build.location({
+    code: codes.undergroundRuins,
+    name: 'Underground Ruins',
+    singleSided: true,
+    traits: ancientRuins,
+    shroud: 2,
+    cluesPerInvestigator: 1,
+    vengeance: 1,
+    symbol: 'diamond',
+    connectsTo: ['square', 'triangle', 'double_slash'],
+  }),
+  build.location({
+    code: codes.secretPassage,
+    name: 'Secret Passage',
+    singleSided: true,
+    traits: ancientRuins,
+    shroud: 5,
+    cluesPerInvestigator: 1,
+    victory: 1,
+    symbol: 'double_slash',
+    connectsTo: ['diamond', 'triangle', 'hourglass'],
+  }),
+  build.location({
+    code: codes.chamberOfTime,
+    name: 'Chamber of Time',
+    singleSided: true,
+    traits: ['Forgotten', 'Ruins'],
+    shroud: 4,
+    cluesPerInvestigator: 2,
+    victory: 2,
+    vengeance: 2,
+    symbol: 'hourglass',
+    connectsTo: ['double_slash'],
+  }),
+];
+
+/** Every card the scenario plays with: its own, the shared Forgotten Age sets and Chilling Cold. */
+export const doomOfEztliCardDefs: readonly CardStats[] = [
+  ...doomOfEztliOwnCardDefs,
+  ...forgottenAgeEncounterCardDefs,
+  // Chilling Cold is the Core Set's set, as The Gathering plays it.
+  ...theGatheringCardDefs.filter((card) => card.encounterCode === sets.chillingCold),
+];
+
+/** Card data for The Doom of Eztli; put it in the `EngineContext` to play it. */
+export const doomOfEztliCards: CardDb = cardDbFrom(doomOfEztliCardDefs);

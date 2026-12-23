@@ -5,6 +5,7 @@ import type {
   InterludeId,
   InvestigatorCode,
   ScenarioId,
+  SupplyId,
 } from '../ids';
 import type { ChaosToken, Difficulty } from '../state';
 import type {
@@ -33,6 +34,7 @@ export type CampaignEvent =
   | TraumaChanged
   | InvestigatorFateChanged
   | CardEarned
+  | SuppliesChanged
   | InvestigatorReplaced
   | InvestigatorLeft
   | InvestigatorJoined
@@ -112,6 +114,17 @@ export interface CardEarned {
 }
 
 /**
+ * A team member's count of `supply` changed by `delta` (`CampaignInvestigator.supplies`): more
+ * from `GainSupplies`, fewer from `UseSupplies`.
+ */
+export interface SuppliesChanged {
+  readonly type: 'SuppliesChanged';
+  readonly code: InvestigatorCode;
+  readonly supply: SupplyId;
+  readonly delta: number;
+}
+
+/**
  * A killed, insane or devoured team member left the team for a new investigator in
  * the same seat. Produced by `ReplaceInvestigator`.
  */
@@ -138,11 +151,15 @@ export interface InvestigatorJoined {
   readonly investigator: CampaignInvestigator;
 }
 
-/** A scenario was resolved and joins `CampaignLog.playedScenarios`. Produced by `AdvanceScenario`. */
+/**
+ * A scenario was resolved and joins `CampaignLog.playedScenarios`. Produced by `AdvanceScenario`,
+ * and by `ReplayScenario` with `replayed`, when the investigators must play it again.
+ */
 export interface ScenarioPlayed {
   readonly type: 'ScenarioPlayed';
   readonly scenarioId: ScenarioId;
   readonly outcome: ScenarioOutcome;
+  readonly replayed?: true;
 }
 
 /** An interlude was read and joins `CampaignLog.playedInterludes`. Produced by `CompleteInterlude`. */

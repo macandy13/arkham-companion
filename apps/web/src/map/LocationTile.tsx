@@ -1,4 +1,5 @@
 import {
+  useContext,
   useRef,
   type KeyboardEvent,
   type MouseEvent,
@@ -6,7 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { range } from '@arkham/util';
+import { range, sentences } from '@arkham/util';
 import type {
   CardFaceView,
   InstanceId,
@@ -27,7 +28,8 @@ import {
   ArtWindow,
 } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
-import { plainCardText } from '../catalog/cardText';
+import { cardParagraphs, plainCardText } from '../catalog/cardText';
+import { useCardTexts } from '../catalog/cardTexts';
 import { cardActionCaption } from '../screens/ActionRow';
 import { useCountChange } from '../screens/countChange';
 import { signed } from '../tokens/tokenValue';
@@ -42,15 +44,20 @@ import {
   isTap,
   piecesOnTile,
   footTokenCentre,
-  slipsBox,
+  MAP_STRIPS,
+  stripsBox,
   PILLS_BOX,
+  SHEET,
+  NEAR_TILE,
   TILE,
+  type Box,
   type Point,
 } from './mapLayout';
 import type { DragHandlers } from './usePieceDrag';
 import { shrinkAround, useShrinkToFit } from './useShrinkToFit';
 import { EnemyToken } from './EnemyToken';
 import { type TurnOrder, Pawn } from './Pawn';
+import { TileLevelContext } from './tile_level';
 
 /**
  * What the players may drag off a tile: a piece standing on it (an investigator's pawn or an
@@ -81,8 +88,9 @@ export type TilePiece =
  * and its doom and any other token a
  * card placed on it (horror from Curtain Call: `otherTokens`, MH.1a) on either side of the
  * medallion; over the face its actions, forced effects and reminders as pills under the name
- * plate (`LocationPills`, ML.3) and a slip per attached card stacked up from over its foot
- * (`AttachedSlips`); then a pawn per investigator there down the left edge, each with the enemies
+ * plate (`LocationPills`, ML.3); a strip per attached card tucked under its foot (`AttachedStrips`,
+ * ML.4), or, where the tile shows the location whole (`sheet`, ML.6a), under its card's text sheet
+ * (`TextSheet`); then a pawn per investigator there down the left edge, each with the enemies
  * engaged with them beside it, and a round token per other enemy at it down the right edge, clear
  * of the shroud and clue discs (`piecesOnTile`).
  * `enemies` and `investigators` are the open game's pieces at this location, and `turnOrder`
@@ -101,7 +109,9 @@ export function LocationTile({
   turnOrder,
   attached,
   remindersOn,
-  slipActions,
+  stripActions,
+  sheet,
+  page,
   dragOf,
   onOpen,
   onDoubleTap,
@@ -110,15 +120,28 @@ export function LocationTile({
   y,
 }: {
   location: LocationView;
-  /** The cards attached to the location (`BoardView.cardsIn`), each named on a slip. */
+  /** The cards attached to the location (`BoardView.cardsIn`), each named on a strip. */
   attached: readonly CardFaceView[];
   /**
    * The reminders on a card (`BoardView.remindersOn`): the location's each a slip above the cards'
    * (MH.4d), an enemy's a bookmark on its token (MH.4d3).
    */
   remindersOn: (holder: { card: InstanceId }) => readonly WordedReminder[];
-  /** What a tap on a slip does where the tile is the location's card (`AttachedSlips`). */
-  slipActions?: SlipActions;
+  /** What a tap on a strip does where the tile is the location's card (`AttachedStrips`). */
+  stripActions?: StripActions;
+  /**
+   * The location's card (`BoardView.cardFace`), whose lower half slides out under the art as a
+   * text sheet where the tile shows the location whole (the phone's location mode); none on the
+   * map, and the details draw the upright card instead (`LocationCard`).
+   */
+  sheet?: CardFaceView;
+  /**
+   * The location's card on the map, whose text the page in the tile's lower part prints at the
+   * near level, where the tile lays itself out like the card (`NEAR_TILE`). The tile draws the
+   * page at every level and the stylesheet shows it only at the near one, so it can fade in and
+   * out as the map zooms rather than appear at once.
+   */
+  page?: CardFaceView;
   enemies: readonly MapEnemyView[];
   investigators: readonly InvestigatorView[];
   turnOrder: TurnOrder;
@@ -137,6 +160,16 @@ export function LocationTile({
     ...(location.doom ? [{ kind: 'doom' as const, count: location.doom }] : []),
     ...heldTokens(location.otherTokens).map(([kind, count]) => ({ kind, count })),
   ];
+  // At the far level the discs grow around their centres, in the drawing rather than the
+  // stylesheet, so a count's pulse (`data-changed`) still scales them from their grown size.
+  const level = useContext(TileLevelContext);
+  const far = level === 'far';
+  // On the map the near level's page can't hang below the tile, where the next row lies, so the
+  // tile lays itself out like the card within its own size: the foot rises onto the page.
+  const near = level === 'near';
+  const raised = near ? `translate(0 ${-NEAR_TILE.footLift})` : undefined;
+  const grown = (centre: Point) =>
+    far ? shrinkAround(centre, LOCATION_FACE.farDiscScale) : undefined;
   const pressedAt = useRef<Point>(undefined);
   const tap = useDoubleTap<SVGGElement>((tile) => onDoubleTap?.(tile), onOpen);
   const onPointerDown = (event: PointerEvent<SVGGElement>) => {
@@ -163,50 +196,65 @@ export function LocationTile({
       onPointerDown={onOpen || onDoubleTap ? onPointerDown : undefined}
       onClick={onOpen || onDoubleTap ? onClick : undefined}
     >
+      <AttachedStrips
+        cards={attached}
+        top={TILE.height + (sheet ? SHEET.height : 0)}
+        {...(stripActions ? { actions: stripActions } : {})}
+      />
+      {sheet && <TextSheet card={sheet} location={location} />}
       <rect width={TILE.width} height={TILE.height} />
       <rect {...ART_WINDOW} />
       {picture && <ArtWindow picture={picture} area={LOCATION_ART} box={ART_WINDOW} />}
+      {page && <TextSheet card={page} location={location} near />}
       <g data-face="" transform={SCAN_TO_TILE} clipPath="url(#location-face-corners)">
-        <LocationOrnament />
-        <NameBand location={location} />
+        <LocationOrnament footLift={near ? NEAR_TILE.footLift : 0} />
+        <NameBand location={location} raised={raised} />
         {location.revealed && (
-          <>
-            <Shroud
-              value={location.shroud}
-              printed={location.printedShroud}
-              centre={LOCATION_FACE.shroud}
-            />
-            <Clues
-              location={location}
-              drag={location.clues > 0 ? dragOf({ clue: location }) : undefined}
-            />
-          </>
-        )}
-        {footTokens.map(({ kind, count }, i) => {
-          const centre = footTokenCentre(i);
-          return (
-            <Grip
-              key={kind}
-              drag={dragOf({ token: kind, onLocation: location })}
-              kind={kind}
-              centre={centre}
-            >
-              <CountCircle
-                kind={kind}
-                value={count}
-                label={
-                  kind === 'doom' ? t('map.doom', { count }) : t(`tokens.${kind}.count`, { count })
-                }
-                centre={centre}
-                radius={LOCATION_FACE.disc.radius}
+          <g transform={raised}>
+            <g transform={grown(LOCATION_FACE.shroud)}>
+              <Shroud
+                value={location.shroud}
+                printed={location.printedShroud}
+                centre={LOCATION_FACE.shroud}
               />
-            </Grip>
-          );
-        })}
+            </g>
+            <g transform={grown(LOCATION_FACE.clues)}>
+              <Clues
+                location={location}
+                drag={location.clues > 0 ? dragOf({ clue: location }) : undefined}
+              />
+            </g>
+          </g>
+        )}
+        <g transform={raised}>
+          {footTokens.map(({ kind, count }, i) => {
+            const centre = footTokenCentre(i);
+            return (
+              <g key={kind} transform={grown(centre)}>
+                <Grip
+                  drag={dragOf({ token: kind, onLocation: location })}
+                  kind={kind}
+                  centre={centre}
+                >
+                  <CountCircle
+                    kind={kind}
+                    value={count}
+                    label={
+                      kind === 'doom'
+                        ? t('map.doom', { count })
+                        : t(`tokens.${kind}.count`, { count })
+                    }
+                    centre={centre}
+                    radius={LOCATION_FACE.disc.radius}
+                  />
+                </Grip>
+              </g>
+            );
+          })}
+        </g>
       </g>
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
-      <AttachedSlips cards={attached} {...(slipActions ? { actions: slipActions } : {})} />
       <LocationPills location={location} reminders={remindersOn({ card: location.id })} />
       {pieces.map((piece) =>
         'investigator' in piece ? (
@@ -242,24 +290,36 @@ export function LocationTile({
  * connection symbol or the details button, and on the plate under the set medallion "Location",
  * or on an unrevealed tile "Unrevealed", since that side shows no shroud or clues.
  */
-function NameBand({ location }: { location: LocationView }) {
+function NameBand({
+  location,
+  raised,
+}: {
+  location: LocationView;
+  /** The near level's lift of the foot plate, which carries the medallion (`NEAR_TILE`). */
+  raised: string | undefined;
+}) {
   const { t } = useTranslation();
   const name = useRef<SVGTextElement>(null);
   const { x, y, width } = LOCATION_FACE.name;
-  const scale = useShrinkToFit(name, width, location.name);
+  const far = useContext(TileLevelContext) === 'far';
+  const { farName } = LOCATION_FACE;
+  const grow = far ? farName.scale : 1;
+  const scale = grow * useShrinkToFit(name, far ? farName.width / grow : width, location.name);
   const { medallion } = LOCATION_FACE;
   return (
     <>
       <text ref={name} x={x} y={y} transform={shrinkAround({ x, y }, scale)}>
         {location.name}
       </text>
-      <SetMedallion
-        centre={medallion}
-        radius={medallion.radius}
-        plateWidth={medallion.plateWidth}
-        type={t(location.revealed ? 'map.location' : 'map.unrevealed')}
-        set={location.encounterSet}
-      />
+      <g transform={raised}>
+        <SetMedallion
+          centre={medallion}
+          radius={medallion.radius}
+          plateWidth={medallion.plateWidth}
+          type={t(location.revealed ? 'map.location' : 'map.unrevealed')}
+          set={location.encounterSet}
+        />
+      </g>
     </>
   );
 }
@@ -313,13 +373,14 @@ function Grip({
 }
 
 /**
- * The location's shroud, a disc with its number on the face, in face units, centred on `centre`.
+ * The location's shroud, a disc with its number on the face, centred on `centre`, in face units
+ * on the tile and in scan units on the portrait card (`LocationCard`), whose discs are as large.
  * When the cards in play change it from the `printed` one (Obscuring Fog: +2), the number shows
  * the shroud now and a red badge on the disc's upper right the change, so the players see at a
  * glance that a card raised it; assistive technology reads both. A change of the value plays its
  * effect (`RisingDelta`).
  */
-function Shroud({
+export function Shroud({
   value,
   printed,
   centre: { x, y },
@@ -456,45 +517,62 @@ function PrintedAction({ action }: { action: PrintedActionView }) {
 }
 
 /**
- * What the slips on a location's card do in the phone's location mode
+ * What the strips under a location's card do in the phone's location mode
  * (`InteractiveLocationCard`): `onOpen` opens an attached card to read and adjust, `onAttach`
  * attaches one the players attached at the table (absent when no player card attaches to a
  * location), both off while `disabled`.
  */
-export interface SlipActions {
+export interface StripActions {
   onOpen: (card: CardFaceView) => void;
   onAttach?: () => void;
   disabled: boolean;
 }
 
 /**
- * The cards attached to the location, one slip each stacked up from over the tile's foot, the
- * first at the bottom: a bar in the card type's colour, the card's name and a chip for each thing it changes
- * on the location (`HostChanges`), so the players see what lies on the location and what it does
- * without opening it.
- *
- * On the map a tap on the tile opens its details; in the phone's location mode, with `actions`,
- * each card's slip is a button that opens its card, and a + after the last one attaches a card, so
- * that view needs no fan below the card.
+ * How many strips the cards attached to a location take (`AttachedStrips`): one per card in the
+ * phone's location mode (with `actions`), where the card has room below it, and two more for the +,
+ * so a finger finds it; on the map at most `MAP_STRIPS`, so they fit the gap above the next row,
+ * the cards past the first folding into the second.
  */
-function AttachedSlips({
+export function attachedStripCount(cards: number, actions?: StripActions): number {
+  if (actions) return cards + (actions.onAttach ? 2 : 0);
+  return Math.min(cards, MAP_STRIPS);
+}
+
+/**
+ * The cards attached to the location (ML.4), one strip each tucked under the tile's foot and
+ * standing out below it, the first on top, as players tuck attached cards under a location: a
+ * bar in the card type's colour, the card's name and a chip for each thing it changes on the
+ * location (`HostChanges`), so the players see what lies on the location and what it does without
+ * opening it. On the map more than `MAP_STRIPS` cards fold into a last strip that counts the rest
+ * ("+2"); a tap on it, like on any strip there, is the tile's and opens its details, which list
+ * them all.
+ *
+ * In the phone's location mode, with `actions`, every card has its strip, a button that opens its
+ * card, and a + after the last one attaches a card, so that view needs no fan below the card.
+ */
+function AttachedStrips({
   cards,
+  top,
   actions,
 }: {
   cards: readonly CardFaceView[];
-  actions?: SlipActions;
+  /** Where the strips tuck under: the tile's bottom edge, or its text sheet's (`stripsBox`). */
+  top: number;
+  actions?: StripActions;
 }) {
   const { t } = useTranslation();
   const attach = actions?.onAttach;
-  // The + takes two slips' height, so a finger finds it on the small card.
-  const count = cards.length + (attach ? 2 : 0);
+  const count = attachedStripCount(cards.length, actions);
   if (count === 0) return null;
-  // A slip's tap is its own, never half of the tile's double tap that opens the token bubble.
+  const folded = count < cards.length ? cards.length - (count - 1) : 0;
+  const shown = folded > 0 ? cards.slice(0, count - 1) : cards;
+  // A strip's tap is its own, never half of the tile's double tap that opens the token bubble.
   return (
-    <foreignObject {...slipsBox(count)}>
+    <foreignObject {...stripsBox(count, top)}>
       <ul data-part="attached" aria-label={t('attached.title')}>
-        {cards.map((card) => {
-          const slip = (
+        {shown.map((card) => {
+          const strip = (
             <>
               <span data-part="name">{card.name}</span>
               <HostChanges changes={card.hostChanges} />
@@ -513,14 +591,19 @@ function AttachedSlips({
                     actions.onOpen(card);
                   }}
                 >
-                  {slip}
+                  {strip}
                 </button>
               ) : (
-                slip
+                strip
               )}
             </li>
           );
         })}
+        {folded > 0 && (
+          <li data-part="more" aria-label={t('attached.more', { count: folded })}>
+            <span data-part="name">+{folded}</span>
+          </li>
+        )}
         {attach && (
           <li data-part="attach">
             <button
@@ -540,6 +623,60 @@ function AttachedSlips({
     </foreignObject>
   );
 }
+
+/**
+ * The location card's lower half (ML.6a): under the tile's art where the location is shown whole
+ * (`SHEET`, a paper sheet as wide as the tile), or on the page in the tile's lower part on the map
+ * at the near level (`near`, `NEAR_TILE`, ML.6b), under the risen foot plate. On it the card's
+ * traits, then the game text that side prints from the card catalog (`useCardTexts`: the front's
+ * once revealed, the back's before) with its abilities as paragraphs, and a revealed location's
+ * Victory, as the printed card ends its text. Named for assistive technology, since its text is
+ * the card's.
+ */
+function TextSheet({
+  card,
+  location,
+  near = false,
+}: {
+  card: CardFaceView;
+  location: LocationView;
+  /**
+   * On the page in the tile's lower part on the map (`NEAR_TILE`, `data-part` page) rather than
+   * under the tile (`data-part` sheet).
+   */
+  near?: boolean;
+}) {
+  const page = near ? NEAR_TILE.page : SHEET_BELOW;
+  const box = near ? NEAR_TILE.text : SHEET_BELOW;
+  const { t } = useTranslation();
+  const texts = useCardTexts(card.code);
+  const text = location.revealed ? texts?.text : texts?.backText;
+  const victory = location.revealed ? location.victory : undefined;
+  return (
+    <g data-part={near ? 'page' : 'sheet'}>
+      <rect {...page} />
+      <foreignObject {...box}>
+        <section aria-label={t('map.cardText')}>
+          {card.traits.length > 0 && <p data-part="traits">{sentences(card.traits)}</p>}
+          {text && (
+            <div data-part="text" data-length={text.length > LONG_SHEET_TEXT ? 'long' : undefined}>
+              {cardParagraphs(text)}
+            </div>
+          )}
+          {victory !== undefined && (
+            <p data-part="victory">{t('map.victoryText', { points: victory })}</p>
+          )}
+        </section>
+      </foreignObject>
+    </g>
+  );
+}
+
+/** The text sheet under the tile's art, as wide as the tile (`SHEET`). */
+const SHEET_BELOW: Box = { x: 0, y: TILE.height, width: TILE.width, height: SHEET.height };
+
+/** How long a text may get before the sheet sets it smaller, so it stays on the sheet. */
+const LONG_SHEET_TEXT = 220;
 
 /**
  * The location's connection symbol (`LocationView.symbol`) in the tile's top left corner, as on the

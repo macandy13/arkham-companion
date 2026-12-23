@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { withLinkedCards } from './linked_cards';
 import type { CardCode } from './card_code';
 import { CardCodeSchema, opt } from './raw_schema';
 import { entersThreatArea, parseKeywords, type Keyword } from './keywords';
@@ -42,6 +43,8 @@ export interface CardDef {
   damage?: number;
   horror?: number;
   victory?: number;
+  /** Vengeance X (The Forgotten Age): added to Yig's Fury from the victory display. */
+  vengeance?: number;
   doom?: number;
   /** Parsed from `text` and `traits` at load time (`parseKeywords`). */
   keywords: Keyword[];
@@ -89,6 +92,7 @@ const RawCardSchema = z.object({
   enemy_damage: opt(z.number().int()),
   enemy_horror: opt(z.number().int()),
   victory: opt(z.number().int()),
+  vengeance: opt(z.number().int()),
   doom: opt(z.number().int()),
   imagesrc: opt(z.string()),
   backimagesrc: opt(z.string()),
@@ -132,6 +136,7 @@ export function normaliseCard(raw: unknown): CardDef {
     damage: r.enemy_damage,
     horror: r.enemy_horror,
     victory: r.victory,
+    vengeance: r.vengeance,
     doom: r.doom,
     keywords: parseKeywords(r.text, traits),
     entersThreatArea: entersThreatArea(r.text),
@@ -140,7 +145,7 @@ export function normaliseCard(raw: unknown): CardDef {
   };
 }
 
+/** A pack's cards as `CardDef`s, the cards printed on another's back included (`withLinkedCards`). */
 export function normalisePack(raw: unknown): CardDef[] {
-  if (!Array.isArray(raw)) throw new Error('Expected an array of cards');
-  return raw.map(normaliseCard);
+  return withLinkedCards(raw).map(normaliseCard);
 }

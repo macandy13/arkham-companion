@@ -24,7 +24,10 @@ export interface CampaignDefinition {
    * each scenario's standalone bag, since resolutions modify it from here on.
    */
   readonly chaosBag: Record<Difficulty, readonly ChaosToken[]>;
-  /** Interludes between scenarios, each after the scenario it follows (`findDueInterlude`). */
+  /**
+   * Interludes between scenarios, each after the scenario it follows, or a prologue before the
+   * first one (`findDueInterlude`).
+   */
   readonly interludes?: readonly InterludeDefinition[];
   /** What its campaign log shows besides the sheets every campaign has. */
   readonly log: CampaignLogLayout;
@@ -41,6 +44,11 @@ export interface CampaignLogLayout {
   readonly notes: readonly string[];
   /** The campaign's own sheets, in reading order. */
   readonly sheets: readonly LogSheet[];
+  /**
+   * Each investigator's column has a Supplies field (The Forgotten Age), listing what they carry
+   * (`CampaignInvestigator.supplies`); a campaign without supplies leaves it out.
+   */
+  readonly supplies?: true;
 }
 
 /**
@@ -50,7 +58,9 @@ export interface CampaignLogLayout {
  */
 export type LogSheet =
   /** Names written under a heading, e.g. "Cultists Who Got Away"; crossed-out ones stay struck. */
-  { readonly kind: 'nameList'; readonly record: string };
+  | { readonly kind: 'nameList'; readonly record: string }
+  /** A count kept as tally marks under a heading, e.g. The Forgotten Age's Yig's Fury. */
+  | { readonly kind: 'tally'; readonly record: string };
 
 /** What the players choose when starting a campaign from a `CampaignDefinition`. */
 export interface CampaignOptions {

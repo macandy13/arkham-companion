@@ -4,7 +4,7 @@
 
 - Eliminated investigators still count.
   Test: [`packages/engine/src/timing.test.ts › a per-investigator threshold after an investigator is eliminated › still counts the defeated investigator`](../../packages/engine/src/timing.test.ts#L447)
-  Test: [`packages/engine/src/doom.test.ts › Advance the act › keeps the starting player count after bob is defeated, so alice alone cannot pay`](../../packages/engine/src/doom.test.ts#L773)
+  Test: [`packages/engine/src/doom.test.ts › Advance the act › keeps the starting player count after bob is defeated, so alice alone cannot pay`](../../packages/engine/src/doom.test.ts#L792)
 - The product is treated as the printed value, so it is applied before any other modifier.
   Test: [`packages/engine/src/doom.test.ts › a modified doom threshold › adds +1 after scaling: an agenda printing 2 per investigator needs 5 doom for alice and bob`](../../packages/engine/src/doom.test.ts#L381)
 - A modifier "per investigator" ("+1 fight per investigator") is multiplied the same way.

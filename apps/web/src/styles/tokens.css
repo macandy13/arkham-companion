@@ -294,6 +294,8 @@
   --duration-slide: 0.25s;
   /* A pawn or enemy that goes to another location glides there on the map (M6.5b, `useGlides`). */
   --duration-glide: 0.45s;
+  /* A map tile moving to another zoom level lays itself out anew in this time (ML.6c). */
+  --duration-level: 0.4s;
   /* A counter that just changed swells for a moment, and its "+1" rises off it and fades. */
   --duration-pulse: 0.4s;
   --duration-delta: 1.2s;
@@ -358,8 +360,6 @@
    */
   --card-dialog-card-width: 20.625rem;
   --card-dialog-landscape-width: 26.25rem;
-  /* A location's card drawn as its landscape map tile with the overhang of the pieces on its edges (`drawingBox` of one tile). */
-  --card-dialog-location-aspect: 282 / 150;
   --card-dialog-overlap: 2.5rem;
   /* The attached-card fan under a details page (AttachedCards): each card's width, the part of it
      the next one covers, and how far each is turned. */
@@ -490,6 +490,9 @@
    */
   --face-rule-width: 1px;
   --face-setting-width: 2.4px;
+  /* A location card's arched page edge (LocationCard): its dark setting and the band's colour along it. */
+  --face-page-setting-width: 10px;
+  --face-page-band-width: 6px;
   --face-disc-line-width: 1.6px;
   /* A scenario reference card's dark frame (half of it shows inside the card) and its wheel's lines. */
   --face-reference-frame-width: 16px;
@@ -559,9 +562,12 @@
   --card-delta-rise: 16px;
   /* The action icons in a location's text. */
   --card-text-icon-size: 7px;
-  /* The slips naming the cards attached to a location on its tile. */
-  --card-slip-size: 8px;
-  /* A slip's line fills it: 12 of its 14 units, its 1-unit borders around. */
+  /* The strips naming the cards attached to a location under its tile. */
+  --card-slip-size: 10px;
+  /* A strip's height and how deep the first lies under the tile's foot (`STRIP` in mapLayout.ts). */
+  --card-strip-height: 20px;
+  --card-strip-tuck: 4px;
+  /* A strip's line: 15 of its 20 units, its 1-unit borders and a little air around. */
   --card-slip-line-height: 1.5;
   --card-slip-bar: 3px;
   --card-slip-padding: 3px;
@@ -576,6 +582,11 @@
   --location-pill-height: 15px;
   --location-pill-padding: 5px;
   --location-pill-gap: 2px;
+  /* The text sheet under a location's art where it is shown whole (ML.6a), in tile units. */
+  --location-sheet-text-size: 8px;
+  --location-sheet-long-text-size: 7px;
+  --location-sheet-padding: 8px;
+  --location-sheet-gap: 3px;
   --card-type-spacing: 0.08em;
   /*
    * The art area of a card drawn in HTML (the agenda and act) without its image: the map's SVG
@@ -830,6 +841,16 @@
   /* A free place for a location put into play: a tile's outline, dashed like an empty card slot. */
   --free-place-stroke: 3px;
   --free-place-dash: 12 8;
+  /*
+   * A lane of locations in front of one investigator (The Witching Hour): a faint table-coloured
+   * frame, dashed while the investigator whose turn it is can't enter it, its tiles then greyed.
+   */
+  --lane-fill: rgb(255 255 255 / 4%);
+  --lane-stroke: 2px;
+  --lane-radius: var(--space-3);
+  --lane-caption-size: 15px;
+  --lane-initial-size: 28px;
+  --lane-portrait-ring: 3px;
 
   /*
    * The campaign log (campaign_log.css) and, later, the dialogs that share its look: sheets of

@@ -9,6 +9,7 @@ import {
   type InvestigatorCode,
   type ResolutionId,
   type ScenarioId,
+  type SupplyId,
 } from '../ids';
 import { CommandRejected } from '../rejection';
 import type { ChaosToken, Difficulty } from '../state';
@@ -55,6 +56,30 @@ export interface CampaignInvestigator {
    * may include in their deck.
    */
   readonly earnedCards: readonly CardCode[];
+  /**
+   * The supplies they carry and how many of each (The Forgotten Age: "Provisions" written twice
+   * is 2), bought in a supply shop and crossed off when used (`GainSupplies`, `UseSupplies`).
+   * Absent for none, as in every log stored before supplies existed.
+   */
+  readonly supplies?: Readonly<Partial<Record<SupplyId, number>>>;
+}
+
+/** The number a count record holds; 0 for no record or one of another kind. */
+export function countRecord(value: StoryValue | undefined): number {
+  return value?.kind === 'count' ? value.value : 0;
+}
+
+/**
+ * The names a `list` record holds; none for no record. A record of another kind holds none
+ * either, and writing a list over it is refused (`storyRecordProblem`).
+ */
+export function listRecord(value: StoryValue | undefined): readonly string[] {
+  return value?.kind === 'list' ? value.entries : [];
+}
+
+/** How many of `supply` `investigator` carries; 0 for one they never had or used up. */
+export function suppliesOf(investigator: CampaignInvestigator, supply: SupplyId): number {
+  return investigator.supplies?.[supply] ?? 0;
 }
 
 /** An entry of a `crossableList` story record, e.g. a cultist who got away. */
@@ -91,6 +116,8 @@ export type StoryCondition =
   | { readonly kind: 'flag'; readonly key: string; readonly value: boolean }
   /** The list record `key` holds at least `count` names that are not crossed out. */
   | { readonly kind: 'atLeastNames'; readonly key: string; readonly count: number }
+  /** The count record `key` is at least `count` ("four or more tally marks under Yig's Fury"). */
+  | { readonly kind: 'atLeastCount'; readonly key: string; readonly count: number }
   /** The list record `key` holds `name`, not crossed out ("if Ruth Turner got away"). */
   | { readonly kind: 'listsName'; readonly key: string; readonly name: string };
 
@@ -103,13 +130,23 @@ export type StoryCondition =
  * - `difficulty`: the game is played on one of `in` ("if you are playing on Hard or Expert
  *   difficulty");
  * - `chaosBag`: the campaign's chaos bag holds exactly `count` `token`s ("if there are exactly
- *   12 [blood] tokens in the chaos bag", Friends in Low Places).
+ *   12 [blood] tokens in the chaos bag", Friends in Low Places), or at least `atLeast` of them
+ *   ("if there are 2 or more [cultist] tokens in the chaos bag", The Jungle Beckons).
  */
 export type LogCondition =
   | { readonly kind: 'story'; readonly story: StoryCondition }
   | { readonly kind: 'players'; readonly atLeast: number }
   | { readonly kind: 'difficulty'; readonly in: readonly Difficulty[] }
-  | { readonly kind: 'chaosBag'; readonly token: ChaosToken; readonly count: number };
+  | { readonly kind: 'chaosBag'; readonly token: ChaosToken; readonly count: number }
+  | { readonly kind: 'chaosBag'; readonly token: ChaosToken; readonly atLeast: number }
+  /** A living team member carries `supply` ("if any investigator has a map"). */
+  | { readonly kind: 'supply'; readonly supply: SupplyId }
+  /**
+   * A living team member has earned the story card `card` (`EarnCard`), so it is in their deck
+   * ("if it is not already in an investigator's deck, any one investigator may choose to add
+   * Alejandro Vela", Expedition's End): a unique story asset is earned once for the team.
+   */
+  | { readonly kind: 'earnedCard'; readonly card: CardCode };
 
 /**
  * What a `LogCondition` is answered from: the log's story (empty for a standalone game), the
@@ -123,6 +160,8 @@ export interface LogFacts {
   readonly playerCount: number;
   readonly difficulty: Difficulty;
   readonly chaosBag: readonly ChaosToken[];
+  /** The campaign's team, whose supplies and earned cards `supply` and `earnedCard` read; none for a standalone game. */
+  readonly investigators: CampaignLog['investigators'];
 }
 
 /**
@@ -151,6 +190,11 @@ export function sameOutcome(a: ScenarioOutcome, b: ScenarioOutcome): boolean {
 export interface PlayedScenario {
   readonly scenarioId: ScenarioId;
   readonly outcome: ScenarioOutcome;
+  /**
+   * The game ended in "replay this scenario" (`ReplayScenario`): the scenario is still the one to
+   * play next, and no interlude follows it yet.
+   */
+  readonly replayed?: true;
 }
 
 /**
@@ -342,6 +386,9 @@ export function storyHolds(
       const names = record ? namesListed(record) : [];
       return names === undefined ? undefined : names.length >= condition.count;
     }
+    case 'atLeastCount':
+      if (!record) return condition.count <= 0;
+      return record.kind === 'count' ? record.value >= condition.count : undefined;
     case 'listsName': {
       const names = record ? namesListed(record) : [];
       return names === undefined ? undefined : names.includes(condition.name);
@@ -364,8 +411,20 @@ export function logConditionHolds(facts: LogFacts, condition: LogCondition): boo
       return facts.playerCount >= condition.atLeast;
     case 'difficulty':
       return condition.in.includes(facts.difficulty);
-    case 'chaosBag':
-      return facts.chaosBag.filter((token) => token === condition.token).length === condition.count;
+    case 'chaosBag': {
+      const held = facts.chaosBag.filter((token) => token === condition.token).length;
+      return 'atLeast' in condition ? held >= condition.atLeast : held === condition.count;
+    }
+    case 'supply':
+      return facts.investigators.some(
+        (investigator) =>
+          investigator.fate === 'alive' && suppliesOf(investigator, condition.supply) > 0,
+      );
+    case 'earnedCard':
+      return facts.investigators.some(
+        (investigator) =>
+          investigator.fate === 'alive' && investigator.earnedCards.includes(condition.card),
+      );
     default:
       return assertNever(condition);
   }

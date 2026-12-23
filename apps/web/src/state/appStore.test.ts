@@ -544,6 +544,23 @@ describe('appStore', () => {
         expect(store.getState().current?.resolution).toBeUndefined();
       });
 
+      it('proposes nothing more once the players wrote a replay of The Gathering, which stays next', async () => {
+        const db = new IndexedDbStore('appstore-resolution-replay-test');
+        const store = createAppStore(db);
+        const gameId = await store.getState().startCampaign(campaignStart);
+        const campaignId = store.getState().campaigns[0]!.campaignId;
+        await driveInsane(store, alderId);
+
+        await store
+          .getState()
+          .writeResolution(noResolution, [{ type: 'ReplayScenario', outcome: noResolution }]);
+
+        expect(store.getState().current?.resolution).toBeUndefined();
+        expect((await db.loadCampaign(campaignId))?.log.position).toBe(0);
+        await store.getState().openGame(gameId);
+        expect(store.getState().current?.resolution).toBeUndefined();
+      });
+
       it('proposes the resolution again when the ended game is reopened before it is written', async () => {
         const store = createAppStore(new IndexedDbStore('appstore-resolution-reopen-test'));
         const gameId = await store.getState().startCampaign(campaignStart);
