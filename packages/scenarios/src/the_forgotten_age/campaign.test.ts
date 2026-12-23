@@ -50,7 +50,7 @@ function newCampaign() {
 }
 
 describe('The Forgotten Age campaign definition', () => {
-  it('plays The Untamed Wilds, The Doom of Eztli, then Threads of Fate', () => {
+  it('plays The Untamed Wilds, The Doom of Eztli, Threads of Fate, then The Boundary Beyond', () => {
     const start = campaign.compileStart(theForgottenAge, {
       campaignId: campaignId('forgotten_age'),
       difficulty: 'standard',
@@ -61,6 +61,7 @@ describe('The Forgotten Age campaign definition', () => {
       'the-untamed-wilds',
       'the-doom-of-eztli',
       'threads-of-fate',
+      'the-boundary-beyond',
     ]);
   });
 
@@ -418,6 +419,12 @@ describe('The drive south (after Resupply Point)', () => {
     });
   }
 
+  it('is read after Resupply Point', () => {
+    expect(campaign.findDueInterlude(theForgottenAge, afterResupplyPoint(1, 0))).toBe(
+      THE_DRIVE_SOUTH,
+    );
+  });
+
   it('lets the players pick whose gasoline to cross off when Roland and Daisy carry some', () => {
     expect(campaign.proposeInterlude(afterResupplyPoint(2, 1), THE_DRIVE_SOUTH, [])).toEqual({
       kind: 'changes',
@@ -484,6 +491,12 @@ describe('The Jungle Beckons (Roland and Daisy after The Boundary Beyond)', () =
     command: { type: 'RecordStory', key: 'ichtacasFaithRestored', value: yes },
   };
   const addCultist = { kind: 'command', command: { type: 'AddChaosToken', token: 'cultist' } };
+
+  it('is read after The Boundary Beyond', () => {
+    expect(campaign.findDueInterlude(theForgottenAge, afterTheBoundaryBeyond({}))).toBe(
+      JUNGLE_BECKONS,
+    );
+  });
 
   it('crosses off Roland’s gasoline, notes Daisy’s map and feeds both from Roland’s 2 provisions', () => {
     const log = afterTheBoundaryBeyond({
