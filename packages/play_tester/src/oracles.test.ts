@@ -380,6 +380,28 @@ describe('moving the hunters', () => {
     expect(brokenRule(before, table.board, next)).toBeUndefined();
   });
 
+  it('leaves a hunter alone while the players read a prey the game cannot', () => {
+    const mist = instanceId('mist');
+    const misty = blankEnemy('mist', {
+      keywords: [
+        { name: 'hunter' },
+        { name: 'prey', detail: 'Investigator at the location with the most clues' },
+      ],
+    });
+    const table = afterTurns(
+      // The ghoul waits in the vault, joined to nothing, so only the mist hunts.
+      house(vault)
+        .withCard(mist, misty, { kind: 'atLocation', locationId: hallway })
+        .withInvestigator(bob, { locationId: cellar }),
+      [alice, bob],
+    );
+    const before = table.board;
+    table.nextPhase();
+
+    expect(table.board.decisions).toMatchObject([{ prompt: 'decision.choosePrey' }]);
+    expect(brokenRule(before, table.board, next)).toBeUndefined();
+  });
+
   it('does not judge the answer that moves a hunter later in the enemy phase', () => {
     const table = afterTurns(house(hallway).withInvestigator(bob, { locationId: cellar }), [
       alice,
