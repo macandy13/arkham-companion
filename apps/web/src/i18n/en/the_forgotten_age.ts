@@ -55,13 +55,13 @@ export const theForgottenAgeTexts = {
     theBoundaryBeyond: {
       setup: {
         twoFewerCards:
-          'Ichtaca is in the dark (Silent Journey): each investigator begins this scenario with 2 fewer cards in their opening hand.',
+          'Ichtaca is in the dark: each investigator begins this scenario with 2 fewer cards in their opening hand.',
         swapRelic:
-          'You found the missing relic (Arcane Thrumming): the investigator with Relic of Ages (…A Device, of Some Sort) in their deck swaps it for Relic of Ages (Forestalling the Future).',
+          'You found the missing relic: the investigator with Relic of Ages (…A Device, of Some Sort) in their deck swaps it for Relic of Ages (Forestalling the Future).',
         removeRelic:
-          'The relic is missing (Growing Concern): remove Relic of Ages (Forestalling the Future) from the game.',
+          'The relic is missing: remove Relic of Ages (Forestalling the Future) from the game.',
         twoExtraResources:
-          'You rescued Alejandro (Alejandro’s Thoughts): each investigator begins this scenario with 2 additional resources.',
+          'You rescued Alejandro: each investigator begins this scenario with 2 additional resources.',
         noMulligan:
           'You ran out of gas: when drawing opening hands, investigators cannot take a mulligan.',
         zocaloOrCoyoacan:
@@ -79,7 +79,7 @@ export const theForgottenAgeTexts = {
       },
       resolution: {
         harbinger:
-          'If the Harbinger of Valusia is still in play or set aside, write in the log that the Harbinger is still alive, with the damage on it in parentheses.',
+          'If the log says the Harbinger is still alive: cross that out if the Harbinger of Valusia is in the victory display; if it is still in play or set aside, replace the damage in parentheses with the damage on it now.',
         poisoned:
           'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
       },

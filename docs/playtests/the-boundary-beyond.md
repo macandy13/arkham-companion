@@ -23,7 +23,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Exploring**
 
-- [ ] Exploring looks for an Ancient location whose symbol matches a Present-Day location in play; found, it goes on top of that location, which moves underneath with everything on it.
+- [ ] Exploring passes over Ancient locations until one matches the symbol of the location explored from (or a treachery turns up); that one goes on top of the explored location, which moves underneath with everything on it.
 - [ ] Coyoacán's action asks whether to take 1 damage or 1 horror, then explores.
 - [ ] Window to Another Time asks whether to shuffle an Ancient location in play back into the exploration deck (the Present-Day one under it comes back) or to place 1 doom on the agenda.
 
@@ -37,6 +37,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] Acts 1 and 2 advance by hand when their objective is met.
 - [ ] Act 2 or agenda 2 advancing puts the Tenochtitlán locations in the victory display (agenda: only those without clues), covers each Present-Day location again, spawns Padma Amrita at the Templo Mayor and removes the other deck, leaving act 3 and agenda 3 in play.
+- [ ] Act 2 or agenda 2 advancing makes each investigator lose their clues.
+- [ ] Act 3 also advances by hand when the investigators in the Templo Mayor spend 2 clues per investigator.
 - [ ] Defeating Padma Amrita advances act 3, which ends the game with Resolution 1; agenda 3 advancing ends it with Resolution 2.
 
 **The end**

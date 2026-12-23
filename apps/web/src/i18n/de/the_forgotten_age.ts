@@ -82,7 +82,7 @@ export const theForgottenAgeTexts = {
       },
       resolution: {
         harbinger:
-          'Ist der Vorbote von Valusia noch im Spiel oder beiseitegelegt, notiert im Kampagnenlogbuch, dass der Vorbote noch lebt, mit dem Schaden auf ihm in Klammern.',
+          'Steht im Kampagnenlogbuch, dass der Vorbote noch lebt: Streicht das durch, wenn der Vorbote von Valusia in der Siegpunktezone ist; ist er noch im Spiel oder beiseitegelegt, ersetzt den Schaden in Klammern durch den Schaden, der jetzt auf ihm liegt.',
         poisoned:
           'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
       },
