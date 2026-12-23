@@ -69,6 +69,7 @@ describe('offeredTargets', () => {
         'smoke-and-mirrors',
         'queen-of-ash',
         'river-of-blood',
+        'the-untamed-wilds',
         'disappearance-at-the-twilight-estate',
         'the-witching-hour',
         'at-deaths-doorstep',
@@ -106,6 +107,7 @@ describe('offeredTargets', () => {
       scenarios: ['spreading-flames', 'smoke-and-mirrors', 'queen-of-ash'],
     },
     { owned: ['cob'], scenarios: ['river-of-blood'] },
+    { owned: ['tfa'], scenarios: ['the-untamed-wilds'] },
     {
       owned: ['tcu'],
       scenarios: [
@@ -127,6 +129,7 @@ describe('offeredTargets', () => {
         'return-to-the-night-of-the-zealot',
         'brethren-of-ash',
         'children-of-blood',
+        'the-forgotten-age',
         'the-circle-undone',
       ],
     },
@@ -137,6 +140,7 @@ describe('offeredTargets', () => {
     },
     { owned: ['core_2026'], campaigns: ['brethren-of-ash'] },
     { owned: ['cob'], campaigns: ['children-of-blood'] },
+    { owned: ['tfa'], campaigns: ['the-forgotten-age'] },
     { owned: ['tcu'], campaigns: ['the-circle-undone'] },
     { owned: ['dwl'], campaigns: [] },
   ])('offers the campaigns of the packs $owned', ({ owned, campaigns }) => {

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BoardView, CardPlaceView, EncounterCardView, InvestigatorId } from '@arkham/engine';
 import { assertNever } from '@arkham/util';
@@ -86,11 +86,17 @@ function DrawnLine({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const details = useRef<HTMLDetailsElement>(null);
+  // Put into play goes on with a pick on the map, which the open list of places would cover.
+  const putIntoPlay = (picked: EncounterCardView) => {
+    if (details.current) details.current.open = false;
+    onPutIntoPlay(picked);
+  };
   return (
     <li>
-      <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <details ref={details} onToggle={(event) => setOpen(event.currentTarget.open)}>
         <summary>{children}</summary>
-        {open && <CardMoves board={board} card={card} onPutIntoPlay={onPutIntoPlay} />}
+        {open && <CardMoves board={board} card={card} onPutIntoPlay={putIntoPlay} />}
       </details>
     </li>
   );

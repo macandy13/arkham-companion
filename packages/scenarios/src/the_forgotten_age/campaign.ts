@@ -18,7 +18,7 @@ const supplies = FORGOTTEN_AGE_SUPPLIES;
 export const FORGOTTEN_AGE_PROLOGUE: InterludeDefinition = {
   id: interludeId('the-forgotten-age-prologue'),
   steps: [
-    { kind: 'byHand', textKey: 'campaign.theForgottenAge.prologue.expeditionLeader' },
+    { kind: 'byHand', textKey: 'story.theForgottenAge.expeditionLeader' },
     { kind: 'supplyShop', shop: PROLOGUE_SHOP },
   ],
 };
