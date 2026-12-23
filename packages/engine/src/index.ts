@@ -415,6 +415,7 @@ export type {
   StepQuestion,
   StepSource,
   StepTarget,
+  SupplyTarget,
 } from './campaign/campaign_step';
 export type { CampaignContext, CampaignExecuteResult } from './campaign/handle_campaign';
 export type {
