@@ -21,7 +21,7 @@ import {
   type Command,
   type InvestigatorId,
 } from './index';
-import { canDrawEncounter } from './handle_encounter';
+import { canDrawEncounter, encounterDraw } from './handle_encounter';
 import { idsIn, stateAfter } from '../test/utils';
 
 const spectral = trait('Spectral');
@@ -57,11 +57,8 @@ const twoDecks = newGame()
   .withInvestigator(alice, { locationId: hauntedHall })
   .withInvestigator(bob, { locationId: parlor });
 
-const drawBy = (investigatorId: InvestigatorId): Command => ({
-  type: 'DrawCard',
-  investigatorId,
-  from: encounterDeck,
-});
+/** The draw of the mythos phase and of a surge. */
+const drawBy = (investigatorId: InvestigatorId): Command => encounterDraw(investigatorId);
 
 describe('a second encounter deck told apart by the Spectral trait', () => {
   it.each([
@@ -228,6 +225,17 @@ describe('a second encounter deck told apart by the Spectral trait', () => {
     });
 
     expect(idsIn(after, spectralDiscard)).toEqual(['wraith']);
+  });
+
+  it('defeats a blanked Spectral enemy into the spectral discard, by its printed trait', () => {
+    const table = PlayTable.start(
+      twoDecks.withCard(instanceId('wraith'), wraith, atLocation(parlor)),
+    );
+    table.play({ type: 'BlankCard', cardId: instanceId('wraith'), until: 'turn' });
+
+    table.play({ type: 'DefeatEnemy', enemyId: instanceId('wraith') });
+
+    expect(idsIn(table.state, spectralDiscard)).toEqual(['wraith']);
   });
 
   it.each([

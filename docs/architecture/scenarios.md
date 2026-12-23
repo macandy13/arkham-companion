@@ -83,3 +83,4 @@ The package lists every playable scenario and campaign once, in [`registry.ts`](
 - **A new scenario:** a folder in `packages/scenarios/src/` with definition (its `referenceCode` names the reference card whose texts the screen shows, see [Card data](card-data.md)), cards (rules as abilities) and an end-to-end test, exported and added to `SCENARIOS` (and its campaign to `CAMPAIGNS`); the app, the play tester and the setup test pick it up from there.
 - **A new setup step:** a `SetupStep` kind in `setup.ts`, only when two scenarios need it.
 - **A new scenario deck:** a name in the definition's `scenarioDecks`, built by a `scenarioDeck` step, and its translation under `scenarioDecks` in the app's strings.
+- **A second encounter deck:** `secondEncounterDeck` in the definition, a name and a trait; `buildEncounterDeck` sorts each card into the deck of its printed trait, and draws and discards follow it ([Game state](game-state.md)).
