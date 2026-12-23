@@ -30,10 +30,12 @@ export interface Box extends Point {
  * locations, rather than the portrait card, whose lower half is a page of text the map does not
  * need. It is as tall as a card is wide (150, half an ArkhamDB scan's 300) and 8 : 5 wide, about
  * the art band's proportions on the printed card (`LOCATION_ART`). The drawing shrinks to fit its
- * box but never grows past one unit per CSS pixel, so these are also the largest tile size. A tile
- * and a gap divide by `GRID_CELLS_PER_CARD`, so every cell starts on a whole unit.
+ * box but never grows past one unit per CSS pixel, so these are also the largest tile size. Rows
+ * lie `rowGap` apart, wider than the `gap` between columns, since the cards attached to a location
+ * hang below it in that gap (`stripsBox`), as players lay them under the location on the table. A
+ * tile and either gap divide by `GRID_CELLS_PER_CARD`, so every cell starts on a whole unit.
  */
-export const TILE = { width: 240, height: 150, gap: 36 } as const;
+export const TILE = { width: 240, height: 150, gap: 36, rowGap: 60 } as const;
 
 /**
  * Where the pieces on a tile sit, in SVG user units from its top left corner (the printed card's
@@ -195,14 +197,15 @@ export function footTokenCentre(index: number): Point {
  * so the art, the discs and the pieces stay clear.
  */
 const STRIP = {
-  height: 14,
+  height: 20,
   tuck: 4,
   inset: (LOCATION_FACE.shroud.x + LOCATION_FACE.disc.setting) * TILE_PER_SCAN + CONTENT.pawnGap,
 } as const;
 
 /**
- * How many strips a tile shows on the map: two, so they fit the row gap above the next row of
- * tiles; more attached cards fold into the second (`+n`, `AttachedStrips`).
+ * How many strips a tile shows on the map: two, so they fit the row gap (`TILE.rowGap`) above the
+ * next row of tiles with room to spare; more attached cards fold into the second (`+n`,
+ * `AttachedStrips`).
  */
 export const MAP_STRIPS = 2;
 
@@ -479,7 +482,7 @@ function overlaps(a: GridCell, b: GridCell): boolean {
 export function tileOrigin({ column, row }: GridCell): Point {
   return {
     x: (column * (TILE.width + TILE.gap)) / GRID_CELLS_PER_CARD,
-    y: (row * (TILE.height + TILE.gap)) / GRID_CELLS_PER_CARD,
+    y: (row * (TILE.height + TILE.rowGap)) / GRID_CELLS_PER_CARD,
   };
 }
 
