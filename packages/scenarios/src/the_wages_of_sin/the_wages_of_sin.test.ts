@@ -52,14 +52,20 @@ const standardDeck: Zone = { kind: 'encounterDeck' };
 /** The Spectral Watcher comes into play at Hangman's Brook, where both investigators start: the tank is the one it engages. */
 const watcherEngagesTheTank = answer(`engage:${codes.theSpectralWatcher}#1`, tank);
 
-/** A standalone game of The Wages of Sin on `difficulty` with two players, tank and seeker, set up with `seed`. */
+/**
+ * A standalone game of The Wages of Sin on `difficulty` with two players, tank and seeker, set up
+ * with `seed`, the players having read the setup's by-hand reminder.
+ */
 function started(seed = 1, difficulty: Difficulty = 'standard'): GameState {
   const setup = scenario.compileSetup(ctx, {
     seed,
     difficulty,
     investigators: investigatorSeats(2),
   });
-  return execute(ctx, emptyState(), setup).state;
+  const laidOut = execute(ctx, emptyState(), setup).state;
+  return runFrom(ctx, laidOut, [
+    answer('setupByHand:scenario.theWagesOfSin.setup.notSpectralYet', 'done'),
+  ]).state;
 }
 
 /** The IDs of the cards in `zone`, top first. */
@@ -170,6 +176,18 @@ describe('The Wages of Sin setup', () => {
     );
     expect(spectralCards.filter((id) => !hasTrait(state, id, spectral))).toEqual([]);
     expect(standardCards.filter((id) => hasTrait(state, id, spectral))).toEqual([]);
+  });
+});
+
+describe('The Wages of Sin by hand', () => {
+  it('reminds the players that Heretics are aloof and clues are out of reach at non-Spectral locations', () => {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators: investigatorSeats(2),
+    });
+
+    expect(setup.byHand).toEqual(['scenario.theWagesOfSin.setup.notSpectralYet']);
   });
 });
 
