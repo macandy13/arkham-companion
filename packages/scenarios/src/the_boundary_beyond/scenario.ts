@@ -93,7 +93,10 @@ const encounterDeck: SetupStep = twoOrMore(
 );
 
 /** A by-hand line, shown when the log holds the flag `key`. */
-function whenLogged(key: string, textKey: string): SetupStep {
+function whenLogged(
+  key: (typeof FORGOTTEN_AGE_STORY)[keyof typeof FORGOTTEN_AGE_STORY],
+  textKey: string,
+): SetupStep {
   return {
     kind: 'when',
     condition: { kind: 'story', story: { kind: 'flag', key, value: true } },

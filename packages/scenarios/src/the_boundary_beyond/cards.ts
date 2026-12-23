@@ -166,7 +166,7 @@ function intoThePast(leaving: Parameters<typeof eachInPlay>[0]): AbilityEffect[]
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures (both sides of a Present-Day location print the same). Rules are printed
  * values, keywords, the Present-Day locations' Explore actions (their costs where the game tracks
- * them), act and agenda 2's reverse sides, act 3's Padma Amrita objective, the agendas' and act
+ * them), the Cathedral's "take 1 horror: draw 2 cards" (the drawing left to the players), act and agenda 2's reverse sides, act 3's Padma Amrita objective, the agendas' and act
  * 3's resolutions, Window to Another Time, Timeline Destabilization and the Ancient locations'
  * "after it enters play" effects on the investigators there, an enemy or the location itself. By
  * hand:
@@ -247,11 +247,9 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'square',
     connectsTo: ['diamond'],
-    // "If you have 6 or more cards in your hand": the players check their hand.
     actions: [
-      {
-        effects: [takeHorror(1), drawCards(2)],
-      },
+      { effects: [takeHorror(1), drawCards(2)] },
+      // "If you have 6 or more cards in your hand": the players check their hand.
       exploreOnTop(),
     ],
   }),

@@ -304,6 +304,27 @@ describe('The Boundary Beyond Explore actions', () => {
     expect(table.state.cards[chapultepecPark]?.code).toBe(codes.chapultepecPark);
   });
 
+  it('lets Roland take 1 horror in the Cathedral to draw 2 cards, which the players draw', () => {
+    const table = rolandsTurn(sacredWoods);
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: cathedral,
+      ignoreConnections: true,
+    });
+
+    table.useCardAction(roland, cathedral, 0);
+    table.takeWounds(roland);
+
+    expect(table.state.investigators[0]?.tokens.horror).toBe(1);
+    expect(table.events).toContainEqual(
+      expect.objectContaining({
+        type: 'CommandDeferred',
+        command: expect.objectContaining({ type: 'DrawCards', investigatorId: roland, amount: 2 }),
+      }),
+    );
+  });
+
   it('deals Roland 1 direct damage as Temples of Tenochtitlán covers the Cathedral he explored from', () => {
     const table = rolandsTurn(instanceId(`${codes.templesOfTenochtitlanDamage}#1`));
     table.play({ type: 'MoveInvestigator', investigatorId: roland, to: cathedral });
@@ -337,10 +358,11 @@ describe('The Boundary Beyond Explore actions', () => {
 
 describe('The Boundary Beyond agenda 2, The Barrier Is Thin', () => {
   const lakeXochimilco = instanceId(`${codes.lakeXochimilcoHorror}#1`);
+  const temploMayorWithClues = instanceId(`${codes.temploMayorWeakness}#1`);
 
   /**
    * The standalone game at agenda 2 with Lake Xochimilco (no clues left on it) on top of
-   * Xochimilco, and Roland holding 2 clues.
+   * Xochimilco, Templo Mayor with its clues on top of the Temple Ruins, and Roland holding 2 clues.
    */
   function atAgendaTwo(): GameState {
     const explored = stateAfter(
@@ -351,6 +373,12 @@ describe('The Boundary Beyond agenda 2, The Barrier Is Thin', () => {
         locationId: xochimilco,
         deck: explorationDeck,
         topId: lakeXochimilco,
+      },
+      {
+        type: 'CoverLocation',
+        locationId: templeRuins,
+        deck: explorationDeck,
+        topId: temploMayorWithClues,
       },
       { type: 'Advance', deck: 'agenda' },
     );
@@ -379,10 +407,11 @@ describe('The Boundary Beyond agenda 2, The Barrier Is Thin', () => {
     return state;
   }
 
-  it('adds the clue-less Lake Xochimilco to the victory display, an Ancient location covering Xochimilco anew', () => {
+  it('adds the clue-less Lake Xochimilco to the victory display, not Templo Mayor with its clues, an Ancient location covering Xochimilco anew', () => {
     const state = advanced();
 
     expect(namesIn(state, { kind: 'victoryDisplay' })).toEqual(['Lake Xochimilco']);
+    expect(state.cards[templeRuins]?.code).toBe(codes.temploMayorWeakness);
     expect(state.cards[xochimilco]?.code).toBe(codes.lakeXochimilcoActions);
   });
 

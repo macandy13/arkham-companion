@@ -29,12 +29,12 @@ const actTwoCurrent = {
   codes: [BOUNDARY_BEYOND_CODES.pastAndPresent],
 } as const;
 
-/** Six [[Tenochtitlán]] locations at most can be found. */
-const mostPaths = [0, 1, 2, 3, 4, 5, 6];
+/** The counts of paths there can be: six [[Tenochtitlán]] locations at most can be found. */
+const possiblePathCounts = [0, 1, 2, 3, 4, 5, 6];
 
 /** Steps `then` when exactly `count` of `cards` are there: a ladder rung. */
 function exactly(
-  cards: typeof pathsInVictoryDisplay | typeof exploredPathsInPlay,
+  cards: ReturnType<typeof eachInZone> | ReturnType<typeof eachInPlay>,
   count: number,
   then: ResolutionStep[],
 ): ResolutionStep {
@@ -55,11 +55,11 @@ const recordPathsKnown = (count: number): ResolutionStep => ({
  * count where they are, a second ladder inside each rung.
  */
 function recordPaths(actTwo: boolean): ResolutionStep[] {
-  return mostPaths.map((scored) => {
+  return possiblePathCounts.map((scored) => {
     const inPlay: ResolutionStep = {
       kind: 'when',
       condition: actTwoCurrent,
-      then: mostPaths
+      then: possiblePathCounts
         .filter((explored) => scored + explored <= 6)
         .map((explored) =>
           exactly(exploredPathsInPlay, explored, [recordPathsKnown(scored + explored)]),
