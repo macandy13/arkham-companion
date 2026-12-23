@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   type Difficulty,
   CommandRejected,
+  emptyState,
+  execute,
   blankAgenda,
   blankEnemy,
   blankLocation,
@@ -1890,5 +1892,215 @@ describe('storyReadsOfSetup', () => {
     const log = rolandWith({ houseStillStanding: { kind: 'list', entries: ['Your House'] } });
 
     expect(() => scenario.storyReadsOfSetup(masksSetup, log)).toThrow(CommandRejected);
+  });
+});
+
+describe('compileSetup record', () => {
+  const ichtaca = blankEnemy('ichtaca', { encounterCode: encounterSetCode('ichtaca') });
+  const ctx = {
+    cards: cardDbFrom([ichtaca, investigatorCardStats(roland), ...standardInvestigatorCards]),
+  };
+  const yes = { kind: 'flag', value: true } as const;
+  const listenedToIchtaca = 'listenedToIchtaca';
+  const forgingOwnPath = 'forgingOwnPath';
+  /**
+   * The players stop Ichtaca, remembering that they listened, and forge their own path for the
+   * campaign; she is set aside once they listened.
+   */
+  const def = makeDefinition({
+    id: scenarioId('threads'),
+    setup: [
+      {
+        kind: 'choose',
+        key: 'setup.ichtaca',
+        options: [
+          {
+            key: 'setup.stopHer',
+            steps: [
+              { kind: 'record', key: listenedToIchtaca, value: yes, lasts: 'scenario' },
+              { kind: 'record', key: forgingOwnPath, value: yes },
+              { kind: 'addChaosTokens', tokens: ['cultist'], lasts: 'campaign' },
+            ],
+          },
+          { key: 'setup.letHerGo', steps: [] },
+        ],
+      },
+      {
+        kind: 'when',
+        condition: { kind: 'story', story: { kind: 'flag', key: listenedToIchtaca, value: true } },
+        then: [{ kind: 'setAside', codes: [cardCode('ichtaca')] }],
+      },
+    ],
+  });
+  const stopHer = { 'setup.ichtaca': 'setup.stopHer' };
+  const beforeThreads = makeCampaignLog({
+    investigators: [rolandMember],
+    chaosBag: ['0', 'skull'],
+    scenarioIds: [scenarioId('threads')],
+  });
+  const startedIn = (options: Parameters<typeof scenario.compileSetup>[1]) =>
+    execute(
+      { ...ctx, scenario: def },
+      emptyState(),
+      scenario.compileSetup({ ...ctx, scenario: def }, options),
+    ).state;
+
+  it.each([
+    { picked: 'setup.stopHer', setAside: ['ichtaca'] },
+    { picked: 'setup.letHerGo', setAside: [] },
+  ])(
+    'lets a later when step read the record when the players pick $picked',
+    ({ picked, setAside }) => {
+      const command = scenario.compileSetup(
+        { ...ctx, scenario: def },
+        makeSetupOptions({ choices: { 'setup.ichtaca': picked } }),
+      );
+
+      expect(command.cards.map((card) => card.code)).toEqual(setAside);
+    },
+  );
+
+  it('writes the campaign record and the cultist token into the game’s copy of the log for the resolution, not the remembered one', () => {
+    const state = startedIn({
+      seed: 1,
+      investigators: [{ id: investigatorId('roland'), code: roland.code }],
+      campaign: beforeThreads,
+      choices: stopHer,
+    });
+
+    expect(state.campaign?.story[forgingOwnPath]).toEqual(yes);
+    expect(state.campaign?.story[listenedToIchtaca]).toBeUndefined();
+    expect(state.storyRecordedInGame).toEqual([forgingOwnPath]);
+    expect(state.chaosBag).toEqual(['0', 'skull', 'cultist']);
+    expect(state.chaosBagChanges).toEqual([{ token: 'cultist', change: 'add' }]);
+  });
+
+  it('leaves the standalone bag as it is and records nothing in a standalone game', () => {
+    const state = startedIn(makeSetupOptions({ choices: stopHer }));
+
+    expect(state.campaign).toBeUndefined();
+    expect(state.chaosBag).not.toContain('cultist');
+    expect(state.chaosBagChanges).toEqual([]);
+  });
+});
+
+describe('compileSetup removeChaosTokens', () => {
+  const ctx = { cards: cardDbFrom([investigatorCardStats(roland), ...standardInvestigatorCards]) };
+  /**
+   * "We should be wary of them": every cultist and tablet leaves, 1 elder thing joins; the scenario
+   * also adds a cultist of its own. Standalone, the bag holds a 0, a cultist and a tablet.
+   */
+  const def = makeDefinition({
+    id: scenarioId('threads'),
+    chaosBag: { easy: [], standard: ['0', 'cultist', 'tablet'], hard: [], expert: [] },
+    setup: [
+      { kind: 'addChaosTokens', tokens: ['cultist'] },
+      { kind: 'removeChaosTokens', tokens: ['cultist', 'tablet'], lasts: 'campaign' },
+      { kind: 'addChaosTokens', tokens: ['elderThing'], lasts: 'campaign' },
+    ],
+  });
+  const startedIn = (options: Parameters<typeof scenario.compileSetup>[1]) =>
+    execute(
+      { ...ctx, scenario: def },
+      emptyState(),
+      scenario.compileSetup({ ...ctx, scenario: def }, options),
+    ).state;
+
+  it('takes every cultist and tablet of the campaign’s bag out for the campaign before the elder thing joins, keeping the scenario’s own cultist', () => {
+    const state = startedIn({
+      seed: 1,
+      investigators: [{ id: investigatorId('roland'), code: roland.code }],
+      campaign: makeCampaignLog({
+        investigators: [rolandMember],
+        chaosBag: ['0', 'cultist', 'tablet', 'tablet', 'skull'],
+        scenarioIds: [scenarioId('threads')],
+      }),
+    });
+
+    expect(state.chaosBag).toEqual(['0', 'skull', 'cultist', 'elderThing']);
+    expect(state.chaosBagChanges).toEqual([
+      { token: 'cultist', change: 'remove' },
+      { token: 'tablet', change: 'remove' },
+      { token: 'tablet', change: 'remove' },
+      { token: 'elderThing', change: 'add' },
+    ]);
+  });
+
+  it('leaves the standalone bag as it is', () => {
+    const state = startedIn(makeSetupOptions({}));
+
+    expect(state.chaosBag).toEqual(['0', 'cultist', 'tablet', 'cultist']);
+    expect(state.chaosBagChanges).toEqual([]);
+  });
+});
+
+describe('setupChoicesOf with the players’ answers', () => {
+  const yes = { kind: 'flag', value: true } as const;
+  /** Standalone, the players pick who got the relic; hiding it with Harlan asks about their path. */
+  const relic: SetupStep = {
+    kind: 'choose',
+    key: 'setup.relic',
+    options: [
+      { key: 'setup.museum', steps: [] },
+      {
+        key: 'setup.harlan',
+        steps: [{ kind: 'record', key: 'gaveRelicToHarlan', value: yes }],
+      },
+    ],
+  };
+  const ownPath: SetupStep = {
+    kind: 'when',
+    condition: { kind: 'story', story: { kind: 'flag', key: 'gaveRelicToHarlan', value: true } },
+    then: [
+      {
+        kind: 'choose',
+        key: 'setup.ichtaca',
+        options: [
+          { key: 'setup.stopHer', steps: [] },
+          {
+            key: 'setup.letHerGo',
+            steps: [
+              {
+                kind: 'choose',
+                key: 'setup.ownPath',
+                options: [{ key: 'setup.beWary', steps: [] }],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+  const standalone = {
+    story: {},
+    playerCount: 1,
+    difficulty: 'standard',
+    chaosBag: [],
+    investigators: [],
+  } as const;
+
+  it.each<{ choices: Readonly<Record<string, string>>; asked: readonly string[] }>([
+    { choices: {}, asked: ['setup.relic'] },
+    { choices: { 'setup.relic': 'setup.harlan' }, asked: ['setup.relic', 'setup.ichtaca'] },
+    {
+      choices: { 'setup.relic': 'setup.harlan', 'setup.ichtaca': 'setup.letHerGo' },
+      asked: ['setup.relic', 'setup.ichtaca', 'setup.ownPath'],
+    },
+  ])('asks $asked when the players answered $choices', ({ choices, asked }) => {
+    const questions = scenario.setupChoicesOf([relic, ownPath], { facts: standalone, choices });
+
+    expect(questions.map(({ key }) => key)).toEqual(asked);
+  });
+
+  it.each<{ log: string; story: CampaignLog['story']; asked: readonly string[] }>([
+    { log: 'names Harlan', story: { gaveRelicToHarlan: yes }, asked: ['setup.ichtaca'] },
+    { log: 'names no custody', story: {}, asked: [] },
+  ])('asks $asked when the campaign log $log', ({ story, asked }) => {
+    const questions = scenario.setupChoicesOf([ownPath], {
+      facts: { ...standalone, story },
+      choices: {},
+    });
+
+    expect(questions.map(({ key }) => key)).toEqual(asked);
   });
 });

@@ -1,3 +1,4 @@
+import type { SetupRecord } from './setup';
 import type { ModifiedTarget, ModifierDuration } from './lasting_modifiers';
 import type { BasicAction } from './action_costs';
 import type { AbilityEffect, DifficultyChange, OpenedWindow, TimingWindow } from './abilities';
@@ -184,6 +185,23 @@ export interface StartScenario {
    * each asked as a decision once the game has started (`setupByHandDecision`).
    */
   byHand?: readonly string[];
+  /**
+   * Tokens the setup adds for the rest of the campaign (`AddChaosTokensStep.lasts`), each added
+   * as a change that lasts for the campaign in a campaign game; a standalone game adds none.
+   */
+  campaignChaosTokens?: readonly ChaosToken[];
+  /**
+   * Kinds of tokens the setup takes out of the bag for the rest of the campaign
+   * (`RemoveChaosTokensStep`): in a campaign game each such token in the bag leaves as a change
+   * that lasts for the campaign, before `campaignChaosTokens` join; a standalone game removes none.
+   */
+  campaignChaosTokensRemoved?: readonly ChaosToken[];
+  /**
+   * Story records the setup writes (`RecordStep`): in a campaign game recorded like
+   * `RecordCampaignStory`, for the resolution to write into the campaign log; ignored in a
+   * standalone game.
+   */
+  records?: readonly SetupRecord[];
 }
 
 /** Manual correction by the players ("assistant, not referee"). */

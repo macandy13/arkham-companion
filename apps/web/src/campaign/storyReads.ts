@@ -106,6 +106,12 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
           location: scenarioCardName(step.at),
         }),
       ];
+    case 'removeChaosTokens':
+      return [
+        t('nextScenario.steps.chaosTokensRemoved', {
+          tokens: step.tokens.map((token) => t(`chaosToken.${token}`)).join(', '),
+        }),
+      ];
     case 'addChaosTokens':
       return [
         t('nextScenario.steps.chaosTokens', {
@@ -144,6 +150,7 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
     case 'dealBeneath':
     case 'dealInFront':
     case 'attach':
+    case 'record':
       return [];
     default:
       return assertNever(step);

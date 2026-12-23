@@ -1430,6 +1430,7 @@ export const appTexts = {
       setAside_other: '{{cards}} werden beiseitegelegt',
       spawn: '{{card}} erscheint in {{location}}',
       chaosTokens: '{{tokens}} kommt in den Chaosbeutel',
+      chaosTokensRemoved: 'Alle Marker {{tokens}} verlassen den Chaosbeutel für die Kampagne',
       startClues_one: 'Jeder Ermittler beginnt mit {{count}} Hinweis',
       startClues_other: 'Jeder Ermittler beginnt mit {{count}} Hinweisen',
       spawnAtRandom_one: '1 zufällige Karte aus {{cards}} erscheint an einem Ort aus {{locations}}',
