@@ -137,6 +137,12 @@ export interface ShuffleStep {
    * ("Shuffle the Cultist deck and remove 3 random cards from it, without looking at them").
    */
   keep?: number;
+  /**
+   * Shuffles only the bottom `bottom` cards of `zone`, leaving those above them in place ("shuffle
+   * the Witch House Ruins and three other random Unknown Places together to form the bottom four
+   * cards"). The whole zone when absent.
+   */
+  bottom?: number;
 }
 
 /**
@@ -905,7 +911,7 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         draft,
       );
     case 'shuffle':
-      return withKept(withShuffled(draft, step.zone, env.pick), step.zone, step.keep);
+      return withKept(withShuffled(draft, step.zone, env.pick, step.bottom), step.zone, step.keep);
     case 'replaceDeckCard':
       return withReplacedDeckCard(draft, step);
     case 'attach':
@@ -1015,12 +1021,22 @@ function withCard(
 }
 
 /** The draft with the cards in `zone` in a random order; every other card keeps its place. */
-function withShuffled(draft: SetupDraft, zone: Zone, pick: (bound: number) => number): SetupDraft {
-  const remaining = draft.cards.filter((card) => sameZone(card.zone, zone));
+function withShuffled(
+  draft: SetupDraft,
+  zone: Zone,
+  pick: (bound: number) => number,
+  bottom?: number,
+): SetupDraft {
+  const inZone = draft.cards.filter((card) => sameZone(card.zone, zone));
+  // The draft lists a deck from the top, so the bottom cards are the zone's last ones.
+  const shuffled = new Set(
+    bottom === undefined ? inZone : inZone.slice(Math.max(0, inZone.length - bottom)),
+  );
+  const remaining = [...shuffled];
   return {
     ...draft,
     cards: draft.cards.map((card) =>
-      sameZone(card.zone, zone) ? (remaining.splice(pick(remaining.length), 1)[0] ?? card) : card,
+      shuffled.has(card) ? (remaining.splice(pick(remaining.length), 1)[0] ?? card) : card,
     ),
   };
 }

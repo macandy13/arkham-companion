@@ -9,6 +9,7 @@ import {
   changeTrauma,
   findCurrentScenarioId,
   countRecord,
+  listRecord,
   findInvestigator,
   suppliesOf,
   findTraumaFate,
@@ -277,6 +278,7 @@ function gameReader(ctx: EngineContext, game: GameState): StepReader<'game'> {
     teamSize: () => game.investigators.length,
     vengeance: () => vengeancePoints(ctx, game),
     storyCount: (key) => countRecord(game.campaign?.story[key]),
+    storyNames: (key) => listRecord(game.campaign?.story[key]),
     // The game's copy of the log, which the players' records during the game have changed.
     carried: (code, supply) => {
       const member = game.campaign && findInvestigator(game.campaign, code);

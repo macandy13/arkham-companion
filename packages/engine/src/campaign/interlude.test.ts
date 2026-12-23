@@ -16,6 +16,7 @@ import {
   supplyId,
   type CampaignCommand,
   type CampaignDefinition,
+  type CampaignLog,
   type InvestigatorCode,
   type SupplyShop,
   type SupplyTarget,
@@ -446,6 +447,44 @@ describe('proposeInterlude', () => {
       );
 
       expect(proposal).toEqual({ kind: 'changes', changes: traumatized.map(mentalTraumaFor) });
+    },
+  );
+
+  it.each<{ before: string[]; added: string[][]; written: string[][] }>([
+    { before: [], added: [['Journal']], written: [['Journal']] },
+    { before: ['Flute'], added: [['Journal']], written: [['Flute', 'Journal']] },
+    { before: ['Flute'], added: [['Flute']], written: [] },
+    {
+      before: ['Flute'],
+      added: [['Journal'], ['Formulae']],
+      written: [
+        ['Flute', 'Journal'],
+        ['Flute', 'Journal', 'Formulae'],
+      ],
+    },
+  ])(
+    'adds $added to the mementos list holding $before, writing $written',
+    ({ before, added, written }) => {
+      const log: CampaignLog = {
+        ...afterFirstScenario,
+        story: before.length > 0 ? { mementos: { kind: 'list', entries: before } } : {},
+      };
+
+      const proposal = campaign.proposeInterlude(
+        log,
+        interludeOf(
+          ...added.map((names) => ({ kind: 'addToList' as const, key: 'mementos', names })),
+        ),
+        [],
+      );
+
+      expect(proposal).toEqual({
+        kind: 'changes',
+        changes: written.map((entries) => ({
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'mementos', value: { kind: 'list', entries } },
+        })),
+      });
     },
   );
 
