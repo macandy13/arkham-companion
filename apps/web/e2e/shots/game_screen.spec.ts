@@ -50,7 +50,7 @@ test('the house map zoomed in to the near level, the Hallway’s card text on it
 }) => {
   test.skip(
     isMobile,
-    'a phone zooms the house no closer than the middle level; its location mode prints the text',
+    'a phone rarely zooms a tile to the near level; its location mode prints the text',
   );
   pictureOf(page.getByRole('region', { name: 'Map' }));
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));

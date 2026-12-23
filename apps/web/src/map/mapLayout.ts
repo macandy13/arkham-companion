@@ -213,12 +213,13 @@ export const SHEET = { height: 72 } as const;
  * lower half, between the pills under the name plate and the foot's arch, in from the pawns' and
  * enemies' columns at the edges, since a tile on the map can't grow into the row below it.
  */
-export const SHEET_OVER_ART: Box = {
-  x: CONTENT.pawnRadius + CONTENT.pawnGap,
-  y: 78,
-  width: TILE.width - 2 * (CONTENT.pawnRadius + CONTENT.pawnGap),
-  height: 44,
-};
+export const SHEET_OVER_ART: Box = (() => {
+  const side = CONTENT.pawnRadius + CONTENT.pawnGap;
+  const top = PILLS_BOX.y + PILLS_BOX.height;
+  // The foot's arch rises three quarters of its lift above the bottom edge, in face units.
+  const archTop = (LOCATION_FACE.foot.y - (LOCATION_FACE.foot.lift * 3) / 4) * TILE_PER_SCAN;
+  return { x: side, y: top, width: TILE.width - 2 * side, height: archTop - CONTENT.pawnGap - top };
+})();
 
 /**
  * How many strips a tile shows on the map: two, so they fit the row gap above the next row of

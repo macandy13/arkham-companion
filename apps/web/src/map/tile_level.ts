@@ -9,7 +9,7 @@ import { TILE } from './mapLayout';
  * small, only what still reads at that size: a larger name, shroud, clues and doom, the pieces as
  * coloured dots and the attached cards as bare strips in their type's colour. The level is set on
  * the map's drawing (`data-level`), and the stylesheet draws each level from the same markup, so
- * taps, drags and drops work alike on both.
+ * taps, drags and drops work alike on every level.
  */
 export type TileLevel = 'far' | 'middle' | 'near';
 
@@ -24,10 +24,10 @@ export const TileLevelContext = createContext<TileLevel>('middle');
 /**
  * The drawn tile widths, in CSS pixels, where the level changes: a tile drawn narrower than
  * `farBelow` drops to the far level, and only one drawn at least `middleFrom` wide returns to the
- * middle one; a tile drawn at least `nearFrom` wide rises to the near level (on a phone only at
- * the closest zoom), and only one narrower than `middleBelow` returns to the middle one. Each band
- * between two widths keeps the level the tile had, so a zoom that stops near an edge doesn't
- * flicker between two levels.
+ * middle one; a tile drawn at least `nearFrom` wide rises to the near level (on a phone's small
+ * map area rarely: its location mode prints the text), and only one narrower than `middleBelow`
+ * returns to the middle one. Each band between two widths keeps the level the tile had, so a zoom
+ * that stops near an edge doesn't flicker between two levels.
  */
 const TILE_LEVEL_WIDTH = {
   farBelow: 130,

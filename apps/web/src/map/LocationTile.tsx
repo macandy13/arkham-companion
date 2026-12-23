@@ -158,7 +158,7 @@ export function LocationTile({
   const level = useContext(TileLevelContext);
   const far = level === 'far';
   // On the map the near level's sheet can't hang below the tile, where the next row lies.
-  const sheetBox = level === 'near' ? SHEET_OVER_ART : undefined;
+  const overArt = level === 'near';
   const grown = (centre: Point) =>
     far ? shrinkAround(centre, LOCATION_FACE.farDiscScale) : undefined;
   const pressedAt = useRef<Point>(undefined);
@@ -189,10 +189,10 @@ export function LocationTile({
     >
       <AttachedStrips
         cards={attached}
-        top={TILE.height + (sheet && !sheetBox ? SHEET.height : 0)}
+        top={TILE.height + (sheet && !overArt ? SHEET.height : 0)}
         {...(stripActions ? { actions: stripActions } : {})}
       />
-      {sheet && !sheetBox && <TextSheet card={sheet} location={location} box={SHEET_BELOW} />}
+      {sheet && !overArt && <TextSheet card={sheet} location={location} />}
       <rect width={TILE.width} height={TILE.height} />
       <rect {...ART_WINDOW} />
       {picture && <ArtWindow picture={picture} area={LOCATION_ART} box={ART_WINDOW} />}
@@ -241,7 +241,7 @@ export function LocationTile({
           );
         })}
       </g>
-      {sheet && sheetBox && <TextSheet card={sheet} location={location} box={sheetBox} />}
+      {sheet && overArt && <TextSheet card={sheet} location={location} overArt />}
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
       <LocationPills location={location} reminders={remindersOn({ card: location.id })} />
@@ -614,19 +614,20 @@ function AttachedStrips({
 function TextSheet({
   card,
   location,
-  box,
+  overArt = false,
 }: {
   card: CardFaceView;
   location: LocationView;
-  /** Where it lies: under the art (`SHEET_BELOW`), or over it on the map (`SHEET_OVER_ART`). */
-  box: Box;
+  /** Over the art's lower half on the map (`SHEET_OVER_ART`) rather than under the art. */
+  overArt?: boolean;
 }) {
+  const box = overArt ? SHEET_OVER_ART : SHEET_BELOW;
   const { t } = useTranslation();
   const texts = useCardTexts(card.code);
   const text = location.revealed ? texts?.text : texts?.backText;
   const victory = location.revealed ? location.victory : undefined;
   // Over the art an empty sheet would only hide it; under the art it is the card's lower half.
-  if (box === SHEET_OVER_ART && card.traits.length === 0 && !text && victory === undefined) {
+  if (overArt && card.traits.length === 0 && !text && victory === undefined) {
     return null;
   }
   return (
