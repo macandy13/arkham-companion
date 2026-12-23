@@ -63,9 +63,10 @@ export const RESTLESS_NIGHTS: InterludeDefinition = {
 };
 
 /**
- * The Forgotten Age, so far its prologue, The Untamed Wilds, Restless Nights and The Doom of Eztli; the next scenarios join as they
- * are entered (MC6). The campaign bag is the one its guide lists, which the scenario plays with
- * too. The log shows each investigator's supplies and Yig's Fury as tally marks.
+ * The Forgotten Age, so far its prologue, The Untamed Wilds, Restless Nights and The Doom of
+ * Eztli; the next scenarios join as they are entered (MC6). The campaign bag is the one its
+ * guide lists, which the scenario plays with too. The log shows each investigator's supplies and
+ * Yig's Fury as tally marks.
  */
 export const theForgottenAge: CampaignDefinition = {
   id: campaignDefinitionId('the-forgotten-age'),

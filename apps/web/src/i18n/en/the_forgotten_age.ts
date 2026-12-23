@@ -20,7 +20,7 @@ export const theForgottenAgeTexts = {
         poisoned:
           'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
         goBackOrDestroy:
-          'Decide as a group. Go back in: Resolution 4, replay The Doom of Eztli from its setup, keeping only the trauma of this game, with no experience; any killed or insane investigator is replaced. Or destroy the temple: Resolution 5, record that you recovered the Relic of Ages (one investigator adds it to their deck), add 10 more marks under Yig’s Fury on top of the vengeance, and earn the experience.',
+          "Decide as a group. Go back in (Resolution 4): replay The Doom of Eztli from its setup; leave out everything this game would write in the log, Yig's Fury marks included, except its trauma, and earn no experience; anyone killed or insane picks a new investigator; each investigator with a Poisoned weakness in their threat area adds it to their deck. Or destroy the temple (Resolution 5): record that you recovered the Relic of Ages (one investigator adds it to their deck); if the Harbinger of Valusia is still in play or set aside, record that it is still alive with its damage; add one mark under Yig's Fury for each vengeance point in the victory display and ten more; each investigator earns the victory points; each investigator with a Poisoned weakness in their threat area adds it to their deck.",
         relicHolder:
           'If the investigator who held the Relic of Ages resigned, pick Resolution 1. If they were defeated, pick Resolution 3.',
       },

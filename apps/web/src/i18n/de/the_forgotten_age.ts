@@ -23,7 +23,7 @@ export const theForgottenAgeTexts = {
         poisoned:
           'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
         goBackOrDestroy:
-          'Entscheidet gemeinsam. Zurück hinein: Auflösung 4, spielt The Doom of Eztli ab seinem Aufbau neu, nur das Trauma dieses Spiels bleibt, ohne Erfahrung; wer getötet oder wahnsinnig wurde, wählt einen neuen Ermittler. Oder zerstört den Tempel: Auflösung 5, notiert, dass ihr das Relikt der Zeitalter geborgen habt (ein Ermittler nimmt es in sein Deck), 10 weitere Striche unter Yigs Zorn zusätzlich zur Rache, und erhaltet die Erfahrung.',
+          'Entscheidet gemeinsam. Zurück hinein (Auflösung 4): Spielt The Doom of Eztli ab seinem Aufbau neu; lasst alles weg, was dieses Spiel ins Kampagnenlogbuch schreiben würde, auch die Striche unter Yigs Zorn, außer seinem Trauma, und erhaltet keine Erfahrung; wer getötet oder wahnsinnig wurde, wählt einen neuen Ermittler; jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Oder zerstört den Tempel (Auflösung 5): Notiert, dass ihr das Relikt der Zeitalter geborgen habt (ein Ermittler nimmt es in sein Deck); ist der Vorbote von Valusia noch im Spiel oder beiseitegelegt, notiert, dass er noch lebt, mit seinem Schaden; macht für jeden Rachepunkt in der Siegpunktezone einen Strich unter Yigs Zorn und zehn weitere; jeder Ermittler erhält die Siegpunkte als Erfahrung; jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck.',
         relicHolder:
           'Hat der Ermittler mit dem Relikt der Zeitalter aufgegeben, wählt Auflösung 1. Wurde er besiegt, wählt Auflösung 3.',
       },
