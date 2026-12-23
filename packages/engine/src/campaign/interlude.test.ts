@@ -845,7 +845,18 @@ describe('applyInterlude', () => {
       steps: [],
     };
 
-    const written = campaign.applyInterlude(campaignContext, afterFirstScenario, pathsAreKnown, []);
+    const twoScenariosFirstPlayed = makeCampaignLog({
+      scenarioIds: [firstScenario, secondScenario],
+      playedScenarios: [{ scenarioId: firstScenario, outcome: { kind: 'noResolution' } }],
+      position: 1,
+    });
+
+    const written = campaign.applyInterlude(
+      campaignContext,
+      twoScenariosFirstPlayed,
+      pathsAreKnown,
+      [],
+    );
 
     expect(written.log.playedScenarios).toEqual([
       { scenarioId: firstScenario, outcome: { kind: 'noResolution' } },
