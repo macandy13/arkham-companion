@@ -224,3 +224,11 @@ export {
 } from './the_boundary_beyond/cards';
 export { boundaryBeyondResolutions } from './the_boundary_beyond/resolutions';
 export { MEXICO_CITY, theBoundaryBeyond } from './the_boundary_beyond/scenario';
+export {
+  HEART_OF_THE_ELDERS_CODES,
+  HEART_OF_THE_ELDERS_RESOLUTIONS,
+  heartOfTheEldersCardDefs,
+  heartOfTheEldersCards,
+} from './heart_of_the_elders/cards';
+export { heartOfTheEldersPartOneResolutions } from './heart_of_the_elders/part_one_resolutions';
+export { PILLARS_OF_JUDGMENT, heartOfTheEldersPartOne } from './heart_of_the_elders/part_one';

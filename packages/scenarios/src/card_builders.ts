@@ -273,7 +273,8 @@ export interface EnemyOptions {
   traits: readonly string[];
   fight: number;
   evade: number;
-  health: ScaledValue;
+  /** Absent for an enemy that prints none and "cannot be defeated" (The Winged Serpent). */
+  health?: ScaledValue;
   damage: number;
   horror: number;
   victory?: number;
