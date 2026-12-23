@@ -71,6 +71,7 @@ describe('offeredTargets', () => {
         'river-of-blood',
         'the-untamed-wilds',
         'the-doom-of-eztli',
+        'threads-of-fate',
         'disappearance-at-the-twilight-estate',
         'the-witching-hour',
         'at-deaths-doorstep',
@@ -108,7 +109,7 @@ describe('offeredTargets', () => {
       scenarios: ['spreading-flames', 'smoke-and-mirrors', 'queen-of-ash'],
     },
     { owned: ['cob'], scenarios: ['river-of-blood'] },
-    { owned: ['tfa'], scenarios: ['the-untamed-wilds', 'the-doom-of-eztli'] },
+    { owned: ['tfa'], scenarios: ['the-untamed-wilds', 'the-doom-of-eztli', 'threads-of-fate'] },
     {
       owned: ['tcu'],
       scenarios: [

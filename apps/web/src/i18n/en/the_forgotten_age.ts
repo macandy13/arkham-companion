@@ -25,8 +25,27 @@ export const theForgottenAgeTexts = {
           'If the investigator who held the Relic of Ages resigned, pick Resolution 1. If they were defeated, pick Resolution 3.',
       },
     },
+    threadsOfFate: {
+      setup: {
+        alejandro: 'How do the investigators look for Alejandro?',
+        goToThePolice: 'Go to the police to report his disappearance.',
+        searchAlone: 'Search for him on your own.',
+        fromTheDecks:
+          "Before drawing opening hands, take Alejandro Vela and the Relic of Ages out of each player's deck and set them aside. The players choose which act deck to advance; agendas 1 and 2 place their extra doom on the act decks by hand when fewer than three are in play.",
+      },
+      resolution: {
+        removeRelic:
+          'The relic is missing: remove the Relic of Ages from the deck it is in for the rest of the campaign.',
+        removeAlejandro:
+          'Alejandro is missing: remove Alejandro Vela from the deck he is in for the rest of the campaign.',
+      },
+    },
   },
-  scenarios: { theUntamedWilds: 'The Untamed Wilds', theDoomOfEztli: 'The Doom of Eztli' },
+  scenarios: {
+    theUntamedWilds: 'The Untamed Wilds',
+    theDoomOfEztli: 'The Doom of Eztli',
+    threadsOfFate: 'Threads of Fate',
+  },
   campaigns: { theForgottenAge: 'The Forgotten Age' },
   // The campaign notes in our own words, not the campaign guide's.
   story: {
@@ -35,6 +54,11 @@ export const theForgottenAgeTexts = {
         'the-forgotten-age-prologue': 'Prologue',
         'restless-nights': 'Restless Nights',
         'expeditions-end': "Expedition's End",
+        'resupply-point': 'Resupply Point',
+      },
+      resupplyPoint: {
+        hospital:
+          "Before leaving Arkham, a visit to St. Mary's Hospital: each investigator with a Poisoned weakness in their deck may spend 3 experience to remove it, and each investigator may spend 5 experience to remove 1 physical or mental trauma.",
       },
       expeditionsEnd: {
         relic: 'Back in Arkham, the lead investigator decides what happens to the Relic of Ages:',
@@ -76,6 +100,12 @@ export const theForgottenAgeTexts = {
       listenedToIchtaca: { yes: "You listened to Ichtaca's story." },
       ichtacaLeftWithoutYou: { yes: 'Ichtaca left without you.' },
       forgingOwnPath: { yes: 'You are forging your own path.' },
+      foundTheMissingRelic: { yes: 'You found the missing relic.' },
+      relicIsMissing: { yes: 'The relic is missing.' },
+      rescuedAlejandro: { yes: 'You rescued Alejandro.' },
+      alejandroIsMissing: { yes: 'Alejandro is missing.' },
+      forgedABondWithIchtaca: { yes: 'You forged a bond with Ichtaca.' },
+      ichtacaIsInTheDark: { yes: 'Ichtaca is in the dark.' },
     },
   },
 } satisfies CampaignTexts;

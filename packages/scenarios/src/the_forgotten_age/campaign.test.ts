@@ -18,15 +18,17 @@ import {
 } from '@arkham/engine/test/utils';
 import { describe, expect, it } from 'vitest';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
+import { threadsOfFate } from '../threads_of_fate/scenario';
 import { UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
 import {
   EXPEDITIONS_END,
   FORGOTTEN_AGE_PROLOGUE,
   RESTLESS_NIGHTS,
+  RESUPPLY_POINT,
   theForgottenAge,
 } from './campaign';
-import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP } from './supplies';
+import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP, RESUPPLY_SHOP } from './supplies';
 
 const supplies = FORGOTTEN_AGE_SUPPLIES;
 
@@ -44,14 +46,18 @@ function newCampaign() {
 }
 
 describe('The Forgotten Age campaign definition', () => {
-  it('plays The Untamed Wilds, then The Doom of Eztli', () => {
+  it('plays The Untamed Wilds, The Doom of Eztli, then Threads of Fate', () => {
     const start = campaign.compileStart(theForgottenAge, {
       campaignId: campaignId('forgotten_age'),
       difficulty: 'standard',
       investigators: [roland.code],
     });
 
-    expect(start.scenarioIds).toEqual(['the-untamed-wilds', 'the-doom-of-eztli']);
+    expect(start.scenarioIds).toEqual([
+      'the-untamed-wilds',
+      'the-doom-of-eztli',
+      'threads-of-fate',
+    ]);
   });
 
   // prettier-ignore
@@ -351,5 +357,44 @@ describe("Expedition's End", () => {
         },
       ]),
     });
+  });
+});
+
+describe('Resupply Point (Roland and Daisy after Threads of Fate)', () => {
+  const afterThreadsOfFate: CampaignLog = makeCampaignLog({
+    investigators: [rolandMember, daisyMember],
+    playedScenarios: [
+      { scenarioId: theUntamedWilds.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+      { scenarioId: theDoomOfEztli.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+      { scenarioId: threadsOfFate.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+    ],
+    playedInterludes: [FORGOTTEN_AGE_PROLOGUE.id, RESTLESS_NIGHTS.id, EXPEDITIONS_END.id],
+    position: 3,
+  });
+
+  it('is read after Threads of Fate', () => {
+    expect(campaign.findDueInterlude(theForgottenAge, afterThreadsOfFate)).toBe(RESUPPLY_POINT);
+  });
+
+  it('sends everyone to the hospital by hand, then opens the shop with 5 points each', () => {
+    const proposal = campaign.proposeInterlude(afterThreadsOfFate, RESUPPLY_POINT, []);
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'byHand', textKey: 'story.theForgottenAge.resupplyPoint.hospital' },
+        { kind: 'supplyShop', code: roland.code, shop: RESUPPLY_SHOP, points: 5 },
+        { kind: 'supplyShop', code: daisy.code, shop: RESUPPLY_SHOP, points: 5 },
+      ],
+    });
+  });
+
+  it.each([
+    { team: 1, points: 8 },
+    { team: 2, points: 5 },
+    { team: 3, points: 4 },
+    { team: 4, points: 3 },
+  ])('grants $points supply points each to a team of $team', ({ team, points }) => {
+    expect(RESUPPLY_SHOP.points[team - 1]).toBe(points);
   });
 });

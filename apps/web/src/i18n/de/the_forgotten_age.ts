@@ -28,8 +28,27 @@ export const theForgottenAgeTexts = {
           'Hat der Ermittler mit dem Relikt der Zeitalter aufgegeben, wählt Auflösung 1. Wurde er besiegt, wählt Auflösung 3.',
       },
     },
+    threadsOfFate: {
+      setup: {
+        alejandro: 'Wie suchen die Ermittler nach Alejandro?',
+        goToThePolice: 'Geht zur Polizei und meldet sein Verschwinden.',
+        searchAlone: 'Sucht allein nach ihm.',
+        fromTheDecks:
+          'Nehmt vor dem Ziehen der Starthände Alejandro Vela und das Relikt der Zeitalter aus den Decks der Spieler und legt sie beiseite. Die Spieler wählen, welches Szenendeck sie vorrücken; das zusätzliche Verderben der Agenden 1 und 2, wenn weniger als drei Szenendecks im Spiel sind, legt ihr von Hand.',
+      },
+      resolution: {
+        removeRelic:
+          'Das Relikt ist verschwunden: Entfernt das Relikt der Zeitalter für den Rest der Kampagne aus dem Deck, in dem es ist.',
+        removeAlejandro:
+          'Alejandro ist verschwunden: Entfernt Alejandro Vela für den Rest der Kampagne aus dem Deck, in dem er ist.',
+      },
+    },
   },
-  scenarios: { theUntamedWilds: 'The Untamed Wilds', theDoomOfEztli: 'The Doom of Eztli' },
+  scenarios: {
+    theUntamedWilds: 'The Untamed Wilds',
+    theDoomOfEztli: 'The Doom of Eztli',
+    threadsOfFate: 'Threads of Fate',
+  },
   campaigns: { theForgottenAge: 'The Forgotten Age' },
   story: {
     theForgottenAge: {
@@ -37,6 +56,11 @@ export const theForgottenAgeTexts = {
         'the-forgotten-age-prologue': 'Prolog',
         'restless-nights': 'Unruhige Nächte',
         'expeditions-end': 'Das Ende der Expedition',
+        'resupply-point': 'Nachschub',
+      },
+      resupplyPoint: {
+        hospital:
+          'Vor der Abreise ein Besuch im St. Mary’s Hospital: Jeder Ermittler mit einer Vergiftet-Schwäche im Deck darf 3 Erfahrung ausgeben, um sie zu entfernen, und jeder Ermittler darf 5 Erfahrung ausgeben, um 1 körperliches oder geistiges Trauma zu entfernen.',
       },
       expeditionsEnd: {
         relic:
@@ -79,6 +103,12 @@ export const theForgottenAgeTexts = {
       listenedToIchtaca: { yes: 'Ihr habt Ichtacas Geschichte angehört.' },
       ichtacaLeftWithoutYou: { yes: 'Ichtaca ist ohne euch gegangen.' },
       forgingOwnPath: { yes: 'Ihr geht euren eigenen Weg.' },
+      foundTheMissingRelic: { yes: 'Ihr habt das verschwundene Relikt gefunden.' },
+      relicIsMissing: { yes: 'Das Relikt ist verschwunden.' },
+      rescuedAlejandro: { yes: 'Ihr habt Alejandro gerettet.' },
+      alejandroIsMissing: { yes: 'Alejandro ist verschwunden.' },
+      forgedABondWithIchtaca: { yes: 'Ihr habt mit Ichtaca ein Band geschmiedet.' },
+      ichtacaIsInTheDark: { yes: 'Ichtaca tappt im Dunkeln.' },
     },
   },
 } satisfies CampaignTexts;
