@@ -1,4 +1,4 @@
-import type { InterludeId, ScenarioId } from '../ids';
+import type { InterludeId, ResolutionId, ScenarioId } from '../ids';
 import type { CampaignCommand } from './campaign_commands';
 import type { CampaignDefinition } from './campaign_definition';
 import {
@@ -45,6 +45,15 @@ export interface InterludeDefinition {
    * resolution says "Skip Interlude II". Always played when absent.
    */
   readonly when?: LogCondition;
+  /**
+   * The interlude takes the place of the scenario that would come next, as the guide's "If 6 paths
+   * are known to you, skip this scenario and proceed immediately to Resolution 1" (Heart of the
+   * Elders, Part 1): `applyInterlude` writes that scenario as played with this resolution, so the
+   * campaign moves on past it. `when` says when to skip, `steps` hold what the resolution writes
+   * without a game to read. A skip is an interlude because it reads the log alone, between two
+   * scenarios, as one does.
+   */
+  readonly skipsTo?: ResolutionId;
   /** What the interlude writes, in the order the campaign guide reads. */
   readonly steps: readonly InterludeStep[];
 }
@@ -96,7 +105,8 @@ export function proposeInterlude(
 
 /**
  * Writes a confirmed interlude to the campaign log in one step: the commands the players
- * confirmed (`proposeInterlude`, edited as they like), then `CompleteInterlude`. Either every
+ * confirmed (`proposeInterlude`, edited as they like), then `CompleteInterlude`, then for a skip
+ * (`skipsTo`) `AdvanceScenario` past the scenario it skips. Either every
  * command applies or the first rejection is thrown. Rejects an interlude that does not follow the
  * last played scenario, one whose `when` does not hold, or one of a campaign that is over (`interludeNotDue`, as `findDueInterlude`); every entry's cause is the interlude.
  */
@@ -113,8 +123,12 @@ export function applyInterlude(
   )
     throw new CampaignCommandRejected({ code: 'interludeNotDue', interludeId: interlude.id });
   const complete: CampaignCommand = { type: 'CompleteInterlude', interludeId: interlude.id };
+  const skip: CampaignCommand[] =
+    interlude.skipsTo === undefined
+      ? []
+      : [{ type: 'AdvanceScenario', outcome: { kind: 'resolution', id: interlude.skipsTo } }];
   const cause = { kind: 'interlude', interludeId: interlude.id } as const;
-  return executeCommands(ctx, log, [...confirmed, complete], cause);
+  return executeCommands(ctx, log, [...confirmed, complete, ...skip], cause);
 }
 
 /** Whether the log meets `interlude`'s `when`, as both the due check and the write ask. */
