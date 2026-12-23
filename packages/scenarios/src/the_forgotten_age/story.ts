@@ -39,4 +39,16 @@ export const FORGOTTEN_AGE_STORY = {
   ichtacaLeftWithoutYou: 'ichtacaLeftWithoutYou',
   /** "You are forging your own path." (Threads of Fate's introduction). */
   forgingOwnPath: 'forgingOwnPath',
+  /** "The investigators found the missing relic." (Threads of Fate, act 3b completed). */
+  foundTheMissingRelic: 'foundTheMissingRelic',
+  /** "The relic is missing." (Threads of Fate, the "a/b" act deck still in play). */
+  relicIsMissing: 'relicIsMissing',
+  /** "The investigators rescued Alejandro." (Threads of Fate, act 3d completed). */
+  rescuedAlejandro: 'rescuedAlejandro',
+  /** "Alejandro is missing." (Threads of Fate, the "c/d" act deck still in play). */
+  alejandroIsMissing: 'alejandroIsMissing',
+  /** "The investigators forged a bond with Ichtaca." (Threads of Fate, act 3f completed). */
+  forgedABondWithIchtaca: 'forgedABondWithIchtaca',
+  /** "Ichtaca is in the dark." (Threads of Fate, the "e/f" act deck still in play). */
+  ichtacaIsInTheDark: 'ichtacaIsInTheDark',
 } as const;

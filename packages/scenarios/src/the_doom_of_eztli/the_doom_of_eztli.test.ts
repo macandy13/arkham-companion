@@ -22,13 +22,13 @@ import {
   type GameState,
   type InvestigatorSeat,
   type InvestigatorStatus,
-  type ProposedChange,
   type ScenarioContext,
   type Zone,
 } from '@arkham/engine';
 import {
   answer,
   makeCampaignLog,
+  resolutionSummary,
   stateAfter,
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
@@ -330,22 +330,6 @@ describe('The Doom of Eztli without a resolution', () => {
     };
   }
 
-  /**
-   * The changes in short: `key: value` for a record, the command type, or the by-hand key. Trauma
-   * (`AddTrauma`, a defeat's) is left out, as these endings are about the resolution reached.
-   */
-  function summary(changes: readonly ProposedChange[] | undefined): string[] {
-    return (changes ?? []).flatMap((change): string[] => {
-      if (change.kind === 'byHand') return [change.textKey];
-      if (change.kind === 'choice') return [`choice of ${change.options[0]?.type}`];
-      if (change.kind !== 'command') return [];
-      const { command } = change;
-      if (command.type === 'RecordStory')
-        return [`${command.key}: ${'value' in command.value ? String(command.value.value) : ''}`];
-      return command.type === 'AddTrauma' ? [] : [command.type];
-    });
-  }
-
   it.each<{ ending: string; game: () => GameState; changes: string[] }>([
     {
       ending: 'everyone defeated with 3 marks of Yig’s Fury',
@@ -403,8 +387,10 @@ describe('The Doom of Eztli without a resolution', () => {
     },
   ])('proposes $changes after $ending', ({ game, changes }) => {
     expect(
-      summary(
+      // A defeat's trauma is left out: these endings are about the resolution reached.
+      resolutionSummary(
         campaign.proposeResolution(ctx, game(), doomOfEztliResolutions, { kind: 'noResolution' }),
+        { skip: ['AddTrauma'] },
       ),
     ).toEqual(changes);
   });
