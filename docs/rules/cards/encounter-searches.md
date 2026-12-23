@@ -77,7 +77,7 @@ A search the players carry out by hand (Search the deck in the encounter dialog,
 The Midnight Masks' Cultist deck is a deck of its own, out of play:
 
 - At setup the five unique Cultists of the Cult of Umôrdhoth are shuffled into it, while The Masked Hunter is set aside (act 01123: "not all 6 are in the Cultist deck").
-  Test: [`packages/engine/src/setup.test.ts › compileSetup › shuffles the Cultist deck to the order of seed $seed, leaving a set-aside card in place`](../../../packages/engine/src/setup.test.ts#L155)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup › shuffles the Cultist deck to the order of seed $seed, leaving a set-aside card in place`](../../../packages/engine/src/setup.test.ts#L157)
 - "Draw the top card of the Cultist deck" draws an encounter card (RR "Encounter Deck": encounter cards are any non-player cards of the scenario), so it resolves like any encounter draw: revelation and forced "when drawn" effects, peril, and an enemy [spawns](../spawn-and-engagement.md) by its spawn instruction, else engaged with the drawer, while any other card is discarded. A surge draws from the encounter deck ([surge](https://arkhamdb.com/rules#Surge)), and emptying the Cultist deck shuffles nothing back.
   Test: [`packages/engine/src/encounter.test.ts › DrawCard › spawns the top card of the Cultist deck engaged with the drawer and leaves the rest`](../../../packages/engine/src/encounter.test.ts#L656)
   Test: [`packages/engine/src/encounter.test.ts › DrawCard › discards a treachery drawn from the Cultist deck, as an encounter draw does`](../../../packages/engine/src/encounter.test.ts#L668)

@@ -4,4 +4,10 @@
  * don't repeat "scenario". The scenario types stay flat exports.
  */
 export { pickReferenceSide } from './scenario';
-export { chaosTokensAdded, compileSetup, setupChoicesOf, storyReadsOfSetup } from './setup';
+export {
+  chaosTokensAdded,
+  compileSetup,
+  setupChoicesOf,
+  setupFacts,
+  storyReadsOfSetup,
+} from './setup';
