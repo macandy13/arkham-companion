@@ -1,8 +1,9 @@
 {
-  "head": "a8e02f084711d3437248835bc946154e0ab93cd4",
+  "head": "5bc6cb727ffc5ea9d74577e9bfd44c621feab997",
   "behaviours": [
     {
       "texts": [
+        "The Untamed Wilds",
         "The Doom of Eztli"
       ],
       "test": "lifecycle.spec.ts › a game is started, resumed, managed and backed up",
