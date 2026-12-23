@@ -15,8 +15,8 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 - [ ] Hangman's Hill shows seven locations, all revealed on their non-Spectral side. The Gallows, Heretics' Graves, Chapel Crypt and Chapel Attic each show one of their two versions, which differs between games.
 - [ ] Each investigator starts at Hangman's Brook.
-- [ ] The header shows the encounter deck, a "Spectral" deck with its own discard pile, and the Heretics deck with 4 cards.
-- [ ] Every card with the Spectral trait is in the Spectral deck, the rest in the encounter deck (The Wages of Sin, Anette's Coven, City of Sins, Inexorable Fate, Realm of Death, Trapped Spirits, Witchcraft).
+- [ ] The header (on a phone, the expanded header) shows the encounter deck, a "Spectral" deck with its own discard pile, and the Heretics deck with 4 cards.
+- [ ] Every Spectral card of the encounter sets is in the Spectral deck, the rest in the encounter deck (The Wages of Sin, Anette's Coven, City of Sins, Inexorable Fate, Realm of Death, Trapped Spirits, Witchcraft).
 
 **The two encounter decks**
 
@@ -37,7 +37,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **Act 2, In Pursuit of the Living, and agenda 2, Death's Approach**
 
-- [ ] A Heretic at a non-Spectral location is aloof: it never engages on its own, and the app refuses to engage, attack or damage it there.
+- [ ] A Heretic at a non-Spectral location is aloof: it never engages on its own, the app refuses to engage or attack it there, and it takes no damage there.
 - [ ] At a Spectral location the Heretic can be engaged, fought and damaged as usual.
 - [ ] During act 2 the app refuses to discover clues at a non-Spectral location; the map's take-a-clue button is off there.
 - [ ] A defeated Heretic turns over to its Unfinished Business by hand; what each one asks is done by hand from its text.
@@ -46,7 +46,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **Enemies**
 
-- [ ] The Spectral Watcher, Malevolent Spirit and the other enemies show their printed values and keywords. Malevolent Spirit's hunter and boosts at Spectral locations and both Watcher enemies' forced abilities are done by hand.
+- [ ] The Spectral Watcher, Malevolent Spirit and the other enemies show their printed values and keywords. Malevolent Spirit's hunter and boosts at Spectral locations, and The Spectral Watcher's and Malevolent Spirit's forced abilities, are done by hand.
 - [ ] Each drawn treachery the game doesn't run waits on the "do this by hand" page.
 
 **Chaos tokens**
@@ -59,6 +59,6 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 - [ ] R1 records the Corn Husk Doll memento, the Heretics unleashed (the Heretic enemies still in play; 4 if it is still act 1) and, with 3 or fewer, the Wisp of Spectral Mist.
 - [ ] R2 records that the investigators survived the Watcher's embrace, then the Heretics unleashed and the Wisp as in R1.
 - [ ] Ending without a resolution reads as R1 without the doll if anyone resigned, else as R2.
-- [ ] Both give the victory display's experience, and the Heretics unleashed show on a tally sheet in the campaign log.
+- [ ] Every ending gives the victory display's experience, and the Heretics unleashed show on a tally sheet in the campaign log.
 - [ ] Mementos from the earlier scenarios stay on the "Mementos Discovered" list next to the new ones.
 - [ ] It ends with the deck upgrade by hand.
