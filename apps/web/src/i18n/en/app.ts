@@ -475,34 +475,31 @@ export const appTexts = {
     closesItself: 'Close by itself',
   },
   skipped: {
-    label: 'Do this by hand',
     effect:
       '{{card}}: {{effect}} was skipped, as the game does not hold exactly one copy of {{missing}}. Please do it by hand.',
     anEffect: 'an effect',
     deferred: {
-      step: '{{investigator}}: {{what}}. Please do it by hand.',
-      cardStep: '{{card}} asks {{investigator}} to {{what}}. Please do it by hand.',
-      draw_one: 'draw 1 card',
-      draw_other: 'draw {{count}} cards',
-      discard_one: 'choose and discard 1 card from your hand',
-      discard_other: 'choose and discard {{count}} cards from your hand',
-      discardAtRandom_one: 'discard 1 card at random from your hand',
-      discardAtRandom_other: 'discard {{count}} cards at random from your hand',
-      discardAsset: 'choose and discard 1 asset you control',
+      draw_one: 'Draw 1 card',
+      draw_other: 'Draw {{count}} cards',
+      discard_one: 'Choose and discard 1 card from your hand',
+      discard_other: 'Choose and discard {{count}} cards from your hand',
+      discardAtRandom_one: 'Discard 1 card at random from your hand',
+      discardAtRandom_other: 'Discard {{count}} cards at random from your hand',
+      discardAsset: 'Choose and discard 1 asset you control',
       search:
-        'search your deck for a card with the trait {{traits}}, add it to your hand and shuffle your deck',
+        'Search your deck for a card with the trait {{traits}}, add it to your hand and shuffle your deck',
       searchTop:
-        'search the top {{top}} cards of your deck for a card with the trait {{traits}}, add it to your hand and shuffle your deck',
+        'Search the top {{top}} cards of your deck for a card with the trait {{traits}}, add it to your hand and shuffle your deck',
       searchAndPlay:
-        'search your deck for a card with the trait {{traits}}, play it (paying its cost) and shuffle your deck',
+        'Search your deck for a card with the trait {{traits}}, play it (paying its cost) and shuffle your deck',
       healAssetDamage:
-        'heal {{amount}} damage from an asset with the trait {{trait}} at your location',
+        'Heal {{amount}} damage from an asset with the trait {{trait}} at your location',
       healAssetHorror:
-        'heal {{amount}} horror from an asset with the trait {{trait}} at your location',
-      codex: 'read codex entry {{entry}} in the campaign guide',
+        'Heal {{amount}} horror from an asset with the trait {{trait}} at your location',
+      codex: 'Read codex entry {{entry}} in the campaign guide',
       randomWeakness:
-        'search the collection for a random basic weakness with the trait {{trait}} and add it to your hand',
-      play: 'play a card',
+        'Search the collection for a random basic weakness with the trait {{trait}} and add it to your hand',
+      play: 'Play a card',
       or: ' or ',
     },
     effects: {
@@ -512,6 +509,14 @@ export const appTexts = {
       MoveInvestigator: 'moving the investigators',
       MoveCard: 'moving the card',
     },
+  },
+  tableTasks: {
+    title: 'At the table',
+    byHand: 'Do this by hand',
+    upkeep: 'Upkeep phase',
+    ready: 'Ready your exhausted cards',
+    handSize: 'Discard down to your hand size of {{count}} cards',
+    done: 'Done',
   },
   rejections: {
     decisionPending: 'Answer the open decision first.',
@@ -526,6 +531,7 @@ export const appTexts = {
     investigatorNotAtLocation: 'The investigator is not at that location.',
     alreadyEngaged: 'That enemy is already engaged with the investigator.',
     massiveNotEngageable: 'A massive enemy cannot be engaged.',
+    enemyCannotBeEngaged: 'That enemy cannot be engaged now.',
     alreadyRevealed: 'That location is already revealed.',
     notEnoughClues: 'There are not enough clues there.',
   },
@@ -1007,8 +1013,10 @@ export const appTexts = {
       cannot: {
         moveInto: 'Can’t be entered',
         investigate: 'Can’t be investigated',
+        discoverClues: 'No clues can be discovered here',
         enemiesMoveInto: 'Enemies can’t move in',
         enemiesMoveIntoExcept: 'Enemies can’t move in, except {{traits}} ones',
+        engaged: 'Can’t be engaged',
         ready: 'Can’t ready',
         placeDoom: 'No doom can be placed on it',
         damaged: 'Can’t be damaged',
@@ -1423,6 +1431,8 @@ export const appTexts = {
       shuffleIn_other: '{{cards}} are shuffled into the encounter deck',
       setAside_one: '{{cards}} is set aside',
       setAside_other: '{{cards}} are set aside',
+      victoryDisplay_one: '{{cards}} goes to the victory display',
+      victoryDisplay_other: '{{cards}} go to the victory display',
       spawn: '{{card}} spawns at {{location}}',
       chaosTokens: '{{tokens}} goes into the chaos bag',
       chaosTokensRemoved: 'All {{tokens}} tokens leave the chaos bag for the campaign',

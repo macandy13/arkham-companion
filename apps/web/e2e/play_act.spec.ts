@@ -31,18 +31,24 @@ test('advance the act at the end of the round', async ({ page, pictureOf }) => {
     await page.getByRole('button', { name: 'Next' }).click();
   });
 
+  await test.step('Do the upkeep at the table: the dialog lists Roland Banks’ draw', async () => {
+    const atTheTable = page.getByRole('dialog', { name: 'At the table' });
+    await expect(atTheTable).toContainText('Draw 1 card');
+    await atTheTable.getByRole('button', { name: 'Done' }).click();
+  });
+
   await test.step('As the round ends, spend the clues and advance', async () => {
     await page.getByRole('button', { name: 'Spend the clues and advance' }).click();
     await expect(act.getByText('What Have You Done?')).toBeVisible();
   });
 
-  await test.step('Read which effect to do by hand on the slip under the upkeep’s changes, then dismiss it', async () => {
-    const notice = page.getByRole('status').filter({ hasText: 'Do this by hand' });
-    await expect(notice).toContainText(
+  await test.step('Read which effect to do by hand at the table, then close it', async () => {
+    const atTheTable = page.getByRole('dialog', { name: 'At the table' });
+    await expect(atTheTable).toContainText(
       'The Barrier: spawning the enemy was skipped, as the game does not hold exactly one copy of Ghoul Priest.',
     );
-    await notice.getByRole('button', { name: 'OK' }).click();
-    await expect(notice).toBeHidden();
+    await atTheTable.getByRole('button', { name: 'Done' }).click();
+    await expect(atTheTable).toBeHidden();
   });
 });
 

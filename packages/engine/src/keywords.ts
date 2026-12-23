@@ -1,4 +1,5 @@
 import type { CardStats, Trait } from './cards';
+import type { CardFilter } from './lookup';
 import type { CardScope } from './scopes';
 
 /**
@@ -55,4 +56,10 @@ export interface KeywordGrant {
    * of Umôrdhoth). Any card when absent.
    */
   unique?: boolean;
+  /**
+   * Only while the card is at a location this matches ("While Heretic is at a non-[[Spectral]]
+   * location, it gains aloof": `{ withoutTrait: trait('Spectral') }`, `isAtLocationMatching`).
+   * Wherever it is when absent.
+   */
+  whileAt?: CardFilter;
 }

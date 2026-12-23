@@ -1,4 +1,4 @@
-import { isClosedToEnemy } from './restrictions';
+import { isClosedToEnemy, isEnemyRestricted } from './restrictions';
 import { requireLocationInPlay } from './board';
 import { type EngineContext } from './cards';
 import type {
@@ -41,6 +41,8 @@ export function handleEngageEnemy(
   const { enemy } = onTableEnemyOf(ctx, state, cmd.enemyId);
   if (cardHasKeyword(ctx, state, enemy, 'massive'))
     throw new CommandRejected({ code: 'massiveNotEngageable', cardId: enemy.id });
+  if (isEnemyRestricted(ctx, state, enemy, 'engaged'))
+    throw new CommandRejected({ code: 'enemyCannotBeEngaged', cardId: enemy.id });
   const investigator = activeInvestigator(state, cmd.investigatorId);
   if (isEngagedWith(enemy, investigator))
     throw new CommandRejected({
@@ -62,7 +64,8 @@ export function handleEngageEnemy(
  * "[It] engages you" from a card (`EngageEnemy` with a `source`): the enemy goes to the
  * investigator's threat area from wherever it is, so it ends up at their location without moving
  * (our reading of Rules Reference, "Enemy Engagement"; a card that means a move says "moves to …
- * and engages you"). A massive enemy never enters a threat area, and an enemy engaged with the
+ * and engages you"). A massive enemy never enters a threat area, nor does one that cannot be
+ * engaged where it is ("cannot" is absolute: Rules Reference, "Cannot"), and an enemy engaged with the
  * investigator already, one that has left play or an investigator no longer active leave
  * nothing to do, so all of them change nothing.
  */
@@ -73,6 +76,7 @@ function cardEngagement(ctx: EngineContext, state: GameState, cmd: EngageEnemy):
     !isEnemyOnTable(enemy) ||
     investigator.status !== 'active' ||
     cardHasKeyword(ctx, state, enemy, 'massive') ||
+    isEnemyRestricted(ctx, state, enemy, 'engaged') ||
     isEngagedWith(enemy, investigator)
   )
     return [];

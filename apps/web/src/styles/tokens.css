@@ -257,6 +257,9 @@
   --border-width: 1px;
   /* The line a field is written on (Settings, MD.3c), a little heavier than a rule. */
   --border-width-line: 1.5px;
+  /* A tick box on paper (the "At the table" dialog's rows): its corners and the tick's line height. */
+  --tick-box-radius: 0.2rem;
+  --tick-box-line-height: 1;
   /* The step slip (StepSlip): how long it stays while it tells only what the game did, the same as its CLOSES_AFTER_SECONDS, and its draining countdown line. */
   --step-slip-closes-after: 10s;
   --step-slip-countdown-height: 3px;

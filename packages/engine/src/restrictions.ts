@@ -4,6 +4,7 @@ import { cardsInPlay } from './doom';
 import type { InvestigatorId } from './ids';
 import {
   cardsInZones,
+  isAtLocationMatching,
   isBlank,
   locationOfCard,
   matchesCard,
@@ -19,11 +20,13 @@ import type { CardInstance, GameState } from './state';
  * - `moveInto`: no investigator may move into it ("You cannot move into the Parlor").
  * - `investigate`: no investigator may investigate it ("The attached location cannot be
  *   investigated").
+ * - `discoverClues`: no clue is discovered there, by an investigation, a card or taking one ("Clues
+ *   cannot be discovered at non-[[Spectral]] locations", In Pursuit of the Living).
  */
 export type LocationRestriction = (typeof LOCATION_RESTRICTIONS)[number];
 
 /** Every `LocationRestriction`, in the order a `LocationView.forbidden` lists them. */
-export const LOCATION_RESTRICTIONS = ['moveInto', 'investigate'] as const;
+export const LOCATION_RESTRICTIONS = ['moveInto', 'investigate', 'discoverClues'] as const;
 
 /**
  * Every verb a "cannot" can forbid an investigator, by the noun it acts on
@@ -84,6 +87,8 @@ export interface EnemyLocationRestriction {
 
 /**
  * What a constant "cannot" ability forbids an enemy (`EnemyCardRestriction.cannot`):
+ * - `engaged`: nobody engages it, by rule, by an engage action or by a card ("cannot be engaged",
+ *   Heretic).
  * - `ready`: it stays exhausted ("it cannot ready", Handcuffs).
  * - `placeDoom`: no doom is placed on it ("doom cannot be placed on it", Handcuffs).
  * - `damaged`: no damage is dealt or moved onto it ("cannot be damaged", A Gathering).
@@ -99,6 +104,7 @@ export type EnemyRestriction = (typeof ENEMY_RESTRICTIONS)[number];
 
 /** Every `EnemyRestriction`. */
 const ENEMY_RESTRICTIONS = [
+  'engaged',
   'ready',
   'placeDoom',
   'damaged',
@@ -114,6 +120,8 @@ const ENEMY_RESTRICTIONS = [
  * attached that matches it: `{ cannot: 'damaged', of: 'eachEnemy', atLocationWith: { code: fire }
  * }` is A Gathering ("Each enemy at a location with a copy of Fire! attached cannot be damaged"),
  * and `of: 'enemiesHere'` a location's "each enemy at this location" (Corpse-Ridden Clearing).
+ * With `whileAt` it holds only while the enemy is at a location that matches (Heretic: "While
+ * Heretic is at a non-[[Spectral]] location, it … cannot be engaged or damaged").
  * Read by `isEnemyRestricted`.
  */
 export interface EnemyCardRestriction {
@@ -121,6 +129,7 @@ export interface EnemyCardRestriction {
   of: Extract<CardScope, 'self' | 'host' | 'eachEnemy' | 'enemiesHere'>;
   exceptTraits?: readonly Trait[];
   atLocationWith?: CardFilter;
+  whileAt?: CardFilter;
 }
 
 /**
@@ -128,14 +137,22 @@ export interface EnemyCardRestriction {
  * 'inFrontOfOthers'` names the locations in front of an investigator other than the one it binds
  * (`CardInstance.inFrontOf`): `{ cannot: 'moveInto', of: 'inFrontOfOthers' }` is The Witching
  * Hour's "You cannot enter locations in front of other investigators", which only a check that
- * knows the investigator can apply (`isRestricted` with `by`).
+ * knows the investigator can apply (`isRestricted` with `by`). `of: 'eachLocation'` names every
+ * location in play that matches `matching`: `{ cannot: 'discoverClues', of:
+ * 'eachLocation', matching: { withoutTrait: trait('Spectral') } }` is In Pursuit of the Living.
  */
-export interface LocationCardRestriction {
+export type LocationCardRestriction = {
   cannot: LocationRestriction;
-  of: RestrictedLocation | 'inFrontOfOthers';
   /** Printed on a location's unrevealed side: it holds only while the location is unrevealed. */
   unrevealed?: true;
-}
+} & (
+  | { of: RestrictedLocation | 'inFrontOfOthers' }
+  | {
+      of: 'eachLocation';
+      /** The locations in play it names. */
+      matching: CardFilter;
+    }
+);
 
 /** The player card types that are played: skills are committed to tests instead (RR "Play"). */
 type PlayedCardType = 'asset' | 'event';
@@ -219,11 +236,28 @@ export function isRestricted(
         'of' in restriction &&
         !('what' in restriction) &&
         restriction.cannot === cannot &&
-        (restriction.of === 'inFrontOfOthers'
-          ? isInFrontOfAnother(location, by)
-          : namesCard(ctx, state, source, restriction.of, location)),
+        namesLocation(ctx, state, source, restriction, location, by),
     ),
   );
+}
+
+/** Whether `restriction`, printed on `source`, holds at `location` for investigator `by`. */
+function namesLocation(
+  ctx: EngineContext,
+  state: GameState,
+  source: CardInstance,
+  restriction: LocationCardRestriction | EnemyLocationRestriction | EnemyCardRestriction,
+  location: CardInstance,
+  by: InvestigatorId | undefined,
+): boolean {
+  switch (restriction.of) {
+    case 'inFrontOfOthers':
+      return isInFrontOfAnother(location, by);
+    case 'eachLocation':
+      return matchesCard(ctx, state, location, restriction.matching);
+    default:
+      return namesCard(ctx, state, source, restriction.of, location);
+  }
 }
 
 /** Whether `location` lies in front of an investigator other than `investigator`. */
@@ -280,7 +314,9 @@ export function isEnemyRestricted(
           !includesAny(traits, restriction.exceptTraits) &&
           namesCard(ctx, state, source, restriction.of, enemy) &&
           (restriction.atLocationWith === undefined ||
-            isAtLocationWith(ctx, state, enemy, restriction.atLocationWith)),
+            isAtLocationWith(ctx, state, enemy, restriction.atLocationWith)) &&
+          (restriction.whileAt === undefined ||
+            isAtLocationMatching(ctx, state, enemy, restriction.whileAt)),
       ),
   );
 }

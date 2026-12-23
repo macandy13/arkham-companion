@@ -478,13 +478,10 @@ export const appTexts = {
     closesItself: 'Von selbst schließen',
   },
   skipped: {
-    label: 'Von Hand erledigen',
     effect:
       '{{card}}: {{effect}} wurde übersprungen, da es nicht genau ein Exemplar von {{missing}} im Spiel gibt. Bitte von Hand erledigen.',
     anEffect: 'Ein Effekt',
     deferred: {
-      step: '{{investigator}}: {{what}}. Bitte von Hand erledigen.',
-      cardStep: '{{card}} – {{investigator}}: {{what}}. Bitte von Hand erledigen.',
       draw_one: 'Ziehe 1 Karte',
       draw_other: 'Ziehe {{count}} Karten',
       discard_one: 'Wähle 1 Karte aus deiner Hand und wirf sie ab',
@@ -516,6 +513,14 @@ export const appTexts = {
       MoveCard: 'Das Bewegen der Karte',
     },
   },
+  tableTasks: {
+    title: 'Am Tisch',
+    byHand: 'Von Hand erledigen',
+    upkeep: 'Unterhaltsphase',
+    ready: 'Mache deine erschöpften Karten spielbereit',
+    handSize: 'Wirf bis auf dein Handkartenlimit von {{count}} Karten ab',
+    done: 'Fertig',
+  },
   rejections: {
     decisionPending: 'Triff zuerst die offene Entscheidung.',
     noPendingDecision: 'Es gibt keine offene Entscheidung.',
@@ -530,6 +535,7 @@ export const appTexts = {
     alreadyEngaged: 'Dieser Gegner ist bereits mit dem Ermittler in einen Kampf verwickelt.',
     massiveNotEngageable:
       'Mit einem massiven Gegner kann man sich nicht in einen Kampf verwickeln.',
+    enemyCannotBeEngaged: 'Dieser Gegner kann gerade nicht in einen Kampf verwickelt werden.',
     alreadyRevealed: 'Dieser Ort ist bereits aufgedeckt.',
     notEnoughClues: 'Dort liegen nicht genug Hinweise.',
   },
@@ -1020,8 +1026,10 @@ export const appTexts = {
       cannot: {
         moveInto: 'Kann nicht betreten werden',
         investigate: 'Hier kann nicht ermittelt werden',
+        discoverClues: 'Hier können keine Hinweise entdeckt werden',
         enemiesMoveInto: 'Gegner können sich nicht hineinbewegen',
         enemiesMoveIntoExcept: 'Gegner können sich nicht hineinbewegen, außer {{traits}}',
+        engaged: 'Kann nicht in einen Kampf verwickelt werden',
         ready: 'Kann nicht spielbereit gemacht werden',
         placeDoom: 'Kein Verderben kann darauf platziert werden',
         damaged: 'Kann keinen Schaden nehmen',
@@ -1438,6 +1446,8 @@ export const appTexts = {
       shuffleIn_other: '{{cards}} werden in das Begegnungsdeck gemischt',
       setAside_one: '{{cards}} wird beiseitegelegt',
       setAside_other: '{{cards}} werden beiseitegelegt',
+      victoryDisplay_one: '{{cards}} kommt in die Siegpunktanzeige',
+      victoryDisplay_other: '{{cards}} kommen in die Siegpunktanzeige',
       spawn: '{{card}} erscheint in {{location}}',
       chaosTokens: '{{tokens}} kommt in den Chaosbeutel',
       chaosTokensRemoved: 'Alle Marker {{tokens}} verlassen den Chaosbeutel für die Kampagne',

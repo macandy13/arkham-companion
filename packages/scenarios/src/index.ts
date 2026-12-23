@@ -249,3 +249,21 @@ export {
 } from './the_boundary_beyond/cards';
 export { boundaryBeyondResolutions } from './the_boundary_beyond/resolutions';
 export { MEXICO_CITY, theBoundaryBeyond } from './the_boundary_beyond/scenario';
+export {
+  HEART_OF_THE_ELDERS_CODES,
+  HEART_OF_THE_ELDERS_RESOLUTIONS,
+  heartOfTheEldersCardDefs,
+  heartOfTheEldersCards,
+} from './heart_of_the_elders/cards';
+export { heartOfTheEldersPartOneResolutions } from './heart_of_the_elders/part_one_resolutions';
+export { PILLARS_OF_JUDGMENT, heartOfTheEldersPartOne } from './heart_of_the_elders/part_one';
+export {
+  HEART_OF_THE_ELDERS_PART_TWO_CODES,
+  HEART_OF_THE_ELDERS_PART_TWO_RESOLUTIONS,
+  KNYAN_SET,
+  heartOfTheEldersPartTwoCardDefs,
+  heartOfTheEldersPartTwoCards,
+  heartOfTheEldersPartTwoOwnCardDefs,
+} from './heart_of_the_elders/part_two_cards';
+export { heartOfTheEldersPartTwoResolutions } from './heart_of_the_elders/part_two_resolutions';
+export { KNYAN, heartOfTheEldersPartTwo } from './heart_of_the_elders/part_two';

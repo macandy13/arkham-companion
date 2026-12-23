@@ -2210,6 +2210,12 @@ describe('MapBoard', () => {
           investigatorWhere(table.board, alder, { forbidden: { clues: ['discover'] } }),
       },
       {
+        button: 'Take a clue, no test',
+        state: 'no clue may be discovered in the study',
+        board: (table: PlayTable) =>
+          locationWhere(table.board, study, { forbidden: ['discoverClues'] }),
+      },
+      {
         button: 'Investigate · 1 action',
         state: 'the study forbids investigating it',
         board: (table: PlayTable) =>

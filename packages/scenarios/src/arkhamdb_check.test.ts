@@ -36,6 +36,12 @@ import {
   threadsOfFateCardDefs,
 } from './threads_of_fate/cards';
 import { BOUNDARY_BEYOND_SETS, boundaryBeyondCardDefs } from './the_boundary_beyond/cards';
+import {
+  HEART_OF_THE_ELDERS_CODES,
+  HEART_OF_THE_ELDERS_SETS,
+  heartOfTheEldersCardDefs,
+} from './heart_of_the_elders/cards';
+import { heartOfTheEldersPartTwoOwnCardDefs } from './heart_of_the_elders/part_two_cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
 // typo can't hide. It needs the cards `pnpm carddata:fetch` caches (never committed), so it runs
@@ -172,7 +178,8 @@ function arkhamDbStats(def: CardDef): PrintedStats {
 }
 
 /** The ArkhamDB packs whose hand-entered cards this check holds to the fetched ones. */
-type CheckedPack = 'core' | 'rtnotz' | 'core_2026' | 'tcu' | 'tsn' | 'cob' | 'tfa' | 'tof' | 'tbb';
+type CheckedPack =
+  'core' | 'rtnotz' | 'core_2026' | 'tcu' | 'tsn' | 'cob' | 'tfa' | 'tof' | 'tbb' | 'hote';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -193,6 +200,8 @@ function cachedPack(pack: CheckedPack): readonly CardDef[] {
  * Hour's act 3 (05055), which the pack data only links to. Josef Meiger (05085) is the other way
  * round: the pack lists only his story side, Josef's Plan (05085b). Threads of Fate's acts whose
  * reverse side is a location, a Bystander or an Elite enemy (04117a and the like) only link to it.
+ * The Winged Serpent (04209b), act 1's reverse side in Heart of the Elders, is listed, but with its
+ * text as HTML, so its keywords come through as none.
  */
 const reverseSides: readonly string[] = [
   MIDNIGHT_MASKS_CODES.theMaskedHunter,
@@ -200,6 +209,7 @@ const reverseSides: readonly string[] = [
   RETURN_TO_THE_DEVOURER_BELOW_CODES.vaultOfEarthlyDemise,
   WITCHING_HOUR_CODES.witchesCircle,
   DEATHS_DOORSTEP_CODES.josefMeiger,
+  HEART_OF_THE_ELDERS_CODES.theWingedSerpent,
   ...[
     THREADS_OF_FATE_CODES.eztliExhibit,
     THREADS_OF_FATE_CODES.harlanEarnstone,
@@ -314,6 +324,20 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     cards: boundaryBeyondCardDefs.filter(
       (card) => card.encounterCode === BOUNDARY_BEYOND_SETS.theBoundaryBeyond,
     ),
+  },
+  {
+    campaign: 'Heart of the Elders',
+    pack: 'hote',
+    cards: heartOfTheEldersCardDefs.filter(
+      (card) =>
+        card.encounterCode === HEART_OF_THE_ELDERS_SETS.heartOfTheElders ||
+        card.encounterCode === HEART_OF_THE_ELDERS_SETS.pillarsOfJudgment,
+    ),
+  },
+  {
+    campaign: 'Heart of the Elders, Part 2',
+    pack: 'hote',
+    cards: heartOfTheEldersPartTwoOwnCardDefs,
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);

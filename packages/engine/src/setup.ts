@@ -1,7 +1,8 @@
-import { assertNever, drawWithoutReplacement, duplicates } from '@arkham/util';
+import { assertNever, drawWithoutReplacement, duplicates, unique } from '@arkham/util';
 import {
   findCurrentScenarioId,
   findInvestigator,
+  listRecord,
   logConditionAnswer,
   type LogFacts,
   type CampaignLog,
@@ -43,7 +44,7 @@ import { nextInt, seedRng } from './rng';
 import type { ScenarioDefinition } from './scenario';
 import { spawnZone } from './spawn';
 import type { ChaosToken, Difficulty, TokenKind } from './state';
-import { sameZone, scenarioDeck, type ScenarioDeck, type Zone } from './zone';
+import { sameZone, scenarioDeck, victoryDisplay, type ScenarioDeck, type Zone } from './zone';
 import { withTokenDelta } from './tokens';
 
 /**
@@ -100,6 +101,21 @@ export interface AddMapStep {
 export interface RandomMapLocations {
   codes: readonly CardCode[];
   cells: readonly GridCell[];
+}
+
+/**
+ * Puts one copy of each code into the victory display. With `listedIn`, a code goes in once for
+ * each entry of that campaign log list naming its card, and not at all if none does: "Search the
+ * collection for each card listed in parentheses next to 'the jungle watches' in your Campaign
+ * Log. Add those cards to the victory display." (Heart of the Elders, Part 2). The log keeps card
+ * names, so the step names the codes it may take, and a standalone game (no log) takes none.
+ * The next-scenario preview names its cards only when a story `when` step holds it, as it shows
+ * only what the log's reads change.
+ */
+export interface VictoryDisplayStep {
+  kind: 'victoryDisplay';
+  codes: readonly CardCode[];
+  listedIn?: string;
 }
 
 /** Puts one copy of each code into the set-aside zone. */
@@ -379,6 +395,7 @@ export type SetupStep = PlacingStep | WhenStep | ChooseStep | OneAtRandomStep | 
 type PlacingStep =
   | AddMapStep
   | SetAsideStep
+  | VictoryDisplayStep
   | BuildEncounterDeckStep
   | ShuffleIntoEncounterDeckStep
   | ScenarioDeckStep
@@ -510,11 +527,15 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
   const playerCount = options.investigators.length;
   const difficulty = log ? log.difficulty : options.difficulty;
   const steps = withPickedLocations(
-    placingSteps(def.setup, {
-      facts: setupFacts(def, { campaign: log, difficulty, playerCount }),
-      choices: options.choices ?? {},
-      pick: seededPicker(options.seed ^ STEP_PICK_STREAM),
-    }),
+    placingSteps(
+      def.setup,
+      {
+        facts: setupFacts(def, { campaign: log, difficulty, playerCount }),
+        choices: options.choices ?? {},
+        pick: seededPicker(options.seed ^ STEP_PICK_STREAM),
+      },
+      (code) => cardStats(ctx.cards, code).name,
+    ),
     options.seed,
   );
   const env: SetupEnv = {
@@ -730,6 +751,7 @@ export function storyReadsOfSetup(
       case 'choose':
       case 'addMap':
       case 'setAside':
+      case 'victoryDisplay':
       case 'buildEncounterDeck':
       case 'shuffleIntoEncounterDeck':
       case 'scenarioDeck':
@@ -764,6 +786,23 @@ interface StepPicks {
 }
 
 /**
+ * The codes a `VictoryDisplayStep` puts into the victory display when `story` is the log: its
+ * codes as they are, or with `listedIn` each code once per entry of that list naming its card
+ * (`cardName`), none if no entry does. Setup and the next-scenario preview both read it here.
+ */
+export function victoryDisplayCodes(
+  step: VictoryDisplayStep,
+  story: CampaignLog['story'],
+  cardName: (code: CardCode) => string,
+): readonly CardCode[] {
+  if (step.listedIn === undefined) return step.codes;
+  const entries = listRecord(story[step.listedIn]);
+  return unique(step.codes).flatMap((code) =>
+    entries.filter((entry) => entry === cardName(code)).map(() => code),
+  );
+}
+
+/**
  * Draws whole numbers below a bound from one seeded RNG stream, one after another. Each setup
  * pick takes a stream of its own, so the picks don't repeat the first draws of the game's RNG,
  * which `StartScenario` seeds with the same seed to shuffle the encounter deck.
@@ -782,7 +821,11 @@ function seededPicker(seed: number): (bound: number) => number {
  * `OneAtRandomStep` replaced by the steps it picks. A `record` step's record is read by the
  * `when` steps after it, as the guide's introduction records before the setup reads the log.
  */
-function placingSteps(steps: readonly SetupStep[], picks: StepPicks): readonly PlacingStep[] {
+function placingSteps(
+  steps: readonly SetupStep[],
+  picks: StepPicks,
+  cardName: (code: CardCode) => string,
+): readonly PlacingStep[] {
   const placed: PlacingStep[] = [];
   let facts = picks.facts;
   const walk = (list: readonly SetupStep[]): void => {
@@ -803,6 +846,12 @@ function placingSteps(steps: readonly SetupStep[], picks: StepPicks): readonly P
         case 'record':
           facts = { ...facts, story: { ...facts.story, [step.key]: step.value } };
           placed.push(step);
+          break;
+        case 'victoryDisplay':
+          placed.push({
+            kind: 'victoryDisplay',
+            codes: victoryDisplayCodes(step, facts.story, cardName),
+          });
           break;
         default:
           placed.push(step);
@@ -880,6 +929,7 @@ export function setupChoicesOf(
           break;
         case 'addMap':
         case 'setAside':
+        case 'victoryDisplay':
         case 'buildEncounterDeck':
         case 'shuffleIntoEncounterDeck':
         case 'scenarioDeck':
@@ -1014,6 +1064,7 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'dealBeneath':
       return { ...step, beneath: step.beneath.map(picked) };
     case 'setAside':
+    case 'victoryDisplay':
     case 'buildEncounterDeck':
     case 'shuffleIntoEncounterDeck':
     case 'scenarioDeck':
@@ -1038,6 +1089,8 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
       return withMap(draft, step);
     case 'setAside':
       return step.codes.reduce((state, code) => withCard(state, code, { kind: 'setAside' }), draft);
+    case 'victoryDisplay':
+      return step.codes.reduce((state, code) => withCard(state, code, victoryDisplay), draft);
     case 'shuffleIntoEncounterDeck':
       return step.codes.reduce(
         (state, code) => withCard(state, code, encounterPilesOfCode(env.ctx, code).deck),
@@ -1401,6 +1454,7 @@ function stepCodes(step: PlacingStep): readonly CardCode[] {
     case 'spawn':
       return [step.code];
     case 'setAside':
+    case 'victoryDisplay':
     case 'shuffleIntoEncounterDeck':
     case 'scenarioDeck':
     case 'dealBeneath':

@@ -15,7 +15,6 @@ import {
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { StepSlip } from './StepSlip';
-import type { SkippedEffect } from '../state/gameSession';
 
 const study = instanceId('study');
 const roland = investigatorId('roland');
@@ -23,7 +22,7 @@ const roland = investigatorId('roland');
 /**
  * The slip for what `table` holds now: its log, as the app store hands it over, and its state,
  * for players relying on the helpers as much as `reliance` (every change shows unless named). The
- * last step drew no card and skipped no effect.
+ * last step drew no card.
  */
 const noticeFor = (
   table: PlayTable,
@@ -35,7 +34,6 @@ const noticeFor = (
     log={{ ctx: table.ctx, state: table.state, entries: [...table.entries], stepTimes: new Map() }}
     reliance={reliance}
     drawn={[]}
-    skipped={[]}
     onPutIntoPlay={() => {}}
     onDismiss={() => {}}
     onUndo={onUndo}
@@ -56,7 +54,7 @@ describe('StepSlip', () => {
 
   /**
    * Roland Banks in the Study, his turn ended and the enemy phase begun: the next step is the
-   * upkeep, in which he draws 1 card and gains 1 resource.
+   * upkeep, in which he draws 1 card (told at the table) and gains 1 resource.
    */
   const beforeUpkeep = () => {
     const table = PlayTable.start(
@@ -83,10 +81,7 @@ describe('StepSlip', () => {
       within(notice)
         .getAllByRole('listitem')
         .map((line) => line.textContent),
-    ).toEqual([
-      'Roland Banks draws 1 card (upkeep phase)',
-      'Roland Banks gains 1 resource (upkeep phase)',
-    ]);
+    ).toEqual(['Roland Banks gains 1 resource (upkeep phase)']);
   });
 
   it('tells how to set a wrong change right', () => {
@@ -117,15 +112,8 @@ describe('StepSlip', () => {
   });
 
   it.each<[Reliance, string[]]>([
-    [
-      'display',
-      ['Roland Banks draws 1 card (upkeep phase)', 'Roland Banks gains 1 resource (upkeep phase)'],
-    ],
-    [
-      'assist',
-      ['Roland Banks draws 1 card (upkeep phase)', 'Roland Banks gains 1 resource (upkeep phase)'],
-    ],
-    ['auto', ['Roland Banks draws 1 card (upkeep phase)']],
+    ['display', ['Roland Banks gains 1 resource (upkeep phase)']],
+    ['assist', ['Roland Banks gains 1 resource (upkeep phase)']],
   ])("tells players relying on the helpers as %s the upkeep's %j", (reliance, lines) => {
     const table = beforeUpkeep();
     const { rerender } = render(noticeFor(table, reliance));
@@ -139,6 +127,16 @@ describe('StepSlip', () => {
         .getAllByRole('listitem')
         .map((line) => line.textContent),
     ).toEqual(lines);
+  });
+
+  it("leaves the upkeep's resource out for players relying on the helpers to do it all, as the draw is told at the table", () => {
+    const table = beforeUpkeep();
+    const { rerender } = render(noticeFor(table, 'auto'));
+
+    table.nextPhase();
+    rerender(noticeFor(table, 'auto'));
+
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it("leaves the mythos phase's doom out for players relying on the helpers to assist", () => {
@@ -164,7 +162,7 @@ describe('StepSlip', () => {
 
     const notice = screen.getByRole('status', { name: 'What the game did' });
     expect(within(notice).getAllByRole('listitem')[0]?.textContent).toBe(
-      'Roland Banks draws 1 card (upkeep phase)',
+      'Roland Banks gains 1 resource (upkeep phase)',
     );
   });
 
@@ -291,14 +289,8 @@ describe('StepSlip', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  describe('with a card drawn and an effect to do by hand in the same step', () => {
-    /** The upkeep's step drew Crypt Chill for Roland Banks and skipped The Barrier's spawn. */
-    const barrierSkipped: SkippedEffect = {
-      kind: 'missingCard',
-      card: 'The Barrier',
-      effect: 'SpawnEnemy',
-      missing: ['Ghoul Priest'],
-    };
+  describe('with a card drawn in the same step', () => {
+    /** The upkeep's step drew Crypt Chill for Roland Banks. */
     const crypt = instanceId('crypt_chill');
     const slipFor = (table: PlayTable, onDismiss = () => {}) => (
       <StepSlip
@@ -317,7 +309,6 @@ describe('StepSlip', () => {
             place: { kind: 'encounterDiscard' },
           },
         ]}
-        skipped={[barrierSkipped]}
         onPutIntoPlay={() => {}}
         onDismiss={onDismiss}
         onUndo={() => {}}
@@ -348,7 +339,7 @@ describe('StepSlip', () => {
       expect(screen.getAllByRole('status')).toHaveLength(1);
       expect(
         [...slip.querySelectorAll('[data-part="kicker"]')].map((kicker) => kicker.textContent),
-      ).toEqual(['What the game did', 'Encounter cards drawn', 'Do this by hand']);
+      ).toEqual(['What the game did', 'Encounter cards drawn']);
       expect(
         within(slip)
           .getAllByRole('list')
@@ -358,14 +349,8 @@ describe('StepSlip', () => {
               .map((item) => item.textContent),
           ),
       ).toEqual([
-        [
-          'Roland Banks draws 1 card (upkeep phase)',
-          'Roland Banks gains 1 resource (upkeep phase)',
-        ],
+        ['Roland Banks gains 1 resource (upkeep phase)'],
         ['Crypt Chill for Roland Banks: discard pile'],
-        [
-          'The Barrier: spawning the enemy was skipped, as the game does not hold exactly one copy of Ghoul Priest. Please do it by hand.',
-        ],
       ]);
     });
 
@@ -399,7 +384,7 @@ describe('StepSlip', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'OK' }));
 
-      // The store clears the drawn cards and skipped effects it hands over; the slip, the changes.
+      // The store clears the drawn cards it hands over; the slip, the changes.
       expect(onDismiss).toHaveBeenCalledOnce();
       expect(within(screen.getByRole('status')).queryByText('What the game did')).toBeNull();
     });
