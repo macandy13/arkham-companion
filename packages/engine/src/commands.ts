@@ -1,3 +1,4 @@
+import type { Key, KeyPlace } from './keys';
 import type { SetupRecord } from './setup';
 import type { ModifiedTarget, ModifierDuration } from './lasting_modifiers';
 import type { BasicAction } from './action_costs';
@@ -86,6 +87,10 @@ export type Command = AskedByCard &
     | ShuffleEncounterDiscard
     | ShuffleEncounterDeck
     | ShuffleScenarioDeck
+    | MoveKey
+    | PlaceRandomKey
+    | TakeKeys
+    | GiveKeys
     | Explore
     | CoverLocation
     | UncoverLocation
@@ -205,6 +210,8 @@ export interface StartScenario {
    * standalone game.
    */
   records?: readonly SetupRecord[];
+  /** The scenario's keys, set aside as the game starts (`SetAsideKeysStep`). */
+  keys?: readonly Key[];
 }
 
 /** Manual correction by the players ("assistant, not referee"). */
@@ -1063,6 +1070,54 @@ export interface UncoverLocation {
   type: 'UncoverLocation';
   locationId: InstanceId;
   to: ZoneOf<'victoryDisplay'> | ZoneOf<'scenarioDeck'> | ZoneOf<'outOfGame'>;
+}
+
+/**
+ * Puts `key` at `to`: set aside at setup, on a card ("place the [skull] key on …"), or under an
+ * investigator's control, as a card effect or the players by hand say. Produces `KeyMoved`;
+ * rejected for a key the scenario has none of when `to` is not set aside (`keyNotThere`), and for
+ * a card not in play or an investigator out of the game.
+ */
+export interface MoveKey {
+  type: 'MoveKey';
+  key: Key;
+  to: KeyPlace;
+}
+
+/**
+ * "Place 1 random set-aside key on it": one of the set-aside keys, picked with the game's RNG, goes
+ * onto `cardId`. Produces `KeyMoved` with the new RNG state; nothing when no key is set aside
+ * (all four are out, so there is none to place).
+ */
+export interface PlaceRandomKey {
+  type: 'PlaceRandomKey';
+  cardId: InstanceId;
+}
+
+/**
+ * Rules Reference, "Keys": "If a location with a key on it has no clues, an investigator may take
+ * control of each of the location's keys as a [free] ability." `investigatorId` takes every key on
+ * their location: the rule doesn't say where the investigator must be, and the app reads it as
+ * at the location, like a location's own abilities and its clues. Produces a `KeyMoved` per key; rejected while the location has clues or no key
+ * (`noKeysToTake`).
+ */
+export interface TakeKeys {
+  type: 'TakeKeys';
+  investigatorId: InvestigatorId;
+}
+
+/**
+ * Rules Reference, "Keys": "As an [action] ability, an investigator may give any number of their
+ * keys to another investigator at the same location." `from` gives `keys` to `to`; the action is
+ * spent by the caller like any other. Produces a `KeyMoved` per key; rejected for a key `from`
+ * doesn't control (`keyNotThere`), for no keys or `to` being `from` (`noKeysToGive`), or a `to`
+ * elsewhere (`notAtSameLocation`).
+ */
+export interface GiveKeys {
+  type: 'GiveKeys';
+  from: InvestigatorId;
+  to: InvestigatorId;
+  keys: readonly Key[];
 }
 
 /**

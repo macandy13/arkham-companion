@@ -1,3 +1,4 @@
+import type { Key, KeyPlace } from './keys';
 import type { LastingModifier } from './lasting_modifiers';
 import type { CampaignLog, StoryValue, TraumaKind } from './campaign/campaign_log';
 import type { AbilityCommand } from './abilities';
@@ -49,6 +50,7 @@ export type Event =
   | DeckShuffled
   | PickedAtRandom
   | ScenarioCounterChanged
+  | KeyMoved
   | CampaignStoryRecorded
   | CardMoved
   | TokensChanged
@@ -157,6 +159,18 @@ export interface PickedAtRandom {
 export type ScenarioCounterChanged = { type: 'ScenarioCounterChanged'; name: CounterName } & (
   { from?: undefined; to: number } | { from: number; to: number } | { from: number; to?: undefined }
 );
+
+/**
+ * A key went to `to` (`GameState.keys`): set aside at setup, placed on a card, taken or given by
+ * an investigator. Produced by `MoveKey`, `PlaceRandomKey`, `TakeKeys` and `GiveKeys`. A random
+ * placement carries the RNG state after its pick.
+ */
+export interface KeyMoved {
+  type: 'KeyMoved';
+  key: Key;
+  to: KeyPlace;
+  rngState?: RngState;
+}
 
 /** A story record written during a campaign game. Produced by `RecordCampaignStory`. */
 export interface CampaignStoryRecorded {
