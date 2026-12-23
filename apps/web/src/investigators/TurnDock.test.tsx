@@ -3,7 +3,6 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { blankLocation, instanceId, investigatorId, newGame, PlayTable } from '@arkham/engine';
 import { initI18n } from '../i18n';
-import { InvestigatorBar } from './InvestigatorBar';
 import { TurnDock } from './TurnDock';
 import { PlayingOn } from '../state/gameActions.test_support';
 
@@ -104,22 +103,5 @@ describe('TurnDock', () => {
     );
 
     expect(screen.queryByRole('region')).toBeNull();
-  });
-
-  it.each([
-    { situation: 'before anyone’s turn', table: beforeTurns },
-    { situation: 'on alder’s turn', table: () => PlayTable.start(twoAtStudy.withTurnOf(alder)) },
-  ])("leaves the turn controls out of alder's docked panel $situation", ({ table }) => {
-    const played = table();
-
-    render(
-      <PlayingOn table={played}>
-        <InvestigatorBar board={played.board} docked />
-      </PlayingOn>,
-    );
-
-    const panel = screen.getByRole('region', { name: 'alder' });
-    expect(within(panel).queryByRole('group', { name: 'Turn' })).toBeNull();
-    expect(within(panel).queryByRole('button', { name: 'Start turn' })).toBeNull();
   });
 });

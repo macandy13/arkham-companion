@@ -947,6 +947,22 @@ describe('InvestigatorBar', () => {
       expect(within(panel('alder')).queryByRole('button', { name: 'Start turn' })).toBeNull();
     });
 
+    it.each([
+      { situation: 'before anyone’s turn', table: beforeTurns },
+      { situation: 'on alder’s turn', table: () => PlayTable.start(twoAtStudy.withTurnOf(alder)) },
+    ])("leaves the turn controls out of alder's docked panel $situation", ({ table }) => {
+      const played = table();
+
+      render(
+        <PlayingOn table={played}>
+          <InvestigatorBar board={played.board} docked />
+        </PlayingOn>,
+      );
+
+      expect(within(panel('alder')).queryByRole('group', { name: 'Turn' })).toBeNull();
+      expect(within(panel('alder')).queryByRole('button', { name: 'Start turn' })).toBeNull();
+    });
+
     it('starts the turn of the investigator the players pick', async () => {
       const table = beforeTurns();
       render(

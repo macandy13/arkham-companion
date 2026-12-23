@@ -2,9 +2,8 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BoardView } from '@arkham/engine';
 import { InvestigatorArt } from './InvestigatorArt';
-import { TurnControls } from './TurnControls';
+import { StartTurnButton, TurnControls } from './TurnControls';
 import { canStartTurn } from './turnSteps';
-import { usePlay } from '../screens/PlayContext';
 import './turn_dock.css';
 
 /**
@@ -21,7 +20,6 @@ import './turn_dock.css';
  * where the compact view has no room for a dock under the map.
  */
 export function TurnDock({ board }: { board: BoardView }) {
-  const { actions, busy } = usePlay();
   const { t } = useTranslation();
   const titleId = useId();
   if (board.turn !== undefined) {
@@ -44,16 +42,13 @@ export function TurnDock({ board }: { board: BoardView }) {
       <ul>
         {next.map((investigator) => (
           <li key={investigator.id}>
-            <button
-              type="button"
-              data-primary
-              aria-label={t('investigators.startTurnOf', { name: investigator.name })}
-              disabled={busy}
-              onClick={() => void actions.startTurn(investigator.id)}
+            <StartTurnButton
+              investigator={investigator}
+              label={t('investigators.startTurnOf', { name: investigator.name })}
             >
               <InvestigatorArt image={investigator.image} />
               {investigator.name}
-            </button>
+            </StartTurnButton>
           </li>
         ))}
       </ul>
