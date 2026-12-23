@@ -34,6 +34,13 @@ export const theForgottenAgeTexts = {
       interludes: {
         'the-forgotten-age-prologue': 'Prologue',
         'restless-nights': 'Restless Nights',
+        'expeditions-end': "Expedition's End",
+      },
+      expeditionsEnd: {
+        relic: 'Back in Arkham, the lead investigator decides what happens to the Relic of Ages:',
+        museum: 'It belongs in a museum: give it to Alejandro to study.',
+        hide: 'It is too dangerous to show: hide it with Harlan Earnstone.',
+        removeAlejandro: 'If Alejandro Vela is in an investigator’s deck, remove him from it.',
       },
       lowOnRations:
         'Low on Rations: choose an investigator who begins the next scenario with 3 fewer resources.',
@@ -53,6 +60,13 @@ export const theForgottenAgeTexts = {
       clearedAPathToTheRuins: { yes: 'You cleared a path to the Eztli ruins.' },
       investigatorsRecoveredTheRelic: { yes: 'You recovered the Relic of Ages.' },
       alejandroRecoveredTheRelic: { yes: 'Alejandro recovered the Relic of Ages.' },
+      gaveRelicToAlejandro: { yes: 'You gave the relic to Alejandro.' },
+      gaveRelicToHarlan: { yes: 'You gave the relic to Harlan Earnstone.' },
+      earnedAlejandrosTrust: { yes: "You earned Alejandro's trust." },
+      alejandroOnHisOwn: { yes: 'Alejandro carries on his research alone.' },
+      listenedToIchtaca: { yes: "You listened to Ichtaca's story." },
+      ichtacaLeftWithoutYou: { yes: 'Ichtaca left without you.' },
+      forgingOwnPath: { yes: 'You are forging your own path.' },
     },
   },
 } satisfies CampaignTexts;
