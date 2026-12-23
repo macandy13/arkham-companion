@@ -1,0 +1,108 @@
+/*
+ * The "At the table" dialog (TableTasksDialog, MF.4): the guide's page with a block per
+ * investigator, their round portrait beside their name over their choice rows (base.css), each row
+ * a job with its icon in the key column, turned to a tick and struck through once ticked off, and
+ * a brass Done centred at its foot.
+ */
+#board dialog[data-dialog='table-tasks'] {
+  width: var(--dialog-width-narrow);
+}
+
+#board dialog[data-dialog='table-tasks'] > form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+/* The investigator's portrait and name, over a rule like the guide's headings. */
+#board dialog[data-dialog='table-tasks'] fieldset > legend {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  width: 100%;
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-paper-rule);
+  font-family: var(--font-family-print);
+  font-size: var(--font-size-subtitle);
+}
+
+/* Round like the clue payment's portraits, cut from their card (investigators.css). */
+#board dialog[data-dialog='table-tasks'] fieldset > legend > picture {
+  position: relative;
+  flex: none;
+  width: var(--investigator-avatar-size);
+  height: var(--investigator-avatar-size);
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-brass-deep);
+  border-radius: var(--radius-round);
+}
+
+/* The job's icon in the key column, which keeps it once ticked off (base.css would put a tick there). */
+#board dialog[data-dialog='table-tasks'] label > [data-part='key']::before {
+  content: '';
+  display: block;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  background: currentcolor;
+  mask: center / contain no-repeat;
+}
+
+/* The box to tick it off at the row's end, as on a paper list, with the players' tick in ink. */
+#board dialog[data-dialog='table-tasks'] label::after {
+  content: '';
+  display: grid;
+  place-items: center;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  border: var(--border-width-line) solid var(--color-ink-muted);
+  border-radius: var(--space-1);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-subtitle);
+  line-height: 1;
+}
+
+#board dialog[data-dialog='table-tasks'] label:has(:checked)::after {
+  content: '✓';
+}
+
+#board dialog[data-dialog='table-tasks'] label[data-task='ready'] > [data-part='key']::before {
+  mask-image: url('./icons/ready.svg');
+}
+
+#board
+  dialog[data-dialog='table-tasks']
+  label:is([data-task='draw'], [data-task='search'])
+  > [data-part='key']::before {
+  mask-image: url('../investigators/icons/draw.svg');
+}
+
+#board dialog[data-dialog='table-tasks'] label[data-task='discard'] > [data-part='key']::before {
+  mask-image: url('./icons/hand.svg');
+}
+
+#board dialog[data-dialog='table-tasks'] label[data-task='play'] > [data-part='key']::before {
+  mask-image: url('../investigators/icons/play.svg');
+}
+
+#board
+  dialog[data-dialog='table-tasks']
+  label:is([data-task='asset'], [data-task='effect'])
+  > [data-part='key']::before {
+  mask-image: url('./icons/card_action.svg');
+}
+
+#board dialog[data-dialog='table-tasks'] label[data-task='codex'] > [data-part='key']::before {
+  mask-image: url('./icons/book.svg');
+}
+
+/* A job ticked off is struck through, as the players would on a paper list. */
+#board dialog[data-dialog='table-tasks'] label:has(:checked) > span:not([data-part]) {
+  color: var(--color-ink-muted);
+  text-decoration: line-through;
+}
+
+#board dialog[data-dialog='table-tasks'] footer {
+  justify-content: center;
+}

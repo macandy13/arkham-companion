@@ -439,11 +439,35 @@ test("the upkeep's notice of what the game did, its cause and how to set it righ
   await page.getByRole('button', { name: 'End turn' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
+  await page
+    .getByRole('dialog', { name: 'At the table' })
+    .getByRole('button', { name: 'Done' })
+    .click();
 
   const changes = page.getByRole('status', { name: 'What the game did' });
   await expect(changes.getByRole('listitem')).toHaveText([
-    'Roland Banks draws 1 card (upkeep phase)',
     'Roland Banks gains 1 resource (upkeep phase)',
+  ]);
+});
+
+test("the upkeep's jobs at the table for Roland Banks: ready his cards, draw 1, discard down to 8", async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('dialog', { name: 'At the table' }));
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+
+  await page.getByRole('button', { name: 'End turn' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  const roland = page
+    .getByRole('dialog', { name: 'At the table' })
+    .getByRole('group', { name: 'Roland Banks' });
+  await expect(roland.locator('label')).toHaveText([
+    'Ready your exhausted cards',
+    'Draw 1 card',
+    'Discard down to 8 cards your hand size',
   ]);
 });
 
