@@ -38,6 +38,8 @@ import { theGathering } from './the_gathering/scenario';
 import { theMidnightMasksCards } from './the_midnight_masks/cards';
 import { theMidnightMasks } from './the_midnight_masks/scenario';
 import { theForgottenAge } from './the_forgotten_age/campaign';
+import { doomOfEztliCards } from './the_doom_of_eztli/cards';
+import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
 import { untamedWildsCards } from './the_untamed_wilds/cards';
 import { theUntamedWilds } from './the_untamed_wilds/scenario';
 
@@ -110,6 +112,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: riverOfBlood, cards: riverOfBloodCards, textKey: 'riverOfBlood' },
   { definition: newHorizons, cards: newHorizonsCards, textKey: 'newHorizons' },
   { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
+  { definition: theDoomOfEztli, cards: doomOfEztliCards, textKey: 'theDoomOfEztli' },
   {
     definition: disappearanceAtTheTwilightEstate,
     // The missing persons are no player's investigators, so the scenario brings their cards.
