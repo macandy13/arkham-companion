@@ -79,6 +79,7 @@ describe('offeredTargets', () => {
         'the-witching-hour',
         'at-deaths-doorstep',
         'the-secret-name',
+        'the-wages-of-sin',
       ],
     },
     {
@@ -129,6 +130,7 @@ describe('offeredTargets', () => {
         'the-witching-hour',
         'at-deaths-doorstep',
         'the-secret-name',
+        'the-wages-of-sin',
       ],
     },
     { owned: ['dwl'], scenarios: [] },

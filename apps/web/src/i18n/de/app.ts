@@ -445,6 +445,7 @@ export const appTexts = {
     cultist: 'Kultistendeck',
     exploration: 'Erkundungsdeck',
     unknownPlaces: 'Unbekannte Orte',
+    heretics: 'Häretiker',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {

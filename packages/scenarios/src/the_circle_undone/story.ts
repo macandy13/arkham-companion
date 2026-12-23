@@ -33,6 +33,10 @@ export const CIRCLE_STORY = {
   toldTheLodgeAboutTheCoven: 'toldTheLodgeAboutTheCoven',
   /** "The investigators hid their knowledge of the coven." (The Secret Name's intro, lying). */
   hidTheirKnowledgeOfTheCoven: 'hidTheirKnowledgeOfTheCoven',
+  /** "X heretics were unleashed unto Arkham." (a count, The Wages of Sin's resolutions). */
+  hereticsUnleashed: 'hereticsUnleashed',
+  /** "The investigators survived the watcher's embrace." (The Wages of Sin's R2). */
+  survivedTheWatchersEmbrace: 'survivedTheWatchersEmbrace',
   /** The "Mementos Discovered" list, the names of the mementos found so far. */
   mementosDiscovered: 'mementosDiscovered',
 } as const;
