@@ -64,8 +64,9 @@ const vengeanceInVictoryDisplay = heartOfTheEldersCardDefs
 /**
  * Resolution 1, into K'n-yan: "the jungle watches" with the names of the cards worth vengeance in
  * the victory display (instead of tally marks under Yig's Fury), the victory points as
- * experience, Poisoned weaknesses, and no deck changes before Part 2 (by hand). With 6 paths known
- * the guide leaves out "the jungle watches", but then the game is skipped and never played.
+ * experience, Poisoned weaknesses, and no deck changes before Part 2 (by hand). A game skipped with
+ * 6 paths known never reads these steps: its victory display is empty, so the jungle watches would
+ * name no card (`SIX_PATHS_KNOWN`).
  */
 const enteredKnYan: readonly ResolutionStep[] = [
   { kind: 'recordNames', key: story.theJungleWatches, names: vengeanceInVictoryDisplay },
