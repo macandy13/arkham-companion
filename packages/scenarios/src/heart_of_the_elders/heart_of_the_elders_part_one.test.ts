@@ -4,6 +4,7 @@ import {
   atLocation,
   cardCode,
   cardDbWith,
+  dealDamageTo,
   cardStats,
   emptyState,
   execute,
@@ -31,6 +32,7 @@ import {
   resolutionSummary,
   rolandMember,
   stateAfter,
+  takeWounds,
 } from '@arkham/engine/test/utils';
 import {
   FORGOTTEN_AGE_STORY,
@@ -231,6 +233,10 @@ describe('Heart of the Elders, Part 1 acts', () => {
 
   it('lets The Winged Serpent, ready and engaged with Roland at the Mouth, make no attack of opportunity as he acts', () => {
     const table = atActTwo(2);
+    expect(table.state.cards[theWingedSerpent]).toMatchObject({
+      zone: atLocation(mouth),
+      exhausted: false,
+    });
 
     table.useCardAction(roland, instanceId(`${codes.openingTheMaw}#1`), 0, [
       [roland, 1],
@@ -238,6 +244,17 @@ describe('Heart of the Elders, Part 1 acts', () => {
     ]);
 
     expect(table.state.pending).toEqual([]);
+  });
+
+  it('leaves The Winged Serpent at the Mouth after 8 damage, as it cannot be defeated', () => {
+    const state = stateAfter(
+      ctx,
+      started(),
+      { type: 'Advance', deck: 'act' },
+      dealDamageTo(theWingedSerpent, 8),
+    );
+
+    expect(state.cards[theWingedSerpent]?.zone).toEqual(atLocation(mouth));
   });
 
   it('ends the game with Resolution 1 once the sixth pillar token is placed', () => {
@@ -317,6 +334,40 @@ describe('Heart of the Elders, Part 1 symbol tokens in Roland’s intellect test
     );
 
     expect(suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change).toBe(change);
+  });
+});
+
+describe('Heart of the Elders, Part 1 cultist and elder thing as Roland investigates the Mouth of K’n-yan', () => {
+  /** Roland's investigation at the Mouth, its test resolved as `outcome` with `token` revealed. */
+  function investigated(token: 'cultist' | 'elderThing', outcome: 'pass' | 'fail'): GameState {
+    const table = PlayTable.setUp(ctx, { seed: 1, difficulty: 'standard', investigators });
+    for (const line of ['consult', 'fromTheLog'])
+      table.play(answer(`setupByHand:${setupKey(line)}`, 'done'));
+    table.nextPhase();
+    table.startTurn(roland);
+    table.investigate(roland, { result: 'open' });
+    table.resolveTest(outcome, { revealed: [token] });
+    return table.state;
+  }
+
+  it.each<{ outcome: 'pass' | 'fail'; doom: number }>([
+    { outcome: 'fail', doom: 1 },
+    { outcome: 'pass', doom: 0 },
+  ])(
+    'places $doom doom on the Mouth for the cultist when Roland’s test is a $outcome',
+    ({ outcome, doom }) => {
+      expect(investigated('cultist', outcome).cards[mouth]?.tokens.doom ?? 0).toBe(doom);
+    },
+  );
+
+  it('deals Roland 1 horror for the elder thing when his test fails', () => {
+    const state = stateAfter(ctx, investigated('elderThing', 'fail'), takeWounds(mouth, roland));
+
+    expect(state.investigators.find(({ id }) => id === roland)?.tokens.horror).toBe(1);
+  });
+
+  it('asks Roland to take no horror for the elder thing when his test passes', () => {
+    expect(investigated('elderThing', 'pass').pending).toEqual([]);
   });
 });
 
