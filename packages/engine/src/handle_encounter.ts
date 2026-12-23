@@ -56,7 +56,6 @@ import type { CardInstance, Decision, GameState, Investigator } from './state';
 import {
   drawnZone,
   encounterDeck,
-  encounterDiscard,
   resolvingZone,
   namedEncounterDeck,
   sameZone,
@@ -78,24 +77,30 @@ import {
  */
 export function handleDrawCard(ctx: EngineContext, state: GameState, cmd: DrawCard): Event[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
-  const zones = asArray(cmd.from);
   const { pick } = cmd;
-  if (pick === undefined) return drawTop(ctx, state, investigator, zones[0] ?? encounterDeck);
+  if (pick === undefined)
+    return drawTop(ctx, state, investigator, asArray(cmd.from)[0] ?? encounterDeck);
+  // A search or a pick "from the encounter deck" (or its discard) reads the drawer's own deck:
+  // The Wages of Sin's spectral deck at a Spectral location, "for all purposes".
+  const piles = encounterPilesOf(ctx, state, investigator);
+  const zones = asArray(cmd.from).map((zone) => drawersZone(zone, piles));
   if ('card' in pick) {
     const { zone } = requireCard(state.cards, pick.card);
-    return zones.some((from) => sameZone(from, zone))
+    // The picked card was found by a reference, which reads the zones as written unless the
+    // drawer is the window's investigator (`onDrawersDeck`), so either reading counts.
+    return [...asArray(cmd.from), ...zones].some((from) => sameZone(from, zone))
       ? drawFound(ctx, state, investigator, pick.card)
       : [];
   }
   const target = findMatch(ctx, state, zones, pick.match);
   const [only, ...others] = zones;
-  const fromDeck = only !== undefined && others.length === 0 && sameZone(only, encounterDeck);
+  const fromDeck = only !== undefined && others.length === 0 && sameZone(only, piles.deck);
   if (target === undefined)
     return pick.discardSkipped && fromDeck
-      ? discardDeckForDiscardMatch(ctx, state, cmd, pick.match)
+      ? discardDeckForDiscardMatch(ctx, state, cmd, piles, pick.match)
       : [];
   // Only a deck match has cards above it to discard; a discard match has none.
-  const skipped = (pick.discardSkipped ? cardsAbove(state, target) : []).map((id) =>
+  const skipped = (pick.discardSkipped ? cardsAbove(state, piles.deck, target) : []).map((id) =>
     discardedFromDeck(ctx, state, requireCard(state.cards, id)),
   );
   return [...skipped, ...drawFound(ctx, replay(skipped, state), investigator, target)];
@@ -146,14 +151,15 @@ function discardDeckForDiscardMatch(
   ctx: EngineContext,
   state: GameState,
   cmd: DrawCard,
+  piles: EncounterPiles,
   match: CardFilter,
 ): Event[] {
-  if (findMatch(ctx, state, [encounterDiscard], match) === undefined) return [];
-  const discarded = cardsInZone(state, encounterDeck).map((id) =>
+  if (findMatch(ctx, state, [piles.discard], match) === undefined) return [];
+  const discarded = cardsInZone(state, piles.deck).map((id) =>
     discardedFromDeck(ctx, state, requireCard(state.cards, id)),
   );
   const emptied = replay(discarded, state);
-  const shuffled = shuffleInto(emptied, cardsInZone(emptied, encounterDiscard), encounterDeck);
+  const shuffled = shuffleInto(emptied, cardsInZone(emptied, piles.discard), piles.deck);
   return [...discarded, ...shuffled, ...handleDrawCard(ctx, replay(shuffled, emptied), cmd)];
 }
 
@@ -411,11 +417,21 @@ function findMatch(
     .find((id) => matchesStats(cardStats(ctx.cards, requireCard(state.cards, id).code), match));
 }
 
-/** The deck cards above `cardId`, top first; none when it is not in the deck. */
-function cardsAbove(state: GameState, cardId: InstanceId): readonly InstanceId[] {
-  const deck = cardsInZone(state, encounterDeck);
-  const index = deck.indexOf(cardId);
-  return index < 0 ? [] : deck.slice(0, index);
+/**
+ * `zone` as `piles`, the drawer's encounter deck and discard, read it: the plain encounter deck or
+ * discard becomes theirs, any other zone (a named deck, the Cultist deck) stays as it is.
+ */
+function drawersZone(zone: Zone, piles: EncounterPiles): Zone {
+  if (zone.kind === 'encounterDeck' && zone.deck === undefined) return piles.deck;
+  if (zone.kind === 'encounterDiscard' && zone.deck === undefined) return piles.discard;
+  return zone;
+}
+
+/** The cards of `deck` above `cardId`, top first; none when it is not in that deck. */
+function cardsAbove(state: GameState, deck: Zone, cardId: InstanceId): readonly InstanceId[] {
+  const cards = cardsInZone(state, deck);
+  const index = cards.indexOf(cardId);
+  return index < 0 ? [] : cards.slice(0, index);
 }
 
 /** `DiscardEncounterCardsUntil`: see the command. */
@@ -424,7 +440,8 @@ export function handleDiscardEncounterCardsUntil(
   state: GameState,
   cmd: DiscardEncounterCardsUntil,
 ): Event[] {
-  const deck = cardsInZone(state, encounterDeck).map((id) => requireCard(state.cards, id));
+  const from = cmd.deck === undefined ? encounterDeck : namedEncounterDeck(cmd.deck);
+  const deck = cardsInZone(state, from).map((id) => requireCard(state.cards, id));
   const matches = deck
     .map((card, index) => ({ card, index }))
     .filter(({ card }) => matchesStats(cardStats(ctx.cards, card.code), cmd.match));
@@ -596,7 +613,10 @@ export function handleShuffleEncounterDiscard(
   cmd: ShuffleEncounterDiscard,
 ): Event[] {
   if (cmd.ifDeckEmpty) return refillEmptyDecks(ctx, state);
-  return shuffleInto(state, cardsInZone(state, encounterDiscard), encounterDeck);
+  const piles = encounterPilesOfZone(
+    cmd.deck === undefined ? encounterDeck : namedEncounterDeck(cmd.deck),
+  );
+  return shuffleInto(state, cardsInZone(state, piles.discard), piles.deck);
 }
 
 /**

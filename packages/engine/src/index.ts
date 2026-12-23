@@ -80,6 +80,7 @@ export {
   type ChoiceView,
   type DecisionView,
   type DueAttackView,
+  type KeyView,
   type EncounterCardView,
   type EncounterPilesView,
   type ScenarioDeckView,
@@ -97,6 +98,15 @@ export {
   type ReferenceView,
   type ResolvingCardView,
 } from './board_view';
+export {
+  keyPlace,
+  keysControlledBy,
+  keysOnCard,
+  setAsideKey,
+  setAsideKeys,
+  type Key,
+  type KeyPlace,
+} from './keys';
 export {
   InvariantBroken,
   PlayTable,
@@ -252,6 +262,7 @@ export {
   limited,
   modify,
   shuffleEncounterDeck,
+  placeRandomKey,
   disengageFromEachEnemy,
   engageReadyEnemies,
   locationWith,

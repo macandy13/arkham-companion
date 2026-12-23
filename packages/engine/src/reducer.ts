@@ -130,6 +130,14 @@ export function apply(state: GameState, event: Event): GameState {
               );
       return { ...state, counters };
     }
+    case 'KeyMoved':
+      return {
+        ...state,
+        keys: { ...state.keys, [event.key]: event.to },
+        ...(event.rngState === undefined
+          ? {}
+          : { meta: { ...state.meta, rngState: event.rngState } }),
+      };
     case 'CampaignStoryRecorded': {
       if (state.campaign === undefined) return state;
       const written = state.storyRecordedInGame ?? [];

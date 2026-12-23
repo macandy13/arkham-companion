@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BASE_ACTIONS_PER_TURN, type BoardView, type InvestigatorView } from '@arkham/engine';
 import { range } from '@arkham/util';
@@ -47,14 +47,7 @@ export function TurnControls({
   const [playing, setPlaying] = useState(false);
   if (canStart)
     return (
-      <button
-        type="button"
-        data-primary
-        disabled={busy}
-        onClick={() => void actions.startTurn(investigator.id)}
-      >
-        {t('investigators.startTurn')}
-      </button>
+      <StartTurnButton investigator={investigator}>{t('investigators.startTurn')}</StartTurnButton>
     );
   if (!onTurn) return null;
   const left = investigator.actions;
@@ -124,5 +117,34 @@ export function TurnControls({
         />
       )}
     </div>
+  );
+}
+
+/**
+ * The brass Start turn of one investigator, which starts their turn (`GameActions.startTurn`)
+ * unless a step is queued: in their panel on a phone (`TurnControls`) and in the turn dock
+ * (`TurnDock`), which names whose turn it starts (`label`) beside their portrait.
+ */
+export function StartTurnButton({
+  investigator,
+  label,
+  children,
+}: {
+  investigator: InvestigatorView;
+  /** The button's full name where its content doesn't say it all. */
+  label?: string;
+  children: ReactNode;
+}) {
+  const { actions, busy } = usePlay();
+  return (
+    <button
+      type="button"
+      data-primary
+      aria-label={label}
+      disabled={busy}
+      onClick={() => void actions.startTurn(investigator.id)}
+    >
+      {children}
+    </button>
   );
 }

@@ -29,8 +29,10 @@ import { Skills } from './Skills';
  * cards they control (`PlayArea`) and their turn controls. Before where they are, a pentagon marks
  * the lead investigator, like the game's lead investigator token, and a bookmark that reminders
  * lie on them (MH.4d2, listed by the header's Reminders); whose turn it is needs no
- * marker, since only their turn controls carry the action arrows. Health and sanity show what is left of the printed value, like
- * the dials, while the damage and horror taken lie on them like the tokens on the card.
+ * marker, since their card glows (`data-turn`) and, on a phone, only their turn controls carry
+ * the action arrows. Health and sanity show what is left of the printed value, like
+ * the dials, while the damage and horror taken lie on them like the tokens on the card. Where the
+ * turn dock holds the turn controls (`docked`), the panel leaves them out.
  */
 export function InvestigatorPanel({
   board,
@@ -48,6 +50,7 @@ export function InvestigatorPanel({
   lead,
   engaged,
   canStart,
+  docked,
 }: {
   /** The board the skill tests (`SkillTestDialog`) and the card actions (`TurnControls`) read. */
   board: BoardView;
@@ -80,6 +83,8 @@ export function InvestigatorPanel({
   engaged: readonly MapEnemyView[];
   /** The players may start this investigator's turn now (`TurnControls`). */
   canStart: boolean;
+  /** The turn dock (`TurnDock`) holds the turn controls, so the panel has none. */
+  docked: boolean;
 }) {
   const { busy } = usePlay();
   const { t } = useTranslation();
@@ -240,7 +245,14 @@ export function InvestigatorPanel({
         investigator={investigator}
         cards={board.cardsIn({ kind: 'playArea', investigatorId: investigator.id })}
       />
-      <TurnControls board={board} investigator={investigator} onTurn={onTurn} canStart={canStart} />
+      {!docked && (
+        <TurnControls
+          board={board}
+          investigator={investigator}
+          onTurn={onTurn}
+          canStart={canStart}
+        />
+      )}
     </section>
   );
 }

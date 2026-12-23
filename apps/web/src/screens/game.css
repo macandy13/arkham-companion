@@ -27,6 +27,7 @@
     'header' auto
     'status' auto
     'map' 1fr
+    'dock' auto
     'investigators' auto /
     1fr;
 }
@@ -36,8 +37,9 @@
     grid-template:
       'header header' auto
       'status status' auto
-      'map investigators' 1fr /
-      1fr var(--layout-board-panel-width);
+      'map investigators' 1fr
+      'dock investigators' auto /
+      1fr var(--layout-investigator-column-width);
   }
 }
 
@@ -753,19 +755,19 @@
 
 /*
  * The board's next steps follow the design language (base.css): "Next" in the status row and the
- * turn's own step in an investigator's panel ("Start turn", "End") are one brass pill of one size,
+ * turn's own step in the turn dock or a phone's panel ("Start turn", "End") are one brass pill of one size,
  * so the two read as the same kind of button; only one of them is brass at a time (MI.13). It stands
  * under #board, or the panel's outlined pills (investigators.css) would win over the brass. It
  * lies on the table, so a table skin tints it.
  */
-#board > :is(#status, #investigators) button[data-primary],
+#board > :is(#status, #investigators, #turn) button[data-primary],
 #board > #status > button:not([data-icon], [data-primary]) {
   padding-inline: var(--space-3);
   font-family: var(--font-family-print);
   font-size: var(--font-size-body);
 }
 
-#board > :is(#status, #investigators) button[data-primary] {
+#board > :is(#status, #investigators, #turn) button[data-primary] {
   border-color: var(--color-accent-deep);
   border-radius: var(--radius-pill);
   background: var(--table-button);
@@ -783,7 +785,7 @@
   color: var(--color-accent);
 }
 
-#board > :is(#status, #investigators) button[data-primary]:disabled {
+#board > :is(#status, #investigators, #turn) button[data-primary]:disabled {
   opacity: var(--disabled-opacity);
 }
 

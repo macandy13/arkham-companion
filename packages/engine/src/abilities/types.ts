@@ -509,6 +509,7 @@ export type AbilityCommand =
           | 'ShuffleEncounterDiscard'
           | 'ShuffleEncounterDeck'
           | 'DiscardEncounterCardsUntil'
+          | 'PlaceRandomKey'
           | 'DrawCard'
           | 'Explore'
           | 'CoverLocation'

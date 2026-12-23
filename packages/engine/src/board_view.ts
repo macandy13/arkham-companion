@@ -1,3 +1,4 @@
+import { keyPlace, keysOf, type Key, type KeyPlace } from './keys';
 import { handWrittenRecords, type HandWrittenRecord } from './campaign/campaign_log';
 import { resolutionIds } from './campaign/resolution';
 import { poolTokensLeft, type PoolToken } from './chaos_bag';
@@ -817,6 +818,12 @@ export interface DueAttackView {
   investigator: InvestigatorId;
 }
 
+/** One key and where it is (`BoardView.keys`). */
+export interface KeyView {
+  key: Key;
+  place: KeyPlace;
+}
+
 /**
  * The board read back in game language: structured views of the investigators,
  * enemies, locations, agenda, act and open decisions, plus finders that fail
@@ -1207,6 +1214,14 @@ export class BoardView {
    */
   get scenarioCounters(): readonly ScenarioCounter[] {
     return this.state.counters ?? [];
+  }
+
+  /**
+   * The scenario's keys and where each is (`GameState.keys`), in the order they were first
+   * placed; none in a scenario without keys.
+   */
+  get keys(): readonly KeyView[] {
+    return keysOf(this.state).map((key) => ({ key, place: keyPlace(this.state, key)! }));
   }
 
   /**

@@ -84,12 +84,46 @@ export const theForgottenAgeTexts = {
           'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
       },
     },
+    heartOfTheEldersPartOne: {
+      setup: {
+        consult:
+          'Read the introduction. If you are replaying this scenario, consult the same one as before. Who do you consult? Ichtaca (if an investigator has her in their deck), Alejandro Vela (if an investigator has him in their deck) or the Expedition Journal (if an investigator has it in their deck), or nobody: the investigator with that card begins the scenario with that card in play.',
+        fromTheLog:
+          "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones. An investigator Low on Rations begins with 3 fewer resources.",
+        noMulligan:
+          'You ran out of gas on the way back to the jungle: when drawing opening hands, investigators cannot take a mulligan.',
+        canteenClue:
+          'Each investigator who has a canteen begins this scenario with 1 clue from the token bank.',
+        reachedActTwo:
+          'You reached act 2 before: advance act 1 at once, so its other side, The Winged Serpent, is in play at the Mouth of K’n-yan.',
+      },
+      resolution: {
+        poisoned:
+          'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
+        noDeckChanges:
+          'Investigators may not spend experience or change their decks between Part 1 and Part 2, except to take level 0 cards to keep a legal deck size.',
+      },
+    },
+    heartOfTheEldersPartTwo: {
+      setup: {
+        fromTheLog:
+          "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones.",
+      },
+      resolution: {
+        harbinger:
+          'If the log says the Harbinger is still alive: cross that out if the Harbinger of Valusia is in the victory display; if it is still in play or set aside, replace the damage in parentheses with the damage on it now.',
+        poisoned:
+          'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
+      },
+    },
   },
   scenarios: {
     theUntamedWilds: 'The Untamed Wilds',
     theDoomOfEztli: 'The Doom of Eztli',
     threadsOfFate: 'Threads of Fate',
     theBoundaryBeyond: 'The Boundary Beyond',
+    heartOfTheEldersPartOne: 'Heart of the Elders, Part 1',
+    heartOfTheEldersPartTwo: 'Heart of the Elders, Part 2',
   },
   campaigns: { theForgottenAge: 'The Forgotten Age' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -102,6 +136,11 @@ export const theForgottenAgeTexts = {
         'resupply-point': 'Resupply Point',
         'the-drive-south': 'The Drive South',
         'the-jungle-beckons': 'The Jungle Beckons',
+        'six-paths-known': 'Six Paths Known',
+      },
+      sixPathsKnown: {
+        jungleBeckons:
+          "The Jungle Beckons' effects on the next scenario (Low on Rations' 3 fewer resources, a canteen's clue, no mulligan when out of gas) were meant for Part 1. The guide doesn't say whether they carry over to Part 2: decide as a group.",
       },
       resupplyPoint: {
         hospital:
@@ -120,6 +159,7 @@ export const theForgottenAgeTexts = {
       expeditionLeader:
         'If Ursula Downs, Leo Anderson or Monterey Jack plays in this campaign, choose one of them as the expedition leader: they begin the first two scenarios as the lead investigator.',
       pathsKnown: 'Paths known to you',
+      theJungleWatches: 'The jungle watches',
       outOfGas: { yes: 'You ran out of gas on the drive south.' },
       ichtacaHasConfidence: { yes: 'Ichtaca has confidence in you.' },
       outOfGasInTheJungle: { yes: 'You ran out of gas on the way back to the jungle.' },

@@ -6,24 +6,10 @@ import {
   type PlayerCardCommand,
 } from '@arkham/engine';
 import { assertNever } from '@arkham/util';
-import { InvestigatorArt } from '../investigators/InvestigatorArt';
 import type { SkippedEffect } from '../state/gameSession';
 import { ModalDialog } from './ModalDialog';
+import { TaskRows, type TableTask } from './TaskRows';
 import './table_tasks.css';
-
-/**
- * What a job is about, which picks its icon (table_tasks.css): readying cards, drawing, discarding
- * from the hand (the hand size check too), searching the deck, playing a card, an asset in play,
- * reading the campaign guide, or another card effect.
- */
-type TaskKind = 'ready' | 'draw' | 'discard' | 'search' | 'play' | 'asset' | 'codex' | 'effect';
-
-/** One job on the dialog: what kind it is, what to do and the card that asked for it, if one did. */
-interface TableTask {
-  readonly kind: TaskKind;
-  readonly text: string;
-  readonly from?: string;
-}
 
 /**
  * The jobs of one investigator, named by their portrait and name, or those that belong to nobody
@@ -39,12 +25,10 @@ interface TaskGroup {
 /**
  * The "At the table" dialog (MF.4): what the players do with their own cards after a step, which
  * the game can't do as it holds no player cards. A page of the guide titled "At the table" under a
- * kicker naming why (the upkeep phase, or "Do this by hand" for a card's effect), one block per
- * investigator with their round portrait, a choice row per job with its icon and the card that
- * asked for it, and one brass Done. The upkeep's draw brings the upkeep's other steps done with
- * player cards (Rules Reference 4.3 to 4.5): readying their exhausted cards before it and
- * discarding down to their hand size after it. The rows can be ticked off as a reminder; Done
- * closes the dialog whatever is ticked, since the game can't check the table.
+ * kicker naming why (the upkeep phase, or "Do this by hand" for a card's effect), one block of
+ * jobs per investigator (`TaskRows`), and one brass Done, which closes it whatever is ticked. The
+ * upkeep's draw brings the upkeep's other steps done with player cards (Rules Reference 4.3 to
+ * 4.5): readying their exhausted cards before it and discarding down to their hand size after it.
  */
 export function TableTasksDialog({
   board,
@@ -170,34 +154,15 @@ export function TableTasksDialog({
         }}
       >
         {groups.map(({ key, investigator, name, tasks }) => (
-          <fieldset
+          <TaskRows
             key={key}
-            data-choices
-            {...(name === undefined && { 'aria-label': t('tableTasks.byHand') })}
-          >
-            {name !== undefined && (
-              <legend>
-                <InvestigatorArt image={investigator?.image} />
-                {name}
-              </legend>
-            )}
-            {tasks.map(({ kind, text, from }, index) => (
-              // One step can ask for the same job twice, so the position keeps the keys apart.
-              <label key={index} data-task={kind}>
-                <input type="checkbox" />
-                <span data-part="key" aria-hidden="true" />
-                <span>
-                  {text}
-                  {from !== undefined && (
-                    <>
-                      {/* A space, so the row's name reads "Draw 1 card Your House". */}{' '}
-                      <span data-part="note">{from}</span>
-                    </>
-                  )}
-                </span>
-              </label>
-            ))}
-          </fieldset>
+            {...(name === undefined
+              ? { label: t('tableTasks.byHand') }
+              : {
+                  investigator: { name, ...(investigator?.image && { image: investigator.image }) },
+                })}
+            tasks={tasks}
+          />
         ))}
         <footer>
           <button type="submit">{t('tableTasks.done')}</button>

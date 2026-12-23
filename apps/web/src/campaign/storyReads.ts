@@ -142,6 +142,12 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
           locations: cardNames(step.at),
         }),
       ];
+    case 'setAsideKeys':
+      return [
+        t('nextScenario.steps.keysSetAside', {
+          keys: step.keys.map((key) => t(`chaosToken.${key}`)).join(', '),
+        }),
+      ];
     case 'byHand':
       return [t(step.textKey)];
     // Nested branches have reads of their own; the rest build the table the players set up

@@ -24,6 +24,7 @@ import {
   scenarioDeckName,
   shuffleScenarioDeck,
   removeReminder,
+  type KeyPlace,
   type Phase,
   setAside,
   skillTest,
@@ -451,6 +452,26 @@ describe('gameLog', () => {
       until,
       source: { cardId: darkRitual, window: 'revealed' },
     });
+
+    expect(lastStepOf(t, table)).toEqual([line]);
+  });
+
+  it.each<{ case: string; to: KeyPlace; line: string }>([
+    { case: 'set aside', to: { kind: 'setAside' }, line: 'The Tablet key is set aside' },
+    {
+      case: 'placed on the Study',
+      to: { kind: 'card', cardId: study },
+      line: 'The Tablet key is placed on Study',
+    },
+    {
+      case: 'taken by Roland',
+      to: { kind: 'investigator', investigatorId: roland },
+      line: 'Roland Banks takes control of the Tablet key',
+    },
+  ])('tells that the Tablet key was $case', ({ to, line }) => {
+    const table = PlayTable.start(rolandsTurn.withSetAsideKeys(['tablet']));
+
+    table.play({ type: 'MoveKey', key: 'tablet', to });
 
     expect(lastStepOf(t, table)).toEqual([line]);
   });

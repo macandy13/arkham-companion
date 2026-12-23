@@ -1,3 +1,4 @@
+import type { Key, KeyPlace } from './keys';
 import type { LastingModifier } from './lasting_modifiers';
 import type { AbilityUse } from './usage_limits';
 import type { TakenAction } from './action_costs';
@@ -858,6 +859,11 @@ export interface GameState {
    * abyss), in the order they were added (`ScenarioCounterChanged`). None when absent.
    */
   counters?: readonly ScenarioCounter[];
+  /**
+   * Where each of the scenario's keys is (`Key`, `KeyPlace`), in the order they were first placed
+   * (`KeyMoved`). None in a scenario without keys.
+   */
+  keys?: Partial<Record<Key, KeyPlace>>;
   /**
    * The keys of the story records the players wrote during this game (`CampaignStoryRecorded`),
    * in the order first written; their values are in `campaign.story`. The resolution writes them
