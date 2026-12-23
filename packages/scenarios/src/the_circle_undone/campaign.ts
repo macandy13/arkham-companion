@@ -8,6 +8,7 @@ import {
 import { disappearanceAtTheTwilightEstate } from '../disappearance_at_the_twilight_estate/scenario';
 import { theWitchingHour } from '../the_witching_hour/scenario';
 import { atDeathsDoorstep } from '../at_deaths_doorstep/scenario';
+import { thePriceOfProgress } from './price_of_progress';
 import { CIRCLE_STORY } from './story';
 
 /** Translation key prefix of the fate choice's words. */
@@ -63,7 +64,7 @@ const chooseYourFate: InterludeDefinition = {
 
 /**
  * The Circle Undone, so far its prologue, Disappearance at the Twilight Estate, The Witching Hour
- * with the choice of fate before it, and At Death's Doorstep; the next scenarios join as they are entered (MC8). The
+ * with the choice of fate before it, and At Death's Doorstep with Interlude II after it; the next scenarios join as they are entered (MC8). The
  * campaign bag is the one its guide lists, which the prologue plays with too. The prologue's
  * evidence and the missing persons' fates are written by hand (`twilightEstateResolutions`).
  */
@@ -71,7 +72,7 @@ export const theCircleUndone: CampaignDefinition = {
   id: campaignDefinitionId('the-circle-undone'),
   scenarios: [disappearanceAtTheTwilightEstate.id, theWitchingHour.id, atDeathsDoorstep.id],
   chaosBag: disappearanceAtTheTwilightEstate.chaosBag,
-  interludes: [chooseYourFate],
+  interludes: [chooseYourFate, thePriceOfProgress],
   log: {
     notes: [
       CIRCLE_STORY.acceptedYourFate,
@@ -80,6 +81,12 @@ export const theCircleUndone: CampaignDefinition = {
       CIRCLE_STORY.escapedTheSpectralRealm,
       CIRCLE_STORY.learnedNothingOfTheLodgesSchemes,
       CIRCLE_STORY.neverSeenOrHeardFromAgain,
+      CIRCLE_STORY.josefDisappearedIntoTheMist,
+      CIRCLE_STORY.rescuedJosef,
+      CIRCLE_STORY.josefIsAlive,
+      CIRCLE_STORY.enemiesOfTheLodge,
+      CIRCLE_STORY.membersOfTheLodge,
+      CIRCLE_STORY.deceivingTheLodge,
     ],
     sheets: [{ kind: 'nameList', record: CIRCLE_STORY.mementosDiscovered }],
   },
