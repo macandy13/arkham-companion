@@ -38,11 +38,47 @@ export const childrenOfBloodTexts = {
           'Jeder Ermittler, der das Szenario mit 2 auf ihm versiegelten Blut-Markern beendet hat, wird Träger der Schwäche The Blood Blight, falls er es nicht schon ist. Legt dann alle versiegelten Blut-Marker zurück in den Chaosbeutel.',
       },
     },
+    bloodMoney: {
+      resolution: {
+        civilianXp:
+          'Jeder Ermittler erhält 1 Bonus-Erfahrung für jeden Zivilisten-Gegner, der bei Szenarioende unter der Szenario-Übersichtskarte lag.',
+        sealedBlood:
+          'Jeder Ermittler, der das Szenario mit 2 auf ihm versiegelten Blut-Markern beendet hat, wird Träger der Schwäche The Blood Blight, falls er es nicht schon ist. Hat mindestens 1 Ermittler The Blood Blight im Deck, kommt die Belohnung Chosen of Zburamoarte in den Spielerkartenvorrat.',
+        sealedBloodOnly:
+          'Jeder Ermittler, der das Szenario mit 2 auf ihm versiegelten Blut-Markern beendet hat, wird Träger der Schwäche The Blood Blight, falls er es nicht schon ist.',
+        epilogueOne: 'Lest Epilog 1 im Kampagnenleitfaden.',
+        epilogueTwo: 'Lest Epilog 2 im Kampagnenleitfaden.',
+        epilogueTwoAndFour: 'Lest Epilog 2 und 4 im Kampagnenleitfaden.',
+        epilogueThree: 'Lest Epilog 3 im Kampagnenleitfaden.',
+      },
+    },
   },
-  scenarios: { riverOfBlood: 'River of Blood', newHorizons: 'New Horizons' },
+  scenarios: {
+    riverOfBlood: 'River of Blood',
+    newHorizons: 'New Horizons',
+    bloodMoney: 'Blood Money',
+  },
   campaigns: { childrenOfBlood: 'Children of Blood' },
   story: {
     childrenOfBlood: {
+      interludes: { 'friends-in-low-places': 'Friends in Low Places' },
+      friendsInLowPlaces: {
+        charlie: {
+          question: 'Der leitende Ermittler entscheidet, was er Charlie Kane sagt.',
+          thank: 'Charlie für die Hilfe danken',
+          join: 'Charlie bitten mitzukommen',
+        },
+        bearer: {
+          question: 'Wird ein Ermittler Träger der Story-Vorteilskarte Charlie Kane?',
+          take: 'Ein Ermittler nimmt Charlie Kane',
+          nobody: 'Niemand nimmt ihn',
+        },
+        bloodBlight: {
+          question: 'Hat ein Ermittler die Schwäche The Blood Blight in seinem Deck?',
+          nobody: 'Kein Ermittler hat sie',
+          someone: 'Mindestens ein Ermittler hat sie',
+        },
+      },
       sparedJuliaStern: { yes: 'Ihr habt Julia Stern verschont.' },
       killedJuliaStern: { yes: 'Ihr habt Julia Stern getötet.' },
       failedToStopJuliaStern: { yes: 'Ihr konntet Julia Stern nicht aufhalten.' },
@@ -51,6 +87,10 @@ export const childrenOfBloodTexts = {
       leftZburamoarteAlive: { yes: 'Ihr habt Zburamoarte am Leben gelassen.' },
       defeatedZburamoarte: { yes: 'Ihr habt Zburamoarte besiegt.' },
       leftToTheCultsMercy: { yes: 'Ihr wart dem Kult ausgeliefert.' },
+      stoppedTheChildrenOfBlood: { yes: 'Ihr habt die Kinder des Blutes aufgehalten.' },
+      failedToStopTheChildrenOfBlood: {
+        yes: 'Ihr konntet die Kinder des Blutes nicht aufhalten.',
+      },
     },
   },
 } satisfies CampaignTexts;

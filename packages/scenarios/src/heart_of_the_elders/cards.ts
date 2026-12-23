@@ -1,0 +1,231 @@
+import {
+  advanceAct,
+  cardCode,
+  cardDbFrom,
+  encounterSetCode,
+  endScenario,
+  exploreAction,
+  fixed,
+  onlyCopy,
+  perInvestigator,
+  placeResourcesOn,
+  resignAction,
+  resolutionId,
+  setAsideCopy,
+  shuffleEncounterDiscard,
+  spawnEnemyAt,
+  whenTokensOnSelf,
+  eachInvestigatorResigns,
+  whenAdvanced,
+  type Ability,
+  type CardDb,
+  type CardStats,
+} from '@arkham/engine';
+import { prey, setBuilders } from '../card_builders';
+import {
+  FORGOTTEN_AGE_SETS,
+  forgottenAgeEncounterCardDefs,
+} from '../the_forgotten_age/encounter_sets';
+
+/**
+ * ArkhamDB encounter set codes of Heart of the Elders, The Forgotten Age's fifth scenario, played
+ * in two parts: the set both parts share, Part 1's Pillars of Judgment, and the shared sets Part
+ * 1's setup gathers.
+ */
+export const HEART_OF_THE_ELDERS_SETS = {
+  heartOfTheElders: encounterSetCode('heart_of_the_elders'),
+  pillarsOfJudgment: encounterSetCode('pillars_of_judgment'),
+  ...FORGOTTEN_AGE_SETS,
+} as const;
+
+/** ArkhamDB card codes of Part 1's cards that its definition refers to by name. */
+export const HEART_OF_THE_ELDERS_CODES = {
+  reference: cardCode('04205'),
+  mouthOfKnYan: cardCode('04206'),
+  theJunglesHeart: cardCode('04207'),
+  settingSun: cardCode('04208'),
+  searchForThePattern: cardCode('04209'),
+  theWingedSerpent: cardCode('04209b'),
+  openingTheMaw: cardCode('04210'),
+  pitfall: cardCode('04215'),
+  poisonousSpores: cardCode('04216'),
+  timeWrackedWoods: cardCode('04217'),
+  stoneAltar: cardCode('04218'),
+  apexStrangleweed: cardCode('04219'),
+  basilisk: cardCode('04220'),
+  ants: cardCode('04221'),
+} as const;
+
+/** Part 1's resolution: R1 once the six pillars open the way into K'n-yan (act 2). */
+export const HEART_OF_THE_ELDERS_RESOLUTIONS = {
+  enteredKnYan: resolutionId('R1'),
+} as const;
+
+const sets = HEART_OF_THE_ELDERS_SETS;
+const codes = HEART_OF_THE_ELDERS_CODES;
+const build = setBuilders(sets.pillarsOfJudgment);
+const heartSet = { set: sets.heartOfTheElders } as const;
+const mouth = onlyCopy(codes.mouthOfKnYan);
+
+/**
+ * Act 2's objective: "If there are 6 pillar tokens on the Mouth of K'n-yan, advance to act 2b."
+ * It sits on the Mouth, as a card notices only the tokens placed on itself (`whenTokensOnSelf`);
+ * the Mouth stays in play for the whole game, and a pillar token placed before act 2 is never a
+ * sixth one, since act 1 has none to place.
+ */
+const sixPillars: Ability = whenTokensOnSelf('resource', fixed(6), advanceAct());
+
+/**
+ * Part 1's own cards as printed, entered by hand from ArkhamDB, the connection symbols read from
+ * the card pictures. The pillar tokens are resources on the Mouth of K'n-yan. Rules are printed
+ * values, keywords, The Winged Serpent's "cannot make attacks of opportunity", the agendas' Explore action, agenda 1 shuffling the encounter discard pile back
+ * as it advances, agenda 2 making each investigator resign, the Mouth's Resign, act 1 turning
+ * over into The Winged Serpent at the Mouth, act 2's pillar action (1 [per_investigator] clues
+ * from the investigators at the Mouth) and its objective, which leads to Resolution 1. By hand,
+ * from the cards' details: agenda 1's lookout and the Mouth's compass action ("check your
+ * supplies"), The Winged Serpent's and the Basilisks' forced abilities after a pillar token,
+ * Apex Strangleweed's pocket knife, Time-Wracked Woods' action, Stone Altar's chaos token, and
+ * the treacheries, which are marked `byHand`.
+ */
+const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
+  build.agenda({
+    code: codes.theJunglesHeart,
+    name: "The Jungle's Heart",
+    stage: 1,
+    doom: 5,
+    actions: [exploreAction()],
+    abilities: [whenAdvanced(shuffleEncounterDiscard())],
+  }),
+  build.agenda({
+    code: codes.settingSun,
+    name: 'Setting Sun',
+    stage: 2,
+    doom: 5,
+    actions: [exploreAction()],
+    // "Each surviving investigator immediately resigns", so the game ends without a resolution.
+    abilities: [whenAdvanced(eachInvestigatorResigns())],
+  }),
+  build.act({
+    code: codes.searchForThePattern,
+    name: 'Search for the Pattern',
+    stage: 1,
+    cluesPerInvestigator: 2,
+    abilities: [whenAdvanced(spawnEnemyAt(setAsideCopy(codes.theWingedSerpent), mouth))],
+  }),
+  build.act({
+    code: codes.openingTheMaw,
+    name: 'Opening the Maw',
+    stage: 2,
+    actions: [
+      {
+        cost: { spend: 'groupClues', amount: perInvestigator(1), at: codes.mouthOfKnYan },
+        effects: [placeResourcesOn(mouth, 1)],
+      },
+    ],
+    abilities: [whenAdvanced(endScenario(HEART_OF_THE_ELDERS_RESOLUTIONS.enteredKnYan))],
+  }),
+  build.enemy({
+    code: codes.theWingedSerpent,
+    name: 'The Winged Serpent',
+    traits: ['Monster', 'Serpent', 'Elite'],
+    fight: 8,
+    evade: 5,
+    damage: 1,
+    horror: 1,
+    keywords: [{ name: 'alert' }, { name: 'hunter' }, { name: 'massive' }],
+    restrictions: [{ cannot: 'attackOfOpportunity', of: 'self' }],
+  }),
+  build.location({
+    ...heartSet,
+    code: codes.mouthOfKnYan,
+    name: "Mouth of K'n-yan",
+    traits: ['Cave'],
+    shroud: 2,
+    cluesPerInvestigator: 0,
+    symbol: 'double_slash',
+    connectsTo: ['tilde', 't', 'hourglass'],
+    actions: [resignAction()],
+    abilities: [sixPillars],
+  }),
+  build.treachery({
+    ...heartSet,
+    code: codes.pitfall,
+    name: 'Pitfall',
+    traits: ['Trap'],
+    quantity: 3,
+    keywords: [{ name: 'peril' }],
+    byHand: true,
+  }),
+  build.treachery({
+    ...heartSet,
+    code: codes.poisonousSpores,
+    name: 'Poisonous Spores',
+    traits: ['Hazard'],
+    quantity: 3,
+    byHand: true,
+  }),
+  build.location({
+    code: codes.timeWrackedWoods,
+    name: 'Time-Wracked Woods',
+    singleSided: true,
+    traits: ['Jungle'],
+    shroud: 4,
+    cluesPerInvestigator: 2,
+    victory: 1,
+    symbol: 'circle',
+    connectsTo: ['square', 'diamond', 'moon'],
+  }),
+  build.location({
+    code: codes.stoneAltar,
+    name: 'Stone Altar',
+    singleSided: true,
+    traits: ['Ancient', 'Ruins'],
+    shroud: 3,
+    cluesPerInvestigator: 1,
+    victory: 1,
+    symbol: 'hourglass',
+    connectsTo: ['triangle', 'heart', 'double_slash'],
+  }),
+  build.enemy({
+    code: codes.apexStrangleweed,
+    name: 'Apex Strangleweed',
+    traits: ['Creature', 'Flora'],
+    quantity: 2,
+    fight: 3,
+    evade: 3,
+    health: fixed(6),
+    damage: 1,
+    horror: 1,
+    victory: 1,
+    keywords: [{ name: 'alert' }, { name: 'retaliate' }],
+  }),
+  build.enemy({
+    code: codes.basilisk,
+    name: 'Basilisk',
+    traits: ['Monster', 'Serpent'],
+    quantity: 2,
+    fight: 4,
+    evade: 4,
+    health: fixed(4),
+    damage: 2,
+    horror: 0,
+    vengeance: 2,
+    keywords: [prey("Nearest to the Mouth of K'n-yan"), { name: 'hunter' }],
+  }),
+  build.treachery({
+    code: codes.ants,
+    name: 'Ants!',
+    traits: ['Hazard'],
+    quantity: 3,
+    byHand: true,
+  }),
+];
+
+/** Every card Part 1 plays with: its own and the shared Forgotten Age sets. */
+export const heartOfTheEldersCardDefs: readonly CardStats[] = [
+  ...heartOfTheEldersOwnCardDefs,
+  ...forgottenAgeEncounterCardDefs,
+];
+
+/** Card data for Heart of the Elders, Part 1; put it in the `EngineContext` to play it. */
+export const heartOfTheEldersCards: CardDb = cardDbFrom(heartOfTheEldersCardDefs);
