@@ -40,7 +40,7 @@ export const theForgottenAgeTexts = {
       },
       expeditionsEnd: {
         relic:
-          'Zurück in Arkham: Entscheidet gemeinsam, was mit dem Relikt der Zeitalter geschieht:',
+          'Zurück in Arkham entscheidet der Ermittlungsleiter, was mit dem Relikt der Zeitalter geschieht:',
         museum: 'Es gehört in ein Museum: Gebt es Alejandro, damit er es erforscht.',
         hide: 'Es ist zu gefährlich, um es auszustellen: Versteckt es bei Harlan Earnstone.',
         removeAlejandro: 'Ist Alejandro Vela im Deck eines Ermittlers, entfernt ihn daraus.',

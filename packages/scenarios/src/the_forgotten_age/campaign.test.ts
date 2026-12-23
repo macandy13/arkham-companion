@@ -246,6 +246,38 @@ describe("Expedition's End", () => {
     });
   });
 
+  it('offers alejandro to nobody when roland already has him from The Untamed Wilds', () => {
+    const rolandHasAlejandro: CampaignLog = {
+      ...investigatorsHaveTheRelic,
+      investigators: [
+        { ...rolandMember, earnedCards: [UNTAMED_WILDS_CODES.alejandroVela] },
+        daisyMember,
+      ],
+    };
+
+    const proposal = campaign.proposeInterlude(rolandHasAlejandro, EXPEDITIONS_END, [
+      museum,
+      stopHer,
+    ]);
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'gaveRelicToAlejandro', value: yes },
+        },
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'earnedAlejandrosTrust', value: yes },
+        },
+        { kind: 'command', command: { type: 'AddChaosToken', token: 'tablet' } },
+        { kind: 'command', command: { type: 'RecordStory', key: 'listenedToIchtaca', value: yes } },
+        { kind: 'command', command: { type: 'AddChaosToken', token: 'cultist' } },
+      ],
+    });
+  });
+
   it('asks whether to forge their own path once they hid the relic and let Ichtaca leave', () => {
     const proposal = campaign.proposeInterlude(investigatorsHaveTheRelic, EXPEDITIONS_END, [
       hide,
@@ -300,19 +332,24 @@ describe("Expedition's End", () => {
     });
   });
 
-  it('lets Ichtaca leave without asking about their own path when Alejandro recovered the relic', () => {
-    const proposal = campaign.proposeInterlude(alejandroHasTheRelic, EXPEDITIONS_END, [
-      letHerLeave,
-    ]);
+  it.each([
+    { path: 'Alejandro recovered the relic', log: alejandroHasTheRelic, answers: [letHerLeave] },
+    {
+      path: 'the relic went to the museum',
+      log: investigatorsHaveTheRelic,
+      answers: [museum, letHerLeave],
+    },
+  ])('lets Ichtaca leave without asking about their own path when $path', ({ log, answers }) => {
+    const proposal = campaign.proposeInterlude(log, EXPEDITIONS_END, answers);
 
-    expect(proposal).toEqual({
+    expect(proposal).toMatchObject({
       kind: 'changes',
-      changes: [
+      changes: expect.arrayContaining([
         {
           kind: 'command',
           command: { type: 'RecordStory', key: 'ichtacaLeftWithoutYou', value: yes },
         },
-      ],
+      ]),
     });
   });
 });

@@ -37,7 +37,7 @@ export const theForgottenAgeTexts = {
         'expeditions-end': "Expedition's End",
       },
       expeditionsEnd: {
-        relic: 'Back in Arkham, decide as a group what happens to the Relic of Ages:',
+        relic: 'Back in Arkham, the lead investigator decides what happens to the Relic of Ages:',
         museum: 'It belongs in a museum: give it to Alejandro to study.',
         hide: 'It is too dangerous to show: hide it with Harlan Earnstone.',
         removeAlejandro: 'If Alejandro Vela is in an investigator’s deck, remove him from it.',
