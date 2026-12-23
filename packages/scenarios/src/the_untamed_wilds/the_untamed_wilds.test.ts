@@ -173,6 +173,21 @@ describe('The Untamed Wilds chaos tokens at the start, the camp the one location
   });
 });
 
+describe('The Untamed Wilds agenda 2, Intruders', () => {
+  it('defeats each investigator as it advances, ending the game without a resolution', () => {
+    const ended = stateAfter(
+      ctx,
+      started(),
+      { type: 'Advance', deck: 'agenda' },
+      { type: 'Advance', deck: 'agenda' },
+    );
+
+    expect(ended.investigators.map(({ status }) => status)).toEqual(['defeated', 'defeated']);
+    expect(ended.meta).toMatchObject({ ended: true });
+    expect(ended.meta.resolution).toBeUndefined();
+  });
+});
+
 describe('The Untamed Wilds acts 3a', () => {
   it.each([
     { name: 'Search for the Ruins', act: UNTAMED_WILDS_CODES.searchForTheRuins, resolution: 'R1' },
