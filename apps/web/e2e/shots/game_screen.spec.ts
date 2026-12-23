@@ -40,6 +40,35 @@ test('the house map with Roland Banks in the Hallway', async ({ page }) => {
   await expect(hallway.getByRole('img', { name: 'Roland Banks' })).toBeVisible();
 });
 
+// Zoomed in as far as the map goes, its tiles are drawn wide enough to reach the near level
+// (ML.6b): the Hallway's card text lies on a sheet over its art's lower half; the other rooms,
+// whose cards the mock catalog prints no text for, keep their art clear.
+test('the house map zoomed in to the near level, the Hallway’s card text on its art', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    'a phone zooms the house no closer than the middle level; its location mode prints the text',
+  );
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+  const house = page.getByRole('figure', { name: 'House' });
+  const hallway = house.getByRole('group', { name: 'Hallway' });
+
+  // Three presses zoom as far as the map goes (`MAX_ZOOM`).
+  const zoomIn = house.getByRole('button', { name: 'Zoom in' });
+  await zoomIn.click();
+  await zoomIn.click();
+  await zoomIn.click();
+  await hallway.scrollIntoViewIfNeeded();
+
+  await expect(hallway.getByRole('region', { name: 'Card text' })).toContainText(
+    'Mock text for the screenshots',
+  );
+});
+
 test('the rooms in front of Roland Banks and Daisy Walker, each in their own lane', async ({
   page,
 }) => {

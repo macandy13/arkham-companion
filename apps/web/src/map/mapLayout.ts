@@ -209,6 +209,18 @@ const STRIP = {
 export const SHEET = { height: 72 } as const;
 
 /**
+ * Where the text sheet lies on a map tile at the near level (ML.6b, `TileLevel`): over the art's
+ * lower half, between the pills under the name plate and the foot's arch, in from the pawns' and
+ * enemies' columns at the edges, since a tile on the map can't grow into the row below it.
+ */
+export const SHEET_OVER_ART: Box = {
+  x: CONTENT.pawnRadius + CONTENT.pawnGap,
+  y: 78,
+  width: TILE.width - 2 * (CONTENT.pawnRadius + CONTENT.pawnGap),
+  height: 44,
+};
+
+/**
  * How many strips a tile shows on the map: two, so they fit the row gap above the next row of
  * tiles; more attached cards fold into the second (`+n`, `AttachedStrips`).
  */

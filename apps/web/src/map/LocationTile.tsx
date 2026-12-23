@@ -48,7 +48,9 @@ import {
   stripsBox,
   PILLS_BOX,
   SHEET,
+  SHEET_OVER_ART,
   TILE,
+  type Box,
   type Point,
 } from './mapLayout';
 import type { DragHandlers } from './usePieceDrag';
@@ -128,8 +130,9 @@ export function LocationTile({
   stripActions?: StripActions;
   /**
    * The location's card (`BoardView.cardFace`), whose lower half slides out under the art as a
-   * text sheet where the location is shown whole (the details and the location mode); none on
-   * the map.
+   * text sheet where the location is shown whole (the details and the location mode), or lies
+   * over the art's lower half on the map at the near level (`SHEET_OVER_ART`); none on the map at
+   * the other levels.
    */
   sheet?: CardFaceView;
   enemies: readonly MapEnemyView[];
@@ -152,7 +155,10 @@ export function LocationTile({
   ];
   // At the far level the discs grow around their centres, in the drawing rather than the
   // stylesheet, so a count's pulse (`data-changed`) still scales them from their grown size.
-  const far = useContext(TileLevelContext) === 'far';
+  const level = useContext(TileLevelContext);
+  const far = level === 'far';
+  // On the map the near level's sheet can't hang below the tile, where the next row lies.
+  const sheetBox = level === 'near' ? SHEET_OVER_ART : undefined;
   const grown = (centre: Point) =>
     far ? shrinkAround(centre, LOCATION_FACE.farDiscScale) : undefined;
   const pressedAt = useRef<Point>(undefined);
@@ -183,10 +189,10 @@ export function LocationTile({
     >
       <AttachedStrips
         cards={attached}
-        top={TILE.height + (sheet ? SHEET.height : 0)}
+        top={TILE.height + (sheet && !sheetBox ? SHEET.height : 0)}
         {...(stripActions ? { actions: stripActions } : {})}
       />
-      {sheet && <TextSheet card={sheet} location={location} />}
+      {sheet && !sheetBox && <TextSheet card={sheet} location={location} box={SHEET_BELOW} />}
       <rect width={TILE.width} height={TILE.height} />
       <rect {...ART_WINDOW} />
       {picture && <ArtWindow picture={picture} area={LOCATION_ART} box={ART_WINDOW} />}
@@ -235,6 +241,7 @@ export function LocationTile({
           );
         })}
       </g>
+      {sheet && sheetBox && <TextSheet card={sheet} location={location} box={sheetBox} />}
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
       <LocationPills location={location} reminders={remindersOn({ card: location.id })} />
@@ -604,15 +611,28 @@ function AttachedStrips({
  * printed card ends its text. The tile's frame continues round it, so tile and sheet read as one
  * card. Named for assistive technology, since its text is the card's.
  */
-function TextSheet({ card, location }: { card: CardFaceView; location: LocationView }) {
+function TextSheet({
+  card,
+  location,
+  box,
+}: {
+  card: CardFaceView;
+  location: LocationView;
+  /** Where it lies: under the art (`SHEET_BELOW`), or over it on the map (`SHEET_OVER_ART`). */
+  box: Box;
+}) {
   const { t } = useTranslation();
   const texts = useCardTexts(card.code);
   const text = location.revealed ? texts?.text : texts?.backText;
   const victory = location.revealed ? location.victory : undefined;
+  // Over the art an empty sheet would only hide it; under the art it is the card's lower half.
+  if (box === SHEET_OVER_ART && card.traits.length === 0 && !text && victory === undefined) {
+    return null;
+  }
   return (
     <g data-part="sheet">
-      <rect y={TILE.height} width={TILE.width} height={SHEET.height} />
-      <foreignObject x={0} y={TILE.height} width={TILE.width} height={SHEET.height}>
+      <rect {...box} />
+      <foreignObject {...box}>
         <section aria-label={t('map.cardText')}>
           {card.traits.length > 0 && <p data-part="traits">{sentences(card.traits)}</p>}
           {text && (
@@ -628,6 +648,9 @@ function TextSheet({ card, location }: { card: CardFaceView; location: LocationV
     </g>
   );
 }
+
+/** The text sheet under the tile's art, as wide as the tile (`SHEET`). */
+const SHEET_BELOW: Box = { x: 0, y: TILE.height, width: TILE.width, height: SHEET.height };
 
 /** How long a text may get before the sheet sets it smaller, so it stays on the sheet. */
 const LONG_SHEET_TEXT = 220;
