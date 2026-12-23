@@ -1227,6 +1227,16 @@ export function placeResourcesOnSelf(amount: number): AbilityEffect {
   return tokenMove('resource', amount, 'pool', { card: { ref: 'self' } });
 }
 
+/**
+ * "Add 1 resource to the Mouth of K'n-yan, as a pillar token": resources from the token pool on
+ * `card` (`MoveTokens`).
+ */
+export function placeResourcesOn(card: InstanceId, amount: number): MoveTokens;
+export function placeResourcesOn(card: RelativeCard, amount: number): AbilityEffect;
+export function placeResourcesOn(card: InstanceId | RelativeCard, amount: number): TokenMove {
+  return tokenMove('resource', amount, 'pool', { card });
+}
+
 /** "Place N doom on the current agenda": doom from the token pool (`MoveTokens`). */
 export function placeDoomOnAgenda(amount: number): TokenMove {
   return tokenMove('doom', amount, 'pool', 'currentAgenda');
@@ -1489,7 +1499,7 @@ export function defeatEnemy(enemy: InstanceId | RelativeCard): DefeatEnemy & Abi
 
 /**
  * "It engages you" (`EngageEnemy`): from any location, into the investigator's threat area; a
- * massive enemy or one engaged with them already stays as it is.
+ * massive enemy, one that cannot be engaged or one engaged with them already stays as it is.
  */
 export function engagesYou(
   enemy: RelativeCard = { ref: 'self' },
