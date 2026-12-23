@@ -233,18 +233,23 @@ export const JUNGLE_BECKONS: InterludeDefinition = {
  * Heart of the Elders, Part 1's "If 6 paths are known to you, skip this scenario and proceed
  * immediately to Resolution 1", read after The Jungle Beckons (both follow The Boundary Beyond,
  * and the campaign lists this one later). Part 1 then counts as won with Resolution 1, whose steps
- * come down to its last line, as nothing was played: the jungle watches nothing ("If 6 paths are
- * known to you, skip this"), the victory display is empty, so no experience, and nobody was
- * poisoned in it; the investigators may not change their decks before Part 2 (by hand). The
- * introduction's choice of whom to consult only decides which story asset starts Part 1 in play,
- * so a skipped game doesn't ask it.
+ * come down to its last line, as nothing was played: the victory display is empty, so the jungle
+ * watches would name no card and earn no experience, and nobody was poisoned in it; the
+ * investigators may not change their decks before Part 2 (by hand). The introduction's choice of
+ * whom to consult only decides which story asset starts Part 1 in play, so a skipped game doesn't
+ * ask it. The Jungle Beckons' effects on "the next scenario" (Low on Rations, a canteen's clue, no
+ * mulligan when out of gas) are read in Part 1's setup; whether they carry over to Part 2 when
+ * Part 1 is skipped the guide doesn't say, so the players decide (by hand).
  */
 export const SIX_PATHS_KNOWN: InterludeDefinition = {
   id: interludeId('six-paths-known'),
   afterScenario: theBoundaryBeyond.id,
   when: { kind: 'story', story: { kind: 'atLeastCount', key: story.pathsKnown, count: 6 } },
   skipsTo: HEART_OF_THE_ELDERS_RESOLUTIONS.enteredKnYan,
-  steps: [{ kind: 'byHand', textKey: 'scenario.heartOfTheEldersPartOne.resolution.noDeckChanges' }],
+  steps: [
+    { kind: 'byHand', textKey: 'scenario.heartOfTheEldersPartOne.resolution.noDeckChanges' },
+    { kind: 'byHand', textKey: 'story.theForgottenAge.sixPathsKnown.jungleBeckons' },
+  ],
 };
 
 /**

@@ -90,7 +90,7 @@ export const theForgottenAgeTexts = {
     heartOfTheEldersPartOne: {
       setup: {
         consult:
-          'Lest die Einleitung. Spielt ihr dieses Szenario erneut, befragt dieselbe Person wie zuvor. Wen befragt ihr? Ichtaca (wenn ein Ermittler sie im Deck hat), Alejandro Vela (wenn ein Ermittler ihn im Deck hat) oder das Expeditionstagebuch (wenn ein Ermittler es im Deck hat): Dieser Ermittler beginnt das Szenario mit dieser Karte im Spiel.',
+          'Lest die Einleitung. Spielt ihr dieses Szenario erneut, befragt dieselbe Person wie zuvor. Wen befragt ihr? Ichtaca (wenn ein Ermittler sie im Deck hat), Alejandro Vela (wenn ein Ermittler ihn im Deck hat) oder das Expeditionstagebuch (wenn ein Ermittler es im Deck hat) oder niemanden: Der Ermittler mit dieser Karte beginnt das Szenario mit dieser Karte im Spiel.',
         fromTheLog:
           'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten. Ein Ermittler mit knappen Rationen beginnt mit 3 Ressourcen weniger.',
         noMulligan:
@@ -104,7 +104,7 @@ export const theForgottenAgeTexts = {
         poisoned:
           'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
         noDeckChanges:
-          'Zwischen Teil 1 und Teil 2 dürfen die Ermittler keine Erfahrung ausgeben und ihre Decks nicht ändern.',
+          'Zwischen Teil 1 und Teil 2 dürfen die Ermittler keine Erfahrung ausgeben und ihre Decks nicht ändern, außer Karten der Stufe 0 zu nehmen, um eine gültige Deckgröße zu behalten.',
       },
     },
     heartOfTheEldersPartTwo: {
@@ -139,6 +139,10 @@ export const theForgottenAgeTexts = {
         'the-drive-south': 'Die Fahrt nach Süden',
         'the-jungle-beckons': 'Der Ruf des Dschungels',
         'six-paths-known': 'Sechs bekannte Pfade',
+      },
+      sixPathsKnown: {
+        jungleBeckons:
+          'Die Folgen von Der Ruf des Dschungels für das nächste Szenario (3 Ressourcen weniger bei knappen Rationen, der Hinweis der Feldflasche, kein Mulligan ohne Benzin) galten Teil 1. Der Kampagnenleitfaden sagt nicht, ob sie für Teil 2 gelten: Entscheidet gemeinsam.',
       },
       resupplyPoint: {
         hospital:

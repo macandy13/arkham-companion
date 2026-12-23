@@ -87,7 +87,7 @@ export const theForgottenAgeTexts = {
     heartOfTheEldersPartOne: {
       setup: {
         consult:
-          'Read the introduction. If you are replaying this scenario, consult the same one as before. Who do you consult? Ichtaca (if an investigator has her in their deck), Alejandro Vela (if an investigator has him in their deck) or the Expedition Journal (if an investigator has it in their deck): that investigator begins the scenario with that card in play.',
+          'Read the introduction. If you are replaying this scenario, consult the same one as before. Who do you consult? Ichtaca (if an investigator has her in their deck), Alejandro Vela (if an investigator has him in their deck) or the Expedition Journal (if an investigator has it in their deck), or nobody: the investigator with that card begins the scenario with that card in play.',
         fromTheLog:
           "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones. An investigator Low on Rations begins with 3 fewer resources.",
         noMulligan:
@@ -101,7 +101,7 @@ export const theForgottenAgeTexts = {
         poisoned:
           'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
         noDeckChanges:
-          'Investigators may not spend experience or change their decks between Part 1 and Part 2.',
+          'Investigators may not spend experience or change their decks between Part 1 and Part 2, except to take level 0 cards to keep a legal deck size.',
       },
     },
     heartOfTheEldersPartTwo: {
@@ -137,6 +137,10 @@ export const theForgottenAgeTexts = {
         'the-drive-south': 'The Drive South',
         'the-jungle-beckons': 'The Jungle Beckons',
         'six-paths-known': 'Six Paths Known',
+      },
+      sixPathsKnown: {
+        jungleBeckons:
+          "The Jungle Beckons' effects on the next scenario (Low on Rations' 3 fewer resources, a canteen's clue, no mulligan when out of gas) were meant for Part 1. The guide doesn't say whether they carry over to Part 2: decide as a group.",
       },
       resupplyPoint: {
         hospital:
