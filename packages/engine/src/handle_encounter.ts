@@ -13,6 +13,7 @@ import type {
   DrawCard,
   DrawEncounterCards,
   DrawWeakness,
+  ShuffleEncounterDeck,
   ShuffleEncounterDiscard,
   ShuffleScenarioDeck,
   Explore,
@@ -57,6 +58,7 @@ import {
   encounterDeck,
   encounterDiscard,
   resolvingZone,
+  namedEncounterDeck,
   sameZone,
   scenarioDeck,
   setAside,
@@ -436,9 +438,15 @@ function discardedFromDeck(ctx: EngineContext, state: GameState, card: CardInsta
   return cardMoved(state, card, discardPileOf(ctx, card), 0);
 }
 
-/** `ShuffleEncounterDeck`: the deck in a new order; an empty deck stays as it is. */
-export function handleShuffleEncounterDeck(state: GameState): DeckShuffled[] {
-  return shuffleZone(state, encounterDeck);
+/**
+ * `ShuffleEncounterDeck`: the deck (the standard one, or the second deck `deck` names) in a new
+ * order; an empty deck stays as it is.
+ */
+export function handleShuffleEncounterDeck(
+  state: GameState,
+  cmd: ShuffleEncounterDeck,
+): DeckShuffled[] {
+  return shuffleZone(state, cmd.deck === undefined ? encounterDeck : namedEncounterDeck(cmd.deck));
 }
 
 /**

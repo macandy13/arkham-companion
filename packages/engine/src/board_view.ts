@@ -164,11 +164,14 @@ import { SKILL_TEST_OUTCOMES } from './state';
 import {
   encounterDeck,
   encounterDiscard,
+  namedEncounterDeck,
+  namedEncounterDiscard,
   nextToDeck,
   resolvingZone,
   scenarioDeck,
   setAside,
   victoryDisplay,
+  type EncounterDeckName,
   type ScenarioDeck,
   type Zone,
 } from './zone';
@@ -722,6 +725,23 @@ export interface EncounterPilesView {
    * empty, then any other deck that holds cards (one a test or a card effect filled).
    */
   scenarioDecks: readonly ScenarioDeckView[];
+  /**
+   * The scenario's second encounter deck (`ScenarioDefinition.secondEncounterDeck`, The Wages of
+   * Sin's spectral deck) with its own discard pile, which the screen shows beside the standard
+   * ones; none in a scenario with one encounter deck.
+   */
+  secondDeck?: SecondEncounterPilesView;
+}
+
+/**
+ * The second encounter deck as the screen shows it (`EncounterPilesView.secondDeck`): its name,
+ * which the screen translates, its cards top first (seen only while the players search it) and its
+ * discard pile top first.
+ */
+export interface SecondEncounterPilesView {
+  name: EncounterDeckName;
+  deck: readonly EncounterCardView[];
+  discard: readonly EncounterCardView[];
 }
 
 /**
@@ -776,14 +796,10 @@ export interface ResolvingCardView extends EncounterCardView {
  * other zone (a deck of the act or agenda, out of the game) is `elsewhere`.
  */
 export type CardPlaceView =
+  /** In an encounter deck or discard pile: the second deck's by its name (`deck`). */
+  | { kind: 'encounterDeck' | 'encounterDiscard'; deck?: EncounterDeckName }
   | {
-      kind:
-        | 'encounterDeck'
-        | 'encounterDiscard'
-        | 'setAside'
-        | 'victoryDisplay'
-        | 'resolving'
-        | 'elsewhere';
+      kind: 'setAside' | 'victoryDisplay' | 'resolving' | 'elsewhere';
     }
   | { kind: 'threatArea' | 'engaged' | 'playArea'; investigator: InvestigatorId }
   | { kind: 'atLocation'; location: CardName }
@@ -1146,6 +1162,7 @@ export class BoardView {
    * cards beneath the act or next to the act or agenda deck.
    */
   get encounter(): EncounterPilesView {
+    const second = this.ctx.scenario?.secondEncounterDeck;
     const cardsIn = (zone: Zone) =>
       cardsInZone(this.state, zone).map((id) =>
         encounterCardView(this.ctx, requireCard(this.state.cards, id)),
@@ -1166,6 +1183,13 @@ export class BoardView {
         deck,
         cards: cardsIn(scenarioDeck(deck)),
       })),
+      ...(second && {
+        secondDeck: {
+          name: second.name,
+          deck: cardsIn(namedEncounterDeck(second.name)),
+          discard: cardsIn(namedEncounterDiscard(second.name)),
+        },
+      }),
     };
   }
 
@@ -1228,6 +1252,7 @@ export class BoardView {
     switch (zone.kind) {
       case 'encounterDeck':
       case 'encounterDiscard':
+        return zone.deck === undefined ? { kind: zone.kind } : { kind: zone.kind, deck: zone.deck };
       case 'setAside':
       case 'victoryDisplay':
       case 'resolving':

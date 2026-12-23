@@ -332,7 +332,7 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: (ctx, state, cmd) => handleShuffleEncounterDiscard(ctx, state, cmd),
   },
   DiscardEncounterCardsUntil: { handle: handleDiscardEncounterCardsUntil },
-  ShuffleEncounterDeck: { handle: (_ctx, state) => handleShuffleEncounterDeck(state) },
+  ShuffleEncounterDeck: { handle: (_ctx, state, cmd) => handleShuffleEncounterDeck(state, cmd) },
   ShuffleScenarioDeck: { handle: (_ctx, state, cmd) => handleShuffleScenarioDeck(state, cmd) },
   EngageReadyEnemies: { handle: readyEnemyEngagements },
   // `handle` turns it into an `ability` step before any handler would see it.
