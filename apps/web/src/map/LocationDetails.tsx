@@ -27,16 +27,17 @@ import { CardReminders } from '../screens/CardReminders';
 import { useDismiss } from '../screens/useDismiss';
 import type { ClueSpend, GameActions } from '../state/gameActions';
 import { CardPatterns } from './CardPatterns';
+import { LocationCard } from './LocationCard';
 import { LocationBubble } from './LocationBubble';
 import { attachedStripCount, LocationTile, type StripActions } from './LocationTile';
-import { drawingBox, viewBoxOf } from './mapLayout';
+import { drawingBox, SHEET, viewBoxOf } from './mapLayout';
 import { usePlay } from '../screens/PlayContext';
 import { CardStats } from '../screens/CardStats';
 
 /**
  * One location in full, opened by a tap on its tile or its details button on a tablet or wider,
- * on the card shell (`DetailsDialog`): the location drawn as its card beside the page, the same
- * drawing as its tile with the pieces on it (`LocationCard`), its name as the title, its shroud
+ * on the card shell (`DetailsDialog`): the location drawn as its portrait card beside the page
+ * (`LocationDetailsCard`), its name as the title, its shroud
  * and the clues left of its clue value for the player count (`LocationValues`), and the page's
  * parts (`LocationPage`). Escape and its × close it. A move closes it, since the players look
  * elsewhere then; an investigation keeps it open and shows its test's decision in place of the
@@ -58,7 +59,7 @@ export function LocationDetails({
       hosted={hosted}
       name="location"
       card={board.cardFace(location.id)}
-      drawn={<LocationCard board={board} location={location} />}
+      drawn={<LocationDetailsCard board={board} location={location} />}
       title={location.name}
       onClose={onClose}
     >
@@ -479,24 +480,20 @@ function locationActions(
 }
 
 /**
- * The location drawn as its card, the same drawing as its tile on the map (with its pieces, but
- * no details button), at the size of a zoomed card. It is one image to assistive technology,
- * since the details dialog wraps it in the button that zooms it, which can't hold the pieces'
- * own controls; who is there reads on the map's tile. The dialog fans the attached cards beside
- * it (`AttachedCards`). A double tap on it opens the bubble of its tokens (`useTokenBubble`).
+ * The location drawn as its portrait card (`LocationCard`), at the size of a zoomed card, beside
+ * the details' page; the map alone draws it as a landscape tile. The dialog fans the attached
+ * cards beside it (`AttachedCards`), and who is there reads on the map's tile. A double tap on it
+ * opens the bubble of its tokens (`useTokenBubble`).
  */
-function LocationCard({ board, location }: { board: BoardView; location: LocationView }) {
-  const { t } = useTranslation();
+function LocationDetailsCard({ board, location }: { board: BoardView; location: LocationView }) {
   const bubble = useTokenBubble(board, location);
   return (
     <>
-      <svg
-        role="img"
-        aria-label={t('location.card', { name: location.name })}
-        viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }]))}
-      >
-        <LocationDrawing board={board} location={location} onDoubleTap={bubble.onDoubleTap} />
-      </svg>
+      <LocationCard
+        location={location}
+        card={board.cardFace(location.id)}
+        onDoubleTap={bubble.onDoubleTap}
+      />
       {bubble.view}
     </>
   );
@@ -556,7 +553,7 @@ function InteractiveLocationCard({
       <svg
         role="group"
         aria-label={t('location.card', { name: location.name })}
-        viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }], strips))}
+        viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }], strips, SHEET.height))}
       >
         <LocationDrawing
           board={board}
@@ -574,7 +571,10 @@ function InteractiveLocationCard({
   );
 }
 
-/** The inside of a location's card: its tile at the origin with the pieces and attached cards on it. */
+/**
+ * The inside of a location's card: its tile at the origin with the pieces and attached cards on it,
+ * and its card's text sheet under the art (`SHEET`), since here the location is shown whole.
+ */
 function LocationDrawing({
   board,
   location,
@@ -596,6 +596,7 @@ function LocationDrawing({
         attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
         remindersOn={(holder) => board.remindersOn(holder)}
         {...(stripActions ? { stripActions } : {})}
+        sheet={board.cardFace(location.id)}
         enemies={board.enemiesAt(location.id)}
         investigators={board.investigatorsAt(location.id)}
         turnOrder={board}

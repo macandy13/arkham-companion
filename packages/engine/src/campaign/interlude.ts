@@ -3,6 +3,7 @@ import type { CampaignCommand } from './campaign_commands';
 import type { CampaignDefinition } from './campaign_definition';
 import {
   countRecord,
+  listRecord,
   findInvestigator,
   logConditionHolds,
   suppliesOf,
@@ -168,6 +169,7 @@ function logReader(log: CampaignLog): StepReader<'log'> {
     // An interlude has no `addVengeance` step, as it has no victory display.
     vengeance: () => 0,
     storyCount: (key) => countRecord(log.story[key]),
+    storyNames: (key) => listRecord(log.story[key]),
     carried: (code, supply) => {
       const member = findInvestigator(log, code);
       return member ? suppliesOf(member, supply) : 0;
