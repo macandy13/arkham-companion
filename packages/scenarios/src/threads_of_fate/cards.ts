@@ -7,6 +7,7 @@ import {
   fixed,
   resignAction,
   resolutionId,
+  shuffleEncounterDiscard,
   trait,
   whenAdvanced,
   type CardDb,
@@ -112,18 +113,18 @@ function backedBy(act: CardStats, back: string): CardStats {
 
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
- * from the card pictures. Rules are printed values, keywords, the agendas' Resign, agenda 3
- * defeating everyone as it advances, the stage 1 and 2 acts' clue spends at their location. The
+ * from the card pictures. Rules are printed values, keywords, the agendas' Resign, agendas 1 and 2
+ * shuffling the encounter discard pile into the deck as they advance, agenda 3 defeating everyone
+ * with 1 mental trauma as it advances, the stage 1 and 2 acts' clue spends at their location. The
  * three act decks run side by side (`ScenarioDefinition.furtherActDecks`). By hand, from the
- * cards' details: the agendas' extra doom when fewer act decks are in play, agenda 3's mental
- * trauma, the reverse sides of the acts (an act whose reverse side is a card of its own puts that
+ * cards' details: the agendas' extra doom when fewer act decks are in play, the reverse sides of the acts (an act whose reverse side is a card of its own puts that
  * set-aside card into play; the others attach Alejandro Vela or the Relic of Ages, spawn enemies
  * and remember Ichtaca's prey or destinations), the objectives of the acts that advance with clues
  * on a Bystander or a card leaving play, the Black Cave's no-clues condition, Velma's Diner's,
  * the Police Station's and Train Tracks' actions, the Town Hall's hand limit, the Bystanders'
  * Parleys, the Elite versions' switch, and the shroud and health the stage 3 acts add.
  * "Easttown is connected to …" (and Northside's, Downtown's) is a connection the investigators
- * add by hand for a location that comes into play later.
+ * add by hand for a location that comes into play later (#2182).
  */
 const threadsOfFateOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -132,6 +133,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 1,
     doom: 6,
     actions: [resignAction()],
+    abilities: [whenAdvanced(shuffleEncounterDiscard())],
   }),
   build.agenda({
     code: codes.behindTheCurtain,
@@ -139,6 +141,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     doom: 6,
     actions: [resignAction()],
+    abilities: [whenAdvanced(shuffleEncounterDiscard())],
   }),
   build.agenda({
     code: codes.hiddenEntanglements,
@@ -146,8 +149,9 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 3,
     doom: 6,
     actions: [resignAction()],
-    // "Each surviving investigator is defeated", so the game ends without a resolution.
-    abilities: [whenAdvanced(defeatEachInvestigator())],
+    // "Each surviving investigator is defeated and suffers 1 mental trauma", so the game ends
+    // without a resolution.
+    abilities: [whenAdvanced(defeatEachInvestigator({ trauma: 'mental' }))],
   }),
   backedBy(
     build.act({

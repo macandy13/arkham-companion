@@ -132,9 +132,9 @@ const firstActs = eachInZone(
 /**
  * Resolution 1, also read when no resolution was reached: each thread's outcome, the lead
  * investigator's Expedition Journal, and experience for the victory display plus 1 for each act 1
- * completed (each left the game as it advanced). Agenda 3's "each surviving investigator suffers
- * 1 mental trauma" is done by hand once it advanced, since the app can't tell who survived until
- * it. The Resupply Point and St. Mary's Hospital follow as the next interlude.
+ * completed (each left the game as it advanced). The Resupply Point and St. Mary's Hospital
+ * follow as the next interlude. The Relic of Ages changing hands when its owner leaves the
+ * campaign is by hand (follow-up #2181).
  */
 const backAtYourHouse: readonly ResolutionStep[] = [
   relicThread,
@@ -147,13 +147,6 @@ const backAtYourHouse: readonly ResolutionStep[] = [
     amount: 0,
     victoryDisplay: true,
     perCardIn: firstActs,
-  },
-  {
-    kind: 'when',
-    condition: thereAre(eachInZone({ kind: 'outOfGame' }, { code: codes.hiddenEntanglements }), {
-      min: 1,
-    }),
-    then: [{ kind: 'byHand', textKey: `${byHandKeyPrefix}.nightPasses` }],
   },
 ];
 

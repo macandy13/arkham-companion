@@ -37,9 +37,10 @@ const halfStep = 2;
 const below = GRID_CELLS_PER_CARD;
 
 /**
- * Arkham's seven locations. "Easttown is connected to Velma's Diner" and "Northside is connected
- * to Curiositie Shoppe" are printed on the Diner and the Shoppe, which print no symbol of their
- * own, so the map declares them; their printed symbols connect them back.
+ * Arkham's seven locations. The Diner and the Shoppe have no symbol of their own, only Easttown's
+ * moon and Northside's T at their foot, so the symbols connect them one way, to Easttown and
+ * Northside; the way back is their text ("Easttown is connected to Velma's Diner", "Northside is
+ * connected to Curiositie Shoppe"), which the map declares.
  */
 const arkham: AddMapStep = {
   kind: 'addMap',

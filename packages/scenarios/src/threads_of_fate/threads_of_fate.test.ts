@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   campaign,
+  cardCode,
   cardDbWith,
   cardStats,
   emptyState,
@@ -9,16 +10,23 @@ import {
   investigatorId,
   neighbours,
   scenario,
-  zoneKey,
   type CampaignInvestigator,
   type CardCode,
   type GameState,
-  type ProposedChange,
   type ScenarioContext,
   type CampaignLog,
   type Zone,
 } from '@arkham/engine';
-import { answer, makeCampaignLog, rolandMember, stateAfter } from '@arkham/engine/test/utils';
+import {
+  answer,
+  codesIn,
+  daisyMember,
+  makeCampaignLog,
+  resolutionSummary,
+  rolandMember,
+  runFrom,
+  stateAfter,
+} from '@arkham/engine/test/utils';
 import {
   THREADS_OF_FATE_MAP,
   FORGOTTEN_AGE_STORY,
@@ -29,7 +37,7 @@ import {
   threadsOfFateCards,
   threadsOfFateResolutions,
 } from '../index';
-import { rolandBanks, zealotInvestigatorCards } from '../investigators';
+import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
 
 const ctx: ScenarioContext = {
   cards: cardDbWith(threadsOfFateCards, zealotInvestigatorCards),
@@ -39,13 +47,14 @@ const codes = THREADS_OF_FATE_CODES;
 const arkham = MIDNIGHT_MASKS_CODES;
 const story = FORGOTTEN_AGE_STORY;
 const roland = investigatorId('roland');
+const daisy = investigatorId('daisy');
 const yes = { kind: 'flag', value: true } as const;
 /** The log's story records a test starts from. */
 type StoryRecords = CampaignLog['story'];
 
 /**
- * Roland's game of Threads of Fate in a campaign whose log holds `records`, Roland having earned
- * `earnedCards`, the players answering the setup's question with `alejandro`, the setup's by-hand
+ * Roland's and Daisy's game of Threads of Fate, Roland leading, in a campaign whose log holds
+ * `records`, Roland having earned `earnedCards`, the players answering the setup's question with `alejandro`, the setup's by-hand
  * step done.
  */
 function started({
@@ -62,9 +71,12 @@ function started({
   const member: CampaignInvestigator = { ...rolandMember, earnedCards };
   const setup = scenario.compileSetup(ctx, {
     seed,
-    investigators: [{ id: roland, code: rolandBanks.code }],
+    investigators: [
+      { id: roland, code: rolandBanks.code },
+      { id: daisy, code: daisyWalker.code },
+    ],
     campaign: makeCampaignLog({
-      investigators: [member],
+      investigators: [member, daisyMember],
       story: records,
       scenarioIds: [threadsOfFate.id],
     }),
@@ -77,15 +89,10 @@ function started({
   );
 }
 
-/** Card codes in `zone`, top first. */
-function codesIn(state: GameState, zone: Zone): CardCode[] {
-  return (state.order[zoneKey(zone)] ?? []).map((id) => state.cards[id]!.code);
-}
-
 /** Card names in `zone`, sorted. */
 function namesIn(state: GameState, zone: Zone): string[] {
   return codesIn(state, zone)
-    .map((code) => cardStats(ctx.cards, code).name)
+    .map((code) => cardStats(ctx.cards, cardCode(code)).name)
     .sort();
 }
 
@@ -142,12 +149,18 @@ describe('Threads of Fate setup', () => {
 
 describe('Threads of Fate act decks', () => {
   /** The three act decks, top first: "a/b", "c/d" and "e/f". */
-  function actDecks(state: GameState): CardCode[][] {
+  function actDecks(state: GameState): string[][] {
     return [
       codesIn(state, { kind: 'actDeck' }),
       codesIn(state, { kind: 'actDeck', number: 2 }),
       codesIn(state, { kind: 'actDeck', number: 3 }),
     ];
+  }
+
+  /** The different versions of one act deck that setups with seeds 1 to 8 build, sorted. */
+  function versionsBuilt(deckOf: (seed: number) => string[]): string[][] {
+    const decks = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => deckOf(seed).join(' '));
+    return [...new Set(decks)].sort().map((deck) => deck.split(' '));
   }
 
   it.each<{ gaveTheRelicTo: string; records: StoryRecords; versions: CardCode[][] }>([
@@ -168,11 +181,11 @@ describe('Threads of Fate act decks', () => {
       ],
     },
   ])(
-    'builds the "a/b" deck of one of two versions when they gave the relic to $gaveTheRelicTo',
+    'builds the "a/b" deck of either of two versions when they gave the relic to $gaveTheRelicTo',
     ({ records, versions }) => {
-      const decks = [1, 2, 3, 4].map((seed) => actDecks(started({ records, seed }))[0]);
-
-      for (const deck of decks) expect(versions).toContainEqual(deck);
+      expect(versionsBuilt((seed) => actDecks(started({ records, seed }))[0]!)).toEqual(
+        [...versions].sort(),
+      );
     },
   );
 
@@ -192,11 +205,11 @@ describe('Threads of Fate act decks', () => {
       ],
     },
   ])(
-    'builds the "c/d" deck of one of two versions when the players $choice',
+    'builds the "c/d" deck of either of two versions when the players $choice',
     ({ choice, versions }) => {
-      const decks = [1, 2, 3, 4].map((seed) => actDecks(started({ alejandro: choice, seed }))[1]);
-
-      for (const deck of decks) expect(versions).toContainEqual(deck);
+      expect(versionsBuilt((seed) => actDecks(started({ alejandro: choice, seed }))[1]!)).toEqual(
+        [...versions].sort(),
+      );
     },
   );
 
@@ -217,10 +230,10 @@ describe('Threads of Fate act decks', () => {
         [codes.trialOfTheHuntress, codes.theCaveOfDarknessTunnels, codes.strangeOccurrences],
       ],
     },
-  ])('builds the "e/f" deck of one of two versions when $ichtaca', ({ records, versions }) => {
-    const decks = [1, 2, 3, 4].map((seed) => actDecks(started({ records, seed }))[2]);
-
-    for (const deck of decks) expect(versions).toContainEqual(deck);
+  ])('builds the "e/f" deck of either of two versions when $ichtaca', ({ records, versions }) => {
+    expect(versionsBuilt((seed) => actDecks(started({ records, seed }))[2]!)).toEqual(
+      [...versions].sort(),
+    );
   });
 
   it.each<{ records: StoryRecords; reverseSide: string }>([
@@ -271,18 +284,11 @@ describe('Threads of Fate resolution', () => {
     return { ...state, meta: { ...state.meta, ended: true } };
   }
 
-  /** The changes in short: `key: value` for a record, the command type, or the by-hand key. */
-  function summary(changes: readonly ProposedChange[] | undefined): string[] {
-    return (changes ?? []).flatMap((change): string[] => {
-      if (change.kind === 'byHand') return [change.textKey];
-      if (change.kind === 'choice') return [`choice of ${change.options[0]?.type}`];
-      if (change.kind !== 'command') return [];
-      const { command } = change;
-      if (command.type === 'RecordStory') return [`${command.key}: true`];
-      if (command.type === 'EarnCard')
-        return [`EarnCard ${cardStats(ctx.cards, command.card).name}`];
-      return [command.type];
-    });
+  /** What Resolution 1 proposes for `game`, in short (`resolutionSummary`). */
+  function proposed(game: GameState): string[] {
+    return resolutionSummary(
+      campaign.proposeResolution(ctx, game, threadsOfFateResolutions, { kind: 'noResolution' }),
+    );
   }
 
   it('reads no resolution as Resolution 1', () => {
@@ -291,39 +297,30 @@ describe('Threads of Fate resolution', () => {
     );
   });
 
-  it('finds the relic, rescues Alejandro and forges a bond with Ichtaca when all three decks were completed', () => {
-    const game = endedHaving(['relic', 'alejandro', 'ichtaca']);
-
-    expect(
-      summary(
-        campaign.proposeResolution(ctx, game, threadsOfFateResolutions, { kind: 'noResolution' }),
-      ),
-    ).toEqual([
+  it('finds the relic, rescues Alejandro and forges a bond with Ichtaca when all three decks were completed, 3 experience each for their act 1s', () => {
+    expect(proposed(endedHaving(['relic', 'alejandro', 'ichtaca']))).toEqual([
       `${story.foundTheMissingRelic}: true`,
       'choice of EarnCard',
       `${story.rescuedAlejandro}: true`,
       'choice of EarnCard',
       `${story.forgedABondWithIchtaca}: true`,
       'choice of EarnCard',
-      'EarnCard Expedition Journal',
-      'AwardXp',
+      `EarnCard ${codes.expeditionJournal}`,
+      'AwardXp 3',
+      'AwardXp 3',
     ]);
   });
 
   it('records each thread as unfinished, with no experience, when no deck was completed, and has Roland remove his Alejandro and relic', () => {
     const game = endedHaving([], { earnedCards: [codes.alejandroVela, codes.relicOfAges] });
 
-    expect(
-      summary(
-        campaign.proposeResolution(ctx, game, threadsOfFateResolutions, { kind: 'noResolution' }),
-      ),
-    ).toEqual([
+    expect(proposed(game)).toEqual([
       `${story.relicIsMissing}: true`,
       'scenario.threadsOfFate.resolution.removeRelic',
       `${story.alejandroIsMissing}: true`,
       'scenario.threadsOfFate.resolution.removeAlejandro',
       `${story.ichtacaIsInTheDark}: true`,
-      'EarnCard Expedition Journal',
+      `EarnCard ${codes.expeditionJournal}`,
     ]);
   });
 
@@ -332,16 +329,13 @@ describe('Threads of Fate resolution', () => {
       earnedCards: [codes.alejandroVela, codes.relicOfAges],
     });
 
-    expect(
-      summary(
-        campaign.proposeResolution(ctx, game, threadsOfFateResolutions, { kind: 'noResolution' }),
-      ),
-    ).toEqual([
+    expect(proposed(game)).toEqual([
       `${story.foundTheMissingRelic}: true`,
       `${story.rescuedAlejandro}: true`,
       `${story.ichtacaIsInTheDark}: true`,
-      'EarnCard Expedition Journal',
-      'AwardXp',
+      `EarnCard ${codes.expeditionJournal}`,
+      'AwardXp 2',
+      'AwardXp 2',
     ]);
   });
 
@@ -350,18 +344,67 @@ describe('Threads of Fate resolution', () => {
       records: { [story.forgingOwnPath]: yes },
     });
 
-    expect(
-      summary(
-        campaign.proposeResolution(ctx, game, threadsOfFateResolutions, { kind: 'noResolution' }),
-      ),
-    ).toEqual([
+    expect(proposed(game)).toEqual([
       `${story.relicIsMissing}: true`,
       `${story.rescuedAlejandro}: true`,
-      'AwardXp',
+      'AwardXp 2',
+      'AwardXp 2',
       `${story.forgedABondWithIchtaca}: true`,
-      'AwardXp',
-      'EarnCard Expedition Journal',
-      'AwardXp',
+      'AwardXp 2',
+      'AwardXp 2',
+      `EarnCard ${codes.expeditionJournal}`,
+      'AwardXp 2',
+      'AwardXp 2',
     ]);
+  });
+});
+
+describe('Threads of Fate agendas', () => {
+  it.each([1, 2])(
+    'shuffles the encounter discard pile into the encounter deck as agenda %i advances',
+    (stage) => {
+      const atStage =
+        stage === 1 ? started() : stateAfter(ctx, started(), { type: 'Advance', deck: 'agenda' });
+      const falseLead = Object.values(atStage.cards).find(
+        (card) => cardStats(ctx.cards, card.code).name === 'False Lead',
+      )!;
+      const discarded = stateAfter(ctx, atStage, {
+        type: 'MoveCard',
+        cardId: falseLead.id,
+        to: { kind: 'encounterDiscard' },
+      });
+
+      const advanced = stateAfter(ctx, discarded, { type: 'Advance', deck: 'agenda' });
+
+      expect(codesIn(advanced, { kind: 'encounterDiscard' })).toEqual([]);
+      expect(codesIn(advanced, { kind: 'encounterDeck' })).toContain(falseLead.code);
+    },
+  );
+
+  it('defeats Roland and Daisy with 1 mental trauma each as agenda 3 advances', () => {
+    const atAgenda3 = stateAfter(
+      ctx,
+      started(),
+      { type: 'Advance', deck: 'agenda' },
+      { type: 'Advance', deck: 'agenda' },
+    );
+
+    const { state, events } = runFrom(ctx, atAgenda3, [{ type: 'Advance', deck: 'agenda' }]);
+
+    expect(events.filter((event) => event.type === 'InvestigatorDefeated')).toEqual([
+      {
+        type: 'InvestigatorDefeated',
+        investigatorId: roland,
+        cause: 'cardEffect',
+        trauma: 'mental',
+      },
+      {
+        type: 'InvestigatorDefeated',
+        investigatorId: daisy,
+        cause: 'cardEffect',
+        trauma: 'mental',
+      },
+    ]);
+    expect(state.meta.ended).toBe(true);
   });
 });
