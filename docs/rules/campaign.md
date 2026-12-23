@@ -19,7 +19,7 @@
     - Umôrdhoth's Hunger then heals 1 damage from each enemy in play.
       Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Umôrdhoth's Hunger › heals 1 damage from the ghoul, an enemy in play`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L249)
   - Each trauma means starting later scenarios with 1 damage or 1 horror.
-    Test: [`packages/engine/src/setup.test.ts › compileSetup in a campaign › starts each investigator with damage for physical and horror for mental trauma`](../../packages/engine/src/setup.test.ts#L723)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup in a campaign › starts each investigator with damage for physical and horror for mental trauma`](../../packages/engine/src/setup.test.ts#L725)
   - When a defeat reaches health and sanity at once (`damageAndHorror`), the resolution proposes a choice between 1 physical and 1 mental trauma for the player to make.
 - Physical trauma ≥ printed health means killed, and mental trauma ≥ printed sanity means insane.
   Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › AddTrauma (Roland: health 9, sanity 5) › physical trauma reaching health kills the investigator`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L100)
@@ -43,10 +43,10 @@
     Test: [`packages/engine/src/campaign/handle_campaign_investigator.test.ts › JoinCampaign (Roland left with 3 XP, Agnes was killed and her player left) › seats a newcomer last, without trauma or XP`](../../packages/engine/src/campaign/handle_campaign_investigator.test.ts#L475)
   - The rules don't cover one player swapping a living investigator for another.
 - A scenario played by stand-ins (The Circle Undone's prologue: "Each player must choose one of the following neutral investigators") has each player pick a different one of its listed investigators instead of their own: one per player, nobody else, none twice.
-  Test: [`packages/engine/src/setup.test.ts › compileSetup of a scenario played by stand-ins › rejects %s`](../../packages/engine/src/setup.test.ts#L845)
-  Test: [`packages/engine/src/setup.test.ts › compileSetup of a scenario played by stand-ins › seats them in a standalone game too`](../../packages/engine/src/setup.test.ts#L819)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup of a scenario played by stand-ins › rejects %s`](../../packages/engine/src/setup.test.ts#L847)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup of a scenario played by stand-ins › seats them in a standalone game too`](../../packages/engine/src/setup.test.ts#L821)
   - Stand-ins start without the team's trauma, since trauma belongs to the campaign's investigator.
-    Test: [`packages/engine/src/setup.test.ts › compileSetup of a scenario played by stand-ins › seats the stand-ins the players picked instead of the team, without Agnes's trauma`](../../packages/engine/src/setup.test.ts#L806)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup of a scenario played by stand-ins › seats the stand-ins the players picked instead of the team, without Agnes's trauma`](../../packages/engine/src/setup.test.ts#L808)
   - Its resolution earns no experience and leaves the team untouched (no trauma, fate or story cards from the stand-ins; "No experience is earned for this prologue"); its log records and permanent chaos bag changes stay.
     Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › when alice and bob play as stand-ins for carol and alice, the team › writes the record but no %s for them`](../../packages/engine/src/campaign/resolution.test.ts#L800)
     Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › when alice and bob play as stand-ins for carol and alice, the team › gives bob no trauma or fate for a defeat %s`](../../packages/engine/src/campaign/resolution.test.ts#L823)
@@ -56,6 +56,12 @@
   Test: [`packages/scenarios/src/the_circle_undone/campaign.test.ts › The Circle Undone: the tarot reading before The Witching Hour › is due once the prologue is played`](../../packages/scenarios/src/the_circle_undone/campaign.test.ts#L30)
   Test: [`packages/scenarios/src/the_circle_undone/campaign.test.ts › The Circle Undone: the tarot reading before The Witching Hour › records $fate the fate and adds 2 $token tokens to the bag`](../../packages/scenarios/src/the_circle_undone/campaign.test.ts#L37)
   Test: [`packages/scenarios/src/the_circle_undone/campaign.test.ts › The Circle Undone: the tarot reading before The Witching Hour › lets the team pick who earns The Tower · XVI and Ace of Rods when accepting, the lead for both`](../../packages/scenarios/src/the_circle_undone/campaign.test.ts#L47)
+- A scenario's introduction choice can also be asked at its setup, which reads its records right away. A "record in your Campaign Log" and tokens added "for the remainder of the campaign" go into the game's copy of the log, which the resolution writes into the campaign log; a "remember that" is only read by the setup and never written into the log. A standalone game takes none of the tokens, as its bag already stands for the campaign so far ("Do not alter the contents of the chaos bag during the intro", Threads of Fate). A choice the log rules out isn't asked ("If the investigators gave custody of the relic to Harlan Earnstone … decide").
+  Test: [`packages/engine/src/setup.test.ts › compileSetup record › writes the campaign record and the cultist token into the game’s copy of the log for the resolution, not the remembered one`](../../packages/engine/src/setup.test.ts#L1963)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup record › leaves the standalone bag as it is and records nothing in a standalone game`](../../packages/engine/src/setup.test.ts#L1978)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup record › lets a later when step read the record when the players pick $picked`](../../packages/engine/src/setup.test.ts#L1952)
+  Test: [`packages/engine/src/setup.test.ts › setupChoicesOf with the players’ answers › asks $asked when the campaign log $log`](../../packages/engine/src/setup.test.ts#L2048)
+  Test: [`packages/engine/src/setup.test.ts › setupChoicesOf with the players’ answers › asks $asked when the players answered $choices`](../../packages/engine/src/setup.test.ts#L2039)
 - A campaign log section that several scenarios record under ("Mementos Discovered") keeps what earlier scenarios wrote and gains the new names, each listed once (once only is our reading; the guide never records the same memento twice).
   Test: [`packages/engine/src/campaign/interlude.test.ts › proposeInterlude › adds $added to the mementos list holding $before, writing $written`](../../packages/engine/src/campaign/interlude.test.ts#L466)
 - A resolution that says to skip the next interlude leaves the campaign going straight to the next scenario: the interlude is never offered (At Death's Doorstep's R2 and R3 skip The Price of Progress, which only R1's "escaped the spectral realm" leads to).
