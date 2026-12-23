@@ -134,9 +134,6 @@ export const theWagesOfSin: ScenarioDefinition = {
       ],
     },
     { kind: 'moveInvestigators', to: codes.hangmansBrook },
-    // Until MC8.11e (#2221) the engine engages and damages a Heretic at a non-Spectral location
-    // and lets clues be discovered there during act 2, against the cards: the players undo that.
-    { kind: 'byHand', textKey: 'scenario.theWagesOfSin.setup.notSpectralYet' },
   ],
   resolutions: wagesOfSinResolutions,
 };
