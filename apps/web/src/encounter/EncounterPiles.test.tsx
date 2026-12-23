@@ -359,6 +359,7 @@ describe('EncounterPiles', () => {
 
 describe('SecondEncounterPiles', () => {
   const spectral = encounterDeckName('spectral');
+  const brook = instanceId('brook');
   /**
    * Alder at the Spectral brook. The Spectral deck holds Spectral Mist on top of Grave Light, its
    * discard pile Ghostly Presence; the standard encounter deck holds Ancient Evils.
@@ -367,10 +368,10 @@ describe('SecondEncounterPiles', () => {
     PlayTable.start(
       newGame()
         .withSecondEncounterDeck({ name: spectral, trait: trait('Spectral') })
-        .withLocation(study, blankLocation('brook', { traits: [trait('Spectral')] }), {
+        .withLocation(brook, blankLocation('brook', { traits: [trait('Spectral')] }), {
           revealed: true,
         })
-        .withInvestigator(alder, { locationId: study, name: 'Alder' })
+        .withInvestigator(alder, { locationId: brook, name: 'Alder' })
         .withCard(instanceId('ancient_evils'), blankTreachery('Ancient Evils'), {
           kind: 'encounterDeck',
         })

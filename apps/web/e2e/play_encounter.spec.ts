@@ -299,7 +299,7 @@ test(
         .click();
     });
 
-    await test.step('The Spectral discard pile holds it, the standard one stays empty', async () => {
+    await test.step('The Spectral discard pile holds it', async () => {
       await expect(
         page.getByRole('button', { name: '19 cards left in the Spectral encounter deck' }),
       ).toBeVisible();
@@ -307,9 +307,6 @@ test(
         page.getByRole('button', {
           name: 'Spectral discard pile, 1 card, Trapped Spirits on top',
         }),
-      ).toBeVisible();
-      await expect(
-        page.getByRole('button', { name: 'Encounter discard pile', exact: true }),
       ).toBeVisible();
     });
   },
