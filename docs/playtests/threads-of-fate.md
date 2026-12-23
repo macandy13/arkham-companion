@@ -5,17 +5,18 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 ## Before the game
 
-- Play on from _The Doom of Eztli_ in a campaign of _The Forgotten Age_ (or start a standalone game of _Threads of Fate_, which skips Expedition's End and builds the "a/b" and "e/f" decks as if the relic went to Alejandro and Ichtaca left; #2180).
+- Play on from _The Doom of Eztli_ in a campaign of _The Forgotten Age_ (or start a standalone game of _Threads of Fate_, which skips Expedition's End and asks at setup who has the relic).
 - Set up the physical table as the app shows it: Arkham's seven locations with everyone in Rivertown; three act decks side by side; the Town Hall, Ichtaca, the Expedition Journal, Alejandro Vela, the Relic of Ages and the act 1s' reverse-side cards set aside.
 
 ## What to check, in game order
 
 **Expedition's End (after The Doom of Eztli)**
 
-- [ ] When the investigators recovered the relic, the lead decides: give it to Alejandro (one investigator may add him to their deck, the bag gains a tablet) or hide it with Harlan Earnstone (Alejandro leaves any deck by hand).
-- [ ] The lead decides whether to stop Ichtaca (the bag gains a cultist) or let her go; after hiding the relic and letting her go, the group may forge their own path (cultist and tablet tokens out by hand, an elder thing in).
+- [ ] When the investigators recovered the relic, the lead decides: give it to Alejandro (one investigator may add him to their deck, the bag gains a tablet) or hide it with Harlan Earnstone (Alejandro leaves the deck he is in by hand).
 
 **Setup**
+
+- [ ] The setup screen asks the introduction's questions: standalone, who has the relic; then whether the lead stops Ichtaca (a cultist joins the bag for the campaign) or lets her go; after the relic went to Harlan and she left, whether to be wary (every cultist and tablet leaves the bag for an elder thing, and you forge your own path). A standalone game's bag stays as it is.
 
 - [ ] The setup screen asks how the investigators look for Alejandro: going to the police or searching alone.
 - [ ] Each act deck holds the version the log, that answer and a random pick call for; its act 3 is the one its act 2 leads to.

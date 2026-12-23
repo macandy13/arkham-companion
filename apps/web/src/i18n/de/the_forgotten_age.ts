@@ -30,6 +30,18 @@ export const theForgottenAgeTexts = {
     },
     threadsOfFate: {
       setup: {
+        relic: 'Wem haben die Ermittler das Relikt anvertraut?',
+        relicWithAlejandro: 'Alejandro.',
+        relicWithHarlan: 'Harlan Earnstone.',
+        ichtaca: 'Ichtaca steht auf, um zu gehen. Was sagt der Ermittlungsleiter?',
+        stopHer:
+          '„Du gehst nirgendwohin, bevor du mir nicht sagst, was hier los ist.“ (Fügt für den Rest der Kampagne 1 Kultisten-Marker hinzu.)',
+        letHerGo: '„Wie du willst.“',
+        ownPath:
+          'Ihr habt Alejandro das Relikt nicht anvertraut und Ichtaca ohne Fragen gehen lassen. Seid ihr nur paranoid?',
+        beWary:
+          '„Wir sollten ihnen gegenüber vorsichtig sein.“ (Alle Kultisten- und Tafel-Marker verlassen den Chaosbeutel für 1 Älteres-Wesen-Marker; ihr geht euren eigenen Weg: für den Rest der Kampagne nimmt niemand Alejandro Vela oder Ichtaca, stattdessen erhält jeder Ermittler 2 Erfahrung.)',
+        listenAfterAll: '„Vielleicht sollte ich doch auf sie hören …“',
         alejandro: 'Wie suchen die Ermittler nach Alejandro?',
         goToThePolice: 'Geht zur Polizei und meldet sein Verschwinden.',
         searchAlone: 'Sucht allein nach ihm.',

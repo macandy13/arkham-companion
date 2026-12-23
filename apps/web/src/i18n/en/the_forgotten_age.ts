@@ -27,6 +27,18 @@ export const theForgottenAgeTexts = {
     },
     threadsOfFate: {
       setup: {
+        relic: 'Who did the investigators give custody of the relic to?',
+        relicWithAlejandro: 'To Alejandro.',
+        relicWithHarlan: 'To Harlan Earnstone.',
+        ichtaca: 'Ichtaca rises to leave. What does the lead investigator say?',
+        stopHer:
+          '“You’re not going anywhere until you tell me what is going on.” (Add 1 cultist token for the rest of the campaign.)',
+        letHerGo: '“Have it your way.”',
+        ownPath:
+          'You did not trust Alejandro with the relic and let Ichtaca leave without questioning her. Are you just being paranoid?',
+        beWary:
+          '“We should be wary of them.” (Every cultist and tablet token leaves the chaos bag for 1 elder thing token; you forge your own path: no one may take Alejandro Vela or Ichtaca for the rest of the campaign, each investigator earns 2 experience instead.)',
+        listenAfterAll: '“Maybe I should listen to them after all…”',
         alejandro: 'How do the investigators look for Alejandro?',
         goToThePolice: 'Go to the police to report his disappearance.',
         searchAlone: 'Search for him on your own.',

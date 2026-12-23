@@ -7,7 +7,7 @@ import {
   PlayTable,
   type InvestigatorCard,
 } from '@arkham/engine';
-import { setupAnswers } from '../wizard/setupQuestions';
+import { newGameFacts, setupAnswers } from '../wizard/setupQuestions';
 import { scenarioCatalog } from './scenarioCatalog';
 
 describe('scenarioCatalog', () => {
@@ -32,7 +32,10 @@ describe('scenarioCatalog', () => {
         {
           seed: 1,
           investigators: [{ id: investigatorId(code), code }],
-          choices: setupAnswers(entry.definition.setup),
+          choices: setupAnswers(
+            entry.definition.setup,
+            newGameFacts(entry.definition, 'standard', 1),
+          ),
         },
       );
 
