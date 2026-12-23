@@ -526,7 +526,7 @@ describe('GameScreen header', () => {
         { ...printed, actions: [{ effects: [] }, ...(printed.actions ?? [])] },
       ]);
       fireEvent.click(button('Next'));
-      fireEvent.click(await screen.findByRole('button', { name: 'Start turn' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Start turn · Alder' }));
       await screen.findByRole('button', { name: 'End turn' });
       fireEvent.click(button(card));
       const details = await screen.findByRole('dialog', { name: card });

@@ -339,8 +339,21 @@
   /* The app bar over the screens outside play (MD.3a): its height and its title's tight lines. */
   --app-bar-height: 3.5rem;
   --app-bar-title-line-height: 1.1;
-  /* The investigators' column beside the map in landscape, as wide as the prototype's. */
+  /* An investigator's panel below the map in portrait, as wide as the prototype's column. */
   --layout-board-panel-width: 23rem;
+  /*
+   * The investigators' column beside the map in landscape (MI.21): up to 30rem, since the turn dock
+   * took the turn controls out of it, but narrower on a short screen, so four investigators' cards
+   * (each about 0.31 of its width tall) still fit under the header and status row without scrolling;
+   * never narrower than a panel below the map.
+   */
+  --layout-investigator-column-width: clamp(
+    var(--layout-board-panel-width),
+    (100dvh - 15.5rem) * 0.76,
+    30rem
+  );
+  /* The round portrait of whose turn it is, or who may start one, in the turn dock (TurnDock). */
+  --turn-portrait-size: 2.5rem;
   --layout-portrait-width: 9rem;
   --layout-sheet-width: 22rem;
   /*

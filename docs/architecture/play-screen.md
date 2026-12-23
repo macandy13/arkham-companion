@@ -5,7 +5,8 @@ The [game screen](../../apps/web/src/screens/GameScreen.tsx) shows, from top to 
 1. a header with the encounter piles, agenda, act and scenario ([encounter piles](play-screen-encounter.md)),
 2. a status row,
 3. the map ([map and locations](play-screen-map.md)),
-4. and the investigator bar ([investigators and enemies](play-screen-investigators.md)).
+4. the turn dock at the map's foot, off the phone ([investigators and enemies](play-screen-investigators.md#turn-dock)),
+5. and the investigator bar ([investigators and enemies](play-screen-investigators.md)).
 
 The first open decision shows as a dialog over the board ([decisions](play-screen-decisions.md)).
 Each part has its own page, so changes to different parts touch different files.
@@ -27,6 +28,7 @@ They were cut from the community sheet "Arkham Horror LCG Symbols – Main Sets 
 Markup is structure only; the playmat look lives in CSS on [`tokens.css`](../../apps/web/src/styles/tokens.css), with a dark and a light theme.
 
 The investigators stand in a column beside the map in landscape and below it in portrait (`orientation` media queries in [`game.css`](../../apps/web/src/screens/game.css)), as in the prototype.
+The landscape column is up to 30rem wide (`--layout-investigator-column-width`, MI.21), narrower on a short screen so four investigators' cards fit under the header without scrolling, never narrower than a panel below the map (23rem); the turn dock lies under the map in its column.
 The board stretches to the foot of the screen, so the map always takes the room the header, status row and investigators leave.
 
 ## Phone
