@@ -38,7 +38,7 @@ import type {
   WoundKind,
   TestedAction,
 } from './state';
-import type { ScenarioDeck, Zone, ZoneOf } from './zone';
+import type { EncounterDeckName, ScenarioDeck, Zone, ZoneOf } from './zone';
 
 /**
  * Commands are intents from the UI; `handle` validates them and produces events. Any of them may
@@ -955,6 +955,8 @@ export interface EndScenario {
 export interface ShuffleEncounterDiscard {
   type: 'ShuffleEncounterDiscard';
   ifDeckEmpty?: true;
+  /** The scenario's second encounter deck by name, with its own discard; the standard one without. */
+  deck?: EncounterDeckName;
 }
 
 /**
@@ -973,6 +975,8 @@ export interface DiscardEncounterCardsUntil {
   type: 'DiscardEncounterCardsUntil';
   match: CardFilter;
   count: number;
+  /** The scenario's second encounter deck by name, to discard from; the standard one without. */
+  deck?: EncounterDeckName;
 }
 
 /**
@@ -992,6 +996,8 @@ export interface EngageReadyEnemies {
  */
 export interface ShuffleEncounterDeck {
   type: 'ShuffleEncounterDeck';
+  /** The scenario's second encounter deck by name (the spectral deck); the standard one without. */
+  deck?: EncounterDeckName;
 }
 
 /**
