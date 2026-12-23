@@ -14,7 +14,12 @@ import {
   namedEncounterDiscard,
   newGame,
   trait,
+  direct,
+  takeDamage,
+  whenRevealed,
+  PlayTable,
   type Command,
+  type InvestigatorId,
 } from './index';
 import { canDrawEncounter } from './handle_encounter';
 import { idsIn, stateAfter } from '../test/utils';
@@ -34,6 +39,11 @@ const spectralSurge = blankTreachery('spectral_surge', {
   traits: [spectral],
   keywords: [{ name: 'surge' }],
 });
+/** Deals alice more damage than she has health. */
+const deadlySpectral = blankTreachery('deadly', {
+  traits: [spectral],
+  abilities: [whenRevealed(direct(takeDamage(20)))],
+});
 const wraith = blankEnemy('wraith', { traits: [spectral] });
 
 /**
@@ -47,7 +57,7 @@ const twoDecks = newGame()
   .withInvestigator(alice, { locationId: hauntedHall })
   .withInvestigator(bob, { locationId: parlor });
 
-const drawBy = (investigatorId: typeof alice): Command => ({
+const drawBy = (investigatorId: InvestigatorId): Command => ({
   type: 'DrawCard',
   investigatorId,
   from: encounterDeck,
@@ -110,6 +120,55 @@ describe('a second encounter deck told apart by the Spectral trait', () => {
     expect(idsIn(after, encounterDeck)).toEqual(['standard_top']);
   });
 
+  it('lets bob at the plain parlor draw from the spectral deck when an effect names it', () => {
+    const { context, state } = twoDecks
+      .withCard(instanceId('standard_top'), plainTreachery, encounterDeck)
+      .withCard(instanceId('spectral_top'), spectralTreachery, spectralDeck)
+      .withCard(instanceId('spectral_below'), spectralTreachery, spectralDeck)
+      .start();
+
+    const { events } = execute(context, state, {
+      type: 'DrawCard',
+      investigatorId: bob,
+      from: spectralDeck,
+    });
+
+    const drawnIds = events.flatMap((e) => (e.type === 'EncounterCardDrawn' ? [e.cardId] : []));
+    expect(drawnIds).toEqual(['spectral_top']);
+  });
+
+  it('refills the empty spectral deck from its discard after bob draws from the standard deck', () => {
+    const { context, state } = twoDecks
+      .withCard(instanceId('standard_top'), plainTreachery, encounterDeck)
+      .withCard(instanceId('standard_below'), plainTreachery, encounterDeck)
+      .withCard(instanceId('old_spectral'), spectralTreachery, spectralDiscard)
+      .start();
+
+    const after = stateAfter(context, state, drawBy(bob));
+
+    expect(idsIn(after, spectralDeck)).toEqual(['old_spectral']);
+    expect(idsIn(after, encounterDiscard)).toEqual(['standard_top']);
+  });
+
+  it('discards the cards above a Spectral match to their own discard piles', () => {
+    const { context, state } = twoDecks
+      .withCard(instanceId('strayed_spectral'), spectralTreachery, encounterDeck)
+      .withCard(instanceId('plain_above'), plainTreachery, encounterDeck)
+      .withCard(instanceId('the_wraith'), wraith, encounterDeck)
+      .withCard(instanceId('standard_below'), plainTreachery, encounterDeck)
+      .withCard(instanceId('spectral_below'), spectralTreachery, spectralDeck)
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'DiscardEncounterCardsUntil',
+      match: { typeCode: 'enemy' },
+      count: 1,
+    });
+
+    expect(idsIn(after, spectralDiscard)).toEqual(['the_wraith', 'strayed_spectral']);
+    expect(idsIn(after, encounterDiscard)).toEqual(['plain_above']);
+  });
+
   it('draws the surge of a Spectral card from the spectral deck again', () => {
     const { context, state } = twoDecks
       .withCard(instanceId('surging_spectral'), spectralSurge, spectralDeck)
@@ -139,6 +198,23 @@ describe('a second encounter deck told apart by the Spectral trait', () => {
 
     expect(idsIn(after, spectralDeck)).toEqual([]);
     expect(idsIn(after, encounterDeck)).toEqual(['standard_top']);
+  });
+
+  it('puts a spectral card still waiting back on the spectral deck once the first one defeats alice', () => {
+    const table = PlayTable.start(
+      twoDecks
+        .withCard(instanceId('deadly'), deadlySpectral, spectralDeck)
+        .withCard(instanceId('waiting_spectral'), spectralTreachery, spectralDeck)
+        .withCard(instanceId('spectral_below'), spectralTreachery, spectralDeck)
+        .withCard(instanceId('standard_top'), plainTreachery, encounterDeck),
+    );
+    table.play({ type: 'DrawEncounterCards', investigatorId: alice, count: 2 });
+
+    table.answerOnly('deadly');
+    table.resolveRevelation(instanceId('deadly'));
+
+    expect(idsIn(table.state, spectralDeck)).toEqual(['waiting_spectral', 'spectral_below']);
+    expect(idsIn(table.state, encounterDeck)).toEqual(['standard_top']);
   });
 
   it('defeats a Spectral enemy into the spectral discard', () => {

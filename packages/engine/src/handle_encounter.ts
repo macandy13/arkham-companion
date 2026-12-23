@@ -94,7 +94,7 @@ export function handleDrawCard(ctx: EngineContext, state: GameState, cmd: DrawCa
       : [];
   // Only a deck match has cards above it to discard; a discard match has none.
   const skipped = (pick.discardSkipped ? cardsAbove(state, target) : []).map((id) =>
-    cardMoved(state, requireCard(state.cards, id), encounterDiscard, 0),
+    discardedFromDeck(ctx, state, requireCard(state.cards, id)),
   );
   return [...skipped, ...drawFound(ctx, replay(skipped, state), investigator, target)];
 }
@@ -148,7 +148,7 @@ function discardDeckForDiscardMatch(
 ): Event[] {
   if (findMatch(ctx, state, [encounterDiscard], match) === undefined) return [];
   const discarded = cardsInZone(state, encounterDeck).map((id) =>
-    cardMoved(state, requireCard(state.cards, id), encounterDiscard, 0),
+    discardedFromDeck(ctx, state, requireCard(state.cards, id)),
   );
   const emptied = replay(discarded, state);
   const shuffled = shuffleInto(emptied, cardsInZone(emptied, encounterDiscard), encounterDeck);
@@ -428,7 +428,12 @@ export function handleDiscardEncounterCardsUntil(
     .filter(({ card }) => matchesStats(cardStats(ctx.cards, card.code), cmd.match));
   if (matches.length === 0) return [];
   const end = matches.length < cmd.count ? deck.length : (matches[cmd.count - 1]?.index ?? 0) + 1;
-  return deck.slice(0, end).map((card) => cardMoved(state, card, encounterDiscard, 0));
+  return deck.slice(0, end).map((card) => discardedFromDeck(ctx, state, card));
+}
+
+/** `card` discarded off an encounter deck onto the top of its own discard pile (`discardPileOf`). */
+function discardedFromDeck(ctx: EngineContext, state: GameState, card: CardInstance): Event {
+  return cardMoved(state, card, discardPileOf(ctx, card), 0);
 }
 
 /** `ShuffleEncounterDeck`: the deck in a new order; an empty deck stays as it is. */
