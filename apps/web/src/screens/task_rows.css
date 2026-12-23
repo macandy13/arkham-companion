@@ -90,3 +90,8 @@
   color: var(--color-ink-muted);
   text-decoration: line-through;
 }
+
+/* A card's text as a job (ByHandPage) keeps its printed lines. */
+#board fieldset[data-tasks] [data-part='line'] {
+  display: block;
+}

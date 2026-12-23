@@ -518,6 +518,7 @@ export const appTexts = {
     handSize: 'Discard down to your hand size of {{count}} cards',
     cardText: 'Do its text at the table',
     cardTextNote: 'with your cards and on the board',
+    doIt: 'Do it at the table',
     done: 'Done',
   },
   rejections: {

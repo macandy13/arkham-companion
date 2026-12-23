@@ -521,6 +521,7 @@ export const appTexts = {
     handSize: 'Wirf bis auf dein Handkartenlimit von {{count}} Karten ab',
     cardText: 'Handelt ihren Text am Tisch ab',
     cardTextNote: 'mit euren Karten und auf dem Spielplan',
+    doIt: 'Handelt sie am Tisch ab',
     done: 'Fertig',
   },
   rejections: {

@@ -1,8 +1,9 @@
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { matchingFirst } from '@arkham/util';
 import type { BoardView, DecisionView, InvestigatorView } from '@arkham/engine';
-import { cardParagraphs } from '../catalog/cardText';
+import { cardText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
 import { ActionGroup } from './ActionRow';
 import { MoveToAction } from './MoveToAction';
@@ -12,8 +13,9 @@ import { usePlay } from './PlayContext';
 
 /**
  * The page of a drawn card the game runs no rules of (MH.8b2, the engine's `byHand` decision): a
- * line saying the app doesn't run it, the card's text from the catalog, the job it leaves to the
- * players as a row to tick off in the look of every job at the table (`TaskRows`, MF.4), the
+ * line saying the app doesn't run it, then the card's text from the catalog as the job it leaves to
+ * the players, a row to tick off in the look of every job at the table (`TaskRows`, MF.4; without
+ * a text in the catalog, a row saying to do it at the table), the
  * investigator who drew it named in the kicker above, and the by-hand steps the engine accepts
  * while it waits, in the Adjust group: Move to… (attach it, put it in a threat area, shuffle it
  * back; a tap discards it) and Remind, which asks where the reminder goes, since the card itself
@@ -31,13 +33,12 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
   return (
     <>
       <p>{t('decision.byHandHint')}</p>
-      {text !== undefined && (
-        <section aria-label={t('decision.cardText')}>{cardParagraphs(text)}</section>
-      )}
       <TaskRows
         label={t('tableTasks.title')}
         tasks={[
-          { kind: 'effect', text: t('tableTasks.cardText'), from: t('tableTasks.cardTextNote') },
+          text === undefined
+            ? { kind: 'effect', text: t('tableTasks.cardText'), from: t('tableTasks.cardTextNote') }
+            : { kind: 'effect', text: cardLines(text), from: t('tableTasks.doIt') },
         ]}
       />
       <footer>
@@ -63,6 +64,23 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
       </footer>
     </>
   );
+}
+
+/**
+ * A card's text as the text of its job row, one line of the card per line of the row: a row is a
+ * label, which holds no paragraphs.
+ */
+function cardLines(text: string) {
+  return text
+    .split('\n')
+    .filter((line) => line.trim() !== '')
+    .map((line, index) => (
+      // A space between the lines, so the row's name doesn't run them together.
+      <Fragment key={index}>
+        {index > 0 && ' '}
+        <span data-part="line">{cardText(line)}</span>
+      </Fragment>
+    ));
 }
 
 /**

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { CardImagePath } from '@arkham/engine';
 import { InvestigatorArt } from '../investigators/InvestigatorArt';
 import './task_rows.css';
@@ -12,7 +13,8 @@ type TaskKind = 'ready' | 'draw' | 'discard' | 'search' | 'play' | 'asset' | 'co
 /** One job the players do at the table: what kind it is, what to do and a quieter note under it. */
 export interface TableTask {
   readonly kind: TaskKind;
-  readonly text: string;
+  /** What to do: a line of text, or a card's own text, one line per span. */
+  readonly text: ReactNode;
   /** The card that asked for it, or what else the players need to know. */
   readonly from?: string;
 }

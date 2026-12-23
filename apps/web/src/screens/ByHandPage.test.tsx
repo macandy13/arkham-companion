@@ -34,12 +34,14 @@ const fogDrawn = () => {
   return table;
 };
 
-/** The first open decision of `table`, Whispering Fog printing `fogText`. */
-const renderFirstDecision = (table: PlayTable) => {
+/** The first open decision of `table`, Whispering Fog printing `printed` (none for `null`). */
+const renderFirstDecision = (table: PlayTable, printed: string | null = fogText) => {
   const [decision] = table.board.decisions;
   if (!decision) throw new Error('a decision is open');
   render(
-    <CardTextsContext.Provider value={(code) => (code === fogCode ? { text: fogText } : undefined)}>
+    <CardTextsContext.Provider
+      value={(code) => (code === fogCode && printed !== null ? { text: printed } : undefined)}
+    >
       <PlayingOn table={table}>
         <DecisionDialog board={table.board} decision={decision} />
       </PlayingOn>
@@ -53,19 +55,42 @@ describe('ByHandPage', () => {
   });
   afterEach(cleanup);
 
-  it('shows the text of the drawn Whispering Fog under its title', () => {
+  it('lists the text of the drawn Whispering Fog under its title as the job to do', () => {
     renderFirstDecision(fogDrawn());
 
     expect(screen.getByRole('heading', { name: 'Do Whispering Fog by hand' })).toBeDefined();
-    expect(screen.getByRole('region', { name: 'Card text' }).textContent).toBe(fogText);
+    expect(screen.getByRole('checkbox', { name: `${fogText} Do it at the table` })).toBeDefined();
   });
 
-  it('lists doing its text at the table as a job to tick off, which answers nothing', () => {
+  it('keeps the printed lines of Whispering Fog apart in its job', () => {
+    renderFirstDecision(
+      fogDrawn(),
+      'Revelation – Attach to your location.\nAttached location gets +2 shroud.',
+    );
+
+    expect(
+      screen.getByRole('checkbox', {
+        name: 'Revelation – Attach to your location. Attached location gets +2 shroud. Do it at the table',
+      }),
+    ).toBeDefined();
+  });
+
+  it('asks to do its text at the table when the catalog has no text for Whispering Fog', () => {
+    renderFirstDecision(fogDrawn(), null);
+
+    expect(
+      screen.getByRole('checkbox', {
+        name: 'Do its text at the table with your cards and on the board',
+      }),
+    ).toBeDefined();
+  });
+
+  it('ticks off its text as a job, which answers nothing', () => {
     const table = fogDrawn();
     renderFirstDecision(table);
 
     const job = screen.getByRole<HTMLInputElement>('checkbox', {
-      name: 'Do its text at the table with your cards and on the board',
+      name: `${fogText} Do it at the table`,
     });
     fireEvent.click(job);
 
