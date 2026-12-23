@@ -34,7 +34,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 - [ ] Agenda 1's back is done by hand. With 3 clues per investigator, spend them and spawn Josef Meiger at the room farthest from everyone, other than the Entry Hall; otherwise lose all clues. Then read Interlude I, A Record of Those Lost, from the book, remove the clues from every room, and use "Advance to…" to turn act 1 over.
 - [ ] Act 1's back is done by hand:
   - Move everyone in the Entry Hall to the Victorian Halls.
-  - Swap each room for its Spectral version with Swap. The connections stay, and tokens and cards stay with the room.
+  - Swap each room for its Spectral version with the Swap menu's entry that moves the tokens along (a plain Swap leaves them behind). The connections stay.
   - Spawn the set-aside Monsters in player order, and The Spectral Watcher in the Entry Hall.
   - Shuffle the Watcher's and Realm of Death's remaining cards and the discard pile into the encounter deck.
 
@@ -50,7 +50,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 **Act 3, Escape the Cage**
 
 - [ ] At the end of each round, by hand: Silver Twilight enemies in the Entry Hall go beneath it, and each ready aloof one moves once toward it. Note who is beneath the Entry Hall; the interlude asks.
-- [ ] Once everyone still in the game has resigned in the Entry Hall, "End the scenario" from the menu with resolution 1.
+- [ ] Once the last investigator still in the game resigns in the Entry Hall, the game ends by itself and the app reads it as R1. Skip its "If Over the Threshold advanced" trauma line, since the agenda did not advance.
 - [ ] If agenda 2 advances on act 3, everyone who has not resigned is defeated and the game ends; the app reads it as R1 and reminds you of their 1 physical trauma.
 
 **Enemies**
@@ -64,7 +64,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **The end**
 
-- [ ] Resolution 1 records "the investigators escaped the spectral realm" and gives each investigator the Victory X of the victory display.
+- [ ] R1 records "the investigators escaped the spectral realm" and gives each investigator the Victory X of the victory display.
 - [ ] Ending on act 1 without a resolution is R2: "learned nothing of the Lodge's schemes", experience, and a deck upgrade by hand.
 - [ ] Ending on act 2 without a resolution is R3: "never seen or heard from again", experience, whoever didn't resign is killed, and a deck upgrade by hand.
 
