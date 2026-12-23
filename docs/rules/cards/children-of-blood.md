@@ -22,3 +22,21 @@ The blood token comes with Children of Blood, not the Core Set (2026) ([campaign
 Between several, it picks the one with the lowest remaining health; the guide names no tie-break, so the players choose.
 The app reads the keyword from the card text and shows it on the enemy; the players resolve it by hand until MC3.2 (#598) automates it.
 Test: [`packages/carddata/src/keywords.test.ts › parseKeywords › reads Predator among the keywords of its line`](../../../packages/carddata/src/keywords.test.ts#L14)
+
+## Friends in Low Places (interlude)
+
+The interlude between New Horizons and Blood Money ([campaign guide](https://images-cdn.fantasyflightgames.com/filer_public/a8/9c/a89c98b9-9de4-4b6c-8110-80fedbdcdb60/ahc106_campaign_guide-web.pdf), pp. 18–20):
+
+- With exactly 12 blood tokens in the campaign's bag Charlie Kane flees and each investigator suffers 1 mental trauma; the lead's choice is skipped ([how the bag is counted](../campaign.md)).
+  Test: [`packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts › Friends in Low Places › gives each investigator 1 mental trauma with exactly 12 blood tokens in the bag, asking nothing`](../../../packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts#L30)
+- With any other count the lead investigator decides whether to thank Charlie or ask him along.
+  Test: [`packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts › Friends in Low Places › asks the lead what to tell Charlie Kane with another number of blood tokens`](../../../packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts#L46)
+  - Thanking him gives each investigator 2 bonus experience.
+    Test: [`packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts › Friends in Low Places › gives each investigator 2 bonus experience when the lead thanks Charlie`](../../../packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts#L59)
+  - Asking him along brings him only when all three hold: Julia Stern spared or killed, the search completed, and no Blood Blight in any deck, which the players answer (the log lacks the copies the sealed tokens give). Otherwise nothing changes.
+    Test: [`packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts › Friends in Low Places › asks the players about The Blood Blight after "$julia" and "$search", as Charlie may join`](../../../packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts#L79)
+    Test: [`packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts › Friends in Low Places › writes nothing after "$julia" and "$search", as Charlie stays away`](../../../packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts#L97)
+    Test: [`packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts › Friends in Low Places › writes nothing when someone has The Blood Blight`](../../../packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts#L139)
+  - If he joins, any one investigator may become the bearer of Charlie Kane; nobody has to.
+    Test: [`packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts › Friends in Low Places › lets one investigator, picked by the players, take Charlie Kane when nobody has The Blood Blight`](../../../packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts#L107)
+    Test: [`packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts › Friends in Low Places › writes nothing when the players leave Charlie Kane out`](../../../packages/scenarios/src/children_of_blood/friends_in_low_places.test.ts#L129)

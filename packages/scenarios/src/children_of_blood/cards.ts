@@ -26,6 +26,8 @@ export const CHILDREN_OF_BLOOD_CODES = {
   nightFeeder: cardCode('13110'),
   /** The weakness a resolution makes investigators the bearer of. */
   theBloodBlight: cardCode('13118'),
+  /** The story asset Friends in Low Places may give one investigator. */
+  charlieKane: cardCode('13105'),
 } as const;
 
 const sets = CHILDREN_OF_BLOOD_SETS;

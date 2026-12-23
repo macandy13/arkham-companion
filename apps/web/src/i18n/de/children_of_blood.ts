@@ -43,6 +43,24 @@ export const childrenOfBloodTexts = {
   campaigns: { childrenOfBlood: 'Children of Blood' },
   story: {
     childrenOfBlood: {
+      interludes: { 'friends-in-low-places': 'Friends in Low Places' },
+      friendsInLowPlaces: {
+        charlie: {
+          question: 'Der leitende Ermittler entscheidet, was er Charlie Kane sagt.',
+          thank: 'Charlie für die Hilfe danken',
+          join: 'Charlie bitten mitzukommen',
+        },
+        bearer: {
+          question: 'Wird ein Ermittler Träger der Story-Vorteilskarte Charlie Kane?',
+          take: 'Ein Ermittler nimmt Charlie Kane',
+          nobody: 'Niemand nimmt ihn',
+        },
+        bloodBlight: {
+          question: 'Hat ein Ermittler die Schwäche The Blood Blight in seinem Deck?',
+          nobody: 'Kein Ermittler hat sie',
+          someone: 'Mindestens ein Ermittler hat sie',
+        },
+      },
       sparedJuliaStern: { yes: 'Ihr habt Julia Stern verschont.' },
       killedJuliaStern: { yes: 'Ihr habt Julia Stern getötet.' },
       failedToStopJuliaStern: { yes: 'Ihr konntet Julia Stern nicht aufhalten.' },
