@@ -150,7 +150,7 @@ export interface LogFacts {
   readonly playerCount: number;
   readonly difficulty: Difficulty;
   readonly chaosBag: readonly ChaosToken[];
-  /** The campaign's team, whose supplies `supply` reads; none for a standalone game. */
+  /** The campaign's team, whose supplies and earned cards `supply` and `earnedCard` read; none for a standalone game. */
   readonly investigators: CampaignLog['investigators'];
 }
 

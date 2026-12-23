@@ -245,19 +245,22 @@ describe('logConditionHolds', () => {
     );
   });
 
-  it('counts no card a killed investigator earned', () => {
-    const killedWithLita: LogFacts = {
-      story: {},
-      playerCount: 1,
-      difficulty: 'standard',
-      chaosBag: [],
-      investigators: [{ ...rolandMember, fate: 'killed', earnedCards: [litaChantler] }],
-    };
+  it.each<{ fate: 'killed' | 'insane' }>([{ fate: 'killed' }, { fate: 'insane' }])(
+    'counts no card an investigator $fate earned',
+    ({ fate }) => {
+      const goneWithLita: LogFacts = {
+        story: {},
+        playerCount: 1,
+        difficulty: 'standard',
+        chaosBag: [],
+        investigators: [{ ...rolandMember, fate, earnedCards: [litaChantler] }],
+      };
 
-    expect(logConditionHolds(killedWithLita, { kind: 'earnedCard', card: litaChantler })).toBe(
-      false,
-    );
-  });
+      expect(logConditionHolds(goneWithLita, { kind: 'earnedCard', card: litaChantler })).toBe(
+        false,
+      );
+    },
+  );
 
   it('has no answer for a story record of another kind than the condition asks about', () => {
     const asksAList: LogCondition = {
