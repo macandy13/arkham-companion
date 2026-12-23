@@ -19,10 +19,10 @@
 }
 
 /*
- * A panel holds the investigator's threat area, their card and under it their turn controls. The
- * card carries the look, so the panel has no frame of its own. Below the map a panel is as wide
- * as the column beside it in landscape, or the screen when that is narrower, so a phone shows one
- * whole card at a time.
+ * A panel holds the investigator's threat area, their card and, on a phone, their turn controls
+ * under it (elsewhere the turn dock holds them, TurnDock). The card carries the look, so the panel
+ * has no frame of its own. Below the map a panel is as wide as the prototype's column, or the
+ * screen when that is narrower, so a phone shows one whole card at a time.
  */
 #board > #investigators > section {
   display: flex;
@@ -33,6 +33,13 @@
   gap: var(--space-1);
   align-items: stretch;
   padding: 0;
+}
+
+/* In the landscape column each card takes its whole width (`--layout-investigator-column-width`). */
+@media (orientation: landscape) {
+  #board > #investigators > section {
+    width: auto;
+  }
 }
 
 /* The investigator whose turn it is stands out, their card glowing in the accent colour. */
@@ -57,7 +64,9 @@
     #board dialog[data-shell],
     #board dialog[data-shell] hgroup > p,
     #shelf li[data-initial],
-    #wizard > dl > dd li > [data-initial]
+    #wizard > dl > dd li > [data-initial],
+    #turn > header,
+    #turn li > button
   )
   > picture
   > img {
@@ -74,7 +83,9 @@
     #board dialog[data-shell],
     #board dialog[data-shell] hgroup > p,
     #shelf li[data-initial],
-    #wizard > dl > dd li > [data-initial]
+    #wizard > dl > dd li > [data-initial],
+    #turn > header,
+    #turn li > button
   )
   > picture:not([data-picture])
   > img {
@@ -124,6 +135,44 @@
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-note);
+}
+
+/*
+ * Off the phone the turn dock holds the turn controls (TurnDock), so where they are lies on the
+ * card's art, a paper label at its foot like the card's plates, and the panel is the card alone
+ * (MI.21): the threat area over it, the cards they control under it. The phone keeps the line in
+ * its row with the turn controls (below).
+ */
+@media not all and (orientation: portrait) and (max-width: 40rem) {
+  #board > #investigators > section {
+    display: grid;
+    grid-template: 'threat' auto 'card' auto 'play' auto / minmax(0, 1fr);
+  }
+
+  #board > #investigators > section > div {
+    grid-area: threat;
+  }
+
+  #board > #investigators > section > :is(article, p[data-whereabouts]) {
+    grid-area: card;
+  }
+
+  #board > #investigators > section > ul {
+    grid-area: play;
+  }
+
+  /* Over the art's button, which still opens the whole card under it. */
+  #board > #investigators > section > p[data-whereabouts] {
+    z-index: 1;
+    align-self: end;
+    justify-self: start;
+    margin: var(--space-1);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-face-plate);
+    color: var(--color-face-ink);
+    pointer-events: none;
+  }
 }
 
 /* A hand size a card changes, after where they are. */
@@ -183,7 +232,8 @@
  * pills, and "Start turn" and "End", the turn's own steps, are a brass pill like Next (game.css).
  */
 #board > #investigators > section > button,
-#investigators [role='group'] > button {
+#investigators [role='group'] > button,
+#turn [role='group'] > button {
   padding-inline: var(--space-2);
   border-radius: var(--radius-pill);
   background: none;
@@ -333,14 +383,14 @@
   align-self: start;
 }
 
-#investigators [role='group'] {
+:is(#investigators, #turn) [role='group'] {
   display: flex;
   gap: var(--space-1);
   align-items: center;
 }
 
 /* The game's action arrow per action, faded for each one spent. */
-#investigators [role='group'] > ul {
+:is(#investigators, #turn) [role='group'] > ul {
   display: flex;
   gap: var(--space-1);
   margin: 0;
@@ -349,7 +399,7 @@
 }
 
 /* Two ids, so it beats the home screen's padded `#app > main ul > li` cards. */
-#board > #investigators [role='group'] > ul > li {
+#board > :is(#investigators, #turn) [role='group'] > ul > li {
   padding: 0;
   width: var(--action-pip-size);
   height: var(--action-pip-size);
@@ -358,7 +408,7 @@
   opacity: var(--action-spent-opacity);
 }
 
-#board > #investigators [role='group'] > ul > li[data-left] {
+#board > :is(#investigators, #turn) [role='group'] > ul > li[data-left] {
   opacity: 1;
 }
 
@@ -366,7 +416,7 @@
  * The basic actions are icons with a one-word caption under them, like the details windows'
  * action row (action_row.css), so a new player needn't guess the crate and the hand.
  */
-#investigators [role='group'] > button[data-icon] {
+:is(#investigators, #turn) [role='group'] > button[data-icon] {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -377,23 +427,23 @@
   white-space: nowrap;
 }
 
-#investigators [role='group'] > button[data-icon]::before {
+:is(#investigators, #turn) [role='group'] > button[data-icon]::before {
   margin: 0;
 }
 
-#investigators button[data-icon='investigate']::before {
+:is(#investigators, #turn) button[data-icon='investigate']::before {
   mask-image: url('./icons/investigate.svg');
 }
 
-#investigators button[data-icon='takeResource']::before {
+:is(#investigators, #turn) button[data-icon='takeResource']::before {
   mask-image: url('./icons/resource.svg');
 }
 
-#investigators button[data-icon='drawCard']::before {
+:is(#investigators, #turn) button[data-icon='drawCard']::before {
   mask-image: url('./icons/draw.svg');
 }
 
-#investigators button[data-icon='playCard']::before {
+:is(#investigators, #turn) button[data-icon='playCard']::before {
   mask-image: url('./icons/play.svg');
 }
 

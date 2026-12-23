@@ -1,0 +1,101 @@
+/*
+ * The turn dock (TurnDock) at the foot of the map, off the phone (MI.21): a shaded bar on the
+ * table, centred under the map, with whose turn it is and their turn controls in one row, which
+ * wraps rather than scrolls when a turn offers many card actions. Between turns it holds a Start
+ * turn per investigator who may go next. The buttons are the panel's turn controls
+ * (investigators.css), a whole touch target tall, since the dock has the map's width.
+ */
+#board > #turn {
+  grid-area: dock;
+  justify-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-block-end: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  overflow: visible;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--header-shade);
+  box-shadow: var(--menu-shadow);
+}
+
+/* Whose turn it is: their round portrait and name, in the card titles' face. */
+#turn > header {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+#turn h2 {
+  margin: 0;
+  font-family: var(--font-family-card-title);
+  font-size: var(--font-size-body);
+  font-weight: normal;
+}
+
+/* "Next turn" before the Start turn buttons, in the playmat's small spaced capitals. */
+#turn > h2 {
+  color: var(--color-text-muted);
+  font-family: var(--font-family-label);
+  font-size: var(--font-size-note);
+  letter-spacing: var(--card-type-spacing);
+  text-transform: uppercase;
+}
+
+/* A round portrait (InvestigatorArt), cut from the card's picture (investigators.css). */
+#turn :is(header, button) > picture {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--turn-portrait-size);
+  height: var(--turn-portrait-size);
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius-round);
+  background: var(--color-paper-surface);
+}
+
+#turn [role='group'] {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+#turn [role='group'] > button {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  font-size: var(--font-size-note);
+}
+
+/* The Start turn buttons, a brass pill each with the investigator's portrait and name. */
+#board > #turn > ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#board > #turn > ul > li {
+  padding: 0;
+}
+
+#turn > ul > li > button {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--touch-target);
+  padding-inline-start: var(--space-1);
+}
+
+/* The basic actions' captions get room beside their icons, as the dock has the map's width. */
+#board > #turn [role='group'] > button[data-icon] {
+  padding-inline: var(--space-2);
+}
