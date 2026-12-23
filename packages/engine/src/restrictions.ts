@@ -138,17 +138,21 @@ export interface EnemyCardRestriction {
  * (`CardInstance.inFrontOf`): `{ cannot: 'moveInto', of: 'inFrontOfOthers' }` is The Witching
  * Hour's "You cannot enter locations in front of other investigators", which only a check that
  * knows the investigator can apply (`isRestricted` with `by`). `of: 'eachLocation'` names every
- * location in play that matches `matching` (every one without it): `{ cannot: 'discoverClues', of:
+ * location in play that matches `matching`: `{ cannot: 'discoverClues', of:
  * 'eachLocation', matching: { withoutTrait: trait('Spectral') } }` is In Pursuit of the Living.
  */
-export interface LocationCardRestriction {
+export type LocationCardRestriction = {
   cannot: LocationRestriction;
-  of: RestrictedLocation | 'inFrontOfOthers' | 'eachLocation';
-  /** With `of: 'eachLocation'`, the locations it names; a scope names its cards on its own. */
-  matching?: CardFilter;
   /** Printed on a location's unrevealed side: it holds only while the location is unrevealed. */
   unrevealed?: true;
-}
+} & (
+  | { of: RestrictedLocation | 'inFrontOfOthers' }
+  | {
+      of: 'eachLocation';
+      /** The locations in play it names. */
+      matching: CardFilter;
+    }
+);
 
 /** The player card types that are played: skills are committed to tests instead (RR "Play"). */
 type PlayedCardType = 'asset' | 'event';
@@ -250,11 +254,7 @@ function namesLocation(
     case 'inFrontOfOthers':
       return isInFrontOfAnother(location, by);
     case 'eachLocation':
-      return (
-        !('matching' in restriction) ||
-        restriction.matching === undefined ||
-        matchesCard(ctx, state, location, restriction.matching)
-      );
+      return matchesCard(ctx, state, location, restriction.matching);
     default:
       return namesCard(ctx, state, source, restriction.of, location);
   }

@@ -12,7 +12,7 @@ import {
   trait,
   type CardStats,
 } from './index';
-import { answer, rejectionFrom, stateAfter } from '../test/utils';
+import { rejectionFrom, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const misty = instanceId('misty_glade');
@@ -61,16 +61,11 @@ describe('an act that bans discovering clues at locations without the Spectral t
     { where: 'the plain glade', at: plain, left: 2 },
     { where: 'the Spectral misty glade', at: misty, left: 1 },
   ])('leaves $left clues at $where after alice passes an investigation there', ({ at, left }) => {
-    const { context, state } = aliceAt(at).start();
+    const table = PlayTable.start(aliceAt(at));
 
-    const passed = stateAfter(
-      context,
-      state,
-      { type: 'Investigate', investigatorId: alice },
-      answer(`investigate:${alice}`, 'pass', 1),
-    );
+    table.investigate(alice);
 
-    expect(passed.cards[at]?.tokens.clue).toBe(left);
+    expect(table.board.location(at).clues).toBe(left);
   });
 
   it('leaves the clues on the plain glade when entering it says alice discovers one', () => {
@@ -78,15 +73,11 @@ describe('an act that bans discovering clues at locations without the Spectral t
     const rewardingGlade = blankLocation('plain_glade', {
       abilities: [afterEntering(discoverClues(1))],
     });
-    const { context, state } = aliceAt(misty, rewardingGlade).start();
+    const table = PlayTable.start(aliceAt(misty, rewardingGlade));
 
-    const after = stateAfter(context, state, {
-      type: 'MoveInvestigator',
-      investigatorId: alice,
-      to: plain,
-    });
+    table.moveTo(alice, plain);
 
-    expect(after.cards[plain]?.tokens.clue).toBe(2);
+    expect(table.board.location(plain).clues).toBe(2);
   });
 
   it.each([
