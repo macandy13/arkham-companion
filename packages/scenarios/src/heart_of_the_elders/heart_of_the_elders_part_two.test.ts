@@ -9,11 +9,13 @@ import {
   explorationDeck,
   instanceId,
   investigatorId,
+  PlayTable,
   placeDoomOn,
   scenario,
   scenarioDeck,
   type CampaignLog,
   type GameState,
+  type ScenarioOutcome,
   type ScenarioContext,
   type Zone,
 } from '@arkham/engine';
@@ -55,6 +57,8 @@ const investigators = [
 
 const theDepthsBeneath = instanceId(`${codes.theDepthsBeneath}#1`);
 const descentToYoth = instanceId(`${codes.descentToYoth}#1`);
+const theLonelyCaverns = instanceId(`${codes.theLonelyCaverns}#1`);
+const fromTheLog = 'scenario.heartOfTheEldersPartTwo.setup.fromTheLog';
 
 /** A campaign log before Part 2 with `records`, Roland and Daisy in the team. */
 function logWith(records: CampaignLog['story']): CampaignLog {
@@ -192,17 +196,54 @@ describe('Heart of the Elders, Part 2 agendas', () => {
     expect(state.cards[theDepthsBeneath]?.tokens.doom).toBe(1);
   });
 
-  it('defeats Roland and Daisy as agenda 2 advances, ending the game without a resolution', () => {
-    const state = stateAfter(
+  it('defeats Roland and Daisy with 1 physical trauma each as agenda 2 advances, ending the game without a resolution', () => {
+    const { state, events } = execute(
       ctx,
-      started(),
-      { type: 'Advance', deck: 'agenda' },
+      stateAfter(ctx, started(), { type: 'Advance', deck: 'agenda' }),
       { type: 'Advance', deck: 'agenda' },
     );
 
-    expect(state.investigators.map(({ status }) => status)).toEqual(['defeated', 'defeated']);
+    expect(events.filter((event) => event.type === 'InvestigatorDefeated')).toEqual([
+      {
+        type: 'InvestigatorDefeated',
+        investigatorId: roland,
+        cause: 'cardEffect',
+        trauma: 'physical',
+      },
+      {
+        type: 'InvestigatorDefeated',
+        investigatorId: daisy,
+        cause: 'cardEffect',
+        trauma: 'physical',
+      },
+    ]);
     expect(state.meta.ended).toBe(true);
   });
+
+  it.each([
+    { clues: 'its 2 clues', taken: 0, offered: false },
+    { clues: 'no clues, Roland having taken both', taken: 2, offered: true },
+  ])(
+    'offers Roland agenda 1’s Explore at The Depths Beneath with $clues: $offered',
+    ({ taken, offered }) => {
+      const table = PlayTable.setUp(ctx, { seed: 1, difficulty: 'standard', investigators });
+      table.play(answer(`setupByHand:${fromTheLog}`, 'done'));
+      table.nextPhase();
+      table.startTurn(roland);
+      if (taken > 0)
+        table.play({
+          type: 'MoveTokens',
+          token: 'clue',
+          amount: taken,
+          from: { card: theDepthsBeneath },
+          to: { investigator: roland },
+        });
+
+      expect(
+        table.board.cardActions(roland).some(({ cardId }) => cardId === theLonelyCaverns),
+      ).toBe(offered);
+    },
+  );
 });
 
 describe('Heart of the Elders, Part 2 resolutions', () => {
@@ -212,12 +253,19 @@ describe('Heart of the Elders, Part 2 resolutions', () => {
     meta: { ...state.meta, ended: true },
   });
 
-  it.each([
-    { outcome: 'Resolution 1', id: HEART_OF_THE_ELDERS_PART_TWO_RESOLUTIONS.rescuedAlejandro },
-    { outcome: 'Resolution 2', id: HEART_OF_THE_ELDERS_PART_TWO_RESOLUTIONS.alejandroMissing },
+  it.each<{ outcome: string; ending: ScenarioOutcome }>([
+    {
+      outcome: 'Resolution 1',
+      ending: { kind: 'resolution', id: HEART_OF_THE_ELDERS_PART_TWO_RESOLUTIONS.rescuedAlejandro },
+    },
+    {
+      outcome: 'Resolution 2',
+      ending: { kind: 'resolution', id: HEART_OF_THE_ELDERS_PART_TWO_RESOLUTIONS.alejandroMissing },
+    },
+    { outcome: 'no resolution', ending: { kind: 'noResolution' } },
   ])(
     'adds the vengeance of the jungle watches’ two Basilisks and Descent to Yoth to Yig’s Fury, and Descent to Yoth’s victory as experience, for $outcome',
-    ({ id }) => {
+    ({ ending }) => {
       const state = ended(
         stateAfter(
           ctx,
@@ -232,10 +280,7 @@ describe('Heart of the Elders, Part 2 resolutions', () => {
 
       expect(
         resolutionSummary(
-          campaign.proposeResolution(ctx, state, heartOfTheEldersPartTwoResolutions, {
-            kind: 'resolution',
-            id,
-          }),
+          campaign.proposeResolution(ctx, state, heartOfTheEldersPartTwoResolutions, ending),
         ),
       ).toEqual([
         'scenario.heartOfTheEldersPartTwo.resolution.harbinger',

@@ -68,7 +68,10 @@ export const heartOfTheEldersPartTwo: ScenarioDefinition = {
       codes: jungleWatchesCards,
       listedIn: FORGOTTEN_AGE_STORY.theJungleWatches,
     },
-    { kind: 'setAside', codes: [codes.descentToYoth, ...Array(4).fill(codes.poisoned)] },
+    {
+      kind: 'setAside',
+      codes: [codes.descentToYoth, codes.poisoned, codes.poisoned, codes.poisoned, codes.poisoned],
+    },
     {
       kind: 'scenarioDeck',
       deck: explorationDeck,

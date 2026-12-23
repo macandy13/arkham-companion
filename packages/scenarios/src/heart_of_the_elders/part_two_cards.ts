@@ -13,7 +13,9 @@ import {
   scenarioDeck,
   setAsideCopy,
   whenAdvanced,
+  yourLocation,
   type AbilityCondition,
+  type CardAction,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
@@ -54,6 +56,16 @@ const codes = HEART_OF_THE_ELDERS_PART_TWO_CODES;
 const build = setBuilders(KNYAN_SET);
 const ancientCave = ['Ancient', 'Cave'];
 
+/** "[action] If there are no clues on your location: Explore." */
+const exploreWithoutCluesHere: CardAction = {
+  ...exploreAction(),
+  condition: {
+    kind: 'valueOf',
+    value: { kind: 'tokens', token: 'clue', on: yourLocation() },
+    max: 0,
+  },
+};
+
 const rescuedAlejandro: AbilityCondition = {
   kind: 'story',
   story: { kind: 'flag', key: FORGOTTEN_AGE_STORY.rescuedAlejandro, value: true },
@@ -64,7 +76,7 @@ const rescuedAlejandro: AbilityCondition = {
  * the card pictures. The Mouth of K'n-yan begins Part 2 on its other side, The Depths Beneath
  * (04206b), a card of its own here as The Winged Serpent is in Part 1. Rules are printed values,
  * keywords and:
- * - both agendas' Explore action; agenda 1 leaves the doom on the locations as it advances, and
+ * - both agendas' Explore action, only for an investigator whose location has no clues; agenda 1 leaves the doom on the locations as it advances, and
  *   agenda 2 defeats each investigator with 1 physical trauma;
  * - act 1 shuffling Descent to Yoth into the exploration deck as it advances;
  * - act 2 ending the game with R1 when the log says the investigators rescued Alejandro, else R2.
@@ -80,7 +92,7 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     name: 'The Lonely Caverns',
     stage: 1,
     doom: 7,
-    actions: [exploreAction()],
+    actions: [exploreWithoutCluesHere],
     keepsLocationDoom: true,
   }),
   build.agenda({
@@ -88,7 +100,7 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     name: 'Eyes in the Dark',
     stage: 2,
     doom: { fixed: 12, perInvestigator: 1 },
-    actions: [exploreAction()],
+    actions: [exploreWithoutCluesHere],
     abilities: [whenAdvanced(defeatEachInvestigator({ trauma: 'physical' }))],
   }),
   build.act({
