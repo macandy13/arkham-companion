@@ -16,6 +16,12 @@ import {
   replay,
   setAside,
   direct,
+  eachInPlay,
+  forEachCard,
+  thatCard,
+  trait,
+  turnOver,
+  whenAdvanced,
   PlayTable,
   takeHorror,
   type CardAction,
@@ -125,6 +131,47 @@ describe('FlipCard', () => {
     const rejection = rejectionFrom(context, state, { type: 'FlipCard', cardId: cardToTurn });
 
     expect(rejection).toEqual({ code: 'noOtherSide', cardId: cardToTurn });
+  });
+});
+
+describe('a card effect that turns cards over', () => {
+  /** "Flip each location to its Spectral side", on the back of The Hanged Man · XII. */
+  const theHangedMan = blankAgenda('the_hanged_man', fixed(8), {
+    abilities: [
+      whenAdvanced(
+        forEachCard(
+          eachInPlay({ typeCode: 'location', withoutTrait: trait('Spectral') }),
+          turnOver(thatCard()),
+        ),
+      ),
+    ],
+  });
+  const brook = instanceId('brook');
+
+  it('turns the hall to its Spectral side with its clue as the agenda advances, and leaves the Spectral brook as it is', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall', { back: cardCode('spectral_hall') }), {
+        revealed: true,
+        clues: 1,
+      })
+      .withLocation(
+        brook,
+        blankLocation('spectral_brook', { traits: [trait('Spectral')], back: cardCode('brook') }),
+        { revealed: true },
+      )
+      .withCardData(blankLocation('spectral_hall', { traits: [trait('Spectral')] }))
+      .withCardData(blankLocation('brook'))
+      .withAgenda(instanceId('the_hanged_man'), theHangedMan)
+      .withAgenda(instanceId('deaths_approach'), blankAgenda('deaths_approach', fixed(7)))
+      .start();
+
+    const next = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+
+    expect(next.cards[hall]).toMatchObject({
+      code: cardCode('spectral_hall'),
+      tokens: { clue: 1 },
+    });
+    expect(next.cards[brook]?.code).toBe(cardCode('spectral_brook'));
   });
 });
 
