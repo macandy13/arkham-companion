@@ -11,7 +11,7 @@
   Test: [`packages/engine/src/hunters.test.ts › MoveHunters with "Prey – Bob only" › leaves alice at its location and moves on towards bob`](../../packages/engine/src/hunters.test.ts#L310)
   - Only investigators still in the scenario count: one eliminated before the hunters move (for example by a location's forced damage at the end of the investigation phase) neither holds a hunter at their location nor draws it ([Elimination](https://arkhamdb.com/rules#Elimination)).
     Test: [`packages/engine/src/hunters.test.ts › MoveHunters with "Prey – Bob only" › stays once bob is defeated`](../../packages/engine/src/hunters.test.ts#L322)
-    Test: [`packages/play_tester/src/oracles.test.ts › moving the hunters › accepts an aloof hunter leaving an investigator the end of the investigation phase defeats`](../../packages/play_tester/src/oracles.test.ts#L429)
+    Test: [`packages/play_tester/src/oracles.test.ts › moving the hunters › accepts an aloof hunter leaving an investigator the end of the investigation phase defeats`](../../packages/play_tester/src/oracles.test.ts#L451)
 - "Nearest" counts connections even through moves a card blocks. A hunter never steps into a location a card closes to it (Barricade): it takes another equally short step if there is one, else it doesn't move. That holds after the players picked whom it hunts too.
   Test: [`packages/engine/src/player_cards.test.ts › a location closed to enemies (Barricade) › $name`](../../packages/engine/src/player_cards.test.ts#L198)
   Test: [`packages/engine/src/player_cards.test.ts › a location closed to enemies (Barricade) › sends a hunter along the other equally short way, round the hall`](../../packages/engine/src/player_cards.test.ts#L206)

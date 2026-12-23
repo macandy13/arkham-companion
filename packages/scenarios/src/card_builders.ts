@@ -482,3 +482,13 @@ export function setBuilders(set: EncounterSetCode, pictures?: PictureFormat) {
 export function decisionTextKey(id: DecisionId): string {
   return `scenario.${id}`;
 }
+
+/**
+ * One code per printed copy of each card of `set` among `cards`, for a setup step that takes
+ * every copy of a set by code ("set the Flying Terrors encounter set aside").
+ */
+export function copiesInSet(cards: readonly CardStats[], set: EncounterSetCode): CardCode[] {
+  return cards
+    .filter((card) => card.encounterCode === set)
+    .flatMap((card) => Array<CardCode>(card.quantity ?? 1).fill(card.code));
+}

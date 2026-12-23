@@ -1,3 +1,5 @@
+import { unique } from '@arkham/util';
+import { objectiveLocations } from './abilities';
 import { allEncounterPiles, type EncounterPiles } from './encounter_decks';
 import { findInvestigator } from './investigators';
 import { neighbours } from './board';
@@ -86,10 +88,15 @@ function actLine(ctx: EngineContext, state: GameState): string {
   const advance = stats?.advance;
   const atRoundEnd = advance?.kind === 'spendCluesAtRoundEnd' ? advance : undefined;
   const clues = advance?.kind === 'cluesOnSelf' ? undefined : advance?.clues;
-  const at = atRoundEnd?.location;
+  // Storage's Day and Night cards share a name, so the line names it once.
+  const places = unique(
+    objectiveLocations(atRoundEnd?.location).flatMap((code) =>
+      code === undefined ? [] : [ctx.cards.get(code)?.name ?? code],
+    ),
+  );
   // "clues at Hall" reads as clues on the Hall; the act counts the clues investigators there hold.
   const where = atRoundEnd
-    ? ` held by investigators${at === undefined ? '' : ` at ${ctx.cards.get(at)?.name ?? at}`} when the round ends`
+    ? ` held by investigators${places.length === 0 ? '' : ` at ${places.join(' or ')}`} when the round ends`
     : '';
   const requirement =
     clues === undefined

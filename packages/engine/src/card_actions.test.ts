@@ -1024,6 +1024,34 @@ describe('advancing the act by spending clues at the end of the round', () => {
     expect(table.state.pending).toEqual([]);
   });
 
+  it('counts the clues at the night storage, the one in play of the two storage cards the act names', () => {
+    const nightStorage = instanceId('night_storage#1');
+    const game = newGame()
+      .withLocation(nightStorage, blankLocation('night_storage'), { revealed: true })
+      .withAct(
+        firstAct,
+        blankAct('first_act', {
+          advance: {
+            kind: 'spendCluesAtRoundEnd',
+            decision: spendAtRoundEnd,
+            clues: perInvestigator(1),
+            location: [cardCode('day_storage'), cardCode('night_storage')],
+          },
+        }),
+      )
+      .withAct(instanceId('second_act'), blankAct('second_act'))
+      .withInvestigator(alice, { locationId: nightStorage, tokens: { clue: 1 } })
+      .withInvestigator(bob, { locationId: nightStorage, tokens: { clue: 1 } })
+      .withTurnOf(alice);
+    const table = PlayTable.start(game);
+    const held = table.board.act?.advance;
+
+    endTheRound.forEach((command) => table.play(command));
+
+    expect(held).toEqual({ kind: 'spendCluesAtRoundEnd', held: 2, threshold: 2 });
+    expect(table.state.pending.map((decision) => decision.id)).toEqual([spendAtRoundEnd]);
+  });
+
   it('rejects bob in the cellar paying for the investigators in the hall', () => {
     const { context, state } = firstActWithBobAt(cellar).start();
 
