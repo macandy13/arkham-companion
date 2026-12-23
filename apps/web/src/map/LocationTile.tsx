@@ -1,4 +1,5 @@
 import {
+  useContext,
   useRef,
   type KeyboardEvent,
   type MouseEvent,
@@ -52,6 +53,7 @@ import type { DragHandlers } from './usePieceDrag';
 import { shrinkAround, useShrinkToFit } from './useShrinkToFit';
 import { EnemyToken } from './EnemyToken';
 import { type TurnOrder, Pawn } from './Pawn';
+import { TileLevelContext } from './tile_level';
 
 /**
  * What the players may drag off a tile: a piece standing on it (an investigator's pawn or an
@@ -138,6 +140,11 @@ export function LocationTile({
     ...(location.doom ? [{ kind: 'doom' as const, count: location.doom }] : []),
     ...heldTokens(location.otherTokens).map(([kind, count]) => ({ kind, count })),
   ];
+  // At the far level the discs grow around their centres, in the drawing rather than the
+  // stylesheet, so a count's pulse (`data-changed`) still scales them from their grown size.
+  const far = useContext(TileLevelContext) === 'far';
+  const grown = (centre: Point) =>
+    far ? shrinkAround(centre, LOCATION_FACE.farDiscScale) : undefined;
   const pressedAt = useRef<Point>(undefined);
   const tap = useDoubleTap<SVGGElement>((tile) => onDoubleTap?.(tile), onOpen);
   const onPointerDown = (event: PointerEvent<SVGGElement>) => {
@@ -173,36 +180,43 @@ export function LocationTile({
         <NameBand location={location} />
         {location.revealed && (
           <>
-            <Shroud
-              value={location.shroud}
-              printed={location.printedShroud}
-              centre={LOCATION_FACE.shroud}
-            />
-            <Clues
-              location={location}
-              drag={location.clues > 0 ? dragOf({ clue: location }) : undefined}
-            />
+            <g transform={grown(LOCATION_FACE.shroud)}>
+              <Shroud
+                value={location.shroud}
+                printed={location.printedShroud}
+                centre={LOCATION_FACE.shroud}
+              />
+            </g>
+            <g transform={grown(LOCATION_FACE.clues)}>
+              <Clues
+                location={location}
+                drag={location.clues > 0 ? dragOf({ clue: location }) : undefined}
+              />
+            </g>
           </>
         )}
         {footTokens.map(({ kind, count }, i) => {
           const centre = footTokenCentre(i);
           return (
-            <Grip
-              key={kind}
-              drag={dragOf({ token: kind, onLocation: location })}
-              kind={kind}
-              centre={centre}
-            >
-              <CountCircle
+            <g key={kind} transform={grown(centre)}>
+              <Grip
+                drag={dragOf({ token: kind, onLocation: location })}
                 kind={kind}
-                value={count}
-                label={
-                  kind === 'doom' ? t('map.doom', { count }) : t(`tokens.${kind}.count`, { count })
-                }
                 centre={centre}
-                radius={LOCATION_FACE.disc.radius}
-              />
-            </Grip>
+              >
+                <CountCircle
+                  kind={kind}
+                  value={count}
+                  label={
+                    kind === 'doom'
+                      ? t('map.doom', { count })
+                      : t(`tokens.${kind}.count`, { count })
+                  }
+                  centre={centre}
+                  radius={LOCATION_FACE.disc.radius}
+                />
+              </Grip>
+            </g>
           );
         })}
       </g>
@@ -247,7 +261,10 @@ function NameBand({ location }: { location: LocationView }) {
   const { t } = useTranslation();
   const name = useRef<SVGTextElement>(null);
   const { x, y, width } = LOCATION_FACE.name;
-  const scale = useShrinkToFit(name, width, location.name);
+  const far = useContext(TileLevelContext) === 'far';
+  const { farName } = LOCATION_FACE;
+  const grow = far ? farName.scale : 1;
+  const scale = grow * useShrinkToFit(name, far ? farName.width / grow : width, location.name);
   const { medallion } = LOCATION_FACE;
   return (
     <>

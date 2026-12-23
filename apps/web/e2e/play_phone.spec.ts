@@ -5,6 +5,7 @@ import { takeTheWounds } from './fixtures/wounds';
 import {
   cluesToShareExport,
   houseOpenedExport,
+  midnightMasksStartedExport,
   rolandThreatenedExport,
   resumeImportedGame,
 } from './fixtures/saved_games';
@@ -249,5 +250,37 @@ test.describe('a phone held sideways', () => {
     ).toBeInViewport();
     await expect(page.getByRole('region', { name: 'Roland Banks' })).toBeInViewport();
     await expect(page.getByRole('button', { name: 'Next' })).toBeInViewport({ ratio: 1 });
+  });
+});
+
+// Journey: on a phone, Arkham's nine locations fit the map so small that each tile shows only its
+// name, discs and pieces as dots (the far level, ML.5); the connection symbols are drawn see-through
+// there but still read out. Zoom in: the tiles grow past the far level and show their symbols
+// again. Then tap Rivertown, where Roland Banks stands, to show it in place of the map.
+test('read Arkham at the far level on a phone and zoom in to its symbols', async ({ page }) => {
+  const map = page.getByRole('figure', { name: 'Arkham' });
+  const moon = map.getByRole('img', { name: 'Connection symbol: moon', exact: true });
+
+  await test.step('Open the Midnight Masks: the symbols drawn see-through, Roland Banks in Rivertown', async () => {
+    await resumeImportedGame(
+      page,
+      'The Midnight Masks started',
+      midnightMasksStartedExport('The Midnight Masks started'),
+    );
+    await expect(
+      map.getByRole('group', { name: 'Rivertown' }).getByRole('img', { name: /^Roland Banks/ }),
+    ).toBeVisible();
+    await expect(moon).toHaveCSS('opacity', '0');
+  });
+
+  await test.step('Zoom in twice: the tiles show their connection symbols again', async () => {
+    await map.getByRole('button', { name: 'Zoom in' }).click();
+    await map.getByRole('button', { name: 'Zoom in' }).click();
+    await expect(moon).toHaveCSS('opacity', '1');
+  });
+
+  await test.step('Tap Rivertown: the location shows in place of the map', async () => {
+    await map.getByRole('group', { name: 'Rivertown' }).click();
+    await expect(page.getByRole('group', { name: 'The card of rivertown' })).toBeVisible();
   });
 });
