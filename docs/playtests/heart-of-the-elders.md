@@ -12,7 +12,7 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 
 **Six paths known (after The Jungle Beckons)**
 
-- [ ] With 6 paths known, the app skips Part 1: the log shows it won with Resolution 1, only the "keep your decks" line is read, and Part 2 is next.
+- [ ] With 6 paths known, the app skips Part 1: the log shows it won with Resolution 1, a by-hand line asks the group whether The Jungle Beckons' effects carry over to Part 2, the experience from The Boundary Beyond can be spent, and Part 2 is next.
 - [ ] With fewer paths, Part 1 is next.
 
 **Part 1 setup**

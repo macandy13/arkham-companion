@@ -618,13 +618,10 @@ describe('Six paths known (after The Jungle Beckons)', () => {
     expect(campaign.findDueInterlude(theForgottenAge, afterTheJungleBeckons(5))).toBeUndefined();
   });
 
-  it('only reminds the players to keep their decks and to decide on The Jungle Beckons’ effects, as nothing was played', () => {
+  it('only asks the players to decide on The Jungle Beckons’ effects, as nothing was played', () => {
     expect(campaign.proposeInterlude(afterTheJungleBeckons(6), SIX_PATHS_KNOWN, [])).toEqual({
       kind: 'changes',
-      changes: [
-        { kind: 'byHand', textKey: 'scenario.heartOfTheEldersPartOne.resolution.noDeckChanges' },
-        { kind: 'byHand', textKey: 'story.theForgottenAge.sixPathsKnown.jungleBeckons' },
-      ],
+      changes: [{ kind: 'byHand', textKey: 'story.theForgottenAge.sixPathsKnown.jungleBeckons' }],
     });
   });
 
