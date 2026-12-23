@@ -1,4 +1,4 @@
-import { scenarioId, supplyId } from '../ids';
+import { cardCode, scenarioId, supplyId } from '../ids';
 import { describe, expect, it } from 'vitest';
 import {
   daisyMember,
@@ -180,13 +180,21 @@ describe('storyHolds', () => {
 });
 
 describe('logConditionHolds', () => {
-  /** Roland, carrying a map, and Daisy, whose house still stands, on Hard with 0, -1 and 2 blood tokens. */
+  const litaChantler = cardCode('01117');
+  const alejandroVela = cardCode('04051');
+  /**
+   * Roland, carrying a map, and Daisy, who earned Lita Chantler and whose house still stands, on
+   * Hard with 0, -1 and 2 blood tokens.
+   */
   const houseStanding: LogFacts = {
     story: { houseStillStanding: { kind: 'flag', value: true } },
     playerCount: 2,
     difficulty: 'hard',
     chaosBag: ['0', '-1', 'blood', 'blood'],
-    investigators: [{ ...rolandMember, supplies: { [supplyId('map')]: 1 } }, daisyMember],
+    investigators: [
+      { ...rolandMember, supplies: { [supplyId('map')]: 1 } },
+      { ...daisyMember, earnedCards: [litaChantler] },
+    ],
   };
 
   it.each([
@@ -214,8 +222,10 @@ describe('logConditionHolds', () => {
     ['the bag holds no cultist token', { kind: 'chaosBag', token: 'cultist', count: 0 }, true],
     ['an investigator has a map', { kind: 'supply', supply: supplyId('map') }, true],
     ['an investigator has rope', { kind: 'supply', supply: supplyId('rope') }, false],
+    ['an investigator earned Lita Chantler', { kind: 'earnedCard', card: litaChantler }, true],
+    ['an investigator earned Alejandro Vela', { kind: 'earnedCard', card: alejandroVela }, false],
   ] satisfies [string, LogCondition, boolean][])(
-    'answers "%s" for Roland with a map and Daisy on Hard, whose house still stands, with 0, -1 and 2 blood tokens in the bag',
+    'answers "%s" for Roland with a map and Daisy with Lita on Hard, whose house still stands, with 0, -1 and 2 blood tokens in the bag',
     (_, condition, holds) => {
       expect(logConditionHolds(houseStanding, condition)).toBe(holds);
     },
@@ -231,6 +241,20 @@ describe('logConditionHolds', () => {
     };
 
     expect(logConditionHolds(killedWithMap, { kind: 'supply', supply: supplyId('map') })).toBe(
+      false,
+    );
+  });
+
+  it('counts no card a killed investigator earned', () => {
+    const killedWithLita: LogFacts = {
+      story: {},
+      playerCount: 1,
+      difficulty: 'standard',
+      chaosBag: [],
+      investigators: [{ ...rolandMember, fate: 'killed', earnedCards: [litaChantler] }],
+    };
+
+    expect(logConditionHolds(killedWithLita, { kind: 'earnedCard', card: litaChantler })).toBe(
       false,
     );
   });
