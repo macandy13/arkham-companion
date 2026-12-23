@@ -71,7 +71,7 @@ const expeditionsEnd = 'story.theForgottenAge.expeditionsEnd';
  * recovered the relic (when Alejandro did, there is nothing to decide). The lead investigator
  * decides where it goes: to Alejandro and the museum (unless he is already in a deck, any one
  * investigator may add Alejandro Vela to theirs, and the bag gains a tablet token) or hidden with
- * Harlan Earnstone (Alejandro leaves any deck he is in, by hand). Threads of Fate's introduction,
+ * Harlan Earnstone (Alejandro leaves the deck he is in, by hand, when someone earned him). Threads of Fate's introduction,
  * Ichtaca's questions, is its setup's.
  */
 export const EXPEDITIONS_END: InterludeDefinition = {
@@ -112,7 +112,12 @@ export const EXPEDITIONS_END: InterludeDefinition = {
           steps: [
             { kind: 'record', key: story.gaveRelicToHarlan, value: yes },
             { kind: 'record', key: story.alejandroOnHisOwn, value: yes },
-            { kind: 'byHand', textKey: `${expeditionsEnd}.removeAlejandro` },
+            {
+              kind: 'when',
+              condition: { kind: 'earnedCard', card: UNTAMED_WILDS_CODES.alejandroVela },
+              then: [{ kind: 'byHand', textKey: `${expeditionsEnd}.removeAlejandro` }],
+              otherwise: [],
+            },
           ],
         },
       ],

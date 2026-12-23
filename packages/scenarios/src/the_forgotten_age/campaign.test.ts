@@ -269,16 +269,39 @@ describe("Expedition's End", () => {
     });
   });
 
-  it('hides the relic with Harlan, Alejandro carrying on alone and leaving the decks by hand', () => {
-    const proposal = campaign.proposeInterlude(investigatorsHaveTheRelic, EXPEDITIONS_END, [hide]);
-
-    expect(proposal).toEqual({
-      kind: 'changes',
-      changes: [
-        { kind: 'command', command: { type: 'RecordStory', key: 'gaveRelicToHarlan', value: yes } },
-        { kind: 'command', command: { type: 'RecordStory', key: 'alejandroOnHisOwn', value: yes } },
+  it.each([
+    {
+      roland: 'has earned him',
+      rolandsCards: [UNTAMED_WILDS_CODES.alejandroVela],
+      reminder: [
         { kind: 'byHand', textKey: 'story.theForgottenAge.expeditionsEnd.removeAlejandro' },
       ],
-    });
-  });
+    },
+    { roland: 'has not earned him', rolandsCards: [], reminder: [] },
+  ])(
+    'hides the relic with Harlan, Alejandro carrying on alone, reminding to remove him when roland $roland',
+    ({ rolandsCards, reminder }) => {
+      const log: CampaignLog = {
+        ...investigatorsHaveTheRelic,
+        investigators: [{ ...rolandMember, earnedCards: rolandsCards }, daisyMember],
+      };
+
+      const proposal = campaign.proposeInterlude(log, EXPEDITIONS_END, [hide]);
+
+      expect(proposal).toEqual({
+        kind: 'changes',
+        changes: [
+          {
+            kind: 'command',
+            command: { type: 'RecordStory', key: 'gaveRelicToHarlan', value: yes },
+          },
+          {
+            kind: 'command',
+            command: { type: 'RecordStory', key: 'alejandroOnHisOwn', value: yes },
+          },
+          ...reminder,
+        ],
+      });
+    },
+  );
 });
