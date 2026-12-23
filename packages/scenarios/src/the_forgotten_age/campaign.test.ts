@@ -1,8 +1,27 @@
-import { campaign, campaignId, type ChaosToken, type Difficulty } from '@arkham/engine';
-import { agnes, campaignContext, daisy, roland, wendy } from '@arkham/engine/test/utils';
+import {
+  campaign,
+  campaignId,
+  resolutionId,
+  type CampaignLog,
+  type ChaosToken,
+  type Difficulty,
+} from '@arkham/engine';
+import {
+  agnes,
+  campaignContext,
+  daisy,
+  daisyMember,
+  makeCampaignLog,
+  roland,
+  rolandMember,
+  wendy,
+} from '@arkham/engine/test/utils';
 import { describe, expect, it } from 'vitest';
-import { theForgottenAge, FORGOTTEN_AGE_PROLOGUE } from './campaign';
-import { PROLOGUE_SHOP } from './supplies';
+import { theUntamedWilds } from '../the_untamed_wilds/scenario';
+import { theForgottenAge, FORGOTTEN_AGE_PROLOGUE, RESTLESS_NIGHTS } from './campaign';
+import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP } from './supplies';
+
+const supplies = FORGOTTEN_AGE_SUPPLIES;
 
 /** A new Forgotten Age campaign on Standard with Roland (the lead) and Daisy. */
 function newCampaign() {
@@ -92,6 +111,62 @@ describe('The Forgotten Age campaign definition', () => {
           points,
         })),
       ),
+    });
+  });
+});
+
+describe('Restless Nights (Roland carries a blanket, binoculars and 1 provisions; Daisy nothing)', () => {
+  const afterTheUntamedWilds: CampaignLog = makeCampaignLog({
+    investigators: [
+      {
+        ...rolandMember,
+        supplies: { [supplies.blanket]: 1, [supplies.binoculars]: 1, [supplies.provisions]: 1 },
+      },
+      daisyMember,
+    ],
+    playedScenarios: [
+      { scenarioId: theUntamedWilds.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+    ],
+    playedInterludes: [FORGOTTEN_AGE_PROLOGUE.id],
+    position: 1,
+  });
+
+  it('is read after The Untamed Wilds', () => {
+    expect(campaign.findDueInterlude(theForgottenAge, afterTheUntamedWilds)).toBe(RESTLESS_NIGHTS);
+  });
+
+  it('proposes daisy’s trauma, roland’s provisions, the lookout and the medicine by hand', () => {
+    const proposal = campaign.proposeInterlude(afterTheUntamedWilds, RESTLESS_NIGHTS, []);
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'choice',
+          options: [
+            { type: 'AddTrauma', code: daisy.code, kind: 'physical', amount: 1 },
+            { type: 'AddTrauma', code: daisy.code, kind: 'mental', amount: 1 },
+          ],
+        },
+        {
+          kind: 'command',
+          command: {
+            type: 'UseSupplies',
+            code: roland.code,
+            supply: supplies.provisions,
+            count: 1,
+          },
+        },
+        { kind: 'byHand', textKey: 'story.theForgottenAge.lowOnRations' },
+        {
+          kind: 'choice',
+          options: [
+            { type: 'AwardXp', code: roland.code, amount: 2 },
+            { type: 'AddTrauma', code: daisy.code, kind: 'mental', amount: 1 },
+          ],
+        },
+        { kind: 'byHand', textKey: 'story.theForgottenAge.medicineAndPoison' },
+      ],
     });
   });
 });

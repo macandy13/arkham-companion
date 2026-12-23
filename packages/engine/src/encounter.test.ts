@@ -16,6 +16,7 @@ import {
   drawBeneathYourLocation,
   encounterDeck,
   encounterDiscard,
+  victoryDisplay,
   engagedWith,
   execute,
   instanceId,
@@ -1584,6 +1585,26 @@ describe('a drawn card the game runs no rules of, done by hand', () => {
 
     expect(idsIn(after, attachedTo(hall))).toEqual(['fog_card']);
     expect(idsIn(after, encounterDiscard)).toEqual([]);
+  });
+
+  describe('with a by-hand treachery with vengeance (Ancestral Fear)', () => {
+    const fearByHand = blankTreachery('fear_by_hand', { byHand: true, vengeance: 1 });
+    const fear = instanceId('fear_card');
+    const discardFearByHand = { type: 'MoveCard', cardId: fear, to: encounterDiscard } as const;
+
+    it.each([
+      { choice: 'discards it by hand', steps: [discardFearByHand], endsIn: encounterDiscard },
+      { choice: 'leaves it where it was drawn', steps: [], endsIn: victoryDisplay },
+    ])('keeps it in $endsIn.kind when alice $choice', ({ steps, endsIn }) => {
+      const { context, state } = aliceInHall
+        .withCard(fear, fearByHand, encounterDeck)
+        .withCard(instanceId('next_card'), plainTreachery, encounterDeck)
+        .start();
+
+      const after = stateAfter(context, state, draw, ...steps, answer('byHand:fear_card', 'done'));
+
+      expect(idsIn(after, endsIn)).toEqual(['fear_card']);
+    });
   });
 
   it('takes a reminder on the hall while it waits', () => {

@@ -17,8 +17,36 @@ export const theCircleUndoneTexts = {
           "Write each missing person's fate, as the agenda's back recorded it, next to their profile under Missing Persons. Cross off those nobody played.",
       },
     },
+    theWitchingHour: {
+      resolution: {
+        nightHowls:
+          'If The Night Howls advanced: each investigator it defeated adds a random basic Omen or Curse weakness to their deck, or suffers 1 mental trauma if they cannot.',
+        upgradeDecks: 'Each investigator spends experience on deck upgrades.',
+      },
+    },
   },
-  scenarios: { disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate' },
+  scenarios: {
+    disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
+    theWitchingHour: 'The Witching Hour',
+  },
   campaigns: { theCircleUndone: 'The Circle Undone' },
-  story: { theCircleUndone: {} },
+  story: {
+    theCircleUndone: {
+      interludes: { 'your-fate': 'The Tarot Reading' },
+      yourFate: {
+        question: 'Anna Kaslow has read your fate in the cards. The lead investigator must decide:',
+        accept: '“What can I do to avoid this fate?” (accept your fate)',
+        reject: '“This is nonsense.” (reject your fate)',
+        addTarot:
+          'Both cards go to the lead investigator: pick them for both. Before drawing their opening hand for The Witching Hour, they add The Tower · XVI and Ace of Rods to their deck, if they have them. They do not count toward deck size.',
+      },
+      acceptedYourFate: { yes: 'You have accepted your fate.' },
+      rejectedYourFate: { yes: 'You have rejected your fate.' },
+      witchesSpellWasBroken: {
+        yes: "The witches' spell was broken.",
+        no: "The witches' spell was cast.",
+      },
+      mementosDiscovered: 'Mementos Discovered',
+    },
+  },
 } satisfies CampaignTexts;

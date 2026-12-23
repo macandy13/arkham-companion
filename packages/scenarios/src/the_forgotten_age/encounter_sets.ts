@@ -1,10 +1,11 @@
 import { cardCode, encounterSetCode, fixed, trait, type CardStats } from '@arkham/engine';
-import { picturesOf, setBuilders, spawn } from '../card_builders';
+import { picturesOf, prey, setBuilders, spawn } from '../card_builders';
 
 /**
  * ArkhamDB encounter set codes of The Forgotten Age's sets that several of its scenarios shuffle
  * in: the Rainforest's locations and treacheries, the serpents, the expedition's blunders, the
- * Agents of Yig, the Guardians of Time and the poison.
+ * Agents of Yig, the Guardians of Time, the poison, and the Venom, Deadly Traps, Temporal Flux and
+ * Forgotten Ruins sets of the temples.
  */
 export const FORGOTTEN_AGE_SETS = {
   rainforest: encounterSetCode('rainforest'),
@@ -13,6 +14,10 @@ export const FORGOTTEN_AGE_SETS = {
   agentsOfYig: encounterSetCode('agents_of_yig'),
   guardiansOfTime: encounterSetCode('guardians_of_time'),
   poison: encounterSetCode('poison'),
+  venom: encounterSetCode('venom'),
+  traps: encounterSetCode('traps'),
+  flux: encounterSetCode('flux'),
+  ruins: encounterSetCode('ruins'),
 } as const;
 
 /** ArkhamDB card codes of the shared sets' cards that setups and decks name. */
@@ -32,6 +37,10 @@ export const FORGOTTEN_AGE_CODES = {
   serpentFromYoth: cardCode('04084'),
   curseOfYig: cardCode('04085'),
   arrowsFromTheTrees: cardCode('04087'),
+  finalMistake: cardCode('04088'),
+  entombed: cardCode('04089'),
+  illOmen: cardCode('04092'),
+  deepDark: cardCode('04094'),
   poisoned: cardCode('04102'),
 } as const;
 
@@ -255,6 +264,94 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Poison'],
     quantity: 2,
     keywords: [{ name: 'surge' }],
+    byHand: true,
+  }),
+  build.treachery({
+    code: codes.finalMistake,
+    name: 'Final Mistake',
+    set: sets.traps,
+    traits: ['Trap'],
+    quantity: 3,
+    byHand: true,
+  }),
+  build.treachery({
+    code: codes.entombed,
+    name: 'Entombed',
+    set: sets.traps,
+    traits: ['Trap'],
+    quantity: 2,
+    byHand: true,
+  }),
+  build.treachery({
+    code: '04090',
+    name: 'A Tear in Time',
+    set: sets.flux,
+    traits: ['Hex'],
+    quantity: 3,
+    byHand: true,
+  }),
+  build.treachery({
+    code: '04091',
+    name: 'Lost in Time',
+    set: sets.flux,
+    traits: ['Hex'],
+    quantity: 2,
+    byHand: true,
+  }),
+  build.treachery({
+    code: codes.illOmen,
+    name: 'Ill Omen',
+    set: sets.ruins,
+    traits: ['Omen', 'Terror'],
+    quantity: 2,
+    keywords: [{ name: 'peril' }],
+    byHand: true,
+  }),
+  build.treachery({
+    code: '04093',
+    name: 'Ancestral Fear',
+    set: sets.ruins,
+    traits: ['Terror'],
+    quantity: 2,
+    vengeance: 1,
+    keywords: [{ name: 'peril' }, { name: 'surge' }],
+    byHand: true,
+  }),
+  build.treachery({
+    code: codes.deepDark,
+    name: 'Deep Dark',
+    set: sets.ruins,
+    traits: ['Hazard'],
+    quantity: 3,
+    byHand: true,
+  }),
+  build.enemy({
+    code: '04098',
+    name: 'Fang of Yig',
+    set: sets.venom,
+    traits: ['Humanoid', 'Monster', 'Serpent'],
+    fight: 3,
+    evade: 3,
+    health: fixed(3),
+    damage: 1,
+    horror: 1,
+    quantity: 2,
+    keywords: [prey('Poisoned investigator'), { name: 'retaliate' }],
+  }),
+  build.treachery({
+    code: '04099',
+    name: 'Snakescourge',
+    set: sets.venom,
+    traits: ['Curse'],
+    quantity: 2,
+    byHand: true,
+  }),
+  build.treachery({
+    code: '04100',
+    name: "Serpent's Call",
+    set: sets.venom,
+    traits: ['Power'],
+    quantity: 1,
     byHand: true,
   }),
   // A weakness the scenarios put into a threat area from set aside, never drawn as an encounter
