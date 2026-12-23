@@ -520,43 +520,44 @@ describe('proposeResolution', () => {
     ]);
   });
 
-  it.each<{ condition: LeftCondition; holds: boolean }>([
-    { condition: { kind: 'left', status: 'resigned' }, holds: true },
-    { condition: { kind: 'left', status: 'defeated' }, holds: true },
-    { condition: { kind: 'left', status: 'defeated', each: true }, holds: false },
-  ])(
-    'reads $condition as $holds once alice is defeated and bob resigned',
-    ({ condition, holds }) => {
-      const { context, state } = table.withTurnOf(bob).start();
-      const aliceDefeated: Command = {
-        type: 'TakeDamageAndHorror',
-        investigatorId: alice,
-        damage: 8,
-        horror: 0,
-      };
-
-      const proposal = campaign.proposeResolution(
-        context,
-        stateAfter(context, state, aliceDefeated, resign(bob)),
-        {
-          byId: {},
-          none: [
-            {
-              kind: 'when',
-              condition,
-              then: [{ kind: 'addChaosToken', token: 'skull' }],
-            },
-          ],
-        },
-      );
-
-      expect(
-        proposal?.some(
-          (change) => change.kind === 'command' && change.command.type === 'AddChaosToken',
-        ),
-      ).toBe(holds);
+  it.each<{ left: string; condition: LeftCondition; holds: boolean }>([
+    { left: 'anyone resigned', condition: { kind: 'left', status: 'resigned' }, holds: true },
+    { left: 'anyone defeated', condition: { kind: 'left', status: 'defeated' }, holds: true },
+    {
+      left: 'everyone defeated',
+      condition: { kind: 'left', status: 'defeated', each: true },
+      holds: false,
     },
-  );
+  ])('reads $left as $holds once alice is defeated and bob resigned', ({ condition, holds }) => {
+    const { context, state } = table.withTurnOf(bob).start();
+    const aliceDefeated: Command = {
+      type: 'TakeDamageAndHorror',
+      investigatorId: alice,
+      damage: 8,
+      horror: 0,
+    };
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(context, state, aliceDefeated, resign(bob)),
+      {
+        byId: {},
+        none: [
+          {
+            kind: 'when',
+            condition,
+            then: [{ kind: 'addChaosToken', token: 'skull' }],
+          },
+        ],
+      },
+    );
+
+    expect(
+      proposal?.some(
+        (change) => change.kind === 'command' && change.command.type === 'AddChaosToken',
+      ),
+    ).toBe(holds);
+  });
 
   it('kills only the investigators who did not resign', () => {
     const resolutions: ScenarioResolutions = {

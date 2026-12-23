@@ -107,6 +107,37 @@ describe('storyReadLines', () => {
     ]);
   });
 
+  it('counts the tally marks under Yig’s Fury for an Investigator Defeat', () => {
+    // The Forgotten Age's texts arrive with its scenarios in the app; the heading is all this reads.
+    i18next.addResourceBundle(
+      'en',
+      'translation',
+      { story: { theForgottenAge: { yigsFury: "Yig's Fury" } } },
+      true,
+      false,
+    );
+    expect(
+      storyReadLines(
+        i18next.t,
+        (key) => i18next.exists(key),
+        'story.theForgottenAge',
+        twoInvestigators,
+        [
+          {
+            condition: { kind: 'atLeastCount', key: 'yigsFury', count: 4 },
+            holds: false,
+            steps: [{ kind: 'byHand', textKey: 'scenario.theDevourerBelow.setup.pastMidnight' }],
+          },
+        ],
+      ),
+    ).toEqual([
+      {
+        entry: "Fewer than 4 marks under “Yig's Fury”.",
+        effects: ['Each player discards 2 random cards from their opening hand.'],
+      },
+    ]);
+  });
+
   it.each([
     {
       step: 'investigatorsStartWith',
