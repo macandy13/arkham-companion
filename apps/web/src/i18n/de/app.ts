@@ -1223,6 +1223,7 @@ export const appTexts = {
     chooseEngagement: 'Wen verwickelt {{card}} in einen Kampf?',
     choosePrey: 'Wen wählt die Beute von {{card}}? Sieh auf der Karte nach.',
     chooseHunterOrder: 'Welcher Jäger bewegt sich zuerst?',
+    chooseCoveringLocation: 'Welcher Ort kommt auf {{card}}?',
     chooseDrawOrder: 'Welche gezogene Karte handelst du zuerst ab?',
     chooseHunterTarget: 'Wen jagt {{card}}?',
     chooseEnemyDestination: 'Wohin bewegt sich {{card}}?',

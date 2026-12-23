@@ -1209,6 +1209,7 @@ export const appTexts = {
     chooseEngagement: 'Whom does {{card}} engage?',
     choosePrey: 'Whom does the prey of {{card}} pick? Check its card.',
     chooseHunterOrder: 'Which hunter moves first?',
+    chooseCoveringLocation: 'Which location goes on top of {{card}}?',
     chooseDrawOrder: 'Which drawn card do you resolve first?',
     chooseHunterTarget: 'Whom does {{card}} hunt?',
     chooseEnemyDestination: 'Where does {{card}} move?',

@@ -5,10 +5,11 @@ import {
   type InterludeDefinition,
 } from '@arkham/engine';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
+import { threadsOfFate } from '../threads_of_fate/scenario';
 import { UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
 import { FORGOTTEN_AGE_STORY } from './story';
-import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP } from './supplies';
+import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP, RESUPPLY_SHOP } from './supplies';
 
 const story = FORGOTTEN_AGE_STORY;
 const supplies = FORGOTTEN_AGE_SUPPLIES;
@@ -126,16 +127,54 @@ export const EXPEDITIONS_END: InterludeDefinition = {
 };
 
 /**
+ * Interlude III, Resupply Point, after Threads of Fate: first the visit to St. Mary's Hospital,
+ * where experience buys off a Poisoned weakness or a trauma (by hand: the app doesn't track
+ * Poisoned weaknesses, and each investigator picks what to spend on), then each investigator buys
+ * more supplies.
+ */
+export const RESUPPLY_POINT: InterludeDefinition = {
+  id: interludeId('resupply-point'),
+  afterScenario: threadsOfFate.id,
+  steps: [
+    { kind: 'byHand', textKey: 'story.theForgottenAge.resupplyPoint.hospital' },
+    { kind: 'supplyShop', shop: RESUPPLY_SHOP },
+  ],
+};
+
+/**
+ * The drive south, The Boundary Beyond's setup read before the scenario: "Check your supplies. Any
+ * one investigator must cross off one gasoline from their supplies. If no gasoline was crossed
+ * off, read Out of Gas", which the scenario's setup reads to forbid mulligans. Setup can't cross
+ * off supplies, and Resupply Point's shop sells the gasoline only as its changes are applied, so
+ * this is an interlude of its own after Resupply Point. The campaign lists it together with The
+ * Boundary Beyond, once the app plays the scenario.
+ */
+export const THE_DRIVE_SOUTH: InterludeDefinition = {
+  id: interludeId('the-drive-south'),
+  afterScenario: threadsOfFate.id,
+  steps: [
+    {
+      kind: 'when',
+      condition: { kind: 'supply', supply: supplies.gasoline },
+      then: [
+        { kind: 'useSupplies', to: 'each', supply: supplies.gasoline, count: 'one', choose: true },
+      ],
+      otherwise: [{ kind: 'record', key: story.outOfGas, value: yes }],
+    },
+  ],
+};
+
+/**
  * The Forgotten Age, so far its prologue, The Untamed Wilds, Restless Nights, The Doom of
- * Eztli and Expedition's End; the next scenarios join as they are entered (MC6). The campaign bag is the one its
+ * Eztli, Expedition's End, Threads of Fate and Resupply Point; the next scenarios join as they are entered (MC6). The campaign bag is the one its
  * guide lists, which the scenario plays with too. The log shows each investigator's supplies and
  * Yig's Fury as tally marks.
  */
 export const theForgottenAge: CampaignDefinition = {
   id: campaignDefinitionId('the-forgotten-age'),
-  scenarios: [theUntamedWilds.id, theDoomOfEztli.id],
+  scenarios: [theUntamedWilds.id, theDoomOfEztli.id, threadsOfFate.id],
   chaosBag: theUntamedWilds.chaosBag,
-  interludes: [FORGOTTEN_AGE_PROLOGUE, RESTLESS_NIGHTS, EXPEDITIONS_END],
+  interludes: [FORGOTTEN_AGE_PROLOGUE, RESTLESS_NIGHTS, EXPEDITIONS_END, RESUPPLY_POINT],
   log: {
     notes: [
       story.waitedForAdditionalSupplies,
@@ -151,6 +190,12 @@ export const theForgottenAge: CampaignDefinition = {
       story.earnedAlejandrosTrust,
       story.alejandroOnHisOwn,
       story.forgingOwnPath,
+      story.foundTheMissingRelic,
+      story.relicIsMissing,
+      story.rescuedAlejandro,
+      story.alejandroIsMissing,
+      story.forgedABondWithIchtaca,
+      story.ichtacaIsInTheDark,
     ],
     sheets: [{ kind: 'tally', record: story.yigsFury }],
     supplies: true,

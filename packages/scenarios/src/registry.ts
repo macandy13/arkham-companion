@@ -42,6 +42,8 @@ import { doomOfEztliCards } from './the_doom_of_eztli/cards';
 import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
 import { untamedWildsCards } from './the_untamed_wilds/cards';
 import { theUntamedWilds } from './the_untamed_wilds/scenario';
+import { threadsOfFateCards } from './threads_of_fate/cards';
+import { threadsOfFate } from './threads_of_fate/scenario';
 
 /**
  * A scenario the app plays: its definition, the encounter cards the engine needs to run it, and
@@ -112,6 +114,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: riverOfBlood, cards: riverOfBloodCards, textKey: 'riverOfBlood' },
   { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
   { definition: theDoomOfEztli, cards: doomOfEztliCards, textKey: 'theDoomOfEztli' },
+  { definition: threadsOfFate, cards: threadsOfFateCards, textKey: 'threadsOfFate' },
   {
     definition: disappearanceAtTheTwilightEstate,
     // The missing persons are no player's investigators, so the scenario brings their cards.

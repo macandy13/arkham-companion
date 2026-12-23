@@ -28,8 +28,39 @@ export const theForgottenAgeTexts = {
           'Hat der Ermittler mit dem Relikt der Zeitalter aufgegeben, wählt Auflösung 1. Wurde er besiegt, wählt Auflösung 3.',
       },
     },
+    threadsOfFate: {
+      setup: {
+        relic: 'Wem haben die Ermittler das Relikt anvertraut?',
+        relicWithAlejandro: 'Alejandro.',
+        relicWithHarlan: 'Harlan Earnstone.',
+        ichtaca: 'Ichtaca steht auf, um zu gehen. Was sagt der Ermittlungsleiter?',
+        stopHer:
+          '„Du gehst nirgendwohin, bevor du mir nicht sagst, was hier los ist.“ (In einer Kampagne kommt für den Rest der Kampagne 1 Kultisten-Marker in den Chaosbeutel.)',
+        letHerGo: '„Wie du willst.“',
+        ownPath:
+          'Ihr habt Alejandro das Relikt nicht anvertraut und Ichtaca ohne Fragen gehen lassen. Seid ihr nur paranoid?',
+        beWary:
+          '„Wir sollten ihnen gegenüber vorsichtig sein.“ (Ihr geht euren eigenen Weg: für den Rest der Kampagne nimmt niemand Alejandro Vela oder Ichtaca ins Deck; wann immer ihr einen von beiden aufnehmen dürftet, erhält stattdessen jeder Ermittler 2 Erfahrung. In einer Kampagne verlassen alle Kultisten- und Steintafel-Marker den Chaosbeutel für 1 Älteres-Wesen-Marker.)',
+        listenAfterAll: '„Vielleicht sollte ich doch auf sie hören …“',
+        alejandro: 'Wie suchen die Ermittler nach Alejandro?',
+        goToThePolice: 'Geht zur Polizei und meldet sein Verschwinden.',
+        searchAlone: 'Sucht allein nach ihm.',
+        fromTheDecks:
+          'Nehmt vor dem Ziehen der Starthände Alejandro Vela und das Relikt der Zeitalter aus den Decks der Spieler und legt sie beiseite. Die Spieler wählen, welches Szenendeck sie vorrücken; sind weniger als drei Szenendecks im Spiel, legt ihr das zusätzliche Verderben, das die Agenden 1 und 2 verlangen, von Hand auf die nächste Agenda, wenn sie aufgedeckt wird.',
+      },
+      resolution: {
+        removeRelic:
+          'Das Relikt ist verschwunden: Entfernt das Relikt der Zeitalter für den Rest der Kampagne aus dem Deck, in dem es ist.',
+        removeAlejandro:
+          'Alejandro ist verschwunden: Entfernt Alejandro Vela für den Rest der Kampagne aus dem Deck, in dem er ist.',
+      },
+    },
   },
-  scenarios: { theUntamedWilds: 'The Untamed Wilds', theDoomOfEztli: 'The Doom of Eztli' },
+  scenarios: {
+    theUntamedWilds: 'The Untamed Wilds',
+    theDoomOfEztli: 'The Doom of Eztli',
+    threadsOfFate: 'Threads of Fate',
+  },
   campaigns: { theForgottenAge: 'The Forgotten Age' },
   story: {
     theForgottenAge: {
@@ -37,6 +68,11 @@ export const theForgottenAgeTexts = {
         'the-forgotten-age-prologue': 'Prolog',
         'restless-nights': 'Unruhige Nächte',
         'expeditions-end': 'Das Ende der Expedition',
+        'resupply-point': 'Nachschub',
+      },
+      resupplyPoint: {
+        hospital:
+          'Vor der Abreise ein Besuch im St. Mary’s Hospital: Jeder Ermittler mit einer Vergiftet-Schwäche im Deck darf 3 Erfahrung ausgeben, um sie zu entfernen, und jeder Ermittler darf 5 Erfahrung ausgeben, um 1 körperliches oder geistiges Trauma zu entfernen.',
       },
       expeditionsEnd: {
         relic:
@@ -70,6 +106,12 @@ export const theForgottenAgeTexts = {
       listenedToIchtaca: { yes: 'Ihr habt Ichtacas Geschichte angehört.' },
       ichtacaLeftWithoutYou: { yes: 'Ichtaca ist ohne euch gegangen.' },
       forgingOwnPath: { yes: 'Ihr geht euren eigenen Weg.' },
+      foundTheMissingRelic: { yes: 'Ihr habt das verschwundene Relikt gefunden.' },
+      relicIsMissing: { yes: 'Das Relikt ist verschwunden.' },
+      rescuedAlejandro: { yes: 'Ihr habt Alejandro gerettet.' },
+      alejandroIsMissing: { yes: 'Alejandro ist verschwunden.' },
+      forgedABondWithIchtaca: { yes: 'Ihr habt mit Ichtaca ein Band geschmiedet.' },
+      ichtacaIsInTheDark: { yes: 'Ichtaca tappt im Dunkeln.' },
     },
   },
 } satisfies CampaignTexts;

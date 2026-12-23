@@ -7,6 +7,7 @@ import {
   PlayTable,
   type InvestigatorCard,
 } from '@arkham/engine';
+import { newGameFacts, setupAnswers } from '../wizard/setupQuestions';
 import { scenarioCatalog } from './scenarioCatalog';
 
 describe('scenarioCatalog', () => {
@@ -19,7 +20,7 @@ describe('scenarioCatalog', () => {
   };
 
   it.each(scenarioCatalog.map((entry) => ({ id: entry.id, entry })))(
-    'sets up $id standalone with its catalog cards alone, the encounter deck shuffled',
+    'sets up $id standalone with its catalog cards alone and the first answer to each setup question, the encounter deck shuffled',
     ({ entry }) => {
       // A scenario played by stand-ins seats its first one; its card is among the catalog's cards.
       const code = entry.definition.standIns?.[0] ?? alder.code;
@@ -28,7 +29,14 @@ describe('scenarioCatalog', () => {
           cards: cardDbWith(entry.cards, [investigatorCardStats(alder)]),
           scenario: entry.definition,
         },
-        { seed: 1, investigators: [{ id: investigatorId(code), code }] },
+        {
+          seed: 1,
+          investigators: [{ id: investigatorId(code), code }],
+          choices: setupAnswers(
+            entry.definition.setup,
+            newGameFacts(entry.definition, 'standard', 1),
+          ),
+        },
       );
 
       const encounterDeck = Object.values(table.state.cards).filter(

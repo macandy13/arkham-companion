@@ -42,7 +42,9 @@ import {
   handleResolveRevelation,
   handleShuffleEncounterDeck,
   handleShuffleScenarioDeck,
+  handleCoverLocation,
   handleExplore,
+  handleUncoverLocation,
   handleShuffleEncounterDiscard,
   handleDiscardEncounterCardsUntil,
   surgeDraw,
@@ -75,6 +77,7 @@ import { handleManualAdjust, handleMoveCard } from './handle_manual_adjust';
 import {
   handleAdvance,
   handleBecomeActAndAgenda,
+  handleReplaceStageDeck,
   handleResetDeck,
   handleEndScenario,
   handleChangeChaosBag,
@@ -307,6 +310,7 @@ const COMMAND_SPECS: CommandSpecs = {
   },
   ResetDeck: { handle: handleResetDeck },
   BecomeActAndAgenda: { handle: (_ctx, state, cmd) => handleBecomeActAndAgenda(state, cmd) },
+  ReplaceStageDeck: { handle: handleReplaceStageDeck },
   EndScenario: { handle: (_ctx, _state, command) => handleEndScenario(command) },
   GainSurge: { handle: (_ctx, state, command) => handleGainSurge(state, command) },
   BlankCard: { handle: (_ctx, state, command) => handleBlankCard(state, command) },
@@ -338,6 +342,8 @@ const COMMAND_SPECS: CommandSpecs = {
   DrawCard: { handle: handleDrawCard, continueWith: placeDrawnCard },
   // A treachery an exploration draws is placed like any drawn card once its revelation resolved.
   Explore: { handle: handleExplore, continueWith: placeDrawnCard },
+  CoverLocation: { handle: handleCoverLocation },
+  UncoverLocation: { handle: handleUncoverLocation },
   DrawEncounterCards: { handle: handleDrawEncounterCards, continueWith: continueDrawnTogether },
   EngageEnemy: {
     handle: handleEngageEnemy,

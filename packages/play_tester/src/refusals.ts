@@ -105,6 +105,8 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   noGroupCost: 'never',
   // The act's action is offered wherever the investigator is; a location with nothing beneath refuses it.
   nothingToDraw: 'expected',
+  nothingBeneath: 'expected',
+  symbolMismatch: 'never',
   currentStageCard: 'never',
   notAnEnemy: 'never',
   enemyAlreadyInPlay: 'never',

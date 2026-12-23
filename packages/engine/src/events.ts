@@ -64,6 +64,7 @@ export type Event =
   | LayoutCellSet
   | LocationPutInFrontOf
   | LocationExplored
+  | LocationCovered
   | InvestigatorMoved
   | InvestigatorDefeated
   | InvestigatorResigned
@@ -297,6 +298,20 @@ export interface LocationExplored {
   type: 'LocationExplored';
   cardId: InstanceId;
   investigatorId: InvestigatorId;
+}
+
+/**
+ * A location was placed on top of the location `locationId`, which now is that card, and the
+ * card `coveredId` it was lies beneath it (`CoverLocation`, or an `Explore` seeking a matching
+ * symbol, `explorer` then naming who explored). Opens the `enteredPlay` window of the location on
+ * top ("After Templo Mayor enters play"). Produced after the cards' `CardCodeChanged`, the covered
+ * card's `CardMoved` beneath and the clues; the state is already up to date.
+ */
+export interface LocationCovered {
+  type: 'LocationCovered';
+  locationId: InstanceId;
+  coveredId: InstanceId;
+  explorer?: InvestigatorId;
 }
 
 /**

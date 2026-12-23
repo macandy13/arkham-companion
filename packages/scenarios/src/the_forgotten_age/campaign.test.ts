@@ -18,15 +18,18 @@ import {
 } from '@arkham/engine/test/utils';
 import { describe, expect, it } from 'vitest';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
+import { threadsOfFate } from '../threads_of_fate/scenario';
 import { UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
 import {
   EXPEDITIONS_END,
   FORGOTTEN_AGE_PROLOGUE,
   RESTLESS_NIGHTS,
+  RESUPPLY_POINT,
+  THE_DRIVE_SOUTH,
   theForgottenAge,
 } from './campaign';
-import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP } from './supplies';
+import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP, RESUPPLY_SHOP } from './supplies';
 
 const supplies = FORGOTTEN_AGE_SUPPLIES;
 
@@ -44,14 +47,18 @@ function newCampaign() {
 }
 
 describe('The Forgotten Age campaign definition', () => {
-  it('plays The Untamed Wilds, then The Doom of Eztli', () => {
+  it('plays The Untamed Wilds, The Doom of Eztli, then Threads of Fate', () => {
     const start = campaign.compileStart(theForgottenAge, {
       campaignId: campaignId('forgotten_age'),
       difficulty: 'standard',
       investigators: [roland.code],
     });
 
-    expect(start.scenarioIds).toEqual(['the-untamed-wilds', 'the-doom-of-eztli']);
+    expect(start.scenarioIds).toEqual([
+      'the-untamed-wilds',
+      'the-doom-of-eztli',
+      'threads-of-fate',
+    ]);
   });
 
   // prettier-ignore
@@ -304,4 +311,134 @@ describe("Expedition's End", () => {
       });
     },
   );
+});
+
+describe('Resupply Point (Roland and Daisy after Threads of Fate)', () => {
+  const afterThreadsOfFate: CampaignLog = makeCampaignLog({
+    investigators: [rolandMember, daisyMember],
+    playedScenarios: [
+      { scenarioId: theUntamedWilds.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+      { scenarioId: theDoomOfEztli.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+      { scenarioId: threadsOfFate.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+    ],
+    playedInterludes: [FORGOTTEN_AGE_PROLOGUE.id, RESTLESS_NIGHTS.id, EXPEDITIONS_END.id],
+    position: 3,
+  });
+
+  it('is read after Threads of Fate', () => {
+    expect(campaign.findDueInterlude(theForgottenAge, afterThreadsOfFate)).toBe(RESUPPLY_POINT);
+  });
+
+  it('sends everyone to the hospital by hand, then opens the shop with 5 points each', () => {
+    const proposal = campaign.proposeInterlude(afterThreadsOfFate, RESUPPLY_POINT, []);
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'byHand', textKey: 'story.theForgottenAge.resupplyPoint.hospital' },
+        { kind: 'supplyShop', code: roland.code, shop: RESUPPLY_SHOP, points: 5 },
+        { kind: 'supplyShop', code: daisy.code, shop: RESUPPLY_SHOP, points: 5 },
+      ],
+    });
+  });
+
+  it.each([
+    { team: 'roland', investigators: [roland], points: 8 },
+    { team: 'roland and daisy', investigators: [roland, daisy], points: 5 },
+    { team: 'roland, daisy and agnes', investigators: [roland, daisy, agnes], points: 4 },
+    {
+      team: 'roland, daisy, agnes and wendy',
+      investigators: [roland, daisy, agnes, wendy],
+      points: 3,
+    },
+  ])('grants $points supply points each to $team', ({ investigators, points }) => {
+    const log = campaign.executeCommand(
+      campaignContext,
+      campaign.createEmptyLog(),
+      campaign.compileStart(theForgottenAge, {
+        campaignId: campaignId('forgotten_age'),
+        difficulty: 'standard',
+        investigators: investigators.map(({ code }) => code),
+      }),
+    ).log;
+
+    const proposal = campaign.proposeInterlude(log, RESUPPLY_POINT, []);
+
+    expect(proposal).toMatchObject({
+      changes: expect.arrayContaining(
+        investigators.map(({ code }) => ({
+          kind: 'supplyShop',
+          code,
+          shop: RESUPPLY_SHOP,
+          points,
+        })),
+      ),
+    });
+  });
+
+  it("offers the guide's list: provisions, medicine and gasoline more than once, the rest once", () => {
+    expect(RESUPPLY_SHOP.offers).toEqual([
+      { supply: supplies.provisions, cost: 1, repeatable: true },
+      { supply: supplies.medicine, cost: 2, repeatable: true },
+      { supply: supplies.gasoline, cost: 1, repeatable: true },
+      { supply: supplies.blanket, cost: 2 },
+      { supply: supplies.canteen, cost: 2 },
+      { supply: supplies.compass, cost: 2 },
+      { supply: supplies.binoculars, cost: 2 },
+      { supply: supplies.chalk, cost: 2 },
+      { supply: supplies.pocketknife, cost: 2 },
+      { supply: supplies.pickaxe, cost: 2 },
+    ]);
+  });
+});
+
+describe('The drive south (after Resupply Point)', () => {
+  /** The log after Resupply Point, Roland carrying `rolandsGasoline` and Daisy `daisysGasoline`. */
+  function afterResupplyPoint(rolandsGasoline: number, daisysGasoline: number): CampaignLog {
+    return makeCampaignLog({
+      investigators: [
+        { ...rolandMember, supplies: { [supplies.gasoline]: rolandsGasoline } },
+        { ...daisyMember, supplies: { [supplies.gasoline]: daisysGasoline } },
+      ],
+      playedScenarios: [
+        { scenarioId: theUntamedWilds.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+        { scenarioId: theDoomOfEztli.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+        { scenarioId: threadsOfFate.id, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+      ],
+      playedInterludes: [
+        FORGOTTEN_AGE_PROLOGUE.id,
+        RESTLESS_NIGHTS.id,
+        EXPEDITIONS_END.id,
+        RESUPPLY_POINT.id,
+      ],
+      position: 3,
+    });
+  }
+
+  it('lets the players pick whose gasoline to cross off when Roland and Daisy carry some', () => {
+    expect(campaign.proposeInterlude(afterResupplyPoint(2, 1), THE_DRIVE_SOUTH, [])).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'choice',
+          options: [
+            { type: 'UseSupplies', code: roland.code, supply: supplies.gasoline, count: 1 },
+            { type: 'UseSupplies', code: daisy.code, supply: supplies.gasoline, count: 1 },
+          ],
+        },
+      ],
+    });
+  });
+
+  it('records that the investigators ran out of gas when nobody carries any', () => {
+    expect(campaign.proposeInterlude(afterResupplyPoint(0, 0), THE_DRIVE_SOUTH, [])).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: 'outOfGas', value: { kind: 'flag', value: true } },
+        },
+      ],
+    });
+  });
 });
