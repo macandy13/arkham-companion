@@ -1043,7 +1043,9 @@ function eachId(
             (connecting === undefined ||
               (location !== undefined && connecting.includes(location))) &&
             (each.empty === undefined ||
-              (location !== undefined && isEmptyLocation(ctx, state, location)))
+              (location !== undefined && isEmptyLocation(ctx, state, location))) &&
+            (each.holding === undefined ||
+              inRange(heldTokens(card, each.holding.token), each.holding, state.meta.playerCount))
           );
         })
         .map((card) => card.id);
