@@ -13,8 +13,11 @@ import {
   resolutionId,
   scenario,
   scenarioDeck,
+  skillTestSuggestion,
   zoneKey,
   type CardCode,
+  type ChaosToken,
+  type Difficulty,
   type GameState,
   type InvestigatorSeat,
   type InvestigatorStatus,
@@ -53,13 +56,13 @@ const tankAndSeeker: InvestigatorSeat[] = [
 ];
 
 /**
- * A standalone game of The Doom of Eztli with the tank and the seeker, on standard, the setup's
+ * A standalone game of The Doom of Eztli with the tank and the seeker, on `difficulty`, the setup's
  * by-hand step (what the log changes) done.
  */
-function started(): GameState {
+function started(difficulty: Difficulty = 'standard'): GameState {
   const setup = scenario.compileSetup(ctx, {
     seed: 1,
-    difficulty: 'standard',
+    difficulty,
     investigators: tankAndSeeker,
   });
   return stateAfter(
@@ -125,6 +128,112 @@ describe('The Doom of Eztli setup', () => {
   });
 });
 
+describe('The Doom of Eztli agendas', () => {
+  it.each([
+    { agenda: 'Something Stirs…', code: codes.somethingStirs, fixed: 6 },
+    { agenda: 'The Temple Warden', code: codes.theTempleWarden, fixed: 12 },
+  ])('print a doom threshold of $fixed +1 per investigator on $agenda', ({ code, fixed }) => {
+    expect(cardStats(ctx.cards, code).doom).toEqual({ fixed, perInvestigator: 1 });
+  });
+});
+
+describe('The Doom of Eztli chaos tokens, the tank in the Entryway with 2 doom on it', () => {
+  const entryway = instanceId(`${codes.entryway}#1`);
+
+  /** The game on `difficulty` with `doom` on the Entryway, where both investigators stand. */
+  function withDoom(difficulty: Difficulty, doom: number): GameState {
+    const state = started(difficulty);
+    return {
+      ...state,
+      cards: {
+        ...state.cards,
+        [entryway]: {
+          ...state.cards[entryway]!,
+          tokens: { ...state.cards[entryway]!.tokens, doom },
+        },
+      },
+    };
+  }
+
+  /** The change `token` makes to the tank's intellect test in the Entryway. */
+  function tokenChange(state: GameState, token: ChaosToken): number {
+    const test = {
+      investigatorId: tank,
+      skill: 'intellect',
+      difficulty: 2,
+      locationId: entryway,
+    } as const;
+    const suggestion = skillTestSuggestion(ctx, state, test, { tokens: [token] });
+    return suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change ?? 0;
+  }
+
+  it.each<{
+    difficulty: Difficulty;
+    token: ChaosToken;
+    doom: number;
+    change: number;
+    reads: string;
+  }>([
+    { difficulty: 'standard', token: 'skull', doom: 0, change: -1, reads: 'no doom here' },
+    { difficulty: 'standard', token: 'skull', doom: 2, change: -3, reads: 'doom here' },
+    {
+      difficulty: 'standard',
+      token: 'cultist',
+      doom: 2,
+      change: -1,
+      reads: 'one location with doom',
+    },
+    {
+      difficulty: 'standard',
+      token: 'tablet',
+      doom: 2,
+      change: -1,
+      reads: 'one location with doom',
+    },
+    {
+      difficulty: 'standard',
+      token: 'cultist',
+      doom: 0,
+      change: 0,
+      reads: 'no location with doom',
+    },
+    { difficulty: 'hard', token: 'skull', doom: 0, change: -2, reads: 'no doom here' },
+    { difficulty: 'hard', token: 'skull', doom: 2, change: -4, reads: 'doom here' },
+    { difficulty: 'hard', token: 'cultist', doom: 2, change: -2, reads: '2 doom on locations' },
+    { difficulty: 'hard', token: 'tablet', doom: 2, change: -2, reads: '2 doom on locations' },
+  ])(
+    'reads the $token as $change on $difficulty with $doom doom: $reads',
+    ({ difficulty, token, doom, change }) => {
+      expect(tokenChange(withDoom(difficulty, doom), token)).toBe(change);
+    },
+  );
+
+  it.each<{ difficulty: Difficulty; outcome: 'pass' | 'fail'; doom: number }>([
+    { difficulty: 'standard', outcome: 'fail', doom: 1 },
+    { difficulty: 'standard', outcome: 'pass', doom: 0 },
+    { difficulty: 'hard', outcome: 'pass', doom: 1 },
+  ])(
+    'places $doom doom on the Entryway for the elder thing on $difficulty when the tank answers $outcome',
+    ({ difficulty, outcome, doom }) => {
+      const asked = stateAfter(ctx, started(difficulty), {
+        type: 'TestSkill',
+        investigatorId: tank,
+        cardId: entryway,
+        test: { skill: 'intellect', difficulty: 2 },
+        onPass: [],
+        onFail: [],
+      });
+
+      const after = stateAfter(ctx, asked, {
+        ...answer(`test:${entryway}`, outcome),
+        revealed: ['elderThing', '-1'],
+      });
+
+      expect(after.cards[entryway]!.tokens.doom ?? 0).toBe(doom);
+    },
+  );
+});
+
 describe('The Doom of Eztli act 1', () => {
   it('shuffles the set-aside Chamber of Time into the exploration deck as it advances', () => {
     const advanced = stateAfter(ctx, started(), { type: 'Advance', deck: 'act' });
@@ -163,18 +272,21 @@ describe('The Doom of Eztli without a resolution', () => {
    * The game ended with the tank and the seeker gone as `status` says, `fury` marks under Yig's
    * Fury, the act deck at `act` and, with `relicWithTheTank`, the Relic of Ages in the tank's play
    * area as they left. Resigning runs the real `Resign`, so the relic leaves the game with the
-   * tank; a defeat only sets the status.
+   * tank; a defeat only sets the status. With `seekerDefeated`, the seeker was defeated before the
+   * tank resigned.
    */
   function endedWith({
     status,
     fury,
     act,
     relicWithTheTank = false,
+    seekerDefeated = false,
   }: {
     status: InvestigatorStatus;
     fury: number;
     act?: CardCode;
     relicWithTheTank?: boolean;
+    seekerDefeated?: boolean;
   }): GameState {
     let state: GameState = {
       ...started(),
@@ -188,8 +300,20 @@ describe('The Doom of Eztli without a resolution', () => {
         cardId: instanceId(`${codes.relicOfAges}#1`),
         to: playAreaOf(tank),
       });
+    if (status === 'resigned' && seekerDefeated)
+      state = {
+        ...state,
+        investigators: state.investigators.map((investigator) =>
+          investigator.id === seeker ? { ...investigator, status: 'defeated' } : investigator,
+        ),
+      };
     if (status === 'resigned') {
-      state = stateAfter(ctx, state, { type: 'Resign', investigatorId: seeker, immediately: true });
+      if (!seekerDefeated)
+        state = stateAfter(ctx, state, {
+          type: 'Resign',
+          investigatorId: seeker,
+          immediately: true,
+        });
       return stateAfter(ctx, state, { type: 'Resign', investigatorId: tank, immediately: true });
     }
     return {
@@ -199,7 +323,10 @@ describe('The Doom of Eztli without a resolution', () => {
     };
   }
 
-  /** The changes in short: `key: value` for a record, the command type, or the by-hand key. */
+  /**
+   * The changes in short: `key: value` for a record, the command type, or the by-hand key. Trauma
+   * (`AddTrauma`, a defeat's) is left out, as these endings are about the resolution reached.
+   */
   function summary(changes: readonly ProposedChange[] | undefined): string[] {
     return (changes ?? []).flatMap((change): string[] => {
       if (change.kind === 'byHand') return [change.textKey];
@@ -244,6 +371,18 @@ describe('The Doom of Eztli without a resolution', () => {
         'scenario.theDoomOfEztli.resolution.harbinger',
         'scenario.theDoomOfEztli.resolution.poisoned',
       ],
+    },
+    {
+      ending: 'the seeker defeated and the tank resigned at act 3, the relic out of the game',
+      game: () =>
+        endedWith({
+          status: 'resigned',
+          fury: 0,
+          act: codes.escapeTheRuins,
+          relicWithTheTank: true,
+          seekerDefeated: true,
+        }),
+      changes: [`${story.yigsFury}: 3`, 'scenario.theDoomOfEztli.resolution.relicHolder'],
     },
     {
       ending: 'everyone resigned at act 3, the relic still set aside',

@@ -78,8 +78,9 @@ const ancientRuins = ['Ancient', 'Ruins'];
  * with the most doom; everyone who hasn't resigned is defeated), act 1's chalk check (without
  * chalk the players move the act to the victory display), act 2's reverse side (the Relic of Ages
  * to an investigator in the Chamber of Time, the locations laid out in a line), act 3's +1 evade
- * and objective, the Entryway's torches, the locations' forced abilities and the Harbinger's
- * resources and vanishing.
+ * and objective, the Entryway's torches, the locations' forced abilities, Underground Ruins
+ * counting as in the victory display for vengeance while an enemy is there (the players add its
+ * vengeance to Yig's Fury) and the Harbinger's resources and vanishing.
  */
 const doomOfEztliOwnCardDefs: readonly CardStats[] = [
   build.agenda({

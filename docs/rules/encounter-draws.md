@@ -44,8 +44,8 @@ For each draw:
      Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › places $drawn.code without the drawer it defeated: $placed`](../../packages/engine/src/encounter.test.ts#L1433)
    - A treachery the app runs none of the rules of waits face up while it resolves, and the drawer does its text by hand: the players can move it or keep its effect in view as a reminder meanwhile, and no other draw happens until they say they are done.
      Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › waits on a by-hand page for alice, the card face up in the resolving zone`](../../packages/engine/src/encounter.test.ts#L1548)
-     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › takes a reminder on the hall while it waits`](../../packages/engine/src/encounter.test.ts#L1614)
-     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › refuses another draw while it waits`](../../packages/engine/src/encounter.test.ts#L1666)
+     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › takes a reminder on the hall while it waits`](../../packages/engine/src/encounter.test.ts#L1610)
+     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › refuses another draw while it waits`](../../packages/engine/src/encounter.test.ts#L1662)
 4. An enemy [spawns](spawn-and-engagement.md).
 5. A treachery goes to the encounter discard pile unless its text says otherwise.
    - One whose revelation attaches it somewhere stays there; if there is nothing to attach it to, or a [limit](https://arkhamdb.com/rules#Limits_and_Maximums) ("Limit 1 per location", counted by title) keeps it from attaching, it is discarded ([Attach To](https://arkhamdb.com/rules#Attach_To)).
@@ -64,7 +64,7 @@ For each draw:
    Test: [`packages/engine/src/encounter.test.ts › DrawCard › draws again after a surge card`](../../packages/engine/src/encounter.test.ts#L253)
    Test: [`packages/engine/src/encounter.test.ts › surge after the drawn card has resolved › draws the surge card once the test is answered and the card discarded`](../../packages/engine/src/encounter.test.ts#L1187)
    - A surge card done by hand draws again only once the players are done with it.
-     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › draws again for a surge card only after alice is done`](../../packages/engine/src/encounter.test.ts#L1633)
+     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › draws again for a surge card only after alice is done`](../../packages/engine/src/encounter.test.ts#L1629)
    - A card that gains surge while it resolves (False Lead: "if you have no clues, False Lead gains surge") surges like one with printed surge; one with both surges once (our reading, no explicit ruling exists).
      Test: [`packages/engine/src/triggers.test.ts › a card that gains surge without clues › draws $drawn for alice with $clues clues`](../../packages/engine/src/triggers.test.ts#L4023)
      Test: [`packages/engine/src/triggers.test.ts › a card that gains surge without clues › draws only once more for a card with printed surge that also gains it`](../../packages/engine/src/triggers.test.ts#L4182)
