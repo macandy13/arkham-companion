@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { type BoardView, type InvestigatorCode, type InvestigatorId } from '@arkham/engine';
 import { type PrintedInvestigator, type WeaknessDef } from '@arkham/carddata';
 import './investigators.css';
@@ -29,6 +29,7 @@ export function InvestigatorBar({
   printed,
   weaknesses,
   onMoveByCard,
+  onFocus,
 }: {
   board: BoardView;
   onOpen?: ((investigator: InvestigatorId) => void) | undefined;
@@ -43,8 +44,14 @@ export function InvestigatorBar({
    * (`AppState.startPick`); the whole card offers it when given.
    */
   onMoveByCard?: ((investigator: InvestigatorId) => void) | undefined;
+  /**
+   * Hears which investigator is focused, at first and on every change (`useFocus`), so the
+   * phone's map can show their lane (`MapBoard.follow`).
+   */
+  onFocus?: ((investigator: InvestigatorId | undefined) => void) | undefined;
 }) {
   const [focus, setFocus] = useFocus(board);
+  useEffect(() => onFocus?.(focus), [focus, onFocus]);
   return (
     <>
       {board.investigators.map((investigator, seat) => (

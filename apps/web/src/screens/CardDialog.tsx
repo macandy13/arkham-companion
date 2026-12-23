@@ -107,8 +107,7 @@ export function CardDialog({
   }, [lowered]);
   const [zoomed, setZoomed] = useState(false);
   const [tucked, setTucked] = useState<HTMLElement | null>(null);
-  const layout =
-    card === undefined ? (actor ? 'portrait' : 'page') : orientationOf(card, drawn !== undefined);
+  const layout = card === undefined ? (actor ? 'portrait' : 'page') : orientationOf(card);
   const [page, setPage] = useState<TurnedPageHeading>();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const turner = useMemo<PageTurner>(() => ({ slot, turn: setPage }), [slot]);
@@ -187,13 +186,9 @@ export function CardDialog({
   );
 }
 
-/**
- * Whether `card` stands beside the page or lies over it: a sideways card lies over it, and so does
- * a location the dialog draws as its map tile (`drawn`), which is landscape (ML.1), while its
- * picture is the portrait card.
- */
-function orientationOf(card: ShownCard, drawn: boolean): 'beside' | 'above' {
-  return LANDSCAPE.has(card.type) || (drawn && card.type === 'location') ? 'above' : 'beside';
+/** Whether `card` stands beside the page or, sideways, lies over it. */
+function orientationOf(card: ShownCard): 'beside' | 'above' {
+  return LANDSCAPE.has(card.type) ? 'above' : 'beside';
 }
 
 /** A card waiting behind the subject: its picture once it has loaded, else its name. */

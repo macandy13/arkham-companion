@@ -3,7 +3,6 @@ import {
   interludeId,
   type CampaignDefinition,
   type InterludeDefinition,
-  type InterludeStep,
 } from '@arkham/engine';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
 import { UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
@@ -68,112 +67,60 @@ const yes = { kind: 'flag', value: true } as const;
 const expeditionsEnd = 'story.theForgottenAge.expeditionsEnd';
 
 /**
- * Threads of Fate's introduction, where the lead investigator decides whether to make Ichtaca tell
- * her story. Letting her leave offers the investigators who hid the relic with Harlan Earnstone
- * (`offerOwnPath`) to forge their own path: the bag then loses every cultist and tablet token and
- * gains an elder thing. The removal is by hand: a step takes one token out, and how many tablets
- * the bag holds depends on how The Untamed Wilds went.
- */
-function talkToIchtaca(offerOwnPath: boolean): InterludeStep {
-  const ownPath: InterludeStep = {
-    kind: 'decide',
-    questionKey: `${expeditionsEnd}.ownPath`,
-    options: [
-      {
-        labelKey: `${expeditionsEnd}.beWary`,
-        steps: [
-          { kind: 'record', key: story.forgingOwnPath, value: yes },
-          { kind: 'byHand', textKey: `${expeditionsEnd}.removeCultistAndTablet` },
-          { kind: 'addChaosToken', token: 'elderThing' },
-        ],
-      },
-      { labelKey: `${expeditionsEnd}.listen`, steps: [] },
-    ],
-  };
-  return {
-    kind: 'decide',
-    questionKey: `${expeditionsEnd}.ichtaca`,
-    options: [
-      {
-        labelKey: `${expeditionsEnd}.stopHer`,
-        steps: [
-          { kind: 'record', key: story.listenedToIchtaca, value: yes },
-          { kind: 'addChaosToken', token: 'cultist' },
-        ],
-      },
-      {
-        labelKey: `${expeditionsEnd}.letHerLeave`,
-        steps: [
-          { kind: 'record', key: story.ichtacaLeftWithoutYou, value: yes },
-          ...(offerOwnPath ? [ownPath] : []),
-        ],
-      },
-    ],
-  };
-}
-
-/**
- * Interlude II, Expedition's End, after The Doom of Eztli. When the investigators recovered the
- * relic, the lead investigator decides where it goes: to Alejandro and the museum (unless he is
- * already in a deck, any one investigator may add Alejandro Vela to theirs, and the bag gains a
- * tablet token) or hidden with Harlan Earnstone (Alejandro
- * leaves any deck he is in, by hand). When Alejandro recovered it, there is nothing to decide.
- *
- * Threads of Fate's introduction follows here, as it writes only to the log and the bag, before
- * the scenario's setup, which reads what it wrote. Each path asks the Ichtaca question itself,
- * since a `when` reads the log as it was before this interlude and would miss the relic's
- * custody decided just now.
+ * Interlude II, Expedition's End, after The Doom of Eztli, played only when the investigators
+ * recovered the relic (when Alejandro did, there is nothing to decide). The lead investigator
+ * decides where it goes: to Alejandro and the museum (unless he is already in a deck, any one
+ * investigator may add Alejandro Vela to theirs, and the bag gains a tablet token) or hidden with
+ * Harlan Earnstone (Alejandro leaves the deck he is in, by hand, when someone earned him). Threads of Fate's introduction,
+ * Ichtaca's questions, is its setup's.
  */
 export const EXPEDITIONS_END: InterludeDefinition = {
   id: interludeId('expeditions-end'),
   afterScenario: theDoomOfEztli.id,
+  when: {
+    kind: 'story',
+    story: { kind: 'flag', key: story.investigatorsRecoveredTheRelic, value: true },
+  },
   steps: [
     {
-      kind: 'when',
-      condition: {
-        kind: 'story',
-        story: { kind: 'flag', key: story.investigatorsRecoveredTheRelic, value: true },
-      },
-      then: [
+      kind: 'decide',
+      questionKey: `${expeditionsEnd}.relic`,
+      options: [
         {
-          kind: 'decide',
-          questionKey: `${expeditionsEnd}.relic`,
-          options: [
+          labelKey: `${expeditionsEnd}.museum`,
+          steps: [
+            { kind: 'record', key: story.gaveRelicToAlejandro, value: yes },
+            { kind: 'record', key: story.earnedAlejandrosTrust, value: yes },
             {
-              labelKey: `${expeditionsEnd}.museum`,
-              steps: [
-                { kind: 'record', key: story.gaveRelicToAlejandro, value: yes },
-                { kind: 'record', key: story.earnedAlejandrosTrust, value: yes },
+              kind: 'when',
+              condition: { kind: 'earnedCard', card: UNTAMED_WILDS_CODES.alejandroVela },
+              then: [],
+              otherwise: [
                 {
-                  kind: 'when',
-                  condition: { kind: 'earnedCard', card: UNTAMED_WILDS_CODES.alejandroVela },
-                  then: [],
-                  otherwise: [
-                    {
-                      kind: 'earnCard',
-                      to: 'each',
-                      card: UNTAMED_WILDS_CODES.alejandroVela,
-                      choose: true,
-                    },
-                  ],
+                  kind: 'earnCard',
+                  to: 'each',
+                  card: UNTAMED_WILDS_CODES.alejandroVela,
+                  choose: true,
                 },
-                { kind: 'addChaosToken', token: 'tablet' },
-                talkToIchtaca(false),
               ],
             },
+            { kind: 'addChaosToken', token: 'tablet' },
+          ],
+        },
+        {
+          labelKey: `${expeditionsEnd}.hide`,
+          steps: [
+            { kind: 'record', key: story.gaveRelicToHarlan, value: yes },
+            { kind: 'record', key: story.alejandroOnHisOwn, value: yes },
             {
-              labelKey: `${expeditionsEnd}.hide`,
-              steps: [
-                { kind: 'record', key: story.gaveRelicToHarlan, value: yes },
-                { kind: 'record', key: story.alejandroOnHisOwn, value: yes },
-                { kind: 'byHand', textKey: `${expeditionsEnd}.removeAlejandro` },
-                talkToIchtaca(true),
-              ],
+              kind: 'when',
+              condition: { kind: 'earnedCard', card: UNTAMED_WILDS_CODES.alejandroVela },
+              then: [{ kind: 'byHand', textKey: `${expeditionsEnd}.removeAlejandro` }],
+              otherwise: [],
             },
           ],
         },
       ],
-      otherwise: [talkToIchtaca(false)],
     },
   ],
 };
