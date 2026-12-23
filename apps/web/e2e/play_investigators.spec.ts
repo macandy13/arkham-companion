@@ -10,11 +10,12 @@ import {
 } from './fixtures/saved_games';
 import { startQuickGame } from './fixtures/wizard';
 
-// Journey: take an investigator's turn from their panel – start it, see their actions, investigate, and end it,
-// as the players do on the table.
-test('take a turn from the investigator panel', async ({ page, pictureOf }) => {
-  pictureOf(page.getByRole('region', { name: 'Investigators' }));
+// Journey: take an investigator's turn from the turn dock under the map – start it, see their
+// actions, investigate, and end it, as the players do on the table.
+test('take a turn from the turn dock', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: /^(Next turn|Turn · .*|Investigators)$/ }));
   const bar = page.getByRole('region', { name: 'Investigators' });
+  const turn = page.getByRole('region', { name: /^Turn · / });
 
   await test.step('Start a quick game in the investigation phase', async () => {
     await page.goto('/#/new');
@@ -24,21 +25,24 @@ test('take a turn from the investigator panel', async ({ page, pictureOf }) => {
   });
 
   await test.step('Start the turn', async () => {
-    await bar.getByRole('button', { name: 'Start turn' }).click();
-    await expect(bar.getByRole('list', { name: '3 actions left' })).toBeVisible();
+    await page
+      .getByRole('region', { name: 'Next turn' })
+      .getByRole('button', { name: /^Start turn · / })
+      .click();
+    await expect(turn.getByRole('list', { name: '3 actions left' })).toBeVisible();
   });
 
   await test.step('Investigate and report the test as passed', async () => {
-    await bar.getByRole('button', { name: 'Investigate' }).click();
+    await turn.getByRole('button', { name: 'Investigate' }).click();
     const decision = page.getByRole('dialog', { name: 'Investigate Study' });
     await decision.getByRole('button', { name: 'Passed' }).click();
     await decision.getByRole('button', { name: 'Done' }).click();
     await expect(decision).toBeHidden();
-    await expect(bar.getByRole('list', { name: '2 actions left' })).toBeVisible();
+    await expect(turn.getByRole('list', { name: '2 actions left' })).toBeVisible();
   });
 
   await test.step('End the turn', async () => {
-    await bar.getByRole('button', { name: 'End turn' }).click();
+    await turn.getByRole('button', { name: 'End turn' }).click();
     await expect(bar.getByText(/^Turn taken · /)).toBeVisible();
   });
 });
@@ -47,7 +51,8 @@ test('take a turn from the investigator panel', async ({ page, pictureOf }) => {
 // the card is played with them spent, one action gone.
 test('play a card and pay its cost', async ({ page, pictureOf }) => {
   pictureOf(page.getByRole('region', { name: 'Investigators' }));
-  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  const roland = page.getByRole('region', { name: 'Roland Banks', exact: true });
+  const turn = page.getByRole('region', { name: 'Turn · Roland Banks' });
   const resources = roland.locator('[data-stat="resources"] data');
 
   await test.step('Resume a game on Roland Banks’ turn with 5 resources', async () => {
@@ -56,7 +61,7 @@ test('play a card and pay its cost', async ({ page, pictureOf }) => {
   });
 
   await test.step('Play a card and tap the 3 resources it costs', async () => {
-    await roland.getByRole('button', { name: 'Play a card' }).click();
+    await turn.getByRole('button', { name: 'Play a card' }).click();
     const sheet = page.getByRole('dialog', { name: 'Play a card' });
     await sheet.getByRole('button', { name: 'resource 3' }).click();
     await expect(sheet.getByText('Pays 3 · 2 left')).toBeVisible();
@@ -66,7 +71,7 @@ test('play a card and pay its cost', async ({ page, pictureOf }) => {
 
   await test.step('The 3 resources are spent with the action', async () => {
     await expect(resources).toHaveText('2');
-    await expect(roland.getByRole('list', { name: '2 actions left' })).toBeVisible();
+    await expect(turn.getByRole('list', { name: '2 actions left' })).toBeVisible();
   });
 });
 
@@ -148,7 +153,7 @@ test('take a resource while the Ghoul Priest is engaged', async ({ page, picture
 // by dragging it back onto the pool.
 test('take damage, horror and resources from the token pool and heal it back', async ({ page }) => {
   const pool = page.getByRole('region', { name: 'Token pool' });
-  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  const roland = page.getByRole('region', { name: 'Roland Banks', exact: true });
   const resources = roland.locator('[data-stat="resources"] data');
   const priest = page
     .getByRole('figure', { name: 'House' })
@@ -236,10 +241,8 @@ test('do a drawn weakness treachery by hand', async ({ page }) => {
     await picker.getByRole('button', { name: 'Fake Paranoia' }).click();
   });
 
-  await test.step('Its by-hand page shows its text', async () => {
-    await expect(
-      byHand.getByRole('region', { name: 'Card text' }).getByText(/Discard 3 resources/),
-    ).toBeVisible();
+  await test.step('Its by-hand page lists its text as the job to do', async () => {
+    await expect(byHand.getByRole('checkbox', { name: /Discard 3 resources/ })).toBeVisible();
   });
 
   await test.step('Remind of its last line on Fake Seeker until the end of the round', async () => {
@@ -291,7 +294,8 @@ test('move an investigator by a card effect to any location', async ({ page, pic
 
   await test.step('Move him on to the Cellar, which the Attic does not connect to', async () => {
     await moveRolandByCard();
-    await house.getByRole('group', { name: 'Cellar' }).click();
+    // The prompt to choose floats over the foot of the map, here the Cellar's middle: tap its top.
+    await house.getByRole('group', { name: 'Cellar' }).click({ position: { x: 40, y: 20 } });
     await takeTheWounds(page, 'Cellar');
     await expect(
       house.getByRole('group', { name: 'Cellar' }).getByRole('img', { name: 'Roland Banks' }),

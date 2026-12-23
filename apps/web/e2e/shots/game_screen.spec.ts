@@ -194,7 +194,7 @@ test.describe('each table with its own playmat', () => {
     pictureOf(page.getByRole('region', { name: 'Map' }));
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
-    await expect(page.getByRole('region', { name: 'Roland Banks' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Roland Banks', exact: true })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-skin', 'nightAndBrass');
   });
 
@@ -205,7 +205,7 @@ test.describe('each table with its own playmat', () => {
     await page.getByRole('radio', { name: 'Parchment' }).check();
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
-    await expect(page.getByRole('region', { name: 'Roland Banks' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Roland Banks', exact: true })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 
@@ -220,7 +220,7 @@ test.describe('each table with its own playmat', () => {
       await page.getByRole('radio', { name: skin }).check();
       await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
-      await expect(page.getByRole('region', { name: 'Roland Banks' })).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Roland Banks', exact: true })).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('data-skin', code);
     });
   }
@@ -252,7 +252,7 @@ test('the house map in the Eldritch card style', async ({ page, pictureOf, isMob
   await page.getByLabel('Card style').selectOption('Eldritch');
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
-  await expect(page.getByRole('region', { name: 'Roland Banks' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Roland Banks', exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-card-theme', 'eldritch');
 });
 
@@ -390,7 +390,7 @@ test('the house map in the Night and brass card style', async ({ page, pictureOf
   await page.getByLabel('Card style').selectOption('Night and brass');
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
-  await expect(page.getByRole('region', { name: 'Roland Banks' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Roland Banks', exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-card-theme', 'nightAndBrass');
 });
 

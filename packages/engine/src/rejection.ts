@@ -1,3 +1,4 @@
+import type { Key } from './keys';
 import { assertNever, isPositiveInteger } from '@arkham/util';
 import type { InvestigatorFate, StoryCondition } from './campaign/campaign_log';
 import type { CommandType, StageDeck } from './commands';
@@ -158,6 +159,14 @@ export type Rejection =
   | { code: 'cardNotInZone'; zone: 'setAside'; match: string }
   /** `PickAtRandom` from an empty set. */
   | { code: 'nothingToPick' }
+  /** A key command names a key the scenario has none of, or one not where it must be. */
+  | { code: 'keyNotThere'; key: Key }
+  /** `TakeKeys` at a location that still has clues, or with no key on it. */
+  | { code: 'noKeysToTake'; investigatorId: InvestigatorId }
+  /** `GiveKeys` of no keys, or to the giver themself rather than another investigator. */
+  | { code: 'noKeysToGive'; investigatorId: InvestigatorId }
+  /** `GiveKeys` to an investigator not at the giver's location. */
+  | { code: 'notAtSameLocation'; investigatorId: InvestigatorId }
   /** `RecordCampaignStory` in a standalone game, which keeps no campaign log. */
   | { code: 'noCampaign' }
   /** `RecordCampaignStory` of a record the campaign log refuses (blank key, bad value, other kind). */
@@ -513,6 +522,14 @@ function describe(r: Rejection): string {
       return `no ${r.match} in ${r.zone}`;
     case 'nothingToPick':
       return 'there is nothing to pick from';
+    case 'keyNotThere':
+      return `the ${r.key} key is not there`;
+    case 'noKeysToTake':
+      return `${r.investigatorId} has no keys to take here`;
+    case 'noKeysToGive':
+      return `${r.investigatorId} gives no keys to another investigator`;
+    case 'notAtSameLocation':
+      return `${r.investigatorId} is not at the same location`;
     case 'noCampaign':
       return 'a standalone game keeps no campaign log';
     case 'invalidStoryRecord':

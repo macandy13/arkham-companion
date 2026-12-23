@@ -47,6 +47,7 @@ Each topic page links to its section on [ArkhamDB's copy of the Rules Reference]
 - [Damage, horror and defeat](rules/damage-horror-and-defeat.md)
 - [Elimination and resign](rules/elimination-and-resign.md)
 - [Campaign](rules/campaign.md)
+- [Keys](rules/keys.md)
 
 ## Card rulings
 

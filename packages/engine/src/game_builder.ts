@@ -1,3 +1,4 @@
+import type { Key } from './keys';
 import { cardDbFrom, resolveValue, type CardStats, type EngineContext } from './cards';
 import type { CampaignLog } from './campaign/campaign_log';
 import type { ScenarioResolutions } from './campaign/resolution';
@@ -115,6 +116,8 @@ interface GameSpec {
   readonly chaosBag: readonly ChaosToken[];
   /** The text keys of the setup instructions the players carry out by hand (`StartScenario.byHand`). */
   readonly byHand: readonly string[];
+  /** The keys the scenario sets aside as it starts (`StartScenario.keys`). */
+  readonly keys: readonly Key[];
   /** The investigator whose turn `start` begins; none means the table stays at the start of the scenario. */
   readonly turnOf?: InvestigatorId;
   /** The parts of a scenario the engine reads while it plays; set means the context has a scenario. */
@@ -153,6 +156,7 @@ const EMPTY_SPEC: GameSpec = {
   shuffleEncounterDeck: false,
   chaosBag: [],
   byHand: [],
+  keys: [],
 };
 
 /**
@@ -228,6 +232,11 @@ export class GameBuilder {
    */
   withSetupByHand(textKeys: readonly string[]): GameBuilder {
     return this.with({ byHand: textKeys });
+  }
+
+  /** The table starting with these keys set aside, as For the Greater Good's setup does. */
+  withSetAsideKeys(keys: readonly Key[]): GameBuilder {
+    return this.with({ keys });
   }
 
   /** The table played in the campaign `log` (`GameState.campaign`) instead of standalone. */
@@ -355,6 +364,7 @@ export class GameBuilder {
       ],
       ...(this.spec.campaign ? { campaign: this.spec.campaign } : {}),
       ...(this.spec.byHand.length > 0 ? { byHand: [...this.spec.byHand] } : {}),
+      ...(this.spec.keys.length > 0 ? { keys: [...this.spec.keys] } : {}),
     };
   }
 

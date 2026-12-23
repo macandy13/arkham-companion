@@ -1583,6 +1583,27 @@ describe('compileSetup investigatorsStartWith', () => {
   });
 });
 
+describe('compileSetup setAsideKeys', () => {
+  it('sets the four keys aside as the game starts', () => {
+    const def = makeDefinition({
+      setup: [{ kind: 'setAsideKeys', keys: ['skull', 'cultist', 'tablet', 'elderThing'] }],
+    });
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    const { state } = execute({ cards: investigatorCards, scenario: def }, emptyState(), command);
+
+    expect(state.keys).toEqual({
+      skull: { kind: 'setAside' },
+      cultist: { kind: 'setAside' },
+      tablet: { kind: 'setAside' },
+      elderThing: { kind: 'setAside' },
+    });
+  });
+});
+
 describe('compileSetup byHand', () => {
   it('passes the words of a by-hand step on to the game, which asks the players', () => {
     const def = makeDefinition({

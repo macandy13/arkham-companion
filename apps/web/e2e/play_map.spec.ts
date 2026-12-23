@@ -229,7 +229,7 @@ test('move and take a clue from the location details', async ({ page, pictureOf 
     await dragTo(
       page,
       room('Attic').getByRole('img', { name: `Clues ${clues - 1}` }),
-      page.getByRole('region', { name: 'Roland Banks' }),
+      page.getByRole('region', { name: 'Roland Banks', exact: true }),
     );
     await expect(room('Attic').getByRole('img', { name: `Clues ${clues - 2}` })).toBeVisible();
   });

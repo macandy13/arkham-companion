@@ -38,7 +38,7 @@ test('expand the header in place and swipe through its cards on a phone', async 
     await expect(board).toHaveAttribute('data-view', 'cards');
     await expect(page.getByRole('region', { name: 'Act' })).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole('figure', { name: 'House' })).toBeInViewport();
-    await expect(page.getByRole('region', { name: 'Roland Banks' })).toBeInViewport();
+    await expect(page.getByRole('region', { name: 'Roland Banks', exact: true })).toBeInViewport();
     // The header's places: chaos bag, encounter deck, agenda, act, scenario, victory display and token pool.
     await expect(cardDots).toHaveCount(7);
     await expect(cardDots.nth(3)).toHaveAttribute('data-current');
@@ -249,7 +249,7 @@ test.describe('a phone held sideways', () => {
     await expect(
       page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Hallway' }),
     ).toBeInViewport();
-    await expect(page.getByRole('region', { name: 'Roland Banks' })).toBeInViewport();
+    await expect(page.getByRole('region', { name: 'Roland Banks', exact: true })).toBeInViewport();
     await expect(page.getByRole('button', { name: 'Next' })).toBeInViewport({ ratio: 1 });
   });
 });

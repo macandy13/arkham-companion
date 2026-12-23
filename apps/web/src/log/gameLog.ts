@@ -393,6 +393,21 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
         return t('log.counterAdded', { name: event.name, to: event.to });
       if (event.to === undefined) return t('log.counterRemoved', { name: event.name });
       return t('log.counterChanged', { name: event.name, from: event.from, to: event.to });
+    case 'KeyMoved': {
+      const key = t(`chaosToken.${event.key}`);
+      switch (event.to.kind) {
+        case 'setAside':
+          return t('log.keySetAside', { key });
+        case 'card':
+          return t('log.keyPlaced', { key, card: names.card(event.to.cardId) });
+        case 'investigator':
+          return t('log.keyTaken', {
+            key,
+            investigator: names.investigator(event.to.investigatorId),
+          });
+      }
+      return assertNever(event.to);
+    }
     case 'CampaignStoryRecorded':
       return storyLine(t, event.key, event.value);
     case 'RevelationResolved':

@@ -62,6 +62,7 @@ import {
   scenarioDeck,
   setAside,
   threatAreaOf,
+  type EncounterDeckName,
   type ScenarioDeck,
   type Zone,
 } from '../zone';
@@ -1897,9 +1898,24 @@ export function shuffleSelfIntoEncounterDeck(): AbilityEffect[] {
   return [move(self(), encounterDeck, 'shuffled')];
 }
 
-/** "Shuffle the encounter deck." */
-export function shuffleEncounterDeck(): ShuffleEncounterDeck & AbilityEffect {
-  return { type: 'ShuffleEncounterDeck' };
+/**
+ * "Place 1 random set-aside key on it" (For the Greater Good's Lobby, Vault, Lodge Jailor): on
+ * `card`, the ability's own card by default (`PlaceRandomKey`); nothing once no key is set aside.
+ */
+export function placeRandomKey(card: RelativeCard = self()): AbilityEffect {
+  return { type: 'PlaceRandomKey', cardId: card };
+}
+
+/**
+ * "Shuffle the encounter deck.": the standard one, or with `deck` a scenario's second encounter
+ * deck by its name (The Wages of Sin's spectral deck, after a search of it).
+ */
+export function shuffleEncounterDeck(
+  deck?: EncounterDeckName,
+): ShuffleEncounterDeck & AbilityEffect {
+  return deck === undefined
+    ? { type: 'ShuffleEncounterDeck' }
+    : { type: 'ShuffleEncounterDeck', deck };
 }
 
 /** "[This card] gains surge": the drawn card with the ability draws again once placed. */
