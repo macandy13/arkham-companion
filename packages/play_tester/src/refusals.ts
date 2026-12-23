@@ -36,6 +36,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   aloofNotEngaged: 'expected',
   locationUnrevealed: 'expected',
   massiveNotEngageable: 'expected',
+  enemyCannotBeEngaged: 'expected',
   attackNotDue: 'expected',
   // Card actions whose limit, cost or condition the board does not meet.
   cardActionUnavailable: 'expected',

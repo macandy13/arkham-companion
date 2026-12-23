@@ -1,7 +1,7 @@
 import { includesAny, unique } from '@arkham/util';
 import { cardStats, type EngineContext } from './cards';
 import { cardsInPlay, hasActiveAbilities } from './doom';
-import { isBlank, traitsOf } from './lookup';
+import { isAtLocationMatching, isBlank, traitsOf } from './lookup';
 import type { Keyword, KeywordName } from './keywords';
 import { namesCard } from './scopes';
 import type { CardInstance, GameState } from './state';
@@ -27,6 +27,7 @@ export function cardKeywords(
           !includesAny(traitsOf(ctx, state, card), grant.exceptTraits) &&
           (grant.unique === undefined ||
             grant.unique === (cardStats(ctx.cards, card.code).unique === true)) &&
+          (grant.whileAt === undefined || isAtLocationMatching(ctx, state, card, grant.whileAt)) &&
           namesCard(ctx, state, source, grant.of, card),
       ),
     )

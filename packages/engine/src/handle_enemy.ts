@@ -1,4 +1,4 @@
-import { isClosedToEnemy } from './restrictions';
+import { isClosedToEnemy, isEnemyRestricted } from './restrictions';
 import { requireLocationInPlay } from './board';
 import { type EngineContext } from './cards';
 import type {
@@ -41,6 +41,8 @@ export function handleEngageEnemy(
   const { enemy } = onTableEnemyOf(ctx, state, cmd.enemyId);
   if (cardHasKeyword(ctx, state, enemy, 'massive'))
     throw new CommandRejected({ code: 'massiveNotEngageable', cardId: enemy.id });
+  if (isEnemyRestricted(ctx, state, enemy, 'engaged'))
+    throw new CommandRejected({ code: 'enemyCannotBeEngaged', cardId: enemy.id });
   const investigator = activeInvestigator(state, cmd.investigatorId);
   if (isEngagedWith(enemy, investigator))
     throw new CommandRejected({
@@ -73,6 +75,7 @@ function cardEngagement(ctx: EngineContext, state: GameState, cmd: EngageEnemy):
     !isEnemyOnTable(enemy) ||
     investigator.status !== 'active' ||
     cardHasKeyword(ctx, state, enemy, 'massive') ||
+    isEnemyRestricted(ctx, state, enemy, 'engaged') ||
     isEngagedWith(enemy, investigator)
   )
     return [];

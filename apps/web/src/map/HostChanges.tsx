@@ -40,6 +40,8 @@ const CANNOT_SYMBOL = {
   moveInto: 'enter',
   investigate: 'intellect',
   enemiesMoveInto: 'enemy',
+  // Crossed-out enemy, as for enemies kept out: no engagement icon exists yet.
+  engaged: 'enemy',
   ready: 'ready',
   placeDoom: 'doom',
   damaged: 'damage',
