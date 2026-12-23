@@ -23,6 +23,7 @@ import { theDevourerBelowCardDefs } from './the_devourer_below/cards';
 import { twilightEstateCardDefs } from './disappearance_at_the_twilight_estate/cards';
 import { GATHERING_SETS, theGatheringCardDefs } from './the_gathering/cards';
 import { MIDNIGHT_MASKS_CODES, theMidnightMasksCardDefs } from './the_midnight_masks/cards';
+import { DOOM_OF_EZTLI_SETS, doomOfEztliCardDefs } from './the_doom_of_eztli/cards';
 import { untamedWildsCardDefs } from './the_untamed_wilds/cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
@@ -108,7 +109,8 @@ function enteredStats(stats: CardStats): PrintedStats {
     damage: stats.damage,
     horror: stats.horror,
     victory: stats.victory,
-    vengeance: stats.vengeance,
+    // An act gains its vengeance on its back ("It gains Vengeance 1"), which ArkhamDB doesn't list.
+    vengeance: stats.typeCode === 'act' ? undefined : stats.vengeance,
     doom: stats.doom && printedValue(stats.doom),
     keywords: (stats.keywords ?? []).map(keywordLine).sort(),
     imageSrc: stats.imageSrc,
@@ -243,10 +245,12 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
   {
     campaign: 'The Forgotten Age',
     pack: 'tfa',
-    // Ancient Evils is the Core Set's set, held to the Core Set pack above.
-    cards: untamedWildsCardDefs.filter(
-      (card) => card.encounterCode !== GATHERING_SETS.ancientEvils,
-    ),
+    // Ancient Evils and Chilling Cold are the Core Set's sets, held to the Core Set pack above;
+    // The Doom of Eztli shares the Forgotten Age sets with The Untamed Wilds, so only its own.
+    cards: [
+      ...untamedWildsCardDefs.filter((card) => card.encounterCode !== GATHERING_SETS.ancientEvils),
+      ...doomOfEztliCardDefs.filter((card) => card.encounterCode === DOOM_OF_EZTLI_SETS.eztli),
+    ],
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);
