@@ -203,6 +203,14 @@ const STRIP = {
 } as const;
 
 /**
+ * The location card's lower half, which slides out under the tile's art where the tile shows a
+ * location whole (ML.6a, the phone's location mode): a paper sheet `height` high with its traits,
+ * the game text it prints and its Victory (`TextSheet`), the attached cards' strips tucked under
+ * it in turn.
+ */
+export const SHEET = { height: 72 } as const;
+
+/**
  * How many strips a tile shows on the map: two, so they fit the row gap (`TILE.rowGap`) above the
  * next row of tiles with room to spare; more attached cards fold into the second (`+n`,
  * `AttachedStrips`).
@@ -210,14 +218,15 @@ const STRIP = {
 export const MAP_STRIPS = 2;
 
 /**
- * Where `count` strips lie on a tile: one under the other from under its foot, the first on top,
+ * Where `count` strips lie on a tile: one under the other from under its foot (or what lies under
+ * the tile from `top` down, the card's text sheet: `SHEET`), the first on top,
  * `tuck` taller, as its top lies under the tile (`--card-strip-tuck` in map.css keeps its name
  * below the foot).
  */
-export function stripsBox(count: number): Box {
+export function stripsBox(count: number, top: number = TILE.height): Box {
   return {
     x: STRIP.inset,
-    y: TILE.height - STRIP.tuck,
+    y: top - STRIP.tuck,
     width: TILE.width - 2 * STRIP.inset,
     height: STRIP.tuck + count * STRIP.height,
   };
@@ -489,17 +498,22 @@ export function tileOrigin({ column, row }: GridCell): Point {
 /**
  * The part of the drawing that holds every tile in `cells` with the pieces down the outer tiles'
  * sides and `strips` attached cards' strips under the last row (`stripsReach`; the map's
- * `MAP_STRIPS` by default). It starts left of the origin, where the first column's pieces stand
+ * `MAP_STRIPS` by default), below a text sheet `sheet` high where the tile shows one (`SHEET`, a
+ * location shown whole). It starts left of the origin, where the first column's pieces stand
  * half off their tiles.
  */
-export function drawingBox(cells: readonly GridCell[], strips: number = MAP_STRIPS): Box {
+export function drawingBox(
+  cells: readonly GridCell[],
+  strips: number = MAP_STRIPS,
+  sheet: number = 0,
+): Box {
   const origins = cells.map(tileOrigin);
   if (origins.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
   return {
     x: -PIECE_OVERHANG,
     y: 0,
     width: Math.max(...origins.map(({ x }) => x)) + TILE.width + 2 * PIECE_OVERHANG,
-    height: Math.max(...origins.map(({ y }) => y)) + TILE.height + stripsReach(strips),
+    height: Math.max(...origins.map(({ y }) => y)) + TILE.height + sheet + stripsReach(strips),
   };
 }
 
