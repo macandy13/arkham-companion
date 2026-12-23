@@ -187,7 +187,7 @@ export interface StartScenario {
   byHand?: readonly string[];
   /**
    * Tokens the setup adds for the rest of the campaign (`AddChaosTokensStep.lasts`), each added
-   * as a change that lasts for the campaign in a campaign game, for the scenario in a standalone one.
+   * as a change that lasts for the campaign in a campaign game; a standalone game adds none.
    */
   campaignChaosTokens?: readonly ChaosToken[];
   /**

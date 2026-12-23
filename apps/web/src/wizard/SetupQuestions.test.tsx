@@ -76,7 +76,7 @@ describe('SetupQuestions', () => {
     expect(onChange).toHaveBeenCalledWith({ 'Search the facility': 'After dark' });
   });
 
-  it('asks a question nested in an option only once the players pick that option', () => {
+  it('shows a question nested in an option once the players pick that option', () => {
     const ichtaca: SetupStep = {
       kind: 'choose',
       key: 'Ichtaca is leaving',

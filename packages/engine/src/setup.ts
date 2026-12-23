@@ -284,23 +284,29 @@ export interface AddChaosTokensStep {
   /**
    * `campaign` for "add 1 cultist token to the chaos bag for the remainder of the campaign" (a
    * scenario introduction's choice): in a campaign game the tokens also join the campaign's bag at
-   * the resolution, as a change made during play would (`GameState.chaosBagChanges`). Absent, they
-   * are the scenario's alone.
+   * the resolution, as a change made during play would (`GameState.chaosBagChanges`); a standalone
+   * game leaves them out, as its standalone bag already stands for the campaign so far ("Do not
+   * alter the contents of the chaos bag during the intro", Threads of Fate). Absent, they are the
+   * scenario's alone.
    */
   lasts?: 'campaign';
 }
 
 /**
- * Writes a story record into the campaign log ("record in your Campaign Log that you are forging
- * your own path", "remember that you listened to Ichtaca's tale"), as a scenario introduction's
- * choice does before setup: the setup's later `when` steps read it, and in a campaign game the
- * game's copy of the log holds it and the resolution writes it into the campaign log
- * (`RecordCampaignStory`). A standalone game only reads it during setup.
+ * A story record a scenario introduction's choice makes before setup, which the setup's later
+ * `when` steps read:
+ * - "record in your Campaign Log that you are forging your own path": in a campaign game the
+ *   game's copy of the log holds it and the resolution writes it into the campaign log
+ *   (`RecordCampaignStory`);
+ * - with `lasts: 'scenario'`, "remember that you listened to Ichtaca's tale", which the Rules
+ *   Reference keeps out of the campaign log ("Remember that…"): only the setup reads it.
+ * A standalone game only reads either during setup.
  */
 export interface RecordStep {
   kind: 'record';
   key: string;
   value: StoryValue;
+  lasts?: 'scenario';
 }
 
 /** A story record a setup writes (`RecordStep`), as `StartScenario.records` carries it. */
@@ -1066,7 +1072,9 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
             chaosTokens: [...draft.chaosTokens, ...chaosTokensAdded(step, env.difficulty)],
           };
     case 'record':
-      return { ...draft, records: [...draft.records, { key: step.key, value: step.value }] };
+      return step.lasts === 'scenario'
+        ? draft
+        : { ...draft, records: [...draft.records, { key: step.key, value: step.value }] };
     case 'byHand':
       return { ...draft, byHand: [...draft.byHand, step.textKey] };
   }

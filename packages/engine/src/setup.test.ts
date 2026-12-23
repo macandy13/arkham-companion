@@ -1902,7 +1902,11 @@ describe('compileSetup record', () => {
   };
   const yes = { kind: 'flag', value: true } as const;
   const listenedToIchtaca = 'listenedToIchtaca';
-  /** The players stop Ichtaca, recording that they listened; she is set aside once they have. */
+  const forgingOwnPath = 'forgingOwnPath';
+  /**
+   * The players stop Ichtaca, remembering that they listened, and forge their own path for the
+   * campaign; she is set aside once they listened.
+   */
   const def = makeDefinition({
     id: scenarioId('threads'),
     setup: [
@@ -1913,7 +1917,8 @@ describe('compileSetup record', () => {
           {
             key: 'setup.stopHer',
             steps: [
-              { kind: 'record', key: listenedToIchtaca, value: yes },
+              { kind: 'record', key: listenedToIchtaca, value: yes, lasts: 'scenario' },
+              { kind: 'record', key: forgingOwnPath, value: yes },
               { kind: 'addChaosTokens', tokens: ['cultist'], lasts: 'campaign' },
             ],
           },
@@ -1955,7 +1960,7 @@ describe('compileSetup record', () => {
     },
   );
 
-  it('writes the record and the cultist token into the game’s copy of the log for the resolution', () => {
+  it('writes the campaign record and the cultist token into the game’s copy of the log for the resolution, not the remembered one', () => {
     const state = startedIn({
       seed: 1,
       investigators: [{ id: investigatorId('roland'), code: roland.code }],
@@ -1963,17 +1968,18 @@ describe('compileSetup record', () => {
       choices: stopHer,
     });
 
-    expect(state.campaign?.story[listenedToIchtaca]).toEqual(yes);
-    expect(state.storyRecordedInGame).toEqual([listenedToIchtaca]);
+    expect(state.campaign?.story[forgingOwnPath]).toEqual(yes);
+    expect(state.campaign?.story[listenedToIchtaca]).toBeUndefined();
+    expect(state.storyRecordedInGame).toEqual([forgingOwnPath]);
     expect(state.chaosBag).toEqual(['0', 'skull', 'cultist']);
     expect(state.chaosBagChanges).toEqual([{ token: 'cultist', change: 'add' }]);
   });
 
-  it('adds the cultist token for the scenario alone in a standalone game, recording nothing', () => {
+  it('leaves the standalone bag as it is and records nothing in a standalone game', () => {
     const state = startedIn(makeSetupOptions({ choices: stopHer }));
 
     expect(state.campaign).toBeUndefined();
-    expect(state.chaosBag).toContain('cultist');
+    expect(state.chaosBag).not.toContain('cultist');
     expect(state.chaosBagChanges).toEqual([]);
   });
 });
@@ -2036,12 +2042,15 @@ describe('setupChoicesOf with the players’ answers', () => {
     expect(questions.map(({ key }) => key)).toEqual(asked);
   });
 
-  it('asks about Ichtaca without the relic question once the campaign log names Harlan', () => {
+  it.each<{ log: string; story: CampaignLog['story']; asked: readonly string[] }>([
+    { log: 'names Harlan', story: { gaveRelicToHarlan: yes }, asked: ['setup.ichtaca'] },
+    { log: 'names no custody', story: {}, asked: [] },
+  ])('asks $asked when the campaign log $log', ({ story, asked }) => {
     const questions = scenario.setupChoicesOf([ownPath], {
-      facts: { ...standalone, story: { gaveRelicToHarlan: yes } },
+      facts: { ...standalone, story },
       choices: {},
     });
 
-    expect(questions.map(({ key }) => key)).toEqual(['setup.ichtaca']);
+    expect(questions.map(({ key }) => key)).toEqual(asked);
   });
 });

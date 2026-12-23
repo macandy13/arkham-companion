@@ -75,15 +75,16 @@ export function handleStartScenario(
     (cmd.shuffleEncounterDeck ?? true)
       ? [started, ...encounterDeckShuffle(apply(state, started))]
       : [started];
-  // A campaign game keeps the tokens for the campaign, which the resolution writes into the log;
-  // a standalone game has no campaign to keep them for.
-  const tokens = (cmd.campaignChaosTokens ?? []).map((token): ChaosBagChanged => ({
-    type: 'ChaosBagChanged',
-    token,
-    change: 'add',
-    lasts: cmd.campaign ? 'campaign' : 'scenario',
-  }));
+  // A standalone game's bag already stands for the campaign so far, so it takes none of them.
   const campaign = cmd.campaign;
+  const tokens = campaign
+    ? (cmd.campaignChaosTokens ?? []).map((token): ChaosBagChanged => ({
+        type: 'ChaosBagChanged',
+        token,
+        change: 'add',
+        lasts: 'campaign',
+      }))
+    : [];
   const records = campaign
     ? (cmd.records ?? [])
         .filter(({ key, value }) => !sameStoryValue(campaign.story[key], value))
