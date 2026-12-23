@@ -44,12 +44,22 @@ export const theCircleUndoneTexts = {
           'If Brown Jenkin was defeated at least once, each investigator earns 1 bonus experience. The same for Nahab.',
       },
     },
+    theWagesOfSin: {
+      setup: {
+        notSpectralYet:
+          'At a non-Spectral location a Heretic is aloof and cannot be engaged or damaged, and during act 2 no clues can be discovered there. The app does not enforce this yet: disengage such a Heretic, and use Undo to take back damage dealt to it and such clues.',
+      },
+      resolution: {
+        upgradeDecks: 'Each investigator spends experience on deck upgrades.',
+      },
+    },
   },
   scenarios: {
     disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
     theWitchingHour: 'The Witching Hour',
     atDeathsDoorstep: "At Death's Doorstep",
     theSecretName: 'The Secret Name',
+    theWagesOfSin: 'The Wages of Sin',
   },
   campaigns: { theCircleUndone: 'The Circle Undone' },
   story: {
@@ -107,7 +117,9 @@ export const theCircleUndoneTexts = {
       deceivingTheLodge: { yes: 'The investigators are deceiving the Lodge.' },
       toldTheLodgeAboutTheCoven: { yes: 'The investigators told the Lodge about the coven.' },
       hidTheirKnowledgeOfTheCoven: { yes: 'The investigators hid their knowledge of the coven.' },
+      survivedTheWatchersEmbrace: { yes: "The investigators survived the watcher's embrace." },
       mementosDiscovered: 'Mementos Discovered',
+      hereticsUnleashed: 'Heretics Unleashed unto Arkham',
     },
   },
 } satisfies CampaignTexts;

@@ -15,6 +15,8 @@ import { deathsDoorstepCards } from './at_deaths_doorstep/cards';
 import { atDeathsDoorstep } from './at_deaths_doorstep/scenario';
 import { secretNameCards } from './the_secret_name/cards';
 import { theSecretName } from './the_secret_name/scenario';
+import { wagesOfSinCards } from './the_wages_of_sin/cards';
+import { theWagesOfSin } from './the_wages_of_sin/scenario';
 import { nightOfTheZealot, returnToTheNightOfTheZealot } from './night_of_the_zealot/campaign';
 import { returnToTheGatheringCards } from './return_to_the_gathering/cards';
 import { returnToTheGathering } from './return_to_the_gathering/scenario';
@@ -147,6 +149,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: theWitchingHour, cards: witchingHourCards, textKey: 'theWitchingHour' },
   { definition: atDeathsDoorstep, cards: deathsDoorstepCards, textKey: 'atDeathsDoorstep' },
   { definition: theSecretName, cards: secretNameCards, textKey: 'theSecretName' },
+  { definition: theWagesOfSin, cards: wagesOfSinCards, textKey: 'theWagesOfSin' },
 ];
 
 /** Every playable campaign, in play order. */
