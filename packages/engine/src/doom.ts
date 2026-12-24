@@ -1,4 +1,4 @@
-import type { EngineContext } from './cards';
+import { cardStats, type EngineContext } from './cards';
 import { type Advance, type DeckNumber, type HoldAgendaAdvance } from './commands';
 import type { AgendaAdvanceHeld, DecisionRequested } from './events';
 import { cardOptionLabels, confirmOptions, requestDecision } from './decisions';
@@ -75,6 +75,34 @@ export function cardsWithActiveAbilities(state: GameState): CardInstance[] {
 export function cardsWithDoom(state: GameState): CardInstance[] {
   return Object.values(state.cards).filter(
     (card) => (card.tokens.doom ?? 0) > 0 && isInPlay(state, card),
+  );
+}
+
+/**
+ * The card all doom in play counts as on once the agenda deck has run out and the scenario goes
+ * on (`CardStats.goesOnWithoutAgenda`, The Final Countdown: "doom that would be placed on the
+ * current agenda is instead placed on Azathoth, and all doom in play is considered to be on
+ * Azathoth"): the in-play copy of the card that agenda names. Undefined while an agenda is current
+ * or no such agenda has advanced. The same agenda keeps its "each location is connected to each
+ * location adjacent to it" (`adjacentConnections`).
+ */
+export function doomGatheredOn(ctx: EngineContext, state: GameState): CardInstance | undefined {
+  const agenda = agendaGoneOn(ctx, state);
+  if (agenda === undefined) return undefined;
+  const code = cardStats(ctx.cards, agenda.code).goesOnWithoutAgenda?.doomOn;
+  return cardsInPlay(state).find((card) => card.code === code);
+}
+
+/**
+ * The last agenda after which the scenario went on (`CardStats.goesOnWithoutAgenda`), out of the
+ * game once it advanced; undefined while an agenda is current.
+ */
+export function agendaGoneOn(ctx: EngineContext, state: GameState): CardInstance | undefined {
+  if (currentCards(state, 'agenda').length > 0) return undefined;
+  return Object.values(state.cards).find(
+    (card) =>
+      card.zone.kind === 'outOfGame' &&
+      cardStats(ctx.cards, card.code).goesOnWithoutAgenda !== undefined,
   );
 }
 
