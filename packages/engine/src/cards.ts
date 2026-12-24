@@ -195,6 +195,12 @@ export interface CardStats {
    * doom on every other card still goes (`doomRemoval`).
    */
   keepsLocationDoom?: true;
+  /**
+   * An agenda that leaves the doom on enemies as it advances: "Do not remove doom from enemies when
+   * this agenda advances" (Before the Black Throne's agendas, so the doom on Azathoth grows towards
+   * its end of the world). The doom on every other card still goes (`doomRemoval`).
+   */
+  keepsEnemyDoom?: true;
   /** ArkhamDB encounter set the card belongs to; absent for player cards. */
   encounterCode?: EncounterSetCode;
   /** Number of physical copies in the product; treated as 1 when absent. */

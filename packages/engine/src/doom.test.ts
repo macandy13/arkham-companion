@@ -697,6 +697,25 @@ describe('Advance an agenda that leaves the doom on locations (The Doom of Eztli
   });
 });
 
+describe('Advance an agenda that leaves the doom on enemies (Before the Black Throne)', () => {
+  const keepingAgenda = blankAgenda('keeping_agenda', fixed(3), { keepsEnemyDoom: true });
+  const { context, state: started } = newGame()
+    .withAgenda(agenda1, keepingAgenda)
+    .withAgenda(agenda2, secondAgendaCard)
+    .withLocation(hall, hallCard, { revealed: true })
+    .withCard(ghoul, ghoulCard, engagedWith(alice), { faceUp: true })
+    .withInvestigator(alice, { locationId: hall })
+    .start();
+  const state = stateAfter(context, started, placeDoomOn(hall, 2), placeDoomOn(ghoul, 1));
+
+  it('keeps the ghoul’s 1 doom and removes the 2 on the hall', () => {
+    const next = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+
+    expect(next.cards[ghoul]!.tokens.doom).toBe(1);
+    expect(next.cards[hall]!.tokens.doom).toBeUndefined();
+  });
+});
+
 describe('Advance the act', () => {
   const { context, state } = doomTable
     .withInvestigator(alice, { locationId: hall, tokens: { clue: 3 } })
