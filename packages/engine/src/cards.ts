@@ -206,7 +206,7 @@ export interface CardStats {
    */
   doomInstead?: DoomReplacement;
   /**
-   * Only on acts and agendas: the tokens it hands on as it advances ("When this act advances, move
+   * Only on acts: the tokens it hands on as it advances ("When this act advances, move
    * all of the breaches on it to the next act", In the Clutches of Chaos's acts 1). They go onto
    * the card that becomes current in its place (`completeAdvance`), once its reverse side has
    * resolved, as the next card is not in play before that; none when no card follows.
