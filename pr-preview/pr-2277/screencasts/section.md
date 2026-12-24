@@ -1,6 +1,6 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of 40ed558, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of eca68e1, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
 
@@ -8,8 +8,8 @@ _The goldens this PR changes, as of 40ed558, from the PR preview workflow; updat
 
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
-<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2277/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-its-return-to-version-and-brethren-of-ash-s-desktop-before.png?v=40ed558" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2277/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-its-return-to-version-and-brethren-of-ash-s-phone-before.png?v=40ed558" alt="Phone before" width="180"></td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2277/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-its-return-to-version-and-brethren-of-ash-s-desktop-after.png?v=40ed558" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2277/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-its-return-to-version-and-brethren-of-ash-s-phone-after.png?v=40ed558" alt="Phone after" width="180"></td></tr>
+<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2277/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-its-return-to-version-and-brethren-of-ash-s-desktop-before.png?v=eca68e1" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2277/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-its-return-to-version-and-brethren-of-ash-s-phone-before.png?v=eca68e1" alt="Phone before" width="180"></td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2277/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-its-return-to-version-and-brethren-of-ash-s-desktop-after.png?v=eca68e1" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2277/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-its-return-to-version-and-brethren-of-ash-s-phone-after.png?v=eca68e1" alt="Phone after" width="180"></td></tr>
 </table>
 
 <!-- screencasts:end -->
