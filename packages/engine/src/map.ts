@@ -121,6 +121,19 @@ export function mapLocations(state: GameState, mapId: MapId): readonly InstanceI
   return state.order[zoneKey({ kind: 'location', mapId })] ?? [];
 }
 
+/** The location of map `mapId` drawn in cell `at`, if one is. */
+export function locationAtCell(
+  state: GameState,
+  mapId: MapId,
+  at: GridCell,
+): InstanceId | undefined {
+  const layout = state.board.maps[mapId]?.layout ?? {};
+  return mapLocations(state, mapId).find((id) => {
+    const cell = layout[id];
+    return cell !== undefined && sameCell(cell, at);
+  });
+}
+
 /** The locations on every map, the maps in the order the scenario declared them, each in map order. */
 export function locationsInMapOrder(state: GameState): readonly InstanceId[] {
   return Object.keys(state.board.maps).flatMap((id) => mapLocations(state, id as MapId));
