@@ -5,6 +5,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 ## Before the game
 
+- The keys' controls (Take keys, Give keys, Move key and the keys on the scenario page) come with the keys-on-screen work; until it is in the app, move keys with the board edits.
 - Play The Wages of Sin first: the mementos and the campaign log carry over, and "members of the Lodge" decides the setup.
 - Check the chaos bag the app lists: The Circle Undone's bag for the difficulty, with the tokens the earlier choices added.
 - Set aside, as the app lists them: the Vault, Library, Ceremony Room, Holding Cells and Inner Sanctum, Nathan Wick, the Puzzle Box, August Lindquist, the Summoned Beast and the four keys (skull, cultist, tablet, elder thing).
@@ -20,17 +21,17 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **Keys**
 
-- [ ] Revealing the Lobby or Lodge Cellar version that prints a key places a random set-aside key on it; so do the Vault, the Inner Sanctum and August Lindquist when they enter play.
+- [ ] Revealing the Lobby or Lodge Cellar version that prints a key places a random set-aside key on it; so does revealing the Vault or the Inner Sanctum, and August Lindquist gets one as the Lounge puts him into play.
 - [ ] Lodge Jailor and Cell Keeper enter play with 2 doom and a random set-aside key.
 - [ ] A key on a location can be taken once its clues are gone (Take keys in the location's details); a key on an enemy goes to whoever defeats it, or to its location if nobody did.
 - [ ] Giving keys to an investigator at the same location costs an action; Move key on the scenario page moves any key by hand.
 
 **Act 1 and agenda 1, THE HIEROPHANT · V**
 
-- [ ] The locked doors (Lobby, Lodge Cellar) and the Lodge Gates' actions that open them are done by hand. So are agenda 1's forced ability and its back.
+- [ ] The locked and hidden doors (Lobby, Lodge Cellar, Vault, Lodge Catacombs, Inner Sanctum) and the Lodge Gates' actions that open them are done by hand. So are the Library's shroud with the tablet key, the Ceremony Room's horror, the Holding Cells' search, agenda 1's forced ability and its back.
 - [ ] Revealing the Lounge puts the Vault, the Library and August Lindquist into play; revealing the Lodge Catacombs puts the three Sanctum doorways into play.
 - [ ] With 3 (members) or 2 (intruders) clues per investigator, the app offers act 1's advance.
-- [ ] Act 1's back spawns Nathan Wick with the Puzzle Box at the Library (members) or the Inner Sanctum (intruders), putting that location into play first if needed. Infiltrating the Lodge turns him to his other side.
+- [ ] Act 1's back spawns Nathan Wick with the Puzzle Box at the Library (members) or the Inner Sanctum (intruders), putting that location into play first if needed. Infiltrating the Lodge turns him to his other side; its reaction is done by hand.
 - [ ] The Lodge Gates' "Enemies cannot spawn at the Lodge Gates" is done by hand.
 
 **Acts 2 and 3, agenda 2, Ends and Means**
@@ -51,7 +52,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 - [ ] The skull shows -X: on Easy/Standard X is the highest doom on a Cultist enemy, on Hard/Expert the total doom on Cultist enemies.
 - [ ] The cultist shows -2 and reveals another token. On Hard/Expert the tablet reveals another when no Cultist enemy is in play.
-- [ ] Moving doom onto Cultist enemies for the tablet and elder thing is done by hand.
+- [ ] Placing and moving doom for the tablet and elder thing is done by hand, and so is the Hard/Expert elder thing's extra token when no Cultist enemy has doom.
 
 **The end**
 
