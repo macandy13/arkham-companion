@@ -147,6 +147,7 @@ export const appTexts = {
     agendaAdvanced: 'The agenda {{card}} advances',
     agendaHeld: 'The agenda cannot advance by doom until the end of the phase',
     actAdvanced: 'The act {{card}} advances',
+    flippedBack: '{{card}} is flipped back over',
     drawn: '{{investigator}} draws {{card}}',
     explored: '{{investigator}} explores and finds {{card}}',
     surge: '{{card}} gains surge',
