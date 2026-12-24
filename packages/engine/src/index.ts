@@ -290,6 +290,8 @@ export {
   putLocationIntoPlay,
   fromSetAside,
   setAsideCopy,
+  locationOf,
+  anyLocation,
   eachInZone,
   eachInPlay,
   revealLocation,
@@ -379,11 +381,19 @@ export type {
 } from './abilities';
 export { MAX_TRIGGERED_COMMANDS } from './triggers';
 export {
+  cosmosPositions,
+  type CosmosDirection,
+  type CosmosInstruction,
+  type CosmosPlacement,
+  type CosmosPosition,
+} from './cosmos';
+export {
   withAdvance,
   parleyAction,
   resignAction,
   exploreAction,
   explores,
+  drawFromCosmosAction,
   type ActionCost,
   type GroupClueCost,
   type CardAction,

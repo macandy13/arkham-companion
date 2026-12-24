@@ -3,7 +3,7 @@ import { withoutModifiersEndingAt, withoutModifiersOn } from './lasting_modifier
 import { currentUse } from './usage_limits';
 import { takenNow } from './action_costs';
 import { attackPrompt } from './forced_attacks';
-import { withoutFirst, withoutKey } from '@arkham/util';
+import { mapValues, withoutFirst, withoutKey } from '@arkham/util';
 import { sameEdge } from './board';
 import {
   withoutRemindersEndingAt,
@@ -29,6 +29,9 @@ import type {
   InvestigatorDefeated,
   Event,
   LayoutCellSet,
+  EmptySpacePlaced,
+  MapLayoutShifted,
+  EmptySpaceRemoved,
   LocationPutInFrontOf,
   LocationExplored,
   MapAdded,
@@ -40,7 +43,7 @@ import type {
   CurrentCardChanged,
 } from './events';
 import type { CardCode, InstanceId } from './ids';
-import type { GameMap } from './map';
+import { sameCell, type GameMap, type GridCell } from './map';
 import { seedRng } from './rng';
 import { withTokenDelta } from './tokens';
 import {
@@ -193,6 +196,11 @@ export function apply(state: GameState, event: Event): GameState {
       return applyMapAdded(state, event);
     case 'LayoutCellSet':
       return applyLayoutCellSet(state, event);
+    case 'EmptySpacePlaced':
+    case 'EmptySpaceRemoved':
+      return applyEmptySpace(state, event);
+    case 'MapLayoutShifted':
+      return applyMapLayoutShifted(state, event);
     case 'LocationPutInFrontOf':
       return applyLocationPutInFrontOf(state, event);
     case 'LocationExplored':
@@ -597,6 +605,41 @@ function applyLayoutCellSet(state: GameState, e: LayoutCellSet): GameState {
   return {
     ...state,
     board: { ...state.board, maps: { ...state.board.maps, [e.mapId]: { ...map, layout } } },
+  };
+}
+
+function applyEmptySpace(state: GameState, e: EmptySpacePlaced | EmptySpaceRemoved): GameState {
+  const map = state.board.maps[e.mapId];
+  if (!map) return state;
+  const others = (map.emptySpace ?? []).filter((cell) => !sameCell(cell, e.at));
+  const emptySpace = e.type === 'EmptySpacePlaced' ? [...others, e.at] : others;
+  return {
+    ...state,
+    board: { ...state.board, maps: { ...state.board.maps, [e.mapId]: { ...map, emptySpace } } },
+  };
+}
+
+function applyMapLayoutShifted(state: GameState, e: MapLayoutShifted): GameState {
+  const map = state.board.maps[e.mapId];
+  if (!map) return state;
+  const shifted = (cell: GridCell): GridCell => ({
+    column: cell.column + e.by.column,
+    row: cell.row + e.by.row,
+  });
+  const layout = mapValues(map.layout, shifted);
+  return {
+    ...state,
+    board: {
+      ...state.board,
+      maps: {
+        ...state.board.maps,
+        [e.mapId]: {
+          ...map,
+          layout,
+          ...(map.emptySpace === undefined ? {} : { emptySpace: map.emptySpace.map(shifted) }),
+        },
+      },
+    },
   };
 }
 

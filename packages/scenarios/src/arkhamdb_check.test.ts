@@ -27,6 +27,7 @@ import { WITCHING_HOUR_CODES, witchingHourCardDefs } from './the_witching_hour/c
 import { DEATHS_DOORSTEP_CODES, deathsDoorstepOwnCardDefs } from './at_deaths_doorstep/cards';
 import { secretNameOwnCardDefs } from './the_secret_name/cards';
 import { wagesOfSinOwnCardDefs } from './the_wages_of_sin/cards';
+import { GREATER_GOOD_CODES, greaterGoodOwnCardDefs } from './for_the_greater_good/cards';
 import { GATHERING_SETS, theGatheringCardDefs } from './the_gathering/cards';
 import { MIDNIGHT_MASKS_CODES, theMidnightMasksCardDefs } from './the_midnight_masks/cards';
 import { DOOM_OF_EZTLI_SETS, doomOfEztliCardDefs } from './the_doom_of_eztli/cards';
@@ -44,6 +45,9 @@ import {
 } from './heart_of_the_elders/cards';
 import { heartOfTheEldersPartTwoOwnCardDefs } from './heart_of_the_elders/part_two_cards';
 import { cityOfArchivesOwnCardDefs } from './the_city_of_archives/cards';
+import { depthsOfYothOwnCardDefs } from './the_depths_of_yoth/cards';
+import { SHATTERED_AEONS_CODES, shatteredAeonsOwnCardDefs } from './shattered_aeons/cards';
+import { turnBackTimeOwnCardDefs } from './turn_back_time/cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
 // typo can't hide. It needs the cards `pnpm carddata:fetch` caches (never committed), so it runs
@@ -93,6 +97,18 @@ const keywordLine = ({ name, detail }: { name: string; detail?: string }): strin
 const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   // "Spawn - St. Mary's Hospital.": `parseKeywords` ends the sentence at "St.".
   [MIDNIGHT_MASKS_CODES.ruthTurner]: ["spawn: st. mary's hospital"],
+  // "<p>Alert.</p>" on Nathan Wick's back: `parseKeywords` doesn't read keywords in a paragraph.
+  [GREATER_GOOD_CODES.nathanWickIndoctrination]: ['alert'],
+  // ArkhamDB has Ichtaca's and Alejandro's text as HTML paragraphs, so their keywords come through
+  // as none.
+  [SHATTERED_AEONS_CODES.ichtaca]: ['hunter', 'retaliate'],
+  [SHATTERED_AEONS_CODES.alejandroVela]: ['alert', 'hunter'],
+  // "Massive." follows the spawn line, which `parseKeywords` reads to the end of the text.
+  [SHATTERED_AEONS_CODES.formlessSpawn]: ['massive'],
+  // A spawn instruction of two sentences, which `parseKeywords` drops.
+  [SHATTERED_AEONS_CODES.temporalDevourer]: [
+    'spawn: farthest [[shattered]] or [[extradimensional]] location. if there are no such locations in play, temporal devourer gains surge',
+  ],
 };
 
 /** `stats` without the keywords the check leaves out for its card (`UNCHECKED_KEYWORDS`). */
@@ -162,7 +178,8 @@ function arkhamDbStats(def: CardDef): PrintedStats {
     // An act's clue threshold is its spend-clues ability, not a stat (`act` in card_builders).
     clues: def.typeCode === 'act' ? undefined : scaled(def.clues, !def.cluesFixed),
     fight: def.fight,
-    evade: def.evade,
+    // An X evade (Eater of the Depths: "X is the current depth level") is -2 there too.
+    evade: def.evade === -2 ? 0 : def.evade,
     health: scaled(def.health, def.healthPerInvestigator === true),
     // ArkhamDB leaves out an enemy's 0 damage or horror.
     damage: def.damage ?? (enemy ? 0 : undefined),
@@ -189,12 +206,15 @@ type CheckedPack =
   | 'tcu'
   | 'tsn'
   | 'wos'
+  | 'fgg'
   | 'cob'
   | 'tfa'
   | 'tof'
   | 'tbb'
   | 'hote'
-  | 'tcoa';
+  | 'tcoa'
+  | 'tdoy'
+  | 'sha';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -289,6 +309,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
   },
   { campaign: 'The Circle Undone', pack: 'tsn', cards: secretNameOwnCardDefs },
   { campaign: 'The Circle Undone', pack: 'wos', cards: wagesOfSinOwnCardDefs },
+  { campaign: 'The Circle Undone', pack: 'fgg', cards: greaterGoodOwnCardDefs },
   {
     campaign: 'Children of Blood',
     pack: 'cob',
@@ -359,6 +380,21 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     campaign: 'The City of Archives',
     pack: 'tcoa',
     cards: cityOfArchivesOwnCardDefs,
+  },
+  {
+    campaign: 'The Depths of Yoth',
+    pack: 'tdoy',
+    cards: depthsOfYothOwnCardDefs,
+  },
+  {
+    campaign: 'Shattered Aeons',
+    pack: 'sha',
+    cards: shatteredAeonsOwnCardDefs,
+  },
+  {
+    campaign: 'Turn Back Time',
+    pack: 'sha',
+    cards: turnBackTimeOwnCardDefs,
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);

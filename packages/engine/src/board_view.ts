@@ -111,7 +111,7 @@ import {
   type SymbolToken,
   type SymbolTokenEffect,
 } from './scenario';
-import { NAMED_AMOUNTS, TOKEN_KINDS } from './state';
+import { NAMED_AMOUNTS, TOKEN_KINDS, type ScenarioTokenKind } from './state';
 import { clueSpendersAt, defaultCluePayments, requireInvestigator } from './investigators';
 import { CommandRejected } from './rejection';
 import {
@@ -1207,6 +1207,14 @@ export class BoardView {
    */
   get scenarioCounters(): readonly ScenarioCounter[] {
     return this.state.counters ?? [];
+  }
+
+  /**
+   * The token kinds of the scenario's own that the players place on locations and acts
+   * (`ScenarioDefinition.scenarioTokens`, In the Clutches of Chaos's breaches); none in most.
+   */
+  get scenarioTokens(): readonly ScenarioTokenKind[] {
+    return this.ctx.scenario?.scenarioTokens ?? [];
   }
 
   /**

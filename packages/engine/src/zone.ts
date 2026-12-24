@@ -84,6 +84,12 @@ export function scenarioDeckName(name: string): ScenarioDeck {
 export const explorationDeck: ScenarioDeck = scenarioDeckName('exploration');
 
 /**
+ * Before the Black Throne's Cosmos, the deck of locations its acts draw from (`DrawFromCosmos`),
+ * kept Cosmos side up.
+ */
+export const cosmosDeck: ScenarioDeck = scenarioDeckName('cosmos');
+
+/**
  * The name of a second encounter deck beside the standard one (The Wages of Sin's spectral deck),
  * which a scenario declares (`ScenarioDefinition.secondEncounterDeck`). Open-ended like
  * `ScenarioDeck`; the screen translates it.

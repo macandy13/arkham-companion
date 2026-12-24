@@ -14,7 +14,7 @@ import { preferredByPrey, preyPrompt } from './prey';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
 import type { SpawnAlternative, SpawnInstruction } from './spawn_instruction';
-import type { CardInstance, GameState, Investigator } from './state';
+import type { CardInstance, DecisionOption, GameState, Investigator } from './state';
 import type { Zone } from './zone';
 
 /**
@@ -93,6 +93,7 @@ export function spawnEvents(
       target.investigatorId === undefined
         ? { kind: 'lead' }
         : { kind: 'investigator', investigatorId: target.investigatorId },
+      plan.unreadable ? [spawnByHand(enemyId)] : [],
     );
   if (plan.kind === 'discard') {
     const blocked: Event[] =
@@ -110,6 +111,19 @@ export function spawnEvents(
 }
 
 /**
+ * The option beside the locations of a spawn the engine cannot read: the enemy waits set aside
+ * while the players do its spawn text by hand ("place Pit Warden in the pursuit area", "Put a
+ * random set-aside location into play and spawn Eater of the Depths there").
+ */
+function spawnByHand(enemyId: InstanceId): DecisionOption {
+  return {
+    id: 'byHand',
+    label: 'decision.spawnByHand',
+    commands: [{ type: 'MoveCard', cardId: enemyId, to: { kind: 'setAside' } }],
+  };
+}
+
+/**
  * Where the enemy spawns: `target.at`; else engaged with `target.engagedWith`; else its `spawn`
  * instruction; else the drawer's location. `engageId` is the investigator it engages there
  * before other prey: the drawer (unless an "only" prey leaves them out), or, `whateverPrey`,
@@ -118,7 +132,12 @@ export function spawnEvents(
  */
 type SpawnPlan =
   | { kind: 'at'; locationId: InstanceId; engageId?: InvestigatorId; whateverPrey?: boolean }
-  | { kind: 'choose'; candidates: InstanceId[] }
+  /**
+   * `unreadable`: the spawn text names nothing the engine can find, so the players may also set
+   * the enemy aside and do the text by hand (an out-of-play area such as The Depths of Yoth's
+   * pursuit area, or a set-aside location to put into play first).
+   */
+  | { kind: 'choose'; candidates: InstanceId[]; unreadable?: true }
   | { kind: 'chooseInvestigator'; candidates: Investigator[] }
   | Discard;
 
@@ -217,11 +236,15 @@ function alternativeSpawn(
   const { select } = alternative;
   const candidates = candidatesOf(ctx, state, select, enemy.id, drawer) as InstanceId[];
   const { name, connectedTo } = select.among;
+  const namesNothing = name !== undefined && !namesALocation(ctx, state, name);
   const unreadable =
-    (name !== undefined && !namesALocation(ctx, state, name)) ||
-    (connectedTo !== undefined && drawerLocation(state, drawer) === undefined);
+    namesNothing || (connectedTo !== undefined && drawerLocation(state, drawer) === undefined);
   if (candidates.length === 0 && unreadable)
-    return { kind: 'choose', candidates: locationsInPlay(ctx, state).map((card) => card.id) };
+    return {
+      kind: 'choose',
+      candidates: locationsInPlay(ctx, state).map((card) => card.id),
+      ...(namesNothing && { unreadable: true }),
+    };
   const plan = locationAmong(candidates);
   const notInPlay =
     plan.kind === 'discard' && name !== undefined ? setAsideNamed(ctx, state, name) : undefined;

@@ -131,7 +131,10 @@ export type StoryCondition =
  *   difficulty");
  * - `chaosBag`: the campaign's chaos bag holds exactly `count` `token`s ("if there are exactly
  *   12 [blood] tokens in the chaos bag", Friends in Low Places), or at least `atLeast` of them
- *   ("if there are 2 or more [cultist] tokens in the chaos bag", The Jungle Beckons);
+ *   ("if there are 2 or more [cultist] tokens in the chaos bag", The Jungle Beckons), or more
+ *   `token`s than `moreThan`s ("Because there are more [cultist] tokens in the chaos bag than
+ *   [tablet] tokens", Shattered Aeons: neither way round holds when the two are equal);
+ * - `standalone`: the game is played outside a campaign (a standalone setup's own question);
  * - `allOf`: each of `conditions` holds ("if the investigators rescued Josef and the investigators
  *   told the Lodge about the coven", The Inner Circle); also an interlude's `when` that needs
  *   two records.
@@ -142,6 +145,7 @@ export type LogCondition =
   | { readonly kind: 'difficulty'; readonly in: readonly Difficulty[] }
   | { readonly kind: 'chaosBag'; readonly token: ChaosToken; readonly count: number }
   | { readonly kind: 'chaosBag'; readonly token: ChaosToken; readonly atLeast: number }
+  | { readonly kind: 'chaosBag'; readonly token: ChaosToken; readonly moreThan: ChaosToken }
   /** A living team member carries `supply` ("if any investigator has a map"). */
   | { readonly kind: 'supply'; readonly supply: SupplyId }
   /**
@@ -150,6 +154,14 @@ export type LogCondition =
    * Alejandro Vela", Expedition's End): a unique story asset is earned once for the team.
    */
   | { readonly kind: 'earnedCard'; readonly card: CardCode }
+  /**
+   * The game is played standalone, outside a campaign, so it has no team (`LogFacts.investigators`
+   * is empty): a standalone setup's own question ("The investigators may choose how many tally
+   * marks are under 'Yig's Fury'", The Depths of Yoth), which a campaign reads from its log.
+   * The new-game screen asks a campaign's first scenario's questions before the team is in a
+   * log, so it would read that scenario as standalone: only a later scenario can ask it.
+   */
+  | { readonly kind: 'standalone' }
   | { readonly kind: 'allOf'; readonly conditions: readonly LogCondition[] };
 
 /**
@@ -416,8 +428,11 @@ export function logConditionHolds(facts: LogFacts, condition: LogCondition): boo
     case 'difficulty':
       return condition.in.includes(facts.difficulty);
     case 'chaosBag': {
-      const held = facts.chaosBag.filter((token) => token === condition.token).length;
-      return 'atLeast' in condition ? held >= condition.atLeast : held === condition.count;
+      const held = (token: ChaosToken) => facts.chaosBag.filter((each) => each === token).length;
+      if ('moreThan' in condition) return held(condition.token) > held(condition.moreThan);
+      return 'atLeast' in condition
+        ? held(condition.token) >= condition.atLeast
+        : held(condition.token) === condition.count;
     }
     case 'supply':
       return facts.investigators.some(
@@ -429,6 +444,8 @@ export function logConditionHolds(facts: LogFacts, condition: LogCondition): boo
         (investigator) =>
           investigator.fate === 'alive' && investigator.earnedCards.includes(condition.card),
       );
+    case 'standalone':
+      return facts.investigators.length === 0;
     case 'allOf': {
       const answers = condition.conditions.map((part) => logConditionHolds(facts, part));
       return answers.includes(undefined) ? undefined : answers.every((answer) => answer === true);
