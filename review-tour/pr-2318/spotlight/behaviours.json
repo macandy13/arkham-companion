@@ -1,0 +1,31 @@
+{
+  "head": "643a15b74eef15259342b52464351111912d85fa",
+  "behaviours": [
+    {
+      "texts": [
+        "{{count}} breaches"
+      ],
+      "test": "game_screen.spec.ts › 2 breaches beside a doom on the Hallway’s foot, a violet rift on each token",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-8dd2e3cacef85b9082e8-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-8480e879d2fdb637788f-0-end.png"
+      }
+    },
+    {
+      "texts": [
+        "In the Clutches of Chaos"
+      ],
+      "test": "lifecycle.spec.ts › a game is started, resumed, managed and backed up",
+      "tablet": {
+        "before": "before-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png",
+        "after": "after-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png",
+        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png"
+      }
+    }
+  ]
+}
