@@ -72,6 +72,7 @@ export const theCircleUndoneTexts = {
         'your-fate': 'Die Tarot-Lesung',
         'the-price-of-progress': 'Der Preis des Fortschritts',
         'tell-the-lodge': 'Die Loge fragt nach den Hexen',
+        'the-inner-circle': 'Der Innere Zirkel',
       },
       yourFate: {
         question:
@@ -102,6 +103,12 @@ export const theCircleUndoneTexts = {
           'Carl Sanford fragt, ob die Kreatur mit etwas zusammenhängen könnte, das ihr gesehen habt. Die Ermittler müssen entscheiden:',
         tell: 'Erzählt der Loge von den Hexen im Wald.',
         lie: 'Sagt ihm, dass ihr keinen Zusammenhang kennt. (Ihr lügt.)',
+      },
+      innerCircle: {
+        question:
+          'Carl Sanford will die Beweise sehen, die ihr gefunden habt. Die Ermittler müssen entscheiden:',
+        give: 'Gebt Mr. Sanford alles, was ihr gefunden habt.',
+        lie: 'Sagt ihm, dass ihr nichts vorzuweisen habt. (Ihr lügt.)',
       },
       acceptedYourFate: { yes: 'Ihr habt euer Schicksal angenommen.' },
       rejectedYourFate: { yes: 'Ihr habt euer Schicksal abgelehnt.' },
@@ -136,6 +143,10 @@ export const theCircleUndoneTexts = {
       discoveredHowToOpenThePuzzleBox: {
         yes: 'Die Ermittler haben herausgefunden, wie man die Rätselbox öffnet.',
       },
+      inductedIntoTheInnerCircle: {
+        yes: 'Die Ermittler wurden in den Inneren Zirkel aufgenommen.',
+      },
+      keptTheirMementosHidden: { yes: 'Die Ermittler haben ihre Andenken versteckt gehalten.' },
       mementosDiscovered: 'Entdeckte Andenken',
       hereticsUnleashed: 'Auf Arkham losgelassene Häretiker',
     },

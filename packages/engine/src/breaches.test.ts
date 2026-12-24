@@ -1,0 +1,180 @@
+import { describe, expect, it } from 'vitest';
+import {
+  apply,
+  blankAgenda,
+  blankLocation,
+  execute,
+  fixed,
+  instanceId,
+  investigatorId,
+  newGame,
+  placeBreachesAtRandom,
+  placeBreachesOn,
+  placeDoomOnAgenda,
+  type LocationsPickedAtRandom,
+  type ScaledValue,
+} from './index';
+import { stateAfter } from '../test/utils';
+
+const alice = investigatorId('alice');
+const bob = investigatorId('bob');
+const rivertown = instanceId('rivertown');
+const southside = instanceId('southside');
+const frenchHill = instanceId('french_hill');
+const merchantDistrict = instanceId('merchant_district');
+const agenda = instanceId('agenda');
+
+/**
+ * Rivertown in the middle, connected to Southside and French Hill; Southside also connects to the
+ * Merchant District. Alice and Bob are in Rivertown.
+ */
+function arkham(breaches: { rivertown?: number; southside?: number; frenchHill?: number } = {}) {
+  return newGame()
+    .withScenarioTokens(['breach'])
+    .withLocation(rivertown, blankLocation('rivertown'), { breaches: breaches.rivertown })
+    .withLocation(southside, blankLocation('southside'), { breaches: breaches.southside })
+    .withLocation(frenchHill, blankLocation('french_hill'), { breaches: breaches.frenchHill })
+    .withLocation(merchantDistrict, blankLocation('merchant_district'))
+    .withConnection(rivertown, southside)
+    .withConnection(rivertown, frenchHill)
+    .withConnection(southside, merchantDistrict)
+    .withInvestigator(alice, { locationId: rivertown })
+    .withInvestigator(bob, { locationId: rivertown });
+}
+
+describe('placing breaches on a location', () => {
+  it('places them on a location with fewer than 3 breaches, up to its 3rd', () => {
+    const { context, state } = arkham({ rivertown: 1 }).start();
+
+    const after = stateAfter(context, state, placeBreachesOn(rivertown, 2));
+
+    expect(after.cards[rivertown]!.tokens).toEqual({ breach: 3 });
+  });
+
+  it('resolves an incursion instead of a 4th breach: breaches off, 1 doom on, 1 breach on each connecting location', () => {
+    const { context, state } = arkham({ rivertown: 3 }).start();
+
+    const after = stateAfter(context, state, placeBreachesOn(rivertown, 1));
+
+    expect(after.cards[rivertown]!.tokens).toEqual({ doom: 1 });
+    expect(after.cards[southside]!.tokens).toEqual({ breach: 1 });
+    expect(after.cards[frenchHill]!.tokens).toEqual({ breach: 1 });
+    expect(after.cards[merchantDistrict]!.tokens).toEqual({});
+    expect(after.meta.incursions).toEqual([rivertown]);
+  });
+
+  it('places the breaches after an incursion on the emptied location again, one at a time', () => {
+    const { context, state } = arkham({ rivertown: 3 }).start();
+
+    const after = stateAfter(context, state, placeBreachesOn(rivertown, 3));
+
+    expect(after.cards[rivertown]!.tokens).toEqual({ doom: 1, breach: 2 });
+  });
+
+  it('chain-reacts: an incursion that breaches a location with 3 resolves one there, which places no breach back where one resolved', () => {
+    const { context, state } = arkham({ rivertown: 3, southside: 3 }).start();
+
+    const after = stateAfter(context, state, placeBreachesOn(rivertown, 1));
+
+    expect(after.cards[rivertown]!.tokens).toEqual({ doom: 1 });
+    expect(after.cards[southside]!.tokens).toEqual({ doom: 1 });
+    expect(after.cards[merchantDistrict]!.tokens).toEqual({ breach: 1 });
+    expect(after.cards[frenchHill]!.tokens).toEqual({ breach: 1 });
+    expect(after.meta.incursions).toEqual([rivertown, southside]);
+  });
+});
+
+describe('ResolveIncursion', () => {
+  it('resolves an incursion at a location with fewer than 3 breaches too', () => {
+    const { context, state } = arkham({ rivertown: 1 }).start();
+
+    const after = stateAfter(context, state, { type: 'ResolveIncursion', locationId: rivertown });
+
+    expect(after.cards[rivertown]!.tokens).toEqual({ doom: 1 });
+    expect(after.cards[southside]!.tokens).toEqual({ breach: 1 });
+    expect(after.cards[frenchHill]!.tokens).toEqual({ breach: 1 });
+  });
+
+  it('keeps breaches from a later incursion off a location that had one this phase, but not a breach placed on it directly', () => {
+    const { context, state } = arkham({ frenchHill: 2 }).start();
+
+    const after = stateAfter(
+      context,
+      state,
+      { type: 'ResolveIncursion', locationId: rivertown },
+      { type: 'ResolveIncursion', locationId: southside },
+      placeBreachesOn(rivertown, 1),
+    );
+
+    expect(after.cards[rivertown]!.tokens).toEqual({ doom: 1, breach: 1 });
+    expect(after.cards[southside]!.tokens).toEqual({ doom: 1 });
+    expect(after.cards[merchantDistrict]!.tokens).toEqual({ breach: 1 });
+  });
+
+  it('forgets the incursions of a phase as the next one begins', () => {
+    const { context, state } = arkham().start();
+    const incursion = stateAfter(context, state, {
+      type: 'ResolveIncursion',
+      locationId: rivertown,
+    });
+
+    const nextPhase = apply(incursion, {
+      type: 'PhaseChanged',
+      ended: 'investigation',
+      phase: 'enemy',
+      round: 1,
+      steps: [],
+    });
+
+    expect(incursion.meta.incursions).toEqual([rivertown]);
+    expect(nextPhase.meta.incursions).toBeUndefined();
+  });
+});
+
+describe('PlaceBreachesAtRandom', () => {
+  it.each<{ what: string; count: ScaledValue; picked: number }>([
+    { what: '1 more than the 2 investigators', count: { fixed: 1, perInvestigator: 1 }, picked: 3 },
+    { what: '9, more than the 4 locations in play', count: fixed(9), picked: 4 },
+  ])(
+    'picks $picked different locations for $what and places 1 breach on each',
+    ({ count, picked }) => {
+      const { context, state } = arkham().start();
+
+      const result = execute(context, state, placeBreachesAtRandom(count));
+
+      const [pick] = result.events.filter(
+        (event): event is LocationsPickedAtRandom => event.type === 'LocationsPickedAtRandom',
+      );
+      expect(new Set(pick!.locationIds).size).toBe(picked);
+      for (const id of pick!.locationIds)
+        expect(result.state.cards[id]!.tokens).toEqual({ breach: 1 });
+    },
+  );
+
+  it('picks the same locations when replayed from the same state, and moves the RNG on', () => {
+    const { context, state } = arkham().start();
+
+    const first = execute(context, state, placeBreachesAtRandom(fixed(2)));
+    const again = execute(context, state, placeBreachesAtRandom(fixed(2)));
+
+    expect(again.events).toEqual(first.events);
+    expect(first.state.meta.rngState).not.toEqual(state.meta.rngState);
+  });
+});
+
+describe('an agenda whose doom becomes breaches (doomInstead)', () => {
+  const chariot = {
+    ...blankAgenda('the_chariot', fixed(7)),
+    doomInstead: placeBreachesAtRandom({ fixed: 1, perInvestigator: 1 }),
+  };
+
+  it('places 1 breach on 1 more random locations than investigators instead of doom on the agenda', () => {
+    const { context, state } = arkham().withAgenda(agenda, chariot).start();
+
+    const after = stateAfter(context, state, placeDoomOnAgenda(1));
+
+    const breached = Object.values(after.cards).filter((card) => card.tokens.breach === 1);
+    expect(after.cards[agenda]!.tokens).toEqual({});
+    expect(breached).toHaveLength(3);
+  });
+});

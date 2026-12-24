@@ -72,6 +72,7 @@ export const theCircleUndoneTexts = {
         'your-fate': 'The Tarot Reading',
         'the-price-of-progress': 'The Price of Progress',
         'tell-the-lodge': 'The Lodge Asks About the Witches',
+        'the-inner-circle': 'The Inner Circle',
       },
       yourFate: {
         question: 'Anna Kaslow has read your fate in the cards. The lead investigator must decide:',
@@ -102,6 +103,12 @@ export const theCircleUndoneTexts = {
         tell: 'Tell the Lodge of the witches in the woods.',
         lie: 'Tell him you know of no possible connection. (You are lying.)',
       },
+      innerCircle: {
+        question:
+          'Carl Sanford asks to see the evidence you have found. The investigators must decide:',
+        give: 'Give Mr. Sanford everything you have found.',
+        lie: 'Tell him you have nothing to show. (You are lying.)',
+      },
       acceptedYourFate: { yes: 'You have accepted your fate.' },
       rejectedYourFate: { yes: 'You have rejected your fate.' },
       witchesSpellWasBroken: {
@@ -129,6 +136,8 @@ export const theCircleUndoneTexts = {
       discoveredHowToOpenThePuzzleBox: {
         yes: 'The investigators discovered how to open the puzzle box.',
       },
+      inductedIntoTheInnerCircle: { yes: 'The investigators were inducted into the Inner Circle.' },
+      keptTheirMementosHidden: { yes: 'The investigators kept their mementos hidden.' },
       mementosDiscovered: 'Mementos Discovered',
       hereticsUnleashed: 'Heretics Unleashed unto Arkham',
     },
