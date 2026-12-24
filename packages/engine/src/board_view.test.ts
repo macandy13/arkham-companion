@@ -59,6 +59,8 @@ import {
   placeDoomOnAgenda,
   scenarioDeck,
   scenarioDeckName,
+  placeTokens,
+  type ScenarioTokenKind,
 } from './index';
 import { answer, resolveRevelation, stateAfter } from '../test/utils';
 import { blankUntilTurnEnds } from './player_effects';
@@ -147,6 +149,18 @@ describe('investigators', () => {
       skillValues: { willpower: 1, intellect: 2, combat: 4, agility: 4 },
     });
     expect(bobView).not.toHaveProperty('boosts');
+  });
+
+  it('names the body alice plays in (Body of a Yithian), and none for bob in his own', () => {
+    const { context, state } = newGame()
+      .withInvestigator(alice, { body: investigatorCode('yithian_body') })
+      .withInvestigator(bob)
+      .start();
+
+    const [aliceView, bobView] = boardView(context, state).investigators;
+
+    expect(aliceView).toMatchObject({ code: 'alice', body: 'yithian_body' });
+    expect(bobView).not.toHaveProperty('body');
   });
 
   it('reads each investigator with their counters, location and threat area', () => {
@@ -2552,6 +2566,35 @@ describe('tokensOn', () => {
 
     expect(board.location(byName('study')).otherTokens).toBeUndefined();
     expect(board.enemy(byName('fanatic'))).toMatchObject({ damage: 1, otherTokens: { clue: 2 } });
+  });
+});
+
+describe('breaches', () => {
+  it('lists breaches on a location among its other tokens, apart from resources', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true, clues: 1 })
+      .withInvestigator(alice, { locationId: study })
+      .start();
+    const breached = stateAfter(context, state, placeTokens(study, 'breach', 2));
+
+    const board = boardView(context, breached);
+    expect([board.location(byName('study')).otherTokens, board.tokensOn(study)]).toEqual([
+      { breach: 2 },
+      { clue: 1, breach: 2 },
+    ]);
+  });
+
+  it.each<{ scenario: string; tokens: readonly ScenarioTokenKind[] }>([
+    { scenario: 'In the Clutches of Chaos', tokens: ['breach'] },
+    { scenario: 'a scenario without its own tokens', tokens: [] },
+  ])('names the token kinds of $scenario', ({ tokens }) => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, { locationId: study })
+      .withScenarioTokens(tokens)
+      .start();
+
+    expect(boardView(context, state).scenarioTokens).toEqual(tokens);
   });
 });
 

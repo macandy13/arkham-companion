@@ -12,6 +12,7 @@ import type {
   Command,
   CommandType,
   DrawCards,
+  GiveKeys,
   DrawCard,
   EngageEnemy,
   GainResources,
@@ -69,12 +70,33 @@ export interface LastRandomPick {
 /**
  * Kinds of tokens a card instance or an investigator holds. An investigator's doom is the doom on
  * their player cards, which the app does not model, so the players keep it on the investigator.
+ * A breach is In the Clutches of Chaos's (`SCENARIO_TOKEN_KINDS`): the players use resource tokens
+ * for it, but it counts apart from the resources a card holds, so it is a kind of its own.
  */
-export type TokenKind = 'doom' | 'clue' | 'damage' | 'horror' | 'resource';
+export type TokenKind = 'doom' | 'clue' | 'damage' | 'horror' | 'resource' | 'breach';
 /** The two kinds of wounds an investigator takes and heals ("heal 3 damage", "heal 1 horror"). */
 export type WoundKind = 'damage' | 'horror';
 /** All token kinds, e.g. for iterating in the UI or in tests. */
-export const TOKEN_KINDS: readonly TokenKind[] = ['doom', 'clue', 'damage', 'horror', 'resource'];
+export const TOKEN_KINDS: readonly TokenKind[] = [
+  'doom',
+  'clue',
+  'damage',
+  'horror',
+  'resource',
+  'breach',
+];
+/**
+ * The token kinds only some scenarios use, which a scenario names in
+ * `ScenarioDefinition.scenarioTokens`: the screen offers to place them only there.
+ */
+export type ScenarioTokenKind = Extract<TokenKind, 'breach'>;
+/** Every `ScenarioTokenKind`. */
+const SCENARIO_TOKEN_KINDS: readonly ScenarioTokenKind[] = ['breach'];
+
+/** Whether `kind` is one of the token kinds only some scenarios use (`SCENARIO_TOKEN_KINDS`). */
+export function isScenarioTokenKind(kind: TokenKind): kind is ScenarioTokenKind {
+  return (SCENARIO_TOKEN_KINDS as readonly TokenKind[]).includes(kind);
+}
 
 /**
  * One physical card on the table (architecture "Game state"). Multiple copies of the same
@@ -156,6 +178,12 @@ export interface Investigator {
   id: InvestigatorId;
   /** ArkhamDB card code of the investigator card. */
   code: InvestigatorCode;
+  /**
+   * The investigator card they play this scenario in instead of their own
+   * (`ScenarioDefinition.investigatorBody`, Body of a Yithian), whose printed abilities and elder
+   * sign apply instead of theirs; absent while they play their own card.
+   */
+  body?: InvestigatorCode;
   name: string;
   seat: number;
   locationId?: InstanceId;
@@ -715,6 +743,13 @@ export interface GameMeta {
    */
   agendaAdvanceHeld?: 'phase';
   /**
+   * The agenda or act whose reverse side, resolving as it advances, said to flip it back over
+   * (`StageCardFlippedBack`): the advance then keeps it current (`completeAdvance`), and its
+   * `CurrentCardChanged` clears this. An advance that begins clears it too, so a flip ordered
+   * outside an advance never holds one back. Absent otherwise.
+   */
+  flippingBack?: InstanceId;
+  /**
    * The lasting effects the app keeps in view for the players, oldest first (`ReminderAdded`).
    * Each leaves as it ends (`ReminderEnd`: with the turn, the phase or the round), as its card
    * leaves play, or when removed (`ReminderRemoved`). None when absent.
@@ -813,7 +848,13 @@ export type HeldAction =
   | UseCardAction
   | GainResources
   | DrawCards
-  | PlayCard;
+  | PlayCard
+  | GiveKeys;
+
+/** The investigator who takes `action`: the giver of keys, else the one the command names. */
+export function actorOf(action: HeldAction): InvestigatorId {
+  return action.type === 'GiveKeys' ? action.from : action.investigatorId;
+}
 
 /**
  * The current card of each deck of one kind (`StageDeck`): `current` for the first deck, `more`

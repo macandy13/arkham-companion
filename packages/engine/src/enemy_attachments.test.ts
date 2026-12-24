@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  blankAct,
   attachedTo,
   blankEnemy,
   blankEvent,
@@ -8,6 +9,7 @@ import {
   blankLocation,
   blankPlayerAsset,
   boardView,
+  cardCode,
   engagedWith,
   instanceId,
   investigatorId,
@@ -186,5 +188,39 @@ describe('a mask granting a keyword by whether its enemy is unique', () => {
       .start();
 
     expect(boardView(context, state).enemyStats(ghoul).keywords).toEqual([{ name: gains }]);
+  });
+});
+
+describe('an act granting a keyword to each copy of one enemy', () => {
+  /** "Each copy of Yithian Observer gains aloof." (The City of Archives, act 1a) */
+  const yithianObserver = blankEnemy('yithian_observer');
+  const exploringPnakotus = blankAct('exploring_pnakotus', {
+    keywordGrants: [{ gains: 'aloof', of: 'eachEnemy', codes: [cardCode('yithian_observer')] }],
+  });
+  const observer = instanceId('observer');
+
+  it.each([
+    { enemy: 'a Yithian Observer', card: yithianObserver, keywords: [{ name: 'aloof' }] },
+    { enemy: 'any other enemy', card: plainGhoul, keywords: [] },
+  ])('gives $enemy the keywords $keywords', ({ card, keywords }) => {
+    const { context, state } = newGame()
+      .withLocation(hall, location)
+      .withInvestigator(alice, { locationId: hall })
+      .withAct(instanceId('act'), exploringPnakotus)
+      .withCard(observer, card, atLocation(hall))
+      .start();
+
+    expect(boardView(context, state).enemyStats(observer).keywords).toEqual(keywords);
+  });
+
+  it('keeps the Yithian Observer at the hall unengaged as the game starts', () => {
+    const { state } = newGame()
+      .withLocation(hall, location)
+      .withInvestigator(alice, { locationId: hall })
+      .withAct(instanceId('act'), exploringPnakotus)
+      .withCard(observer, yithianObserver, atLocation(hall))
+      .start();
+
+    expect(zoneOf(state, observer)).toEqual(atLocation(hall));
   });
 });

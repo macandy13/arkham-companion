@@ -37,6 +37,16 @@ export const CIRCLE_STORY = {
   hereticsUnleashed: 'hereticsUnleashed',
   /** "The investigators survived the watcher's embrace." (The Wages of Sin's R2). */
   survivedTheWatchersEmbrace: 'survivedTheWatchersEmbrace',
+  /** "The guardian of the trap emerged." (For the Greater Good, no resolution). */
+  guardianOfTheTrapEmerged: 'guardianOfTheTrapEmerged',
+  /** "The guardian of the trap emerged and was defeated." (For the Greater Good's R3). */
+  guardianOfTheTrapEmergedAndWasDefeated: 'guardianOfTheTrapEmergedAndWasDefeated',
+  /** "The investigators discovered how to open the puzzle box." (For the Greater Good's R1 and R2). */
+  discoveredHowToOpenThePuzzleBox: 'discoveredHowToOpenThePuzzleBox',
+  /** "The investigators were inducted into the Inner Circle." (Interlude III, The Inner Circle). */
+  inductedIntoTheInnerCircle: 'inductedIntoTheInnerCircle',
+  /** "The investigators kept their mementos hidden." (Interlude III, lying to Carl Sanford). */
+  keptTheirMementosHidden: 'keptTheirMementosHidden',
   /** The "Mementos Discovered" list, the names of the mementos found so far. */
   mementosDiscovered: 'mementosDiscovered',
 } as const;

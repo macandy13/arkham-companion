@@ -217,6 +217,17 @@ export function actionPayment(
           for: { kind: 'card', cardId, action },
         };
   }
+  if (command.type === 'GiveKeys') {
+    // Giving keys is a rules action, not a basic one: no card changes its cost, so a free one costs
+    // nothing at all.
+    if (command.asAction === undefined) return undefined;
+    return {
+      type: 'SpendActions',
+      investigatorId: command.from,
+      amount: command.asAction === 'free' ? 0 : 1,
+      for: { kind: 'giveKeys' },
+    };
+  }
   const taken = basicActionOf(command);
   if (!taken) return undefined;
   const { action, investigatorId, free, to } = taken;

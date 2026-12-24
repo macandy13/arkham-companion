@@ -159,6 +159,11 @@ describe('storyReadLines', () => {
         '2 of Ghoul Priest, picked at random, spawn each at a different one of The Arkham Woods',
     },
     {
+      step: 'removeFromGame',
+      steps: [{ kind: 'removeFromGame', codes: [ghoulPriest] }],
+      effect: 'Ghoul Priest is removed from the game',
+    },
+    {
       step: 'removeChaosTokens',
       steps: [{ kind: 'removeChaosTokens', tokens: ['cultist', 'tablet'], lasts: 'campaign' }],
       effect: 'All Cultist, Tablet tokens leave the chaos bag for the campaign',

@@ -22,6 +22,7 @@ import { handleAddReminder, handleBlankCard, handleRemoveReminder } from './remi
 import { readyEnemyEngagements } from './engagement';
 import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
 import { handlePickAtRandom } from './handle_random';
+import { handleConnectFromCosmos, handleDrawFromCosmos } from './cosmos';
 import { handleRecordCampaignStory } from './handle_story';
 import { handleChangeScenarioCounter, handleRemoveScenarioCounter } from './handle_counters';
 import type { Event } from './events';
@@ -30,6 +31,8 @@ import {
   handleAddConnection,
   handleAddMap,
   handlePutLocationIntoPlay,
+  handlePlaceEmptySpace,
+  handleRemoveEmptySpace,
   handleRemoveLocation,
   handleRemoveConnection,
   handleRevealLocation,
@@ -79,6 +82,7 @@ import {
   handleAdvance,
   handleBecomeActAndAgenda,
   handleReplaceStageDeck,
+  handleFlipBackOver,
   handleResetDeck,
   handleEndScenario,
   handleChangeChaosBag,
@@ -257,6 +261,8 @@ const COMMAND_SPECS: CommandSpecs = {
   MoveCard: { handle: (ctx, state, command) => handleMoveCard(ctx, state, command), byHand: true },
   AddMap: { handle: handleAddMap },
   PutLocationIntoPlay: { handle: handlePutLocationIntoPlay },
+  PlaceEmptySpace: { handle: (_ctx, state, command) => handlePlaceEmptySpace(state, command) },
+  RemoveEmptySpace: { handle: (_ctx, state, command) => handleRemoveEmptySpace(state, command) },
   RemoveLocation: { handle: handleRemoveLocation },
   AddConnection: { handle: handleAddConnection },
   RemoveConnection: { handle: handleRemoveConnection },
@@ -312,6 +318,7 @@ const COMMAND_SPECS: CommandSpecs = {
   ResetDeck: { handle: handleResetDeck },
   BecomeActAndAgenda: { handle: (_ctx, state, cmd) => handleBecomeActAndAgenda(state, cmd) },
   ReplaceStageDeck: { handle: handleReplaceStageDeck },
+  FlipBackOver: { handle: (_ctx, state, command) => handleFlipBackOver(state, command) },
   EndScenario: { handle: (_ctx, _state, command) => handleEndScenario(command) },
   GainSurge: { handle: (_ctx, state, command) => handleGainSurge(state, command) },
   BlankCard: { handle: (_ctx, state, command) => handleBlankCard(state, command) },
@@ -338,7 +345,7 @@ const COMMAND_SPECS: CommandSpecs = {
   MoveKey: { handle: (_ctx, state, cmd) => handleMoveKey(state, cmd) },
   PlaceRandomKey: { handle: (_ctx, state, cmd) => handlePlaceRandomKey(state, cmd) },
   TakeKeys: { handle: (_ctx, state, cmd) => handleTakeKeys(state, cmd) },
-  GiveKeys: { handle: (_ctx, state, cmd) => handleGiveKeys(state, cmd) },
+  GiveKeys: { handle: (_ctx, state, cmd) => handleGiveKeys(state, cmd), provokes: asAction },
   EngageReadyEnemies: { handle: readyEnemyEngagements },
   // `handle` turns it into an `ability` step before any handler would see it.
   ResolveEffect: { handle: () => [] },
@@ -347,6 +354,8 @@ const COMMAND_SPECS: CommandSpecs = {
   DrawCard: { handle: handleDrawCard, continueWith: placeDrawnCard },
   // A treachery an exploration draws is placed like any drawn card once its revelation resolved.
   Explore: { handle: handleExplore, continueWith: placeDrawnCard },
+  DrawFromCosmos: { handle: handleDrawFromCosmos },
+  ConnectFromCosmos: { handle: handleConnectFromCosmos },
   CoverLocation: { handle: handleCoverLocation },
   UncoverLocation: { handle: handleUncoverLocation },
   DrawEncounterCards: { handle: handleDrawEncounterCards, continueWith: continueDrawnTogether },

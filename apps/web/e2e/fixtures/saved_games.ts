@@ -567,6 +567,21 @@ export function doomBesideDamageExport(title: string): Buffer {
 }
 
 /**
+ * Like `houseOpenedExport`, with 2 breaches (In the Clutches of Chaos's tokens) and 1 doom on the
+ * Hallway, given by hand: The Gathering uses no breaches, but a tile shows whatever lies on it.
+ */
+export function breachesOnHallwayExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  const hallway = cardIn(table, GATHERING_CODES.hallway);
+  table.play({
+    type: 'ManualAdjust',
+    adjustment: { kind: 'tokens', cardId: hallway, token: 'breach', delta: 2 },
+  });
+  table.play(placeDoomOn(hallway, 1));
+  return exportOf(title, table, 'breaches_on_hallway');
+}
+
+/**
  * Like `houseOpenedExport`, but with Roland Banks threatened: the Ghoul Priest has spawned in the Hallway,
  * engaged Roland Banks and taken 2 damage, and both Dissonant Voices and both Frozen in Fear sit in
  * Roland Banks' threat area, all given by hand to keep the script short. That is five cards, one more
