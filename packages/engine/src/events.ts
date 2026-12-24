@@ -67,6 +67,7 @@ export type Event =
   | MapAdded
   | LayoutCellSet
   | EmptySpacePlaced
+  | MapLayoutShifted
   | EmptySpaceRemoved
   | LocationPutInFrontOf
   | LocationExplored
@@ -318,6 +319,18 @@ export interface LayoutCellSet {
   mapId: MapId;
   cardId: InstanceId;
   at: GridCell;
+}
+
+/**
+ * Every cell of map `mapId`'s layout and empty space moves `by` columns rightwards and rows
+ * downwards, both 0 or more, so a location can enter left of the first column or above the first
+ * row (the Cosmos grows every way). Only the drawing moves: adjacency stays as it was. Produced by
+ * `ConnectFromCosmos` before the location's `LayoutCellSet`.
+ */
+export interface MapLayoutShifted {
+  type: 'MapLayoutShifted';
+  mapId: MapId;
+  by: GridCell;
 }
 
 /** Empty space now lies in cell `at` of map `mapId` (`GameMap.emptySpace`). Produced by `PlaceEmptySpace`. */

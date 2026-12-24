@@ -2,6 +2,7 @@ import { stripTrailingDot } from '@arkham/util';
 import type { Ability } from './abilities';
 import type { CardAction, GroupClueCost } from './card_actions';
 import type { PlaceBreachesAtRandom } from './commands';
+import type { CosmosInstruction } from './cosmos';
 import type { Modifier } from './modifiers';
 import type { CardRestriction } from './restrictions';
 import type { Brand, CardCode, CardImagePath, DecisionId, EncounterSetCode } from './ids';
@@ -285,6 +286,12 @@ export interface CardStats {
    * it connects nothing.
    */
   connectsAdjacent?: true;
+  /**
+   * The "Cosmos –" instruction of a location of Before the Black Throne's Cosmos: where it enters
+   * play when drawn from there (`DrawFromCosmos`, `cosmosPositions`). Read only then: a Cosmos
+   * location put into play any other way goes where the players or the card say.
+   */
+  cosmos?: CosmosInstruction;
   /** The card's forced abilities as data (architecture "Triggers and card effects"); none when absent. */
   abilities?: readonly Ability[];
   /** The card's action abilities ("[action]: …"), taken with `UseCardAction`; none when absent. */
