@@ -250,6 +250,13 @@ export interface DealInFrontStep {
 }
 
 /**
+ * The `LogCondition` a setup `when` asks. Setup asks "this and that" with a `when` nested in
+ * `then` rather than `allOf`, so the setup preview (`storyReadsOfSetup`) pairs each log entry it
+ * reads with the steps that entry decides.
+ */
+export type SetupCondition = Exclude<LogCondition, { kind: 'allOf' }>;
+
+/**
  * Steps that apply only when the campaign log or the team's size answers `condition` with yes,
  * `otherwise` steps when it answers no ("If the Ghoul Priest is still alive, shuffle him into the
  * encounter deck", "if there are 3 or more investigators"). A standalone game has no log and
@@ -258,7 +265,7 @@ export interface DealInFrontStep {
  */
 export interface WhenStep {
   kind: 'when';
-  condition: LogCondition;
+  condition: SetupCondition;
   then: readonly SetupStep[];
   otherwise?: readonly SetupStep[];
 }

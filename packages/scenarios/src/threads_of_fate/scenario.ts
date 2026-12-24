@@ -10,7 +10,7 @@ import {
   type ChaosToken,
   type CountedToken,
   type Difficulty,
-  type LogCondition,
+  type SetupCondition,
   type ScenarioDefinition,
   type SetupStep,
 } from '@arkham/engine';
@@ -66,7 +66,7 @@ const yes = { kind: 'flag', value: true } as const;
 const setupKey = 'scenario.threadsOfFate.setup';
 
 /** Whether the log holds no record `key` yet. */
-function lacks(key: string): LogCondition {
+function lacks(key: string): SetupCondition {
   return { kind: 'story', story: { kind: 'flag', key, value: false } };
 }
 
