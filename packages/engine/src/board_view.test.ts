@@ -2570,17 +2570,18 @@ describe('tokensOn', () => {
 });
 
 describe('breaches', () => {
-  it('lists breaches on a location among its other tokens', () => {
+  it('lists breaches on a location among its other tokens, apart from resources', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'), { revealed: true, clues: 1 })
       .withInvestigator(alice, { locationId: study })
       .start();
     const breached = stateAfter(context, state, placeTokens(study, 'breach', 2));
 
-    expect(boardView(context, breached).location(byName('study'))).toMatchObject({
-      clues: 1,
-      otherTokens: { breach: 2 },
-    });
+    const board = boardView(context, breached);
+    expect([board.location(byName('study')).otherTokens, board.tokensOn(study)]).toEqual([
+      { breach: 2 },
+      { clue: 1, breach: 2 },
+    ]);
   });
 
   it.each<{ scenario: string; tokens: readonly ScenarioTokenKind[] }>([

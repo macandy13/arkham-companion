@@ -1198,7 +1198,7 @@ export class BoardView {
   }
 
   /**
-   * The token kinds of the scenario's own that the players place on locations
+   * The token kinds of the scenario's own that the players place on locations and acts
    * (`ScenarioDefinition.scenarioTokens`, In the Clutches of Chaos's breaches); none in most.
    */
   get scenarioTokens(): readonly ScenarioTokenKind[] {

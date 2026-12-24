@@ -59,9 +59,9 @@ export interface ScenarioDefinition {
   /** A second encounter deck beside the standard one (The Wages of Sin's spectral deck). */
   secondEncounterDeck?: SecondEncounterDeck;
   /**
-   * The token kinds of the scenario's own that the players place on locations (In the Clutches of
-   * Chaos's breaches), which the screen offers there beside clues and doom
-   * (`BoardView.scenarioTokens`). Absent for a scenario without any.
+   * The token kinds of the scenario's own (In the Clutches of Chaos's breaches, on locations and
+   * the current act), which the screen offers to place on locations and acts beside their usual
+   * tokens (`BoardView.scenarioTokens`). Absent for a scenario without any.
    */
   scenarioTokens?: readonly ScenarioTokenKind[];
   setup: readonly SetupStep[];

@@ -91,7 +91,12 @@ export const TOKEN_KINDS: readonly TokenKind[] = [
  */
 export type ScenarioTokenKind = Extract<TokenKind, 'breach'>;
 /** Every `ScenarioTokenKind`. */
-export const SCENARIO_TOKEN_KINDS: readonly ScenarioTokenKind[] = ['breach'];
+const SCENARIO_TOKEN_KINDS: readonly ScenarioTokenKind[] = ['breach'];
+
+/** Whether `kind` is one of the token kinds only some scenarios use (`SCENARIO_TOKEN_KINDS`). */
+export function isScenarioTokenKind(kind: TokenKind): kind is ScenarioTokenKind {
+  return (SCENARIO_TOKEN_KINDS as readonly TokenKind[]).includes(kind);
+}
 
 /**
  * One physical card on the table (architecture "Game state"). Multiple copies of the same

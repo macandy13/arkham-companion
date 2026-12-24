@@ -1,9 +1,10 @@
 import {
-  SCENARIO_TOKEN_KINDS,
+  isScenarioTokenKind,
   placeTokens,
   removeTokens,
   type CardTokens,
   type InstanceId,
+  type ScenarioTokenKind,
   type TokenKind,
 } from '@arkham/engine';
 import { useTranslation } from 'react-i18next';
@@ -49,7 +50,7 @@ export function TokenBubble({
   tokens: CardTokens;
   usual: readonly TokenKind[];
   /** The scenario's own token kinds the card takes (`BoardView.scenarioTokens`); none by default. */
-  scenarioTokens?: readonly TokenKind[];
+  scenarioTokens?: readonly ScenarioTokenKind[];
   steps?: Partial<Record<TokenKind, TokenStep>>;
   anchor: Element;
   onClose: () => void;
@@ -78,9 +79,7 @@ export function TokenBubble({
   });
   const placeable = GAME_TOKEN_KINDS.filter(
     (kind) =>
-      !shown.includes(kind) &&
-      (!(SCENARIO_TOKEN_KINDS as readonly TokenKind[]).includes(kind) ||
-        scenarioTokens.includes(kind)),
+      !shown.includes(kind) && (!isScenarioTokenKind(kind) || scenarioTokens.includes(kind)),
   );
   const place = placeable.map((kind) => ({
     kind,
