@@ -15,6 +15,7 @@ import {
   blankLocation,
   blankTreachery,
   cardCode,
+  counterName,
   cardDbFrom,
   cardDbWith,
   encounterSetCode,
@@ -1370,6 +1371,60 @@ describe('compileSetup random locations', () => {
   );
 });
 
+describe('compileSetup random locations with the rest set aside', () => {
+  const river = cardCode('river');
+  const stones = cardCode('stones');
+  const clearing = cardCode('clearing');
+  const spring = cardCode('spring');
+  const willow = cardCode('willow');
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('river'),
+      blankLocation('stones'),
+      blankLocation('clearing'),
+      blankLocation('spring'),
+      blankLocation('willow'),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /** The river, with 2 of 4 isles beside it and the other 2 set aside for a later card. */
+  const def = makeDefinition({
+    setup: [
+      {
+        ...mainMap(),
+        locations: [{ code: river, at: { column: 0, row: 0 } }],
+        atRandom: {
+          codes: [stones, clearing, spring, willow],
+          cells: [
+            { column: 1, row: 0 },
+            { column: 2, row: 0 },
+          ],
+          rest: 'setAside',
+        },
+      },
+      { kind: 'moveInvestigators', to: river },
+    ],
+  });
+
+  it.each([
+    { seed: 1, isles: ['spring#1', 'willow#1'], setAside: ['stones#1', 'clearing#1'] },
+    { seed: 5, isles: ['stones#1', 'clearing#1'], setAside: ['spring#1', 'willow#1'] },
+  ])(
+    'puts $isles into play and sets $setAside aside with seed $seed',
+    ({ seed, isles, setAside }) => {
+      const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions({ seed }));
+
+      expect(command.cards.map((card) => [card.id, card.zone.kind])).toEqual([
+        ['river#1', 'location'],
+        [isles[0], 'location'],
+        [isles[1], 'location'],
+        [setAside[0], 'setAside'],
+        [setAside[1], 'setAside'],
+      ]);
+    },
+  );
+});
+
 describe('compileSetup oneAtRandom', () => {
   const ghoul = blankEnemy('ghoul', { encounterCode: encounterSetCode('ghouls') });
   const rat = blankEnemy('rat', { encounterCode: encounterSetCode('rats') });
@@ -1517,6 +1572,60 @@ describe('compileSetup replaceDeckCard', () => {
   });
 });
 
+describe("compileSetup removeFromGame (Yig's Fury, The Depths of Yoth)", () => {
+  const descentBegins = blankAgenda('the_descent_begins', fixed(3));
+  const horrificDescent = blankAgenda('horrific_descent', fixed(3));
+  const pitWarden = blankEnemy('pit_warden', {
+    encounterCode: encounterSetCode('yoth'),
+    quantity: 3,
+  });
+  const ctx = {
+    cards: cardDbFrom([descentBegins, horrificDescent, pitWarden, ...standardInvestigatorCards]),
+  };
+
+  it('begins the game at agenda 2 once agenda 1 is removed from the game', () => {
+    const def = makeDefinition({
+      agendaDeck: [cardCode('the_descent_begins'), cardCode('horrific_descent')],
+      setup: [{ kind: 'removeFromGame', codes: [cardCode('the_descent_begins')] }],
+    });
+    const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions());
+
+    const { state } = execute({ ...ctx, scenario: def }, emptyState(), command);
+
+    expect(state.agenda.current).toBe(instanceId('horrific_descent#1'));
+    expect(state.cards[instanceId('the_descent_begins#1')]?.zone).toEqual({ kind: 'outOfGame' });
+  });
+
+  it('takes each copy of Pit Warden out of the gathered encounter cards', () => {
+    const def = makeDefinition({
+      setup: [
+        { kind: 'buildEncounterDeck', sets: [encounterSetCode('yoth')] },
+        { kind: 'removeFromGame', codes: [cardCode('pit_warden')] },
+      ],
+    });
+
+    const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions());
+
+    expect(command.cards.map((card) => [card.id, card.zone.kind])).toEqual([
+      ['pit_warden#1', 'outOfGame'],
+      ['pit_warden#2', 'outOfGame'],
+      ['pit_warden#3', 'outOfGame'],
+    ]);
+  });
+
+  it('rejects removing a card no step placed', () => {
+    const def = makeDefinition({
+      setup: [{ kind: 'removeFromGame', codes: [cardCode('pit_warden')] }],
+    });
+
+    const rejection = rejectionOf(() =>
+      scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions()),
+    );
+
+    expect(rejection).toEqual({ code: 'setupTargetNotFound', cardCode: 'pit_warden' });
+  });
+});
+
 describe('compileSetup attach', () => {
   it('attaches the vault to the set-aside devourer', () => {
     const def = makeDefinition({
@@ -1576,6 +1685,138 @@ describe('compileSetup shuffle keeping some cards', () => {
       'outOfGame',
       'outOfGame',
     ]);
+  });
+});
+
+describe('compileSetup shuffle setting the rest aside', () => {
+  it('keeps the top 2 of the 4 shuffled cultists and sets the other 2 aside', () => {
+    const def = makeDefinition({
+      setup: [
+        {
+          kind: 'scenarioDeck',
+          deck: scenarioDeckName('cultist'),
+          codes: ['cultist_a', 'cultist_b', 'cultist_c', 'cultist_d'].map(cardCode),
+        },
+        {
+          kind: 'shuffle',
+          zone: { kind: 'scenarioDeck', deck: scenarioDeckName('cultist') },
+          keep: 2,
+          rest: 'setAside',
+        },
+      ],
+    });
+
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions({ seed: 1 }),
+    );
+
+    expect(command.cards.map((card) => card.zone.kind)).toEqual([
+      'scenarioDeck',
+      'scenarioDeck',
+      'setAside',
+      'setAside',
+    ]);
+  });
+});
+
+describe('compileSetup random start and exploration deck (The Depths of Yoth)', () => {
+  const stepsOfYoth = cardCode('steps_of_yoth');
+  const bridge = cardCode('bridge_over_n_kai');
+  const cavern = cardCode('cavern_of_the_forgotten_age');
+  const cityOfTheSerpents = cardCode('city_of_the_serpents');
+  const exploration = scenarioDeckName('exploration');
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('steps_of_yoth'),
+      blankLocation('bridge_over_n_kai'),
+      blankLocation('cavern_of_the_forgotten_age'),
+      blankLocation('city_of_the_serpents'),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /**
+   * One of the three other locations starts in play at random (a map location with the other two
+   * as its versions), with the investigators there: `moveInvestigators` names the Bridge, and a
+   * step naming a location's code follows the version picked. The exploration deck takes Steps of
+   * Yoth and 1 of the 2 remaining, and the last one waits set aside.
+   */
+  const def = makeDefinition({
+    setup: [
+      {
+        ...mainMap(),
+        locations: [
+          { code: bridge, versions: [cavern, cityOfTheSerpents], at: { column: 0, row: 0 } },
+        ],
+      },
+      { kind: 'moveInvestigators', to: bridge },
+      {
+        kind: 'scenarioDeck',
+        deck: exploration,
+        codes: [bridge, cavern, cityOfTheSerpents],
+        skipPlaced: true,
+      },
+      {
+        kind: 'shuffle',
+        zone: { kind: 'scenarioDeck', deck: exploration },
+        keep: 1,
+        rest: 'setAside',
+      },
+      { kind: 'scenarioDeck', deck: exploration, codes: [stepsOfYoth] },
+      { kind: 'shuffle', zone: { kind: 'scenarioDeck', deck: exploration } },
+    ],
+  });
+
+  it.each([
+    {
+      seed: 1,
+      cards: [
+        ['city_of_the_serpents#1', 'location'],
+        ['steps_of_yoth#1', 'scenarioDeck'],
+        ['bridge_over_n_kai#1', 'setAside'],
+        ['cavern_of_the_forgotten_age#1', 'scenarioDeck'],
+      ],
+    },
+    {
+      seed: 3,
+      cards: [
+        ['bridge_over_n_kai#1', 'location'],
+        ['steps_of_yoth#1', 'scenarioDeck'],
+        ['city_of_the_serpents#1', 'setAside'],
+        ['cavern_of_the_forgotten_age#1', 'scenarioDeck'],
+      ],
+    },
+    {
+      seed: 5,
+      cards: [
+        ['city_of_the_serpents#1', 'location'],
+        ['cavern_of_the_forgotten_age#1', 'scenarioDeck'],
+        ['bridge_over_n_kai#1', 'setAside'],
+        ['steps_of_yoth#1', 'scenarioDeck'],
+      ],
+    },
+  ])(
+    'starts at one location, builds the deck of Steps of Yoth and one other and sets the last aside, with seed $seed',
+    ({ seed, cards }) => {
+      const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions({ seed }));
+
+      expect(command.cards.map((card) => [card.id, card.zone.kind])).toEqual(cards);
+    },
+  );
+
+  it('begins the investigators at the City of the Serpents, picked with seed 1, revealed', () => {
+    const command = scenario.compileSetup(
+      { ...ctx, scenario: def },
+      makeSetupOptions({ seed: 1, investigators: investigatorSeats(2) }),
+    );
+
+    expect(command.investigators.map((inv) => inv.locationId)).toEqual([
+      instanceId('city_of_the_serpents#1'),
+      instanceId('city_of_the_serpents#1'),
+    ]);
+    expect(
+      command.cards.find((card) => card.id === instanceId('city_of_the_serpents#1'))?.faceUp,
+    ).toBe(true);
   });
 });
 
@@ -1658,6 +1899,22 @@ describe('compileSetup setAsideKeys', () => {
       tablet: { kind: 'setAside' },
       elderThing: { kind: 'setAside' },
     });
+  });
+});
+
+describe('compileSetup startCounter (Current Depth, The Depths of Yoth)', () => {
+  it('starts the game with the counter Current Depth at 1', () => {
+    const def = makeDefinition({
+      setup: [{ kind: 'startCounter', name: counterName('Current Depth'), value: 1 }],
+    });
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    const { state } = execute({ cards: investigatorCards, scenario: def }, emptyState(), command);
+
+    expect(state.counters).toEqual([{ name: counterName('Current Depth'), value: 1 }]);
   });
 });
 

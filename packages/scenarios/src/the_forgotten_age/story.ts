@@ -109,4 +109,13 @@ export const FORGOTTEN_AGE_STORY = {
    * when drawing opening hands in the next scenario, The Depths of Yoth.
    */
   theWayIsShut: 'theWayIsShut',
+  /**
+   * "Ichtaca is set against you." (The Depths of Yoth's introduction: forging their own path, or
+   * her faith not restored).
+   */
+  ichtacaIsSetAgainstYou: 'ichtacaIsSetAgainstYou',
+  /** "The investigators fell into the depths." (The Depths of Yoth, Resolution 1). */
+  fellIntoTheDepths: 'fellIntoTheDepths',
+  /** "The nexus is near." (The Depths of Yoth, Resolution 2). */
+  theNexusIsNear: 'theNexusIsNear',
 } as const;

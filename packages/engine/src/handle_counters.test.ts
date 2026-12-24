@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { blankLocation, counterName, execute, instanceId, newGame, PlayTable } from './index';
+import {
+  blankAct,
+  blankLocation,
+  byName,
+  changeCounter,
+  counterName,
+  counterOf,
+  execute,
+  instanceId,
+  newGame,
+  PlayTable,
+  whenAdvanced,
+} from './index';
 import { rejectionFrom } from '../test/utils';
 
 const hall = instanceId('hall');
@@ -103,5 +115,44 @@ describe('scenario counters', () => {
     }).state;
 
     expect(rejectionFrom(context, withTime, command)).toEqual(rejection);
+  });
+});
+
+describe('Current Depth on the scenario card (The Depths of Yoth)', () => {
+  const depth = counterName('Current Depth');
+  /** Abandoned Site: shroud X, X being the current depth level. */
+  const abandonedSite = blankLocation('abandoned_site', {
+    modifiers: [{ value: 'shroud', of: 'self', by: { per: counterOf(depth), by: 1 } }],
+  });
+  /** Act 1b's first line, "Add 1 resource to the current depth level". */
+  const journey = blankAct('journey_to_the_nexus', {
+    abilities: [whenAdvanced(changeCounter(depth, 1))],
+  });
+  const game = newGame()
+    .withLocation(instanceId('abandoned_site'), abandonedSite, { revealed: true })
+    .withAct(instanceId('journey'), journey)
+    .withAct(instanceId('next_act'), blankAct('next_act'));
+
+  it('gives the Abandoned Site shroud 0 while the game keeps no Current Depth', () => {
+    const table = PlayTable.start(game);
+
+    expect(table.board.location(byName('abandoned_site'))).toMatchObject({ shroud: 0 });
+  });
+
+  it('gives the Abandoned Site shroud 3 with Current Depth at 3', () => {
+    const table = PlayTable.start(game);
+
+    table.play({ type: 'ChangeScenarioCounter', name: depth, by: 3 });
+
+    expect(table.board.location(byName('abandoned_site'))).toMatchObject({ shroud: 3 });
+  });
+
+  it('adds 1 to Current Depth as act 1 advances', () => {
+    const table = PlayTable.start(game);
+    table.play({ type: 'ChangeScenarioCounter', name: depth, by: 1 });
+
+    table.play({ type: 'Advance', deck: 'act' });
+
+    expect(table.board.scenarioCounters).toEqual([{ name: depth, value: 2 }]);
   });
 });

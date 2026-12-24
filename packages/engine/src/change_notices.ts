@@ -101,6 +101,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'LocationCovered':
     case 'AgendaAdvanced':
     case 'AgendaAdvanceHeld':
+    case 'StageCardFlippedBack':
     case 'ActAdvanced':
     case 'CurrentCardChanged':
     case 'ScenarioEnded':

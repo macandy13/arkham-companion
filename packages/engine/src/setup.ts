@@ -36,6 +36,7 @@ import {
   type InvestigatorId,
   type MapId,
   type ScenarioId,
+  type CounterName,
 } from './ids';
 import { encounterPilesOfCode } from './encounter_decks';
 import { investigatorCard, type InvestigatorCard } from './investigator_cards';
@@ -44,7 +45,7 @@ import { CommandRejected } from './rejection';
 import { nextInt, seedRng } from './rng';
 import type { ScenarioDefinition } from './scenario';
 import { spawnZone } from './spawn';
-import type { ChaosToken, Difficulty, TokenKind } from './state';
+import type { ChaosToken, Difficulty, ScenarioCounter, TokenKind } from './state';
 import { sameZone, scenarioDeck, victoryDisplay, type ScenarioDeck, type Zone } from './zone';
 import { withTokenDelta } from './tokens';
 
@@ -94,14 +95,20 @@ export interface AddMapStep {
 /**
  * Locations an `AddMapStep` puts into play at random ("shuffle the 6 copies of Arkham Woods,
  * choose 4 of them at random and put them into play"): one of `codes` in each of `cells`,
- * picked with the setup's seed and unrevealed; the others leave the game. The step's
- * connections may name every one of `codes`; those to a location left out are dropped, so a
- * scenario declares the printed connections once for whichever locations come up. There are at
- * least as many `codes` as `cells`.
+ * picked with the setup's seed and unrevealed; the others leave the game, or stay set aside with
+ * `rest`. The step's connections may name every one of `codes`; those to a location not picked
+ * are dropped, so a scenario declares the printed connections once for whichever
+ * locations come up. There are at least as many `codes` as `cells`.
  */
 export interface RandomMapLocations {
   codes: readonly CardCode[];
   cells: readonly GridCell[];
+  /**
+   * `setAside` keeps the locations not picked set aside rather than out of the game, for a card
+   * that puts them into play later ("choose 2 at random to put into play. Set the rest aside, out
+   * of play", Union and Disillusion).
+   */
+  rest?: 'setAside';
 }
 
 /**
@@ -141,6 +148,13 @@ export interface ScenarioDeckStep {
   kind: 'scenarioDeck';
   deck: ScenarioDeck;
   codes: readonly CardCode[];
+  /**
+   * Takes only the codes no earlier step placed, so the deck gets what a random pick (a map
+   * location's `versions`) left over ("Draw one of those locations at random … and put it into
+   * play", then "4 of the remaining single-sided locations", The Depths of Yoth). Every code when
+   * absent.
+   */
+  skipPlaced?: true;
 }
 
 /**
@@ -156,6 +170,12 @@ export interface ShuffleStep {
    * ("Shuffle the Cultist deck and remove 3 random cards from it, without looking at them").
    */
   keep?: number;
+  /**
+   * Where the cards below `keep` go: out of the game when absent, or set aside, out of play, for
+   * a card to bring back later ("Create the exploration deck … taking the set-aside Steps of
+   * Yoth and 4 of the remaining single-sided locations": the others stay set aside).
+   */
+  rest?: 'setAside';
   /**
    * Shuffles only the bottom `bottom` cards of `zone`, leaving those above them in place ("shuffle
    * the Witch House Ruins and three other random Unknown Places together to form the bottom four
@@ -250,6 +270,13 @@ export interface DealInFrontStep {
 }
 
 /**
+ * The `LogCondition` a setup `when` asks. Setup asks "this and that" with a `when` nested in
+ * `then` rather than `allOf`, so the setup preview (`storyReadsOfSetup`) pairs each log entry it
+ * reads with the steps that entry decides.
+ */
+export type SetupCondition = Exclude<LogCondition, { kind: 'allOf' }>;
+
+/**
  * Steps that apply only when the campaign log or the team's size answers `condition` with yes,
  * `otherwise` steps when it answers no ("If the Ghoul Priest is still alive, shuffle him into the
  * encounter deck", "if there are 3 or more investigators"). A standalone game has no log and
@@ -258,7 +285,7 @@ export interface DealInFrontStep {
  */
 export interface WhenStep {
   kind: 'when';
-  condition: LogCondition;
+  condition: SetupCondition;
   then: readonly SetupStep[];
   otherwise?: readonly SetupStep[];
 }
@@ -368,6 +395,29 @@ export interface SetAsideKeysStep {
   keys: readonly Key[];
 }
 
+/**
+ * Starts the counter `name` on the scenario card at `value` ("Place 1 resource token on the
+ * scenario reference card, under 'Current Depth'", The Depths of Yoth), as `ChangeScenarioCounter`
+ * adds one during play. Card effects read it (`counterOf`) and move it (`changeCounter`).
+ */
+export interface StartCounterStep {
+  kind: 'startCounter';
+  name: CounterName;
+  value: number;
+}
+
+/**
+ * Takes every copy of `codes` an earlier step placed out of the game ("Because Yig's Fury is
+ * between 6 and 10, remove agenda 1a from the game. The game begins at agenda 2a", "search the
+ * gathered encounter cards for Yig and each copy of Pit Warden. Remove those cards from the
+ * game", The Depths of Yoth). An agenda or act removed from the top of its deck lets the next
+ * one begin.
+ */
+export interface RemoveFromGameStep {
+  kind: 'removeFromGame';
+  codes: readonly CardCode[];
+}
+
 /** Each investigator begins the game with `clues` clues from the token pool. */
 export interface InvestigatorsStartWithStep {
   kind: 'investigatorsStartWith';
@@ -423,6 +473,8 @@ type PlacingStep =
   | RemoveChaosTokensStep
   | RecordStep
   | SetAsideKeysStep
+  | StartCounterStep
+  | RemoveFromGameStep
   | ByHandStep;
 
 /** Mixed into the setup seed for the location picks (`withPickedLocations`). */
@@ -501,6 +553,8 @@ interface SetupDraft {
   readonly investigatorClues: number;
   /** The keys `setAsideKeys` steps set aside, in setup order. */
   readonly keys: readonly Key[];
+  /** The counters `startCounter` steps start, in setup order. */
+  readonly counters: readonly ScenarioCounter[];
   /** The translation keys of the `byHand` steps taken, in setup order. */
   readonly byHand: readonly string[];
 }
@@ -575,6 +629,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     records: [],
     investigatorClues: 0,
     keys: [],
+    counters: [],
     byHand: [],
   };
   const draft = steps.reduce((state, step) => applyStep(state, step, env), initial);
@@ -607,6 +662,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     }),
     ...(draft.records.length > 0 && { records: draft.records }),
     ...(draft.keys.length > 0 && { keys: draft.keys }),
+    ...(draft.counters.length > 0 && { counters: draft.counters }),
     ...(draft.byHand.length > 0 && { byHand: draft.byHand }),
   };
 }
@@ -802,6 +858,8 @@ export function storyReadsOfSetup(
       case 'removeChaosTokens':
       case 'record':
       case 'setAsideKeys':
+      case 'startCounter':
+      case 'removeFromGame':
       case 'byHand':
         return [];
       default:
@@ -980,6 +1038,8 @@ export function setupChoicesOf(
         case 'addChaosTokens':
         case 'removeChaosTokens':
         case 'setAsideKeys':
+        case 'startCounter':
+        case 'removeFromGame':
         case 'byHand':
           break;
         default:
@@ -1038,7 +1098,8 @@ function randomSpawns(step: SpawnAtRandomStep, picks: StepPicks): readonly Spawn
 /**
  * The steps with their random locations picked with `seed`: one version of each location that
  * has `versions`, every step that names the location by its `code` naming the picked version
- * instead, and each map's `atRandom` locations put among its locations.
+ * instead, and each map's `atRandom` locations put among its locations, followed by a `setAside`
+ * step for the ones not picked when its `rest` says so.
  */
 function withPickedLocations(steps: readonly PlacingStep[], seed: number): readonly PlacingStep[] {
   const pick = seededPicker(seed ^ VERSION_PICK_STREAM);
@@ -1049,29 +1110,43 @@ function withPickedLocations(steps: readonly PlacingStep[], seed: number): reado
     picks.set(location.code, choices[pick(choices.length)] ?? location.code);
   }
   const picked = (code: CardCode) => picks.get(code) ?? code;
-  return steps.map((step) =>
-    renamed(step.kind === 'addMap' ? withRandomLocations(step, pick) : step, picked),
-  );
+  return steps.flatMap((step): readonly PlacingStep[] => {
+    if (step.kind !== 'addMap') return [renamed(step, picked)];
+    const { map, left } = withRandomLocations(step, pick);
+    const setAside: readonly PlacingStep[] =
+      step.atRandom?.rest === 'setAside' && left.length > 0
+        ? [{ kind: 'setAside', codes: left }]
+        : [];
+    return [renamed(map, picked), ...setAside];
+  });
 }
 
 /**
  * The map step with its `atRandom` locations picked and placed in their cells, and without the
- * connections to the ones left out.
+ * connections to the ones not picked, which `left` names. One kept set aside (`rest`) connects
+ * by its printed symbols once a card puts it into play, as a map's declared connections only join
+ * its own locations.
  */
-function withRandomLocations(step: AddMapStep, pick: (bound: number) => number): AddMapStep {
+function withRandomLocations(
+  step: AddMapStep,
+  pick: (bound: number) => number,
+): { map: AddMapStep; left: readonly CardCode[] } {
   const { atRandom, ...map } = step;
-  if (!atRandom) return step;
+  if (!atRandom) return { map: step, left: [] };
   const { drawn, left } = drawWithoutReplacement(atRandom.codes, atRandom.cells.length, pick);
   const placed: MapLocation[] = drawn.map((code, index) => ({ code, at: atRandom.cells[index]! }));
   const leftOut = new Set(left);
   return {
-    ...map,
-    locations: [...step.locations, ...placed],
-    ...(step.connections && {
-      connections: step.connections.filter(
-        (connection) => !leftOut.has(connection.from) && !leftOut.has(connection.to),
-      ),
-    }),
+    map: {
+      ...map,
+      locations: [...step.locations, ...placed],
+      ...(step.connections && {
+        connections: step.connections.filter(
+          (connection) => !leftOut.has(connection.from) && !leftOut.has(connection.to),
+        ),
+      }),
+    },
+    left,
   };
 }
 
@@ -1111,6 +1186,8 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'removeChaosTokens':
     case 'record':
     case 'setAsideKeys':
+    case 'startCounter':
+    case 'removeFromGame':
     case 'byHand':
       return step;
     case 'attach':
@@ -1133,12 +1210,18 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         draft,
       );
     case 'scenarioDeck':
-      return step.codes.reduce(
-        (state, code) => withCard(state, code, scenarioDeck(step.deck)),
-        draft,
-      );
+      return step.codes
+        .filter(
+          (code) => step.skipPlaced !== true || !draft.cards.some((card) => card.code === code),
+        )
+        .reduce((state, code) => withCard(state, code, scenarioDeck(step.deck)), draft);
     case 'shuffle':
-      return withKept(withShuffled(draft, step.zone, env.pick, step.bottom), step.zone, step.keep);
+      return withKept(
+        withShuffled(draft, step.zone, env.pick, step.bottom),
+        step.zone,
+        step.keep,
+        step.rest,
+      );
     case 'replaceDeckCard':
       return withReplacedDeckCard(draft, step);
     case 'attach':
@@ -1196,6 +1279,10 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         : { ...draft, records: [...draft.records, { key: step.key, value: step.value }] };
     case 'setAsideKeys':
       return { ...draft, keys: [...draft.keys, ...step.keys] };
+    case 'startCounter':
+      return { ...draft, counters: [...draft.counters, { name: step.name, value: step.value }] };
+    case 'removeFromGame':
+      return withoutCards(draft, step.codes);
     case 'byHand':
       return { ...draft, byHand: [...draft.byHand, step.textKey] };
   }
@@ -1287,8 +1374,16 @@ function withShuffled(
   };
 }
 
-/** The draft with only the top `keep` cards left in `zone`, the others out of the game. */
-function withKept(draft: SetupDraft, zone: Zone, keep: number | undefined): SetupDraft {
+/**
+ * The draft with only the top `keep` cards left in `zone`, the others out of the game or set
+ * aside.
+ */
+function withKept(
+  draft: SetupDraft,
+  zone: Zone,
+  keep: number | undefined,
+  rest: ShuffleStep['rest'],
+): SetupDraft {
   if (keep === undefined) return draft;
   let left = keep;
   return {
@@ -1296,8 +1391,21 @@ function withKept(draft: SetupDraft, zone: Zone, keep: number | undefined): Setu
     cards: draft.cards.map((card) => {
       if (!sameZone(card.zone, zone)) return card;
       left -= 1;
-      return left >= 0 ? card : { ...card, zone: { kind: 'outOfGame' } };
+      return left >= 0 ? card : { ...card, zone: { kind: rest ?? 'outOfGame' } };
     }),
+  };
+}
+
+/** The draft with every copy of `codes` out of the game; each code needs a copy to remove. */
+function withoutCards(draft: SetupDraft, codes: readonly CardCode[]): SetupDraft {
+  const missing = codes.find((code) => !draft.cards.some((card) => card.code === code));
+  if (missing !== undefined)
+    throw new CommandRejected({ code: 'setupTargetNotFound', cardCode: missing });
+  return {
+    ...draft,
+    cards: draft.cards.map((card) =>
+      codes.includes(card.code) ? { ...card, zone: { kind: 'outOfGame' } } : card,
+    ),
   };
 }
 

@@ -131,7 +131,11 @@ export type StoryCondition =
  *   difficulty");
  * - `chaosBag`: the campaign's chaos bag holds exactly `count` `token`s ("if there are exactly
  *   12 [blood] tokens in the chaos bag", Friends in Low Places), or at least `atLeast` of them
- *   ("if there are 2 or more [cultist] tokens in the chaos bag", The Jungle Beckons).
+ *   ("if there are 2 or more [cultist] tokens in the chaos bag", The Jungle Beckons);
+ * - `standalone`: the game is played outside a campaign (a standalone setup's own question);
+ * - `allOf`: each of `conditions` holds ("if the investigators rescued Josef and the investigators
+ *   told the Lodge about the coven", The Inner Circle); also an interlude's `when` that needs
+ *   two records.
  */
 export type LogCondition =
   | { readonly kind: 'story'; readonly story: StoryCondition }
@@ -146,7 +150,16 @@ export type LogCondition =
    * ("if it is not already in an investigator's deck, any one investigator may choose to add
    * Alejandro Vela", Expedition's End): a unique story asset is earned once for the team.
    */
-  | { readonly kind: 'earnedCard'; readonly card: CardCode };
+  | { readonly kind: 'earnedCard'; readonly card: CardCode }
+  /**
+   * The game is played standalone, outside a campaign, so it has no team (`LogFacts.investigators`
+   * is empty): a standalone setup's own question ("The investigators may choose how many tally
+   * marks are under 'Yig's Fury'", The Depths of Yoth), which a campaign reads from its log.
+   * The new-game screen asks a campaign's first scenario's questions before the team is in a
+   * log, so it would read that scenario as standalone: only a later scenario can ask it.
+   */
+  | { readonly kind: 'standalone' }
+  | { readonly kind: 'allOf'; readonly conditions: readonly LogCondition[] };
 
 /**
  * What a `LogCondition` is answered from: the log's story (empty for a standalone game), the
@@ -425,8 +438,35 @@ export function logConditionHolds(facts: LogFacts, condition: LogCondition): boo
         (investigator) =>
           investigator.fate === 'alive' && investigator.earnedCards.includes(condition.card),
       );
+    case 'standalone':
+      return facts.investigators.length === 0;
+    case 'allOf': {
+      const answers = condition.conditions.map((part) => logConditionHolds(facts, part));
+      return answers.includes(undefined) ? undefined : answers.every((answer) => answer === true);
+    }
     default:
       return assertNever(condition);
+  }
+}
+
+/**
+ * The story condition in `condition` that reads a record of another kind than it asks about
+ * (`storyHolds` answers it `undefined`), for the `storyConditionMismatch` rejection to name; none
+ * when every record fits.
+ */
+export function mismatchedStory(
+  facts: LogFacts,
+  condition: LogCondition,
+): StoryCondition | undefined {
+  switch (condition.kind) {
+    case 'story':
+      return storyHolds(facts.story, condition.story) === undefined ? condition.story : undefined;
+    case 'allOf':
+      return condition.conditions
+        .map((part) => mismatchedStory(facts, part))
+        .find((story) => story !== undefined);
+    default:
+      return undefined;
   }
 }
 
@@ -436,11 +476,12 @@ export function logConditionHolds(facts: LogFacts, condition: LogCondition): boo
  */
 export function logConditionAnswer(facts: LogFacts, condition: LogCondition): boolean {
   const holds = logConditionHolds(facts, condition);
-  if (holds === undefined && condition.kind === 'story')
+  const mismatch = holds === undefined ? mismatchedStory(facts, condition) : undefined;
+  if (mismatch !== undefined)
     throw new CommandRejected({
       code: 'storyConditionMismatch',
-      key: condition.story.key,
-      condition: condition.story.kind,
+      key: mismatch.key,
+      condition: mismatch.kind,
     });
   return holds === true;
 }
