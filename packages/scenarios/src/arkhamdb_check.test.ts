@@ -46,6 +46,7 @@ import { heartOfTheEldersPartTwoOwnCardDefs } from './heart_of_the_elders/part_t
 import { cityOfArchivesOwnCardDefs } from './the_city_of_archives/cards';
 import { depthsOfYothOwnCardDefs } from './the_depths_of_yoth/cards';
 import { SHATTERED_AEONS_CODES, shatteredAeonsOwnCardDefs } from './shattered_aeons/cards';
+import { turnBackTimeOwnCardDefs } from './turn_back_time/cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
 // typo can't hide. It needs the cards `pnpm carddata:fetch` caches (never committed), so it runs
@@ -384,6 +385,11 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     campaign: 'Shattered Aeons',
     pack: 'sha',
     cards: shatteredAeonsOwnCardDefs,
+  },
+  {
+    campaign: 'Turn Back Time',
+    pack: 'sha',
+    cards: turnBackTimeOwnCardDefs,
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);
