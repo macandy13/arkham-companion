@@ -18,6 +18,7 @@ import {
   lead,
   loseResources,
   newGame,
+  placeBreachesAtRandom,
   PlayTable,
   takeDamage,
   whenRevealed,
@@ -118,6 +119,31 @@ describe('the round structure', () => {
       oracle: { id: 'mythosDoom' },
       message: 'the mythos phase left 0 doom on agenda, which had 0',
     });
+  });
+});
+
+describe('an agenda whose doom becomes breaches', () => {
+  it('accepts a mythos phase that places breaches on the map instead of doom on The Chariot', () => {
+    const chariot = {
+      ...blankAgenda('the_chariot', fixed(7)),
+      doomInstead: placeBreachesAtRandom({ fixed: 1, perInvestigator: 1 }),
+    };
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withAgenda(instanceId('the_chariot'), chariot),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.endTurn(alice);
+    table.nextPhase();
+    table.nextPhase();
+    const upkeep = table.board;
+    table.nextPhase();
+
+    expect(table.board.agenda?.doom).toBe(0);
+    expect(brokenRule(upkeep, table.board, next)).toBeUndefined();
   });
 });
 
