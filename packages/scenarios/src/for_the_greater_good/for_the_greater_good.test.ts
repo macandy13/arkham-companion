@@ -309,6 +309,57 @@ describe("For the Greater Good's enemies and agenda 2", () => {
   });
 });
 
+describe("For the Greater Good's agenda 2 advancing to The Greater Good", () => {
+  it("spawns the Summoned Beast at the Puzzle Box's location, the Lodge Catacombs, and removes the box from the game", () => {
+    const initial = started();
+    const state = runFrom(ctx, initial, [
+      {
+        type: 'MoveCard',
+        cardId: onlyCopyOf(initial, codes.puzzleBox),
+        to: { kind: 'atLocation', locationId: onlyCopyOf(initial, codes.lodgeCatacombs) },
+      },
+      { type: 'Advance', deck: 'agenda', to: onlyCopyOf(initial, codes.endsAndMeans) },
+      { type: 'Advance', deck: 'agenda' },
+    ]).state;
+
+    expect([
+      state.cards[onlyCopyOf(initial, codes.summonedBeast)]?.zone,
+      state.cards[onlyCopyOf(initial, codes.puzzleBox)]?.zone,
+    ]).toEqual([
+      { kind: 'atLocation', locationId: onlyCopyOf(initial, codes.lodgeCatacombs) },
+      { kind: 'outOfGame' },
+    ]);
+  });
+
+  it('spawns the Summoned Beast at the Sanctum location the lead picks, the Holding Cells, while the Puzzle Box is not in play', () => {
+    const initial = started();
+    const asked = runFrom(ctx, initial, [
+      { type: 'RevealLocation', locationId: onlyCopyOf(initial, codes.lodgeCatacombs) },
+      { type: 'Advance', deck: 'agenda', to: onlyCopyOf(initial, codes.endsAndMeans) },
+      { type: 'Advance', deck: 'agenda' },
+    ]).state;
+    const question = asked.pending[0];
+    const state = runFrom(ctx, asked, [
+      {
+        type: 'ResolveDecision',
+        decisionId: question!.id,
+        optionId: onlyCopyOf(initial, codes.holdingCells),
+      },
+    ]).state;
+
+    expect(question?.options.map(({ id }) => id)).toEqual([
+      onlyCopyOf(initial, codes.lodgeCatacombs),
+      onlyCopyOf(initial, codes.innerSanctum),
+      onlyCopyOf(initial, codes.ceremonyRoom),
+      onlyCopyOf(initial, codes.holdingCells),
+    ]);
+    expect(state.cards[onlyCopyOf(initial, codes.summonedBeast)]?.zone).toEqual({
+      kind: 'atLocation',
+      locationId: onlyCopyOf(initial, codes.holdingCells),
+    });
+  });
+});
+
 describe('For the Greater Good ends', () => {
   it.each<{ log: string; story: CampaignLog['story'] | undefined; resolution: string }>([
     {
