@@ -66,6 +66,8 @@ export type Event =
   | ConnectionChanged
   | MapAdded
   | LayoutCellSet
+  | EmptySpacePlaced
+  | EmptySpaceRemoved
   | LocationPutInFrontOf
   | LocationExplored
   | LocationCovered
@@ -315,6 +317,23 @@ export interface LayoutCellSet {
   type: 'LayoutCellSet';
   mapId: MapId;
   cardId: InstanceId;
+  at: GridCell;
+}
+
+/** Empty space now lies in cell `at` of map `mapId` (`GameMap.emptySpace`). Produced by `PlaceEmptySpace`. */
+export interface EmptySpacePlaced {
+  type: 'EmptySpacePlaced';
+  mapId: MapId;
+  at: GridCell;
+}
+
+/**
+ * The empty space in cell `at` of map `mapId` is gone, its card back in its owner's deck.
+ * Produced by `RemoveEmptySpace`, and by `PutLocationIntoPlay` before the location takes the cell.
+ */
+export interface EmptySpaceRemoved {
+  type: 'EmptySpaceRemoved';
+  mapId: MapId;
   at: GridCell;
 }
 
