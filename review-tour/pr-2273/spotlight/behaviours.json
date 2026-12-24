@@ -1,5 +1,5 @@
 {
-  "head": "466cfe0036585a1967be162837edb113580b3a28",
+  "head": "57db9d4a089b121e3c15bb3edb09de4ac3da194b",
   "behaviours": [
     {
       "texts": [
@@ -7,8 +7,8 @@
       ],
       "test": "lifecycle.spec.ts › a game is started, resumed, managed and backed up",
       "tablet": {
-        "before": "before-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-4.png",
-        "after": "after-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-4.png"
+        "before": "before-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png",
+        "after": "after-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png"
       },
       "phone": {
         "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png",
