@@ -1788,7 +1788,7 @@ describe('compileSetup locations from the top of a scenario deck (Before the Bla
 });
 
 describe('compileSetup empty space (Before the Black Throne)', () => {
-  it('starts the game with empty space in the two cells beside the Ingress', () => {
+  it('starts the game with empty space in two cells', () => {
     const ctx = {
       cards: cardDbFrom([blankLocation('cosmic_ingress'), ...standardInvestigatorCards]),
     };
@@ -1815,25 +1815,40 @@ describe('compileSetup empty space (Before the Black Throne)', () => {
 });
 
 describe('compileSetup empty space where a location is', () => {
-  it('refuses empty space in the Ingress’s cell', () => {
-    const ctx = {
-      cards: cardDbFrom([blankLocation('cosmic_ingress'), ...standardInvestigatorCards]),
-    };
-    const def = makeDefinition({
+  const cosmos = scenarioDeckName('cosmos');
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('cosmic_ingress'),
+      blankLocation('dancers_mist'),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /** The Ingress at column 0, row 3 and the Cosmos's top card (Dancer's Mist) at column 6, row 0. */
+  function cosmosWithEmptySpaceAt(cell: { column: number; row: number }) {
+    return makeDefinition({
       setup: [
+        { kind: 'scenarioDeck', deck: cosmos, codes: [cardCode('dancers_mist')] },
         {
           ...mainMap(),
           locations: [{ code: cardCode('cosmic_ingress'), at: { column: 0, row: 3 } }],
-          emptySpace: [{ column: 0, row: 3 }],
+          fromDeck: { deck: cosmos, cells: [{ column: 6, row: 0 }] },
+          emptySpace: [cell],
         },
       ],
     });
+  }
+
+  it.each([
+    { name: 'the Ingress’s cell', cell: { column: 0, row: 3 } },
+    { name: 'the cell of the card from the Cosmos', cell: { column: 6, row: 0 } },
+  ])('refuses empty space in $name', ({ cell }) => {
+    const def = cosmosWithEmptySpaceAt(cell);
 
     const rejection = rejectionOf(() =>
       scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions()),
     );
 
-    expect(rejection).toEqual({ code: 'setupCellTaken', at: { column: 0, row: 3 } });
+    expect(rejection).toEqual({ code: 'setupCellTaken', at: cell });
   });
 });
 
