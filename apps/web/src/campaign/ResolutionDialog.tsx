@@ -17,6 +17,8 @@ import { ChoiceRows } from '../screens/ChoiceRows';
  * The end of a scenario in two steps (MC1.6c, design: docs/product.md "Campaign screen"). First
  * "The scenario is over": the scenario's resolutions, the one the game reached tagged "from the
  * game", for the players to confirm or to pick another if the table played the ending differently.
+ * A resolution that asks the players something ("Is Carl Sanford good?") asks it next, one
+ * question at a time like an interlude (`InterludeDialog`), "Back" taking the last answer back.
  * Then "Into the campaign log": what that resolution writes, grouped like the log page, with the
  * steps the players do at the table. A defeat by damage and horror at once, or a story card one of
  * several investigators earns, asks the players to pick; the first option is picked until they do.
@@ -39,8 +41,12 @@ export function ResolutionDialog({
   readonly onLater: () => void;
 }) {
   const { t } = useTranslation();
-  const [step, setStep] = useState<'pick' | 'changes'>('pick');
+  const [step, setStep] = useState<'pick' | 'read'>('pick');
   const [outcome, setOutcome] = useState(resolution.reached);
+  // The players' answers to the picked resolution's questions so far.
+  const [answers, setAnswers] = useState<readonly number[]>([]);
+  // The option the open question has picked, before "Next" makes it an answer.
+  const [selected, setSelected] = useState(0);
   // The option each choice has picked, by the choice's place in the chosen resolution's changes.
   const [picks, setPicks] = useState<ReadonlyMap<number, number>>(new Map());
   const describe = useDescribeCommand(
@@ -48,10 +54,17 @@ export function ResolutionDialog({
     findCampaignOfScenario(resolution.scenarioId)?.storyKey,
   );
 
-  const changes =
-    resolution.options.find((option) => campaign.sameOutcome(option.outcome, outcome))?.changes ??
-    [];
+  const proposal = resolution.options
+    .find((option) => campaign.sameOutcome(option.outcome, outcome))
+    ?.propose(answers) ?? { kind: 'changes', changes: [] };
+  const question = step === 'read' && proposal.kind === 'question' ? proposal.question : undefined;
+  const changes = proposal.kind === 'changes' ? proposal.changes : [];
   const confirmed = confirmedCommands(changes, picks);
+  const answer = (next: readonly number[], picked = 0) => {
+    setAnswers(next);
+    setSelected(picked);
+    setPicks(new Map());
+  };
   const scenario = findScenario(resolution.scenarioId);
   const kicker = [
     ...(scenario ? [t(scenario.nameKey)] : []),
@@ -66,14 +79,17 @@ export function ResolutionDialog({
         <h2 id="resolution-title">
           {step === 'pick'
             ? t('resolution.over')
-            : t(inCampaign ? 'resolution.title' : 'resolution.standaloneTitle')}
+            : question
+              ? t('resolution.decide')
+              : t(inCampaign ? 'resolution.title' : 'resolution.standaloneTitle')}
         </h2>
       </hgroup>
       <p>{readAloud(t, outcome)}</p>
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (step === 'pick') setStep('changes');
+          if (step === 'pick') setStep('read');
+          else if (question) answer([...answers, selected]);
           else if (inCampaign) onWrite(outcome, confirmed);
           else onLater();
         }}
@@ -93,11 +109,20 @@ export function ResolutionDialog({
               const option = resolution.options.find((each) => outcomeKey(each.outcome) === key);
               if (option === undefined) return;
               setOutcome(option.outcome);
-              setPicks(new Map());
+              answer([]);
             }}
           />
         )}
-        {step === 'changes' && (
+        {question && (
+          <ChoiceRows
+            legend={t(question.questionKey)}
+            name="resolution-answer"
+            rows={question.options.map((labelKey, index) => ({ key: index, label: t(labelKey) }))}
+            picked={selected}
+            onPick={setSelected}
+          />
+        )}
+        {step === 'read' && !question && (
           <ProposedChanges
             changes={changes}
             picks={picks}
@@ -113,12 +138,19 @@ export function ResolutionDialog({
               {t('resolution.later')}
             </button>
           ) : (
-            <button type="button" onClick={() => setStep('pick')}>
+            <button
+              type="button"
+              onClick={() =>
+                answers.length === 0
+                  ? setStep('pick')
+                  : answer(answers.slice(0, -1), answers.at(-1))
+              }
+            >
               {t('resolution.back')}
             </button>
           )}
           <button type="submit" disabled={busy}>
-            {step === 'pick'
+            {step === 'pick' || question
               ? t('resolution.next')
               : t(inCampaign ? 'resolution.write' : 'resolution.done')}
           </button>

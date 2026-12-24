@@ -11,8 +11,12 @@ import {
   type CampaignLog,
   type CardName,
   type Difficulty,
+  type GameState,
   type InvestigatorCard,
+  type ProposedChange,
   type ResolutionStep,
+  type ScenarioContext,
+  type ScenarioResolutions,
 } from '@arkham/engine';
 import { CAMPAIGNS as PLAYABLE_CAMPAIGNS, SCENARIOS } from '@arkham/scenarios';
 import { checkRun, type RunResult } from './play_run';
@@ -198,7 +202,7 @@ export function playCampaign(
     const ctx = scenarioContext(game);
     const state = PlayTable.resume(ctx, played.log).state;
     const proposed = ctx.scenario.resolutions
-      ? campaign.proposeResolution(ctx, state, ctx.scenario.resolutions)
+      ? answeredResolution(ctx, state, ctx.scenario.resolutions, random)
       : undefined;
     if (!proposed) return stopped(`${game.scenario} ended with no resolution to write`);
     log = execute(log, events, (from) =>
@@ -230,6 +234,26 @@ export function playCampaign(
   return log.result === undefined
     ? stopped('the campaign ran out of scenarios without ending')
     : { ...stopped(), result: log.result };
+}
+
+/**
+ * The changes of the resolution `state` ended with, its questions (a `decide` step, Union and
+ * Disillusion's "Is Carl Sanford good?") answered at random so that campaign runs reach every
+ * branch over many seeds. Undefined when it proposes nothing (`campaign.askResolution`).
+ */
+function answeredResolution(
+  ctx: ScenarioContext,
+  state: GameState,
+  resolutions: ScenarioResolutions,
+  random: SeededRandom,
+): readonly ProposedChange[] | undefined {
+  const outcome = campaign.gameOutcome(state);
+  const answers: number[] = [];
+  for (;;) {
+    const proposal = campaign.askResolution(ctx, state, resolutions, outcome, answers);
+    if (proposal?.kind !== 'question') return proposal?.changes;
+    answers.push(random.below(proposal.question.options.length));
+  }
 }
 
 /** The next game of `run`: `scenario` with the run's seats and style and two seeds drawn now. */

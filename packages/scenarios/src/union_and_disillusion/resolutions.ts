@@ -7,14 +7,14 @@ import type {
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { UNION_AND_DISILLUSION_RESOLUTIONS } from './cards';
 
-/** Translation key prefix for the steps the players do by hand. */
-const byHandKeyPrefix = 'scenario.unionAndDisillusion.resolution';
+/** Translation key prefix of the steps the players do by hand and of R1's question. */
+const keyPrefix = 'scenario.unionAndDisillusion.resolution';
 const yes: StoryValue = { kind: 'flag', value: true };
 
 const record = (key: string): ResolutionStep => ({ kind: 'record', key, value: yes });
 const byHand = (step: string): ResolutionStep => ({
   kind: 'byHand',
-  textKey: `${byHandKeyPrefix}.${step}`,
+  textKey: `${keyPrefix}.${step}`,
 });
 const flag = (key: string, value = true): AbilityCondition => ({
   kind: 'story',
@@ -109,19 +109,50 @@ const fled: readonly ResolutionStep[] = [
   },
 ];
 
+/** R2: the investigators stand by Carl Sanford, and the Silver Twilight Lodge wins the campaign. */
+const lodgeWins: readonly ResolutionStep[] = [
+  record(CIRCLE_STORY.trueWorkOfTheLodgeHasBegun),
+  { kind: 'endCampaign', result: 'won' },
+];
+
+/**
+ * R1: Carl Sanford asks whether he is good. "Yes" leads to R2 and "No" to R3, and only
+ * investigators who were inducted into the Inner Circle and are not deceiving the Lodge may answer
+ * "Yes", so for anyone else the answer is "No" and R1 goes on to R3 without asking.
+ */
+const isSanfordGood: readonly ResolutionStep[] = [
+  {
+    kind: 'when',
+    condition: {
+      kind: 'allOf',
+      conditions: [
+        flag(CIRCLE_STORY.inductedIntoTheInnerCircle),
+        flag(CIRCLE_STORY.deceivingTheLodge, false),
+      ],
+    },
+    then: [
+      {
+        kind: 'decide',
+        questionKey: `${keyPrefix}.isSanfordGood.question`,
+        options: [
+          { labelKey: `${keyPrefix}.isSanfordGood.yes`, steps: lodgeWins },
+          { labelKey: `${keyPrefix}.isSanfordGood.no`, steps: sanfordPossessesTheSecrets },
+        ],
+      },
+    ],
+    otherwise: sanfordPossessesTheSecrets,
+  },
+];
+
 /**
  * Union and Disillusion's resolutions: R1 from The Binding Rite and R4 from The Broken Rite (act
- * 4), R5 from agenda 2's back or when no resolution was reached. R1 asks Carl Sanford's question,
- * which the players answer by picking R2 or R3 instead for now. R2 ends the campaign: the Silver
- * Twilight Lodge wins.
+ * 4), R5 from agenda 2's back or when no resolution was reached. R1 asks Carl Sanford's question
+ * and goes on to R2's or R3's steps; R2 ends the campaign: the Silver Twilight Lodge wins.
  */
 export const unionAndDisillusionResolutions: ScenarioResolutions = {
   byId: {
-    [UNION_AND_DISILLUSION_RESOLUTIONS.bindingRite]: [byHand('isSanfordGood')],
-    [UNION_AND_DISILLUSION_RESOLUTIONS.lodgeWins]: [
-      record(CIRCLE_STORY.trueWorkOfTheLodgeHasBegun),
-      { kind: 'endCampaign', result: 'won' },
-    ],
+    [UNION_AND_DISILLUSION_RESOLUTIONS.bindingRite]: isSanfordGood,
+    [UNION_AND_DISILLUSION_RESOLUTIONS.lodgeWins]: lodgeWins,
     [UNION_AND_DISILLUSION_RESOLUTIONS.sanfordTrickedYou]: sanfordPossessesTheSecrets,
     [UNION_AND_DISILLUSION_RESOLUTIONS.brokenRite]: anettePossessed,
     [UNION_AND_DISILLUSION_RESOLUTIONS.fled]: fled,

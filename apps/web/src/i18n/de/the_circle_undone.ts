@@ -62,8 +62,12 @@ export const theCircleUndoneTexts = {
           'Prüft „Vermisste Personen“ im Kampagnenlogbuch. Entfernt für jede vermisste Person, deren Profil durchgestrichen ist, ihre Story-Unterstützung und ihre Schicksalskarte aus dem Spiel. Legt die Schicksalskarte jeder anderen unter die Szenario-Übersichtskarte.',
       },
       resolution: {
-        isSanfordGood:
-          'Carl Sanford fragt: „Seht ihr es jetzt? Nur ich kann die Menschheit beschützen.“ Wenn die Ermittler in den Inneren Zirkel aufgenommen wurden und die Loge nicht täuschen, dürfen sie „Ja“ antworten: Wählt Auflösung 2. Sonst, oder wenn sie „Nein“ antworten, wählt Auflösung 3.',
+        isSanfordGood: {
+          question:
+            'Anette fragt, ob ihr glaubt, dass Carl Sanford diese Macht zum Guten nutzen wird.',
+          yes: '„Ja.“ (Auflösung 2)',
+          no: '„Nein.“ (Auflösung 3)',
+        },
         removeCultistTokens:
           'Falls Akt 3, Beyond the Mist (v. II), vorgerückt ist: Entfernt jeden [cultist]-Marker für den Rest der Kampagne aus dem Chaosbeutel.',
         removePuzzleBox:

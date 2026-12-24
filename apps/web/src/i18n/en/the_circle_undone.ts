@@ -62,8 +62,11 @@ export const theCircleUndoneTexts = {
           'Check "Missing Persons" in the campaign log. For each missing person whose profile is crossed off, remove their story asset and their Fate card from the game. Place the Fate card of each other one beneath the scenario reference card.',
       },
       resolution: {
-        isSanfordGood:
-          'Carl Sanford asks: "Do you see now? I am the only one who can protect humanity." If the investigators were inducted into the Inner Circle and are not deceiving the Lodge, they may answer "Yes": pick Resolution 2. Otherwise, or if they answer "No", pick Resolution 3.',
+        isSanfordGood: {
+          question: 'Anette asks whether you believe Carl Sanford will use this power for good.',
+          yes: '“Yes.” (Resolution 2)',
+          no: '“No.” (Resolution 3)',
+        },
         removeCultistTokens:
           'If act 3, Beyond the Mist (v. II), advanced: remove every [cultist] token from the chaos bag for the rest of the campaign.',
         removePuzzleBox:
