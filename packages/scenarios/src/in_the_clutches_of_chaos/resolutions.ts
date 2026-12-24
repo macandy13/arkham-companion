@@ -10,7 +10,7 @@ const record = (key: string): ResolutionStep => ({ kind: 'record', key, value: y
 const earnXp: ResolutionStep = { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true };
 const upgradeDecks: ResolutionStep = { kind: 'byHand', textKey: `${keyPrefix}.upgradeDecks` };
 
-/** One answer to the defeated leader: its words (`labelKey` under `question`) and its record. */
+/** One answer to the defeated leader: its words (`label`, a text key under the question's) and its record. */
 interface Answer {
   readonly label: string;
   readonly record: string;

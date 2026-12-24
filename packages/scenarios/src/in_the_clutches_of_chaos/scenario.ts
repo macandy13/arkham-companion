@@ -157,9 +157,9 @@ export const inTheClutchesOfChaos: ScenarioDefinition = {
   chaosBag: disappearanceAtTheTwilightEstate.chaosBag,
   scenarioTokens: ['breach'],
   referenceCode: codes.reference,
-  // The skull's X (doom and breaches on your location) is counted by hand; the cultist draws
-  // another token, and its breach,
-  // the tablet's removal and the elder thing's random breach are done from the card's text.
+  // The cultist draws another token; the rest is by hand from the card's text, since the engine
+  // can't sum two token kinds for the skull's X (doom and breaches on your location) or place the
+  // cultist's breach, the tablet's removal and the elder thing's random breach yet (#2317).
   reference: referenceCard('inTheClutchesOfChaos', {
     easyStandard: {
       skull: null,
