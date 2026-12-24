@@ -45,6 +45,7 @@ import {
 } from './heart_of_the_elders/cards';
 import { heartOfTheEldersPartTwoOwnCardDefs } from './heart_of_the_elders/part_two_cards';
 import { cityOfArchivesOwnCardDefs } from './the_city_of_archives/cards';
+import { depthsOfYothOwnCardDefs } from './the_depths_of_yoth/cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
 // typo can't hide. It needs the cards `pnpm carddata:fetch` caches (never committed), so it runs
@@ -165,7 +166,8 @@ function arkhamDbStats(def: CardDef): PrintedStats {
     // An act's clue threshold is its spend-clues ability, not a stat (`act` in card_builders).
     clues: def.typeCode === 'act' ? undefined : scaled(def.clues, !def.cluesFixed),
     fight: def.fight,
-    evade: def.evade,
+    // An X evade (Eater of the Depths: "X is the current depth level") is -2 there too.
+    evade: def.evade === -2 ? 0 : def.evade,
     health: scaled(def.health, def.healthPerInvestigator === true),
     // ArkhamDB leaves out an enemy's 0 damage or horror.
     damage: def.damage ?? (enemy ? 0 : undefined),
@@ -198,7 +200,8 @@ type CheckedPack =
   | 'tof'
   | 'tbb'
   | 'hote'
-  | 'tcoa';
+  | 'tcoa'
+  | 'tdoy';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -364,6 +367,11 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     campaign: 'The City of Archives',
     pack: 'tcoa',
     cards: cityOfArchivesOwnCardDefs,
+  },
+  {
+    campaign: 'The Depths of Yoth',
+    pack: 'tdoy',
+    cards: depthsOfYothOwnCardDefs,
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);

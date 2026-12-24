@@ -64,6 +64,8 @@ export type Event =
   | ConnectionChanged
   | MapAdded
   | LayoutCellSet
+  | EmptySpacePlaced
+  | EmptySpaceRemoved
   | LocationPutInFrontOf
   | LocationExplored
   | LocationCovered
@@ -76,6 +78,7 @@ export type Event =
   | DecisionWithdrawn
   | AgendaAdvanced
   | AgendaAdvanceHeld
+  | StageCardFlippedBack
   | ReminderAdded
   | ReminderRemoved
   | CardBlanked
@@ -294,6 +297,23 @@ export interface LayoutCellSet {
   at: GridCell;
 }
 
+/** Empty space now lies in cell `at` of map `mapId` (`GameMap.emptySpace`). Produced by `PlaceEmptySpace`. */
+export interface EmptySpacePlaced {
+  type: 'EmptySpacePlaced';
+  mapId: MapId;
+  at: GridCell;
+}
+
+/**
+ * The empty space in cell `at` of map `mapId` is gone, its card back in its owner's deck.
+ * Produced by `RemoveEmptySpace`, and by `PutLocationIntoPlay` before the location takes the cell.
+ */
+export interface EmptySpaceRemoved {
+  type: 'EmptySpaceRemoved';
+  mapId: MapId;
+  at: GridCell;
+}
+
 /**
  * The location `cardId` lies in front of `investigatorId` (`CardInstance.inFrontOf`). Produced by
  * `PutLocationIntoPlay` with `inFrontOf`, after the location's `CardMoved`.
@@ -493,6 +513,16 @@ export interface ReminderRemoved {
 /** Like `AgendaAdvanced`, for the act deck. Produced by `Advance` of the act. */
 export interface ActAdvanced {
   type: 'ActAdvanced';
+  cardId: InstanceId;
+}
+
+/**
+ * The advancing agenda or act `cardId` turns back over as its reverse side says
+ * (`GameMeta.flippingBack`), so the advance keeps it current (`completeAdvance`). Produced by
+ * `FlipBackOver`.
+ */
+export interface StageCardFlippedBack {
+  type: 'StageCardFlippedBack';
   cardId: InstanceId;
 }
 
