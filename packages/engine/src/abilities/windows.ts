@@ -244,6 +244,14 @@ export function windowsOpenedBy(
       if (event.to.kind === 'victoryDisplay' || isBeneathAct(state, event.to))
         return addedToVictoryDisplay(state, event.cardId);
       return enteredPlay(state, event);
+    case 'CurrentCardChanged': {
+      // The doom gathers on Azathoth as the last agenda goes on: its "10 or more doom" is checked
+      // then, not only at the next doom placed.
+      const gatheredOn = event.deck === 'agenda' ? doomGatheredOn(ctx, state) : undefined;
+      if (gatheredOn === undefined) return [];
+      const window = { on: 'tokensPlaced', token: 'doom' } as const;
+      return openFor(state, { window, subjectId: gatheredOn.id }, 'self');
+    }
     case 'TokensChanged': {
       if (event.delta <= 0) return [];
       const window = { on: 'tokensPlaced', token: event.token } as const;

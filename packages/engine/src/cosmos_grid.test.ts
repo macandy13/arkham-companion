@@ -84,7 +84,7 @@ describe('locations connected to each adjacent location (connectsAdjacent)', () 
       goesOnWithoutAgenda: { doomOn: cardCode('azathoth') },
     });
     const { context, state: initial } = cosmos({ gateAt: at(2, 1), withAgenda: false })
-      .withAgenda(agenda, finalCountdown)
+      .withAgenda(instanceId('the_final_countdown'), finalCountdown)
       .start();
 
     const { state } = runFrom(context, initial, [{ type: 'Advance', deck: 'agenda' }]);
