@@ -279,7 +279,10 @@ export interface EnemyView {
    * out while there are none (`otherTokens`).
    */
   otherTokens?: CardTokens;
-  /** The keys on it, which go to whoever defeats it (Rules Reference, "Keys"); left out while none. */
+  /**
+   * The keys on it; left out while none. The investigator who causes it to leave play takes them,
+   * otherwise they go to its location (Rules Reference, "Keys").
+   */
   keys?: Key[];
 }
 
@@ -352,7 +355,10 @@ interface LocationViewBase {
    * location), left out while there are none (`otherTokens`).
    */
   otherTokens?: CardTokens;
-  /** The keys on it, which an investigator takes once it has no clues; left out while none. */
+  /**
+   * The keys on it, which an investigator at it may take as a [free] ability once it has no clues;
+   * left out while none.
+   */
   keys?: Key[];
   investigators?: InvestigatorId[];
   cards?: CardName[];

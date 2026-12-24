@@ -24,8 +24,9 @@ export function ScenarioKeys({ board }: { board: BoardView }) {
         return t('keys.controlledBy', {
           investigator: board.investigator(place.investigatorId).name,
         });
+      default:
+        return assertNever(place);
     }
-    return assertNever(place);
   };
   return (
     <ul aria-label={t('keys.title')}>

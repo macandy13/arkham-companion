@@ -29,10 +29,10 @@ import { TokenPicture } from './TokenPicture';
  * A red badge on its rim shows its damage and one across from it its doom, each pulsing with the
  * change (`RisingDelta`), a badge in a free corner each other token a card placed on it (clues on
  * a Fanatic: `otherTokens`, MH.1a) and each key on it as its chaos token (`EnemyView.keys`,
- * MC8.12b), which goes to whoever defeats it, and an exhausted enemy's initial lies on its side, like
+ * MC8.12b), which the investigator who causes it to leave play takes, and an exhausted enemy's initial lies on its side, like
  * the exhausted card turned sideways (`data-exhausted`). A brass bookmark in the next free corner
- * shows that `reminders` lie on it (MH.4d3), which its details list; with all three other kinds of
- * token on it as well (clues, horror, resources), rare enough to accept, it shares the first's corner. Its accessible name says the
+ * shows that `reminders` lie on it (MH.4d3), which its details list; with three other kinds of
+ * token or keys on it as well, rare enough to accept, it shares the first's corner. Its accessible name says the
  * same, with whom of `investigators` it is engaged with and how many reminders lie on it. With `drag` it can be dragged; a `ghost` is the copy
  * that follows the pointer. With `tokenDrag` a token can be dragged off its doom badge or a badge
  * of another kind instead (MH.1d), and with `damageDrag` a damage off its damage badge. Its id
