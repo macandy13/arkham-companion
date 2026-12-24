@@ -1,4 +1,4 @@
-import { keyPlace, keysOf, type Key, type KeyPlace } from './keys';
+import { keyPlace, keysControlledBy, keysOf, keysOnCard, type Key, type KeyPlace } from './keys';
 import { handWrittenRecords, type HandWrittenRecord } from './campaign/campaign_log';
 import { resolutionIds } from './campaign/resolution';
 import { poolTokensLeft, type PoolToken } from './chaos_bag';
@@ -214,6 +214,8 @@ export interface InvestigatorView {
   horror: number;
   /** Doom on their player cards (their `doom` tokens), left out while there is none. */
   doom?: number;
+  /** The keys they control (Rules Reference, "Keys"), in `BoardView.keys` order; left out while none. */
+  keys?: Key[];
   /**
    * The hand size they discard down to in the upkeep phase (`handSize`), left out while the
    * cards in play leave it at the printed 8.
@@ -277,6 +279,8 @@ export interface EnemyView {
    * out while there are none (`otherTokens`).
    */
   otherTokens?: CardTokens;
+  /** The keys on it, which go to whoever defeats it (Rules Reference, "Keys"); left out while none. */
+  keys?: Key[];
 }
 
 /**
@@ -348,6 +352,8 @@ interface LocationViewBase {
    * location), left out while there are none (`otherTokens`).
    */
   otherTokens?: CardTokens;
+  /** The keys on it, which an investigator takes once it has no clues; left out while none. */
+  keys?: Key[];
   investigators?: InvestigatorId[];
   cards?: CardName[];
   attachments?: CardName[];
@@ -1795,6 +1801,7 @@ function freshInvestigatorView(
     sanity: limits.sanity,
     horror: heldTokens(investigator, 'horror'),
     ...(investigator.tokens.doom === undefined ? {} : { doom: investigator.tokens.doom }),
+    ...listIfAny('keys', keysControlledBy(state, investigator.id)),
     ...(hand === PRINTED_HAND_SIZE ? {} : { handSize: hand }),
     skills: investigator.skills,
     ...(investigator.skillBoosts === undefined ? {} : { boosts: investigator.skillBoosts }),
@@ -1841,6 +1848,7 @@ function enemyView(ctx: EngineContext, state: GameState, enemy: CardInstance): E
     ...(enemy.exhausted ? { exhausted: true as const } : {}),
     ...listIfAny('attachments', cardNamesIn(ctx, state, { kind: 'attachedTo', hostId: enemy.id })),
     ...otherTokens(enemy, ['damage', 'doom']),
+    ...listIfAny('keys', keysOnCard(state, enemy.id)),
   };
 }
 
@@ -1910,6 +1918,7 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
     clues: location.tokens.clue ?? 0,
     ...(location.tokens.doom ? { doom: location.tokens.doom } : {}),
     ...otherTokens(location, ['clue', 'doom']),
+    ...listIfAny('keys', keysOnCard(state, location.id)),
     ...listIfAny(
       'investigators',
       present.map((inv) => inv.id),

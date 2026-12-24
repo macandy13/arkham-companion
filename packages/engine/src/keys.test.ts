@@ -360,3 +360,29 @@ describe('the keys of an eliminated investigator', () => {
     expect(table.board.keys).toEqual([{ key: 'skull', place: onCard(lobby) }]);
   });
 });
+
+describe('the keys in the views of the cards that hold them', () => {
+  const lodgeJailor = instanceId('lodge_jailor');
+  const table = PlayTable.start(
+    newGame()
+      .withLocation(lobby, blankLocation('lobby'), { revealed: true })
+      .withInvestigator(alice, { locationId: lobby })
+      .withCard(lodgeJailor, blankEnemy('Lodge Jailor'), engagedWith(alice))
+      .withSetAsideKeys(['skull', 'cultist', 'tablet']),
+  );
+  moveKeys(table, ['skull'], onCard(lobby));
+  moveKeys(table, ['cultist'], onCard(lodgeJailor));
+  moveKeys(table, ['tablet'], heldBy(alice));
+
+  it.each<{ holder: string; keys: () => readonly Key[] | undefined; expected: Key[] }>([
+    { holder: 'the Lobby', keys: () => table.board.location(lobby).keys, expected: ['skull'] },
+    {
+      holder: 'the Lodge Jailor',
+      keys: () => table.board.enemy(lodgeJailor).keys,
+      expected: ['cultist'],
+    },
+    { holder: 'Alice', keys: () => table.board.investigator(alice).keys, expected: ['tablet'] },
+  ])('lists the keys on $holder', ({ keys, expected }) => {
+    expect(keys()).toEqual(expected);
+  });
+});
