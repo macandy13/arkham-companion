@@ -112,8 +112,9 @@ function inFrontConnections(ctx: EngineContext, state: GameState): Edge[] {
 /**
  * The connections a card such as Before the Black Throne's agendas makes between adjacent
  * locations (`CardStats.connectsAdjacent`): one two-way edge for each pair of locations of one map
- * one card step apart in its layout, none while no such card is in play or went on (`agendaGoneOn`). Derived from the layout,
- * so a location entering play next to another needs nothing kept in sync.
+ * one card step apart in its layout, none while no such card is in play or has gone on as the
+ * last agenda (`agendaGoneOn`). Derived from the layout, so a location entering play next to
+ * another needs nothing kept in sync.
  */
 function adjacentConnections(ctx: EngineContext, state: GameState): Edge[] {
   const goneOn = agendaGoneOn(ctx, state);
