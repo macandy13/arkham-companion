@@ -53,6 +53,8 @@ import { heartOfTheEldersCards } from './heart_of_the_elders/cards';
 import { heartOfTheEldersPartOne } from './heart_of_the_elders/part_one';
 import { heartOfTheEldersPartTwo } from './heart_of_the_elders/part_two';
 import { heartOfTheEldersPartTwoCards } from './heart_of_the_elders/part_two_cards';
+import { cityOfArchivesCards } from './the_city_of_archives/cards';
+import { theCityOfArchives } from './the_city_of_archives/scenario';
 import { theBoundaryBeyond } from './the_boundary_beyond/scenario';
 import { threadsOfFateCards } from './threads_of_fate/cards';
 import { threadsOfFate } from './threads_of_fate/scenario';
@@ -140,6 +142,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     cards: heartOfTheEldersPartTwoCards,
     textKey: 'heartOfTheEldersPartTwo',
   },
+  { definition: theCityOfArchives, cards: cityOfArchivesCards, textKey: 'theCityOfArchives' },
   {
     definition: disappearanceAtTheTwilightEstate,
     // The missing persons are no player's investigators, so the scenario brings their cards.

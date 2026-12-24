@@ -77,6 +77,7 @@ describe('offeredTargets', () => {
         'the-boundary-beyond',
         'heart-of-the-elders-part-1',
         'heart-of-the-elders-part-2',
+        'the-city-of-archives',
         'disappearance-at-the-twilight-estate',
         'the-witching-hour',
         'at-deaths-doorstep',
@@ -125,6 +126,7 @@ describe('offeredTargets', () => {
         'the-boundary-beyond',
         'heart-of-the-elders-part-1',
         'heart-of-the-elders-part-2',
+        'the-city-of-archives',
       ],
     },
     {
