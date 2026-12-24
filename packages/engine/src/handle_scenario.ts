@@ -229,7 +229,8 @@ export function handleReplaceStageDeck(
 
 /**
  * `Advance`, second step, which `handle` runs after the
- * forced effects of the first step: the advanced card leaves the game and the
+ * forced effects of the first step: the advanced card leaves the game (unless its
+ * reverse side placed it somewhere, such as the victory display) and the
  * next card becomes current. When that was the last card, the scenario ends
  * with the command's `resolution` unless the reverse side already ended it or
  * raised a decision whose answer chose the resolution.
@@ -267,8 +268,11 @@ export function completeAdvance(
   const nextId = to ?? nextCardId(state, cmd, card.id);
   // A question that chose no resolution (a prey tie, say) leaves the fallback to end it.
   const decided = state.meta.ended === true || (asked && resolution === undefined);
+  // Its reverse side already placed it ("Place this act in the victory display", Turn Back
+  // Time's acts): it stays there instead of leaving the game.
+  const placed = !sameZone(card.zone, deckZone(cmd));
   const replaced: (CardMoved | CurrentCardChanged)[] = [
-    moveCardEvent(card, { kind: 'outOfGame' }),
+    ...(placed ? [] : [moveCardEvent(card, { kind: 'outOfGame' })]),
     ...(to === undefined ? [] : toTopOfDeck(ctx, state, cmd, card.id, to)),
     currentCardChanged(cmd, nextId),
   ];

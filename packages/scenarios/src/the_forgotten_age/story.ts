@@ -132,4 +132,6 @@ export const FORGOTTEN_AGE_STORY = {
   fabricOfTimeUnwoven: 'fabricOfTimeUnwoven',
   /** "The investigators turned back time." (Shattered Aeons, Resolution 5: the epilogue leads to Turn Back Time). */
   turnedBackTime: 'turnedBackTime',
+  /** "The investigators sealed the Relic of Ages forever." (Turn Back Time, Resolution 1). */
+  sealedTheRelicOfAgesForever: 'sealedTheRelicOfAgesForever',
 } as const;
