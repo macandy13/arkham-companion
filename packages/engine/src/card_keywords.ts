@@ -25,6 +25,7 @@ export function cardKeywords(
       (cardStats(ctx.cards, source.code).keywordGrants ?? []).filter(
         (grant) =>
           !includesAny(traitsOf(ctx, state, card), grant.exceptTraits) &&
+          (grant.codes === undefined || grant.codes.includes(card.code)) &&
           (grant.unique === undefined ||
             grant.unique === (cardStats(ctx.cards, card.code).unique === true)) &&
           (grant.whileAt === undefined || isAtLocationMatching(ctx, state, card, grant.whileAt)) &&
