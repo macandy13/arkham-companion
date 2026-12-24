@@ -3,8 +3,8 @@ import type { HTMLAttributes, Ref } from 'react';
 import './game_tokens.css';
 
 /**
- * The game's tokens that lie on the table and on cards, each with a face of its own (MD.8), In
- * the Clutches of Chaos's breaches last.
+ * The game's tokens that lie on the table and on cards, each with a face of its own (MD.8). In
+ * the Clutches of Chaos's breaches come last.
  */
 export const GAME_TOKEN_KINDS = ['clue', 'doom', 'damage', 'horror', 'resource', 'breach'] as const;
 export type GameTokenKind = (typeof GAME_TOKEN_KINDS)[number];
