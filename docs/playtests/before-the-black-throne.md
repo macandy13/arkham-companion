@@ -7,7 +7,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 - Play In the Clutches of Chaos and Twist of Fate first: "the path winds before you" sets the resources the setup asks for, and the fate and mementos in the log pick act 3's endings. A standalone game has no fate and no mementos, so act 3 ends with Resolution 4.
 - Check the chaos bag the app lists: The Circle Undone's bag for the difficulty, with the tokens the earlier choices added.
-- Until the Cosmos screen (MC8.3c) lands, the Cosmos draw asks its questions in the decision dialog.
+- Until the Cosmos screen (MC8.3c #2323) lands, the Cosmos draw asks its questions in the decision dialog.
 
 ## What to check, in game order
 
@@ -39,6 +39,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **Act 3, What Must Be Done**
 
+- [ ] The Cosmos draw works as on acts 1 and 2.
 - [ ] The objective (the lead at The Black Throne with no clues on it) is done by hand.
 - [ ] As it advances, the lead picks among "Join the pipers" (two of: accepted your fate, Mesmerizing Flute, Ritual Components), "Weave a barrier" (two of: rejected your fate, Scrap of Torn Shadow, Wisp of Spectral Mist) and "Neither: the Black Book"; with neither way open the game ends with Resolution 4 at once.
 
