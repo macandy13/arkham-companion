@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { blankLocation, instanceId, investigatorId, newGame, PlayTable } from '@arkham/engine';
+import {
+  blankLocation,
+  instanceId,
+  investigatorId,
+  moveKey,
+  newGame,
+  PlayTable,
+} from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { PlayingOn } from '../state/gameActions.test_support';
 import { KeyMoves, ScenarioKeys } from './ScenarioKeys';
@@ -21,12 +28,8 @@ describe('the scenario page’s keys', () => {
       .withInvestigator(roland, { name: 'Roland Banks', locationId: lobby })
       .withSetAsideKeys(['skull', 'cultist', 'tablet']),
   );
-  table.play({ type: 'MoveKey', key: 'cultist', to: { kind: 'card', cardId: lobby } });
-  table.play({
-    type: 'MoveKey',
-    key: 'tablet',
-    to: { kind: 'investigator', investigatorId: roland },
-  });
+  table.play(moveKey('cultist', { kind: 'card', cardId: lobby }));
+  table.play(moveKey('tablet', { kind: 'investigator', investigatorId: roland }));
 
   it('lists each key with where it is: set aside, on the Lobby or controlled by Roland', () => {
     render(
@@ -72,7 +75,7 @@ describe('moving a key by hand from the scenario page', () => {
         .withInvestigator(roland, { name: 'Roland Banks', locationId: lobby })
         .withSetAsideKeys(['skull']),
     );
-    table.play({ type: 'MoveKey', key: 'skull', to: { kind: 'card', cardId: lobby } });
+    table.play(moveKey('skull', { kind: 'card', cardId: lobby }));
     return table;
   };
 

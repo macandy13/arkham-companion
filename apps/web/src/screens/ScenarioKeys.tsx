@@ -46,10 +46,10 @@ export function ScenarioKeys({ board }: { board: BoardView }) {
 
 /**
  * The Keys group of the scenario page's action row (MC8.12b): a Move to… pill per key whose menu
- * lists every other place it can go, set aside, on a location or an enemy in play, or to an active
- * investigator, each a `MoveKey` the players carry out by hand, as a card's "place the [skull] key
+ * lists every other place it can go, set aside, on a location, an enemy or a story asset in play,
+ * or to an active investigator, each a `MoveKey` the players carry out by hand, as a card's "place the [skull] key
  * on …" or a correction asks. Taking and giving keys by the rules sit on the location's details;
- * this is for everything else, such as giving only some keys. None in a scenario without keys.
+ * this is for everything else, such as a card's "place the [skull] key on …" the app doesn't carry out. None in a scenario without keys.
  */
 export function KeyMoves({ board }: { board: BoardView }) {
   const { actions, busy } = usePlay();

@@ -18,13 +18,13 @@
 - As an [action] ability, an investigator gives any number of their keys to another investigator at the same location.
   Test: [`packages/engine/src/keys.test.ts › giving keys › lets Alice give the skull key to Bob in the Lobby`](../../packages/engine/src/keys.test.ts#L117)
   Test: [`packages/engine/src/keys.test.ts › giving keys › refuses Alice giving $case`](../../packages/engine/src/keys.test.ts#L151)
-  The play screen offers it on the location's details to the investigator whose turn it is, as an [action] ability is taken on one's own turn: all their keys, or with several one key at a time.
+  The play screen offers it on the location's details to the investigator whose turn it is, as an [action] ability is taken on one's own turn: all their keys, or any selection of them, for one action.
   Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › the location details › the keys on a location and in alder’s hands › lets alder give the skull key to bea for an action`](../../apps/web/src/map/MapBoard.test.tsx#L2429)
-  Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › the location details › the keys on a location and in alder’s hands › lets alder give bea only the tablet key of the two he holds, for an action`](../../apps/web/src/map/MapBoard.test.tsx#L2446)
+  Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › the location details › the keys on a location and in alder’s hands › lets alder give bea the skull and tablet keys of the three he holds, for one action`](../../apps/web/src/map/MapBoard.test.tsx#L2446)
   Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › the location details › the keys on a location and in alder’s hands › offers bea no giving of her skull key on alder’s turn`](../../apps/web/src/map/MapBoard.test.tsx#L2465)
 - The players can move any key the scenario set aside anywhere by hand, for the card effects the app doesn't carry out.
   Test: [`packages/engine/src/keys.test.ts › moving a key by hand › refuses $case`](../../packages/engine/src/keys.test.ts#L204)
-  Test: [`apps/web/src/screens/ScenarioKeys.test.tsx › moving a key by hand from the scenario page › gives the skull key to Roland Banks`](../../apps/web/src/screens/ScenarioKeys.test.tsx#L96)
+  Test: [`apps/web/src/screens/ScenarioKeys.test.tsx › moving a key by hand from the scenario page › gives the skull key to Roland Banks`](../../apps/web/src/screens/ScenarioKeys.test.tsx#L99)
 - Giving keys taken as an action costs one action and provokes attacks of opportunity, like any action but fight, evade, parley and resign ([Attacks of Opportunity](https://arkhamdb.com/rules#Attacks_of_Opportunity)).
   Test: [`packages/engine/src/keys.test.ts › giving keys as an action › costs Alice one of her actions on her turn`](../../packages/engine/src/keys.test.ts#L214)
   Test: [`packages/engine/src/keys.test.ts › giving keys as an action › costs Alice nothing as a free action`](../../packages/engine/src/keys.test.ts#L230)

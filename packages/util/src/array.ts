@@ -188,3 +188,22 @@ export function asArray<T>(value: T | readonly T[]): readonly T[] {
 function isList<T>(value: T | readonly T[]): value is readonly T[] {
   return Array.isArray(value);
 }
+
+/**
+ * Every non-empty selection of `items`, largest first, each keeping `items`' order and, within a
+ * size, in the order of their first differing item ("any number of their keys": all of them, then
+ * each but one, …, then each alone).
+ */
+export function nonEmptySubsets<T>(items: readonly T[]): T[][] {
+  return range(items.length)
+    .map((missing) => items.length - missing)
+    .flatMap((size) => combinations(items, size));
+}
+
+/** The selections of `size` of `items`, each keeping their order. */
+function combinations<T>(items: readonly T[], size: number): T[][] {
+  if (size === 0) return [[]];
+  return items.flatMap((item, i) =>
+    combinations(items.slice(i + 1), size - 1).map((rest) => [item, ...rest]),
+  );
+}

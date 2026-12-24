@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { assertNever, matchingFirst } from '@arkham/util';
+import { assertNever, matchingFirst, nonEmptySubsets } from '@arkham/util';
 import {
   type BoardView,
   type CardFaceView,
@@ -172,7 +172,7 @@ function LocationPage({
   onTest?: () => void;
 }) {
   const { actions, busy } = usePlay();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const offered = locationActions(board, location, actions);
   const printed = cardActionsOn(board, location.id);
   const revealable = !location.revealed;
@@ -257,6 +257,7 @@ function LocationPage({
     board,
     location,
     t,
+    i18n.language,
     (from, to, keys) => void actions.perform(giveKeys(from, to, keys)),
   );
   const moveAction = offered.find(({ key }) => key === 'moveAction');
@@ -519,42 +520,42 @@ function locationActions(
 }
 
 /**
- * The ways the investigator whose turn it is can give their keys at `location`, their own, each an
+ * The ways the investigator whose turn it is can give their keys at `location`, their own, each one
  * action (Rules Reference, "Keys": "any number of their keys to another investigator at the same
- * location"): to each other active investigator there, all their keys, and with more than one each
- * key alone, so a part of them is one action for one key or two of several. None between turns, at
- * another location or without keys: an [action] ability is taken on one's own turn.
+ * location"): to each other active investigator there, all their keys first, then every smaller
+ * selection of them (`nonEmptySubsets`, at most 15 for For the Greater Good's four keys). None
+ * between turns, at another location or without keys: an [action] ability is taken on one's own
+ * turn. `language` joins the keys' names into one ("Skull key and Tablet key").
  */
 function giveWays(
   board: BoardView,
   location: LocationView,
   t: TFunction,
+  language: string,
   give: (from: InvestigatorId, to: InvestigatorId, keys: readonly Key[]) => void,
 ): ActionWay[] {
   const turn = board.turn;
   if (turn === undefined || !location.investigators?.includes(turn)) return [];
   const keys = board.investigator(turn).keys ?? [];
   if (keys.length === 0) return [];
+  const names = new Intl.ListFormat(language, { type: 'conjunction' });
   return location.investigators
     .filter((id) => id !== turn && board.investigator(id).status === 'active')
     .flatMap((id) => {
       const investigator = board.investigator(id).name;
-      const all: ActionWay = {
-        key: id,
+      return nonEmptySubsets(keys).map((given) => ({
+        key: `${id}:${given.join(',')}`,
         actions: 1,
-        name: t('location.giveKeys', { investigator, count: 1 }),
-        onPick: () => give(turn, id, keys),
-      };
-      const each: ActionWay[] =
-        keys.length > 1
-          ? keys.map((key) => ({
-              key: `${id}:${key}`,
-              actions: 1,
-              name: t('location.giveKey', { key: keyName(key, t), investigator, count: 1 }),
-              onPick: () => give(turn, id, [key]),
-            }))
-          : [];
-      return [all, ...each];
+        name:
+          given.length === keys.length
+            ? t('location.giveKeys', { investigator, count: 1 })
+            : t('location.giveKey', {
+                key: names.format(given.map((key) => keyName(key, t))),
+                investigator,
+                count: 1,
+              }),
+        onPick: () => give(turn, id, given),
+      }));
     });
 }
 

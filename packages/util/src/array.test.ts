@@ -7,6 +7,7 @@ import {
   keptWithin,
   firstDifference,
   matchingFirst,
+  nonEmptySubsets,
   range,
   rotateTo,
   groupBy,
@@ -247,5 +248,26 @@ describe('asArray', () => {
     { name: 'keeps an empty list empty', value: [], list: [] },
   ])('$name', ({ value, list }) => {
     expect(asArray<string>(value)).toEqual(list);
+  });
+});
+
+describe('nonEmptySubsets', () => {
+  it.each([
+    { items: [], subsets: [] },
+    { items: ['skull'], subsets: [['skull']] },
+    {
+      items: ['skull', 'cultist', 'tablet'],
+      subsets: [
+        ['skull', 'cultist', 'tablet'],
+        ['skull', 'cultist'],
+        ['skull', 'tablet'],
+        ['cultist', 'tablet'],
+        ['skull'],
+        ['cultist'],
+        ['tablet'],
+      ],
+    },
+  ])('selects $subsets from $items', ({ items, subsets }) => {
+    expect(nonEmptySubsets(items)).toEqual(subsets);
   });
 });

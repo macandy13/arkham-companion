@@ -2443,10 +2443,10 @@ describe('MapBoard', () => {
         expect(table.board.investigator(alder).actions).toBe(2);
       });
 
-      it('lets alder give bea only the tablet key of the two he holds, for an action', async () => {
-        const table = aldersTurnWithKeys(['skull', 'tablet']);
-        table.play(moveKey('skull', { kind: 'investigator', investigatorId: alder }));
-        table.play(moveKey('tablet', { kind: 'investigator', investigatorId: alder }));
+      it('lets alder give bea the skull and tablet keys of the three he holds, for one action', async () => {
+        const table = aldersTurnWithKeys(['skull', 'cultist', 'tablet']);
+        for (const key of ['skull', 'cultist', 'tablet'] as const)
+          table.play(moveKey(key, { kind: 'investigator', investigatorId: alder }));
         render(
           <PlayingOn table={table}>
             <MapBoard board={table.board} />
@@ -2455,11 +2455,11 @@ describe('MapBoard', () => {
         tapOnce(tile('hallway'));
 
         tap('Ways to give keys');
-        tap('Give the Tablet key to bea · 1 action');
+        tap('Give the Skull key and Tablet key to bea · 1 action');
         await act(async () => {});
 
-        expect(table.board.investigator(bea).keys).toEqual(['tablet']);
-        expect(table.board.investigator(alder).keys).toEqual(['skull']);
+        expect(table.board.investigator(bea).keys).toEqual(['skull', 'tablet']);
+        expect(table.board.investigator(alder)).toMatchObject({ keys: ['cultist'], actions: 2 });
       });
 
       it('offers bea no giving of her skull key on alder’s turn', () => {
