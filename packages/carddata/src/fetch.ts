@@ -23,6 +23,8 @@ export const DEFAULT_PACKS = [
   'tof',
   'tbb',
   'hote',
+  'tcoa',
+  'tdoy',
 ];
 
 /** The ArkhamDB address of one pack's cards, encounter cards included, in `lang`. */

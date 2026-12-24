@@ -1,0 +1,370 @@
+import {
+  cardCode,
+  cardDbFrom,
+  changeCounter,
+  counterName,
+  counterOf,
+  decisionId,
+  encounterSetCode,
+  endScenario,
+  exploreAction,
+  fixed,
+  flipBackOver,
+  leadDecides,
+  not,
+  perInvestigator,
+  playingInCampaignMode,
+  resolutionId,
+  tokensOn,
+  trait,
+  whenAdvanced,
+  yourLocation,
+  type AbilityCondition,
+  type CardAction,
+  type CardDb,
+  type CardStats,
+} from '@arkham/engine';
+import { picturesOf, setBuilders, spawn } from '../card_builders';
+import { forgottenAgeEncounterCardDefs } from '../the_forgotten_age/encounter_sets';
+
+/** ArkhamDB encounter set code of The Depths of Yoth, The Forgotten Age's seventh scenario. */
+export const DEPTHS_OF_YOTH_SET = encounterSetCode('the_depths_of_yoth');
+
+/** ArkhamDB card codes of the scenario's cards that its definition refers to by name. */
+export const DEPTHS_OF_YOTH_CODES = {
+  reference: cardCode('04277'),
+  theDescentBegins: cardCode('04278'),
+  horrificDescent: cardCode('04279'),
+  endlessCaverns: cardCode('04280'),
+  cityOfBlood: cardCode('04281'),
+  furyThatShakesTheEarth: cardCode('04282'),
+  theRedDepths: cardCode('04283'),
+  vengeance: cardCode('04284'),
+  journeyToTheNexus: cardCode('04285'),
+  stepsOfYoth: cardCode('04286'),
+  cityOfTheSerpents: cardCode('04287'),
+  hallOfHeresy: cardCode('04288'),
+  crumblingPrecipice: cardCode('04289'),
+  cavernsOfYoth: cardCode('04290'),
+  forkedPath: cardCode('04291'),
+  bridgeOverNKai: cardCode('04292'),
+  brokenPassage: cardCode('04293'),
+  abandonedSite: cardCode('04294'),
+  brightCanyon: cardCode('04295'),
+  yig: cardCode('04296'),
+  pitWarden: cardCode('04297'),
+  eaterOfTheDepths: cardCode('04298'),
+  childrenOfValusia: cardCode('04299'),
+  lightlessShadow: cardCode('04300'),
+  bathophobia: cardCode('04301'),
+  serpentsIre: cardCode('04302'),
+  relicOfAgesRepossessThePast: cardCode('04303'),
+} as const;
+
+/**
+ * The Depths of Yoth's resolutions: R1 the investigators fall into the depths (agenda 7, or each
+ * investigator defeated earlier), R2 the nexus is near (act 1 at depth 5 or more, Campaign Mode
+ * only).
+ */
+export const DEPTHS_OF_YOTH_RESOLUTIONS = {
+  fellIntoTheDepths: resolutionId('R1'),
+  theNexusIsNear: resolutionId('R2'),
+} as const;
+
+/** "Current Depth" on the scenario reference card: the resources under it are the depth level. */
+export const CURRENT_DEPTH = counterName('Current Depth');
+
+const codes = DEPTHS_OF_YOTH_CODES;
+const build = setBuilders(DEPTHS_OF_YOTH_SET);
+const yothCave = ['Ancient', 'Cave', 'Yoth'];
+
+/** "[action] If there are no clues on your location: Explore." */
+const exploreWithoutCluesHere: CardAction = {
+  ...exploreAction(),
+  condition: { kind: 'valueOf', value: tokensOn(yourLocation(), 'clue'), max: 0 },
+};
+
+/** "If the current depth level is 5+ and you are playing in Campaign Mode", read after the +1. */
+const atTheNexus: AbilityCondition = {
+  kind: 'allOf',
+  conditions: [
+    { kind: 'valueOf', value: counterOf(CURRENT_DEPTH), min: 5 },
+    playingInCampaignMode(),
+  ],
+};
+
+/**
+ * Act 1b, One Level Deeper: 1 more on the current depth level, then R2 at depth 5 or more in
+ * Campaign Mode, otherwise the act flips back over for the next level. The level's reset in
+ * between (who is left behind, the pursuit, the locations set aside, the new start and
+ * exploration deck) the players do from the card.
+ */
+const oneLevelDeeper = whenAdvanced(
+  changeCounter(CURRENT_DEPTH, 1),
+  leadDecides(decisionId('oneLevelDeeper'), 'scenario.theDepthsOfYoth.oneLevelDeeper', [
+    {
+      id: 'nexus',
+      label: 'scenario.theDepthsOfYoth.oneLevelDeeper.nexus',
+      when: atTheNexus,
+      effects: [endScenario(DEPTHS_OF_YOTH_RESOLUTIONS.theNexusIsNear)],
+    },
+    {
+      id: 'deeper',
+      label: 'scenario.theDepthsOfYoth.oneLevelDeeper.deeper',
+      when: not(atTheNexus),
+      effects: [flipBackOver()],
+    },
+  ]),
+);
+
+/**
+ * The Depths of Yoth's own cards as printed, entered by hand from ArkhamDB, the connection symbols
+ * read from the card pictures. Its ten locations are single-sided: they wait set aside or in the
+ * exploration deck and come into play revealed. Rules are printed values, keywords and:
+ * - act 1's Explore action, only for an investigator whose location has no clues; its objective
+ *   at the end of the round for the investigators at Steps of Yoth; its reverse side adding 1 to
+ *   the current depth level, then R2 at depth 5 or more in Campaign Mode, otherwise flipping back
+ *   over (`oneLevelDeeper`);
+ * - Abandoned Site's shroud, the current depth level;
+ * - agenda 7 ending the game with R1.
+ * By hand (`docs/tasks/README.md`, the recipe's first pass), as the app has no pursuit area: each
+ * agenda's reverse side spawning the enemy in pursuit with the highest evade (and agenda 5's, 6's
+ * and 7's forced abilities), act 1b's reset of the level, Pit Warden's spawn in the pursuit area
+ * (the players choose where it goes), the Eater's spawn at a random set-aside location and its
+ * evade X, Yig's health per investigator and its abilities, the locations' forced abilities, costs
+ * and supply checks, Bridge over N'kai's shroud per vengeance point, the locations that count as
+ * vengeance in the victory display, the Relic's action, and every treachery.
+ */
+export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
+  build.agenda({ code: codes.theDescentBegins, name: 'The Descent Begins', stage: 1, doom: 3 }),
+  build.agenda({ code: codes.horrificDescent, name: 'Horrific Descent', stage: 2, doom: 3 }),
+  build.agenda({ code: codes.endlessCaverns, name: 'Endless Caverns', stage: 3, doom: 4 }),
+  build.agenda({ code: codes.cityOfBlood, name: 'City of Blood', stage: 4, doom: 4 }),
+  build.agenda({
+    code: codes.furyThatShakesTheEarth,
+    name: 'Fury That Shakes the Earth',
+    stage: 5,
+    doom: 5,
+  }),
+  build.agenda({ code: codes.theRedDepths, name: 'The Red Depths', stage: 6, doom: 5 }),
+  // Its objective, "If each investigator is defeated, advance this agenda", reads (→R1).
+  build.agenda({
+    code: codes.vengeance,
+    name: 'VENGEANCE',
+    stage: 7,
+    abilities: [whenAdvanced(endScenario(DEPTHS_OF_YOTH_RESOLUTIONS.fellIntoTheDepths))],
+  }),
+  build.act({
+    code: codes.journeyToTheNexus,
+    name: 'Journey to the Nexus',
+    stage: 1,
+    advance: {
+      kind: 'spendCluesAtRoundEnd',
+      decision: decisionId('journeyToTheNexus'),
+      clues: perInvestigator(3),
+      location: codes.stepsOfYoth,
+    },
+    actions: [exploreWithoutCluesHere],
+    abilities: [oneLevelDeeper],
+  }),
+  build.location({
+    code: codes.stepsOfYoth,
+    name: 'Steps of Yoth',
+    singleSided: true,
+    traits: ['Ancient', 'Forgotten', 'Yoth'],
+    shroud: 3,
+    cluesPerInvestigator: 0,
+    symbol: 'double_slash',
+    connectsTo: ['hourglass', 'square', 'triangle', 'diamond', 'heart'],
+  }),
+  build.location({
+    code: codes.cityOfTheSerpents,
+    name: 'City of the Serpents',
+    singleSided: true,
+    traits: yothCave,
+    shroud: 3,
+    cluesPerInvestigator: 1,
+    vengeance: 2,
+    symbol: 'diamond',
+    connectsTo: ['double_slash', 'comma', 'triangle', 't', 'square'],
+  }),
+  build.location({
+    code: codes.hallOfHeresy,
+    name: 'Hall of Heresy',
+    singleSided: true,
+    traits: yothCave,
+    shroud: 4,
+    cluesPerInvestigator: 1,
+    vengeance: 2,
+    symbol: 'triangle',
+    connectsTo: ['double_slash', 'diamond', 'circle', 'square', 't'],
+  }),
+  build.location({
+    code: codes.crumblingPrecipice,
+    name: 'Crumbling Precipice',
+    singleSided: true,
+    traits: yothCave,
+    shroud: 4,
+    cluesPerInvestigator: 0,
+    symbol: 'hourglass',
+    connectsTo: ['double_slash', 'tilde', 'heart', 't', 'comma'],
+  }),
+  build.location({
+    code: codes.cavernsOfYoth,
+    name: 'Caverns of Yoth',
+    singleSided: true,
+    traits: yothCave,
+    shroud: 1,
+    cluesPerInvestigator: 1,
+    symbol: 'comma',
+    connectsTo: ['circle', 'hourglass', 'heart', 'diamond', 'tilde'],
+  }),
+  build.location({
+    code: codes.forkedPath,
+    name: 'Forked Path',
+    singleSided: true,
+    traits: yothCave,
+    shroud: 2,
+    cluesPerInvestigator: 2,
+    symbol: 't',
+    connectsTo: ['circle', 'diamond', 'hourglass', 'square', 'triangle'],
+  }),
+  build.location({
+    code: codes.bridgeOverNKai,
+    name: "Bridge over N'kai",
+    singleSided: true,
+    traits: yothCave,
+    shroud: 2,
+    cluesPerInvestigator: 1,
+    symbol: 'heart',
+    connectsTo: ['double_slash', 'circle', 'comma', 'hourglass', 'tilde'],
+  }),
+  build.location({
+    code: codes.brokenPassage,
+    name: 'Broken Passage',
+    singleSided: true,
+    traits: yothCave,
+    shroud: 3,
+    cluesPerInvestigator: 0,
+    symbol: 'tilde',
+    connectsTo: ['circle', 'comma', 'hourglass', 'square', 'heart'],
+  }),
+  build.location({
+    code: codes.abandonedSite,
+    name: 'Abandoned Site',
+    singleSided: true,
+    traits: yothCave,
+    // "X is the current depth level."
+    shroud: 0,
+    cluesPerInvestigator: 1,
+    symbol: 'square',
+    connectsTo: ['double_slash', 'diamond', 'triangle', 't', 'tilde'],
+    modifiers: [{ value: 'shroud', of: 'self', by: { per: counterOf(CURRENT_DEPTH), by: 1 } }],
+  }),
+  build.location({
+    code: codes.brightCanyon,
+    name: 'Bright Canyon',
+    singleSided: true,
+    traits: yothCave,
+    shroud: 2,
+    cluesPerInvestigator: 2,
+    symbol: 'circle',
+    connectsTo: ['comma', 'tilde', 't', 'heart', 'triangle'],
+  }),
+  build.enemy({
+    code: codes.yig,
+    name: 'Yig',
+    traits: ['Ancient One', 'Serpent', 'Elite'],
+    unique: true,
+    fight: 4,
+    evade: 4,
+    // "Yig gets +6 [per_investigator] health": the printed 6 and the text's 6 per investigator.
+    health: { fixed: 6, perInvestigator: 6 },
+    damage: 3,
+    horror: 3,
+    victory: 5,
+    keywords: [{ name: 'hunter' }, { name: 'massive' }],
+  }),
+  build.enemy({
+    code: codes.pitWarden,
+    name: 'Pit Warden',
+    traits: ['Humanoid', 'Monster', 'Serpent'],
+    quantity: 3,
+    fight: 4,
+    evade: 1,
+    health: fixed(4),
+    damage: 1,
+    horror: 1,
+    vengeance: 1,
+    keywords: [
+      spawn(
+        "If Yig is in play, spawn Pit Warden at Yig's location. Otherwise, place Pit Warden in the pursuit area",
+      ),
+      { name: 'hunter' },
+    ],
+  }),
+  build.enemy({
+    code: codes.eaterOfTheDepths,
+    name: 'Eater of the Depths',
+    traits: ['Monster'],
+    fight: 5,
+    // "X is the current depth level."
+    evade: 0,
+    health: fixed(6),
+    damage: 3,
+    horror: 2,
+    victory: 2,
+    keywords: [
+      spawn('Put a random set-aside location into play and spawn Eater of the Depths there'),
+      { name: 'hunter' },
+      { name: 'massive' },
+    ],
+  }),
+  build.treachery({
+    code: codes.childrenOfValusia,
+    name: 'Children of Valusia',
+    traits: ['Scheme'],
+    quantity: 3,
+    byHand: true,
+  }),
+  build.treachery({
+    code: codes.lightlessShadow,
+    name: 'Lightless Shadow',
+    traits: ['Terror'],
+    quantity: 3,
+    byHand: true,
+  }),
+  build.treachery({
+    code: codes.bathophobia,
+    name: 'Bathophobia',
+    traits: ['Terror'],
+    quantity: 3,
+    byHand: true,
+  }),
+  build.treachery({
+    code: codes.serpentsIre,
+    name: "Serpent's Ire",
+    traits: ['Scheme'],
+    quantity: 2,
+    byHand: true,
+  }),
+  {
+    code: codes.relicOfAgesRepossessThePast,
+    name: 'Relic of Ages',
+    typeCode: 'asset',
+    unique: true,
+    traits: [trait('Item'), trait('Relic')],
+    encounterCode: DEPTHS_OF_YOTH_SET,
+    quantity: 1,
+    ...picturesOf(codes.relicOfAgesRepossessThePast, 'front'),
+  },
+];
+
+/** Every card the scenario plays with: its own and the shared Forgotten Age sets. */
+export const depthsOfYothCardDefs: readonly CardStats[] = [
+  ...depthsOfYothOwnCardDefs,
+  ...forgottenAgeEncounterCardDefs,
+];
+
+/** Card data for The Depths of Yoth; put it in the `EngineContext` to play it. */
+export const depthsOfYothCards: CardDb = cardDbFrom(depthsOfYothCardDefs);
