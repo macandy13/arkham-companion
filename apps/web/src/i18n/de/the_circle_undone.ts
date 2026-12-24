@@ -77,6 +77,23 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
       },
     },
+    beforeTheBlackThrone: {
+      setup: {
+        emptySpace:
+          'Legt auf jeden leeren Raum der Karte eine verdeckte Karte vom Deck des leitenden Ermittlers.',
+        pathWinds:
+          'Legt für jeden Strich neben „Der Weg windet sich vor euch“ im Kampagnenlogbuch 1 Ressource auf die Szenario-Übersichtskarte.',
+      },
+      resolution: {
+        finalChoice: {
+          question:
+            'Keziahs Schwarzes Buch bietet einen Ausweg: Unterschreibt es mit eurem Blut und nehmt einen neuen geheimen Namen an. Die Ermittler müssen entscheiden:',
+          sign: '„Es muss getan werden.“ (Das verdammt euch.)',
+          refuse: '„Ich weigere mich!“ (Das verdammt das Universum.)',
+        },
+        upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
+      },
+    },
     inTheClutchesOfChaos: {
       resolution: {
         anettesFate: {
@@ -110,6 +127,7 @@ export const theCircleUndoneTexts = {
     forTheGreaterGood: 'For the Greater Good',
     unionAndDisillusion: 'Union and Disillusion',
     inTheClutchesOfChaos: 'In the Clutches of Chaos',
+    beforeTheBlackThrone: 'Before the Black Throne',
   },
   campaigns: { theCircleUndone: 'The Circle Undone' },
   story: {
@@ -225,6 +243,12 @@ export const theCircleUndoneTexts = {
         yes: 'Die Ermittler haben die Kontrolle über die Silver Twilight Lodge übernommen.',
       },
       doomDrawsEverCloser: { yes: 'Das Verderben rückt immer näher.' },
+      azathothDevouredTheUniverse: { yes: 'Azathoth hat das Universum verschlungen.' },
+      azathothSlumbers: { yes: 'Azathoth schlummert … vorerst.' },
+      leadInvestigatorJoinedThePipers: {
+        yes: 'Der leitende Ermittler hat sich den Pfeifern Azathoths angeschlossen.',
+      },
+      signedTheBlackBook: { yes: 'Die Ermittler haben das Schwarze Buch Azathoths unterzeichnet.' },
       mementosDiscovered: 'Entdeckte Andenken',
       hereticsUnleashed: 'Auf Arkham losgelassene Häretiker',
       pathWindsBeforeYou: 'Der Weg windet sich vor euch',
