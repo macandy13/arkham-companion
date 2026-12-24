@@ -38,7 +38,7 @@ import {
   type ScenarioId,
 } from './ids';
 import { encounterPilesOfCode } from './encounter_decks';
-import { investigatorCard } from './investigator_cards';
+import { investigatorCard, type InvestigatorCard } from './investigator_cards';
 import { layoutOf, type Edge, type GridCell, type MapSpec } from './map';
 import { CommandRejected } from './rejection';
 import { nextInt, seedRng } from './rng';
@@ -587,7 +587,10 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
       const location = draft.investigatorLocations[seat.id];
       return {
         ...withTokenDelta(
-          withTrauma(startingInvestigator(ctx, seat, index), def.standIns ? undefined : log),
+          withTrauma(
+            startingInvestigator(ctx, seat, index, def.investigatorBody),
+            def.standIns ? undefined : log,
+          ),
           'clue',
           draft.investigatorClues,
         ),
@@ -677,26 +680,40 @@ function withTrauma(
   };
 }
 
-/** The investigator in `seat` as printed on their card, before any damage, horror or clues. */
+/**
+ * The investigator in `seat` as printed on their card, before any damage, horror or clues; in the
+ * `body` card's health, sanity and skills when the scenario names one
+ * (`ScenarioDefinition.investigatorBody`).
+ */
 function startingInvestigator(
   ctx: EngineContext,
   { id, code }: InvestigatorSeat,
   seat: number,
+  body?: InvestigatorCode,
 ): StartingInvestigator {
   const card = investigatorCard(ctx.cards, code);
   if (!card) throw new CommandRejected({ code: 'unknownInvestigatorCard', investigatorCode: code });
+  const stats = body === undefined ? card : bodyCard(ctx, body);
   return {
     id,
     code,
+    ...(body === undefined ? {} : { body }),
     name: card.name,
     seat,
-    health: card.health,
-    sanity: card.sanity,
+    health: stats.health,
+    sanity: stats.sanity,
     tokens: { resource: STARTING_RESOURCES },
-    skills: card.skills,
+    skills: stats.skills,
     ...(card.imageSrc === undefined ? {} : { imageSrc: card.imageSrc }),
     status: 'active',
   };
+}
+
+/** The investigator card `body` a scenario seats everyone in (`ScenarioDefinition.investigatorBody`). */
+function bodyCard(ctx: EngineContext, body: InvestigatorCode): InvestigatorCard {
+  const card = investigatorCard(ctx.cards, body);
+  if (!card) throw new CommandRejected({ code: 'unknownInvestigatorCard', investigatorCode: body });
+  return card;
 }
 
 /** Starting cards for an agenda or act deck, in deck order. */

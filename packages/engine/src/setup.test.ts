@@ -16,6 +16,7 @@ import {
   blankTreachery,
   cardCode,
   cardDbFrom,
+  cardDbWith,
   encounterSetCode,
   scenarioId,
   scenario,
@@ -910,6 +911,62 @@ describe('compileSetup of a scenario played by stand-ins', () => {
         }),
       ),
     ).toEqual(rejection);
+  });
+});
+
+describe('compileSetup with an investigator body (The City of Archives)', () => {
+  const archives = scenarioId('archives');
+  /** A Body of a Yithian: health 7, sanity 7, 2 in every skill. */
+  const yithianBody = {
+    code: investigatorCode('yithian_body'),
+    name: 'Body of a Yithian',
+    health: 7,
+    sanity: 7,
+    skills: { willpower: 2, intellect: 2, combat: 2, agility: 2 },
+  };
+  const archivesCtx = {
+    cards: cardDbWith(campaignContext.cards, [investigatorCardStats(yithianBody)]),
+    scenario: makeDefinition({ id: archives, investigatorBody: yithianBody.code }),
+  };
+  const rolandSeat = { id: investigatorId('roland'), code: roland.code };
+  /** Roland, with 2 physical trauma, before The City of Archives. */
+  const beforeArchives = makeCampaignLog({
+    investigators: [{ ...rolandMember, physicalTrauma: 2 }],
+    scenarioIds: [archives],
+    position: 0,
+  });
+
+  it('seats Roland in the body’s health, sanity, skills and card, keeping his name, picture and trauma', () => {
+    const [seated] = scenario.compileSetup(archivesCtx, {
+      seed: 1,
+      investigators: [rolandSeat],
+      campaign: beforeArchives,
+    }).investigators;
+
+    expect(seated).toMatchObject({
+      code: roland.code,
+      body: yithianBody.code,
+      name: 'Roland Banks',
+      health: 7,
+      sanity: 7,
+      skills: { willpower: 2, intellect: 2, combat: 2, agility: 2 },
+      tokens: { damage: 2, resource: 5 },
+    });
+    expect(seated?.imageSrc).toBe(roland.imageSrc);
+  });
+
+  it('rejects a body the cards lack', () => {
+    const withoutBody = { ...archivesCtx, cards: campaignContext.cards };
+
+    expect(
+      rejectionOf(() =>
+        scenario.compileSetup(withoutBody, {
+          seed: 1,
+          investigators: [rolandSeat],
+          difficulty: 'standard',
+        }),
+      ),
+    ).toEqual({ code: 'unknownInvestigatorCard', investigatorCode: 'yithian_body' });
   });
 });
 
