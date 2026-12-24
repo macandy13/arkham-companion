@@ -1,5 +1,5 @@
 {
-  "head": "643a15b74eef15259342b52464351111912d85fa",
+  "head": "c685f7a77dd3fea2d229f786bd08daeb7570e6ab",
   "behaviours": [
     {
       "texts": [
@@ -23,8 +23,31 @@
         "after": "after-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png"
       },
       "phone": {
-        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png",
-        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png"
+        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-4.png",
+        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-4.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "settings.spec.ts › change the settings",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_settings.spec.ts_change-the-settings.png",
+        "after": "after-golden-flow-picture_settings.spec.ts_change-the-settings.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "settings_screen.spec.ts › the settings with the unofficial fan project notice",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_settings_screen.spec.ts_the-settings-with-the-unofficial-fan-project-notice.png",
+        "after": "after-golden-screenshot_shots_settings_screen.spec.ts_the-settings-with-the-unofficial-fan-project-notice.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_settings_screen.spec.ts_the-settings-with-the-unofficial-fan-project-notice.png",
+        "after": "after-golden-screenshot-phone_shots_settings_screen.spec.ts_the-settings-with-the-unofficial-fan-project-notice.png"
       }
     }
   ]
