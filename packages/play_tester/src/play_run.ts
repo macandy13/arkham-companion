@@ -106,7 +106,8 @@ export function pastDeadline(
 }
 
 /**
- * Plays `run` with its bot until the game ends, a check fails (`pastDeadline` is one) or `stepCap` steps were tried, checking after every step.
+ * Plays `run` with its bot until the game ends, a check fails (`pastDeadline` is one) or
+ * `stepCap` steps were tried, checking after every step.
  */
 export function playRun(run: Run, { stepCap = STEP_CAP, roundCap = ROUND_CAP } = {}): RunResult {
   const table = setUpTable(run);
