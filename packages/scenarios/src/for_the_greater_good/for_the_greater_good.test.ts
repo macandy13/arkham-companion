@@ -2,30 +2,29 @@ import { describe, expect, it } from 'vitest';
 import {
   campaign,
   cardDbWith,
-  cardStats,
   emptyState,
   execute,
-  instanceId,
   keysOnCard,
   scenario,
   setAsideKeys,
   skillTestSuggestion,
   investigatorId,
-  zoneKey,
   type CampaignLog,
   type CardCode,
   type Difficulty,
   type GameState,
-  type InstanceId,
   type ScenarioOutcome,
   type ScenarioContext,
   type Zone,
 } from '@arkham/engine';
 import {
   campaignMember,
+  codesIn,
   investigators,
   investigatorSeats,
   makeCampaignLog,
+  namesIn,
+  onlyCopyOf,
   runFrom,
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
@@ -84,24 +83,6 @@ function started({
   return execute(ctx, emptyState(), setup).state;
 }
 
-/** The IDs of the cards in `zone`, top first. */
-function idsIn(state: GameState, zone: Zone): readonly InstanceId[] {
-  return state.order[zoneKey(zone)] ?? [];
-}
-
-/** The codes of the cards in `zone`, top first. */
-function codesIn(state: GameState, zone: Zone): CardCode[] {
-  return idsIn(state, zone).map((id) => state.cards[id]!.code);
-}
-
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return codesIn(state, zone).map((code) => cardStats(ctx.cards, code).name);
-}
-
-/** The instance of the one copy of `code`, wherever it is. */
-const only = (code: CardCode): InstanceId => instanceId(`${code}#1`);
-
 describe('For the Greater Good setup', () => {
   it.each<{
     log: string;
@@ -154,7 +135,7 @@ describe('For the Greater Good setup', () => {
       kept: ['Acolyte', 'Wizard of the Order', 'Knight of the Inner Circle', 'Cell Keeper'],
     },
   ])('builds the encounter deck for $log without $removed', ({ story, removed, kept }) => {
-    const deck = new Set(namesIn(started({ story }), { kind: 'encounterDeck' }));
+    const deck = new Set(namesIn(ctx.cards, started({ story }), { kind: 'encounterDeck' }));
 
     expect(removed.filter((name) => deck.has(name))).toEqual([]);
     expect(kept.filter((name) => !deck.has(name))).toEqual([]);
@@ -182,23 +163,27 @@ describe('For the Greater Good setup', () => {
 
 describe("For the Greater Good's locations being revealed", () => {
   it('puts the Vault and the Library into play when the Lounge is revealed, and August Lindquist in the Lounge with a key', () => {
-    const state = runFrom(ctx, started(), [
-      { type: 'RevealLocation', locationId: only(codes.lounge) },
+    const initial = started();
+    const state = runFrom(ctx, initial, [
+      { type: 'RevealLocation', locationId: onlyCopyOf(initial, codes.lounge) },
     ]).state;
 
     expect(codesIn(state, lodgeMap)).toEqual(expect.arrayContaining([codes.vault, codes.library]));
-    expect(state.cards[only(codes.augustLindquist)]?.zone).toEqual({
+    expect(state.cards[onlyCopyOf(initial, codes.augustLindquist)]?.zone).toEqual({
       kind: 'atLocation',
-      locationId: only(codes.lounge),
+      locationId: onlyCopyOf(initial, codes.lounge),
     });
-    expect(keysOnCard(state, only(codes.augustLindquist))).toHaveLength(1);
+    expect(keysOnCard(state, onlyCopyOf(initial, codes.augustLindquist))).toHaveLength(1);
   });
 
   it('puts the Inner Sanctum and both Sanctum Doorways into play unrevealed when the Lodge Catacombs are revealed', () => {
-    const state = runFrom(ctx, started(), [
-      { type: 'RevealLocation', locationId: only(codes.lodgeCatacombs) },
+    const initial = started();
+    const state = runFrom(ctx, initial, [
+      { type: 'RevealLocation', locationId: onlyCopyOf(initial, codes.lodgeCatacombs) },
     ]).state;
-    const sanctums = [codes.innerSanctum, codes.ceremonyRoom, codes.holdingCells].map(only);
+    const sanctums = [codes.innerSanctum, codes.ceremonyRoom, codes.holdingCells].map((code) =>
+      onlyCopyOf(initial, code),
+    );
 
     expect(sanctums.map((id) => [state.cards[id]?.zone, state.cards[id]?.faceUp])).toEqual(
       sanctums.map(() => [lodgeMap, false]),
@@ -213,70 +198,79 @@ describe("For the Greater Good's locations being revealed", () => {
       code: codes.lodgeCellarExpected,
     },
   ])('places a random set-aside key on $location once it is revealed', ({ story, code }) => {
-    const state = runFrom(ctx, started({ story }), [
-      { type: 'RevealLocation', locationId: only(code) },
+    const initial = started({ story });
+    const state = runFrom(ctx, initial, [
+      { type: 'RevealLocation', locationId: onlyCopyOf(initial, code) },
     ]).state;
 
-    expect(keysOnCard(state, only(code))).toHaveLength(1);
+    expect(keysOnCard(state, onlyCopyOf(initial, code))).toHaveLength(1);
     expect(setAsideKeys(state)).toHaveLength(3);
   });
 
   it.each<{ location: string; revealing: CardCode[]; code: CardCode }>([
     { location: 'the Vault', revealing: [codes.lounge], code: codes.vault },
     { location: 'the Inner Sanctum', revealing: [codes.lodgeCatacombs], code: codes.innerSanctum },
-  ])('places a random set-aside key on $location once it is revealed', ({ revealing, code }) => {
-    const state = runFrom(ctx, started(), [
-      ...revealing.map((brings) => ({ type: 'RevealLocation', locationId: only(brings) }) as const),
-      { type: 'RevealLocation', locationId: only(code) },
-    ]).state;
+  ])(
+    'places a random set-aside key on $location once it is revealed after the room that brings it',
+    ({ revealing, code }) => {
+      const initial = started();
+      const state = runFrom(ctx, initial, [
+        ...revealing.map(
+          (brings) =>
+            ({ type: 'RevealLocation', locationId: onlyCopyOf(initial, brings) }) as const,
+        ),
+        { type: 'RevealLocation', locationId: onlyCopyOf(initial, code) },
+      ]).state;
 
-    expect(keysOnCard(state, only(code))).toHaveLength(1);
-  });
+      expect(keysOnCard(state, onlyCopyOf(initial, code))).toHaveLength(1);
+    },
+  );
 });
 
 describe("For the Greater Good's act 1 advancing", () => {
   it('spawns Nathan Wick, Master of Initiation, in the Library with the Puzzle Box for members of the Lodge', () => {
-    const state = runFrom(ctx, started({ story: membersLog }), [
-      { type: 'Advance', deck: 'act' },
-    ]).state;
-    const nathan = state.cards[only(codes.nathanWick)];
+    const initial = started({ story: membersLog });
+    const state = runFrom(ctx, initial, [{ type: 'Advance', deck: 'act' }]).state;
+    const nathan = state.cards[onlyCopyOf(initial, codes.nathanWick)];
 
     expect([nathan?.code, nathan?.zone]).toEqual([
       codes.nathanWick,
-      { kind: 'atLocation', locationId: only(codes.library) },
+      { kind: 'atLocation', locationId: onlyCopyOf(initial, codes.library) },
     ]);
-    expect(state.cards[only(codes.puzzleBox)]?.zone).toEqual({
+    expect(state.cards[onlyCopyOf(initial, codes.puzzleBox)]?.zone).toEqual({
       kind: 'attachedTo',
-      hostId: only(codes.nathanWick),
+      hostId: onlyCopyOf(initial, codes.nathanWick),
     });
   });
 
   it('spawns Nathan Wick, Master of Indoctrination, in the Inner Sanctum with the Puzzle Box for intruders', () => {
-    const state = runFrom(ctx, started(), [{ type: 'Advance', deck: 'act' }]).state;
-    const nathan = state.cards[only(codes.nathanWick)];
+    const initial = started();
+    const state = runFrom(ctx, initial, [{ type: 'Advance', deck: 'act' }]).state;
+    const nathan = state.cards[onlyCopyOf(initial, codes.nathanWick)];
 
     expect([nathan?.code, nathan?.zone]).toEqual([
       codes.nathanWickIndoctrination,
-      { kind: 'atLocation', locationId: only(codes.innerSanctum) },
+      { kind: 'atLocation', locationId: onlyCopyOf(initial, codes.innerSanctum) },
     ]);
-    expect(state.cards[only(codes.puzzleBox)]?.zone).toEqual({
+    expect(state.cards[onlyCopyOf(initial, codes.puzzleBox)]?.zone).toEqual({
       kind: 'attachedTo',
-      hostId: only(codes.nathanWick),
+      hostId: onlyCopyOf(initial, codes.nathanWick),
     });
   });
   it('leaves the Library where the Lounge put it when Warm Welcome advances', () => {
-    const lounged = runFrom(ctx, started({ story: membersLog }), [
-      { type: 'RevealLocation', locationId: only(codes.lounge) },
+    const initial = started({ story: membersLog });
+    const lounged = runFrom(ctx, initial, [
+      { type: 'RevealLocation', locationId: onlyCopyOf(initial, codes.lounge) },
     ]).state;
     const state = runFrom(ctx, lounged, [{ type: 'Advance', deck: 'act' }]).state;
 
-    expect(state.cards[only(codes.nathanWick)]?.zone).toEqual({
+    expect(state.cards[onlyCopyOf(initial, codes.nathanWick)]?.zone).toEqual({
       kind: 'atLocation',
-      locationId: only(codes.library),
+      locationId: onlyCopyOf(initial, codes.library),
     });
-    expect(state.board.maps[SILVER_TWILIGHT_LODGE]?.layout[only(codes.library)]).toEqual(
-      LATER_CELLS.library,
-    );
+    expect(
+      state.board.maps[SILVER_TWILIGHT_LODGE]?.layout[onlyCopyOf(initial, codes.library)],
+    ).toEqual(LATER_CELLS.library);
   });
 });
 
@@ -285,29 +279,31 @@ describe("For the Greater Good's enemies and agenda 2", () => {
     { enemy: 'the Cell Keeper', story: undefined, code: codes.cellKeeper },
     { enemy: 'the Lodge Jailor', story: membersLog, code: codes.lodgeJailor },
   ])('puts 2 doom and a random set-aside key on $enemy as it enters play', ({ story, code }) => {
-    const state = runFrom(ctx, started({ story }), [
+    const initial = started({ story });
+    const state = runFrom(ctx, initial, [
       {
         type: 'MoveCard',
-        cardId: only(code),
-        to: { kind: 'atLocation', locationId: only(codes.lodgeCatacombs) },
+        cardId: onlyCopyOf(initial, code),
+        to: { kind: 'atLocation', locationId: onlyCopyOf(initial, codes.lodgeCatacombs) },
       },
     ]).state;
 
-    expect([state.cards[only(code)]?.tokens.doom, keysOnCard(state, only(code))]).toEqual([
-      2,
-      [expect.any(String)],
-    ]);
+    expect([
+      state.cards[onlyCopyOf(initial, code)]?.tokens.doom,
+      keysOnCard(state, onlyCopyOf(initial, code)),
+    ]).toEqual([2, [expect.any(String)]]);
   });
 
   it('makes The Greater Good, the back of Ends and Means, both the act and the agenda', () => {
-    const state = runFrom(ctx, started(), [
-      { type: 'Advance', deck: 'agenda', to: only(codes.endsAndMeans) },
+    const initial = started();
+    const state = runFrom(ctx, initial, [
+      { type: 'Advance', deck: 'agenda', to: onlyCopyOf(initial, codes.endsAndMeans) },
       { type: 'Advance', deck: 'agenda' },
     ]).state;
 
     expect([state.agenda.current, state.act.current, state.meta.ended]).toEqual([
-      only(codes.endsAndMeans),
-      only(codes.endsAndMeans),
+      onlyCopyOf(initial, codes.endsAndMeans),
+      onlyCopyOf(initial, codes.endsAndMeans),
       undefined,
     ]);
   });
@@ -326,8 +322,9 @@ describe('For the Greater Good ends', () => {
       resolution: GREATER_GOOD_RESOLUTIONS.hiddenFromTheLodge,
     },
   ])('ends with $resolution when The Four Keys advances for $log', ({ story, resolution }) => {
-    const state = runFrom(ctx, started({ story }), [
-      { type: 'Advance', deck: 'act', to: only(codes.theFourKeys) },
+    const initial = started({ story });
+    const state = runFrom(ctx, initial, [
+      { type: 'Advance', deck: 'act', to: onlyCopyOf(initial, codes.theFourKeys) },
       { type: 'Advance', deck: 'act' },
     ]).state;
 
@@ -335,13 +332,14 @@ describe('For the Greater Good ends', () => {
   });
 
   it('ends with R3 when the Summoned Beast is defeated', () => {
-    const state = runFrom(ctx, started(), [
+    const initial = started();
+    const state = runFrom(ctx, initial, [
       {
         type: 'MoveCard',
-        cardId: only(codes.summonedBeast),
-        to: { kind: 'atLocation', locationId: only(codes.lodgeCatacombs) },
+        cardId: onlyCopyOf(initial, codes.summonedBeast),
+        to: { kind: 'atLocation', locationId: onlyCopyOf(initial, codes.lodgeCatacombs) },
       },
-      { type: 'DefeatEnemy', enemyId: only(codes.summonedBeast) },
+      { type: 'DefeatEnemy', enemyId: onlyCopyOf(initial, codes.summonedBeast) },
     ]).state;
 
     expect([state.meta.ended, state.meta.resolution]).toEqual([
@@ -372,19 +370,53 @@ describe('For the Greater Good skull token', () => {
     'makes the skull $value on $difficulty with 2 doom on the Cell Keeper and 1 on the Acolyte',
     ({ difficulty, value }) => {
       const initial = started({ difficulty });
-      const lounge = { kind: 'atLocation', locationId: only(codes.lounge) } as const;
-      const acolyte = idsIn(initial, { kind: 'encounterDeck' }).find(
-        (id) => initial.cards[id]!.code === codes.acolyte,
-      )!;
+      const lounge = { kind: 'atLocation', locationId: onlyCopyOf(initial, codes.lounge) } as const;
+      const acolyte = Object.values(initial.cards).find((card) => card.code === codes.acolyte)!.id;
       const state = runFrom(ctx, initial, [
         // Each enters play with its own doom: 2 on the Cell Keeper, 1 on the Acolyte.
-        { type: 'MoveCard', cardId: only(codes.cellKeeper), to: lounge },
+        { type: 'MoveCard', cardId: onlyCopyOf(initial, codes.cellKeeper), to: lounge },
         { type: 'MoveCard', cardId: acolyte, to: lounge },
       ]).state;
 
       expect(skullValue(state)).toBe(value);
     },
   );
+});
+
+describe('For the Greater Good reference card', () => {
+  it.each<{
+    side: 'easyStandard' | 'hardExpert';
+    cultist: number;
+    tablet: number;
+    elderThing: number;
+    tabletRevealsAnother: boolean;
+  }>([
+    { side: 'easyStandard', cultist: -2, tablet: -3, elderThing: -3, tabletRevealsAnother: false },
+    { side: 'hardExpert', cultist: -2, tablet: -3, elderThing: -3, tabletRevealsAnother: true },
+  ])(
+    'reads the cultist $cultist, the tablet $tablet and the elder thing $elderThing on $side, the tablet revealing another: $tabletRevealsAnother',
+    ({ side, cultist, tablet, elderThing, tabletRevealsAnother }) => {
+      const tokens = forTheGreaterGood.reference?.[side];
+
+      expect([
+        tokens?.cultist?.modifier,
+        tokens?.cultist?.revealsAnother !== undefined,
+        tokens?.tablet?.modifier,
+        tokens?.elderThing?.modifier,
+        tokens?.tablet?.revealsAnother !== undefined,
+      ]).toEqual([cultist, true, tablet, elderThing, tabletRevealsAnother]);
+    },
+  );
+
+  it('has the Hard tablet reveal another token only while no Cultist enemy is in play', () => {
+    const condition = forTheGreaterGood.reference?.hardExpert.tablet?.revealsAnother?.condition;
+
+    expect(condition).toEqual({
+      kind: 'countOf',
+      of: { ref: 'eachEnemy', trait: 'Cultist' },
+      max: 0,
+    });
+  });
 });
 
 describe('For the Greater Good resolutions', () => {
@@ -395,6 +427,13 @@ describe('For the Greater Good resolutions', () => {
       change.kind === 'command' && change.command.type === 'RecordStory'
         ? [change.command.key]
         : [],
+    );
+  /** Whether the changes ask the players to upgrade their decks now, rather than after Interlude III. */
+  const upgradesDecks = (changes: Changes) =>
+    (changes ?? []).some(
+      (change) =>
+        change.kind === 'byHand' &&
+        change.textKey === 'scenario.forTheGreaterGood.resolution.upgradeDecks',
     );
   const offersThePuzzleBox = (changes: Changes) =>
     (changes ?? []).some(
@@ -410,41 +449,50 @@ describe('For the Greater Good resolutions', () => {
     outcome: ScenarioOutcome;
     records: string[];
     puzzleBox: boolean;
+    upgrades: boolean;
   }>([
     {
       ending: 'R1',
       outcome: { kind: 'resolution', id: GREATER_GOOD_RESOLUTIONS.sanfordTakesNotice },
       records: [CIRCLE_STORY.discoveredHowToOpenThePuzzleBox],
       puzzleBox: true,
+      upgrades: false,
     },
     {
       ending: 'R2',
       outcome: { kind: 'resolution', id: GREATER_GOOD_RESOLUTIONS.hiddenFromTheLodge },
       records: [CIRCLE_STORY.discoveredHowToOpenThePuzzleBox],
       puzzleBox: true,
+      upgrades: true,
     },
     {
       ending: 'R3',
       outcome: { kind: 'resolution', id: GREATER_GOOD_RESOLUTIONS.guardianDefeated },
       records: [CIRCLE_STORY.guardianOfTheTrapEmergedAndWasDefeated],
       puzzleBox: false,
+      upgrades: true,
     },
     {
       ending: 'no resolution',
       outcome: { kind: 'noResolution' },
       records: [CIRCLE_STORY.guardianOfTheTrapEmerged],
       puzzleBox: false,
+      upgrades: true,
     },
   ])(
-    'records $records after $ending, the Puzzle Box offered: $puzzleBox',
-    ({ outcome, records, puzzleBox }) => {
+    'records $records after $ending, the Puzzle Box offered: $puzzleBox, decks upgraded now: $upgrades',
+    ({ outcome, records, puzzleBox, upgrades }) => {
       // The game ends the same way for each row; the outcome passed in picks the steps.
       const ended = runFrom(ctx, started(), [
         { type: 'EndScenario', resolution: GREATER_GOOD_RESOLUTIONS.guardianDefeated },
       ]).state;
       const changes = campaign.proposeResolution(ctx, ended, greaterGoodResolutions, outcome);
 
-      expect([recordedIn(changes), offersThePuzzleBox(changes)]).toEqual([records, puzzleBox]);
+      expect([recordedIn(changes), offersThePuzzleBox(changes), upgradesDecks(changes)]).toEqual([
+        records,
+        puzzleBox,
+        upgrades,
+      ]);
     },
   );
 });

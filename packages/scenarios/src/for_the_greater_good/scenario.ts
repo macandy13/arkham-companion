@@ -2,6 +2,7 @@ import {
   eachEnemy,
   GRID_CELLS_PER_CARD,
   scenarioId,
+  thereAre,
   tokensOn,
   trait,
   type CardCode,
@@ -23,8 +24,11 @@ const codes = GREATER_GOOD_CODES;
 const sets = GREATER_GOOD_SETS;
 const oneCard = GRID_CELLS_PER_CARD;
 
+/** Each [[Cultist]] enemy in play. */
+const cultistEnemies = eachEnemy({ trait: trait('Cultist') });
+
 /** The doom on each [[Cultist]] enemy in play, which the skull counts. */
-const cultistDoom = tokensOn(eachEnemy({ trait: trait('Cultist') }), 'doom');
+const cultistDoom = tokensOn(cultistEnemies, 'doom');
 
 /** The skull's "-X. X is the highest number of doom on a [[Cultist]] enemy in play." (Easy/Standard). */
 const highestCultistDoom: CountedToken = {
@@ -135,7 +139,7 @@ export const forTheGreaterGood: ScenarioDefinition = {
   chaosBag: disappearanceAtTheTwilightEstate.chaosBag,
   referenceCode: codes.reference,
   // The tablet's and elder thing's doom on the Cultist enemies is moved by hand from the card's
-  // text.
+  // text, and so is the Hard/Expert elder thing's extra token when no Cultist enemy has doom.
   reference: referenceCard('forTheGreaterGood', {
     easyStandard: {
       skull: highestCultistDoom,
@@ -146,7 +150,7 @@ export const forTheGreaterGood: ScenarioDefinition = {
     hardExpert: {
       skull: totalCultistDoom,
       cultist: { value: -2, revealsAnother: revealAnother() },
-      tablet: -3,
+      tablet: { value: -3, revealsAnother: revealAnother(thereAre(cultistEnemies, { max: 0 })) },
       elderThing: -3,
     },
   }),

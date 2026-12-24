@@ -196,7 +196,9 @@ function lodgeLocation(
  * objective (R3). By hand, from the cards' texts: the locked and hidden doors (Lobby, Lodge
  * Cellar, Vault, Lodge Catacombs, Inner Sanctum) and the Lodge Gates' actions that open them, the
  * Library's shroud with the tablet key, the Ceremony Room's horror and the Holding Cells' search,
- * the agendas' forced abilities and agenda 1's back, Infiltrating the Lodge's reaction, act 2's
+ * the Lodge Gates' "Enemies cannot spawn at the Lodge Gates", the agendas' forced abilities,
+ * agenda 1's back, agenda 2's "loses aloof" for Silver Twilight enemies in a Sanctum location and,
+ * on its back, the Summoned Beast's spawn and the Puzzle Box's removal, Infiltrating the Lodge's reaction, act 2's
  * and act 3's objectives, the Summoned Beast's spawn and boosts, the enemies' other abilities and
  * Parleys, August Lindquist's Parley, the Puzzle Box and every treachery.
  */
@@ -207,8 +209,8 @@ export const greaterGoodOwnCardDefs: readonly CardStats[] = [
     name: 'Ends and Means',
     stage: 2,
     doom: 10,
-    // The Greater Good, its back, replaces the act and agenda decks; the Summoned Beast spawns at
-    // the Puzzle Box's location, which the players move by hand.
+    // The Greater Good, its back, replaces the act and agenda decks; the players spawn the
+    // Summoned Beast at the Puzzle Box's location and remove the box by hand.
     abilities: [whenAdvanced(becomeActAndAgenda())],
   }),
   {
