@@ -78,3 +78,11 @@ export const CIRCLE_STORY = {
   /** The "Mementos Discovered" list, the names of the mementos found so far. */
   mementosDiscovered: 'mementosDiscovered',
 } as const;
+
+/**
+ * "If `key` is recorded in your Campaign Log": the log condition that the flag record `key` is
+ * set, as the interludes ask it.
+ */
+export function recorded(key: string) {
+  return { kind: 'story' as const, story: { kind: 'flag' as const, key, value: true } };
+}

@@ -152,16 +152,36 @@ describe('The Circle Undone: Interlude IV, Twist of Fate, after In the Clutches 
     expect(pathWinds(log)).toBe(1);
   });
 
-  it.each<{ difficulty: Difficulty; token: string }>([
-    { difficulty: 'easy', token: '-3' },
-    { difficulty: 'standard', token: '-4' },
-    { difficulty: 'hard', token: '-5' },
-    { difficulty: 'expert', token: '-7' },
+  it.each<{ leader: string; asked: string; difficulty: Difficulty; token: string }>([
+    {
+      leader: 'Anette',
+      asked: CIRCLE_STORY.askedAnetteForAssistance,
+      difficulty: 'easy',
+      token: '-3',
+    },
+    {
+      leader: 'Anette',
+      asked: CIRCLE_STORY.askedAnetteForAssistance,
+      difficulty: 'standard',
+      token: '-4',
+    },
+    {
+      leader: 'Sanford',
+      asked: CIRCLE_STORY.askedSanfordForAssistance,
+      difficulty: 'hard',
+      token: '-5',
+    },
+    {
+      leader: 'Sanford',
+      asked: CIRCLE_STORY.askedSanfordForAssistance,
+      difficulty: 'expert',
+      token: '-7',
+    },
   ])(
-    'adds a $token token on $difficulty when the investigators asked Anette for help',
-    ({ difficulty, token }) => {
+    'adds a $token token on $difficulty when the investigators asked $leader for help',
+    ({ asked, difficulty, token }) => {
       const log = afterClutchesOfChaos({
-        story: { [CIRCLE_STORY.askedAnetteForAssistance]: flag },
+        story: { [asked]: flag },
         difficulty,
         earnedCards: [],
       });
@@ -176,5 +196,16 @@ describe('The Circle Undone: Interlude IV, Twist of Fate, after In the Clutches 
     const log = afterClutchesOfChaos({ story: {}, difficulty: 'standard', earnedCards: [] });
 
     expect(written(log).filter((command) => command.type === 'AddChaosToken')).toEqual([]);
+  });
+
+  it('ends with the deck upgrade In the Clutches of Chaos leaves to it', () => {
+    const log = afterClutchesOfChaos({ story: {}, difficulty: 'standard', earnedCards: [] });
+    const interlude = campaign.findDueInterlude(theCircleUndone, log);
+    const proposal = interlude && campaign.proposeInterlude(log, interlude, []);
+
+    expect(proposal?.kind === 'changes' && proposal.changes.at(-1)).toEqual({
+      kind: 'byHand',
+      textKey: 'story.theCircleUndone.twistOfFate.upgradeDecks',
+    });
   });
 });

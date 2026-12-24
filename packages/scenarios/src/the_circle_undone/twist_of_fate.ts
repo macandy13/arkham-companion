@@ -7,13 +7,7 @@ import {
 } from '@arkham/engine';
 import { inTheClutchesOfChaos } from '../in_the_clutches_of_chaos/scenario';
 import { SECRET_NAME_CODES } from '../the_secret_name/cards';
-import { CIRCLE_STORY } from './story';
-
-/** True when the flag record `key` is set. */
-const yes = (key: string) => ({
-  kind: 'story' as const,
-  story: { kind: 'flag' as const, key, value: true },
-});
+import { CIRCLE_STORY, recorded } from './story';
 
 /** "Record `amount` tally marks" next to "the path winds before you". */
 function tallyMarks(amount: number): InterludeStep {
@@ -64,9 +58,9 @@ export const twistOfFate: InterludeDefinition = {
       key: CIRCLE_STORY.pathWindsBeforeYou,
       value: { kind: 'count', value: 0 },
     },
-    { kind: 'when', condition: yes(CIRCLE_STORY.acceptedYourFate), then: [tallyMarks(1)] },
-    { kind: 'when', condition: yes(CIRCLE_STORY.askedAnetteForAssistance), then: allyHelps },
-    { kind: 'when', condition: yes(CIRCLE_STORY.askedSanfordForAssistance), then: allyHelps },
+    { kind: 'when', condition: recorded(CIRCLE_STORY.acceptedYourFate), then: [tallyMarks(1)] },
+    { kind: 'when', condition: recorded(CIRCLE_STORY.askedAnetteForAssistance), then: allyHelps },
+    { kind: 'when', condition: recorded(CIRCLE_STORY.askedSanfordForAssistance), then: allyHelps },
     {
       kind: 'when',
       condition: mementos(6),
@@ -78,7 +72,7 @@ export const twistOfFate: InterludeDefinition = {
       condition: { kind: 'earnedCard', card: SECRET_NAME_CODES.theBlackBook },
       then: [tallyMarks(1)],
     },
-    { kind: 'when', condition: yes(CIRCLE_STORY.doomDrawsEverCloser), then: [tallyMarks(2)] },
+    { kind: 'when', condition: recorded(CIRCLE_STORY.doomDrawsEverCloser), then: [tallyMarks(2)] },
     { kind: 'byHand', textKey: 'story.theCircleUndone.twistOfFate.upgradeDecks' },
   ],
 };

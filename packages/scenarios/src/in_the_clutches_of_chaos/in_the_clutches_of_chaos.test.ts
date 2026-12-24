@@ -416,6 +416,19 @@ describe('In the Clutches of Chaos resolutions', () => {
     expect(recordedBy(proposal)).toEqual([records]);
   });
 
+  it.each<{ ending: ResolutionId; answers: number[] }>([
+    { ending: CLUTCHES_OF_CHAOS_RESOLUTIONS.anetteDefeated, answers: [0] },
+    { ending: CLUTCHES_OF_CHAOS_RESOLUTIONS.sanfordDefeated, answers: [0] },
+    { ending: CLUTCHES_OF_CHAOS_RESOLUTIONS.anetteDoomDrawsCloser, answers: [] },
+    { ending: CLUTCHES_OF_CHAOS_RESOLUTIONS.sanfordDoomDrawsCloser, answers: [] },
+  ])('leaves the deck upgrade after $ending to Twist of Fate', ({ ending, answers }) => {
+    const proposal = proposalOf(ending, answers);
+
+    expect(
+      proposal?.kind === 'changes' && proposal.changes.filter((change) => change.kind === 'byHand'),
+    ).toEqual([]);
+  });
+
   it('records "Doom draws ever closer." when no resolution was reached', () => {
     // The game ends with any resolution; the outcome passed in picks the steps.
     const ended = runFrom(ctx, started({ story: undefined, players: 2, seed: 1 }), [
