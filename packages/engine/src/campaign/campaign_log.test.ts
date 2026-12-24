@@ -268,6 +268,21 @@ describe('logConditionHolds', () => {
     },
   );
 
+  it.each<{ game: string; team: LogFacts['investigators']; standalone: boolean }>([
+    { game: 'a standalone game, with no team', team: [], standalone: true },
+    { game: 'a campaign game of Roland', team: [rolandMember], standalone: false },
+  ])('answers "standalone" with $standalone for $game', ({ team, standalone }) => {
+    const facts: LogFacts = {
+      story: {},
+      playerCount: 1,
+      difficulty: 'standard',
+      chaosBag: [],
+      investigators: team,
+    };
+
+    expect(logConditionHolds(facts, { kind: 'standalone' })).toBe(standalone);
+  });
+
   it('counts no map a killed investigator carried', () => {
     const killedWithMap: LogFacts = {
       story: {},
