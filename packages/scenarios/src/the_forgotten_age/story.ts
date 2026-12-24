@@ -80,4 +80,24 @@ export const FORGOTTEN_AGE_STORY = {
    * (Heart of the Elders, Part 1, Resolution 1): a list, one entry per copy.
    */
   theJungleWatches: 'theJungleWatches',
+  /** "The investigators cooperated with the Yithians." (The City of Archives, the intro's choice). */
+  cooperatedWithYithians: 'cooperatedWithYithians',
+  /** "The investigators resisted captivity." (The City of Archives, the intro's choice). */
+  resistedCaptivity: 'resistedCaptivity',
+  /** "The investigators had their memories expunged." (The City of Archives, no resolution). */
+  hadMemoriesExpunged: 'hadMemoriesExpunged',
+  /**
+   * How many of act 2b's six tasks the investigators performed when The City of Archives ended
+   * with Resolution 1, 3 to 6: a count the players enter, which Those Held Captive turns into the
+   * process's outcome.
+   */
+  tasksCompleted: 'tasksCompleted',
+  /** "The process was perfected." (all 6 tasks: 4 bonus experience each). */
+  processWasPerfected: 'processWasPerfected',
+  /** "The process was successful." (5 tasks: 2 bonus experience each). */
+  processWasSuccessful: 'processWasSuccessful',
+  /** "The process backfired." (4 tasks: 1 bonus experience each). */
+  processBackfired: 'processBackfired',
+  /** "The process backfired spectacularly." (3 tasks). */
+  processBackfiredSpectacularly: 'processBackfiredSpectacularly',
 } as const;

@@ -1,0 +1,392 @@
+import {
+  cardCode,
+  cardDbFrom,
+  cardImagePath,
+  defeatEachInvestigator,
+  encounterSetCode,
+  endScenario,
+  fixed,
+  investigatorCardStats,
+  investigatorCode,
+  mapId,
+  putLocationIntoPlay,
+  resolutionId,
+  shuffleEncounterDiscard,
+  trait,
+  whenAdvanced,
+  GRID_CELLS_PER_CARD,
+  type CardDb,
+  type CardStats,
+  type GridCell,
+  type InvestigatorCard,
+} from '@arkham/engine';
+import { picturesOf, setBuilders, spawn } from '../card_builders';
+import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
+import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
+import { MIDNIGHT_MASKS_SETS, theMidnightMasksCardDefs } from '../the_midnight_masks/cards';
+
+/**
+ * ArkhamDB encounter set codes of The City of Archives, The Forgotten Age's sixth scenario: its
+ * own set and the Core Set's sets its setup gathers.
+ */
+export const CITY_OF_ARCHIVES_SETS = {
+  theCityOfArchives: encounterSetCode('the_city_of_archives'),
+  agentsOfYogSothoth: DEVOURER_BELOW_SETS.agentsOfYogSothoth,
+  lockedDoors: MIDNIGHT_MASKS_SETS.lockedDoors,
+  chillingCold: GATHERING_SETS.chillingCold,
+  strikingFear: GATHERING_SETS.strikingFear,
+} as const;
+
+/** ArkhamDB card codes of the scenario's cards that its definition refers to by name. */
+export const CITY_OF_ARCHIVES_CODES = {
+  reference: cardCode('04237'),
+  cityOfTheGreatRace: cardCode('04238'),
+  lostMemories: cardCode('04239'),
+  humanityFading: cardCode('04240'),
+  exploringPnakotus: cardCode('04241'),
+  restrictedAccess: cardCode('04242'),
+  repossession: cardCode('04243'),
+  bodyOfAYithian: cardCode('04244'),
+  arrivalChamber: cardCode('04245'),
+  restrainingChamber: cardCode('04246'),
+  ichorFilledChamber: cardCode('04247'),
+  northernCorridors: cardCode('04248'),
+  easternCorridors: cardCode('04249'),
+  westernCorridors: cardCode('04250'),
+  greatLibrary: cardCode('04251'),
+  yithianOrrery: cardCode('04252'),
+  laboratoryOfTheGreatRace: cardCode('04253'),
+  deconstructionRoom: cardCode('04254'),
+  towersOfPnakotus: cardCode('04255'),
+  theCustodian: cardCode('04256'),
+  keeperOfTheGreatLibrary: cardCode('04257'),
+  scientistOfYith: cardCode('04258'),
+  scholarFromYith: cardCode('04259'),
+  yithianObserver: cardCode('01177'),
+} as const;
+
+/** The City of Archives' resolution: R1 back in the investigators' own bodies (act 3). */
+export const CITY_OF_ARCHIVES_RESOLUTIONS = {
+  backToTheFuture: resolutionId('R1'),
+} as const;
+
+/** Pnakotus, the Yithians' city, on one map. */
+export const PNAKOTUS = mapId('pnakotus');
+
+const sets = CITY_OF_ARCHIVES_SETS;
+const codes = CITY_OF_ARCHIVES_CODES;
+const build = setBuilders(sets.theCityOfArchives);
+const pnakotus = ['Ancient', 'Pnakotus'];
+
+/** A map cell `column` and `row` cards from the top left. */
+export function cardCell(column: number, row: number): GridCell {
+  return { column: column * GRID_CELLS_PER_CARD, row: row * GRID_CELLS_PER_CARD };
+}
+
+/**
+ * Where act 1b puts each set-aside location into play. The guide shows only the starting
+ * layout, so these follow the printed connections: the Orrery, the Laboratory and the
+ * Deconstruction Room in a row above the Northern Corridors (the Laboratory connects to both
+ * others and to the corridors), the Towers between the Western and Eastern Corridors, the Great
+ * Library below the Western Corridors (both connect only to the Western Corridors).
+ */
+export const SET_ASIDE_LOCATION_CELLS = {
+  [codes.yithianOrrery]: cardCell(0, 0),
+  [codes.laboratoryOfTheGreatRace]: cardCell(1, 0),
+  [codes.deconstructionRoom]: cardCell(2, 0),
+  [codes.towersOfPnakotus]: cardCell(1, 2),
+  [codes.greatLibrary]: cardCell(0, 3),
+} as const;
+
+/**
+ * Body of a Yithian (04244), which every investigator plays the scenario in
+ * (`ScenarioDefinition.investigatorBody`): health 7, sanity 7, 2 in every skill, hand-entered
+ * from ArkhamDB as the app's investigator catalog lists no encounter cards.
+ */
+export const bodyOfAYithian: InvestigatorCard = {
+  code: investigatorCode(codes.bodyOfAYithian),
+  imageSrc: cardImagePath('/bundles/cards/04244.png'),
+  name: 'Body of a Yithian',
+  health: 7,
+  sanity: 7,
+  skills: { willpower: 2, intellect: 2, combat: 2, agility: 2 },
+};
+
+/** A Pnakotus location of the scenario's set, all of them [[Ancient]] and [[Pnakotus]]. */
+const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 'traits'>) =>
+  build.location({ ...options, traits: pnakotus });
+
+/**
+ * The City of Archives' own cards as printed, entered by hand from ArkhamDB, the connection
+ * symbols read from the card pictures (both sides print the same). Rules: printed values and
+ * keywords, the Yithian Orrery's +2 hand size, agendas 1 and 2 shuffling the encounter discard
+ * pile back as they advance, agenda 3 defeating every investigator (no resolution), act 1 putting
+ * the five set-aside locations into play, act 3 ending the game with Resolution 1. By hand, from
+ * the cards' details: the agendas' hand size limits and Item restriction (the players hold their
+ * hands), agenda 1b's search, The Custodian's moves and placement, agenda 2b's pendant, every
+ * location's action and forced ability (the tasks act 2 lists are remembered at the table), act 1's
+ * aloof Yithian Observers, act 2's objective, act 3's draw action and objective, the enemies'
+ * conditional aloof and hunter, the Scholar's attack and Parley, and the treacheries, which are
+ * marked `byHand`.
+ */
+const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
+  build.agenda({
+    code: codes.cityOfTheGreatRace,
+    name: 'City of the Great Race',
+    stage: 1,
+    doom: 5,
+    abilities: [whenAdvanced(shuffleEncounterDiscard())],
+  }),
+  build.agenda({
+    code: codes.lostMemories,
+    name: 'Lost Memories',
+    stage: 2,
+    doom: 7,
+    abilities: [whenAdvanced(shuffleEncounterDiscard())],
+  }),
+  build.agenda({
+    code: codes.humanityFading,
+    name: 'Humanity Fading',
+    stage: 3,
+    doom: 7,
+    // "Each surviving investigator is defeated", so the game ends without a resolution.
+    abilities: [whenAdvanced(defeatEachInvestigator())],
+  }),
+  build.act({
+    code: codes.exploringPnakotus,
+    name: 'Exploring Pnakotus',
+    stage: 1,
+    cluesPerInvestigator: 2,
+    abilities: [
+      whenAdvanced(
+        ...Object.entries(SET_ASIDE_LOCATION_CELLS).flatMap(([code, at]) =>
+          putLocationIntoPlay(cardCode(code), PNAKOTUS, { at }),
+        ),
+      ),
+    ],
+  }),
+  build.act({ code: codes.restrictedAccess, name: 'Restricted Access', stage: 2 }),
+  build.act({
+    code: codes.repossession,
+    name: 'Repossession',
+    stage: 3,
+    abilities: [whenAdvanced(endScenario(CITY_OF_ARCHIVES_RESOLUTIONS.backToTheFuture))],
+  }),
+  pnakotusLocation({
+    code: codes.arrivalChamber,
+    name: 'Interview Room',
+    shroud: 2,
+    cluesPerInvestigator: 0,
+    symbol: 'comma',
+    connectsTo: ['diamond'],
+  }),
+  pnakotusLocation({
+    code: codes.restrainingChamber,
+    name: 'Interview Room',
+    shroud: 4,
+    cluesPerInvestigator: 1,
+    victory: 1,
+    symbol: 'comma',
+    connectsTo: ['diamond'],
+  }),
+  pnakotusLocation({
+    code: codes.ichorFilledChamber,
+    name: 'Interview Room',
+    shroud: 1,
+    cluesPerInvestigator: 1,
+    victory: 1,
+    symbol: 'comma',
+    connectsTo: ['diamond'],
+  }),
+  {
+    ...pnakotusLocation({
+      code: codes.northernCorridors,
+      name: 'Halls of Pnakotus',
+      shroud: 3,
+      cluesPerInvestigator: 0,
+      symbol: 'tilde',
+      connectsTo: ['diamond', 'square', 'triangle'],
+    }),
+    clues: fixed(1),
+  },
+  {
+    ...pnakotusLocation({
+      code: codes.easternCorridors,
+      name: 'Halls of Pnakotus',
+      shroud: 3,
+      cluesPerInvestigator: 0,
+      symbol: 'diamond',
+      connectsTo: ['tilde', 'square', 'comma'],
+    }),
+    clues: fixed(1),
+  },
+  {
+    ...pnakotusLocation({
+      code: codes.westernCorridors,
+      name: 'Halls of Pnakotus',
+      shroud: 3,
+      cluesPerInvestigator: 0,
+      symbol: 'square',
+      connectsTo: ['tilde', 'diamond', 'circle', 'star'],
+    }),
+    clues: fixed(1),
+  },
+  {
+    ...pnakotusLocation({
+      code: codes.greatLibrary,
+      name: 'Great Library',
+      shroud: 2,
+      cluesPerInvestigator: 0,
+      symbol: 'circle',
+      connectsTo: ['square'],
+    }),
+    clues: fixed(4),
+  },
+  pnakotusLocation({
+    code: codes.yithianOrrery,
+    name: 'Yithian Orrery',
+    shroud: 4,
+    cluesPerInvestigator: 1,
+    victory: 1,
+    symbol: 'moon',
+    connectsTo: ['triangle'],
+    // "While you are in the Yithian Orrery, increase your maximum hand size by 2."
+    modifiers: [{ value: 'handSize', of: 'investigatorsHere', by: 2 }],
+  }),
+  pnakotusLocation({
+    code: codes.laboratoryOfTheGreatRace,
+    name: 'Laboratory of the Great Race',
+    shroud: 2,
+    cluesPerInvestigator: 1,
+    symbol: 'triangle',
+    connectsTo: ['tilde', 'moon', 'double_slash'],
+  }),
+  pnakotusLocation({
+    code: codes.deconstructionRoom,
+    name: 'Deconstruction Room',
+    shroud: 3,
+    cluesPerInvestigator: 1,
+    victory: 1,
+    symbol: 'double_slash',
+    connectsTo: ['triangle'],
+  }),
+  pnakotusLocation({
+    code: codes.towersOfPnakotus,
+    name: 'Towers of Pnakotus',
+    shroud: 2,
+    cluesPerInvestigator: 2,
+    victory: 2,
+    symbol: 'star',
+    connectsTo: ['square'],
+  }),
+  {
+    code: codes.theCustodian,
+    name: 'The Custodian',
+    typeCode: 'asset',
+    unique: true,
+    traits: [trait('Ally'), trait('Yithian')],
+    encounterCode: sets.theCityOfArchives,
+    quantity: 1,
+    ...picturesOf(codes.theCustodian, 'front'),
+  },
+  investigatorCardStats(bodyOfAYithian),
+  build.enemy({
+    code: codes.keeperOfTheGreatLibrary,
+    name: 'Keeper of the Great Library',
+    traits: ['Monster', 'Yithian'],
+    quantity: 2,
+    fight: 3,
+    evade: 3,
+    health: fixed(4),
+    damage: 1,
+    horror: 1,
+    keywords: [spawn('Great Library'), { name: 'alert' }, { name: 'aloof' }],
+  }),
+  build.enemy({
+    code: codes.scientistOfYith,
+    name: 'Scientist of Yith',
+    traits: ['Monster', 'Yithian'],
+    quantity: 2,
+    fight: 4,
+    evade: 1,
+    health: fixed(3),
+    damage: 2,
+    horror: 0,
+    keywords: [spawn('Laboratory of the Great Race'), { name: 'aloof' }],
+  }),
+  build.enemy({
+    code: codes.scholarFromYith,
+    name: 'Scholar from Yith',
+    traits: ['Monster', 'Yithian'],
+    quantity: 3,
+    fight: 2,
+    evade: 2,
+    health: fixed(2),
+    damage: 0,
+    horror: 1,
+    keywords: [{ name: 'prey', detail: 'Most cards in hand' }],
+  }),
+  build.treachery({
+    code: '04260',
+    name: 'Yithian Presence',
+    traits: ['Power', 'Terror'],
+    quantity: 3,
+    byHand: true,
+  }),
+  build.treachery({
+    code: '04261',
+    name: 'Cruel Interrogations',
+    traits: ['Injury', 'Terror'],
+    quantity: 3,
+    byHand: true,
+  }),
+  build.treachery({
+    code: '04262',
+    name: 'Lost Humanity',
+    traits: ['Terror'],
+    quantity: 2,
+    byHand: true,
+  }),
+  build.treachery({
+    code: '04263',
+    name: 'Captive Mind',
+    traits: ['Hex'],
+    quantity: 2,
+    byHand: true,
+  }),
+  build.treachery({
+    code: '04264',
+    name: 'Out of Body Experience',
+    traits: ['Madness', 'Paradox'],
+    quantity: 4,
+    byHand: true,
+  }),
+];
+
+/** The Core Set's cards of the sets the scenario gathers besides its own. */
+const coreSetCards = [
+  ...theGatheringCardDefs,
+  ...theMidnightMasksCardDefs,
+  ...theDevourerBelowCardDefs,
+].filter(
+  (card, index, all) =>
+    card.encounterCode !== undefined &&
+    [sets.agentsOfYogSothoth, sets.lockedDoors, sets.chillingCold, sets.strikingFear].includes(
+      card.encounterCode,
+    ) &&
+    all.findIndex((other) => other.code === card.code) === index,
+);
+
+/**
+ * Every card the scenario plays with: its own, with Body of a Yithian, and the Core Set's Agents
+ * of Yog-Sothoth, Locked Doors, Chilling Cold and Striking Fear.
+ */
+export const cityOfArchivesCardDefs: readonly CardStats[] = [
+  ...cityOfArchivesOwnCardDefs,
+  ...coreSetCards,
+];
+
+export const cityOfArchivesCards: CardDb = cardDbFrom(cityOfArchivesCardDefs);
+
+/** The scenario's own cards, for the ArkhamDB check. */
+export { cityOfArchivesOwnCardDefs };
