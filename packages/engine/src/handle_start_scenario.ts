@@ -10,6 +10,7 @@ import type {
   DecisionRequested,
   DeckShuffled,
   Event,
+  ScenarioCounterChanged,
   ScenarioStarted,
 } from './events';
 import { sameStoryValue } from './campaign/campaign_log';
@@ -114,6 +115,11 @@ export function handleStartScenario(
     key,
     to: setAsideKey,
   }));
+  const counters = (cmd.counters ?? []).map(({ name, value }): ScenarioCounterChanged => ({
+    type: 'ScenarioCounterChanged',
+    name,
+    to: value,
+  }));
   const byHand = (cmd.byHand ?? []).map((textKey): DecisionRequested => ({
     type: 'DecisionRequested',
     decision: setupByHandDecision(textKey),
@@ -124,6 +130,7 @@ export function handleStartScenario(
     ...tokens,
     ...records,
     ...keys,
+    ...counters,
     ...readyEnemyEngagements(ctx, replay(shuffled, state)),
     ...byHand,
   ];

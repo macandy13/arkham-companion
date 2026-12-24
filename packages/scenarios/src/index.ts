@@ -304,3 +304,14 @@ export {
 } from './the_city_of_archives/cards';
 export { cityOfArchivesResolutions } from './the_city_of_archives/resolutions';
 export { theCityOfArchives } from './the_city_of_archives/scenario';
+export {
+  CURRENT_DEPTH,
+  DEPTHS_OF_YOTH_CODES,
+  DEPTHS_OF_YOTH_RESOLUTIONS,
+  DEPTHS_OF_YOTH_SET,
+  depthsOfYothCardDefs,
+  depthsOfYothCards,
+  depthsOfYothOwnCardDefs,
+} from './the_depths_of_yoth/cards';
+export { depthsOfYothResolutions } from './the_depths_of_yoth/resolutions';
+export { YOTH, theDepthsOfYoth } from './the_depths_of_yoth/scenario';

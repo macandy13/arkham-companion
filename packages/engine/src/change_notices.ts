@@ -96,11 +96,14 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'ConnectionChanged':
     case 'MapAdded':
     case 'LayoutCellSet':
+    case 'EmptySpacePlaced':
+    case 'EmptySpaceRemoved':
     case 'LocationPutInFrontOf':
     case 'LocationExplored':
     case 'LocationCovered':
     case 'AgendaAdvanced':
     case 'AgendaAdvanceHeld':
+    case 'StageCardFlippedBack':
     case 'ActAdvanced':
     case 'CurrentCardChanged':
     case 'ScenarioEnded':
