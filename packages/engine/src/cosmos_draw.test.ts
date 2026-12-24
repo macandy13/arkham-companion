@@ -254,7 +254,7 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
       investigatorId: alice,
       deck: cosmosDeck,
       cardId: pathway,
-      at: { column: -GRID_CELLS_PER_CARD, row: GRID_CELLS_PER_CARD },
+      at: at(-1, 1),
     });
 
     expect(after.board.maps[main]).toMatchObject({

@@ -227,8 +227,8 @@ export function handleDrawFromCosmos(
 
 /**
  * `ConnectFromCosmos`: the drawn location enters play in a position its instruction allows
- * (`cosmosPositions`), its drawer moves to it past any connection and paying no cost to enter,
- * and the Cosmos is shuffled. A position left of the first column or above the first row shifts
+ * (`cosmosPositions`), its drawer moves to it past any connection, paying a cost to enter as
+ * any move the players choose does, and the Cosmos is shuffled. A position left of the first column or above the first row shifts
  * the map first (`MapLayoutShifted`). Without a position the players choose: first the location
  * it connects to when several are allowed, then the side. An instruction that can't be followed
  * shuffles the card back and cancels the move (the guide's "The Cosmos").
