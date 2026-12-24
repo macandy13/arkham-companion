@@ -254,6 +254,12 @@ export type RelativeCard =
    * while the card is nowhere on the map.
    */
   | { ref: 'selfLocation' }
+  /**
+   * The location `card` is at, attached to or is itself (`locationOfCard`), as `selfLocation` is
+   * for the card with the ability: "the Puzzle Box's location" (`locationOf`). None while `card`
+   * names nothing or is nowhere on the map, so the effect is left out.
+   */
+  | { ref: 'locationOf'; card: RelativeCard }
   /** The card this repetition of a `forEach` ability is for (`thatCard()`); none outside one. */
   | { ref: 'thatCard' }
   /**
@@ -516,6 +522,7 @@ export type AbilityCommand =
           | 'ChangeScenarioCounter'
           | 'DrawCard'
           | 'Explore'
+          | 'DrawFromCosmos'
           | 'CoverLocation'
           | 'UncoverLocation'
           | 'DefeatInvestigator'

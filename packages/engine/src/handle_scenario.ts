@@ -50,7 +50,7 @@ import {
   type GameState,
 } from './state';
 import { isInPlay } from './doom';
-import { cardStats, type EngineContext } from './cards';
+import { cardStats, type CardType, type EngineContext } from './cards';
 
 /**
  * `ChangeChaosBag`: a token into the chaos bag, or one copy of it out of the bag. Removing a token
@@ -248,7 +248,8 @@ export function handleReplaceStageDeck(
 
 /**
  * `Advance`, second step, which `handle` runs after the
- * forced effects of the first step: the advanced card leaves the game and the
+ * forced effects of the first step: the advanced card leaves the game (unless its
+ * reverse side placed it somewhere, such as the victory display) and the
  * next card becomes current. When that was the last card, the scenario ends
  * with the command's `resolution` unless the reverse side already ended it or
  * raised a decision whose answer chose the resolution.
@@ -286,16 +287,22 @@ export function completeAdvance(
   const nextId = to ?? nextCardId(state, cmd, card.id);
   // A question that chose no resolution (a prey tie, say) leaves the fallback to end it.
   const decided = state.meta.ended === true || (asked && resolution === undefined);
+  // Its reverse side already placed it ("Place this act in the victory display", Turn Back
+  // Time's acts): it stays there instead of leaving the game.
+  const placed = !sameZone(card.zone, deckZone(cmd));
   const replaced: (TokensChanged | CardMoved | CurrentCardChanged)[] = [
     ...passedTokens(ctx, card, nextId),
-    moveCardEvent(card, { kind: 'outOfGame' }),
+    ...(placed ? [] : [moveCardEvent(card, { kind: 'outOfGame' })]),
     ...(to === undefined ? [] : toTopOfDeck(ctx, state, cmd, card.id, to)),
     currentCardChanged(cmd, nextId),
   ];
   // Our reading: a deck that runs out beside another deck of its kind ends nothing unless its
   // last card names a resolution (Black Stars Rise's last agendas read "(→R3)").
   const anotherDeck = currentCardIds(state, deck).some((id) => id !== card.id);
-  if (nextId !== undefined || decided || (anotherDeck && resolution === undefined)) return replaced;
+  // "There is no longer an agenda deck, but the scenario is not over" (`goesOnWithoutAgenda`).
+  const goesOn = deck === 'agenda' && cardStats(ctx.cards, card.code).goesOnWithoutAgenda;
+  if (nextId !== undefined || decided || ((anotherDeck || goesOn) && resolution === undefined))
+    return replaced;
   if (resolution === undefined) throw new CommandRejected({ code: 'resolutionRequired', deck });
   return [...replaced, { type: 'ScenarioEnded', resolution }];
 }
@@ -439,7 +446,7 @@ function deckZone({ deck, number }: DeckRef): Zone {
  * Removes all doom in play, from cards and from the investigators' counters, but that on the
  * other current agendas: Black Stars Rise's "When one agenda advances, doom on the other agenda
  * is not removed"; and that on locations when the advancing agenda says so
- * (`CardStats.keepsLocationDoom`).
+ * (`CardStats.keepsLocationDoom`) or on enemies (`CardStats.keepsEnemyDoom`).
  */
 function doomRemoval(
   ctx: EngineContext,
@@ -447,10 +454,14 @@ function doomRemoval(
   advancing: CardInstance,
 ): TokensChanged[] {
   const otherAgendas = currentCardIds(state, 'agenda').filter((id) => id !== advancing.id);
-  const keepsLocations = cardStats(ctx.cards, advancing.code).keepsLocationDoom === true;
+  const advancingStats = cardStats(ctx.cards, advancing.code);
+  const kept = new Set<CardType>([
+    ...(advancingStats.keepsLocationDoom ? (['location'] as const) : []),
+    ...(advancingStats.keepsEnemyDoom ? (['enemy'] as const) : []),
+  ]);
   const fromCards = cardsWithDoom(state)
     .filter((card) => !otherAgendas.includes(card.id))
-    .filter((card) => !keepsLocations || cardStats(ctx.cards, card.code).typeCode !== 'location')
+    .filter((card) => !kept.has(cardStats(ctx.cards, card.code).typeCode))
     .flatMap((card) => clearTokensEvents(card, ['doom']));
   const fromPlayerCards = activeInvestigators(state).flatMap((inv) =>
     clearTokensEvents(inv, ['doom']),

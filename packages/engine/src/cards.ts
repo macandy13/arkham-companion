@@ -2,6 +2,7 @@ import { stripTrailingDot } from '@arkham/util';
 import type { Ability } from './abilities';
 import type { CardAction, GroupClueCost } from './card_actions';
 import type { PlaceBreachesAtRandom } from './commands';
+import type { CosmosInstruction } from './cosmos';
 import type { Modifier } from './modifiers';
 import type { CardRestriction } from './restrictions';
 import type { Brand, CardCode, CardImagePath, DecisionId, EncounterSetCode } from './ids';
@@ -199,6 +200,20 @@ export interface CardStats {
    */
   keepsLocationDoom?: true;
   /**
+   * An agenda that leaves the doom on enemies as it advances: "Do not remove doom from enemies when
+   * this agenda advances" (Before the Black Throne's agendas, so the doom on Azathoth grows towards
+   * its end of the world). The doom on every other card still goes (`doomRemoval`).
+   */
+  keepsEnemyDoom?: true;
+  /**
+   * A last agenda after which the scenario goes on: "There is no longer an agenda deck, but the
+   * scenario is not over. Until the end of the scenario, doom that would be placed on the current
+   * agenda is instead placed on Azathoth" (Before the Black Throne's The Final Countdown). Its
+   * advance needs no resolution (`completeAdvance`), and doom for "the current agenda" then goes
+   * on the copy of `doomOn` in play (`handleMoveTokens`).
+   */
+  goesOnWithoutAgenda?: { doomOn: CardCode };
+  /**
    * An agenda that takes no doom: "Forced – When doom would be placed on this agenda: Instead, …"
    * (In the Clutches of Chaos: breaches on random locations). Any doom moved onto it stays where it
    * was and this command resolves in its place (`MoveTokens`); a correction by hand still puts doom
@@ -277,6 +292,20 @@ export interface CardStats {
    * (`openConnections`). Their printed connections still hold besides.
    */
   connectsInFront?: true;
+  /**
+   * "Each location is connected to each location adjacent to it" (Before the Black Throne's
+   * agendas): while the card is in play and not blank, two locations of one map one card step
+   * apart in its layout, side by side or one above the other, are connected both ways
+   * (`openConnections`), whatever their symbols say. Empty space between them is no location, so
+   * it connects nothing.
+   */
+  connectsAdjacent?: true;
+  /**
+   * The "Cosmos –" instruction of a location of Before the Black Throne's Cosmos: where it enters
+   * play when drawn from there (`DrawFromCosmos`, `cosmosPositions`). Read only then: a Cosmos
+   * location put into play any other way goes where the players or the card say.
+   */
+  cosmos?: CosmosInstruction;
   /** The card's forced abilities as data (architecture "Triggers and card effects"); none when absent. */
   abilities?: readonly Ability[];
   /** The card's action abilities ("[action]: …"), taken with `UseCardAction`; none when absent. */

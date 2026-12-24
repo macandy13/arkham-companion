@@ -23,6 +23,7 @@ import { handleAddReminder, handleBlankCard, handleRemoveReminder } from './remi
 import { readyEnemyEngagements } from './engagement';
 import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
 import { handlePickAtRandom } from './handle_random';
+import { handleConnectFromCosmos, handleDrawFromCosmos } from './cosmos';
 import { handleRecordCampaignStory } from './handle_story';
 import { handleChangeScenarioCounter, handleRemoveScenarioCounter } from './handle_counters';
 import type { Event } from './events';
@@ -31,6 +32,8 @@ import {
   handleAddConnection,
   handleAddMap,
   handlePutLocationIntoPlay,
+  handlePlaceEmptySpace,
+  handleRemoveEmptySpace,
   handleRemoveLocation,
   handleRemoveConnection,
   handleRevealLocation,
@@ -259,6 +262,8 @@ const COMMAND_SPECS: CommandSpecs = {
   MoveCard: { handle: (ctx, state, command) => handleMoveCard(ctx, state, command), byHand: true },
   AddMap: { handle: handleAddMap },
   PutLocationIntoPlay: { handle: handlePutLocationIntoPlay },
+  PlaceEmptySpace: { handle: (_ctx, state, command) => handlePlaceEmptySpace(state, command) },
+  RemoveEmptySpace: { handle: (_ctx, state, command) => handleRemoveEmptySpace(state, command) },
   RemoveLocation: { handle: handleRemoveLocation },
   AddConnection: { handle: handleAddConnection },
   RemoveConnection: { handle: handleRemoveConnection },
@@ -352,6 +357,8 @@ const COMMAND_SPECS: CommandSpecs = {
   DrawCard: { handle: handleDrawCard, continueWith: placeDrawnCard },
   // A treachery an exploration draws is placed like any drawn card once its revelation resolved.
   Explore: { handle: handleExplore, continueWith: placeDrawnCard },
+  DrawFromCosmos: { handle: handleDrawFromCosmos },
+  ConnectFromCosmos: { handle: handleConnectFromCosmos },
   CoverLocation: { handle: handleCoverLocation },
   UncoverLocation: { handle: handleUncoverLocation },
   DrawEncounterCards: { handle: handleDrawEncounterCards, continueWith: continueDrawnTogether },

@@ -27,6 +27,7 @@ import {
   self,
   thatCard,
   setAsideCopy,
+  locationOf,
   shuffleEncounterDeck,
   readySelf,
   atEndOfTurn,
@@ -1711,6 +1712,43 @@ describe('trigger bus', () => {
       expect(state.cards[agenda2]?.tokens.doom).toBeUndefined();
       expect(state.agenda.current).toBe(agenda2);
     });
+
+    it.each<{ where: string; box: Zone; spawnsAt: Zone }>([
+      { where: 'at the cellar', box: atLocation(cellar), spawnsAt: atLocation(cellar) },
+      {
+        where: "in alice's play area, so it spawns in the hall, engaged with her",
+        box: { kind: 'playArea', investigatorId: alice },
+        spawnsAt: { kind: 'engaged', investigatorId: alice },
+      },
+      { where: 'out of the game', box: outOfGame, spawnsAt: { kind: 'setAside' } },
+    ])(
+      "spawns the set-aside priest at the lantern's location when the lantern is $where (locationOf)",
+      ({ box, spawnsAt }) => {
+        const lanternAct = blankAct('lantern_act', {
+          abilities: [
+            whenAdvanced(
+              spawnEnemyAt(
+                setAsideCopy(cardCode('priest')),
+                locationOf(onlyCopy(cardCode('lantern'))),
+              ),
+            ),
+          ],
+        });
+        const { context, state: started } = newGame()
+          .withAct(act1, lanternAct)
+          .withAct(act2, secondActCard)
+          .withLocation(hall, blankLocation('hall'), { revealed: true })
+          .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+          .withCard(priest, priestCard, { kind: 'setAside' })
+          .withCard(lantern, blankAsset('lantern'), box)
+          .withInvestigator(alice, { locationId: hall })
+          .start();
+
+        const { state } = execute(context, started, { type: 'Advance', deck: 'act' });
+
+        expect(state.cards[priest]?.zone).toEqual(spawnsAt);
+      },
+    );
 
     it('reveals a location and spawns a set-aside enemy there, each named by its code', () => {
       const { context, state: started } = newGame()

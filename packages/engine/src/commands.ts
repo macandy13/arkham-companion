@@ -52,6 +52,8 @@ export type Command = AskedByCard &
     | MoveCard
     | AddMap
     | PutLocationIntoPlay
+    | PlaceEmptySpace
+    | RemoveEmptySpace
     | RemoveLocation
     | AddConnection
     | RemoveConnection
@@ -96,6 +98,8 @@ export type Command = AskedByCard &
     | TakeKeys
     | GiveKeys
     | Explore
+    | DrawFromCosmos
+    | ConnectFromCosmos
     | CoverLocation
     | UncoverLocation
     | DiscardEncounterCardsUntil
@@ -283,7 +287,9 @@ export type Adjustment =
  * `mapId` that is already on the board, unrevealed, in layout cell `at` when
  * given ("put the set-aside Ritual Site into play"). `AddMap` adds a whole
  * new map instead; connections follow as `AddConnection`. Produces
- * `CardMoved`, then `LayoutCellSet` with a cell and `LocationPutInFrontOf` with `inFrontOf`.
+ * `CardMoved`, then `LayoutCellSet` with a cell and `LocationPutInFrontOf` with `inFrontOf`. A cell
+ * another location of the map holds is refused ("a new location cannot enter play in a position
+ * already occupied by a location"); one holding empty space loses it first (`EmptySpaceRemoved`).
  */
 export interface PutLocationIntoPlay {
   type: 'PutLocationIntoPlay';
@@ -295,6 +301,29 @@ export interface PutLocationIntoPlay {
    * Hour), who must be in the game; `CardInstance.inFrontOf`.
    */
   inFrontOf?: InvestigatorId;
+}
+
+/**
+ * "Place empty space" in cell `at` of map `mapId` (Before the Black Throne): the players lay the
+ * top card of the active investigator's deck there facedown, and the map records the cell
+ * (`GameMap.emptySpace`). Refused where a location or empty space already is. Produces
+ * `EmptySpacePlaced`.
+ */
+export interface PlaceEmptySpace {
+  type: 'PlaceEmptySpace';
+  mapId: MapId;
+  at: GridCell;
+}
+
+/**
+ * Takes the empty space in cell `at` of map `mapId` away, its card going back to its owner's deck
+ * at the table ("shuffle each empty space into its owner's deck"). Refused where there is none.
+ * Produces `EmptySpaceRemoved`.
+ */
+export interface RemoveEmptySpace {
+  type: 'RemoveEmptySpace';
+  mapId: MapId;
+  at: GridCell;
 }
 
 /**
@@ -1040,6 +1069,48 @@ export interface Explore {
   investigatorId: InvestigatorId;
   deck: ScenarioDeck;
   seeking?: ExploreTarget;
+}
+
+/**
+ * "[action] Spend X clues: Draw the top X cards of the Cosmos. Choose one to put into play using
+ * its "Cosmos –" instructions, and move to it. Shuffle the rest back into the Cosmos." (Before the
+ * Black Throne's acts): `investigatorId` spends `count` clues and looks at that many cards from
+ * the top of the scenario deck `deck`; the players choose one whose instruction can be followed
+ * (`ConnectFromCosmos`), also one whose instruction can't be followed. Without `count` the
+ * investigator is asked for it first, at least 1 and at most the clues they hold and the cards in
+ * the deck. Rejected for an empty deck (`nothingToDraw`), a count that isn't a whole number from 1
+ * to the cards in the deck (`invalidCosmosDraw`) and more clues than the investigator holds
+ * (`tooFewTokens`). Produces their `TokensChanged`, then a decision, or the connection of the one
+ * card drawn.
+ */
+export interface DrawFromCosmos {
+  type: 'DrawFromCosmos';
+  investigatorId: InvestigatorId;
+  deck: ScenarioDeck;
+  count?: number;
+}
+
+/**
+ * The location `cardId` of the scenario deck `deck` (the Cosmos) enters play where its "Cosmos –"
+ * instruction allows (`CardStats.cosmos`, `cosmosPositions`): in cell `at` beside, above or below
+ * the location `nextTo` on the map of `investigatorId`'s location, and the investigator moves to
+ * it; then the deck is shuffled. Without `at` the players are asked: for `nextTo` when several
+ * locations are allowed, then for the side. An instruction that can't be followed shuffles the
+ * card back and cancels the move. Rejected for a card not in that deck (`notInCosmos`) and a
+ * `nextTo` or cell the instruction doesn't allow (`cosmosPositionRefused`). Produces
+ * `MapLayoutShifted` when the cell lies left of the first column or above the first row, the
+ * card's `CardMoved` and `LayoutCellSet` (with `EmptySpaceRemoved` when empty space lay there),
+ * the move's events and `DeckShuffled`.
+ * Raised by `DrawFromCosmos`'s choice among the cards it drew; the engine keeps no record of
+ * which those were, so a card from deeper in the deck is the caller's mistake.
+ */
+export interface ConnectFromCosmos {
+  type: 'ConnectFromCosmos';
+  investigatorId: InvestigatorId;
+  deck: ScenarioDeck;
+  cardId: InstanceId;
+  nextTo?: InstanceId;
+  at?: GridCell;
 }
 
 /**

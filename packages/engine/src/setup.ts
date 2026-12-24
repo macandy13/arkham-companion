@@ -23,6 +23,7 @@ import {
 } from './cards';
 import {
   DECK_NUMBERS,
+  type StageDeck,
   type StartScenario,
   type StartingCard,
   type StartingInvestigator,
@@ -40,13 +41,27 @@ import {
 } from './ids';
 import { encounterPilesOfCode } from './encounter_decks';
 import { investigatorCard, type InvestigatorCard } from './investigator_cards';
-import { layoutOf, type Edge, type GridCell, type MapSpec } from './map';
+import {
+  layoutOf,
+  sameCell,
+  type Edge,
+  type GridCell,
+  type MapPlacement,
+  type MapSpec,
+} from './map';
 import { CommandRejected } from './rejection';
 import { nextInt, seedRng } from './rng';
 import type { ScenarioDefinition } from './scenario';
 import { spawnZone } from './spawn';
 import type { ChaosToken, Difficulty, ScenarioCounter, TokenKind } from './state';
-import { sameZone, scenarioDeck, victoryDisplay, type ScenarioDeck, type Zone } from './zone';
+import {
+  nextToDeck,
+  sameZone,
+  scenarioDeck,
+  victoryDisplay,
+  type ScenarioDeck,
+  type Zone,
+} from './zone';
 import { withTokenDelta } from './tokens';
 
 /**
@@ -90,19 +105,43 @@ export interface AddMapStep {
   /** Locations picked at random from a larger group, put into play beside `locations`. */
   atRandom?: RandomMapLocations;
   connections?: readonly MapConnection[];
+  /**
+   * Cells that take the top cards of a scenario deck an earlier step built, one each from the top
+   * and unrevealed ("Take … the top card of the Cosmos … Then, put them into play", Before the
+   * Black Throne). Each comes from a shuffled deck, so which card lands where is random.
+   */
+  fromDeck?: TopOfDeckLocations;
+  /**
+   * Cells holding empty space from the start (`GameMap.emptySpace`): the facedown player cards the
+   * Cosmos's setup lays in its grid. The table takes them from the lead investigator's deck; the
+   * app only marks the cells.
+   */
+  emptySpace?: readonly GridCell[];
+}
+
+/** The scenario deck an `AddMapStep` draws locations from, and the cells they go to in order. */
+export interface TopOfDeckLocations {
+  deck: ScenarioDeck;
+  cells: readonly GridCell[];
 }
 
 /**
  * Locations an `AddMapStep` puts into play at random ("shuffle the 6 copies of Arkham Woods,
  * choose 4 of them at random and put them into play"): one of `codes` in each of `cells`,
- * picked with the setup's seed and unrevealed; the others leave the game. The step's
- * connections may name every one of `codes`; those to a location left out are dropped, so a
- * scenario declares the printed connections once for whichever locations come up. There are at
- * least as many `codes` as `cells`.
+ * picked with the setup's seed and unrevealed; the others leave the game, or stay set aside with
+ * `rest`. The step's connections may name every one of `codes`; those to a location not picked
+ * are dropped, so a scenario declares the printed connections once for whichever
+ * locations come up. There are at least as many `codes` as `cells`.
  */
 export interface RandomMapLocations {
   codes: readonly CardCode[];
   cells: readonly GridCell[];
+  /**
+   * `setAside` keeps the locations not picked set aside rather than out of the game, for a card
+   * that puts them into play later ("choose 2 at random to put into play. Set the rest aside, out
+   * of play", Union and Disillusion).
+   */
+  rest?: 'setAside';
 }
 
 /**
@@ -236,6 +275,18 @@ export interface SpawnStep {
   code: CardCode;
   at: CardCode;
   tokens?: Partial<Record<TokenKind, number>>;
+}
+
+/**
+ * Puts one copy of `code` into play next to the agenda or act deck, at no location (`nextToDeck`):
+ * "Put Azathoth into play next to the agenda deck. For the remainder of the scenario, Azathoth is
+ * in play, but is not at any location" (Before the Black Throne). Doom on it counts as doom in
+ * play.
+ */
+export interface NextToDeckStep {
+  kind: 'nextToDeck';
+  code: CardCode;
+  deck: StageDeck;
 }
 
 /** Places every investigator at the location with code `to`, revealing it. */
@@ -460,6 +511,7 @@ type PlacingStep =
   | DealBeneathStep
   | PlaceTokensStep
   | SpawnStep
+  | NextToDeckStep
   | MoveInvestigatorsStep
   | DealInFrontStep
   | InvestigatorsStartWithStep
@@ -844,6 +896,7 @@ export function storyReadsOfSetup(
       case 'dealBeneath':
       case 'placeTokens':
       case 'spawn':
+      case 'nextToDeck':
       case 'moveInvestigators':
       case 'dealInFront':
       case 'spawnAtRandom':
@@ -1026,6 +1079,7 @@ export function setupChoicesOf(
         case 'dealInFront':
         case 'placeTokens':
         case 'spawn':
+        case 'nextToDeck':
         case 'moveInvestigators':
         case 'spawnAtRandom':
         case 'investigatorsStartWith':
@@ -1092,7 +1146,8 @@ function randomSpawns(step: SpawnAtRandomStep, picks: StepPicks): readonly Spawn
 /**
  * The steps with their random locations picked with `seed`: one version of each location that
  * has `versions`, every step that names the location by its `code` naming the picked version
- * instead, and each map's `atRandom` locations put among its locations.
+ * instead, and each map's `atRandom` locations put among its locations, followed by a `setAside`
+ * step for the ones not picked when its `rest` says so.
  */
 function withPickedLocations(steps: readonly PlacingStep[], seed: number): readonly PlacingStep[] {
   const pick = seededPicker(seed ^ VERSION_PICK_STREAM);
@@ -1103,29 +1158,43 @@ function withPickedLocations(steps: readonly PlacingStep[], seed: number): reado
     picks.set(location.code, choices[pick(choices.length)] ?? location.code);
   }
   const picked = (code: CardCode) => picks.get(code) ?? code;
-  return steps.map((step) =>
-    renamed(step.kind === 'addMap' ? withRandomLocations(step, pick) : step, picked),
-  );
+  return steps.flatMap((step): readonly PlacingStep[] => {
+    if (step.kind !== 'addMap') return [renamed(step, picked)];
+    const { map, left } = withRandomLocations(step, pick);
+    const setAside: readonly PlacingStep[] =
+      step.atRandom?.rest === 'setAside' && left.length > 0
+        ? [{ kind: 'setAside', codes: left }]
+        : [];
+    return [renamed(map, picked), ...setAside];
+  });
 }
 
 /**
  * The map step with its `atRandom` locations picked and placed in their cells, and without the
- * connections to the ones left out.
+ * connections to the ones not picked, which `left` names. One kept set aside (`rest`) connects
+ * by its printed symbols once a card puts it into play, as a map's declared connections only join
+ * its own locations.
  */
-function withRandomLocations(step: AddMapStep, pick: (bound: number) => number): AddMapStep {
+function withRandomLocations(
+  step: AddMapStep,
+  pick: (bound: number) => number,
+): { map: AddMapStep; left: readonly CardCode[] } {
   const { atRandom, ...map } = step;
-  if (!atRandom) return step;
+  if (!atRandom) return { map: step, left: [] };
   const { drawn, left } = drawWithoutReplacement(atRandom.codes, atRandom.cells.length, pick);
   const placed: MapLocation[] = drawn.map((code, index) => ({ code, at: atRandom.cells[index]! }));
   const leftOut = new Set(left);
   return {
-    ...map,
-    locations: [...step.locations, ...placed],
-    ...(step.connections && {
-      connections: step.connections.filter(
-        (connection) => !leftOut.has(connection.from) && !leftOut.has(connection.to),
-      ),
-    }),
+    map: {
+      ...map,
+      locations: [...step.locations, ...placed],
+      ...(step.connections && {
+        connections: step.connections.filter(
+          (connection) => !leftOut.has(connection.from) && !leftOut.has(connection.to),
+        ),
+      }),
+    },
+    left,
   };
 }
 
@@ -1168,6 +1237,7 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'startCounter':
     case 'removeFromGame':
     case 'byHand':
+    case 'nextToDeck':
       return step;
     case 'attach':
       return { ...step, to: picked(step.to) };
@@ -1225,6 +1295,8 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         true,
         step.tokens && { tokens: step.tokens },
       );
+    case 'nextToDeck':
+      return withCard(draft, step.code, nextToDeck(step.deck), true);
     case 'moveInvestigators':
       return moveInvestigators(draft, targetId(draft.cards, step.to), env.investigators);
     case 'dealInFront':
@@ -1289,14 +1361,56 @@ function withMap(draft: SetupDraft, step: AddMapStep): SetupDraft {
     draft,
   );
   const locations = withLocations.cards.slice(draft.cards.length);
+  const drawn = step.fromDeck ? topOfDeck(withLocations, step.fromDeck) : [];
+  checkCellsFree(
+    [
+      ...step.locations.flatMap(({ at }) => (at ? [at] : [])),
+      ...drawn.flatMap(({ at }) => (at ? [at] : [])),
+    ],
+    step.emptySpace ?? [],
+  );
   const map: MapSpec = {
     name: step.name,
     visible: step.visible ?? true,
     connections: (step.connections ?? []).map((connection) => edge(locations, connection)),
     // `withCard` appended one card per step location, in step order.
-    layout: layoutOf(locations.map(({ id }, i) => ({ id, at: step.locations[i]?.at }))),
+    layout: layoutOf([
+      ...locations.map(({ id }, i) => ({ id, at: step.locations[i]?.at })),
+      ...drawn,
+    ]),
+    ...(step.emptySpace && { emptySpace: step.emptySpace }),
   };
-  return { ...withLocations, maps: { ...draft.maps, [step.mapId]: map } };
+  const drawnIds = new Set(drawn.map(({ id }) => id));
+  return {
+    ...withLocations,
+    cards: withLocations.cards.map((card) => (drawnIds.has(card.id) ? { ...card, zone } : card)),
+    maps: { ...draft.maps, [step.mapId]: map },
+  };
+}
+
+/**
+ * Rejects empty space laid in a cell a location of the same map takes, as a location and empty
+ * space never share a position (a scenario data error).
+ */
+function checkCellsFree(locationCells: readonly GridCell[], emptySpace: readonly GridCell[]): void {
+  const taken = emptySpace.find((cell) => locationCells.some((at) => sameCell(at, cell)));
+  if (taken) throw new CommandRejected({ code: 'setupCellTaken', at: taken });
+}
+
+/**
+ * The top cards of the step's scenario deck, each with the cell it goes to. The deck must hold a
+ * card for every cell.
+ */
+function topOfDeck(draft: SetupDraft, from: TopOfDeckLocations): readonly MapPlacement[] {
+  const deck = draft.cards.filter((card) => sameZone(card.zone, scenarioDeck(from.deck)));
+  if (deck.length < from.cells.length)
+    throw new CommandRejected({
+      code: 'setupDeckTooSmall',
+      deck: from.deck,
+      needed: from.cells.length,
+      cards: deck.length,
+    });
+  return from.cells.map((at, index) => ({ id: deck[index]!.id, at }));
 }
 
 /** A card as far as resolving setup codes is concerned: a draft card or a card in the game. */
@@ -1577,6 +1691,7 @@ function stepCodes(step: PlacingStep): readonly CardCode[] {
     case 'addMap':
       return step.locations.map((location) => location.code);
     case 'spawn':
+    case 'nextToDeck':
       return [step.code];
     case 'setAside':
     case 'victoryDisplay':
