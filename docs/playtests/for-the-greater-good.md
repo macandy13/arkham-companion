@@ -5,7 +5,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 ## Before the game
 
-- The keys' controls (Take keys, Give keys, Move key and the keys on the scenario page) come with the keys-on-screen work; until it is in the app, move keys with the board edits.
+- The keys' controls (Take keys, Give keys, Move key and the keys on the scenario page) come with the keys-on-screen work; until it is in the app, keep the keys on the physical cards and read where they are from the game log.
 - Play The Wages of Sin first: the mementos and the campaign log carry over, and "members of the Lodge" decides the setup.
 - Check the chaos bag the app lists: The Circle Undone's bag for the difficulty, with the tokens the earlier choices added.
 - Set aside, as the app lists them: the Vault, Library, Ceremony Room, Holding Cells and Inner Sanctum, Nathan Wick, the Puzzle Box, August Lindquist, the Summoned Beast and the four keys (skull, cultist, tablet, elder thing).
