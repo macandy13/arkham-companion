@@ -464,6 +464,10 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
       return t('log.phaseBegins', { phase: t(`games.phases.${event.phase}`) });
     case 'RoundEnded':
       return t('log.roundEnded', { round: event.round });
+    case 'EmptySpacePlaced':
+      return t('log.emptySpacePlaced');
+    case 'EmptySpaceRemoved':
+      return t('log.emptySpaceRemoved');
     case 'TurnStarted':
       return t('log.turnStarted', { investigator: names.investigator(event.investigatorId) });
     case 'TurnEnded':

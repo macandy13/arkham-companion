@@ -16,6 +16,9 @@ import {
   counterName,
   instanceId,
   investigatorId,
+  mapId,
+  placeEmptySpace,
+  removeEmptySpace,
   newGame,
   placeDoomOnAgenda,
   PlayTable,
@@ -335,6 +338,20 @@ describe('gameLog', () => {
     step(table);
 
     expect(lastStepOf(t, table)).toEqual([line]);
+  });
+
+  it('tells the players to lay empty space and to shuffle it back into its deck', () => {
+    const table = PlayTable.start(rolandsTurn);
+    const cell = { column: 0, row: 0 };
+
+    table.play(placeEmptySpace(mapId('main'), cell));
+    const placed = lastStepOf(t, table);
+    table.play(removeEmptySpace(mapId('main'), cell));
+
+    expect([placed, lastStepOf(t, table)]).toEqual([
+      ['Place the top card of the active investigator’s deck facedown as empty space.'],
+      ['Shuffle the empty space’s card back into its owner’s deck.'],
+    ]);
   });
 
   it('names the encounter card drawn and its failed test', () => {

@@ -201,6 +201,9 @@ export const appTexts = {
     phaseBegins: 'Phase {{phase}} beginnt',
     section: 'Runde {{round}} · {{phase}}',
     roundEnded: 'Runde {{round}} endet',
+    emptySpacePlaced:
+      'Lege die oberste Karte vom Deck des aktiven Ermittlers verdeckt als leeren Raum aus.',
+    emptySpaceRemoved: 'Mische die Karte des leeren Raums zurück in das Deck ihres Besitzers.',
     turnStarted: '{{investigator}} ist am Zug',
     turnEnded: 'Der Zug von {{investigator}} endet',
     modified: {

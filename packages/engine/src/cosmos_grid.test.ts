@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest';
+import {
+  blankAgenda,
+  blankLocation,
+  checkInvariants,
+  instanceId,
+  investigatorId,
+  mapId,
+  neighbours,
+  newGame,
+  replay,
+  setAside,
+  type Command,
+  type GridCell,
+  type Rejection,
+} from './index';
+import { rejectionFrom, runFrom } from '../test/utils';
+
+const alice = investigatorId('alice');
+const main = mapId('main');
+const ingress = instanceId('cosmic_ingress');
+const gate = instanceId('cosmic_gate');
+const pathway = instanceId('pathway_into_void');
+const agenda = instanceId('wheel_of_fortune');
+
+/** One card step on the grid: 3 cells. */
+const step = 3;
+const at = (column: number, row: number): GridCell => ({ column: column * step, row: row * step });
+
+/** "Each location is connected to each location adjacent to it." */
+const wheelOfFortune = blankAgenda('wheel_of_fortune', null, { connectsAdjacent: true });
+
+describe('locations connected to each adjacent location (connectsAdjacent)', () => {
+  /**
+   * Alice at the Cosmic Ingress in the middle cell (1, 1), no printed connections; the Cosmic Gate
+   * at `gateAt` and the Pathway into Void set aside; with `withAgenda`, Wheel of Fortune is the
+   * agenda.
+   */
+  const cosmos = ({ gateAt, withAgenda }: { gateAt: GridCell; withAgenda: boolean }) => {
+    const table = newGame()
+      .withLocation(ingress, blankLocation('cosmic_ingress'), { revealed: true, at: at(1, 1) })
+      .withLocation(gate, blankLocation('cosmic_gate'), { revealed: true, at: gateAt })
+      .withCard(pathway, blankLocation('pathway_into_void'), setAside)
+      .withInvestigator(alice, { locationId: ingress });
+    return withAgenda ? table.withAgenda(agenda, wheelOfFortune) : table;
+  };
+
+  it.each<{ where: string; gateAt: GridCell; connected: boolean }>([
+    { where: 'to the right', gateAt: at(2, 1), connected: true },
+    { where: 'to the left', gateAt: at(0, 1), connected: true },
+    { where: 'above', gateAt: at(1, 0), connected: true },
+    { where: 'below', gateAt: at(1, 2), connected: true },
+    { where: 'diagonally', gateAt: at(2, 2), connected: false },
+    { where: 'two steps away', gateAt: at(3, 1), connected: false },
+  ])(
+    'connects the Cosmic Ingress to the Cosmic Gate $where: $connected',
+    ({ gateAt, connected }) => {
+      const { context, state } = cosmos({ gateAt, withAgenda: true }).start();
+
+      expect(neighbours(context, state, ingress)).toEqual(connected ? [gate] : []);
+    },
+  );
+
+  it('connects nothing without the agenda in play', () => {
+    const { context, state } = cosmos({ gateAt: at(2, 1), withAgenda: false }).start();
+
+    expect(neighbours(context, state, ingress)).toEqual([]);
+  });
+
+  it('connects a location put into play next to another at once', () => {
+    const { context, state: initial } = cosmos({ gateAt: at(2, 2), withAgenda: true }).start();
+
+    const { state } = runFrom(context, initial, [
+      { type: 'PutLocationIntoPlay', locationId: pathway, mapId: main, at: at(1, 0) },
+    ]);
+
+    expect(neighbours(context, state, ingress)).toEqual([pathway]);
+  });
+});
+
+describe('empty space', () => {
+  /** Alice at the Cosmic Ingress in cell (1, 1), the Pathway into Void set aside. */
+  const cosmos = () =>
+    newGame()
+      .withLocation(ingress, blankLocation('cosmic_ingress'), { revealed: true, at: at(1, 1) })
+      .withCard(pathway, blankLocation('pathway_into_void'), setAside)
+      .withInvestigator(alice, { locationId: ingress });
+
+  it('lies in the cell it is placed in, and replays to the same state', () => {
+    const { context, state: initial } = cosmos().start();
+
+    const { state, events } = runFrom(context, initial, [
+      { type: 'PlaceEmptySpace', mapId: main, at: at(0, 0) },
+      { type: 'PlaceEmptySpace', mapId: main, at: at(1, 0) },
+    ]);
+
+    expect(state.board.maps[main]?.emptySpace).toEqual([at(0, 0), at(1, 0)]);
+    expect(checkInvariants(state)).toEqual([]);
+    expect(replay(events, initial)).toEqual(state);
+  });
+
+  it('is taken away again', () => {
+    const { context, state: initial } = cosmos().start();
+
+    const { state } = runFrom(context, initial, [
+      { type: 'PlaceEmptySpace', mapId: main, at: at(0, 0) },
+      { type: 'RemoveEmptySpace', mapId: main, at: at(0, 0) },
+    ]);
+
+    expect(state.board.maps[main]?.emptySpace).toEqual([]);
+  });
+
+  it('gives way to a location put into play in its cell', () => {
+    const { context, state: initial } = cosmos().start();
+
+    const { state, events } = runFrom(context, initial, [
+      { type: 'PlaceEmptySpace', mapId: main, at: at(1, 0) },
+      { type: 'PutLocationIntoPlay', locationId: pathway, mapId: main, at: at(1, 0) },
+    ]);
+
+    expect(state.board.maps[main]?.emptySpace).toEqual([]);
+    expect(state.board.maps[main]?.layout[pathway]).toEqual(at(1, 0));
+    expect(events.map((event) => event.type).slice(-3)).toEqual([
+      'CardMoved',
+      'EmptySpaceRemoved',
+      'LayoutCellSet',
+    ]);
+  });
+
+  it.each<{ name: string; command: Command; rejection: Rejection }>([
+    {
+      name: 'empty space where a location is',
+      command: { type: 'PlaceEmptySpace', mapId: main, at: at(1, 1) },
+      rejection: { code: 'cellOccupied', mapId: main, column: 3, row: 3 },
+    },
+    {
+      name: 'a location where a location is',
+      command: { type: 'PutLocationIntoPlay', locationId: pathway, mapId: main, at: at(1, 1) },
+      rejection: { code: 'cellOccupied', mapId: main, column: 3, row: 3 },
+    },
+    {
+      name: 'empty space in a cell off the grid',
+      command: { type: 'PlaceEmptySpace', mapId: main, at: { column: -3, row: 0 } },
+      rejection: { code: 'invalidEmptySpaceCell', mapId: main, column: -3, row: 0 },
+    },
+    {
+      name: 'taking away empty space where there is none',
+      command: { type: 'RemoveEmptySpace', mapId: main, at: at(0, 0) },
+      rejection: { code: 'noEmptySpace', mapId: main, column: 0, row: 0 },
+    },
+  ])('refuses $name', ({ command, rejection }) => {
+    const { context, state } = cosmos().start();
+
+    expect(rejectionFrom(context, state, command)).toEqual(rejection);
+  });
+
+  it('refuses empty space where empty space already is', () => {
+    const { context, state: initial } = cosmos().start();
+    const { state } = runFrom(context, initial, [
+      { type: 'PlaceEmptySpace', mapId: main, at: at(0, 0) },
+    ]);
+
+    expect(
+      rejectionFrom(context, state, { type: 'PlaceEmptySpace', mapId: main, at: at(0, 0) }),
+    ).toEqual({ code: 'cellOccupied', mapId: main, column: 0, row: 0 });
+  });
+});

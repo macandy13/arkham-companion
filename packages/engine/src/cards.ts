@@ -259,6 +259,14 @@ export interface CardStats {
    * (`openConnections`). Their printed connections still hold besides.
    */
   connectsInFront?: true;
+  /**
+   * "Each location is connected to each location adjacent to it" (Before the Black Throne's
+   * agendas): while the card is in play and not blank, two locations of one map one card step
+   * apart in its layout, side by side or one above the other, are connected both ways
+   * (`openConnections`), whatever their symbols say. Empty space between them is no location, so
+   * it connects nothing.
+   */
+  connectsAdjacent?: true;
   /** The card's forced abilities as data (architecture "Triggers and card effects"); none when absent. */
   abilities?: readonly Ability[];
   /** The card's action abilities ("[action]: …"), taken with `UseCardAction`; none when absent. */
