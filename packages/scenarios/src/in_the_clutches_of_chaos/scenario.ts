@@ -8,8 +8,9 @@ import {
   type SetupCondition,
   type SetupStep,
 } from '@arkham/engine';
+import { combinations } from '@arkham/util';
 import { disappearanceAtTheTwilightEstate } from '../disappearance_at_the_twilight_estate/scenario';
-import { referenceCard } from '../reference_card';
+import { referenceCard, revealAnother } from '../reference_card';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { CLUTCHES_OF_CHAOS_CODES, CLUTCHES_OF_CHAOS_SETS } from './cards';
 import { clutchesOfChaosResolutions } from './resolutions';
@@ -81,14 +82,6 @@ function arkham(hangmansHill: CardCode, lodge: CardCode): SetupStep {
       },
     ],
   };
-}
-
-/** Every way to choose `count` different items of `items`, in their order. */
-function combinations<T>(items: readonly T[], count: number): T[][] {
-  if (count === 0) return [[]];
-  return items.flatMap((item, index) =>
-    combinations(items.slice(index + 1), count - 1).map((rest) => [item, ...rest]),
-  );
 }
 
 /**
@@ -164,11 +157,22 @@ export const inTheClutchesOfChaos: ScenarioDefinition = {
   chaosBag: disappearanceAtTheTwilightEstate.chaosBag,
   scenarioTokens: ['breach'],
   referenceCode: codes.reference,
-  // The skull's X (doom and breaches on your location) is counted by hand, the cultist's breach,
+  // The skull's X (doom and breaches on your location) is counted by hand; the cultist draws
+  // another token, and its breach,
   // the tablet's removal and the elder thing's random breach are done from the card's text.
   reference: referenceCard('inTheClutchesOfChaos', {
-    easyStandard: { skull: null, cultist: null, tablet: -2, elderThing: -3 },
-    hardExpert: { skull: null, cultist: null, tablet: -3, elderThing: -4 },
+    easyStandard: {
+      skull: null,
+      cultist: { value: null, revealsAnother: revealAnother() },
+      tablet: -2,
+      elderThing: -3,
+    },
+    hardExpert: {
+      skull: null,
+      cultist: { value: null, revealsAnother: revealAnother() },
+      tablet: -3,
+      elderThing: -4,
+    },
   }),
   agendaDeck: [codes.theChariot],
   actDeck: [codes.darkKnowledgeTwo, codes.newWorldOrder],
