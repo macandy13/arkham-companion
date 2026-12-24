@@ -36,6 +36,7 @@ import {
   type InvestigatorId,
   type MapId,
   type ScenarioId,
+  type CounterName,
 } from './ids';
 import { encounterPilesOfCode } from './encounter_decks';
 import { investigatorCard, type InvestigatorCard } from './investigator_cards';
@@ -44,7 +45,7 @@ import { CommandRejected } from './rejection';
 import { nextInt, seedRng } from './rng';
 import type { ScenarioDefinition } from './scenario';
 import { spawnZone } from './spawn';
-import type { ChaosToken, Difficulty, TokenKind } from './state';
+import type { ChaosToken, Difficulty, ScenarioCounter, TokenKind } from './state';
 import { sameZone, scenarioDeck, victoryDisplay, type ScenarioDeck, type Zone } from './zone';
 import { withTokenDelta } from './tokens';
 
@@ -375,6 +376,17 @@ export interface SetAsideKeysStep {
   keys: readonly Key[];
 }
 
+/**
+ * Starts the counter `name` on the scenario card at `value` ("Place 1 resource token on the
+ * scenario reference card, under 'Current Depth'", The Depths of Yoth), as `ChangeScenarioCounter`
+ * adds one during play. Card effects read it (`counterOf`) and move it (`changeCounter`).
+ */
+export interface StartCounterStep {
+  kind: 'startCounter';
+  name: CounterName;
+  value: number;
+}
+
 /** Each investigator begins the game with `clues` clues from the token pool. */
 export interface InvestigatorsStartWithStep {
   kind: 'investigatorsStartWith';
@@ -430,6 +442,7 @@ type PlacingStep =
   | RemoveChaosTokensStep
   | RecordStep
   | SetAsideKeysStep
+  | StartCounterStep
   | ByHandStep;
 
 /** Mixed into the setup seed for the location picks (`withPickedLocations`). */
@@ -508,6 +521,8 @@ interface SetupDraft {
   readonly investigatorClues: number;
   /** The keys `setAsideKeys` steps set aside, in setup order. */
   readonly keys: readonly Key[];
+  /** The counters `startCounter` steps start, in setup order. */
+  readonly counters: readonly ScenarioCounter[];
   /** The translation keys of the `byHand` steps taken, in setup order. */
   readonly byHand: readonly string[];
 }
@@ -582,6 +597,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     records: [],
     investigatorClues: 0,
     keys: [],
+    counters: [],
     byHand: [],
   };
   const draft = steps.reduce((state, step) => applyStep(state, step, env), initial);
@@ -614,6 +630,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     }),
     ...(draft.records.length > 0 && { records: draft.records }),
     ...(draft.keys.length > 0 && { keys: draft.keys }),
+    ...(draft.counters.length > 0 && { counters: draft.counters }),
     ...(draft.byHand.length > 0 && { byHand: draft.byHand }),
   };
 }
@@ -809,6 +826,7 @@ export function storyReadsOfSetup(
       case 'removeChaosTokens':
       case 'record':
       case 'setAsideKeys':
+      case 'startCounter':
       case 'byHand':
         return [];
       default:
@@ -987,6 +1005,7 @@ export function setupChoicesOf(
         case 'addChaosTokens':
         case 'removeChaosTokens':
         case 'setAsideKeys':
+        case 'startCounter':
         case 'byHand':
           break;
         default:
@@ -1118,6 +1137,7 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'removeChaosTokens':
     case 'record':
     case 'setAsideKeys':
+    case 'startCounter':
     case 'byHand':
       return step;
     case 'attach':
@@ -1203,6 +1223,8 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         : { ...draft, records: [...draft.records, { key: step.key, value: step.value }] };
     case 'setAsideKeys':
       return { ...draft, keys: [...draft.keys, ...step.keys] };
+    case 'startCounter':
+      return { ...draft, counters: [...draft.counters, { name: step.name, value: step.value }] };
     case 'byHand':
       return { ...draft, byHand: [...draft.byHand, step.textKey] };
   }

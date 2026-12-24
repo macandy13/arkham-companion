@@ -1,6 +1,6 @@
 import { resolveAmount, type ScaledValue, type TokenAmount } from '../cards';
 import type { ByMargin, Command, ForEachPoint, MarginTier, TestSkill } from '../commands';
-import type { CardCode, InstanceId, InvestigatorId } from '../ids';
+import type { CardCode, CounterName, InstanceId, InvestigatorId } from '../ids';
 import type { UsageLimit } from '../usage_limits';
 import type { EnemyFilter } from '../enemies';
 import type { CardFilter } from '../lookup';
@@ -510,6 +510,7 @@ export type AbilityCommand =
           | 'ShuffleEncounterDeck'
           | 'DiscardEncounterCardsUntil'
           | 'PlaceRandomKey'
+          | 'ChangeScenarioCounter'
           | 'DrawCard'
           | 'Explore'
           | 'CoverLocation'
@@ -747,11 +748,14 @@ export type TokenX =
  * - `groupClues`: the clues the investigators at the only copy of `location` who may spend them
  *   (`clueSpendersAt`) hold between them, so they can pay a `spendCluesAsGroup` there (The
  *   Barrier); without a location, all of them anywhere ("Where There's Smoke…").
+ * - `counter`: the count of the scenario card's counter `name` (`GameState.counters`), 0 while
+ *   the game keeps none ("X is the current depth level", The Depths of Yoth).
  */
 export type Quantity =
   | { kind: 'stat'; stat: TokenKind; who: RelativeInvestigator }
   | { kind: 'tokens'; token: TokenKind; on: RelativeCard }
-  | { kind: 'groupClues'; location?: CardCode };
+  | { kind: 'groupClues'; location?: CardCode }
+  | { kind: 'counter'; name: CounterName };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):

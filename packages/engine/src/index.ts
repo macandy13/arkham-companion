@@ -249,6 +249,8 @@ export {
   atLeast,
   statOf,
   tokensOn,
+  counterOf,
+  changeCounter,
   ifThereAre,
   thereAre,
   ifNoCandidate,
