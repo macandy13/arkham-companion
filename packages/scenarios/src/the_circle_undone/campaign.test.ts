@@ -314,33 +314,58 @@ describe('The Circle Undone: Interlude III after For the Greater Good', () => {
     expect(campaign.findDueInterlude(theCircleUndone, { ...log, story })).toBeUndefined();
   });
 
-  it.each<{ story: string; notes: string[]; answer: keyof typeof answers; writes: unknown[] }>([
+  it.each<{ answer: keyof typeof answers }>([{ answer: 'give' }, { answer: 'lie' }])(
+    'ends with the deck upgrade R1 left to it when the investigators $answer their mementos',
+    ({ answer }) => {
+      const afterR1 = afterGreaterGood(CIRCLE_STORY.discoveredHowToOpenThePuzzleBox);
+      const interlude = campaign.findDueInterlude(theCircleUndone, afterR1);
+      const proposal =
+        interlude && campaign.proposeInterlude(afterR1, interlude, [answers[answer]]);
+
+      expect(proposal?.kind === 'changes' && proposal.changes.at(-1)).toEqual({
+        kind: 'byHand',
+        textKey: 'scenario.forTheGreaterGood.resolution.upgradeDecks',
+      });
+    },
+  );
+
+  it.each<{
+    story: string;
+    notes: string[];
+    answer: keyof typeof answers;
+    result: string;
+    writes: unknown[];
+  }>([
     {
       story: 'rescued Josef and told the Lodge about the coven',
       notes: [CIRCLE_STORY.rescuedJosef, CIRCLE_STORY.toldTheLodgeAboutTheCoven],
       answer: 'give',
+      result: 'crosses off the mementos and joins the Inner Circle',
       writes: [noMementos, flag(CIRCLE_STORY.inductedIntoTheInnerCircle)],
     },
     {
       story: 'rescued Josef but hid the coven',
       notes: [CIRCLE_STORY.rescuedJosef, CIRCLE_STORY.hidTheirKnowledgeOfTheCoven],
       answer: 'give',
+      result: 'only crosses off the mementos',
       writes: [noMementos],
     },
     {
-      story: 'told the Lodge about the coven but lost Josef',
-      notes: [CIRCLE_STORY.josefDisappearedIntoTheMist, CIRCLE_STORY.toldTheLodgeAboutTheCoven],
+      story: 'found Josef alive but did not rescue him and told the Lodge about the coven',
+      notes: [CIRCLE_STORY.josefIsAlive, CIRCLE_STORY.toldTheLodgeAboutTheCoven],
       answer: 'give',
+      result: 'only crosses off the mementos',
       writes: [noMementos],
     },
     {
       story: 'rescued Josef and told the Lodge about the coven',
       notes: [CIRCLE_STORY.rescuedJosef, CIRCLE_STORY.toldTheLodgeAboutTheCoven],
       answer: 'lie',
+      result: 'keeps the mementos hidden',
       writes: [flag(CIRCLE_STORY.keptTheirMementosHidden)],
     },
   ])(
-    'writes $writes when investigators who $story $answer their mementos',
+    '$result when investigators who $story $answer their mementos',
     ({ notes, answer, writes }) => {
       const afterR1 = afterGreaterGood(CIRCLE_STORY.discoveredHowToOpenThePuzzleBox, ...notes);
 
