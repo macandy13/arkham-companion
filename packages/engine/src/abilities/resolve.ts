@@ -350,6 +350,8 @@ export function conditionHolds(
       const refs = windowRefs(ctx, state, opened);
       return namedIds(ctx, state, condition.of, refs).includes(turn.investigatorId);
     }
+    case 'campaignMode':
+      return state.campaign !== undefined;
     case 'allOf':
       return condition.conditions.every((each) => conditionHolds(ctx, state, each, opened));
     case 'anyOf':

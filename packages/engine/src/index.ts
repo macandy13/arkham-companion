@@ -182,6 +182,8 @@ export {
   afterEnemyDefeatedHere,
   becomeActAndAgenda,
   replaceStageDeck,
+  flipBackOver,
+  playingInCampaignMode,
   nextAgendaBecomesActAndAgenda,
   afterEngaging,
   afterEntering,

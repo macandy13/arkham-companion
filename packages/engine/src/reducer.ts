@@ -217,12 +217,21 @@ export function apply(state: GameState, event: Event): GameState {
     case 'DecisionWithdrawn':
       return { ...state, pending: state.pending.filter((d) => d.id !== event.decisionId) };
     case 'AgendaAdvanced':
-    case 'ActAdvanced':
-      return withoutDecisionsAbout(state, event.cardId);
+    case 'ActAdvanced': {
+      const cleared = withoutDecisionsAbout(state, event.cardId);
+      return { ...cleared, meta: withoutKey(cleared.meta, 'flippingBack') };
+    }
+    case 'StageCardFlippedBack':
+      return { ...state, meta: { ...state.meta, flippingBack: event.cardId } };
     case 'AgendaAdvanceHeld':
       return { ...state, meta: { ...state.meta, agendaAdvanceHeld: event.until } };
-    case 'CurrentCardChanged':
-      return { ...state, [event.deck]: withCurrentCard(state[event.deck], event) };
+    case 'CurrentCardChanged': {
+      const meta =
+        state.meta.flippingBack === event.cardId
+          ? withoutKey(state.meta, 'flippingBack')
+          : state.meta;
+      return { ...state, meta, [event.deck]: withCurrentCard(state[event.deck], event) };
+    }
     case 'ScenarioEnded':
       return applyScenarioEnded(state, event);
     case 'EncounterCardDrawn':

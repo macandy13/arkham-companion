@@ -1614,6 +1614,14 @@ export function replaceStageDeck(deck: StageDeck, card: RelativeCard): AbilityEf
 }
 
 /**
+ * "Flip this act back over" on an agenda's or act's reverse side (`FlipBackOver`): the card stays
+ * current as it advances.
+ */
+export function flipBackOver(): AbilityEffect {
+  return { type: 'FlipBackOver', cardId: { ref: 'self' } };
+}
+
+/**
  * "The next agenda replaces the current act and agenda", on an agenda's reverse side (Queen of
  * Ash, agenda 2): the agenda that follows becomes the act as well.
  */
@@ -1786,6 +1794,14 @@ export function changeCounter(name: CounterName, by: number): AbilityEffect {
  */
 export function ifThereAre(of: RepeatedRef, range: StatRange, ability: Ability): Ability {
   return { ...ability, condition: thereAre(of, range) };
+}
+
+/**
+ * "If you are playing in Campaign Mode": the game keeps a campaign log, which a standalone game
+ * does not (`campaignMode`), for a choice option's `when` (Journey to the Nexus).
+ */
+export function playingInCampaignMode(): AbilityCondition {
+  return { kind: 'campaignMode' };
 }
 
 /**

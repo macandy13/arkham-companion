@@ -400,6 +400,18 @@ export interface StartCounterStep {
   value: number;
 }
 
+/**
+ * Takes every copy of `codes` an earlier step placed out of the game ("Because Yig's Fury is
+ * between 6 and 10, remove agenda 1a from the game. The game begins at agenda 2a", "search the
+ * gathered encounter cards for Yig and each copy of Pit Warden. Remove those cards from the
+ * game", The Depths of Yoth). An agenda or act removed from the top of its deck lets the next
+ * one begin.
+ */
+export interface RemoveFromGameStep {
+  kind: 'removeFromGame';
+  codes: readonly CardCode[];
+}
+
 /** Each investigator begins the game with `clues` clues from the token pool. */
 export interface InvestigatorsStartWithStep {
   kind: 'investigatorsStartWith';
@@ -456,6 +468,7 @@ type PlacingStep =
   | RecordStep
   | SetAsideKeysStep
   | StartCounterStep
+  | RemoveFromGameStep
   | ByHandStep;
 
 /** Mixed into the setup seed for the location picks (`withPickedLocations`). */
@@ -840,6 +853,7 @@ export function storyReadsOfSetup(
       case 'record':
       case 'setAsideKeys':
       case 'startCounter':
+      case 'removeFromGame':
       case 'byHand':
         return [];
       default:
@@ -1019,6 +1033,7 @@ export function setupChoicesOf(
         case 'removeChaosTokens':
         case 'setAsideKeys':
         case 'startCounter':
+        case 'removeFromGame':
         case 'byHand':
           break;
         default:
@@ -1151,6 +1166,7 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'record':
     case 'setAsideKeys':
     case 'startCounter':
+    case 'removeFromGame':
     case 'byHand':
       return step;
     case 'attach':
@@ -1244,6 +1260,8 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
       return { ...draft, keys: [...draft.keys, ...step.keys] };
     case 'startCounter':
       return { ...draft, counters: [...draft.counters, { name: step.name, value: step.value }] };
+    case 'removeFromGame':
+      return withoutCards(draft, step.codes);
     case 'byHand':
       return { ...draft, byHand: [...draft.byHand, step.textKey] };
   }
@@ -1354,6 +1372,19 @@ function withKept(
       left -= 1;
       return left >= 0 ? card : { ...card, zone: { kind: rest ?? 'outOfGame' } };
     }),
+  };
+}
+
+/** The draft with every copy of `codes` out of the game; each code needs a copy to remove. */
+function withoutCards(draft: SetupDraft, codes: readonly CardCode[]): SetupDraft {
+  const missing = codes.find((code) => !draft.cards.some((card) => card.code === code));
+  if (missing !== undefined)
+    throw new CommandRejected({ code: 'setupTargetNotFound', cardCode: missing });
+  return {
+    ...draft,
+    cards: draft.cards.map((card) =>
+      codes.includes(card.code) ? { ...card, zone: { kind: 'outOfGame' } } : card,
+    ),
   };
 }
 
