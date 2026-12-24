@@ -86,6 +86,8 @@ export type Rejection =
   | { code: 'setupChoiceMissing'; question: string; options: readonly string[] }
   /** An `addMap` setup step puts `needed` cards from the top of `deck` into play, which holds only `cards`. */
   | { code: 'setupDeckTooSmall'; deck: ScenarioDeck; needed: number; cards: number }
+  /** An `addMap` setup step lays empty space in cell `at`, which one of its locations takes. */
+  | { code: 'setupCellTaken'; at: GridCell }
   /** A `dealInFront` setup step deals `count` locations, but names only `cards` to pick from. */
   | { code: 'setupDealInFrontMismatch'; count: number; cards: number }
   /** No card in the `CardDb` belongs to `encounterCode` (usually a typo in scenario data). */
@@ -473,6 +475,8 @@ function describe(r: Rejection): string {
       return `setup refers to ${r.cardCode}, which exists more than once`;
     case 'setupDeckTooSmall':
       return `setup puts ${r.needed} cards from the ${r.deck} deck into play, which holds ${r.cards}`;
+    case 'setupCellTaken':
+      return `setup lays empty space in cell ${r.at.column}, ${r.at.row}, where a location is`;
     case 'setupDealMismatch':
       return `setup deals ${r.cards} cards beneath ${r.locations} locations, one each`;
     case 'setupSpawnMismatch':

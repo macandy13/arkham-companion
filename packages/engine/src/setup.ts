@@ -41,7 +41,14 @@ import {
 } from './ids';
 import { encounterPilesOfCode } from './encounter_decks';
 import { investigatorCard, type InvestigatorCard } from './investigator_cards';
-import { layoutOf, type Edge, type GridCell, type MapPlacement, type MapSpec } from './map';
+import {
+  layoutOf,
+  sameCell,
+  type Edge,
+  type GridCell,
+  type MapPlacement,
+  type MapSpec,
+} from './map';
 import { CommandRejected } from './rejection';
 import { nextInt, seedRng } from './rng';
 import type { ScenarioDefinition } from './scenario';
@@ -1355,6 +1362,13 @@ function withMap(draft: SetupDraft, step: AddMapStep): SetupDraft {
   );
   const locations = withLocations.cards.slice(draft.cards.length);
   const drawn = step.fromDeck ? topOfDeck(withLocations, step.fromDeck) : [];
+  checkCellsFree(
+    [
+      ...step.locations.flatMap(({ at }) => (at ? [at] : [])),
+      ...drawn.flatMap(({ at }) => (at ? [at] : [])),
+    ],
+    step.emptySpace ?? [],
+  );
   const map: MapSpec = {
     name: step.name,
     visible: step.visible ?? true,
@@ -1372,6 +1386,15 @@ function withMap(draft: SetupDraft, step: AddMapStep): SetupDraft {
     cards: withLocations.cards.map((card) => (drawnIds.has(card.id) ? { ...card, zone } : card)),
     maps: { ...draft.maps, [step.mapId]: map },
   };
+}
+
+/**
+ * Rejects empty space laid in a cell a location of the same map takes, as a location and empty
+ * space never share a position (a scenario data error).
+ */
+function checkCellsFree(locationCells: readonly GridCell[], emptySpace: readonly GridCell[]): void {
+  const taken = emptySpace.find((cell) => locationCells.some((at) => sameCell(at, cell)));
+  if (taken) throw new CommandRejected({ code: 'setupCellTaken', at: taken });
 }
 
 /**

@@ -1814,6 +1814,29 @@ describe('compileSetup empty space (Before the Black Throne)', () => {
   });
 });
 
+describe('compileSetup empty space where a location is', () => {
+  it('refuses empty space in the Ingress’s cell', () => {
+    const ctx = {
+      cards: cardDbFrom([blankLocation('cosmic_ingress'), ...standardInvestigatorCards]),
+    };
+    const def = makeDefinition({
+      setup: [
+        {
+          ...mainMap(),
+          locations: [{ code: cardCode('cosmic_ingress'), at: { column: 0, row: 3 } }],
+          emptySpace: [{ column: 0, row: 3 }],
+        },
+      ],
+    });
+
+    const rejection = rejectionOf(() =>
+      scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions()),
+    );
+
+    expect(rejection).toEqual({ code: 'setupCellTaken', at: { column: 0, row: 3 } });
+  });
+});
+
 describe('compileSetup nextToDeck (Azathoth, Before the Black Throne)', () => {
   it('puts Azathoth into play next to the agenda deck, at no location', () => {
     const ctx = { cards: cardDbFrom([blankEnemy('azathoth'), ...standardInvestigatorCards]) };
