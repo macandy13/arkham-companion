@@ -379,8 +379,7 @@ export interface SetAsideKeysStep {
 /**
  * Starts the counter `name` on the scenario card at `value` ("Place 1 resource token on the
  * scenario reference card, under 'Current Depth'", The Depths of Yoth), as `ChangeScenarioCounter`
- * adds one during play. Card effects read it (`Quantity` and `TokenX` of kind `counter`) and
- * change it.
+ * adds one during play. Card effects read it (`counterOf`) and move it (`changeCounter`).
  */
 export interface StartCounterStep {
   kind: 'startCounter';

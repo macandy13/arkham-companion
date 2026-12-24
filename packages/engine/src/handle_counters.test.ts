@@ -2,16 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   blankAct,
   blankLocation,
+  byName,
   changeCounter,
   counterName,
   counterOf,
-  endScenario,
   execute,
-  ifValue,
   instanceId,
   newGame,
   PlayTable,
-  resolutionId,
   whenAdvanced,
 } from './index';
 import { rejectionFrom } from '../test/utils';
@@ -120,33 +118,41 @@ describe('scenario counters', () => {
   });
 });
 
-describe('an act that reads and raises Current Depth (Journey to the Nexus, The Depths of Yoth)', () => {
+describe('Current Depth on the scenario card (The Depths of Yoth)', () => {
   const depth = counterName('Current Depth');
-  /** Its back adds 1 to the depth, and goes to R2 when that reaches 5. */
+  /** Abandoned Site: shroud X, X being the current depth level. */
+  const abandonedSite = blankLocation('abandoned_site', {
+    modifiers: [{ value: 'shroud', of: 'self', by: { per: counterOf(depth), by: 1 } }],
+  });
+  /** Act 1b's first line, "Add 1 resource to the current depth level". */
   const journey = blankAct('journey_to_the_nexus', {
-    abilities: [
-      whenAdvanced(changeCounter(depth, 1)),
-      ifValue(counterOf(depth), { min: 4 }, whenAdvanced(endScenario(resolutionId('R2')))),
-    ],
+    abilities: [whenAdvanced(changeCounter(depth, 1))],
   });
   const game = newGame()
-    .withLocation(hall, blankLocation('hall'))
+    .withLocation(instanceId('abandoned_site'), abandonedSite, { revealed: true })
     .withAct(instanceId('journey'), journey)
     .withAct(instanceId('next_act'), blankAct('next_act'));
 
-  it.each([
-    { depthBefore: 1, depthAfter: 2, resolution: undefined },
-    { depthBefore: 4, depthAfter: 5, resolution: resolutionId('R2') },
-  ])(
-    'takes Current Depth from $depthBefore to $depthAfter as it advances, ending with $resolution',
-    ({ depthBefore, depthAfter, resolution }) => {
-      const table = PlayTable.start(game);
-      table.play({ type: 'ChangeScenarioCounter', name: depth, by: depthBefore });
+  it('gives the Abandoned Site shroud 0 while the game keeps no Current Depth', () => {
+    const table = PlayTable.start(game);
 
-      table.play({ type: 'Advance', deck: 'act' });
+    expect(table.board.location(byName('abandoned_site'))).toMatchObject({ shroud: 0 });
+  });
 
-      expect(table.board.scenarioCounters).toEqual([{ name: depth, value: depthAfter }]);
-      expect(table.state.meta.resolution).toBe(resolution);
-    },
-  );
+  it('gives the Abandoned Site shroud 3 with Current Depth at 3', () => {
+    const table = PlayTable.start(game);
+
+    table.play({ type: 'ChangeScenarioCounter', name: depth, by: 3 });
+
+    expect(table.board.location(byName('abandoned_site'))).toMatchObject({ shroud: 3 });
+  });
+
+  it('adds 1 to Current Depth as act 1 advances', () => {
+    const table = PlayTable.start(game);
+    table.play({ type: 'ChangeScenarioCounter', name: depth, by: 1 });
+
+    table.play({ type: 'Advance', deck: 'act' });
+
+    expect(table.board.scenarioCounters).toEqual([{ name: depth, value: 2 }]);
+  });
 });
