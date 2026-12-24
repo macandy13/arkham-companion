@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   apply,
+  blankAct,
   blankAgenda,
   blankLocation,
   execute,
@@ -11,6 +12,7 @@ import {
   placeBreachesAtRandom,
   placeBreachesOn,
   placeDoomOnAgenda,
+  placeTokens,
   type LocationsPickedAtRandom,
   type ScaledValue,
 } from './index';
@@ -176,5 +178,26 @@ describe('an agenda whose doom becomes breaches (doomInstead)', () => {
     const breached = Object.values(after.cards).filter((card) => card.tokens.breach === 1);
     expect(after.cards[agenda]!.tokens).toEqual({});
     expect(breached).toHaveLength(3);
+  });
+});
+
+describe('an act that hands its breaches on to the next act (passesTokensOn)', () => {
+  const darkKnowledge = { ...blankAct('dark_knowledge'), passesTokensOn: ['breach'] as const };
+  const beyondTheGrave = blankAct('beyond_the_grave');
+  const firstAct = instanceId('dark_knowledge');
+  const nextAct = instanceId('beyond_the_grave');
+
+  it('moves the 4 breaches on act 1 onto act 2 as act 1 advances', () => {
+    const { context, state } = arkham()
+      .withAct(firstAct, darkKnowledge)
+      .withAct(nextAct, beyondTheGrave)
+      .start();
+    const breached = stateAfter(context, state, placeTokens(firstAct, 'breach', 4));
+
+    const after = stateAfter(context, breached, { type: 'Advance', deck: 'act' });
+
+    expect(after.act.current).toBe(nextAct);
+    expect(after.cards[nextAct]!.tokens).toEqual({ breach: 4 });
+    expect(after.cards[firstAct]!.tokens).toEqual({});
   });
 });
