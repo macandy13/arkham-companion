@@ -1,7 +1,7 @@
 # Playtest: In the Clutches of Chaos
 
 A checklist for playing _In the Clutches of Chaos_ (scenario VII of _The Circle Undone_) and Interlude IV, _Twist of Fate_, at the table with the app, from the setup in Southside to the tally marks of "the path winds before you".
-It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app picks Anette Mason's or Carl Sanford's version from the log, one of the two versions of each of six neighbourhoods at random and the setup's breaches by the player count, and runs the agenda's breaches instead of doom with every incursion, act 1's hand-on of its breaches and its boss's spawn, act 2's objective, the enemies' printed values and keywords, the rounds, the resolutions with their question, and the interlude. Act 1's forced spend-and-advance, the skull's X, the other tokens' breach effects, the locations' and bosses' abilities, the spawns on the most or fewest breaches and every treachery of the scenario's own sets are done by hand (follow-up #2317). Note what felt fiddly, so the automation picks the right cards first.
+It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app picks Anette Mason's or Carl Sanford's version from the log, one of the two versions of each of six neighbourhoods at random and the setup's breaches by the player count, and runs the agenda's breaches instead of doom with every incursion, act 1's hand-on of its breaches and its boss's spawn, act 2's objective, the enemies' printed values and keywords, the rounds, the resolutions with their question, and the interlude. Act 1's forced spend-and-advance, the skull's X, the other tokens' breach effects, the locations' fast abilities and actions (South Church's resign runs in the app), the bosses' abilities, the spawns on the most or fewest breaches and every treachery of the scenario's own sets are done by hand (follow-up #2317). Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -29,18 +29,19 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 **Act 1, Dark Knowledge**
 
 - [ ] The act needs 3 clues per investigator; as soon as the team holds them, spend them and advance by hand (the app offers it but doesn't force it).
-- [ ] The locations' abilities that remove breaches, from a location or the act, are done by hand with the token bubble.
+- [ ] The locations' abilities that remove breaches, from a location or the act, are done by hand with the token bubble, and so are those that place a clue on a random location.
 - [ ] As it advances, the boss spawns at Hangman's Hill (Anette) or the Silver Twilight Lodge (Carl), and every breach on act 1 moves onto act 2.
 
 **Act 2, Beyond the Grave or New World Order**
 
-- [ ] The boss's health (6 per investigator), its loss of health for clues and breaches, and its forced abilities are done by hand.
+- [ ] The boss has 6 health per investigator; its loss of health for clues and breaches and its forced abilities are done by hand.
 - [ ] Defeating the boss advances the act and ends with R1 (Anette) or R2 (Carl).
 
 **Enemies and treacheries**
 
 - [ ] Anette Mason (alert, hunter), Carl Sanford (hunter, retaliate), the Lodge Enforcer and the Witness of Chaos show their printed values and keywords.
-- [ ] The Lodge Enforcer spawns on the location with the most breaches, the Witness of Chaos on the one with the fewest: the players pick it.
+- [ ] The Lodge Enforcer spawns on the location with the most breaches (the Silver Twilight Lodge when no location has any), the Witness of Chaos on the one with the fewest: the players pick it. The Witness of Chaos's breach is placed by hand.
+- [ ] Striking Fear's Rotting Remains, Frozen in Fear and Dissonant Voices resolve in the app.
 - [ ] Chaos Manifest, Primordial Gateway, Terror Unleashed, Secrets of the Beyond, Toil and Trouble and the other sets' treacheries the game doesn't run wait on the "do this by hand" page.
 
 **Chaos tokens**
