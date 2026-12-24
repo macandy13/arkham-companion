@@ -262,6 +262,13 @@ describe("Union and Disillusion's acts advancing", () => {
     ]);
   });
 
+  it('keeps the coven’s lit brazier on The Geist-Trap when Fated Souls puts it into play', () => {
+    const state = pastFatedSouls(started({ story: logWith([CIRCLE_STORY.sidedWithTheCoven]) }));
+    const trap = state.cards[onlyCopyOf(state, codes.theGeistTrap)]!;
+
+    expect([trap.zone, trap.tokens.resource]).toEqual([islandMap, 1]);
+  });
+
   it.each<{ spell: string; story: CampaignLog['story']; players: number; atTheTrap: CardCode[] }>([
     {
       spell: 'cast',
@@ -330,8 +337,15 @@ describe("Union and Disillusion's acts advancing", () => {
     ]);
   });
 
-  it.each<{ josef: string; story: CampaignLog['story']; atTheTrap: CardCode[] }>([
+  it.each<{
+    version: string;
+    josef: string;
+    story: CampaignLog['story'];
+    atTheTrap: CardCode[];
+    neophytesInDeck: number;
+  }>([
     {
+      version: 'III',
       josef: 'alive and well',
       story: logWith([
         CIRCLE_STORY.sidedWithTheCoven,
@@ -340,8 +354,10 @@ describe("Union and Disillusion's acts advancing", () => {
         CIRCLE_STORY.josefIsAlive,
       ]),
       atTheTrap: [codes.lodgeNeophyte, codes.josefMeiger],
+      neophytesInDeck: 2,
     },
     {
+      version: 'III',
       josef: 'rescued',
       story: logWith([
         CIRCLE_STORY.sidedWithTheCoven,
@@ -350,10 +366,18 @@ describe("Union and Disillusion's acts advancing", () => {
         CIRCLE_STORY.rescuedJosef,
       ]),
       atTheTrap: [codes.lodgeNeophyte],
+      neophytesInDeck: 2,
+    },
+    {
+      version: 'IV',
+      josef: 'alive and well',
+      story: logWith([CIRCLE_STORY.sidedWithTheCoven, CIRCLE_STORY.josefIsAlive]),
+      atTheTrap: [codes.josefMeiger],
+      neophytesInDeck: 3,
     },
   ])(
-    'spawns $atTheTrap at The Geist-Trap and shuffles in the rest of the Lodge when Beyond the Mist (v. III) advances with Josef $josef',
-    ({ story, atTheTrap }) => {
+    'spawns $atTheTrap at The Geist-Trap and shuffles in the rest of the Lodge when Beyond the Mist (v. $version) advances with Josef $josef',
+    ({ story, atTheTrap, neophytesInDeck }) => {
       const state = runFrom(ctx, pastFatedSouls(started({ story })), [
         { type: 'Advance', deck: 'act' },
       ]).state;
@@ -363,7 +387,7 @@ describe("Union and Disillusion's acts advancing", () => {
         codesAt(state, codes.theGeistTrap),
         deck.filter((name) => name === 'Lodge Neophyte').length,
         deck.includes('Keeper of Secrets'),
-      ]).toEqual([atTheTrap, 2, true]);
+      ]).toEqual([atTheTrap, neophytesInDeck, true]);
     },
   );
 
@@ -500,9 +524,17 @@ describe('Union and Disillusion resolutions', () => {
       records: CIRCLE_STORY.carlSanfordPossessesTheSecretsOfTheUniverse,
     },
     {
-      log: 'only the spell broken',
-      story: logWith([CIRCLE_STORY.witchesSpellWasBroken], 2),
+      log: 'the spell broken, Josef in the mist and 2 heretics unleashed',
+      story: logWith(
+        [CIRCLE_STORY.witchesSpellWasBroken, CIRCLE_STORY.josefDisappearedIntoTheMist],
+        2,
+      ),
       records: CIRCLE_STORY.anetteMasonIsPossessedByEvil,
+    },
+    {
+      log: 'the spell broken, no Josef record and 2 heretics unleashed',
+      story: logWith([CIRCLE_STORY.witchesSpellWasBroken], 2),
+      records: CIRCLE_STORY.carlSanfordPossessesTheSecretsOfTheUniverse,
     },
     {
       log: 'the spell cast, Josef in the mist and 4 heretics unleashed',

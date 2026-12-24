@@ -230,8 +230,9 @@ const toTheGeistTrap: Ability = whenAdvanced(revealLocation(onlyCopy(codes.theGe
  */
 function shuffleRemainingIntoEncounterDeck(cards: Parameters<typeof eachInZone>[1]): Ability {
   return whenAdvanced(
-    forEachCard(eachInZone(setAside, cards), move(thatCard(), encounterDeck, 'shuffled')),
+    // The discard pile goes in first: a card is not shuffled into an empty deck on its own.
     shuffleEncounterDiscard(),
+    forEachCard(eachInZone(setAside, cards), move(thatCard(), encounterDeck, 'shuffled')),
   );
 }
 
@@ -268,8 +269,8 @@ function unvisitedIsle(code: CardCode, shroud: number): CardStats {
     cluesPerInvestigator: 2,
     victory: 1,
     traits: woods,
-    symbol: 'slash',
-    connectsTo: ['slash', 'moon', 'plus'],
+    symbol: 'tilde',
+    connectsTo: ['tilde', 'moon', 'plus'],
   });
 }
 
@@ -364,12 +365,13 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     abilities: [
       whenAdvanced(
         spawnEnemyAt(setAsideCopy(codes.theSpectralWatcher), onlyCopy(codes.miskatonicRiver)),
+        // The discard pile goes in first: a card is not shuffled into an empty deck on its own.
+        shuffleEncounterDiscard(),
         ...shuffleSetAsideIntoEncounterDeck([
           codes.watchersGrasp,
           codes.watchersGrasp,
           codes.watchersGaze,
         ]),
-        shuffleEncounterDiscard(),
         ...geistTrapIntoPlay,
       ),
     ],
@@ -419,7 +421,7 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     traits: woods,
     symbol: 'moon',
-    connectsTo: ['triangle', 'slash'],
+    connectsTo: ['triangle', 'tilde'],
   }),
   unvisitedIsle(codes.standingStones, 3),
   unvisitedIsle(codes.mistyClearing, 1),
@@ -435,7 +437,7 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     traits: [...woods, 'Spectral'],
     symbol: 'plus',
-    connectsTo: ['slash'],
+    connectsTo: ['tilde'],
     restrictions: [{ cannot: 'moveInto', of: 'self', unrevealed: true }],
   }),
   missingPerson(codes.gavriellaMizrah, 'Gavriella Mizrah', ['Ally', 'Veteran'], 4),

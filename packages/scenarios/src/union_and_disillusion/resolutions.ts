@@ -24,8 +24,9 @@ const flag = (key: string, value = true): AbilityCondition => ({
 /**
  * Act 3 (v. II)'s back: "Remove all [cultist] tokens from the chaos bag … for the remainder of the
  * campaign." Setup used that version for investigators who sided with the coven, are deceiving the
- * Lodge and were inducted into the Inner Circle; the players remove the tokens by hand if they
- * advanced it, since the bag may hold any number of them.
+ * Lodge and were inducted into the Inner Circle. It is by hand because only the players know
+ * whether act 3 advanced (R5, R6 and R7 come without it too), and a `removeChaosToken` step takes
+ * out one token while the bag may hold several.
  */
 const removeCultistTokens: ResolutionStep = {
   kind: 'when',
@@ -66,10 +67,13 @@ const anettePossessed: readonly ResolutionStep[] = [
 ];
 
 const spellBroken = flag(CIRCLE_STORY.witchesSpellWasBroken);
-const josefSafe: AbilityCondition = {
-  kind: 'anyOf',
-  conditions: [flag(CIRCLE_STORY.rescuedJosef), flag(CIRCLE_STORY.josefIsAlive)],
-};
+/**
+ * "The investigators rescued Josef / Josef is alive and well", read as "Josef did not disappear
+ * into the mist" so that each statement is the opposite of the second bullet's: a log with no
+ * Josef record (At Death's Doorstep's R2 and R3 skip Interlude II) counts it for the first
+ * bullet, as the guide's own branch does, and the two bullets cannot tie.
+ */
+const josefSafe: AbilityCondition = flag(CIRCLE_STORY.josefDisappearedIntoTheMist, false);
 const fewHereticsUnleashed: AbilityCondition = {
   kind: 'not',
   condition: {
