@@ -184,13 +184,13 @@ describe('logConditionHolds', () => {
   const alejandroVela = cardCode('04051');
   /**
    * Roland, carrying a map, and Daisy, who earned Lita Chantler and whose house still stands, on
-   * Hard with 0, -1 and 2 blood tokens.
+   * Hard with 0, -1, 2 blood tokens and a cultist token.
    */
   const houseStanding: LogFacts = {
     story: { houseStillStanding: { kind: 'flag', value: true } },
     playerCount: 2,
     difficulty: 'hard',
-    chaosBag: ['0', '-1', 'blood', 'blood'],
+    chaosBag: ['0', '-1', 'blood', 'blood', 'cultist'],
     investigators: [
       { ...rolandMember, supplies: { [supplyId('map')]: 1 } },
       { ...daisyMember, earnedCards: [litaChantler] },
@@ -234,7 +234,27 @@ describe('logConditionHolds', () => {
       { kind: 'chaosBag', token: 'blood', atLeast: 3 },
       false,
     ],
-    ['the bag holds no cultist token', { kind: 'chaosBag', token: 'cultist', count: 0 }, true],
+    ['the bag holds no tablet token', { kind: 'chaosBag', token: 'tablet', count: 0 }, true],
+    [
+      'the bag holds more blood tokens than cultist tokens',
+      { kind: 'chaosBag', token: 'blood', moreThan: 'cultist' },
+      true,
+    ],
+    [
+      'the bag holds more cultist tokens than blood tokens',
+      { kind: 'chaosBag', token: 'cultist', moreThan: 'blood' },
+      false,
+    ],
+    [
+      'the bag holds more cultist tokens than tablet tokens',
+      { kind: 'chaosBag', token: 'cultist', moreThan: 'tablet' },
+      true,
+    ],
+    [
+      'the bag holds more tablet tokens than elder thing tokens, of which it holds as many: none',
+      { kind: 'chaosBag', token: 'tablet', moreThan: 'elderThing' },
+      false,
+    ],
     ['an investigator has a map', { kind: 'supply', supply: supplyId('map') }, true],
     ['an investigator has rope', { kind: 'supply', supply: supplyId('rope') }, false],
     ['an investigator earned Lita Chantler', { kind: 'earnedCard', card: litaChantler }, true],
