@@ -1,15 +1,2 @@
 <!-- screencasts:start -->
-
-_The goldens this PR changes, as of ca0480d, from the PR preview workflow; updated on every push that changes `apps/web`._
-
-## Screenshots
-
-### a new campaign's first step: Night of the Zealot's cover with its key art, then its Return to version and Brethren of Ash's
-
-<table>
-<tr><th></th><th>Desktop</th><th>Phone</th></tr>
-<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2277/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-its-return-to-version-and-brethren-of-ash-s-desktop-before.png?v=ca0480d" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2277/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-its-return-to-version-and-brethren-of-ash-s-phone-before.png?v=ca0480d" alt="Phone before" width="180"></td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2277/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-its-return-to-version-and-brethren-of-ash-s-desktop-after.png?v=ca0480d" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2277/screencasts/a-new-campaign-s-first-step-night-of-the-zealot-s-cover-with-its-key-art-then-its-return-to-version-and-brethren-of-ash-s-phone-after.png?v=ca0480d" alt="Phone after" width="180"></td></tr>
-</table>
-
 <!-- screencasts:end -->
