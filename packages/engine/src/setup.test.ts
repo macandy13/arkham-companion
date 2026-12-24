@@ -1371,6 +1371,60 @@ describe('compileSetup random locations', () => {
   );
 });
 
+describe('compileSetup random locations with the rest set aside', () => {
+  const river = cardCode('river');
+  const stones = cardCode('stones');
+  const clearing = cardCode('clearing');
+  const spring = cardCode('spring');
+  const willow = cardCode('willow');
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('river'),
+      blankLocation('stones'),
+      blankLocation('clearing'),
+      blankLocation('spring'),
+      blankLocation('willow'),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /** The river, with 2 of 4 isles beside it and the other 2 set aside for a later card. */
+  const def = makeDefinition({
+    setup: [
+      {
+        ...mainMap(),
+        locations: [{ code: river, at: { column: 0, row: 0 } }],
+        atRandom: {
+          codes: [stones, clearing, spring, willow],
+          cells: [
+            { column: 1, row: 0 },
+            { column: 2, row: 0 },
+          ],
+          rest: 'setAside',
+        },
+      },
+      { kind: 'moveInvestigators', to: river },
+    ],
+  });
+
+  it.each([
+    { seed: 1, isles: ['spring#1', 'willow#1'], setAside: ['stones#1', 'clearing#1'] },
+    { seed: 5, isles: ['stones#1', 'clearing#1'], setAside: ['spring#1', 'willow#1'] },
+  ])(
+    'puts $isles into play and sets $setAside aside with seed $seed',
+    ({ seed, isles, setAside }) => {
+      const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions({ seed }));
+
+      expect(command.cards.map((card) => [card.id, card.zone.kind])).toEqual([
+        ['river#1', 'location'],
+        [isles[0], 'location'],
+        [isles[1], 'location'],
+        [setAside[0], 'setAside'],
+        [setAside[1], 'setAside'],
+      ]);
+    },
+  );
+});
+
 describe('compileSetup oneAtRandom', () => {
   const ghoul = blankEnemy('ghoul', { encounterCode: encounterSetCode('ghouls') });
   const rat = blankEnemy('rat', { encounterCode: encounterSetCode('rats') });
@@ -1663,6 +1717,156 @@ describe('compileSetup shuffle setting the rest aside', () => {
       'setAside',
       'setAside',
     ]);
+  });
+});
+
+describe('compileSetup locations from the top of a scenario deck (Before the Black Throne)', () => {
+  const cosmos = scenarioDeckName('cosmos');
+  const ingress = cardCode('cosmic_ingress');
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('cosmic_ingress'),
+      blankLocation('dancers_mist'),
+      blankLocation('cosmic_gate'),
+      blankLocation('pathway_into_void'),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /** The Cosmos deck in a fixed order, then the Ingress with the deck's top 2 cards beside it. */
+  function cosmosMap(cells: readonly { column: number; row: number }[]) {
+    return makeDefinition({
+      setup: [
+        {
+          kind: 'scenarioDeck',
+          deck: cosmos,
+          codes: ['dancers_mist', 'cosmic_gate', 'pathway_into_void'].map(cardCode),
+        },
+        {
+          ...mainMap(),
+          locations: [{ code: ingress, faceUp: true, at: { column: 0, row: 3 } }],
+          fromDeck: { deck: cosmos, cells },
+        },
+      ],
+    });
+  }
+
+  it('puts the top 2 cards of the Cosmos into play, unrevealed, in the two cells in order', () => {
+    const def = cosmosMap([
+      { column: 6, row: 0 },
+      { column: 6, row: 6 },
+    ]);
+
+    const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions());
+
+    expect(command.cards.map((card) => [card.id, card.zone, card.faceUp])).toEqual([
+      ['dancers_mist#1', { kind: 'location', mapId: main }, false],
+      ['cosmic_gate#1', { kind: 'location', mapId: main }, false],
+      ['pathway_into_void#1', { kind: 'scenarioDeck', deck: cosmos }, false],
+      ['cosmic_ingress#1', { kind: 'location', mapId: main }, true],
+    ]);
+    expect(command.maps?.[main]?.layout).toEqual({
+      'cosmic_ingress#1': { column: 0, row: 3 },
+      'dancers_mist#1': { column: 6, row: 0 },
+      'cosmic_gate#1': { column: 6, row: 6 },
+    });
+  });
+
+  it('refuses to put 4 cards from a Cosmos of 3 into play', () => {
+    const def = cosmosMap([
+      { column: 3, row: 0 },
+      { column: 6, row: 0 },
+      { column: 3, row: 6 },
+      { column: 6, row: 6 },
+    ]);
+
+    const rejection = rejectionOf(() =>
+      scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions()),
+    );
+
+    expect(rejection).toEqual({ code: 'setupDeckTooSmall', deck: cosmos, needed: 4, cards: 3 });
+  });
+});
+
+describe('compileSetup empty space (Before the Black Throne)', () => {
+  it('starts the game with empty space in two cells', () => {
+    const ctx = {
+      cards: cardDbFrom([blankLocation('cosmic_ingress'), ...standardInvestigatorCards]),
+    };
+    const def = makeDefinition({
+      setup: [
+        {
+          ...mainMap('cosmic_ingress'),
+          emptySpace: [
+            { column: 3, row: 3 },
+            { column: 0, row: 6 },
+          ],
+        },
+      ],
+    });
+    const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions());
+
+    const { state } = execute({ ...ctx, scenario: def }, emptyState(), command);
+
+    expect(state.board.maps[main]?.emptySpace).toEqual([
+      { column: 3, row: 3 },
+      { column: 0, row: 6 },
+    ]);
+  });
+});
+
+describe('compileSetup empty space where a location is', () => {
+  const cosmos = scenarioDeckName('cosmos');
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('cosmic_ingress'),
+      blankLocation('dancers_mist'),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /** The Ingress at column 0, row 3 and the Cosmos's top card (Dancer's Mist) at column 6, row 0. */
+  function cosmosWithEmptySpaceAt(cell: { column: number; row: number }) {
+    return makeDefinition({
+      setup: [
+        { kind: 'scenarioDeck', deck: cosmos, codes: [cardCode('dancers_mist')] },
+        {
+          ...mainMap(),
+          locations: [{ code: cardCode('cosmic_ingress'), at: { column: 0, row: 3 } }],
+          fromDeck: { deck: cosmos, cells: [{ column: 6, row: 0 }] },
+          emptySpace: [cell],
+        },
+      ],
+    });
+  }
+
+  it.each([
+    { name: 'the Ingress’s cell', cell: { column: 0, row: 3 } },
+    { name: 'the cell of the card from the Cosmos', cell: { column: 6, row: 0 } },
+  ])('refuses empty space in $name', ({ cell }) => {
+    const def = cosmosWithEmptySpaceAt(cell);
+
+    const rejection = rejectionOf(() =>
+      scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions()),
+    );
+
+    expect(rejection).toEqual({ code: 'setupCellTaken', at: cell });
+  });
+});
+
+describe('compileSetup nextToDeck (Azathoth, Before the Black Throne)', () => {
+  it('puts Azathoth into play next to the agenda deck, at no location', () => {
+    const ctx = { cards: cardDbFrom([blankEnemy('azathoth'), ...standardInvestigatorCards]) };
+    const def = makeDefinition({
+      setup: [{ kind: 'nextToDeck', code: cardCode('azathoth'), deck: 'agenda' }],
+    });
+
+    const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions());
+
+    const { state } = execute({ ...ctx, scenario: def }, emptyState(), command);
+
+    expect(state.cards[instanceId('azathoth#1')]).toMatchObject({
+      zone: { kind: 'nextToDeck', deck: 'agenda' },
+      faceUp: true,
+    });
   });
 });
 

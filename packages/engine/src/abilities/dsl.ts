@@ -562,6 +562,15 @@ export function locationWithMost(token: TokenKind): PickedCard {
 }
 
 /**
+ * "Any [[Sanctum]] location": the lead investigator picks one of the locations in play `filter`
+ * matches (`Selector`), none when none is in play, so the effect is left out. Written
+ * `spawnEnemyAt(setAsideCopy(codes.summonedBeast), anyLocation({ trait: trait('Sanctum') }))`.
+ */
+export function anyLocation(filter: CardFilter = {}): PickedCard {
+  return { ref: 'pick', among: eachInPlay({ ...filter, typeCode: 'location' }), chooser: 'lead' };
+}
+
+/**
  * "The nearest location without a copy of [this card] attached": the lead investigator picks
  * among those equally near (`Selector`), written `attachTo(nearestLocation())` (Fire!).
  */
@@ -2165,6 +2174,15 @@ export function spawnEachSetAsideAt(trait: Trait, location: RelativeCard): Abili
  */
 export function fromSetAside(codes: readonly CardCode[], to: Templated<Zone>): AbilityEffect[] {
   return codes.map((code) => ({ type: 'MoveCard', cardId: setAsideCopy(code), to }));
+}
+
+/**
+ * "The Puzzle Box's location": the location `card` is at, attached to or is itself (`RelativeCard`
+ * `locationOf`), none while it is nowhere on the map. Written
+ * `spawnEnemyAt(setAsideCopy(codes.summonedBeast), locationOf(onlyCopy(codes.puzzleBox)))`.
+ */
+export function locationOf(card: RelativeCard): Extract<RelativeCard, { ref: 'locationOf' }> {
+  return { ref: 'locationOf', card };
 }
 
 /** A set-aside copy of `code` (`RelativeCard` `setAsideCopy`). */
