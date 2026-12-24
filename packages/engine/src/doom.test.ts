@@ -7,6 +7,7 @@ import {
   blankLocation,
   blankTreachery,
   boardView,
+  cardCode,
   checkInvariants,
   decisionId,
   doomInPlay,
@@ -694,6 +695,37 @@ describe('Advance an agenda that leaves the doom on locations (The Doom of Eztli
 
     expect(next.cards[hall]!.tokens.doom).toBe(2);
     expect(next.cards[ghoul]!.tokens.doom).toBeUndefined();
+  });
+});
+
+describe('Advance a last agenda after which the scenario goes on (The Final Countdown)', () => {
+  const azathoth = instanceId('azathoth');
+  const finalAgenda = blankAgenda('final_countdown', fixed(8), {
+    goesOnWithoutAgenda: { doomOn: cardCode('azathoth') },
+  });
+  const { context, state } = newGame()
+    .withAgenda(agenda1, finalAgenda)
+    .withCard(azathoth, blankEnemy('azathoth'), nextToDeck('agenda'), { faceUp: true })
+    .withLocation(hall, hallCard, { revealed: true })
+    .withInvestigator(alice, { locationId: hall })
+    .start();
+
+  it('leaves no agenda and ends nothing as it advances', () => {
+    const { events, state: after } = execute(context, state, { type: 'Advance', deck: 'agenda' });
+
+    expect(after.agenda.current).toBeUndefined();
+    expect(events.map((event) => event.type)).not.toContain('ScenarioEnded');
+  });
+
+  it('places the doom for the current agenda on Azathoth from then on', () => {
+    const after = stateAfter(
+      context,
+      state,
+      { type: 'Advance', deck: 'agenda' },
+      placeDoomOnAgenda(1),
+    );
+
+    expect(after.cards[azathoth]!.tokens.doom).toBe(1);
   });
 });
 
