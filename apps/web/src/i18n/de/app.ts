@@ -206,6 +206,9 @@ export const appTexts = {
     phaseBegins: 'Phase {{phase}} beginnt',
     section: 'Runde {{round}} · {{phase}}',
     roundEnded: 'Runde {{round}} endet',
+    emptySpacePlaced:
+      'Lege die oberste Karte vom Deck des aktiven Ermittlers verdeckt als leeren Raum aus.',
+    emptySpaceRemoved: 'Mische die Karte des leeren Raums zurück in das Deck ihres Besitzers.',
     turnStarted: '{{investigator}} ist am Zug',
     turnEnded: 'Der Zug von {{investigator}} endet',
     modified: {
@@ -1267,6 +1270,7 @@ export const appTexts = {
     chooseLocationFor: 'Welchen Ort betrifft {{card}}?',
     chooseCardFor: 'Welche Karte betrifft {{card}}?',
     chooseSpawnLocation: 'Wo erscheint {{card}}?',
+    spawnByHand: 'Beiseitelegen und das Erscheinen von Hand ausführen',
     investigate: 'Ermitteln: {{card}}',
     fight: 'Kämpfen gegen {{card}}',
     evade: 'Entkommen vor {{card}}',

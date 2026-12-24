@@ -15,6 +15,8 @@
     Test: [`packages/engine/src/setup.test.ts › compileSetup when on the number of investigators › spawns Acolytes at $acolytes with $players investigators`](../../packages/engine/src/setup.test.ts#L2164)
   - A step that asks the campaign log takes its "otherwise" steps when the log says no or never mentions the entry; a standalone game reads as an empty log.
     Test: [`packages/engine/src/setup.test.ts › compileSetup when on the campaign log › takes the otherwise steps in a standalone game`](../../packages/engine/src/setup.test.ts#L1033)
+  - A setup can ask whether the game is played standalone, for a choice only the standalone setup offers (The Depths of Yoth: how many tally marks start under "Yig's Fury"); a campaign game takes that number from its log instead.
+    Test: [`packages/engine/src/campaign/campaign_log.test.ts › logConditionHolds › answers "standalone" with $standalone for $game`](../../packages/engine/src/campaign/campaign_log.test.ts#L274)
   - A step that asks how many of a token the chaos bag holds reads the campaign log's bag in a campaign, and the scenario's bag for the chosen difficulty in a standalone game, as it was before the setup's own token additions (no guide yet counts tokens its setup just added).
     Test: [`packages/engine/src/setup.test.ts › compileSetup when on the chaos bag › reads the campaign bag, which holds 2 blood tokens on Standard`](../../packages/engine/src/setup.test.ts#L2255)
     Test: [`packages/engine/src/setup.test.ts › compileSetup when on the chaos bag › reads the standalone bag of $difficulty and puts $inPlay into play`](../../packages/engine/src/setup.test.ts#L2244)
@@ -91,7 +93,7 @@ There are no player windows during setup.
 [Surge](encounter-draws.md) still applies to cards drawn during setup.
 
 Setup's own placements and engagements are not game events, so no "after" ability fires for them (our reading; no rule says so), with one ruled exception: a forced "after it enters play" ability still triggers for an enemy spawned during setup ([FAQ, Acolyte](https://arkhamdb.com/card/01169): it gets its 1 doom), so the setup step places those tokens itself. The Disciple of the Devourer spawned in its place (Return to The Midnight Masks) gets the same 1 doom: its forced "after you spawn" choice is doom or 1 of your clues, and nobody has clues during setup.
-Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an engagement or a clue discovery › opens no window for an enemy engaged at setup`](../../packages/engine/src/triggers.test.ts#L1017)
+Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an engagement or a clue discovery › opens no window for an enemy engaged at setup`](../../packages/engine/src/triggers.test.ts#L1018)
 Test: [`packages/engine/src/setup.test.ts › compileSetup › spawns an enemy with the doom its "after it enters play" ability places`](../../packages/engine/src/setup.test.ts#L291)
 
 The Untamed Wilds puts only the Expedition Camp into play and starts everyone there; its exploration deck is the five Jungle locations and one copy each of Lost in the Wilds, Overgrowth, Snake Bite, Low on Supplies and Arrows from the Trees; the three Ruins, the Agents of Yig, the four Poisoned, Alejandro Vela, Ichtaca and the other act 3a wait set aside; the rest of the gathered sets form the encounter deck.

@@ -205,6 +205,9 @@ export const appTexts = {
     phaseBegins: '{{phase}} phase begins',
     section: 'Round {{round}} · {{phase}}',
     roundEnded: 'Round {{round}} ends',
+    emptySpacePlaced:
+      'Place the top card of the active investigator’s deck facedown as empty space.',
+    emptySpaceRemoved: 'Shuffle the empty space’s card back into its owner’s deck.',
     turnStarted: "{{investigator}}'s turn begins",
     turnEnded: "{{investigator}}'s turn ends",
     modified: {
@@ -1253,6 +1256,7 @@ export const appTexts = {
     chooseLocationFor: 'Which location does {{card}} affect?',
     chooseCardFor: 'Which card does {{card}} affect?',
     chooseSpawnLocation: 'Where does {{card}} spawn?',
+    spawnByHand: 'Set it aside and do its spawn by hand',
     investigate: 'Investigate {{card}}',
     fight: 'Fight {{card}}',
     evade: 'Evade {{card}}',
