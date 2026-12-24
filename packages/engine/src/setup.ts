@@ -142,6 +142,12 @@ export interface ScenarioDeckStep {
   kind: 'scenarioDeck';
   deck: ScenarioDeck;
   codes: readonly CardCode[];
+  /**
+   * Takes only the codes no earlier step placed, so the deck gets what a random pick left over
+   * ("Draw one of those locations at random … and put it into play", then "4 of the remaining
+   * single-sided locations", The Depths of Yoth). Every code when absent.
+   */
+  skipPlaced?: true;
 }
 
 /**
@@ -157,6 +163,12 @@ export interface ShuffleStep {
    * ("Shuffle the Cultist deck and remove 3 random cards from it, without looking at them").
    */
   keep?: number;
+  /**
+   * Where the cards below `keep` go: out of the game when absent, or set aside, out of play, for
+   * a card to bring back later ("Create the exploration deck … taking the set-aside Steps of
+   * Yoth and 4 of the remaining single-sided locations": the others stay set aside).
+   */
+  rest?: 'setAside';
   /**
    * Shuffles only the bottom `bottom` cards of `zone`, leaving those above them in place ("shuffle
    * the Witch House Ruins and three other random Unknown Places together to form the bottom four
@@ -1160,12 +1172,18 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         draft,
       );
     case 'scenarioDeck':
-      return step.codes.reduce(
-        (state, code) => withCard(state, code, scenarioDeck(step.deck)),
-        draft,
-      );
+      return step.codes
+        .filter(
+          (code) => step.skipPlaced !== true || !draft.cards.some((card) => card.code === code),
+        )
+        .reduce((state, code) => withCard(state, code, scenarioDeck(step.deck)), draft);
     case 'shuffle':
-      return withKept(withShuffled(draft, step.zone, env.pick, step.bottom), step.zone, step.keep);
+      return withKept(
+        withShuffled(draft, step.zone, env.pick, step.bottom),
+        step.zone,
+        step.keep,
+        step.rest,
+      );
     case 'replaceDeckCard':
       return withReplacedDeckCard(draft, step);
     case 'attach':
@@ -1316,8 +1334,13 @@ function withShuffled(
   };
 }
 
-/** The draft with only the top `keep` cards left in `zone`, the others out of the game. */
-function withKept(draft: SetupDraft, zone: Zone, keep: number | undefined): SetupDraft {
+/** The draft with only the top `keep` cards left in `zone`, the others out of the game or set aside. */
+function withKept(
+  draft: SetupDraft,
+  zone: Zone,
+  keep: number | undefined,
+  rest: ShuffleStep['rest'],
+): SetupDraft {
   if (keep === undefined) return draft;
   let left = keep;
   return {
@@ -1325,7 +1348,7 @@ function withKept(draft: SetupDraft, zone: Zone, keep: number | undefined): Setu
     cards: draft.cards.map((card) => {
       if (!sameZone(card.zone, zone)) return card;
       left -= 1;
-      return left >= 0 ? card : { ...card, zone: { kind: 'outOfGame' } };
+      return left >= 0 ? card : { ...card, zone: { kind: rest ?? 'outOfGame' } };
     }),
   };
 }

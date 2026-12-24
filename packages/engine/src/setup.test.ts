@@ -1580,6 +1580,119 @@ describe('compileSetup shuffle keeping some cards', () => {
   });
 });
 
+describe('compileSetup shuffle setting the rest aside', () => {
+  it('keeps the top 2 of the 4 shuffled cultists and sets the other 2 aside', () => {
+    const def = makeDefinition({
+      setup: [
+        {
+          kind: 'scenarioDeck',
+          deck: scenarioDeckName('cultist'),
+          codes: ['cultist_a', 'cultist_b', 'cultist_c', 'cultist_d'].map(cardCode),
+        },
+        {
+          kind: 'shuffle',
+          zone: { kind: 'scenarioDeck', deck: scenarioDeckName('cultist') },
+          keep: 2,
+          rest: 'setAside',
+        },
+      ],
+    });
+
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions({ seed: 1 }),
+    );
+
+    expect(command.cards.map((card) => card.zone.kind)).toEqual([
+      'scenarioDeck',
+      'scenarioDeck',
+      'setAside',
+      'setAside',
+    ]);
+  });
+});
+
+describe('compileSetup random start and exploration deck (The Depths of Yoth)', () => {
+  const stepsOfYoth = cardCode('steps_of_yoth');
+  const bridge = cardCode('bridge_over_n_kai');
+  const cavern = cardCode('cavern_of_the_forgotten_age');
+  const cityOfTheSerpents = cardCode('city_of_the_serpents');
+  const exploration = scenarioDeckName('exploration');
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('steps_of_yoth'),
+      blankLocation('bridge_over_n_kai'),
+      blankLocation('cavern_of_the_forgotten_age'),
+      blankLocation('city_of_the_serpents'),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /**
+   * One of the three other locations starts in play at random; the exploration deck takes Steps
+   * of Yoth and 1 of the 2 remaining, and the last one waits set aside.
+   */
+  const def = makeDefinition({
+    setup: [
+      {
+        ...mainMap(),
+        locations: [],
+        atRandom: { codes: [bridge, cavern, cityOfTheSerpents], cells: [{ column: 0, row: 0 }] },
+      },
+      {
+        kind: 'scenarioDeck',
+        deck: exploration,
+        codes: [bridge, cavern, cityOfTheSerpents],
+        skipPlaced: true,
+      },
+      {
+        kind: 'shuffle',
+        zone: { kind: 'scenarioDeck', deck: exploration },
+        keep: 1,
+        rest: 'setAside',
+      },
+      { kind: 'scenarioDeck', deck: exploration, codes: [stepsOfYoth] },
+      { kind: 'shuffle', zone: { kind: 'scenarioDeck', deck: exploration } },
+    ],
+  });
+
+  it.each([
+    {
+      seed: 1,
+      cards: [
+        ['city_of_the_serpents#1', 'location'],
+        ['steps_of_yoth#1', 'scenarioDeck'],
+        ['bridge_over_n_kai#1', 'setAside'],
+        ['cavern_of_the_forgotten_age#1', 'scenarioDeck'],
+      ],
+    },
+    {
+      seed: 3,
+      cards: [
+        ['bridge_over_n_kai#1', 'location'],
+        ['steps_of_yoth#1', 'scenarioDeck'],
+        ['city_of_the_serpents#1', 'setAside'],
+        ['cavern_of_the_forgotten_age#1', 'scenarioDeck'],
+      ],
+    },
+    {
+      seed: 5,
+      cards: [
+        ['city_of_the_serpents#1', 'location'],
+        ['cavern_of_the_forgotten_age#1', 'scenarioDeck'],
+        ['bridge_over_n_kai#1', 'setAside'],
+        ['steps_of_yoth#1', 'scenarioDeck'],
+      ],
+    },
+  ])(
+    'starts at one location, builds the deck of Steps of Yoth and one other and sets the last aside, with seed $seed',
+    ({ seed, cards }) => {
+      const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions({ seed }));
+
+      expect(command.cards.map((card) => [card.id, card.zone.kind])).toEqual(cards);
+    },
+  );
+});
+
 describe('compileSetup addChaosTokens', () => {
   it('adds the tokens to the bag the scenario starts with', () => {
     const def = makeDefinition({
