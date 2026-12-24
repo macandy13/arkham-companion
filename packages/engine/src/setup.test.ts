@@ -1628,16 +1628,19 @@ describe('compileSetup random start and exploration deck (The Depths of Yoth)', 
     ]),
   };
   /**
-   * One of the three other locations starts in play at random; the exploration deck takes Steps
-   * of Yoth and 1 of the 2 remaining, and the last one waits set aside.
+   * One of the three other locations starts in play at random (a map location with the other two
+   * as its versions), with the investigators there; the exploration deck takes Steps of Yoth and
+   * 1 of the 2 remaining, and the last one waits set aside.
    */
   const def = makeDefinition({
     setup: [
       {
         ...mainMap(),
-        locations: [],
-        atRandom: { codes: [bridge, cavern, cityOfTheSerpents], cells: [{ column: 0, row: 0 }] },
+        locations: [
+          { code: bridge, versions: [cavern, cityOfTheSerpents], at: { column: 0, row: 0 } },
+        ],
       },
+      { kind: 'moveInvestigators', to: bridge },
       {
         kind: 'scenarioDeck',
         deck: exploration,
@@ -1691,6 +1694,21 @@ describe('compileSetup random start and exploration deck (The Depths of Yoth)', 
       expect(command.cards.map((card) => [card.id, card.zone.kind])).toEqual(cards);
     },
   );
+
+  it('begins the investigators at the City of the Serpents, picked with seed 1, revealed', () => {
+    const command = scenario.compileSetup(
+      { ...ctx, scenario: def },
+      makeSetupOptions({ seed: 1, investigators: investigatorSeats(2) }),
+    );
+
+    expect(command.investigators.map((inv) => inv.locationId)).toEqual([
+      instanceId('city_of_the_serpents#1'),
+      instanceId('city_of_the_serpents#1'),
+    ]);
+    expect(
+      command.cards.find((card) => card.id === instanceId('city_of_the_serpents#1'))?.faceUp,
+    ).toBe(true);
+  });
 });
 
 describe('compileSetup addChaosTokens', () => {

@@ -143,9 +143,10 @@ export interface ScenarioDeckStep {
   deck: ScenarioDeck;
   codes: readonly CardCode[];
   /**
-   * Takes only the codes no earlier step placed, so the deck gets what a random pick left over
-   * ("Draw one of those locations at random … and put it into play", then "4 of the remaining
-   * single-sided locations", The Depths of Yoth). Every code when absent.
+   * Takes only the codes no earlier step placed, so the deck gets what a random pick (a map
+   * location's `versions`) left over ("Draw one of those locations at random … and put it into
+   * play", then "4 of the remaining single-sided locations", The Depths of Yoth). Every code when
+   * absent.
    */
   skipPlaced?: true;
 }
@@ -1334,7 +1335,10 @@ function withShuffled(
   };
 }
 
-/** The draft with only the top `keep` cards left in `zone`, the others out of the game or set aside. */
+/**
+ * The draft with only the top `keep` cards left in `zone`, the others out of the game or set
+ * aside.
+ */
 function withKept(
   draft: SetupDraft,
   zone: Zone,
