@@ -280,12 +280,16 @@ describe("Union and Disillusion's acts advancing", () => {
   /** Act 3, Beyond the Mist (v. I) for the Lodge, advancing. */
   const pastBeyondTheMist = (state: GameState) =>
     runFrom(ctx, state, [{ type: 'Advance', deck: 'act' }]).state;
+  /** Agenda 1, The Lovers, advancing. */
+  const pastTheLovers = (state: GameState) =>
+    runFrom(ctx, state, [{ type: 'Advance', deck: 'agenda' }]).state;
 
   it.each<{
     act: string;
     from: (initial: GameState) => GameState;
     advance: (state: GameState) => GameState;
   }>([
+    { act: 'agenda 1, The Lovers,', from: (initial) => initial, advance: pastTheLovers },
     { act: 'Fated Souls', from: (initial) => initial, advance: pastFatedSouls },
     { act: 'Beyond the Mist (v. I)', from: pastFatedSouls, advance: pastBeyondTheMist },
   ])(
@@ -453,7 +457,8 @@ describe("Union and Disillusion's acts advancing", () => {
         codesAt(state, codes.theGeistTrap),
         deck.filter((name) => name === 'Lodge Neophyte').length,
         deck.includes('Keeper of Secrets'),
-      ]).toEqual([atTheTrap, neophytesInDeck, true]);
+        deck.filter((name) => name === 'Mysteries of the Lodge').length,
+      ]).toEqual([atTheTrap, neophytesInDeck, true, 2]);
     },
   );
 
