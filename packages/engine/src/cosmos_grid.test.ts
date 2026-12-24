@@ -279,6 +279,26 @@ describe('distance across empty space', () => {
     },
   );
 
+  it('counts empty space after The Final Countdown has advanced and left no agenda', () => {
+    const finalCountdown = blankAgenda('the_final_countdown', null, {
+      connectsAdjacent: true,
+      goesOnWithoutAgenda: { doomOn: cardCode('azathoth') },
+    });
+    const { context, state: initial } = newGame()
+      .withLocation(ingress, blankLocation('cosmic_ingress'), { revealed: true, at: at(0, 1) })
+      .withLocation(gate, blankLocation('cosmic_gate'), { revealed: true, at: at(2, 1) })
+      .withInvestigator(alice, { locationId: ingress })
+      .withAgenda(instanceId('the_final_countdown'), finalCountdown)
+      .start();
+
+    const { state } = runFrom(context, initial, [
+      { type: 'PlaceEmptySpace', mapId: main, at: at(1, 1) },
+      { type: 'Advance', deck: 'agenda' },
+    ]);
+
+    expect(distance(context, state, ingress, gate)).toBe(2);
+  });
+
   it('lets nobody move into empty space: the move between still needs a connection', () => {
     const { context, state } = cosmos({
       gateAt: at(2, 1),

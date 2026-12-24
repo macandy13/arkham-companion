@@ -17,7 +17,7 @@
   Test: [`packages/engine/src/player_cards.test.ts › a location closed to enemies (Barricade) › sends a hunter along the other equally short way, round the hall`](../../packages/engine/src/player_cards.test.ts#L206)
   Test: [`packages/engine/src/player_cards.test.ts › a location closed to enemies (Barricade) › keeps a hunter out on its way to the investigator the players chose`](../../packages/engine/src/player_cards.test.ts#L220)
 - Before the Black Throne's empty space counts in that distance but can't be entered: the hunter picks its target counting empty space and stays when only empty space would bring it nearer ([cards/cosmos.md](cards/cosmos.md)).
-  Test: [`packages/engine/src/cosmos_grid.test.ts › a hunter in the Cosmos › $name`](../../packages/engine/src/cosmos_grid.test.ts#L324)
+  Test: [`packages/engine/src/cosmos_grid.test.ts › a hunter in the Cosmos › $name`](../../packages/engine/src/cosmos_grid.test.ts#L359)
 - Equidistant investigators: prey picks the target; if prey doesn't decide it or there is none, the lead investigator does. The lead investigator also picks between several shortest paths.
   Test: [`packages/engine/src/hunters.test.ts › MoveHunters › ties › lets prey pick between equally near investigators`](../../packages/engine/src/hunters.test.ts#L246)
   Test: [`packages/engine/src/hunters.test.ts › MoveHunters › ties › asks which investigator to hunt when equally near investigators lead apart`](../../packages/engine/src/hunters.test.ts#L214)
@@ -46,7 +46,7 @@
     Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › the Corpse-Taker at the end of the enemy phase › walks from the Graveyard to Rivertown, keeping its doom`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L513)
     Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › the Corpse-Taker at the end of the enemy phase › disengages from alice at the Graveyard and walks to Rivertown without her`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L523)
     Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › the Corpse-Taker at the end of the enemy phase › moves its 2 doom to the agenda instead when already at Rivertown`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L538)
-    Test: [`packages/engine/src/doom.test.ts › threshold check › does not ask when doom reaches the threshold outside a check`](../../packages/engine/src/doom.test.ts#L439)
+    Test: [`packages/engine/src/doom.test.ts › threshold check › does not ask when doom reaches the threshold outside a check`](../../packages/engine/src/doom.test.ts#L441)
 - "The nearest location without Fire! attached" counts the same way from the drawer's location, which is 0 away, so it is the nearest unless it has a Fire! already; the lead investigator picks between equally near ones.
   Test: [`packages/scenarios/src/spreading_flames/cards.test.ts › Spreading Flames card abilities › Fire! › attaches to alice's own location, the nearest, when it has no Fire!`](../../packages/scenarios/src/spreading_flames/cards.test.ts#L810)
   Test: [`packages/engine/src/attachment_targets.test.ts › a treachery that attaches to the nearest location without a copy (Fire!) › asks alice, the lead, between the study and the cellar, each 1 away`](../../packages/engine/src/attachment_targets.test.ts#L155)
