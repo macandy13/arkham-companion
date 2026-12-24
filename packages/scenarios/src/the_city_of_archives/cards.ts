@@ -119,11 +119,11 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
 /**
  * The City of Archives' own cards as printed, entered by hand from ArkhamDB, the connection
  * symbols read from the card pictures (both sides print the same). Rules: printed values and
- * keywords, the Yithian Orrery's +2 hand size, act 1a's aloof and act 3a's hunter for each Yithian Observer, agendas 1 and 2 shuffling the encounter discard
+ * keywords, act 1a's aloof and act 3a's hunter for each Yithian Observer, agendas 1 and 2 shuffling the encounter discard
  * pile back as they advance, agenda 3 defeating every investigator (no resolution), act 1 putting
  * the five set-aside locations into play, act 3 ending the game with Resolution 1. By hand, from
- * the cards' details: the agendas' hand size limits and Item restriction (the players hold their
- * hands), agenda 1b's search, The Custodian's moves and placement, agenda 2b's pendant, every
+ * the cards' details: the hand size changes of agendas 2 and 3 and the Yithian Orrery (all of them or none, so the
+ * card never shows a wrong limit), agenda 1's Item restriction, agenda 1b's search, The Custodian's moves and placement, agenda 2b's pendant, every
  * location's action and forced ability (the tasks act 2 lists are remembered at the table), act 1b's
  * Custodian at a random new location, act 2's objective, act 3's draw action and objective, the enemies'
  * conditional aloof and hunter, the Scholar's attack and Parley, and the treacheries, which are
@@ -256,8 +256,6 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'moon',
     connectsTo: ['triangle'],
-    // "While you are in the Yithian Orrery, increase your maximum hand size by 2."
-    modifiers: [{ value: 'handSize', of: 'investigatorsHere', by: 2 }],
   }),
   pnakotusLocation({
     code: codes.laboratoryOfTheGreatRace,
@@ -398,6 +396,7 @@ export const cityOfArchivesCardDefs: readonly CardStats[] = [
   ...coreSetCards,
 ];
 
+/** Card data for The City of Archives; put it in the `EngineContext` to play it. */
 export const cityOfArchivesCards: CardDb = cardDbFrom(cityOfArchivesCardDefs);
 
 /** The scenario's own cards, for the ArkhamDB check. */

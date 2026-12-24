@@ -11,9 +11,11 @@ const possibleTaskCounts = [6, 5, 4, 3];
  * The City of Archives' endings. With no resolution the investigators had their memories
  * expunged: each is driven insane and the campaign is lost. Resolution 1 records how many of act
  * 2b's six tasks were completed, a count the players enter, and the victory points as experience.
- * What the count means, the process perfected, successful, backfired or backfired spectacularly
- * with its bonus experience, is recorded by Those Held Captive, the interlude after it: a
- * resolution's later steps read the log as it was before the resolution, not the count it records.
+ * The guide's Resolution 1 goes on to record what the count means (the process perfected,
+ * successful, backfired or backfired spectacularly) with its bonus experience, but a resolution's
+ * later steps read the log as it was before the resolution, not the count it records. So the app
+ * reads that part at the start of Those Held Captive, the interlude that always follows
+ * Resolution 1, before anyone spends experience.
  */
 export const cityOfArchivesResolutions: ScenarioResolutions = {
   none: [

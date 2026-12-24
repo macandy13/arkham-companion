@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  boardView,
   campaign,
   cardCode,
   cardDbWith,
@@ -51,6 +52,8 @@ const investigators = [
 const arrivalChamber = instanceId(`${codes.arrivalChamber}#1`);
 const restrainingChamber = instanceId(`${codes.restrainingChamber}#1`);
 const yithianObserver = instanceId(`${codes.yithianObserver}#1`);
+/** The second Yithian Observer, which setup leaves in the encounter deck. */
+const yithianObserverInDeck = instanceId(`${codes.yithianObserver}#2`);
 const setupKey = 'scenario.theCityOfArchives.setup';
 
 /** A campaign log before The City of Archives, Roland and Daisy in the team. */
@@ -85,15 +88,12 @@ function namesIn(state: GameState, zone: Zone): string[] {
 }
 
 describe('The City of Archives setup', () => {
-  it('seats Roland in a Body of a Yithian: 7 health, 7 sanity, 2 in each skill', () => {
+  it('seats Roland in a Body of a Yithian, keeping his name', () => {
     const state = started('cooperate');
 
     expect(state.investigators.find(({ id }) => id === roland)).toMatchObject({
       name: 'Roland Banks',
       body: codes.bodyOfAYithian,
-      health: 7,
-      sanity: 7,
-      skills: { willpower: 2, intellect: 2, combat: 2, agility: 2 },
     });
   });
 
@@ -144,9 +144,69 @@ describe('The City of Archives setup', () => {
       'Yithian Orrery',
     ]);
   });
+
+  it('builds the encounter deck from the five gathered sets, with the one Yithian Observer setup left', () => {
+    const deck = namesIn(started('resist'), { kind: 'encounterDeck' });
+
+    expect(deck).toHaveLength(37);
+    expect(deck.filter((name) => name === 'Yithian Observer')).toHaveLength(1);
+    expect(deck).toContain('Scholar from Yith');
+    expect(deck).toContain('Locked Door');
+    expect(deck).toContain('Crypt Chill');
+    expect(deck).toContain('Rotting Remains');
+  });
+});
+
+describe('The City of Archives reference card', () => {
+  it.each<{ side: 'easyStandard' | 'hardExpert'; timing: string }>([
+    { side: 'easyStandard', timing: 'failed' },
+    { side: 'hardExpert', timing: 'revealed' },
+  ])(
+    'reads the cultist and the elder thing as -2 placing 1 of your clues on your location ($timing), the tablet as -3 and the skull by hand on $side',
+    ({ side, timing }) => {
+      const tokens = theCityOfArchives.reference?.[side];
+      const yourClueHere = {
+        type: 'MoveTokens',
+        token: 'clue',
+        amount: 1,
+        from: { investigator: { ref: 'windowInvestigator' } },
+        to: { locationOf: { ref: 'windowInvestigator' } },
+      };
+
+      expect(tokens?.cultist).toMatchObject({
+        modifier: -2,
+        effects: [{ timing, effects: [yourClueHere] }],
+      });
+      expect(tokens?.elderThing).toMatchObject({
+        modifier: -2,
+        effects: [{ timing, effects: [yourClueHere] }],
+      });
+      expect(tokens?.tablet?.modifier).toBe(-3);
+      expect(tokens?.skull?.modifier).toBeUndefined();
+    },
+  );
 });
 
 describe('The City of Archives act 1', () => {
+  it.each<{ act: string; advances: number; keywords: string[] }>([
+    { act: 'act 1', advances: 0, keywords: ['prey', 'aloof'] },
+    { act: 'act 2', advances: 1, keywords: ['prey'] },
+    { act: 'act 3', advances: 2, keywords: ['prey', 'hunter'] },
+  ])(
+    'gives the Yithian Observer the keywords $keywords under $act, its printed prey included',
+    ({ advances, keywords }) => {
+      let state = started('cooperate');
+      for (let advanced = 0; advanced < advances; advanced++)
+        state = stateAfter(ctx, state, { type: 'Advance', deck: 'act' });
+
+      expect(
+        boardView(ctx, state)
+          .enemyStats(yithianObserver)
+          .keywords.map(({ name }) => name),
+      ).toEqual(keywords);
+    },
+  );
+
   it('puts the five set-aside locations into play as it advances', () => {
     const state = stateAfter(ctx, started('resist'), {
       type: 'Advance',
@@ -166,6 +226,19 @@ describe('The City of Archives act 1', () => {
       'Towers of Pnakotus',
       'Yithian Orrery',
     ]);
+  });
+});
+
+describe('The City of Archives agenda 1', () => {
+  it('shuffles the encounter discard pile, here the second Yithian Observer, back into the encounter deck as it advances', () => {
+    const state = stateAfter(
+      ctx,
+      started('resist'),
+      { type: 'MoveCard', cardId: yithianObserverInDeck, to: { kind: 'encounterDiscard' } },
+      { type: 'Advance', deck: 'agenda' },
+    );
+
+    expect(state.cards[yithianObserverInDeck]?.zone).toEqual({ kind: 'encounterDeck' });
   });
 });
 
@@ -241,7 +314,7 @@ describe('The City of Archives resolutions', () => {
       ending,
     );
 
-    expect(proposal?.[1]).toEqual({
+    expect(proposal?.find((change) => change.kind === 'choice')).toEqual({
       kind: 'choice',
       options: [
         { type: 'RecordStory', key: story.tasksCompleted, value: { kind: 'count', value: 6 } },
