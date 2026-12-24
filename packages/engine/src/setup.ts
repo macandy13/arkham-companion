@@ -23,6 +23,7 @@ import {
 } from './cards';
 import {
   DECK_NUMBERS,
+  type StageDeck,
   type StartScenario,
   type StartingCard,
   type StartingInvestigator,
@@ -40,13 +41,20 @@ import {
 } from './ids';
 import { encounterPilesOfCode } from './encounter_decks';
 import { investigatorCard, type InvestigatorCard } from './investigator_cards';
-import { layoutOf, type Edge, type GridCell, type MapSpec } from './map';
+import { layoutOf, type Edge, type GridCell, type MapPlacement, type MapSpec } from './map';
 import { CommandRejected } from './rejection';
 import { nextInt, seedRng } from './rng';
 import type { ScenarioDefinition } from './scenario';
 import { spawnZone } from './spawn';
 import type { ChaosToken, Difficulty, ScenarioCounter, TokenKind } from './state';
-import { sameZone, scenarioDeck, victoryDisplay, type ScenarioDeck, type Zone } from './zone';
+import {
+  nextToDeck,
+  sameZone,
+  scenarioDeck,
+  victoryDisplay,
+  type ScenarioDeck,
+  type Zone,
+} from './zone';
 import { withTokenDelta } from './tokens';
 
 /**
@@ -90,6 +98,24 @@ export interface AddMapStep {
   /** Locations picked at random from a larger group, put into play beside `locations`. */
   atRandom?: RandomMapLocations;
   connections?: readonly MapConnection[];
+  /**
+   * Cells that take the top cards of a scenario deck an earlier step built, one each from the top
+   * and unrevealed ("Take … the top card of the Cosmos … Then, put them into play", Before the
+   * Black Throne). Each comes from a shuffled deck, so which card lands where is random.
+   */
+  fromDeck?: TopOfDeckLocations;
+  /**
+   * Cells holding empty space from the start (`GameMap.emptySpace`): the facedown player cards the
+   * Cosmos's setup lays in its grid. The table takes them from the lead investigator's deck; the
+   * app only marks the cells.
+   */
+  emptySpace?: readonly GridCell[];
+}
+
+/** The scenario deck an `AddMapStep` draws locations from, and the cells they go to in order. */
+export interface TopOfDeckLocations {
+  deck: ScenarioDeck;
+  cells: readonly GridCell[];
 }
 
 /**
@@ -242,6 +268,18 @@ export interface SpawnStep {
   code: CardCode;
   at: CardCode;
   tokens?: Partial<Record<TokenKind, number>>;
+}
+
+/**
+ * Puts one copy of `code` into play next to the agenda or act deck, at no location (`nextToDeck`):
+ * "Put Azathoth into play next to the agenda deck. For the remainder of the scenario, Azathoth is
+ * in play, but is not at any location" (Before the Black Throne). Doom on it counts as doom in
+ * play.
+ */
+export interface NextToDeckStep {
+  kind: 'nextToDeck';
+  code: CardCode;
+  deck: StageDeck;
 }
 
 /** Places every investigator at the location with code `to`, revealing it. */
@@ -466,6 +504,7 @@ type PlacingStep =
   | DealBeneathStep
   | PlaceTokensStep
   | SpawnStep
+  | NextToDeckStep
   | MoveInvestigatorsStep
   | DealInFrontStep
   | InvestigatorsStartWithStep
@@ -850,6 +889,7 @@ export function storyReadsOfSetup(
       case 'dealBeneath':
       case 'placeTokens':
       case 'spawn':
+      case 'nextToDeck':
       case 'moveInvestigators':
       case 'dealInFront':
       case 'spawnAtRandom':
@@ -1032,6 +1072,7 @@ export function setupChoicesOf(
         case 'dealInFront':
         case 'placeTokens':
         case 'spawn':
+        case 'nextToDeck':
         case 'moveInvestigators':
         case 'spawnAtRandom':
         case 'investigatorsStartWith':
@@ -1189,6 +1230,7 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'startCounter':
     case 'removeFromGame':
     case 'byHand':
+    case 'nextToDeck':
       return step;
     case 'attach':
       return { ...step, to: picked(step.to) };
@@ -1246,6 +1288,8 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         true,
         step.tokens && { tokens: step.tokens },
       );
+    case 'nextToDeck':
+      return withCard(draft, step.code, nextToDeck(step.deck), true);
     case 'moveInvestigators':
       return moveInvestigators(draft, targetId(draft.cards, step.to), env.investigators);
     case 'dealInFront':
@@ -1310,14 +1354,40 @@ function withMap(draft: SetupDraft, step: AddMapStep): SetupDraft {
     draft,
   );
   const locations = withLocations.cards.slice(draft.cards.length);
+  const drawn = step.fromDeck ? topOfDeck(withLocations, step.fromDeck) : [];
   const map: MapSpec = {
     name: step.name,
     visible: step.visible ?? true,
     connections: (step.connections ?? []).map((connection) => edge(locations, connection)),
     // `withCard` appended one card per step location, in step order.
-    layout: layoutOf(locations.map(({ id }, i) => ({ id, at: step.locations[i]?.at }))),
+    layout: layoutOf([
+      ...locations.map(({ id }, i) => ({ id, at: step.locations[i]?.at })),
+      ...drawn,
+    ]),
+    ...(step.emptySpace && { emptySpace: step.emptySpace }),
   };
-  return { ...withLocations, maps: { ...draft.maps, [step.mapId]: map } };
+  const drawnIds = new Set(drawn.map(({ id }) => id));
+  return {
+    ...withLocations,
+    cards: withLocations.cards.map((card) => (drawnIds.has(card.id) ? { ...card, zone } : card)),
+    maps: { ...draft.maps, [step.mapId]: map },
+  };
+}
+
+/**
+ * The top cards of the step's scenario deck, each with the cell it goes to. The deck must hold a
+ * card for every cell.
+ */
+function topOfDeck(draft: SetupDraft, from: TopOfDeckLocations): readonly MapPlacement[] {
+  const deck = draft.cards.filter((card) => sameZone(card.zone, scenarioDeck(from.deck)));
+  if (deck.length < from.cells.length)
+    throw new CommandRejected({
+      code: 'setupDeckTooSmall',
+      deck: from.deck,
+      needed: from.cells.length,
+      cards: deck.length,
+    });
+  return from.cells.map((at, index) => ({ id: deck[index]!.id, at }));
 }
 
 /** A card as far as resolving setup codes is concerned: a draft card or a card in the game. */
@@ -1598,6 +1668,7 @@ function stepCodes(step: PlacingStep): readonly CardCode[] {
     case 'addMap':
       return step.locations.map((location) => location.code);
     case 'spawn':
+    case 'nextToDeck':
       return [step.code];
     case 'setAside':
     case 'victoryDisplay':

@@ -1720,6 +1720,118 @@ describe('compileSetup shuffle setting the rest aside', () => {
   });
 });
 
+describe('compileSetup locations from the top of a scenario deck (Before the Black Throne)', () => {
+  const cosmos = scenarioDeckName('cosmos');
+  const ingress = cardCode('cosmic_ingress');
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('cosmic_ingress'),
+      blankLocation('dancers_mist'),
+      blankLocation('cosmic_gate'),
+      blankLocation('pathway_into_void'),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /** The Cosmos deck in a fixed order, then the Ingress with the deck's top 2 cards beside it. */
+  function cosmosMap(cells: readonly { column: number; row: number }[]) {
+    return makeDefinition({
+      setup: [
+        {
+          kind: 'scenarioDeck',
+          deck: cosmos,
+          codes: ['dancers_mist', 'cosmic_gate', 'pathway_into_void'].map(cardCode),
+        },
+        {
+          ...mainMap(),
+          locations: [{ code: ingress, faceUp: true, at: { column: 0, row: 3 } }],
+          fromDeck: { deck: cosmos, cells },
+        },
+      ],
+    });
+  }
+
+  it('puts the top 2 cards of the Cosmos into play, unrevealed, in the two cells in order', () => {
+    const def = cosmosMap([
+      { column: 6, row: 0 },
+      { column: 6, row: 6 },
+    ]);
+
+    const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions());
+
+    expect(command.cards.map((card) => [card.id, card.zone, card.faceUp])).toEqual([
+      ['dancers_mist#1', { kind: 'location', mapId: main }, false],
+      ['cosmic_gate#1', { kind: 'location', mapId: main }, false],
+      ['pathway_into_void#1', { kind: 'scenarioDeck', deck: cosmos }, false],
+      ['cosmic_ingress#1', { kind: 'location', mapId: main }, true],
+    ]);
+    expect(command.maps?.[main]?.layout).toEqual({
+      'cosmic_ingress#1': { column: 0, row: 3 },
+      'dancers_mist#1': { column: 6, row: 0 },
+      'cosmic_gate#1': { column: 6, row: 6 },
+    });
+  });
+
+  it('refuses to put 4 cards from a Cosmos of 3 into play', () => {
+    const def = cosmosMap([
+      { column: 3, row: 0 },
+      { column: 6, row: 0 },
+      { column: 3, row: 6 },
+      { column: 6, row: 6 },
+    ]);
+
+    const rejection = rejectionOf(() =>
+      scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions()),
+    );
+
+    expect(rejection).toEqual({ code: 'setupDeckTooSmall', deck: cosmos, needed: 4, cards: 3 });
+  });
+});
+
+describe('compileSetup empty space (Before the Black Throne)', () => {
+  it('starts the game with empty space in the two cells beside the Ingress', () => {
+    const ctx = {
+      cards: cardDbFrom([blankLocation('cosmic_ingress'), ...standardInvestigatorCards]),
+    };
+    const def = makeDefinition({
+      setup: [
+        {
+          ...mainMap('cosmic_ingress'),
+          emptySpace: [
+            { column: 3, row: 3 },
+            { column: 0, row: 6 },
+          ],
+        },
+      ],
+    });
+    const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions());
+
+    const { state } = execute({ ...ctx, scenario: def }, emptyState(), command);
+
+    expect(state.board.maps[main]?.emptySpace).toEqual([
+      { column: 3, row: 3 },
+      { column: 0, row: 6 },
+    ]);
+  });
+});
+
+describe('compileSetup nextToDeck (Azathoth, Before the Black Throne)', () => {
+  it('puts Azathoth into play next to the agenda deck, at no location', () => {
+    const ctx = { cards: cardDbFrom([blankEnemy('azathoth'), ...standardInvestigatorCards]) };
+    const def = makeDefinition({
+      setup: [{ kind: 'nextToDeck', code: cardCode('azathoth'), deck: 'agenda' }],
+    });
+
+    const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions());
+
+    const { state } = execute({ ...ctx, scenario: def }, emptyState(), command);
+
+    expect(state.cards[instanceId('azathoth#1')]).toMatchObject({
+      zone: { kind: 'nextToDeck', deck: 'agenda' },
+      faceUp: true,
+    });
+  });
+});
+
 describe('compileSetup random start and exploration deck (The Depths of Yoth)', () => {
   const stepsOfYoth = cardCode('steps_of_yoth');
   const bridge = cardCode('bridge_over_n_kai');

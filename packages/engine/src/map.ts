@@ -93,6 +93,8 @@ export interface MapSpec {
   visible?: boolean;
   connections?: readonly Edge[];
   layout?: Readonly<Record<InstanceId, GridCell>>;
+  /** The cells holding empty space from the start (`GameMap.emptySpace`). */
+  emptySpace?: readonly GridCell[];
 }
 
 /** A location placed on a map, in its layout cell when it has one. */
@@ -113,6 +115,7 @@ export function createMap(spec: MapSpec): GameMap {
     visible: spec.visible ?? true,
     connections: [...(spec.connections ?? [])],
     layout: { ...spec.layout },
+    ...(spec.emptySpace && { emptySpace: [...spec.emptySpace] }),
   };
 }
 
