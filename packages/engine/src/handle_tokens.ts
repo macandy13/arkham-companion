@@ -1,4 +1,5 @@
 import { isPositiveInteger } from '@arkham/util';
+import { isLocationInPlay } from './board';
 import { handlePlaceBreachesAtRandom, placeBreachEvents } from './breaches';
 import { cardStats, resolveAmount, type EngineContext } from './cards';
 import type { MoveTokens, TokenHolder } from './commands';
@@ -49,7 +50,7 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
       ? cardStats(ctx.cards, to.card.code).doomInstead
       : undefined;
   if (doomInstead !== undefined) return handlePlaceBreachesAtRandom(ctx, state, doomInstead);
-  if (cmd.token === 'breach' && to.kind === 'card' && isLocationCard(ctx, to.card))
+  if (cmd.token === 'breach' && to.kind === 'card' && isLocationInPlay(state, to.card.id))
     return [
       ...changed(from, 'breach', -moved),
       ...placeBreachEvents(ctx, state, to.card.id, moved),
@@ -172,10 +173,6 @@ function changed(holder: ResolvedHolder, token: TokenKind, delta: number): Event
  * the card text puts them, since that text is what lets them be there (Curtain Call's act places
  * horror on locations).
  */
-function isLocationCard(ctx: EngineContext, card: CardInstance): boolean {
-  return cardStats(ctx.cards, card.code).typeCode === 'location';
-}
-
 function canHold(
   ctx: EngineContext,
   state: GameState,
