@@ -84,6 +84,7 @@ describe('offeredTargets', () => {
         'at-deaths-doorstep',
         'the-secret-name',
         'the-wages-of-sin',
+        'for-the-greater-good',
       ],
     },
     {
@@ -139,6 +140,7 @@ describe('offeredTargets', () => {
         'at-deaths-doorstep',
         'the-secret-name',
         'the-wages-of-sin',
+        'for-the-greater-good',
       ],
     },
     { owned: ['dwl'], scenarios: [] },

@@ -49,6 +49,8 @@ export const appTexts = {
     horrorCount_other: '{{count}} Horror',
     resourceCount_one: '{{count}} Ressource',
     resourceCount_other: '{{count}} Ressourcen',
+    breachCount_one: '{{count}} Riss',
+    breachCount_other: '{{count}} Risse',
     health: 'Ausdauer',
     sanity: 'Geistige Gesundheit',
     setup: 'Aufbau',
@@ -116,6 +118,7 @@ export const appTexts = {
       damage: '$t(terms.damageCount)',
       horror: '$t(terms.horrorCount)',
       resource: '$t(terms.resourceCount)',
+      breach: '$t(terms.breachCount)',
     },
     investigator: {
       damage: {
@@ -746,6 +749,12 @@ export const appTexts = {
       add: 'Ressource hinzufügen',
       remove: 'Ressource entfernen',
       count: '$t(terms.resourceCount)',
+    },
+    breach: {
+      label: 'Risse',
+      add: 'Riss hinzufügen',
+      remove: 'Riss entfernen',
+      count: '$t(terms.breachCount)',
     },
   },
   chaosToken: {
