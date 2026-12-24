@@ -147,6 +147,7 @@ export const appTexts = {
     agendaAdvanced: 'Die Agenda {{card}} rückt vor',
     agendaHeld: 'Die Agenda kann bis zum Ende der Phase nicht durch Verderben vorrücken',
     actAdvanced: 'Der Akt {{card}} rückt vor',
+    flippedBack: '{{card}} wird wieder umgedreht',
     drawn: '{{investigator}} zieht {{card}}',
     explored: '{{investigator}} erkundet und findet {{card}}',
     surge: '{{card}} erhält Nachrücken',

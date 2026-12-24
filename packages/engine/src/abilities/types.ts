@@ -506,6 +506,7 @@ export type AbilityCommand =
           | 'Advance'
           | 'BecomeActAndAgenda'
           | 'ReplaceStageDeck'
+          | 'FlipBackOver'
           | 'ShuffleEncounterDiscard'
           | 'ShuffleEncounterDeck'
           | 'DiscardEncounterCardsUntil'
@@ -673,6 +674,11 @@ export type AbilityCondition =
   | { kind: 'atLeast'; value: Quantity; than: Quantity }
   /** The game is in `phase` ("after Hellhound attacks you during the enemy phase"). */
   | { kind: 'phase'; phase: Phase }
+  /**
+   * The game is played in Campaign Mode, so it keeps a campaign log; a standalone game is not
+   * ("If the current depth level is 5+ and you are playing in Campaign Mode", Journey to the Nexus).
+   */
+  | { kind: 'campaignMode' }
   /**
    * The test that opened the window (`succeeded`) succeeded by at least `min` ("by 2 or more").
    * It counts only with a margin the players confirm, which the test then asks for

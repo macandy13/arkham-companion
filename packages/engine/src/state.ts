@@ -722,6 +722,13 @@ export interface GameMeta {
    */
   agendaAdvanceHeld?: 'phase';
   /**
+   * The agenda or act whose reverse side, resolving as it advances, said to flip it back over
+   * (`StageCardFlippedBack`): the advance then keeps it current (`completeAdvance`), and its
+   * `CurrentCardChanged` clears this. An advance that begins clears it too, so a flip ordered
+   * outside an advance never holds one back. Absent otherwise.
+   */
+  flippingBack?: InstanceId;
+  /**
    * The lasting effects the app keeps in view for the players, oldest first (`ReminderAdded`).
    * Each leaves as it ends (`ReminderEnd`: with the turn, the phase or the round), as its card
    * leaves play, or when removed (`ReminderRemoved`). None when absent.

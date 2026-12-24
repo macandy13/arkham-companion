@@ -76,6 +76,7 @@ export type Event =
   | DecisionWithdrawn
   | AgendaAdvanced
   | AgendaAdvanceHeld
+  | StageCardFlippedBack
   | ReminderAdded
   | ReminderRemoved
   | CardBlanked
@@ -493,6 +494,16 @@ export interface ReminderRemoved {
 /** Like `AgendaAdvanced`, for the act deck. Produced by `Advance` of the act. */
 export interface ActAdvanced {
   type: 'ActAdvanced';
+  cardId: InstanceId;
+}
+
+/**
+ * The advancing agenda or act `cardId` turns back over as its reverse side says
+ * (`GameMeta.flippingBack`), so the advance keeps it current (`completeAdvance`). Produced by
+ * `FlipBackOver`.
+ */
+export interface StageCardFlippedBack {
+  type: 'StageCardFlippedBack';
   cardId: InstanceId;
 }
 

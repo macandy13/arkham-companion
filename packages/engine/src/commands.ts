@@ -83,6 +83,7 @@ export type Command = AskedByCard &
     | Advance
     | BecomeActAndAgenda
     | ReplaceStageDeck
+    | FlipBackOver
     | ResetDeck
     | EndScenario
     | ShuffleEncounterDiscard
@@ -915,6 +916,19 @@ export interface ReplaceStageDeck {
   with: InstanceId;
   /** Which deck of that kind, when there are several; absent for the first. */
   number?: DeckNumber;
+}
+
+/**
+ * "Flip this act back over" on the reverse side of a current agenda or act (Journey to the Nexus,
+ * The Depths of Yoth: each level deeper sends the investigators back to act 1a): as the card
+ * advances, it stays the deck's current card, turned back to its front, instead of leaving the
+ * game for the next one, and no resolution is needed when it is the deck's last card
+ * (`completeAdvance`). Its tokens stay as the advance left them. Rejected for a card that is not a
+ * current agenda or act (`notCurrentStageCard`). Produces `StageCardFlippedBack`.
+ */
+export interface FlipBackOver {
+  type: 'FlipBackOver';
+  cardId: InstanceId;
 }
 
 /** Clues one investigator pays towards advancing the act. */
