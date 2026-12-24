@@ -19,6 +19,7 @@ export const DEFAULT_PACKS = [
   'tcu',
   'tsn',
   'wos',
+  'fgg',
   'tfa',
   'tof',
   'tbb',

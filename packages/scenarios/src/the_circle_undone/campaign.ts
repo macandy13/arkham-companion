@@ -11,6 +11,7 @@ import { atDeathsDoorstep } from '../at_deaths_doorstep/scenario';
 import { tellTheLodge } from '../the_secret_name/intro';
 import { theSecretName } from '../the_secret_name/scenario';
 import { theWagesOfSin } from '../the_wages_of_sin/scenario';
+import { forTheGreaterGood } from '../for_the_greater_good/scenario';
 import { thePriceOfProgress } from './price_of_progress';
 import { CIRCLE_STORY } from './story';
 
@@ -80,6 +81,7 @@ export const theCircleUndone: CampaignDefinition = {
     atDeathsDoorstep.id,
     theSecretName.id,
     theWagesOfSin.id,
+    forTheGreaterGood.id,
   ],
   chaosBag: disappearanceAtTheTwilightEstate.chaosBag,
   interludes: [chooseYourFate, thePriceOfProgress, tellTheLodge],
@@ -100,6 +102,9 @@ export const theCircleUndone: CampaignDefinition = {
       CIRCLE_STORY.toldTheLodgeAboutTheCoven,
       CIRCLE_STORY.hidTheirKnowledgeOfTheCoven,
       CIRCLE_STORY.survivedTheWatchersEmbrace,
+      CIRCLE_STORY.guardianOfTheTrapEmerged,
+      CIRCLE_STORY.guardianOfTheTrapEmergedAndWasDefeated,
+      CIRCLE_STORY.discoveredHowToOpenThePuzzleBox,
     ],
     sheets: [
       { kind: 'nameList', record: CIRCLE_STORY.mementosDiscovered },
