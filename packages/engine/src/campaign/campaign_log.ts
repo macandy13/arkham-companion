@@ -155,6 +155,8 @@ export type LogCondition =
    * The game is played standalone, outside a campaign, so it has no team (`LogFacts.investigators`
    * is empty): a standalone setup's own question ("The investigators may choose how many tally
    * marks are under 'Yig's Fury'", The Depths of Yoth), which a campaign reads from its log.
+   * The new-game screen asks a campaign's first scenario's questions before the team is in a
+   * log, so it would read that scenario as standalone: only a later scenario can ask it.
    */
   | { readonly kind: 'standalone' }
   | { readonly kind: 'allOf'; readonly conditions: readonly LogCondition[] };
