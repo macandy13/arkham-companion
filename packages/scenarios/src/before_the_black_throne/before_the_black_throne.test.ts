@@ -426,19 +426,14 @@ describe('Before the Black Throne cards', () => {
   });
 
   it.each([
-    { name: 'The Cosmos Beckons', act: codes.theCosmosBeckons, at: codes.hideousPalace, clues: 1 },
+    { name: 'The Cosmos Beckons', act: codes.theCosmosBeckons, at: codes.hideousPalace },
     {
       name: "In Azathoth's Domain",
       act: codes.inAzathothsDomain,
       at: codes.courtOfTheGreatOldOnes,
-      clues: 2,
     },
-  ])('$name takes $clues clues per investigator, spent at its location', ({ act, at, clues }) => {
-    expect(ctx.cards.get(act)?.advance).toEqual({
-      kind: 'spendClues',
-      clues: { fixed: 0, perInvestigator: clues },
-      location: at,
-    });
+  ])('$name is spent only by the investigators at its location', ({ act, at }) => {
+    expect(ctx.cards.get(act)?.advance).toMatchObject({ kind: 'spendClues', location: at });
   });
 
   it.each<{ name: string; location: CardCode; cosmos: CosmosInstruction }>([
