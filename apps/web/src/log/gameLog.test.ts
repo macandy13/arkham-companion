@@ -498,6 +498,31 @@ describe('gameLog', () => {
     expect(lastStepOf(t, table)).toEqual(['The Cultist deck is shuffled']);
   });
 
+  it('tells an incursion at the Study and the breach it opens in the connecting Hallway', () => {
+    const table = PlayTable.start(rolandsTurn.withScenarioTokens(['breach']));
+
+    table.play({ type: 'ResolveIncursion', locationId: study });
+
+    expect(lastStepOf(t, table)).toEqual([
+      'An incursion resolves at Study',
+      '1 doom on Study',
+      '1 breach on Hallway',
+    ]);
+  });
+
+  it('names the locations a random breach placement picks, the only one in play here', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withScenarioTokens(['breach'])
+        .withLocation(study, blankLocation('Study'), { revealed: true })
+        .withInvestigator(roland, { name: 'Roland Banks', locationId: study }),
+    );
+
+    table.play({ type: 'PlaceBreachesAtRandom', count: fixed(2) });
+
+    expect(lastStepOf(t, table)).toEqual(['Random locations: Study', '1 breach on Study']);
+  });
+
   it('names the only investigator a random pick could pick', () => {
     const table = PlayTable.start(rolandsTurn);
 

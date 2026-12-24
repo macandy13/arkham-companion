@@ -17,6 +17,7 @@ import type {
   ShuffleEncounterDeck,
   RequestDecision,
   MoveTokens,
+  PlaceBreachesAtRandom,
   TokenHolder,
   TokenMoveAmount,
   TakeDamageAndHorror,
@@ -25,6 +26,7 @@ import type { TraumaKind } from '../campaign/campaign_log';
 import {
   codexEntry,
   type CardCode,
+  type CounterName,
   type DecisionId,
   type InstanceId,
   type InvestigatorId,
@@ -1613,6 +1615,14 @@ export function replaceStageDeck(deck: StageDeck, card: RelativeCard): AbilityEf
 }
 
 /**
+ * "Flip this act back over" on an agenda's or act's reverse side (`FlipBackOver`): the card stays
+ * current as it advances.
+ */
+export function flipBackOver(): AbilityEffect {
+  return { type: 'FlipBackOver', cardId: { ref: 'self' } };
+}
+
+/**
  * "The next agenda replaces the current act and agenda", on an agenda's reverse side (Queen of
  * Ash, agenda 2): the agenda that follows becomes the act as well.
  */
@@ -1764,6 +1774,19 @@ export function tokensOn(on: RelativeCard, token: TokenKind): Quantity {
   return { kind: 'tokens', token, on };
 }
 
+/** The count of the scenario card's counter `name`, for `ifValue` and a modifier's X. */
+export function counterOf(name: CounterName): Quantity {
+  return { kind: 'counter', name };
+}
+
+/**
+ * "Add 1 resource to the current depth level" (The Depths of Yoth, act 1b): the scenario card's
+ * counter `name` moves `by`.
+ */
+export function changeCounter(name: CounterName, by: number): AbilityEffect {
+  return { type: 'ChangeScenarioCounter', name, by };
+}
+
 /**
  * "If there is an enemy at your location, …", "if no enemy is engaged with you, …": `ability`
  * fires only while the number of cards or investigators the `each…` reference `of` names is
@@ -1772,6 +1795,14 @@ export function tokensOn(on: RelativeCard, token: TokenKind): Quantity {
  */
 export function ifThereAre(of: RepeatedRef, range: StatRange, ability: Ability): Ability {
   return { ...ability, condition: thereAre(of, range) };
+}
+
+/**
+ * "If you are playing in Campaign Mode": the game keeps a campaign log, which a standalone game
+ * does not (`campaignMode`), for a choice option's `when` (Journey to the Nexus).
+ */
+export function playingInCampaignMode(): AbilityCondition {
+  return { kind: 'campaignMode' };
 }
 
 /**
@@ -1904,6 +1935,32 @@ export function shuffleSelfIntoEncounterDeck(): AbilityEffect[] {
  */
 export function placeRandomKey(card: RelativeCard = self()): AbilityEffect {
   return { type: 'PlaceRandomKey', cardId: card };
+}
+
+/**
+ * "Place N breaches on [location]": breaches from the token pool, one at a time, an incursion
+ * instead of any 4th (`MoveTokens`, `breaches.ts`).
+ */
+export function placeBreachesOn(location: InstanceId, amount: TokenAmount): MoveTokens;
+export function placeBreachesOn(location: RelativeCard, amount: TokenAmount): AbilityEffect;
+export function placeBreachesOn(
+  location: InstanceId | RelativeCard,
+  amount: TokenAmount,
+): TokenMove {
+  return tokenMove('breach', amount, 'pool', { card: location });
+}
+
+/**
+ * "Place 1 breach on N different random locations" (`PlaceBreachesAtRandom`). It names no card, so
+ * it serves card data and an agenda's `CardStats.doomInstead` alike.
+ */
+export function placeBreachesAtRandom(count: TokenAmount): PlaceBreachesAtRandom {
+  return { type: 'PlaceBreachesAtRandom', count };
+}
+
+/** "Resolve an incursion at [location]" (`ResolveIncursion`), such as `resolveIncursion(yourLocation())`. */
+export function resolveIncursion(location: RelativeCard): AbilityEffect {
+  return { type: 'ResolveIncursion', locationId: location };
 }
 
 /**

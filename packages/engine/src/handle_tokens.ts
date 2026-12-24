@@ -1,4 +1,6 @@
 import { isPositiveInteger } from '@arkham/util';
+import { isLocationInPlay } from './board';
+import { handlePlaceBreachesAtRandom, placeBreachEvents } from './breaches';
 import { cardStats, resolveAmount, type EngineContext } from './cards';
 import type { MoveTokens, TokenHolder } from './commands';
 import { isInPlay } from './doom';
@@ -43,6 +45,16 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
   const held = heldBy(state, from, cmd.token);
   const moved = wanted === 'all' ? held : Math.min(wanted, held);
   if (moved === 0 || to.kind === 'absent' || sameHolder(from, to)) return [];
+  const doomInstead =
+    to.kind === 'card' && cmd.token === 'doom'
+      ? cardStats(ctx.cards, to.card.code).doomInstead
+      : undefined;
+  if (doomInstead !== undefined) return handlePlaceBreachesAtRandom(ctx, state, doomInstead);
+  if (cmd.token === 'breach' && to.kind === 'card' && isLocationInPlay(state, to.card.id))
+    return [
+      ...changed(from, 'breach', -moved),
+      ...placeBreachEvents(ctx, state, to.card.id, moved),
+    ];
   if (to.kind === 'card' && !canHold(ctx, state, to.card, cmd.token, from.kind === 'pool'))
     return [];
   if (to.kind === 'investigator' && (cmd.token === 'damage' || cmd.token === 'horror')) {

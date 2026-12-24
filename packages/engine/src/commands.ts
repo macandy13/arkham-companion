@@ -30,6 +30,7 @@ import type {
   Difficulty,
   Investigator,
   NamedAmount,
+  ScenarioCounter,
   SealHolder,
   SkillName,
   SkillTest,
@@ -82,6 +83,7 @@ export type Command = AskedByCard &
     | Advance
     | BecomeActAndAgenda
     | ReplaceStageDeck
+    | FlipBackOver
     | ResetDeck
     | EndScenario
     | ShuffleEncounterDiscard
@@ -89,6 +91,8 @@ export type Command = AskedByCard &
     | ShuffleScenarioDeck
     | MoveKey
     | PlaceRandomKey
+    | PlaceBreachesAtRandom
+    | ResolveIncursion
     | TakeKeys
     | GiveKeys
     | Explore
@@ -212,6 +216,8 @@ export interface StartScenario {
   records?: readonly SetupRecord[];
   /** The scenario's keys, set aside as the game starts (`SetAsideKeysStep`). */
   keys?: readonly Key[];
+  /** The counters the scenario card starts with (`StartCounterStep`), in setup order. */
+  counters?: readonly ScenarioCounter[];
 }
 
 /** Manual correction by the players ("assistant, not referee"). */
@@ -806,7 +812,9 @@ export type TokenMoveAmount = TokenAmount | 'all' | { upTo: TokenAmount };
  * `woundEvents`, so they can defeat them ("heal 1 horror" is a move back to the pool). A card counting its own tokens
  * (`whenTokensOnSelf`) sees moved ones like placed ones, and an enemy that ends up with as much
  * damage as its health is defeated. Doom on the agenda is checked at the mythos threshold step
- * only (`CheckDoomThreshold`). The players' own corrections stay a `ManualAdjust`. Produces
+ * only (`CheckDoomThreshold`), and an agenda that takes no doom resolves its replacement instead
+ * (`CardStats.doomInstead`). Breaches go onto a location one at a time, an incursion instead of
+ * any 4th (`breaches.ts`). The players' own corrections stay a `ManualAdjust`. Produces
  * `TokensChanged` for each card and investigator, then any
  * `EnemyDefeated`.
  */
@@ -912,6 +920,19 @@ export interface ReplaceStageDeck {
   with: InstanceId;
   /** Which deck of that kind, when there are several; absent for the first. */
   number?: DeckNumber;
+}
+
+/**
+ * "Flip this act back over" on the reverse side of a current agenda or act (Journey to the Nexus,
+ * The Depths of Yoth: each level deeper sends the investigators back to act 1a): as the card
+ * advances, it stays the deck's current card, turned back to its front, instead of leaving the
+ * game for the next one, and no resolution is needed when it is the deck's last card
+ * (`completeAdvance`). Its tokens stay as the advance left them. Rejected for a card that is not a
+ * current agenda or act (`notCurrentStageCard`). Produces `StageCardFlippedBack`.
+ */
+export interface FlipBackOver {
+  type: 'FlipBackOver';
+  cardId: InstanceId;
 }
 
 /** Clues one investigator pays towards advancing the act. */
@@ -1092,6 +1113,30 @@ export interface MoveKey {
 export interface PlaceRandomKey {
   type: 'PlaceRandomKey';
   cardId: InstanceId;
+}
+
+/**
+ * "Place 1 breach on a number of different random locations" (In the Clutches of Chaos): `count`
+ * different locations in play are chosen at random with the game's RNG, all of them when fewer are
+ * in play, and 1 breach goes on each in turn, so an incursion one of them causes resolves before
+ * the next breach (`breaches.ts`). Produces `LocationsPickedAtRandom`, then the breaches'
+ * `TokensChanged` and any `IncursionResolved`; nothing when no location is in play.
+ */
+export interface PlaceBreachesAtRandom {
+  type: 'PlaceBreachesAtRandom';
+  count: TokenAmount;
+}
+
+/**
+ * "Resolve an incursion at your location" (Toil and Trouble): all breaches on `locationId` come off,
+ * 1 doom goes on it, then 1 breach on each connecting location, which may cause further incursions
+ * (`breaches.ts`). An incursion of its own resolves even where one already did this phase; only
+ * breaches from other incursions stay off such a location. Produces `TokensChanged`,
+ * `IncursionResolved` and the breaches it places; nothing for a location out of play.
+ */
+export interface ResolveIncursion {
+  type: 'ResolveIncursion';
+  locationId: InstanceId;
 }
 
 /**

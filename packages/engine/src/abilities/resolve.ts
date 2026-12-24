@@ -35,6 +35,7 @@ import {
 import { cardHasKeyword } from '../card_keywords';
 import type { KeywordName } from '../keywords';
 import {
+  counterValue,
   sameSealHolder,
   type CardInstance,
   type Decision,
@@ -349,6 +350,8 @@ export function conditionHolds(
       const refs = windowRefs(ctx, state, opened);
       return namedIds(ctx, state, condition.of, refs).includes(turn.investigatorId);
     }
+    case 'campaignMode':
+      return state.campaign !== undefined;
     case 'allOf':
       return condition.conditions.every((each) => conditionHolds(ctx, state, each, opened));
     case 'anyOf':
@@ -475,6 +478,8 @@ function quantities(
       );
     case 'groupClues':
       return [cluesHeldForObjective(ctx, state, quantity.location)];
+    case 'counter':
+      return [counterValue(state, quantity.name) ?? 0];
     default:
       return assertNever(quantity);
   }
