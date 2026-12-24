@@ -956,6 +956,8 @@ interface ResolvedRefs {
   /** The card the card with the ability is attached to (`host`). */
   host: InstanceId | undefined;
   onlyCopy: (code: CardCode) => InstanceId | undefined;
+  /** Where the card `card` is (`locationOf`). */
+  locationOf: (card: InstanceId) => InstanceId | undefined;
   /**
    * The set-aside copy of `code` this repetition takes (`setAsideCopy`), the first one when the
    * effect repeats for nobody else.
@@ -1182,6 +1184,7 @@ function windowRefs(
       thatCard: undefined,
       host: undefined,
       onlyCopy: (code) => theOnlyCopy(state, code),
+      locationOf: (card) => locationOfInstance(state, card),
       setAsideCopy: (code) => setAsideCopyOf(state, code, 0),
     };
   }
@@ -1206,8 +1209,15 @@ function windowRefs(
     thatCard: opened.thatCardId,
     host: opened.cardId === undefined ? undefined : attachedHostOf(state, opened.cardId),
     onlyCopy: (code) => theOnlyCopy(state, code),
+    locationOf: (card) => locationOfInstance(state, card),
     setAsideCopy: (code) => setAsideCopyOf(state, code, 0),
   };
+}
+
+/** Where `cardId` is (`locationOfCard`); none for a card the game doesn't hold. */
+function locationOfInstance(state: GameState, cardId: InstanceId): InstanceId | undefined {
+  const card = state.cards[cardId];
+  return card === undefined ? undefined : locationOfCard(state, card);
 }
 
 /** The card `cardId` is attached to, if any. */
@@ -1268,6 +1278,10 @@ function resolveRefs(value: unknown, refs: ResolvedRefs): unknown {
         return refs.windowLocation;
       case 'selfLocation':
         return refs.selfLocation;
+      case 'locationOf': {
+        const card = resolveRefs(value.card, refs);
+        return typeof card === 'string' ? refs.locationOf(card as InstanceId) : undefined;
+      }
       case 'thatCard':
         return refs.thatCard;
       case 'host':
@@ -1311,6 +1325,7 @@ export function missingCopies(state: GameState, effect: AbilityEffect): CardCode
         !Array.isArray(value.at)
       )
         walk(value.at);
+      if (value.ref === 'locationOf') walk(value.card);
       if (value.ref !== 'onlyCopy' || missing.includes(value.code)) return;
       if (theOnlyCopy(state, value.code) === undefined) missing.push(value.code);
     } else {
