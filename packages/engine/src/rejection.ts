@@ -85,6 +85,12 @@ export type Rejection =
   | { code: 'layoutNotOnMap'; cardId: InstanceId; mapId: MapId }
   /** A map's `layout` gives a cell that is not two non-negative integers. */
   | { code: 'invalidGridCell'; cardId: InstanceId; column: number; row: number }
+  /** A location or empty space put where a location of the map already is (`PutLocationIntoPlay`, `PlaceEmptySpace`), or empty space where empty space is. */
+  | { code: 'cellOccupied'; mapId: MapId; column: number; row: number }
+  /** `PlaceEmptySpace` in a cell that is not two non-negative integers. */
+  | { code: 'invalidEmptySpaceCell'; mapId: MapId; column: number; row: number }
+  /** `RemoveEmptySpace` where the map has none. */
+  | { code: 'noEmptySpace'; mapId: MapId; column: number; row: number }
   /** `AddConnection` for an edge that already exists. */
   | { code: 'duplicateConnection'; from: InstanceId; to: InstanceId }
   /** `RemoveConnection` for an edge no map declares and the cards don't print (or that is cut). */
@@ -127,6 +133,8 @@ export type Rejection =
   | { code: 'noNextAgenda' }
   /** `Advance` to a card that is not an agenda or act of that deck still to come or set aside. */
   | { code: 'notAnAdvanceTarget'; deck: StageDeck; cardId: InstanceId }
+  /** `FlipBackOver` on a card that is not a current agenda or act. */
+  | { code: 'notCurrentStageCard'; cardId: InstanceId }
   /** `ResetDeck` to a card that is neither the deck's current card nor one of its cards out of the game. */
   | { code: 'notAResetTarget'; deck: StageDeck; cardId: InstanceId }
   /** The last card of a deck advances, but neither its reverse side nor the command names a resolution. */
@@ -458,6 +466,12 @@ function describe(r: Rejection): string {
       return `the layout of map ${r.mapId} places ${r.cardId}, which is not one of its locations`;
     case 'invalidGridCell':
       return `${r.cardId} needs a cell of non-negative integers, got column ${r.column}, row ${r.row}`;
+    case 'cellOccupied':
+      return `cell ${r.column}, ${r.row} of map ${r.mapId} is already taken`;
+    case 'invalidEmptySpaceCell':
+      return `empty space on map ${r.mapId} needs a cell of non-negative integers, got column ${r.column}, row ${r.row}`;
+    case 'noEmptySpace':
+      return `cell ${r.column}, ${r.row} of map ${r.mapId} holds no empty space`;
     case 'duplicateConnection':
       return `${r.from} and ${r.to} are already connected`;
     case 'connectionNotFound':
@@ -498,6 +512,8 @@ function describe(r: Rejection): string {
       return 'no agenda follows the current one';
     case 'notAnAdvanceTarget':
       return `the ${r.deck} cannot advance to ${r.cardId}`;
+    case 'notCurrentStageCard':
+      return `${r.cardId} is not a current agenda or act`;
     case 'notAResetTarget':
       return `the ${r.deck} deck cannot be reset to ${r.cardId}`;
     case 'resolutionRequired':

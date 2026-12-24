@@ -29,6 +29,8 @@ import type {
   InvestigatorDefeated,
   Event,
   LayoutCellSet,
+  EmptySpacePlaced,
+  EmptySpaceRemoved,
   LocationPutInFrontOf,
   LocationExplored,
   MapAdded,
@@ -40,7 +42,7 @@ import type {
   CurrentCardChanged,
 } from './events';
 import type { CardCode, InstanceId } from './ids';
-import type { GameMap } from './map';
+import { sameCell, type GameMap } from './map';
 import { seedRng } from './rng';
 import { withTokenDelta } from './tokens';
 import {
@@ -193,6 +195,9 @@ export function apply(state: GameState, event: Event): GameState {
       return applyMapAdded(state, event);
     case 'LayoutCellSet':
       return applyLayoutCellSet(state, event);
+    case 'EmptySpacePlaced':
+    case 'EmptySpaceRemoved':
+      return applyEmptySpace(state, event);
     case 'LocationPutInFrontOf':
       return applyLocationPutInFrontOf(state, event);
     case 'LocationExplored':
@@ -217,12 +222,21 @@ export function apply(state: GameState, event: Event): GameState {
     case 'DecisionWithdrawn':
       return { ...state, pending: state.pending.filter((d) => d.id !== event.decisionId) };
     case 'AgendaAdvanced':
-    case 'ActAdvanced':
-      return withoutDecisionsAbout(state, event.cardId);
+    case 'ActAdvanced': {
+      const cleared = withoutDecisionsAbout(state, event.cardId);
+      return { ...cleared, meta: withoutKey(cleared.meta, 'flippingBack') };
+    }
+    case 'StageCardFlippedBack':
+      return { ...state, meta: { ...state.meta, flippingBack: event.cardId } };
     case 'AgendaAdvanceHeld':
       return { ...state, meta: { ...state.meta, agendaAdvanceHeld: event.until } };
-    case 'CurrentCardChanged':
-      return { ...state, [event.deck]: withCurrentCard(state[event.deck], event) };
+    case 'CurrentCardChanged': {
+      const meta =
+        state.meta.flippingBack === event.cardId
+          ? withoutKey(state.meta, 'flippingBack')
+          : state.meta;
+      return { ...state, meta, [event.deck]: withCurrentCard(state[event.deck], event) };
+    }
     case 'ScenarioEnded':
       return applyScenarioEnded(state, event);
     case 'EncounterCardDrawn':
@@ -588,6 +602,17 @@ function applyLayoutCellSet(state: GameState, e: LayoutCellSet): GameState {
   return {
     ...state,
     board: { ...state.board, maps: { ...state.board.maps, [e.mapId]: { ...map, layout } } },
+  };
+}
+
+function applyEmptySpace(state: GameState, e: EmptySpacePlaced | EmptySpaceRemoved): GameState {
+  const map = state.board.maps[e.mapId];
+  if (!map) return state;
+  const others = (map.emptySpace ?? []).filter((cell) => !sameCell(cell, e.at));
+  const emptySpace = e.type === 'EmptySpacePlaced' ? [...others, e.at] : others;
+  return {
+    ...state,
+    board: { ...state.board, maps: { ...state.board.maps, [e.mapId]: { ...map, emptySpace } } },
   };
 }
 
