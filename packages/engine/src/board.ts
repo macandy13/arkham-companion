@@ -8,7 +8,7 @@ import {
   type PrintedSymbols,
 } from './cards';
 import type { CardFlipped, TokensChanged } from './events';
-import type { InstanceId, MapId } from './ids';
+import type { Brand, InstanceId, MapId } from './ids';
 import { cardsInPlay } from './doom';
 import type { InvestigatorId } from './ids';
 import {
@@ -310,17 +310,16 @@ export function distance(
   const edges = openConnections(ctx, state);
   const across = connectsAdjacentLocations(ctx, state)
     ? emptySpaceSteps(state)
-    : new Map<string, string[]>();
-  // An empty space node is no location id, so no connection leads from it: casting it finds none.
-  const steps = (node: string): readonly string[] => [
-    ...neighboursOver(edges, node as InstanceId),
+    : new Map<DistanceNode, DistanceNode[]>();
+  const steps = (node: DistanceNode): readonly DistanceNode[] => [
+    ...(isEmptySpaceNode(node) ? [] : neighboursOver(edges, node)),
     ...(across.get(node) ?? []),
   ];
-  const seen = new Set<string>([from]);
-  let frontier: string[] = [from];
+  const seen = new Set<DistanceNode>([from]);
+  let frontier: DistanceNode[] = [from];
   for (let length = 0; frontier.length > 0; length++) {
     if (frontier.includes(to)) return length;
-    const next: string[] = [];
+    const next: DistanceNode[] = [];
     for (const node of frontier.flatMap(steps)) {
       if (seen.has(node)) continue;
       seen.add(node);
@@ -336,9 +335,9 @@ export function distance(
  * location and empty space one card step from it on its map, and back. Keys are location ids and
  * `emptySpaceNode`s.
  */
-function emptySpaceSteps(state: GameState): Map<string, string[]> {
-  const steps = new Map<string, string[]>();
-  const link = (a: string, b: string) => {
+function emptySpaceSteps(state: GameState): Map<DistanceNode, DistanceNode[]> {
+  const steps = new Map<DistanceNode, DistanceNode[]>();
+  const link = (a: DistanceNode, b: DistanceNode) => {
     steps.set(a, [...(steps.get(a) ?? []), b]);
     steps.set(b, [...(steps.get(b) ?? []), a]);
   };
@@ -346,7 +345,7 @@ function emptySpaceSteps(state: GameState): Map<string, string[]> {
     const spaces = map.emptySpace ?? [];
     const placed = mapLocations(state, mapId).flatMap((id) => {
       const at = map.layout[id];
-      return at ? [{ node: id as string, at }] : [];
+      return at ? [{ node: id, at }] : [];
     });
     spaces.forEach((at, i) => {
       const node = emptySpaceNode(mapId, at);
@@ -358,9 +357,21 @@ function emptySpaceSteps(state: GameState): Map<string, string[]> {
   return steps;
 }
 
-/** The node of the empty space in cell `at` of map `mapId`, apart from every location id. */
-function emptySpaceNode(mapId: MapId, { column, row }: GridCell): string {
-  return `emptySpace:${mapId}:${column},${row}`;
+/** A cell of empty space as a step of a distance (`distance`), told apart from location ids. */
+type EmptySpaceNode = Brand<string, 'EmptySpaceNode'>;
+
+/** A step of a distance: a location, or empty space, which counts as one there. */
+type DistanceNode = InstanceId | EmptySpaceNode;
+
+const EMPTY_SPACE_PREFIX = 'emptySpace:';
+
+/** The node of the empty space in cell `at` of map `mapId`. */
+function emptySpaceNode(mapId: MapId, { column, row }: GridCell): EmptySpaceNode {
+  return `${EMPTY_SPACE_PREFIX}${mapId}:${column},${row}` as EmptySpaceNode;
+}
+
+function isEmptySpaceNode(node: DistanceNode): node is EmptySpaceNode {
+  return node.startsWith(EMPTY_SPACE_PREFIX);
 }
 
 /**

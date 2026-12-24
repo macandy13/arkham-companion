@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
   blankAgenda,
+  blankEnemy,
   blankLocation,
   checkInvariants,
   instanceId,
@@ -10,11 +12,13 @@ import {
   newGame,
   replay,
   setAside,
+  zoneOf,
   type Command,
+  type InstanceId,
   type GridCell,
   type Rejection,
 } from './index';
-import { rejectionFrom, runFrom } from '../test/utils';
+import { rejectionFrom, runFrom, stateAfter } from '../test/utils';
 import { distance } from './board';
 
 const alice = investigatorId('alice');
@@ -268,5 +272,60 @@ describe('distance across empty space', () => {
     });
 
     expect(neighbours(context, state, ingress)).toEqual([]);
+  });
+});
+
+describe('a hunter in the Cosmos', () => {
+  const palace = instanceId('hideous_palace');
+  const court = instanceId('court_of_the_great_old_ones');
+  const throne = instanceId('the_black_throne');
+  const bob = investigatorId('bob');
+  const hunter = instanceId('hunter');
+
+  /**
+   * Under Wheel of Fortune: alice at the Cosmic Ingress (0, 1), the hunter at the Cosmic Gate
+   * (2, 1), and a way round from the Gate down through the Hideous Palace (2, 2) and the Court
+   * (1, 2) to bob at the Black Throne (0, 2), just below alice. With `emptySpace`, empty space lies
+   * in (1, 1) between the Ingress and the Gate: alice is then 2 away, bob still 3.
+   */
+  const cosmos = ({ emptySpace }: { emptySpace: boolean }) => {
+    const { context, state } = newGame()
+      .withAgenda(agenda, wheelOfFortune)
+      .withLocation(ingress, blankLocation('cosmic_ingress'), { revealed: true, at: at(0, 1) })
+      .withLocation(gate, blankLocation('cosmic_gate'), { revealed: true, at: at(2, 1) })
+      .withLocation(palace, blankLocation('hideous_palace'), { revealed: true, at: at(2, 2) })
+      .withLocation(court, blankLocation('court_of_the_great_old_ones'), {
+        revealed: true,
+        at: at(1, 2),
+      })
+      .withLocation(throne, blankLocation('the_black_throne'), { revealed: true, at: at(0, 2) })
+      .withInvestigator(alice, { locationId: ingress })
+      .withInvestigator(bob, { locationId: throne })
+      .withCard(hunter, blankEnemy('hunter', { keywords: [{ name: 'hunter' }] }), atLocation(gate))
+      .start();
+    if (!emptySpace) return { context, state };
+    return {
+      context,
+      state: stateAfter(context, state, { type: 'PlaceEmptySpace', mapId: main, at: at(1, 1) }),
+    };
+  };
+
+  it.each<{ name: string; emptySpace: boolean; endsAt: InstanceId }>([
+    {
+      name: 'heads for bob along the locations while no empty space lies between',
+      emptySpace: false,
+      endsAt: palace,
+    },
+    {
+      name: 'picks alice, nearer across empty space, and stays, as no location step brings it nearer',
+      emptySpace: true,
+      endsAt: gate,
+    },
+  ])('$name', ({ emptySpace, endsAt }) => {
+    const { context, state } = cosmos({ emptySpace });
+
+    const after = stateAfter(context, state, { type: 'MoveHunters' });
+
+    expect(zoneOf(after, hunter)).toEqual(atLocation(endsAt));
   });
 });
