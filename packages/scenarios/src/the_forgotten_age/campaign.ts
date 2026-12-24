@@ -479,15 +479,6 @@ export const THE_DARKNESS: InterludeDefinition = {
 };
 
 /**
- * The Forgotten Age, so far its prologue, The Untamed Wilds, Restless Nights, The Doom of Eztli,
- * Expedition's End, Threads of Fate, Resupply Point, the drive south, The Boundary Beyond, The
- * Jungle Beckons, both parts of Heart of the Elders (Part 1 skipped with six paths known), The
- * City of Archives, Those Held Captive, The Depths of Yoth and The Darkness; the next scenarios join as they are entered (MC6). The campaign bag is the one
- * its guide lists, which the scenario plays with too. The log shows each investigator's supplies,
- * Yig's Fury and the paths known as tally marks, and the cards the jungle watches as a list of
- * names.
- */
-/**
  * The epilogue, read after Shattered Aeons only when the investigators turned back time
  * (Resolution 5): its story leads on to Turn Back Time. Every other ending of Shattered Aeons ends
  * the campaign, so the epilogue never comes up then. The story itself is the campaign guide's, so
@@ -500,6 +491,16 @@ export const FORGOTTEN_AGE_EPILOGUE: InterludeDefinition = {
   steps: [{ kind: 'byHand', textKey: 'story.theForgottenAge.epilogue' }],
 };
 
+/**
+ * The Forgotten Age: its prologue, The Untamed Wilds, Restless Nights, The Doom of Eztli,
+ * Expedition's End, Threads of Fate, Resupply Point, the drive south, The Boundary Beyond, The
+ * Jungle Beckons, both parts of Heart of the Elders (Part 1 skipped with six paths known), The
+ * City of Archives, Those Held Captive, The Depths of Yoth, The Darkness and Shattered Aeons, then,
+ * after Shattered Aeons' Resolution 5 only, the epilogue and the hidden Turn Back Time. The
+ * campaign bag is the one its guide lists, which the scenario plays with too. The log shows each
+ * investigator's supplies, Yig's Fury and the paths known as tally marks, and the cards the jungle
+ * watches as a list of names.
+ */
 export const theForgottenAge: CampaignDefinition = {
   id: campaignDefinitionId('the-forgotten-age'),
   scenarios: [
