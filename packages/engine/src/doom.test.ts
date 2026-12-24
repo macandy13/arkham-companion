@@ -726,6 +726,8 @@ describe('Advance a last agenda after which the scenario goes on (The Final Coun
     );
 
     expect(after.cards[azathoth]!.tokens.doom).toBe(1);
+  });
+});
 
 describe('Advance an agenda that leaves the doom on enemies (Before the Black Throne)', () => {
   const keepingAgenda = blankAgenda('keeping_agenda', fixed(3), { keepsEnemyDoom: true });

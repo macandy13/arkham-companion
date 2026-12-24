@@ -33,7 +33,11 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
   if ((cmd.to === 'currentAgenda' || cmd.from === 'currentAgenda') && agendas.length > 1)
     return whichAgenda(ctx, state, cmd, agendas);
   const from = resolveHolder(state, cmd.from, cmd.token);
-  const to = resolveHolder(state, withoutAgenda(ctx, state, cmd.to, cmd.token), cmd.token);
+  const to = resolveHolder(
+    state,
+    doomHolderWithoutAgenda(ctx, state, cmd.to, cmd.token),
+    cmd.token,
+  );
   const wanted = wantedAmount(state, cmd, to);
   if (wanted !== 'all') {
     const upTo = typeof cmd.amount === 'object' && 'upTo' in cmd.amount;
@@ -95,7 +99,7 @@ function whichAgenda(
  * instead placed on Azathoth", `CardStats.goesOnWithoutAgenda`). Every other holder, and doom
  * while an agenda is current, stays as it is.
  */
-function withoutAgenda(
+function doomHolderWithoutAgenda(
   ctx: EngineContext,
   state: GameState,
   holder: TokenHolder,
