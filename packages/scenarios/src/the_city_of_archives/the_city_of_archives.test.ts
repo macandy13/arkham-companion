@@ -11,6 +11,7 @@ import {
   investigatorId,
   scenario,
   type CampaignLog,
+  type Command,
   type GameState,
   type ScenarioContext,
   type ScenarioOutcome,
@@ -33,6 +34,7 @@ import {
   cityOfArchivesCards,
   cityOfArchivesResolutions,
   theCityOfArchives,
+  theUntamedWilds,
 } from '../index';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
 
@@ -145,15 +147,25 @@ describe('The City of Archives setup', () => {
     ]);
   });
 
-  it('builds the encounter deck from the five gathered sets, with the one Yithian Observer setup left', () => {
-    const deck = namesIn(started('resist'), { kind: 'encounterDeck' });
+  it.each<{ captivity: 'cooperate' | 'resist' }>([
+    { captivity: 'cooperate' },
+    { captivity: 'resist' },
+  ])(
+    'builds the encounter deck from the five gathered sets, with the one Yithian Observer setup left, when they $captivity',
+    ({ captivity }) => {
+      const deck = namesIn(started(captivity), { kind: 'encounterDeck' });
 
-    expect(deck).toHaveLength(37);
-    expect(deck.filter((name) => name === 'Yithian Observer')).toHaveLength(1);
-    expect(deck).toContain('Scholar from Yith');
-    expect(deck).toContain('Locked Door');
-    expect(deck).toContain('Crypt Chill');
-    expect(deck).toContain('Rotting Remains');
+      expect(deck).toHaveLength(37);
+      expect(deck.filter((name) => name === 'Yithian Observer')).toHaveLength(1);
+      expect(deck).toContain('Scholar from Yith');
+      expect(deck).toContain('Locked Door');
+      expect(deck).toContain('Crypt Chill');
+      expect(deck).toContain('Rotting Remains');
+    },
+  );
+
+  it('plays standalone with The Forgotten Age’s campaign bag, as The Untamed Wilds does', () => {
+    expect(theCityOfArchives.chaosBag).toEqual(theUntamedWilds.chaosBag);
   });
 });
 
@@ -187,7 +199,7 @@ describe('The City of Archives reference card', () => {
   );
 });
 
-describe('The City of Archives act 1', () => {
+describe('The City of Archives Yithian Observer under each act', () => {
   it.each<{ act: string; advances: number; keywords: string[] }>([
     { act: 'act 1', advances: 0, keywords: ['prey', 'aloof'] },
     { act: 'act 2', advances: 1, keywords: ['prey'] },
@@ -206,7 +218,9 @@ describe('The City of Archives act 1', () => {
       ).toEqual(keywords);
     },
   );
+});
 
+describe('The City of Archives act 1', () => {
   it('puts the five set-aside locations into play as it advances', () => {
     const state = stateAfter(ctx, started('resist'), {
       type: 'Advance',
@@ -229,17 +243,26 @@ describe('The City of Archives act 1', () => {
   });
 });
 
-describe('The City of Archives agenda 1', () => {
-  it('shuffles the encounter discard pile, here the second Yithian Observer, back into the encounter deck as it advances', () => {
-    const state = stateAfter(
-      ctx,
-      started('resist'),
-      { type: 'MoveCard', cardId: yithianObserverInDeck, to: { kind: 'encounterDiscard' } },
-      { type: 'Advance', deck: 'agenda' },
-    );
+describe('The City of Archives agendas 1 and 2', () => {
+  const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
 
-    expect(state.cards[yithianObserverInDeck]?.zone).toEqual({ kind: 'encounterDeck' });
-  });
+  it.each<{ agenda: string; reachIt: Command[] }>([
+    { agenda: 'agenda 1', reachIt: [] },
+    { agenda: 'agenda 2', reachIt: [advanceAgenda] },
+  ])(
+    'shuffle the encounter discard pile, here the second Yithian Observer, back into the encounter deck as $agenda advances',
+    ({ reachIt }) => {
+      const state = stateAfter(
+        ctx,
+        started('resist'),
+        ...reachIt,
+        { type: 'MoveCard', cardId: yithianObserverInDeck, to: { kind: 'encounterDiscard' } },
+        advanceAgenda,
+      );
+
+      expect(state.cards[yithianObserverInDeck]?.zone).toEqual({ kind: 'encounterDeck' });
+    },
+  );
 });
 
 describe('The City of Archives act 3 and agenda 3', () => {

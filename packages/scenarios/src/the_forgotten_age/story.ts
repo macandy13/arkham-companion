@@ -88,8 +88,8 @@ export const FORGOTTEN_AGE_STORY = {
   hadMemoriesExpunged: 'hadMemoriesExpunged',
   /**
    * How many of act 2b's six tasks the investigators performed when The City of Archives ended
-   * with Resolution 1, 3 to 6: a count the players enter. Resolution 1 goes on to record the
-   * process's outcome from it, which the app reads at the start of Those Held Captive instead.
+   * with Resolution 1, 3 to 6: a count the players enter. The guide's Resolution 1 records the
+   * process's outcome from it; Those Held Captive will read it instead (#2269).
    */
   tasksCompleted: 'tasksCompleted',
 } as const;

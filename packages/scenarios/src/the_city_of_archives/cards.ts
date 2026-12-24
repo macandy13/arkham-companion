@@ -373,19 +373,9 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
   }),
 ];
 
-/** The Core Set's cards of the sets the scenario gathers besides its own. */
-const coreSetCards = [
-  ...theGatheringCardDefs,
-  ...theMidnightMasksCardDefs,
-  ...theDevourerBelowCardDefs,
-].filter(
-  (card, index, all) =>
-    card.encounterCode !== undefined &&
-    [sets.agentsOfYogSothoth, sets.lockedDoors, sets.chillingCold, sets.strikingFear].includes(
-      card.encounterCode,
-    ) &&
-    all.findIndex((other) => other.code === card.code) === index,
-);
+/** The cards of `set` among `cards`: one Core Set encounter set from the scenario that owns it. */
+const inSet = (cards: readonly CardStats[], set: (typeof sets)[keyof typeof sets]) =>
+  cards.filter((card) => card.encounterCode === set);
 
 /**
  * Every card the scenario plays with: its own, with Body of a Yithian, and the Core Set's Agents
@@ -393,7 +383,10 @@ const coreSetCards = [
  */
 export const cityOfArchivesCardDefs: readonly CardStats[] = [
   ...cityOfArchivesOwnCardDefs,
-  ...coreSetCards,
+  ...inSet(theDevourerBelowCardDefs, sets.agentsOfYogSothoth),
+  ...inSet(theMidnightMasksCardDefs, sets.lockedDoors),
+  ...inSet(theGatheringCardDefs, sets.chillingCold),
+  ...inSet(theGatheringCardDefs, sets.strikingFear),
 ];
 
 /** Card data for The City of Archives; put it in the `EngineContext` to play it. */

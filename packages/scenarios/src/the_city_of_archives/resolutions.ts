@@ -13,9 +13,9 @@ const possibleTaskCounts = [6, 5, 4, 3];
  * 2b's six tasks were completed, a count the players enter, and the victory points as experience.
  * The guide's Resolution 1 goes on to record what the count means (the process perfected,
  * successful, backfired or backfired spectacularly) with its bonus experience, but a resolution's
- * later steps read the log as it was before the resolution, not the count it records. So the app
- * reads that part at the start of Those Held Captive, the interlude that always follows
- * Resolution 1, before anyone spends experience.
+ * later steps read the log as it was before the resolution, not the count it records. So Those
+ * Held Captive, the interlude that always follows Resolution 1 before anyone spends experience,
+ * will read that part (#2269).
  */
 export const cityOfArchivesResolutions: ScenarioResolutions = {
   none: [
