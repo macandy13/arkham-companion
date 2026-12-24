@@ -238,6 +238,52 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
     expect(investigatorOf(after, alice).locationId).toBe(flight);
   });
 
+  it('shifts the map right, empty space along, to connect left of a location in the first column', () => {
+    const pathway = instanceId('pathway_into_void');
+    const { context, state: initial } = aliceAtIngress({ clues: 1, ingressAt: at(0, 1) })
+      .withCard(pathway, cosmosLocation('pathway_into_void', { connect: 'anyDirection' }), cosmos)
+      .start();
+    const withEmptySpace = stateAfter(context, initial, {
+      type: 'PlaceEmptySpace',
+      mapId: main,
+      at: at(1, 1),
+    });
+
+    const after = stateAfter(context, withEmptySpace, {
+      type: 'ConnectFromCosmos',
+      investigatorId: alice,
+      deck: cosmosDeck,
+      cardId: pathway,
+      at: { column: -GRID_CELLS_PER_CARD, row: GRID_CELLS_PER_CARD },
+    });
+
+    expect(after.board.maps[main]).toMatchObject({
+      layout: { cosmic_ingress: at(1, 1), pathway_into_void: at(0, 1) },
+      emptySpace: [at(2, 1)],
+    });
+    expect(investigatorOf(after, alice).locationId).toBe(pathway);
+  });
+
+  it('offers copies alike once', () => {
+    const { context, state } = aliceAtIngress({ clues: 3, ingressAt: at(1, 1) })
+      .withCard(mist, rightOnly, cosmos)
+      .withCard(instanceId('dancers_mist_2'), rightOnly, cosmos)
+      .withCard(flight, aboveOnly, cosmos)
+      .start();
+
+    const asked = stateAfter(context, state, {
+      type: 'DrawFromCosmos',
+      investigatorId: alice,
+      deck: cosmosDeck,
+      count: 3,
+    });
+
+    expect(asked.pending[0]?.options.map((option) => option.id)).toEqual([
+      'dancers_mist',
+      'flight_into_oblivion',
+    ]);
+  });
+
   it.each<{ name: string; count?: number; clues: number; code: string }>([
     { name: 'no card', count: 0, clues: 1, code: 'invalidCosmosDraw' },
     { name: 'more cards than the Cosmos holds', count: 3, clues: 3, code: 'invalidCosmosDraw' },

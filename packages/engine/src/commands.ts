@@ -1097,6 +1097,8 @@ export interface DrawFromCosmos {
  * `MapLayoutShifted` when the cell lies left of the first column or above the first row, the
  * card's `CardMoved` and `LayoutCellSet` (with `EmptySpaceRemoved` when empty space lay there),
  * the move's events and `DeckShuffled`.
+ * Raised by `DrawFromCosmos`'s choice among the cards it drew; the engine keeps no record of
+ * which those were, so a card from deeper in the deck is the caller's mistake.
  */
 export interface ConnectFromCosmos {
   type: 'ConnectFromCosmos';
