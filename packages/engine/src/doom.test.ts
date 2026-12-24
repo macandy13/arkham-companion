@@ -726,6 +726,23 @@ describe('Advance a last agenda after which the scenario goes on (The Final Coun
     );
 
     expect(after.cards[azathoth]!.tokens.doom).toBe(1);
+
+describe('Advance an agenda that leaves the doom on enemies (Before the Black Throne)', () => {
+  const keepingAgenda = blankAgenda('keeping_agenda', fixed(3), { keepsEnemyDoom: true });
+  const { context, state: started } = newGame()
+    .withAgenda(agenda1, keepingAgenda)
+    .withAgenda(agenda2, secondAgendaCard)
+    .withLocation(hall, hallCard, { revealed: true })
+    .withCard(ghoul, ghoulCard, engagedWith(alice), { faceUp: true })
+    .withInvestigator(alice, { locationId: hall })
+    .start();
+  const state = stateAfter(context, started, placeDoomOn(hall, 2), placeDoomOn(ghoul, 1));
+
+  it('keeps the ghoul’s 1 doom and removes the 2 on the hall', () => {
+    const next = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+
+    expect(next.cards[ghoul]!.tokens.doom).toBe(1);
+    expect(next.cards[hall]!.tokens.doom).toBeUndefined();
   });
 });
 

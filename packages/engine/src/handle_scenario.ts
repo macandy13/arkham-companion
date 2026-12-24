@@ -43,7 +43,7 @@ import { clearTokensEvents, moveCardEvent } from './placement';
 import { CommandRejected } from './rejection';
 import { sameSealHolder, sealHolderOf, type CardInstance, type GameState } from './state';
 import { isInPlay } from './doom';
-import { cardStats, type EngineContext } from './cards';
+import { cardStats, type CardType, type EngineContext } from './cards';
 
 /**
  * `ChangeChaosBag`: a token into the chaos bag, or one copy of it out of the bag. Removing a token
@@ -404,7 +404,7 @@ function deckZone({ deck, number }: DeckRef): Zone {
  * Removes all doom in play, from cards and from the investigators' counters, but that on the
  * other current agendas: Black Stars Rise's "When one agenda advances, doom on the other agenda
  * is not removed"; and that on locations when the advancing agenda says so
- * (`CardStats.keepsLocationDoom`).
+ * (`CardStats.keepsLocationDoom`) or on enemies (`CardStats.keepsEnemyDoom`).
  */
 function doomRemoval(
   ctx: EngineContext,
@@ -412,10 +412,14 @@ function doomRemoval(
   advancing: CardInstance,
 ): TokensChanged[] {
   const otherAgendas = currentCardIds(state, 'agenda').filter((id) => id !== advancing.id);
-  const keepsLocations = cardStats(ctx.cards, advancing.code).keepsLocationDoom === true;
+  const advancingStats = cardStats(ctx.cards, advancing.code);
+  const kept = new Set<CardType>([
+    ...(advancingStats.keepsLocationDoom ? (['location'] as const) : []),
+    ...(advancingStats.keepsEnemyDoom ? (['enemy'] as const) : []),
+  ]);
   const fromCards = cardsWithDoom(state)
     .filter((card) => !otherAgendas.includes(card.id))
-    .filter((card) => !keepsLocations || cardStats(ctx.cards, card.code).typeCode !== 'location')
+    .filter((card) => !kept.has(cardStats(ctx.cards, card.code).typeCode))
     .flatMap((card) => clearTokensEvents(card, ['doom']));
   const fromPlayerCards = activeInvestigators(state).flatMap((inv) =>
     clearTokensEvents(inv, ['doom']),

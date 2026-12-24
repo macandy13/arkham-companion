@@ -196,6 +196,12 @@ export interface CardStats {
    */
   keepsLocationDoom?: true;
   /**
+   * An agenda that leaves the doom on enemies as it advances: "Do not remove doom from enemies when
+   * this agenda advances" (Before the Black Throne's agendas, so the doom on Azathoth grows towards
+   * its end of the world). The doom on every other card still goes (`doomRemoval`).
+   */
+  keepsEnemyDoom?: true;
+  /**
    * A last agenda after which the scenario goes on: "There is no longer an agenda deck, but the
    * scenario is not over. Until the end of the scenario, doom that would be placed on the current
    * agenda is instead placed on Azathoth" (Before the Black Throne's The Final Countdown). Its
