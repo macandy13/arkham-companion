@@ -252,14 +252,18 @@ export function completeAdvance(
   advance: Pick<Advance & AskedByCard, 'deck' | 'number' | 'to' | 'resolution' | 'source'>,
   cardId: InstanceId,
   asked: boolean,
-): (CardMoved | CurrentCardChanged | ScenarioEnded)[] {
+): (CardFlipped | CardMoved | CurrentCardChanged | ScenarioEnded)[] {
   const cmd = ownDeck(state, advance);
   const { deck, to, resolution } = cmd;
   const card = requireCard(state.cards, cardId);
   // Its reverse side made it the act as well (`BecomeActAndAgenda`): it stays, and nothing follows.
   if (state.agenda.current === card.id && state.act.current === card.id) return [];
   // Its reverse side flipped it back over (`FlipBackOver`): it stays current, even as the last card.
-  if (state.meta.flippingBack === card.id) return [currentCardChanged(cmd, card.id)];
+  if (state.meta.flippingBack === card.id)
+    return [
+      ...(card.faceUp ? [] : [{ type: 'CardFlipped' as const, cardId: card.id, faceUp: true }]),
+      currentCardChanged(cmd, card.id),
+    ];
   const nextId = to ?? nextCardId(state, cmd, card.id);
   // A question that chose no resolution (a prey tie, say) leaves the fallback to end it.
   const decided = state.meta.ended === true || (asked && resolution === undefined);

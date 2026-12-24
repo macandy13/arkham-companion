@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  type AbilityCondition,
   blankAct,
+  not,
+  placeDoomOnAgenda,
   blankAgenda,
   blankLocation,
   changeCounter,
@@ -18,6 +21,7 @@ import {
   whenAdvanced,
 } from './index';
 import { makeCampaignLog, rejectionFrom, stateAfter } from '../test/utils';
+import { agendaThresholdDecision } from './doom';
 
 const journey = instanceId('journey_to_the_nexus');
 const descent = instanceId('the_descent_begins');
@@ -40,6 +44,7 @@ describe('FlipBackOver (Journey to the Nexus, The Depths of Yoth)', () => {
     const after = stateAfter(context, state, { type: 'Advance', deck: 'act' });
 
     expect(after.act.current).toBe(journey);
+    expect(after.cards[journey]?.faceUp).toBe(true);
     expect(after.cards[journey]?.zone).toEqual({ kind: 'actDeck' });
     expect(after.meta.ended).toBeUndefined();
     expect(after.meta.flippingBack).toBeUndefined();
@@ -57,6 +62,22 @@ describe('FlipBackOver (Journey to the Nexus, The Depths of Yoth)', () => {
 
     expect(after.act.current).toBe(journey);
     expect(after.meta.ended).toBeUndefined();
+  });
+
+  it('asks again for the advance by doom of an agenda flipped back over, face up', () => {
+    const { context, state } = newGame()
+      .withAgenda(
+        descent,
+        blankAgenda('the_descent_begins', fixed(3), { abilities: [whenAdvanced(flipBackOver())] }),
+      )
+      .start();
+    const flippedBack = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+
+    const after = stateAfter(context, flippedBack, placeDoomOnAgenda(3));
+
+    expect(after.agenda.current).toBe(descent);
+    expect(after.cards[descent]?.faceUp).toBe(true);
+    expect(agendaThresholdDecision(context, after)).not.toEqual([]);
   });
 
   it('holds nothing back when flipped outside an advance: the agenda advances as usual', () => {
@@ -90,6 +111,11 @@ describe('Journey to the Nexus: R2 at depth 5+ in Campaign Mode, else back over'
    * 5+ and you are playing in Campaign Mode, go to (→R2). Otherwise, … Flip this act back over."
    * The depth is checked after the 1 is added.
    */
+  /** "If the current depth level is 5+ and you are playing in Campaign Mode". */
+  const atTheNexus: AbilityCondition = {
+    kind: 'allOf',
+    conditions: [{ kind: 'valueOf', value: counterOf(depth), min: 5 }, playingInCampaignMode()],
+  };
   const journeyCard = blankAct('journey_to_the_nexus', {
     abilities: [
       whenAdvanced(
@@ -98,28 +124,13 @@ describe('Journey to the Nexus: R2 at depth 5+ in Campaign Mode, else back over'
           {
             id: 'nexus',
             label: 'nexus',
-            when: {
-              kind: 'allOf',
-              conditions: [
-                { kind: 'valueOf', value: counterOf(depth), min: 5 },
-                playingInCampaignMode(),
-              ],
-            },
+            when: atTheNexus,
             effects: [endScenario(resolutionId('R2'))],
           },
           {
             id: 'deeper',
             label: 'deeper',
-            when: {
-              kind: 'not',
-              condition: {
-                kind: 'allOf',
-                conditions: [
-                  { kind: 'valueOf', value: counterOf(depth), min: 5 },
-                  playingInCampaignMode(),
-                ],
-              },
-            },
+            when: not(atTheNexus),
             effects: [flipBackOver()],
           },
         ]),
