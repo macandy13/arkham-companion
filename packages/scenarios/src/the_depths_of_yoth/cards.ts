@@ -185,7 +185,8 @@ const oneLevelDeeper = whenAdvanced(
  * By hand (`docs/tasks/README.md`, the recipe's first pass), as the app has no pursuit area: each
  * agenda's reverse side spawning the enemy in pursuit with the highest evade (and agenda 5's, 6's
  * and 7's forced abilities), act 1b's reset of the level, Pit Warden's spawn in the pursuit area
- * (the players choose where it goes), the Eater's spawn at a random set-aside location, Yig's
+ * and the Eater's at a random set-aside location (spawn text the engine can't read: the players
+ * set the enemy aside and place it, or pick a location in play such as Yig's), Yig's
  * abilities, the locations' forced abilities, costs
  * and supply checks, Bridge over N'kai's shroud per vengeance point, the locations that count as
  * vengeance in the victory display, the Relic's action, and every treachery.
