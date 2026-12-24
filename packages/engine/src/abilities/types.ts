@@ -514,6 +514,7 @@ export type AbilityCommand =
           | 'ChangeScenarioCounter'
           | 'DrawCard'
           | 'Explore'
+          | 'DrawFromCosmos'
           | 'CoverLocation'
           | 'UncoverLocation'
           | 'DefeatInvestigator'

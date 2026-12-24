@@ -15,8 +15,9 @@ import type {
   ScenarioId,
 } from './ids';
 import type { ForbiddenStep, LocationRestriction } from './restrictions';
+import type { GridCell } from './map';
 import type { Decider, NamedAmount, Phase, TokenKind } from './state';
-import { zoneKey, type Zone } from './zone';
+import { zoneKey, type ScenarioDeck, type Zone } from './zone';
 
 /**
  * Structured reason why `handle` refused a command. The UI can switch on
@@ -68,6 +69,12 @@ export type Rejection =
   | { code: 'nothingBeneath'; cardId: InstanceId }
   /** `CoverLocation` with a chosen card that is not a location in the deck printing the covered one's symbol. */
   | { code: 'symbolMismatch'; cardId: InstanceId; locationId: InstanceId }
+  /** `DrawFromCosmos` of a count that isn't a whole number from 1 to the `cards` in the deck. */
+  | { code: 'invalidCosmosDraw'; count: number; cards: number }
+  /** `ConnectFromCosmos` of a card that isn't in the Cosmos deck it names. */
+  | { code: 'notInCosmos'; cardId: InstanceId; deck: ScenarioDeck }
+  /** `ConnectFromCosmos` next to a location or into a cell the card's "Cosmos –" instruction doesn't allow. */
+  | { code: 'cosmosPositionRefused'; cardId: InstanceId; nextTo?: InstanceId; at?: GridCell }
   /** A setup step refers to `cardCode`, but no earlier step created an instance of it. */
   | { code: 'setupTargetNotFound'; cardCode: CardCode }
   /** A setup step refers to `cardCode`, but several instances of it exist. */
@@ -77,6 +84,10 @@ export type Rejection =
   | { code: 'setupSpawnMismatch'; count: number; cards: number; locations: number }
   /** The players picked none of `options` for the setup question `question` (`ChooseStep`). */
   | { code: 'setupChoiceMissing'; question: string; options: readonly string[] }
+  /** An `addMap` setup step puts `needed` cards from the top of `deck` into play, which holds only `cards`. */
+  | { code: 'setupDeckTooSmall'; deck: ScenarioDeck; needed: number; cards: number }
+  /** An `addMap` setup step lays empty space in cell `at`, which one of its locations takes. */
+  | { code: 'setupCellTaken'; at: GridCell }
   /** A `dealInFront` setup step deals `count` locations, but names only `cards` to pick from. */
   | { code: 'setupDealInFrontMismatch'; count: number; cards: number }
   /** No card in the `CardDb` belongs to `encounterCode` (usually a typo in scenario data). */
@@ -85,6 +96,12 @@ export type Rejection =
   | { code: 'layoutNotOnMap'; cardId: InstanceId; mapId: MapId }
   /** A map's `layout` gives a cell that is not two non-negative integers. */
   | { code: 'invalidGridCell'; cardId: InstanceId; column: number; row: number }
+  /** A location or empty space put where a location of the map already is (`PutLocationIntoPlay`, `PlaceEmptySpace`), or empty space where empty space is. */
+  | { code: 'cellOccupied'; mapId: MapId; column: number; row: number }
+  /** `PlaceEmptySpace` in a cell that is not two non-negative integers. */
+  | { code: 'invalidEmptySpaceCell'; mapId: MapId; column: number; row: number }
+  /** `RemoveEmptySpace` where the map has none. */
+  | { code: 'noEmptySpace'; mapId: MapId; column: number; row: number }
   /** `AddConnection` for an edge that already exists. */
   | { code: 'duplicateConnection'; from: InstanceId; to: InstanceId }
   /** `RemoveConnection` for an edge no map declares and the cards don't print (or that is cut). */
@@ -442,10 +459,24 @@ function describe(r: Rejection): string {
       return `no location lies beneath ${r.cardId}`;
     case 'symbolMismatch':
       return `${r.cardId} is no location in the deck with the symbol of ${r.locationId}`;
+    case 'invalidCosmosDraw':
+      return `the Cosmos draws 1 to ${r.cards} cards, not ${r.count}`;
+    case 'notInCosmos':
+      return `${r.cardId} is not in the ${r.deck} deck`;
+    case 'cosmosPositionRefused':
+      return `the Cosmos instruction of ${r.cardId} doesn't allow ${
+        r.at === undefined
+          ? `connecting to ${r.nextTo ?? 'any location'}`
+          : `cell ${r.at.column}, ${r.at.row}`
+      }`;
     case 'setupTargetNotFound':
       return `setup refers to ${r.cardCode}, but no such card is available`;
     case 'setupTargetAmbiguous':
       return `setup refers to ${r.cardCode}, which exists more than once`;
+    case 'setupDeckTooSmall':
+      return `setup puts ${r.needed} cards from the ${r.deck} deck into play, which holds ${r.cards}`;
+    case 'setupCellTaken':
+      return `setup lays empty space in cell ${r.at.column}, ${r.at.row}, where a location is`;
     case 'setupDealMismatch':
       return `setup deals ${r.cards} cards beneath ${r.locations} locations, one each`;
     case 'setupSpawnMismatch':
@@ -460,6 +491,12 @@ function describe(r: Rejection): string {
       return `the layout of map ${r.mapId} places ${r.cardId}, which is not one of its locations`;
     case 'invalidGridCell':
       return `${r.cardId} needs a cell of non-negative integers, got column ${r.column}, row ${r.row}`;
+    case 'cellOccupied':
+      return `cell ${r.column}, ${r.row} of map ${r.mapId} is already taken`;
+    case 'invalidEmptySpaceCell':
+      return `empty space on map ${r.mapId} needs a cell of non-negative integers, got column ${r.column}, row ${r.row}`;
+    case 'noEmptySpace':
+      return `cell ${r.column}, ${r.row} of map ${r.mapId} holds no empty space`;
     case 'duplicateConnection':
       return `${r.from} and ${r.to} are already connected`;
     case 'connectionNotFound':

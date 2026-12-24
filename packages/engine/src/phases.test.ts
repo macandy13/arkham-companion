@@ -6,6 +6,8 @@ import {
   blankAsset,
   blankAgenda,
   blankEnemy,
+  cardCode,
+  nextToDeck,
   blankLocation,
   blankTreachery,
   checkInvariants,
@@ -212,6 +214,34 @@ describe('mythos phase', () => {
     ]);
     expect(mythos.cards[firstAgenda]!.tokens.doom).toBe(1);
     expect(mythos.meta).toMatchObject({ round: 2, phase: 'mythos', steps: [] });
+  });
+
+  it('places its doom on Azathoth once The Final Countdown has advanced and left no agenda', () => {
+    const azathoth = instanceId('azathoth');
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'))
+      .withAgenda(
+        firstAgenda,
+        blankAgenda('final_countdown', fixed(8), {
+          goesOnWithoutAgenda: { doomOn: cardCode('azathoth') },
+        }),
+      )
+      .withCard(azathoth, blankEnemy('azathoth'), nextToDeck('agenda'), { faceUp: true })
+      .withInvestigator(alice, { locationId: hall })
+      .start();
+    const upkeep = stateAfter(
+      context,
+      state,
+      { type: 'Advance', deck: 'agenda' },
+      next,
+      ...turnsOf(alice),
+      next,
+      next,
+    );
+
+    const mythos = stateAfter(context, upkeep, next);
+
+    expect(mythos.cards[azathoth]!.tokens.doom).toBe(1);
   });
 
   it('starts the draws with the lead investigator, then follows the seats', () => {

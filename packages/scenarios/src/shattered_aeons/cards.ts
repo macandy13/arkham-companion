@@ -1,0 +1,505 @@
+import {
+  advanceAct,
+  attachedTo,
+  cardCode,
+  cardDbFrom,
+  decisionId,
+  encounterSetCode,
+  endScenario,
+  explorationDeck,
+  exploreAction,
+  fixed,
+  ifCondition,
+  leadDecides,
+  move,
+  onlyCopy,
+  perInvestigator,
+  placeDoomOnSelf,
+  resolutionId,
+  scenarioDeck,
+  setAsideCopy,
+  shuffleEncounterDiscard,
+  spawnEnemyAt,
+  trait,
+  whenAdvanced,
+  whenAnInvestigatorEnters,
+  whenEntersPlay,
+  type AbilityCondition,
+  type CardCode,
+  type CardDb,
+  type CardStats,
+} from '@arkham/engine';
+import { picturesOf, setBuilders, spawn } from '../card_builders';
+import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
+import { MIDNIGHT_MASKS_SETS, theMidnightMasksCardDefs } from '../the_midnight_masks/cards';
+import {
+  FORGOTTEN_AGE_SETS,
+  forgottenAgeEncounterCardDefs,
+} from '../the_forgotten_age/encounter_sets';
+import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
+
+/**
+ * ArkhamDB encounter set codes of Shattered Aeons, The Forgotten Age's finale: its own set, the
+ * shared Forgotten Age sets, and the Core Set's Ancient Evils and Dark Cult it gathers.
+ */
+export const SHATTERED_AEONS_SETS = {
+  shatteredAeons: encounterSetCode('shattered_aeons'),
+  ...FORGOTTEN_AGE_SETS,
+  ancientEvils: GATHERING_SETS.ancientEvils,
+  darkCult: MIDNIGHT_MASKS_SETS.darkCult,
+} as const;
+
+/** ArkhamDB card codes of the scenario's cards that its definition refers to by name. */
+export const SHATTERED_AEONS_CODES = {
+  reference: cardCode('04314'),
+  threadsOfTime: cardCode('04315'),
+  pendulousThreads: cardCode('04316'),
+  snappedThreads: cardCode('04317'),
+  worldsBeyond: cardCode('04318'),
+  searchForTheBrotherhood: cardCode('04319'),
+  theYithianRelic: cardCode('04320'),
+  mendTheShatter: cardCode('04321'),
+  paradiseLost: cardCode('04322'),
+  timelock: cardCode('04323'),
+  nexusOfNKai: cardCode('04324'),
+  ichtaca: cardCode('04325'),
+  alejandroVela: cardCode('04326'),
+  yuggoth: cardCode('04327'),
+  shoresOfRLyeh: cardCode('04328'),
+  cityOfTheUnseen: cardCode('04329'),
+  aPocketInTime: cardCode('04330'),
+  ruinsOfNewYork: cardCode('04331'),
+  mu: cardCode('04332'),
+  atlantis: cardCode('04333'),
+  pnakotus: cardCode('04334'),
+  valusia: cardCode('04335'),
+  plateauOfLeng: cardCode('04336'),
+  formlessSpawn: cardCode('04337'),
+  temporalDevourer: cardCode('04338'),
+  shatteredAges: cardCode('04339'),
+  betweenWorlds: cardCode('04340'),
+  wrackedByTime: cardCode('04341'),
+  creepingDarkness: cardCode('04342'),
+  relicOfAgesUnleashTheTimestream: cardCode('04343'),
+  ancientEvils: cardCode('01166'),
+} as const;
+
+/**
+ * Shattered Aeons' resolutions: R1 the investigators mend the tear in time, R2 they save the
+ * Serpents (Paradise Lost), R3 the Yithians (Timelock), R4 the fabric of time is unwoven (agenda
+ * 3, or no resolution), R5 they turn back time (Mend the Shatter with Repossess the Past).
+ */
+export const SHATTERED_AEONS_RESOLUTIONS = {
+  mendedTheTearInTime: resolutionId('R1'),
+  savedTheSerpents: resolutionId('R2'),
+  savedTheYithians: resolutionId('R3'),
+  fabricOfTimeUnwoven: resolutionId('R4'),
+  turnedBackTime: resolutionId('R5'),
+} as const;
+
+/** The six [[Shattered]] locations, set aside until act 2 shuffles them into the exploration deck. */
+export const SHATTERED_LOCATIONS: readonly CardCode[] = [
+  SHATTERED_AEONS_CODES.ruinsOfNewYork,
+  SHATTERED_AEONS_CODES.mu,
+  SHATTERED_AEONS_CODES.atlantis,
+  SHATTERED_AEONS_CODES.pnakotus,
+  SHATTERED_AEONS_CODES.valusia,
+  SHATTERED_AEONS_CODES.plateauOfLeng,
+];
+
+const codes = SHATTERED_AEONS_CODES;
+const story = FORGOTTEN_AGE_STORY;
+const build = setBuilders(SHATTERED_AEONS_SETS.shatteredAeons);
+
+const logged = (key: string): AbilityCondition => ({
+  kind: 'story',
+  story: { kind: 'flag', key, value: true },
+});
+
+/**
+ * Act 2b, Gateways to Other Times: the six [[Shattered]] locations join the exploration deck, and
+ * if the relic is missing the set-aside Relic of Ages (Unleash the Timestream) waits at A Pocket in
+ * Time under no one's control. Each investigator's Hex treachery from the discard pile is by hand.
+ */
+const gatewaysToOtherTimes = [
+  whenAdvanced(
+    ...SHATTERED_LOCATIONS.map((location) =>
+      move(setAsideCopy(location), scenarioDeck(explorationDeck), 'shuffled'),
+    ),
+  ),
+  ifCondition(
+    logged(story.relicIsMissing),
+    whenAdvanced(
+      move(
+        setAsideCopy(codes.relicOfAgesUnleashTheTimestream),
+        attachedTo(onlyCopy(codes.aPocketInTime)),
+      ),
+    ),
+  ),
+];
+
+/**
+ * Act 3b, The Relic Is the Key: whoever the log sets against the investigators joins the fight,
+ * Ichtaca in the Nexus of N'kai, Alejandro in A Pocket in Time. Its lasting rule (the relic
+ * leaving play resets the act deck) is by hand.
+ */
+const theRelicIsTheKey = [
+  ifCondition(
+    logged(story.ichtacaIsSetAgainstYou),
+    whenAdvanced(spawnEnemyAt(setAsideCopy(codes.ichtaca), onlyCopy(codes.nexusOfNKai))),
+  ),
+  ifCondition(
+    logged(story.alejandroIsSetAgainstYou),
+    whenAdvanced(spawnEnemyAt(setAsideCopy(codes.alejandroVela), onlyCopy(codes.aPocketInTime))),
+  ),
+];
+
+/**
+ * Act 4b, It Is Done: R5 when the investigators control Relic of Ages (Repossess the Past), R1 with
+ * any other version. The lead says which: the app doesn't follow who controls a player card.
+ * Accepting Ichtaca's or Alejandro's offer removes Mend the Shatter and advances to a set-aside
+ * act 4 instead, which the players do with "advance to" that card. The act deck still turns Mend
+ * the Shatter over then, so its reverse side offers a third answer that does nothing.
+ */
+const itIsDone = whenAdvanced(
+  leadDecides(decisionId('itIsDone'), 'scenario.shatteredAeons.itIsDone.prompt', [
+    {
+      id: 'repossessThePast',
+      label: 'scenario.shatteredAeons.itIsDone.repossessThePast',
+      effects: [endScenario(SHATTERED_AEONS_RESOLUTIONS.turnedBackTime)],
+    },
+    {
+      id: 'otherRelic',
+      label: 'scenario.shatteredAeons.itIsDone.otherRelic',
+      effects: [endScenario(SHATTERED_AEONS_RESOLUTIONS.mendedTheTearInTime)],
+    },
+    {
+      id: 'acceptedAnOffer',
+      label: 'scenario.shatteredAeons.itIsDone.acceptedAnOffer',
+      effects: [],
+    },
+  ]),
+);
+
+const otherworld = ['Otherworld'];
+
+/**
+ * Shattered Aeons' own cards as printed, entered by hand from ArkhamDB, the connection symbols read
+ * from the card pictures: the Nexus of N'kai (diamond) connects to the [[Otherworld]] locations
+ * (comma) and A Pocket in Time (star), which connects to the [[Shattered]] locations (double
+ * slash). Rules are printed values, keywords and:
+ * - the Nexus' and A Pocket in Time's Explore actions;
+ * - agenda 1b shuffling the encounter discard pile back and spawning Formless Spawn in the Nexus;
+ *   agenda 2b shuffling the discard pile back; agenda 3 ending the game with R4;
+ * - act 1b shuffling A Pocket in Time into the exploration deck; act 2's objective, an investigator
+ *   entering A Pocket in Time; act 2b's Shattered locations and missing relic
+ *   (`gatewaysToOtherTimes`); act 3b's Ichtaca and Alejandro (`theRelicIsTheKey`); act 4b's R5 or
+ *   R1 by the relic's version (`itIsDone`); Paradise Lost's R2 and Timelock's R3;
+ * - Shores of R'lyeh's doom as it enters play.
+ * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
+ * relic and their reverse sides' victory display and vengeance, and agenda 2b's Formless Spawn;
+ * act 1's spawn rule, act 2b's Hex treacheries, act 3's actions, objective and reset, act 4's
+ * action attaching locations to the relic and the other act 4 objectives, which the players
+ * advance to from the set-aside cards; Ichtaca's and Alejandro's parleys and their story sides;
+ * the locations' forced and action abilities and modifiers; Formless Spawn's fight, evade and
+ * health; Temporal Devourer's spawn and clues; the relic's ability; and every treachery.
+ */
+export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
+  build.agenda({
+    code: codes.threadsOfTime,
+    name: 'Threads of Time',
+    stage: 1,
+    doom: 6,
+    abilities: [
+      whenAdvanced(
+        shuffleEncounterDiscard(),
+        spawnEnemyAt(setAsideCopy(codes.formlessSpawn), onlyCopy(codes.nexusOfNKai)),
+      ),
+    ],
+  }),
+  build.agenda({
+    code: codes.pendulousThreads,
+    name: 'Pendulous Threads',
+    stage: 2,
+    doom: 7,
+    abilities: [whenAdvanced(shuffleEncounterDiscard())],
+  }),
+  build.agenda({
+    code: codes.snappedThreads,
+    name: 'Snapped Threads',
+    stage: 3,
+    doom: 12,
+    abilities: [whenAdvanced(endScenario(SHATTERED_AEONS_RESOLUTIONS.fabricOfTimeUnwoven))],
+  }),
+  build.act({
+    code: codes.worldsBeyond,
+    name: 'Worlds Beyond',
+    stage: 1,
+    cluesPerInvestigator: 2,
+    abilities: [
+      whenAdvanced(
+        move(setAsideCopy(codes.aPocketInTime), scenarioDeck(explorationDeck), 'shuffled'),
+      ),
+    ],
+  }),
+  build.act({
+    code: codes.searchForTheBrotherhood,
+    name: 'Search for the Brotherhood',
+    stage: 2,
+    abilities: [
+      whenAnInvestigatorEnters(codes.aPocketInTime, advanceAct()),
+      ...gatewaysToOtherTimes,
+    ],
+  }),
+  build.act({
+    code: codes.theYithianRelic,
+    name: 'The Yithian Relic',
+    stage: 3,
+    abilities: theRelicIsTheKey,
+  }),
+  build.act({
+    code: codes.mendTheShatter,
+    name: 'Mend the Shatter',
+    stage: 4,
+    abilities: [itIsDone],
+  }),
+  build.act({
+    code: codes.paradiseLost,
+    name: 'Paradise Lost',
+    stage: 4,
+    abilities: [whenAdvanced(endScenario(SHATTERED_AEONS_RESOLUTIONS.savedTheSerpents))],
+  }),
+  build.act({
+    code: codes.timelock,
+    name: 'Timelock',
+    stage: 4,
+    abilities: [whenAdvanced(endScenario(SHATTERED_AEONS_RESOLUTIONS.savedTheYithians))],
+  }),
+  build.location({
+    code: codes.nexusOfNKai,
+    name: "Nexus of N'kai",
+    traits: ['Ancient', 'Ruins'],
+    shroud: 4,
+    cluesPerInvestigator: 1,
+    actions: [exploreAction()],
+    symbol: 'diamond',
+    connectsTo: ['comma', 'star'],
+  }),
+  {
+    ...build.location({
+      code: codes.yuggoth,
+      name: 'Yuggoth',
+      singleSided: true,
+      traits: otherworld,
+      shroud: 2,
+      cluesPerInvestigator: 0,
+      symbol: 'comma',
+      connectsTo: ['diamond'],
+    }),
+    clues: fixed(3),
+  },
+  {
+    ...build.location({
+      code: codes.shoresOfRLyeh,
+      name: "Shores of R'lyeh",
+      singleSided: true,
+      traits: otherworld,
+      shroud: 1,
+      cluesPerInvestigator: 0,
+      abilities: [whenEntersPlay(placeDoomOnSelf(1))],
+      symbol: 'comma',
+      connectsTo: ['diamond'],
+    }),
+    clues: fixed(2),
+  },
+  {
+    ...build.location({
+      code: codes.cityOfTheUnseen,
+      name: 'City of the Unseen',
+      singleSided: true,
+      traits: otherworld,
+      shroud: 4,
+      cluesPerInvestigator: 0,
+      symbol: 'comma',
+      connectsTo: ['diamond'],
+    }),
+    clues: fixed(1),
+  },
+  build.location({
+    code: codes.aPocketInTime,
+    name: 'A Pocket in Time',
+    singleSided: true,
+    traits: ['Extradimensional'],
+    shroud: 5,
+    cluesPerInvestigator: 1,
+    victory: 1,
+    actions: [exploreAction()],
+    symbol: 'star',
+    connectsTo: ['diamond', 'double_slash'],
+  }),
+  shattered({
+    code: codes.ruinsOfNewYork,
+    name: 'Ruins of New York',
+    traits: ['Future', 'Ruins'],
+    shroud: 1,
+    clues: 3,
+  }),
+  shattered({ code: codes.mu, name: 'Mu', traits: ['Ancient'], shroud: 1, clues: 4, victory: 1 }),
+  shattered({ code: codes.atlantis, name: 'Atlantis', traits: ['Ancient'], shroud: 3, clues: 2 }),
+  shattered({
+    code: codes.pnakotus,
+    name: 'Pnakotus',
+    traits: ['Ancient'],
+    shroud: 2,
+    clues: 3,
+    victory: 1,
+  }),
+  shattered({
+    code: codes.valusia,
+    name: 'Valusia',
+    traits: ['Ancient'],
+    shroud: 4,
+    clues: 2,
+    victory: 1,
+  }),
+  shattered({
+    code: codes.plateauOfLeng,
+    name: 'Plateau of Leng',
+    traits: ['Present-Day'],
+    shroud: 3,
+    clues: 1,
+  }),
+  build.enemy({
+    code: codes.ichtaca,
+    name: 'Ichtaca',
+    traits: ['Humanoid', 'Monster', 'Serpent', 'Elite'],
+    unique: true,
+    fight: 4,
+    evade: 4,
+    health: perInvestigator(6),
+    damage: 2,
+    horror: 1,
+    victory: 2,
+    keywords: [{ name: 'hunter' }, { name: 'retaliate' }],
+  }),
+  build.enemy({
+    code: codes.alejandroVela,
+    name: 'Alejandro Vela',
+    traits: ['Humanoid', 'Cultist', 'Elite'],
+    unique: true,
+    fight: 6,
+    evade: 3,
+    health: perInvestigator(4),
+    damage: 1,
+    horror: 2,
+    victory: 2,
+    keywords: [{ name: 'alert' }, { name: 'hunter' }],
+  }),
+  build.enemy({
+    code: codes.formlessSpawn,
+    name: 'Formless Spawn',
+    traits: ['Monster', 'Abomination', 'Elite'],
+    fight: 2,
+    evade: 2,
+    health: fixed(10),
+    damage: 3,
+    horror: 3,
+    victory: 2,
+    keywords: [spawn("Nexus of N'kai"), { name: 'massive' }],
+  }),
+  build.enemy({
+    code: codes.temporalDevourer,
+    name: 'Temporal Devourer',
+    traits: ['Monster', 'Extradimensional'],
+    quantity: 2,
+    fight: 4,
+    evade: 4,
+    health: fixed(5),
+    damage: 1,
+    horror: 1,
+    keywords: [
+      spawn(
+        'Farthest [[Shattered]] or [[Extradimensional]] location. If there are no such locations in play, Temporal Devourer gains surge',
+      ),
+      { name: 'hunter' },
+    ],
+  }),
+  build.treachery({
+    code: codes.shatteredAges,
+    name: 'Shattered Ages',
+    traits: ['Hex'],
+    quantity: 2,
+    byHand: true,
+  }),
+  build.treachery({
+    code: codes.betweenWorlds,
+    name: 'Between Worlds',
+    traits: ['Hex'],
+    quantity: 2,
+    byHand: true,
+  }),
+  build.treachery({
+    code: codes.wrackedByTime,
+    name: 'Wracked by Time',
+    traits: ['Hex'],
+    quantity: 3,
+    byHand: true,
+  }),
+  build.treachery({
+    code: codes.creepingDarkness,
+    name: 'Creeping Darkness',
+    traits: ['Hazard'],
+    quantity: 2,
+    byHand: true,
+  }),
+  {
+    code: codes.relicOfAgesUnleashTheTimestream,
+    name: 'Relic of Ages',
+    typeCode: 'asset',
+    unique: true,
+    traits: [trait('Item'), trait('Relic')],
+    encounterCode: SHATTERED_AEONS_SETS.shatteredAeons,
+    quantity: 1,
+    ...picturesOf(codes.relicOfAgesUnleashTheTimestream, 'front'),
+  },
+];
+
+/** A single-sided [[Shattered]] location with its other `traits`, its clues fixed, not per investigator. */
+function shattered(options: {
+  code: CardCode;
+  name: string;
+  traits: readonly string[];
+  shroud: number;
+  clues: number;
+  victory?: number;
+}): CardStats {
+  return {
+    ...build.location({
+      code: options.code,
+      name: options.name,
+      singleSided: true,
+      traits: ['Shattered', ...options.traits],
+      shroud: options.shroud,
+      cluesPerInvestigator: 0,
+      ...(options.victory === undefined ? {} : { victory: options.victory }),
+      symbol: 'double_slash',
+      connectsTo: ['star'],
+    }),
+    clues: fixed(options.clues),
+  };
+}
+
+/** Every card the scenario plays with: its own, the shared Forgotten Age sets, Ancient Evils and the Dark Cult. */
+export const shatteredAeonsCardDefs: readonly CardStats[] = [
+  ...shatteredAeonsOwnCardDefs,
+  ...forgottenAgeEncounterCardDefs,
+  ...theGatheringCardDefs.filter(
+    (card) => card.encounterCode === SHATTERED_AEONS_SETS.ancientEvils,
+  ),
+  ...theMidnightMasksCardDefs.filter(
+    (card) => card.encounterCode === SHATTERED_AEONS_SETS.darkCult,
+  ),
+];
+
+/** Card data for Shattered Aeons; put it in the `EngineContext` to play it. */
+export const shatteredAeonsCards: CardDb = cardDbFrom(shatteredAeonsCardDefs);

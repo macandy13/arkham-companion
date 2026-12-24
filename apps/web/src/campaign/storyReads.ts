@@ -169,6 +169,7 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
     case 'replaceDeckCard':
     case 'dealBeneath':
     case 'dealInFront':
+    case 'nextToDeck':
     case 'attach':
     case 'record':
     case 'startCounter':

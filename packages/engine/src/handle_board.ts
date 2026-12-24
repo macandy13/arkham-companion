@@ -13,9 +13,12 @@ import {
   validateLocationCard,
 } from './board';
 import { cardStats, type EngineContext } from './cards';
+import { isNonNegativeInteger } from '@arkham/util';
 import type {
   AddConnection,
   AddMap,
+  PlaceEmptySpace,
+  RemoveEmptySpace,
   PutLocationIntoPlay,
   RemoveConnection,
   RemoveLocation,
@@ -31,6 +34,7 @@ import type {
   CardFlipped,
   CardMoved,
   ConnectionChanged,
+  EmptySpaceRemoved,
   LayoutCellSet,
   LocationPutInFrontOf,
   MapAdded,
@@ -39,8 +43,9 @@ import type {
 import { clearTokensEvents, discardEncounterCard, moveCardEvent } from './placement';
 import { cardsInZone, requireCard } from './lookup';
 import { replay } from './reducer';
-import { createMap, layoutOf, type Edge } from './map';
+import { createMap, layoutOf, locationAtCell, sameCell, type Edge, type GridCell } from './map';
 import { CommandRejected } from './rejection';
+import type { MapId } from './ids';
 import type { CardInstance, GameState } from './state';
 import { atLocation, attachedTo, outOfGame } from './zone';
 
@@ -104,11 +109,20 @@ export function handlePutLocationIntoPlay(
   if (isInPlay(state, card))
     throw new CommandRejected({ code: 'cardAlreadyInPlay', cardId: card.id });
   if (cmd.inFrontOf !== undefined) activeInvestigator(state, cmd.inFrontOf);
-  if (cmd.at !== undefined) validateGridCell(card.id, cmd.at);
-  const cell: LayoutCellSet[] =
+  if (cmd.at !== undefined) {
+    validateGridCell(card.id, cmd.at);
+    if (locationAtCell(state, cmd.mapId, cmd.at) !== undefined)
+      throw cellOccupied(cmd.mapId, cmd.at);
+  }
+  const cell: (EmptySpaceRemoved | LayoutCellSet)[] =
     cmd.at === undefined
       ? []
-      : [{ type: 'LayoutCellSet', mapId: cmd.mapId, cardId: card.id, at: cmd.at }];
+      : [
+          ...(hasEmptySpace(state, cmd.mapId, cmd.at)
+            ? [{ type: 'EmptySpaceRemoved' as const, mapId: cmd.mapId, at: cmd.at }]
+            : []),
+          { type: 'LayoutCellSet', mapId: cmd.mapId, cardId: card.id, at: cmd.at },
+        ];
   const inFront: LocationPutInFrontOf[] =
     cmd.inFrontOf === undefined
       ? []
@@ -118,6 +132,36 @@ export function handlePutLocationIntoPlay(
   const inPlay = replay(placed, state);
   const revealed = card.faceUp ? [] : revealEvents(ctx, inPlay, card.id);
   return [...placed, ...revealed, ...explorerMoves(ctx, replay(revealed, inPlay), card)];
+}
+
+/** True when cell `at` of map `mapId` holds empty space (`GameMap.emptySpace`). */
+function hasEmptySpace(state: GameState, mapId: MapId, at: GridCell): boolean {
+  return (state.board.maps[mapId]?.emptySpace ?? []).some((cell) => sameCell(cell, at));
+}
+
+function cellOccupied(mapId: MapId, { column, row }: GridCell): CommandRejected {
+  return new CommandRejected({ code: 'cellOccupied', mapId, column, row });
+}
+
+/** Lays empty space in a free cell of whole, non-negative numbers. */
+export function handlePlaceEmptySpace(state: GameState, cmd: PlaceEmptySpace): Event[] {
+  if (!state.board.maps[cmd.mapId])
+    throw new CommandRejected({ code: 'unknownMap', mapId: cmd.mapId });
+  if (!isNonNegativeInteger(cmd.at.column) || !isNonNegativeInteger(cmd.at.row))
+    throw new CommandRejected({ code: 'invalidEmptySpaceCell', mapId: cmd.mapId, ...cmd.at });
+  if (
+    locationAtCell(state, cmd.mapId, cmd.at) !== undefined ||
+    hasEmptySpace(state, cmd.mapId, cmd.at)
+  )
+    throw cellOccupied(cmd.mapId, cmd.at);
+  return [{ type: 'EmptySpacePlaced', mapId: cmd.mapId, at: cmd.at }];
+}
+
+/** Takes away the empty space in a cell that holds some. */
+export function handleRemoveEmptySpace(state: GameState, cmd: RemoveEmptySpace): Event[] {
+  if (!hasEmptySpace(state, cmd.mapId, cmd.at))
+    throw new CommandRejected({ code: 'noEmptySpace', mapId: cmd.mapId, ...cmd.at });
+  return [{ type: 'EmptySpaceRemoved', mapId: cmd.mapId, at: cmd.at }];
 }
 
 /**
