@@ -21,6 +21,7 @@ import { describe, expect, it } from 'vitest';
 import { heartOfTheEldersPartOne } from '../heart_of_the_elders/part_one';
 import { heartOfTheEldersPartTwo } from '../heart_of_the_elders/part_two';
 import { theBoundaryBeyond } from '../the_boundary_beyond/scenario';
+import { theCityOfArchives } from '../the_city_of_archives/scenario';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
 import { threadsOfFate } from '../threads_of_fate/scenario';
 import { UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
@@ -33,6 +34,7 @@ import {
   RESUPPLY_POINT,
   SIX_PATHS_KNOWN,
   THE_DRIVE_SOUTH,
+  THOSE_HELD_CAPTIVE,
   theForgottenAge,
 } from './campaign';
 import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP, RESUPPLY_SHOP } from './supplies';
@@ -638,5 +640,185 @@ describe('Six paths known (after The Jungle Beckons)', () => {
       outcome: { kind: 'resolution', id: 'R1' },
     });
     expect(campaign.findCurrentScenarioId(written.log)).toBe('heart-of-the-elders-part-2');
+  });
+});
+
+describe('Those Held Captive (Roland and Daisy after The City of Archives)', () => {
+  /**
+   * The log after The City of Archives' Resolution 1 with `tasks` tasks completed, Roland's and
+   * Daisy's supplies, `records` and a bag of `tablets` tablet tokens.
+   */
+  function afterTheCityOfArchives({
+    tasks = 6,
+    roland: rolandsSupplies = {},
+    daisy: daisysSupplies = {},
+    records = {},
+    tablets = 0,
+  }: {
+    tasks?: number;
+    roland?: CampaignInvestigator['supplies'];
+    daisy?: CampaignInvestigator['supplies'];
+    records?: CampaignLog['story'];
+    tablets?: number;
+  }): CampaignLog {
+    return makeCampaignLog({
+      investigators: [
+        { ...rolandMember, supplies: rolandsSupplies },
+        { ...daisyMember, supplies: daisysSupplies },
+      ],
+      story: { tasksCompleted: { kind: 'count', value: tasks }, ...records },
+      chaosBag: ['0', ...Array<ChaosToken>(tablets).fill('tablet')],
+      playedScenarios: [
+        {
+          scenarioId: theCityOfArchives.id,
+          outcome: { kind: 'resolution', id: resolutionId('R1') },
+        },
+      ],
+    });
+  }
+
+  const yes = { kind: 'flag', value: true } as const;
+  const record = (key: string) => ({
+    kind: 'command',
+    command: { type: 'RecordStory', key, value: yes },
+  });
+  const xp = (code: string, amount: number) => ({
+    kind: 'command',
+    command: { type: 'AwardXp', code, amount },
+  });
+  const setAgainstYou = [
+    record('alejandroIsSetAgainstYou'),
+    { kind: 'byHand', textKey: 'story.theForgottenAge.thoseHeldCaptive.removeAlejandro' },
+  ];
+
+  /** Chalk, 2 provisions and a blanket for Roland, a blanket for Daisy: nothing to fear after the process. */
+  const wellSupplied = {
+    roland: { [supplies.chalk]: 1, [supplies.provisions]: 2, [supplies.blanket]: 1 },
+    daisy: { [supplies.blanket]: 1 },
+  };
+  /** What follows the process for the well-supplied pair with no tablet token in the bag. */
+  const afterTheProcess = [
+    ...setAgainstYou,
+    {
+      kind: 'command',
+      command: { type: 'UseSupplies', code: roland.code, supply: supplies.provisions, count: 2 },
+    },
+    { kind: 'byHand', textKey: 'story.theForgottenAge.medicineAndPoison' },
+  ];
+
+  it.each([
+    {
+      tasks: 6,
+      outcome: 'perfected, 4 bonus experience each',
+      process: [record('processWasPerfected'), xp(roland.code, 4), xp(daisy.code, 4)],
+    },
+    {
+      tasks: 5,
+      outcome: 'successful, 2 bonus experience each',
+      process: [record('processWasSuccessful'), xp(roland.code, 2), xp(daisy.code, 2)],
+    },
+    {
+      tasks: 4,
+      outcome: 'backfired, 1 bonus experience each and a token revealed',
+      process: [
+        record('processBackfired'),
+        xp(roland.code, 1),
+        xp(daisy.code, 1),
+        { kind: 'byHand', textKey: 'story.theForgottenAge.thoseHeldCaptive.revealOneToken' },
+      ],
+    },
+    {
+      tasks: 3,
+      outcome: 'backfired spectacularly, two tokens revealed',
+      process: [
+        record('processBackfiredSpectacularly'),
+        { kind: 'byHand', textKey: 'story.theForgottenAge.thoseHeldCaptive.revealTwoTokens' },
+      ],
+    },
+  ])(
+    'records the process $outcome for $tasks tasks completed, then Alejandro set against them, provisions and medicine',
+    ({ tasks, process }) => {
+      const log = afterTheCityOfArchives({ tasks, ...wellSupplied });
+
+      expect(campaign.proposeInterlude(log, THOSE_HELD_CAPTIVE, [])).toEqual({
+        kind: 'changes',
+        changes: [...process, ...afterTheProcess],
+      });
+    },
+  );
+
+  const rescued = { rescuedAlejandro: yes };
+  const custodianControlled = 0;
+  const custodianNotControlled = 1;
+
+  it('asks whether The Custodian was under an investigator’s control with 2 tablets and Alejandro rescued', () => {
+    const log = afterTheCityOfArchives({ tablets: 2, records: rescued, ...wellSupplied });
+
+    expect(campaign.proposeInterlude(log, THOSE_HELD_CAPTIVE, [])).toMatchObject({
+      kind: 'question',
+      question: { questionKey: 'story.theForgottenAge.thoseHeldCaptive.custodian.question' },
+    });
+  });
+
+  it('recovers Alejandro’s mind, adding a tablet token, when The Custodian was under control', () => {
+    const log = afterTheCityOfArchives({ tablets: 2, records: rescued, ...wellSupplied });
+
+    expect(campaign.proposeInterlude(log, THOSE_HELD_CAPTIVE, [custodianControlled])).toMatchObject(
+      {
+        changes: expect.arrayContaining([
+          record('alejandroRemembersEverything'),
+          { kind: 'command', command: { type: 'AddChaosToken', token: 'tablet' } },
+        ]),
+      },
+    );
+  });
+
+  it.each([
+    {
+      when: 'The Custodian was not under control',
+      tablets: 2,
+      records: rescued,
+      answers: [custodianNotControlled],
+    },
+    { when: 'only 1 tablet is in the bag', tablets: 1, records: rescued, answers: [] },
+    { when: 'Alejandro was not rescued', tablets: 2, records: {}, answers: [] },
+  ])('sets Alejandro against them when $when', ({ tablets, records, answers }) => {
+    const log = afterTheCityOfArchives({ tablets, records, ...wellSupplied });
+
+    expect(campaign.proposeInterlude(log, THOSE_HELD_CAPTIVE, answers)).toMatchObject({
+      changes: expect.arrayContaining(setAgainstYou),
+    });
+  });
+
+  it('shuts the way, reads Low on Rations twice and keeps Roland and Daisy awake with no supplies at all', () => {
+    const log = afterTheCityOfArchives({ tasks: 5 });
+
+    expect(campaign.proposeInterlude(log, THOSE_HELD_CAPTIVE, [])).toEqual({
+      kind: 'changes',
+      changes: [
+        record('processWasSuccessful'),
+        xp(roland.code, 2),
+        xp(daisy.code, 2),
+        ...setAgainstYou,
+        record('theWayIsShut'),
+        { kind: 'byHand', textKey: 'story.theForgottenAge.lowOnRations' },
+        { kind: 'byHand', textKey: 'story.theForgottenAge.lowOnRations' },
+        { kind: 'byHand', textKey: 'story.theForgottenAge.medicineAndPoison' },
+        {
+          kind: 'choice',
+          options: [
+            { type: 'AddTrauma', code: roland.code, kind: 'physical', amount: 1 },
+            { type: 'AddTrauma', code: roland.code, kind: 'mental', amount: 1 },
+          ],
+        },
+        {
+          kind: 'choice',
+          options: [
+            { type: 'AddTrauma', code: daisy.code, kind: 'physical', amount: 1 },
+            { type: 'AddTrauma', code: daisy.code, kind: 'mental', amount: 1 },
+          ],
+        },
+      ],
+    });
   });
 });
