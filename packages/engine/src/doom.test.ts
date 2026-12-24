@@ -26,6 +26,7 @@ import {
   nextToDeck,
   perInvestigator,
   whenAdvanced,
+  whenTokensOnSelf,
   type ClueSpend,
   type Command,
   type EngineContext,
@@ -726,6 +727,85 @@ describe('Advance a last agenda after which the scenario goes on (The Final Coun
     );
 
     expect(after.cards[azathoth]!.tokens.doom).toBe(1);
+  });
+});
+
+describe('All doom in play counts as on Azathoth after The Final Countdown', () => {
+  const azathoth = instanceId('azathoth');
+  const finalCountdown = blankAgenda('final_countdown', fixed(8), {
+    goesOnWithoutAgenda: { doomOn: cardCode('azathoth') },
+  });
+  /** "If there is 10 or more doom on Azathoth: (→R1)." */
+  const azathothCard = blankEnemy('azathoth', {
+    abilities: [whenTokensOnSelf('doom', fixed(10), endScenario(resolutionId('R1')))],
+  });
+  const { context, state: started } = newGame()
+    .withAgenda(agenda1, finalCountdown)
+    .withCard(azathoth, azathothCard, nextToDeck('agenda'), { faceUp: true })
+    .withLocation(hall, hallCard, { revealed: true })
+    .withCard(ghoul, ghoulCard, engagedWith(alice), { faceUp: true })
+    .withInvestigator(alice, { locationId: hall })
+    .start();
+
+  it('ends the game once doom on the ghoul brings all doom in play to 10', () => {
+    const state = stateAfter(
+      context,
+      started,
+      { type: 'Advance', deck: 'agenda' },
+      placeDoomOn(azathoth, 9),
+      placeDoomOn(ghoul, 1),
+    );
+
+    expect(state.meta.resolution).toBe(resolutionId('R1'));
+  });
+
+  it('goes on while all doom in play is 9', () => {
+    const state = stateAfter(
+      context,
+      started,
+      { type: 'Advance', deck: 'agenda' },
+      placeDoomOn(azathoth, 8),
+      placeDoomOn(ghoul, 1),
+    );
+
+    expect(state.meta.resolution).toBeUndefined();
+  });
+
+  it('ends the game once doom on alice brings all doom in play to 10', () => {
+    const state = stateAfter(
+      context,
+      started,
+      { type: 'Advance', deck: 'agenda' },
+      placeDoomOn(azathoth, 9),
+      { type: 'MoveTokens', token: 'doom', amount: 1, from: 'pool', to: { investigator: alice } },
+    );
+
+    expect(state.meta.resolution).toBe(resolutionId('R1'));
+  });
+
+  it('ends the game as The Final Countdown advances with 10 doom in play already', () => {
+    const keepingCountdown = blankAgenda('keeping_countdown', fixed(8), {
+      keepsEnemyDoom: true,
+      goesOnWithoutAgenda: { doomOn: cardCode('azathoth') },
+    });
+    const { context: keeping, state: before } = newGame()
+      .withAgenda(agenda1, keepingCountdown)
+      .withCard(azathoth, azathothCard, nextToDeck('agenda'), { faceUp: true })
+      .withLocation(hall, hallCard, { revealed: true })
+      .withCard(ghoul, ghoulCard, engagedWith(alice), { faceUp: true })
+      .withInvestigator(alice, { locationId: hall })
+      .start();
+    const doomed = stateAfter(keeping, before, placeDoomOn(azathoth, 9), placeDoomOn(ghoul, 1));
+
+    const state = stateAfter(keeping, doomed, { type: 'Advance', deck: 'agenda' });
+
+    expect(state.meta.resolution).toBe(resolutionId('R1'));
+  });
+
+  it('counts only the doom on Azathoth while an agenda is current', () => {
+    const state = stateAfter(context, started, placeDoomOn(azathoth, 9), placeDoomOn(ghoul, 1));
+
+    expect(state.meta.resolution).toBeUndefined();
   });
 });
 
