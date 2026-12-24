@@ -15,6 +15,7 @@ import {
   type Rejection,
 } from './index';
 import { rejectionFrom, runFrom } from '../test/utils';
+import { distance } from './board';
 
 const alice = investigatorId('alice');
 const main = mapId('main');
@@ -173,5 +174,99 @@ describe('empty space', () => {
     expect(
       rejectionFrom(context, state, { type: 'PlaceEmptySpace', mapId: main, at: at(0, 0) }),
     ).toEqual({ code: 'cellOccupied', mapId: main, column: 0, row: 0 });
+  });
+});
+
+describe('distance across empty space', () => {
+  /**
+   * Alice at the Cosmic Ingress in cell (0, 1) and the Cosmic Gate in `gateAt`, empty space in
+   * `emptySpace`; with `withAgenda`, Wheel of Fortune connects adjacent locations.
+   */
+  const cosmos = ({
+    gateAt,
+    emptySpace,
+    withAgenda,
+  }: {
+    gateAt: GridCell;
+    emptySpace: GridCell[];
+    withAgenda: boolean;
+  }) => {
+    const table = newGame()
+      .withLocation(ingress, blankLocation('cosmic_ingress'), { revealed: true, at: at(0, 1) })
+      .withLocation(gate, blankLocation('cosmic_gate'), { revealed: true, at: gateAt })
+      .withInvestigator(alice, { locationId: ingress });
+    const { context, state } = (
+      withAgenda ? table.withAgenda(agenda, wheelOfFortune) : table
+    ).start();
+    return {
+      context,
+      state: runFrom(
+        context,
+        state,
+        emptySpace.map((cell): Command => ({ type: 'PlaceEmptySpace', mapId: main, at: cell })),
+      ).state,
+    };
+  };
+
+  it.each<{
+    name: string;
+    gateAt: GridCell;
+    emptySpace: GridCell[];
+    withAgenda: boolean;
+    distance: number;
+  }>([
+    { name: 'next to it', gateAt: at(1, 1), emptySpace: [], withAgenda: true, distance: 1 },
+    {
+      name: 'one empty space between',
+      gateAt: at(2, 1),
+      emptySpace: [at(1, 1)],
+      withAgenda: true,
+      distance: 2,
+    },
+    {
+      name: 'two empty spaces between',
+      gateAt: at(3, 1),
+      emptySpace: [at(1, 1), at(2, 1)],
+      withAgenda: true,
+      distance: 3,
+    },
+    {
+      name: 'around a corner of empty space',
+      gateAt: at(1, 0),
+      emptySpace: [at(0, 0)],
+      withAgenda: true,
+      distance: 2,
+    },
+    {
+      name: 'a gap with no empty space',
+      gateAt: at(2, 1),
+      emptySpace: [],
+      withAgenda: true,
+      distance: Infinity,
+    },
+    {
+      name: 'empty space between without the agenda',
+      gateAt: at(2, 1),
+      emptySpace: [at(1, 1)],
+      withAgenda: false,
+      distance: Infinity,
+    },
+  ])(
+    'counts the Cosmic Gate $distance away from the Ingress: $name',
+    ({ gateAt, emptySpace, withAgenda, distance: expected }) => {
+      const { context, state } = cosmos({ gateAt, emptySpace, withAgenda });
+
+      expect(distance(context, state, ingress, gate)).toBe(expected);
+    },
+  );
+
+  it('lets nobody move into empty space: the move between still needs a connection', () => {
+    const { context, state } = cosmos({
+      gateAt: at(2, 1),
+      emptySpace: [at(1, 1)],
+      withAgenda: true,
+    });
+
+    expect(neighbours(context, state, ingress)).toEqual([]);
   });
 });

@@ -109,6 +109,13 @@ function inFrontConnections(ctx: EngineContext, state: GameState): Edge[] {
   );
 }
 
+/** Whether a card in play, not blank, connects adjacent locations (`CardStats.connectsAdjacent`). */
+function connectsAdjacentLocations(ctx: EngineContext, state: GameState): boolean {
+  return cardsInPlay(state).some(
+    (card) => cardStats(ctx.cards, card.code).connectsAdjacent === true && !isBlank(state, card),
+  );
+}
+
 /**
  * The connections a card such as Before the Black Throne's agendas makes between adjacent
  * locations (`CardStats.connectsAdjacent`): one two-way edge for each pair of locations of one map
@@ -116,10 +123,7 @@ function inFrontConnections(ctx: EngineContext, state: GameState): Edge[] {
  * so a location entering play next to another needs nothing kept in sync.
  */
 function adjacentConnections(ctx: EngineContext, state: GameState): Edge[] {
-  const connecting = cardsInPlay(state).some(
-    (card) => cardStats(ctx.cards, card.code).connectsAdjacent === true && !isBlank(state, card),
-  );
-  if (!connecting) return [];
+  if (!connectsAdjacentLocations(ctx, state)) return [];
   return (Object.entries(state.board.maps) as [MapId, GameMap][]).flatMap(([mapId, map]) => {
     const placed = mapLocations(state, mapId).flatMap((id) => {
       const at = map.layout[id];
@@ -290,7 +294,11 @@ export function locationsNamed(
 /**
  * The number of connections on a shortest path from `from` to `to` (Rules Reference, "Nearest"),
  * Infinity when there is none: the FAQ on Mysterious Chanting treats such a location as an
- * infinite number of locations away.
+ * infinite number of locations away. While a card connects adjacent locations (Before the Black
+ * Throne), empty space "counts as a location for the purposes of determining the distance between
+ * two locations": a path may step through the empty space adjacent to a location or to other
+ * empty space, though nothing can move there. Movement itself (`shortestPaths`, hunters) still
+ * goes from location to location.
  */
 export function distance(
   ctx: EngineContext,
@@ -298,8 +306,61 @@ export function distance(
   from: InstanceId,
   to: InstanceId,
 ): number {
-  const [path] = shortestPaths(ctx, state, from, to);
-  return path === undefined ? Infinity : path.length - 1;
+  if (!isLocationInPlay(state, from) || !isLocationInPlay(state, to)) return Infinity;
+  const edges = openConnections(ctx, state);
+  const across = connectsAdjacentLocations(ctx, state)
+    ? emptySpaceSteps(state)
+    : new Map<string, string[]>();
+  // An empty space node is no location id, so no connection leads from it: casting it finds none.
+  const steps = (node: string): readonly string[] => [
+    ...neighboursOver(edges, node as InstanceId),
+    ...(across.get(node) ?? []),
+  ];
+  const seen = new Set<string>([from]);
+  let frontier: string[] = [from];
+  for (let length = 0; frontier.length > 0; length++) {
+    if (frontier.includes(to)) return length;
+    const next: string[] = [];
+    for (const node of frontier.flatMap(steps)) {
+      if (seen.has(node)) continue;
+      seen.add(node);
+      next.push(node);
+    }
+    frontier = next;
+  }
+  return Infinity;
+}
+
+/**
+ * The steps empty space adds to a distance (`distance`): from each empty space cell to every
+ * location and empty space one card step from it on its map, and back. Keys are location ids and
+ * `emptySpaceNode`s.
+ */
+function emptySpaceSteps(state: GameState): Map<string, string[]> {
+  const steps = new Map<string, string[]>();
+  const link = (a: string, b: string) => {
+    steps.set(a, [...(steps.get(a) ?? []), b]);
+    steps.set(b, [...(steps.get(b) ?? []), a]);
+  };
+  for (const [mapId, map] of Object.entries(state.board.maps) as [MapId, GameMap][]) {
+    const spaces = map.emptySpace ?? [];
+    const placed = mapLocations(state, mapId).flatMap((id) => {
+      const at = map.layout[id];
+      return at ? [{ node: id as string, at }] : [];
+    });
+    spaces.forEach((at, i) => {
+      const node = emptySpaceNode(mapId, at);
+      for (const location of placed) if (adjacentCells(at, location.at)) link(node, location.node);
+      for (const other of spaces.slice(i + 1))
+        if (adjacentCells(at, other)) link(node, emptySpaceNode(mapId, other));
+    });
+  }
+  return steps;
+}
+
+/** The node of the empty space in cell `at` of map `mapId`, apart from every location id. */
+function emptySpaceNode(mapId: MapId, { column, row }: GridCell): string {
+  return `emptySpace:${mapId}:${column},${row}`;
 }
 
 /**
