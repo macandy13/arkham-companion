@@ -293,6 +293,8 @@ export {
   putLocationIntoPlay,
   fromSetAside,
   setAsideCopy,
+  locationOf,
+  anyLocation,
   eachInZone,
   eachInPlay,
   revealLocation,
