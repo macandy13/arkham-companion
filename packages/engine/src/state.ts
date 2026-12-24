@@ -157,6 +157,12 @@ export interface Investigator {
   id: InvestigatorId;
   /** ArkhamDB card code of the investigator card. */
   code: InvestigatorCode;
+  /**
+   * The investigator card they play this scenario in instead of their own
+   * (`ScenarioDefinition.investigatorBody`, Body of a Yithian), whose printed abilities and elder
+   * sign apply instead of theirs; absent while they play their own card.
+   */
+  body?: InvestigatorCode;
   name: string;
   seat: number;
   locationId?: InstanceId;

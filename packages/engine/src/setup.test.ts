@@ -936,7 +936,7 @@ describe('compileSetup with an investigator body (The City of Archives)', () => 
     position: 0,
   });
 
-  it('seats Roland in the body’s health, sanity and skills, keeping his name, picture and trauma', () => {
+  it('seats Roland in the body’s health, sanity, skills and card, keeping his name, picture and trauma', () => {
     const [seated] = scenario.compileSetup(archivesCtx, {
       seed: 1,
       investigators: [rolandSeat],
@@ -945,6 +945,7 @@ describe('compileSetup with an investigator body (The City of Archives)', () => 
 
     expect(seated).toMatchObject({
       code: roland.code,
+      body: yithianBody.code,
       name: 'Roland Banks',
       health: 7,
       sanity: 7,

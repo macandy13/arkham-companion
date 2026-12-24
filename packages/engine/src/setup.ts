@@ -38,7 +38,7 @@ import {
   type ScenarioId,
 } from './ids';
 import { encounterPilesOfCode } from './encounter_decks';
-import { investigatorCard } from './investigator_cards';
+import { investigatorCard, type InvestigatorCard } from './investigator_cards';
 import { layoutOf, type Edge, type GridCell, type MapSpec } from './map';
 import { CommandRejected } from './rejection';
 import { nextInt, seedRng } from './rng';
@@ -693,12 +693,11 @@ function startingInvestigator(
 ): StartingInvestigator {
   const card = investigatorCard(ctx.cards, code);
   if (!card) throw new CommandRejected({ code: 'unknownInvestigatorCard', investigatorCode: code });
-  const stats = body === undefined ? card : investigatorCard(ctx.cards, body);
-  if (!stats)
-    throw new CommandRejected({ code: 'unknownInvestigatorCard', investigatorCode: body ?? code });
+  const stats = body === undefined ? card : bodyCard(ctx, body);
   return {
     id,
     code,
+    ...(body === undefined ? {} : { body }),
     name: card.name,
     seat,
     health: stats.health,
@@ -708,6 +707,13 @@ function startingInvestigator(
     ...(card.imageSrc === undefined ? {} : { imageSrc: card.imageSrc }),
     status: 'active',
   };
+}
+
+/** The investigator card `body` a scenario seats everyone in (`ScenarioDefinition.investigatorBody`). */
+function bodyCard(ctx: EngineContext, body: InvestigatorCode): InvestigatorCard {
+  const card = investigatorCard(ctx.cards, body);
+  if (!card) throw new CommandRejected({ code: 'unknownInvestigatorCard', investigatorCode: body });
+  return card;
 }
 
 /** Starting cards for an agenda or act deck, in deck order. */
