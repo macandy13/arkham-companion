@@ -73,6 +73,7 @@ export const theCircleUndoneTexts = {
         'the-price-of-progress': 'The Price of Progress',
         'tell-the-lodge': 'The Lodge Asks About the Witches',
         'the-inner-circle': 'The Inner Circle',
+        'the-point-of-no-return': 'The Point of No Return',
       },
       yourFate: {
         question: 'Anna Kaslow has read your fate in the cards. The lead investigator must decide:',
@@ -109,6 +110,12 @@ export const theCircleUndoneTexts = {
         give: 'Give Mr. Sanford everything you have found.',
         lie: 'Tell him you have nothing to show. (You are lying.)',
       },
+      pointOfNoReturn: {
+        question:
+          'This is a point of no return: you will not get the chance to change your mind later. The investigators must decide:',
+        help: '“We have to help complete the Lodge’s ritual.”',
+        stop: '“We have to stop the Lodge’s ritual.”',
+      },
       acceptedYourFate: { yes: 'You have accepted your fate.' },
       rejectedYourFate: { yes: 'You have rejected your fate.' },
       witchesSpellWasBroken: {
@@ -138,6 +145,8 @@ export const theCircleUndoneTexts = {
       },
       inductedIntoTheInnerCircle: { yes: 'The investigators were inducted into the Inner Circle.' },
       keptTheirMementosHidden: { yes: 'The investigators kept their mementos hidden.' },
+      sidedWithTheLodge: { yes: 'The investigators sided with the Lodge.' },
+      sidedWithTheCoven: { yes: 'The investigators sided with the coven.' },
       mementosDiscovered: 'Mementos Discovered',
       hereticsUnleashed: 'Heretics Unleashed unto Arkham',
     },

@@ -305,13 +305,15 @@ describe('The Circle Undone: Interlude III after For the Greater Good', () => {
       notes: [CIRCLE_STORY.guardianOfTheTrapEmergedAndWasDefeated],
       members: true,
     },
-  ])('is skipped after $resolution', ({ notes, members }) => {
+  ])('is skipped after $resolution, for the point of no return', ({ notes, members }) => {
     const log = afterGreaterGood(...notes);
     const story = members
       ? log.story
       : { ...log.story, [CIRCLE_STORY.membersOfTheLodge]: { kind: 'flag' as const, value: false } };
 
-    expect(campaign.findDueInterlude(theCircleUndone, { ...log, story })).toBeUndefined();
+    expect(campaign.findDueInterlude(theCircleUndone, { ...log, story })?.id).toBe(
+      interludeId('the-point-of-no-return'),
+    );
   });
 
   it.each<{ answer: keyof typeof answers }>([{ answer: 'give' }, { answer: 'lie' }])(
@@ -370,6 +372,66 @@ describe('The Circle Undone: Interlude III after For the Greater Good', () => {
       const afterR1 = afterGreaterGood(CIRCLE_STORY.discoveredHowToOpenThePuzzleBox, ...notes);
 
       expect(written(afterR1, answer)).toEqual(writes);
+    },
+  );
+});
+
+describe('The Circle Undone: the point of no return before Union and Disillusion', () => {
+  /**
+   * The team's log after For the Greater Good, every interlude before it played; `innerCircle`
+   * says whether The Inner Circle was played too.
+   */
+  const afterGreaterGood = (innerCircle: boolean) =>
+    makeCampaignLog({
+      scenarioIds: theCircleUndone.scenarios,
+      playedScenarios: [
+        disappearanceAtTheTwilightEstate.id,
+        theWitchingHour.id,
+        atDeathsDoorstep.id,
+        theSecretName.id,
+        theWagesOfSin.id,
+        forTheGreaterGood.id,
+      ].map((scenarioId) => ({ scenarioId, outcome: { kind: 'noResolution' } as const })),
+      playedInterludes: [
+        interludeId('your-fate'),
+        interludeId('the-price-of-progress'),
+        interludeId('tell-the-lodge'),
+        ...(innerCircle ? [interludeId('the-inner-circle')] : []),
+      ],
+      position: 6,
+      story: {
+        [CIRCLE_STORY.membersOfTheLodge]: { kind: 'flag', value: true },
+        [CIRCLE_STORY.discoveredHowToOpenThePuzzleBox]: { kind: 'flag', value: true },
+      },
+    });
+  /** The answers to the point of no return. */
+  const answers = { help: 0, stop: 1 };
+
+  it.each<{ played: string; innerCircle: boolean; due: string }>([
+    { played: 'before The Inner Circle', innerCircle: false, due: 'the-inner-circle' },
+    { played: 'after The Inner Circle', innerCircle: true, due: 'the-point-of-no-return' },
+  ])('is due $played', ({ innerCircle, due }) => {
+    expect(campaign.findDueInterlude(theCircleUndone, afterGreaterGood(innerCircle))?.id).toBe(
+      interludeId(due),
+    );
+  });
+
+  it.each<{ answer: keyof typeof answers; side: string }>([
+    { answer: 'help', side: CIRCLE_STORY.sidedWithTheLodge },
+    { answer: 'stop', side: CIRCLE_STORY.sidedWithTheCoven },
+  ])(
+    'records that the investigators sided with $side when they $answer the ritual',
+    ({ answer, side }) => {
+      const log = afterGreaterGood(true);
+      const interlude = campaign.findDueInterlude(theCircleUndone, log);
+      const proposal = interlude && campaign.proposeInterlude(log, interlude, [answers[answer]]);
+
+      expect(proposal?.kind === 'changes' && proposal.changes).toEqual([
+        {
+          kind: 'command',
+          command: { type: 'RecordStory', key: side, value: { kind: 'flag', value: true } },
+        },
+      ]);
     },
   );
 });
