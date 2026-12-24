@@ -1,4 +1,5 @@
 import type { CardStats, Trait } from './cards';
+import type { CardCode } from './ids';
 import type { CardFilter } from './lookup';
 import type { CardScope } from './scopes';
 
@@ -50,6 +51,12 @@ export interface KeywordGrant {
   gains: KeywordName;
   of: Exclude<CardScope, 'currentAgenda'>;
   exceptTraits?: readonly Trait[];
+  /**
+   * Only a card with one of these codes gains it ("Each copy of Yithian Observer gains aloof", The
+   * City of Archives' act 1a), narrowing `of: 'eachEnemy'`. A copy is defined by title (RR "Copy"),
+   * so a scenario lists every code that prints the title it names. Any card when absent.
+   */
+  codes?: readonly CardCode[];
   /**
    * Only a unique card gains it (`true`), or only one that is not unique (`false`): "If attached
    * enemy is not unique, it gains aloof. If attached enemy is unique, it gains retaliate." (Mask
