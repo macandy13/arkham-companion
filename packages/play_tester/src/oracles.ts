@@ -124,6 +124,8 @@ const ORACLES: readonly Oracle[] = [
     judge: (before, after) => {
       if (!beganMythos(before, after) || !before.agenda || after.agenda?.id !== before.agenda.id)
         return undefined;
+      // The Chariot's doom becomes breaches on the map (`doomInstead`), so none lands on it.
+      if (before.agenda.doomInstead) return undefined;
       return after.agenda.doom < before.agenda.doom + 1
         ? `the mythos phase left ${after.agenda.doom} doom on ${after.agenda.name}, which had ${before.agenda.doom}`
         : undefined;
