@@ -116,7 +116,7 @@ const lodgeWins: readonly ResolutionStep[] = [
 ];
 
 /**
- * R1: Carl Sanford asks whether he is good. "Yes" leads to R2 and "No" to R3, and only
+ * R1: Anette asks whether Carl Sanford will use his power for good. "Yes" leads to R2 and "No" to R3, and only
  * investigators who were inducted into the Inner Circle and are not deceiving the Lodge may answer
  * "Yes", so for anyone else the answer is "No" and R1 goes on to R3 without asking.
  */

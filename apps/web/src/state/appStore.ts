@@ -502,9 +502,15 @@ function pendingResolution(
     return [
       {
         outcome,
-        // Only the game and the outcome decide whether there is a proposal, never the answers, so
-        // the fallback is never taken; it keeps the type free of `undefined`.
-        propose: (answers) => propose(answers) ?? first,
+        // Only the game and the outcome decide whether there is a proposal, never the answers.
+        propose: (answers) => {
+          const proposal = propose(answers);
+          if (proposal === undefined)
+            throw new Error(
+              `The resolution proposed nothing for the answers ${answers.join(', ')}`,
+            );
+          return proposal;
+        },
       },
     ];
   });
