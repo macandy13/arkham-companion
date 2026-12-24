@@ -95,10 +95,9 @@ export interface AddMapStep {
  * Locations an `AddMapStep` puts into play at random ("shuffle the 6 copies of Arkham Woods,
  * choose 4 of them at random and put them into play"): one of `codes` in each of `cells`,
  * picked with the setup's seed and unrevealed; the others leave the game, or stay set aside with
- * `rest`. The step's
- * connections may name every one of `codes`; those to a location left out are dropped, so a
- * scenario declares the printed connections once for whichever locations come up. There are at
- * least as many `codes` as `cells`.
+ * `rest`. The step's connections may name every one of `codes`; those to a location not picked
+ * are dropped, so a scenario declares the printed connections once for whichever
+ * locations come up. There are at least as many `codes` as `cells`.
  */
 export interface RandomMapLocations {
   codes: readonly CardCode[];
@@ -1052,7 +1051,8 @@ function randomSpawns(step: SpawnAtRandomStep, picks: StepPicks): readonly Spawn
 /**
  * The steps with their random locations picked with `seed`: one version of each location that
  * has `versions`, every step that names the location by its `code` naming the picked version
- * instead, and each map's `atRandom` locations put among its locations.
+ * instead, and each map's `atRandom` locations put among its locations, followed by a `setAside`
+ * step for the ones not picked when its `rest` says so.
  */
 function withPickedLocations(steps: readonly PlacingStep[], seed: number): readonly PlacingStep[] {
   const pick = seededPicker(seed ^ VERSION_PICK_STREAM);
@@ -1076,7 +1076,9 @@ function withPickedLocations(steps: readonly PlacingStep[], seed: number): reado
 
 /**
  * The map step with its `atRandom` locations picked and placed in their cells, and without the
- * connections to the ones left out, which `left` names.
+ * connections to the ones not picked, which `left` names. One kept set aside (`rest`) connects
+ * by its printed symbols once a card puts it into play, as a map's declared connections only join
+ * its own locations.
  */
 function withRandomLocations(
   step: AddMapStep,
