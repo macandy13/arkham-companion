@@ -15,6 +15,8 @@
     Test: [`packages/engine/src/setup.test.ts › compileSetup when on the number of investigators › spawns Acolytes at $acolytes with $players investigators`](../../packages/engine/src/setup.test.ts#L2110)
   - A step that asks the campaign log takes its "otherwise" steps when the log says no or never mentions the entry; a standalone game reads as an empty log.
     Test: [`packages/engine/src/setup.test.ts › compileSetup when on the campaign log › takes the otherwise steps in a standalone game`](../../packages/engine/src/setup.test.ts#L1033)
+  - A setup can ask whether the game is played standalone, for a choice only the standalone setup offers (The Depths of Yoth: how many tally marks start under "Yig's Fury"); a campaign game takes that number from its log instead.
+    Test: [`packages/engine/src/campaign/campaign_log.test.ts › logConditionHolds › answers "standalone" with $standalone for $game`](../../packages/engine/src/campaign/campaign_log.test.ts#L274)
   - A step that asks how many of a token the chaos bag holds reads the campaign log's bag in a campaign, and the scenario's bag for the chosen difficulty in a standalone game, as it was before the setup's own token additions (no guide yet counts tokens its setup just added).
     Test: [`packages/engine/src/setup.test.ts › compileSetup when on the chaos bag › reads the campaign bag, which holds 2 blood tokens on Standard`](../../packages/engine/src/setup.test.ts#L2201)
     Test: [`packages/engine/src/setup.test.ts › compileSetup when on the chaos bag › reads the standalone bag of $difficulty and puts $inPlay into play`](../../packages/engine/src/setup.test.ts#L2190)
