@@ -30,6 +30,7 @@ import type {
   Difficulty,
   Investigator,
   NamedAmount,
+  ScenarioCounter,
   SealHolder,
   SkillName,
   SkillTest,
@@ -212,6 +213,8 @@ export interface StartScenario {
   records?: readonly SetupRecord[];
   /** The scenario's keys, set aside as the game starts (`SetAsideKeysStep`). */
   keys?: readonly Key[];
+  /** The counters the scenario card starts with (`StartCounterStep`), in setup order. */
+  counters?: readonly ScenarioCounter[];
 }
 
 /** Manual correction by the players ("assistant, not referee"). */

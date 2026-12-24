@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { blankLocation, counterName, execute, instanceId, newGame, PlayTable } from './index';
+import {
+  blankAct,
+  blankLocation,
+  changeCounter,
+  counterName,
+  counterOf,
+  endScenario,
+  execute,
+  ifValue,
+  instanceId,
+  newGame,
+  PlayTable,
+  resolutionId,
+  whenAdvanced,
+} from './index';
 import { rejectionFrom } from '../test/utils';
 
 const hall = instanceId('hall');
@@ -104,4 +118,35 @@ describe('scenario counters', () => {
 
     expect(rejectionFrom(context, withTime, command)).toEqual(rejection);
   });
+});
+
+describe('an act that reads and raises Current Depth (Journey to the Nexus, The Depths of Yoth)', () => {
+  const depth = counterName('Current Depth');
+  /** Its back adds 1 to the depth, and goes to R2 when that reaches 5. */
+  const journey = blankAct('journey_to_the_nexus', {
+    abilities: [
+      whenAdvanced(changeCounter(depth, 1)),
+      ifValue(counterOf(depth), { min: 4 }, whenAdvanced(endScenario(resolutionId('R2')))),
+    ],
+  });
+  const game = newGame()
+    .withLocation(hall, blankLocation('hall'))
+    .withAct(instanceId('journey'), journey)
+    .withAct(instanceId('next_act'), blankAct('next_act'));
+
+  it.each([
+    { depthBefore: 1, depthAfter: 2, resolution: undefined },
+    { depthBefore: 4, depthAfter: 5, resolution: resolutionId('R2') },
+  ])(
+    'takes Current Depth from $depthBefore to $depthAfter as it advances, ending with $resolution',
+    ({ depthBefore, depthAfter, resolution }) => {
+      const table = PlayTable.start(game);
+      table.play({ type: 'ChangeScenarioCounter', name: depth, by: depthBefore });
+
+      table.play({ type: 'Advance', deck: 'act' });
+
+      expect(table.board.scenarioCounters).toEqual([{ name: depth, value: depthAfter }]);
+      expect(table.state.meta.resolution).toBe(resolution);
+    },
+  );
 });

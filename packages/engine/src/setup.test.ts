@@ -15,6 +15,7 @@ import {
   blankLocation,
   blankTreachery,
   cardCode,
+  counterName,
   cardDbFrom,
   cardDbWith,
   encounterSetCode,
@@ -1658,6 +1659,22 @@ describe('compileSetup setAsideKeys', () => {
       tablet: { kind: 'setAside' },
       elderThing: { kind: 'setAside' },
     });
+  });
+});
+
+describe('compileSetup startCounter (Current Depth, The Depths of Yoth)', () => {
+  it('starts the game with the counter Current Depth at 1', () => {
+    const def = makeDefinition({
+      setup: [{ kind: 'startCounter', name: counterName('Current Depth'), value: 1 }],
+    });
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    const { state } = execute({ cards: investigatorCards, scenario: def }, emptyState(), command);
+
+    expect(state.counters).toEqual([{ name: counterName('Current Depth'), value: 1 }]);
   });
 });
 

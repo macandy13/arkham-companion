@@ -35,6 +35,7 @@ import {
 import { cardHasKeyword } from '../card_keywords';
 import type { KeywordName } from '../keywords';
 import {
+  counterValue,
   sameSealHolder,
   type CardInstance,
   type Decision,
@@ -475,6 +476,8 @@ function quantities(
       );
     case 'groupClues':
       return [cluesHeldForObjective(ctx, state, quantity.location)];
+    case 'counter':
+      return [counterValue(state, quantity.name) ?? 0];
     default:
       return assertNever(quantity);
   }

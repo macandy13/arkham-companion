@@ -25,6 +25,7 @@ import type { TraumaKind } from '../campaign/campaign_log';
 import {
   codexEntry,
   type CardCode,
+  type CounterName,
   type DecisionId,
   type InstanceId,
   type InvestigatorId,
@@ -1762,6 +1763,19 @@ export function statOf(who: RelativeInvestigator, stat: TokenKind): Quantity {
 /** The `token`s on the card or cards `on` names, for `ifValue`. */
 export function tokensOn(on: RelativeCard, token: TokenKind): Quantity {
   return { kind: 'tokens', token, on };
+}
+
+/** The count of the scenario card's counter `name`, for `ifValue` and a modifier's X. */
+export function counterOf(name: CounterName): Quantity {
+  return { kind: 'counter', name };
+}
+
+/**
+ * "Add 1 resource to the current depth level" (The Depths of Yoth, act 1b): the scenario card's
+ * counter `name` moves `by`.
+ */
+export function changeCounter(name: CounterName, by: number): AbilityEffect {
+  return { type: 'ChangeScenarioCounter', name, by };
 }
 
 /**
