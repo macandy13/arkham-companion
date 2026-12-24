@@ -282,7 +282,7 @@ describe('logConditionHolds', () => {
       false,
     ],
   ] satisfies [string, LogCondition, boolean][])(
-    'answers "%s" for Roland with a map and Daisy with Lita on Hard, whose house still stands, with 0, -1 and 2 blood tokens in the bag',
+    'answers "%s" for Roland with a map and Daisy with Lita on Hard, whose house still stands, with 0, -1, 2 blood tokens and a cultist token in the bag',
     (_, condition, holds) => {
       expect(logConditionHolds(houseStanding, condition)).toBe(holds);
     },
