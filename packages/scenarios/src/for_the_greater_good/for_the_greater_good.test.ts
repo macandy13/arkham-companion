@@ -310,28 +310,29 @@ describe("For the Greater Good's enemies and agenda 2", () => {
 });
 
 describe("For the Greater Good's agenda 2 advancing to The Greater Good", () => {
-  it("spawns the Summoned Beast at the Puzzle Box's location, the Lodge Catacombs, and removes the box from the game", () => {
+  it("spawns the Summoned Beast at the Puzzle Box's location, with Nathan Wick in the Inner Sanctum, and removes the box without asking for a Sanctum location", () => {
     const initial = started();
     const state = runFrom(ctx, initial, [
-      {
-        type: 'MoveCard',
-        cardId: onlyCopyOf(initial, codes.puzzleBox),
-        to: { kind: 'atLocation', locationId: onlyCopyOf(initial, codes.lodgeCatacombs) },
-      },
+      { type: 'RevealLocation', locationId: onlyCopyOf(initial, codes.lodgeCatacombs) },
+      { type: 'Advance', deck: 'act' },
       { type: 'Advance', deck: 'agenda', to: onlyCopyOf(initial, codes.endsAndMeans) },
       { type: 'Advance', deck: 'agenda' },
     ]).state;
 
     expect([
+      state.cards[onlyCopyOf(initial, codes.nathanWick)]?.zone,
       state.cards[onlyCopyOf(initial, codes.summonedBeast)]?.zone,
       state.cards[onlyCopyOf(initial, codes.puzzleBox)]?.zone,
+      state.pending,
     ]).toEqual([
-      { kind: 'atLocation', locationId: onlyCopyOf(initial, codes.lodgeCatacombs) },
+      { kind: 'atLocation', locationId: onlyCopyOf(initial, codes.innerSanctum) },
+      { kind: 'atLocation', locationId: onlyCopyOf(initial, codes.innerSanctum) },
       { kind: 'outOfGame' },
+      [],
     ]);
   });
 
-  it('spawns the Summoned Beast at the Sanctum location the lead picks, the Holding Cells, while the Puzzle Box is not in play', () => {
+  it('spawns the Summoned Beast at the Sanctum location the lead picks, the Holding Cells, while the Puzzle Box is still set aside', () => {
     const initial = started();
     const asked = runFrom(ctx, initial, [
       { type: 'RevealLocation', locationId: onlyCopyOf(initial, codes.lodgeCatacombs) },
@@ -347,6 +348,7 @@ describe("For the Greater Good's agenda 2 advancing to The Greater Good", () => 
       },
     ]).state;
 
+    expect(initial.cards[onlyCopyOf(initial, codes.puzzleBox)]?.zone).toEqual(setAsideZone);
     expect(question?.options.map(({ id }) => id)).toEqual([
       onlyCopyOf(initial, codes.lodgeCatacombs),
       onlyCopyOf(initial, codes.innerSanctum),

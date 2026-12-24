@@ -5,6 +5,7 @@ import {
   becomeActAndAgenda,
   cardCode,
   cardDbFrom,
+  eachInPlay,
   eachInZone,
   encounterSetCode,
   endScenario,
@@ -26,6 +27,7 @@ import {
   self,
   setAside,
   setAsideCopy,
+  thereAre,
   spawnEnemyAt,
   thatCard,
   trait,
@@ -211,16 +213,20 @@ export const greaterGoodOwnCardDefs: readonly CardStats[] = [
     name: 'Ends and Means',
     stage: 2,
     doom: 10,
-    // The Greater Good, its back, replaces the act and agenda decks. The second spawn finds no
-    // set-aside Summoned Beast once the first put it at the Puzzle Box's location, so it is the
-    // card's "or any Sanctum location if the Puzzle Box is not in play".
+    // The Greater Good, its back, replaces the act and agenda decks. The box's removal comes last,
+    // so the Sanctum spawn still sees whether the box was in play.
     abilities: [
       whenAdvanced(
         becomeActAndAgenda(),
         spawnEnemyAt(setAsideCopy(codes.summonedBeast), locationOf(onlyCopy(codes.puzzleBox))),
-        spawnEnemyAt(setAsideCopy(codes.summonedBeast), anyLocation({ trait: trait('Sanctum') })),
-        move(onlyCopy(codes.puzzleBox), outOfGame),
       ),
+      ifCondition(
+        not(thereAre(eachInPlay({ code: codes.puzzleBox }), { min: 1 })),
+        whenAdvanced(
+          spawnEnemyAt(setAsideCopy(codes.summonedBeast), anyLocation({ trait: trait('Sanctum') })),
+        ),
+      ),
+      whenAdvanced(move(onlyCopy(codes.puzzleBox), outOfGame)),
     ],
   }),
   {
