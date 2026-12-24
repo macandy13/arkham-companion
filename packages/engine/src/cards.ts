@@ -200,6 +200,12 @@ export interface CardStats {
    */
   keepsLocationDoom?: true;
   /**
+   * An agenda that leaves the doom on enemies as it advances: "Do not remove doom from enemies when
+   * this agenda advances" (Before the Black Throne's agendas, so the doom on Azathoth grows towards
+   * its end of the world). The doom on every other card still goes (`doomRemoval`).
+   */
+  keepsEnemyDoom?: true;
+  /**
    * An agenda that takes no doom: "Forced – When doom would be placed on this agenda: Instead, …"
    * (In the Clutches of Chaos: breaches on random locations). Any doom moved onto it stays where it
    * was and this command resolves in its place (`MoveTokens`); a correction by hand still puts doom
