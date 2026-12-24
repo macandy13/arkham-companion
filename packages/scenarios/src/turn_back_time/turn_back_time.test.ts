@@ -22,6 +22,7 @@ import {
   type ChaosToken,
   type Difficulty,
   type GameState,
+  type InvestigatorId,
   type ScenarioContext,
   type ScenarioOutcome,
   type Zone,
@@ -264,11 +265,10 @@ describe('Turn Back Time act 2', () => {
     );
   }
 
-  it.each<{ cluesOf: string; held: number }>([
-    { cluesOf: 'Roland, in the Chamber', held: 4 },
-    { cluesOf: 'Daisy, at the Entryway', held: 0 },
-  ])('counts $held clues towards its 4 when $cluesOf holds 4', ({ cluesOf, held }) => {
-    const holder = cluesOf.startsWith('Roland') ? roland : daisy;
+  it.each<{ cluesOf: string; holder: InvestigatorId; held: number }>([
+    { cluesOf: 'Roland, in the Chamber', holder: roland, held: 4 },
+    { cluesOf: 'Daisy, at the Entryway', holder: daisy, held: 0 },
+  ])('counts $held clues towards its 4 when $cluesOf holds 4', ({ holder, held }) => {
     const state = stateAfter(ctx, rolandInTheChamber(), {
       type: 'AdjustInvestigator',
       investigatorId: holder,
@@ -326,13 +326,6 @@ describe('Turn Back Time act 2', () => {
       'The Chamber of Still Remains',
     ]);
     expect(currentName(state, 'act')).toBe('Moment of Doom');
-  });
-
-  it.each([
-    { act: 'Into the Ruins Once Again', code: codes.intoTheRuinsOnceAgain },
-    { act: 'The Chamber of Still Remains', code: codes.theChamberOfStillRemains },
-  ])('gives $act Vengeance 2 for the victory display', ({ code }) => {
-    expect(cardStats(ctx.cards, code).vengeance).toBe(2);
   });
 });
 

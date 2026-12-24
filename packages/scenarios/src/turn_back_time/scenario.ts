@@ -7,7 +7,7 @@ import {
   type ScenarioDefinition,
   type SetupStep,
 } from '@arkham/engine';
-import { ifYouFail, referenceCard } from '../reference_card';
+import { asRevealed, ifYouFail, referenceCard } from '../reference_card';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
 import {
   minusDoomOnLocations,
@@ -52,7 +52,7 @@ export const turnBackTime: ScenarioDefinition = {
       skull: minusDoomOnLocations,
       elderThing: {
         value: -6,
-        effects: [{ timing: 'revealed', effects: [placeDoomOn(yourLocation(), 1)] }],
+        effects: [asRevealed([placeDoomOn(yourLocation(), 1)])],
       },
     },
   }),
