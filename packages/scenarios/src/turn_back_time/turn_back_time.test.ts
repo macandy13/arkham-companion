@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  boardView,
+  PlayTable,
   campaign,
   cardCode,
   cardDbWith,
@@ -17,6 +19,7 @@ import {
   skillTestSuggestion,
   type CampaignLog,
   type Command,
+  type ChaosToken,
   type Difficulty,
   type GameState,
   type ScenarioContext,
@@ -173,7 +176,7 @@ describe('Turn Back Time setup', () => {
   });
 });
 
-describe('Turn Back Time skull token in Roland’s test at the Entryway', () => {
+describe('Turn Back Time reference card in Roland’s test at the Entryway', () => {
   /** The game on `difficulty` with 2 doom on the Entryway and 1 on the Chamber of Time, both in play. */
   function withDoom(difficulty: Difficulty): GameState {
     const state = stateAfter(ctx, started(), {
@@ -192,19 +195,41 @@ describe('Turn Back Time skull token in Roland’s test at the Entryway', () => 
     };
   }
 
-  it.each<{ difficulty: Difficulty; change: number; x: string }>([
-    { difficulty: 'standard', change: -2, x: 'the 2 locations with doom' },
-    { difficulty: 'expert', change: -3, x: 'the 3 doom on locations' },
-  ])('gives $change on $difficulty: $x', ({ difficulty, change }) => {
+  it.each<{ difficulty: Difficulty; token: ChaosToken; change: number; reads: string }>([
+    { difficulty: 'standard', token: 'skull', change: -2, reads: 'the 2 locations with doom' },
+    { difficulty: 'expert', token: 'skull', change: -3, reads: 'the 3 doom on locations' },
+    { difficulty: 'standard', token: 'elderThing', change: -4, reads: 'its printed -4' },
+    { difficulty: 'expert', token: 'elderThing', change: -6, reads: 'its printed -6' },
+  ])('reads the $token as $change on $difficulty: $reads', ({ difficulty, token, change }) => {
     const suggestion = skillTestSuggestion(
       ctx,
       withDoom(difficulty),
       { investigatorId: roland, skill: 'willpower', difficulty: 3, locationId: entryway },
-      { tokens: ['skull'] },
+      { tokens: [token] },
     );
 
     expect(suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change).toBe(change);
   });
+
+  it.each<{ difficulty: Difficulty; outcome: 'pass' | 'fail'; doom: number }>([
+    { difficulty: 'standard', outcome: 'fail', doom: 1 },
+    { difficulty: 'standard', outcome: 'pass', doom: 0 },
+    { difficulty: 'hard', outcome: 'pass', doom: 1 },
+  ])(
+    'places $doom doom on the Entryway for the elder thing on $difficulty when Roland answers $outcome',
+    ({ difficulty, outcome, doom }) => {
+      const table = PlayTable.setUp(ctx, { seed: 1, difficulty, investigators });
+      for (const key of ['crossOff', 'relics', 'poisoned'])
+        table.play(answer(`setupByHand:${setupKey}.${key}`, 'done'));
+      table.nextPhase();
+      table.startTurn(roland);
+
+      table.investigate(roland, { result: 'open' });
+      table.resolveTest(outcome, { revealed: ['elderThing'] });
+
+      expect(table.state.cards[entryway]!.tokens.doom ?? 0).toBe(doom);
+    },
+  );
 });
 
 describe('Turn Back Time act 1', () => {
@@ -239,6 +264,48 @@ describe('Turn Back Time act 2', () => {
     );
   }
 
+  it.each<{ cluesOf: string; held: number }>([
+    { cluesOf: 'Roland, in the Chamber', held: 4 },
+    { cluesOf: 'Daisy, at the Entryway', held: 0 },
+  ])('counts $held clues towards its 4 when $cluesOf holds 4', ({ cluesOf, held }) => {
+    const holder = cluesOf.startsWith('Roland') ? roland : daisy;
+    const state = stateAfter(ctx, rolandInTheChamber(), {
+      type: 'AdjustInvestigator',
+      investigatorId: holder,
+      token: 'clue',
+      delta: 4,
+    });
+
+    expect(boardView(ctx, state).act?.advance).toMatchObject({ held, threshold: 4 });
+  });
+
+  it('asks the lead which of Roland and Daisy, both in the Chamber, takes the Relic of Ages, and gives it to Daisy', () => {
+    const bothInTheChamber = stateAfter(ctx, rolandInTheChamber(), {
+      type: 'MoveInvestigator',
+      investigatorId: daisy,
+      to: chamberOfTime,
+      ignoreConnections: true,
+    });
+    const asked = stateAfter(ctx, bothInTheChamber, advanceAct);
+
+    const state = stateAfter(ctx, asked, answer(asked.pending[0]!.id, 'daisy'));
+
+    expect(asked.pending[0]!.options.map(({ id }) => id)).toEqual(['roland', 'daisy']);
+    expect(state.cards[relic]?.zone).toEqual(playAreaOf(daisy));
+  });
+
+  it('gives the Relic of Ages to Roland even after the players attached it to the Chamber by hand, as the Chamber’s forced ability says', () => {
+    const attached = stateAfter(ctx, rolandInTheChamber(), {
+      type: 'MoveCard',
+      cardId: relic,
+      to: { kind: 'attachedTo', hostId: chamberOfTime },
+    });
+
+    const state = stateAfter(ctx, attached, advanceAct);
+
+    expect(state.cards[relic]?.zone).toEqual(playAreaOf(roland));
+  });
+
   it('gives the Relic of Ages to Roland, the only investigator in the Chamber of Time, as it advances', () => {
     const state = stateAfter(ctx, rolandInTheChamber(), advanceAct);
 
@@ -259,6 +326,13 @@ describe('Turn Back Time act 2', () => {
       'The Chamber of Still Remains',
     ]);
     expect(currentName(state, 'act')).toBe('Moment of Doom');
+  });
+
+  it.each([
+    { act: 'Into the Ruins Once Again', code: codes.intoTheRuinsOnceAgain },
+    { act: 'The Chamber of Still Remains', code: codes.theChamberOfStillRemains },
+  ])('gives $act Vengeance 2 for the victory display', ({ code }) => {
+    expect(cardStats(ctx.cards, code).vengeance).toBe(2);
   });
 });
 

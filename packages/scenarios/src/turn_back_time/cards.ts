@@ -103,7 +103,7 @@ export const turnBackTimeOwnCardDefs: readonly CardStats[] = [
     abilities: [
       whenAdvanced(
         move(
-          setAsideCopy(codes.relicOfAgesRepossessThePast),
+          onlyCopy(codes.relicOfAgesRepossessThePast),
           playAreaOf({
             ref: 'pick',
             among: eachInvestigator({ at: onlyCopy(codes.chamberOfTime) }),
