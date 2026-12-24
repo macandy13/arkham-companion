@@ -362,7 +362,8 @@ describe('SecondEncounterPiles', () => {
   const brook = instanceId('brook');
   /**
    * Alder at the Spectral brook. The Spectral deck holds Spectral Mist on top of Grave Light, its
-   * discard pile Ghostly Presence; the standard encounter deck holds Ancient Evils.
+   * discard pile Ghostly Presence; the standard encounter deck holds Ancient Evils. Ghostly
+   * Presence belongs to an encounter set because Move to… offers the deck ends only for such cards.
    */
   const spectralTable = () =>
     PlayTable.start(

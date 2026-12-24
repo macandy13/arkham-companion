@@ -302,18 +302,19 @@ describe('the second encounter deck on the board', () => {
   });
 
   it('shuffles only the spectral deck when the players shuffle it', () => {
-    const { context, state } = twoDecks
-      .withCard(instanceId('standard_top'), plainTreachery, encounterDeck)
-      .withCard(instanceId('spectral_top'), spectralTreachery, spectralDeck)
-      .withCard(instanceId('spectral_next'), spectralTreachery, spectralDeck)
-      .start();
+    const table = PlayTable.start(
+      twoDecks
+        .withCard(instanceId('standard_top'), plainTreachery, encounterDeck)
+        .withCard(instanceId('spectral_top'), spectralTreachery, spectralDeck)
+        .withCard(instanceId('spectral_next'), spectralTreachery, spectralDeck),
+    );
+    const before = table.events.length;
 
-    const { events } = execute(context, state, {
-      type: 'ShuffleEncounterDeck',
-      deck: encounterDeckName('spectral'),
-    });
+    table.play(shuffleEncounterDeck(encounterDeckName('spectral')));
 
-    expect(events).toMatchObject([{ type: 'DeckShuffled', zone: spectralDeck }]);
+    expect(table.events.slice(before)).toMatchObject([
+      { type: 'DeckShuffled', zone: spectralDeck },
+    ]);
   });
 });
 
