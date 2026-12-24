@@ -19,7 +19,7 @@ import {
   requireCard,
   type CardFilter,
 } from './lookup';
-import type { Edge, GameMap, GridCell } from './map';
+import { adjacentCells, mapLocations, type Edge, type GameMap, type GridCell } from './map';
 import { CommandRejected } from './rejection';
 import type { CardInstance, GameState } from './state';
 
@@ -81,9 +81,11 @@ export function openConnections(ctx: EngineContext, state: GameState): Edge[] {
   const declared = allConnections(state)
     .map(({ edge }) => edge)
     .filter((edge) => isConnectionOpen(state, edge));
-  const made = [...declared, ...inFrontConnections(ctx, state)].filter(
-    (edge) => !allowsEveryMove(printed, edge),
-  );
+  const made = [
+    ...declared,
+    ...inFrontConnections(ctx, state),
+    ...adjacentConnections(ctx, state),
+  ].filter((edge) => !allowsEveryMove(printed, edge));
   return joinOpposites([...printed, ...made]);
 }
 
@@ -105,6 +107,31 @@ function inFrontConnections(ctx: EngineContext, state: GameState): Edge[] {
   return [...lanes.values()].flatMap((lane) =>
     lane.flatMap((from, i) => lane.slice(i + 1).map((to) => ({ from, to, oneWay: false }))),
   );
+}
+
+/**
+ * The connections a card such as Before the Black Throne's agendas makes between adjacent
+ * locations (`CardStats.connectsAdjacent`): one two-way edge for each pair of locations of one map
+ * one card step apart in its layout, none while no such card is in play. Derived from the layout,
+ * so a location entering play next to another needs nothing kept in sync.
+ */
+function adjacentConnections(ctx: EngineContext, state: GameState): Edge[] {
+  const connecting = cardsInPlay(state).some(
+    (card) => cardStats(ctx.cards, card.code).connectsAdjacent === true && !isBlank(state, card),
+  );
+  if (!connecting) return [];
+  return (Object.entries(state.board.maps) as [MapId, GameMap][]).flatMap(([mapId, map]) => {
+    const placed = mapLocations(state, mapId).flatMap((id) => {
+      const at = map.layout[id];
+      return at ? [{ id, at }] : [];
+    });
+    return placed.flatMap((a, i) =>
+      placed
+        .slice(i + 1)
+        .filter((b) => adjacentCells(a.at, b.at))
+        .map((b) => ({ from: a.id, to: b.id, oneWay: false })),
+    );
+  });
 }
 
 /**
