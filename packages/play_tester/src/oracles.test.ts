@@ -123,14 +123,19 @@ describe('the round structure', () => {
 });
 
 describe('an agenda whose doom becomes breaches', () => {
-  it('accepts a mythos phase that places breaches on the map instead of doom on The Chariot', () => {
+  /**
+   * Alice alone in the study, which holds `doom`, under The Chariot (threshold 7), whose doom
+   * becomes 1 breach on each of 2 random locations: here only the study. A table at the upkeep of
+   * round 1, so the next "Next" runs round 2's mythos phase.
+   */
+  const atUpkeep = (doom: number) => {
     const chariot = {
       ...blankAgenda('the_chariot', fixed(7)),
       doomInstead: placeBreachesAtRandom({ fixed: 1, perInvestigator: 1 }),
     };
     const table = PlayTable.start(
       newGame()
-        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withLocation(study, blankLocation('study'), { revealed: true, doom })
         .withInvestigator(alice, { locationId: study })
         .withAgenda(instanceId('the_chariot'), chariot),
     );
@@ -139,10 +144,26 @@ describe('an agenda whose doom becomes breaches', () => {
     table.endTurn(alice);
     table.nextPhase();
     table.nextPhase();
+    return table;
+  };
+
+  it('accepts a mythos phase that places a breach on the study instead of doom on The Chariot', () => {
+    const table = atUpkeep(0);
     const upkeep = table.board;
     table.nextPhase();
 
-    expect(table.board.agenda?.doom).toBe(0);
+    expect([table.board.agenda?.doom, table.board.location(study).otherTokens?.breach]).toEqual([
+      0, 1,
+    ]);
+    expect(brokenRule(upkeep, table.board, next)).toBeUndefined();
+  });
+
+  it('accepts The Chariot staying with 6 doom on the study against its threshold 7, as no incursion adds any', () => {
+    const table = atUpkeep(6);
+    const upkeep = table.board;
+    table.nextPhase();
+
+    expect(table.board.doomInPlay).toBe(6);
     expect(brokenRule(upkeep, table.board, next)).toBeUndefined();
   });
 });

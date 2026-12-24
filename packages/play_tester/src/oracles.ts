@@ -137,7 +137,9 @@ const ORACLES: readonly Oracle[] = [
     judge: (before, after) => {
       const threshold = before.agenda?.threshold;
       if (!beganMythos(before, after) || threshold === undefined) return undefined;
-      const atCheck = before.doomInPlay + 1;
+      // The Chariot takes no doom of its own: only the incursions its breaches cause add any, and
+      // the board after the phase shows them.
+      const atCheck = before.agenda?.doomInstead ? after.doomInPlay : before.doomInPlay + 1;
       // The app asks the players to confirm the advance, since it only tracks doom for them; the
       // agenda stays current while that question is open.
       const asked = after.decisions.some(
