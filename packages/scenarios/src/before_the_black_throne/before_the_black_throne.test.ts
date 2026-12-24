@@ -6,10 +6,13 @@ import {
   emptyState,
   execute,
   GRID_CELLS_PER_CARD,
+  locationAtCell,
   placeDoomOnAgenda,
   placeTokens,
   scenario,
   type CampaignLog,
+  type CardCode,
+  type CosmosInstruction,
   type GameState,
   type ResolutionId,
   type ScenarioContext,
@@ -28,6 +31,7 @@ import {
 import {
   BLACK_THRONE_CODES,
   BLACK_THRONE_RESOLUTIONS,
+  WHAT_MUST_BE_DONE_DECISION,
   beforeTheBlackThrone,
   blackThroneCards,
   blackThroneResolutions,
@@ -80,11 +84,8 @@ function started({
 
 /** The name of the card in the cell `column`, `row` (in whole cards) of the Cosmos. */
 function nameAt(state: GameState, column: number, row: number): string | undefined {
-  const layout = state.board.maps[COSMOS_MAP]?.layout ?? {};
-  const id = Object.entries(layout).find(
-    ([, cell]) => cell.column === column * oneCard && cell.row === row * oneCard,
-  )?.[0];
-  return id === undefined ? undefined : ctx.cards.get(state.cards[id as never]!.code)!.name;
+  const id = locationAtCell(state, COSMOS_MAP, { column: column * oneCard, row: row * oneCard });
+  return id === undefined ? undefined : ctx.cards.get(state.cards[id]!.code)!.name;
 }
 
 describe('Before the Black Throne setup', () => {
@@ -220,44 +221,65 @@ describe('Before the Black Throne act 3', () => {
     };
   }
 
-  it.each<{ fate: 'accepted' | 'rejected'; mementos: string[]; ending: ResolutionId }>([
-    {
-      fate: 'accepted',
-      mementos: ['Mesmerizing Flute'],
-      ending: BLACK_THRONE_RESOLUTIONS.joinThePipers,
-    },
+  const advanceToTheEnd = [
+    { type: 'Advance', deck: 'act' },
+    { type: 'Advance', deck: 'act' },
+    { type: 'Advance', deck: 'act' },
+  ] as const;
+
+  it.each<{ fate: 'accepted' | 'rejected'; mementos: string[]; offered: string[] }>([
+    { fate: 'accepted', mementos: ['Mesmerizing Flute'], offered: ['pipers', 'blackBook'] },
     {
       fate: 'rejected',
       mementos: ['Mesmerizing Flute', 'Ritual Components'],
-      ending: BLACK_THRONE_RESOLUTIONS.joinThePipers,
+      offered: ['pipers', 'blackBook'],
     },
-    {
-      fate: 'rejected',
-      mementos: ['Wisp of Spectral Mist'],
-      ending: BLACK_THRONE_RESOLUTIONS.weaveTheBarrier,
-    },
+    { fate: 'rejected', mementos: ['Wisp of Spectral Mist'], offered: ['barrier', 'blackBook'] },
     {
       fate: 'accepted',
       mementos: ['Scrap of Torn Shadow', 'Wisp of Spectral Mist'],
-      ending: BLACK_THRONE_RESOLUTIONS.weaveTheBarrier,
+      offered: ['barrier', 'blackBook'],
     },
     {
       fate: 'accepted',
-      mementos: ['Scrap of Torn Shadow', "Gilman's Journal"],
-      ending: BLACK_THRONE_RESOLUTIONS.theBlackBook,
+      mementos: ['Mesmerizing Flute', 'Scrap of Torn Shadow', 'Wisp of Spectral Mist'],
+      offered: ['pipers', 'barrier', 'blackBook'],
     },
   ])(
-    'ends with $ending when the investigators $fate their fate and found $mementos',
-    ({ fate, mementos, ending }) => {
-      const after = runFrom(ctx, started({ story: story(fate, mementos) }), [
-        { type: 'Advance', deck: 'act' },
-        { type: 'Advance', deck: 'act' },
-        { type: 'Advance', deck: 'act' },
-      ]).state;
+    'offers $offered when the investigators $fate their fate and found $mementos',
+    ({ fate, mementos, offered }) => {
+      const after = runFrom(ctx, started({ story: story(fate, mementos) }), advanceToTheEnd).state;
 
-      expect(after.meta.resolution).toBe(ending);
+      expect(after.pending[0]?.options.map((option) => option.id)).toEqual(offered);
     },
   );
+
+  it.each<{ pick: string; ending: ResolutionId }>([
+    { pick: 'pipers', ending: BLACK_THRONE_RESOLUTIONS.joinThePipers },
+    { pick: 'barrier', ending: BLACK_THRONE_RESOLUTIONS.weaveTheBarrier },
+    { pick: 'blackBook', ending: BLACK_THRONE_RESOLUTIONS.theBlackBook },
+  ])('ends with $ending when the investigators pick $pick', ({ pick, ending }) => {
+    const bothOpen = story('accepted', [
+      'Mesmerizing Flute',
+      'Scrap of Torn Shadow',
+      'Wisp of Spectral Mist',
+    ]);
+
+    const after = runFrom(ctx, started({ story: bothOpen }), [
+      ...advanceToTheEnd,
+      answer(WHAT_MUST_BE_DONE_DECISION, pick),
+    ]).state;
+
+    expect(after.meta.resolution).toBe(ending);
+  });
+
+  it('ends with Resolution 4 without asking when neither way is open', () => {
+    const neither = story('accepted', ['Scrap of Torn Shadow', "Gilman's Journal"]);
+
+    const after = runFrom(ctx, started({ story: neither }), advanceToTheEnd).state;
+
+    expect(after.meta.resolution).toBe(BLACK_THRONE_RESOLUTIONS.theBlackBook);
+  });
 });
 
 describe('Before the Black Throne resolutions', () => {
@@ -284,6 +306,60 @@ describe('Before the Black Throne resolutions', () => {
       result: commands.find((command) => command.type === 'EndCampaign'),
     };
   }
+
+  /** What a proposal does to the investigators (the `tank` and the `seeker`), one line each. */
+  function investigatorChangesOf(proposal: ReturnType<typeof proposalOf>): string[] {
+    const commands =
+      proposal?.kind === 'changes'
+        ? proposal.changes.flatMap((change) => (change.kind === 'command' ? [change.command] : []))
+        : [];
+    return commands.flatMap((command) => {
+      switch (command.type) {
+        case 'MarkKilled':
+        case 'MarkInsane':
+          return [`${command.type} ${command.code}`];
+        case 'AwardXp':
+          return [`AwardXp ${command.code} ${command.amount}`];
+        case 'AddTrauma':
+          return [`AddTrauma ${command.code} ${command.amount} ${command.kind}`];
+        default:
+          return [];
+      }
+    });
+  }
+
+  it.each<{ ending: ResolutionId; changes: string[] }>([
+    {
+      ending: BLACK_THRONE_RESOLUTIONS.azathothWakes,
+      changes: ['MarkKilled tank', 'MarkKilled seeker'],
+    },
+    {
+      ending: BLACK_THRONE_RESOLUTIONS.joinThePipers,
+      changes: ['MarkInsane tank', 'AwardXp seeker 5', 'AddTrauma seeker 2 mental'],
+    },
+    {
+      ending: BLACK_THRONE_RESOLUTIONS.weaveTheBarrier,
+      changes: [
+        'AwardXp tank 5',
+        'AwardXp seeker 5',
+        'AddTrauma tank 2 physical',
+        'AddTrauma seeker 2 physical',
+      ],
+    },
+    {
+      ending: BLACK_THRONE_RESOLUTIONS.signedTheBlackBook,
+      changes: [
+        'AwardXp tank 10',
+        'AwardXp seeker 10',
+        'AddTrauma tank 2 physical',
+        'AddTrauma seeker 2 physical',
+        'AddTrauma tank 2 mental',
+        'AddTrauma seeker 2 mental',
+      ],
+    },
+  ])('changes $changes after $ending, the tank leading', ({ ending, changes }) => {
+    expect(investigatorChangesOf(proposalOf(ending, []))).toEqual(changes);
+  });
 
   it('asks the investigators whether to sign the Black Book after Resolution 4', () => {
     const proposal = proposalOf(BLACK_THRONE_RESOLUTIONS.theBlackBook, []);
@@ -338,6 +414,58 @@ describe('Before the Black Throne resolutions', () => {
       expect(outcome).toEqual({ records, result: { type: 'EndCampaign', result } });
     },
   );
+});
+
+describe('Before the Black Throne cards', () => {
+  it.each([
+    { name: 'Wheel of Fortune', agenda: codes.wheelOfFortune },
+    { name: 'It Awaits', agenda: codes.itAwaits },
+    { name: 'The Final Countdown', agenda: codes.theFinalCountdown },
+  ])('$name connects adjacent locations and keeps the doom on enemies', ({ agenda }) => {
+    expect(ctx.cards.get(agenda)).toMatchObject({ connectsAdjacent: true, keepsEnemyDoom: true });
+  });
+
+  it.each([
+    { name: 'The Cosmos Beckons', act: codes.theCosmosBeckons, at: codes.hideousPalace, clues: 1 },
+    {
+      name: "In Azathoth's Domain",
+      act: codes.inAzathothsDomain,
+      at: codes.courtOfTheGreatOldOnes,
+      clues: 2,
+    },
+  ])('$name takes $clues clues per investigator, spent at its location', ({ act, at, clues }) => {
+    expect(ctx.cards.get(act)?.advance).toEqual({
+      kind: 'spendClues',
+      clues: { fixed: 0, perInvestigator: clues },
+      location: at,
+    });
+  });
+
+  it.each<{ name: string; location: CardCode; cosmos: CosmosInstruction }>([
+    {
+      name: "Dancer's Mist",
+      location: codes.dancersMist,
+      cosmos: { connect: 'right', otherwise: 'anyDirection' },
+    },
+    {
+      name: 'Flight into Oblivion',
+      location: codes.flightIntoOblivion,
+      cosmos: { connect: 'above', otherwise: 'topmostRevealed' },
+    },
+    {
+      name: 'Infinity of Darkness',
+      location: codes.infinityOfDarkness,
+      cosmos: { connect: 'below', otherwise: 'bottommostRevealed' },
+    },
+    { name: 'Cosmic Gate', location: codes.cosmicGate, cosmos: { connect: 'anyRevealed' } },
+    {
+      name: 'Pathway into Void',
+      location: codes.pathwayIntoVoid,
+      cosmos: { connect: 'anyDirection' },
+    },
+  ])('$name connects as its Cosmos text says', ({ location, cosmos }) => {
+    expect(ctx.cards.get(location)?.cosmos).toEqual(cosmos);
+  });
 });
 
 describe('Before the Black Throne in The Circle Undone', () => {

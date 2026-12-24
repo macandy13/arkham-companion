@@ -77,6 +77,12 @@ export const theCircleUndoneTexts = {
       },
     },
     beforeTheBlackThrone: {
+      whatMustBeDone: {
+        prompt: 'What Must Be Done: the investigators may choose',
+        pipers: 'Join the pipers in their dance (Resolution 2)',
+        barrier: 'Weave a barrier against Azathoth (Resolution 3)',
+        blackBook: 'Neither: turn to the Black Book (Resolution 4)',
+      },
       setup: {
         emptySpace:
           'Lay a facedown card from the top of the lead investigator’s deck on each empty space of the map.',

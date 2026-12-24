@@ -78,6 +78,12 @@ export const theCircleUndoneTexts = {
       },
     },
     beforeTheBlackThrone: {
+      whatMustBeDone: {
+        prompt: 'Was getan werden muss: Die Ermittler dürfen wählen',
+        pipers: 'Sich dem Tanz der Pfeifer anschließen (Auflösung 2)',
+        barrier: 'Eine Barriere gegen Azathoth weben (Auflösung 3)',
+        blackBook: 'Keines davon: zum Schwarzen Buch (Auflösung 4)',
+      },
       setup: {
         emptySpace:
           'Legt auf jeden leeren Raum der Karte eine verdeckte Karte vom Deck des leitenden Ermittlers.',

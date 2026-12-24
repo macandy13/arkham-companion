@@ -213,6 +213,7 @@ export { ARKHAM_MAP, inTheClutchesOfChaos } from './in_the_clutches_of_chaos/sce
 export { clutchesOfChaosResolutions } from './in_the_clutches_of_chaos/resolutions';
 export {
   BLACK_THRONE_CODES,
+  WHAT_MUST_BE_DONE_DECISION,
   BLACK_THRONE_RESOLUTIONS,
   BLACK_THRONE_SETS,
   blackThroneCardDefs,

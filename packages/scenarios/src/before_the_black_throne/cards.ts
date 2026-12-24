@@ -5,7 +5,8 @@ import {
   encounterSetCode,
   endScenario,
   fixed,
-  ifCondition,
+  decisionId,
+  leadDecides,
   resolutionId,
   whenAdvanced,
   whenTokensOnSelf,
@@ -15,7 +16,7 @@ import {
   type CardStats,
   type CosmosInstruction,
 } from '@arkham/engine';
-import { setBuilders } from '../card_builders';
+import { decisionTextKey, setBuilders } from '../card_builders';
 import {
   TWILIGHT_ESTATE_SETS,
   twilightEstateCardDefs,
@@ -117,7 +118,13 @@ const towardsTheBarrier = twoOf(
   memento('Wisp of Spectral Mist'),
 );
 
-const not = (condition: AbilityCondition): AbilityCondition => ({ kind: 'not', condition });
+/**
+ * Act 3's back: "you may proceed to (→R2)", "you may proceed to (→R3)", "Otherwise, (→R4)". Both
+ * "may" can hold at once, so the players pick; an option shows only while its two-of-three holds,
+ * and R4 stays offered because "may" lets them decline (our reading). With neither, R4 applies.
+ */
+export const WHAT_MUST_BE_DONE_DECISION = decisionId('beforeTheBlackThrone.whatMustBeDone');
+const whatMustBeDone = decisionTextKey(WHAT_MUST_BE_DONE_DECISION);
 
 /**
  * One agenda: "Each location is connected to each location adjacent to it. Do not remove doom
@@ -205,17 +212,26 @@ export const blackThroneOwnCardDefs: readonly CardStats[] = [
       actions: [drawFromCosmosAction()],
     }),
     abilities: [
-      ifCondition(
-        towardsThePipers,
-        whenAdvanced(endScenario(BLACK_THRONE_RESOLUTIONS.joinThePipers)),
-      ),
-      ifCondition(
-        { kind: 'allOf', conditions: [not(towardsThePipers), towardsTheBarrier] },
-        whenAdvanced(endScenario(BLACK_THRONE_RESOLUTIONS.weaveTheBarrier)),
-      ),
-      ifCondition(
-        { kind: 'allOf', conditions: [not(towardsThePipers), not(towardsTheBarrier)] },
-        whenAdvanced(endScenario(BLACK_THRONE_RESOLUTIONS.theBlackBook)),
+      whenAdvanced(
+        leadDecides(WHAT_MUST_BE_DONE_DECISION, `${whatMustBeDone}.prompt`, [
+          {
+            id: 'pipers',
+            label: `${whatMustBeDone}.pipers`,
+            when: towardsThePipers,
+            effects: [endScenario(BLACK_THRONE_RESOLUTIONS.joinThePipers)],
+          },
+          {
+            id: 'barrier',
+            label: `${whatMustBeDone}.barrier`,
+            when: towardsTheBarrier,
+            effects: [endScenario(BLACK_THRONE_RESOLUTIONS.weaveTheBarrier)],
+          },
+          {
+            id: 'blackBook',
+            label: `${whatMustBeDone}.blackBook`,
+            effects: [endScenario(BLACK_THRONE_RESOLUTIONS.theBlackBook)],
+          },
+        ]),
       ),
     ],
   },
