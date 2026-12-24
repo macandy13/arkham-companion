@@ -352,11 +352,13 @@ const mindRecoveredOrForeverLost: CampaignStep<'log'> = {
 
 /**
  * Interlude IV, Those Held Captive, after The City of Archives' Resolution 1 (its no resolution
- * ends the campaign), in the guide's order:
+ * ends the campaign). It joins `theForgottenAge.interludes` with the scenario, in the app slice
+ * (#2271). In the guide's order:
  * - the process's outcome from the tasks completed, its bonus experience and, when it backfired,
  *   the tokens revealed (`processOfTheTasks`);
  * - A Mind Recovered or Forever Lost (`mindRecoveredOrForeverLost`);
- * - with no chalk among the supplies, the way is shut: no mulligan in the next scenario;
+ * - with no chalk among the supplies, the log records that the way is shut, which The Depths of
+ *   Yoth's setup will read as no mulligan;
  * - the group crosses off one provisions per investigator, each one short reading Low on Rations
  *   by hand;
  * - medicine and the poison by hand, as in Restless Nights;
