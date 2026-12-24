@@ -2,12 +2,15 @@ import {
   campaignDefinitionId,
   interludeId,
   type CampaignDefinition,
+  type ChaosToken,
+  type Difficulty,
   type CampaignStep,
   type InterludeDefinition,
 } from '@arkham/engine';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
 import { theBoundaryBeyond } from '../the_boundary_beyond/scenario';
 import { theCityOfArchives } from '../the_city_of_archives/scenario';
+import { theDepthsOfYoth } from '../the_depths_of_yoth/scenario';
 import { HEART_OF_THE_ELDERS_RESOLUTIONS } from '../heart_of_the_elders/cards';
 import { heartOfTheEldersPartOne } from '../heart_of_the_elders/part_one';
 import { heartOfTheEldersPartTwo } from '../heart_of_the_elders/part_two';
@@ -391,6 +394,85 @@ export const THOSE_HELD_CAPTIVE: InterludeDefinition = {
       trauma: 'physicalOrMental',
       amount: 1,
     },
+  ],
+};
+
+const theDarkness = 'story.theForgottenAge.theDarkness';
+
+/** The token Growing Concern adds for the rest of the campaign on each difficulty. */
+const growingConcernTokens: readonly { difficulty: Difficulty; token: ChaosToken }[] = [
+  { difficulty: 'easy', token: '-3' },
+  { difficulty: 'standard', token: '-4' },
+  { difficulty: 'hard', token: '-5' },
+  { difficulty: 'expert', token: '-7' },
+];
+
+/**
+ * The relic section: with the missing relic found, Final Dawning when the investigators recovered
+ * the Relic of Ages and forge their own path, which swaps the relic in a deck for its Repossess
+ * the Past version (by hand: The Boundary Beyond swapped the found one in by hand, so the log
+ * doesn't know whose deck holds it); with the relic missing, Growing Concern, a token for the
+ * rest of the campaign by difficulty.
+ */
+const relicSection: CampaignStep<'log'> = {
+  kind: 'when',
+  condition: {
+    kind: 'story',
+    story: { kind: 'flag', key: story.foundTheMissingRelic, value: true },
+  },
+  then: [
+    {
+      kind: 'when',
+      condition: {
+        kind: 'allOf',
+        conditions: [
+          {
+            kind: 'story',
+            story: { kind: 'flag', key: story.investigatorsRecoveredTheRelic, value: true },
+          },
+          { kind: 'story', story: { kind: 'flag', key: story.forgingOwnPath, value: true } },
+        ],
+      },
+      then: [{ kind: 'byHand', textKey: `${theDarkness}.swapRelic` }],
+    },
+  ],
+  otherwise: [
+    whenRecorded(
+      story.relicIsMissing,
+      growingConcernTokens.map(({ difficulty, token }) => ({
+        kind: 'when',
+        condition: { kind: 'difficulty', in: [difficulty] },
+        then: [{ kind: 'addChaosToken', token }],
+      })),
+    ),
+  ],
+};
+
+/**
+ * Interlude V, The Darkness, after The Depths of Yoth (its Resolution 1 at depth 1 ends the
+ * campaign; at any other depth or with Resolution 2 the investigators go on). In the guide's order:
+ * - the relic section (`relicSection`);
+ * - with torches among the supplies, Torchlight: the braziers are lit, and each investigator with
+ *   a map earns 2 experience (Reading Signs); without, The Abyss: the braziers remain unlit;
+ * - all provisions and medicine are crossed off.
+ * The torches and maps stay in the supplies: the guide crosses neither off.
+ */
+export const THE_DARKNESS: InterludeDefinition = {
+  id: interludeId('the-darkness'),
+  afterScenario: theDepthsOfYoth.id,
+  steps: [
+    relicSection,
+    {
+      kind: 'when',
+      condition: { kind: 'supply', supply: supplies.torches },
+      then: [
+        { kind: 'record', key: story.braziersAreLit, value: yes },
+        { kind: 'awardXp', to: { carrying: supplies.map }, amount: 2 },
+      ],
+      otherwise: [{ kind: 'record', key: story.braziersRemainUnlit, value: yes }],
+    },
+    { kind: 'useSupplies', to: 'each', supply: supplies.provisions, count: 'all' },
+    { kind: 'useSupplies', to: 'each', supply: supplies.medicine, count: 'all' },
   ],
 };
 
