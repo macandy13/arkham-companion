@@ -156,6 +156,8 @@ export const appTexts = {
     surge: '{{card}} erhält Nachrücken',
     spawnBlocked: '{{enemy}} versucht, in {{location}} zu erscheinen, der Ort ist nicht im Spiel',
     pickedAtRandom: '{{name}} zufällig gewählt',
+    locationsPickedAtRandom: 'Zufällige Orte: {{names}}',
+    incursion: 'Ein Einfall wird bei {{location}} abgehandelt',
     counterAdded: 'Zähler {{name}} mit {{to}} hinzugefügt',
     keySetAside: 'Der Schlüssel {{key}} wird beiseitegelegt',
     keyPlaced: 'Der Schlüssel {{key}} wird auf {{card}} gelegt',
