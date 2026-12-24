@@ -100,7 +100,7 @@ const ichtacasChoice: SetupStep = {
   ],
 };
 
-/** The game begins at the agenda after each of `codes`, removed from the game. */
+/** The game begins at the agenda after each agenda in `removed`, which leave the game. */
 const startAfter = (removed: readonly CardCode[]): SetupStep[] => [
   { kind: 'removeFromGame', codes: removed },
 ];
@@ -317,7 +317,7 @@ export const theDepthsOfYoth: ScenarioDefinition = {
   resolutions: depthsOfYothResolutions,
 };
 
-/** The guide's standalone bag (played on Hard): "+1, 0, 0, 0, -1, -2, -2, -3, -5, …". */
+/** The guide's standalone bag, one for every difficulty: "+1, 0, 0, 0, -1, -2, -2, -3, -5, …". */
 function standaloneBag() {
   return [
     '+1',

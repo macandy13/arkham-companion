@@ -1,4 +1,6 @@
 import {
+  advanceAct,
+  atEndOfRound,
   cardCode,
   cardDbFrom,
   changeCounter,
@@ -94,6 +96,29 @@ const atTheNexus: AbilityCondition = {
 };
 
 /**
+ * Act 1's objective, "At the end of the round, if investigators at Steps of Yoth possess the
+ * requisite number of clues, they may advance": 3 per investigator, held, not spent (Rules
+ * Reference, "Act Deck": an objective overrides spending), so Steps of Yoth's rope reads the same
+ * clues as act 1b adds to the depth; 1b's "each surviving investigator loses each of his or her
+ * clues" is part of the level's reset the players do.
+ */
+const journeyOnward = atEndOfRound(
+  leadDecides(decisionId('journeyToTheNexus'), 'scenario.theDepthsOfYoth.journeyToTheNexus', [
+    {
+      id: 'advance',
+      label: 'scenario.theDepthsOfYoth.journeyToTheNexus.advance',
+      when: {
+        kind: 'valueOf',
+        value: { kind: 'groupClues', location: codes.stepsOfYoth },
+        min: perInvestigator(3),
+      },
+      effects: [advanceAct()],
+    },
+    { id: 'stay', label: 'scenario.theDepthsOfYoth.journeyToTheNexus.stay', effects: [] },
+  ]),
+);
+
+/**
  * Steps of Yoth's reaction, "When adding to the current depth level, if investigators at Steps of
  * Yoth possess 5 [per_investigator] clues as a group, an investigator at Steps of Yoth crosses rope
  * off from his or her supplies: Add 1 additional resource to the current depth level. (Max once
@@ -150,7 +175,8 @@ const oneLevelDeeper = whenAdvanced(
  * read from the card pictures. Its ten locations are single-sided: they wait set aside or in the
  * exploration deck and come into play revealed. Rules are printed values, keywords and:
  * - act 1's Explore action, only for an investigator whose location has no clues; its objective
- *   at the end of the round for the investigators at Steps of Yoth; its reverse side adding 1 to
+ *   at the end of the round for the investigators at Steps of Yoth, who hold the clues
+ *   (`journeyOnward`); its reverse side adding 1 to
  *   the current depth level, then R2 at depth 5 or more in Campaign Mode, otherwise flipping back
  *   over (`oneLevelDeeper`);
  * - Steps of Yoth's rope, offered as act 1b adds to the depth level (`ropeAtTheSteps`);
@@ -187,14 +213,8 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     code: codes.journeyToTheNexus,
     name: 'Journey to the Nexus',
     stage: 1,
-    advance: {
-      kind: 'spendCluesAtRoundEnd',
-      decision: decisionId('journeyToTheNexus'),
-      clues: perInvestigator(3),
-      location: codes.stepsOfYoth,
-    },
     actions: [exploreWithoutCluesHere],
-    abilities: [oneLevelDeeper],
+    abilities: [journeyOnward, oneLevelDeeper],
   }),
   build.location({
     code: codes.stepsOfYoth,

@@ -188,6 +188,39 @@ describe('The Depths of Yoth setup', () => {
   });
 });
 
+describe('The Depths of Yoth standalone chaos bag', () => {
+  it.each<{ difficulty: Difficulty }>([{ difficulty: 'easy' }, { difficulty: 'expert' }])(
+    'starts a standalone game on $difficulty with the guide’s one standalone bag',
+    ({ difficulty }) => {
+      const setup = scenario.compileSetup(ctx, {
+        seed: 1,
+        difficulty,
+        investigators,
+        choices: { [`${setupKey}.yigsFury`]: `${setupKey}.yigsFury5` },
+      });
+
+      expect(execute(ctx, emptyState(), setup).state.chaosBag).toEqual([
+        '+1',
+        '0',
+        '0',
+        '0',
+        '-1',
+        '-2',
+        '-2',
+        '-3',
+        '-5',
+        'skull',
+        'skull',
+        'cultist',
+        'tablet',
+        'elderThing',
+        'autoFail',
+        'elderSign',
+      ]);
+    },
+  );
+});
+
 describe('The Depths of Yoth setup by Yig’s Fury', () => {
   it('removes Yig and each Pit Warden from the game when Yig’s Fury is 0', () => {
     const state = started(logWith({}));
@@ -331,15 +364,18 @@ describe('The Depths of Yoth introduction', () => {
     expect(state.storyRecordedInGame ?? []).toEqual([]);
   });
 
-  it('sets Ichtaca against the investigators and has Daisy, who earned her, take her out of her deck by hand, when her faith was not restored', () => {
+  it('sets Ichtaca against the investigators when her faith was not restored', () => {
+    expect(started(logWith({ [story.yigsFury]: fury(3) })).storyRecordedInGame).toEqual([
+      story.ichtacaIsSetAgainstYou,
+    ]);
+  });
+
+  it('has Daisy, who earned Ichtaca, take her out of her deck by hand when her faith was not restored', () => {
     const daisyWithIchtaca = { ...daisyMember, earnedCards: [THREADS_OF_FATE_CODES.ichtaca] };
 
     expect(byHandLines(logWith({ [story.yigsFury]: fury(3) }, daisyWithIchtaca))).toContain(
       `${setupKey}.removeIchtaca`,
     );
-    expect(started(logWith({ [story.yigsFury]: fury(3) })).storyRecordedInGame).toEqual([
-      story.ichtacaIsSetAgainstYou,
-    ]);
   });
 
   it('lets Ichtaca take the found relic, so the relic is missing again, when nobody carries a pocketknife', () => {
@@ -473,41 +509,61 @@ describe('The Depths of Yoth cards that read the current depth level', () => {
   );
 });
 
-describe('The Depths of Yoth Steps of Yoth’s rope', () => {
+describe('The Depths of Yoth act 1’s objective and Steps of Yoth’s rope', () => {
   const stepsOfYoth = instanceId(`${codes.stepsOfYoth}#1`);
 
-  /** The campaign game at depth 3 with Roland at Steps of Yoth holding `clues` clues. */
-  function rolandAtTheSteps(clues: number): GameState {
-    return stateAfter(
-      ctx,
-      started(logWith({ [story.yigsFury]: fury(3) })),
-      { type: 'PutLocationIntoPlay', locationId: stepsOfYoth, mapId: YOTH },
-      {
-        type: 'MoveInvestigator',
-        investigatorId: roland,
-        to: stepsOfYoth,
-        ignoreConnections: true,
-      },
-      gainClues(clues, roland),
-      { type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: 2 },
-    );
+  /**
+   * The campaign game at depth 3 with Roland at Steps of Yoth holding `clues` clues, at the end of
+   * round 1, where act 1 asks whether to advance.
+   */
+  function roundEndAtTheSteps(clues: number): PlayTable {
+    const log = logWith({ [story.yigsFury]: fury(3) });
+    const table = PlayTable.from(ctx, campaignSetup(log));
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play({ type: 'PutLocationIntoPlay', locationId: stepsOfYoth, mapId: YOTH });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: stepsOfYoth,
+      ignoreConnections: true,
+    });
+    table.play(gainClues(clues, roland));
+    table.play({ type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: 2 });
+    table.nextPhase();
+    table.startTurn(roland);
+    table.endTurn(roland);
+    table.startTurn(daisy);
+    table.endTurn(daisy);
+    table.nextPhase();
+    table.nextPhase();
+    return table;
   }
 
-  it('lets the lead cross off rope with 10 clues at Steps of Yoth, reaching depth 5 and Resolution 2', () => {
-    const asked = stateAfter(ctx, rolandAtTheSteps(10), advanceAct);
-    const roped = stateAfter(ctx, asked, answer('ropeAtTheSteps', 'crossOffRope'));
+  it('advances at the end of the round with Roland’s 10 clues kept, and the rope takes them to depth 5 and Resolution 2', () => {
+    const table = roundEndAtTheSteps(10);
+    expect(table.state.pending.map(({ id }) => id)).toEqual(['journeyToTheNexus']);
 
-    expect(roped.meta).toMatchObject({
+    table.play(answer('journeyToTheNexus', 'advance'));
+    table.play(answer('ropeAtTheSteps', 'crossOffRope'));
+
+    expect(table.state.investigators[0]?.tokens.clue).toBe(10);
+    expect(table.state.meta).toMatchObject({
       ended: true,
       resolution: DEPTHS_OF_YOTH_RESOLUTIONS.theNexusIsNear,
     });
   });
 
-  it('goes only one level deeper without asking with 9 clues at Steps of Yoth', () => {
-    const state = stateAfter(ctx, rolandAtTheSteps(9), advanceAct);
+  it('goes only one level deeper without asking about rope with Roland’s 9 clues', () => {
+    const table = roundEndAtTheSteps(9);
 
-    expect(state.pending).toEqual([]);
-    expect(counterValue(state, CURRENT_DEPTH)).toBe(4);
+    table.play(answer('journeyToTheNexus', 'advance'));
+
+    expect(table.state.pending).toEqual([]);
+    expect(counterValue(table.state, CURRENT_DEPTH)).toBe(4);
+  });
+
+  it('does not ask to advance with Roland’s 5 clues, fewer than 3 per investigator', () => {
+    expect(roundEndAtTheSteps(5).state.pending).toEqual([]);
   });
 });
 
