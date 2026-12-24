@@ -15,7 +15,9 @@ import {
   blankLocation,
   blankTreachery,
   cardCode,
+  counterName,
   cardDbFrom,
+  cardDbWith,
   encounterSetCode,
   scenarioId,
   scenario,
@@ -913,6 +915,62 @@ describe('compileSetup of a scenario played by stand-ins', () => {
   });
 });
 
+describe('compileSetup with an investigator body (The City of Archives)', () => {
+  const archives = scenarioId('archives');
+  /** A Body of a Yithian: health 7, sanity 7, 2 in every skill. */
+  const yithianBody = {
+    code: investigatorCode('yithian_body'),
+    name: 'Body of a Yithian',
+    health: 7,
+    sanity: 7,
+    skills: { willpower: 2, intellect: 2, combat: 2, agility: 2 },
+  };
+  const archivesCtx = {
+    cards: cardDbWith(campaignContext.cards, [investigatorCardStats(yithianBody)]),
+    scenario: makeDefinition({ id: archives, investigatorBody: yithianBody.code }),
+  };
+  const rolandSeat = { id: investigatorId('roland'), code: roland.code };
+  /** Roland, with 2 physical trauma, before The City of Archives. */
+  const beforeArchives = makeCampaignLog({
+    investigators: [{ ...rolandMember, physicalTrauma: 2 }],
+    scenarioIds: [archives],
+    position: 0,
+  });
+
+  it('seats Roland in the body’s health, sanity, skills and card, keeping his name, picture and trauma', () => {
+    const [seated] = scenario.compileSetup(archivesCtx, {
+      seed: 1,
+      investigators: [rolandSeat],
+      campaign: beforeArchives,
+    }).investigators;
+
+    expect(seated).toMatchObject({
+      code: roland.code,
+      body: yithianBody.code,
+      name: 'Roland Banks',
+      health: 7,
+      sanity: 7,
+      skills: { willpower: 2, intellect: 2, combat: 2, agility: 2 },
+      tokens: { damage: 2, resource: 5 },
+    });
+    expect(seated?.imageSrc).toBe(roland.imageSrc);
+  });
+
+  it('rejects a body the cards lack', () => {
+    const withoutBody = { ...archivesCtx, cards: campaignContext.cards };
+
+    expect(
+      rejectionOf(() =>
+        scenario.compileSetup(withoutBody, {
+          seed: 1,
+          investigators: [rolandSeat],
+          difficulty: 'standard',
+        }),
+      ),
+    ).toEqual({ code: 'unknownInvestigatorCard', investigatorCode: 'yithian_body' });
+  });
+});
+
 describe('compileSetup when on the campaign log', () => {
   const theMidnightMasks = scenarioId('the_midnight_masks');
   const rolandSeat = { id: investigatorId('roland'), code: roland.code };
@@ -1313,6 +1371,60 @@ describe('compileSetup random locations', () => {
   );
 });
 
+describe('compileSetup random locations with the rest set aside', () => {
+  const river = cardCode('river');
+  const stones = cardCode('stones');
+  const clearing = cardCode('clearing');
+  const spring = cardCode('spring');
+  const willow = cardCode('willow');
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('river'),
+      blankLocation('stones'),
+      blankLocation('clearing'),
+      blankLocation('spring'),
+      blankLocation('willow'),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /** The river, with 2 of 4 isles beside it and the other 2 set aside for a later card. */
+  const def = makeDefinition({
+    setup: [
+      {
+        ...mainMap(),
+        locations: [{ code: river, at: { column: 0, row: 0 } }],
+        atRandom: {
+          codes: [stones, clearing, spring, willow],
+          cells: [
+            { column: 1, row: 0 },
+            { column: 2, row: 0 },
+          ],
+          rest: 'setAside',
+        },
+      },
+      { kind: 'moveInvestigators', to: river },
+    ],
+  });
+
+  it.each([
+    { seed: 1, isles: ['spring#1', 'willow#1'], setAside: ['stones#1', 'clearing#1'] },
+    { seed: 5, isles: ['stones#1', 'clearing#1'], setAside: ['spring#1', 'willow#1'] },
+  ])(
+    'puts $isles into play and sets $setAside aside with seed $seed',
+    ({ seed, isles, setAside }) => {
+      const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions({ seed }));
+
+      expect(command.cards.map((card) => [card.id, card.zone.kind])).toEqual([
+        ['river#1', 'location'],
+        [isles[0], 'location'],
+        [isles[1], 'location'],
+        [setAside[0], 'setAside'],
+        [setAside[1], 'setAside'],
+      ]);
+    },
+  );
+});
+
 describe('compileSetup oneAtRandom', () => {
   const ghoul = blankEnemy('ghoul', { encounterCode: encounterSetCode('ghouls') });
   const rat = blankEnemy('rat', { encounterCode: encounterSetCode('rats') });
@@ -1460,6 +1572,60 @@ describe('compileSetup replaceDeckCard', () => {
   });
 });
 
+describe("compileSetup removeFromGame (Yig's Fury, The Depths of Yoth)", () => {
+  const descentBegins = blankAgenda('the_descent_begins', fixed(3));
+  const horrificDescent = blankAgenda('horrific_descent', fixed(3));
+  const pitWarden = blankEnemy('pit_warden', {
+    encounterCode: encounterSetCode('yoth'),
+    quantity: 3,
+  });
+  const ctx = {
+    cards: cardDbFrom([descentBegins, horrificDescent, pitWarden, ...standardInvestigatorCards]),
+  };
+
+  it('begins the game at agenda 2 once agenda 1 is removed from the game', () => {
+    const def = makeDefinition({
+      agendaDeck: [cardCode('the_descent_begins'), cardCode('horrific_descent')],
+      setup: [{ kind: 'removeFromGame', codes: [cardCode('the_descent_begins')] }],
+    });
+    const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions());
+
+    const { state } = execute({ ...ctx, scenario: def }, emptyState(), command);
+
+    expect(state.agenda.current).toBe(instanceId('horrific_descent#1'));
+    expect(state.cards[instanceId('the_descent_begins#1')]?.zone).toEqual({ kind: 'outOfGame' });
+  });
+
+  it('takes each copy of Pit Warden out of the gathered encounter cards', () => {
+    const def = makeDefinition({
+      setup: [
+        { kind: 'buildEncounterDeck', sets: [encounterSetCode('yoth')] },
+        { kind: 'removeFromGame', codes: [cardCode('pit_warden')] },
+      ],
+    });
+
+    const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions());
+
+    expect(command.cards.map((card) => [card.id, card.zone.kind])).toEqual([
+      ['pit_warden#1', 'outOfGame'],
+      ['pit_warden#2', 'outOfGame'],
+      ['pit_warden#3', 'outOfGame'],
+    ]);
+  });
+
+  it('rejects removing a card no step placed', () => {
+    const def = makeDefinition({
+      setup: [{ kind: 'removeFromGame', codes: [cardCode('pit_warden')] }],
+    });
+
+    const rejection = rejectionOf(() =>
+      scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions()),
+    );
+
+    expect(rejection).toEqual({ code: 'setupTargetNotFound', cardCode: 'pit_warden' });
+  });
+});
+
 describe('compileSetup attach', () => {
   it('attaches the vault to the set-aside devourer', () => {
     const def = makeDefinition({
@@ -1519,6 +1685,288 @@ describe('compileSetup shuffle keeping some cards', () => {
       'outOfGame',
       'outOfGame',
     ]);
+  });
+});
+
+describe('compileSetup shuffle setting the rest aside', () => {
+  it('keeps the top 2 of the 4 shuffled cultists and sets the other 2 aside', () => {
+    const def = makeDefinition({
+      setup: [
+        {
+          kind: 'scenarioDeck',
+          deck: scenarioDeckName('cultist'),
+          codes: ['cultist_a', 'cultist_b', 'cultist_c', 'cultist_d'].map(cardCode),
+        },
+        {
+          kind: 'shuffle',
+          zone: { kind: 'scenarioDeck', deck: scenarioDeckName('cultist') },
+          keep: 2,
+          rest: 'setAside',
+        },
+      ],
+    });
+
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions({ seed: 1 }),
+    );
+
+    expect(command.cards.map((card) => card.zone.kind)).toEqual([
+      'scenarioDeck',
+      'scenarioDeck',
+      'setAside',
+      'setAside',
+    ]);
+  });
+});
+
+describe('compileSetup locations from the top of a scenario deck (Before the Black Throne)', () => {
+  const cosmos = scenarioDeckName('cosmos');
+  const ingress = cardCode('cosmic_ingress');
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('cosmic_ingress'),
+      blankLocation('dancers_mist'),
+      blankLocation('cosmic_gate'),
+      blankLocation('pathway_into_void'),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /** The Cosmos deck in a fixed order, then the Ingress with the deck's top 2 cards beside it. */
+  function cosmosMap(cells: readonly { column: number; row: number }[]) {
+    return makeDefinition({
+      setup: [
+        {
+          kind: 'scenarioDeck',
+          deck: cosmos,
+          codes: ['dancers_mist', 'cosmic_gate', 'pathway_into_void'].map(cardCode),
+        },
+        {
+          ...mainMap(),
+          locations: [{ code: ingress, faceUp: true, at: { column: 0, row: 3 } }],
+          fromDeck: { deck: cosmos, cells },
+        },
+      ],
+    });
+  }
+
+  it('puts the top 2 cards of the Cosmos into play, unrevealed, in the two cells in order', () => {
+    const def = cosmosMap([
+      { column: 6, row: 0 },
+      { column: 6, row: 6 },
+    ]);
+
+    const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions());
+
+    expect(command.cards.map((card) => [card.id, card.zone, card.faceUp])).toEqual([
+      ['dancers_mist#1', { kind: 'location', mapId: main }, false],
+      ['cosmic_gate#1', { kind: 'location', mapId: main }, false],
+      ['pathway_into_void#1', { kind: 'scenarioDeck', deck: cosmos }, false],
+      ['cosmic_ingress#1', { kind: 'location', mapId: main }, true],
+    ]);
+    expect(command.maps?.[main]?.layout).toEqual({
+      'cosmic_ingress#1': { column: 0, row: 3 },
+      'dancers_mist#1': { column: 6, row: 0 },
+      'cosmic_gate#1': { column: 6, row: 6 },
+    });
+  });
+
+  it('refuses to put 4 cards from a Cosmos of 3 into play', () => {
+    const def = cosmosMap([
+      { column: 3, row: 0 },
+      { column: 6, row: 0 },
+      { column: 3, row: 6 },
+      { column: 6, row: 6 },
+    ]);
+
+    const rejection = rejectionOf(() =>
+      scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions()),
+    );
+
+    expect(rejection).toEqual({ code: 'setupDeckTooSmall', deck: cosmos, needed: 4, cards: 3 });
+  });
+});
+
+describe('compileSetup empty space (Before the Black Throne)', () => {
+  it('starts the game with empty space in two cells', () => {
+    const ctx = {
+      cards: cardDbFrom([blankLocation('cosmic_ingress'), ...standardInvestigatorCards]),
+    };
+    const def = makeDefinition({
+      setup: [
+        {
+          ...mainMap('cosmic_ingress'),
+          emptySpace: [
+            { column: 3, row: 3 },
+            { column: 0, row: 6 },
+          ],
+        },
+      ],
+    });
+    const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions());
+
+    const { state } = execute({ ...ctx, scenario: def }, emptyState(), command);
+
+    expect(state.board.maps[main]?.emptySpace).toEqual([
+      { column: 3, row: 3 },
+      { column: 0, row: 6 },
+    ]);
+  });
+});
+
+describe('compileSetup empty space where a location is', () => {
+  const cosmos = scenarioDeckName('cosmos');
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('cosmic_ingress'),
+      blankLocation('dancers_mist'),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /** The Ingress at column 0, row 3 and the Cosmos's top card (Dancer's Mist) at column 6, row 0. */
+  function cosmosWithEmptySpaceAt(cell: { column: number; row: number }) {
+    return makeDefinition({
+      setup: [
+        { kind: 'scenarioDeck', deck: cosmos, codes: [cardCode('dancers_mist')] },
+        {
+          ...mainMap(),
+          locations: [{ code: cardCode('cosmic_ingress'), at: { column: 0, row: 3 } }],
+          fromDeck: { deck: cosmos, cells: [{ column: 6, row: 0 }] },
+          emptySpace: [cell],
+        },
+      ],
+    });
+  }
+
+  it.each([
+    { name: 'the Ingress’s cell', cell: { column: 0, row: 3 } },
+    { name: 'the cell of the card from the Cosmos', cell: { column: 6, row: 0 } },
+  ])('refuses empty space in $name', ({ cell }) => {
+    const def = cosmosWithEmptySpaceAt(cell);
+
+    const rejection = rejectionOf(() =>
+      scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions()),
+    );
+
+    expect(rejection).toEqual({ code: 'setupCellTaken', at: cell });
+  });
+});
+
+describe('compileSetup nextToDeck (Azathoth, Before the Black Throne)', () => {
+  it('puts Azathoth into play next to the agenda deck, at no location', () => {
+    const ctx = { cards: cardDbFrom([blankEnemy('azathoth'), ...standardInvestigatorCards]) };
+    const def = makeDefinition({
+      setup: [{ kind: 'nextToDeck', code: cardCode('azathoth'), deck: 'agenda' }],
+    });
+
+    const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions());
+
+    const { state } = execute({ ...ctx, scenario: def }, emptyState(), command);
+
+    expect(state.cards[instanceId('azathoth#1')]).toMatchObject({
+      zone: { kind: 'nextToDeck', deck: 'agenda' },
+      faceUp: true,
+    });
+  });
+});
+
+describe('compileSetup random start and exploration deck (The Depths of Yoth)', () => {
+  const stepsOfYoth = cardCode('steps_of_yoth');
+  const bridge = cardCode('bridge_over_n_kai');
+  const cavern = cardCode('cavern_of_the_forgotten_age');
+  const cityOfTheSerpents = cardCode('city_of_the_serpents');
+  const exploration = scenarioDeckName('exploration');
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('steps_of_yoth'),
+      blankLocation('bridge_over_n_kai'),
+      blankLocation('cavern_of_the_forgotten_age'),
+      blankLocation('city_of_the_serpents'),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /**
+   * One of the three other locations starts in play at random (a map location with the other two
+   * as its versions), with the investigators there: `moveInvestigators` names the Bridge, and a
+   * step naming a location's code follows the version picked. The exploration deck takes Steps of
+   * Yoth and 1 of the 2 remaining, and the last one waits set aside.
+   */
+  const def = makeDefinition({
+    setup: [
+      {
+        ...mainMap(),
+        locations: [
+          { code: bridge, versions: [cavern, cityOfTheSerpents], at: { column: 0, row: 0 } },
+        ],
+      },
+      { kind: 'moveInvestigators', to: bridge },
+      {
+        kind: 'scenarioDeck',
+        deck: exploration,
+        codes: [bridge, cavern, cityOfTheSerpents],
+        skipPlaced: true,
+      },
+      {
+        kind: 'shuffle',
+        zone: { kind: 'scenarioDeck', deck: exploration },
+        keep: 1,
+        rest: 'setAside',
+      },
+      { kind: 'scenarioDeck', deck: exploration, codes: [stepsOfYoth] },
+      { kind: 'shuffle', zone: { kind: 'scenarioDeck', deck: exploration } },
+    ],
+  });
+
+  it.each([
+    {
+      seed: 1,
+      cards: [
+        ['city_of_the_serpents#1', 'location'],
+        ['steps_of_yoth#1', 'scenarioDeck'],
+        ['bridge_over_n_kai#1', 'setAside'],
+        ['cavern_of_the_forgotten_age#1', 'scenarioDeck'],
+      ],
+    },
+    {
+      seed: 3,
+      cards: [
+        ['bridge_over_n_kai#1', 'location'],
+        ['steps_of_yoth#1', 'scenarioDeck'],
+        ['city_of_the_serpents#1', 'setAside'],
+        ['cavern_of_the_forgotten_age#1', 'scenarioDeck'],
+      ],
+    },
+    {
+      seed: 5,
+      cards: [
+        ['city_of_the_serpents#1', 'location'],
+        ['cavern_of_the_forgotten_age#1', 'scenarioDeck'],
+        ['bridge_over_n_kai#1', 'setAside'],
+        ['steps_of_yoth#1', 'scenarioDeck'],
+      ],
+    },
+  ])(
+    'starts at one location, builds the deck of Steps of Yoth and one other and sets the last aside, with seed $seed',
+    ({ seed, cards }) => {
+      const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions({ seed }));
+
+      expect(command.cards.map((card) => [card.id, card.zone.kind])).toEqual(cards);
+    },
+  );
+
+  it('begins the investigators at the City of the Serpents, picked with seed 1, revealed', () => {
+    const command = scenario.compileSetup(
+      { ...ctx, scenario: def },
+      makeSetupOptions({ seed: 1, investigators: investigatorSeats(2) }),
+    );
+
+    expect(command.investigators.map((inv) => inv.locationId)).toEqual([
+      instanceId('city_of_the_serpents#1'),
+      instanceId('city_of_the_serpents#1'),
+    ]);
+    expect(
+      command.cards.find((card) => card.id === instanceId('city_of_the_serpents#1'))?.faceUp,
+    ).toBe(true);
   });
 });
 
@@ -1601,6 +2049,22 @@ describe('compileSetup setAsideKeys', () => {
       tablet: { kind: 'setAside' },
       elderThing: { kind: 'setAside' },
     });
+  });
+});
+
+describe('compileSetup startCounter (Current Depth, The Depths of Yoth)', () => {
+  it('starts the game with the counter Current Depth at 1', () => {
+    const def = makeDefinition({
+      setup: [{ kind: 'startCounter', name: counterName('Current Depth'), value: 1 }],
+    });
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    const { state } = execute({ cards: investigatorCards, scenario: def }, emptyState(), command);
+
+    expect(state.counters).toEqual([{ name: counterName('Current Depth'), value: 1 }]);
   });
 });
 

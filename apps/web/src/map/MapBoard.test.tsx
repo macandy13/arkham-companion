@@ -2580,6 +2580,26 @@ describe('MapBoard', () => {
       expect(within(tile('study')).getByRole('img', { name: '1 horror' })).toBeTruthy();
     });
 
+    it('offers a breach to place on the hallway when the scenario uses breaches, and counts it on the tile', async () => {
+      const table = PlayTable.start(house.withScenarioTokens(['breach']));
+      const { rerender } = render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+      doubleTap(tile('hallway'));
+
+      fireEvent.click(within(bubble('hallway')).getByRole('button', { name: 'Add a breach' }));
+      await expect.poll(() => table.board.tokensOn(hallway).breach).toBe(1);
+      rerender(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(within(tile('hallway')).getByRole('img', { name: '1 breach' })).toBeTruthy();
+    });
+
     it('turns off removing doom at the hallway, which has none', () => {
       const table = PlayTable.start(house);
       render(

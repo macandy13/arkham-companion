@@ -10,7 +10,7 @@ import { cardsAtLocation, cardsOfType } from './lookup';
 import { preferredByPrey, preyAllows, preyPrompt } from './prey';
 import { replay } from './reducer';
 import { isEnemyRestricted } from './restrictions';
-import type { CardInstance, Decider, GameState, Investigator } from './state';
+import type { CardInstance, Decider, DecisionOption, GameState, Investigator } from './state';
 
 /** Active investigators standing at `locationId`, in seat order of `state.investigators`. */
 export function investigatorsAt(state: GameState, locationId: InstanceId): Investigator[] {
@@ -159,7 +159,8 @@ export function chooseInvestigator<Chosen extends Investigator>(
 /**
  * A `chooseLocation` decision about `subject`, unless one with this id is already open. The lead
  * investigator decides (Rules Reference, "Choices") unless the rule names someone else, as spawn
- * does for the investigator who drew the enemy.
+ * does for the investigator who drew the enemy. `more` are options beside the locations (a spawn
+ * the players do by hand).
  */
 export function chooseLocation(
   ctx: EngineContext,
@@ -170,6 +171,7 @@ export function chooseLocation(
   locations: readonly InstanceId[],
   answer: (chosen: InstanceId) => Command,
   decider: Decider = { kind: 'lead' },
+  more: readonly DecisionOption[] = [],
 ): DecisionRequested[] {
   const labels = cardOptionLabels(ctx, state, locations);
   return requestDecision(state, {
@@ -178,12 +180,15 @@ export function chooseLocation(
     subject,
     prompt,
     decider,
-    options: locations.map((locationId, i) => ({
-      id: locationId,
-      label: labels[i] ?? locationId,
-      target: locationId,
-      commands: [answer(locationId)],
-    })),
+    options: [
+      ...locations.map((locationId, i) => ({
+        id: locationId,
+        label: labels[i] ?? locationId,
+        target: locationId,
+        commands: [answer(locationId)],
+      })),
+      ...more,
+    ],
   });
 }
 

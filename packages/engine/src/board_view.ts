@@ -111,7 +111,7 @@ import {
   type SymbolToken,
   type SymbolTokenEffect,
 } from './scenario';
-import { NAMED_AMOUNTS, TOKEN_KINDS } from './state';
+import { NAMED_AMOUNTS, TOKEN_KINDS, type ScenarioTokenKind } from './state';
 import { clueSpendersAt, defaultCluePayments, requireInvestigator } from './investigators';
 import { CommandRejected } from './rejection';
 import {
@@ -200,6 +200,11 @@ export interface InvestigatorView {
   id: InvestigatorId;
   /** The investigator card's code (`Investigator.code`), by which the screen finds its printed texts. */
   code: InvestigatorCode;
+  /**
+   * The card they play this scenario in instead (`Investigator.body`), whose printed abilities and
+   * elder sign apply instead of theirs; absent while they play their own card.
+   */
+  body?: InvestigatorCode;
   /** The printed name of the investigator card. */
   name: CardName;
   status: InvestigatorStatus;
@@ -1205,6 +1210,14 @@ export class BoardView {
   }
 
   /**
+   * The token kinds of the scenario's own that the players place on locations and acts
+   * (`ScenarioDefinition.scenarioTokens`, In the Clutches of Chaos's breaches); none in most.
+   */
+  get scenarioTokens(): readonly ScenarioTokenKind[] {
+    return this.ctx.scenario?.scenarioTokens ?? [];
+  }
+
+  /**
    * The scenario's keys and where each is (`GameState.keys`), in the order they were first
    * placed; none in a scenario without keys.
    */
@@ -1797,6 +1810,7 @@ function freshInvestigatorView(
   return {
     id: investigator.id,
     code: investigator.code,
+    ...(investigator.body === undefined ? {} : { body: investigator.body }),
     name: cardName(investigator.name),
     status: investigator.status,
     ...(at === undefined ? {} : { at }),

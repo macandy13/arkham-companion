@@ -24,8 +24,8 @@ export const GRID_CELLS_PER_CARD = 3;
 /**
  * A location's cell in its map's book layout (the scenario guide's placement): the cell of its
  * top left corner on a grid `GRID_CELLS_PER_CARD` times finer than a card, with columns
- * counting to the right and rows downwards, both from 0. Only the screen reads it; rules go by
- * connections.
+ * counting to the right and rows downwards, both from 0. The screen reads it; the rules go by
+ * connections, which follow it only for a card that connects adjacent locations (`adjacentCells`).
  */
 export interface GridCell {
   column: number;
@@ -64,6 +64,26 @@ export interface GameMap {
    * book position (the screen places it itself); a cell whose location has left play is ignored.
    */
   layout: Record<InstanceId, GridCell>;
+  /**
+   * The cells holding empty space (Before the Black Throne's Cosmos): a player card laid facedown
+   * in a grid position, which is no location, so nothing enters it. A location put into play there
+   * takes its place. Absent until the first one is placed.
+   */
+  emptySpace?: GridCell[];
+}
+
+/** True when `a` and `b` are the same cell. */
+export function sameCell(a: GridCell, b: GridCell): boolean {
+  return a.column === b.column && a.row === b.row;
+}
+
+/** True when `a` and `b` are one card step apart, side by side or one above the other. */
+export function adjacentCells(a: GridCell, b: GridCell): boolean {
+  const across = Math.abs(a.column - b.column);
+  const down = Math.abs(a.row - b.row);
+  return (
+    (across === GRID_CELLS_PER_CARD && down === 0) || (down === GRID_CELLS_PER_CARD && across === 0)
+  );
 }
 
 /** A map as `StartScenario` declares it; `createMap` fills in the defaults. */
@@ -73,6 +93,8 @@ export interface MapSpec {
   visible?: boolean;
   connections?: readonly Edge[];
   layout?: Readonly<Record<InstanceId, GridCell>>;
+  /** The cells holding empty space from the start (`GameMap.emptySpace`). */
+  emptySpace?: readonly GridCell[];
 }
 
 /** A location placed on a map, in its layout cell when it has one. */
@@ -93,12 +115,26 @@ export function createMap(spec: MapSpec): GameMap {
     visible: spec.visible ?? true,
     connections: [...(spec.connections ?? [])],
     layout: { ...spec.layout },
+    ...(spec.emptySpace && { emptySpace: [...spec.emptySpace] }),
   };
 }
 
 /** IDs of the locations on map `mapId`, in zone order (empty for an unknown map). */
 export function mapLocations(state: GameState, mapId: MapId): readonly InstanceId[] {
   return state.order[zoneKey({ kind: 'location', mapId })] ?? [];
+}
+
+/** The location of map `mapId` drawn in cell `at`, if one is. */
+export function locationAtCell(
+  state: GameState,
+  mapId: MapId,
+  at: GridCell,
+): InstanceId | undefined {
+  const layout = state.board.maps[mapId]?.layout ?? {};
+  return mapLocations(state, mapId).find((id) => {
+    const cell = layout[id];
+    return cell !== undefined && sameCell(cell, at);
+  });
 }
 
 /** The locations on every map, the maps in the order the scenario declared them, each in map order. */

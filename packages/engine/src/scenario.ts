@@ -2,7 +2,7 @@ import type { ScenarioResolutions } from './campaign/resolution';
 import type { Trait } from './cards';
 import type { CardCode, InvestigatorCode, ScenarioId } from './ids';
 import type { SetupStep } from './setup';
-import type { ChaosToken, Difficulty } from './state';
+import type { ChaosToken, Difficulty, ScenarioTokenKind } from './state';
 import type { EncounterDeckName, ScenarioDeck } from './zone';
 import type { AbilityCondition, AbilityEffect, CountedToken } from './abilities/types';
 
@@ -58,6 +58,12 @@ export interface ScenarioDefinition {
   scenarioDecks?: readonly ScenarioDeck[];
   /** A second encounter deck beside the standard one (The Wages of Sin's spectral deck). */
   secondEncounterDeck?: SecondEncounterDeck;
+  /**
+   * The token kinds of the scenario's own (In the Clutches of Chaos's breaches, on locations and
+   * the current act), which the screen offers to place on locations and acts beside their usual
+   * tokens (`BoardView.scenarioTokens`). Absent for a scenario without any.
+   */
+  scenarioTokens?: readonly ScenarioTokenKind[];
   setup: readonly SetupStep[];
   /**
    * What each resolution writes to the campaign log, which
@@ -73,6 +79,15 @@ export interface ScenarioDefinition {
    * (`campaign.proposeResolution`). Absent for a scenario the players play themselves.
    */
   standIns?: readonly InvestigatorCode[];
+  /**
+   * The investigator card whose body every investigator plays this scenario in (The City of
+   * Archives' Body of a Yithian): its health, sanity and skills replace their own, and its printed
+   * abilities and elder sign apply instead of theirs (`Investigator.body`, which the players read off
+   * the card), while they keep their own name, picture, deck and trauma ("Any trauma that would
+   * normally be placed on your investigator is transferred to your Body of a Yithian investigator
+   * card"). The scenario's cards must hold it. Absent when everyone plays their own card.
+   */
+  investigatorBody?: InvestigatorCode;
 }
 
 /** The chaos tokens whose effect each scenario defines on its reference card. */

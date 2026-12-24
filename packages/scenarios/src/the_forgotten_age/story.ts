@@ -80,4 +80,58 @@ export const FORGOTTEN_AGE_STORY = {
    * (Heart of the Elders, Part 1, Resolution 1): a list, one entry per copy.
    */
   theJungleWatches: 'theJungleWatches',
+  /** "The investigators cooperated with the Yithians." (The City of Archives, the intro's choice). */
+  cooperatedWithYithians: 'cooperatedWithYithians',
+  /** "The investigators resisted captivity." (The City of Archives, the intro's choice). */
+  resistedCaptivity: 'resistedCaptivity',
+  /** "The investigators had their memories expunged." (The City of Archives, no resolution). */
+  hadMemoriesExpunged: 'hadMemoriesExpunged',
+  /**
+   * How many of act 2b's six tasks the investigators performed when The City of Archives ended
+   * with Resolution 1, 3 to 6: a count the players enter. The guide's Resolution 1 records the
+   * process's outcome from it, which Those Held Captive reads instead (`THOSE_HELD_CAPTIVE`).
+   */
+  tasksCompleted: 'tasksCompleted',
+  /** "The process was perfected." (Those Held Captive, read off 6 tasks completed: 4 bonus experience each). */
+  processWasPerfected: 'processWasPerfected',
+  /** "The process was successful." (Those Held Captive, 5 tasks completed: 2 bonus experience each). */
+  processWasSuccessful: 'processWasSuccessful',
+  /** "The process backfired." (Those Held Captive, 4 tasks completed: 1 bonus experience each). */
+  processBackfired: 'processBackfired',
+  /** "The process backfired spectacularly." (Those Held Captive, 3 tasks completed). */
+  processBackfiredSpectacularly: 'processBackfiredSpectacularly',
+  /** "Alejandro remembers everything." (Those Held Captive, A Mind Recovered). */
+  alejandroRemembersEverything: 'alejandroRemembersEverything',
+  /** "Alejandro is set against you." (Those Held Captive, Forever Lost). */
+  alejandroIsSetAgainstYou: 'alejandroIsSetAgainstYou',
+  /**
+   * Nobody had chalk to open the stone gate in Those Held Captive (The Way Is Shut): no mulligan
+   * when drawing opening hands in the next scenario, The Depths of Yoth.
+   */
+  theWayIsShut: 'theWayIsShut',
+  /**
+   * "Ichtaca is set against you." (The Depths of Yoth's introduction: forging their own path, or
+   * her faith not restored).
+   */
+  ichtacaIsSetAgainstYou: 'ichtacaIsSetAgainstYou',
+  /** "The investigators fell into the depths." (The Depths of Yoth, Resolution 1). */
+  fellIntoTheDepths: 'fellIntoTheDepths',
+  /** "The nexus is near." (The Depths of Yoth, Resolution 2). */
+  theNexusIsNear: 'theNexusIsNear',
+  /** "The braziers are lit." (The Darkness, Torchlight: an investigator had torches). */
+  braziersAreLit: 'braziersAreLit',
+  /** "The braziers remain unlit." (The Darkness, The Abyss: nobody had torches). */
+  braziersRemainUnlit: 'braziersRemainUnlit',
+  /** "The investigators mended the tear in time." (Shattered Aeons, Resolution 1). */
+  mendedTheTearInTime: 'mendedTheTearInTime',
+  /** "The investigators saved the civilization of the Serpents." (Shattered Aeons, Resolution 2). */
+  savedTheSerpents: 'savedTheSerpents',
+  /** "The investigators saved the civilization of the Yithians." (Shattered Aeons, Resolution 3). */
+  savedTheYithians: 'savedTheYithians',
+  /** "The fabric of time is unwoven." (Shattered Aeons, Resolution 4, and Turn Back Time's loss). */
+  fabricOfTimeUnwoven: 'fabricOfTimeUnwoven',
+  /** "The investigators turned back time." (Shattered Aeons, Resolution 5: the epilogue leads to Turn Back Time). */
+  turnedBackTime: 'turnedBackTime',
+  /** "The investigators sealed the Relic of Ages forever." (Turn Back Time, Resolution 1). */
+  sealedTheRelicOfAgesForever: 'sealedTheRelicOfAgesForever',
 } as const;

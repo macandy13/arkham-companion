@@ -92,6 +92,13 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
           count: step.codes.length,
         }),
       ];
+    case 'removeFromGame':
+      return [
+        t('nextScenario.steps.removedFromGame', {
+          cards: cardNames(step.codes),
+          count: step.codes.length,
+        }),
+      ];
     case 'victoryDisplay': {
       const codes = scenario.victoryDisplayCodes(step, log.story, scenarioCardName);
       if (codes.length === 0) return [];
@@ -162,8 +169,10 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
     case 'replaceDeckCard':
     case 'dealBeneath':
     case 'dealInFront':
+    case 'nextToDeck':
     case 'attach':
     case 'record':
+    case 'startCounter':
       return [];
     default:
       return assertNever(step);

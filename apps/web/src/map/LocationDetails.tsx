@@ -593,6 +593,7 @@ function useTokenBubble(board: BoardView, location: LocationView) {
       <LocationBubble
         location={location}
         tokens={board.tokensOn(location.id)}
+        scenarioTokens={board.scenarioTokens}
         anchor={anchor}
         onClose={() => setAnchor(undefined)}
       />

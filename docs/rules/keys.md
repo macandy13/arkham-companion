@@ -3,11 +3,16 @@
 [Keys](https://arkhamdb.com/rules#Keys) (The Circle Undone's For the Greater Good, later campaigns).
 
 - A scenario that uses keys sets them aside in its setup; For the Greater Good sets aside the skull, cultist, tablet and elder thing keys.
-  Test: [`packages/engine/src/setup.test.ts › compileSetup setAsideKeys › sets the four keys aside as the game starts`](../../packages/engine/src/setup.test.ts#L1587)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup setAsideKeys › sets the four keys aside as the game starts`](../../packages/engine/src/setup.test.ts#L1644)
 - Card effects place a random set-aside key on a location, an enemy or a story asset ("Place 1 random set-aside key on it"); with none left set aside, nothing is placed.
   Test: [`packages/engine/src/keys.test.ts › placing a random set-aside key › places $placed on the Vault with $setAside set aside`](../../packages/engine/src/keys.test.ts#L65)
   Test: [`packages/engine/src/keys.test.ts › placing a random set-aside key › places one of the two set-aside keys, leaving the other set aside`](../../packages/engine/src/keys.test.ts#L75)
   Test: [`packages/engine/src/keys.test.ts › a location that places a key as it is revealed › puts the one set-aside key on the Lobby as Alice reveals it`](../../packages/engine/src/keys.test.ts#L167)
+  - For the Greater Good places one as the Lobby (Members Only), the Lodge Cellar (We've Been Expecting You), the Vault and the Inner Sanctum are revealed, on August Lindquist as the Lounge puts him into play, and on Lodge Jailor and Cell Keeper as they enter play, with their 2 doom.
+    Test: [`packages/scenarios/src/for_the_greater_good/for_the_greater_good.test.ts › For the Greater Good's locations being revealed › places a random set-aside key on $location once it is revealed`](../../packages/scenarios/src/for_the_greater_good/for_the_greater_good.test.ts#L200)
+    Test: [`packages/scenarios/src/for_the_greater_good/for_the_greater_good.test.ts › For the Greater Good's locations being revealed › places a random set-aside key on $location once it is revealed after the room that brings it`](../../packages/scenarios/src/for_the_greater_good/for_the_greater_good.test.ts#L214)
+    Test: [`packages/scenarios/src/for_the_greater_good/for_the_greater_good.test.ts › For the Greater Good's locations being revealed › puts the Vault and the Library into play when the Lounge is revealed, and August Lindquist in the Lounge with a key`](../../packages/scenarios/src/for_the_greater_good/for_the_greater_good.test.ts#L165)
+    Test: [`packages/scenarios/src/for_the_greater_good/for_the_greater_good.test.ts › For the Greater Good's enemies and agenda 2 › puts 2 doom and a random set-aside key on $enemy as it enters play`](../../packages/scenarios/src/for_the_greater_good/for_the_greater_good.test.ts#L281)
 - As a [free] ability, an investigator takes control of each key on their location once it has no clues. The rule doesn't say where the investigator must be; the app reads it as at the location, like a location's own abilities and its clues.
   Test: [`packages/engine/src/keys.test.ts › taking the keys of a cleared location › gives Alice every key on the Lobby, which has no clues`](../../packages/engine/src/keys.test.ts#L86)
   Test: [`packages/engine/src/keys.test.ts › taking the keys of a cleared location › refuses Alice keys on the Lobby, which has none`](../../packages/engine/src/keys.test.ts#L98)

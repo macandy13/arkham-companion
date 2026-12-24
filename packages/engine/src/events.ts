@@ -64,6 +64,9 @@ export type Event =
   | ConnectionChanged
   | MapAdded
   | LayoutCellSet
+  | EmptySpacePlaced
+  | MapLayoutShifted
+  | EmptySpaceRemoved
   | LocationPutInFrontOf
   | LocationExplored
   | LocationCovered
@@ -76,6 +79,7 @@ export type Event =
   | DecisionWithdrawn
   | AgendaAdvanced
   | AgendaAdvanceHeld
+  | StageCardFlippedBack
   | ReminderAdded
   | ReminderRemoved
   | CardBlanked
@@ -295,6 +299,35 @@ export interface LayoutCellSet {
 }
 
 /**
+ * Every cell of map `mapId`'s layout and empty space moves `by` columns rightwards and rows
+ * downwards, both 0 or more, so a location can enter left of the first column or above the first
+ * row (the Cosmos grows every way). Only the drawing moves: adjacency stays as it was. Produced by
+ * `ConnectFromCosmos` before the location's `LayoutCellSet`.
+ */
+export interface MapLayoutShifted {
+  type: 'MapLayoutShifted';
+  mapId: MapId;
+  by: GridCell;
+}
+
+/** Empty space now lies in cell `at` of map `mapId` (`GameMap.emptySpace`). Produced by `PlaceEmptySpace`. */
+export interface EmptySpacePlaced {
+  type: 'EmptySpacePlaced';
+  mapId: MapId;
+  at: GridCell;
+}
+
+/**
+ * The empty space in cell `at` of map `mapId` is gone, its card back in its owner's deck.
+ * Produced by `RemoveEmptySpace`, and by `PutLocationIntoPlay` before the location takes the cell.
+ */
+export interface EmptySpaceRemoved {
+  type: 'EmptySpaceRemoved';
+  mapId: MapId;
+  at: GridCell;
+}
+
+/**
  * The location `cardId` lies in front of `investigatorId` (`CardInstance.inFrontOf`). Produced by
  * `PutLocationIntoPlay` with `inFrontOf`, after the location's `CardMoved`.
  */
@@ -493,6 +526,16 @@ export interface ReminderRemoved {
 /** Like `AgendaAdvanced`, for the act deck. Produced by `Advance` of the act. */
 export interface ActAdvanced {
   type: 'ActAdvanced';
+  cardId: InstanceId;
+}
+
+/**
+ * The advancing agenda or act `cardId` turns back over as its reverse side says
+ * (`GameMeta.flippingBack`), so the advance keeps it current (`completeAdvance`). Produced by
+ * `FlipBackOver`.
+ */
+export interface StageCardFlippedBack {
+  type: 'StageCardFlippedBack';
   cardId: InstanceId;
 }
 
