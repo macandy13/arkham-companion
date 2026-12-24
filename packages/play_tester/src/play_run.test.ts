@@ -9,7 +9,14 @@ import {
   type LoggedEvent,
 } from '@arkham/engine';
 import { theGathering } from '@arkham/scenarios';
-import { checkedStep, checkRun, logDifference, playRun, resumeDifference } from './play_run';
+import {
+  checkedStep,
+  checkRun,
+  logDifference,
+  pastDeadline,
+  playRun,
+  resumeDifference,
+} from './play_run';
 import type { Run } from './run';
 import type { Step } from './steps';
 
@@ -143,6 +150,17 @@ describe('playing a run', () => {
     expect(resumeDifference(withoutLastEvent)).toMatch(
       /^resumed at step \d+, the game logs another event at \d+/,
     );
+  });
+});
+
+describe('whether a game should have ended by round 30 (pastDeadline)', () => {
+  it.each([
+    { round: 31, agenda: { threshold: 10 }, stuck: true, why: 'its agenda counts doom' },
+    { round: 30, agenda: { threshold: 10 }, stuck: false, why: 'the cap is not passed yet' },
+    { round: 31, agenda: {}, stuck: false, why: 'its agenda prints no doom threshold' },
+    { round: 31, agenda: undefined, stuck: false, why: 'no agenda is current' },
+  ])('says $stuck in round $round when $why', ({ round, agenda, stuck }) => {
+    expect(pastDeadline({ round, ...(agenda && { agenda }) }, 30)).toBe(stuck);
   });
 });
 

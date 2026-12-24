@@ -11,6 +11,7 @@ import {
   type AddMapStep,
   type CountedToken,
   type ScenarioDefinition,
+  type SetupStep,
 } from '@arkham/engine';
 import { ifYouFail, referenceCard } from '../reference_card';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
@@ -26,9 +27,9 @@ export const TEMPLE_RUINS = mapId('temple-ruins');
 
 /**
  * The Entryway alone, in the top row's middle: the explored chambers spread beside and below it,
- * where the players put each one.
+ * where the players put each one. Turn Back Time sets up the same ruins.
  */
-const templeRuins: AddMapStep = {
+export const templeRuins: AddMapStep = {
   kind: 'addMap',
   mapId: TEMPLE_RUINS,
   name: 'Temple Ruins',
@@ -36,12 +37,42 @@ const templeRuins: AddMapStep = {
 };
 
 const exploration = scenarioDeck(explorationDeck);
-const locationsWithDoom = eachInPlay({ typeCode: 'location', holding: { token: 'doom', min: 1 } });
-/** "X is the total number of doom on locations in play" (Hard/Expert). */
-const doomOnLocations = {
-  kind: 'sum',
-  of: tokensOn(eachInPlay({ typeCode: 'location' }), 'doom'),
-} as const;
+
+/**
+ * The exploration deck both visits to the ruins build: the five single-sided [[Ancient]] locations
+ * and one copy each of Ill Omen, Deep Dark, Final Mistake, Entombed and Crypt Chill.
+ */
+export const templeExplorationDeck: SetupStep = {
+  kind: 'scenarioDeck',
+  deck: explorationDeck,
+  codes: [
+    codes.ancientHall,
+    codes.grandChamber,
+    codes.burialPit,
+    codes.undergroundRuins,
+    codes.secretPassage,
+    codes.illOmen,
+    codes.deepDark,
+    codes.finalMistake,
+    codes.entombed,
+    codes.cryptChill,
+  ],
+};
+
+/** "-X. X is the number of locations with doom on them" (Easy/Standard), as Turn Back Time's skull reads too. */
+export const minusLocationsWithDoom: CountedToken = {
+  kind: 'minusX',
+  x: {
+    kind: 'count',
+    of: eachInPlay({ typeCode: 'location', holding: { token: 'doom', min: 1 } }),
+  },
+};
+
+/** "-X. X is the total number of doom on locations in play" (Hard/Expert). */
+export const minusDoomOnLocations: CountedToken = {
+  kind: 'minusX',
+  x: { kind: 'sum', of: tokensOn(eachInPlay({ typeCode: 'location' }), 'doom') },
+};
 
 /** "-1 (-3 instead if there is doom on your location)", or -2 and -4 on Hard and Expert. */
 function doomHere(otherwise: number, withDoom: number): CountedToken {
@@ -78,8 +109,8 @@ export const theDoomOfEztli: ScenarioDefinition = {
   reference: referenceCard('theDoomOfEztli', {
     easyStandard: {
       skull: doomHere(-1, -3),
-      cultist: { kind: 'minusX', x: { kind: 'count', of: locationsWithDoom } },
-      tablet: { kind: 'minusX', x: { kind: 'count', of: locationsWithDoom } },
+      cultist: minusLocationsWithDoom,
+      tablet: minusLocationsWithDoom,
       elderThing: {
         value: null,
         revealsAnother: {},
@@ -88,8 +119,8 @@ export const theDoomOfEztli: ScenarioDefinition = {
     },
     hardExpert: {
       skull: doomHere(-2, -4),
-      cultist: { kind: 'minusX', x: doomOnLocations },
-      tablet: { kind: 'minusX', x: doomOnLocations },
+      cultist: minusDoomOnLocations,
+      tablet: minusDoomOnLocations,
       elderThing: {
         value: null,
         revealsAnother: {},
@@ -103,22 +134,7 @@ export const theDoomOfEztli: ScenarioDefinition = {
   setup: [
     templeRuins,
     { kind: 'moveInvestigators', to: codes.entryway },
-    {
-      kind: 'scenarioDeck',
-      deck: explorationDeck,
-      codes: [
-        codes.ancientHall,
-        codes.grandChamber,
-        codes.burialPit,
-        codes.undergroundRuins,
-        codes.secretPassage,
-        codes.illOmen,
-        codes.deepDark,
-        codes.finalMistake,
-        codes.entombed,
-        codes.cryptChill,
-      ],
-    },
+    templeExplorationDeck,
     { kind: 'shuffle', zone: exploration },
     {
       kind: 'setAside',

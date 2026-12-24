@@ -1,6 +1,7 @@
 import { unique } from '@arkham/util';
 
 import {
+  distance,
   firstSteps,
   isLocationInPlay,
   neighbours,
@@ -131,6 +132,13 @@ function nearestRoutes(ctx: EngineContext, state: GameState, hunter: CardInstanc
     .filter((route) => route.steps.length > 0);
 }
 
+/**
+ * The route from `from` to `investigator`: how far they are (`distance`, which counts Before the
+ * Black Throne's empty space, "for the purposes of determining the distance") and the connecting
+ * locations one step nearer. Empty space itself can't be entered, so a shortest route whose next
+ * step is empty space offers no step there; with none left the hunter stays, as it does at a
+ * Barricade.
+ */
 function routeTo(
   ctx: EngineContext,
   state: GameState,
@@ -139,14 +147,15 @@ function routeTo(
 ): Route[] {
   const { locationId } = investigator;
   if (locationId === undefined) return [];
-  const paths = shortestPaths(ctx, state, from, locationId);
-  const [first] = paths;
-  if (first === undefined) return [];
+  const away = distance(ctx, state, from, locationId);
+  if (away === Infinity) return [];
   return [
     {
       investigator: { ...investigator, locationId },
-      distance: first.length - 1,
-      steps: firstSteps(paths),
+      distance: away,
+      steps: neighbours(ctx, state, from).filter(
+        (step) => distance(ctx, state, step, locationId) === away - 1,
+      ),
     },
   ];
 }

@@ -4,6 +4,7 @@ import {
   atticRevealedExport,
   cluesToShareExport,
   extraplanarVisionsExport,
+  breachesOnHallwayExport,
   fogOnHallwayExport,
   ghoulPriestExhaustedExport,
   ghoulPriestInCellarExport,
@@ -349,6 +350,25 @@ test('a doom and a horror in a row on the Hallway’s foot, Obscuring Fog’s st
 
   await expect(hallway.getByRole('img', { name: 'Doom 1' })).toBeVisible();
   await expect(hallway.getByRole('img', { name: '1 horror' })).toBeVisible();
+});
+
+test('2 breaches beside a doom on the Hallway’s foot, a violet rift on each token', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  await resumeImportedGame(
+    page,
+    'Breaches in the Hallway',
+    breachesOnHallwayExport('Breaches in the Hallway'),
+  );
+
+  await expect(
+    page
+      .getByRole('figure', { name: 'House' })
+      .getByRole('group', { name: 'Hallway' })
+      .getByRole('img', { name: '2 breaches' }),
+  ).toBeVisible();
 });
 
 test('the Hallway’s details with Obscuring Fog attached, on a strip under its card’s foot on a phone', async ({

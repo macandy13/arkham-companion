@@ -35,7 +35,7 @@ import type { CardInstance, GameState, Investigator, TokenKind } from './state';
 import { withinLimit, type UsageLimit } from './usage_limits';
 import { requireTurnOf } from './turns';
 import { heldTokens } from './tokens';
-import { explorationDeck, type ScenarioDeck } from './zone';
+import { cosmosDeck, explorationDeck, type ScenarioDeck } from './zone';
 
 /**
  * An action ability printed on a card ("[action]: …", `CardStats.actions`), taken with
@@ -356,6 +356,19 @@ export function exploreAction(
   seeking?: ExploreTarget,
 ): CardAction {
   return { effects: [explores(deck, seeking)] };
+}
+
+/**
+ * "[action] Spend X clues: Draw the top X cards of the Cosmos. Choose one to put into play using
+ * its "Cosmos –" instructions, and move to it." (Before the Black Throne's acts): the taker says
+ * how many clues they spend and draws from `deck` (`DrawFromCosmos`). The clues are part of the
+ * effect, not the action's cost, as X is the taker's to choose; an investigator without a clue is
+ * refused the action.
+ */
+export function drawFromCosmosAction(deck: ScenarioDeck = cosmosDeck): CardAction {
+  return {
+    effects: [{ type: 'DrawFromCosmos', investigatorId: { ref: 'windowInvestigator' }, deck }],
+  };
 }
 
 /**
