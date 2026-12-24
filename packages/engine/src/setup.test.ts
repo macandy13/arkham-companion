@@ -1370,6 +1370,60 @@ describe('compileSetup random locations', () => {
   );
 });
 
+describe('compileSetup random locations with the rest set aside', () => {
+  const river = cardCode('river');
+  const stones = cardCode('stones');
+  const clearing = cardCode('clearing');
+  const spring = cardCode('spring');
+  const willow = cardCode('willow');
+  const ctx = {
+    cards: cardDbFrom([
+      blankLocation('river'),
+      blankLocation('stones'),
+      blankLocation('clearing'),
+      blankLocation('spring'),
+      blankLocation('willow'),
+      ...standardInvestigatorCards,
+    ]),
+  };
+  /** The river, with 2 of 4 isles beside it and the other 2 set aside for a later card. */
+  const def = makeDefinition({
+    setup: [
+      {
+        ...mainMap(),
+        locations: [{ code: river, at: { column: 0, row: 0 } }],
+        atRandom: {
+          codes: [stones, clearing, spring, willow],
+          cells: [
+            { column: 1, row: 0 },
+            { column: 2, row: 0 },
+          ],
+          rest: 'setAside',
+        },
+      },
+      { kind: 'moveInvestigators', to: river },
+    ],
+  });
+
+  it.each([
+    { seed: 1, isles: ['spring#1', 'willow#1'], setAside: ['stones#1', 'clearing#1'] },
+    { seed: 5, isles: ['stones#1', 'clearing#1'], setAside: ['spring#1', 'willow#1'] },
+  ])(
+    'puts $isles into play and sets $setAside aside with seed $seed',
+    ({ seed, isles, setAside }) => {
+      const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions({ seed }));
+
+      expect(command.cards.map((card) => [card.id, card.zone.kind])).toEqual([
+        ['river#1', 'location'],
+        [isles[0], 'location'],
+        [isles[1], 'location'],
+        [setAside[0], 'setAside'],
+        [setAside[1], 'setAside'],
+      ]);
+    },
+  );
+});
+
 describe('compileSetup oneAtRandom', () => {
   const ghoul = blankEnemy('ghoul', { encounterCode: encounterSetCode('ghouls') });
   const rat = blankEnemy('rat', { encounterCode: encounterSetCode('rats') });
