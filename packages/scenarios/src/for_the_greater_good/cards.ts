@@ -198,8 +198,8 @@ function lodgeLocation(
  * Library's shroud with the tablet key, the Ceremony Room's horror and the Holding Cells' search,
  * the Lodge Gates' "Enemies cannot spawn at the Lodge Gates", the agendas' forced abilities,
  * agenda 1's back, agenda 2's "loses aloof" for Silver Twilight enemies in a Sanctum location and,
- * on its back, the Summoned Beast's spawn and the Puzzle Box's removal, Infiltrating the Lodge's reaction, act 2's
- * and act 3's objectives, the Summoned Beast's spawn and boosts, the enemies' other abilities and
+ * on its back, the Summoned Beast's spawn and the Puzzle Box's removal, Infiltrating the Lodge's
+ * reaction, act 2's and act 3's objectives, the Summoned Beast's boosts, the enemies' other abilities and
  * Parleys, August Lindquist's Parley, the Puzzle Box and every treachery.
  */
 export const greaterGoodOwnCardDefs: readonly CardStats[] = [

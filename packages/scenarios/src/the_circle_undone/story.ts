@@ -43,6 +43,10 @@ export const CIRCLE_STORY = {
   guardianOfTheTrapEmergedAndWasDefeated: 'guardianOfTheTrapEmergedAndWasDefeated',
   /** "The investigators discovered how to open the puzzle box." (For the Greater Good's R1 and R2). */
   discoveredHowToOpenThePuzzleBox: 'discoveredHowToOpenThePuzzleBox',
+  /** "The investigators were inducted into the Inner Circle." (Interlude III, The Inner Circle). */
+  inductedIntoTheInnerCircle: 'inductedIntoTheInnerCircle',
+  /** "The investigators kept their mementos hidden." (Interlude III, lying to Carl Sanford). */
+  keptTheirMementosHidden: 'keptTheirMementosHidden',
   /** The "Mementos Discovered" list, the names of the mementos found so far. */
   mementosDiscovered: 'mementosDiscovered',
 } as const;
