@@ -22,6 +22,7 @@ import { heartOfTheEldersPartOne } from '../heart_of_the_elders/part_one';
 import { heartOfTheEldersPartTwo } from '../heart_of_the_elders/part_two';
 import { theBoundaryBeyond } from '../the_boundary_beyond/scenario';
 import { theCityOfArchives } from '../the_city_of_archives/scenario';
+import { theDepthsOfYoth } from '../the_depths_of_yoth/scenario';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
 import { threadsOfFate } from '../threads_of_fate/scenario';
 import { UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
@@ -33,6 +34,7 @@ import {
   RESTLESS_NIGHTS,
   RESUPPLY_POINT,
   SIX_PATHS_KNOWN,
+  THE_DARKNESS,
   THE_DRIVE_SOUTH,
   THOSE_HELD_CAPTIVE,
   theForgottenAge,
@@ -826,6 +828,152 @@ describe('Those Held Captive (Roland and Daisy after The City of Archives)', () 
           ],
         },
       ],
+    });
+  });
+});
+
+describe('The Darkness (Roland and Daisy after The Depths of Yoth)', () => {
+  /**
+   * The log after The Depths of Yoth's Resolution 2 on `difficulty`, with Roland's and Daisy's
+   * supplies and `records`.
+   */
+  function afterTheDepthsOfYoth({
+    difficulty = 'standard',
+    roland: rolandsSupplies = {},
+    daisy: daisysSupplies = {},
+    records = {},
+  }: {
+    difficulty?: Difficulty;
+    roland?: CampaignInvestigator['supplies'];
+    daisy?: CampaignInvestigator['supplies'];
+    records?: CampaignLog['story'];
+  }): CampaignLog {
+    return makeCampaignLog({
+      difficulty,
+      investigators: [
+        { ...rolandMember, supplies: rolandsSupplies },
+        { ...daisyMember, supplies: daisysSupplies },
+      ],
+      story: records,
+      playedScenarios: [
+        {
+          scenarioId: theDepthsOfYoth.id,
+          outcome: { kind: 'resolution', id: resolutionId('R2') },
+        },
+      ],
+    });
+  }
+
+  const yes = { kind: 'flag', value: true } as const;
+  const record = (key: string) => ({
+    kind: 'command',
+    command: { type: 'RecordStory', key, value: yes },
+  });
+  const unlit = record('braziersRemainUnlit');
+
+  it('is read after The Depths of Yoth', () => {
+    expect(THE_DARKNESS.afterScenario).toBe(theDepthsOfYoth.id);
+  });
+
+  it('leaves the braziers unlit and changes nothing else when nobody carries anything', () => {
+    expect(campaign.proposeInterlude(afterTheDepthsOfYoth({}), THE_DARKNESS, [])).toEqual({
+      kind: 'changes',
+      changes: [unlit],
+    });
+  });
+
+  it('lights the braziers with Roland’s torches and gives Daisy, who carries a map, 2 experience', () => {
+    const log = afterTheDepthsOfYoth({
+      roland: { [supplies.torches]: 1 },
+      daisy: { [supplies.map]: 1 },
+    });
+
+    expect(campaign.proposeInterlude(log, THE_DARKNESS, [])).toEqual({
+      kind: 'changes',
+      changes: [
+        record('braziersAreLit'),
+        { kind: 'command', command: { type: 'AwardXp', code: daisy.code, amount: 2 } },
+      ],
+    });
+  });
+
+  it('gives no experience for Daisy’s map when nobody has torches', () => {
+    const log = afterTheDepthsOfYoth({ daisy: { [supplies.map]: 1 } });
+
+    expect(campaign.proposeInterlude(log, THE_DARKNESS, [])).toEqual({
+      kind: 'changes',
+      changes: [unlit],
+    });
+  });
+
+  it('crosses off Roland’s 2 provisions and Daisy’s 1 medicine', () => {
+    const log = afterTheDepthsOfYoth({
+      roland: { [supplies.provisions]: 2 },
+      daisy: { [supplies.medicine]: 1 },
+    });
+
+    expect(campaign.proposeInterlude(log, THE_DARKNESS, [])).toEqual({
+      kind: 'changes',
+      changes: [
+        unlit,
+        {
+          kind: 'command',
+          command: {
+            type: 'UseSupplies',
+            code: roland.code,
+            supply: supplies.provisions,
+            count: 2,
+          },
+        },
+        {
+          kind: 'command',
+          command: { type: 'UseSupplies', code: daisy.code, supply: supplies.medicine, count: 1 },
+        },
+      ],
+    });
+  });
+
+  it.each<{ difficulty: Difficulty; token: ChaosToken }>([
+    { difficulty: 'easy', token: '-3' },
+    { difficulty: 'standard', token: '-4' },
+    { difficulty: 'hard', token: '-5' },
+    { difficulty: 'expert', token: '-7' },
+  ])(
+    'adds a $token token on $difficulty when the relic is missing (Growing Concern)',
+    ({ difficulty, token }) => {
+      const log = afterTheDepthsOfYoth({ difficulty, records: { relicIsMissing: yes } });
+
+      expect(campaign.proposeInterlude(log, THE_DARKNESS, [])).toEqual({
+        kind: 'changes',
+        changes: [{ kind: 'command', command: { type: 'AddChaosToken', token } }, unlit],
+      });
+    },
+  );
+
+  it('has the players swap the relic for Repossess the Past by hand when they recovered it and forge their own path (Final Dawning)', () => {
+    const log = afterTheDepthsOfYoth({
+      records: {
+        foundTheMissingRelic: yes,
+        investigatorsRecoveredTheRelic: yes,
+        forgingOwnPath: yes,
+      },
+    });
+
+    expect(campaign.proposeInterlude(log, THE_DARKNESS, [])).toEqual({
+      kind: 'changes',
+      changes: [{ kind: 'byHand', textKey: 'story.theForgottenAge.theDarkness.swapRelic' }, unlit],
+    });
+  });
+
+  it.each<{ when: string; records: CampaignLog['story'] }>([
+    { when: 'Alejandro recovered the relic', records: { forgingOwnPath: yes } },
+    { when: 'they don’t forge their own path', records: { investigatorsRecoveredTheRelic: yes } },
+  ])('keeps the found relic as it is when $when (Arcane Thrumming)', ({ records }) => {
+    const log = afterTheDepthsOfYoth({ records: { foundTheMissingRelic: yes, ...records } });
+
+    expect(campaign.proposeInterlude(log, THE_DARKNESS, [])).toEqual({
+      kind: 'changes',
+      changes: [unlit],
     });
   });
 });
