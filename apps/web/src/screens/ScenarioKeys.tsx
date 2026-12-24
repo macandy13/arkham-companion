@@ -1,7 +1,11 @@
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { assertNever } from '@arkham/util';
-import type { BoardView, KeyPlace } from '@arkham/engine';
+import { moveKey, type BoardView, type Key, type KeyPlace } from '@arkham/engine';
 import { keyName } from '../tokens/keyName';
+import { ActionGroup } from './ActionRow';
+import { usePlay } from './PlayContext';
+import { SplitAction, type ActionWay } from './SplitAction';
 
 /**
  * The scenario's keys (MC8.12b, `BoardView.keys`) on the scenario page (`ScenarioDetails`), under
@@ -38,4 +42,71 @@ export function ScenarioKeys({ board }: { board: BoardView }) {
       ))}
     </ul>
   );
+}
+
+/**
+ * The Keys group of the scenario page's action row (MC8.12b): a Move to… pill per key whose menu
+ * lists every other place it can go, set aside, on a location or an enemy in play, or to an active
+ * investigator, each a `MoveKey` the players carry out by hand, as a card's "place the [skull] key
+ * on …" or a correction asks. Taking and giving keys by the rules sit on the location's details;
+ * this is for everything else, such as giving only some keys. None in a scenario without keys.
+ */
+export function KeyMoves({ board }: { board: BoardView }) {
+  const { actions, busy } = usePlay();
+  const { t } = useTranslation();
+  if (board.keys.length === 0) return null;
+  return (
+    <ActionGroup title={t('keys.title')}>
+      {board.keys.map(({ key, place }) => (
+        <SplitAction
+          key={key}
+          icon="key"
+          caption={t(`chaosToken.${key}`)}
+          waysName={t('keys.moveWays', { key: keyName(key, t) })}
+          ways={keyDestinations(
+            board,
+            key,
+            place,
+            t,
+            (to) => void actions.perform(moveKey(key, to)),
+          )}
+          disabled={busy}
+        />
+      ))}
+    </ActionGroup>
+  );
+}
+
+/** The places `key`, now at `now`, can be moved to by hand: every one but where it is. */
+function keyDestinations(
+  board: BoardView,
+  key: Key,
+  now: KeyPlace,
+  t: TFunction,
+  move: (to: KeyPlace) => void,
+): ActionWay[] {
+  const way = (to: KeyPlace, id: string, name: string): ActionWay[] =>
+    JSON.stringify(to) === JSON.stringify(now)
+      ? []
+      : [{ key: `${key}:${id}`, name, onPick: () => move(to) }];
+  return [
+    ...way({ kind: 'setAside' }, 'setAside', t('keys.toSetAside')),
+    ...board.locations.flatMap(({ id, name }) => [
+      ...way({ kind: 'card', cardId: id }, id, t('keys.toCard', { card: name })),
+      ...board
+        .enemiesAt(id)
+        .flatMap((enemy) =>
+          way({ kind: 'card', cardId: enemy.id }, enemy.id, t('keys.toCard', { card: enemy.name })),
+        ),
+    ]),
+    ...board.investigators
+      .filter(({ status }) => status === 'active')
+      .flatMap(({ id, name }) =>
+        way(
+          { kind: 'investigator', investigatorId: id },
+          id,
+          t('keys.toInvestigator', { investigator: name }),
+        ),
+      ),
+  ];
 }

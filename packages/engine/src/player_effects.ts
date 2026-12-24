@@ -16,9 +16,11 @@ import type {
   Explore,
   ExploreTarget,
   EvadeEnemy,
+  GiveKeys,
   MoveCard,
   MoveEnemy,
   MoveInvestigator,
+  MoveKey,
   MoveTokens,
   PickAtRandom,
   PutLocationIntoPlay,
@@ -36,8 +38,10 @@ import type {
   UncoverLocation,
   StageDeck,
   SwapPlaces,
+  TakeKeys,
 } from './commands';
 import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId, ReminderId } from './ids';
+import type { Key, KeyPlace } from './keys';
 import type { GridCell } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
 import {
@@ -135,6 +139,28 @@ export function moveAlong(investigator: InvestigatorId, to: InstanceId): MoveInv
 /** The investigator takes one clue from `location`, their own, without a test (`DiscoverClues`). */
 export function takeOneClue(location: InstanceId, investigator: InvestigatorId): DiscoverClues {
   return { type: 'DiscoverClues', investigatorId: investigator, locationId: location, amount: 1 };
+}
+
+/**
+ * The investigator takes control of every key on their location, which has no clues left, as the
+ * [free] ability the Rules Reference ("Keys") gives every location (`TakeKeys`).
+ */
+export function takeKeys(investigator: InvestigatorId): TakeKeys {
+  return { type: 'TakeKeys', investigatorId: investigator };
+}
+
+/**
+ * `from` gives `keys` to `to`, at the same location, as the [action] ability the Rules Reference
+ * ("Keys") gives every investigator (`GiveKeys`): it costs an action and provokes attacks of
+ * opportunity.
+ */
+export function giveKeys(from: InvestigatorId, to: InvestigatorId, keys: readonly Key[]): GiveKeys {
+  return { type: 'GiveKeys', from, to, keys, asAction: true };
+}
+
+/** The players put `key` at `to` by hand, as a card or a correction says (`MoveKey`). */
+export function moveKey(key: Key, to: KeyPlace): MoveKey {
+  return { type: 'MoveKey', key, to };
 }
 
 /**

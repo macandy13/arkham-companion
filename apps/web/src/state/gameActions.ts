@@ -57,9 +57,11 @@ export type PlayerEffect = Extract<
       | 'EvadeEnemy'
       | 'ExhaustCard'
       | 'FlipCard'
+      | 'GiveKeys'
       | 'MoveCard'
       | 'MoveEnemy'
       | 'MoveInvestigator'
+      | 'MoveKey'
       | 'MoveTokens'
       | 'PickAtRandom'
       | 'ChangeScenarioCounter'
@@ -79,7 +81,8 @@ export type PlayerEffect = Extract<
       | 'Explore'
       | 'SpawnEnemy'
       | 'SwapCard'
-      | 'SwapPlaces';
+      | 'SwapPlaces'
+      | 'TakeKeys';
   }
 >;
 

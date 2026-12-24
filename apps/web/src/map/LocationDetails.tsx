@@ -1,14 +1,19 @@
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { assertNever, matchingFirst } from '@arkham/util';
 import {
   type BoardView,
   type CardFaceView,
+  type InvestigatorId,
+  type Key,
   connectLocations,
   disconnectLocations,
   type LocationView,
   removeLocation,
   revealLocation,
+  giveKeys,
+  takeKeys,
   takeOneClue,
 } from '@arkham/engine';
 import { DetailsDialog, useDecisionHost } from '../screens/DetailsDialog';
@@ -21,7 +26,7 @@ import {
   type ActionIcon,
 } from '../screens/ActionRow';
 import { useCluePayment } from '../screens/CluePaymentDialog';
-import { SplitAction } from '../screens/SplitAction';
+import { SplitAction, type ActionWay } from '../screens/SplitAction';
 import { CardAdjustments } from '../screens/CardAdjustments';
 import { CardReminders } from '../screens/CardReminders';
 import { useDismiss } from '../screens/useDismiss';
@@ -247,11 +252,30 @@ function LocationPage({
       void actions.perform(removeLocation({ location: location.id, moveTo: id }));
     },
   }));
+  const give = giveWays(
+    board,
+    location,
+    t,
+    (from, to, keys) => void actions.perform(giveKeys(from, to, keys)),
+  );
   const moveAction = offered.find(({ key }) => key === 'moveAction');
   const moveFree = offered.find(({ key }) => key === 'moveFree');
   const pills = [
     ...(investigateHere !== undefined || investigateWays.length > 0 ? [investigate] : []),
-    ...offered.filter(({ key }) => key === 'takeClue').map(button),
+    ...offered.filter(({ key }) => key === 'takeClue' || key === 'takeKeys').map(button),
+    ...(give.length === 0
+      ? []
+      : [
+          <SplitAction
+            key="giveKeys"
+            icon="key"
+            caption={t('location.caption.giveKeys')}
+            waysName={t('ways.giveKeys')}
+            {...(give.length === 1 && give[0] ? { primary: give[0] } : {})}
+            ways={give.length === 1 ? [] : give}
+            disabled={busy}
+          />,
+        ]),
     ...(moveAction === undefined
       ? []
       : [
@@ -407,8 +431,8 @@ function Connections({
  * split.
  */
 interface LocationAction {
-  key: 'investigateAction' | 'takeClue' | 'moveAction' | 'moveFree';
-  icon: Extract<ActionIcon, 'investigate' | 'clue' | 'move'>;
+  key: 'investigateAction' | 'takeClue' | 'takeKeys' | 'moveAction' | 'moveFree';
+  icon: Extract<ActionIcon, 'investigate' | 'clue' | 'key' | 'move'>;
   cost: number;
   /** The clues the investigators spend as a group for it (a move into Underground Cistern). */
   groupClues?: number;
@@ -453,6 +477,19 @@ function locationActions(
             : undefined,
         then: 'stay',
       },
+      // Rules Reference, "Keys": a [free] ability once the location has no clues, so the pill
+      // shows while keys lie there and is off until the clues are gone.
+      ...(location.keys === undefined
+        ? []
+        : [
+            {
+              key: 'takeKeys' as const,
+              icon: 'key' as const,
+              cost: 0,
+              play: location.clues === 0 ? () => actions.perform(takeKeys(turn)) : undefined,
+              then: 'stay' as const,
+            },
+          ]),
     ];
   const from = board.locationOf(turn);
   if (from === undefined || !board.connectedTo(from).includes(location.id)) return [];
@@ -478,6 +515,32 @@ function locationActions(
       then: 'leave',
     },
   ];
+}
+
+/**
+ * The ways the investigator whose turn it is can give their keys at `location`, their own: one per
+ * other active investigator there, each handing over every key they control as an action
+ * (Rules Reference, "Keys": "any number of their keys"; the players move fewer by hand on the
+ * scenario page). None between turns, at another location or without keys.
+ */
+function giveWays(
+  board: BoardView,
+  location: LocationView,
+  t: TFunction,
+  give: (from: InvestigatorId, to: InvestigatorId, keys: readonly Key[]) => void,
+): ActionWay[] {
+  const turn = board.turn;
+  if (turn === undefined || !location.investigators?.includes(turn)) return [];
+  const keys = board.investigator(turn).keys ?? [];
+  if (keys.length === 0) return [];
+  return location.investigators
+    .filter((id) => id !== turn && board.investigator(id).status === 'active')
+    .map((id) => ({
+      key: id,
+      actions: 1,
+      name: t('location.giveKeys', { investigator: board.investigator(id).name, count: 1 }),
+      onPick: () => give(turn, id, keys),
+    }));
 }
 
 /**

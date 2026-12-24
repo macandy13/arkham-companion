@@ -640,10 +640,15 @@ export const appTexts = {
     moveFree_one: 'Hierher bewegen ohne Aktion · {{count}} zusätzliche Aktion',
     moveFree_other: 'Hierher bewegen ohne Aktion · {{count}} zusätzliche Aktionen',
     takeClue: 'Einen Hinweis nehmen, ohne Probe',
+    takeKeys: 'Die Schlüssel hier nehmen, ohne Aktion',
+    giveKeys_one: 'Deine Schlüssel {{investigator}} geben · {{count}} Aktion',
+    giveKeys_other: 'Deine Schlüssel {{investigator}} geben · {{count}} Aktionen',
     caption: {
       investigate: '$t(terms.investigate)',
       move: 'Hierher bewegen',
       clue: 'Hinweis',
+      key: 'Schlüssel',
+      giveKeys: 'Schlüssel geben',
     },
     connections: {
       title: 'Verbunden mit',
@@ -862,6 +867,10 @@ export const appTexts = {
     setAside: 'beiseitegelegt',
     on: 'auf {{card}}',
     controlledBy: 'bei {{investigator}}',
+    moveWays: '{{key}} bewegen',
+    toSetAside: 'Beiseitelegen',
+    toCard: 'Auf {{card}}',
+    toInvestigator: 'Zu {{investigator}}',
   },
   reminders: {
     open: 'Erinnerungen',
@@ -981,6 +990,7 @@ export const appTexts = {
     investigate: 'Arten zu ermitteln',
     move: 'Arten, hierher zu gehen',
     swap: 'Arten, Plätze zu tauschen',
+    giveKeys: 'Arten, Schlüssel zu geben',
   },
 
   moveByCard: {
@@ -1254,7 +1264,7 @@ export const appTexts = {
     chooseHunterTarget: 'Wen jagt {{card}}?',
     chooseEnemyDestination: 'Wohin bewegt sich {{card}}?',
     chooseLeadInvestigator: 'Wer wird Ermittlungsleiter?',
-    chooseKeyTaker: 'Wer hat {{card}} besiegt und übernimmt die Schlüssel?',
+    chooseKeyTaker: 'Wer hat {{card}} aus dem Spiel gebracht und übernimmt die Schlüssel?',
     keysToLocation: 'Niemand: Die Schlüssel bleiben an seinem Ort',
     chooseLocationToMove: 'Wohin bewegst du dich für {{card}}?',
     chooseLocationToAttach: 'Wo wird {{card}} angehängt?',
