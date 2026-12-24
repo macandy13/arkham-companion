@@ -2,6 +2,74 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.78](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.77...arkham-companion-v0.1.78) (2026-12-24)
+
+
+### Features
+
+* **carddata:** list cards printed on another card's back (MC8.11a) ([#2213](https://github.com/macandy13/arkham-companion/issues/2213)) ([8936cf7](https://github.com/macandy13/arkham-companion/commit/8936cf767c0f6bfdc4d0737f76b64dee02904358))
+* **engine:** add a second encounter deck told apart by a trait (MC8.10a) ([#2209](https://github.com/macandy13/arkham-companion/issues/2209)) ([894783a](https://github.com/macandy13/arkham-companion/commit/894783acee1c35b49d0ee83180d6f4c0189fe7f5))
+* **engine:** add keys with setup, random placement, take and give (MC8.12a) ([#2252](https://github.com/macandy13/arkham-companion/issues/2252)) ([0e73f9c](https://github.com/macandy13/arkham-companion/commit/0e73f9c15e99b809da953596f3fecc557ac72efd))
+* **engine:** add names to a list record (MC8.9d) ([#2165](https://github.com/macandy13/arkham-companion/issues/2165)) ([f0b19ac](https://github.com/macandy13/arkham-companion/commit/f0b19ac8ef682a7c64c6e9dd058dce05d132195d))
+* **engine:** an interlude can skip the next scenario to a resolution (MF.3b) ([#2219](https://github.com/macandy13/arkham-companion/issues/2219)) ([18a0036](https://github.com/macandy13/arkham-companion/commit/18a0036ffca52844fe9526d61ee53e076c828081))
+* **engine:** ban discovering clues at matching locations (MC8.11e3) ([#2234](https://github.com/macandy13/arkham-companion/issues/2234)) ([0123d4a](https://github.com/macandy13/arkham-companion/commit/0123d4ac29f2ac77a055b5812ec2ee328414935e))
+* **engine:** card effects on the encounter deck use the drawer's deck (MC8.10c) ([#2245](https://github.com/macandy13/arkham-companion/issues/2245)) ([7deac91](https://github.com/macandy13/arkham-companion/commit/7deac91e3902cf694f9eb1827ceba9ccf7d89461))
+* **engine:** enemies that cannot be engaged, rules that hold only at some locations (MC8.11e1) ([#2228](https://github.com/macandy13/arkham-companion/issues/2228)) ([7417acd](https://github.com/macandy13/arkham-companion/commit/7417acde4563ad54b274ab87eb900f4db6b8632e))
+* **engine:** let a scenario's setup write its introduction into the campaign log (MC6.8g) ([#2189](https://github.com/macandy13/arkham-companion/issues/2189)) ([48abb27](https://github.com/macandy13/arkham-companion/commit/48abb27c51d5d79ddd32a9588e223cdddd08a0da))
+* **engine:** let a setup remove chaos tokens for the campaign (MC6.8h) ([#2191](https://github.com/macandy13/arkham-companion/issues/2191)) ([d640645](https://github.com/macandy13/arkham-companion/commit/d640645fd81adc14714f81b12cc16807f9d09381))
+* **engine:** let card effects turn cards over (MC8.11d) ([#2217](https://github.com/macandy13/arkham-companion/issues/2217)) ([00188d9](https://github.com/macandy13/arkham-companion/commit/00188d963f5a7bc3703b18f44b7c91f2ab265e2e))
+* **engine:** move keys on elimination, when enemies leave play and as a give action (MC8.12c) ([#2256](https://github.com/macandy13/arkham-companion/issues/2256)) ([e84e5bc](https://github.com/macandy13/arkham-companion/commit/e84e5bc9261b04c9109b37442aa29d99579b5891))
+* **engine:** pay a cost to enter only from the location it names (MC8.9e) ([#2175](https://github.com/macandy13/arkham-companion/issues/2175)) ([9a33b03](https://github.com/macandy13/arkham-companion/commit/9a33b03745f4accb02c54f723a73b7662a974906))
+* **engine:** place an explored location on top of another (MC6.9a) ([#2194](https://github.com/macandy13/arkham-companion/issues/2194)) ([45b7598](https://github.com/macandy13/arkham-companion/commit/45b7598f091de1f873ee9615558b49f97db14001))
+* **engine:** replace the other stage deck with its stage 3 (MC6.9b) ([#2196](https://github.com/macandy13/arkham-companion/issues/2196)) ([d0b802a](https://github.com/macandy13/arkham-companion/commit/d0b802a7bdea63c085db5166f94753456aba219b))
+* **engine:** replay a scenario from its resolution (MF.3a) ([#2216](https://github.com/macandy13/arkham-companion/issues/2216)) ([7591b1c](https://github.com/macandy13/arkham-companion/commit/7591b1c6982d4253dd5b61231629f50078ee8828))
+* **engine:** setup puts the cards a log list names into the victory display (MC6.10b) ([#2230](https://github.com/macandy13/arkham-companion/issues/2230)) ([d8b25f7](https://github.com/macandy13/arkham-companion/commit/d8b25f7d1204ec16d267059b7ebce35790fa9906))
+* **engine:** shuffle only a deck's bottom cards in setup (MC8.9a) ([#2164](https://github.com/macandy13/arkham-companion/issues/2164)) ([270f82f](https://github.com/macandy13/arkham-companion/commit/270f82f6c5bc460cb28787e5bfb9101c9260cc42))
+* **scenarios:** add Interlude II, The Price of Progress (MC8.7b) ([#2154](https://github.com/macandy13/arkham-companion/issues/2154)) ([8a9fe15](https://github.com/macandy13/arkham-companion/commit/8a9fe154c0fffbed190be81285ce94959c392855))
+* **scenarios:** add the interlude Expedition's End (MC6.8a) ([#2172](https://github.com/macandy13/arkham-companion/issues/2172)) ([31bb838](https://github.com/macandy13/arkham-companion/commit/31bb838776d3ceef39a3b2f4b64f869f8517db10))
+* **scenarios:** add The Secret Name (MC8.9b) ([#2177](https://github.com/macandy13/arkham-companion/issues/2177)) ([1bf3595](https://github.com/macandy13/arkham-companion/commit/1bf3595dbfe8518c0d25b14e13b5f5f31ff16c31))
+* **scenarios:** Blood Money ends Children of Blood (MC3.7c) ([#2119](https://github.com/macandy13/arkham-companion/issues/2119)) ([c694711](https://github.com/macandy13/arkham-companion/commit/c69471129e6b454889bb9ea9df08c8914b7e1080))
+* **scenarios:** Friends in Low Places, Children of Blood's interlude (MC3.11b) ([#2105](https://github.com/macandy13/arkham-companion/issues/2105)) ([41203e4](https://github.com/macandy13/arkham-companion/commit/41203e49c24cb0d71adb38829056af589f9906b2))
+* **scenarios:** import At Death's Doorstep (MC8.7a) ([#2153](https://github.com/macandy13/arkham-companion/issues/2153)) ([8ff48b6](https://github.com/macandy13/arkham-companion/commit/8ff48b62307c6c691cf1155d0650e275ed9c4e8d))
+* **scenarios:** import Heart of the Elders, Part 1 (MC6.10a) ([#2226](https://github.com/macandy13/arkham-companion/issues/2226)) ([936cbe3](https://github.com/macandy13/arkham-companion/commit/936cbe3382b6870808d488ea3f18d9cea1fb8b10))
+* **scenarios:** import Heart of the Elders, Part 2 (MC6.10c) ([#2237](https://github.com/macandy13/arkham-companion/issues/2237)) ([3ffb289](https://github.com/macandy13/arkham-companion/commit/3ffb289661c5eadbc781e4f4fcd713e200ae8f73))
+* **scenarios:** import The Boundary Beyond (MC6.9c) ([#2198](https://github.com/macandy13/arkham-companion/issues/2198)) ([142fa00](https://github.com/macandy13/arkham-companion/commit/142fa00e1e917d8bc1cd0dc8f3538260f99d2737))
+* **scenarios:** import The Wages of Sin (MC8.11b) ([#2223](https://github.com/macandy13/arkham-companion/issues/2223)) ([ddba11c](https://github.com/macandy13/arkham-companion/commit/ddba11cdf5bd36ed2876ea84d280ba8d4b286d7e))
+* **scenarios:** import The Witching Hour (MC8.6b) ([#2073](https://github.com/macandy13/arkham-companion/issues/2073)) ([16333e9](https://github.com/macandy13/arkham-companion/commit/16333e95de70b5a6958ecca96303e1a648bb7b5d))
+* **scenarios:** import Threads of Fate (MC6.8b) ([#2183](https://github.com/macandy13/arkham-companion/issues/2183)) ([3b5b21c](https://github.com/macandy13/arkham-companion/commit/3b5b21c56b83e5308136a3f3ddbab38feed75776))
+* **scenarios:** New Horizons, Children of Blood's second scenario (MC3.6c) ([#2098](https://github.com/macandy13/arkham-companion/issues/2098)) ([9a486c8](https://github.com/macandy13/arkham-companion/commit/9a486c890ba11632bd2b1a2dd7ee9da8f25019e2))
+* **scenarios:** The Jungle Beckons interlude (MC6.9d) ([#2201](https://github.com/macandy13/arkham-companion/issues/2201)) ([1bbc80e](https://github.com/macandy13/arkham-companion/commit/1bbc80e022098959f7a6dd781e7453a46f61edeb))
+* **scenarios:** The Wages of Sin's Heretics and act 2 follow their cards (MC8.11e2) ([#2239](https://github.com/macandy13/arkham-companion/issues/2239)) ([f9738c5](https://github.com/macandy13/arkham-companion/commit/f9738c53f8f54cc68e201625cdc440f64de87b42))
+* **web:** "At the table" dialog for what players do with their own cards (MF.4) ([#2231](https://github.com/macandy13/arkham-companion/issues/2231)) ([90ccaf6](https://github.com/macandy13/arkham-companion/commit/90ccaf64243758babe8b78566e70fecc135d39f9))
+* **web:** animate map tiles between zoom levels, the near page in parchment (ML.6c) ([#2208](https://github.com/macandy13/arkham-companion/issues/2208)) ([e90128f](https://github.com/macandy13/arkham-companion/commit/e90128fbe3620d5bd31856aea1864152c994359b))
+* **web:** colour the far level's investigator dots by class (ML.5b) ([#2147](https://github.com/macandy13/arkham-companion/issues/2147)) ([9b8c17c](https://github.com/macandy13/arkham-companion/commit/9b8c17cef89ac39fcadf55f597ac2605ccfe73e9))
+* **web:** draw a location as its upright card in its details (ML.6a) ([#2167](https://github.com/macandy13/arkham-companion/issues/2167)) ([2a576e2](https://github.com/macandy13/arkham-companion/commit/2a576e2a01dfeef0ca2e14e3c81cd930e8837f06))
+* **web:** draw map tiles at a far level when they are drawn small (ML.5) ([#2118](https://github.com/macandy13/arkham-companion/issues/2118)) ([d3fe97a](https://github.com/macandy13/arkham-companion/commit/d3fe97a5a7124a98a16bc1e5cc9c89dd5808392a))
+* **web:** hang the attached cards' strips fully below the tile (ML.4b) ([#2162](https://github.com/macandy13/arkham-companion/issues/2162)) ([2cd4d88](https://github.com/macandy13/arkham-companion/commit/2cd4d880f145cf8cbc75fb8f1aebb724c8ddfabe))
+* **web:** lay a zoomed-in map tile out like its card with its text (ML.6b) ([#2171](https://github.com/macandy13/arkham-companion/issues/2171)) ([3741552](https://github.com/macandy13/arkham-companion/commit/3741552004980fdcec2401ad6a2b2c2b4e63e570))
+* **web:** play Heart of the Elders in The Forgotten Age (MC6.10d) ([#2241](https://github.com/macandy13/arkham-companion/issues/2241)) ([bf0c00a](https://github.com/macandy13/arkham-companion/commit/bf0c00ade692c30e5d9c95a5f6710a4ae417420d))
+* **web:** play The Boundary Beyond in The Forgotten Age (MC6.9e) ([#2203](https://github.com/macandy13/arkham-companion/issues/2203)) ([e00d405](https://github.com/macandy13/arkham-companion/commit/e00d4050b25043e4b1b74d3b9196a4e3960c7dd8))
+* **web:** play The Doom of Eztli and Restless Nights (MC6.7d) ([#2145](https://github.com/macandy13/arkham-companion/issues/2145)) ([c4762a2](https://github.com/macandy13/arkham-companion/commit/c4762a24e2f3d2628b76dbb373f3c9f1b8d24adb))
+* **web:** play The Untamed Wilds and The Forgotten Age from the app (MC6.6b) ([#2132](https://github.com/macandy13/arkham-companion/issues/2132)) ([2b9654c](https://github.com/macandy13/arkham-companion/commit/2b9654cb21dbd14589d4d5469222a7f90335cc7f))
+* **web:** play Threads of Fate and Resupply Point (MC6.8c) ([#2185](https://github.com/macandy13/arkham-companion/issues/2185)) ([55f163e](https://github.com/macandy13/arkham-companion/commit/55f163e90b994bfea150c03c62ea0871044836e3))
+* **web:** show a by-hand treachery's job in the At the table look (MF.4b) ([#2236](https://github.com/macandy13/arkham-companion/issues/2236)) ([a7d9a46](https://github.com/macandy13/arkham-companion/commit/a7d9a465542d6c51e33c67888b5fde6c580712db))
+* **web:** swiping to an investigator on a phone shows their lane (MC8.21c) ([#2148](https://github.com/macandy13/arkham-companion/issues/2148)) ([272e857](https://github.com/macandy13/arkham-companion/commit/272e857f2fceefe29770a72009dd0f80d0f4fc82))
+* **web:** turn dock under the map and bigger investigator cards (MI.21) ([#2225](https://github.com/macandy13/arkham-companion/issues/2225)) ([c9077af](https://github.com/macandy13/arkham-companion/commit/c9077afbd1a83cdb645bdee16f22cf18ac08589e))
+
+
+### Bug fixes
+
+* **carddata:** retry ArkhamDB fetches after a dropped connection ([#2152](https://github.com/macandy13/arkham-companion/issues/2152)) ([066733e](https://github.com/macandy13/arkham-companion/commit/066733e232d664d291b1ed42e3864b081c8ce779))
+
+
+### Documentation
+
+* add The Secret Name playtest checklist (MC8.9c) ([#2178](https://github.com/macandy13/arkham-companion/issues/2178)) ([a90a710](https://github.com/macandy13/arkham-companion/commit/a90a7107f4d95b15ee922024c34278530b3c8460))
+* playtest checklist for At Death's Doorstep (MC8.7c) ([#2155](https://github.com/macandy13/arkham-companion/issues/2155)) ([504b69b](https://github.com/macandy13/arkham-companion/commit/504b69bc5fbfd8851896f0b28e3cbd78f7f5a443))
+* playtest checklist for The Wages of Sin (MC8.11c) ([#2247](https://github.com/macandy13/arkham-companion/issues/2247)) ([4cbd8ed](https://github.com/macandy13/arkham-companion/commit/4cbd8ed31494eabaaf48d0516c1386f7dbd619bc))
+* playtest checklist for The Witching Hour (MC8.6c) ([#2076](https://github.com/macandy13/arkham-companion/issues/2076)) ([5442d1f](https://github.com/macandy13/arkham-companion/commit/5442d1faeca49d143420fa4a3528143257b486f3))
+* playtest checklists for Children of Blood (MC3.8a) ([#2123](https://github.com/macandy13/arkham-companion/issues/2123)) ([fc5c2be](https://github.com/macandy13/arkham-companion/commit/fc5c2be0d23b8b7a4e8834d5093b5f3ce73c45e9))
+
 ## [0.1.77](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.76...arkham-companion-v0.1.77) (2026-12-23)
 
 
