@@ -149,6 +149,18 @@ describe('investigators', () => {
     expect(bobView).not.toHaveProperty('boosts');
   });
 
+  it('names the body alice plays in (Body of a Yithian), and none for bob in his own', () => {
+    const { context, state } = newGame()
+      .withInvestigator(alice, { body: investigatorCode('yithian_body') })
+      .withInvestigator(bob)
+      .start();
+
+    const [aliceView, bobView] = boardView(context, state).investigators;
+
+    expect(aliceView).toMatchObject({ code: 'alice', body: 'yithian_body' });
+    expect(bobView).not.toHaveProperty('body');
+  });
+
   it('reads each investigator with their counters, location and threat area', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'))

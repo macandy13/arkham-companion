@@ -6,6 +6,7 @@ import type {
   DeckRef,
   ChangeChaosBag,
   EndScenario,
+  FlipBackOver,
   ReleaseChaosToken,
   ResetDeck,
   SealChaosToken,
@@ -25,6 +26,7 @@ import type {
   CurrentCardChanged,
   Event,
   ScenarioEnded,
+  StageCardFlippedBack,
   TokensChanged,
 } from './events';
 import type { InstanceId } from './ids';
@@ -250,12 +252,18 @@ export function completeAdvance(
   advance: Pick<Advance & AskedByCard, 'deck' | 'number' | 'to' | 'resolution' | 'source'>,
   cardId: InstanceId,
   asked: boolean,
-): (CardMoved | CurrentCardChanged | ScenarioEnded)[] {
+): (CardFlipped | CardMoved | CurrentCardChanged | ScenarioEnded)[] {
   const cmd = ownDeck(state, advance);
   const { deck, to, resolution } = cmd;
   const card = requireCard(state.cards, cardId);
   // Its reverse side made it the act as well (`BecomeActAndAgenda`): it stays, and nothing follows.
   if (state.agenda.current === card.id && state.act.current === card.id) return [];
+  // Its reverse side flipped it back over (`FlipBackOver`): it stays current, even as the last card.
+  if (state.meta.flippingBack === card.id)
+    return [
+      ...(card.faceUp ? [] : [{ type: 'CardFlipped' as const, cardId: card.id, faceUp: true }]),
+      currentCardChanged(cmd, card.id),
+    ];
   const nextId = to ?? nextCardId(state, cmd, card.id);
   // A question that chose no resolution (a prey tie, say) leaves the fallback to end it.
   const decided = state.meta.ended === true || (asked && resolution === undefined);
@@ -344,6 +352,14 @@ function ownDeck<C extends Pick<Advance & AskedByCard, 'deck' | 'number' | 'sour
   if (cmd.number !== undefined || cmd.source === undefined) return cmd;
   const own = currentCards(state, cmd.deck).find(({ card }) => card.id === cmd.source?.cardId);
   return own?.number === undefined ? cmd : { ...cmd, number: own.number };
+}
+
+/** `FlipBackOver`: the card must be a current agenda or act; the advance under way keeps it. */
+export function handleFlipBackOver(state: GameState, cmd: FlipBackOver): StageCardFlippedBack[] {
+  const current = [...currentCardIds(state, 'agenda'), ...currentCardIds(state, 'act')];
+  if (!current.includes(cmd.cardId))
+    throw new CommandRejected({ code: 'notCurrentStageCard', cardId: cmd.cardId });
+  return [{ type: 'StageCardFlippedBack', cardId: cmd.cardId }];
 }
 
 /** `EndScenario`: the scenario is over with the command's resolution. */

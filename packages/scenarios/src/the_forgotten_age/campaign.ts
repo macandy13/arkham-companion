@@ -7,6 +7,7 @@ import {
 } from '@arkham/engine';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
 import { theBoundaryBeyond } from '../the_boundary_beyond/scenario';
+import { theCityOfArchives } from '../the_city_of_archives/scenario';
 import { HEART_OF_THE_ELDERS_RESOLUTIONS } from '../heart_of_the_elders/cards';
 import { heartOfTheEldersPartOne } from '../heart_of_the_elders/part_one';
 import { heartOfTheEldersPartTwo } from '../heart_of_the_elders/part_two';
@@ -248,6 +249,149 @@ export const SIX_PATHS_KNOWN: InterludeDefinition = {
   when: { kind: 'story', story: { kind: 'atLeastCount', key: story.pathsKnown, count: 6 } },
   skipsTo: HEART_OF_THE_ELDERS_RESOLUTIONS.enteredKnYan,
   steps: [{ kind: 'byHand', textKey: 'story.theForgottenAge.sixPathsKnown.jungleBeckons' }],
+};
+
+const thoseHeldCaptive = 'story.theForgottenAge.thoseHeldCaptive';
+
+/** The process's outcome, recorded with `xp` bonus experience for each investigator. */
+function processOutcome(
+  key: (typeof FORGOTTEN_AGE_STORY)[keyof typeof FORGOTTEN_AGE_STORY],
+  xp: number,
+  then: readonly CampaignStep<'log'>[] = [],
+): CampaignStep<'log'>[] {
+  return [
+    { kind: 'record', key, value: yes },
+    ...(xp > 0 ? [{ kind: 'awardXp', to: 'each', amount: xp } as const] : []),
+    ...then,
+  ];
+}
+
+/** Steps `then` when The City of Archives recorded at least `count` tasks completed, else `otherwise`. */
+function tasksAtLeast(
+  count: number,
+  then: readonly CampaignStep<'log'>[],
+  otherwise: readonly CampaignStep<'log'>[],
+): CampaignStep<'log'> {
+  return {
+    kind: 'when',
+    condition: { kind: 'story', story: { kind: 'atLeastCount', key: story.tasksCompleted, count } },
+    then,
+    otherwise,
+  };
+}
+
+/**
+ * The end of The City of Archives' Resolution 1, read here: the tasks completed decide the
+ * process's outcome and its bonus experience (6 perfected, 4 each; 5 successful, 2; 4 backfired,
+ * 1; 3 backfired spectacularly). A resolution can't read the count it records itself, and this
+ * interlude always follows Resolution 1 before anyone spends experience. A process that backfired
+ * then has each investigator reveal 1 chaos token (2 if spectacularly, resolving the worse) and
+ * suffer what it brings, by hand: the app keeps no decks.
+ */
+const processOfTheTasks: CampaignStep<'log'> = tasksAtLeast(
+  6,
+  processOutcome(story.processWasPerfected, 4),
+  [
+    tasksAtLeast(5, processOutcome(story.processWasSuccessful, 2), [
+      tasksAtLeast(
+        4,
+        processOutcome(story.processBackfired, 1, [
+          { kind: 'byHand', textKey: `${thoseHeldCaptive}.revealOneToken` },
+        ]),
+        processOutcome(story.processBackfiredSpectacularly, 0, [
+          { kind: 'byHand', textKey: `${thoseHeldCaptive}.revealTwoTokens` },
+        ]),
+      ),
+    ]),
+  ],
+);
+
+/** Forever Lost: Alejandro is set against the investigators and leaves any deck he is in (by hand). */
+const foreverLost: readonly CampaignStep<'log'>[] = [
+  { kind: 'record', key: story.alejandroIsSetAgainstYou, value: yes },
+  { kind: 'byHand', textKey: `${thoseHeldCaptive}.removeAlejandro` },
+];
+
+/**
+ * A Mind Recovered when there are 2 or more tablet tokens in the bag, the investigators rescued
+ * Alejandro and The Custodian was under an investigator's control as The City of Archives ended
+ * (asked, as the game doesn't keep it): Alejandro remembers everything and a tablet token joins
+ * the bag for the rest of the campaign. Forever Lost otherwise.
+ */
+const mindRecoveredOrForeverLost: CampaignStep<'log'> = {
+  kind: 'when',
+  condition: { kind: 'chaosBag', token: 'tablet', atLeast: 2 },
+  then: [
+    {
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: story.rescuedAlejandro, value: true },
+      },
+      then: [
+        {
+          kind: 'decide',
+          questionKey: `${thoseHeldCaptive}.custodian.question`,
+          options: [
+            {
+              labelKey: `${thoseHeldCaptive}.custodian.controlled`,
+              steps: [
+                { kind: 'record', key: story.alejandroRemembersEverything, value: yes },
+                { kind: 'addChaosToken', token: 'tablet' },
+              ],
+            },
+            { labelKey: `${thoseHeldCaptive}.custodian.notControlled`, steps: foreverLost },
+          ],
+        },
+      ],
+      otherwise: foreverLost,
+    },
+  ],
+  otherwise: foreverLost,
+};
+
+/**
+ * Interlude IV, Those Held Captive, after The City of Archives' Resolution 1 (its no resolution
+ * ends the campaign). It joins `theForgottenAge.interludes` with the scenario, in the app slice
+ * (#2271). In the guide's order:
+ * - the process's outcome from the tasks completed, its bonus experience and, when it backfired,
+ *   the tokens revealed (`processOfTheTasks`);
+ * - A Mind Recovered or Forever Lost (`mindRecoveredOrForeverLost`);
+ * - with no chalk among the supplies, the log records that the way is shut, which The Depths of
+ *   Yoth's setup will read as no mulligan;
+ * - the group crosses off one provisions per investigator, each one short reading Low on Rations
+ *   by hand;
+ * - medicine and the poison by hand, as in Restless Nights;
+ * - each investigator without a blanket suffers 1 physical or 1 mental trauma (Tossing and
+ *   Turning).
+ */
+export const THOSE_HELD_CAPTIVE: InterludeDefinition = {
+  id: interludeId('those-held-captive'),
+  afterScenario: theCityOfArchives.id,
+  steps: [
+    processOfTheTasks,
+    mindRecoveredOrForeverLost,
+    {
+      kind: 'when',
+      condition: { kind: 'supply', supply: supplies.chalk },
+      then: [],
+      otherwise: [{ kind: 'record', key: story.theWayIsShut, value: yes }],
+    },
+    {
+      kind: 'useSupplies',
+      to: 'each',
+      supply: supplies.provisions,
+      count: 'perInvestigator',
+      short: [{ kind: 'byHand', textKey: 'story.theForgottenAge.lowOnRations' }],
+    },
+    { kind: 'byHand', textKey: 'story.theForgottenAge.medicineAndPoison' },
+    {
+      kind: 'addTrauma',
+      to: { lacking: supplies.blanket },
+      trauma: 'physicalOrMental',
+      amount: 1,
+    },
+  ],
 };
 
 /**

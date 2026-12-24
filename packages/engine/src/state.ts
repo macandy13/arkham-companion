@@ -157,6 +157,12 @@ export interface Investigator {
   id: InvestigatorId;
   /** ArkhamDB card code of the investigator card. */
   code: InvestigatorCode;
+  /**
+   * The investigator card they play this scenario in instead of their own
+   * (`ScenarioDefinition.investigatorBody`, Body of a Yithian), whose printed abilities and elder
+   * sign apply instead of theirs; absent while they play their own card.
+   */
+  body?: InvestigatorCode;
   name: string;
   seat: number;
   locationId?: InstanceId;
@@ -715,6 +721,13 @@ export interface GameMeta {
    * phase changes, so the next check asks again. Absent otherwise.
    */
   agendaAdvanceHeld?: 'phase';
+  /**
+   * The agenda or act whose reverse side, resolving as it advances, said to flip it back over
+   * (`StageCardFlippedBack`): the advance then keeps it current (`completeAdvance`), and its
+   * `CurrentCardChanged` clears this. An advance that begins clears it too, so a flip ordered
+   * outside an advance never holds one back. Absent otherwise.
+   */
+  flippingBack?: InstanceId;
   /**
    * The lasting effects the app keeps in view for the players, oldest first (`ReminderAdded`).
    * Each leaves as it ends (`ReminderEnd`: with the turn, the phase or the round), as its card

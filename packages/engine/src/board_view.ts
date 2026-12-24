@@ -200,6 +200,11 @@ export interface InvestigatorView {
   id: InvestigatorId;
   /** The investigator card's code (`Investigator.code`), by which the screen finds its printed texts. */
   code: InvestigatorCode;
+  /**
+   * The card they play this scenario in instead (`Investigator.body`), whose printed abilities and
+   * elder sign apply instead of theirs; absent while they play their own card.
+   */
+  body?: InvestigatorCode;
   /** The printed name of the investigator card. */
   name: CardName;
   status: InvestigatorStatus;
@@ -1797,6 +1802,7 @@ function freshInvestigatorView(
   return {
     id: investigator.id,
     code: investigator.code,
+    ...(investigator.body === undefined ? {} : { body: investigator.body }),
     name: cardName(investigator.name),
     status: investigator.status,
     ...(at === undefined ? {} : { at }),
