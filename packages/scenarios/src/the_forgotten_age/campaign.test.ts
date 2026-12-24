@@ -57,7 +57,7 @@ function newCampaign() {
 }
 
 describe('The Forgotten Age campaign definition', () => {
-  it('plays The Untamed Wilds, The Doom of Eztli, Threads of Fate, The Boundary Beyond, both parts of Heart of the Elders, then The City of Archives', () => {
+  it('plays The Untamed Wilds, The Doom of Eztli, Threads of Fate, The Boundary Beyond, both parts of Heart of the Elders, The City of Archives, then The Depths of Yoth', () => {
     const start = campaign.compileStart(theForgottenAge, {
       campaignId: campaignId('forgotten_age'),
       difficulty: 'standard',
@@ -72,6 +72,7 @@ describe('The Forgotten Age campaign definition', () => {
       'heart-of-the-elders-part-1',
       'heart-of-the-elders-part-2',
       'the-city-of-archives',
+      'the-depths-of-yoth',
     ]);
   });
 
@@ -872,7 +873,7 @@ describe('The Darkness (Roland and Daisy after The Depths of Yoth)', () => {
   const unlit = record('braziersRemainUnlit');
 
   it('is read after The Depths of Yoth', () => {
-    expect(THE_DARKNESS.afterScenario).toBe(theDepthsOfYoth.id);
+    expect(campaign.findDueInterlude(theForgottenAge, afterTheDepthsOfYoth({}))).toBe(THE_DARKNESS);
   });
 
   it('leaves the braziers unlit and changes nothing else when nobody carries anything', () => {

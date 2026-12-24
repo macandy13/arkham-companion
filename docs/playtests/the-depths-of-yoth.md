@@ -1,0 +1,43 @@
+# Playtest: The Depths of Yoth
+
+A checklist for playing _The Depths of Yoth_ (the seventh scenario of _The Forgotten Age_) at the table with the app, and the interlude _The Darkness_ after it.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the random start, the exploration deck, the current depth level, act 1's objective and its flip back over, the rope at Steps of Yoth, the agendas Yig's Fury skips, and the resolutions; the pursuit area, each level's reset, the Harbinger of Valusia and the Poisoned weaknesses are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+
+## Before the game
+
+- Play on from _The City of Archives_ in a campaign of _The Forgotten Age_, or start a standalone game.
+- Keep a spot beside the act and agenda decks as the pursuit area.
+
+## What to check, in game order
+
+**Setup**
+
+- [ ] Standalone, the app asks how many marks are under Yig's Fury (0 to 21); in a campaign it reads them from the log.
+- [ ] At 0 marks Yig and each Pit Warden are out of the game; from 10, 14, 17, 20 and 21 marks the game begins at agenda 2, 3, 4, 5 and 6.
+- [ ] Forging your own path: the log notes that Ichtaca is set against you and an elder thing token joins the bag. Otherwise, unless her faith was restored, she is set against you too, and the by-hand lines remove her (and, with no pocketknife, the found relic) from the decks.
+- [ ] One random location other than Steps of Yoth is in play with everyone there; the exploration deck holds Steps of Yoth and 4 random others, the other 4 wait set aside.
+- [ ] The current depth level shows 1.
+- [ ] With the way shut (no chalk in Those Held Captive), the by-hand line forbids mulligans.
+
+**Play**
+
+- [ ] The Explore action works with no clues on your location.
+- [ ] At the end of a round with 3 clues per investigator at Steps of Yoth, the app asks whether to advance act 1; the clues stay.
+- [ ] Advancing adds 1 to the depth; with 5 clues per investigator at Steps of Yoth the app offers the rope for 1 more. Then act 1 flips back over; reset the level by hand from act 1b (pursuit, clues lost, new start and exploration deck).
+- [ ] In a campaign, reaching depth 5 ends the game with Resolution 2.
+- [ ] Abandoned Site's shroud and Eater of the Depths' evade follow the depth.
+- [ ] Drawing Pit Warden or Eater of the Depths offers to set it aside, so you can place it by hand.
+- [ ] Agenda 7 ends the game with Resolution 1.
+
+**End**
+
+- [ ] Resolution 1 (or no resolution) by depth: at 1 everyone is killed and the campaign lost; at 2 two physical trauma, an Injury by hand and 2 experience; at 3 one physical trauma and 3 experience; at 4, 4 experience.
+- [ ] Resolution 2 notes that the nexus is near and gives 5 bonus experience (6 at depth 6).
+- [ ] Both add the victory display's vengeance to Yig's Fury and its victory points as experience.
+
+**The Darkness**
+
+- [ ] With the relic missing, a token joins the bag for the rest of the campaign: -3, -4, -5 or -7 by difficulty.
+- [ ] Having recovered the relic and forging your own path, the by-hand line swaps it for Relic of Ages (Repossess the Past).
+- [ ] With torches, the log notes that the braziers are lit and each map carrier earns 2 experience; without, that they remain unlit.
+- [ ] All provisions and medicine are crossed off in the log's supplies.

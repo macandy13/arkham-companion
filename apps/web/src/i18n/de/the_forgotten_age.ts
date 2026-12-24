@@ -128,6 +128,57 @@ export const theForgottenAgeTexts = {
         resist: 'Weigert euch und leistet Widerstand gegen die Gefangenschaft.',
       },
     },
+    theDepthsOfYoth: {
+      setup: {
+        yigsFury:
+          'Wie viele Striche stehen unter Yigs Zorn? Je weniger, desto sicherer und leichter ist das Szenario.',
+        yigsFury0: '0 Striche: Yig und jeder Pit Warden werden aus dem Spiel entfernt.',
+        yigsFury5: '5 Striche.',
+        yigsFury10: '10 Striche: Das Spiel beginnt mit Agenda 2.',
+        yigsFury14: '14 Striche: Das Spiel beginnt mit Agenda 3.',
+        yigsFury17: '17 Striche: Das Spiel beginnt mit Agenda 4.',
+        yigsFury20: '20 Striche: Das Spiel beginnt mit Agenda 5.',
+        yigsFury21: '21 Striche: Das Spiel beginnt mit Agenda 6, Yig ist auf der Verfolgung.',
+        removeIchtaca:
+          'Ichtaca ist gegen euch: Entfernt Ichtaca für den Rest der Kampagne aus dem Deck, in dem sie ist.',
+        removeRelic:
+          'Ichtaca hat das Relikt genommen: Entfernt das Relikt der Zeitalter (Forestalling the Future) für den Rest der Kampagne aus dem Deck, in dem es ist.',
+        yigInPursuit:
+          'Das Spiel beginnt mit Agenda 6: Legt den beiseitegelegten Yig in den Verfolgungsbereich neben Szenen- und Agendadeck.',
+        harbinger:
+          'Steht im Kampagnenlogbuch, dass der Vorbote noch lebt, nehmt den Vorboten von Valusia aus der Sammlung und legt den in Klammern notierten Schaden auf ihn: Legt ihn beiseite, oder in den Verfolgungsbereich, wenn das Spiel mit Agenda 5 oder 6 beginnt.',
+        poisoned:
+          'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten heraus.',
+        noMulligan:
+          'Der Weg ist versperrt: Beim Ziehen der Starthände darf niemand einen Mulligan nehmen.',
+      },
+      journeyToTheNexus: {
+        prompt:
+          'Rundenende: Die Ermittler bei Steps of Yoth haben die Hinweise, die Szene 1 verlangt. Zur nächsten Tiefenstufe vorrücken?',
+        advance: 'Szene 1 vorrücken: eine Stufe tiefer.',
+        stay: 'Noch nicht.',
+      },
+      ropeAtTheSteps: {
+        prompt:
+          'Die Ermittler bei Steps of Yoth haben 5 Hinweise pro Ermittler. Streicht ein Ermittler dort ein Seil, um eine Stufe weiter hinabzusteigen (einmal pro Spiel)?',
+        crossOffRope: 'Seil streichen: 1 mehr auf die aktuelle Tiefenstufe.',
+        noRope: 'Kein Seil.',
+      },
+      oneLevelDeeper: {
+        prompt: 'Eine Stufe tiefer:',
+        nexus: 'Der Nexus ist nah: Das Spiel endet mit Auflösung 2.',
+        deeper:
+          'Szene 1 wieder umdrehen und die Stufe von Hand zurücksetzen: Gegner in den Verfolgungsbereich, Hinweise verloren, neuer Start und neues Erkundungsdeck.',
+      },
+      resolution: {
+        harbinger:
+          'Ist der Vorbote von Valusia im Spiel, beiseitegelegt oder im Verfolgungsbereich, notiert im Kampagnenlogbuch, dass der Vorbote noch lebt, mit dem Schaden auf ihm in Klammern. Ist er im Siegpunktezone, streicht diesen Eintrag.',
+        poisoned:
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
+        injury:
+          'Jeder Ermittler nimmt eine zufällige einfache Verletzung-Schwäche aus der Sammlung in sein Deck.',
+      },
+    },
   },
   scenarios: {
     theUntamedWilds: 'The Untamed Wilds',
@@ -137,6 +188,7 @@ export const theForgottenAgeTexts = {
     heartOfTheEldersPartOne: 'Heart of the Elders, Teil 1',
     heartOfTheEldersPartTwo: 'Heart of the Elders, Teil 2',
     theCityOfArchives: 'The City of Archives',
+    theDepthsOfYoth: 'The Depths of Yoth',
   },
   campaigns: { theForgottenAge: 'The Forgotten Age' },
   story: {
@@ -150,6 +202,11 @@ export const theForgottenAgeTexts = {
         'the-jungle-beckons': 'Der Ruf des Dschungels',
         'six-paths-known': 'Sechs bekannte Pfade',
         'those-held-captive': 'Die Gefangenen',
+        'the-darkness': 'Die Dunkelheit',
+      },
+      theDarkness: {
+        swapRelic:
+          'Letzte Dämmerung: Der Ermittler mit dem Relikt der Zeitalter (Forestalling the Future) im Deck tauscht es gegen das Relikt der Zeitalter (Repossess the Past).',
       },
       thoseHeldCaptive: {
         revealOneToken:
@@ -230,6 +287,11 @@ export const theForgottenAgeTexts = {
       alejandroRemembersEverything: { yes: 'Alejandro erinnert sich an alles.' },
       alejandroIsSetAgainstYou: { yes: 'Alejandro ist gegen euch.' },
       theWayIsShut: { yes: 'Der Weg ist versperrt: kein Mulligan im nächsten Szenario.' },
+      ichtacaIsSetAgainstYou: { yes: 'Ichtaca ist gegen euch.' },
+      fellIntoTheDepths: { yes: 'Ihr seid in die Tiefe gestürzt.' },
+      theNexusIsNear: { yes: 'Der Nexus ist nah.' },
+      braziersAreLit: { yes: 'Die Kohlebecken brennen.' },
+      braziersRemainUnlit: { yes: 'Die Kohlebecken bleiben dunkel.' },
     },
   },
 } satisfies CampaignTexts;
