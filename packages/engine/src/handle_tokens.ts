@@ -3,7 +3,7 @@ import { isLocationInPlay } from './board';
 import { handlePlaceBreachesAtRandom, placeBreachEvents } from './breaches';
 import { cardStats, resolveAmount, type EngineContext } from './cards';
 import type { MoveTokens, TokenHolder } from './commands';
-import { isInPlay } from './doom';
+import { doomGatheredOn, isInPlay } from './doom';
 import { defeatedByDamage } from './enemies';
 import { woundEvents } from './elimination';
 import type { DecisionRequested, Event } from './events';
@@ -118,13 +118,7 @@ function doomHolderWithoutAgenda(
   token: TokenKind,
 ): TokenHolder {
   if (holder !== 'currentAgenda' || token !== 'doom') return holder;
-  if (currentCardIds(state, 'agenda').length > 0) return holder;
-  const cards = Object.values(state.cards);
-  const doomOn = cards
-    .filter((card) => card.zone.kind === 'outOfGame')
-    .map((card) => cardStats(ctx.cards, card.code).goesOnWithoutAgenda?.doomOn)
-    .find((code) => code !== undefined);
-  const instead = cards.find((card) => card.code === doomOn && isInPlay(state, card));
+  const instead = doomGatheredOn(ctx, state);
   return instead ? { card: instead.id } : holder;
 }
 
