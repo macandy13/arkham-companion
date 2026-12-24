@@ -292,3 +292,15 @@ export {
 } from './heart_of_the_elders/part_two_cards';
 export { heartOfTheEldersPartTwoResolutions } from './heart_of_the_elders/part_two_resolutions';
 export { KNYAN, heartOfTheEldersPartTwo } from './heart_of_the_elders/part_two';
+export {
+  CITY_OF_ARCHIVES_CODES,
+  CITY_OF_ARCHIVES_RESOLUTIONS,
+  CITY_OF_ARCHIVES_SETS,
+  PNAKOTUS,
+  bodyOfAYithian,
+  cityOfArchivesCardDefs,
+  cityOfArchivesCards,
+  cityOfArchivesOwnCardDefs,
+} from './the_city_of_archives/cards';
+export { cityOfArchivesResolutions } from './the_city_of_archives/resolutions';
+export { theCityOfArchives } from './the_city_of_archives/scenario';
