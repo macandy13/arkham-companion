@@ -70,12 +70,28 @@ export interface LastRandomPick {
 /**
  * Kinds of tokens a card instance or an investigator holds. An investigator's doom is the doom on
  * their player cards, which the app does not model, so the players keep it on the investigator.
+ * A breach is In the Clutches of Chaos's (`SCENARIO_TOKEN_KINDS`): the players use resource tokens
+ * for it, but it counts apart from the resources a card holds, so it is a kind of its own.
  */
-export type TokenKind = 'doom' | 'clue' | 'damage' | 'horror' | 'resource';
+export type TokenKind = 'doom' | 'clue' | 'damage' | 'horror' | 'resource' | 'breach';
 /** The two kinds of wounds an investigator takes and heals ("heal 3 damage", "heal 1 horror"). */
 export type WoundKind = 'damage' | 'horror';
 /** All token kinds, e.g. for iterating in the UI or in tests. */
-export const TOKEN_KINDS: readonly TokenKind[] = ['doom', 'clue', 'damage', 'horror', 'resource'];
+export const TOKEN_KINDS: readonly TokenKind[] = [
+  'doom',
+  'clue',
+  'damage',
+  'horror',
+  'resource',
+  'breach',
+];
+/**
+ * The token kinds only some scenarios use, which a scenario names in
+ * `ScenarioDefinition.scenarioTokens`: the screen offers to place them only there.
+ */
+export type ScenarioTokenKind = Extract<TokenKind, 'breach'>;
+/** Every `ScenarioTokenKind`. */
+export const SCENARIO_TOKEN_KINDS: readonly ScenarioTokenKind[] = ['breach'];
 
 /**
  * One physical card on the table (architecture "Game state"). Multiple copies of the same

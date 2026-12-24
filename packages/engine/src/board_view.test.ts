@@ -59,6 +59,8 @@ import {
   placeDoomOnAgenda,
   scenarioDeck,
   scenarioDeckName,
+  placeTokens,
+  type ScenarioTokenKind,
 } from './index';
 import { answer, resolveRevelation, stateAfter } from '../test/utils';
 import { blankUntilTurnEnds } from './player_effects';
@@ -2564,6 +2566,34 @@ describe('tokensOn', () => {
 
     expect(board.location(byName('study')).otherTokens).toBeUndefined();
     expect(board.enemy(byName('fanatic'))).toMatchObject({ damage: 1, otherTokens: { clue: 2 } });
+  });
+});
+
+describe('breaches', () => {
+  it('lists breaches on a location among its other tokens', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true, clues: 1 })
+      .withInvestigator(alice, { locationId: study })
+      .start();
+    const breached = stateAfter(context, state, placeTokens(study, 'breach', 2));
+
+    expect(boardView(context, breached).location(byName('study'))).toMatchObject({
+      clues: 1,
+      otherTokens: { breach: 2 },
+    });
+  });
+
+  it.each<{ scenario: string; tokens: readonly ScenarioTokenKind[] }>([
+    { scenario: 'In the Clutches of Chaos', tokens: ['breach'] },
+    { scenario: 'a scenario without its own tokens', tokens: [] },
+  ])('names the token kinds of $scenario', ({ tokens }) => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, { locationId: study })
+      .withScenarioTokens(tokens)
+      .start();
+
+    expect(boardView(context, state).scenarioTokens).toEqual(tokens);
   });
 });
 
