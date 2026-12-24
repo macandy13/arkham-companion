@@ -49,6 +49,13 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Each investigator spends experience on deck upgrades.',
       },
     },
+    forTheGreaterGood: {
+      resolution: {
+        upgradeDecks: 'Each investigator spends experience on deck upgrades.',
+        thePuzzleBox:
+          'Any one investigator may add the Puzzle Box to their deck; it does not count toward deck size. Pick them, or take the Puzzle Box out of the list if nobody wants it.',
+      },
+    },
   },
   scenarios: {
     disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
@@ -56,6 +63,7 @@ export const theCircleUndoneTexts = {
     atDeathsDoorstep: "At Death's Doorstep",
     theSecretName: 'The Secret Name',
     theWagesOfSin: 'The Wages of Sin',
+    forTheGreaterGood: 'For the Greater Good',
   },
   campaigns: { theCircleUndone: 'The Circle Undone' },
   story: {
@@ -114,6 +122,13 @@ export const theCircleUndoneTexts = {
       toldTheLodgeAboutTheCoven: { yes: 'The investigators told the Lodge about the coven.' },
       hidTheirKnowledgeOfTheCoven: { yes: 'The investigators hid their knowledge of the coven.' },
       survivedTheWatchersEmbrace: { yes: "The investigators survived the watcher's embrace." },
+      guardianOfTheTrapEmerged: { yes: 'The guardian of the trap emerged.' },
+      guardianOfTheTrapEmergedAndWasDefeated: {
+        yes: 'The guardian of the trap emerged and was defeated.',
+      },
+      discoveredHowToOpenThePuzzleBox: {
+        yes: 'The investigators discovered how to open the puzzle box.',
+      },
       mementosDiscovered: 'Mementos Discovered',
       hereticsUnleashed: 'Heretics Unleashed unto Arkham',
     },
