@@ -1454,6 +1454,8 @@ export const appTexts = {
       shuffleIn_other: '{{cards}} werden in das Begegnungsdeck gemischt',
       setAside_one: '{{cards}} wird beiseitegelegt',
       setAside_other: '{{cards}} werden beiseitegelegt',
+      removedFromGame_one: '{{cards}} wird aus dem Spiel entfernt',
+      removedFromGame_other: '{{cards}} werden aus dem Spiel entfernt',
       victoryDisplay_one: '{{cards}} kommt in die Siegpunktanzeige',
       victoryDisplay_other: '{{cards}} kommen in die Siegpunktanzeige',
       spawn: '{{card}} erscheint in {{location}}',

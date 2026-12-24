@@ -1518,6 +1518,60 @@ describe('compileSetup replaceDeckCard', () => {
   });
 });
 
+describe("compileSetup removeFromGame (Yig's Fury, The Depths of Yoth)", () => {
+  const descentBegins = blankAgenda('the_descent_begins', fixed(3));
+  const horrificDescent = blankAgenda('horrific_descent', fixed(3));
+  const pitWarden = blankEnemy('pit_warden', {
+    encounterCode: encounterSetCode('yoth'),
+    quantity: 3,
+  });
+  const ctx = {
+    cards: cardDbFrom([descentBegins, horrificDescent, pitWarden, ...standardInvestigatorCards]),
+  };
+
+  it('begins the game at agenda 2 once agenda 1 is removed from the game', () => {
+    const def = makeDefinition({
+      agendaDeck: [cardCode('the_descent_begins'), cardCode('horrific_descent')],
+      setup: [{ kind: 'removeFromGame', codes: [cardCode('the_descent_begins')] }],
+    });
+    const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions());
+
+    const { state } = execute({ ...ctx, scenario: def }, emptyState(), command);
+
+    expect(state.agenda.current).toBe(instanceId('horrific_descent#1'));
+    expect(state.cards[instanceId('the_descent_begins#1')]?.zone).toEqual({ kind: 'outOfGame' });
+  });
+
+  it('takes each copy of Pit Warden out of the gathered encounter cards', () => {
+    const def = makeDefinition({
+      setup: [
+        { kind: 'buildEncounterDeck', sets: [encounterSetCode('yoth')] },
+        { kind: 'removeFromGame', codes: [cardCode('pit_warden')] },
+      ],
+    });
+
+    const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions());
+
+    expect(command.cards.map((card) => [card.id, card.zone.kind])).toEqual([
+      ['pit_warden#1', 'outOfGame'],
+      ['pit_warden#2', 'outOfGame'],
+      ['pit_warden#3', 'outOfGame'],
+    ]);
+  });
+
+  it('rejects removing a card no step placed', () => {
+    const def = makeDefinition({
+      setup: [{ kind: 'removeFromGame', codes: [cardCode('pit_warden')] }],
+    });
+
+    const rejection = rejectionOf(() =>
+      scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions()),
+    );
+
+    expect(rejection).toEqual({ code: 'setupTargetNotFound', cardCode: 'pit_warden' });
+  });
+});
+
 describe('compileSetup attach', () => {
   it('attaches the vault to the set-aside devourer', () => {
     const def = makeDefinition({

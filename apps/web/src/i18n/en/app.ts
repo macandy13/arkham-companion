@@ -1440,6 +1440,8 @@ export const appTexts = {
       shuffleIn_other: '{{cards}} are shuffled into the encounter deck',
       setAside_one: '{{cards}} is set aside',
       setAside_other: '{{cards}} are set aside',
+      removedFromGame_one: '{{cards}} is removed from the game',
+      removedFromGame_other: '{{cards}} are removed from the game',
       victoryDisplay_one: '{{cards}} goes to the victory display',
       victoryDisplay_other: '{{cards}} go to the victory display',
       spawn: '{{card}} spawns at {{location}}',
