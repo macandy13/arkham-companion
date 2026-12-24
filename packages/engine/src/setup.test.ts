@@ -1564,9 +1564,11 @@ describe("compileSetup removeFromGame (Yig's Fury, The Depths of Yoth)", () => {
       setup: [{ kind: 'removeFromGame', codes: [cardCode('pit_warden')] }],
     });
 
-    expect(() => scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions())).toThrow(
-      CommandRejected,
+    const rejection = rejectionOf(() =>
+      scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions()),
     );
+
+    expect(rejection).toEqual({ code: 'setupTargetNotFound', cardCode: 'pit_warden' });
   });
 });
 
