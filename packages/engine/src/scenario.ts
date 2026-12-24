@@ -73,6 +73,14 @@ export interface ScenarioDefinition {
    * (`campaign.proposeResolution`). Absent for a scenario the players play themselves.
    */
   standIns?: readonly InvestigatorCode[];
+  /**
+   * The investigator card whose body every investigator plays this scenario in (The City of
+   * Archives' Body of a Yithian): its health, sanity and skills replace their own, while they keep
+   * their own name, picture, deck and trauma ("Any trauma that would normally be placed on your
+   * investigator is transferred to your Body of a Yithian investigator card"). The scenario's
+   * cards must hold it. Absent when everyone plays their own card.
+   */
+  investigatorBody?: InvestigatorCode;
 }
 
 /** The chaos tokens whose effect each scenario defines on its reference card. */

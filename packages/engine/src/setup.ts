@@ -587,7 +587,10 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
       const location = draft.investigatorLocations[seat.id];
       return {
         ...withTokenDelta(
-          withTrauma(startingInvestigator(ctx, seat, index), def.standIns ? undefined : log),
+          withTrauma(
+            startingInvestigator(ctx, seat, index, def.investigatorBody),
+            def.standIns ? undefined : log,
+          ),
           'clue',
           draft.investigatorClues,
         ),
@@ -677,23 +680,31 @@ function withTrauma(
   };
 }
 
-/** The investigator in `seat` as printed on their card, before any damage, horror or clues. */
+/**
+ * The investigator in `seat` as printed on their card, before any damage, horror or clues; in the
+ * `body` card's health, sanity and skills when the scenario names one
+ * (`ScenarioDefinition.investigatorBody`).
+ */
 function startingInvestigator(
   ctx: EngineContext,
   { id, code }: InvestigatorSeat,
   seat: number,
+  body?: InvestigatorCode,
 ): StartingInvestigator {
   const card = investigatorCard(ctx.cards, code);
   if (!card) throw new CommandRejected({ code: 'unknownInvestigatorCard', investigatorCode: code });
+  const stats = body === undefined ? card : investigatorCard(ctx.cards, body);
+  if (!stats)
+    throw new CommandRejected({ code: 'unknownInvestigatorCard', investigatorCode: body ?? code });
   return {
     id,
     code,
     name: card.name,
     seat,
-    health: card.health,
-    sanity: card.sanity,
+    health: stats.health,
+    sanity: stats.sanity,
     tokens: { resource: STARTING_RESOURCES },
-    skills: card.skills,
+    skills: stats.skills,
     ...(card.imageSrc === undefined ? {} : { imageSrc: card.imageSrc }),
     status: 'active',
   };
