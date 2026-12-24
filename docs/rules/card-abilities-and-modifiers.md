@@ -98,8 +98,13 @@
   Test: [`packages/engine/src/handle_random.test.ts › PickAtRandom › picks $what from the set only`](../../packages/engine/src/handle_random.test.ts#L41)
   Test: [`packages/engine/src/handle_random.test.ts › PickAtRandom › refuses to pick from $what`](../../packages/engine/src/handle_random.test.ts#L84)
 - A count the players keep on the scenario card (time, the strength of the abyss: resources placed there "as time") is tokens, so it has no upper limit ([Tokens, Running out of](https://arkhamdb.com/rules#Tokens_Running_out_of)) and never goes below 0 ([Modifiers](https://arkhamdb.com/rules#Modifiers)). The app keeps it under the name the players give it; the players step it by hand one at a time, so a step below 0 is refused rather than resolved as far as it goes.
-  Test: [`packages/engine/src/handle_counters.test.ts › scenario counters › refuses $what, with Time at 1`](../../packages/engine/src/handle_counters.test.ts#L97)
-  Test: [`packages/engine/src/handle_counters.test.ts › scenario counters › raises and lowers Time, logging where it came from`](../../packages/engine/src/handle_counters.test.ts#L22)
+  Test: [`packages/engine/src/handle_counters.test.ts › scenario counters › refuses $what, with Time at 1`](../../packages/engine/src/handle_counters.test.ts#L109)
+  Test: [`packages/engine/src/handle_counters.test.ts › scenario counters › raises and lowers Time, logging where it came from`](../../packages/engine/src/handle_counters.test.ts#L34)
+  - A scenario's setup can start such a count at a value: The Depths of Yoth puts 1 resource under "Current Depth". Card text then reads it ("X is the current depth level", 0 while there is no count) and changes it (act 1b adds 1 as it advances).
+    Test: [`packages/engine/src/setup.test.ts › compileSetup startCounter (Current Depth, The Depths of Yoth) › starts the game with the counter Current Depth at 1`](../../packages/engine/src/setup.test.ts#L1666)
+    Test: [`packages/engine/src/handle_counters.test.ts › Current Depth on the scenario card (The Depths of Yoth) › gives the Abandoned Site shroud 3 with Current Depth at 3`](../../packages/engine/src/handle_counters.test.ts#L142)
+    Test: [`packages/engine/src/handle_counters.test.ts › Current Depth on the scenario card (The Depths of Yoth) › gives the Abandoned Site shroud 0 while the game keeps no Current Depth`](../../packages/engine/src/handle_counters.test.ts#L136)
+    Test: [`packages/engine/src/handle_counters.test.ts › Current Depth on the scenario card (The Depths of Yoth) › adds 1 to Current Depth as act 1 advances`](../../packages/engine/src/handle_counters.test.ts#L150)
 - A modified value is the printed value plus all active modifiers, applied together and recalculated whenever one starts or stops. A result below zero counts as zero.
   Test: [`packages/engine/src/modifiers.test.ts › effectiveValue › never goes below 0, e.g. -5 shroud on the study (shroud 3)`](../../packages/engine/src/modifiers.test.ts#L86)
   Test: [`packages/engine/src/modifiers.test.ts › skillValues › never goes below 0: intellect 2 with -5`](../../packages/engine/src/modifiers.test.ts#L245)
