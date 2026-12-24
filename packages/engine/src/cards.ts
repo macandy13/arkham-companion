@@ -201,6 +201,14 @@ export interface CardStats {
    * its end of the world). The doom on every other card still goes (`doomRemoval`).
    */
   keepsEnemyDoom?: true;
+  /**
+   * A last agenda after which the scenario goes on: "There is no longer an agenda deck, but the
+   * scenario is not over. Until the end of the scenario, doom that would be placed on the current
+   * agenda is instead placed on Azathoth" (Before the Black Throne's The Final Countdown). Its
+   * advance needs no resolution (`completeAdvance`), and doom for "the current agenda" then goes
+   * on the copy of `doomOn` in play (`handleMoveTokens`).
+   */
+  goesOnWithoutAgenda?: { doomOn: CardCode };
   /** ArkhamDB encounter set the card belongs to; absent for player cards. */
   encounterCode?: EncounterSetCode;
   /** Number of physical copies in the product; treated as 1 when absent. */

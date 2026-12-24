@@ -33,7 +33,11 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
   if ((cmd.to === 'currentAgenda' || cmd.from === 'currentAgenda') && agendas.length > 1)
     return whichAgenda(ctx, state, cmd, agendas);
   const from = resolveHolder(state, cmd.from, cmd.token);
-  const to = resolveHolder(state, cmd.to, cmd.token);
+  const to = resolveHolder(
+    state,
+    doomHolderWithoutAgenda(ctx, state, cmd.to, cmd.token),
+    cmd.token,
+  );
   const wanted = wantedAmount(state, cmd, to);
   if (wanted !== 'all') {
     const upTo = typeof cmd.amount === 'object' && 'upTo' in cmd.amount;
@@ -87,6 +91,29 @@ function whichAgenda(
       commands: [{ ...cmd, from: named(cmd.from, id), to: named(cmd.to, id) }],
     })),
   });
+}
+
+/**
+ * Where doom for "the current agenda" goes once the agenda deck has run out and the scenario goes
+ * on: onto the card its last agenda names ("doom that would be placed on the current agenda is
+ * instead placed on Azathoth", `CardStats.goesOnWithoutAgenda`). Every other holder, and doom
+ * while an agenda is current, stays as it is.
+ */
+function doomHolderWithoutAgenda(
+  ctx: EngineContext,
+  state: GameState,
+  holder: TokenHolder,
+  token: TokenKind,
+): TokenHolder {
+  if (holder !== 'currentAgenda' || token !== 'doom') return holder;
+  if (currentCardIds(state, 'agenda').length > 0) return holder;
+  const cards = Object.values(state.cards);
+  const doomOn = cards
+    .filter((card) => card.zone.kind === 'outOfGame')
+    .map((card) => cardStats(ctx.cards, card.code).goesOnWithoutAgenda?.doomOn)
+    .find((code) => code !== undefined);
+  const instead = cards.find((card) => card.code === doomOn && isInPlay(state, card));
+  return instead ? { card: instead.id } : holder;
 }
 
 function resolveHolder(state: GameState, holder: TokenHolder, token: TokenKind): ResolvedHolder {
