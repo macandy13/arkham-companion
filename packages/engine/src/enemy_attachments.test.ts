@@ -202,7 +202,7 @@ describe('an act granting a keyword to each copy of one enemy', () => {
   it.each([
     { enemy: 'a Yithian Observer', card: yithianObserver, keywords: [{ name: 'aloof' }] },
     { enemy: 'any other enemy', card: plainGhoul, keywords: [] },
-  ])('gives $enemy aloof, keywords $keywords', ({ card, keywords }) => {
+  ])('gives $enemy the keywords $keywords', ({ card, keywords }) => {
     const { context, state } = newGame()
       .withLocation(hall, location)
       .withInvestigator(alice, { locationId: hall })

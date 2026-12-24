@@ -53,8 +53,8 @@ export interface KeywordGrant {
   exceptTraits?: readonly Trait[];
   /**
    * Only a card with one of these codes gains it ("Each copy of Yithian Observer gains aloof", The
-   * City of Archives' act 1a): a grant naming a card by title, which `of: 'eachEnemy'` then narrows.
-   * Any card when absent.
+   * City of Archives' act 1a), narrowing `of: 'eachEnemy'`. A copy is defined by title (RR "Copy"),
+   * so a scenario lists every code that prints the title it names. Any card when absent.
    */
   codes?: readonly CardCode[];
   /**
