@@ -251,7 +251,7 @@ describe('logConditionHolds', () => {
       true,
     ],
     [
-      'the bag holds more tablet tokens than elder thing tokens, of which it holds as many: none',
+      'the bag holds more tablet tokens than elder thing tokens, with none of either',
       { kind: 'chaosBag', token: 'tablet', moreThan: 'elderThing' },
       false,
     ],
