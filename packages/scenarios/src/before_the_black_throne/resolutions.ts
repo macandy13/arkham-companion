@@ -58,7 +58,7 @@ const weaveTheBarrier: readonly ResolutionStep[] = [
   { kind: 'endCampaign', result: 'won' },
 ];
 
-/** R5: the investigators sign the Black Book; the campaign is won…? */
+/** R5: the investigators sign the Black Book; the campaign is won at the price of their trauma. */
 const signTheBlackBook: readonly ResolutionStep[] = [
   defeatedGoInsane,
   record(CIRCLE_STORY.azathothSlumbers),
@@ -84,8 +84,9 @@ const theBlackBook: readonly ResolutionStep[] = [
 
 /**
  * Before the Black Throne's resolutions: R1 from Azathoth's 10th doom and when no resolution was
- * reached, R2, R3 and R4 from act 3's back by the log, R5 from R4's answer. The investigators win
- * the campaign with R2, R3 and R5 and lose it with R1. The epilogue is read from the book.
+ * reached, R2, R3 and R4 from act 3's back (the lead picks among those the log opens), R5 from
+ * R4's answer. The investigators win the campaign with R2, R3 and R5 and lose it with R1. The
+ * epilogue is read from the book.
  */
 export const blackThroneResolutions: ScenarioResolutions = {
   byId: {
