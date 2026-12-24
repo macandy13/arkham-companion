@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  advanceAct,
   blankAct,
   blankAgenda,
   blankLocation,
@@ -33,7 +34,7 @@ describe('an advanced act its reverse side placed (Turn Back Time)', () => {
       .withAct(chamber, blankAct('the_chamber_of_still_remains'))
       .start();
 
-    const after = stateAfter(context, state, { type: 'Advance', deck: 'act' });
+    const after = stateAfter(context, state, advanceAct());
 
     expect(after.cards[ruins]?.zone).toEqual(victoryDisplay);
     expect(after.act.current).toBe(chamber);
@@ -47,7 +48,7 @@ describe('an advanced act its reverse side placed (Turn Back Time)', () => {
       .withAct(chamber, blankAct('the_chamber_of_still_remains'))
       .start();
 
-    const after = stateAfter(context, state, { type: 'Advance', deck: 'act' });
+    const after = stateAfter(context, state, advanceAct());
 
     expect(after.cards[plainAct]?.zone).toEqual({ kind: 'outOfGame' });
     expect(after.act.current).toBe(chamber);
