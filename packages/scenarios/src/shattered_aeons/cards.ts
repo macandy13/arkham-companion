@@ -1,6 +1,6 @@
 import {
   advanceAct,
-  atLocation,
+  attachedTo,
   cardCode,
   cardDbFrom,
   decisionId,
@@ -132,7 +132,7 @@ const gatewaysToOtherTimes = [
     whenAdvanced(
       move(
         setAsideCopy(codes.relicOfAgesUnleashTheTimestream),
-        atLocation(onlyCopy(codes.aPocketInTime)),
+        attachedTo(onlyCopy(codes.aPocketInTime)),
       ),
     ),
   ),

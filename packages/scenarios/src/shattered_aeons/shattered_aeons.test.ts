@@ -11,10 +11,12 @@ import {
   explorationDeck,
   instanceId,
   investigatorId,
+  neighbours,
   scenario,
   scenarioDeck,
   skillTestSuggestion,
   type CampaignLog,
+  type CardCode,
   type ChaosToken,
   type Command,
   type Difficulty,
@@ -261,6 +263,26 @@ describe('Shattered Aeons skull token in Roland’s test at the Nexus of N’kai
 });
 
 describe('Shattered Aeons agendas', () => {
+  const creepingDarkness = instanceId(`${codes.creepingDarkness}#1`);
+
+  it.each([1, 2])(
+    'shuffles the encounter discard pile, Creeping Darkness in it, into the encounter deck as agenda %i advances',
+    (stage) => {
+      const atStage =
+        stage === 1 ? started(logWith({})) : stateAfter(ctx, started(logWith({})), advanceAgenda);
+      const discarded = stateAfter(ctx, atStage, {
+        type: 'MoveCard',
+        cardId: creepingDarkness,
+        to: { kind: 'encounterDiscard' },
+      });
+
+      const advanced = stateAfter(ctx, discarded, advanceAgenda);
+
+      expect(codesIn(advanced, { kind: 'encounterDiscard' })).toEqual([]);
+      expect(advanced.cards[creepingDarkness]?.zone).toEqual({ kind: 'encounterDeck' });
+    },
+  );
+
   it('spawns the set-aside Formless Spawn in the Nexus of N’kai as agenda 1 advances', () => {
     const state = stateAfter(ctx, started(logWith({})), advanceAgenda);
 
@@ -328,7 +350,7 @@ describe('Shattered Aeons acts 1 to 3', () => {
       advanceAct,
     );
 
-    expect(namesIn(state, atLocation(pocketInTime))).toContain('Relic of Ages');
+    expect(state.cards[relic]?.zone).toEqual({ kind: 'attachedTo', hostId: pocketInTime });
   });
 
   it('leaves the Relic of Ages set aside as act 2 advances when the investigators found it', () => {
@@ -403,19 +425,24 @@ describe('Shattered Aeons act 4', () => {
     },
   );
 
-  it.each<{ act: string; resolution: string }>([
-    { act: 'paradiseLost', resolution: SHATTERED_AEONS_RESOLUTIONS.savedTheSerpents },
-    { act: 'timelock', resolution: SHATTERED_AEONS_RESOLUTIONS.savedTheYithians },
+  it.each<{ act: string; code: CardCode; resolution: string }>([
+    {
+      act: 'Paradise Lost',
+      code: codes.paradiseLost,
+      resolution: SHATTERED_AEONS_RESOLUTIONS.savedTheSerpents,
+    },
+    {
+      act: 'Timelock',
+      code: codes.timelock,
+      resolution: SHATTERED_AEONS_RESOLUTIONS.savedTheYithians,
+    },
   ])(
     'ends the game with $resolution as $act advances, the players having advanced to it from Mend the Shatter after accepting the offer',
-    ({ act, resolution }) => {
-      const otherAct = instanceId(
-        `${act === 'paradiseLost' ? codes.paradiseLost : codes.timelock}#1`,
-      );
+    ({ code, resolution }) => {
       const state = stateAfter(
         ctx,
         atMendTheShatter(),
-        { type: 'Advance', deck: 'act', to: otherAct },
+        { type: 'Advance', deck: 'act', to: instanceId(`${code}#1`) },
         answer('itIsDone', 'acceptedAnOffer'),
         advanceAct,
       );
@@ -423,6 +450,25 @@ describe('Shattered Aeons act 4', () => {
       expect(state.meta).toMatchObject({ ended: true, resolution });
     },
   );
+});
+
+describe('Shattered Aeons connections', () => {
+  it('connects the Nexus to Yuggoth and A Pocket in Time, and A Pocket in Time to Mu', () => {
+    const yuggoth = instanceId(`${codes.yuggoth}#1`);
+    const mu = instanceId(`${codes.mu}#1`);
+    const state = stateAfter(
+      ctx,
+      started(logWith({})),
+      { type: 'PutLocationIntoPlay', locationId: yuggoth, mapId: NKAI },
+      { type: 'PutLocationIntoPlay', locationId: pocketInTime, mapId: NKAI },
+      { type: 'PutLocationIntoPlay', locationId: mu, mapId: NKAI },
+    );
+
+    expect([...neighbours(ctx, state, nexus)].sort()).toEqual([pocketInTime, yuggoth].sort());
+    expect(neighbours(ctx, state, yuggoth)).toEqual([nexus]);
+    expect([...neighbours(ctx, state, pocketInTime)].sort()).toEqual([mu, nexus].sort());
+    expect(neighbours(ctx, state, mu)).toEqual([pocketInTime]);
+  });
 });
 
 describe('Shattered Aeons Shores of R’lyeh', () => {
@@ -439,15 +485,19 @@ describe('Shattered Aeons Shores of R’lyeh', () => {
 });
 
 describe('Shattered Aeons resolutions', () => {
-  /** Roland's and Daisy's campaign game, ended. */
+  /** Roland's and Daisy's campaign game, ended with Mu (Victory 1) in the victory display. */
   function ended(): GameState {
-    const state = started(logWith({}));
+    const state = stateAfter(ctx, started(logWith({})), {
+      type: 'MoveCard',
+      cardId: instanceId(`${codes.mu}#1`),
+      to: { kind: 'victoryDisplay' },
+    });
     return { ...state, meta: { ...state.meta, ended: true } };
   }
   const outcome = (id: ResolutionId): ScenarioOutcome => ({ kind: 'resolution', id });
   const resolutionKey = 'scenario.shatteredAeons.resolution';
 
-  it('mends the tear in time with Resolution 1: 2 physical and 2 mental trauma, victory points plus 5 experience, and wins the campaign', () => {
+  it('mends the tear in time with Resolution 1: 2 physical and 2 mental trauma, Mu’s victory point plus 5 experience, and wins the campaign', () => {
     expect(
       resolutionSummary(
         campaign.proposeResolution(
@@ -464,6 +514,8 @@ describe('Shattered Aeons resolutions', () => {
       'AddTrauma mental 2',
       'AddTrauma mental 2',
       `${resolutionKey}.relicLocations`,
+      'AwardXp 1',
+      'AwardXp 1',
       'AwardXp 5',
       'AwardXp 5',
       'EndCampaign',
@@ -490,7 +542,7 @@ describe('Shattered Aeons resolutions', () => {
     ).toEqual([`${story.fabricOfTimeUnwoven}: true`, 'MarkInsane', 'MarkInsane', 'EndCampaign']);
   });
 
-  it('records that the investigators turned back time with Resolution 5, the campaign going on', () => {
+  it('records that the investigators turned back time with Resolution 5 and earns Mu’s victory point, the campaign going on', () => {
     expect(
       resolutionSummary(
         campaign.proposeResolution(
@@ -500,6 +552,11 @@ describe('Shattered Aeons resolutions', () => {
           outcome(SHATTERED_AEONS_RESOLUTIONS.turnedBackTime),
         ),
       ),
-    ).toEqual([`${story.turnedBackTime}: true`, `${resolutionKey}.relicLocations`]);
+    ).toEqual([
+      `${story.turnedBackTime}: true`,
+      `${resolutionKey}.relicLocations`,
+      'AwardXp 1',
+      'AwardXp 1',
+    ]);
   });
 });

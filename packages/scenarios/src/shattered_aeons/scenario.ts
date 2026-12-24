@@ -63,7 +63,13 @@ const vengeanceFromTheLeadsDeck: SetupStep = {
   then: [byHand('vengeance')],
 };
 
-/** "-2 (-4 instead if the Relic of Ages is at your location)", or -3 and -5 on Hard and Expert. */
+/**
+ * "-2 (-4 instead if the Relic of Ages is at your location)", or -3 and -5 on Hard and Expert. The
+ * app sees the encounter copy, Unleash the Timestream, wherever it is in play: attached to your
+ * location or controlled by an investigator there. A relic from a player's deck, which the
+ * investigators found or swapped in for Repossess the Past, it can't see: the players read -4 (or
+ * -5) for it by hand, as the token's text says, when they confirm the test.
+ */
 function relicHere(otherwise: number, withRelic: number): CountedToken {
   return {
     kind: 'when',
