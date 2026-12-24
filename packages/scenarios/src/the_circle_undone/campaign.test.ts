@@ -5,7 +5,10 @@ import {
   atDeathsDoorstep,
   CIRCLE_STORY,
   disappearanceAtTheTwilightEstate,
+  forTheGreaterGood,
   theCircleUndone,
+  theSecretName,
+  theWagesOfSin,
   theWitchingHour,
 } from '../index';
 
@@ -232,4 +235,141 @@ describe("The Circle Undone: the Lodge's question before The Secret Name", () =>
   ])('writes $writes when the investigators $answer', ({ answer, writes }) => {
     expect(written(answers[answer])).toEqual(writes);
   });
+});
+
+describe('The Circle Undone: Interlude III after For the Greater Good', () => {
+  const yes = { kind: 'flag', value: true } as const;
+  /**
+   * The team's log after For the Greater Good, as members of the Lodge holding Gilman's Journal
+   * and the Worn Crucifix, with the flags `notes` written.
+   */
+  const afterGreaterGood = (...notes: string[]) =>
+    makeCampaignLog({
+      scenarioIds: theCircleUndone.scenarios,
+      playedScenarios: [
+        disappearanceAtTheTwilightEstate.id,
+        theWitchingHour.id,
+        atDeathsDoorstep.id,
+        theSecretName.id,
+        theWagesOfSin.id,
+        forTheGreaterGood.id,
+      ].map((scenarioId) => ({ scenarioId, outcome: { kind: 'noResolution' } as const })),
+      playedInterludes: [
+        interludeId('your-fate'),
+        interludeId('the-price-of-progress'),
+        interludeId('tell-the-lodge'),
+      ],
+      position: 6,
+      story: {
+        [CIRCLE_STORY.membersOfTheLodge]: yes,
+        [CIRCLE_STORY.mementosDiscovered]: {
+          kind: 'list',
+          entries: ["Gilman's Journal", 'Worn Crucifix'],
+        },
+        ...Object.fromEntries(notes.map((note) => [note, yes])),
+      },
+    });
+  /** The answers to Carl Sanford's request for the mementos. */
+  const answers = { give: 0, lie: 1 };
+  /** The commands the interlude writes for `log` when the investigators `answer`. */
+  const written = (log: ReturnType<typeof afterGreaterGood>, answer: keyof typeof answers) => {
+    const interlude = campaign.findDueInterlude(theCircleUndone, log);
+    const proposal = interlude && campaign.proposeInterlude(log, interlude, [answers[answer]]);
+    return proposal?.kind === 'changes'
+      ? proposal.changes.flatMap((change) => (change.kind === 'command' ? [change.command] : []))
+      : [];
+  };
+  const flag = (key: string) => ({ type: 'RecordStory', key, value: yes });
+  const noMementos = {
+    type: 'RecordStory',
+    key: CIRCLE_STORY.mementosDiscovered,
+    value: { kind: 'list', entries: [] },
+  };
+
+  it('is due once Resolution 1 opened the puzzle box for members of the Lodge', () => {
+    const afterR1 = afterGreaterGood(CIRCLE_STORY.discoveredHowToOpenThePuzzleBox);
+
+    expect(campaign.findDueInterlude(theCircleUndone, afterR1)?.id).toBe(
+      interludeId('the-inner-circle'),
+    );
+  });
+
+  it.each<{ resolution: string; notes: string[]; members: boolean }>([
+    {
+      resolution: 'Resolution 2, hidden from the Lodge',
+      notes: [CIRCLE_STORY.discoveredHowToOpenThePuzzleBox],
+      members: false,
+    },
+    {
+      resolution: 'Resolution 3, the guardian defeated',
+      notes: [CIRCLE_STORY.guardianOfTheTrapEmergedAndWasDefeated],
+      members: true,
+    },
+  ])('is skipped after $resolution', ({ notes, members }) => {
+    const log = afterGreaterGood(...notes);
+    const story = members
+      ? log.story
+      : { ...log.story, [CIRCLE_STORY.membersOfTheLodge]: { kind: 'flag' as const, value: false } };
+
+    expect(campaign.findDueInterlude(theCircleUndone, { ...log, story })).toBeUndefined();
+  });
+
+  it.each<{ answer: keyof typeof answers }>([{ answer: 'give' }, { answer: 'lie' }])(
+    'ends with the deck upgrade R1 left to it when the investigators $answer their mementos',
+    ({ answer }) => {
+      const afterR1 = afterGreaterGood(CIRCLE_STORY.discoveredHowToOpenThePuzzleBox);
+      const interlude = campaign.findDueInterlude(theCircleUndone, afterR1);
+      const proposal =
+        interlude && campaign.proposeInterlude(afterR1, interlude, [answers[answer]]);
+
+      expect(proposal?.kind === 'changes' && proposal.changes.at(-1)).toEqual({
+        kind: 'byHand',
+        textKey: 'scenario.forTheGreaterGood.resolution.upgradeDecks',
+      });
+    },
+  );
+
+  it.each<{
+    story: string;
+    notes: string[];
+    answer: keyof typeof answers;
+    result: string;
+    writes: unknown[];
+  }>([
+    {
+      story: 'rescued Josef and told the Lodge about the coven',
+      notes: [CIRCLE_STORY.rescuedJosef, CIRCLE_STORY.toldTheLodgeAboutTheCoven],
+      answer: 'give',
+      result: 'crosses off the mementos and joins the Inner Circle',
+      writes: [noMementos, flag(CIRCLE_STORY.inductedIntoTheInnerCircle)],
+    },
+    {
+      story: 'rescued Josef but hid the coven',
+      notes: [CIRCLE_STORY.rescuedJosef, CIRCLE_STORY.hidTheirKnowledgeOfTheCoven],
+      answer: 'give',
+      result: 'only crosses off the mementos',
+      writes: [noMementos],
+    },
+    {
+      story: 'found Josef alive but did not rescue him and told the Lodge about the coven',
+      notes: [CIRCLE_STORY.josefIsAlive, CIRCLE_STORY.toldTheLodgeAboutTheCoven],
+      answer: 'give',
+      result: 'only crosses off the mementos',
+      writes: [noMementos],
+    },
+    {
+      story: 'rescued Josef and told the Lodge about the coven',
+      notes: [CIRCLE_STORY.rescuedJosef, CIRCLE_STORY.toldTheLodgeAboutTheCoven],
+      answer: 'lie',
+      result: 'keeps the mementos hidden',
+      writes: [flag(CIRCLE_STORY.keptTheirMementosHidden)],
+    },
+  ])(
+    '$result when investigators who $story $answer their mementos',
+    ({ notes, answer, writes }) => {
+      const afterR1 = afterGreaterGood(CIRCLE_STORY.discoveredHowToOpenThePuzzleBox, ...notes);
+
+      expect(written(afterR1, answer)).toEqual(writes);
+    },
+  );
 });
