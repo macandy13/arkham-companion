@@ -102,6 +102,7 @@ export const UNION_AND_DISILLUSION_CODES = {
   jeromesGeist: cardCode('05263b'),
   pennysGeist: cardCode('05264b'),
   valentinosGeist: cardCode('05265b'),
+  whippoorwill: cardCode('05266'),
   watchersGaze: cardCode('05272'),
   theSpectralWatcher: TWILIGHT_ESTATE_CODES.theSpectralWatcher,
   watchersGrasp: DEATHS_DOORSTEP_CODES.watchersGrasp,
@@ -226,11 +227,11 @@ const toTheGeistTrap: Ability = whenAdvanced(revealLocation(onlyCopy(codes.theGe
 
 /**
  * "Shuffle each remaining set-aside [cards] into the encounter deck, along with the encounter
- * discard pile": each card moves in shuffled, so the deck is shuffled even with an empty discard.
+ * discard pile", as one shuffle: the discard pile goes in first, then each card moves in
+ * shuffled, since a card is not shuffled into an empty deck on its own.
  */
 function shuffleRemainingIntoEncounterDeck(cards: Parameters<typeof eachInZone>[1]): Ability {
   return whenAdvanced(
-    // The discard pile goes in first: a card is not shuffled into an empty deck on its own.
     shuffleEncounterDiscard(),
     forEachCard(eachInZone(setAside, cards), move(thatCard(), encounterDeck, 'shuffled')),
   );
@@ -501,7 +502,7 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'hunter' }, { name: 'retaliate' }],
   }),
   build.enemy({
-    code: '05266',
+    code: codes.whippoorwill,
     name: 'Whippoorwill',
     traits: ['Creature'],
     quantity: 3,

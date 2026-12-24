@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  boardView,
   campaign,
   cardDbWith,
   emptyState,
@@ -44,10 +45,24 @@ const codes = UNION_AND_DISILLUSION_CODES;
 const islandMap: Zone = { kind: 'location', mapId: UNVISITED_ISLE_MAP };
 const setAsideZone: Zone = { kind: 'setAside' };
 
-/** A log holding each of `flags` as a true flag, and the heretics unleashed when given. */
+/** Stands in `logWith`'s flags for "The witches' spell was cast.", the `false` record. */
+const SPELL_CAST = 'spellCast';
+const spellCast: CampaignLog['story'] = {
+  [CIRCLE_STORY.witchesSpellWasBroken]: { kind: 'flag', value: false },
+};
+
+/**
+ * A log holding each of `flags` as a true flag (`SPELL_CAST` as the spell's `false` record), and the
+ * heretics unleashed when given.
+ */
 function logWith(flags: readonly string[], hereticsUnleashed?: number): CampaignLog['story'] {
   return {
-    ...Object.fromEntries(flags.map((key) => [key, { kind: 'flag', value: true } as const])),
+    ...(flags.includes(SPELL_CAST) ? spellCast : {}),
+    ...Object.fromEntries(
+      flags
+        .filter((key) => key !== SPELL_CAST)
+        .map((key) => [key, { kind: 'flag', value: true } as const]),
+    ),
     ...(hereticsUnleashed === undefined
       ? {}
       : { [CIRCLE_STORY.hereticsUnleashed]: { kind: 'count', value: hereticsUnleashed } as const }),
@@ -262,6 +277,57 @@ describe("Union and Disillusion's acts advancing", () => {
     ]);
   });
 
+  /** Act 3, Beyond the Mist (v. I) for the Lodge, advancing. */
+  const pastBeyondTheMist = (state: GameState) =>
+    runFrom(ctx, state, [{ type: 'Advance', deck: 'act' }]).state;
+
+  it.each<{
+    act: string;
+    from: (initial: GameState) => GameState;
+    advance: (state: GameState) => GameState;
+  }>([
+    { act: 'Fated Souls', from: (initial) => initial, advance: pastFatedSouls },
+    { act: 'Beyond the Mist (v. I)', from: pastFatedSouls, advance: pastBeyondTheMist },
+  ])(
+    'shuffles a Whippoorwill from the encounter discard pile back into the encounter deck when $act advances',
+    ({ from, advance }) => {
+      const current = from(started({ story: logWith([CIRCLE_STORY.sidedWithTheLodge]) }));
+      const whippoorwill = Object.values(current.cards).find(
+        (card) => card.code === codes.whippoorwill && card.zone.kind === 'encounterDeck',
+      )!.id;
+      const discarded = runFrom(ctx, current, [
+        { type: 'MoveCard', cardId: whippoorwill, to: { kind: 'encounterDiscard' } },
+      ]).state;
+      const state = advance(discarded);
+
+      expect([
+        codesIn(state, { kind: 'encounterDiscard' }),
+        state.cards[whippoorwill]!.zone,
+      ]).toEqual([[], { kind: 'encounterDeck' }]);
+    },
+  );
+
+  it('connects the Forbidding Shore and The Geist-Trap to each Unvisited Isle in play once Fated Souls advances', () => {
+    const state = pastFatedSouls(started());
+    const board = boardView(ctx, state);
+    const islesInPlay = UNVISITED_ISLES.filter((isle) => codesIn(state, islandMap).includes(isle));
+    const nextTo = (code: CardCode) =>
+      board
+        .connectedTo(onlyCopyOf(state, code))
+        .map((id) => state.cards[id]!.code)
+        .sort();
+
+    expect([
+      nextTo(codes.miskatonicRiver),
+      nextTo(codes.forbiddingShore),
+      nextTo(codes.theGeistTrap),
+    ]).toEqual([
+      [codes.forbiddingShore],
+      [codes.miskatonicRiver, ...islesInPlay].sort(),
+      [...islesInPlay].sort(),
+    ]);
+  });
+
   it('keeps the coven’s lit brazier on The Geist-Trap when Fated Souls puts it into play', () => {
     const state = pastFatedSouls(started({ story: logWith([CIRCLE_STORY.sidedWithTheCoven]) }));
     const trap = state.cards[onlyCopyOf(state, codes.theGeistTrap)]!;
@@ -272,7 +338,7 @@ describe("Union and Disillusion's acts advancing", () => {
   it.each<{ spell: string; story: CampaignLog['story']; players: number; atTheTrap: CardCode[] }>([
     {
       spell: 'cast',
-      story: logWith([CIRCLE_STORY.sidedWithTheLodge]),
+      story: logWith([CIRCLE_STORY.sidedWithTheLodge, SPELL_CAST]),
       players: 2,
       atTheTrap: [codes.anetteMason],
     },
@@ -519,8 +585,8 @@ describe('Union and Disillusion resolutions', () => {
       records: CIRCLE_STORY.carlSanfordPossessesTheSecretsOfTheUniverse,
     },
     {
-      log: 'Josef alive and 1 heretic unleashed',
-      story: logWith([CIRCLE_STORY.josefIsAlive], 1),
+      log: 'the spell cast, Josef alive and 1 heretic unleashed',
+      story: logWith([SPELL_CAST, CIRCLE_STORY.josefIsAlive], 1),
       records: CIRCLE_STORY.carlSanfordPossessesTheSecretsOfTheUniverse,
     },
     {
@@ -538,7 +604,7 @@ describe('Union and Disillusion resolutions', () => {
     },
     {
       log: 'the spell cast, Josef in the mist and 4 heretics unleashed',
-      story: logWith([CIRCLE_STORY.josefDisappearedIntoTheMist], 4),
+      story: logWith([SPELL_CAST, CIRCLE_STORY.josefDisappearedIntoTheMist], 4),
       records: CIRCLE_STORY.anetteMasonIsPossessedByEvil,
     },
   ])('records $records when no resolution was reached with $log', ({ story, records }) => {
