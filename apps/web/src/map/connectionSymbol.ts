@@ -28,6 +28,8 @@ export function connectionGlyph(symbol: LocationSymbol, s: number): string {
       return `M ${-s} ${-s * 0.7} H ${s} M 0 ${-s * 0.7} V ${s}`;
     case 'double_slash':
       return `M ${-s * 0.9} ${s * 0.5} L ${-s * 0.2} ${-s * 0.7} M ${s * 0.2} ${s * 0.7} L ${s * 0.9} ${-s * 0.5}`;
+    case 'slash':
+      return `M ${-s * 0.6} ${s * 0.8} L ${s * 0.6} ${-s * 0.8}`;
     case 'heart':
       return `M 0 ${s} C ${-s * 1.3} 0 ${-s * 0.7} ${-s * 1.2} 0 ${-s * 0.4} C ${s * 0.7} ${-s * 1.2} ${s * 1.3} 0 0 ${s} Z`;
     case 'star':

@@ -1,0 +1,128 @@
+import type {
+  AbilityCondition,
+  ResolutionStep,
+  ScenarioResolutions,
+  StoryValue,
+} from '@arkham/engine';
+import { CIRCLE_STORY } from '../the_circle_undone/story';
+import { UNION_AND_DISILLUSION_RESOLUTIONS } from './cards';
+
+/** Translation key prefix for the steps the players do by hand. */
+const byHandKeyPrefix = 'scenario.unionAndDisillusion.resolution';
+const yes: StoryValue = { kind: 'flag', value: true };
+
+const record = (key: string): ResolutionStep => ({ kind: 'record', key, value: yes });
+const byHand = (step: string): ResolutionStep => ({
+  kind: 'byHand',
+  textKey: `${byHandKeyPrefix}.${step}`,
+});
+const flag = (key: string, value = true): AbilityCondition => ({
+  kind: 'story',
+  story: { kind: 'flag', key, value },
+});
+
+/**
+ * Act 3 (v. II)'s back: "Remove all [cultist] tokens from the chaos bag … for the remainder of the
+ * campaign." Setup used that version for investigators who sided with the coven, are deceiving the
+ * Lodge and were inducted into the Inner Circle; the players remove the tokens by hand if they
+ * advanced it, since the bag may hold any number of them.
+ */
+const removeCultistTokens: ResolutionStep = {
+  kind: 'when',
+  condition: {
+    kind: 'allOf',
+    conditions: [
+      flag(CIRCLE_STORY.sidedWithTheCoven),
+      flag(CIRCLE_STORY.deceivingTheLodge),
+      flag(CIRCLE_STORY.inductedIntoTheInnerCircle),
+    ],
+  },
+  then: [byHand('removeCultistTokens')],
+};
+
+/**
+ * R8, where R3, R4, R6 and R7 end: the Puzzle Box leaves the investigators' decks, the missing
+ * persons found alive join (by hand: the Missing Persons section isn't in the app's log), then
+ * the victory display's experience and the deck upgrade.
+ */
+const returnToTheRiverbank: readonly ResolutionStep[] = [
+  removeCultistTokens,
+  byHand('removePuzzleBox'),
+  byHand('missingPersons'),
+  { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true },
+  byHand('upgradeDecks'),
+];
+
+/** R3 and R6: the Lodge's ritual bound the revenant for Carl Sanford. */
+const sanfordPossessesTheSecrets: readonly ResolutionStep[] = [
+  record(CIRCLE_STORY.carlSanfordPossessesTheSecretsOfTheUniverse),
+  ...returnToTheRiverbank,
+];
+
+/** R4 and R7: the broken ritual let the revenant take Anette Mason. */
+const anettePossessed: readonly ResolutionStep[] = [
+  record(CIRCLE_STORY.anetteMasonIsPossessedByEvil),
+  ...returnToTheRiverbank,
+];
+
+const spellBroken = flag(CIRCLE_STORY.witchesSpellWasBroken);
+const josefSafe: AbilityCondition = {
+  kind: 'anyOf',
+  conditions: [flag(CIRCLE_STORY.rescuedJosef), flag(CIRCLE_STORY.josefIsAlive)],
+};
+const fewHereticsUnleashed: AbilityCondition = {
+  kind: 'not',
+  condition: {
+    kind: 'story',
+    story: { kind: 'atLeastCount', key: CIRCLE_STORY.hereticsUnleashed, count: 2 },
+  },
+};
+
+/**
+ * R5's comparison: the first bullet ("The witches' spell was broken. The investigators rescued
+ * Josef / Josef is alive and well. 1 or fewer heretics were unleashed unto Arkham.") has more true
+ * statements than the second, its opposite, when at least two of its three hold.
+ */
+const firstBulletHasMore: AbilityCondition = {
+  kind: 'anyOf',
+  conditions: [
+    { kind: 'allOf', conditions: [spellBroken, josefSafe] },
+    { kind: 'allOf', conditions: [spellBroken, fewHereticsUnleashed] },
+    { kind: 'allOf', conditions: [josefSafe, fewHereticsUnleashed] },
+  ],
+};
+
+/**
+ * R5: the investigators fled the island, and the log decides how the ritual ended: R6 when the
+ * first bullet has more true statements, R7 when the second has.
+ */
+const fled: readonly ResolutionStep[] = [
+  {
+    kind: 'when',
+    condition: firstBulletHasMore,
+    then: sanfordPossessesTheSecrets,
+    otherwise: anettePossessed,
+  },
+];
+
+/**
+ * Union and Disillusion's resolutions: R1 from The Binding Rite and R4 from The Broken Rite (act
+ * 4), R5 from agenda 2's back or when no resolution was reached. R1 asks Carl Sanford's question,
+ * which the players answer by picking R2 or R3 instead for now. R2 ends the campaign: the Silver
+ * Twilight Lodge wins.
+ */
+export const unionAndDisillusionResolutions: ScenarioResolutions = {
+  byId: {
+    [UNION_AND_DISILLUSION_RESOLUTIONS.bindingRite]: [byHand('isSanfordGood')],
+    [UNION_AND_DISILLUSION_RESOLUTIONS.lodgeWins]: [
+      record(CIRCLE_STORY.trueWorkOfTheLodgeHasBegun),
+      { kind: 'endCampaign', result: 'won' },
+    ],
+    [UNION_AND_DISILLUSION_RESOLUTIONS.sanfordTrickedYou]: sanfordPossessesTheSecrets,
+    [UNION_AND_DISILLUSION_RESOLUTIONS.brokenRite]: anettePossessed,
+    [UNION_AND_DISILLUSION_RESOLUTIONS.fled]: fled,
+    [UNION_AND_DISILLUSION_RESOLUTIONS.sanfordPrevails]: sanfordPossessesTheSecrets,
+    [UNION_AND_DISILLUSION_RESOLUTIONS.anettePossessed]: anettePossessed,
+  },
+  none: fled,
+};

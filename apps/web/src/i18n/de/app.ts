@@ -598,6 +598,7 @@ export const appTexts = {
       hourglass: 'Sanduhr',
       t: 'T',
       double_slash: 'Doppelstrich',
+      slash: 'Schrägstrich',
       heart: 'Herz',
       star: 'Stern',
       spade: 'Pik',

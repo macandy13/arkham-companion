@@ -325,6 +325,7 @@ export type LocationSymbol =
   | 'hourglass'
   | 't'
   | 'double_slash'
+  | 'slash'
   | 'heart'
   | 'star'
   | 'spade'
