@@ -22,6 +22,8 @@ import type {
   MoveTokens,
   PickAtRandom,
   PutLocationIntoPlay,
+  PlaceEmptySpace,
+  RemoveEmptySpace,
   RandomPickSet,
   RecordCampaignStory,
   ReleaseChaosToken,
@@ -333,6 +335,19 @@ export function recordStory(key: string, value: StoryValue): RecordCampaignStory
  */
 export function placeLocation(location: InstanceId, map: MapId, at: GridCell): PutLocationIntoPlay {
   return { type: 'PutLocationIntoPlay', locationId: location, mapId: map, at };
+}
+
+/**
+ * The players lay empty space, a facedown player card, in cell `at` of map `map`
+ * (`PlaceEmptySpace`), as Before the Black Throne's setup and cards place it.
+ */
+export function placeEmptySpace(map: MapId, at: GridCell): PlaceEmptySpace {
+  return { type: 'PlaceEmptySpace', mapId: map, at };
+}
+
+/** The players take the empty space in cell `at` of map `map` back into its owner's deck (`RemoveEmptySpace`). */
+export function removeEmptySpace(map: MapId, at: GridCell): RemoveEmptySpace {
+  return { type: 'RemoveEmptySpace', mapId: map, at };
 }
 
 /**
