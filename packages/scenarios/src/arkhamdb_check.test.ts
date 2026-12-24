@@ -33,6 +33,10 @@ import {
   UNION_AND_DISILLUSION_CODES,
   unionAndDisillusionOwnCardDefs,
 } from './union_and_disillusion/cards';
+import {
+  CLUTCHES_OF_CHAOS_CODES,
+  clutchesOfChaosOwnCardDefs,
+} from './in_the_clutches_of_chaos/cards';
 import { MIDNIGHT_MASKS_CODES, theMidnightMasksCardDefs } from './the_midnight_masks/cards';
 import { DOOM_OF_EZTLI_SETS, doomOfEztliCardDefs } from './the_doom_of_eztli/cards';
 import { untamedWildsCardDefs } from './the_untamed_wilds/cards';
@@ -105,6 +109,9 @@ const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   [UNION_AND_DISILLUSION_CODES.jeromesGeist]: ['hunter'],
   [UNION_AND_DISILLUSION_CODES.pennysGeist]: ['hunter'],
   [UNION_AND_DISILLUSION_CODES.valentinosGeist]: ['hunter', 'retaliate'],
+  // And on Anette Mason and Carl Sanford, the backs of In the Clutches of Chaos's acts 1.
+  [CLUTCHES_OF_CHAOS_CODES.anetteMason]: ['alert', 'hunter'],
+  [CLUTCHES_OF_CHAOS_CODES.carlSanford]: ['hunter', 'retaliate'],
 };
 
 /** `stats` without the keywords the check leaves out for its card (`UNCHECKED_KEYWORDS`). */
@@ -203,6 +210,7 @@ type CheckedPack =
   | 'wos'
   | 'fgg'
   | 'uad'
+  | 'icc'
   | 'cob'
   | 'tfa'
   | 'tof'
@@ -305,6 +313,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
   { campaign: 'The Circle Undone', pack: 'wos', cards: wagesOfSinOwnCardDefs },
   { campaign: 'The Circle Undone', pack: 'fgg', cards: greaterGoodOwnCardDefs },
   { campaign: 'The Circle Undone', pack: 'uad', cards: unionAndDisillusionOwnCardDefs },
+  { campaign: 'The Circle Undone', pack: 'icc', cards: clutchesOfChaosOwnCardDefs },
   {
     campaign: 'Children of Blood',
     pack: 'cob',

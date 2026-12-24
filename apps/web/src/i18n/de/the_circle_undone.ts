@@ -77,6 +77,30 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
       },
     },
+    inTheClutchesOfChaos: {
+      resolution: {
+        anettesFate: {
+          question:
+            'Anette Mason ist frei von dem Geist, der sie besessen hat. Die Ermittler müssen sich entscheiden:',
+          alone: '„Ihr habt genug Schaden angerichtet. Ab hier übernehmen wir.“',
+          askForHelp: '„Wir brauchen eure Hilfe, um das in Ordnung zu bringen.“',
+          underArrest:
+            '„Ihr seid verhaftet.“ (Nur wenn ein Ermittler das Merkmal Detektiv, Polizei oder Agentur hat.)',
+          learnSpells:
+            '„Dann bring mir bei, stärker zu werden.“ (Nur wenn ein Ermittler das Merkmal Hexer, Miskatonic oder Gelehrter hat.)',
+        },
+        sanfordsFate: {
+          question: 'Carl Sanford ist besiegt. Die Ermittler müssen sich entscheiden:',
+          alone: '„Ihr habt genug Schaden angerichtet. Ab hier übernehmen wir.“',
+          askForHelp: '„Wir brauchen eure Hilfe, um das in Ordnung zu bringen.“',
+          underArrest:
+            '„Ihr seid verhaftet.“ (Nur wenn ein Ermittler das Merkmal Detektiv, Polizei oder Agentur hat.)',
+          seizeControl:
+            '„Ihr verdient es nicht, uns zu führen.“ (Nur wenn ein Ermittler das Merkmal Hexer, Silver Twilight oder Kultist hat.)',
+        },
+        upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
+      },
+    },
   },
   scenarios: {
     disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
@@ -86,6 +110,7 @@ export const theCircleUndoneTexts = {
     theWagesOfSin: 'The Wages of Sin',
     forTheGreaterGood: 'For the Greater Good',
     unionAndDisillusion: 'Union and Disillusion',
+    inTheClutchesOfChaos: 'In the Clutches of Chaos',
   },
   campaigns: { theCircleUndone: 'The Circle Undone' },
   story: {
@@ -187,6 +212,16 @@ export const theCircleUndoneTexts = {
         yes: 'Carl Sanford besitzt die Geheimnisse des Universums.',
       },
       anetteMasonIsPossessedByEvil: { yes: 'Anette Mason ist vom Bösen besessen.' },
+      continuedAlone: { yes: 'Die Ermittler haben allein weitergemacht.' },
+      askedAnetteForAssistance: { yes: 'Die Ermittler haben Anette um Hilfe gebeten.' },
+      arrestedAnette: { yes: 'Die Ermittler haben Anette verhaftet.' },
+      anetteTaughtYouTheSpellsOfOld: { yes: 'Anette hat euch die Zauber von einst gelehrt.' },
+      askedSanfordForAssistance: { yes: 'Die Ermittler haben Sanford um Hilfe gebeten.' },
+      arrestedSanford: { yes: 'Die Ermittler haben Sanford verhaftet.' },
+      assumedControlOfTheSilverTwilightLodge: {
+        yes: 'Die Ermittler haben die Kontrolle über die Silver Twilight Lodge übernommen.',
+      },
+      doomDrawsEverCloser: { yes: 'Das Verderben rückt immer näher.' },
       mementosDiscovered: 'Entdeckte Andenken',
       hereticsUnleashed: 'Auf Arkham losgelassene Häretiker',
     },
