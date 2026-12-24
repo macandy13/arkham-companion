@@ -15,7 +15,7 @@ const possibleTaskCounts = [6, 5, 4, 3];
  * successful, backfired or backfired spectacularly) with its bonus experience, but a resolution's
  * later steps read the log as it was before the resolution, not the count it records. So Those
  * Held Captive, the interlude that always follows Resolution 1 before anyone spends experience,
- * will read that part (#2269).
+ * reads that part (`THOSE_HELD_CAPTIVE`).
  */
 export const cityOfArchivesResolutions: ScenarioResolutions = {
   none: [
