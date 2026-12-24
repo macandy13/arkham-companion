@@ -29,6 +29,8 @@ import type {
   InvestigatorDefeated,
   Event,
   LayoutCellSet,
+  EmptySpacePlaced,
+  EmptySpaceRemoved,
   LocationPutInFrontOf,
   LocationExplored,
   MapAdded,
@@ -40,7 +42,7 @@ import type {
   CurrentCardChanged,
 } from './events';
 import type { CardCode, InstanceId } from './ids';
-import type { GameMap } from './map';
+import { sameCell, type GameMap } from './map';
 import { seedRng } from './rng';
 import { withTokenDelta } from './tokens';
 import {
@@ -200,6 +202,9 @@ export function apply(state: GameState, event: Event): GameState {
       return applyMapAdded(state, event);
     case 'LayoutCellSet':
       return applyLayoutCellSet(state, event);
+    case 'EmptySpacePlaced':
+    case 'EmptySpaceRemoved':
+      return applyEmptySpace(state, event);
     case 'LocationPutInFrontOf':
       return applyLocationPutInFrontOf(state, event);
     case 'LocationExplored':
@@ -607,6 +612,17 @@ function applyLayoutCellSet(state: GameState, e: LayoutCellSet): GameState {
   return {
     ...state,
     board: { ...state.board, maps: { ...state.board.maps, [e.mapId]: { ...map, layout } } },
+  };
+}
+
+function applyEmptySpace(state: GameState, e: EmptySpacePlaced | EmptySpaceRemoved): GameState {
+  const map = state.board.maps[e.mapId];
+  if (!map) return state;
+  const others = (map.emptySpace ?? []).filter((cell) => !sameCell(cell, e.at));
+  const emptySpace = e.type === 'EmptySpacePlaced' ? [...others, e.at] : others;
+  return {
+    ...state,
+    board: { ...state.board, maps: { ...state.board.maps, [e.mapId]: { ...map, emptySpace } } },
   };
 }
 
