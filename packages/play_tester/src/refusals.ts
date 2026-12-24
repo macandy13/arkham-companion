@@ -81,7 +81,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   duplicateMap: 'never',
   layoutNotOnMap: 'never',
   invalidGridCell: 'never',
-  cellOccupied: 'expected',
+  cellOccupied: 'never',
   invalidEmptySpaceCell: 'never',
   noEmptySpace: 'expected',
   duplicateConnection: 'never',

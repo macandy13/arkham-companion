@@ -24,8 +24,8 @@ export const GRID_CELLS_PER_CARD = 3;
 /**
  * A location's cell in its map's book layout (the scenario guide's placement): the cell of its
  * top left corner on a grid `GRID_CELLS_PER_CARD` times finer than a card, with columns
- * counting to the right and rows downwards, both from 0. Only the screen reads it; rules go by
- * connections.
+ * counting to the right and rows downwards, both from 0. The screen reads it; the rules go by
+ * connections, which follow it only for a card that connects adjacent locations (`adjacentCells`).
  */
 export interface GridCell {
   column: number;

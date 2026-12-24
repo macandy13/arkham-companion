@@ -61,6 +61,16 @@ describe('locations connected to each adjacent location (connectsAdjacent)', () 
     },
   );
 
+  it('connects nothing across empty space, which is no location', () => {
+    const { context, state: initial } = cosmos({ gateAt: at(3, 1), withAgenda: true }).start();
+
+    const { state } = runFrom(context, initial, [
+      { type: 'PlaceEmptySpace', mapId: main, at: at(2, 1) },
+    ]);
+
+    expect(neighbours(context, state, ingress)).toEqual([]);
+  });
+
   it('connects nothing without the agenda in play', () => {
     const { context, state } = cosmos({ gateAt: at(2, 1), withAgenda: false }).start();
 
