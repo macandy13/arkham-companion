@@ -23,7 +23,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] The Explore action works with no clues on your location.
 - [ ] At the end of a round with 3 clues per investigator at Steps of Yoth, the app asks whether to advance act 1; the clues stay.
-- [ ] Advancing adds 1 to the depth; with 5 clues per investigator at Steps of Yoth the app offers the rope for 1 more. Then act 1 flips back over; reset the level by hand from act 1b (pursuit, clues lost, new start and exploration deck).
+- [ ] Advancing adds 1 to the depth; with 5 clues per investigator at Steps of Yoth the app offers the rope for 1 more. Then act 1 flips back over; reset the level by hand from act 1b: investigators not at Steps of Yoth are left behind and defeated, enemies go to the pursuit area, doom leaves the locations, clues are lost, then a new start and exploration deck.
 - [ ] In a campaign, reaching depth 5 ends the game with Resolution 2.
 - [ ] Abandoned Site's shroud and Eater of the Depths' evade follow the depth.
 - [ ] Drawing Pit Warden or Eater of the Depths offers to set it aside, so you can place it by hand.
@@ -38,6 +38,6 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **The Darkness**
 
 - [ ] With the relic missing, a token joins the bag for the rest of the campaign: -3, -4, -5 or -7 by difficulty.
-- [ ] Having recovered the relic and forging your own path, the by-hand line swaps it for Relic of Ages (Repossess the Past).
+- [ ] Having found the missing relic, recovered the Relic of Ages and forging your own path, the by-hand line swaps it for Relic of Ages (Repossess the Past).
 - [ ] With torches, the log notes that the braziers are lit and each map carrier earns 2 experience; without, that they remain unlit.
 - [ ] All provisions and medicine are crossed off in the log's supplies.

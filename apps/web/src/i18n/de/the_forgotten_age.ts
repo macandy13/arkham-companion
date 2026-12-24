@@ -154,7 +154,7 @@ export const theForgottenAgeTexts = {
       },
       journeyToTheNexus: {
         prompt:
-          'Rundenende: Die Ermittler bei Steps of Yoth haben die Hinweise, die Szene 1 verlangt. Zur nächsten Tiefenstufe vorrücken?',
+          'Rundenende: Die Ermittler bei Steps of Yoth haben die Hinweise, die Szene 1 verlangt. Zur nächsten Tiefenstufe vorrücken? Achtung: Jeder Ermittler, der nicht bei Steps of Yoth ist, wird besiegt.',
         advance: 'Szene 1 vorrücken: eine Stufe tiefer.',
         stay: 'Noch nicht.',
       },
@@ -168,15 +168,15 @@ export const theForgottenAgeTexts = {
         prompt: 'Eine Stufe tiefer:',
         nexus: 'Der Nexus ist nah: Das Spiel endet mit Auflösung 2.',
         deeper:
-          'Szene 1 wieder umdrehen und die Stufe von Hand zurücksetzen: Gegner in den Verfolgungsbereich, Hinweise verloren, neuer Start und neues Erkundungsdeck.',
+          'Szene 1 wieder umdrehen und die Stufe von Hand nach Szene 1b zurücksetzen: Jeder Ermittler, der nicht bei Steps of Yoth ist, bleibt zurück und ist besiegt, Gegner kommen in den Verfolgungsbereich, das Verderben verlässt die Orte, Hinweise gehen verloren, dann neuer Start und neues Erkundungsdeck.',
       },
       resolution: {
         harbinger:
-          'Ist der Vorbote von Valusia im Spiel, beiseitegelegt oder im Verfolgungsbereich, notiert im Kampagnenlogbuch, dass der Vorbote noch lebt, mit dem Schaden auf ihm in Klammern. Ist er im Siegpunktezone, streicht diesen Eintrag.',
+          'Ist der Vorbote von Valusia im Spiel, beiseitegelegt oder im Verfolgungsbereich, notiert im Kampagnenlogbuch, dass der Vorbote noch lebt, mit dem Schaden auf ihm in Klammern. Ist er in der Siegpunktezone, streicht diesen Eintrag.',
         poisoned:
           'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
         injury:
-          'Jeder Ermittler nimmt eine zufällige einfache Verletzung-Schwäche aus der Sammlung in sein Deck.',
+          'Jeder Ermittler nimmt eine zufällige Basis-Schwäche mit dem Merkmal Verletzung aus der Sammlung in sein Deck.',
       },
     },
   },

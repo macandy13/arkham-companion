@@ -151,7 +151,7 @@ export const theForgottenAgeTexts = {
       },
       journeyToTheNexus: {
         prompt:
-          'End of the round: the investigators at Steps of Yoth hold the clues act 1 asks for. Advance to the next depth level?',
+          'End of the round: the investigators at Steps of Yoth hold the clues act 1 asks for. Advance to the next depth level? Beware: each investigator not at Steps of Yoth will be defeated.',
         advance: 'Advance act 1: go one level deeper.',
         stay: 'Not yet.',
       },
@@ -165,7 +165,7 @@ export const theForgottenAgeTexts = {
         prompt: 'One level deeper:',
         nexus: 'The nexus is near: the game ends with Resolution 2.',
         deeper:
-          'Flip act 1 back over and reset the level by hand: enemies to the pursuit area, clues lost, a new start and exploration deck.',
+          'Flip act 1 back over and reset the level by hand from act 1b: each investigator not at Steps of Yoth is left behind and defeated, enemies go to the pursuit area, doom leaves the locations, clues are lost, then a new start and exploration deck.',
       },
       resolution: {
         harbinger:
