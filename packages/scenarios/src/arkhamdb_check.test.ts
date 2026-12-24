@@ -44,6 +44,7 @@ import {
   heartOfTheEldersCardDefs,
 } from './heart_of_the_elders/cards';
 import { heartOfTheEldersPartTwoOwnCardDefs } from './heart_of_the_elders/part_two_cards';
+import { cityOfArchivesOwnCardDefs } from './the_city_of_archives/cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
 // typo can't hide. It needs the cards `pnpm carddata:fetch` caches (never committed), so it runs
@@ -196,7 +197,8 @@ type CheckedPack =
   | 'tfa'
   | 'tof'
   | 'tbb'
-  | 'hote';
+  | 'hote'
+  | 'tcoa';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -357,6 +359,11 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     campaign: 'Heart of the Elders, Part 2',
     pack: 'hote',
     cards: heartOfTheEldersPartTwoOwnCardDefs,
+  },
+  {
+    campaign: 'The City of Archives',
+    pack: 'tcoa',
+    cards: cityOfArchivesOwnCardDefs,
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);

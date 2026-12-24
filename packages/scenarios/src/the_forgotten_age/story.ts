@@ -80,4 +80,33 @@ export const FORGOTTEN_AGE_STORY = {
    * (Heart of the Elders, Part 1, Resolution 1): a list, one entry per copy.
    */
   theJungleWatches: 'theJungleWatches',
+  /** "The investigators cooperated with the Yithians." (The City of Archives, the intro's choice). */
+  cooperatedWithYithians: 'cooperatedWithYithians',
+  /** "The investigators resisted captivity." (The City of Archives, the intro's choice). */
+  resistedCaptivity: 'resistedCaptivity',
+  /** "The investigators had their memories expunged." (The City of Archives, no resolution). */
+  hadMemoriesExpunged: 'hadMemoriesExpunged',
+  /**
+   * How many of act 2b's six tasks the investigators performed when The City of Archives ended
+   * with Resolution 1, 3 to 6: a count the players enter. The guide's Resolution 1 records the
+   * process's outcome from it, which Those Held Captive reads instead (`THOSE_HELD_CAPTIVE`).
+   */
+  tasksCompleted: 'tasksCompleted',
+  /** "The process was perfected." (Those Held Captive, read off 6 tasks completed: 4 bonus experience each). */
+  processWasPerfected: 'processWasPerfected',
+  /** "The process was successful." (Those Held Captive, 5 tasks completed: 2 bonus experience each). */
+  processWasSuccessful: 'processWasSuccessful',
+  /** "The process backfired." (Those Held Captive, 4 tasks completed: 1 bonus experience each). */
+  processBackfired: 'processBackfired',
+  /** "The process backfired spectacularly." (Those Held Captive, 3 tasks completed). */
+  processBackfiredSpectacularly: 'processBackfiredSpectacularly',
+  /** "Alejandro remembers everything." (Those Held Captive, A Mind Recovered). */
+  alejandroRemembersEverything: 'alejandroRemembersEverything',
+  /** "Alejandro is set against you." (Those Held Captive, Forever Lost). */
+  alejandroIsSetAgainstYou: 'alejandroIsSetAgainstYou',
+  /**
+   * Nobody had chalk to open the stone gate in Those Held Captive (The Way Is Shut): no mulligan
+   * when drawing opening hands in the next scenario, The Depths of Yoth.
+   */
+  theWayIsShut: 'theWayIsShut',
 } as const;
