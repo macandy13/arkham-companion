@@ -133,8 +133,8 @@ export type StoryCondition =
  *   12 [blood] tokens in the chaos bag", Friends in Low Places), or at least `atLeast` of them
  *   ("if there are 2 or more [cultist] tokens in the chaos bag", The Jungle Beckons);
  * - `allOf`: each of `conditions` holds ("if the investigators rescued Josef and the investigators
- *   told the Lodge about the coven", The Inner Circle), and an interlude's `when` that needs two
- *   records.
+ *   told the Lodge about the coven", The Inner Circle); also an interlude's `when` that needs
+ *   two records.
  */
 export type LogCondition =
   | { readonly kind: 'story'; readonly story: StoryCondition }
