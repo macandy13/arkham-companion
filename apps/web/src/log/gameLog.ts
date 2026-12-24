@@ -464,6 +464,10 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
       return t('log.phaseBegins', { phase: t(`games.phases.${event.phase}`) });
     case 'RoundEnded':
       return t('log.roundEnded', { round: event.round });
+    case 'EmptySpacePlaced':
+      return t('log.emptySpacePlaced');
+    case 'EmptySpaceRemoved':
+      return t('log.emptySpaceRemoved');
     case 'TurnStarted':
       return t('log.turnStarted', { investigator: names.investigator(event.investigatorId) });
     case 'TurnEnded':
@@ -476,6 +480,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     // the rest is the engine's own bookkeeping, or a notice the play screen shows by itself.
     case 'MapAdded':
     case 'LayoutCellSet':
+    case 'MapLayoutShifted':
     case 'LocationCovered':
     case 'LocationPutInFrontOf':
     case 'ConnectionChanged':
