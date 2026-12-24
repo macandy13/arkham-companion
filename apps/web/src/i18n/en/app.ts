@@ -1242,6 +1242,7 @@ export const appTexts = {
     chooseLocationFor: 'Which location does {{card}} affect?',
     chooseCardFor: 'Which card does {{card}} affect?',
     chooseSpawnLocation: 'Where does {{card}} spawn?',
+    spawnByHand: 'Set it aside and do its spawn by hand',
     investigate: 'Investigate {{card}}',
     fight: 'Fight {{card}}',
     evade: 'Evade {{card}}',
