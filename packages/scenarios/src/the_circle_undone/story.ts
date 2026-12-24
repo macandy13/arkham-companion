@@ -73,6 +73,8 @@ export const CIRCLE_STORY = {
   assumedControlOfTheSilverTwilightLodge: 'assumedControlOfTheSilverTwilightLodge',
   /** "Doom draws ever closer." (In the Clutches of Chaos's R3 and R4). */
   doomDrawsEverCloser: 'doomDrawsEverCloser',
+  /** "The path winds before you." with its tally marks (a count, Interlude IV: Twist of Fate). */
+  pathWindsBeforeYou: 'pathWindsBeforeYou',
   /** The "Mementos Discovered" list, the names of the mementos found so far. */
   mementosDiscovered: 'mementosDiscovered',
 } as const;

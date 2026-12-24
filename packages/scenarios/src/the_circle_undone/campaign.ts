@@ -17,6 +17,7 @@ import { inTheClutchesOfChaos } from '../in_the_clutches_of_chaos/scenario';
 import { theInnerCircle } from './inner_circle';
 import { thePointOfNoReturn } from './point_of_no_return';
 import { thePriceOfProgress } from './price_of_progress';
+import { twistOfFate } from './twist_of_fate';
 import { CIRCLE_STORY } from './story';
 
 /** Translation key prefix of the fate choice's words. */
@@ -99,6 +100,7 @@ export const theCircleUndone: CampaignDefinition = {
     tellTheLodge,
     theInnerCircle,
     thePointOfNoReturn,
+    twistOfFate,
   ],
   log: {
     notes: [
@@ -139,6 +141,7 @@ export const theCircleUndone: CampaignDefinition = {
     sheets: [
       { kind: 'nameList', record: CIRCLE_STORY.mementosDiscovered },
       { kind: 'tally', record: CIRCLE_STORY.hereticsUnleashed },
+      { kind: 'tally', record: CIRCLE_STORY.pathWindsBeforeYou },
     ],
   },
 };
