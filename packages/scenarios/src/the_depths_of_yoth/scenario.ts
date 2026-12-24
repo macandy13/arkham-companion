@@ -166,6 +166,33 @@ const yigsFury: SetupStep = {
   ],
 };
 
+/**
+ * Standalone, "The investigators may choose how many tally marks are under 'Yig's Fury.' The lower
+ * the number chosen, the safer and easier the scenario will be": the guide's seven choices,
+ * remembered for `yigsFury` to read (a campaign reads its log instead).
+ */
+const standaloneYigsFury: SetupStep = {
+  kind: 'when',
+  condition: { kind: 'standalone' },
+  then: [
+    {
+      kind: 'choose',
+      key: `${setupKey}.yigsFury`,
+      options: [0, 5, 10, 14, 17, 20, 21].map((count) => ({
+        key: `${setupKey}.yigsFury${count}`,
+        steps: [
+          {
+            kind: 'record',
+            key: story.yigsFury,
+            value: { kind: 'count', value: count },
+            lasts: 'scenario',
+          },
+        ],
+      })),
+    },
+  ],
+};
+
 /** The nine locations other than Steps of Yoth, any of which may begin the game. */
 const otherLocations = [
   codes.cityOfTheSerpents,
@@ -189,8 +216,8 @@ const otherLocations = [
  * the current depth level at 1. By hand: the Harbinger of Valusia (set aside, or in pursuit from
  * agenda 5 on, with its logged damage), the relic and Ichtaca leaving the decks, returning a
  * Poisoned weakness already in a deck, and no mulligan when the way is shut. Standalone the bag
- * is the guide's standalone bag for every difficulty, and Yig's Fury reads 0 (the guide lets the
- * players pick it). The reference card's skull reads the depth; the cultist's healing and the elder
+ * is the guide's standalone bag for every difficulty, and the players choose Yig's Fury
+ * (`standaloneYigsFury`). The reference card's skull reads the depth; the cultist's healing and the elder
  * thing's automatic failure with 3 or more vengeance are played by hand.
  */
 export const theDepthsOfYoth: ScenarioDefinition = {
@@ -239,6 +266,7 @@ export const theDepthsOfYoth: ScenarioDefinition = {
   actDeck: [codes.journeyToTheNexus],
   scenarioDecks: [explorationDeck],
   setup: [
+    standaloneYigsFury,
     ichtacasChoice,
     {
       kind: 'addMap',

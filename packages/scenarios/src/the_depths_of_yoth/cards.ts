@@ -94,13 +94,41 @@ const atTheNexus: AbilityCondition = {
 };
 
 /**
- * Act 1b, One Level Deeper: 1 more on the current depth level, then R2 at depth 5 or more in
+ * Steps of Yoth's reaction, "When adding to the current depth level, if investigators at Steps of
+ * Yoth possess 5 [per_investigator] clues as a group, an investigator at Steps of Yoth crosses rope
+ * off from his or her supplies: Add 1 additional resource to the current depth level. (Max once
+ * per game.)", offered to the lead while the clues are there. Being "when" adding, it comes before
+ * act 1b reads the depth. Who carries rope, crossing it off and the once per game the players keep
+ * (the game reads no supplies in play).
+ */
+const ropeAtTheSteps = leadDecides(
+  decisionId('ropeAtTheSteps'),
+  'scenario.theDepthsOfYoth.ropeAtTheSteps',
+  [
+    {
+      id: 'crossOffRope',
+      label: 'scenario.theDepthsOfYoth.ropeAtTheSteps.crossOffRope',
+      when: {
+        kind: 'valueOf',
+        value: { kind: 'groupClues', location: codes.stepsOfYoth },
+        min: perInvestigator(5),
+      },
+      effects: [changeCounter(CURRENT_DEPTH, 1)],
+    },
+    { id: 'noRope', label: 'scenario.theDepthsOfYoth.ropeAtTheSteps.noRope', effects: [] },
+  ],
+);
+
+/**
+ * Act 1b, One Level Deeper: 1 more on the current depth level (and Steps of Yoth's rope, when
+ * the players use it), then R2 at depth 5 or more in
  * Campaign Mode, otherwise the act flips back over for the next level. The level's reset in
  * between (who is left behind, the pursuit, the locations set aside, the new start and
  * exploration deck) the players do from the card.
  */
 const oneLevelDeeper = whenAdvanced(
   changeCounter(CURRENT_DEPTH, 1),
+  ropeAtTheSteps,
   leadDecides(decisionId('oneLevelDeeper'), 'scenario.theDepthsOfYoth.oneLevelDeeper', [
     {
       id: 'nexus',
@@ -125,13 +153,14 @@ const oneLevelDeeper = whenAdvanced(
  *   at the end of the round for the investigators at Steps of Yoth; its reverse side adding 1 to
  *   the current depth level, then R2 at depth 5 or more in Campaign Mode, otherwise flipping back
  *   over (`oneLevelDeeper`);
- * - Abandoned Site's shroud, the current depth level;
+ * - Steps of Yoth's rope, offered as act 1b adds to the depth level (`ropeAtTheSteps`);
+ * - Abandoned Site's shroud and the Eater's evade, the current depth level;
  * - agenda 7 ending the game with R1.
  * By hand (`docs/tasks/README.md`, the recipe's first pass), as the app has no pursuit area: each
  * agenda's reverse side spawning the enemy in pursuit with the highest evade (and agenda 5's, 6's
  * and 7's forced abilities), act 1b's reset of the level, Pit Warden's spawn in the pursuit area
- * (the players choose where it goes), the Eater's spawn at a random set-aside location and its
- * evade X, Yig's health per investigator and its abilities, the locations' forced abilities, costs
+ * (the players choose where it goes), the Eater's spawn at a random set-aside location, Yig's
+ * abilities, the locations' forced abilities, costs
  * and supply checks, Bridge over N'kai's shroud per vengeance point, the locations that count as
  * vengeance in the victory display, the Relic's action, and every treachery.
  */
@@ -310,6 +339,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     fight: 5,
     // "X is the current depth level."
     evade: 0,
+    modifiers: [{ value: 'evade', of: 'self', by: { per: counterOf(CURRENT_DEPTH), by: 1 } }],
     health: fixed(6),
     damage: 3,
     horror: 2,

@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
   campaign,
   cardCode,
+  boardView,
   cardDbWith,
   cardStats,
-  counterOf,
   counterValue,
   currentCard,
+  gainClues,
+  PlayTable,
+  removeTokens,
+  skillTestSuggestion,
   emptyState,
   execute,
   instanceId,
@@ -16,6 +20,8 @@ import {
   scenario,
   type CampaignInvestigator,
   type CampaignLog,
+  type ChaosToken,
+  type Difficulty,
   type Command,
   type GameState,
   type ScenarioContext,
@@ -30,6 +36,7 @@ import {
   resolutionSummary,
   rolandMember,
   stateAfter,
+  takeWounds,
 } from '@arkham/engine/test/utils';
 import {
   CURRENT_DEPTH,
@@ -78,9 +85,14 @@ function logWith(
   });
 }
 
+/** The setup of Roland's and Daisy's game with seed 1 in a campaign whose log is `log`. */
+function campaignSetup(log: CampaignLog) {
+  return scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+}
+
 /** Roland's and Daisy's game once setup has run with seed 1: in a campaign whose log is `log`. */
 function started(log: CampaignLog): GameState {
-  const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+  const setup = campaignSetup(log);
   return stateAfter(
     ctx,
     execute(ctx, emptyState(), setup).state,
@@ -88,9 +100,17 @@ function started(log: CampaignLog): GameState {
   );
 }
 
-/** Roland's and Daisy's standalone game on Standard once setup has run with seed 1. */
-function startedStandalone(): GameState {
-  const setup = scenario.compileSetup(ctx, { seed: 1, difficulty: 'standard', investigators });
+/**
+ * Roland's and Daisy's standalone game on Standard once setup has run with seed 1, the players
+ * having chosen `tally` marks under Yig's Fury.
+ */
+function startedStandalone(tally: number): GameState {
+  const setup = scenario.compileSetup(ctx, {
+    seed: 1,
+    difficulty: 'standard',
+    investigators,
+    choices: { [`${setupKey}.yigsFury`]: `${setupKey}.yigsFury${tally}` },
+  });
   return stateAfter(
     ctx,
     execute(ctx, emptyState(), setup).state,
@@ -196,6 +216,33 @@ describe('The Depths of Yoth setup by Yig’s Fury', () => {
     expect(currentName(state, 'agenda')).toBe(agenda);
   });
 
+  it.each<{ tally: number; agenda: string }>([
+    { tally: 0, agenda: 'The Descent Begins' },
+    { tally: 10, agenda: 'Horrific Descent' },
+    { tally: 21, agenda: 'The Red Depths' },
+  ])(
+    'begins a standalone game at $agenda when the players choose $tally marks',
+    ({ tally, agenda }) => {
+      expect(currentName(startedStandalone(tally), 'agenda')).toBe(agenda);
+    },
+  );
+
+  it('asks the players of a standalone game to choose Yig’s Fury, of 0, 5, 10, 14, 17, 20 or 21 marks', () => {
+    const questions = scenario.setupChoicesOf(theDepthsOfYoth.setup, {
+      facts: scenario.setupFacts(theDepthsOfYoth, { difficulty: 'standard', playerCount: 2 }),
+      choices: {},
+    });
+
+    expect(
+      questions.map(({ key, options }) => ({ key, options: options.map((o) => o.key) })),
+    ).toEqual([
+      {
+        key: `${setupKey}.yigsFury`,
+        options: [0, 5, 10, 14, 17, 20, 21].map((tally) => `${setupKey}.yigsFury${tally}`),
+      },
+    ]);
+  });
+
   it('puts Yig in pursuit by hand when Yig’s Fury is 21', () => {
     expect(byHandLines(logWith({ [story.yigsFury]: fury(21) }))).toContain(
       `${setupKey}.yigInPursuit`,
@@ -203,48 +250,68 @@ describe('The Depths of Yoth setup by Yig’s Fury', () => {
   });
 });
 
-describe('The Depths of Yoth reference card', () => {
-  const minusDepth = { kind: 'minusX', x: { kind: 'sum', of: counterOf(CURRENT_DEPTH) } };
-  const clueOnYourLocation = {
-    type: 'MoveTokens',
-    token: 'clue',
-    amount: 1,
-    from: 'pool',
-    to: { card: { ref: 'windowLocation' } },
-  };
+describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright Canyon', () => {
+  /** Roland's and Daisy's campaign game on `difficulty`, the current depth level at 3. */
+  function atDepthThree(difficulty: Difficulty): GameState {
+    return stateAfter(
+      ctx,
+      started(makeCampaignLog({ ...logWith({ [story.yigsFury]: fury(3) }), difficulty })),
+      { type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: 2 },
+    );
+  }
 
-  it('reads the skull as minus the depth, the tablet as another token placing a clue on your location if you fail, and the elder thing as -2 on Easy and Standard', () => {
-    const tokens = theDepthsOfYoth.reference?.easyStandard;
+  /** The change `token` makes to Roland's willpower test in `state`. */
+  function tokenChange(state: GameState, token: ChaosToken): number {
+    const suggestion = skillTestSuggestion(
+      ctx,
+      state,
+      { investigatorId: roland, skill: 'willpower', difficulty: 3, locationId: brightCanyon },
+      { tokens: [token] },
+    );
+    return suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change ?? 0;
+  }
 
-    expect(tokens?.skull).toMatchObject({ counted: minusDepth });
-    expect(tokens?.tablet).toMatchObject({
-      revealsAnother: {},
-      effects: [{ timing: 'failed', effects: [clueOnYourLocation] }],
+  /** `state` after Roland fails a willpower test against Bright Canyon, the app drawing `revealed`. */
+  function failedWith(state: GameState, revealed: readonly ChaosToken[]): GameState {
+    const asked = stateAfter(ctx, state, {
+      type: 'TestSkill',
+      investigatorId: roland,
+      cardId: brightCanyon,
+      test: { skill: 'willpower', difficulty: 3 },
+      onPass: [],
+      onFail: [],
     });
-    expect(tokens?.cultist?.revealsAnother).toEqual({});
-    expect(tokens?.elderThing?.modifier).toBe(-2);
+    return stateAfter(ctx, asked, { ...answer(`test:${brightCanyon}`, 'fail'), revealed });
+  }
+
+  it.each<{ difficulty: Difficulty; token: ChaosToken; change: number }>([
+    { difficulty: 'standard', token: 'skull', change: -3 },
+    { difficulty: 'hard', token: 'skull', change: -3 },
+    { difficulty: 'standard', token: 'elderThing', change: -2 },
+    { difficulty: 'hard', token: 'elderThing', change: -4 },
+  ])('reads the $token as $change on $difficulty at depth 3', ({ difficulty, token, change }) => {
+    expect(tokenChange(atDepthThree(difficulty), token)).toBe(change);
   });
 
-  it('adds 1 horror to the failed skull and reads the elder thing as -4 on Hard and Expert', () => {
-    const tokens = theDepthsOfYoth.reference?.hardExpert;
+  it('gives Roland 1 horror for a failed test with the skull on Hard', () => {
+    const failed = failedWith(atDepthThree('hard'), ['skull']);
 
-    expect(tokens?.skull).toMatchObject({
-      counted: minusDepth,
-      effects: [
-        {
-          timing: 'failed',
-          effects: [
-            {
-              type: 'TakeDamageAndHorror',
-              investigatorId: { ref: 'windowInvestigator' },
-              damage: 0,
-              horror: 1,
-            },
-          ],
-        },
-      ],
-    });
-    expect(tokens?.elderThing?.modifier).toBe(-4);
+    expect(
+      stateAfter(ctx, failed, takeWounds(brightCanyon, roland)).investigators[0]?.tokens.horror,
+    ).toBe(1);
+  });
+
+  it('gives Roland no horror for a failed test with the skull on Standard', () => {
+    const failed = failedWith(atDepthThree('standard'), ['skull']);
+
+    expect(failed.pending).toEqual([]);
+    expect(failed.investigators[0]?.tokens).not.toHaveProperty('horror');
+  });
+
+  it('places 1 clue from the pool on Bright Canyon, which held 4, for a failed test with the tablet and a 0', () => {
+    const failed = failedWith(atDepthThree('standard'), ['tablet', '0']);
+
+    expect(failed.cards[brightCanyon]?.tokens.clue).toBe(5);
   });
 });
 
@@ -285,6 +352,11 @@ describe('The Depths of Yoth introduction', () => {
       story.foundTheMissingRelic,
       story.relicIsMissing,
     ]);
+    expect(state.campaign?.story[story.foundTheMissingRelic]).toEqual({
+      kind: 'flag',
+      value: false,
+    });
+    expect(state.campaign?.story[story.relicIsMissing]).toEqual(yes);
   });
 
   it('keeps the found relic from Ichtaca when Daisy carries a pocketknife', () => {
@@ -332,7 +404,7 @@ describe('The Depths of Yoth act 1, Journey to the Nexus', () => {
   it('goes on to depth 5 and deeper in a standalone game, which cannot be won', () => {
     const state = stateAfter(
       ctx,
-      startedStandalone(),
+      startedStandalone(5),
       advanceAct,
       advanceAct,
       advanceAct,
@@ -341,6 +413,101 @@ describe('The Depths of Yoth act 1, Journey to the Nexus', () => {
 
     expect(counterValue(state, CURRENT_DEPTH)).toBe(5);
     expect(state.meta.ended).toBeUndefined();
+  });
+});
+
+describe('The Depths of Yoth act 1’s Explore action', () => {
+  const journeyToTheNexus = instanceId(`${codes.journeyToTheNexus}#1`);
+
+  /** Roland's turn in the investigation phase of the campaign game, at Bright Canyon with its 4 clues. */
+  function rolandsTurn(): PlayTable {
+    const table = PlayTable.from(ctx, campaignSetup(logWith({ [story.yigsFury]: fury(3) })));
+    for (const key of byHandLines(logWith({ [story.yigsFury]: fury(3) })))
+      table.play(answer(`setupByHand:${key}`, 'done'));
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+
+  it('is refused to Roland while Bright Canyon holds clues', () => {
+    const table = rolandsTurn();
+
+    expect(() => table.useCardAction(roland, journeyToTheNexus)).toThrow();
+  });
+
+  it('is offered to Roland once Bright Canyon’s 4 clues are gone', () => {
+    const table = rolandsTurn();
+    table.play(removeTokens(brightCanyon, 'clue', 4));
+
+    expect(() => table.useCardAction(roland, journeyToTheNexus)).not.toThrow();
+  });
+});
+
+describe('The Depths of Yoth cards that read the current depth level', () => {
+  const abandonedSite = instanceId(`${codes.abandonedSite}#1`);
+  const eaterOfTheDepths = instanceId(`${codes.eaterOfTheDepths}#1`);
+
+  /** The campaign game with Abandoned Site in play, the Eater at Bright Canyon, `deeper` levels down. */
+  function atDepth(deeper: number): GameState {
+    return stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: fury(3) })),
+      { type: 'PutLocationIntoPlay', locationId: abandonedSite, mapId: YOTH },
+      { type: 'RevealLocation', locationId: abandonedSite },
+      { type: 'SpawnEnemy', enemyId: eaterOfTheDepths, at: brightCanyon },
+      { type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: deeper },
+    );
+  }
+
+  it.each<{ depth: number; deeper: number }>([
+    { depth: 2, deeper: 1 },
+    { depth: 4, deeper: 3 },
+  ])(
+    'gives Abandoned Site a shroud and the Eater an evade of $depth at depth $depth',
+    ({ depth, deeper }) => {
+      const board = boardView(ctx, atDepth(deeper));
+
+      expect(board.location(abandonedSite)).toMatchObject({ shroud: depth });
+      expect(board.enemyStats(eaterOfTheDepths).evade).toBe(depth);
+    },
+  );
+});
+
+describe('The Depths of Yoth Steps of Yoth’s rope', () => {
+  const stepsOfYoth = instanceId(`${codes.stepsOfYoth}#1`);
+
+  /** The campaign game at depth 3 with Roland at Steps of Yoth holding `clues` clues. */
+  function rolandAtTheSteps(clues: number): GameState {
+    return stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: fury(3) })),
+      { type: 'PutLocationIntoPlay', locationId: stepsOfYoth, mapId: YOTH },
+      {
+        type: 'MoveInvestigator',
+        investigatorId: roland,
+        to: stepsOfYoth,
+        ignoreConnections: true,
+      },
+      gainClues(clues, roland),
+      { type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: 2 },
+    );
+  }
+
+  it('lets the lead cross off rope with 10 clues at Steps of Yoth, reaching depth 5 and Resolution 2', () => {
+    const asked = stateAfter(ctx, rolandAtTheSteps(10), advanceAct);
+    const roped = stateAfter(ctx, asked, answer('ropeAtTheSteps', 'crossOffRope'));
+
+    expect(roped.meta).toMatchObject({
+      ended: true,
+      resolution: DEPTHS_OF_YOTH_RESOLUTIONS.theNexusIsNear,
+    });
+  });
+
+  it('goes only one level deeper without asking with 9 clues at Steps of Yoth', () => {
+    const state = stateAfter(ctx, rolandAtTheSteps(9), advanceAct);
+
+    expect(state.pending).toEqual([]);
+    expect(counterValue(state, CURRENT_DEPTH)).toBe(4);
   });
 });
 
@@ -361,7 +528,10 @@ describe('The Depths of Yoth agenda 7, Vengeance', () => {
 });
 
 describe('The Depths of Yoth resolutions', () => {
-  /** Roland's and Daisy's campaign game ended at depth `depth`. */
+  /**
+   * Roland's and Daisy's campaign game ended at depth `depth`, its log without Ichtaca's faith
+   * restored, so setup set her against them (`ichtacaIsSetAgainstYou`).
+   */
   function endedAt(depth: number): GameState {
     const oneLevelDeeper: Command = { type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: 1 };
     const state = stateAfter(
