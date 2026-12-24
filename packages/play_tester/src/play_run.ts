@@ -6,6 +6,8 @@ import {
   PlayTable,
   replay,
   TableError,
+  type AgendaView,
+  type BoardView,
   type GameState,
   type LoggedEvent,
   type RejectionCode,
@@ -25,7 +27,7 @@ import { describeStep, playStep, type Step } from './steps';
  * after it does not take back exactly, `determinism` a run whose second play logs other events
  * than its first, `resume` a run that logs other events when resumed from its log partway, and
  * `liveness` a game that gets stuck: an offered answer refused, a "Next" that changes nothing, a
- * game past the round cap.
+ * game past the round cap (`pastDeadline`).
  */
 export type CheckId =
   | 'crash'
@@ -91,8 +93,20 @@ export const STEP_CAP = 5000;
 export const ROUND_CAP = 30;
 
 /**
- * Plays `run` with its bot until the game ends, a check fails (round `roundCap` passing
- * is one) or `stepCap` steps were tried, checking after every step.
+ * Whether `board`'s game should have ended by now: past `roundCap` while its agenda still counts
+ * doom towards a threshold. An agenda that prints none (For the Greater Good's The Greater Good,
+ * The Devourer Below's Vengeance Awaits) sets no deadline: such a game ends only by its objective,
+ * resigning or defeat, so a bot too weak for that plays on to the step cap rather than being stuck.
+ */
+export function pastDeadline(
+  board: Pick<BoardView, 'round'> & { readonly agenda?: Pick<AgendaView, 'threshold'> },
+  roundCap: number,
+): boolean {
+  return board.round > roundCap && board.agenda?.threshold !== undefined;
+}
+
+/**
+ * Plays `run` with its bot until the game ends, a check fails (`pastDeadline` is one) or `stepCap` steps were tried, checking after every step.
  */
 export function playRun(run: Run, { stepCap = STEP_CAP, roundCap = ROUND_CAP } = {}): RunResult {
   const table = setUpTable(run);
@@ -114,7 +128,7 @@ export function playRun(run: Run, { stepCap = STEP_CAP, roundCap = ROUND_CAP } =
   for (let tried = 0; tried < stepCap; tried++) {
     const end = gameEnd(table);
     if (end) return result(end);
-    if (table.board.round > roundCap)
+    if (pastDeadline(table.board, roundCap))
       return result('finding', {
         check: 'liveness',
         step: steps.length,
