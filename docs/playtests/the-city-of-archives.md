@@ -1,0 +1,41 @@
+# Playtest: The City of Archives
+
+A checklist for playing _The City of Archives_ (the sixth scenario of _The Forgotten Age_) at the table with the app, and the interlude _Those Held Captive_ after it.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs Pnakotus, the act and agenda decks, the Yithian Observers' aloof and hunter, and the rounds; the tasks of act 2, hand size changes, The Custodian and the treacheries are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+
+## Before the game
+
+- Play on from _Heart of the Elders_ in a campaign of _The Forgotten Age_ (or start a standalone game, which plays with the campaign's chaos bag).
+- Each player swaps their investigator card for a Body of a Yithian, keeping their investigator's name, deck and trauma.
+
+## What to check, in game order
+
+**Setup**
+
+- [ ] The app asks whether the investigators cooperate or resist, and the log notes the answer.
+- [ ] Cooperating: everyone starts in the Interview Room (Arrival Chamber) with 1 clue, and a Yithian Observer stands there without engaging anyone.
+- [ ] Resisting: everyone starts in the Interview Room (Restraining Chamber), and a Yithian Observer is in the victory display.
+- [ ] Each investigator shows the Body of a Yithian's health, sanity and skills under their own name.
+- [ ] The by-hand line reminds you to set aside unique Item assets and Alejandro Vela.
+- [ ] The three Halls of Pnakotus are in play; the other two Interview Rooms are placed at random beside the starting one.
+
+**Play**
+
+- [ ] Agenda 1 advancing shuffles the encounter discard pile back (its search for Item assets and The Custodian's move are by hand); agenda 2 does the same.
+- [ ] Act 1 advancing puts the Great Library, the Laboratory, the Yithian Orrery, the Deconstruction Room and the Towers of Pnakotus into play; place The Custodian at a random one by hand. The Yithian Observer is no longer aloof.
+- [ ] Track act 2's six tasks at the table; advance act 2 by hand once three are done.
+- [ ] Under act 3 the Yithian Observers hunt; act 3's objective is by hand, and advancing it ends the game with Resolution 1.
+- [ ] Agenda 3 advancing defeats everyone, so the game ends without a resolution.
+- [ ] Hand size changes (agendas 2 and 3, the Yithian Orrery) are by hand: check the numbers the investigator cards show.
+
+**End**
+
+- [ ] Without a resolution, the log notes that your memories were expunged, everyone is insane and the campaign is lost.
+- [ ] Resolution 1 asks how many of act 2's tasks you completed (3 to 6) and grants the victory points as experience.
+
+**Those Held Captive**
+
+- [ ] The process's outcome follows the tasks completed: 6 perfected (+4 experience each), 5 successful (+2), 4 backfired (+1, reveal 1 token each), 3 backfired spectacularly (reveal 2 tokens each).
+- [ ] With 2 or more tablet tokens in the bag and Alejandro rescued, the app asks whether The Custodian was under control; yes adds a tablet token and notes that Alejandro remembers everything. Otherwise Alejandro is set against you.
+- [ ] Without chalk, the log notes that the way is shut.
+- [ ] Provisions, Low on Rations, medicine and the blanket check work as in the earlier interludes.
