@@ -1072,11 +1072,12 @@ export interface Explore {
  * its "Cosmos –" instructions, and move to it. Shuffle the rest back into the Cosmos." (Before the
  * Black Throne's acts): `investigatorId` spends `count` clues and looks at that many cards from
  * the top of the scenario deck `deck`; the players choose one whose instruction can be followed
- * (`ConnectFromCosmos`). Without `count` the investigator is asked for it first, at least 1 and at
- * most the clues they hold and the cards in the deck. Rejected for an empty deck
- * (`nothingToDraw`), a count that isn't a whole number of 1 or more (`invalidCosmosDraw`) and more
- * clues than the investigator holds (`tooFewTokens`). Produces their `TokensChanged`, then a
- * decision or the chosen card's connection, or a `DeckShuffled` when no drawn card can connect.
+ * (`ConnectFromCosmos`), also one whose instruction can't be followed. Without `count` the
+ * investigator is asked for it first, at least 1 and at most the clues they hold and the cards in
+ * the deck. Rejected for an empty deck (`nothingToDraw`), a count that isn't a whole number from 1
+ * to the cards in the deck (`invalidCosmosDraw`) and more clues than the investigator holds
+ * (`tooFewTokens`). Produces their `TokensChanged`, then a decision, or the connection of the one
+ * card drawn.
  */
 export interface DrawFromCosmos {
   type: 'DrawFromCosmos';
@@ -1091,10 +1092,11 @@ export interface DrawFromCosmos {
  * the location `nextTo` on the map of `investigatorId`'s location, and the investigator moves to
  * it; then the deck is shuffled. Without `at` the players are asked: for `nextTo` when several
  * locations are allowed, then for the side. An instruction that can't be followed shuffles the
- * card back and cancels the move. Rejected for a card not in that deck (`notInCosmos`) and a cell
- * the instruction doesn't allow (`cosmosPositionRefused`). Produces `CardMoved` and
- * `LayoutCellSet` (with `EmptySpaceRemoved` when empty space lay there), the move's events and
- * `DeckShuffled`.
+ * card back and cancels the move. Rejected for a card not in that deck (`notInCosmos`) and a
+ * `nextTo` or cell the instruction doesn't allow (`cosmosPositionRefused`). Produces
+ * `MapLayoutShifted` when the cell lies left of the first column or above the first row, the
+ * card's `CardMoved` and `LayoutCellSet` (with `EmptySpaceRemoved` when empty space lay there),
+ * the move's events and `DeckShuffled`.
  */
 export interface ConnectFromCosmos {
   type: 'ConnectFromCosmos';

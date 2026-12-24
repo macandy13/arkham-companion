@@ -3,6 +3,7 @@ import {
   addCount,
   keyOf,
   listIfAny,
+  mapValues,
   recordIfAny,
   shallowEqual,
   withoutEmptyLists,
@@ -152,5 +153,27 @@ describe('addCount', () => {
     addCount(tally, 'a');
 
     expect(tally).toEqual({ a: 1 });
+  });
+});
+
+describe('mapValues', () => {
+  it('changes each value and keeps the keys in order', () => {
+    const clues = { study: 2, hallway: 0, attic: 1 };
+
+    const doubled = mapValues(clues, (count) => count * 2);
+
+    expect(Object.entries(doubled)).toEqual([
+      ['study', 4],
+      ['hallway', 0],
+      ['attic', 2],
+    ]);
+  });
+
+  it('leaves the original untouched', () => {
+    const clues = { study: 2 };
+
+    mapValues(clues, (count) => count + 1);
+
+    expect(clues).toEqual({ study: 2 });
   });
 });

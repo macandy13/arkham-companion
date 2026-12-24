@@ -1,8 +1,8 @@
-import { isPositiveInteger, uniqueBy } from '@arkham/util';
+import { assertNever, isPositiveInteger, unique, uniqueBy } from '@arkham/util';
 import { cardStats, type EngineContext } from './cards';
 import type { ConnectFromCosmos, DrawFromCosmos } from './commands';
 import { cardOptionLabels, requestDecision } from './decisions';
-import type { Event, TokensChanged } from './events';
+import type { Event, MapLayoutShifted, TokensChanged } from './events';
 import { handlePutLocationIntoPlay } from './handle_board';
 import { handleShuffleScenarioDeck } from './handle_encounter';
 import { decisionId, type InstanceId, type MapId } from './ids';
@@ -73,10 +73,11 @@ export interface CosmosPosition {
  * The positions the location `cardId` may take when `investigator` draws it from the Cosmos, by
  * its instruction (`CardStats.cosmos`), on the map of the investigator's location: each cell one
  * card step from the location the instruction names that holds no location ("A new location cannot
- * enter play in a position already occupied by a location"); empty space there gives way. A cell
- * left of the first column or above the first row isn't on the grid, so the map can't grow that
- * way. A position the free instruction allows is never offered at a cost too. Empty when the
- * instruction can't be followed, or the card has none.
+ * enter play in a position already occupied by a location"); empty space there gives way. The
+ * Cosmos grows every way, so a cell may lie left of the first column or above the first row: the
+ * connection shifts the map to make room (`MapLayoutShifted`). A position the free instruction
+ * allows is never offered at a cost too. Empty when the instruction can't be followed, or the card
+ * has none.
  */
 export function cosmosPositions(
   ctx: EngineContext,
@@ -111,6 +112,8 @@ export function cosmosPositions(
         return revealed
           .filter((id) => layout[id]?.row === Math.max(...rows))
           .map((id) => [id, DIRECTIONS]);
+      default:
+        return assertNever(placement);
     }
   };
   const positions = (placement: CosmosPlacement, atCost: boolean): CosmosPosition[] =>
@@ -122,8 +125,7 @@ export function cosmosPositions(
           column: from.column + STEPS[direction].column,
           row: from.row + STEPS[direction].row,
         };
-        const onGrid = at.column >= 0 && at.row >= 0;
-        return onGrid && locationAtCell(state, mapId, at) === undefined
+        return locationAtCell(state, mapId, at) === undefined
           ? [{ mapId, nextTo, direction, at, atCost }]
           : [];
       });
@@ -144,10 +146,10 @@ export function cosmosPositions(
 /**
  * `DrawFromCosmos`: without a count, the investigator says how many clues they spend, at least 1
  * and at most what they hold and the deck has. With one, they spend it and look at that many cards
- * from the top; the players choose one that can enter play by its instruction (`ConnectFromCosmos`)
- * and the rest stay in the deck, which the connection shuffles. Only cards whose instruction can
- * be followed are offered: one that can't would be shuffled back with nothing gained, so when none
- * can, the clues are spent and the deck is shuffled at once.
+ * from the top; they choose one of them (`ConnectFromCosmos`), one option for copies alike, and
+ * the rest stay in the deck, which the connection shuffles. A card whose instruction can't be
+ * followed may be chosen too: it goes back and the investigator stays, which can be worth the
+ * clues when entering would hurt. A single drawn card needs no question.
  */
 export function handleDrawFromCosmos(
   ctx: EngineContext,
@@ -159,16 +161,17 @@ export function handleDrawFromCosmos(
   const deck = cardsInZone(state, zone);
   if (deck.length === 0) throw new CommandRejected({ code: 'nothingToDraw', zone });
   const held = heldTokens(investigator, 'clue');
-  const most = Math.min(held, deck.length);
+  const tooFewClues = (wanted: number) =>
+    new CommandRejected({
+      code: 'tooFewTokens',
+      investigatorId: investigator.id,
+      token: 'clue',
+      held,
+      delta: -wanted,
+    });
   if (cmd.count === undefined) {
-    if (most < 1)
-      throw new CommandRejected({
-        code: 'tooFewTokens',
-        investigatorId: investigator.id,
-        token: 'clue',
-        held,
-        delta: -1,
-      });
+    const most = Math.min(held, deck.length);
+    if (most < 1) throw tooFewClues(1);
     return requestDecision(state, {
       id: decisionId(`cosmosCount:${investigator.id}`),
       kind: 'chooseOption',
@@ -184,16 +187,9 @@ export function handleDrawFromCosmos(
       ],
     });
   }
-  if (!isPositiveInteger(cmd.count))
-    throw new CommandRejected({ code: 'invalidCosmosDraw', count: cmd.count });
-  if (cmd.count > held)
-    throw new CommandRejected({
-      code: 'tooFewTokens',
-      investigatorId: investigator.id,
-      token: 'clue',
-      held,
-      delta: -cmd.count,
-    });
+  if (!isPositiveInteger(cmd.count) || cmd.count > deck.length)
+    throw new CommandRejected({ code: 'invalidCosmosDraw', count: cmd.count, cards: deck.length });
+  if (cmd.count > held) throw tooFewClues(cmd.count);
   const spent: TokensChanged = {
     type: 'TokensChanged',
     investigatorId: investigator.id,
@@ -202,22 +198,16 @@ export function handleDrawFromCosmos(
   };
   const paid = replay([spent], state);
   const drawn = uniqueBy(deck.slice(0, cmd.count), (id) => requireCard(state.cards, id).code);
-  const choices = drawn.filter((id) => cosmosPositions(ctx, paid, investigator, id).length > 0);
   const connect = (cardId: InstanceId): ConnectFromCosmos => ({
     type: 'ConnectFromCosmos',
     investigatorId: investigator.id,
     deck: cmd.deck,
     cardId,
   });
-  const [only] = choices;
-  if (choices.length <= 1)
-    return [
-      spent,
-      ...(only === undefined
-        ? handleShuffleScenarioDeck(paid, { type: 'ShuffleScenarioDeck', deck: cmd.deck })
-        : handleConnectFromCosmos(ctx, paid, connect(only))),
-    ];
-  const labels = cardOptionLabels(ctx, paid, choices);
+  const [first] = drawn;
+  if (first !== undefined && drawn.length === 1)
+    return [spent, ...handleConnectFromCosmos(ctx, paid, connect(first))];
+  const labels = cardOptionLabels(ctx, paid, drawn);
   return [
     spent,
     ...requestDecision(paid, {
@@ -225,7 +215,7 @@ export function handleDrawFromCosmos(
       kind: 'chooseCard',
       decider: { kind: 'investigator', investigatorId: investigator.id },
       prompt: 'decision.chooseCosmosLocation',
-      options: choices.map((id, i) => ({
+      options: drawn.map((id, i) => ({
         id,
         label: labels[i] ?? id,
         target: id,
@@ -238,9 +228,10 @@ export function handleDrawFromCosmos(
 /**
  * `ConnectFromCosmos`: the drawn location enters play in a position its instruction allows
  * (`cosmosPositions`), its drawer moves to it past any connection and paying no cost to enter,
- * as the instruction says, and the Cosmos is shuffled. Without a position the players choose:
- * first the location it connects to when several are allowed, then the side. An instruction that
- * can't be followed shuffles the card back and cancels the move (the guide's "The Cosmos").
+ * and the Cosmos is shuffled. A position left of the first column or above the first row shifts
+ * the map first (`MapLayoutShifted`). Without a position the players choose: first the location
+ * it connects to when several are allowed, then the side. An instruction that can't be followed
+ * shuffles the card back and cancels the move (the guide's "The Cosmos").
  */
 export function handleConnectFromCosmos(
   ctx: EngineContext,
@@ -258,32 +249,23 @@ export function handleConnectFromCosmos(
       (cmd.nextTo === undefined || position.nextTo === cmd.nextTo) &&
       (cmd.at === undefined || sameCell(position.at, cmd.at)),
   );
-  if (cmd.at !== undefined && positions.length === 0)
-    throw new CommandRejected({ code: 'cosmosPositionRefused', cardId: cmd.cardId, ...cmd.at });
   const [only] = positions;
-  if (only === undefined) return shuffled(state);
-  if (cmd.at !== undefined || positions.length === 1) {
-    const placed = handlePutLocationIntoPlay(ctx, state, {
-      type: 'PutLocationIntoPlay',
-      locationId: cmd.cardId,
-      mapId: only.mapId,
-      at: only.at,
-    });
-    const moved = investigatorMoveEvents(ctx, replay(placed, state), {
-      type: 'MoveInvestigator',
-      investigatorId: investigator.id,
-      to: cmd.cardId,
-      ignoreConnections: true,
-      paidAtTable: true,
-    });
-    const events = [...placed, ...moved];
+  if (only === undefined) {
+    if (cmd.nextTo !== undefined || cmd.at !== undefined)
+      throw new CommandRejected({
+        code: 'cosmosPositionRefused',
+        cardId: cmd.cardId,
+        ...(cmd.nextTo === undefined ? {} : { nextTo: cmd.nextTo }),
+        ...(cmd.at === undefined ? {} : { at: cmd.at }),
+      });
+    return shuffled(state);
+  }
+  if (positions.length === 1) {
+    const events = connectionEvents(ctx, state, investigator, cmd.cardId, only);
     return [...events, ...shuffled(replay(events, state))];
   }
-  const neighbours = uniqueBy(
-    positions.map((position) => position.nextTo),
-    (id) => id,
-  );
-  if (cmd.nextTo === undefined && neighbours.length > 1) {
+  const neighbours = unique(positions.map((position) => position.nextTo));
+  if (neighbours.length > 1) {
     const labels = cardOptionLabels(ctx, state, neighbours);
     return requestDecision(state, {
       id: decisionId(`cosmosNextTo:${cmd.cardId}`),
@@ -312,4 +294,38 @@ export function handleConnectFromCosmos(
       commands: [{ ...cmd, nextTo: position.nextTo, at: position.at }],
     })),
   });
+}
+
+/**
+ * The card entering play at `position` and `investigator` moving onto it: the map shifted first
+ * when the cell lies left of the first column or above the first row, so every cell stays a whole
+ * number of 0 or more.
+ */
+function connectionEvents(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: Investigator,
+  cardId: InstanceId,
+  position: CosmosPosition,
+): Event[] {
+  const by = { column: Math.max(0, -position.at.column), row: Math.max(0, -position.at.row) };
+  const shift: MapLayoutShifted[] =
+    by.column === 0 && by.row === 0
+      ? []
+      : [{ type: 'MapLayoutShifted', mapId: position.mapId, by }];
+  const shiftedState = replay(shift, state);
+  const placed = handlePutLocationIntoPlay(ctx, shiftedState, {
+    type: 'PutLocationIntoPlay',
+    locationId: cardId,
+    mapId: position.mapId,
+    at: { column: position.at.column + by.column, row: position.at.row + by.row },
+  });
+  const moved = investigatorMoveEvents(ctx, replay(placed, shiftedState), {
+    type: 'MoveInvestigator',
+    investigatorId: investigator.id,
+    to: cardId,
+    ignoreConnections: true,
+    paidAtTable: true,
+  });
+  return [...shift, ...placed, ...moved];
 }

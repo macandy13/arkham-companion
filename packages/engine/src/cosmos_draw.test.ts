@@ -6,11 +6,14 @@ import {
   cosmosPositions,
   drawFromCosmosAction,
   execute,
+  GRID_CELLS_PER_CARD,
   instanceId,
   investigatorId,
   mapId,
   newGame,
   scenarioDeck,
+  setAside,
+  type InstanceId,
   type CosmosInstruction,
   type GridCell,
 } from './index';
@@ -24,9 +27,11 @@ const palace = instanceId('hideous_palace');
 const mist = instanceId('dancers_mist');
 const flight = instanceId('flight_into_oblivion');
 
-/** One card step on the grid: 3 cells. */
-const step = 3;
-const at = (column: number, row: number): GridCell => ({ column: column * step, row: row * step });
+/** The cell `column` card steps right and `row` card steps down of the grid's corner. */
+const at = (column: number, row: number): GridCell => ({
+  column: column * GRID_CELLS_PER_CARD,
+  row: row * GRID_CELLS_PER_CARD,
+});
 
 /** A Cosmos location printing `instruction`, unrevealed until someone enters it. */
 const cosmosLocation = (code: string, instruction: CosmosInstruction) =>
@@ -44,11 +49,8 @@ const flightIntoOblivion = cosmosLocation('flight_into_oblivion', {
   otherwise: 'topmostRevealed',
 });
 
-/**
- * Alice at the Cosmic Ingress in cell (1, 1) of the main map, holding `clues` clues; the Cosmos
- * deck still empty.
- */
-const aliceAtIngress = (clues: number, ingressAt: GridCell = at(1, 1)) =>
+/** Alice at the Cosmic Ingress in cell `ingressAt` of the main map, holding `clues` clues. */
+const aliceAtIngress = ({ clues, ingressAt }: { clues: number; ingressAt: GridCell }) =>
   newGame()
     .withLocation(ingress, blankLocation('cosmic_ingress'), { revealed: true, at: ingressAt })
     .withInvestigator(alice, { locationId: ingress, tokens: { clue: clues } })
@@ -56,7 +58,9 @@ const aliceAtIngress = (clues: number, ingressAt: GridCell = at(1, 1)) =>
 
 describe('drawing from the Cosmos (DrawFromCosmos)', () => {
   it('spends the clues, connects the only drawn location to the right and moves alice to it', () => {
-    const { context, state } = aliceAtIngress(3).withCard(mist, rightOnly, cosmos).start();
+    const { context, state } = aliceAtIngress({ clues: 3, ingressAt: at(1, 1) })
+      .withCard(mist, rightOnly, cosmos)
+      .start();
 
     const after = stateAfter(context, state, {
       type: 'DrawFromCosmos',
@@ -74,7 +78,7 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
   });
 
   it('asks alice how many clues she spends, at most what she holds and the deck has', () => {
-    const { context, state } = aliceAtIngress(3)
+    const { context, state } = aliceAtIngress({ clues: 3, ingressAt: at(1, 1) })
       .withCard(mist, rightOnly, cosmos)
       .withCard(flight, flightIntoOblivion, cosmos)
       .start();
@@ -94,7 +98,7 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
   });
 
   it('lets alice choose among the drawn locations once she spent 2 clues for two cards', () => {
-    const { context, state } = aliceAtIngress(3)
+    const { context, state } = aliceAtIngress({ clues: 3, ingressAt: at(1, 1) })
       .withCard(mist, rightOnly, cosmos)
       .withCard(flight, aboveOnly, cosmos)
       .start();
@@ -127,7 +131,9 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
   });
 
   it('asks for the side, the priced ones marked, and connects above when alice picks it', () => {
-    const { context, state } = aliceAtIngress(1).withCard(mist, dancersMist, cosmos).start();
+    const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 1) })
+      .withCard(mist, dancersMist, cosmos)
+      .start();
 
     const asked = stateAfter(context, state, {
       type: 'DrawFromCosmos',
@@ -148,7 +154,7 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
   });
 
   it('asks next to which revealed location a card connects when several are allowed', () => {
-    const { context, state } = aliceAtIngress(1)
+    const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 1) })
       .withLocation(palace, blankLocation('hideous_palace'), { revealed: true, at: at(3, 1) })
       .withCard(
         instanceId('cosmic_gate'),
@@ -175,8 +181,9 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
     ]);
   });
 
-  it('shuffles a card back and leaves alice where she is when its instruction cannot be followed', () => {
-    const { context, state } = aliceAtIngress(1, at(1, 0))
+  it('shuffles a card back and leaves alice where she is when the cell its instruction names is taken', () => {
+    const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 1) })
+      .withLocation(palace, blankLocation('hideous_palace'), { revealed: true, at: at(1, 0) })
       .withCard(flight, aboveOnly, cosmos)
       .start();
 
@@ -193,12 +200,54 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
     expect(events.map((event) => event.type)).toContain('DeckShuffled');
   });
 
+  it('offers a drawn card that cannot connect too: choosing it leaves alice where she is', () => {
+    const { context, state } = aliceAtIngress({ clues: 2, ingressAt: at(1, 1) })
+      .withLocation(palace, blankLocation('hideous_palace'), { revealed: true, at: at(1, 0) })
+      .withCard(mist, rightOnly, cosmos)
+      .withCard(flight, aboveOnly, cosmos)
+      .start();
+    const drawn = stateAfter(context, state, {
+      type: 'DrawFromCosmos',
+      investigatorId: alice,
+      deck: cosmosDeck,
+      count: 2,
+    });
+
+    const after = stateAfter(context, drawn, answer('cosmosCard:alice', 'flight_into_oblivion'));
+
+    expect(investigatorOf(after, alice).locationId).toBe(ingress);
+    expect([...idsIn(after, cosmos)].sort()).toEqual(['dancers_mist', 'flight_into_oblivion']);
+  });
+
+  it('shifts the map down to connect above a location in the first row', () => {
+    const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 0) })
+      .withCard(flight, aboveOnly, cosmos)
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'DrawFromCosmos',
+      investigatorId: alice,
+      deck: cosmosDeck,
+      count: 1,
+    });
+
+    expect(after.board.maps[main]?.layout).toEqual({
+      cosmic_ingress: at(1, 1),
+      flight_into_oblivion: at(1, 0),
+    });
+    expect(investigatorOf(after, alice).locationId).toBe(flight);
+  });
+
   it.each<{ name: string; count?: number; clues: number; code: string }>([
     { name: 'no card', count: 0, clues: 1, code: 'invalidCosmosDraw' },
+    { name: 'more cards than the Cosmos holds', count: 3, clues: 3, code: 'invalidCosmosDraw' },
     { name: 'more clues than alice holds', count: 2, clues: 1, code: 'tooFewTokens' },
     { name: 'a draw without a clue to spend', clues: 0, code: 'tooFewTokens' },
   ])('refuses $name ($code)', ({ count, clues, code }) => {
-    const { context, state } = aliceAtIngress(clues).withCard(mist, rightOnly, cosmos).start();
+    const { context, state } = aliceAtIngress({ clues, ingressAt: at(1, 1) })
+      .withCard(mist, rightOnly, cosmos)
+      .withCard(flight, aboveOnly, cosmos)
+      .start();
 
     expect(
       rejectionFrom(context, state, {
@@ -211,7 +260,7 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
   });
 
   it('refuses a draw from an empty Cosmos', () => {
-    const { context, state } = aliceAtIngress(1).start();
+    const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 1) }).start();
 
     expect(
       rejectionFrom(context, state, {
@@ -223,8 +272,22 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
     ).toMatchObject({ code: 'nothingToDraw' });
   });
 
-  it('refuses a connection into a cell the instruction does not allow', () => {
-    const { context, state } = aliceAtIngress(1).withCard(mist, rightOnly, cosmos).start();
+  it.each<{ name: string; position: { nextTo?: InstanceId; at?: GridCell }; code: string }>([
+    {
+      name: 'into a cell the instruction does not allow',
+      position: { at: at(1, 0) },
+      code: 'cosmosPositionRefused',
+    },
+    {
+      name: 'next to a location the instruction does not allow',
+      position: { nextTo: palace },
+      code: 'cosmosPositionRefused',
+    },
+  ])('refuses a connection $name ($code)', ({ position, code }) => {
+    const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 1) })
+      .withLocation(palace, blankLocation('hideous_palace'), { revealed: true, at: at(3, 1) })
+      .withCard(mist, rightOnly, cosmos)
+      .start();
 
     expect(
       rejectionFrom(context, state, {
@@ -232,14 +295,29 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
         investigatorId: alice,
         deck: cosmosDeck,
         cardId: mist,
-        at: at(1, 0),
+        ...position,
       }),
-    ).toMatchObject({ code: 'cosmosPositionRefused' });
+    ).toMatchObject({ code });
+  });
+
+  it('refuses to connect a card that is not in the Cosmos', () => {
+    const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 1) })
+      .withCard(mist, rightOnly, setAside)
+      .start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'ConnectFromCosmos',
+        investigatorId: alice,
+        deck: cosmosDeck,
+        cardId: mist,
+      }),
+    ).toMatchObject({ code: 'notInCosmos' });
   });
 
   it("is the act's action: taking it asks alice how many clues she spends", () => {
     const act = instanceId('the_cosmos_beckons');
-    const { context, state } = aliceAtIngress(2)
+    const { context, state } = aliceAtIngress({ clues: 2, ingressAt: at(1, 1) })
       .withAct(act, blankAct('the_cosmos_beckons', { actions: [drawFromCosmosAction()] }))
       .withCard(mist, rightOnly, cosmos)
       .withTurnOf(alice)
@@ -258,22 +336,34 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
 
 describe('where a Cosmos location may connect (cosmosPositions)', () => {
   /**
-   * Alice at the Cosmic Ingress in cell (1, 2), the revealed Hideous Palace above it in (1, 1), so
-   * the Ingress's own cell above is taken and the Palace is the topmost revealed location.
+   * Alice at the Cosmic Ingress in cell (1, 2); the revealed Hideous Palace above it in (1, 1), so
+   * the Ingress's cell above is taken and the Palace is the topmost revealed location; the revealed
+   * Court in (3, 2), as low as the Ingress, so both are the bottommost.
    */
-  const { context, state } = aliceAtIngress(1, at(1, 2))
+  const court = instanceId('court_of_the_great_old_ones');
+  const infinity = instanceId('infinity_of_darkness');
+  const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 2) })
     .withLocation(palace, blankLocation('hideous_palace'), { revealed: true, at: at(1, 1) })
+    .withLocation(court, blankLocation('court_of_the_great_old_ones'), {
+      revealed: true,
+      at: at(3, 2),
+    })
     .withCard(flight, flightIntoOblivion, cosmos)
     .withCard(mist, dancersMist, cosmos)
+    .withCard(
+      infinity,
+      cosmosLocation('infinity_of_darkness', { connect: 'below', otherwise: 'bottommostRevealed' }),
+      cosmos,
+    )
     .start();
-  const positionsOf = (cardId: typeof flight) =>
+  const positionsOf = (cardId: InstanceId) =>
     cosmosPositions(context, state, investigatorOf(state, alice), cardId).map(
       ({ nextTo, direction, atCost }) => `${nextTo} ${direction}${atCost ? ' at cost' : ''}`,
     );
 
-  it.each<{ card: string; cardId: typeof flight; positions: string[] }>([
+  it.each<{ card: string; cardId: InstanceId; positions: string[] }>([
     {
-      card: "Flight into Oblivion: the Ingress's cell above is taken, so only beside the Palace, at a cost",
+      card: "Flight into Oblivion: the Ingress's cell above is taken, so only beside or above the Palace, at a cost",
       cardId: flight,
       positions: [
         'hideous_palace right at cost',
@@ -288,6 +378,19 @@ describe('where a Cosmos location may connect (cosmosPositions)', () => {
         'cosmic_ingress right',
         'cosmic_ingress left at cost',
         'cosmic_ingress below at cost',
+      ],
+    },
+    {
+      card: 'Infinity of Darkness: below for free, around both bottommost locations at a cost',
+      cardId: infinity,
+      positions: [
+        'cosmic_ingress below',
+        'cosmic_ingress right at cost',
+        'cosmic_ingress left at cost',
+        'court_of_the_great_old_ones right at cost',
+        'court_of_the_great_old_ones left at cost',
+        'court_of_the_great_old_ones above at cost',
+        'court_of_the_great_old_ones below at cost',
       ],
     },
   ])('$card', ({ cardId, positions }) => {
