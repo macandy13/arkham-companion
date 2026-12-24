@@ -395,6 +395,12 @@ describe('The Depths of Yoth introduction', () => {
     expect(state.campaign?.story[story.relicIsMissing]).toEqual(yes);
   });
 
+  it('has the players take the found relic out of its deck by hand when Ichtaca takes it', () => {
+    expect(
+      byHandLines(logWith({ [story.yigsFury]: fury(3), [story.foundTheMissingRelic]: yes })),
+    ).toContain(`${setupKey}.removeRelic`);
+  });
+
   it('keeps the found relic from Ichtaca when Daisy carries a pocketknife', () => {
     const daisyWithPocketknife = {
       ...daisyMember,

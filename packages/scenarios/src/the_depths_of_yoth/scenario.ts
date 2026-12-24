@@ -1,5 +1,4 @@
 import {
-  cardCode,
   counterOf,
   explorationDeck,
   GRID_CELLS_PER_CARD,
@@ -33,9 +32,6 @@ const setupKey = 'scenario.theDepthsOfYoth.setup';
 /** Yoth's caverns, where each level's locations come into play. */
 export const YOTH = mapId('yoth');
 
-/** "Relic of Ages (Forestalling the Future)", the relic the investigators may carry (04191). */
-const relicOfAgesForestallingTheFuture = cardCode('04191');
-
 const logged = (key: string, value = true): SetupCondition => ({
   kind: 'story',
   story: { kind: 'flag', key, value },
@@ -54,7 +50,8 @@ const byHand = (textKey: string): SetupStep => ({
  * you, and an elder thing token for the campaign); otherwise, unless her faith was restored, she
  * turns on them, leaves their decks, and takes the relic they found, unless someone carries a
  * pocketknife (the log then crosses off the found relic and records it missing again, and the
- * relic leaves their decks). The log's "the relic is missing" already says she has it (Intro 5).
+ * relic leaves their decks, by hand: The Boundary Beyond swapped it in by hand, so the log doesn't
+ * know whose deck holds it). The log's "the relic is missing" already says she has it (Intro 5).
  */
 const ichtacasChoice: SetupStep = {
   kind: 'when',
@@ -86,11 +83,7 @@ const ichtacasChoice: SetupStep = {
               otherwise: [
                 { kind: 'record', key: story.foundTheMissingRelic, value: no },
                 { kind: 'record', key: story.relicIsMissing, value: yes },
-                {
-                  kind: 'when',
-                  condition: { kind: 'earnedCard', card: relicOfAgesForestallingTheFuture },
-                  then: [byHand('removeRelic')],
-                },
+                byHand('removeRelic'),
               ],
             },
           ],
