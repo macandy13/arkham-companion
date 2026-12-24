@@ -119,13 +119,13 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
 /**
  * The City of Archives' own cards as printed, entered by hand from ArkhamDB, the connection
  * symbols read from the card pictures (both sides print the same). Rules: printed values and
- * keywords, the Yithian Orrery's +2 hand size, agendas 1 and 2 shuffling the encounter discard
+ * keywords, the Yithian Orrery's +2 hand size, act 1a's aloof and act 3a's hunter for each Yithian Observer, agendas 1 and 2 shuffling the encounter discard
  * pile back as they advance, agenda 3 defeating every investigator (no resolution), act 1 putting
  * the five set-aside locations into play, act 3 ending the game with Resolution 1. By hand, from
  * the cards' details: the agendas' hand size limits and Item restriction (the players hold their
  * hands), agenda 1b's search, The Custodian's moves and placement, agenda 2b's pendant, every
- * location's action and forced ability (the tasks act 2 lists are remembered at the table), act 1's
- * aloof Yithian Observers, act 2's objective, act 3's draw action and objective, the enemies'
+ * location's action and forced ability (the tasks act 2 lists are remembered at the table), act 1b's
+ * Custodian at a random new location, act 2's objective, act 3's draw action and objective, the enemies'
  * conditional aloof and hunter, the Scholar's attack and Parley, and the treacheries, which are
  * marked `byHand`.
  */
@@ -152,26 +152,32 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     // "Each surviving investigator is defeated", so the game ends without a resolution.
     abilities: [whenAdvanced(defeatEachInvestigator())],
   }),
-  build.act({
-    code: codes.exploringPnakotus,
-    name: 'Exploring Pnakotus',
-    stage: 1,
-    cluesPerInvestigator: 2,
-    abilities: [
-      whenAdvanced(
-        ...Object.entries(SET_ASIDE_LOCATION_CELLS).flatMap(([code, at]) =>
-          putLocationIntoPlay(cardCode(code), PNAKOTUS, { at }),
+  {
+    ...build.act({
+      code: codes.exploringPnakotus,
+      name: 'Exploring Pnakotus',
+      stage: 1,
+      cluesPerInvestigator: 2,
+      abilities: [
+        whenAdvanced(
+          ...Object.entries(SET_ASIDE_LOCATION_CELLS).flatMap(([code, at]) =>
+            putLocationIntoPlay(cardCode(code), PNAKOTUS, { at }),
+          ),
         ),
-      ),
-    ],
-  }),
+      ],
+    }),
+    keywordGrants: [{ gains: 'aloof', of: 'eachEnemy', codes: [codes.yithianObserver] }],
+  },
   build.act({ code: codes.restrictedAccess, name: 'Restricted Access', stage: 2 }),
-  build.act({
-    code: codes.repossession,
-    name: 'Repossession',
-    stage: 3,
-    abilities: [whenAdvanced(endScenario(CITY_OF_ARCHIVES_RESOLUTIONS.backToTheFuture))],
-  }),
+  {
+    ...build.act({
+      code: codes.repossession,
+      name: 'Repossession',
+      stage: 3,
+      abilities: [whenAdvanced(endScenario(CITY_OF_ARCHIVES_RESOLUTIONS.backToTheFuture))],
+    }),
+    keywordGrants: [{ gains: 'hunter', of: 'eachEnemy', codes: [codes.yithianObserver] }],
+  },
   pnakotusLocation({
     code: codes.arrivalChamber,
     name: 'Interview Room',
@@ -289,7 +295,13 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     quantity: 1,
     ...picturesOf(codes.theCustodian, 'front'),
   },
-  investigatorCardStats(bodyOfAYithian),
+  {
+    ...investigatorCardStats(bodyOfAYithian),
+    traits: [trait('Monster'), trait('Yithian')],
+    encounterCode: sets.theCityOfArchives,
+    quantity: 4,
+    ...picturesOf(codes.bodyOfAYithian, 'both'),
+  },
   build.enemy({
     code: codes.keeperOfTheGreatLibrary,
     name: 'Keeper of the Great Library',
