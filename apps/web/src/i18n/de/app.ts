@@ -643,6 +643,8 @@ export const appTexts = {
     takeKeys: 'Die Schlüssel hier nehmen, ohne Aktion',
     giveKeys_one: 'Deine Schlüssel {{investigator}} geben · {{count}} Aktion',
     giveKeys_other: 'Deine Schlüssel {{investigator}} geben · {{count}} Aktionen',
+    giveKey_one: 'Den {{key}} {{investigator}} geben · {{count}} Aktion',
+    giveKey_other: 'Den {{key}} {{investigator}} geben · {{count}} Aktionen',
     caption: {
       investigate: '$t(terms.investigate)',
       move: 'Hierher bewegen',

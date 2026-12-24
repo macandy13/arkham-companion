@@ -637,6 +637,8 @@ export const appTexts = {
     takeKeys: 'Take the keys here, no action',
     giveKeys_one: 'Give your keys to {{investigator}} · {{count}} action',
     giveKeys_other: 'Give your keys to {{investigator}} · {{count}} actions',
+    giveKey_one: 'Give the {{key}} to {{investigator}} · {{count}} action',
+    giveKey_other: 'Give the {{key}} to {{investigator}} · {{count}} actions',
     caption: {
       investigate: '$t(terms.investigate)',
       move: 'Move here',

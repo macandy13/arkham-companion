@@ -21,6 +21,7 @@ import {
   investigatorCode,
   investigatorId,
   mapId,
+  moveKey,
   newGame,
   placeLocationInFrontOf,
   placeTokens,
@@ -28,6 +29,7 @@ import {
   resignAction,
   setAside,
   takeDamage,
+  type Key,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import type { InvestigatorClass } from '@arkham/carddata';
@@ -2378,19 +2380,19 @@ describe('MapBoard', () => {
 
     describe('the keys on a location and in alder’s hands', () => {
       const bea = investigatorId('bea');
-      /** Alder's turn at the hallway, which has no clues, with bea there too and the skull key set aside. */
-      const aldersTurnWithKeys = () =>
+      /** Alder's turn at the hallway, which has no clues, with bea there too and `keys` set aside. */
+      const aldersTurnWithKeys = (keys: readonly Key[]) =>
         PlayTable.start(
           house
             .withInvestigator(alder, { locationId: hallway })
             .withInvestigator(bea, { locationId: hallway })
-            .withSetAsideKeys(['skull'])
+            .withSetAsideKeys(keys)
             .withTurnOf(alder),
         );
 
       it('gives alder the skull key on the hallway, without an action', async () => {
-        const table = aldersTurnWithKeys();
-        table.play({ type: 'MoveKey', key: 'skull', to: { kind: 'card', cardId: hallway } });
+        const table = aldersTurnWithKeys(['skull']);
+        table.play(moveKey('skull', { kind: 'card', cardId: hallway }));
         render(
           <PlayingOn table={table}>
             <MapBoard board={table.board} />
@@ -2411,7 +2413,7 @@ describe('MapBoard', () => {
             .withSetAsideKeys(['skull'])
             .withTurnOf(alder),
         );
-        table.play({ type: 'MoveKey', key: 'skull', to: { kind: 'card', cardId: study } });
+        table.play(moveKey('skull', { kind: 'card', cardId: study }));
         render(
           <PlayingOn table={table}>
             <MapBoard board={table.board} />
@@ -2425,12 +2427,8 @@ describe('MapBoard', () => {
       });
 
       it('lets alder give the skull key to bea for an action', async () => {
-        const table = aldersTurnWithKeys();
-        table.play({
-          type: 'MoveKey',
-          key: 'skull',
-          to: { kind: 'investigator', investigatorId: alder },
-        });
+        const table = aldersTurnWithKeys(['skull']);
+        table.play(moveKey('skull', { kind: 'investigator', investigatorId: alder }));
         render(
           <PlayingOn table={table}>
             <MapBoard board={table.board} />
@@ -2443,6 +2441,38 @@ describe('MapBoard', () => {
 
         expect(table.board.investigator(bea).keys).toEqual(['skull']);
         expect(table.board.investigator(alder).actions).toBe(2);
+      });
+
+      it('lets alder give bea only the tablet key of the two he holds, for an action', async () => {
+        const table = aldersTurnWithKeys(['skull', 'tablet']);
+        table.play(moveKey('skull', { kind: 'investigator', investigatorId: alder }));
+        table.play(moveKey('tablet', { kind: 'investigator', investigatorId: alder }));
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+        tapOnce(tile('hallway'));
+
+        tap('Ways to give keys');
+        tap('Give the Tablet key to bea · 1 action');
+        await act(async () => {});
+
+        expect(table.board.investigator(bea).keys).toEqual(['tablet']);
+        expect(table.board.investigator(alder).keys).toEqual(['skull']);
+      });
+
+      it('offers bea no giving of her skull key on alder’s turn', () => {
+        const table = aldersTurnWithKeys(['skull']);
+        table.play(moveKey('skull', { kind: 'investigator', investigatorId: bea }));
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+        tapOnce(tile('hallway'));
+
+        expect(screen.queryByRole('button', { name: /^Give/ })).toBeNull();
       });
     });
   });

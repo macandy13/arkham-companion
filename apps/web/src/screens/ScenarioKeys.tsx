@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { assertNever } from '@arkham/util';
-import { moveKey, type BoardView, type Key, type KeyPlace } from '@arkham/engine';
+import { moveKey, sameKeyPlace, type BoardView, type Key, type KeyPlace } from '@arkham/engine';
 import { keyName } from '../tokens/keyName';
 import { ActionGroup } from './ActionRow';
 import { usePlay } from './PlayContext';
@@ -77,7 +77,10 @@ export function KeyMoves({ board }: { board: BoardView }) {
   );
 }
 
-/** The places `key`, now at `now`, can be moved to by hand: every one but where it is. */
+/**
+ * The places `key`, now at `now`, can be moved to by hand: every one but where it is, set aside,
+ * each location followed by the enemies and story assets at it, then each active investigator.
+ */
 function keyDestinations(
   board: BoardView,
   key: Key,
@@ -86,9 +89,7 @@ function keyDestinations(
   move: (to: KeyPlace) => void,
 ): ActionWay[] {
   const way = (to: KeyPlace, id: string, name: string): ActionWay[] =>
-    JSON.stringify(to) === JSON.stringify(now)
-      ? []
-      : [{ key: `${key}:${id}`, name, onPick: () => move(to) }];
+    sameKeyPlace(to, now) ? [] : [{ key: `${key}:${id}`, name, onPick: () => move(to) }];
   return [
     ...way({ kind: 'setAside' }, 'setAside', t('keys.toSetAside')),
     ...board.locations.flatMap(({ id, name }) => [
@@ -97,6 +98,12 @@ function keyDestinations(
         .enemiesAt(id)
         .flatMap((enemy) =>
           way({ kind: 'card', cardId: enemy.id }, enemy.id, t('keys.toCard', { card: enemy.name })),
+        ),
+      ...board
+        .cardsIn({ kind: 'atLocation', locationId: id })
+        .filter((card) => card.type === 'asset')
+        .flatMap((asset) =>
+          way({ kind: 'card', cardId: asset.id }, asset.id, t('keys.toCard', { card: asset.name })),
         ),
     ]),
     ...board.investigators

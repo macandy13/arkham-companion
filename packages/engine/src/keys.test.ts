@@ -15,6 +15,7 @@ import {
   investigatorId,
   newGame,
   placeRandomKey,
+  sameKeyPlace,
   PlayTable,
   whenAdvanced,
   whenRevealed,
@@ -384,5 +385,18 @@ describe('the keys in the views of the cards that hold them', () => {
     { holder: 'Alice', keys: () => table.board.investigator(alice).keys, expected: ['tablet'] },
   ])('lists the keys on $holder', ({ keys, expected }) => {
     expect(keys()).toEqual(expected);
+  });
+});
+
+describe('telling key places apart', () => {
+  it.each<{ case: string; a: KeyPlace; b: KeyPlace; same: boolean }>([
+    { case: 'both set aside', a: { kind: 'setAside' }, b: { kind: 'setAside' }, same: true },
+    { case: 'both on the Lobby', a: onCard(lobby), b: onCard(lobby), same: true },
+    { case: 'on the Lobby and on the Vault', a: onCard(lobby), b: onCard(vault), same: false },
+    { case: 'both with Alice', a: heldBy(alice), b: heldBy(alice), same: true },
+    { case: 'with Alice and with Bob', a: heldBy(alice), b: heldBy(bob), same: false },
+    { case: 'set aside and on the Lobby', a: { kind: 'setAside' }, b: onCard(lobby), same: false },
+  ])('calls two places $case the same: $same', ({ a, b, same }) => {
+    expect(sameKeyPlace(a, b)).toBe(same);
   });
 });

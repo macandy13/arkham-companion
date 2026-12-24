@@ -1,3 +1,4 @@
+import { assertNever } from '@arkham/util';
 import type { InstanceId, InvestigatorId } from './ids';
 import type { SymbolToken } from './scenario';
 import type { GameState } from './state';
@@ -18,6 +19,20 @@ export type KeyPlace =
   | { kind: 'setAside' }
   | { kind: 'card'; cardId: InstanceId }
   | { kind: 'investigator'; investigatorId: InvestigatorId };
+
+/** Whether `a` and `b` are the same place: both set aside, on one card or with one investigator. */
+export function sameKeyPlace(a: KeyPlace, b: KeyPlace): boolean {
+  switch (a.kind) {
+    case 'setAside':
+      return b.kind === 'setAside';
+    case 'card':
+      return b.kind === 'card' && b.cardId === a.cardId;
+    case 'investigator':
+      return b.kind === 'investigator' && b.investigatorId === a.investigatorId;
+    default:
+      return assertNever(a);
+  }
+}
 
 /** The set-aside place, as the setup puts the keys there. */
 export const setAsideKey: KeyPlace = { kind: 'setAside' };

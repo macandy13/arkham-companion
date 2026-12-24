@@ -27,6 +27,7 @@ import {
 } from '../screens/ActionRow';
 import { useCluePayment } from '../screens/CluePaymentDialog';
 import { SplitAction, type ActionWay } from '../screens/SplitAction';
+import { keyName } from '../tokens/keyName';
 import { CardAdjustments } from '../screens/CardAdjustments';
 import { CardReminders } from '../screens/CardReminders';
 import { useDismiss } from '../screens/useDismiss';
@@ -518,10 +519,11 @@ function locationActions(
 }
 
 /**
- * The ways the investigator whose turn it is can give their keys at `location`, their own: one per
- * other active investigator there, each handing over every key they control as an action
- * (Rules Reference, "Keys": "any number of their keys"; the players move fewer by hand on the
- * scenario page). None between turns, at another location or without keys.
+ * The ways the investigator whose turn it is can give their keys at `location`, their own, each an
+ * action (Rules Reference, "Keys": "any number of their keys to another investigator at the same
+ * location"): to each other active investigator there, all their keys, and with more than one each
+ * key alone, so a part of them is one action for one key or two of several. None between turns, at
+ * another location or without keys: an [action] ability is taken on one's own turn.
  */
 function giveWays(
   board: BoardView,
@@ -535,12 +537,25 @@ function giveWays(
   if (keys.length === 0) return [];
   return location.investigators
     .filter((id) => id !== turn && board.investigator(id).status === 'active')
-    .map((id) => ({
-      key: id,
-      actions: 1,
-      name: t('location.giveKeys', { investigator: board.investigator(id).name, count: 1 }),
-      onPick: () => give(turn, id, keys),
-    }));
+    .flatMap((id) => {
+      const investigator = board.investigator(id).name;
+      const all: ActionWay = {
+        key: id,
+        actions: 1,
+        name: t('location.giveKeys', { investigator, count: 1 }),
+        onPick: () => give(turn, id, keys),
+      };
+      const each: ActionWay[] =
+        keys.length > 1
+          ? keys.map((key) => ({
+              key: `${id}:${key}`,
+              actions: 1,
+              name: t('location.giveKey', { key: keyName(key, t), investigator, count: 1 }),
+              onPick: () => give(turn, id, [key]),
+            }))
+          : [];
+      return [all, ...each];
+    });
 }
 
 /**

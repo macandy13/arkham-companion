@@ -101,6 +101,7 @@ export {
   keyPlace,
   keysControlledBy,
   keysOnCard,
+  sameKeyPlace,
   setAsideKey,
   setAsideKeys,
   type Key,
