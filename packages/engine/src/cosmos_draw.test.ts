@@ -11,6 +11,7 @@ import {
   investigatorId,
   mapId,
   newGame,
+  perInvestigator,
   scenarioDeck,
   setAside,
   type InstanceId,
@@ -75,6 +76,26 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
     });
     expect(after.cards[mist]).toMatchObject({ zone: { kind: 'location', mapId: main } });
     expect(after.board.maps[main]?.layout[mist]).toEqual(at(2, 1));
+  });
+
+  it('makes alice pay the cost to enter the drawn location, as any move the players choose', () => {
+    const guarded = blankLocation('dancers_mist', {
+      cosmos: { connect: 'right' },
+      enterCost: { spend: 'groupClues', amount: perInvestigator(1) },
+    });
+    const { context, state } = aliceAtIngress({ clues: 2, ingressAt: at(1, 1) })
+      .withCard(mist, guarded, cosmos)
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'DrawFromCosmos',
+      investigatorId: alice,
+      deck: cosmosDeck,
+      count: 1,
+    });
+
+    expect(investigatorOf(after, alice).locationId).toBe(mist);
+    expect(tokensOf(after, alice).clue).toBe(0);
   });
 
   it('asks alice how many clues she spends, at most what she holds and the deck has', () => {
