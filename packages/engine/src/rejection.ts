@@ -127,6 +127,8 @@ export type Rejection =
   | { code: 'noNextAgenda' }
   /** `Advance` to a card that is not an agenda or act of that deck still to come or set aside. */
   | { code: 'notAnAdvanceTarget'; deck: StageDeck; cardId: InstanceId }
+  /** `FlipBackOver` on a card that is not a current agenda or act. */
+  | { code: 'notCurrentStageCard'; cardId: InstanceId }
   /** `ResetDeck` to a card that is neither the deck's current card nor one of its cards out of the game. */
   | { code: 'notAResetTarget'; deck: StageDeck; cardId: InstanceId }
   /** The last card of a deck advances, but neither its reverse side nor the command names a resolution. */
@@ -498,6 +500,8 @@ function describe(r: Rejection): string {
       return 'no agenda follows the current one';
     case 'notAnAdvanceTarget':
       return `the ${r.deck} cannot advance to ${r.cardId}`;
+    case 'notCurrentStageCard':
+      return `${r.cardId} is not a current agenda or act`;
     case 'notAResetTarget':
       return `the ${r.deck} deck cannot be reset to ${r.cardId}`;
     case 'resolutionRequired':
