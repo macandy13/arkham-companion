@@ -9,7 +9,7 @@ import {
 } from './cards';
 import type { CardFlipped, TokensChanged } from './events';
 import type { InstanceId, MapId } from './ids';
-import { cardsInPlay } from './doom';
+import { agendaGoneOn, cardsInPlay } from './doom';
 import type { InvestigatorId } from './ids';
 import {
   cardsNamed,
@@ -112,13 +112,18 @@ function inFrontConnections(ctx: EngineContext, state: GameState): Edge[] {
 /**
  * The connections a card such as Before the Black Throne's agendas makes between adjacent
  * locations (`CardStats.connectsAdjacent`): one two-way edge for each pair of locations of one map
- * one card step apart in its layout, none while no such card is in play. Derived from the layout,
+ * one card step apart in its layout, none while no such card is in play or went on (`agendaGoneOn`). Derived from the layout,
  * so a location entering play next to another needs nothing kept in sync.
  */
 function adjacentConnections(ctx: EngineContext, state: GameState): Edge[] {
-  const connecting = cardsInPlay(state).some(
-    (card) => cardStats(ctx.cards, card.code).connectsAdjacent === true && !isBlank(state, card),
-  );
+  const goneOn = agendaGoneOn(ctx, state);
+  // Our reading: "the scenario is not over" keeps the last agenda's adjacency, as the Cosmos's
+  // locations print no symbols and would otherwise leave the investigators stranded.
+  const connecting =
+    (goneOn !== undefined && cardStats(ctx.cards, goneOn.code).connectsAdjacent === true) ||
+    cardsInPlay(state).some(
+      (card) => cardStats(ctx.cards, card.code).connectsAdjacent === true && !isBlank(state, card),
+    );
   if (!connecting) return [];
   return (Object.entries(state.board.maps) as [MapId, GameMap][]).flatMap(([mapId, map]) => {
     const placed = mapLocations(state, mapId).flatMap((id) => {

@@ -6,7 +6,7 @@ import { assertNever, range, shallowEqual, sum, withoutKey } from '@arkham/util'
 import { cardStats, comparableName, resolveAmount, type EngineContext } from '../cards';
 import type { Command, ResolveEffect, TestSkill } from '../commands';
 import type { Event } from '../events';
-import { cardsInPlay, doomInPlay } from '../doom';
+import { cardsInPlay, doomGatheredOn, doomInPlay } from '../doom';
 import { isBlank } from '../lookup';
 import { cardOptionLabels } from '../decisions';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from '../ids';
@@ -472,10 +472,14 @@ function quantities(
       return namedIds(ctx, state, quantity.who, refs).map((id) =>
         heldTokens(requireInvestigator(state, id as InvestigatorId), quantity.stat),
       );
-    case 'tokens':
-      return namedIds(ctx, state, quantity.on, refs).map(
-        (id) => state.cards[id as InstanceId]?.tokens[quantity.token] ?? 0,
+    case 'tokens': {
+      const gatheredOn = quantity.token === 'doom' ? doomGatheredOn(ctx, state)?.id : undefined;
+      return namedIds(ctx, state, quantity.on, refs).map((id) =>
+        id === gatheredOn
+          ? doomInPlay(state)
+          : (state.cards[id as InstanceId]?.tokens[quantity.token] ?? 0),
       );
+    }
     case 'groupClues':
       return [cluesHeldForObjective(ctx, state, quantity.location)];
     case 'counter':
