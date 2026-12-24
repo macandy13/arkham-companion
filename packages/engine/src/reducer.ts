@@ -118,6 +118,13 @@ export function apply(state: GameState, event: Event): GameState {
           },
         },
       };
+    case 'LocationsPickedAtRandom':
+      return { ...state, meta: { ...state.meta, rngState: event.rngState } };
+    case 'IncursionResolved':
+      return {
+        ...state,
+        meta: { ...state.meta, incursions: [...(state.meta.incursions ?? []), event.locationId] },
+      };
     case 'ScenarioCounterChanged': {
       const others = (state.counters ?? []).filter(({ name }) => name !== event.name);
       const counters =
@@ -259,7 +266,10 @@ export function apply(state: GameState, event: Event): GameState {
       return {
         ...state,
         meta: {
-          ...withoutRemindersEndingAt(withoutKey(state.meta, 'agendaAdvanceHeld'), 'phase'),
+          ...withoutRemindersEndingAt(
+            withoutKey(withoutKey(state.meta, 'agendaAdvanceHeld'), 'incursions'),
+            'phase',
+          ),
           phase: event.phase,
           round: event.round,
           steps: event.steps,

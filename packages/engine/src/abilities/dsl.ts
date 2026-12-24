@@ -17,6 +17,7 @@ import type {
   ShuffleEncounterDeck,
   RequestDecision,
   MoveTokens,
+  PlaceBreachesAtRandom,
   TokenHolder,
   TokenMoveAmount,
   TakeDamageAndHorror,
@@ -1934,6 +1935,32 @@ export function shuffleSelfIntoEncounterDeck(): AbilityEffect[] {
  */
 export function placeRandomKey(card: RelativeCard = self()): AbilityEffect {
   return { type: 'PlaceRandomKey', cardId: card };
+}
+
+/**
+ * "Place N breaches on [location]": breaches from the token pool, one at a time, an incursion
+ * instead of any 4th (`MoveTokens`, `breaches.ts`).
+ */
+export function placeBreachesOn(location: InstanceId, amount: TokenAmount): MoveTokens;
+export function placeBreachesOn(location: RelativeCard, amount: TokenAmount): AbilityEffect;
+export function placeBreachesOn(
+  location: InstanceId | RelativeCard,
+  amount: TokenAmount,
+): TokenMove {
+  return tokenMove('breach', amount, 'pool', { card: location });
+}
+
+/**
+ * "Place 1 breach on N different random locations" (`PlaceBreachesAtRandom`). It names no card, so
+ * it serves card data and an agenda's `CardStats.doomInstead` alike.
+ */
+export function placeBreachesAtRandom(count: TokenAmount): PlaceBreachesAtRandom {
+  return { type: 'PlaceBreachesAtRandom', count };
+}
+
+/** "Resolve an incursion at [location]" (`ResolveIncursion`), such as `resolveIncursion(yourLocation())`. */
+export function resolveIncursion(location: RelativeCard): AbilityEffect {
+  return { type: 'ResolveIncursion', locationId: location };
 }
 
 /**

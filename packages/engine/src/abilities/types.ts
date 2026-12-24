@@ -511,6 +511,8 @@ export type AbilityCommand =
           | 'ShuffleEncounterDeck'
           | 'DiscardEncounterCardsUntil'
           | 'PlaceRandomKey'
+          | 'PlaceBreachesAtRandom'
+          | 'ResolveIncursion'
           | 'ChangeScenarioCounter'
           | 'DrawCard'
           | 'Explore'

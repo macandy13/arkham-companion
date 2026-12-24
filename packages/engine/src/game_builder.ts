@@ -41,6 +41,8 @@ export interface LocationOptions {
   clues?: number;
   /** Doom on the location; default none. */
   doom?: number;
+  /** Breaches on the location (In the Clutches of Chaos); default none. */
+  breaches?: number;
   /** The map it is on; default `main`. */
   map?: MapId;
   /** Its cell in the map's book layout; default none. */
@@ -502,11 +504,12 @@ function startingLocation({ id, card, options }: LocationEntry, playerCount: num
     code: card.code,
     zone: { kind: 'location', mapId: options.map ?? MAIN_MAP },
     faceUp: revealed,
-    ...(clues > 0 || options.doom
+    ...(clues > 0 || options.doom || options.breaches
       ? {
           tokens: {
             ...(clues > 0 ? { clue: clues } : {}),
             ...(options.doom ? { doom: options.doom } : {}),
+            ...(options.breaches ? { breach: options.breaches } : {}),
           },
         }
       : {}),

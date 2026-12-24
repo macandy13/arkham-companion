@@ -49,6 +49,8 @@ export type Event =
   | ScenarioStarted
   | DeckShuffled
   | PickedAtRandom
+  | LocationsPickedAtRandom
+  | IncursionResolved
   | ScenarioCounterChanged
   | KeyMoved
   | CampaignStoryRecorded
@@ -151,6 +153,27 @@ export interface PickedAtRandom {
   picked: RandomPick;
   /** RNG state after the pick. */
   rngState: RngState;
+}
+
+/**
+ * Several different locations chosen at random with the state's RNG, in the order they were drawn.
+ * Produced by `PlaceBreachesAtRandom` before the breaches it places on them.
+ */
+export interface LocationsPickedAtRandom {
+  type: 'LocationsPickedAtRandom';
+  locationIds: InstanceId[];
+  /** RNG state after the picks. */
+  rngState: RngState;
+}
+
+/**
+ * An incursion resolves at `locationId` (`GameMeta.incursions`): the `TokensChanged` after this
+ * event take its breaches off, put 1 doom on it and place 1 breach on each connecting location. Produced by `ResolveIncursion` and by a breach placed on a
+ * location that already has 3 (`breaches.ts`).
+ */
+export interface IncursionResolved {
+  type: 'IncursionResolved';
+  locationId: InstanceId;
 }
 
 /**

@@ -156,6 +156,8 @@ export const appTexts = {
     surge: '{{card}} gains surge',
     spawnBlocked: '{{enemy}} attempts to spawn at {{location}}, which is not in play',
     pickedAtRandom: '{{name}} picked at random',
+    locationsPickedAtRandom: 'Random locations: {{names}}',
+    incursion: 'An incursion resolves at {{location}}',
     counterAdded: 'Counter {{name}} added at {{to}}',
     keySetAside: 'The {{key}} key is set aside',
     keyPlaced: 'The {{key}} key is placed on {{card}}',

@@ -1,6 +1,7 @@
 import { stripTrailingDot } from '@arkham/util';
 import type { Ability } from './abilities';
 import type { CardAction, GroupClueCost } from './card_actions';
+import type { PlaceBreachesAtRandom } from './commands';
 import type { Modifier } from './modifiers';
 import type { CardRestriction } from './restrictions';
 import type { Brand, CardCode, CardImagePath, DecisionId, EncounterSetCode } from './ids';
@@ -73,6 +74,9 @@ export interface ScaledValue {
   readonly fixed: number;
   readonly perInvestigator: number;
 }
+
+/** What an agenda does instead of taking doom (`CardStats.doomInstead`). */
+export type DoomReplacement = PlaceBreachesAtRandom;
 
 /** The total of a `ScaledValue` for `playerCount` investigators. */
 export function resolveValue(value: ScaledValue, playerCount: number): number {
@@ -194,6 +198,13 @@ export interface CardStats {
    * doom on every other card still goes (`doomRemoval`).
    */
   keepsLocationDoom?: true;
+  /**
+   * An agenda that takes no doom: "Forced – When doom would be placed on this agenda: Instead, …"
+   * (In the Clutches of Chaos: breaches on random locations). Any doom moved onto it stays where it
+   * was and this command resolves in its place (`MoveTokens`); a correction by hand still puts doom
+   * on it. A field rather than an ability because the engine has no "would" window to trigger in.
+   */
+  doomInstead?: DoomReplacement;
   /** ArkhamDB encounter set the card belongs to; absent for player cards. */
   encounterCode?: EncounterSetCode;
   /** Number of physical copies in the product; treated as 1 when absent. */

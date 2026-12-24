@@ -111,6 +111,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'ReminderRemoved':
     case 'ScenarioCounterChanged':
     case 'KeyMoved':
+    case 'IncursionResolved':
     case 'CampaignStoryRecorded':
       return 'board';
     case 'InvestigatorMoved':
@@ -143,6 +144,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
       return 'byHand';
     case 'ScenarioStarted':
     case 'PickedAtRandom':
+    case 'LocationsPickedAtRandom':
     case 'DecisionRequested':
     case 'DecisionResolved':
     case 'DecisionWithdrawn':
