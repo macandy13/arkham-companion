@@ -118,4 +118,8 @@ export const FORGOTTEN_AGE_STORY = {
   fellIntoTheDepths: 'fellIntoTheDepths',
   /** "The nexus is near." (The Depths of Yoth, Resolution 2). */
   theNexusIsNear: 'theNexusIsNear',
+  /** "The braziers are lit." (The Darkness, Torchlight: an investigator had torches). */
+  braziersAreLit: 'braziersAreLit',
+  /** "The braziers remain unlit." (The Darkness, The Abyss: nobody had torches). */
+  braziersRemainUnlit: 'braziersRemainUnlit',
 } as const;
