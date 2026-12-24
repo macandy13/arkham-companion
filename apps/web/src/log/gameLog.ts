@@ -480,6 +480,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     // the rest is the engine's own bookkeeping, or a notice the play screen shows by itself.
     case 'MapAdded':
     case 'LayoutCellSet':
+    case 'MapLayoutShifted':
     case 'LocationCovered':
     case 'LocationPutInFrontOf':
     case 'ConnectionChanged':

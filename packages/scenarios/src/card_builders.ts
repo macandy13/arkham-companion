@@ -57,6 +57,8 @@ export interface AgendaOptions {
   restrictions?: readonly CardRestriction[];
   /** "Do not remove doom from each location in play" as it advances (`CardStats.keepsLocationDoom`). */
   keepsLocationDoom?: true;
+  /** "Do not remove doom from enemies when this agenda advances" (`CardStats.keepsEnemyDoom`). */
+  keepsEnemyDoom?: true;
 }
 
 /** Card stats for a hand-entered agenda of `set`, with both printed sides. */
@@ -72,6 +74,7 @@ function agenda({
   restrictions,
   pictures,
   keepsLocationDoom,
+  keepsEnemyDoom,
 }: AgendaOptions): CardStats {
   return {
     ...scenarioCard(code, name, set, pictures),
@@ -83,6 +86,7 @@ function agenda({
     ...(modifiers ? { modifiers } : {}),
     ...(restrictions ? { restrictions } : {}),
     ...(keepsLocationDoom ? { keepsLocationDoom } : {}),
+    ...(keepsEnemyDoom ? { keepsEnemyDoom } : {}),
   };
 }
 

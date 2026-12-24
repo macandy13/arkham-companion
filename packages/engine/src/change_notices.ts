@@ -97,6 +97,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'MapAdded':
     case 'LayoutCellSet':
     case 'EmptySpacePlaced':
+    case 'MapLayoutShifted':
     case 'EmptySpaceRemoved':
     case 'LocationPutInFrontOf':
     case 'LocationExplored':

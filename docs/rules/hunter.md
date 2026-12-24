@@ -16,6 +16,8 @@
   Test: [`packages/engine/src/player_cards.test.ts › a location closed to enemies (Barricade) › $name`](../../packages/engine/src/player_cards.test.ts#L198)
   Test: [`packages/engine/src/player_cards.test.ts › a location closed to enemies (Barricade) › sends a hunter along the other equally short way, round the hall`](../../packages/engine/src/player_cards.test.ts#L206)
   Test: [`packages/engine/src/player_cards.test.ts › a location closed to enemies (Barricade) › keeps a hunter out on its way to the investigator the players chose`](../../packages/engine/src/player_cards.test.ts#L220)
+- Before the Black Throne's empty space counts in that distance but can't be entered: the hunter picks its target counting empty space and stays when only empty space would bring it nearer ([cards/cosmos.md](cards/cosmos.md)).
+  Test: [`packages/engine/src/cosmos_grid.test.ts › a hunter in the Cosmos › $name`](../../packages/engine/src/cosmos_grid.test.ts#L359)
 - Equidistant investigators: prey picks the target; if prey doesn't decide it or there is none, the lead investigator does. The lead investigator also picks between several shortest paths.
   Test: [`packages/engine/src/hunters.test.ts › MoveHunters › ties › lets prey pick between equally near investigators`](../../packages/engine/src/hunters.test.ts#L246)
   Test: [`packages/engine/src/hunters.test.ts › MoveHunters › ties › asks which investigator to hunt when equally near investigators lead apart`](../../packages/engine/src/hunters.test.ts#L214)
@@ -44,18 +46,18 @@
     Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › the Corpse-Taker at the end of the enemy phase › walks from the Graveyard to Rivertown, keeping its doom`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L513)
     Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › the Corpse-Taker at the end of the enemy phase › disengages from alice at the Graveyard and walks to Rivertown without her`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L523)
     Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › the Corpse-Taker at the end of the enemy phase › moves its 2 doom to the agenda instead when already at Rivertown`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L538)
-    Test: [`packages/engine/src/doom.test.ts › threshold check › does not ask when doom reaches the threshold outside a check`](../../packages/engine/src/doom.test.ts#L439)
+    Test: [`packages/engine/src/doom.test.ts › threshold check › does not ask when doom reaches the threshold outside a check`](../../packages/engine/src/doom.test.ts#L441)
 - "The nearest location without Fire! attached" counts the same way from the drawer's location, which is 0 away, so it is the nearest unless it has a Fire! already; the lead investigator picks between equally near ones.
   Test: [`packages/scenarios/src/spreading_flames/cards.test.ts › Spreading Flames card abilities › Fire! › attaches to alice's own location, the nearest, when it has no Fire!`](../../packages/scenarios/src/spreading_flames/cards.test.ts#L810)
   Test: [`packages/engine/src/attachment_targets.test.ts › a treachery that attaches to the nearest location without a copy (Fire!) › asks alice, the lead, between the study and the cellar, each 1 away`](../../packages/engine/src/attachment_targets.test.ts#L155)
 - A card effect that moves an enemy "1 location towards" a location (They're Getting Out!) moves it one connection along a shortest path there, exhausted or not.
-  Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › moves an enemy in the attic one location towards the hall, into the cellar`](../../packages/engine/src/enemies.test.ts#L791)
-  Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › moves an exhausted enemy too`](../../packages/engine/src/enemies.test.ts#L807)
+  Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › moves an enemy in the attic one location towards the hall, into the cellar`](../../packages/engine/src/enemies.test.ts#L812)
+  Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › moves an exhausted enemy too`](../../packages/engine/src/enemies.test.ts#L828)
   - Equally short ways go to the lead investigator ([Choices](https://arkhamdb.com/rules#Choices_and_the_Grim_Rule)); an enemy with no path, or already there, stays.
-    Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › lets the lead investigator pick between two equally short ways`](../../packages/engine/src/enemies.test.ts#L832)
-    Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › leaves the enemy in the cellar when $name`](../../packages/engine/src/enemies.test.ts#L820)
+    Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › lets the lead investigator pick between two equally short ways`](../../packages/engine/src/enemies.test.ts#L853)
+    Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › leaves the enemy in the cellar when $name`](../../packages/engine/src/enemies.test.ts#L841)
   - Arriving ready at an investigator's location, it engages as any moving enemy does.
-    Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › engages alice when the enemy arrives at her location`](../../packages/engine/src/enemies.test.ts#L799)
+    Test: [`packages/engine/src/enemies.test.ts › MoveEnemy toward a location › engages alice when the enemy arrives at her location`](../../packages/engine/src/enemies.test.ts#L820)
 - [Patrol](https://arkhamdb.com/rules#Patrol) works the same way but toward the target its text names (a location, a direction or a scenario card, 2026 Core rulebook p. 17).
   - It doesn't move if it's already there, and the lead investigator picks between equal targets.
   - Chapter One names a location; Chapter Two also names an enemy (Julia Stern: "nearest [[Civilian]] enemy") or a filtered location (Factory Worker: "nearest location with no [[Elite]] enemies").
