@@ -1,5 +1,6 @@
 import {
   cardCode,
+  cardStats,
   scenarioId,
   CommandRejected,
   apply,
@@ -8,6 +9,7 @@ import {
   execute,
   zoneKey,
   type CardCode,
+  type CardDb,
   type Command,
   type InstanceId,
   type Decision,
@@ -131,6 +133,11 @@ export function onlyCopyOf(state: GameState, code: CardCode): InstanceId {
 /** Card codes in a zone, top first. */
 export function codesIn(state: GameState, zone: Zone): string[] {
   return (state.order[zoneKey(zone)] ?? []).map((id) => state.cards[id]?.code ?? '?');
+}
+
+/** The printed names of the cards in a zone, top first, as the scenario's card data `cards` has them. */
+export function namesIn(cards: CardDb, state: GameState, zone: Zone): string[] {
+  return codesIn(state, zone).map((code) => cardStats(cards, cardCode(code)).name);
 }
 
 /** The structured rejection `fn` throws (fails the test if it does not throw one). */

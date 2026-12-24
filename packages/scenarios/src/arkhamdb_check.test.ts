@@ -27,6 +27,7 @@ import { WITCHING_HOUR_CODES, witchingHourCardDefs } from './the_witching_hour/c
 import { DEATHS_DOORSTEP_CODES, deathsDoorstepOwnCardDefs } from './at_deaths_doorstep/cards';
 import { secretNameOwnCardDefs } from './the_secret_name/cards';
 import { wagesOfSinOwnCardDefs } from './the_wages_of_sin/cards';
+import { GREATER_GOOD_CODES, greaterGoodOwnCardDefs } from './for_the_greater_good/cards';
 import { GATHERING_SETS, theGatheringCardDefs } from './the_gathering/cards';
 import { MIDNIGHT_MASKS_CODES, theMidnightMasksCardDefs } from './the_midnight_masks/cards';
 import { DOOM_OF_EZTLI_SETS, doomOfEztliCardDefs } from './the_doom_of_eztli/cards';
@@ -96,6 +97,8 @@ const keywordLine = ({ name, detail }: { name: string; detail?: string }): strin
 const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   // "Spawn - St. Mary's Hospital.": `parseKeywords` ends the sentence at "St.".
   [MIDNIGHT_MASKS_CODES.ruthTurner]: ["spawn: st. mary's hospital"],
+  // "<p>Alert.</p>" on Nathan Wick's back: `parseKeywords` doesn't read keywords in a paragraph.
+  [GREATER_GOOD_CODES.nathanWickIndoctrination]: ['alert'],
   // ArkhamDB has Ichtaca's and Alejandro's text as HTML paragraphs, so their keywords come through
   // as none.
   [SHATTERED_AEONS_CODES.ichtaca]: ['hunter', 'retaliate'],
@@ -203,6 +206,7 @@ type CheckedPack =
   | 'tcu'
   | 'tsn'
   | 'wos'
+  | 'fgg'
   | 'cob'
   | 'tfa'
   | 'tof'
@@ -305,6 +309,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
   },
   { campaign: 'The Circle Undone', pack: 'tsn', cards: secretNameOwnCardDefs },
   { campaign: 'The Circle Undone', pack: 'wos', cards: wagesOfSinOwnCardDefs },
+  { campaign: 'The Circle Undone', pack: 'fgg', cards: greaterGoodOwnCardDefs },
   {
     campaign: 'Children of Blood',
     pack: 'cob',

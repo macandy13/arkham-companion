@@ -102,6 +102,8 @@ export function ActStatus({
           card: act.id,
           held: board.tokensOn(act.id),
           usual: advance?.kind === 'cluesOnAct' ? ['clue'] : [],
+          // In the Clutches of Chaos moves breaches to the current act and removes them from it.
+          scenarioTokens: board.scenarioTokens,
         }}
       >
         {tokenAndPlate}

@@ -11,11 +11,13 @@
   --token-face-damage: url('./resin/damage.svg');
   --token-face-horror: url('./resin/horror.svg');
   --token-face-resource: url('./resin/resource.svg');
+  --token-face-breach: url('./resin/breach.svg');
   --token-plain-clue: url('./resin/clue_plain.svg');
   --token-plain-doom: url('./resin/doom_plain.svg');
   --token-plain-damage: url('./resin/damage_plain.svg');
   --token-plain-horror: url('./resin/horror_plain.svg');
   --token-plain-resource: url('./resin/resource_plain.svg');
+  --token-plain-breach: url('./resin/breach_plain.svg');
   --token-drawn-resin: inline;
   --token-drawn-cardboard: none;
 }
@@ -27,11 +29,13 @@
   --token-face-damage: url('./cardboard/damage.svg');
   --token-face-horror: url('./cardboard/horror.svg');
   --token-face-resource: url('./cardboard/resource.svg');
+  --token-face-breach: url('./cardboard/breach.svg');
   --token-plain-clue: url('./cardboard/clue_plain.svg');
   --token-plain-doom: url('./cardboard/doom_plain.svg');
   --token-plain-damage: url('./cardboard/damage_plain.svg');
   --token-plain-horror: url('./cardboard/horror_plain.svg');
   --token-plain-resource: url('./cardboard/resource_plain.svg');
+  --token-plain-breach: url('./cardboard/breach_plain.svg');
   --token-drawn-resin: none;
   --token-drawn-cardboard: inline;
 }
@@ -84,6 +88,12 @@
 [data-game-token='resource'] {
   --token-face: var(--token-face-resource);
   --token-plain: var(--token-plain-resource);
+}
+
+/* A breach is our own violet rift: the box uses resource tokens for it, which would read as money. */
+[data-game-token='breach'] {
+  --token-face: var(--token-face-breach);
+  --token-plain: var(--token-plain-breach);
 }
 
 /*

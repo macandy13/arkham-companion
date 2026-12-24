@@ -60,6 +60,43 @@ describe('ActStatus', () => {
     await expect.poll(() => table.board.act?.clues).toBe(1);
   });
 
+  it('places a breach on the act from the bubble when the scenario uses breaches', async () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withAct(
+          ritual,
+          blankAct('ritual_act', { advance: { kind: 'cluesOnSelf', clues: fixed(3) } }),
+        )
+        .withInvestigator(alder, { locationId: study })
+        .withScenarioTokens(['breach']),
+    );
+    render(
+      <PlayingOn table={table}>
+        <ActStatus
+          board={table.board}
+          act={table.board.act!}
+          full={false}
+          piles={{ board: table.board, onPutIntoPlay: () => {} }}
+          onOpen={undefined}
+        />
+      </PlayingOn>,
+    );
+    const card = within(screen.getByRole('region', { name: 'Act' })).getByRole('img', {
+      name: 'Clues 0 / 3',
+    });
+
+    fireEvent.click(card);
+    fireEvent.click(card);
+    fireEvent.click(
+      within(screen.getByRole('complementary', { name: 'ritual_act' })).getByRole('button', {
+        name: 'Add a breach',
+      }),
+    );
+
+    await expect.poll(() => table.board.tokensOn(ritual).breach).toBe(1);
+  });
+
   it('advances the second act deck by hand from its full card, leaving first_act current', async () => {
     const table = PlayTable.start(
       newGame()
