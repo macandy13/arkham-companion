@@ -4,6 +4,7 @@ import {
   blankAgenda,
   blankEnemy,
   blankLocation,
+  cardCode,
   checkInvariants,
   instanceId,
   investigatorId,
@@ -80,6 +81,20 @@ describe('locations connected to each adjacent location (connectsAdjacent)', () 
     const { context, state } = cosmos({ gateAt: at(2, 1), withAgenda: false }).start();
 
     expect(neighbours(context, state, ingress)).toEqual([]);
+  });
+
+  it('keeps connecting after The Final Countdown has advanced and left no agenda', () => {
+    const finalCountdown = blankAgenda('the_final_countdown', null, {
+      connectsAdjacent: true,
+      goesOnWithoutAgenda: { doomOn: cardCode('azathoth') },
+    });
+    const { context, state: initial } = cosmos({ gateAt: at(2, 1), withAgenda: false })
+      .withAgenda(instanceId('the_final_countdown'), finalCountdown)
+      .start();
+
+    const { state } = runFrom(context, initial, [{ type: 'Advance', deck: 'agenda' }]);
+
+    expect(neighbours(context, state, ingress)).toEqual([gate]);
   });
 
   it('connects a location put into play next to another at once', () => {

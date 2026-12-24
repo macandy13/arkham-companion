@@ -9,7 +9,7 @@ import {
 } from './cards';
 import type { CardFlipped, TokensChanged } from './events';
 import type { Brand, InstanceId, MapId } from './ids';
-import { cardsInPlay } from './doom';
+import { agendaGoneOn, cardsInPlay } from './doom';
 import type { InvestigatorId } from './ids';
 import {
   cardsNamed,
@@ -109,8 +109,16 @@ function inFrontConnections(ctx: EngineContext, state: GameState): Edge[] {
   );
 }
 
-/** Whether a card in play, not blank, connects adjacent locations (`CardStats.connectsAdjacent`). */
+/**
+ * Whether adjacent locations connect (`CardStats.connectsAdjacent`): a card in play, not blank,
+ * says so, or the last agenda that said so has gone on (`agendaGoneOn`).
+ */
 function connectsAdjacentLocations(ctx: EngineContext, state: GameState): boolean {
+  const goneOn = agendaGoneOn(ctx, state);
+  // Our reading: "the scenario is not over" keeps the last agenda's adjacency, as the Cosmos's
+  // locations print no symbols and would otherwise leave the investigators stranded.
+  if (goneOn !== undefined && cardStats(ctx.cards, goneOn.code).connectsAdjacent === true)
+    return true;
   return cardsInPlay(state).some(
     (card) => cardStats(ctx.cards, card.code).connectsAdjacent === true && !isBlank(state, card),
   );
@@ -119,8 +127,9 @@ function connectsAdjacentLocations(ctx: EngineContext, state: GameState): boolea
 /**
  * The connections a card such as Before the Black Throne's agendas makes between adjacent
  * locations (`CardStats.connectsAdjacent`): one two-way edge for each pair of locations of one map
- * one card step apart in its layout, none while no such card is in play. Derived from the layout,
- * so a location entering play next to another needs nothing kept in sync.
+ * one card step apart in its layout, none while no such card is in play or has gone on as the
+ * last agenda (`agendaGoneOn`). Derived from the layout, so a location entering play next to
+ * another needs nothing kept in sync.
  */
 function adjacentConnections(ctx: EngineContext, state: GameState): Edge[] {
   if (!connectsAdjacentLocations(ctx, state)) return [];
