@@ -190,7 +190,11 @@ function otherworldLocation(
 export const blackThroneOwnCardDefs: readonly CardStats[] = [
   agenda(codes.wheelOfFortune, 'WHEEL OF FORTUNE · X', 1, 4),
   agenda(codes.itAwaits, 'It Awaits', 2, 6),
-  agenda(codes.theFinalCountdown, 'The Final Countdown', 3, 8),
+  {
+    ...agenda(codes.theFinalCountdown, 'The Final Countdown', 3, 8),
+    // "There is no longer an agenda deck, but the scenario is not over": Azathoth's 10 doom ends it.
+    goesOnWithoutAgenda: { doomOn: codes.azathoth },
+  },
   cosmosAct(codes.theCosmosBeckons, 'The Cosmos Beckons', 1, 1, codes.hideousPalace),
   cosmosAct(codes.inAzathothsDomain, "In Azathoth's Domain", 2, 2, codes.courtOfTheGreatOldOnes),
   {

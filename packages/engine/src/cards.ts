@@ -206,6 +206,14 @@ export interface CardStats {
    */
   keepsEnemyDoom?: true;
   /**
+   * A last agenda after which the scenario goes on: "There is no longer an agenda deck, but the
+   * scenario is not over. Until the end of the scenario, doom that would be placed on the current
+   * agenda is instead placed on Azathoth" (Before the Black Throne's The Final Countdown). Its
+   * advance needs no resolution (`completeAdvance`), and doom for "the current agenda" then goes
+   * on the copy of `doomOn` in play (`handleMoveTokens`).
+   */
+  goesOnWithoutAgenda?: { doomOn: CardCode };
+  /**
    * An agenda that takes no doom: "Forced – When doom would be placed on this agenda: Instead, …"
    * (In the Clutches of Chaos: breaches on random locations). Any doom moved onto it stays where it
    * was and this command resolves in its place (`MoveTokens`); a correction by hand still puts doom

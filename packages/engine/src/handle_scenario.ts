@@ -295,7 +295,10 @@ export function completeAdvance(
   // Our reading: a deck that runs out beside another deck of its kind ends nothing unless its
   // last card names a resolution (Black Stars Rise's last agendas read "(→R3)").
   const anotherDeck = currentCardIds(state, deck).some((id) => id !== card.id);
-  if (nextId !== undefined || decided || (anotherDeck && resolution === undefined)) return replaced;
+  // "There is no longer an agenda deck, but the scenario is not over" (`goesOnWithoutAgenda`).
+  const goesOn = deck === 'agenda' && cardStats(ctx.cards, card.code).goesOnWithoutAgenda;
+  if (nextId !== undefined || decided || ((anotherDeck || goesOn) && resolution === undefined))
+    return replaced;
   if (resolution === undefined) throw new CommandRejected({ code: 'resolutionRequired', deck });
   return [...replaced, { type: 'ScenarioEnded', resolution }];
 }

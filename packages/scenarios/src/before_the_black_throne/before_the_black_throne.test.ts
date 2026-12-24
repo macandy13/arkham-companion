@@ -6,6 +6,7 @@ import {
   emptyState,
   execute,
   GRID_CELLS_PER_CARD,
+  placeDoomOnAgenda,
   placeTokens,
   scenario,
   type CampaignLog,
@@ -187,6 +188,23 @@ describe('Before the Black Throne agenda', () => {
     ]).state;
 
     expect(after.cards[azathoth]!.tokens.doom).toBe(3);
+  });
+
+  it('goes on after The Final Countdown and puts the agenda doom on Azathoth', () => {
+    const state = started();
+    const azathoth = onlyCopyOf(state, codes.azathoth);
+    const advanceAgenda = { type: 'Advance', deck: 'agenda' } as const;
+
+    const after = runFrom(ctx, state, [
+      advanceAgenda,
+      advanceAgenda,
+      advanceAgenda,
+      placeDoomOnAgenda(1),
+    ]).state;
+
+    expect(after.meta.resolution).toBeUndefined();
+    expect(after.agenda.current).toBeUndefined();
+    expect(after.cards[azathoth]!.tokens.doom).toBe(1);
   });
 });
 
