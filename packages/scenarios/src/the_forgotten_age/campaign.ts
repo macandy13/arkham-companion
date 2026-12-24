@@ -11,6 +11,8 @@ import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
 import { theBoundaryBeyond } from '../the_boundary_beyond/scenario';
 import { theCityOfArchives } from '../the_city_of_archives/scenario';
 import { theDepthsOfYoth } from '../the_depths_of_yoth/scenario';
+import { shatteredAeons } from '../shattered_aeons/scenario';
+import { turnBackTime } from '../turn_back_time/scenario';
 import { HEART_OF_THE_ELDERS_RESOLUTIONS } from '../heart_of_the_elders/cards';
 import { heartOfTheEldersPartOne } from '../heart_of_the_elders/part_one';
 import { heartOfTheEldersPartTwo } from '../heart_of_the_elders/part_two';
@@ -485,6 +487,19 @@ export const THE_DARKNESS: InterludeDefinition = {
  * Yig's Fury and the paths known as tally marks, and the cards the jungle watches as a list of
  * names.
  */
+/**
+ * The epilogue, read after Shattered Aeons only when the investigators turned back time
+ * (Resolution 5): its story leads on to Turn Back Time. Every other ending of Shattered Aeons ends
+ * the campaign, so the epilogue never comes up then. The story itself is the campaign guide's, so
+ * the players read it there.
+ */
+export const FORGOTTEN_AGE_EPILOGUE: InterludeDefinition = {
+  id: interludeId('the-forgotten-age-epilogue'),
+  afterScenario: shatteredAeons.id,
+  when: { kind: 'story', story: { kind: 'flag', key: story.turnedBackTime, value: true } },
+  steps: [{ kind: 'byHand', textKey: 'story.theForgottenAge.epilogue' }],
+};
+
 export const theForgottenAge: CampaignDefinition = {
   id: campaignDefinitionId('the-forgotten-age'),
   scenarios: [
@@ -496,6 +511,9 @@ export const theForgottenAge: CampaignDefinition = {
     heartOfTheEldersPartTwo.id,
     theCityOfArchives.id,
     theDepthsOfYoth.id,
+    shatteredAeons.id,
+    // Only Shattered Aeons' Resolution 5 goes on to this hidden last scenario; the others end the campaign.
+    turnBackTime.id,
   ],
   chaosBag: theUntamedWilds.chaosBag,
   interludes: [
@@ -508,6 +526,7 @@ export const theForgottenAge: CampaignDefinition = {
     SIX_PATHS_KNOWN,
     THOSE_HELD_CAPTIVE,
     THE_DARKNESS,
+    FORGOTTEN_AGE_EPILOGUE,
   ],
   log: {
     notes: [
@@ -550,6 +569,12 @@ export const theForgottenAge: CampaignDefinition = {
       story.theNexusIsNear,
       story.braziersAreLit,
       story.braziersRemainUnlit,
+      story.mendedTheTearInTime,
+      story.savedTheSerpents,
+      story.savedTheYithians,
+      story.fabricOfTimeUnwoven,
+      story.turnedBackTime,
+      story.sealedTheRelicOfAgesForever,
     ],
     sheets: [
       { kind: 'tally', record: story.yigsFury },
