@@ -1177,8 +1177,8 @@ function withPickedLocations(steps: readonly PlacingStep[], seed: number): reado
 /**
  * The map step with its `atRandom` locations picked and placed in their cells, and without the
  * connections to the ones not picked, which `left` names. One kept set aside (`rest`) connects
- * by its printed symbols once a card puts it into play, as a map's declared connections only join
- * its own locations.
+ * only by its printed symbols once a card puts it into play: dropping its declared connections
+ * here keeps `edge` from finding it among the cards earlier steps placed.
  */
 function withRandomLocations(
   step: AddMapStep,
