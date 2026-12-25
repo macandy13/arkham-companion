@@ -210,11 +210,3 @@ export function nonEmptySubsets<T>(items: readonly T[]): T[][] {
     .map((missing) => items.length - missing)
     .flatMap((size) => combinations(items, size));
 }
-
-/** The selections of `size` of `items`, each keeping their order. */
-function combinations<T>(items: readonly T[], size: number): T[][] {
-  if (size === 0) return [[]];
-  return items.flatMap((item, i) =>
-    combinations(items.slice(i + 1), size - 1).map((rest) => [item, ...rest]),
-  );
-}
